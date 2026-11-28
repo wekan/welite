@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export boards as Super Productivity backup JSON with projects, Kanban
+  panels, subtasks, tags, dates and spent time. Selected checklists are
+  included in task notes.
+
 - Export boards as Tasks.org backup JSON with lists, tasks, subtasks,
   checklist entries, tags, comments and dates. The shared Chromium audit
   verifies the menu download and field selection.

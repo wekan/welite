@@ -18,6 +18,7 @@ function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
 function TickTickBoard(Board:TJSONObject):string;
+function SuperProductivityBoard(Board:TJSONObject):string;
 function TasksOrgBoard(Board:TJSONObject):string;
 function ObsidianBoard(Board:TJSONObject):string;
 function NotionBoard(Board:TJSONObject):string;
@@ -171,6 +172,287 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function SuperProductivityBoard(Board:TJSONObject):string;
+var Backup,Data,Projects,Tasks,Tags,Notes,Boards,Project,Task,Panel,
+  Config,Row,Parent,DayTimes,Archive,Theme,Advanced:TJSONObject;
+  TasksIds,Panels,PanelIds,ProjectTaskIds,Selected,Checks,Items,
+  Cards,Lists,Lanes,Labels,Ids:TJSONArray;
+  ListNames,LaneNames,LabelNames,ProjectKeys,TagNames,CardKeys,UsedLanes,Seen:TStringList;
+  I,J,K,Root,Number,DoneState,BacklogState:Integer;
+  Id,ProjectId,ParentId,Title,BoardTitle,LaneId,ListTitle,Kind,Text,CardId,CheckId,Key:string;
+  NowMs,Created,Ended,Due,Spent:Int64;
+  Done,HasBacklog:Boolean;
+
+  function State(const Name:string; Container:TJSONObject):TJSONObject;
+  begin
+    Result:=TJSONObject.Create(['ids',TJSONArray.Create,'entities',TJSONObject.Create]);
+    Container.Add(Name,Result);
+  end;
+
+  procedure AddEntity(Store:TJSONObject; const Id:string; Entity:TJSONObject);
+  begin
+    Store.Arrays['ids'].Add(Id);
+    Store.Objects['entities'].Add(Id,Entity);
+  end;
+
+  function Millis(const Value:string):Int64;
+  var At:TDateTime;
+  begin
+    Result:=0;
+    if TryISO8601ToDate(Value,At,True) then
+      Result:=DateTimeToUnix(At,True)*1000+MilliSecondOf(At);
+  end;
+
+  function TagFor(const Name,FixedId,Color:string):string;
+  var Entry:TJSONObject; Index:Integer;
+  begin
+    if FixedId<>'' then Result:=FixedId
+    else
+    begin
+      Index:=TagNames.IndexOf(Name);
+      if Index<0 then Index:=TagNames.Add(Name);
+      Result:='wekan-tag-'+IntToStr(Index+1);
+    end;
+    if Tags.Objects['entities'].Find(Result)<>nil then Exit;
+    Entry:=TJSONObject.Create(['id',Result,'title',Name,'created',NowMs,'taskIds',TJSONArray.Create,
+      'color',TJSONNull.Create,'icon',TJSONNull.Create]);
+    Entry.Add('theme',Theme.Clone);
+    Entry.Objects['theme'].Strings['primary']:=Color;
+    Entry.Add('advancedCfg',Advanced.Clone);
+    if Result='TODAY' then Entry.Strings['icon']:='wb_sunny';
+    AddEntity(Tags,Result,Entry);
+  end;
+
+  function ListKind(const Title:string):string;
+  begin
+    case LowerCase(Trim(Title)) of
+      'to do','todo': Result:='todo';
+      'in progress': Result:='progress';
+      'done': Result:='done';
+      'backlog': Result:='backlog';
+      else Result:='other';
+    end;
+  end;
+
+  function RootCard(Index:Integer):Integer;
+  var Cursor:Integer; ParentKey:string;
+  begin
+    Result:=Index;
+    Seen.Clear;
+    while True do
+    begin
+      ParentKey:=Cards.Objects[Result].Get('parentId','');
+      Cursor:=CardKeys.IndexOfName(ParentKey);
+      if Cursor<0 then Exit;
+      if Seen.IndexOf(ParentKey)>=0 then Exit(Index);
+      Seen.Add(ParentKey);
+      Result:=StrToInt(CardKeys.ValueFromIndex[Cursor]);
+    end;
+  end;
+
+begin
+  NowMs:=DateTimeToUnix(Now,False)*1000;
+  Backup:=TJSONObject.Create(['timestamp',NowMs,'lastUpdate',NowMs,'crossModelVersion',4.5]);
+  Theme:=TJSONObject.Create(['isAutoContrast',True,'isDisableBackgroundTint',False,'primary','#29a1aa',
+    'huePrimary','500','accent','#ff4081','hueAccent','500','warn','#e11826','hueWarn','500',
+    'backgroundImageDark',TJSONNull.Create,'backgroundImageLight',TJSONNull.Create,
+    'backgroundOverlayOpacity',20,'backgroundImageBlur',0]);
+  Advanced:=TJSONObject.Create(['worklogExportSettings',TJSONObject.Create([
+    'cols',TJSONArray.Create(['DATE','START','END','TIME_CLOCK','TITLES_INCLUDING_SUB']),
+    'roundWorkTimeTo',TJSONNull.Create,'roundStartTimeTo',TJSONNull.Create,'roundEndTimeTo',TJSONNull.Create,
+    'separateTasksBy',' | ','groupBy','DATE'])]);
+  ListNames:=TStringList.Create; LaneNames:=TStringList.Create; LabelNames:=TStringList.Create;
+  ProjectKeys:=TStringList.Create; TagNames:=TStringList.Create; CardKeys:=TStringList.Create;
+  UsedLanes:=TStringList.Create; Seen:=TStringList.Create;
+  try
+    ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
+    ProjectKeys.CaseSensitive:=True; TagNames.CaseSensitive:=True; CardKeys.CaseSensitive:=True;
+    UsedLanes.CaseSensitive:=True; Seen.CaseSensitive:=True;
+    Data:=TJSONObject.Create; Backup.Add('data',Data);
+    Projects:=State('project',Data); Tasks:=State('task',Data); Tags:=State('tag',Data);
+    Notes:=State('note',Data); Notes.Add('todayOrder',TJSONArray.Create);
+    for Key in ['currentTaskId','selectedTaskId','lastCurrentTaskId'] do Tasks.Add(Key,TJSONNull.Create);
+    Tasks.Add('isDataLoaded',False);
+    for Key in ['archiveYoung','archiveOld'] do
+    begin
+      Archive:=TJSONObject.Create; Data.Add(Key,Archive);
+      State('task',Archive);
+      Archive.Add('lastTimeTrackingFlush',0);
+      Archive.Add('timeTracking',TJSONObject.Create(['project',TJSONObject.Create,'tag',TJSONObject.Create]));
+    end;
+    Boards:=TJSONObject.Create(['boardCfgs',TJSONArray.Create]); Data.Add('boards',Boards);
+    Panels:=TJSONArray.Create;
+    BoardTitle:=Trim(Board.Get('title',''));
+    if BoardTitle='' then BoardTitle:='WeKan board';
+    Config:=TJSONObject.Create(['id','wekan-board','title',BoardTitle,'panels',Panels]);
+    Boards.Arrays['boardCfgs'].Add(Config);
+    Lists:=Board.Arrays['lists']; Lanes:=Board.Arrays['swimlanes']; Cards:=Board.Arrays['cards'];
+    Labels:=Board.Get('labels',TJSONArray(nil));
+    Checks:=Board.Arrays['checklists']; Items:=Board.Arrays['checklistItems'];
+    for I:=0 to Lists.Count-1 do
+    begin
+      Row:=Lists.Objects[I];
+      if not Row.Get('archived',False) then
+        ListNames.Values['list-'+Row.Get('_id','')]:=Row.Get('title','');
+    end;
+    IndexNames(LaneNames,Lanes,'title'); IndexNames(LabelNames,Labels,'name');
+    for I:=0 to Cards.Count-1 do
+    begin
+      Row:=Cards.Objects[I]; Id:=Row.Get('_id','');
+      if Row.Get('archived',False) then Continue;
+      CardKeys.Values[Id]:=IntToStr(I);
+      Key:=Row.Get('listId','');
+      if ListNames.IndexOfName('list-'+Key)<0 then ListNames.Values['list-'+Key]:='Untitled';
+      LaneId:=Row.Get('swimlaneId','');
+      if UsedLanes.IndexOf(LaneId)<0 then UsedLanes.Add(LaneId);
+    end;
+    if UsedLanes.Count=0 then UsedLanes.Add('');
+    for I:=0 to UsedLanes.Count-1 do
+    begin
+      LaneId:=UsedLanes[I];
+      Title:=LaneNames.Values[LaneId];
+      if Title='' then Title:='Default';
+      if UsedLanes.Count=1 then Title:=BoardTitle;
+      ProjectId:='wekan-project-'+IntToStr(I+1);
+      ProjectKeys.Values['lane-'+LaneId]:=ProjectId;
+      Project:=TJSONObject.Create(['id',ProjectId,'title',Title,'created',NowMs,'isHiddenFromMenu',False,
+        'isArchived',False,'isEnableBacklog',False,'taskIds',TJSONArray.Create,
+        'backlogTaskIds',TJSONArray.Create,'noteIds',TJSONArray.Create,'icon',TJSONNull.Create,
+        'theme',Theme.Clone,'advancedCfg',Advanced.Clone]);
+      AddEntity(Projects,ProjectId,Project);
+    end;
+    TagFor('Today','TODAY','#6495ED');
+    HasBacklog:=False;
+    for I:=0 to CardKeys.Count-1 do
+    begin
+      CardId:=CardKeys.Names[I]; Number:=StrToInt(CardKeys.ValueFromIndex[I]);
+      Row:=Cards.Objects[Number];
+      Root:=RootCard(Number); Parent:=Cards.Objects[Root];
+      ProjectId:=ProjectKeys.Values['lane-'+Parent.Get('swimlaneId','')];
+      Project:=Projects.Objects['entities'].Objects[ProjectId];
+      ListTitle:=ListNames.Values['list-'+Row.Get('listId','')];
+      if ListTitle='' then ListTitle:='Untitled';
+      Kind:=ListKind(ListTitle);
+      Ended:=Millis(Row.Get('endAt','')); Created:=Millis(Row.Get('createdAt',''));
+      if Created=0 then Created:=NowMs;
+      Done:=(Ended<>0) or (Kind='done');
+      Title:=Trim(Row.Get('title',''));
+      if Title='' then Title:='Untitled';
+      Text:=Trim(Row.Get('description',''));
+      for J:=0 to Checks.Count-1 do
+      begin
+        Parent:=Checks.Objects[J];
+        if Parent.Get('cardId','')<>CardId then Continue;
+        CheckId:=Parent.Get('_id','');
+        Key:='';
+        for K:=0 to Items.Count-1 do
+        begin
+          Parent:=Items.Objects[K];
+          if (Parent.Get('cardId','')=CardId) and (Parent.Get('checklistId','')=CheckId) then
+            Key:=Key+#10+IfThen(Parent.Get('isFinished',False),'- [x] ','- [ ] ')+Trim(Parent.Get('title',''));
+        end;
+        if Key='' then Continue;
+        if Text<>'' then Text:=Text+#10#10;
+        Text:=Text+'### '+Checks.Objects[J].Get('title','Checklist')+Key;
+      end;
+      Spent:=Round(Max(0,Row.Get('spentTime',0.0))*3600000);
+      DayTimes:=TJSONObject.Create;
+      if Spent>0 then
+      begin
+        Due:=Ended;
+        if Due=0 then Due:=Created;
+        DayTimes.Add(FormatDateTime('yyyy-mm-dd',UnixToDateTime(Due div 1000,True)),Spent);
+      end;
+      Selected:=TJSONArray.Create;
+      Task:=TJSONObject.Create(['id',CardId,'title',Title,'projectId',ProjectId,'notes',Text,
+        'isDone',Done,'created',Created,'subTaskIds',TJSONArray.Create,'tagIds',Selected,
+        'timeSpent',Spent,'timeSpentOnDay',DayTimes,'timeEstimate',0,'attachments',TJSONArray.Create]);
+      AddEntity(Tasks,CardId,Task);
+      if Done then
+      begin
+        if Ended=0 then Ended:=NowMs;
+        Task.Add('doneOn',Ended);
+      end;
+      Due:=Millis(Row.Get('dueAt',''));
+      if Due<>0 then
+        if Due mod 86400000=0 then Task.Add('dueDay',FormatDateTime('yyyy-mm-dd',UnixToDateTime(Due div 1000,True)))
+        else Task.Add('dueWithTime',Due);
+      Seen.Clear;
+      Seen.Sorted:=True; Seen.Duplicates:=dupIgnore;
+      Ids:=Row.Get('labelIds',TJSONArray(nil));
+      if Ids<>nil then for J:=0 to Ids.Count-1 do
+      begin
+        Title:=Trim(LabelNames.Values[Ids.Strings[J]]);
+        if Title<>'' then Seen.Add(TagFor(Title,'','#a05db1'));
+      end;
+      if Kind='other' then Seen.Add(TagFor(ListTitle,'','#a05db1'));
+      if (Kind='progress') and not Done then Seen.Add(TagFor('in-progress','KANBAN_IN_PROGRESS','#ffa726'));
+      for Id in Seen do
+      begin
+        Selected.Add(Id);
+        Tags.Objects['entities'].Objects[Id].Arrays['taskIds'].Add(CardId);
+      end;
+      if Root<>Number then Task.Add('parentId',Cards.Objects[Root].Get('_id',''))
+      else
+      begin
+        ProjectTaskIds:=Project.Arrays['taskIds'];
+        if (Kind='backlog') and not Done then
+        begin
+          HasBacklog:=True;
+          Project.Booleans['isEnableBacklog']:=True;
+          ProjectTaskIds:=Project.Arrays['backlogTaskIds'];
+        end;
+        ProjectTaskIds.Add(CardId);
+      end;
+    end;
+    TasksIds:=Tasks.Arrays['ids'];
+    for I:=0 to TasksIds.Count-1 do
+    begin
+      Id:=TasksIds.Strings[I]; Task:=Tasks.Objects['entities'].Objects[Id];
+      ParentId:=Task.Get('parentId','');
+      if ParentId<>'' then Tasks.Objects['entities'].Objects[ParentId].Arrays['subTaskIds'].Add(Id);
+    end;
+    for I:=0 to ListNames.Count-1 do
+    begin
+      ListTitle:=ListNames.ValueFromIndex[I];
+      Kind:=ListKind(ListTitle); DoneState:=3; BacklogState:=2;
+      Selected:=TJSONArray.Create; Ids:=TJSONArray.Create; PanelIds:=TJSONArray.Create;
+      case Kind of
+        'done': begin DoneState:=2; BacklogState:=1; end;
+        'progress': Selected.Add(TagFor('in-progress','KANBAN_IN_PROGRESS','#ffa726'));
+        'backlog': BacklogState:=3;
+        'todo':
+          begin
+            if not HasBacklog then BacklogState:=1;
+            for J:=0 to ListNames.Count-1 do
+              if ListKind(ListNames.ValueFromIndex[J])='other' then
+                Ids.Add(TagFor(ListNames.ValueFromIndex[J],'','#a05db1'));
+            for J:=0 to ListNames.Count-1 do
+              if ListKind(ListNames.ValueFromIndex[J])='progress' then
+              begin
+                Ids.Add(TagFor('in-progress','KANBAN_IN_PROGRESS','#ffa726'));
+                Break;
+              end;
+          end;
+        else Selected.Add(TagFor(ListTitle,'','#a05db1'));
+      end;
+      for J:=0 to CardKeys.Count-1 do
+        if 'list-'+Cards.Objects[StrToInt(CardKeys.ValueFromIndex[J])].Get('listId','')=ListNames.Names[I] then
+          PanelIds.Add(CardKeys.Names[J]);
+      Panel:=TJSONObject.Create(['id','wekan-panel-'+IntToStr(I+1),'title',ListTitle,
+        'taskIds',PanelIds,'includedTagIds',Selected,'excludedTagIds',Ids,'projectIds',TJSONArray.Create(['']),
+        'taskDoneState',DoneState,'scheduledState',1,'backlogState',BacklogState,'isParentTasksOnly',False]);
+      Panels.Add(Panel);
+    end;
+    Config.Add('cols',Min(Panels.Count,4));
+    if Panels.Count=0 then Boards.Arrays['boardCfgs'].Clear;
+    Result:=Backup.FormatJSON([],2);
+  finally
+    Seen.Free; UsedLanes.Free; CardKeys.Free; TagNames.Free; ProjectKeys.Free;
+    LabelNames.Free; LaneNames.Free; ListNames.Free; Advanced.Free; Theme.Free; Backup.Free;
+  end;
 end;
 
 function TasksOrgBoard(Board:TJSONObject):string;
