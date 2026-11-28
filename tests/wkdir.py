@@ -144,6 +144,12 @@ def make_tree(tmp, ferret):
         archive.writestr('wekan.json', '{"title":"Stored CRC","cards":[]}')
         archive.writestr('attachments/damaged.bin', b'ORIGINAL-CONTENT')
     bad_crc.write_bytes(bad_crc.read_bytes().replace(b'ORIGINAL-CONTENT', b'MODIFIED-CONTENT'))
+    with zipfile.ZipFile(weddy / 'grain.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr('metadata', b'grain metadata')
+        archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
+    with zipfile.ZipFile(weddy / 'grain-wal.zip', 'w') as archive:
+        archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
+        archive.writestr('data/files/db/wekan.sqlite-wal', b'incomplete WAL')
     os.symlink(weddy / 'Example board.zip', weddy / 'linked.zip')
     (weddy / 'cloud').mkdir()
     (weddy / 'cloud' / 'domains.json').write_text(json.dumps({'cloudPanelDomain': 'cloud.example', 'domains': [
@@ -307,6 +313,21 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             target = '/wekan/archive?' + urlencode(dict(root='0', archive=name, sessionId=admin))
             assert request('GET', target)[0] == 404
         assert request('GET', archive_url + '&member=../Example.png')[0] == 404
+        grain_url = '/wekan/archive?' + urlencode(dict(root='0', archive='grain.zip', sessionId=admin))
+        status, headers, _ = request('GET', grain_url)
+        assert status == 303 and 'grain=grain.zip' in headers['Location']
+        status, _, grain_boards = request('GET', headers['Location'])
+        assert status == 200 and b'Second domain board' in grain_boards
+        grain_query = urlencode(dict(root='0', grain='grain.zip', board='tb', sessionId=admin))
+        status, _, grain_board = request('GET', '/wekan/board?' + grain_query)
+        assert status == 200 and b'Only card in two' in grain_board and b'grain=grain.zip' in grain_board
+        status, _, grain_card = request('GET', '/wekan/card?' + grain_query + '&card=tc')
+        assert status == 200 and b'Only card in two' in grain_card
+        bad_grain = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-wal.zip', sessionId=admin))
+        assert request('GET', bad_grain)[0] == 404
+        assert request('GET', '/wekan/boards?root=0&grain=grain.zip&sessionId=' + local,
+                       host='localhost')[0] == 403
+
         large_url = '/wekan/archive?' + urlencode(dict(root='0', archive='large-export.zip', sessionId=admin))
         status, _, large_page = request('GET', large_url)
         assert status == 200 and b'member=large.bin' in large_page

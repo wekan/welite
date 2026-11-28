@@ -12,6 +12,7 @@ type
   public
     constructor Create;
     destructor Destroy; override;
+    function ReleaseFile: string;
   end;
 
 implementation
@@ -19,6 +20,12 @@ constructor TPrivateTempStream.Create;
 begin
   FDirectory := NewTempDir;
   inherited Create(FDirectory + 'data.tmp', fmCreate);
+end;
+
+function TPrivateTempStream.ReleaseFile: string;
+begin
+  Result := FileName;
+  FDirectory := '';
 end;
 
 destructor TPrivateTempStream.Destroy;

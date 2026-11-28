@@ -7,6 +7,7 @@ uses Classes, fpjson;
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath: string): Boolean;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
@@ -54,6 +55,7 @@ type
     Selected: string;
     Size: Int64;
     CRC: Cardinal;
+    ForceSpool: Boolean;
     destructor Destroy; override;
     procedure OpenInput(Sender: TObject; var Stream: TStream);
     procedure CloseInput(Sender: TObject; var Stream: TStream);
@@ -89,7 +91,7 @@ procedure TArchiveZipReader.CreateEntry(Sender: TObject; var Stream: TStream; It
 begin
   if (Output <> nil) or (Item.ArchiveFileName <> Selected) or Item.IsDirectory or Item.IsLink or
     (Item.Size <> Size) or (Item.CRC32 <> CRC) then raise EConvertError.Create('Invalid ZIP entry');
-  if Size <= 8 * 1024 * 1024 then
+  if not ForceSpool and (Size <= 8 * 1024 * 1024) then
   begin
     Output := TZipEntryStream.Create;
     TZipEntryStream(Output).Limit := Size;
@@ -535,6 +537,50 @@ begin
       end;
     except FreeAndNil(Result); raise; end;
   finally ScopeOwners.Free; DirectoryCounts.Free; LegacyNames.Free; Paths.Free; Used.Free; Reader.Free; Archive.Free; end;
+end;
+
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath: string): Boolean;
+const Prefix = 'data/files/db/wekan';
+var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database: TFullZipFileEntry;
+  Output: TStream; Name: string; I: Integer;
+begin
+  Result := False;
+  DatabasePath := '';
+  Database := nil;
+  Archive := TUnZipper.Create;
+  Reader := TArchiveZipReader.Create;
+  try
+    Reader.Input := Input;
+    Reader.ForceSpool := True;
+    Archive.OnOpenInputStream := @Reader.OpenInput;
+    Archive.OnCloseInputStream := @Reader.CloseInput;
+    Archive.OnCreateStream := @Reader.CreateEntry;
+    Archive.OnDoneStream := @Reader.FinishEntry;
+    Archive.Examine;
+    if Archive.Entries.Count > MaxEntries then Exit;
+    for I := 0 to Archive.Entries.Count - 1 do
+    begin
+      Item := Archive.Entries[I];
+      Name := Item.ArchiveFileName;
+      if (Name = Prefix + '.sqlite') or (Name = Prefix + '.db') then
+      begin
+        if (Database <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size < 512) then Exit;
+        Database := Item;
+      end
+      else if (Name = Prefix + '.wal') or (Name = Prefix + '.shm') or (Name = Prefix + '.nal') or
+        AnsiStartsStr(Prefix + '.sqlite-', Name) or AnsiStartsStr(Prefix + '.db-', Name) then Exit;
+    end;
+    if Database = nil then Exit;
+    if Extract then
+    begin
+      Output := Reader.Extract(Archive, Database);
+      try DatabasePath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
+    end;
+    Result := True;
+  finally
+    Archive.Free;
+    Reader.Free;
+  end;
 end;
 
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;

@@ -40,6 +40,7 @@ type
   TWKSite = record
     Root: Integer;          // index into WKRoots
     Domain: string;         // '' for the root folder's own WeKan
+    Grain: string;          // ZIP filename for an archive-backed site
     Base: string;           // the WRITABLE_PATH of this WeKan
     FilesDir: string;       // <Base>/files, or Base when Base is the files folder
     Listed: Boolean;        // named in <root>/cloud/domains.json

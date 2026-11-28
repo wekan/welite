@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Browse the FerretDB SQLite database in a Sandstorm grain backup ZIP.
+  A checkpointed database opens in the existing read-only board and card
+  pages from a private temporary copy. Tests cover both SQLite backends,
+  access control, and refusal of archives containing WAL sidecars.
+
 - Browse larger WeKan export ZIPs by reading the directory and extracting
   only the manifest and selected attachment. Large attachments use private
   temporary files and are checked against their declared size and CRC before

@@ -144,10 +144,15 @@ on linked and CLI SQLite, while FerretDB runs and after it stopped, including
 path traversal, symbolic links, malformed and missing databases, HTML escaping
 and that no file in the data folders changes.
 
+Sandstorm grain backup ZIPs in configured roots open the same read-only
+database views when they contain a checkpointed `data/files/db/wekan.sqlite`
+or `data/files/db/wekan.db`. The browser validates the ZIP entry and opens a
+private temporary database copy for the request.
+
 ## Not done
 
-- Sandstorm grain backups containing `data/files/db/wekan.sqlite` still need
-  archive support.
+- Sandstorm grain filesystem attachments and avatars and backup databases
+  with SQLite sidecars remain open.
 - Object-storage attachment downloads remain open.
 - Only native Linux aarch64 builds were run; other targets and retro browsers
   are unverified for these pages.

@@ -44,6 +44,37 @@ type
     Dir: string;
   end;
 
+  TGrainDb = class(TWKDb)
+  private
+    FDatabasePath: string;
+  public
+    constructor Create(const DatabasePath: string);
+    destructor Destroy; override;
+  end;
+
+constructor TGrainDb.Create(const DatabasePath: string);
+begin
+  FDatabasePath := DatabasePath;
+  inherited Create(DatabasePath);
+end;
+
+destructor TGrainDb.Destroy;
+begin
+  inherited Destroy;
+  DeleteFile(FDatabasePath);
+  RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(FDatabasePath)));
+end;
+
+function ReadGrain(const FileName: string; Extract: Boolean; out DatabasePath: string): Boolean;
+var Input: TFileStream;
+begin
+  Result := False;
+  DatabasePath := '';
+  if FileName = '' then Exit;
+  Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
+  try Result := GrainDatabase(Input, Extract, DatabasePath); finally Input.Free; end;
+end;
+
 const
   PREVIEW_BYTES = 65536;
 
@@ -96,12 +127,14 @@ end;
 
 function SiteQuery(const Site: TWKSite; const DbName: string): string;
 begin
+  if Site.Grain <> '' then Exit('root=' + IntToStr(Site.Root) + '&grain=' + HTTPEncode(Site.Grain));
   Result := 'root=' + IntToStr(Site.Root) + '&domain=' + HTTPEncode(Site.Domain) + '&db=' + HTTPEncode(DbName);
 end;
 
 function SiteName(const Site: TWKSite): string;
 begin
-  if Site.Domain <> '' then Result := Site.Domain
+  if Site.Grain <> '' then Result := Site.Grain
+  else if Site.Domain <> '' then Result := Site.Domain
   else Result := ExtractFileName(ExcludeTrailingPathDelimiter(Site.Base));
 end;
 
@@ -130,8 +163,30 @@ end;
 
 // Resolve root/domain/db from the request against what wlwkdir found on disk.
 function OpenSite(Request: TRequest; var P: TPage; out Site: TWKSite; out DbName: string; out Db: TWKDb): Boolean;
+var Grain, DatabasePath: string; Roots: TStringArray; RootIndex: Integer;
 begin
   Db := nil;
+  Grain := Param(Request, 'grain');
+  if Grain <> '' then
+  begin
+    Site := Default(TWKSite);
+    Result := False;
+    Roots := WKRoots;
+    RootIndex := StrToIntDef(Param(Request, 'root'), -1);
+    if (RootIndex < 0) or (RootIndex >= Length(Roots)) then Exit;
+    try
+      if not ReadGrain(WKArchiveFile(Roots[RootIndex], Grain), True, DatabasePath) then Exit;
+      Db := TGrainDb.Create(DatabasePath);
+      Site.Root := RootIndex;
+      Site.Grain := Grain;
+      Site.FilesDir := ExtractFilePath(DatabasePath);
+      DbName := 'wekan';
+      Result := True;
+    except
+      FreeAndNil(Db);
+    end;
+    Exit;
+  end;
   DbName := Param(Request, 'db');
   Result := WKFindSite(StrToIntDef(Param(Request, 'root'), -1), Param(Request, 'domain'), Site);
   if not Result then Exit;
@@ -1192,7 +1247,7 @@ begin
 end;
 
 procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
-var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name, CardId, Kanban: string;
+var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name, CardId, Kanban, DatabasePath: string;
   Input, Output: TStream; Board, Item, Card: TJSONObject; Data, Entry: TJSONData; Names: TStringList;
   Collection: string; ContainsMember: Boolean;
 begin
@@ -1203,6 +1258,7 @@ begin
   Member := Param(aRequest, 'member');
   CardId := Param(aRequest, 'card');
   Board := nil;
+  FileName := '';
   Output := nil;
   Names := TStringList.Create;
   Names.CaseSensitive := True;
@@ -1222,6 +1278,22 @@ begin
     begin
       ArchiveCardAttachments(P, Board, '', CardId, Names, Member, ContainsMember);
       if not ContainsMember or (ArchiveObject(WKArr(Board, 'cards'), CardId) = nil) then FreeAndNil(Board);
+    end;
+    if (Board = nil) and (Member = '') and (CardId = '') and (FileName <> '') then
+    begin
+      try
+        if ReadGrain(FileName, False, DatabasePath) then
+        begin
+          aResponse.SetCustomHeader('Cache-Control', 'no-store');
+          aResponse.SetCustomHeader('Referrer-Policy', 'no-referrer');
+          aResponse.Code := 303;
+          aResponse.Location := Url(P, '/wekan/boards', 'root=' + IntToStr(RootIndex) + '&grain=' + HTTPEncode(ArchiveName));
+          aResponse.SendContent;
+          Exit;
+        end;
+      except
+        // Invalid archives use the same response as missing archives.
+      end;
     end;
     if Board = nil then
     begin
