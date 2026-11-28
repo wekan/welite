@@ -979,6 +979,10 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/time/exportExcel', rmGet, @ApiBoardTimeReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/time/exportPDF', rmGet, @ApiBoardTimeReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/exportExcel', rmGet, @ApiBoardDocument);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/export/wrike', rmGet, @ApiBoardDocument);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/export/teamwork', rmGet, @ApiBoardDocument);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/export/businessmap', rmGet, @ApiBoardDocument);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/export/monday', rmGet, @ApiBoardDocument);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/planner', rmGet, @ApiBoardDocument);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/vikunja', rmGet, @ApiBoardVikunja);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/github', rmGet, @ApiBoardTextExport);

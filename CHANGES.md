@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Add Wrike, Teamwork.com, Businessmap and monday.com XLSX links to the
+  single-board export menu. The links use the same writers as All Boards.
+
 - Export monday.com workbooks from All Boards with groups, status,
   people, dates, timelines, tags and descriptions.
 

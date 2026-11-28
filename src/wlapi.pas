@@ -3274,13 +3274,31 @@ begin
   finally Output.Free; end;
 end;
 
+procedure WriteExternalWorkbook(Output:TStream; const T:TWLTenant; const BoardId,Format:string;
+  Payload:TJSONObject);
+var Workflow:TJSONData;
+begin
+  case Format of
+    'planner': WritePlannerDocument(Output,Payload);
+    'teamwork': WriteTeamworkDocument(Output,Payload);
+    'businessmap': WriteBusinessmapDocument(Output,Payload);
+    'monday': WriteMondayDocument(Output,Payload);
+    'wrike':
+      begin
+        Workflow:=GetJSON(ExportWrikeWorkflow(T.Db,BoardId));
+        try WriteWrikeDocument(Output,Payload,TJSONObject(Workflow));
+        finally Workflow.Free; end;
+      end;
+  end;
+end;
+
 procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant; Session:TWLSession;
   Format,MediaType,Extension,UserId,Fields,BoardId,IdFilter,Id,Body,Base,Name,Skipped:string;
   Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards:TJSONArray;
   Archive:TZipper; Output:TMemoryStream; Files:TList; Used:TStringList;
   NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
-  FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles:Boolean; EntryStream:TStream; Workflow:TJSONData;
+  FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles:Boolean; EntryStream:TStream;
 
   procedure AddFile(const FileName,Content:string);
   var FileStream:TStringStream;
@@ -3359,16 +3377,7 @@ begin
                 Files.Add(EntryStream);
                 if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
                 FilterBoardExportFields(Payload,Fields,True,False,True);
-                if Format='planner' then WritePlannerDocument(EntryStream,Payload)
-                else if Format='teamwork' then WriteTeamworkDocument(EntryStream,Payload)
-                else if Format='businessmap' then WriteBusinessmapDocument(EntryStream,Payload)
-                else if Format='monday' then WriteMondayDocument(EntryStream,Payload)
-                else
-                begin
-                  Workflow:=GetJSON(ExportWrikeWorkflow(T.Db,BoardId));
-                  try WriteWrikeDocument(EntryStream,Payload,TJSONObject(Workflow));
-                  finally Workflow.Free; end;
-                end;
+                WriteExternalWorkbook(EntryStream,T,BoardId,Format,Payload);
                 EntryStream.Position:=0;
               end;
             'vikunja':
@@ -3865,7 +3874,8 @@ end;
 procedure ApiBoardDocument(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, CardId, ChecklistId, LaneId, ListId, RouteCardId, RouteListId, Filename: string;
   Payload, Card, Checklist: TJSONObject; Cards, Checklists, OtherCards: TJSONArray;
-  Output: TMemoryStream; I: Integer; Matches, Scoped, SingleCard, AsPdf, AsPlanner: Boolean;
+  Output: TMemoryStream; I: Integer; Matches, Scoped, SingleCard, AsPdf, ExternalWorkbook: Boolean;
+  Format:string;
   function LoadPreview(Attachment: TJSONObject; Target: TStream; out Size: TPoint): Boolean;
   var Mime, Id, OutputType: string; Metadata: TWLRows;
   begin
@@ -3888,7 +3898,9 @@ begin
   RouteListId := aRequest.RouteParams['listId'];
   SingleCard := RouteCardId <> '';
   AsPdf := AnsiEndsStr('/exportPDF', aRequest.PathInfo);
-  AsPlanner := AnsiEndsStr('/export/planner', aRequest.PathInfo);
+  Format:=Copy(aRequest.PathInfo,RPos('/',aRequest.PathInfo)+1,MaxInt);
+  ExternalWorkbook:=(Format='planner') or (Format='wrike') or (Format='teamwork') or
+    (Format='businessmap') or (Format='monday');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId) then Exit;
   if SingleCard then
   begin
@@ -3901,7 +3913,7 @@ begin
     ChecklistId := DownloadScopeId(aRequest, 'checklistId');
     LaneId := DownloadScopeId(aRequest, 'swimlaneId');
     ListId := DownloadScopeId(aRequest, 'listId');
-    Filename := IfThen(AsPlanner, 'planner', 'board');
+    Filename := IfThen(ExternalWorkbook, Format, 'board');
   end;
   Scoped := (CardId <> '') or (ChecklistId <> '') or (LaneId <> '') or (ListId <> '');
   try
@@ -3944,7 +3956,15 @@ begin
         LaneId := '';
         ListId := '';
       end;
-      if AsPlanner then WritePlannerDocument(Output, Payload)
+      if ExternalWorkbook then
+      begin
+        if Format<>'planner' then
+        begin
+          if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
+          FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],True,False,True);
+        end;
+        WriteExternalWorkbook(Output,T,BoardId,Format,Payload);
+      end
       else WriteBoardDocument(Output, Payload, aRequest.QueryFields.Values['fields'], Scoped, OtherCards, LaneId, ListId, @LoadPreview, SingleCard, AsPdf);
     except SendError(aResponse, 500, 'Could not export board'); Exit; end;
     aResponse.Code := 200;

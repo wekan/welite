@@ -2912,7 +2912,11 @@ begin
     '/export/asana?fields=">Asana (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/deck?fields=">Nextcloud Deck (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/trello?fields=">Trello (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
-    '/export/trellozip?fields=">Trello (.zip)</a></li><li><a download href="' + Base +
+    '/export/trellozip?fields=">Trello (.zip)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/wrike?download=1">Wrike (.xlsx)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/teamwork?download=1">Teamwork.com (.xlsx)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/businessmap?download=1">Businessmap (.xlsx)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/monday?download=1">monday.com (.xlsx)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/planner?download=1">Microsoft Planner (.xlsx)</a></li><li><a download href="' + Base +
     '/export/vikunja?download=1">Vikunja (.zip)</a></li><li><a download href="' + Base +
     '/exportZip">WeKan ZIP</a></li><li><form method="get" action="' + Base + '/exportZip">' +

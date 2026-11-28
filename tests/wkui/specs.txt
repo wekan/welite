@@ -571,6 +571,7 @@ import-export-format-audit.e2e.js: CSV: a mapping whose columns are not in the f
 import-export-format-audit.e2e.js: excel: multiline Unicode text survives real file or text import
 import-export-format-audit.e2e.js: excel: empty imports fail without creating a board
 import-export-format-audit.e2e.js: Excel: a WeKan export workbook in Finnish with a sheet per board imports as several boards
+import-export-format-audit.e2e.js: External workbook links download one board as Wrike, Teamwork.com, Businessmap and monday.com
 import-export-format-audit.e2e.js: Microsoft Planner: an exported plan imports through the page
 import-export-format-audit.e2e.js: Microsoft Planner: the export menu link returns a Planner workbook and refuses an unrelated user
 import-export-format-audit.e2e.js: Vikunja: an export .zip imports through the page with its buckets, checklist, comment, fields and parent
