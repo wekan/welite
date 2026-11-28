@@ -2870,6 +2870,7 @@ begin
     '/export/gitea?fields=">Gitea (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/forgejo?fields=">Forgejo (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/gitlab?fields=">GitLab (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/asana?fields=">Asana (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/deck?fields=">Nextcloud Deck (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/trello?fields=">Trello (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/trellozip?fields=">Trello (.zip)</a></li><li><a download href="' + Base +

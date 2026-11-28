@@ -1,0 +1,201 @@
+unit wlasanaexp;
+
+{$mode objfpc}{$H+}{$CODEPAGE UTF8}
+
+interface
+
+uses fpjson;
+
+function AsanaExport(Board:TJSONObject):string;
+
+implementation
+
+uses RegExpr;
+
+function AsanaExport(Board:TJSONObject):string;
+var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Field, Options:TJSONObject;
+  Tasks, Cards, Tags, Subtasks, Stories, Fields, Items, Comments, Blockers:TJSONArray;
+  Values, Value:TJSONData;
+  ClosedList:TRegExpr;
+  I,J:Integer;
+  Id, Key, Name, Owner, Section, Text:string;
+  Hours:Double;
+
+  procedure IndexRows(const Collection:string; Target:TJSONObject);
+  var Source:TJSONArray; Entry:TJSONObject; K:Integer;
+  begin
+    Source:=Board.Get(Collection,TJSONArray(nil));
+    if Source=nil then Exit;
+    for K:=0 to Source.Count-1 do
+    begin
+      Entry:=Source.Objects[K];
+      if not Entry.Get('archived',False) then Target.Add(Entry.Get('_id',''),Entry.Clone);
+    end;
+  end;
+
+  function Lookup(Items:TJSONObject; const Id, PropertyName:string):string;
+  var Entry:TJSONObject;
+  begin
+    Entry:=Items.Get(Id,TJSONObject(nil));
+    if Entry=nil then Exit('');
+    Result:=Entry.Get(PropertyName,'');
+  end;
+
+  procedure CopyText(const FromKey, ToKey:string);
+  var DateValue:string;
+  begin
+    DateValue:=Card.Get(FromKey,'');
+    if DateValue<>'' then Task.Add(ToKey,DateValue);
+  end;
+
+  function FieldText(Data:TJSONData; Choices:TJSONArray):string;
+  var K:Integer;
+  begin
+    if Data.JSONType=jtBoolean then Exit(Data.AsJSON);
+    if not (Data.JSONType in [jtString,jtNumber]) then Exit('');
+    Result:=Data.AsString;
+    if Choices<>nil then for K:=0 to Choices.Count-1 do
+      if Choices.Objects[K].Get('_id','')=Result then Exit(Choices.Objects[K].Get('name',''));
+  end;
+
+  procedure AddBlocker(const Waiting, Blocking:string);
+  var Target:TJSONObject; Existing:TJSONArray; K:Integer;
+  begin
+    if (Waiting=Blocking) or (Index.Find(Blocking)=nil) then Exit;
+    K:=Index.Get(Waiting,-1);
+    if K<0 then Exit;
+    Target:=Tasks.Objects[K];
+    Existing:=Target.Get('dependencies',TJSONArray(nil));
+    if Existing=nil then
+    begin
+      Existing:=TJSONArray.Create;
+      Target.Add('dependencies',Existing);
+    end;
+    for K:=0 to Existing.Count-1 do
+      if Existing.Objects[K].Get('gid','')=Blocking then Exit;
+    Existing.Add(TJSONObject.Create(['gid',Blocking]));
+  end;
+
+var K:Integer; Choices:TJSONArray; Entry:TJSONObject;
+begin
+  Tasks:=TJSONArray.Create;
+  Document:=TJSONObject.Create(['data',Tasks]);
+  Index:=TJSONObject.Create;
+  Sections:=TJSONObject.Create; People:=TJSONObject.Create;
+  Labels:=TJSONObject.Create; Definitions:=TJSONObject.Create;
+  ClosedList:=TRegExpr.Create('(?i)done|closed|complete|archiv|finished');
+  try
+    IndexRows('lists',Sections); IndexRows('users',People);
+    IndexRows('labels',Labels); IndexRows('customFields',Definitions);
+    Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems']; Comments:=Board.Arrays['comments'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) or (Sections.Find(Card.Get('listId',''))=nil) then Continue;
+      Id:=Card.Get('_id',''); Section:=Lookup(Sections,Card.Get('listId',''),'title');
+      Tags:=TJSONArray.Create;
+      Task:=TJSONObject.Create(['gid',Id,'name',Card.Get('title',''),'notes',Card.Get('description',''),
+        'completed',ClosedList.Exec(Section),'memberships',TJSONArray.Create([
+          TJSONObject.Create(['section',TJSONObject.Create(['name',Section])])]),'tags',Tags]);
+      Tasks.Add(Task);
+      Index.Add(Id,Tasks.Count-1);
+      if Task.Get('completed',False) then CopyText('endAt','completed_at');
+      CopyText('dueAt','due_on'); CopyText('startAt','start_on'); CopyText('createdAt','created_at');
+      Hours:=Card.Get('spentTime',0.0);
+      if (Hours>0) and (Hours<=9007199254740991/60) then Task.Add('actual_time_minutes',Trunc(Hours*60+0.5));
+      Owner:='';
+      for Key in ['assignees','members'] do
+      begin
+        Values:=Card.Find(Key);
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Owner:=Lookup(People,Values.Items[J].AsString,'username');
+          if Owner<>'' then Break;
+        end;
+        if Owner<>'' then Break;
+      end;
+      if Owner<>'' then Task.Add('assignee',TJSONObject.Create(['name',Owner]));
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Name:=Lookup(Labels,Values.Items[J].AsString,'name');
+        if Name<>'' then Tags.Add(TJSONObject.Create(['name',Name]));
+      end;
+      Fields:=TJSONArray.Create;
+      Values:=Card.Find('customFields');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Row:=TJSONArray(Values).Objects[J];
+        Field:=Definitions.Get(Row.Get('_id',''),TJSONObject(nil));
+        Value:=Row.Find('value');
+        if (Field=nil) or (Value=nil) or (Value.JSONType in [jtNull,jtObject]) then Continue;
+        Name:=Field.Get('name','');
+        if Name='' then Continue;
+        if Value.JSONType=jtNumber then
+        begin
+          Entry:=TJSONObject.Create(['name',Name]);
+          Entry.Add('number_value',Value.Clone);
+        end else
+        begin
+          Options:=Field.Get('settings',TJSONObject(nil));
+          Choices:=nil;
+          if Options<>nil then Choices:=Options.Get('dropdownItems',TJSONArray(nil));
+          if Value is TJSONArray then
+          begin
+            Text:='';
+            for K:=0 to Value.Count-1 do
+            begin
+              if K>0 then Text:=Text+', ';
+              Text:=Text+FieldText(Value.Items[K],Choices);
+            end;
+          end else Text:=FieldText(Value,Choices);
+          Entry:=TJSONObject.Create(['name',Name,'text_value',Text]);
+        end;
+        Fields.Add(Entry);
+      end;
+      if Fields.Count>0 then Task.Add('custom_fields',Fields) else Fields.Free;
+      Subtasks:=TJSONArray.Create;
+      for J:=0 to Items.Count-1 do
+      begin
+        Row:=Items.Objects[J];
+        if Row.Get('cardId','')=Id then Subtasks.Add(TJSONObject.Create([
+          'name',Row.Get('title',''),'completed',Row.Get('isFinished',False)]));
+      end;
+      if Subtasks.Count>0 then Task.Add('subtasks',Subtasks) else Subtasks.Free;
+      Stories:=TJSONArray.Create;
+      for J:=0 to Comments.Count-1 do
+      begin
+        Row:=Comments.Objects[J];
+        if Row.Get('cardId','')<>Id then Continue;
+        Stories.Add(TJSONObject.Create(['resource_subtype','comment_added','text',Row.Get('text',''),
+          'created_by',TJSONObject.Create(['name',Lookup(People,Row.Get('userId',''),'username')]),
+          'created_at',Row.Get('createdAt','')]));
+      end;
+      if Stories.Count>0 then Task.Add('stories',Stories) else Stories.Free;
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
+      J:=Index.Get(Id,-1);
+      if J<0 then Continue;
+      Task:=Tasks.Objects[J];
+      Key:=Card.Get('parentId','');
+      if (Key<>Id) and (Index.Find(Key)<>nil) then Task.Add('parent',TJSONObject.Create(['gid',Key]));
+      Blockers:=Card.Get('cardDependencies',TJSONArray(nil));
+      if Blockers=nil then Continue;
+      for J:=0 to Blockers.Count-1 do
+      begin
+        Row:=Blockers.Objects[J]; Key:=Row.Get('cardId','');
+        case Row.Get('type','') of
+          'blocks':AddBlocker(Key,Id);
+          'is-blocked-by':AddBlocker(Id,Key);
+        end;
+      end;
+    end;
+    Result:=Document.AsJSON;
+  finally
+    ClosedList.Free; Definitions.Free; Labels.Free; People.Free; Sections.Free; Index.Free; Document.Free;
+  end;
+end;
+
+end.

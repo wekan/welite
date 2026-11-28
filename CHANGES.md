@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Asana task JSON with sections, dependencies, comments,
+  checklist items, custom fields and time spent. Chromium checks that
+  the export honors the selected fields.
+
 - Download GitLab issue JSON with labels, people, dates, time spent and
   notes. Selected Scrum sprints and releases become GitLab iterations
   and milestones. Chromium verifies planning, field selection and access.
