@@ -8479,7 +8479,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
   Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
-  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun,CanApply:Boolean; Policy:TFieldPolicy;
+  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
 
   function Fail(Code:Integer; const Error,Reason:string):Integer;
   var Body:TJSONObject;
@@ -8704,9 +8704,11 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     else Result:='record-not-imported';
   end;
 
-  function PreviewObservations(Entries:TJSONArray):string;
-  var Seen:TStringList; Entry,Snap:TJSONObject; V:TJSONData; J,Count:Integer;
-    SprintId,Day,ObservationKey,FieldId:string; Started,Captured,SnapshotAt:TDateTime;
+  function PlanObservations(Entries:TJSONArray):string;
+  const Hints='{"startedAt":"date","capturedAt":"date","snapshot":{"at":"date"}}';
+  var Seen:TStringList; Entry,Snap,Doc,Remapped:TJSONObject; V:TJSONData; J,Count:Integer;
+    StartMs,CaptureMs:Int64;
+    SprintId,Day,ObservationKey,FieldId,Id,TargetSprint,Path:string; Started,Captured,SnapshotAt:TDateTime;
 
     function ReadTimestamp(V:TJSONData; out Stamp:TDateTime):Boolean;
     begin
@@ -8749,6 +8751,25 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
           else Summary.Booleans['truncated']:=True;
           Continue;
         end;
+        Path:='dailyObservations.'+SprintId+'.'+Day;
+        Remapped:=ImportSnapshot(Snap,Path);
+        try
+          if not DryRun then
+          begin
+            TargetSprint:=SprintMap.Get(SprintId,'');
+            StartMs:=DateTimeToUnix(Started,True)*1000+MilliSecondOf(Started);
+            CaptureMs:=DateTimeToUnix(Captured,True)*1000+MilliSecondOf(Captured);
+            V:=JsonDate(StartMs);
+            try Id:=Sha256Hex('["'+StringToJSONString(TargetSprint)+'","'+V.AsString+'","'+Day+'"]');
+            finally V.Free; end;
+            Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'sprintId',TargetSprint,'day',Day,
+              'startedAt',StartMs,'capturedAt',CaptureMs,'consistency','observed']);
+            try
+              Doc.Add('snapshot',Remapped.Clone);
+              StageRecord(Doc,Id,Hints);
+            finally Doc.Free; end;
+          end;
+        finally Remapped.Free; end;
         Inc(Count);
       end;
       Summary.Integers['dailyObservations']:=Count;
@@ -8758,7 +8779,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   procedure PlanCardChanges(Entries:TJSONArray);
   var CardIds,SourceCards,Targets:TJSONArray; TargetIndex:TJSONObject; Matches:TScrumCardMatches;
-    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows,EventRows,FollowUpIds,Snapshot,SnapshotRows:TJSONData;
+    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows,EventRows,FollowUpIds,Observations:TJSONData;
     QueryRows:TWLRows; QueryRow:TWLRow; J,Updated,Unchanged,Unmatched:Integer;
     CardId,Field,Reason,Ref,Previous,CardReadSql:string; Changed:Boolean;
     Past,Releases,OldReleases,SourceReleases:TJSONArray; K,TextLimit:Integer;
@@ -8782,6 +8803,22 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         if Map<>nil then Id:=Map.Get(Id,'');
         AddUnique(Items,Id);
       end;
+    end;
+
+    procedure RememberSnapshotCards(Snapshot:TJSONData);
+    var SnapshotRows:TJSONData; Index:Integer; Id:string;
+    begin
+      if not (Snapshot is TJSONObject) then Exit;
+      SnapshotRows:=TJSONObject(Snapshot).Find('cards');
+      if not (SnapshotRows is TJSONArray) then Exit;
+      for Index:=0 to SnapshotRows.Count-1 do
+        if SnapshotRows.Items[Index] is TJSONObject then
+        begin
+          Id:=TJSONObject(SnapshotRows.Items[Index]).Get('cardId','');
+          if (Id='') or (Ids.IndexOf(Id)>=0) then Continue;
+          Ids.Add(Id);
+          CardIds.Add(Id);
+        end;
     end;
 
   begin
@@ -8821,21 +8858,16 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
             end;
           end;
       for K:=0 to NewSprints.Count-1 do
-        for Field in ['startSnapshot','closeSnapshot'] do
-        begin
-          Snapshot:=NewSprints.Objects[K].Find(Field);
-          if not (Snapshot is TJSONObject) then Continue;
-          SnapshotRows:=TJSONObject(Snapshot).Find('cards');
-          if not (SnapshotRows is TJSONArray) then Continue;
-          for J:=0 to SnapshotRows.Count-1 do
-            if SnapshotRows.Items[J] is TJSONObject then
-            begin
-              CardId:=TJSONObject(SnapshotRows.Items[J]).Get('cardId','');
-              if (CardId='') or (Ids.IndexOf(CardId)>=0) then Continue;
-              Ids.Add(CardId);
-              CardIds.Add(CardId);
-            end;
-        end;
+        for Field in ['startSnapshot','closeSnapshot'] do RememberSnapshotCards(NewSprints.Objects[K].Find(Field));
+      Observations:=Transfer.Find('dailyObservations');
+      if Observations is TJSONArray then
+        for K:=0 to Observations.Count-1 do
+          if Observations.Items[K] is TJSONObject then
+          begin
+            Entry:=TJSONObject(Observations.Items[K]);
+            if SprintActions.Get(Entry.Get('sprintId',''),-1)=Ord(smaCreate) then
+              RememberSnapshotCards(Entry.Find('snapshot'));
+          end;
       if CardIds.Count=0 then Exit;
       SourceRows:=FileData.Find('cards');
       if (FileData<>Transfer) and (SourceRows is TJSONArray) then
@@ -9010,19 +9042,15 @@ begin
   FormatName:=Transfer.Get('format','');
   if (FormatName<>'wekan-scrum-1') and (FormatName<>'wekan-scrum-2') then
     Exit(Fail(400,'invalid-scrum-transfer','Unsupported Scrum transfer version'));
-  CanApply:=True;
   for Key in ['cards','lists','swimlanes','dailyObservations','events'] do
   begin
     Data:=Transfer.Find(Key);
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
     if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
-    if (Data.Count>0) and (Key<>'cards') and (Key='dailyObservations') then CanApply:=False;
     if (Key='dailyObservations') and (FormatName='wekan-scrum-1') then
       Exit(Fail(400,'invalid-scrum-transfer','Daily observations require version 2'));
   end;
-  if not DryRun and not CanApply then
-    Exit(Fail(501,'scrum-transfer-unavailable','Saving this type of Scrum data is unavailable'));
   Shared:=IsShared(Db);
   WriteSql:='';
   Guard:='1';
@@ -9182,7 +9210,9 @@ begin
     Data:=Transfer.Find('dailyObservations');
     if Data is TJSONArray then
     begin
-      Key:=PreviewObservations(TJSONArray(Data));
+      Collection:='scrumDailySnapshots'; NativeTable:='_wl_scrum_daily_snapshots';
+      try Key:=PlanObservations(TJSONArray(Data));
+      except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
       if Key<>'' then Exit(Fail(400,'invalid-scrum-transfer',Key));
     end;
     if not DryRun and (WriteSql<>'') then
@@ -9195,7 +9225,7 @@ begin
       end;
       Summary.Booleans['changed']:=True;
     end;
-    Summary.Add('canApply',CanApply);
+    Summary.Add('canApply',True);
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
   finally NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
