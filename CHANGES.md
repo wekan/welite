@@ -18,7 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   WIP limits changed through REST or the board methods.
 
 - Record label additions and removals from the HTML5 card in History,
-  with the complete label set before and after each edit.
+  with the complete label set before and after each edit. Restore an earlier
+  set when all of its labels still belong to the board.
 
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.

@@ -2981,6 +2981,42 @@ begin
   Result := 1;
 end;
 
+function RestoreCardLabels(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope:string;
+  Content:TJSONObject):Integer;
+var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Labels, Guard:string; Index:Integer;
+begin
+  Value:=Content.Find('value');
+  if not (Value is TJSONArray) then Exit(0);
+  for Index:=0 to Value.Count-1 do
+  begin
+    Item:=Value.Items[Index];
+    if (Item.JSONType<>jtString) or (Item.AsString='') or (Pos(#0,Item.AsString)>0) then Exit(0);
+  end;
+  Labels:=Q(Value.AsJSON);
+  Snapshot:='(SELECT json_group_array(labelId) FROM (SELECT labelId FROM card_labels WHERE cardId='+Q(CardId)+' ORDER BY labelId))';
+  Rows:=Db.Query('SELECT '+Snapshot+';');
+  if Length(Rows)<>1 then Exit(0);
+  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+CardScope+') AND '+Snapshot+'='+Q(Rows[0][0])+
+    ' AND NOT EXISTS(SELECT 1 FROM json_each('+Labels+') j WHERE NOT EXISTS(SELECT 1 FROM board_labels l WHERE l.boardId='+
+    Q(BoardId)+' AND l.id=j.value))';
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Card labels changed'') END; '+
+    'DELETE FROM card_labels WHERE cardId='+Q(CardId)+'; INSERT INTO card_labels(cardId,labelId) SELECT DISTINCT '+
+    Q(CardId)+',value FROM json_each('+Labels+'); COMMIT;') then
+  begin
+    Db.Exec('ROLLBACK;');
+    Exit(0);
+  end;
+  Before:=TJSONObject.Create(['field','labelIds','value',GetJSON(Rows[0][0])]);
+  try
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'labels','restored',Before,Content,RowId,UserId);
+    except
+      // History never fails the restore it records.
+    end;
+  finally Before.Free;end;
+  Result:=1;
+end;
+
 function RestoreCardRow(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
 var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField: string; R: TWLRows; Before, After: TJSONObject;
   function MayChange(const BoardId: string): Boolean;
@@ -3001,6 +3037,11 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
+  if (Field='labelIds') and (Group='labels') then
+  begin
+    if R[0][0]<>Str(Row,'boardId') then Exit(0);
+    Exit(RestoreCardLabels(Db,UserId,R[0][0],CardId,Str(Row,'_id'),Scope,TJSONObject(Content)));
+  end;
   if (Field = 'customFields') and (Group = 'customFields') then
   begin
     Before := CustomFieldHistorySnapshot(Db, CardId);
@@ -3277,7 +3318,7 @@ begin
           end;
           // A card's title or description: whoever may edit that card now.
           if (Str(Row, 'entityType') = 'card') and ((Str(Row, 'group') = 'title') or (Str(Row, 'group') = 'description') or (Str(Row, 'group') = 'dates') or (Str(Row, 'group') = 'customFields') or
-            (Str(Row, 'group') = 'lifecycle')) then
+            (Str(Row, 'group') = 'lifecycle') or (Str(Row, 'group') = 'labels')) then
           begin
             Done := RestoreCardRow(T.Db, UserId, Row, Readable);
             if Done < 0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
