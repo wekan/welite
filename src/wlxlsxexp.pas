@@ -1003,7 +1003,8 @@ var Report, Cards: TJSONArray; Card, Entry: TJSONObject;
   var Rows:TJSONArray; N:Integer;
   begin
     Result:=TFPHashObjectList.Create(False);
-    Rows:=Board.Arrays[Key];
+    Rows:=Board.Get(Key,TJSONArray(nil));
+    if Rows=nil then Exit;
     for N:=0 to Rows.Count-1 do
       Result.Add(Rows.Objects[N].Get('_id',''),Rows.Objects[N]);
   end;

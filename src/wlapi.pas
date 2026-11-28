@@ -3275,9 +3275,11 @@ begin
 end;
 
 procedure WriteExternalWorkbook(Output:TStream; const T:TWLTenant; const BoardId,Format:string;
-  Payload:TJSONObject);
+  Payload:TJSONObject; const Fields:string);
 var Workflow:TJSONData;
 begin
+  if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
+  FilterBoardExportFields(Payload,Fields,True,Format='planner',True);
   case Format of
     'planner': WritePlannerDocument(Output,Payload);
     'teamwork': WriteTeamworkDocument(Output,Payload);
@@ -3375,9 +3377,7 @@ begin
               begin
                 EntryStream:=TMemoryStream.Create;
                 Files.Add(EntryStream);
-                if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
-                FilterBoardExportFields(Payload,Fields,True,False,True);
-                WriteExternalWorkbook(EntryStream,T,BoardId,Format,Payload);
+                WriteExternalWorkbook(EntryStream,T,BoardId,Format,Payload,Fields);
                 EntryStream.Position:=0;
               end;
             'vikunja':
@@ -3957,14 +3957,7 @@ begin
         ListId := '';
       end;
       if ExternalWorkbook then
-      begin
-        if Format<>'planner' then
-        begin
-          if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
-          FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],True,False,True);
-        end;
-        WriteExternalWorkbook(Output,T,BoardId,Format,Payload);
-      end
+        WriteExternalWorkbook(Output,T,BoardId,Format,Payload,aRequest.QueryFields.Values['fields'])
       else WriteBoardDocument(Output, Payload, aRequest.QueryFields.Values['fields'], Scoped, OtherCards, LaneId, ListId, @LoadPreview, SingleCard, AsPdf);
     except SendError(aResponse, 500, 'Could not export board'); Exit; end;
     aResponse.Code := 200;
