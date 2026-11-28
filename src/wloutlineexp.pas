@@ -10,6 +10,7 @@ function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
 function LeoBoard(Board:TJSONObject):string;
 function TaskwarriorBoard(Board:TJSONObject):string;
+function TodoistBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -142,6 +143,126 @@ begin
     if not Row.Get('archived', False) then
       Output.Values[Row.Get('_id', '')] := Row.Get(NameKey, '');
   end;
+end;
+
+function TodoistBoard(Board:TJSONObject):string;
+var Lines, Sections, ListNames, Labels, Users:TStringList;
+  Cards, Items, Comments:TJSONArray;
+  Card, Entry:TJSONObject;
+  Spaces:TRegExpr; Values:TJSONData;
+  Section, CardId, Key, Content, Priority, Owner, Name, StartDate, DueDate, DateLang, Zone, Deadline, DeadlineLang:string;
+  I,J:Integer;
+
+  procedure Row(const Cells:array of string);
+  var Column:Integer; Line,Cell:string;
+  begin
+    Line:='';
+    for Column:=0 to 13 do
+    begin
+      if Column>0 then Line:=Line+',';
+      if Column>High(Cells) then Continue;
+      Cell:=Cells[Column];
+      if (Pos(',',Cell)>0) or (Pos('"',Cell)>0) or (Pos(#10,Cell)>0) or (Pos(#13,Cell)>0) then
+        Cell:='"'+StringReplace(Cell,'"','""',[rfReplaceAll])+'"';
+      Line:=Line+Cell;
+    end;
+    Lines.Add(Line);
+  end;
+
+  function CardSection(Entry:TJSONObject):string;
+  begin
+    Result:=ListNames.Values[Entry.Get('listId','')];
+    if Result='' then Result:='No section';
+  end;
+
+  function TodoistDate(const Value:string):string;
+  var At:TDateTime; Clock:string;
+  begin
+    if not TryISO8601ToDate(Value,At,True) then Exit('');
+    Result:=FormatDateTime('yyyy-mm-dd',At);
+    Clock:=FormatDateTime('hh":"nn',At);
+    if Clock<>'00:00' then Result:=Result+' '+Clock;
+  end;
+
+begin
+  Lines:=TStringList.Create; Sections:=TStringList.Create;
+  ListNames:=TStringList.Create; Labels:=TStringList.Create; Users:=TStringList.Create;
+  Spaces:=TRegExpr.Create('(?:'+WhiteSpace+')+');
+  try
+    Lines.LineBreak:=#13#10;
+    Sections.CaseSensitive:=True; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; Users.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(Users,Board.Arrays['users'],'username');
+    Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems']; Comments:=Board.Arrays['comments'];
+    Row(['TYPE','CONTENT','DESCRIPTION','PRIORITY','INDENT','AUTHOR','RESPONSIBLE','DATE','DATE_LANG',
+      'TIMEZONE','DURATION','DURATION_UNIT','DEADLINE','DEADLINE_LANG']);
+    Row(['meta','view_style=board']);
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Section:=CardSection(Card);
+      if Sections.IndexOf(Section)<0 then Sections.Add(Section);
+    end;
+    for Section in Sections do
+    begin
+      if Section<>'No section' then Row(['section',Section]);
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        if Card.Get('archived',False) or (CardSection(Card)<>Section) then Continue;
+        CardId:=Card.Get('_id','');
+        Content:=Trim(Spaces.Replace(Card.Get('title',''),' '));
+        if Content='' then Content:='Untitled';
+        Priority:='4';
+        Values:=Card.Find('labelIds');
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Name:=Labels.Values[Values.Items[J].AsString];
+          if (Length(Name)=2) and (Name[1]='p') and (Name[2] in ['1'..'3']) then
+          begin
+            if Priority='4' then Priority:=Name[2];
+          end else if Name<>'' then Content:=Content+' @'+Spaces.Replace(Trim(Name),'_');
+        end;
+        Owner:='';
+        for Key in ['assignees','members'] do
+        begin
+          Values:=Card.Find(Key);
+          if Values is TJSONArray then for J:=0 to Values.Count-1 do
+          begin
+            Owner:=Users.Values[Values.Items[J].AsString];
+            if Owner<>'' then Break;
+          end;
+          if Owner<>'' then Break;
+        end;
+        StartDate:=TodoistDate(Card.Get('startAt','')); DueDate:=TodoistDate(Card.Get('dueAt',''));
+        DateLang:=''; Zone:=''; Deadline:=''; DeadlineLang:='';
+        if DueDate='' then StartDate:=''
+        else
+        begin
+          DateLang:='en'; Zone:='UTC';
+          if StartDate='' then StartDate:=DueDate
+          else begin Deadline:=DueDate; DeadlineLang:='en'; end;
+        end;
+        Row(['task',Content,Card.Get('description',''),Priority,'1','',Owner,StartDate,DateLang,Zone,'','',Deadline,DeadlineLang]);
+        for J:=0 to Items.Count-1 do
+        begin
+          Entry:=Items.Objects[J];
+          if (Entry.Get('cardId','')=CardId) and not Entry.Get('isFinished',False) then
+            Row(['task',Entry.Get('title',''),'','4','2']);
+        end;
+        for J:=0 to Comments.Count-1 do
+        begin
+          Entry:=Comments.Objects[J];
+          Name:=Entry.Get('text','');
+          if (Entry.Get('cardId','')=CardId) and (Trim(Name)<>'') then
+            Row(['note',Name,'','','',Users.Values[Entry.Get('userId','')]]);
+        end;
+      end;
+    end;
+    Result:=Lines.Text;
+  finally Spaces.Free; Users.Free; Labels.Free; ListNames.Free; Sections.Free; Lines.Free; end;
 end;
 
 function TaskwarriorUUID(const CardId:string):string;

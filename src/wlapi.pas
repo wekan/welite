@@ -3120,7 +3120,7 @@ begin
 end;
 
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Body, Extension, CreatedAt, ModifiedAt, Format: string; Payload: TJSONObject;
+var T: TWLTenant; BoardId, UserId, Body, Extension, CreatedAt, ModifiedAt, Format: string; Payload: TJSONObject; Output:TStringStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
@@ -3137,6 +3137,7 @@ begin
         (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana'), (Format='asana') or (Format='zenkit'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
+        'todoist': Body := TodoistBoard(Payload);
         'taskwarrior': Body := TaskwarriorBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
         'leo': Body := LeoBoard(Payload);
@@ -3166,6 +3167,7 @@ begin
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
     'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
+    'todoist': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
   end;
@@ -3173,9 +3175,12 @@ begin
   aResponse.SetCustomHeader('Content-Disposition', 'attachment; filename="board.' + Extension + '"');
   aResponse.SetCustomHeader('Cache-Control', 'private, no-store');
   aResponse.SetCustomHeader('Referrer-Policy', 'no-referrer');
-  aResponse.Content := Body;
-  aResponse.ContentLength := Length(Body);
-  aResponse.SendContent;
+  Output:=TStringStream.Create(Body);
+  try
+    aResponse.ContentLength:=Output.Size;
+    aResponse.ContentStream:=Output;
+    try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
+  finally Output.Free; end;
 end;
 
 procedure ApiBoardVikunja(aRequest: TRequest; aResponse: TResponse);

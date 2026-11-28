@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Todoist CSV with sections, task priorities and tags, start
+  dates and deadlines, unfinished checklist entries and notes. Downloads
+  preserve the CSV line endings and quoted fields.
+
 - Export Zenkit JSON with stages, item hierarchy, checklists, comments
   and selected custom fields. Chromium verifies the exported hierarchy
   and that field selection omits deselected data.

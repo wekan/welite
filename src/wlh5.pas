@@ -2863,6 +2863,7 @@ begin
     '/export/leo?fields=">Leo (.leo)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/opml?fields=">OPML (.opml)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/taskwarrior?fields=">Taskwarrior (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/todoist?fields=">Todoist (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/todotxt?fields=">todo.txt (.txt)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/orgmode?fields=">Org mode (.org)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/nullboard?fields=">Nullboard (.nbx)</a></li><li><a class="js-export-fields" download href="' + Base +
