@@ -391,6 +391,17 @@ def run(request,database,administrator,member,base):
             dump = json.loads(body)
             assert dump['wekanScrumMapping'] == jira['wekanScrumMapping']
             assert dump['issues'][0]['fields']['customfield_10016'] == 0
+            status, _, body = request('GET', '/api/boards/' + imported + '/export?' +
+                                      urlencode(dict(token=administrator, fields='scrum,custom-fields')))
+            assert status == 200, body
+            board = json.loads(body)
+            definition = next(field for field in board['customFields']
+                              if field['settings'].get('jiraEstimateFieldId') == 'customfield_10016')
+            assert board['scrum'] == dict(estimateSource='customField',
+                                         estimateCustomFieldId=definition['_id'], estimateUnit='hours')
+            status, _, body = request('GET', '/api/boards/' + imported + '/export?' +
+                                      urlencode(dict(token=administrator, fields='description')))
+            assert status == 200 and b'estimateCustomFieldId' not in body, body
     jira.pop('wekanScrumMapping')
     jira['issues'][0]['fields']['customfield_10016'] = 0
     story_points = dict(type='number', custom='com.pyxis.greenhopper.jira:jsw-story-points')

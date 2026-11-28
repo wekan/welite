@@ -447,6 +447,24 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
     Result:=TJSONObject(TJSONArray(Data.Find(TableName)).Objects[Index].Clone);
     Id:=Result.Find('id');
     if Id<>nil then begin Result.Add('_id',Id.Clone);Result.Delete('id');end;
+    if TableName='boards' then
+    begin
+      Extra:=nil;
+      try
+        try Extra:=GetJSON(Result.Get('settings_json','{}'));
+        except on E:Exception do Extra:=nil; end;
+        if Extra is TJSONObject then
+        begin
+          Field:=TJSONObject(Extra).Find('scrum');
+          if Field is TJSONObject then
+          begin
+            Result.Add('scrum',Field.Clone);
+            TJSONObject(Extra).Delete('scrum');
+            Result.Strings['settings_json']:=Extra.AsJSON;
+          end;
+        end;
+      finally Extra.Free; end;
+    end;
     if TableName='lists' then
     begin
       Field:=Result.Find('scrum_category');

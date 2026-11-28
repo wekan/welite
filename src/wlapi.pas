@@ -11039,6 +11039,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
            SettingsLiteral(Settings,'currencyCode'),SettingsLiteral(Settings,'stringtemplateFormat'),
            SettingsLiteral(Settings,'stringtemplateSeparator'),SettingsRemainder(Settings)])+
           'INSERT INTO custom_field_boards(customFieldId,boardId) VALUES('+Id+','+Board+'); '+Dropdown+DropdownGuard;
+        if (TargetBoard='') and (SourceFormat='jira') and
+          (Settings<>nil) and (Settings.Get('jiraEstimateFieldId','')<>'') then
+          Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum'',json_object('+
+            '''estimateSource'',''customField'',''estimateCustomFieldId'','+Id+',''estimateUnit'','+
+            QuotedStr(Settings.Get('jiraEstimateUnit','points'))+')) WHERE id='+Board+'; ';
       finally Settings.Free;end;
     end;
   end;
