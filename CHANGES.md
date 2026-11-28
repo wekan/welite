@@ -36,6 +36,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Set or clear the swimlane color from the board menu and restore it from
   History. The header shows the current color.
 
+- Verify clearing a card color through REST and restoring the cleared state
+  from History in the shared Chromium suite.
+
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
