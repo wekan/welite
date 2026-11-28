@@ -137,3 +137,30 @@ def run(request,db,session):
     assert restored[0]==200 and json.loads(restored[2])['result']['restored']==1,restored
     assert custom_value()==('First line\n日本語',)
     print('PASS: native custom-field History restore and undo/redo preserve text and absence')
+
+    def save_scrum(kind, identity, changes, revision):
+        reply=request('POST','/_methods/scrum.save'+kind,
+                      json.dumps(['protected',identity,changes,revision]).encode(),
+                      extra_headers=headers)
+        return reply[0],json.loads(reply[2])
+
+    status,reply=save_scrum('Sprint',None,dict(name='Native sprint',plannedStart='2026-10-01'),None)
+    assert status==200,reply
+    sprint=reply['result']
+    assert sprint['revision']==1 and sprint['plannedStart']=='2026-10-01T00:00:00.000Z',sprint
+    status,reply=save_scrum('Sprint',sprint['_id'],dict(name='Updated native sprint'),1)
+    assert status==200 and reply['result']['revision']==2,reply
+    status,reply=save_scrum('Sprint',sprint['_id'],dict(name='Stale native sprint'),1)
+    assert status==409 and reply['error']=='scrum-conflict',reply
+    status,reply=save_scrum('Release',None,dict(name='Native release'),None)
+    assert status==200 and reply['result']['state']=='planned',reply
+    status,reply=save_scrum('Event',None,dict(name='Native review',kind='review',
+                            sprintId=sprint['_id'],startsAt='2026-10-01T12:00:00Z',
+                            followUpCardIds=['card']),None)
+    assert status==200 and reply['result']['followUpCardIds']==['card'],reply
+    export=request('GET',f'/api/boards/protected/export?token={session}')
+    assert export[0]==200,export
+    transfer=json.loads(export[2])['scrumTransfer']
+    assert transfer['sprints'][0]['name']=='Updated native sprint',transfer
+    assert transfer['events'][0]['followUpCardIds']==['card'],transfer
+    print('PASS: native Scrum planning saves, rejects stale edits and exports records')

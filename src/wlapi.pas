@@ -3671,6 +3671,7 @@ var Transfer, Settings, Item, Meta:TJSONObject; Spr, Rel, Events, Daily, Losses,
       case Name of
         'scrumSprints': Result:='_wl_scrum_sprints';
         'scrumReleases': Result:='_wl_scrum_releases';
+        'scrumEvents': Result:='_wl_scrum_events';
       end;
       if (Result<>'') and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(Result)))<>1) then Result:='';
       Exit;

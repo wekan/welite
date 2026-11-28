@@ -5424,6 +5424,285 @@ begin
   finally OldReleases.Free; Ids.Free; PastIds.Free; ReleaseIds.Free; Meta.Free; Doc.Free; end;
 end;
 
+function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string):Integer;
+const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
+  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","provenance":{"sourceTimestamp":"date"}}';
+var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope:string;
+  Doc,Changes,Provenance,Reply:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
+  Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
+  Revision,Expected,NowMs,Ms,EndMs:Int64; NewRecord,Shared,IsEvent,IsSprint:Boolean;
+
+  function Fail(Status:Integer; const Error,Reason:string):Integer;
+  var Payload:TJSONObject;
+  begin
+    Payload:=TJSONObject.Create(['error',Error,'reason',Reason]);
+    try Answer:=Payload.AsJSON; finally Payload.Free; end;
+    Result:=Status;
+  end;
+
+  function Invalid(const Reason:string):Integer;
+  begin Result:=Fail(400,'invalid-scrum',Reason); end;
+
+  function TextValue(Value:TJSONData; Limit:Integer):Boolean;
+  begin
+    Result:=(Value is TJSONString) and (Length(UTF8Decode(Value.AsString))<=Limit) and (Pos(#0,Value.AsString)=0);
+  end;
+
+  function ValidId(Value:TJSONData):Boolean;
+  begin Result:=TextValue(Value,200) and (Value.AsString<>''); end;
+
+  function DateValue(Value:TJSONData; out Millis:Int64):Boolean;
+  var Stamp:TDateTime; DateText:string; Extended:Boolean;
+  begin
+    Extended:=Value is TJSONObject;
+    if Extended then
+    begin
+      if Value.Count<>1 then Exit(False);
+      Value:=TJSONObject(Value).Find('$date');
+    end;
+    if Extended and (Value is TJSONNumber) then
+      Exit(TryStrToInt64(Value.AsJSON,Millis) and (Millis>=-8640000000000000) and (Millis<=8640000000000000));
+    if not (Value is TJSONString) then Exit(False);
+    DateText:=Value.AsString;
+    if (Length(DateText)=10) and not Extended then DateText:=DateText+'T00:00:00Z';
+    if not Extended and ((Length(DateText)<20) or (Length(DateText)>24) or (DateText[11]<>'T') or
+      (DateText[Length(DateText)]<>'Z')) then Exit(False);
+    try
+      if not TryISO8601ToDate(DateText,Stamp,True) then Exit(False);
+      Millis:=DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp);
+      Result:=True;
+    except Result:=False; end;
+  end;
+
+  procedure Put(Doc:TJSONObject; const Key:string; Value:TJSONData);
+  begin Doc.Delete(Key); Doc.Add(Key,Value.Clone); end;
+
+  procedure PutDate(Doc:TJSONObject; const Key:string; Millis:Int64);
+  begin Doc.Delete(Key); Doc.Add(Key,Millis); end;
+
+  procedure UseDateStrings(Doc:TJSONObject; const Keys:array of string);
+  var Key:string; Date:TJSONData; Millis:Int64;
+  begin
+    for Key in Keys do
+    begin
+      Date:=Doc.Find(Key);
+      if (Date is TJSONNumber) and TryStrToInt64(Date.AsJSON,Millis) then
+      begin Doc.Delete(Key); Doc.Add(Key,JsonDate(Millis)); end;
+    end;
+  end;
+
+begin
+  if (Args.Count<3) or (Args.Count>4) or not ValidId(Args.Items[0]) or
+    not (Args.Items[2] is TJSONObject) then Exit(Fail(400,'Match.Error','Expected board, record ID and changes'));
+  NewRecord:=Args.Items[1].JSONType=jtNull;
+  if not NewRecord and not ValidId(Args.Items[1]) then Exit(Fail(400,'Match.Error','Invalid record ID'));
+  Expected:=-1;
+  if (Args.Count=4) and (Args.Items[3].JSONType<>jtNull) then
+    if not (Args.Items[3] is TJSONNumber) or not TryStrToInt64(Args.Items[3].AsJSON,Expected) or (Expected<0) then
+      Exit(Fail(400,'Match.Error','Expected a nonnegative revision'));
+  BoardId:=Args.Strings[0]; Changes:=Args.Objects[2];
+  if NewRecord then Id:=NewId else Id:=Args.Strings[1];
+  IsSprint:=Method='scrum.saveSprint'; IsEvent:=Method='scrum.saveEvent';
+  if IsSprint then begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end
+  else if IsEvent then begin Collection:='scrumEvents'; NativeTable:='_wl_scrum_events'; end
+  else begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Guard:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
+  if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then Exit(Fail(403,'not-authorized','Board administration required'));
+  for Key in ['scrumImportPending','scrumHistoryPending'] do
+  begin
+    TableName:=ScrumRecordTable(Db,Key,'',ColumnName);
+    if TableName='' then Continue;
+    Condition:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId)+')';
+    if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then
+      Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
+    Guard:=Guard+' AND '+Condition;
+  end;
+  Doc:=nil;
+  Shared:=IsShared(Db);
+  Revision:=0;
+  Scope:='';
+  try
+    if NewRecord then Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'incarnation',NewId])
+    else
+    begin
+      TableName:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
+      if TableName='' then Exit(Fail(404,'not-found','Scrum record not found'));
+      Scope:='json_extract('+ColumnName+',''$._id'')='+QuotedStr(Id)+' AND json_extract('+ColumnName+
+        ',''$.boardId'')='+QuotedStr(BoardId);
+      Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE '+Scope);
+      if Length(Rows)<>1 then Exit(Fail(404,'not-found','Scrum record not found'));
+      Previous:=Rows[0][0];
+      Scope:=Scope+' AND json('+ColumnName+')='+QuotedStr(Previous);
+      if Shared then Doc:=ExactObject(PlainDocument(Previous)) else Doc:=ExactObject(Previous);
+      Value:=Doc.Find('revision');
+      if (Value<>nil) and (not (Value is TJSONNumber) or not TryStrToInt64(Value.AsJSON,Revision) or
+        (Revision<0) or (Revision>=High(LongInt))) then Exit(Invalid('Invalid stored revision'));
+      if (Expected<0) or (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum data changed'));
+      if IsSprint and (Doc.Get('state','')<>'planned') then Exit(Invalid('Only planned sprints can be edited'));
+    end;
+    for I:=0 to Changes.Count-1 do
+    begin
+      Key:=Changes.Names[I]; Value:=Changes.Items[I];
+      case Key of
+        'name':
+          begin
+            if not TextValue(Value,200) then Exit(Invalid('Invalid name'));
+            Text:=Trim(Value.AsString);
+            if Text='' then Exit(Invalid('Name is required'));
+            Doc.Delete(Key); Doc.Add(Key,Text);
+            Continue;
+          end;
+        'goal','notes','capacityUnit':
+          begin
+            if ((Key='goal') and IsEvent) or ((Key='notes') and IsSprint) or ((Key='capacityUnit') and not IsSprint) then
+              Exit(Invalid('Unknown planning field'));
+            if Key='capacityUnit' then J:=80 else J:=10000;
+            if not TextValue(Value,J) then Exit(Invalid('Invalid planning text'));
+          end;
+        'plannedStart','plannedEnd','releasedAt','startsAt':
+          begin
+            if ((Key='startsAt')<>IsEvent) or ((Key='releasedAt') and IsSprint) then Exit(Invalid('Unknown planning date'));
+            if Value.JSONType=jtNull then begin Put(Doc,Key,Value); Continue; end;
+            if not DateValue(Value,Ms) then Exit(Invalid('Use an ISO UTC date'));
+            PutDate(Doc,Key,Ms);
+            Continue;
+          end;
+        'state':
+          if IsSprint or IsEvent or not (Value is TJSONString) or
+            ((Value.AsString<>'planned') and (Value.AsString<>'released') and (Value.AsString<>'cancelled')) then
+            Exit(Invalid('Invalid release state'));
+        'kind':
+          if not IsEvent or not (Value is TJSONString) or
+            ((Value.AsString<>'planning') and (Value.AsString<>'daily') and (Value.AsString<>'review') and
+             (Value.AsString<>'retrospective')) then Exit(Invalid('Invalid event kind'));
+        'capacity','timeboxMinutes':
+          begin
+            if ((Key='capacity') and not IsSprint) or ((Key='timeboxMinutes') and not IsEvent) then
+              Exit(Invalid('Unknown planning field'));
+            if (Key='capacity') and (Value.JSONType=jtNull) then begin Doc.Delete(Key); Continue; end;
+            if Key='capacity' then Text:='1000000000000' else Text:='10080';
+            if not (Value is TJSONNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) or
+              (Value.AsFloat<0) or (Value.AsFloat>StrToInt64(Text)) then Exit(Invalid('Invalid planning number'));
+          end;
+        'sprintId':
+          if not IsEvent or not ValidId(Value) then Exit(Invalid('Invalid event sprint'));
+        'followUpCardIds':
+          begin
+            if not IsEvent or not (Value is TJSONArray) or (Value.Count>1000) then Exit(Invalid('Invalid follow-up cards'));
+            Seen:=TStringList.Create; Seen.CaseSensitive:=True;
+            FollowUps:=TJSONArray.Create;
+            Doc.Delete(Key); Doc.Add(Key,FollowUps);
+            try
+              for J:=0 to Value.Count-1 do
+              begin
+                Data:=Value.Items[J];
+                if not ValidId(Data) then Exit(Invalid('Invalid follow-up card'));
+                if Seen.IndexOf(Data.AsString)>=0 then Continue;
+                Seen.Add(Data.AsString); FollowUps.Add(Data.Clone);
+              end;
+            finally Seen.Free; end;
+            Continue;
+          end;
+        'provenance':
+          begin
+            if not (Value is TJSONObject) then Exit(Invalid('Invalid provenance'));
+            Provenance:=TJSONObject.Create;
+            Doc.Delete(Key); Doc.Add(Key,Provenance);
+            for J:=0 to Value.Count-1 do
+            begin
+              Text:=TJSONObject(Value).Names[J]; Data:=Value.Items[J];
+              case Text of
+                'system': if not TextValue(Data,100) then Exit(Invalid('Invalid source system'));
+                'projectId','recordId': if not TextValue(Data,500) then Exit(Invalid('Invalid source reference'));
+                'unit': if not TextValue(Data,80) then Exit(Invalid('Invalid source unit'));
+                'sourceTimestamp':
+                  begin
+                    if Data.JSONType=jtNull then Continue;
+                    if not DateValue(Data,Ms) then Exit(Invalid('Invalid source timestamp'));
+                    PutDate(Provenance,Text,Ms); Continue;
+                  end;
+                else Exit(Invalid('Unknown provenance field'));
+              end;
+              Put(Provenance,Text,Data);
+            end;
+            Continue;
+          end;
+        else Exit(Invalid('Unknown planning field'));
+      end;
+      Put(Doc,Key,Value);
+    end;
+
+    if not IsEvent and (Doc.Get('name','')='') then Exit(Invalid('Name is required'));
+    Data:=Doc.Find('plannedStart'); Value:=Doc.Find('plannedEnd');
+    if (Data is TJSONNumber) and (Value is TJSONNumber) and
+      TryStrToInt64(Data.AsJSON,Ms) and TryStrToInt64(Value.AsJSON,EndMs) and (Ms>EndMs) then
+      Exit(Invalid('Start must precede end'));
+    if IsEvent then
+    begin
+      Text:=Doc.Get('sprintId','');
+      if (Text='') or (Doc.Get('kind','')='') or not (Doc.Find('startsAt') is TJSONNumber) then
+        Exit(Invalid('Sprint, event kind and date are required'));
+      TableName:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',ColumnName);
+      if TableName='' then Exit(Invalid('Select a sprint on this board'));
+      Condition:='EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+QuotedStr(Text)+
+        ' AND json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId)+')';
+      if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then Exit(Invalid('Select a sprint on this board'));
+      Guard:=Guard+' AND '+Condition;
+      Data:=Doc.Find('followUpCardIds');
+      if (Data is TJSONArray) and (Data.Count>0) then
+      begin
+        Text:='';
+        for I:=0 to Data.Count-1 do
+        begin
+          if not ValidId(Data.Items[I]) then Exit(Invalid('Invalid follow-up card'));
+          if Text<>'' then Text:=Text+',';
+          Text:=Text+QuotedStr(Data.Items[I].AsString);
+        end;
+        Condition:='(SELECT count(DISTINCT id) FROM cards WHERE boardId='+QuotedStr(BoardId)+
+          ' AND deletedAt IS NULL AND id IN ('+Text+'))='+IntToStr(Data.Count);
+        if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then Exit(Invalid('Follow-up card does not belong to this board'));
+        Guard:=Guard+' AND '+Condition;
+      end;
+    end;
+
+    Inc(Revision); Doc.Delete('revision'); Doc.Add('revision',Revision);
+    NowMs:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+    PutDate(Doc,'updatedAt',NowMs); Doc.Delete('updatedBy'); Doc.Add('updatedBy',UserId);
+    if NewRecord then
+    begin
+      Doc.Add('createdAt',NowMs); Doc.Add('createdBy',UserId);
+      if not IsEvent and (Doc.Find('state')=nil) then Doc.Add('state','planned');
+      if Shared then Sql:=InsertDocSql(Db,Collection,Doc,Hints)
+      else Sql:='CREATE TABLE IF NOT EXISTS '+NativeTable+'(id TEXT PRIMARY KEY,boardId TEXT NOT NULL,'+
+        'document TEXT NOT NULL CHECK(json_valid(document))); INSERT INTO '+NativeTable+'(id,boardId,document) VALUES('+
+        QuotedStr(Id)+','+QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); ';
+    end
+    else
+    begin
+      TableName:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
+      Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+')';
+      if Shared then
+      begin
+        Text:=QuotedStr(TypedDocument(Doc.AsJSON,Previous,Hints));
+        Text:='CASE WHEN typeof('+ColumnName+')=''blob'' THEN jsonb('+Text+') ELSE '+Text+' END';
+      end
+      else Text:=QuotedStr(Doc.AsJSON);
+      Sql:='UPDATE '+TableName+' SET '+ColumnName+'='+Text+' WHERE '+Scope+'; ';
+    end;
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+      ' THEN 1 ELSE json(''Scrum data changed'') END; '+Sql+'COMMIT;') then
+    begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
+    UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt']);
+    Value:=Doc.Find('provenance');
+    if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['sourceTimestamp']);
+    Reply:=TJSONObject.Create;
+    Reply.Add('result',Doc); Doc:=nil;
+    try Answer:=Reply.AsJSON; finally Reply.Free; end;
+    Result:=200;
+  finally Doc.Free; end;
+end;
+
 function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 const Defaults='{"enabled":false,"productGoal":"","definitionOfDone":"","estimateSource":"poker",'+
   '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
@@ -6870,7 +7149,8 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
-  if (Name='scrum.configure') or (Name='scrum.updateCard') then
+  if (Name='scrum.configure') or (Name='scrum.updateCard') or (Name='scrum.saveSprint') or
+    (Name='scrum.saveRelease') or (Name='scrum.saveEvent') then
   begin
     Args:=nil;
     try
@@ -6878,7 +7158,8 @@ begin
       if not (Args is TJSONArray) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
       if Name='scrum.configure' then Code:=ConfigureScrum(T.Db,S.UserId,TJSONArray(Args),Error)
-      else Code:=UpdateScrumCard(T.Db,S.UserId,TJSONArray(Args),Error);
+      else if Name='scrum.updateCard' then Code:=UpdateScrumCard(T.Db,S.UserId,TJSONArray(Args),Error)
+      else Code:=SaveScrumRecord(T.Db,S.UserId,Name,TJSONArray(Args),Error);
       if Code=200 then AnnounceToAll;
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free; end;
