@@ -59,7 +59,8 @@ begin
   T.Db:=Db;T.DbPath:=Path;
   T.FilesDir:=ExtractFilePath(ExcludeTrailingPathDelimiter(ExtractFilePath(Path)));
   T.Dir:=ExtractFilePath(ExcludeTrailingPathDelimiter(T.FilesDir));
-  RunScheduledRules(T,Local,Utc);
+  if IsShared(Db) then RunScheduledRules(T,Local,Utc);
+  if MinuteOf(Utc) mod 15=0 then CaptureActiveScrumDays(Db);
 end;
 
 procedure TWLCleanRouter.DoRouteRequest(Request:TRequest;Response:TResponse);

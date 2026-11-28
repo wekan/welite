@@ -33,6 +33,9 @@ interface
 uses
   SysUtils, Classes, HTTPDefs, fpjson, wldb, wlauth, wli18n;
 
+procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
+procedure CaptureActiveScrumDays(Db:TWLDb);
+
 const
   LOGIN_COOKIE = 'meteor_login_token';
 
@@ -5424,13 +5427,13 @@ begin
   finally OldReleases.Free; Ids.Free; PastIds.Free; ReleaseIds.Free; Meta.Free; Doc.Free; end;
 end;
 
-function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string):Integer;
+function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string; IsDaily:Boolean=False):Integer;
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
-var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql:string;
+var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql,Day,DailyId,DailyTable,DailyColumn,DailyScope:string;
   Doc,Changes,Provenance,Reply:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
   Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
-  Revision,Expected,NowMs,Ms,EndMs:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose:Boolean;
+  Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose:Boolean;
 
   function Fail(Status:Integer; const Error,Reason:string):Integer;
   var Payload:TJSONObject;
@@ -5573,7 +5576,7 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
   begin
     Result:=False;
     Reason:='Valid planned start and end dates are required';
-    if not IsClose and (not (Doc.Find('plannedStart') is TJSONNumber) or not (Doc.Find('plannedEnd') is TJSONNumber) or
+    if IsStart and (not (Doc.Find('plannedStart') is TJSONNumber) or not (Doc.Find('plannedEnd') is TJSONNumber) or
       (Doc.Find('plannedStart').AsInt64>Doc.Find('plannedEnd').AsInt64)) then Exit;
     BoardQuery:='SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId);
     R:=Db.Query(BoardQuery);
@@ -5583,29 +5586,31 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
     Guard:=Guard+' AND ('+BoardQuery+')='+QuotedStr(Raw);
     Setup:=ExactObject(Raw);
     Cards:=nil; Snap:=nil; Input:=nil; Initial:=nil;
-    if IsClose then begin Kind:='close'; SnapshotKey:='closeSnapshot'; end
+    if IsDaily then begin Kind:='daily'; SnapshotKey:='dailySnapshot'; end
+    else if IsClose then begin Kind:='close'; SnapshotKey:='closeSnapshot'; end
     else begin Kind:='start'; SnapshotKey:='startSnapshot'; end;
     try
       Settings:=nil;
-      Field:=Setup.Find('scrum');
+      if IsDaily then Field:=Doc.Find('startSnapshot') else Field:=Setup.Find('scrum');
       if Field is TJSONObject then Settings:=TJSONObject(Field);
+      if IsDaily and (Settings=nil) then Exit;
       UnitName:='points'; Source:='poker'; Completion:='dueComplete'; FieldId:='';
       if Settings<>nil then
       begin
-        UnitName:=Settings.Get('estimateUnit',UnitName);
+        UnitName:=Settings.Get(IfThen(IsDaily,'unit','estimateUnit'),UnitName);
         Source:=Settings.Get('estimateSource',Source);
         Completion:=Settings.Get('completionPolicy',Completion);
         FieldId:=Settings.Get('estimateCustomFieldId','');
         Reason:='Scrum accountabilities must reference active board members';
-        if not ActiveMember(Settings.Find('productOwnerId')) or not ActiveMember(Settings.Find('scrumMasterId')) then Exit;
+        if not IsDaily and (not ActiveMember(Settings.Find('productOwnerId')) or not ActiveMember(Settings.Find('scrumMasterId'))) then Exit;
         Field:=Settings.Find('developerIds');
-        if Field is TJSONArray then
+        if not IsDaily and (Field is TJSONArray) then
           for J:=0 to Field.Count-1 do
             if not ActiveMember(Field.Items[J]) then Exit;
       end;
       Reason:='Capacity and estimates must use the same unit';
       Field:=Doc.Find('capacity');
-      if not IsClose and (Field is TJSONNumber) and (Doc.Get('capacityUnit','')<>UnitName) then Exit;
+      if IsStart and (Field is TJSONNumber) and (Doc.Get('capacityUnit','')<>UnitName) then Exit;
       EstimateSql:='CASE WHEN json_type(cards.extra_json,''$.poker.estimation'') IN (''integer'',''real'',''text'') '+
         'THEN json_extract(cards.extra_json,''$.poker.estimation'') END';
       if Source='customField' then
@@ -5619,7 +5624,7 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
       end;
       CardScope:='cards.boardId='+QuotedStr(BoardId)+' AND cards.deletedAt IS NULL AND '+
         'json_extract(cards.extra_json,''$.scrum.sprintId'')='+QuotedStr(Id);
-      if not IsClose then CardScope:=CardScope+' AND cards.archived=0';
+      if IsStart then CardScope:=CardScope+' AND cards.archived=0';
       DoneSql:=IfThen(Completion='doneLists','COALESCE(l.scrum_category=''done'',0)','COALESCE(cards.dueComplete,0)=1');
       Query:='SELECT json_group_array(json_object(''cardId'',cardId,''listId'',listId,''estimate'',estimate,'+
         '''done'',done,''archived'',archived,''original'',original)) '+
@@ -5686,9 +5691,16 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
           QuotedStr(Id)+') THEN '+PastSql+' ELSE json_insert('+PastSql+',''$[#]'','+QuotedStr(Id)+') END),'+
           '''$.scrumRevision'',COALESCE(json_extract(cards.extra_json,''$.scrumRevision''),0)+1) WHERE '+CardScope+'; ';
       end;
-      Totals:=TJSONObject.Create;
-      Doc.Delete('reportTotals'); Doc.Add('reportTotals',Totals);
-      if IsClose then AddReportTotals(Initial,Cards,Totals) else AddReportTotals(Cards,nil,Totals);
+      if IsDaily then
+      begin
+        if Settings.Get('partial',False) then Snap.Add('partial',True);
+      end
+      else
+      begin
+        Totals:=TJSONObject.Create;
+        Doc.Delete('reportTotals'); Doc.Add('reportTotals',Totals);
+        if IsClose then AddReportTotals(Initial,Cards,Totals) else AddReportTotals(Cards,nil,Totals);
+      end;
       if Shared then
       begin
         Chunks:=0;
@@ -5707,6 +5719,7 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
       end
       else begin Snap.Add('cards',Cards); Cards:=nil; end;
       Doc.Delete(SnapshotKey); Doc.Add(SnapshotKey,Snap); Snap:=nil;
+      if IsDaily then Exit(True);
       Doc.Delete('state');
       if IsClose then
       begin
@@ -5730,7 +5743,7 @@ begin
   Expected:=-1;
   BoardId:=Args.Strings[0];
   Rollover:='';
-  if IsStart or IsCancel or IsClose then
+  if IsStart or IsCancel or IsClose or IsDaily then
   begin
     if ((IsStart and (Args.Count<>3)) or (IsCancel and (Args.Count<>4))) or not ValidId(Args.Items[1]) or not (Args.Items[2] is TJSONNumber) or
       not TryStrToInt64(Args.Items[2].AsJSON,Expected) or (Expected<0) then
@@ -5759,13 +5772,17 @@ begin
     Changes:=Args.Objects[2];
   end;
   if NewRecord then Id:=NewId else Id:=Args.Strings[1];
-  IsSprint:=IsStart or IsCancel or IsClose or (Method='scrum.saveSprint'); IsEvent:=Method='scrum.saveEvent';
+  IsSprint:=IsStart or IsCancel or IsClose or IsDaily or (Method='scrum.saveSprint'); IsEvent:=Method='scrum.saveEvent';
   if IsSprint then begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end
   else if IsEvent then begin Collection:='scrumEvents'; NativeTable:='_wl_scrum_events'; end
   else begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
-  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
-  try Guard:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
-  if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then Exit(Fail(403,'not-authorized','Board administration required'));
+  if IsDaily then Guard:='EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0)'
+  else
+  begin
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Guard:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
+    if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then Exit(Fail(403,'not-authorized','Board administration required'));
+  end;
   for Key in ['scrumImportPending','scrumHistoryPending'] do
   begin
     TableName:=ScrumRecordTable(Db,Key,'',ColumnName);
@@ -5815,6 +5832,56 @@ begin
           if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['at']);
         end;
         Answer:='{"result":'+Doc.AsJSON+'}';
+        Exit(200);
+      end;
+      if IsDaily then
+      begin
+        if Doc.Get('state','')<>'active' then Exit(200);
+        Value:=Doc.Find('startSnapshot');
+        if not (Value is TJSONObject) then Exit(200);
+        Data:=TJSONObject(Value).Find('at');
+        if not (Data is TJSONNumber) or not TryStrToInt64(Data.AsJSON,DailyStart) then Exit(200);
+        NowMs:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
+        if NowMs<DailyStart then Exit(200);
+        Value:=JsonDate(NowMs);
+        try Day:=Copy(Value.AsString,1,10); finally Value.Free; end;
+        Value:=JsonDate(DailyStart);
+        try DailyId:=Sha256Hex('["'+StringToJSONString(Id)+'","'+Value.AsString+'","'+Day+'"]');
+        finally Value.Free; end;
+        DailyTable:=ScrumRecordTable(Db,'scrumDailySnapshots','_wl_scrum_daily_snapshots',DailyColumn);
+        if Shared and (DailyTable='') then
+        begin
+          if not EnsureSharedCollection(Db,'scrumDailySnapshots') then Exit(409);
+          DailyTable:=ScrumRecordTable(Db,'scrumDailySnapshots','',DailyColumn);
+          if DailyTable='' then Exit(409);
+        end;
+        DailyScope:='';
+        if DailyTable<>'' then
+        begin
+          DailyScope:='NOT EXISTS(SELECT 1 FROM '+DailyTable+' WHERE json_extract('+DailyColumn+',''$.boardId'')='+
+            QuotedStr(BoardId)+' AND json_extract('+DailyColumn+',''$.sprintId'')='+QuotedStr(Id)+
+            ' AND json_extract('+DailyColumn+',''$.day'')='+QuotedStr(Day)+
+            ' AND COALESCE(json_extract('+DailyColumn+',''$.startedAt.$d''),json_extract('+DailyColumn+
+            ',''$.startedAt''))='+IntToStr(DailyStart)+')';
+          if Length(Db.Query('SELECT 1 WHERE '+DailyScope))<>1 then Exit(200);
+          Guard:=Guard+' AND '+DailyScope;
+        end;
+        Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+')';
+        if not BuildSprintSnapshot(Text) then Exit(409);
+        Reply:=TJSONObject.Create(['_id',DailyId,'boardId',BoardId,'sprintId',Id,'startedAt',DailyStart,
+          'day',Day,'capturedAt',NowMs,'consistency','observed']);
+        try
+          Reply.Add('snapshot',Doc.Extract('dailySnapshot'));
+          if Shared then Sql:=InsertDocSql(Db,'scrumDailySnapshots',Reply,
+            '{"startedAt":"date","capturedAt":"date","snapshot":{"at":"date","chunks":"int","rowCount":"int"}}')
+          else Sql:='CREATE TABLE IF NOT EXISTS _wl_scrum_daily_snapshots(id TEXT PRIMARY KEY,'+
+            'boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); '+
+            'INSERT INTO _wl_scrum_daily_snapshots(id,boardId,document) VALUES('+
+            QuotedStr(DailyId)+','+QuotedStr(BoardId)+','+QuotedStr(Reply.AsJSON)+'); ';
+        finally Reply.Free; end;
+        if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+          ' THEN 1 ELSE json(''Scrum observation changed'') END; '+SnapshotSql+Sql+'COMMIT;') then
+        begin Db.Exec('ROLLBACK;'); Exit(409); end;
         Exit(200);
       end;
       if (Expected<0) or (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum data changed'));
@@ -6011,6 +6078,28 @@ begin
     try Answer:=Reply.AsJSON; finally Reply.Free; end;
     Result:=200;
   finally Doc.Free; end;
+end;
+
+procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
+var Args:TJSONArray; Answer:string;
+begin
+  Args:=TJSONArray.Create([BoardId,SprintId,0]);
+  try
+    try SaveScrumRecord(Db,'','',Args,Answer,True);
+    except
+      // A failed observation can be retried. Earlier observations are immutable.
+    end;
+  finally Args.Free; end;
+end;
+
+procedure CaptureActiveScrumDays(Db:TWLDb);
+var TableName,ColumnName:string; Rows:TWLRows; Row:TWLRow;
+begin
+  TableName:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',ColumnName);
+  if TableName='' then Exit;
+  Rows:=Db.Query('SELECT json_extract('+ColumnName+',''$.boardId''),json_extract('+ColumnName+
+    ',''$._id'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.state'')=''active''');
+  for Row in Rows do CaptureScrumDaily(Db,Row[0],Row[1]);
 end;
 
 function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
@@ -7480,7 +7569,9 @@ begin
           404: Error:='not-found';
           else Error:='scrum-pending';
         end;
-        SendJsonAnswer(Response,Code,'{"error":"'+Error+'","reason":"Could not read Scrum daily observations"}');
+        if Code=409 then
+          SendJsonAnswer(Response,Code,'{"error":"'+Error+'","reason":"The Scrum import is incomplete or observations are unavailable."}')
+        else SendJsonAnswer(Response,Code,'{"error":"'+Error+'","reason":"Could not read Scrum daily observations"}');
       end;
     finally Args.Free; end;
     Exit;

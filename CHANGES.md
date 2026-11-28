@@ -805,6 +805,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Capture the first Scrum observation of each UTC day for active sprints
+  when daily history is read and in the maintenance pass every fifteen
+  minutes. Use the sprint's original estimate and completion settings.
+  Later reads preserve the first observation. Native board exports include
+  the captured observations.
+
 - Read stored Scrum daily observations and export the same totals in Excel
   and PDF. Reports use the latest 366 observations in chronological order
   and scope card totals to the reader's assignments. Shared Chromium

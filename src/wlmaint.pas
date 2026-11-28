@@ -87,7 +87,7 @@ begin
               else if Rows[0][0]='table' then Succeeded:=SweepLegacyTokens(Db,UnixMillis(Now));
             end;
             // The scheduled rules, each minute since this store's last pass.
-            if (Length(Rows)=1) and (Rows[0][0]='view') and Assigned(ScheduledHook) then
+            if (Length(Rows)=1) and ((Rows[0][0]='view') or (Rows[0][0]='table')) and Assigned(ScheduledHook) then
             begin
               Minute:=Trunc(LocalTimeToUniversal(Now)*1440);
               From_:=StrToInt64Def(LastMinute.Values[Paths[i]],Minute-1)+1;

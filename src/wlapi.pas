@@ -3676,6 +3676,7 @@ var Transfer, Settings, Item, Meta:TJSONObject; Spr, Rel, Events, Daily, Losses,
         'scrumSprints': Result:='_wl_scrum_sprints';
         'scrumReleases': Result:='_wl_scrum_releases';
         'scrumEvents': Result:='_wl_scrum_events';
+        'scrumDailySnapshots': Result:='_wl_scrum_daily_snapshots';
       end;
       if (Result<>'') and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(Result)))<>1) then Result:='';
       Exit;
@@ -4051,6 +4052,10 @@ end;
 function ReadScrumDailyHistory(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
 begin
   Reply:=nil;
+  if (BoardId='') or (SprintId='') or (Length(UTF8Decode(SprintId))>200) or
+    (Pos(#0,BoardId+SprintId)>0) then Exit(400);
+  if BoardCanRead(Db,UserId,BoardId) or AssignedOnlyMember(Db,UserId,BoardId) then
+    CaptureScrumDaily(Db,BoardId,SprintId);
   if not Db.BeginRead then Exit(409);
   try
     try Result:=DailyHistorySnapshot(Db,UserId,BoardId,SprintId,Reply);
