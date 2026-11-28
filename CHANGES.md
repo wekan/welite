@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download an Excel workbook from All Boards with a named worksheet per
+  selected exportable board. The browser test verifies names, card data,
+  and exclusion of boards the requester cannot export.
+
 - Download selected or all exportable boards in a ZIP using the external
   text formats. All Boards offers Markdown, Trello and Obsidian Kanban.
   The browser audit covers the archive and board membership checks.

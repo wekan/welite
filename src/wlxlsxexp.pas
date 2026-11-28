@@ -5,7 +5,7 @@ interface
 uses Classes, Types, fpjson;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
-procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0);
+procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
@@ -526,7 +526,7 @@ begin
   TableRow(nil);
 end;
 
-procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray; const ReportSheet: string; ReportHeading: Integer);
+procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray; const ReportSheet: string; ReportHeading: Integer; MassBoards:TJSONArray);
 var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Part, Section: string;
   I: Integer; Known, CardDetails, ActivitySheet, BoardHeader, WithChecklists, WithComments, WithAttachments, WithSubtasks, WithPoker, WithStickers, WithLocations, WithDependencies, WithBoardInfo: Boolean;
   Users: TJSONArray; User: TJSONObject;
@@ -612,6 +612,45 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
     Writer.Line('</worksheet>');
     Sheet.Position := 0;
   end;
+  procedure WriteMassSheets;
+  var Names:TStringList; Index,Attempt,CharacterIndex:Integer;
+    Item:TJSONObject; Title,ShortTitle:UnicodeString; Suffix,Name:string;
+  begin
+    Names:=TStringList.Create;
+    try
+      for Index:=0 to MassBoards.Count-1 do
+      begin
+        Item:=MassBoards.Objects[Index];
+        Title:=UTF8Decode(Item.Get('title',''));
+        for CharacterIndex:=1 to Length(Title) do
+          if (Ord(Title[CharacterIndex])<32) or
+            (Pos(Title[CharacterIndex],UnicodeString('\/?*[]:'))>0) then Title[CharacterIndex]:=' ';
+        while Pos('  ',Title)>0 do
+          Delete(Title,Pos('  ',Title),1);
+        Title:=Trim(Title);
+        while (Title<>'') and (Title[1]=#39) do Delete(Title,1,1);
+        while (Title<>'') and (Title[Length(Title)]=#39) do SetLength(Title,Length(Title)-1);
+        Title:=Trim(Title);
+        if Title='' then Title:='Board';
+        Attempt:=1;
+        repeat
+          Suffix:='';
+          if Attempt>1 then Suffix:=' ('+IntToStr(Attempt)+')';
+          ShortTitle:=Copy(Title,1,31-Length(Suffix));
+          if (ShortTitle<>'') and (Ord(ShortTitle[Length(ShortTitle)])>=$D800) and
+            (Ord(ShortTitle[Length(ShortTitle)])<=$DBFF) then SetLength(ShortTitle,Length(ShortTitle)-1);
+          Name:=UTF8Encode(ShortTitle)+Suffix;
+          Inc(Attempt);
+        until (Names.IndexOf(Name)<0) and not SameText(Name,'History');
+        Names.Add(Name);
+        StartSheet(XmlText(Name));
+        Writer.Line('<sheetData>');
+        ReadBoardRows(Item,'',@Writer.Add,False,nil);
+        EndSheet;
+      end;
+    finally Names.Free; end;
+  end;
+
 
   procedure BoardColumns;
   begin
@@ -824,9 +863,17 @@ begin
         '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
         '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs>' +
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>');
-      if Report <> nil then StartSheet(ReportSheet) else StartSheet('Cards');
+      if MassBoards=nil then
+      begin
+        if Report <> nil then StartSheet(ReportSheet) else StartSheet('Cards');
+      end;
     end;
-    if Report <> nil then
+    if MassBoards<>nil then
+    begin
+      WriteMassSheets;
+      CardDetails:=False; BoardHeader:=False; ActivitySheet:=False;
+    end
+    else if Report <> nil then
     begin
       WriteReport;
       CardDetails := False;
@@ -905,7 +952,7 @@ begin
       Writer.Pdf.Save(Output);
       Exit;
     end;
-    EndSheet(CardDetails);
+    if MassBoards=nil then EndSheet(CardDetails);
     if not CardDetails and not Scoped and BoardHeader then
     begin
       StartSheet('Board');

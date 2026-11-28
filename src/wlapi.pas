@@ -3228,7 +3228,7 @@ end;
 procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant; Session:TWLSession;
   Format,MediaType,Extension,UserId,Fields,BoardId,IdFilter,Id,Body,Base,Name,Skipped:string;
-  Rows:TWLRows; Row:TWLRow; Payload:TJSONObject;
+  Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards:TJSONArray;
   Archive:TZipper; Output:TMemoryStream; Files:TList; Used:TStringList;
   NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
 
@@ -3245,7 +3245,7 @@ begin
   if SharedSettingOn(T.Db,'disableAllExport') or SharedSettingOn(T.Db,'anonymizeExportUsers') then
   begin SendError(aResponse,403,'Board export restricted by instance settings'); Exit; end;
   Format:=aRequest.RouteParams['format'];
-  if not BoardTextExportType(Format,MediaType,Extension) then
+  if (Format<>'excel') and not BoardTextExportType(Format,MediaType,Extension) then
   begin SendError(aResponse,404,'Unknown export format'); Exit; end;
   if (aRequest.Authorization<>'') or (aRequest.QueryFields.Values['authToken']<>'') or
     (aRequest.QueryFields.Values['token']<>'') then
@@ -3271,6 +3271,7 @@ begin
     ')'+IdFilter+' ORDER BY b.title,b.id LIMIT 1000;');
   Fields:=aRequest.QueryFields.Values['fields'];
   Archive:=TZipper.Create; Output:=TMemoryStream.Create; Files:=TList.Create;
+  Boards:=TJSONArray.Create;
   Used:=TStringList.Create; NamePattern:=TRegExpr.Create('[^A-Za-z0-9._-]+|-+');
   try
     Used.CaseSensitive:=False;
@@ -3283,10 +3284,16 @@ begin
       try
         Payload:=nil;
         if BoardHasMember(T.Db,UserId,BoardId) and not AssignedOnlyMember(T.Db,UserId,BoardId) then
-          Payload:=ReadRestBoardExport(T,UserId,BoardId,False);
+          Payload:=ReadRestBoardExport(T,UserId,BoardId,False,False,Format='excel');
         if Payload=nil then
         begin
           Skipped:=Skipped+Row[1]+' ('+BoardId+'): Board export forbidden'+#10;
+          Continue;
+        end;
+        if Format='excel' then
+        begin
+          Boards.Add(Payload);
+          Inc(Count);
           Continue;
         end;
         try
@@ -3310,18 +3317,28 @@ begin
       Inc(Count);
     end;
     if Count=0 then begin SendError(aResponse,404,'No board to export'); Exit; end;
-    if Skipped<>'' then AddFile('skipped.txt',Skipped);
-    Archive.SaveToStream(Output);
+    if Format='excel' then
+    begin
+      WriteBoardDocument(Output,nil,'',False,nil,'','',nil,False,False,nil,'',0,Boards);
+      aResponse.ContentType:='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      aResponse.SetCustomHeader('Content-Disposition','attachment; filename="wekan-boards.xlsx"');
+    end
+    else
+    begin
+      if Skipped<>'' then AddFile('skipped.txt',Skipped);
+      Archive.SaveToStream(Output);
+      aResponse.ContentType:='application/zip';
+      aResponse.SetCustomHeader('Content-Disposition','attachment; filename="wekan-boards-'+Format+'.zip"');
+    end;
     Output.Position:=0;
     aResponse.Code:=200;
-    aResponse.ContentType:='application/zip';
-    aResponse.SetCustomHeader('Content-Disposition','attachment; filename="wekan-boards-'+Format+'.zip"');
     aResponse.SetCustomHeader('Cache-Control','private, no-store');
     aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
     aResponse.ContentLength:=Output.Size;
     aResponse.ContentStream:=Output;
     try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
   finally
+    Boards.Free;
     Archive.Free;
     for I:=0 to Files.Count-1 do TObject(Files[I]).Free;
     Files.Free; Output.Free; Used.Free; NamePattern.Free;

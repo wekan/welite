@@ -1413,7 +1413,8 @@ begin
     '</ul><ul class="board-list js-boards">' + Items + '</ul>' +
     IfThen(SharedSettingOn(Db,'disableAllExport') or SharedSettingOn(Db,'anonymizeExportUsers'),'',
       '<details class="js-export-all-boards"><summary>'+E(Words.Text('export-all-boards','Export all boards'))+
-      '</summary><ul><li><a class="export-all-boards-format" download href="/api/export-all-boards/markdown">Markdown (.zip)</a></li>'+
+      '</summary><ul><li><a class="export-all-boards-format" download href="/api/export-all-boards/excel">Excel (.xlsx)</a></li>'+
+      '<li><a class="export-all-boards-format" download href="/api/export-all-boards/markdown">Markdown (.zip)</a></li>'+
       '<li><a class="export-all-boards-format" download href="/api/export-all-boards/trello">Trello (.zip)</a></li>'+
       '<li><a class="export-all-boards-format" download href="/api/export-all-boards/obsidian">Obsidian Kanban (.zip)</a></li>'+
       '</ul></details>')+'</div>';
