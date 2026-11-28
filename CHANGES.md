@@ -8,6 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Set the Scrum estimate source to the imported custom field on new Jira
   boards. Save the destination field ID and the selected estimate unit.
+  Shared HTTP coverage checks the stored Mongo document, numeric zero on
+  Jira re-export and omission of Scrum settings when deselected.
 
 - Detect the Jira story-points field from its schema when exactly one numeric
   field declares the Jira story-points type and there is no explicit mapping.

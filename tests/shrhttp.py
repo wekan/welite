@@ -605,6 +605,28 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert request('DELETE','/api/boards/b/lists/l/cards/'+subtask_id,token=token)[0]==200
                 print('PASS: single REST card creation persists its visible parent')
 
+                jira = dict(
+                    issues=[dict(key='EST-1', fields=dict(summary='Estimate zero', customfield_10016=0))],
+                    schema={'customfield_10016': dict(type='number')},
+                    wekanScrumMapping=dict(estimateFieldId='customfield_10016', estimateUnit='hours'),
+                )
+                status, _, body = request('POST', '/api/boards/import?source=jira', jira, token)
+                assert status == 200, (status, body)
+                jira_id = json.loads(body)['_id']
+                jira_board, = client.command({'find':'boards','filter':{'_id':jira_id}})['cursor']['firstBatch']
+                jira_field, = client.command({'find':'customFields','filter':{'boardIds':jira_id}})['cursor']['firstBatch']
+                assert jira_board['scrum'] == dict(estimateSource='customField',
+                    estimateCustomFieldId=jira_field['_id'], estimateUnit='hours')
+                jira_export = '/api/boards/' + jira_id + '/export'
+                status, _, body = request('GET', jira_export + '/jira?fields=scrum,custom-fields', token=token)
+                assert status == 200, (status, body)
+                jira_dump = json.loads(body)
+                assert jira_dump['wekanScrumMapping'] == jira['wekanScrumMapping']
+                assert jira_dump['issues'][0]['fields']['customfield_10016'] == 0
+                status, _, body = request('GET', jira_export + '?fields=description', token=token)
+                assert status == 200 and 'scrum' not in json.loads(body), (status, body)
+                print('PASS: Jira estimates survive shared import and export with remapped Scrum settings')
+
                 export_path='/api/boards/b/export'
                 assert request('GET',export_path+'?listId=l',token=token)[0]==400
                 for collection in ['rules','triggers','actions']:
