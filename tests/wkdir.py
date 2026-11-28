@@ -96,8 +96,18 @@ def make_tree(tmp, ferret):
     with zipfile.ZipFile(weddy / 'Example board.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('wekan.json', json.dumps({
             'title': 'Export <title>', 'description': 'Export & description',
-            'swimlanes': [{'title': 'Export lane'}], 'lists': [{'title': 'Export list'}],
-            'cards': [{'title': 'Export card', 'description': '<script>unsafe</script>'}],
+            'swimlanes': [{'_id': 'lane', 'title': 'Export lane'}],
+            'lists': [{'_id': 'list', 'title': 'Export list'}],
+            'cards': [{'_id': 'export-card', 'title': 'Export card', 'description': '<script>unsafe</script>',
+                       'listId': 'list', 'swimlaneId': 'lane', 'customFields': [{'_id': 'field', 'value': 'Blue & red'}]}],
+            'customFields': [{'_id': 'field', 'name': 'Export field', 'type': 'text'}],
+            'checklists': [{'_id': 'check', 'cardId': 'export-card', 'title': 'Export checklist'}],
+            'checklistItems': [
+                {'checklistId': 'check', 'cardId': 'export-card', 'title': 'Done', 'isFinished': True},
+                {'checklistId': 'check', 'cardId': 'other', 'title': 'Foreign checklist item'},
+            ],
+            'comments': [{'cardId': 'export-card', 'text': 'Export <comment>'},
+                         {'cardId': 'other', 'text': 'Foreign comment'}],
         }))
         archive.writestr('attachments/Example.png', wkfix.PNG)
     with zipfile.ZipFile(weddy / 'invalid.zip', 'w') as archive:
@@ -237,6 +247,14 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and b'Export &lt;title&gt;' in archive and b'&lt;script&gt;unsafe&lt;/script&gt;' in archive
         assert b'Export lane' in archive and b'Export list' in archive and b'Export card' in archive
         assert b'member=Example.png' in archive
+        assert b'card=export-card' in archive
+        status, _, card_detail = request('GET', archive_url + '&card=export-card')
+        assert status == 200 and all(text in card_detail for text in (
+            b'Export lane', b'Export list', b'Export field: Blue &amp; red', b'Export checklist',
+            b'[x] Done', b'Export &lt;comment&gt;', b'&lt;script&gt;unsafe&lt;/script&gt;'))
+        assert b'Foreign' not in card_detail
+        assert request('GET', archive_url + '&card=other')[0] == 404
+
         status, headers, payload = request('GET', archive_url + '&member=Example.png')
         assert status == 200 and payload == wkfix.PNG and headers['Content-Disposition'].startswith('attachment;')
         for name in ('invalid.zip', 'linked.zip', '../Example board.zip', 'missing.zip'):

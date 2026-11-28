@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Open individual cards in the WeKan board export ZIP browser. Card pages
+  show the description, swimlane, list, dates, archived state, exported
+  custom fields, checklists and comments. Linked and CLI HTTP tests verify
+  that comments and checklist items from another card stay out of the view.
+
 - Browse WeKan board export ZIPs directly from configured data roots. The
   Global Admin can read board, swimlane, list and card summaries, and download
   archived attachments without importing or changing the data. The existing

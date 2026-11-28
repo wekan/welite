@@ -891,9 +891,89 @@ begin
   end;
 end;
 
+function ArchiveObject(Rows: TJSONArray; const Id: string): TJSONObject;
+var I: Integer;
+begin
+  Result := nil;
+  if (Rows = nil) or (Id = '') then Exit;
+  for I := 0 to Rows.Count - 1 do
+    if (Rows.Items[I] is TJSONObject) and (WKStr(Rows.Objects[I], '_id') = Id) then
+    begin
+      if Result <> nil then Exit(nil);
+      Result := Rows.Objects[I];
+    end;
+end;
+
+function ArchiveCardDetails(const P: TPage; Board, Card: TJSONObject): string;
+var Rows, Items, Values: TJSONArray; Item, Definition, CheckItem: TJSONObject;
+  CardId, Text, CheckId, Checked: string; I, J: Integer;
+begin
+  CardId := WKStr(Card, '_id');
+  Result := '<p>' + Lines(WKStr(Card, 'description')) + '</p>';
+  Item := ArchiveObject(WKArr(Board, 'swimlanes'), WKStr(Card, 'swimlaneId'));
+  if Item <> nil then Result := Result + '<p>' + W(P, 'swimlane', 'Swimlane') + ': ' +
+    HtmlEncode(WKStr(Item, 'title')) + '</p>';
+  Item := ArchiveObject(WKArr(Board, 'lists'), WKStr(Card, 'listId'));
+  if Item <> nil then Result := Result + '<p>' + W(P, 'list', 'List') + ': ' +
+    HtmlEncode(WKStr(Item, 'title')) + '</p>';
+  Text := Dates(P, Card, '<br>');
+  if Text <> '' then Result := Result + '<p>' + Text + '</p>';
+  if WKBool(Card, 'archived') then Result := Result + '<p>' + W(P, 'archived', 'Archived') + '</p>';
+
+  Values := WKArr(Card, 'customFields');
+  Rows := WKArr(Board, 'customFields');
+  Text := '';
+  if Values <> nil then
+    for I := 0 to Values.Count - 1 do
+      if Values.Items[I] is TJSONObject then
+      begin
+        Item := Values.Objects[I];
+        Definition := ArchiveObject(Rows, WKStr(Item, '_id'));
+        if Definition <> nil then
+          Text := Text + '<li>' + HtmlEncode(WKStr(Definition, 'name')) + ': ' +
+            FieldValue(P, Definition, Item.Find('value')) + '</li>';
+      end;
+  if Text <> '' then Result := Result + '<h2>' + W(P, 'custom-fields', 'Custom Fields') + '</h2><ul>' + Text + '</ul>';
+
+  Rows := WKArr(Board, 'checklists');
+  Items := WKArr(Board, 'checklistItems');
+  Text := '';
+  if Rows <> nil then
+    for I := 0 to Rows.Count - 1 do
+      if (Rows.Items[I] is TJSONObject) and (WKStr(Rows.Objects[I], 'cardId') = CardId) then
+      begin
+        Item := Rows.Objects[I];
+        CheckId := WKStr(Item, '_id');
+        Text := Text + '<h3>' + HtmlEncode(WKStr(Item, 'title')) + '</h3><ul>';
+        if (Items <> nil) and (CheckId <> '') then
+          for J := 0 to Items.Count - 1 do
+            if Items.Items[J] is TJSONObject then
+            begin
+              CheckItem := Items.Objects[J];
+              if (WKStr(CheckItem, 'checklistId') <> CheckId) or (WKStr(CheckItem, 'cardId') <> CardId) then Continue;
+              if WKBool(CheckItem, 'isFinished') then Checked := '[x] ' else Checked := '[ ] ';
+              Text := Text + '<li>' + Checked + HtmlEncode(WKStr(CheckItem, 'title')) + '</li>';
+            end;
+        Text := Text + '</ul>';
+      end;
+  if Text <> '' then Result := Result + '<h2>' + W(P, 'checklists', 'Checklists') + '</h2>' + Text;
+
+  Rows := WKArr(Board, 'comments');
+  Text := '';
+  if Rows <> nil then
+    for I := 0 to Rows.Count - 1 do
+      if (Rows.Items[I] is TJSONObject) and (WKStr(Rows.Objects[I], 'cardId') = CardId) then
+      begin
+        Item := Rows.Objects[I];
+        Text := Text + '<p><small>' + HtmlEncode(WKDate(WKValue(Item, 'createdAt'))) + '</small><br>' +
+          Lines(WKStr(Item, 'text')) + '</p>';
+      end;
+  if Text <> '' then Result := Result + '<h2>' + W(P, 'comments', 'Comments') + '</h2>' + Text;
+end;
+
 procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
-var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name: string;
-  Input, Output: TStream; Board, Item: TJSONObject; Data, Entry: TJSONData; Names: TStringList;
+var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name, CardId: string;
+  Input, Output: TStream; Board, Item, Card: TJSONObject; Data, Entry: TJSONData; Names: TStringList;
   Download: RawByteString; Collection: string;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
@@ -931,6 +1011,18 @@ begin
     Title := WKStr(Board, 'title');
     if Title = '' then Title := ArchiveName;
     Query := 'root=' + IntToStr(RootIndex) + '&archive=' + HTTPEncode(ArchiveName);
+    CardId := Param(aRequest, 'card');
+    if CardId <> '' then
+    begin
+      Card := ArchiveObject(WKArr(Board, 'cards'), CardId);
+      if Card = nil then
+        Send(aResponse, P, Title, Crumbs(P, [Link(P, '/wekan/archive', Query, Title)]) +
+          '<p>' + W(P, 'field-link-not-found', 'Card not found.') + '</p>', 404)
+      else
+        Send(aResponse, P, WKStr(Card, 'title'), Crumbs(P, [Link(P, '/wekan/archive', Query, Title)]) +
+          '<h1>' + HtmlEncode(WKStr(Card, 'title')) + '</h1>' + ArchiveCardDetails(P, Board, Card));
+      Exit;
+    end;
     Body := Crumbs(P, []) + '<h1>' + HtmlEncode(Title) + '</h1><p>' +
       HtmlEncode(WKStr(Board, 'description')) + '</p>';
     for Collection in ['swimlanes', 'lists', 'cards'] do
@@ -944,7 +1036,11 @@ begin
         if Entry is TJSONObject then
         begin
           Item := TJSONObject(Entry);
-          Body := Body + '<li>' + HtmlEncode(WKStr(Item, 'title'));
+          CardId := WKStr(Item, '_id');
+          Body := Body + '<li>';
+          if (Collection = 'cards') and (CardId <> '') then
+            Body := Body + Link(P, '/wekan/archive', Query + '&card=' + HTTPEncode(CardId), WKStr(Item, 'title'))
+          else Body := Body + HtmlEncode(WKStr(Item, 'title'));
           if WKStr(Item, 'description') <> '' then
             Body := Body + '<p>' + HtmlEncode(WKStr(Item, 'description')) + '</p>';
           Body := Body + '</li>';
