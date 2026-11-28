@@ -805,6 +805,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Display Scrum values on cards and minicards according to each side's
+  Card Settings. Sprint and release references show their names on the
+  current board, and minicards have the work item type badge. Chromium
+  coverage checks independent visibility, multiple releases, zero rank,
+  and literal acceptance criteria.
+
 - Board administrators can save Scrum settings through `scrum.configure`.
   The Card Settings panes save their Scrum visibility choices independently.
   Shared Chromium coverage verifies the saved choices and rejects stale

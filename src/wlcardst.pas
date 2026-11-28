@@ -794,6 +794,8 @@ begin
     'location': Result := 'location';
     'activities': Result := 'activities';
     'descriptionText': Result := 'descriptionBadge';
+    'scrumSprint','scrumPastSprints','scrumRelease','scrumAcceptanceCriteria','scrumBacklogRank': Result := 'scrum';
+    'scrumIssueType': Result := 'scrumIssueType';
   else Result := '';
   end;
 end;

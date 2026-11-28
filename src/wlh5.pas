@@ -3612,7 +3612,7 @@ begin
 end;
 
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
-  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean): string;
+  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -3770,6 +3770,8 @@ begin
     end;
   end;
   Piece('comments');
+  Result:=Result+Scrum; Piece('scrum');
+  Result:=Result+IssueBadge; Piece('scrumIssueType');
   // The Minicard pane's order (wlcardst): its sections, its rows.
   if Length(ViewMinicardPieces) = 0 then ViewMinicardPieces := MinicardPieceOrder(nil, '');
   for i := 0 to High(ViewMinicardPieces) do Result := Result + SectionOf(Pieces, ViewMinicardPieces[i]);
@@ -4441,6 +4443,126 @@ begin
   Result:=Result+'</tbody></table></section></section>';
 end;
 
+function ScrumRecordNames(Db:TWLDb; const BoardId,Collection,NativeTable:string):TWLRows;
+var Rows:TWLRows; TableName,ColumnName:string;
+begin
+  Result:=nil;
+  if IsShared(Db) then
+  begin
+    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Collection));
+    if Length(Rows)<>1 then Exit;
+    TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+    ColumnName:='_ferretdb_sjson';
+  end
+  else
+  begin
+    if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(NativeTable)))<>1 then Exit;
+    TableName:=NativeTable;
+    ColumnName:='document';
+  end;
+  Result:=Db.Query('SELECT json_extract('+ColumnName+',''$._id''), json_extract('+ColumnName+
+    ',''$.name'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId));
+end;
+
+function ScrumCardValues(Words:TWLTranslator; const Metadata,Visibility,Side:string;
+  const Sprints,Releases:TWLRows; ShowIssueBadge:Boolean; out Badge:string):string;
+const Fields:array[0..5] of record
+  Suffix,Key,LabelKey,Caption:string;
+end=(
+  (Suffix:'Sprint'; Key:'sprintId'; LabelKey:'scrum-sprint'; Caption:'Sprint'),
+  (Suffix:'PastSprints'; Key:'pastSprintIds'; LabelKey:'scrum-past-sprints'; Caption:'Past sprints'),
+  (Suffix:'Release'; Key:'releaseIds'; LabelKey:'scrum-release'; Caption:'Release'),
+  (Suffix:'IssueType'; Key:'issueType'; LabelKey:'scrum-issue-type'; Caption:'Work item type'),
+  (Suffix:'AcceptanceCriteria'; Key:'acceptanceCriteria'; LabelKey:'scrum-acceptance-criteria'; Caption:'Acceptance criteria'),
+  (Suffix:'BacklogRank'; Key:'backlogRank'; LabelKey:'scrum-backlog-rank'; Caption:'Backlog rank'));
+var Data,Visible:TJSONObject; Value:TJSONData; I:Integer; Text,Issue,Icon,Tone,Key:string;
+
+  function Names(const Single,Multiple:string; const Rows:TWLRows):string;
+  var Item:TJSONData; Row:TWLRow; IDs:TStringList; Id:string; J:Integer;
+    procedure AddId(const Id:string);
+    begin if (Id<>'') and (IDs.IndexOf(Id)<0) then IDs.Add(Id); end;
+  begin
+    Result:='';
+    IDs:=TStringList.Create;
+    try
+      IDs.CaseSensitive:=True;
+      if Single<>'' then AddId(Data.Get(Single,''));
+      Item:=Data.Find(Multiple);
+      if Item is TJSONArray then
+        for J:=0 to Item.Count-1 do
+          if Item.Items[J] is TJSONString then AddId(Item.Items[J].AsString);
+      for Id in IDs do
+        for Row in Rows do
+          if (Row[0]=Id) and (Row[1]<>'') then
+          begin
+            if Result<>'' then Result:=Result+', ';
+            Result:=Result+Row[1];
+            Break;
+          end;
+    finally IDs.Free; end;
+  end;
+
+begin
+  Result:=''; Badge:='';
+  if (Visibility='{}') and (not ShowIssueBadge or (Metadata='{}')) then Exit;
+  Data:=nil; Visible:=nil;
+  try
+    try
+      Data:=ExactObject(Metadata);
+      Visible:=ExactObject(Visibility);
+    except Exit; end;
+    Value:=Data.Find('issueType');
+    if ShowIssueBadge and (Value is TJSONString) then
+    begin
+      Issue:=UTF8Encode(Copy(UTF8Decode(Trim(Value.AsString)),1,100));
+      if Issue<>'' then
+      begin
+        Key:=LowerCase(StringReplace(StringReplace(StringReplace(StringReplace(Issue,' ','',[rfReplaceAll]),
+          #9,'',[rfReplaceAll]),'_','',[rfReplaceAll]),'-','',[rfReplaceAll]));
+        case Key of
+          'bug','defect','incident','problem': begin Icon:='fa-bug'; Tone:='red'; end;
+          'story','userstory','requirement': begin Icon:='fa-bookmark'; Tone:='green'; end;
+          'task': begin Icon:='fa-check-square-o'; Tone:='blue'; end;
+          'subtask','technicaltask': begin Icon:='fa-level-down'; Tone:='blue'; end;
+          'epic','initiative','theme': begin Icon:='fa-bolt'; Tone:='purple'; end;
+          'improvement','enhancement','changerequest': begin Icon:='fa-arrow-up'; Tone:='green'; end;
+          'newfeature','feature': begin Icon:='fa-plus-square'; Tone:='green'; end;
+          'spike','research','investigation': begin Icon:='fa-search'; Tone:='orange'; end;
+          'test','testcase','qa': begin Icon:='fa-flask'; Tone:='orange'; end;
+          else begin Icon:='fa-circle-o'; Tone:='grey'; end;
+        end;
+        Badge:='<div class="badge minicard-issue-type issue-type-'+Tone+'" title="'+HtmlAttr(Issue)+
+          '"><span class="badge-icon"><i class="fa '+Icon+'"></i></span><span class="badge-text">'+E(Issue)+'</span></div>';
+      end;
+    end;
+    for I:=Low(Fields) to High(Fields) do
+    begin
+      if (Side='minicard') and (Fields[I].Suffix='IssueType') then Continue;
+      Value:=Visible.Find(Side+Fields[I].Suffix);
+      if not (Value is TJSONBoolean) or not Value.AsBoolean then Continue;
+      Text:='';
+      case Fields[I].Key of
+        'sprintId': Text:=Names('sprintId','',Sprints);
+        'pastSprintIds': Text:=Names('','pastSprintIds',Sprints);
+        'releaseIds': Text:=Names('releaseId','releaseIds',Releases);
+        'backlogRank':
+          begin
+            Value:=Data.Find(Fields[I].Key);
+            if Value is TJSONNumber then Text:=Value.AsJSON;
+          end;
+        else
+          begin
+            Value:=Data.Find(Fields[I].Key);
+            if Value is TJSONString then Text:=Value.AsString;
+          end;
+      end;
+      Result:=Result+'<div><strong>'+E(Words.Text(Fields[I].LabelKey,Fields[I].Caption))+
+        ':</strong> <span>'+E(Text)+'</span></div>';
+    end;
+    if Result<>'' then Result:='<div class="scrum-metadata">'+Result+'</div>';
+  finally Visible.Free; Data.Free; end;
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
@@ -4449,6 +4571,9 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
+  ScrumVisibility,ScrumValues,IssueBadge:string;
+  SprintNames,ReleaseNames,ScrumSettings:TWLRows;
+  ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
   var Row: TWLRow; Caption: string;
   begin
@@ -4492,6 +4617,16 @@ begin
   ViewBoardId := BoardId;
   ViewMinicardPieces := MinicardPieceOrder(Db, BoardId);
   ViewCardDates := CardDateOrder(Db, BoardId);
+  ScrumSettings:=Db.Query('SELECT COALESCE(json_extract(settings_json,''$.scrum.visibility''),''{}'') '+
+    'FROM boards WHERE id='+QuotedStr(BoardId)+' AND json_valid(settings_json)');
+  ScrumVisibility:='{}';
+  if Length(ScrumSettings)=1 then ScrumVisibility:=ScrumSettings[0][0];
+  if ScrumVisibility<>'{}' then
+  begin
+    SprintNames:=ScrumRecordNames(Db,BoardId,'scrumSprints','_wl_scrum_sprints');
+    ReleaseNames:=ScrumRecordNames(Db,BoardId,'scrumReleases','_wl_scrum_releases');
+  end;
+  ShowIssueBadge:=BoardSettingFlag(Db,BoardId,'allowsIssueTypeOnMinicard',True);
   Route := BoardRoute(BoardId, B[0][2]);
   Writable := (S.UserId <> '') and BoardCanWrite(Db, S.UserId, BoardId);
   BoardDates := Writable and BoardCanEditCardText(Db, S.UserId, BoardId);
@@ -4662,7 +4797,8 @@ begin
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.locations'')=''array'' THEN ' +
         'json_extract(c.extra_json,''$.locations'') ELSE ''[]'' END,' +
         'CASE WHEN json_valid(c.extra_json) THEN CASE WHEN json_type(c.extra_json,''$.requesters'')=''array'' THEN ' +
-        'json_extract(c.extra_json,''$.requesters'') ELSE ''[]'' END ELSE ''[]'' END,COALESCE(attachments.type,'''') ' +
+        'json_extract(c.extra_json,''$.requesters'') ELSE ''[]'' END ELSE ''[]'' END,COALESCE(attachments.type,''''), ' +
+        'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         'attachments.type IN (''image/png'',''image/jpeg'',''image/pjpeg'',''image/gif'',''image/webp'',''image/bmp'',''image/svg+xml'') AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
@@ -4670,6 +4806,7 @@ begin
         ' AND c.archived=0 AND c.deletedAt IS NULL' + FilterCond + ' ORDER BY ' + SortSql + 'c.sort,c.id;');
       for k := 0 to High(Cards) do
       begin
+        ScrumValues:=ScrumCardValues(Words,Cards[k][17],ScrumVisibility,'minicard',SprintNames,ReleaseNames,ShowIssueBadge,IssueBadge);
         MinicardFolded := ProfileFold(Db, S.UserId, 'collapsedCards', BoardId, Cards[k][0]);
         // A block that opens the card, as Weddy's and WeKan's minicard.
         Canvas := Canvas + '<div class="minicard-wrapper js-minicard" up-href="' +
@@ -4694,7 +4831,7 @@ begin
           '<span class="minicard-title-text">' +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15]], PlainLinks, PlainSource) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15]], PlainLinks, PlainSource,ScrumValues,IssueBadge) + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then
@@ -4743,7 +4880,8 @@ begin
     Selector := TSelectionScope.Create(Db);
     try
       Card := Db.Query('SELECT title,description,COALESCE(requestedBy,''''),COALESCE(assignedBy,''''),COALESCE(receivedAt,''''),' +
-        'COALESCE(startAt,''''),COALESCE(dueAt,''''),COALESCE(endAt,''''),swimlaneId,listId,COALESCE(color,'''') FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
+        'COALESCE(startAt,''''),COALESCE(dueAt,''''),COALESCE(endAt,''''),swimlaneId,listId,COALESCE(color,''''),'+
+        'CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrum''),''{}'') ELSE ''{}'' END FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
         QuotedStr(BoardId) + ' AND archived=0 AND deletedAt IS NULL AND ' + Selector.StringField('cards', 'id') +
         ' AND ' + Selector.StringField('cards', 'boardId') + ';');
     finally
@@ -4817,6 +4955,7 @@ begin
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));
     PutSection(Sections, 'vote', VoteSection(Db, Words, S.UserId, BoardId, CardId));
     PutSection(Sections, 'poker', PokerSection(Db, Words, S.UserId, BoardId, CardId));
+    PutSection(Sections,'scrum',ScrumCardValues(Words,Card[0][11],ScrumVisibility,'card',SprintNames,ReleaseNames,False,IssueBadge));
     PutSection(Sections, 'customFields', CustomFieldsSection(Db, Words, S, BoardId, CardId, Writable));
     PutSection(Sections, 'attachments', AttachmentsSection(Db, Words, BoardId, CardId, Writable, Writable and BoardCanAdmin(Db, S.UserId, BoardId)));
     if BoardAllows(Db, BoardId, 'allowsSubtasks') then
