@@ -8479,7 +8479,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
   Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
-  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
+  Ids,ListGuards:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
 
   function Fail(Code:Integer; const Error,Reason:string):Integer;
   var Body:TJSONObject;
@@ -8530,7 +8530,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   function ImportSnapshot(Source:TJSONObject; const Path:string):TJSONObject;
   var Items,SourceLists:TJSONData; RowsForList:TWLRows; Entry,NewEntry,SourceList:TJSONObject;
-    Cards:TJSONArray; CardId,ListId,TargetCard,TargetList,Title,Field:string;
+    Cards:TJSONArray; CardId,ListId,TargetCard,TargetList,Title,Field,ListScope,IdLookup,ListLookup,ListGuard:string;
     Stamp:TDateTime; Estimate:TJSONData; J,K,Missing:Integer; Total:Double;
   begin
     Items:=Source.Find('at');
@@ -8552,6 +8552,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
       Result.Add('cards',Cards);
       Missing:=0; Total:=0;
       SourceLists:=FileData.Find('lists');
+      ListScope:=' FROM lists WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId);
       for J:=0 to Items.Count-1 do
       begin
         if not (Items.Items[J] is TJSONObject) then raise EConvertError.Create('Invalid Scrum snapshot card');
@@ -8562,8 +8563,9 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         TargetList:='';
         if TargetCard<>'' then
         begin
-          RowsForList:=Db.Query('SELECT id FROM lists WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+
-            ' AND id='+QuotedStr(ListId));
+          IdLookup:=ListScope+' AND id='+QuotedStr(ListId);
+          ListLookup:=IdLookup;
+          RowsForList:=Db.Query('SELECT id'+ListLookup);
           if (Length(RowsForList)=0) and (FileData<>Transfer) and (SourceLists is TJSONArray) then
             for K:=0 to SourceLists.Count-1 do
               if SourceLists.Items[K] is TJSONObject then
@@ -8571,11 +8573,24 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
                 SourceList:=TJSONObject(SourceLists.Items[K]);
                 if SourceList.Get('_id','')<>ListId then Continue;
                 Title:=Trim(SourceList.Get('title',''));
-                if Title<>'' then RowsForList:=Db.Query('SELECT id FROM lists WHERE deletedAt IS NULL AND boardId='+
-                  QuotedStr(BoardId)+' AND trim(title)='+QuotedStr(Title)+' LIMIT 2');
+                if Title<>'' then
+                begin
+                  ListLookup:=ListScope+' AND trim(title)='+QuotedStr(Title);
+                  RowsForList:=Db.Query('SELECT id'+ListLookup+' LIMIT 2');
+                end;
                 Break;
               end;
-          if Length(RowsForList)=1 then TargetList:=RowsForList[0][0];
+          if Length(RowsForList)=1 then
+          begin
+            TargetList:=RowsForList[0][0];
+            if not DryRun then
+            begin
+              ListGuard:='(SELECT count(*)'+ListLookup+')=1 AND EXISTS(SELECT 1'+
+                ListLookup+' AND id='+QuotedStr(TargetList)+')';
+              if ListLookup<>IdLookup then ListGuard:=ListGuard+' AND NOT EXISTS(SELECT 1'+IdLookup+')';
+              ListGuards.Add('SELECT CASE WHEN '+ListGuard+' THEN 1 ELSE json(''Scrum snapshot list changed'') END;');
+            end;
+          end;
         end;
         if (TargetCard='') or (TargetList='') then
         begin
@@ -9095,6 +9110,10 @@ begin
     try Guard:=Policy.ScopeAdminExpression(True); finally Policy.Free; end;
   end;
   Summary:=TJSONObject.Create(['dryRun',DryRun,'changed',False,'dailyObservations',0,'truncated',False]);
+  ListGuards:=TStringList.Create;
+  ListGuards.CaseSensitive:=True;
+  ListGuards.Sorted:=True;
+  ListGuards.Duplicates:=dupIgnore;
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
   SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create; CardMap:=TJSONObject.Create; NewSprints:=TJSONArray.Create;
@@ -9254,14 +9273,14 @@ begin
     end;
     if not DryRun and (WriteSql<>'') then
     begin
-      if not RecordScrumTransferHistory(Db,UserId,BoardId,Guard,WriteSql,HistoryBefore,HistoryAfter) then
+      if not RecordScrumTransferHistory(Db,UserId,BoardId,Guard,ListGuards.Text+WriteSql,HistoryBefore,HistoryAfter) then
         Exit(Fail(409,'scrum-conflict','Scrum transfer destination or History changed'));
       Summary.Booleans['changed']:=True;
     end;
     Summary.Add('canApply',True);
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally ListGuards.Free; HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);

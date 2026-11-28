@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Recheck snapshot list matches in the Scrum import transaction. Snapshots
+  with unmapped lists stay partial and report totals for the retained cards.
 - Record imported Scrum planning and card changes in one board History
   entry, committed atomically with the import.
 - Save daily Scrum observations for newly imported sprints in the same
