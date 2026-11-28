@@ -51,6 +51,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Record REST card custom-field value edits in History, and record HTML5
   value edits on native SQLite. Native History can undo, redo, and restore
   the saved values, including undoing the first value on a card.
+  Shared Chromium coverage verifies REST undo and redo and restores
+  the earlier text from the card History page.
 
 - Keep single-attachment deletions recoverable in native SQLite stores.
   Deleted attachments stay off download routes until restored through card
