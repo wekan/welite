@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Redmine issue CSV with a UTF-8 byte order mark, parent links,
+  dependencies and selected custom fields. Chromium checks the relations
+  and field selection using a board imported from Redmine CSV.
+
 - Export Pivotal Tracker story CSV with states, dates, selected comments
   and tasks. Story points and priority now survive import and export.
 
