@@ -491,6 +491,26 @@ def run(request,database,administrator,member,base):
     assert status == 200, body
     assert [field['name'] for field in json.loads(body)['customFields']] == ['Rank']
 
+    export_path = '/api/boards/' + reply['_id'] + '/export/jira?'
+    for fields in ('subtasks', 'description'):
+        status, _, body = request('GET', export_path + urlencode(dict(token=administrator, fields=fields)))
+        assert status == 200, body
+        dump = json.loads(body)
+        issues = {issue['fields']['summary']: issue for issue in dump['issues']}
+        if fields == 'description':
+            assert all('parent' not in issue['fields'] for issue in issues.values())
+            continue
+        assert issues['Parent by key']['fields']['parent']['key'] == issues['Parent by ID']['key']
+        status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(dump).encode())
+        assert status == 200, body
+        with sqlite3.connect(database) as con:
+            reimported = {title: (identity, parent) for identity, title, parent in
+                          con.execute('SELECT id,title,parentId FROM cards WHERE boardId=?',
+                                      (json.loads(body)['_id'],))}
+        assert reimported['Last'][1] == reimported['First'][0]
+        assert reimported['Parent by ID'][1] == reimported['First'][0]
+        assert reimported['Parent by key'][1] == reimported['Parent by ID'][0]
+
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

@@ -8,6 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Restore direct Jira parent links by issue ID or key. Prefer a direct
   parent over the legacy epic field and report unresolved or circular links.
+  Native HTTP tests verify that selecting subtasks preserves the hierarchy
+  through Jira export and re-import.
 
 - Keep Jira sprint, LexoRank and epic link data in Scrum planning and card
   relationships without creating duplicate custom fields.
