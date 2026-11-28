@@ -391,6 +391,25 @@ def run(request,database,administrator,member,base):
             dump = json.loads(body)
             assert dump['wekanScrumMapping'] == jira['wekanScrumMapping']
             assert dump['issues'][0]['fields']['customfield_10016'] == 0
+    jira.pop('wekanScrumMapping')
+    jira['issues'][0]['fields']['customfield_10016'] = 0
+    story_points = dict(type='number', custom='com.pyxis.greenhopper.jira:jsw-story-points')
+    jira['schema']['customfield_10016'] = story_points
+    for ambiguous in (False, True):
+        if ambiguous:
+            jira['schema']['customfield_10017'] = story_points
+        status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(jira).encode())
+        assert status == 200, body
+        imported = json.loads(body)['_id']
+        status, _, body = request('GET', '/api/boards/' + imported + '/export/jira?' +
+                                  urlencode(dict(token=administrator, fields='scrum,custom-fields')))
+        assert status == 200, body
+        dump = json.loads(body)
+        if ambiguous:
+            assert 'wekanScrumMapping' not in dump
+        else:
+            assert dump['wekanScrumMapping'] == dict(estimateFieldId='customfield_10016', estimateUnit='points')
+            assert dump['issues'][0]['fields']['customfield_10016'] == 0
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

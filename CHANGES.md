@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Detect the Jira story-points field from its schema when exactly one numeric
+  field declares the Jira story-points type and there is no explicit mapping.
+
 - Preserve explicitly mapped Jira estimates through import and export.
   Keep the field ID and unit, retain numeric zero, and reject invalid values.
 

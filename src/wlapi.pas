@@ -5773,6 +5773,7 @@ begin
   EstimateId:=''; EstimateUnit:='points'; EstimateSeen:=False;
   if Source is TJSONObject then
   begin
+    Part:=Obj(Source,'schema');
     Data:=TJSONObject(Source).Find('wekanScrumMapping');
     if Data<>nil then
     begin
@@ -5793,14 +5794,25 @@ begin
           raise EConvertError.Create('Invalid Jira estimate unit');
         EstimateUnit:=Trim(Value.AsString);
       end;
-      Part:=Obj(Source,'schema');
-      if (Part<>nil) and (Part.Find(EstimateId)<>nil) then
+    end
+    else if Part<>nil then
+      for J:=0 to Part.Count-1 do
       begin
-        EstimateSchema:=Obj(Part,EstimateId);
-        if Str(EstimateSchema,'type')<>'number' then
-          raise EConvertError.Create('Jira estimate field schema must be numeric');
-        EstimateSeen:=True;
+        Key:=Part.Names[J];
+        EstimateSchema:=Obj(Part,Key);
+        if (Str(EstimateSchema,'type')<>'number') or
+          (Str(EstimateSchema,'custom')<>'com.pyxis.greenhopper.jira:jsw-story-points') or
+          not ExecRegExpr('^customfield_[0-9]{1,20}$',Key) then Continue;
+        if EstimateId<>'' then
+        begin EstimateId:=''; Break; end;
+        EstimateId:=Key;
       end;
+    if (EstimateId<>'') and (Part<>nil) and (Part.Find(EstimateId)<>nil) then
+    begin
+      EstimateSchema:=Obj(Part,EstimateId);
+      if Str(EstimateSchema,'type')<>'number' then
+        raise EConvertError.Create('Jira estimate field schema must be numeric');
+      EstimateSeen:=True;
     end;
   end;
   Result:=TJSONObject.Create;
