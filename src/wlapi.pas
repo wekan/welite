@@ -3171,6 +3171,7 @@ begin
       Document:=TJSONObject.Create(['_id',Row[0],'name',Row[1],'state',Row[2],DescriptionField,Row[3]]);
       Document.Add('plannedStart',PlanningDate(Row[4]));
       Document.Add('plannedEnd',PlanningDate(Row[5]));
+      if SprintsOnly and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
       if Jira then
       begin
         Document.Add('releasedAt',PlanningDate(Row[6]));

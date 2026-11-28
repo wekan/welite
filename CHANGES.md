@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve valid source Taiga milestone slugs when exporting Scrum sprints
+  from shared storage. Keep milestone names and slugs unique within the dump.
+
 - Preserve the source Taiga milestone slug as Scrum sprint provenance.
   Use the milestone name when the dump omits the slug.
 
