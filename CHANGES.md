@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Share Chromium coverage with Weddy for Jira imports that preserve comment
   attribution, completed checklist items, card custom fields and labels for
-  fix versions without IDs.
+  fix versions without IDs. The two default audit lists now select the same
+  194 browser cases, including this shared Jira case.
 
 - Use the same title selectors as Weddy for 21 import audit cases, including
   WeKan JSON, Trello ZIP and external workbook imports. The selectors no

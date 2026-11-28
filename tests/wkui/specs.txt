@@ -514,7 +514,6 @@ import-export-format-audit.e2e.js: zenkit: comments, checklists and card fields 
 import-export-format-audit.e2e.js: zenkit: API entries import stages, checklists, fields and hierarchy
 import-export-format-audit.e2e.js: jira: import adapter fixture text through the UI
 import-export-format-audit.e2e.js: jira: malformed JSON and wrong document shapes are rejected
-import-export-format-audit.e2e.js: jira: comments, checklists and card fields survive a UI import
 import-export-format-audit.e2e.js: openproject: parent hierarchy and relations link the imported cards
 import-export-format-audit.e2e.js: imports with losses record one Recovery row; a complete import records none
 import-export-format-audit.e2e.js: Kanri: a board export imports with its columns, description, due date, tasks, tags and colors
