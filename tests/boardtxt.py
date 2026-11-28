@@ -509,6 +509,28 @@ def run(request,database,administrator,member,base):
     dump = json.loads(body)
     assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
     assert next(row for row in dump['user_stories'] if row['subject'] == 'Last')['milestone'] == 'Active, sprint'
+    def jira_export(board, fields):
+        status, _, body = request('GET', '/api/boards/' + board + '/export/jira?' +
+                                  urlencode(dict(token=administrator, fields=fields)))
+        assert status == 200, body
+        return json.loads(body)
+
+    jira = jira_export(imported, 'scrum')
+    sprint_key, = [key for key, schema in jira['schema'].items()
+                   if schema.get('custom') == 'com.pyxis.greenhopper.jira:gh-sprint']
+    assert jira['names'][sprint_key] == 'Sprint'
+    assigned, = next(issue['fields'][sprint_key] for issue in jira['issues']
+                     if issue['fields']['summary'] == 'Last')
+    assert (assigned['id'], assigned['name'], assigned['state']) == ('8', 'Active, sprint', 'future')
+    assert assigned['startDate'].startswith('2026-10-10')
+    assert assigned['endDate'].startswith('2026-10-19')
+    omitted = jira_export(imported, 'description')
+    assert sprint_key not in omitted.get('schema', {})
+    assert all(sprint_key not in issue['fields'] for issue in omitted['issues'])
+    status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(jira).encode())
+    assert status == 200, body
+    reloaded = jira_export(json.loads(body)['_id'], 'scrum')
+    assert any(issue['fields'].get(sprint_key) == [assigned] for issue in reloaded['issues'])
     ranked['names']['customfield_10023'] = 'Epic Link'
     ranked['issues'][0]['fields']['customfield_10023'] = 'RANK-1'
     ranked['issues'][1]['id'] = 'numeric-source-id'

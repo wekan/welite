@@ -12,7 +12,7 @@ function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
 
-uses Math, RegExpr, StrUtils, SysUtils;
+uses Classes, Math, RegExpr, StrUtils, SysUtils;
 
 procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
 var K:Integer; Row:TJSONObject;
@@ -34,10 +34,10 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
-var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile:TJSONObject;
+var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
-  EstimateId,EstimateKey,EstimateUnit:string;
+  EstimateId,EstimateKey,EstimateUnit,SprintKey:string;
   I,J,EstimateMappings,NextField:Integer;
   InvalidEstimateMapping:Boolean;
   TimeFieldCounts:array[0..1] of Integer;
@@ -115,6 +115,57 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     Tracking.Add(Key,Trunc(Seconds)+Ord(Frac(Seconds)>=0.5));
   end;
 
+  function NextCustomField:string;
+  begin
+    repeat
+      Result:='customfield_'+IntToStr(NextField);
+      Inc(NextField);
+    until Result<>EstimateKey;
+  end;
+
+  procedure IndexSprints;
+  var Records:TJSONArray; Sprint,Exported:TJSONObject; Used:TStringList;
+    K,NextId:Integer; Id,Name,State,RecordId:string;
+  begin
+    Records:=Board.Get('scrumSprints',TJSONArray(nil));
+    if Records=nil then Exit;
+    Used:=TStringList.Create;
+    try
+      Used.Sorted:=True;
+      for K:=0 to Records.Count-1 do
+      begin
+        Sprint:=Records.Objects[K];
+        Id:=Sprint.Get('_id','');
+        Name:=Sprint.Get('name','');
+        State:=Sprint.Get('state','');
+        if State='planned' then State:='future';
+        if (Id='') or (Trim(Name)='') or
+          ((State<>'future') and (State<>'active') and (State<>'closed')) then Continue;
+        Exported:=TJSONObject.Create(['name',Name,'state',State]);
+        Sprints.Add(Id,Exported);
+        RecordId:=Sprint.Get('jiraId','');
+        if ExecRegExpr('^[0-9]+$',RecordId) and (Used.IndexOf(RecordId)<0) then
+        begin
+          Exported.Add('id',RecordId);
+          Used.Add(RecordId);
+        end;
+        CopyDate(Sprint,Exported,'plannedStart','startDate');
+        CopyDate(Sprint,Exported,'plannedEnd','endDate');
+        CopyDate(Sprint,Exported,'completedAt','completeDate');
+        if Sprint.Get('goal','')<>'' then Exported.Add('goal',Sprint.Get('goal',''));
+      end;
+      NextId:=1;
+      for K:=0 to Sprints.Count-1 do
+      begin
+        Exported:=TJSONObject(Sprints.Items[K]);
+        if Exported.Find('id')<>nil then Continue;
+        while Used.IndexOf(IntToStr(NextId))>=0 do Inc(NextId);
+        Exported.Add('id',IntToStr(NextId));
+        Inc(NextId);
+      end;
+    finally Used.Free; end;
+  end;
+
   procedure AddCustomFields;
   var Assigned,Choices:TJSONArray; Assignment,Definition,Settings:TJSONObject;
     Data,Estimate:TJSONData; K,N,EstimateCount,TimeIndex:Integer;
@@ -163,10 +214,7 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
       ExportKey:=FieldKeys.Get(Name,'');
       if ExportKey='' then
       begin
-        repeat
-          ExportKey:='customfield_'+IntToStr(NextField);
-          Inc(NextField);
-        until ExportKey<>EstimateKey;
+        ExportKey:=NextCustomField;
         FieldKeys.Add(Name,ExportKey);
         FieldNames.Add(ExportKey,Name);
       end;
@@ -201,7 +249,7 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
   end;
 
   procedure AddPlanning;
-  var Meta,Release,Version:TJSONObject; Versions,Ids:TJSONArray;
+  var Meta,Release,Version,Sprint:TJSONObject; Versions,Ids,Assigned:TJSONArray;
     K:Integer; Key,DateText,Name,ReleaseId:string;
     procedure AddVersion(const Id:string);
     var N:Integer;
@@ -227,6 +275,20 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     if Key<>'' then Fields.Objects['status'].Add('statusCategory',TJSONObject.Create(['key',Key]));
     Meta:=Card.Get('scrum',TJSONObject(nil));
     if Meta=nil then Exit;
+    Sprint:=Sprints.Get(Meta.Get('sprintId',''),TJSONObject(nil));
+    if Sprint<>nil then
+    begin
+      if SprintKey='' then
+      begin
+        SprintKey:=NextCustomField;
+        FieldNames.Add(SprintKey,'Sprint');
+        Schema.Add(SprintKey,TJSONObject.Create(['type','array','items','json',
+          'custom','com.pyxis.greenhopper.jira:gh-sprint']));
+      end;
+      Assigned:=TJSONArray.Create;
+      Assigned.Add(Sprint.Clone);
+      Fields.Add(SprintKey,Assigned);
+    end;
     Name:=Meta.Get('issueType','');
     if Name<>'' then Fields.Add('issuetype',TJSONObject.Create(['name',Name]));
     Versions:=TJSONArray.Create;
@@ -244,6 +306,8 @@ begin
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
   Categories:=TJSONObject.Create; Releases:=TJSONObject.Create; DisplayNames:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
+  Sprints:=TJSONObject.Create;
+  Schema:=TJSONObject.Create; Output.Add('schema',Schema);
   FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
   EstimateMappings:=0;
   FillChar(TimeFieldCounts,SizeOf(TimeFieldCounts),0);
@@ -265,6 +329,7 @@ begin
       end;
       if Key<>'' then Categories.Add(Row.Get('_id',''),Key);
     end;
+    if IncludeScrum then IndexSprints;
     Values:=Board.Get('scrumReleases',TJSONArray(nil));
     if Values<>nil then for I:=0 to Values.Count-1 do
       Releases.Add(Values.Objects[I].Get('_id',''),Values.Objects[I].Clone);
@@ -291,7 +356,7 @@ begin
     if (EstimateMappings=1) and not InvalidEstimateMapping and (EstimateId<>'') then
     begin
       Output.Add('wekanScrumMapping',TJSONObject.Create(['estimateFieldId',EstimateKey,'estimateUnit',EstimateUnit]));
-      Output.Add('schema',TJSONObject.Create([EstimateKey,TJSONObject.Create(['type','number'])]));
+      Schema.Add(EstimateKey,TJSONObject.Create(['type','number']));
       Row:=Definitions.Objects[EstimateId];
       FieldNames.Add(EstimateKey,Row.Get('name',''));
     end
@@ -378,10 +443,11 @@ begin
       AddCustomFields;
       AddPlanning;
     end;
+    if Schema.Count=0 then Output.Delete('schema');
     if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
   finally
-    DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
+    Sprints.Free; DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;
 

@@ -3132,7 +3132,7 @@ begin
 end;
 
 procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False);
-var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField, DocumentColumn:string;
+var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField, LifecycleField, DocumentColumn:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
   begin Result:='json_extract('+DocumentColumn+','+QuotedStr('$.'+Name)+')'; end;
@@ -3157,10 +3157,9 @@ begin
   for CollectionName in ['scrumSprints','scrumReleases'] do
   begin
     if SprintsOnly and (CollectionName<>'scrumSprints') then Continue;
-    if Jira and (CollectionName<>'scrumReleases') then Continue;
     if DocumentColumn='document' then
     begin
-      TableName:=IfThen(Jira,'_wl_scrum_releases','_wl_scrum_sprints');
+      TableName:=IfThen(CollectionName='scrumReleases','_wl_scrum_releases','_wl_scrum_sprints');
       if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(TableName)+';'))<>1 then Continue;
     end
     else
@@ -3172,8 +3171,9 @@ begin
     end;
     SortField:=IfThen(CollectionName='scrumSprints','plannedStart','plannedEnd');
     DescriptionField:=IfThen(CollectionName='scrumSprints','goal','notes');
+    LifecycleField:=IfThen(CollectionName='scrumSprints','completedAt','releasedAt');
     Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
-      Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field('releasedAt')+','+
+      Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field(LifecycleField)+','+
       Field('provenance.system')+','+Field('provenance.recordId')+' FROM '+TableName+
       ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+IfThen(Jira,'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
@@ -3187,7 +3187,7 @@ begin
       if SprintsOnly and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
       if Jira then
       begin
-        Document.Add('releasedAt',PlanningDate(Row[6]));
+        Document.Add(LifecycleField,PlanningDate(Row[6]));
         if Row[7]='jira' then Document.Add('jiraId',Row[8]);
       end;
       Data.Add(Document);

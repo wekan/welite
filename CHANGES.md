@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Include Jira sprint assignments when Scrum is selected for export. Preserve
+  sprint names, states, available dates, goals, and original Jira IDs where
+  possible. Planned sprint assignments survive re-import.
+
 - Report Jira issues with multiple importable sprint assignments and identify
   the last sprint retained on each card.
 
