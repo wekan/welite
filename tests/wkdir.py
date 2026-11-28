@@ -258,8 +258,16 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, headers, raw = request('GET', avatar_url)
         assert status == 200 and b'photo.png' in raw and b'avatar=a2' in raw
         assert b'avatar=a1' not in raw and b'avatar=a5' not in raw
+        raw_list = raw
         status, headers, raw = request('GET', avatar_url + '&avatar=a2')
         assert status == 200 and raw == wkfix.PNG and headers['Content-Disposition'].startswith('attachment;')
+        if env.get('WELITE_TEST_GRID_FIXTURE') == '1':
+            assert b'avatar=grid-avatar' in raw_list
+            status, headers, raw = request('GET', avatar_url + '&avatar=grid-avatar')
+            assert status == 200 and raw == wkfix.PNG and headers['Content-Disposition'].startswith('attachment;')
+            for avatar in ('a6', 'wrong-owner'):
+                status, _, _ = request('GET', avatar_url + '&avatar=' + avatar)
+                assert status == 404
         for avatar in ('a1', 'a5', '../a2'):
             status, _, raw = request('GET', avatar_url + '&' + urlencode(dict(avatar=avatar)))
             assert status == 404 and b'SECRET' not in raw and raw != wkfix.TEXT

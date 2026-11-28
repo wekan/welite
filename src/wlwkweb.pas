@@ -820,7 +820,7 @@ begin
       begin
         if Found = '' then
         begin
-          Grid := WKGridAttachment(Data.Db, Doc);
+          Grid := WKGridFile(Data.Db, Doc, 'attachments');
           if Grid <> nil then
           begin
             if Param(aRequest, 'preview') <> '1' then Kind := '';
@@ -891,6 +891,7 @@ end;
 procedure WeKanAvatarsEndpoint(aRequest: TRequest; aResponse: TResponse);
 var P: TPage; Site: TWKSite; Db: TWKDb; Docs: TJSONArray; Doc: TJSONObject;
   DbName, AvatarId, Id, Name, Found, Reason, Query, Body: string; I: Integer;
+  Grid: TStream;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
   if not OpenSite(aRequest, P, Site, DbName, Db) then
@@ -899,6 +900,7 @@ begin
     Exit;
   end;
   Docs := nil;
+  Grid := nil;
   try
     AvatarId := Param(aRequest, 'avatar');
     if AvatarId <> '' then
@@ -907,7 +909,19 @@ begin
       if WKValidId(AvatarId) then
       begin
         Docs := Db.Docs('avatars', WKField('_id') + '=' + WKLit(AvatarId) + ' AND ' + WKNotDeleted);
-        if Docs.Count = 1 then Found := WKAvatarFile(Site, Docs.Objects[0], Reason);
+        if Docs.Count = 1 then
+        begin
+          Doc := Docs.Objects[0];
+          Found := WKAvatarFile(Site, Doc, Reason);
+          if Found = '' then Grid := WKGridFile(Db, Doc, 'avatars');
+        end;
+      end;
+      if Grid <> nil then
+      begin
+        FreeAndNil(P.Words);
+        SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), '');
+        Grid := nil;
+        Exit;
       end;
       if Found = '' then
       begin
@@ -933,14 +947,16 @@ begin
       Name := WKStr(Doc, 'name');
       if Name = '' then Name := Id;
       Body := Body + '<li>' + HtmlEncode(Name);
-      if WKAvatarFile(Site, Doc, Reason) <> '' then
+      if (WKAvatarFile(Site, Doc, Reason) <> '') or
+         ((WKStr(Doc, 'versions.original.storage') = 'gridfs') and
+          (WKStr(Doc, 'versions.original.meta.gridFsFileId') <> '')) then
         Body := Body + ' ' + Link(P, '/wekan/avatars', Query + '&avatar=' + HTTPEncode(Id), P.Words.Text('download', 'Download'));
       Body := Body + '</li>';
     end;
     if Docs.Count = 0 then Body := Body + '<li>' + W(P, 'no-results', 'No results') + '</li>';
     Send(aResponse, P, P.Words.Text('avatars', 'Avatars'), Body + '</ul>');
   finally
-    Docs.Free; Db.Free; FreeAndNil(P.Words);
+    Grid.Free; Docs.Free; Db.Free; FreeAndNil(P.Words);
   end;
 end;
 

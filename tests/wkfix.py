@@ -36,6 +36,16 @@ TEXT = b'Garden notes\nline two & <tags>\n'
 GRID_BYTES = b'chunk\x00bytes'
 GRID_ID = ObjectId(bytes.fromhex('102030405060708090a0b0c0'))
 
+GRID_AVATAR_ID = ObjectId(bytes.fromhex('112233445566778899aabbcc'))
+
+
+def grid_avatar(avatar_id, grid_id):
+    doc = attachment(avatar_id, 'grid-photo.png', 'png', 'image/png', len(PNG), '', '',
+                     '/data/files/avatars/' + avatar_id + '.png', storage='gridfs')
+    doc['versions']['original']['meta'] = {'gridFsFileId': grid_id.hex()}
+    return doc
+
+
 def grid_attachment():
     doc = attachment('a6', 'grid.txt', 'txt', 'text/plain', len(GRID_BYTES), 'b1', 'c2',
                      '/data/files/attachments/a6.txt', storage='gridfs')
@@ -144,7 +154,17 @@ def one_documents():
             dict(_id='second', files_id=GRID_ID, n=1, data=GRID_BYTES[6:]),
             dict(_id='first', files_id=GRID_ID, n=0, data=GRID_BYTES[:6]),
         ],
+        'avatars.files': [
+            dict(_id=GRID_AVATAR_ID, length=len(PNG), chunkSize=len(PNG),
+                 metadata=dict(fileId='grid-avatar', versionName='original')),
+        ],
+        'avatars.chunks': [
+            dict(_id='avatar-chunk', files_id=GRID_AVATAR_ID, n=0, data=PNG),
+        ],
         'avatars': [
+            grid_avatar('grid-avatar', GRID_AVATAR_ID),
+            grid_avatar('a6', GRID_ID),  # A reference must stay in its own bucket.
+            grid_avatar('wrong-owner', GRID_AVATAR_ID),
             attachment('a2', 'photo.png', 'png', 'image/png', len(PNG), '', '', '/old/avatars/a2-original-photo.png'),
             attachment('a5', 'link.txt', 'txt', 'text/plain', 7, '', '', '/old/avatars/a5.txt'),
             attachment('a1', 'notes.txt', 'txt', 'text/plain', len(TEXT), '', '', '/old/avatars/a1.txt'),

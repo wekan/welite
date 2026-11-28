@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download GridFS avatars up to 64 MiB from the read-only WeKan data browser.
+  Read from the selected tenant's avatar bucket and verify that GridFS metadata
+  matches the avatar. Linked and CLI SQLite tests cover live and stopped
+  FerretDB, exact download bytes, and mismatched bucket and avatar references.
+
 - Download WeKan GridFS attachments up to 64 MiB from the read-only FerretDB
   SQLite browser. Validate file metadata and chunk order and lengths before
   sending the data. Linked and CLI SQLite tests compare downloaded bytes with

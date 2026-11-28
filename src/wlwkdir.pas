@@ -116,7 +116,7 @@ function WKSafeLeaf(const Value: string): Boolean;
 // Where an attachment's bytes are, strictly inside <files>/attachments.
 // Returns '' with Reason 'storage' (not on the filesystem) or 'missing'.
 function WKAttachmentFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
-function WKGridAttachment(Db: TWKDb; Doc: TJSONObject): TStream;
+function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string): TStream;
 function WKAvatarFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
 // Regular, non-symlink files directly inside a folder: count and bytes.
 procedure WKFolderBytes(const Dir: string; out Count: Integer; out Bytes: Int64);
@@ -821,7 +821,7 @@ begin
   Result := WKStoredFile(Site, Doc, 'avatars', Reason);
 end;
 
-function WKGridAttachment(Db: TWKDb; Doc: TJSONObject): TStream;
+function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string): TStream;
 const MaxGridBytes = 64 * 1024 * 1024;
 var Id, Bytes, TableName, Where: string; Headers, Rows: TWLRows;
   FileSize, ChunkSize, Expected, LeftBytes, ItemSize: Int64; I: Integer; C: Char;
@@ -832,7 +832,7 @@ begin
   Id := LowerCase(WKStr(Doc, 'versions.original.meta.gridFsFileId'));
   if Length(Id) <> 24 then Exit;
   for C in Id do if not (C in ['0'..'9','a'..'f']) then Exit;
-  TableName := Db.From('attachments.files');
+  TableName := Db.From(Bucket + '.files');
   if TableName = '' then Exit;
   Headers := Db.Query('SELECT ' + WKField('length') + ',' + WKField('chunkSize') +
     ' FROM ' + TableName + ' WHERE ' + WKField('_id') + '=' + WKLit(Id) + ' AND ' +
@@ -844,14 +844,14 @@ begin
   ChunkSize := StrToInt64Def(Headers[0][1], -1);
   if (FileSize < 0) or (FileSize > MaxGridBytes) or (ChunkSize <= 0) or (ChunkSize > MaxGridBytes) then Exit;
   Expected := (FileSize + ChunkSize - 1) div ChunkSize;
-  TableName := Db.From('attachments.chunks');
+  TableName := Db.From(Bucket + '.chunks');
   Stream := TMemoryStream.Create;
   try
     if TableName <> '' then
     begin
       Where := WKField('files_id') + '=' + WKLit(Id) + ' AND ' +
         WKField('$s.p.files_id.t') + '=' + WKLit('objectId');
-      if Db.Count('attachments.chunks', Where) <> Expected then Exit;
+      if Db.Count(Bucket + '.chunks', Where) <> Expected then Exit;
       Rows := Db.Query('SELECT ' + WKField('n') + ',' + WKField('data') + ' FROM ' + TableName +
         ' WHERE ' + Where + ' AND ' + WKField('$s.p.n.t') + ' IN (''int'',''long'') AND ' +
         WKField('$s.p.data.t') + '=' + WKLit('binData') + ' AND ' +
