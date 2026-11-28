@@ -3487,6 +3487,20 @@ begin
         Condition:='NOT EXISTS(SELECT 1 FROM '+Condition+' WHERE '+DocField('_id')+'='+Q(BoardId)+')';
         Guard:=Guard+' AND '+Condition;
       end;
+  // Replay writes Scrum metadata too, so it must honor the same sprint
+  // rollover and import markers as the ordinary Scrum write methods.
+  Condition:='';
+  if IsShared(Db) then
+  begin
+    if CollectionTable(Db,'scrumSprints',RawTable,Condition) then Key:='_ferretdb_sjson'
+    else Condition:='';
+  end
+  else if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_wl_scrum_sprints'''))=1 then
+  begin Condition:='_wl_scrum_sprints'; Key:='document'; end;
+  if Condition<>'' then
+    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+Condition+' WHERE json_extract('+Key+
+      ',''$.boardId'')='+Q(BoardId)+' AND (json_type('+Key+',''$.scrumImportPending'')=''true'' OR '+
+      'json_type('+Key+',''$.rolloverPending'')=''true'' OR json_array_length('+Key+',''$.rolloverPending'')>0))';
   Scope:=Scope+' AND '+ColumnName+'='+Q(Original)+' AND '+Guard;
   HistoryGuard:='EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
     ',''$._id'')='+Q(Str(Row,'_id'))+' AND json_extract('+HistoryColumn+',''$.boardId'')='+Q(BoardId)+

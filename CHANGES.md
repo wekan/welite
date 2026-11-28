@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Block Scrum History undo, redo and restore while a sprint rollover or
+  sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
+  that restoration leaves settings untouched during rollover and can
+  proceed once the pending marker clears.
+
 - Apply stored checklist visibility settings in HTML5 card details. Hidden
   items still count toward completion progress. Board minicards also
   honor both settings when they display a checklist.
