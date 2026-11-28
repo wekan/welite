@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Linear issue CSV with teams, parent issues, dates and custom
+  planning fields. Chromium checks field selection and formula escaping.
+
 - Export MeisterTask project CSV with sections, task notes, due dates,
   completed status and selected labels. Chromium verifies the CSV and
   field selection.

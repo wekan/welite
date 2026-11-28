@@ -12,6 +12,7 @@ function LeoBoard(Board:TJSONObject):string;
 function TaskwarriorBoard(Board:TJSONObject):string;
 function TodoistBoard(Board:TJSONObject):string;
 function MeisterTaskBoard(Board:TJSONObject):string;
+function LinearBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -146,7 +147,7 @@ begin
   end;
 end;
 
-procedure AddCsvRow(Lines:TStrings; const Cells:array of string; Width:Integer);
+procedure AddCsvRow(Lines:TStrings; const Cells:array of string; Width:Integer; GuardFormulas:Boolean=False);
 var Column:Integer; Line,Cell:string;
 begin
     Line:='';
@@ -155,11 +156,96 @@ begin
       if Column>0 then Line:=Line+',';
       if Column>High(Cells) then Continue;
       Cell:=Cells[Column];
+      if GuardFormulas and (Cell<>'') and
+        (Pos(UTF8Encode(Copy(UTF8Decode(Cell),1,1)),'+-=@∑√∏<>＜＞≤≥＝≠±÷×')>0) then Cell:=''''+Cell;
       if (Pos(',',Cell)>0) or (Pos('"',Cell)>0) or (Pos(#10,Cell)>0) or (Pos(#13,Cell)>0) then
         Cell:='"'+StringReplace(Cell,'"','""',[rfReplaceAll])+'"';
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function LinearBoard(Board:TJSONObject):string;
+var Lines, ListNames, LaneNames, LabelNames, UserNames, FieldNames:TStringList;
+  Cards:TJSONArray; Card, Fields, Entry:TJSONObject; Values, Value:TJSONData;
+  Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate:string;
+  I,J:Integer; Number:Double; Decimal:TFormatSettings;
+
+  function DateText(const PropertyName:string; DayOnly:Boolean=False):string;
+  var At:TDateTime;
+  begin
+    if not TryISO8601ToDate(Card.Get(PropertyName,''),At,True) then Exit('');
+    if DayOnly then Result:=FormatDateTime('yyyy-mm-dd',At)
+    else Result:=FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss.zzz"Z"',At);
+  end;
+
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
+  LabelNames:=TStringList.Create; UserNames:=TStringList.Create; FieldNames:=TStringList.Create;
+  try
+    Lines.LineBreak:=#13#10;
+    ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
+    UserNames.CaseSensitive:=True; FieldNames.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title'); IndexNames(LaneNames,Board.Arrays['swimlanes'],'title');
+    IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    AddCsvRow(Lines,['ID','Team','Title','Description','Status','Estimate','Priority','Project ID','Project','Creator',
+      'Assignee','Labels','Cycle Number','Cycle Name','Cycle Start','Cycle End','Created','Updated','Started','Triaged',
+      'Completed','Canceled','Archived','Due Date','Parent issue','Initiatives','Project Milestone ID','Project Milestone','SLA Status'],29,True);
+    Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+    Cards:=Board.Arrays['cards'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
+      Status:=ListNames.Values[Card.Get('listId','')]; if Status='' then Status:='No status';
+      Team:=LaneNames.Values[Card.Get('swimlaneId','')]; if Team='Default' then Team:='';
+      Creator:=UserNames.Values[Card.Get('userId','')]; if Creator='' then Creator:=Card.Get('requestedBy','');
+      Owner:='';
+      for Key in ['assignees','members'] do
+      begin
+        Values:=Card.Find(Key);
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Owner:=UserNames.Values[Values.Items[J].AsString];
+          if Owner<>'' then Break;
+        end;
+        if Owner<>'' then Break;
+      end;
+      Tags:='';
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Name:=StringReplace(LabelNames.Values[Values.Items[J].AsString],',',' ',[rfReplaceAll]);
+        if Name='' then Continue;
+        if Tags<>'' then Tags:=Tags+', ';
+        Tags:=Tags+Name;
+      end;
+      Fields:=TJSONObject.Create;
+      try
+        Values:=Card.Find('customFields');
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
+          Value:=Entry.Find('value');
+          if (Name<>'') and (Value<>nil) and (Value.JSONType in [jtString,jtBoolean,jtNumber]) and
+            (Fields.Find(Name)=nil) then Fields.Add(Name,Value.AsString);
+        end;
+        Priority:=Fields.Get('Priority','');
+        if (Priority<>'Urgent') and (Priority<>'High') and (Priority<>'Medium') and (Priority<>'Low') then
+          Priority:='No priority';
+        Estimate:=Fields.Get('Estimate','');
+        if not TryStrToFloat(Estimate,Number,Decimal) then Estimate:='';
+        Finished:=DateText('endAt'); CanceledAt:='';
+        if Fields.Get('Canceled','')='true' then begin CanceledAt:=Finished; Finished:=''; end;
+        AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,'',
+          Fields.Get('Project',''),Creator,Owner,Tags,'',Fields.Get('Cycle',''),'','',DateText('createdAt'),'',
+          DateText('startAt'),'',Finished,CanceledAt,'',DateText('dueAt',True),Card.Get('parentId',''),'','','',''],29,True);
+      finally Fields.Free; end;
+    end;
+    Result:=Lines.Text;
+  finally FieldNames.Free; UserNames.Free; LabelNames.Free; LaneNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function MeisterTaskBoard(Board:TJSONObject):string;
