@@ -113,7 +113,7 @@ def run(request,database,administrator,member,base):
             assert not {'cardDependencies', 'locations', 'stickers', 'members', 'assignees'}.intersection(card)
     with sqlite3.connect(database) as con:
         con.execute("INSERT INTO board_members(boardId,userId,isAdmin) VALUES('boardtxt',?,1)", (author,))
-    for fields in ('description', 'subtasks', 'dates'):
+    for fields in ('description', 'subtasks', 'dates', 'people'):
         options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
         status, _, json_body = request('GET', '/api/boards/boardtxt/export?' + options)
         assert status == 200, json_body
@@ -128,6 +128,13 @@ def run(request,database,administrator,member,base):
             all_zipped = json.loads(bundle.read(name))
         for document in (json.loads(json_body), zipped, all_zipped):
             child = next(row for row in document['cards'] if row['_id'] == 'txtchild')
+            parent = next(row for row in document['cards'] if row['_id'] == 'txtcard')
+            if fields == 'people':
+                assert parent['userId'] == child['userId'] == author
+                assert parent['members'] == parent['assignees'] == [author]
+            else:
+                assert not {'userId', 'members', 'assignees'}.intersection(parent)
+                assert 'userId' not in child
             date_fields = {'createdAt', 'modifiedAt', 'dateLastActivity'}
             if fields == 'dates':
                 assert all(child[key] == '2024-01-01T00:00:00.000Z' for key in date_fields)

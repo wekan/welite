@@ -2938,7 +2938,7 @@ function BoardDownloadAccess(aRequest: TRequest; aResponse: TResponse; out T: TW
 procedure ExcludeBoardArchive(Board: TJSONObject); forward;
 
 function DownloadScopeId(Request: TRequest; const Key: string): string; forward;
-procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False); forward;
+procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False; FilterCreator: Boolean = False); forward;
 procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string); forward;
 
 procedure PruneBoardExportUsers(Board: TJSONObject);
@@ -3058,7 +3058,7 @@ begin
     try
       if ExcludeArchive then ExcludeBoardArchive(Payload);
       ScopeBoardExport(Payload, LaneId, ListId, CardId, ChecklistId);
-      if Fields <> '' then FilterBoardExportFields(Payload,Fields,True,False,True);
+      if Fields <> '' then FilterBoardExportFields(Payload,Fields,True,False,True,True);
       if Filtered then PruneBoardExportUsers(Payload);
       if Filtered and IncludeFiles then AddFilteredExportFiles(T, Payload, BoardId);
     except SendError(aResponse,500,'Could not scope board export');Exit;end;
@@ -3394,7 +3394,7 @@ begin
                 ScopeBoardExport(Payload,'','','','');
                 if Fields<>'' then
                 begin
-                  FilterBoardExportFields(Payload,Fields,True,False,True);
+                  FilterBoardExportFields(Payload,Fields,True,False,True,True);
                   PruneBoardExportUsers(Payload);
                   if IncludeFiles then AddFilteredExportFiles(T,Payload,BoardId);
                 end;
@@ -3981,7 +3981,7 @@ begin
   finally OtherCards.Free; Output.Free; Payload.Free; end;
 end;
 
-procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean; DeckFormat: Boolean; FilterParent: Boolean);
+procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean; DeckFormat: Boolean; FilterParent: Boolean; FilterCreator: Boolean);
 const Known = '|card-details|board-header|activities|labels|people|board-info|dates|' +
   'description|custom-fields|checklists|subtasks|comments|attachments|voting|poker|stickers|locations|dependencies|sort|scrum|';
 var Selected: TStringList; Part, Key: string; Rows: TJSONArray; I: Integer;
@@ -4040,7 +4040,7 @@ begin
     RemoveCardFields('description', ['description']);
     RemoveCardFields('custom-fields', ['customFields']);
     RemoveCardFields('labels', ['labelIds']);
-    if DeckFormat then RemoveCardFields('people', ['userId']);
+    if DeckFormat or FilterCreator then RemoveCardFields('people', ['userId']);
     RemoveCardFields('people', ['members','assignees','requesters','assigners','requestedBy','assignedBy']);
     if FilterCreationDate then RemoveCardFields('dates', ['createdAt']);
     RemoveCardFields('dates', ['modifiedAt','dateLastActivity','receivedAt','startAt','dueAt','endAt',
@@ -4273,7 +4273,7 @@ begin
     if aRequest.QueryFields.Values['archived'] = 'false' then ExcludeBoardArchive(Payload);
     ScopeBoardExport(Payload, DownloadScopeId(aRequest, 'swimlaneId'), DownloadScopeId(aRequest, 'listId'),
       DownloadScopeId(aRequest, 'cardId'), DownloadScopeId(aRequest, 'checklistId'));
-    FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],not Trello,False,not Trello);
+    FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],not Trello,False,not Trello,not Trello);
     PruneBoardExportUsers(Payload);
   except
     Payload.Free;

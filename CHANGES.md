@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Honor the People selection for card creators in WeKan JSON and single-
+  and all-board ZIP downloads.
+
 - Honor the Dates selection for card creation times in WeKan JSON and
   single- and all-board ZIP downloads.
 
