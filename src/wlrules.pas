@@ -3360,9 +3360,78 @@ begin
 end;
 
 function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string):Boolean;
+const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
+  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","provenance":{"sourceTimestamp":"date"}}';
 var Before,After,Put,Expected,Current,Flags:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
+  Planning:Boolean; NativeTable,Collection,Mutation:string;
+
+  function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
+  var Field:string; Date:TJSONData; Stamp:TDateTime; Millis:Int64;
+  begin
+    for Field in Keys do
+    begin
+      Date:=Doc.Find(Field);
+      if (Date=nil) or (Date.JSONType=jtNull) then Continue;
+      if Date is TJSONNumber then
+      begin
+        if not TryStrToInt64(Date.AsJSON,Millis) then Exit(False);
+        Continue;
+      end;
+      if not (Date is TJSONString) or not TryISO8601ToDate(Date.AsString,Stamp,True) then Exit(False);
+      Millis:=DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp);
+      Doc.Delete(Field); Doc.Add(Field,Millis);
+    end;
+    Result:=True;
+  end;
+
+  function NormalizePlanning(Doc:TJSONObject):Boolean;
+  var Provenance:TJSONData;
+  begin
+    StripScrumPlanningRuntime(Doc);
+    if not NormalizeDates(Doc,['createdAt','plannedStart','plannedEnd','releasedAt','startsAt']) then Exit(False);
+    Provenance:=Doc.Find('provenance');
+    Result:=not (Provenance is TJSONObject) or NormalizeDates(TJSONObject(Provenance),['sourceTimestamp']);
+  end;
+
+  function PreparePlanningUpdate(out Literal:string):Boolean;
+  var Stored,Comparable,Target,Source:TJSONObject; Field:string; Entry:TJSONData; Revision:Int64;
+  begin
+    Result:=False;
+    if IsShared(Db) then Stored:=ExactObject(PlainDocument(Original)) else Stored:=ExactObject(Original);
+    Comparable:=TJSONObject(Stored.Clone);
+    Target:=TJSONObject(Put.Clone);
+    Source:=nil;
+    try
+      if not NormalizePlanning(Comparable) or not NormalizePlanning(Target) then Exit;
+      if Direction<>'restore' then
+      begin
+        Source:=TJSONObject(Expected.Clone);
+        if not NormalizePlanning(Source) or (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(Source)) then Exit;
+      end;
+      if (Kind='scrum-sprint') and ((Str(Stored,'state')<>'planned') or (Str(Target,'state')<>'planned')) then Exit;
+      for Field in ['createdAt','createdBy'] do
+        if CanonicalHistoryValue(Comparable.Find(Field))<>CanonicalHistoryValue(Target.Find(Field)) then Exit;
+      Entry:=Stored.Find('revision');
+      if (Entry=nil) or not TryStrToInt64(Entry.AsJSON,Revision) or (Revision<0) or (Revision>=High(LongInt)) then Exit;
+      for Field in ['incarnation','rolloverPending','rolloverTotal','rolloverDone','rolloverError','rolloverLease'] do
+      begin
+        Entry:=Stored.Find(Field);
+        if Entry<>nil then Target.Add(Field,Entry.Clone);
+      end;
+      Target.Add('revision',Revision+1);
+      Target.Add('updatedAt',NowMs);
+      Target.Add('updatedBy',UserId);
+      if IsShared(Db) then
+      begin
+        Literal:=Q(TypedDocument(Target.AsJSON,Original,PlanningHints));
+        Literal:='CASE WHEN typeof('+ColumnName+')=''blob'' THEN jsonb('+Literal+') ELSE '+Literal+' END';
+      end
+      else Literal:=Q(Target.AsJSON);
+      Result:=True;
+    finally Source.Free; Target.Free; Comparable.Free; Stored.Free; end;
+  end;
 
   function Metadata(Content:TJSONData; out Kind,Id:string):TJSONObject;
   var Records,RecordData,Document,V:TJSONData;
@@ -3378,6 +3447,7 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
     Document:=TJSONObject(RecordData).Find('document');
     if not (Document is TJSONObject) or (Str(TJSONObject(Document),'_id')<>Id) or
       (Str(TJSONObject(Document),'boardId')<>BoardId) then Exit;
+    if (Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event') then Exit(TJSONObject(Document));
     V:=TJSONObject(Document).Find('scrum');
     if V is TJSONObject then Result:=TJSONObject(V);
   end;
@@ -3402,6 +3472,19 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
         for J:=0 to Entry.Count-1 do if not Add(Entry.Items[J]) then Exit(False);
       end;
       if RefNames.Count=0 then Exit(True);
+      Refs:='';
+      for Id in RefNames do
+      begin
+        if Refs<>'' then Refs:=Refs+',';
+        Refs:=Refs+Q(Id);
+      end;
+      if Collection='cards' then
+      begin
+        Check:='(SELECT count(*) FROM cards WHERE boardId='+Q(BoardId)+
+          ' AND archived=0 AND deletedAt IS NULL AND id IN ('+Refs+'))='+IntToStr(RefNames.Count);
+        Guard:=Guard+' AND '+Check;
+        Exit(Length(Db.Query('SELECT 1 WHERE '+Check))=1);
+      end;
       if IsShared(Db) then
       begin
         if not CollectionTable(Db,Collection,Raw,Tbl) then Exit(False);
@@ -3411,12 +3494,6 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
       begin
         if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(NativeTable)))<>1 then Exit(False);
         Tbl:=NativeTable; Col:='document';
-      end;
-      Refs:='';
-      for Id in RefNames do
-      begin
-        if Refs<>'' then Refs:=Refs+',';
-        Refs:=Refs+Q(Id);
       end;
       Check:='(SELECT count(DISTINCT json_extract('+Col+',''$._id'')) FROM '+Tbl+' WHERE json_extract('+Col+
         ',''$.boardId'')='+Q(BoardId)+' AND json_extract('+Col+',''$._id'') IN ('+Refs+'))='+IntToStr(RefNames.Count);
@@ -3430,14 +3507,35 @@ begin
   BoardId:=Str(Row,'boardId');
   Before:=Metadata(Row.Find('previousContent'),Kind,Id);
   After:=Metadata(Row.Find('newContent'),OtherKind,OtherId);
-  if (Before=nil) or (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
+  Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
+  if ((Before=nil) and not (Planning and (Direction='restore') and (Str(Row,'changeType')='added'))) or
+    (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
     (Id<>Str(Row,'entityId')) or (Pos(#0,Id+BoardId)>0) then Exit;
-  if not ((Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
+  if not (Planning or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
   if HistoryRowHash(Row)<>Str(Row,'integrityHash') then
   begin Error:='history-conflict'; Exit; end;
   if Direction='undo' then begin Put:=Before; Expected:=After; end
   else begin Put:=After; Expected:=Before; end;
-  if Kind='board' then
+  if Planning then
+  begin
+    if Kind='scrum-sprint' then begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end
+    else if Kind='scrum-release' then begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end
+    else begin Collection:='scrumEvents'; NativeTable:='_wl_scrum_events'; end;
+    if IsShared(Db) then
+    begin
+      if not CollectionTable(Db,Collection,RawTable,TableName) then Exit;
+      ColumnName:='_ferretdb_sjson';
+    end
+    else
+    begin
+      if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(NativeTable)))<>1 then Exit;
+      TableName:=NativeTable; ColumnName:='document';
+    end;
+    Scope:='json_extract('+ColumnName+',''$._id'')='+Q(Id)+' AND json_extract('+ColumnName+',''$.boardId'')='+Q(BoardId);
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Guard:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
+  end
+  else if Kind='board' then
   begin
     TableName:='boards'; ColumnName:='settings_json';
     Scope:='id='+Q(Id)+' AND archived=0';
@@ -3451,15 +3549,23 @@ begin
     Policy:=TFieldPolicy.Create(Db,UserId,BoardId,Id);
     try Guard:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
   end;
-  Rows:=Db.Query('SELECT '+ColumnName+' FROM '+TableName+' WHERE '+Scope+' AND '+Guard);
+  if Planning then Key:='json('+ColumnName+')' else Key:=ColumnName;
+  Rows:=Db.Query('SELECT '+Key+' FROM '+TableName+' WHERE '+Scope+' AND '+Guard);
   if Length(Rows)<>1 then begin Error:='not-authorized'; Exit; end;
   Original:=Rows[0][0];
-  Current:=ExactObject(Original);
-  try
-    Value:=Current.Find('scrum');
-    if (Direction<>'restore') and ((Value=nil) or (CanonicalHistoryValue(Value)<>CanonicalHistoryValue(Expected))) then
-    begin Error:='history-conflict'; Exit; end;
-  finally Current.Free; end;
+  if Planning then
+  begin
+    if not PreparePlanningUpdate(Mutation) then begin Error:='history-conflict'; Exit; end;
+  end
+  else
+  begin
+    Current:=ExactObject(Original);
+    try
+      Value:=Current.Find('scrum');
+      if (Direction<>'restore') and ((Value=nil) or (CanonicalHistoryValue(Value)<>CanonicalHistoryValue(Expected))) then
+      begin Error:='history-conflict'; Exit; end;
+    finally Current.Free; end;
+  end;
 
   if IsShared(Db) then
   begin
@@ -3473,7 +3579,14 @@ begin
       not RequireReferences('releaseId','releaseIds','scrumReleases','_wl_scrum_releases') then
     begin Error:='history-conflict'; Exit; end;
   end
-  else if Str(Put,'estimateSource')='customField' then
+  else if Kind='scrum-event' then
+  begin
+    if (Str(Put,'sprintId')='') or
+      not RequireReferences('sprintId','','scrumSprints','_wl_scrum_sprints') or
+      not RequireReferences('','followUpCardIds','cards','') then
+    begin Error:='history-conflict'; Exit; end;
+  end
+  else if (Kind='board') and (Str(Put,'estimateSource')='customField') then
   begin
     Condition:='EXISTS(SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
       'WHERE b.boardId='+Q(BoardId)+' AND f.id='+Q(Str(Put,'estimateCustomFieldId'))+' AND f.type=''number'')';
@@ -3501,18 +3614,21 @@ begin
     Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+Condition+' WHERE json_extract('+Key+
       ',''$.boardId'')='+Q(BoardId)+' AND (json_type('+Key+',''$.scrumImportPending'')=''true'' OR '+
       'json_type('+Key+',''$.rolloverPending'')=''true'' OR json_array_length('+Key+',''$.rolloverPending'')>0))';
-  Scope:=Scope+' AND '+ColumnName+'='+Q(Original)+' AND '+Guard;
+  if Planning then Key:='json('+ColumnName+')' else Key:=ColumnName;
+  Scope:=Scope+' AND '+Key+'='+Q(Original)+' AND '+Guard;
   HistoryGuard:='EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
     ',''$._id'')='+Q(Str(Row,'_id'))+' AND json_extract('+HistoryColumn+',''$.boardId'')='+Q(BoardId)+
     ' AND json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Row,'integrityHash'));
   if Direction<>'restore' then
     HistoryGuard:=HistoryGuard+' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Direction='undo','''false''','''true''')+
       ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true''';
+  if not Planning then
+    Mutation:='json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
+      ColumnName+',''$.scrumRevision''),0)+1)';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+
     ' WHERE '+Scope+') AND '+HistoryGuard+')'+
     ' THEN 1 ELSE json(''Scrum History changed'') END; UPDATE '+TableName+' SET '+ColumnName+
-    '=json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
-    ColumnName+',''$.scrumRevision''),0)+1) WHERE '+Scope+'; ';
+    '='+Mutation+' WHERE '+Scope+'; ';
   if Direction<>'restore' then
   begin
     Flags:=TJSONObject.Create(['undone',Direction='undo']);
@@ -3526,18 +3642,28 @@ begin
   begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
   if Direction='restore' then
   begin
-    Current:=ExactObject(Original);
-    try
-      Value:=Current.Find('scrum');
-      if Value is TJSONObject then Before:=TJSONObject(Value)
-      else
-      begin
-        Current.Delete('scrum');
-        Before:=TJSONObject.Create;
-        Current.Add('scrum',Before);
-      end;
-      RecordScrumMetadataHistory(Db,UserId,BoardId,Kind,Id,Before,Put,Str(Row,'_id'));
-    finally Current.Free; end;
+    if Planning then
+    begin
+      if IsShared(Db) then Current:=ExactObject(PlainDocument(Original)) else Current:=ExactObject(Original);
+      try
+        RecordScrumPlanningHistory(Db,UserId,BoardId,Kind,Id,Current,Put,Str(Row,'_id'));
+      finally Current.Free; end;
+    end
+    else
+    begin
+      Current:=ExactObject(Original);
+      try
+        Value:=Current.Find('scrum');
+        if Value is TJSONObject then Before:=TJSONObject(Value)
+        else
+        begin
+          Current.Delete('scrum');
+          Before:=TJSONObject.Create;
+          Current.Add('scrum',Before);
+        end;
+        RecordScrumMetadataHistory(Db,UserId,BoardId,Kind,Id,Before,Put,Str(Row,'_id'));
+      finally Current.Free; end;
+    end;
   end;
   Result:=True;
 end;
