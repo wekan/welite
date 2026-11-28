@@ -13890,6 +13890,13 @@ begin
      Visibility, QuotedStr(B[0][2]), QuotedStr(B[0][3]),
      QuotedStr(NowIso), QuotedStr(NowIso)]);
 
+  Sql:=Sql+'UPDATE boards SET settings_json=(SELECT json_object(''scrum'',json(CASE '+
+    'WHEN json_extract(settings_json,''$.scrum.estimateSource'')=''customField'' THEN '+
+    'json_set(json_remove(json_extract(settings_json,''$.scrum''),''$.estimateCustomFieldId''),''$.estimateSource'',''poker'') '+
+    'ELSE json_extract(settings_json,''$.scrum'') END),''scrumRevision'',1) FROM boards WHERE id='+QuotedStr(SrcId)+
+    ') WHERE id='+QuotedStr(NewBoard)+' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SrcId)+
+    ' AND json_type(settings_json,''$.scrum'')=''object''); ';
+
   // members
   Rows := T.Db.Query(Format('SELECT userId,isAdmin FROM board_members WHERE boardId=%s AND isActive=1;', [QuotedStr(SrcId)]));
   for i := 0 to High(Rows) do
