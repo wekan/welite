@@ -434,6 +434,7 @@ weddy-specs/history-checklist-summary.e2e.js
 weddy-specs/history-list-wip.e2e.js
 weddy-specs/history-container-fields.e2e.js
 weddy-specs/history-comment-text.e2e.js
+weddy-specs/history-attachment.e2e.js
 weddy-specs/jira-import-fidelity.e2e.js
 assigned-only-reads.e2e.js: an assigned-only member reads only their own cards' attachments over REST
 unassigned-attach-bleed.e2e.js: an unassigned assigned-only member can no longer upload to or delete from the card

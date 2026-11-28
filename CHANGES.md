@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
+- Share Chromium coverage for uploading an attachment, removing it through
+  REST, and showing its filename in card History.
+
 - Record REST comment deletions in card History with the original author,
   text, timestamps and reply link. Restore deleted comments from History
   with their original ID and attribution.
