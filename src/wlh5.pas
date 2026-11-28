@@ -9347,6 +9347,8 @@ begin
               (((RowGroup = 'title') and ((RowField = 'title') or (RowField = 'color') or
                 ((RowField = 'wipLimit') and CanRestoreRule))) or
                 ((RowGroup = 'lifecycle') and (Row.Get('changeType', '') = 'removed')))) or
+            (CanRestoreList and (Row.Get('entityType', '') = 'card') and (RowField = RowGroup) and
+              ((RowGroup = 'members') or (RowGroup = 'assignees'))) or
             (CanRestoreCard and CanRestoreRule and (Row.Get('entityType', '') = 'card') and
               (RowGroup = 'customFields') and (RowField = 'customFields')) or
             (CanRestoreCard and (Row.Get('entityType', '') = 'card') and

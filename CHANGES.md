@@ -26,7 +26,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   edit cannot replace the saved label snapshot.
 
 - Record card member changes from HTML5 and REST and assignee changes
-  from REST. History shows the active board member names.
+  from REST. History shows active board member names and can restore
+  earlier member and assignee sets whose users are still active.
 
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.
