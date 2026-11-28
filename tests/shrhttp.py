@@ -1597,9 +1597,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert request('GET','/api/user',token=revoked_token)[0]==401
                 assert request('GET','/api/user',token=target_token)[0]==200
                 print('PASS: admin revokes a specific stored hash and preserves other sessions')
-                status,headers,_=request('POST','/sign-in',urlencode(dict(username='fixture-admin',password='test-password')))
-                assert status==302 and 'Set-Cookie' not in headers
-                people_session=parse_qs(urlsplit(headers['Location']).query)['sessionId'][0]
+                people_login = request('POST', '/sign-in',
+                    urlencode(dict(username='fixture-admin', password='test-password')))
+                assert 'Set-Cookie' not in people_login[1]
+                people_session = signed_in(people_login)
                 people_url='/admin/people?sessionId='+people_session
                 def check_people_flag(kind,expected):
                     status,headers,page=request('GET',people_url)

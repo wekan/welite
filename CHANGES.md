@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify shared native People administration using the cookie-free sign-in
+  response, which carries its session in the rendered form.
+
 - Verify that a list with a MongoDB ObjectId can be exported as a selected
   root without including unrelated cards or attachments.
 
