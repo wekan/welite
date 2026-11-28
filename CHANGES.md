@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Include native SQLite Scrum sprints in Taiga exports when Scrum is selected.
+  Preserve imported milestone slugs and scope the export to the current board.
+
 - Preserve valid source Taiga milestone slugs when exporting Scrum sprints
   from shared storage. Keep milestone names and slugs unique within the dump.
 

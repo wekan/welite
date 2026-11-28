@@ -336,6 +336,24 @@ def run(request,database,administrator,member,base):
                 imported = json.loads(result)['_id']
                 assert con.execute("SELECT count(*) FROM attachments WHERE boardId=?", (imported,)).fetchone() == (0,)
                 assert con.execute("SELECT count(*) FROM cards WHERE boardId=?", (imported,)).fetchone() == (3,)
+    with sqlite3.connect(database) as con:
+        con.execute("CREATE TABLE IF NOT EXISTS _wl_scrum_sprints(id TEXT PRIMARY KEY, boardId TEXT NOT NULL, document TEXT NOT NULL)")
+        for board, sprint in [('boardtxt', 'native-sprint'), ('boardnone', 'foreign-sprint')]:
+            con.execute("INSERT INTO _wl_scrum_sprints VALUES(?,?,?)", (sprint, board, json.dumps(dict(
+                _id=sprint, boardId=board, name=sprint, state='planned',
+                plannedStart=1790812800000, plannedEnd=1791504000000,
+                provenance=dict(system='taiga', recordId='original-' + sprint)))))
+    try:
+        for fields in ('scrum', 'description'):
+            status, _, body = request('GET', '/api/boards/boardtxt/export/taiga?' +
+                                      urlencode(dict(token=administrator, fields=fields)))
+            assert status == 200, body
+            milestones = json.loads(body)['milestones']
+            assert [(row['name'], row['slug']) for row in milestones] == (
+                [('native-sprint', 'original-native-sprint')] if fields == 'scrum' else [])
+    finally:
+        with sqlite3.connect(database) as con:
+            con.execute("DELETE FROM _wl_scrum_sprints WHERE id IN ('native-sprint','foreign-sprint')")
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

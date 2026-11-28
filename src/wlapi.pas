@@ -3132,10 +3132,10 @@ begin
 end;
 
 procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False);
-var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField:string;
+var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField, DocumentColumn:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
-  begin Result:='json_extract(_ferretdb_sjson,'+QuotedStr('$.'+Name)+')'; end;
+  begin Result:='json_extract('+DocumentColumn+','+QuotedStr('$.'+Name)+')'; end;
   function PlanningDate(const Value:string):TJSONData;
   var Milliseconds:Int64;
   begin
@@ -3148,21 +3148,31 @@ begin
   for I:=0 to Cards.Count-1 do
     if Cards.Objects[I].Find('scrum') is TJSONObject then begin HasPlanning:=True; Break; end;
   if not HasPlanning and not SprintsOnly then Exit;
-  if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))<>1 then Exit;
+  if IsShared(Db) then DocumentColumn:='_ferretdb_sjson'
+  else
+  begin
+    if not SprintsOnly then Exit;
+    if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_wl_scrum_sprints'';'))<>1 then Exit;
+    DocumentColumn:='document';
+  end;
   for CollectionName in ['scrumSprints','scrumReleases'] do
   begin
     if SprintsOnly and (CollectionName<>'scrumSprints') then Continue;
     if Jira and (CollectionName<>'scrumReleases') then Continue;
-    Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(CollectionName)+';');
-    if Length(Names)=0 then Continue;
-    if Length(Names)<>1 then raise Exception.Create('Ambiguous Scrum collection');
-    TableName:='"'+StringReplace(Names[0][0],'"','""',[rfReplaceAll])+'"';
+    if DocumentColumn='document' then TableName:='_wl_scrum_sprints'
+    else
+    begin
+      Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(CollectionName)+';');
+      if Length(Names)=0 then Continue;
+      if Length(Names)<>1 then raise Exception.Create('Ambiguous Scrum collection');
+      TableName:='"'+StringReplace(Names[0][0],'"','""',[rfReplaceAll])+'"';
+    end;
     SortField:=IfThen(CollectionName='scrumSprints','plannedStart','plannedEnd');
     DescriptionField:=IfThen(CollectionName='scrumSprints','goal','notes');
     Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
       Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field('releasedAt')+','+
       Field('provenance.system')+','+Field('provenance.recordId')+' FROM '+TableName+
-      ' WHERE '+Field('boardId')+'='+QuotedStr(BoardId)+IfThen(Jira,'',' AND '+Field('state')+' IS NOT ''cancelled''')+
+      ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+IfThen(Jira,'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
     Data:=TJSONArray.Create;
     Payload.Add(CollectionName,Data);
