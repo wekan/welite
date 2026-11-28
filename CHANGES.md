@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Keep native SQLite Scrum metadata associated with its list or swimlane
+  when a mixed selection moves across boards. Lists attached to a moved
+  swimlane retain their categories and revisions as well.
+
 - Preserve the Scrum category and revision when moving a swimlane
   across boards creates a copy of its board-wide list.
 

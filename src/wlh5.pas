@@ -8133,7 +8133,7 @@ function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
-  ListStorage,ListColumn,ListPatch:string;
+  ListStorage,ListColumn,ListPatch,ContainerMoveSql:string;
   Rows: TWLRows; I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
   function Failure(Status: Integer; const Reason: string): Integer;
   begin
@@ -8331,6 +8331,14 @@ begin
         ' AND archived=0); DROP TABLE structural_lane_lists; ';
     end;
   end;
+  ContainerMoveSql:='';
+  if CrossBoard and not IsShared(Db) and
+    (ScrumRecordTable(Db,'lists',NativeScrumContainers,ListColumn)<>'') then
+    ContainerMoveSql:='UPDATE '+NativeScrumContainers+' SET boardId='+Board+
+      ',document=json_set(document,''$.boardId'','+Board+') WHERE boardId='+QuotedStr(Source)+
+      ' AND ((kind=''swimlane'' AND id IN ('+LaneSelection+')) OR (kind=''list'' AND (id IN '+
+      '(SELECT id FROM structural_root_lists) OR id IN (SELECT id FROM lists WHERE boardId='+QuotedStr(Source)+
+      ' AND swimlaneId IN ('+LaneSelection+'))))); ';
   Moved := 'cardId IN (SELECT id FROM structural_moving_cards)';
   CrossBoardSql := '';
   if CrossBoard then
@@ -8379,7 +8387,7 @@ begin
     'CREATE TEMP TABLE structural_card_order AS SELECT id,row_number() OVER (ORDER BY ' + SortKey + ',sort,id)-1 AS position ' +
     'FROM cards WHERE ((' + Destination + ') OR id IN (SELECT id FROM structural_root_cards)) ' +
     'AND EXISTS(SELECT 1 FROM structural_root_cards); ' +
-    CrossBoardSql + LaneMapSql + LaneSql + ListSql + LaneMoveSql +
+    CrossBoardSql + LaneMapSql + ContainerMoveSql + LaneSql + ListSql + LaneMoveSql +
     'UPDATE cards SET sort=(SELECT position FROM structural_card_order WHERE structural_card_order.id=cards.id), ' +
     'boardId=' + Board + ',swimlaneId=' + Lane + ',listId=' + ListId + ' WHERE id IN (SELECT id FROM structural_card_order); ' +
     'UPDATE cards SET boardId=' + Board + ',swimlaneId=' + Lane + ' WHERE id IN (SELECT id FROM structural_child_cards); ' +
