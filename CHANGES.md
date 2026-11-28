@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export boards as Kanboard JSON, including reciprocal parent and
+  dependency links. Chromium checks the links exported from an imported
+  board.
+
 - Trello JSON and ZIP can be submitted to the authenticated HTTP import
   endpoint. The Admin Panel import switch blocks both formats. Chromium
   covers the switch, invalid requests, successful HTTP imports of both
