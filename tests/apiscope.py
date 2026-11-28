@@ -53,7 +53,7 @@ def run(request, db, token):
     ]
     # Guard every resource-chain route in source too, so another handler cannot omit it.
     source = (Path(__file__).resolve().parents[1]/'src/wlapi.pas').read_text().split('implementation', 1)[1]
-    handlers = re.split(r'(?=^procedure Api)', source, flags=re.M)
+    handlers = re.split(r'(?=^(?:procedure|function) )', source, flags=re.M)
     checked = 0
     for handler in handlers:
         name = re.search(r'^procedure (Api\w+)', handler, re.M)
@@ -70,7 +70,8 @@ def run(request, db, token):
             assert 'if not ApiAuthBoard(' in handler and "FROM lists WHERE '+Guard" in handler
             continue  # The static bulk route has no card ID and checks the list directly.
         if any("RouteParams['"+key+"']" in handler for key in ['cardId','listId','swimlaneId','customField','checklistId','commentId','item']):
-            assert 'if not ApiBoardGuard(' in handler, name.group(1) if name else handler[:60]
+            guard = 'BoardDownloadAccess' if name.group(1) == 'ApiBoardDocument' else 'ApiBoardGuard'
+            assert f'if not {guard}(' in handler, name.group(1)
             checked += 1
     assert checked >= 20, checked
     with sqlite3.connect(db) as con:

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Fix the API guard audit so adjacent helpers are checked separately and
+  document downloads are checked for their download access guard. The full
+  native admin and HTTP suite passes.
+
 - Apply the Subtasks field selection to parent links in WeKan JSON,
   single-board ZIP and all-board ZIP exports. Selected subtasks retain
   their parent links and completion marks.
