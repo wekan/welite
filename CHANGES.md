@@ -805,6 +805,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Restore Scrum card metadata and board settings from a selected History
+  row and record the restoration with a link to its source. Shared
+  Chromium coverage restores an earlier card backlog rank after a later
+  edit.
+
 - Record Scrum card metadata and board settings in History, with before
   and after snapshots. Undo and redo update metadata and the History row
   in one transaction. Shared Chromium coverage checks sprint moves and

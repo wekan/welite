@@ -3361,7 +3361,7 @@ end;
 
 function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string):Boolean;
 var Before,After,Put,Expected,Current,Flags:TJSONObject;
-  Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition:string;
+  Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
 
   function Metadata(Content:TJSONData; out Kind,Id:string):TJSONObject;
@@ -3457,7 +3457,7 @@ begin
   Current:=ExactObject(Original);
   try
     Value:=Current.Find('scrum');
-    if (Value=nil) or (CanonicalHistoryValue(Value)<>CanonicalHistoryValue(Expected)) then
+    if (Direction<>'restore') and ((Value=nil) or (CanonicalHistoryValue(Value)<>CanonicalHistoryValue(Expected))) then
     begin Error:='history-conflict'; Exit; end;
   finally Current.Free; end;
 
@@ -3488,21 +3488,43 @@ begin
         Guard:=Guard+' AND '+Condition;
       end;
   Scope:=Scope+' AND '+ColumnName+'='+Q(Original)+' AND '+Guard;
+  HistoryGuard:='EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
+    ',''$._id'')='+Q(Str(Row,'_id'))+' AND json_extract('+HistoryColumn+',''$.boardId'')='+Q(BoardId)+
+    ' AND json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Row,'integrityHash'));
+  if Direction<>'restore' then
+    HistoryGuard:=HistoryGuard+' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Direction='undo','''false''','''true''')+
+      ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true''';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+
-    ' WHERE '+Scope+') AND EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
-    ',''$._id'')='+Q(Str(Row,'_id'))+' AND json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Row,'integrityHash'))+
-    ' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Direction='undo','''false''','''true''')+
-    ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true'')'+
+    ' WHERE '+Scope+') AND '+HistoryGuard+')'+
     ' THEN 1 ELSE json(''Scrum History changed'') END; UPDATE '+TableName+' SET '+ColumnName+
     '=json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
     ColumnName+',''$.scrumRevision''),0)+1) WHERE '+Scope+'; ';
-  Flags:=TJSONObject.Create(['undone',Direction='undo']);
-  try
-    if Direction='undo' then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
-    Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}')+'COMMIT;';
-  finally Flags.Free; end;
+  if Direction<>'restore' then
+  begin
+    Flags:=TJSONObject.Create(['undone',Direction='undo']);
+    try
+      if Direction='undo' then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
+      Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
+    finally Flags.Free; end;
+  end;
+  Sql:=Sql+'COMMIT;';
   if not Db.Exec(Sql) then
   begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
+  if Direction='restore' then
+  begin
+    Current:=ExactObject(Original);
+    try
+      Value:=Current.Find('scrum');
+      if Value is TJSONObject then Before:=TJSONObject(Value)
+      else
+      begin
+        Current.Delete('scrum');
+        Before:=TJSONObject.Create;
+        Current.Add('scrum',Before);
+      end;
+      RecordScrumMetadataHistory(Db,UserId,BoardId,Kind,Id,Before,Put,Str(Row,'_id'));
+    finally Current.Free; end;
+  end;
   Result:=True;
 end;
 
@@ -3552,6 +3574,16 @@ begin
         if Row = nil then begin Inc(Skipped); Continue; end;
         Before := nil; After := nil;
         try
+          if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
+          begin
+            if not Readable.Readable(Row) then
+              Exit(MethodError(403,'not-authorized','This history entry is outside your current access.',Answer));
+            Applied:=ReplayScrumMetadata(T.Db,UserId,'restore',Row,Error);
+            if Error='history-conflict' then Exit(MethodError(409,Error,'Scrum History could not be restored',Answer));
+            if Error<>'' then Exit(MethodError(403,Error,Error,Answer));
+            if Applied then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
+            Continue;
+          end;
           if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
             (Str(Row,'changeType')='removed') then
           begin
