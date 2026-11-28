@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Honor the Dates selection for card creation times in WeKan JSON and
+  single- and all-board ZIP downloads.
+
 - Fix the API guard audit so adjacent helpers are checked separately and
   document downloads are checked for their download access guard. The full
   native admin and HTTP suite passes.

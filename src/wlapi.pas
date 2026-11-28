@@ -3058,7 +3058,7 @@ begin
     try
       if ExcludeArchive then ExcludeBoardArchive(Payload);
       ScopeBoardExport(Payload, LaneId, ListId, CardId, ChecklistId);
-      if Fields <> '' then FilterBoardExportFields(Payload,Fields,False,False,True);
+      if Fields <> '' then FilterBoardExportFields(Payload,Fields,True,False,True);
       if Filtered then PruneBoardExportUsers(Payload);
       if Filtered and IncludeFiles then AddFilteredExportFiles(T, Payload, BoardId);
     except SendError(aResponse,500,'Could not scope board export');Exit;end;
@@ -3394,7 +3394,7 @@ begin
                 ScopeBoardExport(Payload,'','','','');
                 if Fields<>'' then
                 begin
-                  FilterBoardExportFields(Payload,Fields,False,False,True);
+                  FilterBoardExportFields(Payload,Fields,True,False,True);
                   PruneBoardExportUsers(Payload);
                   if IncludeFiles then AddFilteredExportFiles(T,Payload,BoardId);
                 end;
@@ -4273,7 +4273,7 @@ begin
     if aRequest.QueryFields.Values['archived'] = 'false' then ExcludeBoardArchive(Payload);
     ScopeBoardExport(Payload, DownloadScopeId(aRequest, 'swimlaneId'), DownloadScopeId(aRequest, 'listId'),
       DownloadScopeId(aRequest, 'cardId'), DownloadScopeId(aRequest, 'checklistId'));
-    FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],False,False,not Trello);
+    FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],not Trello,False,not Trello);
     PruneBoardExportUsers(Payload);
   except
     Payload.Free;
