@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Replay sprint scope and remaining estimates through the Scrum History
+  method. Flag discrepancies against stored snapshots and restrict an
+  assigned-only member’s totals to their assigned cards.
+
 - Restore the selected Scrum History row of a multipart sprint close.
   Restoring a row containing card changes replays those cards. The row
   containing the sprint restores its state.

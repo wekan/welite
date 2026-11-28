@@ -107,6 +107,8 @@ function NewId: string;
 function IsShared(Db: TWLDb): Boolean;
 function InsertDocSql(Db: TWLDb; const Collection: string; Doc: TJSONObject; const Hints: string): string;
 
+function ReadScrumScopeHistory(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
+
 const
   MAX_RULE_DEPTH = 5;
 
@@ -3357,6 +3359,278 @@ begin
     Result := Db.Exec('UPDATE boards SET settings_json=json_set(CASE WHEN json_valid(settings_json) THEN settings_json ELSE ''{}'' END,' +
       '''$.announcement'',json_object(''enabled'',json(' + Q(IfThen(Enabled, 'true', 'false')) + '),''body'',' + Q(Text) +
       ',''updatedAt'',' + Q(NowIso) + ')),modifiedAt=' + Q(NowIso) + ' WHERE id=' + Q(BoardId) + ';');
+end;
+
+function ScopeHistorySnapshot(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
+const Limit=20000;
+type TScopeTotal=record Scope,Completed:Double; Unknown,Cards:Integer; end;
+var Sprint,Start,Close,Entry,History:TJSONObject; Data:TJSONData;
+  Points,Issues,HistoryRows,StartCards,FinalCards:TJSONArray;
+  Cards,DoneLists:TStringList; Rows:TWLRows; Row:TWLRow;
+  Partial,Shared,Truncated,CustomField,ByList,Admin,Ended:Boolean; I:Integer;
+  StartAt,EndAt,At:Int64; Last,Current,Next:TScopeTotal;
+  SprintTable,ChunkTable,ColumnName,RawTable,Filter,EstimateField,CustomValues,Stamp:string;
+  DecimalFormat:TFormatSettings;
+
+  function TableFor(const Collection,Native:string):string;
+  var Raw:string;
+  begin
+    Result:='';
+    if Shared then
+    begin
+      if not CollectionTable(Db,Collection,Raw,Result) then Result:='';
+    end
+    else if (Native<>'') and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(Native)))=1) then Result:=Native;
+  end;
+
+  function ObjectOf(Value:TJSONData):TJSONObject;
+  begin
+    if Value is TJSONObject then Result:=TJSONObject(Value) else Result:=nil;
+  end;
+
+  function Millis(Value:TJSONData):Int64;
+  var D:TDateTime;
+  begin
+    Result:=0;
+    if Value is TJSONNumber then Exit(Value.AsInt64);
+    if (Value is TJSONString) and TryISO8601ToDate(Value.AsString,D,True) then
+      Result:=DateTimeToUnix(D,True)*1000+MilliSecondOf(D);
+  end;
+
+  function Estimate(Value:TJSONData; out Number:Double):Boolean;
+  var Text:string; C:Char; Dots:Integer;
+  begin
+    if Value is TJSONNumber then Number:=Value.AsFloat
+    else
+    begin
+      if not (Value is TJSONString) then Exit(False);
+      Text:=Value.AsString;
+      if (Text='') or (Text[1]='.') or (Text[Length(Text)]='.') then Exit(False);
+      Dots:=0;
+      for C in Text do
+        if C='.' then Inc(Dots) else if not (C in ['0'..'9']) then Exit(False);
+      if (Dots>1) or not TryStrToFloat(Text,Number,DecimalFormat) then Exit(False);
+    end;
+    Result:=not IsNan(Number) and not IsInfinite(Number) and (Number>=0);
+  end;
+
+  function Totals:TScopeTotal;
+  var I,J:Integer; Card,Field:TJSONObject; Value,Fields:TJSONData; Number:Double;
+  begin
+    Result:=Default(TScopeTotal);
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=TJSONObject(Cards.Objects[I]);
+      if (Str(Card,'sprintId')<>SprintId) or Card.Get('archived',False) then Continue;
+      Inc(Result.Cards);
+      Value:=nil;
+      if CustomField then
+      begin
+        Fields:=Card.Find('customFields');
+        if Fields is TJSONArray then
+          for J:=0 to Fields.Count-1 do
+          begin
+            Field:=ObjectOf(Fields.Items[J]);
+            if Str(Field,'_id')<>EstimateField then Continue;
+            Value:=Field.Find('value');
+            Break;
+          end;
+      end
+      else Value:=Card.FindPath('poker.estimation');
+      if not Estimate(Value,Number) then begin Inc(Result.Unknown); Continue; end;
+      Result.Scope:=Result.Scope+Number;
+      if (ByList and (DoneLists.IndexOf(Str(Card,'listId'))>=0)) or
+        (not ByList and Card.Get('dueComplete',False)) then Result.Completed:=Result.Completed+Number;
+    end;
+  end;
+
+  function Different(const A,B:TScopeTotal):Boolean;
+  begin
+    Result:=(A.Scope<>B.Scope) or (A.Completed<>B.Completed) or (A.Unknown<>B.Unknown) or (A.Cards<>B.Cards);
+  end;
+
+  procedure Point(Time:Int64; const Total:TScopeTotal; const Cause:string);
+  begin
+    Points.Add(TJSONObject.Create(['at',JsonDate(Time),'scope',Total.Scope,'completed',Total.Completed,
+      'remaining',Total.Scope-Total.Completed,'unknown',Total.Unknown,'cards',Total.Cards,'cause',Cause]));
+  end;
+
+  function Apply(History:TJSONObject; const Side:string):Boolean;
+  var Content,RecordDoc:TJSONObject; Records,Value:TJSONData; Group,Field,Id:string; I:Integer;
+    procedure SetValue(const Id,Field:string; Value:TJSONData);
+    var Index:Integer; Card:TJSONObject;
+    begin
+      Index:=Cards.IndexOf(Id);
+      if Index<0 then Exit;
+      Card:=TJSONObject(Cards.Objects[Index]);
+      if Field='sprintId' then
+        Result:=Result or (Str(Card,'sprintId')=SprintId) or
+          ((Value is TJSONString) and (Value.AsString=SprintId))
+      else Result:=Result or (Str(Card,'sprintId')=SprintId);
+      Card.Delete(Field);
+      if Value<>nil then Card.Add(Field,Value.Clone);
+    end;
+  begin
+    Result:=False;
+    Group:=Str(History,'group');
+    Content:=ObjectOf(History.Find(Side));
+    if Content=nil then Exit;
+    if Group='scrum' then
+    begin
+      Records:=Content.Find('records');
+      if not (Records is TJSONArray) then Exit;
+      for I:=0 to Records.Count-1 do
+      begin
+        RecordDoc:=ObjectOf(Records.Items[I]);
+        if Str(RecordDoc,'type')<>'card' then Continue;
+        Id:=Str(RecordDoc,'id');
+        SetValue(Id,'sprintId',RecordDoc.FindPath('document.scrum.sprintId'));
+      end;
+    end
+    else
+    begin
+      if Str(History,'entityType')<>'card' then Exit;
+      Id:=Str(History,'entityId');
+      if Group='position' then SetValue(Id,'listId',Content.Find('listId'))
+      else
+      begin
+        Field:=Str(Content,'field');
+        if (Field='customFields') or (Field='poker') or (Field='dueComplete') or
+          (Field='archived') then SetValue(Id,Field,Content.Find('value'));
+      end;
+    end;
+  end;
+
+begin
+  Reply:=nil;
+  Partial:=AssignedOnlyMember(Db,UserId,BoardId);
+  if not BoardCanRead(Db,UserId,BoardId) and not Partial then Exit(403);
+  Shared:=IsShared(Db);
+  if Shared then ColumnName:='_ferretdb_sjson' else ColumnName:='document';
+  RawTable:=TableFor('scrumImportPending','');
+  if (RawTable<>'') and (Length(Db.Query('SELECT 1 FROM '+RawTable+' WHERE '+DocField('_id')+'='+Q(BoardId)))>0) then Exit(409);
+  SprintTable:=TableFor('scrumSprints','_wl_scrum_sprints');
+  if SprintTable='' then Exit(404);
+  Filter:='json_extract('+ColumnName+',''$.boardId'')='+Q(BoardId);
+  if Length(Db.Query('SELECT 1 FROM '+SprintTable+' WHERE '+Filter+
+    ' AND json_type('+ColumnName+',''$.scrumImportPending'')=''true'' LIMIT 1'))>0 then Exit(409);
+  Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+SprintTable+' WHERE '+Filter+
+    ' AND json_extract('+ColumnName+',''$._id'')='+Q(SprintId));
+  if Length(Rows)<>1 then Exit(404);
+  Stamp:=Rows[0][0];
+  if Shared then Sprint:=ExactObject(PlainDocument(Stamp)) else Sprint:=ExactObject(Stamp);
+  Cards:=TStringList.Create; Cards.OwnsObjects:=True; Cards.Sorted:=True; Cards.CaseSensitive:=True;
+  DoneLists:=TStringList.Create; DoneLists.Sorted:=True; DoneLists.CaseSensitive:=True;
+  HistoryRows:=nil; StartCards:=nil; FinalCards:=nil;
+  try
+    Reply:=TJSONObject.Create(['sprintName',Str(Sprint,'name'),'partial',Partial]);
+    Points:=TJSONArray.Create; Reply.Add('points',Points);
+    Start:=ObjectOf(Sprint.Find('startSnapshot'));
+    StartAt:=Millis(Sprint.Find('startedAt'));
+    if (Start=nil) or (StartAt=0) then Exit(200);
+    Close:=ObjectOf(Sprint.Find('closeSnapshot'));
+    EndAt:=Millis(Sprint.Find('completedAt')); Ended:=EndAt<>0;
+    if not Ended then EndAt:=NowMs;
+    CustomField:=Str(Start,'estimateSource')='customField';
+    EstimateField:=Str(Start,'estimateCustomFieldId');
+    ByList:=Str(Start,'completionPolicy')='doneLists';
+    CustomValues:='NULL';
+    if CustomField then
+    begin
+      Admin:=Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+Q(BoardId)+
+        ' AND userId='+Q(UserId)+' AND isActive=1 AND isAdmin=1'))=1;
+      if (EstimateField='') or (Length(Db.Query('SELECT 1 FROM custom_fields f JOIN custom_field_boards b '+
+        'ON b.customFieldId=f.id WHERE b.boardId='+Q(BoardId)+' AND f.id='+Q(EstimateField)+
+        IfThen(Admin,'',' AND COALESCE(f.adminOnly,1)=0')))<>1) then
+      begin FreeAndNil(Reply); Exit(403); end;
+      CustomValues:='(SELECT json_group_array(json_object(''_id'',v.customFieldId,''value'',v.value)) FROM '+
+        'card_custom_field_values v WHERE v.cardId=c.id AND v.customFieldId='+Q(EstimateField)+')';
+    end;
+    ChunkTable:=TableFor('scrumSnapshotRows','');
+    if Close<>nil then FinalCards:=ReadScrumSnapshotCards(Db,Close,BoardId,SprintId,'close',ChunkTable,
+      'json_extract('+Q(Stamp)+',''$.closeSnapshot.at'')');
+    StartCards:=ReadScrumSnapshotCards(Db,Start,BoardId,SprintId,'start',ChunkTable,
+      'json_extract('+Q(Stamp)+',''$.startSnapshot.at'')');
+    Filter:='c.boardId='+Q(BoardId)+' AND c.deletedAt IS NULL';
+    if Partial then Filter:=Filter+' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId='+Q(UserId)+')';
+    Rows:=Db.Query('SELECT c.id,json_object(''sprintId'',json_extract(c.extra_json,''$.scrum.sprintId''),'+
+      '''poker'',json_extract(c.extra_json,''$.poker''),''listId'',c.listId,''archived'',json(CASE WHEN c.archived=1 '+
+      'THEN ''true'' ELSE ''false'' END),''dueComplete'',json(CASE WHEN c.dueComplete=1 THEN ''true'' ELSE ''false'' END),'+
+      '''customFields'',json('+CustomValues+')) FROM cards c WHERE '+Filter+' ORDER BY c.id');
+    for Row in Rows do Cards.AddObject(Row[0],ExactObject(Row[1]));
+    if ByList then
+    begin
+      Rows:=Db.Query('SELECT id FROM lists WHERE boardId='+Q(BoardId)+' AND scrum_category=''done''');
+      for Row in Rows do DoneLists.Add(Row[0]);
+    end;
+    HistoryRows:=FindDocs(Db,'changeHistory',DocField('boardId')+'='+Q(BoardId)+
+      ' AND '+DocField('createdAt')+'>='+IntToStr(StartAt)+' AND ('+DocField('group')+'=''scrum'' OR ('+
+      DocField('entityType')+'=''card'' AND '+DocField('group')+' IN (''customFields'',''dates'',''position'',''lifecycle'')))',
+      DocField('createdAt')+','+DocField('_id')+' LIMIT '+IntToStr(Limit+1));
+    Truncated:=HistoryRows.Count>Limit;
+    DecimalFormat:=DefaultFormatSettings; DecimalFormat.DecimalSeparator:='.';
+    Current:=Totals;
+    for I:=Min(Limit,HistoryRows.Count)-1 downto 0 do Apply(HistoryRows.Objects[I],'previousContent');
+    Last:=Totals;
+    Point(StartAt,Last,'start');
+    Issues:=TJSONArray.Create; Reply.Add('inconsistentAt',Issues);
+    Next:=Default(TScopeTotal);
+    for I:=0 to StartCards.Count-1 do
+    begin
+      Entry:=StartCards.Objects[I];
+      if Partial and (Cards.IndexOf(Str(Entry,'cardId'))<0) then Continue;
+      Data:=Entry.Find('estimate');
+      if Estimate(Data,Next.Completed) then Next.Scope:=Next.Scope+Next.Completed else Inc(Next.Unknown);
+    end;
+    if (Last.Scope<>Next.Scope) or (Last.Unknown<>Next.Unknown) then Issues.Add('start');
+    for I:=0 to Min(Limit,HistoryRows.Count)-1 do
+    begin
+      History:=HistoryRows.Objects[I];
+      At:=Millis(History.Find('createdAt'));
+      if At>EndAt then Break;
+      if At<StartAt then Continue;
+      if not Apply(History,'newContent') then Continue;
+      Next:=Totals;
+      if Different(Next,Last) then begin Point(At,Next,Str(History,'group')); Last:=Next; end;
+    end;
+    if FinalCards<>nil then
+    begin
+      Next:=Default(TScopeTotal);
+      for I:=0 to FinalCards.Count-1 do
+      begin
+        Entry:=FinalCards.Objects[I];
+        if Entry.Get('archived',False) or (Partial and (Cards.IndexOf(Str(Entry,'cardId'))<0)) then Continue;
+        Data:=Entry.Find('estimate');
+        if Estimate(Data,Next.Scope) then
+        begin
+          Last.Scope:=Last.Scope-Next.Scope;
+          if Entry.Get('done',False) then Last.Completed:=Last.Completed-Next.Scope;
+        end;
+      end;
+      if (Abs(Last.Scope)>1e-9) or (Abs(Last.Completed)>1e-9) then Issues.Add('close');
+    end
+    else if not Ended and Different(Current,Last) then Issues.Add('now');
+    if Truncated then Issues.Add('truncated');
+    Reply.Add('truncated',Truncated);
+    Reply.Add('consistent',Issues.Count=0);
+    Reply.Add('unit',Str(Start,'unit'));
+    Reply.Add('from',JsonDate(StartAt));
+    Reply.Add('until',JsonDate(EndAt));
+    Result:=200;
+  finally FinalCards.Free; StartCards.Free; HistoryRows.Free; DoneLists.Free; Cards.Free; Sprint.Free; end;
+end;
+
+function ReadScrumScopeHistory(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
+begin
+  Reply:=nil;
+  if (BoardId='') or (SprintId='') or (Length(UTF8Decode(SprintId))>200) or (Pos(#0,BoardId+SprintId)>0) then Exit(400);
+  if not Db.BeginRead then Exit(409);
+  try
+    try Result:=ScopeHistorySnapshot(Db,UserId,BoardId,SprintId,Reply);
+    except FreeAndNil(Reply); Result:=409; end;
+  finally
+    if not Db.EndRead then begin FreeAndNil(Reply); Result:=409; end;
+  end;
 end;
 
 function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string):Boolean;

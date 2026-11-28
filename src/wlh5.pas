@@ -7593,7 +7593,7 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
-  if Name='scrum.getDailyHistory' then
+  if (Name='scrum.getDailyHistory') or (Name='scrum.getScopeHistory') then
   begin
     Args:=nil;
     try
@@ -7601,7 +7601,10 @@ begin
       if not (Args is TJSONArray) or (Args.Count<>2) or (Args.Items[0].JSONType<>jtString) or
         (Args.Items[1].JSONType<>jtString) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected board and sprint IDs"}'); Exit; end;
-      Code:=ReadScrumDailyHistory(T.Db,S.UserId,TJSONArray(Args).Strings[0],TJSONArray(Args).Strings[1],Chart);
+      if Name='scrum.getScopeHistory' then
+        Code:=ReadScrumScopeHistory(T.Db,S.UserId,TJSONArray(Args).Strings[0],TJSONArray(Args).Strings[1],Chart)
+      else
+        Code:=ReadScrumDailyHistory(T.Db,S.UserId,TJSONArray(Args).Strings[0],TJSONArray(Args).Strings[1],Chart);
       if Code=200 then
       begin
         try SendJsonAnswer(Response,200,'{"result":'+Chart.AsJSON+'}'); finally Chart.Free; end;
@@ -7614,7 +7617,9 @@ begin
           404: Error:='not-found';
           else Error:='scrum-pending';
         end;
-        if Code=409 then
+        if Name='scrum.getScopeHistory' then
+          SendJsonAnswer(Response,Code,'{"error":"'+Error+'","reason":"Could not read Scrum scope history"}')
+        else if Code=409 then
           SendJsonAnswer(Response,Code,'{"error":"'+Error+'","reason":"The Scrum import is incomplete or observations are unavailable."}')
         else SendJsonAnswer(Response,Code,'{"error":"'+Error+'","reason":"Could not read Scrum daily observations"}');
       end;
