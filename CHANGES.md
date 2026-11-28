@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Apply the 1,000-board limit to the first distinct valid IDs in an
+  explicit all-board export selection. Chromium checks the boundary.
+
 - Checklist and checklist item deadlines follow the Dates selection in
   WeKan JSON and single- and all-board ZIP downloads.
 

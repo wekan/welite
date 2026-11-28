@@ -3296,9 +3296,9 @@ end;
 
 procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant; Session:TWLSession;
-  Format,MediaType,Extension,UserId,Fields,BoardId,IdFilter,Id,Body,Base,Name,Skipped:string;
+  Format,MediaType,Extension,UserId,Fields,BoardId,IdFilter,Id,RequestedId,Body,Base,Name,Skipped:string;
   Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards:TJSONArray;
-  Archive:TZipper; Output:TMemoryStream; Files:TList; Used:TStringList;
+  Archive:TZipper; Output:TMemoryStream; Files:TList; Used,SelectedIds:TStringList;
   NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
   FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles:Boolean; EntryStream:TStream;
 
@@ -3333,10 +3333,21 @@ begin
   if aRequest.QueryFields.Values['boardIds']<>'' then
   begin
     IdPattern:=TRegExpr.Create('^[A-Za-z0-9_-]{1,64}$');
+    SelectedIds:=TStringList.Create;
     try
-      for Id in aRequest.QueryFields.Values['boardIds'].Split([',']) do
-        if IdPattern.Exec(Trim(Id)) then IdFilter:=IdFilter+','+QuotedStr(Trim(Id));
-    finally IdPattern.Free; end;
+      SelectedIds.CaseSensitive:=True;
+      SelectedIds.Sorted:=True;
+      for RequestedId in aRequest.QueryFields.Values['boardIds'].Split([',']) do
+      begin
+        Id:=Trim(RequestedId);
+        if not IdPattern.Exec(Id) or (SelectedIds.IndexOf(Id)>=0) then Continue;
+        SelectedIds.Add(Id);
+        IdFilter:=IdFilter+','+QuotedStr(Id);
+        if SelectedIds.Count=1000 then Break;
+      end;
+    finally
+      SelectedIds.Free; IdPattern.Free;
+    end;
     if IdFilter='' then begin SendError(aResponse,404,'No board to export'); Exit; end;
     IdFilter:=' AND b.id IN ('+Copy(IdFilter,2,MaxInt)+')';
   end;
