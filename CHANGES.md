@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve the original Jira estimate field ID, unit and numeric schema
+  when Scrum and custom fields are selected. Chromium covers explicit zero
+  and reuse of a field ID in the automatic numbering range.
+
 - Export Jira issue types, status categories and fix versions when Scrum
   is selected. Preserve imported version IDs and release dates.
 

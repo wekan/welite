@@ -6,13 +6,13 @@ interface
 
 uses fpjson;
 
-function JiraExport(Board:TJSONObject; IncludePeople:Boolean):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
 function OpenProjectExport(Board:TJSONObject):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
 
-uses RegExpr, StrUtils, SysUtils;
+uses Math, RegExpr, StrUtils, SysUtils;
 
 procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
 var K:Integer; Row:TJSONObject;
@@ -33,11 +33,13 @@ begin
   if DateText<>'' then ToRow.Add(ToKey,DateText);
 end;
 
-function JiraExport(Board:TJSONObject; IncludePeople:Boolean):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
 var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
-  I,J:Integer;
+  EstimateId,EstimateKey,EstimateUnit:string;
+  I,J,EstimateMappings,NextField:Integer;
+  InvalidEstimateMapping:Boolean;
   TimeSpent:Double;
   Value:TJSONData;
 
@@ -57,9 +59,39 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     end;
   end;
 
+  procedure FindEstimate(const Definition:TJSONObject);
+  var Settings:TJSONObject; FieldId,UnitName:TJSONData; NativeKey,NativeUnit:string;
+  begin
+    if not IncludeScrum or (Definition.Get('type','')<>'number') then Exit;
+    Settings:=Definition.Get('settings',TJSONObject(nil));
+    if Settings=nil then Exit;
+    FieldId:=Settings.Find('jiraEstimateFieldId');
+    if not (FieldId is TJSONString) then Exit;
+    NativeKey:=FieldId.AsString;
+    if NativeKey='' then Exit;
+    Inc(EstimateMappings);
+    NativeUnit:='points';
+    UnitName:=Settings.Find('jiraEstimateUnit');
+    if UnitName is TJSONString then NativeUnit:=Trim(UnitName.AsString);
+    if not ExecRegExpr('^customfield_[0-9]{1,20}$',NativeKey) or
+      ((UnitName<>nil) and not (UnitName is TJSONString)) or (NativeUnit='') then
+    begin
+      InvalidEstimateMapping:=True;
+      Exit;
+    end;
+    if (UnitName<>nil) and (Length(UTF8Decode(UnitName.AsString))>80) then
+    begin
+      InvalidEstimateMapping:=True;
+      Exit;
+    end;
+    EstimateId:=Definition.Get('_id','');
+    EstimateKey:=NativeKey;
+    EstimateUnit:=NativeUnit;
+  end;
+
   procedure AddCustomFields;
   var Assigned,Choices:TJSONArray; Assignment,Definition,Settings:TJSONObject;
-    Data:TJSONData; K,N:Integer; Name,ExportKey,Text:string;
+    Data,Estimate:TJSONData; K,N,EstimateCount:Integer; NumericEstimate:Double; Name,ExportKey,Text:string;
 
     function OptionName(const Id:string):string;
     var Choice:Integer;
@@ -73,18 +105,29 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
   begin
     Assigned:=Card.Get('customFields',TJSONArray(nil));
     if Assigned=nil then Exit;
+    Estimate:=nil;
+    EstimateCount:=0;
     for K:=0 to Assigned.Count-1 do
     begin
       Assignment:=Assigned.Objects[K];
       Definition:=Definitions.Get(Assignment.Get('_id',''),TJSONObject(nil));
       Data:=Assignment.Find('value');
+      if (EstimateKey<>'') and (Assignment.Get('_id','')=EstimateId) then
+      begin
+        Inc(EstimateCount);
+        Estimate:=Data;
+        Continue;
+      end;
       if (Definition=nil) or (Data=nil) or (Data.JSONType in [jtNull,jtObject]) then Continue;
       Name:=Definition.Get('name','');
       if Name='' then Continue;
       ExportKey:=FieldKeys.Get(Name,'');
       if ExportKey='' then
       begin
-        ExportKey:='customfield_'+IntToStr(90001+FieldKeys.Count);
+        repeat
+          ExportKey:='customfield_'+IntToStr(NextField);
+          Inc(NextField);
+        until ExportKey<>EstimateKey;
         FieldKeys.Add(Name,ExportKey);
         FieldNames.Add(ExportKey,Name);
       end;
@@ -105,6 +148,15 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
       else if (Data is TJSONString) and (Choices<>nil) then Fields.Add(ExportKey,OptionName(Data.AsString))
       else Fields.Add(ExportKey,Data.Clone);
     end;
+    if (EstimateCount<>1) or (Estimate=nil) then Exit;
+    if Estimate.JSONType=jtNumber then
+    begin
+      NumericEstimate:=Estimate.AsFloat;
+      if IsNan(NumericEstimate) or IsInfinite(NumericEstimate) or
+        (NumericEstimate<0) or (NumericEstimate>1e12) then Exit;
+    end
+    else if Estimate.JSONType<>jtNull then Exit;
+    Fields.Add(EstimateKey,Estimate.Clone);
   end;
 
   procedure AddPlanning;
@@ -152,6 +204,9 @@ begin
   Categories:=TJSONObject.Create; Releases:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
   FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
+  EstimateMappings:=0;
+  InvalidEstimateMapping:=False;
+  NextField:=90001;
   try
     Values:=Board.Arrays['lists'];
     IndexNames(Values,'title',Lists);
@@ -178,7 +233,16 @@ begin
     begin
       Row:=Values.Objects[I];
       Definitions.Add(Row.Get('_id',''),Row.Clone);
+      FindEstimate(Row);
     end;
+    if (EstimateMappings=1) and not InvalidEstimateMapping and (EstimateId<>'') then
+    begin
+      Output.Add('wekanScrumMapping',TJSONObject.Create(['estimateFieldId',EstimateKey,'estimateUnit',EstimateUnit]));
+      Output.Add('schema',TJSONObject.Create([EstimateKey,TJSONObject.Create(['type','number'])]));
+      Row:=Definitions.Objects[EstimateId];
+      FieldNames.Add(EstimateKey,Row.Get('name',''));
+    end
+    else EstimateKey:='';
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
     for I:=0 to Cards.Count-1 do
     begin

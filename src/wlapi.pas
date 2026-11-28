@@ -3214,7 +3214,8 @@ begin
         if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
           LoadBoardExportPlanning(T.Db,BoardId,Payload,False,True);
         Result:=JiraExport(Payload,(Fields='') or
-          (Pos(',people,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0));
+          (Pos(',people,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0),
+          (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0));
       end;
     'openproject': Result := OpenProjectExport(Payload);
     'focalboard': Result := FocalboardBoard(Payload);
