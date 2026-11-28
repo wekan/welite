@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Scrum backlog ranks as Taiga story order when Scrum is selected.
+  Preserve zero and use story reference order when a rank is unavailable.
+
 - Preserve native Taiga client and team requirements, due date reasons,
   task statuses and Iocaine flags through import and export.
 

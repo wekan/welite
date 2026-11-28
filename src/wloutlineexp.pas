@@ -365,7 +365,8 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
   end;
 
 const ISODate='yyyy-mm-dd'; ISOStamp='yyyy-mm-dd"T"hh":"nn":"ss"+0000"';
-var StatusTasks,StatusIssues,StatusEpics:TJSONArray; Wip:TJSONData;
+var StatusTasks,StatusIssues,StatusEpics:TJSONArray; Wip,Rank:TJSONData;
+  BacklogOrder:Double;
 begin
   Dump:=TJSONObject.Create;
   Refs:=TJSONObject.Create; StoriesById:=TJSONObject.Create; EpicsById:=TJSONObject.Create;
@@ -547,6 +548,14 @@ begin
           'story':
             begin
               Stories.Add(Entry); StoriesById.Add(Id,Stories.Count-1);
+              BacklogOrder:=I+1;
+              if Planning<>nil then
+              begin
+                Rank:=Planning.Find('backlogRank');
+                if (Rank<>nil) and (Rank.JSONType=jtNumber) and
+                  (Rank.AsFloat>=0) and (Rank.AsFloat<=1e12) then BacklogOrder:=Rank.AsFloat;
+              end;
+              Entry.Add('backlog_order',BacklogOrder);
               Entry.Add('is_closed',Done);
               Entry.Add('role_points',TJSONArray.Create([TJSONObject.Create(['role','Team','points',PointName])]));
               if Name<>'Default' then Entry.Add('swimlane',Name) else Entry.Add('swimlane',TJSONNull.Create);
