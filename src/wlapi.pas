@@ -70,6 +70,12 @@ function ReadScrumSnapshotCards(Db: TWLDb; Snap: TJSONObject;
   const BoardId, SprintId, Kind, ChunkTable, TimestampSql: string): TJSONArray;
 procedure ApiScrumDailyReport(aRequest:TRequest; aResponse:TResponse);
 function ReadScrumDailyHistory(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
+const ScrumReportGroups: array[0..5] of string=('committed','completed','added','removed','incomplete','completedCommitment');
+type
+  TScrumReportTotal=record Count,Unknown:Integer; Estimate:Double; end;
+  TScrumReportTotals=array[0..5] of TScrumReportTotal;
+function ScrumWorkingDayCount(Sprint,CloseSnap:TJSONObject):TJSONData;
+procedure ScrumSnapshotTotals(StartRows,CloseRows:TJSONArray; Visible:TStrings; out Totals:TScrumReportTotals);
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
@@ -4134,18 +4140,103 @@ begin
   finally Output.Free; Report.Free; Words.Free; Reply.Free; end;
 end;
 
-procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
-const Groups: array[0..5] of string = ('committed','completed','added','removed','incomplete','completedCommitment');
-type TTotals = record
-  Count, Unknown: Integer;
-  Estimate: Double;
+function ScrumWorkingDayCount(Sprint,CloseSnap:TJSONObject):TJSONData;
+const DayMillis=86400000;
+var Days,Value:TJSONData; Selected:array[1..7] of Boolean;
+  StartDay,EndDay,Span,Count:Int64; J,Day,PerWeek:Integer;
+  function ReadDay(const Key:string; out Day:Int64):Boolean;
+  var Raw:TJSONData; At:TDateTime; Ms:Int64;
+  begin
+    Raw:=Sprint.Find(Key);
+    if Raw is TJSONNumber then
+    begin
+      if not TryStrToInt64(Raw.AsJSON,Ms) then Exit(False);
+      Day:=Ms div DayMillis;
+      if (Ms<0) and (Ms mod DayMillis<>0) then Dec(Day);
+    end
+    else if (Raw is TJSONString) and TryISO8601ToDate(Raw.AsString,At,True) then
+      Day:=DateTimeToUnix(DateOf(At),True) div 86400
+    else Exit(False);
+    Result:=True;
+  end;
+begin
+  Result:=nil;
+  Days:=TJSONObject(CloseSnap).Find('workingDays');
+  if (Days=nil) and (Sprint.Find('startSnapshot') is TJSONObject) then Days:=Sprint.Objects['startSnapshot'].Find('workingDays');
+  if not (Days is TJSONArray) or (Days.Count=0) or not ReadDay('plannedStart',StartDay) or
+    not ReadDay('plannedEnd',EndDay) or (EndDay<StartDay) or
+    (Abs(StartDay)>100000000) or (Abs(EndDay)>100000000) then Exit;
+  FillChar(Selected,SizeOf(Selected),0);
+  for J:=0 to Days.Count-1 do
+  begin
+    Value:=Days.Items[J];
+    if not (Value is TJSONNumber) or (Value.AsFloat<1) or (Value.AsFloat>7) or
+      (Value.AsFloat<>Trunc(Value.AsFloat)) then Exit;
+    Selected[Value.AsInteger]:=True;
+  end;
+  PerWeek:=0;
+  for Day:=1 to 7 do if Selected[Day] then Inc(PerWeek);
+  Span:=EndDay-StartDay+1;
+  Count:=(Span div 7)*PerWeek;
+  for J:=0 to (Span mod 7)-1 do
+    if Selected[((StartDay+3+J) mod 7+7) mod 7+1] then Inc(Count);
+  Result:=TJSONIntegerNumber.Create(Count);
 end;
+
+procedure ScrumSnapshotTotals(StartRows,CloseRows:TJSONArray; Visible:TStrings; out Totals:TScrumReportTotals);
+var StartIds,CloseIds,DoneIds:TStringList; J:Integer; Card:TJSONObject; Id:string;
+  function CanCount(const CardId:string):Boolean;
+  begin Result:=(Visible=nil) or (Visible.IndexOf(CardId)>=0); end;
+
+  procedure AddTotal(Group:Integer; Card:TJSONObject);
+  var Estimate:TJSONData;
+  begin
+    Inc(Totals[Group].Count);
+    Estimate:=Card.Find('estimate');
+    if (Estimate is TJSONNumber) and (Estimate.AsFloat>=0) then
+      Totals[Group].Estimate:=Totals[Group].Estimate+Estimate.AsFloat
+    else Inc(Totals[Group].Unknown);
+  end;
+
+begin
+  FillChar(Totals,SizeOf(Totals),0);
+  StartIds:=TStringList.Create; CloseIds:=TStringList.Create; DoneIds:=TStringList.Create;
+  try
+    StartIds.Sorted:=True; StartIds.CaseSensitive:=True;
+    CloseIds.Sorted:=True; CloseIds.CaseSensitive:=True;
+    DoneIds.Sorted:=True; DoneIds.CaseSensitive:=True;
+    for J:=0 to StartRows.Count-1 do
+    begin
+      Card:=StartRows.Objects[J]; Id:=Card.Get('cardId','');
+      if not CanCount(Id) then Continue;
+      StartIds.Add(Id); AddTotal(0,Card);
+    end;
+    for J:=0 to CloseRows.Count-1 do
+    begin
+      Card:=CloseRows.Objects[J]; Id:=Card.Get('cardId','');
+      if not CanCount(Id) then Continue;
+      CloseIds.Add(Id);
+      if Card.Get('done',False) then begin DoneIds.Add(Id); AddTotal(1,Card); end
+      else AddTotal(4,Card);
+      if StartIds.IndexOf(Id)<0 then AddTotal(2,Card);
+    end;
+    for J:=0 to StartRows.Count-1 do
+    begin
+      Card:=StartRows.Objects[J]; Id:=Card.Get('cardId','');
+      if not CanCount(Id) then Continue;
+      if CloseIds.IndexOf(Id)<0 then AddTotal(3,Card);
+      if DoneIds.IndexOf(Id)>=0 then AddTotal(5,Card);
+    end;
+  finally DoneIds.Free; CloseIds.Free; StartIds.Free; end;
+end;
+
+procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, SprintTable, ChunkTable, PendingTable,
   Scope, Name, Caption, Filename, EstimateField, SprintId, SprintColumn, ChartName: string;
   Restricted, AsPdf, Admin, SingleSprint, Shared: Boolean;
   Report, Header, Row, StartRows, CloseRows: TJSONArray; Sprint: TJSONObject; CloseSnap: TJSONData;
-  Sprints, Cards: TWLRows; Raw: TWLRow; Totals: array[0..5] of TTotals; I: Integer;
-  Visible, StartIds, CloseIds, DoneIds: TStringList; Output: TMemoryStream;
+  Sprints, Cards: TWLRows; Raw: TWLRow; Totals: TScrumReportTotals; I: Integer;
+  Visible: TStringList; Output: TMemoryStream;
   function Collection(const Name: string): string;
   var Rows: TWLRows;
   begin
@@ -4167,19 +4258,6 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
       QuotedStr(SprintId) + ' AND json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+')';
     Result := ReadScrumSnapshotCards(T.Db, Snap, BoardId, SprintId, Kind, ChunkTable, TimestampSql);
   end;
-  function CanCount(const Id: string): Boolean;
-  begin
-    Result := not Restricted or (Visible.IndexOf(Id)>=0);
-  end;
-  procedure AddTotal(Group: Integer; Card: TJSONObject);
-  var Estimate: TJSONData;
-  begin
-    Inc(Totals[Group].Count);
-    Estimate := Card.Find('estimate');
-    if (Estimate<>nil) and (Estimate.JSONType=jtNumber) and (Estimate.AsFloat>=0) then
-      Totals[Group].Estimate := Totals[Group].Estimate+Estimate.AsFloat
-    else Inc(Totals[Group].Unknown);
-  end;
   function SnapshotField(const Field: string): string;
   var StartSnap: TJSONData;
   begin
@@ -4188,77 +4266,10 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     StartSnap:=Sprint.Find('startSnapshot');
     if StartSnap is TJSONObject then Result:=TJSONObject(StartSnap).Get(Field,'');
   end;
-  function WorkingDayCount:TJSONData;
-  const DayMillis=86400000;
-  var Days,Value:TJSONData; Selected:array[1..7] of Boolean;
-    StartDay,EndDay,Span,Count:Int64; J,Day,PerWeek:Integer;
-    function ReadDay(const Key:string; out Day:Int64):Boolean;
-    var Raw:TJSONData; At:TDateTime; Ms:Int64;
-    begin
-      Raw:=Sprint.Find(Key);
-      if Raw is TJSONNumber then
-      begin
-        if not TryStrToInt64(Raw.AsJSON,Ms) then Exit(False);
-        Day:=Ms div DayMillis;
-        if (Ms<0) and (Ms mod DayMillis<>0) then Dec(Day);
-      end
-      else if (Raw is TJSONString) and TryISO8601ToDate(Raw.AsString,At,True) then
-        Day:=DateTimeToUnix(DateOf(At),True) div 86400
-      else Exit(False);
-      Result:=True;
-    end;
-  begin
-    Result:=nil;
-    Days:=TJSONObject(CloseSnap).Find('workingDays');
-    if (Days=nil) and (Sprint.Find('startSnapshot') is TJSONObject) then Days:=Sprint.Objects['startSnapshot'].Find('workingDays');
-    if not (Days is TJSONArray) or (Days.Count=0) or not ReadDay('plannedStart',StartDay) or
-      not ReadDay('plannedEnd',EndDay) or (EndDay<StartDay) or
-      (Abs(StartDay)>100000000) or (Abs(EndDay)>100000000) then Exit;
-    FillChar(Selected,SizeOf(Selected),0);
-    for J:=0 to Days.Count-1 do
-    begin
-      Value:=Days.Items[J];
-      if not (Value is TJSONNumber) or (Value.AsFloat<1) or (Value.AsFloat>7) or
-        (Value.AsFloat<>Trunc(Value.AsFloat)) then Exit;
-      Selected[Value.AsInteger]:=True;
-    end;
-    PerWeek:=0;
-    for Day:=1 to 7 do if Selected[Day] then Inc(PerWeek);
-    Span:=EndDay-StartDay+1;
-    Count:=(Span div 7)*PerWeek;
-    for J:=0 to (Span mod 7)-1 do
-      if Selected[((StartDay+3+J) mod 7+7) mod 7+1] then Inc(Count);
-    Result:=TJSONIntegerNumber.Create(Count);
-  end;
-
   procedure AddSprint;
-  var J: Integer; Card: TJSONObject; Id: string; Days:TJSONData;
+  var J:Integer; Days:TJSONData;
   begin
-    FillChar(Totals,SizeOf(Totals),0);
-    StartIds.Clear; CloseIds.Clear; DoneIds.Clear;
-    for J:=0 to StartRows.Count-1 do
-    begin
-      Card:=StartRows.Objects[J]; Id:=Card.Get('cardId','');
-      if not CanCount(Id) then Continue;
-      StartIds.Add(Id);
-      AddTotal(0,Card);
-    end;
-    for J:=0 to CloseRows.Count-1 do
-    begin
-      Card:=CloseRows.Objects[J]; Id:=Card.Get('cardId','');
-      if not CanCount(Id) then Continue;
-      CloseIds.Add(Id);
-      if Card.Get('done',False) then begin DoneIds.Add(Id); AddTotal(1,Card); end
-      else AddTotal(4,Card);
-      if StartIds.IndexOf(Id)<0 then AddTotal(2,Card);
-    end;
-    for J:=0 to StartRows.Count-1 do
-    begin
-      Card:=StartRows.Objects[J]; Id:=Card.Get('cardId','');
-      if not CanCount(Id) then Continue;
-      if CloseIds.IndexOf(Id)<0 then AddTotal(3,Card);
-      if DoneIds.IndexOf(Id)>=0 then AddTotal(5,Card);
-    end;
+    ScrumSnapshotTotals(StartRows,CloseRows,Visible,Totals);
     EstimateField:=SnapshotField('estimateCustomFieldId');
     if (SnapshotField('estimateSource')='customField') and ((EstimateField='') or
       (Length(T.Db.Query('SELECT 1 FROM custom_fields f JOIN custom_field_boards x ON x.customFieldId=f.id ' +
@@ -4270,7 +4281,7 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     if AsPdf then
     begin
       Report.Add(TJSONArray.Create([Name,SnapshotField('unit')]));
-      Days:=WorkingDayCount;
+      Days:=ScrumWorkingDayCount(Sprint,TJSONObject(CloseSnap));
       if Days<>nil then
       begin
         try Report.Add(TJSONArray.Create([Words.Text('scrum-working-days','Planned working days'),Days.AsString]));
@@ -4281,8 +4292,8 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
       Report.Add(TJSONArray.Create([Words.Text('scrum-completion-policy','Completion policy'),SnapshotField('completionPolicy')]));
       for J:=0 to High(Totals) do
       begin
-        Caption:=Words.Text('scrum-'+Groups[J],Groups[J]);
-        if J=High(Groups) then Caption:=Words.Text('scrum-completed','Completed')+' / '+Words.Text('scrum-committed','Committed');
+        Caption:=Words.Text('scrum-'+ScrumReportGroups[J],ScrumReportGroups[J]);
+        if J=High(ScrumReportGroups) then Caption:=Words.Text('scrum-completed','Completed')+' / '+Words.Text('scrum-committed','Committed');
         Report.Add(TJSONArray.Create([Caption, Format('%d / %.2f / %d',[Totals[J].Count,Totals[J].Estimate,Totals[J].Unknown])]));
       end;
       Exit;
@@ -4292,7 +4303,7 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     begin
       if J=High(Totals) then
       begin
-        Days:=WorkingDayCount;
+        Days:=ScrumWorkingDayCount(Sprint,TJSONObject(CloseSnap));
         if Days=nil then Row.Add('') else Row.Add(Days);
         Row.Add(SnapshotField('estimateSource'));
         Row.Add(EstimateField);
@@ -4342,24 +4353,21 @@ begin
   Words:=TWLTranslator.Create(ViewerLanguage(T.Db,Session,aRequest));
   Report:=TJSONArray.Create;
   Output:=TMemoryStream.Create;
-  Visible:=TStringList.Create; StartIds:=TStringList.Create; CloseIds:=TStringList.Create; DoneIds:=TStringList.Create;
+  Visible:=nil;
   try
-    Visible.Sorted:=True; Visible.CaseSensitive:=True;
-    StartIds.Sorted:=True; StartIds.CaseSensitive:=True;
-    CloseIds.Sorted:=True; CloseIds.CaseSensitive:=True;
-    DoneIds.Sorted:=True; DoneIds.CaseSensitive:=True;
     if Restricted then
     begin
+      Visible:=TStringList.Create; Visible.Sorted:=True; Visible.CaseSensitive:=True;
       Cards:=T.Db.Query('SELECT c.id FROM cards c JOIN card_assignees a ON a.cardId=c.id WHERE c.boardId='+QuotedStr(BoardId)+
         ' AND c.deletedAt IS NULL AND a.userId='+QuotedStr(UserId));
       for Raw in Cards do Visible.Add(Raw[0]);
     end;
     Header:=TJSONArray.Create([Words.Text('scrum-sprint','Sprint'),Words.Text('scrum-estimate-unit','Estimate unit')]);
     Report.Add(Header);
-    for I:=0 to High(Groups) do
+    for I:=0 to High(ScrumReportGroups) do
     begin
-      Caption:=Words.Text('scrum-'+Groups[I],Groups[I]);
-      if I=High(Groups) then
+      Caption:=Words.Text('scrum-'+ScrumReportGroups[I],ScrumReportGroups[I]);
+      if I=High(ScrumReportGroups) then
       begin
         Header.Add(Words.Text('scrum-working-days','Planned working days'));
         Header.Add(Words.Text('scrum-estimate-source','Estimate source'));
@@ -4401,7 +4409,7 @@ begin
     aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
     Output.Position:=0; aResponse.ContentLength:=Output.Size; aResponse.ContentStream:=Output;
     try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
-  finally DoneIds.Free; CloseIds.Free; StartIds.Free; Visible.Free; Output.Free; Report.Free; Words.Free; end;
+  finally Visible.Free; Output.Free; Report.Free; Words.Free; end;
 end;
 
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);

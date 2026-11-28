@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Show the closed sprint snapshot summary with cards, estimates, unknown
+  estimates and planned working days. The summary and exports share the
+  same totals, and assigned-only readers see their cards’ totals.
+
 - Open Sprint Report from the board view menu and choose a sprint to
   render the daily observations and scope-change charts. The scope chart
   displays a warning when History cannot reproduce the stored snapshot.

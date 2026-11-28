@@ -4613,7 +4613,126 @@ begin
   finally Visible.Free; Data.Free; end;
 end;
 
-function BoardSprintReport(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,SelectedSprint:string):string;
+function SprintSnapshotSummary(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,SprintId:string):string;
+const Labels:array[0..4] of string=('Committed','Completed','Added','Removed','Incomplete');
+var SprintTable,SprintColumn,ChunkTable,ChunkColumn,PendingTable,PendingColumn,Raw,LabelText,Estimate,UnitName,Source,Policy,
+  Series,Cells,Head,DaysText:string; Rows:TWLRows; Row:TWLRow; Sprint,Start,Close:TJSONObject;
+  V,Days:TJSONData; Started,Finished:TJSONArray; Visible:TStringList; Totals:TScrumReportTotals;
+  Shared,Partial,Admin:Boolean; I,MaxCount:Integer; MaxEstimate:Double; Fmt:TFormatSettings;
+
+  function Snapshot(const Key,Kind:string; Doc:TJSONObject):TJSONArray;
+  begin
+    Result:=ReadScrumSnapshotCards(Db,Doc,BoardId,SprintId,Kind,ChunkTable,
+      'json_extract('+QuotedStr(Raw)+','+QuotedStr('$.'+Key+'.at')+')');
+  end;
+
+  function CanReadEstimate(Doc:TJSONObject):Boolean;
+  var Field:string;
+  begin
+    if (Doc=nil) or (Doc.Get('estimateSource','')<>'customField') then Exit(True);
+    Field:=Doc.Get('estimateCustomFieldId','');
+    Result:=(Field<>'') and (Length(Db.Query('SELECT 1 FROM custom_fields f JOIN custom_field_boards b '+
+      'ON b.customFieldId=f.id WHERE b.boardId='+QuotedStr(BoardId)+' AND f.id='+QuotedStr(Field)+
+      IfThen(Admin,'',' AND COALESCE(f.adminOnly,1)=0'))) =1);
+  end;
+
+  function NoResult:string;
+  begin Result:='<p>'+E(Words.Text('scrum-no-closed-sprints','No closed sprints'))+'</p>'; end;
+
+begin
+  Result:=NoResult;
+  Sprint:=nil; Visible:=nil; Started:=nil; Finished:=nil;
+  try
+    try
+      Partial:=AssignedOnlyMember(Db,UserId,BoardId);
+      if not Partial and not BoardCanRead(Db,UserId,BoardId) then Exit;
+      PendingTable:=ScrumRecordTable(Db,'scrumImportPending','',PendingColumn);
+      if (PendingTable<>'') and (Length(Db.Query('SELECT 1 FROM '+PendingTable+' WHERE json_extract('+
+        PendingColumn+',''$._id'')='+QuotedStr(BoardId)))>0) then Exit;
+      SprintTable:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',SprintColumn);
+      if SprintTable='' then Exit;
+      if Length(Db.Query('SELECT 1 FROM '+SprintTable+' WHERE json_extract('+SprintColumn+
+        ',''$.boardId'')='+QuotedStr(BoardId)+' AND json_type('+SprintColumn+
+        ',''$.scrumImportPending'')=''true'' LIMIT 1'))>0 then Exit;
+      Rows:=Db.Query('SELECT json('+SprintColumn+') FROM '+SprintTable+' WHERE json_extract('+SprintColumn+
+        ',''$.boardId'')='+QuotedStr(BoardId)+' AND json_extract('+SprintColumn+',''$._id'')='+QuotedStr(SprintId)+
+        ' AND json_extract('+SprintColumn+',''$.state'')=''closed''');
+      if Length(Rows)<>1 then Exit;
+      Raw:=Rows[0][0];
+      Shared:=IsShared(Db);
+      if Shared then Sprint:=ExactObject(PlainDocument(Raw)) else Sprint:=ExactObject(Raw);
+      V:=Sprint.Find('closeSnapshot');
+      if not (V is TJSONObject) then Exit;
+      Close:=TJSONObject(V);
+      Start:=nil;
+      V:=Sprint.Find('startSnapshot');
+      if V is TJSONObject then Start:=TJSONObject(V);
+      UnitName:=Close.Get('unit',''); Source:=Close.Get('estimateSource','');
+      Policy:=Close.Get('completionPolicy','');
+      if Start<>nil then
+      begin
+        if UnitName='' then UnitName:=Start.Get('unit','');
+        if Source='' then Source:=Start.Get('estimateSource','');
+        if Policy='' then Policy:=Start.Get('completionPolicy','');
+      end;
+      Admin:=BoardCanAdmin(Db,UserId,BoardId);
+      if not CanReadEstimate(Start) or not CanReadEstimate(Close) then Exit;
+      if Partial then
+      begin
+        Visible:=TStringList.Create; Visible.Sorted:=True; Visible.CaseSensitive:=True;
+        Rows:=Db.Query('SELECT c.id FROM cards c JOIN card_assignees a ON a.cardId=c.id WHERE c.boardId='+
+          QuotedStr(BoardId)+' AND c.deletedAt IS NULL AND a.userId='+QuotedStr(UserId));
+        for Row in Rows do Visible.Add(Row[0]);
+      end;
+      ChunkTable:=ScrumRecordTable(Db,'scrumSnapshotRows','',ChunkColumn);
+      Started:=Snapshot('startSnapshot','start',Start);
+      Finished:=Snapshot('closeSnapshot','close',Close);
+      ScrumSnapshotTotals(Started,Finished,Visible,Totals);
+      MaxCount:=1; MaxEstimate:=1;
+      for I:=0 to 4 do
+      begin
+        MaxCount:=Max(MaxCount,Totals[I].Count);
+        MaxEstimate:=Max(MaxEstimate,Totals[I].Estimate);
+      end;
+      Fmt:=DefaultFormatSettings; Fmt.DecimalSeparator:='.';
+      Head:='<th>'+E(Words.Text('scrum-sprint','Sprint'))+'</th><th>'+
+        E(Words.Text('scrum-estimate-unit','Estimate unit'))+'</th>';
+      Cells:='<td>'+E(Sprint.Get('name',''))+'</td><td>'+E(UnitName)+'</td>';
+      Series:='';
+      for I:=0 to 4 do
+      begin
+        LabelText:=Words.Text('scrum-'+ScrumReportGroups[I],Labels[I]);
+        Estimate:=FloatToStr(Totals[I].Estimate,Fmt);
+        Head:=Head+'<th>'+E(LabelText)+'</th>';
+        Cells:=Cells+'<td>'+IntToStr(Totals[I].Count)+' / '+E(Estimate)+' / '+IntToStr(Totals[I].Unknown)+'</td>';
+        Series:=Series+'<div class="scrum-chart-series" data-count="'+IntToStr(Totals[I].Count)+
+          '" data-estimate="'+HtmlAttr(Estimate)+'" data-width-count="'+IntToStr(Round(Totals[I].Count/MaxCount*100))+
+          '" data-width-estimate="'+IntToStr(Round(Totals[I].Estimate/MaxEstimate*100))+'">'+
+          '<span class="scrum-chart-label" data-label="'+HtmlAttr(LabelText)+'">'+E(LabelText)+': '+
+          IntToStr(Totals[I].Count)+'</span><div class="scrum-chart-track" aria-hidden="true"><div class="scrum-chart-bar '+
+          ScrumReportGroups[I]+'" style="width: '+IntToStr(Round(Totals[I].Count/MaxCount*100))+
+          '%"></div></div><small>'+E(Words.Text('scrum-unknown-estimate','Unknown estimate'))+': '+
+          IntToStr(Totals[I].Unknown)+'</small></div>';
+      end;
+      Days:=ScrumWorkingDayCount(Sprint,Close);
+      DaysText:='—';
+      if Days<>nil then try DaysText:=Days.AsString; finally Days.Free; end;
+      Result:='<label>'+E(Words.Text('cards','Cards'))+' / '+E(Words.Text('scrum-estimate','Estimate'))+
+        '<select class="js-scrum-chart-metric"><option value="count">'+E(Words.Text('cards','Cards'))+
+        '</option><option value="estimate">'+E(Words.Text('scrum-estimate','Estimate'))+'</option></select></label>'+
+        '<section class="scrum-chart"><p>'+E(UnitName)+' — '+E(Words.Text('scrum-source-'+Source,Source))+
+        ' — '+E(Words.Text('scrum-policy-'+Policy,Policy))+'</p><figure class="scrum-chart-row"><figcaption><strong>'+
+        E(Sprint.Get('name',''))+'</strong>'+IfThen(Partial,'<p>'+E(Words.Text('scrum-partial-snapshot','Partial snapshot: only part of the original snapshot is visible.'))+'</p>','')+
+        '</figcaption>'+Series+'</figure></section><div class="scrum-table-scroll"><table class="scrum-table"><thead><tr>'+
+        Head+'<th>'+E(Words.Text('scrum-working-days','Planned working days'))+'</th></tr></thead><tbody><tr>'+Cells+
+        '<td class="scrum-working-days">'+E(DaysText)+'</td></tr></tbody></table></div>';
+    except Result:=NoResult; end;
+  finally
+    Finished.Free; Started.Free; Visible.Free; Sprint.Free;
+  end;
+end;
+
+function BoardSprintReport(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,SelectedSprint:string):string;
 var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesAttrs:string;
 
   function LabelAttr(const Name,Key,Fallback:string):string;
@@ -4653,7 +4772,7 @@ begin
   SeriesAttrs:=LabelAttr('partial','scrum-partial-report','Partial report')+
     LabelAttr('scope','scrum-observed-scope','Scope')+LabelAttr('remaining','scrum-incomplete','Remaining')+
     LabelAttr('completed','scrum-completed','Completed');
-  Result:=Result+ExportLink('scrumSprint')+
+  Result:=Result+ExportLink('scrumSprint')+SprintSnapshotSummary(Db,Words,BoardId,UserId,SelectedSprint)+
     '<section class="scrum-daily-history js-scrum-daily"'+BoardAttrs+SeriesAttrs+
     LabelAttr('loading','loading','Loading')+LabelAttr('empty','scrum-daily-empty','No observations')+
     LabelAttr('partial-snapshot','scrum-partial-snapshot','Partial snapshot')+
@@ -4793,7 +4912,7 @@ begin
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
   else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly)
-  else if SprintReport then Canvas := BoardSprintReport(Db,Words,BoardId,Route,SelectedSprint);
+  else if SprintReport then Canvas := BoardSprintReport(Db,Words,BoardId,S.UserId,Route,SelectedSprint);
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
