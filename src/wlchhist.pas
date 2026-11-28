@@ -12,6 +12,8 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 // restore. Appended to the board's hash chain as every row is. True when written.
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string=''):Boolean;
+function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
+  Previous,Next:TJSONObject):Boolean;
 procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
   Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId:string='');
 procedure StripScrumPlanningRuntime(Doc:TJSONObject);
@@ -98,7 +100,7 @@ end;
 procedure RecordLifecycleChange(Db:TWLDb;const UserId,BoardId,ListId,LaneId,BatchId,DeletedAt,
   EntityType,EntityId,CardId,Name:string;Restored:Boolean;const OwnGroup:string='';const OwnChange:string='';
   OwnPrevious:TJSONData=nil;OwnNext:TJSONData=nil;const RestoredFromId:string='';const RestoredByUserId:string='';
-  Written:PBoolean=nil);
+  Written:PBoolean=nil;const MutationGuard:string='1';const MutationSql:string='');
 const GateCollections:array[0..1] of string=('historyWriterGates','historyChainHeads');
   Schema='CREATE TABLE IF NOT EXISTS _wl_change_history('+
   'id TEXT PRIMARY KEY,boardId TEXT NOT NULL,userId TEXT NOT NULL,integrityHash TEXT NOT NULL,'+
@@ -501,8 +503,8 @@ begin
         ' AND coalesce(json_extract(_ferretdb_sjson,''$.hash''),'''')='+QuotedStr(Previous)+
         '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''History head changed'') END; ';
     end;
-    Sql:='BEGIN IMMEDIATE; '+LookupSource+'SELECT CASE WHEN '+Guard+' AND ('+Lookup+')='+QuotedStr(Previous)+
-      ' THEN 1 ELSE json(''History tip changed'') END; '+RedoSql+InsertSql+HeadWrite+'COMMIT;';
+    Sql:='BEGIN IMMEDIATE; '+LookupSource+'SELECT CASE WHEN '+Guard+' AND ('+MutationGuard+') AND ('+Lookup+')='+QuotedStr(Previous)+
+      ' THEN 1 ELSE json(''History tip changed'') END; '+MutationSql+RedoSql+InsertSql+HeadWrite+'COMMIT;';
     if Db.Exec(Sql) then
     begin
       if Written<>nil then Written^:=True;
@@ -519,6 +521,14 @@ begin
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
   RecordLifecycleChange(Db,UserId,BoardId,'','','','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
     RestoredFromId,RestoredByUserId,@Result);
+end;
+
+function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
+  Previous,Next:TJSONObject):Boolean;
+begin
+  Result:=False;
+  RecordLifecycleChange(Db,UserId,BoardId,'','','','','scrum',BoardId,'','',False,
+    'scrum','edited',Previous,Next,'','',@Result,MutationGuard,MutationSql);
 end;
 
 procedure StripScrumPlanningRuntime(Doc:TJSONObject);

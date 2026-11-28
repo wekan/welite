@@ -265,7 +265,7 @@ Next, after this goal:
   restore at a hard limit were in).
   Inactivity archive settings pass the shared browser audit on WeLite.
   By what they wait for: Scrum
-  (remaining Scrum transfer reference losses and History recording,
+  (remaining Scrum transfer reference losses and History replay for daily observations,
   and remaining standalone container copy and move parity),
   remaining field-group parity for JSON and ZIP payloads, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
   WebP, Netpbm, uncompressed 24-bit TGA and Linux TIFF decoder support,

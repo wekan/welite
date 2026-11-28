@@ -5350,7 +5350,7 @@ begin
     if CanAdmin then
       Result:=Result+'<details class="scrum-transfer-import" data-board="'+HtmlAttr(BoardId)+'"'+
         TransferAttribute('import','import','Import')+
-        TransferAttribute('done','import-done','Imported:')+
+        TransferAttribute('done','scrum-import-into-board-done','The Scrum planning was imported and recorded in History.')+
         TransferAttribute('choose','scrum-import-choose-file','Choose a file first.')+
         TransferAttribute('invalid','scrum-import-invalid-file','This file is not valid JSON.')+
         TransferAttribute('sprints','scrum-import-preview-sprints','Sprints: __created__ new, __matched__ matched, __skipped__ skipped')+
@@ -6269,6 +6269,30 @@ begin
   finally OldReleases.Free; Ids.Free; PastIds.Free; ReleaseIds.Free; Meta.Free; Before.Free; Doc.Free; end;
 end;
 
+procedure UseDateStrings(Doc:TJSONObject; const Keys:array of string);
+var Key:string; Date:TJSONData; Millis:Int64;
+begin
+  for Key in Keys do
+  begin
+    Date:=Doc.Find(Key);
+    if (Date is TJSONNumber) and TryStrToInt64(Date.AsJSON,Millis) then
+    begin Doc.Delete(Key); Doc.Add(Key,JsonDate(Millis)); end;
+  end;
+end;
+
+procedure FormatRecordDates(RecordDoc:TJSONObject);
+var Field:string; Nested:TJSONData;
+begin
+  UseDateStrings(RecordDoc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt']);
+  for Field in ['startSnapshot','closeSnapshot'] do
+  begin
+    Nested:=RecordDoc.Find(Field);
+    if Nested is TJSONObject then UseDateStrings(TJSONObject(Nested),['at']);
+  end;
+  Nested:=RecordDoc.Find('provenance');
+  if Nested is TJSONObject then UseDateStrings(TJSONObject(Nested),['sourceTimestamp']);
+end;
+
 function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string; IsDaily:Boolean=False):Integer;
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
@@ -6324,30 +6348,6 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
 
   procedure PutDate(Doc:TJSONObject; const Key:string; Millis:Int64);
   begin Doc.Delete(Key); Doc.Add(Key,Millis); end;
-
-  procedure UseDateStrings(Doc:TJSONObject; const Keys:array of string);
-  var Key:string; Date:TJSONData; Millis:Int64;
-  begin
-    for Key in Keys do
-    begin
-      Date:=Doc.Find(Key);
-      if (Date is TJSONNumber) and TryStrToInt64(Date.AsJSON,Millis) then
-      begin Doc.Delete(Key); Doc.Add(Key,JsonDate(Millis)); end;
-    end;
-  end;
-
-  procedure FormatRecordDates(RecordDoc:TJSONObject);
-  var Field:string; Nested:TJSONData;
-  begin
-    UseDateStrings(RecordDoc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt']);
-    for Field in ['startSnapshot','closeSnapshot'] do
-    begin
-      Nested:=RecordDoc.Find(Field);
-      if Nested is TJSONObject then UseDateStrings(TJSONObject(Nested),['at']);
-    end;
-    Nested:=RecordDoc.Find('provenance');
-    if Nested is TJSONObject then UseDateStrings(TJSONObject(Nested),['sourceTimestamp']);
-  end;
 
   function BuildSprintSnapshot(out Reason:string):Boolean;
   const ChunkSize=2000;
@@ -8475,7 +8475,7 @@ end;
 
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,WriteSql,Guard,RecordScope,ReadSql:string;
-  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap:TJSONObject;
+  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap,HistoryBefore,HistoryAfter:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
@@ -8489,8 +8489,36 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     Result:=Code;
   end;
 
-  procedure StageRecord(Doc:TJSONObject; const Id,Hints:string);
+  procedure AddHistory(const Kind,Id:string; Before,After:TJSONData);
+  var Snapshot:TJSONData;
+    procedure AddSide(Side:TJSONObject; Value:TJSONData);
+    begin
+      if Value=nil then Snapshot:=TJSONNull.Create else Snapshot:=Value.Clone;
+      Side.Arrays['records'].Add(TJSONObject.Create(['type',Kind,'id',Id,'document',Snapshot]));
+    end;
   begin
+    AddSide(HistoryBefore,Before);
+    AddSide(HistoryAfter,After);
+  end;
+
+  procedure StageRecord(Doc:TJSONObject; const Id,Hints:string);
+  var Snapshot:TJSONObject; HistoryKind:string;
+  begin
+    HistoryKind:='';
+    case Collection of
+      'scrumSprints': HistoryKind:='scrum-sprint';
+      'scrumReleases': HistoryKind:='scrum-release';
+      'scrumEvents': HistoryKind:='scrum-event';
+    end;
+    if HistoryKind<>'' then
+    begin
+      Snapshot:=TJSONObject(Doc.Clone);
+      try
+        StripScrumPlanningRuntime(Snapshot);
+        FormatRecordDates(Snapshot);
+        AddHistory(HistoryKind,Id,nil,Snapshot);
+      finally Snapshot.Free; end;
+    end;
     if Shared then WriteSql:=WriteSql+InsertDocSql(Db,Collection,Doc,Hints)
     else WriteSql:=WriteSql+'CREATE TABLE IF NOT EXISTS '+NativeTable+
       '(id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); '+
@@ -8779,7 +8807,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   procedure PlanCardChanges(Entries:TJSONArray);
   var CardIds,SourceCards,Targets:TJSONArray; TargetIndex:TJSONObject; Matches:TScrumCardMatches;
-    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows,EventRows,FollowUpIds,Observations:TJSONData;
+    Entry,Meta,Target,Before,After,OldHistory,NewHistory:TJSONObject; V,Old,SourceRows,EventRows,FollowUpIds,Observations:TJSONData;
     QueryRows:TWLRows; QueryRow:TWLRow; J,Updated,Unchanged,Unmatched:Integer;
     CardId,Field,Reason,Ref,Previous,CardReadSql:string; Changed:Boolean;
     Past,Releases,OldReleases,SourceReleases:TJSONArray; K,TextLimit:Integer;
@@ -9001,9 +9029,16 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
           if Changed then
           begin
             Inc(Updated);
-            if not DryRun then WriteSql:=WriteSql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+
+            if not DryRun then
+            begin
+              OldHistory:=TJSONObject.Create(['_id',Matches[J].TargetId,'boardId',BoardId,'scrum',Before.Clone]);
+              NewHistory:=TJSONObject.Create(['_id',Matches[J].TargetId,'boardId',BoardId,'scrum',After.Clone]);
+              try AddHistory('card',Matches[J].TargetId,OldHistory,NewHistory);
+              finally NewHistory.Free; OldHistory.Free; end;
+              WriteSql:=WriteSql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+
               QuotedStr(After.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract(extra_json,''$.scrumRevision''),0)+1) '+
               'WHERE id='+QuotedStr(Matches[J].TargetId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL; ';
+            end;
           end
           else Inc(Unchanged);
         finally
@@ -9063,6 +9098,8 @@ begin
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
   SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create; CardMap:=TJSONObject.Create; NewSprints:=TJSONArray.Create;
+  HistoryBefore:=TJSONObject.Create(['records',TJSONArray.Create]);
+  HistoryAfter:=TJSONObject.Create(['records',TJSONArray.Create]);
   try
     Ids.Sorted:=True;
     Ids.CaseSensitive:=True;
@@ -9217,18 +9254,14 @@ begin
     end;
     if not DryRun and (WriteSql<>'') then
     begin
-      if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
-        ' THEN 1 ELSE json(''Scrum transfer changed'') END; '+WriteSql+'COMMIT;') then
-      begin
-        Db.Exec('ROLLBACK;');
-        Exit(Fail(409,'scrum-conflict','Scrum transfer destination changed'));
-      end;
+      if not RecordScrumTransferHistory(Db,UserId,BoardId,Guard,WriteSql,HistoryBefore,HistoryAfter) then
+        Exit(Fail(409,'scrum-conflict','Scrum transfer destination or History changed'));
       Summary.Booleans['changed']:=True;
     end;
     Summary.Add('canApply',True);
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
