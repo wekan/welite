@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export the legacy Blocked custom field and its reason as native Taiga
+  blocked state when custom fields are selected. The card's blocked state
+  takes precedence when set.
+
 - Export Story points using Taiga's native Team role and point scale.
   Resolve named points from the scale on import and preserve explicit zero.
 

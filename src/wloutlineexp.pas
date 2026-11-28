@@ -184,7 +184,8 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
   Closed:TRegExpr;
   I,J,Ref,ParentRef:Integer;
   Id,Name,Key,Kind,Stage,Title,Stamp,Start,Finish,Author,Text,PointName:string;
-  Done:Boolean;
+  Done,Blocked:Boolean;
+  BlockedNote:string;
 
   function DateText(const Value,Pattern:string):string;
   var At:TDateTime;
@@ -281,6 +282,16 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
       if (Definition=nil) or (Data=nil) or (Data.JSONType in [jtNull,jtObject]) then Continue;
       FieldName:=Definition.Get('name','');
       if FieldName='' then Continue;
+      if FieldName='Blocked' then
+      begin
+        if not Blocked and (Data.JSONType in [jtString,jtBoolean]) then
+        begin
+          Text:=Data.AsString;
+          Blocked:=(Text<>'') and (Text<>'false');
+          if Blocked and (Text<>'Blocked') and (Text<>'true') then BlockedNote:=Text;
+        end;
+        Continue;
+      end;
       if (ItemKind='story') and (FieldName='Story points') then
       begin
         PointName:=StoryPointName(Data);
@@ -444,6 +455,10 @@ begin
         if Kind='task' then Stage:=IfThen(Done,'Closed','New');
         Title:=Card.Get('title','');
         if Title='' then Title:='Untitled';
+        Planning:=Card.Get('flow',TJSONObject(nil));
+        Blocked:=(Planning<>nil) and Planning.Get('blocked',False);
+        BlockedNote:='';
+        if Blocked then BlockedNote:=Planning.Get('blockedReason','');
         PointName:='?';
         Tags:=TJSONArray.Create; History:=TJSONArray.Create;
         Entry:=TJSONObject.Create(['ref',I+1,'subject',Title,'status',Stage,
@@ -457,11 +472,8 @@ begin
         Author:=Card.Get('requestedBy','');
         if Author='' then Author:=Users.Get(Card.Get('userId',''),'');
         if Author<>'' then Entry.Add('owner',Author) else Entry.Add('owner',TJSONNull.Create);
-        Planning:=Card.Get('flow',TJSONObject(nil));
-        Entry.Add('is_blocked',(Planning<>nil) and Planning.Get('blocked',False));
-        Text:='';
-        if Planning<>nil then Text:=Planning.Get('blockedReason','');
-        Entry.Add('blocked_note',Text);
+        Entry.Add('is_blocked',Blocked);
+        Entry.Add('blocked_note',BlockedNote);
         Planning:=Card.Get('scrum',TJSONObject(nil));
         Finish:='';
         if Planning<>nil then Finish:=Sprints.Get(Planning.Get('sprintId',''),'');
