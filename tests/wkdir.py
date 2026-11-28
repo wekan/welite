@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, parse_qs
 
@@ -92,6 +93,17 @@ def make_tree(tmp, ferret):
     # Not domains: an invalid name and a symbolic link to another domain.
     (weddy / 'domains' / 'Bad_Name' / 'files' / 'db').mkdir(parents=True)
     os.symlink(weddy / 'domains' / 'two.example', weddy / 'domains' / 'link.example')
+    with zipfile.ZipFile(weddy / 'Example board.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr('wekan.json', json.dumps({
+            'title': 'Export <title>', 'description': 'Export & description',
+            'swimlanes': [{'title': 'Export lane'}], 'lists': [{'title': 'Export list'}],
+            'cards': [{'title': 'Export card', 'description': '<script>unsafe</script>'}],
+        }))
+        archive.writestr('attachments/Example.png', wkfix.PNG)
+    with zipfile.ZipFile(weddy / 'invalid.zip', 'w') as archive:
+        archive.writestr('wekan.json', '{"title":"Invalid","cards":[]}')
+        archive.writestr('attachments/../escape.txt', 'invalid')
+    os.symlink(weddy / 'Example board.zip', weddy / 'linked.zip')
     (weddy / 'cloud').mkdir()
     (weddy / 'cloud' / 'domains.json').write_text(json.dumps({'cloudPanelDomain': 'cloud.example', 'domains': [
         {'domain': 'one.example', 'startDate': '2026-01-01', 'endDate': '2026-12-31'},
@@ -219,6 +231,21 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                      '>single<', '>files<', '2026-01-01', '2026-12-31']:
             assert name in body, name
         assert 'Bad_Name' not in body and 'link.example' not in body
+        assert 'Example board.zip' in body and 'linked.zip' not in body
+        archive_url = '/wekan/archive?' + urlencode(dict(root='0', archive='Example board.zip', sessionId=admin))
+        status, _, archive = request('GET', archive_url)
+        assert status == 200 and b'Export &lt;title&gt;' in archive and b'&lt;script&gt;unsafe&lt;/script&gt;' in archive
+        assert b'Export lane' in archive and b'Export list' in archive and b'Export card' in archive
+        assert b'member=Example.png' in archive
+        status, headers, payload = request('GET', archive_url + '&member=Example.png')
+        assert status == 200 and payload == wkfix.PNG and headers['Content-Disposition'].startswith('attachment;')
+        for name in ('invalid.zip', 'linked.zip', '../Example board.zip', 'missing.zip'):
+            target = '/wekan/archive?' + urlencode(dict(root='0', archive=name, sessionId=admin))
+            assert request('GET', target)[0] == 404
+        assert request('GET', archive_url + '&member=../Example.png')[0] == 404
+        assert request('GET', '/wekan/archive?root=0&archive=Example+board.zip&sessionId=' + local,
+                       host='localhost')[0] == 403
+
         row = re.search(r'<tr><td><a [^>]*>one\.example</a></td>(.*?)</tr>', body).group(1)
         cells = re.findall(r'<td[^>]*>(.*?)</td>', row)
         sizes = len(wkfix.TEXT) + len(wkfix.PNG) + 7 + 7 + 7 + 11 + 3

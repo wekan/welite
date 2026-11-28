@@ -80,6 +80,8 @@ const
 
 // Configured roots, from WELITE_WEKAN_ROOTS (';' or newline separated paths).
 function WKRoots: TStringArray;
+function WKArchives(const Root: string): TStringArray;
+function WKArchiveFile(const Root, Name: string): string;
 function WKConfigured: Boolean;
 // Every WeKan found under the configured roots, root by root.
 function WKSites: TWKSites;
@@ -242,6 +244,37 @@ begin
       N := Length(Result); SetLength(Result, N + 1);
       Result[N] := ExcludeTrailingPathDelimiter(ExpandFileName(Trim(Part)));
     end;
+end;
+
+function WKArchiveFile(const Root, Name: string): string;
+var Size: Int64; Candidate: string;
+begin
+  Result := '';
+  if not PlainDir(Root) or not WKSafeLeaf(Name) or not SameText(ExtractFileExt(Name), '.zip') then Exit;
+  Candidate := IncludeTrailingPathDelimiter(Root) + Name;
+  if PlainFile(Candidate, Size) then Result := Candidate;
+end;
+
+function WKArchives(const Root: string): TStringArray;
+var Search: TSearchRec; Code, N: Integer; Names: TStringList;
+begin
+  Result := nil;
+  if not PlainDir(Root) then Exit;
+  Code := FindFirst(IncludeTrailingPathDelimiter(Root) + '*', faAnyFile, Search);
+  if Code <> 0 then Exit;
+  Names := TStringList.Create;
+  try
+    repeat
+      if WKArchiveFile(Root, Search.Name) <> '' then Names.Add(Search.Name);
+      Code := FindNext(Search);
+    until Code <> 0;
+    Names.Sort;
+    SetLength(Result, Names.Count);
+    for N := 0 to Names.Count - 1 do Result[N] := Names[N];
+  finally
+    FindClose(Search);
+    Names.Free;
+  end;
 end;
 
 function WKConfigured: Boolean;

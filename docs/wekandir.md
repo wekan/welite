@@ -111,6 +111,11 @@ the session and language the way the rest of WeLite does.
 | `/wekan/board` | the board as a kanban: swimlanes by lists, each card with its labels in their colors, title, members, assignees, received/start/due/end dates and checklist, comment and attachment counts. Archived swimlanes, lists and cards are left out; a list that belongs to one swimlane has cards only in that row |
 | `/wekan/card` | swimlane, list, labels, members, assignees, dates, the description as escaped text with its line breaks, custom fields (text, dropdown names, dates, checkboxes), checklists, comments and attachments with download links |
 | `/wekan/file` | `view=1`: an attachment's type, sizes and a preview (raster images inline, text as escaped `<pre>` up to 64 KiB); otherwise the download, as `Content-Disposition: attachment` except a raster `preview=1` |
+| `/wekan/archive` | board, swimlane, list and card titles, descriptions, and attachment downloads from a WeKan board export ZIP |
+
+Place a board export ZIP directly in a configured root to open it from
+`/wekan`. The archive browser uses the board import limits of 64 MiB for
+the archive and total expanded content, 32 MiB per entry, and 4096 entries.
 
 Every value from the database is HTML-escaped; a card title of
 `<script>alert(1)</script>` shows as that text.
@@ -139,11 +144,8 @@ and that no file in the data folders changes.
 
 ## Not done
 
-- Zip archives (WeKan exports, Sandstorm grain backups with
-  `data/files/db/wekan.sqlite`) are not opened.
-- GridFS and object-storage attachments are listed but not downloaded.
-- Avatars are not shown.
-- FerretDB 8.3 short-name sidecars need an SQLite built with
-  `SQLITE_ENABLE_8_3_NAMES=2` and are refused for now.
+- Sandstorm grain backups containing `data/files/db/wekan.sqlite` still need
+  archive support.
+- Object-storage attachment downloads remain open.
 - Only native Linux aarch64 builds were run; other targets and retro browsers
   are unverified for these pages.

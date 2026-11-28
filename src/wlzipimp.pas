@@ -7,6 +7,7 @@ uses Classes, fpjson;
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
+function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: RawByteString): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
 function ReadTrelloZip(const Bytes: RawByteString): TJSONArray;
@@ -445,6 +446,40 @@ begin
       end;
     except FreeAndNil(Result); raise; end;
   finally ScopeOwners.Free; DirectoryCounts.Free; LegacyNames.Free; Paths.Free; Used.Free; Reader.Free; Archive.Free; end;
+end;
+
+function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: RawByteString): TJSONObject;
+var Archive: TUnZipper; Reader: TBoardZipReader; Raw: RawByteString; Parsed: TJSONData; Name: string;
+begin
+  Result := nil;
+  Download := '';
+  if (Input.Size <= 0) or (Input.Size > MaxArchive) then Exit;
+  SetLength(Raw, Input.Size);
+  Input.ReadBuffer(Raw[1], Length(Raw));
+  Archive := TUnZipper.Create;
+  Reader := TBoardZipReader.Create(Raw);
+  Parsed := nil;
+  try
+    Archive.OnOpenInputStream := @Reader.OpenInput;
+    Archive.OnCloseInputStream := @Reader.CloseInput;
+    Archive.OnCreateStream := @Reader.CreateEntry;
+    Archive.OnDoneStream := @Reader.FinishEntry;
+    Archive.UnZipAllFiles;
+    if not Reader.ReadEntry('wekan.json', Raw) then Exit;
+    Parsed := GetJSON(Raw);
+    if not (Parsed is TJSONObject) or not (TJSONObject(Parsed).Find('cards') is TJSONArray) then Exit;
+    for Name in Reader.Files do
+      if AnsiStartsStr(AttachmentPrefix, Name) and (Length(Name) > Length(AttachmentPrefix)) then
+        Names.Add(Copy(Name, Length(AttachmentPrefix) + 1, MaxInt));
+    if (Member <> '') and ((Names.IndexOf(Member) < 0) or
+       not Reader.ReadEntry(AttachmentPrefix + Member, Download)) then Exit;
+    Result := TJSONObject(Parsed);
+    Parsed := nil;
+  finally
+    Parsed.Free;
+    Archive.Free;
+    Reader.Free;
+  end;
 end;
 
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;

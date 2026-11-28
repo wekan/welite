@@ -852,6 +852,7 @@ begin
   HTTPRouter.RegisterRoute('/wekan/board', rmPost, @WeKanBoardEndpoint);
   HTTPRouter.RegisterRoute('/wekan/card', rmGet, @WeKanCardEndpoint);
   HTTPRouter.RegisterRoute('/wekan/card', rmPost, @WeKanCardEndpoint);
+  HTTPRouter.RegisterRoute('/wekan/archive', rmGet, @WeKanArchiveEndpoint);
   HTTPRouter.RegisterRoute('/wekan/avatars', rmGet, @WeKanAvatarsEndpoint);
   HTTPRouter.RegisterRoute('/wekan/file', rmGet, @WeKanFileEndpoint);
 

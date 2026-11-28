@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Browse WeKan board export ZIPs directly from configured data roots. The
+  Global Admin can read board, swimlane, list and card summaries, and download
+  archived attachments without importing or changing the data. The existing
+  board import limits apply to archive size and expanded entries.
+
 - Read FerretDB databases with 8.3 sidecar names, including live
   `wekan.wal` and `wekan.shm`, using a matching SQLite build. Count the
   short WAL in database size and refuse mixed or incomplete sidecar sets

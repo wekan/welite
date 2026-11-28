@@ -27,12 +27,13 @@ procedure WeKanBoardsEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanBoardEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanCardEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanFileEndpoint(aRequest: TRequest; aResponse: TResponse);
+procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanAvatarsEndpoint(aRequest: TRequest; aResponse: TResponse);
 
 implementation
 
 uses StrUtils, Math, fpjson, wldb, wltenant, wlauth, wladmin, wlhtml, wli18n, wllocale, wlcolors,
-  wlstore, wlsjson, wlwkdir;
+  wlstore, wlsjson, wlwkdir, wlzipimp;
 
 type
   TPage = record
@@ -161,7 +162,7 @@ end;
 
 procedure WeKanDataEndpoint(aRequest: TRequest; aResponse: TResponse);
 var P: TPage; Roots: TStringArray; Sites: TWKSites; Site: TWKSite; Db: TWKDb;
-  Body, DbName, DbFile, Row: string; I, Files: Integer; Count, Total, FolderBytes: Int64;
+  Body, DbName, DbFile, Row, ArchiveName: string; I, Files: Integer; Count, Total, FolderBytes: Int64;
   Shown: Boolean;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
@@ -209,6 +210,9 @@ begin
     if not Shown then
       Body := Body + '<tr><td colspan="9">' + W(P, 'no-results', 'No results') + '</td></tr>';
     Body := Body + '</table>';
+    for ArchiveName in WKArchives(Roots[I]) do
+      Body := Body + '<p>' + Link(P, '/wekan/archive', 'root=' + IntToStr(I) +
+        '&archive=' + HTTPEncode(ArchiveName), ArchiveName) + '</p>';
   end;
   Send(aResponse, P, 'WeKan: ' + P.Words.Text('domains', 'Domains'), Body);
 end;
@@ -884,6 +888,83 @@ begin
     end;
   finally
     Grid.Free; Files.Free; Cards.Free; Data.Free; P.Words.Free;
+  end;
+end;
+
+procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
+var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name: string;
+  Input, Output: TStream; Board, Item: TJSONObject; Data, Entry: TJSONData; Names: TStringList;
+  Download: RawByteString; Collection: string;
+begin
+  if not Start(aRequest, aResponse, P) then Exit;
+  Roots := WKRoots;
+  RootIndex := StrToIntDef(Param(aRequest, 'root'), -1);
+  ArchiveName := Param(aRequest, 'archive');
+  Member := Param(aRequest, 'member');
+  Board := nil;
+  Output := nil;
+  Names := TStringList.Create;
+  Names.CaseSensitive := True;
+  try
+    if (RootIndex >= 0) and (RootIndex < Length(Roots)) then
+    begin
+      FileName := WKArchiveFile(Roots[RootIndex], ArchiveName);
+      if FileName <> '' then
+      try
+        Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
+        try Board := BrowseBoardZip(Input, Names, Member, Download); finally Input.Free; end;
+      except
+        Board := nil;
+      end;
+    end;
+    if Board = nil then
+    begin
+      Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
+      Exit;
+    end;
+    if Member <> '' then
+    begin
+      Output := TStringStream.Create(Download);
+      SendStoredStream(aResponse, Output, Member, '');
+      Exit;
+    end;
+    Title := WKStr(Board, 'title');
+    if Title = '' then Title := ArchiveName;
+    Query := 'root=' + IntToStr(RootIndex) + '&archive=' + HTTPEncode(ArchiveName);
+    Body := Crumbs(P, []) + '<h1>' + HtmlEncode(Title) + '</h1><p>' +
+      HtmlEncode(WKStr(Board, 'description')) + '</p>';
+    for Collection in ['swimlanes', 'lists', 'cards'] do
+    begin
+      Data := Board.Find(Collection);
+      if not (Data is TJSONArray) then Continue;
+      Body := Body + '<h2>' + W(P, Collection, Collection) + '</h2><ul>';
+      for I := 0 to Data.Count - 1 do
+      begin
+        Entry := TJSONArray(Data).Items[I];
+        if Entry is TJSONObject then
+        begin
+          Item := TJSONObject(Entry);
+          Body := Body + '<li>' + HtmlEncode(WKStr(Item, 'title'));
+          if WKStr(Item, 'description') <> '' then
+            Body := Body + '<p>' + HtmlEncode(WKStr(Item, 'description')) + '</p>';
+          Body := Body + '</li>';
+        end;
+      end;
+      Body := Body + '</ul>';
+    end;
+    if Names.Count > 0 then
+    begin
+      Body := Body + '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><ul>';
+      for Name in Names do
+        Body := Body + '<li>' + Link(P, '/wekan/archive', Query + '&member=' + HTTPEncode(Name), Name) + '</li>';
+      Body := Body + '</ul>';
+    end;
+    Send(aResponse, P, Title, Body);
+  finally
+    Names.Free;
+    Board.Free;
+    Output.Free;
+    P.Words.Free;
   end;
 end;
 
