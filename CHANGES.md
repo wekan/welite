@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Record sprint start and cancellation in Scrum History. The entries
+  preserve the original commitment snapshot and the cancellation reason.
+
 - Undo and redo Scrum planning record creation and restore missing records
   from History. Block deletion of referenced sprints and releases.
 

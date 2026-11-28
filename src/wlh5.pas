@@ -5435,7 +5435,7 @@ const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedSta
 var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql,Day,DailyId,DailyTable,DailyColumn,DailyScope,HistoryKind:string;
   Doc,Changes,Provenance,Reply,HistoryBefore:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
   Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
-  Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose,RecordPlanningHistory:Boolean;
+  Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose,RecordHistory:Boolean;
 
   function Fail(Status:Integer; const Error,Reason:string):Integer;
   var Payload:TJSONObject;
@@ -5817,7 +5817,8 @@ begin
       Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
     Guard:=Guard+' AND '+Condition;
   end;
-  RecordPlanningHistory:=(Method='scrum.saveSprint') or (Method='scrum.saveRelease') or (Method='scrum.saveEvent');
+  RecordHistory:=IsStart or IsCancel or (Method='scrum.saveSprint') or
+    (Method='scrum.saveRelease') or (Method='scrum.saveEvent');
   Doc:=nil; HistoryBefore:=nil;
   Shared:=IsShared(Db);
   Revision:=0;
@@ -5835,7 +5836,7 @@ begin
       Previous:=Rows[0][0];
       Scope:=Scope+' AND json('+ColumnName+')='+QuotedStr(Previous);
       if Shared then Doc:=ExactObject(PlainDocument(Previous)) else Doc:=ExactObject(Previous);
-      if RecordPlanningHistory then HistoryBefore:=TJSONObject(Doc.Clone);
+      if RecordHistory then HistoryBefore:=TJSONObject(Doc.Clone);
       Value:=Doc.Find('revision');
       if (Value<>nil) and (not (Value is TJSONNumber) or not TryStrToInt64(Value.AsJSON,Revision) or
         (Revision<0) or (Revision>=High(LongInt))) then Exit(Invalid('Invalid stored revision'));
@@ -6083,7 +6084,7 @@ begin
       ' THEN 1 ELSE json(''Scrum data changed'') END; '+SnapshotSql+RolloverSql+Sql+'COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
     FormatRecordDates(Doc);
-    if RecordPlanningHistory then
+    if RecordHistory then
     begin
       if IsSprint then HistoryKind:='scrum-sprint'
       else if IsEvent then HistoryKind:='scrum-event'
