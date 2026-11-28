@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Create and edit releases and sprint events from Sprints. Preserve
+  event times and follow-up card links, and show scope and completed
+  estimates for every release a card belongs to.
+
 - Open Sprints from the board view menu. Administrators can create,
   edit, start, close or cancel a sprint. Closing can move unfinished
   cards to another planned sprint. The selected sprint shows its cards.
