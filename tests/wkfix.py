@@ -21,7 +21,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from wire import Client, DateMs
+from wire import Client, DateMs, ObjectId
 
 ROOT = Path(__file__).resolve().parents[1]
 DUMPS = ROOT / 'tests' / 'wkdir'
@@ -32,6 +32,15 @@ PNG = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000'
                     '1f15c4890000000d49444154789c6360f8cfc0f01f0005000201e2'
                     '21bc330000000049454e44ae426082')
 TEXT = b'Garden notes\nline two & <tags>\n'
+
+GRID_BYTES = b'chunk\x00bytes'
+GRID_ID = ObjectId(bytes.fromhex('102030405060708090a0b0c0'))
+
+def grid_attachment():
+    doc = attachment('a6', 'grid.txt', 'txt', 'text/plain', len(GRID_BYTES), 'b1', 'c2',
+                     '/data/files/attachments/a6.txt', storage='gridfs')
+    doc['versions']['original']['meta'] = {'gridFsFileId': GRID_ID.hex()}
+    return doc
 
 
 def ferretdb():
@@ -127,6 +136,14 @@ def one_documents():
         'card_comments': [
             {'_id': 'm1', 'cardId': 'c1', 'boardId': 'b1', 'userId': 'u2', 'text': 'Looks <i>good</i>', 'createdAt': DateMs(T0 + 3600000)},
         ],
+        'attachments.files': [
+            dict(_id=GRID_ID, length=len(GRID_BYTES), chunkSize=6,
+                 metadata=dict(fileId='a6', versionName='original')),
+        ],
+        'attachments.chunks': [
+            dict(_id='second', files_id=GRID_ID, n=1, data=GRID_BYTES[6:]),
+            dict(_id='first', files_id=GRID_ID, n=0, data=GRID_BYTES[:6]),
+        ],
         'avatars': [
             attachment('a2', 'photo.png', 'png', 'image/png', len(PNG), '', '', '/old/avatars/a2-original-photo.png'),
             attachment('a5', 'link.txt', 'txt', 'text/plain', 7, '', '', '/old/avatars/a5.txt'),
@@ -143,7 +160,7 @@ def one_documents():
             # On disk as a symbolic link that points out of the files folder.
             attachment('a5', 'link.txt', 'txt', 'text/plain', 7, 'b1', 'c2', '/data/files/attachments/a5.txt'),
             # In GridFS, not on the filesystem.
-            attachment('a6', 'grid.txt', 'txt', 'text/plain', 11, 'b1', 'c2', '/data/files/attachments/a6.txt', storage='gridfs'),
+            grid_attachment(),
             # Soft-deleted: not shown and not counted.
             attachment('a7', 'gone.txt', 'txt', 'text/plain', 5, 'b1', 'c1', '/data/files/attachments/a7.txt', deletedAt=DateMs(T0)),
             attachment('a9', 'old.txt', 'txt', 'text/plain', 3, 'b2', 'c5', '/data/files/attachments/a9.txt'),

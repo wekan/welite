@@ -785,10 +785,10 @@ end;
 
 procedure WeKanFileEndpoint(aRequest: TRequest; aResponse: TResponse);
 var P: TPage; Data: TBoardData; Files, Cards: TJSONArray; Doc: TJSONObject; CardId, FileId, Found, Reason,
-  Kind, Query, Body, Preview: string;
+  Kind, Query, Body, Preview: string; Grid: TStream;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
-  Data := nil; Files := nil; Cards := nil;
+  Data := nil; Files := nil; Cards := nil; Grid := nil;
   try
     try
       CardId := Param(aRequest, 'card'); FileId := Param(aRequest, 'file');
@@ -820,6 +820,18 @@ begin
       begin
         if Found = '' then
         begin
+          Grid := WKGridAttachment(Data.Db, Doc);
+          if Grid <> nil then
+          begin
+            if Param(aRequest, 'preview') <> '1' then Kind := '';
+            FreeAndNil(P.Words);
+            SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), Kind);
+            Grid := nil;
+            Exit;
+          end;
+        end;
+        if Found = '' then
+        begin
           Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
           Exit;
         end;
@@ -846,7 +858,13 @@ begin
       Body := Body + '<tr><th align="left">' + W(P, 'file', 'File') + '</th><td>';
       if Found <> '' then
         Body := Body + Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download')) + ' ' + Bytes(WKFileBytes(Found))
-      else if Reason = 'storage' then Body := Body + HtmlEncode(WKStr(Doc, 'versions.original.storage'))
+      else if Reason = 'storage' then
+      begin
+        Body := Body + HtmlEncode(WKStr(Doc, 'versions.original.storage'));
+        if (WKStr(Doc, 'versions.original.storage') = 'gridfs') and
+           (WKStr(Doc, 'versions.original.meta.gridFsFileId') <> '') then
+          Body := Body + ' ' + Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'));
+      end
       else Body := Body + W(P, 'attachment-repair-broken', 'Not found');
       Body := Body + '</td></tr></table>';
       if Found <> '' then
@@ -866,7 +884,7 @@ begin
       if P.Words <> nil then Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 500);
     end;
   finally
-    Files.Free; Cards.Free; Data.Free; P.Words.Free;
+    Grid.Free; Files.Free; Cards.Free; Data.Free; P.Words.Free;
   end;
 end;
 

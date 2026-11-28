@@ -278,8 +278,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and b'<img src="/wekan/file?' in raw and b'preview=1' in raw
         status, _, raw = file('a6', card='c2', view='1')
         assert status == 200 and b'gridfs' in raw
+        if env.get('WELITE_TEST_GRID_FIXTURE') == '1':
+            assert b'>Download</a>' in raw
+            status, headers, downloaded = file('a6', card='c2')
+            assert status == 200 and downloaded == wkfix.GRID_BYTES and headers['Content-Disposition'].startswith('attachment;')
         # NEGATIVE: path traversal, symlinks and ids that do not belong together.
-        for fid, cid in [('a3', 'c1'), ('../../secret', 'c1'), ('a5', 'c2'), ('a6', 'c2'), ('a1', 'c2'), ('a7', 'c1'),
+        for fid, cid in [('a3', 'c1'), ('../../secret', 'c1'), ('a5', 'c2'), ('a6', 'c1'), ('a1', 'c2'), ('a7', 'c1'),
                          ('a9', 'c1'), ('a9', 'c5'), ('missing', 'c1'), ('../../../etc/passwd', 'c1')]:
             status, _, raw = file(fid, card=cid)
             assert status == 404 and b'SECRET' not in raw and b'root:' not in raw, (fid, cid, status, raw[:200])
@@ -318,7 +322,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix='wkdir-', dir=tmpdir) as directory:
         tmp = Path(directory)
         roots, running = make_tree(tmp, ferret)
-        env = dict(os.environ, WELITE_WEKAN_ROOTS=';'.join(map(str, roots)))
+        env = dict(os.environ, WELITE_WEKAN_ROOTS=';'.join(map(str, roots)),
+                   WELITE_TEST_GRID_FIXTURE='1' if ferret else '0')
         env.pop('WELITE_SHORT_NAMES', None)
         builds = {}
         for backend, flags in [('linked', []), ('cli', ['-dWLDB_CLI'])]:

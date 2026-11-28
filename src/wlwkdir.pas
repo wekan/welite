@@ -116,6 +116,7 @@ function WKSafeLeaf(const Value: string): Boolean;
 // Where an attachment's bytes are, strictly inside <files>/attachments.
 // Returns '' with Reason 'storage' (not on the filesystem) or 'missing'.
 function WKAttachmentFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
+function WKGridAttachment(Db: TWKDb; Doc: TJSONObject): TStream;
 function WKAvatarFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
 // Regular, non-symlink files directly inside a folder: count and bytes.
 procedure WKFolderBytes(const Dir: string; out Count: Integer; out Bytes: Int64);
@@ -125,7 +126,7 @@ function WKDatabaseBytes(const DbFile: string): Int64;
 
 implementation
 
-uses StrUtils, DateUtils, wlsjson{$IFNDEF WLDB_CLI}, ctypes{$ENDIF};
+uses Base64, Math, StrUtils, DateUtils, wlsjson{$IFNDEF WLDB_CLI}, ctypes{$ENDIF};
 
 {$IFNDEF WLDB_CLI}
 // SQLite 3.7.4+; not in FPC's binding. True only for a statement that cannot write.
@@ -818,6 +819,63 @@ end;
 function WKAvatarFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
 begin
   Result := WKStoredFile(Site, Doc, 'avatars', Reason);
+end;
+
+function WKGridAttachment(Db: TWKDb; Doc: TJSONObject): TStream;
+const MaxGridBytes = 64 * 1024 * 1024;
+var Id, Bytes, TableName, Where: string; Headers, Rows: TWLRows;
+  FileSize, ChunkSize, Expected, LeftBytes, ItemSize: Int64; I: Integer; C: Char;
+  Stream: TMemoryStream;
+begin
+  Result := nil;
+  if WKStr(Doc, 'versions.original.storage') <> 'gridfs' then Exit;
+  Id := LowerCase(WKStr(Doc, 'versions.original.meta.gridFsFileId'));
+  if Length(Id) <> 24 then Exit;
+  for C in Id do if not (C in ['0'..'9','a'..'f']) then Exit;
+  TableName := Db.From('attachments.files');
+  if TableName = '' then Exit;
+  Headers := Db.Query('SELECT ' + WKField('length') + ',' + WKField('chunkSize') +
+    ' FROM ' + TableName + ' WHERE ' + WKField('_id') + '=' + WKLit(Id) + ' AND ' +
+    WKField('$s.p._id.t') + '=' + WKLit('objectId') + ' AND ' +
+    WKField('metadata.fileId') + '=' + WKLit(WKStr(Doc, '_id')) + ' AND ' +
+    WKField('metadata.versionName') + '=' + WKLit('original') + ' LIMIT 2;');
+  if Length(Headers) <> 1 then Exit;
+  FileSize := StrToInt64Def(Headers[0][0], -1);
+  ChunkSize := StrToInt64Def(Headers[0][1], -1);
+  if (FileSize < 0) or (FileSize > MaxGridBytes) or (ChunkSize <= 0) or (ChunkSize > MaxGridBytes) then Exit;
+  Expected := (FileSize + ChunkSize - 1) div ChunkSize;
+  TableName := Db.From('attachments.chunks');
+  Stream := TMemoryStream.Create;
+  try
+    if TableName <> '' then
+    begin
+      Where := WKField('files_id') + '=' + WKLit(Id) + ' AND ' +
+        WKField('$s.p.files_id.t') + '=' + WKLit('objectId');
+      if Db.Count('attachments.chunks', Where) <> Expected then Exit;
+      Rows := Db.Query('SELECT ' + WKField('n') + ',' + WKField('data') + ' FROM ' + TableName +
+        ' WHERE ' + Where + ' AND ' + WKField('$s.p.n.t') + ' IN (''int'',''long'') AND ' +
+        WKField('$s.p.data.t') + '=' + WKLit('binData') + ' AND ' +
+        WKField('$s.p.data.s') + '=0 AND length(' + WKField('data') + ')=4*((' +
+        'min(' + IntToStr(ChunkSize) + ',' + IntToStr(FileSize) + '-' + WKField('n') +
+        '*' + IntToStr(ChunkSize) + ')+2)/3) ORDER BY ' + WKField('n') + ';');
+      if Length(Rows) <> Expected then Exit;
+      LeftBytes := FileSize;
+      for I := 0 to High(Rows) do
+      begin
+        if StrToInt64Def(Rows[I][0], -1) <> I then Exit;
+        ItemSize := Min(ChunkSize, LeftBytes);
+        try Bytes := DecodeStringBase64(Rows[I][1], True); except Exit; end;
+        if Length(Bytes) <> ItemSize then Exit;
+        if ItemSize > 0 then Stream.WriteBuffer(Bytes[1], Length(Bytes));
+        Dec(LeftBytes, ItemSize);
+      end;
+    end
+    else if FileSize <> 0 then Exit;
+    if Stream.Size <> FileSize then Exit;
+    Stream.Position := 0;
+    Result := Stream;
+    Stream := nil;
+  finally Stream.Free; end;
 end;
 
 end.
