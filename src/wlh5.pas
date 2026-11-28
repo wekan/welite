@@ -5348,7 +5348,9 @@ begin
         ' (WeKan JSON)</a></p>';
     Result:=Result+SettingsPanel;
     if CanAdmin then
-      Result:=Result+'<details class="scrum-transfer-import" data-preview-only="true" data-board="'+HtmlAttr(BoardId)+'"'+
+      Result:=Result+'<details class="scrum-transfer-import" data-board="'+HtmlAttr(BoardId)+'"'+
+        TransferAttribute('import','import','Import')+
+        TransferAttribute('done','import-done','Imported:')+
         TransferAttribute('choose','scrum-import-choose-file','Choose a file first.')+
         TransferAttribute('invalid','scrum-import-invalid-file','This file is not valid JSON.')+
         TransferAttribute('sprints','scrum-import-preview-sprints','Sprints: __created__ new, __matched__ matched, __skipped__ skipped')+
@@ -8477,7 +8479,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
   Incoming,Existing,Created,Matched,Skipped:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
-  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
+  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun,CanApply:Boolean; Policy:TFieldPolicy;
 
   function Fail(Code:Integer; const Error,Reason:string):Integer;
   var Body:TJSONObject;
@@ -8903,17 +8905,19 @@ begin
   FormatName:=Transfer.Get('format','');
   if (FormatName<>'wekan-scrum-1') and (FormatName<>'wekan-scrum-2') then
     Exit(Fail(400,'invalid-scrum-transfer','Unsupported Scrum transfer version'));
+  CanApply:=True;
   for Key in ['cards','lists','swimlanes','dailyObservations','events'] do
   begin
     Data:=Transfer.Find(Key);
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
     if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
-    if not DryRun and (Data.Count>0) and (Key<>'cards') and (Key<>'events') then
-      Exit(Fail(501,'scrum-transfer-unavailable','Saving this type of Scrum data is unavailable'));
+    if (Data.Count>0) and (Key<>'cards') and (Key<>'events') then CanApply:=False;
     if (Key='dailyObservations') and (FormatName='wekan-scrum-1') then
       Exit(Fail(400,'invalid-scrum-transfer','Daily observations require version 2'));
   end;
+  if not DryRun and not CanApply then
+    Exit(Fail(501,'scrum-transfer-unavailable','Saving this type of Scrum data is unavailable'));
   Shared:=IsShared(Db);
   WriteSql:='';
   Guard:='1';
@@ -9014,9 +9018,15 @@ begin
             if Decision.Action=smaSkip then Continue;
             TargetId:=Decision.TargetId;
             if TargetId='' then TargetId:=NewId;
-            if not DryRun and (Decision.Action=smaCreate) then
-              try StagePlanningRecord(Incoming.Objects[I],TargetId);
-              except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
+            if Decision.Action=smaCreate then
+            begin
+              Item:=Incoming.Objects[I];
+              if (Item.Get('state','')<>'planned') or (Item.Find('startSnapshot')<>nil) or
+                (Item.Find('closeSnapshot')<>nil) or (Item.Find('rolloverSprintId')<>nil) then CanApply:=False;
+              if not DryRun then
+                try StagePlanningRecord(Item,TargetId);
+                except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
+            end;
             RefMap.Add(Incoming.Objects[I].Get('_id',''),TargetId);
             if (Kind='sprints') and (SprintStates.Find(TargetId)=nil) then SprintStates.Add(TargetId,Decision.State);
           end;
@@ -9067,6 +9077,7 @@ begin
       end;
       Summary.Booleans['changed']:=True;
     end;
+    Summary.Add('canApply',CanApply);
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
   finally CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;

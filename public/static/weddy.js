@@ -5189,19 +5189,21 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       var key = 'loss' + String(l.reason || '').replace(/(^|-)([a-z])/g, function (m, a, c) { return c.toUpperCase(); });
       html += '<p class="scrum-transfer-loss">' + esc(fill(d[key] || d.lossOmitted, { reference: l.sourceId })) + '</p>';
     });
-    if (!d.previewOnly && p.dryRun && transferChanges(p)) html += '<button class="primary js-scrum-transfer-apply" type="button">' + esc(d.import) + '</button>';
+    if (p.canApply && p.dryRun && transferChanges(p)) html += '<button class="primary js-scrum-transfer-apply" type="button">' + esc(d.import) + '</button>';
     panel.querySelector('.js-scrum-transfer-result').innerHTML = html + '</div>';
   }
   function runTransfer(panel, dryRun) {
     var file = panel.weddyFile;
     if (!file) { scrumError(panel.dataset.choose); return; }
+    if (panel.transferPending) return;
+    panel.transferPending = true;
     scrumError('');
     window.Meteor.callAsync('scrum.importIntoBoard', panel.dataset.board, file, { dryRun: dryRun })
       .then(function (p) {
         if (panel.isConnected && panel.weddyFile === file) drawTransfer(panel, p);
       }, function (e) {
         if (panel.isConnected && panel.weddyFile === file) scrumError(e.reason || e.message);
-      });
+      }).finally(function () { panel.transferPending = false; });
   }
   up.on('change', '.js-scrum-transfer-file', function (event, el) {
     var panel = el.closest('.scrum-transfer-import'), file = el.files && el.files[0];
