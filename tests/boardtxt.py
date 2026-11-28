@@ -357,6 +357,14 @@ def run(request,database,administrator,member,base):
     jira = dict(board=dict(name='Jira issue types'), issues=[
         dict(key='TEST-1', fields=dict(summary='Imported bug', issuetype=dict(name='Bug'),
                                       status=dict(name='In progress', statusCategory=dict(key='indeterminate'))))])
+    jira['issues'][0]['fields']['description'] = dict(type='doc', content=[
+        dict(type='paragraph', content=[dict(type='text', text='Hello '),
+                                       dict(type='mention', attrs=dict(text='@Ana'))]),
+        dict(type='bulletList', content=[dict(type='listItem', content=[
+            dict(type='paragraph', content=[dict(type='emoji', attrs=dict(text='✓')),
+                                           dict(type='hardBreak'),
+                                           dict(type='inlineCard', attrs=dict(url='https://example.test'))])])]),
+    ])
     jira['issues'][0]['fields']['fixVersions'] = [
         dict(id='10050', name='Released', released=True, releaseDate='2026-10-10', description='Release notes'),
         dict(id='10051', name='Planned', released=False),
@@ -373,6 +381,11 @@ def run(request,database,administrator,member,base):
                                       urlencode(dict(token=administrator, fields='scrum')))
             assert status == 200, body
             fields = json.loads(body)['issues'][0]['fields']
+            status, _, description_body = request('GET', '/api/boards/' + imported + '/export/jira?' +
+                urlencode(dict(token=administrator, fields='description')))
+            assert status == 200, description_body
+            assert json.loads(description_body)['issues'][0]['fields']['description'] == (
+                'Hello @Ana\n✓\nhttps://example.test')
             assert fields['issuetype'] == {'name': 'Bug'}
             assert fields['status']['statusCategory'] == {'key': 'indeterminate'}
             assert fields['fixVersions'] == [

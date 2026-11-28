@@ -5752,22 +5752,31 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
         if (Names.Items[K] is TJSONString) and SameText(Trim(Names.Items[K].AsString),DisplayName) and
           ExecRegExpr('^customfield_[0-9]+$',Names.Names[K]) then Exit(Names.Names[K]);
   end;
-  function RichText(Value: TJSONData; Depth: Integer): string;
-  var Content: TJSONData; Node: TJSONObject; NodeType: string; K: Integer;
+  function RichText(Value:TJSONData; Depth:Integer):string;
+  var Content:TJSONData; Node,Attributes:TJSONObject; NodeType:string; K:Integer;
   begin
     Result:='';
     if Depth>64 then raise EConvertError.Create('Jira rich text nesting is too deep');
-    if Value is TJSONString then Exit(Value.AsString);
+    if Value is TJSONString then
+    begin
+      if Depth=0 then Result:=Value.AsString;
+      Exit;
+    end;
     if not (Value is TJSONObject) then Exit;
     Node:=TJSONObject(Value); NodeType:=Node.Get('type','');
-    if NodeType='text' then Exit(Node.Get('text',''));
-    if NodeType='hardBreak' then Exit(LineEnding);
+    if NodeType='text' then Exit(Str(Node,'text'));
+    if NodeType='hardBreak' then Exit(#10);
+    Attributes:=Obj(Node,'attrs');
+    if (NodeType='mention') or (NodeType='emoji') then Exit(Str(Attributes,'text'));
+    if NodeType='inlineCard' then Exit(Str(Attributes,'url'));
     Content:=Node.Find('content');
-    if not (Content is TJSONArray) then Exit;
-    for K:=0 to Content.Count-1 do
+    if Content is TJSONArray then
+      for K:=0 to Content.Count-1 do Result:=Result+RichText(Content.Items[K],Depth+1);
+    if (NodeType='paragraph') or (NodeType='heading') or (NodeType='listItem') or
+      (NodeType='codeBlock') or (NodeType='tableRow') or (Depth=0) then
     begin
-      if (K>0) and ((NodeType='doc') or (NodeType='bulletList') or (NodeType='orderedList')) then Result:=Result+LineEnding;
-      Result:=Result+RichText(Content.Items[K],Depth+1);
+      while (Result<>'') and (Result[Length(Result)]=#10) do Delete(Result,Length(Result),1);
+      if Depth<>0 then Result:=Result+#10;
     end;
   end;
   procedure AddNamed(Rows: TJSONArray; const Id, NameKey, Name, Kind: string);

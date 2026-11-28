@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve paragraph and list boundaries, mentions, emoji text and inline
+  link URLs when importing Jira rich text as plain text.
+
 - Preserve a Jira issue's last modification time on re-export with Dates selected.
 
 - Preserve a Jira issue's resolution date on re-export when Dates is selected.
