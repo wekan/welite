@@ -484,6 +484,7 @@ activity-viewer.e2e.js: card and sidebar activities obey formatted in st
 card-add-fields.e2e.js
 public-csv-export-fields.e2e.js
 board-excel-export.e2e.js
+scrum-native-export.e2e.js: private board export refuses assigned-only members instead of exposing unassigned data
 card-excel-field-selection.e2e.js
 25-excel-pdf.e2e.js: = Excel import & board PDF export board PDF export returns a PDF document
 23-rest-api-more.e2e.js: = REST API: rules + card sub-resources + core CRUD board menu downloads complete JSON in both attachment modes

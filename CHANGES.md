@@ -810,6 +810,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   shared export access tests pass. Shared Chromium coverage also confirms that
   assigned-only private members cannot download unrestricted board exports
   or PDF and Excel exports of cards outside their assignments.
+  The shared Scrum export spec now also checks the private-board JSON
+  export refusal in the default WeLite browser suite.
 
 - Burndown and burnup data can be exported as PDF and Excel. These whole-board
   charts require unrestricted board read access.
