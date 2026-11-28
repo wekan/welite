@@ -9358,10 +9358,13 @@ begin
           end;
           Content := Content + '<td class="history-select">';
           if (CanRestoreList and (Row.Get('entityType', '') = 'comment') and
-            (RowGroup = 'comments') and (RowField = 'text') and
-            (CanRestoreRule or (Length(T.Db.Query('SELECT 1 FROM card_comments WHERE id=' +
-              QuotedStr(Row.Get('entityId','')) + ' AND boardId=' + QuotedStr(Row.Get('boardId','')) +
-              ' AND userId=' + QuotedStr(S.UserId) + ';')) = 1))) or
+            (RowGroup = 'comments') and
+            (((RowField = 'text') and
+              (CanRestoreRule or (Length(T.Db.Query('SELECT 1 FROM card_comments WHERE id=' +
+                QuotedStr(Row.Get('entityId','')) + ' AND boardId=' + QuotedStr(Row.Get('boardId','')) +
+                ' AND userId=' + QuotedStr(S.UserId) + ';')) = 1))) or
+              ((Row.Get('changeType','')='removed') and (Values<>nil) and (Values.Find('document') is TJSONObject) and
+                (CanRestoreRule or (Values.Objects['document'].Get('userId','')=S.UserId))))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklist') and
             (RowGroup = 'checklists') and
             ((RowField = 'title') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems'))) or

@@ -2915,6 +2915,33 @@ end;
 // where it is NOW, one they may edit: a writer's, or an assigned-only
 // writer's own card (canEditCardOrLinkedCard). The answer: 1 restored, 0
 // nothing to put back, -1 refused.
+function RestoreRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject):Integer;
+var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope:string;
+begin
+  Doc:=Content.Find('document');
+  if not (Doc is TJSONObject) then Exit(0);
+  Snapshot:=TJSONObject(Doc);
+  if (Str(Snapshot,'_id')<>CommentId) or (Str(Snapshot,'boardId')<>BoardId) or (Str(Snapshot,'cardId')<>CardId) then Exit(0);
+  Author:=Str(Snapshot,'userId'); Text:=Str(Snapshot,'text');
+  Parent:=Str(Snapshot,'parentId'); Created:=Str(Snapshot,'createdAt'); Modified:=Str(Snapshot,'modifiedAt');
+  if (Author='') or (Text='') or (Pos(#0,Author+Text+Parent+Created+Modified)>0) then Exit(0);
+  if (Author<>UserId) and not BoardCanAdmin(Db,UserId,BoardId) then Exit(-1);
+  if Created='' then Created:=NowIso;
+  if Modified='' then Modified:=Created;
+  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ') AND NOT EXISTS(SELECT 1 FROM card_comments WHERE id='+Q(CommentId)+') THEN 1 ELSE json(''Comment cannot be restored'') END; '+
+    'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
+    Q(CommentId)+','+Q(BoardId)+','+Q(CardId)+','+Q(Author)+','+Q(Text)+','+Q(Parent)+','+Q(Created)+','+Q(Modified)+'); COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(0);end;
+  try
+    RecordHistoryRow(Db,UserId,BoardId,'comment',CommentId,'comments','restored',nil,Content,RowId,UserId,CardId);
+  except
+    // History never fails the restore it records.
+  end;
+  Result:=1;
+end;
+
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
 var Content, Value: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
   Items: TWLRows; Before: TJSONObject;
@@ -2929,6 +2956,9 @@ begin
   Content := Row.Find('newContent');
   if not (Content is TJSONObject) then Content := Row.Find('previousContent');
   if not (Content is TJSONObject) then Exit(0);
+  if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
+    (TJSONObject(Content).Find('document') is TJSONObject) then
+    Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content)));
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and

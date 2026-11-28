@@ -43,7 +43,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   changes, including scoped History display and restoration.
 
 - Record REST comment deletions in card History with the original author,
-  text, timestamps and reply link.
+  text, timestamps and reply link. Restore deleted comments from History
+  with their original ID and attribution.
 
 - Edit existing comments from the HTML5 card or through REST and record
   text changes in card History. The author or a board administrator can restore an earlier text.
