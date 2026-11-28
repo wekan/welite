@@ -10,7 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   items still count toward completion progress.
 
 - Edit both checklist visibility settings from HTML5 card details and
-  record their changes in card History.
+  record their changes in card History. Shared Chromium coverage checks
+  both directions on older checklists with neither setting stored.
 
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.
