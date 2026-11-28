@@ -5189,24 +5189,38 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       var key = 'loss' + String(l.reason || '').replace(/(^|-)([a-z])/g, function (m, a, c) { return c.toUpperCase(); });
       html += '<p class="scrum-transfer-loss">' + esc(fill(d[key] || d.lossOmitted, { reference: l.sourceId })) + '</p>';
     });
-    if (p.dryRun && transferChanges(p)) html += '<button class="primary js-scrum-transfer-apply" type="button">' + esc(d.import) + '</button>';
+    if (!d.previewOnly && p.dryRun && transferChanges(p)) html += '<button class="primary js-scrum-transfer-apply" type="button">' + esc(d.import) + '</button>';
     panel.querySelector('.js-scrum-transfer-result').innerHTML = html + '</div>';
   }
   function runTransfer(panel, dryRun) {
-    if (!panel.weddyFile) { scrumError(panel.dataset.choose); return; }
+    var file = panel.weddyFile;
+    if (!file) { scrumError(panel.dataset.choose); return; }
     scrumError('');
-    window.Meteor.callAsync('scrum.importIntoBoard', panel.dataset.board, panel.weddyFile, { dryRun: dryRun })
-      .then(function (p) { drawTransfer(panel, p); }, function (e) { scrumError(e.reason || e.message); });
+    window.Meteor.callAsync('scrum.importIntoBoard', panel.dataset.board, file, { dryRun: dryRun })
+      .then(function (p) {
+        if (panel.isConnected && panel.weddyFile === file) drawTransfer(panel, p);
+      }, function (e) {
+        if (panel.isConnected && panel.weddyFile === file) scrumError(e.reason || e.message);
+      });
   }
   up.on('change', '.js-scrum-transfer-file', function (event, el) {
     var panel = el.closest('.scrum-transfer-import'), file = el.files && el.files[0];
+    var preview = panel.querySelector('.js-scrum-transfer-preview');
     panel.weddyFile = null;
+    preview.disabled = !!file;
     panel.querySelector('.js-scrum-transfer-result').innerHTML = '';
     scrumError('');
     if (!file) return;
     file.text().then(function (text) {
+      if (!panel.isConnected || el.files[0] !== file) return;
+      preview.disabled = false;
       try { panel.weddyFile = transferFields(JSON.parse(text)); }
       catch (e) { scrumError(e instanceof SyntaxError ? panel.dataset.invalid : e.message); }
+    }, function () {
+      if (panel.isConnected && el.files[0] === file) {
+        preview.disabled = false;
+        scrumError(panel.dataset.invalid);
+      }
     });
   });
   up.on('click', '.js-scrum-transfer-preview', function (event, el) { event.preventDefault(); runTransfer(el.closest('.scrum-transfer-import'), true); });

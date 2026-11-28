@@ -5269,6 +5269,9 @@ var Sprints,Rows:TWLRows; Row:TWLRow; Sprint:TJSONObject;
   function LabelText(const Key,Fallback:string):string;
   begin Result:=E(Words.Text(Key,Fallback)); end;
 
+  function TransferAttribute(const Name,Key,Fallback:string):string;
+  begin Result:=' data-'+Name+'="'+HtmlAttr(Words.Text(Key,Fallback))+'"'; end;
+
   function Value(const Key:string):string;
   var Item:TJSONData;
   begin
@@ -5343,7 +5346,28 @@ begin
       Result:=Result+'<p><a class="button js-scrum-transfer-export" download href="/api/boards/'+
         HtmlAttr(HTTPEncode(BoardId))+'/export?download=1">'+LabelText('export-board','Export board')+
         ' (WeKan JSON)</a></p>';
-    Result:=Result+SettingsPanel+'<label>'+LabelText('scrum-sprint','Sprint')+'<select class="js-scrum-sprint">'+JumpOption('','—');
+    Result:=Result+SettingsPanel;
+    if CanAdmin then
+      Result:=Result+'<details class="scrum-transfer-import" data-preview-only="true" data-board="'+HtmlAttr(BoardId)+'"'+
+        TransferAttribute('choose','scrum-import-choose-file','Choose a file first.')+
+        TransferAttribute('invalid','scrum-import-invalid-file','This file is not valid JSON.')+
+        TransferAttribute('sprints','scrum-import-preview-sprints','Sprints: __created__ new, __matched__ matched, __skipped__ skipped')+
+        TransferAttribute('releases','scrum-import-preview-releases','Releases: __created__ new, __matched__ matched, __skipped__ skipped')+
+        TransferAttribute('cards','scrum-import-preview-cards','Cards: __updated__ to update, __unchanged__ unchanged, __unmatched__ not matched')+
+        TransferAttribute('nothing','scrum-import-preview-nothing','Nothing to change.')+
+        TransferAttribute('loss-omitted','scrum-import-reference-omitted','A source reference could not be restored: __reference__')+
+        TransferAttribute('loss-card-not-matched','scrum-import-card-not-matched','A card was not found on this board: __reference__')+
+        TransferAttribute('loss-card-ambiguous','scrum-import-card-ambiguous','A card matches more than one card: __reference__')+
+        TransferAttribute('loss-card-on-another-board','scrum-import-card-on-another-board','A card belongs to another board: __reference__')+
+        TransferAttribute('loss-record-ambiguous','scrum-import-record-ambiguous','A planning record matches more than one record: __reference__')+
+        TransferAttribute('loss-record-not-imported','scrum-import-record-not-imported','A planning record could not be imported: __reference__')+
+        TransferAttribute('loss-sprint-finished','scrum-import-sprint-finished','A card was not moved into a finished sprint: __reference__')+
+        '><summary>'+LabelText('scrum-import-preview','Preview')+' (Scrum)</summary><label>'+
+        LabelText('scrum-import-choose-file','Choose a file first.')+
+        '<input class="js-scrum-transfer-file" type="file" accept=".json,application/json"></label>'+
+        '<button class="js-scrum-transfer-preview" type="button">'+LabelText('scrum-import-preview','Preview')+
+        '</button><div class="js-scrum-transfer-result"></div></details>';
+    Result:=Result+'<label>'+LabelText('scrum-sprint','Sprint')+'<select class="js-scrum-sprint">'+JumpOption('','—');
     for Row in Sprints do Result:=Result+JumpOption(Row[0],Row[1]);
     Result:=Result+'</select></label>';
     if Id<>'' then

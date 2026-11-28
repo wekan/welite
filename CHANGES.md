@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Preview a selected Scrum transfer file from the Sprints view, including
+  counts and unmatched references, before changing the destination board.
 - Include daily observations for new sprints in Scrum transfer previews.
   Skip observations for sprints already present on the destination board.
 - Include card changes in Scrum transfer previews by matching cards by ID
