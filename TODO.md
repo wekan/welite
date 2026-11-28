@@ -269,7 +269,7 @@ Next, after this goal:
   remaining field-group parity for JSON and ZIP payloads, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
   WebP, Netpbm, uncompressed 24-bit TGA and Linux TIFF decoder support,
   Also left are additional History field restore types and row summaries beyond
-  card labels and active members, card, list and swimlane colors, card dates,
+  card label summaries and HTML5 label edit recording, active member summaries, card, list and swimlane colors, card dates,
   completion and time tracking, card archive restoration,
   checklist visibility edits and restoration from card History, checklist and item
   title history and item completion history from HTML5 and REST edits, and

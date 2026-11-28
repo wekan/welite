@@ -16891,26 +16891,49 @@ begin
 end;
 
 function ToggleViewCardLabel(const T:TWLTenant;const UserId,BoardId,CardId,LabelId:string;out Error:string):Integer;
-var Pair,Present:string;
+var Pair, CardLabels, BoardLabel, Snapshot, Guard, Mutation: string;
+  Rows: TWLRows; Labels: TJSONData; Before, After: TJSONObject; Index: Integer;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
-  if (LabelId='') or (Pos(#0,LabelId)>0) or (Length(T.Db.Query('SELECT 1 FROM board_labels WHERE boardId='+
-    QuotedStr(BoardId)+' AND id='+QuotedStr(LabelId)+';'))<>1) then
+  if (LabelId='') or (Pos(#0,LabelId)>0) then begin Error:='Invalid label';Exit(400);end;
+  BoardLabel:='EXISTS(SELECT 1 FROM board_labels WHERE boardId='+QuotedStr(BoardId)+' AND id='+QuotedStr(LabelId)+')';
+  if Length(T.Db.Query('SELECT 1 WHERE '+BoardLabel+';'))<>1 then
   begin Error:='Label is not on this board';Exit(400);end;
-  Pair:='cardId='+QuotedStr(CardId)+' AND labelId='+QuotedStr(LabelId);
-  Present:='EXISTS(SELECT 1 FROM card_labels WHERE '+Pair+')';
-  if Length(T.Db.Query('SELECT 1 WHERE '+Present+';'))=1 then
-  begin
-    if not T.Db.Exec('BEGIN IMMEDIATE; DELETE FROM card_labels WHERE '+Pair+'; SELECT CASE WHEN NOT '+Present+
-      ' THEN 1 ELSE json(''Card label change failed'') END; COMMIT;') then
+  CardLabels:='cardId='+QuotedStr(CardId);
+  Pair:=CardLabels+' AND labelId='+QuotedStr(LabelId);
+  Snapshot:='(SELECT json_group_array(labelId) FROM (SELECT labelId FROM card_labels WHERE '+CardLabels+' ORDER BY labelId))';
+  Rows:=T.Db.Query('SELECT '+Snapshot+';');
+  if Length(Rows)<>1 then begin Error:='Could not read card labels';Exit(500);end;
+  Labels:=GetJSON(Rows[0][0]);
+  Before:=TJSONObject.Create(['field','labelIds','value',Labels.Clone]);
+  After:=TJSONObject.Create(['field','labelIds','value',Labels]);
+  try
+    Index:=0;
+    while (Index<Labels.Count) and (Labels.Items[Index].AsString<LabelId) do Inc(Index);
+    if (Index<Labels.Count) and (Labels.Items[Index].AsString=LabelId) then
+    begin
+      TJSONArray(Labels).Delete(Index);
+      Mutation:='DELETE FROM card_labels WHERE '+Pair;
+    end
+    else
+    begin
+      TJSONArray(Labels).Insert(Index,TJSONString.Create(LabelId));
+      Mutation:='INSERT INTO card_labels(cardId,labelId) VALUES('+QuotedStr(CardId)+','+QuotedStr(LabelId)+')';
+    end;
+    Guard:='SELECT CASE WHEN '+BoardLabel+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
+      ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL) AND '+Snapshot+'='+QuotedStr(Rows[0][0])+
+      ' THEN 1 ELSE json(''Card labels changed'') END; ';
+    if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+Mutation+'; COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');Error:='Could not update card labels';Exit(500);end;
-  end
-  else if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM board_labels WHERE boardId='+
-    QuotedStr(BoardId)+' AND id='+QuotedStr(LabelId)+') THEN 1 ELSE json(''Label changed'') END; '+
-    'INSERT INTO card_labels(cardId,labelId) SELECT '+QuotedStr(CardId)+','+QuotedStr(LabelId)+' WHERE NOT '+Present+
-    '; SELECT CASE WHEN '+Present+' THEN 1 ELSE json(''Card label change failed'') END; COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');Error:='Could not update card labels';Exit(500);end;
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'labels','edited',Before,After);
+    except
+      // History never fails the edit it records.
+    end;
+  finally
+    Before.Free;After.Free;
+  end;
 end;
 
 function ViewDateKindField(const Kind:string;out Field,Setting:string):Boolean;

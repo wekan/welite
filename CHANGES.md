@@ -17,6 +17,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium coverage for recording, displaying and restoring list
   WIP limits changed through REST or the board methods.
 
+- Record label additions and removals from the HTML5 card in History,
+  with the complete label set before and after each edit.
+
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.
 
