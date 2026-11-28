@@ -13621,14 +13621,57 @@ begin
   finally Maps[1].Free;Maps[0].Free;Graph.Free;end;
 end;
 
-function CopyPlannedScrumItems(Db:TWLDb; const SourceBoard,NewBoard,UserId:string; SprintIds,ReleaseIds:TJSONObject):string;
-const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int"}';
-var Collection,TableName,ColumnName,Id,Key:string;
+function CopyScrumPlanningSql(Db:TWLDb; const SourceBoard,NewBoard,UserId:string; SprintIds,ReleaseIds:TJSONObject; CardIds,ListIds:TStringList):string;
+const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int","startedAt":"date","completedAt":"date","cancelledAt":"date","releasedAt":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"}}';
+var Collection,TableName,ColumnName,Id,Key,ChunkTable,State:string;
   Rows,Tables:TWLRows; Row:TWLRow; Source,Copy:TJSONObject; Value:TJSONData;
   Shared:Boolean; Timestamp:Int64;
+  procedure CopySnapshot(const Field,Kind:string);
+  var Snap,Item:TJSONObject; Cards:TJSONArray; Entry:TJSONData;
+    CardId,ListId,Stamp,MetaKey:string; I,Missing:Integer; Total:Double;
+  begin
+    Entry:=Source.Find(Field);
+    if not (Entry is TJSONObject) then Exit;
+    Snap:=TJSONObject(Entry);
+    Stamp:='json_extract('+QuotedStr(Row[0])+','+QuotedStr('$.'+Field+'.at')+')';
+    Cards:=ReadScrumSnapshotCards(Db,Snap,SourceBoard,Source.Get('_id',''),Kind,ChunkTable,Stamp);
+    try
+      Missing:=0;
+      Total:=0;
+      for I:=Cards.Count-1 downto 0 do
+      begin
+        Item:=Cards.Objects[I];
+        CardId:=CardIds.Values[Item.Get('cardId','')];
+        ListId:=ListIds.Values[Item.Get('listId','')];
+        if (CardId='') or (ListId='') then
+        begin
+          Snap.Booleans['partial']:=True;
+          Cards.Delete(I);
+          Continue;
+        end;
+        Item.Strings['cardId']:=CardId;
+        Item.Strings['listId']:=ListId;
+        Entry:=Item.Find('estimate');
+        if Entry is TJSONNumber then Total:=Total+Entry.AsFloat else Inc(Missing);
+      end;
+      for MetaKey in ['stored','chunks','rowCount','cards','estimateCustomFieldId'] do Snap.Delete(MetaKey);
+      Snap.Floats['totalEstimate']:=Total;
+      Snap.Integers['missingEstimates']:=Missing;
+      Snap.Add('cards',Cards);
+      Cards:=nil;
+      Copy.Add(Field,Snap.Clone);
+    finally Cards.Free; end;
+  end;
+
 begin
   Result:='';
   Shared:=IsShared(Db);
+  ChunkTable:='';
+  if Shared then
+  begin
+    Tables:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''scrumSnapshotRows''');
+    if Length(Tables)=1 then ChunkTable:='"'+StringReplace(Tables[0][0],'"','""',[rfReplaceAll])+'"';
+  end;
   Timestamp:=DateTimeToUnix(Now,False)*1000;
   for Collection in ['scrumSprints','scrumReleases'] do
   begin
@@ -13648,7 +13691,7 @@ begin
     end;
     Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+
       ' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(SourceBoard)+
-      ' AND json_extract('+ColumnName+',''$.state'')=''planned'';');
+      ' AND json_extract('+ColumnName+',''$.state'') IN (''planned'',''active'',''closed'',''cancelled'',''released'');');
     for Row in Rows do
     begin
       Source:=nil;
@@ -13656,17 +13699,25 @@ begin
       try
         if Shared then Source:=ExactObject(PlainDocument(Row[0]))
         else Source:=ExactObject(Row[0]);
+        State:=Source.Get('state','');
+        if Source.Get('scrumImportPending',False) then raise Exception.Create('Pending Scrum import');
+        Value:=Source.Find('rolloverPending');
+        if ((Value is TJSONBoolean) and Value.AsBoolean) or
+          ((Value is TJSONArray) and (Value.Count>0)) then raise Exception.Create('Pending Scrum rollover');
         Id:=NewId;
         if Collection='scrumSprints' then SprintIds.Add(Source.Get('_id',''),Id)
         else ReleaseIds.Add(Source.Get('_id',''),Id);
-        Copy:=TJSONObject.Create(['_id',Id,'boardId',NewBoard,'state','planned',
+        Copy:=TJSONObject.Create(['_id',Id,'boardId',NewBoard,'state',State,
           'revision',1,'incarnation',NewId,'createdBy',UserId,'updatedBy',UserId,
           'createdAt',Timestamp,'updatedAt',Timestamp]);
-        for Key in ['name','goal','notes','plannedStart','plannedEnd'] do
+        for Key in ['name','goal','notes','plannedStart','plannedEnd','startedAt','completedAt','cancelledAt',
+          'releasedAt','cancellationReason','capacity','capacityUnit'] do
         begin
           Value:=Source.Find(Key);
           if Value<>nil then Copy.Add(Key,Value.Clone);
         end;
+        CopySnapshot('startSnapshot','start');
+        CopySnapshot('closeSnapshot','close');
         if Shared then Result:=Result+InsertDocSql(Db,Collection,Copy,Hints)
         else Result:=Result+'INSERT INTO '+TableName+'(id,boardId,document) VALUES('+
           QuotedStr(Id)+','+QuotedStr(NewBoard)+','+QuotedStr(Copy.AsJSON)+'); ';
@@ -13747,8 +13798,8 @@ procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);
 var
   T: TWLTenant; UserId, SrcId, Title, NewBoard,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
   Policy:TFieldPolicy;
-  B, Rows: TWLRows;
-  swMap, listMap: TStringList;
+  B, Rows, ListRows, CardRows: TWLRows;
+  swMap, listMap, cardMap: TStringList;
   SprintIds,ReleaseIds:TJSONObject;
   i: Integer;
   newSw, newList, newCard: string;
@@ -13793,10 +13844,18 @@ begin
 
   swMap := TStringList.Create; swMap.CaseSensitive := True;
   listMap := TStringList.Create; listMap.CaseSensitive := True;
+  cardMap:=TStringList.Create; cardMap.CaseSensitive:=True;
   SprintIds:=TJSONObject.Create; ReleaseIds:=TJSONObject.Create;
   try
     try
-      Sql:=Sql+CopyPlannedScrumItems(T.Db,SrcId,NewBoard,UserId,SprintIds,ReleaseIds);
+      ListRows:=T.Db.Query('SELECT id,title,COALESCE(sort,0),swimlaneId,scrum_category FROM lists WHERE boardId='+
+        QuotedStr(SrcId)+' AND deletedAt IS NULL;');
+      CardRows:=T.Db.Query('SELECT id,title,description,listId,swimlaneId,userId,color,COALESCE(sort,0),'+
+        'CASE WHEN json_type(extra_json,''$.scrum'')=''object'' THEN json_extract(extra_json,''$.scrum'') END '+
+        'FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND deletedAt IS NULL;');
+      for i:=0 to High(ListRows) do listMap.Values[ListRows[i][0]]:=NewId;
+      for i:=0 to High(CardRows) do cardMap.Values[CardRows[i][0]]:=NewId;
+      Sql:=Sql+CopyScrumPlanningSql(T.Db,SrcId,NewBoard,UserId,SprintIds,ReleaseIds,cardMap,listMap);
       // swimlanes
       Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0) FROM swimlanes WHERE boardId=%s;', [QuotedStr(SrcId)]));
       for i := 0 to High(Rows) do
@@ -13808,11 +13867,11 @@ begin
           Sql:=Sql+CopySwimlaneScrumSql(T.Db,SrcId,NewBoard,Rows[i][0],newSw,SprintIds,ReleaseIds);
         end;
       // lists
-      Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0),swimlaneId,scrum_category FROM lists WHERE boardId=%s AND deletedAt IS NULL;', [QuotedStr(SrcId)]));
+      Rows:=ListRows;
       for i := 0 to High(Rows) do
         if Length(Rows[i]) >= 5 then
         begin
-          newList := NewId; listMap.Values[Rows[i][0]] := newList;
+          newList := listMap.Values[Rows[i][0]];
           Sql:=Sql+Format('INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,scrum_category) VALUES(%s,%s,%s,%s,%s,%s,%s);',
             [QuotedStr(newList), QuotedStr(NewBoard), QuotedStr(swMap.Values[Rows[i][3]]),
              QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso),
@@ -13821,13 +13880,11 @@ begin
 
         end;
       // cards
-      Rows := T.Db.Query(Format(
-        'SELECT id,title,description,listId,swimlaneId,userId,color,COALESCE(sort,0),CASE WHEN json_type(extra_json,''$.scrum'')=''object'' THEN json_extract(extra_json,''$.scrum'') END FROM cards WHERE boardId=%s AND deletedAt IS NULL;',
-        [QuotedStr(SrcId)]));
+      Rows:=CardRows;
       for i := 0 to High(Rows) do
         if Length(Rows[i]) >= 9 then
         begin
-          newCard := NewId;
+          newCard := cardMap.Values[Rows[i][0]];
           Sql:=Sql+Format(
             'INSERT INTO cards(id,boardId,listId,swimlaneId,title,description,userId,color,sort,' +
             'dateLastActivity,createdAt,modifiedAt) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);',
@@ -13842,7 +13899,7 @@ begin
       if not T.Db.Exec(Sql) then raise Exception.Create('Board copy failed');
     except T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not copy board');Exit;end;
   finally
-    ReleaseIds.Free; SprintIds.Free; swMap.Free; listMap.Free;
+    ReleaseIds.Free; SprintIds.Free; swMap.Free; listMap.Free; cardMap.Free;
   end;
   SendJson(aResponse,'"'+StringToJSONString(NewBoard)+'"');
 end;

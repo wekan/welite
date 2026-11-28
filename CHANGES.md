@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Preserve sprint start and close snapshots in REST board copies, with
+  copied card and list IDs and totals recomputed for the retained rows.
 - Remap swimlane assignments to copied planned sprints and releases in REST
   board copies, retaining the swimlane purpose and starting at revision 1.
 - Remap card assignments to copied planned sprints and releases in REST
