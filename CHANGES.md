@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Restore both checklist visibility flags from existing History rows and
+  record each restoration. Shared Chromium checks cover both flags.
+
 - Record REST checklist completion edits in card History. The shared
   Chromium test restores an earlier REST edit through the History page.
 
