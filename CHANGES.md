@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Include selected custom fields as typed Taiga attributes on epics, stories,
+  tasks and issues. Preserve numeric zero and unchecked checkboxes.
+
 - Preserve the original Jira estimate field ID, unit and numeric schema
   when Scrum and custom fields are selected. Chromium covers explicit zero
   and reuse of a field ID in the automatic numbering range.

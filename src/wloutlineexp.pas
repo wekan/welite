@@ -178,7 +178,7 @@ end;
 
 function TaigaBoard(Board:TJSONObject):string;
 var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
-  Entry,Parent,Limit,Planning:TJSONObject;
+  Entry,Parent,Limit,Planning,FieldDefinitions:TJSONObject;
   Cards,Milestones,Statuses,Stories,Epics,Issues,Tasks,Rows,Tags,Ids,History,Comments,
   ChecklistItems,Related:TJSONArray;
   Closed:TRegExpr;
@@ -231,6 +231,72 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
     else Target.Add('milestone',Value);
   end;
 
+  function CustomAttributes(const ItemKind:string):TJSONObject;
+  var Assigned,Options,Definitions:TJSONArray;
+    Assignment,Definition,Settings,Attribute,Option:TJSONObject;
+    Data:TJSONData;
+    K,N:Integer;
+    FieldName,FieldType,Text:string;
+
+    function OptionName(const Value:string):string;
+    var O:Integer;
+    begin
+      if Options<>nil then for O:=0 to Options.Count-1 do
+      begin
+        Option:=Options.Objects[O];
+        if Option.Get('_id','')=Value then Exit(Option.Get('name',Value));
+      end;
+      Result:=Value;
+    end;
+
+  begin
+    Result:=TJSONObject.Create;
+    Assigned:=Card.Get('customFields',TJSONArray(nil));
+    if Assigned=nil then Exit;
+    if ItemKind='story' then Definitions:=Dump.Arrays['userstorycustomattributes']
+    else Definitions:=Dump.Arrays[ItemKind+'customattributes'];
+    for K:=0 to Assigned.Count-1 do
+    begin
+      Assignment:=Assigned.Objects[K];
+      Definition:=FieldDefinitions.Get(Assignment.Get('_id',''),TJSONObject(nil));
+      Data:=Assignment.Find('value');
+      if (Definition=nil) or (Data=nil) or (Data.JSONType in [jtNull,jtObject]) then Continue;
+      FieldName:=Definition.Get('name','');
+      if FieldName='' then Continue;
+      Settings:=Definition.Get('settings',TJSONObject(nil));
+      Options:=nil;
+      if Settings<>nil then Options:=Settings.Get('dropdownItems',TJSONArray(nil));
+      FieldType:='text';
+      case Data.JSONType of
+        jtNumber: FieldType:='number';
+        jtBoolean: FieldType:='checkbox';
+        jtString: begin
+          Text:=OptionName(Data.AsString);
+        end;
+        jtArray: begin
+          Text:='';
+          for N:=0 to Data.Count-1 do
+          begin
+            if N>0 then Text:=Text+', ';
+            Text:=Text+OptionName(Data.Items[N].AsString);
+          end;
+        end;
+      end;
+      if (FieldType='text') and (Text='') then Continue;
+      Result.Delete(FieldName);
+      if FieldType='text' then Result.Add(FieldName,Text)
+      else Result.Add(FieldName,Data.Clone);
+      Attribute:=nil;
+      for N:=0 to Definitions.Count-1 do
+        if Definitions.Objects[N].Get('name','')=FieldName then
+        begin Attribute:=Definitions.Objects[N]; Break; end;
+      if Attribute=nil then
+        Definitions.Add(TJSONObject.Create(['name',FieldName,'description','','type',FieldType,
+          'order',Definitions.Count+1,'created_date',Stamp,'modified_date',Stamp]))
+      else if Attribute.Get('type','')<>FieldType then Attribute.Strings['type']:='text';
+    end;
+  end;
+
   procedure AddStatus(Target:TJSONArray; const Value:string; IsClosed:Boolean; Wip:TJSONData);
   var K:Integer;
   begin
@@ -247,6 +313,7 @@ begin
   Refs:=TJSONObject.Create; StoriesById:=TJSONObject.Create; EpicsById:=TJSONObject.Create;
   Lanes:=TJSONObject.Create; Lists:=TJSONObject.Create; Labels:=TJSONObject.Create;
   Users:=TJSONObject.Create; Sprints:=TJSONObject.Create;
+  FieldDefinitions:=TJSONObject.Create;
   Closed:=TRegExpr.Create(TerminalList);
   try
     Stamp:=FormatDateTime(ISOStamp,LocalTimeToUniversal(Now));
@@ -258,6 +325,12 @@ begin
     for Name in ['watchers','roles','memberships','swimlanes','tags_colors','wiki_links','wiki_pages',
       'epiccustomattributes','userstorycustomattributes','taskcustomattributes','issuecustomattributes'] do
       Dump.Add(Name,TJSONArray.Create);
+    Rows:=Board.Get('customFields',TJSONArray(nil));
+    if Rows<>nil then for I:=0 to Rows.Count-1 do
+    begin
+      Row:=Rows.Objects[I];
+      FieldDefinitions.Add(Row.Get('_id',''),Row.Clone);
+    end;
     Dump.Add('points',TJSONArray.Create([TJSONObject.Create(['name','?','order',1,'value',TJSONNull.Create])]));
     Dump.Add('default_points','?');
     MapRows('swimlanes','title',Lanes); MapRows('lists','title',Lists);
@@ -350,7 +423,7 @@ begin
         Entry:=TJSONObject.Create(['ref',I+1,'subject',Title,'status',Stage,
           'description',Card.Get('description',''),'tags',Tags,'history',History,
           'attachments',TJSONArray.Create,'watchers',TJSONArray.Create,'version',1,
-          'custom_attributes_values',TJSONObject.Create]);
+          'custom_attributes_values',CustomAttributes(Kind)]);
         AddDate(Entry,'due_date',Card.Get('dueAt',''),ISODate);
         Start:=DateText(Card.Get('createdAt',''),ISOStamp);
         if Start='' then Start:=Stamp;
@@ -442,7 +515,7 @@ begin
     Dump.Add('is_epics_activated',Epics.Count>0); Dump.Add('is_issues_activated',Issues.Count>0);
     Result:=Dump.FormatJSON([],2);
   finally
-    Closed.Free; Sprints.Free; Users.Free; Labels.Free; Lists.Free; Lanes.Free;
+    FieldDefinitions.Free; Closed.Free; Sprints.Free; Users.Free; Labels.Free; Lists.Free; Lanes.Free;
     EpicsById.Free; StoriesById.Free; Refs.Free; Dump.Free;
   end;
 end;
