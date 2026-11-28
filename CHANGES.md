@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Copy planned Scrum sprint and release records through REST with fresh
+  IDs and revision 1, preserving their names, dates, goals and notes.
+
 - Preserve list Scrum categories with a fresh revision when copying a
   board through REST.
 

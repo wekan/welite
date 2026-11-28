@@ -13621,6 +13621,61 @@ begin
   finally Maps[1].Free;Maps[0].Free;Graph.Free;end;
 end;
 
+function CopyPlannedScrumItems(Db:TWLDb; const SourceBoard,NewBoard,UserId:string):string;
+const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int"}';
+var Collection,TableName,ColumnName,Id,Key:string;
+  Rows,Tables:TWLRows; Row:TWLRow; Source,Copy:TJSONObject; Value:TJSONData;
+  Shared:Boolean; Timestamp:Int64;
+begin
+  Result:='';
+  Shared:=IsShared(Db);
+  Timestamp:=DateTimeToUnix(Now,False)*1000;
+  for Collection in ['scrumSprints','scrumReleases'] do
+  begin
+    ColumnName:='document';
+    if Shared then
+    begin
+      Tables:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Collection));
+      if Length(Tables)=0 then Continue;
+      if Length(Tables)<>1 then raise Exception.Create('Ambiguous Scrum collection');
+      TableName:='"'+StringReplace(Tables[0][0],'"','""',[rfReplaceAll])+'"';
+      ColumnName:='_ferretdb_sjson';
+    end
+    else
+    begin
+      TableName:=IfThen(Collection='scrumSprints','_wl_scrum_sprints','_wl_scrum_releases');
+      if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(TableName)))=0 then Continue;
+    end;
+    Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+
+      ' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(SourceBoard)+
+      ' AND json_extract('+ColumnName+',''$.state'')=''planned'';');
+    for Row in Rows do
+    begin
+      Source:=nil;
+      Copy:=nil;
+      try
+        if Shared then Source:=ExactObject(PlainDocument(Row[0]))
+        else Source:=ExactObject(Row[0]);
+        Id:=NewId;
+        Copy:=TJSONObject.Create(['_id',Id,'boardId',NewBoard,'state','planned',
+          'revision',1,'incarnation',NewId,'createdBy',UserId,'updatedBy',UserId,
+          'createdAt',Timestamp,'updatedAt',Timestamp]);
+        for Key in ['name','goal','notes','plannedStart','plannedEnd'] do
+        begin
+          Value:=Source.Find(Key);
+          if Value<>nil then Copy.Add(Key,Value.Clone);
+        end;
+        if Shared then Result:=Result+InsertDocSql(Db,Collection,Copy,Hints)
+        else Result:=Result+'INSERT INTO '+TableName+'(id,boardId,document) VALUES('+
+          QuotedStr(Id)+','+QuotedStr(NewBoard)+','+QuotedStr(Copy.AsJSON)+'); ';
+      finally
+        Copy.Free;
+        Source.Free;
+      end;
+    end;
+  end;
+end;
+
 // POST copy board — structural deep copy: board + members + swimlanes + lists + cards, with
 // remapped ids. (Labels/checklists/comments copy is TODO.)
 procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);
@@ -13716,7 +13771,8 @@ begin
     swMap.Free; listMap.Free;
   end;
   try
-    Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId)+'COMMIT;';
+    Sql:=Sql+CopyPlannedScrumItems(T.Db,SrcId,NewBoard,UserId)+
+      CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId)+'COMMIT;';
     if not T.Db.Exec(Sql) then raise Exception.Create('Board copy failed');
   except T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not copy board');Exit;end;
   SendJson(aResponse,'"'+StringToJSONString(NewBoard)+'"');
