@@ -516,30 +516,30 @@ import-export-format-audit.e2e.js: jira: malformed JSON and wrong document shape
 import-export-format-audit.e2e.js: jira: comments, checklists and card fields survive a UI import
 import-export-format-audit.e2e.js: openproject: parent hierarchy and relations link the imported cards
 import-export-format-audit.e2e.js: imports with losses record one Recovery row; a complete import records none
-import-export-format-audit.e2e.js: Kanri: a board export imports with its columns
-import-export-format-audit.e2e.js: Kanri: an all-data export imports every board
-import-export-format-audit.e2e.js: Import many boards: several files and a .zip
-import-export-format-audit.e2e.js: WeKan JSON import keeps each card creation date
-import-export-format-audit.e2e.js: Trello ZIP imports comment, checklist and exact attachment bytes
-import-export-format-audit.e2e.js: Pivotal Tracker: a stories CSV imports
-import-export-format-audit.e2e.js: Redmine: an issues CSV imports
-import-export-format-audit.e2e.js: Tasks.org: a backup imports
-import-export-format-audit.e2e.js: Super Productivity: a backup imports
-import-export-format-audit.e2e.js: ClickUp: a task export imports
-import-export-format-audit.e2e.js: TickTick: a backup imports
-import-export-format-audit.e2e.js: Linear: a CSV export imports
-import-export-format-audit.e2e.js: Quire: a project CSV imports
+import-export-format-audit.e2e.js: Kanri: a board export imports with its columns, description, due date, tasks, tags and colors
+import-export-format-audit.e2e.js: Kanri: an all-data export imports every board, one board per project; other documents are refused
+import-export-format-audit.e2e.js: Import many boards: several files and a .zip of them become one board each
+import-export-format-audit.e2e.js: WeKan JSON import keeps each card creation date (#1992)
+import-export-format-audit.e2e.js: Trello ZIP imports comment, checklist and exact attachment bytes; JSON round-trip preserves them
+import-export-format-audit.e2e.js: Pivotal Tracker: a stories CSV imports with its states, labels, comments and tasks
+import-export-format-audit.e2e.js: Redmine: an issues CSV imports with its statuses, tracker, parent task and relations
+import-export-format-audit.e2e.js: Tasks.org: a backup imports with its lists, notes, tags, priority, due date and subtask
+import-export-format-audit.e2e.js: Super Productivity: a backup imports with its projects, lists, labels and sub-tasks
+import-export-format-audit.e2e.js: ClickUp: a task export imports with its status, list, tags, due date and subtask
+import-export-format-audit.e2e.js: TickTick: a backup imports with its list, column, tags, due date and checklist
+import-export-format-audit.e2e.js: Linear: a CSV export imports with its statuses, team, labels, priority and parent issue
+import-export-format-audit.e2e.js: Quire: a project CSV imports with its statuses, subtask, tags, dates and priority
 import-export-format-audit.e2e.js: every external export menu link returns text and refuses an unrelated user
 import-export-format-audit.e2e.js: Jira: the board menu exports issue fields and honors field selection
 import-export-format-audit.e2e.js: Wrike workflow: the export menu downloads list statuses and refuses an unrelated user
-import-export-format-audit.e2e.js: Obsidian Kanban: a plugin board imports
-import-export-format-audit.e2e.js: MeisterTask: a project CSV imports
-import-export-format-audit.e2e.js: Nullboard: a .nbx board imports
-import-export-format-audit.e2e.js: monday.com: a board export imports
-import-export-format-audit.e2e.js: Wrike: an import template imports
-import-export-format-audit.e2e.js: Wrike: custom statuses of a workflow import
-import-export-format-audit.e2e.js: Teamwork.com: an import template imports
-import-export-format-audit.e2e.js: Businessmap: a workbook imports
+import-export-format-audit.e2e.js: Obsidian Kanban: a plugin board imports with its lanes, limit, tags, due date and done cards
+import-export-format-audit.e2e.js: MeisterTask: a project CSV imports with its sections, notes, due date and tags
+import-export-format-audit.e2e.js: Nullboard: a .nbx board imports with its lists, notes and raw note
+import-export-format-audit.e2e.js: monday.com: a board export imports with its group, status, person, date and update
+import-export-format-audit.e2e.js: Wrike: an import template imports with its folder, status, dates and dependency
+import-export-format-audit.e2e.js: Wrike: custom statuses of a workflow import as lists, the workflow as the board title
+import-export-format-audit.e2e.js: Teamwork.com: an import template imports with its task list, fields and subtask
+import-export-format-audit.e2e.js: Businessmap: a workbook imports with its column, lane, deadline, priority, comment and parent
 import-export-format-audit.e2e.js: OPML: an outline imports with its lists, notes, checklist and done state
 import-export-format-audit.e2e.js: todo.txt: tasks import with their list, labels, priority and dates
 import-export-format-audit.e2e.js: Taskwarrior: tasks import with their list, labels, dates, annotations and dependencies
@@ -570,7 +570,6 @@ import-export-format-audit.e2e.js: csv: multiline Unicode text survives real fil
 import-export-format-audit.e2e.js: CSV: the mapping step asks for a list when the file has none, and every card goes into it in
 import-export-format-audit.e2e.js: CSV: a mapping whose columns are not in the file is refused without creating a board
 import-export-format-audit.e2e.js: excel: multiline Unicode text survives real file or text import
-import-export-format-audit.e2e.js: excel: empty imports fail without creating a board
 import-export-format-audit.e2e.js: Excel: a WeKan export workbook in Finnish with a sheet per board imports as several boards
 import-export-format-audit.e2e.js: External workbook links download one board as Wrike, Teamwork.com, Businessmap and monday.com
 import-export-format-audit.e2e.js: Microsoft Planner: an exported plan imports through the page
@@ -607,27 +606,6 @@ import-export-format-audit.e2e.js: Trello import resolves existing usernames and
 import-export-format-audit.e2e.js: Trello ZIP member mapping overrides a username without granting board access
 import-export-format-audit.e2e.js: Trello JSON member mapping overrides a username without granting board access
 import-export-format-audit.e2e.js: Deck export separates same-named stacks and preserves completed cards
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1150:1 › Kanri: a board export imports with its columns, description, due date, tasks, tags and colors
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1195:1 › Kanri: an all-data export imports every board, one board per project; other documents are refused
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1517:1 › ClickUp: a task export imports with its status, list, tags, due date and subtask
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1571:1 › Linear: a CSV export imports with its statuses, team, labels, priority and parent issue
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1717:1 › monday.com: a board export imports with its group, status, person, date and update
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:292:1 › WeKan JSON import keeps each card creation date (#1992)
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:316:1 › Trello ZIP imports comment, checklist and exact attachment bytes; JSON round-trip preserves them
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1233:1 › Import many boards: several files and a .zip of them become one board each
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1296:1 › Pivotal Tracker: a stories CSV imports with its states, labels, comments and tasks
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1329:1 › Redmine: an issues CSV imports with its statuses, tracker, parent task and relations
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1363:1 › Tasks.org: a backup imports with its lists, notes, tags, priority, due date and subtask
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1405:1 › Super Productivity: a backup imports with its projects, lists, labels and sub-tasks
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1546:1 › TickTick: a backup imports with its list, column, tags, due date and checklist
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1599:1 › Quire: a project CSV imports with its statuses, subtask, tags, dates and priority
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1629:1 › Obsidian Kanban: a plugin board imports with its lanes, limit, tags, due date and done cards
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1659:1 › MeisterTask: a project CSV imports with its sections, notes, due date and tags
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1686:1 › Nullboard: a .nbx board imports with its lists, notes and raw note
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1749:1 › Wrike: an import template imports with its folder, status, dates and dependency
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1783:1 › Wrike: custom statuses of a workflow import as lists, the workflow as the board title
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1814:1 › Teamwork.com: an import template imports with its task list, fields and subtask
-import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1849:1 › Businessmap: a workbook imports with its column, lane, deadline, priority, comment and parent
 import-export-format-audit.e2e.js: Trello HTTP import enforces the Admin Panel import switch and rejects invalid requests
 import-export-format-audit.e2e.js: GitLab export maps selected board planning to iterations and milestones
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies

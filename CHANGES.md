@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Use the same title selectors as Weddy for 21 import audit cases, including
+  WeKan JSON, Trello ZIP and external workbook imports. The selectors no
+  longer depend on source line numbers. All 21 cases passed in Chromium.
+
 - Share Chromium coverage with Weddy for card History summaries that show
   board label names and active member usernames, falling back to the color
   for unnamed labels and to the user ID for missing members.
