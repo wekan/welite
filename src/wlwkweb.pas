@@ -1083,8 +1083,116 @@ begin
   if Result <> '' then Result := '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><ul>' + Result + '</ul>';
 end;
 
+function ArchiveKanban(const P: TPage; Board: TJSONObject; const Query: string): string;
+const MaxCells = 4096;
+var Lanes, Lists, Cards: TJSONArray; LaneIds, ListIds: TStringList; Cells: TStringArray;
+  Row, Column, I, Offset, RowCount: Integer; Card, List: TJSONObject;
+  Id, Markup, Unplaced, BoundLane, CardLane: string;
+
+  function Sortable(Rows: TJSONArray): Boolean;
+  var J: Integer;
+  begin
+    if Rows <> nil then
+      for J := 0 to Rows.Count - 1 do
+        if not (Rows.Items[J] is TJSONObject) then Exit(False);
+    Result := True;
+  end;
+
+  procedure AddActive(Rows: TJSONArray; Ids: TStringList);
+  var J: Integer; Key: string;
+  begin
+    if Rows = nil then Exit;
+    WKSortDocs(Rows);
+    for J := 0 to Rows.Count - 1 do
+    begin
+      Key := WKStr(Rows.Objects[J], '_id');
+      if (Key <> '') and not WKBool(Rows.Objects[J], 'archived') and (Ids.IndexOf(Key) < 0) then
+        Ids.AddObject(Key, Rows.Objects[J]);
+    end;
+  end;
+
+begin
+  Result := '';
+  Lanes := WKArr(Board, 'swimlanes');
+  Lists := WKArr(Board, 'lists');
+  Cards := WKArr(Board, 'cards');
+  if (Lists = nil) or (Cards = nil) or not Sortable(Lanes) or
+    not Sortable(Lists) or not Sortable(Cards) then Exit;
+  LaneIds := TStringList.Create;
+  ListIds := TStringList.Create;
+  try
+    LaneIds.CaseSensitive := True;
+    ListIds.CaseSensitive := True;
+    AddActive(Lanes, LaneIds);
+    AddActive(Lists, ListIds);
+    if ListIds.Count = 0 then Exit;
+    RowCount := Max(LaneIds.Count, 1);
+    if ListIds.Count > MaxCells div RowCount then Exit;
+    SetLength(Cells, RowCount * ListIds.Count);
+    WKSortDocs(Cards);
+    Unplaced := '';
+    for I := 0 to Cards.Count - 1 do
+    begin
+      Card := Cards.Objects[I];
+      Id := WKStr(Card, '_id');
+      Markup := HtmlEncode(WKStr(Card, 'title'));
+      if WKValidId(Id) then Markup := Link(P, '/wekan/archive', Query + '&card=' + HTTPEncode(Id), WKStr(Card, 'title'));
+      Markup := '<li>' + Labels(Board, Card) + Markup;
+      if WKStr(Card, 'description') <> '' then
+        Markup := Markup + '<p>' + Lines(WKStr(Card, 'description')) + '</p>';
+      Markup := Markup + '</li>';
+      Column := ListIds.IndexOf(WKStr(Card, 'listId'));
+      if (Column < 0) or WKBool(Card, 'archived') then
+      begin
+        Unplaced := Unplaced + Markup;
+        Continue;
+      end;
+      List := TJSONObject(ListIds.Objects[Column]);
+      BoundLane := WKStr(List, 'swimlaneId');
+      CardLane := WKStr(Card, 'swimlaneId');
+      if BoundLane <> '' then
+      begin
+        Row := LaneIds.IndexOf(BoundLane);
+        if (Row < 0) or ((LaneIds.IndexOf(CardLane) >= 0) and (CardLane <> BoundLane)) then
+        begin
+          Unplaced := Unplaced + Markup;
+          Continue;
+        end;
+      end
+      else Row := Max(0, LaneIds.IndexOf(CardLane));
+      Offset := Row * ListIds.Count + Column;
+      Cells[Offset] := Cells[Offset] + Markup;
+    end;
+
+    Result := '<table class="wekan-kanban" border="1" cellpadding="4" cellspacing="0"><tr><th>' +
+      W(P, 'swimlanes', 'Swimlanes') + ' / ' + W(P, 'lists', 'Lists') + '</th>';
+    for Column := 0 to ListIds.Count - 1 do
+      Result := Result + '<th>' + HtmlEncode(WKStr(TJSONObject(ListIds.Objects[Column]), 'title')) + '</th>';
+    Result := Result + '</tr>';
+    for Row := 0 to RowCount - 1 do
+    begin
+      if LaneIds.Count = 0 then Markup := W(P, 'swimlane', 'Swimlane')
+      else Markup := HtmlEncode(SwimlaneTitle(P, TJSONObject(LaneIds.Objects[Row])));
+      Result := Result + '<tr><th align="left" valign="top">' + Markup + '</th>';
+      for Column := 0 to ListIds.Count - 1 do
+      begin
+        Markup := Cells[Row * ListIds.Count + Column];
+        if Markup = '' then Markup := '&nbsp;' else Markup := '<ul>' + Markup + '</ul>';
+        Result := Result + '<td valign="top">' + Markup + '</td>';
+      end;
+      Result := Result + '</tr>';
+    end;
+    Result := Result + '</table>';
+    if Unplaced <> '' then
+      Result := Result + '<h2>' + W(P, 'cards', 'Cards') + '</h2><ul>' + Unplaced + '</ul>';
+  finally
+    ListIds.Free;
+    LaneIds.Free;
+  end;
+end;
+
 procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
-var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name, CardId: string;
+var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name, CardId, Kanban: string;
   Input, Output: TStream; Board, Item, Card: TJSONObject; Data, Entry: TJSONData; Names: TStringList;
   Download: RawByteString; Collection: string; ContainsMember: Boolean;
 begin
@@ -1143,7 +1251,9 @@ begin
     end;
     Body := Crumbs(P, []) + '<h1>' + HtmlEncode(Title) + '</h1><p>' +
       HtmlEncode(WKStr(Board, 'description')) + '</p>';
-    for Collection in ['swimlanes', 'lists', 'cards'] do
+    Kanban := ArchiveKanban(P, Board, Query);
+    if Kanban <> '' then Body := Body + Kanban
+    else for Collection in ['swimlanes', 'lists', 'cards'] do
     begin
       Data := Board.Find(Collection);
       if not (Data is TJSONArray) then Continue;

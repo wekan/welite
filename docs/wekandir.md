@@ -111,7 +111,7 @@ the session and language the way the rest of WeLite does.
 | `/wekan/board` | the board as a kanban: swimlanes by lists, each card with its labels in their colors, title, members, assignees, received/start/due/end dates and checklist, comment and attachment counts. Archived swimlanes, lists and cards are left out; a list that belongs to one swimlane has cards only in that row |
 | `/wekan/card` | swimlane, list, labels, members, assignees, dates, the description as escaped text with its line breaks, custom fields (text, dropdown names, dates, checkboxes), checklists, comments and attachments with download links |
 | `/wekan/file` | `view=1`: an attachment's type, sizes and a preview (raster images inline, text as escaped `<pre>` up to 64 KiB); otherwise the download, as `Content-Disposition: attachment` except a raster `preview=1` |
-| `/wekan/archive` | board, swimlane, list and card titles, descriptions, and attachment downloads from a WeKan board export ZIP |
+| `/wekan/archive` | kanban board, card details and attachment downloads from a WeKan board export ZIP |
 
 Place a board export ZIP directly in a configured root to open it from
 `/wekan`. The archive browser uses the board import limits of 64 MiB for

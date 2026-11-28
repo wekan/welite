@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Show a kanban board for WeKan ZIP exports. Sort swimlanes, lists and cards
+  by their exported order, respect list swimlane assignments, and keep
+  archived and unplaced cards reachable separately. Oversized layouts and
+  exports without usable list data use the summary view.
+
 - Link downloadable attachments from their card in a WeKan export ZIP.
   Resolve explicit archive paths and unique legacy filenames, and keep files
   with ambiguous legacy names available in the board-level archive list.

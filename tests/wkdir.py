@@ -96,11 +96,15 @@ def make_tree(tmp, ferret):
     with zipfile.ZipFile(weddy / 'Example board.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('wekan.json', json.dumps({
             'title': 'Export <title>', 'description': 'Export & description',
-            'swimlanes': [{'_id': 'lane', 'title': 'Export lane'}],
-            'lists': [{'_id': 'list', 'title': 'Export list'}],
+            'swimlanes': [{'_id': 'lane2', 'title': 'Later lane', 'sort': 2},
+                          {'_id': 'lane', 'title': 'Export lane', 'sort': 1}],
+            'lists': [{'_id': 'list2', 'title': 'Later list', 'swimlaneId': 'lane2', 'sort': 2},
+                      {'_id': 'list', 'title': 'Export list', 'sort': 1}],
             'cards': [{'_id': 'export-card', 'title': 'Export card', 'description': '<script>unsafe</script>',
                        'listId': 'list', 'swimlaneId': 'lane', 'labelIds': ['label'],
-                       'members': ['member'], 'assignees': ['assigned', 'unresolved'], 'customFields': [{'_id': 'field', 'value': 'Blue & red'}]}],
+                       'members': ['member'], 'assignees': ['assigned', 'unresolved'], 'customFields': [{'_id': 'field', 'value': 'Blue & red'}]},
+                      {'_id': 'later', 'title': 'Later card', 'listId': 'list2', 'swimlaneId': 'lane2'},
+                      {'_id': 'archived', 'title': 'Archived export card', 'listId': 'list', 'archived': True}],
             'attachments': [
                 {'cardId': 'export-card', 'name': 'Example.png'},
                 {'cardId': 'export-card', 'name': 'Renamed.txt', 'archivePath': 'attachments/custom.txt'},
@@ -263,6 +267,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, archive = request('GET', archive_url)
         assert status == 200 and b'Export &lt;title&gt;' in archive and b'&lt;script&gt;unsafe&lt;/script&gt;' in archive
         assert b'Export lane' in archive and b'Export list' in archive and b'Export card' in archive
+        table = archive.split(b'<table class="wekan-kanban"', 1)[1].split(b'</table>', 1)[0]
+        columns, first_lane, second_lane = table.split(b'</tr>')[:3]
+        assert columns.index(b'Export list') < columns.index(b'Later list')
+        assert b'Export lane' in first_lane and b'Export card' in first_lane and b'Later card' not in first_lane
+        assert b'Later lane' in second_lane and b'Later card' in second_lane and b'Export card' not in second_lane
+        assert b'Archived export card' not in table and b'Archived export card' in archive
+
         assert b'member=Example.png' in archive
         assert b'card=export-card' in archive
         status, _, card_detail = request('GET', archive_url + '&card=export-card')
