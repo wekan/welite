@@ -4443,29 +4443,37 @@ begin
   Result:=Result+'</tbody></table></section></section>';
 end;
 
-function ScrumRecordNames(Db:TWLDb; const BoardId,Collection,NativeTable:string):TWLRows;
-var Rows:TWLRows; TableName,ColumnName:string;
+function ScrumRecordTable(Db:TWLDb; const Collection,NativeTable:string; out ColumnName:string):string;
+var Rows:TWLRows;
 begin
-  Result:=nil;
+  Result:='';
   if IsShared(Db) then
   begin
     Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Collection));
     if Length(Rows)<>1 then Exit;
-    TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+    Result:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
     ColumnName:='_ferretdb_sjson';
   end
-  else
+  else if (NativeTable<>'') and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(NativeTable)))=1) then
   begin
-    if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(NativeTable)))<>1 then Exit;
-    TableName:=NativeTable;
+    Result:=NativeTable;
     ColumnName:='document';
   end;
+end;
+
+function ScrumRecordNames(Db:TWLDb; const BoardId,Collection,NativeTable:string):TWLRows;
+var TableName,ColumnName:string;
+begin
+  Result:=nil;
+  TableName:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
+  if TableName='' then Exit;
   Result:=Db.Query('SELECT json_extract('+ColumnName+',''$._id''), json_extract('+ColumnName+
-    ',''$.name'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId));
+    ',''$.name''), json_extract('+ColumnName+',''$.state'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId));
 end;
 
 function ScrumCardValues(Words:TWLTranslator; const Metadata,Visibility,Side:string;
-  const Sprints,Releases:TWLRows; ShowIssueBadge:Boolean; out Badge:string):string;
+  const Sprints,Releases:TWLRows; ShowIssueBadge:Boolean; out Badge:string;
+  const BoardId:string=''; const CardId:string=''; const Revision:string='0'):string;
 const Fields:array[0..5] of record
   Suffix,Key,LabelKey,Caption:string;
 end=(
@@ -4475,7 +4483,7 @@ end=(
   (Suffix:'IssueType'; Key:'issueType'; LabelKey:'scrum-issue-type'; Caption:'Work item type'),
   (Suffix:'AcceptanceCriteria'; Key:'acceptanceCriteria'; LabelKey:'scrum-acceptance-criteria'; Caption:'Acceptance criteria'),
   (Suffix:'BacklogRank'; Key:'backlogRank'; LabelKey:'scrum-backlog-rank'; Caption:'Backlog rank'));
-var Data,Visible:TJSONObject; Value:TJSONData; I:Integer; Text,Issue,Icon,Tone,Key:string;
+var Data,Visible:TJSONObject; Value:TJSONData; I:Integer; Text,Issue,Icon,Tone,Key,LabelText,Editor,Options:string;
 
   function Names(const Single,Multiple:string; const Rows:TWLRows):string;
   var Item:TJSONData; Row:TWLRow; IDs:TStringList; Id:string; J:Integer;
@@ -4502,10 +4510,31 @@ var Data,Visible:TJSONObject; Value:TJSONData; I:Integer; Text,Issue,Icon,Tone,K
     finally IDs.Free; end;
   end;
 
+  function SelectOptions(const Records:TWLRows; IsSprint:Boolean):string;
+  var Row:TWLRow; Current:string; Selected, Member:TJSONData; J:Integer; Checked:Boolean;
+  begin
+    Current:=Data.Get(IfThen(IsSprint,'sprintId','releaseId'),'');
+    Selected:=Data.Find('releaseIds');
+    Result:='';
+    if IsSprint then Result:='<option value="">—</option>';
+    for Row in Records do
+    begin
+      if IsSprint and (Row[0]<>Current) and (Row[2]<>'planned') and (Row[2]<>'active') then Continue;
+      Checked:=Row[0]=Current;
+      if not IsSprint and (Selected is TJSONArray) then
+        for J:=0 to Selected.Count-1 do
+        begin
+          Member:=Selected.Items[J];
+          if (Member is TJSONString) and (Member.AsString=Row[0]) then Checked:=True;
+        end;
+      Result:=Result+'<option value="'+HtmlAttr(Row[0])+'"'+IfThen(Checked,' selected','')+'>'+E(Row[1])+'</option>';
+    end;
+  end;
+
 begin
   Result:=''; Badge:='';
   if (Visibility='{}') and (not ShowIssueBadge or (Metadata='{}')) then Exit;
-  Data:=nil; Visible:=nil;
+  Editor:=''; Data:=nil; Visible:=nil;
   try
     try
       Data:=ExactObject(Metadata);
@@ -4556,9 +4585,27 @@ begin
             if Value is TJSONString then Text:=Value.AsString;
           end;
       end;
-      Result:=Result+'<div><strong>'+E(Words.Text(Fields[I].LabelKey,Fields[I].Caption))+
-        ':</strong> <span>'+E(Text)+'</span></div>';
+      LabelText:=E(Words.Text(Fields[I].LabelKey,Fields[I].Caption));
+      Result:=Result+'<div><strong>'+LabelText+':</strong> <span>'+E(Text)+'</span></div>';
+      if (CardId='') or (Fields[I].Key='pastSprintIds') then Continue;
+      case Fields[I].Key of
+        'sprintId','releaseIds':
+          begin
+            if Fields[I].Key='sprintId' then Options:=SelectOptions(Sprints,True)
+            else Options:=SelectOptions(Releases,False);
+            Editor:=Editor+'<label>'+LabelText+'<select name="'+Fields[I].Key+'"'+
+              IfThen(Fields[I].Key='releaseIds',' multiple','')+'>'+Options+'</select></label>';
+          end;
+        'backlogRank': Editor:=Editor+'<label>'+LabelText+
+          '<input type="number" name="backlogRank" min="0" step="any" value="'+HtmlAttr(Text)+'"></label>';
+        else Editor:=Editor+'<label>'+LabelText+'<textarea name="'+Fields[I].Key+'">'+E(Text)+'</textarea></label>';
+      end;
     end;
+    if Editor<>'' then
+      Result:=Result+'<details><summary>'+E(Words.Text('edit','Edit'))+'</summary>'+
+        '<form class="js-scrum-metadata" data-board="'+HtmlAttr(BoardId)+'" data-card="'+HtmlAttr(CardId)+
+        '" data-revision="'+HtmlAttr(Revision)+'">'+Editor+'<button class="primary" type="submit">'+
+        E(Words.Text('save','Save'))+'</button></form></details>';
     if Result<>'' then Result:='<div class="scrum-metadata">'+Result+'</div>';
   finally Visible.Free; Data.Free; end;
 end;
@@ -4881,7 +4928,7 @@ begin
     try
       Card := Db.Query('SELECT title,description,COALESCE(requestedBy,''''),COALESCE(assignedBy,''''),COALESCE(receivedAt,''''),' +
         'COALESCE(startAt,''''),COALESCE(dueAt,''''),COALESCE(endAt,''''),swimlaneId,listId,COALESCE(color,''''),'+
-        'CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrum''),''{}'') ELSE ''{}'' END FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
+        'CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrum''),''{}'') ELSE ''{}'' END, CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrumRevision''),0) ELSE 0 END FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
         QuotedStr(BoardId) + ' AND archived=0 AND deletedAt IS NULL AND ' + Selector.StringField('cards', 'id') +
         ' AND ' + Selector.StringField('cards', 'boardId') + ';');
     finally
@@ -4955,7 +5002,8 @@ begin
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));
     PutSection(Sections, 'vote', VoteSection(Db, Words, S.UserId, BoardId, CardId));
     PutSection(Sections, 'poker', PokerSection(Db, Words, S.UserId, BoardId, CardId));
-    PutSection(Sections,'scrum',ScrumCardValues(Words,Card[0][11],ScrumVisibility,'card',SprintNames,ReleaseNames,False,IssueBadge));
+    PutSection(Sections,'scrum',ScrumCardValues(Words,Card[0][11],ScrumVisibility,'card',SprintNames,ReleaseNames,False,IssueBadge,
+      BoardId,IfThen(TextEditor,CardId,''),Card[0][12]));
     PutSection(Sections, 'customFields', CustomFieldsSection(Db, Words, S, BoardId, CardId, Writable));
     PutSection(Sections, 'attachments', AttachmentsSection(Db, Words, BoardId, CardId, Writable, Writable and BoardCanAdmin(Db, S.UserId, BoardId)));
     if BoardAllows(Db, BoardId, 'allowsSubtasks') then
@@ -5142,6 +5190,238 @@ begin
   begin Db.Exec('ROLLBACK;'); Error := 'Could not save field order'; Exit(500); end;
   Error := '';
   Result := 200;
+end;
+
+function UpdateScrumCard(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+var CardId,BoardId,Original,Guard,Scope,Key,Id,OldSprint,NewSprint,FirstRelease,TableName,ColumnName,Constraint:string;
+  Rows,Sprints,Releases:TWLRows; Doc,Changes,Meta,Reply:TJSONObject; Data,Value:TJSONData;
+  ReleaseIds,PastIds,Ids,OldReleases:TStringList; ScopeCheck:TSelectionScope;
+  Expected,Revision:Int64; I,J,Limit:Integer; Rank:Double;
+
+  function Fail(Status:Integer; const Error,Reason:string):Integer;
+  var Payload:TJSONObject;
+  begin
+    Payload:=TJSONObject.Create(['error',Error,'reason',Reason]);
+    try Answer:=Payload.AsJSON; finally Payload.Free; end;
+    Result:=Status;
+  end;
+
+  function TextValue(Value:TJSONData; Limit:Integer):Boolean;
+  begin
+    Result:=(Value is TJSONString) and (Length(UTF8Decode(Value.AsString))<=Limit) and (Pos(#0,Value.AsString)=0);
+  end;
+
+  function ValidId(Value:TJSONData):Boolean;
+  begin Result:=TextValue(Value,200) and (Value.AsString<>''); end;
+
+  procedure Remember(List:TStringList; const Id:string);
+  begin if (Id<>'') and (List.IndexOf(Id)<0) then List.Add(Id); end;
+
+  function ReadIds(List:TStringList; Value:TJSONData; Limit:Integer):Boolean;
+  var K:Integer;
+  begin
+    if not (Value is TJSONArray) or (Value.Count>Limit) then Exit(False);
+    for K:=0 to Value.Count-1 do
+    begin
+      if not ValidId(Value.Items[K]) then Exit(False);
+      Remember(List,Value.Items[K].AsString);
+    end;
+    Result:=True;
+  end;
+
+  function JsonIds(List:TStringList):TJSONArray;
+  var Id:string;
+  begin
+    Result:=TJSONArray.Create;
+    for Id in List do Result.Add(Id);
+  end;
+
+  function RecordState(const Id:string; const Records:TWLRows; out State:string):Boolean;
+  var Row:TWLRow;
+  begin
+    for Row in Records do
+      if Row[0]=Id then begin State:=Row[2]; Exit(True); end;
+    State:='';
+    Result:=False;
+  end;
+
+  procedure GuardReference(const Collection,NativeTable,Id:string; RequireOpen:Boolean);
+  var TableName,ColumnName:string;
+  begin
+    TableName:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
+    if TableName='' then begin Guard:=Guard+' AND 0'; Exit; end;
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
+      QuotedStr(Id)+' AND json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId);
+    if RequireOpen then Guard:=Guard+' AND json_extract('+ColumnName+',''$.state'') IN (''planned'',''active'')';
+    Guard:=Guard+')';
+  end;
+
+  procedure GuardReferences(const Collection,NativeTable:string; References:TStringList);
+  var TableName,ColumnName,Id,SqlIds:string;
+  begin
+    if References.Count=0 then Exit;
+    TableName:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
+    if TableName='' then begin Guard:=Guard+' AND 0'; Exit; end;
+    SqlIds:='';
+    for Id in References do
+    begin
+      if SqlIds<>'' then SqlIds:=SqlIds+',';
+      SqlIds:=SqlIds+QuotedStr(Id);
+    end;
+    Guard:=Guard+' AND (SELECT count(DISTINCT json_extract('+ColumnName+',''$._id'')) FROM '+TableName+
+      ' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId)+
+      ' AND json_extract('+ColumnName+',''$._id'') IN ('+SqlIds+'))='+IntToStr(References.Count);
+  end;
+
+  function Invalid(const Reason:string):Integer;
+  begin Result:=Fail(400,'invalid-scrum',Reason); end;
+
+begin
+  if (Args.Count<3) or (Args.Count>4) or not ValidId(Args.Items[0]) or not ValidId(Args.Items[1]) or
+    not (Args.Items[2] is TJSONObject) then Exit(Fail(400,'Match.Error','Expected board, card and Scrum metadata'));
+  Expected:=-1;
+  if (Args.Count=4) and (Args.Items[3].JSONType<>jtNull) then
+    if not (Args.Items[3] is TJSONNumber) or not TryStrToInt64(Args.Items[3].AsJSON,Expected) or (Expected<0) then
+      Exit(Fail(400,'Match.Error','Expected a nonnegative revision'));
+  BoardId:=Args.Strings[0]; CardId:=Args.Strings[1]; Changes:=Args.Objects[2];
+  // Match the card-write role, including assigned-only writers on their own cards.
+  Guard:='EXISTS(SELECT 1 FROM users u,boards b WHERE u.id='+QuotedStr(UserId)+
+    ' AND u.loginDisabled=0 AND b.id='+QuotedStr(BoardId)+' AND b.archived=0 AND (u.isAdmin=1 OR '+
+    ' EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id AND m.userId=u.id AND m.isActive=1 '+
+    ' AND COALESCE(m.isReadOnly,0)=0 AND COALESCE(m.isCommentOnly,0)=0 AND COALESCE(m.isReadAssignedOnly,0)=0'+
+    ' AND COALESCE(m.isCommentAssignedOnly,0)=0 AND COALESCE(m.isWorker,0)=0 AND (COALESCE(m.isNormalAssignedOnly,0)=0 OR '+
+    ' EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId='+QuotedStr(CardId)+' AND a.userId=u.id)))))';
+  ScopeCheck:=TSelectionScope.Create(Db);
+  try
+    Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL AND '+
+      ScopeCheck.StringField('cards','id')+' AND '+ScopeCheck.StringField('cards','boardId');
+  finally ScopeCheck.Free; end;
+  Rows:=Db.Query('SELECT extra_json FROM cards WHERE '+Scope+' AND '+Guard);
+  if Length(Rows)<>1 then Exit(Fail(403,'not-authorized','Card write access required'));
+  Original:=Rows[0][0];
+  for Key in ['scrumImportPending','scrumHistoryPending'] do
+  begin
+    TableName:=ScrumRecordTable(Db,Key,'',ColumnName);
+    if TableName='' then Continue;
+    Constraint:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId)+')';
+    if Length(Db.Query('SELECT 1 WHERE '+Constraint))<>1 then
+      Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
+    Guard:=Guard+' AND '+Constraint;
+  end;
+  Doc:=nil; Meta:=nil;
+  ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
+  PastIds:=TStringList.Create; PastIds.CaseSensitive:=True;
+  Ids:=TStringList.Create; Ids.CaseSensitive:=True;
+  OldReleases:=TStringList.Create; OldReleases.CaseSensitive:=True;
+  try
+    Doc:=ExactObject(Original);
+    Revision:=0;
+    Data:=Doc.Find('scrumRevision');
+    if (Data<>nil) and (not (Data is TJSONNumber) or not TryStrToInt64(Data.AsJSON,Revision) or
+      (Revision<0) or (Revision>=High(LongInt))) then Exit(Invalid('Invalid Scrum revision'));
+    if (Expected>=0) and (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum data changed'));
+    Data:=Doc.Find('scrum');
+    if Data is TJSONObject then Meta:=TJSONObject(Data.Clone) else Meta:=TJSONObject.Create;
+    OldSprint:=Meta.Get('sprintId','');
+    Remember(OldReleases,Meta.Get('releaseId',''));
+    Data:=Meta.Find('releaseIds');
+    if (Data<>nil) and not ReadIds(OldReleases,Data,1000) then Exit(Invalid('Invalid release references'));
+    Data:=Meta.Find('pastSprintIds');
+    if (Data<>nil) and not ReadIds(PastIds,Data,1000) then Exit(Invalid('Invalid historical sprint membership'));
+    for I:=0 to Changes.Count-1 do
+    begin
+      Key:=Changes.Names[I]; Value:=Changes.Items[I];
+      case Key of
+        'sprintId','releaseId':
+          if (Value.JSONType<>jtNull) and not ValidId(Value) then Exit(Invalid('Invalid planning reference'));
+        'releaseIds':
+          begin
+            if not ReadIds(ReleaseIds,Value,1000) or (ReleaseIds.Count>100) then Exit(Invalid('Invalid release references'));
+            Continue;
+          end;
+        'pastSprintIds':
+          begin
+            if not ReadIds(Ids,Value,1000) or (Ids.Count<>PastIds.Count) then Exit(Invalid('Historical sprint membership is read-only'));
+            for J:=0 to Ids.Count-1 do
+              if Ids[J]<>PastIds[J] then Exit(Invalid('Historical sprint membership is read-only'));
+            Continue;
+          end;
+        'issueType','acceptanceCriteria':
+          begin
+            if Key='issueType' then Limit:=100 else Limit:=10000;
+            if not TextValue(Value,Limit) then Exit(Invalid('Invalid Scrum text'));
+          end;
+        'backlogRank':
+          if Value.JSONType<>jtNull then
+          begin
+            if not (Value is TJSONNumber) then Exit(Invalid('Invalid backlog rank'));
+            Rank:=Value.AsFloat;
+            if IsNan(Rank) or IsInfinite(Rank) or (Rank<0) or (Rank>1e12) then Exit(Invalid('Invalid backlog rank'));
+          end;
+        else Exit(Invalid('Unknown Scrum card field'));
+      end;
+      Meta.Delete(Key); Meta.Add(Key,Value.Clone);
+    end;
+    Value:=Changes.Find('releaseId');
+    if (Value<>nil) or (Changes.Find('releaseIds')<>nil) then
+    begin
+      if (Changes.Find('releaseIds')=nil) and (Value is TJSONString) then
+      begin
+        Remember(ReleaseIds,Value.AsString);
+        for I:=1 to OldReleases.Count-1 do Remember(ReleaseIds,OldReleases[I]);
+      end;
+      FirstRelease:='';
+      if ReleaseIds.Count>0 then FirstRelease:=ReleaseIds[0];
+      if (Value<>nil) and (Changes.Find('releaseIds')<>nil) and
+        (((Value.JSONType=jtNull) and (FirstRelease<>'')) or
+         ((Value.JSONType<>jtNull) and (Value.AsString<>FirstRelease))) then Exit(Invalid('releaseId must be the first release'));
+      Meta.Delete('releaseId'); Meta.Delete('releaseIds');
+      if FirstRelease='' then Meta.Add('releaseId',TJSONNull.Create) else Meta.Add('releaseId',FirstRelease);
+      Meta.Add('releaseIds',JsonIds(ReleaseIds));
+    end
+    else
+    begin
+      ReleaseIds.Assign(OldReleases);
+    end;
+    Sprints:=ScrumRecordNames(Db,BoardId,'scrumSprints','_wl_scrum_sprints');
+    Releases:=ScrumRecordNames(Db,BoardId,'scrumReleases','_wl_scrum_releases');
+    NewSprint:=Meta.Get('sprintId','');
+    if NewSprint<>'' then
+    begin
+      if not RecordState(NewSprint,Sprints,Id) then Exit(Invalid('Select a sprint on this board'));
+      if (OldSprint<>NewSprint) and (Id<>'planned') and (Id<>'active') then
+        Exit(Invalid('Cannot assign work to a finished sprint'));
+      GuardReference('scrumSprints','_wl_scrum_sprints',NewSprint,OldSprint<>NewSprint);
+    end;
+    if (OldSprint<>'') and (NewSprint<>OldSprint) then
+    begin
+      Remember(PastIds,OldSprint);
+      Meta.Delete('pastSprintIds'); Meta.Add('pastSprintIds',JsonIds(PastIds));
+    end;
+    if PastIds.Count>1000 then Exit(Invalid('Too many historical sprint references'));
+    for Id in PastIds do
+    begin
+      if not RecordState(Id,Sprints,Key) then Exit(Invalid('Select a sprint on this board'));
+
+    end;
+    for Id in ReleaseIds do
+    begin
+      if not RecordState(Id,Releases,Key) then Exit(Invalid('Select a release on this board'));
+
+    end;
+
+    GuardReferences('scrumSprints','_wl_scrum_sprints',PastIds);
+    GuardReferences('scrumReleases','_wl_scrum_releases',ReleaseIds);
+    Inc(Revision);
+    Scope:=Scope+' AND extra_json='+QuotedStr(Original)+' AND '+Guard;
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+      ') THEN 1 ELSE json(''Scrum data changed'') END; UPDATE cards SET extra_json=json_set(extra_json,'+
+      '''$.scrum'',json('+QuotedStr(Meta.AsJSON)+'),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+'; COMMIT;') then
+    begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
+    Reply:=TJSONObject.Create(['_id',CardId,'scrum',Meta.Clone,'scrumRevision',Revision]);
+    try Answer:='{"result":'+Reply.AsJSON+'}'; finally Reply.Free; end;
+    Result:=200;
+  finally OldReleases.Free; Ids.Free; PastIds.Free; ReleaseIds.Free; Meta.Free; Doc.Free; end;
 end;
 
 function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
@@ -6590,14 +6870,15 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
-  if Name='scrum.configure' then
+  if (Name='scrum.configure') or (Name='scrum.updateCard') then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except end;
       if not (Args is TJSONArray) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
-      Code:=ConfigureScrum(T.Db,S.UserId,TJSONArray(Args),Error);
+      if Name='scrum.configure' then Code:=ConfigureScrum(T.Db,S.UserId,TJSONArray(Args),Error)
+      else Code:=UpdateScrumCard(T.Db,S.UserId,TJSONArray(Args),Error);
       if Code=200 then AnnounceToAll;
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free; end;

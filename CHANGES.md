@@ -805,6 +805,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Edit visible Scrum fields on a card, including sprint, releases, work
+  item type, acceptance criteria and backlog rank. Sprint moves retain
+  prior sprint membership. Shared Chromium coverage checks saving through
+  the card editor and rejecting stale revisions.
+
 - Display Scrum values on cards and minicards according to each side's
   Card Settings. Sprint and release references show their names on the
   current board, and minicards have the work item type badge. Chromium
