@@ -18,6 +18,7 @@ function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
 function TickTickBoard(Board:TJSONObject):string;
+function TasksOrgBoard(Board:TJSONObject):string;
 function ObsidianBoard(Board:TJSONObject):string;
 function NotionBoard(Board:TJSONObject):string;
 
@@ -172,6 +173,153 @@ begin
     Lines.Add(Line);
 end;
 
+function TasksOrgBoard(Board:TJSONObject):string;
+var Backup,Data,Task,Card,Entry,Parent,Tag:TJSONObject;
+  Tasks,Calendars,Tags,Cards,Comments,Items,Rows,Ids,Values:TJSONArray;
+  Lists,Labels,CardLists,TagNames:TStringList;
+  Account,CardId,ListId,Calendar,RemoteId,ParentId,Name,Text:string;
+  I,J:Integer;
+  NowMs,Created,Completed:Int64;
+
+  function ExportId(const Kind,Value:string):string;
+  var UnitValue:WideChar;
+  begin
+    Result:='wekan-'+Kind+'-';
+    for UnitValue in UTF8Decode(Value) do
+      if (UnitValue<=#127) and (Char(UnitValue) in ['A'..'Z','a'..'z','0'..'9','_','-']) then
+        Result:=Result+Char(UnitValue)
+      else Result:=Result+'_';
+  end;
+
+  function Millis(const DateText:string; AllDay:Boolean=False):Int64;
+  const DayMs=86400000;
+  var At:TDateTime; TimeMs:Int64;
+  begin
+    Result:=0;
+    if not TryISO8601ToDate(DateText,At,True) then Exit;
+    Result:=DateTimeToUnix(At,True)*1000+MilliSecondOf(At);
+    if Result<=0 then Exit(0);
+    if not AllDay then Exit;
+    TimeMs:=Result mod DayMs;
+    if (TimeMs=0) or (TimeMs=DayMs div 2) then
+      Result:=Result-TimeMs+DayMs div 2
+    else Result:=Result-Result mod 60000+1000;
+  end;
+
+  procedure AddDate(const Source,Target:string; AllDay:Boolean);
+  var Value:Int64;
+  begin
+    Value:=Millis(Card.Get(Source,''),AllDay);
+    if Value>0 then Task.Add(Target,Value);
+  end;
+
+  function AddTask(const Id,ParentId,Title:string; Completion:Int64):TJSONObject;
+  var Link,TaskData:TJSONObject;
+  begin
+    TaskData:=TJSONObject.Create(['remoteId',Id,'title',Title,'creationDate',Created,'modificationDate',NowMs]);
+    if Completion>0 then TaskData.Add('completionDate',Completion);
+    Link:=TJSONObject.Create(['calendar',Calendar,'remoteId',Id,'object',Id+'.ics']);
+    if ParentId<>'' then Link.Add('remoteParent',ParentId);
+    Result:=TJSONObject.Create(['task',TaskData,'caldavTasks',TJSONArray.Create([Link])]);
+    Tasks.Add(Result);
+  end;
+
+var Timing:Double; CommentTime:Int64;
+begin
+  NowMs:=DateTimeToUnix(Now,False)*1000;
+  Account:=ExportId('board',Board.Get('_id','export'));
+  Backup:=TJSONObject.Create(['version',151300,'timestamp',NowMs]);
+  Data:=TJSONObject.Create;
+  Backup.Add('data',Data);
+  Tasks:=TJSONArray.Create; Data.Add('tasks',Tasks);
+  Calendars:=TJSONArray.Create; Data.Add('caldavCalendars',Calendars);
+  Tags:=TJSONArray.Create; Data.Add('tags',Tags);
+  Data.Add('caldavAccounts',TJSONArray.Create([
+    TJSONObject.Create(['uuid',Account,'name',Board.Get('title','WeKan board'),'accountType',2])]));
+  for Name in ['places','filters','taskListMetadata','taskAttachments'] do Data.Add(Name,TJSONArray.Create);
+  for Name in ['intPrefs','longPrefs','stringPrefs','boolPrefs','setPrefs'] do Data.Add(Name,TJSONObject.Create);
+  Lists:=TStringList.Create; Labels:=TStringList.Create;
+  CardLists:=TStringList.Create; TagNames:=TStringList.Create;
+  try
+    Lists.CaseSensitive:=True; Labels.CaseSensitive:=True;
+    CardLists.CaseSensitive:=True; TagNames.CaseSensitive:=True;
+    IndexNames(Lists,Board.Arrays['lists'],'title');
+    IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
+    for I:=0 to Lists.Count-1 do
+      Calendars.Add(TJSONObject.Create(['account',Account,'uuid',ExportId('list',Lists.Names[I]),
+        'name',Lists.ValueFromIndex[I],'order',I]));
+    Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; ListId:=Card.Get('listId','');
+      if not Card.Get('archived',False) and (Lists.IndexOfName(ListId)>=0) then
+        CardLists.Values[Card.Get('_id','')]:=ListId;
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; CardId:=Card.Get('_id',''); ListId:=CardLists.Values[CardId];
+      if ListId='' then Continue;
+      Calendar:=ExportId('list',ListId);
+      RemoteId:=ExportId('card',CardId);
+      ParentId:=Card.Get('parentId','');
+      if (ParentId<>'') and (CardLists.Values[ParentId]=ListId) then ParentId:=ExportId('card',ParentId)
+      else ParentId:='';
+      Created:=Millis(Card.Get('createdAt',''));
+      if Created=0 then Created:=NowMs;
+      Completed:=Millis(Card.Get('endAt',''));
+      Name:=Trim(Card.Get('title',''));
+      Entry:=AddTask(RemoteId,ParentId,IfThen(Name='','Untitled',Name),Completed);
+      Task:=Entry.Objects['task'];
+      AddDate('dueAt','dueDate',True);
+      AddDate('startAt','hideUntil',True);
+      Text:=Card.Get('description','');
+      if Text<>'' then Task.Add('notes',Text);
+      Timing:=Card.Get('spentTime',0.0);
+      if Timing>0 then Task.Add('elapsedSeconds',Round(Timing*3600));
+      Rows:=TJSONArray.Create; Entry.Add('tags',Rows);
+      Ids:=Card.Get('labelIds',TJSONArray(nil));
+      if Ids<>nil then for J:=0 to Ids.Count-1 do
+      begin
+        Name:=Trim(Labels.Values[Ids.Strings[J]]);
+        if Name='' then Continue;
+        Text:=ExportId('tag',Name);
+        Tag:=TJSONObject.Create(['name',Name,'tagUid',Text]);
+        Rows.Add(Tag);
+        if TagNames.IndexOf(Name)>=0 then Continue;
+        TagNames.Add(Name);
+        Tags.Add(TJSONObject.Create(['name',Name,'remoteId',Text]));
+      end;
+      if Rows.Count=0 then Entry.Delete('tags');
+      Values:=TJSONArray.Create; Entry.Add('comments',Values);
+      for J:=0 to Comments.Count-1 do
+      begin
+        Parent:=Comments.Objects[J]; Text:=Parent.Get('text','');
+        if (Parent.Get('cardId','')<>CardId) or (Trim(Text)='') then Continue;
+        CommentTime:=Millis(Parent.Get('createdAt',''));
+        if CommentTime=0 then CommentTime:=NowMs;
+        Values.Add(TJSONObject.Create(['remoteId',ExportId('comment',CardId+'-'+IntToStr(Values.Count)),
+          'message',Text,'created',CommentTime]));
+      end;
+      if Values.Count=0 then Entry.Delete('comments');
+      for J:=0 to Items.Count-1 do
+      begin
+        Parent:=Items.Objects[J]; Name:=Trim(Parent.Get('title',''));
+        if (Parent.Get('cardId','')<>CardId) or (Name='') then Continue;
+        CommentTime:=0;
+        if Parent.Get('isFinished',False) then
+        begin
+          CommentTime:=Completed;
+          if CommentTime=0 then CommentTime:=NowMs;
+        end;
+        AddTask(ExportId('item',Parent.Get('_id','')),RemoteId,Name,CommentTime);
+      end;
+    end;
+    Result:=Backup.FormatJSON([],2);
+  finally
+    TagNames.Free; CardLists.Free; Labels.Free; Lists.Free; Backup.Free;
+  end;
+end;
+
 function ObsidianBoard(Board:TJSONObject):string;
 var Lines,Body,Names:TStringList; Space:TRegExpr;
   Lists,Cards,Labels,Ids,Items:TJSONArray;
@@ -194,7 +342,7 @@ begin
   try
     Lines.LineBreak:=#10;
     Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
-    Labels:=Board.Arrays['labels']; Items:=Board.Arrays['checklistItems'];
+    Labels:=Board.Get('labels',TJSONArray(nil)); Items:=Board.Arrays['checklistItems'];
     IndexNames(Names,Labels,'name');
     Lines.Add('---'); Lines.Add(''); Lines.Add('kanban-plugin: board');
     Lines.Add(''); Lines.Add('---'); Lines.Add('');

@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export boards as Tasks.org backup JSON with lists, tasks, subtasks,
+  checklist entries, tags, comments and dates. The shared Chromium audit
+  verifies the menu download and field selection.
+- Allow Obsidian Kanban exports with labels deselected.
+
 - Export board lists as a Wrike workflow JSON file from the board menu.
   The export uses completion rules to assign status groups. Chromium checks
   the menu download and access control for private boards.
