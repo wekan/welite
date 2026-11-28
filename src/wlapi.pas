@@ -4048,6 +4048,12 @@ begin
     end;
     RemoveCardFields('people', ['members','assignees','requesters','assigners','requestedBy','assignedBy']);
     if FilterCreationDate then RemoveCardFields('dates', ['createdAt']);
+    if FilterCreationDate and (Selected.IndexOf('dates')<0) then
+      for Key in ['checklists','checklistItems'] do
+      begin
+        Rows:=CheckedArray(Key);
+        for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('dueAt');
+      end;
     RemoveCardFields('dates', ['modifiedAt','dateLastActivity','receivedAt','startAt','dueAt','endAt',
       'dueComplete','spentTime','isOvertime','isOverTime','recurrenceInterval']);
     RemoveCardFields('voting', ['vote']);

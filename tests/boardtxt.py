@@ -116,7 +116,9 @@ def run(request,database,administrator,member,base):
         con.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('txtcheck','txtcard','boardtxt','Export checklist',0,'now','now')")
         con.execute("INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,modifiedAt,assigneeId) "
                     "VALUES('txtitem','txtcheck','txtcard','boardtxt','Assigned step',0,'now',?)", (author,))
-    for fields in ('description', 'subtasks', 'dates', 'people,checklists', 'checklists'):
+        con.execute("UPDATE checklists SET dueAt='2026-10-10T00:00:00.000Z' WHERE id='txtcheck'")
+        con.execute("UPDATE checklist_items SET dueAt='2026-10-11T00:00:00.000Z' WHERE id='txtitem'")
+    for fields in ('description', 'subtasks', 'dates,checklists', 'people,checklists', 'checklists'):
         options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
         status, _, json_body = request('GET', '/api/boards/boardtxt/export?' + options)
         assert status == 200, json_body
@@ -141,12 +143,18 @@ def run(request,database,administrator,member,base):
             if 'checklists' in fields.split(','):
                 item, = document['checklistItems']
                 assert item['title'] == 'Assigned step'
+                checklist, = document['checklists']
+                if 'dates' in fields.split(','):
+                    assert checklist['dueAt'] == '2026-10-10T00:00:00.000Z'
+                    assert item['dueAt'] == '2026-10-11T00:00:00.000Z'
+                else:
+                    assert 'dueAt' not in checklist and 'dueAt' not in item
                 if 'people' in fields.split(','):
                     assert item['assigneeId'] == author
                 else:
                     assert 'assigneeId' not in item
             date_fields = {'createdAt', 'modifiedAt', 'dateLastActivity'}
-            if fields == 'dates':
+            if 'dates' in fields.split(','):
                 assert all(child[key] == '2024-01-01T00:00:00.000Z' for key in date_fields)
             else:
                 assert not date_fields.intersection(child)
