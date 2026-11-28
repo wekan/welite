@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Teamwork.com task workbooks from All Boards with task lists,
+  nested subtasks, selected descriptions, assignees, dates and tags.
+
 - Export Wrike task workbooks from All Boards, including workflow status,
   swimlane folders, task hierarchy, assignees and dates.
 

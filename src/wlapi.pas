@@ -76,13 +76,14 @@ type
   end;
 
 const
-  BoardArchiveFormats:array[0..6] of TBoardTextExportFormat=(
+  BoardArchiveFormats:array[0..7] of TBoardTextExportFormat=(
     (Key:'wekan'; Caption:'WeKan JSON'; Extension:'json'; MediaType:'application/json'),
     (Key:'csv'; Caption:'CSV (,)'; Extension:'csv'; MediaType:'text/csv'),
     (Key:'scsv'; Caption:'CSV (;)'; Extension:'csv'; MediaType:'text/csv'),
     (Key:'tsv'; Caption:'TSV'; Extension:'tsv'; MediaType:'text/tab-separated-values'),
     (Key:'planner'; Caption:'Microsoft Planner'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'wrike'; Caption:'Wrike'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+    (Key:'teamwork'; Caption:'Teamwork.com'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'vikunja'; Caption:'Vikunja'; Extension:'zip'; MediaType:'application/zip'));
   BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
@@ -3350,13 +3351,14 @@ begin
         try
           EntryStream:=nil;
           case Format of
-            'planner','wrike':
+            'planner','wrike','teamwork':
               begin
                 EntryStream:=TMemoryStream.Create;
                 Files.Add(EntryStream);
                 if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
                 FilterBoardExportFields(Payload,Fields,True,False,True);
                 if Format='planner' then WritePlannerDocument(EntryStream,Payload)
+                else if Format='teamwork' then WriteTeamworkDocument(EntryStream,Payload)
                 else
                 begin
                   Workflow:=GetJSON(ExportWrikeWorkflow(T.Db,BoardId));

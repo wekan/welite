@@ -6,6 +6,7 @@ uses Classes, Types, fpjson;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
 procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil);
+procedure WriteTeamworkDocument(Output:TStream; Board:TJSONObject);
 procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
@@ -1213,6 +1214,106 @@ begin
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,'Tasks');
   finally
     People.Free; LaneNames.Free; StatusGroups.Free; Users.Free; Lists.Free; Keys.Free; Report.Free;
+  end;
+end;
+
+procedure WriteTeamworkDocument(Output:TStream; Board:TJSONObject);
+var Report,Cards:TJSONArray; Rows,Lists,Users,Labels,Children:TFPHashObjectList;
+  Roots:TFPList; Seen:TStringList;
+  I:Integer; Card,Parent:TJSONObject; Key,Sheet:string;
+
+  function Lookup(Index:TFPHashObjectList; const Id,Field:string):string;
+  var Row:TJSONObject;
+  begin
+    if Index.Find(Id)=nil then Exit('');
+    Row:=TJSONObject(TFPList(Index.Find(Id))[0]);
+    Result:='';
+    if Row<>nil then Result:=Row.Get(Field,'');
+  end;
+
+  function Day(Item:TJSONObject; const Field:string):string;
+  var At:TDateTime;
+  begin
+    Result:='';
+    if TryISO8601ToDate(Item.Get(Field,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+  end;
+
+  function ListTitle(Item:TJSONObject):string;
+  begin
+    Result:=Lookup(Lists,Item.Get('listId',''),'title');
+    if Result='' then Result:='Tasks';
+  end;
+
+  procedure Append(var Text:string; const Value:string);
+  begin
+    if Value='' then Exit;
+    if Text<>'' then Text:=Text+', ';
+    Text:=Text+Value;
+  end;
+
+  procedure WriteTask(Item:TJSONObject; Depth:Integer);
+  var Id,Title,People,Tags,Field,Name:string; Values:TJSONArray; N:Integer; Nested:TFPList;
+  begin
+    Id:=Item.Get('_id','');
+    if Seen.IndexOf(Id)>=0 then Exit;
+    Seen.Add(Id);
+    Title:=Trim(Item.Get('title',''));
+    while (Title<>'') and (Title[1] in ['-','#','>',' ']) do Delete(Title,1,1);
+    if Title='' then Title:='Untitled';
+    People:=''; Tags:='';
+    for Field in ['assignees','members'] do
+    begin
+      Values:=Item.Get(Field,TJSONArray(nil));
+      if Values=nil then Continue;
+      for N:=0 to Values.Count-1 do Append(People,Lookup(Users,Values.Strings[N],'username'));
+    end;
+    Values:=Item.Get('labelIds',TJSONArray(nil));
+    if Values<>nil then for N:=0 to Values.Count-1 do
+    begin
+      Name:=Trim(StringReplace(Lookup(Labels,Values.Strings[N],'name'),',',' ',[rfReplaceAll]));
+      Append(Tags,Name);
+    end;
+    Report.Add(TJSONArray.Create([ListTitle(Item),StringOfChar('-',Depth)+Title,Item.Get('description',''),People,
+      Day(Item,'startAt'),Day(Item,'dueAt'),'','',Tags,
+      IfThen(Item.Get('dueComplete',False) or (Item.Get('endAt','')<>''),'Complete','Active')]));
+    Nested:=TFPList(Children.Find(Id));
+    if Nested<>nil then for N:=0 to Nested.Count-1 do WriteTask(TJSONObject(Nested[N]),Depth+1);
+  end;
+
+begin
+  Report:=TJSONArray.Create; Seen:=TStringList.Create; Roots:=TFPList.Create;
+  Rows:=TFPHashObjectList.Create(False); Children:=TFPHashObjectList.Create(True);
+  Lists:=GroupRows(Board,'lists','_id'); Users:=GroupRows(Board,'users','_id');
+  if Board.Find('labels')<>nil then Labels:=GroupRows(Board,'labels','_id')
+  else Labels:=TFPHashObjectList.Create(True);
+  try
+    Seen.CaseSensitive:=True;
+    Cards:=Board.Arrays['cards'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) or (Card.Get('deletedAt','')<>'') or (Card.Get('linkedId','')<>'') then Continue;
+      Rows.Add(Card.Get('_id',''),Card);
+    end;
+    for I:=0 to Rows.Count-1 do
+    begin
+      Card:=TJSONObject(Rows.Items[I]); Key:=Card.Get('parentId','');
+      Parent:=TJSONObject(Rows.Find(Key));
+      if (Parent=nil) or (Parent=Card) or (ListTitle(Parent)<>ListTitle(Card)) then Roots.Add(Card)
+      else GroupEntry(Children,Key,Card);
+    end;
+    Report.Add(TJSONArray.Create(['Tasklist','Task','Description','Assign to','Start date','Due date',
+      'Priority','Estimated time','Tags','Status']));
+    for I:=0 to Roots.Count-1 do WriteTask(TJSONObject(Roots[I]),0);
+    for I:=0 to Rows.Count-1 do WriteTask(TJSONObject(Rows.Items[I]),0);
+    Sheet:=Board.Get('title','');
+    for I:=1 to Length(Sheet) do if Sheet[I] in ['\','/','?','*','[',']',':'] then Sheet[I]:=' ';
+    Sheet:=Trim(Sheet);
+    if Sheet='' then Sheet:='Tasks';
+    Sheet:=UTF8Encode(Copy(UTF8Decode(Sheet),1,31));
+    WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,XmlText(Sheet));
+  finally
+    Labels.Free; Users.Free; Lists.Free; Children.Free; Rows.Free; Roots.Free; Seen.Free; Report.Free;
   end;
 end;
 
