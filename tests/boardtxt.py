@@ -375,6 +375,22 @@ def run(request,database,administrator,member,base):
         status=dict(name='In progress', statusCategory=dict(key='done')))))
     status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(jira).encode())
     assert status == 400, body
+    jira['issues'].pop()
+    jira['issues'][0]['fields']['customfield_10016'] = 0
+    jira['wekanScrumMapping'] = dict(estimateFieldId='customfield_10016', estimateUnit='hours')
+    jira['schema'] = {'customfield_10016': {'type': 'number'}}
+    for estimate, expected in [(0, 200), ('0', 400), (-1, 400)]:
+        jira['issues'][0]['fields']['customfield_10016'] = estimate
+        status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(jira).encode())
+        assert status == expected, body
+        if status == 200:
+            imported = json.loads(body)['_id']
+            status, _, body = request('GET', '/api/boards/' + imported + '/export/jira?' +
+                                      urlencode(dict(token=administrator, fields='scrum,custom-fields')))
+            assert status == 200, body
+            dump = json.loads(body)
+            assert dump['wekanScrumMapping'] == jira['wekanScrumMapping']
+            assert dump['issues'][0]['fields']['customfield_10016'] == 0
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

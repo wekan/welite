@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve explicitly mapped Jira estimates through import and export.
+  Keep the field ID and unit, retain numeric zero, and reject invalid values.
+
 - Preserve Jira status categories on imported lists and in Scrum exports.
   Reject an import when the same status name has conflicting categories.
 

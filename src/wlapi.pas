@@ -5705,10 +5705,11 @@ begin
 end;
 
 function JiraImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field: TJSONObject;
+var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema:TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields: TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
-  Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle: string;
+  Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
+  EstimateSeen:Boolean;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -5769,6 +5770,39 @@ begin
   Names:=Obj(Source,'names');
   if Source is TJSONObject then Issues:=TJSONObject(Source).Find('issues');
   if not (Issues is TJSONArray) then raise EConvertError.Create('Invalid Jira issue export');
+  EstimateId:=''; EstimateUnit:='points'; EstimateSeen:=False;
+  if Source is TJSONObject then
+  begin
+    Data:=TJSONObject(Source).Find('wekanScrumMapping');
+    if Data<>nil then
+    begin
+      if not (Data is TJSONObject) then raise EConvertError.Create('Invalid Jira estimate field mapping');
+      Mapping:=TJSONObject(Data);
+      for J:=0 to Mapping.Count-1 do
+        if (Mapping.Names[J]<>'estimateFieldId') and (Mapping.Names[J]<>'estimateUnit') then
+          raise EConvertError.Create('Invalid Jira estimate field mapping');
+      Value:=Mapping.Find('estimateFieldId');
+      if not (Value is TJSONString) or not ExecRegExpr('^customfield_[0-9]{1,20}$',Value.AsString) then
+        raise EConvertError.Create('Invalid Jira estimate field mapping');
+      EstimateId:=Value.AsString;
+      Value:=Mapping.Find('estimateUnit');
+      if Value<>nil then
+      begin
+        if not (Value is TJSONString) or (Length(UTF8Decode(Value.AsString))>80) or
+          (Pos(#0,Value.AsString)>0) or (Trim(Value.AsString)='') then
+          raise EConvertError.Create('Invalid Jira estimate unit');
+        EstimateUnit:=Trim(Value.AsString);
+      end;
+      Part:=Obj(Source,'schema');
+      if (Part<>nil) and (Part.Find(EstimateId)<>nil) then
+      begin
+        EstimateSchema:=Obj(Part,EstimateId);
+        if Str(EstimateSchema,'type')<>'number' then
+          raise EConvertError.Create('Jira estimate field schema must be numeric');
+        EstimateSeen:=True;
+      end;
+    end;
+  end;
   Result:=TJSONObject.Create;
   try
     Board:=TJSONObject.Create; Result.Add('board',Board);
@@ -5780,6 +5814,13 @@ begin
     Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
     Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
     Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
+    if EstimateId<>'' then
+    begin
+      Name:=Str(Names,EstimateId);
+      if Name='' then Name:=EstimateId;
+      Definitions.Add(TJSONObject.Create(['_id',EstimateId,'name',Name,'type','number','sort',0,
+        'settings',TJSONObject.Create(['jiraEstimateFieldId',EstimateId,'jiraEstimateUnit',EstimateUnit])]));
+    end;
     Title:='';
     for I:=0 to Issues.Count-1 do
     begin
@@ -5852,6 +5893,18 @@ begin
       begin
         Key:=JiraFields.Names[J]; Value:=JiraFields.Items[J];
         if not AnsiStartsStr('customfield_',Key) then Continue;
+        if Key=EstimateId then
+        begin
+          EstimateSeen:=True;
+          if Value.JSONType=jtNumber then
+          begin
+            if IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) or (Value.AsFloat<0) or (Value.AsFloat>1e12) then
+              raise EConvertError.Create('Invalid Jira estimate value');
+          end
+          else if Value.JSONType<>jtNull then raise EConvertError.Create('Invalid Jira estimate value');
+          Fields.Add(TJSONObject.Create(['_id',Key,'value',Value.Clone]));
+          Continue;
+        end;
         if Value is TJSONObject then Value:=TJSONObject(Value).Find('value');
         if (Value=nil) or not (Value.JSONType in [jtString,jtNumber,jtBoolean]) then Continue;
         Name:=Str(Names,Key); if Name='' then Name:=Key;
@@ -5889,6 +5942,8 @@ begin
         end;
       end;
     end;
+    if (EstimateId<>'') and not EstimateSeen then
+      raise EConvertError.Create('Jira estimate field is absent from the imported issues');
     if Title='' then Title:='Jira issues';
     Board.Add('title',Title);
   except Result.Free; raise; end;
