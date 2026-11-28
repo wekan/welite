@@ -25,6 +25,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Record REST card label changes from the validated request so a later
   edit cannot replace the saved label snapshot.
 
+- Record whole member and assignee set replacements from REST card updates
+  using the validated request, including cleared sets.
+
 - Record card member changes from HTML5 and REST and assignee changes
   from REST. History shows active board member names and can restore
   earlier member and assignee sets whose users are still active, including
