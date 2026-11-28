@@ -978,6 +978,8 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/burnup/exportExcel', rmGet, @ApiBoardBurnReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumVelocity/exportExcel', rmGet, @ApiScrumVelocityReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumVelocity/exportPDF', rmGet, @ApiScrumVelocityReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumSprint/exportExcel', rmGet, @ApiScrumVelocityReport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/scrumSprint/exportPDF', rmGet, @ApiScrumVelocityReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/time/exportExcel', rmGet, @ApiBoardTimeReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/charts/time/exportPDF', rmGet, @ApiBoardTimeReport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/exportExcel', rmGet, @ApiBoardDocument);

@@ -805,6 +805,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Export a selected closed Scrum sprint as Excel or PDF. Velocity and
+  single-sprint reports read snapshots from native SQLite and shared stores.
+  Reports include planned working days and the estimate and completion
+  settings. Shared Chromium coverage verifies assigned-card scope.
+
 - Close an active Scrum sprint with a final snapshot and report totals.
   Unfinished open cards can roll into another planned sprint, and all
   affected cards retain their previous sprint membership. WeLite commits

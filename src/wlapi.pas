@@ -3923,7 +3923,8 @@ type TTotals = record
   Estimate: Double;
 end;
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, SprintTable, ChunkTable, PendingTable,
-  Scope, Name, Caption, Filename, EstimateField: string; Restricted, AsPdf, Admin: Boolean;
+  Scope, Name, Caption, Filename, EstimateField, SprintId, SprintColumn, ChartName: string;
+  Restricted, AsPdf, Admin, SingleSprint, Shared: Boolean;
   Report, Header, Row, StartRows, CloseRows: TJSONArray; Sprint: TJSONObject; CloseSnap: TJSONData;
   Sprints, Cards: TWLRows; Raw: TWLRow; Totals: array[0..5] of TTotals; I: Integer;
   Visible, StartIds, CloseIds, DoneIds: TStringList; Output: TMemoryStream;
@@ -3942,9 +3943,10 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     Snap := nil;
     if Data is TJSONObject then Snap := TJSONObject(Data);
     SprintId := Sprint.Get('_id','');
-    TimestampSql := '(SELECT json_extract(_ferretdb_sjson,' + QuotedStr('$.'+Key+'.at') +
+    TimestampSql:='';
+    if Shared then TimestampSql := '(SELECT json_extract(_ferretdb_sjson,' + QuotedStr('$.'+Key+'.at') +
       ') FROM '+SprintTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')=' +
-      QuotedStr(SprintId) + ')';
+      QuotedStr(SprintId) + ' AND json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+')';
     Result := ReadScrumSnapshotCards(T.Db, Snap, BoardId, SprintId, Kind, ChunkTable, TimestampSql);
   end;
   function CanCount(const Id: string): Boolean;
@@ -3968,8 +3970,51 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     StartSnap:=Sprint.Find('startSnapshot');
     if StartSnap is TJSONObject then Result:=TJSONObject(StartSnap).Get(Field,'');
   end;
+  function WorkingDayCount:TJSONData;
+  const DayMillis=86400000;
+  var Days,Value:TJSONData; Selected:array[1..7] of Boolean;
+    StartDay,EndDay,Span,Count:Int64; J,Day,PerWeek:Integer;
+    function ReadDay(const Key:string; out Day:Int64):Boolean;
+    var Raw:TJSONData; At:TDateTime; Ms:Int64;
+    begin
+      Raw:=Sprint.Find(Key);
+      if Raw is TJSONNumber then
+      begin
+        if not TryStrToInt64(Raw.AsJSON,Ms) then Exit(False);
+        Day:=Ms div DayMillis;
+        if (Ms<0) and (Ms mod DayMillis<>0) then Dec(Day);
+      end
+      else if (Raw is TJSONString) and TryISO8601ToDate(Raw.AsString,At,True) then
+        Day:=DateTimeToUnix(DateOf(At),True) div 86400
+      else Exit(False);
+      Result:=True;
+    end;
+  begin
+    Result:=nil;
+    Days:=TJSONObject(CloseSnap).Find('workingDays');
+    if (Days=nil) and (Sprint.Find('startSnapshot') is TJSONObject) then Days:=Sprint.Objects['startSnapshot'].Find('workingDays');
+    if not (Days is TJSONArray) or (Days.Count=0) or not ReadDay('plannedStart',StartDay) or
+      not ReadDay('plannedEnd',EndDay) or (EndDay<StartDay) or
+      (Abs(StartDay)>100000000) or (Abs(EndDay)>100000000) then Exit;
+    FillChar(Selected,SizeOf(Selected),0);
+    for J:=0 to Days.Count-1 do
+    begin
+      Value:=Days.Items[J];
+      if not (Value is TJSONNumber) or (Value.AsFloat<1) or (Value.AsFloat>7) or
+        (Value.AsFloat<>Trunc(Value.AsFloat)) then Exit;
+      Selected[Value.AsInteger]:=True;
+    end;
+    PerWeek:=0;
+    for Day:=1 to 7 do if Selected[Day] then Inc(PerWeek);
+    Span:=EndDay-StartDay+1;
+    Count:=(Span div 7)*PerWeek;
+    for J:=0 to (Span mod 7)-1 do
+      if Selected[((StartDay+3+J) mod 7+7) mod 7+1] then Inc(Count);
+    Result:=TJSONIntegerNumber.Create(Count);
+  end;
+
   procedure AddSprint;
-  var J: Integer; Card: TJSONObject; Id: string;
+  var J: Integer; Card: TJSONObject; Id: string; Days:TJSONData;
   begin
     FillChar(Totals,SizeOf(Totals),0);
     StartIds.Clear; CloseIds.Clear; DoneIds.Clear;
@@ -4007,6 +4052,15 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     if AsPdf then
     begin
       Report.Add(TJSONArray.Create([Name,SnapshotField('unit')]));
+      Days:=WorkingDayCount;
+      if Days<>nil then
+      begin
+        try Report.Add(TJSONArray.Create([Words.Text('scrum-working-days','Planned working days'),Days.AsString]));
+        finally Days.Free; end;
+      end;
+      Report.Add(TJSONArray.Create([Words.Text('scrum-estimate-source','Estimate source'),SnapshotField('estimateSource')]));
+      Report.Add(TJSONArray.Create(['Custom field',EstimateField]));
+      Report.Add(TJSONArray.Create([Words.Text('scrum-completion-policy','Completion policy'),SnapshotField('completionPolicy')]));
       for J:=0 to High(Totals) do
       begin
         Caption:=Words.Text('scrum-'+Groups[J],Groups[J]);
@@ -4018,6 +4072,14 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     Row:=TJSONArray.Create([Name,SnapshotField('unit')]);
     for J:=0 to High(Totals) do
     begin
+      if J=High(Totals) then
+      begin
+        Days:=WorkingDayCount;
+        if Days=nil then Row.Add('') else Row.Add(Days);
+        Row.Add(SnapshotField('estimateSource'));
+        Row.Add(EstimateField);
+        Row.Add(SnapshotField('completionPolicy'));
+      end;
       Row.Add(Totals[J].Count); Row.Add(Totals[J].Estimate); Row.Add(Totals[J].Unknown);
     end;
     Report.Add(Row);
@@ -4026,12 +4088,33 @@ begin
   if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
   Restricted:=AssignedOnlyMember(T.Db,UserId,BoardId);
   AsPdf:=AnsiEndsStr('/exportPDF',aRequest.PathInfo);
+  SingleSprint:=Pos('/charts/scrumSprint/',aRequest.PathInfo)>0;
+  if SingleSprint then ChartName:='scrumSprint' else ChartName:='scrumVelocity';
+  SprintId:=aRequest.QueryFields.Values['sprintId'];
+  if SingleSprint and ((SprintId='') or (Length(UTF8Decode(SprintId))>200) or (Pos(#0,SprintId)>0)) then
+  begin SendError(aResponse,400,'Sprint not found on this board'); Exit; end;
   Admin:=Length(T.Db.Query('SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+
     ' AND userId='+QuotedStr(UserId)+' AND isActive=1 AND isAdmin=1'))=1;
   if not Admin and (Length(T.Db.Query('SELECT 1 FROM custom_fields f JOIN custom_field_boards x ON x.customFieldId=f.id ' +
     'WHERE x.boardId='+QuotedStr(BoardId)+' AND COALESCE(f.adminOnly,1)<>0 LIMIT 1'))>0) then
   begin SendError(aResponse,403,'This export requires board administrator access'); Exit; end;
-  SprintTable:=Collection('scrumSprints');
+  Shared:=IsShared(T.Db);
+  if Shared then
+  begin SprintColumn:='_ferretdb_sjson'; SprintTable:=Collection('scrumSprints'); end
+  else
+  begin
+    SprintColumn:='document'; SprintTable:='';
+    if Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_wl_scrum_sprints'';'))=1 then
+      SprintTable:='_wl_scrum_sprints';
+  end;
+  Scope:='json_extract('+SprintColumn+',''$.boardId'')='+QuotedStr(BoardId);
+  if SingleSprint then
+  begin
+    Scope:=Scope+' AND json_extract('+SprintColumn+',''$._id'')='+QuotedStr(SprintId);
+    if (SprintTable='') or (Length(T.Db.Query('SELECT 1 FROM '+SprintTable+' WHERE '+Scope))<>1) then
+    begin SendError(aResponse,400,'Sprint not found on this board'); Exit; end;
+  end;
+  Scope:=Scope+' AND json_extract('+SprintColumn+',''$.state'')=''closed''';
   ChunkTable:=Collection('scrumSnapshotRows');
   PendingTable:=Collection('scrumImportPending');
   if (PendingTable<>'') and (Length(T.Db.Query('SELECT 1 FROM '+PendingTable+
@@ -4049,9 +4132,8 @@ begin
     DoneIds.Sorted:=True; DoneIds.CaseSensitive:=True;
     if Restricted then
     begin
-      Scope:='SELECT c.id FROM cards c JOIN card_assignees a ON a.cardId=c.id WHERE c.boardId='+QuotedStr(BoardId)+
-        ' AND c.deletedAt IS NULL AND a.userId='+QuotedStr(UserId);
-      Cards:=T.Db.Query(Scope);
+      Cards:=T.Db.Query('SELECT c.id FROM cards c JOIN card_assignees a ON a.cardId=c.id WHERE c.boardId='+QuotedStr(BoardId)+
+        ' AND c.deletedAt IS NULL AND a.userId='+QuotedStr(UserId));
       for Raw in Cards do Visible.Add(Raw[0]);
     end;
     Header:=TJSONArray.Create([Words.Text('scrum-sprint','Sprint'),Words.Text('scrum-estimate-unit','Estimate unit')]);
@@ -4059,7 +4141,14 @@ begin
     for I:=0 to High(Groups) do
     begin
       Caption:=Words.Text('scrum-'+Groups[I],Groups[I]);
-      if I=High(Groups) then Caption:=Words.Text('scrum-completed','Completed')+' / '+Words.Text('scrum-committed','Committed');
+      if I=High(Groups) then
+      begin
+        Header.Add(Words.Text('scrum-working-days','Planned working days'));
+        Header.Add(Words.Text('scrum-estimate-source','Estimate source'));
+        Header.Add('Custom field');
+        Header.Add(Words.Text('scrum-completion-policy','Completion policy'));
+        Caption:=Words.Text('scrum-completed','Completed')+' / '+Words.Text('scrum-committed','Committed');
+      end;
       Header.Add(Caption+': '+Words.Text('cards','Cards'));
       Header.Add(Caption+': '+Words.Text('scrum-estimate','Estimate'));
       Header.Add(Caption+': '+Words.Text('scrum-unknown-estimate','Unknown estimate'));
@@ -4067,13 +4156,12 @@ begin
     try
       if SprintTable<>'' then
       begin
-        Sprints:=T.Db.Query('SELECT json(_ferretdb_sjson) FROM '+SprintTable+' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+
-          QuotedStr(BoardId)+' AND json_extract(_ferretdb_sjson,''$.state'')=''closed'' ORDER BY '+
-          'COALESCE(json_extract(_ferretdb_sjson,''$.closeSnapshot.at.$d''),json_extract(_ferretdb_sjson,''$.closeSnapshot.at'')), '+
-          'json_extract(_ferretdb_sjson,''$._id'');');
+        Sprints:=T.Db.Query('SELECT json('+SprintColumn+') FROM '+SprintTable+' WHERE '+Scope+' ORDER BY '+
+          'COALESCE(json_extract('+SprintColumn+',''$.closeSnapshot.at.$d''),json_extract('+SprintColumn+
+          ',''$.closeSnapshot.at'')), json_extract('+SprintColumn+',''$._id'');');
         for Raw in Sprints do
         begin
-          Sprint:=ExactObject(PlainDocument(Raw[0]));
+          if Shared then Sprint:=ExactObject(PlainDocument(Raw[0])) else Sprint:=ExactObject(Raw[0]);
           try
             CloseSnap:=Sprint.Find('closeSnapshot');
             if not (CloseSnap is TJSONObject) then Continue;
@@ -4087,8 +4175,8 @@ begin
       end;
       WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,AsPdf,Report);
     except SendError(aResponse,409,'Could not export Scrum velocity report'); Exit; end;
-    if AsPdf then begin Filename:='scrumVelocity.pdf'; aResponse.ContentType:='application/pdf'; end
-    else begin Filename:='scrumVelocity.xlsx'; aResponse.ContentType:='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; end;
+    if AsPdf then begin Filename:=ChartName+'.pdf'; aResponse.ContentType:='application/pdf'; end
+    else begin Filename:=ChartName+'.xlsx'; aResponse.ContentType:='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; end;
     aResponse.Code:=200;
     aResponse.SetCustomHeader('Content-Disposition','attachment; filename="'+Filename+'"');
     aResponse.SetCustomHeader('Cache-Control','private, no-store');

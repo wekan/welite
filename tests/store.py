@@ -1,7 +1,9 @@
 """Attachment upload/download/delete retain metadata while using short digest paths."""
 import base64
+import io
 import json
 import sqlite3
+import zipfile
 from paths import stored
 
 def run(request,db,session):
@@ -197,4 +199,14 @@ def run(request,db,session):
     assert transfer['events'][0]['followUpCardIds']==['card'],transfer
     assert transfer['sprints'][0]['startSnapshot']['at']==active['startedAt'],transfer
     assert transfer['sprints'][0]['closeSnapshot']['at']==closed_result['completedAt'],transfer
-    print('PASS: native Scrum sprint start and atomic idempotent close with record export')
+    chart=f'/api/boards/protected/charts/scrumSprint'
+    for route in [f'{chart}/exportExcel?sprintId={sprint["_id"]}',
+                  '/api/boards/protected/charts/scrumVelocity/exportExcel?']:
+        response=request('GET',route+'&token='+session)
+        assert response[0]==200,response
+        with zipfile.ZipFile(io.BytesIO(response[2])) as book:
+            xml=b' '.join(book.read(name) for name in book.namelist() if name.endswith('.xml'))
+        assert b'Updated native sprint' in xml and b'dueComplete' in xml,xml[:1000]
+    response=request('GET',f'{chart}/exportPDF?sprintId={sprint["_id"]}&token={session}')
+    assert response[0]==200 and response[2].startswith(b'%PDF'),response
+    print('PASS: native Scrum sprint start, atomic close, and JSON, Excel and PDF exports')
