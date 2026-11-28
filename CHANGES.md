@@ -808,7 +808,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Restore Scrum card metadata and board settings from a selected History
   row and record the restoration with a link to its source. Shared
   Chromium coverage restores an earlier card backlog rank after a later
-  edit.
+  edit. It also verifies board settings restoration, read-only refusal,
+  and unchanged data when a historical sprint reference is missing.
 
 - Record Scrum card metadata and board settings in History, with before
   and after snapshots. Undo and redo update metadata and the History row
