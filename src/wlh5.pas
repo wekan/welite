@@ -8471,13 +8471,13 @@ begin
   Result := 200;
 end;
 
-function PreviewScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
-var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
+function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,WriteSql,Guard,RecordScope,ReadSql:string;
   FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
-  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared:Boolean;
+  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
 
   function Fail(Code:Integer; const Error,Reason:string):Integer;
   var Body:TJSONObject;
@@ -8485,6 +8485,52 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
     Body:=TJSONObject.Create(['error',Error,'reason',Reason]);
     try Answer:=Body.AsJSON; finally Body.Free; end;
     Result:=Code;
+  end;
+
+  procedure StagePlanningRecord(Source:TJSONObject; const Id:string);
+  const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int"}';
+  var Doc:TJSONObject; V:TJSONData; Field:string; Stamp:TDateTime; NowMs,StartMs,EndMs,Millis:Int64;
+  begin
+    if (Source.Get('state','')<>'planned') or (Source.Find('startSnapshot')<>nil) or
+      (Source.Find('closeSnapshot')<>nil) or (Source.Find('rolloverSprintId')<>nil) then
+      raise EConvertError.Create('Only new planned records can be saved by this import');
+    NowMs:=DateTimeToUnix(Now,False)*1000;
+    StartMs:=Low(Int64); EndMs:=High(Int64);
+    Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'state','planned','name',Trim(Source.Get('name','')),
+      'revision',1,'incarnation',NewId,'createdBy',UserId,'updatedBy',UserId,'createdAt',NowMs,'updatedAt',NowMs]);
+    try
+      for Field in ['goal','notes','capacity','capacityUnit'] do
+      begin
+        V:=Source.Find(Field);
+        if (V=nil) or (V.JSONType=jtNull) then Continue;
+        if Field='capacity' then
+        begin
+          if not (V is TJSONNumber) or IsNan(V.AsFloat) or IsInfinite(V.AsFloat) or
+            (V.AsFloat<0) or (V.AsFloat>1000000000000) then raise EConvertError.Create('Invalid sprint capacity');
+        end
+        else if not (V is TJSONString) or (Length(V.AsString)>10000) or (Pos(#0,V.AsString)>0) then
+          raise EConvertError.Create('Invalid Scrum planning text');
+        Doc.Add(Field,V.Clone);
+      end;
+      for Field in ['plannedStart','plannedEnd'] do
+      begin
+        V:=Source.Find(Field);
+        if (V=nil) or (V.JSONType=jtNull) then Continue;
+        if V is TJSONObject then V:=TJSONObject(V).Find('$date');
+        if not (V is TJSONString) or not TryISO8601ToDate(V.AsString,Stamp,True) then
+          raise EConvertError.Create('Invalid Scrum planning date');
+        Millis:=DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp);
+        if Field='plannedStart' then StartMs:=Millis else EndMs:=Millis;
+        Doc.Add(Field,Millis);
+      end;
+      if StartMs>EndMs then raise EConvertError.Create('Scrum plan ends before it starts');
+      Doc.Add('provenance',ScrumRecordProvenance(Source,SourceBoard));
+      if Shared then WriteSql:=WriteSql+InsertDocSql(Db,Collection,Doc,Hints)
+      else WriteSql:=WriteSql+'CREATE TABLE IF NOT EXISTS '+NativeTable+
+        '(id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); '+
+        'INSERT INTO '+NativeTable+'(id,boardId,document) VALUES('+QuotedStr(Id)+','+
+        QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); ';
+    finally Doc.Free; end;
   end;
 
   procedure AddLoss(const Path,Id,Why:string);
@@ -8697,8 +8743,9 @@ begin
     Exit(Fail(403,'not-authorized','Board administration required'));
   Options:=Args.Objects[2];
   Data:=Options.Find('dryRun');
-  if not (Data is TJSONBoolean) or not Data.AsBoolean then
-    Exit(Fail(501,'scrum-transfer-unavailable','Applying Scrum transfers is unavailable'));
+  if (Data<>nil) and not (Data is TJSONBoolean) then
+    Exit(Fail(400,'Match.Error','Expected a boolean dryRun option'));
+  DryRun:=(Data<>nil) and Data.AsBoolean;
   FileData:=Args.Objects[1];
   Transfer:=FileData;
   SourceBoard:='';
@@ -8712,17 +8759,26 @@ begin
   FormatName:=Transfer.Get('format','');
   if (FormatName<>'wekan-scrum-1') and (FormatName<>'wekan-scrum-2') then
     Exit(Fail(400,'invalid-scrum-transfer','Unsupported Scrum transfer version'));
-  for Key in ['cards','lists','swimlanes','dailyObservations'] do
+  for Key in ['cards','lists','swimlanes','dailyObservations','events'] do
   begin
     Data:=Transfer.Find(Key);
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
     if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
+    if not DryRun and (Data.Count>0) then
+      Exit(Fail(501,'scrum-transfer-unavailable','Saving only sprint and release planning records is supported'));
     if (Key='dailyObservations') and (FormatName='wekan-scrum-1') then
       Exit(Fail(400,'invalid-scrum-transfer','Daily observations require version 2'));
   end;
   Shared:=IsShared(Db);
-  Summary:=TJSONObject.Create(['dryRun',True,'changed',False,'dailyObservations',0,'truncated',False]);
+  WriteSql:='';
+  Guard:='1';
+  if not DryRun then
+  begin
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Guard:=Policy.ScopeAdminExpression(True); finally Policy.Free; end;
+  end;
+  Summary:=TJSONObject.Create(['dryRun',DryRun,'changed',False,'dailyObservations',0,'truncated',False]);
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
   SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create;
@@ -8760,19 +8816,38 @@ begin
           end;
         end;
         case Kind of
-          'sprints': Tbl:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',Col);
-          'releases': Tbl:=ScrumRecordTable(Db,'scrumReleases','_wl_scrum_releases',Col);
-          else Tbl:=ScrumRecordTable(Db,'scrumEvents','_wl_scrum_events',Col);
+          'sprints': begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end;
+          'releases': begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
+          else begin Collection:='scrumEvents'; NativeTable:='_wl_scrum_events'; end;
         end;
+        if not DryRun and Shared and (Incoming.Count>0) and not EnsureSharedCollection(Db,Collection) then
+          Exit(Fail(500,'scrum-transfer-unavailable','Could not open Scrum planning storage'));
+        Tbl:=ScrumRecordTable(Db,Collection,NativeTable,Col);
+        Rows:=nil;
         if Tbl<>'' then
         begin
-          Rows:=Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE json_extract('+Col+
-            ',''$.boardId'')='+QuotedStr(BoardId)+' LIMIT 10001');
+          RecordScope:=Tbl+' WHERE json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId);
+          ReadSql:='SELECT json('+Col+') AS doc FROM '+RecordScope+' ORDER BY json_extract('+Col+',''$._id'')';
+          Rows:=Db.Query(ReadSql+' LIMIT 10001');
           if Length(Rows)>10000 then Exit(Fail(409,'scrum-transfer-limit','Too many destination planning records'));
           for Row in Rows do
           begin
             if Shared then Parsed:=ExactObject(PlainDocument(Row[0])) else Parsed:=ExactObject(Row[0]);
             Existing.Add(Parsed);
+          end;
+        end;
+        if not DryRun and (Incoming.Count>0) then
+        begin
+          if Tbl='' then
+            Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(NativeTable)+')'
+          else
+          begin
+            Group:=TJSONObject.Create;
+            try
+              Created:=TJSONArray.Create; Group.Add('rows',Created);
+              for Row in Rows do Created.Add(Row[0]);
+              Guard:=Guard+' AND (SELECT json_group_array(doc) FROM ('+ReadSql+'))=json('+QuotedStr(Created.AsJSON)+')';
+            finally Group.Free; end;
           end;
         end;
         Decisions:=ResolveScrumRecords(Incoming,Existing,SourceBoard,Kind<>'events');
@@ -8789,6 +8864,9 @@ begin
             if Decision.Action=smaSkip then Continue;
             TargetId:=Decision.TargetId;
             if TargetId='' then TargetId:=NewId;
+            if not DryRun and (Decision.Action=smaCreate) then
+              try StagePlanningRecord(Incoming.Objects[I],TargetId);
+              except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
             RefMap.Add(Incoming.Objects[I].Get('_id',''),TargetId);
             if (Kind='sprints') and (SprintStates.Find(TargetId)=nil) then SprintStates.Add(TargetId,Decision.State);
           end;
@@ -8826,6 +8904,16 @@ begin
     if (Data is TJSONArray) and (Data.Count>0) then
       try PreviewCards(TJSONArray(Data));
       except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
+    if not DryRun and (WriteSql<>'') then
+    begin
+      if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+        ' THEN 1 ELSE json(''Scrum transfer changed'') END; '+WriteSql+'COMMIT;') then
+      begin
+        Db.Exec('ROLLBACK;');
+        Exit(Fail(409,'scrum-conflict','Scrum transfer destination changed'));
+      end;
+      Summary.Booleans['changed']:=True;
+    end;
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
   finally ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
@@ -9281,7 +9369,7 @@ begin
       try Args:=GetJSON(Request.Content); except end;
       if not (Args is TJSONArray) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
-      Code:=PreviewScrumTransfer(T.Db,S.UserId,TJSONArray(Args),Error);
+      Code:=ImportScrumTransfer(T.Db,S.UserId,TJSONArray(Args),Error);
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free; end;
     Exit;
