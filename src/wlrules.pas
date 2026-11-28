@@ -3361,7 +3361,8 @@ end;
 
 function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string):Boolean;
 const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
-  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","provenance":{"sourceTimestamp":"date"}}';
+  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date",'+
+  '"startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
 var Before,After,Put,Expected,Current,Flags:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
@@ -3387,12 +3388,60 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
   end;
 
   function NormalizePlanning(Doc:TJSONObject):Boolean;
-  var Provenance:TJSONData;
+  var Provenance,Snapshot:TJSONData;
   begin
     StripScrumPlanningRuntime(Doc);
-    if not NormalizeDates(Doc,['createdAt','plannedStart','plannedEnd','releasedAt','startsAt']) then Exit(False);
+    if not NormalizeDates(Doc,['createdAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt']) then Exit(False);
+    Snapshot:=Doc.Find('startSnapshot');
+    if (Snapshot is TJSONObject) and not NormalizeDates(TJSONObject(Snapshot),['at']) then Exit(False);
     Provenance:=Doc.Find('provenance');
     Result:=not (Provenance is TJSONObject) or NormalizeDates(TJSONObject(Provenance),['sourceTimestamp']);
+  end;
+
+  function SprintTransitionAllowed(Stored,Target:TJSONObject):Boolean;
+  const Settings:array[0..3] of string=('estimateSource','estimateCustomFieldId','estimateUnit','completionPolicy');
+    SnapshotFields:array[0..3] of string=('estimateSource','estimateCustomFieldId','unit','completionPolicy');
+    Defaults:array[0..3] of string=('poker','','points','dueComplete');
+  var FromState,ToState,OriginalState,RecordedState,Setting,Default,Constraints,SnapshotRaw,SnapshotTable:string;
+    Snapshot:TJSONObject; Entry:TJSONData; I,Chunks:Integer; AtMs:Int64;
+  begin
+    FromState:=Str(Stored,'state'); ToState:=Str(Target,'state');
+    if (FromState='planned') and (ToState='planned') then Exit(True);
+    if (Before=nil) or (After=nil) or Remove then Exit(False);
+    OriginalState:=Str(Before,'state'); RecordedState:=Str(After,'state');
+    if not (((OriginalState='planned') and (RecordedState='active')) or
+      (((OriginalState='planned') or (OriginalState='active')) and (RecordedState='cancelled'))) then Exit(False);
+    if ((FromState<>OriginalState) and (FromState<>RecordedState)) or
+      ((ToState<>OriginalState) and (ToState<>RecordedState)) then Exit(False);
+    Entry:=Target.Find('startSnapshot');
+    Snapshot:=nil;
+    if Entry is TJSONObject then Snapshot:=TJSONObject(Entry);
+    if (Snapshot<>nil) and (Str(Snapshot,'stored')='rows') then
+    begin
+      Chunks:=Snapshot.Get('chunks',-1);
+      if (Chunks<0) or (Chunks>100000) then Exit(False);
+      if Chunks>0 then
+      begin
+        Entry:=Snapshot.Find('at');
+        if (Entry=nil) or not TryStrToInt64(Entry.AsJSON,AtMs) or
+          not CollectionTable(Db,'scrumSnapshotRows',SnapshotRaw,SnapshotTable) then Exit(False);
+        Guard:=Guard+' AND (SELECT count(DISTINCT json_extract(_ferretdb_sjson,''$.chunk'')) FROM '+
+          SnapshotTable+' WHERE '+DocField('boardId')+'='+Q(BoardId)+' AND '+DocField('sprintId')+
+          '='+Q(Id)+' AND '+DocField('kind')+'=''start'' AND '+DocField('at')+'='+IntToStr(AtMs)+
+          ' AND '+DocField('chunk')+' BETWEEN 0 AND '+IntToStr(Chunks-1)+')='+IntToStr(Chunks);
+      end;
+    end;
+    if ToState<>'active' then Exit(True);
+    if Snapshot=nil then Exit(False);
+    Constraints:='EXISTS(SELECT 1 FROM boards WHERE id='+Q(BoardId);
+    for I:=Low(Settings) to High(Settings) do
+    begin
+      Setting:=Settings[I]; Default:=Defaults[I];
+      Constraints:=Constraints+' AND COALESCE(json_extract(settings_json,'+
+        Q('$.scrum.'+Setting)+'),'+Q(Default)+')='+Q(Snapshot.Get(SnapshotFields[I],Default));
+    end;
+    Guard:=Guard+' AND '+Constraints+')';
+    Result:=True;
   end;
 
   function PreparePlanningUpdate(out Literal:string):Boolean;
@@ -3410,7 +3459,7 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
         Source:=TJSONObject(Expected.Clone);
         if not NormalizePlanning(Source) or (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(Source)) then Exit;
       end;
-      if (Kind='scrum-sprint') and ((Str(Stored,'state')<>'planned') or (Str(Target,'state')<>'planned')) then Exit;
+      if (Kind='scrum-sprint') and not SprintTransitionAllowed(Stored,Target) then Exit;
       for Field in ['createdAt','createdBy'] do
         if CanonicalHistoryValue(Comparable.Find(Field))<>CanonicalHistoryValue(Target.Find(Field)) then Exit;
       Entry:=Stored.Find('revision');

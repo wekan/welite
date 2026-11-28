@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Undo, redo and restore sprint start and cancellation from Scrum History.
+  Reusing the original commitment checks that its stored snapshot is
+  available and that reactivation matches the board’s estimate settings.
+
 - Record sprint start and cancellation in Scrum History. The entries
   preserve the original commitment snapshot and the cancellation reason.
 
