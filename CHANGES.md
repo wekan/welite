@@ -805,6 +805,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Close an active Scrum sprint with a final snapshot and report totals.
+  Unfinished open cards can roll into another planned sprint, and all
+  affected cards retain their previous sprint membership. WeLite commits
+  the snapshot, sprint and card moves in one SQLite transaction. Repeating
+  the same close returns the saved result without moving cards again.
+
 - Cancel planned or active Scrum sprints with a reason. Cancellation
   preserves the initial card snapshot and is included in the board
   export. Shared Chromium coverage checks that behaviour and rejects

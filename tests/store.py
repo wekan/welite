@@ -167,10 +167,34 @@ def run(request,db,session):
     active=json.loads(started[2])['result']
     assert active['state']=='active' and active['revision']==3,active
     assert active['startSnapshot']['cards'][0]['cardId']=='card',active
+    close_args=json.dumps(['protected',sprint['_id'],3,None]).encode()
+    with sqlite3.connect(db) as con:
+        before=con.execute("SELECT extra_json FROM cards WHERE id='card'").fetchone()[0]
+        con.execute("CREATE TRIGGER reject_sprint_close BEFORE UPDATE ON _wl_scrum_sprints "
+                    "WHEN json_extract(NEW.document,'$.state')='closed' "
+                    "BEGIN SELECT raise(ABORT, 'close rollback test'); END")
+    failed=request('POST','/_methods/scrum.closeSprint',close_args,extra_headers=headers)
+    assert failed[0]==409,failed
+    with sqlite3.connect(db) as con:
+        assert con.execute("SELECT extra_json FROM cards WHERE id='card'").fetchone()[0]==before
+        assert con.execute("SELECT json_extract(document,'$.state') FROM _wl_scrum_sprints WHERE id=?",
+                           (sprint['_id'],)).fetchone()[0]=='active'
+        con.execute('DROP TRIGGER reject_sprint_close')
+    closed=request('POST','/_methods/scrum.closeSprint',close_args,extra_headers=headers)
+    assert closed[0]==200,closed
+    closed_result=json.loads(closed[2])['result']
+    assert closed_result['state']=='closed' and closed_result['revision']==4,closed_result
+    retry=request('POST','/_methods/scrum.closeSprint',close_args,extra_headers=headers)
+    assert retry[0]==200 and json.loads(retry[2])['result']==closed_result,retry
+    with sqlite3.connect(db) as con:
+        card=json.loads(con.execute("SELECT extra_json FROM cards WHERE id='card'").fetchone()[0])
+    assert card['scrum']['sprintId'] is None and card['scrum']['pastSprintIds']==[sprint['_id']],card
+    assert card['scrumRevision']==2,card
     export=request('GET',f'/api/boards/protected/export?token={session}')
     assert export[0]==200,export
     transfer=json.loads(export[2])['scrumTransfer']
     assert transfer['sprints'][0]['name']=='Updated native sprint',transfer
     assert transfer['events'][0]['followUpCardIds']==['card'],transfer
     assert transfer['sprints'][0]['startSnapshot']['at']==active['startedAt'],transfer
-    print('PASS: native Scrum planning, sprint start, stale edit refusal and record export')
+    assert transfer['sprints'][0]['closeSnapshot']['at']==closed_result['completedAt'],transfer
+    print('PASS: native Scrum sprint start and atomic idempotent close with record export')

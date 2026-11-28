@@ -5426,11 +5426,11 @@ end;
 
 function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string):Integer;
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
-  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
-var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql:string;
+  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
+var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql:string;
   Doc,Changes,Provenance,Reply:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
   Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
-  Revision,Expected,NowMs,Ms,EndMs:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel:Boolean;
+  Revision,Expected,NowMs,Ms,EndMs:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose:Boolean;
 
   function Fail(Status:Integer; const Error,Reason:string):Integer;
   var Payload:TJSONObject;
@@ -5491,11 +5491,11 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
     end;
   end;
 
-  function BuildStartSnapshot(out Reason:string):Boolean;
+  function BuildSprintSnapshot(out Reason:string):Boolean;
   const ChunkSize=2000;
-  var Setup,Settings,Snap,Chunk,Totals:TJSONObject; Cards,Parts,Days:TJSONArray;
+  var Setup,Settings,Snap,Chunk,Totals:TJSONObject; Cards,Parts,Days,Initial:TJSONArray;
     Input,Estimate,Field:TJSONData; R:TWLRows; Card:TJSONObject; Raw,Query,BoardQuery,Source,UnitName,
-    Completion,FieldId,EstimateSql,Condition,Text,MemberId:string;
+    Completion,FieldId,EstimateSql,Condition,MemberId,Kind,SnapshotKey,CardScope,DoneSql,ChunkTable,ChunkColumn,PreviousDate,PastSql,TargetSql:string;
     Total,Number:Double; Missing,Index,Count,Chunks,J:Integer; Dot:TFormatSettings;
 
     function ActiveMember(Value:TJSONData):Boolean;
@@ -5526,11 +5526,55 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
       Result:=not IsNan(Number) and not IsInfinite(Number) and (Number>=0);
     end;
 
+    procedure AddReportTotals(const Initial,Final:TJSONArray; const Totals:TJSONObject);
+    const Labels:array[0..5] of string=('committed','completed','completedCommitment','added','removed','incomplete');
+    type TTotal=record Count,Missing:Integer; Estimate:Double; end;
+    var Counts:array[0..5] of TTotal; StartIds,FinalIds,DoneIds:TStringList; K:Integer; Id:string;
+      Row:TJSONObject;
+      procedure Add(Group:Integer; Card:TJSONObject);
+      var Value:TJSONData;
+      begin
+        Inc(Counts[Group].Count);
+        Value:=Card.Find('estimate');
+        if Value is TJSONNumber then Counts[Group].Estimate:=Counts[Group].Estimate+Value.AsFloat
+        else Inc(Counts[Group].Missing);
+      end;
+    begin
+      FillChar(Counts,SizeOf(Counts),0);
+      StartIds:=TStringList.Create; FinalIds:=TStringList.Create; DoneIds:=TStringList.Create;
+      try
+        StartIds.Sorted:=True; StartIds.CaseSensitive:=True;
+        FinalIds.Sorted:=True; FinalIds.CaseSensitive:=True;
+        DoneIds.Sorted:=True; DoneIds.CaseSensitive:=True;
+        if Initial<>nil then
+          for K:=0 to Initial.Count-1 do StartIds.Add(Initial.Objects[K].Get('cardId',''));
+        if Final<>nil then
+          for K:=0 to Final.Count-1 do
+          begin
+            Row:=Final.Objects[K]; Id:=Row.Get('cardId','');
+            FinalIds.Add(Id);
+            if Row.Get('done',False) then begin DoneIds.Add(Id); Add(1,Row); end else Add(5,Row);
+            if StartIds.IndexOf(Id)<0 then Add(3,Row);
+          end;
+        if Initial<>nil then
+          for K:=0 to Initial.Count-1 do
+          begin
+            Row:=Initial.Objects[K]; Id:=Row.Get('cardId','');
+            Add(0,Row);
+            if DoneIds.IndexOf(Id)>=0 then Add(2,Row);
+            if FinalIds.IndexOf(Id)<0 then Add(4,Row);
+          end;
+        for K:=0 to High(Labels) do
+          Totals.Add(Labels[K],TJSONObject.Create(['count',Counts[K].Count,
+            'estimate',Counts[K].Estimate,'unknown',Counts[K].Missing]));
+      finally DoneIds.Free; FinalIds.Free; StartIds.Free; end;
+    end;
+
   begin
     Result:=False;
     Reason:='Valid planned start and end dates are required';
-    if not (Doc.Find('plannedStart') is TJSONNumber) or not (Doc.Find('plannedEnd') is TJSONNumber) or
-      (Doc.Find('plannedStart').AsInt64>Doc.Find('plannedEnd').AsInt64) then Exit;
+    if not IsClose and (not (Doc.Find('plannedStart') is TJSONNumber) or not (Doc.Find('plannedEnd') is TJSONNumber) or
+      (Doc.Find('plannedStart').AsInt64>Doc.Find('plannedEnd').AsInt64)) then Exit;
     BoardQuery:='SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId);
     R:=Db.Query(BoardQuery);
     Reason:='Could not read Scrum settings';
@@ -5538,7 +5582,9 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
     Raw:=R[0][0];
     Guard:=Guard+' AND ('+BoardQuery+')='+QuotedStr(Raw);
     Setup:=ExactObject(Raw);
-    Cards:=nil; Snap:=nil; Input:=nil;
+    Cards:=nil; Snap:=nil; Input:=nil; Initial:=nil;
+    if IsClose then begin Kind:='close'; SnapshotKey:='closeSnapshot'; end
+    else begin Kind:='start'; SnapshotKey:='startSnapshot'; end;
     try
       Settings:=nil;
       Field:=Setup.Find('scrum');
@@ -5559,9 +5605,9 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
       end;
       Reason:='Capacity and estimates must use the same unit';
       Field:=Doc.Find('capacity');
-      if (Field is TJSONNumber) and (Doc.Get('capacityUnit','')<>UnitName) then Exit;
-      EstimateSql:='CASE WHEN json_type(c.extra_json,''$.poker.estimation'') IN (''integer'',''real'',''text'') '+
-        'THEN json_extract(c.extra_json,''$.poker.estimation'') END';
+      if not IsClose and (Field is TJSONNumber) and (Doc.Get('capacityUnit','')<>UnitName) then Exit;
+      EstimateSql:='CASE WHEN json_type(cards.extra_json,''$.poker.estimation'') IN (''integer'',''real'',''text'') '+
+        'THEN json_extract(cards.extra_json,''$.poker.estimation'') END';
       if Source='customField' then
       begin
         Condition:='EXISTS(SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
@@ -5569,14 +5615,17 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
         Reason:='Select a numeric field on this board';
         if (FieldId='') or (Length(Db.Query('SELECT 1 WHERE '+Condition))<>1) then Exit;
         Guard:=Guard+' AND '+Condition;
-        EstimateSql:='(SELECT value FROM card_custom_field_values WHERE cardId=c.id AND customFieldId='+QuotedStr(FieldId)+')';
+        EstimateSql:='(SELECT value FROM card_custom_field_values WHERE cardId=cards.id AND customFieldId='+QuotedStr(FieldId)+')';
       end;
-      Query:='SELECT json_group_array(json_object(''cardId'',cardId,''listId'',listId,''estimate'',estimate,''done'',done)) '+
-        'FROM (SELECT c.id AS cardId,c.listId,'+EstimateSql+' AS estimate,'+
-        IfThen(Completion='doneLists','COALESCE(l.scrum_category=''done'',0)','COALESCE(c.dueComplete,0)=1')+' AS done '+
-        'FROM cards c LEFT JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
-        ' AND c.archived=0 AND c.deletedAt IS NULL AND json_extract(c.extra_json,''$.scrum.sprintId'')='+QuotedStr(Id)+
-        ' ORDER BY c.id)';
+      CardScope:='cards.boardId='+QuotedStr(BoardId)+' AND cards.deletedAt IS NULL AND '+
+        'json_extract(cards.extra_json,''$.scrum.sprintId'')='+QuotedStr(Id);
+      if not IsClose then CardScope:=CardScope+' AND cards.archived=0';
+      DoneSql:=IfThen(Completion='doneLists','COALESCE(l.scrum_category=''done'',0)','COALESCE(cards.dueComplete,0)=1');
+      Query:='SELECT json_group_array(json_object(''cardId'',cardId,''listId'',listId,''estimate'',estimate,'+
+        '''done'',done,''archived'',archived,''original'',original)) '+
+        'FROM (SELECT cards.id AS cardId,cards.listId,'+EstimateSql+' AS estimate,'+DoneSql+
+        ' AS done,cards.archived,'+IfThen(IsClose,'cards.extra_json','NULL')+' AS original '+
+        'FROM cards LEFT JOIN lists l ON l.id=cards.listId AND l.boardId=cards.boardId WHERE '+CardScope+' ORDER BY cards.id)';
       R:=Db.Query(Query);
       Reason:='Could not read sprint cards';
       if Length(R)<>1 then Exit;
@@ -5600,7 +5649,9 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
         end;
         Number:=Card.Integers['done'];
         Card.Delete('done'); Card.Add('done',Number<>0);
-        Card.Add('archived',False);
+        Number:=Card.Integers['archived'];
+        Card.Delete('archived'); Card.Add('archived',Number<>0);
+        Card.Delete('original');
         Cards.Add(Card.Clone);
       end;
       Count:=Cards.Count;
@@ -5612,13 +5663,39 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
       if Field is TJSONArray then Days:=TJSONArray(Field.Clone) else Days:=TJSONArray.Create([1,2,3,4,5]);
       Snap.Add('workingDays',Days);
 
+      if IsClose then
+      begin
+        Field:=Doc.Find('startSnapshot');
+        Reason:='The sprint start snapshot is missing or incomplete';
+        if not (Field is TJSONObject) then Exit;
+        ChunkTable:=ScrumRecordTable(Db,'scrumSnapshotRows','',ChunkColumn);
+        PreviousDate:='';
+        if Shared then PreviousDate:='json_extract('+QuotedStr(Previous)+',''$.startSnapshot.at'')';
+        try Initial:=ReadScrumSnapshotCards(Db,TJSONObject(Field),BoardId,Id,'start',ChunkTable,PreviousDate);
+        except Exit; end;
+        PastSql:='COALESCE(json_extract(cards.extra_json,''$.scrum.pastSprintIds''),''[]'')';
+        TargetSql:='NULL';
+        if Rollover<>'' then
+        begin
+          if Completion='doneLists' then DoneSql:='EXISTS(SELECT 1 FROM lists l WHERE l.id=cards.listId'+
+            ' AND l.boardId=cards.boardId AND l.scrum_category=''done'')';
+          TargetSql:='CASE WHEN cards.archived=0 AND NOT ('+DoneSql+') THEN '+QuotedStr(Rollover)+' ELSE NULL END';
+        end;
+        RolloverSql:='UPDATE cards SET extra_json=json_set(cards.extra_json,''$.scrum.sprintId'','+TargetSql+
+          ',''$.scrum.pastSprintIds'',json(CASE WHEN EXISTS(SELECT 1 FROM json_each('+PastSql+') WHERE value='+
+          QuotedStr(Id)+') THEN '+PastSql+' ELSE json_insert('+PastSql+',''$[#]'','+QuotedStr(Id)+') END),'+
+          '''$.scrumRevision'',COALESCE(json_extract(cards.extra_json,''$.scrumRevision''),0)+1) WHERE '+CardScope+'; ';
+      end;
+      Totals:=TJSONObject.Create;
+      Doc.Delete('reportTotals'); Doc.Add('reportTotals',Totals);
+      if IsClose then AddReportTotals(Initial,Cards,Totals) else AddReportTotals(Cards,nil,Totals);
       if Shared then
       begin
         Chunks:=0;
         while Chunks*ChunkSize<Count do
         begin
-          Chunk:=TJSONObject.Create(['_id',Id+':start:'+IntToStr(NowMs)+':'+IntToStr(Chunks),
-            'boardId',BoardId,'sprintId',Id,'kind','start','at',NowMs,'chunk',Chunks]);
+          Chunk:=TJSONObject.Create(['_id',Id+':'+Kind+':'+IntToStr(NowMs)+':'+IntToStr(Chunks),
+            'boardId',BoardId,'sprintId',Id,'kind',Kind,'at',NowMs,'chunk',Chunks]);
           Parts:=TJSONArray.Create; Chunk.Add('rows',Parts);
           try
             for J:=Chunks*ChunkSize to Min((Chunks+1)*ChunkSize,Count)-1 do Parts.Add(Cards.Items[J].Clone);
@@ -5629,36 +5706,44 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
         Snap.Add('stored','rows'); Snap.Add('rowCount',Count); Snap.Add('chunks',Chunks);
       end
       else begin Snap.Add('cards',Cards); Cards:=nil; end;
-      Doc.Delete('startSnapshot'); Doc.Add('startSnapshot',Snap); Snap:=nil;
-      PutDate(Doc,'startedAt',NowMs);
-      Doc.Delete('state'); Doc.Add('state','active');
-      Totals:=TJSONObject.Create;
-      Doc.Delete('reportTotals'); Doc.Add('reportTotals',Totals);
-      Totals.Add('committed',TJSONObject.Create(['count',Count,'estimate',Total,'unknown',Missing]));
-      Totals.Add('removed',TJSONObject.Create(['count',Count,'estimate',Total,'unknown',Missing]));
-      for Text in ['completed','completedCommitment','added','incomplete'] do
-        Totals.Add(Text,TJSONObject.Create(['count',0,'estimate',0,'unknown',0]));
+      Doc.Delete(SnapshotKey); Doc.Add(SnapshotKey,Snap); Snap:=nil;
+      Doc.Delete('state');
+      if IsClose then
+      begin
+        PutDate(Doc,'completedAt',NowMs);
+        Doc.Add('state','closed');
+        Doc.Add('closedFromRevision',Expected);
+        if Rollover='' then Doc.Add('rolloverSprintId',TJSONNull.Create) else Doc.Add('rolloverSprintId',Rollover);
+      end
+      else begin PutDate(Doc,'startedAt',NowMs); Doc.Add('state','active'); end;
       Result:=True;
-    finally Input.Free; Cards.Free; Snap.Free; Setup.Free; end;
+    finally Initial.Free; Input.Free; Cards.Free; Snap.Free; Setup.Free; end;
   end;
 
 
 begin
   IsStart:=Method='scrum.startSprint';
   IsCancel:=Method='scrum.cancelSprint';
+  IsClose:=Method='scrum.closeSprint';
   if (Args.Count<3) or (Args.Count>4) or not ValidId(Args.Items[0]) then
     Exit(Fail(400,'Match.Error','Expected board and planning record'));
   Expected:=-1;
   BoardId:=Args.Strings[0];
-  if IsStart or IsCancel then
+  Rollover:='';
+  if IsStart or IsCancel or IsClose then
   begin
-    if (((not IsCancel) and (Args.Count<>3)) or (IsCancel and (Args.Count<>4))) or not ValidId(Args.Items[1]) or not (Args.Items[2] is TJSONNumber) or
+    if ((IsStart and (Args.Count<>3)) or (IsCancel and (Args.Count<>4))) or not ValidId(Args.Items[1]) or not (Args.Items[2] is TJSONNumber) or
       not TryStrToInt64(Args.Items[2].AsJSON,Expected) or (Expected<0) then
       Exit(Fail(400,'Match.Error','Expected sprint ID and a nonnegative revision'));
     if IsCancel then
     begin
       if not TextValue(Args.Items[3],10000) or (Trim(Args.Items[3].AsString)='') then
         Exit(Invalid('Cancellation reason is required'));
+    end;
+    if IsClose and (Args.Count=4) and (Args.Items[3].JSONType<>jtNull) then
+    begin
+      if not ValidId(Args.Items[3]) then Exit(Invalid('Rollover must target a planned sprint on this board'));
+      Rollover:=Args.Strings[3];
     end;
     NewRecord:=False;
     Changes:=nil;
@@ -5674,7 +5759,7 @@ begin
     Changes:=Args.Objects[2];
   end;
   if NewRecord then Id:=NewId else Id:=Args.Strings[1];
-  IsSprint:=IsStart or IsCancel or (Method='scrum.saveSprint'); IsEvent:=Method='scrum.saveEvent';
+  IsSprint:=IsStart or IsCancel or IsClose or (Method='scrum.saveSprint'); IsEvent:=Method='scrum.saveEvent';
   if IsSprint then begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end
   else if IsEvent then begin Collection:='scrumEvents'; NativeTable:='_wl_scrum_events'; end
   else begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
@@ -5703,7 +5788,7 @@ begin
   Doc:=nil;
   Shared:=IsShared(Db);
   Revision:=0;
-  Scope:=''; SnapshotSql:='';
+  Scope:=''; SnapshotSql:=''; RolloverSql:='';
   try
     if NewRecord then Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'incarnation',NewId])
     else
@@ -5720,11 +5805,36 @@ begin
       Value:=Doc.Find('revision');
       if (Value<>nil) and (not (Value is TJSONNumber) or not TryStrToInt64(Value.AsJSON,Revision) or
         (Revision<0) or (Revision>=High(LongInt))) then Exit(Invalid('Invalid stored revision'));
+      if IsClose and (Doc.Get('state','')='closed') and (Doc.Get('closedFromRevision',Int64(-1))=Expected) and
+        (Doc.Get('rolloverSprintId','')=Rollover) then
+      begin
+        UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','startedAt','completedAt']);
+        for Key in ['startSnapshot','closeSnapshot'] do
+        begin
+          Value:=Doc.Find(Key);
+          if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['at']);
+        end;
+        Answer:='{"result":'+Doc.AsJSON+'}';
+        Exit(200);
+      end;
       if (Expected<0) or (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum data changed'));
       if IsCancel then
       begin
         if (Doc.Get('state','')<>'planned') and (Doc.Get('state','')<>'active') then
           Exit(Invalid('Sprint is already finished'));
+      end
+      else if IsClose then
+      begin
+        if Doc.Get('state','')<>'active' then Exit(Invalid('Only an active sprint can close'));
+        if Rollover<>'' then
+        begin
+          Condition:='EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+QuotedStr(Rollover)+
+            ' AND json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId)+
+            ' AND json_extract('+ColumnName+',''$.state'')=''planned'')';
+          if (Rollover=Id) or (Length(Db.Query('SELECT 1 WHERE '+Condition))<>1) then
+            Exit(Invalid('Rollover must target a planned sprint on this board'));
+          Guard:=Guard+' AND '+Condition;
+        end;
       end
       else if IsSprint and (Doc.Get('state','')<>'planned') then Exit(Invalid('Only planned sprints can be edited'));
     end;
@@ -5856,7 +5966,7 @@ begin
 
     Inc(Revision); Doc.Delete('revision'); Doc.Add('revision',Revision);
     NowMs:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
-    if IsStart and not BuildStartSnapshot(Text) then Exit(Invalid(Text));
+    if (IsStart or IsClose) and not BuildSprintSnapshot(Text) then Exit(Invalid(Text));
     if IsCancel then
     begin
       Doc.Delete('state'); Doc.Add('state','cancelled');
@@ -5886,11 +5996,14 @@ begin
       Sql:='UPDATE '+TableName+' SET '+ColumnName+'='+Text+' WHERE '+Scope+'; ';
     end;
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
-      ' THEN 1 ELSE json(''Scrum data changed'') END; '+SnapshotSql+Sql+'COMMIT;') then
+      ' THEN 1 ELSE json(''Scrum data changed'') END; '+SnapshotSql+RolloverSql+Sql+'COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
-    UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt']);
-    Value:=Doc.Find('startSnapshot');
-    if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['at']);
+    UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt']);
+    for Key in ['startSnapshot','closeSnapshot'] do
+    begin
+      Value:=Doc.Find(Key);
+      if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['at']);
+    end;
     Value:=Doc.Find('provenance');
     if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['sourceTimestamp']);
     Reply:=TJSONObject.Create;
@@ -7348,7 +7461,7 @@ begin
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
   if (Name='scrum.configure') or (Name='scrum.updateCard') or (Name='scrum.saveSprint') or
     (Name='scrum.saveRelease') or (Name='scrum.saveEvent') or (Name='scrum.startSprint') or
-    (Name='scrum.cancelSprint') then
+    (Name='scrum.cancelSprint') or (Name='scrum.closeSprint') then
   begin
     Args:=nil;
     try

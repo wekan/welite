@@ -66,6 +66,8 @@ procedure ApiCreateRule(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardRules(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardExport(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardDocument(aRequest: TRequest; aResponse: TResponse);
+function ReadScrumSnapshotCards(Db: TWLDb; Snap: TJSONObject;
+  const BoardId, SprintId, Kind, ChunkTable, TimestampSql: string): TJSONArray;
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
