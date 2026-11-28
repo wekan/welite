@@ -18,6 +18,7 @@ function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
 function TickTickBoard(Board:TJSONObject):string;
+function FocalboardBoard(Board:TJSONObject):string;
 function SuperProductivityBoard(Board:TJSONObject):string;
 function TasksOrgBoard(Board:TJSONObject):string;
 function ObsidianBoard(Board:TJSONObject):string;
@@ -29,7 +30,7 @@ function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
 
 implementation
 
-uses Classes, SysUtils, DateUtils, RegExpr, Character, StrUtils, Math;
+uses Classes, SysUtils, DateUtils, RegExpr, Character, StrUtils, Math, MD5;
 
 const WhiteSpace = '\s| | | | | | | | | | | | | | | | | |　|﻿';
   TerminalList = '(?i)done|closed|complete|archiv|finished';
@@ -172,6 +173,182 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function FocalboardBoard(Board:TJSONObject):string;
+var Output,Statuses,LabelOptions,UserNames,LabelNames,ListNames:TStringList;
+  Cards,Comments,Items,Properties,Contents,Order,Ids,Picked:TJSONArray;
+  Card,Row,Fields,PropertyValues,DateRange,Header:TJSONObject;
+  BoardId,CardId,SourceId,Name,Key,Text,Author:string;
+  NowMs,Created,Due,Start,CommentDate:Int64;
+  I,J:Integer;
+
+  function BlockId(const Prefix,Source:string):string;
+  begin
+    Result:=Prefix+Copy(MD5Print(MD5String(Source)),1,26);
+  end;
+
+  function Millis(const Value:string):Int64;
+  var At:TDateTime;
+  begin
+    Result:=0;
+    if TryISO8601ToDate(Value,At,True) then
+      Result:=DateTimeToUnix(At,True)*1000+MilliSecondOf(At);
+  end;
+
+  function OptionId(Names:TStringList; const Kind,Title:string):string;
+  var Index:Integer;
+  begin
+    Index:=Names.IndexOf(Title);
+    if Index<0 then Index:=Names.Add(Title);
+    Result:=BlockId('o',BoardId+':'+Kind+':'+IntToStr(Index));
+  end;
+
+  function PropertyDoc(const Id,Title,Kind:string; Choices:TStringList):TJSONObject;
+  var Choice:string; Entries:TJSONArray;
+  begin
+    Entries:=TJSONArray.Create;
+    if Choices<>nil then for Choice in Choices do
+      Entries.Add(TJSONObject.Create(['id',OptionId(Choices,Id,Choice),
+        'value',Choice,'color','propColorDefault']));
+    Result:=TJSONObject.Create(['id',Id,'name',Title,'type',Kind,'options',Entries]);
+  end;
+
+  function Block(const Id,Parent,Kind,Title:string; Data:TJSONObject; Stamp:Int64):TJSONObject;
+  begin
+    Result:=TJSONObject.Create(['id',Id,'parentId',Parent,'boardId',BoardId,'createdBy','','modifiedBy','',
+      'schema',1,'type',Kind,'title',Title,'fields',Data,'createAt',Stamp,'updateAt',Stamp,'deleteAt',0]);
+  end;
+
+  procedure WriteLine(const Kind:string; Data:TJSONObject);
+  var Line:TJSONObject;
+  begin
+    Line:=TJSONObject.Create(['type',Kind,'data',Data]);
+    try
+      Output.Add(Line.AsJSON);
+    finally Line.Free; end;
+  end;
+
+  procedure AddContent(const Id,Kind,Title:string; Data:TJSONObject);
+  begin
+    Contents.Add(Block(Id,CardId,Kind,Title,Data,Created));
+    Order.Add(Id);
+  end;
+
+var StatusId,LabelsId,DueId:string;
+begin
+  Output:=TStringList.Create; Statuses:=TStringList.Create; LabelOptions:=TStringList.Create;
+  UserNames:=TStringList.Create; LabelNames:=TStringList.Create; ListNames:=TStringList.Create;
+  try
+    Output.LineBreak:=#10;
+    Statuses.CaseSensitive:=True; LabelOptions.CaseSensitive:=True;
+    UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True; ListNames.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(UserNames,Board.Arrays['users'],'username');
+    Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
+    BoardId:=BlockId('b',Board.Get('_id','board'));
+    StatusId:=BlockId('p',BoardId+':status'); LabelsId:=BlockId('p',BoardId+':labels');
+    DueId:=BlockId('p',BoardId+':due');
+    NowMs:=DateTimeToUnix(Now,False)*1000;
+    for I:=0 to ListNames.Count-1 do
+    begin
+      Text:=ListNames.ValueFromIndex[I];
+      if Text<>'' then OptionId(Statuses,StatusId,Text);
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Ids:=Card.Get('labelIds',TJSONArray(nil));
+      if Ids=nil then Continue;
+      for J:=0 to Ids.Count-1 do
+      begin
+        Text:=LabelNames.Values[Ids.Strings[J]];
+        if Text<>'' then OptionId(LabelOptions,LabelsId,Text);
+      end;
+    end;
+    Header:=TJSONObject.Create(['version',1,'date',NowMs]);
+    try Output.Add(Header.AsJSON); finally Header.Free; end;
+    Properties:=TJSONArray.Create([PropertyDoc(StatusId,'Status','select',Statuses),
+      PropertyDoc(LabelsId,'Labels','multiSelect',LabelOptions),PropertyDoc(DueId,'Due','date',nil)]);
+    WriteLine('board',TJSONObject.Create(['id',BoardId,'teamId','0','channelId','','createdBy','','modifiedBy','',
+      'type','P','minimumRole','','title',Board.Get('title','WeKan board'),'description',Board.Get('description',''),
+      'icon','','showDescription',False,'isTemplate',False,'templateVersion',0,'properties',TJSONObject.Create,
+      'cardProperties',Properties,'createAt',NowMs,'updateAt',NowMs,'deleteAt',0]));
+    Fields:=TJSONObject.Create(['viewType','board','groupById',StatusId,'sortOptions',TJSONArray.Create,
+      'visiblePropertyIds',TJSONArray.Create([LabelsId,DueId]),'visibleOptionIds',TJSONArray.Create,
+      'hiddenOptionIds',TJSONArray.Create,'collapsedOptionIds',TJSONArray.Create,
+      'filter',TJSONObject.Create(['operation','and','filters',TJSONArray.Create]),
+      'cardOrder',TJSONArray.Create,'columnWidths',TJSONObject.Create,'columnCalculations',TJSONObject.Create,
+      'kanbanCalculations',TJSONObject.Create,'defaultTemplateId','']);
+    WriteLine('block',Block(BlockId('v',BoardId+':view'),BoardId,'view','Board view',Fields,NowMs));
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      SourceId:=Card.Get('_id','');
+      CardId:=BlockId('c',BoardId+':'+SourceId);
+      Name:=Card.Get('title','');
+      if Name='' then Name:='Untitled';
+      Created:=Millis(Card.Get('createdAt',''));
+      if Created=0 then Created:=NowMs;
+      PropertyValues:=TJSONObject.Create;
+      Text:=ListNames.Values[Card.Get('listId','')];
+      if Text<>'' then PropertyValues.Add(StatusId,OptionId(Statuses,StatusId,Text));
+      Picked:=TJSONArray.Create;
+      Ids:=Card.Get('labelIds',TJSONArray(nil));
+      if Ids<>nil then for J:=0 to Ids.Count-1 do
+      begin
+        Text:=LabelNames.Values[Ids.Strings[J]];
+        if Text<>'' then Picked.Add(OptionId(LabelOptions,LabelsId,Text));
+      end;
+      if Picked.Count>0 then PropertyValues.Add(LabelsId,Picked) else Picked.Free;
+      Due:=Millis(Card.Get('dueAt','')); Start:=Millis(Card.Get('startAt',''));
+      if Due<>0 then
+      begin
+        DateRange:=TJSONObject.Create;
+        try
+          if (Start<>0) and (Start<Due) then
+          begin
+            DateRange.Add('from',Start); DateRange.Add('to',Due);
+          end
+          else DateRange.Add('from',Due);
+          PropertyValues.Add(DueId,DateRange.AsJSON);
+        finally DateRange.Free; end;
+      end;
+      Order:=TJSONArray.Create;
+      Fields:=TJSONObject.Create(['icon','','properties',PropertyValues,'contentOrder',Order,'isTemplate',False]);
+      Contents:=TJSONArray.Create;
+      try
+        Text:=Card.Get('description','');
+        if Text<>'' then AddContent(BlockId('a',CardId), 'text',Text,TJSONObject.Create);
+        for J:=0 to Items.Count-1 do
+        begin
+          Row:=Items.Objects[J];
+          if Row.Get('cardId','')<>SourceId then Continue;
+          Key:=BlockId('x',CardId+':'+Row.Get('_id',''));
+          AddContent(Key,'checkbox',Row.Get('title',''),TJSONObject.Create(['value',Row.Get('isFinished',False)]));
+        end;
+        WriteLine('block',Block(CardId,BoardId,'card',Name,Fields,Created));
+        while Contents.Count>0 do WriteLine('block',TJSONObject(Contents.Extract(0)));
+      finally Contents.Free; end;
+      for J:=0 to Comments.Count-1 do
+      begin
+        Row:=Comments.Objects[J]; Text:=Row.Get('text','');
+        if (Row.Get('cardId','')<>SourceId) or (Trim(Text)='') then Continue;
+        Author:=UserNames.Values[Row.Get('userId','')];
+        if Author<>'' then Text:=Author+': '+Text;
+        CommentDate:=Millis(Row.Get('createdAt',''));
+        if CommentDate=0 then CommentDate:=Created;
+        WriteLine('block',Block(BlockId('m',CardId+':'+Row.Get('_id','')),CardId,'comment',Text,
+          TJSONObject.Create,CommentDate));
+      end;
+    end;
+    Result:=Output.Text;
+  finally
+    ListNames.Free; LabelNames.Free; UserNames.Free; LabelOptions.Free; Statuses.Free; Output.Free;
+  end;
 end;
 
 function SuperProductivityBoard(Board:TJSONObject):string;

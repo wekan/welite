@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export boards as Focalboard archives with a Kanban view, list statuses,
+  labels, due dates, ordered card descriptions and checklist items, and
+  comments. The browser audit verifies the menu download and field selection.
+
 - Export boards as Super Productivity backup JSON with projects, Kanban
   panels, subtasks, tags, dates and spent time. Selected checklists are
   included in task notes.
