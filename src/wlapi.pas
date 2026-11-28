@@ -4790,10 +4790,10 @@ begin
       Value:=Issue.Find('id');
       if Value=nil then Value:=Issue.Find('number');
       if Value=nil then Value:=Issue.Find('iid');
-      if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) or (Trim(Issue.Get('title',''))='') then
+      if ((Value<>nil) and not (Value.JSONType in [jtString,jtNumber])) or (Trim(Issue.Get('title',''))='') then
         raise EConvertError.Create('Invalid issue identity');
       if (Issue.Find('pull_request')<>nil) then Continue;
-      Id:=Value.AsString;
+      Id:='issue-'+IntToStr(I);
       Closed:=Issue.Get('state','')='closed';
       if GitLab then
       begin
@@ -4819,7 +4819,7 @@ begin
         Due:=TJSONObject(Value).Get('due_on',TJSONObject(Value).Get('due_date',''));
       if Due<>'' then Card.Add('dueAt',Due);
       if Issue.Get('created_at','')<>'' then Card.Add('createdAt',Issue.Get('created_at',''));
-      if Issue.Get('closed_at','')<>'' then Card.Add('endAt',Issue.Get('closed_at',''));
+      if Closed and (Issue.Get('closed_at','')<>'') then Card.Add('endAt',Issue.Get('closed_at',''));
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       Data:=Issue.Find('labels');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
@@ -4853,7 +4853,7 @@ end;
 function AsanaImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields: TJSONArray;
-  Tasks, Data, Value, Child: TJSONData; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
+  Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
   function ChildObject(Obj: TJSONObject; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -4903,8 +4903,11 @@ begin
         Field:=ChildObject(Entry,'project');
         if (Title='') and (Field<>nil) then Title:=Field.Get('name','');
         Field:=ChildObject(Entry,'section');
-        if (Field=nil) or (Field.Get('gid','')='') then Continue;
-        ListId:=Field.Get('gid',''); Name:=Field.Get('name','Tasks'); Break;
+        if Field=nil then Continue;
+        Name:=Field.Get('name','Tasks');
+        ListId:=Field.Get('gid','');
+        if ListId='' then ListId:='section-name:'+Name else ListId:='section-id:'+ListId;
+        Break;
       end;
       AddNamed(Lists,ListId,'title',Name,'');
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Task.Get('name',''),
@@ -4912,7 +4915,15 @@ begin
       Cards.Add(Card);
       if Task.Get('due_at','')<>'' then CopyDate(Task,Card,'due_at','dueAt') else CopyDate(Task,Card,'due_on','dueAt');
       if Task.Get('start_at','')<>'' then CopyDate(Task,Card,'start_at','startAt') else CopyDate(Task,Card,'start_on','startAt');
-      CopyDate(Task,Card,'created_at','createdAt'); CopyDate(Task,Card,'completed_at','endAt');
+      CopyDate(Task,Card,'created_at','createdAt');
+      if Task.Get('completed',False) then CopyDate(Task,Card,'completed_at','endAt');
+      Value:=Task.Find('actual_time_minutes');
+      if (Value<>nil) and (Value.JSONType=jtNumber) then
+      begin
+        Minutes:=Value.AsFloat;
+        if (Minutes>0) and (Minutes<=9007199254740991) then
+          Card.Add('spentTime',Trunc(Minutes/0.6+0.5)/100);
+      end;
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       Data:=Task.Find('tags');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do

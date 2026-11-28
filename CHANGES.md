@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Reimport GitHub-style issue exports with their creation dates. Asana
+  import preserves time spent and accepts sections identified by name.
+
 - Paste Leo outlines to import lists, card descriptions, creation dates
   and checklists. The import page uses WeKan’s localized instructions.
   Chromium verifies the imported fields and refusal of invalid input.
