@@ -466,16 +466,25 @@ def run(request,database,administrator,member,base):
     ranked['issues'][1]['id'] = 'numeric-source-id'
     ranked['issues'][2]['fields']['customfield_10023'] = 'RANK-99'
     ranked['issues'][3]['fields']['customfield_10023'] = 'RANK-3'
+    ranked['issues'].extend([
+        dict(key='RANK-4', fields=dict(summary='Parent by ID', parent=dict(id='numeric-source-id'),
+                                      customfield_10023='RANK-0')),
+        dict(key='RANK-5', fields=dict(summary='Parent by key', parent=dict(key='RANK-4'))),
+        dict(key='RANK-6', fields=dict(summary='Missing parent', parent=dict(key='RANK-999'))),
+    ])
     status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(ranked).encode())
     assert status == 200, body
     reply = json.loads(body)
     with sqlite3.connect(database) as con:
         report, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?',
                               (reply['_id'],)).fetchone()
-        assert 'RANK-99' in report and 'circular Jira epic link' in report
+        assert 'RANK-99' in report and 'circular Jira epic link' in report and 'RANK-999' in report
         cards = {title: (identity, parent) for identity, title, parent in
                  con.execute('SELECT id,title,parentId FROM cards WHERE boardId=?', (reply['_id'],))}
     assert cards['Last'][1] == cards['First'][0]
+    assert cards['Parent by ID'][1] == cards['First'][0]
+    assert cards['Parent by key'][1] == cards['Parent by ID'][0]
+    assert not cards['Missing parent'][1]
     assert not cards['Second'][1] and not cards['Unranked'][1]
     status, _, body = request('GET', '/api/boards/' + reply['_id'] + '/export?' +
                               urlencode(dict(token=administrator, fields='custom-fields')))

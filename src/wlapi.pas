@@ -5980,14 +5980,11 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
-      if EpicFieldId<>'' then
-      begin
-        Key:=Issue.Get('key','');
-        if (Key<>'') and (IssueKeys.Find(Key)<>nil) then raise EConvertError.Create('Duplicate Jira issue key');
-        if Key<>'' then IssueKeys.Add(Key,Id);
-        if CardIds.Find(Id)<>nil then raise EConvertError.Create('Duplicate Jira issue ID');
-        CardIds.Add(Id,I);
-      end;
+      Key:=Issue.Get('key','');
+      if (Key<>'') and (IssueKeys.Find(Key)<>nil) then raise EConvertError.Create('Duplicate Jira issue key');
+      if Key<>'' then IssueKeys.Add(Key,Id);
+      if CardIds.Find(Id)<>nil then raise EConvertError.Create('Duplicate Jira issue ID');
+      CardIds.Add(Id,I);
       if SprintId<>'' then
         ReadCardSprint(Card,JiraFields.Find(SprintId),'/issues/'+IntToStr(I)+'/'+SprintId);
       if RankId<>'' then
@@ -6109,31 +6106,53 @@ begin
         end;
       end;
     end;
-    if EpicFieldId<>'' then
-      for I:=0 to Cards.Count-1 do
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      Part:=Obj(Issues.Items[I],'fields');
+      Entry:=Obj(Part,'parent');
+      Name:='';
+      if Entry<>nil then
       begin
-        Card:=Cards.Objects[I];
-        Part:=Obj(Issues.Items[I],'fields');
+        Text:='parent';
+        Kind:='parent';
+        Key:=Str(Entry,'key');
+        Value:=Entry.Find('id');
+        if (Value<>nil) and (Value.JSONType in [jtString,jtNumber]) then
+        begin
+          Id:=Value.AsString;
+          if CardIds.Find(Id)<>nil then Name:=Id;
+          if Key='' then Key:=Id;
+        end;
+        if Name='' then Name:=IssueKeys.Get(Key,'');
+        if Key='' then Continue;
+      end
+      else
+      begin
+        if EpicFieldId='' then Continue;
+        Text:=EpicFieldId;
+        Kind:='epic';
         Value:=Part.Find(EpicFieldId);
         if not (Value is TJSONString) or (Value.AsString='') then Continue;
         Key:=Value.AsString;
         Name:=IssueKeys.Get(Key,'');
-        if Name='' then
-        begin
-          Losses.Add('/issues/'+IntToStr(I)+'/'+EpicFieldId+': epic "'+Key+'" is not part of this import');
-          Continue;
-        end;
-        Id:=Card.Get('_id','');
-        Text:=Name;
-        while (Text<>'') and (Text<>Id) do
-          Text:=Cards.Objects[CardIds.Integers[Text]].Get('parentId','');
-        if Text=Id then
-        begin
-          Losses.Add('/issues/'+IntToStr(I)+'/'+EpicFieldId+': circular Jira epic link skipped');
-          Continue;
-        end;
-        Card.Add('parentId',Name);
       end;
+      if Name='' then
+      begin
+        Losses.Add('/issues/'+IntToStr(I)+'/'+Text+': '+Kind+' "'+Key+'" is not part of this import');
+        Continue;
+      end;
+      Id:=Card.Get('_id','');
+      Key:=Name;
+      while (Key<>'') and (Key<>Id) do
+        Key:=Cards.Objects[CardIds.Integers[Key]].Get('parentId','');
+      if Key=Id then
+      begin
+        Losses.Add('/issues/'+IntToStr(I)+'/'+Text+': circular Jira '+Kind+' link skipped');
+        Continue;
+      end;
+      Card.Add('parentId',Name);
+    end;
     Ranked.CustomSort(@CompareJiraBacklog);
     for I:=0 to Ranked.Count-1 do
       TJSONObject(Ranked.Objects[I]).Add('jiraBacklogRank',I+1);
