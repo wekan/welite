@@ -8449,7 +8449,7 @@ end;
 
 function PreviewScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
-  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates:TJSONObject;
+  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
@@ -8461,6 +8461,58 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
     Body:=TJSONObject.Create(['error',Error,'reason',Reason]);
     try Answer:=Body.AsJSON; finally Body.Free; end;
     Result:=Code;
+  end;
+
+  function PreviewObservations(Entries:TJSONArray):string;
+  var Seen:TStringList; Entry,Snap:TJSONObject; V:TJSONData; J,Count:Integer;
+    SprintId,Day,ObservationKey,FieldId:string; Started,Captured,SnapshotAt:TDateTime;
+
+    function ReadTimestamp(V:TJSONData; out Stamp:TDateTime):Boolean;
+    begin
+      if V is TJSONObject then V:=TJSONObject(V).Find('$date');
+      Result:=(V is TJSONString) and TryISO8601ToDate(V.AsString,Stamp,True);
+    end;
+
+  begin
+    Result:='Invalid daily observation';
+    Seen:=TStringList.Create;
+    try
+      Seen.CaseSensitive:=True;
+      Seen.Sorted:=True;
+      Count:=0;
+      for J:=0 to Entries.Count-1 do
+      begin
+        if not (Entries.Items[J] is TJSONObject) then Exit;
+        Entry:=Entries.Objects[J];
+        SprintId:=Entry.Get('sprintId','');
+        Day:=Entry.Get('day','');
+        V:=Entry.Find('snapshot');
+        if (SprintActions.Find(SprintId)=nil) or not (V is TJSONObject) or
+          (Entry.Get('consistency','')<>'observed') or not ReadTimestamp(Entry.Find('startedAt'),Started) or
+          not ReadTimestamp(Entry.Find('capturedAt'),Captured) then Exit;
+        Snap:=TJSONObject(V);
+        if not ReadTimestamp(Snap.Find('at'),SnapshotAt) or (Started>Captured) or
+          (Abs(SnapshotAt-Captured)>0.5/MSecsPerDay) or (Day<>FormatDateTime('yyyy-mm-dd',Captured)) then Exit;
+        ObservationKey:=SprintId+#0+DateToISO8601(Started,True)+#0+Day;
+        if Seen.IndexOf(ObservationKey)>=0 then Exit('Duplicate daily observation');
+        Seen.Add(ObservationKey);
+        if SprintActions.Get(SprintId,-1)<>Ord(smaCreate) then Continue;
+        FieldId:=Snap.Get('estimateCustomFieldId','');
+        if (FieldId<>'') and (Snap.Get('estimateSource','')='customField') and
+          (Length(Db.Query('SELECT 1 FROM custom_field_boards WHERE boardId='+QuotedStr(BoardId)+
+            ' AND customFieldId='+QuotedStr(FieldId)))=0) then
+        begin
+          if Summary.Arrays['losses'].Count<10000 then
+            Summary.Arrays['losses'].Add(TJSONObject.Create(['path','dailyObservations.'+SprintId+'.'+Day,
+              'sourceId',SprintId,'reason','record-not-imported']))
+          else Summary.Booleans['truncated']:=True;
+          Continue;
+        end;
+        Inc(Count);
+      end;
+      Summary.Integers['dailyObservations']:=Count;
+      Result:='';
+    finally Seen.Free; end;
   end;
 
   procedure PreviewCards(Entries:TJSONArray);
@@ -8622,13 +8674,14 @@ begin
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
     if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
-    if (Key='dailyObservations') and (Data.Count>0) then
-      Exit(Fail(501,'scrum-transfer-unavailable','Daily observations are unavailable in the preview'));
+    if (Key='dailyObservations') and (FormatName='wekan-scrum-1') then
+      Exit(Fail(400,'invalid-scrum-transfer','Daily observations require version 2'));
   end;
   Shared:=IsShared(Db);
   Summary:=TJSONObject.Create(['dryRun',True,'changed',False,'dailyObservations',0,'truncated',False]);
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
+  SprintActions:=TJSONObject.Create;
   try
     Ids.Sorted:=True;
     Ids.CaseSensitive:=True;
@@ -8685,6 +8738,7 @@ begin
           for I:=0 to High(Decisions) do
           begin
             Decision:=Decisions[I];
+            if Kind='sprints' then SprintActions.Add(Incoming.Objects[I].Get('_id',''),Ord(Decision.Action));
             if Decision.Action=smaSkip then Continue;
             TargetId:=Decision.TargetId;
             if TargetId='' then TargetId:=NewId;
@@ -8715,13 +8769,19 @@ begin
         end;
       finally Existing.Free; Incoming.Free; end;
     end;
+    Data:=Transfer.Find('dailyObservations');
+    if Data is TJSONArray then
+    begin
+      Key:=PreviewObservations(TJSONArray(Data));
+      if Key<>'' then Exit(Fail(400,'invalid-scrum-transfer',Key));
+    end;
     Data:=Transfer.Find('cards');
     if (Data is TJSONArray) and (Data.Count>0) then
       try PreviewCards(TJSONArray(Data));
       except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
