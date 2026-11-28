@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Restore sprint start and close snapshots when importing Scrum planning,
+  matching their cards and lists to the destination board.
 - Apply supported Scrum transfers from the Sprints view after previewing
   their changes. Files requiring additional import support remain previewable.
 - Save Scrum events with remapped sprint and follow-up card references

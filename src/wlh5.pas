@@ -8476,7 +8476,7 @@ end;
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,WriteSql,Guard,RecordScope,ReadSql:string;
   FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap:TJSONObject;
-  Incoming,Existing,Created,Matched,Skipped:TJSONArray;
+  Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
   Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun,CanApply:Boolean; Policy:TFieldPolicy;
@@ -8498,19 +8498,98 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
       QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); ';
   end;
 
-  procedure StagePlanningRecord(Source:TJSONObject; const Id:string);
-  const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int"}';
-  var Doc:TJSONObject; V:TJSONData; Field:string; Stamp:TDateTime; NowMs,StartMs,EndMs,Millis:Int64;
+  procedure AddLoss(const Path,Id,Why:string); forward;
+
+  function ImportSnapshot(Source:TJSONObject; const Path:string):TJSONObject;
+  var Items,SourceLists:TJSONData; RowsForList:TWLRows; Entry,NewEntry,SourceList:TJSONObject;
+    Cards:TJSONArray; CardId,ListId,TargetCard,TargetList,Title,Field:string;
+    Stamp:TDateTime; Estimate:TJSONData; J,K,Missing:Integer; Total:Double;
   begin
-    if (Source.Get('state','')<>'planned') or (Source.Find('startSnapshot')<>nil) or
-      (Source.Find('closeSnapshot')<>nil) or (Source.Find('rolloverSprintId')<>nil) then
-      raise EConvertError.Create('Only new planned records can be saved by this import');
+    Items:=Source.Find('at');
+    if Items is TJSONObject then Items:=TJSONObject(Items).Find('$date');
+    if not (Items is TJSONString) or not TryISO8601ToDate(Items.AsString,Stamp,True) then
+      raise EConvertError.Create('Invalid Scrum snapshot date');
+    Items:=Source.Find('cards');
+    if not (Items is TJSONArray) or (Items.Count>10000) then raise EConvertError.Create('Invalid Scrum snapshot cards');
+    Result:=TJSONObject.Create(['at',DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp)]);
+    try
+      for Field in ['unit','estimateSource','completionPolicy','workingDays','estimateCustomFieldId','partial'] do
+        if Source.Find(Field)<>nil then Result.Add(Field,Source.Find(Field).Clone);
+      Field:=Source.Get('estimateCustomFieldId','');
+      if (Source.Get('estimateSource','')='customField') and ((Field='') or
+        (Length(Db.Query('SELECT 1 FROM custom_field_boards WHERE boardId='+QuotedStr(BoardId)+
+        ' AND customFieldId='+QuotedStr(Field)))<>1)) then
+        raise EConvertError.Create('The snapshot estimate field is unavailable');
+      Cards:=TJSONArray.Create;
+      Result.Add('cards',Cards);
+      Missing:=0; Total:=0;
+      SourceLists:=FileData.Find('lists');
+      for J:=0 to Items.Count-1 do
+      begin
+        if not (Items.Items[J] is TJSONObject) then raise EConvertError.Create('Invalid Scrum snapshot card');
+        Entry:=TJSONObject(Items.Items[J]);
+        CardId:=Entry.Get('cardId','');
+        ListId:=Entry.Get('listId','');
+        TargetCard:=CardMap.Get(CardId,'');
+        TargetList:='';
+        if TargetCard<>'' then
+        begin
+          RowsForList:=Db.Query('SELECT id FROM lists WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+
+            ' AND id='+QuotedStr(ListId));
+          if (Length(RowsForList)=0) and (FileData<>Transfer) and (SourceLists is TJSONArray) then
+            for K:=0 to SourceLists.Count-1 do
+              if SourceLists.Items[K] is TJSONObject then
+              begin
+                SourceList:=TJSONObject(SourceLists.Items[K]);
+                if SourceList.Get('_id','')<>ListId then Continue;
+                Title:=Trim(SourceList.Get('title',''));
+                if Title<>'' then RowsForList:=Db.Query('SELECT id FROM lists WHERE deletedAt IS NULL AND boardId='+
+                  QuotedStr(BoardId)+' AND trim(title)='+QuotedStr(Title)+' LIMIT 2');
+                Break;
+              end;
+          if Length(RowsForList)=1 then TargetList:=RowsForList[0][0];
+        end;
+        if (TargetCard='') or (TargetList='') then
+        begin
+          Result.Booleans['partial']:=True;
+          AddLoss(Path,CardId,'card-not-matched');
+          Continue;
+        end;
+        NewEntry:=TJSONObject.Create(['cardId',TargetCard,'listId',TargetList,
+          'done',Entry.Get('done',False),'archived',Entry.Get('archived',False)]);
+        Cards.Add(NewEntry);
+        Estimate:=Entry.Find('estimate');
+        if (Estimate=nil) or (Estimate.JSONType=jtNull) then
+        begin
+          Inc(Missing);
+          NewEntry.Add('estimate',TJSONNull.Create);
+        end
+        else
+        begin
+          if not (Estimate is TJSONNumber) or IsNan(Estimate.AsFloat) or IsInfinite(Estimate.AsFloat) or
+            (Estimate.AsFloat<0) then raise EConvertError.Create('Invalid Scrum snapshot estimate');
+          Total:=Total+Estimate.AsFloat;
+          NewEntry.Add('estimate',Estimate.Clone);
+        end;
+      end;
+      Result.Add('totalEstimate',Total);
+      Result.Add('missingEstimates',Missing);
+    except Result.Free; raise; end;
+  end;
+
+  procedure StagePlanningRecord(Source:TJSONObject; const Id:string);
+  const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int","startedAt":"date","completedAt":"date","cancelledAt":"date","releasedAt":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"}}';
+  var Doc:TJSONObject; V:TJSONData; Field,State,Ref:string; Stamp:TDateTime; NowMs,StartMs,EndMs,Millis:Int64;
+  begin
+    State:=Source.Get('state','');
+    if (State<>'planned') and (State<>'active') and (State<>'closed') and
+      (State<>'cancelled') and (State<>'released') then raise EConvertError.Create('Invalid planning state');
     NowMs:=DateTimeToUnix(Now,False)*1000;
     StartMs:=Low(Int64); EndMs:=High(Int64);
-    Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'state','planned','name',Trim(Source.Get('name','')),
+    Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'state',State,'name',Trim(Source.Get('name','')),
       'revision',1,'incarnation',NewId,'createdBy',UserId,'updatedBy',UserId,'createdAt',NowMs,'updatedAt',NowMs]);
     try
-      for Field in ['goal','notes','capacity','capacityUnit'] do
+      for Field in ['goal','notes','capacity','capacityUnit','cancellationReason'] do
       begin
         V:=Source.Find(Field);
         if (V=nil) or (V.JSONType=jtNull) then Continue;
@@ -8523,7 +8602,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
           raise EConvertError.Create('Invalid Scrum planning text');
         Doc.Add(Field,V.Clone);
       end;
-      for Field in ['plannedStart','plannedEnd'] do
+      for Field in ['plannedStart','plannedEnd','startedAt','completedAt','cancelledAt','releasedAt'] do
       begin
         V:=Source.Find(Field);
         if (V=nil) or (V.JSONType=jtNull) then Continue;
@@ -8531,10 +8610,20 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         if not (V is TJSONString) or not TryISO8601ToDate(V.AsString,Stamp,True) then
           raise EConvertError.Create('Invalid Scrum planning date');
         Millis:=DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp);
-        if Field='plannedStart' then StartMs:=Millis else EndMs:=Millis;
+        if Field='plannedStart' then StartMs:=Millis;
+        if Field='plannedEnd' then EndMs:=Millis;
         Doc.Add(Field,Millis);
       end;
       if StartMs>EndMs then raise EConvertError.Create('Scrum plan ends before it starts');
+      for Field in ['startSnapshot','closeSnapshot'] do
+      begin
+        V:=Source.Find(Field);
+        if V=nil then Continue;
+        if not (V is TJSONObject) then raise EConvertError.Create('Invalid Scrum snapshot');
+        Doc.Add(Field,ImportSnapshot(TJSONObject(V),'sprints.'+Source.Get('_id','')+'.'+Field));
+      end;
+      Ref:=SprintMap.Get(Source.Get('rolloverSprintId',''),'');
+      if Ref<>'' then Doc.Add('rolloverSprintId',Ref);
       Doc.Add('provenance',ScrumRecordProvenance(Source,SourceBoard));
       StageRecord(Doc,Id,Hints);
     finally Doc.Free; end;
@@ -8669,7 +8758,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   procedure PlanCardChanges(Entries:TJSONArray);
   var CardIds,SourceCards,Targets:TJSONArray; TargetIndex:TJSONObject; Matches:TScrumCardMatches;
-    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows,EventRows,FollowUpIds:TJSONData;
+    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows,EventRows,FollowUpIds,Snapshot,SnapshotRows:TJSONData;
     QueryRows:TWLRows; QueryRow:TWLRow; J,Updated,Unchanged,Unmatched:Integer;
     CardId,Field,Reason,Ref,Previous,CardReadSql:string; Changed:Boolean;
     Past,Releases,OldReleases,SourceReleases:TJSONArray; K,TextLimit:Integer;
@@ -8731,6 +8820,22 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
               CardIds.Add(CardId);
             end;
           end;
+      for K:=0 to NewSprints.Count-1 do
+        for Field in ['startSnapshot','closeSnapshot'] do
+        begin
+          Snapshot:=NewSprints.Objects[K].Find(Field);
+          if not (Snapshot is TJSONObject) then Continue;
+          SnapshotRows:=TJSONObject(Snapshot).Find('cards');
+          if not (SnapshotRows is TJSONArray) then Continue;
+          for J:=0 to SnapshotRows.Count-1 do
+            if SnapshotRows.Items[J] is TJSONObject then
+            begin
+              CardId:=TJSONObject(SnapshotRows.Items[J]).Get('cardId','');
+              if (CardId='') or (Ids.IndexOf(CardId)>=0) then Continue;
+              Ids.Add(CardId);
+              CardIds.Add(CardId);
+            end;
+        end;
       if CardIds.Count=0 then Exit;
       SourceRows:=FileData.Find('cards');
       if (FileData<>Transfer) and (SourceRows is TJSONArray) then
@@ -8912,7 +9017,7 @@ begin
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
     if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
-    if (Data.Count>0) and (Key<>'cards') and (Key<>'events') then CanApply:=False;
+    if (Data.Count>0) and (Key<>'cards') and (Key='dailyObservations') then CanApply:=False;
     if (Key='dailyObservations') and (FormatName='wekan-scrum-1') then
       Exit(Fail(400,'invalid-scrum-transfer','Daily observations require version 2'));
   end;
@@ -8929,7 +9034,7 @@ begin
   Summary:=TJSONObject.Create(['dryRun',DryRun,'changed',False,'dailyObservations',0,'truncated',False]);
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
-  SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create; CardMap:=TJSONObject.Create;
+  SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create; CardMap:=TJSONObject.Create; NewSprints:=TJSONArray.Create;
   try
     Ids.Sorted:=True;
     Ids.CaseSensitive:=True;
@@ -8944,7 +9049,21 @@ begin
       if Kind='events' then
       begin
         Data:=Transfer.Find('cards');
-        try PlanCardChanges(TJSONArray(Data));
+        try
+          PlanCardChanges(TJSONArray(Data));
+          Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints';
+          for I:=0 to NewSprints.Count-1 do
+          begin
+            Item:=NewSprints.Objects[I];
+            if not DryRun then StagePlanningRecord(Item,SprintMap.Get(Item.Get('_id',''),''))
+            else
+              for Key in ['startSnapshot','closeSnapshot'] do
+              begin
+                Parsed:=Item.Find(Key);
+                if Parsed is TJSONObject then
+                  ImportSnapshot(TJSONObject(Parsed),'sprints.'+Item.Get('_id','')+'.'+Key).Free;
+              end;
+          end;
         except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
       end;
       Data:=Transfer.Find(Kind);
@@ -9021,9 +9140,8 @@ begin
             if Decision.Action=smaCreate then
             begin
               Item:=Incoming.Objects[I];
-              if (Item.Get('state','')<>'planned') or (Item.Find('startSnapshot')<>nil) or
-                (Item.Find('closeSnapshot')<>nil) or (Item.Find('rolloverSprintId')<>nil) then CanApply:=False;
-              if not DryRun then
+              if Kind='sprints' then NewSprints.Add(Item.Clone)
+              else if not DryRun then
                 try StagePlanningRecord(Item,TargetId);
                 except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
             end;
@@ -9080,7 +9198,7 @@ begin
     Summary.Add('canApply',CanApply);
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
