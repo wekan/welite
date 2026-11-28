@@ -3368,8 +3368,8 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
   Planning,Missing,Remove,BeforeNull,AfterNull,Closing:Boolean;
-  NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks:string;
-  PriorRecords,NextRecords,LiveCards,TargetCards:TJSONArray;
+  NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks:string;
+  PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index:Integer;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
@@ -3498,13 +3498,11 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
     finally Source.Free; Target.Free; Comparable.Free; Stored.Free; end;
   end;
 
-  function Metadata(Content:TJSONData; out Kind,Id:string; out IsNull:Boolean; Index:Integer=0):TJSONObject;
-  var Records,RecordData,Document,V:TJSONData;
+  function Metadata(Records:TJSONArray; out Kind,Id:string; out IsNull:Boolean; Index:Integer=0):TJSONObject;
+  var RecordData,Document,V:TJSONData;
   begin
     Result:=nil; IsNull:=False;
-    if not (Content is TJSONObject) then Exit;
-    Records:=TJSONObject(Content).Find('records');
-    if not (Records is TJSONArray) or (Index<0) or (Index>=Records.Count) then Exit;
+    if (Index<0) or (Index>=Records.Count) then Exit;
     RecordData:=Records.Items[Index];
     if not (RecordData is TJSONObject) then Exit;
     Kind:=Str(TJSONObject(RecordData),'type');
@@ -3568,14 +3566,82 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
     finally RefNames.Free; end;
   end;
 
-  function RecordsOnSide(const Field:string):TJSONArray;
+  function RecordsOnSide(Part:TJSONObject; const Field:string):TJSONArray;
   var Content,Records:TJSONData;
   begin
     Result:=nil;
-    Content:=Row.Find(Field);
+    Content:=Part.Find(Field);
     if not (Content is TJSONObject) then Exit;
     Records:=TJSONObject(Content).Find('records');
     if Records is TJSONArray then Result:=TJSONArray(Records);
+  end;
+
+  function BatchFilter(const Column:string):string;
+  begin
+    Result:='json_extract('+Column+',''$.boardId'')='+Q(BoardId)+
+      ' AND json_extract('+Column+',''$.group'')=''scrum'''+
+      ' AND json_extract('+Column+',''$.entityType'')=''scrum'''+
+      ' AND json_extract('+Column+',''$.batchId'')='+Q(BatchId);
+  end;
+
+  function LoadParts:Boolean;
+  var Part:TJSONObject; PreviousSide,NextSide:TJSONArray; I,J:Integer; Selected:Boolean;
+  begin
+    Result:=False;
+    if BatchId='' then Parts.Add(Row.Clone)
+    else
+    begin
+      if Pos(#0,BatchId)>0 then Exit;
+      Parts.Free;
+      Parts:=FindDocs(Db,'changeHistory',BatchFilter('_ferretdb_sjson'),DocField('createdAt'));
+    end;
+    Selected:=False;
+    for I:=0 to Parts.Count-1 do
+    begin
+      Part:=Parts.Objects[I];
+      if HistoryRowHash(Part)<>Str(Part,'integrityHash') then Exit;
+      if Str(Part,'_id')=Str(Row,'_id') then
+      begin
+        if Str(Part,'integrityHash')<>Str(Row,'integrityHash') then Exit;
+        Selected:=True;
+      end;
+      if BatchId<>'' then
+        if (Str(Part,'entityId')<>BoardId) or (Str(Part,'userId')<>Str(Row,'userId')) or
+          (Str(Part,'changeType')<>Str(Row,'changeType')) then Exit;
+      PreviousSide:=RecordsOnSide(Part,'previousContent');
+      NextSide:=RecordsOnSide(Part,'newContent');
+      if (PreviousSide=nil) or (NextSide=nil) or (PreviousSide.Count=0) or
+        (PreviousSide.Count<>NextSide.Count) or (PreviousSide.Count>1000) then Exit;
+      for J:=0 to PreviousSide.Count-1 do
+      begin
+        PriorRecords.Add(PreviousSide.Items[J].Clone);
+        NextRecords.Add(NextSide.Items[J].Clone);
+      end;
+    end;
+    Result:=Selected;
+  end;
+
+  function BatchComplete:Boolean;
+  var Snapshot,Cards:TJSONData; Count:Integer;
+  begin
+    Snapshot:=After.Find('closeSnapshot');
+    if not (Snapshot is TJSONObject) then Exit(False);
+    Cards:=TJSONObject(Snapshot).Find('cards');
+    if Cards is TJSONArray then Count:=Cards.Count
+    else Count:=TJSONObject(Snapshot).Get('rowCount',-1);
+    Result:=Count=PriorRecords.Count-1;
+  end;
+
+  function PartGuard(Part:TJSONObject):string;
+  begin
+    Result:='EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
+      ',''$._id'')='+Q(Str(Part,'_id'))+' AND json_extract('+HistoryColumn+',''$.boardId'')='+Q(BoardId)+
+      ' AND json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Part,'integrityHash'));
+    if BatchId<>'' then Result:=Result+' AND '+BatchScope;
+    if Direction<>'restore' then
+      Result:=Result+' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Direction='undo','''false''','''true''')+
+        ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true''';
+    Result:=Result+')';
   end;
 
   function PrepareCloseCards:Boolean;
@@ -3591,8 +3657,8 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
       for Index:=0 to PriorRecords.Count-1 do
       begin
         if Index=SprintIndex then Continue;
-        OldMeta:=Metadata(Row.Find('previousContent'),OldKind,CardId,IsNull,Index);
-        NewMeta:=Metadata(Row.Find('newContent'),NewKind,NewId,IsNull,Index);
+        OldMeta:=Metadata(PriorRecords,OldKind,CardId,IsNull,Index);
+        NewMeta:=Metadata(NextRecords,NewKind,NewId,IsNull,Index);
         if (OldMeta=nil) or (NewMeta=nil) or (OldKind<>'card') or (NewKind<>'card') or
           (CardId='') or (CardId<>NewId) or (Pos(#0,CardId)>0) or (Seen.IndexOf(CardId)>=0) then Exit;
         Seen.Add(CardId);
@@ -3666,11 +3732,14 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
 begin
   Result:=False; Error:='';
   BoardId:=Str(Row,'boardId');
-  if Str(Row,'batchId')<>'' then Exit;
-  PriorRecords:=RecordsOnSide('previousContent');
-  NextRecords:=RecordsOnSide('newContent');
-  if (PriorRecords=nil) or (NextRecords=nil) or (PriorRecords.Count=0) or
-    (PriorRecords.Count<>NextRecords.Count) or (PriorRecords.Count>1000) then Exit;
+  BatchId:=Str(Row,'batchId');
+  Parts:=TJSONArray.Create;
+  PriorRecords:=TJSONArray.Create;
+  NextRecords:=TJSONArray.Create;
+  LiveCards:=TJSONArray.Create;
+  TargetCards:=TJSONArray.Create;
+  try
+  if not LoadParts then begin Error:='history-conflict'; Exit; end;
   SprintIndex:=0;
   if PriorRecords.Count>1 then
   begin
@@ -3683,9 +3752,11 @@ begin
         SprintIndex:=Index;
       end;
   end;
-  Before:=Metadata(Row.Find('previousContent'),Kind,Id,BeforeNull,SprintIndex);
-  After:=Metadata(Row.Find('newContent'),OtherKind,OtherId,AfterNull,SprintIndex);
+  Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,SprintIndex);
+  After:=Metadata(NextRecords,OtherKind,OtherId,AfterNull,SprintIndex);
   Closing:=(Kind='scrum-sprint') and (Str(Before,'state')='active') and (Str(After,'state')='closed');
+  if (BatchId<>'') and (not Closing or not BatchComplete) then
+  begin Error:='history-conflict'; Exit; end;
   if (PriorRecords.Count>1) and not Closing then Exit;
   Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
   if ((Before=nil) and not (Planning and BeforeNull and
@@ -3693,11 +3764,6 @@ begin
     (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
     ((Id<>Str(Row,'entityId')) and not (Closing and (BoardId=Str(Row,'entityId')))) or (Pos(#0,Id+BoardId)>0) then Exit;
   if not (Planning or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
-  if HistoryRowHash(Row)<>Str(Row,'integrityHash') then
-  begin Error:='history-conflict'; Exit; end;
-  LiveCards:=TJSONArray.Create;
-  TargetCards:=TJSONArray.Create;
-  try
   if Direction='undo' then begin Put:=Before; Expected:=After; end
   else begin Put:=After; Expected:=Before; end;
   Remove:=Planning and (Put=nil);
@@ -3842,25 +3908,29 @@ begin
     Scope:=Scope+' AND '+Key+'='+Q(Original)+' AND '+Guard;
     Predicate:='EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+')';
   end;
-  HistoryGuard:='EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
-    ',''$._id'')='+Q(Str(Row,'_id'))+' AND json_extract('+HistoryColumn+',''$.boardId'')='+Q(BoardId)+
-    ' AND json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Row,'integrityHash'));
-  if Direction<>'restore' then
-    HistoryGuard:=HistoryGuard+' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Direction='undo','''false''','''true''')+
-      ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true''';
+  HistoryGuard:='1';
+  if BatchId<>'' then
+  begin
+    BatchScope:=BatchFilter(HistoryColumn);
+    HistoryGuard:='(SELECT count(*) FROM '+HistoryTable+' WHERE '+BatchScope+')='+IntToStr(Parts.Count);
+  end;
+  for Index:=0 to Parts.Count-1 do
+    HistoryChecks:=HistoryChecks+'SELECT CASE WHEN '+PartGuard(Parts.Objects[Index])+
+      ' THEN 1 ELSE json(''Scrum History part changed'') END; ';
   if not Planning then
     Mutation:='json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
       ColumnName+',''$.scrumRevision''),0)+1)';
   if Remove then Mutation:='DELETE FROM '+TableName+' WHERE '+Scope+'; '
   else if not Missing then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+')'+
-    ' THEN 1 ELSE json(''Scrum History changed'') END; '+CardChecks+Mutation+CardSql;
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+
+    ' THEN 1 ELSE json(''Scrum History changed'') END; '+HistoryChecks+CardChecks+Mutation+CardSql;
   if Direction<>'restore' then
   begin
     Flags:=TJSONObject.Create(['undone',Direction='undo']);
     try
       if Direction='undo' then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
-      Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
+      for Index:=0 to Parts.Count-1 do
+        Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Parts.Objects[Index],'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
     finally Flags.Free; end;
   end;
   Sql:=Sql+'COMMIT;';
@@ -3874,7 +3944,7 @@ begin
       if not Missing then
         if IsShared(Db) then Current:=ExactObject(PlainDocument(Original)) else Current:=ExactObject(Original);
       try
-        if Closing then RecordScrumCloseHistory(Db,UserId,BoardId,Id,'',Current,Put,LiveCards,TargetCards,Str(Row,'_id'))
+        if Closing then RecordScrumCloseHistory(Db,UserId,BoardId,Id,NewId,Current,Put,LiveCards,TargetCards,Str(Row,'_id'))
         else RecordScrumPlanningHistory(Db,UserId,BoardId,Kind,Id,Current,Put,Str(Row,'_id'));
       finally Current.Free; end;
     end
@@ -3895,7 +3965,7 @@ begin
     end;
   end;
   Result:=True;
-  finally TargetCards.Free; LiveCards.Free; end;
+  finally TargetCards.Free; LiveCards.Free; NextRecords.Free; PriorRecords.Free; Parts.Free; end;
 end;
 
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
