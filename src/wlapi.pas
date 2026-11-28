@@ -70,6 +70,7 @@ procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardZip(aRequest: TRequest; aResponse: TResponse);
+procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardVikunja(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardCsv(aRequest: TRequest; aResponse: TResponse);
@@ -3120,82 +3121,98 @@ begin
   end;
 end;
 
+function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject):string;
+var CreatedAt,ModifiedAt:string;
+begin
+  if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
+  CreatedAt := Payload.Get('createdAt', '');
+  ModifiedAt := Payload.Get('modifiedAt', '');
+  FilterBoardExportFields(Payload, Fields,
+    (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
+    (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
+    (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'));
+  case Format of
+    'todotxt': Result := TodoTxtBoard(Payload);
+    'todoist': Result := TodoistBoard(Payload);
+    'meistertask': Result := MeisterTaskBoard(Payload);
+    'linear': Result := LinearBoard(Payload);
+    'quire': Result := QuireBoard(Payload);
+    'pivotal': Result := PivotalBoard(Payload);
+    'redmine': Result := RedmineBoard(Payload);
+    'clickup': Result := ClickUpBoard(Payload);
+    'ticktick': Result := TickTickBoard(Payload);
+    'notion': Result := NotionBoard(Payload);
+    'taiga':
+      begin
+        if (Fields='') or
+          (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
+          LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
+        Result:=TaigaBoard(Payload);
+      end;
+    'jira': Result := JiraExport(Payload, (Fields='') or
+      (Pos(',people,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0));
+    'openproject': Result := OpenProjectExport(Payload);
+    'focalboard': Result := FocalboardBoard(Payload);
+    'tasksorg': Result := TasksOrgBoard(Payload);
+    'superproductivity': Result := SuperProductivityBoard(Payload);
+    'wrikeworkflow': Result := ExportWrikeWorkflow(T.Db,BoardId);
+    'obsidian': Result := ObsidianBoard(Payload);
+    'taskwarrior': Result := TaskwarriorBoard(Payload);
+    'orgmode': Result := OrgModeBoard(Payload);
+    'leo': Result := LeoBoard(Payload);
+    'nullboard': Result := NullboardExport(Payload, CreatedAt);
+    'kanri': Result := KanriExport(Payload, CreatedAt, ModifiedAt);
+    'trello': Result := TrelloExport(Payload);
+    'deck': Result := DeckExport(Payload);
+    'asana': Result := AsanaExport(Payload);
+    'zenkit': Result := ZenkitExport(Payload);
+    'kanboard': Result := KanboardExport(Payload);
+    'github','gitea','forgejo': Result := GitIssueExport(Payload,False);
+    'gitlab':
+      begin
+        LoadBoardExportPlanning(T.Db,BoardId,Payload);
+        Result:=GitIssueExport(Payload,True);
+      end;
+    else Result := OutlineBoard(Payload, Format='opml');
+  end;
+end;
+
+function BoardTextExportType(const Format:string; out MediaType,Extension:string):Boolean;
+begin
+  case Format of
+    'opml': begin MediaType := 'text/x-opml'; Extension := 'opml'; end;
+    'leo': begin MediaType := 'application/xml'; Extension := 'leo'; end;
+    'orgmode': begin MediaType := 'text/x-org'; Extension := 'org'; end;
+    'taiga','jira','openproject','superproductivity','tasksorg','wrikeworkflow','kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin MediaType := 'application/json'; Extension := 'json'; end;
+    'focalboard': begin MediaType := 'application/x-ndjson'; Extension := 'boardarchive'; end;
+    'nullboard': begin MediaType := 'application/json'; Extension := 'nbx'; end;
+    'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick','notion': begin MediaType := 'text/csv'; Extension := 'csv'; end;
+    'todotxt': begin MediaType := 'text/plain'; Extension := 'txt'; end;
+    'markdown','obsidian': begin MediaType := 'text/markdown'; Extension := 'md'; end;
+    else Exit(False);
+  end;
+  Result:=True;
+end;
+
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Body, Extension, CreatedAt, ModifiedAt, Format: string; Payload: TJSONObject; Output:TStringStream;
+var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream;
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
+  if not BoardTextExportType(Format,MediaType,Extension) then
+  begin SendError(aResponse,404,'Unknown export format'); Exit; end;
+  aResponse.ContentType:=MediaType;
+  if (Format='gitlab') and (not BoardCanRead(T.Db,UserId,BoardId) or
+    not BoardFieldExportAllowed(T.Db,UserId,BoardId,True)) then
+  begin SendError(aResponse,403,'Board export forbidden'); Exit; end;
   try
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
     if Payload = nil then begin SendError(aResponse, 403, 'Board export forbidden'); Exit; end;
     try
-      if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
-      CreatedAt := Payload.Get('createdAt', '');
-      ModifiedAt := Payload.Get('modifiedAt', '');
-      FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
-        (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
-        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
-        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'));
-      case Format of
-        'todotxt': Body := TodoTxtBoard(Payload);
-        'todoist': Body := TodoistBoard(Payload);
-        'meistertask': Body := MeisterTaskBoard(Payload);
-        'linear': Body := LinearBoard(Payload);
-        'quire': Body := QuireBoard(Payload);
-        'pivotal': Body := PivotalBoard(Payload);
-        'redmine': Body := RedmineBoard(Payload);
-        'clickup': Body := ClickUpBoard(Payload);
-        'ticktick': Body := TickTickBoard(Payload);
-        'notion': Body := NotionBoard(Payload);
-        'taiga':
-          begin
-            if (aRequest.QueryFields.Values['fields']='') or
-              (Pos(',scrum,',','+StringReplace(aRequest.QueryFields.Values['fields'],' ','',[rfReplaceAll])+',')>0) then
-              LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
-            Body:=TaigaBoard(Payload);
-          end;
-        'jira': Body := JiraExport(Payload, (aRequest.QueryFields.Values['fields']='') or
-          (Pos(',people,',','+StringReplace(aRequest.QueryFields.Values['fields'],' ','',[rfReplaceAll])+',')>0));
-        'openproject': Body := OpenProjectExport(Payload);
-        'focalboard': Body := FocalboardBoard(Payload);
-        'tasksorg': Body := TasksOrgBoard(Payload);
-        'superproductivity': Body := SuperProductivityBoard(Payload);
-        'wrikeworkflow': Body := ExportWrikeWorkflow(T.Db,BoardId);
-        'obsidian': Body := ObsidianBoard(Payload);
-        'taskwarrior': Body := TaskwarriorBoard(Payload);
-        'orgmode': Body := OrgModeBoard(Payload);
-        'leo': Body := LeoBoard(Payload);
-        'nullboard': Body := NullboardExport(Payload, CreatedAt);
-        'kanri': Body := KanriExport(Payload, CreatedAt, ModifiedAt);
-        'trello': Body := TrelloExport(Payload);
-        'deck': Body := DeckExport(Payload);
-        'asana': Body := AsanaExport(Payload);
-        'zenkit': Body := ZenkitExport(Payload);
-        'kanboard': Body := KanboardExport(Payload);
-        'github','gitea','forgejo': Body := GitIssueExport(Payload,False);
-        'gitlab':
-          begin
-            if not BoardCanRead(T.Db,UserId,BoardId) or not BoardFieldExportAllowed(T.Db,UserId,BoardId,True) then
-            begin SendError(aResponse,403,'Board export forbidden'); Exit; end;
-            LoadBoardExportPlanning(T.Db,BoardId,Payload);
-            Body:=GitIssueExport(Payload,True);
-          end;
-        else Body := OutlineBoard(Payload, Format='opml');
-      end;
+      Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload);
     finally Payload.Free; end;
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
   aResponse.Code := 200;
-  case Format of
-    'opml': begin aResponse.ContentType := 'text/x-opml'; Extension := 'opml'; end;
-    'leo': begin aResponse.ContentType := 'application/xml'; Extension := 'leo'; end;
-    'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
-    'taiga','jira','openproject','superproductivity','tasksorg','wrikeworkflow','kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
-    'focalboard': begin aResponse.ContentType := 'application/x-ndjson'; Extension := 'boardarchive'; end;
-    'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
-    'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick','notion': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
-    'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
-    else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
-  end;
   aResponse.ContentType := aResponse.ContentType + '; charset=utf-8';
   aResponse.SetCustomHeader('Content-Disposition', 'attachment; filename="board.' + Extension + '"');
   aResponse.SetCustomHeader('Cache-Control', 'private, no-store');
@@ -3206,6 +3223,109 @@ begin
     aResponse.ContentStream:=Output;
     try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
   finally Output.Free; end;
+end;
+
+procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
+var T:TWLTenant; Session:TWLSession;
+  Format,MediaType,Extension,UserId,Fields,BoardId,IdFilter,Id,Body,Base,Name,Skipped:string;
+  Rows:TWLRows; Row:TWLRow; Payload:TJSONObject;
+  Archive:TZipper; Output:TMemoryStream; Files:TList; Used:TStringList;
+  NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
+
+  procedure AddFile(const FileName,Content:string);
+  var FileStream:TStringStream;
+  begin
+    FileStream:=TStringStream.Create(Content);
+    Files.Add(FileStream);
+    Archive.Entries.AddFileEntry(FileStream,FileName);
+  end;
+
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if SharedSettingOn(T.Db,'disableAllExport') or SharedSettingOn(T.Db,'anonymizeExportUsers') then
+  begin SendError(aResponse,403,'Board export restricted by instance settings'); Exit; end;
+  Format:=aRequest.RouteParams['format'];
+  if not BoardTextExportType(Format,MediaType,Extension) then
+  begin SendError(aResponse,404,'Unknown export format'); Exit; end;
+  if (aRequest.Authorization<>'') or (aRequest.QueryFields.Values['authToken']<>'') or
+    (aRequest.QueryFields.Values['token']<>'') then
+  begin
+    if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  end
+  else if Html5User(T.Db,aRequest,Session) or
+    ValidateSession(T.Db,aRequest,SessionIdFromRequest(aRequest),Session) then UserId:=Session.UserId
+  else begin SendError(aResponse,401,'Sign in to export boards'); Exit; end;
+  IdFilter:='';
+  if aRequest.QueryFields.Values['boardIds']<>'' then
+  begin
+    IdPattern:=TRegExpr.Create('^[A-Za-z0-9_-]{1,64}$');
+    try
+      for Id in aRequest.QueryFields.Values['boardIds'].Split([',']) do
+        if IdPattern.Exec(Trim(Id)) then IdFilter:=IdFilter+','+QuotedStr(Trim(Id));
+    finally IdPattern.Free; end;
+    if IdFilter='' then begin SendError(aResponse,404,'No board to export'); Exit; end;
+    IdFilter:=' AND b.id IN ('+Copy(IdFilter,2,MaxInt)+')';
+  end;
+  Rows:=T.Db.Query('SELECT b.id,b.title FROM boards b WHERE b.archived=0 AND COALESCE(b.type,''board'')=''board'''+
+    ' AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.id AND m.isActive=1 AND m.userId='+QuotedStr(UserId)+
+    ')'+IdFilter+' ORDER BY b.title,b.id LIMIT 1000;');
+  Fields:=aRequest.QueryFields.Values['fields'];
+  Archive:=TZipper.Create; Output:=TMemoryStream.Create; Files:=TList.Create;
+  Used:=TStringList.Create; NamePattern:=TRegExpr.Create('[^A-Za-z0-9._-]+|-+');
+  try
+    Used.CaseSensitive:=False;
+    Used.Add('skipped.txt');
+    Count:=0;
+    Skipped:='';
+    for Row in Rows do
+    begin
+      BoardId:=Row[0];
+      try
+        Payload:=nil;
+        if BoardHasMember(T.Db,UserId,BoardId) and not AssignedOnlyMember(T.Db,UserId,BoardId) then
+          Payload:=ReadRestBoardExport(T,UserId,BoardId,False);
+        if Payload=nil then
+        begin
+          Skipped:=Skipped+Row[1]+' ('+BoardId+'): Board export forbidden'+#10;
+          Continue;
+        end;
+        try
+          Body:=RenderBoardTextExport(T,BoardId,Format,Fields,Payload);
+        finally Payload.Free; end;
+      except
+        Skipped:=Skipped+Row[1]+' ('+BoardId+'): Could not export board'+#10;
+        Continue;
+      end;
+      Base:=NamePattern.Replace(Row[1],'-');
+      while (Base<>'') and (Base[1] in ['-','.']) do Delete(Base,1,1);
+      while (Base<>'') and (Base[Length(Base)] in ['-','.']) do SetLength(Base,Length(Base)-1);
+      Base:=Copy(Base,1,80);
+      if Base='' then Base:='board';
+      Name:=Base+'.'+Extension;
+      Attempt:=2;
+      while Used.IndexOf(Name)>=0 do
+      begin Name:=Base+'-'+IntToStr(Attempt)+'.'+Extension; Inc(Attempt); end;
+      Used.Add(Name);
+      AddFile(Name,Body);
+      Inc(Count);
+    end;
+    if Count=0 then begin SendError(aResponse,404,'No board to export'); Exit; end;
+    if Skipped<>'' then AddFile('skipped.txt',Skipped);
+    Archive.SaveToStream(Output);
+    Output.Position:=0;
+    aResponse.Code:=200;
+    aResponse.ContentType:='application/zip';
+    aResponse.SetCustomHeader('Content-Disposition','attachment; filename="wekan-boards-'+Format+'.zip"');
+    aResponse.SetCustomHeader('Cache-Control','private, no-store');
+    aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
+    aResponse.ContentLength:=Output.Size;
+    aResponse.ContentStream:=Output;
+    try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
+  finally
+    Archive.Free;
+    for I:=0 to Files.Count-1 do TObject(Files[I]).Free;
+    Files.Free; Output.Free; Used.Free; NamePattern.Free;
+  end;
 end;
 
 procedure ApiBoardVikunja(aRequest: TRequest; aResponse: TResponse);

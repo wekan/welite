@@ -988,6 +988,7 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/asana', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/zenkit', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/kanboard', rmGet, @ApiBoardTextExport);
+  HTTPRouter.RegisterRoute('/api/export-all-boards/:format', rmGet, @ApiAllBoardZip);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/markdown', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/opml', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/leo', rmGet, @ApiBoardTextExport);

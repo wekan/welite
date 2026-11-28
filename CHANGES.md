@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download selected or all exportable boards in a ZIP using the external
+  text formats. All Boards offers Markdown, Trello and Obsidian Kanban.
+  The browser audit covers the archive and board membership checks.
+
 - Show the localized heading, explanation and board link after an import
   with warnings. The shared Chromium suite covers 66 report locales and
   multiline Unicode Markdown import.

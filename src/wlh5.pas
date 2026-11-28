@@ -1410,7 +1410,13 @@ begin
     '<ul class="board-list-menu js-board-sections">' +
     MenuItem('starred', 'fa-star', 'starred-boards', 'Starred Boards', Starred) +
     MenuItem('remaining', 'fa-th-large', 'remaining', 'Remaining', Remaining) +
-    '</ul><ul class="board-list js-boards">' + Items + '</ul></div>';
+    '</ul><ul class="board-list js-boards">' + Items + '</ul>' +
+    IfThen(SharedSettingOn(Db,'disableAllExport') or SharedSettingOn(Db,'anonymizeExportUsers'),'',
+      '<details class="js-export-all-boards"><summary>'+E(Words.Text('export-all-boards','Export all boards'))+
+      '</summary><ul><li><a class="export-all-boards-format" download href="/api/export-all-boards/markdown">Markdown (.zip)</a></li>'+
+      '<li><a class="export-all-boards-format" download href="/api/export-all-boards/trello">Trello (.zip)</a></li>'+
+      '<li><a class="export-all-boards-format" download href="/api/export-all-boards/obsidian">Obsidian Kanban (.zip)</a></li>'+
+      '</ul></details>')+'</div>';
 end;
 
 // The user's own profile flag (users.profile.<Name>), as WeKan's profile keeps it.
