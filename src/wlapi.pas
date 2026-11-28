@@ -3131,7 +3131,7 @@ begin
   Result := True;
 end;
 
-procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False);
+procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False);
 var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
@@ -3152,6 +3152,7 @@ begin
   for CollectionName in ['scrumSprints','scrumReleases'] do
   begin
     if SprintsOnly and (CollectionName<>'scrumSprints') then Continue;
+    if Jira and (CollectionName<>'scrumReleases') then Continue;
     Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(CollectionName)+';');
     if Length(Names)=0 then Continue;
     if Length(Names)<>1 then raise Exception.Create('Ambiguous Scrum collection');
@@ -3159,8 +3160,9 @@ begin
     SortField:=IfThen(CollectionName='scrumSprints','plannedStart','plannedEnd');
     DescriptionField:=IfThen(CollectionName='scrumSprints','goal','notes');
     Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
-      Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+' FROM '+TableName+
-      ' WHERE '+Field('boardId')+'='+QuotedStr(BoardId)+' AND '+Field('state')+' IS NOT ''cancelled'''+
+      Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field('releasedAt')+','+
+      Field('provenance.system')+','+Field('provenance.recordId')+' FROM '+TableName+
+      ' WHERE '+Field('boardId')+'='+QuotedStr(BoardId)+IfThen(Jira,'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
     Data:=TJSONArray.Create;
     Payload.Add(CollectionName,Data);
@@ -3169,6 +3171,11 @@ begin
       Document:=TJSONObject.Create(['_id',Row[0],'name',Row[1],'state',Row[2],DescriptionField,Row[3]]);
       Document.Add('plannedStart',PlanningDate(Row[4]));
       Document.Add('plannedEnd',PlanningDate(Row[5]));
+      if Jira then
+      begin
+        Document.Add('releasedAt',PlanningDate(Row[6]));
+        if Row[7]='jira' then Document.Add('jiraId',Row[8]);
+      end;
       Data.Add(Document);
     end;
   end;
@@ -3202,8 +3209,13 @@ begin
           LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
         Result:=TaigaBoard(Payload);
       end;
-    'jira': Result := JiraExport(Payload, (Fields='') or
-      (Pos(',people,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0));
+    'jira':
+      begin
+        if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
+          LoadBoardExportPlanning(T.Db,BoardId,Payload,False,True);
+        Result:=JiraExport(Payload,(Fields='') or
+          (Pos(',people,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0));
+      end;
     'openproject': Result := OpenProjectExport(Payload);
     'focalboard': Result := FocalboardBoard(Payload);
     'tasksorg': Result := TasksOrgBoard(Payload);

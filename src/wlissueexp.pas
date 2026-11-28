@@ -34,7 +34,7 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople:Boolean):string;
-var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames:TJSONObject;
+var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   I,J:Integer;
@@ -107,14 +107,70 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     end;
   end;
 
+  procedure AddPlanning;
+  var Meta,Release,Version:TJSONObject; Versions,Ids:TJSONArray;
+    K:Integer; Key,DateText,Name,ReleaseId:string;
+    procedure AddVersion(const Id:string);
+    var N:Integer;
+    begin
+      if Id='' then Exit;
+      Release:=Releases.Get(Id,TJSONObject(nil));
+      if Release=nil then Exit;
+      Name:=Release.Get('name','');
+      if Trim(Name)='' then Exit;
+      ReleaseId:=Release.Get('jiraId','');
+      if ReleaseId='' then ReleaseId:=Id;
+      for N:=0 to Versions.Count-1 do
+        if Versions.Objects[N].Get('id','')=ReleaseId then Exit;
+      Version:=TJSONObject.Create(['id',ReleaseId,'name',Name,'released',Release.Get('state','')='released']);
+      DateText:=Release.Get('plannedEnd','');
+      if DateText='' then DateText:=Release.Get('releasedAt','');
+      if Length(DateText)>=10 then Version.Add('releaseDate',Copy(DateText,1,10));
+      if Release.Get('notes','')<>'' then Version.Add('description',Release.Get('notes',''));
+      Versions.Add(Version);
+    end;
+  begin
+    Key:=Categories.Get(Card.Get('listId',''),'');
+    if Key<>'' then Fields.Objects['status'].Add('statusCategory',TJSONObject.Create(['key',Key]));
+    Meta:=Card.Get('scrum',TJSONObject(nil));
+    if Meta=nil then Exit;
+    Name:=Meta.Get('issueType','');
+    if Name<>'' then Fields.Add('issuetype',TJSONObject.Create(['name',Name]));
+    Versions:=TJSONArray.Create;
+    Fields.Add('fixVersions',Versions);
+    Ids:=Meta.Get('releaseIds',TJSONArray(nil));
+    if Ids<>nil then
+      for K:=0 to Ids.Count-1 do AddVersion(Ids.Strings[K])
+    else AddVersion(Meta.Get('releaseId',''));
+    if Versions.Count=0 then Fields.Delete('fixVersions');
+  end;
+
 begin
   Issues:=TJSONArray.Create;
   Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),'issues',Issues]);
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
+  Categories:=TJSONObject.Create; Releases:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
   FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
   try
-    IndexNames(Board.Arrays['lists'],'title',Lists);
+    Values:=Board.Arrays['lists'];
+    IndexNames(Values,'title',Lists);
+    for I:=0 to Values.Count-1 do
+    begin
+      Row:=Values.Objects[I];
+      Tracking:=Row.Get('scrum',TJSONObject(nil));
+      if Tracking=nil then Continue;
+      Key:='';
+      case Tracking.Get('category','') of
+        'todo': Key:='new';
+        'doing': Key:='indeterminate';
+        'done': Key:='done';
+      end;
+      if Key<>'' then Categories.Add(Row.Get('_id',''),Key);
+    end;
+    Values:=Board.Get('scrumReleases',TJSONArray(nil));
+    if Values<>nil then for I:=0 to Values.Count-1 do
+      Releases.Add(Values.Objects[I].Get('_id',''),Values.Objects[I].Clone);
     if IncludePeople then IndexNames(Board.Arrays['users'],'username',People);
     IndexNames(Board.Get('labels',TJSONArray(nil)),'name',Labels);
     Values:=Board.Arrays['customFields'];
@@ -208,11 +264,12 @@ begin
       end;
       if Replies.Count=0 then Fields.Delete('comment');
       AddCustomFields;
+      AddPlanning;
     end;
     if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
   finally
-    FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
+    Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;
 

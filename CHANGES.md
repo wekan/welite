@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Jira issue types, status categories and fix versions when Scrum
+  is selected. Preserve imported version IDs and release dates.
+
 - Export selected custom fields in Jira issue JSON with a field-name map,
   typed scalar values and resolved dropdown option names.
 
