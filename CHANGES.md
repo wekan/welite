@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Share Chromium coverage with Weddy for Jira imports that preserve comment
+  attribution, completed checklist items and card custom fields.
+
 - Use the same title selectors as Weddy for 21 import audit cases, including
   WeKan JSON, Trello ZIP and external workbook imports. The selectors no
   longer depend on source line numbers. All 21 cases passed in Chromium.
