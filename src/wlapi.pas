@@ -68,6 +68,8 @@ procedure ApiBoardExport(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardDocument(aRequest: TRequest; aResponse: TResponse);
 function ReadScrumSnapshotCards(Db: TWLDb; Snap: TJSONObject;
   const BoardId, SprintId, Kind, ChunkTable, TimestampSql: string): TJSONArray;
+procedure ApiScrumDailyReport(aRequest:TRequest; aResponse:TResponse);
+function ReadScrumDailyHistory(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
@@ -3914,6 +3916,217 @@ begin
     MissingFields.Free; ReleaseIds.Free; SprintIds.Free; Fields.Free; Lists.Free; Cards.Free;
     Losses.Free; Transfer.Free;
   end;
+end;
+
+function DailyHistorySnapshot(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
+const Limit=366;
+  GroupNames:array[0..2] of string=('scope','remaining','completed');
+type TDailyTotal=record Count,Unknown:Integer; Estimate:Double; end;
+var Shared,Restricted,Admin:Boolean; SprintTable,DailyTable,ChunkTable,PendingTable,ColumnName,Scope,StartSql,
+  Stamp,Key,EstimateField:string; Rows:TWLRows; Raw:TWLRow; Sprint,Start,Obs,Snap,Item:TJSONObject;
+  Output,Cards:TJSONArray; Data,Value:TJSONData; I,J,K:Integer; Visible:TStringList; Totals:array[0..2] of TDailyTotal;
+
+  function TableFor(const Name,NativeName:string):string;
+  var Tables:TWLRows;
+  begin
+    Result:='';
+    if Shared then
+    begin
+      Tables:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Name));
+      if Length(Tables)=1 then Result:='"'+StringReplace(Tables[0][0],'"','""',[rfReplaceAll])+'"';
+    end
+    else if (NativeName<>'') and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(NativeName)))=1) then
+      Result:=NativeName;
+  end;
+
+  function ReadDoc(const Json:string):TJSONObject;
+  begin
+    if Shared then Result:=ExactObject(PlainDocument(Json)) else Result:=ExactObject(Json);
+  end;
+
+  procedure AddTotal(Group:Integer; Estimate:TJSONData);
+  begin
+    Inc(Totals[Group].Count);
+    if (Estimate is TJSONNumber) and (Estimate.AsFloat>=0) then
+      Totals[Group].Estimate:=Totals[Group].Estimate+Estimate.AsFloat
+    else Inc(Totals[Group].Unknown);
+  end;
+
+begin
+  Reply:=nil;
+  if (SprintId='') or (Length(UTF8Decode(SprintId))>200) or (Pos(#0,BoardId+SprintId)>0) then Exit(400);
+  Restricted:=AssignedOnlyMember(Db,UserId,BoardId);
+  if not BoardCanRead(Db,UserId,BoardId) and not Restricted then Exit(403);
+  Admin:=Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+
+    ' AND userId='+QuotedStr(UserId)+' AND isActive=1 AND isAdmin=1'))=1;
+  Shared:=IsShared(Db);
+  if Shared then ColumnName:='_ferretdb_sjson' else ColumnName:='document';
+  PendingTable:=TableFor('scrumImportPending','');
+  if (PendingTable<>'') and (Length(Db.Query('SELECT 1 FROM '+PendingTable+
+    ' WHERE json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId)))>0) then Exit(409);
+  SprintTable:=TableFor('scrumSprints','_wl_scrum_sprints');
+  if SprintTable='' then Exit(404);
+  Scope:='json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId);
+  if Length(Db.Query('SELECT 1 FROM '+SprintTable+' WHERE '+Scope+
+    ' AND json_type('+ColumnName+',''$.scrumImportPending'')=''true'' LIMIT 1'))>0 then Exit(409);
+  Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+SprintTable+' WHERE '+Scope+
+    ' AND json_extract('+ColumnName+',''$._id'')='+QuotedStr(SprintId));
+  if Length(Rows)<>1 then Exit(404);
+  Sprint:=ReadDoc(Rows[0][0]);
+  Visible:=TStringList.Create;
+  try
+    try
+      Visible.CaseSensitive:=True; Visible.Sorted:=True;
+      Reply:=TJSONObject.Create(['sprintName',Sprint.Get('name',''),'partial',Restricted,'truncated',False]);
+      Output:=TJSONArray.Create; Reply.Add('rows',Output);
+      Data:=Sprint.Find('startSnapshot');
+      if not (Data is TJSONObject) then Exit(200);
+      Start:=TJSONObject(Data);
+      Data:=Start.Find('at');
+      if not (Data is TJSONNumber) then raise Exception.Create('Invalid start timestamp');
+      StartSql:=Data.AsJSON;
+      DailyTable:=TableFor('scrumDailySnapshots','_wl_scrum_daily_snapshots');
+      if DailyTable='' then Exit(200);
+      ChunkTable:=TableFor('scrumSnapshotRows','');
+      if Restricted then
+      begin
+        Rows:=Db.Query('SELECT c.id FROM cards c JOIN card_assignees a ON a.cardId=c.id WHERE c.boardId='+
+          QuotedStr(BoardId)+' AND c.deletedAt IS NULL AND a.userId='+QuotedStr(UserId));
+        for Raw in Rows do Visible.Add(Raw[0]);
+      end;
+      Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+DailyTable+' WHERE '+Scope+
+        ' AND json_extract('+ColumnName+',''$.sprintId'')='+QuotedStr(SprintId)+
+        ' AND COALESCE(json_extract('+ColumnName+',''$.startedAt.$d''),json_extract('+ColumnName+
+        ',''$.startedAt''))='+StartSql+' ORDER BY COALESCE(json_extract('+ColumnName+
+        ',''$.capturedAt.$d''),json_extract('+ColumnName+',''$.capturedAt'')) DESC, json_extract('+
+        ColumnName+',''$._id'') DESC LIMIT '+IntToStr(Limit+1));
+      Reply.Booleans['truncated']:=Length(Rows)>Limit;
+      for I:=Min(Length(Rows),Limit)-1 downto 0 do
+      begin
+        Obs:=ReadDoc(Rows[I][0]);
+        try
+          Data:=Obs.Find('snapshot');
+          if not (Data is TJSONObject) then raise Exception.Create('Invalid daily snapshot');
+          Snap:=TJSONObject(Data);
+          EstimateField:=Snap.Get('estimateCustomFieldId','');
+          if (Snap.Get('estimateSource','')='customField') and ((EstimateField='') or
+            (Length(Db.Query('SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId='+
+            QuotedStr(BoardId)+' AND f.id='+QuotedStr(EstimateField)+IfThen(Admin,'',' AND COALESCE(f.adminOnly,1)=0')))<>1)) then
+          begin FreeAndNil(Reply); Exit(403); end;
+          Stamp:='';
+          if Shared then Stamp:='json_extract('+QuotedStr(Rows[I][0])+',''$.snapshot.at'')';
+          Cards:=ReadScrumSnapshotCards(Db,Snap,BoardId,SprintId,'daily',ChunkTable,Stamp);
+          try
+            FillChar(Totals,SizeOf(Totals),0);
+            for J:=0 to Cards.Count-1 do
+            begin
+              Item:=Cards.Objects[J];
+              if Restricted and (Visible.IndexOf(Item.Get('cardId',''))<0) then Continue;
+              Value:=Item.Find('estimate');
+              AddTotal(0,Value);
+              if Item.Get('done',False) then AddTotal(2,Value) else AddTotal(1,Value);
+            end;
+          finally Cards.Free; end;
+          Item:=TJSONObject.Create(['day',Obs.Get('day',''),'unit',Snap.Get('unit',''),
+            'partial',Restricted or Snap.Get('partial',False),'consistency','observed']);
+          Output.Add(Item);
+          Data:=Obs.Find('capturedAt');
+          if not (Data is TJSONNumber) then raise Exception.Create('Invalid observation timestamp');
+          Item.Add('capturedAt',JsonDate(Data.AsInt64));
+          for Key in ['estimateSource','estimateCustomFieldId','completionPolicy'] do
+          begin
+            Data:=Snap.Find(Key);
+            if Data<>nil then Item.Add(Key,Data.Clone);
+          end;
+          for K:=0 to High(GroupNames) do
+            Item.Add(GroupNames[K],TJSONObject.Create(['count',Totals[K].Count,
+              'estimate',Totals[K].Estimate,'unknown',Totals[K].Unknown]));
+        finally Obs.Free; end;
+      end;
+      Result:=200;
+    except FreeAndNil(Reply); Result:=409; end;
+  finally Visible.Free; Sprint.Free; end;
+end;
+
+function ReadScrumDailyHistory(Db:TWLDb; const UserId,BoardId,SprintId:string; out Reply:TJSONObject):Integer;
+begin
+  Reply:=nil;
+  if not Db.BeginRead then Exit(409);
+  try
+    try Result:=DailyHistorySnapshot(Db,UserId,BoardId,SprintId,Reply);
+    except FreeAndNil(Reply); Result:=409; end;
+  finally
+    if not Db.EndRead then begin FreeAndNil(Reply); Result:=409; end;
+  end;
+end;
+
+procedure ApiScrumDailyReport(aRequest:TRequest; aResponse:TResponse);
+const Groups:array[0..2] of string=('scope','remaining','completed');
+  GroupKeys:array[0..2] of string=('scrum-observed-scope','scrum-incomplete','scrum-completed');
+var T:TWLTenant; Session:TWLSession; Words:TWLTranslator; BoardId,UserId,SprintId,Key,Caption,Filename:string;
+  Reply,Item,Totals:TJSONObject; Report,Header,Row,Rows:TJSONArray; Output:TMemoryStream;
+  AsPdf,Partial:Boolean; Code,I,J:Integer;
+begin
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
+  SprintId:=aRequest.QueryFields.Values['sprintId'];
+  Code:=ReadScrumDailyHistory(T.Db,UserId,BoardId,SprintId,Reply);
+  if Code<>200 then
+  begin
+    if Code=404 then Code:=400;
+    SendError(aResponse,Code,'Could not export Scrum daily observations');
+    Exit;
+  end;
+  AsPdf:=AnsiEndsStr('/exportPDF',aRequest.PathInfo);
+  Session:=Default(TWLSession); Session.UserId:=UserId;
+  Words:=TWLTranslator.Create(ViewerLanguage(T.Db,Session,aRequest));
+  Report:=TJSONArray.Create;
+  Output:=TMemoryStream.Create;
+  try
+    Rows:=Reply.Arrays['rows'];
+    Partial:=Reply.Get('partial',False);
+    Report.Add(TJSONArray.Create([Words.Text('scrum-daily-observations-export-help','Daily observations')]));
+    if Partial then Report.Add(TJSONArray.Create([Words.Text('scrum-partial-report','Partial report')]));
+    for I:=0 to Rows.Count-1 do
+      if Rows.Objects[I].Get('partial',False) then
+      begin Report.Add(TJSONArray.Create([Words.Text('scrum-partial-snapshot','Partial snapshot')])); Break; end;
+    if Reply.Get('truncated',False) then
+      Report.Add(TJSONArray.Create([Words.Text('scrum-daily-truncated','Older observations omitted')]));
+    Header:=TJSONArray.Create([Words.Text('scrum-sprint','Sprint'),Words.Text('date','Date'),
+      'UTC',Words.Text('scrum-estimate-unit','Estimate unit')]);
+    Report.Add(Header);
+    for J:=0 to High(Groups) do
+    begin
+      Caption:=Words.Text(GroupKeys[J],Groups[J]);
+      Header.Add(Caption+': '+Words.Text('cards','Cards'));
+      Header.Add(Caption+': '+Words.Text('scrum-estimate','Estimate'));
+      Header.Add(Caption+': '+Words.Text('scrum-unknown-estimate','Unknown estimate'));
+    end;
+    Header.Add(Words.Text('scrum-estimate-source','Estimate source'));
+    Header.Add('Custom field');
+    Header.Add(Words.Text('scrum-completion-policy','Completion policy'));
+    for I:=0 to Rows.Count-1 do
+    begin
+      Item:=Rows.Objects[I];
+      Row:=TJSONArray.Create([Reply.Get('sprintName',''),Item.Get('day',''),Item.Get('capturedAt',''),Item.Get('unit','')]);
+      Report.Add(Row);
+      for J:=0 to High(Groups) do
+      begin
+        Totals:=Item.Objects[Groups[J]];
+        for Key in ['count','estimate','unknown'] do Row.Add(Totals.Find(Key).Clone);
+      end;
+      for Key in ['estimateSource','estimateCustomFieldId','completionPolicy'] do Row.Add(Item.Get(Key,''));
+    end;
+    try WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,AsPdf,Report);
+    except SendError(aResponse,409,'Could not export Scrum daily observations'); Exit; end;
+    if AsPdf then begin Filename:='scrumDaily.pdf'; aResponse.ContentType:='application/pdf'; end
+    else begin Filename:='scrumDaily.xlsx'; aResponse.ContentType:='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; end;
+    aResponse.Code:=200;
+    aResponse.SetCustomHeader('Content-Disposition','attachment; filename="'+Filename+'"');
+    aResponse.SetCustomHeader('Cache-Control','private, no-store');
+    aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
+    Output.Position:=0; aResponse.ContentLength:=Output.Size; aResponse.ContentStream:=Output;
+    try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
+  finally Output.Free; Report.Free; Words.Free; Reply.Free; end;
 end;
 
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);

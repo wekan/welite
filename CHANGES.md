@@ -805,6 +805,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Read stored Scrum daily observations and export the same totals in Excel
+  and PDF. Reports use the latest 366 observations in chronological order
+  and scope card totals to the reader's assignments. Shared Chromium
+  coverage verifies the truncation indicator and assigned-card totals.
+
 - Export a selected closed Scrum sprint as Excel or PDF. Velocity and
   single-sprint reports read snapshots from native SQLite and shared stores.
   Reports include planned working days and the estimate and completion

@@ -209,4 +209,19 @@ def run(request,db,session):
         assert b'Updated native sprint' in xml and b'dueComplete' in xml,xml[:1000]
     response=request('GET',f'{chart}/exportPDF?sprintId={sprint["_id"]}&token={session}')
     assert response[0]==200 and response[2].startswith(b'%PDF'),response
-    print('PASS: native Scrum sprint start, atomic close, and JSON, Excel and PDF exports')
+    with sqlite3.connect(db) as con:
+        con.execute('CREATE TABLE _wl_scrum_daily_snapshots(id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL)')
+        document=json.loads(con.execute('SELECT document FROM _wl_scrum_sprints WHERE id=?',
+                                        (sprint['_id'],)).fetchone()[0])
+        snapshot=document['startSnapshot']
+        observation=dict(_id='test-day',boardId='protected',sprintId=sprint['_id'],
+                         startedAt=snapshot['at'],capturedAt=snapshot['at'],
+                         day=active['startedAt'][:10],snapshot=snapshot,consistency='observed')
+        con.execute('INSERT INTO _wl_scrum_daily_snapshots VALUES(?,?,?)',
+                    ('test-day','protected',json.dumps(observation)))
+    daily=request('POST','/_methods/scrum.getDailyHistory',
+                  json.dumps(['protected',sprint['_id']]).encode(),extra_headers=headers)
+    assert daily[0]==200,daily
+    record,=json.loads(daily[2])['result']['rows']
+    assert record['scope']['count']==1 and record['capturedAt']==active['startedAt'],record
+    print('PASS: native Scrum sprint lifecycle, report exports and stored daily observations')
