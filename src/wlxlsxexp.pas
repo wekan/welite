@@ -13,7 +13,7 @@ procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
-uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors;
+uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase;
 
 const
   MainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -621,6 +621,8 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
     Item:TJSONObject; Title,ShortTitle:UnicodeString; Suffix,Name:string;
   begin
     Names:=TStringList.Create;
+    Names.CaseSensitive:=True;
+    Names.Add('history');
     try
       for Index:=0 to MassBoards.Count-1 do
       begin
@@ -643,10 +645,14 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
           ShortTitle:=Copy(Title,1,31-Length(Suffix));
           if (ShortTitle<>'') and (Ord(ShortTitle[Length(ShortTitle)])>=$D800) and
             (Ord(ShortTitle[Length(ShortTitle)])<=$DBFF) then SetLength(ShortTitle,Length(ShortTitle)-1);
+          ShortTitle:=Trim(ShortTitle);
+          while (ShortTitle<>'') and (ShortTitle[Length(ShortTitle)]=#39) do
+            ShortTitle:=Trim(Copy(ShortTitle,1,Length(ShortTitle)-1));
+          if ShortTitle='' then ShortTitle:='Board';
           Name:=UTF8Encode(ShortTitle)+Suffix;
           Inc(Attempt);
-        until (Names.IndexOf(Name)<0) and not SameText(Name,'History');
-        Names.Add(Name);
+        until Names.IndexOf(Utf8Lower(Name))<0;
+        Names.Add(Utf8Lower(Name));
         StartSheet(XmlText(Name));
         Writer.Line('<sheetData>');
         ReadBoardRows(Item,'',@Writer.Add,False,nil);

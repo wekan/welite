@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Normalize truncated all-board Excel worksheet names and apply Unicode
+  case-insensitive duplicate detection.
+
 - Collapse adjacent separators in all-board ZIP filenames so equivalent
   names receive numbered suffixes regardless of case.
 
