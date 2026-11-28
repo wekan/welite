@@ -112,7 +112,7 @@ const
 
 implementation
 
-uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched;
+uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel;
 
 threadvar
   ArmedRequest: TRequest;
@@ -2915,6 +2915,25 @@ end;
 // where it is NOW, one they may edit: a writer's, or an assigned-only
 // writer's own card (canEditCardOrLinkedCard). The answer: 1 restored, 0
 // nothing to put back, -1 refused.
+function RestoreAttachmentRow(Db:TWLDb;const UserId:string;Row:TJSONObject;Readable:THistoryScope):Integer;
+var BoardId,CardId,Id,Name:string; Before,After:TJSONObject;
+begin
+  BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row); Id:=Str(Row,'entityId');
+  if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:restore-attachment')<>200) then Exit(-1);
+  if (CardId='') or (Id='') or (Pos(#0,BoardId+CardId+Id+Str(Row,'batchId'))>0) then Exit(0);
+  if not RestoreSharedAttachment(Db,BoardId,CardId,Id,Str(Row,'batchId'),Name) then Exit(0);
+  Before:=TJSONObject.Create(['deleted',True,'name',Name]);
+  After:=TJSONObject.Create(['deleted',False,'name',Name]);
+  try
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'attachment',Id,'lifecycle','restored',Before,After,Str(Row,'_id'),UserId,CardId);
+    except
+      // History never fails the restore it records.
+    end;
+  finally Before.Free;After.Free;end;
+  Result:=1;
+end;
+
 function RestoreRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject):Integer;
 var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope:string;
 begin
@@ -3356,6 +3375,14 @@ begin
         if Row = nil then begin Inc(Skipped); Continue; end;
         Before := nil; After := nil;
         try
+          if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
+            (Str(Row,'changeType')='removed') then
+          begin
+            Done:=RestoreAttachmentRow(T.Db,UserId,Row,Readable);
+            if Done<0 then Exit(MethodError(403,'not-authorized','This history entry is outside your current access.',Answer));
+            if Done=0 then Inc(Skipped) else begin Inc(Restored); AnnounceToAll; end;
+            Continue;
+          end;
           if ((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and
             (Str(Row, 'group') = 'checklists') or
             ((Str(Row,'entityType')='comment') and (Str(Row,'group')='comments')) then

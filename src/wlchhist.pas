@@ -391,7 +391,7 @@ begin
     Previous:=Rows[0][0];
     if (Previous<>'') and (Length(Previous)<>64) then Exit;
     Stamp:=FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',LocalTimeToUniversal(Now));
-    if EntityType='attachment' then Stamp:=DeletedAt;
+    if (EntityType='attachment') and (OwnGroup='') then Stamp:=DeletedAt;
     ChangeType:='removed';DateKey:='newContent';
     if Restored then begin ChangeType:='added';DateKey:='previousContent';end;
     if OwnGroup<>'' then

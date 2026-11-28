@@ -43,7 +43,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   changes, including scoped History display and restoration.
 
 - Share Chromium coverage for uploading an attachment, removing it through
-  REST, and showing its filename in card History.
+  REST, and showing its filename in card History. In shared stores, restore
+  the attachment from History and download its original bytes.
 
 - Record REST comment deletions in card History with the original author,
   text, timestamps and reply link. Restore deleted comments from History

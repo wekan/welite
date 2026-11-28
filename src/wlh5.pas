@@ -9357,7 +9357,9 @@ begin
             RestorePermissions(RowBoard);
           end;
           Content := Content + '<td class="history-select">';
-          if (CanRestoreList and (Row.Get('entityType', '') = 'comment') and
+          if (CanRestoreCard and IsShared(T.Db) and (Row.Get('entityType','')='attachment') and
+            (RowGroup='lifecycle') and (Row.Get('changeType','')='removed')) or
+            (CanRestoreList and (Row.Get('entityType', '') = 'comment') and
             (RowGroup = 'comments') and
             (((RowField = 'text') and
               (CanRestoreRule or (Length(T.Db.Query('SELECT 1 FROM card_comments WHERE id=' +
