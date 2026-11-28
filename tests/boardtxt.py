@@ -113,7 +113,10 @@ def run(request,database,administrator,member,base):
             assert not {'cardDependencies', 'locations', 'stickers', 'members', 'assignees'}.intersection(card)
     with sqlite3.connect(database) as con:
         con.execute("INSERT INTO board_members(boardId,userId,isAdmin) VALUES('boardtxt',?,1)", (author,))
-    for fields in ('description', 'subtasks', 'dates', 'people'):
+        con.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('txtcheck','txtcard','boardtxt','Export checklist',0,'now','now')")
+        con.execute("INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,modifiedAt,assigneeId) "
+                    "VALUES('txtitem','txtcheck','txtcard','boardtxt','Assigned step',0,'now',?)", (author,))
+    for fields in ('description', 'subtasks', 'dates', 'people,checklists', 'checklists'):
         options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
         status, _, json_body = request('GET', '/api/boards/boardtxt/export?' + options)
         assert status == 200, json_body
@@ -129,12 +132,19 @@ def run(request,database,administrator,member,base):
         for document in (json.loads(json_body), zipped, all_zipped):
             child = next(row for row in document['cards'] if row['_id'] == 'txtchild')
             parent = next(row for row in document['cards'] if row['_id'] == 'txtcard')
-            if fields == 'people':
+            if 'people' in fields.split(','):
                 assert parent['userId'] == child['userId'] == author
                 assert parent['members'] == parent['assignees'] == [author]
             else:
                 assert not {'userId', 'members', 'assignees'}.intersection(parent)
                 assert 'userId' not in child
+            if 'checklists' in fields.split(','):
+                item, = document['checklistItems']
+                assert item['title'] == 'Assigned step'
+                if 'people' in fields.split(','):
+                    assert item['assigneeId'] == author
+                else:
+                    assert 'assigneeId' not in item
             date_fields = {'createdAt', 'modifiedAt', 'dateLastActivity'}
             if fields == 'dates':
                 assert all(child[key] == '2024-01-01T00:00:00.000Z' for key in date_fields)
@@ -148,6 +158,8 @@ def run(request,database,administrator,member,base):
                 assert document['subtaskItems'] == []
     with sqlite3.connect(database) as con:
         con.execute("DELETE FROM board_members WHERE boardId='boardtxt' AND userId=?", (author,))
+        con.execute("DELETE FROM checklist_items WHERE id='txtitem'")
+        con.execute("DELETE FROM checklists WHERE id='txtcheck'")
     status, _, archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                  urlencode(dict(token=administrator, fields='custom-fields,dates,subtasks,board-header')))
     assert status == 200, archive

@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Checklist item assignees follow the People selection in WeKan JSON and
+  single- and all-board ZIP downloads.
+
 - Honor the People selection for card creators in WeKan JSON and single-
   and all-board ZIP downloads.
 
