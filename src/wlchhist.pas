@@ -13,7 +13,7 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string=''):Boolean;
 procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
-  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray);
+  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId:string='');
 procedure StripScrumPlanningRuntime(Doc:TJSONObject);
 procedure RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string='');
 procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string='');
@@ -558,10 +558,10 @@ begin
 end;
 
 procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
-  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray);
+  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId:string);
 const PartRecords=1000; PartBytes=3*1024*1024;
 var Previous,Next:TJSONObject; PriorRecords,NextRecords:TJSONArray;
-  PriorSprint,NextSprint:TJSONObject; EntityId,PartBatch:string; I,Bytes,Cost:Integer;
+  PriorSprint,NextSprint:TJSONObject; EntityId,PartBatch,ChangeType,RestoredBy:string; I,Bytes,Cost:Integer;
 
   procedure NewPart;
   begin
@@ -576,17 +576,18 @@ var Previous,Next:TJSONObject; PriorRecords,NextRecords:TJSONArray;
   begin
     try
       RecordLifecycleChange(Db,UserId,BoardId,'','',PartBatch,'','scrum',EntityId,'','',False,
-        'scrum','edited',Previous,Next);
+        'scrum',ChangeType,Previous,Next,RestoredFromId,RestoredBy);
     finally Next.Free; Previous.Free; end;
   end;
 
 begin
   if CardBefore.Count=0 then
   begin
-    RecordScrumPlanningHistory(Db,UserId,BoardId,'scrum-sprint',SprintId,Before,After);
+    RecordScrumPlanningHistory(Db,UserId,BoardId,'scrum-sprint',SprintId,Before,After,RestoredFromId);
     Exit;
   end;
-  EntityId:=BoardId; PartBatch:='';
+  EntityId:=BoardId; PartBatch:=''; ChangeType:='edited'; RestoredBy:='';
+  if RestoredFromId<>'' then begin ChangeType:='restored'; RestoredBy:=UserId; end;
   NewPart;
   try
     for I:=0 to CardBefore.Count-1 do

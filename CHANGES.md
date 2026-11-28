@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Undo, redo and restore sprint close and its card changes together when
+  they fit in one Scrum History row. A later Scrum edit on any affected
+  card blocks undo without changing the sprint or the other cards.
+
 - Record sprint close and its card changes together in Scrum History.
   The entries include pre-close and post-close metadata and use a shared
   batch ID when the record limit requires multiple rows.

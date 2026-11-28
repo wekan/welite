@@ -3362,11 +3362,15 @@ end;
 function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string):Boolean;
 const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date",'+
-  '"startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
+  '"completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},'+
+  '"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
 var Before,After,Put,Expected,Current,Flags:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
-  Planning,Missing,Remove,BeforeNull,AfterNull:Boolean; NativeTable,Collection,Mutation,Predicate:string;
+  Planning,Missing,Remove,BeforeNull,AfterNull,Closing:Boolean;
+  NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks:string;
+  PriorRecords,NextRecords,LiveCards,TargetCards:TJSONArray;
+  SprintIndex,Index:Integer;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
   var Field:string; Date:TJSONData; Stamp:TDateTime; Millis:Int64;
@@ -3388,12 +3392,15 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
   end;
 
   function NormalizePlanning(Doc:TJSONObject):Boolean;
-  var Provenance,Snapshot:TJSONData;
+  var Provenance,Snapshot:TJSONData; SnapshotKey:string;
   begin
     StripScrumPlanningRuntime(Doc);
-    if not NormalizeDates(Doc,['createdAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt']) then Exit(False);
-    Snapshot:=Doc.Find('startSnapshot');
-    if (Snapshot is TJSONObject) and not NormalizeDates(TJSONObject(Snapshot),['at']) then Exit(False);
+    if not NormalizeDates(Doc,['createdAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt']) then Exit(False);
+    for SnapshotKey in ['startSnapshot','closeSnapshot'] do
+    begin
+      Snapshot:=Doc.Find(SnapshotKey);
+      if (Snapshot is TJSONObject) and not NormalizeDates(TJSONObject(Snapshot),['at']) then Exit(False);
+    end;
     Provenance:=Doc.Find('provenance');
     Result:=not (Provenance is TJSONObject) or NormalizeDates(TJSONObject(Provenance),['sourceTimestamp']);
   end;
@@ -3402,7 +3409,7 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
   const Settings:array[0..3] of string=('estimateSource','estimateCustomFieldId','estimateUnit','completionPolicy');
     SnapshotFields:array[0..3] of string=('estimateSource','estimateCustomFieldId','unit','completionPolicy');
     Defaults:array[0..3] of string=('poker','','points','dueComplete');
-  var FromState,ToState,OriginalState,RecordedState,Setting,Default,Constraints,SnapshotRaw,SnapshotTable:string;
+  var FromState,ToState,OriginalState,RecordedState,Setting,Default,Constraints,SnapshotRaw,SnapshotTable,SnapshotKind:string;
     Snapshot:TJSONObject; Entry:TJSONData; I,Chunks:Integer; AtMs:Int64;
   begin
     FromState:=Str(Stored,'state'); ToState:=Str(Target,'state');
@@ -3410,28 +3417,35 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
     if (Before=nil) or (After=nil) or Remove then Exit(False);
     OriginalState:=Str(Before,'state'); RecordedState:=Str(After,'state');
     if not (((OriginalState='planned') and (RecordedState='active')) or
-      (((OriginalState='planned') or (OriginalState='active')) and (RecordedState='cancelled'))) then Exit(False);
+      (((OriginalState='planned') or (OriginalState='active')) and (RecordedState='cancelled')) or
+      (Closing and (OriginalState='active') and (RecordedState='closed'))) then Exit(False);
     if ((FromState<>OriginalState) and (FromState<>RecordedState)) or
       ((ToState<>OriginalState) and (ToState<>RecordedState)) then Exit(False);
-    Entry:=Target.Find('startSnapshot');
-    Snapshot:=nil;
-    if Entry is TJSONObject then Snapshot:=TJSONObject(Entry);
-    if (Snapshot<>nil) and (Str(Snapshot,'stored')='rows') then
+    for SnapshotKind in ['start','close'] do
     begin
-      Chunks:=Snapshot.Get('chunks',-1);
-      if (Chunks<0) or (Chunks>100000) then Exit(False);
-      if Chunks>0 then
+      Entry:=Target.Find(SnapshotKind+'Snapshot');
+      Snapshot:=nil;
+      if Entry is TJSONObject then Snapshot:=TJSONObject(Entry);
+      if (Snapshot<>nil) and (Str(Snapshot,'stored')='rows') then
       begin
-        Entry:=Snapshot.Find('at');
-        if (Entry=nil) or not TryStrToInt64(Entry.AsJSON,AtMs) or
-          not CollectionTable(Db,'scrumSnapshotRows',SnapshotRaw,SnapshotTable) then Exit(False);
-        Guard:=Guard+' AND (SELECT count(DISTINCT json_extract(_ferretdb_sjson,''$.chunk'')) FROM '+
-          SnapshotTable+' WHERE '+DocField('boardId')+'='+Q(BoardId)+' AND '+DocField('sprintId')+
-          '='+Q(Id)+' AND '+DocField('kind')+'=''start'' AND '+DocField('at')+'='+IntToStr(AtMs)+
-          ' AND '+DocField('chunk')+' BETWEEN 0 AND '+IntToStr(Chunks-1)+')='+IntToStr(Chunks);
+        Chunks:=Snapshot.Get('chunks',-1);
+        if (Chunks<0) or (Chunks>100000) then Exit(False);
+        if Chunks>0 then
+        begin
+          Entry:=Snapshot.Find('at');
+          if (Entry=nil) or not TryStrToInt64(Entry.AsJSON,AtMs) or
+            not CollectionTable(Db,'scrumSnapshotRows',SnapshotRaw,SnapshotTable) then Exit(False);
+          Guard:=Guard+' AND (SELECT count(DISTINCT json_extract(_ferretdb_sjson,''$.chunk'')) FROM '+
+            SnapshotTable+' WHERE '+DocField('boardId')+'='+Q(BoardId)+' AND '+DocField('sprintId')+
+            '='+Q(Id)+' AND '+DocField('kind')+'='+Q(SnapshotKind)+' AND '+DocField('at')+'='+IntToStr(AtMs)+
+            ' AND '+DocField('chunk')+' BETWEEN 0 AND '+IntToStr(Chunks-1)+')='+IntToStr(Chunks);
+        end;
       end;
     end;
     if ToState<>'active' then Exit(True);
+    Entry:=Target.Find('startSnapshot');
+    Snapshot:=nil;
+    if Entry is TJSONObject then Snapshot:=TJSONObject(Entry);
     if Snapshot=nil then Exit(False);
     Constraints:='EXISTS(SELECT 1 FROM boards WHERE id='+Q(BoardId);
     for I:=Low(Settings) to High(Settings) do
@@ -3454,10 +3468,12 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
     Source:=nil;
     try
       if not NormalizePlanning(Comparable) or not NormalizePlanning(Target) then Exit;
-      if Direction<>'restore' then
+      if (Direction<>'restore') or Closing then
       begin
         Source:=TJSONObject(Expected.Clone);
-        if not NormalizePlanning(Source) or (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(Source)) then Exit;
+        if not NormalizePlanning(Source) then Exit;
+        if (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(Source)) and
+          ((Direction<>'restore') or (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(Target))) then Exit;
       end;
       if (Kind='scrum-sprint') and not SprintTransitionAllowed(Stored,Target) then Exit;
       for Field in ['createdAt','createdBy'] do
@@ -3482,14 +3498,14 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
     finally Source.Free; Target.Free; Comparable.Free; Stored.Free; end;
   end;
 
-  function Metadata(Content:TJSONData; out Kind,Id:string; out IsNull:Boolean):TJSONObject;
+  function Metadata(Content:TJSONData; out Kind,Id:string; out IsNull:Boolean; Index:Integer=0):TJSONObject;
   var Records,RecordData,Document,V:TJSONData;
   begin
     Result:=nil; IsNull:=False;
     if not (Content is TJSONObject) then Exit;
     Records:=TJSONObject(Content).Find('records');
-    if not (Records is TJSONArray) or (Records.Count<>1) then Exit;
-    RecordData:=Records.Items[0];
+    if not (Records is TJSONArray) or (Index<0) or (Index>=Records.Count) then Exit;
+    RecordData:=Records.Items[Index];
     if not (RecordData is TJSONObject) then Exit;
     Kind:=Str(TJSONObject(RecordData),'type');
     Id:=Str(TJSONObject(RecordData),'id');
@@ -3552,6 +3568,65 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
     finally RefNames.Free; end;
   end;
 
+  function RecordsOnSide(const Field:string):TJSONArray;
+  var Content,Records:TJSONData;
+  begin
+    Result:=nil;
+    Content:=Row.Find(Field);
+    if not (Content is TJSONObject) then Exit;
+    Records:=TJSONObject(Content).Find('records');
+    if Records is TJSONArray then Result:=TJSONArray(Records);
+  end;
+
+  function PrepareCloseCards:Boolean;
+  var Index:Integer; OldMeta,NewMeta,StoredMeta,Extra,SprintTarget:TJSONObject;
+    OldKind,NewKind,CardId,NewId,CardScope,SprintGuard:string; IsNull:Boolean; CardRows:TWLRows;
+    Seen:TStringList; Entry:TJSONData;
+  begin
+    Result:=False;
+    SprintTarget:=Put; SprintGuard:=Guard;
+    Seen:=TStringList.Create;
+    try
+      Seen.Sorted:=True; Seen.CaseSensitive:=True;
+      for Index:=0 to PriorRecords.Count-1 do
+      begin
+        if Index=SprintIndex then Continue;
+        OldMeta:=Metadata(Row.Find('previousContent'),OldKind,CardId,IsNull,Index);
+        NewMeta:=Metadata(Row.Find('newContent'),NewKind,NewId,IsNull,Index);
+        if (OldMeta=nil) or (NewMeta=nil) or (OldKind<>'card') or (NewKind<>'card') or
+          (CardId='') or (CardId<>NewId) or (Pos(#0,CardId)>0) or (Seen.IndexOf(CardId)>=0) then Exit;
+        Seen.Add(CardId);
+        if (Str(OldMeta,'sprintId')<>Id) or
+          ((Str(NewMeta,'sprintId')<>'') and (Str(NewMeta,'sprintId')<>Str(After,'rolloverSprintId'))) then Exit;
+        if Direction='undo' then begin Put:=OldMeta; OldMeta:=NewMeta; end else Put:=NewMeta;
+        Guard:='1';
+        if not RequireReferences('sprintId','pastSprintIds','scrumSprints','_wl_scrum_sprints') or
+          not RequireReferences('releaseId','releaseIds','scrumReleases','_wl_scrum_releases') then Exit;
+        CardScope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
+        CardRows:=Db.Query('SELECT extra_json FROM cards WHERE '+CardScope);
+        if Length(CardRows)<>1 then Exit;
+        Extra:=ExactObject(CardRows[0][0]);
+        try
+          Entry:=Extra.Find('scrum');
+          if not (Entry is TJSONObject) then Exit;
+          StoredMeta:=TJSONObject(Entry);
+          if (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(OldMeta)) and
+            ((Direction<>'restore') or (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Put))) then Exit;
+          LiveCards.Add(TJSONObject.Create(['type','card','id',CardId,'document',
+            TJSONObject.Create(['_id',CardId,'boardId',BoardId,'scrum',StoredMeta.Clone])]));
+          TargetCards.Add(TJSONObject.Create(['type','card','id',CardId,'document',
+            TJSONObject.Create(['_id',CardId,'boardId',BoardId,'scrum',Put.Clone])]));
+          CardScope:=CardScope+' AND extra_json='+Q(CardRows[0][0]);
+          CardChecks:=CardChecks+'SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
+            ') THEN 1 ELSE json(''Scrum card changed'') END; ';
+          CardSql:=CardSql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+Q(Put.AsJSON)+
+            '),''$.scrumRevision'',COALESCE(json_extract(extra_json,''$.scrumRevision''),0)+1) WHERE '+CardScope+'; ';
+        finally Extra.Free; end;
+      end;
+      Result:=True;
+    finally Put:=SprintTarget; Guard:=SprintGuard; Seen.Free; end;
+  end;
+
   procedure GuardPlanningRemoval;
   var Single,Multiple,Tbl,Raw,Col,Source:string;
 
@@ -3591,16 +3666,38 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
 begin
   Result:=False; Error:='';
   BoardId:=Str(Row,'boardId');
-  Before:=Metadata(Row.Find('previousContent'),Kind,Id,BeforeNull);
-  After:=Metadata(Row.Find('newContent'),OtherKind,OtherId,AfterNull);
+  if Str(Row,'batchId')<>'' then Exit;
+  PriorRecords:=RecordsOnSide('previousContent');
+  NextRecords:=RecordsOnSide('newContent');
+  if (PriorRecords=nil) or (NextRecords=nil) or (PriorRecords.Count=0) or
+    (PriorRecords.Count<>NextRecords.Count) or (PriorRecords.Count>1000) then Exit;
+  SprintIndex:=0;
+  if PriorRecords.Count>1 then
+  begin
+    SprintIndex:=-1;
+    for Index:=0 to PriorRecords.Count-1 do
+      if (PriorRecords.Items[Index] is TJSONObject) and
+        (Str(TJSONObject(PriorRecords.Items[Index]),'type')='scrum-sprint') then
+      begin
+        if SprintIndex>=0 then Exit;
+        SprintIndex:=Index;
+      end;
+  end;
+  Before:=Metadata(Row.Find('previousContent'),Kind,Id,BeforeNull,SprintIndex);
+  After:=Metadata(Row.Find('newContent'),OtherKind,OtherId,AfterNull,SprintIndex);
+  Closing:=(Kind='scrum-sprint') and (Str(Before,'state')='active') and (Str(After,'state')='closed');
+  if (PriorRecords.Count>1) and not Closing then Exit;
   Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
   if ((Before=nil) and not (Planning and BeforeNull and
     ((Str(Row,'changeType')='added') or (Str(Row,'changeType')='restored')))) or
     (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
-    (Id<>Str(Row,'entityId')) or (Pos(#0,Id+BoardId)>0) then Exit;
+    ((Id<>Str(Row,'entityId')) and not (Closing and (BoardId=Str(Row,'entityId')))) or (Pos(#0,Id+BoardId)>0) then Exit;
   if not (Planning or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
   if HistoryRowHash(Row)<>Str(Row,'integrityHash') then
   begin Error:='history-conflict'; Exit; end;
+  LiveCards:=TJSONArray.Create;
+  TargetCards:=TJSONArray.Create;
+  try
   if Direction='undo' then begin Put:=Before; Expected:=After; end
   else begin Put:=After; Expected:=Before; end;
   Remove:=Planning and (Put=nil);
@@ -3711,6 +3808,11 @@ begin
     if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then begin Error:='history-conflict'; Exit; end;
     Guard:=Guard+' AND '+Condition;
   end;
+  if Closing then
+  begin
+    if not RequireReferences('rolloverSprintId','','scrumSprints','_wl_scrum_sprints') or not PrepareCloseCards then
+    begin Error:='history-conflict'; Exit; end;
+  end;
   if IsShared(Db) then
     for Key in ['scrumImportPending','scrumHistoryPending'] do
       if CollectionTable(Db,Key,RawTable,Condition) then
@@ -3752,7 +3854,7 @@ begin
   if Remove then Mutation:='DELETE FROM '+TableName+' WHERE '+Scope+'; '
   else if not Missing then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+')'+
-    ' THEN 1 ELSE json(''Scrum History changed'') END; '+Mutation;
+    ' THEN 1 ELSE json(''Scrum History changed'') END; '+CardChecks+Mutation+CardSql;
   if Direction<>'restore' then
   begin
     Flags:=TJSONObject.Create(['undone',Direction='undo']);
@@ -3772,7 +3874,8 @@ begin
       if not Missing then
         if IsShared(Db) then Current:=ExactObject(PlainDocument(Original)) else Current:=ExactObject(Original);
       try
-        RecordScrumPlanningHistory(Db,UserId,BoardId,Kind,Id,Current,Put,Str(Row,'_id'));
+        if Closing then RecordScrumCloseHistory(Db,UserId,BoardId,Id,'',Current,Put,LiveCards,TargetCards,Str(Row,'_id'))
+        else RecordScrumPlanningHistory(Db,UserId,BoardId,Kind,Id,Current,Put,Str(Row,'_id'));
       finally Current.Free; end;
     end
     else
@@ -3792,6 +3895,7 @@ begin
     end;
   end;
   Result:=True;
+  finally TargetCards.Free; LiveCards.Free; end;
 end;
 
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
