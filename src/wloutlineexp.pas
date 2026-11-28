@@ -13,6 +13,7 @@ function TaskwarriorBoard(Board:TJSONObject):string;
 function TodoistBoard(Board:TJSONObject):string;
 function MeisterTaskBoard(Board:TJSONObject):string;
 function LinearBoard(Board:TJSONObject):string;
+function QuireBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -147,7 +148,7 @@ begin
   end;
 end;
 
-procedure AddCsvRow(Lines:TStrings; const Cells:array of string; Width:Integer; GuardFormulas:Boolean=False);
+procedure AddCsvRow(Lines:TStrings; const Cells:array of string; Width:Integer; FormulaPrefixes:string='');
 var Column:Integer; Line,Cell:string;
 begin
     Line:='';
@@ -156,13 +157,121 @@ begin
       if Column>0 then Line:=Line+',';
       if Column>High(Cells) then Continue;
       Cell:=Cells[Column];
-      if GuardFormulas and (Cell<>'') and
-        (Pos(UTF8Encode(Copy(UTF8Decode(Cell),1,1)),'+-=@∑√∏<>＜＞≤≥＝≠±÷×')>0) then Cell:=''''+Cell;
+      if (FormulaPrefixes<>'') and (Cell<>'') and
+        (Pos(UTF8Encode(Copy(UTF8Decode(Cell),1,1)),FormulaPrefixes)>0) then Cell:=''''+Cell;
       if (Pos(',',Cell)>0) or (Pos('"',Cell)>0) or (Pos(#10,Cell)>0) or (Pos(#13,Cell)>0) then
         Cell:='"'+StringReplace(Cell,'"','""',[rfReplaceAll])+'"';
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function QuireBoard(Board:TJSONObject):string;
+const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
+var Lines,ListNames,UserNames,LabelNames,FieldNames,Who,Tags:TStringList;
+  Cards:TJSONArray; Card,Numbers,Entry:TJSONObject; Values,Value:TJSONData;
+  Rows:array of TJSONObject; Cells:TStringArray;
+  I,J,CardCount,MaxWho,MaxTags,Width:Integer; Id,Name,Status,Creator,Priority,Key:string;
+
+  function DateText(const PropertyName:string):string;
+  var At:TDateTime; Year,Month,Day:Word;
+  begin
+    if not TryISO8601ToDate(Card.Get(PropertyName,''),At,True) then Exit('');
+    DecodeDate(At,Year,Month,Day);
+    Result:=Months[Month]+' '+IntToStr(Day)+', '+IntToStr(Year);
+  end;
+
+  procedure AddName(Target:TStringList; const Raw:string);
+  var Clean:string;
+  begin
+    Clean:=Trim(StringReplace(Raw,',',' ',[rfReplaceAll]));
+    if (Clean<>'') and (Target.IndexOf(Clean)<0) then Target.Add(Clean);
+  end;
+
+  procedure ReadPeopleAndTags;
+  var K:Integer; Field:string; Items:TJSONData;
+  begin
+    Who.Clear; Tags.Clear;
+    for Field in ['assignees','members'] do
+    begin
+      Items:=Card.Find(Field);
+      if Items is TJSONArray then for K:=0 to Items.Count-1 do
+        AddName(Who,UserNames.Values[Items.Items[K].AsString]);
+    end;
+    Items:=Card.Find('labelIds');
+    if Items is TJSONArray then for K:=0 to Items.Count-1 do
+      AddName(Tags,LabelNames.Values[Items.Items[K].AsString]);
+  end;
+
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; UserNames:=TStringList.Create;
+  LabelNames:=TStringList.Create; FieldNames:=TStringList.Create; Who:=TStringList.Create;
+  Tags:=TStringList.Create; Numbers:=TJSONObject.Create;
+  try
+    Lines.LineBreak:=#13#10;
+    ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
+    FieldNames.CaseSensitive:=True; Who.CaseSensitive:=True; Tags.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(UserNames,Board.Arrays['users'],'username');
+    IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Cards:=Board.Arrays['cards'];
+    SetLength(Rows,Cards.Count);
+    MaxWho:=1; MaxTags:=1; CardCount:=0;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Rows[CardCount]:=Card; Inc(CardCount);
+      Numbers.Add(Card.Get('_id',''),'#'+IntToStr(CardCount));
+      ReadPeopleAndTags;
+      if Who.Count>MaxWho then MaxWho:=Who.Count;
+      if Tags.Count>MaxTags then MaxTags:=Tags.Count;
+    end;
+    Width:=11+MaxWho+MaxTags; SetLength(Cells,Width);
+    Cells[0]:='ID'; Cells[1]:='Parent'; Cells[2]:='Name'; Cells[3]:='Status';
+    Cells[4]:='Completed'; Cells[5]:='Priority'; Cells[6]:='Start'; Cells[7]:='Due';
+    for I:=0 to MaxWho-1 do Cells[8+I]:='Assignee';
+    for I:=0 to MaxTags-1 do Cells[8+MaxWho+I]:='Tag';
+    Cells[Width-3]:='Created'; Cells[Width-2]:='Created by'; Cells[Width-1]:='Description';
+    AddCsvRow(Lines,Cells,Width,'+-=@');
+    for I:=0 to CardCount-1 do
+    begin
+      Card:=Rows[I]; Id:=Card.Get('_id','');
+      Name:=Trim(Card.Get('title','')); if Name='' then Name:='Untitled';
+      Status:=Trim(ListNames.Values[Card.Get('listId','')]); if Status='' then Status:='To-Do';
+      Creator:=Card.Get('requestedBy','');
+      if Creator='' then Creator:=UserNames.Values[Card.Get('userId','')];
+      Priority:='Medium';
+      Values:=Card.Find('customFields');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Entry:=TJSONArray(Values).Objects[J];
+        if FieldNames.Values[Entry.Get('_id','')]<>'Priority' then Continue;
+        Value:=Entry.Find('value');
+        if not (Value is TJSONString) then Continue;
+        Key:=LowerCase(Value.AsString);
+        case Key of
+          'low':Priority:='Low';
+          'medium':Priority:='Medium';
+          'high':Priority:='High';
+          'urgent':Priority:='Urgent';
+        end;
+        Break;
+      end;
+      Cells[0]:=Numbers.Get(Id,''); Cells[1]:=Numbers.Get(Card.Get('parentId',''),'');
+      Cells[2]:=Name; Cells[3]:=Status; Cells[4]:=DateText('endAt'); Cells[5]:=Priority;
+      Cells[6]:=DateText('startAt'); Cells[7]:=DateText('dueAt');
+      ReadPeopleAndTags;
+      for J:=0 to MaxWho-1 do
+        if J<Who.Count then Cells[8+J]:=Who[J] else Cells[8+J]:='';
+      for J:=0 to MaxTags-1 do
+        if J<Tags.Count then Cells[8+MaxWho+J]:=Tags[J] else Cells[8+MaxWho+J]:='';
+      Cells[Width-3]:=DateText('createdAt'); Cells[Width-2]:=Creator; Cells[Width-1]:=Card.Get('description','');
+      AddCsvRow(Lines,Cells,Width,'+-=@');
+    end;
+    Result:=Lines.Text;
+  finally Numbers.Free; Tags.Free; Who.Free; FieldNames.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function LinearBoard(Board:TJSONObject):string;
@@ -191,7 +300,7 @@ begin
     IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(FieldNames,Board.Arrays['customFields'],'name');
     AddCsvRow(Lines,['ID','Team','Title','Description','Status','Estimate','Priority','Project ID','Project','Creator',
       'Assignee','Labels','Cycle Number','Cycle Name','Cycle Start','Cycle End','Created','Updated','Started','Triaged',
-      'Completed','Canceled','Archived','Due Date','Parent issue','Initiatives','Project Milestone ID','Project Milestone','SLA Status'],29,True);
+      'Completed','Canceled','Archived','Due Date','Parent issue','Initiatives','Project Milestone ID','Project Milestone','SLA Status'],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
     Cards:=Board.Arrays['cards'];
     for I:=0 to Cards.Count-1 do
@@ -241,7 +350,7 @@ begin
         if Fields.Get('Canceled','')='true' then begin CanceledAt:=Finished; Finished:=''; end;
         AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,'',
           Fields.Get('Project',''),Creator,Owner,Tags,'',Fields.Get('Cycle',''),'','',DateText('createdAt'),'',
-          DateText('startAt'),'',Finished,CanceledAt,'',DateText('dueAt',True),Card.Get('parentId',''),'','','',''],29,True);
+          DateText('startAt'),'',Finished,CanceledAt,'',DateText('dueAt',True),Card.Get('parentId',''),'','','',''],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Quire project CSV with numbered parent links, selected priorities
+  and dates, and separate columns for assignees and tags. Chromium checks
+  hierarchy and field selection.
+
 - Export Linear issue CSV with teams, parent issues, dates and custom
   planning fields. Chromium checks field selection and formula escaping.
 
