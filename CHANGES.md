@@ -6,6 +6,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Read FerretDB databases with 8.3 sidecar names, including live
+  `wekan.wal` and `wekan.shm`, using a matching SQLite build. Count the
+  short WAL in database size and refuse mixed or incomplete sidecar sets
+  and rollback journals. Linked and CLI tests cover live and stopped
+  FerretDB with both filename policies.
+
 - Verify a 2 GiB plus 10 byte GridFS download end to end from FerretDB.
   The reader looks up chunk row IDs before fetching payload batches, avoiding
   repeated collection scans. Both SQLite backends passed size, Content-Length

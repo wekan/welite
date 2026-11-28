@@ -7,6 +7,7 @@ keeps running during the first half, so the reader is checked against a live WAL
 database as well as a stopped one. Nothing in the data folders may change.
 With FerretDB, WELITE_TEST_LARGE_GRID=1 tests a download above 64 MiB and
 WELITE_TEST_LARGE_GRID=wide tests a download above 2 GiB.
+WELITE_TEST_SHORT_SIDECARS=1 requires short-name FerretDB and both SQLite builds.
 """
 import hashlib
 import http.client
@@ -46,7 +47,7 @@ def snapshot(*folders):
             if path.is_symlink():
                 state[str(path)] = ('link', os.readlink(path))
             elif path.is_file():
-                if path.name.endswith('-shm'):
+                if path.name.endswith(('-shm', '.shm')):
                     digest = 'shm'
                 else:
                     with path.open('rb') as source:
@@ -146,6 +147,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                WELITE_I18N=str(ROOT / 'i18n'), WELITE_WEKAN_ROOTS=';'.join(map(str, roots)))
     for variable in ['REQUIRE_2FA', 'LDAP_ENABLE', 'WELITE_ENTROPY_FILE', 'WELITE_ARGON_SECRET_FILE', 'WELITE_SHORT_NAMES']:
         env.pop(variable, None)
+    if wkfix.SHORT_SIDECARS:
+        env['WELITE_SHORT_NAMES'] = '1'
     boot = subprocess.run([str(server_bin), 'initadmin', 'global-admin'], cwd=tmp,
                           env=dict(env, WELITE_ADMIN_PASSWORD='global-test-password'), capture_output=True)
     assert boot.returncode == 0, boot.stderr
@@ -352,12 +355,34 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         log.close()
 
 
+def unavailable_sidecars_checks(tmp, builds, base_env):
+    cases = [
+        ('missing-shm', ('wekan.wal',)),
+        ('missing-wal', ('wekan.sqlite-shm',)),
+        ('rollback', ('wekan.nal',)),
+        ('mixed', ('wekan.sqlite-wal', 'wekan.sqlite-shm', 'wekan.wal', 'wekan.shm')),
+    ]
+    for name, sidecars in cases:
+        files = tmp / name / 'files'
+        wkfix.write_from_dump('two', files / 'db')
+        for sidecar in sidecars:
+            (files / 'db' / sidecar).touch()
+        before = snapshot(files)
+        env = dict(base_env, WELITE_WEKAN_ROOTS=str(files))
+        for build in builds.values():
+            result = subprocess.run([str(build / 'harness/wkdir'), 'open', '0', '', 'wekan', 'boards'],
+                                    env=env, capture_output=True, text=True)
+            assert result.returncode == 3 and result.stdout.startswith('unreadable|'), (name, result)
+        assert snapshot(files) == before, name
+    print('PASS: incomplete and conflicting sidecars and short rollback journals are refused')
+
+
 def main():
     tmpdir = os.environ.get('TMPDIR')
     assert tmpdir, 'Set TMPDIR to a directory under the parent .tools/tmp'
     ferret = wkfix.ferretdb()
-    if os.environ.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide'):
-        assert ferret, 'The large GridFS fixture requires a FerretDB binary'
+    if wkfix.SHORT_SIDECARS or os.environ.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide'):
+        assert ferret, 'The selected fixture requires a FerretDB binary'
     with tempfile.TemporaryDirectory(prefix='wkdir-', dir=tmpdir) as directory:
         tmp = Path(directory)
         roots, running = make_tree(tmp, ferret)
@@ -372,8 +397,9 @@ def main():
         before = snapshot(*roots)
         try:
             if running:
-                db = roots[0] / 'domains/one.example/files/db/wekan.sqlite'
-                assert Path(str(db) + '-wal').exists() and Path(str(db) + '-shm').exists(), 'FerretDB keeps a WAL'
+                dbdir = roots[0] / 'domains/one.example/files/db'
+                sidecars = ('wekan.wal', 'wekan.shm') if wkfix.SHORT_SIDECARS else ('wekan.sqlite-wal', 'wekan.sqlite-shm')
+                assert all((dbdir / name).is_file() for name in sidecars), 'FerretDB keeps a WAL'
                 for backend in builds:
                     harness_checks(builds[backend] / 'harness/wkdir', env, live=True)
                     http_checks(builds[backend] / 'server/wlhttp', roots, tmp, backend + '-live', env)
@@ -389,6 +415,7 @@ def main():
         after = snapshot(*roots)
         assert after == before, set(after.items()) ^ set(before.items())
         print('PASS: no file in the WeKan data folders was created, changed or removed')
+        unavailable_sidecars_checks(tmp, builds, env)
         if not ferret:
             print('NOTE: FerretDB not found; databases were loaded from the FerretDB-written dumps in tests/wkdir/')
 

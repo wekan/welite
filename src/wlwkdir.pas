@@ -54,6 +54,7 @@ type
     FSkipped: Integer;
     {$IFNDEF WLDB_CLI}FHandle: Pointer;{$ENDIF}
     function Run(const Sql: string; out Rows: TWLRows): Boolean;
+    function UsesShortSidecars: Boolean;
   public
     // Raises when the file is missing, not SQLite, not a FerretDB database,
     // or cannot be opened without writing to its folder.
@@ -196,7 +197,8 @@ end;
 
 function WKDatabaseBytes(const DbFile: string): Int64;
 begin
-  Result := WKFileBytes(DbFile) + WKFileBytes(DbFile + '-wal');
+  Result := WKFileBytes(DbFile) + WKFileBytes(DbFile + '-wal') +
+    WKFileBytes(ChangeFileExt(DbFile, '.wal'));
 end;
 
 function WKValidId(const Value: string): Boolean;
@@ -446,22 +448,54 @@ begin
     else Result := Result + '%' + IntToHex(Ord(C), 2);
 end;
 
-// The read-only URI that opens this file without creating or changing any file
-// beside it. FerretDB runs SQLite in WAL mode: while it runs, <db>-wal and <db>-shm
-// exist and a mode=ro reader shares them like any other reader. When no WAL exists
-// nobody is writing, and immutable=1 reads the file with no locks and no sidecars.
-// A hot rollback journal or 8.3 short-name sidecars (wekan.wal) need a recovery or
-// an SQLite build this reader may not have, so they are refused rather than guessed.
-function ReadOnlyUri(const FileName: string): string;
-var Wal, Shm: Boolean;
+// Discover the sidecar names before handing the database path to SQLite.
+function ReadOnlyUri(const FileName: string; out ShortNames, Live: Boolean): string;
+var Wal, Shm, ShortWal, ShortShm: string; Size: Int64;
 begin
-  if Exists(FileName + '-journal') then
+  if Exists(FileName + '-journal') or Exists(ChangeFileExt(FileName, '.nal')) then
     raise Exception.Create('A rollback journal needs recovery by the writer');
-  if Exists(ChangeFileExt(FileName, '.wal')) and not Exists(FileName + '-wal') then
-    raise Exception.Create('Short-name WAL sidecars need a matching SQLite build');
-  Wal := Exists(FileName + '-wal'); Shm := Exists(FileName + '-shm');
-  if Wal and Shm then Result := 'file:' + UriPath(FileName) + '?mode=ro'
+  Wal := FileName + '-wal';
+  Shm := FileName + '-shm';
+  ShortWal := ChangeFileExt(FileName, '.wal');
+  ShortShm := ChangeFileExt(FileName, '.shm');
+  ShortNames := Exists(ShortWal) or Exists(ShortShm);
+  if ShortNames then
+  begin
+    if Exists(Wal) or Exists(Shm) then
+      raise Exception.Create('Conflicting SQLite sidecar names');
+    Wal := ShortWal;
+    Shm := ShortShm;
+  end;
+  Live := Exists(Wal) or Exists(Shm);
+  if Live then
+  begin
+    if not PlainFile(Wal, Size) or not PlainFile(Shm, Size) then
+      raise Exception.Create('An incomplete SQLite WAL needs the writer');
+    Result := 'file:' + UriPath(FileName) + '?mode=ro';
+  end
   else Result := 'file:' + UriPath(FileName) + '?immutable=1';
+end;
+
+function TWKDb.UsesShortSidecars: Boolean;
+var Rows: TWLRows;
+begin
+  {$IFDEF WLDB_CLI}
+  FUri := ':memory:';
+  {$ELSE}
+  if sqlite3_open_v2(':memory:', @FHandle, SQLITE_OPEN_READWRITE or SQLITE_OPEN_CREATE, nil) <> SQLITE_OK then
+    raise Exception.Create('Cannot inspect the SQLite build');
+  {$ENDIF}
+  try
+    Rows := Query('SELECT sqlite_compileoption_used(''ENABLE_8_3_NAMES=2'');');
+    Result := Rows[0][0] = '1';
+  finally
+    {$IFDEF WLDB_CLI}
+    FUri := '';
+    {$ELSE}
+    sqlite3_close(FHandle);
+    FHandle := nil;
+    {$ENDIF}
+  end;
 end;
 
 function WKLit(const Value: string): string;
@@ -494,7 +528,7 @@ begin
 end;
 
 constructor TWKDb.Create(const DbPath: string);
-var Rows: TWLRows; Row: TWLRow; Size: Int64; Head: array[0..15] of Char; Magic: string; Stream: TFileStream;
+var Rows: TWLRows; Row: TWLRow; Size: Int64; DbUri: string; ShortNames, Live: Boolean; Head: array[0..15] of Char; Magic: string; Stream: TFileStream;
   {$IFNDEF WLDB_CLI}Code: Integer;{$ENDIF}
 begin
   inherited Create;
@@ -510,7 +544,10 @@ begin
   finally Stream.Free; end;
   SetString(Magic, PChar(@Head[0]), SizeOf(Head));
   if Magic <> 'SQLite format 3'#0 then raise Exception.Create('Not an SQLite database');
-  FUri := ReadOnlyUri(DbPath);
+  DbUri := ReadOnlyUri(DbPath, ShortNames, Live);
+  if Live and (UsesShortSidecars <> ShortNames) then
+    raise Exception.Create('Live SQLite sidecars need a matching SQLite build');
+  FUri := DbUri;
   {$IFNDEF WLDB_CLI}
   Code := sqlite3_open_v2(PChar(FUri), @FHandle, SQLITE_OPEN_READONLY or SQLITE_OPEN_URI, nil);
   if Code <> SQLITE_OK then raise Exception.Create('Cannot open the database read-only');

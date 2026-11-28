@@ -37,6 +37,7 @@ GRID_BYTES = b'chunk\x00bytes'
 GRID_ID = ObjectId(bytes.fromhex('102030405060708090a0b0c0'))
 
 LARGE_GRID_ID = ObjectId(bytes.fromhex('1234567890abcdef12345678'))
+SHORT_SIDECARS = os.environ.get('WELITE_TEST_SHORT_SIDECARS') == '1'
 WIDE_GRID = os.environ.get('WELITE_TEST_LARGE_GRID') == 'wide'
 LARGE_GRID_CHUNK = (8 if WIDE_GRID else 1) * 1024 * 1024
 LARGE_GRID_FULL_CHUNKS = 256 if WIDE_GRID else 64
@@ -225,7 +226,7 @@ def write_with_ferretdb(ferret, dbdir, documents, keep_running=False):
     state = Path(tempfile.mkdtemp(prefix='wkferret-', dir=os.environ['TMPDIR']))
     listen = port()
     log = (state / 'ferret.log').open('w+')
-    server = subprocess.Popen([str(ferret), '--handler=sqlite', '--sqlite-url=' + dbdir.as_uri() + '/',
+    server = subprocess.Popen([str(ferret), '--handler=sqlite', '--sqlite-url=' + dbdir.as_uri() + '/' + ('?dbext=db&shortnames=1' if SHORT_SIDECARS else ''),
                                '--state-dir=' + str(state), '--listen-addr=127.0.0.1:' + str(listen),
                                '--debug-addr=127.0.0.1:' + str(port()), '--log-level=error', '--telemetry=disable'],
                               stdout=log, stderr=log)
