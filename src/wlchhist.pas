@@ -12,6 +12,8 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 // restore. Appended to the board's hash chain as every row is. True when written.
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string=''):Boolean;
+procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
+  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray);
 procedure StripScrumPlanningRuntime(Doc:TJSONObject);
 procedure RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string='');
 procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string='');
@@ -429,7 +431,7 @@ begin
         if RestoredFromId='' then Row.Add('restoredFromId',TJSONNull.Create) else Row.Add('restoredFromId',RestoredFromId);
         if RestoredByUserId='' then Row.Add('restoredByUserId',TJSONNull.Create) else Row.Add('restoredByUserId',RestoredByUserId);
         Row.Add('undoneAt',TJSONNull.Create);
-        Row.Add('batchId',TJSONNull.Create);
+        if BatchId='' then Row.Add('batchId',TJSONNull.Create) else Row.Add('batchId',BatchId);
         if Previous='' then Row.Add('previousHash',TJSONNull.Create) else Row.Add('previousHash',Previous);
         if OwnPrevious=nil then Row.Add('previousContent',TJSONNull.Create) else Row.Add('previousContent',OwnPrevious.Clone);
         if OwnNext=nil then Row.Add('newContent',TJSONNull.Create) else Row.Add('newContent',OwnNext.Clone);
@@ -553,6 +555,70 @@ begin
       // History never fails the edit it records.
     end;
   finally Next.Free; Previous.Free; end;
+end;
+
+procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
+  Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray);
+const PartRecords=1000; PartBytes=3*1024*1024;
+var Previous,Next:TJSONObject; PriorRecords,NextRecords:TJSONArray;
+  PriorSprint,NextSprint:TJSONObject; EntityId,PartBatch:string; I,Bytes,Cost:Integer;
+
+  procedure NewPart;
+  begin
+    PriorRecords:=TJSONArray.Create;
+    NextRecords:=TJSONArray.Create;
+    Previous:=TJSONObject.Create(['records',PriorRecords]);
+    Next:=TJSONObject.Create(['records',NextRecords]);
+    Bytes:=0;
+  end;
+
+  procedure FlushPart;
+  begin
+    try
+      RecordLifecycleChange(Db,UserId,BoardId,'','',PartBatch,'','scrum',EntityId,'','',False,
+        'scrum','edited',Previous,Next);
+    finally Next.Free; Previous.Free; end;
+  end;
+
+begin
+  if CardBefore.Count=0 then
+  begin
+    RecordScrumPlanningHistory(Db,UserId,BoardId,'scrum-sprint',SprintId,Before,After);
+    Exit;
+  end;
+  EntityId:=BoardId; PartBatch:='';
+  NewPart;
+  try
+    for I:=0 to CardBefore.Count-1 do
+    begin
+      Cost:=Length(CardBefore.Items[I].AsJSON)+Length(CardAfter.Items[I].AsJSON);
+      if (PriorRecords.Count>=PartRecords) or ((PriorRecords.Count>0) and (Bytes+Cost>PartBytes)) then
+      begin
+        PartBatch:=BatchId;
+        FlushPart;
+        NewPart;
+      end;
+      PriorRecords.Add(CardBefore.Items[I].Clone);
+      NextRecords.Add(CardAfter.Items[I].Clone);
+      Inc(Bytes,Cost);
+    end;
+    PriorSprint:=TJSONObject(Before.Clone);
+    NextSprint:=TJSONObject(After.Clone);
+    StripScrumPlanningRuntime(PriorSprint);
+    StripScrumPlanningRuntime(NextSprint);
+    Cost:=Length(PriorSprint.AsJSON)+Length(NextSprint.AsJSON);
+    if (PriorRecords.Count>=PartRecords) or ((PriorRecords.Count>0) and (Bytes+Cost>PartBytes)) then
+    begin
+      PartBatch:=BatchId;
+      FlushPart;
+      NewPart;
+    end;
+    PriorRecords.Add(TJSONObject.Create(['type','scrum-sprint','id',SprintId,'document',PriorSprint]));
+    NextRecords.Add(TJSONObject.Create(['type','scrum-sprint','id',SprintId,'document',NextSprint]));
+    FlushPart;
+  except
+    // History never fails the edit it records.
+  end;
 end;
 
 procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string);

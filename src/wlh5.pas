@@ -5433,7 +5433,7 @@ function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; 
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
 var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql,Day,DailyId,DailyTable,DailyColumn,DailyScope,HistoryKind:string;
-  Doc,Changes,Provenance,Reply,HistoryBefore:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
+  Doc,Changes,Provenance,Reply,HistoryBefore:TJSONObject; Data,Value:TJSONData; FollowUps,CloseBefore,CloseAfter:TJSONArray;
   Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
   Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose,RecordHistory:Boolean;
 
@@ -5514,6 +5514,7 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
   var Setup,Settings,Snap,Chunk,Totals:TJSONObject; Cards,Parts,Days,Initial:TJSONArray;
     Input,Estimate,Field:TJSONData; R:TWLRows; Card:TJSONObject; Raw,Query,BoardQuery,Source,UnitName,
     Completion,FieldId,EstimateSql,Condition,MemberId,Kind,SnapshotKey,CardScope,DoneSql,ChunkTable,ChunkColumn,PreviousDate,PastSql,TargetSql:string;
+    HistoryRows,HistoryRow:TJSONData; UpdateExtra:string;
     Total,Number:Double; Missing,Index,Count,Chunks,J:Integer; Dot:TFormatSettings;
 
     function ActiveMember(Value:TJSONData):Boolean;
@@ -5701,10 +5702,32 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
             ' AND l.boardId=cards.boardId AND l.scrum_category=''done'')';
           TargetSql:='CASE WHEN cards.archived=0 AND NOT ('+DoneSql+') THEN '+QuotedStr(Rollover)+' ELSE NULL END';
         end;
-        RolloverSql:='UPDATE cards SET extra_json=json_set(cards.extra_json,''$.scrum.sprintId'','+TargetSql+
+        UpdateExtra:='json_set(cards.extra_json,''$.scrum.sprintId'','+TargetSql+
           ',''$.scrum.pastSprintIds'',json(CASE WHEN EXISTS(SELECT 1 FROM json_each('+PastSql+') WHERE value='+
           QuotedStr(Id)+') THEN '+PastSql+' ELSE json_insert('+PastSql+',''$[#]'','+QuotedStr(Id)+') END),'+
-          '''$.scrumRevision'',COALESCE(json_extract(cards.extra_json,''$.scrumRevision''),0)+1) WHERE '+CardScope+'; ';
+          '''$.scrumRevision'',COALESCE(json_extract(cards.extra_json,''$.scrumRevision''),0)+1)';
+        RolloverSql:='UPDATE cards SET extra_json='+UpdateExtra+' WHERE '+CardScope+'; ';
+        Query:='SELECT json_group_array(json_array(id,json(prior),json(next))) FROM (SELECT cards.id,'+
+          'json_extract(cards.extra_json,''$.scrum'') AS prior,json_extract('+UpdateExtra+
+          ',''$.scrum'') AS next FROM cards WHERE '+CardScope+' ORDER BY cards.id)';
+        R:=Db.Query(Query);
+        if Length(R)<>1 then Exit;
+        HistoryRows:=GetJSON(R[0][0]);
+        try
+          if not (HistoryRows is TJSONArray) or (HistoryRows.Count<>Count) then Exit;
+          Guard:=Guard+' AND ('+Query+')='+QuotedStr(R[0][0]);
+          CloseBefore:=TJSONArray.Create;
+          CloseAfter:=TJSONArray.Create;
+          for J:=0 to HistoryRows.Count-1 do
+          begin
+            HistoryRow:=HistoryRows.Items[J];
+            Raw:=HistoryRow.Items[0].AsString;
+            CloseBefore.Add(TJSONObject.Create(['type','card','id',Raw,'document',
+              TJSONObject.Create(['_id',Raw,'boardId',BoardId,'scrum',HistoryRow.Items[1].Clone])]));
+            CloseAfter.Add(TJSONObject.Create(['type','card','id',Raw,'document',
+              TJSONObject.Create(['_id',Raw,'boardId',BoardId,'scrum',HistoryRow.Items[2].Clone])]));
+          end;
+        finally HistoryRows.Free; end;
       end;
       if IsDaily then
       begin
@@ -5817,9 +5840,9 @@ begin
       Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
     Guard:=Guard+' AND '+Condition;
   end;
-  RecordHistory:=IsStart or IsCancel or (Method='scrum.saveSprint') or
+  RecordHistory:=IsStart or IsCancel or IsClose or (Method='scrum.saveSprint') or
     (Method='scrum.saveRelease') or (Method='scrum.saveEvent');
-  Doc:=nil; HistoryBefore:=nil;
+  Doc:=nil; HistoryBefore:=nil; CloseBefore:=nil; CloseAfter:=nil;
   Shared:=IsShared(Db);
   Revision:=0;
   Scope:=''; SnapshotSql:=''; RolloverSql:='';
@@ -6090,13 +6113,15 @@ begin
       else if IsEvent then HistoryKind:='scrum-event'
       else HistoryKind:='scrum-release';
       if HistoryBefore<>nil then FormatRecordDates(HistoryBefore);
-      RecordScrumPlanningHistory(Db,UserId,BoardId,HistoryKind,Id,HistoryBefore,Doc);
+      if IsClose then
+        RecordScrumCloseHistory(Db,UserId,BoardId,Id,NewId,HistoryBefore,Doc,CloseBefore,CloseAfter)
+      else RecordScrumPlanningHistory(Db,UserId,BoardId,HistoryKind,Id,HistoryBefore,Doc);
     end;
     Reply:=TJSONObject.Create;
     Reply.Add('result',Doc); Doc:=nil;
     try Answer:=Reply.AsJSON; finally Reply.Free; end;
     Result:=200;
-  finally HistoryBefore.Free; Doc.Free; end;
+  finally CloseAfter.Free; CloseBefore.Free; HistoryBefore.Free; Doc.Free; end;
 end;
 
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);

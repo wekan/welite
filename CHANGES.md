@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Record sprint close and its card changes together in Scrum History.
+  The entries include pre-close and post-close metadata and use a shared
+  batch ID when the record limit requires multiple rows.
+
 - Undo, redo and restore sprint start and cancellation from Scrum History.
   Reusing the original commitment checks that its stored snapshot is
   available and that reactivation matches the board’s estimate settings.
