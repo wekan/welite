@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Collapse adjacent separators in all-board ZIP filenames so equivalent
+  names receive numbered suffixes regardless of case.
+
 - Keep skipped board titles on one line in all-board ZIP export reports.
 
 - Apply the 1,000-board limit to the first distinct valid IDs in an

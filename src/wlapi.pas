@@ -3367,7 +3367,7 @@ begin
   Fields:=aRequest.QueryFields.Values['fields'];
   Archive:=TZipper.Create; Output:=TMemoryStream.Create; Files:=TList.Create;
   Boards:=TJSONArray.Create;
-  Used:=TStringList.Create; NamePattern:=TRegExpr.Create('[^A-Za-z0-9._-]+|-+');
+  Used:=TStringList.Create; NamePattern:=TRegExpr.Create('[^A-Za-z0-9._]+');
   try
     Used.CaseSensitive:=False;
     Used.Add('skipped.txt');
