@@ -33,6 +33,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   earlier member and assignee sets whose users are still active, including
   empty sets that clear the assignments.
 
+- Share Chromium tests for REST list and swimlane renames, scoped History
+  display, and restoring earlier titles.
+
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.
 
