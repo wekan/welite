@@ -1384,6 +1384,8 @@ var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items: string; IsStarred: B
     if SharedSettingOn(Db,'disableAllExport') or SharedSettingOn(Db,'anonymizeExportUsers') then Exit('');
     Result:='<details class="js-export-all-boards"><summary>'+E(Words.Text('export-all-boards','Export all boards'))+
       '</summary><ul>'+Link('excel','Excel (.xlsx)');
+    for Entry in BoardArchiveFormats do
+      Result:=Result+Link(Entry.Key,Entry.Caption+' (.zip)');
     for Entry in BoardTextExportFormats do
       Result:=Result+Link(Entry.Key,Entry.Caption+' (.zip)');
     Result:=Result+'</ul></details>';

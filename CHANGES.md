@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Add WeKan JSON, comma- and semicolon-delimited CSV, and TSV to
+  the All Boards export menu. Each archive contains one file per board
+  and honors the selected fields.
+
 - List every supported external text format in the All Boards export menu.
   The menu and API use the same format definitions.
 

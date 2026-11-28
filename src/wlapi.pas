@@ -75,7 +75,13 @@ type
     Key, Caption, Extension, MediaType:string;
   end;
 
-const BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
+const
+  BoardArchiveFormats:array[0..3] of TBoardTextExportFormat=(
+    (Key:'wekan'; Caption:'WeKan JSON'; Extension:'json'; MediaType:'application/json'),
+    (Key:'csv'; Caption:'CSV (,)'; Extension:'csv'; MediaType:'text/csv'),
+    (Key:'scsv'; Caption:'CSV (;)'; Extension:'csv'; MediaType:'text/csv'),
+    (Key:'tsv'; Caption:'TSV'; Extension:'tsv'; MediaType:'text/tab-separated-values'));
+  BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
   (Key:'clickup'; Caption:'ClickUp'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'focalboard'; Caption:'Focalboard'; Extension:'boardarchive'; MediaType:'application/x-ndjson'),
@@ -3268,6 +3274,7 @@ var T:TWLTenant; Session:TWLSession;
   Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards:TJSONArray;
   Archive:TZipper; Output:TMemoryStream; Files:TList; Used:TStringList;
   NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
+  FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles:Boolean;
 
   procedure AddFile(const FileName,Content:string);
   var FileStream:TStringStream;
@@ -3282,8 +3289,12 @@ begin
   if SharedSettingOn(T.Db,'disableAllExport') or SharedSettingOn(T.Db,'anonymizeExportUsers') then
   begin SendError(aResponse,403,'Board export restricted by instance settings'); Exit; end;
   Format:=aRequest.RouteParams['format'];
-  if (Format<>'excel') and not BoardTextExportType(Format,MediaType,Extension) then
+  Extension:='';
+  for FormatEntry in BoardArchiveFormats do
+    if FormatEntry.Key=Format then Extension:=FormatEntry.Extension;
+  if (Format<>'excel') and (Extension='') and not BoardTextExportType(Format,MediaType,Extension) then
   begin SendError(aResponse,404,'Unknown export format'); Exit; end;
+  IncludeFiles:=(Format='wekan') and (aRequest.QueryFields.Values['attachments']<>'false');
   if (aRequest.Authorization<>'') or (aRequest.QueryFields.Values['authToken']<>'') or
     (aRequest.QueryFields.Values['token']<>'') then
   begin
@@ -3321,7 +3332,7 @@ begin
       try
         Payload:=nil;
         if BoardHasMember(T.Db,UserId,BoardId) and not AssignedOnlyMember(T.Db,UserId,BoardId) then
-          Payload:=ReadRestBoardExport(T,UserId,BoardId,False,False,Format='excel');
+          Payload:=ReadRestBoardExport(T,UserId,BoardId,IncludeFiles and (Fields=''),False,Format='excel');
         if Payload=nil then
         begin
           Skipped:=Skipped+Row[1]+' ('+BoardId+'): Board export forbidden'+#10;
@@ -3334,7 +3345,31 @@ begin
           Continue;
         end;
         try
-          Body:=RenderBoardTextExport(T,BoardId,Format,Fields,Payload);
+          case Format of
+            'wekan':
+              begin
+                ScopeBoardExport(Payload,'','','','');
+                if Fields<>'' then
+                begin
+                  FilterBoardExportFields(Payload,Fields);
+                  PruneBoardExportUsers(Payload);
+                  if IncludeFiles then AddFilteredExportFiles(T,Payload,BoardId);
+                end;
+                Body:=Payload.AsJSON;
+              end;
+            'csv','scsv','tsv':
+              begin
+                Separator:=',';
+                if Format='scsv' then Separator:=';';
+                if Format='tsv' then Separator:=#9;
+                Csv:=TStringStream.Create('');
+                try
+                  WriteBoardCsv(Csv,Payload,Fields,Separator);
+                  Body:=Csv.DataString;
+                finally Csv.Free; end;
+              end;
+            else Body:=RenderBoardTextExport(T,BoardId,Format,Fields,Payload);
+          end;
         finally Payload.Free; end;
       except
         Skipped:=Skipped+Row[1]+' ('+BoardId+'): Could not export board'+#10;
