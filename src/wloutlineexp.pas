@@ -8,27 +8,114 @@ uses fpjson;
 
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
+function LeoBoard(Board:TJSONObject):string;
+
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
 function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
 
 implementation
 
-uses Classes, SysUtils, DateUtils, RegExpr, Character;
+uses Classes, SysUtils, DateUtils, RegExpr, Character, StrUtils;
 
 const WhiteSpace = '\s| | | | | | | | | | | | | | | | | |　|﻿';
   TerminalList = '(?i)done|closed|complete|archiv|finished';
 
-function XmlText(const Value: string): string;
+function XmlText(const Value: string; PreserveCR:Boolean=False): string;
 begin
   Result := StringReplace(Value, '&', '&amp;', [rfReplaceAll]);
   Result := StringReplace(Result, '<', '&lt;', [rfReplaceAll]);
   Result := StringReplace(Result, '>', '&gt;', [rfReplaceAll]);
   Result := StringReplace(Result, '"', '&quot;', [rfReplaceAll]);
-  Result := StringReplace(Result, #13#10, #10, [rfReplaceAll]);
-  Result := StringReplace(Result, #13, #10, [rfReplaceAll]);
+  if PreserveCR then Result:=StringReplace(Result,#13,'&#13;',[rfReplaceAll])
+  else
+  begin
+    Result := StringReplace(Result, #13#10, #10, [rfReplaceAll]);
+    Result := StringReplace(Result, #13, #10, [rfReplaceAll]);
+  end;
   Result := StringReplace(Result, #10, '&#10;', [rfReplaceAll]);
   Result := StringReplace(Result, #9, '&#9;', [rfReplaceAll]);
+end;
+
+function LeoBoard(Board:TJSONObject):string;
+var Lines,Bodies,Titles:TStringList; ListNames:TJSONObject;
+  Lists,Cards,Checks,Items:TJSONArray;
+  Entry,Card,Check,Item:TJSONObject;
+  ClosedList:TRegExpr;
+  Sequence,I,J,K,N:Integer;
+  Title,ListId,CardId,CheckId,Stamp,NodeId,Description:string;
+  At:TDateTime;
+
+  function OpenNode(const Indent, Headline, Timestamp:string; Marked:Boolean):string;
+  begin
+    Inc(Sequence);
+    Result:='wekan.'+Timestamp+'.'+IntToStr(Sequence);
+    Lines.Add(Indent+'<v t="'+Result+'"'+IfThen(Marked,' a="M"','')+
+      '><vh>'+XmlText(Headline,True)+'</vh>');
+  end;
+
+begin
+  Lines:=TStringList.Create; Bodies:=TStringList.Create; Titles:=TStringList.Create;
+  ListNames:=TJSONObject.Create;
+  ClosedList:=TRegExpr.Create(TerminalList);
+  try
+    Lines.LineBreak:=#10; Bodies.LineBreak:=#10; Titles.CaseSensitive:=True;
+    Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
+    Checks:=Board.Arrays['checklists']; Items:=Board.Arrays['checklistItems'];
+    for I:=0 to Lists.Count-1 do
+    begin
+      Entry:=Lists.Objects[I];
+      if Entry.Get('archived',False) then Continue;
+      Title:=Entry.Get('title','');
+      ListNames.Add(Entry.Get('_id',''),Title);
+      if Titles.IndexOf(Title)<0 then Titles.Add(Title);
+    end;
+    Lines.Add('<?xml version="1.0" encoding="utf-8"?>');
+    Lines.Add('<leo_file xmlns:leo="http://leoeditor.com/namespaces/leo-python-editor/1.1">');
+    Lines.Add('<leo_header file_format="2" wekan_board="'+XmlText(Board.Get('title',''),True)+'"/>');
+    Lines.Add('<vnodes>');
+    Sequence:=0;
+    for I:=0 to Titles.Count-1 do
+    begin
+      Title:=Titles[I];
+      OpenNode('',Title,'1',False);
+      for J:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[J]; ListId:=Card.Get('listId','');
+        if Card.Get('archived',False) or (ListNames.Find(ListId)=nil) or (ListNames.Get(ListId,'')<>Title) then Continue;
+        CardId:=Card.Get('_id',''); Stamp:='1';
+        if TryISO8601ToDate(Card.Get('createdAt',''),At,True) then Stamp:=FormatDateTime('yyyymmddhhnnss',At);
+        NodeId:=OpenNode('  ',Card.Get('title',''),Stamp,ClosedList.Exec(Title));
+        Description:=Card.Get('description','');
+        if Description<>'' then Bodies.Add('<t tx="'+NodeId+'">'+XmlText(Description,True)+'</t>');
+        for K:=0 to Checks.Count-1 do
+        begin
+          Check:=Checks.Objects[K];
+          if Check.Get('cardId','')<>CardId then Continue;
+          CheckId:=Check.Get('_id','');
+          OpenNode('    ',Check.Get('title',''),'1',False);
+          for N:=0 to Items.Count-1 do
+          begin
+            Item:=Items.Objects[N];
+            if (Item.Get('cardId','')<>CardId) or (Item.Get('checklistId','')<>CheckId) then Continue;
+            OpenNode('      ',Item.Get('title',''),'1',Item.Get('isFinished',False));
+            Lines.Add('      </v>');
+          end;
+          Lines.Add('    </v>');
+        end;
+        Lines.Add('  </v>');
+      end;
+      Lines.Add('</v>');
+    end;
+    Lines.Add('</vnodes>');
+    Lines.Add('<tnodes>');
+    Lines.AddStrings(Bodies);
+    Lines.Add('</tnodes>');
+    Lines.Add('</leo_file>');
+    Result:=Lines.Text;
+  finally
+    ClosedList.Free; ListNames.Free; Titles.Free; Bodies.Free; Lines.Free;
+  end;
 end;
 
 function RfcDate(const Value: string): string;

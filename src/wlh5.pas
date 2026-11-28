@@ -2860,6 +2860,7 @@ begin
     '/export/csv?delimiter=%09">TSV</a></li><li><a download href="' + Base +
     '/calendar.ics">iCalendar (.ics)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/markdown?fields=">Markdown (.md)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/leo?fields=">Leo (.leo)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/opml?fields=">OPML (.opml)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/todotxt?fields=">todo.txt (.txt)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/orgmode?fields=">Org mode (.org)</a></li><li><a class="js-export-fields" download href="' + Base +

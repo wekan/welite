@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Leo outlines with marked cards and checklist items, linked card
+  bodies and card creation timestamps. Chromium checks the outline and
+  selected fields through the export menu.
+
 - Export Asana task JSON with sections, dependencies, comments,
   checklist items, custom fields and time spent. Chromium checks that
   the export honors the selected fields.
