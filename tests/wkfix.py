@@ -94,10 +94,25 @@ def attachment(fid, name, ext, kind, size, board, card, recorded, storage='fs', 
     return doc
 
 
+def object_provider():
+    mode = os.environ.get('WELITE_TEST_OBJECTS')
+    return {'1': 's3', 'webdav': 'webdav'}.get(mode, '')
+
+
+def object_avatars():
+    provider = object_provider()
+    if not provider:
+        return []
+    doc = attachment('object-avatar', 'remote.png', 'png', 'image/png', len(PNG), '', '', '')
+    doc['versions']['original'].update(storage=provider, meta={provider + 'FileId': 'object-avatar-original-remote.png'})
+    return [doc]
+
+
 def archived_attachment():
     doc = attachment('a9', 'old.txt', 'txt', 'text/plain', 3, 'b2', 'c5', '/data/files/attachments/a9.txt')
-    if os.environ.get('WELITE_TEST_OBJECTS') == '1':
-        doc['versions']['original'].update(storage='s3', path='a9-original-old.txt')
+    provider = object_provider()
+    if provider:
+        doc['versions']['original'].update(storage=provider, path='a9-original-old.txt')
     return doc
 
 
@@ -183,6 +198,7 @@ def one_documents():
             dict(_id='avatar-chunk', files_id=GRID_AVATAR_ID, n=0, data=PNG),
         ],
         'avatars': [
+            *object_avatars(),
             grid_avatar('grid-avatar', GRID_AVATAR_ID),
             grid_avatar('a6', GRID_ID),  # A reference must stay in its own bucket.
             grid_avatar('wrong-owner', GRID_AVATAR_ID),

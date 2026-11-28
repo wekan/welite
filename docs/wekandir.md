@@ -171,7 +171,8 @@ in WeLite's temporary directory.
 ## Not done
 
 - Sandstorm grain backups that require a SQLite super-journal remain open.
-- Provider-specific object-storage acceptance remains open.
+- S3, Azure and Google Cloud Storage acceptance remains open. WebDAV passed
+  against a local read-only server.
 - Verified on native Linux aarch64 and emulated Linux x86-64. Windows x86
   and x86-64 builds pass. The database-to-attachment-preview path passes in
   Linux Dillo and NetSurf at 640×480 and 320×480. Windows runtime, other targets and

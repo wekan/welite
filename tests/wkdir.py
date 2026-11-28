@@ -9,6 +9,7 @@ With FerretDB, WELITE_TEST_LARGE_GRID=1 tests a download above 64 MiB and
 WELITE_TEST_LARGE_GRID=wide tests a download above 2 GiB.
 WELITE_TEST_SHORT_SIDECARS=1 requires short-name FerretDB and both SQLite builds.
 """
+from contextlib import contextmanager
 import hashlib
 import http.client
 import json
@@ -537,13 +538,19 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                 for chunk in wkfix.large_grid_chunks():
                     digest.update(chunk)
                 assert actual_digest == digest.digest()
-        if env.get('WELITE_TEST_OBJECTS') == '1':
+        if wkfix.object_provider():
             object_args = dict(root='0', domain='one.example', board='b2', card='c5', file='a9', sessionId=admin)
             object_url = '/wekan/file?' + urlencode(object_args)
             status, headers, payload = request('GET', object_url)
             assert status == 200 and payload == b'old' and headers['Content-Disposition'].startswith('attachment;'), (status, payload)
             status, _, detail = request('GET', object_url + '&view=1')
             assert status == 200 and b'>Download</a>' in detail
+            avatar_base = '/wekan/avatars?' + urlencode(dict(root='0', domain='one.example', sessionId=admin))
+            status, _, listing = request('GET', avatar_base)
+            assert status == 200 and b'avatar=object-avatar' in listing
+            status, _, payload = request('GET', avatar_base + '&avatar=object-avatar')
+            assert status == 200 and payload == wkfix.PNG
+
         # NEGATIVE: path traversal, symlinks and ids that do not belong together.
         for fid, cid in [('a3', 'c1'), ('../../secret', 'c1'), ('a5', 'c2'), ('a6', 'c1'), ('a1', 'c2'), ('a7', 'c1'),
                          ('a9', 'c1'), ('a9', 'c5'), ('missing', 'c1'), ('../../../etc/passwd', 'c1')]:
@@ -612,56 +619,96 @@ def unavailable_sidecars_checks(tmp, builds, base_env):
     print('PASS: incomplete and conflicting sidecars and short rollback journals are refused')
 
 
+@contextmanager
+def object_fixture(tmp):
+    provider = wkfix.object_provider()
+    if not provider:
+        yield {}
+        return
+    assert shutil.which('rclone'), 'The object fixture needs rclone'
+    objects = tmp / 'objects'
+    objects.mkdir()
+    (objects / 'a9-original-old.txt').write_bytes(b'old')
+    (objects / 'object-avatar-original-remote.png').write_bytes(wkfix.PNG)
+    env = {'WELITE_WEKAN_OBJECT_REMOTES': json.dumps({'0': {'one.example': {provider: 'welitetest:'}}})}
+    if provider != 'webdav':
+        env.update(RCLONE_CONFIG_WELITETEST_TYPE='alias', RCLONE_CONFIG_WELITETEST_REMOTE=str(objects))
+        yield env
+        return
+
+    listen = port()
+    with (tmp / 'webdav.log').open('w+') as log:
+        server = subprocess.Popen(['rclone', 'serve', 'webdav', str(objects), '--read-only',
+                                   '--addr', f'127.0.0.1:{listen}'], stdout=log, stderr=log)
+        try:
+            for _ in range(100):
+                if server.poll() is not None:
+                    log.seek(0)
+                    raise AssertionError(log.read())
+                try:
+                    with socket.create_connection(('127.0.0.1', listen), timeout=1):
+                        break
+                except OSError:
+                    time.sleep(.05)
+            else:
+                raise AssertionError('WebDAV test server did not start')
+            env.update(RCLONE_CONFIG_WELITETEST_TYPE='webdav',
+                       RCLONE_CONFIG_WELITETEST_URL=f'http://127.0.0.1:{listen}',
+                       RCLONE_CONFIG_WELITETEST_VENDOR='other')
+            before = snapshot(objects)
+            yield env
+            assert snapshot(objects) == before, 'Object downloads changed WebDAV storage'
+        finally:
+            server.terminate()
+            server.wait(timeout=10)
+
+
 def main():
     tmpdir = os.environ.get('TMPDIR')
     assert tmpdir, 'Set TMPDIR to a directory under the parent .tools/tmp'
     ferret = wkfix.ferretdb()
-    if wkfix.SHORT_SIDECARS or os.environ.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide'):
+    if wkfix.SHORT_SIDECARS or wkfix.object_provider() or os.environ.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide'):
         assert ferret, 'The selected fixture requires a FerretDB binary'
     with tempfile.TemporaryDirectory(prefix='wkdir-', dir=tmpdir) as directory:
-        tmp = Path(directory)
-        roots, running = make_tree(tmp, ferret)
-        env = dict(os.environ, WELITE_WEKAN_ROOTS=';'.join(map(str, roots)),
-                   WELITE_TEST_GRID_FIXTURE='1' if ferret else '0')
-        env.pop('WELITE_SHORT_NAMES', None)
-        if os.environ.get('WELITE_TEST_OBJECTS') == '1':
-            assert ferret and shutil.which('rclone'), 'The object fixture needs FerretDB and rclone'
-            objects = tmp / 'objects'
-            objects.mkdir()
-            (objects / 'a9-original-old.txt').write_bytes(b'old')
-            env['RCLONE_CONFIG_WELITETEST_TYPE'] = 'alias'
-            env['RCLONE_CONFIG_WELITETEST_REMOTE'] = str(objects)
-            env['WELITE_WEKAN_OBJECT_REMOTES'] = json.dumps({'0': {'one.example': {'s3': 'welitetest:'}}})
+        with object_fixture(Path(directory)) as object_env:
+            run_fixture(Path(directory), ferret, object_env)
 
-        builds = {}
-        for backend, flags in [('linked', []), ('cli', ['-dWLDB_CLI'])]:
-            compile_program(ROOT / 'tests/wkdir.lpr', tmp / 'build' / backend / 'harness', flags)
-            compile_program(ROOT / 'src/wlhttp.lpr', tmp / 'build' / backend / 'server', flags)
-            builds[backend] = tmp / 'build' / backend
-        before = snapshot(*roots)
-        try:
-            if running:
-                dbdir = roots[0] / 'domains/one.example/files/db'
-                sidecars = ('wekan.wal', 'wekan.shm') if wkfix.SHORT_SIDECARS else ('wekan.sqlite-wal', 'wekan.sqlite-shm')
-                assert all((dbdir / name).is_file() for name in sidecars), 'FerretDB keeps a WAL'
-                for backend in builds:
-                    harness_checks(builds[backend] / 'harness/wkdir', env, live=True)
-                    http_checks(builds[backend] / 'server/wlhttp', roots, tmp, backend + '-live', env)
-                live_after = snapshot(*roots)
-                assert live_after == before, set(live_after.items()) ^ set(before.items())
-        finally:
-            if running:
-                wkfix.stop(*running)
-        before = snapshot(*roots)
-        for backend in builds:
-            harness_checks(builds[backend] / 'harness/wkdir', env, live=False)
-            http_checks(builds[backend] / 'server/wlhttp', roots, tmp, backend, env)
-        after = snapshot(*roots)
-        assert after == before, set(after.items()) ^ set(before.items())
-        print('PASS: no file in the WeKan data folders was created, changed or removed')
-        unavailable_sidecars_checks(tmp, builds, env)
-        if not ferret:
-            print('NOTE: FerretDB not found; databases were loaded from the FerretDB-written dumps in tests/wkdir/')
+
+def run_fixture(tmp, ferret, object_env):
+    roots, running = make_tree(tmp, ferret)
+    env = dict(os.environ, WELITE_WEKAN_ROOTS=';'.join(map(str, roots)),
+               WELITE_TEST_GRID_FIXTURE='1' if ferret else '0')
+    env.pop('WELITE_SHORT_NAMES', None)
+    env.update(object_env)
+    builds = {}
+    for backend, flags in [('linked', []), ('cli', ['-dWLDB_CLI'])]:
+        compile_program(ROOT / 'tests/wkdir.lpr', tmp / 'build' / backend / 'harness', flags)
+        compile_program(ROOT / 'src/wlhttp.lpr', tmp / 'build' / backend / 'server', flags)
+        builds[backend] = tmp / 'build' / backend
+    before = snapshot(*roots)
+    try:
+        if running:
+            dbdir = roots[0] / 'domains/one.example/files/db'
+            sidecars = ('wekan.wal', 'wekan.shm') if wkfix.SHORT_SIDECARS else ('wekan.sqlite-wal', 'wekan.sqlite-shm')
+            assert all((dbdir / name).is_file() for name in sidecars), 'FerretDB keeps a WAL'
+            for backend in builds:
+                harness_checks(builds[backend] / 'harness/wkdir', env, live=True)
+                http_checks(builds[backend] / 'server/wlhttp', roots, tmp, backend + '-live', env)
+            live_after = snapshot(*roots)
+            assert live_after == before, set(live_after.items()) ^ set(before.items())
+    finally:
+        if running:
+            wkfix.stop(*running)
+    before = snapshot(*roots)
+    for backend in builds:
+        harness_checks(builds[backend] / 'harness/wkdir', env, live=False)
+        http_checks(builds[backend] / 'server/wlhttp', roots, tmp, backend, env)
+    after = snapshot(*roots)
+    assert after == before, set(after.items()) ^ set(before.items())
+    print('PASS: no file in the WeKan data folders was created, changed or removed')
+    unavailable_sidecars_checks(tmp, builds, env)
+    if not ferret:
+        print('NOTE: FerretDB not found; databases were loaded from the FerretDB-written dumps in tests/wkdir/')
 
 
 if __name__ == '__main__':

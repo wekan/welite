@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify WebDAV attachment and avatar downloads against a read-only local
+  WebDAV server through rclone. Tests cover keys stored as version paths and
+  provider metadata, check exact content, and verify storage is unchanged.
+
 - Download WeKan object-storage attachments and avatars through per-site
   rclone remotes. The read-only browser scopes object keys to the configured
   remote and serves a temporary copy. Both SQLite backends verified a

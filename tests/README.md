@@ -715,7 +715,9 @@ wire protocol into WeKan's `files/db` layout: a Weddy-style root with domains an
 folder. Set `FERRETDB` to a FerretDB binary; the default is the parent
 `.tools/ferretdb-test/ferretdb`. One domain's FerretDB keeps running for the
 first pass, so the reader is checked against a live WAL database (`mode=ro`) and
-then a stopped one (`immutable=1`). Without FerretDB the databases are loaded
+then a stopped one (`immutable=1`). Set `WELITE_TEST_OBJECTS=webdav` with FerretDB and rclone available to test
+attachment and avatar downloads against a local read-only WebDAV server.
+Without FerretDB the databases are loaded
 from `tests/wkdir/*.sql`, FerretDB-written dumps that
 `python3 tests/wkfix.py --dump` refreshes.
 
