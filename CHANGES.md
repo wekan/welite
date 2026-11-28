@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Jira issue JSON from the board menu with statuses, labels, dates,
+  time tracking, people, comments, parent links, dependencies and checklist
+  entries. Chromium verifies the menu download and field selection.
+
 - Export OpenProject work package JSON from the board menu with statuses,
   selected dates, people, comments and parent links. Restore comments when
   importing either exported activity arrays or API activity collections.

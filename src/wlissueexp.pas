@@ -6,6 +6,7 @@ interface
 
 uses fpjson;
 
+function JiraExport(Board:TJSONObject; IncludePeople:Boolean):string;
 function OpenProjectExport(Board:TJSONObject):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
@@ -30,6 +31,129 @@ var DateText:string;
 begin
   DateText:=FromRow.Get(FromKey,'');
   if DateText<>'' then ToRow.Add(ToKey,DateText);
+end;
+
+function JiraExport(Board:TJSONObject; IncludePeople:Boolean):string;
+var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking:TJSONObject;
+  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
+  Id,Key,Name,Relation,Direction:string;
+  I,J:Integer;
+  TimeSpent:Double;
+  Value:TJSONData;
+
+  function Assignee:string;
+  var Field:string; Ids:TJSONArray; K:Integer;
+  begin
+    Result:='';
+    for Field in ['assignees','members'] do
+    begin
+      Ids:=Card.Get(Field,TJSONArray(nil));
+      if Ids=nil then Continue;
+      for K:=0 to Ids.Count-1 do
+      begin
+        Result:=People.Get(Ids.Strings[K],'');
+        if Result<>'' then Exit;
+      end;
+    end;
+  end;
+
+begin
+  Issues:=TJSONArray.Create;
+  Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),'issues',Issues]);
+  Lists:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
+  try
+    IndexNames(Board.Arrays['lists'],'title',Lists);
+    if IncludePeople then IndexNames(Board.Arrays['users'],'username',People);
+    IndexNames(Board.Get('labels',TJSONArray(nil)),'name',Labels);
+    Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Card.Get('archived',False) then
+        Keys.Add(Card.Get('_id',''),'WEKAN-'+IntToStr(Keys.Count+1));
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
+      if Card.Get('archived',False) then Continue;
+      Names:=TJSONArray.Create;
+      Fields:=TJSONObject.Create(['summary',Card.Get('title',''),'description',Card.Get('description',''),
+        'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
+      Issues.Add(TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]));
+      Values:=Card.Get('labelIds',TJSONArray(nil));
+      if Values<>nil then for J:=0 to Values.Count-1 do
+      begin
+        Name:=Labels.Get(Values.Strings[J],'');
+        if Name<>'' then Names.Add(Name);
+      end;
+      CopyDate(Card,Fields,'dueAt','duedate');
+      CopyDate(Card,Fields,'createdAt','created');
+      Value:=Card.Find('spentTime');
+      if Value is TJSONNumber then
+      begin
+        TimeSpent:=Value.AsFloat*3600;
+        if (TimeSpent>=0) and (TimeSpent<=9007199254740991) then
+        begin
+          Tracking:=TJSONObject.Create;
+          Tracking.Add('timeSpentSeconds',Trunc(TimeSpent+0.5));
+          Fields.Add('timetracking',Tracking);
+        end;
+      end;
+      if IncludePeople then
+      begin
+        Name:=Assignee;
+        if Name<>'' then Fields.Add('assignee',TJSONObject.Create(['name',Name]));
+        Name:=Card.Get('requestedBy','');
+        if Name='' then Name:=People.Get(Card.Get('userId',''),'');
+        if Name<>'' then Fields.Add('reporter',TJSONObject.Create(['displayName',Name]));
+      end;
+      Key:=Keys.Get(Card.Get('parentId',''),'');
+      if Key<>'' then Fields.Add('parent',TJSONObject.Create(['key',Key]));
+      Links:=TJSONArray.Create; Fields.Add('issuelinks',Links);
+      Values:=Card.Get('cardDependencies',TJSONArray(nil));
+      if Values<>nil then for J:=0 to Values.Count-1 do
+      begin
+        Row:=Values.Objects[J]; Key:=Keys.Get(Row.Get('cardId',''),'');
+        if Key='' then Continue;
+        Direction:='outwardIssue';
+        case Row.Get('type','') of
+          'blocks': Relation:='Blocks';
+          'is-blocked-by': begin Relation:='Blocks'; Direction:='inwardIssue'; end;
+          'duplicates': Relation:='Duplicate';
+          'is-duplicated-by': begin Relation:='Duplicate'; Direction:='inwardIssue'; end;
+          else Relation:='Relates';
+        end;
+        Links.Add(TJSONObject.Create(['type',TJSONObject.Create(['name',Relation]),
+          Direction,TJSONObject.Create(['key',Key])]));
+      end;
+      if Links.Count=0 then Fields.Delete('issuelinks');
+      Subtasks:=TJSONArray.Create; Fields.Add('subtasks',Subtasks);
+      for J:=0 to Items.Count-1 do
+      begin
+        Row:=Items.Objects[J];
+        if Row.Get('cardId','')<>Id then Continue;
+        Key:=IfThen(Row.Get('isFinished',False),'done','new');
+        Subtasks.Add(TJSONObject.Create(['fields',TJSONObject.Create(['summary',Row.Get('title',''),
+          'status',TJSONObject.Create(['statusCategory',TJSONObject.Create(['key',Key])])])]));
+      end;
+      if Subtasks.Count=0 then Fields.Delete('subtasks');
+      Replies:=TJSONArray.Create; Fields.Add('comment',TJSONObject.Create(['comments',Replies]));
+      for J:=0 to Comments.Count-1 do
+      begin
+        Row:=Comments.Objects[J];
+        if Row.Get('cardId','')<>Id then Continue;
+        Comment:=TJSONObject.Create(['body',Row.Get('text',''),'author',TJSONObject.Create]);
+        Name:=People.Get(Row.Get('userId',''),'');
+        if Name<>'' then Comment.Objects['author'].Add('name',Name);
+        CopyDate(Row,Comment,'createdAt','created');
+        Replies.Add(Comment);
+      end;
+      if Replies.Count=0 then Fields.Delete('comment');
+    end;
+    Result:=Output.FormatJSON([],2);
+  finally
+    Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
+  end;
 end;
 
 function OpenProjectExport(Board:TJSONObject):string;
