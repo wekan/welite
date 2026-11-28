@@ -6,8 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
-- Restore checklist item completion from existing card History rows, with
-  checks for the current card and checklist and a new restoration record.
+- Record checklist item completion changes from the HTML5 card controls and
+  restore them through card History. The shared Chromium test completes an
+  item, clears it and restores the recorded completion.
 
 - Share Chromium coverage with Weddy for the History summaries of completed
   checklist items and both checklist visibility settings.

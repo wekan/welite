@@ -14992,17 +14992,32 @@ begin
 end;
 
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
-var Predicate:string;
+var Predicate:string; Rows:TWLRows; WasFinished:Boolean; Before,After:TJSONObject;
 begin
   if (ChecklistId='') or (ItemId='') then begin Error:='Item not found';Exit(404);end;
   Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,ItemId,Error);
   if Result<>200 then Exit;
   Predicate:='id='+QuotedStr(ItemId)+' AND checklistId='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(CardId)+
     ' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
+  Rows:=T.Db.Query('SELECT COALESCE(isFinished,0) FROM checklist_items WHERE '+Predicate+';');
+  if Length(Rows)<>1 then begin Error:='Item not found';Exit(404);end;
+  WasFinished:=Rows[0][0]='1';
+  Predicate:=Predicate+' AND COALESCE(isFinished,0)='+IfThen(WasFinished,'1','0');
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklist_items WHERE '+Predicate+
     ')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; UPDATE checklist_items SET isFinished=CASE WHEN isFinished=1 '+
     'THEN 0 ELSE 1 END,modifiedAt='+QuotedStr(NowIso)+' WHERE '+Predicate+'; COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');Error:='Could not update checklist item';Exit(500);end;
+  begin T.Db.Exec('ROLLBACK;');Error:='Checklist item changed';Exit(409);end;
+  Before:=TJSONObject.Create(['field','isFinished','value',WasFinished]);
+  After:=TJSONObject.Create(['field','isFinished','value',not WasFinished]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'checklistItem',ItemId,'checklists','edited',Before,After,'','',CardId);
+    except
+      // History never fails the checklist edit it records.
+    end;
+  finally
+    Before.Free;After.Free;
+  end;
 end;
 
 function DeleteViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;
