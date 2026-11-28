@@ -34,7 +34,7 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
-var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases:TJSONObject;
+var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit:string;
@@ -242,7 +242,7 @@ begin
   Issues:=TJSONArray.Create;
   Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),'issues',Issues]);
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
-  Categories:=TJSONObject.Create; Releases:=TJSONObject.Create;
+  Categories:=TJSONObject.Create; Releases:=TJSONObject.Create; DisplayNames:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
   FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
   EstimateMappings:=0;
@@ -268,7 +268,18 @@ begin
     Values:=Board.Get('scrumReleases',TJSONArray(nil));
     if Values<>nil then for I:=0 to Values.Count-1 do
       Releases.Add(Values.Objects[I].Get('_id',''),Values.Objects[I].Clone);
-    if IncludePeople then IndexNames(Board.Arrays['users'],'username',People);
+    if IncludePeople then
+    begin
+      Values:=Board.Arrays['users'];
+      IndexNames(Values,'username',People);
+      for I:=0 to Values.Count-1 do
+      begin
+        Row:=Values.Objects[I];
+        Profile:=Row.Get('profile',TJSONObject(nil));
+        if (Profile<>nil) and (Profile.Get('fullname','')<>'') then
+          DisplayNames.Add(Row.Get('_id',''),Profile.Get('fullname',''));
+      end;
+    end;
     IndexNames(Board.Get('labels',TJSONArray(nil)),'name',Labels);
     Values:=Board.Arrays['customFields'];
     for I:=0 to Values.Count-1 do
@@ -358,6 +369,8 @@ begin
         Comment:=TJSONObject.Create(['body',Row.Get('text',''),'author',TJSONObject.Create]);
         Name:=People.Get(Row.Get('userId',''),'');
         if Name<>'' then Comment.Objects['author'].Add('name',Name);
+        Name:=DisplayNames.Get(Row.Get('userId',''),'');
+        if Name<>'' then Comment.Objects['author'].Add('displayName',Name);
         CopyDate(Row,Comment,'createdAt','created');
         Replies.Add(Comment);
       end;
@@ -368,7 +381,7 @@ begin
     if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
   finally
-    Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
+    DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;
 

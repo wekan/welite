@@ -394,6 +394,23 @@ def run(request,database,administrator,member,base):
                 detail, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?',
                                       (imported,)).fetchone()
                 assert 'only part of this issue' in detail
+            comment_export = '/api/boards/' + imported + '/export/jira?'
+            status, _, comment_body = request('GET', comment_export +
+                urlencode(dict(token=administrator, fields='comments,people')))
+            assert status == 200, comment_body
+            comment_dump = json.loads(comment_body)
+            exported_comment = comment_dump['issues'][0]['fields']['comment']['comments'][0]
+            assert exported_comment['author']['displayName'] == 'Jira reviewer'
+            status, _, body_without_people = request('GET', comment_export +
+                urlencode(dict(token=administrator, fields='comments')))
+            assert status == 200, body_without_people
+            assert json.loads(body_without_people)['issues'][0]['fields']['comment']['comments'][0]['author'] == {}
+            status, _, reimport = request('POST', '/api/boards/import?' + query, json.dumps(comment_dump).encode())
+            assert status == 200, reimport
+            with sqlite3.connect(database) as con:
+                text, = con.execute('SELECT c.text FROM card_comments c JOIN cards a ON a.id=c.cardId '
+                                    'WHERE a.boardId=?', (json.loads(reimport)['_id'],)).fetchone()
+                assert text == 'Jira reviewer: Imported comment'
             status, _, description_body = request('GET', '/api/boards/' + imported + '/export/jira?' +
                 urlencode(dict(token=administrator, fields='description')))
             assert status == 200, description_body

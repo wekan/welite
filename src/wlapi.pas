@@ -6143,7 +6143,7 @@ begin
         if Text='' then Continue;
         Person:=Obj(Entry,'author');
         Name:=Str(Person,'displayName');
-        if Name<>'' then Text:=Name+': '+Text;
+        if (Name<>'') and not AnsiStartsStr(Name+': ',Text) then Text:=Name+': '+Text;
         if Name='' then Name:=Str(Person,'name');
         if Name='' then Name:=Str(Person,'emailAddress');
         if Name='' then Name:=Str(Person,'accountId');

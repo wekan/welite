@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Include Jira comment author display names when People is selected for
+  export. Re-import keeps an existing author prefix from being duplicated.
+
 - Report unrecognized Jira sprint values with their issue and field
   locations while preserving valid sprint assignments in the same import.
 
