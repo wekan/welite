@@ -607,7 +607,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
 
                 jira = dict(
                     issues=[dict(key='EST-1', fields=dict(summary='Estimate zero', customfield_10016=0,
-                        fixVersions=[dict(id='10050', name='Release', released=True, releaseDate='2026-10-10')]))],
+                        customfield_10020='0|abc:', fixVersions=[dict(id='10050', name='Release', released=True, releaseDate='2026-10-10')]))],
+                    names={'customfield_10020': 'Rank'},
                     schema={'customfield_10016': dict(type='number')},
                     wekanScrumMapping=dict(estimateFieldId='customfield_10016', estimateUnit='hours'),
                 )
@@ -615,7 +616,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert status == 200, (status, body)
                 jira_id = json.loads(body)['_id']
                 jira_board, = client.command({'find':'boards','filter':{'_id':jira_id}})['cursor']['firstBatch']
-                jira_field, = client.command({'find':'customFields','filter':{'boardIds':jira_id}})['cursor']['firstBatch']
+                jira_card, = client.command({'find':'cards','filter':{'boardId':jira_id}})['cursor']['firstBatch']
+                assert jira_card['scrum']['backlogRank'] == 1
+                jira_field, = client.command({'find':'customFields','filter':{'boardIds':jira_id,'settings.jiraEstimateFieldId':'customfield_10016'}})['cursor']['firstBatch']
                 assert jira_board['scrum'] == dict(enabled=True, estimateSource='customField',
                     estimateCustomFieldId=jira_field['_id'], estimateUnit='hours')
                 jira_export = '/api/boards/' + jira_id + '/export'

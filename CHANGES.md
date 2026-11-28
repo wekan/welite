@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Import Jira LexoRank as consecutive Scrum backlog positions. Use the
+  schema first, fall back to the Rank field name, and preserve file order
+  when Jira ranks are equal.
+
 - Map Jira fix versions to Scrum releases and retain their original IDs,
   dates, notes and release state through re-export. Preserve the order of
   each card's version links and deduplicate repeated links. Enable Scrum on

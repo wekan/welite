@@ -430,6 +430,22 @@ def run(request,database,administrator,member,base):
         else:
             assert dump['wekanScrumMapping'] == dict(estimateFieldId='customfield_10016', estimateUnit='points')
             assert dump['issues'][0]['fields']['customfield_10016'] == 0
+    ranked = dict(
+        schema={'customfield_10020': {'custom': 'com.pyxis.greenhopper.jira:gh-lexo-rank'}},
+        names={'customfield_10021': 'Rank'},
+        issues=[dict(key='RANK-' + str(i), fields=dict(summary=title, customfield_10020=rank,
+                     customfield_10021='ignored'))
+                for i, (title, rank) in enumerate([('Last', '0|b:'), ('First', '0|a:'),
+                                                  ('Second', '0|a:'), ('Unranked', None)])],
+    )
+    status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(ranked).encode())
+    assert status == 200, body
+    imported = json.loads(body)['_id']
+    status, _, body = request('GET', '/api/boards/' + imported + '/export?' +
+                              urlencode(dict(token=administrator, fields='scrum')))
+    assert status == 200, body
+    ranks = {card['title']: card.get('scrum', {}).get('backlogRank') for card in json.loads(body)['cards']}
+    assert ranks == {'First': 1, 'Second': 2, 'Last': 3, 'Unranked': None}
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

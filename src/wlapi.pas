@@ -5707,12 +5707,21 @@ begin
   except Result.Free; raise; end;
 end;
 
+function CompareJiraBacklog(List:TStringList; Left,Right:Integer):Integer;
+begin
+  Result:=CompareStr(List[Left],List[Right]);
+  if Result=0 then
+    Result:=TJSONObject(List.Objects[Left]).Get('sort',0)-TJSONObject(List.Objects[Right]).Get('sort',0);
+end;
+
 function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup:TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds: TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen:Boolean;
+  Ranked:TStringList;
+  RankId:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -5725,6 +5734,23 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
   begin
     Result:='';
     if Data<>nil then Result:=Data.Get(Key,'');
+  end;
+  function RankFieldId:string;
+  var Schema,Definition:TJSONObject; K:Integer;
+  begin
+    Result:='';
+    Schema:=Obj(Source,'schema');
+    if Schema<>nil then
+      for K:=0 to Schema.Count-1 do
+      begin
+        Definition:=Obj(Schema,Schema.Names[K]);
+        if (Str(Definition,'custom')='com.pyxis.greenhopper.jira:gh-lexo-rank') and
+          ExecRegExpr('^customfield_[0-9]+$',Schema.Names[K]) then Exit(Schema.Names[K]);
+      end;
+    if Names<>nil then
+      for K:=0 to Names.Count-1 do
+        if (Names.Items[K] is TJSONString) and SameText(Trim(Names.Items[K].AsString),'Rank') and
+          ExecRegExpr('^customfield_[0-9]+$',Names.Names[K]) then Exit(Names.Names[K]);
   end;
   function RichText(Value: TJSONData; Depth: Integer): string;
   var Content: TJSONData; Node: TJSONObject; NodeType: string; K: Integer;
@@ -5771,6 +5797,7 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
 begin
   Issues:=Source;
   Names:=Obj(Source,'names');
+  RankId:=RankFieldId;
   if Source is TJSONObject then Issues:=TJSONObject(Source).Find('issues');
   if not (Issues is TJSONArray) then raise EConvertError.Create('Invalid Jira issue export');
   EstimateId:=''; EstimateUnit:='points'; EstimateSeen:=False;
@@ -5823,6 +5850,7 @@ begin
     Board:=TJSONObject.Create; Result.Add('board',Board);
     Releases:=TJSONArray.Create; Board.Add('jiraReleases',Releases);
     ReleaseLookup:=TJSONObject.Create;
+    Ranked:=TStringList.Create;
     try
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -5872,6 +5900,11 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      if RankId<>'' then
+      begin
+        Value:=JiraFields.Find(RankId);
+        if (Value is TJSONString) and (Value.AsString<>'') then Ranked.AddObject(Value.AsString,Card);
+      end;
       Part:=Obj(JiraFields,'issuetype');
       if Part<>nil then
       begin
@@ -5985,11 +6018,14 @@ begin
         end;
       end;
     end;
+    Ranked.CustomSort(@CompareJiraBacklog);
+    for I:=0 to Ranked.Count-1 do
+      TJSONObject(Ranked.Objects[I]).Add('jiraBacklogRank',I+1);
     if (EstimateId<>'') and not EstimateSeen then
       raise EConvertError.Create('Jira estimate field is absent from the imported issues');
     if Title='' then Title:='Jira issues';
     Board.Add('title',Title);
-    finally ReleaseLookup.Free; end;
+    finally Ranked.Free; ReleaseLookup.Free; end;
   except Result.Free; raise; end;
 end;
 
@@ -10866,6 +10902,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Delta.Add('scrum',Planning);
         Field:=Entry.Find('jiraIssueType');
         if Field is TJSONString then Planning.Add('issueType',Field.AsString);
+        Field:=Entry.Find('jiraBacklogRank');
+        if Field is TJSONNumber then Planning.Add('backlogRank',Field.Clone);
         Field:=Entry.Find('jiraReleaseIds');
         if Field is TJSONArray then
         begin
