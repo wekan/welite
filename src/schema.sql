@@ -118,6 +118,7 @@ CREATE TABLE lists (
   wip_enabled INTEGER DEFAULT 0,
   wip_value   INTEGER DEFAULT 1,
   wip_soft    INTEGER DEFAULT 0,
+  scrum_category TEXT,
   archived    INTEGER NOT NULL DEFAULT 0,
   archivedAt  TEXT,
   deletedAt   TEXT,

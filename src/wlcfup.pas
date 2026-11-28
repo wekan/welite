@@ -6,6 +6,7 @@ function EnsureSettingsColumn(Db:TWLDb):Boolean;
 function EnsureFieldPolicyColumns(Db:TWLDb):Boolean;
 function EnsureDropdownColumn(Db:TWLDb):Boolean;
 function EnsureCustomFieldSortColumn(Db: TWLDb): Boolean;
+function EnsureListScrumCategoryColumn(Db:TWLDb):Boolean;
 function EnsureChecklistDeadlineColumns(Db:TWLDb):Boolean;
 function EnsureDeleteMarkers(Db:TWLDb):Boolean;
 function EnsureListCollapseColumn(Db:TWLDb):Boolean;
@@ -140,6 +141,11 @@ end;
 function EnsureCustomFieldSortColumn(Db: TWLDb): Boolean;
 begin
   Result := EnsureNullableColumns(Db, ['custom_fields'], ['sort'], 'REAL');
+end;
+
+function EnsureListScrumCategoryColumn(Db:TWLDb):Boolean;
+begin
+  Result:=EnsureNullableColumns(Db,['lists'],['scrum_category']);
 end;
 
 function EnsureChecklistDeadlineColumns(Db:TWLDb):Boolean;

@@ -322,6 +322,7 @@ begin
       if not EnsureSettingsColumn(Tenant.Db) or not EnsureFieldPolicyColumns(Tenant.Db) or
         not EnsureDropdownColumn(Tenant.Db) or not EnsureCustomFieldSortColumn(Tenant.Db) or
         not EnsureChecklistDeadlineColumns(Tenant.Db) or
+        not EnsureListScrumCategoryColumn(Tenant.Db) or
         not EnsureDeleteMarkers(Tenant.Db) or not EnsureListCollapseColumn(Tenant.Db) or
         (not Tenant.IsAdmin and not EnsureNativeIntegrations(Tenant.Db)) then
       begin Tenant.Db.Free;Tenant.Db:=nil;Exit(False);end;

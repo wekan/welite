@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve Jira status categories on imported lists and in Scrum exports.
+  Reject an import when the same status name has conflicting categories.
+
 - Import Jira issue types into card Scrum metadata and preserve them on
   re-export. Reject issue type names that exceed the Scrum text limit.
 

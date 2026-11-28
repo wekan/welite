@@ -355,7 +355,8 @@ def run(request,database,administrator,member,base):
         with sqlite3.connect(database) as con:
             con.execute("DELETE FROM _wl_scrum_sprints WHERE id IN ('native-sprint','foreign-sprint')")
     jira = dict(board=dict(name='Jira issue types'), issues=[
-        dict(key='TEST-1', fields=dict(summary='Imported bug', issuetype=dict(name='Bug')))])
+        dict(key='TEST-1', fields=dict(summary='Imported bug', issuetype=dict(name='Bug'),
+                                      status=dict(name='In progress', statusCategory=dict(key='indeterminate'))))])
     query = urlencode(dict(token=administrator, source='jira'))
     for issue_type, expected in [('Bug', 200), ('x' * 101, 400)]:
         jira['issues'][0]['fields']['issuetype']['name'] = issue_type
@@ -366,7 +367,14 @@ def run(request,database,administrator,member,base):
             status, _, body = request('GET', '/api/boards/' + imported + '/export/jira?' +
                                       urlencode(dict(token=administrator, fields='scrum')))
             assert status == 200, body
-            assert json.loads(body)['issues'][0]['fields']['issuetype'] == {'name': 'Bug'}
+            fields = json.loads(body)['issues'][0]['fields']
+            assert fields['issuetype'] == {'name': 'Bug'}
+            assert fields['status']['statusCategory'] == {'key': 'indeterminate'}
+    jira['issues'][0]['fields']['issuetype']['name'] = 'Bug'
+    jira['issues'].append(dict(key='TEST-2', fields=dict(summary='Conflicting status',
+        status=dict(name='In progress', statusCategory=dict(key='done')))))
+    status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(jira).encode())
+    assert status == 400, body
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

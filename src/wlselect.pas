@@ -447,6 +447,13 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
     Result:=TJSONObject(TJSONArray(Data.Find(TableName)).Objects[Index].Clone);
     Id:=Result.Find('id');
     if Id<>nil then begin Result.Add('_id',Id.Clone);Result.Delete('id');end;
+    if TableName='lists' then
+    begin
+      Field:=Result.Find('scrum_category');
+      if Field is TJSONString then
+        Result.Add('scrum',TJSONObject.Create(['category',Field.AsString]));
+      Result.Delete('scrum_category');
+    end;
     if TableName='cards' then
     begin
       Extra:=nil;

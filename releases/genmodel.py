@@ -17,6 +17,7 @@ for table,collection in collections.items():
         kind='scalar'
         if name in ['settings_json','extra_json','data_json']:path='';kind='extra'
         elif name in ['services_json','profile_json']:path=name[:-5];kind='json'
+        elif name=='scrum_category':path='scrum.category'
         elif name.startswith('wip_'):path='wipLimit.'+name[4:]
         if name in booleans:kind='bool'
         elif name.endswith('At') or name in ['heartbeat','lastConnectionDate','dateLastActivity']:kind='date'

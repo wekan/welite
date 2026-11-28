@@ -5791,6 +5791,24 @@ begin
       Name:=Str(Obj(JiraFields,'status'),'name');
       if Name='' then Name:='Issues';
       ListId:=Name; AddNamed(Lists,ListId,'title',Name,'');
+      Key:=Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key');
+      Kind:='';
+      case Key of
+        'new': Kind:='todo';
+        'indeterminate': Kind:='doing';
+        'done': Kind:='done';
+      end;
+      if Kind<>'' then
+        for J:=0 to Lists.Count-1 do
+        begin
+          Entry:=Lists.Objects[J];
+          if Entry.Get('_id','')<>ListId then Continue;
+          Text:=Entry.Get('jiraScrumCategory','');
+          if (Text<>'') and (Text<>Kind) then
+            raise EConvertError.Create('Jira statuses with the same name have conflicting Scrum categories');
+          if Text='' then Entry.Add('jiraScrumCategory',Kind);
+          Break;
+        end;
       Card:=TJSONObject.Create(['_id',Id,'title',JiraFields.Get('summary',''),'listId',ListId,'sort',I,
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
@@ -11763,11 +11781,13 @@ begin
           ListWipSql:=IntToStr(Max(1,TJSONObject(Value).Get('value',1)))+','+
             BooleanValue(TJSONObject(Value),'enabled')+','+BooleanValue(TJSONObject(Value),'soft')
         else ListWipSql:='1,0,0';
-        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft) VALUES('+
+        Name:='';
+        if SourceFormat='jira' then Name:=Text(Row,'jiraScrumCategory');
+        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category) VALUES('+
           QuotedStr(ListId)+','+Board+','+QuotedStr(LaneId)+','+
           QuotedStr(Text(Row,'title'))+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
           ImportedDate(Row,'modifiedAt','NULL',True)+','+ImportedColor(Row)+','+
-          ImportedListWidth(Row)+','+BooleanValue(Row,'archived')+','+BooleanValue(Row,'collapsed','NULL')+','+ListWipSql+'); ';
+          ImportedListWidth(Row)+','+BooleanValue(Row,'archived')+','+BooleanValue(Row,'collapsed','NULL')+','+ListWipSql+','+Optional(Name)+'); ';
       end;
       if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
