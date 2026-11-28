@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Share Chromium coverage with Weddy for the History summaries of completed
+  checklist items and both checklist visibility settings.
+
 - Share Chromium coverage with Weddy for restoring either card archive state
   from History, checking the archive timestamp and recording each restore.
 
