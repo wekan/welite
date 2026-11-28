@@ -6948,11 +6948,174 @@ begin
   for Row in Rows do CaptureScrumDaily(Db,Row[0],Row[1]);
 end;
 
+const NativeScrumContainers='_wl_scrum_containers';
+
+function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string; out TableName,ColumnName,Original:string):TJSONObject;
+var Rows:TWLRows; Scope:string;
+begin
+  Result:=nil; Original:='';
+  TableName:=ScrumRecordTable(Db,Kind+'s',NativeScrumContainers,ColumnName);
+  if TableName='' then Exit;
+  Scope:='json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(BoardId)+' AND json_extract('+
+    ColumnName+',''$._id'')='+QuotedStr(Id);
+  if not IsShared(Db) then Scope:=Scope+' AND kind='+QuotedStr(Kind);
+  Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE '+Scope);
+  if Length(Rows)<>1 then Exit;
+  Original:=Rows[0][0];
+  if IsShared(Db) then Result:=ExactObject(PlainDocument(Original)) else Result:=ExactObject(Original);
+end;
+
+function UpdateScrumContainer(Db:TWLDb; const UserId,Kind:string; Args:TJSONArray; out Answer:string):Integer;
+var BoardId,Id,Scope,Guard,Tbl,Col,Original,RefTbl,RefCol,Field,RefId,Condition,Sql,Literal,Category:string;
+  Changes,Doc,Metadata,Before,Response:TJSONObject; V:TJSONData; Rows:TWLRows;
+  Expected,Revision:Int64; I:Integer; Shared:Boolean; Policy:TFieldPolicy;
+
+  function Fail(Code:Integer; const Error,Reason:string):Integer;
+  var Body:TJSONObject;
+  begin
+    Body:=TJSONObject.Create(['error',Error,'reason',Reason]);
+    try Answer:=Body.AsJSON; finally Body.Free; end;
+    Result:=Code;
+  end;
+
+  function ValidId(Value:TJSONData):Boolean;
+  begin
+    Result:=(Value is TJSONString) and (Value.AsString<>'') and (Pos(#0,Value.AsString)=0) and
+      (Length(UTF8Decode(Value.AsString))<=200);
+  end;
+
+  function RefExists(const Name,Collection,Native:string):Boolean;
+  var Value:TJSONData;
+  begin
+    Value:=Metadata.Find(Name);
+    if (Value=nil) or (Value.JSONType=jtNull) then Exit(True);
+    if not ValidId(Value) then Exit(False);
+    RefId:=Value.AsString;
+    RefTbl:=ScrumRecordTable(Db,Collection,Native,RefCol);
+    if RefTbl='' then Exit(False);
+    Condition:='EXISTS(SELECT 1 FROM '+RefTbl+' WHERE json_extract('+RefCol+',''$._id'')='+QuotedStr(RefId)+
+      ' AND json_extract('+RefCol+',''$.boardId'')='+QuotedStr(BoardId)+')';
+    Guard:=Guard+' AND '+Condition;
+    Result:=Length(Db.Query('SELECT 1 WHERE '+Condition))=1;
+  end;
+
+begin
+  Answer:='';
+  if (Args.Count<3) or (Args.Count>4) or not ValidId(Args.Items[0]) or
+    not ValidId(Args.Items[1]) or not (Args.Items[2] is TJSONObject) then
+    Exit(Fail(400,'Match.Error','Expected board, container and Scrum metadata'));
+  Expected:=-1;
+  if (Args.Count=4) and (Args.Items[3].JSONType<>jtNull) then
+    if not (Args.Items[3] is TJSONNumber) or not TryStrToInt64(Args.Items[3].AsJSON,Expected) or (Expected<0) then
+      Exit(Fail(400,'Match.Error','Expected a nonnegative revision'));
+  BoardId:=Args.Strings[0]; Id:=Args.Strings[1]; Changes:=Args.Objects[2];
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Guard:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+  if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then Exit(Fail(403,'not-authorized','Access denied'));
+
+  for Field in ['scrumImportPending','scrumHistoryPending'] do
+  begin
+    Tbl:=ScrumRecordTable(Db,Field,'',Col);
+    if Tbl='' then Continue;
+    Condition:='NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+',''$._id'')='+QuotedStr(BoardId)+')';
+    Guard:=Guard+' AND '+Condition;
+    if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
+  end;
+  Tbl:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',Col);
+  if Tbl<>'' then
+  begin
+    Condition:='NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId)+
+      ' AND (json_type('+Col+',''$.scrumImportPending'')=''true'' OR json_type('+Col+',''$.rolloverPending'')=''true'''+
+      ' OR json_array_length('+Col+',''$.rolloverPending'')>0))';
+    Guard:=Guard+' AND '+Condition;
+    if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
+  end;
+
+  Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);
+  if Kind='list' then Scope:=Scope+' AND deletedAt IS NULL';
+  Rows:=Db.Query('SELECT 1 FROM '+Kind+'s WHERE '+Scope);
+  if Length(Rows)<>1 then Exit(Fail(404,'not-found','Scrum container not found'));
+  Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Kind+'s WHERE '+Scope+')';
+  Shared:=IsShared(Db);
+  Doc:=ReadScrumContainer(Db,BoardId,Kind,Id,Tbl,Col,Original);
+  if (Doc=nil) and Shared then Exit(Fail(404,'not-found','Scrum container not found'));
+  if Doc=nil then Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId]);
+  Metadata:=nil; Before:=nil;
+  try
+    Revision:=Doc.Get('scrumRevision',Int64(0));
+    if ((Expected>=0) and (Expected<>Revision)) or (Revision<0) or (Revision>=High(LongInt)) then
+      Exit(Fail(409,'scrum-conflict','Scrum data changed'));
+    V:=Doc.Find('scrum');
+    if V is TJSONObject then Metadata:=TJSONObject(V.Clone) else Metadata:=TJSONObject.Create;
+    if (not Shared) and (Original='') and (Kind='list') then
+    begin
+      Rows:=Db.Query('SELECT scrum_category FROM lists WHERE '+Scope);
+      if (Length(Rows)=1) and (Rows[0][0]<>'') then Metadata.Add('category',Rows[0][0]);
+    end;
+    Before:=TJSONObject(Metadata.Clone);
+    for I:=0 to Changes.Count-1 do
+    begin
+      Field:=Changes.Names[I]; V:=Changes.Items[I];
+      if Kind='list' then
+      begin
+        if (Field<>'category') or not (V is TJSONString) then Exit(Fail(400,'invalid-scrum','Invalid list category'));
+        Category:=V.AsString;
+        if (Category<>'backlog') and (Category<>'todo') and (Category<>'doing') and (Category<>'done') then
+          Exit(Fail(400,'invalid-scrum','Invalid list category'));
+      end
+      else if (Field='sprintId') or (Field='releaseId') then
+      begin
+        if (V.JSONType<>jtNull) and not ValidId(V) then Exit(Fail(400,'invalid-scrum','Invalid planning reference'));
+      end
+      else if (Field<>'purpose') or not (V is TJSONString) or (Length(UTF8Decode(V.AsString))>1000) or
+        (Pos(#0,V.AsString)>0) then Exit(Fail(400,'invalid-scrum','Invalid swimlane purpose'));
+      Metadata.Delete(Field); Metadata.Add(Field,V.Clone);
+    end;
+    if (Kind='swimlane') and (not RefExists('sprintId','scrumSprints','_wl_scrum_sprints') or
+      not RefExists('releaseId','scrumReleases','_wl_scrum_releases')) then
+      Exit(Fail(400,'invalid-scrum','Planning record is on another board or missing'));
+
+    Inc(Revision);
+    Doc.Delete('scrum'); Doc.Add('scrum',Metadata.Clone);
+    Doc.Delete('scrumRevision'); Doc.Add('scrumRevision',Revision);
+    if Shared then
+    begin
+      Literal:=QuotedStr(TypedDocument(Doc.AsJSON,Original,'{"scrumRevision":"int"}'));
+      Condition:='json('+Col+')='+QuotedStr(Original)+' AND json_extract('+Col+',''$._id'')='+QuotedStr(Id);
+      Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Condition+')';
+      Sql:='UPDATE '+Tbl+' SET '+Col+'=CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+Literal+') ELSE '+Literal+
+        ' END WHERE '+Condition+'; ';
+    end
+    else
+    begin
+      Condition:='kind='+QuotedStr(Kind)+' AND id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);
+      Sql:='CREATE TABLE IF NOT EXISTS '+NativeScrumContainers+
+        '(kind TEXT NOT NULL,id TEXT NOT NULL,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document)),PRIMARY KEY(kind,id,boardId)); ';
+      if Original='' then
+        Sql:=Sql+'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) VALUES('+QuotedStr(Kind)+','+
+          QuotedStr(Id)+','+QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); '
+      else
+      begin
+        Condition:=Condition+' AND json(document)='+QuotedStr(Original);
+        Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+NativeScrumContainers+' WHERE '+Condition+')';
+        Sql:=Sql+'UPDATE '+NativeScrumContainers+' SET document='+QuotedStr(Doc.AsJSON)+' WHERE '+Condition+'; ';
+      end;
+      if Kind='list' then Sql:=Sql+'UPDATE lists SET scrum_category='+QuotedStr(Metadata.Get('category',''))+' WHERE '+Scope+'; ';
+    end;
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Scrum data changed'') END; '+Sql+'COMMIT;') then
+    begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
+    RecordScrumMetadataHistory(Db,UserId,BoardId,Kind,Id,Before,Metadata);
+    Response:=TJSONObject.Create(['result',TJSONObject.Create(['_id',Id,'scrum',Metadata.Clone,'scrumRevision',Revision])]);
+    try Answer:=Response.AsJSON; finally Response.Free; end;
+    Result:=200;
+  finally Before.Free; Metadata.Free; Doc.Free; end;
+end;
+
 function ScrumBoardData(Db:TWLDb; const UserId,BoardId:string; out Reply:TJSONObject):Integer;
 var Partial,Admin,Writable,Pending,Journal,Shared:Boolean; Rows:TWLRows; Row:TWLRow;
   Board,Settings,Doc,Sprint,Header,Report:TJSONObject; V,Days:TJSONData;
-  Cards,Sprints,Events,Started,Finished,FollowUps:TJSONArray; Visible:TStringList;
-  FieldVisibility,CardScope,CardWrite,TableName,ColumnName,ChunkTable,Key,Id:string;
+  Cards,Sprints,Events,Started,Finished,FollowUps,Containers:TJSONArray; Visible:TStringList;
+  FieldVisibility,CardScope,CardWrite,TableName,ColumnName,ChunkTable,Key,Id,Kind,Raw:string;
   I,J,K:Integer; Totals:TScrumReportTotals; Policy:TFieldPolicy;
 
   function QueryDocs(const Sql:string):TJSONArray;
@@ -7127,6 +7290,21 @@ begin
       Reply.Add('swimlanes',QueryDocs('SELECT json_object(''_id'',id,''title'',title,''sort'',sort,'+
         '''archived'',json(CASE WHEN archived=1 THEN ''true'' ELSE ''false'' END)) FROM swimlanes WHERE boardId='+
         QuotedStr(BoardId)+' ORDER BY sort,id'));
+      for Kind in ['list','swimlane'] do
+      begin
+        Containers:=Reply.Arrays[Kind+'s'];
+        for I:=0 to Containers.Count-1 do
+        begin
+          Doc:=Containers.Objects[I];
+          Header:=ReadScrumContainer(Db,BoardId,Kind,Doc.Get('_id',''),TableName,ColumnName,Raw);
+          if Header=nil then Continue;
+          try
+            V:=Header.Find('scrum');
+            if V is TJSONObject then begin Doc.Delete('scrum'); Doc.Add('scrum',V.Clone); end;
+            Doc.Add('scrumRevision',Header.Get('scrumRevision',0));
+          finally Header.Free; end;
+        end;
+      end;
       Reply.Add('customFields',QueryDocs('SELECT json_object(''_id'',f.id,''name'',f.name,''type'',f.type) '+
         'FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId='+QuotedStr(BoardId)+
         ' AND f.type=''number'''+FieldVisibility+' ORDER BY f.id'));
@@ -8689,7 +8867,7 @@ begin
     finally Args.Free; end;
     Exit;
   end;
-  if (Name='scrum.configure') or (Name='scrum.updateCard') or (Name='scrum.saveSprint') or
+  if (Name='scrum.configure') or (Name='scrum.updateCard') or (Name='scrum.updateList') or (Name='scrum.updateSwimlane') or (Name='scrum.saveSprint') or
     (Name='scrum.saveRelease') or (Name='scrum.saveEvent') or (Name='scrum.startSprint') or
     (Name='scrum.cancelSprint') or (Name='scrum.closeSprint') then
   begin
@@ -8700,6 +8878,8 @@ begin
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
       if Name='scrum.configure' then Code:=ConfigureScrum(T.Db,S.UserId,TJSONArray(Args),Error)
       else if Name='scrum.updateCard' then Code:=UpdateScrumCard(T.Db,S.UserId,TJSONArray(Args),Error)
+      else if Name='scrum.updateList' then Code:=UpdateScrumContainer(T.Db,S.UserId,'list',TJSONArray(Args),Error)
+      else if Name='scrum.updateSwimlane' then Code:=UpdateScrumContainer(T.Db,S.UserId,'swimlane',TJSONArray(Args),Error)
       else Code:=SaveScrumRecord(T.Db,S.UserId,Name,TJSONArray(Args),Error);
       if Code=200 then AnnounceToAll;
       SendJsonAnswer(Response,Code,Error);

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Save Scrum list categories and swimlane sprint, release and purpose
+  through revision-checked methods. Return these fields in Scrum board
+  data and record edits in Scrum History.
+
 - Edit Scrum settings from the Scrum views. Board administrators can
   set the product goal, definition of done, working days, accountabilities,
   estimate source and unit, and completion policy.
