@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Undo and redo Scrum planning record creation and restore missing records
+  from History. Block deletion of referenced sprints and releases.
+
 - Undo and redo edits to saved Scrum planning records and restore an
   earlier snapshot of an existing record. Recheck event references before
   replay, preserve the record identity and advance its revision.
