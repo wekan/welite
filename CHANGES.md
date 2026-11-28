@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Import Taiga story order into Scrum backlog ranks. Equal order values keep
+  their order in the source dump.
+
 - Export Scrum backlog ranks as Taiga story order when Scrum is selected.
   Preserve zero and use story reference order when a rank is unavailable.
 

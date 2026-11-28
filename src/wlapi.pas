@@ -7299,6 +7299,16 @@ end;
 
 type EExternalArchiveMissingData=class(EConvertError);
 
+function CompareTaigaBacklog(List:TStringList; Left,Right:Integer):Integer;
+var A,B:Double;
+begin
+  A:=TJSONObject(List.Objects[Left]).Floats['taigaBacklogRank'];
+  B:=TJSONObject(List.Objects[Right]).Floats['taigaBacklogRank'];
+  if A<B then Exit(-1);
+  if A>B then Exit(1);
+  Result:=StrToInt(List[Left])-StrToInt(List[Right]);
+end;
+
 function TaigaImport(const Source:TJSONData):TJSONObject;
 const CollectionNames:array[0..3] of string=('epics','user_stories','tasks','issues');
   Prefixes:array[0..3] of string=('epic:','story:','task:','issue:');
@@ -7306,7 +7316,7 @@ const CollectionNames:array[0..3] of string=('epics','user_stories','tasks','iss
   AttributeNames:array[0..3] of string=('epiccustomattributes','userstorycustomattributes','taskcustomattributes','issuecustomattributes');
 var Dump,Board,Authors,Task,Card,Entry,Comment,Attrs,Flow:TJSONObject;
   Lists,Lanes,Cards,Labels,Definitions,Comments,Sprints,Fields,Tags,People:TJSONArray;
-  Stories,Entries,Part,Value:TJSONData; Losses:TStringList; EpicParents,StoryLists,ArchivedStatuses:TJSONObject;
+  Stories,Entries,Part,Value:TJSONData; Losses,Ranked:TStringList; EpicParents,StoryLists,ArchivedStatuses:TJSONObject;
   Kind,I,J,N,Total:Integer; Id,Ref,Name,Stage,Lane,Color,Text,Author,Parent,Path,Sprint,FieldKind:string;
   Points,Numeric:Double; HasPoints:Boolean;
 
@@ -7450,7 +7460,7 @@ begin
     if Entries is TJSONArray then Inc(Total,Entries.Count);
   end;
   if Total>50000 then raise EConvertError.Create('Too many Taiga items');
-  Losses:=TStringList.Create; EpicParents:=TJSONObject.Create;
+  Ranked:=TStringList.Create; Losses:=TStringList.Create; EpicParents:=TJSONObject.Create;
   StoryLists:=TJSONObject.Create; ArchivedStatuses:=TJSONObject.Create;
   Result:=TJSONObject.Create;
   try
@@ -7525,6 +7535,12 @@ begin
             'description',Task.Get('description',''),'requestedBy',ReadText(Task,'owner'),'sort',Cards.Count,
             'archived',ArchivedStatuses.Get(Stage,False)]);
           Cards.Add(Card);
+          Value:=Task.Find('backlog_order');
+          if (Kind=1) and (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
+          begin
+            Card.Add('taigaBacklogRank',Value.Clone);
+            Ranked.AddObject(IntToStr(Cards.Count),Card);
+          end;
           if Parent<>'' then Card.Add('parentId',Parent);
           Sprint:=ReadText(Task,'milestone'); if Sprint<>'' then Card.Add('taigaSprint',Sprint);
           if Task.Get('is_blocked',False) then
@@ -7657,9 +7673,12 @@ begin
           if (Part is TJSONArray) and (Part.Count>0) then Losses.Add(Path+'/attachments: embedded files skipped');
         end;
       end;
+      Ranked.CustomSort(@CompareTaigaBacklog);
+      for I:=0 to Ranked.Count-1 do
+        TJSONObject(Ranked.Objects[I]).Integers['taigaBacklogRank']:=I+1;
       if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
     except Result.Free; raise; end;
-  finally ArchivedStatuses.Free; StoryLists.Free; EpicParents.Free; Losses.Free; end;
+  finally Ranked.Free; ArchivedStatuses.Free; StoryLists.Free; EpicParents.Free; Losses.Free; end;
 end;
 
 function PlaneImport(const Source:TJSONData):TJSONObject;
@@ -10642,7 +10661,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure ImportTaigaCard(Entry:TJSONObject; const Id:string);
-  var Delta:TJSONObject; Field:TJSONData; Sprint:string;
+  var Delta,Planning:TJSONObject; Field:TJSONData; Sprint:string;
   begin
     if SourceFormat<>'taiga' then Exit;
     Delta:=TJSONObject.Create;
@@ -10650,7 +10669,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Field:=Entry.Find('taigaFlow');
       if Field is TJSONObject then Delta.Add('flow',Field.Clone);
       Sprint:=TaigaSprints.Get(Text(Entry,'taigaSprint'),'');
-      if Sprint<>'' then Delta.Add('scrum',TJSONObject.Create(['sprintId',Sprint]));
+      Field:=Entry.Find('taigaBacklogRank');
+      if (Sprint<>'') or (Field is TJSONNumber) then
+      begin
+        Planning:=TJSONObject.Create;
+        Delta.Add('scrum',Planning);
+        if Sprint<>'' then Planning.Add('sprintId',Sprint);
+        if Field is TJSONNumber then Planning.Add('backlogRank',Field.Clone);
+      end;
       if Delta.Count>0 then
         Sql:=Sql+'UPDATE cards SET extra_json=json_patch(extra_json,'+QuotedStr(Delta.AsJSON)+
           ') WHERE id='+QuotedStr(Id)+' AND boardId='+Board+'; ';
