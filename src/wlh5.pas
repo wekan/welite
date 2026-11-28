@@ -1488,7 +1488,8 @@ var Lists, Items: TWLRows; i, k, Done, Percent: Integer; Base, Checklist, ItemsH
 begin
   Result := '';
   Base := '/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/checklists';
-  Lists := Db.Query('SELECT id,title,COALESCE(dueAt,'''') FROM checklists WHERE cardId=' + QuotedStr(CardId) +
+  Lists := Db.Query('SELECT id,title,COALESCE(dueAt,''''),COALESCE(hideCheckedChecklistItems,0),'+
+    'COALESCE(hideAllChecklistItems,0) FROM checklists WHERE cardId=' + QuotedStr(CardId) +
     ' AND (boardId IS NULL OR boardId=' + QuotedStr(BoardId) + ') ORDER BY sort,id;');
   if (Length(Lists) = 0) and not Writable then Exit;
   Result := '<div class="card-checklist-attachmentGallery card-checklists js-checklists-section"><div class="checklists-title">' +
@@ -1514,6 +1515,7 @@ begin
     for k := 0 to High(Items) do
     begin
       if Items[k][2] = '1' then begin Inc(Done); Finished := ' is-checked'; end else Finished := '';
+      if (Lists[i][4] = '1') or ((Lists[i][3] = '1') and (Finished <> '')) then Continue;
       ItemsHtml := ItemsHtml + '<div class="js-checklist-item checklist-item' + Finished + '" data-item="' + HtmlAttr(Items[k][0]) +
         '" role="checkbox" aria-checked="' + IfThen(Finished <> '', 'true', 'false') + '" aria-readonly="' +
         IfThen(Writable, 'false', 'true') + '" tabindex="' + IfThen(Writable, '0', '-1') + '">';
@@ -1574,7 +1576,7 @@ begin
         IntToStr(Percent) + '%"></div></div></div>';
     end;
     Checklist := Checklist + '<div class="checklist-items js-checklist-items"';
-    if CanDrag then
+    if CanDrag and (Lists[i][3] <> '1') and (Lists[i][4] <> '1') then
       Checklist := Checklist + ' data-sort-url="' + HtmlAttr(ChecklistUrl + '/items/sort') +
         '" data-handles="' + IfThen(DragHandles, 'true', 'false') + '"';
     Checklist := Checklist + '>' + ItemsHtml + '</div>';
