@@ -805,6 +805,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Cancel planned or active Scrum sprints with a reason. Cancellation
+  preserves the initial card snapshot and is included in the board
+  export. Shared Chromium coverage checks that behaviour and rejects
+  missing reasons, stale revisions, and repeat cancellation.
+
 - Start a planned Scrum sprint and save its initial card estimates and
   completion states. The snapshot and sprint revision are written together.
   Shared Chromium coverage verifies that later edits leave the snapshot

@@ -5426,11 +5426,11 @@ end;
 
 function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string):Integer;
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
-  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
+  '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
 var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql:string;
   Doc,Changes,Provenance,Reply:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
   Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
-  Revision,Expected,NowMs,Ms,EndMs:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart:Boolean;
+  Revision,Expected,NowMs,Ms,EndMs:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel:Boolean;
 
   function Fail(Status:Integer; const Error,Reason:string):Integer;
   var Payload:TJSONObject;
@@ -5645,15 +5645,21 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
 
 begin
   IsStart:=Method='scrum.startSprint';
+  IsCancel:=Method='scrum.cancelSprint';
   if (Args.Count<3) or (Args.Count>4) or not ValidId(Args.Items[0]) then
     Exit(Fail(400,'Match.Error','Expected board and planning record'));
   Expected:=-1;
   BoardId:=Args.Strings[0];
-  if IsStart then
+  if IsStart or IsCancel then
   begin
-    if (Args.Count<>3) or not ValidId(Args.Items[1]) or not (Args.Items[2] is TJSONNumber) or
+    if (((not IsCancel) and (Args.Count<>3)) or (IsCancel and (Args.Count<>4))) or not ValidId(Args.Items[1]) or not (Args.Items[2] is TJSONNumber) or
       not TryStrToInt64(Args.Items[2].AsJSON,Expected) or (Expected<0) then
       Exit(Fail(400,'Match.Error','Expected sprint ID and a nonnegative revision'));
+    if IsCancel then
+    begin
+      if not TextValue(Args.Items[3],10000) or (Trim(Args.Items[3].AsString)='') then
+        Exit(Invalid('Cancellation reason is required'));
+    end;
     NewRecord:=False;
     Changes:=nil;
   end
@@ -5668,7 +5674,7 @@ begin
     Changes:=Args.Objects[2];
   end;
   if NewRecord then Id:=NewId else Id:=Args.Strings[1];
-  IsSprint:=IsStart or (Method='scrum.saveSprint'); IsEvent:=Method='scrum.saveEvent';
+  IsSprint:=IsStart or IsCancel or (Method='scrum.saveSprint'); IsEvent:=Method='scrum.saveEvent';
   if IsSprint then begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end
   else if IsEvent then begin Collection:='scrumEvents'; NativeTable:='_wl_scrum_events'; end
   else begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
@@ -5715,7 +5721,12 @@ begin
       if (Value<>nil) and (not (Value is TJSONNumber) or not TryStrToInt64(Value.AsJSON,Revision) or
         (Revision<0) or (Revision>=High(LongInt))) then Exit(Invalid('Invalid stored revision'));
       if (Expected<0) or (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum data changed'));
-      if IsSprint and (Doc.Get('state','')<>'planned') then Exit(Invalid('Only planned sprints can be edited'));
+      if IsCancel then
+      begin
+        if (Doc.Get('state','')<>'planned') and (Doc.Get('state','')<>'active') then
+          Exit(Invalid('Sprint is already finished'));
+      end
+      else if IsSprint and (Doc.Get('state','')<>'planned') then Exit(Invalid('Only planned sprints can be edited'));
     end;
     if Changes<>nil then
     for I:=0 to Changes.Count-1 do
@@ -5846,6 +5857,12 @@ begin
     Inc(Revision); Doc.Delete('revision'); Doc.Add('revision',Revision);
     NowMs:=DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now);
     if IsStart and not BuildStartSnapshot(Text) then Exit(Invalid(Text));
+    if IsCancel then
+    begin
+      Doc.Delete('state'); Doc.Add('state','cancelled');
+      PutDate(Doc,'cancelledAt',NowMs);
+      Put(Doc,'cancellationReason',Args.Items[3]);
+    end;
     PutDate(Doc,'updatedAt',NowMs); Doc.Delete('updatedBy'); Doc.Add('updatedBy',UserId);
     if NewRecord then
     begin
@@ -5871,7 +5888,7 @@ begin
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
       ' THEN 1 ELSE json(''Scrum data changed'') END; '+SnapshotSql+Sql+'COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
-    UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt']);
+    UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt']);
     Value:=Doc.Find('startSnapshot');
     if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['at']);
     Value:=Doc.Find('provenance');
@@ -7330,7 +7347,8 @@ begin
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
   if (Name='scrum.configure') or (Name='scrum.updateCard') or (Name='scrum.saveSprint') or
-    (Name='scrum.saveRelease') or (Name='scrum.saveEvent') or (Name='scrum.startSprint') then
+    (Name='scrum.saveRelease') or (Name='scrum.saveEvent') or (Name='scrum.startSprint') or
+    (Name='scrum.cancelSprint') then
   begin
     Args:=nil;
     try
