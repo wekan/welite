@@ -5720,7 +5720,7 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen,OriginalTimeDefined,RemainingTimeDefined:Boolean;
-  Ranked,Losses:TStringList;
+  Ranked,Losses,SeenLinks:TStringList;
   RankId,SprintId,EpicFieldId:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
@@ -5915,6 +5915,67 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
     if Selected<>'' then Card.Add('jiraSprint',Selected);
   end;
 
+  procedure ReadIssueLinks(SourceCard,SourceFields:TJSONObject; SourceIndex:Integer);
+  var Raw,TargetId:TJSONData; Link,Outward,Inward,Target:TJSONObject;
+    Dependencies:TJSONArray; K,TargetIndex:Integer; Path,LinkPath,Destination,Pair,Kind:string;
+  begin
+    Raw:=SourceFields.Find('issuelinks');
+    if (Raw=nil) or (Raw.JSONType=jtNull) then Exit;
+    Path:='/issues/'+IntToStr(SourceIndex)+'/fields/issuelinks';
+    if not (Raw is TJSONArray) then
+    begin
+      Losses.Add(Path+': invalid Jira issue links');
+      Exit;
+    end;
+    Dependencies:=nil;
+    for K:=0 to Raw.Count-1 do
+    begin
+      LinkPath:=Path+'/'+IntToStr(K);
+      Link:=nil;
+      if Raw.Items[K] is TJSONObject then Link:=TJSONObject(Raw.Items[K]);
+      Outward:=Obj(Link,'outwardIssue');
+      Inward:=Obj(Link,'inwardIssue');
+      if (Outward=nil)=(Inward=nil) then
+      begin
+        Losses.Add(LinkPath+': invalid Jira issue link direction');
+        Continue;
+      end;
+      Target:=Outward;
+      if Inward<>nil then Target:=Inward;
+      Destination:='';
+      TargetId:=Target.Find('id');
+      if (TargetId<>nil) and (TargetId.JSONType in [jtString,jtNumber]) and
+        (CardIds.Find(TargetId.AsString)<>nil) then Destination:=TargetId.AsString;
+      if Destination='' then Destination:=IssueKeys.Get(Str(Target,'key'),'');
+      if (Destination='') or (Destination=SourceCard.Get('_id','')) then
+      begin
+        Losses.Add(LinkPath+': linked issue is outside this import or is the same issue');
+        Continue;
+      end;
+      TargetIndex:=CardIds.Integers[Destination];
+      Pair:=IntToStr(Min(SourceIndex,TargetIndex))+':'+IntToStr(Max(SourceIndex,TargetIndex));
+      if SeenLinks.IndexOf(Pair)>=0 then Continue;
+      SeenLinks.Add(Pair);
+      case LowerCase(Trim(Str(Obj(Link,'type'),'name'))) of
+        'blocks': Kind:=IfThen(Inward=nil,'blocks','is-blocked-by');
+        'duplicate','duplicates': Kind:=IfThen(Inward=nil,'duplicates','is-duplicated-by');
+        'fixes': Kind:=IfThen(Inward=nil,'fixes','is-fixed-by');
+        'relates': Kind:='related-to';
+        else
+        begin
+          Kind:='related-to';
+          Losses.Add(LinkPath+': unrecognized Jira link type imported as related-to');
+        end;
+      end;
+      if Dependencies=nil then
+      begin
+        Dependencies:=TJSONArray.Create;
+        SourceCard.Add('cardDependencies',Dependencies);
+      end;
+      Dependencies.Add(TJSONObject.Create(['cardId',Destination,'type',Kind]));
+    end;
+  end;
+
 begin
   Issues:=Source;
   Names:=Obj(Source,'names');
@@ -5980,6 +6041,8 @@ begin
     CardIds:=TJSONObject.Create;
     Losses:=TStringList.Create;
     Ranked:=TStringList.Create;
+    SeenLinks:=TStringList.Create;
+    SeenLinks.Sorted:=True;
     try
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -6178,6 +6241,7 @@ begin
     begin
       Card:=Cards.Objects[I];
       Part:=Obj(Issues.Items[I],'fields');
+      ReadIssueLinks(Card,Part,I);
       Entry:=Obj(Part,'parent');
       Name:='';
       if Entry<>nil then
@@ -6230,7 +6294,7 @@ begin
     Board.Add('title',Title);
     if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
     finally
-      Ranked.Free; Losses.Free; CardIds.Free; IssueKeys.Free; SprintLookup.Free; ReleaseLookup.Free;
+      SeenLinks.Free; Ranked.Free; Losses.Free; CardIds.Free; IssueKeys.Free; SprintLookup.Free; ReleaseLookup.Free;
     end;
   except Result.Free; raise; end;
 end;

@@ -408,6 +408,8 @@ begin
         case Row.Get('type','') of
           'blocks': Relation:='Blocks';
           'is-blocked-by': begin Relation:='Blocks'; Direction:='inwardIssue'; end;
+          'fixes': Relation:='Fixes';
+          'is-fixed-by': begin Relation:='Fixes'; Direction:='inwardIssue'; end;
           'duplicates': Relation:='Duplicate';
           'is-duplicated-by': begin Relation:='Duplicate'; Direction:='inwardIssue'; end;
           else Relation:='Relates';

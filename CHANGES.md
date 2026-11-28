@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve Jira issue links through import and export. Blocking, duplicate
+  and fixing links retain their direction. Import reports links to missing
+  issues, and the Dependencies export selection includes links between
+  exported cards.
+
 - Include Jira sprint assignments when Scrum is selected for export. Preserve
   sprint names, states, available dates, goals, and original Jira IDs where
   possible. Planned sprint assignments survive re-import.

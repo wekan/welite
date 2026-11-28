@@ -531,6 +531,42 @@ def run(request,database,administrator,member,base):
     assert status == 200, body
     reloaded = jira_export(json.loads(body)['_id'], 'scrum')
     assert any(issue['fields'].get(sprint_key) == [assigned] for issue in reloaded['issues'])
+    links = dict(issues=[
+        dict(key='LINK-1', fields=dict(summary='Source', issuelinks=[
+            dict(type=dict(name='Blocks'), inwardIssue=dict(id='42')),
+            dict(type=dict(name='Fixes'), outwardIssue=dict(key='LINK-3')),
+            dict(type=dict(name='Relates'), outwardIssue=dict(key='OTHER-1')),
+        ])),
+        dict(id='42', key='LINK-2', fields=dict(summary='Blocker', issuelinks=[
+            dict(type=dict(name='Blocks'), outwardIssue=dict(key='LINK-1')),
+        ])),
+        dict(key='LINK-3', fields=dict(summary='Fix target')),
+    ])
+    status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(links).encode())
+    assert status == 200, body
+    linked_board = json.loads(body)['_id']
+    expected_links = {'Blocks': ('inwardIssue', 'Blocker'), 'Fixes': ('outwardIssue', 'Fix target')}
+
+    def assert_jira_links(board):
+        issues = jira_export(board, 'dependencies')['issues']
+        by_key = {issue['key']: issue['fields']['summary'] for issue in issues}
+        exported = [(link['type']['name'], direction, by_key[link[direction]['key']])
+                    for issue in issues for link in issue['fields'].get('issuelinks', [])
+                    for direction in ('inwardIssue', 'outwardIssue') if direction in link]
+        assert len(exported) == 2
+        assert {name: (direction, target) for name, direction, target in exported} == expected_links
+        assert all('issuelinks' not in issue['fields']
+                   for issue in jira_export(board, 'description')['issues'])
+        return dict(issues=issues)
+
+    with sqlite3.connect(database) as con:
+        detail, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?',
+                              (linked_board,)).fetchone()
+        assert '/issues/0/fields/issuelinks/2: linked issue is outside this import' in detail
+    status, _, body = request('POST', '/api/boards/import?' + query,
+                              json.dumps(assert_jira_links(linked_board)).encode())
+    assert status == 200, body
+    assert_jira_links(json.loads(body)['_id'])
     ranked['names']['customfield_10023'] = 'Epic Link'
     ranked['issues'][0]['fields']['customfield_10023'] = 'RANK-1'
     ranked['issues'][1]['id'] = 'numeric-source-id'
