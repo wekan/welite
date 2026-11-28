@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Add Vikunja to All Boards export, with one Vikunja backup ZIP per
+  selected board. The shared browser test opens the nested backup.
+
 - Add WeKan JSON, comma- and semicolon-delimited CSV, and TSV to
   the All Boards export menu. Each archive contains one file per board
   and honors the selected fields.

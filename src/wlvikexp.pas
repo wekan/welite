@@ -246,8 +246,8 @@ begin
       end;
       Cards:=Board.Arrays['users'];
       IndexRows(UserMap,Cards);
-      Cards:=Board.Arrays['labels'];
-      IndexRows(LabelMap,Cards);
+      Cards:=Board.Get('labels',TJSONArray(nil));
+      if Cards<>nil then IndexRows(LabelMap,Cards);
       Group(CheckMap,Board.Arrays['checklists'],'cardId');
       Group(ItemMap,Board.Arrays['checklistItems'],'checklistId');
       Group(CommentMap,Board.Arrays['comments'],'cardId');

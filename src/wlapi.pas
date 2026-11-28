@@ -76,11 +76,12 @@ type
   end;
 
 const
-  BoardArchiveFormats:array[0..3] of TBoardTextExportFormat=(
+  BoardArchiveFormats:array[0..4] of TBoardTextExportFormat=(
     (Key:'wekan'; Caption:'WeKan JSON'; Extension:'json'; MediaType:'application/json'),
     (Key:'csv'; Caption:'CSV (,)'; Extension:'csv'; MediaType:'text/csv'),
     (Key:'scsv'; Caption:'CSV (;)'; Extension:'csv'; MediaType:'text/csv'),
-    (Key:'tsv'; Caption:'TSV'; Extension:'tsv'; MediaType:'text/tab-separated-values'));
+    (Key:'tsv'; Caption:'TSV'; Extension:'tsv'; MediaType:'text/tab-separated-values'),
+    (Key:'vikunja'; Caption:'Vikunja'; Extension:'zip'; MediaType:'application/zip'));
   BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
   (Key:'clickup'; Caption:'ClickUp'; Extension:'csv'; MediaType:'text/csv'),
@@ -3274,7 +3275,7 @@ var T:TWLTenant; Session:TWLSession;
   Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards:TJSONArray;
   Archive:TZipper; Output:TMemoryStream; Files:TList; Used:TStringList;
   NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
-  FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles:Boolean;
+  FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles:Boolean; EntryStream:TStream;
 
   procedure AddFile(const FileName,Content:string);
   var FileStream:TStringStream;
@@ -3345,7 +3346,17 @@ begin
           Continue;
         end;
         try
+          EntryStream:=nil;
           case Format of
+            'vikunja':
+              begin
+                EntryStream:=TMemoryStream.Create;
+                Files.Add(EntryStream);
+                if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
+                FilterBoardExportFields(Payload,Fields,True,False,True);
+                WriteVikunjaArchive(EntryStream,Payload);
+                EntryStream.Position:=0;
+              end;
             'wekan':
               begin
                 ScopeBoardExport(Payload,'','','','');
@@ -3385,7 +3396,8 @@ begin
       while Used.IndexOf(Name)>=0 do
       begin Name:=Base+'-'+IntToStr(Attempt)+'.'+Extension; Inc(Attempt); end;
       Used.Add(Name);
-      AddFile(Name,Body);
+      if EntryStream=nil then AddFile(Name,Body)
+      else Archive.Entries.AddFileEntry(EntryStream,Name);
       Inc(Count);
     end;
     if Count=0 then begin SendError(aResponse,404,'No board to export'); Exit; end;
