@@ -616,7 +616,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 jira_id = json.loads(body)['_id']
                 jira_board, = client.command({'find':'boards','filter':{'_id':jira_id}})['cursor']['firstBatch']
                 jira_field, = client.command({'find':'customFields','filter':{'boardIds':jira_id}})['cursor']['firstBatch']
-                assert jira_board['scrum'] == dict(estimateSource='customField',
+                assert jira_board['scrum'] == dict(enabled=True, estimateSource='customField',
                     estimateCustomFieldId=jira_field['_id'], estimateUnit='hours')
                 jira_export = '/api/boards/' + jira_id + '/export'
                 status, _, body = request('GET', jira_export + '/jira?fields=scrum,custom-fields', token=token)

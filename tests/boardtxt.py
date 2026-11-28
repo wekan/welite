@@ -406,7 +406,7 @@ def run(request,database,administrator,member,base):
             board = json.loads(body)
             definition = next(field for field in board['customFields']
                               if field['settings'].get('jiraEstimateFieldId') == 'customfield_10016')
-            assert board['scrum'] == dict(estimateSource='customField',
+            assert board['scrum'] == dict(enabled=True, estimateSource='customField',
                                          estimateCustomFieldId=definition['_id'], estimateUnit='hours')
             status, _, body = request('GET', '/api/boards/' + imported + '/export?' +
                                       urlencode(dict(token=administrator, fields='description')))

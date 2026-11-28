@@ -10848,6 +10848,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
+    if TargetBoard='' then
+      Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
+        'WHERE id='+Board+'; ';
   end;
 
   procedure ImportCardPlanning(Entry:TJSONObject; const Id:string);
