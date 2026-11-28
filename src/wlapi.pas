@@ -3077,6 +3077,48 @@ begin
   Result := True;
 end;
 
+procedure LoadGitLabPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject);
+var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField:string;
+  Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
+  function Field(const Name:string):string;
+  begin Result:='json_extract(_ferretdb_sjson,'+QuotedStr('$.'+Name)+')'; end;
+  function PlanningDate(const Value:string):TJSONData;
+  var Milliseconds:Int64;
+  begin
+    if TryStrToInt64(Value,Milliseconds) then Exit(JsonDate(Milliseconds));
+    Result:=TJSONString.Create(Value);
+  end;
+begin
+  Cards:=Payload.Arrays['cards'];
+  HasPlanning:=False;
+  for I:=0 to Cards.Count-1 do
+    if Cards.Objects[I].Find('scrum') is TJSONObject then begin HasPlanning:=True; Break; end;
+  if not HasPlanning then Exit;
+  if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))<>1 then Exit;
+  for CollectionName in ['scrumSprints','scrumReleases'] do
+  begin
+    Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(CollectionName)+';');
+    if Length(Names)=0 then Continue;
+    if Length(Names)<>1 then raise Exception.Create('Ambiguous Scrum collection');
+    TableName:='"'+StringReplace(Names[0][0],'"','""',[rfReplaceAll])+'"';
+    SortField:=IfThen(CollectionName='scrumSprints','plannedStart','plannedEnd');
+    DescriptionField:=IfThen(CollectionName='scrumSprints','goal','notes');
+    Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
+      Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+' FROM '+TableName+
+      ' WHERE '+Field('boardId')+'='+QuotedStr(BoardId)+' AND '+Field('state')+' IS NOT ''cancelled'''+
+      ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
+    Data:=TJSONArray.Create;
+    Payload.Add(CollectionName,Data);
+    for Row in Rows do
+    begin
+      Document:=TJSONObject.Create(['_id',Row[0],'name',Row[1],'state',Row[2],DescriptionField,Row[3]]);
+      Document.Add('plannedStart',PlanningDate(Row[4]));
+      Document.Add('plannedEnd',PlanningDate(Row[5]));
+      Data.Add(Document);
+    end;
+  end;
+end;
+
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, Body, Extension, CreatedAt, ModifiedAt, Format: string; Payload: TJSONObject;
 begin
@@ -3101,7 +3143,14 @@ begin
         'trello': Body := TrelloExport(Payload);
         'deck': Body := DeckExport(Payload);
         'kanboard': Body := KanboardExport(Payload);
-        'github','gitea','forgejo','gitlab': Body := GitIssueExport(Payload, Format='gitlab');
+        'github','gitea','forgejo': Body := GitIssueExport(Payload,False);
+        'gitlab':
+          begin
+            if not BoardCanRead(T.Db,UserId,BoardId) or not BoardFieldExportAllowed(T.Db,UserId,BoardId,True) then
+            begin SendError(aResponse,403,'Board export forbidden'); Exit; end;
+            LoadGitLabPlanning(T.Db,BoardId,Payload);
+            Body:=GitIssueExport(Payload,True);
+          end;
         else Body := OutlineBoard(Payload, Format='opml');
       end;
     finally Payload.Free; end;

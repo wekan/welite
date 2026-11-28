@@ -14,12 +14,12 @@ uses RegExpr, StrUtils;
 
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJSONArray;
-  LabelNames, UserNames, ListNames, Issue, Card, Entry, Reply:TJSONObject;
+  LabelNames, UserNames, ListNames, Issue, Card, Entry, Reply, Meta:TJSONObject;
   Values, Value:TJSONData;
   ClosedList:TRegExpr;
   Closed:Boolean;
   I,J:Integer;
-  Key, Name, Text, EstimateID, PersonKey:string;
+  Key, Name, Text, EstimateID, PersonKey, ReleaseID:string;
   Estimate:Double;
 
   procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
@@ -39,6 +39,40 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   begin
     DateText:=FromRow.Get(FromKey,'');
     if DateText<>'' then ToRow.Add(ToKey,DateText);
+  end;
+
+  procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
+  var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;
+    State, DateText:string;
+  begin
+    if ID='' then Exit;
+    Data:=Board.Get(CollectionName,TJSONArray(nil));
+    if Data=nil then Exit;
+    for K:=0 to Data.Count-1 do
+    begin
+      Source:=Data.Objects[K];
+      if Source.Get('_id','')<>ID then Continue;
+      State:=Source.Get('state','');
+      Target:=TJSONObject.Create(['id',K+1,'iid',K+1,'title',Source.Get('name','')]);
+      Issue.Add(PropertyName,Target);
+      if Sprint then
+      begin
+        StateCode:=1;
+        if State='active' then StateCode:=2
+        else if State='closed' then StateCode:=3;
+        Target.Add('description',Source.Get('goal',''));
+        Target.Add('state',StateCode);
+      end else
+      begin
+        Target.Add('description',Source.Get('notes',''));
+        Target.Add('state',IfThen(State='released','closed','active'));
+      end;
+      DateText:=Source.Get('plannedStart','');
+      if DateText<>'' then Target.Add('start_date',Copy(DateText,1,10));
+      DateText:=Source.Get('plannedEnd','');
+      if DateText<>'' then Target.Add('due_date',Copy(DateText,1,10));
+      Exit;
+    end;
   end;
 
 begin
@@ -134,6 +168,18 @@ begin
         CopyDate(Entry,Reply,'createdAt','created_at');
       end;
       if Replies.Count>0 then Issue.Add(IfThen(GitLab,'notes','comments_data'),Replies) else Replies.Free;
+      Meta:=Card.Get('scrum',TJSONObject(nil));
+      if GitLab and (Meta<>nil) then
+      begin
+        AddPlanning('scrumSprints',Meta.Get('sprintId',''),'iteration',True);
+        ReleaseID:=Meta.Get('releaseId','');
+        Values:=Meta.Find('releaseIds');
+        if (ReleaseID='') and (Values is TJSONArray) then
+          for J:=0 to Values.Count-1 do
+            if (Values.Items[J].JSONType=jtString) and (Values.Items[J].AsString<>'') then
+            begin ReleaseID:=Values.Items[J].AsString; Break; end;
+        AddPlanning('scrumReleases',ReleaseID,'milestone',False);
+      end;
     end;
     Result:=Issues.AsJSON;
   finally
