@@ -2196,7 +2196,7 @@ end;
 function RestoreCustomFieldSnapshot(Db: TWLDb; const UserId, BoardId, CardId: string; Content: TJSONData): Integer;
 var Policy: TFieldPolicy; Current, Def: TWLRows; Row: TWLRow; Values, Paths, Value: TJSONData;
   Entry: TJSONObject; Id, Literal, Sql, Guards, Kind, ExpectedPath, RawName, TableName, Original: string; I, J, Dates: Integer;
-  Ids: TStringList; IsDate: Boolean;
+  Ids: TStringList; IsDate, Shared: Boolean;
 begin
   if not (Content is TJSONObject) or (Str(TJSONObject(Content), 'field') <> 'customFields') then Exit(0);
   Values := TJSONObject(Content).Find('value');
@@ -2207,8 +2207,20 @@ begin
   Ids := TStringList.Create;
   Ids.CaseSensitive := True;
   try
-    if not CollectionTable(Db, 'cards', RawName, TableName) then Exit;
-    Original := ReadModelSjson(Db, 'cards', 'cards', CardId);
+    Shared := IsShared(Db);
+    if Shared then
+    begin
+      if not CollectionTable(Db, 'cards', RawName, TableName) then Exit;
+      Original := 'SELECT 1 FROM ' + TableName + ' WHERE ' + DocField('_id') + '=' + Q(CardId) +
+        ' AND json(_ferretdb_sjson)=' + Q(ReadModelSjson(Db, 'cards', 'cards', CardId));
+    end
+    else
+    begin
+      if Paths <> nil then Exit;
+      Current := Db.Query(NativeCustomFieldHistorySql(CardId));
+      Original := 'SELECT 1 FROM cards WHERE id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) +
+        ' AND deletedAt IS NULL AND (' + NativeCustomFieldHistorySql(CardId) + ')=' + Q(Current[0][0]);
+    end;
     Policy := TFieldPolicy.Create(Db, UserId, BoardId, CardId);
     Current := Db.Query('SELECT customFieldId FROM card_custom_field_values WHERE cardId=' + Q(CardId) + ';');
     Guards := ''; Sql := ''; Dates := 0;
@@ -2236,7 +2248,13 @@ begin
       if Paths <> nil then
         for J := 0 to Paths.Count - 1 do
           if (Paths.Items[J].JSONType = jtString) and (Paths.Items[J].AsString = ExpectedPath) then IsDate := True;
-      if IsDate then
+      if not Shared then
+      begin
+        if (Value = nil) or (Value.JSONType = jtNull) then Literal := 'NULL'
+        else if (Value.JSONType = jtString) and (Pos(#0, Value.AsString) = 0) then Literal := Q(Value.AsString)
+        else Exit;
+      end
+      else if IsDate then
       begin
         Inc(Dates);
         if (Kind <> 'date') or (Value = nil) or (Value.JSONType <> jtNumber) or not CardDateSql(Value, Literal) then Exit;
@@ -2256,9 +2274,7 @@ begin
         Q(CardId) + ',' + Q(Id) + ',' + Literal + '); ';
     end;
     if (Paths <> nil) and (Dates <> Paths.Count) then Exit;
-    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName +
-      ' WHERE ' + DocField('_id') + '=' + Q(CardId) + ' AND json(_ferretdb_sjson)=' + Q(Original) +
-      ') THEN 1 ELSE json(''Card values changed'') END; ' + Guards + 'DELETE FROM card_custom_field_values WHERE cardId=' + Q(CardId) +
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(' + Original + ') THEN 1 ELSE json(''Card values changed'') END; ' + Guards + 'DELETE FROM card_custom_field_values WHERE cardId=' + Q(CardId) +
       '; ' + Sql + Guards + 'COMMIT;') then begin Db.Exec('ROLLBACK;'); Exit; end;
     Result := 1;
   finally Policy.Free; Ids.Free; end;

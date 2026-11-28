@@ -48,6 +48,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   covers due dates, completion, spent time and overtime, plus REST edits to
   list titles, colors, and WIP limits and to swimlane titles.
 
+- Record REST card custom-field value edits in History, and record HTML5
+  value edits on native SQLite. Native History can undo, redo, and restore
+  the saved values, including undoing the first value on a card.
+
 - Keep single-attachment deletions recoverable in native SQLite stores.
   Deleted attachments stay off download routes until restored through card
   History. The native HTTP suite checks the original Unicode filename and

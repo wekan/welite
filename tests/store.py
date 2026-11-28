@@ -102,3 +102,38 @@ def run(request,db,session):
         assert replay('redoLast')['redone'] and container_value()==expected,(table,field)
         assert replay('undoLast')['undone'] and container_value()==previous,(table,field)
     print('PASS: native list title, color, WIP limit and swimlane title undo and redo')
+
+    board_url='/api/boards/protected'
+    reply=request('POST',f'{board_url}/custom-fields?token={session}',
+                  json.dumps(dict(name='Native history field', type='text')).encode())
+    assert reply[0]==200,reply
+    field_id=json.loads(reply[2])['_id']
+    field_url=f'{board_url}/lists/{lid}/cards/card/customFields/{field_id}?token={session}'
+
+    def custom_value():
+        with sqlite3.connect(db) as con:
+            return con.execute(
+                "SELECT value FROM card_custom_field_values WHERE cardId='card' AND customFieldId=?",
+                (field_id,)).fetchone()
+
+    assert custom_value() is None
+    for text in ('First line\n日本語', 'Second value'):
+        previous=custom_value()
+        reply=request('POST',field_url,json.dumps(dict(value=text)).encode())
+        assert reply[0]==200,reply
+        expected=custom_value()
+        assert expected==(text,),expected
+        assert replay('undoLast')['undone'] and custom_value()==previous
+        assert replay('redoLast')['redone'] and custom_value()==expected
+    with sqlite3.connect(db) as con:
+        rows=con.execute(
+            "SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')='card' "
+            "AND json_extract(document,'$.group')='customFields' "
+            "AND json_extract(document,'$.changeType')='edited' ORDER BY rowid"
+        ).fetchall()
+    assert len(rows)==2,rows
+    restored=request('POST','/_methods/changeHistory.restore',json.dumps([[rows[0][0]]]).encode(),
+                     extra_headers=headers)
+    assert restored[0]==200 and json.loads(restored[2])['result']['restored']==1,restored
+    assert custom_value()==('First line\n日本語',)
+    print('PASS: native custom-field History restore and undo/redo preserve text and absence')

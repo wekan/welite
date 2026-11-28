@@ -13809,7 +13809,7 @@ begin
 end;
 
 procedure ApiCardCustomField(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, CardId, CfId, Value,GuardSql: string;Reply:TJSONObject;Policy:TFieldPolicy;
+var T: TWLTenant; UserId, CardId, CfId, Value,GuardSql: string;Reply,Previous,Next:TJSONObject;Policy:TFieldPolicy;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -13818,7 +13818,7 @@ begin
   CfId   := aRequest.RouteParams['customField'];
   if not CustomValueSql(aRequest,Value) then
   begin SendError(aResponse,400,'Expected one scalar or string-array value');Exit;end;
-  Policy:=nil;
+  Policy:=nil; Previous:=nil; Next:=nil;
   try
     try
       Policy:=TFieldPolicy.Create(T.Db,UserId,aRequest.RouteParams['boardId'],CardId);
@@ -13826,11 +13826,20 @@ begin
       begin SendError(aResponse,403,'Custom-field write forbidden');Exit;end;
       GuardSql:=Policy.Guard(CfId);
     except SendError(aResponse,403,'Custom-field write forbidden');Exit;end;
+    try Previous:=CustomFieldHistorySnapshot(T.Db,CardId); except end;
     if not SaveCardFieldValue(T.Db,CardId,CfId,Value,GuardSql) then
     begin SendError(aResponse,500,'Could not save custom-field value');Exit;end;
+    if Previous<>nil then
+      try
+        Next:=CustomFieldHistorySnapshot(T.Db,CardId);
+        if Previous.AsJSON<>Next.AsJSON then
+          RecordHistoryRow(T.Db,UserId,aRequest.RouteParams['boardId'],'card',CardId,'customFields','edited',Previous,Next);
+      except
+        // History never fails the edit it records.
+      end;
     Reply:=TJSONObject.Create(['_id',CardId]);
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
-  finally Policy.Free;end;
+  finally Next.Free;Previous.Free;Policy.Free;end;
 end;
 
 procedure ApiLists(aRequest: TRequest; aResponse: TResponse);
@@ -17290,8 +17299,7 @@ begin
   if Length(Rows)=1 then Raw:=Rows[0][0] else Raw:=#0;
   Previous:=nil;Next:=nil;
   try
-    if IsShared(T.Db) then
-      try Previous:=CustomFieldHistorySnapshot(T.Db,CardId); except end;
+    try Previous:=CustomFieldHistorySnapshot(T.Db,CardId); except end;
     if not SaveCardFieldValue(T.Db,CardId,FieldId,Literal,Guard) then
     begin Error:='Could not save custom-field value';Exit(500);end;
     // WeKan's cardCustomFields hook: a changed value is an activity -
