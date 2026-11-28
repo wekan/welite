@@ -106,7 +106,7 @@ implementation
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst,
-  wlcrypt;
+  wlcrypt, wlscrummerge;
 
 const
   STATIC_HEAD =
@@ -8447,6 +8447,134 @@ begin
   Result := 200;
 end;
 
+function PreviewScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
+  FileData,Transfer,Options,Summary,Group:TJSONObject;
+  Incoming,Existing,Created,Matched,Skipped:TJSONArray;
+  Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
+  Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
+  Ids:TStringList; Item:TJSONObject; I:Integer; Shared:Boolean;
+
+  function Fail(Code:Integer; const Error,Reason:string):Integer;
+  var Body:TJSONObject;
+  begin
+    Body:=TJSONObject.Create(['error',Error,'reason',Reason]);
+    try Answer:=Body.AsJSON; finally Body.Free; end;
+    Result:=Code;
+  end;
+
+begin
+  if (Args.Count<>3) or not (Args.Items[0] is TJSONString) or
+    not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONObject) then
+    Exit(Fail(400,'Match.Error','Expected board, Scrum transfer and options'));
+  BoardId:=Args.Strings[0];
+  if not BoardCanAdmin(Db,UserId,BoardId) then
+    Exit(Fail(403,'not-authorized','Board administration required'));
+  Options:=Args.Objects[2];
+  Data:=Options.Find('dryRun');
+  if not (Data is TJSONBoolean) or not Data.AsBoolean then
+    Exit(Fail(501,'scrum-transfer-unavailable','Applying Scrum transfers is unavailable'));
+  FileData:=Args.Objects[1];
+  Transfer:=FileData;
+  SourceBoard:='';
+  if not (FileData.Find('format') is TJSONString) then
+  begin
+    Data:=FileData.Find('scrumTransfer');
+    if not (Data is TJSONObject) then Exit(Fail(400,'invalid-scrum-transfer','Expected Scrum planning'));
+    Transfer:=TJSONObject(Data);
+    SourceBoard:=FileData.Get('_id','');
+  end;
+  FormatName:=Transfer.Get('format','');
+  if (FormatName<>'wekan-scrum-1') and (FormatName<>'wekan-scrum-2') then
+    Exit(Fail(400,'invalid-scrum-transfer','Unsupported Scrum transfer version'));
+  for Key in ['cards','lists','swimlanes','dailyObservations'] do
+  begin
+    Data:=Transfer.Find(Key);
+    if Data=nil then Continue;
+    if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
+    if Data.Count>0 then Exit(Fail(501,'scrum-transfer-unavailable','This preview requires planning records without card, list, swimlane or daily data'));
+  end;
+  Shared:=IsShared(Db);
+  Summary:=TJSONObject.Create(['dryRun',True,'changed',False,'dailyObservations',0,'truncated',False]);
+  Ids:=TStringList.Create;
+  try
+    Ids.Sorted:=True;
+    Ids.CaseSensitive:=True;
+    if SourceBoard='' then Summary.Add('sourceBoardId',TJSONNull.Create)
+    else Summary.Add('sourceBoardId',SourceBoard);
+    Summary.Add('cards',TJSONObject.Create(['updated',0,'unchanged',0,'unmatched',0]));
+    Data:=FileData.Find('scrumTransferLosses');
+    if Data is TJSONArray then Summary.Add('losses',Data.Clone)
+    else Summary.Add('losses',TJSONArray.Create);
+    for Kind in ['sprints','releases','events'] do
+    begin
+      Data:=Transfer.Find(Kind);
+      Incoming:=TJSONArray.Create;
+      Existing:=TJSONArray.Create;
+      try
+        if Data<>nil then
+        begin
+          if not (Data is TJSONArray) or (Data.Count>10000) then
+            Exit(Fail(400,'invalid-scrum-transfer','Invalid planning record array'));
+          Ids.Clear;
+          for I:=0 to Data.Count-1 do
+          begin
+            if not (Data.Items[I] is TJSONObject) then
+              Exit(Fail(400,'invalid-scrum-transfer','Invalid planning record'));
+            Item:=TJSONObject(Data.Items[I]);
+            Key:=Item.Get('_id','');
+            if (Key='') or (Length(Key)>200) or (Pos(#0,Key)>0) or (Ids.IndexOf(Key)>=0) or
+              ((Kind<>'events') and (Trim(Item.Get('name',''))='')) then
+              Exit(Fail(400,'invalid-scrum-transfer','Invalid planning record identifier or name'));
+            Ids.Add(Key);
+            Incoming.Add(Item.Clone);
+          end;
+        end;
+        case Kind of
+          'sprints': Tbl:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',Col);
+          'releases': Tbl:=ScrumRecordTable(Db,'scrumReleases','_wl_scrum_releases',Col);
+          else Tbl:=ScrumRecordTable(Db,'scrumEvents','_wl_scrum_events',Col);
+        end;
+        if Tbl<>'' then
+        begin
+          Rows:=Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE json_extract('+Col+
+            ',''$.boardId'')='+QuotedStr(BoardId)+' LIMIT 10001');
+          if Length(Rows)>10000 then Exit(Fail(409,'scrum-transfer-limit','Too many destination planning records'));
+          for Row in Rows do
+          begin
+            if Shared then Parsed:=ExactObject(PlainDocument(Row[0])) else Parsed:=ExactObject(Row[0]);
+            Existing.Add(Parsed);
+          end;
+        end;
+        Decisions:=ResolveScrumRecords(Incoming,Existing,SourceBoard,Kind<>'events');
+        Group:=TJSONObject.Create;
+        Summary.Add(Kind,Group);
+        Created:=TJSONArray.Create; Group.Add('created',Created);
+        Matched:=TJSONArray.Create; Group.Add('matched',Matched);
+        Skipped:=TJSONArray.Create; Group.Add('skipped',Skipped);
+        for Decision in Decisions do
+          case Decision.Action of
+            smaCreate: Created.Add(Decision.Name);
+            smaMatch: Matched.Add(Decision.Name);
+            smaSkip: Skipped.Add(Decision.Name);
+          end;
+        if Kind='events' then
+        begin
+          I:=Created.Count;
+          Group.Delete('created');
+          Group.Add('created',I);
+          I:=Matched.Count;
+          Group.Delete('matched');
+          Group.Add('matched',I);
+          Group.Delete('skipped');
+        end;
+      finally Existing.Free; Incoming.Free; end;
+    end;
+    Answer:='{"result":'+Summary.AsJSON+'}';
+    Result:=200;
+  finally Ids.Free; Summary.Free; end;
+end;
+
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
@@ -8890,6 +9018,18 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
+  if Name='scrum.importIntoBoard' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
+      Code:=PreviewScrumTransfer(T.Db,S.UserId,TJSONArray(Args),Error);
+      SendJsonAnswer(Response,Code,Error);
+    finally Args.Free; end;
+    Exit;
+  end;
   if Name='scrum.getBoardData' then
   begin
     Args:=nil;
