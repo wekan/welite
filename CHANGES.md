@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Share Chromium coverage with Weddy for card History summaries that show
+  board label names and active member usernames.
+
 - Verify Google Cloud Storage attachment and avatar downloads against
   fake-gcs-server through rclone with both SQLite backends. The fixture
   compares exact download bytes and checks the seeded bucket afterward.
