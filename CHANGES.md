@@ -805,6 +805,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Record Scrum card metadata and board settings in History, with before
+  and after snapshots. Undo and redo update metadata and the History row
+  in one transaction. Shared Chromium coverage checks sprint moves and
+  card visibility settings in both directions.
+
 - Capture the first Scrum observation of each UTC day for active sprints
   when daily history is read and in the maintenance pass every fifteen
   minutes. Use the sprint's original estimate and completion settings.

@@ -5197,7 +5197,7 @@ end;
 
 function UpdateScrumCard(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var CardId,BoardId,Original,Guard,Scope,Key,Id,OldSprint,NewSprint,FirstRelease,TableName,ColumnName,Constraint:string;
-  Rows,Sprints,Releases:TWLRows; Doc,Changes,Meta,Reply:TJSONObject; Data,Value:TJSONData;
+  Rows,Sprints,Releases:TWLRows; Doc,Changes,Before,Meta,Reply:TJSONObject; Data,Value:TJSONData;
   ReleaseIds,PastIds,Ids,OldReleases:TStringList; ScopeCheck:TSelectionScope;
   Expected,Revision:Int64; I,J,Limit:Integer; Rank:Double;
 
@@ -5311,7 +5311,7 @@ begin
       Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
     Guard:=Guard+' AND '+Constraint;
   end;
-  Doc:=nil; Meta:=nil;
+  Doc:=nil; Before:=nil; Meta:=nil;
   ReleaseIds:=TStringList.Create; ReleaseIds.CaseSensitive:=True;
   PastIds:=TStringList.Create; PastIds.CaseSensitive:=True;
   Ids:=TStringList.Create; Ids.CaseSensitive:=True;
@@ -5325,6 +5325,7 @@ begin
     if (Expected>=0) and (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum data changed'));
     Data:=Doc.Find('scrum');
     if Data is TJSONObject then Meta:=TJSONObject(Data.Clone) else Meta:=TJSONObject.Create;
+    Before:=TJSONObject(Meta.Clone);
     OldSprint:=Meta.Get('sprintId','');
     Remember(OldReleases,Meta.Get('releaseId',''));
     Data:=Meta.Find('releaseIds');
@@ -5421,10 +5422,11 @@ begin
       ') THEN 1 ELSE json(''Scrum data changed'') END; UPDATE cards SET extra_json=json_set(extra_json,'+
       '''$.scrum'',json('+QuotedStr(Meta.AsJSON)+'),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+'; COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
+    RecordScrumMetadataHistory(Db,UserId,BoardId,'card',CardId,Before,Meta);
     Reply:=TJSONObject.Create(['_id',CardId,'scrum',Meta.Clone,'scrumRevision',Revision]);
     try Answer:='{"result":'+Reply.AsJSON+'}'; finally Reply.Free; end;
     Result:=200;
-  finally OldReleases.Free; Ids.Free; PastIds.Free; ReleaseIds.Free; Meta.Free; Doc.Free; end;
+  finally OldReleases.Free; Ids.Free; PastIds.Free; ReleaseIds.Free; Meta.Free; Before.Free; Doc.Free; end;
 end;
 
 function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string; IsDaily:Boolean=False):Integer;
@@ -6316,6 +6318,7 @@ begin
       '''$.scrum'',json('+QuotedStr(Settings.AsJSON)+'),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+
       '; COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum settings changed')); end;
+    RecordScrumMetadataHistory(Db,UserId,BoardId,'board',BoardId,Before,Settings);
     Reply:=TJSONObject.Create(['settings',Settings.Clone,'settingsRevision',Revision]);
     try Answer:='{"result":'+Reply.AsJSON+'}'; finally Reply.Free; end;
     Result:=200;

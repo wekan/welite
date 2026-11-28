@@ -163,6 +163,12 @@ def run(request,db,session):
     assigned=request('POST','/_methods/scrum.updateCard',
                      json.dumps(['protected','card',dict(sprintId=sprint['_id']),0]).encode(),extra_headers=headers)
     assert assigned[0]==200,assigned
+    assert replay('undoLast')['undone']
+    with sqlite3.connect(db) as con:
+        card=json.loads(con.execute("SELECT extra_json FROM cards WHERE id='card'").fetchone()[0])
+    assert card['scrum']=={} and card['scrumRevision']==2,card
+    assert replay('redoLast')['redone']
+
     started=request('POST','/_methods/scrum.startSprint',
                     json.dumps(['protected',sprint['_id'],2]).encode(),extra_headers=headers)
     assert started[0]==200,started
@@ -196,7 +202,7 @@ def run(request,db,session):
     with sqlite3.connect(db) as con:
         card=json.loads(con.execute("SELECT extra_json FROM cards WHERE id='card'").fetchone()[0])
     assert card['scrum']['sprintId'] is None and card['scrum']['pastSprintIds']==[sprint['_id']],card
-    assert card['scrumRevision']==2,card
+    assert card['scrumRevision']==4,card
     export=request('GET',f'/api/boards/protected/export?token={session}')
     assert export[0]==200,export
     transfer=json.loads(export[2])['scrumTransfer']

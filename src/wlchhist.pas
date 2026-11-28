@@ -12,6 +12,8 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 // restore. Appended to the board's hash chain as every row is. True when written.
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string=''):Boolean;
+procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject);
+
 
 procedure RecordCardRemoval(Db:TWLDb;const UserId,BoardId,ListId,LaneId,CardId,Title:string);
 procedure RecordCardCompletionHistory(Db:TWLDb;const UserId,BoardId,CardId:string;Old,Done:Boolean);
@@ -401,8 +403,9 @@ begin
       // A card's own row carries the card and where it is, as WeKan writes
       // every applicable id: the card's, list's and swimlane's History find it.
       Place:=nil;
-      if (EntityType='card') and (CardId='') then
-        Place:=Db.Query('SELECT COALESCE(swimlaneId,''''),COALESCE(listId,'''') FROM cards WHERE id='+QuotedStr(EntityId)+';');
+      if ((EntityType='card') and (CardId='')) or ((EntityType='scrum') and (CardId=EntityId) and (CardId<>'')) then
+        Place:=Db.Query('SELECT COALESCE(swimlaneId,''''),COALESCE(listId,'''') FROM cards WHERE id='+
+          QuotedStr(EntityId)+' AND boardId='+QuotedStr(BoardId)+';');
       Row:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'swimlaneId',TJSONNull.Create,'listId',TJSONNull.Create,
         'entityType',EntityType,'entityId',EntityId,'group',OwnGroup,'changeType',ChangeType,
         'userId',UserId,'createdAt',Stamp,'undone',False,'superseded',False,'isCheckpoint',False]);
@@ -509,6 +512,30 @@ begin
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
   RecordLifecycleChange(Db,UserId,BoardId,'','','','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
     RestoredFromId,RestoredByUserId,@Result);
+end;
+
+procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject);
+var Previous,Next:TJSONObject; CardId:string;
+  function Side(Metadata:TJSONObject):TJSONObject;
+  var Records:TJSONArray; RecordDoc:TJSONObject;
+  begin
+    RecordDoc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'scrum',Metadata.Clone]);
+    Records:=TJSONArray.Create;
+    Records.Add(TJSONObject.Create(['type',Kind,'id',Id,'document',RecordDoc]));
+    Result:=TJSONObject.Create(['records',Records]);
+  end;
+begin
+  if (Before=nil) or (After=nil) or (CanonicalHistoryValue(Before)=CanonicalHistoryValue(After)) then Exit;
+  Previous:=Side(Before); Next:=Side(After);
+  try
+    CardId:='';
+    if Kind='card' then CardId:=Id;
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'scrum',Id,'scrum','edited',Previous,Next,'','',CardId);
+    except
+      // History never fails the edit it records.
+    end;
+  finally Next.Free; Previous.Free; end;
 end;
 
 procedure RecordCardCompletionHistory(Db:TWLDb;const UserId,BoardId,CardId:string;Old,Done:Boolean);

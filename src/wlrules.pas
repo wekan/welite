@@ -3359,6 +3359,153 @@ begin
       ',''updatedAt'',' + Q(NowIso) + ')),modifiedAt=' + Q(NowIso) + ' WHERE id=' + Q(BoardId) + ';');
 end;
 
+function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string):Boolean;
+var Before,After,Put,Expected,Current,Flags:TJSONObject;
+  Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition:string;
+  Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
+
+  function Metadata(Content:TJSONData; out Kind,Id:string):TJSONObject;
+  var Records,RecordData,Document,V:TJSONData;
+  begin
+    Result:=nil;
+    if not (Content is TJSONObject) then Exit;
+    Records:=TJSONObject(Content).Find('records');
+    if not (Records is TJSONArray) or (Records.Count<>1) then Exit;
+    RecordData:=Records.Items[0];
+    if not (RecordData is TJSONObject) then Exit;
+    Kind:=Str(TJSONObject(RecordData),'type');
+    Id:=Str(TJSONObject(RecordData),'id');
+    Document:=TJSONObject(RecordData).Find('document');
+    if not (Document is TJSONObject) or (Str(TJSONObject(Document),'_id')<>Id) or
+      (Str(TJSONObject(Document),'boardId')<>BoardId) then Exit;
+    V:=TJSONObject(Document).Find('scrum');
+    if V is TJSONObject then Result:=TJSONObject(V);
+  end;
+
+  function RequireReferences(const Single,Multiple,Collection,NativeTable:string):Boolean;
+  var RefNames:TStringList; Entry:TJSONData; Id,Refs,Raw,Tbl,Col,Check:string; J:Integer;
+    function Add(Value:TJSONData):Boolean;
+    begin
+      if (Value=nil) or (Value.JSONType=jtNull) then Exit(True);
+      Result:=(Value is TJSONString) and (Value.AsString<>'') and (Pos(#0,Value.AsString)=0);
+      if Result then RefNames.Add(Value.AsString);
+    end;
+  begin
+    RefNames:=TStringList.Create;
+    try
+      RefNames.CaseSensitive:=True; RefNames.Sorted:=True; RefNames.Duplicates:=dupIgnore;
+      if (Single<>'') and not Add(Put.Find(Single)) then Exit(False);
+      Entry:=Put.Find(Multiple);
+      if (Entry<>nil) and (Entry.JSONType<>jtNull) then
+      begin
+        if not (Entry is TJSONArray) or (Entry.Count>1000) then Exit(False);
+        for J:=0 to Entry.Count-1 do if not Add(Entry.Items[J]) then Exit(False);
+      end;
+      if RefNames.Count=0 then Exit(True);
+      if IsShared(Db) then
+      begin
+        if not CollectionTable(Db,Collection,Raw,Tbl) then Exit(False);
+        Col:='_ferretdb_sjson';
+      end
+      else
+      begin
+        if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(NativeTable)))<>1 then Exit(False);
+        Tbl:=NativeTable; Col:='document';
+      end;
+      Refs:='';
+      for Id in RefNames do
+      begin
+        if Refs<>'' then Refs:=Refs+',';
+        Refs:=Refs+Q(Id);
+      end;
+      Check:='(SELECT count(DISTINCT json_extract('+Col+',''$._id'')) FROM '+Tbl+' WHERE json_extract('+Col+
+        ',''$.boardId'')='+Q(BoardId)+' AND json_extract('+Col+',''$._id'') IN ('+Refs+'))='+IntToStr(RefNames.Count);
+      Guard:=Guard+' AND '+Check;
+      Result:=Length(Db.Query('SELECT 1 WHERE '+Check))=1;
+    finally RefNames.Free; end;
+  end;
+
+begin
+  Result:=False; Error:='';
+  BoardId:=Str(Row,'boardId');
+  Before:=Metadata(Row.Find('previousContent'),Kind,Id);
+  After:=Metadata(Row.Find('newContent'),OtherKind,OtherId);
+  if (Before=nil) or (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
+    (Id<>Str(Row,'entityId')) or (Pos(#0,Id+BoardId)>0) then Exit;
+  if not ((Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
+  if HistoryRowHash(Row)<>Str(Row,'integrityHash') then
+  begin Error:='history-conflict'; Exit; end;
+  if Direction='undo' then begin Put:=Before; Expected:=After; end
+  else begin Put:=After; Expected:=Before; end;
+  if Kind='board' then
+  begin
+    TableName:='boards'; ColumnName:='settings_json';
+    Scope:='id='+Q(Id)+' AND archived=0';
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Guard:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
+  end
+  else
+  begin
+    TableName:='cards'; ColumnName:='extra_json';
+    Scope:='id='+Q(Id)+' AND boardId='+Q(BoardId)+' AND archived=0 AND deletedAt IS NULL';
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,Id);
+    try Guard:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+  end;
+  Rows:=Db.Query('SELECT '+ColumnName+' FROM '+TableName+' WHERE '+Scope+' AND '+Guard);
+  if Length(Rows)<>1 then begin Error:='not-authorized'; Exit; end;
+  Original:=Rows[0][0];
+  Current:=ExactObject(Original);
+  try
+    Value:=Current.Find('scrum');
+    if (Value=nil) or (CanonicalHistoryValue(Value)<>CanonicalHistoryValue(Expected)) then
+    begin Error:='history-conflict'; Exit; end;
+  finally Current.Free; end;
+
+  if IsShared(Db) then
+  begin
+    if not CollectionTable(Db,'changeHistory',RawTable,HistoryTable) then Exit;
+    HistoryColumn:='_ferretdb_sjson';
+  end
+  else begin HistoryTable:='_wl_change_history'; HistoryColumn:='document'; end;
+  if Kind='card' then
+  begin
+    if not RequireReferences('sprintId','pastSprintIds','scrumSprints','_wl_scrum_sprints') or
+      not RequireReferences('releaseId','releaseIds','scrumReleases','_wl_scrum_releases') then
+    begin Error:='history-conflict'; Exit; end;
+  end
+  else if Str(Put,'estimateSource')='customField' then
+  begin
+    Condition:='EXISTS(SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+      'WHERE b.boardId='+Q(BoardId)+' AND f.id='+Q(Str(Put,'estimateCustomFieldId'))+' AND f.type=''number'')';
+    if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then begin Error:='history-conflict'; Exit; end;
+    Guard:=Guard+' AND '+Condition;
+  end;
+  if IsShared(Db) then
+    for Key in ['scrumImportPending','scrumHistoryPending'] do
+      if CollectionTable(Db,Key,RawTable,Condition) then
+      begin
+        Condition:='NOT EXISTS(SELECT 1 FROM '+Condition+' WHERE '+DocField('_id')+'='+Q(BoardId)+')';
+        Guard:=Guard+' AND '+Condition;
+      end;
+  Scope:=Scope+' AND '+ColumnName+'='+Q(Original)+' AND '+Guard;
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+
+    ' WHERE '+Scope+') AND EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
+    ',''$._id'')='+Q(Str(Row,'_id'))+' AND json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Row,'integrityHash'))+
+    ' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Direction='undo','''false''','''true''')+
+    ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true'')'+
+    ' THEN 1 ELSE json(''Scrum History changed'') END; UPDATE '+TableName+' SET '+ColumnName+
+    '=json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
+    ColumnName+',''$.scrumRevision''),0)+1) WHERE '+Scope+'; ';
+  Flags:=TJSONObject.Create(['undone',Direction='undo']);
+  try
+    if Direction='undo' then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
+    Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}')+'COMMIT;';
+  finally Flags.Free; end;
+  if not Db.Exec(Sql) then
+  begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
+  Result:=True;
+end;
+
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
 var BoardId, Direction, Key, Error, Sort: string; Rows: TJSONArray; Row, Fields, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
@@ -3515,7 +3662,9 @@ begin
   try
     if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
     Row := Rows.Objects[0];
-    if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, Error)
+    if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
+      Applied:=ReplayScrumMetadata(T.Db,UserId,Direction,Row,Error)
+    else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, Error)
     else if ((Str(Row,'entityType')='list') or (Str(Row,'entityType')='swimlane')) and ContainerArchiveHistory(Row) then
       Applied:=ApplyContainerArchiveHistory(T.Db,UserId,Row,Direction,Error)
     else if (Str(Row, 'entityType') = 'swimlane') and (Str(Row, 'group') = 'title') then
@@ -3525,7 +3674,7 @@ begin
     else begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
     if Error = 'history-conflict' then Exit(MethodError(409, Error, 'It changed after this history entry', Answer));
     if Error <> '' then Exit(MethodError(403, Error, Error, Answer));
-    if Applied then
+    if Applied and (Str(Row,'entityType')<>'scrum') then
     begin
       Fields := TJSONObject.Create(['undone', Direction = 'undo']);
       try
