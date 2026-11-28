@@ -1046,6 +1046,9 @@ begin
                 ' ORDER BY sort,id LIMIT 1 OFFSET '+Position+'),MAX(COALESCE(sort,0))+1,0)'+CardSort+')';
             end;
             Sql:=Sql+InsertRow(TableName,Row,Expr,Original);
+            if not RestCopy and ((TableName='lists') or (TableName='swimlanes')) then
+              Sql:=Sql+CloneLocalScrumContainerSql(T.Db,Copy(TableName,1,Length(TableName)-1),
+                DestinationBoard,Id,Row.Get('id',''));
             if (TableName='cards') or (TableName='lists') or (TableName='swimlanes') then
             begin
               Activity:=TJSONObject.Create;

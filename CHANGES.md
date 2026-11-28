@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve Scrum metadata and start at revision 1 when cloning lists or
+  swimlanes on the same board through the selection tools.
+
 - Keep native SQLite Scrum metadata associated with its list or swimlane
   when a mixed selection moves across boards. Lists attached to a moved
   swimlane retain their categories and revisions as well.

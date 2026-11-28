@@ -13,6 +13,12 @@ def run(request, db, session):
             con.execute("INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(?,'clone',?,?,'old')",(sid,sid,sort))
         for lid,sid,sort in [('clist','clane',7),('cother','clother',8),('cshared','',9)]:
             con.execute("INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES(?,'clone',?,?,?,'old')",(lid,sid,lid,sort))
+        con.execute("UPDATE lists SET scrum_category='doing' WHERE id='clist'")
+        con.execute("CREATE TABLE IF NOT EXISTS _wl_scrum_containers(kind TEXT,id TEXT,boardId TEXT,document TEXT,PRIMARY KEY(kind,id,boardId))")
+        for kind, identity, metadata in [('list','clist',{'category':'doing'}), ('swimlane','clane',{'purpose':'Team purpose'})]:
+            con.execute("INSERT INTO _wl_scrum_containers VALUES(?,?,'clone',?)", (kind,identity,json.dumps({
+                '_id':identity,'boardId':'clone','scrum':metadata,'scrumRevision':8,
+            })))
         for cid,lid,sid,parent,sort,archived in [('ccard','clist','clane','',1,0),('cchild','cother','clother','ccard',2,1),('cglobal','cshared','clane','',3,0),('ckeep','cother','clother','',4,0)]:
             con.execute("INSERT INTO cards(id,boardId,listId,swimlaneId,parentId,title,description,color,userId,sort,cardNumber,archived,createdAt,modifiedAt,dateLastActivity,extra_json) VALUES(?,'clone',?,?,?,?, 'UTF-8: 日本語',NULL,'u',?,42,?,'old','old','old','{\"nested\":true}')",(cid,lid,sid,parent,cid,sort,archived))
         con.execute("INSERT INTO board_labels(boardId,id,name,color) VALUES('clone','clabel','Label','red')")
@@ -129,6 +135,15 @@ def run(request, db, session):
         assert dependencies=={child['id'],'ckeep'}
         for table,column,value in [('card_members','userId','u'),('card_assignees','userId','u'),('card_labels','labelId','clabel'),('card_custom_field_values','customFieldId','cfield')]:
             assert con.execute('SELECT '+column+' FROM '+table+' WHERE cardId=?',(root['id'],)).fetchone()[0]==value
+        for kind, copied, metadata in [('list',lst,{'category':'doing'}), ('swimlane',lane,{'purpose':'Team purpose'})]:
+            stored_metadata=con.execute(
+                "SELECT document FROM _wl_scrum_containers WHERE kind=? AND id=? AND boardId='clone'",
+                (kind,copied['id']),
+            ).fetchone()
+            assert stored_metadata, (kind,copied['id'])
+            assert json.loads(stored_metadata[0])=={
+                '_id':copied['id'],'boardId':'clone','scrum':metadata,'scrumRevision':1,
+            }
         assert len(new['attachments'])==2
         for attachment in new['attachments']:
             assert attachment['cardId']==root['id'] and attachment['listId']==lst['id'] and attachment['swimlaneId']==lane['id']

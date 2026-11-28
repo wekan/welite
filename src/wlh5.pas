@@ -39,6 +39,7 @@ function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
   out TableName,ColumnName,Original:string):TJSONObject;
 function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
   Doc,Metadata:TJSONObject; Revision:Int64; var Guard:string):string;
+function CloneLocalScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string):string;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
 procedure CaptureActiveScrumDays(Db:TWLDb);
 
@@ -6955,6 +6956,37 @@ begin
 end;
 
 const NativeScrumContainers='_wl_scrum_containers';
+
+function CloneLocalScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string):string;
+var Tbl,Col,Patch,Source,Destination,Meta:string;
+begin
+  Result:='';
+  Tbl:=ScrumRecordTable(Db,Kind+'s',NativeScrumContainers,Col);
+  if IsShared(Db) then
+  begin
+    if Tbl='' then Exit;
+    Source:='SELECT json_extract('+Col+',''$.scrum'') FROM '+Tbl+' WHERE json_extract('+
+      Col+',''$._id'')='+QuotedStr(OldId)+' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId)+
+      ' AND json_type('+Col+',''$.scrum'')=''object''';
+    Destination:='json_extract('+Col+',''$._id'')='+QuotedStr(NewId)+' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId);
+    Patch:='wl_sjson(json_set(wl_plain(json('+Col+')),''$.scrum'',json(('+Source+')),''$.scrumRevision'',1),'+
+      'json('+Col+'),''{"scrumRevision":"int"}'')';
+    Result:='UPDATE '+Tbl+' SET '+Col+'=CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+
+      ' END WHERE '+Destination+' AND EXISTS('+Source+'); ';
+    Exit;
+  end;
+  Meta:='NULL';
+  if Kind='list' then Meta:='(SELECT json_object(''category'',scrum_category) FROM lists WHERE id='+
+    QuotedStr(OldId)+' AND boardId='+QuotedStr(BoardId)+' AND scrum_category IS NOT NULL AND scrum_category<>'''')';
+  if Tbl<>'' then Meta:='COALESCE((SELECT json_extract(document,''$.scrum'') FROM '+Tbl+' WHERE kind='+
+    QuotedStr(Kind)+' AND id='+QuotedStr(OldId)+' AND boardId='+QuotedStr(BoardId)+'),'+Meta+')';
+  if Meta='NULL' then Exit;
+  Result:='CREATE TABLE IF NOT EXISTS '+NativeScrumContainers+
+    '(kind TEXT NOT NULL,id TEXT NOT NULL,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document)),PRIMARY KEY(kind,id,boardId)); '+
+    'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) SELECT '+QuotedStr(Kind)+','+QuotedStr(NewId)+
+    ','+QuotedStr(BoardId)+',json_object(''_id'','+QuotedStr(NewId)+',''boardId'','+QuotedStr(BoardId)+
+    ',''scrumRevision'',1,''scrum'',json(metadata)) FROM (SELECT '+Meta+' AS metadata) WHERE metadata IS NOT NULL; ';
+end;
 
 function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string; out TableName,ColumnName,Original:string):TJSONObject;
 var Rows:TWLRows; Scope:string;
