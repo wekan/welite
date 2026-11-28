@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Reject invalid or cyclic sprint rollover chains before previewing or
+  applying Scrum transfers.
 - Report omitted Scrum rollover targets in transfer previews and import
   results when the referenced sprint cannot be imported.
 - Skip and report Scrum sprints whose snapshot estimate field cannot be

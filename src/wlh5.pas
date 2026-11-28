@@ -8489,6 +8489,46 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     Result:=Code;
   end;
 
+  function ValidRolloverChains(Sprints:TJSONArray):Boolean;
+  var ById:TStringList; State:array of Byte; Path:array of Integer;
+    J,Current,Depth:Integer; Target:string; Ref:TJSONData;
+  begin
+    Result:=False;
+    ById:=TStringList.Create;
+    try
+      ById.Sorted:=True;
+      ById.CaseSensitive:=True;
+      SetLength(State,Sprints.Count);
+      SetLength(Path,Sprints.Count);
+      for J:=0 to Sprints.Count-1 do
+        ById.AddObject(Sprints.Objects[J].Get('_id',''),TObject(PtrInt(J)));
+      for J:=0 to Sprints.Count-1 do
+      begin
+        Current:=J;
+        Depth:=0;
+        while State[Current]<>2 do
+        begin
+          if State[Current]=1 then Exit;
+          State[Current]:=1;
+          Path[Depth]:=Current;
+          Inc(Depth);
+          Ref:=Sprints.Objects[Current].Find('rolloverSprintId');
+          if (Ref=nil) or (Ref.JSONType=jtNull) then Break;
+          if not (Ref is TJSONString) then Exit;
+          Target:=Ref.AsString;
+          if (Sprints.Objects[Current].Get('state','')<>'closed') or not ById.Find(Target,Current) then Exit;
+          Current:=PtrInt(ById.Objects[Current]);
+        end;
+        while Depth>0 do
+        begin
+          Dec(Depth);
+          State[Path[Depth]]:=2;
+        end;
+      end;
+      Result:=True;
+    finally ById.Free; end;
+  end;
+
   procedure AddHistory(const Kind,Id:string; Before,After:TJSONData);
   var Snapshot:TJSONData;
     procedure AddSide(Side:TJSONObject; Value:TJSONData);
@@ -9263,6 +9303,8 @@ begin
             Incoming.Add(Item.Clone);
           end;
         end;
+        if (Kind='sprints') and not ValidRolloverChains(Incoming) then
+          Exit(Fail(400,'invalid-scrum-transfer','Invalid or cyclic sprint rollover'));
         case Kind of
           'sprints': begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end;
           'releases': begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
