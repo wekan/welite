@@ -5795,6 +5795,17 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      Part:=Obj(JiraFields,'issuetype');
+      if Part<>nil then
+      begin
+        Value:=Part.Find('name');
+        if (Value<>nil) and (Value.JSONType<>jtNull) then
+        begin
+          if not (Value is TJSONString) or (Length(UTF8Decode(Value.AsString))>100) or
+            (Pos(#0,Value.AsString)>0) then raise EConvertError.Create('Invalid Jira issue type');
+          Card.Add('jiraIssueType',Value.Clone);
+        end;
+      end;
       AddDate(JiraFields,Card,'duedate','dueAt'); AddDate(JiraFields,Card,'created','createdAt');
       AddDate(JiraFields,Card,'updated','modifiedAt'); AddDate(JiraFields,Card,'resolutiondate','endAt');
       Person:=Obj(JiraFields,'reporter');
@@ -10687,22 +10698,31 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     end;
   end;
 
-  procedure ImportTaigaCard(Entry:TJSONObject; const Id:string);
+  procedure ImportCardPlanning(Entry:TJSONObject; const Id:string);
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint:string;
   begin
-    if SourceFormat<>'taiga' then Exit;
+    if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Delta:=TJSONObject.Create;
     try
-      Field:=Entry.Find('taigaFlow');
-      if Field is TJSONObject then Delta.Add('flow',Field.Clone);
-      Sprint:=TaigaSprints.Get(Text(Entry,'taigaSprint'),'');
-      Field:=Entry.Find('taigaBacklogRank');
-      if (Sprint<>'') or (Field is TJSONNumber) then
+      if SourceFormat='jira' then
       begin
-        Planning:=TJSONObject.Create;
-        Delta.Add('scrum',Planning);
-        if Sprint<>'' then Planning.Add('sprintId',Sprint);
-        if Field is TJSONNumber then Planning.Add('backlogRank',Field.Clone);
+        Field:=Entry.Find('jiraIssueType');
+        if Field is TJSONString then
+          Delta.Add('scrum',TJSONObject.Create(['issueType',Field.AsString]));
+      end
+      else
+      begin
+        Field:=Entry.Find('taigaFlow');
+        if Field is TJSONObject then Delta.Add('flow',Field.Clone);
+        Sprint:=TaigaSprints.Get(Text(Entry,'taigaSprint'),'');
+        Field:=Entry.Find('taigaBacklogRank');
+        if (Sprint<>'') or (Field is TJSONNumber) then
+        begin
+          Planning:=TJSONObject.Create;
+          Delta.Add('scrum',Planning);
+          if Sprint<>'' then Planning.Add('sprintId',Sprint);
+          if Field is TJSONNumber then Planning.Add('backlogRank',Field.Clone);
+        end;
       end;
       if Delta.Count>0 then
         Sql:=Sql+'UPDATE cards SET extra_json=json_patch(extra_json,'+QuotedStr(Delta.AsJSON)+
@@ -11781,7 +11801,7 @@ begin
         ImportParentLinks(Row,CardId);
         ImportCardPeople(Row,CardId);
         ImportCardDecorations(Row,CardId);
-        ImportTaigaCard(Row,CardId);
+        ImportCardPlanning(Row,CardId);
         ImportCardVoting(Row,CardId);
         ImportCardFields(Row,CardId);
         ImportCardLabels(Row,CardId);

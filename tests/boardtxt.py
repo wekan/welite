@@ -354,6 +354,19 @@ def run(request,database,administrator,member,base):
     finally:
         with sqlite3.connect(database) as con:
             con.execute("DELETE FROM _wl_scrum_sprints WHERE id IN ('native-sprint','foreign-sprint')")
+    jira = dict(board=dict(name='Jira issue types'), issues=[
+        dict(key='TEST-1', fields=dict(summary='Imported bug', issuetype=dict(name='Bug')))])
+    query = urlencode(dict(token=administrator, source='jira'))
+    for issue_type, expected in [('Bug', 200), ('x' * 101, 400)]:
+        jira['issues'][0]['fields']['issuetype']['name'] = issue_type
+        status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(jira).encode())
+        assert status == expected, body
+        if status == 200:
+            imported = json.loads(body)['_id']
+            status, _, body = request('GET', '/api/boards/' + imported + '/export/jira?' +
+                                      urlencode(dict(token=administrator, fields='scrum')))
+            assert status == 200, body
+            assert json.loads(body)['issues'][0]['fields']['issuetype'] == {'name': 'Bug'}
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

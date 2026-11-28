@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Import Jira issue types into card Scrum metadata and preserve them on
+  re-export. Reject issue type names that exceed the Scrum text limit.
+
 - Include native SQLite Scrum sprints in Taiga exports when Scrum is selected.
   Preserve imported milestone slugs and scope the export to the current board.
 

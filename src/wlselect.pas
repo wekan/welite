@@ -458,7 +458,7 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
         end;
         Result.Delete('extra_json');
         if Extra is TJSONObject then
-          for FieldName in ['vote','poker','stickers','locations','parentIds','attachedCardIds',
+          for FieldName in ['vote','poker','stickers','locations','parentIds','attachedCardIds','scrum',
             'requesters','assigners','targetId_gantt','linkType_gantt','linkId_gantt'] do
           begin
             Field:=TJSONObject(Extra).Find(FieldName);
