@@ -9346,7 +9346,12 @@ begin
             RestorePermissions(RowBoard);
           end;
           Content := Content + '<td class="history-select">';
-          if (CanRestoreList and (Row.Get('entityType', '') = 'checklist') and
+          if (CanRestoreList and (Row.Get('entityType', '') = 'comment') and
+            (RowGroup = 'comments') and (RowField = 'text') and
+            (CanRestoreRule or (Length(T.Db.Query('SELECT 1 FROM card_comments WHERE id=' +
+              QuotedStr(Row.Get('entityId','')) + ' AND boardId=' + QuotedStr(Row.Get('boardId','')) +
+              ' AND userId=' + QuotedStr(S.UserId) + ';')) = 1))) or
+            (CanRestoreList and (Row.Get('entityType', '') = 'checklist') and
             (RowGroup = 'checklists') and
             ((RowField = 'title') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems'))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklistItem') and

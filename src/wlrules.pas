@@ -2915,8 +2915,8 @@ end;
 // where it is NOW, one they may edit: a writer's, or an assigned-only
 // writer's own card (canEditCardOrLinkedCard). The answer: 1 restored, 0
 // nothing to put back, -1 refused.
-function RestoreChecklistField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
-var Content, Value: TJSONData; BoardId, CardId, EntityId, EntityType, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
+function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
+var Content, Value: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
   Items: TWLRows; Before: TJSONObject;
 begin
   BoardId := Str(Row, 'boardId');
@@ -2924,6 +2924,7 @@ begin
   CardId := HistoryRowCard(Row);
   EntityId := Str(Row, 'entityId');
   EntityType := Str(Row, 'entityType');
+  Group := Str(Row, 'group');
   if (CardId = '') or (EntityId = '') or (Pos(#0, BoardId + CardId + EntityId) > 0) then Exit(0);
   Content := Row.Find('newContent');
   if not (Content is TJSONObject) then Content := Row.Find('previousContent');
@@ -2932,14 +2933,15 @@ begin
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
     ((Field = 'title') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems')) then TableName := 'checklists'
+  else if (EntityType = 'comment') and (Field = 'text') then TableName := 'card_comments'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');
   if Value = nil then Exit(0);
-  if Field = 'title' then
+  if (Field = 'title') or (Field = 'text') then
   begin
     if (Value.JSONType <> jtString) or (Trim(Value.AsString) = '') or (Pos(#0, Value.AsString) > 0) then Exit(0);
     NewValue := Q(Value.AsString);
-    CurrentValue := 'title';
+    CurrentValue := Field;
   end
   else
   begin
@@ -2951,26 +2953,28 @@ begin
     ' AND (boardId IS NULL OR boardId=' + Q(BoardId) + ')' +
     ' AND EXISTS(SELECT 1 FROM cards c WHERE c.id=' + TableName + '.cardId' +
     ' AND c.boardId=' + Q(BoardId) + ' AND c.deletedAt IS NULL)';
+  if (EntityType='comment') and not BoardCanAdmin(Db,UserId,BoardId) then
+    Scope := Scope + ' AND userId=' + Q(UserId);
   if EntityType = 'checklistItem' then
     Scope := Scope + ' AND EXISTS(SELECT 1 FROM checklists l WHERE l.cardId=checklist_items.cardId' +
       ' AND l.id=checklist_items.checklistId AND (l.boardId IS NULL OR l.boardId=' + Q(BoardId) + '))';
   Items := Db.Query('SELECT ' + CurrentValue + ' FROM ' + TableName + ' WHERE ' + Scope + ';');
   if Length(Items) <> 1 then Exit(0);
-  if Field = 'title' then OldValue := Q(Items[0][0])
+  if (Field = 'title') or (Field = 'text') then OldValue := Q(Items[0][0])
   else OldValue := IfThen(Items[0][0] = '1', '1', '0');
   Scope := Scope + ' AND ' + CurrentValue + '=' + OldValue;
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' +
-    Scope + ') THEN 1 ELSE json(''Checklist state changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
+    Scope + ') THEN 1 ELSE json(''Card entry changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
     NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     Exit(0);
   end;
-  if Field = 'title' then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
+  if (Field = 'title') or (Field = 'text') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
   else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
     try
-      RecordHistoryRow(Db, UserId, BoardId, EntityType, EntityId, 'checklists', 'restored',
+      RecordHistoryRow(Db, UserId, BoardId, EntityType, EntityId, Group, 'restored',
         Before, Content, Str(Row, '_id'), UserId, CardId);
     except
       // History never fails the restore it records.
@@ -3323,9 +3327,10 @@ begin
         Before := nil; After := nil;
         try
           if ((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and
-            (Str(Row, 'group') = 'checklists') then
+            (Str(Row, 'group') = 'checklists') or
+            ((Str(Row,'entityType')='comment') and (Str(Row,'group')='comments')) then
           begin
-            Done := RestoreChecklistField(T.Db, UserId, Row, Readable);
+            Done := RestoreChildField(T.Db, UserId, Row, Readable);
             if Done < 0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
             if Done = 0 then Inc(Skipped) else begin Inc(Restored); AnnounceToAll; end;
             Continue;

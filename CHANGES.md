@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
+- Restore recorded comment text from card History when the comment still
+  exists. The author or a board administrator can restore it.
+
 - The shared Chromium History suite passed all 23 cases in both applications.
   It covers card labels, members, assignees and archive state, checklist
   visibility, completion and titles, list WIP limits, and card, list and swimlane
