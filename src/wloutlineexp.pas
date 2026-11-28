@@ -18,6 +18,7 @@ function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
 function TickTickBoard(Board:TJSONObject):string;
+function ObsidianBoard(Board:TJSONObject):string;
 function NotionBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
@@ -169,6 +170,92 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function ObsidianBoard(Board:TJSONObject):string;
+var Lines,Body,Names:TStringList; Space:TRegExpr;
+  Lists,Cards,Labels,Ids,Items:TJSONArray;
+  Lane,Card,Limit,Item:TJSONObject;
+  I,J,K:Integer;
+  ListId,CardId,Title,Tag,Details,Line,Due,Start,Finished,Clock:string;
+  Done:Boolean;
+
+  function Stamp(const Key,Pattern:string):string;
+  var Value:TDateTime;
+  begin
+    Result:='';
+    if TryISO8601ToDate(Card.Get(Key,''),Value,True) then
+      Result:=FormatDateTime(Pattern,Value);
+  end;
+
+begin
+  Lines:=TStringList.Create; Body:=TStringList.Create; Names:=TStringList.Create;
+  Space:=TRegExpr.Create('('+WhiteSpace+')+');
+  try
+    Lines.LineBreak:=#10;
+    Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
+    Labels:=Board.Arrays['labels']; Items:=Board.Arrays['checklistItems'];
+    IndexNames(Names,Labels,'name');
+    Lines.Add('---'); Lines.Add(''); Lines.Add('kanban-plugin: board');
+    Lines.Add(''); Lines.Add('---'); Lines.Add('');
+    for I:=0 to Lists.Count-1 do
+    begin
+      Lane:=Lists.Objects[I];
+      if Lane.Get('archived',False) then Continue;
+      ListId:=Lane.Get('_id','');
+      Title:=Trim(Space.Replace(Lane.Get('title',''),' '));
+      Limit:=Lane.Get('wipLimit',TJSONObject(nil));
+      if (Limit<>nil) and Limit.Get('enabled',False) and (Limit.Get('value',0)>0) then
+        Title:=Title+' ('+IntToStr(Limit.Get('value',0))+')';
+      Lines.Add('## '+Title); Lines.Add('');
+      for J:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[J];
+        if Card.Get('archived',False) or (Card.Get('listId','')<>ListId) then Continue;
+        CardId:=Card.Get('_id','');
+        Title:=Trim(Space.Replace(Card.Get('title',''),' '));
+        if Title='' then Title:='Untitled';
+        Finished:=Stamp('endAt','yyyy-mm-dd');
+        Done:=Finished<>'';
+        Ids:=Card.Get('labelIds',TJSONArray(nil));
+        if Ids<>nil then
+          for K:=0 to Ids.Count-1 do
+          begin
+            Tag:=Trim(Names.Values[Ids.Strings[K]]);
+            if Tag='done' then Done:=True
+            else if Tag<>'' then Title:=Title+' #'+Space.Replace(Tag,'-');
+          end;
+        Due:=Stamp('dueAt','yyyy-mm-dd');
+        if Due<>'' then
+        begin
+          Title:=Title+' @{'+Due+'}';
+          Clock:=Stamp('dueAt','hh":"nn');
+          if Clock<>'00:00' then Title:=Title+' @@{'+Clock+'}';
+        end;
+        Start:=Stamp('startAt','yyyy-mm-dd');
+        if Start<>'' then Title:=Title+' 🛫 '+Start;
+        if Finished<>'' then Title:=Title+' ✅ '+Finished;
+        Lines.Add(IfThen(Done,'- [x] ','- [ ] ')+Title);
+        Details:=Card.Get('description','');
+        Body.Text:=Details;
+        for Line in Body do Lines.Add('    '+Line);
+        if Items<>nil then
+          for K:=0 to Items.Count-1 do
+          begin
+            Item:=Items.Objects[K];
+            if Item.Get('cardId','')=CardId then
+              Lines.Add(IfThen(Item.Get('isFinished',False),'    - [x] ','    - [ ] ')+
+                Trim(Space.Replace(Item.Get('title',''),' ')));
+          end;
+      end;
+      Lines.Add(''); Lines.Add(''); Lines.Add('');
+    end;
+    Lines.Add('%% kanban:settings'); Lines.Add('```');
+    Lines.Add('{"kanban-plugin":"board"}'); Lines.Add('```'); Lines.Add('%%');
+    Result:=Lines.Text;
+  finally
+    Space.Free; Names.Free; Body.Free; Lines.Free;
+  end;
 end;
 
 function NotionBoard(Board:TJSONObject):string;

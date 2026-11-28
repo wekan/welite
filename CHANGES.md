@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export boards as Obsidian Kanban Markdown, including lane limits, tags,
+  selected dates, descriptions and checklist entries. The shared Chromium
+  audit verifies the menu download and field selection.
+
 - Export boards as Notion database CSV with selected custom fields.
   Notion CSV import reads exported dates in month/day/year format. The
   shared Chromium audit verifies dates, checkbox values and field selection.
