@@ -8528,6 +8528,55 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   procedure AddLoss(const Path,Id,Why:string); forward;
 
+  function DestinationEstimateField(const SourceId:string):string;
+  var Fields:TJSONData; Field:TJSONObject; Matches:TWLRows; J,Count:Integer;
+    Name,Scope,ById,ByName,Condition:string;
+  begin
+    Result:='';
+    if SourceId='' then Exit;
+    Scope:=' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId='+
+      QuotedStr(BoardId)+' AND f.type=''number''';
+    ById:=Scope+' AND f.id='+QuotedStr(SourceId);
+    ByName:='';
+    Matches:=Db.Query('SELECT f.id'+ById);
+    if (Length(Matches)=0) and (FileData<>Transfer) then
+    begin
+      Fields:=FileData.Find('customFields');
+      if not (Fields is TJSONArray) then Exit;
+      Name:='';
+      for J:=0 to Fields.Count-1 do
+        if Fields.Items[J] is TJSONObject then
+        begin
+          Field:=TJSONObject(Fields.Items[J]);
+          if (Field.Get('_id','')=SourceId) and (Field.Get('type','')='number') then
+          begin
+            Name:=Trim(Field.Get('name',''));
+            Break;
+          end;
+        end;
+      if Name='' then Exit;
+      Count:=0;
+      for J:=0 to Fields.Count-1 do
+        if Fields.Items[J] is TJSONObject then
+        begin
+          Field:=TJSONObject(Fields.Items[J]);
+          if (Field.Get('type','')='number') and (Trim(Field.Get('name',''))=Name) then Inc(Count);
+        end;
+      if Count<>1 then Exit;
+      ByName:=Scope+' AND trim(f.name)='+QuotedStr(Name);
+      Matches:=Db.Query('SELECT f.id'+ByName+' LIMIT 2');
+    end;
+    if Length(Matches)<>1 then Exit;
+    Result:=Matches[0][0];
+    if not DryRun then
+    begin
+      Condition:='EXISTS(SELECT 1'+ById+')';
+      if ByName<>'' then Condition:='NOT EXISTS(SELECT 1'+ById+') AND (SELECT count(*)'+ByName+
+        ')=1 AND EXISTS(SELECT 1'+ByName+' AND f.id='+QuotedStr(Result)+')';
+      ListGuards.Add('SELECT CASE WHEN '+Condition+' THEN 1 ELSE json(''Scrum estimate field changed'') END;');
+    end;
+  end;
+
   function ImportSnapshot(Source:TJSONObject; const Path:string):TJSONObject;
   var Items,SourceLists:TJSONData; RowsForList:TWLRows; Entry,NewEntry,SourceList:TJSONObject;
     Cards:TJSONArray; CardId,ListId,TargetCard,TargetList,Title,Field,ListScope,IdLookup,ListLookup,ListGuard:string;
@@ -8541,13 +8590,12 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     if not (Items is TJSONArray) or (Items.Count>10000) then raise EConvertError.Create('Invalid Scrum snapshot cards');
     Result:=TJSONObject.Create(['at',DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp)]);
     try
-      for Field in ['unit','estimateSource','completionPolicy','workingDays','estimateCustomFieldId','partial'] do
+      for Field in ['unit','estimateSource','completionPolicy','workingDays','partial'] do
         if Source.Find(Field)<>nil then Result.Add(Field,Source.Find(Field).Clone);
-      Field:=Source.Get('estimateCustomFieldId','');
-      if (Source.Get('estimateSource','')='customField') and ((Field='') or
-        (Length(Db.Query('SELECT 1 FROM custom_field_boards WHERE boardId='+QuotedStr(BoardId)+
-        ' AND customFieldId='+QuotedStr(Field)))<>1)) then
+      Field:=DestinationEstimateField(Source.Get('estimateCustomFieldId',''));
+      if (Source.Get('estimateSource','')='customField') and (Field='') then
         raise EConvertError.Create('The snapshot estimate field is unavailable');
+      if Field<>'' then Result.Add('estimateCustomFieldId',Field);
       Cards:=TJSONArray.Create;
       Result.Add('cards',Cards);
       Missing:=0; Total:=0;
@@ -8808,9 +8856,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         Seen.Add(ObservationKey);
         if SprintActions.Get(SprintId,-1)<>Ord(smaCreate) then Continue;
         FieldId:=Snap.Get('estimateCustomFieldId','');
-        if (FieldId<>'') and (Snap.Get('estimateSource','')='customField') and
-          (Length(Db.Query('SELECT 1 FROM custom_field_boards WHERE boardId='+QuotedStr(BoardId)+
-            ' AND customFieldId='+QuotedStr(FieldId)))=0) then
+        if (Snap.Get('estimateSource','')='customField') and (DestinationEstimateField(FieldId)='') then
         begin
           if Summary.Arrays['losses'].Count<10000 then
             Summary.Arrays['losses'].Add(TJSONObject.Create(['path','dailyObservations.'+SprintId+'.'+Day,
