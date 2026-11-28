@@ -14,8 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   record their changes in card History. Shared Chromium coverage checks
   both directions on older checklists with neither setting stored.
 
-- Share Chromium coverage for recording, displaying and restoring a REST
-  list WIP limit through list History.
+- Share Chromium coverage for recording, displaying and restoring list
+  WIP limits changed through REST or the board methods.
 
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.

@@ -273,7 +273,7 @@ Next, after this goal:
   completion and time tracking, card archive restoration,
   checklist visibility edits and restoration from card History, checklist and item
   title history and item completion history from HTML5 and REST edits, and
-  REST list WIP limit summaries and restoration.
+  list WIP limit summaries and restoration from REST and board methods.
   An assigned-only member: the attachment API, the file routes, the
   document search, History and the board follow WeKan's rules for them.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
