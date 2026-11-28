@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify REST list-scoped exports against shared storage, including empty
+  results for a list ID absent from the board.
+
 - Set the Scrum estimate source to the imported custom field on new Jira
   boards. Save the destination field ID and the selected estimate unit.
   Shared HTTP coverage checks the stored Mongo document, numeric zero on

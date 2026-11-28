@@ -628,7 +628,17 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 print('PASS: Jira estimates survive shared import and export with remapped Scrum settings')
 
                 export_path='/api/boards/b/export'
-                assert request('GET',export_path+'?listId=l',token=token)[0]==400
+                status, _, body = request('GET', export_path + '?listId=l', token=token)
+                assert status == 200, (status, body)
+                scoped = json.loads(body)
+                assert [row['_id'] for row in scoped['lists']] == ['l']
+                assert card['_id'] in {row['_id'] for row in scoped['cards']}
+                assert all(row['listId'] == 'l' for row in scoped['cards'])
+                status, _, body = request('GET', export_path + '?listId=missing-list', token=token)
+                assert status == 200, (status, body)
+                scoped = json.loads(body)
+                assert scoped['lists'] == scoped['cards'] == []
+                print('PASS: REST board export scopes lists and cards to the selected list')
                 for collection in ['rules','triggers','actions']:
                     client.command({'create':collection})
                 client.command({'insert':'rules','documents':[
