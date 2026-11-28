@@ -8473,7 +8473,7 @@ end;
 
 function PreviewScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
-  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions:TJSONObject;
+  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
@@ -8485,6 +8485,19 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
     Body:=TJSONObject.Create(['error',Error,'reason',Reason]);
     try Answer:=Body.AsJSON; finally Body.Free; end;
     Result:=Code;
+  end;
+
+  procedure AddLoss(const Path,Id,Why:string);
+  begin
+    if Summary.Arrays['losses'].Count<10000 then
+      Summary.Arrays['losses'].Add(TJSONObject.Create(['path',Path,'sourceId',Id,'reason',Why]))
+    else Summary.Booleans['truncated']:=True;
+  end;
+
+  function ReferenceLoss(Actions:TJSONObject; const Id:string):string;
+  begin
+    if Actions.Get(Id,-1)=Ord(smaSkip) then Result:='record-ambiguous'
+    else Result:='record-not-imported';
   end;
 
   function PreviewObservations(Entries:TJSONArray):string;
@@ -8544,14 +8557,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
     Entry,Meta,Target,Before:TJSONObject; V,Old,SourceRows:TJSONData;
     QueryRows:TWLRows; QueryRow:TWLRow; J,Updated,Unchanged,Unmatched:Integer;
     CardId,Field,Reason,Ref,Previous:string; Changed:Boolean;
-    Past,Releases,OldReleases:TJSONArray;
-
-    procedure AddLoss(const Path,Id,Why:string);
-    begin
-      if Summary.Arrays['losses'].Count<10000 then
-        Summary.Arrays['losses'].Add(TJSONObject.Create(['path',Path,'sourceId',Id,'reason',Why]))
-      else Summary.Booleans['truncated']:=True;
-    end;
+    Past,Releases,OldReleases,SourceReleases:TJSONArray; K:Integer;
 
     procedure AddUnique(Items:TJSONArray; const Id:string);
     var K:Integer;
@@ -8622,6 +8628,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
         if V is TJSONObject then Before:=TJSONObject(V) else Before:=TJSONObject.Create;
         Meta:=Entries.Objects[J].Objects['scrum'];
         Past:=TJSONArray.Create; Releases:=TJSONArray.Create; OldReleases:=TJSONArray.Create;
+        SourceReleases:=TJSONArray.Create;
         try
           Changed:=False;
           for Field in ['issueType','acceptanceCriteria','backlogRank'] do
@@ -8637,7 +8644,12 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
           begin
             Previous:=Before.Get('sprintId','');
             Ref:='';
-            if V is TJSONString then Ref:=SprintMap.Get(V.AsString,'');
+            if V is TJSONString then
+            begin
+              Ref:=SprintMap.Get(V.AsString,'');
+              if (Ref='') and (V.AsString<>'') then
+                AddLoss('cards.'+CardId+'.scrum.sprintId',V.AsString,ReferenceLoss(SprintActions,V.AsString));
+            end;
             if (Ref<>Previous) and ((Ref<>'') or (V.JSONType=jtNull)) then
               if (Ref<>'') and (SprintStates.Get(Ref,'')<>'planned') and (SprintStates.Get(Ref,'')<>'active') then
                 AddLoss('cards.'+CardId+'.scrum.sprintId',Ref,'sprint-finished')
@@ -8652,13 +8664,21 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
           begin
             AddUnique(OldReleases,Before.Get('releaseId',''));
             AddReferences(OldReleases,Before.Find('releaseIds'),nil);
-            AddUnique(Releases,ReleaseMap.Get(Meta.Get('releaseId',''),''));
-            AddReferences(Releases,Meta.Find('releaseIds'),ReleaseMap);
-            if Releases.AsJSON<>OldReleases.AsJSON then Changed:=True;
+            AddUnique(SourceReleases,Meta.Get('releaseId',''));
+            AddReferences(SourceReleases,Meta.Find('releaseIds'),nil);
+            for K:=0 to SourceReleases.Count-1 do
+            begin
+              Ref:=SourceReleases.Strings[K];
+              Reason:=ReleaseMap.Get(Ref,'');
+              if Reason='' then AddLoss('cards.'+CardId+'.scrum.releaseIds',Ref,ReferenceLoss(ReleaseActions,Ref))
+              else AddUnique(Releases,Reason);
+            end;
+            if ((Releases.Count>0) or (SourceReleases.Count=0)) and
+              (Releases.AsJSON<>OldReleases.AsJSON) then Changed:=True;
           end;
           if Changed then Inc(Updated) else Inc(Unchanged);
         finally
-          OldReleases.Free; Releases.Free; Past.Free;
+          SourceReleases.Free; OldReleases.Free; Releases.Free; Past.Free;
           if Before<>Target.Find('scrum') then Before.Free;
         end;
       end;
@@ -8705,7 +8725,7 @@ begin
   Summary:=TJSONObject.Create(['dryRun',True,'changed',False,'dailyObservations',0,'truncated',False]);
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
-  SprintActions:=TJSONObject.Create;
+  SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create;
   try
     Ids.Sorted:=True;
     Ids.CaseSensitive:=True;
@@ -8762,7 +8782,10 @@ begin
           for I:=0 to High(Decisions) do
           begin
             Decision:=Decisions[I];
-            if Kind='sprints' then SprintActions.Add(Incoming.Objects[I].Get('_id',''),Ord(Decision.Action));
+            Key:=Incoming.Objects[I].Get('_id','');
+            if Kind='sprints' then SprintActions.Add(Key,Ord(Decision.Action))
+            else ReleaseActions.Add(Key,Ord(Decision.Action));
+            if Decision.Action=smaSkip then AddLoss(Kind+'.'+Key,Key,'record-ambiguous');
             if Decision.Action=smaSkip then Continue;
             TargetId:=Decision.TargetId;
             if TargetId='' then TargetId:=NewId;
@@ -8805,7 +8828,7 @@ begin
       except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
