@@ -461,6 +461,22 @@ def run(request,database,administrator,member,base):
     dump = json.loads(body)
     assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
     assert next(row for row in dump['user_stories'] if row['subject'] == 'Last')['milestone'] == 'Active, sprint'
+    ranked['names']['customfield_10023'] = 'Epic Link'
+    ranked['issues'][0]['fields']['customfield_10023'] = 'RANK-1'
+    ranked['issues'][1]['id'] = 'numeric-source-id'
+    ranked['issues'][2]['fields']['customfield_10023'] = 'RANK-99'
+    ranked['issues'][3]['fields']['customfield_10023'] = 'RANK-3'
+    status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(ranked).encode())
+    assert status == 200, body
+    reply = json.loads(body)
+    with sqlite3.connect(database) as con:
+        report, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?',
+                              (reply['_id'],)).fetchone()
+        assert 'RANK-99' in report and 'circular Jira epic link' in report
+        cards = {title: (identity, parent) for identity, title, parent in
+                 con.execute('SELECT id,title,parentId FROM cards WHERE boardId=?', (reply['_id'],))}
+    assert cards['Last'][1] == cards['First'][0]
+    assert not cards['Second'][1] and not cards['Unranked'][1]
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

@@ -5715,13 +5715,13 @@ begin
 end;
 
 function JiraImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup:TJSONObject;
+var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen:Boolean;
   Ranked,Losses:TStringList;
-  RankId,SprintId:string;
+  RankId,SprintId,EpicFieldId:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -5872,6 +5872,7 @@ begin
   Names:=Obj(Source,'names');
   RankId:=PlanningFieldId('com.pyxis.greenhopper.jira:gh-lexo-rank','Rank');
   SprintId:=PlanningFieldId('com.pyxis.greenhopper.jira:gh-sprint','Sprint');
+  EpicFieldId:=PlanningFieldId('com.pyxis.greenhopper.jira:gh-epic-link','Epic Link');
   if Source is TJSONObject then Issues:=TJSONObject(Source).Find('issues');
   if not (Issues is TJSONArray) then raise EConvertError.Create('Invalid Jira issue export');
   EstimateId:=''; EstimateUnit:='points'; EstimateSeen:=False;
@@ -5926,6 +5927,8 @@ begin
     Sprints:=TJSONArray.Create; Board.Add('jiraSprints',Sprints);
     ReleaseLookup:=TJSONObject.Create;
     SprintLookup:=TJSONObject.Create;
+    IssueKeys:=TJSONObject.Create;
+    CardIds:=TJSONObject.Create;
     Losses:=TStringList.Create;
     Ranked:=TStringList.Create;
     try
@@ -5977,6 +5980,14 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      if EpicFieldId<>'' then
+      begin
+        Key:=Issue.Get('key','');
+        if (Key<>'') and (IssueKeys.Find(Key)<>nil) then raise EConvertError.Create('Duplicate Jira issue key');
+        if Key<>'' then IssueKeys.Add(Key,Id);
+        if CardIds.Find(Id)<>nil then raise EConvertError.Create('Duplicate Jira issue ID');
+        CardIds.Add(Id,I);
+      end;
       if SprintId<>'' then
         ReadCardSprint(Card,JiraFields.Find(SprintId),'/issues/'+IntToStr(I)+'/'+SprintId);
       if RankId<>'' then
@@ -6097,6 +6108,31 @@ begin
         end;
       end;
     end;
+    if EpicFieldId<>'' then
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        Part:=Obj(Issues.Items[I],'fields');
+        Value:=Part.Find(EpicFieldId);
+        if not (Value is TJSONString) or (Value.AsString='') then Continue;
+        Key:=Value.AsString;
+        Name:=IssueKeys.Get(Key,'');
+        if Name='' then
+        begin
+          Losses.Add('/issues/'+IntToStr(I)+'/'+EpicFieldId+': epic "'+Key+'" is not part of this import');
+          Continue;
+        end;
+        Id:=Card.Get('_id','');
+        Text:=Name;
+        while (Text<>'') and (Text<>Id) do
+          Text:=Cards.Objects[CardIds.Integers[Text]].Get('parentId','');
+        if Text=Id then
+        begin
+          Losses.Add('/issues/'+IntToStr(I)+'/'+EpicFieldId+': circular Jira epic link skipped');
+          Continue;
+        end;
+        Card.Add('parentId',Name);
+      end;
     Ranked.CustomSort(@CompareJiraBacklog);
     for I:=0 to Ranked.Count-1 do
       TJSONObject(Ranked.Objects[I]).Add('jiraBacklogRank',I+1);
@@ -6105,7 +6141,9 @@ begin
     if Title='' then Title:='Jira issues';
     Board.Add('title',Title);
     if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
-    finally Ranked.Free; Losses.Free; SprintLookup.Free; ReleaseLookup.Free; end;
+    finally
+      Ranked.Free; Losses.Free; CardIds.Free; IssueKeys.Free; SprintLookup.Free; ReleaseLookup.Free;
+    end;
   except Result.Free; raise; end;
 end;
 

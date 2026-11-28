@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Resolve Jira epic links to imported parent cards by issue key, even when
+  the Jira file also supplies internal issue IDs. Report missing epics and
+  circular links in the import recovery report.
+
 - Import future and active Jira sprints as planned Scrum sprints from
   object and legacy string records. Preserve sprint IDs as provenance,
   restore card links, and report active or closed sprints that lack snapshots.
