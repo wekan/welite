@@ -33,11 +33,21 @@ begin
   if DateText<>'' then ToRow.Add(ToKey,DateText);
 end;
 
+function CompareExportJiraRank(List:TStringList; Left,Right:Integer):Integer;
+var LeftRank,RightRank:Double;
+begin
+  LeftRank:=TJSONObject(List.Objects[Left]).Objects['scrum'].Floats['backlogRank'];
+  RightRank:=TJSONObject(List.Objects[Right]).Objects['scrum'].Floats['backlogRank'];
+  if LeftRank<RightRank then Exit(-1);
+  if LeftRank>RightRank then Exit(1);
+  Result:=StrToInt(List[Left])-StrToInt(List[Right]);
+end;
+
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
-var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema:TJSONObject;
+var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
-  EstimateId,EstimateKey,EstimateUnit,SprintKey:string;
+  EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
   I,J,EstimateMappings,NextField:Integer;
   InvalidEstimateMapping:Boolean;
   TimeFieldCounts:array[0..1] of Integer;
@@ -166,6 +176,37 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     finally Used.Free; end;
   end;
 
+  procedure IndexRanks;
+  const Digits='0123456789abcdefghijklmnopqrstuvwxyz';
+  var Ranked:TStringList; Meta,Item:TJSONObject; Rank:TJSONData; K,N,Position:Integer; Token:string;
+  begin
+    Ranked:=TStringList.Create;
+    try
+      for K:=0 to Cards.Count-1 do
+      begin
+        Item:=Cards.Objects[K];
+        if Item.Get('archived',False) then Continue;
+        Meta:=Item.Get('scrum',TJSONObject(nil));
+        if Meta=nil then Continue;
+        Rank:=Meta.Find('backlogRank');
+        if (Rank is TJSONNumber) and (Rank.AsFloat>=0) and (Rank.AsFloat<=1e12) then
+          Ranked.AddObject(IntToStr(K),Item);
+      end;
+      Ranked.CustomSort(@CompareExportJiraRank);
+      for K:=0 to Ranked.Count-1 do
+      begin
+        N:=K+1;
+        Token:='000000';
+        for Position:=Length(Token) downto 1 do
+        begin
+          Token[Position]:=Digits[1+N mod 36];
+          N:=N div 36;
+        end;
+        Ranks.Add(TJSONObject(Ranked.Objects[K]).Get('_id',''),'0|'+Token+':');
+      end;
+    finally Ranked.Free; end;
+  end;
+
   procedure AddCustomFields;
   var Assigned,Choices:TJSONArray; Assignment,Definition,Settings:TJSONObject;
     Data,Estimate:TJSONData; K,N,EstimateCount,TimeIndex:Integer;
@@ -289,6 +330,17 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
       Assigned.Add(Sprint.Clone);
       Fields.Add(SprintKey,Assigned);
     end;
+    Key:=Ranks.Get(Card.Get('_id',''),'');
+    if Key<>'' then
+    begin
+      if RankKey='' then
+      begin
+        RankKey:=NextCustomField;
+        FieldNames.Add(RankKey,'Rank');
+        Schema.Add(RankKey,TJSONObject.Create(['type','string','custom','com.pyxis.greenhopper.jira:gh-lexo-rank']));
+      end;
+      Fields.Add(RankKey,Key);
+    end;
     Name:=Meta.Get('issueType','');
     if Name<>'' then Fields.Add('issuetype',TJSONObject.Create(['name',Name]));
     Versions:=TJSONArray.Create;
@@ -306,7 +358,7 @@ begin
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
   Categories:=TJSONObject.Create; Releases:=TJSONObject.Create; DisplayNames:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
-  Sprints:=TJSONObject.Create;
+  Sprints:=TJSONObject.Create; Ranks:=TJSONObject.Create;
   Schema:=TJSONObject.Create; Output.Add('schema',Schema);
   FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
   EstimateMappings:=0;
@@ -362,6 +414,7 @@ begin
     end
     else EstimateKey:='';
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
+    if IncludeScrum then IndexRanks;
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
@@ -449,7 +502,7 @@ begin
     if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
   finally
-    Sprints.Free; DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
+    Ranks.Free; Sprints.Free; DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;
 

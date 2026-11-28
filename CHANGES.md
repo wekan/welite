@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export ranked cards with Jira Rank values when Scrum is selected, preserving
+  relative backlog order and leaving unranked cards without a rank.
+
 - Preserve Jira issue links through import and export. Blocking, duplicate
   and fixing links retain their direction. Import reports links to missing
   issues, and the Dependencies export selection includes links between
