@@ -34,7 +34,7 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople:Boolean):string;
-var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking:TJSONObject;
+var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   I,J:Integer;
@@ -57,14 +57,72 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking:TJSONObject
     end;
   end;
 
+  procedure AddCustomFields;
+  var Assigned,Choices:TJSONArray; Assignment,Definition,Settings:TJSONObject;
+    Data:TJSONData; K,N:Integer; Name,ExportKey,Text:string;
+
+    function OptionName(const Id:string):string;
+    var Choice:Integer;
+    begin
+      Result:=Id;
+      if Choices<>nil then for Choice:=0 to Choices.Count-1 do
+        if Choices.Objects[Choice].Get('_id','')=Id then
+          Exit(Choices.Objects[Choice].Get('name',Id));
+    end;
+
+  begin
+    Assigned:=Card.Get('customFields',TJSONArray(nil));
+    if Assigned=nil then Exit;
+    for K:=0 to Assigned.Count-1 do
+    begin
+      Assignment:=Assigned.Objects[K];
+      Definition:=Definitions.Get(Assignment.Get('_id',''),TJSONObject(nil));
+      Data:=Assignment.Find('value');
+      if (Definition=nil) or (Data=nil) or (Data.JSONType in [jtNull,jtObject]) then Continue;
+      Name:=Definition.Get('name','');
+      if Name='' then Continue;
+      ExportKey:=FieldKeys.Get(Name,'');
+      if ExportKey='' then
+      begin
+        ExportKey:='customfield_'+IntToStr(90001+FieldKeys.Count);
+        FieldKeys.Add(Name,ExportKey);
+        FieldNames.Add(ExportKey,Name);
+      end;
+      Fields.Delete(ExportKey);
+      Settings:=Definition.Get('settings',TJSONObject(nil));
+      Choices:=nil;
+      if Settings<>nil then Choices:=Settings.Get('dropdownItems',TJSONArray(nil));
+      if Data is TJSONArray then
+      begin
+        Text:='';
+        for N:=0 to Data.Count-1 do
+        begin
+          if N>0 then Text:=Text+', ';
+          Text:=Text+OptionName(Data.Items[N].AsString);
+        end;
+        Fields.Add(ExportKey,Text);
+      end
+      else if (Data is TJSONString) and (Choices<>nil) then Fields.Add(ExportKey,OptionName(Data.AsString))
+      else Fields.Add(ExportKey,Data.Clone);
+    end;
+  end;
+
 begin
   Issues:=TJSONArray.Create;
   Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),'issues',Issues]);
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
+  Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
+  FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
   try
     IndexNames(Board.Arrays['lists'],'title',Lists);
     if IncludePeople then IndexNames(Board.Arrays['users'],'username',People);
     IndexNames(Board.Get('labels',TJSONArray(nil)),'name',Labels);
+    Values:=Board.Arrays['customFields'];
+    for I:=0 to Values.Count-1 do
+    begin
+      Row:=Values.Objects[I];
+      Definitions.Add(Row.Get('_id',''),Row.Clone);
+    end;
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
     for I:=0 to Cards.Count-1 do
     begin
@@ -149,10 +207,12 @@ begin
         Replies.Add(Comment);
       end;
       if Replies.Count=0 then Fields.Delete('comment');
+      AddCustomFields;
     end;
+    if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
   finally
-    Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
+    FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;
 

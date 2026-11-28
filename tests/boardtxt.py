@@ -164,6 +164,17 @@ def run(request,database,administrator,member,base):
             else:
                 assert not {'parentId', 'parentIds'}.intersection(child)
                 assert document['subtaskItems'] == []
+    for fields in ('custom-fields', 'description'):
+        options = urlencode(dict(token=administrator, fields=fields))
+        status, _, result = request('GET', '/api/boards/boardtxt/export/jira?' + options)
+        assert status == 200, result
+        issue = json.loads(result)
+        if fields == 'custom-fields':
+            key, = [key for key, name in issue['names'].items() if name == 'Port field']
+            card = next(row['fields'] for row in issue['issues'] if row['fields']['summary'] == 'Hidden until expanded')
+            assert card[key] == 'Pier'
+        else:
+            assert 'names' not in issue
     with sqlite3.connect(database) as con:
         con.execute("DELETE FROM board_members WHERE boardId='boardtxt' AND userId=?", (author,))
         con.execute("DELETE FROM checklist_items WHERE id='txtitem'")
