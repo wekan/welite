@@ -116,6 +116,7 @@ function WKSafeLeaf(const Value: string): Boolean;
 // Where an attachment's bytes are, strictly inside <files>/attachments.
 // Returns '' with Reason 'storage' (not on the filesystem) or 'missing'.
 function WKAttachmentFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
+function WKAvatarFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
 // Regular, non-symlink files directly inside a folder: count and bytes.
 procedure WKFolderBytes(const Dir: string; out Count: Integer; out Bytes: Int64);
 function WKFileBytes(const FileName: string): Int64;
@@ -756,7 +757,7 @@ end;
 
 { ---------------------------------------------------------------- attachments }
 
-function WKAttachmentFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
+function WKStoredFile(const Site: TWKSite; Doc: TJSONObject; const Folder: string; out Reason: string): string;
 var Dir, Id, Name, Ext, Storage, Recorded, Leaf, Candidate: string; Leaves: TStringList;
   Search: TSearchRec; Size: Int64; I: Integer;
   procedure Add(const Value: string);
@@ -776,7 +777,7 @@ begin
   // fileStoreStrategy.js: 'fs' is the filesystem; gridfs, s3 and the cloud
   // strategies keep the bytes in the database or object storage.
   if (Storage <> '') and (Storage <> 'fs') then begin Reason := 'storage'; Exit; end;
-  Dir := IncludeTrailingPathDelimiter(Site.FilesDir) + 'attachments';
+  Dir := IncludeTrailingPathDelimiter(Site.FilesDir) + Folder;
   if not PlainDir(Dir) then Exit;
   Dir := IncludeTrailingPathDelimiter(Dir);
   Id := WKStr(Doc, '_id'); Name := WKStr(Doc, 'name'); Ext := WKStr(Doc, 'extension');
@@ -807,6 +808,16 @@ begin
       if Inside(Dir, Candidate) and PlainFile(Candidate, Size) then Exit(Candidate);
     end;
   finally Leaves.Free; end;
+end;
+
+function WKAttachmentFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
+begin
+  Result := WKStoredFile(Site, Doc, 'attachments', Reason);
+end;
+
+function WKAvatarFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
+begin
+  Result := WKStoredFile(Site, Doc, 'avatars', Reason);
 end;
 
 end.

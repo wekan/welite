@@ -254,6 +254,18 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         def file(fid, card='c1', **extra):
             return request('GET', '/wekan/file?' + urlencode(dict(root='0', domain='one.example', board='b1', card=card,
                                                                  file=fid, sessionId=admin, **extra)))
+        avatar_url = '/wekan/avatars?' + urlencode(dict(root='0', domain='one.example', sessionId=admin))
+        status, headers, raw = request('GET', avatar_url)
+        assert status == 200 and b'photo.png' in raw and b'avatar=a2' in raw
+        assert b'avatar=a1' not in raw and b'avatar=a5' not in raw
+        status, headers, raw = request('GET', avatar_url + '&avatar=a2')
+        assert status == 200 and raw == wkfix.PNG and headers['Content-Disposition'].startswith('attachment;')
+        for avatar in ('a1', 'a5', '../a2'):
+            status, _, raw = request('GET', avatar_url + '&' + urlencode(dict(avatar=avatar)))
+            assert status == 404 and b'SECRET' not in raw and raw != wkfix.TEXT
+        status, _, raw = request('GET', '/wekan/avatars?root=0&domain=one.example&avatar=a2&sessionId=' + local,
+                                 host='localhost')
+        assert status in (401, 403) and raw != wkfix.PNG
         status, headers, raw = file('a1')
         assert status == 200 and raw == wkfix.TEXT, (status, raw)
         assert headers['Content-Disposition'].startswith('attachment;') and headers['Content-Type'] == 'application/octet-stream'

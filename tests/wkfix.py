@@ -127,6 +127,11 @@ def one_documents():
         'card_comments': [
             {'_id': 'm1', 'cardId': 'c1', 'boardId': 'b1', 'userId': 'u2', 'text': 'Looks <i>good</i>', 'createdAt': DateMs(T0 + 3600000)},
         ],
+        'avatars': [
+            attachment('a2', 'photo.png', 'png', 'image/png', len(PNG), '', '', '/old/avatars/a2-original-photo.png'),
+            attachment('a5', 'link.txt', 'txt', 'text/plain', 7, '', '', '/old/avatars/a5.txt'),
+            attachment('a1', 'notes.txt', 'txt', 'text/plain', len(TEXT), '', '', '/old/avatars/a1.txt'),
+        ],
         'attachments': [
             # Current naming: <storagePath>/<fileId><extensionWithDot>, recorded at the server's own path.
             attachment('a1', 'notes.txt', 'txt', 'text/plain', len(TEXT), 'b1', 'c1', '/data/files/attachments/a1.txt'),
@@ -212,6 +217,11 @@ def write_from_dump(name, dbdir):
     dbdir.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(dbdir / 'wekan.sqlite') as con:
         con.executescript((DUMPS / (name + '.sql')).read_text())
+        if name == 'one':
+            table, metadata = con.execute("SELECT table_name, settings FROM _ferretdb_collections WHERE name='attachments'").fetchone()
+            con.execute("INSERT INTO _ferretdb_collections VALUES ('avatars','test_avatars',?)", (metadata,))
+            con.execute("CREATE TABLE test_avatars (_ferretdb_sjson BLOB NOT NULL) STRICT")
+            con.execute(f'INSERT INTO test_avatars SELECT _ferretdb_sjson FROM "{table}"')
     con.close()
 
 
@@ -228,6 +238,8 @@ def write_files(files, name):
     outside = files.parent / 'secret.txt'
     outside.write_bytes(b'SECRET!')
     os.symlink(outside, attach / 'a5.txt')
+    (files / 'avatars' / 'a2-original-photo.png').write_bytes(PNG)
+    os.symlink(outside, files / 'avatars' / 'a5.txt')
 
 
 def make(base, name, ferret=None, keep_running=False):

@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- List and download filesystem avatars from the read-only WeKan data browser.
+  Files stay scoped to the selected tenant's avatar directory and the view
+  requires Global Admin access. Linked and CLI SQLite checks pass against
+  live and stopped FerretDB databases and the offline fixtures.
+
 - Keep distinct Jira dependency types between the same cards through import
   and re-export, while merging mirrored copies of the same dependency.
 

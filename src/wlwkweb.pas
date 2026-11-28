@@ -27,6 +27,7 @@ procedure WeKanBoardsEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanBoardEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanCardEndpoint(aRequest: TRequest; aResponse: TResponse);
 procedure WeKanFileEndpoint(aRequest: TRequest; aResponse: TResponse);
+procedure WeKanAvatarsEndpoint(aRequest: TRequest; aResponse: TResponse);
 
 implementation
 
@@ -261,6 +262,7 @@ begin
       Grouped(Db, 'attachments', 'meta.boardId', WKNotDeleted, SizeExpr, Files);
       Body := Crumbs(P, [HtmlEncode(SiteName(Site))]) + '<h1>' + HtmlEncode(SiteName(Site)) + ' &mdash; ' +
         W(P, 'boards', 'Boards') + '</h1>';
+      Body := Body + '<p>' + Link(P, '/wekan/avatars', SiteQuery(Site, DbName), P.Words.Text('avatars', 'Avatars')) + '</p>';
       Names := WKDatabases(Site);
       if Length(Names) > 1 then
       begin
@@ -865,6 +867,62 @@ begin
     end;
   finally
     Files.Free; Cards.Free; Data.Free; P.Words.Free;
+  end;
+end;
+
+procedure WeKanAvatarsEndpoint(aRequest: TRequest; aResponse: TResponse);
+var P: TPage; Site: TWKSite; Db: TWKDb; Docs: TJSONArray; Doc: TJSONObject;
+  DbName, AvatarId, Id, Name, Found, Reason, Query, Body: string; I: Integer;
+begin
+  if not Start(aRequest, aResponse, P) then Exit;
+  if not OpenSite(aRequest, P, Site, DbName, Db) then
+  begin
+    Send(aResponse, P, 'WeKan', Crumbs(P, []) + NoDatabase(P), 404);
+    Exit;
+  end;
+  Docs := nil;
+  try
+    AvatarId := Param(aRequest, 'avatar');
+    if AvatarId <> '' then
+    begin
+      Found := '';
+      if WKValidId(AvatarId) then
+      begin
+        Docs := Db.Docs('avatars', WKField('_id') + '=' + WKLit(AvatarId) + ' AND ' + WKNotDeleted);
+        if Docs.Count = 1 then Found := WKAvatarFile(Site, Docs.Objects[0], Reason);
+      end;
+      if Found = '' then
+      begin
+        Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
+        Exit;
+      end;
+      FreeAndNil(P.Words);
+      if not SendStoredDownload(aResponse, Found, WKStr(Docs.Objects[0], 'name'), '') then
+      begin
+        aResponse.Code := 404; aResponse.Content := ''; aResponse.SendContent;
+      end;
+      Exit;
+    end;
+    Docs := Db.Docs('avatars', WKNotDeleted);
+    Query := SiteQuery(Site, DbName);
+    Body := Crumbs(P, [Link(P, '/wekan/boards', Query, SiteName(Site))]) +
+      '<h1>' + W(P, 'avatars', 'Avatars') + '</h1><ul>';
+    for I := 0 to Docs.Count - 1 do
+    begin
+      Doc := Docs.Objects[I];
+      Id := WKStr(Doc, '_id');
+      if not WKValidId(Id) then Continue;
+      Name := WKStr(Doc, 'name');
+      if Name = '' then Name := Id;
+      Body := Body + '<li>' + HtmlEncode(Name);
+      if WKAvatarFile(Site, Doc, Reason) <> '' then
+        Body := Body + ' ' + Link(P, '/wekan/avatars', Query + '&avatar=' + HTTPEncode(Id), P.Words.Text('download', 'Download'));
+      Body := Body + '</li>';
+    end;
+    if Docs.Count = 0 then Body := Body + '<li>' + W(P, 'no-results', 'No results') + '</li>';
+    Send(aResponse, P, P.Words.Text('avatars', 'Avatars'), Body + '</ul>');
+  finally
+    Docs.Free; Db.Free; FreeAndNil(P.Words);
   end;
 end;
 
