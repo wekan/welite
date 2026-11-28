@@ -222,10 +222,18 @@ end;
 // The SQL that sets Fields (plain JSON values) on the document Id, keeping its
 // other fields and their types.
 function UpdateDocSql(Db: TWLDb; const Collection, Id: string; Fields: TJSONObject; const Hints: string): string;
-var Raw, Tbl, Previous: string; R: TWLRows; Plain: TJSONObject; i: Integer;
+var Raw, Tbl, Previous, Column, Scope, Literal: string; R: TWLRows; Plain: TJSONObject; i: Integer;
 begin
-  if not CollectionTable(Db, Collection, Raw, Tbl) then raise Exception.Create('No ' + Collection + ' collection');
-  R := Db.Query('SELECT json(_ferretdb_sjson) FROM ' + Tbl + ' WHERE ' + DocField('_id') + '=' + Q(Id) + ';');
+  if (Collection='changeHistory') and not IsShared(Db) then
+  begin
+    Tbl:='_wl_change_history'; Column:='document'; Scope:='id='+Q(Id);
+  end
+  else
+  begin
+    if not CollectionTable(Db,Collection,Raw,Tbl) then raise Exception.Create('No '+Collection+' collection');
+    Column:='_ferretdb_sjson'; Scope:=DocField('_id')+'='+Q(Id);
+  end;
+  R:=Db.Query('SELECT json('+Column+') FROM '+Tbl+' WHERE '+Scope+';');
   if Length(R) <> 1 then raise Exception.Create('No such document');
   Previous := R[0][0];
   Plain := ExactObject(PlainDocument(Previous));
@@ -236,8 +244,9 @@ begin
       // null is WeKan's $unset: the field goes.
       if Fields.Items[i].JSONType <> jtNull then Plain.Add(Fields.Names[i], Fields.Items[i].Clone);
     end;
-    Result := 'UPDATE ' + Tbl + ' SET _ferretdb_sjson=' + DocLiteral(Raw, TypedDocument(Plain.AsJSON, Previous, Hints)) +
-      ' WHERE ' + DocField('_id') + '=' + Q(Id) + '; ';
+    Literal:=TypedDocument(Plain.AsJSON,Previous,Hints);
+    if Column='document' then Literal:=Q(Literal) else Literal:=DocLiteral(Raw,Literal);
+    Result:='UPDATE '+Tbl+' SET '+Column+'='+Literal+' WHERE '+Scope+'; ';
   finally
     Plain.Free;
   end;
@@ -3342,8 +3351,6 @@ begin
   Answer := '';
   if (Name <> 'changeHistory.undoLast') and (Name <> 'changeHistory.redoLast') and (Name <> 'changeHistory.restore') and
     (Name <> 'changeHistory.page') then Exit(0);
-  if not IsShared(T.Db) and ((Name='changeHistory.undoLast') or (Name='changeHistory.redoLast')) then
-    Exit(MethodError(501, 'not-supported', 'History undo and redo need the shared store', Answer));
   if Name = 'changeHistory.page' then
   begin
     if (Args.Count < 1) or not (Args.Items[0] is TJSONObject) then Exit(MethodError(400, 'Match.Error', 'Match failed', Answer));

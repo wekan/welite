@@ -36,3 +36,28 @@ def run(request,db,session):
     downloaded=request('GET',download_url)
     assert downloaded[0]==200 and base64.b64decode(json.loads(downloaded[2])['base64Data'])==payload
     print('PASS: native attachment bytes and Unicode filename survive deletion and History restoration')
+
+    card_url=f'/api/boards/protected/lists/{lid}/cards/card?token={session}'
+    def edit(title):
+        reply=request('PUT',card_url,json.dumps({'title':title}).encode())
+        assert reply[0]==200,reply
+
+    def replay(method):
+        reply=request('POST','/_methods/changeHistory.'+method,json.dumps(['protected']).encode(),
+                      extra_headers=headers)
+        assert reply[0]==200,reply
+        return json.loads(reply[2])['result']
+
+    def title():
+        with sqlite3.connect(db) as con:
+            return con.execute("SELECT title FROM cards WHERE id='card'").fetchone()[0]
+
+    previous=title()
+    edit('Native history title')
+    assert replay('undoLast')['undone'] and title()==previous
+    assert replay('redoLast')['redone'] and title()=='Native history title'
+    assert replay('undoLast')['undone'] and title()==previous
+    edit('New native history title')
+    assert not replay('redoLast')['redone'] and title()=='New native history title'
+    edit(previous)
+    print('PASS: native card title undo and redo persist, and a new edit supersedes redo')

@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
+- Enable History undo and redo for native SQLite stores. The linked
+  SQLite HTTP suite checks undoing and redoing a card title edit and
+  confirms that a new edit supersedes the redo.
+
 - Keep single-attachment deletions recoverable in native SQLite stores.
   Deleted attachments stay off download routes until restored through card
   History. The native HTTP suite checks the original Unicode filename and
