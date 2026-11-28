@@ -2337,6 +2337,7 @@
   "auto-archive-hint": "毎時間確認します。カードへの変更はすべて活動として扱われます。テンプレートはアーカイブされません。無効にするには空欄にしてください。",
   "import-board-instruction-markdown": "markdown 形式のタスクリストを貼り付けます（Obsidian Kanban のような markdown-kanban ツールが使う規約）：「## リスト名」の見出しと、その下の「- [ ]」/「- [x]」の項目。見出しはリストになり、項目はカードになります。チェックボックスのない単純な箇条書きリストも、オープンなカードとしてインポートされます。",
   "import-board-instruction-opml": "Workflowy、Dynalist、OmniOutliner、Logseqなどの あうとらいんつーるから えくすぽーとした OPMLを はりつけてください。いちばん うえの こうもくは りすと、その すぐしたの こうもくは めもを せつめいにした かーど、さらに ふかい こうもくは ちぇっくりすとに なります。かんりょうした こうもくは かんりょうじょうたいで いんぽーとされます。",
+  "import-board-instruction-leo": "Leoのアウトライン（.leoファイル）を貼り付けてください。最上位のノードはリストに、その子ノードはノード本文を説明とするカードに、さらに深いノードはチェックリストになります。マークされたノードは完了済みとしてインポートされます。",
   "import-board-instruction-todotxt": "todo.txt ふぁいるを はりつけてください。todo.txt あぷりや ごかんあぷりが かきだす けいしきで、1ぎょうに 1つの たすくを かきます。おわった たすく（\"x\"）は かんりょうずみに うつり、+project と @context は らべるに、(A) は ゆうせんどらべるに、due: と t: は きげんびと かいしびに なります。",
   "import-board-instruction-taskwarrior": "task export のしゅつりょくをはりつけてください。JSON はいれつ、または1ぎょうにつき1けんのタスクをしていできます。かんりょうしたタスクは Done にいどうし、project と priority はラベルに、annotations はコメントに、depends はしょりをブロックするタスクへのいぞんかんけいにへんかんされます。",
   "import-board-instruction-meistertask": "MeisterTask で ぷろじぇくとの なまえを くりっくし、Export project を えらんで CSV を えくすぽおとし、はりつけます。せくしょんは りすとに、たすくは めも、きげん、たんとうしゃ、たぐを ふくむ かあどに なります。かんりょうした たすくの かんりょうびは のこります。MeisterTask じたいの いんぽおとように つくった CSV も つかえます。",

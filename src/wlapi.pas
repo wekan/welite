@@ -9558,28 +9558,86 @@ begin
   finally Seen.Free; end;
 end;
 
-function OpmlImport(const Source:TJSONData):TJSONObject;
+function XmlOutlineImport(const Source:TJSONData; Leo:Boolean):TJSONObject;
 var Document:TXMLDocument; Stream:TStringStream; Root,Head,TitleNode,Body,OutlineList,OutlineCard,Child:TDOMNode;
   Board,Card:TJSONObject; Lists,Cards,Checks,Items,Labels:TJSONArray;
-  Text,Title,ListId,CardId,CheckId,LooseId:string;
-  NodeCount,ItemOrder,CheckOrder,ListNotes,OutlineLinks,Truncated:Integer;
+  Text,Title,ListId,CardId,CheckId,LooseId,NodeName,Stamp,Key:string;
+  LeoNodes,LeoBodies:TStringList;
+  LeoStamp,LeoActiveMarkup,LeoTags:TRegExpr;
+  Entry:TDOMNode;
+  NodeCount,ItemOrder,CheckOrder,ListNotes,OutlineLinks,Truncated,Indexed:Integer;
 
   function NextOutline(Node:TDOMNode):TDOMNode;
   begin
-    while (Node<>nil) and ((Node.NodeType<>ELEMENT_NODE) or (Node.NodeName<>'outline')) do
+    while (Node<>nil) and ((Node.NodeType<>ELEMENT_NODE) or (Node.NodeName<>UTF8Decode(NodeName))) do
       Node:=Node.NextSibling;
     Result:=Node;
   end;
 
-  function OutlineTitle(Node:TDOMElement; const Fallback:string):string;
+  function LeoKey(Node:TDOMNode):string;
+  begin Result:=UTF8Encode(TDOMElement(Node).GetAttribute('t')); end;
+
+  function LeoOriginal(Node:TDOMNode):TDOMNode;
+  var Index:Integer;
   begin
-    if Node.HasAttribute('text') then Result:=Trim(UTF8Encode(Node.GetAttribute('text')))
+    if LeoNodes.Find(LeoKey(Node),Index) then Result:=TDOMNode(LeoNodes.Objects[Index])
+    else Result:=Node;
+  end;
+
+  function ChildOutline(Node:TDOMNode):TDOMNode;
+  begin
+    Result:=NextOutline(Node.FirstChild);
+    if Leo and (Result=nil) then Result:=NextOutline(LeoOriginal(Node).FirstChild);
+  end;
+
+  procedure IndexLeo(Node:TDOMNode; Depth:Integer);
+  var Nested:TDOMNode; Id:string;
+  begin
+    if Depth>64 then Exit;
+    Node:=NextOutline(Node);
+    while Node<>nil do
+    begin
+      Inc(Indexed);
+      if Indexed>100000 then raise EConvertError.Create('Leo outline has too many items');
+      Id:=LeoKey(Node);
+      if (Id<>'') and (Node.FindNode('vh')<>nil) and (LeoNodes.IndexOf(Id)<0) then
+        LeoNodes.AddObject(Id,Node);
+      IndexLeo(Node.FirstChild,Depth+1);
+      Node:=NextOutline(Node.NextSibling);
+    end;
+  end;
+
+  function OutlineBody(Node:TDOMElement):string;
+  var Index:Integer;
+  begin
+    if not Leo then Exit(UTF8Encode(Node.GetAttribute('_note')));
+    Result:='';
+    if not LeoBodies.Find(LeoKey(Node),Index) then Exit;
+    Result:=UTF8Encode(TDOMNode(LeoBodies.Objects[Index]).TextContent);
+    if LeoTags.Exec(Result) then
+      Result:=HtmlEncode(LeoTags.Replace(LeoActiveMarkup.Replace(Result,'',False),'',False));
+  end;
+
+  function OutlineTitle(Node:TDOMElement; const Fallback:string):string;
+  var Header:TDOMNode;
+  begin
+    if Leo then
+    begin
+      Header:=Node.FindNode('vh');
+      if Header=nil then Header:=LeoOriginal(Node).FindNode('vh');
+      if Header=nil then Result:='' else Result:=Trim(UTF8Encode(Header.TextContent));
+    end else if Node.HasAttribute('text') then Result:=Trim(UTF8Encode(Node.GetAttribute('text')))
     else Result:=Trim(UTF8Encode(Node.GetAttribute('title')));
     if Result='' then Result:=Fallback;
   end;
 
   function IsDone(Node:TDOMElement):Boolean;
   begin
+    if Leo then
+    begin
+      if Node.FindNode('vh')=nil then Node:=TDOMElement(LeoOriginal(Node));
+      Exit(Pos('M',UTF8Encode(Node.GetAttribute('a')))>0);
+    end;
     Result:=SameText(UTF8Encode(Node.GetAttribute('_complete')),'true') or
       SameText(UTF8Encode(Node.GetAttribute('complete')),'true');
   end;
@@ -9613,7 +9671,7 @@ var Document:TXMLDocument; Stream:TStringStream; Root,Head,TitleNode,Body,Outlin
       'checklistId',ChecklistId,'title',OutlineTitle(Node,'Imported item'),
       'isFinished',IsDone(Node),'sort',ItemOrder]));
     Inc(ItemOrder);
-    Nested:=NextOutline(Node.FirstChild);
+    Nested:=ChildOutline(Node);
     while Nested<>nil do
     begin
       AddItem(TDOMElement(Nested),ChecklistId,Depth+1);
@@ -9629,22 +9687,57 @@ begin
     raise EConvertError.Create('Invalid OPML outline');
   Document:=nil;
   Result:=TJSONObject.Create;
+  LeoNodes:=TStringList.Create; LeoBodies:=TStringList.Create;
+  LeoNodes.Sorted:=True; LeoNodes.CaseSensitive:=True;
+  LeoBodies.Sorted:=True; LeoBodies.CaseSensitive:=True;
+  LeoStamp:=TRegExpr.Create('^[^.]*\.(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.\d+)?$');
+  LeoActiveMarkup:=TRegExpr.Create('(?is)<(script|style)(?:\s[^>]*)?>.*?</\1\s*>');
+  LeoTags:=TRegExpr.Create('(?is)</?[a-z][a-z0-9:_-]*(?:\s[^>]*)?\s*/?>');
+  NodeName:=IfThen(Leo,'v','outline');
   try
     try
       Stream:=TStringStream.Create(Text);
       try ReadXMLFile(Document,Stream); finally Stream.Free; end;
       Root:=Document.DocumentElement;
-      if (Root=nil) or (Root.NodeName<>'opml') then raise EConvertError.Create('Missing OPML root');
-      Body:=Root.FindNode('body');
-      if Body=nil then raise EConvertError.Create('Missing OPML body');
-      Title:='';
-      Head:=Root.FindNode('head');
-      if Head<>nil then
+      if Leo then
       begin
-        TitleNode:=Head.FindNode('title');
-        if TitleNode<>nil then Title:=Trim(UTF8Encode(TitleNode.TextContent));
+        if (Root=nil) or (Root.NodeName<>'leo_file') then raise EConvertError.Create('Missing Leo root');
+        Body:=Root.FindNode('vnodes');
+        if Body=nil then raise EConvertError.Create('Missing Leo nodes');
+        Head:=Root.FindNode('leo_header');
+        Title:='Imported Leo outline';
+        if (Head is TDOMElement) and (TDOMElement(Head).GetAttribute('wekan_board')<>'') then
+          Title:=UTF8Encode(TDOMElement(Head).GetAttribute('wekan_board'));
+        Head:=Root.FindNode('tnodes');
+        if Head<>nil then
+        begin
+          Entry:=Head.FirstChild;
+          while Entry<>nil do
+          begin
+            if (Entry is TDOMElement) and (Entry.NodeName='t') then
+            begin
+              Key:=UTF8Encode(TDOMElement(Entry).GetAttribute('tx'));
+              if (Key<>'') and (LeoBodies.IndexOf(Key)<0) then LeoBodies.AddObject(Key,Entry);
+            end;
+            Entry:=Entry.NextSibling;
+          end;
+        end;
+        Indexed:=0;
+        IndexLeo(Body.FirstChild,1);
+      end else
+      begin
+        if (Root=nil) or (Root.NodeName<>'opml') then raise EConvertError.Create('Missing OPML root');
+        Body:=Root.FindNode('body');
+        if Body=nil then raise EConvertError.Create('Missing OPML body');
+        Title:='';
+        Head:=Root.FindNode('head');
+        if Head<>nil then
+        begin
+          TitleNode:=Head.FindNode('title');
+          if TitleNode<>nil then Title:=Trim(UTF8Encode(TitleNode.TextContent));
+        end;
+        if Title='' then Title:='Imported OPML outline';
       end;
-      if Title='' then Title:='Imported OPML outline';
       Board:=TJSONObject.Create(['title',Title]); Result.Add('board',Board);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
@@ -9656,38 +9749,44 @@ begin
       while OutlineList<>nil do
       begin
         CountNode(TDOMElement(OutlineList));
-        if Trim(UTF8Encode(TDOMElement(OutlineList).GetAttribute('_note')))<>'' then Inc(ListNotes);
+        if Trim(OutlineBody(TDOMElement(OutlineList)))<>'' then Inc(ListNotes);
         ListId:='list-'+IntToStr(Lists.Count);
         Lists.Add(TJSONObject.Create(['_id',ListId,'title',OutlineTitle(TDOMElement(OutlineList),'Imported'),'sort',Lists.Count]));
-        OutlineCard:=NextOutline(OutlineList.FirstChild);
+        OutlineCard:=ChildOutline(OutlineList);
         while OutlineCard<>nil do
         begin
           CountNode(TDOMElement(OutlineCard));
-          Title:=OutlineTitle(TDOMElement(OutlineCard),'Imported item');
+          Title:=OutlineTitle(TDOMElement(OutlineCard),IfThen(Leo,'Imported node','Imported item'));
           CardId:='card-'+IntToStr(Cards.Count);
           Card:=TJSONObject.Create(['_id',CardId,'title',Title,'listId',ListId,'sort',Cards.Count,
-            'description',UTF8Encode(TDOMElement(OutlineCard).GetAttribute('_note'))]);
+            'description',OutlineBody(TDOMElement(OutlineCard))]);
           Cards.Add(Card);
+          if Leo and LeoStamp.Exec(LeoKey(OutlineCard)) then
+          begin
+            Stamp:=LeoStamp.Match[1]+'-'+LeoStamp.Match[2]+'-'+LeoStamp.Match[3]+'T'+
+              LeoStamp.Match[4]+':'+LeoStamp.Match[5]+':'+LeoStamp.Match[6]+'.000Z';
+            ImportEnglishDate(Card,'createdAt',Stamp);
+          end;
           if IsDone(TDOMElement(OutlineCard)) then
           begin
             if Labels.Count=0 then Labels.Add(TJSONObject.Create(['_id','done','name','done','color','green']));
             Card.Add('labelIds',TJSONArray.Create(['done']));
           end;
           CheckOrder:=0; ItemOrder:=0; LooseId:='';
-          Child:=NextOutline(OutlineCard.FirstChild);
+          Child:=ChildOutline(OutlineCard);
           while Child<>nil do
           begin
-            if NextOutline(Child.FirstChild)=nil then
+            if ChildOutline(Child)=nil then
             begin
               if LooseId='' then LooseId:=AddChecklist(OutlineTitle(TDOMElement(OutlineCard),'Checklist'));
               AddItem(TDOMElement(Child),LooseId,3);
             end;
             Child:=NextOutline(Child.NextSibling);
           end;
-          Child:=NextOutline(OutlineCard.FirstChild);
+          Child:=ChildOutline(OutlineCard);
           while Child<>nil do
           begin
-            Nested:=NextOutline(Child.FirstChild);
+            Nested:=ChildOutline(Child);
             if Nested<>nil then
             begin
               CountNode(TDOMElement(Child));
@@ -9713,7 +9812,7 @@ begin
       Result.Free;
       raise;
     end;
-  finally Document.Free; end;
+  finally LeoTags.Free; LeoActiveMarkup.Free; LeoStamp.Free; LeoBodies.Free; LeoNodes.Free; Document.Free; end;
 end;
 
 function BusinessmapImport(const Source:TJSONData):TJSONObject;
@@ -9840,7 +9939,7 @@ end;
 function ExternalImportSupported(const FormatName: string): Boolean;
 begin
   Result:=(FormatName='excel') or (FormatName='csv') or (FormatName='kanboard') or (FormatName='deck') or (FormatName='github') or
-    (FormatName='gitlab') or (FormatName='gitea') or (FormatName='forgejo') or (FormatName='asana') or (FormatName='openproject') or (FormatName='zenkit') or (FormatName='jira') or (FormatName='kanri') or (FormatName='markdown') or (FormatName='wekan') or (FormatName='trello') or (FormatName='pivotal') or (FormatName='redmine') or (FormatName='tasksorg') or (FormatName='superproductivity') or (FormatName='clickup') or (FormatName='ticktick') or (FormatName='linear') or (FormatName='quire') or (FormatName='obsidian') or (FormatName='meistertask') or (FormatName='nullboard') or (FormatName='monday') or (FormatName='wrike') or (FormatName='teamwork') or (FormatName='businessmap') or (FormatName='opml') or (FormatName='todotxt') or (FormatName='taskwarrior') or (FormatName='orgmode') or (FormatName='focalboard') or (FormatName='todoist') or (FormatName='planner') or (FormatName='vikunja') or (FormatName='notion') or (FormatName='plane') or (FormatName='taiga');
+    (FormatName='gitlab') or (FormatName='gitea') or (FormatName='forgejo') or (FormatName='asana') or (FormatName='openproject') or (FormatName='zenkit') or (FormatName='jira') or (FormatName='kanri') or (FormatName='markdown') or (FormatName='wekan') or (FormatName='trello') or (FormatName='pivotal') or (FormatName='redmine') or (FormatName='tasksorg') or (FormatName='superproductivity') or (FormatName='clickup') or (FormatName='ticktick') or (FormatName='linear') or (FormatName='quire') or (FormatName='obsidian') or (FormatName='meistertask') or (FormatName='nullboard') or (FormatName='monday') or (FormatName='wrike') or (FormatName='teamwork') or (FormatName='businessmap') or (FormatName='opml') or (FormatName='leo') or (FormatName='todotxt') or (FormatName='taskwarrior') or (FormatName='orgmode') or (FormatName='focalboard') or (FormatName='todoist') or (FormatName='planner') or (FormatName='vikunja') or (FormatName='notion') or (FormatName='plane') or (FormatName='taiga');
 end;
 
 const ImportRecoveryType='import-completed-with-warnings';
@@ -10935,7 +11034,7 @@ begin
             else if SourceFormat='wrike' then Body:=WrikeImport(Value)
             else if SourceFormat='teamwork' then Body:=TeamworkImport(Value)
             else if SourceFormat='businessmap' then Body:=BusinessmapImport(Value)
-            else if SourceFormat='opml' then Body:=OpmlImport(Value)
+            else if (SourceFormat='opml') or (SourceFormat='leo') then Body:=XmlOutlineImport(Value,SourceFormat='leo')
             else if SourceFormat='todotxt' then Body:=TodoTxtImport(Value)
             else if SourceFormat='taskwarrior' then Body:=TaskwarriorImport(Value)
             else if SourceFormat='orgmode' then Body:=OrgModeImport(Value)

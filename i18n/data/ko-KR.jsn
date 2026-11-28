@@ -2337,6 +2337,7 @@
   "auto-archive-hint": "매시간 확인합니다. 카드가 변경될 때마다 활동으로 간주하며, 템플릿은 보관하지 않습니다. 끄려면 비워 두세요.",
   "import-board-instruction-markdown": "markdown 작업 목록을 붙여넣으세요 (Obsidian Kanban과 같은 markdown-kanban 도구가 사용하는 규칙): 아래에 \"- [ ]\"/\"- [x]\" 항목이 있는 \"## 목록 이름\" 제목. 제목은 목록이 되고 항목은 카드가 됩니다. 체크박스가 없는 일반 글머리 기호 목록도 열린 카드로 가져옵니다.",
   "import-board-instruction-opml": "Workflowy, Dynalist, OmniOutliner, Logseq 등의 개요 도구에서 내보낸 OPML을 붙여넣으세요. 최상위 항목은 목록이 되고 바로 아래 항목은 메모를 설명으로 하는 카드가 되며, 더 깊은 항목은 체크리스트가 됩니다. 완료된 항목은 완료 상태로 가져옵니다.",
+  "import-board-instruction-leo": "Leo 개요(.leo 파일)를 붙여넣으세요. 최상위 노드는 목록이 되고, 그 자식 노드는 노드 본문을 설명으로 사용하는 카드가 되며, 더 깊은 노드는 체크리스트가 됩니다. 표시된 노드는 완료된 상태로 가져옵니다.",
   "import-board-instruction-todotxt": "todo.txt 파일을 붙여넣으세요. todo.txt 앱 및 호환 앱이 작성하는 형식으로, 한 줄에 작업 하나를 기록합니다. 완료된 작업(\"x\")은 완료로 이동하고, +project와 @context는 라벨로, (A)는 우선순위 라벨로, due:와 t:는 마감일과 시작일로 변환됩니다.",
   "import-board-instruction-taskwarrior": "task export의 출력을 붙여 넣으세요. JSON 배열 또는 한 줄에 하나의 작업을 사용할 수 있습니다. 완료된 작업은 Done으로 이동하고, project와 priority는 라벨로, annotations는 댓글로, depends는 차단하는 작업에 대한 의존 관계로 변환됩니다.",
   "import-board-instruction-meistertask": "MeisterTask에서 프로젝트 이름을 클릭하고 Export project를 선택하여 CSV를 내보낸 다음 붙여넣으세요. 섹션은 목록으로, 작업은 메모, 마감일, 담당자, 태그가 포함된 카드로 변환됩니다. 완료된 작업의 완료 날짜는 유지됩니다. MeisterTask 자체 가져오기용으로 작성한 CSV도 사용할 수 있습니다.",

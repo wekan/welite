@@ -2337,6 +2337,7 @@
   "auto-archive-hint": "每小時檢查一次。卡片有任何改動都算有活動；範本永遠唔會移至存檔。留空就會關閉。",
   "import-board-instruction-markdown": "貼上一個 markdown 任務清單（好似 Obsidian Kanban 咁嘅 markdown-kanban 工具用嘅慣例）：「## 清單名」標題，下面有「- [ ]」/「- [x]」項目。標題會變成清單，項目會變成卡片；冇checkbox嘅普通項目符號清單都可以匯入，變成開放卡片。",
   "import-board-instruction-opml": "貼上 OPML 大綱，即係 Workflowy、Dynalist、OmniOutliner、Logseq 同其他大綱工具匯出嘅格式。最頂層嘅項目會變成清單，佢哋嘅子項目會變成卡片，備註做描述，再深一層嘅項目會變成檢查清單。已完成嘅項目會匯入做已完成。",
+  "import-board-instruction-leo": "貼上 Leo 大綱（.leo 檔案）。最上層節點會變成清單，子節點會變成卡片，節點內文會用作描述，更深層嘅節點會變成檢查清單。有標記嘅節點會匯入為已完成。",
   "import-board-instruction-todotxt": "貼上 todo.txt 檔案：每行一項任務，格式同 todo.txt 應用程式及相容程式寫出嚟嘅一樣。已完成嘅任務（\"x\"）會放入「已完成」，+project 同 @context 會變成標籤，(A) 會變成優先次序標籤，而 due: 同 t: 會變成到期日同開始日期。",
   "import-board-instruction-taskwarrior": "貼上 task export 嘅輸出：可以係 JSON 陣列，或者每行一個工作。做完嘅工作會去 Done，project 同 priority 會變成標籤，annotations 會變成留言，depends 會變成對阻住佢嘅工作嘅依賴關係。",
   "import-board-instruction-meistertask": "喺 MeisterTask 撳專案名，揀「Export project」再匯出 CSV，然後貼上。分區會變成清單，任務會變成卡片，連埋佢哋嘅備註、到期日、負責人同標籤；已完成嘅任務會保留完成日期。為 MeisterTask 自己匯入功能寫嘅 CSV 都用得。",

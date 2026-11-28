@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Paste Leo outlines to import lists, card descriptions, creation dates
+  and checklists. The import page uses WeKan’s localized instructions.
+  Chromium verifies the imported fields and refusal of invalid input.
+
 - Export Leo outlines with marked cards and checklist items, linked card
   bodies and card creation timestamps. Chromium checks the outline and
   selected fields through the export menu.

@@ -946,6 +946,7 @@ begin
   HTTPRouter.RegisterRoute('/import/teamwork', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/businessmap', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/opml', rmGet, @Html5ExternalImport);
+  HTTPRouter.RegisterRoute('/import/leo', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/todotxt', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/taskwarrior', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/orgmode', rmGet, @Html5ExternalImport);

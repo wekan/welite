@@ -2337,6 +2337,7 @@
   "auto-archive-hint": "毎時間確認します。カードへの変更はすべて活動として扱われます。テンプレートはアーカイブされません。無効にするには空欄にしてください。",
   "import-board-instruction-markdown": "markdown 形式のタスクリストを貼り付けます（Obsidian Kanban のような markdown-kanban ツールが使う規約）：「## リスト名」の見出しと、その下の「- [ ]」/「- [x]」の項目。見出しはリストになり、項目はカードになります。チェックボックスのない単純な箇条書きリストも、オープンなカードとしてインポートされます。",
   "import-board-instruction-opml": "Workflowy、Dynalist、OmniOutliner、LogseqなどのアウトラインツールからエクスポートしたOPMLを貼り付けてください。最上位の項目はリスト、その直下の項目はメモを説明にしたカード、さらに深い項目はチェックリストになります。完了した項目は完了状態でインポートされます。",
+  "import-board-instruction-leo": "Leoのアウトライン（.leoファイル）を貼り付けてください。最上位のノードはリストに、その子ノードはノード本文を説明とするカードに、さらに深いノードはチェックリストになります。マークされたノードは完了済みとしてインポートされます。",
   "import-board-instruction-todotxt": "todo.txtファイルを貼り付けてください。todo.txtアプリや互換アプリが書き出す形式で、1行に1つのタスクを記述します。完了したタスク（\"x\"）は完了済みに移動し、+projectと@contextはラベルに、(A)は優先度ラベルに、due:とt:は期限日と開始日になります。",
   "import-board-instruction-taskwarrior": "task export の出力を貼り付けてください。JSON 配列、または1行につき1件のタスクを指定できます。完了したタスクは Done に移動し、project と priority はラベルに、annotations はコメントに、depends は処理をブロックするタスクへの依存関係に変換されます。",
   "import-board-instruction-meistertask": "MeisterTask でプロジェクト名をクリックし、Export project を選んで CSV をエクスポートしてから貼り付けます。セクションはリストに、タスクはメモ、期限、担当者、タグを含むカードに変換されます。完了済みタスクの完了日は保持されます。MeisterTask 自体のインポート用に作成した CSV も使用できます。",
