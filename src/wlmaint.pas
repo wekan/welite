@@ -92,9 +92,13 @@ begin
               Minute:=Trunc(LocalTimeToUniversal(Now)*1440);
               From_:=StrToInt64Def(LastMinute.Values[Paths[i]],Minute-1)+1;
               if From_<Minute-9 then From_:=Minute-9;
-              for m:=From_ to Minute do
+              m:=From_;
+              while m<=Minute do
+              begin
                 try ScheduledHook(Db,Paths[i],UniversalTimeToLocal(m/1440),m/1440);
                 except InterlockedIncrement(FFailures);end;
+                Inc(m);
+              end;
               LastMinute.Values[Paths[i]]:=IntToStr(Minute);
             end;
             if not Succeeded then InterlockedIncrement(FFailures);

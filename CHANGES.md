@@ -6,6 +6,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify the read-only WeKan data browser under Linux x86-64 QEMU in addition
+  to native aarch64. The linked path uses guest SQLite and the CLI path uses
+  the host CLI. Fix 32-bit compiler errors in the GridFS chunk and scheduled
+  maintenance loops. Windows x86 and x86-64 disk and embedded builds pass
+  for both SQLite backends.
+
 - Recover single-database rollback journals in Sandstorm grain ZIP backups.
   SQLite restores the last committed state in a private database copy.
   Both SQLite backends test the ordinary and 8.3 journal filenames.

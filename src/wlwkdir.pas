@@ -972,7 +972,7 @@ const
   QueryBytes = 4 * 1024 * 1024;
 var Id, Bytes, TableName, Where: string; Headers, Rows, ChunkIndex: TWLRows;
   FileSize, ChunkSize, Expected, LeftBytes, ItemSize, NextChunk, Batch, BatchEnd: Int64;
-  I: Integer; RowId, ChunkNumber: Int64; C: Char; ChunkQuery, RowIds: string; Stream: TStream;
+  I: Integer; ChunkNumber: SizeInt; RowId: Int64; C: Char; ChunkQuery, RowIds: string; Stream: TStream;
 begin
   Result := nil;
   if WKStr(Doc, 'versions.original.storage') <> 'gridfs' then Exit;

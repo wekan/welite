@@ -719,6 +719,13 @@ then a stopped one (`immutable=1`). Without FerretDB the databases are loaded
 from `tests/wkdir/*.sql`, FerretDB-written dumps that
 `python3 tests/wkfix.py --dump` refreshes.
 
+For an emulated target, set `FPC` to the compiler wrapper and
+`WELITE_WKDIR_RUNNER` to the executable and arguments used to run the
+compiled harness and server, quoted as a command line. On a Linux host with
+x86-64 QEMU binfmt support, the runner can be the target glibc loader with
+`--library-path` pointing to target glibc and SQLite. The CLI backend still
+starts the host's `sqlite3` executable.
+
 It checks the domains, boards, kanban, card and attachment pages, Global Admin
 only access, HTML escaping of a `<script>` card title, and as negative tests:
 traversal through a recorded path, an id, a symbolic link, the domain, root and

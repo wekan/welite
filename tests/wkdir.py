@@ -14,6 +14,7 @@ import http.client
 import json
 import os
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -29,6 +30,11 @@ import wkfix  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FPC = os.environ.get('FPC', 'fpc')
+RUNNER = shlex.split(os.environ.get('WELITE_WKDIR_RUNNER', ''))
+
+
+def command(binary, *args):
+    return [*RUNNER, str(binary), *args]
 
 
 def compile_program(source, out, flags):
@@ -215,7 +221,7 @@ def make_tree(tmp, ferret):
 
 def harness_checks(binary, env, live):
     def run(*args, code=0):
-        result = subprocess.run([str(binary), *args], env=env, capture_output=True, text=True)
+        result = subprocess.run(command(binary, *args), env=env, capture_output=True, text=True)
         assert result.returncode == code, (args, result.returncode, result.stdout, result.stderr)
         return result.stdout.splitlines()
     sites = [line.split('|') for line in run('sites')]
@@ -263,11 +269,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         env.pop(variable, None)
     if wkfix.SHORT_SIDECARS:
         env['WELITE_SHORT_NAMES'] = '1'
-    boot = subprocess.run([str(server_bin), 'initadmin', 'global-admin'], cwd=tmp,
+    boot = subprocess.run(command(server_bin, 'initadmin', 'global-admin'), cwd=tmp,
                           env=dict(env, WELITE_ADMIN_PASSWORD='global-test-password'), capture_output=True)
     assert boot.returncode == 0, boot.stderr
     log = (tmp / ('server-' + backend + '.log')).open('w+')
-    proc = subprocess.Popen([str(server_bin)], cwd=tmp, env=env, stdout=log, stderr=log)
+    proc = subprocess.Popen(command(server_bin), cwd=tmp, env=env, stdout=log, stderr=log)
 
     def request(method, path, data=None, host='admin', hash_body=False):
         conn = http.client.HTTPConnection('127.0.0.1', listen, timeout=180 if hash_body and wkfix.WIDE_GRID else 20)
@@ -577,7 +583,7 @@ def unavailable_sidecars_checks(tmp, builds, base_env):
         before = snapshot(files)
         env = dict(base_env, WELITE_WEKAN_ROOTS=str(files))
         for build in builds.values():
-            result = subprocess.run([str(build / 'harness/wkdir'), 'open', '0', '', 'wekan', 'boards'],
+            result = subprocess.run(command(build / 'harness/wkdir', 'open', '0', '', 'wekan', 'boards'),
                                     env=env, capture_output=True, text=True)
             assert result.returncode == 3 and result.stdout.startswith('unreadable|'), (name, result)
         assert snapshot(files) == before, name

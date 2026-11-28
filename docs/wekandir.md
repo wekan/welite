@@ -157,5 +157,6 @@ avatar downloads read the corresponding entries from the same ZIP.
 
 - Sandstorm grain backups that require a SQLite super-journal remain open.
 - Object-storage attachment downloads remain open.
-- Only native Linux aarch64 builds were run; other targets and retro browsers
-  are unverified for these pages.
+- Verified on native Linux aarch64 and emulated Linux x86-64. Windows x86
+  and x86-64 builds pass; Windows runtime, other targets and retro browsers
+  still need acceptance.
