@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Trello JSON and ZIP can be submitted to the authenticated HTTP import
   endpoint. The Admin Panel import switch blocks both formats. Chromium
-  covers the switch, invalid requests and the ZIP attachment round trip.
+  covers the switch, invalid requests, successful HTTP imports of both
+  formats and the ZIP attachment round trip.
 
 - Added 21 shared Chromium import cases to the regular audit, including
   Kanri single-board and backup imports, multi-file and ZIP board imports,
