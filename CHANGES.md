@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Record REST checklist completion edits in card History. The shared
+  Chromium test restores an earlier REST edit through the History page.
+
 - Record checklist item completion changes from the HTML5 card controls and
   restore them through card History. The shared Chromium test completes an
   item, clears it and restores the recorded completion.

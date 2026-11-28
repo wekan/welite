@@ -272,7 +272,7 @@ Next, after this goal:
   card labels and active members, card, list and swimlane colors, card dates,
   completion and time tracking, card archive restoration,
   checklist visibility and item completion summaries, completion recording and restoration from
-  the HTML5 card controls, and list WIP limit summaries.
+  the HTML5 card controls and REST, and list WIP limit summaries.
   An assigned-only member: the attachment API, the file routes, the
   document search, History and the board follow WeKan's rules for them.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:

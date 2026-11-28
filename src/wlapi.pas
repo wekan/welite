@@ -14991,8 +14991,26 @@ begin
   begin T.Db.Exec('ROLLBACK;');ItemId:='';Error:='Could not create checklist item';Exit(500);end;
 end;
 
+procedure RecordChecklistCompletionEdit(Db:TWLDb;const UserId,BoardId,CardId,ItemId:string;
+  WasFinished,IsFinished:Boolean);
+var Before,After:TJSONObject;
+begin
+  if WasFinished=IsFinished then Exit;
+  Before:=TJSONObject.Create(['field','isFinished','value',WasFinished]);
+  After:=TJSONObject.Create(['field','isFinished','value',IsFinished]);
+  try
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'checklistItem',ItemId,'checklists','edited',Before,After,'','',CardId);
+    except
+      // History never fails the checklist edit it records.
+    end;
+  finally
+    Before.Free;After.Free;
+  end;
+end;
+
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
-var Predicate:string; Rows:TWLRows; WasFinished:Boolean; Before,After:TJSONObject;
+var Predicate:string; Rows:TWLRows; WasFinished:Boolean;
 begin
   if (ChecklistId='') or (ItemId='') then begin Error:='Item not found';Exit(404);end;
   Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,ItemId,Error);
@@ -15007,17 +15025,7 @@ begin
     ')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; UPDATE checklist_items SET isFinished=CASE WHEN isFinished=1 '+
     'THEN 0 ELSE 1 END,modifiedAt='+QuotedStr(NowIso)+' WHERE '+Predicate+'; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Checklist item changed';Exit(409);end;
-  Before:=TJSONObject.Create(['field','isFinished','value',WasFinished]);
-  After:=TJSONObject.Create(['field','isFinished','value',not WasFinished]);
-  try
-    try
-      RecordHistoryRow(T.Db,UserId,BoardId,'checklistItem',ItemId,'checklists','edited',Before,After,'','',CardId);
-    except
-      // History never fails the checklist edit it records.
-    end;
-  finally
-    Before.Free;After.Free;
-  end;
+  RecordChecklistCompletionEdit(T.Db,UserId,BoardId,CardId,ItemId,WasFinished,not WasFinished);
 end;
 
 function DeleteViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;
@@ -15839,10 +15847,10 @@ begin
   else SendError(aResponse,500,'Could not read checklists');
 end;
 
-function ChecklistChanges(Request:TRequest;out Changes:string;ItemUpdate:Boolean=False):Boolean;
+function ChecklistChanges(Request:TRequest;out Changes,Completion:string;ItemUpdate:Boolean=False):Boolean;
 var Body:TJSONObject;Title,Deadline,Finished:TJSONData;Literal:string;
 begin
-  Changes:='';Result:=False;Body:=nil;
+  Changes:='';Completion:='';Result:=False;Body:=nil;
   try
     try
       if Pos('application/json',LowerCase(Request.ContentType))=1 then Body:=ExactObject(Request.Content)
@@ -15871,7 +15879,8 @@ begin
         if not (LowerCase(Finished.AsString)='true') and not (LowerCase(Finished.AsString)='false') and
           not (Finished.AsString='0') and not (Finished.AsString='1') then Exit;
         if Changes<>'' then Changes:=Changes+',';
-        Changes:=Changes+'isFinished='+IntToStr(BoolInt(Finished.AsString));
+        Completion:=IntToStr(BoolInt(Finished.AsString));
+        Changes:=Changes+'isFinished='+Completion;
       end;
       Result:=ItemUpdate or (Changes<>'');
     except Result:=False;end;
@@ -15882,7 +15891,7 @@ end;
 procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);
 const CardScopeError = '{"error":"Card not found or does not belong to the specified board"}';
   NotFound = '{"error":"Checklist not found or does not belong to the specified card"}';
-var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Statement, FinalCheck: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, Statement, FinalCheck: string; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -15901,7 +15910,7 @@ begin
       ' AND (boardId IS NULL OR boardId='+QuotedStr(aRequest.RouteParams['boardId'])+')';
     if aRequest.Method='PUT' then
     begin
-      if not ChecklistChanges(aRequest,Changes) then
+      if not ChecklistChanges(aRequest,Changes,Completion) then
       begin SendJson(aResponse,'{"error":"Valid title or dueAt is required"}',400);Exit;end;
       Statement:='UPDATE checklists SET '+Changes+' WHERE '+Predicate;
       FinalCheck:='(SELECT count(*) FROM checklists WHERE '+Predicate+')=1';
@@ -15967,7 +15976,7 @@ end;
 
 // GET item / PUT toggle-or-edit (isFinished/title) / DELETE a checklist item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, ItemId, Changes, Predicate: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion: string; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -15981,16 +15990,26 @@ begin
   end;
   if aRequest.Method = 'PUT' then
   begin
-    if not ChecklistChanges(aRequest,Changes,True) then
+    if not ChecklistChanges(aRequest,Changes,Completion,True) then
     begin SendJson(aResponse,'{"error":"Invalid checklist item update"}',400);Exit;end;
     if Changes<>'' then
     begin
       Predicate:='id='+QuotedStr(ItemId)+' AND checklistId='+QuotedStr(aRequest.RouteParams['checklistId'])+
         ' AND cardId='+QuotedStr(aRequest.RouteParams['cardId'])+' AND (boardId IS NULL OR boardId='+QuotedStr(aRequest.RouteParams['boardId'])+')';
+      if Completion<>'' then
+      begin
+        R:=T.Db.Query('SELECT COALESCE(isFinished,0) FROM checklist_items WHERE '+Predicate+';');
+        if Length(R)<>1 then begin SendError(aResponse,404,'Checklist item not found');Exit;end;
+        OldCompletion:=R[0][0];
+        Predicate:=Predicate+' AND COALESCE(isFinished,0)='+IfThen(OldCompletion='1','1','0');
+      end;
       if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklist_items WHERE '+
         Predicate+')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; UPDATE checklist_items SET '+
         Changes+',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Predicate+'; COMMIT;') then
       begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not update checklist item');Exit;end;
+      if Completion<>'' then
+        RecordChecklistCompletionEdit(T.Db,UserId,aRequest.RouteParams['boardId'],
+          aRequest.RouteParams['cardId'],ItemId,OldCompletion='1',Completion='1');
     end;
     O:=TJSONObject.Create(['_id',ItemId]);
     try SendJson(aResponse,O.AsJSON);finally O.Free;end;
