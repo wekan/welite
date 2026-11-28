@@ -8449,11 +8449,11 @@ end;
 
 function PreviewScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
-  FileData,Transfer,Options,Summary,Group:TJSONObject;
+  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
-  Ids:TStringList; Item:TJSONObject; I:Integer; Shared:Boolean;
+  Ids:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared:Boolean;
 
   function Fail(Code:Integer; const Error,Reason:string):Integer;
   var Body:TJSONObject;
@@ -8461,6 +8461,135 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key:string;
     Body:=TJSONObject.Create(['error',Error,'reason',Reason]);
     try Answer:=Body.AsJSON; finally Body.Free; end;
     Result:=Code;
+  end;
+
+  procedure PreviewCards(Entries:TJSONArray);
+  var CardIds,SourceCards,Targets:TJSONArray; TargetIndex:TJSONObject; Matches:TScrumCardMatches;
+    Entry,Meta,Target,Before:TJSONObject; V,Old,SourceRows:TJSONData;
+    QueryRows:TWLRows; QueryRow:TWLRow; J,Updated,Unchanged,Unmatched:Integer;
+    CardId,Field,Reason,Ref,Previous:string; Changed:Boolean;
+    Past,Releases,OldReleases:TJSONArray;
+
+    procedure AddLoss(const Path,Id,Why:string);
+    begin
+      if Summary.Arrays['losses'].Count<10000 then
+        Summary.Arrays['losses'].Add(TJSONObject.Create(['path',Path,'sourceId',Id,'reason',Why]))
+      else Summary.Booleans['truncated']:=True;
+    end;
+
+    procedure AddUnique(Items:TJSONArray; const Id:string);
+    var K:Integer;
+    begin
+      if Id='' then Exit;
+      for K:=0 to Items.Count-1 do if Items.Strings[K]=Id then Exit;
+      Items.Add(Id);
+    end;
+
+    procedure AddReferences(Items:TJSONArray; Source:TJSONData; Map:TJSONObject);
+    var K:Integer; Id:string;
+    begin
+      if not (Source is TJSONArray) then Exit;
+      for K:=0 to Source.Count-1 do
+      begin
+        if not (Source.Items[K] is TJSONString) then Continue;
+        Id:=Source.Items[K].AsString;
+        if Map<>nil then Id:=Map.Get(Id,'');
+        AddUnique(Items,Id);
+      end;
+    end;
+
+  begin
+    CardIds:=TJSONArray.Create; SourceCards:=TJSONArray.Create; Targets:=TJSONArray.Create;
+    TargetIndex:=TJSONObject.Create;
+    try
+      Ids.Clear;
+      for J:=0 to Entries.Count-1 do
+      begin
+        if not (Entries.Items[J] is TJSONObject) then raise EConvertError.Create('Invalid Scrum card');
+        Entry:=Entries.Objects[J];
+        CardId:=Entry.Get('_id','');
+        if (CardId='') or (Length(CardId)>200) or (Pos(#0,CardId)>0) or (Ids.IndexOf(CardId)>=0) or
+          not (Entry.Find('scrum') is TJSONObject) then raise EConvertError.Create('Invalid Scrum card');
+        Ids.Add(CardId);
+        CardIds.Add(CardId);
+      end;
+      SourceRows:=FileData.Find('cards');
+      if (FileData<>Transfer) and (SourceRows is TJSONArray) then
+        for J:=0 to SourceRows.Count-1 do
+          if (SourceRows.Items[J] is TJSONObject) and
+            (Ids.IndexOf(TJSONObject(SourceRows.Items[J]).Get('_id',''))>=0) then
+            SourceCards.Add(SourceRows.Items[J].Clone);
+      QueryRows:=Db.Query('SELECT json_object(''_id'',id,''title'',title,''cardNumber'',cardNumber,''type'',type,'+
+        '''scrum'',json_extract(extra_json,''$.scrum'')) FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId));
+      for QueryRow in QueryRows do
+      begin
+        Target:=ExactObject(QueryRow[0]);
+        Targets.Add(Target);
+        TargetIndex.Add(Target.Get('_id',''),Targets.Count-1);
+      end;
+      Matches:=ResolveScrumCards(CardIds,SourceCards,Targets);
+      Updated:=0; Unchanged:=0; Unmatched:=0;
+      for J:=0 to High(Matches) do
+      begin
+        CardId:=CardIds.Strings[J];
+        if Matches[J].TargetId='' then
+        begin
+          Reason:=Matches[J].Reason;
+          if (Reason='card-not-matched') and (Length(Db.Query('SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
+            ' AND deletedAt IS NULL AND boardId<>'+QuotedStr(BoardId)))>0) then Reason:='card-on-another-board';
+          AddLoss('cards.'+CardId,CardId,Reason);
+          Inc(Unmatched);
+          Continue;
+        end;
+        Target:=Targets.Objects[TargetIndex.Get(Matches[J].TargetId,-1)];
+        V:=Target.Find('scrum');
+        if V is TJSONObject then Before:=TJSONObject(V) else Before:=TJSONObject.Create;
+        Meta:=Entries.Objects[J].Objects['scrum'];
+        Past:=TJSONArray.Create; Releases:=TJSONArray.Create; OldReleases:=TJSONArray.Create;
+        try
+          Changed:=False;
+          for Field in ['issueType','acceptanceCriteria','backlogRank'] do
+          begin
+            V:=Meta.Find(Field); Old:=Before.Find(Field);
+            if (V<>nil) and ((Old=nil) or (Old.AsJSON<>V.AsJSON)) then Changed:=True;
+          end;
+          Old:=Before.Find('pastSprintIds');
+          AddReferences(Past,Old,nil);
+          AddReferences(Past,Meta.Find('pastSprintIds'),SprintMap);
+          V:=Meta.Find('sprintId');
+          if V<>nil then
+          begin
+            Previous:=Before.Get('sprintId','');
+            Ref:='';
+            if V is TJSONString then Ref:=SprintMap.Get(V.AsString,'');
+            if (Ref<>Previous) and ((Ref<>'') or (V.JSONType=jtNull)) then
+              if (Ref<>'') and (SprintStates.Get(Ref,'')<>'planned') and (SprintStates.Get(Ref,'')<>'active') then
+                AddLoss('cards.'+CardId+'.scrum.sprintId',Ref,'sprint-finished')
+              else
+              begin
+                Changed:=True;
+                AddUnique(Past,Previous);
+              end;
+          end;
+          if (Past.Count>0) and ((Old=nil) or (Past.AsJSON<>Old.AsJSON)) then Changed:=True;
+          if (Meta.Find('releaseId')<>nil) or (Meta.Find('releaseIds')<>nil) then
+          begin
+            AddUnique(OldReleases,Before.Get('releaseId',''));
+            AddReferences(OldReleases,Before.Find('releaseIds'),nil);
+            AddUnique(Releases,ReleaseMap.Get(Meta.Get('releaseId',''),''));
+            AddReferences(Releases,Meta.Find('releaseIds'),ReleaseMap);
+            if Releases.AsJSON<>OldReleases.AsJSON then Changed:=True;
+          end;
+          if Changed then Inc(Updated) else Inc(Unchanged);
+        finally
+          OldReleases.Free; Releases.Free; Past.Free;
+          if Before<>Target.Find('scrum') then Before.Free;
+        end;
+      end;
+      Summary.Objects['cards'].Integers['updated']:=Updated;
+      Summary.Objects['cards'].Integers['unchanged']:=Unchanged;
+      Summary.Objects['cards'].Integers['unmatched']:=Unmatched;
+    finally TargetIndex.Free; Targets.Free; SourceCards.Free; CardIds.Free; end;
   end;
 
 begin
@@ -8492,11 +8621,14 @@ begin
     Data:=Transfer.Find(Key);
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
-    if Data.Count>0 then Exit(Fail(501,'scrum-transfer-unavailable','This preview requires planning records without card, list, swimlane or daily data'));
+    if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
+    if (Key='dailyObservations') and (Data.Count>0) then
+      Exit(Fail(501,'scrum-transfer-unavailable','Daily observations are unavailable in the preview'));
   end;
   Shared:=IsShared(Db);
   Summary:=TJSONObject.Create(['dryRun',True,'changed',False,'dailyObservations',0,'truncated',False]);
   Ids:=TStringList.Create;
+  SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
   try
     Ids.Sorted:=True;
     Ids.CaseSensitive:=True;
@@ -8547,6 +8679,19 @@ begin
           end;
         end;
         Decisions:=ResolveScrumRecords(Incoming,Existing,SourceBoard,Kind<>'events');
+        if Kind<>'events' then
+        begin
+          if Kind='sprints' then RefMap:=SprintMap else RefMap:=ReleaseMap;
+          for I:=0 to High(Decisions) do
+          begin
+            Decision:=Decisions[I];
+            if Decision.Action=smaSkip then Continue;
+            TargetId:=Decision.TargetId;
+            if TargetId='' then TargetId:=NewId;
+            RefMap.Add(Incoming.Objects[I].Get('_id',''),TargetId);
+            if (Kind='sprints') and (SprintStates.Find(TargetId)=nil) then SprintStates.Add(TargetId,Decision.State);
+          end;
+        end;
         Group:=TJSONObject.Create;
         Summary.Add(Kind,Group);
         Created:=TJSONArray.Create; Group.Add('created',Created);
@@ -8570,9 +8715,13 @@ begin
         end;
       finally Existing.Free; Incoming.Free; end;
     end;
+    Data:=Transfer.Find('cards');
+    if (Data is TJSONArray) and (Data.Count>0) then
+      try PreviewCards(TJSONArray(Data));
+      except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally Ids.Free; Summary.Free; end;
+  finally SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
