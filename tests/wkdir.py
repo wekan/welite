@@ -173,6 +173,32 @@ def make_tree(tmp, ferret):
                 archive.write(source_wal, 'data/files/db/' + filename)
     finally:
         connection.close()
+    rollback_fixture = tmp / 'grain-rollback-fixture'
+    wkfix.write_from_dump('two', rollback_fixture)
+    database = rollback_fixture / 'wekan.sqlite'
+    connection = sqlite3.connect(database)
+    try:
+        assert connection.execute('PRAGMA journal_mode=DELETE').fetchone() == ('delete',)
+        connection.execute('CREATE TABLE padding (payload BLOB)')
+        connection.executemany('INSERT INTO padding VALUES (zeroblob(4096))', [()] * 32)
+        connection.commit()
+        connection.execute('PRAGMA cache_size=4')
+        connection.execute('PRAGMA cache_spill=ON')
+        table, = connection.execute("SELECT table_name FROM _ferretdb_collections WHERE name='boards'").fetchone()
+        connection.execute(f'UPDATE "{table}" SET _ferretdb_sjson=jsonb_set(_ferretdb_sjson, ?, ?)',
+                           ('$.title', 'Uncommitted board title'))
+        connection.execute('UPDATE padding SET payload=randomblob(4096)')
+        assert b'Uncommitted board title' in database.read_bytes()
+        source_journal = next(p for p in rollback_fixture.iterdir() if p.name.endswith(('-journal', '.nal')))
+        for filename in ('wekan.sqlite-journal', 'wekan.nal'):
+            with zipfile.ZipFile(weddy / (filename + '.zip'), 'w') as archive:
+                archive.write(database, 'data/files/db/wekan.sqlite')
+                archive.write(source_journal, 'data/files/db/' + filename)
+        with zipfile.ZipFile(weddy / 'grain-bad-journal.zip', 'w') as archive:
+            archive.write(database, 'data/files/db/wekan.sqlite')
+            archive.writestr('data/files/db/wekan.nal', bytes(4096))
+    finally:
+        connection.close()
     with zipfile.ZipFile(weddy / 'grain-wal.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.writestr('data/files/db/wekan.sqlite-wal', b'incomplete WAL')
@@ -362,7 +388,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and payload == wkfix.PNG and headers['Content-Type'] == 'image/png'
         assert request('GET', '/wekan/file?' + grain_files + '&board=b1&card=c2&file=a1')[0] == 404
         status, _, avatars = request('GET', '/wekan/avatars?' + grain_files)
-        assert status == 200 and b'avatar=a2' in avatars and b'avatar=a1' not in avatars
+        assert status == 200 and b'avatar=a2' in avatars and b'avatar=a1' not in avatars, (status, avatars)
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
         assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
@@ -374,6 +400,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             grain_wal_url = '/wekan/boards?' + urlencode(dict(root='0', grain=filename, sessionId=admin))
             status, _, recovered = request('GET', grain_wal_url)
             assert status == 200 and b'Only in the backup WAL' in recovered and b'Second domain board' not in recovered
+        for filename in ('wekan.sqlite-journal.zip', 'wekan.nal.zip'):
+            grain_journal_url = '/wekan/boards?' + urlencode(dict(root='0', grain=filename, sessionId=admin))
+            status, _, recovered = request('GET', grain_journal_url)
+            assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered
+        assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-bad-journal.zip'))[0] == 404
+
 
         assert request('GET', '/wekan/boards?root=0&grain=grain.zip&sessionId=' + local,
                        host='localhost')[0] == 403

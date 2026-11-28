@@ -7,7 +7,7 @@ uses Classes, fpjson;
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
-function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, WalPath: string): Boolean;
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath: string; out RollbackJournal: Boolean): Boolean;
 function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings; Extract: Boolean;
   out Output: TStream): Boolean;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
@@ -541,16 +541,17 @@ begin
   finally ScopeOwners.Free; DirectoryCounts.Free; LegacyNames.Free; Paths.Free; Used.Free; Reader.Free; Archive.Free; end;
 end;
 
-function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, WalPath: string): Boolean;
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath: string; out RollbackJournal: Boolean): Boolean;
 const Prefix = 'data/files/db/wekan';
-var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database, Wal: TFullZipFileEntry;
+var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database, Sidecar: TFullZipFileEntry;
   Output: TStream; Name, ShortName, LongName: string; I: Integer;
 begin
   Result := False;
   DatabasePath := '';
-  WalPath := '';
+  SidecarPath := '';
   Database := nil;
-  Wal := nil;
+  Sidecar := nil;
+  RollbackJournal := False;
   Archive := TUnZipper.Create;
   Reader := TArchiveZipReader.Create;
   try
@@ -571,8 +572,6 @@ begin
         if (Database <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size < 512) then Exit;
         Database := Item;
       end
-      else if (Name = Prefix + '.nal') or AnsiEndsStr('-journal', Name) and
-        (AnsiStartsStr(Prefix + '.sqlite-', Name) or AnsiStartsStr(Prefix + '.db-', Name)) then Exit;
     end;
     if Database = nil then Exit;
     ShortName := Prefix + '.wal';
@@ -581,23 +580,32 @@ begin
     begin
       Item := Archive.Entries[I];
       Name := Item.ArchiveFileName;
-      if (Name <> ShortName) and (Name <> LongName) then
+      if (Name = ShortName) or (Name = LongName) then
       begin
-        if (Name = Prefix + '.sqlite-wal') or (Name = Prefix + '.db-wal') then Exit;
+        if (Sidecar <> nil) or Item.IsLink or Item.IsDirectory or ((Item.Size <> 0) and (Item.Size < 32)) then Exit;
+      end
+      else if (Name = Prefix + '.nal') or (Name = Database.ArchiveFileName + '-journal') then
+      begin
+        if (Sidecar <> nil) or Item.IsLink or Item.IsDirectory or ((Item.Size <> 0) and (Item.Size <= 512)) then Exit;
+        RollbackJournal := True;
+      end
+      else
+      begin
+        if (Name = Prefix + '.sqlite-wal') or (Name = Prefix + '.db-wal') or
+           (Name = Prefix + '.sqlite-journal') or (Name = Prefix + '.db-journal') then Exit;
         Continue;
       end;
-      if (Wal <> nil) or Item.IsLink or Item.IsDirectory or ((Item.Size <> 0) and (Item.Size < 32)) then Exit;
-      Wal := Item;
+      Sidecar := Item;
     end;
     if Extract then
     begin
       Output := Reader.Extract(Archive, Database);
       try DatabasePath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
       try
-        if (Wal <> nil) and (Wal.Size > 0) then
+        if (Sidecar <> nil) and (Sidecar.Size > 0) then
         begin
-          Output := Reader.Extract(Archive, Wal);
-          try WalPath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
+          Output := Reader.Extract(Archive, Sidecar);
+          try SidecarPath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
         end;
       except
         DeleteFile(DatabasePath);

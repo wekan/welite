@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Recover single-database rollback journals in Sandstorm grain ZIP backups.
+  SQLite restores the last committed state in a private database copy.
+  Both SQLite backends test the ordinary and 8.3 journal filenames.
+
 - Recover committed WAL changes from Sandstorm grain ZIP backups before
   opening the read-only database views. Checkpoint the private database
   copy using the reader's SQLite naming policy. Both backends can recover

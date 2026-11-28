@@ -59,7 +59,7 @@ type
   public
     // Raises when the file is missing, not SQLite, not a FerretDB database,
     // or cannot be opened without writing to its folder.
-    constructor Create(const DbPath: string; const StagedWal: string = '');
+    constructor Create(const DbPath: string; const StagedSidecar: string = ''; RollbackJournal: Boolean = False);
     destructor Destroy; override;
     function Query(const Sql: string): TWLRows;
     // Physical table of a collection, '' when the collection does not exist.
@@ -562,7 +562,7 @@ begin
   Result := '"' + StringReplace(Name, '"', '""', [rfReplaceAll]) + '"';
 end;
 
-constructor TWKDb.Create(const DbPath, StagedWal: string);
+constructor TWKDb.Create(const DbPath, StagedSidecar: string; RollbackJournal: Boolean);
 var Rows: TWLRows; Row: TWLRow; Size: Int64; DbUri, Wal: string; ShortNames, Live: Boolean; WalSize, Frames: Int64; Columns: TStringArray; Head: array[0..15] of Char; Magic: string; Stream: TFileStream;
   {$IFDEF WLDB_CLI}Output: string;{$ELSE}Code: Integer; LogFrames, WrittenFrames: cint;{$ENDIF}
 begin
@@ -579,12 +579,46 @@ begin
   finally Stream.Free; end;
   SetString(Magic, PChar(@Head[0]), SizeOf(Head));
   if Magic <> 'SQLite format 3'#0 then raise Exception.Create('Not an SQLite database');
-  if StagedWal <> '' then
+  if (StagedSidecar <> '') and RollbackJournal then
+  begin
+    // SQLite must recover a hot journal only against the private archive copy.
+    // Reject super-journal references, which could name another database.
+    Stream := TFileStream.Create(StagedSidecar, fmOpenRead or fmShareDenyNone);
+    try
+      Stream.ReadBuffer(Head, 8);
+      SetString(Magic, PChar(@Head[0]), 8);
+      if Magic <> #$D9#$D5#$05#$F9#$20#$A1#$63#$D7 then
+        raise Exception.Create('Invalid rollback journal header');
+      Stream.Position := Stream.Size - 8;
+      Stream.ReadBuffer(Head, 8);
+      if CompareByte(Head[0], Magic[1], 8) = 0 then
+        raise Exception.Create('Rollback journal references a super-journal');
+    finally Stream.Free; end;
+    if UsesShortSidecars then Wal := ChangeFileExt(DbPath, '.nal') else Wal := DbPath + '-journal';
+    if not RenameFile(StagedSidecar, Wal) then raise Exception.Create('Cannot stage the backup rollback journal');
+    {$IFDEF WLDB_CLI}
+    if not RunCommand('sqlite3', ['-init', {$IFDEF UNIX}'/dev/null'{$ELSE}'NUL'{$ENDIF},
+      '-batch', '-bail', '-noheader', '-list', DbPath, 'PRAGMA schema_version;'],
+      Output, [poNoConsole]) then raise Exception.Create('Cannot recover the backup rollback journal');
+    {$ELSE}
+    Code := sqlite3_open_v2(PChar(DbPath), @FHandle, SQLITE_OPEN_READWRITE, nil);
+    if Code <> SQLITE_OK then raise Exception.Create('Cannot open the staged rollback journal');
+    try
+      Query('PRAGMA schema_version;');
+    finally
+      sqlite3_close(FHandle);
+      FHandle := nil;
+    end;
+    {$ENDIF}
+    if Exists(Wal) then raise Exception.Create('Cannot recover the backup rollback journal');
+  end
+  else
+  if StagedSidecar <> '' then
   begin
     // Only the archive reader supplies a WAL, paired with a private copy.
-    WalSize := WKFileBytes(StagedWal);
+    WalSize := WKFileBytes(StagedSidecar);
     if UsesShortSidecars then Wal := ChangeFileExt(DbPath, '.wal') else Wal := DbPath + '-wal';
-    if not RenameFile(StagedWal, Wal) then raise Exception.Create('Cannot stage the backup WAL');
+    if not RenameFile(StagedSidecar, Wal) then raise Exception.Create('Cannot stage the backup WAL');
     {$IFDEF WLDB_CLI}
     if not RunCommand('sqlite3', ['-init', {$IFDEF UNIX}'/dev/null'{$ELSE}'NUL'{$ENDIF},
       '-batch', '-bail', '-noheader', '-list', DbPath, 'PRAGMA wal_checkpoint(FULL);'],

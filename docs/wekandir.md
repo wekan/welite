@@ -148,13 +148,14 @@ Sandstorm grain backup ZIPs in configured roots open the same read-only
 database views when they contain a `data/files/db/wekan.sqlite`
 or `data/files/db/wekan.db`. The browser validates the ZIP entry and opens a
 private temporary database copy for the request. If the backup contains a
-WAL, SQLite checkpoints that copy before the read-only views open.
+WAL or a single-database hot rollback journal, SQLite recovers that copy
+before opening the read-only views.
 Filesystem attachment and
 avatar downloads read the corresponding entries from the same ZIP.
 
 ## Not done
 
-- Sandstorm grain backup databases with rollback journals remain open.
+- Sandstorm grain backups that require a SQLite super-journal remain open.
 - Object-storage attachment downloads remain open.
 - Only native Linux aarch64 builds were run; other targets and retro browsers
   are unverified for these pages.

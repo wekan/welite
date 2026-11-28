@@ -46,47 +46,49 @@ type
 
   TGrainDb = class(TWKDb)
   private
-    FDatabasePath, FWalPath: string;
+    FDatabasePath, FSidecarPath: string;
     FArchiveInput: TStream;
   public
-    constructor Create(const DatabasePath, WalPath: string; var ArchiveInput: TStream);
+    constructor Create(const DatabasePath, SidecarPath: string; RollbackJournal: Boolean; var ArchiveInput: TStream);
     destructor Destroy; override;
   end;
 
-constructor TGrainDb.Create(const DatabasePath, WalPath: string; var ArchiveInput: TStream);
+constructor TGrainDb.Create(const DatabasePath, SidecarPath: string; RollbackJournal: Boolean; var ArchiveInput: TStream);
 begin
   FDatabasePath := DatabasePath;
-  FWalPath := WalPath;
+  FSidecarPath := SidecarPath;
   FArchiveInput := ArchiveInput;
   ArchiveInput := nil;
-  inherited Create(DatabasePath, WalPath);
+  inherited Create(DatabasePath, SidecarPath, RollbackJournal);
 end;
 
 destructor TGrainDb.Destroy;
 begin
   inherited Destroy;
   FArchiveInput.Free;
-  if FWalPath <> '' then
+  if FSidecarPath <> '' then
   begin
-    DeleteFile(FWalPath);
-    RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(FWalPath)));
+    DeleteFile(FSidecarPath);
+    RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(FSidecarPath)));
     DeleteFile(FDatabasePath + '-wal');
     DeleteFile(FDatabasePath + '-shm');
     DeleteFile(ChangeFileExt(FDatabasePath, '.wal'));
     DeleteFile(ChangeFileExt(FDatabasePath, '.shm'));
+    DeleteFile(FDatabasePath + '-journal');
+    DeleteFile(ChangeFileExt(FDatabasePath, '.nal'));
   end;
   DeleteFile(FDatabasePath);
   RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(FDatabasePath)));
 end;
 
 function ReadGrain(const FileName: string; Extract: Boolean; out DatabasePath: string): Boolean;
-var WalPath: string; Input: TFileStream;
+var SidecarPath: string; RollbackJournal: Boolean; Input: TFileStream;
 begin
   Result := False;
   DatabasePath := '';
   if FileName = '' then Exit;
   Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
-  try Result := GrainDatabase(Input, Extract, DatabasePath, WalPath); finally Input.Free; end;
+  try Result := GrainDatabase(Input, Extract, DatabasePath, SidecarPath, RollbackJournal); finally Input.Free; end;
 end;
 
 function GrainFile(Db: TWKDb; Doc: TJSONObject; const Folder: string; Extract: Boolean; out Stream: TStream): Boolean;
@@ -198,7 +200,7 @@ end;
 
 // Resolve root/domain/db from the request against what wlwkdir found on disk.
 function OpenSite(Request: TRequest; var P: TPage; out Site: TWKSite; out DbName: string; out Db: TWKDb): Boolean;
-var Grain, DatabasePath, WalPath, ArchivePath: string; Roots: TStringArray; RootIndex: Integer; Input: TStream;
+var Grain, DatabasePath, SidecarPath, ArchivePath: string; Roots: TStringArray; RootIndex: Integer; Input: TStream; RollbackJournal: Boolean;
 begin
   Db := nil;
   Grain := Param(Request, 'grain');
@@ -214,8 +216,8 @@ begin
       if ArchivePath = '' then Exit;
       Input := TFileStream.Create(ArchivePath, fmOpenRead or fmShareDenyWrite);
       try
-        if not GrainDatabase(Input, True, DatabasePath, WalPath) then Exit;
-        Db := TGrainDb.Create(DatabasePath, WalPath, Input);
+        if not GrainDatabase(Input, True, DatabasePath, SidecarPath, RollbackJournal) then Exit;
+        Db := TGrainDb.Create(DatabasePath, SidecarPath, RollbackJournal, Input);
       finally Input.Free; end;
       Site.Root := RootIndex;
       Site.Grain := Grain;
