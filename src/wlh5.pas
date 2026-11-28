@@ -5432,10 +5432,10 @@ end;
 function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; out Answer:string; IsDaily:Boolean=False):Integer;
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
-var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql,Day,DailyId,DailyTable,DailyColumn,DailyScope:string;
-  Doc,Changes,Provenance,Reply:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
+var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql,Day,DailyId,DailyTable,DailyColumn,DailyScope,HistoryKind:string;
+  Doc,Changes,Provenance,Reply,HistoryBefore:TJSONObject; Data,Value:TJSONData; FollowUps:TJSONArray;
   Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
-  Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose:Boolean;
+  Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose,RecordPlanningHistory:Boolean;
 
   function Fail(Status:Integer; const Error,Reason:string):Integer;
   var Payload:TJSONObject;
@@ -5494,6 +5494,19 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
       if (Date is TJSONNumber) and TryStrToInt64(Date.AsJSON,Millis) then
       begin Doc.Delete(Key); Doc.Add(Key,JsonDate(Millis)); end;
     end;
+  end;
+
+  procedure FormatRecordDates(RecordDoc:TJSONObject);
+  var Field:string; Nested:TJSONData;
+  begin
+    UseDateStrings(RecordDoc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt']);
+    for Field in ['startSnapshot','closeSnapshot'] do
+    begin
+      Nested:=RecordDoc.Find(Field);
+      if Nested is TJSONObject then UseDateStrings(TJSONObject(Nested),['at']);
+    end;
+    Nested:=RecordDoc.Find('provenance');
+    if Nested is TJSONObject then UseDateStrings(TJSONObject(Nested),['sourceTimestamp']);
   end;
 
   function BuildSprintSnapshot(out Reason:string):Boolean;
@@ -5804,7 +5817,8 @@ begin
       Exit(Fail(409,'scrum-pending','Finish the pending Scrum operation before editing'));
     Guard:=Guard+' AND '+Condition;
   end;
-  Doc:=nil;
+  RecordPlanningHistory:=(Method='scrum.saveSprint') or (Method='scrum.saveRelease') or (Method='scrum.saveEvent');
+  Doc:=nil; HistoryBefore:=nil;
   Shared:=IsShared(Db);
   Revision:=0;
   Scope:=''; SnapshotSql:=''; RolloverSql:='';
@@ -5821,6 +5835,7 @@ begin
       Previous:=Rows[0][0];
       Scope:=Scope+' AND json('+ColumnName+')='+QuotedStr(Previous);
       if Shared then Doc:=ExactObject(PlainDocument(Previous)) else Doc:=ExactObject(Previous);
+      if RecordPlanningHistory then HistoryBefore:=TJSONObject(Doc.Clone);
       Value:=Doc.Find('revision');
       if (Value<>nil) and (not (Value is TJSONNumber) or not TryStrToInt64(Value.AsJSON,Revision) or
         (Revision<0) or (Revision>=High(LongInt))) then Exit(Invalid('Invalid stored revision'));
@@ -6067,19 +6082,20 @@ begin
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
       ' THEN 1 ELSE json(''Scrum data changed'') END; '+SnapshotSql+RolloverSql+Sql+'COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
-    UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt']);
-    for Key in ['startSnapshot','closeSnapshot'] do
+    FormatRecordDates(Doc);
+    if RecordPlanningHistory then
     begin
-      Value:=Doc.Find(Key);
-      if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['at']);
+      if IsSprint then HistoryKind:='scrum-sprint'
+      else if IsEvent then HistoryKind:='scrum-event'
+      else HistoryKind:='scrum-release';
+      if HistoryBefore<>nil then FormatRecordDates(HistoryBefore);
+      RecordScrumPlanningHistory(Db,UserId,BoardId,HistoryKind,Id,HistoryBefore,Doc);
     end;
-    Value:=Doc.Find('provenance');
-    if Value is TJSONObject then UseDateStrings(TJSONObject(Value),['sourceTimestamp']);
     Reply:=TJSONObject.Create;
     Reply.Add('result',Doc); Doc:=nil;
     try Answer:=Reply.AsJSON; finally Reply.Free; end;
     Result:=200;
-  finally Doc.Free; end;
+  finally HistoryBefore.Free; Doc.Free; end;
 end;
 
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);

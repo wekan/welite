@@ -12,6 +12,7 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 // restore. Appended to the board's hash chain as every row is. True when written.
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string=''):Boolean;
+procedure RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject);
 procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string='');
 
 
@@ -512,6 +513,38 @@ begin
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
   RecordLifecycleChange(Db,UserId,BoardId,'','','','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
     RestoredFromId,RestoredByUserId,@Result);
+end;
+
+procedure RecordScrumPlanningHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject);
+var Previous,Next:TJSONObject; Change:string;
+  function Side(Doc:TJSONObject):TJSONObject;
+  var Records:TJSONArray; Snapshot:TJSONData; Field:string;
+  begin
+    Snapshot:=TJSONNull.Create;
+    if Doc<>nil then
+    begin
+      Snapshot.Free;
+      Snapshot:=Doc.Clone;
+      for Field in ['revision','updatedAt','updatedBy','incarnation','rolloverPending',
+        'rolloverTotal','rolloverDone','rolloverError','rolloverLease'] do
+        TJSONObject(Snapshot).Delete(Field);
+    end;
+    Records:=TJSONArray.Create;
+    Records.Add(TJSONObject.Create(['type',Kind,'id',Id,'document',Snapshot]));
+    Result:=TJSONObject.Create(['records',Records]);
+  end;
+begin
+  Previous:=Side(Before); Next:=Side(After);
+  try
+    if CanonicalHistoryValue(Previous)=CanonicalHistoryValue(Next) then Exit;
+    Change:='edited';
+    if Before=nil then Change:='added';
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'scrum',Id,'scrum',Change,Previous,Next);
+    except
+      // History never fails the edit it records.
+    end;
+  finally Next.Free; Previous.Free; end;
 end;
 
 procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string);

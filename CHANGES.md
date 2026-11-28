@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Record sprint, release and event creation and edits in Scrum History.
+  Entries include before and after snapshots in the shared format, and
+  rejected saves leave no history entry.
+
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
   that restoration leaves settings untouched during rollover and can
