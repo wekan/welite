@@ -16,6 +16,7 @@ function LinearBoard(Board:TJSONObject):string;
 function QuireBoard(Board:TJSONObject):string;
 function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
+function ClickUpBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -166,6 +167,160 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function ClickUpBoard(Board:TJSONObject):string;
+const Headers:array[0..31] of string=('Task ID','Task Link','Task Type','Task Custom ID','Task Name','Task Content','Status',
+  'Date created','Date created Text','Due date','Due date Text','Start date','Start date Text','Parent ID','Subtask IDs',
+  'Attachments','Assignees','Tags','Priority','List Name','Folder Name/Path','Space Name','Time Estimated',
+  'Time Estimated Text','Checklists','Comments','Assigned Comments','Time Spent','Time Spent Text','Rolled Up Time',
+  'Rolled Up Time Text','Checklist');
+var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved,Tokens:TStringList;
+  Cards,Items:TJSONArray; Card,Entry,Fields,Ids,Children:TJSONObject; Values,Value:TJSONData;
+  Rows:array of TJSONObject; Cells:TStringArray; Decimal:TFormatSettings;
+  I,J,Count:Integer; Key,Name,Title:string;
+
+  procedure WriteDate(const Key:string; Column:Integer);
+  var At:TDateTime;
+  begin
+    if not TryISO8601ToDate(Card.Get(Key,''),At,True) then Exit;
+    Cells[Column]:=IntToStr(DateTimeToUnix(At,True)*1000+MilliSecondOf(At));
+    Cells[Column+1]:=FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss.zzz"Z"',At);
+  end;
+
+  function Milliseconds(const Value:string):string;
+  var Hours:Double;
+  begin
+    if TryStrToFloat(Value,Hours,Decimal) and (Hours>0) and (Hours<=9007199254740991/3600000) then
+      Result:=IntToStr(Trunc(Hours*3600000+0.5))
+    else Result:='';
+  end;
+
+  function Joined(Target:TStrings):string;
+  var K:Integer;
+  begin
+    Result:='';
+    for K:=0 to Target.Count-1 do
+    begin
+      if K>0 then Result:=Result+',';
+      Result:=Result+Target[K];
+    end;
+  end;
+
+  function Bracket(Target:TStrings):string;
+  begin
+    if Target.Count=0 then Exit('');
+    Result:='['+Joined(Target)+']';
+  end;
+
+  procedure AddToken(const Raw:string);
+  var Text:string;
+  begin
+    Text:=Trim(StringReplace(StringReplace(StringReplace(Raw,',',' ',[rfReplaceAll]),'[',' ',[rfReplaceAll]),']',' ',[rfReplaceAll]));
+    if Text<>'' then Tokens.Add(Text);
+  end;
+
+  function ReadFields:TJSONObject;
+  var K:Integer; Source,Raw:TJSONData; Row:TJSONObject; Field:string;
+  begin
+    Result:=TJSONObject.Create;
+    Source:=Card.Find('customFields');
+    if Source is TJSONArray then for K:=0 to Source.Count-1 do
+    begin
+      Row:=TJSONArray(Source).Objects[K];
+      Field:=FieldNames.Values[Row.Get('_id','')]; Raw:=Row.Find('value');
+      if (Field<>'') and (Raw<>nil) and (Raw.JSONType in [jtString,jtBoolean,jtNumber]) and
+        (Result.Find(Field)=nil) then Result.Add(Field,Raw.AsString);
+    end;
+  end;
+
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
+  UserNames:=TStringList.Create; LabelNames:=TStringList.Create; FieldNames:=TStringList.Create;
+  Columns:=TStringList.Create; Reserved:=TStringList.Create; Tokens:=TStringList.Create;
+  Ids:=TJSONObject.Create; Children:=TJSONObject.Create;
+  try
+    Lines.LineBreak:=#13#10;
+    ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; UserNames.CaseSensitive:=True;
+    LabelNames.CaseSensitive:=True; FieldNames.CaseSensitive:=True; Columns.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title'); IndexNames(LaneNames,Board.Arrays['swimlanes'],'title');
+    IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    for Name in Headers do begin Columns.Add(Name); Reserved.Add(Name); end;
+    for Name in ['Custom ID','Folder','Time Estimate (hours)'] do Reserved.Add(Name);
+    Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+    Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems'];
+    SetLength(Rows,Cards.Count); Count:=0;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Rows[Count]:=Card; Inc(Count); Ids.Add(Card.Get('_id',''),True);
+      Fields:=ReadFields;
+      try
+        for J:=0 to Fields.Count-1 do
+        begin
+          Name:=Fields.Names[J];
+          if (Reserved.IndexOf(Name)<0) and (Columns.IndexOf(Name)<0) then Columns.Add(Name);
+        end;
+      finally Fields.Free; end;
+    end;
+    for I:=0 to Count-1 do
+    begin
+      Card:=Rows[I]; Key:=Card.Get('parentId','');
+      if Ids.Find(Key)=nil then Continue;
+      Values:=Children.Find(Key);
+      if Values=nil then begin Values:=TJSONArray.Create; Children.Add(Key,Values); end;
+      TJSONArray(Values).Add(Card.Get('_id',''));
+    end;
+    SetLength(Cells,Columns.Count);
+    for I:=0 to Columns.Count-1 do Cells[I]:=Columns[I];
+    AddCsvRow(Lines,Cells,Columns.Count);
+    for I:=0 to Count-1 do
+    begin
+      Card:=Rows[I]; Fields:=ReadFields;
+      try
+        for J:=0 to High(Cells) do Cells[J]:='';
+        Cells[0]:=Card.Get('_id',''); Cells[2]:=Fields.Get('Task Type','Task'); Cells[3]:=Fields.Get('Custom ID','');
+        Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
+        Cells[4]:=Title; Cells[5]:=Card.Get('description',''); Cells[6]:=ListNames.Values[Card.Get('listId','')];
+        if Cells[6]='' then Cells[6]:='No status';
+        WriteDate('createdAt',7); WriteDate('dueAt',9); WriteDate('startAt',11);
+        Key:=Card.Get('parentId',''); if Ids.Find(Key)<>nil then Cells[13]:=Key;
+        Tokens.Clear; Values:=Children.Find(Cells[0]);
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do AddToken(Values.Items[J].AsString);
+        Cells[14]:=Bracket(Tokens); Cells[15]:='[]';
+        Tokens.Clear;
+        for Key in ['assignees','members'] do
+        begin
+          Values:=Card.Find(Key);
+          if Values is TJSONArray then for J:=0 to Values.Count-1 do AddToken(UserNames.Values[Values.Items[J].AsString]);
+        end;
+        Cells[16]:=Bracket(Tokens); Tokens.Clear;
+        Values:=Card.Find('labelIds');
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do AddToken(LabelNames.Values[Values.Items[J].AsString]);
+        Cells[17]:=Bracket(Tokens);
+        Name:=LowerCase(Fields.Get('Priority',''));
+        case Name of 'urgent','high','normal','low':Cells[18]:=Name; end;
+        Cells[19]:=LaneNames.Values[Card.Get('swimlaneId','')]; if Cells[19]='Default' then Cells[19]:='';
+        Cells[20]:=Fields.Get('Folder',''); Cells[21]:=Board.Get('title','');
+        Cells[22]:=Milliseconds(Fields.Get('Time Estimate (hours)',''));
+        Value:=Card.Find('spentTime'); if (Value<>nil) and (Value.JSONType=jtNumber) then Cells[27]:=Milliseconds(Value.AsString);
+        Tokens.Clear;
+        for J:=0 to Items.Count-1 do
+        begin
+          Entry:=Items.Objects[J];
+          if Entry.Get('cardId','')=Cells[0] then Tokens.Add(StringReplace(Entry.Get('title',''),',',' ',[rfReplaceAll]));
+        end;
+        Cells[31]:=Joined(Tokens);
+        for J:=Length(Headers) to Columns.Count-1 do Cells[J]:=Fields.Get(Columns[J],'');
+        AddCsvRow(Lines,Cells,Columns.Count);
+      finally Fields.Free; end;
+    end;
+    Result:=Lines.Text;
+  finally Children.Free; Ids.Free; Tokens.Free; Reserved.Free; Columns.Free; FieldNames.Free;
+    LabelNames.Free; UserNames.Free; LaneNames.Free; ListNames.Free; Lines.Free;
+  end;
 end;
 
 function RedmineBoard(Board:TJSONObject):string;

@@ -3133,8 +3133,8 @@ begin
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
         (Format='opml') or (Format='leo') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
-        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine'),
-        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine'));
+        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup'),
+        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'todoist': Body := TodoistBoard(Payload);
@@ -3143,6 +3143,7 @@ begin
         'quire': Body := QuireBoard(Payload);
         'pivotal': Body := PivotalBoard(Payload);
         'redmine': Body := RedmineBoard(Payload);
+        'clickup': Body := ClickUpBoard(Payload);
         'taskwarrior': Body := TaskwarriorBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
         'leo': Body := LeoBoard(Payload);
@@ -3172,7 +3173,7 @@ begin
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
     'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
-    'todoist','meistertask','linear','quire','pivotal','redmine': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
+    'todoist','meistertask','linear','quire','pivotal','redmine','clickup': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
   end;
@@ -6499,7 +6500,18 @@ begin
           else ImportEnglishDate(Card,'endAt',Cell('completed_at'));
         end;
         Priority:=Cell('Priority');
-        if (FormatName='linear') and (Priority<>'') and not SameText(Priority,'No priority') then
+        if FormatName='clickup' then
+        begin
+          case LowerCase(Priority) of
+            '1','urgent':Priority:='Urgent';
+            '2','high':Priority:='High';
+            '3','normal':Priority:='Normal';
+            '4','low':Priority:='Low';
+            else Priority:='';
+          end;
+          if TryStrToInt64(Cell('Time Spent'),Ms) and (Ms>0) then Card.Add('spentTime',Ms/3600000);
+        end;
+        if ((FormatName='linear') or (FormatName='clickup')) and (Priority<>'') and not SameText(Priority,'No priority') then
         begin
           if Definitions.Count=0 then Definitions.Add(TJSONObject.Create(['_id','priority','name','Priority','type','text']));
           Card.Add('customFields',TJSONArray.Create([TJSONObject.Create(['_id','priority','value',Priority])]));

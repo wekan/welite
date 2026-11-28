@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export ClickUp task CSV with parent and subtask IDs, dates, selected
+  custom fields and time spent. ClickUp import restores priority and time
+  spent for the CSV round trip.
+
 - Export Redmine issue CSV with a UTF-8 byte order mark, parent links,
   dependencies and selected custom fields. Chromium checks the relations
   and field selection using a board imported from Redmine CSV.

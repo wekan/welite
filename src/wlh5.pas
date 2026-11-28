@@ -2863,6 +2863,7 @@ begin
     '/export/leo?fields=">Leo (.leo)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/opml?fields=">OPML (.opml)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/taskwarrior?fields=">Taskwarrior (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/clickup?fields=">ClickUp (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/redmine?fields=">Redmine (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/pivotal?fields=">Pivotal Tracker (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/quire?fields=">Quire (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
