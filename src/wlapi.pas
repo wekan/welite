@@ -3133,14 +3133,15 @@ begin
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
         (Format='opml') or (Format='leo') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
-        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire'),
-        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire'));
+        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal'),
+        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'todoist': Body := TodoistBoard(Payload);
         'meistertask': Body := MeisterTaskBoard(Payload);
         'linear': Body := LinearBoard(Payload);
         'quire': Body := QuireBoard(Payload);
+        'pivotal': Body := PivotalBoard(Payload);
         'taskwarrior': Body := TaskwarriorBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
         'leo': Body := LeoBoard(Payload);
@@ -3170,7 +3171,7 @@ begin
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
     'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
-    'todoist','meistertask','linear','quire': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
+    'todoist','meistertask','linear','quire','pivotal': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
   end;
@@ -6004,8 +6005,9 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
 
 function PivotalImport(const Source: TJSONData): TJSONObject;
 var Csv: TCSVDocument; Board, Authors, Card, Comment: TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Tags: TJSONArray;
+  Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields: TJSONArray;
   I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId: string;
+  Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
   function Cell(const Header: string): string;
   var C: Integer;
   begin
@@ -6020,9 +6022,22 @@ var Csv: TCSVDocument; Board, Authors, Card, Comment: TJSONObject;
     Rows.Add(TJSONObject.Create(['_id',Id,Field,Value,'sort',Rows.Count]));
   end;
 
+  procedure AddField(const Name,Kind:string; Value:TJSONData);
+  var Index:Integer; Field:TJSONObject;
+  begin
+    Index:=0;
+    while (Index<Definitions.Count) and (Definitions.Objects[Index].Get('_id','')<>Name) do Inc(Index);
+    if Index=Definitions.Count then Definitions.Add(TJSONObject.Create(['_id',Name,'name',Name,'type',Kind]));
+    Field:=TJSONObject.Create(['_id',Name]);
+    Field.Add('value',Value);
+    Fields.Add(Field);
+  end;
+
 begin
   if not (Source is TJSONString) or (Trim(Source.AsString)='') then raise EConvertError.Create('Invalid Pivotal Tracker CSV');
   Csv:=TCSVDocument.Create;
+  Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+  PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
   Result:=TJSONObject.Create;
   try
     try
@@ -6039,6 +6054,7 @@ begin
       Comments:=TJSONArray.Create; Board.Add('comments',Comments);
       Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
       Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
+      Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell('Title');
@@ -6050,6 +6066,11 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'listId',Stage,'title',Title,'description',Cell('Description'),
           'requestedBy',Cell('Requested By'),'sort',I,'dueComplete',SameText(Stage,'Accepted')]);
         Cards.Add(Card);
+        Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
+        if TryStrToFloat(Cell('Estimate'),Estimate,Decimal) and (Estimate>=0) and not IsInfinite(Estimate) then
+          AddField('Story points','number',TJSONFloatNumber.Create(Estimate));
+        Name:=Cell('Priority');
+        if PriorityPattern.Exec(Name) then AddField('Priority','text',TJSONString.Create(Name));
         ImportEnglishDate(Card,'createdAt',Cell('Created at')); ImportEnglishDate(Card,'endAt',Cell('Accepted at')); ImportEnglishDate(Card,'dueAt',Cell('Deadline'));
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         for Name in (Cell('Labels')+','+Cell('Type')).Split([',']) do
@@ -6093,7 +6114,7 @@ begin
         end;
       end;
     except Result.Free; raise; end;
-  finally Csv.Free; end;
+  finally PriorityPattern.Free; Csv.Free; end;
 end;
 
 function RedmineImport(const Source: TJSONData): TJSONObject;

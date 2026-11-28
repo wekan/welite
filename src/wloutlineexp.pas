@@ -14,6 +14,7 @@ function TodoistBoard(Board:TJSONObject):string;
 function MeisterTaskBoard(Board:TJSONObject):string;
 function LinearBoard(Board:TJSONObject):string;
 function QuireBoard(Board:TJSONObject):string;
+function PivotalBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -21,7 +22,7 @@ function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
 
 implementation
 
-uses Classes, SysUtils, DateUtils, RegExpr, Character, StrUtils;
+uses Classes, SysUtils, DateUtils, RegExpr, Character, StrUtils, Math;
 
 const WhiteSpace = '\s| | | | | | | | | | | | | | | | | |　|﻿';
   TerminalList = '(?i)done|closed|complete|archiv|finished';
@@ -164,6 +165,143 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function PivotalBoard(Board:TJSONObject):string;
+const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
+var Lines,ListNames,UserNames,LabelNames,FieldNames,Owners,Notes,Steps:TStringList;
+  Cards,Comments,Items:TJSONArray; Card,Entry:TJSONObject; Values,Value:TJSONData;
+  Rows:array of TJSONObject; Cells:TStringArray;
+  I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset:Integer;
+  Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Estimate,Accepted,Deadline:string;
+  PriorityPattern,Commas:TRegExpr; Decimal:TFormatSettings; Number:Double;
+
+  function DateText(const Value:string):string;
+  var At:TDateTime; Year,Month,Day:Word;
+  begin
+    if not TryISO8601ToDate(Value,At,True) then Exit('');
+    DecodeDate(At,Year,Month,Day);
+    Result:=Months[Month]+' '+IntToStr(Day)+', '+IntToStr(Year);
+  end;
+
+  procedure ReadDetails;
+  var K:Integer; Field,Person,Text,When:string; Source:TJSONData; Row:TJSONObject;
+  begin
+    Owners.Clear; Notes.Clear; Steps.Clear;
+    for Field in ['assignees','members'] do
+    begin
+      Source:=Card.Find(Field);
+      if Source is TJSONArray then for K:=0 to Source.Count-1 do
+      begin
+        Person:=UserNames.Values[Source.Items[K].AsString];
+        if (Owners.Count<5) and (Person<>'') and (Owners.IndexOf(Person)<0) then Owners.Add(Person);
+      end;
+    end;
+    for K:=0 to Comments.Count-1 do
+    begin
+      Row:=Comments.Objects[K];
+      Text:=Row.Get('text','');
+      if (Row.Get('cardId','')<>Id) or (Trim(Text)='') then Continue;
+      Person:=UserNames.Values[Row.Get('userId','')]; When:=DateText(Row.Get('createdAt',''));
+      if (When<>'') and (Person<>'') then Text:=Text+' ('+Person+' - '+When+')';
+      Notes.Add(Text);
+    end;
+    for K:=0 to Items.Count-1 do
+    begin
+      Row:=Items.Objects[K]; Text:=Trim(Row.Get('title',''));
+      if (Row.Get('cardId','')<>Id) or (Text='') then Continue;
+      Steps.Add(Text); Steps.Add(IfThen(Row.Get('isFinished',False),'completed','not completed'));
+    end;
+  end;
+
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
+  FieldNames:=TStringList.Create; Owners:=TStringList.Create; Notes:=TStringList.Create; Steps:=TStringList.Create;
+  PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
+  Commas:=TRegExpr.Create('\s*,\s*');
+  try
+    Lines.LineBreak:=#13#10;
+    ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
+    FieldNames.CaseSensitive:=True; Owners.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(UserNames,Board.Arrays['users'],'username');
+    IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
+    Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+    SetLength(Rows,Cards.Count); Count:=0; MaxOwners:=1; MaxNotes:=0; MaxSteps:=0;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Rows[Count]:=Card; Inc(Count); Id:=Card.Get('_id','');
+      ReadDetails;
+      if Owners.Count>MaxOwners then MaxOwners:=Owners.Count;
+      if Notes.Count>MaxNotes then MaxNotes:=Notes.Count;
+      if Steps.Count>MaxSteps then MaxSteps:=Steps.Count;
+    end;
+    Width:=11+MaxOwners+MaxNotes+MaxSteps; SetLength(Cells,Width);
+    Cells[0]:='Title'; Cells[1]:='Labels'; Cells[2]:='Type'; Cells[3]:='Estimate'; Cells[4]:='Priority';
+    Cells[5]:='Current State'; Cells[6]:='Created at'; Cells[7]:='Accepted at'; Cells[8]:='Deadline';
+    Cells[9]:='Requested By'; Cells[10]:='Description';
+    for I:=11 to 10+MaxOwners do Cells[I]:='Owned By';
+    for I:=11+MaxOwners to 10+MaxOwners+MaxNotes do Cells[I]:='Comment';
+    Offset:=11+MaxOwners+MaxNotes;
+    for I:=0 to MaxSteps-1 do Cells[Offset+I]:=IfThen(Odd(I),'Task Status','Task');
+    AddCsvRow(Lines,Cells,Width,'=');
+    for I:=0 to Count-1 do
+    begin
+      Card:=Rows[I]; Id:=Card.Get('_id','');
+      Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
+      Kind:=''; Labels:='';
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Name:=Trim(LabelNames.Values[Values.Items[J].AsString]); if Name='' then Continue;
+        Key:=LowerCase(Name);
+        if (Kind='') and ((Key='feature') or (Key='bug') or (Key='chore') or (Key='epic') or (Key='release')) then
+        begin Kind:=Key; Continue; end;
+        if Labels<>'' then Labels:=Labels+', ';
+        Labels:=Labels+Commas.Replace(Name,' ',False);
+      end;
+      if Kind='' then Kind:='feature';
+      State:=LowerCase(Trim(ListNames.Values[Card.Get('listId','')]));
+      case State of
+        'unscheduled','unstarted','planned','started','finished','delivered','accepted','rejected':;
+        else State:=IfThen(Card.Get('endAt','')<>'','accepted','unstarted');
+      end;
+      Priority:=''; Points:=''; Estimate:='';
+      Values:=Card.Find('customFields');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
+        Value:=Entry.Find('value');
+        if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) then Continue;
+        case Name of
+          'Story points':Points:=Value.AsString;
+          'Estimate':Estimate:=Value.AsString;
+          'Priority':if PriorityPattern.Exec(Value.AsString) then Priority:=Value.AsString;
+        end;
+      end;
+      if Points='' then Points:=Estimate;
+      if TryStrToFloat(Points,Number,Decimal) and not IsNan(Number) and not IsInfinite(Number) then
+        Points:=FloatToStr(Number,Decimal) else Points:='';
+      Creator:=Card.Get('requestedBy',''); if Creator='' then Creator:=UserNames.Values[Card.Get('userId','')];
+      Accepted:=''; if State='accepted' then Accepted:=DateText(Card.Get('endAt',''));
+      Deadline:=''; if Kind='release' then Deadline:=DateText(Card.Get('dueAt',''));
+      Cells[0]:=Title; Cells[1]:=Labels; Cells[2]:=Kind; Cells[3]:=Points; Cells[4]:=Priority; Cells[5]:=State;
+      Cells[6]:=DateText(Card.Get('createdAt','')); Cells[7]:=Accepted; Cells[8]:=Deadline;
+      Cells[9]:=Creator; Cells[10]:=Card.Get('description','');
+      ReadDetails;
+      for J:=0 to MaxOwners-1 do if J<Owners.Count then Cells[11+J]:=Owners[J] else Cells[11+J]:='';
+      for J:=0 to MaxNotes-1 do if J<Notes.Count then Cells[11+MaxOwners+J]:=Notes[J] else Cells[11+MaxOwners+J]:='';
+      for J:=0 to MaxSteps-1 do if J<Steps.Count then Cells[Offset+J]:=Steps[J] else Cells[Offset+J]:='';
+      AddCsvRow(Lines,Cells,Width,'=');
+    end;
+    Result:=Lines.Text;
+  finally Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free; FieldNames.Free;
+    LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free;
+  end;
 end;
 
 function QuireBoard(Board:TJSONObject):string;

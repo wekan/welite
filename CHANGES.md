@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Pivotal Tracker story CSV with states, dates, selected comments
+  and tasks. Story points and priority now survive import and export.
+
 - Export Quire project CSV with numbered parent links, selected priorities
   and dates, and separate columns for assignees and tags. Chromium checks
   hierarchy and field selection.
