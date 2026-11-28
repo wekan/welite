@@ -271,7 +271,7 @@ Next, after this goal:
   Also left are additional History field restore types and row summaries beyond
   card labels and active members, card, list and swimlane colors, card dates,
   completion and time tracking, card archive restoration,
-  checklist visibility in card details and restoration from existing rows, checklist and item
+  checklist visibility edits and restoration from card History, checklist and item
   title history and item completion history from HTML5 and REST edits, and
   list WIP limit summaries.
   An assigned-only member: the attachment API, the file routes, the

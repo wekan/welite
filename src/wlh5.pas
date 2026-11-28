@@ -1564,6 +1564,15 @@ begin
     if Writable then
       Checklist := Checklist + InlinedForm('js-edit-checklist-title', ChecklistUrl + '/title',
         Words.Text('checklist', 'Checklist'), Lists[i][1], True);
+    if Writable then
+      Checklist := Checklist + '<form class="js-checklist-visibility" method="post" action="' +
+        HtmlAttr(ChecklistUrl + '/visibility') + '" up-submit up-target=".board-wrapper">' +
+        '<button type="submit" name="hideCheckedChecklistItems" value="' +
+        IfThen(Lists[i][3]='1','false','true') + '" aria-pressed="' + IfThen(Lists[i][3]='1','true','false') +
+        '">' + E(Words.Text('hideCheckedChecklistItems','Hide checked checklist items')) + '</button>' +
+        '<button type="submit" name="hideAllChecklistItems" value="' +
+        IfThen(Lists[i][4]='1','false','true') + '" aria-pressed="' + IfThen(Lists[i][4]='1','true','false') +
+        '">' + E(Words.Text('hideAllChecklistItems','Hide all checklist items')) + '</button></form>';
     if Lists[i][2] <> '' then
       Checklist := Checklist + Deadline(Lists[i][2], ChecklistUrl, 'checklist');
     // WeKan's progress: the share of its items checked, shown once one is.
@@ -8557,6 +8566,7 @@ begin
   else if (n = 7) and (P[4] = 'attachments') and (P[6] = 'background') then Action := 'attachment-background'
   else if (n = 7) and (P[4] = 'custom-fields') and (P[6] = 'toggle') then Action := 'toggle-field'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'items') then Action := 'add-item'
+  else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'visibility') then Action := 'checklist-visibility'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'title') then Action := 'checklist-title'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'due') then Action := 'checklist-due'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'delete') then Action := 'delete-checklist'
@@ -8713,6 +8723,18 @@ begin
     Code := ToggleViewCardMember(T, S.UserId, BoardId, CardId, P[5], Error)
   else if Action = 'add-comment' then
     Code := AddViewComment(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['comment'], NewId, Error)
+  else if Action = 'checklist-visibility' then
+  begin
+    if Request.ContentFields.IndexOfName('hideCheckedChecklistItems') >= 0 then
+    begin
+      if Request.ContentFields.IndexOfName('hideAllChecklistItems') >= 0 then
+      begin Error := 'Invalid checklist visibility'; Code := 400; end
+      else Code := SetViewChecklistVisibility(T, S.UserId, BoardId, CardId, ChecklistId,
+        'hideCheckedChecklistItems', Request.ContentFields.Values['hideCheckedChecklistItems'], Error);
+    end
+    else Code := SetViewChecklistVisibility(T, S.UserId, BoardId, CardId, ChecklistId,
+      'hideAllChecklistItems', Request.ContentFields.Values['hideAllChecklistItems'], Error);
+  end
   else if Action = 'checklist-title' then
     Code := RenameViewChecklist(T, S.UserId, BoardId, CardId, ChecklistId, ItemId, Title, Error)
   else if Action = 'checklist-due' then

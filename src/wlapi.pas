@@ -257,6 +257,7 @@ function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:strin
 function CreateViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out ChecklistId,Error:string):Integer;
 function AddViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,Title:string;out ItemId,Error:string):Integer;
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
+function SetViewChecklistVisibility(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Field, Value: string; out Error: string): Integer;
 function RenameViewChecklist(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Title: string;
   out Error: string): Integer;
 function DeleteViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId: string;
@@ -15668,6 +15669,36 @@ begin
     '; SELECT CASE WHEN (SELECT count(*) FROM ' + TableName + ' WHERE ' + Scope + ' AND ' + Field + ' IS ' + Literal +
     ')=1 THEN 1 ELSE json(''Checklist field write failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); Error := 'Could not update checklist'; Exit(500); end;
+end;
+
+function SetViewChecklistVisibility(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, Field, Value: string; out Error: string): Integer;
+var Rows:TWLRows; OldValue,NewValue,Guard:string; Before,After:TJSONObject;
+begin
+  if ChecklistId='' then begin Error:='Checklist not found';Exit(404);end;
+  Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
+  if Result<>200 then Exit;
+  if ((Field<>'hideCheckedChecklistItems') and (Field<>'hideAllChecklistItems')) or
+    ((Value<>'true') and (Value<>'false')) then begin Error:='Invalid checklist visibility';Exit(400);end;
+  Rows:=T.Db.Query('SELECT COALESCE('+Field+',0) FROM checklists WHERE id='+QuotedStr(ChecklistId)+';');
+  if Length(Rows)<>1 then begin Error:='Checklist not found';Exit(404);end;
+  OldValue:=IfThen(Rows[0][0]='1','1','0');
+  NewValue:=IfThen(Value='true','1','0');
+  if OldValue=NewValue then Exit;
+  Guard:='SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(ChecklistId)+
+    ' AND COALESCE('+Field+',0)='+OldValue+') THEN 1 ELSE json(''Checklist visibility changed'') END; ';
+  Result:=WriteViewChecklistField(T,BoardId,CardId,ChecklistId,'',Field,NewValue,Error,'',Guard);
+  if Result<>200 then Exit;
+  Before:=TJSONObject.Create(['field',Field,'value',OldValue='1']);
+  After:=TJSONObject.Create(['field',Field,'value',NewValue='1']);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'checklist',ChecklistId,'checklists','edited',Before,After,'','',CardId);
+    except
+      // History never fails the edit it records.
+    end;
+  finally
+    Before.Free;After.Free;
+  end;
 end;
 
 procedure RecordChecklistTitleEdit(Db:TWLDb;const UserId,BoardId,CardId,EntityType,EntityId,OldTitle,Title:string);
