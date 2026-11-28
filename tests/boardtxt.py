@@ -477,6 +477,7 @@ def run(request,database,administrator,member,base):
         dict(id=7, name='Future sprint', state='future', startDate='2026-10-01', endDate='2026-10-09'),
         'Sprint@ae[id=8,state=ACTIVE,name=Active, sprint,startDate=2026-10-10,endDate=2026-10-19]',
         dict(id=9, name='Closed sprint', state='closed'),
+        'unrecognized representation',
     ]
     status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(ranked).encode())
     assert status == 200, body
@@ -484,6 +485,9 @@ def run(request,database,administrator,member,base):
     status, _, body = request('GET', '/api/boards/' + imported + '/export/taiga?' +
                               urlencode(dict(token=administrator, fields='scrum')))
     assert status == 200, body
+    with sqlite3.connect(database) as con:
+        detail, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?', (imported,)).fetchone()
+        assert '/issues/0/customfield_10022: unrecognized Jira sprint skipped' in detail
     dump = json.loads(body)
     assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
     assert next(row for row in dump['user_stories'] if row['subject'] == 'Last')['milestone'] == 'Active, sprint'

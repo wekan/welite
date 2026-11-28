@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Report unrecognized Jira sprint values with their issue and field
+  locations while preserving valid sprint assignments in the same import.
+
 - Report incomplete Jira comment pages while retaining the comments present
   in the import file.
 

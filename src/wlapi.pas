@@ -5835,6 +5835,10 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
   function ReadSprint(Value:TJSONData; const Path:string):string;
   var Raw,Legacy,Sprint:TJSONObject; Parts:TStringList; Separator:TRegExpr;
     Item,Body,RecordId,SprintName,State,Goal:string; StartBracket,Equals:Integer;
+    procedure ReportInvalid;
+    begin
+      Losses.Add(Path+': unrecognized Jira sprint skipped');
+    end;
   begin
     Result:='';
     Legacy:=nil;
@@ -5844,7 +5848,7 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
       begin
         Body:=Trim(Value.AsString);
         StartBracket:=Pos('[',Body);
-        if (StartBracket=0) or (Copy(Body,Length(Body),1)<>']') then Exit;
+        if (StartBracket=0) or (Copy(Body,Length(Body),1)<>']') then begin ReportInvalid; Exit; end;
         Legacy:=TJSONObject.Create;
         Parts:=TStringList.Create;
         Separator:=TRegExpr.Create(',(?=[a-zA-Z]+=)');
@@ -5858,14 +5862,14 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
         finally Separator.Free; Parts.Free; end;
         Raw:=Legacy;
       end
-      else Exit;
+      else begin ReportInvalid; Exit; end;
       Value:=Raw.Find('id');
-      if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) then Exit;
+      if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) then begin ReportInvalid; Exit; end;
       RecordId:=Value.AsString;
       SprintName:=Trim(Str(Raw,'name'));
       State:=LowerCase(Str(Raw,'state'));
       if not ExecRegExpr('^[0-9]+$',RecordId) or (SprintName='') or
-        ((State<>'future') and (State<>'active') and (State<>'closed')) then Exit;
+        ((State<>'future') and (State<>'active') and (State<>'closed')) then begin ReportInvalid; Exit; end;
       if State='closed' then
       begin
         if SprintLookup.Find(RecordId)=nil then
