@@ -440,6 +440,7 @@ weddy-specs/scrum-velocity-stored.e2e.js
 weddy-specs/scrum-transfer-stored.e2e.js
 scrum-daily-history.e2e.js: daily Scrum observations retain measured estimates and obey assigned-card access
 scrum-daily-history.e2e.js: daily history streams a bounded recent window and labels truncation
+scrum-scope-history.e2e.js
 weddy-specs/scrum-configure.e2e.js
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility
 weddy-specs/jira-import-fidelity.e2e.js

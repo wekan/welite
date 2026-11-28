@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Open Sprint Report from the board view menu and choose a sprint to
+  render the daily observations and scope-change charts. The scope chart
+  displays a warning when History cannot reproduce the stored snapshot.
+
 - Replay sprint scope and remaining estimates through the Scrum History
   method. Flag discrepancies against stored snapshots and restrict an
   assigned-only member’s totals to their assigned cards.

@@ -4613,15 +4613,77 @@ begin
   finally Visible.Free; Data.Free; end;
 end;
 
+function BoardSprintReport(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,SelectedSprint:string):string;
+var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesAttrs:string;
+
+  function LabelAttr(const Name,Key,Fallback:string):string;
+  begin
+    Result:=' data-'+Name+'="'+HtmlAttr(Words.Text(Key,Fallback))+'"';
+  end;
+
+  function Loading(const BodyClass:string):string;
+  begin
+    Result:='<div class="'+BodyClass+'"><p role="status">'+E(Words.Text('loading','Loading'))+'</p></div>';
+  end;
+
+  function ExportLink(const Key:string):string;
+  begin
+    Result:='<a class="button js-export-chart" href="#" data-chart-key="'+Key+'" data-sprint-id="'+
+      HtmlAttr(SelectedSprint)+'">'+E(Words.Text('export','Export'))+'</a>';
+  end;
+
+begin
+  Sprints:=ScrumRecordNames(Db,BoardId,'scrumSprints','_wl_scrum_sprints');
+  Found:=False;
+  Result:='<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
+    HtmlAttr(Route+'?view=sprint-report')+'"><h2>'+E(Words.Text('board-view-sprint-report','Sprint Report'))+
+    '</h2><p class="warning js-scrum-error" role="alert" hidden></p><label>'+E(Words.Text('scrum-sprint','Sprint'))+
+    '<select class="js-scrum-sprint"><option value="">—</option>';
+  for Sprint in Sprints do
+  begin
+    IsSelected:=Sprint[0]=SelectedSprint;
+    Found:=Found or IsSelected;
+    Result:=Result+'<option value="'+HtmlAttr(Sprint[0])+'"'+IfThen(IsSelected,' selected','')+'>'+E(Sprint[1])+'</option>';
+  end;
+  Result:=Result+'</select></label>';
+  if not Found then
+    Exit(Result+'<p>'+E(Words.Text('scrum-select-sprint','Select a sprint to view its report.'))+'</p></section>');
+
+  BoardAttrs:=' data-board="'+HtmlAttr(BoardId)+'" data-sprint="'+HtmlAttr(SelectedSprint)+'"';
+  SeriesAttrs:=LabelAttr('partial','scrum-partial-report','Partial report')+
+    LabelAttr('scope','scrum-observed-scope','Scope')+LabelAttr('remaining','scrum-incomplete','Remaining')+
+    LabelAttr('completed','scrum-completed','Completed');
+  Result:=Result+ExportLink('scrumSprint')+
+    '<section class="scrum-daily-history js-scrum-daily"'+BoardAttrs+SeriesAttrs+
+    LabelAttr('loading','loading','Loading')+LabelAttr('empty','scrum-daily-empty','No observations')+
+    LabelAttr('partial-snapshot','scrum-partial-snapshot','Partial snapshot')+
+    LabelAttr('truncated','scrum-daily-truncated','Older observations omitted')+
+    LabelAttr('cards','cards','Cards')+LabelAttr('estimate','scrum-estimate','Estimate')+
+    LabelAttr('total','scrum-total','Total')+'><h3>'+E(Words.Text('scrum-daily-observations','Daily observations'))+
+    '</h3>'+ExportLink('scrumDaily')+Loading('js-scrum-daily-body')+'</section>'+
+    '<section class="scrum-scope-history js-scrum-scope"'+BoardAttrs+SeriesAttrs+
+    LabelAttr('empty','scrum-scope-history-empty','No changes since the sprint started.')+
+    LabelAttr('inconsistent','scrum-scope-history-inconsistent','History does not reproduce this sprint’s snapshot.')+
+    LabelAttr('truncated','scrum-scope-history-truncated','Only the first changes could be read.')+
+    LabelAttr('cause-start','scrum-scope-cause-start','Sprint started')+
+    LabelAttr('cause-scrum','scrum-scope-cause-scrum','Sprint membership changed')+
+    LabelAttr('cause-custom-fields','scrum-scope-cause-customFields','Estimate changed')+
+    LabelAttr('cause-dates','scrum-scope-cause-dates','Completion changed')+
+    LabelAttr('cause-position','scrum-scope-cause-position','Card moved')+
+    LabelAttr('cause-lifecycle','scrum-scope-cause-lifecycle','Card archived or restored')+
+    '><h3>'+E(Words.Text('scrum-scope-history','Scope and burndown, change by change'))+'</h3>'+
+    Loading('js-scrum-scope-body')+'</section></section>';
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
-  SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView: Boolean;
+  SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge:string;
+  ScrumVisibility,ScrumValues,IssueBadge,SelectedSprint:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -4723,18 +4785,22 @@ begin
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
   TimeView := SelectedView = 'time';
+  SprintReport := SelectedView = 'sprint-report';
+  SelectedSprint := '';
+  if (Query<>nil) and SprintReport then SelectedSprint:=Query.Values['sprint'];
   Canvas := '';
   if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
-  else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly);
+  else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly)
+  else if SprintReport then Canvas := BoardSprintReport(Db,Words,BoardId,Route,SelectedSprint);
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 ORDER BY sort,id;');
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView) then
+  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport) then
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView) then
+  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport) then
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
     not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers');
   for i := 0 to High(Lanes) do
@@ -5107,7 +5173,7 @@ begin
       '"><div class="header"><span class="header-title">' + E(Words.Text('board-view', 'Board View')) + '</span><a class="close-btn js-close-pop-over" ' +
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list"><li>' +
       '<a class="js-board-view-entry js-open-swimlanes-view" href="' + ViewLink('swimlanes') + '"><i class="fa fa-th-large"></i> ' +
-      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView, '', ' <i class="fa fa-check"></i>') + '</a></li><li>' +
+      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport, '', ' <i class="fa fa-check"></i>') + '</a></li><li>' +
       '<a class="js-board-view-entry js-open-cal-view" href="' + ViewLink('calendar') + '"><i class="fa fa-calendar"></i> ' +
       E(Words.Text('board-view-cal', 'Calendar')) + IfThen(CalendarView, ' <i class="fa fa-check"></i>', '') + '</a></li><li>' +
       '<a class="js-board-view-entry js-open-calendar-mode-view" href="' + ViewLink('calendar-mode') +
@@ -5115,6 +5181,9 @@ begin
       IfThen(CalendarMode, ' <i class="fa fa-check"></i>', '') + '</a></li>' +
       '<li><a class="js-board-view-entry js-open-time-view" href="' + ViewLink('time') + '"><i class="fa fa-clock-o"></i> ' +
       E(Words.Text('board-view-time', 'Time')) + IfThen(TimeView, ' <i class="fa fa-check"></i>', '') + '</a></li>' +
+      '<li><a class="js-board-view-entry js-open-sprint-report-view" href="'+ViewLink('sprint-report')+
+      '"><i class="fa fa-bar-chart"></i> '+E(Words.Text('board-view-sprint-report','Sprint Report'))+
+      IfThen(SprintReport,' <i class="fa fa-check"></i>','')+'</a></li>'+
       IfThen(S.UserId <> '', '<li><a class="js-board-view-entry js-open-multiboard-cal-view" href="' + ViewLink('multiboard-calendar') +
         '"><i class="fa fa-calendar"></i> ' + E(Words.Text('board-view-multiboard-cal', 'Multi Board Calendar')) +
         IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', '') + '</ul></div></template>' +
