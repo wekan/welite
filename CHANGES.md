@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Report incomplete Jira comment pages while retaining the comments present
+  in the import file.
+
 - Link imported Jira comments to a login-disabled author profile when the
   Jira export identifies the author.
 

@@ -6121,8 +6121,17 @@ begin
         AddNamed(Definitions,Key,'name',Name,Kind);
         Field:=TJSONObject.Create(['_id',Key]); Fields.Add(Field); Field.Add('value',Value.Clone);
       end;
-      Data:=Obj(JiraFields,'comment');
-      if Data<>nil then Data:=TJSONObject(Data).Find('comments');
+      Part:=Obj(JiraFields,'comment');
+      Data:=nil;
+      if Part<>nil then
+      begin
+        Data:=Part.Find('comments');
+        J:=0;
+        if Data is TJSONArray then J:=Data.Count;
+        Value:=Part.Find('total');
+        if ((Value is TJSONNumber) and (Value.AsFloat>J)) or (Part.Get('startAt',0)>0) then
+          Losses.Add('/issues/'+IntToStr(I)+'/fields/comment: the Jira export contains only part of this issue''s comments');
+      end;
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
       begin
         if not (Data.Items[J] is TJSONObject) then Continue;

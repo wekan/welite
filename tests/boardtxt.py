@@ -365,7 +365,7 @@ def run(request,database,administrator,member,base):
                                            dict(type='hardBreak'),
                                            dict(type='inlineCard', attrs=dict(url='https://example.test'))])])]),
     ])
-    jira['issues'][0]['fields']['comment'] = dict(comments=[
+    jira['issues'][0]['fields']['comment'] = dict(total=2, comments=[
         dict(body='Imported comment', author=dict(displayName='Jira reviewer'),
              created='2026-10-10T12:30:00.000+0200'),
     ])
@@ -391,6 +391,9 @@ def run(request,database,administrator,member,base):
                     "FROM card_comments c JOIN cards a ON a.id=c.cardId JOIN users u ON u.id=c.userId "
                     "WHERE a.boardId=?", (imported,)).fetchone()
                 assert comment == ('Jira reviewer: Imported comment', 'Jira reviewer', 1), comment
+                detail, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?',
+                                      (imported,)).fetchone()
+                assert 'only part of this issue' in detail
             status, _, description_body = request('GET', '/api/boards/' + imported + '/export/jira?' +
                 urlencode(dict(token=administrator, fields='description')))
             assert status == 200, description_body
