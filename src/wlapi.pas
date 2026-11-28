@@ -3138,6 +3138,7 @@ begin
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'todoist': Body := TodoistBoard(Payload);
+        'meistertask': Body := MeisterTaskBoard(Payload);
         'taskwarrior': Body := TaskwarriorBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
         'leo': Body := LeoBoard(Payload);
@@ -3167,7 +3168,7 @@ begin
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
     'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
-    'todoist': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
+    'todoist','meistertask': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
   end;

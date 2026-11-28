@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export MeisterTask project CSV with sections, task notes, due dates,
+  completed status and selected labels. Chromium verifies the CSV and
+  field selection.
+
 - Export Todoist CSV with sections, task priorities and tags, start
   dates and deadlines, unfinished checklist entries and notes. Downloads
   preserve the CSV line endings and quoted fields.

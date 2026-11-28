@@ -11,6 +11,7 @@ function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 function LeoBoard(Board:TJSONObject):string;
 function TaskwarriorBoard(Board:TJSONObject):string;
 function TodoistBoard(Board:TJSONObject):string;
+function MeisterTaskBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -145,19 +146,11 @@ begin
   end;
 end;
 
-function TodoistBoard(Board:TJSONObject):string;
-var Lines, Sections, ListNames, Labels, Users:TStringList;
-  Cards, Items, Comments:TJSONArray;
-  Card, Entry:TJSONObject;
-  Spaces:TRegExpr; Values:TJSONData;
-  Section, CardId, Key, Content, Priority, Owner, Name, StartDate, DueDate, DateLang, Zone, Deadline, DeadlineLang:string;
-  I,J:Integer;
-
-  procedure Row(const Cells:array of string);
-  var Column:Integer; Line,Cell:string;
-  begin
+procedure AddCsvRow(Lines:TStrings; const Cells:array of string; Width:Integer);
+var Column:Integer; Line,Cell:string;
+begin
     Line:='';
-    for Column:=0 to 13 do
+    for Column:=0 to Width-1 do
     begin
       if Column>0 then Line:=Line+',';
       if Column>High(Cells) then Continue;
@@ -167,7 +160,64 @@ var Lines, Sections, ListNames, Labels, Users:TStringList;
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
-  end;
+end;
+
+function MeisterTaskBoard(Board:TJSONObject):string;
+var Lines, ListNames, Labels, Tags:TStringList;
+  Cards:TJSONArray; Values:TJSONData; Card:TJSONObject;
+  Project, Section, Title, Due, Status, Name, TagText:string; At:TDateTime; I,J:Integer;
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create;
+  Labels:=TStringList.Create; Tags:=TStringList.Create;
+  try
+    Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
+    Project:=Board.Get('title','');
+    if Project='' then Project:='WeKan board';
+    AddCsvRow(Lines,['project','section','name','notes','due_date','status','tags'],7);
+    Cards:=Board.Arrays['cards'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Section:=ListNames.Values[Card.Get('listId','')];
+      if Section='' then Section:='No section';
+      Title:=Trim(Card.Get('title',''));
+      if Title='' then Title:='Untitled';
+      Due:='';
+      if TryISO8601ToDate(Card.Get('dueAt',''),At,True) then
+        Due:=FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss',At)+'+00:00';
+      Status:=IfThen(Card.Get('endAt','')<>'','2','1');
+      Tags.Clear;
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Name:=Trim(StringReplace(Labels.Values[Values.Items[J].AsString],';',',',[rfReplaceAll]));
+        if Name<>'' then Tags.Add(Name);
+      end;
+      TagText:='';
+      for J:=0 to Tags.Count-1 do
+      begin
+        if J>0 then TagText:=TagText+'; ';
+        TagText:=TagText+Tags[J];
+      end;
+      AddCsvRow(Lines,[Project,Section,Title,Card.Get('description',''),Due,Status,TagText],7);
+    end;
+    Result:=Lines.Text;
+  finally Tags.Free; Labels.Free; ListNames.Free; Lines.Free; end;
+end;
+
+function TodoistBoard(Board:TJSONObject):string;
+var Lines, Sections, ListNames, Labels, Users:TStringList;
+  Cards, Items, Comments:TJSONArray;
+  Card, Entry:TJSONObject;
+  Spaces:TRegExpr; Values:TJSONData;
+  Section, CardId, Key, Content, Priority, Owner, Name, StartDate, DueDate, DateLang, Zone, Deadline, DeadlineLang:string;
+  I,J:Integer;
+
+  procedure Row(const Cells:array of string);
+  begin AddCsvRow(Lines,Cells,14); end;
 
   function CardSection(Entry:TJSONObject):string;
   begin
