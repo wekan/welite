@@ -719,6 +719,15 @@ then a stopped one (`immutable=1`). Without FerretDB the databases are loaded
 from `tests/wkdir/*.sql`, FerretDB-written dumps that
 `python3 tests/wkfix.py --dump` refreshes.
 
+For a native Windows run, use Windows Python 3.11+ with SQLite 3.45 or newer,
+a native FPC, and matching-architecture `sqlite3.dll` and `sqlite3.exe`
+available on PATH. Set `TMPDIR` to the repository's temporary directory.
+Enable Windows Developer Mode or run from a shell permitted to create
+symbolic links for the filesystem cases. Set `FERRETDB` to a nonexistent
+path to use the stopped, FerretDB-written fixtures in a Windows smoke run.
+The cross-build suite also compiles the reader harness for each Windows
+architecture and SQLite backend.
+
 For an emulated target, set `FPC` to the compiler wrapper and
 `WELITE_WKDIR_RUNNER` to the executable and arguments used to run the
 compiled harness and server, quoted as a command line. On a Linux host with

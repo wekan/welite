@@ -34,6 +34,8 @@ RUNNER = shlex.split(os.environ.get('WELITE_WKDIR_RUNNER', ''))
 
 
 def command(binary, *args):
+    if os.name == 'nt':
+        binary = binary.with_suffix('.exe')
     return [*RUNNER, str(binary), *args]
 
 
@@ -98,7 +100,7 @@ def make_tree(tmp, ferret):
     (weddy / 'domains' / 'nodb.example' / 'files' / 'attachments').mkdir(parents=True)
     # Not domains: an invalid name and a symbolic link to another domain.
     (weddy / 'domains' / 'Bad_Name' / 'files' / 'db').mkdir(parents=True)
-    os.symlink(weddy / 'domains' / 'two.example', weddy / 'domains' / 'link.example')
+    os.symlink(weddy / 'domains' / 'two.example', weddy / 'domains' / 'link.example', target_is_directory=True)
     with zipfile.ZipFile(weddy / 'Example board.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('wekan.json', json.dumps({
             'title': 'Export <title>', 'description': 'Export & description',
@@ -230,7 +232,7 @@ def harness_checks(binary, env, live):
                      ('0', 'plain.example'), ('0', 'two.example'), ('1', ''), ('2', '')], names
     one = [s for s in sites if s[1] == 'one.example'][0]
     assert one[4:] == ['1', '2026-01-01', '2026-12-31'], one
-    assert sites[-1][3].endswith('/snap/files') and sites[-2][3].endswith('/single/files'), sites
+    assert sites[-1][3].replace(os.sep, '/').endswith('/snap/files') and sites[-2][3].replace(os.sep, '/').endswith('/single/files'), sites
     assert run('dbs', '0', 'one.example') == ['wekan', 'default=wekan']
     cards = run('open', '0', 'one.example', 'wekan', 'cards')
     assert cards[0].endswith('?mode=ro' if live else '?immutable=1'), cards[0]
@@ -241,8 +243,8 @@ def harness_checks(binary, env, live):
     files = {}
     for fid in ['a1', 'a2', 'a3', '../../secret', 'a5', 'a6']:
         files[fid] = run('file', '0', 'one.example', 'wekan', fid)[0]
-    assert files['a1'].startswith('file|') and files['a1'].endswith('/one.example/files/attachments/a1.txt'), files
-    assert files['a2'].endswith('/attachments/a2-original-photo.png'), files
+    assert files['a1'].startswith('file|') and files['a1'].replace(os.sep, '/').endswith('/one.example/files/attachments/a1.txt'), files
+    assert files['a2'].replace(os.sep, '/').endswith('/attachments/a2-original-photo.png'), files
     # NEGATIVE: traversal in the recorded path or the id, and a symlink out of the folder.
     assert files['a3'] == files['../../secret'] == files['a5'] == 'none|missing', files
     assert files['a6'] == 'none|storage', files

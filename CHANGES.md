@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Compile the WeKan data-reader test harness for Windows x86 and x86-64 with
+  linked and CLI SQLite. The HTTP fixture runner recognizes Windows executable
+  names, path separators and directory symlinks.
+
 - Verify the read-only data browser path from the database list to a text
   attachment preview in NetSurf 3.10 at 640×480 and 320×480 with JavaScript
   disabled and no cookies.

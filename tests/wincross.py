@@ -80,6 +80,12 @@ with tempfile.TemporaryDirectory(prefix='wlwincross-', dir=os.environ['TMPDIR'])
         else:
             print('Windows ' + label + ' webhook resolver probe compiled')
         for backend in ('linked', 'cli'):
+            harness = Path(temp) / (system + backend + '-wkdir')
+            harness.mkdir()
+            harness_binary = harness / 'wkdir.exe'
+            run([*flags, *(['-dWLDB_CLI'] if backend == 'cli' else []),
+                 '-FU' + str(harness), '-o' + str(harness_binary), root / 'tests/wkdir.lpr'], harness)
+            print(f'{backend}: Windows {label} WeKan data reader harness compiled')
             for embedded in (False, True):
                 out = Path(temp) / (system + backend + ('embed' if embedded else 'disk'))
                 out.mkdir()
