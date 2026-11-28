@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify that a list with a MongoDB ObjectId can be exported as a selected
+  root without including unrelated cards or attachments.
+
 - Verify REST list-scoped exports against shared storage, including empty
   results for a list ID absent from the board.
 

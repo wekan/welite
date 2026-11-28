@@ -30,7 +30,7 @@ def run(request,client,db,board,session):
         ('attachments',dict(_id='scope-file-board',meta=dict(boardId=Regex(board,''),cardId='presence-card'))),
         ('activities',dict(_id='scope-history',boardId=board,cardId=Regex('presence-card',''),activityType='test')),
         ('activities',dict(_id='scope-history-board',boardId=Regex(board,''),cardId='presence-card',activityType='test')),
-        ('lists',dict(_id=ObjectId(bytes.fromhex('00112233445566778899aabb')),boardId=board,title='Nonstring root identity')),
+        ('lists',dict(_id=ObjectId(bytes.fromhex('00112233445566778899aabb')),boardId=board,title='ObjectId root identity')),
     ]
     histories=[dict(_id='presence-history',boardId=board,cardId='presence-card',activityType='test'),
                dict(_id='presence-history-fallback',boardId=board,cardId=Regex('presence-card',''),listId='presence-list',activityType='test')]
@@ -49,13 +49,17 @@ def run(request,client,db,board,session):
         if expected!=200:
             assert 'Content-Disposition' not in headers;return
         data=json.loads(body)
+        if selection == {'sel_list': '00112233445566778899aabb'}:
+            assert [row['id'] for row in data['data']['lists']] == [selection['sel_list']]
+            assert data['data']['cards'] == data['files'] == []
+            return
         for collection,row in records.items():
             table='checklist_items' if collection=='checklistItems' else collection
             assert [entry['id'] for entry in data['data'][table]]==[row['_id']],('Nonstring scope widened export',table,data['data'][table])
         assert {row['id'] for row in data['data']['activities']}=={row['_id'] for row in histories}
         assert [row['id'] for row in data['files']]==['presence-file']
     export(dict(sel_swimlane='presence-lane'),200)
-    export(dict(sel_list='00112233445566778899aabb'),400)
+    export(dict(sel_list='00112233445566778899aabb'),200)
     # Raw edit/save parameters must not bypass graph filtering when mixed with
     # a valid root: reject the entire request before rendering or mutation.
     for action in ['edit','save']:
