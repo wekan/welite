@@ -1004,16 +1004,96 @@ begin
   if Text <> '' then Result := Result + '<h2>' + W(P, 'comments', 'Comments') + '</h2>' + Text;
 end;
 
+function ArchiveAttachmentMember(Attachment: TJSONObject; Rows: TJSONArray; Names: TStrings): string;
+const Prefix = 'attachments/';
+var Path, Member, OtherPath, Stem, Extension, BaseName: string;
+  Value: TJSONData; Other: TJSONObject; I, Dot, Dash, Suffix, BaseMatches: Integer;
+begin
+  Result := '';
+  Value := Attachment.Find('archivePath');
+  if Value = nil then Member := WKStr(Attachment, 'name')
+  else
+  begin
+    if not (Value is TJSONString) then Exit;
+    Path := Value.AsString;
+    if not AnsiStartsStr(Prefix, Path) then Exit;
+    Member := Copy(Path, Length(Prefix) + 1, MaxInt);
+  end;
+  if not WKSafeLeaf(Member) or (Names.IndexOf(Member) < 0) then Exit;
+  BaseName := '';
+  if Value = nil then
+  begin
+    // Older exports number duplicate names. A literal suffix in another row
+    // can otherwise appear to identify one of those numbered members.
+    Dot := RPos('.', Member);
+    if Dot <= 1 then Dot := Length(Member) + 1;
+    Stem := Copy(Member, 1, Dot - 1);
+    Extension := Copy(Member, Dot, MaxInt);
+    Dash := RPos('-', Stem);
+    if (Dash > 1) and TryStrToInt(Copy(Stem, Dash + 1, MaxInt), Suffix) and (Suffix > 0) then
+      BaseName := Copy(Stem, 1, Dash - 1) + Extension;
+  end;
+  BaseMatches := 0;
+  Path := Prefix + Member;
+  for I := 0 to Rows.Count - 1 do
+  begin
+    if not (Rows.Items[I] is TJSONObject) then Continue;
+    Other := Rows.Objects[I];
+    if Other = Attachment then Continue;
+    OtherPath := WKStr(Other, 'archivePath');
+    if (OtherPath = Path) or ((Other.Find('archivePath') = nil) and (WKStr(Other, 'name') = Member)) then Exit;
+    if (BaseName <> '') and (Other.Find('archivePath') = nil) and (WKStr(Other, 'name') = BaseName) then
+    begin
+      Inc(BaseMatches);
+      if BaseMatches > 1 then Exit;
+    end;
+  end;
+  Result := Member;
+end;
+
+function ArchiveCardAttachments(const P: TPage; Board: TJSONObject; const Query, CardId: string;
+  Names: TStrings; const Requested: string; out ContainsMember: Boolean): string;
+var Rows: TJSONArray; Item: TJSONObject; I: Integer; Member, Caption: string;
+begin
+  Result := '';
+  ContainsMember := False;
+  Rows := WKArr(Board, 'attachments');
+  if Rows = nil then Exit;
+  for I := 0 to Rows.Count - 1 do
+  begin
+    if not (Rows.Items[I] is TJSONObject) then Continue;
+    Item := Rows.Objects[I];
+    if WKStr(Item, 'cardId') <> CardId then Continue;
+    Member := ArchiveAttachmentMember(Item, Rows, Names);
+    if Member = '' then Continue;
+    if Requested <> '' then
+    begin
+      if Member = Requested then
+      begin
+        ContainsMember := True;
+        Exit;
+      end;
+      Continue;
+    end;
+    Caption := WKStr(Item, 'name');
+    if Caption = '' then Caption := Member;
+    Result := Result + '<li>' + Link(P, '/wekan/archive', Query + '&card=' + HTTPEncode(CardId) +
+      '&member=' + HTTPEncode(Member), Caption) + '</li>';
+  end;
+  if Result <> '' then Result := '<h2>' + W(P, 'attachments', 'Attachments') + '</h2><ul>' + Result + '</ul>';
+end;
+
 procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
 var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name, CardId: string;
   Input, Output: TStream; Board, Item, Card: TJSONObject; Data, Entry: TJSONData; Names: TStringList;
-  Download: RawByteString; Collection: string;
+  Download: RawByteString; Collection: string; ContainsMember: Boolean;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
   Roots := WKRoots;
   RootIndex := StrToIntDef(Param(aRequest, 'root'), -1);
   ArchiveName := Param(aRequest, 'archive');
   Member := Param(aRequest, 'member');
+  CardId := Param(aRequest, 'card');
   Board := nil;
   Output := nil;
   Names := TStringList.Create;
@@ -1030,6 +1110,11 @@ begin
         Board := nil;
       end;
     end;
+    if (Board <> nil) and (CardId <> '') and (Member <> '') then
+    begin
+      ArchiveCardAttachments(P, Board, '', CardId, Names, Member, ContainsMember);
+      if not ContainsMember or (ArchiveObject(WKArr(Board, 'cards'), CardId) = nil) then FreeAndNil(Board);
+    end;
     if Board = nil then
     begin
       Send(aResponse, P, 'WeKan', Crumbs(P, []) + '<p>' + W(P, 'attachment-repair-broken', 'Not found') + '</p>', 404);
@@ -1044,7 +1129,6 @@ begin
     Title := WKStr(Board, 'title');
     if Title = '' then Title := ArchiveName;
     Query := 'root=' + IntToStr(RootIndex) + '&archive=' + HTTPEncode(ArchiveName);
-    CardId := Param(aRequest, 'card');
     if CardId <> '' then
     begin
       Card := ArchiveObject(WKArr(Board, 'cards'), CardId);
@@ -1053,7 +1137,8 @@ begin
           '<p>' + W(P, 'field-link-not-found', 'Card not found.') + '</p>', 404)
       else
         Send(aResponse, P, WKStr(Card, 'title'), Crumbs(P, [Link(P, '/wekan/archive', Query, Title)]) +
-          '<h1>' + HtmlEncode(WKStr(Card, 'title')) + '</h1>' + ArchiveCardDetails(P, Board, Card));
+          '<h1>' + HtmlEncode(WKStr(Card, 'title')) + '</h1>' + ArchiveCardDetails(P, Board, Card) +
+          ArchiveCardAttachments(P, Board, Query, CardId, Names, '', ContainsMember));
       Exit;
     end;
     Body := Crumbs(P, []) + '<h1>' + HtmlEncode(Title) + '</h1><p>' +

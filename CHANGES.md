@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Link downloadable attachments from their card in a WeKan export ZIP.
+  Resolve explicit archive paths and unique legacy filenames, and keep files
+  with ambiguous legacy names available in the board-level archive list.
+  Card-scoped download requests verify the attachment belongs to that card.
+
 - Show labels, members, assignees and comment authors on archive card pages.
   Resolve people through the exported profiles when available, using their
   display name or username, and show the recorded ID when no name was exported.

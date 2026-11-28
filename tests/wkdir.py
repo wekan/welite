@@ -101,6 +101,14 @@ def make_tree(tmp, ferret):
             'cards': [{'_id': 'export-card', 'title': 'Export card', 'description': '<script>unsafe</script>',
                        'listId': 'list', 'swimlaneId': 'lane', 'labelIds': ['label'],
                        'members': ['member'], 'assignees': ['assigned', 'unresolved'], 'customFields': [{'_id': 'field', 'value': 'Blue & red'}]}],
+            'attachments': [
+                {'cardId': 'export-card', 'name': 'Example.png'},
+                {'cardId': 'export-card', 'name': 'Renamed.txt', 'archivePath': 'attachments/custom.txt'},
+                {'cardId': 'export-card', 'name': 'ambiguous.txt'},
+                {'cardId': 'other', 'name': 'ambiguous.txt'},
+                {'cardId': 'export-card', 'name': 'ambiguous-1.txt'},
+                {'cardId': 'other', 'name': 'other-only.txt'},
+            ],
             'labels': [{'_id': 'label', 'name': 'Export <label>', 'color': 'green'}],
             'users': [{'_id': 'member', 'username': 'member-account', 'profile': {'fullname': 'Member <name>'}},
                       {'_id': 'assigned', 'username': 'assigned-account'},
@@ -115,6 +123,10 @@ def make_tree(tmp, ferret):
                          {'cardId': 'other', 'text': 'Foreign comment'}],
         }))
         archive.writestr('attachments/Example.png', wkfix.PNG)
+        archive.writestr('attachments/custom.txt', b'custom contents')
+        archive.writestr('attachments/ambiguous.txt', b'ambiguous contents')
+        archive.writestr('attachments/ambiguous-1.txt', b'ambiguous numbered contents')
+        archive.writestr('attachments/other-only.txt', b'other contents')
     with zipfile.ZipFile(weddy / 'invalid.zip', 'w') as archive:
         archive.writestr('wekan.json', '{"title":"Invalid","cards":[]}')
         archive.writestr('attachments/../escape.txt', 'invalid')
@@ -259,6 +271,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             b'[x] Done', b'Export &lt;comment&gt;', b'&lt;script&gt;unsafe&lt;/script&gt;',
             b'[Export &lt;label&gt;]', b'Member &lt;name&gt;', b'assigned-account, unresolved', b'comment-author'))
         assert b'Foreign' not in card_detail
+        assert b'member=Example.png' in card_detail and b'member=custom.txt' in card_detail
+        assert b'ambiguous-1.txt' not in card_detail and b'ambiguous.txt' not in card_detail and b'other-only.txt' not in card_detail
+        status, _, payload = request('GET', archive_url + '&card=export-card&member=custom.txt')
+        assert status == 200 and payload == b'custom contents'
+        for member in ('other-only.txt', 'ambiguous.txt', 'ambiguous-1.txt'):
+            assert request('GET', archive_url + '&card=export-card&member=' + member)[0] == 404
+
         assert request('GET', archive_url + '&card=other')[0] == 404
 
         status, headers, payload = request('GET', archive_url + '&member=Example.png')
