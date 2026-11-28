@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Open Velocity from the board view menu to compare closed sprint
+  snapshots. Chart scales group sprints by estimate unit, estimate
+  source, custom field and completion policy. The same assignment
+  filtering governs Velocity and Sprint Report.
+
 - Show the closed sprint snapshot summary with cards, estimates, unknown
   estimates and planned working days. The summary and exports share the
   same totals, and assigned-only readers see their cards’ totals.
