@@ -851,9 +851,9 @@ const
   MemoryLimit = 8 * 1024 * 1024;
   MaxChunkBytes = 16 * 1024 * 1024;
   QueryBytes = 4 * 1024 * 1024;
-var Id, Bytes, TableName, Where: string; Headers, Rows: TWLRows;
+var Id, Bytes, TableName, Where: string; Headers, Rows, ChunkIndex: TWLRows;
   FileSize, ChunkSize, Expected, LeftBytes, ItemSize, NextChunk, Batch, BatchEnd: Int64;
-  I: Integer; C: Char; ChunkQuery: string; Stream: TStream;
+  I: Integer; RowId, ChunkNumber: Int64; C: Char; ChunkQuery, RowIds: string; Stream: TStream;
 begin
   Result := nil;
   if WKStr(Doc, 'versions.original.storage') <> 'gridfs' then Exit;
@@ -881,7 +881,11 @@ begin
     begin
       Where := WKField('files_id') + '=' + WKLit(Id) + ' AND ' +
         WKField('$s.p.files_id.t') + '=' + WKLit('objectId');
-      if Db.Count(Bucket + '.chunks', Where) <> Expected then Exit;
+      // Resolve physical rows once. Payload batches can then use SQLite rowid
+      // lookups instead of rescanning the entire chunks collection each time.
+      ChunkIndex := Db.Query('SELECT rowid,' + WKField('n') + ' FROM ' + TableName +
+        ' WHERE ' + Where + ' ORDER BY ' + WKField('n') + ';');
+      if Length(ChunkIndex) <> Expected then Exit;
       ChunkQuery := 'SELECT ' + WKField('n') + ',' + WKField('data') + ' FROM ' + TableName +
         ' WHERE ' + Where + ' AND ' + WKField('$s.p.n.t') + ' IN (''int'',''long'') AND ' +
         WKField('$s.p.data.t') + '=' + WKLit('binData') + ' AND ' +
@@ -894,9 +898,16 @@ begin
       while NextChunk < Expected do
       begin
         BatchEnd := NextChunk + Min(Batch, Expected - NextChunk);
-        Rows := Db.Query(ChunkQuery + ' AND ' + WKField('n') + '>=' + IntToStr(NextChunk) +
-          ' AND ' + WKField('n') + '<' + IntToStr(BatchEnd) + ' ORDER BY ' + WKField('n') +
-          ' LIMIT ' + IntToStr(BatchEnd - NextChunk + 1) + ';');
+        RowIds := '';
+        for ChunkNumber := NextChunk to BatchEnd - 1 do
+        begin
+          if (StrToInt64Def(ChunkIndex[ChunkNumber][1], -1) <> ChunkNumber) or
+             not TryStrToInt64(ChunkIndex[ChunkNumber][0], RowId) then Exit;
+          if RowIds <> '' then RowIds := RowIds + ',';
+          RowIds := RowIds + IntToStr(RowId);
+        end;
+        Rows := Db.Query(ChunkQuery + ' AND rowid IN (' + RowIds + ') ORDER BY ' +
+          WKField('n') + ';');
         if Length(Rows) <> BatchEnd - NextChunk then Exit;
         for I := 0 to High(Rows) do
         begin

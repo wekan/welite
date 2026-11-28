@@ -5,6 +5,8 @@ The databases are written by a real FerretDB v1 (FERRETDB, default the parent
 FerretDB-written dumps in tests/wkdir/ are loaded instead. One domain's FerretDB
 keeps running during the first half, so the reader is checked against a live WAL
 database as well as a stopped one. Nothing in the data folders may change.
+With FerretDB, WELITE_TEST_LARGE_GRID=1 tests a download above 64 MiB and
+WELITE_TEST_LARGE_GRID=wide tests a download above 2 GiB.
 """
 import hashlib
 import http.client
@@ -44,7 +46,11 @@ def snapshot(*folders):
             if path.is_symlink():
                 state[str(path)] = ('link', os.readlink(path))
             elif path.is_file():
-                digest = 'shm' if path.name.endswith('-shm') else hashlib.sha256(path.read_bytes()).hexdigest()
+                if path.name.endswith('-shm'):
+                    digest = 'shm'
+                else:
+                    with path.open('rb') as source:
+                        digest = hashlib.file_digest(source, 'sha256').hexdigest()
                 state[str(path)] = (path.stat().st_size if digest != 'shm' else 0, digest)
             else:
                 state[str(path)] = ('dir',)
@@ -146,8 +152,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
     log = (tmp / ('server-' + backend + '.log')).open('w+')
     proc = subprocess.Popen([str(server_bin)], cwd=tmp, env=env, stdout=log, stderr=log)
 
-    def request(method, path, data=None, host='admin'):
-        conn = http.client.HTTPConnection('127.0.0.1', listen, timeout=20)
+    def request(method, path, data=None, host='admin', hash_body=False):
+        conn = http.client.HTTPConnection('127.0.0.1', listen, timeout=180 if hash_body and wkfix.WIDE_GRID else 20)
         headers = {'Host': host, 'User-Agent': 'Welite-test'}
         body = None
         if data is not None:
@@ -155,7 +161,15 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             body = urlencode(data)
         conn.request(method, path, body, headers)
         resp = conn.getresponse()
-        result = resp.status, dict(resp.getheaders()), resp.read()
+        if hash_body:
+            digest = hashlib.sha256()
+            size = 0
+            for chunk in iter(lambda: resp.read(1024 * 1024), b''):
+                digest.update(chunk)
+                size += len(chunk)
+            result = resp.status, dict(resp.getheaders()), (size, digest.digest())
+        else:
+            result = resp.status, dict(resp.getheaders()), resp.read()
         conn.close()
         return result
     try:
@@ -205,7 +219,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         row = re.search(r'<tr><td><a [^>]*>one\.example</a></td>(.*?)</tr>', body).group(1)
         cells = re.findall(r'<td[^>]*>(.*?)</td>', row)
         sizes = len(wkfix.TEXT) + len(wkfix.PNG) + 7 + 7 + 7 + 11 + 3
-        large_fixture = env.get('WELITE_TEST_GRID_FIXTURE') == '1' and env.get('WELITE_TEST_LARGE_GRID') == '1'
+        large_fixture = env.get('WELITE_TEST_GRID_FIXTURE') == '1' and env.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide')
         if large_fixture:
             sizes += wkfix.LARGE_GRID_FULL_CHUNKS * wkfix.LARGE_GRID_CHUNK + len(wkfix.LARGE_GRID_TAIL)
         assert cells[:4] == ['wekan', '3', '5', '8' if large_fixture else '7'], cells
@@ -257,9 +271,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert card.count('>Download</a>') == 2, card
         assert '>Not found</td>' in card
 
-        def file(fid, card='c1', **extra):
+        def file(fid, card='c1', hash_body=False, **extra):
             return request('GET', '/wekan/file?' + urlencode(dict(root='0', domain='one.example', board='b1', card=card,
-                                                                 file=fid, sessionId=admin, **extra)))
+                                                                 file=fid, sessionId=admin, **extra)), hash_body=hash_body)
         avatar_url = '/wekan/avatars?' + urlencode(dict(root='0', domain='one.example', sessionId=admin))
         status, headers, raw = request('GET', avatar_url)
         assert status == 200 and b'photo.png' in raw and b'avatar=a2' in raw
@@ -297,13 +311,14 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             status, headers, downloaded = file('a6', card='c2')
             assert status == 200 and downloaded == wkfix.GRID_BYTES and headers['Content-Disposition'].startswith('attachment;')
             if large_fixture:
-                status, headers, downloaded = file('large-grid', card='c2')
+                status, headers, (size, actual_digest) = file('large-grid', card='c2', hash_body=True)
                 assert status == 200 and headers['Content-Disposition'].startswith('attachment;')
-                assert len(downloaded) == wkfix.LARGE_GRID_FULL_CHUNKS * wkfix.LARGE_GRID_CHUNK + len(wkfix.LARGE_GRID_TAIL)
+                assert size == wkfix.LARGE_GRID_FULL_CHUNKS * wkfix.LARGE_GRID_CHUNK + len(wkfix.LARGE_GRID_TAIL)
+                assert headers["Content-Length"] == str(size)
                 digest = hashlib.sha256()
                 for chunk in wkfix.large_grid_chunks():
                     digest.update(chunk)
-                assert hashlib.sha256(downloaded).digest() == digest.digest()
+                assert actual_digest == digest.digest()
         # NEGATIVE: path traversal, symlinks and ids that do not belong together.
         for fid, cid in [('a3', 'c1'), ('../../secret', 'c1'), ('a5', 'c2'), ('a6', 'c1'), ('a1', 'c2'), ('a7', 'c1'),
                          ('a9', 'c1'), ('a9', 'c5'), ('missing', 'c1'), ('../../../etc/passwd', 'c1')]:
@@ -341,6 +356,8 @@ def main():
     tmpdir = os.environ.get('TMPDIR')
     assert tmpdir, 'Set TMPDIR to a directory under the parent .tools/tmp'
     ferret = wkfix.ferretdb()
+    if os.environ.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide'):
+        assert ferret, 'The large GridFS fixture requires a FerretDB binary'
     with tempfile.TemporaryDirectory(prefix='wkdir-', dir=tmpdir) as directory:
         tmp = Path(directory)
         roots, running = make_tree(tmp, ferret)

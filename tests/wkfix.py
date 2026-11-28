@@ -37,8 +37,9 @@ GRID_BYTES = b'chunk\x00bytes'
 GRID_ID = ObjectId(bytes.fromhex('102030405060708090a0b0c0'))
 
 LARGE_GRID_ID = ObjectId(bytes.fromhex('1234567890abcdef12345678'))
-LARGE_GRID_CHUNK = 1024 * 1024
-LARGE_GRID_FULL_CHUNKS = 64
+WIDE_GRID = os.environ.get('WELITE_TEST_LARGE_GRID') == 'wide'
+LARGE_GRID_CHUNK = (8 if WIDE_GRID else 1) * 1024 * 1024
+LARGE_GRID_FULL_CHUNKS = 256 if WIDE_GRID else 64
 LARGE_GRID_TAIL = b'last chunk'
 
 
@@ -245,7 +246,7 @@ def write_with_ferretdb(ferret, dbdir, documents, keep_running=False):
             client.command({'create': name})
             if docs:
                 client.command({'insert': name, 'documents': docs})
-        if 'attachments.chunks' in documents and os.environ.get('WELITE_TEST_LARGE_GRID') == '1':
+        if 'attachments.chunks' in documents and os.environ.get('WELITE_TEST_LARGE_GRID') in ('1', 'wide'):
             size = LARGE_GRID_FULL_CHUNKS * LARGE_GRID_CHUNK + len(LARGE_GRID_TAIL)
             doc = attachment('large-grid', 'large.bin', 'bin', 'application/octet-stream', size, 'b1', 'c2',
                              '/data/files/attachments/large-grid.bin', storage='gridfs')

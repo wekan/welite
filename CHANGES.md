@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify a 2 GiB plus 10 byte GridFS download end to end from FerretDB.
+  The reader looks up chunk row IDs before fetching payload batches, avoiding
+  repeated collection scans. Both SQLite backends passed size, Content-Length
+  and SHA-256 checks with FerretDB live and stopped.
+
 - Remove the signed 32-bit size limit from GridFS downloads. The download
   helper writes the full Content-Length and transfers stream ownership
   before sending the response. The helper sent all bytes of a sparse file
