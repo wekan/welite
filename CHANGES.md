@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download GitHub, Gitea and Forgejo issue JSON with selected comments,
+  people and dates. Chromium verifies all three formats and field selection.
+
 - Export boards as Kanboard JSON, including reciprocal parent and
   dependency links. Chromium checks the links exported from an imported
   board.

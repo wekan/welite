@@ -416,7 +416,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 // A list soft-deleted with its cards in one batch (lists.softRemove).
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string):Integer;
 implementation
-uses wlstore,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,DOM,XMLRead,RegExpr;
+uses wlstore,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,DOM,XMLRead,RegExpr;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -3090,7 +3090,9 @@ begin
       CreatedAt := Payload.Get('createdAt', '');
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
-        (Format='opml') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard'), (Format='deck') or (Format='kanboard'));
+        (Format='opml') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
+        (Format='github') or (Format='gitea') or (Format='forgejo'),
+        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
@@ -3099,6 +3101,7 @@ begin
         'trello': Body := TrelloExport(Payload);
         'deck': Body := DeckExport(Payload);
         'kanboard': Body := KanboardExport(Payload);
+        'github','gitea','forgejo': Body := GitIssueExport(Payload);
         else Body := OutlineBoard(Payload, Format='opml');
       end;
     finally Payload.Free; end;
@@ -3107,7 +3110,7 @@ begin
   case Format of
     'opml': begin aResponse.ContentType := 'text/x-opml'; Extension := 'opml'; end;
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
-    'kanri','trello','deck','kanboard': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
+    'kanri','trello','deck','kanboard','github','gitea','forgejo': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
