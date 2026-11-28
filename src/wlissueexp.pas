@@ -6,20 +6,20 @@ interface
 
 uses fpjson;
 
-function GitIssueExport(Board:TJSONObject):string;
+function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
 
-uses RegExpr;
+uses RegExpr, StrUtils;
 
-function GitIssueExport(Board:TJSONObject):string;
+function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJSONArray;
   LabelNames, UserNames, ListNames, Issue, Card, Entry, Reply:TJSONObject;
   Values, Value:TJSONData;
   ClosedList:TRegExpr;
   Closed:Boolean;
   I,J:Integer;
-  Key, Name, Text, EstimateID:string;
+  Key, Name, Text, EstimateID, PersonKey:string;
   Estimate:Double;
 
   procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
@@ -54,6 +54,7 @@ begin
     IndexNames(People,'username',UserNames);
     IndexNames(Lists,'title',ListNames);
     EstimateID:='';
+    PersonKey:=IfThen(GitLab,'username','login');
     Values:=Board.Find('customFields');
     if Values is TJSONArray then for I:=0 to Values.Count-1 do
     begin
@@ -68,14 +69,15 @@ begin
       if Card.Get('archived',False) or (ListNames.Find(Key)=nil) then Continue;
       Closed:=ClosedList.Exec(ListNames.Get(Key,''));
       Tags:=TJSONArray.Create;
-      Issue:=TJSONObject.Create(['title',Card.Get('title',''),'body',Card.Get('description',''),'labels',Tags,'due_date',Card.Get('dueAt','')]);
+      Issue:=TJSONObject.Create(['title',Card.Get('title',''),IfThen(GitLab,'description','body'),Card.Get('description',''),'labels',Tags,'due_date',Card.Get('dueAt','')]);
       Issues.Add(Issue);
-      if Closed then Issue.Add('state','closed') else Issue.Add('state','open');
+      if Closed then Issue.Add('state','closed') else Issue.Add('state',IfThen(GitLab,'opened','open'));
       Values:=Card.Find('labelIds');
       if Values is TJSONArray then for J:=0 to Values.Count-1 do
       begin
         Name:=LabelNames.Get(Values.Items[J].AsString,'');
-        if Name<>'' then Tags.Add(TJSONObject.Create(['name',Name]));
+        if Name<>'' then
+          if GitLab then Tags.Add(Name) else Tags.Add(TJSONObject.Create(['name',Name]));
       end;
       Assignees:=TJSONArray.Create;
       for Key in ['assignees','members'] do
@@ -84,20 +86,25 @@ begin
         if Values is TJSONArray then for J:=0 to Values.Count-1 do
         begin
           Name:=UserNames.Get(Values.Items[J].AsString,'');
-          if Name<>'' then Assignees.Add(TJSONObject.Create(['login',Name]));
+          if Name<>'' then Assignees.Add(TJSONObject.Create([PersonKey,Name]));
         end;
       end;
       if Assignees.Count>0 then
       begin
-        Issue.Add('assignee',Assignees.Items[0].Clone);
+        if not GitLab then Issue.Add('assignee',Assignees.Items[0].Clone);
         Issue.Add('assignees',Assignees);
       end else Assignees.Free;
       Name:=UserNames.Get(Card.Get('userId',''),'');
-      if Name<>'' then Issue.Add('user',TJSONObject.Create(['login',Name]));
+      if Name<>'' then Issue.Add(IfThen(GitLab,'author','user'),TJSONObject.Create([PersonKey,Name]));
       CopyDate(Card,Issue,'createdAt','created_at');
       if Closed then CopyDate(Card,Issue,'endAt','closed_at');
       Values:=Card.Find('customFields');
-      if (EstimateID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
+      if GitLab then
+      begin
+        Estimate:=Card.Get('spentTime',0.0);
+        if (Estimate>0) and (Estimate<=2501999792983) then
+          Issue.Add('time_stats',TJSONObject.Create(['total_time_spent',Trunc(Estimate*3600+0.5)]));
+      end else if (EstimateID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
       begin
         Entry:=TJSONArray(Values).Objects[J];
         if Entry.Get('_id','')<>EstimateID then Continue;
@@ -115,14 +122,18 @@ begin
         Entry:=Comments.Objects[J];
         if Entry.Get('cardId','')<>Card.Get('_id','') then Continue;
         Text:=Entry.Get('text','');
-        if Text='' then Continue;
+        if (Text='') and not GitLab then Continue;
         Reply:=TJSONObject.Create(['body',Text]);
         Replies.Add(Reply);
         Name:=UserNames.Get(Entry.Get('userId',''),'');
-        if Name<>'' then Reply.Add('user',TJSONObject.Create(['login',Name]));
+        if GitLab then
+        begin
+          Reply.Add('author',TJSONObject.Create([PersonKey,Name]));
+          Reply.Add('system',False);
+        end else if Name<>'' then Reply.Add('user',TJSONObject.Create([PersonKey,Name]));
         CopyDate(Entry,Reply,'createdAt','created_at');
       end;
-      if Replies.Count>0 then Issue.Add('comments_data',Replies) else Replies.Free;
+      if Replies.Count>0 then Issue.Add(IfThen(GitLab,'notes','comments_data'),Replies) else Replies.Free;
     end;
     Result:=Issues.AsJSON;
   finally

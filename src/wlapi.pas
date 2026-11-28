@@ -3091,8 +3091,8 @@ begin
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
         (Format='opml') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
-        (Format='github') or (Format='gitea') or (Format='forgejo'),
-        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo'));
+        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab'),
+        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
@@ -3101,7 +3101,7 @@ begin
         'trello': Body := TrelloExport(Payload);
         'deck': Body := DeckExport(Payload);
         'kanboard': Body := KanboardExport(Payload);
-        'github','gitea','forgejo': Body := GitIssueExport(Payload);
+        'github','gitea','forgejo','gitlab': Body := GitIssueExport(Payload, Format='gitlab');
         else Body := OutlineBoard(Payload, Format='opml');
       end;
     finally Payload.Free; end;
@@ -3110,7 +3110,7 @@ begin
   case Format of
     'opml': begin aResponse.ContentType := 'text/x-opml'; Extension := 'opml'; end;
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
-    'kanri','trello','deck','kanboard','github','gitea','forgejo': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
+    'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;

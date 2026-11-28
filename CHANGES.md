@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download GitLab issue JSON with labels, people, dates, time spent and
+  notes. Chromium verifies notes and export field selection.
+
 - Download GitHub, Gitea and Forgejo issue JSON with selected comments,
   people and dates. Chromium verifies all three formats and field selection.
 
