@@ -5719,7 +5719,7 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
-  EstimateSeen:Boolean;
+  EstimateSeen,OriginalTimeDefined,RemainingTimeDefined:Boolean;
   Ranked,Losses:TStringList;
   RankId,SprintId,EpicFieldId:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
@@ -5794,6 +5794,35 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
       Insert(':',DateText,Offset+3);
     ToRow.Add(TargetKey,DateText);
   end;
+  function ReadTime(const NestedKey,FlatKey:string):TJSONData;
+  var Tracking:TJSONObject; Value:TJSONData; Seconds:Double;
+  begin
+    Result:=nil;
+    Tracking:=Obj(JiraFields,'timetracking');
+    Value:=nil;
+    if Tracking<>nil then Value:=Tracking.Find(NestedKey);
+    if (Value=nil) or (Value.JSONType=jtNull) then Value:=JiraFields.Find(FlatKey);
+    if (Value=nil) or (Value.JSONType=jtNull) then Exit;
+    if not (Value is TJSONNumber) then raise EConvertError.Create('Invalid Jira '+NestedKey);
+    Seconds:=Value.AsFloat;
+    if IsNan(Seconds) or IsInfinite(Seconds) or (Seconds<0) or (Seconds>9007199254740991) or
+      (Frac(Seconds)<>0) then raise EConvertError.Create('Invalid Jira '+NestedKey);
+    Result:=TJSONFloatNumber.Create(Seconds/3600);
+  end;
+
+  procedure AddTimeEstimate(const Kind,FieldName,NestedKey,FlatKey:string; var Defined:Boolean);
+  var Value:TJSONData; FieldId:string;
+  begin
+    Value:=ReadTime(NestedKey,FlatKey);
+    if Value=nil then Exit;
+    FieldId:='jira-time-'+Kind;
+    Fields.Add(TJSONObject.Create(['_id',FieldId,'value',Value]));
+    if Defined then Exit;
+    Defined:=True;
+    Definitions.Add(TJSONObject.Create(['_id',FieldId,'name',FieldName,'type','number','sort',Definitions.Count,
+      'settings',TJSONObject.Create(['jiraTimeField',Kind])]));
+  end;
+
   function ReadSprint(Value:TJSONData; const Path:string):string;
   var Raw,Legacy,Sprint:TJSONObject; Parts:TStringList; Separator:TRegExpr;
     Item,Body,RecordId,SprintName,State,Goal:string; StartBracket,Equals:Integer;
@@ -5876,6 +5905,7 @@ begin
   if Source is TJSONObject then Issues:=TJSONObject(Source).Find('issues');
   if not (Issues is TJSONArray) then raise EConvertError.Create('Invalid Jira issue export');
   EstimateId:=''; EstimateUnit:='points'; EstimateSeen:=False;
+  OriginalTimeDefined:=False; RemainingTimeDefined:=False;
   if Source is TJSONObject then
   begin
     Part:=Obj(Source,'schema');
@@ -5980,17 +6010,8 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
-      Part:=Obj(JiraFields,'timetracking');
-      Value:=nil;
-      if Part<>nil then Value:=Part.Find('timeSpentSeconds');
-      if (Value=nil) or (Value.JSONType=jtNull) then Value:=JiraFields.Find('timespent');
-      if (Value<>nil) and (Value.JSONType<>jtNull) then
-      begin
-        if not (Value is TJSONNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) or
-          (Value.AsFloat<0) or (Value.AsFloat>9007199254740991) or (Frac(Value.AsFloat)<>0) then
-          raise EConvertError.Create('Invalid Jira time spent');
-        Card.Add('spentTime',Value.AsFloat/3600);
-      end;
+      Value:=ReadTime('timeSpentSeconds','timespent');
+      if Value<>nil then Card.Add('spentTime',Value);
       Key:=Issue.Get('key','');
       if (Key<>'') and (IssueKeys.Find(Key)<>nil) then raise EConvertError.Create('Duplicate Jira issue key');
       if Key<>'' then IssueKeys.Add(Key,Id);
@@ -6063,6 +6084,8 @@ begin
         end;
       end;
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
+      AddTimeEstimate('original','Jira original estimate (hours)','originalEstimateSeconds','timeoriginalestimate',OriginalTimeDefined);
+      AddTimeEstimate('remaining','Jira remaining estimate (hours)','remainingEstimateSeconds','timeestimate',RemainingTimeDefined);
       for J:=0 to JiraFields.Count-1 do
       begin
         Key:=JiraFields.Names[J]; Value:=JiraFields.Items[J];

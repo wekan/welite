@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Import Jira original and remaining time estimates as numeric hour fields.
+  Export them as Jira time-tracking seconds when custom fields are selected,
+  with explicit zero preserved.
+
 - Import Jira time spent from numeric seconds, including explicit zero,
   and preserve it through Jira re-export with Dates selected.
 

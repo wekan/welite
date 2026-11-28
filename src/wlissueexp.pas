@@ -40,7 +40,8 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
   EstimateId,EstimateKey,EstimateUnit:string;
   I,J,EstimateMappings,NextField:Integer;
   InvalidEstimateMapping:Boolean;
-  TimeSpent:Double;
+  TimeFieldCounts:array[0..1] of Integer;
+  TimeFieldIds:array[0..1] of string;
   Value:TJSONData;
 
   function Assignee:string;
@@ -60,11 +61,22 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
   end;
 
   procedure FindEstimate(const Definition:TJSONObject);
-  var Settings:TJSONObject; FieldId,UnitName:TJSONData; NativeKey,NativeUnit:string;
+  var Settings:TJSONObject; FieldId,UnitName:TJSONData; NativeKey,NativeUnit:string; Index:Integer;
   begin
-    if not IncludeScrum or (Definition.Get('type','')<>'number') then Exit;
+    if Definition.Get('type','')<>'number' then Exit;
     Settings:=Definition.Get('settings',TJSONObject(nil));
     if Settings=nil then Exit;
+    Index:=-1;
+    case Settings.Get('jiraTimeField','') of
+      'original': Index:=0;
+      'remaining': Index:=1;
+    end;
+    if Index>=0 then
+    begin
+      Inc(TimeFieldCounts[Index]);
+      TimeFieldIds[Index]:=Definition.Get('_id','');
+    end;
+    if not IncludeScrum then Exit;
     FieldId:=Settings.Find('jiraEstimateFieldId');
     if not (FieldId is TJSONString) then Exit;
     NativeKey:=FieldId.AsString;
@@ -89,9 +101,25 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     EstimateUnit:=NativeUnit;
   end;
 
+  procedure AddTimeSeconds(const Key:string; Data:TJSONData);
+  var Seconds:Double;
+  begin
+    if not (Data is TJSONNumber) then Exit;
+    Seconds:=Data.AsFloat*3600;
+    if IsNan(Seconds) or IsInfinite(Seconds) or (Seconds<0) or (Seconds>9007199254740991) then Exit;
+    if Tracking=nil then
+    begin
+      Tracking:=TJSONObject.Create;
+      Fields.Add('timetracking',Tracking);
+    end;
+    Tracking.Add(Key,Trunc(Seconds)+Ord(Frac(Seconds)>=0.5));
+  end;
+
   procedure AddCustomFields;
   var Assigned,Choices:TJSONArray; Assignment,Definition,Settings:TJSONObject;
-    Data,Estimate:TJSONData; K,N,EstimateCount:Integer; NumericEstimate:Double; Name,ExportKey,Text:string;
+    Data,Estimate:TJSONData; K,N,EstimateCount,TimeIndex:Integer;
+    TimeValues:array[0..1] of TJSONData;
+    TimeCounts:array[0..1] of Integer; NumericEstimate:Double; Name,ExportKey,Text:string;
 
     function OptionName(const Id:string):string;
     var Choice:Integer;
@@ -107,6 +135,8 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     if Assigned=nil then Exit;
     Estimate:=nil;
     EstimateCount:=0;
+    FillChar(TimeCounts,SizeOf(TimeCounts),0);
+    FillChar(TimeValues,SizeOf(TimeValues),0);
     for K:=0 to Assigned.Count-1 do
     begin
       Assignment:=Assigned.Objects[K];
@@ -116,6 +146,15 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
       begin
         Inc(EstimateCount);
         Estimate:=Data;
+        Continue;
+      end;
+      TimeIndex:=-1;
+      for N:=0 to 1 do
+        if (TimeFieldCounts[N]=1) and (Assignment.Get('_id','')=TimeFieldIds[N]) then TimeIndex:=N;
+      if TimeIndex>=0 then
+      begin
+        Inc(TimeCounts[TimeIndex]);
+        TimeValues[TimeIndex]:=Data;
         Continue;
       end;
       if (Definition=nil) or (Data=nil) or (Data.JSONType in [jtNull,jtObject]) then Continue;
@@ -148,6 +187,8 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
       else if (Data is TJSONString) and (Choices<>nil) then Fields.Add(ExportKey,OptionName(Data.AsString))
       else Fields.Add(ExportKey,Data.Clone);
     end;
+    if TimeCounts[0]=1 then AddTimeSeconds('originalEstimateSeconds',TimeValues[0]);
+    if TimeCounts[1]=1 then AddTimeSeconds('remainingEstimateSeconds',TimeValues[1]);
     if (EstimateCount<>1) or (Estimate=nil) then Exit;
     if Estimate.JSONType=jtNumber then
     begin
@@ -205,6 +246,7 @@ begin
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
   FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
   EstimateMappings:=0;
+  FillChar(TimeFieldCounts,SizeOf(TimeFieldCounts),0);
   InvalidEstimateMapping:=False;
   NextField:=90001;
   try
@@ -266,17 +308,8 @@ begin
       end;
       CopyDate(Card,Fields,'dueAt','duedate');
       CopyDate(Card,Fields,'createdAt','created');
-      Value:=Card.Find('spentTime');
-      if Value is TJSONNumber then
-      begin
-        TimeSpent:=Value.AsFloat*3600;
-        if (TimeSpent>=0) and (TimeSpent<=9007199254740991) then
-        begin
-          Tracking:=TJSONObject.Create;
-          Tracking.Add('timeSpentSeconds',Trunc(TimeSpent+0.5));
-          Fields.Add('timetracking',Tracking);
-        end;
-      end;
+      Tracking:=nil;
+      AddTimeSeconds('timeSpentSeconds',Card.Find('spentTime'));
       if IncludePeople then
       begin
         Name:=Assignee;
