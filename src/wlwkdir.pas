@@ -59,7 +59,7 @@ type
   public
     // Raises when the file is missing, not SQLite, not a FerretDB database,
     // or cannot be opened without writing to its folder.
-    constructor Create(const DbPath: string);
+    constructor Create(const DbPath: string; const StagedWal: string = '');
     destructor Destroy; override;
     function Query(const Sql: string): TWLRows;
     // Physical table of a collection, '' when the collection does not exist.
@@ -562,9 +562,9 @@ begin
   Result := '"' + StringReplace(Name, '"', '""', [rfReplaceAll]) + '"';
 end;
 
-constructor TWKDb.Create(const DbPath: string);
-var Rows: TWLRows; Row: TWLRow; Size: Int64; DbUri: string; ShortNames, Live: Boolean; Head: array[0..15] of Char; Magic: string; Stream: TFileStream;
-  {$IFNDEF WLDB_CLI}Code: Integer;{$ENDIF}
+constructor TWKDb.Create(const DbPath, StagedWal: string);
+var Rows: TWLRows; Row: TWLRow; Size: Int64; DbUri, Wal: string; ShortNames, Live: Boolean; WalSize, Frames: Int64; Columns: TStringArray; Head: array[0..15] of Char; Magic: string; Stream: TFileStream;
+  {$IFDEF WLDB_CLI}Output: string;{$ELSE}Code: Integer; LogFrames, WrittenFrames: cint;{$ENDIF}
 begin
   inherited Create;
   FTables := TStringList.Create;
@@ -579,6 +579,34 @@ begin
   finally Stream.Free; end;
   SetString(Magic, PChar(@Head[0]), SizeOf(Head));
   if Magic <> 'SQLite format 3'#0 then raise Exception.Create('Not an SQLite database');
+  if StagedWal <> '' then
+  begin
+    // Only the archive reader supplies a WAL, paired with a private copy.
+    WalSize := WKFileBytes(StagedWal);
+    if UsesShortSidecars then Wal := ChangeFileExt(DbPath, '.wal') else Wal := DbPath + '-wal';
+    if not RenameFile(StagedWal, Wal) then raise Exception.Create('Cannot stage the backup WAL');
+    {$IFDEF WLDB_CLI}
+    if not RunCommand('sqlite3', ['-init', {$IFDEF UNIX}'/dev/null'{$ELSE}'NUL'{$ENDIF},
+      '-batch', '-bail', '-noheader', '-list', DbPath, 'PRAGMA wal_checkpoint(FULL);'],
+      Output, [poNoConsole]) then
+      raise Exception.Create('Cannot checkpoint the backup WAL');
+    Columns := Trim(Output).Split(['|']);
+    {$ELSE}
+    Code := sqlite3_open_v2(PChar(DbPath), @FHandle, SQLITE_OPEN_READWRITE, nil);
+    if Code <> SQLITE_OK then raise Exception.Create('Cannot open the staged backup WAL');
+    try
+      Query('PRAGMA schema_version;');
+      Code := sqlite3_wal_checkpoint_v2(FHandle, 'main', SQLITE_CHECKPOINT_FULL, @LogFrames, @WrittenFrames);
+      Columns := [IntToStr(Code), IntToStr(LogFrames), IntToStr(WrittenFrames)];
+    finally
+      sqlite3_close(FHandle);
+      FHandle := nil;
+    end;
+    {$ENDIF}
+    if (Length(Columns) <> 3) or (Columns[0] <> '0') or (Columns[1] <> Columns[2]) or
+      not TryStrToInt64(Columns[1], Frames) or (Frames < 0) or ((WalSize > 32) and (Frames = 0)) then
+      raise Exception.Create('Cannot checkpoint the backup WAL');
+  end;
   DbUri := ReadOnlyUri(DbPath, ShortNames, Live);
   if Live and (UsesShortSidecars <> ShortNames) then
     raise Exception.Create('Live SQLite sidecars need a matching SQLite build');

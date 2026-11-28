@@ -7,7 +7,7 @@ uses Classes, fpjson;
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
-function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath: string): Boolean;
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, WalPath: string): Boolean;
 function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings; Extract: Boolean;
   out Output: TStream): Boolean;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
@@ -541,14 +541,16 @@ begin
   finally ScopeOwners.Free; DirectoryCounts.Free; LegacyNames.Free; Paths.Free; Used.Free; Reader.Free; Archive.Free; end;
 end;
 
-function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath: string): Boolean;
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, WalPath: string): Boolean;
 const Prefix = 'data/files/db/wekan';
-var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database: TFullZipFileEntry;
-  Output: TStream; Name: string; I: Integer;
+var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database, Wal: TFullZipFileEntry;
+  Output: TStream; Name, ShortName, LongName: string; I: Integer;
 begin
   Result := False;
   DatabasePath := '';
+  WalPath := '';
   Database := nil;
+  Wal := nil;
   Archive := TUnZipper.Create;
   Reader := TArchiveZipReader.Create;
   try
@@ -569,14 +571,40 @@ begin
         if (Database <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size < 512) then Exit;
         Database := Item;
       end
-      else if (Name = Prefix + '.wal') or (Name = Prefix + '.shm') or (Name = Prefix + '.nal') or
-        AnsiStartsStr(Prefix + '.sqlite-', Name) or AnsiStartsStr(Prefix + '.db-', Name) then Exit;
+      else if (Name = Prefix + '.nal') or AnsiEndsStr('-journal', Name) and
+        (AnsiStartsStr(Prefix + '.sqlite-', Name) or AnsiStartsStr(Prefix + '.db-', Name)) then Exit;
     end;
     if Database = nil then Exit;
+    ShortName := Prefix + '.wal';
+    LongName := Database.ArchiveFileName + '-wal';
+    for I := 0 to Archive.Entries.Count - 1 do
+    begin
+      Item := Archive.Entries[I];
+      Name := Item.ArchiveFileName;
+      if (Name <> ShortName) and (Name <> LongName) then
+      begin
+        if (Name = Prefix + '.sqlite-wal') or (Name = Prefix + '.db-wal') then Exit;
+        Continue;
+      end;
+      if (Wal <> nil) or Item.IsLink or Item.IsDirectory or ((Item.Size <> 0) and (Item.Size < 32)) then Exit;
+      Wal := Item;
+    end;
     if Extract then
     begin
       Output := Reader.Extract(Archive, Database);
       try DatabasePath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
+      try
+        if (Wal <> nil) and (Wal.Size > 0) then
+        begin
+          Output := Reader.Extract(Archive, Wal);
+          try WalPath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
+        end;
+      except
+        DeleteFile(DatabasePath);
+        RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(DatabasePath)));
+        DatabasePath := '';
+        raise;
+      end;
     end;
     Result := True;
   finally

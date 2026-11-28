@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Recover committed WAL changes from Sandstorm grain ZIP backups before
+  opening the read-only database views. Checkpoint the private database
+  copy using the reader's SQLite naming policy. Both backends can recover
+  regular and 8.3 WAL names, and refuse WAL files that cannot be recovered.
+
 - Download filesystem attachments and avatars from Sandstorm grain ZIPs.
   The reader resolves filenames from the selected database record inside
   the same open archive and validates each extracted entry before delivery.

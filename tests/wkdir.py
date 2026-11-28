@@ -154,9 +154,31 @@ def make_tree(tmp, ferret):
         archive.writestr('data/files/attachments/a2-original-photo.png', wkfix.PNG)
         archive.writestr('data/files/avatars/a2-original-photo.png', wkfix.PNG)
         archive.writestr('data/files/avatars/../avatars/a1.txt', b'unrelated')
+    wal_fixture = tmp / 'grain-wal-fixture'
+    wkfix.write_from_dump('two', wal_fixture)
+    database = wal_fixture / 'wekan.sqlite'
+    connection = sqlite3.connect(database)
+    try:
+        assert connection.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+        connection.execute('PRAGMA wal_autocheckpoint=0')
+        table, = connection.execute("SELECT table_name FROM _ferretdb_collections WHERE name='boards'").fetchone()
+        connection.execute(f'UPDATE "{table}" SET _ferretdb_sjson=jsonb_set(_ferretdb_sjson, ?, ?)',
+                           ('$.title', 'Only in the backup WAL'))
+        connection.commit()
+        assert b'Only in the backup WAL' not in database.read_bytes()
+        source_wal = next(wal_fixture.glob('*wal'))
+        for filename in ('wekan.sqlite-wal', 'wekan.wal'):
+            with zipfile.ZipFile(weddy / (filename + '.zip'), 'w') as archive:
+                archive.write(database, 'data/files/db/wekan.sqlite')
+                archive.write(source_wal, 'data/files/db/' + filename)
+    finally:
+        connection.close()
     with zipfile.ZipFile(weddy / 'grain-wal.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.writestr('data/files/db/wekan.sqlite-wal', b'incomplete WAL')
+    with zipfile.ZipFile(weddy / 'grain-invalid-wal.zip', 'w') as archive:
+        archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
+        archive.writestr('data/files/db/wekan.sqlite-wal', bytes(4096))
     os.symlink(weddy / 'Example board.zip', weddy / 'linked.zip')
     (weddy / 'cloud').mkdir()
     (weddy / 'cloud' / 'domains.json').write_text(json.dumps({'cloudPanelDomain': 'cloud.example', 'domains': [
@@ -347,6 +369,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
 
         bad_grain = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-wal.zip', sessionId=admin))
         assert request('GET', bad_grain)[0] == 404
+        assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-invalid-wal.zip'))[0] == 404
+        for filename in ('wekan.sqlite-wal.zip', 'wekan.wal.zip'):
+            grain_wal_url = '/wekan/boards?' + urlencode(dict(root='0', grain=filename, sessionId=admin))
+            status, _, recovered = request('GET', grain_wal_url)
+            assert status == 200 and b'Only in the backup WAL' in recovered and b'Second domain board' not in recovered
+
         assert request('GET', '/wekan/boards?root=0&grain=grain.zip&sessionId=' + local,
                        host='localhost')[0] == 403
 
