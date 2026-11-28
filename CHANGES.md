@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Wrike task workbooks from All Boards, including workflow status,
+  swimlane folders, task hierarchy, assignees and dates.
+
 - Add Microsoft Planner to All Boards export. The ZIP contains a Planner
   workbook for each selected exportable board.
 

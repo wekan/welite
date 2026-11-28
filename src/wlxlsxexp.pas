@@ -6,10 +6,11 @@ uses Classes, Types, fpjson;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
 procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil);
+procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
-uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp;
+uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike;
 
 const
   MainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -1096,6 +1097,123 @@ begin
     end;
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,'Tasks',4);
   finally Items.Free; Checklists.Free; Labels.Free; Users.Free; Lists.Free; Report.Free; end;
+end;
+
+procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
+var Report,Cards,Lanes,Ids,Members:TJSONArray; Keys,Lists,Users,StatusGroups:TJSONObject;
+  Card,Row:TJSONObject; LaneNames,People:TStringList;
+  I,J,K,NextKey:Integer; LaneName,BoardName,Key,ParentKey,Title,Status,Group,Name,Field:string;
+
+  function Day(const DateField:string):string;
+  var At:TDateTime;
+  begin
+    Result:='';
+    if TryISO8601ToDate(Card.Get(DateField,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+  end;
+
+  function CardLane(Item:TJSONObject):string;
+  var N:Integer;
+  begin
+    Result:='Default';
+    for N:=0 to Lanes.Count-1 do
+      if Lanes.Objects[N].Get('_id','')=Item.Get('swimlaneId','') then
+      begin
+        Name:=Trim(Lanes.Objects[N].Get('title',''));
+        if Name<>'' then Result:=Name;
+        Exit;
+      end;
+  end;
+
+  function Active(Item:TJSONObject):Boolean;
+  begin
+    Result:=not Item.Get('archived',False) and (Item.Get('deletedAt','')='') and (Item.Get('linkedId','')='');
+  end;
+
+begin
+  Report:=TJSONArray.Create;
+  Keys:=TJSONObject.Create; Lists:=TJSONObject.Create; Users:=TJSONObject.Create; StatusGroups:=TJSONObject.Create;
+  LaneNames:=TStringList.Create; People:=TStringList.Create;
+  try
+    People.Delimiter:=','; People.StrictDelimiter:=True;
+    Cards:=Board.Arrays['cards']; Lanes:=Board.Arrays['swimlanes'];
+    Row:=Workflow.Arrays['data'].Objects[0];
+    BoardName:=Row.Get('name','WeKan board');
+    Ids:=Row.Arrays['customStatuses'];
+    for I:=0 to Ids.Count-1 do
+      StatusGroups.Add(Ids.Objects[I].Get('name',''),Ids.Objects[I].Get('group','Active'));
+    Ids:=Board.Arrays['lists'];
+    for I:=0 to Ids.Count-1 do
+      Lists.Add(Ids.Objects[I].Get('_id',''),Trim(Ids.Objects[I].Get('title','')));
+    Ids:=Board.Arrays['users'];
+    for I:=0 to Ids.Count-1 do
+      Users.Add(Ids.Objects[I].Get('_id',''),Ids.Objects[I].Get('username',''));
+    LaneNames.Add('Default');
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Active(Card) then Continue;
+      LaneName:=CardLane(Card);
+      if LaneNames.IndexOf(LaneName)<0 then LaneNames.Add(LaneName);
+    end;
+    NextKey:=1;
+    for LaneName in LaneNames do
+    begin
+      if LaneName<>'Default' then Inc(NextKey);
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        if not Active(Card) or (CardLane(Card)<>LaneName) then Continue;
+        Keys.Add(Card.Get('_id',''),IntToStr(NextKey));
+        Inc(NextKey);
+      end;
+    end;
+    Report.Add(TJSONArray.Create(['Key','Parent Task','Title','Default task workflow','Default project workflow',
+      'Workflow','Status','Custom Status','Priority','Assigned To','Start Date','Duration','End Date','Depends On',
+      'Start Date Constraint','Description']));
+    NextKey:=1;
+    for LaneName in LaneNames do
+    begin
+      if LaneName<>'Default' then
+      begin
+        Report.Add(TJSONArray.Create([NextKey,'','/'+LaneName+'/',BoardName]));
+        Inc(NextKey);
+      end;
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        if not Active(Card) or (CardLane(Card)<>LaneName) then Continue;
+        Key:=Keys.Get(Card.Get('_id',''),'');
+        ParentKey:=Keys.Get(Card.Get('parentId',''),'');
+        Title:=Trim(Card.Get('title',''));
+        if Title='' then Title:='Untitled';
+        Status:=Lists.Get(Card.Get('listId',''),'');
+        Group:=StatusGroups.Get(Status,WrikeGroupForName(Status));
+        People.Clear;
+        for Field in ['assignees','members'] do
+        begin
+          Members:=Card.Get(Field,TJSONArray(nil));
+          if Members=nil then Continue;
+          for J:=0 to Members.Count-1 do
+          begin
+            Name:=Users.Get(Members.Strings[J],'');
+            if (Name<>'') and (People.IndexOf(Name)<0) then People.Add(Name);
+          end;
+        end;
+        Name:='';
+        for K:=0 to People.Count-1 do
+        begin
+          if K>0 then Name:=Name+', ';
+          Name:=Name+People[K];
+        end;
+        Report.Add(TJSONArray.Create([StrToInt(Key),ParentKey,Title,'','',BoardName,Group,Status,'',Name,
+          Day('startAt'),'',Day('dueAt'),'','',Card.Get('description','')]));
+        Inc(NextKey);
+      end;
+    end;
+    WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,'Tasks');
+  finally
+    People.Free; LaneNames.Free; StatusGroups.Free; Users.Free; Lists.Free; Keys.Free; Report.Free;
+  end;
 end;
 
 end.
