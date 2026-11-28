@@ -7548,7 +7548,13 @@ begin
             Ranked.AddObject(IntToStr(Cards.Count),Card);
           end;
           if Parent<>'' then Card.Add('parentId',Parent);
-          Sprint:=ReadText(Task,'milestone'); if Sprint<>'' then Card.Add('taigaSprint',Sprint);
+          Sprint:=ReadText(Task,'milestone');
+          if Sprint<>'' then
+          begin
+            if SeenMilestones.Find(Sprint)=nil then
+              Losses.Add(Path+'/milestone: unknown sprint "'+Sprint+'"; the card stays in the backlog')
+            else Card.Add('taigaSprint',Sprint);
+          end;
           if Task.Get('is_blocked',False) then
           begin
             Text:=ReadText(Task,'blocked_note');

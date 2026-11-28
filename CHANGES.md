@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Report Taiga card assignments to unknown milestones and leave those cards
+  in the Scrum backlog.
+
 - Resolve Taiga milestones by their first occurrence. Report unnamed,
   duplicate and closed milestones skipped during import.
 
