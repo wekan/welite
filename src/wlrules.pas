@@ -2915,8 +2915,8 @@ end;
 // where it is NOW, one they may edit: a writer's, or an assigned-only
 // writer's own card (canEditCardOrLinkedCard). The answer: 1 restored, 0
 // nothing to put back, -1 refused.
-function RestoreChecklistBoolean(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
-var Content, Value: TJSONData; BoardId, CardId, EntityId, EntityType, Field, TableName, Scope, OldValue, NewValue: string;
+function RestoreChecklistField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
+var Content, Value: TJSONData; BoardId, CardId, EntityId, EntityType, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
   Items: TWLRows; Before: TJSONObject;
 begin
   BoardId := Str(Row, 'boardId');
@@ -2929,13 +2929,24 @@ begin
   if not (Content is TJSONObject) then Content := Row.Find('previousContent');
   if not (Content is TJSONObject) then Exit(0);
   Field := Str(TJSONObject(Content), 'field');
-  if (EntityType = 'checklistItem') and (Field = 'isFinished') then TableName := 'checklist_items'
+  if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
-    ((Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems')) then TableName := 'checklists'
+    ((Field = 'title') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems')) then TableName := 'checklists'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');
-  if (Value = nil) or (Value.JSONType <> jtBoolean) then Exit(0);
-  NewValue := IfThen(Value.AsBoolean, '1', '0');
+  if Value = nil then Exit(0);
+  if Field = 'title' then
+  begin
+    if (Value.JSONType <> jtString) or (Trim(Value.AsString) = '') or (Pos(#0, Value.AsString) > 0) then Exit(0);
+    NewValue := Q(Value.AsString);
+    CurrentValue := 'title';
+  end
+  else
+  begin
+    if Value.JSONType <> jtBoolean then Exit(0);
+    NewValue := IfThen(Value.AsBoolean, '1', '0');
+    CurrentValue := 'COALESCE(' + Field + ',0)';
+  end;
   Scope := 'id=' + Q(EntityId) + ' AND cardId=' + Q(CardId) +
     ' AND (boardId IS NULL OR boardId=' + Q(BoardId) + ')' +
     ' AND EXISTS(SELECT 1 FROM cards c WHERE c.id=' + TableName + '.cardId' +
@@ -2943,10 +2954,11 @@ begin
   if EntityType = 'checklistItem' then
     Scope := Scope + ' AND EXISTS(SELECT 1 FROM checklists l WHERE l.cardId=checklist_items.cardId' +
       ' AND l.id=checklist_items.checklistId AND (l.boardId IS NULL OR l.boardId=' + Q(BoardId) + '))';
-  Items := Db.Query('SELECT COALESCE(' + Field + ',0) FROM ' + TableName + ' WHERE ' + Scope + ';');
+  Items := Db.Query('SELECT ' + CurrentValue + ' FROM ' + TableName + ' WHERE ' + Scope + ';');
   if Length(Items) <> 1 then Exit(0);
-  OldValue := IfThen(Items[0][0] = '1', '1', '0');
-  Scope := Scope + ' AND COALESCE(' + Field + ',0)=' + OldValue;
+  if Field = 'title' then OldValue := Q(Items[0][0])
+  else OldValue := IfThen(Items[0][0] = '1', '1', '0');
+  Scope := Scope + ' AND ' + CurrentValue + '=' + OldValue;
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' +
     Scope + ') THEN 1 ELSE json(''Checklist state changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
     NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;') then
@@ -2954,7 +2966,8 @@ begin
     Db.Exec('ROLLBACK;');
     Exit(0);
   end;
-  Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
+  if Field = 'title' then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
+  else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
     try
       RecordHistoryRow(Db, UserId, BoardId, EntityType, EntityId, 'checklists', 'restored',
@@ -3257,7 +3270,7 @@ begin
           if ((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and
             (Str(Row, 'group') = 'checklists') then
           begin
-            Done := RestoreChecklistBoolean(T.Db, UserId, Row, Readable);
+            Done := RestoreChecklistField(T.Db, UserId, Row, Readable);
             if Done < 0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
             if Done = 0 then Inc(Skipped) else begin Inc(Restored); AnnounceToAll; end;
             Continue;

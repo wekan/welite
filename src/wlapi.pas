@@ -15646,7 +15646,7 @@ begin
 end;
 
 function WriteViewChecklistField(const T: TWLTenant; const BoardId, CardId, ChecklistId, ItemId, Field, Literal: string;
-  out Error: string; const ExtraScope: string = ''): Integer;
+  out Error: string; const ExtraScope: string = ''; const Expected: string = ''): Integer;
 var Scope, TableName: string;
 begin
   Result := 200;
@@ -15663,7 +15663,7 @@ begin
       ') AND EXISTS(SELECT 1 FROM checklists WHERE ' + Scope + ')';
   end;
   Scope := Scope + ExtraScope;
-  if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE ' + TableName + ' SET ' + Field + '=' + Literal +
+  if not T.Db.Exec('BEGIN IMMEDIATE; ' + Expected + 'UPDATE ' + TableName + ' SET ' + Field + '=' + Literal +
     ',modifiedAt=' + QuotedStr(NowIso) + ' WHERE ' + Scope +
     '; SELECT CASE WHEN (SELECT count(*) FROM ' + TableName + ' WHERE ' + Scope + ' AND ' + Field + ' IS ' + Literal +
     ')=1 THEN 1 ELSE json(''Checklist field write failed'') END; COMMIT;') then
@@ -15672,12 +15672,31 @@ end;
 
 function RenameViewChecklist(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Title: string;
   out Error: string): Integer;
+var Rows:TWLRows; TableName,EntityType,EntityId,Guard:string; Before,After:TJSONObject;
 begin
   if ChecklistId = '' then begin Error := 'Checklist not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, ItemId, Error);
   if Result <> 200 then Exit;
   if not ValidViewTitle(Title) then begin Error := 'Invalid title'; Exit(400); end;
-  Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'title', QuotedStr(Title), Error);
+  TableName:='checklists'; EntityType:='checklist'; EntityId:=ChecklistId;
+  if ItemId<>'' then begin TableName:='checklist_items'; EntityType:='checklistItem'; EntityId:=ItemId; end;
+  Rows:=T.Db.Query('SELECT title FROM '+TableName+' WHERE id='+QuotedStr(EntityId)+';');
+  if Length(Rows)<>1 then begin Error:='Checklist entry not found';Exit(404);end;
+  Guard:='SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TableName+' WHERE id='+QuotedStr(EntityId)+
+    ' AND title='+QuotedStr(Rows[0][0])+') THEN 1 ELSE json(''Checklist title changed'') END; ';
+  Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'title', QuotedStr(Title), Error, '', Guard);
+  if (Result<>200) or (Rows[0][0]=Title) then Exit;
+  Before:=TJSONObject.Create(['field','title','value',Rows[0][0]]);
+  After:=TJSONObject.Create(['field','title','value',Title]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,EntityType,EntityId,'checklists','edited',Before,After,'','',CardId);
+    except
+      // History never fails the edit it records.
+    end;
+  finally
+    Before.Free;After.Free;
+  end;
 end;
 
 function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, At: string;

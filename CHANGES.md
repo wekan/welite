@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Record checklist and item renames made from the card and restore their
+  titles from History. Shared Chromium tests verify both title types.
+
 - Restore both checklist visibility flags from existing History rows and
   record each restoration. Shared Chromium checks cover both flags.
 

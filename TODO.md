@@ -271,7 +271,7 @@ Next, after this goal:
   Also left are additional History field restore types and row summaries beyond
   card labels and active members, card, list and swimlane colors, card dates,
   completion and time tracking, card archive restoration,
-  checklist visibility restoration from existing rows and item completion summaries, completion recording and restoration from
+  checklist and item title restoration from card edits, checklist visibility restoration from existing rows and item completion summaries, completion recording and restoration from
   the HTML5 card controls and REST, and list WIP limit summaries.
   An assigned-only member: the attachment API, the file routes, the
   document search, History and the board follow WeKan's rules for them.
