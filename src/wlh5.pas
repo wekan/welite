@@ -4961,12 +4961,136 @@ begin
   end;
 end;
 
+function BoardSprints(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Slug,Route,SelectedSprint,Limit:string):string;
+var Sprints,Rows:TWLRows; Row:TWLRow; Sprint:TJSONObject;
+  Tbl,Col,Id,State,Revision,Link,Rollover,Capacity,Goal,Name:string;
+  CanAdmin,Pending:Boolean;
+
+  function LabelText(const Key,Fallback:string):string;
+  begin Result:=E(Words.Text(Key,Fallback)); end;
+
+  function Value(const Key:string):string;
+  var Item:TJSONData;
+  begin
+    Result:='';
+    if Sprint=nil then Exit;
+    Item:=Sprint.Find(Key);
+    if (Item is TJSONString) or (Item is TJSONNumber) then Result:=Item.AsString;
+  end;
+
+  function DateValue(const Key:string):string;
+  var Item,D:TJSONData;
+  begin
+    Result:='';
+    if Sprint=nil then Exit;
+    Item:=Sprint.Find(Key);
+    if Item is TJSONNumber then
+    begin
+      D:=JsonDate(Item.AsInt64);
+      try Result:=Copy(D.AsString,1,10); finally D.Free; end;
+    end
+    else if Item is TJSONString then Result:=Copy(Item.AsString,1,10);
+  end;
+
+  function JumpOption(const Value,Text:string):string;
+  begin Result:='<option value="'+HtmlAttr(Value)+'"'+IfThen(Value=Id,' selected','')+'>'+E(Text)+'</option>'; end;
+
+  function ActionButton(const Css,Key,Fallback:string):string;
+  begin
+    Result:='<button type="button" class="'+Css+'" data-revision="'+HtmlAttr(Revision)+'">'+LabelText(Key,Fallback)+'</button>';
+  end;
+
+begin
+  Sprint:=nil;
+  Id:=''; Link:=Route+'?view=sprints';
+  Sprints:=ScrumRecordNames(Db,BoardId,'scrumSprints','_wl_scrum_sprints');
+  Tbl:=ScrumRecordTable(Db,'scrumImportPending','',Col);
+  Pending:=(Tbl<>'') and (Length(Db.Query('SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+',''$._id'')='+
+    QuotedStr(BoardId)))>0);
+  Tbl:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',Col);
+  if Tbl<>'' then
+  begin
+    Pending:=Pending or (Length(Db.Query('SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+
+      ',''$.boardId'')='+QuotedStr(BoardId)+' AND json_type('+Col+',''$.scrumImportPending'')=''true'' LIMIT 1'))>0);
+    if (SelectedSprint<>'') and (Pos(#0,SelectedSprint)=0) and (Length(UTF8Decode(SelectedSprint))<=200) then
+    begin
+      Rows:=Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId)+
+        ' AND json_extract('+Col+',''$._id'')='+QuotedStr(SelectedSprint));
+      if Length(Rows)=1 then
+      begin
+        if IsShared(Db) then Sprint:=ExactObject(PlainDocument(Rows[0][0])) else Sprint:=ExactObject(Rows[0][0]);
+        Id:=SelectedSprint;
+      end;
+    end;
+  end;
+  try
+    CanAdmin:=not Pending and BoardCanAdmin(Db,UserId,BoardId);
+    State:=Value('state'); Revision:=Value('revision');
+    if (Id<>'') and (Revision='') then Revision:='0';
+    Name:=Value('name'); Goal:=Value('goal');
+    Result:='<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+HtmlAttr(Link)+
+      '" data-sprint="'+HtmlAttr(Id)+'" data-confirm-close="'+HtmlAttr(Words.Text('scrum-confirm-close','Close this sprint?'))+
+      '" data-confirm-cancel="'+HtmlAttr(Words.Text('scrum-confirm-cancel','Cancel this sprint?'))+
+      '"><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>';
+    if Pending then Result:=Result+'<p class="warning scrum-import-pending" role="alert">'+
+      LabelText('scrum-import-pending','The Scrum import is incomplete.')+'</p>';
+    Result:=Result+'<label>'+LabelText('scrum-sprint','Sprint')+'<select class="js-scrum-sprint">'+JumpOption('','—');
+    for Row in Sprints do Result:=Result+JumpOption(Row[0],Row[1]);
+    Result:=Result+'</select></label>';
+    if Id<>'' then
+    begin
+      Result:=Result+'<p>'+E(Goal)+'</p><p>'+LabelText('scrum-state-'+State,State)+'</p>';
+      if CanAdmin then
+      begin
+        Result:=Result+'<div class="scrum-toolbar">';
+        if State='planned' then Result:=Result+ActionButton('primary js-scrum-start','scrum-start-sprint','Start sprint');
+        if State='active' then
+        begin
+          Rollover:='<option value="">'+LabelText('scrum-product-backlog','Product Backlog')+'</option>';
+          for Row in Sprints do
+            if (Row[0]<>Id) and (Row[2]='planned') then
+              Rollover:=Rollover+'<option value="'+HtmlAttr(Row[0])+'">'+E(Row[1])+'</option>';
+          Result:=Result+'<label>'+LabelText('scrum-rollover-sprint','Move unfinished work to')+
+            '<select class="js-scrum-rollover">'+Rollover+'</select></label>'+
+            ActionButton('primary js-scrum-close','scrum-close-sprint','Close sprint');
+        end;
+        if (State='active') or (State='planned') then Result:=Result+'<label>'+
+          LabelText('scrum-cancel-reason','Cancellation reason')+'<textarea class="js-scrum-cancel-reason" rows="1"></textarea></label>'+
+          ActionButton('js-scrum-cancel','scrum-cancel-sprint','Cancel sprint');
+        Result:=Result+'</div>';
+      end;
+    end;
+    if CanAdmin then
+    begin
+      if (Id='') or (State='planned') then
+      begin
+        Capacity:=Value('capacity');
+        Result:=Result+'<details><summary>'+LabelText('scrum-edit-sprint','Create or edit a planned sprint')+
+          '</summary><form class="js-scrum-sprint-form" data-sprint="'+HtmlAttr(Id)+'" data-revision="'+HtmlAttr(Revision)+
+          '"><label>'+LabelText('name','Name')+'<textarea name="name" required maxlength="200" rows="1">'+E(Name)+
+          '</textarea></label><label>'+LabelText('scrum-sprint-goal','Sprint goal')+'<textarea name="goal">'+E(Goal)+
+          '</textarea></label><label>'+LabelText('start','Start')+'<input type="date" name="plannedStart" value="'+
+          HtmlAttr(DateValue('plannedStart'))+'"></label><label>'+LabelText('card-end','End')+
+          '<input type="date" name="plannedEnd" value="'+HtmlAttr(DateValue('plannedEnd'))+'"></label><label>'+
+          LabelText('scrum-capacity','Capacity')+'<input type="number" name="capacity" min="0" step="any" value="'+
+          HtmlAttr(Capacity)+'"></label><label>'+LabelText('scrum-estimate-unit','Estimate unit')+
+          '<textarea name="capacityUnit" rows="1">'+E(Value('capacityUnit'))+'</textarea></label>'+
+          '<button class="primary" type="submit">'+LabelText('save','Save')+'</button>'+
+          '<button class="js-scrum-new" type="button">'+LabelText('scrum-new-sprint','New sprint')+'</button></form></details>';
+      end
+      else Result:=Result+'<button class="js-scrum-new" type="button">'+LabelText('scrum-new-sprint','New sprint')+'</button>';
+    end;
+    if Id<>'' then Link:=Link+'&sprint='+HTTPEncode(Id);
+    Result:=Result+BoardScrumCards(Db,Words,BoardId,UserId,Slug,Link,Id,Limit)+'</section>';
+  finally Sprint.Free; end;
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
-  SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog: Boolean;
+  SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,SelectedSprint,ScrumLimit:string;
@@ -5074,10 +5198,11 @@ begin
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
   ProductBacklog := SelectedView = 'product-backlog';
+  SprintPlanning := SelectedView = 'sprints';
   ScrumLimit := '';
   if Query<>nil then ScrumLimit:=Query.Values['limit'];
   SelectedSprint := '';
-  if (Query<>nil) and SprintReport then SelectedSprint:=Query.Values['sprint'];
+  if (Query<>nil) and (SprintReport or SprintPlanning) then SelectedSprint:=Query.Values['sprint'];
   Canvas := '';
   if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
@@ -5091,14 +5216,15 @@ begin
   else if ProductBacklog then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
     HtmlAttr(Route+'?view=product-backlog')+'"><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
     '</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
-    BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>';
+    BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
+  else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,ScrumLimit);
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 ORDER BY sort,id;');
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog) then
+  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog) then
+  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
     not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers');
   for i := 0 to High(Lanes) do
@@ -5471,7 +5597,7 @@ begin
       '"><div class="header"><span class="header-title">' + E(Words.Text('board-view', 'Board View')) + '</span><a class="close-btn js-close-pop-over" ' +
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list"><li>' +
       '<a class="js-board-view-entry js-open-swimlanes-view" href="' + ViewLink('swimlanes') + '"><i class="fa fa-th-large"></i> ' +
-      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog, '', ' <i class="fa fa-check"></i>') + '</a></li><li>' +
+      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li><li>' +
       '<a class="js-board-view-entry js-open-cal-view" href="' + ViewLink('calendar') + '"><i class="fa fa-calendar"></i> ' +
       E(Words.Text('board-view-cal', 'Calendar')) + IfThen(CalendarView, ' <i class="fa fa-check"></i>', '') + '</a></li><li>' +
       '<a class="js-board-view-entry js-open-calendar-mode-view" href="' + ViewLink('calendar-mode') +
@@ -5482,6 +5608,9 @@ begin
       '<li><a class="js-board-view-entry js-open-product-backlog-view" href="'+ViewLink('product-backlog')+
       '"><i class="fa fa-list-ol"></i> '+E(Words.Text('board-view-product-backlog','Product Backlog'))+
       IfThen(ProductBacklog,' <i class="fa fa-check"></i>','')+'</a></li>'+
+      '<li><a class="js-board-view-entry js-open-sprints-view" href="'+ViewLink('sprints')+
+      '"><i class="fa fa-repeat"></i> '+E(Words.Text('board-view-sprints','Sprints'))+
+      IfThen(SprintPlanning,' <i class="fa fa-check"></i>','')+'</a></li>'+
       '<li><a class="js-board-view-entry js-open-sprint-report-view" href="'+ViewLink('sprint-report')+
       '"><i class="fa fa-bar-chart"></i> '+E(Words.Text('board-view-sprint-report','Sprint Report'))+
       IfThen(SprintReport,' <i class="fa fa-check"></i>','')+'</a></li>'+

@@ -443,7 +443,9 @@ scrum-daily-history.e2e.js: daily history streams a bounded recent window and la
 scrum-scope-history.e2e.js
 scrum-chart-scope.e2e.js
 weddy-specs/scrum-configure.e2e.js
+scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF
 scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves independent card visibility
+scrum.e2e.js: Scrum fields default hidden and non-admin members cannot configure or start sprints
 weddy-specs/jira-import-fidelity.e2e.js
 assigned-only-reads.e2e.js: an assigned-only member reads only their own cards' attachments over REST
 unassigned-attach-bleed.e2e.js: an unassigned assigned-only member can no longer upload to or delete from the card

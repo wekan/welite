@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Open Sprints from the board view menu. Administrators can create,
+  edit, start, close or cancel a sprint. Closing can move unfinished
+  cards to another planned sprint. The selected sprint shows its cards.
+
 - Open Product Backlog from the board view menu. Browse unassigned sprint
   work by backlog rank and edit the sprint, releases, rank, work item type
   and acceptance criteria from the table. Show more loads the next 100 cards.
