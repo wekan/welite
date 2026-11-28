@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Apply the Subtasks field selection to parent links in WeKan JSON,
+  single-board ZIP and all-board ZIP exports. Selected subtasks retain
+  their parent links and completion marks.
+
 - Honor field selection in single-board and all-board Microsoft Planner
   downloads, including people, dates, checklist details and labels.
 

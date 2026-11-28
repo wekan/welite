@@ -111,6 +111,31 @@ def run(request,database,administrator,member,base):
             assert payload['customFields'] == [] and 'customFields' not in card
             assert 'labels' not in payload and 'labelIds' not in card
             assert not {'cardDependencies', 'locations', 'stickers', 'members', 'assignees'}.intersection(card)
+    with sqlite3.connect(database) as con:
+        con.execute("INSERT INTO board_members(boardId,userId,isAdmin) VALUES('boardtxt',?,1)", (author,))
+    for fields in ('description', 'subtasks'):
+        options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
+        status, _, json_body = request('GET', '/api/boards/boardtxt/export?' + options)
+        assert status == 200, json_body
+        status, _, zip_body = request('GET', '/api/boards/boardtxt/exportZip?' + options)
+        assert status == 200, zip_body
+        status, _, all_zip_body = request('GET', '/api/export-all-boards/wekan?' + options)
+        assert status == 200, all_zip_body
+        with zipfile.ZipFile(io.BytesIO(zip_body)) as bundle:
+            zipped = json.loads(bundle.read('wekan.json'))
+        with zipfile.ZipFile(io.BytesIO(all_zip_body)) as bundle:
+            name, = bundle.namelist()
+            all_zipped = json.loads(bundle.read(name))
+        for document in (json.loads(json_body), zipped, all_zipped):
+            child = next(row for row in document['cards'] if row['_id'] == 'txtchild')
+            if fields == 'subtasks':
+                assert child['parentId'] == 'txtcard' and child['dueComplete']
+                assert any(row['_id'] == 'txtchild' for row in document['subtaskItems'])
+            else:
+                assert not {'parentId', 'parentIds'}.intersection(child)
+                assert document['subtaskItems'] == []
+    with sqlite3.connect(database) as con:
+        con.execute("DELETE FROM board_members WHERE boardId='boardtxt' AND userId=?", (author,))
     status, _, archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                  urlencode(dict(token=administrator, fields='custom-fields,dates,subtasks,board-header')))
     assert status == 200, archive
