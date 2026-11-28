@@ -1009,6 +1009,7 @@ begin
   if not ValidDateFormat(Format) then Format := DATE_FORMATS[0];
   Result := '<div class="setting-content admin-appearance" data-setting="' + HtmlAttr(Id) + '"><h1>' +
     E(Words.Text('admin-panel', 'Admin Panel')) + ': ' + E(Words.Text('layout', 'Layout')) + '</h1><ul class="admin-pane-list">' +
+    '<li><a href="/admin/settings/security">'+E(Words.Text('disable-all-import','Disable all import'))+'</a></li>' +
     '<li class="tableVisibilityMode-form"><a class="flex js-toggle-hide-logo" href="#"><div class="materialCheckBox' +
     IfThen(Logo, ' is-checked', '') + '" id="hide-logo"></div><span>' + E(Words.Text('hide-logo', 'Hide Logo')) + '</span></a></li>' +
     '<li class="admin-pane-group-separator"><hr></li><li><h2 class="admin-pane-group-title">' + E(Words.Text('date', 'Date')) + '</h2></li>' +
@@ -1020,6 +1021,24 @@ begin
       E(DateFormatLabel(Words, DATE_FORMATS[i])) + '</option>';
   Result := Result + '</select></li><li><button class="js-visibility-date-save primary" type="button">' + E(Words.Text('save', 'Save')) +
     '</button></li></ul></div>';
+end;
+
+function ImportSecurityContent(Db:TWLDb; Words:TWLTranslator):string;
+var Doc:TJSONData; Id, Caption:string; Enabled:Boolean;
+begin
+  Id:='';
+  Doc:=nil;
+  try
+    try Doc:=GetJSON(SharedFirstDocument(Db,'settings')); except Doc:=nil; end;
+    if Doc is TJSONObject then Id:=TJSONObject(Doc).Get('_id','');
+  finally Doc.Free; end;
+  Enabled:=SharedSettingOn(Db,'disableAllImport');
+  Caption:=E(Words.Text('disable-all-import','Disable all import'));
+  Result:='<div class="setting-content admin-import-security"><h1>'+Caption+'</h1>'+
+    '<button type="button" class="js-toggle-disable-all-import" role="switch" data-setting="'+HtmlAttr(Id)+
+    '" aria-checked="'+IfThen(Enabled,'true','false')+'">'+Caption+'</button>'+
+    '<p>'+E(Words.Text('disable-all-import-description','Disable all board imports.'))+'</p>'+
+    '<p class="js-admin-import-error" role="alert" hidden></p></div>';
 end;
 
 // WeKan's /settings/update for a site admin, as Settings' allow rule lets it
@@ -1067,7 +1086,7 @@ begin
       for k := 0 to TJSONObject(Part).Count - 1 do
       begin
         Name := TJSONObject(Part).Names[k];
-        if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') then
+        if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
         else if Name = 'globalDateFormat' then
@@ -9347,7 +9366,7 @@ begin
   if not ((HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
-    (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or
+    (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/security') or
     (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
   // A session in the URL is the HTML4 view's: that page keeps its own view.
   if Request.QueryFields.Values['sessionId'] <> '' then Exit;
@@ -9423,6 +9442,12 @@ begin
       else
         Send(200, Page(Request, Language, Words, S, Words.Text('password-length-report-title', 'Password length'), '',
           PasswordLengthContent(T.Db, Words, Language.Tag, Request.QueryFields)));
+      Exit;
+    end;
+    if Path='/admin/settings/security' then
+    begin
+      if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'','',''))
+      else Send(200,Page(Request,Language,Words,S,Words.Text('disable-all-import','Disable all import'),'',ImportSecurityContent(T.Db,Words)));
       Exit;
     end;
     // Admin Panel / Settings / Appearance, a site admin's.

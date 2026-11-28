@@ -9854,7 +9854,7 @@ const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers'
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,TaigaSprints:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
-  Value:TJSONData;Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart:Boolean; Session:TWLSession; Policy:TFieldPolicy;
+  Value:TJSONData;Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -9910,7 +9910,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     if (SourceFormat<>'trello') or not (Body.Find('trelloPeople') is TJSONObject) then Exit;
     People:=Body.Objects['trelloPeople'];
     MappingText:='';
-    if TrelloMultipart then MappingText:=aRequest.ContentFields.Values['membersMapping'];
+    if TrelloMultipart then MappingText:=aRequest.ContentFields.Values['membersMapping']
+    else if TrelloHTTP then MappingText:=Body.Get('trelloHTTPMapping','');
     if Length(MappingText)>32*1024*1024 then raise EConvertError.Create('Invalid Trello member mapping');
     Selected:=nil;
     try
@@ -10685,7 +10686,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     try
       try
         ArchiveBoards:=ReadTrelloZip(TrelloZIPBody);
-        if aRequest.QueryFields.Values['preview']='1' then
+        if not TrelloHTTP and (aRequest.QueryFields.Values['preview']='1') then
         begin
           PreviewTrelloPeople(ArchiveBoards);
           Exit;
@@ -10714,6 +10715,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         finally ResponseBody.Free; end;
       except
         on E:EConvertError do SendError(aResponse,400,'Invalid Trello ZIP');
+        on E:EZipError do SendError(aResponse,400,'Invalid Trello ZIP');
         on E:Exception do SendError(aResponse,500,'Could not import Trello boards');
       end;
     finally
@@ -10750,12 +10752,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       ' WHERE json_type(_ferretdb_sjson,''$.disableAllImport'')=''true'')';
   end;
 begin
+  TrelloHTTP:=aRequest.PathInfo='/import-trello';
   if MethodActor<>'' then T:=Tenant
-  else if not ApiTenant(aRequest,aResponse,T,aRequest.QueryFields.Values['source']<>'') then Exit;
+  else if not ApiTenant(aRequest,aResponse,T,TrelloHTTP or (aRequest.QueryFields.Values['source']<>'')) then Exit;
   IsZip := SameText(Trim(aRequest.ContentType.Split([';'])[0]), 'application/zip');
   SourceFormat := aRequest.QueryFields.Values['source'];
-  if MethodActor<>'' then SourceFormat:=MethodFormat;
-  TrelloMultipart:=(SourceFormat='trello') and
+  if MethodActor<>'' then SourceFormat:=MethodFormat
+  else if TrelloHTTP then SourceFormat:='trello';
+  TrelloMultipart:=not TrelloHTTP and (SourceFormat='trello') and
     SameText(Trim(aRequest.ContentType.Split([';'])[0]),'multipart/form-data');
   if TrelloMultipart then
   begin
@@ -10770,6 +10774,15 @@ begin
     (aRequest.Authorization = '') and (aRequest.QueryFields.Values['authToken'] = '') and
     (aRequest.QueryFields.Values['token'] = '') and Html5User(T.Db, aRequest, Session) then Actor := Session.UserId
   else if not ApiAuth(T,aRequest,aResponse,Actor) then Exit;
+  if TrelloHTTP then
+  begin
+    if SharedSettingOn(T.Db,'disableAllImport') then
+    begin SendJson(aResponse,'{"error":"import-disabled"}',403); Exit; end;
+    if not IsZip and not SameText(Trim(aRequest.ContentType.Split([';'])[0]),'application/json') then
+    begin SendError(aResponse,400,'Invalid Trello export'); Exit; end;
+    if Length(aRequest.Content)>64*1024*1024 then
+    begin SendError(aResponse,413,'Invalid Trello export size'); Exit; end;
+  end;
   ZipRoute := aRequest.PathInfo = '/api/import/zip';
   TargetBoard := '';
   TargetLane := '';
@@ -10802,7 +10815,7 @@ begin
     ImportTrelloArchive;
     Exit;
   end;
-  if (SourceFormat='trello') and (aRequest.QueryFields.Values['preview']='1') then
+  if not TrelloHTTP and (SourceFormat='trello') and (aRequest.QueryFields.Values['preview']='1') then
   begin
     PreviewTrelloJSON;
     Exit;
@@ -10836,7 +10849,22 @@ begin
             else if SourceFormat='jira' then Body:=JiraImport(Value)
             else if SourceFormat='kanri' then Body:=KanriProjectImport(Value)
             else if SourceFormat='markdown' then Body:=MarkdownBoardImport(Value)
-            else if SourceFormat='trello' then Body:=TrelloImport(Value)
+            else if SourceFormat='trello' then
+            begin
+              if TrelloHTTP then
+              begin
+                if not (Value is TJSONObject) then raise EConvertError.Create('Invalid Trello request');
+                Body:=TrelloImport(TJSONObject(Value).Find('board'));
+                Input:=TJSONObject(Value);
+                if Input.Find('membersMapping')<>nil then
+                begin
+                  if not (Input.Find('membersMapping') is TJSONObject) then
+                    raise EConvertError.Create('Invalid Trello member mapping');
+                  Body.Add('trelloHTTPMapping',Input.Find('membersMapping').AsJSON);
+                end;
+              end
+              else Body:=TrelloImport(Value);
+            end
             else if SourceFormat='pivotal' then Body:=PivotalImport(Value)
             else if SourceFormat='redmine' then Body:=RedmineImport(Value)
             else if SourceFormat='tasksorg' then Body:=TasksOrgImport(Value)
@@ -11157,6 +11185,7 @@ begin
       Exit;
     end;
     Reply:=TJSONObject.Create(['_id',BoardId]);
+    if TrelloHTTP then Reply.Add('boardIds',TJSONArray.Create([BoardId]));
     if ZipRoute then
     begin
       Reply.Add('ok', True);

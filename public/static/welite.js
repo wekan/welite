@@ -538,6 +538,19 @@
 (function () {
   'use strict';
   if (!window.up) return;
+  up.on('click', '.js-toggle-disable-all-import', function (event, button) {
+    if (button.disabled) return;
+    button.disabled = true;
+    var enabled = button.getAttribute('aria-checked') !== 'true';
+    var error = button.parentElement.querySelector('.js-admin-import-error');
+    error.hidden = true;
+    window.Meteor.callAsync('/settings/update', { _id: button.dataset.setting }, { $set: { disableAllImport: enabled } })
+      .then(function () { button.setAttribute('aria-checked', String(enabled)); })
+      .catch(function (err) {
+        error.textContent = err.reason || err.message;
+        error.hidden = false;
+      }).finally(function () { button.disabled = false; });
+  });
   up.on('click', '.admin-appearance .js-toggle-hide-logo, .admin-appearance .js-toggle-date-format', function (event, el) {
     event.preventDefault();
     el.querySelector('.materialCheckBox').classList.toggle('is-checked');

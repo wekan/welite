@@ -619,3 +619,4 @@ import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-a
 import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1783:1 › Wrike: custom statuses of a workflow import as lists, the workflow as the board title
 import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1814:1 › Teamwork.com: an import template imports with its task list, fields and subtask
 import-export-format-audit.e2e.js: tests/playwright/specs/import-export-format-audit.e2e.js:1849:1 › Businessmap: a workbook imports with its column, lane, deadline, priority, comment and parent
+import-export-format-audit.e2e.js: Trello HTTP import enforces the Admin Panel import switch and rejects invalid requests

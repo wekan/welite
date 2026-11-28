@@ -960,6 +960,7 @@ begin
   HTTPRouter.RegisterRoute('/import/taiga', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/deck', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/kanboard', rmGet, @Html5ExternalImport);
+  HTTPRouter.RegisterRoute('/import-trello', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/boards/import', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/import/zip', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/users/:userId/boards', rmGet, @ApiUserBoards);
