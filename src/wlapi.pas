@@ -483,7 +483,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 // A list soft-deleted with its cards in one batch (lists.softRemove).
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string):Integer;
 implementation
-uses wlstore,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr;
+uses wlstore,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -13622,8 +13622,8 @@ begin
 end;
 
 function CopyScrumPlanningSql(Db:TWLDb; const SourceBoard,NewBoard,UserId:string; SprintIds,ReleaseIds:TJSONObject; CardIds,ListIds:TStringList):string;
-const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int","startedAt":"date","completedAt":"date","cancelledAt":"date","releasedAt":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"}}';
-var Collection,TableName,ColumnName,Id,Key,ChunkTable,State:string;
+const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int","startedAt":"date","completedAt":"date","cancelledAt":"date","releasedAt":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"},"capturedAt":"date","snapshot":{"at":"date"}}';
+var Collection,TableName,ColumnName,Id,Key,ChunkTable,State,SourceSprint,TargetSprint,Day:string;
   Rows,Tables:TWLRows; Row:TWLRow; Source,Copy:TJSONObject; Value:TJSONData;
   Shared:Boolean; Timestamp:Int64;
   procedure CopySnapshot(const Field,Kind:string);
@@ -13634,7 +13634,7 @@ var Collection,TableName,ColumnName,Id,Key,ChunkTable,State:string;
     if not (Entry is TJSONObject) then Exit;
     Snap:=TJSONObject(Entry);
     Stamp:='json_extract('+QuotedStr(Row[0])+','+QuotedStr('$.'+Field+'.at')+')';
-    Cards:=ReadScrumSnapshotCards(Db,Snap,SourceBoard,Source.Get('_id',''),Kind,ChunkTable,Stamp);
+    Cards:=ReadScrumSnapshotCards(Db,Snap,SourceBoard,SourceSprint,Kind,ChunkTable,Stamp);
     try
       Missing:=0;
       Total:=0;
@@ -13673,7 +13673,7 @@ begin
     if Length(Tables)=1 then ChunkTable:='"'+StringReplace(Tables[0][0],'"','""',[rfReplaceAll])+'"';
   end;
   Timestamp:=DateTimeToUnix(Now,False)*1000;
-  for Collection in ['scrumSprints','scrumReleases'] do
+  for Collection in ['scrumSprints','scrumReleases','scrumDailySnapshots'] do
   begin
     ColumnName:='document';
     if Shared then
@@ -13686,12 +13686,19 @@ begin
     end
     else
     begin
-      TableName:=IfThen(Collection='scrumSprints','_wl_scrum_sprints','_wl_scrum_releases');
+      case Collection of
+        'scrumSprints': TableName:='_wl_scrum_sprints';
+        'scrumReleases': TableName:='_wl_scrum_releases';
+        else TableName:='_wl_scrum_daily_snapshots';
+      end;
       if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(TableName)))=0 then Continue;
     end;
-    Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+
+    Rows:=Db.Query('SELECT json('+ColumnName+'),json_extract('+ColumnName+',''$._id'') FROM '+TableName+
       ' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(SourceBoard)+
-      ' AND json_extract('+ColumnName+',''$.state'') IN (''planned'',''active'',''closed'',''cancelled'',''released'');');
+      IfThen(Collection='scrumDailySnapshots','',
+        ' AND json_extract('+ColumnName+',''$.state'') IN (''planned'',''active'',''closed'',''cancelled'',''released'')')+';');
+    if Collection='scrumSprints' then
+      for Row in Rows do SprintIds.Add(Row[1],NewId);
     for Row in Rows do
     begin
       Source:=nil;
@@ -13699,25 +13706,49 @@ begin
       try
         if Shared then Source:=ExactObject(PlainDocument(Row[0]))
         else Source:=ExactObject(Row[0]);
-        State:=Source.Get('state','');
-        if Source.Get('scrumImportPending',False) then raise Exception.Create('Pending Scrum import');
-        Value:=Source.Find('rolloverPending');
-        if ((Value is TJSONBoolean) and Value.AsBoolean) or
-          ((Value is TJSONArray) and (Value.Count>0)) then raise Exception.Create('Pending Scrum rollover');
-        Id:=NewId;
-        if Collection='scrumSprints' then SprintIds.Add(Source.Get('_id',''),Id)
-        else ReleaseIds.Add(Source.Get('_id',''),Id);
-        Copy:=TJSONObject.Create(['_id',Id,'boardId',NewBoard,'state',State,
-          'revision',1,'incarnation',NewId,'createdBy',UserId,'updatedBy',UserId,
-          'createdAt',Timestamp,'updatedAt',Timestamp]);
-        for Key in ['name','goal','notes','plannedStart','plannedEnd','startedAt','completedAt','cancelledAt',
-          'releasedAt','cancellationReason','capacity','capacityUnit'] do
+        SourceSprint:=Row[1];
+        if Collection='scrumDailySnapshots' then
         begin
-          Value:=Source.Find(Key);
-          if Value<>nil then Copy.Add(Key,Value.Clone);
+          SourceSprint:=Source.Get('sprintId','');
+          TargetSprint:=SprintIds.Get(SourceSprint,'');
+          if TargetSprint='' then Continue;
+          Day:=Source.Get('day','');
+          Value:=JsonDate(Source.Get('startedAt',Int64(0)));
+          try Id:=Sha256Hex('["'+StringToJSONString(TargetSprint)+'","'+Value.AsString+'","'+
+            StringToJSONString(Day)+'"]');
+          finally Value.Free; end;
+          Copy:=TJSONObject.Create(['_id',Id,'boardId',NewBoard,'sprintId',TargetSprint,'day',Day]);
+          for Key in ['startedAt','capturedAt','consistency'] do
+            if Source.Find(Key)<>nil then Copy.Add(Key,Source.Find(Key).Clone);
+          CopySnapshot('snapshot','daily');
+        end
+        else
+        begin
+          State:=Source.Get('state','');
+          if Source.Get('scrumImportPending',False) then raise Exception.Create('Pending Scrum import');
+          Value:=Source.Find('rolloverPending');
+          if ((Value is TJSONBoolean) and Value.AsBoolean) or
+            ((Value is TJSONArray) and (Value.Count>0)) then raise Exception.Create('Pending Scrum rollover');
+          if Collection='scrumSprints' then Id:=SprintIds.Get(Row[1],'')
+          else
+          begin
+            Id:=NewId;
+            ReleaseIds.Add(Row[1],Id);
+          end;
+          Copy:=TJSONObject.Create(['_id',Id,'boardId',NewBoard,'state',State,
+            'revision',1,'incarnation',NewId,'createdBy',UserId,'updatedBy',UserId,
+            'createdAt',Timestamp,'updatedAt',Timestamp]);
+          for Key in ['name','goal','notes','plannedStart','plannedEnd','startedAt','completedAt','cancelledAt',
+            'releasedAt','cancellationReason','capacity','capacityUnit'] do
+          begin
+            Value:=Source.Find(Key);
+            if Value<>nil then Copy.Add(Key,Value.Clone);
+          end;
+          CopySnapshot('startSnapshot','start');
+          CopySnapshot('closeSnapshot','close');
+          TargetSprint:=SprintIds.Get(Source.Get('rolloverSprintId',''),'');
+          if TargetSprint<>'' then Copy.Add('rolloverSprintId',TargetSprint);
         end;
-        CopySnapshot('startSnapshot','start');
-        CopySnapshot('closeSnapshot','close');
         if Shared then Result:=Result+InsertDocSql(Db,Collection,Copy,Hints)
         else Result:=Result+'INSERT INTO '+TableName+'(id,boardId,document) VALUES('+
           QuotedStr(Id)+','+QuotedStr(NewBoard)+','+QuotedStr(Copy.AsJSON)+'); ';
