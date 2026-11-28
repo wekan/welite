@@ -3784,6 +3784,7 @@ var Transfer, Settings, Item, Meta:TJSONObject; Spr, Rel, Events, Daily, Losses,
         if Estimate is TJSONNumber then Total:=Total+Estimate.AsFloat else Inc(Missing);
       end;
       Snap.Delete('cards'); Snap.Add('cards',Rows); Rows:=nil;
+      ConvertDates(Snap,['at']);
       Snap.Integers['missingEstimates']:=Missing; Snap.Floats['totalEstimate']:=Total;
       CheckEstimateField(Snap);
     finally Rows.Free; end;

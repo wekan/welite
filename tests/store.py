@@ -144,7 +144,7 @@ def run(request,db,session):
                       extra_headers=headers)
         return reply[0],json.loads(reply[2])
 
-    status,reply=save_scrum('Sprint',None,dict(name='Native sprint',plannedStart='2026-10-01'),None)
+    status,reply=save_scrum('Sprint',None,dict(name='Native sprint',plannedStart='2026-10-01',plannedEnd='2026-10-15'),None)
     assert status==200,reply
     sprint=reply['result']
     assert sprint['revision']==1 and sprint['plannedStart']=='2026-10-01T00:00:00.000Z',sprint
@@ -158,9 +158,19 @@ def run(request,db,session):
                             sprintId=sprint['_id'],startsAt='2026-10-01T12:00:00Z',
                             followUpCardIds=['card']),None)
     assert status==200 and reply['result']['followUpCardIds']==['card'],reply
+    assigned=request('POST','/_methods/scrum.updateCard',
+                     json.dumps(['protected','card',dict(sprintId=sprint['_id']),0]).encode(),extra_headers=headers)
+    assert assigned[0]==200,assigned
+    started=request('POST','/_methods/scrum.startSprint',
+                    json.dumps(['protected',sprint['_id'],2]).encode(),extra_headers=headers)
+    assert started[0]==200,started
+    active=json.loads(started[2])['result']
+    assert active['state']=='active' and active['revision']==3,active
+    assert active['startSnapshot']['cards'][0]['cardId']=='card',active
     export=request('GET',f'/api/boards/protected/export?token={session}')
     assert export[0]==200,export
     transfer=json.loads(export[2])['scrumTransfer']
     assert transfer['sprints'][0]['name']=='Updated native sprint',transfer
     assert transfer['events'][0]['followUpCardIds']==['card'],transfer
-    print('PASS: native Scrum planning saves, rejects stale edits and exports records')
+    assert transfer['sprints'][0]['startSnapshot']['at']==active['startedAt'],transfer
+    print('PASS: native Scrum planning, sprint start, stale edit refusal and record export')

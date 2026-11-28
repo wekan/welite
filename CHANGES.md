@@ -805,6 +805,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Start a planned Scrum sprint and save its initial card estimates and
+  completion states. The snapshot and sprint revision are written together.
+  Shared Chromium coverage verifies that later edits leave the snapshot
+  unchanged and that archived cards are omitted.
+
 - Create and edit planned sprints, releases, and events through the Scrum
   methods. Updates check record revisions, dates, and board references.
   Shared Chromium and native HTTP tests verify persistence and stale
