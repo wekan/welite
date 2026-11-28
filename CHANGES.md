@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve the source Taiga milestone slug as Scrum sprint provenance.
+  Use the milestone name when the dump omits the slug.
+
 - Report Taiga card assignments to unknown milestones and leave those cards
   in the Scrum backlog.
 

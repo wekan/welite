@@ -7489,7 +7489,9 @@ begin
           SeenMilestones.Add(Name,True);
           if Entry.Get('closed',False) then
           begin Losses.Add(Path+': closed sprint "'+Name+'" skipped because no close snapshot is available'); Continue; end;
-          Comment:=TJSONObject.Create(['name',Name,'state','planned']); Sprints.Add(Comment);
+          Text:=ReadText(Entry,'slug');
+          if Text='' then Text:=Name;
+          Comment:=TJSONObject.Create(['name',Name,'state','planned','recordId',Text]); Sprints.Add(Comment);
           DateTo(Comment,Entry,'plannedStart','estimated_start'); DateTo(Comment,Entry,'plannedEnd','estimated_finish');
         end;
       AddNamed(Lanes,'Default','title','Default','');
@@ -10639,7 +10641,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     finally Extra.Free;Selected.Free;end;
   end;
   procedure ImportTaigaSprints;
-  var Source,DateValue:TJSONData; Entry,Doc:TJSONObject; K:Integer; Name,Id,Key:string; At:TDateTime;
+  var Source,DateValue:TJSONData; Entry,Doc:TJSONObject; K:Integer; Name,Id,Key,RecordId:string; At:TDateTime;
   begin
     if SourceFormat<>'taiga' then Exit;
     Source:=Input.Find('taigaSprints');
@@ -10657,6 +10659,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         'incarnation',NewId,'createdBy',Actor,'updatedBy',Actor,'createdAt',DateTimeToUnix(Now,False)*1000,
         'updatedAt',DateTimeToUnix(Now,False)*1000]);
       try
+        RecordId:=Text(Entry,'recordId');
+        if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system','taiga','recordId',RecordId]));
         for Key in ['plannedStart','plannedEnd'] do
         begin
           DateValue:=Entry.Find(Key);
