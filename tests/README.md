@@ -717,6 +717,9 @@ folder. Set `FERRETDB` to a FerretDB binary; the default is the parent
 first pass, so the reader is checked against a live WAL database (`mode=ro`) and
 then a stopped one (`immutable=1`). Set `WELITE_TEST_OBJECTS=webdav` with FerretDB and rclone available to test
 attachment and avatar downloads against a local read-only WebDAV server.
+Set `WELITE_TEST_OBJECTS=azure` for the same cases against Azurite. The
+suite starts `azurite-blob` on loopback and seeds a temporary container
+through rclone. Set `AZURITE_BLOB` to override the executable path.
 Without FerretDB the databases are loaded
 from `tests/wkdir/*.sql`, FerretDB-written dumps that
 `python3 tests/wkfix.py --dump` refreshes.

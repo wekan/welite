@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify Azure Blob attachment and avatar downloads against local Azurite
+  through rclone with both SQLite backends. Compare downloaded bytes and
+  verify the test container's object names and contents after the requests.
+
 - Verify WebDAV attachment and avatar downloads against a read-only local
   WebDAV server through rclone. Tests cover keys stored as version paths and
   provider metadata, check exact content, and verify storage is unchanged.

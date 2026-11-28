@@ -631,15 +631,33 @@ def object_fixture(tmp):
     (objects / 'a9-original-old.txt').write_bytes(b'old')
     (objects / 'object-avatar-original-remote.png').write_bytes(wkfix.PNG)
     env = {'WELITE_WEKAN_OBJECT_REMOTES': json.dumps({'0': {'one.example': {provider: 'welitetest:'}}})}
-    if provider != 'webdav':
+    if provider == 's3':
         env.update(RCLONE_CONFIG_WELITETEST_TYPE='alias', RCLONE_CONFIG_WELITETEST_REMOTE=str(objects))
         yield env
         return
 
     listen = port()
-    with (tmp / 'webdav.log').open('w+') as log:
-        server = subprocess.Popen(['rclone', 'serve', 'webdav', str(objects), '--read-only',
-                                   '--addr', f'127.0.0.1:{listen}'], stdout=log, stderr=log)
+    if provider == 'azure':
+        azurite = os.environ.get('AZURITE_BLOB', 'azurite-blob')
+        account = 'devstoreaccount1'  # Azurite and rclone's built-in local emulator account.
+        server_env = dict(os.environ)
+        server_env.pop('AZURITE_ACCOUNTS', None)
+        args = [azurite, '--blobHost', '127.0.0.1', '--blobPort', str(listen),
+                '--location', str(tmp / 'azurite'), '--skipApiVersionCheck']
+        env.update(RCLONE_CONFIG_WELITETEST_TYPE='azureblob',
+                   RCLONE_CONFIG_WELITETEST_USE_EMULATOR='true',
+                   RCLONE_CONFIG_WELITETEST_ENDPOINT=f'http://127.0.0.1:{listen}/{account}')
+        remote = 'welitetest:fixtures'
+        env['WELITE_WEKAN_OBJECT_REMOTES'] = json.dumps({'0': {'one.example': {provider: remote}}})
+    else:
+        server_env = os.environ
+        args = ['rclone', 'serve', 'webdav', str(objects), '--read-only', '--addr', f'127.0.0.1:{listen}']
+        env.update(RCLONE_CONFIG_WELITETEST_TYPE='webdav',
+                   RCLONE_CONFIG_WELITETEST_URL=f'http://127.0.0.1:{listen}',
+                   RCLONE_CONFIG_WELITETEST_VENDOR='other')
+
+    with (tmp / f'{provider}.log').open('w+') as log:
+        server = subprocess.Popen(args, env=server_env, stdout=log, stderr=log)
         try:
             for _ in range(100):
                 if server.poll() is not None:
@@ -651,13 +669,21 @@ def object_fixture(tmp):
                 except OSError:
                     time.sleep(.05)
             else:
-                raise AssertionError('WebDAV test server did not start')
-            env.update(RCLONE_CONFIG_WELITETEST_TYPE='webdav',
-                       RCLONE_CONFIG_WELITETEST_URL=f'http://127.0.0.1:{listen}',
-                       RCLONE_CONFIG_WELITETEST_VENDOR='other')
-            before = snapshot(objects)
+                raise AssertionError(f'{provider} test server did not start')
+            if provider == 'azure':
+                rclone_env = dict(os.environ, **{k: v for k, v in env.items() if k.startswith('RCLONE_')})
+                subprocess.run(['rclone', 'copy', str(objects), remote], env=rclone_env, check=True, timeout=30)
+            else:
+                before = snapshot(objects)
             yield env
-            assert snapshot(objects) == before, 'Object downloads changed WebDAV storage'
+            if provider == 'azure':
+                for item in objects.iterdir():
+                    actual = subprocess.check_output(['rclone', 'cat', remote + '/' + item.name], env=rclone_env, timeout=30)
+                    assert actual == item.read_bytes(), item.name
+                after = subprocess.check_output(['rclone', 'lsf', remote], env=rclone_env, text=True, timeout=30)
+                assert sorted(after.splitlines()) == sorted(p.name for p in objects.iterdir())
+            else:
+                assert snapshot(objects) == before, 'Object downloads changed WebDAV storage'
         finally:
             server.terminate()
             server.wait(timeout=10)
