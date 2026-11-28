@@ -1001,6 +1001,7 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/clickup', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/ticktick', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/obsidian', rmGet, @ApiBoardTextExport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/export/wrikeworkflow', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/notion', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/taskwarrior', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/orgmode', rmGet, @ApiBoardTextExport);

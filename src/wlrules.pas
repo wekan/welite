@@ -41,6 +41,7 @@ function RulesMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSON
 // The Rules page's downloads (/b/:id/:slug/rules/export?format=json|csv|wrike,
 // ids=...): the board's rules as WeKan exports them, or the board as a Wrike
 // workflow. False when the user is not the board's admin.
+function ExportWrikeWorkflow(Db:TWLDb; const BoardId:string):string;
 function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out Body, ContentType, FileName: string): Boolean;
 
 // WeKan's boardButtons and cardButtons: the board's enabled button rules of
@@ -1883,39 +1884,55 @@ begin
   else Result := S;
 end;
 
+function ExportWrikeWorkflow(Db:TWLDb; const BoardId:string):string;
+var Rows:TWLRows; Lists:TWrikeLists; Parts:TJSONArray;
+  Workflow:TJSONObject; Groups:TStringList; Title:string; I:Integer;
+begin
+  Rows:=Db.Query('SELECT title,COALESCE(color,'''') FROM lists WHERE boardId='+Q(BoardId)+
+    ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
+  SetLength(Lists,Length(Rows));
+  for I:=0 to High(Rows) do
+  begin
+    Lists[I].Title:=Rows[I][0];
+    Lists[I].Color:=Rows[I][1];
+  end;
+  Rows:=Db.Query('SELECT title FROM boards WHERE id='+Q(BoardId)+';');
+  Title:='';
+  if Length(Rows)=1 then Title:=Rows[0][0];
+  Parts:=BoardRuleParts(Db,BoardId);
+  try
+    Groups:=Completion(Parts);
+    try
+      Workflow:=WrikeWorkflowFromBoard(Title,Lists,Groups);
+      try
+        Result:=Workflow.FormatJSON([],2);
+      finally
+        Workflow.Free;
+      end;
+    finally
+      Groups.Free;
+    end;
+  finally
+    Parts.Free;
+  end;
+end;
+
 function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out Body, ContentType, FileName: string): Boolean;
 var Parts, Entries, Extra: TJSONArray; Picked: TStringList; i, k: Integer; Rule, Trig, Act, E, Out_, TF, AF: TJSONObject;
-  R: TWLRows; Lists: TWrikeLists; Comp: TStringList; ActIds: TStringArray; More: TJSONObject; Wf: TJSONObject; Title: string;
+  ActIds: TStringArray; More: TJSONObject;
 begin
   Result := False; Body := ''; ContentType := ''; FileName := '';
   if (BoardId = '') or (Pos(#0, BoardId) > 0) or not IsShared(Db) or not BoardCanAdmin(Db, UserId, BoardId) then Exit;
   Result := True;
+  if Format = 'wrike' then
+  begin
+    Body := ExportWrikeWorkflow(Db, BoardId);
+    ContentType := 'application/json';
+    FileName := 'wrike-workflow.json';
+    Exit;
+  end;
   Parts := BoardRuleParts(Db, BoardId);
   try
-    if Format = 'wrike' then
-    begin
-      R := Db.Query('SELECT title,COALESCE(color,'''') FROM lists WHERE boardId=' + Q(BoardId) +
-        ' AND archived=0 AND deletedAt IS NULL ORDER BY sort;');
-      SetLength(Lists, Length(R));
-      for i := 0 to High(R) do begin Lists[i].Title := R[i][0]; Lists[i].Color := R[i][1]; end;
-      R := Db.Query('SELECT title FROM boards WHERE id=' + Q(BoardId) + ';');
-      Title := '';
-      if Length(R) = 1 then Title := R[0][0];
-      Comp := Completion(Parts);
-      try
-        Wf := WrikeWorkflowFromBoard(Title, Lists, Comp);
-      finally
-        Comp.Free;
-      end;
-      try
-        Body := Wf.FormatJSON([], 2);
-      finally
-        Wf.Free;
-      end;
-      ContentType := 'application/json';
-      FileName := 'wrike-workflow.json';
-      Exit;
-    end;
     Picked := TStringList.Create;
     Entries := TJSONArray.Create;
     try

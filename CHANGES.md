@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export board lists as a Wrike workflow JSON file from the board menu.
+  The export uses completion rules to assign status groups. Chromium checks
+  the menu download and access control for private boards.
+
 - Export boards as Obsidian Kanban Markdown, including lane limits, tags,
   selected dates, descriptions and checklist entries. The shared Chromium
   audit verifies the menu download and field selection.
