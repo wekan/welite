@@ -606,7 +606,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 print('PASS: single REST card creation persists its visible parent')
 
                 jira = dict(
-                    issues=[dict(key='EST-1', fields=dict(summary='Estimate zero', customfield_10016=0))],
+                    issues=[dict(key='EST-1', fields=dict(summary='Estimate zero', customfield_10016=0,
+                        fixVersions=[dict(id='10050', name='Release', released=True, releaseDate='2026-10-10')]))],
                     schema={'customfield_10016': dict(type='number')},
                     wekanScrumMapping=dict(estimateFieldId='customfield_10016', estimateUnit='hours'),
                 )
@@ -623,6 +624,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 jira_dump = json.loads(body)
                 assert jira_dump['wekanScrumMapping'] == jira['wekanScrumMapping']
                 assert jira_dump['issues'][0]['fields']['customfield_10016'] == 0
+                assert jira_dump['issues'][0]['fields']['fixVersions'] == [
+                    dict(id='10050', name='Release', released=True, releaseDate='2026-10-10')]
+                jira_release, = client.command({'find':'scrumReleases','filter':{'boardId':jira_id}})['cursor']['firstBatch']
+                assert jira_release['provenance'] == dict(system='jira', recordId='10050')
+                assert isinstance(jira_release['releasedAt'], DateMs)
                 status, _, body = request('GET', jira_export + '?fields=description', token=token)
                 assert status == 200 and 'scrum' not in json.loads(body), (status, body)
                 print('PASS: Jira estimates survive shared import and export with remapped Scrum settings')

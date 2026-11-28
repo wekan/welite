@@ -357,6 +357,11 @@ def run(request,database,administrator,member,base):
     jira = dict(board=dict(name='Jira issue types'), issues=[
         dict(key='TEST-1', fields=dict(summary='Imported bug', issuetype=dict(name='Bug'),
                                       status=dict(name='In progress', statusCategory=dict(key='indeterminate'))))])
+    jira['issues'][0]['fields']['fixVersions'] = [
+        dict(id='10050', name='Released', released=True, releaseDate='2026-10-10', description='Release notes'),
+        dict(id='10051', name='Planned', released=False),
+        dict(id='10050', name='Released', released=True),
+    ]
     query = urlencode(dict(token=administrator, source='jira'))
     for issue_type, expected in [('Bug', 200), ('x' * 101, 400)]:
         jira['issues'][0]['fields']['issuetype']['name'] = issue_type
@@ -370,6 +375,10 @@ def run(request,database,administrator,member,base):
             fields = json.loads(body)['issues'][0]['fields']
             assert fields['issuetype'] == {'name': 'Bug'}
             assert fields['status']['statusCategory'] == {'key': 'indeterminate'}
+            assert fields['fixVersions'] == [
+                dict(id='10050', name='Released', released=True, releaseDate='2026-10-10', description='Release notes'),
+                dict(id='10051', name='Planned', released=False),
+            ]
     jira['issues'][0]['fields']['issuetype']['name'] = 'Bug'
     jira['issues'].append(dict(key='TEST-2', fields=dict(summary='Conflicting status',
         status=dict(name='In progress', statusCategory=dict(key='done')))))

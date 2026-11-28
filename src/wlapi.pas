@@ -3151,15 +3151,18 @@ begin
   if IsShared(Db) then DocumentColumn:='_ferretdb_sjson'
   else
   begin
-    if not SprintsOnly then Exit;
-    if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_wl_scrum_sprints'';'))<>1 then Exit;
+    if not (SprintsOnly or Jira) then Exit;
     DocumentColumn:='document';
   end;
   for CollectionName in ['scrumSprints','scrumReleases'] do
   begin
     if SprintsOnly and (CollectionName<>'scrumSprints') then Continue;
     if Jira and (CollectionName<>'scrumReleases') then Continue;
-    if DocumentColumn='document' then TableName:='_wl_scrum_sprints'
+    if DocumentColumn='document' then
+    begin
+      TableName:=IfThen(Jira,'_wl_scrum_releases','_wl_scrum_sprints');
+      if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(TableName)+';'))<>1 then Continue;
+    end
     else
     begin
       Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(CollectionName)+';');
@@ -5705,8 +5708,8 @@ begin
 end;
 
 function JiraImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema:TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields: TJSONArray;
+var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup:TJSONObject;
+  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds: TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen:Boolean;
@@ -5818,6 +5821,9 @@ begin
   Result:=TJSONObject.Create;
   try
     Board:=TJSONObject.Create; Result.Add('board',Board);
+    Releases:=TJSONArray.Create; Board.Add('jiraReleases',Releases);
+    ReleaseLookup:=TJSONObject.Create;
+    try
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
@@ -5900,6 +5906,31 @@ begin
           AddTag(Name);
         end;
       end;
+      Data:=JiraFields.Find('fixVersions');
+      if Data is TJSONArray then
+      begin
+        ReleaseIds:=TJSONArray.Create; Card.Add('jiraReleaseIds',ReleaseIds);
+        for J:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[J] is TJSONObject) then Continue;
+          Entry:=TJSONObject(Data.Items[J]);
+          Value:=Entry.Find('id');
+          Name:=Trim(Entry.Get('name',''));
+          if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) or (Name='') then Continue;
+          Text:=Value.AsString;
+          if (Text='') or (Pos(#0,Text)>0) then Continue;
+          if ReleaseLookup.Find(Text)=nil then
+          begin
+            ReleaseLookup.Add(Text,True);
+            Release:=TJSONObject.Create(['name',Name,'recordId',Text,'notes',Entry.Get('description',''),
+              'state',IfThen(Entry.Get('released',False),'released','planned')]);
+            Releases.Add(Release);
+            AddDate(Entry,Release,'releaseDate','plannedEnd');
+            if Entry.Get('released',False) then AddDate(Entry,Release,'releaseDate','releasedAt');
+          end;
+          ReleaseIds.Add(Text);
+        end;
+      end;
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
       for J:=0 to JiraFields.Count-1 do
       begin
@@ -5958,6 +5989,7 @@ begin
       raise EConvertError.Create('Jira estimate field is absent from the imported issues');
     if Title='' then Title:='Jira issues';
     Board.Add('title',Title);
+    finally ReleaseLookup.Free; end;
   except Result.Free; raise; end;
 end;
 
@@ -10595,7 +10627,7 @@ procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql:string;
-  Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,TaigaSprints:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
+  Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,TaigaSprints,JiraReleases:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData;Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
@@ -10783,17 +10815,73 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     end;
   end;
 
+  procedure ImportJiraReleases;
+  var Source,Value:TJSONData; Entry,Doc:TJSONObject; K:Integer; Id,RecordId,Key:string; At:TDateTime;
+  begin
+    if SourceFormat<>'jira' then Exit;
+    Source:=Input.Find('jiraReleases');
+    if not (Source is TJSONArray) or (Source.Count=0) then Exit;
+    if not IsShared(T.Db) then
+      Sql:=Sql+'CREATE TABLE IF NOT EXISTS _wl_scrum_releases('+
+        'id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); ';
+    for K:=0 to Source.Count-1 do
+    begin
+      Entry:=TJSONObject(Source.Items[K]);
+      RecordId:=Text(Entry,'recordId');
+      if (RecordId='') or (JiraReleases.Find(RecordId)<>nil) then Continue;
+      Id:=NewId; JiraReleases.Add(RecordId,Id);
+      Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'name',Text(Entry,'name'),'notes',Text(Entry,'notes'),
+        'state',Text(Entry,'state'),'revision',1,'incarnation',NewId,'createdBy',Actor,'updatedBy',Actor,
+        'createdAt',DateTimeToUnix(Now,False)*1000,'updatedAt',DateTimeToUnix(Now,False)*1000,
+        'provenance',TJSONObject.Create(['system','jira','recordId',RecordId])]);
+      try
+        for Key in ['plannedEnd','releasedAt'] do
+        begin
+          Value:=Entry.Find(Key);
+          if (Value is TJSONString) and TryISO8601ToDate(Value.AsString,At,True) then
+            Doc.Add(Key,DateTimeToUnix(At,True)*1000);
+        end;
+        if IsShared(T.Db) then
+          Sql:=Sql+InsertDocSql(T.Db,'scrumReleases',Doc,
+            '{"createdAt":"date","updatedAt":"date","plannedEnd":"date","releasedAt":"date","revision":"int"}')
+        else Sql:=Sql+'INSERT INTO _wl_scrum_releases(id,boardId,document) VALUES('+
+          QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
+      finally Doc.Free; end;
+    end;
+  end;
+
   procedure ImportCardPlanning(Entry:TJSONObject; const Id:string);
-  var Delta,Planning:TJSONObject; Field:TJSONData; Sprint:string;
+  var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
+    ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Delta:=TJSONObject.Create;
     try
       if SourceFormat='jira' then
       begin
+        Planning:=TJSONObject.Create;
+        Delta.Add('scrum',Planning);
         Field:=Entry.Find('jiraIssueType');
-        if Field is TJSONString then
-          Delta.Add('scrum',TJSONObject.Create(['issueType',Field.AsString]));
+        if Field is TJSONString then Planning.Add('issueType',Field.AsString);
+        Field:=Entry.Find('jiraReleaseIds');
+        if Field is TJSONArray then
+        begin
+          Seen:=TStringList.Create;
+          try
+            for K:=0 to Field.Count-1 do
+            begin
+              ReleaseId:=JiraReleases.Get(Field.Items[K].AsString,'');
+              if (ReleaseId<>'') and (Seen.IndexOf(ReleaseId)<0) then Seen.Add(ReleaseId);
+            end;
+            if Seen.Count>0 then Planning.Add('releaseId',Seen[0]);
+            if Seen.Count>1 then
+            begin
+              ReleaseIds:=TJSONArray.Create; Planning.Add('releaseIds',ReleaseIds);
+              for K:=0 to Seen.Count-1 do ReleaseIds.Add(Seen[K]);
+            end;
+          finally Seen.Free; end;
+        end;
+        if Planning.Count=0 then Delta.Delete('scrum');
       end
       else
       begin
@@ -11586,7 +11674,7 @@ begin
     Exit;
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
-  TaigaSprints:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
+  TaigaSprints:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
     try
@@ -11754,6 +11842,7 @@ begin
       ImportDefinitions;
       ImportLabels;
       ImportTaigaSprints;
+      ImportJiraReleases;
       DefaultLane:='';DefaultList:='';
       if TargetCard <> '' then
       begin
@@ -11965,7 +12054,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    ImportedMembers.Free;TaigaSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    ImportedMembers.Free;JiraReleases.Free;TaigaSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;

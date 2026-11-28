@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Map Jira fix versions to Scrum releases and retain their original IDs,
+  dates, notes and release state through re-export. Preserve the order of
+  each card's version links and deduplicate repeated links.
+
 - Verify shared native People administration using the cookie-free sign-in
   response, which carries its session in the rendered form.
 
