@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Resolve Taiga milestones by their first occurrence. Report unnamed,
+  duplicate and closed milestones skipped during import.
+
 - Import Taiga story order into Scrum backlog ranks. Equal order values keep
   their order in the source dump.
 
