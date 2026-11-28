@@ -448,6 +448,7 @@ scrum.e2e.js: Board Settings reveals Scrum minicard fields and preserves indepen
 scrum.e2e.js: Scrum fields default hidden and non-admin members cannot configure or start sprints
 scrum.e2e.js: release and event editors update existing records and retain linked follow-up cards
 scrum-multiple-releases.e2e.js
+scrum-card-copy.e2e.js: standalone card and subtask copies respect Scrum board boundaries
 weddy-specs/jira-import-fidelity.e2e.js
 assigned-only-reads.e2e.js: an assigned-only member reads only their own cards' attachments over REST
 unassigned-attach-bleed.e2e.js: an unassigned assigned-only member can no longer upload to or delete from the card

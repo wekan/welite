@@ -33,6 +33,8 @@ interface
 uses
   SysUtils, Classes, HTTPDefs, fpjson, wldb, wlauth, wli18n;
 
+function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination:string;
+  const CardSelection:string='SELECT id FROM structural_moving_cards'):string;
 function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
   out TableName,ColumnName,Original:string):TJSONObject;
 function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
@@ -8090,26 +8092,24 @@ begin
   Result := 200;
 end;
 
-function CrossBoardCardScrumSql(Db: TWLDb; const Source, Destination: string): string;
-  function Counterparts(const Collection, TableName, Usable: string): string;
-  var Rows: TWLRows; SourceTable: string;
+function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination,CardSelection:string):string;
+  function Counterparts(const Collection, NativeTable, TableName, Usable: string): string;
+  var SourceTable,ColumnName:string;
   begin
-    Rows := nil;
-    if IsShared(Db) then Rows := Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=' + QuotedStr(Collection));
-    if Length(Rows) <> 1 then Exit('CREATE TEMP TABLE ' + TableName + '(oldId TEXT,newId TEXT); ');
-    SourceTable := '"' + StringReplace(Rows[0][0], '"', '""', [rfReplaceAll]) + '"';
-    Result := 'CREATE TEMP TABLE ' + TableName + ' AS WITH planning AS (SELECT json_extract(_ferretdb_sjson,''$._id'') AS id,' +
-      'json_extract(_ferretdb_sjson,''$.boardId'') AS board,trim(json_extract(_ferretdb_sjson,''$.name''),char(9,10,13,32)) AS name,' +
-      'json_extract(_ferretdb_sjson,''$.state'') AS state FROM ' + SourceTable + ') ' +
+    SourceTable:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
+    if SourceTable='' then Exit('CREATE TEMP TABLE '+TableName+'(oldId TEXT,newId TEXT); ');
+    Result := 'CREATE TEMP TABLE ' + TableName + ' AS WITH planning AS (SELECT json_extract('+ColumnName+',''$._id'') AS id,' +
+      'json_extract('+ColumnName+',''$.boardId'') AS board,trim(json_extract('+ColumnName+',''$.name''),char(9,10,13,32)) AS name,' +
+      'json_extract('+ColumnName+',''$.state'') AS state FROM ' + SourceTable + ') ' +
       'SELECT s.id AS oldId,min(d.id) AS newId FROM planning s JOIN planning d ON d.name=s.name AND d.board=' + Destination +
       ' AND ' + Usable + ' WHERE s.board=' + Source + ' AND s.name<>'''' GROUP BY s.id HAVING count(*)=1; ';
   end;
 begin
-  Result := Counterparts('scrumSprints','structural_sprint_map','d.state IN (''planned'',''active'')') +
-    Counterparts('scrumReleases','structural_release_map','d.state IS NOT ''cancelled''') +
+  Result := Counterparts('scrumSprints','_wl_scrum_sprints','structural_sprint_map','d.state IN (''planned'',''active'')') +
+    Counterparts('scrumReleases','_wl_scrum_releases','structural_release_map','d.state IS NOT ''cancelled''') +
     'CREATE TEMP TABLE structural_scrum AS WITH scoped AS (SELECT c.id,json_extract(c.extra_json,''$.scrum'') AS old,' +
     'max(0,CAST(COALESCE(json_extract(c.extra_json,''$.scrumRevision''),0) AS INTEGER))+1 AS revision ' +
-    'FROM cards c JOIN structural_moving_cards m ON m.id=c.id WHERE json_type(c.extra_json,''$.scrum'')=''object'' ' +
+    'FROM cards c JOIN ('+CardSelection+') m ON m.id=c.id WHERE json_type(c.extra_json,''$.scrum'')=''object'' ' +
     'AND EXISTS(SELECT 1 FROM json_each(c.extra_json,''$.scrum'') WHERE key IN (''sprintId'',''pastSprintIds'',''releaseId'',''releaseIds'',''backlogRank''))), ' +
     'release_ids AS (SELECT s.id,r.newId,min(r.ordinal) AS ordinal FROM scoped s JOIN (' +
     'SELECT s.id,m.newId,-1 AS ordinal FROM scoped s JOIN structural_release_map m ON m.oldId=json_extract(s.old,''$.releaseId'') ' +

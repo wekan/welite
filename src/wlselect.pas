@@ -13,7 +13,7 @@ procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
   Position:Int64;out NewId:string):Boolean;
 implementation
-uses wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd;
+uses wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -1065,6 +1065,22 @@ begin
             end;
           finally Row.Free; end;
         end;
+      end;
+      if RestCopy then
+      begin
+        A:=TJSONArray(Data.Find('cards'));
+        Scope:='';
+        for j:=0 to A.Count-1 do
+        begin
+          if Scope<>'' then Scope:=Scope+',';
+          Scope:=Scope+q(CloneRef(Maps,'cards',A.Objects[j].Get('id','')));
+        end;
+        Scope:='id IN ('+Scope+') AND boardId='+q(DestinationBoard);
+        if DestinationBoard<>Params.Values['boardId'] then
+          RelationSql:=RelationSql+CrossBoardCardScrumSql(T.Db,q(Params.Values['boardId']),q(DestinationBoard),
+            'SELECT id FROM cards WHERE '+Scope);
+        RelationSql:=RelationSql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrumRevision'',1) WHERE '+
+          Scope+' AND json_type(extra_json,''$.scrum'')=''object''; ';
       end;
       Result:=T.Db.Exec(Sql+Guards+DestGuards+RelationSql+Guards+DestGuards+'COMMIT;');
       if not Result then T.Db.Exec('ROLLBACK;')

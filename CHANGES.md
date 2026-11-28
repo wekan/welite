@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Start copied cards and subtasks at Scrum revision 1. Across boards,
+  match references to uniquely named usable sprints and releases and
+  clear board-specific ranking and past sprint membership.
+
 - Undo, redo and restore Scrum list and swimlane metadata. History
   entries carry the list or swimlane ID, and replay advances the revision
   with the metadata update in the same transaction.
