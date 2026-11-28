@@ -309,6 +309,7 @@ begin
       CopyDate(Card,Fields,'dueAt','duedate');
       CopyDate(Card,Fields,'endAt','resolutiondate');
       CopyDate(Card,Fields,'createdAt','created');
+      CopyDate(Card,Fields,'modifiedAt','updated');
       Tracking:=nil;
       AddTimeSeconds('timeSpentSeconds',Card.Find('spentTime'));
       if IncludePeople then

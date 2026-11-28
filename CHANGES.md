@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve a Jira issue's last modification time on re-export with Dates selected.
+
 - Preserve a Jira issue's resolution date on re-export when Dates is selected.
 
 - Import Jira original and remaining time estimates as numeric hour fields.

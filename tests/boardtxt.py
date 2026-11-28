@@ -512,7 +512,7 @@ def run(request,database,administrator,member,base):
         assert reimported['Parent by key'][1] == reimported['Parent by ID'][0]
 
     timed = dict(issues=[
-        dict(key='TIME-1', fields=dict(summary='Tracked', resolutiondate='2026-10-10T12:30:00.000+0200', timetracking=dict(timeSpentSeconds=5400, originalEstimateSeconds=7200),
+        dict(key='TIME-1', fields=dict(summary='Tracked', updated='2026-10-09T12:30:00.000+0200', resolutiondate='2026-10-10T12:30:00.000+0200', timetracking=dict(timeSpentSeconds=5400, originalEstimateSeconds=7200),
                                        timespent=1, timeestimate=0)),
         dict(key='TIME-2', fields=dict(summary='Zero', timetracking=dict(timeSpentSeconds=None), timespent=0)),
     ])
@@ -522,6 +522,7 @@ def run(request,database,administrator,member,base):
                               urlencode(dict(token=administrator, fields='dates')))
     assert status == 200, body
     tracked = next(issue['fields'] for issue in json.loads(body)['issues'] if issue['fields']['summary'] == 'Tracked')
+    assert tracked['updated'] == '2026-10-09T10:30:00.000Z'
     assert tracked['resolutiondate'] == '2026-10-10T10:30:00.000Z'
     assert {issue['fields']['summary']: issue['fields']['timetracking']['timeSpentSeconds']
             for issue in json.loads(body)['issues']} == {'Tracked': 5400, 'Zero': 0}
