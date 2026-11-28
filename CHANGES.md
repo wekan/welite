@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Open Product Backlog from the board view menu. Browse unassigned sprint
+  work by backlog rank and edit the sprint, releases, rank, work item type
+  and acceptance criteria from the table. Show more loads the next 100 cards.
+
 - Read Scrum board data with planning records, visible cards and scoped
   sprint report totals. Return snapshot headers without individual rows.
   Sprint report workbooks include the chart title and the partial snapshot

@@ -4841,15 +4841,135 @@ begin
     Loading('js-scrum-scope-body')+'</section></section>';
 end;
 
+function BoardScrumCards(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Slug,Link,SprintId,LimitText:string):string;
+const PageSize=100;
+var Limit,I,J,Hidden:Integer; Rows,Sprints,Releases,Settings:TWLRows; Row,Option:TWLRow;
+  Data:TJSONObject; Item:TJSONData; Titles,Options,Scope,EstimateSql,FieldId,Rank,SprintName,
+  Revision,CardWrite,Estimate,BacklogName,TableName,ColumnName,LinkSeparator,Selection:string;
+  ReleaseIds:TStringList; Policy:TFieldPolicy; Pending:Boolean; N:Double; Fmt:TFormatSettings;
+
+  function LabelText(const Key,Fallback:string):string;
+  begin Result:=E(Words.Text(Key,Fallback)); end;
+
+  function OptionHtml(const Value,Caption:string; Selected:Boolean):string;
+  begin Result:='<option value="'+HtmlAttr(Value)+'"'+IfThen(Selected,' selected','')+'>'+E(Caption)+'</option>'; end;
+
+begin
+  Limit:=StrToIntDef(LimitText,PageSize);
+  Limit:=Max(PageSize,Min(Limit,High(Integer)-PageSize));
+  Scope:='c.boardId='+QuotedStr(BoardId)+' AND c.archived=0 AND c.deletedAt IS NULL'+
+    ' AND COALESCE(json_extract(c.extra_json,''$.scrum.sprintId''),'''')='+QuotedStr(SprintId);
+  if AssignedOnlyMember(Db,UserId,BoardId) then Scope:=Scope+
+    ' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId='+QuotedStr(UserId)+')';
+  Settings:=Db.Query('SELECT json_extract(settings_json,''$.scrum.estimateSource''),'+
+    'json_extract(settings_json,''$.scrum.estimateCustomFieldId'') FROM boards WHERE id='+QuotedStr(BoardId));
+  EstimateSql:='json_extract(c.extra_json,''$.poker.estimation'')';
+  if (Length(Settings)=1) and (Settings[0][0]='customField') then
+  begin
+    FieldId:=Settings[0][1];
+    EstimateSql:='(SELECT v.value FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId '+
+      'JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=c.boardId WHERE v.cardId=c.id AND f.id='+
+      QuotedStr(FieldId)+IfThen(BoardCanAdmin(Db,UserId,BoardId),'',' AND COALESCE(f.adminOnly,1)=0')+')';
+  end;
+  Rows:=Db.Query('SELECT c.id,c.title,COALESCE(json_extract(c.extra_json,''$.scrum''),''{}''),'+
+    'COALESCE(json_extract(c.extra_json,''$.scrumRevision''),0),'+EstimateSql+',count(*) OVER () FROM cards c WHERE '+Scope+
+    ' ORDER BY CASE WHEN json_type(c.extra_json,''$.scrum.backlogRank'') IN (''integer'',''real'') '+
+    'THEN json_extract(c.extra_json,''$.scrum.backlogRank'') ELSE COALESCE(c.sort,0) END,c.id LIMIT '+IntToStr(Limit));
+  Sprints:=ScrumRecordNames(Db,BoardId,'scrumSprints','_wl_scrum_sprints');
+  Releases:=ScrumRecordNames(Db,BoardId,'scrumReleases','_wl_scrum_releases');
+  TableName:=ScrumRecordTable(Db,'scrumImportPending','',ColumnName);
+  Pending:=(TableName<>'') and (Length(Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract('+
+    ColumnName+',''$._id'')='+QuotedStr(BoardId)))>0);
+  TableName:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',ColumnName);
+  Pending:=Pending or ((TableName<>'') and (Length(Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract('+
+    ColumnName+',''$.boardId'')='+QuotedStr(BoardId)+' AND json_type('+ColumnName+',''$.scrumImportPending'')=''true'' LIMIT 1'))>0));
+  BacklogName:=Words.Text('scrum-product-backlog','Product Backlog');
+  SprintName:=BacklogName;
+  for Option in Sprints do if Option[0]=SprintId then SprintName:=Option[1];
+  Fmt:=DefaultFormatSettings; Fmt.DecimalSeparator:='.';
+  Result:='<div class="scrum-table-scroll"><table class="scrum-table"><thead><tr><th>'+
+    LabelText('card','Card')+'</th><th>'+LabelText('scrum-estimate','Estimate')+'</th><th>'+
+    LabelText('scrum-sprint','Sprint')+'</th><th>'+LabelText('scrum-backlog-rank','Backlog rank')+'</th><th>'+
+    LabelText('scrum-release','Release')+'</th><th>'+LabelText('actions','Actions')+'</th></tr></thead><tbody>';
+  if Length(Rows)=0 then Result:=Result+'<tr><td colspan="6">'+LabelText('no-cards-found','No cards found')+'</td></tr>';
+  for Row in Rows do
+  begin
+    Data:=ExactObject(Row[2]); ReleaseIds:=TStringList.Create;
+    try
+      ReleaseIds.CaseSensitive:=True;
+      Selection:=Data.Get('releaseId','');
+      if Selection<>'' then ReleaseIds.Add(Selection);
+      Item:=Data.Find('releaseIds');
+      if Item is TJSONArray then
+        for J:=0 to Item.Count-1 do
+          if (Item.Items[J] is TJSONString) and (ReleaseIds.IndexOf(Item.Items[J].AsString)<0) then
+            ReleaseIds.Add(Item.Items[J].AsString);
+      Titles:=''; Options:='';
+      for Option in Releases do
+      begin
+        I:=ReleaseIds.IndexOf(Option[0]);
+        Options:=Options+OptionHtml(Option[0],Option[1],I>=0);
+        if I<0 then Continue;
+        if Titles<>'' then Titles:=Titles+', ';
+        Titles:=Titles+Option[1];
+      end;
+      Rank:='';
+      Item:=Data.Find('backlogRank');
+      if Item is TJSONNumber then Rank:=Item.AsJSON;
+      Estimate:=Words.Text('scrum-unknown-estimate','Unknown estimate');
+      if TryStrToFloat(Row[4],N,Fmt) and not IsNan(N) and not IsInfinite(N) and (N>=0) then Estimate:=FloatToStr(N,Fmt);
+      Result:=Result+'<tr data-card-id="'+HtmlAttr(Row[0])+'"><td><a href="'+HtmlAttr(CardRoute(BoardId,Slug,Row[0]))+
+        '">'+E(Row[1])+'</a></td><td>'+E(Estimate)+'</td><td>'+E(SprintName)+'</td><td>'+E(IfThen(Rank='','—',Rank))+
+        '</td><td class="scrum-card-release">'+E(IfThen(Titles='','—',Titles))+'</td><td>';
+      if not Pending then
+      begin
+        Policy:=TFieldPolicy.Create(Db,UserId,BoardId,Row[0]);
+        try CardWrite:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+        if Length(Db.Query('SELECT 1 WHERE '+CardWrite))=1 then
+        begin
+          Revision:=Row[3];
+          Result:=Result+'<form class="js-scrum-card" data-card-id="'+HtmlAttr(Row[0])+
+            '" data-revision="'+HtmlAttr(Revision)+'"><label>'+LabelText('scrum-sprint','Sprint')+
+            '<select name="sprintId">'+OptionHtml('',BacklogName,SprintId='');
+          for Option in Sprints do
+            if (Option[2]='planned') or (Option[2]='active') or (Option[0]=SprintId) then
+              Result:=Result+OptionHtml(Option[0],Option[1],Option[0]=SprintId);
+          Result:=Result+'</select></label><label>'+LabelText('scrum-backlog-rank','Backlog rank')+
+            '<input type="number" name="backlogRank" min="0" step="any" value="'+HtmlAttr(Rank)+'"></label><label>'+
+            LabelText('scrum-release','Release')+'<select name="releaseIds" multiple>'+Options+'</select><small class="scrum-multiple-help">'+
+            LabelText('scrum-releases-select-help','Hold Ctrl or Cmd to select several releases.')+'</small></label><label>'+
+            LabelText('scrum-issue-type','Work item type')+'<textarea name="issueType" rows="1">'+E(Data.Get('issueType',''))+
+            '</textarea></label><label>'+LabelText('scrum-acceptance-criteria','Acceptance criteria')+
+            '<textarea name="acceptanceCriteria">'+E(Data.Get('acceptanceCriteria',''))+
+            '</textarea></label><button class="primary" type="submit">'+LabelText('save','Save')+'</button></form>';
+        end;
+      end;
+      Result:=Result+'</td></tr>';
+    finally ReleaseIds.Free; Data.Free; end;
+  end;
+  Result:=Result+'</tbody></table></div>';
+  if Length(Rows)>0 then
+  begin
+    Hidden:=StrToIntDef(Rows[0][5],Length(Rows))-Length(Rows);
+    if Hidden>0 then
+    begin
+      LinkSeparator:=IfThen(Pos('?',Link)>0,'&','?');
+      Result:=Result+'<a class="button js-scrum-show-more" href="'+HtmlAttr(Link+LinkSeparator+
+        'limit='+IntToStr(Limit+PageSize))+'">'+E(StringReplace(Words.Text('scrum-show-more','Show __count__ more'),
+        '__count__',IntToStr(Min(PageSize,Hidden)),[rfReplaceAll]))+'</a>';
+    end;
+  end;
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
-  SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity: Boolean;
+  SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,SelectedSprint:string;
+  ScrumVisibility,ScrumValues,IssueBadge,SelectedSprint,ScrumLimit:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -4953,6 +5073,9 @@ begin
   TimeView := SelectedView = 'time';
   SprintReport := SelectedView = 'sprint-report';
   Velocity := SelectedView = 'velocity';
+  ProductBacklog := SelectedView = 'product-backlog';
+  ScrumLimit := '';
+  if Query<>nil then ScrumLimit:=Query.Values['limit'];
   SelectedSprint := '';
   if (Query<>nil) and SprintReport then SelectedSprint:=Query.Values['sprint'];
   Canvas := '';
@@ -4964,14 +5087,18 @@ begin
   else if Velocity then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'">'+
     '<h2>'+E(Words.Text('board-view-velocity','Velocity'))+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
     '<a class="button js-export-chart" href="#" data-chart-key="scrumVelocity">'+E(Words.Text('export','Export'))+'</a>'+
-    SprintSnapshotSummary(Db,Words,BoardId,S.UserId,'',True)+'</section>';
+    SprintSnapshotSummary(Db,Words,BoardId,S.UserId,'',True)+'</section>'
+  else if ProductBacklog then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
+    HtmlAttr(Route+'?view=product-backlog')+'"><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
+    '</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
+    BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>';
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 ORDER BY sort,id;');
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity) then
+  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog) then
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity) then
+  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog) then
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
     not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers');
   for i := 0 to High(Lanes) do
@@ -5344,7 +5471,7 @@ begin
       '"><div class="header"><span class="header-title">' + E(Words.Text('board-view', 'Board View')) + '</span><a class="close-btn js-close-pop-over" ' +
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list"><li>' +
       '<a class="js-board-view-entry js-open-swimlanes-view" href="' + ViewLink('swimlanes') + '"><i class="fa fa-th-large"></i> ' +
-      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity, '', ' <i class="fa fa-check"></i>') + '</a></li><li>' +
+      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog, '', ' <i class="fa fa-check"></i>') + '</a></li><li>' +
       '<a class="js-board-view-entry js-open-cal-view" href="' + ViewLink('calendar') + '"><i class="fa fa-calendar"></i> ' +
       E(Words.Text('board-view-cal', 'Calendar')) + IfThen(CalendarView, ' <i class="fa fa-check"></i>', '') + '</a></li><li>' +
       '<a class="js-board-view-entry js-open-calendar-mode-view" href="' + ViewLink('calendar-mode') +
@@ -5352,6 +5479,9 @@ begin
       IfThen(CalendarMode, ' <i class="fa fa-check"></i>', '') + '</a></li>' +
       '<li><a class="js-board-view-entry js-open-time-view" href="' + ViewLink('time') + '"><i class="fa fa-clock-o"></i> ' +
       E(Words.Text('board-view-time', 'Time')) + IfThen(TimeView, ' <i class="fa fa-check"></i>', '') + '</a></li>' +
+      '<li><a class="js-board-view-entry js-open-product-backlog-view" href="'+ViewLink('product-backlog')+
+      '"><i class="fa fa-list-ol"></i> '+E(Words.Text('board-view-product-backlog','Product Backlog'))+
+      IfThen(ProductBacklog,' <i class="fa fa-check"></i>','')+'</a></li>'+
       '<li><a class="js-board-view-entry js-open-sprint-report-view" href="'+ViewLink('sprint-report')+
       '"><i class="fa fa-bar-chart"></i> '+E(Words.Text('board-view-sprint-report','Sprint Report'))+
       IfThen(SprintReport,' <i class="fa fa-check"></i>','')+'</a></li>'+
