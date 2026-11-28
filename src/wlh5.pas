@@ -5338,6 +5338,11 @@ begin
       '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>';
     if Pending then Result:=Result+'<p class="warning scrum-import-pending" role="alert">'+
       LabelText('scrum-import-pending','The Scrum import is incomplete.')+'</p>';
+    if CanAdmin and not AssignedOnlyMember(Db,UserId,BoardId) and
+      not SharedSettingOn(Db,'disableAllExport') and not SharedSettingOn(Db,'anonymizeExportUsers') then
+      Result:=Result+'<p><a class="button js-scrum-transfer-export" download href="/api/boards/'+
+        HtmlAttr(HTTPEncode(BoardId))+'/export?download=1">'+LabelText('export-board','Export board')+
+        ' (WeKan JSON)</a></p>';
     Result:=Result+SettingsPanel+'<label>'+LabelText('scrum-sprint','Sprint')+'<select class="js-scrum-sprint">'+JumpOption('','—');
     for Row in Sprints do Result:=Result+JumpOption(Row[0],Row[1]);
     Result:=Result+'</select></label>';
