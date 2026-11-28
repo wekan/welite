@@ -805,6 +805,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Board administrators can save Scrum settings through `scrum.configure`.
+  The Card Settings panes save their Scrum visibility choices independently.
+  Shared Chromium coverage verifies the saved choices and rejects stale
+  revisions, invalid values, estimate changes during active sprints, and
+  writes by read-only members.
+
 - Board ZIP and multi-board WeKan ZIP exports include the same Scrum
   transfer data as board JSON. Shared Chromium coverage compares the
   transfer, scope and omitted-field behavior across formats.

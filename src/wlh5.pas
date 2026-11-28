@@ -95,7 +95,7 @@ implementation
 
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
-  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst,
+  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst,
   wlcrypt;
 
 const
@@ -5005,6 +5005,226 @@ begin
   Result := 200;
 end;
 
+function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+const Defaults='{"enabled":false,"productGoal":"","definitionOfDone":"","estimateSource":"poker",'+
+  '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
+  '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"visibility":{}}';
+  VisibilityKeys='|cardSprint|cardPastSprints|cardRelease|cardIssueType|cardAcceptanceCriteria|cardBacklogRank|'+
+    'minicardSprint|minicardPastSprints|minicardRelease|minicardIssueType|minicardAcceptanceCriteria|minicardBacklogRank|'+
+    'listCategory|swimlaneSprint|swimlaneRelease|swimlanePurpose|';
+var BoardId, Key, Scope, Guard, Constraint, Text, Original, TableName, ColumnName, Collection:string;
+  Rows:TWLRows; Stored, Settings, Changes, Visibility, Before, Reply:TJSONObject;
+  Value, Entry:TJSONData; Items:TJSONArray; Policy:TFieldPolicy;
+  Revision, Expected, Day:Int64; I,J:Integer; Shared, PlanChanged:Boolean;
+
+  function Fail(Status:Integer; const Error,Reason:string):Integer;
+  var Payload:TJSONObject;
+  begin
+    Payload:=TJSONObject.Create(['error',Error,'reason',Reason]);
+    try Answer:=Payload.AsJSON; finally Payload.Free; end;
+    Result:=Status;
+  end;
+
+  function Invalid(const Reason:string):Integer;
+  begin Result:=Fail(400,'invalid-scrum',Reason); end;
+
+  function ValidId(Value:TJSONData):Boolean;
+  begin
+    Result:=(Value is TJSONString) and (Value.AsString<>'') and
+      (Length(UTF8Decode(Value.AsString))<=200) and (Pos(#0,Value.AsString)=0);
+  end;
+
+  procedure ReplaceField(Doc:TJSONObject; const Name:string; Value:TJSONData);
+  begin Doc.Delete(Name); Doc.Add(Name,Value.Clone); end;
+
+  procedure Merge(Doc, Patch:TJSONObject);
+  var K:Integer;
+  begin
+    for K:=0 to Patch.Count-1 do ReplaceField(Doc,Patch.Names[K],Patch.Items[K]);
+  end;
+
+  function Contains(Items:TJSONArray; Value:TJSONData):Boolean;
+  var K:Integer;
+  begin
+    for K:=0 to Items.Count-1 do
+      if Items.Items[K].AsString=Value.AsString then Exit(True);
+    Result:=False;
+  end;
+
+  function TableFor(const Name:string):string;
+  var Tables:TWLRows;
+  begin
+    Result:='';
+    if not Shared then
+    begin
+      if (Name='scrumSprints') and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_wl_scrum_sprints'''))=1) then
+        Result:='_wl_scrum_sprints';
+      Exit;
+    end;
+    Tables:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Name));
+    if Length(Tables)=1 then Result:='"'+StringReplace(Tables[0][0],'"','""',[rfReplaceAll])+'"';
+  end;
+
+  procedure Require(const Condition:string);
+  begin Guard:=Guard+' AND ('+Condition+')'; end;
+
+  function MemberCondition(const Id:string):string;
+  begin
+    Result:='EXISTS(SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+
+      ' AND userId='+QuotedStr(Id)+' AND isActive=1)';
+  end;
+
+begin
+  if (Args.Count<2) or (Args.Count>3) or not ValidId(Args.Items[0]) or not (Args.Items[1] is TJSONObject) then
+    Exit(Fail(400,'Match.Error','Expected board ID and settings'));
+  Expected:=-1;
+  if (Args.Count=3) and (Args.Items[2].JSONType<>jtNull) then
+    if not (Args.Items[2] is TJSONNumber) or not TryStrToInt64(Args.Items[2].AsJSON,Expected) or (Expected<0) then
+      Exit(Fail(400,'Match.Error','Expected a nonnegative revision'));
+  BoardId:=Args.Strings[0];
+  Changes:=Args.Objects[1];
+  Scope:='id='+QuotedStr(BoardId)+' AND COALESCE(archived,0)=0';
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Guard:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
+  Rows:=Db.Query('SELECT settings_json FROM boards WHERE '+Scope+' AND '+Guard);
+  if Length(Rows)<>1 then Exit(Fail(403,'not-authorized','Board administration required'));
+  Original:=Rows[0][0];
+  Stored:=nil; Settings:=nil; Before:=nil;
+  try
+    Stored:=ExactObject(Original);
+    Revision:=0;
+    Value:=Stored.Find('scrumRevision');
+    if Value is TJSONNumber then
+      if not TryStrToInt64(Value.AsJSON,Revision) or (Revision<0) or (Revision>=High(LongInt)) then
+        Exit(Invalid('Invalid stored Scrum revision'));
+    if (Expected>=0) and (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum settings changed'));
+    Settings:=ExactObject(Defaults);
+    Value:=Stored.Find('scrum');
+    if Value is TJSONObject then Merge(Settings,TJSONObject(Value));
+    if not (Settings.Find('visibility') is TJSONObject) then
+    begin Settings.Delete('visibility'); Settings.Add('visibility',TJSONObject.Create); end;
+    Before:=TJSONObject(Settings.Clone);
+    Visibility:=Settings.Objects['visibility'];
+
+    for I:=0 to Changes.Count-1 do
+    begin
+      Key:=Changes.Names[I]; Value:=Changes.Items[I];
+      case Key of
+        'visibility':
+          begin
+            if not (Value is TJSONObject) then Exit(Invalid('Invalid visibility settings'));
+            for J:=0 to Value.Count-1 do
+            begin
+              Text:=TJSONObject(Value).Names[J];
+              if (Pos('|',Text)>0) or (Pos('|'+Text+'|',VisibilityKeys)=0) or
+                not (Value.Items[J] is TJSONBoolean) then Exit(Invalid('Invalid visibility flag'));
+              ReplaceField(Visibility,Text,Value.Items[J]);
+            end;
+            Continue;
+          end;
+        'enabled': if not (Value is TJSONBoolean) then Exit(Invalid('Invalid enabled flag'));
+        'productGoal','definitionOfDone','estimateUnit':
+          begin
+            if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) or
+              (Length(UTF8Decode(Value.AsString))>10000) then Exit(Invalid('Invalid text'));
+            if Key='estimateUnit' then
+            begin
+              Text:=Trim(Value.AsString);
+              if (Text='') or (Length(UTF8Decode(Text))>80) then Exit(Invalid('Invalid estimate unit'));
+              Settings.Delete(Key); Settings.Add(Key,Text);
+              Continue;
+            end;
+          end;
+        'estimateSource':
+          if not (Value is TJSONString) or ((Value.AsString<>'poker') and (Value.AsString<>'customField')) then
+            Exit(Invalid('Invalid estimate source'));
+        'completionPolicy':
+          if not (Value is TJSONString) or ((Value.AsString<>'dueComplete') and (Value.AsString<>'doneLists')) then
+            Exit(Invalid('Invalid completion policy'));
+        'estimateCustomFieldId','productOwnerId','scrumMasterId':
+          if (Value.JSONType<>jtNull) and not ValidId(Value) then Exit(Invalid('Invalid ID'));
+        'workingDays','developerIds':
+          begin
+            if not (Value is TJSONArray) then Exit(Invalid('Expected an array'));
+            if ((Key='workingDays') and ((Value.Count=0) or (Value.Count>7))) or (Value.Count>1000) then
+              Exit(Invalid('Invalid array length'));
+            Items:=TJSONArray.Create;
+            Settings.Delete(Key); Settings.Add(Key,Items);
+            for J:=0 to Value.Count-1 do
+            begin
+              Entry:=Value.Items[J];
+              if Key='workingDays' then
+              begin
+                if not (Entry is TJSONNumber) or not TryStrToInt64(Entry.AsJSON,Day) or (Day<1) or (Day>7) then
+                  Exit(Invalid('Invalid working day'));
+                if not Contains(Items,Entry) then Items.Add(Day);
+              end
+              else
+              begin
+                if not ValidId(Entry) then Exit(Invalid('Invalid developer ID'));
+                if not Contains(Items,Entry) then Items.Add(Entry.AsString);
+              end;
+            end;
+            Continue;
+          end;
+        else Exit(Invalid('Unknown Scrum setting'));
+      end;
+      ReplaceField(Settings,Key,Value);
+    end;
+
+    if Settings.Get('estimateSource','')='customField' then
+    begin
+      Text:=Settings.Get('estimateCustomFieldId','');
+      Constraint:='EXISTS(SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+        'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.type=''number'' AND f.id='+QuotedStr(Text)+')';
+      if (Text='') or (Length(Db.Query('SELECT 1 WHERE '+Constraint))<>1) then Exit(Invalid('Select a numeric field on this board'));
+      Require(Constraint);
+    end;
+    for Key in ['productOwnerId','scrumMasterId'] do
+    begin
+      Value:=Settings.Find(Key);
+      if ValidId(Value) then Require(MemberCondition(Value.AsString));
+    end;
+    Value:=Settings.Find('developerIds');
+    if Value is TJSONArray then
+      for I:=0 to Value.Count-1 do
+        if ValidId(Value.Items[I]) then Require(MemberCondition(Value.Items[I].AsString));
+    if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then Exit(Invalid('Scrum accountabilities must reference active board members'));
+
+    Shared:=IsShared(Db);
+    for Collection in ['scrumImportPending','scrumHistoryPending'] do
+    begin
+      TableName:=TableFor(Collection);
+      if TableName<>'' then
+        Require('NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(BoardId)+')');
+    end;
+    PlanChanged:=False;
+    for Key in ['estimateSource','estimateCustomFieldId','estimateUnit','completionPolicy'] do
+      if Before.Find(Key).AsJSON<>Settings.Find(Key).AsJSON then PlanChanged:=True;
+    TableName:=TableFor('scrumSprints');
+    if PlanChanged and (TableName<>'') then
+    begin
+      if Shared then ColumnName:='_ferretdb_sjson' else ColumnName:='document';
+      Constraint:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.boardId'')='+
+        QuotedStr(BoardId)+' AND json_extract('+ColumnName+',''$.state'')=''active'')';
+      if Length(Db.Query('SELECT 1 WHERE '+Constraint))<>1 then
+        Exit(Invalid('Cannot change estimate units or completion policy during an active sprint'));
+      Require(Constraint);
+    end;
+
+    Inc(Revision);
+    Scope:=Scope+' AND settings_json='+QuotedStr(Original)+' AND '+Guard;
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM boards WHERE '+Scope+
+      ') THEN 1 ELSE json(''Scrum settings changed'') END; UPDATE boards SET settings_json=json_set(settings_json,'+
+      '''$.scrum'',json('+QuotedStr(Settings.AsJSON)+'),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+
+      '; COMMIT;') then
+    begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum settings changed')); end;
+    Reply:=TJSONObject.Create(['settings',Settings.Clone,'settingsRevision',Revision]);
+    try Answer:='{"result":'+Reply.AsJSON+'}'; finally Reply.Free; end;
+    Result:=200;
+  finally Before.Free; Settings.Free; Stored.Free; end;
+end;
+
 function CardSettingsMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
 var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit: string; i: Integer; V: TJSONData;
   R: TWLRows; Refused: Boolean;
@@ -6231,6 +6451,19 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
+  if Name='scrum.configure' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
+      Code:=ConfigureScrum(T.Db,S.UserId,TJSONArray(Args),Error);
+      if Code=200 then AnnounceToAll;
+      SendJsonAnswer(Response,Code,Error);
+    finally Args.Free; end;
+    Exit;
+  end;
   // Board Settings / Card's writes (wlcardst).
   if (Name = '/boards/update') or (Name = 'setShowLabelTextOverride') or (Name = 'setBoardDragging') or
     (Name = 'setCollapsedCardSection') or (Name = '/customFields/update') or (Name = 'setCustomFieldOrder') then
