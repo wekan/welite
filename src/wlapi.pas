@@ -4277,7 +4277,7 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
       IfThen(Admin,'',' AND COALESCE(f.adminOnly,1)=0')))<>1)) then
       raise Exception.Create('Sprint estimate field is inaccessible');
     Name:=Sprint.Get('name','');
-    if Restricted then Name:=Name+' — '+Words.Text('scrum-partial-snapshot','Partial snapshot');
+    if Restricted then Name:=Name+' — '+Words.Text('scrum-partial-snapshot','This sprint contains only part of the original snapshot.');
     if AsPdf then
     begin
       Report.Add(TJSONArray.Create([Name,SnapshotField('unit')]));
@@ -4362,6 +4362,9 @@ begin
         ' AND c.deletedAt IS NULL AND a.userId='+QuotedStr(UserId));
       for Raw in Cards do Visible.Add(Raw[0]);
     end;
+    if SingleSprint then Caption:=Words.Text('board-view-sprint-report','Sprint Report')
+    else Caption:=Words.Text('board-view-velocity','Velocity');
+    Report.Add(TJSONArray.Create([Caption]));
     Header:=TJSONArray.Create([Words.Text('scrum-sprint','Sprint'),Words.Text('scrum-estimate-unit','Estimate unit')]);
     Report.Add(Header);
     for I:=0 to High(ScrumReportGroups) do

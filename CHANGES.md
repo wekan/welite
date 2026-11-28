@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Read Scrum board data with planning records, visible cards and scoped
+  sprint report totals. Return snapshot headers without individual rows.
+  Sprint report workbooks include the chart title and the partial snapshot
+  label for assigned-only readers.
+
 - Open Velocity from the board view menu to compare closed sprint
   snapshots. Chart scales group sprints by estimate unit, estimate
   source, custom field and completion policy. The same assignment

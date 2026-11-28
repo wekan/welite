@@ -6389,10 +6389,250 @@ begin
   for Row in Rows do CaptureScrumDaily(Db,Row[0],Row[1]);
 end;
 
-function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
-const Defaults='{"enabled":false,"productGoal":"","definitionOfDone":"","estimateSource":"poker",'+
+const ScrumSettingsDefaults='{"enabled":false,"productGoal":"","definitionOfDone":"","estimateSource":"poker",'+
   '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
   '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"visibility":{}}';
+
+function ScrumBoardData(Db:TWLDb; const UserId,BoardId:string; out Reply:TJSONObject):Integer;
+var Partial,Admin,Writable,Pending,Journal,Shared:Boolean; Rows:TWLRows; Row:TWLRow;
+  Board,Settings,Doc,Sprint,Header,Report:TJSONObject; V,Days:TJSONData;
+  Cards,Sprints,Events,Started,Finished,FollowUps:TJSONArray; Visible:TStringList;
+  FieldVisibility,CardScope,CardWrite,TableName,ColumnName,ChunkTable,Key,Id:string;
+  I,J,K:Integer; Totals:TScrumReportTotals; Policy:TFieldPolicy;
+
+  function QueryDocs(const Sql:string):TJSONArray;
+  var R:TWLRow;
+  begin
+    Result:=TJSONArray.Create;
+    try
+      for R in Db.Query(Sql) do Result.Add(ExactObject(R[0]));
+    except Result.Free; raise; end;
+  end;
+
+  function ReadPlanning(const Collection,NativeName:string; RawRows:Boolean=False):TJSONArray;
+  var Tbl,Col:string; R:TWLRow; Item:TJSONObject; Field:string; Date:TJSONData;
+  begin
+    Result:=TJSONArray.Create;
+    try
+      Tbl:=ScrumRecordTable(Db,Collection,NativeName,Col);
+      if Tbl='' then Exit;
+      for R in Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE json_extract('+Col+
+        ',''$.boardId'')='+QuotedStr(BoardId)+' ORDER BY json_extract('+Col+',''$._id'')') do
+      begin
+        if Shared then Item:=ExactObject(PlainDocument(R[0])) else Item:=ExactObject(R[0]);
+        Result.Add(Item);
+        if RawRows then Item.Add('$storage',R[0]);
+        Item.Delete('incarnation');
+        for Field in ['createdAt','updatedAt','plannedStart','plannedEnd','startedAt','completedAt','cancelledAt','releasedAt','startsAt'] do
+        begin
+          Date:=Item.Find(Field);
+          if Date is TJSONNumber then
+          begin
+            Date:=JsonDate(Date.AsInt64);
+            Item.Delete(Field); Item.Add(Field,Date);
+          end;
+        end;
+      end;
+    except Result.Free; raise; end;
+  end;
+
+  function CanReadEstimate(Snapshot:TJSONObject):Boolean;
+  var Field:string;
+  begin
+    if Snapshot.Get('estimateSource','')<>'customField' then Exit(True);
+    Field:=Snapshot.Get('estimateCustomFieldId','');
+    Result:=(Field<>'') and (Length(Db.Query('SELECT 1 FROM custom_fields f JOIN custom_field_boards b '+
+      'ON b.customFieldId=f.id WHERE b.boardId='+QuotedStr(BoardId)+' AND f.id='+QuotedStr(Field)+FieldVisibility))=1);
+  end;
+
+  function ReadSnapshot(Sprint:TJSONObject; const Key,Kind:string):TJSONArray;
+  var Snap:TJSONObject; Data,Estimate:TJSONData; Field:string; I,Unknown,Count:Integer; Sum:Double;
+  begin
+    Result:=nil;
+    Data:=Sprint.Find(Key);
+    if not (Data is TJSONObject) then Exit;
+    Snap:=TJSONObject(Data);
+    if not CanReadEstimate(Snap) then begin Sprint.Delete(Key); Exit; end;
+    Result:=ReadScrumSnapshotCards(Db,Snap,BoardId,Sprint.Get('_id',''),Kind,ChunkTable,
+      'json_extract('+QuotedStr(Sprint.Get('$storage',''))+','+QuotedStr('$.'+Key+'.at')+')');
+    try
+      if Partial then
+      begin
+        Unknown:=0; Count:=0; Sum:=0;
+        for I:=Result.Count-1 downto 0 do
+          if Visible.IndexOf(Result.Objects[I].Get('cardId',''))<0 then Result.Delete(I)
+          else
+          begin
+            Inc(Count);
+            Estimate:=Result.Objects[I].Find('estimate');
+            if (Estimate is TJSONNumber) and (Estimate.AsFloat>=0) then Sum:=Sum+Estimate.AsFloat
+            else Inc(Unknown);
+          end;
+        for Field in ['partial','totalEstimate','missingEstimates','rowCount','chunks'] do Snap.Delete(Field);
+        Snap.Add('partial',True); Snap.Add('totalEstimate',Sum); Snap.Add('missingEstimates',Unknown);
+        Snap.Add('rowCount',Count);
+      end
+      else if Snap.Find('rowCount')=nil then Snap.Add('rowCount',Result.Count);
+      Snap.Delete('cards');
+      Data:=Snap.Find('at');
+      if Data is TJSONNumber then
+      begin
+        Data:=JsonDate(Data.AsInt64);
+        Snap.Delete('at'); Snap.Add('at',Data);
+      end;
+    except Result.Free; raise; end;
+  end;
+
+begin
+  Reply:=nil;
+  if (BoardId='') or (Pos(#0,BoardId)>0) or (Length(UTF8Decode(BoardId))>200) then Exit(400);
+  if not Db.BeginRead then Exit(409);
+  Board:=nil; Visible:=nil;
+  try
+    try
+      Partial:=AssignedOnlyMember(Db,UserId,BoardId);
+      if not Partial and not BoardCanRead(Db,UserId,BoardId) then Exit(403);
+      Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0');
+      if Length(Rows)<>1 then Exit(404);
+      Board:=ExactObject(Rows[0][0]);
+      Shared:=IsShared(Db);
+      Admin:=BoardCanAdmin(Db,UserId,BoardId);
+      Writable:=BoardCanWrite(Db,UserId,BoardId);
+      FieldVisibility:=IfThen(Admin,'',' AND COALESCE(f.adminOnly,1)=0');
+      Reply:=TJSONObject.Create(['boardId',BoardId,'partial',Partial,'settingsRevision',Board.Get('scrumRevision',0)]);
+      Settings:=ExactObject(ScrumSettingsDefaults); Reply.Add('settings',Settings);
+      V:=Board.Find('scrum');
+      if V is TJSONObject then
+        for I:=0 to V.Count-1 do
+        begin
+          Key:=TJSONObject(V).Names[I];
+          Settings.Delete(Key); Settings.Add(Key,V.Items[I].Clone);
+        end;
+      if Admin and (Board.Find('scrumImportLosses') is TJSONArray) then
+        Reply.Add('importLosses',Board.Find('scrumImportLosses').Clone)
+      else Reply.Add('importLosses',TJSONArray.Create);
+
+      Sprints:=ReadPlanning('scrumSprints','_wl_scrum_sprints',True); Reply.Add('sprints',Sprints);
+      Reply.Add('releases',ReadPlanning('scrumReleases','_wl_scrum_releases'));
+      Events:=ReadPlanning('scrumEvents','_wl_scrum_events'); Reply.Add('events',Events);
+      TableName:=ScrumRecordTable(Db,'scrumImportPending','',ColumnName);
+      Journal:=(TableName<>'') and (Length(Db.Query('SELECT 1 FROM '+TableName+
+        ' WHERE json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId)))>0);
+      Pending:=Journal;
+      for I:=0 to Sprints.Count-1 do Pending:=Pending or Sprints.Objects[I].Get('scrumImportPending',False);
+      Reply.Add('importPending',Pending); Reply.Add('canAdmin',Admin and not Pending);
+      Reply.Add('canRecoverImport',Admin and Journal); Reply.Add('canWrite',Writable and not Pending);
+      TableName:=ScrumRecordTable(Db,'scrumBatchJobs','',ColumnName);
+      Rows:=nil;
+      if TableName<>'' then Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+
+        ' WHERE json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId));
+      if Length(Rows)=1 then
+      begin
+        Doc:=ExactObject(PlainDocument(Rows[0][0]));
+        try
+          Header:=TJSONObject.Create; Reply.Add('historyJob',Header);
+          for Key in ['direction','done','total','state','error'] do
+          begin
+            V:=Doc.Find(Key);
+            if V<>nil then Header.Add(Key,V.Clone);
+          end;
+        finally Doc.Free; end;
+      end
+      else Reply.Add('historyJob',TJSONNull.Create);
+
+      CardScope:='c.boardId='+QuotedStr(BoardId)+' AND c.deletedAt IS NULL';
+      if Partial then CardScope:=CardScope+' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId='+QuotedStr(UserId)+')';
+      Cards:=QueryDocs('SELECT json_object(''_id'',c.id,''title'',c.title,''boardId'',c.boardId,''listId'',c.listId,'+
+        '''swimlaneId'',c.swimlaneId,''linkedId'',c.linkedId,''parentId'',c.parentId,''type'',c.type,''sort'',c.sort,'+
+        '''archived'',json(CASE WHEN c.archived=1 THEN ''true'' ELSE ''false'' END),'+
+        '''dueComplete'',json(CASE WHEN c.dueComplete=1 THEN ''true'' ELSE ''false'' END),'+
+        '''scrum'',json(COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'')),''scrumRevision'',COALESCE(json_extract(c.extra_json,''$.scrumRevision''),0),'+
+        '''poker'',json_object(''estimation'',json_extract(c.extra_json,''$.poker.estimation'')),'+
+        '''members'',json((SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id)),'+
+        '''assignees'',json((SELECT json_group_array(userId) FROM card_assignees WHERE cardId=c.id)),'+
+        '''customFields'',json((SELECT json_group_array(json_object(''_id'',f.id,''value'',v.value)) '+
+        'FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId JOIN custom_field_boards b '+
+        'ON b.customFieldId=f.id AND b.boardId=c.boardId WHERE v.cardId=c.id'+FieldVisibility+'))) FROM cards c WHERE '+CardScope+' ORDER BY c.sort,c.id');
+      Reply.Add('cards',Cards);
+      Visible:=TStringList.Create; Visible.CaseSensitive:=True; Visible.Sorted:=True; Visible.Duplicates:=dupIgnore;
+      for I:=0 to Cards.Count-1 do
+      begin
+        Doc:=Cards.Objects[I]; Id:=Doc.Get('_id',''); Visible.Add(Id);
+        CardWrite:='';
+        if not Pending then
+        begin
+          Policy:=TFieldPolicy.Create(Db,UserId,BoardId,Id);
+          try CardWrite:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+        end;
+        Doc.Add('canWrite',(CardWrite<>'') and (Length(Db.Query('SELECT 1 WHERE '+CardWrite))=1));
+      end;
+      Reply.Add('lists',QueryDocs('SELECT json_object(''_id'',id,''title'',title,''sort'',sort,'+
+        '''archived'',json(CASE WHEN archived=1 THEN ''true'' ELSE ''false'' END),''scrum'',json_object(''category'',scrum_category))'+
+        ' FROM lists WHERE boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL ORDER BY sort,id'));
+      Reply.Add('swimlanes',QueryDocs('SELECT json_object(''_id'',id,''title'',title,''sort'',sort,'+
+        '''archived'',json(CASE WHEN archived=1 THEN ''true'' ELSE ''false'' END)) FROM swimlanes WHERE boardId='+
+        QuotedStr(BoardId)+' ORDER BY sort,id'));
+      Reply.Add('customFields',QueryDocs('SELECT json_object(''_id'',f.id,''name'',f.name,''type'',f.type) '+
+        'FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId='+QuotedStr(BoardId)+
+        ' AND f.type=''number'''+FieldVisibility+' ORDER BY f.id'));
+
+      for I:=0 to Events.Count-1 do
+      begin
+        Doc:=Events.Objects[I]; V:=Doc.Find('followUpCardIds'); FollowUps:=TJSONArray.Create;
+        if V is TJSONArray then
+          for J:=0 to V.Count-1 do
+            if (V.Items[J] is TJSONString) and (Visible.IndexOf(V.Items[J].AsString)>=0) then FollowUps.Add(V.Items[J].Clone);
+        Doc.Delete('followUpCardIds'); Doc.Add('followUpCardIds',FollowUps);
+      end;
+      ChunkTable:=ScrumRecordTable(Db,'scrumSnapshotRows','',ColumnName);
+      for I:=0 to Sprints.Count-1 do
+      begin
+        Sprint:=Sprints.Objects[I]; Started:=nil; Finished:=nil;
+        try
+          Started:=ReadSnapshot(Sprint,'startSnapshot','start');
+          Finished:=ReadSnapshot(Sprint,'closeSnapshot','close');
+          V:=Sprint.Find('rolloverPending');
+          K:=0;
+          if V is TJSONArray then
+            for J:=0 to V.Count-1 do
+              if not Partial or ((V.Items[J] is TJSONObject) and
+                (Visible.IndexOf(TJSONObject(V.Items[J]).Get('cardId',''))>=0)) then Inc(K);
+          if (V is TJSONBoolean) and V.AsBoolean and not Partial then K:=1;
+          Sprint.Delete('rolloverPending'); Sprint.Add('rolloverPending',K>0);
+          for Key in ['report','reportTotals','rolloverLease','$storage'] do Sprint.Delete(Key);
+          if Partial then begin Sprint.Delete('rolloverTotal'); Sprint.Delete('rolloverDone'); end;
+          if (Started=nil) and (Finished=nil) then begin Sprint.Add('report',TJSONNull.Create); Continue; end;
+          Report:=TJSONObject.Create(['sprintId',Sprint.Get('_id',''),'name',Sprint.Get('name',''),
+            'state',Sprint.Get('state',''),'hasStart',Started<>nil,'hasClose',Finished<>nil,'partial',Partial]);
+          Sprint.Add('report',Report);
+          Header:=nil;
+          if Started<>nil then Header:=Sprint.Objects['startSnapshot'];
+          if Finished<>nil then Header:=Sprint.Objects['closeSnapshot'];
+          for Key in ['unit','estimateSource','estimateCustomFieldId','completionPolicy'] do
+          begin
+            V:=Header.Find(Key);
+            if V<>nil then Report.Add(Key,V.Clone) else Report.Add(Key,'');
+          end;
+          Days:=ScrumWorkingDayCount(Sprint,Header);
+          if Days=nil then Days:=TJSONNull.Create;
+          Report.Add('plannedWorkingDays',Days);
+          if Started=nil then Started:=TJSONArray.Create;
+          if Finished=nil then Finished:=TJSONArray.Create;
+          ScrumSnapshotTotals(Started,Finished,nil,Totals);
+          for J:=0 to High(Totals) do Report.Add(ScrumReportGroups[J],TJSONObject.Create([
+            'count',Totals[J].Count,'estimate',Totals[J].Estimate,'unknown',Totals[J].Unknown]));
+        finally Finished.Free; Started.Free; end;
+      end;
+      Result:=200;
+    except FreeAndNil(Reply); Result:=409; end;
+  finally
+    Visible.Free; Board.Free;
+    if not Db.EndRead then begin FreeAndNil(Reply); Result:=409; end;
+  end;
+end;
+
+function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+const
   VisibilityKeys='|cardSprint|cardPastSprints|cardRelease|cardIssueType|cardAcceptanceCriteria|cardBacklogRank|'+
     'minicardSprint|minicardPastSprints|minicardRelease|minicardIssueType|minicardAcceptanceCriteria|minicardBacklogRank|'+
     'listCategory|swimlaneSprint|swimlaneRelease|swimlanePurpose|';
@@ -6482,7 +6722,7 @@ begin
       if not TryStrToInt64(Value.AsJSON,Revision) or (Revision<0) or (Revision>=High(LongInt)) then
         Exit(Invalid('Invalid stored Scrum revision'));
     if (Expected>=0) and (Expected<>Revision) then Exit(Fail(409,'scrum-conflict','Scrum settings changed'));
-    Settings:=ExactObject(Defaults);
+    Settings:=ExactObject(ScrumSettingsDefaults);
     Value:=Stored.Find('scrum');
     if Value is TJSONObject then Merge(Settings,TJSONObject(Value));
     if not (Settings.Find('visibility') is TJSONObject) then
@@ -7836,6 +8076,31 @@ begin
   end;
   // WeKan's isAvatarUploadBlocked (#4740): Admin Panel / Attachments'
   // limitSettings.avatarsUploadBlocked; avatars stay enabled without it.
+  if Name='scrum.getBoardData' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or (Args.Items[0].JSONType<>jtString) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected board ID"}'); Exit; end;
+      Code:=ScrumBoardData(T.Db,S.UserId,TJSONArray(Args).Strings[0],Chart);
+      if Code=200 then
+      begin
+        try SendJsonAnswer(Response,200,'{"result":'+Chart.AsJSON+'}'); finally Chart.Free; end;
+      end
+      else
+      begin
+        case Code of
+          400: Error:='invalid-scrum';
+          403: Error:='not-authorized';
+          404: Error:='not-found';
+          else Error:='scrum-pending';
+        end;
+        SendJsonAnswer(Response,Code,'{"error":"'+Error+'","reason":"Could not read Scrum board data"}');
+      end;
+    finally Args.Free; end;
+    Exit;
+  end;
   if (Name='scrum.getDailyHistory') or (Name='scrum.getScopeHistory') then
   begin
     Args:=nil;
