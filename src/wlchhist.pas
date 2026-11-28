@@ -11,7 +11,7 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 // previousContent and newContent; RestoredFromId and RestoredByUserId for a
 // restore. Appended to the board's hash chain as every row is. True when written.
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
-  Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string=''):Boolean;
+  Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string=''):Boolean;
 
 procedure RecordCardRemoval(Db:TWLDb;const UserId,BoardId,ListId,LaneId,CardId,Title:string);
 procedure RecordCardCompletionHistory(Db:TWLDb;const UserId,BoardId,CardId:string;Old,Done:Boolean);
@@ -415,7 +415,7 @@ begin
           if Place[0][0]<>'' then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',Place[0][0]);end;
           if Place[0][1]<>'' then begin Row.Delete('listId');Row.Add('listId',Place[0][1]);end;
         end
-        else if (EntityType='card') and (CardId<>'') then
+        else if CardId<>'' then
         begin
           Row.Delete('cardId');Row.Add('cardId',CardId);
           if LaneId<>'' then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',LaneId);end;
@@ -503,11 +503,11 @@ begin
 end;
 
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
-  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId:string):Boolean;
+  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId,CardId:string):Boolean;
 begin
   Result:=False;
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
-  RecordLifecycleChange(Db,UserId,BoardId,'','','','',EntityType,EntityId,'','',False,Group,ChangeType,Previous,Next,
+  RecordLifecycleChange(Db,UserId,BoardId,'','','','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
     RestoredFromId,RestoredByUserId,@Result);
 end;
 

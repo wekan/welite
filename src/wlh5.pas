@@ -9308,7 +9308,9 @@ begin
             RestorePermissions(RowBoard);
           end;
           Content := Content + '<td class="history-select">';
-          if (CanRestoreRule and (Row.Get('entityType', '') = 'rule')) or
+          if (CanRestoreList and (Row.Get('entityType', '') = 'checklistItem') and
+            (RowGroup = 'checklists') and (RowField = 'isFinished')) or
+            (CanRestoreRule and (Row.Get('entityType', '') = 'rule')) or
             (CanRestoreList and ((Row.Get('entityType','')='list') or (Row.Get('entityType','')='swimlane')) and
               (RowGroup='lifecycle') and (RowField='archived')) or
             (CanRestoreList and (Row.Get('entityType', '') = 'swimlane') and

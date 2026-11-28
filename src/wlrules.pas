@@ -2915,6 +2915,51 @@ end;
 // where it is NOW, one they may edit: a writer's, or an assigned-only
 // writer's own card (canEditCardOrLinkedCard). The answer: 1 restored, 0
 // nothing to put back, -1 refused.
+function RestoreChecklistCompletion(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
+var Content, Value: TJSONData; BoardId, CardId, ItemId, Scope, OldValue, NewValue: string;
+  Items: TWLRows; Before: TJSONObject;
+begin
+  BoardId := Str(Row, 'boardId');
+  if not Readable.Readable(Row) or not BoardCanWrite(Db, UserId, BoardId) then Exit(-1);
+  CardId := HistoryRowCard(Row);
+  ItemId := Str(Row, 'entityId');
+  if (CardId = '') or (ItemId = '') or (Pos(#0, BoardId + CardId + ItemId) > 0) then Exit(0);
+  Content := Row.Find('newContent');
+  if not (Content is TJSONObject) then Content := Row.Find('previousContent');
+  if not (Content is TJSONObject) or (Str(TJSONObject(Content), 'field') <> 'isFinished') then Exit(0);
+  Value := TJSONObject(Content).Find('value');
+  if (Value = nil) or (Value.JSONType <> jtBoolean) then Exit(0);
+  NewValue := IfThen(Value.AsBoolean, '1', '0');
+  Scope := 'id=' + Q(ItemId) + ' AND cardId=' + Q(CardId) +
+    ' AND (boardId IS NULL OR boardId=' + Q(BoardId) + ')' +
+    ' AND EXISTS(SELECT 1 FROM cards c JOIN checklists l ON l.cardId=c.id WHERE c.id=checklist_items.cardId' +
+    ' AND c.boardId=' + Q(BoardId) + ' AND c.deletedAt IS NULL AND l.id=checklist_items.checklistId' +
+    ' AND (l.boardId IS NULL OR l.boardId=c.boardId))';
+  Items := Db.Query('SELECT COALESCE(isFinished,0) FROM checklist_items WHERE ' + Scope + ';');
+  if Length(Items) <> 1 then Exit(0);
+  OldValue := IfThen(Items[0][0] = '1', '1', '0');
+  Scope := Scope + ' AND COALESCE(isFinished,0)=' + OldValue;
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE ' +
+    Scope + ') THEN 1 ELSE json(''Checklist item changed'') END; UPDATE checklist_items SET isFinished=' +
+    NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;') then
+  begin
+    Db.Exec('ROLLBACK;');
+    Exit(0);
+  end;
+  Before := TJSONObject.Create(['field', 'isFinished', 'value', OldValue = '1']);
+  try
+    try
+      RecordHistoryRow(Db, UserId, BoardId, 'checklistItem', ItemId, 'checklists', 'restored',
+        Before, Content, Str(Row, '_id'), UserId, CardId);
+    except
+      // History never fails the restore it records.
+    end;
+  finally
+    Before.Free;
+  end;
+  Result := 1;
+end;
+
 function RestoreCardRow(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
 var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField: string; R: TWLRows; Before, After: TJSONObject;
   function MayChange(const BoardId: string): Boolean;
@@ -3201,6 +3246,13 @@ begin
         if Row = nil then begin Inc(Skipped); Continue; end;
         Before := nil; After := nil;
         try
+          if (Str(Row, 'entityType') = 'checklistItem') and (Str(Row, 'group') = 'checklists') then
+          begin
+            Done := RestoreChecklistCompletion(T.Db, UserId, Row, Readable);
+            if Done < 0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
+            if Done = 0 then Inc(Skipped) else begin Inc(Restored); AnnounceToAll; end;
+            Continue;
+          end;
           // A card's title or description: whoever may edit that card now.
           if (Str(Row, 'entityType') = 'card') and ((Str(Row, 'group') = 'title') or (Str(Row, 'group') = 'description') or (Str(Row, 'group') = 'dates') or (Str(Row, 'group') = 'customFields') or
             (Str(Row, 'group') = 'lifecycle')) then
