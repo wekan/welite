@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve the Scrum category and revision when moving a swimlane
+  across boards creates a copy of its board-wide list.
+
 - Start copied cards and subtasks at Scrum revision 1. Across boards,
   match references to uniquely named usable sprints and releases and
   clear board-specific ranking and past sprint membership.

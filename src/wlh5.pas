@@ -8133,6 +8133,7 @@ function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
+  ListStorage,ListColumn,ListPatch:string;
   Rows: TWLRows; I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
   function Failure(Status: Integer; const Reason: string): Integer;
   begin
@@ -8301,9 +8302,26 @@ begin
         'lower(hex(randomblob(12))) AS newId FROM cards c JOIN lists l ON l.id=c.listId WHERE c.boardId=' + QuotedStr(Source) +
         ' AND c.swimlaneId IN (' + LaneIds + ') AND COALESCE(l.swimlaneId,'''')<>c.swimlaneId GROUP BY l.id,c.swimlaneId; ' +
         'INSERT INTO lists(id,boardId,swimlaneId,title,type,color,sort,width,starred,collapsed,wip_enabled,wip_value,wip_soft,archived,archivedAt,' +
-        'deletedAt,deletedBy,deleteBatchId,createdAt,modifiedAt,updatedAt) SELECT m.newId,' + Board +
+        'deletedAt,deletedBy,deleteBatchId,createdAt,modifiedAt,updatedAt,scrum_category) SELECT m.newId,' + Board +
         ',m.laneId,l.title,l.type,l.color,l.sort,l.width,l.starred,l.collapsed,l.wip_enabled,l.wip_value,l.wip_soft,l.archived,l.archivedAt,' +
-        'l.deletedAt,l.deletedBy,l.deleteBatchId,l.createdAt,l.modifiedAt,l.updatedAt FROM structural_lane_lists m JOIN lists l ON l.id=m.oldId; ';
+        'l.deletedAt,l.deletedBy,l.deleteBatchId,l.createdAt,l.modifiedAt,l.updatedAt,l.scrum_category FROM structural_lane_lists m JOIN lists l ON l.id=m.oldId; ';
+      ListStorage:=ScrumRecordTable(Db,'lists',NativeScrumContainers,ListColumn);
+      if ListStorage<>'' then
+        if IsShared(Db) then
+        begin
+          // The SQL view projects the category, so copy the full metadata from storage.
+          ListPatch:='wl_sjson(json_patch(wl_plain(json(dst.'+ListColumn+')), src.patch),json(dst.'+
+            ListColumn+'),''{"scrumRevision":"int"}'')';
+          LaneMapSql:=LaneMapSql+'UPDATE '+ListStorage+' AS dst SET '+ListColumn+
+            '=CASE WHEN typeof(dst.'+ListColumn+')=''blob'' THEN jsonb('+ListPatch+') ELSE '+ListPatch+' END '+
+            'FROM (SELECT m.newId,json_object(''scrum'',json_extract(s.'+ListColumn+',''$.scrum''),'+
+            '''scrumRevision'',json_extract(s.'+ListColumn+',''$.scrumRevision'')) AS patch FROM '+
+            'structural_lane_lists m JOIN '+ListStorage+' s ON json_extract(s.'+ListColumn+',''$._id'')=m.oldId '+
+            'WHERE json_type(s.'+ListColumn+',''$.scrum'')=''object'') src WHERE json_extract(dst.'+ListColumn+',''$._id'')=src.newId; ';
+        end
+        else LaneMapSql:=LaneMapSql+'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) SELECT ''list'',m.newId,'+
+          Board+',json_set(s.document,''$._id'',m.newId,''$.boardId'','+Board+') FROM structural_lane_lists m JOIN '+
+          NativeScrumContainers+' s ON s.id=m.oldId AND s.kind=''list'' AND s.boardId='+QuotedStr(Source)+'; ';
       LaneMoveSql := 'UPDATE swimlanes SET boardId=' + Board + ' WHERE id IN (' + LaneIds + '); ' +
         'UPDATE lists SET boardId=' + Board + ' WHERE boardId=' + QuotedStr(Source) + ' AND swimlaneId IN (' + LaneIds + '); ' +
         'UPDATE cards SET boardId=' + Board + ',listId=COALESCE((SELECT newId FROM structural_lane_lists WHERE oldId=cards.listId ' +
