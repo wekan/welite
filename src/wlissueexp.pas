@@ -307,6 +307,7 @@ begin
         if Name<>'' then Names.Add(Name);
       end;
       CopyDate(Card,Fields,'dueAt','duedate');
+      CopyDate(Card,Fields,'endAt','resolutiondate');
       CopyDate(Card,Fields,'createdAt','created');
       Tracking:=nil;
       AddTimeSeconds('timeSpentSeconds',Card.Find('spentTime'));
