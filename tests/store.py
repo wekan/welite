@@ -38,8 +38,8 @@ def run(request,db,session):
     print('PASS: native attachment bytes and Unicode filename survive deletion and History restoration')
 
     card_url=f'/api/boards/protected/lists/{lid}/cards/card?token={session}'
-    def edit(title):
-        reply=request('PUT',card_url,json.dumps({'title':title}).encode())
+    def edit(field, value):
+        reply=request('PUT',card_url,json.dumps({field:value}).encode())
         assert reply[0]==200,reply
 
     def replay(method):
@@ -48,16 +48,21 @@ def run(request,db,session):
         assert reply[0]==200,reply
         return json.loads(reply[2])['result']
 
-    def title():
+    def value(field):
         with sqlite3.connect(db) as con:
-            return con.execute("SELECT title FROM cards WHERE id='card'").fetchone()[0]
+            return con.execute("SELECT "+field+" FROM cards WHERE id='card'").fetchone()[0] or ''
 
-    previous=title()
-    edit('Native history title')
-    assert replay('undoLast')['undone'] and title()==previous
-    assert replay('redoLast')['redone'] and title()=='Native history title'
-    assert replay('undoLast')['undone'] and title()==previous
-    edit('New native history title')
-    assert not replay('redoLast')['redone'] and title()=='New native history title'
-    edit(previous)
-    print('PASS: native card title undo and redo persist, and a new edit supersedes redo')
+    for field, changed, newer in (
+        ('title', 'Native history title', 'New native history title'),
+        ('description', 'First line\nSecond line — 日本語', 'Replacement description'),
+        ('color', 'red', 'blue'),
+    ):
+        previous=value(field)
+        edit(field,changed)
+        assert replay('undoLast')['undone'] and value(field)==previous,field
+        assert replay('redoLast')['redone'] and value(field)==changed,field
+        assert replay('undoLast')['undone'] and value(field)==previous,field
+        edit(field,newer)
+        assert not replay('redoLast')['redone'] and value(field)==newer,field
+        edit(field,previous)
+    print('PASS: native card title, description and color undo/redo, with superseded redo after new edits')
