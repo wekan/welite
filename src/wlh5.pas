@@ -4779,8 +4779,99 @@ begin
   end;
 end;
 
+const ScrumSettingsDefaults='{"enabled":false,"productGoal":"","definitionOfDone":"","estimateSource":"poker",'+
+  '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
+  '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"visibility":{}}';
+
+function ScrumSettingsPanel(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId:string; out RevisionAttr:string):string;
+const Days:array[1..7] of string=('monday','tuesday','wednesday','thursday','friday','saturday','sunday');
+  DayLabels:array[1..7] of string=('Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday');
+var Rows,Members,Fields:TWLRows; Row:TWLRow; Stored,Settings:TJSONObject; V:TJSONData;
+  Tbl,Col,Key,Options,Caption,Value:string; I:Integer;
+
+  function LabelText(const Key,Fallback:string):string;
+  begin Result:=E(Words.Text(Key,Fallback)); end;
+
+  function OptionHtml(const Value,Caption:string; Selected:Boolean):string;
+  begin Result:='<option value="'+HtmlAttr(Value)+'"'+IfThen(Selected,' selected','')+'>'+E(Caption)+'</option>'; end;
+
+  function Contains(Value:TJSONData; const Wanted:string):Boolean;
+  var J:Integer;
+  begin
+    if Value is TJSONArray then
+      for J:=0 to Value.Count-1 do
+        if Value.Items[J].AsString=Wanted then Exit(True);
+    Result:=False;
+  end;
+
+  function Area(const Key,Caption:string; Short:Boolean):string;
+  begin
+    Result:='<label>'+Caption+'<textarea name="'+Key+'"'+IfThen(Short,' rows="1" maxlength="80"','')+'>'+
+      E(Settings.Get(Key,''))+'</textarea></label>';
+  end;
+
+begin
+  Result:=''; RevisionAttr:='';
+  if not BoardCanAdmin(Db,UserId,BoardId) then Exit;
+  Tbl:=ScrumRecordTable(Db,'scrumImportPending','',Col);
+  if (Tbl<>'') and (Length(Db.Query('SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+',''$._id'')='+QuotedStr(BoardId)))>0) then Exit;
+  Tbl:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',Col);
+  if (Tbl<>'') and (Length(Db.Query('SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+
+    ',''$.boardId'')='+QuotedStr(BoardId)+' AND json_type('+Col+',''$.scrumImportPending'')=''true'' LIMIT 1'))>0) then Exit;
+  Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0');
+  if Length(Rows)<>1 then Exit;
+  Stored:=ExactObject(Rows[0][0]); Settings:=ExactObject(ScrumSettingsDefaults);
+  try
+    RevisionAttr:=' data-settings-revision="'+IntToStr(Stored.Get('scrumRevision',0))+'"';
+    V:=Stored.Find('scrum');
+    if V is TJSONObject then
+      for I:=0 to V.Count-1 do
+      begin
+        Key:=TJSONObject(V).Names[I]; Settings.Delete(Key); Settings.Add(Key,V.Items[I].Clone);
+      end;
+    Members:=Db.Query('SELECT u.id,COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username) FROM board_members m '+
+      'JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+' AND m.isActive=1 ORDER BY 2,1');
+    Fields:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
+      'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.type=''number'' ORDER BY f.name,f.id');
+    Result:='<details class="scrum-settings"><summary>'+LabelText('scrum-settings','Scrum settings')+
+      '</summary><form class="js-scrum-settings"><label><input type="checkbox" name="enabled"'+
+      IfThen(Settings.Get('enabled',False),' checked','')+'>'+LabelText('scrum-enabled','Enable Scrum')+'</label>'+
+      Area('productGoal',LabelText('scrum-product-goal','Product goal'),False)+
+      Area('definitionOfDone',LabelText('scrum-definition-of-done','Definition of Done'),False);
+    for Key in ['productOwnerId','scrumMasterId','developerIds'] do
+    begin
+      if Key='productOwnerId' then Caption:=LabelText('scrum-product-owner','Product Owner')
+      else if Key='scrumMasterId' then Caption:=LabelText('scrum-master','Scrum Master')
+      else Caption:=LabelText('scrum-developers','Developers');
+      Options:='';
+      if Key<>'developerIds' then Options:=OptionHtml('','—',Settings.Get(Key,'')='');
+      for Row in Members do
+        if Key='developerIds' then Options:=Options+OptionHtml(Row[0],Row[1],Contains(Settings.Find(Key),Row[0]))
+        else Options:=Options+OptionHtml(Row[0],Row[1],Settings.Get(Key,'')=Row[0]);
+      Result:=Result+'<label>'+Caption+'<select name="'+Key+'"'+IfThen(Key='developerIds',' multiple','')+'>'+Options+'</select></label>';
+    end;
+    Options:='';
+    for I:=1 to 7 do Options:=Options+OptionHtml(IntToStr(I),Words.Text(Days[I],DayLabels[I]),Contains(Settings.Find('workingDays'),IntToStr(I)));
+    Value:=Settings.Get('estimateSource','poker');
+    Result:=Result+'<label>'+LabelText('scrum-working-days','Working days')+'<select name="workingDays" multiple required>'+Options+
+      '</select></label><label>'+LabelText('scrum-estimate-source','Estimate source')+'<select name="estimateSource">'+
+      OptionHtml('poker',Words.Text('scrum-source-poker','Planning poker estimate'),Value='poker')+
+      OptionHtml('customField',Words.Text('scrum-source-customField','Numeric custom field'),Value='customField')+'</select></label>';
+    Value:=Settings.Get('estimateCustomFieldId','');
+    Options:=OptionHtml('','—',Value='');
+    for Row in Fields do Options:=Options+OptionHtml(Row[0],Row[1],Value=Row[0]);
+    Result:=Result+'<label>'+LabelText('custom-fields','Custom fields')+'<select name="estimateCustomFieldId">'+Options+
+      '</select></label>'+Area('estimateUnit',LabelText('scrum-estimate-unit','Estimate unit'),True);
+    Value:=Settings.Get('completionPolicy','dueComplete');
+    Result:=Result+'<label>'+LabelText('scrum-completion-policy','Completion policy')+'<select name="completionPolicy">'+
+      OptionHtml('dueComplete',Words.Text('scrum-policy-dueComplete','Card marked complete'),Value='dueComplete')+
+      OptionHtml('doneLists',Words.Text('scrum-policy-doneLists','Card in a Done-category list'),Value='doneLists')+
+      '</select></label><button class="primary" type="submit">'+LabelText('save','Save')+'</button></form></details>';
+  finally Settings.Free; Stored.Free; end;
+end;
+
 function BoardSprintReport(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,SelectedSprint:string):string;
-var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesAttrs:string;
+var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesAttrs,SettingsPanel,SettingsAttr:string;
 
   function LabelAttr(const Name,Key,Fallback:string):string;
   begin
@@ -4801,9 +4892,10 @@ var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesA
 begin
   Sprints:=ScrumRecordNames(Db,BoardId,'scrumSprints','_wl_scrum_sprints');
   Found:=False;
+  SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,UserId,SettingsAttr);
   Result:='<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
-    HtmlAttr(Route+'?view=sprint-report')+'"><h2>'+E(Words.Text('board-view-sprint-report','Sprint Report'))+
-    '</h2><p class="warning js-scrum-error" role="alert" hidden></p><label>'+E(Words.Text('scrum-sprint','Sprint'))+
+    HtmlAttr(Route+'?view=sprint-report')+'"'+SettingsAttr+'><h2>'+E(Words.Text('board-view-sprint-report','Sprint Report'))+
+    '</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+SettingsPanel+'<label>'+E(Words.Text('scrum-sprint','Sprint'))+
     '<select class="js-scrum-sprint"><option value="">—</option>';
   for Sprint in Sprints do
   begin
@@ -5164,7 +5256,7 @@ end;
 
 function BoardSprints(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Slug,Route,SelectedSprint,SelectedRelease,SelectedEvent,Limit:string):string;
 var Sprints,Rows:TWLRows; Row:TWLRow; Sprint:TJSONObject;
-  Tbl,Col,Id,State,Revision,Link,Rollover,Capacity,Goal,Name:string;
+  Tbl,Col,Id,State,Revision,Link,Rollover,Capacity,Goal,Name,SettingsPanel,SettingsAttr:string;
   CanAdmin,Pending:Boolean;
 
   function LabelText(const Key,Fallback:string):string;
@@ -5232,13 +5324,14 @@ begin
     State:=Value('state'); Revision:=Value('revision');
     if (Id<>'') and (Revision='') then Revision:='0';
     Name:=Value('name'); Goal:=Value('goal');
+    SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,UserId,SettingsAttr);
     Result:='<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+HtmlAttr(Link)+
       '" data-sprint="'+HtmlAttr(Id)+'" data-confirm-close="'+HtmlAttr(Words.Text('scrum-confirm-close','Close this sprint?'))+
       '" data-confirm-cancel="'+HtmlAttr(Words.Text('scrum-confirm-cancel','Cancel this sprint?'))+
-      '"><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>';
+      '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>';
     if Pending then Result:=Result+'<p class="warning scrum-import-pending" role="alert">'+
       LabelText('scrum-import-pending','The Scrum import is incomplete.')+'</p>';
-    Result:=Result+'<label>'+LabelText('scrum-sprint','Sprint')+'<select class="js-scrum-sprint">'+JumpOption('','—');
+    Result:=Result+SettingsPanel+'<label>'+LabelText('scrum-sprint','Sprint')+'<select class="js-scrum-sprint">'+JumpOption('','—');
     for Row in Sprints do Result:=Result+JumpOption(Row[0],Row[1]);
     Result:=Result+'</select></label>';
     if Id<>'' then
@@ -5297,7 +5390,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit:string;
+  ScrumVisibility,ScrumValues,IssueBadge,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -5410,19 +5503,20 @@ begin
   if (Query<>nil) and SprintPlanning then
   begin SelectedRelease:=Query.Values['release']; SelectedEvent:=Query.Values['event']; end;
   Canvas := '';
+  if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
   if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
   else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly)
   else if SprintReport then Canvas := BoardSprintReport(Db,Words,BoardId,S.UserId,Route,SelectedSprint)
-  else if Velocity then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'">'+
+  else if Velocity then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'"'+SettingsAttr+'>'+
     '<h2>'+E(Words.Text('board-view-velocity','Velocity'))+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
     '<a class="button js-export-chart" href="#" data-chart-key="scrumVelocity">'+E(Words.Text('export','Export'))+'</a>'+
-    SprintSnapshotSummary(Db,Words,BoardId,S.UserId,'',True)+'</section>'
+    SettingsPanel+SprintSnapshotSummary(Db,Words,BoardId,S.UserId,'',True)+'</section>'
   else if ProductBacklog then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
-    HtmlAttr(Route+'?view=product-backlog')+'"><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
+    HtmlAttr(Route+'?view=product-backlog')+'"'+SettingsAttr+'><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
     '</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
-    BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
+    SettingsPanel+BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
@@ -6853,10 +6947,6 @@ begin
     ',''$._id'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$.state'')=''active''');
   for Row in Rows do CaptureScrumDaily(Db,Row[0],Row[1]);
 end;
-
-const ScrumSettingsDefaults='{"enabled":false,"productGoal":"","definitionOfDone":"","estimateSource":"poker",'+
-  '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
-  '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"visibility":{}}';
 
 function ScrumBoardData(Db:TWLDb; const UserId,BoardId:string; out Reply:TJSONObject):Integer;
 var Partial,Admin,Writable,Pending,Journal,Shared:Boolean; Rows:TWLRows; Row:TWLRow;

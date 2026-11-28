@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Edit Scrum settings from the Scrum views. Board administrators can
+  set the product goal, definition of done, working days, accountabilities,
+  estimate source and unit, and completion policy.
+
 - Create and edit releases and sprint events from Sprints. Preserve
   event times and follow-up card links, and show scope and completed
   estimates for every release a card belongs to.
