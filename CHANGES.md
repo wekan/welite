@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify read-only data browser navigation in Dillo 3.0.5 at 640×480 and
+  320×480. The browser opens the database list, board, card and text
+  attachment preview with a URL session and cookies disabled.
+
 - Verify the read-only WeKan data browser under Linux x86-64 QEMU in addition
   to native aarch64. The linked path uses guest SQLite and the CLI path uses
   the host CLI. Fix 32-bit compiler errors in the GridFS chunk and scheduled

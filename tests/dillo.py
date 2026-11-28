@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
 import select
+import shlex
 import subprocess
 import tempfile
 from threading import Thread
@@ -22,7 +23,7 @@ def run(base):
 
 
 @contextmanager
-def observe_board_requests(base):
+def observe_board_requests(base, observe=None, upstream_host=None, upstream_agent=None):
     upstream = urlsplit(base)
     exchanges = []
     links = {}
@@ -40,9 +41,12 @@ def observe_board_requests(base):
         def forward(self, data=None):
             connection = http.client.HTTPConnection(upstream.hostname, upstream.port, timeout=10)
             try:
-                connection.request(self.command, self.path, body=data, headers={
-                    name: value for name, value in self.headers.items() if name.lower() != 'host'
-                })
+                headers = {name: value for name, value in self.headers.items() if name.lower() != 'host'}
+                if upstream_host is not None:
+                    headers['Host'] = upstream_host
+                if upstream_agent is not None:
+                    headers['User-Agent'] = upstream_agent
+                connection.request(self.command, self.path, body=data, headers=headers)
                 response = connection.getresponse()
                 body = response.read()
                 route = urlsplit(self.path)
@@ -67,6 +71,8 @@ def observe_board_requests(base):
                 elif route.path == '/board/attachments' and query.get('sessionId'):
                     observed_path = '/signed-in-attachments'
                     assert Page(body).captions('/board')
+                if observe is not None:
+                    observe(self.path, self.headers, response, body)
                 if observed_path:
                     exchanges.append((observed_path, self.headers.get('Cookie'),
                                       response.getheader('Set-Cookie'), response.status,
@@ -90,6 +96,78 @@ def observe_board_requests(base):
             server.shutdown()
             thread.join()
 
+
+
+def check_data_pages(base, first_path, routes):
+    tools = Path(os.environ['WELITE_DILLO_TOOLS']).resolve()
+    for width in (640, 320):
+        observed_pages = {}
+
+        def observe(path, headers, response, body):
+            if urlsplit(path).path.startswith('/wekan'):
+                observed_pages[path] = (headers.get('Cookie'), response.getheader('Set-Cookie'), response.status, body)
+
+        with (observe_board_requests(base, observe, 'admin', 'Welite-test') as (proxy, _, _),
+              tempfile.TemporaryDirectory(prefix='wk-dillo-', dir=os.environ['TMPDIR']) as folder):
+            profile = Path(folder) / '.dillo'
+            profile.mkdir()
+            (profile / 'cookiesrc').write_text('DEFAULT DENY\n')
+            env = dict(os.environ, HOME=folder, no_proxy='127.0.0.1')
+            libraries = [tools / 'usr/lib/aarch64-linux-gnu', tools / 'lib/aarch64-linux-gnu']
+            env['LD_LIBRARY_PATH'] = os.pathsep.join(map(str, libraries)) + (
+                os.pathsep + env['LD_LIBRARY_PATH'] if env.get('LD_LIBRARY_PATH') else '')
+            read_fd, write_fd = os.pipe()
+            with (Path(folder) / 'browser.log').open('w+') as log:
+                display_args = shlex.split(os.environ.get('WELITE_XVFB_ARGS', ''))
+                display = subprocess.Popen([str(tools / 'usr/bin/Xvfb'), '-displayfd', str(write_fd),
+                                            '-screen', '0', f'{width}x480x24', '-nolisten', 'tcp', *display_args],
+                                           env=env, stdout=log, stderr=log, pass_fds=(write_fd,))
+                os.close(write_fd)
+                browser = None
+                try:
+                    with os.fdopen(read_fd) as display_number:
+                        assert select.select([display_number], [], [], 10)[0], 'Xvfb startup timed out'
+                        number = display_number.readline().strip()
+                    if not number.isdecimal():
+                        log.seek(0)
+                        raise AssertionError(log.read())
+                    env['DISPLAY'] = ':' + number
+                    browser = subprocess.Popen([str(tools / 'usr/bin/dillo'), '-f', '-g', f'{width}x480+0+0',
+                                                urljoin(proxy, first_path)], env=env, stdout=log, stderr=log)
+                    xdotool = str(tools / 'usr/bin/xdotool')
+
+                    def wait_for(path):
+                        for _ in range(100):
+                            if path in observed_pages:
+                                cookie, issued, status, body = observed_pages[path]
+                                assert cookie is None and issued is None and status == 200, (path, cookie, issued, status)
+                                assert body.startswith(b'<!DOCTYPE HTML PUBLIC'), path
+                                return body
+                            time.sleep(.1)
+                        log.seek(0)
+                        raise AssertionError(f'No Dillo request for {path}: {log.read()}')
+
+                    body = wait_for(first_path)
+                    # The HTTP fixture minted the session with its own User-Agent.
+                    for route, fields, text in routes:
+                        links = [attributes['href'] for tag, attributes, _ in Page(body).items if tag == 'a'
+                                 and urlsplit(attributes['href']).path == route
+                                 and all(parse_qs(urlsplit(attributes['href']).query).get(k) == [v]
+                                         for k, v in fields.items())]
+                        assert len(links) == 1, (route, fields, links)
+                        subprocess.run([xdotool, 'key', 'ctrl+l'], env=env, check=True)
+                        subprocess.run([xdotool, 'type', '--file', '-'], input=urljoin(proxy, links[0]), text=True,
+                                       env=env, check=True)
+                        subprocess.run([xdotool, 'key', 'Return'], env=env, check=True)
+                        body = wait_for(links[0])
+                        assert text in body, route
+                finally:
+                    if browser is not None and browser.poll() is None:
+                        browser.terminate()
+                        browser.wait(timeout=10)
+                    display.terminate()
+                    display.wait(timeout=10)
+        print(f'PASS: Dillo at {width}x480 opened WeKan data pages without cookies')
 
 
 def check_viewport(base, width, height, browser_name):

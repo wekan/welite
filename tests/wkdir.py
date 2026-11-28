@@ -561,6 +561,14 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             assert status == 200 and 'Only card in two' in raw and 'Backlog (1)' in raw, (root, raw)
         assert request('GET', '/wekan/card?' + urlencode(dict(root='0', domain='one.example', board='b1', card='c1',
                                                               sessionId=admin, lang='ar')))[0] == 200
+        if os.environ.get('WELITE_WKDIR_DILLO') == '1' and backend == 'linked':
+            from dillo import check_data_pages
+            check_data_pages(f'http://127.0.0.1:{listen}', '/wekan?' + urlencode(dict(sessionId=admin, lang='en')), [
+                ('/wekan/boards', {'root': '0', 'domain': 'one.example'}, b'Garden &lt;b&gt;'),
+                ('/wekan/board', {'board': 'b1'}, b'wekan-kanban'),
+                ('/wekan/card', {'card': 'c1'}, b'Plant &lt;seeds&gt;'),
+                ('/wekan/file', {'file': 'a1', 'view': '1'}, b'Garden notes'),
+            ])
         print('PASS: WeKan data pages over HTTP (%s SQLite)' % backend)
     finally:
         proc.terminate()
