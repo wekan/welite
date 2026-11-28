@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Zenkit JSON with stages, item hierarchy, checklists, comments
+  and selected custom fields. Chromium verifies the exported hierarchy
+  and that field selection omits deselected data.
+
 - Export Taskwarrior JSON with stable task UUIDs, dates, recurrence,
   annotations, priority and project tags, and blocker dependencies.
   Chromium checks that the export honors the selected fields.
