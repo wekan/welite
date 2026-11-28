@@ -720,6 +720,8 @@ attachment and avatar downloads against a local read-only WebDAV server.
 Set `WELITE_TEST_OBJECTS=azure` for the same cases against Azurite. The
 suite starts `azurite-blob` on loopback and seeds a temporary container
 through rclone. Set `AZURITE_BLOB` to override the executable path.
+Set `WELITE_TEST_OBJECTS=s3` to test signed downloads against the local
+read-only S3 server. This mode needs rclone with `serve s3` support.
 Without FerretDB the databases are loaded
 from `tests/wkdir/*.sql`, FerretDB-written dumps that
 `python3 tests/wkfix.py --dump` refreshes.

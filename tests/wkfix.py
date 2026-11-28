@@ -96,7 +96,7 @@ def attachment(fid, name, ext, kind, size, board, card, recorded, storage='fs', 
 
 def object_provider():
     mode = os.environ.get('WELITE_TEST_OBJECTS')
-    return {'1': 's3', 'webdav': 'webdav', 'azure': 'azure'}.get(mode, '')
+    return {'1': 's3', 's3': 's3', 'webdav': 'webdav', 'azure': 'azure'}.get(mode, '')
 
 
 def object_avatars():

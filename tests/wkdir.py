@@ -626,18 +626,30 @@ def object_fixture(tmp):
         yield {}
         return
     assert shutil.which('rclone'), 'The object fixture needs rclone'
-    objects = tmp / 'objects'
-    objects.mkdir()
+    s3 = os.environ.get('WELITE_TEST_OBJECTS') == 's3'
+    objects = tmp / 's3-root/fixtures' if s3 else tmp / 'objects'
+    objects.mkdir(parents=True)
     (objects / 'a9-original-old.txt').write_bytes(b'old')
     (objects / 'object-avatar-original-remote.png').write_bytes(wkfix.PNG)
     env = {'WELITE_WEKAN_OBJECT_REMOTES': json.dumps({'0': {'one.example': {provider: 'welitetest:'}}})}
-    if provider == 's3':
+    if provider == 's3' and not s3:
         env.update(RCLONE_CONFIG_WELITETEST_TYPE='alias', RCLONE_CONFIG_WELITETEST_REMOTE=str(objects))
         yield env
         return
 
     listen = port()
-    if provider == 'azure':
+    if s3:
+        server_env = os.environ
+        args = ['rclone', 'serve', 's3', str(objects.parent), '--read-only', '--addr', f'127.0.0.1:{listen}',
+                '--auth-key', 'fixture,local-fixture-only']
+        env.update(RCLONE_CONFIG_WELITETEST_TYPE='s3',
+                   RCLONE_CONFIG_WELITETEST_PROVIDER='Other',
+                   RCLONE_CONFIG_WELITETEST_ENDPOINT=f'http://127.0.0.1:{listen}',
+                   RCLONE_CONFIG_WELITETEST_ACCESS_KEY_ID='fixture',
+                   RCLONE_CONFIG_WELITETEST_SECRET_ACCESS_KEY='local-fixture-only',
+                   RCLONE_CONFIG_WELITETEST_FORCE_PATH_STYLE='true')
+        env['WELITE_WEKAN_OBJECT_REMOTES'] = json.dumps({'0': {'one.example': {provider: 'welitetest:fixtures'}}})
+    elif provider == 'azure':
         azurite = os.environ.get('AZURITE_BLOB', 'azurite-blob')
         account = 'devstoreaccount1'  # Azurite and rclone's built-in local emulator account.
         server_env = dict(os.environ)
@@ -683,7 +695,7 @@ def object_fixture(tmp):
                 after = subprocess.check_output(['rclone', 'lsf', remote], env=rclone_env, text=True, timeout=30)
                 assert sorted(after.splitlines()) == sorted(p.name for p in objects.iterdir())
             else:
-                assert snapshot(objects) == before, 'Object downloads changed WebDAV storage'
+                assert snapshot(objects) == before, f'Object downloads changed {provider} storage'
         finally:
             server.terminate()
             server.wait(timeout=10)

@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify S3 attachment and avatar downloads through rclone against its
+  read-only S3 server. The test uses signed requests, compares exact
+  download bytes on both SQLite backends, and checks that the bucket
+  contents are unchanged.
+
 - Verify Azure Blob attachment and avatar downloads against local Azurite
   through rclone with both SQLite backends. Compare downloaded bytes and
   verify the test container's object names and contents after the requests.
