@@ -1,12 +1,12 @@
 unit wlstore;
 {$mode objfpc}{$H+}
 interface
-uses SysUtils,Classes,HTTPDefs,wlcrypt,wlsvg;
+uses SysUtils,Classes,HTTPDefs,HTTPProtocol,wlcrypt,wlsvg;
 // Full SHA-256 IDs split into 8-character components: stable across platforms,
 // case-sensitive database IDs remain distinct on case-insensitive filesystems.
 function StoreFilePath(const FilesDir,Kind,Id:string):string;
 function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string=''):Boolean;
-procedure SendStoredStream(Response:TResponse;Stream:TStream;const Name,PreviewType:string);
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
 function RasterAttachment(const FileType:string):Boolean;
 // An SVG attachment as an image (server/lib/svgResponse.js): the whole file
 // sanitized on its way out, whatever is stored, under a policy that lets
@@ -69,7 +69,7 @@ begin
   Result:=True;
 end;
 function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType:string):Boolean;
-var Stream:TFileStream;
+var Stream:TStream;
 begin
   try Stream:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
   except on EFOpenError do Exit(False);end;
@@ -77,11 +77,14 @@ begin
   Result:=True;
 end;
 
-procedure SendStoredStream(Response:TResponse;Stream:TStream;const Name,PreviewType:string);
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
 var Header,Encoded:string;C:Char;
 begin
   Response.FreeContentStream:=True;
   Response.ContentStream:=Stream;
+  Stream:=nil;
+  // FPC 3.2 stores the numeric ContentLength as an Integer.
+  Response.SetHeader(hhContentLength,IntToStr(Response.ContentStream.Size));
   Response.Code:=200;
   Response.ContentType:='application/octet-stream';
   Header:='attachment';

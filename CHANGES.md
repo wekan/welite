@@ -6,6 +6,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Remove the signed 32-bit size limit from GridFS downloads. The download
+  helper writes the full Content-Length and transfers stream ownership
+  before sending the response. The helper sent all bytes of a sparse file
+  above 2 GiB on native Linux aarch64. GridFS end-to-end tests passed with
+  a file above 64 MiB on both SQLite backends.
+
 - Download GridFS files larger than 64 MiB. Read chunks in bounded batches and
   spool files above 8 MiB to a private temporary file before returning the
   validated download. The portable response limit is 2 GiB minus one byte.

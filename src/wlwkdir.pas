@@ -870,10 +870,9 @@ begin
   if Length(Headers) <> 1 then Exit;
   FileSize := StrToInt64Def(Headers[0][0], -1);
   ChunkSize := StrToInt64Def(Headers[0][1], -1);
-  // The HTTP response length must fit on 32-bit targets.
-  if (FileSize < 0) or (FileSize > High(LongInt)) or
-     (ChunkSize <= 0) or (ChunkSize > MaxChunkBytes) then Exit;
-  Expected := (FileSize + ChunkSize - 1) div ChunkSize;
+  if (FileSize < 0) or (ChunkSize <= 0) or (ChunkSize > MaxChunkBytes) then Exit;
+  Expected := FileSize div ChunkSize;
+  if FileSize mod ChunkSize <> 0 then Inc(Expected);
   TableName := Db.From(Bucket + '.chunks');
   if FileSize > MemoryLimit then Stream := TGridSpool.Create
   else Stream := TMemoryStream.Create;
@@ -894,7 +893,7 @@ begin
       NextChunk := 0;
       while NextChunk < Expected do
       begin
-        BatchEnd := Min(Expected, NextChunk + Batch);
+        BatchEnd := NextChunk + Min(Batch, Expected - NextChunk);
         Rows := Db.Query(ChunkQuery + ' AND ' + WKField('n') + '>=' + IntToStr(NextChunk) +
           ' AND ' + WKField('n') + '<' + IntToStr(BatchEnd) + ' ORDER BY ' + WKField('n') +
           ' LIMIT ' + IntToStr(BatchEnd - NextChunk + 1) + ';');

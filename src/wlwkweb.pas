@@ -826,7 +826,6 @@ begin
             if Param(aRequest, 'preview') <> '1' then Kind := '';
             FreeAndNil(P.Words);
             SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), Kind);
-            Grid := nil;
             Exit;
           end;
         end;
@@ -920,7 +919,6 @@ begin
       begin
         FreeAndNil(P.Words);
         SendStoredStream(aResponse, Grid, WKStr(Doc, 'name'), '');
-        Grid := nil;
         Exit;
       end;
       if Found = '' then
