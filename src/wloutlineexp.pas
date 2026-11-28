@@ -18,6 +18,7 @@ function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
 function TickTickBoard(Board:TJSONObject):string;
+function NotionBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -168,6 +169,126 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function NotionBoard(Board:TJSONObject):string;
+var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved,Lanes,People,Tags:TStringList;
+  Cards:TJSONArray; Card,Entry,Fields:TJSONObject; Values,Value:TJSONData; Cells:TStringArray;
+  I,J,FirstCustom:Integer; Name,Key,Title,Person:string;
+
+  function Lane:string;
+  begin
+    Result:=LaneNames.Values[Card.Get('swimlaneId','')];
+    if Result='' then Result:='Default';
+  end;
+
+  function DateText(const Key:string):string;
+  var At:TDateTime;
+  begin
+    if TryISO8601ToDate(Card.Get(Key,''),At,True) then Result:=FormatDateTime('mm"/"dd"/"yyyy',At)
+    else Result:='';
+  end;
+
+  function Clean(const Text:string):string;
+  begin Result:=Trim(StringReplace(Text,',',' ',[rfReplaceAll])); end;
+
+  function Joined(Target:TStrings):string;
+  var K:Integer;
+  begin
+    Result:='';
+    for K:=0 to Target.Count-1 do
+    begin
+      if K>0 then Result:=Result+', ';
+      Result:=Result+Target[K];
+    end;
+  end;
+
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
+  UserNames:=TStringList.Create; LabelNames:=TStringList.Create; FieldNames:=TStringList.Create;
+  Columns:=TStringList.Create; Reserved:=TStringList.Create; Lanes:=TStringList.Create;
+  People:=TStringList.Create; Tags:=TStringList.Create;
+  try
+    Lines.LineBreak:=#13#10;
+    ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; UserNames.CaseSensitive:=True;
+    LabelNames.CaseSensitive:=True; FieldNames.CaseSensitive:=True; People.CaseSensitive:=True;
+    Columns.CaseSensitive:=True; Lanes.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title'); IndexNames(LaneNames,Board.Arrays['swimlanes'],'title');
+    IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    for Name in ['Name','Status','Assignee','Tags','Start','Due','Description'] do
+    begin Columns.Add(Name); Reserved.Add(Name); end;
+    for Name in ['Swimlane','__proto__','constructor','prototype'] do Reserved.Add(Name);
+    Cards:=Board.Arrays['cards'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Card.Get('archived',False) and (Lanes.IndexOf(Lane)<0) then Lanes.Add(Lane);
+    end;
+    if Lanes.Count>1 then Columns.Add('Swimlane');
+    FirstCustom:=Columns.Count;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Values:=Card.Find('customFields');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
+        Value:=Entry.Find('value');
+        if (Name<>'') and (Value<>nil) and (Value.JSONType in [jtString,jtNumber,jtBoolean]) and
+          (Reserved.IndexOf(Name)<0) and (Columns.IndexOf(Name)<0) then Columns.Add(Name);
+      end;
+    end;
+    SetLength(Cells,Columns.Count);
+    for I:=0 to Columns.Count-1 do Cells[I]:=Columns[I];
+    AddCsvRow(Lines,Cells,Columns.Count);
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      People.Clear; Tags.Clear;
+      for Key in ['assignees','members'] do
+      begin
+        Values:=Card.Find(Key);
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Person:=Clean(UserNames.Values[Values.Items[J].AsString]);
+          if (Person<>'') and (People.IndexOf(Person)<0) then People.Add(Person);
+        end;
+      end;
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Name:=Clean(LabelNames.Values[Values.Items[J].AsString]);
+        if Name<>'' then Tags.Add(Name);
+      end;
+      Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
+      Cells[0]:=Title; Cells[1]:=ListNames.Values[Card.Get('listId','')];
+      Cells[2]:=Joined(People); Cells[3]:=Joined(Tags); Cells[4]:=DateText('startAt');
+      Cells[5]:=DateText('dueAt'); Cells[6]:=Card.Get('description','');
+      if Lanes.Count>1 then Cells[7]:=Lane;
+      Fields:=TJSONObject.Create;
+      try
+        Values:=Card.Find('customFields');
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
+          Value:=Entry.Find('value');
+          if (Name='') or (Fields.Find(Name)<>nil) or (Value=nil) then Continue;
+          case Value.JSONType of
+            jtBoolean:Fields.Add(Name,IfThen(Value.AsBoolean,'Yes','No'));
+            jtNumber,jtString:Fields.Add(Name,Value.AsString);
+          end;
+        end;
+        for J:=FirstCustom to Columns.Count-1 do Cells[J]:=Fields.Get(Columns[J],'');
+        AddCsvRow(Lines,Cells,Columns.Count);
+      finally Fields.Free; end;
+    end;
+    Result:=Lines.Text;
+  finally Tags.Free; People.Free; Lanes.Free; Reserved.Free; Columns.Free; FieldNames.Free; LabelNames.Free;
+    UserNames.Free; LaneNames.Free; ListNames.Free; Lines.Free;
+  end;
 end;
 
 function TickTickBoard(Board:TJSONObject):string;

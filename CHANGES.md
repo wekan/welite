@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export boards as Notion database CSV with selected custom fields.
+  Notion CSV import reads exported dates in month/day/year format. The
+  shared Chromium audit verifies dates, checkbox values and field selection.
+
 - Export TickTick backup CSV with columns, marked checklist entries,
   dates and recurrence. TickTick import also restores folder and priority
   for the CSV round trip.

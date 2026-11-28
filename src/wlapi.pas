@@ -3145,6 +3145,7 @@ begin
         'redmine': Body := RedmineBoard(Payload);
         'clickup': Body := ClickUpBoard(Payload);
         'ticktick': Body := TickTickBoard(Payload);
+        'notion': Body := NotionBoard(Payload);
         'taskwarrior': Body := TaskwarriorBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
         'leo': Body := LeoBoard(Payload);
@@ -3174,7 +3175,7 @@ begin
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
     'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
-    'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
+    'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick','notion': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
   end;
@@ -7662,6 +7663,8 @@ var Files,Inner,Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,People:TJSONArr
   Encoded,Input,Path,Base,Title,Stage,Lane,Name,Value,Part,Author,Description,PageBody,Kind,Text:string;
   Found,AllYesNo,AllNumbers:Boolean;
   Number:Double;
+  DateParts:TStringArray;
+  DateValue:TDateTime;
 
   function StripId(const Text:string):string;
   begin
@@ -7918,7 +7921,15 @@ begin
                 end;
               'creator': Card.Strings['requestedBy']:=Value;
               'dueAt','startAt','createdAt','modifiedAt':
-                if Card.Find(Kind)=nil then ImportEnglishDate(Card,Kind,Value);
+                if Card.Find(Kind)=nil then
+                begin
+                  DateParts:=Value.Split(['/']);
+                  if (Length(DateParts)=3) and TryEncodeDate(
+                    StrToIntDef(DateParts[2],0),StrToIntDef(DateParts[0],0),
+                    StrToIntDef(DateParts[1],0),DateValue) then
+                    Card.Add(Kind,FormatDateTime('yyyy-mm-dd',DateValue))
+                  else ImportEnglishDate(Card,Kind,Value);
+                end;
               else
                 begin
                   if Name='' then Continue;
