@@ -6,8 +6,39 @@ function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:str
 procedure RecordSharedAttachmentRemovals(Db:TWLDb;const Actor,BoardId,BatchId:string);
 procedure RetrySharedAttachmentHistory(Db:TWLDb;const BoardId,AttachmentId:string);
 function RestoreSharedAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string;out Name:string):Boolean;
+function NativeAttachmentRemovalSQL(const Scope,BatchId:string):string;
+function RestoreNativeAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string;out Name:string):Boolean;
 implementation
 uses SysUtils,DateUtils,wlshared,wlferr,wlchhist;
+const
+  NativeColumns='id,boardId,swimlaneId,listId,cardId,name,type,size,storageBackend,userId,createdAt';
+
+function NativeAttachmentRemovalSQL(const Scope,BatchId:string):string;
+begin
+  Result:='CREATE TABLE IF NOT EXISTS _wl_removed_attachments AS SELECT '+NativeColumns+
+    ',CAST(NULL AS TEXT) AS batchId FROM attachments WHERE 0; '+
+    'CREATE UNIQUE INDEX IF NOT EXISTS _wl_removed_attachments_id ON _wl_removed_attachments(id); '+
+    'INSERT INTO _wl_removed_attachments('+NativeColumns+',batchId) SELECT '+NativeColumns+','+
+    QuotedStr(BatchId)+' FROM attachments WHERE '+Scope+'; DELETE FROM attachments WHERE '+Scope+'; ';
+end;
+
+function RestoreNativeAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string;out Name:string):Boolean;
+var Scope:string; Rows:TWLRows;
+begin
+  Result:=False;Name:='';
+  if BatchId='' then Exit;
+  Scope:='id='+QuotedStr(AttachmentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+
+    ' AND batchId='+QuotedStr(BatchId);
+  Rows:=Db.Query('SELECT name FROM _wl_removed_attachments WHERE '+Scope+';');
+  if Length(Rows)<>1 then Exit;
+  Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM _wl_removed_attachments WHERE '+Scope+
+    ') AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
+    ' AND deletedAt IS NULL) THEN 1 ELSE json(''Attachment restore scope changed'') END; '+
+    'INSERT INTO attachments('+NativeColumns+') SELECT '+NativeColumns+' FROM _wl_removed_attachments WHERE '+
+    Scope+'; DELETE FROM _wl_removed_attachments WHERE '+Scope+'; COMMIT;');
+  if Result then Name:=Rows[0][0] else Db.Exec('ROLLBACK;');
+end;
+
 function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:string;ClearCardCover:Boolean):string;
 var Live,Registry,Files,Cards,Patch,ClearCover,Stamp:string;Rows:TWLRows;AtTime:TDateTime;
   function StoreExpression(const Physical,Expression:string):string;

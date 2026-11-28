@@ -18035,7 +18035,7 @@ end;
 
 function DeleteStoredAttachment(const T:TWLTenant;const Actor,BoardId,AttachmentId:string;
   const CardId:string):Boolean;
-var Db:TWLDb;Scope,Permission,Bindings,Sql,BatchId,Path:string;Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
+var Db:TWLDb;Scope,Permission,Bindings,Sql,BatchId:string; Rows:TWLRows;Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
 begin
   Db:=T.Db;
   Selector:=TSelectionScope.Create(Db);
@@ -18052,21 +18052,21 @@ begin
   Policy:=TFieldPolicy.Create(Db,Actor,BoardId,'');
   try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
   if CardId<>'' then Permission:='('+Permission+' OR '+AssignedWriterSql(Actor,BoardId,CardId)+')';
+  BatchId:=NewId;
   if not SharedStore(Db) then
   begin
+    Rows:=Db.Query('SELECT cardId,listId,swimlaneId,name FROM attachments WHERE '+Scope+';');
+    if Length(Rows)<>1 then Exit(False);
     Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+
       ' AND (SELECT count(*) FROM attachments WHERE '+Scope+')=1 THEN 1 ELSE json(''Attachment scope changed'') END; '+
-      'DELETE FROM attachments WHERE '+Scope+'; COMMIT;';
+      NativeAttachmentRemovalSQL(Scope,BatchId)+'COMMIT;';
     Result:=Db.Exec(Sql);
     if not Result then Db.Exec('ROLLBACK;')
     else
-    begin
-      Path:=StoreFilePath(T.FilesDir,'attachme',AttachmentId);
-      if FileExists(Path) then DeleteFile(Path);
-    end;
+      try RecordAttachmentRemoval(Db,Actor,BoardId,Rows[0][2],Rows[0][1],Rows[0][0],AttachmentId,
+        Rows[0][3],BatchId,NowIso);except end;
     Exit;
   end;
-  BatchId:=NewId;
   Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+
     ' AND (SELECT count(*) FROM attachments WHERE '+Scope+')=1 THEN 1 ELSE json(''Attachment scope changed'') END; '+
     SharedAttachmentRemovalSQL(Db,Actor,BoardId,Scope,QuotedStr(BatchId),True)+

@@ -42,6 +42,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
+- Keep single-attachment deletions recoverable in native SQLite stores.
+  Deleted attachments stay off download routes until restored through card
+  History. The native HTTP suite checks the original Unicode filename and
+  exact file bytes after restoration.
+
 - Share Chromium coverage for uploading an attachment, removing it through
   REST, and showing its filename in card History. In shared stores, restore
   the attachment from History and download its original bytes.

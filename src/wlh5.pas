@@ -2182,7 +2182,7 @@ begin
     '<li><a class="js-copy-card" href="#"><i class="fa fa-copy"></i> ' + E(Words.Text('copyCardPopup-title', 'Copy Card')) + '</a></li>' +
     IfThen(CanExport, '<li><a class="js-open-card-export" href="#"><i class="fa fa-download"></i> ' +
       E(Words.Text('export-card', 'Export card')) + '</a></li>', '') +
-    IfThen(IsShared(Db), '<li><a class="js-open-card-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
+    IfThen(S.UserId<>'', '<li><a class="js-open-card-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
       '/history?card=' + HtmlAttr(HTTPEncode(CardId)) + '" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
       E(Words.Text('history', 'History')) + '</a></li>', '') +
     '<li><a class="js-archive" href="#"><i class="fa fa-archive"></i> ' + E(Words.Text('archive', 'Archive')) + '</a></li></ul></template>' +
@@ -3169,7 +3169,7 @@ begin
       RuleMenuLink('js-open-rules-list-view', '?view=list', 'fa-list', 'r-list-view', 'List view') +
       RuleMenuLink('js-open-rules-workflow-view', '?view=workflow', 'fa-sitemap', 'r-workflow-view', 'Workflow view') +
       RuleMenuLink('js-open-rules-import-export', '?view=import', 'fa-exchange', 'rulesImportExportPopup-title', 'Import / Export'), '') +
-    IfThen((S.UserId <> '') and IsShared(Db), '<li><a class="js-open-board-history" href="/b/' +
+    IfThen(S.UserId <> '', '<li><a class="js-open-board-history" href="/b/' +
       HtmlAttr(HTTPEncode(BoardId)) + '/history" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
       E(Words.Text('history', 'History')) + '</a></li>', '') +
     IfThen(CanExport, '<li><a class="js-export-board" href="#">' + E(Words.Text('export', 'Export')) + '</a></li>', '') +
@@ -4567,7 +4567,7 @@ begin
         HtmlAttr(Lanes[i][0]) + '" data-collapsed="' + IfThen(Folded, 'true', '') + '" title="' +
         HtmlAttr(Words.Text('collapse', 'Collapse')) + '" aria-label="' + HtmlAttr(Words.Text('collapse', 'Collapse')) +
         '"><i class="fa ' + IfThen(Folded, 'fa-caret-right', 'fa-caret-down') + '"></i></a>';
-    if (S.UserId <> '') and IsShared(Db) then
+    if S.UserId <> '' then
       Header := Header + '<a class="js-open-swimlane-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/history?swimlane=' + HtmlAttr(HTTPEncode(Lanes[i][0])) + '" data-close="' + HtmlAttr(Words.Text('close', 'Close')) +
         '" aria-label="' + HtmlAttr(Words.Text('history', 'History')) + '" title="' + HtmlAttr(Words.Text('history', 'History')) +
@@ -4886,7 +4886,7 @@ begin
       '<li><a class="js-select-cards" href="#">' + E(Words.Text('list-select-cards', 'Select all cards in this list')) + '</a></li>' +
       IfThen(CanExport, '<li><a class="js-export-list" href="#">' + E(Words.Text('export-list', 'Export list')) +
         '</a></li>', '') +
-      IfThen(IsShared(Db), '<li><a class="js-open-list-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
+      IfThen(S.UserId<>'', '<li><a class="js-open-list-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/history" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
         E(Words.Text('history', 'History')) + '</a></li>', '') + '</ul></template>';
   WipPopup := '';
@@ -9357,7 +9357,7 @@ begin
             RestorePermissions(RowBoard);
           end;
           Content := Content + '<td class="history-select">';
-          if (CanRestoreCard and IsShared(T.Db) and (Row.Get('entityType','')='attachment') and
+          if (CanRestoreCard and (Row.Get('entityType','')='attachment') and
             (RowGroup='lifecycle') and (Row.Get('changeType','')='removed')) or
             (CanRestoreList and (Row.Get('entityType', '') = 'comment') and
             (RowGroup = 'comments') and

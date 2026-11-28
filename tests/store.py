@@ -16,5 +16,23 @@ def run(request,db,session):
     downloaded=request('GET','/api/attachment/download/'+identity+'?token='+session)
     assert downloaded[0]==200
     data=json.loads(downloaded[2]);assert data['fileName']==filename and base64.b64decode(data['base64Data'])==payload
-    assert request('DELETE','/api/attachment/delete/'+identity+'?token='+session)[0]==200 and not path.exists()
-    print('PASS: long attachment IDs/original Unicode names survive short-path upload, binary download and delete')
+    delete_url='/api/attachment/delete/'+identity+'?token='+session
+    download_url='/api/attachment/download/'+identity+'?token='+session
+    assert request('DELETE',delete_url)[0]==200
+    assert request('GET',download_url)[0]==404
+    assert path.read_bytes()==payload
+    with sqlite3.connect(db) as con:
+        removed=con.execute(
+            "SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+            "AND json_extract(document,'$.changeType')='removed'", (identity,)
+        ).fetchone()
+    assert removed
+    headers={'Cookie':'meteor_login_token='+session}
+    history=request('GET','/b/protected/history?card=card&ui=html5',extra_headers=headers)
+    assert history[0]==200 and filename.encode() in history[2], history
+    restored=request('POST','/_methods/changeHistory.restore',json.dumps([[removed[0]]]).encode(),
+                     extra_headers=headers)
+    assert restored[0]==200 and json.loads(restored[2])['result']['restored']==1,restored
+    downloaded=request('GET',download_url)
+    assert downloaded[0]==200 and base64.b64decode(json.loads(downloaded[2])['base64Data'])==payload
+    print('PASS: native attachment bytes and Unicode filename survive deletion and History restoration')

@@ -175,7 +175,9 @@ function FindDocs(Db: TWLDb; const Collection, Where, Order: string): TJSONArray
 var Raw, Tbl, Sql: string; R: TWLRows; i: Integer;
 begin
   Result := TJSONArray.Create;
-  if not CollectionTable(Db, Collection, Raw, Tbl) then Exit;
+  if (Collection='changeHistory') and not IsShared(Db) then
+    Tbl:='(SELECT document AS _ferretdb_sjson FROM _wl_change_history)'
+  else if not CollectionTable(Db, Collection, Raw, Tbl) then Exit;
   Sql := 'SELECT json(_ferretdb_sjson) FROM ' + Tbl + ' WHERE ' + DocField('$s.p._id.t') + '=''string''';
   if Where <> '' then Sql := Sql + ' AND (' + Where + ')';
   if Order <> '' then Sql := Sql + ' ORDER BY ' + Order;
@@ -2921,7 +2923,11 @@ begin
   BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row); Id:=Str(Row,'entityId');
   if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:restore-attachment')<>200) then Exit(-1);
   if (CardId='') or (Id='') or (Pos(#0,BoardId+CardId+Id+Str(Row,'batchId'))>0) then Exit(0);
-  if not RestoreSharedAttachment(Db,BoardId,CardId,Id,Str(Row,'batchId'),Name) then Exit(0);
+  if IsShared(Db) then
+  begin
+    if not RestoreSharedAttachment(Db,BoardId,CardId,Id,Str(Row,'batchId'),Name) then Exit(0);
+  end
+  else if not RestoreNativeAttachment(Db,BoardId,CardId,Id,Str(Row,'batchId'),Name) then Exit(0);
   Before:=TJSONObject.Create(['deleted',True,'name',Name]);
   After:=TJSONObject.Create(['deleted',False,'name',Name]);
   try
@@ -3336,7 +3342,8 @@ begin
   Answer := '';
   if (Name <> 'changeHistory.undoLast') and (Name <> 'changeHistory.redoLast') and (Name <> 'changeHistory.restore') and
     (Name <> 'changeHistory.page') then Exit(0);
-  if not IsShared(T.Db) then Exit(MethodError(501, 'not-supported', 'History needs the shared store', Answer));
+  if not IsShared(T.Db) and ((Name='changeHistory.undoLast') or (Name='changeHistory.redoLast')) then
+    Exit(MethodError(501, 'not-supported', 'History undo and redo need the shared store', Answer));
   if Name = 'changeHistory.page' then
   begin
     if (Args.Count < 1) or not (Args.Items[0] is TJSONObject) then Exit(MethodError(400, 'Match.Error', 'Match failed', Answer));
