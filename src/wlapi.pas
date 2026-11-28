@@ -13678,45 +13678,67 @@ begin
   end;
 end;
 
+procedure RemapCopiedScrum(Meta,SprintIds,ReleaseIds:TJSONObject);
+var Ids:TJSONObject; Key,Mapped:string; Value,Entry:TJSONData; Remapped:TJSONArray; I:Integer;
+begin
+  for Key in ['sprintId','releaseId','pastSprintIds','releaseIds'] do
+  begin
+    Value:=Meta.Extract(Key);
+    try
+      if (Key='sprintId') or (Key='pastSprintIds') then Ids:=SprintIds else Ids:=ReleaseIds;
+      if Value is TJSONString then
+      begin
+        Mapped:=Ids.Get(Value.AsString,'');
+        if Mapped<>'' then Meta.Add(Key,Mapped);
+      end
+      else if Value is TJSONArray then
+      begin
+        Remapped:=TJSONArray.Create;
+        Meta.Add(Key,Remapped);
+        for I:=0 to Value.Count-1 do
+        begin
+          Entry:=Value.Items[I];
+          if Entry is TJSONString then
+          begin
+            Mapped:=Ids.Get(Entry.AsString,'');
+            if Mapped<>'' then Remapped.Add(Mapped);
+          end;
+        end;
+        if (Remapped.Count=0) or ((Key='releaseIds') and (Remapped.Count=1) and
+          (Meta.Get('releaseId','')=Remapped.Strings[0])) then Meta.Delete(Key);
+      end;
+    finally Value.Free; end;
+  end;
+end;
+
 function CopyCardScrumSql(const Raw,CardId,BoardId:string; SprintIds,ReleaseIds:TJSONObject):string;
-var Meta,Ids:TJSONObject; Key,Mapped:string; Value,Entry:TJSONData; Remapped:TJSONArray; I:Integer;
+var Meta:TJSONObject;
 begin
   Result:='';
   if Raw='' then Exit;
   Meta:=ExactObject(Raw);
   try
-    for Key in ['sprintId','releaseId','pastSprintIds','releaseIds'] do
-    begin
-      Value:=Meta.Extract(Key);
-      try
-        if (Key='sprintId') or (Key='pastSprintIds') then Ids:=SprintIds else Ids:=ReleaseIds;
-        if Value is TJSONString then
-        begin
-          Mapped:=Ids.Get(Value.AsString,'');
-          if Mapped<>'' then Meta.Add(Key,Mapped);
-        end
-        else if Value is TJSONArray then
-        begin
-          Remapped:=TJSONArray.Create;
-          Meta.Add(Key,Remapped);
-          for I:=0 to Value.Count-1 do
-          begin
-            Entry:=Value.Items[I];
-            if Entry is TJSONString then
-            begin
-              Mapped:=Ids.Get(Entry.AsString,'');
-              if Mapped<>'' then Remapped.Add(Mapped);
-            end;
-          end;
-          if (Remapped.Count=0) or ((Key='releaseIds') and (Remapped.Count=1) and
-            (Meta.Get('releaseId','')=Remapped.Strings[0])) then Meta.Delete(Key);
-        end;
-      finally Value.Free; end;
-    end;
+    RemapCopiedScrum(Meta,SprintIds,ReleaseIds);
     if Meta.Count>0 then
       Result:='UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+QuotedStr(Meta.AsJSON)+
         '),''$.scrumRevision'',1) WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+'; ';
   finally Meta.Free; end;
+end;
+
+function CopySwimlaneScrumSql(Db:TWLDb; const SourceBoard,TargetBoard,SourceId,TargetId:string;
+  SprintIds,ReleaseIds:TJSONObject):string;
+var Doc:TJSONObject; Meta:TJSONData; TableName,ColumnName,Original:string;
+begin
+  Result:='';
+  Doc:=ReadScrumContainer(Db,SourceBoard,'swimlane',SourceId,TableName,ColumnName,Original);
+  if Doc=nil then Exit;
+  try
+    Meta:=Doc.Find('scrum');
+    if not (Meta is TJSONObject) then Exit;
+    RemapCopiedScrum(TJSONObject(Meta),SprintIds,ReleaseIds);
+    if Meta.Count>0 then
+      Result:=CloneScrumContainerSql(Db,'swimlane',SourceBoard,SourceId,TargetId,TargetBoard,TJSONObject(Meta));
+  finally Doc.Free; end;
 end;
 
 // POST copy board — structural deep copy: board + members + swimlanes + lists + cards, with
@@ -13783,6 +13805,7 @@ begin
           newSw := NewId; swMap.Values[Rows[i][0]] := newSw;
           Sql:=Sql+Format('INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(%s,%s,%s,%s,%s);',
             [QuotedStr(newSw), QuotedStr(NewBoard), QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso)]);
+          Sql:=Sql+CopySwimlaneScrumSql(T.Db,SrcId,NewBoard,Rows[i][0],newSw,SprintIds,ReleaseIds);
         end;
       // lists
       Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0),swimlaneId,scrum_category FROM lists WHERE boardId=%s AND deletedAt IS NULL;', [QuotedStr(SrcId)]));

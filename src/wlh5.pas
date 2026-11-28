@@ -39,7 +39,7 @@ function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
   out TableName,ColumnName,Original:string):TJSONObject;
 function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
   Doc,Metadata:TJSONObject; Revision:Int64; var Guard:string):string;
-function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string; const DestinationBoard:string=''):string;
+function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string; const DestinationBoard:string=''; Metadata:TJSONObject=nil):string;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
 procedure CaptureActiveScrumDays(Db:TWLDb);
 
@@ -6957,7 +6957,7 @@ end;
 
 const NativeScrumContainers='_wl_scrum_containers';
 
-function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId,DestinationBoard:string):string;
+function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId,DestinationBoard:string; Metadata:TJSONObject):string;
 var Tbl,Col,Patch,Source,Destination,Meta,TargetBoard:string;
 begin
   Result:='';
@@ -6971,7 +6971,9 @@ begin
       Col+',''$._id'')='+QuotedStr(OldId)+' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId)+
       ' AND json_type('+Col+',''$.scrum'')=''object''';
     Destination:='json_extract('+Col+',''$._id'')='+QuotedStr(NewId)+' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(TargetBoard);
-    Patch:='wl_sjson(json_set(wl_plain(json('+Col+')),''$.scrum'',json(('+Source+')),''$.scrumRevision'',1),'+
+    Meta:='('+Source+')';
+    if Metadata<>nil then Meta:=QuotedStr(Metadata.AsJSON);
+    Patch:='wl_sjson(json_set(wl_plain(json('+Col+')),''$.scrum'',json('+Meta+'),''$.scrumRevision'',1),'+
       'json('+Col+'),''{"scrumRevision":"int"}'')';
     Result:='UPDATE '+Tbl+' SET '+Col+'=CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+
       ' END WHERE '+Destination+' AND EXISTS('+Source+'); ';
@@ -6982,6 +6984,7 @@ begin
     QuotedStr(OldId)+' AND boardId='+QuotedStr(BoardId)+' AND scrum_category IS NOT NULL AND scrum_category<>'''')';
   if Tbl<>'' then Meta:='COALESCE((SELECT json_extract(document,''$.scrum'') FROM '+Tbl+' WHERE kind='+
     QuotedStr(Kind)+' AND id='+QuotedStr(OldId)+' AND boardId='+QuotedStr(BoardId)+'),'+Meta+')';
+  if Metadata<>nil then Meta:=QuotedStr(Metadata.AsJSON);
   if Meta='NULL' then Exit;
   Result:='CREATE TABLE IF NOT EXISTS '+NativeScrumContainers+
     '(kind TEXT NOT NULL,id TEXT NOT NULL,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document)),PRIMARY KEY(kind,id,boardId)); '+

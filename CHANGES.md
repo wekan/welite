@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Remap swimlane assignments to copied planned sprints and releases in REST
+  board copies, retaining the swimlane purpose and starting at revision 1.
 - Remap card assignments to copied planned sprints and releases in REST
   board copies. Preserve backlog rank and start the card at Scrum revision 1.
 
