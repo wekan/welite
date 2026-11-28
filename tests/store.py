@@ -66,3 +66,18 @@ def run(request,db,session):
         assert not replay('redoLast')['redone'] and value(field)==newer,field
         edit(field,previous)
     print('PASS: native card title, description and color undo/redo, with superseded redo after new edits')
+
+    for field, column, changed in (
+        ('dueAt', 'dueAt', '2027-01-02T15:04:05Z'),
+        ('dueComplete', 'dueComplete', True),
+        ('spentTime', 'spentTime', 1.25),
+        ('isOverTime', 'isOvertime', True),
+    ):
+        previous=value(column)
+        edit(field,changed)
+        recorded=value(column)
+        assert recorded!=previous,(field,recorded)
+        assert replay('undoLast')['undone'] and value(column)==previous,field
+        assert replay('redoLast')['redone'] and value(column)==recorded,field
+        assert replay('undoLast')['undone'] and value(column)==previous,field
+    print('PASS: native due date, completion, spent time and overtime undo and redo')

@@ -44,7 +44,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Enable History undo and redo for native SQLite stores. The linked
   SQLite HTTP suite checks undoing and redoing card title, description and
-  color edits and confirms that a new edit supersedes the redo.
+  color edits and confirms that a new edit supersedes the redo. It also
+  covers due dates, completion, spent time and overtime.
 
 - Keep single-attachment deletions recoverable in native SQLite stores.
   Deleted attachments stay off download routes until restored through card
