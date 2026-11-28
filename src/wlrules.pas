@@ -3364,10 +3364,10 @@ const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","pl
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date",'+
   '"completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},'+
   '"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
-var Before,After,Put,Expected,Current,Flags:TJSONObject;
+var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
-  Planning,Missing,Remove,BeforeNull,AfterNull,Closing:Boolean;
+  Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch:Boolean;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index:Integer;
@@ -3588,7 +3588,7 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
   var Part:TJSONObject; PreviousSide,NextSide:TJSONArray; I,J:Integer; Selected:Boolean;
   begin
     Result:=False;
-    if BatchId='' then Parts.Add(Row.Clone)
+    if not WholeBatch then Parts.Add(Row.Clone)
     else
     begin
       if Pos(#0,BatchId)>0 then Exit;
@@ -3662,8 +3662,8 @@ var Before,After,Put,Expected,Current,Flags:TJSONObject;
         if (OldMeta=nil) or (NewMeta=nil) or (OldKind<>'card') or (NewKind<>'card') or
           (CardId='') or (CardId<>NewId) or (Pos(#0,CardId)>0) or (Seen.IndexOf(CardId)>=0) then Exit;
         Seen.Add(CardId);
-        if (Str(OldMeta,'sprintId')<>Id) or
-          ((Str(NewMeta,'sprintId')<>'') and (Str(NewMeta,'sprintId')<>Str(After,'rolloverSprintId'))) then Exit;
+        if not CardsOnly and ((Str(OldMeta,'sprintId')<>Id) or
+          ((Str(NewMeta,'sprintId')<>'') and (Str(NewMeta,'sprintId')<>Str(After,'rolloverSprintId')))) then Exit;
         if Direction='undo' then begin Put:=OldMeta; OldMeta:=NewMeta; end else Put:=NewMeta;
         Guard:='1';
         if not RequireReferences('sprintId','pastSprintIds','scrumSprints','_wl_scrum_sprints') or
@@ -3733,6 +3733,7 @@ begin
   Result:=False; Error:='';
   BoardId:=Str(Row,'boardId');
   BatchId:=Str(Row,'batchId');
+  WholeBatch:=(BatchId<>'') and (Direction<>'restore');
   Parts:=TJSONArray.Create;
   PriorRecords:=TJSONArray.Create;
   NextRecords:=TJSONArray.Create;
@@ -3741,7 +3742,9 @@ begin
   try
   if not LoadParts then begin Error:='history-conflict'; Exit; end;
   SprintIndex:=0;
-  if PriorRecords.Count>1 then
+  if (PriorRecords.Count>1) or (BatchId<>'') or
+    ((Str(Row,'changeType')='restored') and (Str(Row,'entityId')=BoardId) and
+    (PriorRecords.Items[0] is TJSONObject) and (Str(PriorRecords.Objects[0],'type')='card')) then
   begin
     SprintIndex:=-1;
     for Index:=0 to PriorRecords.Count-1 do
@@ -3752,22 +3755,32 @@ begin
         SprintIndex:=Index;
       end;
   end;
+  CardsOnly:=(SprintIndex<0) and (Str(Row,'entityId')=BoardId) and
+    (((BatchId<>'') and not WholeBatch) or (Str(Row,'changeType')='restored'));
   Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,SprintIndex);
   After:=Metadata(NextRecords,OtherKind,OtherId,AfterNull,SprintIndex);
   Closing:=(Kind='scrum-sprint') and (Str(Before,'state')='active') and (Str(After,'state')='closed');
-  if (BatchId<>'') and (not Closing or not BatchComplete) then
+  if WholeBatch and (not Closing or not BatchComplete) then
   begin Error:='history-conflict'; Exit; end;
-  if (PriorRecords.Count>1) and not Closing then Exit;
+  if (PriorRecords.Count>1) and not (Closing or CardsOnly) then Exit;
   Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
-  if ((Before=nil) and not (Planning and BeforeNull and
+  if not CardsOnly and (((Before=nil) and not (Planning and BeforeNull and
     ((Str(Row,'changeType')='added') or (Str(Row,'changeType')='restored')))) or
     (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
-    ((Id<>Str(Row,'entityId')) and not (Closing and (BoardId=Str(Row,'entityId')))) or (Pos(#0,Id+BoardId)>0) then Exit;
-  if not (Planning or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
+    ((Id<>Str(Row,'entityId')) and not (Closing and (BoardId=Str(Row,'entityId')))) or (Pos(#0,Id+BoardId)>0)) then Exit;
+  if not (CardsOnly or Planning or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
   if Direction='undo' then begin Put:=Before; Expected:=After; end
   else begin Put:=After; Expected:=Before; end;
   Remove:=Planning and (Put=nil);
   Missing:=False;
+  if CardsOnly then
+  begin
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Guard:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
+    if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then begin Error:='not-authorized'; Exit; end;
+  end
+  else
+  begin
   if Planning then
   begin
     if Kind='scrum-sprint' then begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end
@@ -3847,6 +3860,7 @@ begin
       begin Error:='history-conflict'; Exit; end;
     finally Current.Free; end;
   end;
+  end;
 
   if IsShared(Db) then
   begin
@@ -3874,6 +3888,8 @@ begin
     if Length(Db.Query('SELECT 1 WHERE '+Condition))<>1 then begin Error:='history-conflict'; Exit; end;
     Guard:=Guard+' AND '+Condition;
   end;
+  if CardsOnly and not PrepareCloseCards then
+  begin Error:='history-conflict'; Exit; end;
   if Closing then
   begin
     if not RequireReferences('rolloverSprintId','','scrumSprints','_wl_scrum_sprints') or not PrepareCloseCards then
@@ -3901,7 +3917,8 @@ begin
       ',''$.boardId'')='+Q(BoardId)+' AND (json_type('+Key+',''$.scrumImportPending'')=''true'' OR '+
       'json_type('+Key+',''$.rolloverPending'')=''true'' OR json_array_length('+Key+',''$.rolloverPending'')>0))';
   if Planning then Key:='json('+ColumnName+')' else Key:=ColumnName;
-  if Missing then Predicate:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+
+  if CardsOnly then Predicate:=Guard
+  else if Missing then Predicate:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+
       ',''$._id'')='+Q(Id)+') AND '+Guard
   else
   begin
@@ -3912,16 +3929,16 @@ begin
   if BatchId<>'' then
   begin
     BatchScope:=BatchFilter(HistoryColumn);
-    HistoryGuard:='(SELECT count(*) FROM '+HistoryTable+' WHERE '+BatchScope+')='+IntToStr(Parts.Count);
+    if WholeBatch then HistoryGuard:='(SELECT count(*) FROM '+HistoryTable+' WHERE '+BatchScope+')='+IntToStr(Parts.Count);
   end;
   for Index:=0 to Parts.Count-1 do
     HistoryChecks:=HistoryChecks+'SELECT CASE WHEN '+PartGuard(Parts.Objects[Index])+
       ' THEN 1 ELSE json(''Scrum History part changed'') END; ';
-  if not Planning then
+  if not (Planning or CardsOnly) then
     Mutation:='json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
       ColumnName+',''$.scrumRevision''),0)+1)';
   if Remove then Mutation:='DELETE FROM '+TableName+' WHERE '+Scope+'; '
-  else if not Missing then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
+  else if not (Missing or CardsOnly) then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+
     ' THEN 1 ELSE json(''Scrum History changed'') END; '+HistoryChecks+CardChecks+Mutation+CardSql;
   if Direction<>'restore' then
@@ -3938,7 +3955,16 @@ begin
   begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
   if Direction='restore' then
   begin
-    if Planning then
+    if CardsOnly then
+    begin
+      BeforeSide:=TJSONObject.Create(['records',LiveCards.Clone]);
+      AfterSide:=TJSONObject.Create(['records',TargetCards.Clone]);
+      try
+        RecordHistoryRow(Db,UserId,BoardId,'scrum',BoardId,'scrum','restored',
+          BeforeSide,AfterSide,Str(Row,'_id'),UserId);
+      finally AfterSide.Free; BeforeSide.Free; end;
+    end
+    else if Planning then
     begin
       Current:=nil;
       if not Missing then

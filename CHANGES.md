@@ -6,7 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
-- Undo, redo and restore sprint closes that span several Scrum History
+- Restore the selected Scrum History row of a multipart sprint close.
+  Restoring a row containing card changes replays those cards. The row
+  containing the sprint restores its state.
+
+- Undo and redo sprint closes that span several Scrum History
   rows. Check the completeness and integrity of the batch before applying
   the sprint changes, card changes and undo flags in one transaction.
 
