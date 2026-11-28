@@ -425,6 +425,9 @@ begin
         else if CardId<>'' then
         begin
           Row.Delete('cardId');Row.Add('cardId',CardId);
+        end;
+        if Length(Place)<>1 then
+        begin
           if LaneId<>'' then begin Row.Delete('swimlaneId');Row.Add('swimlaneId',LaneId);end;
           if ListId<>'' then begin Row.Delete('listId');Row.Add('listId',ListId);end;
         end;
@@ -623,7 +626,7 @@ begin
 end;
 
 procedure RecordScrumMetadataHistory(Db:TWLDb; const UserId,BoardId,Kind,Id:string; Before,After:TJSONObject; const RestoredFromId:string);
-var Previous,Next:TJSONObject; CardId,Change,RestoredBy:string;
+var Previous,Next:TJSONObject; CardId,ListId,LaneId,Change,RestoredBy:string;
   function Side(Metadata:TJSONObject):TJSONObject;
   var Records:TJSONArray; RecordDoc:TJSONObject;
   begin
@@ -636,12 +639,15 @@ begin
   if (Before=nil) or (After=nil) or ((RestoredFromId='') and (CanonicalHistoryValue(Before)=CanonicalHistoryValue(After))) then Exit;
   Previous:=Side(Before); Next:=Side(After);
   try
-    CardId:='';
-    if Kind='card' then CardId:=Id;
+    CardId:=''; ListId:=''; LaneId:='';
+    if Kind='card' then CardId:=Id
+    else if Kind='list' then ListId:=Id
+    else if Kind='swimlane' then LaneId:=Id;
     try
       Change:='edited'; RestoredBy:='';
       if RestoredFromId<>'' then begin Change:='restored'; RestoredBy:=UserId; end;
-      RecordHistoryRow(Db,UserId,BoardId,'scrum',Id,'scrum',Change,Previous,Next,RestoredFromId,RestoredBy,CardId);
+      RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,'','','scrum',Id,CardId,'',False,
+        'scrum',Change,Previous,Next,RestoredFromId,RestoredBy);
     except
       // History never fails the edit it records.
     end;

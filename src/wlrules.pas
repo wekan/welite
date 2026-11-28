@@ -3641,7 +3641,8 @@ const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","pl
 var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
-  Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch:Boolean;
+  Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch,Container:Boolean;
+  ContainerRevision:Int64;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index:Integer;
@@ -4037,16 +4038,38 @@ begin
   if WholeBatch and (not Closing or not BatchComplete) then
   begin Error:='history-conflict'; Exit; end;
   if (PriorRecords.Count>1) and not (Closing or CardsOnly) then Exit;
+  Container:=(Kind='list') or (Kind='swimlane');
   Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
   if not CardsOnly and (((Before=nil) and not (Planning and BeforeNull and
     ((Str(Row,'changeType')='added') or (Str(Row,'changeType')='restored')))) or
     (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
     ((Id<>Str(Row,'entityId')) and not (Closing and (BoardId=Str(Row,'entityId')))) or (Pos(#0,Id+BoardId)>0)) then Exit;
-  if not (CardsOnly or Planning or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
+  if not (CardsOnly or Planning or Container or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
   if Direction='undo' then begin Put:=Before; Expected:=After; end
   else begin Put:=After; Expected:=Before; end;
   Remove:=Planning and (Put=nil);
   Missing:=False;
+  if Container then
+  begin
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Guard:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+    if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then begin Error:='not-authorized'; Exit; end;
+    Scope:='id='+Q(Id)+' AND boardId='+Q(BoardId);
+    if Kind='list' then Scope:=Scope+' AND deletedAt IS NULL';
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Kind+'s WHERE '+Scope+')';
+    Current:=ReadScrumContainer(Db,BoardId,Kind,Id,TableName,ColumnName,Original);
+    if Current=nil then begin Error:='history-conflict'; Exit; end;
+    try
+      Value:=Current.Find('scrum');
+      if (Direction<>'restore') and ((Value=nil) or (CanonicalHistoryValue(Value)<>CanonicalHistoryValue(Expected))) then
+      begin Error:='history-conflict'; Exit; end;
+      ContainerRevision:=Current.Get('scrumRevision',Int64(0));
+      if (ContainerRevision<0) or (ContainerRevision>=High(LongInt)) then begin Error:='history-conflict'; Exit; end;
+      Mutation:=ScrumContainerStorageSql(Db,BoardId,Kind,Id,TableName,ColumnName,Original,
+        Current,Put,ContainerRevision+1,Guard);
+    finally Current.Free; end;
+  end
+  else
   if CardsOnly then
   begin
     Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
@@ -4142,7 +4165,7 @@ begin
     HistoryColumn:='_ferretdb_sjson';
   end
   else begin HistoryTable:='_wl_change_history'; HistoryColumn:='document'; end;
-  if Kind='card' then
+  if (Kind='card') or (Kind='swimlane') then
   begin
     if not RequireReferences('sprintId','pastSprintIds','scrumSprints','_wl_scrum_sprints') or
       not RequireReferences('releaseId','releaseIds','scrumReleases','_wl_scrum_releases') then
@@ -4191,7 +4214,7 @@ begin
       ',''$.boardId'')='+Q(BoardId)+' AND (json_type('+Key+',''$.scrumImportPending'')=''true'' OR '+
       'json_type('+Key+',''$.rolloverPending'')=''true'' OR json_array_length('+Key+',''$.rolloverPending'')>0))';
   if Planning then Key:='json('+ColumnName+')' else Key:=ColumnName;
-  if CardsOnly then Predicate:=Guard
+  if CardsOnly or Container then Predicate:=Guard
   else if Missing then Predicate:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+
       ',''$._id'')='+Q(Id)+') AND '+Guard
   else
@@ -4208,11 +4231,11 @@ begin
   for Index:=0 to Parts.Count-1 do
     HistoryChecks:=HistoryChecks+'SELECT CASE WHEN '+PartGuard(Parts.Objects[Index])+
       ' THEN 1 ELSE json(''Scrum History part changed'') END; ';
-  if not (Planning or CardsOnly) then
+  if not (Planning or CardsOnly or Container) then
     Mutation:='json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
       ColumnName+',''$.scrumRevision''),0)+1)';
   if Remove then Mutation:='DELETE FROM '+TableName+' WHERE '+Scope+'; '
-  else if not (Missing or CardsOnly) then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
+  else if not (Missing or CardsOnly or Container) then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+
     ' THEN 1 ELSE json(''Scrum History changed'') END; '+HistoryChecks+CardChecks+Mutation+CardSql;
   if Direction<>'restore' then
@@ -4250,7 +4273,8 @@ begin
     end
     else
     begin
-      Current:=ExactObject(Original);
+      if Container and IsShared(Db) then Current:=ExactObject(PlainDocument(Original))
+      else Current:=ExactObject(Original);
       try
         Value:=Current.Find('scrum');
         if Value is TJSONObject then Before:=TJSONObject(Value)

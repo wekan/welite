@@ -33,6 +33,10 @@ interface
 uses
   SysUtils, Classes, HTTPDefs, fpjson, wldb, wlauth, wli18n;
 
+function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
+  out TableName,ColumnName,Original:string):TJSONObject;
+function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
+  Doc,Metadata:TJSONObject; Revision:Int64; var Guard:string):string;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
 procedure CaptureActiveScrumDays(Db:TWLDb);
 
@@ -6965,8 +6969,42 @@ begin
   if IsShared(Db) then Result:=ExactObject(PlainDocument(Original)) else Result:=ExactObject(Original);
 end;
 
+function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
+  Doc,Metadata:TJSONObject; Revision:Int64; var Guard:string):string;
+var Literal,Condition:string;
+begin
+  Doc.Delete('scrum'); Doc.Add('scrum',Metadata.Clone);
+  Doc.Delete('scrumRevision'); Doc.Add('scrumRevision',Revision);
+  if IsShared(Db) then
+  begin
+    Literal:=QuotedStr(TypedDocument(Doc.AsJSON,Original,'{"scrumRevision":"int"}'));
+    Condition:='json('+Col+')='+QuotedStr(Original)+' AND json_extract('+Col+',''$._id'')='+QuotedStr(Id);
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Condition+')';
+    Result:='UPDATE '+Tbl+' SET '+Col+'=CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+Literal+') ELSE '+Literal+
+      ' END WHERE '+Condition+'; ';
+  end
+  else
+  begin
+    Condition:='kind='+QuotedStr(Kind)+' AND id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);
+    Result:='CREATE TABLE IF NOT EXISTS '+NativeScrumContainers+
+      '(kind TEXT NOT NULL,id TEXT NOT NULL,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document)),PRIMARY KEY(kind,id,boardId)); ';
+    if Original='' then
+      Result:=Result+'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) VALUES('+QuotedStr(Kind)+','+
+        QuotedStr(Id)+','+QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); '
+    else
+    begin
+      Condition:=Condition+' AND json(document)='+QuotedStr(Original);
+      Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+NativeScrumContainers+' WHERE '+Condition+')';
+      Result:=Result+'UPDATE '+NativeScrumContainers+' SET document='+QuotedStr(Doc.AsJSON)+' WHERE '+Condition+'; ';
+    end;
+    if Kind='list' then Result:=Result+'UPDATE lists SET scrum_category='+
+      IfThen(Metadata.Get('category','')='','NULL',QuotedStr(Metadata.Get('category','')))+
+      ' WHERE id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL; ';
+  end;
+end;
+
 function UpdateScrumContainer(Db:TWLDb; const UserId,Kind:string; Args:TJSONArray; out Answer:string):Integer;
-var BoardId,Id,Scope,Guard,Tbl,Col,Original,RefTbl,RefCol,Field,RefId,Condition,Sql,Literal,Category:string;
+var BoardId,Id,Scope,Guard,Tbl,Col,Original,RefTbl,RefCol,Field,RefId,Condition,Sql,Category:string;
   Changes,Doc,Metadata,Before,Response:TJSONObject; V:TJSONData; Rows:TWLRows;
   Expected,Revision:Int64; I:Integer; Shared:Boolean; Policy:TFieldPolicy;
 
@@ -7076,32 +7114,7 @@ begin
       Exit(Fail(400,'invalid-scrum','Planning record is on another board or missing'));
 
     Inc(Revision);
-    Doc.Delete('scrum'); Doc.Add('scrum',Metadata.Clone);
-    Doc.Delete('scrumRevision'); Doc.Add('scrumRevision',Revision);
-    if Shared then
-    begin
-      Literal:=QuotedStr(TypedDocument(Doc.AsJSON,Original,'{"scrumRevision":"int"}'));
-      Condition:='json('+Col+')='+QuotedStr(Original)+' AND json_extract('+Col+',''$._id'')='+QuotedStr(Id);
-      Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Condition+')';
-      Sql:='UPDATE '+Tbl+' SET '+Col+'=CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+Literal+') ELSE '+Literal+
-        ' END WHERE '+Condition+'; ';
-    end
-    else
-    begin
-      Condition:='kind='+QuotedStr(Kind)+' AND id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);
-      Sql:='CREATE TABLE IF NOT EXISTS '+NativeScrumContainers+
-        '(kind TEXT NOT NULL,id TEXT NOT NULL,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document)),PRIMARY KEY(kind,id,boardId)); ';
-      if Original='' then
-        Sql:=Sql+'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) VALUES('+QuotedStr(Kind)+','+
-          QuotedStr(Id)+','+QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); '
-      else
-      begin
-        Condition:=Condition+' AND json(document)='+QuotedStr(Original);
-        Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+NativeScrumContainers+' WHERE '+Condition+')';
-        Sql:=Sql+'UPDATE '+NativeScrumContainers+' SET document='+QuotedStr(Doc.AsJSON)+' WHERE '+Condition+'; ';
-      end;
-      if Kind='list' then Sql:=Sql+'UPDATE lists SET scrum_category='+QuotedStr(Metadata.Get('category',''))+' WHERE '+Scope+'; ';
-    end;
+    Sql:=ScrumContainerStorageSql(Db,BoardId,Kind,Id,Tbl,Col,Original,Doc,Metadata,Revision,Guard);
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Scrum data changed'') END; '+Sql+'COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
     RecordScrumMetadataHistory(Db,UserId,BoardId,Kind,Id,Before,Metadata);

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Undo, redo and restore Scrum list and swimlane metadata. History
+  entries carry the list or swimlane ID, and replay advances the revision
+  with the metadata update in the same transaction.
+
 - Save Scrum list categories and swimlane sprint, release and purpose
   through revision-checked methods. Return these fields in Scrum board
   data and record edits in Scrum History.
