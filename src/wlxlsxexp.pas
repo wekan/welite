@@ -6,12 +6,13 @@ uses Classes, Types, fpjson;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
 procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil);
+procedure WriteBusinessmapDocument(Output:TStream; Board:TJSONObject);
 procedure WriteTeamworkDocument(Output:TStream; Board:TJSONObject);
 procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
-uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike;
+uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors;
 
 const
   MainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -1314,6 +1315,119 @@ begin
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,XmlText(Sheet));
   finally
     Labels.Free; Users.Free; Lists.Free; Children.Free; Rows.Free; Roots.Free; Seen.Free; Report.Free;
+  end;
+end;
+
+procedure WriteBusinessmapDocument(Output:TStream; Board:TJSONObject);
+var Report,Cards,Values,Header,Cells:TJSONArray;
+  Lists,Lanes,Users,Labels,Comments:TFPHashObjectList;
+  Card,Comment:TJSONObject;
+  Replies:TFPList; I,J,MaxComments,CommentCount:Integer;
+  Id,Title,Lane,Owner,CoOwners,Tags,Field,Text,Author,Sheet:string;
+  Starts,Ends:Boolean;
+
+  function Lookup(Index:TFPHashObjectList; const Key,Name:string):string;
+  var Rows:TFPList;
+  begin
+    Result:='';
+    Rows:=TFPList(Index.Find(Key));
+    if Rows<>nil then Result:=TJSONObject(Rows[0]).Get(Name,'');
+  end;
+
+  function Day(const Name:string):string;
+  var At:TDateTime;
+  begin
+    Result:='';
+    if TryISO8601ToDate(Card.Get(Name,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+  end;
+
+  function Active(Item:TJSONObject):Boolean;
+  begin
+    Result:=not Item.Get('archived',False) and (Item.Get('deletedAt','')='') and (Item.Get('linkedId','')='');
+  end;
+
+  procedure Join(var Text:string; const Value:string);
+  begin
+    if Value='' then Exit;
+    if Text<>'' then Text:=Text+', ';
+    Text:=Text+Value;
+  end;
+
+begin
+  Report:=TJSONArray.Create;
+  Lists:=GroupRows(Board,'lists','_id'); Lanes:=GroupRows(Board,'swimlanes','_id');
+  Users:=GroupRows(Board,'users','_id'); Comments:=GroupRows(Board,'comments','cardId');
+  if Board.Find('labels')<>nil then Labels:=GroupRows(Board,'labels','_id')
+  else Labels:=TFPHashObjectList.Create(True);
+  try
+    Cards:=Board.Arrays['cards'];
+    MaxComments:=0; Starts:=False; Ends:=False;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Active(Card) then Continue;
+      Starts:=Starts or (Day('startAt')<>''); Ends:=Ends or (Day('endAt')<>'');
+      Replies:=TFPList(Comments.Find(Card.Get('_id','')));
+      if Replies=nil then Continue;
+      CommentCount:=0;
+      for J:=0 to Replies.Count-1 do
+        if Trim(TJSONObject(Replies[J]).Get('text',''))<>'' then Inc(CommentCount);
+      if CommentCount>MaxComments then MaxComments:=CommentCount;
+    end;
+    Header:=TJSONArray.Create(['Title','Description','Column','Lane','Owner','Co-Owners','Color','Tags','Deadline']);
+    Report.Add(Header);
+    if Starts then Header.Add('Start Date');
+    if Ends then Header.Add('End Date');
+    for I:=1 to MaxComments do Header.Add('Comment');
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Active(Card) then Continue;
+      Id:=Card.Get('_id','');
+      Title:=Trim(Card.Get('title',''));
+      if Title='' then Title:='Untitled';
+      Lane:=Lookup(Lanes,Card.Get('swimlaneId',''),'title');
+      if Lane='Default' then Lane:='';
+      Owner:=''; CoOwners:=''; Tags:='';
+      for Field in ['assignees','members'] do
+      begin
+        Values:=Card.Get(Field,TJSONArray(nil));
+        if Values=nil then Continue;
+        for J:=0 to Values.Count-1 do
+        begin
+          Text:=Lookup(Users,Values.Strings[J],'username');
+          if Owner='' then Owner:=Text else Join(CoOwners,Text);
+        end;
+      end;
+      Values:=Card.Get('labelIds',TJSONArray(nil));
+      if Values<>nil then for J:=0 to Values.Count-1 do
+        Join(Tags,Trim(StringReplace(Lookup(Labels,Values.Strings[J],'name'),',',' ',[rfReplaceAll])));
+      if (Pos(',',Tags)=0) and (Pos(' ',Tags)>0) then Tags:=Tags+',';
+      Text:=UpperCase(ResolveColor(Card.Get('color','')));
+      Cells:=TJSONArray.Create([Title,Card.Get('description',''),Lookup(Lists,Card.Get('listId',''),'title'),
+        Lane,Owner,CoOwners,Text,Tags,Day('dueAt')]);
+      Report.Add(Cells);
+      if Starts then Cells.Add(Day('startAt'));
+      if Ends then Cells.Add(Day('endAt'));
+      Replies:=TFPList(Comments.Find(Id));
+      if Replies<>nil then for J:=0 to Replies.Count-1 do
+      begin
+        Comment:=TJSONObject(Replies[J]);
+        Text:=Trim(Comment.Get('text',''));
+        if Text='' then Continue;
+        Author:=Lookup(Users,Comment.Get('userId',''),'username');
+        if Author<>'' then Text:=Author+': '+Text;
+        Cells.Add(Text);
+      end;
+      while Cells.Count<Header.Count do Cells.Add('');
+    end;
+    Sheet:=Board.Get('title','');
+    for I:=1 to Length(Sheet) do if Sheet[I] in ['\','/','?','*','[',']',':'] then Sheet[I]:=' ';
+    Sheet:=Trim(Sheet);
+    if Sheet='' then Sheet:='Cards';
+    WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,XmlText(UTF8Encode(Copy(UTF8Decode(Sheet),1,31))));
+  finally
+    Labels.Free; Comments.Free; Users.Free; Lanes.Free; Lists.Free; Report.Free;
   end;
 end;
 

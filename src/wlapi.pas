@@ -76,7 +76,7 @@ type
   end;
 
 const
-  BoardArchiveFormats:array[0..7] of TBoardTextExportFormat=(
+  BoardArchiveFormats:array[0..8] of TBoardTextExportFormat=(
     (Key:'wekan'; Caption:'WeKan JSON'; Extension:'json'; MediaType:'application/json'),
     (Key:'csv'; Caption:'CSV (,)'; Extension:'csv'; MediaType:'text/csv'),
     (Key:'scsv'; Caption:'CSV (;)'; Extension:'csv'; MediaType:'text/csv'),
@@ -84,6 +84,7 @@ const
     (Key:'planner'; Caption:'Microsoft Planner'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'wrike'; Caption:'Wrike'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'teamwork'; Caption:'Teamwork.com'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+    (Key:'businessmap'; Caption:'Businessmap'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'vikunja'; Caption:'Vikunja'; Extension:'zip'; MediaType:'application/zip'));
   BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
@@ -3351,7 +3352,7 @@ begin
         try
           EntryStream:=nil;
           case Format of
-            'planner','wrike','teamwork':
+            'planner','wrike','teamwork','businessmap':
               begin
                 EntryStream:=TMemoryStream.Create;
                 Files.Add(EntryStream);
@@ -3359,6 +3360,7 @@ begin
                 FilterBoardExportFields(Payload,Fields,True,False,True);
                 if Format='planner' then WritePlannerDocument(EntryStream,Payload)
                 else if Format='teamwork' then WriteTeamworkDocument(EntryStream,Payload)
+                else if Format='businessmap' then WriteBusinessmapDocument(EntryStream,Payload)
                 else
                 begin
                   Workflow:=GetJSON(ExportWrikeWorkflow(T.Db,BoardId));

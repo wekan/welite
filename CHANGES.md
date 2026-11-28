@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Businessmap card workbooks from All Boards with columns, lanes,
+  colors, tags, dates, owners and selected comments.
+
 - Export Teamwork.com task workbooks from All Boards with task lists,
   nested subtasks, selected descriptions, assignees, dates and tags.
 
