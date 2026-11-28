@@ -200,6 +200,7 @@ function ToggleViewBoardStar(Db:TWLDb;const UserId,BoardId:string;out Error:stri
 // only while a hard WIP limit has not filled it (#6772, wipRestore.js), else
 // to ToList when that open list of the board has room: 409 and
 // 'restore-blocked' when its own list is full and no ToList was given.
+function SetViewSwimlaneColor(const T:TWLTenant;const UserId,BoardId,LaneId,Color:string;Clear:Boolean;out Error:string):Integer;
 function SetViewSwimlaneArchived(const T:TWLTenant;const UserId,BoardId,LaneId:string;Archive:Boolean;out Error:string):Integer;
 function RestoreViewItem(const T:TWLTenant;const UserId,BoardId,Kind,ItemId,ToList:string;out Error:string):Integer;
 // Is ListId an open list of BoardId that a hard WIP limit has not filled?
@@ -13106,6 +13107,29 @@ begin
   try
     try RecordHistoryRow(Db,UserId,BoardId,Entity,Id,'title','edited',Before,After);except end;
   finally Before.Free;After.Free;end;
+end;
+
+function SetViewSwimlaneColor(const T:TWLTenant;const UserId,BoardId,LaneId,Color:string;Clear:Boolean;out Error:string):Integer;
+var Scope, NewColor, OldColor: string; Rows:TWLRows;
+begin
+  Error:='';
+  if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
+  if (LaneId='') or (Pos(#0,LaneId)>0) then begin Error:='Swimlane not found';Exit(404);end;
+  NewColor:=Color;
+  if Clear then NewColor:=''
+  else if (ResolveColor(Color)='') or ((Color[1]='#') and (Length(Color)<>7)) or
+    ((Color[1]<>'#') and (NormalizeHex(Color)<>'')) then begin Error:='Invalid swimlane color';Exit(400);end;
+  Scope:='id='+QuotedStr(LaneId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0';
+  Rows:=T.Db.Query('SELECT COALESCE(color,'''') FROM swimlanes WHERE '+Scope+';');
+  if Length(Rows)<>1 then begin Error:='Swimlane not found';Exit(404);end;
+  OldColor:=Rows[0][0];
+  if OldColor=NewColor then Exit(200);
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE '+Scope+
+    ' AND COALESCE(color,'''')='+QuotedStr(OldColor)+') THEN 1 ELSE json(''Swimlane color changed'') END; '+
+    'UPDATE swimlanes SET color='+QuotedStr(NewColor)+' WHERE '+Scope+'; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not update swimlane color';Exit(500);end;
+  RecordContainerText(T.Db,UserId,BoardId,'swimlane',LaneId,'color',OldColor,NewColor);
+  Result:=200;
 end;
 
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);

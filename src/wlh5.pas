@@ -93,7 +93,7 @@ function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:strin
 
 implementation
 
-uses wlboard, wlthumb, Math,
+uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst,
   wlcrypt;
@@ -4440,7 +4440,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
-  Shows: TMinicardShows; Header, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
+  Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
   var Row: TWLRow; Caption: string;
   begin
@@ -4551,7 +4551,9 @@ begin
     // swimlane keeps its header and shows nothing of its lists: it is no
     // .js-swimlane, and has no id.
     Folded := (Lanes[i][0] <> RevealLane) and (S.UserId <> '') and ProfileFold(Db, S.UserId, 'collapsedSwimlanes', BoardId, Lanes[i][0]);
-    Header := '<div class="swimlane-header js-swimlane-header" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '">';
+    LaneColor := ResolveColor(Lanes[i][2]);
+    Header := '<div class="swimlane-header js-swimlane-header" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
+      IfThen(LaneColor<>'', ' style="border-inline-start: 4px solid '+HtmlAttr(LaneColor)+'"', '') + '>';
     if S.UserId <> '' then
       Header := Header + '<a class="swimlane-collapse-indicator js-collapse-swimlane swimlane-header-collapse" href="#" data-swimlane="' +
         HtmlAttr(Lanes[i][0]) + '" data-collapsed="' + IfThen(Folded, 'true', '') + '" title="' +
@@ -4566,8 +4568,9 @@ begin
       Header := Header + SelectionCheckbox(Words, 'swimlane', Lanes[i][0], Lanes[i][1]);
     Header := Header + '<span class="swimlane-header-name title">' + E(Lanes[i][1]) + '</span>';
     if CanExport or Writable then
-      Header := Header + '<a class="js-open-swimlane-menu" href="#" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
-        '" aria-label="' + HtmlAttr(Words.Text('export-swimlane', 'Export swimlane')) + '"><i class="fa fa-navicon"></i></a>';
+      Header := Header + '<a class="js-open-swimlane-menu" href="#" data-color="' + HtmlAttr(LaneColor) +
+        '" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
+        '" aria-label="' + HtmlAttr(Words.Text('swimlaneActionPopup-title', 'Swimlane actions')) + '"><i class="fa fa-navicon"></i></a>';
     if Writable then
       Header := Header + '<a class="js-open-add-swimlane-menu swimlane-header-plus-icon" href="#" data-swimlane="' +
         HtmlAttr(Lanes[i][0]) + '" title="' + HtmlAttr(Words.Text('add-swimlane', 'Add Swimlane')) + '" aria-label="' +
@@ -4835,6 +4838,12 @@ begin
       HtmlAttr(Words.Text('swimlane', 'Swimlane')) + '"><ul class="pop-over-list">' +
       IfThen(CanExport, '<li><a class="js-export-swimlane" href="#">' +
         E(Words.Text('export-swimlane', 'Export swimlane')) + '</a></li>', '') +
+      IfThen(Writable, '<li><form class="js-swimlane-color-form" method="post" action="/b/' +
+        HtmlAttr(HTTPEncode(BoardId)) + '/swimlanes/color" up-submit up-target=".board-wrapper">' +
+        '<input type="hidden" name="lane"><label>' + E(Words.Text('setSwimlaneColorPopup-title','Choose a color')) +
+        '<input type="color" name="color"></label><button type="submit">' + E(Words.Text('apply','Apply')) +
+        '</button><button type="submit" name="clear" value="1">' +
+        E(Words.Text('card-drawing-remove-color','Remove color')) + '</button></form></li>', '') +
       IfThen(Writable, '<li><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/swimlanes/archive" up-submit up-target=".board-wrapper"><input type="hidden" name="lane">' +
         '<button type="submit" class="js-close-swimlane">' +
@@ -8525,7 +8534,7 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'swimlanes') and (P[3] = 'archive')) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
@@ -8535,7 +8544,8 @@ begin
   else if (n = 3) and (P[2] = 'announcement') then Action := 'announcement'
   else if (n = 4) and (P[2] = 'archive') and (P[3] = 'restore-all-cards') then Action := 'restore-all'
   else if (n = 4) and (P[2] = 'archive') then Action := 'restore'
-  else if (n = 4) and (P[2] = 'swimlanes') then Action := 'archive-swimlane'
+  else if (n = 4) and (P[2] = 'swimlanes') then
+    Action := IfThen(P[3] = 'color', 'color-swimlane', 'archive-swimlane')
   else if (n = 3) and (P[2] = 'swimlanes') then Action := 'add-swimlane'
   else if (n = 3) and (P[2] = 'custom-fields') then Action := 'add-custom-field'
   else if (n = 3) and (P[2] = 'watch') then Action := 'watch-board'
@@ -8631,6 +8641,9 @@ begin
     begin Code := 200; AnnounceToAll; end
     else begin Code := 500; Error := 'Could not save'; end;
   end
+  else if Action = 'color-swimlane' then
+    Code:=SetViewSwimlaneColor(T,S.UserId,BoardId,Request.ContentFields.Values['lane'],
+      Request.ContentFields.Values['color'],Request.ContentFields.Values['clear']='1',Error)
   else if Action = 'archive-swimlane' then
     Code:=SetViewSwimlaneArchived(T,S.UserId,BoardId,Request.ContentFields.Values['lane'],True,Error)
   else if Action = 'restore-all' then

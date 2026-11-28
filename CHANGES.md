@@ -33,8 +33,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   earlier member and assignee sets whose users are still active, including
   empty sets that clear the assignments.
 
-- Verify displaying and restoring a recorded swimlane color in the shared
-  Chromium suite.
+- Set or clear the swimlane color from the board menu and restore it from
+  History. The header shows the current color.
 
 - Share Chromium tests for REST list and swimlane renames and list color
   changes, including scoped History display and restoration.
