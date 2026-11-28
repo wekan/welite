@@ -5715,13 +5715,13 @@ begin
 end;
 
 function JiraImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup:TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds: TJSONArray;
+var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup:TJSONObject;
+  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen:Boolean;
-  Ranked:TStringList;
-  RankId:string;
+  Ranked,Losses:TStringList;
+  RankId,SprintId:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -5735,7 +5735,7 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
     Result:='';
     if Data<>nil then Result:=Data.Get(Key,'');
   end;
-  function RankFieldId:string;
+  function PlanningFieldId(const SchemaType,DisplayName:string):string;
   var Schema,Definition:TJSONObject; K:Integer;
   begin
     Result:='';
@@ -5744,12 +5744,12 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
       for K:=0 to Schema.Count-1 do
       begin
         Definition:=Obj(Schema,Schema.Names[K]);
-        if (Str(Definition,'custom')='com.pyxis.greenhopper.jira:gh-lexo-rank') and
+        if (Str(Definition,'custom')=SchemaType) and
           ExecRegExpr('^customfield_[0-9]+$',Schema.Names[K]) then Exit(Schema.Names[K]);
       end;
     if Names<>nil then
       for K:=0 to Names.Count-1 do
-        if (Names.Items[K] is TJSONString) and SameText(Trim(Names.Items[K].AsString),'Rank') and
+        if (Names.Items[K] is TJSONString) and SameText(Trim(Names.Items[K].AsString),DisplayName) and
           ExecRegExpr('^customfield_[0-9]+$',Names.Names[K]) then Exit(Names.Names[K]);
   end;
   function RichText(Value: TJSONData; Depth: Integer): string;
@@ -5794,10 +5794,84 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
       Insert(':',DateText,Offset+3);
     ToRow.Add(TargetKey,DateText);
   end;
+  function ReadSprint(Value:TJSONData; const Path:string):string;
+  var Raw,Legacy,Sprint:TJSONObject; Parts:TStringList; Separator:TRegExpr;
+    Item,Body,RecordId,SprintName,State,Goal:string; StartBracket,Equals:Integer;
+  begin
+    Result:='';
+    Legacy:=nil;
+    try
+      if Value is TJSONObject then Raw:=TJSONObject(Value)
+      else if Value is TJSONString then
+      begin
+        Body:=Trim(Value.AsString);
+        StartBracket:=Pos('[',Body);
+        if (StartBracket=0) or (Copy(Body,Length(Body),1)<>']') then Exit;
+        Legacy:=TJSONObject.Create;
+        Parts:=TStringList.Create;
+        Separator:=TRegExpr.Create(',(?=[a-zA-Z]+=)');
+        try
+          Separator.Split(Copy(Body,StartBracket+1,Length(Body)-StartBracket-1),Parts);
+          for Item in Parts do
+          begin
+            Equals:=Pos('=',Item);
+            if Equals>1 then Legacy.Strings[Copy(Item,1,Equals-1)]:=Copy(Item,Equals+1,MaxInt);
+          end;
+        finally Separator.Free; Parts.Free; end;
+        Raw:=Legacy;
+      end
+      else Exit;
+      Value:=Raw.Find('id');
+      if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) then Exit;
+      RecordId:=Value.AsString;
+      SprintName:=Trim(Str(Raw,'name'));
+      State:=LowerCase(Str(Raw,'state'));
+      if not ExecRegExpr('^[0-9]+$',RecordId) or (SprintName='') or
+        ((State<>'future') and (State<>'active') and (State<>'closed')) then Exit;
+      if State='closed' then
+      begin
+        if SprintLookup.Find(RecordId)=nil then
+        begin
+          SprintLookup.Add(RecordId,False);
+          Losses.Add(Path+': closed Jira sprint "'+SprintName+'" skipped because no close snapshot is available');
+        end;
+        Exit;
+      end;
+      if SprintLookup.Find(RecordId)=nil then
+      begin
+        SprintLookup.Add(RecordId,True);
+        Goal:=Str(Raw,'goal');
+        if Goal='<null>' then Goal:='';
+        Sprint:=TJSONObject.Create(['recordId',RecordId,'name',SprintName,'goal',Goal]);
+        Sprints.Add(Sprint);
+        AddDate(Raw,Sprint,'startDate','plannedStart');
+        AddDate(Raw,Sprint,'endDate','plannedEnd');
+        if State='active' then Losses.Add(Path+': active Jira sprint "'+SprintName+'" imported as planned');
+      end;
+      if SprintLookup.Get(RecordId,False) then Result:=RecordId;
+    finally Legacy.Free; end;
+  end;
+
+  procedure ReadCardSprint(Card:TJSONObject; Data:TJSONData; const Path:string);
+  var K:Integer; Match,Selected:string;
+  begin
+    if (Data=nil) or (Data.JSONType=jtNull) then Exit;
+    Selected:='';
+    if Data is TJSONArray then
+      for K:=0 to Data.Count-1 do
+      begin
+        Match:=ReadSprint(Data.Items[K],Path);
+        if Match<>'' then Selected:=Match;
+      end
+    else Selected:=ReadSprint(Data,Path);
+    if Selected<>'' then Card.Add('jiraSprint',Selected);
+  end;
+
 begin
   Issues:=Source;
   Names:=Obj(Source,'names');
-  RankId:=RankFieldId;
+  RankId:=PlanningFieldId('com.pyxis.greenhopper.jira:gh-lexo-rank','Rank');
+  SprintId:=PlanningFieldId('com.pyxis.greenhopper.jira:gh-sprint','Sprint');
   if Source is TJSONObject then Issues:=TJSONObject(Source).Find('issues');
   if not (Issues is TJSONArray) then raise EConvertError.Create('Invalid Jira issue export');
   EstimateId:=''; EstimateUnit:='points'; EstimateSeen:=False;
@@ -5849,7 +5923,10 @@ begin
   try
     Board:=TJSONObject.Create; Result.Add('board',Board);
     Releases:=TJSONArray.Create; Board.Add('jiraReleases',Releases);
+    Sprints:=TJSONArray.Create; Board.Add('jiraSprints',Sprints);
     ReleaseLookup:=TJSONObject.Create;
+    SprintLookup:=TJSONObject.Create;
+    Losses:=TStringList.Create;
     Ranked:=TStringList.Create;
     try
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
@@ -5900,6 +5977,8 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      if SprintId<>'' then
+        ReadCardSprint(Card,JiraFields.Find(SprintId),'/issues/'+IntToStr(I)+'/'+SprintId);
       if RankId<>'' then
       begin
         Value:=JiraFields.Find(RankId);
@@ -6025,7 +6104,8 @@ begin
       raise EConvertError.Create('Jira estimate field is absent from the imported issues');
     if Title='' then Title:='Jira issues';
     Board.Add('title',Title);
-    finally Ranked.Free; ReleaseLookup.Free; end;
+    if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
+    finally Ranked.Free; Losses.Free; SprintLookup.Free; ReleaseLookup.Free; end;
   except Result.Free; raise; end;
 end;
 
@@ -10663,7 +10743,7 @@ procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql:string;
-  Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,TaigaSprints,JiraReleases:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
+  Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData;Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
@@ -10815,11 +10895,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           ') WHERE id='+QuotedStr(Id)+' AND boardId='+Board+'; ';
     finally Extra.Free;Selected.Free;end;
   end;
-  procedure ImportTaigaSprints;
-  var Source,DateValue:TJSONData; Entry,Doc:TJSONObject; K:Integer; Name,Id,Key,RecordId:string; At:TDateTime;
+  procedure ImportExternalSprints;
+  var Source,DateValue:TJSONData; Entry,Doc:TJSONObject; K:Integer; Name,Id,Key,RecordId,SourceId:string; At:TDateTime;
   begin
-    if SourceFormat<>'taiga' then Exit;
-    Source:=Input.Find('taigaSprints');
+    if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
+    Source:=Input.Find(SourceFormat+'Sprints');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
     if not IsShared(T.Db) then
       Sql:=Sql+'CREATE TABLE IF NOT EXISTS _wl_scrum_sprints('+
@@ -10828,14 +10908,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     begin
       Entry:=TJSONObject(Source.Items[K]);
       Name:=Text(Entry,'name');
-      if (Name='') or (TaigaSprints.Find(Name)<>nil) then Continue;
-      Id:=NewId; TaigaSprints.Add(Name,Id);
+      RecordId:=Text(Entry,'recordId');
+      SourceId:=IfThen(SourceFormat='jira',RecordId,Name);
+      if (Name='') or (SourceId='') or (ImportedSprints.Find(SourceId)<>nil) then Continue;
+      Id:=NewId; ImportedSprints.Add(SourceId,Id);
       Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'name',Name,'state','planned','revision',1,
         'incarnation',NewId,'createdBy',Actor,'updatedBy',Actor,'createdAt',DateTimeToUnix(Now,False)*1000,
         'updatedAt',DateTimeToUnix(Now,False)*1000]);
       try
-        RecordId:=Text(Entry,'recordId');
-        if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system','taiga','recordId',RecordId]));
+        if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system',SourceFormat,'recordId',RecordId]));
+        if SourceFormat='jira' then Doc.Add('goal',Text(Entry,'goal'));
         for Key in ['plannedStart','plannedEnd'] do
         begin
           DateValue:=Entry.Find(Key);
@@ -10849,6 +10931,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
+    if (SourceFormat='jira') and (TargetBoard='') then
+      Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
+        'WHERE id='+Board+'; ';
   end;
 
   procedure ImportJiraReleases;
@@ -10900,6 +10985,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         Planning:=TJSONObject.Create;
         Delta.Add('scrum',Planning);
+        Sprint:=ImportedSprints.Get(Text(Entry,'jiraSprint'),'');
+        if Sprint<>'' then Planning.Add('sprintId',Sprint);
         Field:=Entry.Find('jiraIssueType');
         if Field is TJSONString then Planning.Add('issueType',Field.AsString);
         Field:=Entry.Find('jiraBacklogRank');
@@ -10928,7 +11015,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         Field:=Entry.Find('taigaFlow');
         if Field is TJSONObject then Delta.Add('flow',Field.Clone);
-        Sprint:=TaigaSprints.Get(Text(Entry,'taigaSprint'),'');
+        Sprint:=ImportedSprints.Get(Text(Entry,'taigaSprint'),'');
         Field:=Entry.Find('taigaBacklogRank');
         if (Sprint<>'') or (Field is TJSONNumber) then
         begin
@@ -11715,7 +11802,7 @@ begin
     Exit;
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
-  TaigaSprints:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
+  ImportedSprints:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
     try
@@ -11882,7 +11969,7 @@ begin
       end;
       ImportDefinitions;
       ImportLabels;
-      ImportTaigaSprints;
+      ImportExternalSprints;
       ImportJiraReleases;
       DefaultLane:='';DefaultList:='';
       if TargetCard <> '' then
@@ -12095,7 +12182,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    ImportedMembers.Free;JiraReleases.Free;TaigaSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    ImportedMembers.Free;JiraReleases.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;

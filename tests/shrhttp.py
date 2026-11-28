@@ -607,9 +607,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
 
                 jira = dict(
                     issues=[dict(key='EST-1', fields=dict(summary='Estimate zero', customfield_10016=0,
-                        customfield_10020='0|abc:', fixVersions=[dict(id='10050', name='Release', released=True, releaseDate='2026-10-10')]))],
+                        customfield_10020='0|abc:', customfield_10022=[dict(id=7, name='Sprint', state='future')],
+                        fixVersions=[dict(id='10050', name='Release', released=True, releaseDate='2026-10-10')]))],
                     names={'customfield_10020': 'Rank'},
-                    schema={'customfield_10016': dict(type='number')},
+                    schema={'customfield_10016': dict(type='number'),
+                            'customfield_10022': dict(custom='com.pyxis.greenhopper.jira:gh-sprint')},
                     wekanScrumMapping=dict(estimateFieldId='customfield_10016', estimateUnit='hours'),
                 )
                 status, _, body = request('POST', '/api/boards/import?source=jira', jira, token)
@@ -618,6 +620,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 jira_board, = client.command({'find':'boards','filter':{'_id':jira_id}})['cursor']['firstBatch']
                 jira_card, = client.command({'find':'cards','filter':{'boardId':jira_id}})['cursor']['firstBatch']
                 assert jira_card['scrum']['backlogRank'] == 1
+                jira_sprint, = client.command({'find':'scrumSprints','filter':{'boardId':jira_id}})['cursor']['firstBatch']
+                assert jira_sprint['state'] == 'planned' and jira_sprint['provenance'] == dict(system='jira', recordId='7')
+                assert jira_card['scrum']['sprintId'] == jira_sprint['_id']
                 jira_field, = client.command({'find':'customFields','filter':{'boardIds':jira_id,'settings.jiraEstimateFieldId':'customfield_10016'}})['cursor']['firstBatch']
                 assert jira_board['scrum'] == dict(enabled=True, estimateSource='customField',
                     estimateCustomFieldId=jira_field['_id'], estimateUnit='hours')

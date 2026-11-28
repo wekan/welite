@@ -446,6 +446,21 @@ def run(request,database,administrator,member,base):
     assert status == 200, body
     ranks = {card['title']: card.get('scrum', {}).get('backlogRank') for card in json.loads(body)['cards']}
     assert ranks == {'First': 1, 'Second': 2, 'Last': 3, 'Unranked': None}
+    ranked['names']['customfield_10022'] = 'Sprint'
+    ranked['issues'][0]['fields']['customfield_10022'] = [
+        dict(id=7, name='Future sprint', state='future', startDate='2026-10-01', endDate='2026-10-09'),
+        'Sprint@ae[id=8,state=ACTIVE,name=Active, sprint,startDate=2026-10-10,endDate=2026-10-19]',
+        dict(id=9, name='Closed sprint', state='closed'),
+    ]
+    status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(ranked).encode())
+    assert status == 200, body
+    imported = json.loads(body)['_id']
+    status, _, body = request('GET', '/api/boards/' + imported + '/export/taiga?' +
+                              urlencode(dict(token=administrator, fields='scrum')))
+    assert status == 200, body
+    dump = json.loads(body)
+    assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
+    assert next(row for row in dump['user_stories'] if row['subject'] == 'Last')['milestone'] == 'Active, sprint'
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

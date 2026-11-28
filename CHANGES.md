@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Import future and active Jira sprints as planned Scrum sprints from
+  object and legacy string records. Preserve sprint IDs as provenance,
+  restore card links, and report active or closed sprints that lack snapshots.
+
 - Import Jira LexoRank as consecutive Scrum backlog positions. Use the
   schema first, fall back to the Rank field name, and preserve file order
   when Jira ranks are equal.
