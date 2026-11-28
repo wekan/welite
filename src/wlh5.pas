@@ -8479,7 +8479,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
   Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
-  Ids,ListGuards:TStringList; Item,RefMap:TJSONObject; TargetId,SkipReason:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
+  Ids,ListGuards:TStringList; Item,RefMap:TJSONObject; TargetId,SkipReason,RolloverId:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
 
   function Fail(Code:Integer; const Error,Reason:string):Integer;
   var Body:TJSONObject;
@@ -9226,6 +9226,10 @@ begin
           for I:=0 to NewSprints.Count-1 do
           begin
             Item:=NewSprints.Objects[I];
+            RolloverId:=Item.Get('rolloverSprintId','');
+            if (RolloverId<>'') and (SprintMap.Find(RolloverId)=nil) then
+              AddLoss('sprints.'+Item.Get('_id','')+'.rolloverSprintId',RolloverId,
+                ReferenceLoss(SprintActions,RolloverId));
             if not DryRun then StagePlanningRecord(Item,SprintMap.Get(Item.Get('_id',''),''))
             else
               for Key in ['startSnapshot','closeSnapshot'] do
