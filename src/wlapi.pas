@@ -3133,8 +3133,8 @@ begin
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
         (Format='opml') or (Format='leo') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
-        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup'),
-        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup'));
+        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick'),
+        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'todoist': Body := TodoistBoard(Payload);
@@ -3144,6 +3144,7 @@ begin
         'pivotal': Body := PivotalBoard(Payload);
         'redmine': Body := RedmineBoard(Payload);
         'clickup': Body := ClickUpBoard(Payload);
+        'ticktick': Body := TickTickBoard(Payload);
         'taskwarrior': Body := TaskwarriorBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
         'leo': Body := LeoBoard(Payload);
@@ -3173,7 +3174,7 @@ begin
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
     'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
-    'todoist','meistertask','linear','quire','pivotal','redmine','clickup': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
+    'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
   end;
@@ -6540,7 +6541,7 @@ end;
 
 function TickTickImport(const Source:TJSONData):TJSONObject;
 const CheckedMark: UTF8String = '▪'; UncheckedMark: UTF8String = '▫';
-var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Checks,Items:TJSONArray;
+var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Checks,Items,Definitions,Fields:TJSONArray;
   Header,I,J,Offset:Integer; Id,Title,Stage,Lane,Parent,Name,Part,Content,Description,CheckId,Due,Status:string;
   Checked:Boolean;
   function Cell(const Column:string):string;
@@ -6556,6 +6557,16 @@ var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Chec
     for C:=0 to Rows.Count-1 do if Rows.Objects[C].Get('_id','')=Id then Exit;
     Rows.Add(TJSONObject.Create(['_id',Id,Key,Value,'sort',Rows.Count]));
   end;
+  procedure AddField(const Name,Text:string);
+  var K:Integer;
+  begin
+    if Text='' then Exit;
+    K:=0;
+    while (K<Definitions.Count) and (Definitions.Objects[K].Get('_id','')<>Name) do Inc(K);
+    if K=Definitions.Count then Definitions.Add(TJSONObject.Create(['_id',Name,'name',Name,'type','text']));
+    Fields.Add(TJSONObject.Create(['_id',Name,'value',Text]));
+  end;
+
 begin
   if not (Source is TJSONString) then raise EConvertError.Create('Invalid TickTick CSV');
   Csv:=TCSVDocument.Create;
@@ -6579,6 +6590,7 @@ begin
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
       Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
+      Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
       for I:=Header+1 to Csv.RowCount-1 do
       begin
         Title:=Cell('Title'); if Title='' then Continue;
@@ -6590,6 +6602,13 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'listId',Stage,'swimlaneId',Lane,'sort',I,
           'archived',Status='2','dueComplete',Status='1']);
         Cards.Add(Card);
+        Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
+        AddField('Folder',Cell('Folder Name'));
+        case Cell('Priority') of
+          '1':AddField('Priority','Low');
+          '3':AddField('Priority','Medium');
+          '5':AddField('Priority','High');
+        end;
         Parent:=Cell('parentId'); if (Parent<>'') and (Parent<>Id) then Card.Add('parentId',Parent);
         Due:=Cell('Due Date'); Offset:=Length(Due)-4;
         if (Offset>10) and (Due[Offset] in ['+','-']) and (Pos(':',Copy(Due,Offset,MaxInt))=0) then Insert(':',Due,Offset+3);

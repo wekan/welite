@@ -999,6 +999,7 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/pivotal', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/redmine', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/clickup', rmGet, @ApiBoardTextExport);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/export/ticktick', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/taskwarrior', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/orgmode', rmGet, @ApiBoardTextExport);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/export/nullboard', rmGet, @ApiBoardTextExport);

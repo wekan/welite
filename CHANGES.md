@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export TickTick backup CSV with columns, marked checklist entries,
+  dates and recurrence. TickTick import also restores folder and priority
+  for the CSV round trip.
+
 - Export ClickUp task CSV with parent and subtask IDs, dates, selected
   custom fields and time spent. ClickUp import restores priority and time
   spent for the CSV round trip.

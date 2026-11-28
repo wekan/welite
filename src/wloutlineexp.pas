@@ -17,6 +17,7 @@ function QuireBoard(Board:TJSONObject):string;
 function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
+function TickTickBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -167,6 +168,116 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function TickTickBoard(Board:TJSONObject):string;
+var Lines,ListNames,Labels,FieldNames:TStringList;
+  Cards,Items:TJSONArray; Rows:array of TJSONObject;
+  Card,Entry,Ids:TJSONObject; Values,Value:TJSONData;
+  I,J,Count,ColumnOrder:Integer;
+  Name,Id,Title,ColumnTitle,Content,Kind,Check,Tags,Tag,State,StartAt,DueAt,Completed,AllDay,
+    RepeatRule,Priority,Folder:string;
+
+  procedure Row(const Cells:array of string);
+  var Text:string; K:Integer;
+  begin
+    Text:='';
+    for K:=0 to High(Cells) do
+    begin
+      if K>0 then Text:=Text+',';
+      Text:=Text+'"'+StringReplace(Cells[K],'"','""',[rfReplaceAll])+'"';
+    end;
+    Lines.Add(Text);
+  end;
+
+  function Stamp(const PropertyName:string):string;
+  var At:TDateTime;
+  begin
+    if not TryISO8601ToDate(Card.Get(PropertyName,''),At,True) then Exit('');
+    Result:=FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss',At)+'+0000';
+  end;
+
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; Labels:=TStringList.Create; FieldNames:=TStringList.Create;
+  Ids:=TJSONObject.Create;
+  try
+    Lines.LineBreak:=#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; FieldNames.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Name:=Board.Get('title',''); if Name='' then Name:='WeKan board';
+    Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems'];
+    SetLength(Rows,Cards.Count); Count:=0;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Rows[Count]:=Card; Inc(Count);
+      Ids.Add(Card.Get('_id',''),IntToStr(Count));
+    end;
+    Row(['Date: '+FormatDateTime('yyyy-mm-dd',LocalTimeToUniversal(Now))+'+0000']);
+    Row(['Version: 7.2']); Row(['Status: '+#10+'0 Normal'+#10+'1 Completed'+#10+'2 Archived']);
+    Row(['Folder Name','List Name','Title','Kind','Tags','Content','Is Check list','Start Date','Due Date','Reminder',
+      'Repeat','Priority','Status','Created Time','Completed Time','Order','Timezone','Is All Day','Is Floating',
+      'Column Name','Column Order','View Mode','taskId','parentId','projectKind']);
+    for I:=0 to Count-1 do
+    begin
+      Card:=Rows[I]; Id:=Card.Get('_id','');
+      Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
+      ColumnOrder:=ListNames.IndexOfName(Card.Get('listId',''));
+      ColumnTitle:=ListNames.Values[Card.Get('listId','')];
+      if ColumnOrder<0 then ColumnOrder:=0;
+      if ColumnTitle='' then ColumnTitle:='Tasks';
+      Content:=Card.Get('description',''); Kind:='TEXT'; Check:='N';
+      for J:=0 to Items.Count-1 do
+      begin
+        Entry:=Items.Objects[J];
+        if Entry.Get('cardId','')<>Id then Continue;
+        if Content<>'' then Content:=Content+#10;
+        Content:=Content+IfThen(Entry.Get('isFinished',False),'▪','▫')+Entry.Get('title','');
+        Kind:='CHECKLIST'; Check:='Y';
+      end;
+      StartAt:=Stamp('startAt'); DueAt:=Stamp('dueAt'); Completed:=Stamp('endAt');
+      AllDay:='';
+      if (StartAt<>'') or (DueAt<>'') then AllDay:=IfThen(
+        ((StartAt='') or (Copy(StartAt,12,8)='00:00:00')) and ((DueAt='') or (Copy(DueAt,12,8)='00:00:00')),'true','false');
+      State:=IfThen(Completed='','0','1'); Tags:='';
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Tag:=Trim(StringReplace(Labels.Values[Values.Items[J].AsString],',',' ',[rfReplaceAll]));
+        if Tag='' then Continue;
+        if Tag='won''t do' then State:='-1'
+        else
+        begin
+          if Tags<>'' then Tags:=Tags+', ';
+          Tags:=Tags+Tag;
+        end;
+      end;
+      Priority:='0'; Folder:='';
+      Values:=Card.Find('customFields');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Entry:=TJSONArray(Values).Objects[J]; Value:=Entry.Find('value');
+        if not (Value is TJSONString) then Continue;
+        case FieldNames.Values[Entry.Get('_id','')] of
+          'Folder':Folder:=Value.AsString;
+          'Priority':case Value.AsString of 'Low':Priority:='1'; 'Medium':Priority:='3'; 'High':Priority:='5'; end;
+        end;
+      end;
+      RepeatRule:='';
+      if Completed='' then
+        case Card.Get('recurrenceInterval','') of
+          'daily':RepeatRule:='RRULE:FREQ=DAILY;INTERVAL=1';
+          'weekly':RepeatRule:='RRULE:FREQ=WEEKLY;INTERVAL=1';
+          'monthly':RepeatRule:='RRULE:FREQ=MONTHLY;INTERVAL=1';
+        end;
+      Row([Folder,Name,Title,Kind,Tags,Content,Check,StartAt,DueAt,'',RepeatRule,Priority,State,Stamp('createdAt'),
+        Completed,IntToStr(Int64(I)*1099511627776),'UTC',AllDay,'false',ColumnTitle,IntToStr(ColumnOrder),'kanban',
+        Ids.Get(Id,''),Ids.Get(Card.Get('parentId',''),''),'TASK']);
+    end;
+    Result:=Lines.Text;
+  finally Ids.Free; FieldNames.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function ClickUpBoard(Board:TJSONObject):string;
