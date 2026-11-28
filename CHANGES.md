@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Share Chromium coverage with Weddy for restoring an unarchived card state
+  from History, clearing its archive timestamp and recording the restore.
+
 - Share Chromium coverage with Weddy for Jira imports that preserve comment
   attribution, completed checklist items, card custom fields and labels for
   fix versions without IDs. The two default audit lists now select the same

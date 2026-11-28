@@ -270,7 +270,7 @@ Next, after this goal:
   WebP, Netpbm, uncompressed 24-bit TGA and Linux TIFF decoder support,
   Also left are additional History field restore types and row summaries beyond
   card labels and active members, card, list and swimlane colors, card dates,
-  completion and time tracking,
+  completion and time tracking, card archive restoration,
   checklist visibility and item completion, and list WIP limit summaries.
   An assigned-only member: the attachment API, the file routes, the
   document search, History and the board follow WeKan's rules for them.
