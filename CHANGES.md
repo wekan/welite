@@ -7,7 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## HTML5 mobile board navigation
 
 - Apply stored checklist visibility settings in HTML5 card details. Hidden
-  items still count toward completion progress.
+  items still count toward completion progress. Board minicards also
+  honor both settings when they display a checklist.
 
 - Edit both checklist visibility settings from HTML5 card details and
   record their changes in card History. Shared Chromium coverage checks

@@ -3569,7 +3569,8 @@ begin
   ChecklistId := '';
   Folded := False;
   Rows := Db.Query('SELECT c.id,c.title,i.id,i.title,i.isFinished FROM checklists c LEFT JOIN checklist_items i ' +
-    'ON i.checklistId=c.id AND i.cardId=c.cardId WHERE c.cardId=' + QuotedStr(CardId) +
+    'ON i.checklistId=c.id AND i.cardId=c.cardId AND COALESCE(c.hideAllChecklistItems,0)=0 ' +
+    'AND (COALESCE(c.hideCheckedChecklistItems,0)=0 OR COALESCE(i.isFinished,0)=0) WHERE c.cardId=' + QuotedStr(CardId) +
     ' AND (c.boardId IS NULL OR c.boardId=' + QuotedStr(BoardId) + ') AND c.showChecklistAtMinicard=1 ORDER BY c.sort,c.id,i.sort,i.id;');
   for Row in Rows do
   begin
