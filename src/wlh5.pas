@@ -2862,6 +2862,7 @@ begin
     '/export/markdown?fields=">Markdown (.md)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/leo?fields=">Leo (.leo)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/opml?fields=">OPML (.opml)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/taskwarrior?fields=">Taskwarrior (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/todotxt?fields=">todo.txt (.txt)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/orgmode?fields=">Org mode (.org)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/nullboard?fields=">Nullboard (.nbx)</a></li><li><a class="js-export-fields" download href="' + Base +

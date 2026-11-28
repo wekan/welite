@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Taskwarrior JSON with stable task UUIDs, dates, recurrence,
+  annotations, priority and project tags, and blocker dependencies.
+  Chromium checks that the export honors the selected fields.
+
 - Reimport GitHub-style issue exports with their creation dates. Asana
   import preserves time spent and accepts sections identified by name.
 

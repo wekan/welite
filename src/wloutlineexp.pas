@@ -9,6 +9,7 @@ uses fpjson;
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
 function LeoBoard(Board:TJSONObject):string;
+function TaskwarriorBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -140,6 +141,148 @@ begin
     Row := Rows.Objects[Index];
     if not Row.Get('archived', False) then
       Output.Values[Row.Get('_id', '')] := Row.Get(NameKey, '');
+  end;
+end;
+
+function TaskwarriorUUID(const CardId:string):string;
+const VariantBits='89ab';
+var Code:UnicodeString; Hex:string; RoundIndex,I:Integer; Hash:Cardinal;
+begin
+  Code:=UTF8Decode(CardId); Hex:='';
+  for RoundIndex:=0 to 3 do
+  begin
+    Hash:=$811c9dc5 xor Cardinal(RoundIndex);
+    for I:=1 to Length(Code) do
+      Hash:=Cardinal(((QWord(Hash) xor Ord(Code[I]))*$01000193) and $ffffffff);
+    Hex:=Hex+LowerCase(IntToHex(Hash,8));
+  end;
+  Hex[13]:='4';
+  Hex[17]:=VariantBits[(StrToInt('$'+Hex[17]) mod 4)+1];
+  Result:=Copy(Hex,1,8)+'-'+Copy(Hex,9,4)+'-'+Copy(Hex,13,4)+'-'+Copy(Hex,17,4)+'-'+Copy(Hex,21,12);
+end;
+
+function TaskwarriorBoard(Board:TJSONObject):string;
+var ListNames,LabelNames,People:TStringList;
+  Offsets,Card,Task,Item,Annotation:TJSONObject;
+  Cards,Tasks,Comments,Tags,Annotations,Dependencies:TJSONArray;
+  Values:TJSONData; Spaces,ClosedList:TRegExpr;
+  I,J,Offset:Integer; Id,Title,ListTitle,Name,Key,Text,DateValue:string; Done:Boolean;
+
+  function CompactDate(const Value:string):string;
+  var At:TDateTime;
+  begin
+    if TryISO8601ToDate(Value,At,True) then Result:=FormatDateTime('yyyymmdd"T"hhnnss"Z"',At)
+    else Result:='';
+  end;
+
+  procedure AddDate(const FromKey,ToKey:string);
+  var DateText:string;
+  begin
+    DateText:=CompactDate(Card.Get(FromKey,''));
+    if DateText<>'' then Task.Add(ToKey,DateText);
+  end;
+
+  procedure AddWait(const Waiting,Blocking:string);
+  var Row:TJSONObject; Depends:TJSONArray; K:Integer; TargetUuid:string;
+  begin
+    K:=Offsets.Get(Waiting,-1);
+    if (K<0) or (Waiting=Blocking) or (Offsets.Find(Blocking)=nil) then Exit;
+    Row:=Tasks.Objects[K];
+    TargetUuid:=Tasks.Objects[Offsets.Get(Blocking,-1)].Get('uuid','');
+    Depends:=Row.Get('depends',TJSONArray(nil));
+    if Depends=nil then
+    begin
+      Depends:=TJSONArray.Create;
+      Row.Add('depends',Depends);
+    end;
+    for K:=0 to Depends.Count-1 do if Depends.Strings[K]=TargetUuid then Exit;
+    Depends.Add(TargetUuid);
+  end;
+
+begin
+  ListNames:=TStringList.Create; LabelNames:=TStringList.Create; People:=TStringList.Create;
+  Offsets:=TJSONObject.Create; Tasks:=TJSONArray.Create;
+  Spaces:=TRegExpr.Create('(?:'+WhiteSpace+')+');
+  ClosedList:=TRegExpr.Create(TerminalList);
+  try
+    ListNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True; People.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(People,Board.Arrays['users'],'username');
+    Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
+      if Card.Get('archived',False) then Continue;
+      Offset:=ListNames.IndexOfName(Card.Get('listId',''));
+      if Offset<0 then Continue;
+      ListTitle:=ListNames.ValueFromIndex[Offset];
+      Title:=Trim(Spaces.Replace(Card.Get('title',''),' '));
+      Done:=ClosedList.Exec(ListTitle);
+      Task:=TJSONObject.Create(['uuid',TaskwarriorUUID(Id),'status',IfThen(Done,'completed','pending'),
+        'description',IfThen(Title='','Untitled',Title)]);
+      Offsets.Add(Id,Tasks.Count);
+      Tasks.Add(Task);
+      AddDate('createdAt','entry');
+      if Done then AddDate('endAt','end');
+      AddDate('dueAt','due'); AddDate('startAt','scheduled');
+      Tags:=TJSONArray.Create;
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Name:=LabelNames.Values[Values.Items[J].AsString];
+        if (Length(Name)=10) and AnsiStartsStr('priority:',Name) and (Name[10] in ['H','M','L']) then
+        begin
+          if Task.Find('priority')=nil then Task.Add('priority',Copy(Name,10,1));
+        end else if (Length(Name)>8) and AnsiStartsStr('project:',Name) then
+        begin
+          if Task.Find('project')=nil then Task.Add('project',Copy(Name,9,MaxInt));
+        end else
+        begin
+          Name:=Spaces.Replace(Trim(Name),'_');
+          if Name<>'' then Tags.Add(Name);
+        end;
+      end;
+      if Tags.Count>0 then Task.Add('tags',Tags) else Tags.Free;
+      Text:=Card.Get('recurrenceInterval','');
+      if not Done and ((Text='daily') or (Text='weekly') or (Text='monthly')) then Task.Add('recur',Text);
+      Annotations:=TJSONArray.Create;
+      for J:=0 to Comments.Count-1 do
+      begin
+        Item:=Comments.Objects[J];
+        if Item.Get('cardId','')<>Id then Continue;
+        Text:=Item.Get('text','');
+        if Trim(Spaces.Replace(Text,' '))='' then Continue;
+        Name:=People.Values[Item.Get('userId','')];
+        if Name<>'' then Text:=Name+': '+Text;
+        Annotation:=TJSONObject.Create(['description',Text]);
+        DateValue:=CompactDate(Item.Get('createdAt',''));
+        if DateValue<>'' then Annotation.Add('entry',DateValue);
+        Annotations.Add(Annotation);
+      end;
+      if Annotations.Count>0 then Task.Add('annotations',Annotations) else Annotations.Free;
+      if ListTitle<>'' then Task.Add('wekanlist',ListTitle);
+      Text:=Card.Get('description','');
+      if Text<>'' then Task.Add('wekandescription',Text);
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
+      if Offsets.Find(Id)=nil then Continue;
+      Dependencies:=Card.Get('cardDependencies',TJSONArray(nil));
+      if Dependencies=nil then Continue;
+      for J:=0 to Dependencies.Count-1 do
+      begin
+        Item:=Dependencies.Objects[J]; Key:=Item.Get('cardId','');
+        case Item.Get('type','') of
+          'blocks': AddWait(Key,Id);
+          'is-blocked-by': AddWait(Id,Key);
+        end;
+      end;
+    end;
+    Result:=Tasks.FormatJSON([],2)+#10;
+  finally
+    Tasks.Free; Offsets.Free; ClosedList.Free; Spaces.Free; People.Free; LabelNames.Free; ListNames.Free;
   end;
 end;
 

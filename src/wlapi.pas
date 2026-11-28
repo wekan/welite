@@ -3132,11 +3132,12 @@ begin
       CreatedAt := Payload.Get('createdAt', '');
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
-        (Format='opml') or (Format='leo') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
+        (Format='opml') or (Format='leo') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
         (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana'),
         (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana'), Format='asana');
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
+        'taskwarrior': Body := TaskwarriorBoard(Payload);
         'orgmode': Body := OrgModeBoard(Payload);
         'leo': Body := LeoBoard(Payload);
         'nullboard': Body := NullboardExport(Payload, CreatedAt);
@@ -3162,7 +3163,7 @@ begin
     'opml': begin aResponse.ContentType := 'text/x-opml'; Extension := 'opml'; end;
     'leo': begin aResponse.ContentType := 'application/xml'; Extension := 'leo'; end;
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
-    'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
+    'kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
     'todotxt': begin aResponse.ContentType := 'text/plain'; Extension := 'txt'; end;
     else begin aResponse.ContentType := 'text/markdown'; Extension := 'md'; end;
@@ -3755,7 +3756,7 @@ begin
     RemoveCardFields('people', ['members','assignees','requesters','assigners','requestedBy','assignedBy']);
     if FilterCreationDate then RemoveCardFields('dates', ['createdAt']);
     RemoveCardFields('dates', ['modifiedAt','dateLastActivity','receivedAt','startAt','dueAt','endAt',
-      'dueComplete','spentTime','isOvertime','isOverTime']);
+      'dueComplete','spentTime','isOvertime','isOverTime','recurrenceInterval']);
     RemoveCardFields('voting', ['vote']);
     RemoveCardFields('poker', ['poker']);
     RemoveCardFields('stickers', ['stickers']);
