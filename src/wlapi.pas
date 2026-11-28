@@ -3310,6 +3310,16 @@ var T:TWLTenant; Session:TWLSession;
     Archive.Entries.AddFileEntry(FileStream,FileName);
   end;
 
+  procedure AddSkipped(const Title,BoardId,Reason:string);
+  var Clean:UnicodeString; Index:Integer;
+  begin
+    Clean:=UTF8Decode(Title);
+    for Index:=1 to Length(Clean) do
+      if (Ord(Clean[Index])<$20) or ((Ord(Clean[Index])>=$7F) and (Ord(Clean[Index])<=$9F)) or
+        (Ord(Clean[Index])=$2028) or (Ord(Clean[Index])=$2029) then Clean[Index]:=' ';
+    Skipped:=Skipped+UTF8Encode(Trim(Clean))+' ('+BoardId+'): '+Reason+#10;
+  end;
+
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if SharedSettingOn(T.Db,'disableAllExport') or SharedSettingOn(T.Db,'anonymizeExportUsers') then
@@ -3372,7 +3382,7 @@ begin
           Payload:=ReadRestBoardExport(T,UserId,BoardId,IncludeFiles and (Fields=''),False,Format='excel');
         if Payload=nil then
         begin
-          Skipped:=Skipped+Row[1]+' ('+BoardId+'): Board export forbidden'+#10;
+          AddSkipped(Row[1],BoardId,'Board export forbidden');
           Continue;
         end;
         if Format='excel' then
@@ -3426,7 +3436,7 @@ begin
           end;
         finally Payload.Free; end;
       except
-        Skipped:=Skipped+Row[1]+' ('+BoardId+'): Could not export board'+#10;
+        AddSkipped(Row[1],BoardId,'Could not export board');
         Continue;
       end;
       Base:=NamePattern.Replace(Row[1],'-');

@@ -632,3 +632,5 @@ import-export-format-audit.e2e.js: GitLab export maps selected board planning to
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies
 leo-outline-import.e2e.js: a Leo outline imports lists, cards, bodies and checklists (en)
 leo-outline-import.e2e.js: text that is not a Leo outline is refused without creating a board
+
+weddy-specs/17-export-tools.e2e.js: All-board export reports a skipped multiline board title on one line

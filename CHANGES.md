@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Keep skipped board titles on one line in all-board ZIP export reports.
+
 - Apply the 1,000-board limit to the first distinct valid IDs in an
   explicit all-board export selection. Chromium checks the boundary.
 
