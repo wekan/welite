@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Show the localized heading, explanation and board link after an import
+  with warnings. The shared Chromium suite covers 66 report locales and
+  multiline Unicode Markdown import.
+
 - Export Taiga project JSON with stories, tasks, epics, issues, comments
   and dated Scrum sprints as milestones. The complete shared export-menu
   smoke test verifies the downloads and private-board access.

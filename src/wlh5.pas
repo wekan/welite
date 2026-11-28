@@ -9724,7 +9724,9 @@ begin
       IfThen(Source='excel','<input type="submit" class="primary js-import-without-mapping" value="'+
         HtmlAttr(Words.Text('import','Import'))+'">','<button class="primary js-import-without-mapping" type="submit">'+
         E(Words.Text('import','Import'))+'</button>')+'</form>'+IfThen((Source='csv') or (Source='excel'),CsvMappingForm,'')+'<section class="js-import-report" hidden><h2>'+
-      E(Words.Text('import-report-heading','Import report'))+'</h2><ul></ul><a class="js-open-imported-board">'+
+      E(Words.Text('import-report-heading','Import report'))+'</h2><p>'+
+      E(Words.Text('import-report-description','The board was created, but some parts of the file could not be brought over. The same report is kept in Admin Panel → Problems → Recovery.'))+
+      '</p><ul></ul><a class="js-open-imported-board">'+
       E(Words.Text('import-report-open-board','Open imported board'))+'</a></section><section class="js-import-many-results" hidden><ul></ul><a class="js-import-many-all-boards" href="/">'+E(Words.Text('all-boards','All Boards'))+'</a></section></main>'));
   finally Words.Free; end;
 end;
