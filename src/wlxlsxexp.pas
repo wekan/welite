@@ -6,6 +6,7 @@ uses Classes, Types, fpjson;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
 procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil);
+procedure WriteMondayDocument(Output:TStream; Board:TJSONObject);
 procedure WriteBusinessmapDocument(Output:TStream; Board:TJSONObject);
 procedure WriteTeamworkDocument(Output:TStream; Board:TJSONObject);
 procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
@@ -1428,6 +1429,75 @@ begin
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,XmlText(UTF8Encode(Copy(UTF8Decode(Sheet),1,31))));
   finally
     Labels.Free; Comments.Free; Users.Free; Lanes.Free; Lists.Free; Report.Free;
+  end;
+end;
+
+procedure WriteMondayDocument(Output:TStream; Board:TJSONObject);
+var Report,Cards,Values:TJSONArray; Card:TJSONObject;
+  Lists,Lanes,Labels,Users:TFPHashObjectList;
+  I,J:Integer; Title,Lane,People,Tags,Field,Due,Start,Timeline,Sheet:string;
+
+  function Lookup(Index:TFPHashObjectList; const Key,Name:string):string;
+  var Rows:TFPList;
+  begin
+    Result:='';
+    Rows:=TFPList(Index.Find(Key));
+    if Rows<>nil then Result:=TJSONObject(Rows[0]).Get(Name,'');
+  end;
+
+  function Day(const Name:string):string;
+  var At:TDateTime;
+  begin
+    Result:='';
+    if TryISO8601ToDate(Card.Get(Name,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At);
+  end;
+
+  procedure Append(var Text:string; const Value:string);
+  begin
+    if Value='' then Exit;
+    if Text<>'' then Text:=Text+', ';
+    Text:=Text+Value;
+  end;
+
+begin
+  Report:=TJSONArray.Create;
+  Lists:=GroupRows(Board,'lists','_id'); Lanes:=GroupRows(Board,'swimlanes','_id');
+  Users:=GroupRows(Board,'users','_id');
+  if Board.Find('labels')<>nil then Labels:=GroupRows(Board,'labels','_id')
+  else Labels:=TFPHashObjectList.Create(True);
+  try
+    Report.Add(TJSONArray.Create(['Name','Group','Status','Person','Date','Timeline','Tags','Priority','Description','Item ID']));
+    Cards:=Board.Arrays['cards'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) or (Card.Get('deletedAt','')<>'') or (Card.Get('linkedId','')<>'') then Continue;
+      Title:=Trim(Card.Get('title',''));
+      if Title='' then Title:='Untitled';
+      Lane:=Lookup(Lanes,Card.Get('swimlaneId',''),'title');
+      if Lane='Default' then Lane:='';
+      People:=''; Tags:='';
+      for Field in ['assignees','members'] do
+      begin
+        Values:=Card.Get(Field,TJSONArray(nil));
+        if Values=nil then Continue;
+        for J:=0 to Values.Count-1 do Append(People,Lookup(Users,Values.Strings[J],'username'));
+      end;
+      Values:=Card.Get('labelIds',TJSONArray(nil));
+      if Values<>nil then for J:=0 to Values.Count-1 do
+        Append(Tags,StringReplace(Lookup(Labels,Values.Strings[J],'name'),',',' ',[rfReplaceAll]));
+      Due:=Day('dueAt'); Start:=Day('startAt'); Timeline:='';
+      if (Start<>'') and (Due<>'') then Timeline:=Start+' - '+Due;
+      Report.Add(TJSONArray.Create([Title,Lane,Lookup(Lists,Card.Get('listId',''),'title'),People,Due,Timeline,
+        Tags,'',Card.Get('description',''),Card.Get('_id','')]));
+    end;
+    Sheet:=LowerCase(Board.Get('title',''));
+    for I:=1 to Length(Sheet) do if Sheet[I] in ['\','/','?','*','[',']',':'] then Sheet[I]:=' ';
+    Sheet:=Trim(Sheet);
+    if Sheet='' then Sheet:='board';
+    WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,XmlText(UTF8Encode(Copy(UTF8Decode(Sheet),1,31))));
+  finally
+    Labels.Free; Users.Free; Lanes.Free; Lists.Free; Report.Free;
   end;
 end;
 

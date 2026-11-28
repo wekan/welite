@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export monday.com workbooks from All Boards with groups, status,
+  people, dates, timelines, tags and descriptions.
+
 - Export Businessmap card workbooks from All Boards with columns, lanes,
   colors, tags, dates, owners and selected comments.
 
