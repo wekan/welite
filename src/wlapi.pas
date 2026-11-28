@@ -3035,6 +3035,17 @@ begin
   end;
 end;
 
+procedure PrepareNativeBoardExport(Db:TWLDb; Payload:TJSONObject;
+  const BoardId,LaneId,ListId,CardId,ChecklistId,Fields:string; ExcludeArchive:Boolean);
+begin
+  if ExcludeArchive then ExcludeBoardArchive(Payload);
+  ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
+  if Fields<>'' then FilterBoardExportFields(Payload,Fields,True,False,True,True);
+  if IncludesScrumExport(Fields) then
+    AddScrumTransfer(Db,Payload,BoardId,ExcludeArchive or (LaneId<>'') or (ListId<>'') or
+      (CardId<>'') or (ChecklistId<>''));
+end;
+
 procedure BoardExport(aRequest:TRequest;aResponse:TResponse;Browser:Boolean);
 var T:TWLTenant;UserId,BoardId,TableName,LaneId,ListId,CardId,ChecklistId,Fields:string;Payload:TJSONObject;Rows:TWLRows;Session:TWLSession; Html5Download,Filtered,IncludeFiles,ExcludeArchive:Boolean;
 begin
@@ -3085,12 +3096,7 @@ begin
   if Payload=nil then begin SendError(aResponse,403,'Board export forbidden');Exit;end;
   try
     try
-      if ExcludeArchive then ExcludeBoardArchive(Payload);
-      ScopeBoardExport(Payload, LaneId, ListId, CardId, ChecklistId);
-      if Fields <> '' then FilterBoardExportFields(Payload,Fields,True,False,True,True);
-      if IncludesScrumExport(Fields) then
-        AddScrumTransfer(T.Db,Payload,BoardId,ExcludeArchive or (LaneId<>'') or (ListId<>'') or
-          (CardId<>'') or (ChecklistId<>''));
+      PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
       if Filtered then PruneBoardExportUsers(Payload);
       if Filtered and IncludeFiles then AddFilteredExportFiles(T, Payload, BoardId);
     except SendError(aResponse,500,'Could not scope board export');Exit;end;
@@ -3471,10 +3477,9 @@ begin
               end;
             'wekan':
               begin
-                ScopeBoardExport(Payload,'','','','');
+                PrepareNativeBoardExport(T.Db,Payload,BoardId,'','','','',Fields,False);
                 if Fields<>'' then
                 begin
-                  FilterBoardExportFields(Payload,Fields,True,False,True,True);
                   PruneBoardExportUsers(Payload);
                   if IncludeFiles then AddFilteredExportFiles(T,Payload,BoardId);
                 end;
@@ -4620,10 +4625,10 @@ begin
 end;
 
 procedure ApiBoardZip(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Id, Name, Candidate, Path: string;
+var T: TWLTenant; BoardId, UserId, Id, Name, Candidate, Path, LaneId, ListId, CardId, ChecklistId, Fields: string;
   Payload, Attachment: TJSONObject; Attachments: TJSONData; Metadata: TWLRows;
   Output: TMemoryStream; Document: TStringStream; Archive: TZipper; Used: TStringList;
-  I: Integer; C: Char; Trello: Boolean;
+  I: Integer; C: Char; Trello, ExcludeArchive: Boolean;
 
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
@@ -4633,10 +4638,19 @@ begin
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
   if Payload = nil then begin SendError(aResponse, 403, 'Board export forbidden'); Exit; end;
   try
-    if aRequest.QueryFields.Values['archived'] = 'false' then ExcludeBoardArchive(Payload);
-    ScopeBoardExport(Payload, DownloadScopeId(aRequest, 'swimlaneId'), DownloadScopeId(aRequest, 'listId'),
-      DownloadScopeId(aRequest, 'cardId'), DownloadScopeId(aRequest, 'checklistId'));
-    FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],not Trello,False,not Trello,not Trello);
+    ExcludeArchive:=aRequest.QueryFields.Values['archived']='false';
+    LaneId:=DownloadScopeId(aRequest,'swimlaneId');
+    ListId:=DownloadScopeId(aRequest,'listId');
+    CardId:=DownloadScopeId(aRequest,'cardId');
+    ChecklistId:=DownloadScopeId(aRequest,'checklistId');
+    Fields:=aRequest.QueryFields.Values['fields'];
+    if Trello then
+    begin
+      if ExcludeArchive then ExcludeBoardArchive(Payload);
+      ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
+      FilterBoardExportFields(Payload,Fields);
+    end
+    else PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
     PruneBoardExportUsers(Payload);
   except
     Payload.Free;

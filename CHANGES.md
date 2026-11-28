@@ -805,6 +805,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Board ZIP and multi-board WeKan ZIP exports include the same Scrum
+  transfer data as board JSON. Shared Chromium coverage compares the
+  transfer, scope and omitted-field behavior across formats.
+
 - Board JSON exports include Scrum sprints, releases, events and daily
   observations. Scoped exports retain snapshot rows and event follow-ups
   for exported cards, recalculate snapshot totals and report omitted
