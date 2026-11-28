@@ -22,6 +22,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   set when all of its labels still belong to the board. Shared Chromium
   coverage verifies multiple labels and restoring a cleared set.
 
+- Record REST card label changes from the validated request so a later
+  edit cannot replace the saved label snapshot.
+
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.
 

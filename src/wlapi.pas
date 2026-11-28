@@ -809,10 +809,10 @@ end;
 // Build relation changes only after validating all identifiers. The caller executes these
 // changes with the card write in one transaction, so invalid data cannot partially edit it.
 function CardRelationSql(const T:TWLTenant; Request:TRequest; Response:TResponse;
-  const BoardId,CardId:string; out Sql:string; Creating:Boolean=False;Entry:TJSONObject=nil):Boolean;
+  const BoardId,CardId:string; out Sql:string; Creating:Boolean=False;Entry:TJSONObject=nil;LabelJson:PAnsiString=nil):Boolean;
 const Fields:array[0..2] of string=('labelIds','members','assignees');
   Tables:array[0..2] of string=('card_labels','card_members','card_assignees');
-var Ids:TStringList; i,j:Integer; Column:string;
+var Ids:TStringList; i,j:Integer; Column:string; Labels:TJSONArray;
   function Present(const Field:string):Boolean;
   begin
     if Entry<>nil then Result:=Entry.Find(Field)<>nil
@@ -836,6 +836,14 @@ begin
           ' AND id='+QuotedStr(Ids[j])+';'))=0)) or
           ((i>0) and not EnabledBoardMember(T.Db,BoardId,Ids[j])) then
         begin Reject(400,'ID does not belong to an enabled board member or board label'); Exit; end;
+      if (i=0) and (LabelJson<>nil) then
+      begin
+        Labels:=TJSONArray.Create;
+        try
+          for j:=0 to Ids.Count-1 do Labels.Add(Ids[j]);
+          LabelJson^:=Labels.AsJSON;
+        finally Labels.Free;end;
+      end;
       Sql:=Sql+'DELETE FROM '+Tables[i]+' WHERE cardId='+QuotedStr(CardId)+'; ';
       for j:=0 to Ids.Count-1 do Sql:=Sql+'INSERT INTO '+Tables[i]+'(cardId,'+Column+') VALUES('+
         QuotedStr(CardId)+','+QuotedStr(Ids[j])+'); ';
@@ -15325,7 +15333,7 @@ var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGu
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
-  LabelSnapshot, LabelGuard, OldLabels: string; LabelRows:TWLRows;
+  LabelSnapshot, LabelGuard, OldLabels, RequestedLabels, NewLabels: string; LabelRows:TWLRows;
   BeforeLabels,AfterLabels:TJSONObject;
   BeforeTime,AfterTime:TJSONObject; TimeRows,OldDates,ArchiveRows:TWLRows; DateIndex:Integer; DateWrites:array[0..3] of string;
 begin
@@ -15463,7 +15471,7 @@ begin
   end;
   if HasDate and (FieldSets='') and not (HasArchive or HasEdits) then
   begin SendJson(aResponse,'{"message":"Error"}',404);Exit;end;
-  if not CardRelationSql(T,aRequest,aResponse,BoardId,CardId,Relations) then Exit;
+  if not CardRelationSql(T,aRequest,aResponse,BoardId,CardId,Relations,False,nil,@RequestedLabels) then Exit;
   Stamp:=QuotedStr(NowIso);
   ArchiveSql:='';ArchiveGuard:='';Archive:=False;WasArchived:=False;
   if HasArchive then
@@ -15515,13 +15523,15 @@ begin
   if HasTitle then OldTitle:=CardTextOf(T.Db,CardId,'title');
   if HasDescription then OldDescription:=CardTextOf(T.Db,CardId,'description');
   LabelGuard:='';
-  if BodyHasField(aRequest,'labelIds') then
+  if RequestedLabels<>'' then
   begin
     LabelSnapshot:='(SELECT json_group_array(labelId) FROM (SELECT labelId FROM card_labels WHERE cardId='+
       QuotedStr(CardId)+' ORDER BY labelId))';
-    LabelRows:=T.Db.Query('SELECT '+LabelSnapshot+';');
+    LabelRows:=T.Db.Query('SELECT '+LabelSnapshot+', (SELECT json_group_array(value) FROM '+
+      '(SELECT value FROM json_each('+QuotedStr(RequestedLabels)+') ORDER BY value));');
     if Length(LabelRows)<>1 then begin SendError(aResponse,500,'Could not read card labels');Exit;end;
     OldLabels:=LabelRows[0][0];
+    NewLabels:=LabelRows[0][1];
     LabelGuard:='SELECT CASE WHEN '+LabelSnapshot+'='+QuotedStr(OldLabels)+
       ' THEN 1 ELSE json(''Card labels changed'') END; ';
   end;
@@ -15534,21 +15544,17 @@ begin
     else SendError(aResponse,500,'Could not edit card');
     Exit;
   end;
-  if LabelGuard<>'' then
+  if (LabelGuard<>'') and (NewLabels<>OldLabels) then
   begin
-    LabelRows:=T.Db.Query('SELECT '+LabelSnapshot+';');
-    if (Length(LabelRows)=1) and (LabelRows[0][0]<>OldLabels) then
-    begin
-      BeforeLabels:=TJSONObject.Create(['field','labelIds','value',GetJSON(OldLabels)]);
-      AfterLabels:=TJSONObject.Create(['field','labelIds','value',GetJSON(LabelRows[0][0])]);
+    BeforeLabels:=TJSONObject.Create(['field','labelIds','value',GetJSON(OldLabels)]);
+    AfterLabels:=TJSONObject.Create(['field','labelIds','value',GetJSON(NewLabels)]);
+    try
       try
-        try
-          RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'labels','edited',BeforeLabels,AfterLabels);
-        except
-          // History never fails the edit it records.
-        end;
-      finally BeforeLabels.Free;AfterLabels.Free;end;
-    end;
+        RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'labels','edited',BeforeLabels,AfterLabels);
+      except
+        // History never fails the edit it records.
+      end;
+    finally BeforeLabels.Free;AfterLabels.Free;end;
   end;
   if Length(OldDates)=1 then
     for DateIndex:=Low(DateFields) to High(DateFields) do
