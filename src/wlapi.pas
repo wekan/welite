@@ -76,11 +76,12 @@ type
   end;
 
 const
-  BoardArchiveFormats:array[0..4] of TBoardTextExportFormat=(
+  BoardArchiveFormats:array[0..5] of TBoardTextExportFormat=(
     (Key:'wekan'; Caption:'WeKan JSON'; Extension:'json'; MediaType:'application/json'),
     (Key:'csv'; Caption:'CSV (,)'; Extension:'csv'; MediaType:'text/csv'),
     (Key:'scsv'; Caption:'CSV (;)'; Extension:'csv'; MediaType:'text/csv'),
     (Key:'tsv'; Caption:'TSV'; Extension:'tsv'; MediaType:'text/tab-separated-values'),
+    (Key:'planner'; Caption:'Microsoft Planner'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'vikunja'; Caption:'Vikunja'; Extension:'zip'; MediaType:'application/zip'));
   BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
@@ -3348,6 +3349,15 @@ begin
         try
           EntryStream:=nil;
           case Format of
+            'planner':
+              begin
+                EntryStream:=TMemoryStream.Create;
+                Files.Add(EntryStream);
+                if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
+                FilterBoardExportFields(Payload,Fields,True,False,True);
+                WritePlannerDocument(EntryStream,Payload);
+                EntryStream.Position:=0;
+              end;
             'vikunja':
               begin
                 EntryStream:=TMemoryStream.Create;

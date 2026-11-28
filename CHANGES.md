@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Add Microsoft Planner to All Boards export. The ZIP contains a Planner
+  workbook for each selected exportable board.
+
 - Add Vikunja to All Boards export, with one Vikunja backup ZIP per
   selected board. The shared browser test opens the nested backup.
 
