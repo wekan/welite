@@ -8473,7 +8473,7 @@ end;
 
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,WriteSql,Guard,RecordScope,ReadSql:string;
-  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions:TJSONObject;
+  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
@@ -8485,6 +8485,15 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     Body:=TJSONObject.Create(['error',Error,'reason',Reason]);
     try Answer:=Body.AsJSON; finally Body.Free; end;
     Result:=Code;
+  end;
+
+  procedure StageRecord(Doc:TJSONObject; const Id,Hints:string);
+  begin
+    if Shared then WriteSql:=WriteSql+InsertDocSql(Db,Collection,Doc,Hints)
+    else WriteSql:=WriteSql+'CREATE TABLE IF NOT EXISTS '+NativeTable+
+      '(id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); '+
+      'INSERT INTO '+NativeTable+'(id,boardId,document) VALUES('+QuotedStr(Id)+','+
+      QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); ';
   end;
 
   procedure StagePlanningRecord(Source:TJSONObject; const Id:string);
@@ -8525,11 +8534,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
       end;
       if StartMs>EndMs then raise EConvertError.Create('Scrum plan ends before it starts');
       Doc.Add('provenance',ScrumRecordProvenance(Source,SourceBoard));
-      if Shared then WriteSql:=WriteSql+InsertDocSql(Db,Collection,Doc,Hints)
-      else WriteSql:=WriteSql+'CREATE TABLE IF NOT EXISTS '+NativeTable+
-        '(id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); '+
-        'INSERT INTO '+NativeTable+'(id,boardId,document) VALUES('+QuotedStr(Id)+','+
-        QuotedStr(BoardId)+','+QuotedStr(Doc.AsJSON)+'); ';
+      StageRecord(Doc,Id,Hints);
     finally Doc.Free; end;
   end;
 
@@ -8538,6 +8543,68 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     if Summary.Arrays['losses'].Count<10000 then
       Summary.Arrays['losses'].Add(TJSONObject.Create(['path',Path,'sourceId',Id,'reason',Why]))
     else Summary.Booleans['truncated']:=True;
+  end;
+
+  function PlanEvent(Source:TJSONObject):Boolean;
+  const Hints='{"createdAt":"date","updatedAt":"date","startsAt":"date","revision":"int"}';
+  var Doc:TJSONObject; V:TJSONData; FollowUps:TJSONArray;
+    Id,SourceId,SprintId,EventKind,CardId,TargetCard:string; Stamp:TDateTime; NowMs:Int64; J:Integer;
+  begin
+    SourceId:=Source.Get('_id','');
+    SprintId:=SprintMap.Get(Source.Get('sprintId',''),'');
+    Result:=SprintId<>'';
+    if not Result then
+    begin
+      AddLoss('events.'+SourceId,SourceId,'record-not-imported');
+      Exit;
+    end;
+    EventKind:=Source.Get('kind','');
+    if (EventKind<>'planning') and (EventKind<>'daily') and
+      (EventKind<>'review') and (EventKind<>'retrospective') then
+      raise EConvertError.Create('Invalid Scrum event kind');
+    V:=Source.Find('startsAt');
+    if V is TJSONObject then V:=TJSONObject(V).Find('$date');
+    if not (V is TJSONString) or not TryISO8601ToDate(V.AsString,Stamp,True) then
+      raise EConvertError.Create('Invalid Scrum event date');
+    NowMs:=DateTimeToUnix(Now,False)*1000;
+    Id:=NewId;
+    Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'sprintId',SprintId,'kind',EventKind,
+      'startsAt',DateTimeToUnix(Stamp,True)*1000+MilliSecondOf(Stamp),'revision',1,'incarnation',NewId,
+      'createdBy',UserId,'updatedBy',UserId,'createdAt',NowMs,'updatedAt',NowMs]);
+    try
+      V:=Source.Find('timeboxMinutes');
+      if (V<>nil) and (V.JSONType<>jtNull) then
+      begin
+        if not (V is TJSONNumber) or IsNan(V.AsFloat) or (V.AsFloat<0) or (V.AsFloat>10080) then
+          raise EConvertError.Create('Invalid Scrum event timebox');
+        Doc.Add('timeboxMinutes',V.Clone);
+      end;
+      V:=Source.Find('notes');
+      if (V<>nil) and (V.JSONType<>jtNull) then
+      begin
+        if not (V is TJSONString) or (Length(UTF8Decode(V.AsString))>10000) or (Pos(#0,V.AsString)>0) then
+          raise EConvertError.Create('Invalid Scrum event notes');
+        Doc.Add('notes',V.Clone);
+      end;
+      V:=Source.Find('followUpCardIds');
+      if V is TJSONArray then
+      begin
+        FollowUps:=TJSONArray.Create;
+        Doc.Add('followUpCardIds',FollowUps);
+        for J:=0 to V.Count-1 do
+        begin
+          CardId:=V.Items[J].AsString;
+          TargetCard:=CardMap.Get(CardId,'');
+          if TargetCard='' then AddLoss('events.'+SourceId+'.followUpCardIds',CardId,'card-not-matched')
+          else FollowUps.Add(TargetCard);
+        end;
+      end;
+      if not DryRun then
+      begin
+        Doc.Add('provenance',ScrumRecordProvenance(Source,SourceBoard));
+        StageRecord(Doc,Id,Hints);
+      end;
+    finally Doc.Free; end;
   end;
 
   function ReferenceLoss(Actions:TJSONObject; const Id:string):string;
@@ -8563,7 +8630,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
       Seen.CaseSensitive:=True;
       Seen.Sorted:=True;
       Count:=0;
-      for J:=0 to Entries.Count-1 do
+      if Entries<>nil then for J:=0 to Entries.Count-1 do
       begin
         if not (Entries.Items[J] is TJSONObject) then Exit;
         Entry:=Entries.Objects[J];
@@ -8600,7 +8667,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   procedure PlanCardChanges(Entries:TJSONArray);
   var CardIds,SourceCards,Targets:TJSONArray; TargetIndex:TJSONObject; Matches:TScrumCardMatches;
-    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows:TJSONData;
+    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows,EventRows,FollowUpIds:TJSONData;
     QueryRows:TWLRows; QueryRow:TWLRow; J,Updated,Unchanged,Unmatched:Integer;
     CardId,Field,Reason,Ref,Previous,CardReadSql:string; Changed:Boolean;
     Past,Releases,OldReleases,SourceReleases:TJSONArray; K,TextLimit:Integer;
@@ -8641,6 +8708,28 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         Ids.Add(CardId);
         CardIds.Add(CardId);
       end;
+      EventRows:=Transfer.Find('events');
+      if EventRows is TJSONArray then
+        for J:=0 to EventRows.Count-1 do
+          if EventRows.Items[J] is TJSONObject then
+          begin
+            FollowUpIds:=TJSONObject(EventRows.Items[J]).Find('followUpCardIds');
+            if FollowUpIds=nil then Continue;
+            if not (FollowUpIds is TJSONArray) or (FollowUpIds.Count>1000) then
+              raise EConvertError.Create('Invalid Scrum event follow-up cards');
+            for K:=0 to FollowUpIds.Count-1 do
+            begin
+              if not (FollowUpIds.Items[K] is TJSONString) then
+                raise EConvertError.Create('Invalid Scrum event follow-up card');
+              CardId:=FollowUpIds.Items[K].AsString;
+              if (CardId='') or (Length(CardId)>200) or (Pos(#0,CardId)>0) then
+                raise EConvertError.Create('Invalid Scrum event follow-up card');
+              if Ids.IndexOf(CardId)>=0 then Continue;
+              Ids.Add(CardId);
+              CardIds.Add(CardId);
+            end;
+          end;
+      if CardIds.Count=0 then Exit;
       SourceRows:=FileData.Find('cards');
       if (FileData<>Transfer) and (SourceRows is TJSONArray) then
         for J:=0 to SourceRows.Count-1 do
@@ -8666,8 +8755,10 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         TargetIndex.Add(Target.Get('_id',''),Targets.Count-1);
       end;
       Matches:=ResolveScrumCards(CardIds,SourceCards,Targets);
-      Updated:=0; Unchanged:=0; Unmatched:=0;
       for J:=0 to High(Matches) do
+        if Matches[J].TargetId<>'' then CardMap.Add(CardIds.Strings[J],Matches[J].TargetId);
+      Updated:=0; Unchanged:=0; Unmatched:=0;
+      if Entries<>nil then for J:=0 to Entries.Count-1 do
       begin
         CardId:=CardIds.Strings[J];
         if Matches[J].TargetId='' then
@@ -8818,7 +8909,7 @@ begin
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
     if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
-    if not DryRun and (Data.Count>0) and (Key<>'cards') then
+    if not DryRun and (Data.Count>0) and (Key<>'cards') and (Key<>'events') then
       Exit(Fail(501,'scrum-transfer-unavailable','Saving this type of Scrum data is unavailable'));
     if (Key='dailyObservations') and (FormatName='wekan-scrum-1') then
       Exit(Fail(400,'invalid-scrum-transfer','Daily observations require version 2'));
@@ -8834,7 +8925,7 @@ begin
   Summary:=TJSONObject.Create(['dryRun',DryRun,'changed',False,'dailyObservations',0,'truncated',False]);
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
-  SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create;
+  SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create; CardMap:=TJSONObject.Create;
   try
     Ids.Sorted:=True;
     Ids.CaseSensitive:=True;
@@ -8846,6 +8937,12 @@ begin
     else Summary.Add('losses',TJSONArray.Create);
     for Kind in ['sprints','releases','events'] do
     begin
+      if Kind='events' then
+      begin
+        Data:=Transfer.Find('cards');
+        try PlanCardChanges(TJSONArray(Data));
+        except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
+      end;
       Data:=Transfer.Find(Kind);
       Incoming:=TJSONArray.Create;
       Existing:=TJSONArray.Create;
@@ -8929,12 +9026,19 @@ begin
         Created:=TJSONArray.Create; Group.Add('created',Created);
         Matched:=TJSONArray.Create; Group.Add('matched',Matched);
         Skipped:=TJSONArray.Create; Group.Add('skipped',Skipped);
-        for Decision in Decisions do
+        for I:=0 to High(Decisions) do
+        begin
+          Decision:=Decisions[I];
+          if (Kind='events') and (Decision.Action=smaCreate) then
+            try
+              if not PlanEvent(Incoming.Objects[I]) then Decision.Action:=smaSkip;
+            except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
           case Decision.Action of
             smaCreate: Created.Add(Decision.Name);
             smaMatch: Matched.Add(Decision.Name);
             smaSkip: Skipped.Add(Decision.Name);
           end;
+        end;
         if Kind='events' then
         begin
           I:=Created.Count;
@@ -8953,10 +9057,6 @@ begin
       Key:=PreviewObservations(TJSONArray(Data));
       if Key<>'' then Exit(Fail(400,'invalid-scrum-transfer',Key));
     end;
-    Data:=Transfer.Find('cards');
-    if (Data is TJSONArray) and (Data.Count>0) then
-      try PlanCardChanges(TJSONArray(Data));
-      except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
     if not DryRun and (WriteSql<>'') then
     begin
       if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
@@ -8969,7 +9069,7 @@ begin
     end;
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
