@@ -8475,11 +8475,11 @@ end;
 
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,WriteSql,Guard,RecordScope,ReadSql:string;
-  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap,HistoryBefore,HistoryAfter:TJSONObject;
+  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap,HistoryBefore,HistoryAfter,SprintSkipReasons:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
-  Ids,ListGuards:TStringList; Item,RefMap:TJSONObject; TargetId:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
+  Ids,ListGuards:TStringList; Item,RefMap:TJSONObject; TargetId,SkipReason:string; I:Integer; Shared,DryRun:Boolean; Policy:TFieldPolicy;
 
   function Fail(Code:Integer; const Error,Reason:string):Integer;
   var Body:TJSONObject;
@@ -8575,6 +8575,20 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         ')=1 AND EXISTS(SELECT 1'+ByName+' AND f.id='+QuotedStr(Result)+')';
       ListGuards.Add('SELECT CASE WHEN '+Condition+' THEN 1 ELSE json(''Scrum estimate field changed'') END;');
     end;
+  end;
+
+  function MissingSnapshotEstimateField(Sprint:TJSONObject):Boolean;
+  var Field:string; Data:TJSONData; Snapshot:TJSONObject;
+  begin
+    for Field in ['startSnapshot','closeSnapshot'] do
+    begin
+      Data:=Sprint.Find(Field);
+      if not (Data is TJSONObject) then Continue;
+      Snapshot:=TJSONObject(Data);
+      if (Snapshot.Get('estimateSource','')='customField') and
+        (DestinationEstimateField(Snapshot.Get('estimateCustomFieldId',''))='') then Exit(True);
+    end;
+    Result:=False;
   end;
 
   function ImportSnapshot(Source:TJSONObject; const Path:string):TJSONObject;
@@ -8815,6 +8829,8 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   function ReferenceLoss(Actions:TJSONObject; const Id:string):string;
   begin
+    if (Actions=SprintActions) and (SprintSkipReasons.Find(Id)<>nil) then
+      Exit(SprintSkipReasons.Get(Id,'record-not-imported'));
     if Actions.Get(Id,-1)=Ord(smaSkip) then Result:='record-ambiguous'
     else Result:='record-not-imported';
   end;
@@ -9187,6 +9203,7 @@ begin
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
   SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create; CardMap:=TJSONObject.Create; NewSprints:=TJSONArray.Create;
+  SprintSkipReasons:=TJSONObject.Create;
   HistoryBefore:=TJSONObject.Create(['records',TJSONArray.Create]);
   HistoryAfter:=TJSONObject.Create(['records',TJSONArray.Create]);
   try
@@ -9285,9 +9302,17 @@ begin
           begin
             Decision:=Decisions[I];
             Key:=Incoming.Objects[I].Get('_id','');
+            SkipReason:='record-ambiguous';
+            if (Kind='sprints') and (Decision.Action=smaCreate) and MissingSnapshotEstimateField(Incoming.Objects[I]) then
+            begin
+              SkipReason:='record-not-imported';
+              Decision.Action:=smaSkip;
+              Decisions[I]:=Decision;
+              SprintSkipReasons.Add(Key,SkipReason);
+            end;
             if Kind='sprints' then SprintActions.Add(Key,Ord(Decision.Action))
             else ReleaseActions.Add(Key,Ord(Decision.Action));
-            if Decision.Action=smaSkip then AddLoss(Kind+'.'+Key,Key,'record-ambiguous');
+            if Decision.Action=smaSkip then AddLoss(Kind+'.'+Key,Key,SkipReason);
             if Decision.Action=smaSkip then Continue;
             TargetId:=Decision.TargetId;
             if TargetId='' then TargetId:=NewId;
@@ -9353,7 +9378,7 @@ begin
     Summary.Add('canApply',True);
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally ListGuards.Free; HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally SprintSkipReasons.Free; ListGuards.Free; HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
