@@ -16218,7 +16218,7 @@ end;
 
 // GET one comment / DELETE one comment
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, CommentId: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Text: string; R: TWLRows; O, Before, After: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -16230,9 +16230,39 @@ begin
     SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(CommentId, '"')]));
     Exit;
   end;
-  R := T.Db.Query(Format('SELECT id,text,userId FROM card_comments WHERE id=%s LIMIT 1;',
-    [QuotedStr(CommentId)]));
+  BoardId:=aRequest.RouteParams['boardId'];
+  CardId:=aRequest.RouteParams['cardId'];
+  Scope:='id='+QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId);
+  R := T.Db.Query('SELECT id,text,userId FROM card_comments WHERE '+Scope+';');
   if Length(R) = 0 then begin SendError(aResponse, 404, 'Comment not found'); Exit; end;
+  if aRequest.Method='PUT' then
+  begin
+    if (R[0][2]<>UserId) and not BoardCanAdmin(T.Db,UserId,BoardId) then
+    begin SendError(aResponse,403,'Comment edit forbidden');Exit;end;
+    Text:=Trim(BodyField(aRequest,'comment'));
+    if (Text='') or (Length(Text)>100000) or (Pos(#0,Text)>0) then
+    begin SendError(aResponse,400,'Invalid comment');Exit;end;
+    Scope:=Scope+' AND text='+QuotedStr(R[0][1])+' AND userId='+QuotedStr(R[0][2]);
+    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
+      Scope+') THEN 1 ELSE json(''Comment changed'') END; UPDATE card_comments SET text='+QuotedStr(Text)+
+      ',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+'; COMMIT;') then
+    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not edit comment');Exit;end;
+    if Text<>R[0][1] then
+    begin
+      Before:=TJSONObject.Create(['field','text','value',R[0][1]]);
+      After:=TJSONObject.Create(['field','text','value',Text]);
+      try
+        try
+          RecordHistoryRow(T.Db,UserId,BoardId,'comment',CommentId,'comments','edited',Before,After,'','',CardId);
+        except
+          // History never fails the edit it records.
+        end;
+      finally Before.Free;After.Free;end;
+    end;
+    O:=TJSONObject.Create(['_id',CommentId]);
+    try SendJson(aResponse,O.AsJSON);finally O.Free;end;
+    Exit;
+  end;
   O := TJSONObject.Create;
   try
     O.Add('_id', R[0][0]); O.Add('comment', R[0][1]); O.Add('authorId', R[0][2]);

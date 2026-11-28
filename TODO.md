@@ -270,7 +270,7 @@ Next, after this goal:
   WebP, Netpbm, uncompressed 24-bit TGA and Linux TIFF decoder support,
   Also left are additional History restore types and row summaries,
   including deleted comments and attachment rows. Recording comment edits
-  in WeLite also remains open.
+  from the HTML5 card also remains open.
   An assigned-only member: the attachment API, the file routes, the
   document search, History and the board follow WeKan's rules for them.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
