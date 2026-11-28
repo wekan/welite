@@ -4,7 +4,8 @@ program scrummerge;
 
 uses fpjson, jsonparser, wlscrummerge;
 
-var Source, Destination: TJSONArray;
+var Source, Destination, SourceIds: TJSONArray;
+  Cards: TScrumCardMatches;
   Decisions: TScrumMergeDecisions;
 begin
   Source := TJSONArray(GetJSON('['+
@@ -38,4 +39,30 @@ begin
     Destination.Free;
     Source.Free;
   end;
+  SourceIds := TJSONArray.Create(['exact', 'conflict', 'foreign', 'duplicate', 'linked', 'other-title']);
+  Source := TJSONArray(GetJSON('['+
+    '{"_id":"conflict","cardNumber":1,"title":"Exact"},'+
+    '{"_id":"foreign","cardNumber":2,"title":" Unique "},'+
+    '{"_id":"duplicate","cardNumber":3,"title":"Duplicate"},'+
+    '{"_id":"other-title","cardNumber":2,"title":"Different"}]'));
+  Destination := TJSONArray(GetJSON('['+
+    '{"_id":"exact","cardNumber":1,"title":"Exact"},'+
+    '{"_id":"different-id","cardNumber":2,"title":"Unique"},'+
+    '{"_id":"d1","cardNumber":3,"title":"Duplicate"},'+
+    '{"_id":"d2","cardNumber":3,"title":"Duplicate"},'+
+    '{"_id":"linked","type":"cardType-linkedCard"}]'));
+  try
+    Cards := ResolveScrumCards(SourceIds, Source, Destination);
+    Assert(Cards[0].TargetId = 'exact');
+    Assert(Cards[1].Reason = 'card-ambiguous');
+    Assert(Cards[2].TargetId = 'different-id');
+    Assert(Cards[3].Reason = 'card-ambiguous');
+    Assert(Cards[4].Reason = 'card-not-matched');
+    Assert(Cards[5].Reason = 'card-not-matched');
+  finally
+    Destination.Free;
+    Source.Free;
+    SourceIds.Free;
+  end;
+
 end.

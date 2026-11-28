@@ -18,6 +18,16 @@ function ResolveScrumRecords(Source, Destination: TJSONArray;
   const SourceBoard: string; MatchNames: Boolean): TScrumMergeDecisions;
 function ScrumRecordProvenance(RecordData: TJSONObject; const SourceBoard: string): TJSONObject;
 
+// Match only ordinary destination cards. The result follows SourceIds;
+// an empty target with a reason represents a card left unchanged.
+type
+  TScrumCardMatch = record
+    TargetId, Reason: string;
+  end;
+  TScrumCardMatches = array of TScrumCardMatch;
+
+function ResolveScrumCards(SourceIds, SourceCards, DestinationCards: TJSONArray): TScrumCardMatches;
+
 implementation
 
 uses Classes, SysUtils;
@@ -133,6 +143,99 @@ begin
       else Match(I, Target);
     end;
   finally SourceNames.Free; end;
+end;
+
+function ResolveScrumCards(SourceIds, SourceCards, DestinationCards: TJSONArray): TScrumCardMatches;
+var ById, SourceById, ByNumberAndTitle, Claims: TStringList;
+  I, Index: Integer; Card: TJSONObject; Id, Key, CardType: string;
+  Candidate: array of string;
+
+  function IndexList: TStringList;
+  begin
+    Result := TStringList.Create;
+    Result.CaseSensitive := True;
+    Result.Sorted := True;
+  end;
+
+  function CardKey(CardData: TJSONObject): string;
+  var Data: TJSONData; Number: Int64; Title: string;
+  begin
+    Result := '';
+    Data := CardData.Find('cardNumber');
+    Title := Trim(CardData.Get('title', ''));
+    if (Data is TJSONNumber) and TryStrToInt64(Data.AsJSON, Number) and
+      (Number > 0) and (Number <= 9007199254740991) and (Title <> '') then
+      Result := IntToStr(Number) + #0 + Title;
+  end;
+
+begin
+  Result := nil;
+  SetLength(Result, SourceIds.Count);
+  SetLength(Candidate, SourceIds.Count);
+  ById := IndexList;
+  SourceById := IndexList;
+  ByNumberAndTitle := IndexList;
+  Claims := IndexList;
+  try
+    for I := 0 to DestinationCards.Count - 1 do
+    begin
+      Card := DestinationCards.Objects[I];
+      CardType := Card.Get('type', '');
+      if (CardType = 'cardType-linkedCard') or (CardType = 'cardType-linkedBoard') then Continue;
+      ById.Add(Card.Get('_id', ''));
+      Key := CardKey(Card);
+      if Key = '' then Continue;
+      if ByNumberAndTitle.Find(Key, Index) then ByNumberAndTitle.Objects[Index] := nil
+      else ByNumberAndTitle.AddObject(Key, Card);
+    end;
+    for I := 0 to SourceCards.Count - 1 do
+    begin
+      Card := SourceCards.Objects[I];
+      Id := Card.Get('_id', '');
+      if SourceById.Find(Id, Index) then SourceById.Objects[Index] := Card
+      else SourceById.AddObject(Id, Card);
+    end;
+    for I := 0 to SourceIds.Count - 1 do
+    begin
+      Id := SourceIds.Strings[I];
+      if ById.IndexOf(Id) >= 0 then Result[I].TargetId := Id
+      else
+      begin
+        Result[I].Reason := 'card-not-matched';
+        if SourceById.Find(Id, Index) then
+        begin
+          Key := CardKey(TJSONObject(SourceById.Objects[Index]));
+          if (Key <> '') and ByNumberAndTitle.Find(Key, Index) then
+          begin
+            Card := TJSONObject(ByNumberAndTitle.Objects[Index]);
+            if Card = nil then Result[I].Reason := 'card-ambiguous'
+            else Candidate[I] := Card.Get('_id', '');
+          end;
+        end;
+      end;
+      Key := Result[I].TargetId;
+      if Key = '' then Key := Candidate[I];
+      if Key = '' then Continue;
+      if Claims.Find(Key, Index) then Claims.Objects[Index] := nil
+      else Claims.AddObject(Key, TObject(PtrInt(1)));
+    end;
+    for I := 0 to High(Candidate) do
+    begin
+      Id := Candidate[I];
+      if Id = '' then Continue;
+      if Claims.Objects[Claims.IndexOf(Id)] = nil then Result[I].Reason := 'card-ambiguous'
+      else
+      begin
+        Result[I].TargetId := Id;
+        Result[I].Reason := '';
+      end;
+    end;
+  finally
+    Claims.Free;
+    ByNumberAndTitle.Free;
+    SourceById.Free;
+    ById.Free;
+  end;
 end;
 
 end.
