@@ -8197,7 +8197,8 @@ begin
     'DROP TABLE structural_scrum; DROP TABLE structural_release_map; DROP TABLE structural_sprint_map; ';
 end;
 
-function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string): Integer;
+function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
+  const SwimlaneTitle:string=''): Integer;
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
@@ -8364,6 +8365,9 @@ begin
       ',sort,id)-1 AS position FROM swimlanes WHERE (boardId=' + Board + ' AND archived=0) OR id IN (' + LaneIds + '); ' +
       'UPDATE swimlanes SET sort=(SELECT position FROM structural_lane_order WHERE id=swimlanes.id) ' +
       'WHERE id IN (SELECT id FROM structural_lane_order); DROP TABLE structural_lane_order; ';
+    if (SwimlaneTitle<>'') and not CrossBoard then LaneSql:='';
+    if SwimlaneTitle<>'' then LaneSql:=LaneSql+'UPDATE swimlanes SET title='+QuotedStr(SwimlaneTitle)+
+      ' WHERE boardId='+QuotedStr(Source)+' AND id IN ('+LaneIds+'); ';
     if CrossBoard then
     begin
       LaneMapSql := 'CREATE TEMP TABLE structural_lane_lists AS SELECT l.id AS oldId,c.swimlaneId AS laneId,' +
@@ -8471,6 +8475,54 @@ begin
   Answer := '{"result":{"moved":' + IntToStr(RootCount + ListCount + LaneCount + ChecklistCount) +
     IfThen(ChecklistCard <> '', ',"cardId":"' + StringToJSONString(ChecklistCard) + '"', '') + '}}';
   Result := 200;
+end;
+
+
+function MoveStandaloneSwimlane(Db:TWLDb; const UserId:string; Args:TJSONData; out Answer:string):Integer;
+var LaneId,TargetBoard,SourceBoard,Title:string; Rows:TWLRows; Selection:TJSONArray; Value:TJSONData;
+begin
+  Answer:='{"error":"Match.Error","reason":"Expected swimlane and destination board IDs"}';
+  Result:=400;
+  if not (Args is TJSONArray) or (Args.Count<2) or (Args.Count>5) or
+    not (Args.Items[0] is TJSONString) or not (Args.Items[1] is TJSONString) then Exit;
+  LaneId:=Args.Items[0].AsString;
+  TargetBoard:=Args.Items[1].AsString;
+  Title:='';
+  if Args.Count=5 then
+  begin
+    Value:=Args.Items[4];
+    if not (Value is TJSONString) and (Value.JSONType<>jtNull) then Exit;
+    if Value is TJSONString then Title:=Trim(Value.AsString);
+  end;
+  if (LaneId='') or (TargetBoard='') or (Pos(#0,LaneId)>0) or (Pos(#0,TargetBoard)>0) or (Pos(#0,Title)>0) then Exit;
+  Rows:=Db.Query('SELECT boardId FROM swimlanes WHERE archived=0 AND id='+QuotedStr(LaneId));
+  if Length(Rows)<>1 then
+  begin
+    Answer:='{"error":"not-found","reason":"Swimlane not found"}';
+    Exit(404);
+  end;
+  SourceBoard:=Rows[0][0];
+  if AssignedOnlyMember(Db,UserId,SourceBoard) then
+  begin
+    Answer:='{"error":"not-authorized","reason":"Cannot move this swimlane"}';
+    Exit(403);
+  end;
+  if (SourceBoard=TargetBoard) and (Title='') then
+  begin
+    if not BoardCanWrite(Db,UserId,SourceBoard) then
+    begin
+      Answer:='{"error":"not-authorized","reason":"Cannot move this swimlane"}';
+      Exit(403);
+    end;
+    Answer:='{"result":true}';
+    Exit(200);
+  end;
+  Selection:=TJSONArray.Create([SourceBoard,TJSONArray.Create([TJSONObject.Create(['kind','swimlane','id',LaneId])]),
+    TJSONObject.Create(['boardId',TargetBoard])]);
+  try
+    Result:=MoveSelectedBoardCards(Db,UserId,Selection,Answer,Title);
+    if Result=200 then Answer:='{"result":true}';
+  finally Selection.Free; end;
 end;
 
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
@@ -9593,12 +9645,13 @@ begin
     finally Args.Free; end;
     Exit;
   end;
-  if (Name='structuralMoveOptions') or (Name='moveBoardObjects') then
+  if (Name='structuralMoveOptions') or (Name='moveBoardObjects') or (Name='moveSwimlane') then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content);except end;
       if Name='structuralMoveOptions' then Code:=StructuralMoveOptions(T.Db,S.UserId,Args,Error)
+      else if Name='moveSwimlane' then Code:=MoveStandaloneSwimlane(T.Db,S.UserId,Args,Error)
       else Code:=MoveSelectedBoardCards(T.Db,S.UserId,Args,Error);
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free;end;
