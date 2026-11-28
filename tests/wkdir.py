@@ -205,7 +205,11 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         row = re.search(r'<tr><td><a [^>]*>one\.example</a></td>(.*?)</tr>', body).group(1)
         cells = re.findall(r'<td[^>]*>(.*?)</td>', row)
         sizes = len(wkfix.TEXT) + len(wkfix.PNG) + 7 + 7 + 7 + 11 + 3
-        assert cells[:5] == ['wekan', '3', '5', '7', str(sizes)], cells
+        large_fixture = env.get('WELITE_TEST_GRID_FIXTURE') == '1' and env.get('WELITE_TEST_LARGE_GRID') == '1'
+        if large_fixture:
+            sizes += wkfix.LARGE_GRID_FULL_CHUNKS * wkfix.LARGE_GRID_CHUNK + len(wkfix.LARGE_GRID_TAIL)
+        assert cells[:4] == ['wekan', '3', '5', '8' if large_fixture else '7'], cells
+        assert cells[4].split()[0] == str(sizes), cells
         assert body.count('No readable WeKan database was found.') == 4, body
         # The new message in another language, from the shared WeKan catalogs.
         fi = json.loads((ROOT / 'i18n/data/fi.jsn').read_text())['wekan-data-no-database']
@@ -216,7 +220,9 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200
         assert 'Garden &lt;b&gt;&amp;&lt;/b&gt; board' in body and '<b>&</b>' not in body
         row = re.search(r'board=b1[^>]*>Garden.*?</tr>', body).group(0)
-        assert re.findall(r'<td>([^<]*)</td>', row)[-4:] == ['2', '4', '6', str(sizes - 3)], row
+        board_counts = re.findall(r'<td>([^<]*)</td>', row)[-4:]
+        assert board_counts[:3] == ['2', '4', '7' if large_fixture else '6'], row
+        assert board_counts[3].split()[0] == str(sizes - 3), row
         assert 'Old archive</a> <small>(Archived)</small>' in body and 'template-container' in body
 
         status, _, board = page('/wekan/board', root='0', domain='one.example', board='b1')
@@ -231,8 +237,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert '<font color="#' in board and '[Urgent]' in board and '[green]' in board
         assert 'Members: alice' in board and 'Assignees: bob' in board
         assert 'Due: 2026-11-19 12:34 UTC' in board and 'Checklists 1/2' in board and 'Comments 1' in board
-        assert 'Attachments 4' in board and 'Attachments 2' in board
-        assert 'Cards: 4 &nbsp; Attachments: 6' in board
+        assert 'Attachments 4' in board and f'Attachments {3 if large_fixture else 2}' in board
+        assert f'Cards: 4 &nbsp; Attachments: {7 if large_fixture else 6}' in board
         # Second-lane list only in its own lane: the first row has an empty cell under it.
         first = board.split('<tr><th align="left" valign="top">Default</th>')[1].split('<tr><th align="left" valign="top">')[0]
         assert first.endswith('<td valign="top">&nbsp;</td></tr>') and 'Second lane card' not in first, first
@@ -290,6 +296,14 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             assert b'>Download</a>' in raw
             status, headers, downloaded = file('a6', card='c2')
             assert status == 200 and downloaded == wkfix.GRID_BYTES and headers['Content-Disposition'].startswith('attachment;')
+            if large_fixture:
+                status, headers, downloaded = file('large-grid', card='c2')
+                assert status == 200 and headers['Content-Disposition'].startswith('attachment;')
+                assert len(downloaded) == wkfix.LARGE_GRID_FULL_CHUNKS * wkfix.LARGE_GRID_CHUNK + len(wkfix.LARGE_GRID_TAIL)
+                digest = hashlib.sha256()
+                for chunk in wkfix.large_grid_chunks():
+                    digest.update(chunk)
+                assert hashlib.sha256(downloaded).digest() == digest.digest()
         # NEGATIVE: path traversal, symlinks and ids that do not belong together.
         for fid, cid in [('a3', 'c1'), ('../../secret', 'c1'), ('a5', 'c2'), ('a6', 'c1'), ('a1', 'c2'), ('a7', 'c1'),
                          ('a9', 'c1'), ('a9', 'c5'), ('missing', 'c1'), ('../../../etc/passwd', 'c1')]:

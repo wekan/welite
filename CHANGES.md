@@ -6,6 +6,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download GridFS files larger than 64 MiB. Read chunks in bounded batches and
+  spool files above 8 MiB to a private temporary file before returning the
+  validated download. The portable response limit is 2 GiB minus one byte.
+  A FerretDB fixture above the old limit passes an exact-length and SHA-256
+  check through linked and CLI SQLite with FerretDB running and stopped.
+
 - Download GridFS avatars up to 64 MiB from the read-only WeKan data browser.
   Read from the selected tenant's avatar bucket and verify that GridFS metadata
   matches the avatar. Linked and CLI SQLite tests cover live and stopped

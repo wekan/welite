@@ -36,6 +36,18 @@ TEXT = b'Garden notes\nline two & <tags>\n'
 GRID_BYTES = b'chunk\x00bytes'
 GRID_ID = ObjectId(bytes.fromhex('102030405060708090a0b0c0'))
 
+LARGE_GRID_ID = ObjectId(bytes.fromhex('1234567890abcdef12345678'))
+LARGE_GRID_CHUNK = 1024 * 1024
+LARGE_GRID_FULL_CHUNKS = 64
+LARGE_GRID_TAIL = b'last chunk'
+
+
+def large_grid_chunks():
+    for n in range(LARGE_GRID_FULL_CHUNKS):
+        yield bytes([n]) * LARGE_GRID_CHUNK
+    yield LARGE_GRID_TAIL
+
+
 GRID_AVATAR_ID = ObjectId(bytes.fromhex('112233445566778899aabbcc'))
 
 
@@ -233,6 +245,18 @@ def write_with_ferretdb(ferret, dbdir, documents, keep_running=False):
             client.command({'create': name})
             if docs:
                 client.command({'insert': name, 'documents': docs})
+        if 'attachments.chunks' in documents and os.environ.get('WELITE_TEST_LARGE_GRID') == '1':
+            size = LARGE_GRID_FULL_CHUNKS * LARGE_GRID_CHUNK + len(LARGE_GRID_TAIL)
+            doc = attachment('large-grid', 'large.bin', 'bin', 'application/octet-stream', size, 'b1', 'c2',
+                             '/data/files/attachments/large-grid.bin', storage='gridfs')
+            doc['versions']['original']['meta'] = {'gridFsFileId': LARGE_GRID_ID.hex()}
+            client.command({'insert': 'attachments', 'documents': [doc]})
+            client.command({'insert': 'attachments.files', 'documents': [
+                dict(_id=LARGE_GRID_ID, length=size, chunkSize=LARGE_GRID_CHUNK,
+                     metadata=dict(fileId='large-grid', versionName='original'))]})
+            for n, chunk in enumerate(large_grid_chunks()):
+                client.command({'insert': 'attachments.chunks', 'documents': [
+                    dict(_id=f'large-grid-{n}', files_id=LARGE_GRID_ID, n=n, data=chunk)]})
     except BaseException:
         server.terminate()
         server.wait(10)

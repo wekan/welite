@@ -126,7 +126,7 @@ function WKDatabaseBytes(const DbFile: string): Int64;
 
 implementation
 
-uses Base64, Math, StrUtils, DateUtils, wlsjson{$IFNDEF WLDB_CLI}, ctypes{$ENDIF};
+uses wltmp, Base64, Math, StrUtils, DateUtils, wlsjson{$IFNDEF WLDB_CLI}, ctypes{$ENDIF};
 
 {$IFNDEF WLDB_CLI}
 // SQLite 3.7.4+; not in FPC's binding. True only for a statement that cannot write.
@@ -821,11 +821,39 @@ begin
   Result := WKStoredFile(Site, Doc, 'avatars', Reason);
 end;
 
+type
+  TGridSpool = class(TFileStream)
+  private
+    FDirectory: string;
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TGridSpool.Create;
+begin
+  FDirectory := NewTempDir;
+  inherited Create(FDirectory + 'gridfs.tmp', fmCreate);
+end;
+
+destructor TGridSpool.Destroy;
+begin
+  inherited Destroy;
+  if FDirectory <> '' then
+  begin
+    DeleteFile(FDirectory + 'gridfs.tmp');
+    RemoveDir(ExcludeTrailingPathDelimiter(FDirectory));
+  end;
+end;
+
 function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string): TStream;
-const MaxGridBytes = 64 * 1024 * 1024;
+const
+  MemoryLimit = 8 * 1024 * 1024;
+  MaxChunkBytes = 16 * 1024 * 1024;
+  QueryBytes = 4 * 1024 * 1024;
 var Id, Bytes, TableName, Where: string; Headers, Rows: TWLRows;
-  FileSize, ChunkSize, Expected, LeftBytes, ItemSize: Int64; I: Integer; C: Char;
-  Stream: TMemoryStream;
+  FileSize, ChunkSize, Expected, LeftBytes, ItemSize, NextChunk, Batch, BatchEnd: Int64;
+  I: Integer; C: Char; ChunkQuery: string; Stream: TStream;
 begin
   Result := nil;
   if WKStr(Doc, 'versions.original.storage') <> 'gridfs' then Exit;
@@ -842,32 +870,46 @@ begin
   if Length(Headers) <> 1 then Exit;
   FileSize := StrToInt64Def(Headers[0][0], -1);
   ChunkSize := StrToInt64Def(Headers[0][1], -1);
-  if (FileSize < 0) or (FileSize > MaxGridBytes) or (ChunkSize <= 0) or (ChunkSize > MaxGridBytes) then Exit;
+  // The HTTP response length must fit on 32-bit targets.
+  if (FileSize < 0) or (FileSize > High(LongInt)) or
+     (ChunkSize <= 0) or (ChunkSize > MaxChunkBytes) then Exit;
   Expected := (FileSize + ChunkSize - 1) div ChunkSize;
   TableName := Db.From(Bucket + '.chunks');
-  Stream := TMemoryStream.Create;
+  if FileSize > MemoryLimit then Stream := TGridSpool.Create
+  else Stream := TMemoryStream.Create;
   try
     if TableName <> '' then
     begin
       Where := WKField('files_id') + '=' + WKLit(Id) + ' AND ' +
         WKField('$s.p.files_id.t') + '=' + WKLit('objectId');
       if Db.Count(Bucket + '.chunks', Where) <> Expected then Exit;
-      Rows := Db.Query('SELECT ' + WKField('n') + ',' + WKField('data') + ' FROM ' + TableName +
+      ChunkQuery := 'SELECT ' + WKField('n') + ',' + WKField('data') + ' FROM ' + TableName +
         ' WHERE ' + Where + ' AND ' + WKField('$s.p.n.t') + ' IN (''int'',''long'') AND ' +
         WKField('$s.p.data.t') + '=' + WKLit('binData') + ' AND ' +
         WKField('$s.p.data.s') + '=0 AND length(' + WKField('data') + ')=4*((' +
         'min(' + IntToStr(ChunkSize) + ',' + IntToStr(FileSize) + '-' + WKField('n') +
-        '*' + IntToStr(ChunkSize) + ')+2)/3) ORDER BY ' + WKField('n') + ';');
-      if Length(Rows) <> Expected then Exit;
+        '*' + IntToStr(ChunkSize) + ')+2)/3)';
+      Batch := Max(Int64(1), Min(Int64(256), QueryBytes div ChunkSize));
       LeftBytes := FileSize;
-      for I := 0 to High(Rows) do
+      NextChunk := 0;
+      while NextChunk < Expected do
       begin
-        if StrToInt64Def(Rows[I][0], -1) <> I then Exit;
-        ItemSize := Min(ChunkSize, LeftBytes);
-        try Bytes := DecodeStringBase64(Rows[I][1], True); except Exit; end;
-        if Length(Bytes) <> ItemSize then Exit;
-        if ItemSize > 0 then Stream.WriteBuffer(Bytes[1], Length(Bytes));
-        Dec(LeftBytes, ItemSize);
+        BatchEnd := Min(Expected, NextChunk + Batch);
+        Rows := Db.Query(ChunkQuery + ' AND ' + WKField('n') + '>=' + IntToStr(NextChunk) +
+          ' AND ' + WKField('n') + '<' + IntToStr(BatchEnd) + ' ORDER BY ' + WKField('n') +
+          ' LIMIT ' + IntToStr(BatchEnd - NextChunk + 1) + ';');
+        if Length(Rows) <> BatchEnd - NextChunk then Exit;
+        for I := 0 to High(Rows) do
+        begin
+          if StrToInt64Def(Rows[I][0], -1) <> NextChunk then Exit;
+          ItemSize := Min(ChunkSize, LeftBytes);
+          try Bytes := DecodeStringBase64(Rows[I][1], True); except Exit; end;
+          if Length(Bytes) <> ItemSize then Exit;
+          Stream.WriteBuffer(Bytes[1], Length(Bytes));
+          Dec(LeftBytes, ItemSize);
+          Inc(NextChunk);
+        end;
+        Rows := nil;
       end;
     end
     else if FileSize <> 0 then Exit;
