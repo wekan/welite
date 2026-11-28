@@ -15325,6 +15325,8 @@ var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGu
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
+  LabelSnapshot, LabelGuard, OldLabels: string; LabelRows:TWLRows;
+  BeforeLabels,AfterLabels:TJSONObject;
   BeforeTime,AfterTime:TJSONObject; TimeRows,OldDates,ArchiveRows:TWLRows; DateIndex:Integer; DateWrites:array[0..3] of string;
 begin
   HasCompletion:=False;OldDone:=False;Done:=False;OldOvertime:=False;Overtime:=False;
@@ -15512,14 +15514,41 @@ begin
   if HasOvertime then OldOvertime:=Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+' AND isOvertime=1;'))=1;
   if HasTitle then OldTitle:=CardTextOf(T.Db,CardId,'title');
   if HasDescription then OldDescription:=CardTextOf(T.Db,CardId,'description');
+  LabelGuard:='';
+  if BodyHasField(aRequest,'labelIds') then
+  begin
+    LabelSnapshot:='(SELECT json_group_array(labelId) FROM (SELECT labelId FROM card_labels WHERE cardId='+
+      QuotedStr(CardId)+' ORDER BY labelId))';
+    LabelRows:=T.Db.Query('SELECT '+LabelSnapshot+';');
+    if Length(LabelRows)<>1 then begin SendError(aResponse,500,'Could not read card labels');Exit;end;
+    OldLabels:=LabelRows[0][0];
+    LabelGuard:='SELECT CASE WHEN '+LabelSnapshot+'='+QuotedStr(OldLabels)+
+      ' THEN 1 ELSE json(''Card labels changed'') END; ';
+  end;
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+
-    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+Sets+ArchiveSql+Relations+' COMMIT;') then
+    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+LabelGuard+Sets+ArchiveSql+Relations+' COMMIT;') then
   begin
     T.Db.Exec('ROLLBACK;');
     if HasTitle and (Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1) then
       SendJson(aResponse,CardNotFound,404)
     else SendError(aResponse,500,'Could not edit card');
     Exit;
+  end;
+  if LabelGuard<>'' then
+  begin
+    LabelRows:=T.Db.Query('SELECT '+LabelSnapshot+';');
+    if (Length(LabelRows)=1) and (LabelRows[0][0]<>OldLabels) then
+    begin
+      BeforeLabels:=TJSONObject.Create(['field','labelIds','value',GetJSON(OldLabels)]);
+      AfterLabels:=TJSONObject.Create(['field','labelIds','value',GetJSON(LabelRows[0][0])]);
+      try
+        try
+          RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'labels','edited',BeforeLabels,AfterLabels);
+        except
+          // History never fails the edit it records.
+        end;
+      finally BeforeLabels.Free;AfterLabels.Free;end;
+    end;
   end;
   if Length(OldDates)=1 then
     for DateIndex:=Low(DateFields) to High(DateFields) do
