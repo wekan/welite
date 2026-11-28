@@ -537,6 +537,13 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
                 for chunk in wkfix.large_grid_chunks():
                     digest.update(chunk)
                 assert actual_digest == digest.digest()
+        if env.get('WELITE_TEST_OBJECTS') == '1':
+            object_args = dict(root='0', domain='one.example', board='b2', card='c5', file='a9', sessionId=admin)
+            object_url = '/wekan/file?' + urlencode(object_args)
+            status, headers, payload = request('GET', object_url)
+            assert status == 200 and payload == b'old' and headers['Content-Disposition'].startswith('attachment;'), (status, payload)
+            status, _, detail = request('GET', object_url + '&view=1')
+            assert status == 200 and b'>Download</a>' in detail
         # NEGATIVE: path traversal, symlinks and ids that do not belong together.
         for fid, cid in [('a3', 'c1'), ('../../secret', 'c1'), ('a5', 'c2'), ('a6', 'c1'), ('a1', 'c2'), ('a7', 'c1'),
                          ('a9', 'c1'), ('a9', 'c5'), ('missing', 'c1'), ('../../../etc/passwd', 'c1')]:
@@ -617,6 +624,15 @@ def main():
         env = dict(os.environ, WELITE_WEKAN_ROOTS=';'.join(map(str, roots)),
                    WELITE_TEST_GRID_FIXTURE='1' if ferret else '0')
         env.pop('WELITE_SHORT_NAMES', None)
+        if os.environ.get('WELITE_TEST_OBJECTS') == '1':
+            assert ferret and shutil.which('rclone'), 'The object fixture needs FerretDB and rclone'
+            objects = tmp / 'objects'
+            objects.mkdir()
+            (objects / 'a9-original-old.txt').write_bytes(b'old')
+            env['RCLONE_CONFIG_WELITETEST_TYPE'] = 'alias'
+            env['RCLONE_CONFIG_WELITETEST_REMOTE'] = str(objects)
+            env['WELITE_WEKAN_OBJECT_REMOTES'] = json.dumps({'0': {'one.example': {'s3': 'welitetest:'}}})
+
         builds = {}
         for backend, flags in [('linked', []), ('cli', ['-dWLDB_CLI'])]:
             compile_program(ROOT / 'tests/wkdir.lpr', tmp / 'build' / backend / 'harness', flags)

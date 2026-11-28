@@ -153,10 +153,25 @@ before opening the read-only views.
 Filesystem attachment and
 avatar downloads read the corresponding entries from the same ZIP.
 
+To enable object-storage downloads, place `rclone` on PATH and configure
+read-only remotes in rclone. Set `WELITE_WEKAN_OBJECT_REMOTES` to a JSON
+object keyed by configured root index, domain (or the empty string for the
+root's own site), and WeKan storage type. For example, to read S3 objects
+from the first root's `shop.example` site:
+
+```json
+{"0":{"shop.example":{"s3":"shop-read:wekan-files"}}}
+```
+
+Supported metadata types are `s3`, `azure`, `gcs`, and `webdav`. Each
+configured remote or prefix should contain only that site's objects. The
+browser accepts flat object keys recorded by WeKan. Downloads are staged
+in WeLite's temporary directory.
+
 ## Not done
 
 - Sandstorm grain backups that require a SQLite super-journal remain open.
-- Object-storage attachment downloads remain open.
+- Provider-specific object-storage acceptance remains open.
 - Verified on native Linux aarch64 and emulated Linux x86-64. Windows x86
   and x86-64 builds pass. The database-to-attachment-preview path passes in
   Linux Dillo and NetSurf at 640×480 and 320×480. Windows runtime, other targets and

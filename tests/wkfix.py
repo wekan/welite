@@ -94,6 +94,13 @@ def attachment(fid, name, ext, kind, size, board, card, recorded, storage='fs', 
     return doc
 
 
+def archived_attachment():
+    doc = attachment('a9', 'old.txt', 'txt', 'text/plain', 3, 'b2', 'c5', '/data/files/attachments/a9.txt')
+    if os.environ.get('WELITE_TEST_OBJECTS') == '1':
+        doc['versions']['original'].update(storage='s3', path='a9-original-old.txt')
+    return doc
+
+
 def one_documents():
     """Domain one.example: a board with every element the viewer shows."""
     return {
@@ -197,7 +204,7 @@ def one_documents():
             grid_attachment(),
             # Soft-deleted: not shown and not counted.
             attachment('a7', 'gone.txt', 'txt', 'text/plain', 5, 'b1', 'c1', '/data/files/attachments/a7.txt', deletedAt=DateMs(T0)),
-            attachment('a9', 'old.txt', 'txt', 'text/plain', 3, 'b2', 'c5', '/data/files/attachments/a9.txt'),
+            archived_attachment(),
         ],
     }
 

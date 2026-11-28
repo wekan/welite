@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download WeKan object-storage attachments and avatars through per-site
+  rclone remotes. The read-only browser scopes object keys to the configured
+  remote and serves a temporary copy. Both SQLite backends verified a
+  local rclone alias with FerretDB metadata.
+
 - Compile the WeKan data-reader test harness for Windows x86 and x86-64 with
   linked and CLI SQLite. The HTTP fixture runner recognizes Windows executable
   names, path separators and directory symlinks.

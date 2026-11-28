@@ -33,7 +33,7 @@ procedure WeKanAvatarsEndpoint(aRequest: TRequest; aResponse: TResponse);
 implementation
 
 uses StrUtils, Math, fpjson, wldb, wltenant, wlauth, wladmin, wlhtml, wli18n, wllocale, wlcolors,
-  wlstore, wlsjson, wlwkdir, wlzipimp;
+  wlstore, wlsjson, wlwkdir, wlzipimp, wltmp, Process;
 
 type
   TPage = record
@@ -110,6 +110,85 @@ begin
       FreeAndNil(Stream);
     end;
   finally Leaves.Free; end;
+end;
+
+type
+  TObjectDownload = class(TFileStream)
+  public
+    destructor Destroy; override;
+  end;
+
+destructor TObjectDownload.Destroy;
+var Path: string;
+begin
+  Path := FileName;
+  inherited Destroy;
+  DeleteFile(Path);
+  RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(Path)));
+end;
+
+function ObjectSource(const Site: TWKSite; Doc: TJSONObject): string;
+var Config, Root, Entry, RemoteValue: TJSONData;
+  Provider, Key, Remote, SiteKey: string; Separator, I: Integer;
+begin
+  Result := '';
+  if Site.Grain <> '' then Exit;
+  Provider := WKStr(Doc, 'versions.original.storage');
+  if not MatchStr(Provider, ['s3', 'azure', 'gcs', 'webdav']) then Exit;
+  Key := WKStr(Doc, 'versions.original.path');
+  if Key = '' then Key := WKStr(Doc, 'versions.original.meta.' + Provider + 'FileId');
+  if not WKSafeLeaf(Key) then Exit;
+  Remote := GetEnvironmentVariable('WELITE_WEKAN_OBJECT_REMOTES');
+  if Remote = '' then Exit;
+  Config := nil;
+  try
+    try
+      Config := GetJSON(Remote);
+      if not (Config is TJSONObject) then Exit;
+      Root := TJSONObject(Config).Find(IntToStr(Site.Root));
+      if not (Root is TJSONObject) then Exit;
+      SiteKey := Site.Domain;
+      Entry := TJSONObject(Root).Find(SiteKey);
+      if not (Entry is TJSONObject) then Exit;
+      RemoteValue := TJSONObject(Entry).Find(Provider);
+      if not (RemoteValue is TJSONString) then Exit;
+      Remote := RemoteValue.AsString;
+      Separator := Pos(':', Remote);
+      if Separator <= 1 then Exit;
+      for I := 1 to Separator - 1 do
+        if not (Remote[I] in ['A'..'Z', 'a'..'z', '0'..'9','_','-']) then Exit;
+      if Remote[1] = '-' then Exit;
+      if not (Remote[Length(Remote)] in [':','/']) then Remote := Remote + '/';
+      Result := Remote + Key;
+    except
+      Result := '';
+    end;
+  finally Config.Free; end;
+end;
+
+function ObjectFile(const Source: string): TStream;
+var Directory, Path, Output: string;
+begin
+  Result := nil;
+  if Source = '' then Exit;
+  Directory := NewTempDir;
+  Path := Directory + 'object.tmp';
+  try
+    try
+      if RunCommand('rclone', ['copyto', '--no-traverse', '--retries', '1',
+        '--contimeout', '10s', '--timeout', '30s', '--max-duration', '15m', '--', Source, Path],
+        Output, [poNoConsole]) and FileExists(Path) then
+        Result := TObjectDownload.Create(Path, fmOpenRead or fmShareDenyWrite);
+    except
+      FreeAndNil(Result);
+    end;
+  finally
+    if Result = nil then
+    begin
+      DeleteFile(Path);
+      RemoveDir(ExcludeTrailingPathDelimiter(Directory));
+    end;
+  end;
 end;
 
 const
@@ -741,7 +820,7 @@ begin
     if not WKValidId(Id) then Continue;
     Query := BoardQuery(Data) + '&card=' + HTTPEncode(CardId) + '&file=' + HTTPEncode(Id);
     Found := WKAttachmentFile(Data.Site, Doc, Reason);
-    if (Found <> '') or GrainFile(Data.Db, Doc, 'attachments', False, Unused) then State := Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'))
+    if (Found <> '') or GrainFile(Data.Db, Doc, 'attachments', False, Unused) or (ObjectSource(Data.Site, Doc) <> '') then State := Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'))
     else if Reason = 'storage' then State := HtmlEncode(WKStr(Doc, 'versions.original.storage'))
     else State := W(P, 'attachment-repair-broken', 'Not found');
     Result := Result + '<tr><td>' + Link(P, '/wekan/file', Query + '&view=1', WKStr(Doc, 'name')) + '</td><td>' +
@@ -922,6 +1001,7 @@ begin
         begin
           if not GrainFile(Data.Db, Doc, 'attachments', True, Grid) then
             Grid := WKGridFile(Data.Db, Doc, 'attachments');
+          if Grid = nil then Grid := ObjectFile(ObjectSource(Data.Site, Doc));
           if Grid <> nil then
           begin
             if Param(aRequest, 'preview') <> '1' then Kind := '';
@@ -958,7 +1038,7 @@ begin
       Body := Body + '<tr><th align="left">' + W(P, 'file', 'File') + '</th><td>';
       if Found <> '' then
         Body := Body + Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download')) + ' ' + Bytes(WKFileBytes(Found))
-      else if GrainFile(Data.Db, Doc, 'attachments', False, Grid) then
+      else if GrainFile(Data.Db, Doc, 'attachments', False, Grid) or (ObjectSource(Data.Site, Doc) <> '') then
         Body := Body + Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'))
       else if Reason = 'storage' then
       begin
@@ -1435,6 +1515,7 @@ begin
           Found := WKAvatarFile(Site, Doc, Reason);
           if (Found = '') and not GrainFile(Db, Doc, 'avatars', True, Grid) then
             Grid := WKGridFile(Db, Doc, 'avatars');
+          if (Found = '') and (Grid = nil) then Grid := ObjectFile(ObjectSource(Site, Doc));
         end;
       end;
       if Grid <> nil then
@@ -1467,7 +1548,7 @@ begin
       Name := WKStr(Doc, 'name');
       if Name = '' then Name := Id;
       Body := Body + '<li>' + HtmlEncode(Name);
-      if (WKAvatarFile(Site, Doc, Reason) <> '') or GrainFile(Db, Doc, 'avatars', False, Grid) or
+      if (WKAvatarFile(Site, Doc, Reason) <> '') or GrainFile(Db, Doc, 'avatars', False, Grid) or (ObjectSource(Site, Doc) <> '') or
          ((WKStr(Doc, 'versions.original.storage') = 'gridfs') and
           (WKStr(Doc, 'versions.original.meta.gridFsFileId') <> '')) then
         Body := Body + ' ' + Link(P, '/wekan/avatars', Query + '&avatar=' + HTTPEncode(Id), P.Words.Text('download', 'Download'));
