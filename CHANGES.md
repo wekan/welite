@@ -806,7 +806,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Chromium fixture verifies the imported card and its visible content.
 
 - Scrum velocity exports closed-sprint snapshot totals as PDF and Excel.
-  Assigned-only members receive totals for their visible cards. All 11
+  A shared Chromium test checks totals for assigned-only readers when sprint
+  snapshot rows are stored separately. Assigned-only members receive totals
+  for their visible cards. All 11
   shared export access tests pass. Shared Chromium coverage also confirms that
   assigned-only private members cannot download unrestricted board exports
   or PDF and Excel exports of cards outside their assignments.

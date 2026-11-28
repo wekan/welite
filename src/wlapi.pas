@@ -3595,6 +3595,43 @@ begin
     if not (C in ['a'..'z', 'A'..'Z', '0'..'9', '_', '-']) then Exit('');
 end;
 
+function ReadScrumSnapshotCards(Db: TWLDb; Snap: TJSONObject;
+  const BoardId, SprintId, Kind, ChunkTable, TimestampSql: string): TJSONArray;
+var Data, Part: TJSONData; Chunk: TJSONObject; Chunks: TWLRows; N, J: Integer;
+begin
+  Result := TJSONArray.Create;
+  try
+    if Snap=nil then Exit;
+    if Snap.Get('stored','') <> 'rows' then
+    begin
+      Data := Snap.Find('cards');
+      if Data is TJSONArray then
+        for J:=0 to Data.Count-1 do if Data.Items[J] is TJSONObject then Result.Add(Data.Items[J].Clone);
+      Exit;
+    end;
+    Chunks := nil;
+    if (ChunkTable<>'') and (TimestampSql<>'') then
+      Chunks := Db.Query('SELECT json(_ferretdb_sjson) FROM ' + ChunkTable +
+        ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')=' + QuotedStr(BoardId) +
+        ' AND json_extract(_ferretdb_sjson,''$.sprintId'')=' + QuotedStr(SprintId) +
+        ' AND json_extract(_ferretdb_sjson,''$.kind'')=' + QuotedStr(Kind) +
+        ' AND json_extract(_ferretdb_sjson,''$.at'')=' + TimestampSql +
+        ' ORDER BY CAST(COALESCE(json_extract(_ferretdb_sjson,''$.chunk.$i''),' +
+        'json_extract(_ferretdb_sjson,''$.chunk'')) AS INTEGER);');
+    if Length(Chunks)<>Snap.Get('chunks',-1) then raise Exception.Create('Incomplete sprint snapshot');
+    for N:=0 to High(Chunks) do
+    begin
+      Chunk:=ExactObject(PlainDocument(Chunks[N][0]));
+      try
+        Part:=Chunk.Find('rows');
+        if (Chunk.Get('chunk',-1)<>N) or not (Part is TJSONArray) then raise Exception.Create('Incomplete sprint snapshot');
+        for J:=0 to Part.Count-1 do if Part.Items[J] is TJSONObject then Result.Add(Part.Items[J].Clone);
+      finally Chunk.Free; end;
+    end;
+    if Result.Count<>Snap.Get('rowCount',-1) then raise Exception.Create('Incomplete sprint snapshot');
+  except Result.Free; raise; end;
+end;
+
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 const Groups: array[0..5] of string = ('committed','completed','added','removed','incomplete','completedCommitment');
 type TTotals = record
@@ -3615,43 +3652,16 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     if Length(Rows)=1 then Result := '"' + StringReplace(Rows[0][0], '"', '""', [rfReplaceAll]) + '"';
   end;
   function Snapshot(const Key, Kind: string): TJSONArray;
-  var Data, Part: TJSONData; Snap, Chunk: TJSONObject; Chunks: TWLRows; N, J: Integer; Expected: TJSONData;
+  var Data: TJSONData; Snap: TJSONObject; SprintId, TimestampSql: string;
   begin
-    Result := TJSONArray.Create;
-    try
-      Data := Sprint.Find(Key);
-      if not (Data is TJSONObject) then Exit;
-      Snap := TJSONObject(Data);
-      if Snap.Get('stored','') <> 'rows' then
-      begin
-        Data := Snap.Find('cards');
-        if Data is TJSONArray then
-          for J:=0 to Data.Count-1 do if Data.Items[J] is TJSONObject then Result.Add(Data.Items[J].Clone);
-        Exit;
-      end;
-      Chunks := nil;
-      Expected := Snap.Find('at');
-      if (ChunkTable<>'') and (Expected<>nil) then
-        Chunks := T.Db.Query('SELECT json(_ferretdb_sjson) FROM ' + ChunkTable +
-          ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')=' + QuotedStr(BoardId) +
-          ' AND json_extract(_ferretdb_sjson,''$.sprintId'')=' + QuotedStr(Sprint.Get('_id','')) +
-          ' AND json_extract(_ferretdb_sjson,''$.kind'')=' + QuotedStr(Kind) +
-          ' AND json_extract(_ferretdb_sjson,''$.at'')=(SELECT json_extract(_ferretdb_sjson,' +
-          QuotedStr('$.'+Key+'.at') + ') FROM '+SprintTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')=' +
-          QuotedStr(Sprint.Get('_id','')) + ') ORDER BY CAST(COALESCE(json_extract(_ferretdb_sjson,''$.chunk.$i''),' +
-          'json_extract(_ferretdb_sjson,''$.chunk'')) AS INTEGER);');
-      if Length(Chunks)<>Snap.Get('chunks',-1) then raise Exception.Create('Incomplete sprint snapshot');
-      for N:=0 to High(Chunks) do
-      begin
-        Chunk:=ExactObject(PlainDocument(Chunks[N][0]));
-        try
-          Part:=Chunk.Find('rows');
-          if (Chunk.Get('chunk',-1)<>N) or not (Part is TJSONArray) then raise Exception.Create('Incomplete sprint snapshot');
-          for J:=0 to Part.Count-1 do if Part.Items[J] is TJSONObject then Result.Add(Part.Items[J].Clone);
-        finally Chunk.Free; end;
-      end;
-      if Result.Count<>Snap.Get('rowCount',-1) then raise Exception.Create('Incomplete sprint snapshot');
-    except Result.Free; raise; end;
+    Data := Sprint.Find(Key);
+    Snap := nil;
+    if Data is TJSONObject then Snap := TJSONObject(Data);
+    SprintId := Sprint.Get('_id','');
+    TimestampSql := '(SELECT json_extract(_ferretdb_sjson,' + QuotedStr('$.'+Key+'.at') +
+      ') FROM '+SprintTable+' WHERE json_extract(_ferretdb_sjson,''$._id'')=' +
+      QuotedStr(SprintId) + ')';
+    Result := ReadScrumSnapshotCards(T.Db, Snap, BoardId, SprintId, Kind, ChunkTable, TimestampSql);
   end;
   function CanCount(const Id: string): Boolean;
   begin
