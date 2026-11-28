@@ -805,6 +805,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   lists, swimlanes, tasks, dates, labels and subtasks into WeLite. The shared
   Chromium fixture verifies the imported card and its visible content.
 
+- Board JSON exports include Scrum sprints, releases, events and daily
+  observations. Scoped exports retain snapshot rows and event follow-ups
+  for exported cards, recalculate snapshot totals and report omitted
+  references. A shared Chromium fixture checks full and card-scoped JSON
+  exports, including separately stored snapshot rows.
+
 - Scrum velocity exports closed-sprint snapshot totals as PDF and Excel.
   A shared Chromium test checks totals for assigned-only readers when sprint
   snapshot rows are stored separately. Assigned-only members receive totals

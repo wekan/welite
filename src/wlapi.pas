@@ -2959,6 +2959,16 @@ procedure ExcludeBoardArchive(Board: TJSONObject); forward;
 function DownloadScopeId(Request: TRequest; const Key: string): string; forward;
 procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False; FilterNativePeople: Boolean = False); forward;
 procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string); forward;
+procedure AddScrumTransfer(Db:TWLDb; Board:TJSONObject; const BoardId:string; Scoped:Boolean); forward;
+
+function IncludesScrumExport(const Fields:string):Boolean;
+var Field:string;
+begin
+  if Fields='' then Exit(True);
+  for Field in Fields.Split([',']) do
+    if Trim(Field)='scrum' then Exit(True);
+  Result:=False;
+end;
 
 procedure PruneBoardExportUsers(Board: TJSONObject);
 var Ids: TStringList; Rows: TJSONArray; Row: TJSONObject;
@@ -3078,6 +3088,9 @@ begin
       if ExcludeArchive then ExcludeBoardArchive(Payload);
       ScopeBoardExport(Payload, LaneId, ListId, CardId, ChecklistId);
       if Fields <> '' then FilterBoardExportFields(Payload,Fields,True,False,True,True);
+      if IncludesScrumExport(Fields) then
+        AddScrumTransfer(T.Db,Payload,BoardId,ExcludeArchive or (LaneId<>'') or (ListId<>'') or
+          (CardId<>'') or (ChecklistId<>''));
       if Filtered then PruneBoardExportUsers(Payload);
       if Filtered and IncludeFiles then AddFilteredExportFiles(T, Payload, BoardId);
     except SendError(aResponse,500,'Could not scope board export');Exit;end;
@@ -3630,6 +3643,268 @@ begin
     end;
     if Result.Count<>Snap.Get('rowCount',-1) then raise Exception.Create('Incomplete sprint snapshot');
   except Result.Free; raise; end;
+end;
+
+procedure AddScrumTransfer(Db:TWLDb; Board:TJSONObject; const BoardId:string; Scoped:Boolean);
+var Transfer, Settings, Item, Meta:TJSONObject; Spr, Rel, Events, Daily, Losses, OutputRows:TJSONArray;
+  Cards, Lists, Fields, SprintIds, ReleaseIds, MissingFields:TStringList;
+  Source, Value:TJSONData; Collection, ChunkTable, Id:string; I,J,Count:Integer;
+  Shared:Boolean;
+
+  function Ids:TStringList;
+  begin
+    Result:=TStringList.Create;
+    Result.CaseSensitive:=True; Result.Sorted:=True; Result.Duplicates:=dupIgnore;
+  end;
+
+  function TableFor(const Name:string):string;
+  var Rows:TWLRows;
+  begin
+    Result:='';
+    if not Shared then
+    begin
+      case Name of
+        'scrumSprints': Result:='_wl_scrum_sprints';
+        'scrumReleases': Result:='_wl_scrum_releases';
+      end;
+      if (Result<>'') and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(Result)))<>1) then Result:='';
+      Exit;
+    end;
+    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(Name));
+    if Length(Rows)=1 then Result:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+    if Length(Rows)>1 then raise Exception.Create('Ambiguous Scrum collection');
+  end;
+
+  procedure ConvertDates(Doc:TJSONObject; const Keys:array of string);
+  var Key:string; Value:TJSONData; Ms:Int64;
+  begin
+    for Key in Keys do
+    begin
+      Value:=Doc.Find(Key);
+      if (Value is TJSONNumber) and TryStrToInt64(Value.AsJSON,Ms) then
+      begin
+        Doc.Delete(Key);
+        Doc.Add(Key,JsonDate(Ms));
+      end;
+    end;
+  end;
+
+  function ReadRows(const Name:string):TJSONArray;
+  var TableName,ColumnName,Key:string; Rows:TWLRows; Row:TWLRow; Doc, Raw:TJSONObject; Stamp:TJSONData;
+  begin
+    Result:=TJSONArray.Create;
+    try
+      TableName:=TableFor(Name);
+      if TableName='' then Exit;
+      if Shared then ColumnName:='_ferretdb_sjson' else ColumnName:='document';
+      Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE json_extract('+ColumnName+
+        ','+QuotedStr('$.boardId')+')='+QuotedStr(BoardId)+
+        ' ORDER BY json_extract('+ColumnName+','+QuotedStr('$._id')+') LIMIT 10001');
+      if Length(Rows)>10000 then raise Exception.Create('Scrum export limit exceeded');
+      for Row in Rows do
+      begin
+        if Shared then
+        begin
+          Doc:=ExactObject(PlainDocument(Row[0]));
+          Result.Add(Doc);
+          Raw:=ExactObject(Row[0]);
+          try
+            for Key in ['startSnapshot','closeSnapshot','snapshot'] do
+              if Doc.Find(Key) is TJSONObject then
+              begin
+                Stamp:=Raw.FindPath(Key+'.at');
+                if Stamp<>nil then Doc.Objects[Key].Add('_exportTimestamp',Stamp.Clone);
+                ConvertDates(Doc.Objects[Key],['at']);
+              end;
+          finally Raw.Free; end;
+        end
+        else
+        begin
+          Doc:=ExactObject(Row[0]);
+          Result.Add(Doc);
+        end;
+        ConvertDates(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','startedAt','completedAt',
+          'cancelledAt','releasedAt','startsAt','capturedAt']);
+      end;
+    except Result.Free; raise; end;
+  end;
+
+  procedure AddLoss(const Path,SourceId,Reason:string);
+  begin Losses.Add(TJSONObject.Create(['path',Path,'sourceId',SourceId,'reason',Reason])); end;
+
+  procedure CheckEstimateField(Doc:TJSONObject);
+  var FieldId:string;
+  begin
+    FieldId:=Doc.Get('estimateCustomFieldId','');
+    if (FieldId<>'') and (Fields.IndexOf(FieldId)<0) then MissingFields.Add(FieldId);
+  end;
+
+  procedure Remember(SetOfIds:TStringList; const Value:string);
+  begin if Value<>'' then SetOfIds.Add(Value); end;
+
+  procedure RememberArray(SetOfIds:TStringList; Value:TJSONData);
+  var K:Integer;
+  begin
+    if Value is TJSONArray then
+      for K:=0 to Value.Count-1 do
+        if Value.Items[K] is TJSONString then Remember(SetOfIds,Value.Items[K].AsString);
+  end;
+
+  procedure ExportSnapshot(Doc:TJSONObject; const Key,Kind,SprintId,Path:string);
+  var Snap, Row:TJSONObject; Rows:TJSONArray; Data,Estimate,RawStamp:TJSONData;
+    Stamp:string; K,Missing:Integer; Total:Double;
+  begin
+    Data:=Doc.Find(Key);
+    if not (Data is TJSONObject) then Exit;
+    Snap:=TJSONObject(Data);
+    Stamp:='';
+    RawStamp:=Snap.Find('_exportTimestamp');
+    if RawStamp<>nil then Stamp:='json_extract('+QuotedStr(Snap.AsJSON)+','+QuotedStr('$._exportTimestamp')+')';
+    Rows:=ReadScrumSnapshotCards(Db,Snap,BoardId,SprintId,Kind,ChunkTable,Stamp);
+    try
+      Snap.Delete('_exportTimestamp'); Snap.Delete('stored'); Snap.Delete('chunks'); Snap.Delete('rowCount');
+      Missing:=0; Total:=0;
+      for K:=Rows.Count-1 downto 0 do
+      begin
+        Row:=Rows.Objects[K];
+        if (Cards.IndexOf(Row.Get('cardId',''))<0) or (Lists.IndexOf(Row.Get('listId',''))<0) then
+        begin
+          AddLoss(Path,Row.Get('cardId',''),'card-or-list-not-exported');
+          Rows.Delete(K);
+          Snap.Booleans['partial']:=True;
+          Continue;
+        end;
+        Estimate:=Row.Find('estimate');
+        if Estimate is TJSONNumber then Total:=Total+Estimate.AsFloat else Inc(Missing);
+      end;
+      Snap.Delete('cards'); Snap.Add('cards',Rows); Rows:=nil;
+      Snap.Integers['missingEstimates']:=Missing; Snap.Floats['totalEstimate']:=Total;
+      CheckEstimateField(Snap);
+    finally Rows.Free; end;
+  end;
+
+  procedure Clean(Doc:TJSONObject);
+  var Key:string;
+  begin
+    for Key in ['boardId','revision','rolloverPending','closedFromRevision','scrumImportPending',
+      'incarnation','reportTotals','rolloverTotal','rolloverDone','rolloverError','rolloverLease'] do Doc.Delete(Key);
+  end;
+
+  procedure CheckPending(const Name:string);
+  var TableName:string;
+  begin
+    TableName:=TableFor(Name);
+    if (TableName<>'') and (Length(Db.Query('SELECT 1 FROM '+TableName+
+      ' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(BoardId)))>0) then
+      raise Exception.Create('Pending Scrum operation');
+  end;
+
+begin
+  Shared:=IsShared(Db);
+  Transfer:=TJSONObject.Create;
+  Losses:=TJSONArray.Create;
+  Cards:=Ids; Lists:=Ids; Fields:=Ids; SprintIds:=Ids; ReleaseIds:=Ids; MissingFields:=Ids;
+  Spr:=nil; Rel:=nil; Events:=nil; Daily:=nil;
+  try
+    CheckPending('scrumImportPending');
+    CheckPending('scrumHistoryPending');
+    ChunkTable:=TableFor('scrumSnapshotRows');
+    Spr:=ReadRows('scrumSprints'); Rel:=ReadRows('scrumReleases');
+    Events:=ReadRows('scrumEvents'); Daily:=ReadRows('scrumDailySnapshots');
+    Board.Delete('scrumTransfer'); Board.Delete('scrumTransferLosses');
+    Transfer.Add('format','wekan-scrum-2');
+    Source:=Board.Find('scrum');
+    if Source is TJSONObject then Settings:=TJSONObject(Source.Clone) else Settings:=TJSONObject.Create;
+    Transfer.Add('settings',Settings);
+    Count:=Spr.Count+Rel.Count+Events.Count+Settings.Count;
+    for Collection in ['cards','lists','swimlanes'] do
+    begin
+      OutputRows:=TJSONArray.Create;
+      Transfer.Add(Collection,OutputRows);
+      Source:=Board.Find(Collection);
+      if not (Source is TJSONArray) then Continue;
+      for I:=0 to Source.Count-1 do
+      begin
+        Item:=TJSONArray(Source).Objects[I];
+        Id:=Item.Get('_id','');
+        if Collection='cards' then Remember(Cards,Id);
+        if Collection='lists' then Remember(Lists,Id);
+        Value:=Item.Find('scrum');
+        if not (Value is TJSONObject) then Continue;
+        Meta:=TJSONObject(Value);
+        Item:=TJSONObject.Create(['_id',Id]);
+        OutputRows.Add(Item);
+        Item.Add('scrum',Meta.Clone);
+        Inc(Count);
+        Remember(SprintIds,Meta.Get('sprintId',''));
+        RememberArray(SprintIds,Meta.Find('pastSprintIds'));
+        Remember(ReleaseIds,Meta.Get('releaseId',''));
+        RememberArray(ReleaseIds,Meta.Find('releaseIds'));
+      end;
+    end;
+    if Count=0 then Exit;
+    Source:=Board.Find('customFields');
+    if Source is TJSONArray then
+      for I:=0 to Source.Count-1 do Remember(Fields,TJSONArray(Source).Objects[I].Get('_id',''));
+    CheckEstimateField(Settings);
+
+    repeat
+      Count:=SprintIds.Count;
+      for I:=0 to Spr.Count-1 do
+        if SprintIds.IndexOf(Spr.Objects[I].Get('_id',''))>=0 then
+          Remember(SprintIds,Spr.Objects[I].Get('rolloverSprintId',''));
+    until Count=SprintIds.Count;
+    for I:=Spr.Count-1 downto 0 do
+    begin
+      Item:=Spr.Objects[I]; Id:=Item.Get('_id','');
+      Value:=Item.Find('rolloverPending');
+      if Item.Get('scrumImportPending',False) or ((Value is TJSONBoolean) and Value.AsBoolean) or
+        ((Value is TJSONArray) and (Value.Count>0)) then raise Exception.Create('Pending Scrum operation');
+      if Scoped and (SprintIds.IndexOf(Id)<0) then begin Spr.Delete(I); Continue; end;
+      Remember(SprintIds,Id);
+      ExportSnapshot(Item,'startSnapshot','start',Id,'sprints.'+Id+'.startSnapshot');
+      ExportSnapshot(Item,'closeSnapshot','close',Id,'sprints.'+Id+'.closeSnapshot');
+      Clean(Item);
+    end;
+    for I:=Rel.Count-1 downto 0 do
+      if Scoped and (ReleaseIds.IndexOf(Rel.Objects[I].Get('_id',''))<0) then Rel.Delete(I)
+      else Clean(Rel.Objects[I]);
+    for I:=Events.Count-1 downto 0 do
+    begin
+      Item:=Events.Objects[I];
+      if Scoped and (SprintIds.IndexOf(Item.Get('sprintId',''))<0) then begin Events.Delete(I); Continue; end;
+      Value:=Item.Find('followUpCardIds');
+      if Value is TJSONArray then
+        for J:=Value.Count-1 downto 0 do
+        begin
+          Id:=Value.Items[J].AsString;
+          if Cards.IndexOf(Id)>=0 then Continue;
+          AddLoss('events.'+Item.Get('_id','')+'.followUpCardIds',Id,'card-not-exported');
+          TJSONArray(Value).Delete(J);
+        end;
+      Clean(Item);
+    end;
+    for I:=Daily.Count-1 downto 0 do
+    begin
+      Item:=Daily.Objects[I]; Id:=Item.Get('sprintId','');
+      if SprintIds.IndexOf(Id)<0 then begin Daily.Delete(I); Continue; end;
+      ExportSnapshot(Item,'snapshot','daily',Id,'dailyObservations.'+Id+'.'+Item.Get('day',''));
+      for J:=Item.Count-1 downto 0 do
+        if not (Item.Names[J]='sprintId') and not (Item.Names[J]='startedAt') and not (Item.Names[J]='day') and
+          not (Item.Names[J]='capturedAt') and not (Item.Names[J]='snapshot') and not (Item.Names[J]='consistency') then Item.Delete(J);
+    end;
+    for Id in MissingFields do AddLoss('customFields',Id,'estimate-field-not-exported');
+    Transfer.Add('sprints',Spr); Spr:=nil;
+    Transfer.Add('releases',Rel); Rel:=nil;
+    Transfer.Add('events',Events); Events:=nil;
+    Transfer.Add('dailyObservations',Daily); Daily:=nil;
+    Board.Add('scrumTransfer',Transfer); Transfer:=nil;
+    Board.Add('scrumTransferLosses',Losses); Losses:=nil;
+  finally
+    Daily.Free; Events.Free; Rel.Free; Spr.Free;
+    MissingFields.Free; ReleaseIds.Free; SprintIds.Free; Fields.Free; Lists.Free; Cards.Free;
+    Losses.Free; Transfer.Free;
+  end;
 end;
 
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
