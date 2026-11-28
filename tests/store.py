@@ -81,3 +81,24 @@ def run(request,db,session):
         assert replay('redoLast')['redone'] and value(column)==recorded,field
         assert replay('undoLast')['undone'] and value(column)==previous,field
     print('PASS: native due date, completion, spent time and overtime undo and redo')
+
+    for table, entity_id, columns, field, changed, expected in (
+        ('lists', lid, 'title', 'title', 'Native list title', ('Native list title',)),
+        ('lists', lid, 'color', 'color', '#123456', ('#123456',)),
+        ('lists', lid, 'wip_value,wip_enabled,wip_soft', 'wipLimit',
+         dict(value=7, enabled=True, soft=True), (7, 1, 1)),
+        ('swimlanes', lane, 'title', 'title', 'Native swimlane title', ('Native swimlane title',)),
+    ):
+        def container_value():
+            with sqlite3.connect(db) as con:
+                return con.execute(f'SELECT {columns} FROM {table} WHERE id=?', (entity_id,)).fetchone()
+
+        previous=container_value()
+        url=f'/api/boards/protected/{table}/{entity_id}?token={session}'
+        reply=request('PUT',url,json.dumps({field:changed}).encode())
+        assert reply[0]==200,reply
+        assert container_value()==expected,(table,field,container_value())
+        assert replay('undoLast')['undone'] and container_value()==previous,(table,field)
+        assert replay('redoLast')['redone'] and container_value()==expected,(table,field)
+        assert replay('undoLast')['undone'] and container_value()==previous,(table,field)
+    print('PASS: native list title, color, WIP limit and swimlane title undo and redo')
