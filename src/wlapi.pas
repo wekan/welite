@@ -15670,9 +15670,26 @@ begin
   begin T.Db.Exec('ROLLBACK;'); Error := 'Could not update checklist'; Exit(500); end;
 end;
 
+procedure RecordChecklistTitleEdit(Db:TWLDb;const UserId,BoardId,CardId,EntityType,EntityId,OldTitle,Title:string);
+var Before,After:TJSONObject;
+begin
+  if OldTitle=Title then Exit;
+  Before:=TJSONObject.Create(['field','title','value',OldTitle]);
+  After:=TJSONObject.Create(['field','title','value',Title]);
+  try
+    try
+      RecordHistoryRow(Db,UserId,BoardId,EntityType,EntityId,'checklists','edited',Before,After,'','',CardId);
+    except
+      // History never fails the edit it records.
+    end;
+  finally
+    Before.Free;After.Free;
+  end;
+end;
+
 function RenameViewChecklist(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Title: string;
   out Error: string): Integer;
-var Rows:TWLRows; TableName,EntityType,EntityId,Guard:string; Before,After:TJSONObject;
+var Rows:TWLRows; TableName,EntityType,EntityId,Guard:string;
 begin
   if ChecklistId = '' then begin Error := 'Checklist not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, ItemId, Error);
@@ -15686,17 +15703,7 @@ begin
     ' AND title='+QuotedStr(Rows[0][0])+') THEN 1 ELSE json(''Checklist title changed'') END; ';
   Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'title', QuotedStr(Title), Error, '', Guard);
   if (Result<>200) or (Rows[0][0]=Title) then Exit;
-  Before:=TJSONObject.Create(['field','title','value',Rows[0][0]]);
-  After:=TJSONObject.Create(['field','title','value',Title]);
-  try
-    try
-      RecordHistoryRow(T.Db,UserId,BoardId,EntityType,EntityId,'checklists','edited',Before,After,'','',CardId);
-    except
-      // History never fails the edit it records.
-    end;
-  finally
-    Before.Free;After.Free;
-  end;
+  RecordChecklistTitleEdit(T.Db,UserId,BoardId,CardId,EntityType,EntityId,Rows[0][0],Title);
 end;
 
 function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, At: string;
@@ -15866,10 +15873,10 @@ begin
   else SendError(aResponse,500,'Could not read checklists');
 end;
 
-function ChecklistChanges(Request:TRequest;out Changes,Completion:string;ItemUpdate:Boolean=False):Boolean;
+function ChecklistChanges(Request:TRequest;out Changes,Completion,NewTitle:string;ItemUpdate:Boolean=False):Boolean;
 var Body:TJSONObject;Title,Deadline,Finished:TJSONData;Literal:string;
 begin
-  Changes:='';Completion:='';Result:=False;Body:=nil;
+  Changes:='';Completion:='';NewTitle:='';Result:=False;Body:=nil;
   try
     try
       if Pos('application/json',LowerCase(Request.ContentType))=1 then Body:=ExactObject(Request.Content)
@@ -15884,7 +15891,8 @@ begin
       if Title<>nil then
       begin
         if (Title.JSONType<>jtString) or (Trim(Title.AsString)='') or (Pos(#0,Title.AsString)>0) then Exit;
-        Changes:='title='+QuotedStr(Title.AsString);
+        NewTitle:=Title.AsString;
+        Changes:='title='+QuotedStr(NewTitle);
       end;
       if Deadline<>nil then
       begin
@@ -15910,7 +15918,7 @@ end;
 procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);
 const CardScopeError = '{"error":"Card not found or does not belong to the specified board"}';
   NotFound = '{"error":"Checklist not found or does not belong to the specified card"}';
-var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, Statement, FinalCheck: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, NewTitle, OldTitle, UpdateScope, Statement, FinalCheck: string; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -15925,14 +15933,24 @@ begin
   ChecklistId := aRequest.RouteParams['checklistId'];
   if aRequest.Method <> 'GET' then
   begin
+    NewTitle:='';
     Predicate := 'id='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(aRequest.RouteParams['cardId'])+
       ' AND (boardId IS NULL OR boardId='+QuotedStr(aRequest.RouteParams['boardId'])+')';
     if aRequest.Method='PUT' then
     begin
-      if not ChecklistChanges(aRequest,Changes,Completion) then
+      if not ChecklistChanges(aRequest,Changes,Completion,NewTitle) then
       begin SendJson(aResponse,'{"error":"Valid title or dueAt is required"}',400);Exit;end;
-      Statement:='UPDATE checklists SET '+Changes+' WHERE '+Predicate;
+      UpdateScope:=Predicate;
+      if NewTitle<>'' then
+      begin
+        R:=T.Db.Query('SELECT title FROM checklists WHERE '+Predicate+';');
+        if Length(R)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
+        OldTitle:=R[0][0];
+        UpdateScope:=Predicate+' AND title='+QuotedStr(OldTitle);
+      end;
+      Statement:='UPDATE checklists SET '+Changes+' WHERE '+UpdateScope;
       FinalCheck:='(SELECT count(*) FROM checklists WHERE '+Predicate+')=1';
+      if NewTitle<>'' then Predicate:=UpdateScope;
     end else
     begin
       Statement:='DELETE FROM checklists WHERE '+Predicate;
@@ -15942,6 +15960,8 @@ begin
       Predicate+')=1 THEN 1 ELSE json(''Checklist scope changed'') END; '+Statement+
       '; SELECT CASE WHEN '+FinalCheck+' THEN 1 ELSE json(''Checklist write failed'') END; COMMIT;') then
     begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not change checklist');Exit;end;
+    if (aRequest.Method='PUT') and (NewTitle<>'') then
+      RecordChecklistTitleEdit(T.Db,UserId,BoardId,CardId,'checklist',ChecklistId,OldTitle,NewTitle);
     O:=TJSONObject.Create(['_id',ChecklistId]);
     try SendJson(aResponse,O.AsJSON);finally O.Free;end;
     Exit;
@@ -15995,7 +16015,7 @@ end;
 
 // GET item / PUT toggle-or-edit (isFinished/title) / DELETE a checklist item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle: string; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -16009,18 +16029,23 @@ begin
   end;
   if aRequest.Method = 'PUT' then
   begin
-    if not ChecklistChanges(aRequest,Changes,Completion,True) then
+    if not ChecklistChanges(aRequest,Changes,Completion,NewTitle,True) then
     begin SendJson(aResponse,'{"error":"Invalid checklist item update"}',400);Exit;end;
     if Changes<>'' then
     begin
       Predicate:='id='+QuotedStr(ItemId)+' AND checklistId='+QuotedStr(aRequest.RouteParams['checklistId'])+
         ' AND cardId='+QuotedStr(aRequest.RouteParams['cardId'])+' AND (boardId IS NULL OR boardId='+QuotedStr(aRequest.RouteParams['boardId'])+')';
-      if Completion<>'' then
+      if (Completion<>'') or (NewTitle<>'') then
       begin
-        R:=T.Db.Query('SELECT COALESCE(isFinished,0) FROM checklist_items WHERE '+Predicate+';');
+        R:=T.Db.Query('SELECT COALESCE(isFinished,0),title FROM checklist_items WHERE '+Predicate+';');
         if Length(R)<>1 then begin SendError(aResponse,404,'Checklist item not found');Exit;end;
         OldCompletion:=R[0][0];
-        Predicate:=Predicate+' AND COALESCE(isFinished,0)='+IfThen(OldCompletion='1','1','0');
+        if Completion<>'' then Predicate:=Predicate+' AND COALESCE(isFinished,0)='+IfThen(OldCompletion='1','1','0');
+        if NewTitle<>'' then
+        begin
+          OldTitle:=R[0][1];
+          Predicate:=Predicate+' AND title='+QuotedStr(OldTitle);
+        end;
       end;
       if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklist_items WHERE '+
         Predicate+')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; UPDATE checklist_items SET '+
@@ -16030,6 +16055,9 @@ begin
         RecordChecklistCompletionEdit(T.Db,UserId,aRequest.RouteParams['boardId'],
           aRequest.RouteParams['cardId'],ItemId,OldCompletion='1',Completion='1');
     end;
+    if NewTitle<>'' then
+      RecordChecklistTitleEdit(T.Db,UserId,aRequest.RouteParams['boardId'],
+        aRequest.RouteParams['cardId'],'checklistItem',ItemId,OldTitle,NewTitle);
     O:=TJSONObject.Create(['_id',ItemId]);
     try SendJson(aResponse,O.AsJSON);finally O.Free;end;
     Exit;
