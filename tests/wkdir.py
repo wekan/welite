@@ -134,6 +134,16 @@ def make_tree(tmp, ferret):
     with zipfile.ZipFile(weddy / 'invalid.zip', 'w') as archive:
         archive.writestr('wekan.json', '{"title":"Invalid","cards":[]}')
         archive.writestr('attachments/../escape.txt', 'invalid')
+    with zipfile.ZipFile(weddy / 'large-export.zip', 'w') as archive:
+        archive.writestr('wekan.json', '{"title":"Large export","cards":[]}')
+        with archive.open('attachments/large.bin', 'w') as payload:
+            for _ in range(65):
+                payload.write(b'x' * (1024 * 1024))
+    bad_crc = weddy / 'bad-crc.zip'
+    with zipfile.ZipFile(bad_crc, 'w') as archive:
+        archive.writestr('wekan.json', '{"title":"Stored CRC","cards":[]}')
+        archive.writestr('attachments/damaged.bin', b'ORIGINAL-CONTENT')
+    bad_crc.write_bytes(bad_crc.read_bytes().replace(b'ORIGINAL-CONTENT', b'MODIFIED-CONTENT'))
     os.symlink(weddy / 'Example board.zip', weddy / 'linked.zip')
     (weddy / 'cloud').mkdir()
     (weddy / 'cloud' / 'domains.json').write_text(json.dumps({'cloudPanelDomain': 'cloud.example', 'domains': [
@@ -297,6 +307,19 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             target = '/wekan/archive?' + urlencode(dict(root='0', archive=name, sessionId=admin))
             assert request('GET', target)[0] == 404
         assert request('GET', archive_url + '&member=../Example.png')[0] == 404
+        large_url = '/wekan/archive?' + urlencode(dict(root='0', archive='large-export.zip', sessionId=admin))
+        status, _, large_page = request('GET', large_url)
+        assert status == 200 and b'member=large.bin' in large_page
+        status, headers, (length, actual) = request('GET', large_url + '&member=large.bin', hash_body=True)
+        assert status == 200 and length == 65 * 1024 * 1024 and headers['Content-Length'] == str(length)
+        digest = hashlib.sha256()
+        for _ in range(65):
+            digest.update(b'x' * (1024 * 1024))
+        assert actual == digest.digest()
+        bad_crc_url = '/wekan/archive?' + urlencode(dict(root='0', archive='bad-crc.zip', sessionId=admin))
+        assert request('GET', bad_crc_url)[0] == 200
+        assert request('GET', bad_crc_url + '&member=damaged.bin')[0] == 404
+
         assert request('GET', '/wekan/archive?root=0&archive=Example+board.zip&sessionId=' + local,
                        host='localhost')[0] == 403
 

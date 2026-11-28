@@ -1194,7 +1194,7 @@ end;
 procedure WeKanArchiveEndpoint(aRequest: TRequest; aResponse: TResponse);
 var P: TPage; Roots: TStringArray; RootIndex, I: Integer; ArchiveName, FileName, Member, Query, Title, Body, Name, CardId, Kanban: string;
   Input, Output: TStream; Board, Item, Card: TJSONObject; Data, Entry: TJSONData; Names: TStringList;
-  Download: RawByteString; Collection: string; ContainsMember: Boolean;
+  Collection: string; ContainsMember: Boolean;
 begin
   if not Start(aRequest, aResponse, P) then Exit;
   Roots := WKRoots;
@@ -1213,7 +1213,7 @@ begin
       if FileName <> '' then
       try
         Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
-        try Board := BrowseBoardZip(Input, Names, Member, Download); finally Input.Free; end;
+        try Board := BrowseBoardZip(Input, Names, Member, Output); finally Input.Free; end;
       except
         Board := nil;
       end;
@@ -1230,7 +1230,6 @@ begin
     end;
     if Member <> '' then
     begin
-      Output := TStringStream.Create(Download);
       SendStoredStream(aResponse, Output, Member, '');
       Exit;
     end;

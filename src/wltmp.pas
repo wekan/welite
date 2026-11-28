@@ -1,10 +1,36 @@
 unit wltmp;
 {$mode objfpc}{$H+}
 interface
-uses SysUtils {$IFDEF UNIX},BaseUnix{$ENDIF};
+uses SysUtils,Classes {$IFDEF UNIX},BaseUnix{$ENDIF};
 procedure SetTempRoot(const Root:string);
 function NewTempDir:string;
+
+type
+  TPrivateTempStream = class(TFileStream)
+  private
+    FDirectory: string;
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
 implementation
+constructor TPrivateTempStream.Create;
+begin
+  FDirectory := NewTempDir;
+  inherited Create(FDirectory + 'data.tmp', fmCreate);
+end;
+
+destructor TPrivateTempStream.Destroy;
+begin
+  inherited Destroy;
+  if FDirectory <> '' then
+  begin
+    DeleteFile(FDirectory + 'data.tmp');
+    RemoveDir(ExcludeTrailingPathDelimiter(FDirectory));
+  end;
+end;
+
 var TempRoot:string='';Counter:LongInt=0;
 procedure SetTempRoot(const Root:string);
 begin TempRoot:=IncludeTrailingPathDelimiter(ExpandFileName(Root));end;

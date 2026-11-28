@@ -891,31 +891,6 @@ begin
   Result := WKStoredFile(Site, Doc, 'avatars', Reason);
 end;
 
-type
-  TGridSpool = class(TFileStream)
-  private
-    FDirectory: string;
-  public
-    constructor Create;
-    destructor Destroy; override;
-  end;
-
-constructor TGridSpool.Create;
-begin
-  FDirectory := NewTempDir;
-  inherited Create(FDirectory + 'gridfs.tmp', fmCreate);
-end;
-
-destructor TGridSpool.Destroy;
-begin
-  inherited Destroy;
-  if FDirectory <> '' then
-  begin
-    DeleteFile(FDirectory + 'gridfs.tmp');
-    RemoveDir(ExcludeTrailingPathDelimiter(FDirectory));
-  end;
-end;
-
 function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string): TStream;
 const
   MemoryLimit = 8 * 1024 * 1024;
@@ -944,7 +919,7 @@ begin
   Expected := FileSize div ChunkSize;
   if FileSize mod ChunkSize <> 0 then Inc(Expected);
   TableName := Db.From(Bucket + '.chunks');
-  if FileSize > MemoryLimit then Stream := TGridSpool.Create
+  if FileSize > MemoryLimit then Stream := TPrivateTempStream.Create
   else Stream := TMemoryStream.Create;
   try
     if TableName <> '' then

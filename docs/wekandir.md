@@ -114,8 +114,10 @@ the session and language the way the rest of WeLite does.
 | `/wekan/archive` | kanban board, card details and attachment downloads from a WeKan board export ZIP |
 
 Place a board export ZIP directly in a configured root to open it from
-`/wekan`. The archive browser uses the board import limits of 64 MiB for
-the archive and total expanded content, 32 MiB per entry, and 4096 entries.
+`/wekan`. The archive browser reads the ZIP directory and extracts only the board
+manifest and, for a download, the requested attachment. The manifest is
+limited to 32 MiB and archives to 4096 entries. Large attachments are
+checked and temporarily spooled to disk before delivery.
 
 Every value from the database is HTML-escaped; a card title of
 `<script>alert(1)</script>` shows as that text.

@@ -6,6 +6,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Browse larger WeKan export ZIPs by reading the directory and extracting
+  only the manifest and selected attachment. Large attachments use private
+  temporary files and are checked against their declared size and CRC before
+  download. The manifest remains limited to 32 MiB and the directory to
+  4096 entries.
+
 - Show a kanban board for WeKan ZIP exports. Sort swimlanes, lists and cards
   by their exported order, respect list swimlane assignments, and keep
   archived and unplaced cards reachable separately. Oversized layouts and

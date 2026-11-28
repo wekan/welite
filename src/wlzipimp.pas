@@ -7,7 +7,7 @@ uses Classes, fpjson;
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
-function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: RawByteString): TJSONObject;
+function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
 function ReadTrelloZip(const Bytes: RawByteString): TJSONArray;
@@ -15,7 +15,7 @@ function ReadMarkdownZip(const Bytes: RawByteString; IncludeTables:Boolean=False
 
 implementation
 
-uses SysUtils, StrUtils, zipper, jsonparser, base64, DOM, XMLRead;
+uses SysUtils, StrUtils, zipper, jsonparser, base64, DOM, XMLRead, paszlib, wltmp;
 
 const
   MaxArchive = 64 * 1024 * 1024;
@@ -42,6 +42,95 @@ type
     procedure FinishEntry(Sender: TObject; var Stream: TStream; Item: TFullZipFileEntry);
     function ReadEntry(const Name: string; out Bytes: RawByteString): Boolean;
   end;
+
+type
+  TArchiveSpool = class(TPrivateTempStream)
+    Limit: Int64;
+    function Write(const Buffer; Count: Longint): Longint; override;
+  end;
+
+  TArchiveZipReader = class
+    Input, Output: TStream;
+    Selected: string;
+    Size: Int64;
+    CRC: Cardinal;
+    destructor Destroy; override;
+    procedure OpenInput(Sender: TObject; var Stream: TStream);
+    procedure CloseInput(Sender: TObject; var Stream: TStream);
+    procedure CreateEntry(Sender: TObject; var Stream: TStream; Item: TFullZipFileEntry);
+    procedure FinishEntry(Sender: TObject; var Stream: TStream; Item: TFullZipFileEntry);
+    function Extract(Archive: TUnZipper; Item: TFullZipFileEntry): TStream;
+  end;
+
+function TArchiveSpool.Write(const Buffer; Count: Longint): Longint;
+begin
+  if (Count < 0) or (Count > Limit - Position) then raise EConvertError.Create('ZIP entry exceeds its size');
+  Result := inherited Write(Buffer, Count);
+end;
+
+destructor TArchiveZipReader.Destroy;
+begin
+  Output.Free;
+  inherited Destroy;
+end;
+
+procedure TArchiveZipReader.OpenInput(Sender: TObject; var Stream: TStream);
+begin
+  Input.Position := 0;
+  Stream := Input;
+end;
+
+procedure TArchiveZipReader.CloseInput(Sender: TObject; var Stream: TStream);
+begin
+  Stream := nil;
+end;
+
+procedure TArchiveZipReader.CreateEntry(Sender: TObject; var Stream: TStream; Item: TFullZipFileEntry);
+begin
+  if (Output <> nil) or (Item.ArchiveFileName <> Selected) or Item.IsDirectory or Item.IsLink or
+    (Item.Size <> Size) or (Item.CRC32 <> CRC) then raise EConvertError.Create('Invalid ZIP entry');
+  if Size <= 8 * 1024 * 1024 then
+  begin
+    Output := TZipEntryStream.Create;
+    TZipEntryStream(Output).Limit := Size;
+  end
+  else
+  begin
+    Output := TArchiveSpool.Create;
+    TArchiveSpool(Output).Limit := Size;
+  end;
+  Stream := Output;
+end;
+
+procedure TArchiveZipReader.FinishEntry(Sender: TObject; var Stream: TStream; Item: TFullZipFileEntry);
+begin
+  Stream := nil; // Reader owns the result until Extract transfers it.
+end;
+
+function TArchiveZipReader.Extract(Archive: TUnZipper; Item: TFullZipFileEntry): TStream;
+var Selection: TStringList; Buffer: array[0..65535] of AnsiChar; Count: LongInt; Actual: Cardinal;
+begin
+  Selected := Item.ArchiveFileName;
+  Size := Item.Size;
+  CRC := Item.CRC32;
+  Selection := TStringList.Create;
+  try
+    Selection.Add(Selected);
+    Archive.UnZipFiles(Selection);
+  finally Selection.Free; end;
+  if (Output = nil) or (Output.Size <> Size) then raise EConvertError.Create('Incomplete ZIP entry');
+  // FPC checks deflated members, but not the CRC of stored members.
+  Output.Position := 0;
+  Actual := 0;
+  repeat
+    Count := Output.Read(Buffer, SizeOf(Buffer));
+    if Count > 0 then Actual := crc32(Actual, @Buffer[0], Count);
+  until Count <= 0;
+  if Actual <> CRC then raise EConvertError.Create('Invalid ZIP entry checksum');
+  Output.Position := 0;
+  Result := Output;
+  Output := nil;
+end;
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 var C: Char; Name, Stem, Extension: string; Dot, Number: Integer;
@@ -448,31 +537,67 @@ begin
   finally ScopeOwners.Free; DirectoryCounts.Free; LegacyNames.Free; Paths.Free; Used.Free; Reader.Free; Archive.Free; end;
 end;
 
-function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: RawByteString): TJSONObject;
-var Archive: TUnZipper; Reader: TBoardZipReader; Raw: RawByteString; Parsed: TJSONData; Name: string;
+function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
+var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Manifest, Payload: TFullZipFileEntry;
+  Raw: RawByteString; Parsed: TJSONData; Name, Leaf: string; I: Integer; Contents: TStream;
 begin
   Result := nil;
-  Download := '';
-  if (Input.Size <= 0) or (Input.Size > MaxArchive) then Exit;
-  SetLength(Raw, Input.Size);
-  Input.ReadBuffer(Raw[1], Length(Raw));
+  Download := nil;
   Archive := TUnZipper.Create;
-  Reader := TBoardZipReader.Create(Raw);
+  Reader := TArchiveZipReader.Create;
   Parsed := nil;
+  Manifest := nil;
+  Payload := nil;
   try
+    Reader.Input := Input;
     Archive.OnOpenInputStream := @Reader.OpenInput;
     Archive.OnCloseInputStream := @Reader.CloseInput;
     Archive.OnCreateStream := @Reader.CreateEntry;
     Archive.OnDoneStream := @Reader.FinishEntry;
-    Archive.UnZipAllFiles;
-    if not Reader.ReadEntry('wekan.json', Raw) then Exit;
+    Archive.Examine;
+    if Archive.Entries.Count > MaxEntries then Exit;
+    for I := 0 to Archive.Entries.Count - 1 do
+    begin
+      Item := Archive.Entries[I];
+      Name := Item.ArchiveFileName;
+      if Item.IsLink or (Item.Size < 0) then Exit;
+      if Name = AttachmentPrefix then
+      begin
+        if not Item.IsDirectory then Exit;
+        Continue;
+      end;
+      if Item.IsDirectory then Exit;
+      if Name = 'wekan.json' then
+      begin
+        if (Manifest <> nil) or (Item.Size = 0) or (Item.Size > MaxEntry) then Exit;
+        Manifest := Item;
+        Continue;
+      end;
+      if not AnsiStartsStr(AttachmentPrefix, Name) then Exit;
+      Leaf := Copy(Name, Length(AttachmentPrefix) + 1, MaxInt);
+      if (Leaf = '') or (Leaf = '.') or (Leaf = '..') or (Pos(#0, Leaf) > 0) or (Pos('/', Leaf) > 0) or
+        (Pos('\', Leaf) > 0) or (Pos(':', Leaf) > 0) or (Names.IndexOf(Leaf) >= 0) then Exit;
+      Names.Add(Leaf);
+      if Leaf = Member then Payload := Item;
+    end;
+    if (Manifest = nil) or ((Member <> '') and (Payload = nil)) then Exit;
+    Contents := Reader.Extract(Archive, Manifest);
+    try
+      SetLength(Raw, Contents.Size);
+      Contents.ReadBuffer(Raw[1], Length(Raw));
+    finally Contents.Free; end;
     Parsed := GetJSON(Raw);
     if not (Parsed is TJSONObject) or not (TJSONObject(Parsed).Find('cards') is TJSONArray) then Exit;
-    for Name in Reader.Files do
-      if AnsiStartsStr(AttachmentPrefix, Name) and (Length(Name) > Length(AttachmentPrefix)) then
-        Names.Add(Copy(Name, Length(AttachmentPrefix) + 1, MaxInt));
-    if (Member <> '') and ((Names.IndexOf(Member) < 0) or
-       not Reader.ReadEntry(AttachmentPrefix + Member, Download)) then Exit;
+    if Member <> '' then
+    begin
+      // Resolve the payload against the current directory after reading the manifest.
+      Payload := nil;
+      for I := 0 to Archive.Entries.Count - 1 do
+        if Archive.Entries[I].ArchiveFileName = AttachmentPrefix + Member then
+          Payload := Archive.Entries[I];
+      if Payload = nil then Exit;
+      Download := Reader.Extract(Archive, Payload);
+    end;
     Result := TJSONObject(Parsed);
     Parsed := nil;
   finally
