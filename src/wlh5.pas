@@ -8679,6 +8679,30 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     else Summary.Booleans['truncated']:=True;
   end;
 
+  function ReadSourceLosses(Value:TJSONData):Boolean;
+  var J:Integer; Loss:TJSONObject; Path,Id,Reason:string;
+  begin
+    if (Value=nil) or (Value.JSONType=jtNull) then Exit(True);
+    if not (Value is TJSONArray) or (Value.Count>10000) then Exit(False);
+    for J:=0 to Value.Count-1 do
+    begin
+      if not (Value.Items[J] is TJSONObject) then Exit(False);
+      Loss:=TJSONObject(Value.Items[J]);
+      if not (Loss.Find('path') is TJSONString) or not (Loss.Find('sourceId') is TJSONString) or
+        not (Loss.Find('reason') is TJSONString) then Exit(False);
+      Path:=Loss.Get('path',''); Id:=Loss.Get('sourceId',''); Reason:=Loss.Get('reason','');
+      if (Path='') or (Length(Path)>1000) or (Pos(#0,Path)>0) or
+        (Id='') or (Length(Id)>200) or (Pos(#0,Id)>0) then Exit(False);
+      case Reason of
+        'not-transferred','card-or-list-not-exported','card-not-exported','estimate-field-not-exported',
+        'card-not-matched','card-ambiguous','card-on-another-board','record-ambiguous',
+        'record-not-imported','sprint-finished': AddLoss(Path,Id,Reason);
+        else Exit(False);
+      end;
+    end;
+    Result:=True;
+  end;
+
   function PlanEvent(Source:TJSONObject):Boolean;
   const Hints='{"createdAt":"date","updatedAt":"date","startsAt":"date","revision":"int"}';
   var Doc:TJSONObject; V:TJSONData; FollowUps:TJSONArray;
@@ -9125,9 +9149,9 @@ begin
     if SourceBoard='' then Summary.Add('sourceBoardId',TJSONNull.Create)
     else Summary.Add('sourceBoardId',SourceBoard);
     Summary.Add('cards',TJSONObject.Create(['updated',0,'unchanged',0,'unmatched',0]));
-    Data:=FileData.Find('scrumTransferLosses');
-    if Data is TJSONArray then Summary.Add('losses',Data.Clone)
-    else Summary.Add('losses',TJSONArray.Create);
+    Summary.Add('losses',TJSONArray.Create);
+    if not ReadSourceLosses(FileData.Find('scrumTransferLosses')) then
+      Exit(Fail(400,'invalid-scrum-transfer','Invalid Scrum transfer loss report'));
     for Kind in ['sprints','releases','events'] do
     begin
       if Kind='events' then
@@ -9273,6 +9297,9 @@ begin
     end;
     if not DryRun and (WriteSql<>'') then
     begin
+      WriteSql:=WriteSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrumImportLosses'',json('+
+        QuotedStr(Summary.Arrays['losses'].AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract(settings_json,'+
+        '''$.scrumRevision''),0)+1) WHERE id='+QuotedStr(BoardId)+'; ';
       if not RecordScrumTransferHistory(Db,UserId,BoardId,Guard,ListGuards.Text+WriteSql,HistoryBefore,HistoryAfter) then
         Exit(Fail(409,'scrum-conflict','Scrum transfer destination or History changed'));
       Summary.Booleans['changed']:=True;

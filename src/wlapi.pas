@@ -3048,6 +3048,7 @@ end;
 procedure PrepareNativeBoardExport(Db:TWLDb; Payload:TJSONObject;
   const BoardId,LaneId,ListId,CardId,ChecklistId,Fields:string; ExcludeArchive:Boolean);
 begin
+  Payload.Delete('scrumImportLosses');
   if ExcludeArchive then ExcludeBoardArchive(Payload);
   ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
   if Fields<>'' then FilterBoardExportFields(Payload,Fields,True,False,True,True);
