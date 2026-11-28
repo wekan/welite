@@ -99,14 +99,19 @@ def make_tree(tmp, ferret):
             'swimlanes': [{'_id': 'lane', 'title': 'Export lane'}],
             'lists': [{'_id': 'list', 'title': 'Export list'}],
             'cards': [{'_id': 'export-card', 'title': 'Export card', 'description': '<script>unsafe</script>',
-                       'listId': 'list', 'swimlaneId': 'lane', 'customFields': [{'_id': 'field', 'value': 'Blue & red'}]}],
+                       'listId': 'list', 'swimlaneId': 'lane', 'labelIds': ['label'],
+                       'members': ['member'], 'assignees': ['assigned', 'unresolved'], 'customFields': [{'_id': 'field', 'value': 'Blue & red'}]}],
+            'labels': [{'_id': 'label', 'name': 'Export <label>', 'color': 'green'}],
+            'users': [{'_id': 'member', 'username': 'member-account', 'profile': {'fullname': 'Member <name>'}},
+                      {'_id': 'assigned', 'username': 'assigned-account'},
+                      {'_id': 'author', 'username': 'comment-author'}],
             'customFields': [{'_id': 'field', 'name': 'Export field', 'type': 'text'}],
             'checklists': [{'_id': 'check', 'cardId': 'export-card', 'title': 'Export checklist'}],
             'checklistItems': [
                 {'checklistId': 'check', 'cardId': 'export-card', 'title': 'Done', 'isFinished': True},
                 {'checklistId': 'check', 'cardId': 'other', 'title': 'Foreign checklist item'},
             ],
-            'comments': [{'cardId': 'export-card', 'text': 'Export <comment>'},
+            'comments': [{'cardId': 'export-card', 'userId': 'author', 'text': 'Export <comment>'},
                          {'cardId': 'other', 'text': 'Foreign comment'}],
         }))
         archive.writestr('attachments/Example.png', wkfix.PNG)
@@ -251,7 +256,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, card_detail = request('GET', archive_url + '&card=export-card')
         assert status == 200 and all(text in card_detail for text in (
             b'Export lane', b'Export list', b'Export field: Blue &amp; red', b'Export checklist',
-            b'[x] Done', b'Export &lt;comment&gt;', b'&lt;script&gt;unsafe&lt;/script&gt;'))
+            b'[x] Done', b'Export &lt;comment&gt;', b'&lt;script&gt;unsafe&lt;/script&gt;',
+            b'[Export &lt;label&gt;]', b'Member &lt;name&gt;', b'assigned-account, unresolved', b'comment-author'))
         assert b'Foreign' not in card_detail
         assert request('GET', archive_url + '&card=other')[0] == 404
 

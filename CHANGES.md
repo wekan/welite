@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Show labels, members, assignees and comment authors on archive card pages.
+  Resolve people through the exported profiles when available, using their
+  display name or username, and show the recorded ID when no name was exported.
+
 - Open individual cards in the WeKan board export ZIP browser. Card pages
   show the description, swimlane, list, dates, archived state, exported
   custom fields, checklists and comments. Linked and CLI HTTP tests verify

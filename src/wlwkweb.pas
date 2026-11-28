@@ -317,7 +317,6 @@ type
     Boards, Users: TJSONArray;
     destructor Destroy; override;
     function UserName(const Id: string): string;
-    function LabelHtml(const Id: string): string;
     procedure LoadUsers(Cards: TJSONArray);
   end;
 
@@ -340,7 +339,7 @@ begin
   Result := Id;
 end;
 
-function TBoardData.LabelHtml(const Id: string): string;
+function LabelHtml(Board: TJSONObject; const Id: string): string;
 var Labels: TJSONArray; I: Integer; Item: TJSONObject; Name, Color: string;
 begin
   Result := '';
@@ -439,14 +438,14 @@ begin
     end;
 end;
 
-function Labels(Data: TBoardData; Card: TJSONObject): string;
+function Labels(Board, Card: TJSONObject): string;
 var Ids: TJSONArray; I: Integer;
 begin
   Result := '';
   Ids := WKArr(Card, 'labelIds');
   if Ids <> nil then
     for I := 0 to Ids.Count - 1 do
-      if Ids.Items[I].JSONType = jtString then Result := Result + Data.LabelHtml(Ids.Items[I].AsString) + ' ';
+      if Ids.Items[I].JSONType = jtString then Result := Result + LabelHtml(Board, Ids.Items[I].AsString) + ' ';
 end;
 
 function Dates(const P: TPage; Card: TJSONObject; const Separator: string): string;
@@ -580,7 +579,7 @@ begin
                 if Files.Values[Id] <> '' then
                   Counts := Counts + W(P, 'attachments', 'Attachments') + ' ' + Part(Files.Values[Id], 0) + ' ';
                 Cell := Cell + '<table class="wekan-card" border="1" cellpadding="3" cellspacing="0" width="100%"><tr><td>';
-                if Labels(Data, Card) <> '' then Cell := Cell + Labels(Data, Card) + '<br>';
+                if Labels(Data.Board, Card) <> '' then Cell := Cell + Labels(Data.Board, Card) + '<br>';
                 Cell := Cell + Link(P, '/wekan/card', BoardQuery(Data) + '&card=' + HTTPEncode(Id), WKStr(Card, 'title'));
                 if Names(Data, WKArr(Card, 'members')) <> '' then
                   Cell := Cell + '<br><small>' + W(P, 'members', 'Members') + ': ' + Names(Data, WKArr(Card, 'members')) + '</small>';
@@ -689,8 +688,8 @@ begin
         '<h1>' + HtmlEncode(Title) + '</h1><table border="1" cellpadding="4" cellspacing="0">' +
         '<tr><th align="left">' + W(P, 'swimlane', 'Swimlane') + '</th><td>' + HtmlEncode(Lane) + '</td></tr>' +
         '<tr><th align="left">' + W(P, 'list', 'List') + '</th><td>' + HtmlEncode(List) + '</td></tr>';
-      if Labels(Data, Card) <> '' then
-        Body := Body + '<tr><th align="left">' + W(P, 'labels', 'Labels') + '</th><td>' + Labels(Data, Card) + '</td></tr>';
+      if Labels(Data.Board, Card) <> '' then
+        Body := Body + '<tr><th align="left">' + W(P, 'labels', 'Labels') + '</th><td>' + Labels(Data.Board, Card) + '</td></tr>';
       if Names(Data, WKArr(Card, 'members')) <> '' then
         Body := Body + '<tr><th align="left">' + W(P, 'members', 'Members') + '</th><td>' + Names(Data, WKArr(Card, 'members')) + '</td></tr>';
       if Names(Data, WKArr(Card, 'assignees')) <> '' then
@@ -904,8 +903,34 @@ begin
     end;
 end;
 
+function ArchivePerson(Users: TJSONArray; const Id: string): string;
+var User: TJSONObject;
+begin
+  Result := Id;
+  User := ArchiveObject(Users, Id);
+  if User = nil then Exit;
+  Result := WKStr(User, 'profile.fullname');
+  if Result = '' then Result := WKStr(User, 'username');
+  if Result = '' then Result := Id;
+end;
+
+function ArchivePeople(Users, Ids: TJSONArray): string;
+var I: Integer; Name: string;
+begin
+  Result := '';
+  if Ids = nil then Exit;
+  for I := 0 to Ids.Count - 1 do
+    if Ids.Items[I] is TJSONString then
+    begin
+      Name := ArchivePerson(Users, Ids.Items[I].AsString);
+      if Name = '' then Continue;
+      if Result <> '' then Result := Result + ', ';
+      Result := Result + HtmlEncode(Name);
+    end;
+end;
+
 function ArchiveCardDetails(const P: TPage; Board, Card: TJSONObject): string;
-var Rows, Items, Values: TJSONArray; Item, Definition, CheckItem: TJSONObject;
+var Rows, Items, Values, Users: TJSONArray; Item, Definition, CheckItem: TJSONObject;
   CardId, Text, CheckId, Checked: string; I, J: Integer;
 begin
   CardId := WKStr(Card, '_id');
@@ -916,6 +941,13 @@ begin
   Item := ArchiveObject(WKArr(Board, 'lists'), WKStr(Card, 'listId'));
   if Item <> nil then Result := Result + '<p>' + W(P, 'list', 'List') + ': ' +
     HtmlEncode(WKStr(Item, 'title')) + '</p>';
+  Text := Labels(Board, Card);
+  if Trim(Text) <> '' then Result := Result + '<p>' + W(P, 'labels', 'Labels') + ': ' + Text + '</p>';
+  Users := WKArr(Board, 'users');
+  Text := ArchivePeople(Users, WKArr(Card, 'members'));
+  if Text <> '' then Result := Result + '<p>' + W(P, 'members', 'Members') + ': ' + Text + '</p>';
+  Text := ArchivePeople(Users, WKArr(Card, 'assignees'));
+  if Text <> '' then Result := Result + '<p>' + W(P, 'assignees', 'Assignees') + ': ' + Text + '</p>';
   Text := Dates(P, Card, '<br>');
   if Text <> '' then Result := Result + '<p>' + Text + '</p>';
   if WKBool(Card, 'archived') then Result := Result + '<p>' + W(P, 'archived', 'Archived') + '</p>';
@@ -965,7 +997,8 @@ begin
       if (Rows.Items[I] is TJSONObject) and (WKStr(Rows.Objects[I], 'cardId') = CardId) then
       begin
         Item := Rows.Objects[I];
-        Text := Text + '<p><small>' + HtmlEncode(WKDate(WKValue(Item, 'createdAt'))) + '</small><br>' +
+        Text := Text + '<p><b>' + HtmlEncode(ArchivePerson(Users, WKStr(Item, 'userId'))) + '</b> <small>' +
+          HtmlEncode(WKDate(WKValue(Item, 'createdAt'))) + '</small><br>' +
           Lines(WKStr(Item, 'text')) + '</p>';
       end;
   if Text <> '' then Result := Result + '<h2>' + W(P, 'comments', 'Comments') + '</h2>' + Text;
