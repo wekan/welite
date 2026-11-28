@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Taiga project JSON with stories, tasks, epics, issues, comments
+  and dated Scrum sprints as milestones. The complete shared export-menu
+  smoke test verifies the downloads and private-board access.
+
 - Export Jira issue JSON from the board menu with statuses, labels, dates,
   time tracking, people, comments, parent links, dependencies and checklist
   entries. Chromium verifies the menu download and field selection.

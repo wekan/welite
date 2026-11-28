@@ -18,6 +18,7 @@ function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
 function ClickUpBoard(Board:TJSONObject):string;
 function TickTickBoard(Board:TJSONObject):string;
+function TaigaBoard(Board:TJSONObject):string;
 function FocalboardBoard(Board:TJSONObject):string;
 function SuperProductivityBoard(Board:TJSONObject):string;
 function TasksOrgBoard(Board:TJSONObject):string;
@@ -173,6 +174,277 @@ begin
       Line:=Line+Cell;
     end;
     Lines.Add(Line);
+end;
+
+function TaigaBoard(Board:TJSONObject):string;
+var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
+  Entry,Parent,Limit,Planning:TJSONObject;
+  Cards,Milestones,Statuses,Stories,Epics,Issues,Tasks,Rows,Tags,Ids,History,Comments,
+  ChecklistItems,Related:TJSONArray;
+  Closed:TRegExpr;
+  I,J,Ref,ParentRef:Integer;
+  Id,Name,Key,Kind,Stage,Title,Stamp,Start,Finish,Author,Text:string;
+  Done:Boolean;
+
+  function DateText(const Value,Pattern:string):string;
+  var At:TDateTime;
+  begin
+    Result:='';
+    if TryISO8601ToDate(Value,At,True) then Result:=FormatDateTime(Pattern,At);
+  end;
+
+  procedure AddDate(Target:TJSONObject; const Field,Value,Pattern:string);
+  var DateValue:string;
+  begin
+    DateValue:=DateText(Value,Pattern);
+    if DateValue='' then Target.Add(Field,TJSONNull.Create)
+    else Target.Add(Field,DateValue);
+  end;
+
+  function Slug(const Value:string):string;
+  var C:Char;
+  begin
+    Result:='';
+    for C in LowerCase(Value) do
+      if C in ['a'..'z','0'..'9'] then Result:=Result+C
+      else if (Result<>'') and (Result[Length(Result)]<>'-') then Result:=Result+'-';
+    Result:=Copy(Result,1,50);
+    if (Result<>'') and (Result[Length(Result)]='-') then Delete(Result,Length(Result),1);
+    if Result='' then Result:='item';
+  end;
+
+  procedure MapRows(const Collection,Field:string; Dest:TJSONObject);
+  var Entries:TJSONArray; K:Integer; Data:TJSONObject;
+  begin
+    Entries:=Board.Get(Collection,TJSONArray(nil));
+    if Entries=nil then Exit;
+    for K:=0 to Entries.Count-1 do
+    begin
+      Data:=Entries.Objects[K];
+      if not Data.Get('archived',False) then Dest.Add(Data.Get('_id',''),Data.Get(Field,''));
+    end;
+  end;
+
+  procedure SetMilestone(Target:TJSONObject; const Value:string);
+  begin
+    if Value='' then Target.Add('milestone',TJSONNull.Create)
+    else Target.Add('milestone',Value);
+  end;
+
+  procedure AddStatus(Target:TJSONArray; const Value:string; IsClosed:Boolean; Wip:TJSONData);
+  var K:Integer;
+  begin
+    for K:=0 to Target.Count-1 do
+      if Target.Objects[K].Strings['name']=Value then begin Wip.Free; Exit; end;
+    Target.Add(TJSONObject.Create(['name',Value,'slug',Slug(Value),'order',Target.Count+1,
+      'is_closed',IsClosed,'is_archived',False,'color','#70728F','wip_limit',Wip]));
+  end;
+
+const ISODate='yyyy-mm-dd'; ISOStamp='yyyy-mm-dd"T"hh":"nn":"ss"+0000"';
+var StatusTasks,StatusIssues,StatusEpics:TJSONArray; Wip:TJSONData;
+begin
+  Dump:=TJSONObject.Create;
+  Refs:=TJSONObject.Create; StoriesById:=TJSONObject.Create; EpicsById:=TJSONObject.Create;
+  Lanes:=TJSONObject.Create; Lists:=TJSONObject.Create; Labels:=TJSONObject.Create;
+  Users:=TJSONObject.Create; Sprints:=TJSONObject.Create;
+  Closed:=TRegExpr.Create(TerminalList);
+  try
+    Stamp:=FormatDateTime(ISOStamp,LocalTimeToUniversal(Now));
+    Title:=Board.Get('title','');
+    if Title='' then Title:='WeKan board';
+    Dump.Add('name',Title); Dump.Add('slug',Slug(Title)); Dump.Add('description',Board.Get('description',Title));
+    Dump.Add('created_date',Stamp); Dump.Add('modified_date',Stamp);
+    Dump.Add('is_private',True); Dump.Add('is_kanban_activated',True);
+    for Name in ['watchers','roles','memberships','swimlanes','tags_colors','wiki_links','wiki_pages',
+      'epiccustomattributes','userstorycustomattributes','taskcustomattributes','issuecustomattributes'] do
+      Dump.Add(Name,TJSONArray.Create);
+    Dump.Add('points',TJSONArray.Create([TJSONObject.Create(['name','?','order',1,'value',TJSONNull.Create])]));
+    Dump.Add('default_points','?');
+    MapRows('swimlanes','title',Lanes); MapRows('lists','title',Lists);
+    MapRows('labels','name',Labels); MapRows('users','username',Users);
+    Rows:=Dump.Arrays['swimlanes'];
+    for I:=0 to Lanes.Count-1 do
+    begin
+      Name:=Lanes.Items[I].AsString;
+      if (Name='') or (Name='Epics') or (Name='Issues') or ((Lanes.Count=1) and (Name='Default')) then Continue;
+      Rows.Add(TJSONObject.Create(['name',Name,'order',Rows.Count+1,'statuses',TJSONArray.Create]));
+    end;
+    Statuses:=TJSONArray.Create; Dump.Add('us_statuses',Statuses);
+    Rows:=Board.Arrays['lists'];
+    for I:=0 to Rows.Count-1 do
+    begin
+      Row:=Rows.Objects[I];
+      if Row.Get('archived',False) then Continue;
+      Name:=Row.Get('title','');
+      if Name='' then Name:='Untitled';
+      Limit:=Row.Get('wipLimit',TJSONObject(nil));
+      Wip:=TJSONNull.Create;
+      if (Limit<>nil) and Limit.Get('enabled',False) and (Limit.Get('value',0)>0) then
+      begin Wip.Free; Wip:=Limit.Find('value').Clone; end;
+      AddStatus(Statuses,Name,Closed.Exec(Name),Wip);
+    end;
+    if Statuses.Count=0 then AddStatus(Statuses,'New',False,TJSONNull.Create);
+    Dump.Add('default_us_status',Statuses.Objects[0].Strings['name']);
+    StatusTasks:=TJSONArray.Create; Dump.Add('task_statuses',StatusTasks);
+    StatusIssues:=TJSONArray.Create; Dump.Add('issue_statuses',StatusIssues);
+    StatusEpics:=TJSONArray.Create; Dump.Add('epic_statuses',StatusEpics);
+    AddStatus(StatusTasks,'New',False,TJSONNull.Create);
+    AddStatus(StatusTasks,'Closed',True,TJSONNull.Create);
+    AddStatus(StatusIssues,'New',False,TJSONNull.Create);
+    AddStatus(StatusEpics,'New',False,TJSONNull.Create);
+    Milestones:=TJSONArray.Create; Dump.Add('milestones',Milestones);
+    Rows:=Board.Get('scrumSprints',TJSONArray(nil));
+    if Rows<>nil then for I:=0 to Rows.Count-1 do
+    begin
+      Row:=Rows.Objects[I];
+      Start:=DateText(Row.Get('plannedStart',''),ISODate);
+      Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
+      if (Start='') or (Finish='') or (Row.Get('state','')='cancelled') then Continue;
+      Name:=Row.Get('name','');
+      if Name='' then Name:='Untitled';
+      for J:=0 to Milestones.Count-1 do
+        if SameText(Slug(Name),Milestones.Objects[J].Strings['slug']) then
+        begin Name:=Name+' ('+IntToStr(Milestones.Count+1)+')'; Break; end;
+      Sprints.Add(Row.Get('_id',''),Name);
+      Milestones.Add(TJSONObject.Create(['name',Name,'slug',Slug(Name),'estimated_start',Start,
+        'estimated_finish',Finish,'owner',TJSONNull.Create,'closed',Row.Get('state','')='closed',
+        'created_date',Stamp,'modified_date',Stamp,'order',Milestones.Count+1,'disponibility',0,'watchers',TJSONArray.Create]));
+    end;
+    Dump.Add('is_backlog_activated',Milestones.Count>0);
+    if Milestones.Count>0 then Dump.Add('total_milestones',Milestones.Count)
+    else Dump.Add('total_milestones',TJSONNull.Create);
+    Stories:=TJSONArray.Create; Dump.Add('user_stories',Stories);
+    Epics:=TJSONArray.Create; Dump.Add('epics',Epics);
+    Issues:=TJSONArray.Create; Dump.Add('issues',Issues);
+    Tasks:=TJSONArray.Create; Dump.Add('tasks',Tasks);
+    Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; ChecklistItems:=Board.Arrays['checklistItems'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Card.Get('archived',False) then Refs.Add(Card.Get('_id',''),I+1);
+    end;
+    Ref:=Cards.Count+1;
+    for Kind in ['epic','story','issue','task'] do
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
+        if Refs.Find(Id)=nil then Continue;
+        Name:=Lanes.Get(Card.Get('swimlaneId',''),'Default');
+        Key:=Card.Get('parentId',''); ParentRef:=Refs.Get(Key,0);
+        if Name='Epics' then Text:='epic'
+        else if Name='Issues' then Text:='issue'
+        else if (ParentRef>0) and (Key<>Id) and
+          (Lanes.Get(Cards.Objects[ParentRef-1].Get('swimlaneId',''),'Default')='Default') then Text:='task'
+        else if (ParentRef>0) and (Key<>Id) and
+          (Lanes.Get(Cards.Objects[ParentRef-1].Get('swimlaneId',''),'Default')<>'Epics') and
+          (Lanes.Get(Cards.Objects[ParentRef-1].Get('swimlaneId',''),'Default')<>'Issues') then Text:='task'
+        else Text:='story';
+        if Text<>Kind then Continue;
+        Stage:=Lists.Get(Card.Get('listId',''),Statuses.Objects[0].Strings['name']);
+        if Stage='' then Stage:='Untitled';
+        Done:=Closed.Exec(Stage) or (Card.Get('endAt','')<>'');
+        if Kind='task' then Stage:=IfThen(Done,'Closed','New');
+        Title:=Card.Get('title','');
+        if Title='' then Title:='Untitled';
+        Tags:=TJSONArray.Create; History:=TJSONArray.Create;
+        Entry:=TJSONObject.Create(['ref',I+1,'subject',Title,'status',Stage,
+          'description',Card.Get('description',''),'tags',Tags,'history',History,
+          'attachments',TJSONArray.Create,'watchers',TJSONArray.Create,'version',1,
+          'custom_attributes_values',TJSONObject.Create]);
+        AddDate(Entry,'due_date',Card.Get('dueAt',''),ISODate);
+        Start:=DateText(Card.Get('createdAt',''),ISOStamp);
+        if Start='' then Start:=Stamp;
+        Entry.Add('created_date',Start); Entry.Add('modified_date',Start);
+        Author:=Card.Get('requestedBy','');
+        if Author='' then Author:=Users.Get(Card.Get('userId',''),'');
+        if Author<>'' then Entry.Add('owner',Author) else Entry.Add('owner',TJSONNull.Create);
+        Planning:=Card.Get('flow',TJSONObject(nil));
+        Entry.Add('is_blocked',(Planning<>nil) and Planning.Get('blocked',False));
+        Text:='';
+        if Planning<>nil then Text:=Planning.Get('blockedReason','');
+        Entry.Add('blocked_note',Text);
+        Planning:=Card.Get('scrum',TJSONObject(nil));
+        Finish:='';
+        if Planning<>nil then Finish:=Sprints.Get(Planning.Get('sprintId',''),'');
+        Ids:=Card.Get('labelIds',TJSONArray(nil));
+        if Ids<>nil then for J:=0 to Ids.Count-1 do
+        begin
+          Text:=Labels.Get(Ids.Strings[J],'');
+          if Text='' then Continue;
+          if (Kind='issue') and (AnsiStartsStr('type:',Text) or AnsiStartsStr('priority:',Text) or AnsiStartsStr('severity:',Text)) then
+            Entry.Strings[Copy(Text,1,Pos(':',Text)-1)]:=Copy(Text,Pos(':',Text)+1,MaxInt)
+          else Tags.Add(Text);
+        end;
+        for J:=0 to Comments.Count-1 do
+        begin
+          Row:=Comments.Objects[J]; Text:=Row.Get('text','');
+          if (Row.Get('cardId','')<>Id) or (Trim(Text)='') then Continue;
+          Author:=Users.Get(Row.Get('userId',''),'');
+          Parent:=TJSONObject.Create(['comment',Text,'user',TJSONArray.Create([Author,Author]),'type',1]);
+          AddDate(Parent,'created_at',Row.Get('createdAt',''),ISOStamp);
+          History.Add(Parent);
+        end;
+        case Kind of
+          'epic':
+            begin
+              Epics.Add(Entry); EpicsById.Add(Id,Epics.Count-1);
+              Entry.Add('related_user_stories',TJSONArray.Create);
+              AddStatus(StatusEpics,Stage,Done,TJSONNull.Create);
+            end;
+          'story':
+            begin
+              Stories.Add(Entry); StoriesById.Add(Id,Stories.Count-1);
+              Entry.Add('is_closed',Done);
+              if Name<>'Default' then Entry.Add('swimlane',Name) else Entry.Add('swimlane',TJSONNull.Create);
+              SetMilestone(Entry,Finish);
+              AddDate(Entry,'finish_date',Card.Get('endAt',''),ISOStamp);
+              if EpicsById.Find(Key)<>nil then
+              begin
+                Related:=Epics.Objects[EpicsById.Integers[Key]].Arrays['related_user_stories'];
+                Related.Add(TJSONObject.Create(['user_story',I+1,'order',Related.Count+1,'source_project_slug',TJSONNull.Create]));
+              end;
+              for J:=0 to ChecklistItems.Count-1 do
+              begin
+                Row:=ChecklistItems.Objects[J]; Text:=Trim(Row.Get('title',''));
+                if (Row.Get('cardId','')<>Id) or (Text='') then Continue;
+                Parent:=TJSONObject.Create(['ref',Ref,'subject',Text,'user_story',I+1,
+                  'status',IfThen(Row.Get('isFinished',False),'Closed','New'),'description','',
+                  'created_date',Start,'modified_date',Stamp,'tags',TJSONArray.Create,
+                  'attachments',TJSONArray.Create,'history',TJSONArray.Create]);
+                SetMilestone(Parent,Finish);
+                Tasks.Add(Parent); Inc(Ref);
+              end;
+            end;
+          'issue':
+            begin
+              Issues.Add(Entry); SetMilestone(Entry,Finish);
+              AddStatus(StatusIssues,Stage,Done,TJSONNull.Create);
+            end;
+          'task':
+            begin
+              Tasks.Add(Entry);
+              J:=0;
+              while (ParentRef>0) and (StoriesById.Find(Key)=nil) and (J<Cards.Count) do
+              begin
+                Key:=Cards.Objects[ParentRef-1].Get('parentId','');
+                ParentRef:=Refs.Get(Key,0); Inc(J);
+              end;
+              if (ParentRef>0) and (StoriesById.Find(Key)<>nil) then
+              begin
+                Entry.Add('user_story',ParentRef);
+                Finish:=Stories.Objects[StoriesById.Integers[Key]].Get('milestone','');
+              end;
+              SetMilestone(Entry,Finish);
+              AddDate(Entry,'finished_date',Card.Get('endAt',''),ISOStamp);
+            end;
+        end;
+      end;
+    Dump.Add('is_epics_activated',Epics.Count>0); Dump.Add('is_issues_activated',Issues.Count>0);
+    Result:=Dump.FormatJSON([],2);
+  finally
+    Closed.Free; Sprints.Free; Users.Free; Labels.Free; Lists.Free; Lanes.Free;
+    EpicsById.Free; StoriesById.Free; Refs.Free; Dump.Free;
+  end;
 end;
 
 function FocalboardBoard(Board:TJSONObject):string;

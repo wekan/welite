@@ -3077,7 +3077,7 @@ begin
   Result := True;
 end;
 
-procedure LoadGitLabPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject);
+procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False);
 var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
@@ -3093,10 +3093,11 @@ begin
   HasPlanning:=False;
   for I:=0 to Cards.Count-1 do
     if Cards.Objects[I].Find('scrum') is TJSONObject then begin HasPlanning:=True; Break; end;
-  if not HasPlanning then Exit;
+  if not HasPlanning and not SprintsOnly then Exit;
   if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))<>1 then Exit;
   for CollectionName in ['scrumSprints','scrumReleases'] do
   begin
+    if SprintsOnly and (CollectionName<>'scrumSprints') then Continue;
     Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(CollectionName)+';');
     if Length(Names)=0 then Continue;
     if Length(Names)<>1 then raise Exception.Create('Ambiguous Scrum collection');
@@ -3133,8 +3134,8 @@ begin
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
         (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
-        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='superproductivity'),
-        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='superproductivity'));
+        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
+        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'todoist': Body := TodoistBoard(Payload);
@@ -3146,6 +3147,13 @@ begin
         'clickup': Body := ClickUpBoard(Payload);
         'ticktick': Body := TickTickBoard(Payload);
         'notion': Body := NotionBoard(Payload);
+        'taiga':
+          begin
+            if (aRequest.QueryFields.Values['fields']='') or
+              (Pos(',scrum,',','+StringReplace(aRequest.QueryFields.Values['fields'],' ','',[rfReplaceAll])+',')>0) then
+              LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
+            Body:=TaigaBoard(Payload);
+          end;
         'jira': Body := JiraExport(Payload, (aRequest.QueryFields.Values['fields']='') or
           (Pos(',people,',','+StringReplace(aRequest.QueryFields.Values['fields'],' ','',[rfReplaceAll])+',')>0));
         'openproject': Body := OpenProjectExport(Payload);
@@ -3169,7 +3177,7 @@ begin
           begin
             if not BoardCanRead(T.Db,UserId,BoardId) or not BoardFieldExportAllowed(T.Db,UserId,BoardId,True) then
             begin SendError(aResponse,403,'Board export forbidden'); Exit; end;
-            LoadGitLabPlanning(T.Db,BoardId,Payload);
+            LoadBoardExportPlanning(T.Db,BoardId,Payload);
             Body:=GitIssueExport(Payload,True);
           end;
         else Body := OutlineBoard(Payload, Format='opml');
@@ -3181,7 +3189,7 @@ begin
     'opml': begin aResponse.ContentType := 'text/x-opml'; Extension := 'opml'; end;
     'leo': begin aResponse.ContentType := 'application/xml'; Extension := 'leo'; end;
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
-    'jira','openproject','superproductivity','tasksorg','wrikeworkflow','kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
+    'taiga','jira','openproject','superproductivity','tasksorg','wrikeworkflow','kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'focalboard': begin aResponse.ContentType := 'application/x-ndjson'; Extension := 'boardarchive'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
     'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick','notion': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
