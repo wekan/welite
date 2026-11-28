@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- List every supported external text format in the All Boards export menu.
+  The menu and API use the same format definitions.
+
 - Download an Excel workbook from All Boards with a named worksheet per
   selected exportable board. The browser test verifies names, card data,
   and exclusion of boards the requester cannot export.

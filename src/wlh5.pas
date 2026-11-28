@@ -1373,6 +1373,22 @@ var R: TWLRows; i, Starred, Remaining: Integer; Sec, Items: string; IsStarred: B
       '<span class="menu-label"><i class="fa ' + Icon + '"></i> ' + E(Words.Text(Key, Caption)) + '</span>' +
       '<span class="menu-count">' + IntToStr(Count) + '</span></a></li>';
   end;
+  function AllBoardExportMenu:string;
+  var Entry:TBoardTextExportFormat;
+    function Link(const Key,Caption:string):string;
+    begin
+      Result:='<li><a class="export-all-boards-format" download href="/api/export-all-boards/'+
+        Key+'">'+E(Caption)+'</a></li>';
+    end;
+  begin
+    if SharedSettingOn(Db,'disableAllExport') or SharedSettingOn(Db,'anonymizeExportUsers') then Exit('');
+    Result:='<details class="js-export-all-boards"><summary>'+E(Words.Text('export-all-boards','Export all boards'))+
+      '</summary><ul>'+Link('excel','Excel (.xlsx)');
+    for Entry in BoardTextExportFormats do
+      Result:=Result+Link(Entry.Key,Entry.Caption+' (.zip)');
+    Result:=Result+'</ul></details>';
+  end;
+
 begin
   Sec := Section;
   if (Sec <> 'starred') and (Sec <> 'remaining') and (Sec <> 'archive') then Sec := 'starred';
@@ -1411,13 +1427,7 @@ begin
     MenuItem('starred', 'fa-star', 'starred-boards', 'Starred Boards', Starred) +
     MenuItem('remaining', 'fa-th-large', 'remaining', 'Remaining', Remaining) +
     '</ul><ul class="board-list js-boards">' + Items + '</ul>' +
-    IfThen(SharedSettingOn(Db,'disableAllExport') or SharedSettingOn(Db,'anonymizeExportUsers'),'',
-      '<details class="js-export-all-boards"><summary>'+E(Words.Text('export-all-boards','Export all boards'))+
-      '</summary><ul><li><a class="export-all-boards-format" download href="/api/export-all-boards/excel">Excel (.xlsx)</a></li>'+
-      '<li><a class="export-all-boards-format" download href="/api/export-all-boards/markdown">Markdown (.zip)</a></li>'+
-      '<li><a class="export-all-boards-format" download href="/api/export-all-boards/trello">Trello (.zip)</a></li>'+
-      '<li><a class="export-all-boards-format" download href="/api/export-all-boards/obsidian">Obsidian Kanban (.zip)</a></li>'+
-      '</ul></details>')+'</div>';
+    AllBoardExportMenu+'</div>';
 end;
 
 // The user's own profile flag (users.profile.<Name>), as WeKan's profile keeps it.

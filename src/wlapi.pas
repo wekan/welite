@@ -70,6 +70,47 @@ procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardZip(aRequest: TRequest; aResponse: TResponse);
+type
+  TBoardTextExportFormat = record
+    Key, Caption, Extension, MediaType:string;
+  end;
+
+const BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
+  (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
+  (Key:'clickup'; Caption:'ClickUp'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'focalboard'; Caption:'Focalboard'; Extension:'boardarchive'; MediaType:'application/x-ndjson'),
+  (Key:'forgejo'; Caption:'Forgejo'; Extension:'json'; MediaType:'application/json'),
+  (Key:'gitea'; Caption:'Gitea'; Extension:'json'; MediaType:'application/json'),
+  (Key:'github'; Caption:'GitHub'; Extension:'json'; MediaType:'application/json'),
+  (Key:'gitlab'; Caption:'GitLab'; Extension:'json'; MediaType:'application/json'),
+  (Key:'jira'; Caption:'Jira'; Extension:'json'; MediaType:'application/json'),
+  (Key:'kanboard'; Caption:'Kanboard'; Extension:'json'; MediaType:'application/json'),
+  (Key:'kanri'; Caption:'Kanri'; Extension:'json'; MediaType:'application/json'),
+  (Key:'leo'; Caption:'Leo'; Extension:'leo'; MediaType:'application/xml'),
+  (Key:'linear'; Caption:'Linear'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'markdown'; Caption:'Markdown'; Extension:'md'; MediaType:'text/markdown'),
+  (Key:'meistertask'; Caption:'MeisterTask'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'deck'; Caption:'Nextcloud Deck'; Extension:'json'; MediaType:'application/json'),
+  (Key:'notion'; Caption:'Notion'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'nullboard'; Caption:'Nullboard'; Extension:'nbx'; MediaType:'application/json'),
+  (Key:'obsidian'; Caption:'Obsidian Kanban'; Extension:'md'; MediaType:'text/markdown'),
+  (Key:'openproject'; Caption:'OpenProject'; Extension:'json'; MediaType:'application/json'),
+  (Key:'opml'; Caption:'OPML'; Extension:'opml'; MediaType:'text/x-opml'),
+  (Key:'orgmode'; Caption:'Org mode'; Extension:'org'; MediaType:'text/x-org'),
+  (Key:'pivotal'; Caption:'Pivotal Tracker'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'quire'; Caption:'Quire'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'redmine'; Caption:'Redmine'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'superproductivity'; Caption:'Super Productivity'; Extension:'json'; MediaType:'application/json'),
+  (Key:'taiga'; Caption:'Taiga'; Extension:'json'; MediaType:'application/json'),
+  (Key:'tasksorg'; Caption:'Tasks.org'; Extension:'json'; MediaType:'application/json'),
+  (Key:'taskwarrior'; Caption:'Taskwarrior'; Extension:'json'; MediaType:'application/json'),
+  (Key:'ticktick'; Caption:'TickTick'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'todoist'; Caption:'Todoist'; Extension:'csv'; MediaType:'text/csv'),
+  (Key:'todotxt'; Caption:'todo.txt'; Extension:'txt'; MediaType:'text/plain'),
+  (Key:'trello'; Caption:'Trello'; Extension:'json'; MediaType:'application/json'),
+  (Key:'wrikeworkflow'; Caption:'Wrike workflow'; Extension:'json'; MediaType:'application/json'),
+  (Key:'zenkit'; Caption:'Zenkit'; Extension:'json'; MediaType:'application/json'));
+
 procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardVikunja(aRequest: TRequest; aResponse: TResponse);
@@ -3178,20 +3219,16 @@ begin
 end;
 
 function BoardTextExportType(const Format:string; out MediaType,Extension:string):Boolean;
+var Entry:TBoardTextExportFormat;
 begin
-  case Format of
-    'opml': begin MediaType := 'text/x-opml'; Extension := 'opml'; end;
-    'leo': begin MediaType := 'application/xml'; Extension := 'leo'; end;
-    'orgmode': begin MediaType := 'text/x-org'; Extension := 'org'; end;
-    'taiga','jira','openproject','superproductivity','tasksorg','wrikeworkflow','kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin MediaType := 'application/json'; Extension := 'json'; end;
-    'focalboard': begin MediaType := 'application/x-ndjson'; Extension := 'boardarchive'; end;
-    'nullboard': begin MediaType := 'application/json'; Extension := 'nbx'; end;
-    'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick','notion': begin MediaType := 'text/csv'; Extension := 'csv'; end;
-    'todotxt': begin MediaType := 'text/plain'; Extension := 'txt'; end;
-    'markdown','obsidian': begin MediaType := 'text/markdown'; Extension := 'md'; end;
-    else Exit(False);
-  end;
-  Result:=True;
+  for Entry in BoardTextExportFormats do
+    if Entry.Key=Format then
+    begin
+      MediaType:=Entry.MediaType;
+      Extension:=Entry.Extension;
+      Exit(True);
+    end;
+  Result:=False;
 end;
 
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
