@@ -16209,7 +16209,7 @@ end;
 // (TableName card_members or card_assignees), with its join/unjoin activity;
 // Scope selects the one card.
 function CardAssignmentSql(Db:TWLDb;const Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId:string;
-  Remove:Boolean):string;
+  Remove:Boolean;const Guard:string):string;
 var Target,Pair,Present,Changing,ActivityType,ActivityId,Stamp,Mutation,FinalState,TargetGuard,Notify:string;R:TWLRows;
 begin
   Target:=QuotedStr(TargetId);
@@ -16237,7 +16237,7 @@ begin
   if Length(R)=1 then Notify:=NotificationsSql(Db,Actor,BoardId,R[0][0],CardId,'',ActivityId,ActivityType,TargetId);
   ActivityId:=QuotedStr(ActivityId);
   Result:='BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+
-    ')=1 THEN 1 ELSE json(''Card scope changed'') END; '+TargetGuard+
+    ')=1 THEN 1 ELSE json(''Card scope changed'') END; '+Guard+TargetGuard+
     'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
     ActivityId+','+QuotedStr(ActivityType)+','+QuotedStr(Actor)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
     ',json_patch(json_object('+QuotedStr(ActivityKey)+','+Target+'),json_object(''username'',(SELECT username FROM users WHERE id='+Target+
@@ -16245,6 +16245,33 @@ begin
     'SELECT CASE WHEN NOT ('+Changing+') OR EXISTS(SELECT 1 FROM activities WHERE id='+ActivityId+
     ') THEN 1 ELSE json(''Assignment activity missing'') END; '+Mutation+
     'SELECT CASE WHEN '+FinalState+' THEN 1 ELSE json(''Assignment change failed'') END; '+Notify+'COMMIT;';
+end;
+
+function WriteCardAssignment(Db:TWLDb;const Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId:string;
+  Remove:Boolean):Boolean;
+var Selection, Snapshot, NextSelection, Guard, Field:string; Rows:TWLRows; Before,After:TJSONObject;
+begin
+  Selection:='SELECT userId FROM '+TableName+' WHERE cardId='+QuotedStr(CardId);
+  Snapshot:='(SELECT json_group_array(userId) FROM ('+Selection+' ORDER BY userId))';
+  NextSelection:=Selection+' AND userId<>'+QuotedStr(TargetId);
+  if not Remove then NextSelection:=NextSelection+' UNION ALL SELECT '+QuotedStr(TargetId);
+  Rows:=Db.Query('SELECT '+Snapshot+', (SELECT json_group_array(userId) FROM ('+
+    NextSelection+' ORDER BY userId));');
+  if Length(Rows)<>1 then Exit(False);
+  Guard:='SELECT CASE WHEN '+Snapshot+'='+QuotedStr(Rows[0][0])+
+    ' THEN 1 ELSE json(''Card assignments changed'') END; ';
+  Result:=Db.Exec(CardAssignmentSql(Db,Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId,Remove,Guard));
+  if not Result or (Rows[0][0]=Rows[0][1]) then Exit;
+  if TableName='card_members' then Field:='members' else Field:='assignees';
+  Before:=TJSONObject.Create(['field',Field,'value',GetJSON(Rows[0][0])]);
+  After:=TJSONObject.Create(['field',Field,'value',GetJSON(Rows[0][1])]);
+  try
+    try
+      RecordHistoryRow(Db,Actor,BoardId,'card',CardId,Field,'edited',Before,After);
+    except
+      // History never fails the edit it records.
+    end;
+  finally Before.Free;After.Free;end;
 end;
 
 procedure ChangeCardAssignment(aRequest:TRequest;aResponse:TResponse;
@@ -16261,7 +16288,7 @@ begin
   Remove:=aRequest.Method='DELETE';
   if not Remove and not EnabledBoardMember(T.Db,BoardId,TargetId) then
   begin SendJson(aResponse,'{"error":"userId is not an active member of this board"}',400);Exit;end;
-  if not T.Db.Exec(CardAssignmentSql(T.Db,Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId,Remove)) then
+  if not WriteCardAssignment(T.Db,Actor,BoardId,CardId,Scope,TableName,ActivityNoun,ActivityKey,TargetId,Remove) then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not update card membership');Exit;end;
   SendCardById(aResponse,T.Db,CardId,Actor,False,BoardId);
 end;
@@ -16310,7 +16337,7 @@ begin
   if not Remove and not EnabledBoardMember(T.Db,BoardId,MemberId) then
   begin Error:='userId is not an active member of this board';Exit(400);end;
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
-  if not T.Db.Exec(CardAssignmentSql(T.Db,UserId,BoardId,CardId,Scope,'card_members','Member','memberId',MemberId,Remove)) then
+  if not WriteCardAssignment(T.Db,UserId,BoardId,CardId,Scope,'card_members','Member','memberId',MemberId,Remove) then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not update card membership';Exit(500);end;
 end;
 

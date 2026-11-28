@@ -25,6 +25,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Record REST card label changes from the validated request so a later
   edit cannot replace the saved label snapshot.
 
+- Record card member changes from HTML5 and REST and assignee changes
+  from REST. History shows the active board member names.
+
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.
 
