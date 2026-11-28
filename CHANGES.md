@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Keep Jira sprint, LexoRank and epic link data in Scrum planning and card
+  relationships without creating duplicate custom fields.
+
 - Resolve Jira epic links to imported parent cards by issue key, even when
   the Jira file also supplies internal issue IDs. Report missing epics and
   circular links in the import recovery report.

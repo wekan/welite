@@ -6071,6 +6071,7 @@ begin
           Fields.Add(TJSONObject.Create(['_id',Key,'value',Value.Clone]));
           Continue;
         end;
+        if (Key=RankId) or (Key=SprintId) or (Key=EpicFieldId) then Continue;
         if Value is TJSONObject then Value:=TJSONObject(Value).Find('value');
         if (Value=nil) or not (Value.JSONType in [jtString,jtNumber,jtBoolean]) then Continue;
         Name:=Str(Names,Key); if Name='' then Name:=Key;

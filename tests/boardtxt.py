@@ -477,6 +477,11 @@ def run(request,database,administrator,member,base):
                  con.execute('SELECT id,title,parentId FROM cards WHERE boardId=?', (reply['_id'],))}
     assert cards['Last'][1] == cards['First'][0]
     assert not cards['Second'][1] and not cards['Unranked'][1]
+    status, _, body = request('GET', '/api/boards/' + reply['_id'] + '/export?' +
+                              urlencode(dict(token=administrator, fields='custom-fields')))
+    assert status == 200, body
+    assert [field['name'] for field in json.loads(body)['customFields']] == ['Rank']
+
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)
