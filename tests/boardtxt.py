@@ -505,6 +505,7 @@ def run(request,database,administrator,member,base):
     with sqlite3.connect(database) as con:
         detail, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?', (imported,)).fetchone()
         assert '/issues/0/customfield_10022: unrecognized Jira sprint skipped' in detail
+        assert '/issues/0/customfield_10022: multiple Jira sprint assignments; kept sprint 8' in detail
     dump = json.loads(body)
     assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
     assert next(row for row in dump['user_stories'] if row['subject'] == 'Last')['milestone'] == 'Active, sprint'

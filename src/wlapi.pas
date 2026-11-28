@@ -5895,17 +5895,23 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
   end;
 
   procedure ReadCardSprint(Card:TJSONObject; Data:TJSONData; const Path:string);
-  var K:Integer; Match,Selected:string;
+  var K:Integer; Match,Selected:string; First:string; Multiple:Boolean;
   begin
     if (Data=nil) or (Data.JSONType=jtNull) then Exit;
     Selected:='';
+    First:='';
+    Multiple:=False;
     if Data is TJSONArray then
       for K:=0 to Data.Count-1 do
       begin
         Match:=ReadSprint(Data.Items[K],Path);
-        if Match<>'' then Selected:=Match;
+        if Match='' then Continue;
+        if First='' then First:=Match;
+        if Match<>First then Multiple:=True;
+        Selected:=Match;
       end
     else Selected:=ReadSprint(Data,Path);
+    if Multiple then Losses.Add(Path+': multiple Jira sprint assignments; kept sprint '+Selected);
     if Selected<>'' then Card.Add('jiraSprint',Selected);
   end;
 

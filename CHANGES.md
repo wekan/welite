@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Report Jira issues with multiple importable sprint assignments and identify
+  the last sprint retained on each card.
+
 - Include Jira comment author display names when People is selected for
   export. Re-import keeps an existing author prefix from being duplicated.
 
