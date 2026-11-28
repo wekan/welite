@@ -8598,12 +8598,12 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     finally Seen.Free; end;
   end;
 
-  procedure PreviewCards(Entries:TJSONArray);
+  procedure PlanCardChanges(Entries:TJSONArray);
   var CardIds,SourceCards,Targets:TJSONArray; TargetIndex:TJSONObject; Matches:TScrumCardMatches;
-    Entry,Meta,Target,Before:TJSONObject; V,Old,SourceRows:TJSONData;
+    Entry,Meta,Target,Before,After:TJSONObject; V,Old,SourceRows:TJSONData;
     QueryRows:TWLRows; QueryRow:TWLRow; J,Updated,Unchanged,Unmatched:Integer;
-    CardId,Field,Reason,Ref,Previous:string; Changed:Boolean;
-    Past,Releases,OldReleases,SourceReleases:TJSONArray; K:Integer;
+    CardId,Field,Reason,Ref,Previous,CardReadSql:string; Changed:Boolean;
+    Past,Releases,OldReleases,SourceReleases:TJSONArray; K,TextLimit:Integer;
 
     procedure AddUnique(Items:TJSONArray; const Id:string);
     var K:Integer;
@@ -8647,8 +8647,18 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
           if (SourceRows.Items[J] is TJSONObject) and
             (Ids.IndexOf(TJSONObject(SourceRows.Items[J]).Get('_id',''))>=0) then
             SourceCards.Add(SourceRows.Items[J].Clone);
-      QueryRows:=Db.Query('SELECT json_object(''_id'',id,''title'',title,''cardNumber'',cardNumber,''type'',type,'+
-        '''scrum'',json_extract(extra_json,''$.scrum'')) FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId));
+      CardReadSql:='SELECT json_object(''_id'',id,''title'',title,''cardNumber'',cardNumber,''type'',type,'+
+        '''scrum'',json_extract(extra_json,''$.scrum''),''revision'',json_extract(extra_json,''$.scrumRevision'')) AS doc '+
+        'FROM cards WHERE deletedAt IS NULL AND boardId='+QuotedStr(BoardId)+' ORDER BY id';
+      QueryRows:=Db.Query(CardReadSql);
+      if not DryRun then
+      begin
+        Past:=TJSONArray.Create;
+        try
+          for QueryRow in QueryRows do Past.Add(QueryRow[0]);
+          Guard:=Guard+' AND (SELECT json_group_array(doc) FROM ('+CardReadSql+'))=json('+QuotedStr(Past.AsJSON)+')';
+        finally Past.Free; end;
+      end;
       for QueryRow in QueryRows do
       begin
         Target:=ExactObject(QueryRow[0]);
@@ -8674,13 +8684,32 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         if V is TJSONObject then Before:=TJSONObject(V) else Before:=TJSONObject.Create;
         Meta:=Entries.Objects[J].Objects['scrum'];
         Past:=TJSONArray.Create; Releases:=TJSONArray.Create; OldReleases:=TJSONArray.Create;
-        SourceReleases:=TJSONArray.Create;
+        SourceReleases:=TJSONArray.Create; After:=TJSONObject(Before.Clone);
         try
           Changed:=False;
           for Field in ['issueType','acceptanceCriteria','backlogRank'] do
           begin
             V:=Meta.Find(Field); Old:=Before.Find(Field);
-            if (V<>nil) and ((Old=nil) or (Old.AsJSON<>V.AsJSON)) then Changed:=True;
+            if V=nil then Continue;
+            if V.JSONType<>jtNull then
+              if Field='backlogRank' then
+              begin
+                if not (V is TJSONNumber) or IsNan(V.AsFloat) or IsInfinite(V.AsFloat) or
+                  (V.AsFloat<0) or (V.AsFloat>1000000000000) then raise EConvertError.Create('Invalid backlog rank');
+              end
+              else
+              begin
+                TextLimit:=10000;
+                if Field='issueType' then TextLimit:=100;
+                if not (V is TJSONString) or (Length(UTF8Decode(V.AsString))>TextLimit) or
+                  (Pos(#0,V.AsString)>0) then raise EConvertError.Create('Invalid Scrum card text');
+              end;
+            if (Old=nil) or (Old.AsJSON<>V.AsJSON) then
+            begin
+              Changed:=True;
+              After.Delete(Field);
+              After.Add(Field,V.Clone);
+            end;
           end;
           Old:=Before.Find('pastSprintIds');
           AddReferences(Past,Old,nil);
@@ -8703,9 +8732,16 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
               begin
                 Changed:=True;
                 AddUnique(Past,Previous);
+                After.Delete('sprintId');
+                if Ref='' then After.Add('sprintId',TJSONNull.Create) else After.Add('sprintId',Ref);
               end;
           end;
-          if (Past.Count>0) and ((Old=nil) or (Past.AsJSON<>Old.AsJSON)) then Changed:=True;
+          if (Past.Count>0) and ((Old=nil) or (Past.AsJSON<>Old.AsJSON)) then
+          begin
+            Changed:=True;
+            After.Delete('pastSprintIds');
+            After.Add('pastSprintIds',Past.Clone);
+          end;
           if (Meta.Find('releaseId')<>nil) or (Meta.Find('releaseIds')<>nil) then
           begin
             AddUnique(OldReleases,Before.Get('releaseId',''));
@@ -8720,11 +8756,28 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
               else AddUnique(Releases,Reason);
             end;
             if ((Releases.Count>0) or (SourceReleases.Count=0)) and
-              (Releases.AsJSON<>OldReleases.AsJSON) then Changed:=True;
+              (Releases.AsJSON<>OldReleases.AsJSON) then
+            begin
+              Changed:=True;
+              After.Delete('releaseId'); After.Delete('releaseIds');
+              if Releases.Count=0 then After.Add('releaseId',TJSONNull.Create)
+              else
+              begin
+                After.Add('releaseId',Releases.Strings[0]);
+                if Releases.Count>1 then After.Add('releaseIds',Releases.Clone);
+              end;
+            end;
           end;
-          if Changed then Inc(Updated) else Inc(Unchanged);
+          if Changed then
+          begin
+            Inc(Updated);
+            if not DryRun then WriteSql:=WriteSql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+
+              QuotedStr(After.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract(extra_json,''$.scrumRevision''),0)+1) '+
+              'WHERE id='+QuotedStr(Matches[J].TargetId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL; ';
+          end
+          else Inc(Unchanged);
         finally
-          SourceReleases.Free; OldReleases.Free; Releases.Free; Past.Free;
+          After.Free; SourceReleases.Free; OldReleases.Free; Releases.Free; Past.Free;
           if Before<>Target.Find('scrum') then Before.Free;
         end;
       end;
@@ -8765,8 +8818,8 @@ begin
     if Data=nil then Continue;
     if not (Data is TJSONArray) then Exit(Fail(400,'invalid-scrum-transfer','Expected a record array'));
     if Data.Count>10000 then Exit(Fail(400,'invalid-scrum-transfer','Too many transfer records'));
-    if not DryRun and (Data.Count>0) then
-      Exit(Fail(501,'scrum-transfer-unavailable','Saving only sprint and release planning records is supported'));
+    if not DryRun and (Data.Count>0) and (Key<>'cards') then
+      Exit(Fail(501,'scrum-transfer-unavailable','Saving this type of Scrum data is unavailable'));
     if (Key='dailyObservations') and (FormatName='wekan-scrum-1') then
       Exit(Fail(400,'invalid-scrum-transfer','Daily observations require version 2'));
   end;
@@ -8902,7 +8955,7 @@ begin
     end;
     Data:=Transfer.Find('cards');
     if (Data is TJSONArray) and (Data.Count>0) then
-      try PreviewCards(TJSONArray(Data));
+      try PlanCardChanges(TJSONArray(Data));
       except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
     if not DryRun and (WriteSql<>'') then
     begin

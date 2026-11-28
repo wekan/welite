@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Save matched cards’ Scrum metadata and remapped sprint and release
+  assignments in the same transaction as new planning records.
 - Save new planned Scrum sprints and releases through the transfer API.
   Reusing the same file matches the imported records without duplicates.
 - Report unresolved card sprint and release references in Scrum transfer
