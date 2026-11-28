@@ -13683,14 +13683,17 @@ begin
           [QuotedStr(newSw), QuotedStr(NewBoard), QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso)]);
       end;
     // lists
-    Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0),swimlaneId FROM lists WHERE boardId=%s AND deletedAt IS NULL;', [QuotedStr(SrcId)]));
+    Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0),swimlaneId,scrum_category FROM lists WHERE boardId=%s AND deletedAt IS NULL;', [QuotedStr(SrcId)]));
     for i := 0 to High(Rows) do
-      if Length(Rows[i]) >= 4 then
+      if Length(Rows[i]) >= 5 then
       begin
         newList := NewId; listMap.Values[Rows[i][0]] := newList;
-        Sql:=Sql+Format('INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES(%s,%s,%s,%s,%s,%s);',
+        Sql:=Sql+Format('INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,scrum_category) VALUES(%s,%s,%s,%s,%s,%s,%s);',
           [QuotedStr(newList), QuotedStr(NewBoard), QuotedStr(swMap.Values[Rows[i][3]]),
-           QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso)]);
+           QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso),
+           IfThen(Rows[i][4]<>'',QuotedStr(Rows[i][4]),'NULL')]);
+        Sql:=Sql+CloneScrumContainerSql(T.Db,'list',SrcId,Rows[i][0],newList,NewBoard);
+
       end;
     // cards
     Rows := T.Db.Query(Format(

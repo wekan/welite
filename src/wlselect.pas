@@ -1047,7 +1047,7 @@ begin
             end;
             Sql:=Sql+InsertRow(TableName,Row,Expr,Original);
             if not RestCopy and ((TableName='lists') or (TableName='swimlanes')) then
-              Sql:=Sql+CloneLocalScrumContainerSql(T.Db,Copy(TableName,1,Length(TableName)-1),
+              Sql:=Sql+CloneScrumContainerSql(T.Db,Copy(TableName,1,Length(TableName)-1),
                 DestinationBoard,Id,Row.Get('id',''));
             if (TableName='cards') or (TableName='lists') or (TableName='swimlanes') then
             begin

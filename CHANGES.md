@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve list Scrum categories with a fresh revision when copying a
+  board through REST.
+
 - Preserve Scrum metadata and start at revision 1 when cloning lists or
   swimlanes on the same board through the selection tools.
 

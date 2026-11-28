@@ -39,7 +39,7 @@ function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
   out TableName,ColumnName,Original:string):TJSONObject;
 function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
   Doc,Metadata:TJSONObject; Revision:Int64; var Guard:string):string;
-function CloneLocalScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string):string;
+function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string; const DestinationBoard:string=''):string;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
 procedure CaptureActiveScrumDays(Db:TWLDb);
 
@@ -6957,10 +6957,12 @@ end;
 
 const NativeScrumContainers='_wl_scrum_containers';
 
-function CloneLocalScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string):string;
-var Tbl,Col,Patch,Source,Destination,Meta:string;
+function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId,DestinationBoard:string):string;
+var Tbl,Col,Patch,Source,Destination,Meta,TargetBoard:string;
 begin
   Result:='';
+  TargetBoard:=DestinationBoard;
+  if TargetBoard='' then TargetBoard:=BoardId;
   Tbl:=ScrumRecordTable(Db,Kind+'s',NativeScrumContainers,Col);
   if IsShared(Db) then
   begin
@@ -6968,7 +6970,7 @@ begin
     Source:='SELECT json_extract('+Col+',''$.scrum'') FROM '+Tbl+' WHERE json_extract('+
       Col+',''$._id'')='+QuotedStr(OldId)+' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId)+
       ' AND json_type('+Col+',''$.scrum'')=''object''';
-    Destination:='json_extract('+Col+',''$._id'')='+QuotedStr(NewId)+' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId);
+    Destination:='json_extract('+Col+',''$._id'')='+QuotedStr(NewId)+' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(TargetBoard);
     Patch:='wl_sjson(json_set(wl_plain(json('+Col+')),''$.scrum'',json(('+Source+')),''$.scrumRevision'',1),'+
       'json('+Col+'),''{"scrumRevision":"int"}'')';
     Result:='UPDATE '+Tbl+' SET '+Col+'=CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+
@@ -6984,7 +6986,7 @@ begin
   Result:='CREATE TABLE IF NOT EXISTS '+NativeScrumContainers+
     '(kind TEXT NOT NULL,id TEXT NOT NULL,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document)),PRIMARY KEY(kind,id,boardId)); '+
     'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) SELECT '+QuotedStr(Kind)+','+QuotedStr(NewId)+
-    ','+QuotedStr(BoardId)+',json_object(''_id'','+QuotedStr(NewId)+',''boardId'','+QuotedStr(BoardId)+
+    ','+QuotedStr(TargetBoard)+',json_object(''_id'','+QuotedStr(NewId)+',''boardId'','+QuotedStr(TargetBoard)+
     ',''scrumRevision'',1,''scrum'',json(metadata)) FROM (SELECT '+Meta+' AS metadata) WHERE metadata IS NOT NULL; ';
 end;
 
