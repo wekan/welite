@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Remap swimlane Scrum sprint and release references when moving between
+  boards, preserving the purpose and advancing the revision.
 - Move and rename a standalone swimlane through the shared move operation,
   retaining its Scrum purpose and revision when it has no planning references.
 - Reject invalid or cyclic sprint rollover chains before previewing or

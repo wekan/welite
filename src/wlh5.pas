@@ -8160,21 +8160,23 @@ begin
   Result := 200;
 end;
 
-function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination,CardSelection:string):string;
-  function Counterparts(const Collection, NativeTable, TableName, Usable: string): string;
-  var SourceTable,ColumnName:string;
-  begin
-    SourceTable:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
-    if SourceTable='' then Exit('CREATE TEMP TABLE '+TableName+'(oldId TEXT,newId TEXT); ');
-    Result := 'CREATE TEMP TABLE ' + TableName + ' AS WITH planning AS (SELECT json_extract('+ColumnName+',''$._id'') AS id,' +
-      'json_extract('+ColumnName+',''$.boardId'') AS board,trim(json_extract('+ColumnName+',''$.name''),char(9,10,13,32)) AS name,' +
-      'json_extract('+ColumnName+',''$.state'') AS state FROM ' + SourceTable + ') ' +
-      'SELECT s.id AS oldId,min(d.id) AS newId FROM planning s JOIN planning d ON d.name=s.name AND d.board=' + Destination +
-      ' AND ' + Usable + ' WHERE s.board=' + Source + ' AND s.name<>'''' GROUP BY s.id HAVING count(*)=1; ';
-  end;
+function ScrumCounterpartsSql(Db:TWLDb; const Source,Destination,Collection,NativeTable,TableName,Usable:string):string;
+var SourceTable,ColumnName:string;
 begin
-  Result := Counterparts('scrumSprints','_wl_scrum_sprints','structural_sprint_map','d.state IN (''planned'',''active'')') +
-    Counterparts('scrumReleases','_wl_scrum_releases','structural_release_map','d.state IS NOT ''cancelled''') +
+  SourceTable:=ScrumRecordTable(Db,Collection,NativeTable,ColumnName);
+  if SourceTable='' then Exit('CREATE TEMP TABLE '+TableName+'(oldId TEXT,newId TEXT); ');
+  Result := 'CREATE TEMP TABLE ' + TableName + ' AS WITH planning AS (SELECT json_extract('+ColumnName+',''$._id'') AS id,' +
+    'json_extract('+ColumnName+',''$.boardId'') AS board,trim(json_extract('+ColumnName+',''$.name''),char(9,10,13,32)) AS name,' +
+    'json_extract('+ColumnName+',''$.state'') AS state FROM ' + SourceTable + ') ' +
+    'SELECT s.id AS oldId,min(d.id) AS newId FROM planning s JOIN planning d ON d.name=s.name AND d.board=' + Destination +
+    ' AND ' + Usable + ' WHERE s.board=' + Source + ' AND s.name<>'''' GROUP BY s.id HAVING count(*)=1; ';
+end;
+
+function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination,CardSelection:string):string;
+
+begin
+  Result := ScrumCounterpartsSql(Db,Source,Destination,'scrumSprints','_wl_scrum_sprints','structural_sprint_map','d.state IN (''planned'',''active'')') +
+    ScrumCounterpartsSql(Db,Source,Destination,'scrumReleases','_wl_scrum_releases','structural_release_map','d.state IS NOT ''cancelled''') +
     'CREATE TEMP TABLE structural_scrum AS WITH scoped AS (SELECT c.id,json_extract(c.extra_json,''$.scrum'') AS old,' +
     'max(0,CAST(COALESCE(json_extract(c.extra_json,''$.scrumRevision''),0) AS INTEGER))+1 AS revision ' +
     'FROM cards c JOIN ('+CardSelection+') m ON m.id=c.id WHERE json_type(c.extra_json,''$.scrum'')=''object'' ' +
@@ -8195,6 +8197,34 @@ begin
     'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json((SELECT metadata FROM structural_scrum WHERE id=cards.id)),' +
     '''$.scrumRevision'',(SELECT revision FROM structural_scrum WHERE id=cards.id)) WHERE id IN (SELECT id FROM structural_scrum); ' +
     'DROP TABLE structural_scrum; DROP TABLE structural_release_map; DROP TABLE structural_sprint_map; ';
+end;
+
+function MoveSwimlaneScrumSql(Db:TWLDb; const Source,Destination,LaneSelection:string):string;
+var Tbl,Col,Scope,Meta,Patch:string;
+begin
+  Result:='';
+  Tbl:=ScrumRecordTable(Db,'swimlanes',NativeScrumContainers,Col);
+  if Tbl='' then Exit;
+  Scope:='json_extract('+Col+',''$.boardId'')='+Source+' AND json_extract('+Col+',''$._id'') IN ('+
+    LaneSelection+') AND EXISTS(SELECT 1 FROM json_each('+Col+',''$.scrum'') WHERE key IN (''sprintId'',''releaseId''))';
+  if not IsShared(Db) then Scope:=Scope+' AND kind=''swimlane''';
+  Meta:='json_patch(json_extract('+Col+',''$.scrum''),json_object(''sprintId'',(SELECT newId FROM structural_sprint_map '+
+    'WHERE oldId=json_extract('+Col+',''$.scrum.sprintId'')),''releaseId'',(SELECT newId FROM structural_release_map '+
+    'WHERE oldId=json_extract('+Col+',''$.scrum.releaseId''))))';
+  Patch:='json_set('+IfThen(IsShared(Db),'wl_plain(json('+Col+'))',Col)+',''$.scrum'',json('+Meta+
+    '),''$.scrumRevision'',max(0,CAST(COALESCE(json_extract('+Col+',''$.scrumRevision.$i''),json_extract('+
+    Col+',''$.scrumRevision''),0) AS INTEGER))+1)';
+  if IsShared(Db) then
+  begin
+    Patch:='wl_sjson('+Patch+',json('+Col+'),''{"scrumRevision":"int"}'')';
+    Patch:='CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END';
+  end;
+  Result:=ScrumCounterpartsSql(Db,Source,Destination,'scrumSprints','_wl_scrum_sprints','structural_sprint_map',
+    'd.state IN (''planned'',''active'')')+
+    ScrumCounterpartsSql(Db,Source,Destination,'scrumReleases','_wl_scrum_releases','structural_release_map',
+    'd.state IS NOT ''cancelled''')+
+    'UPDATE '+Tbl+' SET '+Col+'='+Patch+' WHERE '+Scope+'; '+
+    'DROP TABLE structural_release_map; DROP TABLE structural_sprint_map; ';
 end;
 
 function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
@@ -8411,6 +8441,8 @@ begin
       ' AND ((kind=''swimlane'' AND id IN ('+LaneSelection+')) OR (kind=''list'' AND (id IN '+
       '(SELECT id FROM structural_root_lists) OR id IN (SELECT id FROM lists WHERE boardId='+QuotedStr(Source)+
       ' AND swimlaneId IN ('+LaneSelection+'))))); ';
+  if CrossBoard and (LaneCount>0) then
+    ContainerMoveSql:=MoveSwimlaneScrumSql(Db,QuotedStr(Source),Board,LaneSelection)+ContainerMoveSql;
   Moved := 'cardId IN (SELECT id FROM structural_moving_cards)';
   CrossBoardSql := '';
   if CrossBoard then
