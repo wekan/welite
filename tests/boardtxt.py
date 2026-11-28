@@ -511,6 +511,22 @@ def run(request,database,administrator,member,base):
         assert reimported['Parent by ID'][1] == reimported['First'][0]
         assert reimported['Parent by key'][1] == reimported['Parent by ID'][0]
 
+    timed = dict(issues=[
+        dict(key='TIME-1', fields=dict(summary='Tracked', timetracking=dict(timeSpentSeconds=5400), timespent=1)),
+        dict(key='TIME-2', fields=dict(summary='Zero', timetracking=dict(timeSpentSeconds=None), timespent=0)),
+    ])
+    status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(timed).encode())
+    assert status == 200, body
+    status, _, body = request('GET', '/api/boards/' + json.loads(body)['_id'] + '/export/jira?' +
+                              urlencode(dict(token=administrator, fields='dates')))
+    assert status == 200, body
+    assert {issue['fields']['summary']: issue['fields']['timetracking']['timeSpentSeconds']
+            for issue in json.loads(body)['issues']} == {'Tracked': 5400, 'Zero': 0}
+    for invalid in ('5400', -1, 1.5):
+        timed['issues'][0]['fields']['timetracking']['timeSpentSeconds'] = invalid
+        status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(timed).encode())
+        assert status == 400, body
+
     bmp = (
         struct.pack('<2sIHHI', b'BM', 58, 0, 0, 54)
         + struct.pack('<IiiHHIIiiII', 40, 1, 1, 1, 24, 0, 4, 0, 0, 0, 0)

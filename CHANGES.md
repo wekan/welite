@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Import Jira time spent from numeric seconds, including explicit zero,
+  and preserve it through Jira re-export with Dates selected.
+
 - Restore direct Jira parent links by issue ID or key. Prefer a direct
   parent over the legacy epic field and report unresolved or circular links.
   Native HTTP tests verify that selecting subtasks preserves the hierarchy

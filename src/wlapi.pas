@@ -5980,6 +5980,17 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      Part:=Obj(JiraFields,'timetracking');
+      Value:=nil;
+      if Part<>nil then Value:=Part.Find('timeSpentSeconds');
+      if (Value=nil) or (Value.JSONType=jtNull) then Value:=JiraFields.Find('timespent');
+      if (Value<>nil) and (Value.JSONType<>jtNull) then
+      begin
+        if not (Value is TJSONNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) or
+          (Value.AsFloat<0) or (Value.AsFloat>9007199254740991) or (Frac(Value.AsFloat)<>0) then
+          raise EConvertError.Create('Invalid Jira time spent');
+        Card.Add('spentTime',Value.AsFloat/3600);
+      end;
       Key:=Issue.Get('key','');
       if (Key<>'') and (IssueKeys.Find(Key)<>nil) then raise EConvertError.Create('Duplicate Jira issue key');
       if Key<>'' then IssueKeys.Add(Key,Id);
