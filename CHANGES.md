@@ -42,8 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
-- Edit existing comments through REST and record text changes in card
-  History. The author or a board administrator can restore an earlier text.
+- Edit existing comments from the HTML5 card or through REST and record
+  text changes in card History. The author or a board administrator can restore an earlier text.
 
 - The shared Chromium History suite passed all 23 cases in both applications.
   It covers card labels, members, assignees and archive state, checklist

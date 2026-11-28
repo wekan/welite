@@ -1630,7 +1630,7 @@ begin
   Result := Result + ']';
 end;
 
-function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; CanComment, PlainLinks, PlainSource: Boolean): string;
+function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, UserId: string; Writable, CanComment, PlainLinks, PlainSource: Boolean): string;
 var R: TWLRows; i: Integer; Shown: string;
 begin
   Result := '<h3 class="card-details-item-title js-toggle-card-section" data-section="comments" role="button" tabindex="0">' +
@@ -1641,7 +1641,7 @@ begin
       '<textarea class="editor js-new-comment-input" name="comment" aria-label="' + HtmlAttr(Words.Text('comment', 'Comment')) +
       '" data-mentions="' + E(MentionMembersJson(Db, BoardId)) + '" required></textarea><button class="primary confirm js-add-comment" type="submit">' + E(Words.Text('comment', 'Comment')) +
       '</button></form></div>';
-  R := Db.Query('SELECT c.id,c.text,COALESCE(c.createdAt,''''),COALESCE(u.username,'''') FROM card_comments c LEFT JOIN users u ON u.id=c.userId ' +
+  R := Db.Query('SELECT c.id,c.text,COALESCE(c.createdAt,''''),COALESCE(u.username,''''),c.userId FROM card_comments c LEFT JOIN users u ON u.id=c.userId ' +
     'WHERE c.cardId=' + QuotedStr(CardId) + ' AND (c.boardId IS NULL OR c.boardId=' + QuotedStr(BoardId) + ') ORDER BY c.createdAt,c.id;');
   for i := 0 to High(R) do
   begin
@@ -1649,7 +1649,15 @@ begin
     Shown := FormatShownDate(R[i][2], ViewDateFormat);
     Result := Result + '<div class="comment" data-id="' + HtmlAttr(R[i][0]) + '"><span class="comment-member">' + E(R[i][3]) +
       '</span><div class="comment-text">' + MarkdownViewer(R[i][1], PlainLinks, PlainSource) + '</div><time class="activity-time" datetime="' +
-      HtmlAttr(R[i][2]) + '">' + E(Shown) + '</time></div>';
+      HtmlAttr(R[i][2]) + '">' + E(Shown) + '</time>';
+    if Writable and ((R[i][4]=UserId) or BoardCanAdmin(Db,UserId,BoardId)) then
+      Result := Result + '<details class="js-edit-comment"><summary>' + E(Words.Text('edit','Edit')) +
+        '</summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
+        HtmlAttr(HTTPEncode(CardId)) + '/comments/' + HtmlAttr(HTTPEncode(R[i][0])) +
+        '/edit" up-submit up-target=".board-wrapper"><textarea name="comment" required aria-label="' +
+        HtmlAttr(Words.Text('comment','Comment')) + '">' + E(R[i][1]) + '</textarea><button type="submit">' +
+        E(Words.Text('save','Save')) + '</button></form></details>';
+    Result := Result + '</div>';
   end;
   Result := Result + '</div>';
 end;
@@ -4815,7 +4823,7 @@ begin
       PutSection(Sections, 'subtasks', SubtasksSection(Db, Words, S.UserId, BoardId, CardId, Writable));
     PutSection(Sections, 'checklists', ChecklistsSection(Db, Words, BoardId, CardId, Writable, PlainLinks, PlainSource,
       ProfileFlag(Db, S.UserId, 'showDesktopDragHandles')));
-    PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId,
+    PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId, S.UserId, Writable,
       (S.UserId <> '') and BoardCanComment(Db, S.UserId, BoardId), PlainLinks, PlainSource));
     Details := Details + CardSectionsHtml(Db, Words, BoardId, Sections);
     Details := Details +
@@ -8556,6 +8564,7 @@ begin
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
   else if (n = 5) and (P[4] = 'subtasks') then Action := 'add-subtask'
   else if (n = 5) and (P[4] = 'checklists') then Action := 'add-checklist'
+  else if (n = 7) and (P[4] = 'comments') and (P[6] = 'edit') then Action := 'edit-comment'
   else if (n = 5) and (P[4] = 'comments') then Action := 'add-comment'
   else if (n = 5) and (P[4] = 'people') then Action := 'set-person'
   else if (n = 5) and (P[4] = 'description') then Action := 'set-description'
@@ -8735,6 +8744,8 @@ begin
     Code := ToggleViewCardLabel(T, S.UserId, BoardId, CardId, P[5], Error)
   else if Action = 'toggle-member' then
     Code := ToggleViewCardMember(T, S.UserId, BoardId, CardId, P[5], Error)
+  else if Action = 'edit-comment' then
+    Code := EditViewComment(T,S.UserId,BoardId,CardId,P[5],Request.ContentFields.Values['comment'],Error)
   else if Action = 'add-comment' then
     Code := AddViewComment(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['comment'], NewId, Error)
   else if Action = 'checklist-visibility' then

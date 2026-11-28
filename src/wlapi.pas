@@ -438,6 +438,7 @@ procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);      // GET on
 procedure ApiChecklistItems(aRequest: TRequest; aResponse: TResponse); // POST add item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);  // GET/PUT(toggle)/DELETE item
 procedure ApiCardComments(aRequest: TRequest; aResponse: TResponse);   // GET list / POST add
+function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId,Input:string;out Error:string):Integer;
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);    // GET one / DELETE one
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
   out Id:string;RequireLiveCard:Boolean=False):Boolean;
@@ -16217,8 +16218,41 @@ begin
 end;
 
 // GET one comment / DELETE one comment
+function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId,Input:string;out Error:string):Integer;
+var Scope, Text:string; R:TWLRows; Before,After:TJSONObject;
+begin
+  Error:='';
+  if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Comment edit forbidden';Exit(403);end;
+  if (CommentId='') or (Pos(#0,BoardId+CardId+CommentId)>0) then begin Error:='Comment not found';Exit(404);end;
+  Scope:='id='+QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+
+    ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL)';
+  R:=T.Db.Query('SELECT text,userId FROM card_comments WHERE '+Scope+';');
+  if Length(R)<>1 then begin Error:='Comment not found';Exit(404);end;
+  if (R[0][1]<>UserId) and not BoardCanAdmin(T.Db,UserId,BoardId) then
+  begin Error:='Comment edit forbidden';Exit(403);end;
+  Text:=Trim(Input);
+  if (Text='') or (Length(Text)>100000) or (Pos(#0,Text)>0) then
+  begin Error:='Invalid comment';Exit(400);end;
+  if Text=R[0][0] then Exit(200);
+  Scope:=Scope+' AND text='+QuotedStr(R[0][0])+' AND userId='+QuotedStr(R[0][1]);
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
+    Scope+') THEN 1 ELSE json(''Comment changed'') END; UPDATE card_comments SET text='+QuotedStr(Text)+
+    ',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+'; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not edit comment';Exit(500);end;
+  Before:=TJSONObject.Create(['field','text','value',R[0][0]]);
+  After:=TJSONObject.Create(['field','text','value',Text]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'comment',CommentId,'comments','edited',Before,After,'','',CardId);
+    except
+      // History never fails the edit it records.
+    end;
+  finally Before.Free;After.Free;end;
+  Result:=200;
+end;
+
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Text: string; R: TWLRows; O, Before, After: TJSONObject;
+var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Error: string; R: TWLRows; O: TJSONObject; Code:Integer;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -16237,28 +16271,8 @@ begin
   if Length(R) = 0 then begin SendError(aResponse, 404, 'Comment not found'); Exit; end;
   if aRequest.Method='PUT' then
   begin
-    if (R[0][2]<>UserId) and not BoardCanAdmin(T.Db,UserId,BoardId) then
-    begin SendError(aResponse,403,'Comment edit forbidden');Exit;end;
-    Text:=Trim(BodyField(aRequest,'comment'));
-    if (Text='') or (Length(Text)>100000) or (Pos(#0,Text)>0) then
-    begin SendError(aResponse,400,'Invalid comment');Exit;end;
-    Scope:=Scope+' AND text='+QuotedStr(R[0][1])+' AND userId='+QuotedStr(R[0][2]);
-    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
-      Scope+') THEN 1 ELSE json(''Comment changed'') END; UPDATE card_comments SET text='+QuotedStr(Text)+
-      ',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+'; COMMIT;') then
-    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not edit comment');Exit;end;
-    if Text<>R[0][1] then
-    begin
-      Before:=TJSONObject.Create(['field','text','value',R[0][1]]);
-      After:=TJSONObject.Create(['field','text','value',Text]);
-      try
-        try
-          RecordHistoryRow(T.Db,UserId,BoardId,'comment',CommentId,'comments','edited',Before,After,'','',CardId);
-        except
-          // History never fails the edit it records.
-        end;
-      finally Before.Free;After.Free;end;
-    end;
+    Code:=EditViewComment(T,UserId,BoardId,CardId,CommentId,BodyField(aRequest,'comment'),Error);
+    if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
     O:=TJSONObject.Create(['_id',CommentId]);
     try SendJson(aResponse,O.AsJSON);finally O.Free;end;
     Exit;
