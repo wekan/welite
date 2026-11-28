@@ -98,7 +98,7 @@ def observe_board_requests(base, observe=None, upstream_host=None, upstream_agen
 
 
 
-def check_data_pages(base, first_path, routes):
+def check_data_pages(base, first_path, routes, browser_name='Dillo'):
     tools = Path(os.environ['WELITE_DILLO_TOOLS']).resolve()
     for width in (640, 320):
         observed_pages = {}
@@ -132,8 +132,18 @@ def check_data_pages(base, first_path, routes):
                         log.seek(0)
                         raise AssertionError(log.read())
                     env['DISPLAY'] = ':' + number
-                    browser = subprocess.Popen([str(tools / 'usr/bin/dillo'), '-f', '-g', f'{width}x480+0+0',
-                                                urljoin(proxy, first_path)], env=env, stdout=log, stderr=log)
+                    url = urljoin(proxy, first_path)
+                    if browser_name == 'NetSurf':
+                        env.update(GDK_BACKEND='x11', GDK_SCALE='1', GDK_DPI_SCALE='1', GTK_IM_MODULE='xim',
+                                   NETSURFRES=str(tools / 'usr/share/netsurf'),
+                                   XDG_CONFIG_HOME=str(Path(folder) / 'config'),
+                                   XDG_CACHE_HOME=str(Path(folder) / 'cache'))
+                        args = ['netsurf-gtk', '--enable_javascript=0', f'--window_width={width}',
+                                '--window_height=480', url]
+                    else:
+                        args = ['dillo', '-f', '-g', f'{width}x480+0+0', url]
+                    browser = subprocess.Popen([str(tools / 'usr/bin' / args[0]), *args[1:]],
+                                               env=env, stdout=log, stderr=log)
                     xdotool = str(tools / 'usr/bin/xdotool')
 
                     def wait_for(path):
@@ -145,7 +155,7 @@ def check_data_pages(base, first_path, routes):
                                 return body
                             time.sleep(.1)
                         log.seek(0)
-                        raise AssertionError(f'No Dillo request for {path}: {log.read()}')
+                        raise AssertionError(f'No {browser_name} request for {path}: {log.read()}')
 
                     body = wait_for(first_path)
                     # The HTTP fixture minted the session with its own User-Agent.
@@ -167,7 +177,7 @@ def check_data_pages(base, first_path, routes):
                         browser.wait(timeout=10)
                     display.terminate()
                     display.wait(timeout=10)
-        print(f'PASS: Dillo at {width}x480 opened WeKan data pages without cookies')
+        print(f'PASS: {browser_name} at {width}x480 opened WeKan data pages without cookies')
 
 
 def check_viewport(base, width, height, browser_name):

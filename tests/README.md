@@ -727,7 +727,9 @@ x86-64 QEMU binfmt support, the runner can be the target glibc loader with
 starts the host's `sqlite3` executable.
 
 Set `WELITE_WKDIR_DILLO=1` and `WELITE_DILLO_TOOLS` to also drive the
-read-only data pages with Dillo at 640×480 and 320×480. A local observer
+read-only data pages with Dillo at 640×480 and 320×480. Set
+`WELITE_NETSURF=1` to run the same path in NetSurf with JavaScript disabled.
+A local observer
 keeps the fixture's admin host and session User-Agent and checks that the
 browser navigates from the database list to the attachment preview
 without cookies. Use `WELITE_XVFB_ARGS` for optional Xvfb arguments such as

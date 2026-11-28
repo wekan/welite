@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify the read-only data browser path from the database list to a text
+  attachment preview in NetSurf 3.10 at 640×480 and 320×480 with JavaScript
+  disabled and no cookies.
+
 - Verify read-only data browser navigation in Dillo 3.0.5 at 640×480 and
   320×480. The browser opens the database list, board, card and text
   attachment preview with a URL session and cookies disabled.
