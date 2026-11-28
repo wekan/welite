@@ -3133,8 +3133,8 @@ begin
       ModifiedAt := Payload.Get('modifiedAt', '');
       FilterBoardExportFields(Payload, aRequest.QueryFields.Values['fields'],
         (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
-        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='superproductivity'),
-        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='superproductivity'));
+        (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='superproductivity'),
+        (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='superproductivity'));
       case Format of
         'todotxt': Body := TodoTxtBoard(Payload);
         'todoist': Body := TodoistBoard(Payload);
@@ -3146,6 +3146,7 @@ begin
         'clickup': Body := ClickUpBoard(Payload);
         'ticktick': Body := TickTickBoard(Payload);
         'notion': Body := NotionBoard(Payload);
+        'openproject': Body := OpenProjectExport(Payload);
         'focalboard': Body := FocalboardBoard(Payload);
         'tasksorg': Body := TasksOrgBoard(Payload);
         'superproductivity': Body := SuperProductivityBoard(Payload);
@@ -3178,7 +3179,7 @@ begin
     'opml': begin aResponse.ContentType := 'text/x-opml'; Extension := 'opml'; end;
     'leo': begin aResponse.ContentType := 'application/xml'; Extension := 'leo'; end;
     'orgmode': begin aResponse.ContentType := 'text/x-org'; Extension := 'org'; end;
-    'superproductivity','tasksorg','wrikeworkflow','kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
+    'openproject','superproductivity','tasksorg','wrikeworkflow','kanri','trello','deck','kanboard','github','gitea','forgejo','gitlab','asana','taskwarrior','zenkit': begin aResponse.ContentType := 'application/json'; Extension := 'json'; end;
     'focalboard': begin aResponse.ContentType := 'application/x-ndjson'; Extension := 'boardarchive'; end;
     'nullboard': begin aResponse.ContentType := 'application/json'; Extension := 'nbx'; end;
     'todoist','meistertask','linear','quire','pivotal','redmine','clickup','ticktick','notion': begin aResponse.ContentType := 'text/csv'; Extension := 'csv'; end;
@@ -5184,9 +5185,9 @@ begin
           end;
         end;
       end;
-      Data:=Obj(Embedded,'activities');
-      if Data=nil then Continue;
-      Activities:=TJSONObject(Data).Find('elements');
+      Activities:=nil;
+      if Embedded<>nil then Activities:=Embedded.Find('activities');
+      if Activities is TJSONObject then Activities:=TJSONObject(Activities).Find('elements');
       if Activities is TJSONArray then for J:=0 to Activities.Count-1 do
       begin
         if not (Activities.Items[J] is TJSONObject) then Continue;

@@ -6,11 +6,107 @@ interface
 
 uses fpjson;
 
+function OpenProjectExport(Board:TJSONObject):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
 
-uses RegExpr, StrUtils;
+uses RegExpr, StrUtils, SysUtils;
+
+procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
+var K:Integer; Row:TJSONObject;
+begin
+  if Source=nil then Exit;
+  for K:=0 to Source.Count-1 do
+  begin
+    Row:=Source.Objects[K];
+    if not Row.Get('archived',False) then
+      Target.Add(Row.Get('_id',''),Row.Get(Field,''));
+  end;
+end;
+
+procedure CopyDate(FromRow, ToRow:TJSONObject; const FromKey, ToKey:string);
+var DateText:string;
+begin
+  DateText:=FromRow.Get(FromKey,'');
+  if DateText<>'' then ToRow.Add(ToKey,DateText);
+end;
+
+function OpenProjectExport(Board:TJSONObject):string;
+var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity:TJSONObject;
+  Cards,Elements,Comments,Activities:TJSONArray;
+  Values:TJSONData;
+  I,J,ParentId,PeopleCount:Integer;
+  CardId,Key,Name:string;
+
+  procedure PersonLink(const Relation,UserId:string);
+  var UserName:string;
+  begin
+    UserName:=People.Get(UserId,'');
+    if UserName<>'' then Links.Add(Relation,TJSONObject.Create(['title',UserName]));
+  end;
+
+begin
+  Elements:=TJSONArray.Create;
+  Output:=TJSONObject.Create(['_embedded',TJSONObject.Create(['elements',Elements])]);
+  Lists:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
+  try
+    IndexNames(Board.Arrays['lists'],'title',Lists);
+    IndexNames(Board.Arrays['users'],'username',People);
+    Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if not Card.Get('archived',False) then Ids.Add(Card.Get('_id',''),Ids.Count+1);
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; CardId:=Card.Get('_id','');
+      if Card.Get('archived',False) then Continue;
+      Links:=TJSONObject.Create(['status',TJSONObject.Create(['title',Lists.Get(Card.Get('listId',''),'')])]);
+      Entry:=TJSONObject.Create(['id',Ids.Integers[CardId],'subject',Card.Get('title',''),
+        'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
+      Elements.Add(Entry);
+      CopyDate(Card,Entry,'dueAt','dueDate');
+      CopyDate(Card,Entry,'startAt','startDate');
+      CopyDate(Card,Entry,'createdAt','createdAt');
+      PeopleCount:=0;
+      for Key in ['assignees','members'] do
+      begin
+        Values:=Card.Find(Key);
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Name:=Values.Items[J].AsString;
+          if (PeopleCount>=2) or (People.Get(Name,'')='') then Continue;
+          if PeopleCount=0 then PersonLink('assignee',Name)
+          else PersonLink('responsible',Name);
+          Inc(PeopleCount);
+        end;
+      end;
+      PersonLink('author',Card.Get('userId',''));
+      ParentId:=Ids.Get(Card.Get('parentId',''),0);
+      if ParentId>0 then Links.Add('parent',TJSONObject.Create(['href','/api/v3/work_packages/'+IntToStr(ParentId)]));
+      Activities:=TJSONArray.Create;
+      Entry.Add('_embedded',TJSONObject.Create(['activities',Activities]));
+      for J:=0 to Comments.Count-1 do
+      begin
+        Row:=Comments.Objects[J];
+        if Row.Get('cardId','')<>CardId then Continue;
+        Name:=People.Get(Row.Get('userId',''),'');
+        Links:=TJSONObject.Create(['user',TJSONObject.Create]);
+        if Name<>'' then Links.Objects['user'].Add('title',Name);
+        Activity:=TJSONObject.Create(['_type','Activity::Comment',
+          'comment',TJSONObject.Create(['raw',Row.Get('text','')]),'_links',Links]);
+        CopyDate(Row,Activity,'createdAt','createdAt');
+        Activities.Add(Activity);
+      end;
+      if Activities.Count=0 then Entry.Delete('_embedded');
+    end;
+    Result:=Output.FormatJSON([],2);
+  finally
+    Ids.Free; People.Free; Lists.Free; Output.Free;
+  end;
+end;
 
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJSONArray;
@@ -21,25 +117,6 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   I,J:Integer;
   Key, Name, Text, EstimateID, PersonKey, ReleaseID:string;
   Estimate:Double;
-
-  procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
-  var K:Integer; Row:TJSONObject;
-  begin
-    if Source=nil then Exit;
-    for K:=0 to Source.Count-1 do
-    begin
-      Row:=Source.Objects[K];
-      if not Row.Get('archived',False) then
-        Target.Add(Row.Get('_id',''),Row.Get(Field,''));
-    end;
-  end;
-
-  procedure CopyDate(FromRow, ToRow:TJSONObject; const FromKey, ToKey:string);
-  var DateText:string;
-  begin
-    DateText:=FromRow.Get(FromKey,'');
-    if DateText<>'' then ToRow.Add(ToKey,DateText);
-  end;
 
   procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
   var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export OpenProject work package JSON from the board menu with statuses,
+  selected dates, people, comments and parent links. Restore comments when
+  importing either exported activity arrays or API activity collections.
+
 - Export boards as Focalboard archives with a Kanban view, list statuses,
   labels, due dates, ordered card descriptions and checklist items, and
   comments. The browser audit verifies the menu download and field selection.
