@@ -13622,9 +13622,10 @@ begin
 end;
 
 function CopyScrumPlanningSql(Db:TWLDb; const SourceBoard,NewBoard,UserId:string; SprintIds,ReleaseIds:TJSONObject; CardIds,ListIds:TStringList):string;
-const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int","startedAt":"date","completedAt":"date","cancelledAt":"date","releasedAt":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"},"capturedAt":"date","snapshot":{"at":"date"}}';
-var Collection,TableName,ColumnName,Id,Key,ChunkTable,State,SourceSprint,TargetSprint,Day:string;
+const Hints='{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int","startedAt":"date","completedAt":"date","cancelledAt":"date","releasedAt":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"},"startsAt":"date","capturedAt":"date","snapshot":{"at":"date"}}';
+var Collection,TableName,ColumnName,Id,Key,ChunkTable,State,SourceSprint,TargetSprint,Day,FollowUpId:string;
   Rows,Tables:TWLRows; Row:TWLRow; Source,Copy:TJSONObject; Value:TJSONData;
+  FollowUps:TJSONArray; I:Integer;
   Shared:Boolean; Timestamp:Int64;
   procedure CopySnapshot(const Field,Kind:string);
   var Snap,Item:TJSONObject; Cards:TJSONArray; Entry:TJSONData;
@@ -13673,7 +13674,7 @@ begin
     if Length(Tables)=1 then ChunkTable:='"'+StringReplace(Tables[0][0],'"','""',[rfReplaceAll])+'"';
   end;
   Timestamp:=DateTimeToUnix(Now,False)*1000;
-  for Collection in ['scrumSprints','scrumReleases','scrumDailySnapshots'] do
+  for Collection in ['scrumSprints','scrumReleases','scrumDailySnapshots','scrumEvents'] do
   begin
     ColumnName:='document';
     if Shared then
@@ -13689,13 +13690,14 @@ begin
       case Collection of
         'scrumSprints': TableName:='_wl_scrum_sprints';
         'scrumReleases': TableName:='_wl_scrum_releases';
-        else TableName:='_wl_scrum_daily_snapshots';
+        'scrumDailySnapshots': TableName:='_wl_scrum_daily_snapshots';
+        else TableName:='_wl_scrum_events';
       end;
       if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+QuotedStr(TableName)))=0 then Continue;
     end;
     Rows:=Db.Query('SELECT json('+ColumnName+'),json_extract('+ColumnName+',''$._id'') FROM '+TableName+
       ' WHERE json_extract('+ColumnName+',''$.boardId'')='+QuotedStr(SourceBoard)+
-      IfThen(Collection='scrumDailySnapshots','',
+      IfThen((Collection='scrumDailySnapshots') or (Collection='scrumEvents'),'',
         ' AND json_extract('+ColumnName+',''$.state'') IN (''planned'',''active'',''closed'',''cancelled'',''released'')')+';');
     if Collection='scrumSprints' then
       for Row in Rows do SprintIds.Add(Row[1],NewId);
@@ -13721,6 +13723,28 @@ begin
           for Key in ['startedAt','capturedAt','consistency'] do
             if Source.Find(Key)<>nil then Copy.Add(Key,Source.Find(Key).Clone);
           CopySnapshot('snapshot','daily');
+        end
+        else if Collection='scrumEvents' then
+        begin
+          TargetSprint:=SprintIds.Get(Source.Get('sprintId',''),'');
+          if TargetSprint='' then Continue;
+          Id:=NewId;
+          Copy:=TJSONObject.Create(['_id',Id,'boardId',NewBoard,'sprintId',TargetSprint,
+            'revision',1,'incarnation',NewId,'createdBy',UserId,'updatedBy',UserId,
+            'createdAt',Timestamp,'updatedAt',Timestamp]);
+          for Key in ['kind','startsAt','timeboxMinutes','notes'] do
+            if Source.Find(Key)<>nil then Copy.Add(Key,Source.Find(Key).Clone);
+          Value:=Source.Find('followUpCardIds');
+          if Value is TJSONArray then
+          begin
+            FollowUps:=TJSONArray.Create;
+            Copy.Add('followUpCardIds',FollowUps);
+            for I:=0 to Value.Count-1 do
+            begin
+              FollowUpId:=CardIds.Values[Value.Items[I].AsString];
+              if FollowUpId<>'' then FollowUps.Add(FollowUpId);
+            end;
+          end;
         end
         else
         begin

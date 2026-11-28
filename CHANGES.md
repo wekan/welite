@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Copy Scrum events in REST board copies and remap their sprint and
+  follow-up card references.
 - Copy daily Scrum observations with their sprint, card and list IDs
   remapped. Remap the sprint rollover target on copied sprints as well.
 - Preserve sprint start and close snapshots in REST board copies, with
