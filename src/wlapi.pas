@@ -16252,23 +16252,39 @@ begin
 end;
 
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Error: string; R: TWLRows; O: TJSONObject; Code:Integer;
+var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Error: string; R: TWLRows; O,Snapshot: TJSONObject; Code:Integer;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
   CommentId := aRequest.RouteParams['commentId'];
-  if aRequest.Method = 'DELETE' then
-  begin
-    T.Db.Exec(Format('DELETE FROM card_comments WHERE id=%s;', [QuotedStr(CommentId)]));
-    SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(CommentId, '"')]));
-    Exit;
-  end;
   BoardId:=aRequest.RouteParams['boardId'];
   CardId:=aRequest.RouteParams['cardId'];
   Scope:='id='+QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId);
-  R := T.Db.Query('SELECT id,text,userId FROM card_comments WHERE '+Scope+';');
+  R := T.Db.Query('SELECT id,text,userId,COALESCE(createdAt,''''),COALESCE(modifiedAt,''''),COALESCE(parentId,'''') FROM card_comments WHERE '+Scope+';');
   if Length(R) = 0 then begin SendError(aResponse, 404, 'Comment not found'); Exit; end;
+  if aRequest.Method='DELETE' then
+  begin
+    if (R[0][2]<>UserId) and not BoardCanAdmin(T.Db,UserId,BoardId) then
+    begin SendError(aResponse,403,'Comment deletion forbidden');Exit;end;
+    Scope:=Scope+' AND text='+QuotedStr(R[0][1])+' AND userId='+QuotedStr(R[0][2])+
+      ' AND COALESCE(modifiedAt,'''')='+QuotedStr(R[0][4])+' AND COALESCE(parentId,'''')='+QuotedStr(R[0][5]);
+    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
+      Scope+') THEN 1 ELSE json(''Comment changed'') END; DELETE FROM card_comments WHERE '+Scope+'; COMMIT;') then
+    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not delete comment');Exit;end;
+    Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',CommentId,'boardId',BoardId,
+      'cardId',CardId,'userId',R[0][2],'text',R[0][1],'createdAt',R[0][3],'modifiedAt',R[0][4],'parentId',R[0][5]])]);
+    try
+      try
+        RecordHistoryRow(T.Db,UserId,BoardId,'comment',CommentId,'comments','removed',Snapshot,nil,'','',CardId);
+      except
+        // History never fails the deletion it records.
+      end;
+    finally Snapshot.Free;end;
+    O:=TJSONObject.Create(['_id',CommentId]);
+    try SendJson(aResponse,O.AsJSON);finally O.Free;end;
+    Exit;
+  end;
   if aRequest.Method='PUT' then
   begin
     Code:=EditViewComment(T,UserId,BoardId,CardId,CommentId,BodyField(aRequest,'comment'),Error);

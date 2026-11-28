@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
+- Record REST comment deletions in card History with the original author,
+  text, timestamps and reply link.
+
 - Edit existing comments from the HTML5 card or through REST and record
   text changes in card History. The author or a board administrator can restore an earlier text.
 
