@@ -5918,6 +5918,18 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
   procedure ReadIssueLinks(SourceCard,SourceFields:TJSONObject; SourceIndex:Integer);
   var Raw,TargetId:TJSONData; Link,Outward,Inward,Target:TJSONObject;
     Dependencies:TJSONArray; K,TargetIndex:Integer; Path,LinkPath,Destination,Pair,Kind:string;
+    function InverseKind(const Kind:string):string;
+    begin
+      case Kind of
+        'blocks': Result:='is-blocked-by';
+        'is-blocked-by': Result:='blocks';
+        'duplicates': Result:='is-duplicated-by';
+        'is-duplicated-by': Result:='duplicates';
+        'fixes': Result:='is-fixed-by';
+        'is-fixed-by': Result:='fixes';
+        else Result:=Kind;
+      end;
+    end;
   begin
     Raw:=SourceFields.Find('issuelinks');
     if (Raw=nil) or (Raw.JSONType=jtNull) then Exit;
@@ -5953,9 +5965,6 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
         Continue;
       end;
       TargetIndex:=CardIds.Integers[Destination];
-      Pair:=IntToStr(Min(SourceIndex,TargetIndex))+':'+IntToStr(Max(SourceIndex,TargetIndex));
-      if SeenLinks.IndexOf(Pair)>=0 then Continue;
-      SeenLinks.Add(Pair);
       case LowerCase(Trim(Str(Obj(Link,'type'),'name'))) of
         'blocks': Kind:=IfThen(Inward=nil,'blocks','is-blocked-by');
         'duplicate','duplicates': Kind:=IfThen(Inward=nil,'duplicates','is-duplicated-by');
@@ -5967,6 +5976,10 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
           Losses.Add(LinkPath+': unrecognized Jira link type imported as related-to');
         end;
       end;
+      Pair:=IntToStr(SourceIndex)+':'+IntToStr(TargetIndex)+':'+Kind;
+      if SeenLinks.IndexOf(Pair)>=0 then Continue;
+      SeenLinks.Add(Pair);
+      SeenLinks.Add(IntToStr(TargetIndex)+':'+IntToStr(SourceIndex)+':'+InverseKind(Kind));
       if Dependencies=nil then
       begin
         Dependencies:=TJSONArray.Create;

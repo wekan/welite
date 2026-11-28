@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Keep distinct Jira dependency types between the same cards through import
+  and re-export, while merging mirrored copies of the same dependency.
+
 - Export ranked cards with Jira Rank values when Scrum is selected, preserving
   relative backlog order and leaving unranked cards without a rank.
 

@@ -542,6 +542,7 @@ def run(request,database,administrator,member,base):
             dict(type=dict(name='Blocks'), inwardIssue=dict(id='42')),
             dict(type=dict(name='Fixes'), outwardIssue=dict(key='LINK-3')),
             dict(type=dict(name='Relates'), outwardIssue=dict(key='OTHER-1')),
+            dict(type=dict(name='Duplicate'), outwardIssue=dict(key='LINK-2')),
         ])),
         dict(id='42', key='LINK-2', fields=dict(summary='Blocker', issuelinks=[
             dict(type=dict(name='Blocks'), outwardIssue=dict(key='LINK-1')),
@@ -551,7 +552,8 @@ def run(request,database,administrator,member,base):
     status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(links).encode())
     assert status == 200, body
     linked_board = json.loads(body)['_id']
-    expected_links = {'Blocks': ('inwardIssue', 'Blocker'), 'Fixes': ('outwardIssue', 'Fix target')}
+    expected_links = {'Blocks': ('inwardIssue', 'Blocker'), 'Fixes': ('outwardIssue', 'Fix target'),
+                      'Duplicate': ('outwardIssue', 'Blocker')}
 
     def assert_jira_links(board):
         issues = jira_export(board, 'dependencies')['issues']
@@ -559,7 +561,7 @@ def run(request,database,administrator,member,base):
         exported = [(link['type']['name'], direction, by_key[link[direction]['key']])
                     for issue in issues for link in issue['fields'].get('issuelinks', [])
                     for direction in ('inwardIssue', 'outwardIssue') if direction in link]
-        assert len(exported) == 2
+        assert len(exported) == 3
         assert {name: (direction, target) for name, direction, target in exported} == expected_links
         assert all('issuelinks' not in issue['fields']
                    for issue in jira_export(board, 'description')['issues'])
