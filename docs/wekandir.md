@@ -147,12 +147,12 @@ and that no file in the data folders changes.
 Sandstorm grain backup ZIPs in configured roots open the same read-only
 database views when they contain a checkpointed `data/files/db/wekan.sqlite`
 or `data/files/db/wekan.db`. The browser validates the ZIP entry and opens a
-private temporary database copy for the request.
+private temporary database copy for the request. Filesystem attachment and
+avatar downloads read the corresponding entries from the same ZIP.
 
 ## Not done
 
-- Sandstorm grain filesystem attachments and avatars and backup databases
-  with SQLite sidecars remain open.
+- Sandstorm grain backup databases with SQLite sidecars remain open.
 - Object-storage attachment downloads remain open.
 - Only native Linux aarch64 builds were run; other targets and retro browsers
   are unverified for these pages.

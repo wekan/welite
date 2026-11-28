@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Download filesystem attachments and avatars from Sandstorm grain ZIPs.
+  The reader resolves filenames from the selected database record inside
+  the same open archive and validates each extracted entry before delivery.
+
 - Browse the FerretDB SQLite database in a Sandstorm grain backup ZIP.
   A checkpointed database opens in the existing read-only board and card
   pages from a private temporary copy. Tests cover both SQLite backends,

@@ -8,6 +8,8 @@ uses Classes, fpjson;
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
 function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath: string): Boolean;
+function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings; Extract: Boolean;
+  out Output: TStream): Boolean;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
@@ -576,6 +578,52 @@ begin
       Output := Reader.Extract(Archive, Database);
       try DatabasePath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
     end;
+    Result := True;
+  finally
+    Archive.Free;
+    Reader.Free;
+  end;
+end;
+
+function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings; Extract: Boolean;
+  out Output: TStream): Boolean;
+var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Selected: TFullZipFileEntry;
+  Prefix, Name: string; I, Rank, Best: Integer; Duplicate: Boolean;
+begin
+  Result := False;
+  Output := nil;
+  Selected := nil;
+  Duplicate := False;
+  Best := MaxInt;
+  Prefix := 'data/files/' + Folder + '/';
+  Archive := TUnZipper.Create;
+  Reader := TArchiveZipReader.Create;
+  try
+    Reader.Input := Input;
+    Archive.OnOpenInputStream := @Reader.OpenInput;
+    Archive.OnCloseInputStream := @Reader.CloseInput;
+    Archive.OnCreateStream := @Reader.CreateEntry;
+    Archive.OnDoneStream := @Reader.FinishEntry;
+    Archive.Examine;
+    if Archive.Entries.Count > MaxEntries then Exit;
+    for I := 0 to Archive.Entries.Count - 1 do
+    begin
+      Item := Archive.Entries[I];
+      Name := Item.ArchiveFileName;
+      if not AnsiStartsStr(Prefix, Name) then Continue;
+      Rank := Leaves.IndexOf(Copy(Name, Length(Prefix) + 1, MaxInt));
+      if (Rank < 0) or (Rank > Best) then Continue;
+      if Rank = Best then
+      begin
+        Duplicate := True;
+        Continue;
+      end;
+      Selected := Item;
+      Best := Rank;
+      Duplicate := False;
+    end;
+    if (Selected = nil) or Duplicate or Selected.IsLink or Selected.IsDirectory or (Selected.Size < 0) then Exit;
+    if Extract then Output := Reader.Extract(Archive, Selected);
     Result := True;
   finally
     Archive.Free;

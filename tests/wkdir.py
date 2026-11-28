@@ -147,6 +147,13 @@ def make_tree(tmp, ferret):
     with zipfile.ZipFile(weddy / 'grain.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr('metadata', b'grain metadata')
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
+    wkfix.write_from_dump('one', tmp / 'grain-fixture')
+    with zipfile.ZipFile(weddy / 'grain-files.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
+        archive.write(tmp / 'grain-fixture/wekan.sqlite', 'data/files/db/wekan.sqlite')
+        archive.writestr('data/files/attachments/a1.txt', wkfix.TEXT)
+        archive.writestr('data/files/attachments/a2-original-photo.png', wkfix.PNG)
+        archive.writestr('data/files/avatars/a2-original-photo.png', wkfix.PNG)
+        archive.writestr('data/files/avatars/../avatars/a1.txt', b'unrelated')
     with zipfile.ZipFile(weddy / 'grain-wal.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.writestr('data/files/db/wekan.sqlite-wal', b'incomplete WAL')
@@ -323,6 +330,21 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert status == 200 and b'Only card in two' in grain_board and b'grain=grain.zip' in grain_board
         status, _, grain_card = request('GET', '/wekan/card?' + grain_query + '&card=tc')
         assert status == 200 and b'Only card in two' in grain_card
+        grain_files = urlencode(dict(root='0', grain='grain-files.zip', sessionId=admin))
+        grain_board = grain_files + '&board=b1&card=c1'
+        status, _, card = request('GET', '/wekan/card?' + grain_board)
+        assert status == 200 and b'file=a1' in card and b'>Download</a>' in card
+        status, _, payload = request('GET', '/wekan/file?' + grain_board + '&file=a1')
+        assert status == 200 and payload == wkfix.TEXT
+        status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
+        assert status == 200 and payload == wkfix.PNG and headers['Content-Type'] == 'image/png'
+        assert request('GET', '/wekan/file?' + grain_files + '&board=b1&card=c2&file=a1')[0] == 404
+        status, _, avatars = request('GET', '/wekan/avatars?' + grain_files)
+        assert status == 200 and b'avatar=a2' in avatars and b'avatar=a1' not in avatars
+        status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
+        assert status == 200 and payload == wkfix.PNG
+        assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
+
         bad_grain = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-wal.zip', sessionId=admin))
         assert request('GET', bad_grain)[0] == 404
         assert request('GET', '/wekan/boards?root=0&grain=grain.zip&sessionId=' + local,

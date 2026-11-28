@@ -119,6 +119,7 @@ function WKValidId(const Value: string): Boolean;
 function WKSafeLeaf(const Value: string): Boolean;
 // Where an attachment's bytes are, strictly inside <files>/attachments.
 // Returns '' with Reason 'storage' (not on the filesystem) or 'missing'.
+procedure WKStoredLeaves(Doc: TJSONObject; Leaves: TStrings);
 function WKAttachmentFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
 function WKGridFile(Db: TWKDb; Doc: TJSONObject; const Bucket: string): TStream;
 function WKAvatarFile(const Site: TWKSite; Doc: TJSONObject; out Reason: string): string;
@@ -829,9 +830,8 @@ end;
 
 { ---------------------------------------------------------------- attachments }
 
-function WKStoredFile(const Site: TWKSite; Doc: TJSONObject; const Folder: string; out Reason: string): string;
-var Dir, Id, Name, Ext, Storage, Recorded, Leaf, Candidate: string; Leaves: TStringList;
-  Search: TSearchRec; Size: Int64; I: Integer;
+procedure WKStoredLeaves(Doc: TJSONObject; Leaves: TStrings);
+var Id, Name, Ext: string;
   procedure Add(const Value: string);
   begin
     if WKSafeLeaf(Value) and (Leaves.IndexOf(Value) < 0) then Leaves.Add(Value);
@@ -844,6 +844,25 @@ var Dir, Id, Name, Ext, Storage, Recorded, Leaf, Candidate: string; Leaves: TStr
     if At > 0 then Result := Copy(Result, At + 1, MaxInt);
   end;
 begin
+  Id := WKStr(Doc, '_id');
+  Name := WKStr(Doc, 'name');
+  Ext := WKStr(Doc, 'extension');
+  Add(LeafOf(WKStr(Doc, 'versions.original.path')));
+  Add(LeafOf(WKStr(Doc, 'path')));
+  if not WKSafeLeaf(Id) then Exit;
+  if Ext <> '' then Add(Id + '.' + Ext);
+  Add(Id);
+  if Name <> '' then Add(Id + '-original-' + LeafOf(Name));
+end;
+
+function WKStoredFile(const Site: TWKSite; Doc: TJSONObject; const Folder: string; out Reason: string): string;
+var Dir, Id, Storage, Leaf, Candidate: string; Leaves: TStringList;
+  Search: TSearchRec; Size: Int64; I: Integer;
+  procedure Add(const Value: string);
+  begin
+    if WKSafeLeaf(Value) and (Leaves.IndexOf(Value) < 0) then Leaves.Add(Value);
+  end;
+begin
   Result := ''; Reason := 'missing';
   Storage := WKStr(Doc, 'versions.original.storage');
   // fileStoreStrategy.js: 'fs' is the filesystem; gridfs, s3 and the cloud
@@ -852,21 +871,13 @@ begin
   Dir := IncludeTrailingPathDelimiter(Site.FilesDir) + Folder;
   if not PlainDir(Dir) then Exit;
   Dir := IncludeTrailingPathDelimiter(Dir);
-  Id := WKStr(Doc, '_id'); Name := WKStr(Doc, 'name'); Ext := WKStr(Doc, 'extension');
-  Recorded := WKStr(Doc, 'versions.original.path');
+  Id := WKStr(Doc, '_id');
   Leaves := TStringList.Create;
   try
     Leaves.CaseSensitive := True;
-    // The candidates of fileStoreStrategy.js candidatePaths(), as names in this
-    // folder only: the recorded path's base name, <id>.<ext>, <id>, and the old
-    // <id>-original-<name>; a recorded absolute path is the origin server's own.
-    if Recorded <> '' then Add(LeafOf(Recorded));
-    if WKStr(Doc, 'path') <> '' then Add(LeafOf(WKStr(Doc, 'path')));
+    WKStoredLeaves(Doc, Leaves);
     if WKSafeLeaf(Id) then
     begin
-      if Ext <> '' then Add(Id + '.' + Ext);
-      Add(Id);
-      if Name <> '' then Add(Id + '-original-' + LeafOf(Name));
       if (Pos('*', Id) = 0) and (Pos('?', Id) = 0) and (Pos('[', Id) = 0) and
         (FindFirst(Dir + Id + '-original-*', faAnyFile, Search) = 0) then
       try

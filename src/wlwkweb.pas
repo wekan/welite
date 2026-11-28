@@ -47,20 +47,24 @@ type
   TGrainDb = class(TWKDb)
   private
     FDatabasePath: string;
+    FArchiveInput: TStream;
   public
-    constructor Create(const DatabasePath: string);
+    constructor Create(const DatabasePath: string; var ArchiveInput: TStream);
     destructor Destroy; override;
   end;
 
-constructor TGrainDb.Create(const DatabasePath: string);
+constructor TGrainDb.Create(const DatabasePath: string; var ArchiveInput: TStream);
 begin
   FDatabasePath := DatabasePath;
+  FArchiveInput := ArchiveInput;
+  ArchiveInput := nil;
   inherited Create(DatabasePath);
 end;
 
 destructor TGrainDb.Destroy;
 begin
   inherited Destroy;
+  FArchiveInput.Free;
   DeleteFile(FDatabasePath);
   RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(FDatabasePath)));
 end;
@@ -73,6 +77,27 @@ begin
   if FileName = '' then Exit;
   Input := TFileStream.Create(FileName, fmOpenRead or fmShareDenyWrite);
   try Result := GrainDatabase(Input, Extract, DatabasePath); finally Input.Free; end;
+end;
+
+function GrainFile(Db: TWKDb; Doc: TJSONObject; const Folder: string; Extract: Boolean; out Stream: TStream): Boolean;
+var Leaves: TStringList; Storage: string;
+begin
+  Result := False;
+  Stream := nil;
+  if not (Db is TGrainDb) then Exit;
+  Storage := WKStr(Doc, 'versions.original.storage');
+  if (Storage <> '') and (Storage <> 'fs') then Exit;
+  Leaves := TStringList.Create;
+  try
+    Leaves.CaseSensitive := True;
+    WKStoredLeaves(Doc, Leaves);
+    if Leaves.Count = 0 then Exit;
+    try
+      Result := GrainStoredFile(TGrainDb(Db).FArchiveInput, Folder, Leaves, Extract, Stream);
+    except
+      FreeAndNil(Stream);
+    end;
+  finally Leaves.Free; end;
 end;
 
 const
@@ -163,7 +188,7 @@ end;
 
 // Resolve root/domain/db from the request against what wlwkdir found on disk.
 function OpenSite(Request: TRequest; var P: TPage; out Site: TWKSite; out DbName: string; out Db: TWKDb): Boolean;
-var Grain, DatabasePath: string; Roots: TStringArray; RootIndex: Integer;
+var Grain, DatabasePath, ArchivePath: string; Roots: TStringArray; RootIndex: Integer; Input: TStream;
 begin
   Db := nil;
   Grain := Param(Request, 'grain');
@@ -175,8 +200,13 @@ begin
     RootIndex := StrToIntDef(Param(Request, 'root'), -1);
     if (RootIndex < 0) or (RootIndex >= Length(Roots)) then Exit;
     try
-      if not ReadGrain(WKArchiveFile(Roots[RootIndex], Grain), True, DatabasePath) then Exit;
-      Db := TGrainDb.Create(DatabasePath);
+      ArchivePath := WKArchiveFile(Roots[RootIndex], Grain);
+      if ArchivePath = '' then Exit;
+      Input := TFileStream.Create(ArchivePath, fmOpenRead or fmShareDenyWrite);
+      try
+        if not GrainDatabase(Input, True, DatabasePath) then Exit;
+        Db := TGrainDb.Create(DatabasePath, Input);
+      finally Input.Free; end;
       Site.Root := RootIndex;
       Site.Grain := Grain;
       Site.FilesDir := ExtractFilePath(DatabasePath);
@@ -689,7 +719,7 @@ begin
 end;
 
 function AttachmentRows(const P: TPage; Data: TBoardData; const CardId: string; Files: TJSONArray): string;
-var I: Integer; Doc: TJSONObject; Id, Found, Reason, Query, State: string;
+var I: Integer; Doc: TJSONObject; Id, Found, Reason, Query, State: string; Unused: TStream;
 begin
   Result := '';
   for I := 0 to Files.Count - 1 do
@@ -699,7 +729,7 @@ begin
     if not WKValidId(Id) then Continue;
     Query := BoardQuery(Data) + '&card=' + HTTPEncode(CardId) + '&file=' + HTTPEncode(Id);
     Found := WKAttachmentFile(Data.Site, Doc, Reason);
-    if Found <> '' then State := Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'))
+    if (Found <> '') or GrainFile(Data.Db, Doc, 'attachments', False, Unused) then State := Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'))
     else if Reason = 'storage' then State := HtmlEncode(WKStr(Doc, 'versions.original.storage'))
     else State := W(P, 'attachment-repair-broken', 'Not found');
     Result := Result + '<tr><td>' + Link(P, '/wekan/file', Query + '&view=1', WKStr(Doc, 'name')) + '</td><td>' +
@@ -878,7 +908,8 @@ begin
       begin
         if Found = '' then
         begin
-          Grid := WKGridFile(Data.Db, Doc, 'attachments');
+          if not GrainFile(Data.Db, Doc, 'attachments', True, Grid) then
+            Grid := WKGridFile(Data.Db, Doc, 'attachments');
           if Grid <> nil then
           begin
             if Param(aRequest, 'preview') <> '1' then Kind := '';
@@ -915,6 +946,8 @@ begin
       Body := Body + '<tr><th align="left">' + W(P, 'file', 'File') + '</th><td>';
       if Found <> '' then
         Body := Body + Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download')) + ' ' + Bytes(WKFileBytes(Found))
+      else if GrainFile(Data.Db, Doc, 'attachments', False, Grid) then
+        Body := Body + Link(P, '/wekan/file', Query, P.Words.Text('download', 'Download'))
       else if Reason = 'storage' then
       begin
         Body := Body + HtmlEncode(WKStr(Doc, 'versions.original.storage'));
@@ -1388,7 +1421,8 @@ begin
         begin
           Doc := Docs.Objects[0];
           Found := WKAvatarFile(Site, Doc, Reason);
-          if Found = '' then Grid := WKGridFile(Db, Doc, 'avatars');
+          if (Found = '') and not GrainFile(Db, Doc, 'avatars', True, Grid) then
+            Grid := WKGridFile(Db, Doc, 'avatars');
         end;
       end;
       if Grid <> nil then
@@ -1421,7 +1455,7 @@ begin
       Name := WKStr(Doc, 'name');
       if Name = '' then Name := Id;
       Body := Body + '<li>' + HtmlEncode(Name);
-      if (WKAvatarFile(Site, Doc, Reason) <> '') or
+      if (WKAvatarFile(Site, Doc, Reason) <> '') or GrainFile(Db, Doc, 'avatars', False, Grid) or
          ((WKStr(Doc, 'versions.original.storage') = 'gridfs') and
           (WKStr(Doc, 'versions.original.meta.gridFsFileId') <> '')) then
         Body := Body + ' ' + Link(P, '/wekan/avatars', Query + '&avatar=' + HTTPEncode(Id), P.Words.Text('download', 'Download'));
