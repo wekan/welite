@@ -180,10 +180,10 @@ function TaigaBoard(Board:TJSONObject):string;
 var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
   Entry,Parent,Limit,Planning,FieldDefinitions:TJSONObject;
   Cards,Milestones,Statuses,Stories,Epics,Issues,Tasks,Rows,Tags,Ids,History,Comments,
-  ChecklistItems,Related:TJSONArray;
+  ChecklistItems,Related,PointRows:TJSONArray;
   Closed:TRegExpr;
   I,J,Ref,ParentRef:Integer;
-  Id,Name,Key,Kind,Stage,Title,Stamp,Start,Finish,Author,Text:string;
+  Id,Name,Key,Kind,Stage,Title,Stamp,Start,Finish,Author,Text,PointName:string;
   Done:Boolean;
 
   function DateText(const Value,Pattern:string):string;
@@ -231,6 +231,24 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
     else Target.Add('milestone',Value);
   end;
 
+  function StoryPointName(Data:TJSONData):string;
+  var Number:Double; Format:TFormatSettings; K:Integer;
+  begin
+    Result:='?';
+    Format:=DefaultFormatSettings;
+    Format.DecimalSeparator:='.';
+    Format.ThousandSeparator:=#0;
+    if Data.JSONType=jtNumber then Number:=Data.AsFloat
+    else if (Data.JSONType<>jtString) or
+      not TryStrToFloat(Trim(Data.AsString),Number,Format) then Exit;
+    if IsNan(Number) or IsInfinite(Number) or (Number<0) then Exit;
+    if Number=0 then Number:=0;
+    Result:=FloatToStrF(Number,ffGeneral,17,0,Format);
+    for K:=0 to PointRows.Count-1 do
+      if PointRows.Objects[K].Get('name','')=Result then Exit;
+    PointRows.Add(TJSONObject.Create(['name',Result,'order',PointRows.Count+1,'value',Number]));
+  end;
+
   function CustomAttributes(const ItemKind:string):TJSONObject;
   var Assigned,Options,Definitions:TJSONArray;
     Assignment,Definition,Settings,Attribute,Option:TJSONObject;
@@ -263,6 +281,11 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
       if (Definition=nil) or (Data=nil) or (Data.JSONType in [jtNull,jtObject]) then Continue;
       FieldName:=Definition.Get('name','');
       if FieldName='' then Continue;
+      if (ItemKind='story') and (FieldName='Story points') then
+      begin
+        PointName:=StoryPointName(Data);
+        Continue;
+      end;
       Settings:=Definition.Get('settings',TJSONObject(nil));
       Options:=nil;
       if Settings<>nil then Options:=Settings.Get('dropdownItems',TJSONArray(nil));
@@ -331,7 +354,9 @@ begin
       Row:=Rows.Objects[I];
       FieldDefinitions.Add(Row.Get('_id',''),Row.Clone);
     end;
-    Dump.Add('points',TJSONArray.Create([TJSONObject.Create(['name','?','order',1,'value',TJSONNull.Create])]));
+    PointRows:=TJSONArray.Create([TJSONObject.Create(['name','?','order',1,'value',TJSONNull.Create])]);
+    Dump.Add('points',PointRows);
+    Dump.Arrays['roles'].Add(TJSONObject.Create(['name','Team','slug','team','order',10,'computable',True]));
     Dump.Add('default_points','?');
     MapRows('swimlanes','title',Lanes); MapRows('lists','title',Lists);
     MapRows('labels','name',Labels); MapRows('users','username',Users);
@@ -419,6 +444,7 @@ begin
         if Kind='task' then Stage:=IfThen(Done,'Closed','New');
         Title:=Card.Get('title','');
         if Title='' then Title:='Untitled';
+        PointName:='?';
         Tags:=TJSONArray.Create; History:=TJSONArray.Create;
         Entry:=TJSONObject.Create(['ref',I+1,'subject',Title,'status',Stage,
           'description',Card.Get('description',''),'tags',Tags,'history',History,
@@ -468,6 +494,7 @@ begin
             begin
               Stories.Add(Entry); StoriesById.Add(Id,Stories.Count-1);
               Entry.Add('is_closed',Done);
+              Entry.Add('role_points',TJSONArray.Create([TJSONObject.Create(['role','Team','points',PointName])]));
               if Name<>'Default' then Entry.Add('swimlane',Name) else Entry.Add('swimlane',TJSONNull.Create);
               SetMilestone(Entry,Finish);
               AddDate(Entry,'finish_date',Card.Get('endAt',''),ISOStamp);

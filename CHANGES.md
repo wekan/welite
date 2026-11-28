@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Export Story points using Taiga's native Team role and point scale.
+  Resolve named points from the scale on import and preserve explicit zero.
+
 - Include selected custom fields as typed Taiga attributes on epics, stories,
   tasks and issues. Preserve numeric zero and unchecked checkboxes.
 

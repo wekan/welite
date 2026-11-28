@@ -7308,7 +7308,7 @@ var Dump,Board,Authors,Task,Card,Entry,Comment,Attrs,Flow:TJSONObject;
   Lists,Lanes,Cards,Labels,Definitions,Comments,Sprints,Fields,Tags,People:TJSONArray;
   Stories,Entries,Part,Value:TJSONData; Losses:TStringList; EpicParents,StoryLists,ArchivedStatuses:TJSONObject;
   Kind,I,J,N,Total:Integer; Id,Ref,Name,Stage,Lane,Color,Text,Author,Parent,Path,Sprint,FieldKind:string;
-  Points,Numeric:Double;
+  Points,Numeric:Double; HasPoints:Boolean;
 
   function ReadText(Obj:TJSONObject; const Key:string):string;
   var Data:TJSONData;
@@ -7413,6 +7413,30 @@ var Dump,Board,Authors,Task,Card,Entry,Comment,Attrs,Flow:TJSONObject;
         Entry:=TJSONObject(Roles.Items[K]);
         if Entry.Get('name','')=Role then Exit(Entry.Get('computable',True));
       end;
+  end;
+
+  function PointValue(const PointName:string; out Number:Double):Boolean;
+  var Scale:TJSONArray; K:Integer; Item:TJSONObject; Value:TJSONData; Format:TFormatSettings;
+  begin
+    Scale:=Dump.Get('points',TJSONArray(nil));
+    if (Scale<>nil) and (Scale.Count>0) then
+    begin
+      for K:=Scale.Count-1 downto 0 do
+        if Scale.Items[K] is TJSONObject then
+        begin
+          Item:=Scale.Objects[K];
+          if ReadText(Item,'name')<>PointName then Continue;
+          Value:=Item.Find('value');
+          if (Value=nil) or (Value.JSONType<>jtNumber) then Exit(False);
+          Number:=Value.AsFloat;
+          Exit(not IsNan(Number) and not IsInfinite(Number));
+        end;
+      Exit(False);
+    end;
+    Format:=DefaultFormatSettings;
+    Format.DecimalSeparator:='.';
+    Format.ThousandSeparator:=#0;
+    Result:=TryStrToFloat(PointName,Number,Format) and not IsNan(Number) and not IsInfinite(Number);
   end;
 
 begin
@@ -7559,16 +7583,20 @@ begin
             Text:=ReadText(Task,'status');
             if Text<>'' then AddField('Task status','text',TJSONString.Create(Text));
           end;
-          Points:=0; Part:=Task.Find('role_points');
+          Points:=0; HasPoints:=False; Part:=Task.Find('role_points');
           if Part is TJSONArray then
             for J:=0 to Part.Count-1 do
               if Part.Items[J] is TJSONObject then
               begin
                 Entry:=TJSONObject(Part.Items[J]); Text:=ReadText(Entry,'points');
-                if RoleComputable(ReadText(Entry,'role')) and TryStrToFloat(Text,Numeric) and
-                  not IsNan(Numeric) and not IsInfinite(Numeric) then Points:=Points+Numeric;
+                if RoleComputable(ReadText(Entry,'role')) and PointValue(Text,Numeric) then
+                begin
+                  HasPoints:=True;
+                  Points:=Points+Numeric;
+                end;
               end;
-          if Points>0 then AddField('Story points','number',TJSONFloatNumber.Create(Points));
+          if HasPoints and not IsNan(Points) and not IsInfinite(Points) then
+            AddField('Story points','number',TJSONFloatNumber.Create(Points));
           Part:=Task.Find('custom_attributes_values');
           if Part is TJSONObject then
           begin
