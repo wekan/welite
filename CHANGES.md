@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Link imported Jira comments to a login-disabled author profile when the
+  Jira export identifies the author.
+
 - Preserve paragraph and list boundaries, mentions, emoji text and inline
   link URLs when importing Jira rich text as plain text.
 

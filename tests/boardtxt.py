@@ -365,6 +365,10 @@ def run(request,database,administrator,member,base):
                                            dict(type='hardBreak'),
                                            dict(type='inlineCard', attrs=dict(url='https://example.test'))])])]),
     ])
+    jira['issues'][0]['fields']['comment'] = dict(comments=[
+        dict(body='Imported comment', author=dict(displayName='Jira reviewer'),
+             created='2026-10-10T12:30:00.000+0200'),
+    ])
     jira['issues'][0]['fields']['fixVersions'] = [
         dict(id='10050', name='Released', released=True, releaseDate='2026-10-10', description='Release notes'),
         dict(id='10051', name='Planned', released=False),
@@ -381,6 +385,12 @@ def run(request,database,administrator,member,base):
                                       urlencode(dict(token=administrator, fields='scrum')))
             assert status == 200, body
             fields = json.loads(body)['issues'][0]['fields']
+            with sqlite3.connect(database) as con:
+                comment = con.execute(
+                    "SELECT c.text,json_extract(u.profile_json,'$.fullname'),u.loginDisabled "
+                    "FROM card_comments c JOIN cards a ON a.id=c.cardId JOIN users u ON u.id=c.userId "
+                    "WHERE a.boardId=?", (imported,)).fetchone()
+                assert comment == ('Jira reviewer: Imported comment', 'Jira reviewer', 1), comment
             status, _, description_body = request('GET', '/api/boards/' + imported + '/export/jira?' +
                 urlencode(dict(token=administrator, fields='description')))
             assert status == 200, description_body

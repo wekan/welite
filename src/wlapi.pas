@@ -6128,9 +6128,15 @@ begin
         if not (Data.Items[J] is TJSONObject) then Continue;
         Entry:=TJSONObject(Data.Items[J]); Text:=RichText(Entry.Find('body'),0);
         if Text='' then Continue;
-        Name:=Str(Obj(Entry,'author'),'displayName');
+        Person:=Obj(Entry,'author');
+        Name:=Str(Person,'displayName');
         if Name<>'' then Text:=Name+': '+Text;
+        if Name='' then Name:=Str(Person,'name');
+        if Name='' then Name:=Str(Person,'emailAddress');
+        if Name='' then Name:=Str(Person,'accountId');
+        Author:=ImportAuthorIdentity(Authors,Name);
         Part:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Text]);
+        if Author<>'' then Part.Add('userId',Author);
         Comments.Add(Part); AddDate(Entry,Part,'created','createdAt');
       end;
       Data:=JiraFields.Find('subtasks');
