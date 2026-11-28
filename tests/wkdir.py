@@ -627,7 +627,7 @@ def object_fixture(tmp):
         return
     assert shutil.which('rclone'), 'The object fixture needs rclone'
     s3 = os.environ.get('WELITE_TEST_OBJECTS') == 's3'
-    objects = tmp / 's3-root/fixtures' if s3 else tmp / 'objects'
+    objects = tmp / 'object-root/fixtures' if s3 or provider == 'gcs' else tmp / 'objects'
     objects.mkdir(parents=True)
     (objects / 'a9-original-old.txt').write_bytes(b'old')
     (objects / 'object-avatar-original-remote.png').write_bytes(wkfix.PNG)
@@ -648,6 +648,17 @@ def object_fixture(tmp):
                    RCLONE_CONFIG_WELITETEST_ACCESS_KEY_ID='fixture',
                    RCLONE_CONFIG_WELITETEST_SECRET_ACCESS_KEY='local-fixture-only',
                    RCLONE_CONFIG_WELITETEST_FORCE_PATH_STYLE='true')
+        env['WELITE_WEKAN_OBJECT_REMOTES'] = json.dumps({'0': {'one.example': {provider: 'welitetest:fixtures'}}})
+    elif provider == 'gcs':
+        emulator = os.environ.get('FAKE_GCS_SERVER', 'fake-gcs-server')
+        endpoint = f'http://127.0.0.1:{listen}'
+        server_env = os.environ
+        args = [emulator, '-scheme', 'http', '-host', '127.0.0.1', '-port', str(listen),
+                '-backend', 'memory', '-data', str(objects.parent), '-external-url', endpoint]
+        env.update(RCLONE_CONFIG_WELITETEST_TYPE='google cloud storage',
+                   RCLONE_CONFIG_WELITETEST_ANONYMOUS='true',
+                   RCLONE_CONFIG_WELITETEST_ENDPOINT=endpoint + '/storage/v1/')
+        remote = 'welitetest:fixtures'
         env['WELITE_WEKAN_OBJECT_REMOTES'] = json.dumps({'0': {'one.example': {provider: 'welitetest:fixtures'}}})
     elif provider == 'azure':
         azurite = os.environ.get('AZURITE_BLOB', 'azurite-blob')
@@ -682,13 +693,14 @@ def object_fixture(tmp):
                     time.sleep(.05)
             else:
                 raise AssertionError(f'{provider} test server did not start')
-            if provider == 'azure':
+            if provider in ('azure', 'gcs'):
                 rclone_env = dict(os.environ, **{k: v for k, v in env.items() if k.startswith('RCLONE_')})
-                subprocess.run(['rclone', 'copy', str(objects), remote], env=rclone_env, check=True, timeout=30)
+                if provider == 'azure':
+                    subprocess.run(['rclone', 'copy', str(objects), remote], env=rclone_env, check=True, timeout=30)
             else:
                 before = snapshot(objects)
             yield env
-            if provider == 'azure':
+            if provider in ('azure', 'gcs'):
                 for item in objects.iterdir():
                     actual = subprocess.check_output(['rclone', 'cat', remote + '/' + item.name], env=rclone_env, timeout=30)
                     assert actual == item.read_bytes(), item.name

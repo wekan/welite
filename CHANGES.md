@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Verify Google Cloud Storage attachment and avatar downloads against
+  fake-gcs-server through rclone with both SQLite backends. The fixture
+  compares exact download bytes and checks the seeded bucket afterward.
+
 - Verify S3 attachment and avatar downloads through rclone against its
   read-only S3 server. The test uses signed requests, compares exact
   download bytes on both SQLite backends, and checks that the bucket

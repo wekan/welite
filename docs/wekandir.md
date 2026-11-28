@@ -166,13 +166,12 @@ from the first root's `shop.example` site:
 Supported metadata types are `s3`, `azure`, `gcs`, and `webdav`. Each
 configured remote or prefix should contain only that site's objects. The
 browser accepts flat object keys recorded by WeKan. Downloads are staged
-in WeLite's temporary directory.
+in WeLite's temporary directory. The provider tests use local S3 and WebDAV
+servers, Azurite for Azure Blob, and fake-gcs-server for Google Cloud Storage.
 
 ## Not done
 
 - Sandstorm grain backups that require a SQLite super-journal remain open.
-- Google Cloud Storage acceptance remains open. S3 and WebDAV passed against
-  local read-only servers, and Azure Blob passed against Azurite.
 - Verified on native Linux aarch64 and emulated Linux x86-64. Windows x86
   and x86-64 builds pass. The database-to-attachment-preview path passes in
   Linux Dillo and NetSurf at 640×480 and 320×480. Windows runtime, other targets and
