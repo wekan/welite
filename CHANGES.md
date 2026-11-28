@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 
+- Preserve native Taiga client and team requirements, due date reasons,
+  task statuses and Iocaine flags through import and export.
+
 - Export the legacy Blocked custom field and its reason as native Taiga
   blocked state when custom fields are selected. The card's blocked state
   takes precedence when set.

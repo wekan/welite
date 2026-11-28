@@ -184,8 +184,8 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
   Closed:TRegExpr;
   I,J,Ref,ParentRef:Integer;
   Id,Name,Key,Kind,Stage,Title,Stamp,Start,Finish,Author,Text,PointName:string;
-  Done,Blocked:Boolean;
-  BlockedNote:string;
+  Done,Blocked,ClientRequirement,TeamRequirement,Iocaine:Boolean;
+  BlockedNote,TaskStatus,DueReason:string;
 
   function DateText(const Value,Pattern:string):string;
   var At:TDateTime;
@@ -300,6 +300,30 @@ var Dump,Refs,StoriesById,EpicsById,Lanes,Lists,Labels,Users,Sprints,Card,Row,
       Settings:=Definition.Get('settings',TJSONObject(nil));
       Options:=nil;
       if Settings<>nil then Options:=Settings.Get('dropdownItems',TJSONArray(nil));
+      if Data.JSONType in [jtString,jtBoolean,jtNumber] then
+      begin
+        Text:=OptionName(Data.AsString);
+        if ((ItemKind='story') or (ItemKind='epic')) and
+          ((FieldName='Client requirement') or (FieldName='Team requirement')) then
+        begin
+          Text:=LowerCase(Text);
+          if FieldName='Client requirement' then ClientRequirement:=(Text='true') or (Text='yes') or (Text='1')
+          else TeamRequirement:=(Text='true') or (Text='yes') or (Text='1');
+          Continue;
+        end;
+        if (ItemKind<>'epic') and (FieldName='Due date reason') then
+        begin DueReason:=Text; Continue; end;
+        if ItemKind='task' then
+        begin
+          if FieldName='Task status' then begin TaskStatus:=Text; Continue; end;
+          if FieldName='Iocaine' then
+          begin
+            Text:=LowerCase(Text);
+            Iocaine:=(Text='true') or (Text='yes') or (Text='1');
+            Continue;
+          end;
+        end;
+      end;
       FieldType:='text';
       case Data.JSONType of
         jtNumber: FieldType:='number';
@@ -460,11 +484,29 @@ begin
         BlockedNote:='';
         if Blocked then BlockedNote:=Planning.Get('blockedReason','');
         PointName:='?';
+        ClientRequirement:=False; TeamRequirement:=False; Iocaine:=False;
+        TaskStatus:=''; DueReason:='';
         Tags:=TJSONArray.Create; History:=TJSONArray.Create;
         Entry:=TJSONObject.Create(['ref',I+1,'subject',Title,'status',Stage,
           'description',Card.Get('description',''),'tags',Tags,'history',History,
           'attachments',TJSONArray.Create,'watchers',TJSONArray.Create,'version',1,
           'custom_attributes_values',CustomAttributes(Kind)]);
+        if (Kind='epic') or (Kind='story') then
+        begin
+          Entry.Add('client_requirement',ClientRequirement);
+          Entry.Add('team_requirement',TeamRequirement);
+        end;
+        if Kind<>'epic' then Entry.Add('due_date_reason',DueReason);
+        if Kind='task' then
+        begin
+          if TaskStatus<>'' then
+          begin
+            Stage:=TaskStatus;
+            Entry.Strings['status']:=Stage;
+            AddStatus(Dump.Arrays['task_statuses'],Stage,Closed.Exec(Stage),TJSONNull.Create);
+          end;
+          Entry.Add('is_iocaine',Iocaine);
+        end;
         AddDate(Entry,'due_date',Card.Get('dueAt',''),ISODate);
         Start:=DateText(Card.Get('createdAt',''),ISOStamp);
         if Start='' then Start:=Stamp;

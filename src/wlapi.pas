@@ -7578,6 +7578,20 @@ begin
             for Text in ['type','severity','priority'] do
             begin Name:=ReadText(Task,Text); if Name<>'' then AddTag(Text+':'+Name); end;
           Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
+          if Kind in [0,1] then
+          begin
+            if Task.Get('client_requirement',False) then
+              AddField('Client requirement','checkbox',TJSONBoolean.Create(True));
+            if Task.Get('team_requirement',False) then
+              AddField('Team requirement','checkbox',TJSONBoolean.Create(True));
+          end;
+          if Kind<>0 then
+          begin
+            Text:=ReadText(Task,'due_date_reason');
+            if Text<>'' then AddField('Due date reason','text',TJSONString.Create(Text));
+          end;
+          if (Kind=2) and Task.Get('is_iocaine',False) then
+            AddField('Iocaine','checkbox',TJSONBoolean.Create(True));
           if Kind=2 then
           begin
             Text:=ReadText(Task,'status');
