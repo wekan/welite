@@ -42,6 +42,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.
 
+- The shared Chromium History suite passed all 23 cases in both applications.
+  It covers card labels, members, assignees and archive state, checklist
+  visibility, completion and titles, list WIP limits, and card, list and swimlane
+  colors and container titles. Other existing History coverage includes REST
+  date changes and clearing, card completion and time tracking.
+
 - Record checklist and item renames made from the card or via REST and restore their
   titles from History. Shared Chromium tests verify both title types.
 

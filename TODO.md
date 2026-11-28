@@ -268,12 +268,8 @@ Next, after this goal:
   (scrum.updateCard, saveSprint, saveRelease, configure - about 80 tests),
   remaining field-group parity for JSON and ZIP payloads, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
   WebP, Netpbm, uncompressed 24-bit TGA and Linux TIFF decoder support,
-  Also left are additional History field restore types and row summaries beyond
-  card label summaries, HTML5 and REST label edit recording and restoration, active member summaries and member and assignee history recording and restoration, card and list colors and swimlane colors changed from the board, card dates,
-  completion and time tracking, card archive restoration,
-  checklist visibility edits and restoration from card History, checklist and item
-  title history and item completion history from HTML5 and REST edits, and
-  list WIP limit summaries and restoration from REST and board methods.
+  Also left are additional History restore types and row summaries,
+  including comment and attachment rows.
   An assigned-only member: the attachment API, the file routes, the
   document search, History and the board follow WeKan's rules for them.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
