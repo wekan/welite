@@ -2259,7 +2259,7 @@ begin
     E(Words.Text('copy-card-link-to-clipboard', 'Copy card link to clipboard')) + '</a></li>' +
     PrefItem + '<li><a class="js-move-card" href="#"><i class="fa fa-arrow-right"></i> ' + E(Words.Text('moveCardPopup-title', 'Move Card')) + '</a></li>' +
     '<li><a class="js-copy-card" href="#"><i class="fa fa-copy"></i> ' + E(Words.Text('copyCardPopup-title', 'Copy Card')) + '</a></li>' +
-    IfThen(CanExport, '<li><a class="js-open-card-export" href="#"><i class="fa fa-download"></i> ' +
+    IfThen(CanExport, '<li><a class="js-open-card-export js-export-card" href="#"><i class="fa fa-download"></i> ' +
       E(Words.Text('export-card', 'Export card')) + '</a></li>', '') +
     IfThen(S.UserId<>'', '<li><a class="js-open-card-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
       '/history?card=' + HtmlAttr(HTTPEncode(CardId)) + '" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
@@ -6673,6 +6673,7 @@ begin
   if BoardCanAdmin(Db, S.UserId, BoardId) then WipPopup := WipGroupsPopup(Db, Words, BoardId);
   Result := '<div class="board-wrapper board-color-' + HtmlAttr(B[0][1]) + '"' + BackgroundStyle(Db, BoardId, B[0][3]) +
     ' data-board="' + HtmlAttr(BoardId) + '"' +
+    ' data-submit-on-enter="' + IfThen((S.UserId <> '') and ProfileFlag(Db, S.UserId, 'submitOnEnter'), 'true', '') + '"' +
     IfThen(SharedWidth > 0, ' data-same-width="true"', '') +
     IfThen(FixedWidth, ' data-fixed-width="true"', '') +
     IfThen(PersonalWidth, ' data-personal-width="true"', '') +

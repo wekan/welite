@@ -5,6 +5,10 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Keep the Enter-to-submit preference current when opening a card. Shared
+  Chromium cases verify single checklist creation by click, Enter or Control+Enter.
+- Verify the translated Latin card export title and Kanboard and Asana
+  export selection for comments and checklists.
 - Set all board-managed visibility flags on the Card or Minicard side
   through the column method. Save the Scrum flags with the same update
   and retain the viewer’s personal choices.

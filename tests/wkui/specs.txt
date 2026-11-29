@@ -659,3 +659,6 @@ issue-calendar-filter.e2e.js
 board-settings-columns.e2e.js
 card-write-activities.e2e.js
 rtl-list-resize.e2e.js
+external-export-extras.e2e.js: Kanboard and Asana exports carry comments and checklists, and the selection removes them
+latin-card-archive.e2e.js: Latin card export popup has the translated action title
+checklist-single-submit.e2e.js: #6700 one checklist persists after Enter

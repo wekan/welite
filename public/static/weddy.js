@@ -1868,7 +1868,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     if (!menuList) return;
     openScope(el.classList.contains('js-export-list') ? 'export' : 'import', 'list', { listId: menuList.dataset.list });
   });
-  up.on('click', '.js-pop-over .js-export-card, .js-pop-over .js-import-card', function (event, el) {
+  up.on('click', '.js-pop-over .js-export-card:not(.js-open-card-export), .js-pop-over .js-import-card', function (event, el) {
     event.preventDefault();
     openScope(el.classList.contains('js-export-card') ? 'export' : 'import', 'card', { cardId: el.dataset.card, listId: el.dataset.list });
   });
