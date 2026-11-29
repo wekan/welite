@@ -5973,7 +5973,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
+  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -6404,6 +6404,22 @@ begin
       '<a class="js-close-card-details" href="' + HtmlAttr(Route) + '" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) +
       '" up-follow up-target=".board-wrapper">&times;</a></div>';
     Details := Details + CardWatchLink(Db, Words, S, BoardId, CardId);
+    if BoardSettingFlag(Db, BoardId, 'allowsCoverAttachmentOnCard', True) and
+       ViewCardSource(Db, BoardId, CardId, FieldBoard, FieldCard) and
+       (BoardCanRead(Db, S.UserId, FieldBoard) or
+         (AssignedOnlyMember(Db, S.UserId, FieldBoard) and CardAssignedTo(Db, S.UserId, FieldBoard, FieldCard))) then
+    begin
+      R := Db.Query('SELECT attachments.id,attachments.type FROM cards c JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId ' +
+        'WHERE c.id=' + QuotedStr(FieldCard) + ' AND c.boardId=' + QuotedStr(FieldBoard) + ' AND ' + LiveAttachmentSQL(Db) + ';');
+      if (Length(R) = 1) and (RasterAttachment(R[0][1]) or SupportsAttachmentThumbnail(R[0][1]) or
+          (R[0][1] = 'image/svg+xml')) then
+      begin
+        CoverPath := '/cdn/storage/attachments/' + HTTPEncode(R[0][0]);
+        if RasterAttachment(R[0][1]) or SupportsAttachmentThumbnail(R[0][1]) then CoverPath := CoverPath + '/thumbnail';
+        Details := Details + '<div class="card-details-cover"><img class="card-details-cover-image" src="' +
+          HtmlAttr(CoverPath) + '" alt="" width="512" height="180" decoding="async"></div>';
+      end;
+    end;
     // WeKan's cardButtons: the board's card button rules.
     if Writable then Details := Details + RuleButtonsHtml(Db, BoardId, 'card', Words);
     // WeKan's one section model (cardDetails.jade): each section's content,
