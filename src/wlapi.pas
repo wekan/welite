@@ -18424,7 +18424,8 @@ begin
     if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+Mutation+'; '+
       'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
       QuotedStr(ActivityId)+','+QuotedStr(ActivityType)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
-      ',json_object(''labelId'','+QuotedStr(LabelId)+') FROM cards WHERE id='+QuotedStr(CardId)+'; '+
+      ',json_object(''labelId'','+QuotedStr(LabelId)+',''labelName'',(SELECT COALESCE(NULLIF(name,''''),color) '+
+      'FROM board_labels WHERE boardId='+QuotedStr(BoardId)+' AND id='+QuotedStr(LabelId)+')) FROM cards WHERE id='+QuotedStr(CardId)+'; '+
       NotificationsSql(T.Db,UserId,BoardId,CardRows[0][0],CardId,'',ActivityId,ActivityType)+'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');Error:='Could not update card labels';Exit(500);end;
     try

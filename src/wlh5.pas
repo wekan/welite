@@ -592,7 +592,7 @@ begin
     // #3141: an admin-only field's value reaches only board admins.
     'CASE WHEN COALESCE((SELECT adminOnly FROM custom_fields WHERE id=' + Data('customFieldId') + '),0)=0 OR EXISTS(SELECT 1 FROM board_members m ' +
     'WHERE m.boardId=a.boardId AND m.userId=' + QuotedStr(UserId) + ' AND m.isAdmin=1) THEN COALESCE(CAST(' + Data('value') + ' AS TEXT),'''') ELSE '''' END,' +
-    'COALESCE((SELECT COALESCE(NULLIF(l.name,''''),l.color) FROM board_labels l WHERE l.boardId=a.boardId AND l.id=' + Data('labelId') + '),''''), ' +
+    'COALESCE('+Data('labelName')+', (SELECT COALESCE(NULLIF(l.name,''''),l.color) FROM board_labels l WHERE l.boardId=a.boardId AND l.id=' + Data('labelId') + '),''''), ' +
     'COALESCE((SELECT username FROM users WHERE id='+Data('memberId')+'),''''),' +
     'COALESCE((SELECT username FROM users WHERE id='+Data('assigneeId')+'),''''),' +
     'COALESCE('+Data('oldValue')+','''') ' +
