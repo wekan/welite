@@ -2038,13 +2038,16 @@ end;
 
 // archivesSidebar's restore: an archived card, list or swimlane of the board
 // back on it, by whoever may change the board.
+const ListRoomCondition='(COALESCE(l.wip_enabled,0)<>1 OR COALESCE(l.wip_soft,0)<>0 OR '+
+  '(SELECT count(*) FROM cards c WHERE c.listId=l.id AND c.boardId=l.boardId AND c.archived=0 AND c.deletedAt IS NULL)'+
+  '<COALESCE(l.wip_value,1))';
+
 function ListHasRoom(Db:TWLDb;const BoardId,ListId:string;out Title:string):Boolean;
 var R:TWLRows;
 begin
   Title:='';
   if (ListId='') or (Pos(#0,BoardId+ListId)>0) then Exit(False);
-  R:=Db.Query('SELECT title,CASE WHEN COALESCE(wip_enabled,0)=1 AND COALESCE(wip_soft,0)=0 AND (SELECT count(*) FROM cards c WHERE '+
-    'c.listId=l.id AND c.archived=0 AND c.deletedAt IS NULL)>=COALESCE(wip_value,1) THEN 0 ELSE 1 END FROM lists l WHERE id='+
+  R:=Db.Query('SELECT title,CASE WHEN '+ListRoomCondition+' THEN 1 ELSE 0 END FROM lists l WHERE id='+
     QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
   if Length(R)<>1 then Exit(False);
   Title:=R[0][0];
@@ -2075,7 +2078,9 @@ begin
   ListId:=IfThen(ToList='',Rows[0][0],ToList);
   Stamp:=QuotedStr(NowIso);
   Result:=T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+ArchivedScope+
-    ') THEN 1 ELSE json(''Archived card scope changed'') END; UPDATE cards SET archived=0,archivedAt=NULL'+Move+
+    ') AND EXISTS(SELECT 1 FROM lists l WHERE l.id='+QuotedStr(ListId)+' AND l.boardId='+QuotedStr(BoardId)+
+    ' AND l.archived=0 AND l.deletedAt IS NULL AND '+ListRoomCondition+
+    ') THEN 1 ELSE json(''Archived card scope or destination changed'') END; UPDATE cards SET archived=0,archivedAt=NULL'+Move+
     ',modifiedAt='+Stamp+' WHERE '+ArchivedScope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+
     Scope+' AND archived=0) THEN 1 ELSE json(''Restore failed'') END; '+CardArchiveActivitySql(T.Db,UserId,BoardId,CardId,ListId,Scope,Stamp,'restoredCard')+'COMMIT;');
   if not Result then begin T.Db.Exec('ROLLBACK;');Exit;end;
