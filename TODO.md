@@ -213,40 +213,6 @@ toggle (`.js-mobile-mode-toggle` in client/components/main/header.jade), lets
 the viewer switch. And WeLite's **URL routes are WeKan's** (config/router.js),
 so a WeKan link opens the same page in WeLite.
 
-Order of the work, each step committed with its tests:
-
-- [x] **WeKan's URL routes** (CHANGES.md, 2026-11-26; WeKan's admin, search
-  and list routes follow as their pages arrive). `/b/:id/:slug` for a board, `/b/:boardId/:slug/:cardId`
-  for a card, `/sign-up` for registration, and WeKan's admin, search and list
-  routes as their pages arrive. A board's slug is not checked, as in WeKan.
-  WeLite's former page routes (`/board?id=`, `/board/card?id=&card=`,
-  `/register`) answer with a redirect to the WeKan route, so old links keep
-  working. WeLite's own features that WeKan has no page for (Designer,
-  `/wekan` data folders, two-factor setup, the no-JS form actions such as
-  `/board/move`) keep their paths.
-- [x] **The view chooser** (CHANGES.md, 2026-11-26). A modern browser (Chromium, Firefox, Safari, Edge and
-  their engines) gets HTML5; IBrowse, NetSurf, Dillo, Lynx, w3m, Elinks, old
-  Internet Explorer and an unknown User-Agent get HTML4. `?ui=html4` or
-  `?ui=html5` overrides it, remembered in a `welite-ui` cookie where the browser
-  keeps cookies; HTML4 never needs that cookie.
-- [x] **The toggle in the top header** (CHANGES.md, 2026-11-26) of both views, with WeKan's own icons
-  and words: the HTML4 view as plain links, the HTML5 view as WeKan's header
-  button.
-- [x] **The HTML5 view** (CHANGES.md, 2026-11-26): Weddy's layout (header,
-  user, Log Out, the toggle), sign-in, All Boards with Starred and Remaining,
-  the board with swimlanes, lists and minicards, the opened card's title,
-  description and maximize/minimize, adding a card at the top or bottom of a
-  list and renaming it, checklists, comments, adding a list, the card's labels, dates, members, the minicard's labels, dates and members, adding and folding swimlanes, custom fields, attachments, the card's menu (copy link, move, copy, archive), the board's rename, star, sidebar with Archive, the member menu and archived boards, the card's vote, Planning Poker and watch, the board's watch, Filter (card text and labels) and Sort Cards, the header's icon collapse and mobile/desktop toggle, the sidebar's members (add, remove), Markdown in titles and descriptions, an attachment as the cover or the background, folded lists, Admin Panel / People, the sign-up form, the card's and the sidebar's activities, the minicard's assignees, comments and Mark as complete, the user's own list widths, Edit Profile, Multi-Selection's archive, the board's visibility (and instance boards, #3249), the password policy at sign-up, Requested By, Assigned By and description, weddy.js's `/_methods/` calls, rendered by Pascal from
-  WeLite's data, with Weddy's `/static` files (wekan.css, weddy.js, unpoly,
-  interact) under 8.3 names.
-- [x] **WeKan's UI tests against the HTML5 view** (`bash tests/wkui/run.sh`; 267 of WeKan's tests pass, 2026-11-26), as Weddy runs them
-  (tests/wekan in Weddy): WeLite in shared mode on a FerretDB SQLite store that
-  WeKan's `helpers/db.js` seeds over the MongoDB wire protocol, signed in with
-  the `meteor_login_token` cookie. Record which specs pass, and add each page's
-  specs as the page arrives.
-
-Next, after this goal:
-
 - [ ] **Every WeKan feature in both the HTML5 view and Weddy, together**
   (asked 2026-11-26). A feature is added to WeLite's HTML5 view and to Weddy
   (caddy-wekan-plugin, whose markup and weddy.js the HTML5 view uses) in the
@@ -263,7 +229,6 @@ Next, after this goal:
   reliably (REST API, viewport, RTL, stability and notification specs among
   them, and restore-wip-limit once the WIP limit methods and the Archive's
   restore at a hard limit were in).
-  Inactivity archive settings pass the shared browser audit on WeLite.
   By what they wait for: field-group parity beyond the JSON and ZIP selections
   recorded in CHANGES.md, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
   WebP, Netpbm, QOI, uncompressed and RLE 8/16-bit grayscale and 15/16/24/32-bit truecolor TGA, indexed TGA, Linux TIFF and PNG- or bitmap-backed ICO and packed, indexed and planar RGB PCX decoder support.
