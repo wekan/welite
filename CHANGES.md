@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify watchers when a checklist item is deleted through REST. The tray
+  retains the item title and a repeated delete returns 404.
 - Notify watchers when HTML5 removes a checklist item and show its title
   after deletion. Shared Chromium coverage verifies both apps.
 - Notify watchers when HTML5 adds a checklist or checklist item, or removes

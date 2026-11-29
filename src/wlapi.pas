@@ -17281,7 +17281,7 @@ end;
 
 // GET item / PUT toggle-or-edit (isFinished/title) / DELETE a checklist item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle, Error: string; Code: Integer; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -17289,7 +17289,9 @@ begin
   ItemId := aRequest.RouteParams['item'];
   if aRequest.Method = 'DELETE' then
   begin
-    T.Db.Exec(Format('DELETE FROM checklist_items WHERE id=%s;', [QuotedStr(ItemId)]));
+    Code:=DeleteViewChecklistItem(T,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],
+      aRequest.RouteParams['checklistId'],ItemId,Error);
+    if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
     SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(ItemId, '"')]));
     Exit;
   end;
