@@ -1369,7 +1369,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and Excel previews. The decoder selects the largest matching PNG entry
   and checks its bounds within the icon file. Bitmap-backed ICO entries
   also render, with embedded alpha or the legacy transparency mask.
-  Preview format detection accepts mixed-case MIME types and parameters.
+  Eight-bit indexed and 24-bit planar RGB PCX attachments render in
+  thumbnails and Excel previews, with bounds checks on scanline runs and
+  palette data. Preview format detection accepts mixed-case MIME types and parameters.
 
 - Export one card to Excel from Card Actions with selectable fields. The
   download route checks that the card belongs to the requested board and list.

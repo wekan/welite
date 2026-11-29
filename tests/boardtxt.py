@@ -946,8 +946,19 @@ def run(request,database,administrator,member,base):
     icon_masked = bitmap_icon(24, bytes((0, 0, 255, 0)), bytes((128, 0, 0, 0)))
     icon_opaque = bitmap_icon(32, bytes((0, 0, 255, 0)), bytes(4))
     icon_no_mask = bitmap_icon(24, bytes((0, 0, 255, 0)), b'')
+    def pcx_header(planes, encoding, height=1, stride=2):
+        header = bytearray(128)
+        header[:4] = bytes((10, 5, encoding, 8))
+        header[65] = planes
+        struct.pack_into('<H', header, 10, height - 1)
+        struct.pack_into('<H', header, 66, stride)
+        return bytes(header)
+
+    pcx_rgb = pcx_header(3, 1) + bytes((0xc2, 255, 0xc2, 132, 0xc2, 0))
+    pcx_palette = bytes((12, 255, 132, 0)) + bytes(255 * 3)
+    pcx_indexed = pcx_header(1, 0) + bytes(2) + pcx_palette
     opaque_rgb_samples = (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565,
-                          bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4, webp)
+                          bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4, webp, pcx_rgb, pcx_indexed)
     exact_samples = opaque_rgb_samples + (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle,
                                           tga_gray_alpha, tga_gray_alpha_rle, tga_555a_rle,
                                           tga_indexed_rle, bmp_v4, bmp_v5, qoi, icon, icon_bgra, icon_masked, icon_opaque)
@@ -989,6 +1000,11 @@ def run(request,database,administrator,member,base):
             ('image/tiff', tiff, tiff_preview),
             ('image/x-tiff', compressed_tiff, tiff_preview),
             ('image/tiff', tiff[:-1], 0),
+            ('image/vnd.zbrush.pcx', pcx_rgb, 1),
+            ('image/x-pcx', pcx_indexed, 1),
+            ('image/pcx', pcx_indexed[:-1], 0),
+            ('image/x-pcx', pcx_header(3, 1) + bytes((0xc7, 255)), 0),
+            ('image/x-pcx', pcx_header(3, 1, height=32768, stride=65534) + b'\x00', 0),
             ('image/webp', webp, webp_preview),
             ('image/webp', webp[:-1], 0),
             ('image/vnd.microsoft.icon', icon, 1),

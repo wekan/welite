@@ -251,6 +251,91 @@ begin
 end;
 {$ENDIF}
 
+function IsPCX(const MimeType: string): Boolean;
+begin
+  Result := (MimeType = 'image/x-pcx') or (MimeType = 'image/pcx') or (MimeType = 'image/vnd.zbrush.pcx');
+end;
+
+function ReadPCX(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+var Header: array[0..127] of Byte; Palette: array[0..767] of Byte;
+  Data, Row: TBytes;
+  Width, Height, Planes, Stride, Offset, Limit, X, Y, PosInRow, Count, Dest, Index: Integer;
+  Value: Byte;
+  function HeaderWord(Index: Integer): Integer;
+  begin
+    Result := Header[Index] + 256 * Header[Index + 1];
+  end;
+begin
+  Result := False;
+  if Stream.Size < SizeOf(Header) then Exit;
+  Stream.ReadBuffer(Header, SizeOf(Header));
+  if (Header[0] <> 10) or (Header[2] > 1) or (Header[3] <> 8) then Exit;
+  Width := HeaderWord(8) - HeaderWord(4) + 1;
+  Height := HeaderWord(10) - HeaderWord(6) + 1;
+  Size := Point(Width, Height);
+  if not ValidSize(Size) then Exit;
+  Planes := Header[65];
+  Stride := HeaderWord(66);
+  if not (Planes in [1, 3]) or (Stride < Width) or Odd(Stride) then Exit;
+  // Padding counts against the decoded byte budget too.
+  if Int64(Stride) * Planes * Height > Int64(MaxPixels) * 4 then Exit;
+  Limit := Stream.Size - SizeOf(Header);
+  if Planes = 1 then
+  begin
+    // Eight-bit indexed PCX files end with a marker and 256 RGB entries.
+    Dec(Limit, SizeOf(Palette) + 1);
+    if Limit <= 0 then Exit;
+    Stream.Position := SizeOf(Header) + Limit;
+    if Stream.ReadByte <> 12 then Exit;
+    Stream.ReadBuffer(Palette, SizeOf(Palette));
+    Stream.Position := SizeOf(Header);
+  end;
+  SetLength(Data, Limit);
+  if Limit = 0 then Exit;
+  Stream.ReadBuffer(Data[0], Limit);
+  SetLength(Row, Stride * Planes);
+  SetLength(Pixels, Width * Height * 4);
+  Offset := 0;
+  for Y := 0 to Height - 1 do
+  begin
+    PosInRow := 0;
+    while PosInRow < Length(Row) do
+    begin
+      if Offset >= Limit then Exit;
+      Value := Data[Offset];
+      Inc(Offset);
+      Count := 1;
+      if (Header[2] = 1) and (Value >= $C0) then
+      begin
+        Count := Value and $3F;
+        if (Count = 0) or (Offset >= Limit) then Exit;
+        Value := Data[Offset];
+        Inc(Offset);
+      end;
+      if Count > Length(Row) - PosInRow then Exit;
+      FillByte(Row[PosInRow], Count, Value);
+      Inc(PosInRow, Count);
+    end;
+    for X := 0 to Width - 1 do
+    begin
+      Dest := (Y * Width + X) * 4;
+      if Planes = 1 then
+      begin
+        Index := Row[X] * 3;
+        Move(Palette[Index], Pixels[Dest], 3);
+      end
+      else
+      begin
+        Pixels[Dest] := Row[X];
+        Pixels[Dest + 1] := Row[Stride + X];
+        Pixels[Dest + 2] := Row[2 * Stride + X];
+      end;
+      Pixels[Dest + 3] := 255;
+    end;
+  end;
+  Result := Offset = Limit;
+end;
+
 function IsQOI(const MimeType: string): Boolean;
 begin
   Result := (MimeType = 'image/qoi') or (MimeType = 'image/x-qoi');
@@ -542,7 +627,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType)
+    IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IFDEF LINUX} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -956,6 +1041,10 @@ begin
       else if IsIcon(MediaType) then
       begin
         if not ReadIcon(Input, Size, Source, Pixels) then Exit;
+      end
+      else if IsPCX(MediaType) then
+      begin
+        if not ReadPCX(Input, Size, Pixels) then Exit;
       end
       else if IsQOI(MediaType) then
       begin
