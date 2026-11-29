@@ -40,9 +40,8 @@ function BoardFieldOrder(Db: TWLDb; const BoardId, Side: string): TStringArray;
 // order of the board's Minicard pane: its sections, then its rows; none of a
 // section the pane hides. Db nil: the default order.
 function MinicardPieceOrder(Db: TWLDb; const BoardId: string): TStringArray;
-// The opened card's dates (received, start, due, end) in the Card pane's
-// row order.
-function CardDateOrder(Db: TWLDb; const BoardId: string): TStringArray;
+// Date kinds in the side's configured field order.
+function CardDateOrder(Db: TWLDb; const BoardId: string; const Side: string = 'card'): TStringArray;
 // The pop-over's template for the board, as the user sees it: Admin writes
 // (a board admin), Handles the user's drag handles.
 function CardSettingsPopup(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId: string; Admin, Handles: Boolean): string;
@@ -843,10 +842,10 @@ begin
   end;
 end;
 
-function CardDateOrder(Db: TWLDb; const BoardId: string): TStringArray;
+function CardDateOrder(Db: TWLDb; const BoardId, Side: string): TStringArray;
 var Fields: TStringArray; i: Integer;
 begin
-  Fields := BoardFieldOrder(Db, BoardId, 'card');
+  Fields := BoardFieldOrder(Db, BoardId, Side);
   Result := nil;
   for i := 0 to High(Fields) do
     case Fields[i] of

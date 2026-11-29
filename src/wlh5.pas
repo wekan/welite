@@ -3478,6 +3478,7 @@ type
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
+    DateOrder: TStringArray;
     SetDates: Boolean;
   end;
 
@@ -3569,6 +3570,7 @@ begin
   for i := 0 to 3 do
     Result.Dates[i] := BoardSettingFlag(Db, BoardId, Settings[i] + 'OnMinicard',
       BoardSettingFlag(Db, BoardId, Settings[i], True));
+  Result.DateOrder := CardDateOrder(Db, BoardId, 'minicard');
   Result.SetDates := SetDates;
 end;
 
@@ -3868,7 +3870,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray;
+var R, Source: TWLRows; i, n, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -3909,8 +3911,10 @@ begin
   end;
   Piece('swimlaneName');
   Line := '';
-  for i := 0 to 3 do
-    if Shows.Dates[i] and (Dates[i] <> '') then
+  for n := 0 to High(Shows.DateOrder) do
+  begin
+    i := IndexStr(Shows.DateOrder[n], Kinds);
+    if (i >= 0) and Shows.Dates[i] and (Dates[i] <> '') then
     begin
       Label_ := Words.Text('card-' + Kinds[i], Captions[i]);
       Shown := FormatShownDate(Dates[i], ViewDateFormat);
@@ -3925,6 +3929,7 @@ begin
       Line := Line + '<i class="fa ' + Icons[i] + '"></i> <time datetime="' + HtmlAttr(Dates[i]) + '">' + E(Shown) + '</time>' + IsoWeekBadge(Dates[i]) +
         IfThen(Shows.SetDates, '</a>', '</span>');
     end;
+  end;
   if Line <> '' then Result := Result + '<div class="dates">' + Line + '</div>';
   Piece('dates');
   if Shows.Members then

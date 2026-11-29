@@ -923,6 +923,12 @@ def http_checks(server, tmp, backend):
         board_page = request('GET', route, cookie=owner)[2]
         assert b'minicard-date minicard-date-due date due-date js-edit-date js-due-date' in board_page
         assert b'data-pop="edit-date"' in board_page, 'the date picker without an opened card'
+        assert request('POST', dates + 'start', {'at': '2099-12-30T17:00:00.000Z', 'delete': ''}, cookie=owner)[0] == 200
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'minicardFieldOrder': ['dueDate', 'startDate']}}])[0] == 200
+        reordered = request('GET', route, cookie=owner)[2]
+        assert reordered.index(b'minicard-date-due') < reordered.index(b'minicard-date-start')
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'minicardFieldOrder': []}}])[0] == 200
+        assert request('POST', dates + 'start', {'at': '', 'delete': '1'}, cookie=owner)[0] == 200
         worker_page = request('GET', route, cookie=worker)[2]
         assert b'<span class="badge minicard-date minicard-date-due' in worker_page and b'js-due-date' not in worker_page
         assert request('PUT', '/api/boards/%s/cardSettings' % board_id, {'allowsDueDateOnMinicard': False}, headers=auth,
