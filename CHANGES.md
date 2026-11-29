@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Add Show List on Minicard to the card actions menu, including for
+  linked cards with a writable source.
 - Save the card’s minicard list preference through the cards update method.
 - Show the current list title on HTML5 minicards when requested by the
   board or the card.

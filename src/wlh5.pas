@@ -2167,7 +2167,7 @@ end;
 // the moveCardPopup, copyCardPopup and cardArchivePopup it opens.
 function CardMenuPopups(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, Slug, CardId, Title,
   LaneId, ListId: string; CanExport: Boolean): string;
-var Lanes, Lists, Boards: TWLRows; Base, BoardOptions, CopyBoards: string; i: Integer;
+var Lanes, Lists, Boards, Preference: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem: string; i: Integer;
   function Target(const Kind, Action, Extra, ButtonText: string; const Choices: string): string;
   begin
     Result := '<template class="js-pop-over-template" data-pop="' + Kind + '" data-title="' + HtmlAttr(ButtonText) + '">' +
@@ -2189,11 +2189,22 @@ begin
   for i := 0 to High(Boards) do
     if BoardCanWrite(Db, S.UserId, Boards[i][0]) then
       CopyBoards := CopyBoards + '<option value="' + HtmlAttr(Boards[i][0]) + '">' + E(Boards[i][1]) + '</option>';
+  PrefItem := '';
+  if ViewCardSource(Db, BoardId, CardId, PrefBoard, PrefCard) and BoardCanWrite(Db, S.UserId, PrefBoard) then
+  begin
+    Preference := Db.Query('SELECT COALESCE(showListOnMinicard,0) FROM cards WHERE id=' + QuotedStr(PrefCard) +
+      ' AND boardId=' + QuotedStr(PrefBoard) + ' AND COALESCE(type,''cardType-card'')=''cardType-card'' AND deletedAt IS NULL;');
+    if Length(Preference) = 1 then
+      PrefItem := '<li><button class="js-toggle-show-list-on-minicard" type="button" role="checkbox" aria-checked="' +
+        IfThen(Preference[0][0] = '1', 'true', 'false') + '" data-card="' + HtmlAttr(PrefCard) +
+        '"><i class="fa ' + IfThen(Preference[0][0] = '1', 'fa-check-square-o', 'fa-square-o') +
+        '" aria-hidden="true"></i> ' + E(Words.Text('show-list-on-minicard', 'Show List on Minicard')) + '</button></li>';
+  end;
   Result := '<template class="js-pop-over-template" data-pop="card-actions" data-title="' +
     HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '"><ul class="pop-over-list">' +
     '<li><a class="js-copy-card-link" href="#" data-path="' + HtmlAttr(CardRoute(BoardId, Slug, CardId)) + '"><i class="fa fa-link"></i> ' +
     E(Words.Text('copy-card-link-to-clipboard', 'Copy card link to clipboard')) + '</a></li>' +
-    '<li><a class="js-move-card" href="#"><i class="fa fa-arrow-right"></i> ' + E(Words.Text('moveCardPopup-title', 'Move Card')) + '</a></li>' +
+    PrefItem + '<li><a class="js-move-card" href="#"><i class="fa fa-arrow-right"></i> ' + E(Words.Text('moveCardPopup-title', 'Move Card')) + '</a></li>' +
     '<li><a class="js-copy-card" href="#"><i class="fa fa-copy"></i> ' + E(Words.Text('copyCardPopup-title', 'Copy Card')) + '</a></li>' +
     IfThen(CanExport, '<li><a class="js-open-card-export" href="#"><i class="fa fa-download"></i> ' +
       E(Words.Text('export-card', 'Export card')) + '</a></li>', '') +
