@@ -14877,7 +14877,7 @@ begin
       begin
         Doc:=ExactObject(Request.Content);Data:=Doc.Find('value');
         if Data=nil then Exit;
-        if not CustomValueLiteral(Data,Value) then Exit;
+        if Data.JSONType=jtNull then Value:='NULL' else if not CustomValueLiteral(Data,Value) then Exit;
       end
       else
       begin

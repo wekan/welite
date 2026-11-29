@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Clear a custom field value with REST JSON null. The tray names the field
+  and links the card using the translated clearing message.
 - Record custom field value changes and notify card watchers. The shared
   REST test verifies the displayed value and suppression of identical retries.
 - Notify board watchers when a custom field is deleted through REST.

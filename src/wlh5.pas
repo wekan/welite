@@ -618,6 +618,12 @@ begin
       if DRAWER_SENTENCES[k] = R[i][2] then Known := True;
     Sentence := '';
     if Known then Sentence := Words.Text('act-' + R[i][2], '');
+    if R[i][2] = 'unsetCustomField' then
+    begin
+      Sentence := Words.Text('activity-unset-customfield', 'unset custom field ''%s'' in %s');
+      Sentence := StringReplace(Sentence, '%s', '__customField__', []);
+      Sentence := StringReplace(Sentence, '%s', '__card__', []);
+    end;
     n := Length(Items); SetLength(Items, n + 1);
     if Sentence <> '' then Items[n].Html := ClearNotificationItem(Sentence, Params, CardUrl)
     // An activity with no sentence of its own shows its type, as WeKan's.
