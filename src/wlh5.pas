@@ -8213,7 +8213,7 @@ begin
   end;
 end;
 
-function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+function ConfigureScrum(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string; BoardFlags:TJSONObject = nil):Integer;
 const
   VisibilityKeys='|cardSprint|cardPastSprints|cardRelease|cardIssueType|cardAcceptanceCriteria|cardBacklogRank|'+
     'minicardSprint|minicardPastSprints|minicardRelease|minicardIssueType|minicardAcceptanceCriteria|minicardBacklogRank|'+
@@ -8419,10 +8419,14 @@ begin
     end;
 
     Inc(Revision);
+    if BoardFlags <> nil then Merge(Stored, BoardFlags);
+    ReplaceField(Stored, 'scrum', Settings);
+    Stored.Delete('scrumRevision');
+    Stored.Add('scrumRevision', Revision);
     Scope:=Scope+' AND settings_json='+QuotedStr(Original)+' AND '+Guard;
     if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM boards WHERE '+Scope+
-      ') THEN 1 ELSE json(''Scrum settings changed'') END; UPDATE boards SET settings_json=json_set(settings_json,'+
-      '''$.scrum'',json('+QuotedStr(Settings.AsJSON)+'),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+
+      ') THEN 1 ELSE json(''Scrum settings changed'') END; UPDATE boards SET settings_json='+
+      QuotedStr(Stored.AsJSON)+' WHERE '+Scope+
       '; COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum settings changed')); end;
     RecordScrumMetadataHistory(Db,UserId,BoardId,'board',BoardId,Before,Settings);
@@ -8435,6 +8439,7 @@ end;
 function CardSettingsMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
 var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field: string; Fields: TStringArray; i: Integer; V: TJSONData;
   R: TWLRows; Refused: Boolean;
+  ScrumArgs: TJSONArray; BoardFlags, ScrumChanges, ScrumFlags: TJSONObject;
 begin
   Error := 'Match failed';
   Result := 400;
@@ -8589,6 +8594,29 @@ begin
     if not (BoardOwnAdmin(T.Db, UserId, BoardId) or IsSiteAdmin(T.Db, UserId)) or
       (Length(T.Db.Query('SELECT 1 FROM boards WHERE id=' + QuotedStr(BoardId) + ';')) <> 1) then
     begin Error := 'not-authorized'; Exit(403); end;
+    if (Args.Strings[1] = 'card') and ((Args.Strings[2] = 'card') or (Args.Strings[2] = 'minicard')) then
+    begin
+      BoardFlags := TJSONObject.Create;
+      ScrumArgs := TJSONArray.Create;
+      try
+        ScrumArgs.Add(BoardId);
+        ScrumChanges := TJSONObject.Create;
+        ScrumArgs.Add(ScrumChanges);
+        ScrumFlags := TJSONObject.Create;
+        ScrumChanges.Add('visibility', ScrumFlags);
+        CardVisibilityColumn(Args.Strings[2], Args.Booleans[3], BoardFlags, ScrumFlags);
+        Result := ConfigureScrum(T.Db, UserId, ScrumArgs, Sql, BoardFlags);
+        if Result <> 200 then
+        begin
+          V := GetJSON(Sql);
+          try Error := TJSONObject(V).Get('error', 'invalid-setting'); finally V.Free; end;
+        end;
+        Exit;
+      finally
+        ScrumArgs.Free;
+        BoardFlags.Free;
+      end;
+    end;
     Fields := nil;
     case Args.Strings[2] of
       'draggable':

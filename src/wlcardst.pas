@@ -48,6 +48,7 @@ function ContainerSettingsPopup(Db: TWLDb; Words: TWLTranslator; const BoardId, 
 function CardSettingsPopup(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId: string; Admin, Handles: Boolean): string;
 // A /boards/update $set that is Card Settings' own, as it is to be written,
 // in Clean (the caller frees it); False for anything else.
+procedure CardVisibilityColumn(const Side: string; Enabled: Boolean; BoardFlags, ScrumFlags: TJSONObject);
 function CardSettingsBoardWrite(SetObj: TJSONObject; out Clean: TJSONObject): Boolean;
 
 implementation
@@ -741,6 +742,21 @@ var i: Integer;
 begin
   Result := (Id <> '') and (Length(Id) <= 64);
   for i := 1 to Length(Id) do if not (Id[i] in ['A'..'Z', 'a'..'z', '0'..'9', '-', '_']) then Exit(False);
+end;
+
+procedure CardVisibilityColumn(const Side: string; Enabled: Boolean; BoardFlags, ScrumFlags: TJSONObject);
+var Rows: TJSONArray; i: Integer; Spec: TJSONObject;
+begin
+  Rows := TJSONArray(Table.Find('rows'));
+  for i := 0 to Rows.Count - 1 do
+  begin
+    Spec := SideOf(Rows.Objects[i], Side);
+    if (Spec = nil) or Spec.Get('needsCard', False) then Continue;
+    case Spec.Get('kind', '') of
+      'board': BoardFlags.Booleans[Spec.Strings['field']] := Enabled;
+      'scrum': ScrumFlags.Booleans[Spec.Strings['scrum']] := Enabled;
+    end;
+  end;
 end;
 
 function CardSettingsBoardWrite(SetObj: TJSONObject; out Clean: TJSONObject): Boolean;

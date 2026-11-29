@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Set all board-managed visibility flags on the Card or Minicard side
+  through the column method. Save the Scrum flags with the same update
+  and retain the viewer’s personal choices.
 - Resize swimlanes by dragging their lower edge. Store each height in the
   viewer’s profile and hide the handle while the board’s height lock is on.
 - Resize lists from their inline edge in left-to-right and right-to-left
