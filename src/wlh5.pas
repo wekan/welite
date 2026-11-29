@@ -3468,17 +3468,21 @@ end;
 
 function DescriptionSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, Text: string; CanEdit: Boolean): string;
 var Viewer: string;
+  ShowTitle, ShowText: Boolean;
 begin
   Result := '';
   if not CanEdit and (Text = '') then Exit;
+  ShowTitle := BoardAllows(Db, BoardId, 'allowsDescriptionTitle');
+  ShowText := BoardAllows(Db, BoardId, 'allowsDescriptionText');
+  if not (ShowTitle or ShowText) then Exit;
   Result := '<div class="card-details-group card-details-group-description">';
-  if BoardAllows(Db, BoardId, 'allowsDescriptionTitle') then
+  if ShowTitle then
     Result := Result + '<h3 class="card-details-item-title"><i class="fa fa-file-text-o"></i> ' +
       E(Words.Text('description', 'Description')) + '</h3>';
-  Viewer := '';
-  if Text <> '' then Viewer := MarkdownViewer(Text, SharedSettingOn(Db, 'renderLinksAsPlainText'), SharedSettingOn(Db, 'alwaysShowCodeAsText'));
-  if BoardAllows(Db, BoardId, 'allowsDescriptionText') then
+  if ShowText then
   begin
+    Viewer := '';
+    if Text <> '' then Viewer := MarkdownViewer(Text, SharedSettingOn(Db, 'renderLinksAsPlainText'), SharedSettingOn(Db, 'alwaysShowCodeAsText'));
     if CanEdit then
       Result := Result + '<a class="js-open-inlined-form" href="#" data-opens="edit-description" title="' +
         HtmlAttr(Words.Text('edit', 'Edit')) + '" aria-label="' + HtmlAttr(Words.Text('edit', 'Edit')) +

@@ -500,6 +500,16 @@ def http_checks(server, tmp, backend):
         assert b'data-card-section="labels"' not in page and b'data-card-section="vote"' not in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'cardSettingsHiddenOnCard': [], 'cardSettingsSectionOrder': [],
                                                                       'allowsReceivedDate': True, 'cardFieldOrder': []}}])[0] == 200
+        for flags, visible, editable in [
+            ({'allowsDescriptionText': False}, True, False),
+            ({'allowsDescriptionTitle': False}, False, False),
+            ({'allowsDescriptionText': True}, True, True),
+            ({'allowsDescriptionTitle': True}, True, True),
+        ]:
+            assert method('/boards/update', [{'_id': board_id}, {'$set': flags}])[0] == 200
+            card_html = request('GET', card_path, cookie=owner)[2]
+            assert (b'data-card-section="description"' in card_html) == visible
+            assert (b'data-opens="edit-description"' in card_html) == editable
         # The board's three section settings are independent.
         section_flags = {'checklists': 'allowsChecklists', 'subtasks': 'allowsSubtasks', 'comments': 'allowsComments'}
         for section, flag in section_flags.items():

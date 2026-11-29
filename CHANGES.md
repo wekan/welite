@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Hide the opened card’s description section when the board disables both
+  its title and its text.
 - Verify that hiding labels and members on opened HTML5 cards preserves
   the separate Requested By field.
 - Honor the opened card’s attachment gallery setting and show the live
