@@ -642,3 +642,4 @@ weddy-specs/17-export-tools.e2e.js: Jira download includes mapped issue metadata
 weddy-specs/17-export-tools.e2e.js: Taiga download includes typed custom attributes only when selected
 
 weddy-specs/02-board-and-cards.e2e.js: the minicard menu opens the correct card actions
+weddy-specs/02-board-and-cards.e2e.js: site settings hide the minicard controls independently of board settings

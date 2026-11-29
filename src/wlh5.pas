@@ -3510,13 +3510,25 @@ end;
 
 function MinicardShows(Db: TWLDb; const BoardId, UserId: string; SetDates: Boolean): TMinicardShows;
 const Settings: array[0..3] of string = ('allowsReceivedDate', 'allowsStartDate', 'allowsDueDate', 'allowsEndDate');
-var i: Integer;
-var Profile: TWLRows;
+var i: Integer; Profile: TWLRows; Site, Setting: TJSONData; Raw: string;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
   Result.LinkedCard := BoardSettingFlag(Db, BoardId, 'allowsLinkedCardOnMinicard', True);
   Result.Menu := BoardSettingFlag(Db, BoardId, 'allowsMinicardMenu', True);
   Result.Collapse := BoardSettingFlag(Db, BoardId, 'allowsMinicardCollapse', True);
+  Raw := SharedFirstDocument(Db, 'settings');
+  if Raw <> '' then
+  begin
+    Site := GetJSON(Raw);
+    try
+      Setting := Site.FindPath('cardFieldStates.minicardMenu');
+      if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Menu := False;
+      Setting := Site.FindPath('cardFieldStates.collapse');
+      if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Collapse := False;
+    finally
+      Site.Free;
+    end;
+  end;
   Result.Cover := BoardSettingFlag(Db, BoardId, 'allowsCoverAttachmentOnMinicard', True);
   Result.LabelsAbove := BoardSettingFlag(Db, BoardId, 'labelsAboveTitleOnMinicard', False);
   Result.LabelText := BoardSettingFlag(Db, BoardId, 'showLabelText', True);
