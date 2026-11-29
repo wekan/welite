@@ -2009,6 +2009,10 @@ def http_checks(server, tmp, backend):
         # the board's Card Settings show them.
         mini = lambda who=owner: request('GET', route, cookie=who)[2]
         assert b'minicard-comments' not in mini() and b'js-toggle-card-complete' not in mini(), 'off by default'
+        assert b'minicard-swimlane-name' not in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSwimlaneNameOnMinicard': True}}])[0] == 200
+        assert b'minicard-swimlane-name' in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSwimlaneNameOnMinicard': False}}])[0] == 200
         assert b'check-list-sort' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardSortingByNumberOnMinicard': True}}])[0] == 200
         assert b'check-list-sort' in mini()

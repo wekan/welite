@@ -798,6 +798,7 @@ begin
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';
+    'swimlaneName': Result := 'swimlaneName';
     'cardSortingByNumber': Result := 'cardSortingByNumber';
     'location': Result := 'location';
     'activities': Result := 'activities';
