@@ -937,11 +937,20 @@ def run(request,database,administrator,member,base):
                 + png_chunk(b'IDAT', zlib.compress(bytes((0, 255, 0, 0, 96))))
                 + png_chunk(b'IEND', b''))
     icon = struct.pack('<HHHBBBBHHII', 0, 1, 1, 1, 1, 0, 0, 1, 32, len(icon_png), 22) + icon_png
+    def bitmap_icon(bits, bitmap, mask):
+        dib = struct.pack('<IiiHHIIiiII', 40, 1, 2, 1, bits, 0, 0, 0, 0, 0, 0)
+        entry = dib + bitmap + mask
+        return struct.pack('<HHHBBBBHHII', 0, 1, 1, 1, 1, 0, 0, 1, bits, len(entry), 22) + entry
+
+    icon_bgra = bitmap_icon(32, bytes((0, 0, 255, 96)), bytes(4))
+    icon_masked = bitmap_icon(24, bytes((0, 0, 255, 0)), bytes((128, 0, 0, 0)))
+    icon_opaque = bitmap_icon(32, bytes((0, 0, 255, 0)), bytes(4))
+    icon_no_mask = bitmap_icon(24, bytes((0, 0, 255, 0)), b'')
     opaque_rgb_samples = (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565,
                           bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4, webp)
     exact_samples = opaque_rgb_samples + (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle,
                                           tga_gray_alpha, tga_gray_alpha_rle, tga_555a_rle,
-                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi, icon)
+                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi, icon, icon_bgra, icon_masked, icon_opaque)
     digest = hashlib.sha256(identity.encode()).hexdigest()
     segments = [digest[i:i+8] for i in range(0, len(digest), 8)]
     stored = Path(database).parent.parent.joinpath('attachme', *segments[:-1], segments[-1] + '.bin')
@@ -984,6 +993,10 @@ def run(request,database,administrator,member,base):
             ('image/webp', webp[:-1], 0),
             ('image/vnd.microsoft.icon', icon, 1),
             ('image/x-icon', icon[:-1], 0),
+            ('image/x-icon', icon_bgra, 1),
+            ('image/x-icon', icon_masked, 1),
+            ('image/x-icon', icon_opaque, 1),
+            ('image/x-icon', icon_no_mask, 0),
             ('image/qoi', qoi, 1),
             ('image/x-qoi', qoi_mixed, 1),
             ('image/qoi', qoi[:-1], 0),
@@ -1055,6 +1068,12 @@ def run(request,database,administrator,member,base):
                             expected = (255, 132, 0)
                             scale = 257 if depth == 16 else 1
                             assert transparent == struct.pack('>HHH', *(value * scale for value in expected))
+                        elif contents in (icon_masked, icon_opaque):
+                            alpha = 0 if contents == icon_masked else 255
+                            expected = {2: (255, 0, 0), 6: (255, 0, 0, alpha)}[color_type]
+                            if color_type == 2 and alpha == 0:
+                                scale = 257 if depth == 16 else 1
+                                assert transparent == struct.pack('>HHH', 255 * scale, 0, 0)
                         else:
                             assert color_type == 6
                             expected = (255, 132, 0, 0) if contents == tga_555a_rle else (255, 0, 0, 96)

@@ -1367,7 +1367,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and other supported formats. The original file remains downloadable.
   ICO attachments with embedded PNG images also render in HTTP thumbnails
   and Excel previews. The decoder selects the largest matching PNG entry
-  and checks its bounds within the icon file.
+  and checks its bounds within the icon file. Bitmap-backed ICO entries
+  also render, with embedded alpha or the legacy transparency mask.
   Preview format detection accepts mixed-case MIME types and parameters.
 
 - Export one card to Excel from Card Actions with selectable fields. The

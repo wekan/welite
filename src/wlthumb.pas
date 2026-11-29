@@ -583,9 +583,15 @@ begin
   until Kind = 'IEND';
 end;
 
-function ReadIconPNG(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage): Boolean;
+function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
+  IconWidth: Integer = 0; IconHeight: Integer = 0): Boolean; forward;
+
+function ReadIcon(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage;
+  out Pixels: TBytes): Boolean;
 var Header: array[0..5] of Byte; Entry: array[0..15] of Byte;
-  Count, I, W, H, Area, BestArea: Integer;
+  Count, I, W, H, Area, BestArea, BestW, BestH: Integer;
+  IsPNG, BestPNG: Boolean;
+  FirstWord: Cardinal;
   Offset, Length, BestOffset, BestLength: Cardinal;
   PNG: TMemoryStream; Reader: TFPReaderPNG;
   function Entry32(Index: Integer): Cardinal;
@@ -602,6 +608,9 @@ begin
   BestArea := 0;
   BestOffset := 0;
   BestLength := 0;
+  BestW := 0;
+  BestH := 0;
+  BestPNG := False;
   for I := 0 to Count - 1 do
   begin
     Input.Position := SizeOf(Header) + I * SizeOf(Entry);
@@ -615,9 +624,19 @@ begin
     if (Length < 33) or (Offset < SizeOf(Header) + Count * SizeOf(Entry)) or
       (Int64(Offset) + Length > Input.Size) then Continue;
     Input.Position := Offset;
-    if (ReadBE32(Input) <> $89504E47) or (ReadBE32(Input) <> $0D0A1A0A) then Continue;
-    if (ReadBE32(Input) <> 13) or (ReadBE32(Input) <> $49484452) then Continue;
-    if (ReadBE32(Input) <> Cardinal(W)) or (ReadBE32(Input) <> Cardinal(H)) then Continue;
+    FirstWord := ReadBE32(Input);
+    IsPNG := FirstWord = $89504E47;
+    if IsPNG then
+    begin
+      if (ReadBE32(Input) <> $0D0A1A0A) or (ReadBE32(Input) <> 13) or
+        (ReadBE32(Input) <> $49484452) then Continue;
+      if (ReadBE32(Input) <> Cardinal(W)) or (ReadBE32(Input) <> Cardinal(H)) then Continue;
+    end
+    else if (FirstWord <> $0C000000) and (FirstWord <> $28000000) and
+      (FirstWord <> $6C000000) and (FirstWord <> $7C000000) then Continue;
+    BestW := W;
+    BestH := H;
+    BestPNG := IsPNG;
     BestArea := Area;
     BestOffset := Offset;
     BestLength := Length;
@@ -629,6 +648,7 @@ begin
     Input.Position := BestOffset;
     PNG.CopyFrom(Input, BestLength);
     PNG.Position := 0;
+    if not BestPNG then Exit(ReadBMP(PNG, Size, Pixels, BestW, BestH));
     Size := PNGSize(PNG);
     if not ValidSize(Size) then Exit;
     PNG.Position := 0;
@@ -644,7 +664,8 @@ end;
 
 
 // Windows bitmap with a CORE, INFO, V4 or V5 header.
-function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
+  IconWidth: Integer; IconHeight: Integer): Boolean;
 var Header: array[0..53] of Byte; Width, Height: LongInt;
   Row: TBytes; Palette: array[0..1023] of Byte;
   Bits, PixelBytes, Stride, X, Y, DestY, Source, Dest, Index: Integer;
@@ -653,7 +674,8 @@ var Header: array[0..53] of Byte; Width, Height: LongInt;
   Masks, ChannelMax: array[0..3] of Cardinal;
   Shifts: array[0..3] of Integer;
   Channel, ChannelCount, DibSize, HeaderEnd, MaskLength, PaletteStride: Integer;
-  BottomUp: Boolean; Color: Word;
+  BottomUp, Icon, HasAlpha: Boolean; Color: Word;
+  FileHeaderSize, MaskStride: Integer;
   function LE32(const Data: array of Byte; Offset: Integer): Cardinal;
   begin
     Result := Cardinal(Data[Offset]) or (Cardinal(Data[Offset+1]) shl 8) or
@@ -724,11 +746,21 @@ var Header: array[0..53] of Byte; Width, Height: LongInt;
 
 begin
   Result := False;
-  Stream.ReadBuffer(Header, 18);
-  if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) then Exit;
+  Icon := IconWidth <> 0;
+  FileHeaderSize := 14;
+  if Icon then
+  begin
+    FileHeaderSize := 0;
+    Stream.ReadBuffer(Header[14], 4);
+  end
+  else
+  begin
+    Stream.ReadBuffer(Header, 18);
+    if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) then Exit;
+  end;
   if not (LE32(Header, 14) in [12, 40, 108, 124]) then Exit;
   DibSize := LE32(Header, 14);
-  HeaderEnd := 14 + DibSize;
+  HeaderEnd := FileHeaderSize + DibSize;
   PaletteCount := 0;
   Compression := 0;
   if DibSize = 12 then
@@ -761,7 +793,20 @@ begin
     PaletteCount := LE32(Header, 46);
   end;
   PixelBytes := Bits div 8;
-  PixelOffset := LE32(Header, 10);
+  if Icon then
+  begin
+    if (Width <> IconWidth) or (Height <> IconHeight * 2) or (Compression in [1, 2]) then Exit;
+    Height := IconHeight;
+    PixelOffset := HeaderEnd;
+    if (Compression = 3) and (DibSize = 40) then Inc(PixelOffset, 12);
+    if Bits <= 8 then
+    begin
+      if PaletteCount = 0 then PaletteCount := 1 shl Bits;
+      if PaletteCount > 1 shl Bits then Exit;
+      Inc(PixelOffset, PaletteCount * PaletteStride);
+    end;
+  end
+  else PixelOffset := LE32(Header, 10);
   if (PixelOffset < HeaderEnd) or (PixelOffset > Stream.Size) then Exit;
   ChannelCount := 3;
   if Bits <= 8 then
@@ -775,7 +820,7 @@ begin
   begin
     MaskLength := 12;
     if DibSize > 40 then MaskLength := 16;
-    if PixelOffset < SizeOf(Header) + MaskLength then Exit;
+    if PixelOffset < FileHeaderSize + 40 + MaskLength then Exit;
     Stream.ReadBuffer(MaskBytes, MaskLength);
     if (DibSize > 40) and (LE32(MaskBytes, 12) <> 0) then ChannelCount := 4;
     UsedBits := 0;
@@ -805,6 +850,7 @@ begin
   Size := Point(Width, Height);
   SetLength(Pixels, Width * Height * 4);
   if Compression in [1, 2] then Exit(ReadRLE);
+  HasAlpha := False;
   SetLength(Row, Stride);
   for Y := 0 to Height - 1 do
   begin
@@ -842,7 +888,26 @@ begin
         Pixels[Dest + 1] := Row[Source + 1];
         Pixels[Dest + 2] := Row[Source];
       end;
-      if ChannelCount = 3 then Pixels[Dest + 3] := 255;
+      if ChannelCount = 3 then
+        if Icon and (Bits = 32) and (Compression = 0) then Pixels[Dest + 3] := Row[Source + 3]
+        else Pixels[Dest + 3] := 255;
+      if Icon and (((Bits = 32) and (Compression = 0)) or (ChannelCount = 4)) and
+        (Pixels[Dest + 3] <> 0) then HasAlpha := True;
+    end;
+  end;
+  // Legacy icons use the trailing, bottom-up 1-bit AND mask when the
+  // bitmap supplies no usable alpha channel.
+  if Icon and not HasAlpha then
+  begin
+    MaskStride := ((Width + 31) div 32) * 4;
+    if Int64(MaskStride) * Height > Stream.Size - Stream.Position then Exit;
+    SetLength(Row, MaskStride);
+    for Y := Height - 1 downto 0 do
+    begin
+      Stream.ReadBuffer(Row[0], MaskStride);
+      for X := 0 to Width - 1 do
+        if (Row[X div 8] and ($80 shr (X and 7))) <> 0 then Pixels[(Y * Width + X) * 4 + 3] := 0
+        else Pixels[(Y * Width + X) * 4 + 3] := 255;
     end;
   end;
   Result := True;
@@ -890,7 +955,7 @@ begin
       end
       else if IsIcon(MediaType) then
       begin
-        if not ReadIconPNG(Input, Size, Source) then Exit;
+        if not ReadIcon(Input, Size, Source, Pixels) then Exit;
       end
       else if IsQOI(MediaType) then
       begin
