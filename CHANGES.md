@@ -1338,10 +1338,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   access checks by full title. Alongside the board and card Excel and
   CSV/TSV specs, 17 export cases pass in both WeLite and Weddy.
 
-- Excel card layouts embed uncompressed 24- and 32-bit BMP attachments
+- Excel card layouts embed uncompressed 16-, 24- and 32-bit BMP attachments
   as PNG previews, including the `image/x-ms-bmp` MIME type. The reserved
-  byte in 32-bit BI_RGB images does not affect opacity. They also support Netpbm bitmap,
-  graymap and pixmap attachments, subject to the thumbnail limits. HTTP
+  bits in 16- and 32-bit BI_RGB images do not affect opacity. Excel layouts
+  also support Netpbm bitmap, graymap and pixmap attachments within the
+  thumbnail limits. HTTP
   tests cover text and binary encodings for all three formats, plus
   oversized dimensions and an invalid sample range. Uncompressed and run-length encoded
   15-, 16-, 24- and 32-bit truecolor TGA attachments render as PNG,

@@ -11,7 +11,7 @@ function SendAttachmentThumbnail(Response: TResponse; const Path, MimeType: stri
 
 implementation
 
-uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadBMP, FPReadPNM, FPWritePNG, Dynlibs, CTypes;
+uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;
@@ -250,6 +250,12 @@ begin
   Result := (MimeType = 'image/x-tga') or (MimeType = 'image/x-targa');
 end;
 
+function Expand5(Value: Word): Byte;
+  begin
+    Value:=Value and 31;
+    Result:=(Value shl 3) or (Value shr 2);
+  end;
+
 function ReadTarga(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
 var Header: array[0..17] of Byte; Sample: array[0..3] of Byte;
   Palette: TBytes; SampleIndex: array[0..1] of Byte;
@@ -258,11 +264,6 @@ var Header: array[0..17] of Byte; Sample: array[0..3] of Byte;
   RepeatPixel, Grayscale, Compressed, Indexed: Boolean;
   PackedColor: Word;
 
-  function Expand5(Value: Word): Byte;
-  begin
-    Value:=Value and 31;
-    Result:=(Value shl 3) or (Value shr 2);
-  end;
 
 begin
   Result := False;
@@ -484,28 +485,61 @@ begin
   until Kind = 'IEND';
 end;
 
-// Uncompressed 24- or 32-bit Windows bitmap with a BITMAPINFOHEADER.
-function BMPSize(Stream: TStream): TPoint;
-var Header: array[0..53] of Byte; Width, Height: LongInt; PixelBytes: Integer; Stride: Int64;
+// Uncompressed Windows bitmap with a BITMAPINFOHEADER.
+function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+var Header: array[0..53] of Byte; Width, Height: LongInt;
+  Row: TBytes; PixelBytes, Stride, X, Y, DestY, Source, Dest: Integer;
+  BottomUp: Boolean; Color: Word;
   function LE32(Offset: Integer): Cardinal;
   begin
     Result := Cardinal(Header[Offset]) or (Cardinal(Header[Offset+1]) shl 8) or
       (Cardinal(Header[Offset+2]) shl 16) or (Cardinal(Header[Offset+3]) shl 24);
   end;
 begin
-  Result := Point(0, 0);
+  Result := False;
   Stream.ReadBuffer(Header, SizeOf(Header));
   if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) or (LE32(10) <> SizeOf(Header)) or (LE32(14) <> 40) or
     (Header[26] <> 1) or (Header[27] <> 0) or (Header[29] <> 0) or
-    not (Header[28] in [24, 32]) or (LE32(30) <> 0) then Exit;
+    not (Header[28] in [16, 24, 32]) or (LE32(30) <> 0) then Exit;
   PixelBytes := Header[28] div 8;
   Width := LongInt(LE32(18));
   Height := LongInt(LE32(22));
   if (Width <= 0) or (Height = 0) or (Height = Low(LongInt)) then Exit;
+  BottomUp := Height > 0;
   Height := Abs(Height);
   if not ValidSize(Point(Width, Height)) then Exit;
-  Stride := (Int64(Width) * PixelBytes + 3) and not Int64(3);
-  if Stride * Height <= Stream.Size - SizeOf(Header) then Result := Point(Width, Height);
+  Stride := (Width * PixelBytes + 3) and not 3;
+  if Int64(Stride) * Height > Stream.Size - SizeOf(Header) then Exit;
+  Size := Point(Width, Height);
+  SetLength(Pixels, Width * Height * 4);
+  SetLength(Row, Stride);
+  for Y := 0 to Height - 1 do
+  begin
+    Stream.ReadBuffer(Row[0], Stride);
+    DestY := Y;
+    if BottomUp then DestY := Height - 1 - Y;
+    for X := 0 to Width - 1 do
+    begin
+      Source := X * PixelBytes;
+      Dest := (DestY * Width + X) * 4;
+      if PixelBytes = 2 then
+      begin
+        Color := Row[Source] or (Word(Row[Source + 1]) shl 8);
+        Pixels[Dest] := Expand5(Color shr 10);
+        Pixels[Dest + 1] := Expand5(Color shr 5);
+        Pixels[Dest + 2] := Expand5(Color);
+      end
+      else
+      begin
+        Pixels[Dest] := Row[Source + 2];
+        Pixels[Dest + 1] := Row[Source + 1];
+        Pixels[Dest + 2] := Row[Source];
+      end;
+      // BI_RGB reserves any extra bits and all pixels are opaque.
+      Pixels[Dest + 3] := 255;
+    end;
+  end;
+  Result := True;
 end;
 
 function RenderAttachmentThumbnail(Output: TStream; const Path, MimeType: string;
@@ -544,6 +578,10 @@ begin
       begin
         if not ReadWebP(Codec, Input, Size, Pixels) then Exit;
       end
+      else if Bitmap then
+      begin
+        if not ReadBMP(Input, Size, Pixels) then Exit;
+      end
       else if IsTarga(MediaType) then
       begin
         if not ReadTarga(Input, Size, Pixels) then Exit;
@@ -562,11 +600,6 @@ begin
         begin
           Size := PNGSize(Input);
           Reader := TFPReaderPNG.Create;
-        end
-        else if Bitmap then
-        begin
-          Size := BMPSize(Input);
-          Reader := TFPReaderBMP.Create;
         end
         else
         begin
@@ -605,8 +638,6 @@ begin
             Color.Blue := Pixels[Offset + 2] * 257;
             Color.Alpha := Pixels[Offset + 3] * 257;
           end;
-          // BI_RGB reserves the fourth byte, so it cannot make pixels transparent.
-          if Bitmap then Color.Alpha := AlphaOpaque;
           Preview.Colors[X, Y] := Color;
         end;
       if PreferWebP and WriteWebP(Codec, Preview, Output) then OutputType := 'image/webp'
