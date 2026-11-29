@@ -8794,7 +8794,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
   function ImportSnapshot(Source:TJSONObject; const Path:string):TJSONObject;
   var Items,SourceLists:TJSONData; RowsForList:TWLRows; Entry,NewEntry,SourceList:TJSONObject;
     Cards:TJSONArray; CardId,ListId,TargetCard,TargetList,Title,Field,ListScope,IdLookup,ListLookup,ListGuard:string;
-    Stamp:TDateTime; Estimate:TJSONData; J,K,Missing:Integer; Total:Double;
+    Stamp:TDateTime; Estimate:TJSONData; J,K,N,NameCount,Missing:Integer; Total:Double;
   begin
     Items:=Source.Find('at');
     if Items is TJSONObject then Items:=TJSONObject(Items).Find('$date');
@@ -8837,6 +8837,11 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
                 Title:=Trim(SourceList.Get('title',''));
                 if Title<>'' then
                 begin
+                  NameCount:=0;
+                  for N:=0 to SourceLists.Count-1 do
+                    if (SourceLists.Items[N] is TJSONObject) and
+                      (Trim(TJSONObject(SourceLists.Items[N]).Get('title',''))=Title) then Inc(NameCount);
+                  if NameCount<>1 then Break;
                   ListLookup:=ListScope+' AND trim(title)='+QuotedStr(Title);
                   RowsForList:=Db.Query('SELECT id'+ListLookup+' LIMIT 2');
                 end;

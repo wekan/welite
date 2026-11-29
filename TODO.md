@@ -264,9 +264,7 @@ Next, after this goal:
   them, and restore-wip-limit once the WIP limit methods and the Archive's
   restore at a hard limit were in).
   Inactivity archive settings pass the shared browser audit on WeLite.
-  By what they wait for: Scrum
-  (ambiguous source list titles in Scrum snapshot transfer),
-  remaining field-group parity for JSON and ZIP payloads, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
+  By what they wait for: remaining field-group parity for JSON and ZIP payloads, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
   WebP, Netpbm, uncompressed 24-bit TGA and Linux TIFF decoder support,
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.

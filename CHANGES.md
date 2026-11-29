@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Match Scrum snapshot lists by ID or by a title that is unique in both
+  the source and destination.
 - Report missing snapshot cards separately from cards whose lists cannot
   be matched in Scrum transfers.
 - Undo and redo a Scrum transfer that changes only one existing card.
