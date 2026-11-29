@@ -3275,6 +3275,9 @@ begin
     IfThen((S.UserId <> '') and BoardCanAdmin(Db, S.UserId, BoardId), '<li><a class="js-open-board-wip-limit-groups" href="#">' +
       E(Words.Text('wip-limit-groups', 'WIP Limit Groups')) + '</a></li>', '') +
     AutoArchiveForm +
+    IfThen(BoardCanAdmin(Db, S.UserId, BoardId),
+      '<li><a class="js-open-board-swimlane-settings" href="#">' + E(Words.Text('swimlane', 'Swimlane')) +
+      '</a></li><li><a class="js-open-board-list-settings" href="#">' + E(Words.Text('list', 'List')) + '</a></li>', '') +
     // Board Settings / Card (sidebar.jade boardMenuPopup), for a member.
     IfThen(S.UserId <> '', '<li><a class="js-open-board-card-settings" href="#" title="' + HtmlAttr(Words.Text('card-settings', 'Card Settings')) +
       '"><i class="fa fa-id-card-o"></i> ' + E(Words.Text('card-settings', 'Card Settings')) + '</a></li>', '') +
@@ -3296,6 +3299,8 @@ begin
       E(Words.Text('import', 'Import')) + '</a></li>', '') +
     '</ul></div></template>' + IfThen(CanExport, BoardExportPopup(Words, BoardId), '') +
     IfThen(CanImport, BoardZipImportPopup(Words, BoardId), '') +
+    IfThen(BoardCanAdmin(Db, S.UserId, BoardId), ContainerSettingsPopup(Db, Words, BoardId, 'swimlane') +
+      ContainerSettingsPopup(Db, Words, BoardId, 'list'), '') +
     IfThen(S.UserId <> '', BoardDateSettingsPopup(Db, Words, S.UserId, BoardId) +
       CardSettingsPopup(Db, Words, S.UserId, BoardId, BoardOwnAdmin(Db, S.UserId, BoardId),
         ProfileField(Db, S.UserId, 'showDesktopDragHandles') = '1'), '');
@@ -8376,7 +8381,7 @@ begin
 end;
 
 function CardSettingsMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
-var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit: string; i: Integer; V: TJSONData;
+var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field: string; Fields: TStringArray; i: Integer; V: TJSONData;
   R: TWLRows; Refused: Boolean;
 begin
   Error := 'Match failed';
@@ -8509,6 +8514,38 @@ begin
       'json(COALESCE(json_extract(' + Profile + ',''$.collapsedCardSections''),''{}''))),' + QuotedStr(Path) + ',json(COALESCE(json_extract(' +
       Profile + ',' + QuotedStr(Path) + '),''{}''))),' + QuotedStr(Path + '."' + Args.Strings[1] + '"') + ',json(''' +
       IfThen((Args.Items[2].JSONType = jtBoolean) and Args.Booleans[2], 'true', 'false') + ''')) WHERE id=' + QuotedStr(UserId) + ';') then
+    begin Error := 'Could not save'; Exit(500); end;
+  end
+  else if Name = 'setBoardSettingsColumn' then
+  begin
+    if (Args.Count <> 4) or (Args.Items[0].JSONType <> jtString) or (Args.Items[1].JSONType <> jtString) or
+      (Args.Items[2].JSONType <> jtString) or (Args.Items[3].JSONType <> jtBoolean) then Exit;
+    BoardId := Args.Strings[0];
+    if not (BoardOwnAdmin(T.Db, UserId, BoardId) or IsSiteAdmin(T.Db, UserId)) or
+      (Length(T.Db.Query('SELECT 1 FROM boards WHERE id=' + QuotedStr(BoardId) + ';')) <> 1) then
+    begin Error := 'not-authorized'; Exit(403); end;
+    Fields := nil;
+    case Args.Strings[2] of
+      'draggable':
+        case Args.Strings[1] of
+          'swimlane': Fields := TStringArray.Create('allowsSwimlaneDragging');
+          'list': Fields := TStringArray.Create('allowsListDragging');
+          'card': Fields := TStringArray.Create('allowsCardDragging', 'allowsChecklistDragging',
+            'allowsChecklistItemDragging', 'allowsSubtaskDragging');
+        end;
+      'settings':
+        case Args.Strings[1] of
+          'swimlane': Fields := TStringArray.Create('swimlaneHeightResizeLocked');
+          'list': Fields := TStringArray.Create('listWidthResizeLocked', 'sameWidthForAllLists');
+        end;
+    end;
+    if Length(Fields) = 0 then begin Error := 'invalid-setting'; Exit(400); end;
+    Sql := 'json_set(CASE WHEN json_valid(settings_json) THEN settings_json ELSE ''{}'' END';
+    for Field in Fields do
+      Sql := Sql + ',' + QuotedStr('$.' + Field) + ',json(''' + IfThen(Args.Booleans[3], 'true', 'false') + ''')';
+    if not T.Db.Exec('UPDATE boards SET settings_json=' + Sql + '),modifiedAt=' +
+      QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"', LocalTimeToUniversal(Now))) +
+      ' WHERE id=' + QuotedStr(BoardId) + ';') then
     begin Error := 'Could not save'; Exit(500); end;
   end
   else if Name = 'setBoardDragging' then
@@ -10950,7 +10987,7 @@ begin
   end;
   // Board Settings / Card's writes (wlcardst).
   if (Name = '/boards/update') or (Name = 'setShowLabelTextOverride') or (Name = 'setBoardDragging') or
-    (Name = 'setCollapsedCardSection') or (Name = '/customFields/update') or (Name = 'setCustomFieldOrder') then
+    (Name = 'setBoardSettingsColumn') or (Name = 'setCollapsedCardSection') or (Name = '/customFields/update') or (Name = 'setCustomFieldOrder') then
   begin
     Args := nil;
     try
@@ -10974,7 +11011,7 @@ begin
     begin
       // The board's pages draw again, the writer's too: its cards change.
       if (Name = '/boards/update') or (Name = '/customFields/update') or (Name = 'setBoardDragging') or
-        (Name = 'setCustomFieldOrder') then AnnounceToAll;
+        (Name = 'setCustomFieldOrder') or (Name = 'setBoardSettingsColumn') then AnnounceToAll;
       SendJsonAnswer(Response, 200, '{"result":1}');
     end;
     Exit;

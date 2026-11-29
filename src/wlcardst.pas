@@ -44,6 +44,7 @@ function MinicardPieceOrder(Db: TWLDb; const BoardId: string): TStringArray;
 function CardDateOrder(Db: TWLDb; const BoardId: string; const Side: string = 'card'): TStringArray;
 // The pop-over's template for the board, as the user sees it: Admin writes
 // (a board admin), Handles the user's drag handles.
+function ContainerSettingsPopup(Db: TWLDb; Words: TWLTranslator; const BoardId, Section: string): string;
 function CardSettingsPopup(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId: string; Admin, Handles: Boolean): string;
 // A /boards/update $set that is Card Settings' own, as it is to be written,
 // in Clean (the caller frees it); False for anything else.
@@ -397,7 +398,7 @@ begin
       IfThen(Writable, 'js-card-settings-section-shown', 'is-disabled') + IfThen(Shown, ' is-checked', '') + '" href="#" role="checkbox" ' +
       'aria-checked="' + IfThen(Shown, 'true', 'false') + '" aria-label="' + E(Title) + '">' + Box(Shown) + '</a></span>' + Handle +
       '<span class="card-settings-inline-section-count">' + IntToStr(CheckedCount) + '/' + IntToStr(LineCount) + '</span>' +
-      IfThen(Writable and ((Id = 'card') or (Id = 'subtasks')), Burger, '') + '</div>';
+      IfThen((Id = 'card') or (Writable and (Id = 'subtasks')), Burger, '') + '</div>';
   Result := Result + Head;
   if not HasFlag and (Lines <> '') then Result := Result + '<div class="card-settings-inline-items">' + Lines + '</div>';
   if Id = 'customFields' then
@@ -469,6 +470,52 @@ begin
     Result := Result + '<option value="' + E(Lists[i][0]) + '"' + IfThen(Lists[i][0] = List, ' selected', '') + '>' + E(Lists[i][1]) + '</option>';
   Result := Result + '<option value="null"' + IfThen((List = '') or (List = 'null'), ' selected', '') + '>' + E(T('custom-field-dropdown-none')) +
     '</option></select></label>';
+end;
+
+function ColumnActions(Words: TWLTranslator; const Section, Column: string): string;
+begin
+  Result := '<div class="board-settings-column-actions" data-section="' + Section + '" data-column="' + Column + '">' +
+    '<button class="js-set-settings-column" type="button" data-enabled="true">' + E(Words.Text('select-all', 'Select all')) +
+    '</button><button class="js-set-settings-column" type="button" data-enabled="false">' +
+    E(Words.Text('unselect-all', 'Unselect all')) + '</button></div>';
+end;
+
+function ContainerSettingsPopup(Db: TWLDb; Words: TWLTranslator; const BoardId, Section: string): string;
+var Rows: TWLRows; B: TJSONData; Title, DragField, Popup, BoardAttr: string;
+  function Setting(const Field, Key: string): string;
+  var On_: Boolean;
+  begin
+    On_ := Flag(TJSONObject(B), Field, False);
+    Result := '<div class="check-div"><a class="flex js-board-settings-flag' + IfThen(On_, ' is-checked', '') +
+      '" href="#" data-field="' + Field + '"><i class="fa ' + IfThen(On_, 'fa-check', 'fa-square-o') +
+      '"></i><span>' + E(Words.Text(Key, Key)) + '</span></a></div>';
+  end;
+begin
+  Result := '';
+  Rows := Db.Query('SELECT COALESCE(settings_json,''{}'') FROM boards WHERE id=' + QuotedStr(BoardId) + ';');
+  if Length(Rows) <> 1 then Exit;
+  B := GetJSON(Rows[0][0]);
+  try
+    if not (B is TJSONObject) then Exit;
+    Title := E(Words.Text(Section, Section));
+    BoardAttr := ' data-board="' + E(BoardId) + '"';
+    if Section = 'swimlane' then
+    begin Popup := 'boardSwimlaneSettingsPopup'; DragField := 'allowsSwimlaneDragging'; end
+    else begin Popup := 'boardListSettingsPopup'; DragField := 'allowsListDragging'; end;
+    Result := '<template class="js-pop-over-template" data-pop="board-' + Section + '-settings" data-popup="' +
+      Popup + '" data-title="' + Title + '"><div class="header"><span class="header-title">' + Title +
+      '</span><a class="close-btn js-close-pop-over" href="#" aria-label="' + E(Words.Text('close', 'Close')) +
+      '">&times;</a></div><div class="content"><table class="board-drag-settings"' + BoardAttr +
+      '><thead><tr><th>' + E(Words.Text('name', 'Name')) + '</th><th>' + E(Words.Text('draggable', 'Draggable')) +
+      ColumnActions(Words, Section, 'draggable') + '</th></tr></thead><tbody><tr><td>' + Title +
+      '</td><td><input class="js-board-drag-setting" type="checkbox" data-kind="' + Section + '" aria-label="' + Title + '"' +
+      IfThen(Flag(TJSONObject(B), DragField, True), ' checked', '') + '></td></tr></tbody></table>' +
+      '<form class="board-' + Section + '-settings"' + BoardAttr + '>' + ColumnActions(Words, Section, 'settings');
+    if Section = 'swimlane' then Result := Result + Setting('swimlaneHeightResizeLocked', 'lock-swimlane-height-resize')
+    else Result := Result + Setting('listWidthResizeLocked', 'lock-list-width-resize') +
+      Setting('sameWidthForAllLists', 'same-width-for-all-lists');
+    Result := Result + '</form></div></template>';
+  finally B.Free; end;
 end;
 
 function CardSettingsPopup(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId: string; Admin, Handles: Boolean): string;
@@ -637,25 +684,29 @@ begin
     // What the hamburgers open (WeKan's cardSettingsInlinePanel), made under
     // the section's line when opened: Card's Ask for move reason, Subtasks'
     // Subtasks Settings - a board admin's.
-    Panels := '';
+    Panels := '<template class="js-card-settings-panel-tpl" data-panel="section-card"><div class="card-settings-section-menu">';
     if Admin then
     begin
       On_ := Flag(B, 'askForMoveReason', False);
-      Panels := '<template class="js-card-settings-panel-tpl" data-panel="section-card"><div class="card-settings-section-menu">' +
+      Panels := Panels +
         '<div class="check-div card-settings-board-option card-settings-ask-move-reason"><a class="flex card-ask-move-reason js-ask-move-reason" ' +
         'href="#" role="checkbox" aria-checked="' + IfThen(On_, 'true', 'false') + '">' + Box(On_) + '<span>' + E(T('ask-move-reason')) +
-        '</span></a></div>' +
-        // WeKan's boardDragSettings of the Card section (models/lib/boardDragging.js):
-        // whether each kind may be dragged on this board, on until turned off.
-        '<table class="board-drag-settings" data-board="' + E(BoardId) + '"><thead><tr><th>' + E(T('name')) + '</th><th>' +
-        E(T('draggable')) + '</th></tr></thead><tbody>';
-      for Lb := 0 to High(DRAG_KINDS) do
-      begin
-        On_ := Flag(B, DRAG_KINDS[Lb][1], True);
-        Panels := Panels + '<tr><td>' + E(T(DRAG_KINDS[Lb][2])) + '</td><td><input class="js-board-drag-setting" type="checkbox" data-kind="' +
-          DRAG_KINDS[Lb][0] + '"' + IfThen(On_, ' checked', '') + ' aria-label="' + E(T(DRAG_KINDS[Lb][2])) + '"></td></tr>';
-      end;
-      Panels := Panels + '</tbody></table></div></template>';
+        '</span></a></div>';
+    end;
+    Panels := Panels +
+      // WeKan's boardDragSettings of the Card section (models/lib/boardDragging.js):
+      // whether each kind may be dragged on this board, on until turned off.
+      '<table class="board-drag-settings" data-board="' + E(BoardId) + '"><thead><tr><th>' + E(T('name')) + '</th><th>' +
+      E(T('draggable')) + IfThen(Admin, ColumnActions(Words, 'card', 'draggable'), '') + '</th></tr></thead><tbody>';
+    for Lb := 0 to High(DRAG_KINDS) do
+    begin
+      On_ := Flag(B, DRAG_KINDS[Lb][1], True);
+      Panels := Panels + '<tr><td>' + E(T(DRAG_KINDS[Lb][2])) + '</td><td><input type="checkbox"' +
+        IfThen(Admin, ' class="js-board-drag-setting" data-kind="' + DRAG_KINDS[Lb][0] + '"', ' disabled') + IfThen(On_, ' checked', '') + ' aria-label="' + E(T(DRAG_KINDS[Lb][2])) + '"></td></tr>';
+    end;
+    Panels := Panels + '</tbody></table></div></template>';
+    if Admin then
+    begin
       PR := Db.Query('SELECT COALESCE(presentParentTask,''no-parent'') FROM boards WHERE id=' + QuotedStr(BoardId) + ';');
       if Length(PR) = 1 then Parent := PR[0][0] else Parent := 'no-parent';
       Panels := Panels + '<template class="js-card-settings-panel-tpl" data-panel="section-subtasks"><div class="card-settings-section-menu">' +
@@ -870,6 +921,9 @@ begin
   BoardFields := TStringList.Create;
   BoardFields.Sorted := True;
   BoardFields.Duplicates := dupIgnore;
+  BoardFields.Add('swimlaneHeightResizeLocked');
+  BoardFields.Add('listWidthResizeLocked');
+  BoardFields.Add('sameWidthForAllLists');
   Rows := TJSONArray(Table.Find('rows'));
   for i := 0 to Rows.Count - 1 do
     for Side in ['card', 'minicard'] do

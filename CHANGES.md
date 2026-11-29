@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Add Select all and Unselect all to the Draggable columns for swimlanes,
+  lists and cards, and to the Settings columns for swimlanes and lists.
+  Board members can inspect the Card drag settings with read-only controls.
 - Refresh an open board when its label definitions or card labels change.
   The shared Chromium test verifies AND, OR and exclusion in the label filter.
 - Refresh the board after a card collection-method edit. The method also

@@ -656,5 +656,5 @@ weddy-specs/02-board-and-cards.e2e.js: minicards show the list title when the ca
 weddy-specs/02-board-and-cards.e2e.js: minicard checklist titles and due dates have separate visibility settings
 76-list-collapse-refresh.e2e.js: #6712 a collapsed list stays collapsed after a hard reload
 issue-calendar-filter.e2e.js
-board-settings-columns.e2e.js: Card settings are the opened card's Card Settings: Draggable in Card's hamburger, each section a line per row
+board-settings-columns.e2e.js
 card-write-activities.e2e.js
