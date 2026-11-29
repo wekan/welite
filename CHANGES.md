@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify watchers when the title of a board, list or swimlane changes.
+  Saving the existing title leaves the activity log and notifications alone.
 - Notify board watchers when someone creates a list or swimlane through
   HTML5 or REST. The new container, activity and notifications commit
   together. The shared Chromium test checks that the author gets no copy.

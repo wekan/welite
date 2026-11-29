@@ -1967,8 +1967,10 @@ begin
     BoardAdminPermission(Db,UserId,BoardId,Permission);
 end;
 
+function ContainerTitleActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Entity,Scope,Title,Stamp:string):string; forward;
+
 function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string):Integer;
-var Scope,Permission:string;
+var Scope,Permission,Stamp:string;
 begin
   Error:='';
   Scope:='id='+QuotedStr(BoardId);
@@ -1976,9 +1978,11 @@ begin
   begin Error:='Board not found';Exit(404);end;
   if not BoardAdminPermission(T.Db,UserId,BoardId,Permission) then begin Error:='Board administration required';Exit(403);end;
   if Pos(#0,Title)>0 then begin Error:='Invalid board title';Exit(400);end;
+  Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+
     ' THEN 1 ELSE json(''Board permission changed'') END; '+
-    'UPDATE boards SET title='+QuotedStr(Title)+', modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+'; '+
+    ContainerTitleActivitySql(T.Db,UserId,BoardId,BoardId,'board',Scope,Title,Stamp)+
+    'UPDATE boards SET title='+QuotedStr(Title)+', modifiedAt='+Stamp+' WHERE '+Scope+'; '+
     'SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM boards WHERE '+Scope+
     ' AND title='+QuotedStr(Title)+')=1 THEN 1 ELSE json(''Board rename failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not rename board';Exit(500);end;
@@ -14144,6 +14148,7 @@ begin
   if OldTitle = NewTitle then Exit(200);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE '+Scope+
     ' AND title='+QuotedStr(OldTitle)+') THEN 1 ELSE json(''Swimlane title changed'') END; '+
+    ContainerTitleActivitySql(T.Db,UserId,BoardId,LaneId,'swimlane',Scope,NewTitle,QuotedStr(NowIso))+
     'UPDATE swimlanes SET title='+QuotedStr(NewTitle)+' WHERE '+Scope+'; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); Error := 'Could not update swimlane title'; Exit(500); end;
   RecordContainerText(T.Db, UserId, BoardId, 'swimlane', LaneId, 'title', OldTitle, NewTitle);
@@ -14213,7 +14218,9 @@ begin
   Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
   try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM swimlanes WHERE '+Scope+
-    ')=1 THEN 1 ELSE json(''Swimlane scope changed'') END; UPDATE swimlanes SET title='+QuotedStr(Title)+
+    ')=1 THEN 1 ELSE json(''Swimlane scope changed'') END; '+
+    ContainerTitleActivitySql(T.Db,UserId,BoardId,LaneId,'swimlane',Scope,Title,QuotedStr(NowIso))+
+    'UPDATE swimlanes SET title='+QuotedStr(Title)+
     ' WHERE '+Scope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE '+Scope+
     ' AND title='+QuotedStr(Title)+') THEN 1 ELSE json(''Swimlane update failed'') END; COMMIT;';
   if not T.Db.Exec(Sql) then
@@ -14955,7 +14962,7 @@ procedure ApiListEdit(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
 var T:TWLTenant;UserId,BoardId,ListId,Scope,Sets,Permission,Value,Sql,OldTitle,NewTitle,OldColor,NewColor:string;
   Body,Reply,Before,After:TJSONObject;Field,Wip:TJSONData;Rows:TWLRows;Policy:TFieldPolicy;
-  Flag,i:Integer;Limit:Int64;OldLimit:Double;NumberFormat:TFormatSettings;Enabled,Soft,OldEnabled,OldSoft,HasWip:Boolean;Wide:UnicodeString;
+  Flag,i:Integer;Limit:Int64;OldLimit:Double;NumberFormat:TFormatSettings;Enabled,Soft,OldEnabled,OldSoft,HasWip,HasTitle:Boolean;Wide:UnicodeString;
   procedure SetColumn(const Column,Literal:string);
   begin
     if Sets<>'' then Sets:=Sets+',';
@@ -14972,7 +14979,7 @@ begin
   OldTitle:=Rows[0][0];NewTitle:=OldTitle;OldColor:=Rows[0][1];NewColor:=OldColor;
   NumberFormat:=DefaultFormatSettings;NumberFormat.DecimalSeparator:='.';NumberFormat.ThousandSeparator:=#0;
   OldLimit:=StrToFloatDef(Rows[0][2],1,NumberFormat);OldEnabled:=Rows[0][3]='1';OldSoft:=Rows[0][4]='1';
-  Body:=nil;Policy:=nil;Sets:='';Permission:='1';
+  Body:=nil;Policy:=nil;Sets:='';Permission:='1';HasTitle:=False;
   try
     try
       if Pos('application/json',LowerCase(aRequest.ContentType))=1 then Body:=ExactObject(aRequest.Content)
@@ -14993,7 +15000,7 @@ begin
           i:=1000;if Ord(Wide[i]) in [$D800..$DBFF] then Dec(i);
           Value:=UTF8Encode(Copy(Wide,1,i));
         end;
-        NewTitle:=Value;
+        NewTitle:=Value;HasTitle:=True;
         SetColumn('title',QuotedStr(NewTitle));
       end;
       Field:=Body.Find('color');
@@ -15037,7 +15044,10 @@ begin
     if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
     begin SendError(aResponse,403,'Board administration required');Exit;end;
     Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM lists WHERE '+
-      Scope+')=1 THEN 1 ELSE json(''List edit scope changed'') END; UPDATE lists SET '+Sets+' WHERE '+Scope+
+      Scope+')=1 THEN 1 ELSE json(''List edit scope changed'') END; ';
+    if HasTitle then
+      Sql:=Sql+ContainerTitleActivitySql(T.Db,UserId,BoardId,ListId,'list',Scope,NewTitle,QuotedStr(NowIso));
+    Sql:=Sql+'UPDATE lists SET '+Sets+' WHERE '+Scope+
       '; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM lists WHERE '+Scope+
       ')=1 THEN 1 ELSE json(''List edit scope changed'') END; COMMIT;';
     if not T.Db.Exec(Sql) then
@@ -15894,6 +15904,24 @@ begin
   Result:='INSERT INTO activities(id,activityType,userId,boardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
     QuotedStr(ActivityId)+','+QuotedStr(ActivityType)+','+QuotedStr(ActorId)+',boardId,'+ListSql+','+LaneSql+','+Stamp+','+Stamp+
     ',json_object(''title'',title) FROM '+TableName+' WHERE id='+QuotedStr(ContainerId)+' AND boardId='+QuotedStr(BoardId)+'; '+
+    NotificationsSql(Db,ActorId,BoardId,ListId,'','',ActivityId,ActivityType);
+end;
+
+function ContainerTitleActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Entity,Scope,Title,Stamp:string):string;
+var ActivityId, ActivityType, ListId, ListSql, LaneSql: string;
+begin
+  ActivityId:=NewId;
+  ListId:=''; ListSql:='NULL'; LaneSql:='NULL';
+  case Entity of
+    'board': ActivityType:='changedBoardTitle';
+    'list': begin ActivityType:='changedListTitle'; ListId:=ContainerId; ListSql:='id'; LaneSql:='swimlaneId'; end;
+    'swimlane': begin ActivityType:='changedSwimlaneTitle'; LaneSql:='id'; end;
+  else Exit('');
+  end;
+  Result:='INSERT INTO activities(id,activityType,userId,boardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
+    QuotedStr(ActivityId)+','+QuotedStr(ActivityType)+','+QuotedStr(ActorId)+','+QuotedStr(BoardId)+','+ListSql+','+LaneSql+
+    ','+Stamp+','+Stamp+',json_object(''title'','+QuotedStr(Title)+') FROM '+Entity+'s WHERE '+Scope+
+    ' AND title IS NOT '+QuotedStr(Title)+'; '+
     NotificationsSql(Db,ActorId,BoardId,ListId,'','',ActivityId,ActivityType);
 end;
 
