@@ -4413,7 +4413,7 @@ end;
 // The width a list is drawn at for the user, in Weddy's (WeKan's) order: the
 // user's own same width for the board while it is on (220 without one), the
 // user's personal width while the board allows them; 0 for the stylesheet's.
-function ListWidthOf(Db: TWLDb; const UserId, BoardId, ListId: string): Integer;
+function ListWidthOf(Db: TWLDb; const UserId, BoardId, ListId, OwnWidth: string; SharedWidth: Integer; AutoWidth: Boolean): Integer;
 var R: TWLRows; W: Double;
   function Valid(const V: string; out N: Double): Boolean;
   begin
@@ -4422,6 +4422,9 @@ var R: TWLRows; W: Double;
   end;
 begin
   Result := 0;
+  if AutoWidth then Exit;
+  if SharedWidth > 0 then Exit(SharedWidth);
+  if Valid(OwnWidth, W) then Result := Round(W);
   if (UserId = '') or (Pos('"', BoardId + ListId) > 0) or (Pos(#0, BoardId + ListId) > 0) then Exit;
   R := Db.Query('SELECT json_extract(profile_json,''$.fixedListWidthBoards."' + BoardId + '"''),' +
     'json_extract(profile_json,''$.fixedListWidths."' + BoardId + '"''),json_extract(profile_json,''$.listWidths."' + BoardId + '"."' + ListId + '"'') ' +
@@ -6057,7 +6060,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
-  Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
+  Width, SharedWidth: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
@@ -6196,6 +6199,30 @@ begin
   if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
     not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers');
+  WidthLocked := BoardSettingFlag(Db, BoardId, 'listWidthResizeLocked', False);
+  PersonalWidth := (S.UserId <> '') and BoardSettingFlag(Db, BoardId, 'allowsPersonalListWidth', False);
+  AutoWidth := BoardSettingFlag(Db, BoardId, 'autoWidth', False);
+  FixedWidth := False;
+  if S.UserId <> '' then
+  begin
+    R := Db.Query('SELECT json_extract(profile_json,' + QuotedStr('$.fixedListWidthBoards."' + BoardId + '"') +
+      '),json_extract(profile_json,' + QuotedStr('$.autoWidthBoards."' + BoardId + '"') +
+      ') FROM users WHERE id=' + QuotedStr(S.UserId) + ' AND json_valid(profile_json);');
+    if Length(R) = 1 then
+    begin
+      FixedWidth := R[0][0] = '1';
+      if PersonalWidth then AutoWidth := R[0][1] = '1';
+    end;
+  end;
+  SharedWidth := 0;
+  if BoardSettingFlag(Db, BoardId, 'sameWidthForAllLists', False) then
+  begin
+    R := Db.Query('SELECT CAST(json_extract(settings_json,''$.sameWidthForAllListsValue'') AS REAL) FROM boards WHERE id=' +
+      QuotedStr(BoardId) + ' AND json_valid(settings_json);');
+    SharedWidth := 220;
+    if (Length(R) = 1) and (StrToFloatDef(R[0][0], -1) >= 200) and (StrToFloatDef(R[0][0], -1) <= 1000) then
+      SharedWidth := Round(StrToFloatDef(R[0][0], 220));
+  end;
   for i := 0 to High(Lanes) do
   begin
     // swimlaneHeader.jade: the caret folds the swimlane, for this user
@@ -6249,10 +6276,10 @@ begin
     // swimlane shows every list of the board, in its order, each with the
     // cards of the swimlane it is shown in; nothing is written to a list.
     if SharedRow then
-      Lists := Db.Query('SELECT id,title,color,collapsed FROM lists WHERE boardId=' + QuotedStr(BoardId) +
+      Lists := Db.Query('SELECT id,title,color,collapsed,width FROM lists WHERE boardId=' + QuotedStr(BoardId) +
         ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;')
     else
-      Lists := Db.Query('SELECT id,title,color,collapsed FROM lists WHERE boardId=' + QuotedStr(BoardId) +
+      Lists := Db.Query('SELECT id,title,color,collapsed,width FROM lists WHERE boardId=' + QuotedStr(BoardId) +
         ' AND (swimlaneId=' + QuotedStr(Lanes[i][0]) + ' OR swimlaneId='''') AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
     // WeKan's mobile view (swimlanes.jade, isMiniScreen): the current list
     // opened inside its own swimlane, every other list of a swimlane a
@@ -6293,8 +6320,8 @@ begin
       // listHeader.jade's caret: per user, per list in this swimlane (#6712).
       ListFolded := ((Lists[j][0] <> RevealList) or (Lanes[i][0] <> RevealLane)) and (ProfileFold(Db, S.UserId, 'collapsedLists', BoardId, Lists[j][0] + ':' + Lanes[i][0]) or
         ProfileFold(Db, S.UserId, 'collapsedLists', BoardId, Lists[j][0]));
-      Width := ListWidthOf(Db, S.UserId, BoardId, Lists[j][0]);
-      Canvas := Canvas + '<div class="list js-list' + IfThen(ListFolded, ' list-collapsed', '') + IfThen(BoardMobile, ' mobile-view', '') +
+      Width := ListWidthOf(Db, S.UserId, BoardId, Lists[j][0], Lists[j][4], SharedWidth, AutoWidth);
+      Canvas := Canvas + '<div class="list js-list' + IfThen(ListFolded, ' list-collapsed', '') + IfThen(BoardMobile, ' mobile-view', '') + IfThen(AutoWidth, ' list-auto-width', '') +
         '" id="js-list-' + HtmlAttr(Lists[j][0]) +
         '" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
         IfThen((Width > 0) and not ListFolded, ' style="--list-width:' + IntToStr(Width) + 'px;"', '') + '><div class="list-header">' +
@@ -6425,6 +6452,9 @@ begin
           '<a class="open-minicard-composer js-card-composer js-open-inlined-form" href="#" title="' +
           HtmlAttr(Words.Text('add-card-to-bottom-of-list', 'Add card to bottom of list')) + '"><i class="fa fa-plus"></i> ' +
           E(Words.Text('add-card', 'Add Card')) + '</a>';
+      if not (WidthLocked or AutoWidth or ListFolded or BoardMobile) and
+        (Writable or ((SharedWidth = 0) and (PersonalWidth or FixedWidth))) then
+        Canvas := Canvas + '<div class="list-resize-handle js-list-resize-handle nodragscroll"></div>';
       Canvas := Canvas + '</div>';
     end;
     if Writable then
@@ -6624,7 +6654,11 @@ begin
   WipPopup := '';
   if BoardCanAdmin(Db, S.UserId, BoardId) then WipPopup := WipGroupsPopup(Db, Words, BoardId);
   Result := '<div class="board-wrapper board-color-' + HtmlAttr(B[0][1]) + '"' + BackgroundStyle(Db, BoardId, B[0][3]) +
-    ' data-board="' + HtmlAttr(BoardId) + '" data-live="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/live?v=1&amp;s=' +
+    ' data-board="' + HtmlAttr(BoardId) + '"' +
+    IfThen(SharedWidth > 0, ' data-same-width="true"', '') +
+    IfThen(FixedWidth, ' data-fixed-width="true"', '') +
+    IfThen(PersonalWidth, ' data-personal-width="true"', '') +
+    IfThen(AutoWidth, ' data-auto-width="true"', '') + ' data-live="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/live?v=1&amp;s=' +
     // The board as this page drew it: a change made before its live
     // connection opens is sent as soon as it does, not missed.
     Sha256Hex(BoardSignature(Db, BoardId)) + '">' +
@@ -8393,6 +8427,19 @@ begin
     Selector := TJSONObject(Args.Items[0]); Modifier := TJSONObject(Args.Items[1]);
     BoardId := Selector.Get('_id', '');
     if (Selector.Count <> 1) or (BoardId = '') or (Modifier.Count <> 1) or not (Modifier.Find('$set') is TJSONObject) then Exit;
+    SetPart := TJSONObject(Modifier.Find('$set'));
+    if (SetPart.Count = 1) and (SetPart.Find('sameWidthForAllListsValue') <> nil) then
+    begin
+      V := SetPart.Items[0];
+      if not BoardCanWrite(T.Db, UserId, BoardId) or BoardSettingFlag(T.Db, BoardId, 'listWidthResizeLocked', False) or
+        not BoardSettingFlag(T.Db, BoardId, 'sameWidthForAllLists', False) or (V.JSONType <> jtNumber) or
+        (V.AsFloat < 200) or (V.AsFloat > 1000) then
+      begin Error := 'Access denied'; Exit(403); end;
+      if not T.Db.Exec('UPDATE boards SET settings_json=json_set(settings_json,''$.sameWidthForAllListsValue'',' +
+        V.AsJSON + ') WHERE id=' + QuotedStr(BoardId) + ';') then
+      begin Error := 'Could not save'; Exit(500); end;
+      Exit(200);
+    end;
     if not BoardOwnAdmin(T.Db, UserId, BoardId) then
     begin
       if Length(T.Db.Query('SELECT 1 FROM boards WHERE id=' + QuotedStr(BoardId) + ';')) = 1 then
@@ -11385,6 +11432,37 @@ begin
     if Code <> 200 then
     begin SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}'); Exit; end;
     SendJsonAnswer(Response, 200, '{"result":"' + StringToJSONString(Id) + '"}');
+    Exit;
+  end;
+  if Name = 'applyListWidth' then
+  begin
+    Args := nil;
+    try
+      try Args := GetJSON(Request.Content); except end;
+      Code := 400;
+      Error := 'Match failed';
+      if (Args is TJSONArray) and (Args.Count = 4) and
+        (Args.Items[0].JSONType = jtString) and (Args.Items[1].JSONType = jtString) and
+        (Args.Items[2].JSONType = jtNumber) and (Args.Items[3].JSONType = jtNumber) then
+      begin
+        Id := Args.Items[0].AsString;
+        if not BoardCanWrite(T.Db, S.UserId, Id) or BoardSettingFlag(T.Db, Id, 'listWidthResizeLocked', False) then
+        begin Code := 403; Error := 'error-notAuthorized'; end
+        else if (Args.Items[2].AsFloat >= 200) and (Args.Items[2].AsFloat <= 1000) then
+        begin
+          R := T.Db.Query('SELECT id FROM lists WHERE id=' + QuotedStr(Args.Items[1].AsString) +
+            ' AND boardId=' + QuotedStr(Id) + ' AND deletedAt IS NULL;');
+          if Length(R) <> 1 then begin Code := 403; Error := 'error-notAuthorized'; end
+          else if T.Db.Exec('UPDATE lists SET width=' + Args.Items[2].AsJSON +
+            ',modifiedAt=' + QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"', LocalTimeToUniversal(Now))) +
+            ' WHERE id=' + QuotedStr(R[0][0]) + ' AND boardId=' + QuotedStr(Id) + ' AND deletedAt IS NULL;') then Code := 200
+          else begin Code := 500; Error := 'Could not save'; end;
+        end
+        else Error := 'invalid-width';
+      end;
+    finally Args.Free; end;
+    if Code = 200 then SendJsonAnswer(Response, 200, '{"result":true}')
+    else SendJsonAnswer(Response, Code, '{"error":"' + E(Error) + '","reason":"' + E(Error) + '"}');
     Exit;
   end;
   if (Name = 'setFixedListWidthEnabled') or (Name = 'setFixedListWidth') or (Name = 'applyListWidthToStorage') then

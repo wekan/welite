@@ -658,3 +658,4 @@ weddy-specs/02-board-and-cards.e2e.js: minicard checklist titles and due dates h
 issue-calendar-filter.e2e.js
 board-settings-columns.e2e.js
 card-write-activities.e2e.js
+rtl-list-resize.e2e.js

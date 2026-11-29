@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Resize lists from their inline edge in left-to-right and right-to-left
+  boards. Shared board width applies to every list and the width lock
+  hides resize handles.
 - Add Select all and Unselect all to the Draggable columns for swimlanes,
   lists and cards, and to the Settings columns for swimlanes and lists.
   Board members can inspect the Card drag settings with read-only controls.
