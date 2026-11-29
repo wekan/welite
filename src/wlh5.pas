@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3516,6 +3516,7 @@ var i: Integer; Profile: TWLRows; Site, Setting: TJSONData; Raw: string;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
   Result.LinkedCard := BoardSettingFlag(Db, BoardId, 'allowsLinkedCardOnMinicard', True);
+  Result.Subtasks := BoardSettingFlag(Db, BoardId, 'allowsSubtasksOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsSubtasks', True));
   Result.Stickers := BoardSettingFlag(Db, BoardId, 'allowsStickersOnMinicard', True);
   Result.Poker := BoardSettingFlag(Db, BoardId, 'allowsPokerOnMinicard', True);
   Result.Vote := BoardSettingFlag(Db, BoardId, 'allowsVoteOnMinicard', True);
@@ -3912,6 +3913,36 @@ begin
   if Result <> '' then Result := '<div class="badge badge-state-image-only minicard-stickers">' + Result + '</div>';
 end;
 
+function MinicardSubtaskProgress(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
+var SourceBoard, SourceCard: string; Rows: TWLRows; Row: TWLRow; Done, Total: Integer;
+begin
+  Result := '';
+  SourceBoard := BoardId;
+  SourceCard := CardId;
+  if LinkedId <> '' then
+  begin
+    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or
+      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+  end;
+  Rows := Db.Query('SELECT c.id,c.boardId,CASE WHEN c.archived=1 OR c.dueComplete=1 THEN 1 ELSE 0 END ' +
+    'FROM cards c JOIN boards b ON b.id=c.boardId WHERE ' + SubtaskParentSql(SourceCard, 'c.') +
+    ' AND c.deletedAt IS NULL AND b.archived=0;');
+  Done := 0;
+  Total := 0;
+  for Row in Rows do
+    if BoardCanRead(Db, UserId, Row[1]) or
+       (AssignedOnlyMember(Db, UserId, Row[1]) and CardAssignedTo(Db, UserId, Row[1], Row[0])) then
+    begin
+      Inc(Total);
+      if Row[2] = '1' then Inc(Done);
+    end;
+  if Total > 0 then
+    Result := '<div class="badge minicard-subtask-progress" title="' + HtmlAttr(Words.Text('subtasks', 'Subtasks')) +
+      '"><span class="badge-icon"><i class="fa fa-globe"></i></span><span class="badge-text check-list-text">' +
+      IntToStr(Done) + '/' + IntToStr(Total) + '</span></div>';
+end;
+
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
   const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup:string): string;
 const
@@ -4027,6 +4058,8 @@ begin
         E(R[0][1]) + '/' + E(R[0][0]) + '</span></div>';
   end;
   Piece('checklistCount');
+  if Shows.Subtasks then Result := Result + MinicardSubtaskProgress(Db, Words, UserId, BoardId, CardId, LinkedId);
+  Piece('subtasks');
   Result := Result + MinicardChecklists(Db, Words, UserId, BoardId, CardId, Writable);
   Piece('checklists');
   // Requested By, its location, its last activity and the description's
