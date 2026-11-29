@@ -2154,7 +2154,7 @@ begin
 end;
 
 function RestoreViewItem(const T:TWLTenant;const UserId,BoardId,Kind,ItemId,ToList:string;out Error:string):Integer;
-var Table,Scope,Extra,Move,ListTitle,Stamp:string;R:TWLRows;
+var Table,Scope,Extra,Move,ListTitle,Stamp:string;R,Destination:TWLRows;
 begin
   Error:='';
   if (BoardId='') or (ItemId='') or (Pos(#0,BoardId+ItemId)>0) then begin Error:='Not found';Exit(404);end;
@@ -2181,8 +2181,12 @@ begin
     else if ToList<>R[0][0] then
     begin
       Move:=',listId='+QuotedStr(ToList);
-      // Its swimlane, while it is still open; the board's first otherwise.
-      if Length(T.Db.Query('SELECT 1 FROM swimlanes WHERE id='+QuotedStr(R[0][1])+' AND boardId='+QuotedStr(BoardId)+' AND archived=0;'))<>1 then
+      Destination:=T.Db.Query('SELECT COALESCE(swimlaneId,'''') FROM lists WHERE id='+QuotedStr(ToList)+
+        ' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
+      if Length(Destination)<>1 then begin Error:='Not found';Exit(404);end;
+      // A list scoped to a swimlane takes precedence over the old placement.
+      if Destination[0][0]<>'' then Move:=Move+',swimlaneId='+QuotedStr(Destination[0][0])
+      else if Length(T.Db.Query('SELECT 1 FROM swimlanes WHERE id='+QuotedStr(R[0][1])+' AND boardId='+QuotedStr(BoardId)+' AND archived=0;'))<>1 then
       begin
         R:=T.Db.Query('SELECT id FROM swimlanes WHERE boardId='+QuotedStr(BoardId)+' AND archived=0 ORDER BY sort,id LIMIT 1;');
         if Length(R)=1 then Move:=Move+',swimlaneId='+QuotedStr(R[0][0]);
