@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Resolve Quire CSV priority dropdowns to their labels and retain the
+  Medium default when priority is excluded.
 - Export Linear priority dropdown labels and verify that field selection
   also controls the estimate column.
 - Export readable Redmine dropdown labels, including Priority and Category,

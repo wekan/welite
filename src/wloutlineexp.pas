@@ -2001,10 +2001,10 @@ end;
 
 function QuireBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
-var Lines,ListNames,UserNames,LabelNames,FieldNames,Who,Tags:TStringList;
-  Cards:TJSONArray; Card,Numbers,Entry:TJSONObject; Values,Value:TJSONData;
+var Lines,ListNames,UserNames,LabelNames,Who,Tags:TStringList;
+  Cards,Definitions:TJSONArray; Card,Numbers,Fields:TJSONObject;
   Rows:array of TJSONObject; Cells:TStringArray;
-  I,J,CardCount,MaxWho,MaxTags,Width:Integer; Id,Name,Status,Creator,Priority,Key:string;
+  I,J,CardCount,MaxWho,MaxTags,Width:Integer; Id,Name,Status,Creator,Priority:string;
 
   function DateText(const PropertyName:string):string;
   var At:TDateTime; Year,Month,Day:Word;
@@ -2038,16 +2038,16 @@ var Lines,ListNames,UserNames,LabelNames,FieldNames,Who,Tags:TStringList;
 
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; UserNames:=TStringList.Create;
-  LabelNames:=TStringList.Create; FieldNames:=TStringList.Create; Who:=TStringList.Create;
+  LabelNames:=TStringList.Create; Who:=TStringList.Create;
   Tags:=TStringList.Create; Numbers:=TJSONObject.Create;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
-    FieldNames.CaseSensitive:=True; Who.CaseSensitive:=True; Tags.CaseSensitive:=True;
+    Who.CaseSensitive:=True; Tags.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
     IndexNames(UserNames,Board.Arrays['users'],'username');
     IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
-    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Definitions:=Board.Arrays['customFields'];
     Cards:=Board.Arrays['cards'];
     SetLength(Rows,Cards.Count);
     MaxWho:=1; MaxTags:=1; CardCount:=0;
@@ -2076,22 +2076,14 @@ begin
       Creator:=Card.Get('requestedBy','');
       if Creator='' then Creator:=UserNames.Values[Card.Get('userId','')];
       Priority:='Medium';
-      Values:=Card.Find('customFields');
-      if Values is TJSONArray then for J:=0 to Values.Count-1 do
-      begin
-        Entry:=TJSONArray(Values).Objects[J];
-        if FieldNames.Values[Entry.Get('_id','')]<>'Priority' then Continue;
-        Value:=Entry.Find('value');
-        if not (Value is TJSONString) then Continue;
-        Key:=LowerCase(Value.AsString);
-        case Key of
+      Fields:=ExportCardFields(Card,Definitions);
+      try
+        case LowerCase(Fields.Get('Priority','')) of
           'low':Priority:='Low';
-          'medium':Priority:='Medium';
           'high':Priority:='High';
           'urgent':Priority:='Urgent';
         end;
-        Break;
-      end;
+      finally Fields.Free; end;
       Cells[0]:=Numbers.Get(Id,''); Cells[1]:=Numbers.Get(Card.Get('parentId',''),'');
       Cells[2]:=Name; Cells[3]:=Status; Cells[4]:=DateText('endAt'); Cells[5]:=Priority;
       Cells[6]:=DateText('startAt'); Cells[7]:=DateText('dueAt');
@@ -2104,7 +2096,7 @@ begin
       AddCsvRow(Lines,Cells,Width,'+-=@');
     end;
     Result:=Lines.Text;
-  finally Numbers.Free; Tags.Free; Who.Free; FieldNames.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
+  finally Numbers.Free; Tags.Free; Who.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function LinearBoard(Board:TJSONObject):string;
