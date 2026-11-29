@@ -3627,7 +3627,7 @@ begin
 end;
 
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
-  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge:string): string;
+  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -3636,7 +3636,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls: string; Pieces: TSectionBodies; Places: TStringArray;
+var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, RequesterBoard, RequesterText, RequesterIDs: string; Pieces: TSectionBodies; Places: TStringArray;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -3735,10 +3735,30 @@ begin
     for i := 0 to 4 do R[0][i] := Extra[i];
     if Shows.RequestedBy then
     begin
-      Line := MinicardRequesters(Db, BoardId, Extra[5]);
-      if (Line <> '') or (R[0][0] <> '') then
+      RequesterBoard := BoardId;
+      RequesterText := R[0][0];
+      RequesterIDs := Extra[5];
+      if LinkedId <> '' then
+      begin
+        RequesterText := '';
+        RequesterIDs := '[]';
+        Source := Db.Query('SELECT c.boardId,COALESCE(c.requestedBy,''''), ' +
+          'CASE WHEN json_valid(c.extra_json) THEN CASE WHEN json_type(c.extra_json,''$.requesters'')=''array'' THEN ' +
+          'json_extract(c.extra_json,''$.requesters'') ELSE ''[]'' END ELSE ''[]'' END ' +
+          'FROM cards c JOIN boards b ON b.id=c.boardId WHERE c.id=' + QuotedStr(LinkedId) +
+          ' AND b.archived=0 AND c.archived=0 AND c.deletedAt IS NULL AND c.type=''cardType-card'';');
+        if (Length(Source) = 1) and (BoardCanRead(Db, UserId, Source[0][0]) or
+          (AssignedOnlyMember(Db, UserId, Source[0][0]) and CardAssignedTo(Db, UserId, Source[0][0], LinkedId))) then
+        begin
+          RequesterBoard := Source[0][0];
+          RequesterText := Source[0][1];
+          RequesterIDs := Source[0][2];
+        end;
+      end;
+      Line := MinicardRequesters(Db, RequesterBoard, RequesterIDs);
+      if (Line <> '') or (RequesterText <> '') then
         Result := Result + '<div class="minicard-requested-by" title="' + HtmlAttr(Words.Text('requested-by', 'Requested By')) +
-          '"><i class="fa fa-shopping-cart"></i>' + Line + IfThen(R[0][0] <> '', '<span>' + E(R[0][0]) + '</span>', '') + '</div>';
+          '"><i class="fa fa-shopping-cart"></i>' + Line + IfThen(RequesterText <> '', '<span>' + E(RequesterText) + '</span>', '') + '</div>';
     end;
     Piece('requestedBy');
     if Shows.Location then
@@ -5689,7 +5709,8 @@ begin
         'json_extract(c.extra_json,''$.locations'') ELSE ''[]'' END,' +
         'CASE WHEN json_valid(c.extra_json) THEN CASE WHEN json_type(c.extra_json,''$.requesters'')=''array'' THEN ' +
         'json_extract(c.extra_json,''$.requesters'') ELSE ''[]'' END ELSE ''[]'' END,COALESCE(attachments.type,''''), ' +
-        'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END ' +
+        'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END,' +
+        'CASE WHEN c.type=''cardType-linkedCard'' THEN COALESCE(c.linkedId,'''') ELSE '''' END ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -5723,7 +5744,7 @@ begin
           '<span class="minicard-title-text">' +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15]], PlainLinks, PlainSource,ScrumValues,IssueBadge) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18]) + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then

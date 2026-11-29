@@ -551,6 +551,24 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': False}}])[0] == 200
         assert b'class="member minicard-requester"' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': True}}])[0] == 200
+        def linked_requester_fixture(sql, params=()):
+            for path in data.glob('**/files/db/wekan.db'):
+                with sqlite3.connect(path) as con:
+                    if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                        con.execute(sql, params)
+
+        linked_requester_fixture(
+            "INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,createdAt,modifiedAt,dateLastActivity,requestedBy,extra_json) "
+            "SELECT 'requester-source',boardId,swimlaneId,listId,'Source',userId,createdAt,modifiedAt,dateLastActivity,?,? "
+            "FROM cards WHERE id=?", ('Linked <requester>', json.dumps({'requesters': [login['id']]}), card_id))
+        card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester')
+        page = shown()
+        assert page.count(b'Linked &lt;requester&gt;') == 2 and b'Stale requester' not in page
+        linked_requester_fixture("UPDATE cards SET archived=1 WHERE id='requester-source'")
+        page = shown()
+        assert b'Linked &lt;requester&gt;' not in page and b'Stale requester' not in page
+        card_set(type='cardType-card', linkedId=None, requestedBy='')
+        linked_requester_fixture("DELETE FROM cards WHERE id='requester-source'")
         card_set(description='**Minicard preview**', locationAddress='Fallback & address', dateLastActivity='2026-03-21T12:00:00.000Z')
         page = shown()
         assert b'badge-state-image-only" title="**Minicard preview**"' in page
