@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify watchers when a card date is set or cleared in the HTML5 view.
+  Shared Chromium coverage verifies both actions for the due date.
 - Shared Chromium coverage verifies that History preserves fractional spent
   time at full precision when undoing a correction and redoing a zero value.
 - Undo and redo card label, member and assignee changes from History.

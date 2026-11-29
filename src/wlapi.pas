@@ -18474,7 +18474,7 @@ end;
 
 function SetViewCardDate(const T:TWLTenant;const UserId,BoardId,CardId,Kind,At:string;Remove:Boolean;
   out Error:string):Integer;
-var Field,Setting,Literal,Scope,Stamp,Changed,Act,OldDate,NewDate:string;Input:TJSONData;Year:Integer;
+var Field,Setting,Literal,Scope,Stamp,Changed,Act,OldDate,NewDate,ActivityId:string;Input:TJSONData;Year:Integer;
   Rows:TWLRows;
 begin
   Error:='';
@@ -18498,7 +18498,7 @@ begin
     finally Input.Free;end;
   end;
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
-  Rows:=T.Db.Query('SELECT COALESCE('+Field+', '''') FROM cards WHERE '+Scope+';');
+  Rows:=T.Db.Query('SELECT COALESCE('+Field+', ''''),listId FROM cards WHERE '+Scope+';');
   if Length(Rows)<>1 then begin Error:='Card not found';Exit(404);end;
   OldDate:=Rows[0][0];
   Stamp:=QuotedStr(NowIso);
@@ -18507,15 +18507,17 @@ begin
   if Remove then
     Changed:='COALESCE('+Field+','''')<>'''''
   else Changed:='1';
+  ActivityId:=NewId;
   Act:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
-    QuotedStr(NewId)+','+QuotedStr('a-'+Field)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+    QuotedStr(ActivityId)+','+QuotedStr('a-'+Field)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
     ',json_object(''timeKey'','+QuotedStr(Field)+',''timeOldValue'',COALESCE('+Field+',''''),''cardTitle'',title,'+
     '''username'',(SELECT username FROM users WHERE id='+QuotedStr(UserId)+')';
   if not Remove then Act:=Act+',''timeValue'','+Literal;
   Act:=Act+') FROM cards WHERE '+Scope+' AND '+Changed+'; ';
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+
     ')=1 THEN 1 ELSE json(''Card scope changed'') END; '+Act+'UPDATE cards SET '+Field+'='+Literal+
-    ',modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+'; COMMIT;') then
+    ',modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+'; '+
+    NotificationsSql(T.Db,UserId,BoardId,Rows[0][1],CardId,'',ActivityId,'a-'+Field)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not update card';Exit(500);end;
   NewDate:='';
   if not Remove then NewDate:=Copy(Literal,2,Length(Literal)-2);
