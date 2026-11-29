@@ -39,8 +39,15 @@ type
 function LoadWebP: TWebPCodec;
 begin
   Result := Default(TWebPCodec);
-  {$IFDEF LINUX}
+  {$IF DEFINED(LINUX) OR DEFINED(FREEBSD)}
   Result.Lib := LoadLibrary('libwebp.so.7');
+  {$ELSEIF DEFINED(DARWIN)}
+  Result.Lib := LoadLibrary('libwebp.7.dylib');
+  if Result.Lib = NilHandle then
+    Result.Lib := LoadLibrary('/opt/homebrew/opt/webp/lib/libwebp.7.dylib');
+  if Result.Lib = NilHandle then
+    Result.Lib := LoadLibrary('/usr/local/opt/webp/lib/libwebp.7.dylib');
+  {$ENDIF}
   if Result.Lib = NilHandle then Exit;
   Pointer(Result.GetInfo) := GetProcedureAddress(Result.Lib, 'WebPGetInfo');
   Pointer(Result.DecodeRGBA) := GetProcedureAddress(Result.Lib, 'WebPDecodeRGBAInto');
@@ -51,7 +58,6 @@ begin
     UnloadLibrary(Result.Lib);
     Result := Default(TWebPCodec);
   end;
-  {$ENDIF}
 end;
 
 function ValidSize(const Size: TPoint): Boolean;

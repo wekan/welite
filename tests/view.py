@@ -968,10 +968,23 @@ def http_checks(server, tmp, backend):
         status, headers, thumbnail, _ = request('GET', thumb_url, cookie=owner)
         assert status == 200
         assert headers['Cache-Control'] == 'private, no-store' and headers['X-Content-Type-Options'] == 'nosniff'
-        try:
-            webp = ctypes.CDLL('libwebp.so.7') if sys.platform.startswith('linux') else None
-        except OSError:
-            webp = None
+        webp = None
+        if sys.platform.startswith(('linux', 'freebsd')):
+            webp_libraries = ('libwebp.so.7',)
+        elif sys.platform == 'darwin':
+            webp_libraries = ('libwebp.7.dylib', '/opt/homebrew/opt/webp/lib/libwebp.7.dylib',
+                              '/usr/local/opt/webp/lib/libwebp.7.dylib')
+        else:
+            webp_libraries = ()
+        for library in webp_libraries:
+            try:
+                webp = ctypes.CDLL(library)
+            except OSError:
+                continue
+            if not all(hasattr(webp, symbol) for symbol in
+                       ('WebPGetInfo', 'WebPDecodeRGBAInto', 'WebPEncodeRGBA', 'WebPFree')):
+                webp = None
+            break
         if webp:
             webp.WebPGetInfo.argtypes = (ctypes.c_char_p, ctypes.c_size_t,
                                         ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int))

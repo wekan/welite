@@ -1646,9 +1646,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Preview uncompressed 24-bit BMP attachments in the gallery and on
   minicard covers. The decoder checks image dimensions and row lengths
   before reading pixels.
-- On Linux with `libwebp.so.7`, decode WebP attachments and encode thumbnails
-  in WebP. PNG and JPEG attachments still produce PNG previews on builds
-  without the optional library.
+- Decode WebP attachments and encode WebP thumbnails with the optional
+  libwebp library. Linux and FreeBSD use `libwebp.so.7`. The macOS loader
+  looks for `libwebp.7.dylib`, including the standard Homebrew prefixes.
+  PNG and JPEG attachments still produce PNG previews without libwebp.
 - Serve 512-pixel previews of PNG and JPEG card attachments through the
   existing attachment access checks. The gallery and raster minicard covers
   request previews. Unsupported raster decoders and failed conversions fall
