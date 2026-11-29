@@ -11739,7 +11739,7 @@ function CsvMappedBoard(Rows,RawMapping:TJSONData; const BoardTitle:string=''; E
 procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil);
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
-var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql:string;
+var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData;Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
@@ -13159,6 +13159,12 @@ begin
       LossDetail:=Body.Get('importLosses','');
       if (SourceFormat<>'') and (LossDetail<>'') then
         Sql:=Sql+ImportRecoverySql(T.Db,Actor,BoardId,Title,SourceFormat,LossDetail);
+      ActivityId:=NewId;
+      Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) VALUES('+
+        QuotedStr(ActivityId)+',''importBoard'','+QuotedStr(Actor)+','+Board+','+Stamp+','+Stamp+
+        ',json_object(''type'',''board'',''activityTypeId'','+Board+')); ';
+      if TargetBoard<>'' then
+        Sql:=Sql+NotificationsSql(T.Db,Actor,BoardId,'','','',ActivityId,'importBoard');
       Sql:='SELECT CASE WHEN '+AuthSourceCondition(T.Db)+' AND '+RegistryGuard+
         ' AND '+Guard+' AND '+Permission+' THEN 1 ELSE json(''Board import policy changed'') END; '+Sql;
       if BatchSql<>nil then

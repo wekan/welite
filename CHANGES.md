@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Record an import activity in the same transaction as its board. The
+  shared Chromium test verifies attribution for REST imports.
 - Verify HTML5 and REST custom field creation notices in shared Chromium
   coverage. Both entry points name the field and notify each watcher once.
 - Shared Chromium coverage verifies watcher notices when the HTML5 card
