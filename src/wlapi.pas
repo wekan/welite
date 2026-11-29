@@ -4727,6 +4727,11 @@ begin
     begin
       Rows:=CheckedArray('checklistItems');
       for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('assigneeId');
+      for Key in ['comments','activities','attachments'] do
+      begin
+        Rows:=CheckedArray(Key);
+        for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('userId');
+      end;
     end;
     RemoveCardFields('people', ['members','assignees','requesters','assigners','requestedBy','assignedBy']);
     if FilterCreationDate then RemoveCardFields('dates', ['createdAt']);

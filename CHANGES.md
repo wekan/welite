@@ -1285,7 +1285,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   selected, with the target, type, color and icon. They export stickers,
   locations, voting and Planning Poker under their regular field names
   so the selected field groups apply to those values. The People field
-  group also includes card members and assignees from native SQLite. The
+  group also includes card members and assignees from native SQLite.
+  It controls author IDs on comment, activity and attachment records in
+  native JSON and ZIP; the records themselves use their own selections. The
   Labels group includes the board’s label definitions and card label IDs,
   even when some board labels have yet to be used. Custom Fields includes
   native card values and the board’s field definitions with dropdown

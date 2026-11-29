@@ -131,11 +131,11 @@ def run(request,database,administrator,member,base):
         stamp = '2026-10-13T00:00:00.000Z'
         con.execute("INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) "
                     "VALUES('txtcomment','boardtxt','txtcard',?,'Export comment',?,?)", (author, stamp, stamp))
-        con.execute("INSERT INTO activities(id,activityType,boardId,cardId,createdAt,modifiedAt) "
-                    "VALUES('txtactivity','addCard','boardtxt','txtcard',?,?)", (stamp, stamp))
-        con.execute("INSERT INTO attachments(id,boardId,cardId,name,createdAt) "
-                    "VALUES('txtattachment','boardtxt','txtcard','Export attachment',?)", (stamp,))
-    for fields in ('description', 'subtasks', 'dates,sort,checklists,comments,attachments,activities',
+        con.execute("INSERT INTO activities(id,activityType,boardId,cardId,userId,createdAt,modifiedAt) "
+                    "VALUES('txtactivity','addCard','boardtxt','txtcard',?,?,?)", (author, stamp, stamp))
+        con.execute("INSERT INTO attachments(id,boardId,cardId,name,userId,createdAt) "
+                    "VALUES('txtattachment','boardtxt','txtcard','Export attachment',?,?)", (author, stamp))
+    for fields in ('description', 'subtasks', 'dates,sort,people,checklists,comments,attachments,activities',
                    'people,checklists', 'checklists', 'comments,attachments,activities'):
         options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
         status, _, json_body = request('GET', '/api/boards/boardtxt/export?' + options)
@@ -157,6 +157,7 @@ def run(request,database,administrator,member,base):
                     ('attachments', 'txtattachment', ('createdAt',)),
                 ):
                     record = next(row for row in document[collection] if row['_id'] == identity)
+                    assert record.get('userId') == (author if 'people' in fields.split(',') else None)
                     if collection == 'attachments' or 'dates' in fields.split(','):
                         assert all(record[key] == stamp for key in keys)
                     else:
