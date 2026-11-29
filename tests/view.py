@@ -1717,6 +1717,8 @@ def http_checks(server, tmp, backend):
         assert board_db('SELECT title FROM boards WHERE id=?', made)[0] == 'From a card'
         assert board_db('SELECT isAdmin FROM board_members WHERE boardId=? AND userId=?', made, login['id'])[0] == 1
         assert board_db('SELECT COUNT(*) FROM swimlanes WHERE boardId=?', made)[0] == 1
+        assert card_db("SELECT userId,json_extract(data_json,'$.activityTypeId') FROM activities "
+                       "WHERE boardId=? AND activityType='createBoard'", made) == (login['id'], made)
         status, _, body, _ = convert(to_board)
         assert status == 400 and b'invalid-linked-card' in body, 'already a link'
         archived_conv = wip_card(list_id, 'Archived conv')

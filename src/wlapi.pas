@@ -5314,6 +5314,13 @@ begin
   end;
 end;
 
+function BoardCreationActivitySql(const Board,Actor,Stamp:string):string;
+begin
+  Result:='INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) VALUES('+
+    QuotedStr(NewId)+',''createBoard'','+Actor+','+Board+','+Stamp+','+Stamp+
+    ',json_object(''type'',''board'',''activityTypeId'','+Board+')); ';
+end;
+
 procedure ApiCreateBoard(aRequest:TRequest;aResponse:TResponse);
 const Colors='|belize|nephritis|pomegranate|pumpkin|wisteria|moderatepink|strongcyan|limegreen|midnight|dark|'+
   'relax|corteza|appleglasspastel|clearblue|cleargreen|clearorange|clearpink|clearpurple|clearred|natural|modern|moderndark|exodark|cleandark|cleanlight|';
@@ -5362,7 +5369,8 @@ begin
     'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+Lane+','+Board+','+DefaultTitle+',0,'+Stamp+'); '+
     'SELECT CASE WHEN EXISTS(SELECT 1 FROM board_members WHERE boardId='+Board+' AND userId='+Actor+
     ' AND isAdmin=1 AND isActive=1) AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+
-    ' AND boardId='+Board+') THEN 1 ELSE json(''Board creation incomplete'') END; COMMIT;';
+    ' AND boardId='+Board+') THEN 1 ELSE json(''Board creation incomplete'') END; '+
+    BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create board');Exit;end;
   Reply:=TJSONObject.Create(['_id',BoardId,'defaultSwimlaneId',LaneId]);
@@ -5419,7 +5427,8 @@ begin
     'UPDATE cards SET type=''cardType-linkedBoard'',linkedId='+Board+',modifiedAt='+Stamp+' WHERE id='+QuotedStr(CardId)+
     ' AND archived=0 AND deletedAt IS NULL; '+
     'SELECT CASE WHEN (SELECT linkedId FROM cards WHERE id='+QuotedStr(CardId)+')='+Board+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+
-    ') THEN 1 ELSE json(''Board creation incomplete'') END; COMMIT;';
+    ') THEN 1 ELSE json(''Board creation incomplete'') END; '+
+    BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
   if not T.Db.Exec(Sql) then begin T.Db.Exec('ROLLBACK;');BoardId:='';Error:='Could not create board';Exit(500);end;
   Result:=200;
 end;
@@ -5452,7 +5461,8 @@ begin
     QuotedStr(Slugify(BoardTitle))+',''private'',''belize'','+Stamp+','+Stamp+'); '+
     'INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) VALUES('+Board+','+Actor+',1,1,0,0,0); '+
     'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+Lane+','+Board+','+QuotedStr(DefaultLane)+',0,'+Stamp+'); '+
-    'SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+') THEN 1 ELSE json(''Board creation incomplete'') END; COMMIT;';
+    'SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+') THEN 1 ELSE json(''Board creation incomplete'') END; '+
+    BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
   if not T.Db.Exec(Sql) then begin T.Db.Exec('ROLLBACK;');BoardId:='';Error:='Could not create board';Exit(500);end;
   Result:=200;
 end;
