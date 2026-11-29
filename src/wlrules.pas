@@ -3641,7 +3641,7 @@ const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","pl
 var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
-  Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch,Container:Boolean;
+  Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch,Container,ImportedCreation:Boolean;
   ContainerRevision:Int64;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
@@ -4040,10 +4040,13 @@ begin
   if (PriorRecords.Count>1) and not (Closing or CardsOnly) then Exit;
   Container:=(Kind='list') or (Kind='swimlane');
   Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
+  ImportedCreation:=Planning and (PriorRecords.Count=1) and BeforeNull and
+    (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') and
+    ((Kind<>'scrum-sprint') or (Str(After,'state')='planned'));
   if not CardsOnly and (((Before=nil) and not (Planning and BeforeNull and
-    ((Str(Row,'changeType')='added') or (Str(Row,'changeType')='restored')))) or
+    ((Str(Row,'changeType')='added') or (Str(Row,'changeType')='restored') or ImportedCreation))) or
     (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
-    ((Id<>Str(Row,'entityId')) and not (Closing and (BoardId=Str(Row,'entityId')))) or (Pos(#0,Id+BoardId)>0)) then Exit;
+    ((Id<>Str(Row,'entityId')) and not (ImportedCreation or (Closing and (BoardId=Str(Row,'entityId'))))) or (Pos(#0,Id+BoardId)>0)) then Exit;
   if not (CardsOnly or Planning or Container or (Kind='card') or ((Kind='board') and (Id=BoardId))) then Exit;
   if Direction='undo' then begin Put:=Before; Expected:=After; end
   else begin Put:=After; Expected:=Before; end;
