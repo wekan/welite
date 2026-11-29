@@ -4858,7 +4858,9 @@ begin
     else if (Str(Row, 'entityType') = 'swimlane') and (Str(Row, 'group') = 'title') then
       Applied := ApplyContainerTextHistory(T.Db, UserId, Row, Direction, Error)
     else if Str(Row, 'entityType') = 'list' then Applied := ApplyListHistory(T.Db, UserId, Row, Direction, Error)
-    else if (Str(Row, 'entityType') = 'comment') and (Str(Row, 'group') = 'comments') then
+    else if (((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and
+      (Str(Row, 'group') = 'checklists')) or
+      ((Str(Row, 'entityType') = 'comment') and (Str(Row, 'group') = 'comments')) then
     begin
       Readable := THistoryScope.Create(T.Db, UserId);
       try

@@ -233,8 +233,7 @@ so a WeKan link opens the same page in WeLite.
   recorded in CHANGES.md, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
   WebP, Netpbm, QOI, uncompressed and RLE 8/16-bit grayscale and 15/16/24/32-bit truecolor TGA, indexed TGA, Linux TIFF and PNG- or bitmap-backed ICO and packed, indexed and planar RGB PCX decoder support.
   Also left are additional History restore types, row summaries, and
-  native undo/redo coverage for additional fields and entities, including
-  checklist edits.
+  native undo/redo coverage for additional fields and entities.
   An assigned-only member: the attachment API, the file routes, the
   document search, History and the board follow WeKan's rules for them.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
