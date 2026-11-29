@@ -3334,7 +3334,7 @@ function PeopleSection(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, C
     end;
     if Field = 'requestedBy' then
     begin
-      if ViewRequesterTarget(Db, BoardId, CardId, TargetBoard, TargetCard) and
+      if ViewCardSource(Db, BoardId, CardId, TargetBoard, TargetCard) and
         (BoardCanRead(Db, UserId, TargetBoard) or
         (AssignedOnlyMember(Db, UserId, TargetBoard) and CardAssignedTo(Db, UserId, TargetBoard, TargetCard))) then
       begin
@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, Members, Assignees, Comments, Complete, ChecklistCount: Boolean;
+    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3520,6 +3520,7 @@ begin
   Result.Comments := BoardSettingFlag(Db, BoardId, 'allowsCommentsOnMinicard', False);
   Result.ChecklistCount := BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnMinicard', False);
   Result.Complete := SetDates and BoardSettingFlag(Db, BoardId, 'allowsDueCompleteOnMinicard', False);
+  Result.CardNumber := BoardSettingFlag(Db, BoardId, 'allowsCardNumberOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsCardNumber', False));
   Result.RequestedBy := BoardSettingFlag(Db, BoardId, 'allowsRequestedByOnMinicard', True);
   Result.AssignedBy := BoardSettingFlag(Db, BoardId, 'allowsAssignedByOnMinicard', True);
   Result.SpentTime := BoardSettingFlag(Db, BoardId, 'allowsSpentTimeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsSpentTime', True));
@@ -3663,6 +3664,30 @@ begin
       '"></span><span class="item-title">' + E(Row[3]) + '</span></div>';
   end;
   if ChecklistId <> '' then Result := Result + IfThen(Folded, '</div>', '</div></div>');
+end;
+
+function MinicardCardKey(const Key, Number: string): string;
+var i: Integer;
+begin
+  if Number = '' then Exit('');
+  Result := '#' + Number;
+  if (Length(Key) < 2) or (Length(Key) > 10) or not (Key[1] in ['A'..'Z']) then Exit;
+  for i := 2 to Length(Key) do
+    if not (Key[i] in ['A'..'Z', '0'..'9']) then Exit;
+  Result := Key + '-' + Number;
+end;
+
+function LinkedMinicardKey(Db: TWLDb; const UserId, BoardId, CardId: string): string;
+var TargetBoard, TargetCard: string; Rows: TWLRows;
+begin
+  Result := '';
+  if not ViewCardSource(Db, BoardId, CardId, TargetBoard, TargetCard) then Exit;
+  if not (BoardCanRead(Db, UserId, TargetBoard) or
+    (AssignedOnlyMember(Db, UserId, TargetBoard) and CardAssignedTo(Db, UserId, TargetBoard, TargetCard))) then Exit;
+  Rows := Db.Query('SELECT COALESCE(json_extract(b.settings_json,''$.key''),''''),COALESCE(c.cardNumber,'''') ' +
+    'FROM cards c JOIN boards b ON b.id=c.boardId WHERE c.id=' + QuotedStr(TargetCard) +
+    ' AND c.boardId=' + QuotedStr(TargetBoard) + ';');
+  if Length(Rows) = 1 then Result := MinicardCardKey(Rows[0][0], Rows[0][1]);
 end;
 
 function MinicardDuration(const Value: string): string;
@@ -5540,7 +5565,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
+  ScrumVisibility,ScrumValues,IssueBadge,CardKey,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -5578,7 +5603,7 @@ begin
     if not AssignedOnlyMember(Db, S.UserId, BoardId) then Exit;
     ViewAssignedOnly := S.UserId;
   end;
-  B := Db.Query('SELECT title,color,slug,COALESCE(backgroundImageURL,''''),COALESCE(permission,''private'') FROM boards WHERE id=' + QuotedStr(BoardId) + ' AND archived=0 LIMIT 1;');
+  B := Db.Query('SELECT title,color,slug,COALESCE(backgroundImageURL,''''),COALESCE(permission,''private''),COALESCE(json_extract(settings_json,''$.key''),'''') FROM boards WHERE id=' + QuotedStr(BoardId) + ' AND archived=0 LIMIT 1;');
   if Length(B) <> 1 then Exit;
   BoardTitle := B[0][0];
   ViewDateFormat := ViewDateFor(Db, S.UserId, BoardId);
@@ -5791,7 +5816,7 @@ begin
         'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END,' +
         'CASE WHEN c.type=''cardType-linkedCard'' THEN COALESCE(c.linkedId,'''') ELSE '''' END,COALESCE(c.assignedBy,''''),' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
-        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0) ' +
+        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,'''') ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -5799,6 +5824,10 @@ begin
       for k := 0 to High(Cards) do
       begin
         ScrumValues:=ScrumCardValues(Words,Cards[k][17],ScrumVisibility,'minicard',SprintNames,ReleaseNames,ShowIssueBadge,IssueBadge);
+        CardKey := '';
+        if Shows.CardNumber then
+          if Cards[k][18] = '' then CardKey := MinicardCardKey(B[0][5], Cards[k][23])
+          else CardKey := LinkedMinicardKey(Db, S.UserId, BoardId, Cards[k][0]);
         MinicardFolded := ProfileFold(Db, S.UserId, 'collapsedCards', BoardId, Cards[k][0]);
         // A block that opens the card, as Weddy's and WeKan's minicard.
         Canvas := Canvas + '<div class="minicard-wrapper js-minicard" up-href="' +
@@ -5823,6 +5852,7 @@ begin
             HtmlAttr(IfThen(Cards[k][8] = '1', Words.Text('card-mark-incomplete', 'Mark as incomplete'), Words.Text('card-mark-complete', 'Mark as complete'))) +
             '"><div class="materialCheckBox' + IfThen(Cards[k][8] = '1', ' is-checked', '') + '"></div></a>', '') +
           '<span class="minicard-title-text">' +
+          IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
           [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18]) + '</div></div>';

@@ -581,14 +581,21 @@ def http_checks(server, tmp, backend):
                     if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
                         con.execute(sql, params)
 
+        card_set(cardNumber=7)
+        assert b'class="card-number"' not in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardNumberOnMinicard': True}}])[0] == 200
+        assert b'class="card-number">#7' in shown()
+        linked_requester_fixture("UPDATE boards SET settings_json=json_set(settings_json,'$.key','DEV') WHERE id=?", (board_id,))
+        assert b'class="card-number">DEV-7' in shown()
         linked_requester_fixture(
             "INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,createdAt,modifiedAt,dateLastActivity,requestedBy,extra_json) "
             "SELECT 'requester-source',boardId,swimlaneId,listId,'Source',userId,createdAt,modifiedAt,dateLastActivity,?,? "
             "FROM cards WHERE id=?", ('Linked <requester>', json.dumps({'requesters': [login['id']]}), card_id))
-        linked_requester_fixture("UPDATE cards SET assignedBy='Linked assigner' WHERE id='requester-source'")
+        linked_requester_fixture("UPDATE cards SET assignedBy='Linked assigner',cardNumber=8 WHERE id='requester-source'")
         card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester', assignedBy='Stale assigner')
         page = shown()
         assert page.count(b'Linked &lt;requester&gt;') == 2 and b'Stale requester' not in page
+        assert page.count(b'class="card-number">DEV-8') == 2
         assert page.count(b'Linked assigner') == 2 and b'Stale assigner' not in page
         assert b'class="card-requester">owner</span>' in opened()
         assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 200
@@ -600,6 +607,8 @@ def http_checks(server, tmp, backend):
         assert b'Linked &lt;requester&gt;' not in page and b'Stale requester' not in page
         assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 403
         card_set(type='cardType-card', linkedId=None, requestedBy='', assignedBy='')
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardNumberOnMinicard': False}}])[0] == 200
+        linked_requester_fixture("UPDATE boards SET settings_json=json_remove(settings_json,'$.key') WHERE id=?", (board_id,))
         linked_requester_fixture("DELETE FROM cards WHERE id='requester-source'")
         card_set(description='**Minicard preview**', locationAddress='Fallback & address', dateLastActivity='2026-03-21T12:00:00.000Z')
         page = shown()

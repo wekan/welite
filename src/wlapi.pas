@@ -340,7 +340,7 @@ function BoardCanEditCardText(Db:TWLDb;const UserId,BoardId:string):Boolean;
 function ToggleViewCardMember(const T:TWLTenant;const UserId,BoardId,CardId,MemberId:string;out Error:string):Integer;
 // The card's Requested By or Assigned By (Field requestedBy or assignedBy),
 // free text, on a board that shows it.
-function ViewRequesterTarget(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
+function ViewCardSource(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
 function SetViewCardPerson(const T:TWLTenant;const UserId,BoardId,CardId,Field,Value:string;out Error:string):Integer;
 // The card's description, from the HTML5 view's description editor.
 function SetViewCardDescription(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out Error:string):Integer;
@@ -17476,7 +17476,7 @@ begin
   RecordCardTextHistory(T.Db,UserId,BoardId,CardId,Column,Old,Value);
 end;
 
-function ViewRequesterTarget(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
+function ViewCardSource(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
 var Rows: TWLRows;
 begin
   TargetBoard:='';TargetCard:='';
@@ -17497,7 +17497,7 @@ begin
   if Result<>200 then Exit;
   if not BoardAllows(T.Db,BoardId,'allowsRequestedBy') or not BoardCanEditCardText(T.Db,UserId,BoardId) then
   begin Error:='Board access forbidden';Exit(403);end;
-  if not ViewRequesterTarget(T.Db,BoardId,CardId,TargetBoard,TargetCard) then
+  if not ViewCardSource(T.Db,BoardId,CardId,TargetBoard,TargetCard) then
   begin Error:='Card access forbidden';Exit(403);end;
   Result:=ViewCardScope(T,UserId,TargetBoard,TargetCard,Error);
   if Result<>200 then Exit;
