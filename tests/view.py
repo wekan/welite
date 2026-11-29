@@ -623,6 +623,10 @@ def http_checks(server, tmp, backend):
         page = shown()
         assert b'Linked &lt;requester&gt;' not in page and b'Stale requester' not in page
         assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 403
+        card_set(type='cardType-linkedBoard', linkedId=board_id)
+        assert b'class="js-linked-link"' in shown() and b'class="fa fa-folder" aria-hidden="true"' in shown()
+        card_set(type='cardType-linkedBoard', linkedId='missing-board')
+        assert b'class="js-linked-link"' not in shown()
         card_set(type='cardType-card', linkedId=None, requestedBy='', assignedBy='')
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardNumberOnMinicard': False}}])[0] == 200
         linked_requester_fixture("UPDATE boards SET settings_json=json_remove(settings_json,'$.key') WHERE id=?", (board_id,))
