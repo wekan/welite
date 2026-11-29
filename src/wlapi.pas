@@ -3072,7 +3072,9 @@ begin
       for I:=0 to Cards.Count-1 do
       begin
         Card:=Cards.Objects[I];
-        for Key in ['attachedCardIds','cardDependencies'] do
+        Target:=Card.Find('parentId');
+        if (Target is TJSONString) and (Ids.IndexOf(Target.AsString)<0) then Card.Delete('parentId');
+        for Key in ['attachedCardIds','cardDependencies','parentIds'] do
         begin
           Links:=Card.Find(Key);
           if not (Links is TJSONArray) then Continue;

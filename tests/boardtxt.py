@@ -235,6 +235,17 @@ def run(request,database,administrator,member,base):
                 [dict(cardId='txtchild', type='blocks', color='#123456', icon='link')]
                 if 'subtasks' in fields else None
             )
+    options = urlencode(dict(token=administrator, cardId='txtchild', fields='subtasks'))
+    status, _, body = request('GET', '/api/boards/boardtxt/export?' + options)
+    assert status == 200, body
+    status, _, archive = request('GET', '/api/boards/boardtxt/exportZip?' + options)
+    assert status == 200, archive
+    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+        exported_zip = json.loads(bundle.read('wekan.json'))
+    for document in (json.loads(body), exported_zip):
+        child, = document['cards']
+        assert child['_id'] == 'txtchild' and child['dueComplete']
+        assert not {'parentId', 'parentIds'}.intersection(child)
     status, _, full_archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                       urlencode(dict(token=administrator)))
     assert status == 200, full_archive
