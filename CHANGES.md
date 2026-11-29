@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Refresh an open board when its label definitions or card labels change.
+  The shared Chromium test verifies AND, OR and exclusion in the label filter.
 - Refresh the board after a card collection-method edit. The method also
   clears descriptions and changes archive status using the normal card
   activity and notification paths.

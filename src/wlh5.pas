@@ -12199,9 +12199,12 @@ begin
     '(SELECT count(*)||max(createdAt) FROM activities WHERE boardId=' + B + '),' +
     // The board's fields kept in settings_json too: Card Settings' sides,
     // written by a database tool or another server without modifiedAt.
-    '(SELECT COALESCE(modifiedAt,'''')||length(settings_json)||settings_json FROM boards WHERE id=' + B + ');');
+    '(SELECT COALESCE(modifiedAt,'''')||length(settings_json)||settings_json FROM boards WHERE id=' + B + '),' +
+    '(SELECT json_group_array(json_array(id,name,color)) FROM (SELECT id,name,color FROM board_labels WHERE boardId=' + B + ' ORDER BY id)),' +
+    '(SELECT json_group_array(json_array(cardId,labelId)) FROM (SELECT cl.cardId,cl.labelId FROM card_labels cl ' +
+    'JOIN cards c ON c.id=cl.cardId WHERE c.boardId=' + B + ' AND c.deletedAt IS NULL ORDER BY cl.cardId,cl.labelId));');
   Result := '';
-  if Length(R) = 1 then Result := R[0][0] + '|' + R[0][1] + '|' + R[0][2] + '|' + R[0][3] + '|' + R[0][4];
+  if Length(R) = 1 then Result := R[0][0] + '|' + R[0][1] + '|' + R[0][2] + '|' + R[0][3] + '|' + R[0][4] + '|' + R[0][5] + '|' + R[0][6];
   // The announcement, read where it is kept (a shared store's board document).
   ReadBoardAnnouncement(Db, BoardId, AnnOn, AnnBody, AnnVersion);
   Result := Result + '|' + IfThen(AnnOn, '1', '0') + AnnVersion + ':' + AnnBody;
