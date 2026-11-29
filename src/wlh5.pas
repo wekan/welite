@@ -588,7 +588,7 @@ begin
     'COALESCE(NULLIF('+Data('checklistName')+',''''),'+Title('checklists', Data('checklistId'))+'),' + 'COALESCE(NULLIF('+Data('checklistItemName')+',''''),'+Title('checklist_items', Data('checklistItemId'))+'),' +
     'COALESCE(' + Data('attachmentName') + ',''''),' +
     'COALESCE(' + Data('commentText') + ',(SELECT text FROM card_comments WHERE id=' + Data('commentId') + '),''''),' +
-    'COALESCE((SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +
+    'COALESCE(' + Data('customFieldName') + ',(SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +
     // #3141: an admin-only field's value reaches only board admins.
     'CASE WHEN COALESCE((SELECT adminOnly FROM custom_fields WHERE id=' + Data('customFieldId') + '),0)=0 OR EXISTS(SELECT 1 FROM board_members m ' +
     'WHERE m.boardId=a.boardId AND m.userId=' + QuotedStr(UserId) + ' AND m.isAdmin=1) THEN COALESCE(CAST(' + Data('value') + ' AS TEXT),'''') ELSE '''' END,' +
@@ -2837,7 +2837,7 @@ begin
     'COALESCE(' + Person(Data('memberId')) + ',''''),COALESCE(' + Data('attachmentName') + ',''''),' +
     'COALESCE(' + Data('commentText') + ',''''),COALESCE(' + Data('title') + ',''''),' +
     'COALESCE((SELECT title FROM swimlanes WHERE id=a.swimlaneId),''''),' +
-    'COALESCE((SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +
+    'COALESCE(' + Data('customFieldName') + ',(SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +
     'COALESCE(' + Data('value') + ',''''),COALESCE(a.createdAt,''''),(SELECT title FROM boards WHERE id=a.boardId) ' +
     'FROM activities a WHERE a.boardId=' + QuotedStr(BoardId) + IfThen(CardId <> '', ' AND a.cardId=' + QuotedStr(CardId), '') +
     ' ORDER BY a.createdAt DESC LIMIT ' + IntToStr(Limit) + ';');

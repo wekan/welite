@@ -14648,7 +14648,7 @@ begin
 end;
 
 procedure ApiDeleteCustomField(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;UserId,BoardId,FieldId,DefinitionRows,ValuesRows,ActivityRows,ActivitySource,Bindings,Permission,Sql,BoardIds,AfterDelete:string;
+var T:TWLTenant;UserId,BoardId,FieldId,DefinitionRows,ValuesRows,ActivityRows,ActivitySource,Bindings,Permission,Sql,BoardIds,AfterDelete,ActivityId,Stamp:string;
   Scope:TSelectionScope;Rows:TWLRows;Reply:TJSONObject;i:Integer;
   function Q(const Value:string):string;
   begin Result:=QuotedStr(Value);end;
@@ -14693,10 +14693,15 @@ begin
       end
       else if Rows[0][0]<>'table' then raise Exception.Create('Invalid activity source');
       Bindings:='';for i:=0 to Scope.Bindings.Count-1 do Bindings:=Bindings+Scope.Bindings[i];
+      ActivityId:=NewId;Stamp:=Q(NowIso);
       Sql:='BEGIN IMMEDIATE; '+Bindings+Guard(Permission)+
         'DELETE'+ValuesRows+'; DELETE'+ActivityRows+'; '+Bindings+Guard(Permission+' AND NOT EXISTS(SELECT 1'+ValuesRows+')')+
+        'INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) SELECT '+
+        Q(ActivityId)+',''deleteCustomField'','+Q(UserId)+','+Q(BoardId)+','+Stamp+','+Stamp+
+        ',json_object(''customFieldId'',id,''customFieldName'',name)'+DefinitionRows+'; '+
         'DELETE'+DefinitionRows+'; '+Bindings+Guard('NOT EXISTS(SELECT 1'+DefinitionRows+
-        ') AND NOT EXISTS(SELECT 1'+ValuesRows+') AND NOT EXISTS(SELECT 1'+ActivityRows+') AND '+AfterDelete)+'COMMIT;';
+        ') AND NOT EXISTS(SELECT 1'+ValuesRows+') AND NOT EXISTS(SELECT 1'+ActivityRows+' AND id<>'+Q(ActivityId)+') AND '+AfterDelete)+
+        NotificationsSql(T.Db,UserId,BoardId,'','','',ActivityId,'deleteCustomField')+'COMMIT;';
       if not T.Db.Exec(Sql) then
       begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not delete custom field');Exit;end;
       Reply:=TJSONObject.Create(['_id',FieldId]);
