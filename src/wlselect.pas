@@ -12,8 +12,10 @@ function ExportPlainDescription(const Text:string):string;
 procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
   Position:Int64;out NewId:string):Boolean;
+function CopyStandaloneList(const T:TWLTenant; const UserId,ListId,DestBoard,DestLane,Title,Neighbor,Position:string;
+  out CopyId:string):Boolean;
 implementation
-uses wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5;
+uses wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -875,7 +877,7 @@ var Data,Maps,Map,Original,Row,Activity,Seed:TJSONObject; A:TJSONArray;
   Used,Copied,Models:TStringList; i,j,k:Integer;
   TableName,Id,Sql,Scope,Expr,Stamp,SourcePath,DestPath,Backend,DestGuards,RelationSql,Physical,Expression:string;Policy:TFieldPolicy;
   Source,Dest:TFileStream;
-  DestinationBoard,DestinationList,DestinationLane,SelectedCard,Position,CardSort,RootCopyId:string;
+  DestinationBoard,DestinationList,DestinationLane,SelectedCard,Position,CardSort,RootCopyId,SelectedList,ListSort,NeighborScope:string;
   function CardSource(const OldId:string):TJSONObject;
   var Sources:TJSONArray;n:Integer;
   begin
@@ -938,7 +940,7 @@ begin
   begin
     DestinationBoard:=Params.Values['toBoardId'];DestinationList:=Params.Values['toListId'];
     DestinationLane:=Params.Values['toSwimlaneId'];SelectedCard:=Params.Values['sel_card'];
-    Position:=Params.Values['position'];
+    Position:=Params.Values['position']; SelectedList:=Params.Values['sel_list'];
   end;
   Result:=False; Data:=TJSONObject(Graph.Find('data')); Maps:=TJSONObject.Create;
   Used:=TStringList.Create; Copied:=TStringList.Create;Models:=TStringList.Create;
@@ -955,7 +957,12 @@ begin
       if RestCopy then
       begin
         Maps.Add('boards',TJSONObject.Create([Graph.Get('boardId',''),DestinationBoard]));
-        RootCopyId:=CloneRef(Maps,'cards',SelectedCard);
+        if SelectedList<>'' then
+        begin
+          RootCopyId:=CloneRef(Maps,'lists',SelectedList);
+          DestinationList:=RootCopyId;
+        end
+        else RootCopyId:=CloneRef(Maps,'cards',SelectedCard);
       end;
       DestGuards:='';A:=TJSONArray(Data.Find('cards'));
       for j:=0 to A.Count-1 do
@@ -1017,6 +1024,8 @@ begin
             begin
               if Row.Find('boardId')<>nil then PutString(Row,'boardId',DestinationBoard);
               if Row.Find('listId')<>nil then PutString(Row,'listId',DestinationList);
+              if (TableName='lists') and (Id=SelectedList) and (Trim(Params.Values['title'])<>'') then
+                PutString(Row,'title',Params.Values['title']);
               if Row.Find('swimlaneId')<>nil then PutString(Row,'swimlaneId',DestinationLane);
             end;
             if (Row.Find('createdAt')<>nil) and not (RestCopy and (TableName='card_comments')) then
@@ -1045,10 +1054,21 @@ begin
                 ' ORDER BY sort,id LIMIT 1 OFFSET ('+Position+'-1)))/2'+CardSort+
                 ' ORDER BY sort,id LIMIT 1 OFFSET '+Position+'),MAX(COALESCE(sort,0))+1,0)'+CardSort+')';
             end;
+            if RestCopy and (TableName='lists') and (Id=SelectedList) and (Params.Values['neighbor']<>'') then
+            begin
+              ListSort:=' FROM lists WHERE '+Scope+' AND archived=0 AND deletedAt IS NULL';
+              NeighborScope:='(SELECT sort'+ListSort+' AND id='+q(Params.Values['neighbor'])+')';
+              if Position='left' then
+                Expr:='COALESCE((SELECT (MAX(sort)+'+NeighborScope+')/2.0'+ListSort+' AND sort<'+NeighborScope+
+                  '),'+NeighborScope+'-1,'+Expr+')'
+              else
+                Expr:='COALESCE((SELECT (MIN(sort)+'+NeighborScope+')/2.0'+ListSort+' AND sort>'+NeighborScope+
+                  '),'+NeighborScope+'+1,'+Expr+')';
+            end;
             Sql:=Sql+InsertRow(TableName,Row,Expr,Original);
-            if not RestCopy and ((TableName='lists') or (TableName='swimlanes')) then
+            if (TableName='lists') or (TableName='swimlanes') then
               Sql:=Sql+CloneScrumContainerSql(T.Db,Copy(TableName,1,Length(TableName)-1),
-                DestinationBoard,Id,Row.Get('id',''));
+                Graph.Get('boardId',''),Id,Row.Get('id',''),DestinationBoard);
             if (TableName='cards') or (TableName='lists') or (TableName='swimlanes') then
             begin
               Activity:=TJSONObject.Create;
@@ -1184,6 +1204,41 @@ begin
     Result:=CloneSelection(T,Session,Graph,Params,Guard,True);
     if Result then NewId:=Params.Values['clonedCardId'];
   finally Dropped.Free;Graph.Free;Params.Free;end;
+end;
+
+function CopyStandaloneList(const T:TWLTenant; const UserId,ListId,DestBoard,DestLane,Title,Neighbor,Position:string;
+  out CopyId:string):Boolean;
+var Graph:TJSONObject; Params:TStringList; Session:TWLSession; Policy:TFieldPolicy;
+  Rows:TWLRows; SourceBoard,Guards,Scope,Permission,SourcePermission:string;
+begin
+  Result:=False; CopyId:='';
+  Rows:=T.Db.Query('SELECT boardId FROM lists WHERE id='+q(ListId)+' AND archived=0 AND deletedAt IS NULL');
+  if Length(Rows)<>1 then Exit;
+  SourceBoard:=Rows[0][0];
+  if not BoardCanWrite(T.Db,UserId,SourceBoard) or not BoardCanWrite(T.Db,UserId,DestBoard) or
+    AssignedOnlyMember(T.Db,UserId,SourceBoard) then Exit;
+  Policy:=TFieldPolicy.Create(T.Db,UserId,DestBoard,'');
+  try Permission:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+  Policy:=TFieldPolicy.Create(T.Db,UserId,SourceBoard,'');
+  try SourcePermission:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+  Scope:=SourcePermission+' AND '+Permission+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+q(DestLane)+
+    ' AND boardId='+q(DestBoard)+' AND archived=0) AND EXISTS(SELECT 1 FROM lists WHERE id='+q(ListId)+
+    ' AND boardId='+q(SourceBoard)+' AND archived=0 AND deletedAt IS NULL)';
+  Rows:=T.Db.Query('SELECT '+Scope);
+  if (Length(Rows)<>1) or (Rows[0][0]<>'1') then Exit;
+  Session:=Default(TWLSession); Session.UserId:=UserId;
+  Graph:=nil;
+  Params:=TStringList.Create;
+  try
+    Params.Values['action']:='clone'; Params.Values['boardId']:=SourceBoard; Params.Values['sel_list']:=ListId;
+    Params.Values['toBoardId']:=DestBoard; Params.Values['toSwimlaneId']:=DestLane; Params.Values['title']:=Title;
+    Params.Values['neighbor']:=Neighbor; Params.Values['position']:=Position;
+    Graph:=SelectionGraph(T,Params);
+    if not ClonePermissionGuards(T,Session,Graph,Guards) then Exit;
+    Guards:=Guards+'SELECT CASE WHEN '+Scope+' THEN 1 ELSE json(''List copy scope changed'') END; ';
+    Result:=CloneSelection(T,Session,Graph,Params,Guards,True);
+    if Result then CopyId:=Params.Values['clonedCardId'];
+  finally Graph.Free; Params.Free; end;
 end;
 
 function DeletionDetails(Db:TWLDb;Data:TJSONObject;const BoardId:string;

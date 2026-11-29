@@ -106,7 +106,7 @@ implementation
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst,
-  wlcrypt, wlscrummerge;
+  wlcrypt, wlscrummerge, wlselect;
 
 const
   STATIC_HEAD =
@@ -9674,6 +9674,29 @@ begin
     try
       try Args:=GetJSON(Request.Content); except end;
       ImportBoardMethod(Request,Response,T,S.UserId,Args);
+    finally Args.Free; end;
+    Exit;
+  end;
+  if Name='copyList' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<4) or (Args.Count>6) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected list copy arguments"}'); Exit; end;
+      SetLength(Ids,6);
+      for n:=0 to Args.Count-1 do
+      begin
+        if (n>=4) and (Args.Items[n].JSONType=jtNull) then Continue;
+        if not (Args.Items[n] is TJSONString) or (Pos(#0,Args.Items[n].AsString)>0) then
+        begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Invalid list copy arguments"}'); Exit; end;
+        Ids[n]:=Args.Items[n].AsString;
+      end;
+      try
+        if not CopyStandaloneList(T,S.UserId,Ids[0],Ids[1],Ids[2],Ids[3],Ids[4],Ids[5],Id) then Id:='';
+      except Id:=''; end;
+      if Id='' then SendJsonAnswer(Response,409,'{"error":"copy-failed","reason":"Could not copy list"}')
+      else SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}');
     finally Args.Free; end;
     Exit;
   end;
