@@ -290,14 +290,6 @@ Design questions for the maintainer (work goes on with the stated default):
   get a tag allow-list for HTML too? Admin Panel's renderLinksAsPlainText and
   alwaysShowCodeAsText are read (the viewer draws no link, or the source).
 
-- **Moving a card to another board from the HTML5 view.** WeKan's Card.move
-  maps the card's labels to the other board's by name and color, drops
-  members who are not on it, and moves its checklists, comments and
-  attachments with it. Default: the HTML5 view's Move Card offers only the
-  card's own board (copying to another board works), and a move to another
-  board stays the HTML4 view's (`/board/move`). Should the HTML5 view get the
-  cross-board move too, with WeKan's mapping?
-
 - **Where the HTML5 view remembers the choice when the viewer is signed in.**
   Default: the `welite-ui` cookie only. Alternative: a per-user profile setting
   in the database, so the choice follows the account to another browser.

@@ -2233,7 +2233,7 @@ begin
       E(Words.Text('history', 'History')) + '</a></li>', '') +
     '<li><a class="js-archive" href="#"><i class="fa fa-archive"></i> ' + E(Words.Text('archive', 'Archive')) + '</a></li></ul></template>' +
     Target('move-card', '/move-to', '<label for="move-card-reason">' + E(Words.Text('move-reason', 'Move reason')) +
-      '</label><input id="move-card-reason" name="reason" maxlength="1000">', Words.Text('moveCardPopup-title', 'Move Card'), BoardOptions) +
+      '</label><input id="move-card-reason" name="reason" maxlength="1000">', Words.Text('moveCardPopup-title', 'Move Card'), CopyBoards) +
     Target('copy-card', '/copy-to', '<label for="copy-card-title">' + E(Words.Text('title', 'Title')) +
       '</label><textarea id="copy-card-title" name="title" rows="2">' + E(Title) + '</textarea>',
       Words.Text('copyCardPopup-title', 'Copy Card'), CopyBoards) +
@@ -8866,11 +8866,11 @@ begin
 end;
 
 function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
-  const SwimlaneTitle:string=''): Integer;
+  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil): Integer;
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
-  ListStorage,ListColumn,ListPatch,ContainerMoveSql:string;
+  ListStorage,ListColumn,ListPatch,ContainerMoveSql,ReasonValue:string;
   Rows: TWLRows; I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
   function Failure(Status: Integer; const Reason: string): Integer;
   begin
@@ -8878,6 +8878,8 @@ var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value:
     Result := Status;
   end;
 begin
+  ReasonValue := '';
+  if MoveReason <> nil then ReasonValue := MoveReason^;
   Result := Failure(400, 'Match.Error');
   if not (Args is TJSONArray) or (Args.Count < 3) or (Args.Count > 4) or
     (Args.Items[0].JSONType <> jtString) or not (Args.Items[1] is TJSONArray) or not (Args.Items[2] is TJSONObject) then Exit;
@@ -9133,6 +9135,8 @@ begin
     'UPDATE cards SET sort=(SELECT position FROM structural_card_order WHERE structural_card_order.id=cards.id), ' +
     'boardId=' + Board + ',swimlaneId=' + Lane + ',listId=' + ListId + ' WHERE id IN (SELECT id FROM structural_card_order); ' +
     'UPDATE cards SET boardId=' + Board + ',swimlaneId=' + Lane + ' WHERE id IN (SELECT id FROM structural_child_cards); ' +
+    IfThen(MoveReason <> nil, 'UPDATE cards SET extra_json=json_set(extra_json,''$.lastMoveReason'',' +
+      QuotedStr(ReasonValue) + ') WHERE id IN (SELECT id FROM structural_root_cards); ', '') +
     'UPDATE attachments SET boardId=' + Board + ',swimlaneId=(SELECT swimlaneId FROM cards WHERE id=attachments.cardId)' +
     ',listId=(SELECT listId FROM cards WHERE id=attachments.cardId) WHERE ' + Moved + '; ' +
     'DROP TABLE structural_lane_cards; DROP TABLE structural_root_lists; ' +
@@ -9147,6 +9151,27 @@ begin
   Result := 200;
 end;
 
+
+function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
+  Reason: string; out Error: string): Integer;
+var Args: TJSONArray; Reply: TJSONData; MoveReason: string;
+begin
+  MoveReason := Trim(Reason);
+  if (Pos(#0, MoveReason) > 0) or (Length(MoveReason) > 4096) then
+  begin Error := 'Invalid move reason'; Exit(400); end;
+  Args := TJSONArray.Create;
+  try
+    Args.Add(Source);
+    Args.Add(TJSONArray.Create([TJSONObject.Create(['kind', 'card', 'id', CardId])]));
+    Args.Add(TJSONObject.Create(['boardId', Destination, 'swimlaneId', LaneId, 'listId', ListId]));
+    Result := MoveSelectedBoardCards(Db, UserId, Args, Error, '', @MoveReason);
+    if Result <> 200 then
+    begin
+      Reply := GetJSON(Error);
+      try Error := TJSONObject(Reply).Get('reason', 'Could not move card'); finally Reply.Free; end;
+    end;
+  finally Args.Free; end;
+end;
 
 function MoveStandaloneSwimlane(Db:TWLDb; const UserId:string; Args:TJSONData; out Answer:string):Integer;
 var LaneId,TargetBoard,SourceBoard,Title:string; Rows:TWLRows; Selection:TJSONArray; Value:TJSONData;
@@ -12791,7 +12816,7 @@ end;
 
 function ServeHtml5Action(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Lines: TStringList;
-  Path, BoardId, CardId, ChecklistId, ItemId, NewId, Action, Error, Content, BoardTitle, Title, Back, Columns, Values, Sets: string;
+  Path, BoardId, CardId, ChecklistId, ItemId, NewId, Action, Error, Content, BoardTitle, Title, Back, Columns, Values, Sets, DestinationBoard: string;
   P: TStringArray; Code, n: Integer; Found: Boolean; Proof: TWLLoginProof;
 begin
   ReadBoardView(Request);
@@ -13117,7 +13142,7 @@ begin
   //   /b/:id/cards/:card/custom-fields/:field         a custom field's value
   //   /b/:id/cards/:card/custom-fields/:field/toggle  the field onto the card or off it
   //   /b/:id/cards/:card/attachments                  a file onto the card (multipart, "file")
-  //   /b/:id/cards/:card/move-to                      another list or swimlane of its board
+  //   /b/:id/cards/:card/move-to                      another list, swimlane or board
   //   /b/:id/cards/:card/copy-to                      a copy, here or on another board
   //   /b/:id/cards/:card/archive                      archived
   //   /b/:id/cards/:card/attachments/:att/delete      the attachment off it
@@ -13269,8 +13294,16 @@ begin
       QuotedStr(BoardId) + ' AND deletedAt IS NULL;')) <> 1) then CardId := '';
   end
   else if Action = 'move-card' then
-    Code := MoveViewCard(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['boardId'],
-      Request.ContentFields.Values['swimlaneId'], Request.ContentFields.Values['listId'], Error, Request.ContentFields.Values['reason'])
+  begin
+    DestinationBoard := Request.ContentFields.Values['boardId'];
+    if (DestinationBoard <> '') and (DestinationBoard <> BoardId) then
+      Code := MoveCardToAnotherBoard(T.Db, S.UserId, BoardId, CardId, DestinationBoard,
+        Request.ContentFields.Values['swimlaneId'], Request.ContentFields.Values['listId'],
+        Request.ContentFields.Values['reason'], Error)
+    else
+      Code := MoveViewCard(T, S.UserId, BoardId, CardId, DestinationBoard, Request.ContentFields.Values['swimlaneId'],
+        Request.ContentFields.Values['listId'], Error, Request.ContentFields.Values['reason']);
+  end
   else if Action = 'copy-card' then
     Code := CopyViewCard(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['boardId'],
       Request.ContentFields.Values['swimlaneId'], Request.ContentFields.Values['listId'], Title, NewId, Error)
@@ -13394,6 +13427,13 @@ begin
       Response.Code := 303;
       Response.SetCustomHeader('Location', '/global-search?q=' + HTTPEncode(SearchTerm(Request.ContentFields.Values['q'])) +
         '&page=' + IntToStr(Max(1, StrToIntDef(Request.ContentFields.Values['page'], 1))));
+      SendResponse(Response);
+      Exit;
+    end;
+    if (Action = 'move-card') and (DestinationBoard <> '') and (DestinationBoard <> BoardId) then
+    begin
+      Response.Code := 303;
+      Response.SetCustomHeader('Location', BoardRoute(BoardId, BoardSlug(T.Db, BoardId)));
       SendResponse(Response);
       Exit;
     end;

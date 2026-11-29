@@ -227,6 +227,7 @@ import-export-format-audit.e2e.js: markdown: empty imports fail without creating
 import-export-format-audit.e2e.js: excel: empty imports fail without creating a board
 instance-board-visibility.e2e.js: the owner can make a board visible to signed-in users
 invite-member-email-case.e2e.js: negative: a similar but different address is not taken for the colleague
+issue-6793-comments-follow-card-move.e2e.js: Move Card popup: the comment is shown on the destination board, and not left behind
 issue-6793-comments-follow-card-move.e2e.js: Comments follow a card moved to another board (#6793) › NEGATIVE: a refused REST move moves neither the card nor its comment
 keyboard-nonlatin-once.e2e.js: a shortcut runs once for the d key on a Latin, a Farsi and a Cyrillic layout
 minicard-comment-beside-assignees.e2e.js

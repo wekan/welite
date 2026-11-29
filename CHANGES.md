@@ -5,6 +5,10 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Move an opened card to another writable board from its Move Card menu.
+  The move remaps labels by name, keeps destination members, and moves
+  the card’s comments, checklists and attachments with it. Chromium checks
+  that the comment appears on the destination board and leaves the source.
 - Rename a swimlane from its HTML5 board header. History records the
   previous and new names so the change can be undone.
 - Hide the opened card’s description section when the board disables both

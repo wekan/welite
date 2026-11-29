@@ -1369,7 +1369,7 @@ def http_checks(server, tmp, backend):
         assert json.loads(request('GET', '/api/boards/%s/lists/%s/cards' % (board_id, second_list), headers=auth)[2])[0]['_id'] == card_id
         # Negative: a list of no board, another board, a non-member, Comment only.
         assert request('POST', card_path + '/move-to', {'listId': 'no-such-list'}, cookie=owner)[0] == 400
-        assert request('POST', card_path + '/move-to', {'boardId': 'other', 'listId': list_id}, cookie=owner)[0] == 400
+        assert request('POST', card_path + '/move-to', {'boardId': 'other', 'listId': list_id}, cookie=owner)[0] == 403
         assert request('POST', card_path + '/move-to', {'listId': list_id}, cookie=stranger)[0] == 403
         assert request('POST', card_path + '/move-to', {'listId': list_id}, cookie=commenter)[0] == 403
         assert request('POST', card_path + '/move-to', {'listId': list_id, 'swimlaneId': lane}, cookie=owner)[0] == 200
@@ -2774,6 +2774,18 @@ def http_checks(server, tmp, backend):
         assert card_db("SELECT archived FROM cards WHERE boardId=? AND title='Archive with lane'", archive_board)[0] == 0
         assert card_db("SELECT archived FROM cards WHERE boardId=? AND title='Already archived'", archive_board)[0] == 1
         print('PASS: swimlane archive and restore are atomic (%s SQLite)' % backend)
+
+        moved_card, = card_db("SELECT id FROM cards WHERE boardId=? AND title='Archive with lane'", archive_board)
+        cross_move = '/b/%s/cards/%s/move-to' % (archive_board, moved_card)
+        destination_lane, = card_db('SELECT swimlaneId FROM lists WHERE id=?', list_id)
+        if not destination_lane:
+            destination_lane, = card_db('SELECT swimlaneId FROM cards WHERE id=?', card_id)
+        target = {'boardId': board_id, 'swimlaneId': destination_lane, 'listId': list_id, 'reason': ' Cross-board move '}
+        status, headers, _, _ = request('POST', cross_move, target, cookie=owner)
+        assert status == 303 and headers['Location'].startswith('/b/%s/' % archive_board)
+        assert card_db("SELECT boardId,swimlaneId,listId,json_extract(extra_json,'$.lastMoveReason') FROM cards WHERE id=?",
+                       moved_card) == (board_id, destination_lane, list_id, 'Cross-board move')
+        print('PASS: card menu move across boards (%s SQLite)' % backend)
 
         # Log Out revokes the cookie's session.
         status, headers, _, cookies = request('POST', '/logout', {}, cookie=owner)
