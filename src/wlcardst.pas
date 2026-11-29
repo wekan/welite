@@ -791,6 +791,7 @@ begin
     'checklistCount': Result := 'checklistCount';
     'checklists': Result := 'checklists';
     'requestedBy': Result := 'requestedBy';
+    'assignedBy': Result := 'assignedBy';
     'location': Result := 'location';
     'activities': Result := 'activities';
     'descriptionText': Result := 'descriptionBadge';

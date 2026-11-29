@@ -551,6 +551,13 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': False}}])[0] == 200
         assert b'class="member minicard-requester"' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': True}}])[0] == 200
+        card_set(assignedBy='Assignment <desk>', extra_json=json.dumps({'assigners': [login['id'], outsider_id]}))
+        page = shown()
+        assert b'Assignment &lt;desk&gt;' in page and page.count(b'class="member minicard-assigner"') == 1
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAssignedByOnMinicard': False}}])[0] == 200
+        assert b'class="minicard-assigned-by"' not in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAssignedByOnMinicard': True}}])[0] == 200
+        card_set(assignedBy='')
         card_set(requestedBy='', extra_json='{}')
         picker_path = '/b/%s/cards/%s/people' % (board_id, card_id)
         assert b'class="js-add-card-requester"' in opened()
@@ -572,9 +579,11 @@ def http_checks(server, tmp, backend):
             "INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,createdAt,modifiedAt,dateLastActivity,requestedBy,extra_json) "
             "SELECT 'requester-source',boardId,swimlaneId,listId,'Source',userId,createdAt,modifiedAt,dateLastActivity,?,? "
             "FROM cards WHERE id=?", ('Linked <requester>', json.dumps({'requesters': [login['id']]}), card_id))
-        card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester')
+        linked_requester_fixture("UPDATE cards SET assignedBy='Linked assigner' WHERE id='requester-source'")
+        card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester', assignedBy='Stale assigner')
         page = shown()
         assert page.count(b'Linked &lt;requester&gt;') == 2 and b'Stale requester' not in page
+        assert page.count(b'Linked assigner') == 2 and b'Stale assigner' not in page
         assert b'class="card-requester">owner</span>' in opened()
         assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 200
         assert b'class="member minicard-requester"' not in shown()
@@ -584,7 +593,7 @@ def http_checks(server, tmp, backend):
         page = shown()
         assert b'Linked &lt;requester&gt;' not in page and b'Stale requester' not in page
         assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 403
-        card_set(type='cardType-card', linkedId=None, requestedBy='')
+        card_set(type='cardType-card', linkedId=None, requestedBy='', assignedBy='')
         linked_requester_fixture("DELETE FROM cards WHERE id='requester-source'")
         card_set(description='**Minicard preview**', locationAddress='Fallback & address', dateLastActivity='2026-03-21T12:00:00.000Z')
         page = shown()
