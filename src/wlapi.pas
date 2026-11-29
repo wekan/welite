@@ -16584,6 +16584,22 @@ begin
   finally Parsed.Free;end;
 end;
 
+function CardDateActivitySql(Db:TWLDb;const UserId,BoardId,ListId,CardId,Scope,Field,Literal,Stamp:string):string;
+var Changed,ActivityId:string;
+begin
+  if Literal='NULL' then
+    Changed:='COALESCE('+Field+','''')<>'''''
+  else Changed:='1';
+  ActivityId:=NewId;
+  Result:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
+    QuotedStr(ActivityId)+','+QuotedStr('a-'+Field)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+    ',json_object(''timeKey'','+QuotedStr(Field)+',''timeOldValue'',COALESCE('+Field+',''''),''cardTitle'',title,'+
+    '''username'',(SELECT username FROM users WHERE id='+QuotedStr(UserId)+')';
+  if Literal<>'NULL' then Result:=Result+',''timeValue'','+Literal;
+  Result:=Result+') FROM cards WHERE '+Scope+' AND '+Changed+'; ';
+  Result:=Result+NotificationsSql(Db,UserId,BoardId,ListId,CardId,'',ActivityId,'a-'+Field);
+end;
+
 procedure RecordCardDateHistory(Db:TWLDb;const UserId,BoardId,CardId,Field,OldDate,NewDate:string);
 var Previous,Next:TJSONObject; ChangeType:string;
 begin
@@ -16805,7 +16821,7 @@ begin
     TimeRows:=T.Db.Query('SELECT '+HistorySpentTimeSql+' FROM cards WHERE '+Scope+';');
     if Length(TimeRows)=1 then OldSpentTime:=TimeRows[0][0];
   end;
-  if HasDate then OldDates:=T.Db.Query('SELECT receivedAt,startAt,dueAt,endAt FROM cards WHERE '+Scope+';');
+  if HasDate then OldDates:=T.Db.Query('SELECT receivedAt,startAt,dueAt,endAt,listId FROM cards WHERE '+Scope+';');
   if HasCompletion then OldDone:=CardCompletionOf(T.Db,Scope);
   if HasOvertime then OldOvertime:=Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+' AND isOvertime=1;'))=1;
   TextActivities:='';
@@ -16834,6 +16850,11 @@ begin
     RelationGuard:=RelationGuard+'SELECT CASE WHEN '+RelationSnapshot+'='+QuotedStr(OldSets[RelationIndex])+
       ' THEN 1 ELSE json(''Card assignments changed'') END; ';
   end;
+  if Length(OldDates)=1 then
+    for DateIndex:=Low(DateFields) to High(DateFields) do
+      if DateWrites[DateIndex]<>'' then
+        TextActivities:=TextActivities+CardDateActivitySql(T.Db,UserId,BoardId,OldDates[0][4],CardId,Scope,
+          DateFields[DateIndex],DateWrites[DateIndex],Stamp);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+
     ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TextActivities+Sets+ArchiveSql+Relations+' COMMIT;') then
   begin
@@ -18474,7 +18495,7 @@ end;
 
 function SetViewCardDate(const T:TWLTenant;const UserId,BoardId,CardId,Kind,At:string;Remove:Boolean;
   out Error:string):Integer;
-var Field,Setting,Literal,Scope,Stamp,Changed,Act,OldDate,NewDate,ActivityId:string;Input:TJSONData;Year:Integer;
+var Field,Setting,Literal,Scope,Stamp,Act,OldDate,NewDate:string;Input:TJSONData;Year:Integer;
   Rows:TWLRows;
 begin
   Error:='';
@@ -18504,20 +18525,11 @@ begin
   Stamp:=QuotedStr(NowIso);
   // timingChangeActivity.js: a date set carries timeValue, a date cleared
   // timeOldValue alone, and clearing a date the card did not have records nothing.
-  if Remove then
-    Changed:='COALESCE('+Field+','''')<>'''''
-  else Changed:='1';
-  ActivityId:=NewId;
-  Act:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
-    QuotedStr(ActivityId)+','+QuotedStr('a-'+Field)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
-    ',json_object(''timeKey'','+QuotedStr(Field)+',''timeOldValue'',COALESCE('+Field+',''''),''cardTitle'',title,'+
-    '''username'',(SELECT username FROM users WHERE id='+QuotedStr(UserId)+')';
-  if not Remove then Act:=Act+',''timeValue'','+Literal;
-  Act:=Act+') FROM cards WHERE '+Scope+' AND '+Changed+'; ';
+  Act:=CardDateActivitySql(T.Db,UserId,BoardId,Rows[0][1],CardId,Scope,Field,Literal,Stamp);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+
     ')=1 THEN 1 ELSE json(''Card scope changed'') END; '+Act+'UPDATE cards SET '+Field+'='+Literal+
     ',modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+'; '+
-    NotificationsSql(T.Db,UserId,BoardId,Rows[0][1],CardId,'',ActivityId,'a-'+Field)+'COMMIT;') then
+    'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not update card';Exit(500);end;
   NewDate:='';
   if not Remove then NewDate:=Copy(Literal,2,Length(Literal)-2);
