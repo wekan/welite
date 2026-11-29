@@ -1025,6 +1025,27 @@ def http_checks(server, tmp, backend):
         else:
             assert headers['Content-Type'] == 'image/png' and struct.unpack('>II', thumbnail[16:24]) == (3, 2)
         assert request('POST', '%s/attachments/%s/delete' % (card_path, bmp_id.decode()), {}, cookie=owner)[0] == 200
+        qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
+        status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
+        assert status == 200
+        qoi_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+        qoi_url = '/cdn/storage/attachments/' + qoi_id.decode()
+        thumb = (qoi_url + '/thumbnail').encode()
+        assert b'src="' + thumb + b'"' in page and b'data-src="' + thumb + b'"' in page
+        status, headers, thumbnail, _ = request('GET', thumb.decode(), cookie=owner)
+        assert status == 200
+        if webp:
+            assert headers['Content-Type'] == 'image/webp' and webp_size(thumbnail) == (1, 1)
+        else:
+            assert headers['Content-Type'] == 'image/png' and struct.unpack('>II', thumbnail[16:24]) == (1, 1)
+        status, headers, original, _ = request('GET', qoi_url, cookie=owner)
+        assert status == 200 and original == qoi and headers['Content-Disposition'].startswith('attachment')
+        photo_action = '%s/attachments/%s' % (card_path, qoi_id.decode())
+        status, _, page, _ = request('POST', photo_action + '/cover', {}, cookie=owner)
+        assert status == 200 and b'class="minicard-cover"><img src="' + thumb + b'"' in page
+        assert request('POST', photo_action + '/background', {}, cookie=owner)[0] == 400
+        assert request('POST', photo_action + '/delete', {}, cookie=owner)[0] == 200
+        print('PASS: QOI gallery, cover, and original download (%s SQLite)' % backend)
         jpeg = base64.b64decode(
             '/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcH'
             'CAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAABQcQAQAAAAAAAAAAAAAAAAAA'

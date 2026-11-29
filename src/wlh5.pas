@@ -1995,7 +1995,7 @@ end;
 function AttachmentPreviewKind(const MimeType: string): string;
 begin
   // An SVG is an image again: sanitized, and served under a script-free sandbox.
-  if RasterAttachment(MimeType) or (MimeType = 'image/svg+xml') then
+  if RasterAttachment(MimeType) or SupportsAttachmentThumbnail(MimeType) or (MimeType = 'image/svg+xml') then
     Result := 'image'
   else Result := 'none';
 end;
@@ -2014,7 +2014,7 @@ end;
 // as a tile, its thumbnail or its extension opening attachmentViewer, with
 // its name, size, download and delete.
 function AttachmentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable, Admin: Boolean): string;
-var R, C: TWLRows; i: Integer; Id, Name, Kind, Src, Ext, Act, Cover, Background: string;
+var R, C: TWLRows; i: Integer; Id, Name, Kind, Src, PreviewSrc, Ext, Act, Cover, Background: string; ThumbnailOnly: Boolean;
 begin
   C := Db.Query('SELECT COALESCE((SELECT coverId FROM cards WHERE id=' + QuotedStr(CardId) + '),''''),' +
     'COALESCE((SELECT backgroundImageURL FROM boards WHERE id=' + QuotedStr(BoardId) + '),'''');');
@@ -2034,15 +2034,18 @@ begin
   begin
     Id := R[i][0]; Name := R[i][1]; Kind := AttachmentPreviewKind(R[i][2]);
     Src := '/cdn/storage/attachments/' + HTTPEncode(Id) + '/original/' + HTTPEncode(Name);
+    ThumbnailOnly := SupportsAttachmentThumbnail(R[i][2]) and not RasterAttachment(R[i][2]);
+    PreviewSrc := Src;
+    if ThumbnailOnly then PreviewSrc := '/cdn/storage/attachments/' + HTTPEncode(Id) + '/thumbnail';
     Ext := LowerCase(ExtractFileExt(Name));
     if Ext <> '' then Delete(Ext, 1, 1);
     Result := Result + '<div class="attachment-item js-attachment" data-attachment="' + HtmlAttr(Id) + '">' +
       '<button class="attachment-thumbnail-container open-preview" type="button" aria-label="' +
       HtmlAttr(Words.Text('preview', 'Preview') + ': ' + Name) + '" data-attachment-id="' + HtmlAttr(Id) + '" data-kind="' + Kind +
-      '" data-name="' + HtmlAttr(Name) + '" data-src="' + HtmlAttr(Src) + '">';
+      '" data-name="' + HtmlAttr(Name) + '" data-src="' + HtmlAttr(PreviewSrc) + '">';
     if Kind = 'image' then
       Result := Result + '<img class="attachment-thumbnail" src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Id)) +
-        IfThen(RasterAttachment(R[i][2]), '/thumbnail', '') + '" alt="' + HtmlAttr(Name) + '" title="' + HtmlAttr(Name) + '" loading="lazy">'
+        IfThen(RasterAttachment(R[i][2]) or SupportsAttachmentThumbnail(R[i][2]), '/thumbnail', '') + '" alt="' + HtmlAttr(Name) + '" title="' + HtmlAttr(Name) + '" loading="lazy">'
     else
       Result := Result + '<span class="attachment-thumbnail-text">' + E(Ext) + '</span>';
     Result := Result + '</button><div class="attachment-details-container"><div class="attachment-details"><div>' +
@@ -2073,7 +2076,7 @@ begin
         Act + '/cover" up-submit up-target=".board-wrapper">' + IfThen(Id = Cover,
         '<button class="js-remove-cover" type="submit">' + E(Words.Text('remove-cover', 'Remove cover image from minicard')) + '</button>',
         '<button class="js-add-cover" type="submit">' + E(Words.Text('add-cover', 'Add cover image to minicard')) + '</button>') + '</form></li>';
-      if Admin then
+      if Admin and not ThumbnailOnly then
         Result := Result + '<li><form method="post" action="' + Act + '/background" up-submit up-target=".board-wrapper">' +
           IfThen('/cdn/storage/attachments/' + Id = Background,
           '<button class="js-remove-background-image" type="submit">' + E(Words.Text('remove-background-image', 'Remove background image')) + '</button>',
@@ -5680,7 +5683,6 @@ begin
         'json_extract(c.extra_json,''$.requesters'') ELSE ''[]'' END ELSE ''[]'' END,COALESCE(attachments.type,''''), ' +
         'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
-        'attachments.type IN (''image/png'',''image/jpeg'',''image/pjpeg'',''image/gif'',''image/webp'',''image/bmp'',''image/svg+xml'') AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
         ' AND c.archived=0 AND c.deletedAt IS NULL' + FilterCond + ' ORDER BY ' + SortSql + 'c.sort,c.id;');
@@ -5696,8 +5698,10 @@ begin
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
           '<div class="minicard' + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
           // WeKan's minicard cover: the card's cover image.
-          IfThen(Cards[k][7] <> '', '<div class="minicard-cover"><img src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Cards[k][7])) +
-            IfThen(RasterAttachment(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') + '<div class="minicard-title">' +
+          IfThen((Cards[k][7] <> '') and (RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]) or
+            (Cards[k][16] = 'image/svg+xml')),
+            '<div class="minicard-cover"><img src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Cards[k][7])) +
+            IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') + '<div class="minicard-title">' +
           IfThen(S.UserId <> '', '<a href="#" role="button" class="minicard-collapse-toggle js-collapse-minicard" data-card="' +
             HtmlAttr(Cards[k][0]) + '" data-collapsed="' + IfThen(MinicardFolded, 'true', '') +
             '" aria-expanded="' + IfThen(MinicardFolded, 'false', 'true') + '" aria-label="' +
@@ -11383,7 +11387,7 @@ begin
   end;
   if (Length(P) = 5) then
   begin
-    if (Length(Rows) <> 1) or not RasterAttachment(Rows[0][2]) then
+    if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2])) then
       SendJsonAnswer(Response, 404, '{"error":"No thumbnail for this attachment"}')
     else if not SendAttachmentThumbnail(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][2]) then
     begin
