@@ -252,8 +252,10 @@ end;
 
 function ReadTarga(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
 var Header: array[0..17] of Byte; Sample: array[0..3] of Byte;
+  Palette: TBytes; SampleIndex: array[0..1] of Byte;
+  PaletteStart, PaletteCount, PaletteIndex, InputDepth, ColorBits: Integer;
   Packet: Byte; Depth, Attributes, Count, K, Index, Total, X, Y, Offset: Integer;
-  RepeatPixel, Grayscale, Compressed: Boolean;
+  RepeatPixel, Grayscale, Compressed, Indexed: Boolean;
   PackedColor: Word;
 
   function Expand5(Value: Word): Byte;
@@ -265,25 +267,41 @@ var Header: array[0..17] of Byte; Sample: array[0..3] of Byte;
 begin
   Result := False;
   Stream.ReadBuffer(Header, SizeOf(Header));
-  Depth := (Header[16] + 7) div 8;
+  ColorBits := Header[16];
+  InputDepth := (ColorBits + 7) div 8;
+  Indexed := Header[2] in [1, 9];
+  if Indexed then ColorBits := Header[7];
+  Depth := (ColorBits + 7) div 8;
   Attributes := Header[17] and $0F;
   Grayscale := Header[2] in [3, 11];
-  Compressed := Header[2] in [10, 11];
-  if (Header[1] <> 0) or ((Header[17] and $C0) <> 0) then Exit;
+  Compressed := Header[2] in [9, 10, 11];
+  if ((Header[17] and $C0) <> 0) or (Header[1] <> Ord(Indexed)) then Exit;
+  if Indexed and not (Header[16] in [8, 16]) then Exit;
   if Grayscale then
   begin
     if not (((Header[16] = 8) and (Attributes = 0)) or
       ((Header[16] = 16) and (Attributes = 8))) then Exit;
   end
-  else if not (Header[2] in [2, 10]) or not (Header[16] in [15, 16, 24, 32]) or
-    ((Attributes <> 0) and not (((Header[16] = 16) and (Attributes = 1)) or
-      ((Header[16] = 32) and (Attributes = 8)))) then Exit;
+  else if not (Header[2] in [1, 2, 9, 10]) or not (ColorBits in [15, 16, 24, 32]) or
+    ((Attributes <> 0) and not (((ColorBits = 16) and (Attributes = 1)) or
+      ((ColorBits = 32) and (Attributes = 8)))) then Exit;
   Size := Point(Header[12] + 256 * Header[13], Header[14] + 256 * Header[15]);
   if not ValidSize(Size) then Exit;
   Total := Size.X * Size.Y;
   Stream.Position := SizeOf(Header) + Header[0];
   if Stream.Position > Stream.Size then Exit;
-  if not Compressed and (Int64(Total) * Depth > Stream.Size - Stream.Position) then Exit;
+  PaletteStart := 0;
+  PaletteCount := 0;
+  if Indexed then
+  begin
+    PaletteStart := Header[3] + 256 * Header[4];
+    PaletteCount := Header[5] + 256 * Header[6];
+    if (PaletteCount = 0) or (PaletteStart + PaletteCount > 1 shl Header[16]) or
+      (PaletteCount * Depth > Stream.Size - Stream.Position) then Exit;
+    SetLength(Palette, PaletteCount * Depth);
+    Stream.ReadBuffer(Palette[0], Length(Palette));
+  end;
+  if not Compressed and (Int64(Total) * InputDepth > Stream.Size - Stream.Position) then Exit;
   SetLength(Pixels, Total * 4);
   Index := 0;
   while Index < Total do
@@ -299,7 +317,17 @@ begin
     if Count > Total - Index then Exit;
     for K := 0 to Count - 1 do
     begin
-      if (K = 0) or not RepeatPixel then Stream.ReadBuffer(Sample, Depth);
+      if (K = 0) or not RepeatPixel then
+      begin
+        if Indexed then
+        begin
+          Stream.ReadBuffer(SampleIndex, InputDepth);
+          PaletteIndex := SampleIndex[0] - PaletteStart;
+          if InputDepth = 2 then Inc(PaletteIndex, 256 * SampleIndex[1]);
+          if (PaletteIndex < 0) or (PaletteIndex >= PaletteCount) then Exit;
+          Move(Palette[PaletteIndex * Depth], Sample[0], Depth);
+        end else Stream.ReadBuffer(Sample, Depth);
+      end;
       X := Index mod Size.X;
       Y := Index div Size.X;
       if (Header[17] and $10) <> 0 then X := Size.X - 1 - X;
@@ -326,7 +354,7 @@ begin
         Pixels[Offset] := Sample[2];
         Pixels[Offset + 1] := Sample[1];
         Pixels[Offset + 2] := Sample[0];
-        if Attributes = 8 then Pixels[Offset + 3] := Sample[3];
+        if (Attributes = 8) or (Indexed and (Depth = 4)) then Pixels[Offset + 3] := Sample[3];
       end;
       Inc(Index);
     end;

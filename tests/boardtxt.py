@@ -857,6 +857,10 @@ def run(request,database,administrator,member,base):
     tga_555_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 15, 32)
     tga_555 = tga_555_header + struct.pack('<H', (31 << 10) | (16 << 5))
     tga_555a_rle = struct.pack('<BBBHHBHHHHBB', 0, 0, 10, 0, 0, 0, 0, 0, 1, 1, 16, 33) + b'\x80' + tga_555[-2:]
+    tga_indexed_header = struct.pack('<BBBHHBHHHHBB', 0, 1, 1, 17, 1, 24, 0, 0, 1, 1, 8, 32)
+    tga_indexed = tga_indexed_header + bytes((0, 132, 255, 17))
+    tga_indexed_rle_header = struct.pack('<BBBHHBHHHHBB', 0, 1, 9, 300, 1, 32, 0, 0, 1, 1, 16, 32)
+    tga_indexed_rle = tga_indexed_rle_header + bytes((0, 0, 255, 96, 0x80)) + struct.pack('<H', 300)
     def make_tiff(pixels, compression):
         tags = [
             (256, 4, 1), (257, 4, 1), (258, 3, 8), (259, 3, compression),
@@ -895,6 +899,10 @@ def run(request,database,administrator,member,base):
             ('image/x-tga', tga_gray_alpha, 1),
             ('image/x-targa', tga_gray_alpha_rle, 1),
             ('image/x-targa', tga_gray_alpha_rle[:-1], 0),
+            ('image/x-tga', tga_indexed, 1),
+            ('image/x-targa', tga_indexed_rle, 1),
+            ('image/x-tga', tga_indexed[:-1] + bytes((18,)), 0),
+            ('image/x-targa', tga_indexed_rle_header + bytes((0, 0)), 0),
             ('image/x-tga', tga_555, 1),
             ('image/x-targa', tga_555a_rle, 1),
             ('image/x-targa', tga_555a_rle[:-1], 0),
@@ -922,7 +930,7 @@ def run(request,database,administrator,member,base):
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
                     if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_gray_alpha, tga_gray_alpha_rle,
-                                    tga_555, tga_555a_rle):
+                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle):
                         offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
@@ -938,7 +946,7 @@ def run(request,database,administrator,member,base):
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
                         elif contents in (tga_gray_alpha, tga_gray_alpha_rle):
                             expected = {4: (123, 96), 6: (123, 123, 123, 96)}[color_type]
-                        elif contents == tga_555:
+                        elif contents in (tga_555, tga_indexed):
                             expected = {2: (255, 132, 0), 6: (255, 132, 0, 255)}[color_type]
                         elif contents == tga_555a_rle and color_type == 2:
                             expected = (255, 132, 0)

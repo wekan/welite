@@ -266,7 +266,7 @@ Next, after this goal:
   Inactivity archive settings pass the shared browser audit on WeLite.
   By what they wait for: field-group parity beyond the JSON and ZIP selections
   recorded in CHANGES.md, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
-  WebP, Netpbm, uncompressed and RLE 8/16-bit grayscale and 15/16/24/32-bit truecolor TGA and Linux TIFF decoder support,
+  WebP, Netpbm, uncompressed and RLE 8/16-bit grayscale and 15/16/24/32-bit truecolor TGA, indexed TGA and Linux TIFF decoder support,
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
   An assigned-only member: the attachment API, the file routes, the
