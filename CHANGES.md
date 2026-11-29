@@ -1387,6 +1387,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   before the destination board is created. The Attachments field group
   also controls card cover references. ZIP import reconnects the cover
   to the new attachment ID when the file is present.
+  This selection also controls attached card links in native JSON and ZIP
+  exports and selective ZIP imports.
   The ZIP API can also scope the archive to a swimlane, list, card or
   checklist and filter optional fields. It retains the selected cards'
   containers and includes file bytes only for the exported attachments.

@@ -50,7 +50,7 @@ def run(request,database,administrator,member,base):
         con.execute("INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) "
                     "VALUES('txtcard','txtchild','blocks','#123456','link')")
         decorations=dict(locations=[dict(_id='pier', name='Pier')],
-                         stickers=[dict(icon='star', name='Star')], internalOnly='storage metadata')
+                         stickers=[dict(icon='star', name='Star')], attachedCardIds=['txtchild'], internalOnly='storage metadata')
         con.execute("UPDATE cards SET extra_json=? WHERE id='txtcard'", (json.dumps(decorations),))
         for relation in ('card_members', 'card_assignees'):
             con.execute(f"INSERT INTO {relation}(cardId,userId) VALUES('txtcard',?)", (author,))
@@ -173,6 +173,10 @@ def run(request,database,administrator,member,base):
             ):
                 record = next(row for row in document[collection] if row['_id'] == identity)
                 assert record.get(key) == (archive_stamp if 'dates' in fields.split(',') else None)
+            parent_card = next(row for row in document['cards'] if row['_id'] == 'txtcard')
+            assert parent_card.get('attachedCardIds') == (
+                ['txtchild'] if 'attachments' in fields.split(',') else None
+            )
             child = next(row for row in document['cards'] if row['_id'] == 'txtchild')
             parent = next(row for row in document['cards'] if row['_id'] == 'txtcard')
             if 'people' in fields.split(','):
@@ -236,6 +240,10 @@ def run(request,database,administrator,member,base):
     with sqlite3.connect(database) as con:
         assert con.execute("SELECT color,settings_json FROM boards WHERE id=?",
                            (selected_id,)).fetchone() == ('belize', '{}')
+        assert con.execute(
+            "SELECT json_extract(extra_json,'$.attachedCardIds') FROM cards WHERE boardId=? AND title='Hidden until expanded'",
+            (selected_id,),
+        ).fetchone() == (None,)
         assert con.execute(
             "SELECT title,sort FROM swimlanes WHERE boardId=? ORDER BY sort", (selected_id,),
         ).fetchall() == [('txtlane', 0), ('txtlane2', 1), ('txtempty', 2)]

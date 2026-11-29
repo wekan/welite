@@ -4780,6 +4780,7 @@ begin
         for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('sort');
       end;
     RemoveCardFields('attachments', ['coverId']);
+    if NativeFormat then RemoveCardFields('attachments', ['attachedCardIds']);
     if Selected.IndexOf('board-header') < 0 then
     begin
       for Key in ['description','members','createdAt','modifiedAt'] do Board.Delete(Key);
