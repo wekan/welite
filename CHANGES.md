@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify watchers of comment edits and REST deletions. The drawer retains
+  the text from the activity, even after another edit or deletion.
 - Notify watchers when REST creates a checklist or an item, including initial
   items, and when REST deletes the checklist. The tray retains its title.
 - Notify watchers of REST checklist item completion and checklist completion

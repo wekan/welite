@@ -585,7 +585,7 @@ begin
     Title('lists', Data('oldListId')) + ',' + Title('swimlanes', Data('oldSwimlaneId')) + ',' + Title('boards', Data('oldBoardId')) + ',' +
     'COALESCE(NULLIF('+Data('checklistName')+',''''),'+Title('checklists', Data('checklistId'))+'),' + 'COALESCE(NULLIF('+Data('checklistItemName')+',''''),'+Title('checklist_items', Data('checklistItemId'))+'),' +
     'COALESCE(' + Data('attachmentName') + ',''''),' +
-    'COALESCE((SELECT text FROM card_comments WHERE id=' + Data('commentId') + '),''''),' +
+    'COALESCE(' + Data('commentText') + ',(SELECT text FROM card_comments WHERE id=' + Data('commentId') + '),''''),' +
     'COALESCE((SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +
     // #3141: an admin-only field's value reaches only board admins.
     'CASE WHEN COALESCE((SELECT adminOnly FROM custom_fields WHERE id=' + Data('customFieldId') + '),0)=0 OR EXISTS(SELECT 1 FROM board_members m ' +

@@ -16133,7 +16133,7 @@ begin
   Result:=(Trim(Title)<>'') and (Pos(#0,Title)=0);
 end;
 
-function ChecklistActivitySql(Db:TWLDb;const UserId,BoardId,CardId,Stamp,Kind,Source,Filter,Data:string):string;
+function CardChildActivitySql(Db:TWLDb;const UserId,BoardId,CardId,Stamp,Kind,Source,Filter,Data:string):string;
 var ActivityId:string; Rows:TWLRows;
 begin
   ActivityId:=NewId;
@@ -16158,7 +16158,7 @@ begin
   if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
     QuotedStr(ChecklistId)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+
     ',(SELECT coalesce(max(sort),-1)+1 FROM checklists WHERE cardId='+QuotedStr(CardId)+'),'+Stamp+','+Stamp+'); '+
-    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists','entry.id='+QuotedStr(ChecklistId),
+    CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists','entry.id='+QuotedStr(ChecklistId),
       'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');ChecklistId:='';Error:='Could not create checklist';Exit(500);end;
 end;
@@ -16175,7 +16175,7 @@ begin
   if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
     QuotedStr(ItemId)+','+QuotedStr(ChecklistId)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+
     ',(SELECT coalesce(max(sort),-1)+1 FROM checklist_items WHERE checklistId='+QuotedStr(ChecklistId)+'),'+Stamp+','+Stamp+'); '+
-    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items','entry.id='+QuotedStr(ItemId),
+    CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items','entry.id='+QuotedStr(ItemId),
       'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');ItemId:='';Error:='Could not create checklist item';Exit(500);end;
 end;
@@ -16206,10 +16206,10 @@ begin
   Finished:='entry.id='+QuotedStr(ChecklistId)+' AND (entry.hideAllChecklistItems=1 OR NOT EXISTS('+
     'SELECT 1 FROM checklist_items i WHERE i.checklistId=entry.id AND COALESCE(i.isFinished,0)<>1))';
   ChecklistActivity:='json_object(''checklistId'',entry.id,''checklistName'',entry.title)';
-  BeforeChange:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'uncompleteChecklist','checklists',Finished,ChecklistActivity);
-  AfterChange:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,IfThen(IsFinished,'checkedItem','uncheckedItem'),'checklist_items',ItemScope,
+  BeforeChange:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'uncompleteChecklist','checklists',Finished,ChecklistActivity);
+  AfterChange:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,IfThen(IsFinished,'checkedItem','uncheckedItem'),'checklist_items',ItemScope,
     'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
-    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'completeChecklist','checklists',Finished,ChecklistActivity);
+    CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'completeChecklist','checklists',Finished,ChecklistActivity);
 end;
 
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
@@ -16242,7 +16242,7 @@ begin
   Predicate:='id='+QuotedStr(ChecklistId)+' AND cardId='+QuotedStr(CardId)+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklists WHERE '+Predicate+
     ')=1 THEN 1 ELSE json(''Checklist scope changed'') END; '+
-    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
+    CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
       'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+
     'DELETE FROM checklists WHERE '+Predicate+
     '; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM checklists WHERE '+Predicate+') THEN 1 ELSE json(''Checklist write failed'') END; COMMIT;') then
@@ -16259,7 +16259,7 @@ begin
   Scope := 'id=' + QuotedStr(ItemId) + ' AND checklistId=' + QuotedStr(ChecklistId) +
     ' AND cardId=' + QuotedStr(CardId) + ' AND (boardId IS NULL OR boardId=' + QuotedStr(BoardId) + ')';
   if not T.Db.Exec('BEGIN IMMEDIATE; '+
-    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removedChecklistItem','checklist_items',
+    CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removedChecklistItem','checklist_items',
       'entry.id='+QuotedStr(ItemId)+' AND entry.checklistId='+QuotedStr(ChecklistId),
       'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
     'DELETE FROM checklist_items WHERE ' + Scope +
@@ -17125,7 +17125,7 @@ begin
         Id:=NewId;Stamp:=QuotedStr(NowIso);
         Sql:='BEGIN IMMEDIATE; INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) VALUES('+
           QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',0,'+Stamp+','+Stamp+','+Due+'); ';
-        Sql:=Sql+ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists',
+        Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists',
           'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)');
         for i:=0 to Count-1 do
         begin
@@ -17135,7 +17135,7 @@ begin
           Sql:=Sql+'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
             QuotedStr(ItemId)+','+QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+
             QuotedStr(ItemTitle)+','+IntToStr(i)+','+Stamp+','+Stamp+'); '+
-            ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
+            CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
               'entry.id='+QuotedStr(ItemId),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)');
         end;
       except SendJson(aResponse,'{"error":"Invalid checklist title, items or dueAt"}',400);Exit;end;
@@ -17230,7 +17230,7 @@ begin
       if NewTitle<>'' then Predicate:=UpdateScope;
     end else
     begin
-      Statement:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
+      Statement:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
         'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+
         'DELETE FROM checklists WHERE '+Predicate;
       FinalCheck:='NOT EXISTS(SELECT 1 FROM checklists WHERE '+Predicate+')';
@@ -17288,7 +17288,7 @@ begin
     'VALUES(%s,%s,%s,%s,%s,0,%s,%s,%s); ',
     [QuotedStr(Id), QuotedStr(ChecklistId), QuotedStr(CardId), QuotedStr(BoardId),
      QuotedStr(Title), Stamp, Stamp,Due])+
-    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
+    CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
       'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create checklist item');Exit;end;
   SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
@@ -17404,7 +17404,7 @@ end;
 
 // GET one comment / DELETE one comment
 function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId,Input:string;out Error:string):Integer;
-var Scope, Text:string; R:TWLRows; Before,After:TJSONObject;
+var Scope, Text, Activity, Stamp:string; R:TWLRows; Before,After:TJSONObject;
 begin
   Error:='';
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Comment edit forbidden';Exit(403);end;
@@ -17420,9 +17420,12 @@ begin
   begin Error:='Invalid comment';Exit(400);end;
   if Text=R[0][0] then Exit(200);
   Scope:=Scope+' AND text='+QuotedStr(R[0][0])+' AND userId='+QuotedStr(R[0][1]);
+  Stamp:=QuotedStr(NowIso);
+  Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'editComment','card_comments',
+    'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
     Scope+') THEN 1 ELSE json(''Comment changed'') END; UPDATE card_comments SET text='+QuotedStr(Text)+
-    ',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+'; COMMIT;') then
+    ',modifiedAt='+Stamp+' WHERE '+Scope+'; '+Activity+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not edit comment';Exit(500);end;
   Before:=TJSONObject.Create(['field','text','value',R[0][0]]);
   After:=TJSONObject.Create(['field','text','value',Text]);
@@ -17437,7 +17440,7 @@ begin
 end;
 
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Error: string; R: TWLRows; O,Snapshot: TJSONObject; Code:Integer;
+var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Error, Activity: string; R: TWLRows; O,Snapshot: TJSONObject; Code:Integer;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -17454,8 +17457,10 @@ begin
     begin SendError(aResponse,403,'Comment deletion forbidden');Exit;end;
     Scope:=Scope+' AND text='+QuotedStr(R[0][1])+' AND userId='+QuotedStr(R[0][2])+
       ' AND COALESCE(modifiedAt,'''')='+QuotedStr(R[0][4])+' AND COALESCE(parentId,'''')='+QuotedStr(R[0][5]);
+    Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'deleteComment','card_comments',
+      'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
     if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
-      Scope+') THEN 1 ELSE json(''Comment changed'') END; DELETE FROM card_comments WHERE '+Scope+'; COMMIT;') then
+      Scope+') THEN 1 ELSE json(''Comment changed'') END; '+Activity+'DELETE FROM card_comments WHERE '+Scope+'; COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not delete comment');Exit;end;
     Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',CommentId,'boardId',BoardId,
       'cardId',CardId,'userId',R[0][2],'text',R[0][1],'createdAt',R[0][3],'modifiedAt',R[0][4],'parentId',R[0][5]])]);
