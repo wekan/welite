@@ -263,6 +263,37 @@ def run(request,database,administrator,member,base):
             assert child['parentIds'] == (['txtcard', 'txtoldchild'] if archived == 'true' else ['txtcard']), (archived, document['subtaskItems'])
     with sqlite3.connect(database) as con:
         con.execute("UPDATE cards SET extra_json='{}' WHERE id='txtchild'")
+    with sqlite3.connect(database) as con:
+        con.execute("UPDATE swimlanes SET archived=1 WHERE id='txtlane2'")
+        con.execute("UPDATE lists SET archived=1 WHERE id='txtlist2'")
+        con.executemany(
+            "INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,createdAt,modifiedAt,dateLastActivity) "
+            "VALUES(?,'boardtxt',?,?,?,?,'now','now','now')",
+            [('txtarchlistcard', 'txtlane', 'txtlist2', 'In archived list', author),
+             ('txtarchlanecard', 'txtlane2', 'txtlist3', 'In archived lane', author)],
+        )
+    for archived in ('true', 'false'):
+        options = urlencode(dict(token=administrator, archived=archived))
+        status, _, body = request('GET', '/api/boards/boardtxt/export?' + options)
+        assert status == 200, body
+        status, _, archive = request('GET', '/api/boards/boardtxt/exportZip?' + options)
+        assert status == 200, archive
+        with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+            exported_zip = json.loads(bundle.read('wekan.json'))
+        for document in (json.loads(body), exported_zip):
+            visible = archived == 'true'
+            assert any(row['_id'] == 'txtcard' for row in document['cards'])
+            for collection, hidden in (
+                ('swimlanes', {'txtlane2'}),
+                ('lists', {'txtlist2', 'txtlist3', 'txtlist4'}),
+                ('cards', {'txtarchlistcard', 'txtarchlanecard'}),
+            ):
+                ids = {row['_id'] for row in document[collection]}
+                assert ids.intersection(hidden) == (hidden if visible else set())
+    with sqlite3.connect(database) as con:
+        con.execute("UPDATE swimlanes SET archived=0 WHERE id='txtlane2'")
+        con.execute("UPDATE lists SET archived=0 WHERE id='txtlist2'")
+        con.execute("DELETE FROM cards WHERE id IN ('txtarchlistcard','txtarchlanecard')")
     status, _, full_archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                       urlencode(dict(token=administrator)))
     assert status == 200, full_archive
