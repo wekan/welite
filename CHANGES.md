@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- The shared Chromium activity and notification suite passed all 37 cases
+  in both WeLite and Weddy against FerretDB.
 - Shared Chromium coverage verifies that HTML5 card member additions and
   removals notify watchers and name the affected member.
 - Keep the label name from the time it was added or removed in the
