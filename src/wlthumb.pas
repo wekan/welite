@@ -260,6 +260,7 @@ function ReadPCX(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean
 var Header: array[0..127] of Byte; Palette: array[0..767] of Byte;
   Data, Row: TBytes;
   Width, Height, Planes, Stride, Offset, Limit, X, Y, PosInRow, Count, Dest, Index: Integer;
+  Bits, Plane, BitOffset, SampleMask: Integer;
   Value: Byte;
   function HeaderWord(Index: Integer): Integer;
   begin
@@ -269,18 +270,33 @@ begin
   Result := False;
   if Stream.Size < SizeOf(Header) then Exit;
   Stream.ReadBuffer(Header, SizeOf(Header));
-  if (Header[0] <> 10) or (Header[2] > 1) or (Header[3] <> 8) then Exit;
+  if (Header[0] <> 10) or (Header[2] > 1) or not (Header[3] in [1, 2, 4, 8]) then Exit;
+  Bits := Header[3];
   Width := HeaderWord(8) - HeaderWord(4) + 1;
   Height := HeaderWord(10) - HeaderWord(6) + 1;
   Size := Point(Width, Height);
   if not ValidSize(Size) then Exit;
   Planes := Header[65];
   Stride := HeaderWord(66);
-  if not (Planes in [1, 3]) or (Stride < Width) or Odd(Stride) then Exit;
+  if (Stride < (Width * Bits + 7) div 8) or Odd(Stride) then Exit;
+  if Bits = 8 then
+  begin
+    if not (Planes in [1, 3]) then Exit;
+  end
+  else if (Planes = 0) or (Bits * Planes > 4) then Exit;
+  SampleMask := (1 shl Bits) - 1;
   // Padding counts against the decoded byte budget too.
   if Int64(Stride) * Planes * Height > Int64(MaxPixels) * 4 then Exit;
   Limit := Stream.Size - SizeOf(Header);
-  if Planes = 1 then
+  if Bits < 8 then
+  begin
+    Move(Header[16], Palette[0], 48);
+    // Monochrome files may leave both header palette entries unset.
+    if (Bits * Planes = 1) and (Palette[0] = 0) and (Palette[1] = 0) and
+      (Palette[2] = 0) and (Palette[3] = 0) and (Palette[4] = 0) and (Palette[5] = 0) then
+      FillByte(Palette[3], 3, 255);
+  end
+  else if Planes = 1 then
   begin
     // Eight-bit indexed PCX files end with a marker and 256 RGB entries.
     Dec(Limit, SizeOf(Palette) + 1);
@@ -319,11 +335,16 @@ begin
     for X := 0 to Width - 1 do
     begin
       Dest := (Y * Width + X) * 4;
-      if Planes = 1 then
+      if Bits < 8 then
       begin
-        Index := Row[X] * 3;
-        Move(Palette[Index], Pixels[Dest], 3);
+        BitOffset := X * Bits;
+        Index := 0;
+        for Plane := 0 to Planes - 1 do
+          Index := Index or (((Row[Plane * Stride + BitOffset div 8] shr
+            (8 - Bits - (BitOffset and 7))) and SampleMask) shl (Plane * Bits));
+        Move(Palette[Index * 3], Pixels[Dest], 3);
       end
+      else if Planes = 1 then Move(Palette[Row[X] * 3], Pixels[Dest], 3)
       else
       begin
         Pixels[Dest] := Row[X];
