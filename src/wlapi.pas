@@ -16583,7 +16583,7 @@ end;
 
 procedure ApiCardEdit(aRequest:TRequest; aResponse:TResponse);
 const DateFields:array[0..3] of string=('receivedAt','startAt','dueAt','endAt');
-var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId:string;
+var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TitleActivity:string;
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
@@ -16787,7 +16787,12 @@ begin
   if HasDate then OldDates:=T.Db.Query('SELECT receivedAt,startAt,dueAt,endAt FROM cards WHERE '+Scope+';');
   if HasCompletion then OldDone:=CardCompletionOf(T.Db,Scope);
   if HasOvertime then OldOvertime:=Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+' AND isOvertime=1;'))=1;
-  if HasTitle then OldTitle:=CardTextOf(T.Db,CardId,'title');
+  TitleActivity:='';
+  if HasTitle then
+  begin
+    OldTitle:=CardTextOf(T.Db,CardId,'title');
+    TitleActivity:=CardTextActivitySql(T.Db,UserId,BoardId,CardId,Scope,'title',NewTitle);
+  end;
   if HasDescription then OldDescription:=CardTextOf(T.Db,CardId,'description');
   RelationGuard:='';
   for RelationIndex:=Low(RequestedSets) to High(RequestedSets) do
@@ -16805,7 +16810,7 @@ begin
       ' THEN 1 ELSE json(''Card assignments changed'') END; ';
   end;
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+
-    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+Sets+ArchiveSql+Relations+' COMMIT;') then
+    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TitleActivity+Sets+ArchiveSql+Relations+' COMMIT;') then
   begin
     T.Db.Exec('ROLLBACK;');
     if HasTitle and (Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1) then

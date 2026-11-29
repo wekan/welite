@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify card watchers of REST title changes with the previous and new
+  titles. The activity commits with the card edit.
 - Notify card watchers when the HTML5 card title changes. The notice shows
   both titles and links to the card. Repeating the same title is silent.
 - Shared Chromium coverage verifies watcher notices when a ZIP is imported
