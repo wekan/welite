@@ -3485,7 +3485,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3573,6 +3573,8 @@ begin
   Result.Creator := BoardSettingFlag(Db, BoardId, 'allowsCreatorOnMinicard', False);
   Result.AttachmentCount := BoardSettingFlag(Db, BoardId, 'allowsBadgeAttachmentOnMinicard', False);
   Result.Attachments := BoardSettingFlag(Db, BoardId, 'allowsAttachmentListOnMinicard', False);
+  Result.ChecklistTitle := BoardSettingFlag(Db, BoardId, 'allowsChecklistTitleOnMinicard', True);
+  Result.ChecklistDue := BoardSettingFlag(Db, BoardId, 'allowsChecklistDueDateOnMinicard', False);
   Result.ChecklistCount := BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnMinicard', False);
   Result.Complete := SetDates and BoardSettingFlag(Db, BoardId, 'allowsDueCompleteOnMinicard', False);
   Result.SwimlaneName := BoardSettingFlag(Db, BoardId, 'allowsSwimlaneNameOnMinicard', False);
@@ -3701,13 +3703,13 @@ begin
 end;
 
 function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string;
-  Writable: Boolean): string;
+  Writable, ShowTitle, ShowDue: Boolean): string;
 var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText: string; Folded, Finished: Boolean;
 begin
   Result := '';
   ChecklistId := '';
   Folded := False;
-  Rows := Db.Query('SELECT c.id,c.title,i.id,i.title,i.isFinished FROM checklists c LEFT JOIN checklist_items i ' +
+  Rows := Db.Query('SELECT c.id,c.title,i.id,i.title,i.isFinished,c.dueAt FROM checklists c LEFT JOIN checklist_items i ' +
     'ON i.checklistId=c.id AND i.cardId=c.cardId AND COALESCE(c.hideAllChecklistItems,0)=0 ' +
     'AND (COALESCE(c.hideCheckedChecklistItems,0)=0 OR COALESCE(i.isFinished,0)=0) WHERE c.cardId=' + QuotedStr(CardId) +
     ' AND (c.boardId IS NULL OR c.boardId=' + QuotedStr(BoardId) + ') AND c.showChecklistAtMinicard=1 ORDER BY c.sort,c.id,i.sort,i.id;');
@@ -3729,7 +3731,11 @@ begin
           '" data-collapsed="' + IfThen(Folded, 'true', '') + '" aria-expanded="' + IfThen(Folded, 'false', 'true') +
           '" aria-label="' + HtmlAttr(LabelText) + '" title="' + HtmlAttr(LabelText) + '"></a>';
       end;
-      Result := Result + '<h4 class="checklist-title">' + E(Row[1]) + '</h4></div>';
+      if ShowTitle then Result := Result + '<h4 class="checklist-title">' + E(Row[1]) + '</h4>';
+      if ShowDue and (Row[5] <> '') then
+        Result := Result + '<span class="minicard-checklist-due" title="' + HtmlAttr(Words.Text('card-due', 'Due')) +
+          '"><i class="fa fa-clock-o"></i> ' + E(FormatShownDate(Row[5], ViewDateFormat)) + '</span>';
+      Result := Result + '</div>';
       if not Folded then Result := Result + '<div class="minicard-checklist-items js-checklist-items">';
     end;
     if Folded or (Row[2] = '') then Continue;
@@ -4115,7 +4121,7 @@ begin
   Piece('checklistCount');
   if Shows.Subtasks then Result := Result + MinicardSubtaskProgress(Db, Words, UserId, BoardId, CardId, LinkedId);
   Piece('subtasks');
-  Result := Result + MinicardChecklists(Db, Words, UserId, BoardId, CardId, Writable);
+  Result := Result + MinicardChecklists(Db, Words, UserId, BoardId, CardId, Writable, Shows.ChecklistTitle, Shows.ChecklistDue);
   Piece('checklists');
   // Requested By, its location, its last activity and the description's
   // badge, as Card Settings shows them on the minicard (board.pug).

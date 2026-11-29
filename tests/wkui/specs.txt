@@ -648,3 +648,4 @@ weddy-specs/02-board-and-cards.e2e.js: minicard text notes count only the cardâ€
 weddy-specs/02-board-and-cards.e2e.js: minicard subtask progress includes completed and archived subtasks
 weddy-specs/02-board-and-cards.e2e.js: minicard parent titles follow the boardâ€™s placement and path settings
 weddy-specs/02-board-and-cards.e2e.js: minicards show the list title when the card or board requests it
+weddy-specs/02-board-and-cards.e2e.js: minicard checklist titles and due dates have separate visibility settings
