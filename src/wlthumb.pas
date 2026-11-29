@@ -490,34 +490,61 @@ function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean
 var Header: array[0..53] of Byte; Width, Height: LongInt;
   Row: TBytes; Palette: array[0..1023] of Byte;
   Bits, PixelBytes, Stride, X, Y, DestY, Source, Dest, Index: Integer;
-  PixelOffset, PaletteCount: Cardinal;
+  PixelOffset, PaletteCount, Compression, PackedColor, UsedBits: Cardinal;
+  MaskBytes: array[0..11] of Byte;
+  Masks, ChannelMax: array[0..2] of Cardinal;
+  Shifts: array[0..2] of Integer;
+  Channel: Integer;
   BottomUp: Boolean; Color: Word;
-  function LE32(Offset: Integer): Cardinal;
+  function LE32(const Data: array of Byte; Offset: Integer): Cardinal;
   begin
-    Result := Cardinal(Header[Offset]) or (Cardinal(Header[Offset+1]) shl 8) or
-      (Cardinal(Header[Offset+2]) shl 16) or (Cardinal(Header[Offset+3]) shl 24);
+    Result := Cardinal(Data[Offset]) or (Cardinal(Data[Offset+1]) shl 8) or
+      (Cardinal(Data[Offset+2]) shl 16) or (Cardinal(Data[Offset+3]) shl 24);
   end;
 begin
   Result := False;
   Stream.ReadBuffer(Header, SizeOf(Header));
-  if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) or (LE32(14) <> 40) or
+  if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) or (LE32(Header, 14) <> 40) or
     (Header[26] <> 1) or (Header[27] <> 0) or (Header[29] <> 0) or
-    not (Header[28] in [1, 4, 8, 16, 24, 32]) or (LE32(30) <> 0) then Exit;
+    not (Header[28] in [1, 4, 8, 16, 24, 32]) then Exit;
+  Compression := LE32(Header, 30);
+  if (Compression <> 0) and ((Compression <> 3) or not (Header[28] in [16, 32])) then Exit;
   Bits := Header[28];
   PixelBytes := Bits div 8;
-  PixelOffset := LE32(10);
+  PixelOffset := LE32(Header, 10);
   if (PixelOffset < SizeOf(Header)) or (PixelOffset > Stream.Size) then Exit;
   PaletteCount := 0;
   if Bits <= 8 then
   begin
-    PaletteCount := LE32(46);
+    PaletteCount := LE32(Header, 46);
     if PaletteCount = 0 then PaletteCount := 1 shl Bits;
     if (PaletteCount > 1 shl Bits) or (PaletteCount * 4 > PixelOffset - SizeOf(Header)) then Exit;
     Stream.ReadBuffer(Palette, PaletteCount * 4);
   end;
+  if Compression = 3 then
+  begin
+    if PixelOffset < SizeOf(Header) + SizeOf(MaskBytes) then Exit;
+    Stream.ReadBuffer(MaskBytes, SizeOf(MaskBytes));
+    UsedBits := 0;
+    for Channel := 0 to 2 do
+    begin
+      Masks[Channel] := LE32(MaskBytes, Channel * 4);
+      if (Masks[Channel] = 0) or ((Masks[Channel] and UsedBits) <> 0) or
+        ((Bits = 16) and (Masks[Channel] > $FFFF)) then Exit;
+      UsedBits := UsedBits or Masks[Channel];
+      ChannelMax[Channel] := Masks[Channel];
+      Shifts[Channel] := 0;
+      while (ChannelMax[Channel] and 1) = 0 do
+      begin
+        ChannelMax[Channel] := ChannelMax[Channel] shr 1;
+        Inc(Shifts[Channel]);
+      end;
+      if (QWord(ChannelMax[Channel]) and (QWord(ChannelMax[Channel]) + 1)) <> 0 then Exit;
+    end;
+  end;
   Stream.Position := PixelOffset;
-  Width := LongInt(LE32(18));
-  Height := LongInt(LE32(22));
+  Width := LongInt(LE32(Header, 18));
+  Height := LongInt(LE32(Header, 22));
   if (Width <= 0) or (Height = 0) or (Height = Low(LongInt)) then Exit;
   BottomUp := Height > 0;
   Height := Abs(Height);
@@ -545,6 +572,14 @@ begin
         Pixels[Dest + 1] := Palette[Source + 1];
         Pixels[Dest + 2] := Palette[Source];
       end
+      else if Compression = 3 then
+      begin
+        if PixelBytes = 2 then PackedColor := Row[Source] or (Cardinal(Row[Source + 1]) shl 8)
+        else PackedColor := LE32(Row, Source);
+        for Channel := 0 to 2 do
+          Pixels[Dest + Channel] := (QWord((PackedColor and Masks[Channel]) shr Shifts[Channel]) * 255 +
+            ChannelMax[Channel] div 2) div ChannelMax[Channel];
+      end
       else if PixelBytes = 2 then
       begin
         Color := Row[Source] or (Word(Row[Source + 1]) shl 8);
@@ -558,7 +593,7 @@ begin
         Pixels[Dest + 1] := Row[Source + 1];
         Pixels[Dest + 2] := Row[Source];
       end;
-      // BI_RGB reserves any extra bits and all pixels are opaque.
+      // Only RGB channels are declared in the supported headers.
       Pixels[Dest + 3] := 255;
     end;
   end;

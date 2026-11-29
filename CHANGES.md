@@ -1341,7 +1341,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Excel card layouts embed uncompressed 1-, 4-, 8-, 16-, 24- and 32-bit BMP attachments
   as PNG previews, including the `image/x-ms-bmp` MIME type. The reserved
   bits in 16- and 32-bit BI_RGB images do not affect opacity. Indexed
-  previews reject incomplete palettes and invalid color indexes. Excel layouts
+  previews reject incomplete palettes and invalid color indexes.
+  BI_BITFIELDS BMP previews support 16- and 32-bit RGB masks and reject
+  incomplete, overlapping or noncontiguous masks. Excel layouts
   also support Netpbm bitmap, graymap and pixmap attachments within the
   thumbnail limits. HTTP
   tests cover text and binary encodings for all three formats, plus
