@@ -17681,7 +17681,7 @@ end;
 
 // The attachment, of the card on the board, an image still there - a raster
 // one, or an SVG, which is stored and served sanitized (src/wlsvg.pas).
-function ViewImageAttachment(const T:TWLTenant;const BoardId,CardId,AttachmentId:string;out Error:string; AllowThumbnail:Boolean=False):Integer;
+function ViewImageAttachment(const T:TWLTenant;const BoardId,CardId,AttachmentId:string;out Error:string):Integer;
 var Rows:TWLRows;
   Kind:string;
 begin
@@ -17693,7 +17693,7 @@ begin
   Kind:=Rows[0][0];
   if (Kind<>'image/png') and (Kind<>'image/jpeg') and (Kind<>'image/gif') and
     (Kind<>'image/webp') and (Kind<>'image/svg+xml') and
-    not (AllowThumbnail and SupportsAttachmentThumbnail(Kind)) then
+    not SupportsAttachmentThumbnail(Kind) then
   begin Error:='Only an image is a cover or a background';Exit(400);end;
   Result:=200;
 end;
@@ -17703,7 +17703,7 @@ var Scope,Next:string;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
-  Result:=ViewImageAttachment(T,BoardId,CardId,AttachmentId,Error,True);
+  Result:=ViewImageAttachment(T,BoardId,CardId,AttachmentId,Error);
   if Result<>200 then Exit;
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   // The same image again takes the cover off.

@@ -2076,7 +2076,7 @@ begin
         Act + '/cover" up-submit up-target=".board-wrapper">' + IfThen(Id = Cover,
         '<button class="js-remove-cover" type="submit">' + E(Words.Text('remove-cover', 'Remove cover image from minicard')) + '</button>',
         '<button class="js-add-cover" type="submit">' + E(Words.Text('add-cover', 'Add cover image to minicard')) + '</button>') + '</form></li>';
-      if Admin and not ThumbnailOnly then
+      if Admin then
         Result := Result + '<li><form method="post" action="' + Act + '/background" up-submit up-target=".board-wrapper">' +
           IfThen('/cdn/storage/attachments/' + Id = Background,
           '<button class="js-remove-background-image" type="submit">' + E(Words.Text('remove-background-image', 'Remove background image')) + '</button>',
@@ -3840,16 +3840,24 @@ end;
 // raster image attachments, by its address.
 function BackgroundStyle(Db: TWLDb; const BoardId, Url: string): string;
 const Prefix = '/cdn/storage/attachments/';
-var Id: string; i: Integer;
+var Id, MimeType, ImageUrl: string; i: Integer; Rows: TWLRows;
 begin
   Result := '';
   if Copy(Url, 1, Length(Prefix)) <> Prefix then Exit;
   Id := Copy(Url, Length(Prefix) + 1, MaxInt);
   if (Id = '') or (Length(Id) > 64) then Exit;
   for i := 1 to Length(Id) do if not (Id[i] in ['A'..'Z', 'a'..'z', '0'..'9', '_', '-']) then Exit;
-  if Length(Db.Query('SELECT 1 FROM attachments WHERE id=' + QuotedStr(Id) + ' AND boardId=' + QuotedStr(BoardId) +
-    ' AND type IN (''image/png'',''image/jpeg'',''image/pjpeg'',''image/gif'',''image/webp'',''image/bmp'',''image/svg+xml'') AND ' + LiveAttachmentSQL(Db) + ';')) <> 1 then Exit;
-  Result := ' style="background-image: url(' + Prefix + Id + '); background-size: cover;"';
+  Rows := Db.Query('SELECT COALESCE(type,'''') FROM attachments WHERE id=' + QuotedStr(Id) + ' AND boardId=' + QuotedStr(BoardId) +
+    ' AND ' + LiveAttachmentSQL(Db) + ';');
+  if Length(Rows) <> 1 then Exit;
+  MimeType := Rows[0][0];
+  ImageUrl := Prefix + Id;
+  if not RasterAttachment(MimeType) and (MimeType <> 'image/svg+xml') then
+  begin
+    if not SupportsAttachmentThumbnail(MimeType) then Exit;
+    ImageUrl := ImageUrl + '/thumbnail';
+  end;
+  Result := ' style="background-image: url(' + ImageUrl + '); background-size: cover;"';
 end;
 
 threadvar

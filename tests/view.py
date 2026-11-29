@@ -1043,9 +1043,14 @@ def http_checks(server, tmp, backend):
         photo_action = '%s/attachments/%s' % (card_path, qoi_id.decode())
         status, _, page, _ = request('POST', photo_action + '/cover', {}, cookie=owner)
         assert status == 200 and b'class="minicard-cover"><img src="' + thumb + b'"' in page
-        assert request('POST', photo_action + '/background', {}, cookie=owner)[0] == 400
+        status, _, page, _ = request('POST', photo_action + '/background', {}, cookie=owner)
+        background = b'background-image: url(' + thumb + b')'
+        assert status == 200 and background in page and b'js-remove-background-image' in page
+        assert background in request('GET', route, cookie=worker)[2]
+        status, _, page, _ = request('POST', photo_action + '/background', {}, cookie=owner)
+        assert status == 200 and background not in page
         assert request('POST', photo_action + '/delete', {}, cookie=owner)[0] == 200
-        print('PASS: QOI gallery, cover, and original download (%s SQLite)' % backend)
+        print('PASS: QOI gallery, cover, background, and original download (%s SQLite)' % backend)
         jpeg = base64.b64decode(
             '/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcH'
             'CAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAABQcQAQAAAAAAAAAAAAAAAAAA'

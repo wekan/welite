@@ -1363,8 +1363,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   including the `image/x-tiff` MIME type. A truncated TIFF is skipped.
   QOI attachments also render as PNG, including per-pixel alpha. The
   decoder checks dimensions, pixel counts and the end marker. The card
-  gallery and minicard covers use thumbnails for QOI and other supported
-  formats, while the original file remains downloadable.
+  gallery, minicard covers and board backgrounds use thumbnails for QOI
+  and other supported formats. The original file remains downloadable.
   Preview format detection accepts mixed-case MIME types and parameters.
 
 - Export one card to Excel from Card Actions with selectable fields. The
