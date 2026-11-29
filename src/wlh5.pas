@@ -35,6 +35,8 @@ uses
 
 function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination:string;
   const CardSelection:string='SELECT id FROM structural_moving_cards'):string;
+function RemapSwimlaneScrumSql(Db:TWLDb; const Source,Destination,LaneSelection:string;
+  CopyRevision:Boolean=False):string;
 function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
   out TableName,ColumnName,Original:string):TJSONObject;
 function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
@@ -8199,21 +8201,26 @@ begin
     'DROP TABLE structural_scrum; DROP TABLE structural_release_map; DROP TABLE structural_sprint_map; ';
 end;
 
-function MoveSwimlaneScrumSql(Db:TWLDb; const Source,Destination,LaneSelection:string):string;
-var Tbl,Col,Scope,Meta,Patch:string;
+function RemapSwimlaneScrumSql(Db:TWLDb; const Source,Destination,LaneSelection:string;
+  CopyRevision:Boolean):string;
+var Tbl,Col,Scope,Meta,Patch,ScopeBoard,Revision:string;
 begin
   Result:='';
   Tbl:=ScrumRecordTable(Db,'swimlanes',NativeScrumContainers,Col);
   if Tbl='' then Exit;
-  Scope:='json_extract('+Col+',''$.boardId'')='+Source+' AND json_extract('+Col+',''$._id'') IN ('+
+  ScopeBoard:=Source;
+  if CopyRevision then ScopeBoard:=Destination;
+  Scope:='json_extract('+Col+',''$.boardId'')='+ScopeBoard+' AND json_extract('+Col+',''$._id'') IN ('+
     LaneSelection+') AND EXISTS(SELECT 1 FROM json_each('+Col+',''$.scrum'') WHERE key IN (''sprintId'',''releaseId''))';
   if not IsShared(Db) then Scope:=Scope+' AND kind=''swimlane''';
   Meta:='json_patch(json_extract('+Col+',''$.scrum''),json_object(''sprintId'',(SELECT newId FROM structural_sprint_map '+
     'WHERE oldId=json_extract('+Col+',''$.scrum.sprintId'')),''releaseId'',(SELECT newId FROM structural_release_map '+
     'WHERE oldId=json_extract('+Col+',''$.scrum.releaseId''))))';
+  Revision:='max(0,CAST(COALESCE(json_extract('+Col+',''$.scrumRevision.$i''),json_extract('+
+    Col+',''$.scrumRevision''),0) AS INTEGER))+1';
+  if CopyRevision then Revision:='1';
   Patch:='json_set('+IfThen(IsShared(Db),'wl_plain(json('+Col+'))',Col)+',''$.scrum'',json('+Meta+
-    '),''$.scrumRevision'',max(0,CAST(COALESCE(json_extract('+Col+',''$.scrumRevision.$i''),json_extract('+
-    Col+',''$.scrumRevision''),0) AS INTEGER))+1)';
+    '),''$.scrumRevision'','+Revision+')';
   if IsShared(Db) then
   begin
     Patch:='wl_sjson('+Patch+',json('+Col+'),''{"scrumRevision":"int"}'')';
@@ -8442,7 +8449,7 @@ begin
       '(SELECT id FROM structural_root_lists) OR id IN (SELECT id FROM lists WHERE boardId='+QuotedStr(Source)+
       ' AND swimlaneId IN ('+LaneSelection+'))))); ';
   if CrossBoard and (LaneCount>0) then
-    ContainerMoveSql:=MoveSwimlaneScrumSql(Db,QuotedStr(Source),Board,LaneSelection)+ContainerMoveSql;
+    ContainerMoveSql:=RemapSwimlaneScrumSql(Db,QuotedStr(Source),Board,LaneSelection)+ContainerMoveSql;
   Moved := 'cardId IN (SELECT id FROM structural_moving_cards)';
   CrossBoardSql := '';
   if CrossBoard then
@@ -9677,6 +9684,31 @@ begin
     finally Args.Free; end;
     Exit;
   end;
+  if Name='copySwimlane' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<2) or (Args.Count>5) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected swimlane copy arguments"}'); Exit; end;
+      SetLength(Ids,5);
+      for n:=0 to Args.Count-1 do
+      begin
+        if (n>=2) and (Args.Items[n].JSONType=jtNull) then Continue;
+        if not (Args.Items[n] is TJSONString) or (Pos(#0,Args.Items[n].AsString)>0) then
+        begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Invalid swimlane copy arguments"}'); Exit; end;
+        Ids[n]:=Args.Items[n].AsString;
+      end;
+      if (Ids[3]<>'') and (Ids[3]<>'above') and (Ids[3]<>'below') then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Invalid swimlane position"}'); Exit; end;
+      Enabled_:=False;
+      try Enabled_:=CopyStandaloneContainer(T,S.UserId,'swimlane',Ids[0],Ids[1],'',Ids[4],Ids[2],Ids[3],Id);
+      except Enabled_:=False; end;
+      if Enabled_ then SendJsonAnswer(Response,200,'{"result":true}')
+      else SendJsonAnswer(Response,409,'{"error":"copy-failed","reason":"Could not copy swimlane"}');
+    finally Args.Free; end;
+    Exit;
+  end;
   if Name='copyList' then
   begin
     Args:=nil;
@@ -9693,7 +9725,7 @@ begin
         Ids[n]:=Args.Items[n].AsString;
       end;
       try
-        if not CopyStandaloneList(T,S.UserId,Ids[0],Ids[1],Ids[2],Ids[3],Ids[4],Ids[5],Id) then Id:='';
+        if not CopyStandaloneContainer(T,S.UserId,'list',Ids[0],Ids[1],Ids[2],Ids[3],Ids[4],Ids[5],Id) then Id:='';
       except Id:=''; end;
       if Id='' then SendJsonAnswer(Response,409,'{"error":"copy-failed","reason":"Could not copy list"}')
       else SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}');
