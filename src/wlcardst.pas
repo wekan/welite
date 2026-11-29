@@ -803,6 +803,7 @@ begin
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';
+    'showLists': Result := 'showLists';
     'swimlaneName': Result := 'swimlaneName';
     'cardSortingByNumber': Result := 'cardSortingByNumber';
     'location': Result := 'location';

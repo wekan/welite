@@ -647,3 +647,4 @@ weddy-specs/02-board-and-cards.e2e.js: #6811: the minicard draws filled custom f
 weddy-specs/02-board-and-cards.e2e.js: minicard text notes count only the card’s live notes
 weddy-specs/02-board-and-cards.e2e.js: minicard subtask progress includes completed and archived subtasks
 weddy-specs/02-board-and-cards.e2e.js: minicard parent titles follow the board’s placement and path settings
+weddy-specs/02-board-and-cards.e2e.js: minicards show the list title when the card or board requests it
