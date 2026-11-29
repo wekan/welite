@@ -578,7 +578,10 @@ begin
     Title('boards', 'a.boardId') + ',COALESCE((SELECT slug FROM boards WHERE id=a.boardId),''''),' +
     'COALESCE((SELECT COALESCE(NULLIF(CASE WHEN json_valid(x.profile_json) THEN json_extract(x.profile_json,''$.fullname'') END,''''),x.username) FROM users x WHERE x.id=a.userId),''''),' +
     'COALESCE(NULLIF(' + Data('cardTitle') + ',''''),(SELECT title FROM cards WHERE id=a.cardId),''''),' +
-    Title('lists', 'a.listId') + ',' + Title('swimlanes', 'a.swimlaneId') + ',' +
+    'CASE WHEN a.activityType=''removeList'' THEN COALESCE('+Data('title')+','+Title('lists','a.listId')+
+    ') ELSE '+Title('lists','a.listId')+' END,'+
+    'CASE WHEN a.activityType=''removeSwimlane'' THEN COALESCE('+Data('title')+','+Title('swimlanes','a.swimlaneId')+
+    ') ELSE '+Title('swimlanes','a.swimlaneId')+' END,'+
     Title('lists', Data('oldListId')) + ',' + Title('swimlanes', Data('oldSwimlaneId')) + ',' + Title('boards', Data('oldBoardId')) + ',' +
     Title('checklists', Data('checklistId')) + ',' + Title('checklist_items', Data('checklistItemId')) + ',' +
     'COALESCE(' + Data('attachmentName') + ',''''),' +

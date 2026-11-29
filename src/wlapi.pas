@@ -18853,7 +18853,8 @@ begin
     'UPDATE cards SET '+Markers+' WHERE '+CardScope+'; UPDATE lists SET '+Markers+
     ' WHERE '+Scope+' AND deletedAt IS NULL; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+
     Scope+' AND deleteBatchId='+Batch+')=1 AND NOT EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
-    ') THEN 1 ELSE json(''Could not mark list and cards deleted'') END; COMMIT;';
+    ') THEN 1 ELSE json(''Could not mark list and cards deleted'') END; '+
+    ContainerActivitySql(T.Db,UserId,BoardId,ListId,QuotedStr(Stamp),'removeList',True)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not delete list';Exit(500);end;
   if Length(Position)=1 then
@@ -18895,6 +18896,7 @@ begin
   try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+
     ' AND (SELECT count(*) FROM swimlanes WHERE '+Scope+')=1 THEN 1 ELSE json(''Swimlane scope changed'') END; '+
+    ContainerActivitySql(T.Db,UserId,BoardId,SwimlaneId,QuotedStr(NowIso),'removeSwimlane',False)+
     'DELETE FROM cards WHERE '+CardScope+'; DELETE FROM swimlanes WHERE '+Scope+'; '+
     'SELECT CASE WHEN '+Permission+' AND NOT EXISTS(SELECT 1 FROM swimlanes WHERE '+Scope+
     ') AND NOT EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
