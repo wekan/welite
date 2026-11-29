@@ -3048,9 +3048,9 @@ begin
   end;
 end;
 
-procedure PruneAttachedCardLinks(Payload: TJSONObject);
+procedure PruneExportCardLinks(Payload: TJSONObject);
 var Ids: TStringList; Cards: TJSONArray; Card: TJSONObject;
-  Links: TJSONData; Collection, Id: string; I, J: Integer;
+  Links, Link, Target: TJSONData; Collection, Key, Id: string; I, J: Integer;
 begin
   Ids:=TStringList.Create;
   try
@@ -3072,12 +3072,21 @@ begin
       for I:=0 to Cards.Count-1 do
       begin
         Card:=Cards.Objects[I];
-        Links:=Card.Find('attachedCardIds');
-        if not (Links is TJSONArray) then Continue;
-        for J:=Links.Count-1 downto 0 do
-          if not (Links.Items[J] is TJSONString) or (Ids.IndexOf(Links.Items[J].AsString)<0) then
-            TJSONArray(Links).Delete(J);
-        if Links.Count=0 then Card.Delete('attachedCardIds');
+        for Key in ['attachedCardIds','cardDependencies'] do
+        begin
+          Links:=Card.Find(Key);
+          if not (Links is TJSONArray) then Continue;
+          for J:=Links.Count-1 downto 0 do
+          begin
+            Link:=Links.Items[J];
+            Target:=Link;
+            if (Key='cardDependencies') and (Link is TJSONObject) then
+              Target:=TJSONObject(Link).Find('cardId');
+            if not (Target is TJSONString) or (Ids.IndexOf(Target.AsString)<0) then
+              TJSONArray(Links).Delete(J);
+          end;
+          if Links.Count=0 then Card.Delete(Key);
+        end;
       end;
     end;
   finally Ids.Free;end;
@@ -3090,7 +3099,7 @@ begin
   if ExcludeArchive then ExcludeBoardArchive(Payload);
   ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
   if Fields<>'' then FilterBoardExportFields(Payload,Fields,True,False,True,True);
-  PruneAttachedCardLinks(Payload);
+  PruneExportCardLinks(Payload);
   if IncludesScrumExport(Fields) then
     AddScrumTransfer(Db,Payload,BoardId,ExcludeArchive or (LaneId<>'') or (ListId<>'') or
       (CardId<>'') or (ChecklistId<>''));

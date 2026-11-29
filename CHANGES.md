@@ -1282,7 +1282,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the selected voting and Planning Poker settings, deadlines and estimates.
   Individual ballots require an explicit source-to-destination user mapping.
   Native SQLite exports include card dependencies in JSON and ZIP when
-  selected, with the target, type, color and icon. They export stickers,
+  selected, with the target, type, color and icon. Only dependencies on
+  cards included in the download are retained. They export stickers,
   locations, voting and Planning Poker under their regular field names
   so the selected field groups apply to those values. The People field
   group also includes card members and assignees from native SQLite.
