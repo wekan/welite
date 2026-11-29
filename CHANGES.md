@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show up to five attachment names on HTML5 minicards when Card Settings
+  enables the attachment list. Linked minicards use readable source cards.
 - Show card numbers in HTML5 minicard titles when Card Settings enables
   them. Use the board key when valid and the readable source number for
   linked cards.

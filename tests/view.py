@@ -1032,6 +1032,11 @@ def http_checks(server, tmp, backend):
                             '1f15c4890000000d49444154789c6360000000000500010d0a2db40000000049454e44ae426082')
         status, _, page, _ = upload('dot.png', 'image/png', png, owner)
         assert status == 200 and b'attachment-name">dot.png<' in page, page[-300:]
+        assert b'class="minicard-attachment-name"' not in request('GET', route, cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': True}}])[0] == 200
+        assert b'class="minicard-attachment-name"' in request('GET', route, cookie=owner)[2] and b' dot.png</div>' in request('GET', route, cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': False}}])[0] == 200
+        assert b'class="minicard-attachment-name"' not in request('GET', route, cookie=owner)[2]
         att = re.search(rb'data-attachment="([^"]+)"', page).group(1).decode()
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s/original/dot.png' % att, cookie=owner)
         assert status == 200 and body == png and headers.get('Content-Type') == 'image/png', headers

@@ -793,6 +793,7 @@ begin
     'requestedBy': Result := 'requestedBy';
     'assignedBy': Result := 'assignedBy';
     'spentTime': Result := 'spentTime';
+    'attachments': Result := 'attachments';
     'location': Result := 'location';
     'activities': Result := 'activities';
     'descriptionText': Result := 'descriptionBadge';
