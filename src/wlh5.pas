@@ -3307,7 +3307,8 @@ end;
 function PeopleSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, RequestedBy, AssignedBy: string;
   Editable: Boolean): string;
   function Person(const Field, Setting, Key, Caption, Icon, Value: string): string;
-  var Label_: string;
+  var Label_, Endpoint, Options: string; People, Kind: TWLRows; Row: TWLRow;
+    Picked: Boolean;
   begin
     Result := '';
     if not BoardAllows(Db, BoardId, Setting) then Exit;
@@ -3330,6 +3331,39 @@ function PeopleSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, R
         '" aria-label="' + HtmlAttr(Label_) + '"><button class="primary" type="submit">' + E(Words.Text('save', 'Save')) +
         '</button><a class="js-close-inlined-form" href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) +
         '">&times;</a></form>';
+    end;
+    if Field = 'requestedBy' then
+    begin
+      Kind := Db.Query('SELECT type FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' + QuotedStr(BoardId) + ';');
+      if (Length(Kind) = 1) and (Kind[0][0] = 'cardType-card') then
+      begin
+        Endpoint := '/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/people';
+        People := Db.Query('SELECT u.id,u.username,EXISTS(SELECT 1 FROM json_each(c.extra_json,''$.requesters'') ' +
+          'WHERE type=''text'' AND value=u.id) FROM board_members m JOIN users u ON u.id=m.userId ' +
+          'JOIN cards c ON c.boardId=m.boardId WHERE c.id=' + QuotedStr(CardId) + ' AND m.boardId=' + QuotedStr(BoardId) +
+          ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0 ORDER BY u.username,u.id;');
+        Options := '';
+        for Row in People do
+        begin
+          Picked := Row[2] = '1';
+          if Picked then
+          begin
+            Result := Result + '<span class="card-requester">' + E(Row[1]) + '</span>';
+            if Editable then
+              Result := Result + '<form class="js-remove-card-requester" method="post" action="' + Endpoint +
+                '" up-submit up-target=".board-wrapper"><input type="hidden" name="field" value="requester-remove">' +
+                '<input type="hidden" name="value" value="' + HtmlAttr(Row[0]) + '"><button type="submit">' +
+                E(Words.Text('remove', 'Remove')) + ' ' + E(Row[1]) + '</button></form>';
+          end
+          else if Editable then
+            Options := Options + '<option value="' + HtmlAttr(Row[0]) + '">' + E(Row[1]) + '</option>';
+        end;
+        if Options <> '' then
+          Result := Result + '<form class="js-add-card-requester" method="post" action="' + Endpoint +
+            '" up-submit up-target=".board-wrapper"><input type="hidden" name="field" value="requester-add">' +
+            '<select name="value" aria-label="' + HtmlAttr(Label_) + '">' + Options +
+            '</select><button type="submit">' + E(Words.Text('add', 'Add')) + '</button></form>';
+      end;
     end;
     Result := Result + '</div>';
   end;

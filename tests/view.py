@@ -551,6 +551,17 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': False}}])[0] == 200
         assert b'class="member minicard-requester"' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': True}}])[0] == 200
+        card_set(requestedBy='', extra_json='{}')
+        picker_path = '/b/%s/cards/%s/people' % (board_id, card_id)
+        assert b'class="js-add-card-requester"' in opened()
+        assert request('POST', picker_path, {'field': 'requester-add', 'value': outsider_id}, cookie=owner)[0] == 400
+        for _ in range(2):
+            assert request('POST', picker_path, {'field': 'requester-add', 'value': login['id']}, cookie=owner)[0] == 200
+        assert opened().count(b'class="card-requester">owner</span>') == 1
+        assert shown().count(b'class="member minicard-requester"') == 1
+        assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 200
+        assert b'class="card-requester">owner</span>' not in opened()
+        assert b'class="member minicard-requester"' not in shown()
         def linked_requester_fixture(sql, params=()):
             for path in data.glob('**/files/db/wekan.db'):
                 with sqlite3.connect(path) as con:

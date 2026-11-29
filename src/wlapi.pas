@@ -17475,11 +17475,40 @@ begin
   RecordCardTextHistory(T.Db,UserId,BoardId,CardId,Column,Old,Value);
 end;
 
+function SetViewCardRequester(const T:TWLTenant;const UserId,BoardId,CardId,MemberId:string;
+  Remove:Boolean;out Error:string):Integer;
+var Scope, Member, Existing, Updated, Stamp: string;
+begin
+  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  if Result<>200 then Exit;
+  if not BoardAllows(T.Db,BoardId,'allowsRequestedBy') or not BoardCanEditCardText(T.Db,UserId,BoardId) then
+  begin Error:='Board access forbidden';Exit(403);end;
+  if (MemberId='') or (Pos(#0,MemberId)>0) then begin Error:='Member not found';Exit(404);end;
+  if not Remove and not EnabledBoardMember(T.Db,BoardId,MemberId) then
+  begin Error:='userId is not an active member of this board';Exit(400);end;
+  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND type=''cardType-card''';
+  if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
+  begin Error:='Card access forbidden';Exit(403);end;
+  Member:=QuotedStr(MemberId);
+  Existing:='CASE WHEN json_type(extra_json,''$.requesters'')=''array'' THEN json_extract(extra_json,''$.requesters'') ELSE ''[]'' END';
+  if Remove then
+    Updated:='(SELECT json_group_array(value) FROM json_each('+Existing+') WHERE type=''text'' AND value<>'+Member+')'
+  else
+    Updated:='CASE WHEN EXISTS(SELECT 1 FROM json_each('+Existing+') WHERE type=''text'' AND value='+Member+
+      ') THEN '+Existing+' ELSE json_insert('+Existing+',''$[#]'','+Member+') END';
+  Stamp:=QuotedStr(NowIso);
+  if not T.Db.Exec('UPDATE cards SET extra_json=json_set(extra_json,''$.requesters'',json('+Updated+
+    ')),modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+';') then
+  begin Error:='Could not update card requesters';Exit(500);end;
+end;
+
 function SetViewCardPerson(const T:TWLTenant;const UserId,BoardId,CardId,Field,Value:string;out Error:string):Integer;
 var Setting:string;
 begin
   // Only WeKan's two, each on a board that shows it.
   Error:='';
+  if (Field='requester-add') or (Field='requester-remove') then
+    Exit(SetViewCardRequester(T,UserId,BoardId,CardId,Value,Field='requester-remove',Error));
   if Field='requestedBy' then Setting:='allowsRequestedBy'
   else if Field='assignedBy' then Setting:='allowsAssignedBy'
   else begin Error:='this field is not yours to change';Exit(403);end;
