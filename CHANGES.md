@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Undo and redo imported active Scrum sprints. Redo checks that the
+  destination board still matches the sprint’s start snapshot settings.
 - Undo and redo imported cancelled Scrum sprints, restoring their reasons,
   cancellation times and recorded start snapshots.
 - Undo and redo mixed Scrum imports that include closed sprints, inline

@@ -3680,12 +3680,30 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     Result:=not (Provenance is TJSONObject) or NormalizeDates(TJSONObject(Provenance),['sourceTimestamp']);
   end;
 
-  function SprintTransitionAllowed(Stored,Target:TJSONObject):Boolean;
+  function RequireActiveSprintSettings(Target:TJSONObject):Boolean;
   const Settings:array[0..3] of string=('estimateSource','estimateCustomFieldId','estimateUnit','completionPolicy');
     SnapshotFields:array[0..3] of string=('estimateSource','estimateCustomFieldId','unit','completionPolicy');
     Defaults:array[0..3] of string=('poker','','points','dueComplete');
-  var FromState,ToState,OriginalState,RecordedState,Setting,Default,Constraints,SnapshotRaw,SnapshotTable,SnapshotKind:string;
-    Snapshot:TJSONObject; Entry:TJSONData; I,Chunks:Integer; AtMs:Int64;
+  var Setting,Default,Constraints:string; Snapshot:TJSONObject; Entry:TJSONData; I:Integer;
+  begin
+    Entry:=Target.Find('startSnapshot');
+    Snapshot:=nil;
+    if Entry is TJSONObject then Snapshot:=TJSONObject(Entry);
+    if Snapshot=nil then Exit(False);
+    Constraints:='EXISTS(SELECT 1 FROM boards WHERE id='+Q(BoardId);
+    for I:=Low(Settings) to High(Settings) do
+    begin
+      Setting:=Settings[I]; Default:=Defaults[I];
+      Constraints:=Constraints+' AND COALESCE(json_extract(settings_json,'+
+        Q('$.scrum.'+Setting)+'),'+Q(Default)+')='+Q(Snapshot.Get(SnapshotFields[I],Default));
+    end;
+    Guard:=Guard+' AND '+Constraints+')';
+    Result:=True;
+  end;
+
+  function SprintTransitionAllowed(Stored,Target:TJSONObject):Boolean;
+  var FromState,ToState,OriginalState,RecordedState,SnapshotRaw,SnapshotTable,SnapshotKind:string;
+    Snapshot:TJSONObject; Entry:TJSONData; Chunks:Integer; AtMs:Int64;
   begin
     FromState:=Str(Stored,'state'); ToState:=Str(Target,'state');
     if (FromState='planned') and (ToState='planned') then Exit(True);
@@ -3717,20 +3735,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         end;
       end;
     end;
-    if ToState<>'active' then Exit(True);
-    Entry:=Target.Find('startSnapshot');
-    Snapshot:=nil;
-    if Entry is TJSONObject then Snapshot:=TJSONObject(Entry);
-    if Snapshot=nil then Exit(False);
-    Constraints:='EXISTS(SELECT 1 FROM boards WHERE id='+Q(BoardId);
-    for I:=Low(Settings) to High(Settings) do
-    begin
-      Setting:=Settings[I]; Default:=Defaults[I];
-      Constraints:=Constraints+' AND COALESCE(json_extract(settings_json,'+
-        Q('$.scrum.'+Setting)+'),'+Q(Default)+')='+Q(Snapshot.Get(SnapshotFields[I],Default));
-    end;
-    Guard:=Guard+' AND '+Constraints+')';
-    Result:=True;
+    Result:=(ToState<>'active') or RequireActiveSprintSettings(Target);
   end;
 
   function PreparePlanningUpdate(out Literal:string):Boolean;
@@ -3983,6 +3988,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     if State='cancelled' then
       Exit((CloseSnap=nil) and ((StartSnap=nil) or
         ((StartSnap is TJSONObject) and (Str(TJSONObject(StartSnap),'stored')=''))));
+    if State='active' then
+      Exit((CloseSnap=nil) and (StartSnap is TJSONObject) and (Str(TJSONObject(StartSnap),'stored')=''));
     Result:=(State='closed') and (StartSnap is TJSONObject) and (CloseSnap is TJSONObject) and
       (Str(TJSONObject(StartSnap),'stored')='') and (Str(TJSONObject(CloseSnap),'stored')='');
   end;
@@ -4246,6 +4253,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           if Kind='scrum-sprint' then
           begin
             Put:=After;
+            if (Str(After,'state')='active') and not RequireActiveSprintSettings(After) then Exit;
             if not RequireReferences('rolloverSprintId','','scrumSprints','_wl_scrum_sprints',AddedSprints) then Exit;
           end;
           if Kind='scrum-event' then
@@ -4501,6 +4509,9 @@ begin
     Guard:=Guard+' AND '+Condition;
   end;
   if CardsOnly and not PrepareCloseCards then
+  begin Error:='history-conflict'; Exit; end;
+  if ImportedCreation and Missing and (Kind='scrum-sprint') and
+    (Str(Put,'state')='active') and not RequireActiveSprintSettings(Put) then
   begin Error:='history-conflict'; Exit; end;
   if ImportedCreation and Missing and (Kind='scrum-sprint') and
     not RequireReferences('rolloverSprintId','','scrumSprints','_wl_scrum_sprints') then
