@@ -793,6 +793,7 @@ begin
     'assignedBy': Result := 'assignedBy';
     'spentTime': Result := 'spentTime';
     'attachmentCount': Result := 'attachmentCount';
+    'poker': Result := 'poker';
     'vote': Result := 'vote';
     'commentCount': Result := 'commentCount';
     'customFields': Result := 'customFields';

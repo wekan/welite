@@ -1753,11 +1753,15 @@ def http_checks(server, tmp, backend):
         assert b'card-details-group-poker' not in card_page()
         assert request('POST', card_path + '/poker', {'state': 'five'}, cookie=owner)[0] == 403, 'no Planning Poker'
         card_db("UPDATE cards SET extra_json=json_set(extra_json,'$.poker',json(?)) WHERE id=?",
-                json.dumps({'question': 'Size <it>', 'end': {'$date': '2999-01-01T00:00:00.000Z'}}), card_id)
+                json.dumps({'question': 'Size <it>', 'estimation': 13, 'end': {'$date': '2999-01-01T00:00:00.000Z'}}), card_id)
         page = card_page()
         assert b'<div class="viewer">Size &lt;it&gt;</div>' in page and b'js-poker-vote-one-hundred" type="submit" name="state" value="oneHundred">100<' in page
         status, _, page, _ = request('POST', card_path + '/poker', {'state': 'five'}, cookie=owner)
         assert status == 200 and b'js-poker-vote-five poker-voted' in page and poker_of()['five'] == [login['id']]
+        mini_poker = request('GET', route, cookie=owner)[2]
+        assert b'minicard-poker" title="Size &lt;it&gt;"' in mini_poker
+        assert b'badge-icon text-green"><i class="fa fa-check-square"' in mini_poker
+        assert b'class="badge-text">13</span>' not in mini_poker
         assert request('POST', card_path + '/poker', {'state': 'eight'}, cookie=owner)[0] == 200
         assert request('POST', card_path + '/poker', {'state': 'eight'}, cookie=worker)[0] == 200
         assert poker_of()['five'] == [] and sorted(poker_of()['eight']) == sorted([login['id'], users['worker']])
@@ -1770,6 +1774,10 @@ def http_checks(server, tmp, backend):
                 json.dumps({'$date': '2001-01-01T00:00:00.000Z'}), card_id)
         assert request('POST', card_path + '/poker', {'state': 'one'}, cookie=owner)[0] == 403
         assert b'js-poker-vote-one' not in card_page() and b'Size &lt;it&gt;' in card_page()
+        assert b'class="badge-text">13</span>' in request('GET', route, cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsPokerOnMinicard': False}}])[0] == 200
+        assert b'minicard-poker' not in request('GET', route, cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsPokerOnMinicard': True}}])[0] == 200
         card_db("UPDATE cards SET extra_json=json_remove(extra_json,'$.poker.end') WHERE id=?", card_id)
         board_db("UPDATE boards SET settings_json=json_set(settings_json,'$.allowsPoker',json('false')) WHERE id=?", board_id)
         assert b'card-details-group-poker' not in card_page()

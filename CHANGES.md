@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show Planning Poker on HTML5 minicards, with a highlight for the
+  viewer’s vote and the estimate after the round ends. Linked minicards
+  use the readable source card.
 - Show positive and negative vote counts on HTML5 minicards for signed-in
   viewers and highlight their choice. Links use the readable source card.
 - Show filled custom fields on HTML5 minicards when enabled, honoring

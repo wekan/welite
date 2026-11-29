@@ -419,9 +419,9 @@ const
 type
   TCardPoker = record
     Present, CanVote: Boolean;
-    Question, Voted: string;
+    Question, Voted, EndedEstimate: string;
   end;
-function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string):TCardPoker;
+function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string; Minicard:Boolean=False):TCardPoker;
 // WeKan's cards.pokerVote: the user's card is State, and no other.
 function PokerViewCard(const T:TWLTenant;const UserId,BoardId,CardId,State:string;out Error:string):Integer;
 // attachmentActionsPopup: a raster image attached to the card as its cover,
@@ -17674,22 +17674,25 @@ begin
   Result:=200;
 end;
 
-function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string):TCardPoker;
+function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string; Minicard:Boolean):TCardPoker;
 var Rows:TWLRows;Voted:string;i:Integer;
 begin
   Result:=Default(TCardPoker);
-  if (UserId='') or (CardId='') or (Pos(#0,UserId+BoardId+CardId)>0) or not BoardAllows(Db,BoardId,'allowsPoker') then Exit;
+  if (UserId='') or (CardId='') or (Pos(#0,UserId+BoardId+CardId)>0) or (not Minicard and not BoardAllows(Db,BoardId,'allowsPoker')) then Exit;
   Voted:='''''';
   for i:=High(POKER_FIELDS) downto 0 do
     Voted:='CASE WHEN EXISTS(SELECT 1 FROM json_each(extra_json,''$.poker.'+POKER_FIELDS[i]+''') WHERE value='+
       QuotedStr(UserId)+') THEN '''+POKER_FIELDS[i]+''' ELSE '+Voted+' END';
   Rows:=Db.Query('SELECT CASE WHEN json_type(extra_json,''$.poker.question'')=''text'' THEN json_extract(extra_json,''$.poker.question'') ELSE '''' END,'+
     'COALESCE(json_extract(extra_json,''$.poker.allowNonBoardMembers''),0),'+CardEndedSql('poker')+','+Voted+
+    ',CASE WHEN json_type(extra_json,''$.poker.estimation'') IN (''text'',''integer'',''real'') '+
+    'THEN json_extract(extra_json,''$.poker.estimation'') ELSE '''' END'+
     ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND json_valid(extra_json);');
   if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
   Result.Present:=True;
   Result.Question:=Rows[0][0];
   Result.Voted:=Rows[0][3];
+  if Rows[0][2]='1' then Result.EndedEstimate:=Rows[0][4];
   Result.CanVote:=(Rows[0][2]<>'1') and (EnabledBoardMember(Db,BoardId,UserId) or
     ((Rows[0][1]='1') and BoardCanRead(Db,UserId,BoardId)));
 end;
