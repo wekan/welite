@@ -143,7 +143,7 @@ const
     (Key:'businessmap'; Caption:'Businessmap'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'monday'; Caption:'monday.com'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'vikunja'; Caption:'Vikunja'; Extension:'zip'; MediaType:'application/zip'));
-  BoardTextExportFormats:array[0..34] of TBoardTextExportFormat=(
+  BoardTextExportFormats:array[0..35] of TBoardTextExportFormat=(
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
   (Key:'azuredevops'; Caption:'Azure DevOps Boards'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'clickup'; Caption:'ClickUp'; Extension:'csv'; MediaType:'text/csv'),
@@ -160,6 +160,7 @@ const
   (Key:'markdown'; Caption:'Markdown'; Extension:'md'; MediaType:'text/markdown'),
   (Key:'meistertask'; Caption:'MeisterTask'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'deck'; Caption:'Nextcloud Deck'; Extension:'json'; MediaType:'application/json'),
+  (Key:'mslists'; Caption:'Microsoft Lists'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'notion'; Caption:'Notion'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'nullboard'; Caption:'Nullboard'; Extension:'nbx'; MediaType:'application/json'),
   (Key:'obsidian'; Caption:'Obsidian Kanban'; Extension:'md'; MediaType:'text/markdown'),
@@ -3382,6 +3383,7 @@ begin
     'ticktick': Result := TickTickBoard(Payload);
     'notion': Result := NotionBoard(Payload);
     'azuredevops': Result := AzureDevOpsBoard(Payload);
+    'mslists': Result := MicrosoftListsBoard(Payload);
     'taiga':
       begin
         if (Fields='') or

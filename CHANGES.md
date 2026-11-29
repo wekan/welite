@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Export Microsoft Lists CSV from the board menu and REST API. Preserve
+  selected dates, checkbox and numeric values, and clean custom column
+  names without duplicating built-in columns.
 - Export Azure DevOps Boards CSV from the board menu and REST API. The
   export maps work-item types and states, preserves selected custom
   fields, and includes selected checklist items in the description HTML.

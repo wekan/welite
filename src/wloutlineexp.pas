@@ -24,6 +24,7 @@ function SuperProductivityBoard(Board:TJSONObject):string;
 function TasksOrgBoard(Board:TJSONObject):string;
 function ObsidianBoard(Board:TJSONObject):string;
 function NotionBoard(Board:TJSONObject):string;
+function MicrosoftListsBoard(Board:TJSONObject):string;
 function AzureDevOpsBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
@@ -1311,7 +1312,9 @@ begin
   end;
 end;
 
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxLabels:Boolean = False):TJSONObject; forward;
+type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
+
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject; forward;
 
 function NotionBoard(Board:TJSONObject):string;
 var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Lanes,People,Tags:TStringList;
@@ -1373,7 +1376,7 @@ begin
     begin
       Card:=Cards.Objects[I];
       if Card.Get('archived',False) then Continue;
-      Fields:=ExportCardFields(Card,Definitions,True);
+      Fields:=ExportCardFields(Card,Definitions,ectYesNo);
       try
         for J:=0 to Fields.Count-1 do
         begin
@@ -1410,7 +1413,7 @@ begin
       Cells[2]:=Joined(People); Cells[3]:=Joined(Tags); Cells[4]:=DateText('startAt');
       Cells[5]:=DateText('dueAt'); Cells[6]:=Card.Get('description','');
       if Lanes.Count>1 then Cells[7]:=Lane;
-      Fields:=ExportCardFields(Card,Definitions,True);
+      Fields:=ExportCardFields(Card,Definitions,ectYesNo);
       try
         for J:=FirstCustom to Columns.Count-1 do Cells[J]:=Fields.Get(Columns[J],'');
         AddCsvRow(Lines,Cells,Columns.Count);
@@ -1555,7 +1558,7 @@ begin
   finally Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxLabels:Boolean):TJSONObject;
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText):TJSONObject;
 var K,N,L:Integer; Source,Raw:TJSONData; Row,Definition,Settings:TJSONObject;
   Choices:TJSONArray; Field,Text:string;
 begin
@@ -1586,11 +1589,101 @@ begin
           Text:=Text+ExportFieldValue(Raw.Items[L],Choices);
         end;
       end
-      else if CheckboxLabels and (Raw.JSONType=jtBoolean) then Text:=IfThen(Raw.AsBoolean,'Yes','No')
+      else if (CheckboxText=ectYesNo) and (Raw.JSONType=jtBoolean) then Text:=IfThen(Raw.AsBoolean,'Yes','No')
+      else if (CheckboxText=ectUppercase) and (Raw.JSONType=jtBoolean) then Text:=UpperCase(Raw.AsJSON)
       else Text:=ExportFieldValue(Raw,Choices);
       Result.Add(Field,Text);
       Break;
     end;
+  end;
+end;
+
+function MicrosoftListsBoard(Board:TJSONObject):string;
+const ReservedNames='status,progress,stage,state,bucket,board column,title,name,item,task,description,notes,details,comments,'+
+  'assigned to,owner,assignee,assigned,created by,start date,start,due date,date due,end date,target date,due,created,'+
+  'completed date,date completed,completed on,tags,category,categories,labels,id';
+var Lines,ListNames,Labels,Users,Columns,Sources,Reserved,People,Tags:TStringList;
+  Cards,Definitions:TJSONArray; Card,Fields:TJSONObject; Values:TJSONData;
+  CleanHeader:TRegExpr; I,J:Integer; Name,Key,Text:string; Cells:TStringArray;
+  function Day(const Field:string):string;
+  var At:TDateTime;
+  begin
+    if TryISO8601ToDate(Card.Get(Field,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At)
+    else Result:='';
+  end;
+  function Joined(Items:TStringList):string;
+  var Value:string;
+  begin
+    Result:='';
+    for Value in Items do
+    begin
+      if Result<>'' then Result:=Result+'; ';
+      Result:=Result+Value;
+    end;
+  end;
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; Labels:=TStringList.Create; Users:=TStringList.Create;
+  Columns:=TStringList.Create; Sources:=TStringList.Create; Reserved:=TStringList.Create;
+  People:=TStringList.Create; Tags:=TStringList.Create;
+  CleanHeader:=TRegExpr.Create('[~"#%&*:<>?/\\{|}\s]+');
+  try
+    Lines.LineBreak:=#13#10;
+    ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; Users.CaseSensitive:=True;
+    People.CaseSensitive:=True; Columns.CaseSensitive:=True;
+    Reserved.StrictDelimiter:=True; Reserved.Delimiter:=','; Reserved.DelimitedText:=ReservedNames;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(Users,Board.Arrays['users'],'username');
+    Cards:=Board.Arrays['cards']; Definitions:=Board.Arrays['customFields'];
+    for Key in ['Title','Status','Assigned to','Start date','Due date','Tags','Description'] do Columns.Add(Key);
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; if Card.Get('archived',False) then Continue;
+      Fields:=ExportCardFields(Card,Definitions);
+      try
+        for J:=0 to Fields.Count-1 do
+        begin
+          Name:=Trim(CleanHeader.Replace(Fields.Names[J],' ',False));
+          if (Name='') or (Reserved.IndexOf(Name)>=0) or (Columns.IndexOf(Name)>=0) then Continue;
+          Columns.Add(Name); Sources.Add(Fields.Names[J]);
+        end;
+      finally Fields.Free; end;
+    end;
+    SetLength(Cells,Columns.Count);
+    for I:=0 to Columns.Count-1 do Cells[I]:=Columns[I];
+    AddCsvRow(Lines,Cells,Columns.Count);
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I]; if Card.Get('archived',False) then Continue;
+      Name:=Trim(Card.Get('title','')); if Name='' then Name:='Untitled';
+      People.Clear; Tags.Clear;
+      for Key in ['assignees','members'] do
+      begin
+        Values:=Card.Find(Key);
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Text:=Trim(Users.Values[Values.Items[J].AsString]);
+          if (Text<>'') and (People.IndexOf(Text)<0) then People.Add(Text);
+        end;
+      end;
+      Values:=Card.Find('labelIds');
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Text:=Trim(StringReplace(Labels.Values[Values.Items[J].AsString],';',' ',[rfReplaceAll]));
+        if Text<>'' then Tags.Add(Text);
+      end;
+      Cells[0]:=Name; Cells[1]:=Trim(ListNames.Values[Card.Get('listId','')]); Cells[2]:=Joined(People);
+      Cells[3]:=Day('startAt'); Cells[4]:=Day('dueAt'); Cells[5]:=Joined(Tags); Cells[6]:=Card.Get('description','');
+      Fields:=ExportCardFields(Card,Definitions,ectUppercase);
+      try
+        for J:=0 to Sources.Count-1 do Cells[J+7]:=Fields.Get(Sources[J],'');
+        AddCsvRow(Lines,Cells,Columns.Count);
+      finally Fields.Free; end;
+    end;
+    Result:=#$EF#$BB#$BF+Lines.Text;
+  finally
+    CleanHeader.Free; Tags.Free; People.Free; Reserved.Free; Sources.Free; Columns.Free;
+    Users.Free; Labels.Free; ListNames.Free; Lines.Free;
   end;
 end;
 
