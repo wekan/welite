@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3525,6 +3525,8 @@ begin
   Result.Attachments := BoardSettingFlag(Db, BoardId, 'allowsAttachmentListOnMinicard', False);
   Result.ChecklistCount := BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnMinicard', False);
   Result.Complete := SetDates and BoardSettingFlag(Db, BoardId, 'allowsDueCompleteOnMinicard', False);
+  Result.SortingNumber := BoardSettingFlag(Db, BoardId, 'allowsCardSortingByNumber', True) and
+    BoardSettingFlag(Db, BoardId, 'allowsCardSortingByNumberOnMinicard', False);
   Result.CardNumber := BoardSettingFlag(Db, BoardId, 'allowsCardNumberOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsCardNumber', False));
   Result.RequestedBy := BoardSettingFlag(Db, BoardId, 'allowsRequestedByOnMinicard', True);
   Result.AssignedBy := BoardSettingFlag(Db, BoardId, 'allowsAssignedByOnMinicard', True);
@@ -3777,7 +3779,7 @@ begin
 end;
 
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
-  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId:string): string;
+  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -3814,6 +3816,10 @@ begin
   Piece('labels');
   if Shows.Dependencies then Result := Result + MinicardDependencies(Db, Words, UserId, BoardId, CardId, LinkedId);
   Piece('dependencies');
+  if Shows.SortingNumber then
+    Result := Result + '<div class="badge"><span class="badge-icon"><i class="fa fa-sort-numeric-asc"></i></span>' +
+      '<span class="badge-text check-list-sort">' + E(SortNumber) + '</span></div>';
+  Piece('cardSortingByNumber');
   Line := '';
   for i := 0 to 3 do
     if Shows.Dates[i] and (Dates[i] <> '') then
@@ -5952,7 +5958,7 @@ begin
           IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18]) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2]) + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then

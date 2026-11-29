@@ -798,6 +798,7 @@ begin
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';
+    'cardSortingByNumber': Result := 'cardSortingByNumber';
     'location': Result := 'location';
     'activities': Result := 'activities';
     'descriptionText': Result := 'descriptionBadge';
