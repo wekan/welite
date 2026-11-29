@@ -551,6 +551,12 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': False}}])[0] == 200
         assert b'class="member minicard-requester"' not in shown()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsRequestedByOnMinicard': True}}])[0] == 200
+        card_set(spentTime=25.5, isOvertime=1)
+        assert b'class="card-time card-label-red"' in shown() and b'1d1h30m' in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSpentTimeOnMinicard': False}}])[0] == 200
+        assert b'1d1h30m' not in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSpentTimeOnMinicard': True}}])[0] == 200
+        card_set(spentTime=0, isOvertime=0)
         card_set(assignedBy='Assignment <desk>', extra_json=json.dumps({'assigners': [login['id'], outsider_id]}))
         page = shown()
         assert b'Assignment &lt;desk&gt;' in page and page.count(b'class="member minicard-assigner"') == 1

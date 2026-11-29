@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show spent time on HTML5 minicards as a duration, with WeKan's
+  overtime color. The badge follows Card Settings and reads the source
+  of a linked card only when the viewer can read it.
 - Show Assigned By on HTML5 minicards, using the free-text value and
   selected active board members. Linked minicards use the readable
   source card. The badge follows Card Settings visibility and order.

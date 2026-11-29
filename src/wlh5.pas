@@ -3476,7 +3476,7 @@ type
   TMinicardShows = record
     Labels, Members, Assignees, Comments, Complete, ChecklistCount: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
-    RequestedBy, AssignedBy, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
+    RequestedBy, AssignedBy, SpentTime, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
     SetDates: Boolean;
   end;
@@ -3522,6 +3522,7 @@ begin
   Result.Complete := SetDates and BoardSettingFlag(Db, BoardId, 'allowsDueCompleteOnMinicard', False);
   Result.RequestedBy := BoardSettingFlag(Db, BoardId, 'allowsRequestedByOnMinicard', True);
   Result.AssignedBy := BoardSettingFlag(Db, BoardId, 'allowsAssignedByOnMinicard', True);
+  Result.SpentTime := BoardSettingFlag(Db, BoardId, 'allowsSpentTimeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsSpentTime', True));
   Result.Location := BoardSettingFlag(Db, BoardId, 'allowsLocationOnMinicard', False);
   Result.LastActivity := BoardSettingFlag(Db, BoardId, 'allowsActivitiesOnMinicard', False);
   Result.DescriptionBadge := BoardSettingFlag(Db, BoardId, 'allowsDescriptionBadgeOnMinicard', True);
@@ -3664,6 +3665,23 @@ begin
   if ChecklistId <> '' then Result := Result + IfThen(Folded, '</div>', '</div></div>');
 end;
 
+function MinicardDuration(const Value: string): string;
+var Hours: Double; Seconds: Int64;
+  procedure UnitPart(Divisor: Int64; const Suffix: string);
+  begin
+    if Seconds >= Divisor then Result := Result + IntToStr(Seconds div Divisor) + Suffix;
+    Seconds := Seconds mod Divisor;
+  end;
+begin
+  Result := '';
+  if not TryStrToFloat(Value, Hours, DefaultFormatSettings) or IsNan(Hours) or (Hours <= 0) or (Hours > 1E12) then Exit;
+  Seconds := Trunc(Hours * 3600 + 0.5);
+  UnitPart(86400, 'd');
+  UnitPart(3600, 'h');
+  UnitPart(60, 'm');
+  if (Seconds <> 0) or (Result = '') then Result := Result + IntToStr(Seconds) + 's';
+end;
+
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
   const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId:string): string;
 const
@@ -3674,7 +3692,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs: string; Pieces: TSectionBodies; Places: TStringArray;
+var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime: string; Pieces: TSectionBodies; Places: TStringArray;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -3766,7 +3784,7 @@ begin
   // badge, as Card Settings shows them on the minicard (board.pug).
   // Extra, from the board's cards query: requestedBy, description,
   // dateLastActivity, locationName, the locations and the picked requesters.
-  if Length(Extra) = 8 then
+  if Length(Extra) = 10 then
   begin
     SetLength(R, 1);
     SetLength(R[0], 5);
@@ -3774,15 +3792,18 @@ begin
     PeopleBoard := BoardId;
     RequesterText := R[0][0]; RequesterIDs := Extra[5];
     AssignerText := Extra[6]; AssignerIDs := Extra[7];
-    if (Shows.RequestedBy or Shows.AssignedBy) and (LinkedId <> '') then
+    Hours := Extra[8]; Overtime := Extra[9];
+    if (Shows.RequestedBy or Shows.AssignedBy or Shows.SpentTime) and (LinkedId <> '') then
     begin
       RequesterText := ''; RequesterIDs := '[]';
       AssignerText := ''; AssignerIDs := '[]';
+      Hours := ''; Overtime := '';
       Source := Db.Query('SELECT c.boardId,COALESCE(c.requestedBy,''''),COALESCE(c.assignedBy,''''), ' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.requesters'')=''array'' THEN ' +
         'json_extract(c.extra_json,''$.requesters'') ELSE ''[]'' END, ' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
         'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END ' +
+        ',COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0) ' +
         'FROM cards c JOIN boards b ON b.id=c.boardId WHERE c.id=' + QuotedStr(LinkedId) +
         ' AND b.archived=0 AND c.archived=0 AND c.deletedAt IS NULL AND c.type=''cardType-card'';');
       if (Length(Source) = 1) and (BoardCanRead(Db, UserId, Source[0][0]) or
@@ -3791,6 +3812,7 @@ begin
         PeopleBoard := Source[0][0];
         RequesterText := Source[0][1]; RequesterIDs := Source[0][3];
         AssignerText := Source[0][2]; AssignerIDs := Source[0][4];
+        Hours := Source[0][5]; Overtime := Source[0][6];
       end;
     end;
     if Shows.RequestedBy then
@@ -3809,6 +3831,15 @@ begin
           '"><i class="fa fa-user-plus"></i>' + Line + IfThen(AssignerText <> '', '<span>' + E(AssignerText) + '</span>', '') + '</div>';
     end;
     Piece('assignedBy');
+    if Shows.SpentTime then
+    begin
+      Line := MinicardDuration(Hours);
+      if Line <> '' then
+        Result := Result + '<div class="date"><span class="card-time ' +
+          IfThen(Overtime = '1', 'card-label-red', 'card-label-green') + '" title="' +
+          HtmlAttr(Words.Text('time', 'Time')) + '"><i class="fa fa-clock-o"></i> ' + E(Line) + '</span></div>';
+    end;
+    Piece('spentTime');
     if Shows.Location then
     begin
       Places := LocationNames(R[0][4], R[0][3]);
@@ -5760,7 +5791,7 @@ begin
         'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END,' +
         'CASE WHEN c.type=''cardType-linkedCard'' THEN COALESCE(c.linkedId,'''') ELSE '''' END,COALESCE(c.assignedBy,''''),' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
-        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END ' +
+        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0) ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -5794,7 +5825,7 @@ begin
           '<span class="minicard-title-text">' +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18]) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18]) + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then
