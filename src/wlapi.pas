@@ -56,6 +56,52 @@ procedure ApiUserBoards(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoard(aRequest: TRequest; aResponse: TResponse);
 procedure ApiAddBoardMember(aRequest:TRequest;aResponse:TResponse);
 procedure ApiRemoveBoardMember(aRequest:TRequest;aResponse:TResponse);
+const
+  BoardCardSettingsDefaultsJson=
+    '{"allowsSwimlaneDragging":true,"allowsListDragging":true,"allowsCardDragging":true,'+
+    '"allowsChecklistDragging":true,"allowsChecklistItemDragging":true,"allowsSubtaskDragging":true,'+
+    '"allowsMinicardCollapse":true,"labelsAboveTitleOnMinicard":false,"allowsChecklistDueDate":true,'+
+    '"allowsChecklistTitle":true,"allowsCardCounterList":false,"cardAging":false,'+
+    '"askForMoveReason":false,"allowsBoardMemberList":false,"allowsShowLists":true,'+
+    '"allowsAttachments":true,"allowsChecklists":true,"allowsComments":true,'+
+    '"allowsCommentsOnMinicard":false,"allowsDescriptionTitle":true,"allowsDescriptionText":true,'+
+    '"allowsActivities":true,"allowsLabels":true,"allowsCreator":true,"allowsAssignee":true,'+
+    '"allowsMembers":true,"allowsRequestedBy":true,"allowsCardSortingByNumber":true,'+
+    '"allowsCardNumber":false,"allowsAssignedBy":true,"allowsReceivedDate":true,"allowsSpentTime":true,'+
+    '"allowsStartDate":true,"allowsEndDate":true,"allowsDueDate":true,"allowsSubtasks":true,'+
+    '"allowsCreatorOnMinicard":false,"allowsAttachmentsOnMinicard":true,'+
+    '"allowsChecklistsOnMinicard":true,"allowsChecklistAtMinicard":false,'+
+    '"allowsCoverAttachmentOnMinicard":true,"allowsBadgeAttachmentOnMinicard":false,'+
+    '"allowsCardSortingByNumberOnMinicard":false,"allowsCardNumberOnMinicard":false,'+
+    '"allowsDescriptionTitleOnMinicard":true,"allowsDescriptionTextOnMinicard":false,'+
+    '"allowsLabelsOnMinicard":true,"allowsAssigneeOnMinicard":true,"allowsMembersOnMinicard":true,'+
+    '"allowsRequestedByOnMinicard":true,"allowsAssignedByOnMinicard":true,'+
+    '"allowsReceivedDateOnMinicard":true,"allowsSpentTimeOnMinicard":true,'+
+    '"allowsStartDateOnMinicard":true,"allowsEndDateOnMinicard":true,"allowsDueDateOnMinicard":true,'+
+    '"allowsSubtasksOnMinicard":true,"allowsShowListsOnMinicard":false,'+
+    '"allowsSwimlaneNameOnMinicard":false,"showLabelText":true,"allowsStickers":true,'+
+    '"allowsStickersOnMinicard":true,"allowsLocation":true,"allowsDependencies":true,'+
+    '"allowsDependenciesOnMinicard":true,"allowsFlowtime":true,"allowsPomodoro":true,"allowsVote":true,'+
+    '"allowsVoteOnMinicard":true,"allowsPoker":true,"allowsPokerOnMinicard":true,"allowsTextNotes":true,'+
+    '"allowsCommentCountOnMinicard":true,"allowsIssueTypeOnMinicard":true,"allowsCardColorOnCard":true,'+
+    '"allowsCardColorOnMinicard":true,"allowsParentCardOnCard":true,"allowsParentCardOnMinicard":true,'+
+    '"allowsLinkedCardOnCard":true,"allowsLinkedCardOnMinicard":true,"allowsCardButtonsOnCard":true,'+
+    '"allowsDescriptionBadgeOnMinicard":true,"allowsUnreadCommentsOnMinicard":true,'+
+    '"allowsCardButtonsOnMinicard":null,"allowsDescriptionBadgeOnCard":null,'+
+    '"allowsUnreadCommentsOnCard":null,"allowsDueFromTitleOnCard":null,'+
+    '"allowsDueFromTitleOnMinicard":null,"allowsSimilarCardsOnCard":null,'+
+    '"allowsSimilarCardsOnMinicard":null,"allowsAtRiskOnCard":null,"allowsAtRiskOnMinicard":null,'+
+    '"allowsSuggestedMembersOnCard":null,"allowsForecastOnCard":null,"allowsForecastOnMinicard":null,'+
+    '"allowsChecklistFromDescriptionOnCard":null,"allowsActionItemsOnCard":null,'+
+    '"allowsWhiteboardOnCard":null,"allowsAttachmentPreviewsOnCard":null,'+
+    '"allowsAttachmentDetailsOnCard":null,"allowsCardCollapse":true,'+
+    '"allowsChecklistTitleOnMinicard":true,"allowsLabelTextOnCard":true,"labelsAboveTitleOnCard":null,'+
+    '"allowsChecklistDueDateOnMinicard":null,"allowsLocationOnMinicard":null,'+
+    '"allowsSwimlaneNameOnCard":null,"allowsFlowtimeOnMinicard":null,"allowsPomodoroOnMinicard":null,'+
+    '"allowsAttachmentListOnMinicard":null,"allowsTextNotesOnMinicard":null,'+
+    '"allowsCommentCountOnCard":null,"allowsActivitiesOnMinicard":null,"cardAgingDays1":7,'+
+    '"cardAgingDays2":14,"cardAgingDays3":28}';
+
 procedure ApiBoardCardSettings(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardTitle(aRequest: TRequest; aResponse: TResponse);    // PUT board title
 procedure ApiDeleteRule(aRequest:TRequest;aResponse:TResponse);
@@ -1834,50 +1880,7 @@ begin ApiBoardMembership(aRequest,aResponse,False);end;
 
 procedure ApiBoardCardSettings(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"Board not found"}';
-  DefaultsJson=
-    '{"allowsSwimlaneDragging":true,"allowsListDragging":true,"allowsCardDragging":true,'+
-    '"allowsChecklistDragging":true,"allowsChecklistItemDragging":true,"allowsSubtaskDragging":true,'+
-    '"allowsMinicardCollapse":true,"labelsAboveTitleOnMinicard":false,"allowsChecklistDueDate":true,'+
-    '"allowsChecklistTitle":true,"allowsCardCounterList":false,"cardAging":false,'+
-    '"askForMoveReason":false,"allowsBoardMemberList":false,"allowsShowLists":true,'+
-    '"allowsAttachments":true,"allowsChecklists":true,"allowsComments":true,'+
-    '"allowsCommentsOnMinicard":false,"allowsDescriptionTitle":true,"allowsDescriptionText":true,'+
-    '"allowsActivities":true,"allowsLabels":true,"allowsCreator":true,"allowsAssignee":true,'+
-    '"allowsMembers":true,"allowsRequestedBy":true,"allowsCardSortingByNumber":true,'+
-    '"allowsCardNumber":false,"allowsAssignedBy":true,"allowsReceivedDate":true,"allowsSpentTime":true,'+
-    '"allowsStartDate":true,"allowsEndDate":true,"allowsDueDate":true,"allowsSubtasks":true,'+
-    '"allowsCreatorOnMinicard":false,"allowsAttachmentsOnMinicard":true,'+
-    '"allowsChecklistsOnMinicard":true,"allowsChecklistAtMinicard":false,'+
-    '"allowsCoverAttachmentOnMinicard":true,"allowsBadgeAttachmentOnMinicard":false,'+
-    '"allowsCardSortingByNumberOnMinicard":false,"allowsCardNumberOnMinicard":false,'+
-    '"allowsDescriptionTitleOnMinicard":true,"allowsDescriptionTextOnMinicard":false,'+
-    '"allowsLabelsOnMinicard":true,"allowsAssigneeOnMinicard":true,"allowsMembersOnMinicard":true,'+
-    '"allowsRequestedByOnMinicard":true,"allowsAssignedByOnMinicard":true,'+
-    '"allowsReceivedDateOnMinicard":true,"allowsSpentTimeOnMinicard":true,'+
-    '"allowsStartDateOnMinicard":true,"allowsEndDateOnMinicard":true,"allowsDueDateOnMinicard":true,'+
-    '"allowsSubtasksOnMinicard":true,"allowsShowListsOnMinicard":false,'+
-    '"allowsSwimlaneNameOnMinicard":false,"showLabelText":true,"allowsStickers":true,'+
-    '"allowsStickersOnMinicard":true,"allowsLocation":true,"allowsDependencies":true,'+
-    '"allowsDependenciesOnMinicard":true,"allowsFlowtime":true,"allowsPomodoro":true,"allowsVote":true,'+
-    '"allowsVoteOnMinicard":true,"allowsPoker":true,"allowsPokerOnMinicard":true,"allowsTextNotes":true,'+
-    '"allowsCommentCountOnMinicard":true,"allowsIssueTypeOnMinicard":true,"allowsCardColorOnCard":true,'+
-    '"allowsCardColorOnMinicard":true,"allowsParentCardOnCard":true,"allowsParentCardOnMinicard":true,'+
-    '"allowsLinkedCardOnCard":true,"allowsLinkedCardOnMinicard":true,"allowsCardButtonsOnCard":true,'+
-    '"allowsDescriptionBadgeOnMinicard":true,"allowsUnreadCommentsOnMinicard":true,'+
-    '"allowsCardButtonsOnMinicard":null,"allowsDescriptionBadgeOnCard":null,'+
-    '"allowsUnreadCommentsOnCard":null,"allowsDueFromTitleOnCard":null,'+
-    '"allowsDueFromTitleOnMinicard":null,"allowsSimilarCardsOnCard":null,'+
-    '"allowsSimilarCardsOnMinicard":null,"allowsAtRiskOnCard":null,"allowsAtRiskOnMinicard":null,'+
-    '"allowsSuggestedMembersOnCard":null,"allowsForecastOnCard":null,"allowsForecastOnMinicard":null,'+
-    '"allowsChecklistFromDescriptionOnCard":null,"allowsActionItemsOnCard":null,'+
-    '"allowsWhiteboardOnCard":null,"allowsAttachmentPreviewsOnCard":null,'+
-    '"allowsAttachmentDetailsOnCard":null,"allowsCardCollapse":true,'+
-    '"allowsChecklistTitleOnMinicard":true,"allowsLabelTextOnCard":true,"labelsAboveTitleOnCard":null,'+
-    '"allowsChecklistDueDateOnMinicard":null,"allowsLocationOnMinicard":null,'+
-    '"allowsSwimlaneNameOnCard":null,"allowsFlowtimeOnMinicard":null,"allowsPomodoroOnMinicard":null,'+
-    '"allowsAttachmentListOnMinicard":null,"allowsTextNotesOnMinicard":null,'+
-    '"allowsCommentCountOnCard":null,"allowsActivitiesOnMinicard":null,"cardAgingDays1":7,'+
-    '"cardAgingDays2":14,"cardAgingDays3":28}';
+
 var T:TWLTenant;UserId,BoardId,Scope,Permission,Key,Sql,Raw:string;Rows:TWLRows;
   Defaults,Stored,Body,Patch,Reply:TJSONObject;Value,Fallback:TJSONData;Policy:TFieldPolicy;
   I:Integer;Days:Int64;
@@ -1887,7 +1890,7 @@ begin
   BoardId:=aRequest.RouteParams['boardId'];Scope:='id='+QuotedStr(BoardId);
   if Length(T.Db.Query('SELECT id FROM boards WHERE '+Scope+';'))<>1 then
   begin SendJson(aResponse,NotFound,404);Exit;end;
-  Defaults:=ExactObject(DefaultsJson);Stored:=nil;Body:=nil;Patch:=nil;Reply:=nil;
+  Defaults:=ExactObject(BoardCardSettingsDefaultsJson);Stored:=nil;Body:=nil;Patch:=nil;Reply:=nil;
   try
     if aRequest.Method='PUT' then
     begin
@@ -4757,7 +4760,17 @@ begin
     RemoveCardFields('sort', ['sort']);
     RemoveCardFields('attachments', ['coverId']);
     if Selected.IndexOf('board-header') < 0 then
+    begin
       for Key in ['description','members','createdAt','modifiedAt'] do Board.Delete(Key);
+      if NativeFormat then
+      begin
+        Board.Delete('settings_json');
+        with ExactObject(BoardCardSettingsDefaultsJson) do
+        try
+          for I:=0 to Count-1 do Board.Delete(Names[I]);
+        finally Free; end;
+      end;
+    end;
     if Selected.IndexOf('scrum') < 0 then
     begin
       for Key in ['scrum','scrumRevision','scrumTransfer','scrumTransferLosses'] do Board.Delete(Key);
@@ -11611,6 +11624,36 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       raise EConvertError.Create('Invalid import text field');
     Result:=Field.AsString;
   end;
+  function ImportedBoardCardSettings: string;
+  var Defaults, Settings, NestedObject: TJSONObject; Nested, Field: TJSONData;
+    Key: string; K: Integer; Days: Int64;
+  begin
+    Defaults:=ExactObject(BoardCardSettingsDefaultsJson);
+    Settings:=TJSONObject.Create;
+    NestedObject:=nil;
+    try
+      Nested:=Input.Find('settings_json');
+      if Nested is TJSONString then NestedObject:=ExactObject(Nested.AsString)
+      else if Nested is TJSONObject then NestedObject:=TJSONObject(Nested.Clone);
+      for K:=0 to Defaults.Count-1 do
+      begin
+        Key:=Defaults.Names[K];
+        Field:=Input.Find(Key);
+        if (Field=nil) and (NestedObject<>nil) then Field:=NestedObject.Find(Key);
+        if Field=nil then Continue;
+        if Defaults.Items[K].JSONType=jtNumber then
+        begin
+          if (Field is TJSONNumber) and TryStrToInt64(Field.AsString,Days) and (Days>=0) then
+            Settings.Add(Key,Days);
+        end else if Field.JSONType=jtBoolean then Settings.Add(Key,Field.AsBoolean);
+      end;
+      Result:=Settings.AsJSON;
+    finally
+      NestedObject.Free;
+      Settings.Free;
+      Defaults.Free;
+    end;
+  end;
   function ImportedAuthor(Obj:TJSONObject):string;
   begin Result:=MemberMap.Get(Text(Obj,'userId'),Actor);end;
   procedure ReadMemberMapping;
@@ -12809,10 +12852,10 @@ begin
       begin
         BoardId:=NewId;Board:=QuotedStr(BoardId);
       Name:=Text(Input,'color','belize');if Name='' then Name:='belize';
-      Sql:='INSERT INTO boards(id,title,slug,description,permission,color,createdAt,modifiedAt) VALUES('+
+      Sql:='INSERT INTO boards(id,title,slug,description,permission,color,createdAt,modifiedAt,settings_json) VALUES('+
         Board+','+QuotedStr(Title)+','+QuotedStr(Slugify(Title))+','+QuotedStr(Text(Input,'description'))+
         ',''private'','+QuotedStr(Name)+','+ImportedDate(Input,'createdAt',Stamp,True)+','+
-        ImportedDate(Input,'modifiedAt',Stamp,True)+'); '+
+        ImportedDate(Input,'modifiedAt',Stamp,True)+','+QuotedStr(ImportedBoardCardSettings)+'); '+
         'INSERT INTO board_members(boardId,userId,isActive,isAdmin) VALUES('+Board+','+QuotedStr(Actor)+',1,1); ';
       CreateImportedAuthors;
       MapTrelloPeople;
