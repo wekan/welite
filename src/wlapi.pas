@@ -143,8 +143,9 @@ const
     (Key:'businessmap'; Caption:'Businessmap'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'monday'; Caption:'monday.com'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'vikunja'; Caption:'Vikunja'; Extension:'zip'; MediaType:'application/zip'));
-  BoardTextExportFormats:array[0..33] of TBoardTextExportFormat=(
+  BoardTextExportFormats:array[0..34] of TBoardTextExportFormat=(
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
+  (Key:'azuredevops'; Caption:'Azure DevOps Boards'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'clickup'; Caption:'ClickUp'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'focalboard'; Caption:'Focalboard'; Extension:'boardarchive'; MediaType:'application/x-ndjson'),
   (Key:'forgejo'; Caption:'Forgejo'; Extension:'json'; MediaType:'application/json'),
@@ -3368,7 +3369,7 @@ begin
   FilterBoardExportFields(Payload, Fields,
     (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
-    (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'));
+    (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'));
   case Format of
     'todotxt': Result := TodoTxtBoard(Payload);
     'todoist': Result := TodoistBoard(Payload);
@@ -3380,6 +3381,7 @@ begin
     'clickup': Result := ClickUpBoard(Payload);
     'ticktick': Result := TickTickBoard(Payload);
     'notion': Result := NotionBoard(Payload);
+    'azuredevops': Result := AzureDevOpsBoard(Payload);
     'taiga':
       begin
         if (Fields='') or

@@ -24,6 +24,7 @@ function SuperProductivityBoard(Board:TJSONObject):string;
 function TasksOrgBoard(Board:TJSONObject):string;
 function ObsidianBoard(Board:TJSONObject):string;
 function NotionBoard(Board:TJSONObject):string;
+function AzureDevOpsBoard(Board:TJSONObject):string;
 
 function TodoTxtBoard(Board: TJSONObject): string;
 function OrgModeBoard(Board: TJSONObject): string;
@@ -1591,6 +1592,152 @@ begin
       Break;
     end;
   end;
+end;
+
+function AzureDevOpsBoard(Board:TJSONObject):string;
+const ExtraFields:array[0..10] of string=('Priority','Story Points','Effort','Severity','Area Path',
+  'Iteration Path','Original Estimate','Remaining Work','Value Area','Risk','Business Value');
+  Types:array[0..12] of string=('Epic','Feature','User Story','Product Backlog Item','Requirement','Bug',
+    'Task','Issue','Impediment','Test Case','Change Request','Review','Risk');
+  States:array[0..11] of string=('New','Active','Resolved','Closed','Removed','To Do','Doing','Done',
+    'In Progress','Approved','Committed','Proposed');
+var Lines,ListNames,LabelNames,Users,Tags,Columns:TStringList;
+  Cards,Definitions,Checks,Items:TJSONArray;
+  Card,Fields:TJSONObject; Values:TJSONData; Cells:TStringArray;
+  I,J:Integer; Key,Kind,State,ListName,Owner,Title,Tag,Description,JoinedTags:string;
+
+  function Match(const Value:string; const Choices:array of string):string;
+  var Choice:string;
+  begin
+    for Choice in Choices do if SameText(Trim(Value),Choice) then Exit(Choice);
+    Result:='';
+  end;
+
+  procedure AddTag(const Value:string);
+  var Clean:string;
+  begin
+    Clean:=Trim(StringReplace(StringReplace(Value,',',' ',[rfReplaceAll]),';',' ',[rfReplaceAll]));
+    while Pos('  ',Clean)>0 do Clean:=StringReplace(Clean,'  ',' ',[rfReplaceAll]);
+    if (Clean<>'') and (Tags.IndexOf(Clean)<0) then Tags.Add(Clean);
+  end;
+
+  function CardHtml(const Text,CardId:string):string;
+  var A,B:Integer; Check,Item:TJSONObject; CheckId,Name,Children:string;
+      ListNames,ListHtml:TStringList; Normalized:string; Breaks:TRegExpr;
+  begin
+    Normalized:=Trim(StringReplace(StringReplace(Text,#13#10,#10,[rfReplaceAll]),#13,#10,[rfReplaceAll]));
+    if Normalized='' then Exit('');
+    Breaks:=TRegExpr.Create(#10+'\s*'+#10);
+    ListNames:=TStringList.Create;
+    ListHtml:=TStringList.Create;
+    try
+      Result:='<p>'+Breaks.Replace(XmlText(Normalized),'</p><p>',False)+'</p>';
+      Result:=StringReplace(Result,#10,'<br>',[rfReplaceAll]);
+      for A:=0 to Checks.Count-1 do
+      begin
+        Check:=Checks.Objects[A];
+        if Check.Get('cardId','')<>CardId then Continue;
+        CheckId:=Check.Get('_id','');
+        Children:='';
+        for B:=0 to Items.Count-1 do
+        begin
+          Item:=Items.Objects[B];
+          if Item.Get('checklistId','')<>CheckId then Continue;
+          Children:=Children+'<li data-checked="'+IfThen(Item.Get('isFinished',False),'true','false')+
+            '" data-type="taskItem"><p>'+XmlText(Trim(Item.Get('title','')))+'</p></li>';
+        end;
+        if Children='' then Continue;
+        ListNames.Add(Trim(Check.Get('title','')));
+        ListHtml.Add(Children);
+      end;
+      for A:=0 to ListNames.Count-1 do
+      begin
+        Name:=ListNames[A];
+        if (Name<>'') and ((ListNames.Count>1) or (Name<>'Checklist')) then Result:=Result+'<h3>'+XmlText(Name)+'</h3>';
+        Result:=Result+'<ul data-type="taskList">'+ListHtml[A]+'</ul>';
+      end;
+    finally
+      ListHtml.Free;
+      ListNames.Free;
+      Breaks.Free;
+    end;
+  end;
+
+begin
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; LabelNames:=TStringList.Create;
+  Users:=TStringList.Create; Tags:=TStringList.Create; Columns:=TStringList.Create;
+  try
+    Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
+    Users.CaseSensitive:=True; Tags.CaseSensitive:=True;
+    IndexNames(ListNames,Board.Arrays['lists'],'title');
+    IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
+    IndexNames(Users,Board.Arrays['users'],'username');
+    Cards:=Board.Arrays['cards']; Definitions:=Board.Arrays['customFields'];
+    Checks:=Board.Arrays['checklists']; Items:=Board.Arrays['checklistItems'];
+    for Key in ['ID','Work Item Type','Title','Assigned To','State','Tags','Description'] do Columns.Add(Key);
+    for Key in ExtraFields do
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        if Card.Get('archived',False) then Continue;
+        Fields:=ExportCardFields(Card,Definitions);
+        try
+          if Fields.Get(Key,'')<>'' then begin Columns.Add(Key); Break; end;
+        finally Fields.Free; end;
+      end;
+    SetLength(Cells,Columns.Count);
+    for I:=0 to Columns.Count-1 do Cells[I]:=Columns[I];
+    AddCsvRow(Lines,Cells,Columns.Count);
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      if Card.Get('archived',False) then Continue;
+      Values:=Card.Find('labelIds');
+      Kind:='';
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Kind:=Match(LabelNames.Values[Values.Items[J].AsString],Types);
+        if Kind<>'' then Break;
+      end;
+      if Kind='' then Kind:='Task';
+      ListName:=ListNames.Values[Card.Get('listId','')];
+      State:=Match(ListName,States);
+      Tags.Clear;
+      if Values is TJSONArray then for J:=0 to Values.Count-1 do
+      begin
+        Tag:=LabelNames.Values[Values.Items[J].AsString];
+        if not SameText(Trim(Tag),Kind) then AddTag(Tag);
+      end;
+      if State='' then AddTag(ListName);
+      JoinedTags:='';
+      for Tag in Tags do
+      begin
+        if JoinedTags<>'' then JoinedTags:=JoinedTags+'; ';
+        JoinedTags:=JoinedTags+Tag;
+      end;
+      Owner:='';
+      for Key in ['assignees','members'] do
+      begin
+        Values:=Card.Find(Key);
+        if Values is TJSONArray then for J:=0 to Values.Count-1 do
+        begin
+          Owner:=Trim(Users.Values[Values.Items[J].AsString]);
+          if Owner<>'' then Break;
+        end;
+        if Owner<>'' then Break;
+      end;
+      Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
+      Description:=CardHtml(Card.Get('description',''),Card.Get('_id',''));
+      Cells[0]:=''; Cells[1]:=Kind; Cells[2]:=Title; Cells[3]:=Owner;
+      Cells[4]:=State; Cells[5]:=JoinedTags; Cells[6]:=Description;
+      Fields:=ExportCardFields(Card,Definitions);
+      try
+        for J:=7 to High(Cells) do Cells[J]:=Fields.Get(Columns[J],'');
+        AddCsvRow(Lines,Cells,Columns.Count);
+      finally Fields.Free; end;
+    end;
+    Result:=#$EF#$BB#$BF+Lines.Text;
+  finally Columns.Free; Tags.Free; Users.Free; LabelNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function ClickUpBoard(Board:TJSONObject):string;
