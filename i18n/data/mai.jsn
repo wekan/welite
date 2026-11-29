@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "बोर्ड __board__ पर स्विमलेन __swimlane__ केर सूची __list__ मे कार्ड __card__ केर जाँचसूची __checklist__ सँ जाँचसूची वस्तु __checklistItem__ हटौलक",
   "act-joinAssignee": "बोर्ड __board__ पर स्विमलेन __swimlane__ केर सूची __list__ मे कार्ड __card__ पर __assignee__ केँ नियुक्त केलक",
   "act-unjoinAssignee": "बोर्ड __board__ पर स्विमलेन __swimlane__ केर सूची __list__ मे कार्ड __card__ सँ उत्तरदायी __assignee__ केँ हटौलक",
   "accept": "स्वीकार करू",

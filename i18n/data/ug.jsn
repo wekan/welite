@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__checklistItem__ تۈرىنى __checklist__ تەكشۈرۈش تىزىملىكىدىن ئۆچۈردى، كارتا __card__، تىزىملىك __list__، سۇ ئۈزۈش يولى __swimlane__، تاختا __board__",
   "act-joinAssignee": "__assignee__ نى كارتا __card__ غا تەقسىملىدى، تىزىملىك __list__، سۇ ئۈزۈش يولى __swimlane__، تاختا __board__",
   "act-unjoinAssignee": "تەقسىملەنگۈچى __assignee__ نى كارتا __card__ دىن ئۆچۈردى، تىزىملىك __list__، سۇ ئۈزۈش يولى __swimlane__، تاختا __board__",
   "accept": "قوبۇل قىلىڭ",

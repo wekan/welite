@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "yaggyewo ekintu ky'olukalala lw'okukebera __checklistItem__ okuva ku lukalala lw'okukebera __checklist__ ku kaadi __card__ ku lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",
   "act-joinAssignee": "yawadde __assignee__ omulimu ku kaadi __card__ ku lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",
   "act-unjoinAssignee": "yaggyewo aweereddwa omulimu __assignee__ okuva ku kaadi __card__ ku lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",
   "accept": "Kkiriza",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ha levato ll'elemento __checklistItem__ d' 'a lista 'e cuntrollo __checklist__ d' 'a carta __card__ d' 'a lista __list__ int' 'a swimlane __swimlane__ d' 'a tavula __board__",
   "act-joinAssignee": "ha assignato __assignee__ â carta __card__ d' 'a lista __list__ int' 'a swimlane __swimlane__ d' 'a tavula __board__",
   "act-unjoinAssignee": "ha levato ll'assignato __assignee__ d' 'a carta __card__ d' 'a lista __list__ int' 'a swimlane __swimlane__ d' 'a tavula __board__",
   "accept": "Accetta",

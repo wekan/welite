@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "eliminó el elemento __checklistItem__ de la lista de verificación __checklist__ de la tarjeta __card__ de la lista __list__ del carril __swimlane__ del tablero __board__",
   "act-joinAssignee": "asignó a __assignee__ a la tarjeta __card__ de la lista __list__ del carril __swimlane__ del tablero __board__",
   "act-unjoinAssignee": "quitó al responsable __assignee__ de la tarjeta __card__ de la lista __list__ del carril __swimlane__ del tablero __board__",
   "accept": "Aceptar",

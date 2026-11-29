@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "het kontrolelysitem __checklistItem__ van kontrolelys __checklist__ verwyder by kaart __card__ by lys __list__ by swimlane __swimlane__ by bord __board__",
   "act-joinAssignee": "het __assignee__ aan kaart __card__ toegewys by lys __list__ by swimlane __swimlane__ by bord __board__",
   "act-unjoinAssignee": "het toegewysde __assignee__ van kaart __card__ verwyder by lys __list__ by swimlane __swimlane__ by bord __board__",
   "accept": "Aanvaar",

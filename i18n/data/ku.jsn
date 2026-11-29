@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "hêmana __checklistItem__ ji lîsteya kontrolê __checklist__ ya karta __card__ di lîsteya __list__ li rêça __swimlane__ ya depoya __board__ jê bir",
   "act-joinAssignee": "__assignee__ li karta __card__ di lîsteya __list__ li rêça __swimlane__ ya depoya __board__ wezîfedar kir",
   "act-unjoinAssignee": "berpirsiyar __assignee__ ji karta __card__ di lîsteya __list__ li rêça __swimlane__ ya depoya __board__ rakir",
   "accept": "Bipejirîne",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "հեռացրել է ստուգաթերթի կետը __checklistItem__ ստուգաթերթից __checklist__ քարտում __card__ ցուցակում __list__ ուղում __swimlane__ տախտակում __board__",
   "act-joinAssignee": "նշանակել է __assignee__-ին քարտին __card__ ցուցակում __list__ ուղում __swimlane__ տախտակում __board__",
   "act-unjoinAssignee": "հեռացրել է կատարողին __assignee__ քարտից __card__ ցուցակում __list__ ուղում __swimlane__ տախտակում __board__",
   "accept": "Ընդունել",

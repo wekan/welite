@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "tlositse ntlha __checklistItem__ mo lenaaneng la tlhatlhobo __checklist__ mo karateng __card__ mo lenaaneng __list__ mo tseleng __swimlane__ mo botong __board__",
   "act-joinAssignee": "abetse __assignee__ karata __card__ mo lenaaneng __list__ mo tseleng __swimlane__ mo botong __board__",
   "act-unjoinAssignee": "tlositse moabelwa __assignee__ mo karateng __card__ mo lenaaneng __list__ mo tseleng __swimlane__ mo botong __board__",
   "accept": "Amogela",

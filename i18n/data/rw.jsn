@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "yakuye ikintu __checklistItem__ ku rutonde rw'igenzura __checklist__ ku ikarita __card__ mu rutonde __list__ ku murongo __swimlane__ ku kibaho __board__",
   "act-joinAssignee": "yahaye __assignee__ akazi ku ikarita __card__ mu rutonde __list__ ku murongo __swimlane__ ku kibaho __board__",
   "act-unjoinAssignee": "yakuye uwahawe akazi __assignee__ ku ikarita __card__ mu rutonde __list__ ku murongo __swimlane__ ku kibaho __board__",
   "accept": "Emera",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ᎦᏍᎩᎸ __board__ ᎯᎠ ᏍᏫᎻᎴᏅ __swimlane__ ᎯᎠ ᏗᎪᏪᎵ __list__ ᎯᎠ ᎪᏪᎵ ᎤᏍᏗ __card__ ᏄᏍᏛ ᎪᎯᏳᏗ ᏗᎪᏪᎵ __checklist__ ᎯᎠ ᎦᏓ __checklistItem__ ᎤᎲᏒᎩ",
   "act-joinAssignee": "ᎦᏍᎩᎸ __board__ ᎯᎠ ᏍᏫᎻᎴᏅ __swimlane__ ᎯᎠ ᏗᎪᏪᎵ __list__ ᎯᎠ ᎪᏪᎵ ᎤᏍᏗ __card__ ᏄᏍᏛ ᏗᎦᎸᏫᏍᏓᏁᎯ __assignee__ ᎤᏪᎧᏅ",
   "act-unjoinAssignee": "ᏗᎦᎸᏫᏍᏓᏁᎯ __assignee__ ᎦᏍᎩᎸ __board__ ᎯᎠ ᏍᏫᎻᎴᏅ __swimlane__ ᎯᎠ ᏗᎪᏪᎵ __list__ ᎯᎠ ᎪᏪᎵ ᎤᏍᏗ __card__ ᎤᎲᏒᎩ",
   "accept": "ᎠᏓᏂᎸᏤᏗ",

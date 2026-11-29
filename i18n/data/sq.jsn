@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "hoqi artikullin __checklistItem__ nga lista e kontrollit __checklist__ te karta __card__ në listën __list__ në korsinë __swimlane__ në tabelën __board__",
   "act-joinAssignee": "caktoi __assignee__ te karta __card__ në listën __list__ në korsinë __swimlane__ në tabelën __board__",
   "act-unjoinAssignee": "hoqi të caktuarin __assignee__ nga karta __card__ në listën __list__ në korsinë __swimlane__ në tabelën __board__",
   "accept": "Prano",

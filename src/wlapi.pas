@@ -16251,7 +16251,11 @@ begin
   if Result <> 200 then Exit;
   Scope := 'id=' + QuotedStr(ItemId) + ' AND checklistId=' + QuotedStr(ChecklistId) +
     ' AND cardId=' + QuotedStr(CardId) + ' AND (boardId IS NULL OR boardId=' + QuotedStr(BoardId) + ')';
-  if not T.Db.Exec('BEGIN IMMEDIATE; DELETE FROM checklist_items WHERE ' + Scope +
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+
+    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removedChecklistItem','checklist_items',
+      'entry.id='+QuotedStr(ItemId)+' AND entry.checklistId='+QuotedStr(ChecklistId),
+      'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
+    'DELETE FROM checklist_items WHERE ' + Scope +
     ' AND EXISTS(SELECT 1 FROM cards WHERE id=' + QuotedStr(CardId) +
     ' AND boardId=' + QuotedStr(BoardId) + ' AND deletedAt IS NULL)' +
     '; SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM checklist_items WHERE ' + Scope +

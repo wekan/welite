@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "チェックリスト項目 __checklistItem__ を ボード __board__, スイムレーン __swimlane__, リスト __list__, カード __card__ のチェックリスト __checklist__ から削除しました",
   "act-joinAssignee": "__assignee__ を ボード __board__, スイムレーン __swimlane__, リスト __list__, カード __card__ の担当者に割り当てました",
   "act-unjoinAssignee": "担当者 __assignee__ を ボード __board__, スイムレーン __swimlane__, リスト __list__, カード __card__ から外しました",
   "accept": "受け入れ",

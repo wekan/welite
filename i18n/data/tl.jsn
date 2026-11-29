@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "inalis aytem ng tsek-listahan __checklistItem__ mula sa tsek-listahan __checklist__ sa kard __card__ sa listahan __list__ sa daan __swimlane__ sa pisara __board__",
   "act-joinAssignee": "itinalaga si __assignee__ sa kard __card__ sa listahan __list__ sa daan __swimlane__ sa pisara __board__",
   "act-unjoinAssignee": "inalis ang itinalagang __assignee__ mula sa kard __card__ sa listahan __list__ sa daan __swimlane__ sa pisara __board__",
   "accept": "Tanggapin",

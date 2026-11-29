@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегендәге __card__ карточкаһының __checklist__ тикшереү исемлегенән __checklistItem__ пунктын алып ташланы",
   "act-joinAssignee": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегендәге __card__ карточкаһына __assignee__ яуаплыһын билдәләне",
   "act-unjoinAssignee": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегендәге __card__ карточкаһынан __assignee__ яуаплыһын алып ташланы",
   "accept": "Ҡабул итергә",

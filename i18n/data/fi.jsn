@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "poistettu tarkistuslistan kohta __checklistItem__ tarkistuslistalta __checklist__ kortilla __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",
   "act-joinAssignee": "lisätty vastuuhenkilö __assignee__ kortille __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",
   "act-unjoinAssignee": "poistettu vastuuhenkilö __assignee__ kortilta __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",
   "accept": "Hyväksy",

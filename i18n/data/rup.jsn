@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "scoasi elementul __checklistItem__ dit lista di verificari __checklist__ di la carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",
   "act-joinAssignee": "deadi __assignee__ ca responsabil la carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",
   "act-unjoinAssignee": "scoasi responsabilul __assignee__ di la carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",
   "accept": "Aprochi",

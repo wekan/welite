@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ha sacau l'elemento __checklistItem__ d'a lista de comprebación __checklist__ d'a tarcheta __card__ en a lista __list__ d'o carril __swimlane__ d'o tablero __board__",
   "act-joinAssignee": "ha asignau a __assignee__ a la tarcheta __card__ en a lista __list__ d'o carril __swimlane__ d'o tablero __board__",
   "act-unjoinAssignee": "ha sacau l'asignau __assignee__ d'a tarcheta __card__ en a lista __list__ d'o carril __swimlane__ d'o tablero __board__",
   "accept": "Acceptar",

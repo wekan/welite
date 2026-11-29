@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "a eliminat elementul __checklistItem__ din lista de verificare __checklist__ de pe cardul __card__ din lista __list__ din culoarul __swimlane__ din panoul __board__",
   "act-joinAssignee": "a atribuit __assignee__ cardului __card__ din lista __list__ din culoarul __swimlane__ din panoul __board__",
   "act-unjoinAssignee": "a eliminat responsabilul __assignee__ de pe cardul __card__ din lista __list__ din culoarul __swimlane__ din panoul __board__",
   "accept": "Acceptă",

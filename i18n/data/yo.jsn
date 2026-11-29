@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "yọ nkan ayẹwo __checklistItem__ kuro ninu atokọ ayẹwo __checklist__ ni kaadi __card__ ni atokọ __list__ ni swimlane __swimlane__ ni igbimọ __board__",
   "act-joinAssignee": "yan __assignee__ si kaadi __card__ ni atokọ __list__ ni swimlane __swimlane__ ni igbimọ __board__",
   "act-unjoinAssignee": "yọ ẹni ti a yàn __assignee__ kuro ni kaadi __card__ ni atokọ __list__ ni swimlane __swimlane__ ni igbimọ __board__",
   "accept": "Gba",

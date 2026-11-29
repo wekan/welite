@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "válddii eret dárkkistančuoggá __checklistItem__ dárkkistanlisttus __checklist__, goartas __card__, listtus __list__, bálgás __swimlane__, távvalis __board__",
   "act-joinAssignee": "attii __assignee__:i ovddasvástádusa goartii __card__, listtus __list__, bálgás __swimlane__, távvalis __board__",
   "act-unjoinAssignee": "válddii eret ovddasvástideaddji __assignee__ goartas __card__, listtus __list__, bálgás __swimlane__, távvalis __board__",
   "accept": "Dohkket",

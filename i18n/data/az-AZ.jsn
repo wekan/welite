@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__board__ lövhəsində __swimlane__ zolağında __list__ siyahısında __card__ kartında __checklist__ yoxlama siyahısından __checklistItem__ elementini sildi",
   "act-joinAssignee": "__assignee__ istifadəçisini __board__ lövhəsində __swimlane__ zolağında __list__ siyahısında __card__ kartına təyin etdi",
   "act-unjoinAssignee": "__board__ lövhəsində __swimlane__ zolağında __list__ siyahısında __card__ kartından icraçı __assignee__ istifadəçisini çıxardı",
   "accept": "Qəbul edin",

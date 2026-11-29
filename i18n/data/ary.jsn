@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "أزال العنصر __checklistItem__ من قائمة التحقق __checklist__ في البطاقة __card__ في القائمة __list__ في المسار __swimlane__ على اللوحة __board__",
   "act-joinAssignee": "أسند __assignee__ إلى البطاقة __card__ في القائمة __list__ في المسار __swimlane__ على اللوحة __board__",
   "act-unjoinAssignee": "أزال المكلَّف __assignee__ من البطاقة __card__ في القائمة __list__ في المسار __swimlane__ على اللوحة __board__",
   "accept": "قبول",

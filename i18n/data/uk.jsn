@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "видалено пункт __checklistItem__ з контрольного списку __checklist__ у картці __card__ у списку __list__ на доріжці __swimlane__ дошки __board__",
   "act-joinAssignee": "призначено __assignee__ до картки __card__ у списку __list__ на доріжці __swimlane__ дошки __board__",
   "act-unjoinAssignee": "видалено виконавця __assignee__ з картки __card__ у списку __list__ на доріжці __swimlane__ дошки __board__",
   "accept": "Прийняти",

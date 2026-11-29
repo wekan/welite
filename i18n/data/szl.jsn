@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "usunął elymynt __checklistItem__ z czeklisty __checklist__ na karcie __card__ na liście __list__ na ścieżce __swimlane__ na tabule __board__",
   "act-joinAssignee": "przidzielił __assignee__ do karty __card__ na liście __list__ na ścieżce __swimlane__ na tabule __board__",
   "act-unjoinAssignee": "wyciepnoł przidzielōnego __assignee__ z karty __card__ na liście __list__ na ścieżce __swimlane__ na tabule __board__",
   "accept": "Akceptuj",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "αφαίρεσε το στοιχείο __checklistItem__ από τη λίστα ελέγχου __checklist__ στην κάρτα __card__ στη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",
   "act-joinAssignee": "ανέθεσε στον/στην __assignee__ την κάρτα __card__ στη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",
   "act-unjoinAssignee": "αφαίρεσε τον/την υπεύθυνο __assignee__ από την κάρτα __card__ στη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",
   "accept": "Αποδοχή",

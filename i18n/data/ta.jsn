@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__board__ பலகையின் __swimlane__ நீச்சல்பாதையில் உள்ள __list__ பட்டியலின் __card__ அட்டையில் உள்ள __checklist__ சரிபார்ப்புப் பட்டியலிலிருந்து __checklistItem__ உருப்படியை நீக்கினார்",
   "act-joinAssignee": "__board__ பலகையின் __swimlane__ நீச்சல்பாதையில் உள்ள __list__ பட்டியலின் __card__ அட்டைக்கு __assignee__ ஐ ஒதுக்கினார்",
   "act-unjoinAssignee": "__board__ பலகையின் __swimlane__ நீச்சல்பாதையில் உள்ள __list__ பட்டியலின் __card__ அட்டையிலிருந்து ஒதுக்கப்பட்டவர் __assignee__ ஐ நீக்கினார்",
   "accept": "ஏற்றுக்கொள்",

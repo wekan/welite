@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__board__ самбарын __swimlane__ усан замын __list__ жагсаалтын __card__ картын __checklist__ шалгах хуудаснаас __checklistItem__ зүйлийг хасав",
   "act-joinAssignee": "__board__ самбарын __swimlane__ усан замын __list__ жагсаалтын __card__ картанд __assignee__-г хариуцагчаар томилов",
   "act-unjoinAssignee": "__board__ самбарын __swimlane__ усан замын __list__ жагсаалтын __card__ картаас __assignee__ хариуцагчийг хасав",
   "accept": "Зөвшөөрөх",

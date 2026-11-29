@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ususe into __checklistItem__ kuluhlu lokuhlola __checklist__ ekhadini __card__ kuluhlu __list__ emzileni __swimlane__ ebhodini __board__",
   "act-joinAssignee": "unike __assignee__ umsebenzi ekhadini __card__ kuluhlu __list__ emzileni __swimlane__ ebhodini __board__",
   "act-unjoinAssignee": "ususe onikwe umsebenzi __assignee__ ekhadini __card__ kuluhlu __list__ emzileni __swimlane__ ebhodini __board__",
   "accept": "Yamukela",

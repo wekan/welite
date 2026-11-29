@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "从看板 __board__ 中泳道 __swimlane__ 的列表 __list__ 的卡片 __card__ 的清单 __checklist__ 中删除了清单项 __checklistItem__",
   "act-joinAssignee": "将 __assignee__ 指派到看板 __board__ 中泳道 __swimlane__ 的列表 __list__ 的卡片 __card__",
   "act-unjoinAssignee": "从看板 __board__ 中泳道 __swimlane__ 的列表 __list__ 的卡片 __card__ 中移除了负责人 __assignee__",
   "accept": "同意",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "fjernet sjekklistepunkt __checklistItem__ fra sjekklisten __checklist__ på kort __card__ i liste __list__ i svømmebane __swimlane__ på tavle __board__",
   "act-joinAssignee": "tildelte __assignee__ til kort __card__ i liste __list__ i svømmebane __swimlane__ på tavle __board__",
   "act-unjoinAssignee": "fjernet tildelt __assignee__ fra kort __card__ i liste __list__ i svømmebane __swimlane__ på tavle __board__",
   "accept": "Godkjenn",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "huet Checklëschtenelement __checklistItem__ vun der Checklëscht __checklist__ op der Kaart __card__ op der Lëscht __list__ in Swimlane __swimlane__ in Board __board__ ewechgeholl",
   "act-joinAssignee": "huet __assignee__ der Kaart __card__ op der Lëscht __list__ in Swimlane __swimlane__ in Board __board__ zougewisen",
   "act-unjoinAssignee": "huet Zoustännegen __assignee__ vun der Kaart __card__ op der Lëscht __list__ in Swimlane __swimlane__ in Board __board__ ewechgeholl",
   "accept": "Akzeptéieren",

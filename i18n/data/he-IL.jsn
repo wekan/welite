@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "פריט הסימון __checklistItem__ הוסר מרשימת המטלות __checklist__ בכרטיס __card__ ברשימה __list__ במסלול __swimlane__ בלוח __board__",
   "act-joinAssignee": "__assignee__ הוקצה לכרטיס __card__ ברשימה __list__ במסלול __swimlane__ בלוח __board__",
   "act-unjoinAssignee": "האחראי __assignee__ הוסר מהכרטיס __card__ ברשימה __list__ במסלול __swimlane__ בלוח __board__",
   "accept": "אישור",

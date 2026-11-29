@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "tók kanningarlistalutin __checklistItem__ av kanningarlistanum __checklist__ á kortinum __card__ á listanum __list__ á beininum __swimlane__ á talvuni __board__",
   "act-joinAssignee": "tillutaði __assignee__ kortið __card__ á listanum __list__ á beininum __swimlane__ á talvuni __board__",
   "act-unjoinAssignee": "tók ábyrgdarpersónina __assignee__ av kortinum __card__ á listanum __list__ á beininum __swimlane__ á talvuni __board__",
   "accept": "Góðtak",

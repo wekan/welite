@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "at bogadu s'elementu __checklistItem__ dae sa lista de controllu __checklist__ in sa carta __card__ in sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",
   "act-joinAssignee": "at assignadu __assignee__ a sa carta __card__ in sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",
   "act-unjoinAssignee": "at bogadu s'assignadu __assignee__ dae sa carta __card__ in sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",
   "accept": "Atzeta",

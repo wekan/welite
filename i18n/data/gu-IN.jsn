@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ચેકલિસ્ટ આઇટમ __checklistItem__ ને ચેકલિસ્ટ __checklist__ માંથી કાઢી નાખી, કાર્ડ __card__, યાદી __list__, સ્વિમલેન __swimlane__, બોર્ડ __board__",
   "act-joinAssignee": "__assignee__ ને કાર્ડ __card__ સોંપ્યું, યાદી __list__, સ્વિમલેન __swimlane__, બોર્ડ __board__",
   "act-unjoinAssignee": "સોંપાયેલ __assignee__ ને કાર્ડ __card__ માંથી દૂર કર્યા, યાદી __list__, સ્વિમલેન __swimlane__, બોર્ડ __board__",
   "accept": "સ્વીકારો",

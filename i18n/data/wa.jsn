@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "a oisté l' elemint __checklistItem__ del djivêye di verifiaedje __checklist__ del cåte __card__ del djivêye __list__ do coridôr __swimlane__ do tåvlea __board__",
   "act-joinAssignee": "a dné __assignee__ al cåte __card__ del djivêye __list__ do coridôr __swimlane__ do tåvlea __board__",
   "act-unjoinAssignee": "a oisté l' ci k' esteut dné __assignee__ del cåte __card__ del djivêye __list__ do coridôr __swimlane__ do tåvlea __board__",
   "accept": "Dire oyi",

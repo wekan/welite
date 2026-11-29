@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "rimosso elemento __checklistItem__ dalla lista di controllo __checklist__ della scheda __card__ della lista __list__ della swimlane __swimlane__ della bacheca __board__",
   "act-joinAssignee": "assegnato __assignee__ alla scheda __card__ della lista __list__ della swimlane __swimlane__ della bacheca __board__",
   "act-unjoinAssignee": "rimosso assegnatario __assignee__ dalla scheda __card__ della lista __list__ della swimlane __swimlane__ della bacheca __board__",
   "accept": "Accetta",

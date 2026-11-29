@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__board__ تخته‌سیدگی __swimlane__ ایش یۉلگیدگی __list__ رۉیختیدگی __card__ کارتسیدگی __checklist__ تیکشیروو رۉیختیدن __checklistItem__ ایلیمینتینی آلیب تشله‌دی",
   "act-joinAssignee": "__board__ تخته‌سیدگی __swimlane__ ایش یۉلگیدگی __list__ رۉیختیدگی __card__ کارتسیگه __assignee__ نی تاینله‌دی",
   "act-unjoinAssignee": "__board__ تخته‌سیدگی __swimlane__ ایش یۉلگیدگی __list__ رۉیختیدگی __card__ کارتسیدن __assignee__ ایجراچینی آلیب تشله‌دی",
   "accept": "قبول قیلیش",

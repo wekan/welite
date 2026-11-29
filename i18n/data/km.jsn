@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "បានដកចេញធាតុបញ្ជីត្រួតពិនិត្យ __checklistItem__ ពីបញ្ជីត្រួតពិនិត្យ __checklist__ នៅកាត __card__ ក្នុងបញ្ជី __list__ នៅជួរ __swimlane__ នៅក្តារ __board__",
   "act-joinAssignee": "បានចាត់តាំង __assignee__ ទៅកាត __card__ ក្នុងបញ្ជី __list__ នៅជួរ __swimlane__ នៅក្តារ __board__",
   "act-unjoinAssignee": "បានដកអ្នកទទួលការងារ __assignee__ ចេញពីកាត __card__ ក្នុងបញ្ជី __list__ នៅជួរ __swimlane__ នៅក្តារ __board__",
   "accept": "យល់ព្រម",

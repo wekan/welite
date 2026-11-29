@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "wanta tarree qorannoo __checklistItem__ tarree qorannoo __checklist__ irraa, kaardii __card__, tarree __list__, karaa __swimlane__ fi gabatee __board__ keessatti haqe",
   "act-joinAssignee": "__assignee__ kaardii __card__ irratti, tarree __list__, karaa __swimlane__ fi gabatee __board__ keessatti ramade",
   "act-unjoinAssignee": "kan itti kenname __assignee__ kaardii __card__ irraa, tarree __list__, karaa __swimlane__ fi gabatee __board__ keessatti haqe",
   "accept": "Fudhu",

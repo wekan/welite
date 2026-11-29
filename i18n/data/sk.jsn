@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "odstránil(a) položku __checklistItem__ z kontrolného zoznamu __checklist__ na karte __card__ v zozname __list__ v dráhe __swimlane__ na nástenke __board__",
   "act-joinAssignee": "priradil(a) __assignee__ ku karte __card__ v zozname __list__ v dráhe __swimlane__ na nástenke __board__",
   "act-unjoinAssignee": "odobral(a) riešiteľa __assignee__ z karty __card__ v zozname __list__ v dráhe __swimlane__ na nástenke __board__",
   "accept": "Prijať",

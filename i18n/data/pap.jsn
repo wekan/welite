@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "a eliminá e elemento __checklistItem__ for di e lista di chèk __checklist__ di e karchi __card__ di e lista __list__ di e kaminda __swimlane__ di e tabla __board__",
   "act-joinAssignee": "a asigná __assignee__ na e karchi __card__ di e lista __list__ di e kaminda __swimlane__ di e tabla __board__",
   "act-unjoinAssignee": "a eliminá e enkargá __assignee__ for di e karchi __card__ di e lista __list__ di e kaminda __swimlane__ di e tabla __board__",
   "accept": "Akseptá",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "neħħa l-oġġett __checklistItem__ mil-lista ta' verifika __checklist__ fil-karta __card__ fil-lista __list__ fil-korsija __swimlane__ fil-bord __board__",
   "act-joinAssignee": "assenja lil __assignee__ għall-karta __card__ fil-lista __list__ fil-korsija __swimlane__ fil-bord __board__",
   "act-unjoinAssignee": "neħħa l-assenjat __assignee__ mill-karta __card__ fil-lista __list__ fil-korsija __swimlane__ fil-bord __board__",
   "accept": "Aċċetta",

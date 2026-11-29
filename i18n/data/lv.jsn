@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "dzēsa kontrolsaraksta elementu __checklistItem__ no kontrolsaraksta __checklist__ kartiņai __card__ sarakstā __list__ joslā __swimlane__ dēlī __board__",
   "act-joinAssignee": "piešķīra __assignee__ kartiņai __card__ sarakstā __list__ joslā __swimlane__ dēlī __board__",
   "act-unjoinAssignee": "noņēma atbildīgo __assignee__ no kartiņas __card__ sarakstā __list__ joslā __swimlane__ dēlī __board__",
   "accept": "Piekrist",

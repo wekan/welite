@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "odstranil postavko __checklistItem__ kontrolnega seznama __checklist__ na kartici __card__ na seznamu __list__ na plavalni stezi __swimlane__ na tabli __board__",
   "act-joinAssignee": "dodelil __assignee__ kartici __card__ na seznamu __list__ na plavalni stezi __swimlane__ na tabli __board__",
   "act-unjoinAssignee": "odstranil dodeljenega člana __assignee__ iz kartice __card__ na seznamu __list__ na plavalni stezi __swimlane__ na tabli __board__",
   "accept": "Sprejmi",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "rëmôł element __checklistItem__ z lëstë kòntrólny __checklist__ na kôrce __card__ na lësce __list__ w stegnie __swimlane__ na tôfli __board__",
   "act-joinAssignee": "przëpisôł __assignee__ do kôrtë __card__ na lësce __list__ w stegnie __swimlane__ na tôfli __board__",
   "act-unjoinAssignee": "rëmôł przëpisónégò __assignee__ z kôrtë __card__ na lësce __list__ w stegnie __swimlane__ na tôfli __board__",
   "accept": "Przëjimnij",

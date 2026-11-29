@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ಫಲಕ __board__ ನ ಪಥ __swimlane__ ನ ಪಟ್ಟಿ __list__ ಯ ಕಾರ್ಡ್ __card__ ನ ಪರಿಶೀಲನಾಪಟ್ಟಿ __checklist__ ಇಂದ ಅಂಶ __checklistItem__ ಅನ್ನು ತೆಗೆದುಹಾಕಿದರು",
   "act-joinAssignee": "ಫಲಕ __board__ ನ ಪಥ __swimlane__ ನ ಪಟ್ಟಿ __list__ ಯ ಕಾರ್ಡ್ __card__ ಗೆ __assignee__ ಅವರನ್ನು ನಿಯೋಜಿಸಿದರು",
   "act-unjoinAssignee": "ಫಲಕ __board__ ನ ಪಥ __swimlane__ ನ ಪಟ್ಟಿ __list__ ಯ ಕಾರ್ಡ್ __card__ ಇಂದ ನಿಯೋಜಿತ __assignee__ ಅವರನ್ನು ತೆಗೆದುಹಾಕಿದರು",
   "accept": "ಸ್ವೀಕರಿಸಿ",

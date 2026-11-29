@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "fjarlægði gátlistaatriði __checklistItem__ af gátlista __checklist__ á spjaldi __card__ í lista __list__ á sundbraut __swimlane__ á töflu __board__",
   "act-joinAssignee": "úthlutaði __assignee__ á spjald __card__ í lista __list__ á sundbraut __swimlane__ á töflu __board__",
   "act-unjoinAssignee": "fjarlægði ábyrgðaraðila __assignee__ af spjaldi __card__ í lista __list__ á sundbraut __swimlane__ á töflu __board__",
   "accept": "Samþykkja",

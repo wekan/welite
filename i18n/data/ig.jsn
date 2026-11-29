@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "wepụrụ ihe ndenye __checklistItem__ na ndetu __checklist__ na kaadị __card__ na listi __list__ na ụzọ __swimlane__ na bọọdụ __board__",
   "act-joinAssignee": "kenyere __assignee__ kaadị __card__ na listi __list__ na ụzọ __swimlane__ na bọọdụ __board__",
   "act-unjoinAssignee": "wepụrụ onye e kenyere __assignee__ na kaadị __card__ na listi __list__ na ụzọ __swimlane__ na bọọdụ __board__",
   "accept": "Kwere",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "보드 __board__ 의 스윔레인 __swimlane__ 의 리스트 __list__ 의 카드 __card__ 의 체크리스트 __checklist__ 에서 체크리스트 항목 __checklistItem__ 을(를) 삭제했습니다",
   "act-joinAssignee": "__assignee__ 을(를) 보드 __board__ 의 스윔레인 __swimlane__ 의 리스트 __list__ 의 카드 __card__ 에 담당자로 지정했습니다",
   "act-unjoinAssignee": "담당자 __assignee__ 을(를) 보드 __board__ 의 스윔레인 __swimlane__ 의 리스트 __list__ 의 카드 __card__ 에서 제거했습니다",
   "accept": "확인",

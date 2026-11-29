@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ya cire abin jerin dubawa __checklistItem__ daga jerin dubawa __checklist__ a kati __card__ a jeri __list__ a layin iyo __swimlane__ a allo __board__",
   "act-joinAssignee": "ya naɗa __assignee__ ga kati __card__ a jeri __list__ a layin iyo __swimlane__ a allo __board__",
   "act-unjoinAssignee": "ya cire wanda aka naɗa __assignee__ daga kati __card__ a jeri __list__ a layin iyo __swimlane__ a allo __board__",
   "accept": "Karɓa",

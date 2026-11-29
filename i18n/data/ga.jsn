@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "bhain mír seicliosta __checklistItem__ de sheicliosta __checklist__ ag cárta __card__ i liosta __list__ i lána snámha __swimlane__ ar chlár __board__",
   "act-joinAssignee": "shann __assignee__ do chárta __card__ i liosta __list__ i lána snámha __swimlane__ ar chlár __board__",
   "act-unjoinAssignee": "bhain sannaí __assignee__ de chárta __card__ i liosta __list__ i lána snámha __swimlane__ ar chlár __board__",
   "accept": "Glac",

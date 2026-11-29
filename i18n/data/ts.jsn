@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "u susile nchumu __checklistItem__ eka nxaxamelo wo kambela __checklist__ eka khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",
   "act-joinAssignee": "u averile __assignee__ eka khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",
   "act-unjoinAssignee": "u susile muaveriwa __assignee__ eka khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",
   "accept": "amukela",

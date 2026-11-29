@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__board__ raSDaq __swimlane__ HeDaq __list__ tetlhDaq __card__ 'echletHomDaq __checklist__ ghItlhHommey tetlhvo' __checklistItem__ ghItlhHom teqlu'pu'",
   "act-joinAssignee": "__board__ raSDaq __swimlane__ HeDaq __list__ tetlhDaq __card__ 'echletHomvaD __assignee__ wIvlu'pu'",
   "act-unjoinAssignee": "__board__ raSDaq __swimlane__ HeDaq __list__ tetlhDaq __card__ 'echletHomvo' wIvlu'bogh __assignee__ teqlu'pu'",
   "accept": "laj",

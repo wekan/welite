@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "kauta tani na ka __checklistItem__ mai na lisi ni vakadinadina __checklist__ ena kadi __card__ ena lisi __list__ ena sala __swimlane__ ena vola __board__",
   "act-joinAssignee": "lesia o __assignee__ ki na kadi __card__ ena lisi __list__ ena sala __swimlane__ ena vola __board__",
   "act-unjoinAssignee": "kauta tani na dauvakayacori __assignee__ mai na kadi __card__ ena lisi __list__ ena sala __swimlane__ ena vola __board__",
   "accept": "Ciqoma",

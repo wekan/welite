@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "kontrolelistitem __checklistItem__ fuortsmiten fan kontrolelist __checklist__ by kaart __card__ by list __list__ by baan __swimlane__ oan boerd __board__",
   "act-joinAssignee": "__assignee__ tawiisd oan kaart __card__ by list __list__ by baan __swimlane__ oan boerd __board__",
   "act-unjoinAssignee": "útfierder __assignee__ fuortsmiten fan kaart __card__ by list __list__ by baan __swimlane__ oan boerd __board__",
   "accept": "Oannimme",

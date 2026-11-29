@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "__board__ tagtadaky __swimlane__ ýodadaky __list__ sanawdaky __card__ kartoçkadaky __checklist__ barlag sanawyndan __checklistItem__ elementini aýyrdy",
   "act-joinAssignee": "__board__ tagtadaky __swimlane__ ýodadaky __list__ sanawdaky __card__ kartoçkasyna __assignee__ belledi",
   "act-unjoinAssignee": "__board__ tagtadaky __swimlane__ ýodadaky __list__ sanawdaky __card__ kartoçkasyndan jogapkär __assignee__ aýyrdy",
   "accept": "Kabul et",

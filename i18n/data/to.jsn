@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "toʻo ʻa e meʻa __checklistItem__ mei he lisi sivi __checklist__ ʻi he kaati __card__ ʻi he lisi __list__ ʻi he hala __swimlane__ ʻi he papa __board__",
   "act-joinAssignee": "vahe ʻa __assignee__ ki he kaati __card__ ʻi he lisi __list__ ʻi he hala __swimlane__ ʻi he papa __board__",
   "act-unjoinAssignee": "toʻo ʻa e tokotaha vahe __assignee__ mei he kaati __card__ ʻi he lisi __list__ ʻi he hala __swimlane__ ʻi he papa __board__",
   "accept": "Tali",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "a supprimé l'élément __checklistItem__ de la check-list __checklist__ de la carte __card__ de la liste __list__ du couloir __swimlane__ du tableau __board__",
   "act-joinAssignee": "a assigné __assignee__ à la carte __card__ de la liste __list__ du couloir __swimlane__ du tableau __board__",
   "act-unjoinAssignee": "a retiré l'intervenant __assignee__ de la carte __card__ de la liste __list__ du couloir __swimlane__ du tableau __board__",
   "accept": "Accepter",

@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "ንጥል __checklistItem__ን ከማረጋገጫ ዝርዝር __checklist__፣ ካርድ __card__፣ ዝርዝር __list__፣ መስመር __swimlane__፣ ሰሌዳ __board__ አስወግዷል",
   "act-joinAssignee": "__assignee__ን ለካርድ __card__፣ ዝርዝር __list__፣ መስመር __swimlane__፣ ሰሌዳ __board__ መድቧል",
   "act-unjoinAssignee": "ተመዳቢ __assignee__ን ከካርድ __card__፣ ዝርዝር __list__፣ መስመር __swimlane__፣ ሰሌዳ __board__ አስወግዷል",
   "accept": "ተቀበል",

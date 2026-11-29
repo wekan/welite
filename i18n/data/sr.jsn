@@ -1,4 +1,5 @@
 {
+  "act-removedChecklistItem": "је уклонио ставку __checklistItem__ са списка __checklist__ картице __card__ у делу поступка __list__ поступка __swimlane__ на табли __board__",
   "act-joinAssignee": "задужио __assignee__ за картицу __card__ у делу поступка __list__ поступка __swimlane__ на табли __board__",
   "act-unjoinAssignee": "разрешио задужено лице __assignee__ са картице __card__ у делу поступка __list__ поступка __swimlane__ на табли __board__",
   "accept": "Прихватам",
