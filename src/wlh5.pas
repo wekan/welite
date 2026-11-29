@@ -3775,7 +3775,7 @@ begin
         E(Total) + '</span></div>';
     Exit;
   end;
-  Names := Db.Query('SELECT COALESCE(name,'''')' + Filter + ' ORDER BY createdAt,id LIMIT 5;');
+  Names := Db.Query('SELECT COALESCE(name,'''')' + Filter + ' ORDER BY createdAt DESC,id DESC LIMIT 5;');
   for Row in Names do
     if Row[0] <> '' then
       Result := Result + '<div class="minicard-attachment-name"><i class="fa fa-paperclip" aria-hidden="true"></i> ' +

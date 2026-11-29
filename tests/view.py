@@ -1077,6 +1077,15 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsBadgeAttachmentOnMinicard': False}}])[0] == 200
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': True}}])[0] == 200
         assert b'class="minicard-attachment-name"' in request('GET', route, cookie=owner)[2] and b' dot.png</div>' in request('GET', route, cookie=owner)[2]
+        for day in range(1, 6):
+            linked_requester_fixture(
+                'INSERT INTO attachments(id,boardId,cardId,name,createdAt) VALUES(?,?,?,?,?)',
+                (f'mini-new-{day}', board_id, card_id, f'New {day}', f'2099-01-0{day}T00:00:00Z'))
+        names_page = request('GET', route, cookie=owner)[2]
+        assert names_page.count(b'class="minicard-attachment-name"') == 5
+        assert names_page.index(b' New 5</div>') < names_page.index(b' New 1</div>')
+        assert b' dot.png</div>' not in names_page
+        linked_requester_fixture("DELETE FROM attachments WHERE cardId=? AND id LIKE 'mini-new-%'", (card_id,))
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': False}}])[0] == 200
         assert b'class="minicard-attachment-name"' not in request('GET', route, cookie=owner)[2]
         att = re.search(rb'data-attachment="([^"]+)"', page).group(1).decode()
