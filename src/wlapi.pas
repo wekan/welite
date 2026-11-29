@@ -4731,7 +4731,11 @@ begin
       for Key in ['checklists','checklistItems'] do
       begin
         Rows:=CheckedArray(Key);
-        for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('dueAt');
+        for I:=0 to Rows.Count-1 do
+        begin
+          Rows.Objects[I].Delete('dueAt');
+          if Key='checklists' then Rows.Objects[I].Delete('finishedAt');
+        end;
       end;
     if NativeFormat and (Selected.IndexOf('dates') < 0) then
       for Key in ['lists','swimlanes','customFields','checklists','checklistItems'] do

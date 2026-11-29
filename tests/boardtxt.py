@@ -119,7 +119,7 @@ def run(request,database,administrator,member,base):
         con.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('txtcheck','txtcard','boardtxt','Export checklist',0,'now','now')")
         con.execute("INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,modifiedAt,assigneeId) "
                     "VALUES('txtitem','txtcheck','txtcard','boardtxt','Assigned step',0,'now',?)", (author,))
-        con.execute("UPDATE checklists SET dueAt='2026-10-10T00:00:00.000Z' WHERE id='txtcheck'")
+        con.execute("UPDATE checklists SET dueAt='2026-10-10T00:00:00.000Z', finishedAt='2026-10-12T00:00:00.000Z' WHERE id='txtcheck'")
         con.execute("UPDATE checklist_items SET dueAt='2026-10-11T00:00:00.000Z' WHERE id='txtitem'")
     for fields in ('description', 'subtasks', 'dates,checklists', 'people,checklists', 'checklists'):
         options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
@@ -152,9 +152,10 @@ def run(request,database,administrator,member,base):
                     assert not {'createdAt', 'modifiedAt'}.intersection(item)
                 if 'dates' in fields.split(','):
                     assert checklist['dueAt'] == '2026-10-10T00:00:00.000Z'
+                    assert checklist['finishedAt'] == '2026-10-12T00:00:00.000Z'
                     assert item['dueAt'] == '2026-10-11T00:00:00.000Z'
                 else:
-                    assert 'dueAt' not in checklist and 'dueAt' not in item
+                    assert not {'dueAt', 'finishedAt'}.intersection(checklist) and 'dueAt' not in item
                 if 'people' in fields.split(','):
                     assert item['assigneeId'] == author
                 else:
@@ -197,6 +198,10 @@ def run(request,database,administrator,member,base):
             "SELECT assigneeId, dueAt FROM checklist_items WHERE boardId=? AND title='Assigned step'",
             (selected_id,),
         ).fetchone() == (None, None)
+        assert con.execute(
+            "SELECT finishedAt FROM checklists WHERE boardId=? AND title='Export checklist'",
+            (selected_id,),
+        ).fetchone() == (None,)
         assert con.execute(
             "SELECT COUNT(*) FROM lists WHERE boardId=? AND createdAt=?",
             (selected_id, container_dates[0]),

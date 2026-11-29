@@ -1301,7 +1301,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the board description, member list and timestamps in JSON and ZIP. The
   title stays in the export so it can still be imported.
   Native ZIP imports apply the same field selection as native downloads,
-  including checklist deadlines, container timestamps and parent links.
+  including checklist deadlines and completion timestamps, container
+  timestamps and parent links.
   Checklist item assignments survive import when the assignee is the
   importer or maps to an active member of the destination board.
 
