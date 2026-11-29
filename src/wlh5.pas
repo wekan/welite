@@ -9015,7 +9015,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         begin
           CardId:=V.Items[J].AsString;
           TargetCard:=CardMap.Get(CardId,'');
-          if TargetCard='' then AddLoss('events.'+SourceId+'.followUpCardIds',CardId,'card-not-matched')
+          if TargetCard='' then AddLoss('events.'+SourceId+'.followUpCardIds',CardId,'not-transferred')
           else FollowUps.Add(TargetCard);
         end;
       end;
