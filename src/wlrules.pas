@@ -3750,7 +3750,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         if (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(Source)) and
           ((Direction<>'restore') or (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(Target))) then Exit;
       end;
-      if (Kind='scrum-sprint') and not SprintTransitionAllowed(Stored,Target) then Exit;
+      if (Kind='scrum-sprint') and not (ImportedCreation and Remove and
+        (Str(Stored,'state')=Str(Target,'state'))) and not SprintTransitionAllowed(Stored,Target) then Exit;
       for Field in ['createdAt','createdBy'] do
         if CanonicalHistoryValue(Comparable.Find(Field))<>CanonicalHistoryValue(Target.Find(Field)) then Exit;
       Entry:=Stored.Find('revision');
@@ -4042,7 +4043,10 @@ begin
   Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
   ImportedCreation:=Planning and (PriorRecords.Count=1) and BeforeNull and
     (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') and
-    ((Kind<>'scrum-sprint') or (Str(After,'state')='planned'));
+    ((Kind<>'scrum-sprint') or (Str(After,'state')='planned') or
+      ((Str(After,'state')='closed') and (Direction<>'restore') and
+        (After.Find('startSnapshot') is TJSONObject) and (After.Find('closeSnapshot') is TJSONObject) and
+        (Str(After.Objects['startSnapshot'],'stored')='') and (Str(After.Objects['closeSnapshot'],'stored')='')));
   if not CardsOnly and (((Before=nil) and not (Planning and BeforeNull and
     ((Str(Row,'changeType')='added') or (Str(Row,'changeType')='restored') or ImportedCreation))) or
     (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
@@ -4135,7 +4139,7 @@ begin
     begin
       Current:=TJSONObject(Put.Clone);
       try
-        if not NormalizePlanning(Current) or ((Kind='scrum-sprint') and (Str(Current,'state')<>'planned')) then
+        if not NormalizePlanning(Current) or ((Kind='scrum-sprint') and (Str(Current,'state')<>'planned') and not ImportedCreation) then
         begin Error:='history-conflict'; Exit; end;
         Current.Add('incarnation',NewId);
         Current.Add('revision',1);
@@ -4189,6 +4193,9 @@ begin
     Guard:=Guard+' AND '+Condition;
   end;
   if CardsOnly and not PrepareCloseCards then
+  begin Error:='history-conflict'; Exit; end;
+  if ImportedCreation and Missing and (Kind='scrum-sprint') and
+    not RequireReferences('rolloverSprintId','','scrumSprints','_wl_scrum_sprints') then
   begin Error:='history-conflict'; Exit; end;
   if Closing then
   begin
