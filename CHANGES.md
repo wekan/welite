@@ -7,6 +7,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## HTML5 mobile board navigation
 - Notify board watchers when a card attachment is deleted. The drawer keeps
   the filename. The shared Chromium test covers REST deletion in both apps.
+  Native HTTP tests verify upload and deletion with linked and CLI SQLite.
 - Notify watchers when a card attachment is uploaded. The notification
   names the file and commits with the attachment registration.
 - Notify watchers of comment edits and REST deletions. The drawer retains

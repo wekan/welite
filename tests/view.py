@@ -2822,6 +2822,23 @@ def http_checks(server, tmp, backend):
         assert len(notes(login['id'])) == before_owner
         print('PASS: board watchers notified about swimlane archive and restore (%s SQLite)' % backend)
 
+        # The native store removes the attachment row, so the drawer must use
+        # the filename saved in the activity.
+        board_db("UPDATE boards SET settings_json=json_set(settings_json,'$.watchers',json(?)) WHERE id=?",
+                 json.dumps([{'userId': users['worker'], 'level': 'watching'},
+                             {'userId': login['id'], 'level': 'watching'}]), board_id)
+        before_worker, before_owner = len(notes(users['worker'])), len(notes(login['id']))
+        filename = 'native-watcher-attachment.txt'
+        assert upload(filename, 'text/plain', b'attachment', owner)[0] == 200
+        attachment_id, = card_db('SELECT id FROM attachments WHERE cardId=? AND name=?', card_id, filename)
+        assert request('DELETE', '/api/attachment/delete/' + attachment_id, headers=auth)[0] == 200
+        ids = [note['activity'] for note in notes(users['worker'])[before_worker:]]
+        assert len(ids) == 2 and len(notes(login['id'])) == before_owner
+        assert [card_db("SELECT activityType,json_extract(data_json,'$.attachmentName') FROM activities WHERE id=?", aid)
+                for aid in ids] == [('addAttachment', filename), ('deleteAttachment', filename)]
+        assert filename.encode() in request('GET', route, cookie=worker)[2]
+        print('PASS: card attachment upload and deletion notify watchers (%s SQLite)' % backend)
+
         # Log Out revokes the cookie's session.
         status, headers, _, cookies = request('POST', '/logout', {}, cookie=owner)
         assert status == 302 and headers['Location'] == '/sign-in'
