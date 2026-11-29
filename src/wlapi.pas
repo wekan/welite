@@ -497,6 +497,8 @@ procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);      // GET on
 procedure ApiChecklistItems(aRequest: TRequest; aResponse: TResponse); // POST add item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);  // GET/PUT(toggle)/DELETE item
 procedure ApiCardComments(aRequest: TRequest; aResponse: TResponse);   // GET list / POST add
+function DeleteViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId:string;out Error:string;
+  AuthorOnly:Boolean):Integer;
 function EditViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId,Input:string;out Error:string):Integer;
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);    // GET one / DELETE one
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
@@ -17435,8 +17437,39 @@ begin
   Result:=200;
 end;
 
+function DeleteViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId:string;out Error:string;
+  AuthorOnly:Boolean):Integer;
+var Scope,Activity:string; R:TWLRows; Snapshot:TJSONObject;
+begin
+  Error:='';
+  if AuthorOnly and not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Comment deletion forbidden';Exit(403);end;
+  Scope:='id='+QuotedStr(CommentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+
+    ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL)';
+  R:=T.Db.Query('SELECT id,text,userId,COALESCE(createdAt,''''),COALESCE(modifiedAt,''''),COALESCE(parentId,'''') FROM card_comments WHERE '+Scope+';');
+  if Length(R)<>1 then begin Error:='Comment not found';Exit(404);end;
+  if (R[0][2]<>UserId) and (AuthorOnly or not BoardCanAdmin(T.Db,UserId,BoardId)) then
+  begin Error:='Comment deletion forbidden';Exit(403);end;
+  Scope:=Scope+' AND text='+QuotedStr(R[0][1])+' AND userId='+QuotedStr(R[0][2])+
+    ' AND COALESCE(modifiedAt,'''')='+QuotedStr(R[0][4])+' AND COALESCE(parentId,'''')='+QuotedStr(R[0][5]);
+  Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'deleteComment','card_comments',
+    'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
+    Scope+') THEN 1 ELSE json(''Comment changed'') END; '+Activity+'DELETE FROM card_comments WHERE '+Scope+'; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not delete comment';Exit(500);end;
+  Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',CommentId,'boardId',BoardId,
+    'cardId',CardId,'userId',R[0][2],'text',R[0][1],'createdAt',R[0][3],'modifiedAt',R[0][4],'parentId',R[0][5]])]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,BoardId,'comment',CommentId,'comments','removed',Snapshot,nil,'','',CardId);
+    except
+      // History never fails the deletion it records.
+    end;
+  finally Snapshot.Free;end;
+  Result:=200;
+end;
+
 procedure ApiCardComment(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Error, Activity: string; R: TWLRows; O,Snapshot: TJSONObject; Code:Integer;
+var T: TWLTenant; UserId, BoardId, CardId, CommentId, Scope, Error: string; R: TWLRows; O: TJSONObject; Code:Integer;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -17449,24 +17482,8 @@ begin
   if Length(R) = 0 then begin SendError(aResponse, 404, 'Comment not found'); Exit; end;
   if aRequest.Method='DELETE' then
   begin
-    if (R[0][2]<>UserId) and not BoardCanAdmin(T.Db,UserId,BoardId) then
-    begin SendError(aResponse,403,'Comment deletion forbidden');Exit;end;
-    Scope:=Scope+' AND text='+QuotedStr(R[0][1])+' AND userId='+QuotedStr(R[0][2])+
-      ' AND COALESCE(modifiedAt,'''')='+QuotedStr(R[0][4])+' AND COALESCE(parentId,'''')='+QuotedStr(R[0][5]);
-    Activity:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'deleteComment','card_comments',
-      'entry.id='+QuotedStr(CommentId),'json_object(''commentId'',entry.id,''commentText'',entry.text)');
-    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE '+
-      Scope+') THEN 1 ELSE json(''Comment changed'') END; '+Activity+'DELETE FROM card_comments WHERE '+Scope+'; COMMIT;') then
-    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not delete comment');Exit;end;
-    Snapshot:=TJSONObject.Create(['document',TJSONObject.Create(['_id',CommentId,'boardId',BoardId,
-      'cardId',CardId,'userId',R[0][2],'text',R[0][1],'createdAt',R[0][3],'modifiedAt',R[0][4],'parentId',R[0][5]])]);
-    try
-      try
-        RecordHistoryRow(T.Db,UserId,BoardId,'comment',CommentId,'comments','removed',Snapshot,nil,'','',CardId);
-      except
-        // History never fails the deletion it records.
-      end;
-    finally Snapshot.Free;end;
+    Code:=DeleteViewComment(T,UserId,BoardId,CardId,CommentId,Error,False);
+    if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
     O:=TJSONObject.Create(['_id',CommentId]);
     try SendJson(aResponse,O.AsJSON);finally O.Free;end;
     Exit;

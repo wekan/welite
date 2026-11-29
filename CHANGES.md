@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Let card editors delete their own comments from the HTML5 card. The
+  notification tray retains the deleted text.
 - Verify that HTML5 comment creation and edit notifications retain their
   text after REST deletion. The shared Chromium checks pass in both apps.
 - Notify watchers of new REST comments. The original text remains visible

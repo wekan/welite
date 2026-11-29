@@ -1690,6 +1690,12 @@ begin
         '/edit" up-submit up-target=".board-wrapper"><textarea name="comment" required aria-label="' +
         HtmlAttr(Words.Text('comment','Comment')) + '">' + E(R[i][1]) + '</textarea><button type="submit">' +
         E(Words.Text('save','Save')) + '</button></form></details>';
+    if Writable and (R[i][4]=UserId) then
+      Result := Result + '<details class="js-delete-comment"><summary>' + E(Words.Text('delete','Delete')) +
+        '</summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
+        HtmlAttr(HTTPEncode(CardId)) + '/comments/' + HtmlAttr(HTTPEncode(R[i][0])) +
+        '/delete" up-submit up-target=".board-wrapper"><button type="submit">' +
+        E(Words.Text('deleteCommentPopup-title','Delete comment?')) + '</button></form></details>';
     Result := Result + '</div>';
   end;
   Result := Result + '</div>';
@@ -13240,6 +13246,7 @@ begin
   else if (n = 5) and (P[4] = 'subtasks') then Action := 'add-subtask'
   else if (n = 5) and (P[4] = 'checklists') then Action := 'add-checklist'
   else if (n = 7) and (P[4] = 'comments') and (P[6] = 'edit') then Action := 'edit-comment'
+  else if (n = 7) and (P[4] = 'comments') and (P[6] = 'delete') then Action := 'delete-comment'
   else if (n = 5) and (P[4] = 'comments') then Action := 'add-comment'
   else if (n = 5) and (P[4] = 'people') then Action := 'set-person'
   else if (n = 5) and (P[4] = 'description') then Action := 'set-description'
@@ -13431,6 +13438,8 @@ begin
     Code := ToggleViewCardMember(T, S.UserId, BoardId, CardId, P[5], Error)
   else if Action = 'edit-comment' then
     Code := EditViewComment(T,S.UserId,BoardId,CardId,P[5],Request.ContentFields.Values['comment'],Error)
+  else if Action = 'delete-comment' then
+    Code := DeleteViewComment(T,S.UserId,BoardId,CardId,P[5],Error,True)
   else if Action = 'add-comment' then
     Code := AddViewComment(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['comment'], NewId, Error)
   else if Action = 'checklist-visibility' then
