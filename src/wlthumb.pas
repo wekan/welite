@@ -488,7 +488,9 @@ end;
 // Uncompressed Windows bitmap with a BITMAPINFOHEADER.
 function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
 var Header: array[0..53] of Byte; Width, Height: LongInt;
-  Row: TBytes; PixelBytes, Stride, X, Y, DestY, Source, Dest: Integer;
+  Row: TBytes; Palette: array[0..1023] of Byte;
+  Bits, PixelBytes, Stride, X, Y, DestY, Source, Dest, Index: Integer;
+  PixelOffset, PaletteCount: Cardinal;
   BottomUp: Boolean; Color: Word;
   function LE32(Offset: Integer): Cardinal;
   begin
@@ -498,18 +500,30 @@ var Header: array[0..53] of Byte; Width, Height: LongInt;
 begin
   Result := False;
   Stream.ReadBuffer(Header, SizeOf(Header));
-  if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) or (LE32(10) <> SizeOf(Header)) or (LE32(14) <> 40) or
+  if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) or (LE32(14) <> 40) or
     (Header[26] <> 1) or (Header[27] <> 0) or (Header[29] <> 0) or
-    not (Header[28] in [16, 24, 32]) or (LE32(30) <> 0) then Exit;
-  PixelBytes := Header[28] div 8;
+    not (Header[28] in [1, 4, 8, 16, 24, 32]) or (LE32(30) <> 0) then Exit;
+  Bits := Header[28];
+  PixelBytes := Bits div 8;
+  PixelOffset := LE32(10);
+  if (PixelOffset < SizeOf(Header)) or (PixelOffset > Stream.Size) then Exit;
+  PaletteCount := 0;
+  if Bits <= 8 then
+  begin
+    PaletteCount := LE32(46);
+    if PaletteCount = 0 then PaletteCount := 1 shl Bits;
+    if (PaletteCount > 1 shl Bits) or (PaletteCount * 4 > PixelOffset - SizeOf(Header)) then Exit;
+    Stream.ReadBuffer(Palette, PaletteCount * 4);
+  end;
+  Stream.Position := PixelOffset;
   Width := LongInt(LE32(18));
   Height := LongInt(LE32(22));
   if (Width <= 0) or (Height = 0) or (Height = Low(LongInt)) then Exit;
   BottomUp := Height > 0;
   Height := Abs(Height);
   if not ValidSize(Point(Width, Height)) then Exit;
-  Stride := (Width * PixelBytes + 3) and not 3;
-  if Int64(Stride) * Height > Stream.Size - SizeOf(Header) then Exit;
+  Stride := ((Width * Bits + 31) div 32) * 4;
+  if Int64(Stride) * Height > Stream.Size - PixelOffset then Exit;
   Size := Point(Width, Height);
   SetLength(Pixels, Width * Height * 4);
   SetLength(Row, Stride);
@@ -522,7 +536,16 @@ begin
     begin
       Source := X * PixelBytes;
       Dest := (DestY * Width + X) * 4;
-      if PixelBytes = 2 then
+      if Bits <= 8 then
+      begin
+        Index := (Row[(X * Bits) div 8] shr (8 - Bits - ((X * Bits) and 7))) and ((1 shl Bits) - 1);
+        if Cardinal(Index) >= PaletteCount then Exit;
+        Source := Index * 4;
+        Pixels[Dest] := Palette[Source + 2];
+        Pixels[Dest + 1] := Palette[Source + 1];
+        Pixels[Dest + 2] := Palette[Source];
+      end
+      else if PixelBytes = 2 then
       begin
         Color := Row[Source] or (Word(Row[Source + 1]) shl 8);
         Pixels[Dest] := Expand5(Color shr 10);
