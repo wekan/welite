@@ -531,13 +531,18 @@ begin
   Result := LowerCase(Trim(Result));
 end;
 
+function IsIcon(const MimeType: string): Boolean;
+begin
+  Result := (MimeType = 'image/x-icon') or (MimeType = 'image/vnd.microsoft.icon');
+end;
+
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
 var MediaType: string;
 begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType)
+    IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType)
     {$IFDEF LINUX} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -577,6 +582,66 @@ begin
     Stream.Seek(Int64(N) + 4, soCurrent);
   until Kind = 'IEND';
 end;
+
+function ReadIconPNG(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage): Boolean;
+var Header: array[0..5] of Byte; Entry: array[0..15] of Byte;
+  Count, I, W, H, Area, BestArea: Integer;
+  Offset, Length, BestOffset, BestLength: Cardinal;
+  PNG: TMemoryStream; Reader: TFPReaderPNG;
+  function Entry32(Index: Integer): Cardinal;
+  begin
+    Result := Cardinal(Entry[Index]) or (Cardinal(Entry[Index + 1]) shl 8) or
+      (Cardinal(Entry[Index + 2]) shl 16) or (Cardinal(Entry[Index + 3]) shl 24);
+  end;
+begin
+  Result := False;
+  Input.ReadBuffer(Header, SizeOf(Header));
+  if (Header[0] <> 0) or (Header[1] <> 0) or (Header[2] <> 1) or (Header[3] <> 0) then Exit;
+  Count := Header[4] + 256 * Header[5];
+  if SizeOf(Header) + Count * SizeOf(Entry) > Input.Size then Exit;
+  BestArea := 0;
+  BestOffset := 0;
+  BestLength := 0;
+  for I := 0 to Count - 1 do
+  begin
+    Input.Position := SizeOf(Header) + I * SizeOf(Entry);
+    Input.ReadBuffer(Entry, SizeOf(Entry));
+    W := Entry[0]; if W = 0 then W := 256;
+    H := Entry[1]; if H = 0 then H := 256;
+    Area := W * H;
+    if Area <= BestArea then Continue;
+    Length := Entry32(8);
+    Offset := Entry32(12);
+    if (Length < 33) or (Offset < SizeOf(Header) + Count * SizeOf(Entry)) or
+      (Int64(Offset) + Length > Input.Size) then Continue;
+    Input.Position := Offset;
+    if (ReadBE32(Input) <> $89504E47) or (ReadBE32(Input) <> $0D0A1A0A) then Continue;
+    if (ReadBE32(Input) <> 13) or (ReadBE32(Input) <> $49484452) then Continue;
+    if (ReadBE32(Input) <> Cardinal(W)) or (ReadBE32(Input) <> Cardinal(H)) then Continue;
+    BestArea := Area;
+    BestOffset := Offset;
+    BestLength := Length;
+  end;
+  if BestArea = 0 then Exit;
+  PNG := TMemoryStream.Create;
+  Reader := nil;
+  try
+    Input.Position := BestOffset;
+    PNG.CopyFrom(Input, BestLength);
+    PNG.Position := 0;
+    Size := PNGSize(PNG);
+    if not ValidSize(Size) then Exit;
+    PNG.Position := 0;
+    Reader := TFPReaderPNG.Create;
+    Image := TFPMemoryImage.Create(0, 0);
+    Image.LoadFromStream(PNG, Reader);
+    Result := (Image.Width = Size.X) and (Image.Height = Size.Y);
+  finally
+    Reader.Free;
+    PNG.Free;
+  end;
+end;
+
 
 // Windows bitmap with a CORE, INFO, V4 or V5 header.
 function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
@@ -822,6 +887,10 @@ begin
       else if Bitmap then
       begin
         if not ReadBMP(Input, Size, Pixels) then Exit;
+      end
+      else if IsIcon(MediaType) then
+      begin
+        if not ReadIconPNG(Input, Size, Source) then Exit;
       end
       else if IsQOI(MediaType) then
       begin

@@ -1365,6 +1365,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   decoder checks dimensions, pixel counts and the end marker. The card
   gallery, minicard covers and board backgrounds use thumbnails for QOI
   and other supported formats. The original file remains downloadable.
+  ICO attachments with embedded PNG images also render in HTTP thumbnails
+  and Excel previews. The decoder selects the largest matching PNG entry
+  and checks its bounds within the icon file.
   Preview format detection accepts mixed-case MIME types and parameters.
 
 - Export one card to Excel from Card Actions with selectable fields. The

@@ -1025,6 +1025,26 @@ def http_checks(server, tmp, backend):
         else:
             assert headers['Content-Type'] == 'image/png' and struct.unpack('>II', thumbnail[16:24]) == (3, 2)
         assert request('POST', '%s/attachments/%s/delete' % (card_path, bmp_id.decode()), {}, cookie=owner)[0] == 200
+        icon_png = (b'\x89PNG\r\n\x1a\n'
+                    + png_chunk(b'IHDR', struct.pack('>IIBBBBB', 2, 1, 8, 6, 0, 0, 0))
+                    + png_chunk(b'IDAT', zlib.compress(b'\x00' + bytes((255, 0, 0, 96)) * 2))
+                    + png_chunk(b'IEND', b''))
+        icon = struct.pack('<HHHBBBBHHII', 0, 1, 1, 2, 1, 0, 0, 1, 32, len(icon_png), 22) + icon_png
+        for name, mime, icon_bytes, expected in (
+            ('small.ico', 'image/vnd.microsoft.icon', icon, 200),
+            ('truncated.ico', 'image/x-icon', icon[:-1], 302),
+        ):
+            status, _, page, _ = upload(name, mime, icon_bytes, owner)
+            assert status == 200
+            icon_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            icon_url = '/cdn/storage/attachments/' + icon_id.decode()
+            status, _, thumbnail, _ = request('GET', icon_url + '/thumbnail', cookie=owner)
+            assert status == expected, (mime, status)
+            if expected == 200:
+                assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (2, 1)
+                assert request('GET', icon_url, cookie=owner)[2] == icon
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, icon_id.decode()), {}, cookie=owner)[0] == 200
+        print('PASS: PNG-backed ICO thumbnails over HTTP (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200
