@@ -224,11 +224,17 @@ def main():
 
             # History: each rule write one row of the board's hash chain;
             # undo takes a new rule away, redo puts it back.
-            rows = find('changeHistory', {'boardId': home, 'entityType': 'rule'})
-            rows.sort(key=lambda r: r['createdAt'])
-            assert len(rows) >= 2 and all(re.fullmatch('[0-9a-f]{64}', r['integrityHash']) for r in rows), rows
-            assert rows[0]['previousHash'] is None and all(b['previousHash'] == a['integrityHash'] for a, b in zip(rows, rows[1:])), rows
-            assert [r['changeType'] for r in rows].count('removed') == 2
+            rows = find('changeHistory', {'boardId': home})
+            assert all(re.fullmatch('[0-9a-f]{64}', r['integrityHash']) for r in rows), rows
+            # The chain also includes card and list changes between rule writes.
+            by_previous = {row['previousHash']: row for row in rows}
+            assert len(by_previous) == len(rows), 'history forked'
+            previous = None
+            while previous in by_previous:
+                previous = by_previous.pop(previous)['integrityHash']
+            assert not by_previous, 'history is disconnected'
+            rule_rows = [row for row in rows if row['entityType'] == 'rule']
+            assert len(rule_rows) >= 2 and sum(row['changeType'] == 'removed' for row in rule_rows) == 2
             # Negative: the action was changed behind the history's back - undo
             # does not overwrite what it did not write.
             status, conflict = call('owner', 'changeHistory.undoLast', home)

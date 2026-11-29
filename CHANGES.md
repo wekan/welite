@@ -1567,6 +1567,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Restore selected card title, description and rule history rows from the
   History page. The form returns to the same search, contributor and page.
+  Rule changes also support undo and redo. The Rules HTTP test checks both
+  operations and their board permission checks.
 
 - Open the shared-store History view from the board or card menu. Browse
   authorized history rows by contributor, search and page. The six shared
