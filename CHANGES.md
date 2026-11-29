@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Open the card actions menu from writable HTML5 minicards when enabled
+  in Card Settings. Without JavaScript the link opens the card.
 - Show a direct link to the readable source card or board in the HTML5
   minicard title when enabled in Card Settings.
 - Honor the minicard collapse setting. Disabling it keeps cards expanded
