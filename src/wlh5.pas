@@ -3567,8 +3567,8 @@ begin
   Result.DescriptionTitle := BoardSettingFlag(Db, BoardId, 'allowsDescriptionTitleOnMinicard', True);
   Result.CardColor := BoardSettingFlag(Db, BoardId, 'allowsCardColorOnMinicard', True);
   for i := 0 to 3 do
-    Result.Dates[i] := BoardAllows(Db, BoardId, Settings[i]) and
-      BoardAllows(Db, BoardId, StringReplace(Settings[i], 'Date', 'DateOnMinicard', []));
+    Result.Dates[i] := BoardSettingFlag(Db, BoardId, Settings[i] + 'OnMinicard',
+      BoardSettingFlag(Db, BoardId, Settings[i], True));
   Result.SetDates := SetDates;
 end;
 
