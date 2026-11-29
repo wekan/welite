@@ -851,6 +851,9 @@ def run(request,database,administrator,member,base):
     tga_gray_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 3, 0, 0, 0, 0, 0, 1, 1, 8, 32)
     tga_gray = tga_gray_header + bytes((123,))
     tga_gray_rle = tga_gray_header[:2] + bytes((11,)) + tga_gray_header[3:] + bytes((0x80, 123))
+    tga_gray_alpha_header = tga_gray_header[:-2] + bytes((16, 40))
+    tga_gray_alpha = tga_gray_alpha_header + bytes((123, 96))
+    tga_gray_alpha_rle = tga_gray_alpha_header[:2] + bytes((11,)) + tga_gray_alpha_header[3:] + bytes((0x80, 123, 96))
     tga_555_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 15, 32)
     tga_555 = tga_555_header + struct.pack('<H', (31 << 10) | (16 << 5))
     tga_555a_rle = struct.pack('<BBBHHBHHHHBB', 0, 0, 10, 0, 0, 0, 0, 0, 1, 1, 16, 33) + b'\x80' + tga_555[-2:]
@@ -889,6 +892,9 @@ def run(request,database,administrator,member,base):
             ('image/x-tga', tga_gray, 1),
             ('image/x-targa', tga_gray_rle, 1),
             ('image/x-targa', tga_gray_rle[:-1], 0),
+            ('image/x-tga', tga_gray_alpha, 1),
+            ('image/x-targa', tga_gray_alpha_rle, 1),
+            ('image/x-targa', tga_gray_alpha_rle[:-1], 0),
             ('image/x-tga', tga_555, 1),
             ('image/x-targa', tga_555a_rle, 1),
             ('image/x-targa', tga_555a_rle[:-1], 0),
@@ -915,7 +921,8 @@ def run(request,database,administrator,member,base):
                 for image in images:
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
-                    if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_555, tga_555a_rle):
+                    if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_gray_alpha, tga_gray_alpha_rle,
+                                    tga_555, tga_555a_rle):
                         offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
@@ -929,6 +936,8 @@ def run(request,database,administrator,member,base):
                         if contents in (tga_gray, tga_gray_rle):
                             expected = {0: (123,), 2: (123, 123, 123),
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
+                        elif contents in (tga_gray_alpha, tga_gray_alpha_rle):
+                            expected = {4: (123, 96), 6: (123, 123, 123, 96)}[color_type]
                         elif contents == tga_555:
                             expected = {2: (255, 132, 0), 6: (255, 132, 0, 255)}[color_type]
                         elif contents == tga_555a_rle and color_type == 2:

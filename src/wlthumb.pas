@@ -272,7 +272,8 @@ begin
   if (Header[1] <> 0) or ((Header[17] and $C0) <> 0) then Exit;
   if Grayscale then
   begin
-    if (Header[16] <> 8) or (Attributes <> 0) then Exit;
+    if not (((Header[16] = 8) and (Attributes = 0)) or
+      ((Header[16] = 16) and (Attributes = 8))) then Exit;
   end
   else if not (Header[2] in [2, 10]) or not (Header[16] in [15, 16, 24, 32]) or
     ((Attributes <> 0) and not (((Header[16] = 16) and (Attributes = 1)) or
@@ -310,6 +311,7 @@ begin
         Pixels[Offset] := Sample[0];
         Pixels[Offset + 1] := Sample[0];
         Pixels[Offset + 2] := Sample[0];
+        if Depth = 2 then Pixels[Offset + 3] := Sample[1];
       end
       else if Depth = 2 then
       begin

@@ -1345,7 +1345,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   oversized dimensions and an invalid sample range. Uncompressed and run-length encoded
   15-, 16-, 24- and 32-bit truecolor TGA attachments render as PNG,
   preserving 16-bit and 32-bit images’ declared alpha. HTTP tests cover both MIME spellings and reject truncated data
-  and oversized runs. Raw and RLE 8-bit grayscale TGA previews are also supported. On Linux, TIFF renders as PNG when
+  and oversized runs. Raw and RLE grayscale TGA previews support both 8-bit
+  luminance and 16-bit luminance with alpha. On Linux, TIFF renders as PNG when
   libtiff provides per-allocation and cumulative memory limits. HTTP tests
   verify embedded uncompressed and Deflate-compressed TIFF previews,
   including the `image/x-tiff` MIME type. A truncated TIFF is skipped.
