@@ -14222,8 +14222,10 @@ begin
   SendJson(aResponse,'{"_id":"'+StringToJSONString(LaneId)+'"}');
 end;
 
+function ContainerCreationActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp:string; IsList:Boolean):string; forward;
+
 procedure ApiSwimlanes(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, Title, Id: string;
+var T: TWLTenant; UserId, BoardId, Title, Id, Stamp: string;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -14234,8 +14236,11 @@ begin
     Title := BodyField(aRequest, 'title');
     if Title = '' then Title := 'Default';
     Id := NewId;
-    T.Db.Exec(Format('INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(%s,%s,%s,0,%s);',
-      [QuotedStr(Id), QuotedStr(BoardId), QuotedStr(Title), QuotedStr(NowIso)]));
+    Stamp := QuotedStr(NowIso);
+    if not T.Db.Exec('BEGIN IMMEDIATE; '+Format('INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(%s,%s,%s,0,%s);',
+      [QuotedStr(Id), QuotedStr(BoardId), QuotedStr(Title), Stamp])+
+      ContainerCreationActivitySql(T.Db,UserId,BoardId,Id,Stamp,False)+'COMMIT;') then
+    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create swimlane');Exit;end;
     SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
     Exit;
   end;
@@ -14909,7 +14914,8 @@ begin
     if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+
       'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt) VALUES('+
       QuotedStr(Id)+','+BoardSql+','+LaneSql+','+QuotedStr(Title)+
-      ',(SELECT count(*) FROM lists WHERE boardId='+BoardSql+' AND archived=0 AND deletedAt IS NULL),'+Stamp+','+Stamp+'); COMMIT;') then
+      ',(SELECT count(*) FROM lists WHERE boardId='+BoardSql+' AND archived=0 AND deletedAt IS NULL),'+Stamp+','+Stamp+'); '+
+      ContainerCreationActivitySql(T.Db,UserId,BoardId,Id,Stamp,True)+'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create list');Exit;end;
     SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
     Exit;
@@ -15870,6 +15876,27 @@ begin
         QuotedStr(ActivityId)+'); ';
 end;
 
+function ContainerCreationActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp:string; IsList:Boolean):string;
+var ActivityId, ActivityType, TableName, ListId, ListSql, LaneSql: string;
+begin
+  ActivityId:=NewId;
+  ListId:='';
+  if IsList then
+  begin
+    ActivityType:='createList'; TableName:='lists'; ListId:=ContainerId;
+    ListSql:='id'; LaneSql:='swimlaneId';
+  end
+  else
+  begin
+    ActivityType:='createSwimlane'; TableName:='swimlanes';
+    ListSql:='NULL'; LaneSql:='id';
+  end;
+  Result:='INSERT INTO activities(id,activityType,userId,boardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
+    QuotedStr(ActivityId)+','+QuotedStr(ActivityType)+','+QuotedStr(ActorId)+',boardId,'+ListSql+','+LaneSql+','+Stamp+','+Stamp+
+    ',json_object(''title'',title) FROM '+TableName+' WHERE id='+QuotedStr(ContainerId)+' AND boardId='+QuotedStr(BoardId)+'; '+
+    NotificationsSql(Db,ActorId,BoardId,ListId,'','',ActivityId,ActivityType);
+end;
+
 function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string):Integer;
 var Stamp,ActivityId:string;Card:TWLRows;
 begin
@@ -15931,7 +15958,8 @@ begin
       ' AND (swimlaneId='+QuotedStr(Lane)+' OR swimlaneId=''''))';
   ListId:=NewId;Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt) VALUES('+
-    QuotedStr(ListId)+','+QuotedStr(BoardId)+','+QuotedStr(Lane)+','+QuotedStr(Title)+','+Sort+','+Stamp+','+Stamp+'); COMMIT;') then
+    QuotedStr(ListId)+','+QuotedStr(BoardId)+','+QuotedStr(Lane)+','+QuotedStr(Title)+','+Sort+','+Stamp+','+Stamp+'); '+
+    ContainerCreationActivitySql(T.Db,UserId,BoardId,ListId,Stamp,True)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');ListId:='';Error:='Could not create list';Exit(500);end;
   Result:=200;
 end;
@@ -16031,7 +16059,8 @@ begin
   LaneId:=NewId;Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO swimlanes(id,boardId,title,type,sort,createdAt,modifiedAt) SELECT '+
     QuotedStr(LaneId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',CASE WHEN type=''template-container'' THEN '+
-    '''template-swimlane'' ELSE ''swimlane'' END,'+Sort+','+Stamp+','+Stamp+' FROM boards WHERE id='+QuotedStr(BoardId)+'; COMMIT;') then
+    '''template-swimlane'' ELSE ''swimlane'' END,'+Sort+','+Stamp+','+Stamp+' FROM boards WHERE id='+QuotedStr(BoardId)+'; '+
+    ContainerCreationActivitySql(T.Db,UserId,BoardId,LaneId,Stamp,False)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');LaneId:='';Error:='Could not create swimlane';Exit(500);end;
   Result:=200;
 end;

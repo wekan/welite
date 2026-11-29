@@ -2787,6 +2787,28 @@ def http_checks(server, tmp, backend):
                        moved_card) == (board_id, destination_lane, list_id, 'Cross-board move')
         print('PASS: card menu move across boards (%s SQLite)' % backend)
 
+        # Board-level creation notifies board watchers on both entry points.
+        card_db('INSERT INTO board_members(boardId,userId,isActive) VALUES(?,?,1)', archive_board, users['worker'])
+        board_db("UPDATE boards SET settings_json=json_set(settings_json,'$.watchers',json(?)) WHERE id=?",
+                 json.dumps([{'userId': users['worker'], 'level': 'watching'}, {'userId': login['id'], 'level': 'watching'}]), archive_board)
+        before_worker, before_owner = len(notes(users['worker'])), len(notes(login['id']))
+        for base, credentials, expected in [
+            ('/b/', {'cookie': owner}, 200),
+            ('/api/boards/', {'headers': auth, 'as_json': True}, 200),
+        ]:
+            for path in ('lists', 'swimlanes'):
+                title = 'Notify ' + base + path
+                status, _, body, _ = request('POST', base + archive_board + '/' + path, {'title': title}, **credentials)
+                assert status == expected, (status, body[-300:])
+        activity_ids = [n['activity'] for n in notes(users['worker'])[before_worker:]]
+        assert len(activity_ids) == 4 and len(notes(login['id'])) == before_owner
+        for i, activity_id in enumerate(activity_ids):
+            kind, list_ref, lane_ref = card_db('SELECT activityType,listId,swimlaneId FROM activities WHERE id=? AND boardId=?',
+                                               activity_id, archive_board)
+            assert kind == ('createList' if i % 2 == 0 else 'createSwimlane')
+            assert lane_ref and bool(list_ref) == (i % 2 == 0)
+        print('PASS: board watchers notified about list and swimlane creation (%s SQLite)' % backend)
+
         # Log Out revokes the cookie's session.
         status, headers, _, cookies = request('POST', '/logout', {}, cookie=owner)
         assert status == 302 and headers['Location'] == '/sign-in'
