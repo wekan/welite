@@ -2057,6 +2057,16 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembers': True, 'allowsMembersOnMinicard': False}}])[0] == 200
         assert b'minicard-members' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembersOnMinicard': True}}])[0] == 200
+        card_db("UPDATE cards SET extra_json=json_set(extra_json,'$.stickers',json(?)) WHERE id=?",
+                json.dumps([{'icon': 'star', 'name': '<Review>', 'highlight': 'green'},
+                            {'icon': 'bad icon', 'name': 'Invalid sticker'}]), card_id)
+        sticker_page = mini()
+        assert b'class="badge-icon minicard-sticker" title="&lt;Review&gt;"' in sticker_page
+        assert b'fa-star sticker-green' in sticker_page and b'Invalid sticker' not in sticker_page
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsStickersOnMinicard': False}}])[0] == 200
+        assert b'minicard-stickers' not in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsStickersOnMinicard': True}}])[0] == 200
+        card_db("UPDATE cards SET extra_json=json_remove(extra_json,'$.stickers') WHERE id=?", card_id)
         assert b'js-open-minicard-details-menu' in mini()
         assert b'js-open-minicard-details-menu' not in mini(worker)
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMinicardMenu': False}}])[0] == 200

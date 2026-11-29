@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3515,6 +3515,7 @@ var i: Integer; Profile: TWLRows; Site, Setting: TJSONData; Raw: string;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
   Result.LinkedCard := BoardSettingFlag(Db, BoardId, 'allowsLinkedCardOnMinicard', True);
+  Result.Stickers := BoardSettingFlag(Db, BoardId, 'allowsStickersOnMinicard', True);
   Result.Poker := BoardSettingFlag(Db, BoardId, 'allowsPokerOnMinicard', True);
   Result.Vote := BoardSettingFlag(Db, BoardId, 'allowsVoteOnMinicard', True);
   Result.CustomFields := BoardSettingFlag(Db, BoardId, 'allowsCustomFieldsOnMinicard', False);
@@ -3863,6 +3864,46 @@ begin
   Result := Result + '</div>';
 end;
 
+function MinicardStickers(Db: TWLDb; const UserId, BoardId, CardId, LinkedId: string): string;
+var SourceBoard, SourceCard, Icon, Name, Highlight: string; Rows: TWLRows; Row: TWLRow;
+  function ClassToken(const Value: string): Boolean;
+  var Ch: Char;
+  begin
+    if (Value = '') or (Length(Value) > 40) then Exit(False);
+    for Ch in Value do if not (Ch in ['a'..'z', '0'..'9', '-']) then Exit(False);
+    Result := True;
+  end;
+begin
+  Result := '';
+  SourceBoard := BoardId;
+  SourceCard := CardId;
+  if LinkedId <> '' then
+  begin
+    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or
+      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+  end;
+  Rows := Db.Query('SELECT j.value FROM cards c,json_each(CASE WHEN json_valid(c.extra_json) THEN ' +
+    'c.extra_json ELSE ''{}'' END,''$.stickers'') j WHERE c.id=' + QuotedStr(SourceCard) +
+    ' AND c.boardId=' + QuotedStr(SourceBoard) + ' AND j.type=''object'' ORDER BY j.key;');
+  for Row in Rows do
+  begin
+    with TJSONObject(GetJSON(Row[0])) do
+    try
+      Icon := Get('icon', '');
+      Name := Get('name', '');
+      Highlight := Get('highlight', '');
+    finally
+      Free;
+    end;
+    if not ClassToken(Icon) then Continue;
+    if Name = '' then Name := Icon;
+    Result := Result + '<span class="badge-icon minicard-sticker" title="' + HtmlAttr(Name) +
+      '"><i class="fa fa-' + Icon + IfThen(ClassToken(Highlight), ' sticker-' + Highlight, '') + '"></i></span>';
+  end;
+  if Result <> '' then Result := '<div class="badge badge-state-image-only minicard-stickers">' + Result + '</div>';
+end;
+
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
   const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup:string): string;
 const
@@ -4124,6 +4165,8 @@ begin
     end;
   end;
   Piece('vote');
+  if Shows.Stickers then Result := Result + MinicardStickers(Db, UserId, BoardId, CardId, LinkedId);
+  Piece('stickers');
   if Shows.Poker and (UserId <> '') then
   begin
     CommentBoard := BoardId;
