@@ -3038,8 +3038,8 @@ begin
   Result:=1;
 end;
 
-function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
-var Content, Value: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
+function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
+var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
   Items: TWLRows; Before: TJSONObject;
 begin
   BoardId := Str(Row, 'boardId');
@@ -3050,9 +3050,15 @@ begin
   Group := Str(Row, 'group');
   if (CardId = '') or (EntityId = '') or (Pos(#0, BoardId + CardId + EntityId) > 0) then Exit(0);
   Content := Row.Find('newContent');
-  if not (Content is TJSONObject) then Content := Row.Find('previousContent');
+  Expected := Row.Find('previousContent');
+  if Direction = 'undo' then
+  begin
+    Content := Expected;
+    Expected := Row.Find('newContent');
+  end
+  else if (Direction = 'restore') and not (Content is TJSONObject) then Content := Expected;
   if not (Content is TJSONObject) then Exit(0);
-  if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
+  if (Direction = 'restore') and (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content)));
   Field := Str(TJSONObject(Content), 'field');
@@ -3088,14 +3094,27 @@ begin
   if Length(Items) <> 1 then Exit(0);
   if (Field = 'title') or (Field = 'text') then OldValue := Q(Items[0][0])
   else OldValue := IfThen(Items[0][0] = '1', '1', '0');
+  if Direction <> 'restore' then
+  begin
+    if not (Expected is TJSONObject) or (Str(TJSONObject(Expected), 'field') <> Field) then Exit(0);
+    Expected := TJSONObject(Expected).Find('value');
+    if (Expected = nil) or (Expected.JSONType <> Value.JSONType) then Exit(0);
+    if Value.JSONType = jtBoolean then
+    begin
+      if IfThen(Expected.AsBoolean, '1', '0') <> OldValue then Exit(-2);
+    end
+    else if Expected.AsString <> Items[0][0] then Exit(-2);
+  end;
   Scope := Scope + ' AND ' + CurrentValue + '=' + OldValue;
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' +
     Scope + ') THEN 1 ELSE json(''Card entry changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
     NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
+    if Direction <> 'restore' then Exit(-2);
     Exit(0);
   end;
+  if Direction <> 'restore' then Exit(1);
   if (Field = 'title') or (Field = 'text') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
   else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
@@ -4839,6 +4858,18 @@ begin
     else if (Str(Row, 'entityType') = 'swimlane') and (Str(Row, 'group') = 'title') then
       Applied := ApplyContainerTextHistory(T.Db, UserId, Row, Direction, Error)
     else if Str(Row, 'entityType') = 'list' then Applied := ApplyListHistory(T.Db, UserId, Row, Direction, Error)
+    else if (Str(Row, 'entityType') = 'comment') and (Str(Row, 'group') = 'comments') then
+    begin
+      Readable := THistoryScope.Create(T.Db, UserId);
+      try
+        Done := RestoreChildField(T.Db, UserId, Row, Readable, Direction);
+        Applied := Done = 1;
+        if Done = -2 then Error := 'history-conflict';
+        if Done = -1 then Error := 'not-authorized';
+      finally
+        Readable.Free;
+      end;
+    end
     else if Str(Row, 'entityType') = 'rule' then Applied := ApplyRuleHistory(T.Db, UserId, Row, Direction, Error)
     else begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
     if Error = 'history-conflict' then Exit(MethodError(409, Error, 'It changed after this history entry', Answer));
