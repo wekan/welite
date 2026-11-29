@@ -12319,7 +12319,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Result:=Field.AsJSON;
   end;
   procedure ImportCardChildren;
-  var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent:string;
+  var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent,Assignee,AssigneeSql:string;
   begin
     if Arrays[6]<>nil then for K:=0 to Arrays[6].Count-1 do
     begin
@@ -12361,10 +12361,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       CardKey:=Text(Checklist,'cardId');
       if Text(Entry,'cardId',CardKey)<>CardKey then raise EConvertError.Create('Invalid checklist item card');
       CardKey:=QuotedStr(Mapped(2,CardKey,True));
+      Assignee:=Text(Entry,'assigneeId');
+      if Assignee<>Actor then Assignee:=MemberMap.Get(Assignee,'');
+      AssigneeSql:='NULL';
+      if Assignee<>'' then
+        AssigneeSql:='(SELECT userId FROM board_members WHERE boardId='+Board+
+          ' AND userId='+QuotedStr(Assignee)+' AND isActive=1)';
       Sql:=Sql+'INSERT INTO checklist_items(id,boardId,checklistId,cardId,title,sort,isFinished,createdAt,dueAt,'+
-        'modifiedAt) VALUES('+Id+','+Board+','+CheckKey+','+CardKey+','+QuotedStr(Text(Entry,'title'))+','+
+        'modifiedAt,assigneeId) VALUES('+Id+','+Board+','+CheckKey+','+CardKey+','+QuotedStr(Text(Entry,'title'))+','+
         SortValue(Entry)+','+BooleanValue(Entry,'isFinished')+','+ImportedDate(Entry,'createdAt','NULL')+','+
-        ImportedDate(Entry,'dueAt','NULL')+','+ImportedDate(Entry,'modifiedAt',Stamp)+'); ';
+        ImportedDate(Entry,'dueAt','NULL')+','+ImportedDate(Entry,'modifiedAt',Stamp)+','+AssigneeSql+'); ';
     end;
   end;
   procedure ImportAttachments;

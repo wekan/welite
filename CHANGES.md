@@ -1302,6 +1302,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   title stays in the export so it can still be imported.
   Native ZIP imports apply the same field selection as native downloads,
   including checklist deadlines, container timestamps and parent links.
+  Checklist item assignments survive import when the assignee is the
+  importer or maps to an active member of the destination board.
 
 - Download a board or individual card as PDF from the Export menu. PDF uses
   the card layout, supports selected fields and scopes, and includes image

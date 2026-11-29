@@ -173,6 +173,16 @@ def run(request,database,administrator,member,base):
     status, _, full_archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                       urlencode(dict(token=administrator)))
     assert status == 200, full_archive
+    status, _, people_result = request('POST', '/api/import/zip?' +
+                                       urlencode(dict(token=administrator, newBoard=1, fields='checklists,people')),
+                                       full_archive, content_type='application/zip')
+    assert status == 200, people_result
+    people_id = json.loads(people_result)['boardId']
+    with sqlite3.connect(database) as con:
+        assert con.execute(
+            "SELECT assigneeId FROM checklist_items WHERE boardId=? AND title='Assigned step'",
+            (people_id,),
+        ).fetchone() == (author,)
     status, _, selected_result = request('POST', '/api/import/zip?' +
                                          urlencode(dict(token=administrator, newBoard=1, fields='checklists')),
                                          full_archive, content_type='application/zip')
