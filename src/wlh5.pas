@@ -1459,9 +1459,11 @@ end;
 // progress and items; for whoever may change the card, a checklist added (the
 // title line's "+" before there is one, the bottom one after), an item added
 // under its checklist, an item checked, and the checklist's menu.
+function BoardSettingFlag(Db: TWLDb; const BoardId, Setting: string; Default: Boolean): Boolean; forward;
+
 function ChecklistsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable, PlainLinks, PlainSource, DragHandles: Boolean): string;
-var Lists, Items: TWLRows; i, k, Done, Percent: Integer; Base, Checklist, ItemsHtml, Finished, ChecklistUrl, ItemUrl, DueLabel, AssigneeLabel: string;
-  ShowDue, CanDrag: Boolean;
+var Lists, Items, Counts: TWLRows; i, k, Done, Percent: Integer; Base, Checklist, ItemsHtml, Finished, ChecklistUrl, ItemUrl, DueLabel, AssigneeLabel: string;
+  ShowDue, CanDrag, ShowHeading: Boolean;
   function InlinedForm(const Cls, Action, Label_: string; const Title: string = ''; Editing: Boolean = False; const DeleteUrl: string = ''): string;
   begin
     // Its fields are on the page only while it is open (WeKan's inlinedForm).
@@ -1504,13 +1506,27 @@ begin
     'COALESCE(hideAllChecklistItems,0) FROM checklists WHERE cardId=' + QuotedStr(CardId) +
     ' AND (boardId IS NULL OR boardId=' + QuotedStr(BoardId) + ') ORDER BY sort,id;');
   if (Length(Lists) = 0) and not Writable then Exit;
-  Result := '<div class="card-checklist-attachmentGallery card-checklists js-checklists-section"><div class="checklists-title">' +
-    '<h3 class="card-details-item-title"><i class="fa fa-check"></i> ' + E(Words.Text('checklists', 'Checklists'));
-  if Writable and (Length(Lists) = 0) then
+  ShowHeading := BoardSettingFlag(Db, BoardId, 'allowsChecklistTitle', True);
+  Result := '<div class="card-checklist-attachmentGallery card-checklists js-checklists-section">';
+  if ShowHeading or (Writable and (Length(Lists) = 0)) then
+  begin
+    Result := Result + '<div class="checklists-title"><h3 class="card-details-item-title">';
+    if ShowHeading then Result := Result + '<i class="fa fa-check"></i> ' + E(Words.Text('checklists', 'Checklists'));
+    if Writable and (Length(Lists) = 0) then
     Result := Result + '<a class="add-checklist-top js-open-inlined-form" href="#" data-opens="add-checklist" title="' +
       HtmlAttr(Words.Text('add-checklist', 'Add Checklist')) + '" aria-label="' + HtmlAttr(Words.Text('add-checklist', 'Add Checklist')) +
       '"><i class="fa fa-plus"></i></a>';
-  Result := Result + '</h3></div><div class="card-checklist-items">';
+    Result := Result + '</h3></div>';
+  end;
+  if (Length(Lists) > 0) and BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnCard', False) then
+  begin
+    Counts := Db.Query('SELECT COALESCE(SUM(CASE WHEN i.isFinished=1 THEN 1 ELSE 0 END),0),COUNT(i.id) ' +
+      'FROM checklists c LEFT JOIN checklist_items i ON i.checklistId=c.id AND i.cardId=c.cardId WHERE c.cardId=' +
+      QuotedStr(CardId) + ' AND (c.boardId IS NULL OR c.boardId=' + QuotedStr(BoardId) + ');');
+    if Length(Counts) = 1 then Result := Result + '<h4 class="card-details-item-subtitle checklist-count-on-card">' +
+      E(Counts[0][0]) + '/' + E(Counts[0][1]) + '</h4>';
+  end;
+  Result := Result + '<div class="card-checklist-items">';
   ShowDue := BoardAllows(Db, BoardId, 'allowsChecklistDueDate');
   CanDrag := Writable and BoardAllows(Db, BoardId, 'allowsChecklistItemDragging');
   DueLabel := HtmlAttr(Words.Text('card-due', 'Due'));
