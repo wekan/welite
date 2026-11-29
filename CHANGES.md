@@ -1300,6 +1300,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   file order for cards without a sort value. The Board field group controls
   the board description, member list and timestamps in JSON and ZIP. The
   title stays in the export so it can still be imported.
+  Native ZIP imports apply the same field selection as native downloads,
+  including checklist deadlines, container timestamps and parent links.
 
 - Download a board or individual card as PDF from the Export menu. PDF uses
   the card layout, supports selected fields and scopes, and includes image

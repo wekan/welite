@@ -170,6 +170,27 @@ def run(request,database,administrator,member,base):
             else:
                 assert not {'parentId', 'parentIds'}.intersection(child)
                 assert document['subtaskItems'] == []
+    status, _, full_archive = request('GET', '/api/boards/boardtxt/exportZip?' +
+                                      urlencode(dict(token=administrator)))
+    assert status == 200, full_archive
+    status, _, selected_result = request('POST', '/api/import/zip?' +
+                                         urlencode(dict(token=administrator, newBoard=1, fields='checklists')),
+                                         full_archive, content_type='application/zip')
+    assert status == 200, selected_result
+    selected_id = json.loads(selected_result)['boardId']
+    with sqlite3.connect(database) as con:
+        assert con.execute(
+            "SELECT COUNT(*) FROM cards WHERE boardId=? AND COALESCE(parentId,'')<>''",
+            (selected_id,),
+        ).fetchone() == (0,)
+        assert con.execute(
+            "SELECT assigneeId, dueAt FROM checklist_items WHERE boardId=? AND title='Assigned step'",
+            (selected_id,),
+        ).fetchone() == (None, None)
+        assert con.execute(
+            "SELECT COUNT(*) FROM lists WHERE boardId=? AND createdAt=?",
+            (selected_id, container_dates[0]),
+        ).fetchone() == (0,)
     for fields in ('custom-fields', 'description'):
         options = urlencode(dict(token=administrator, fields=fields))
         status, _, result = request('GET', '/api/boards/boardtxt/export/jira?' + options)

@@ -12757,7 +12757,7 @@ begin
         if Input.Find('subtaskItems') = nil then Input.Add('subtaskItems', TJSONArray.Create);
         for Name in ['activities','attachments','comments','checklists','checklistItems','customFields','lists','swimlanes'] do
           if Input.Find(Name) = nil then Input.Add(Name, TJSONArray.Create);
-        FilterBoardExportFields(Input, aRequest.QueryFields.Values['fields']);
+        FilterBoardExportFields(Input, aRequest.QueryFields.Values['fields'], True, False, True, True);
       end;
       MergeSubtasks;
       for I:=0 to High(Maps) do
