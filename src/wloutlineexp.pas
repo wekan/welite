@@ -1864,11 +1864,11 @@ end;
 
 function PivotalBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
-var Lines,ListNames,UserNames,LabelNames,FieldNames,Owners,Notes,Steps:TStringList;
-  Cards,Comments,Items:TJSONArray; Card,Entry:TJSONObject; Values,Value:TJSONData;
+var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
+  Cards,Comments,Items,Definitions:TJSONArray; Card,Entry,Fields:TJSONObject; Values:TJSONData;
   Rows:array of TJSONObject; Cells:TStringArray;
   I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset:Integer;
-  Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Estimate,Accepted,Deadline:string;
+  Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Accepted,Deadline:string;
   PriorityPattern,Commas:TRegExpr; Decimal:TFormatSettings; Number:Double;
 
   function DateText(const Value:string):string;
@@ -1911,17 +1911,17 @@ var Lines,ListNames,UserNames,LabelNames,FieldNames,Owners,Notes,Steps:TStringLi
 
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
-  FieldNames:=TStringList.Create; Owners:=TStringList.Create; Notes:=TStringList.Create; Steps:=TStringList.Create;
+  Owners:=TStringList.Create; Notes:=TStringList.Create; Steps:=TStringList.Create;
   PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
   Commas:=TRegExpr.Create('\s*,\s*');
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
-    FieldNames.CaseSensitive:=True; Owners.CaseSensitive:=True;
+    Owners.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
     IndexNames(UserNames,Board.Arrays['users'],'username');
     IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
-    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Definitions:=Board.Arrays['customFields'];
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
     SetLength(Rows,Cards.Count); Count:=0; MaxOwners:=1; MaxNotes:=0; MaxSteps:=0;
@@ -1965,21 +1965,14 @@ begin
         'unscheduled','unstarted','planned','started','finished','delivered','accepted','rejected':;
         else State:=IfThen(Card.Get('endAt','')<>'','accepted','unstarted');
       end;
-      Priority:=''; Points:=''; Estimate:='';
-      Values:=Card.Find('customFields');
-      if Values is TJSONArray then for J:=0 to Values.Count-1 do
-      begin
-        Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
-        Value:=Entry.Find('value');
-        if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) then Continue;
-        case Name of
-          'Story points':Points:=Value.AsString;
-          'Estimate':Estimate:=Value.AsString;
-          'Priority':if PriorityPattern.Exec(Value.AsString) then Priority:=Value.AsString;
-        end;
-      end;
-      if Points='' then Points:=Estimate;
-      if TryStrToFloat(Points,Number,Decimal) and not IsNan(Number) and not IsInfinite(Number) then
+      Fields:=ExportCardFields(Card,Definitions);
+      try
+        Priority:=Fields.Get('Priority','');
+        if not PriorityPattern.Exec(Priority) then Priority:='';
+        Points:=Fields.Get('Story points','');
+        if Points='' then Points:=Fields.Get('Estimate','');
+      finally Fields.Free; end;
+      if TryStrToFloat(Points,Number,Decimal) and not IsNan(Number) and not IsInfinite(Number) and (Number>=0) then
         Points:=FloatToStr(Number,Decimal) else Points:='';
       Creator:=Card.Get('requestedBy',''); if Creator='' then Creator:=UserNames.Values[Card.Get('userId','')];
       Accepted:=''; if State='accepted' then Accepted:=DateText(Card.Get('endAt',''));
@@ -1994,7 +1987,7 @@ begin
       AddCsvRow(Lines,Cells,Width,'=');
     end;
     Result:=Lines.Text;
-  finally Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free; FieldNames.Free;
+  finally Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free;
     LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free;
   end;
 end;
