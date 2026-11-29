@@ -16198,8 +16198,22 @@ begin
   end;
 end;
 
+procedure ChecklistCompletionActivities(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId,Stamp:string;
+  IsFinished:Boolean;out BeforeChange,AfterChange:string);
+var ItemScope,Finished,ChecklistActivity:string;
+begin
+  ItemScope:='entry.id='+QuotedStr(ItemId)+' AND entry.checklistId='+QuotedStr(ChecklistId);
+  Finished:='entry.id='+QuotedStr(ChecklistId)+' AND (entry.hideAllChecklistItems=1 OR NOT EXISTS('+
+    'SELECT 1 FROM checklist_items i WHERE i.checklistId=entry.id AND COALESCE(i.isFinished,0)<>1))';
+  ChecklistActivity:='json_object(''checklistId'',entry.id,''checklistName'',entry.title)';
+  BeforeChange:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'uncompleteChecklist','checklists',Finished,ChecklistActivity);
+  AfterChange:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,IfThen(IsFinished,'checkedItem','uncheckedItem'),'checklist_items',ItemScope,
+    'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
+    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'completeChecklist','checklists',Finished,ChecklistActivity);
+end;
+
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
-var Predicate, ItemScope, Stamp, Finished, ChecklistActivity, BeforeChange, AfterChange:string; Rows:TWLRows; WasFinished:Boolean;
+var Predicate, Stamp, BeforeChange, AfterChange:string; Rows:TWLRows; WasFinished:Boolean;
 begin
   if (ChecklistId='') or (ItemId='') then begin Error:='Item not found';Exit(404);end;
   Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,ItemId,Error);
@@ -16211,14 +16225,7 @@ begin
   WasFinished:=Rows[0][0]='1';
   Predicate:=Predicate+' AND COALESCE(isFinished,0)='+IfThen(WasFinished,'1','0');
   Stamp:=QuotedStr(NowIso);
-  ItemScope:='entry.id='+QuotedStr(ItemId)+' AND entry.checklistId='+QuotedStr(ChecklistId);
-  Finished:='entry.id='+QuotedStr(ChecklistId)+' AND (entry.hideAllChecklistItems=1 OR NOT EXISTS('+
-    'SELECT 1 FROM checklist_items i WHERE i.checklistId=entry.id AND COALESCE(i.isFinished,0)<>1))';
-  ChecklistActivity:='json_object(''checklistId'',entry.id,''checklistName'',entry.title)';
-  BeforeChange:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'uncompleteChecklist','checklists',Finished,ChecklistActivity);
-  AfterChange:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,IfThen(WasFinished,'uncheckedItem','checkedItem'),'checklist_items',ItemScope,
-    'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
-    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'completeChecklist','checklists',Finished,ChecklistActivity);
+  ChecklistCompletionActivities(T,UserId,BoardId,CardId,ChecklistId,ItemId,Stamp,not WasFinished,BeforeChange,AfterChange);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklist_items WHERE '+Predicate+
     ')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; '+BeforeChange+'UPDATE checklist_items SET isFinished=CASE WHEN isFinished=1 '+
     'THEN 0 ELSE 1 END,modifiedAt='+Stamp+' WHERE '+Predicate+'; '+AfterChange+'COMMIT;') then
@@ -17281,7 +17288,7 @@ end;
 
 // GET item / PUT toggle-or-edit (isFinished/title) / DELETE a checklist item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle, Error: string; Code: Integer; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle, Error, Stamp, BeforeChange, AfterChange: string; Code: Integer; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -17315,9 +17322,14 @@ begin
           Predicate:=Predicate+' AND title='+QuotedStr(OldTitle);
         end;
       end;
+      Stamp:=QuotedStr(NowIso);
+      BeforeChange:='';AfterChange:='';
+      if (Completion<>'') and (Completion<>OldCompletion) then
+        ChecklistCompletionActivities(T,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],
+          aRequest.RouteParams['checklistId'],ItemId,Stamp,Completion='1',BeforeChange,AfterChange);
       if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklist_items WHERE '+
-        Predicate+')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; UPDATE checklist_items SET '+
-        Changes+',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Predicate+'; COMMIT;') then
+        Predicate+')=1 THEN 1 ELSE json(''Checklist item scope changed'') END; '+BeforeChange+'UPDATE checklist_items SET '+
+        Changes+',modifiedAt='+Stamp+' WHERE '+Predicate+'; '+AfterChange+'COMMIT;') then
       begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not update checklist item');Exit;end;
       if Completion<>'' then
         RecordChecklistCompletionEdit(T.Db,UserId,aRequest.RouteParams['boardId'],
