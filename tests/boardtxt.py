@@ -123,9 +123,9 @@ def run(request,database,administrator,member,base):
             assert not {'cardDependencies', 'locations', 'stickers', 'members', 'assignees'}.intersection(card)
     with sqlite3.connect(database) as con:
         con.execute("INSERT INTO board_members(boardId,userId,isAdmin) VALUES('boardtxt',?,1)", (author,))
-        con.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('txtcheck','txtcard','boardtxt','Export checklist',0,'now','now')")
+        con.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('txtcheck','txtcard','boardtxt','Export checklist',17,'now','now')")
         con.execute("INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,modifiedAt,assigneeId) "
-                    "VALUES('txtitem','txtcheck','txtcard','boardtxt','Assigned step',0,'now',?)", (author,))
+                    "VALUES('txtitem','txtcheck','txtcard','boardtxt','Assigned step',23,'now',?)", (author,))
         con.execute("UPDATE checklists SET dueAt='2026-10-10T00:00:00.000Z', finishedAt='2026-10-12T00:00:00.000Z' WHERE id='txtcheck'")
         con.execute("UPDATE checklist_items SET dueAt='2026-10-11T00:00:00.000Z' WHERE id='txtitem'")
         stamp = '2026-10-13T00:00:00.000Z'
@@ -135,7 +135,7 @@ def run(request,database,administrator,member,base):
                     "VALUES('txtactivity','addCard','boardtxt','txtcard',?,?)", (stamp, stamp))
         con.execute("INSERT INTO attachments(id,boardId,cardId,name,createdAt) "
                     "VALUES('txtattachment','boardtxt','txtcard','Export attachment',?)", (stamp,))
-    for fields in ('description', 'subtasks', 'dates,checklists,comments,attachments,activities',
+    for fields in ('description', 'subtasks', 'dates,sort,checklists,comments,attachments,activities',
                    'people,checklists', 'checklists', 'comments,attachments,activities'):
         options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
         status, _, json_body = request('GET', '/api/boards/boardtxt/export?' + options)
@@ -173,6 +173,10 @@ def run(request,database,administrator,member,base):
                 item, = document['checklistItems']
                 assert item['title'] == 'Assigned step'
                 checklist, = document['checklists']
+                if 'sort' in fields.split(','):
+                    assert (checklist['sort'], item['sort']) == (17, 23)
+                else:
+                    assert 'sort' not in checklist and 'sort' not in item
                 if 'dates' not in fields.split(','):
                     assert not {'createdAt', 'modifiedAt'}.intersection(checklist)
                     assert not {'createdAt', 'modifiedAt'}.intersection(item)
@@ -231,13 +235,13 @@ def run(request,database,administrator,member,base):
             (selected_id,),
         ).fetchone() == (0,)
         assert con.execute(
-            "SELECT assigneeId, dueAt FROM checklist_items WHERE boardId=? AND title='Assigned step'",
+            "SELECT assigneeId, dueAt, sort FROM checklist_items WHERE boardId=? AND title='Assigned step'",
             (selected_id,),
-        ).fetchone() == (None, None)
+        ).fetchone() == (None, None, 0)
         assert con.execute(
-            "SELECT finishedAt FROM checklists WHERE boardId=? AND title='Export checklist'",
+            "SELECT finishedAt, sort FROM checklists WHERE boardId=? AND title='Export checklist'",
             (selected_id,),
-        ).fetchone() == (None,)
+        ).fetchone() == (None, 0)
         assert con.execute(
             "SELECT COUNT(*) FROM lists WHERE boardId=? AND createdAt=?",
             (selected_id, container_dates[0]),

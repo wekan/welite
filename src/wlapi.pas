@@ -4759,7 +4759,7 @@ begin
     RemoveCardFields('dependencies', ['cardDependencies','dependencies']);
     RemoveCardFields('sort', ['sort']);
     if NativeFormat and (Selected.IndexOf('sort') < 0) then
-      for Key in ['lists','swimlanes'] do
+      for Key in ['lists','swimlanes','checklists','checklistItems'] do
       begin
         Rows:=CheckedArray(Key);
         for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('sort');
@@ -12396,7 +12396,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       CardKey:=QuotedStr(Mapped(2,Text(Entry,'cardId'),True));
       Sql:=Sql+'INSERT INTO checklists(id,boardId,cardId,title,sort,finishedAt,dueAt,hideCheckedChecklistItems,'+
         'hideAllChecklistItems,showChecklistAtMinicard,createdAt,modifiedAt) VALUES('+
-        Id+','+Board+','+CardKey+','+QuotedStr(Text(Entry,'title','Checklist'))+','+SortValue(Entry)+','+
+        Id+','+Board+','+CardKey+','+QuotedStr(Text(Entry,'title','Checklist'))+','+SortValue(Entry,IntToStr(K))+','+
         ImportedDate(Entry,'finishedAt','NULL')+','+ImportedDate(Entry,'dueAt','NULL')+','+
         BooleanValue(Entry,'hideCheckedChecklistItems')+','+BooleanValue(Entry,'hideAllChecklistItems')+','+
         BooleanValue(Entry,'showChecklistAtMinicard')+','+ImportedDate(Entry,'createdAt',Stamp)+','+
@@ -12423,7 +12423,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           ' AND userId='+QuotedStr(Assignee)+' AND isActive=1)';
       Sql:=Sql+'INSERT INTO checklist_items(id,boardId,checklistId,cardId,title,sort,isFinished,createdAt,dueAt,'+
         'modifiedAt,assigneeId) VALUES('+Id+','+Board+','+CheckKey+','+CardKey+','+QuotedStr(Text(Entry,'title'))+','+
-        SortValue(Entry)+','+BooleanValue(Entry,'isFinished')+','+ImportedDate(Entry,'createdAt','NULL')+','+
+        SortValue(Entry,IntToStr(K))+','+BooleanValue(Entry,'isFinished')+','+ImportedDate(Entry,'createdAt','NULL')+','+
         ImportedDate(Entry,'dueAt','NULL')+','+ImportedDate(Entry,'modifiedAt',Stamp)+','+AssigneeSql+'); ';
     end;
   end;
