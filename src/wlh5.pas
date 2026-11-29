@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Cover, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3514,6 +3514,7 @@ var i: Integer;
 var Profile: TWLRows;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
+  Result.Collapse := BoardSettingFlag(Db, BoardId, 'allowsMinicardCollapse', True);
   Result.Cover := BoardSettingFlag(Db, BoardId, 'allowsCoverAttachmentOnMinicard', True);
   Result.LabelsAbove := BoardSettingFlag(Db, BoardId, 'labelsAboveTitleOnMinicard', False);
   Result.LabelText := BoardSettingFlag(Db, BoardId, 'showLabelText', True);
@@ -5975,7 +5976,7 @@ begin
         if Shows.CardNumber then
           if Cards[k][18] = '' then CardKey := MinicardCardKey(B[0][5], Cards[k][23])
           else CardKey := LinkedMinicardKey(Db, S.UserId, BoardId, Cards[k][0]);
-        MinicardFolded := ProfileFold(Db, S.UserId, 'collapsedCards', BoardId, Cards[k][0]);
+        MinicardFolded := Shows.Collapse and ProfileFold(Db, S.UserId, 'collapsedCards', BoardId, Cards[k][0]);
         LabelMarkup := '';
         if Shows.Labels and (not Shows.LabelsAbove or not MinicardFolded) then
           LabelMarkup := MinicardLabels(Db, S.UserId, BoardId, Cards[k][0], Cards[k][18], Shows.LabelText);
@@ -5987,7 +5988,7 @@ begin
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
           '<div class="minicard' + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
           IfThen(Shows.LabelsAbove, LabelMarkup, '') + '<div class="minicard-title">' +
-          IfThen(S.UserId <> '', '<a href="#" role="button" class="minicard-collapse-toggle js-collapse-minicard" data-card="' +
+          IfThen(Shows.Collapse and (S.UserId <> ''), '<a href="#" role="button" class="minicard-collapse-toggle js-collapse-minicard" data-card="' +
             HtmlAttr(Cards[k][0]) + '" data-collapsed="' + IfThen(MinicardFolded, 'true', '') +
             '" aria-expanded="' + IfThen(MinicardFolded, 'false', 'true') + '" aria-label="' +
             HtmlAttr(IfThen(MinicardFolded, Words.Text('uncollapse', 'Uncollapse'), Words.Text('collapse', 'Collapse'))) +

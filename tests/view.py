@@ -2012,6 +2012,13 @@ def http_checks(server, tmp, backend):
         # The minicard's assignees, newest comments and "Mark as complete", as
         # the board's Card Settings show them.
         mini = lambda who=owner: request('GET', route, cookie=who)[2]
+        assert method('setCardCollapsedState', [board_id, card_id, True])[0] == 200
+        assert b'minicard-collapsed' in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMinicardCollapse': False}}])[0] == 200
+        assert b'minicard-collapsed' not in mini() and b'js-collapse-minicard' not in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMinicardCollapse': True}}])[0] == 200
+        assert b'minicard-collapsed' in mini()
+        assert method('setCardCollapsedState', [board_id, card_id, False])[0] == 200
         assert b'minicard-comments' not in mini() and b'js-toggle-card-complete' not in mini(), 'off by default'
         board_db('INSERT INTO board_labels(boardId,id,name,color) VALUES(?,?,?,?)', board_id, 'ltest1', 'Needs <review>', 'sky')
         card_db('INSERT INTO card_labels(cardId,labelId) VALUES(?,?)', card_id, 'ltest1')
