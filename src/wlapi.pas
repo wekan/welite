@@ -1967,6 +1967,7 @@ begin
     BoardAdminPermission(Db,UserId,BoardId,Permission);
 end;
 
+function ContainerActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp,ActivityType:string; IsList:Boolean):string; forward;
 function ContainerTitleActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Entity,Scope,Title,Stamp:string):string; forward;
 
 function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string):Integer;
@@ -2113,7 +2114,8 @@ begin
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
     ' THEN 1 ELSE json(''Swimlane archive scope changed'') END; UPDATE cards SET archived='+NewState+',archivedAt='+ArchivedAt+',modifiedAt='+Stamp+
     ' WHERE '+CardScope+'; '+ListUpdate+'UPDATE swimlanes SET archived='+NewState+',archivedAt='+ArchivedAt+',modifiedAt='+Stamp+
-    ' WHERE '+Scope+'; COMMIT;') then
+    ' WHERE '+Scope+'; '+ContainerActivitySql(T.Db,UserId,BoardId,LaneId,Stamp,
+    IfThen(Archive,'archivedSwimlane','restoredSwimlane'),False)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not change archive state';Exit(500);end;
   try
     RecordContainerArchiveBatch(T.Db,UserId,BoardId,'swimlane',LaneId,Archive,ChangedLists,Changed);
@@ -2124,7 +2126,7 @@ begin
 end;
 
 function RestoreViewItem(const T:TWLTenant;const UserId,BoardId,Kind,ItemId,ToList:string;out Error:string):Integer;
-var Table,Scope,Extra,Move,ListTitle:string;R:TWLRows;
+var Table,Scope,Extra,Move,ListTitle,Stamp:string;R:TWLRows;
 begin
   Error:='';
   if (BoardId='') or (ItemId='') or (Pos(#0,BoardId+ItemId)>0) then begin Error:='Not found';Exit(404);end;
@@ -2161,10 +2163,11 @@ begin
     if not RestoreArchivedCard(T,UserId,BoardId,ItemId,Move) then begin Error:='Could not restore';Exit(500);end;
     Exit(200);
   end;
+  Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+Table+' WHERE '+Scope+
-    ') THEN 1 ELSE json(''Archive scope changed'') END; UPDATE '+Table+' SET archived=0,archivedAt=NULL'+Move+',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+
+    ') THEN 1 ELSE json(''Archive scope changed'') END; UPDATE '+Table+' SET archived=0,archivedAt=NULL'+Move+',modifiedAt='+Stamp+' WHERE '+Scope+
     '; SELECT CASE WHEN (SELECT count(*) FROM '+Table+' WHERE id='+QuotedStr(ItemId)+' AND archived=0)=1 THEN 1 '+
-    'ELSE json(''Restore failed'') END; COMMIT;') then
+    'ELSE json(''Restore failed'') END; '+ContainerActivitySql(T.Db,UserId,BoardId,ItemId,Stamp,'restoredList',True)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not restore';Exit(500);end;
   RecordArchiveHistory(T.Db,UserId,BoardId,'list',ItemId,False);
   Result:=200;
@@ -14229,8 +14232,6 @@ begin
   SendJson(aResponse,'{"_id":"'+StringToJSONString(LaneId)+'"}');
 end;
 
-function ContainerCreationActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp:string; IsList:Boolean):string; forward;
-
 procedure ApiSwimlanes(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId, BoardId, Title, Id, Stamp: string;
 begin
@@ -14246,7 +14247,7 @@ begin
     Stamp := QuotedStr(NowIso);
     if not T.Db.Exec('BEGIN IMMEDIATE; '+Format('INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(%s,%s,%s,0,%s);',
       [QuotedStr(Id), QuotedStr(BoardId), QuotedStr(Title), Stamp])+
-      ContainerCreationActivitySql(T.Db,UserId,BoardId,Id,Stamp,False)+'COMMIT;') then
+      ContainerActivitySql(T.Db,UserId,BoardId,Id,Stamp,'createSwimlane',False)+'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create swimlane');Exit;end;
     SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
     Exit;
@@ -14922,7 +14923,7 @@ begin
       'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt) VALUES('+
       QuotedStr(Id)+','+BoardSql+','+LaneSql+','+QuotedStr(Title)+
       ',(SELECT count(*) FROM lists WHERE boardId='+BoardSql+' AND archived=0 AND deletedAt IS NULL),'+Stamp+','+Stamp+'); '+
-      ContainerCreationActivitySql(T.Db,UserId,BoardId,Id,Stamp,True)+'COMMIT;') then
+      ContainerActivitySql(T.Db,UserId,BoardId,Id,Stamp,'createList',True)+'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create list');Exit;end;
     SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
     Exit;
@@ -15100,7 +15101,8 @@ begin
     'UPDATE lists SET archived='+Target+',modifiedAt='+Stamp;
   if Archive then Sql:=Sql+',archivedAt='+Stamp;
   Sql:=Sql+' WHERE '+Predicate+'; SELECT CASE WHEN (SELECT count(*) FROM lists WHERE '+Scope+
-    ' AND archived='+Target+')=1 THEN 1 ELSE json(''List archive failed'') END; COMMIT;';
+    ' AND archived='+Target+')=1 THEN 1 ELSE json(''List archive failed'') END; '+
+    ContainerActivitySql(T.Db,UserId,BoardId,ListId,Stamp,IfThen(Archive,'archivedList','restoredList'),True)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not change list archive state');Exit;end;
   ChangedCards:=GetJSON(Rows[0][0]);
@@ -15886,19 +15888,19 @@ begin
         QuotedStr(ActivityId)+'); ';
 end;
 
-function ContainerCreationActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp:string; IsList:Boolean):string;
-var ActivityId, ActivityType, TableName, ListId, ListSql, LaneSql: string;
+function ContainerActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp,ActivityType:string; IsList:Boolean):string;
+var ActivityId, TableName, ListId, ListSql, LaneSql: string;
 begin
   ActivityId:=NewId;
   ListId:='';
   if IsList then
   begin
-    ActivityType:='createList'; TableName:='lists'; ListId:=ContainerId;
+    TableName:='lists'; ListId:=ContainerId;
     ListSql:='id'; LaneSql:='swimlaneId';
   end
   else
   begin
-    ActivityType:='createSwimlane'; TableName:='swimlanes';
+    TableName:='swimlanes';
     ListSql:='NULL'; LaneSql:='id';
   end;
   Result:='INSERT INTO activities(id,activityType,userId,boardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
@@ -15987,7 +15989,7 @@ begin
   ListId:=NewId;Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt) VALUES('+
     QuotedStr(ListId)+','+QuotedStr(BoardId)+','+QuotedStr(Lane)+','+QuotedStr(Title)+','+Sort+','+Stamp+','+Stamp+'); '+
-    ContainerCreationActivitySql(T.Db,UserId,BoardId,ListId,Stamp,True)+'COMMIT;') then
+    ContainerActivitySql(T.Db,UserId,BoardId,ListId,Stamp,'createList',True)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');ListId:='';Error:='Could not create list';Exit(500);end;
   Result:=200;
 end;
@@ -16088,7 +16090,7 @@ begin
   if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO swimlanes(id,boardId,title,type,sort,createdAt,modifiedAt) SELECT '+
     QuotedStr(LaneId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',CASE WHEN type=''template-container'' THEN '+
     '''template-swimlane'' ELSE ''swimlane'' END,'+Sort+','+Stamp+','+Stamp+' FROM boards WHERE id='+QuotedStr(BoardId)+'; '+
-    ContainerCreationActivitySql(T.Db,UserId,BoardId,LaneId,Stamp,False)+'COMMIT;') then
+    ContainerActivitySql(T.Db,UserId,BoardId,LaneId,Stamp,'createSwimlane',False)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');LaneId:='';Error:='Could not create swimlane';Exit(500);end;
   Result:=200;
 end;

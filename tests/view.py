@@ -2809,6 +2809,17 @@ def http_checks(server, tmp, backend):
             assert lane_ref and bool(list_ref) == (i % 2 == 0)
         print('PASS: board watchers notified about list and swimlane creation (%s SQLite)' % backend)
 
+        before_worker = len(notes(users['worker']))
+        assert request('POST', '/b/%s/swimlanes/archive' % archive_board,
+                       {'lane': archive_lane}, cookie=owner)[0] == 200
+        assert request('POST', '/b/%s/archive/restore' % archive_board,
+                       {'kind': 'swimlanes', 'id': archive_lane}, cookie=owner)[0] == 200
+        activity_ids = [n['activity'] for n in notes(users['worker'])[before_worker:]]
+        assert [card_db('SELECT activityType,swimlaneId FROM activities WHERE id=?', aid) for aid in activity_ids] == [
+            ('archivedSwimlane', archive_lane), ('restoredSwimlane', archive_lane)]
+        assert len(notes(login['id'])) == before_owner
+        print('PASS: board watchers notified about swimlane archive and restore (%s SQLite)' % backend)
+
         # Log Out revokes the cookie's session.
         status, headers, _, cookies = request('POST', '/logout', {}, cookie=owner)
         assert status == 302 and headers['Location'] == '/sign-in'
