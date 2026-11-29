@@ -3479,6 +3479,7 @@ type
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
     DateOrder: TStringArray;
+    TextNotesTable: string;
     SetDates: Boolean;
   end;
 
@@ -3575,6 +3576,13 @@ begin
     Result.Dates[i] := BoardSettingFlag(Db, BoardId, Settings[i] + 'OnMinicard',
       BoardSettingFlag(Db, BoardId, Settings[i], True));
   Result.DateOrder := CardDateOrder(Db, BoardId, 'minicard');
+  Result.TextNotesTable := '';
+  if IsShared(Db) and BoardSettingFlag(Db, BoardId, 'allowsTextNotesOnMinicard', False) then
+  begin
+    Profile := Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''card_text_notes'';');
+    if Length(Profile) = 1 then
+      Result.TextNotesTable := '"' + StringReplace(Profile[0][0], '"', '""', [rfReplaceAll]) + '"';
+  end;
   Result.SetDates := SetDates;
 end;
 
@@ -4187,6 +4195,18 @@ begin
   Piece('attachmentCount');
   if Shows.Attachments then Result := Result + MinicardAttachments(Db, Words, UserId, BoardId, CardId, LinkedId, False);
   Piece('attachments');
+  if Shows.TextNotesTable <> '' then
+  begin
+    R := Db.Query('SELECT COUNT(*) FROM ' + Shows.TextNotesTable +
+      ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')=' + QuotedStr(BoardId) +
+      ' AND json_extract(_ferretdb_sjson,''$.cardId'')=' + QuotedStr(CardId) +
+      ' AND json_extract(_ferretdb_sjson,''$.deletedAt'') IS NULL;');
+    if (Length(R) = 1) and (R[0][0] <> '0') then
+      Result := Result + '<div class="badge minicard-text-notes" title="' + HtmlAttr(Words.Text('text-notes', 'Text notes')) +
+        '"><span class="badge-icon"><i class="fa fa-file-text-o"></i></span><span class="badge-text">' +
+        E(R[0][0]) + '</span></div>';
+  end;
+  Piece('textNotes');
   Result:=Result+Scrum; Piece('scrum');
   Result:=Result+IssueBadge; Piece('scrumIssueType');
   // The Minicard pane's order (wlcardst): its sections, its rows.

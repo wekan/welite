@@ -798,6 +798,7 @@ begin
     'vote': Result := 'vote';
     'commentCount': Result := 'commentCount';
     'customFields': Result := 'customFields';
+    'textNotes': Result := 'textNotes';
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';

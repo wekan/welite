@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- On shared stores, show the live text note count on HTML5 minicards
+  when enabled in Card Settings.
 - List the five newest live attachments on HTML5 minicards, newest first.
 - Show card stickers on HTML5 minicards according to Card Settings,
   using the readable source card for linked minicards.
