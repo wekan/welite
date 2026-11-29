@@ -90,6 +90,9 @@ def run(request,database,administrator,member,base):
             assert exported['title'] == 'Board <user>'
             for key in ('description', 'members', 'createdAt', 'modifiedAt'):
                 assert (key in exported) == ('board-header' in fields.split(','))
+            for collection in ('lists', 'swimlanes', 'customFields'):
+                for row in exported[collection]:
+                    assert not {'createdAt', 'modifiedAt'}.intersection(row), (collection, row)
         card = next(row for row in payload['cards'] if row['_id'] == 'txtcard')
         zipped_card = next(row for row in zipped['cards'] if row['_id'] == 'txtcard')
         assert ('sort' in card) == ('sort' in zipped_card) == ('sort' in fields.split(','))
@@ -144,6 +147,9 @@ def run(request,database,administrator,member,base):
                 item, = document['checklistItems']
                 assert item['title'] == 'Assigned step'
                 checklist, = document['checklists']
+                if 'dates' not in fields.split(','):
+                    assert not {'createdAt', 'modifiedAt'}.intersection(checklist)
+                    assert not {'createdAt', 'modifiedAt'}.intersection(item)
                 if 'dates' in fields.split(','):
                     assert checklist['dueAt'] == '2026-10-10T00:00:00.000Z'
                     assert item['dueAt'] == '2026-10-11T00:00:00.000Z'

@@ -2967,7 +2967,7 @@ function BoardDownloadAccess(aRequest: TRequest; aResponse: TResponse; out T: TW
 procedure ExcludeBoardArchive(Board: TJSONObject); forward;
 
 function DownloadScopeId(Request: TRequest; const Key: string): string; forward;
-procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False; FilterNativePeople: Boolean = False); forward;
+procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False; NativeFormat: Boolean = False); forward;
 procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string); forward;
 procedure AddScrumTransfer(Db:TWLDb; Board:TJSONObject; const BoardId:string; Scoped:Boolean); forward;
 
@@ -4660,7 +4660,7 @@ begin
   finally OtherCards.Free; Output.Free; Payload.Free; end;
 end;
 
-procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean; DeckFormat: Boolean; FilterParent: Boolean; FilterNativePeople: Boolean);
+procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean; DeckFormat: Boolean; FilterParent: Boolean; NativeFormat: Boolean);
 const Known = '|card-details|board-header|activities|labels|people|board-info|dates|' +
   'description|custom-fields|checklists|subtasks|comments|attachments|voting|poker|stickers|locations|dependencies|sort|scrum|';
 var Selected: TStringList; Part, Key: string; Rows: TJSONArray; I: Integer;
@@ -4719,8 +4719,8 @@ begin
     RemoveCardFields('description', ['description']);
     RemoveCardFields('custom-fields', ['customFields']);
     RemoveCardFields('labels', ['labelIds']);
-    if DeckFormat or FilterNativePeople then RemoveCardFields('people', ['userId']);
-    if FilterNativePeople and (Selected.IndexOf('people')<0) then
+    if DeckFormat or NativeFormat then RemoveCardFields('people', ['userId']);
+    if NativeFormat and (Selected.IndexOf('people')<0) then
     begin
       Rows:=CheckedArray('checklistItems');
       for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('assigneeId');
@@ -4732,6 +4732,16 @@ begin
       begin
         Rows:=CheckedArray(Key);
         for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('dueAt');
+      end;
+    if NativeFormat and (Selected.IndexOf('dates') < 0) then
+      for Key in ['lists','swimlanes','customFields','checklists','checklistItems'] do
+      begin
+        Rows := CheckedArray(Key);
+        for I := 0 to Rows.Count - 1 do
+        begin
+          Rows.Objects[I].Delete('createdAt');
+          Rows.Objects[I].Delete('modifiedAt');
+        end;
       end;
     RemoveCardFields('dates', ['modifiedAt','dateLastActivity','receivedAt','startAt','dueAt','endAt',
       'dueComplete','spentTime','isOvertime','isOverTime','recurrenceInterval']);

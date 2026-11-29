@@ -1272,6 +1272,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   members and authors, and omit users referenced only by excluded fields.
   Selecting Subtasks preserves their completion state even when Dates are
   excluded, including when a subtask also appears in the main cards array.
+  The Dates selection also controls creation and modification timestamps on
+  lists, swimlanes, custom field definitions, checklists and checklist items
+  in board JSON and the single-board and all-board ZIP downloads.
   Dates controls the last edit and activity timestamps in JSON and ZIP,
   and native board imports restore both timestamps when supplied. Board
   imports also restore card stickers and locations, including legacy single
