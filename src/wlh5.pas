@@ -9167,12 +9167,12 @@ begin
       'UPDATE checklists SET boardId=' + Board + ' WHERE ' + Moved + '; ' +
       'UPDATE checklist_items SET boardId=' + Board + ' WHERE ' + Moved + '; ';
   ActivitiesSql := '';
-  if not CrossBoard and (RootCount > 0) then
+  if RootCount > 0 then
   begin
     Rows := Db.Query(RootIds);
     for I := 0 to High(Rows) do
-      ActivitiesSql := ActivitiesSql + SelectedCardMoveActivitySql(Db, UserId, Source, Rows[I][0],
-        Target.Get('listId', ''), Target.Get('swimlaneId', ''));
+      ActivitiesSql := ActivitiesSql + SelectedCardMoveActivitySql(Db, UserId, Source, Target.Get('boardId', ''), Rows[I][0],
+        Target.Get('listId', ''), Target.Get('swimlaneId', ''), ReasonValue);
   end;
   Sql := 'BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
     '))=' + IntToStr(Count) + ' AND ' + Capacity +
