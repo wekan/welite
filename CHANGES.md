@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Verify watcher notices for HTML5 card archiving, single-card restoration
+  and Restore all with the shared Chromium test.
 - Notify card watchers when a description changes through HTML5 or REST.
   The translated notice links to the card. Identical saves add no notice.
 - Notify card watchers of REST title changes with the previous and new
