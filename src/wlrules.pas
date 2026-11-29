@@ -3973,11 +3973,18 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
   function ReplayableImportedSprint(Doc:TJSONObject):Boolean;
+  var State:string; StartSnap,CloseSnap:TJSONData;
   begin
-    Result:=(Str(Doc,'state')='planned') or ((Str(Doc,'state')='closed') and
-      (Direction<>'restore') and (Doc.Find('startSnapshot') is TJSONObject) and
-      (Doc.Find('closeSnapshot') is TJSONObject) and
-      (Str(Doc.Objects['startSnapshot'],'stored')='') and (Str(Doc.Objects['closeSnapshot'],'stored')=''));
+    State:=Str(Doc,'state');
+    if State='planned' then Exit(True);
+    if Direction='restore' then Exit(False);
+    StartSnap:=Doc.Find('startSnapshot');
+    CloseSnap:=Doc.Find('closeSnapshot');
+    if State='cancelled' then
+      Exit((CloseSnap=nil) and ((StartSnap=nil) or
+        ((StartSnap is TJSONObject) and (Str(TJSONObject(StartSnap),'stored')=''))));
+    Result:=(State='closed') and (StartSnap is TJSONObject) and (CloseSnap is TJSONObject) and
+      (Str(TJSONObject(StartSnap),'stored')='') and (Str(TJSONObject(CloseSnap),'stored')='');
   end;
 
   function PrepareImportedObservations(BatchItems:TJSONArray=nil):Boolean;
