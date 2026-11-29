@@ -444,8 +444,8 @@ const
     'removeChecklist', 'removeChecklistItem', 'removedChecklistItem', 'removeLabel', 'removeList', 'removeSwimlane',
     'restoredList', 'restoredSwimlane', 'setCustomField', 'uncompleteChecklist');
   // The names an act-* sentence may hold, in the order DrawerItems reads them.
-  DRAWER_PARAMS: array[0..16] of string = ('board', 'user', 'card', 'list', 'swimlane', 'oldList', 'oldSwimlane',
-    'oldBoard', 'checklist', 'checklistItem', 'attachment', 'comment', 'customField', 'customFieldValue', 'label', 'member', 'assignee');
+  DRAWER_PARAMS: array[0..17] of string = ('board', 'user', 'card', 'list', 'swimlane', 'oldList', 'oldSwimlane',
+    'oldBoard', 'checklist', 'checklistItem', 'attachment', 'comment', 'customField', 'customFieldValue', 'label', 'member', 'assignee', 'newTitle');
 
 // WeKan's renderNotificationItem: the board, the actor, then the sentence
 // with each name in bold and quoted - the card's a link to it - and a name
@@ -594,7 +594,8 @@ begin
     'WHERE m.boardId=a.boardId AND m.userId=' + QuotedStr(UserId) + ' AND m.isAdmin=1) THEN COALESCE(CAST(' + Data('value') + ' AS TEXT),'''') ELSE '''' END,' +
     'COALESCE((SELECT COALESCE(NULLIF(l.name,''''),l.color) FROM board_labels l WHERE l.boardId=a.boardId AND l.id=' + Data('labelId') + '),''''), ' +
     'COALESCE((SELECT username FROM users WHERE id='+Data('memberId')+'),''''),' +
-    'COALESCE((SELECT username FROM users WHERE id='+Data('assigneeId')+'),'''') ' +
+    'COALESCE((SELECT username FROM users WHERE id='+Data('assigneeId')+'),''''),' +
+    'COALESCE('+Data('oldValue')+','''') ' +
     'FROM users u, json_each(CASE WHEN json_valid(u.profile_json) AND json_type(u.profile_json,''$.notifications'')=''array'' ' +
     'THEN json_extract(u.profile_json,''$.notifications'') ELSE ''[]'' END) n ' +
     'JOIN activities a ON a.id=json_extract(n.value,''$.activity'') ' +
@@ -609,7 +610,12 @@ begin
     SetLength(Params, Length(DRAWER_PARAMS));
     Params[0] := R[i][6]; Params[1] := R[i][8];
     Params[2] := IfThen(R[i][4] <> '', R[i][9], '');
-    for k := 3 to High(DRAWER_PARAMS) do Params[k] := R[i][k + 7];
+    for k := 3 to High(DRAWER_PARAMS) - 1 do Params[k] := R[i][k + 7];
+    if R[i][2] = 'a-changedTitle' then
+    begin
+      Params[17] := Params[2];
+      if R[i][24] <> '' then Params[2] := R[i][24];
+    end;
     CardUrl := '';
     if (R[i][3] <> '') and (R[i][4] <> '') and (R[i][2] <> 'deleteCard') then
       CardUrl := '/b/' + HTTPEncode(R[i][3]) + '/' + HTTPEncode(R[i][7]) + '/' + HTTPEncode(R[i][4]);
@@ -618,6 +624,12 @@ begin
       if DRAWER_SENTENCES[k] = R[i][2] then Known := True;
     Sentence := '';
     if Known then Sentence := Words.Text('act-' + R[i][2], '');
+    if R[i][2] = 'a-changedTitle' then
+    begin
+      Sentence := Words.Text('activity-changedTitle', 'changed title to %s of %s');
+      Sentence := StringReplace(Sentence, '%s', '__newTitle__', []);
+      Sentence := StringReplace(Sentence, '%s', '__card__', []);
+    end;
     if R[i][2] = 'unsetCustomField' then
     begin
       Sentence := Words.Text('activity-unset-customfield', 'unset custom field ''%s'' in %s');

@@ -15744,17 +15744,24 @@ end;
 // a-changedDescription with the old and the new value, when it changes -
 // what the card's activities show and what the board's rules read (wlrules).
 // The SQL goes before the update, in its transaction.
-function CardTextActivitySql(const UserId,Scope,Column,Value:string):string;
-var Kind,Title:string;
+function CardTextActivitySql(Db:TWLDb;const UserId,BoardId,CardId,Scope,Column,Value:string):string;
+var Kind,Title,ActivityId:string; Rows:TWLRows;
 begin
   Result:='';
   if Column='title' then begin Kind:='a-changedTitle';Title:=QuotedStr(Value);end
   else if Column='description' then begin Kind:='a-changedDescription';Title:='title';end
   else Exit;
+  ActivityId:=NewId;
   Result:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
-    QuotedStr(NewId)+','+QuotedStr(Kind)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+QuotedStr(NowIso)+','+QuotedStr(NowIso)+
+    QuotedStr(ActivityId)+','+QuotedStr(Kind)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+QuotedStr(NowIso)+','+QuotedStr(NowIso)+
     ',json_object(''cardTitle'','+Title+',''oldValue'',COALESCE('+Column+',''''),''value'','+QuotedStr(Value)+
     ') FROM cards WHERE '+Scope+' AND COALESCE('+Column+','''')<>'+QuotedStr(Value)+'; ';
+  if Column='title' then
+  begin
+    Rows:=Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE '+Scope+';');
+    if Length(Rows)=1 then
+      Result:=Result+NotificationsSql(Db,UserId,BoardId,Rows[0][0],CardId,'',ActivityId,Kind);
+  end;
 end;
 
 // A card's title, description or color now, as text ('' when it has none).
@@ -15806,7 +15813,7 @@ begin
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   Stamp:=QuotedStr(NowIso);
   Old:=CardTextOf(T.Db,CardId,'title');
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+CardTextActivitySql(UserId,Scope,'title',Title_)+'UPDATE cards SET title='+QuotedStr(Title_)+',modifiedAt='+Stamp+
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+CardTextActivitySql(T.Db,UserId,BoardId,CardId,Scope,'title',Title_)+'UPDATE cards SET title='+QuotedStr(Title_)+',modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+' WHERE '+Scope+'; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+
     ' AND title='+QuotedStr(Title_)+')=1 THEN 1 ELSE json(''Card rename failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not rename card';Exit(500);end;
@@ -17711,7 +17718,7 @@ begin
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   Stamp:=QuotedStr(NowIso);
   Old:=CardTextOf(T.Db,CardId,Column);
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+CardTextActivitySql(UserId,Scope,Column,Value)+'UPDATE cards SET '+Column+'='+QuotedStr(Value)+',modifiedAt='+Stamp+
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+CardTextActivitySql(T.Db,UserId,BoardId,CardId,Scope,Column,Value)+'UPDATE cards SET '+Column+'='+QuotedStr(Value)+',modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+' WHERE '+Scope+'; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+
     ' AND '+Column+'='+QuotedStr(Value)+')=1 THEN 1 ELSE json(''Card write failed'') END; COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not update card';Exit(500);end;
