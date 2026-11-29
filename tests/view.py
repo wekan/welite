@@ -1046,6 +1046,12 @@ def http_checks(server, tmp, backend):
         status, _, page, _ = upload('dot.png', 'image/png', png, owner)
         assert status == 200 and b'attachment-name">dot.png<' in page, page[-300:]
         assert b'class="minicard-attachment-name"' not in request('GET', route, cookie=owner)[2]
+        assert b'minicard-attachment-count' not in request('GET', route, cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsBadgeAttachmentOnMinicard': True}}])[0] == 200
+        count_page = request('GET', route, cookie=owner)[2]
+        assert b'minicard-attachment-count' in count_page and b'class="badge-text">1</span>' in count_page
+        assert b'minicard-attachment-name' not in count_page
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsBadgeAttachmentOnMinicard': False}}])[0] == 200
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': True}}])[0] == 200
         assert b'class="minicard-attachment-name"' in request('GET', route, cookie=owner)[2] and b' dot.png</div>' in request('GET', route, cookie=owner)[2]
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': False}}])[0] == 200

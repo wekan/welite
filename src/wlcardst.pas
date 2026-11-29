@@ -793,6 +793,7 @@ begin
     'requestedBy': Result := 'requestedBy';
     'assignedBy': Result := 'assignedBy';
     'spentTime': Result := 'spentTime';
+    'attachmentCount': Result := 'attachmentCount';
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';

@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber, Attachments, Creator, Dependencies: Boolean;
+    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3520,6 +3520,7 @@ begin
   Result.Comments := BoardSettingFlag(Db, BoardId, 'allowsCommentsOnMinicard', False);
   Result.Dependencies := BoardSettingFlag(Db, BoardId, 'allowsDependenciesOnMinicard', True);
   Result.Creator := BoardSettingFlag(Db, BoardId, 'allowsCreatorOnMinicard', False);
+  Result.AttachmentCount := BoardSettingFlag(Db, BoardId, 'allowsBadgeAttachmentOnMinicard', False);
   Result.Attachments := BoardSettingFlag(Db, BoardId, 'allowsAttachmentListOnMinicard', False);
   Result.ChecklistCount := BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnMinicard', False);
   Result.Complete := SetDates and BoardSettingFlag(Db, BoardId, 'allowsDueCompleteOnMinicard', False);
@@ -3710,8 +3711,8 @@ begin
   if (Seconds <> 0) or (Result = '') then Result := Result + IntToStr(Seconds) + 's';
 end;
 
-function MinicardAttachmentNames(Db: TWLDb; const UserId, BoardId, CardId, LinkedId: string): string;
-var SourceBoard, SourceCard: string; Names: TWLRows; Row: TWLRow;
+function MinicardAttachments(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string; CountOnly: Boolean): string;
+var SourceBoard, SourceCard, Filter, Total: string; Names: TWLRows; Row: TWLRow;
 begin
   Result := '';
   SourceBoard := BoardId;
@@ -3722,9 +3723,21 @@ begin
     if not (BoardCanRead(Db, UserId, SourceBoard) or
       (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
   end;
-  Names := Db.Query('SELECT COALESCE(name,'''' ) FROM attachments WHERE boardId=' +
-    QuotedStr(SourceBoard) + ' AND cardId=' + QuotedStr(SourceCard) + ' AND ' +
-    LiveAttachmentSQL(Db) + ' ORDER BY createdAt,id LIMIT 5;');
+  Filter := ' FROM attachments WHERE boardId=' + QuotedStr(SourceBoard) + ' AND cardId=' +
+    QuotedStr(SourceCard) + ' AND ' + LiveAttachmentSQL(Db);
+  if CountOnly then
+  begin
+    Names := Db.Query('SELECT COUNT(*)' + Filter + ';');
+    if Length(Names) = 0 then Exit;
+    Total := Names[0][0];
+    if (Total <> '') and (Total <> '0') then
+      Result := '<div class="badge minicard-attachment-count" title="' +
+        HtmlAttr(Words.Text('attachment-count', 'Attachment count')) +
+        '"><span class="badge-icon"><i class="fa fa-paperclip"></i></span><span class="badge-text">' +
+        E(Total) + '</span></div>';
+    Exit;
+  end;
+  Names := Db.Query('SELECT COALESCE(name,'''')' + Filter + ' ORDER BY createdAt,id LIMIT 5;');
   for Row in Names do
     if Row[0] <> '' then
       Result := Result + '<div class="minicard-attachment-name"><i class="fa fa-paperclip" aria-hidden="true"></i> ' +
@@ -3972,7 +3985,9 @@ begin
     end;
   end;
   Piece('comments');
-  if Shows.Attachments then Result := Result + MinicardAttachmentNames(Db, UserId, BoardId, CardId, LinkedId);
+  if Shows.AttachmentCount then Result := Result + MinicardAttachments(Db, Words, UserId, BoardId, CardId, LinkedId, True);
+  Piece('attachmentCount');
+  if Shows.Attachments then Result := Result + MinicardAttachments(Db, Words, UserId, BoardId, CardId, LinkedId, False);
   Piece('attachments');
   Result:=Result+Scrum; Piece('scrum');
   Result:=Result+IssueBadge; Piece('scrumIssueType');
