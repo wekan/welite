@@ -874,6 +874,10 @@ def run(request,database,administrator,member,base):
                 + bytes(dib_size - 56) + bytes((0, 0, 255, 96)))
 
     bmp_v4, bmp_v5 = alpha_bmp(108), alpha_bmp(124)
+    bmp_core24 = (struct.pack('<2sIHHI', b'BM', 30, 0, 0, 26)
+                  + struct.pack('<IHHHH', 12, 1, 1, 1, 24) + bytes((0, 132, 255, 0)))
+    bmp_core1 = (struct.pack('<2sIHHI', b'BM', 36, 0, 0, 32)
+                 + struct.pack('<IHHHH', 12, 1, 1, 1, 1) + bytes((0, 0, 0, 0, 132, 255, 0x80, 0, 0, 0)))
     tga = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 24, 32) + bytes((0, 0, 255))
     tga_rle_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 10, 0, 0, 0, 0, 0, 3, 1, 24, 32)
     tga_rle = tga_rle_header + bytes((0x81, 0, 0, 255, 0x00, 0, 255, 0))
@@ -932,6 +936,9 @@ def run(request,database,administrator,member,base):
             ('image/x-ms-bmp', bmp_v5, 1),
             ('image/bmp', alpha_bmp(108, 0xff0000), 0),
             ('image/bmp', bmp_v5[:137], 0),
+            ('image/bmp', bmp_core24, 1),
+            ('image/x-ms-bmp', bmp_core1, 1),
+            ('image/bmp', bmp_core1[:31], 0),
             ('image/x-ms-bmp', bmp32[:-1], 0),
             ('image/tiff', tiff, tiff_preview),
             ('image/x-tiff', compressed_tiff, tiff_preview),
@@ -980,7 +987,7 @@ def run(request,database,administrator,member,base):
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
                     if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_gray_alpha, tga_gray_alpha_rle,
-                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_v4, bmp_v5):
+                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_v4, bmp_v5, bmp_core24, bmp_core1):
                         offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
@@ -996,7 +1003,7 @@ def run(request,database,administrator,member,base):
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
                         elif contents in (tga_gray_alpha, tga_gray_alpha_rle):
                             expected = {4: (123, 96), 6: (123, 123, 123, 96)}[color_type]
-                        elif contents in (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks):
+                        elif contents in (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_core24, bmp_core1):
                             rgb = (255, 134 if contents == bmp565 else 132, 0)
                             expected = {2: rgb, 6: (*rgb, 255)}[color_type]
                         elif contents == tga_555a_rle and color_type == 2:

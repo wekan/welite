@@ -485,7 +485,7 @@ begin
   until Kind = 'IEND';
 end;
 
-// Uncompressed Windows bitmap with an INFO, V4 or V5 header.
+// Uncompressed Windows bitmap with a CORE, INFO, V4 or V5 header.
 function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
 var Header: array[0..53] of Byte; Width, Height: LongInt;
   Row: TBytes; Palette: array[0..1023] of Byte;
@@ -494,7 +494,7 @@ var Header: array[0..53] of Byte; Width, Height: LongInt;
   MaskBytes: array[0..15] of Byte;
   Masks, ChannelMax: array[0..3] of Cardinal;
   Shifts: array[0..3] of Integer;
-  Channel, ChannelCount, DibSize, HeaderEnd, MaskLength: Integer;
+  Channel, ChannelCount, DibSize, HeaderEnd, MaskLength, PaletteStride: Integer;
   BottomUp: Boolean; Color: Word;
   function LE32(const Data: array of Byte; Offset: Integer): Cardinal;
   begin
@@ -503,28 +503,46 @@ var Header: array[0..53] of Byte; Width, Height: LongInt;
   end;
 begin
   Result := False;
-  Stream.ReadBuffer(Header, SizeOf(Header));
-  if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) or
-    (Header[26] <> 1) or (Header[27] <> 0) or (Header[29] <> 0) or
-    not (Header[28] in [1, 4, 8, 16, 24, 32]) then Exit;
-  if not (LE32(Header, 14) in [40, 108, 124]) then Exit;
+  Stream.ReadBuffer(Header, 18);
+  if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) then Exit;
+  if not (LE32(Header, 14) in [12, 40, 108, 124]) then Exit;
   DibSize := LE32(Header, 14);
   HeaderEnd := 14 + DibSize;
-  Compression := LE32(Header, 30);
-  if (Compression <> 0) and ((Compression <> 3) or not (Header[28] in [16, 32])) then Exit;
-  Bits := Header[28];
+  PaletteCount := 0;
+  Compression := 0;
+  if DibSize = 12 then
+  begin
+    Stream.ReadBuffer(Header[18], 8);
+    if (Header[22] <> 1) or (Header[23] <> 0) or (Header[25] <> 0) or
+      not (Header[24] in [1, 4, 8, 24]) then Exit;
+    Width := Header[18] + 256 * Header[19];
+    Height := Header[20] + 256 * Header[21];
+    Bits := Header[24];
+    PaletteStride := 3;
+  end
+  else
+  begin
+    Stream.ReadBuffer(Header[18], SizeOf(Header) - 18);
+    if (Header[26] <> 1) or (Header[27] <> 0) or (Header[29] <> 0) or
+      not (Header[28] in [1, 4, 8, 16, 24, 32]) then Exit;
+    Bits := Header[28];
+    Width := LongInt(LE32(Header, 18));
+    Height := LongInt(LE32(Header, 22));
+    Compression := LE32(Header, 30);
+    if (Compression <> 0) and ((Compression <> 3) or not (Bits in [16, 32])) then Exit;
+    PaletteStride := 4;
+    PaletteCount := LE32(Header, 46);
+  end;
   PixelBytes := Bits div 8;
   PixelOffset := LE32(Header, 10);
   if (PixelOffset < HeaderEnd) or (PixelOffset > Stream.Size) then Exit;
   ChannelCount := 3;
-  PaletteCount := 0;
   if Bits <= 8 then
   begin
-    PaletteCount := LE32(Header, 46);
     if PaletteCount = 0 then PaletteCount := 1 shl Bits;
-    if (PaletteCount > 1 shl Bits) or (PaletteCount * 4 > PixelOffset - HeaderEnd) then Exit;
+    if (PaletteCount > 1 shl Bits) or (PaletteCount * PaletteStride > PixelOffset - HeaderEnd) then Exit;
     Stream.Position := HeaderEnd;
-    Stream.ReadBuffer(Palette, PaletteCount * 4);
+    Stream.ReadBuffer(Palette, PaletteCount * PaletteStride);
   end;
   if Compression = 3 then
   begin
@@ -551,8 +569,6 @@ begin
     end;
   end;
   Stream.Position := PixelOffset;
-  Width := LongInt(LE32(Header, 18));
-  Height := LongInt(LE32(Header, 22));
   if (Width <= 0) or (Height = 0) or (Height = Low(LongInt)) then Exit;
   BottomUp := Height > 0;
   Height := Abs(Height);
@@ -575,7 +591,7 @@ begin
       begin
         Index := (Row[(X * Bits) div 8] shr (8 - Bits - ((X * Bits) and 7))) and ((1 shl Bits) - 1);
         if Cardinal(Index) >= PaletteCount then Exit;
-        Source := Index * 4;
+        Source := Index * PaletteStride;
         Pixels[Dest] := Palette[Source + 2];
         Pixels[Dest + 1] := Palette[Source + 1];
         Pixels[Dest + 2] := Palette[Source];
