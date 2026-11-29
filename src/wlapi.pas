@@ -4866,6 +4866,14 @@ procedure ExcludeBoardArchive(Board: TJSONObject);
 var ArchivedLanes, ArchivedLists, LiveCards: TStringList;
   Rows: TJSONArray; Row: TJSONObject; Collection, Owner: string; I: Integer;
 
+  function IsArchived(Entry: TJSONObject): Boolean;
+  var Value: TJSONData;
+  begin
+    Value:=Entry.Find('archived');
+    if Value is TJSONBoolean then Exit(Value.AsBoolean);
+    Result:=(Value is TJSONNumber) and (Value.AsFloat=1);
+  end;
+
   procedure RemoveArchivedContainers(const Key: string; Removed: TStringList; ParentRemoved: TStringList);
   var J: Integer; Containers: TJSONArray; Container: TJSONObject;
   begin
@@ -4873,7 +4881,7 @@ var ArchivedLanes, ArchivedLists, LiveCards: TStringList;
     for J := Containers.Count - 1 downto 0 do
     begin
       Container := Containers.Objects[J];
-      if Container.Get('archived', False) or
+      if IsArchived(Container) or
         ((ParentRemoved <> nil) and (ParentRemoved.IndexOf(Container.Get('swimlaneId', '')) >= 0)) then
       begin
         Removed.Add(Container.Get('_id', ''));
@@ -4899,7 +4907,7 @@ begin
     for I := Rows.Count - 1 downto 0 do
     begin
       Row := Rows.Objects[I];
-      if Row.Get('archived', False) or (Row.Get('deletedAt', '') <> '') or
+      if IsArchived(Row) or (Row.Get('deletedAt', '') <> '') or
         (ArchivedLists.IndexOf(Row.Get('listId', '')) >= 0) or
         (ArchivedLanes.IndexOf(Row.Get('swimlaneId', '')) >= 0) then Rows.Delete(I)
       else LiveCards.Add(Row.Get('_id', ''));

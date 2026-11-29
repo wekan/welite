@@ -246,6 +246,23 @@ def run(request,database,administrator,member,base):
         child, = document['cards']
         assert child['_id'] == 'txtchild' and child['dueComplete']
         assert not {'parentId', 'parentIds'}.intersection(child)
+    with sqlite3.connect(database) as con:
+        con.execute("UPDATE cards SET extra_json=? WHERE id='txtchild'",
+                    (json.dumps(dict(parentIds=['txtcard', 'txtoldchild'])),))
+    for archived in ('true', 'false'):
+        options = urlencode(dict(token=administrator, cardId='txtcard', fields='subtasks', archived=archived))
+        status, _, body = request('GET', '/api/boards/boardtxt/export?' + options)
+        assert status == 200, body
+        status, _, archive = request('GET', '/api/boards/boardtxt/exportZip?' + options)
+        assert status == 200, archive
+        with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+            exported_zip = json.loads(bundle.read('wekan.json'))
+        for document in (json.loads(body), exported_zip):
+            child = next(row for row in document['subtaskItems'] if row['_id'] == 'txtchild')
+            assert child['parentId'] == 'txtcard'
+            assert child['parentIds'] == (['txtcard', 'txtoldchild'] if archived == 'true' else ['txtcard']), (archived, document['subtaskItems'])
+    with sqlite3.connect(database) as con:
+        con.execute("UPDATE cards SET extra_json='{}' WHERE id='txtchild'")
     status, _, full_archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                       urlencode(dict(token=administrator)))
     assert status == 200, full_archive
