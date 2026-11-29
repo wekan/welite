@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "anapatsa __assignee__ ntchito pa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",
+  "act-unjoinAssignee": "anachotsa woperekedwa ntchito __assignee__ pa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",
   "accept": "Vomerezani",
   "activity-changedTitle": "anasintha mutu kukhala %s wa %s",
   "act-deleteCard": "anachotsa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",

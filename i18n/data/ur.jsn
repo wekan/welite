@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "بورڈ __board__ کی سویم لین __swimlane__ میں فہرست __list__ کے کارڈ __card__ پر __assignee__ کو مقرر کیا",
+  "act-unjoinAssignee": "بورڈ __board__ کی سویم لین __swimlane__ میں فہرست __list__ کے کارڈ __card__ سے مقرر کردہ __assignee__ کو ہٹا دیا",
   "accept": "قبول کریں",
   "activity-changedTitle": "%s کا عنوان تبدیل کر کے %s کر دیا",
   "act-deleteCard": "بورڈ __board__ کی سویم لین __swimlane__ میں فہرست __list__ سے کارڈ __card__ حذف کر دیا",

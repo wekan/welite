@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "cur __assignee__ rish kaart __card__ ayns rolley __list__ ayns cassan __swimlane__ er boayrd __board__",
+  "act-unjoinAssignee": "gow __assignee__ jeh kaart __card__ ayns rolley __list__ ayns cassan __swimlane__ er boayrd __board__",
   "accept": "Gow",
   "activity-changedTitle": "ren eh yn ennym y chaghlaa gys %s jeh %s",
   "act-deleteCard": "doll kaart __card__ ass rolley __list__ ayns cassan __swimlane__ er boayrd __board__",

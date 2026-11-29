@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "priskyrė __assignee__ kortelei __card__ sąraše __list__ plaukimo juostoje __swimlane__ lentoje __board__",
+  "act-unjoinAssignee": "pašalino atsakingą asmenį __assignee__ iš kortelės __card__ sąraše __list__ plaukimo juostoje __swimlane__ lentoje __board__",
   "accept": "Priimti",
   "activity-changedTitle": "pakeitė pavadinimą į %s iš %s",
   "act-deleteCard": "ištrynė kortelę __card__ iš sąrašo __list__ plaukimo juostoje __swimlane__ lentoje __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "tofia __assignee__ i le pepa __card__ i le lisi __list__ i le ala __swimlane__ i le laupapa __board__",
+  "act-unjoinAssignee": "aveese le ua tofia __assignee__ mai le pepa __card__ i le lisi __list__ i le ala __swimlane__ i le laupapa __board__",
   "accept": "Talia",
   "activity-changedTitle": "suia le ulutala o %s i le %s",
   "act-deleteCard": "soloia le pepa __card__ mai le lisi __list__ i le ala __swimlane__ i le laupapa __board__",

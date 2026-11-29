@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "a dné __assignee__ al cåte __card__ del djivêye __list__ do coridôr __swimlane__ do tåvlea __board__",
+  "act-unjoinAssignee": "a oisté l' ci k' esteut dné __assignee__ del cåte __card__ del djivêye __list__ do coridôr __swimlane__ do tåvlea __board__",
   "accept": "Dire oyi",
   "activity-changedTitle": "a candjî l' tite po %s di %s",
   "act-deleteCard": "a disfacé l' cåte __card__ del djivêye __list__ e coridôr __swimlane__ sol tåvlea __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "amemkabidhi __assignee__ kadi __card__ kwenye orodha __list__ kwenye swimlane __swimlane__ ubaoni __board__",
+  "act-unjoinAssignee": "ameondoa mkabidhiwa __assignee__ kutoka kwa kadi __card__ kwenye orodha __list__ kwenye swimlane __swimlane__ ubaoni __board__",
   "accept": "Kubali",
   "activity-changedTitle": "kichwa kilibadilishwa kuwa %s cha %s",
   "act-deleteCard": "kadi __card__ ilifutwa kutoka orodha __list__ kwenye swimlane __swimlane__ ubaoni __board__",

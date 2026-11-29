@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "a asigná __assignee__ na e karchi __card__ di e lista __list__ di e kaminda __swimlane__ di e tabla __board__",
+  "act-unjoinAssignee": "a eliminá e enkargá __assignee__ for di e karchi __card__ di e lista __list__ di e kaminda __swimlane__ di e tabla __board__",
   "accept": "Akseptá",
   "activity-changedTitle": "cambió e título na %s di %s",
   "act-deleteCard": "eliminó e karchi __card__ di e lista __list__ den e kaminda __swimlane__ di e tabla __board__",

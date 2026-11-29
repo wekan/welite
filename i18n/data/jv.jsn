@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "menehi tugas marang __assignee__ ing kertu __card__ ing dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",
+  "act-unjoinAssignee": "mbusak sing ditugasi __assignee__ saka kertu __card__ ing dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",
   "accept": "Tampani",
   "activity-changedTitle": "ngowahi judhul dadi %s saka %s",
   "act-deleteCard": "mbusak kertu __card__ saka dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",

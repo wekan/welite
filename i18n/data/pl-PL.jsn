@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "przypisał __assignee__ do karty __card__ na liście __list__ na ścieżce __swimlane__ na tablicy __board__",
+  "act-unjoinAssignee": "usunął przypisanego __assignee__ z karty __card__ na liście __list__ na ścieżce __swimlane__ na tablicy __board__",
   "accept": "Akceptuj",
   "activity-changedTitle": "zmienił tytuł na %s w %s",
   "act-deleteCard": "usunął kartę __card__ z listy __list__ na ścieżce __swimlane__ na tablicy __board__",

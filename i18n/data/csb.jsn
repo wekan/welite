@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "przëpisôł __assignee__ do kôrtë __card__ na lësce __list__ w stegnie __swimlane__ na tôfli __board__",
+  "act-unjoinAssignee": "rëmôł przëpisónégò __assignee__ z kôrtë __card__ na lësce __list__ w stegnie __swimlane__ na tôfli __board__",
   "accept": "Przëjimnij",
   "activity-changedTitle": "zmienił titel na %s w %s",
   "act-deleteCard": "rëmôł kôrtã __card__ z lëstë __list__ w stegnie __swimlane__ na tôfli __board__",

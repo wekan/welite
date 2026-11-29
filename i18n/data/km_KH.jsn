@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "បានចាត់តាំង __assignee__ ទៅកាត __card__ ក្នុងបញ្ជី __list__ នៅជួរ __swimlane__ នៅក្តារ __board__",
+  "act-unjoinAssignee": "បានដកអ្នកទទួលការងារ __assignee__ ចេញពីកាត __card__ ក្នុងបញ្ជី __list__ នៅជួរ __swimlane__ នៅក្តារ __board__",
   "accept": "យល់ព្រម",
   "activity-changedTitle": "បានប្តូរចំណងជើងទៅ %s នៃ %s",
   "act-deleteCard": "បានលុបកាត __card__ ចេញពីបញ្ជី __list__ នៅផ្លូវហែលទឹក __swimlane__ នៅក្តារ __board__",

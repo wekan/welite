@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "de __assignee__ kaɖi __card__ ŋu le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",
+  "act-unjoinAssignee": "ɖe dɔwɔla __assignee__ ɖa le kaɖi __card__ ŋu le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",
   "accept": "Lɔ̃ ɖe edzi",
   "activity-changedTitle": "trɔ̃ ŋkɔ la wòzu %s le %s me",
   "act-deleteCard": "tutu kaɖi __card__ le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "მიანიჭა __assignee__ ბარათს __card__, სია __list__, ბილიკი __swimlane__, დაფა __board__",
+  "act-unjoinAssignee": "მოხსნა შემსრულებელი __assignee__ ბარათიდან __card__, სია __list__, ბილიკი __swimlane__, დაფა __board__",
   "accept": "დათანხმება",
   "activity-changedTitle": "შეცვალა სათაური %s-ზე %s-ის",
   "act-deleteCard": "წაშალა ბარათი __card__ სიიდან __list__ ზოლში __swimlane__ დაფაზე __board__",

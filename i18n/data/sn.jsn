@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "akapa __assignee__ basa pakadhi __card__ parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",
+  "act-unjoinAssignee": "akabvisa akapiwa basa __assignee__ pakadhi __card__ parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",
   "accept": "gamuchira",
   "activity-changedTitle": "zvachinjwa musoro ku %s ye %s",
   "act-deleteCard": "akadzima kadhi __card__ kubva parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",

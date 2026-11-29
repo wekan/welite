@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "hokki __assignee__ kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",
+  "act-unjoinAssignee": "momti jom golle __assignee__ e kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",
   "accept": "Jaɓ",
   "activity-changedTitle": "wayli tiitoonde wonde %s e %s",
   "act-deleteCard": "momti kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",

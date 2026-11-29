@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ανέθεσε στον/στην __assignee__ την κάρτα __card__ στη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",
+  "act-unjoinAssignee": "αφαίρεσε τον/την υπεύθυνο __assignee__ από την κάρτα __card__ στη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",
   "accept": "Αποδοχή",
   "activity-changedTitle": "άλλαξε τον τίτλο σε %s του %s",
   "act-deleteCard": "διέγραψε την κάρτα __card__ από τη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",

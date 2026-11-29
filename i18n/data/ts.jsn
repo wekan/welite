@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "u averile __assignee__ eka khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",
+  "act-unjoinAssignee": "u susile muaveriwa __assignee__ eka khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",
   "accept": "amukela",
   "activity-changedTitle": "cinciwile nhlokomhaka eka %s ya %s",
   "act-deleteCard": "u susile khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",

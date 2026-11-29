@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ يې د تختې __board__ د کرښې __swimlane__ په لړليک __list__ کې کارت __card__ ته وګماره",
+  "act-unjoinAssignee": "ګمارل شوی __assignee__ يې د تختې __board__ د کرښې __swimlane__ په لړليک __list__ کې له کارت __card__ څخه لرې کړ",
   "accept": "منل",
   "activity-changedTitle": "د %s سرليک يې %s ته بدل کړ",
   "act-deleteCard": "کارت __card__ يې د تختې __board__ د کرښې __swimlane__ له لړليک __list__ څخه ړنګ کړ",

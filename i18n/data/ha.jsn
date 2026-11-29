@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ya naɗa __assignee__ ga kati __card__ a jeri __list__ a layin iyo __swimlane__ a allo __board__",
+  "act-unjoinAssignee": "ya cire wanda aka naɗa __assignee__ daga kati __card__ a jeri __list__ a layin iyo __swimlane__ a allo __board__",
   "accept": "Karɓa",
   "activity-changedTitle": "ya sauya take zuwa %s na %s",
   "act-deleteCard": "ya share kati __card__ daga jeri __list__ a layin iyo __swimlane__ a allo __board__",

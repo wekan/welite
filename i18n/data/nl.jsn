@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "heeft __assignee__ toegewezen aan kaart __card__ van lijst __list__ in swimlane __swimlane__ op bord __board__",
+  "act-unjoinAssignee": "heeft toegewezene __assignee__ verwijderd van kaart __card__ van lijst __list__ in swimlane __swimlane__ op bord __board__",
   "accept": "Accepteren",
   "activity-changedTitle": "titel gewijzigd naar %s van %s",
   "act-deleteCard": "kaart __card__ verwijderd uit lijst __list__ in swimlane __swimlane__ op bord __board__",

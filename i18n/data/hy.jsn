@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "նշանակել է __assignee__-ին քարտին __card__ ցուցակում __list__ ուղում __swimlane__ տախտակում __board__",
+  "act-unjoinAssignee": "հեռացրել է կատարողին __assignee__ քարտից __card__ ցուցակում __list__ ուղում __swimlane__ տախտակում __board__",
   "accept": "Ընդունել",
   "activity-changedTitle": "փոխեց վերնագիրը %s-ի՝ %s",
   "act-deleteCard": "ջնջեց __card__ քարտը __list__ ցուցակից __swimlane__ լողավազանում __board__ տախտակում",

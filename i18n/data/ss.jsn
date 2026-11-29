@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "unike __assignee__ umsebenti ekhadini __card__ eluhlwini __list__ emzileni __swimlane__ ebhodini __board__",
+  "act-unjoinAssignee": "ususe lonikwe umsebenti __assignee__ ekhadini __card__ eluhlwini __list__ emzileni __swimlane__ ebhodini __board__",
   "accept": "Yemukela",
   "activity-changedTitle": "ushintje sihloko saba ngu-%s sa-%s",
   "act-deleteCard": "ususe likhadi __card__ eluhlwini __list__ emzileni __swimlane__ ebhodini __board__",

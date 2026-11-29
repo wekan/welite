@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "bookkiya __board__ bolla, ogiya __swimlane__ giddon, mazgabaa __list__ giddon de'iya kaardiya __card__ bolla __assignee__ wottiis",
+  "act-unjoinAssignee": "bookkiya __board__ bolla, ogiya __swimlane__ giddon, mazgabaa __list__ giddon de'iya kaardiya __card__ bollaappe oosuwaa oottiyaagaa __assignee__ diggiis",
   "accept": "Ekka",
   "activity-changedTitle": "laammiis huuphe sunttaa kko %s iya %s",
   "act-deleteCard": "xayssiis kaardiya __card__ ppe mazgabaa __list__ at ogiyaa __swimlane__ at bookkiya __board__",

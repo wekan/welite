@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ istifadəçisini __board__ lövhəsində __swimlane__ zolağında __list__ siyahısında __card__ kartına təyin etdi",
+  "act-unjoinAssignee": "__board__ lövhəsində __swimlane__ zolağında __list__ siyahısında __card__ kartından icraçı __assignee__ istifadəçisini çıxardı",
   "accept": "Qəbul edin",
   "activity-changedTitle": "başlığını %s olaraq dəyişdi (%s)",
   "act-deleteCard": "__board__ lövhəsində __swimlane__ üzgüçülük zolağındakı __list__ siyahısından __card__ kartını sildi",

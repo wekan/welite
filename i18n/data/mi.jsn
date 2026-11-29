@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "i tautapa i a __assignee__ ki te kāri __card__ i te rārangi __list__ i te kauhanga __swimlane__ i te papa __board__",
+  "act-unjoinAssignee": "i tango i te kaiwhiwhi mahi __assignee__ mai i te kāri __card__ i te rārangi __list__ i te kauhanga __swimlane__ i te papa __board__",
   "accept": "Whakaae",
   "activity-changedTitle": "i huri i te taitara ki %s o %s",
   "act-deleteCard": "i muku i te kāri __card__ mai i te rārangi __list__ i te kauhanga __swimlane__ i te papa __board__",

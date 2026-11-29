@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "назначи __assignee__ на карта __card__ в списък __list__ в коридор __swimlane__ в табло __board__",
+  "act-unjoinAssignee": "премахна изпълнителя __assignee__ от карта __card__ в списък __list__ в коридор __swimlane__ в табло __board__",
   "accept": "Приемам",
   "activity-changedTitle": "промени заглавието на %s на %s",
   "act-deleteCard": "изтри карта __card__ от списък __list__ в коридор __swimlane__ на табло __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "o ṋea __assignee__ khadi __card__ kha mutevhe __list__ kha ḽaini __swimlane__ kha bodo ya Kanban __board__",
+  "act-unjoinAssignee": "o bvisa muṋewa-mushumo __assignee__ kha khadi __card__ kha mutevhe __list__ kha ḽaini __swimlane__ kha bodo ya Kanban __board__",
   "accept": "Ṱanganedza",
   "activity-changedTitle": "o shandula thero ya %s ya %s",
   "act-deleteCard": "o bvisa khaḓi __card__ kha mutevhe __list__ kha ḽaini __swimlane__ kha bodo __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "Andoi __assignee__ kartale __card__ lugetišes __list__ ujundšoidul __swimlane__ laudal __board__",
+  "act-unjoinAssignee": "Heittud tegii __assignee__ kartaspäi __card__ lugetišes __list__ ujundšoidul __swimlane__ laudal __board__",
   "accept": "Ota",
   "activity-changedTitle": "vajehti pälkirjutesen %s objektal %s",
   "act-deleteCard": "häviti kartan __card__ listaspäi __list__ ujundšoidul __swimlane__ laudal __board__",

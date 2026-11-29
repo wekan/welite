@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегендәге __card__ карточкаһына __assignee__ яуаплыһын билдәләне",
+  "act-unjoinAssignee": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегендәге __card__ карточкаһынан __assignee__ яуаплыһын алып ташланы",
   "accept": "Ҡабул итергә",
   "activity-changedTitle": "%s өсөн атаманы %s итеп үҙгәртте",
   "act-deleteCard": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегенән __card__ карточкаһын юйҙы",

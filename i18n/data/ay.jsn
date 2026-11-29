@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "churata __assignee__ ukaru tarjeta __card__ ukana lista __list__ ukana thakhi __swimlane__ ukana pirqa __board__",
+  "act-unjoinAssignee": "apaqata lurayiri __assignee__ ukata tarjeta __card__ ukana lista __list__ ukana thakhi __swimlane__ ukana pirqa __board__",
   "accept": "Iyaw saña",
   "activity-changedTitle": "mayjtʼayata pʼiqiñcha ukaru %s -na %s",
   "act-deleteCard": "chhaqtayata tarjeta __card__ ukata lista __list__ ukana thakhi __swimlane__ ukana pirqa __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "deadi __assignee__ ca responsabil la carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",
+  "act-unjoinAssignee": "scoasi responsabilul __assignee__ di la carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",
   "accept": "Aprochi",
   "activity-changedTitle": "alãxi titlul tu %s a %s",
   "act-deleteCard": "ashtearsi carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",

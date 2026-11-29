@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "באַשטימט __assignee__ צו קאָרט __card__ ביי רשימה __list__ ביי סווימליין __swimlane__ ביי ברעט __board__",
+  "act-unjoinAssignee": "אַוועקגענומען באַשטימטן __assignee__ פון קאָרט __card__ ביי רשימה __list__ ביי סווימליין __swimlane__ ביי ברעט __board__",
   "accept": "אָננעמען",
   "activity-changedTitle": "געביטן טיטל צו %s פֿון %s",
   "act-deleteCard": "אויסגעמעקט קאָרט __card__ פֿון רשימה __list__ אין סווימלאַנע __swimlane__ אויף ברעט __board__",

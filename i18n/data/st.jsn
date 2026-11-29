@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "o abetse __assignee__ karete __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",
+  "act-unjoinAssignee": "o tlositse moabelwa __assignee__ kareteng __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",
   "accept": "Amohela",
   "activity-changedTitle": "o fetotse sehlooho ho %s bakeng sa %s",
   "act-deleteCard": "o hlakotse karete __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "geutugaih __assignee__ u kad __card__ bak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",
+  "act-unjoinAssignee": "geuhapus ureueng geutugaih __assignee__ nibak kad __card__ bak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",
   "accept": "Teurimong",
   "activity-changedTitle": "geuubah judul jadi %s bak %s",
   "act-deleteCard": "geuhapus kad __card__ nibak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",

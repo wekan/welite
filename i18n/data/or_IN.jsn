@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ବୋର୍ଡ __board__ ର ସ୍ୱିମଲେନ __swimlane__ ର ତାଲିକା __list__ ର କାର୍ଡ __card__ ରେ __assignee__ ଙ୍କୁ ନ୍ୟସ୍ତ କଲେ",
+  "act-unjoinAssignee": "ବୋର୍ଡ __board__ ର ସ୍ୱିମଲେନ __swimlane__ ର ତାଲିକା __list__ ର କାର୍ଡ __card__ ରୁ ନ୍ୟସ୍ତ ବ୍ୟକ୍ତି __assignee__ ଙ୍କୁ ହଟାଇଲେ",
   "accept": "ଗ୍ରହଣ କରନ୍ତୁ",
   "activity-changedTitle": "%s ର ଆଖ୍ୟାକୁ %s କୁ ପରିବର୍ତ୍ତନ କଲେ",
   "act-deleteCard": "ବୋର୍ଡ __board__ ର ସ୍ୱିମଲେନ୍ __swimlane__ ର ତାଲିକା __list__ ରୁ କାର୍ଡ __card__ ବିଲୋପ କଲେ",

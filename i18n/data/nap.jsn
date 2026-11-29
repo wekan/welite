@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ha assignato __assignee__ â carta __card__ d' 'a lista __list__ int' 'a swimlane __swimlane__ d' 'a tavula __board__",
+  "act-unjoinAssignee": "ha levato ll'assignato __assignee__ d' 'a carta __card__ d' 'a lista __list__ int' 'a swimlane __swimlane__ d' 'a tavula __board__",
   "accept": "Accetta",
   "activity-changedTitle": "tìtulo cagnato 'n %s 'e %s",
   "act-deleteCard": "carta __card__ scancellata a 'a lista __list__ int' 'a swimlane __swimlane__ int' 'a tavula __board__",

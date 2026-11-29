@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__-ро ба корти __card__ дар рӯйхати __list__ дар хати __swimlane__ дар тахтаи __board__ таъин кард",
+  "act-unjoinAssignee": "иҷрокунанда __assignee__-ро аз корти __card__ дар рӯйхати __list__ дар хати __swimlane__ дар тахтаи __board__ дур кард",
   "accept": "Қабул кардан",
   "activity-changedTitle": "унвонро ба %s аз %s тағйир дод",
   "act-deleteCard": "корти __card__-ро аз рӯйхати __list__ дар хати __swimlane__ дар тахтаи __board__ нест кард",

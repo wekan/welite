@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ delegavit chartae __card__ in indice __list__ in semita __swimlane__ in tabula __board__",
+  "act-unjoinAssignee": "delegatum __assignee__ removit a charta __card__ in indice __list__ in semita __swimlane__ in tabula __board__",
   "accept": "Accipe",
   "activity-changedTitle": "titulum mutavit in %s rei %s",
   "act-deleteCard": "chartam __card__ delevit ex indice __list__ in semita __swimlane__ in tabula __board__",

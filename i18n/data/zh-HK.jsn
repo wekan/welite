@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "將 __assignee__ 指派到看板 __board__ 中泳道 __swimlane__ 的清單 __list__ 的卡片 __card__",
+  "act-unjoinAssignee": "從看板 __board__ 中泳道 __swimlane__ 的清單 __list__ 的卡片 __card__ 中移除了負責人 __assignee__",
   "accept": "接受",
   "activity-changedTitle": "已將標題改為「%s」，原為「%s」",
   "act-deleteCard": "從泳道 __swimlane__ 中的看板 __board__ 所屬的清單 __list__ 中刪除了卡片 __card__",

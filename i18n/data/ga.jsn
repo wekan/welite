@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "shann __assignee__ do chárta __card__ i liosta __list__ i lána snámha __swimlane__ ar chlár __board__",
+  "act-unjoinAssignee": "bhain sannaí __assignee__ de chárta __card__ i liosta __list__ i lána snámha __swimlane__ ar chlár __board__",
   "accept": "Glac",
   "activity-changedTitle": "d'athraigh an teideal go %s de %s",
   "act-deleteCard": "scrios cárta __card__ ó liosta __list__ i lána snámha __swimlane__ ar chlár __board__",

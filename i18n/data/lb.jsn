@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "huet __assignee__ der Kaart __card__ op der Lëscht __list__ in Swimlane __swimlane__ in Board __board__ zougewisen",
+  "act-unjoinAssignee": "huet Zoustännegen __assignee__ vun der Kaart __card__ op der Lëscht __list__ in Swimlane __swimlane__ in Board __board__ ewechgeholl",
   "accept": "Akzeptéieren",
   "activity-changedTitle": "huet Titel zu %sgeännert op %s",
   "act-deleteCard": "huet Kaart __card__ op den Lëscht __list__ in Swimlane __swimlane__ in Board __board__ geläscht",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "shònraich e __assignee__ do chairt __card__ san liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",
+  "act-unjoinAssignee": "thug e an neach-sònrachaidh __assignee__ far cairt __card__ san liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",
   "accept": "Gabh ris",
   "activity-changedTitle": "dh'atharraich an tiotal gu %s de %s",
   "act-deleteCard": "sguab e às cairt __card__ bhon liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",

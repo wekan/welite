@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ тактасындагы __swimlane__ жолунун __list__ тизмесиндеги __card__ карточкасына __assignee__ аткаруучусун дайындады",
+  "act-unjoinAssignee": "__board__ тактасындагы __swimlane__ жолунун __list__ тизмесиндеги __card__ карточкасынан __assignee__ аткаруучусун алып салды",
   "accept": "Кабыл алуу",
   "activity-changedTitle": "%s ичиндеги аталышты %s кылып өзгөрттү",
   "act-deleteCard": "__board__ тактасындагы __swimlane__ жолунун __list__ тизмесинен __card__ карточкасын өчүрдү",

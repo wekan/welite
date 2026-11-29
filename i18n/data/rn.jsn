@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "yahaye __assignee__ igikorwa ku karata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",
+  "act-unjoinAssignee": "yakuye uwahawe igikorwa __assignee__ ku karata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",
   "accept": "Emera",
   "activity-changedTitle": "yahinduye umutwe uba %s wa %s",
   "act-deleteCard": "yafuse ikarata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",

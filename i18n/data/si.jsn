@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ පුවරුවේ __swimlane__ පිහිනුම් මංතීරුවේ __list__ ලැයිස්තුවේ __card__ කාඩ්පතට __assignee__ පැවරීය",
+  "act-unjoinAssignee": "__board__ පුවරුවේ __swimlane__ පිහිනුම් මංතීරුවේ __list__ ලැයිස්තුවේ __card__ කාඩ්පතෙන් පවරන ලද __assignee__ ඉවත් කළේය",
   "accept": "පිළිගන්න",
   "activity-changedTitle": "%s හි මාතෘකාව %s ලෙස වෙනස් කළේය",
   "act-deleteCard": "__board__ පුවරුවේ __swimlane__ පිහිනුම් මංතීරුවේ __list__ ලැයිස්තුවෙන් __card__ කාඩ්පත මකා දැමීය",

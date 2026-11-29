@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "neilltuo __assignee__ i gerdyn __card__ ar y rhestr __list__ yn swimlane __swimlane__ ar fwrdd __board__",
+  "act-unjoinAssignee": "tynnu'r aseinai __assignee__ o gerdyn __card__ ar y rhestr __list__ yn swimlane __swimlane__ ar fwrdd __board__",
   "accept": "Derbyn",
   "activity-changedTitle": "wedi newid teitl i %s o %s",
   "act-deleteCard": "wedi dileu cerdyn __card__ o'r rhestr __list__ yn lôn nofio __swimlane__ ar fwrdd __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "gin-assign hi __assignee__ ha card __card__ ha lista __list__ ha swimlane __swimlane__ ha board __board__",
+  "act-unjoinAssignee": "gintangtang an gin-assignan __assignee__ tikang ha card __card__ ha lista __list__ ha swimlane __swimlane__ ha board __board__",
   "accept": "Dawaton",
   "activity-changedTitle": "ginliwat an titulo ngadto ha %s han %s",
   "act-deleteCard": "ginpara an card __card__ tikang ha lista __list__ ha swimlane __swimlane__ ha board __board__",

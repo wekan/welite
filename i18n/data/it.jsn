@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "assegnato __assignee__ alla scheda __card__ della lista __list__ della swimlane __swimlane__ della bacheca __board__",
+  "act-unjoinAssignee": "rimosso assegnatario __assignee__ dalla scheda __card__ della lista __list__ della swimlane __swimlane__ della bacheca __board__",
   "accept": "Accetta",
   "activity-changedTitle": "titolo modificato in %s di %s",
   "act-deleteCard": "scheda __card__ eliminata dalla lista __list__ nella swimlane __swimlane__ nella bacheca __board__",

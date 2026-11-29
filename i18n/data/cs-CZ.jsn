@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "přiřadil(a) __assignee__ ke kartě __card__ ve sloupci __list__ ve swimlane __swimlane__ na tablu __board__",
+  "act-unjoinAssignee": "odebral(a) řešitele __assignee__ z karty __card__ ve sloupci __list__ ve swimlane __swimlane__ na tablu __board__",
   "accept": "Přijmout",
   "activity-changedTitle": "změnil(a) název na %s karty %s",
   "act-deleteCard": "smazal(a) kartu __card__ ze seznamu __list__ v dráze __swimlane__ na tablu __board__",

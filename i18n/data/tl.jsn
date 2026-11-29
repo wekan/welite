@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "itinalaga si __assignee__ sa kard __card__ sa listahan __list__ sa daan __swimlane__ sa pisara __board__",
+  "act-unjoinAssignee": "inalis ang itinalagang __assignee__ mula sa kard __card__ sa listahan __list__ sa daan __swimlane__ sa pisara __board__",
   "accept": "Tanggapin",
   "activity-changedTitle": "binago pamagat sa %s of %s",
   "act-deleteCard": "tinanggal kard __card__ mula sa listahan __list__ sa daan __swimlane__ sa pisara __board__",

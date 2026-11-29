@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "yan __assignee__ si kaadi __card__ ni atokọ __list__ ni swimlane __swimlane__ ni igbimọ __board__",
+  "act-unjoinAssignee": "yọ ẹni ti a yàn __assignee__ kuro ni kaadi __card__ ni atokọ __list__ ni swimlane __swimlane__ ni igbimọ __board__",
   "accept": "Gba",
   "activity-changedTitle": "yi akọle pada si %s ti %s",
   "act-deleteCard": "paarẹ kaadi __card__ kuro ninu atokọ __list__ ni swimlane __swimlane__ ni igbimọ __board__",

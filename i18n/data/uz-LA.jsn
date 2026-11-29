@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ taxtasidagi __swimlane__ yoʻlagidagi __list__ roʻyxatidagi __card__ kartasiga __assignee__ tayinlandi",
+  "act-unjoinAssignee": "__board__ taxtasidagi __swimlane__ yoʻlagidagi __list__ roʻyxatidagi __card__ kartasidan ijrochi __assignee__ olib tashlandi",
   "accept": "Qabul qiling",
   "activity-changedTitle": "sarlavha %s ga oʻzgartirildi (%s)",
   "act-deleteCard": "__card__ kartasi __list__ roʻyxatidan __swimlane__ suzish yoʻlida __board__ taxtasida oʻchirildi",

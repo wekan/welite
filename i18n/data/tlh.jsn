@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ raSDaq __swimlane__ HeDaq __list__ tetlhDaq __card__ 'echletHomvaD __assignee__ wIvlu'pu'",
+  "act-unjoinAssignee": "__board__ raSDaq __swimlane__ HeDaq __list__ tetlhDaq __card__ 'echletHomvo' wIvlu'bogh __assignee__ teqlu'pu'",
   "accept": "laj",
   "activity-changedTitle": "%s pong choHlu'pu' %s",
   "act-deleteCard": "nav __card__ Qaw'lu'pu'; tetlh __list__, He __swimlane__, raS __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "hozzárendelte a(z) __assignee__ felelőst a(z) __card__ kártyához a(z) __list__ listán a(z) __swimlane__ úszósávon a(z) __board__ táblán",
+  "act-unjoinAssignee": "eltávolította a(z) __assignee__ felelőst a(z) __card__ kártyáról a(z) __list__ listán a(z) __swimlane__ úszósávon a(z) __board__ táblán",
   "accept": "Elfogad",
   "activity-changedTitle": "a címet erre változtatta: %s ennél: %s",
   "act-deleteCard": "törölte a(z) __card__ kártyát a(z) __list__ listáról a(z) __swimlane__ úszósávon a(z) __board__ táblán",

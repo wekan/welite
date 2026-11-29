@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "at assignadu __assignee__ a sa carta __card__ in sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",
+  "act-unjoinAssignee": "at bogadu s'assignadu __assignee__ dae sa carta __card__ in sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",
   "accept": "Atzeta",
   "activity-changedTitle": "at cambiadu su tìtulu in %s de %s",
   "act-deleteCard": "at cantzelladu sa carta __card__ dae sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",

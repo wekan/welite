@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ی بۆ کارتی __card__ دیاری کرد لە لیستی __list__ لە ڕێڕەوی __swimlane__ لە تەختەی __board__",
+  "act-unjoinAssignee": "بەرپرسی __assignee__ی لە کارتی __card__ لابرد لە لیستی __list__ لە ڕێڕەوی __swimlane__ لە تەختەی __board__",
   "accept": "پەسەندکردن",
   "activity-changedTitle": "ناونیشانی %sی گۆڕی بۆ %s",
   "act-deleteCard": "کارتی __card__ی لە لیستی __list__ لە ڕێڕەوی __swimlane__ لە تەختەی __board__ سڕییەوە",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ تخته‌سیدگی __swimlane__ ایش یۉلگیدگی __list__ رۉیختیدگی __card__ کارتسیگه __assignee__ نی تاینله‌دی",
+  "act-unjoinAssignee": "__board__ تخته‌سیدگی __swimlane__ ایش یۉلگیدگی __list__ رۉیختیدگی __card__ کارتسیدن __assignee__ ایجراچینی آلیب تشله‌دی",
   "accept": "قبول قیلیش",
   "activity-changedTitle": "عنوان %s گه اۉزگرتیریلدی — %s",
   "act-deleteCard": "__card__ کارتی __list__ رۉیختیدن، __swimlane__ سوزیش یۉلیده، __board__ تخته‌سیده اۉچیریلدی",

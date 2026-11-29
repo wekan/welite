@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "བྱང་གཞི་ __board__ གི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་ཡིག་ __list__ ནང་གི་ཤོག་བྱང་ __card__ ལུ་ __assignee__ འགན་འཁུར་བཀལ་ཡོད།",
+  "act-unjoinAssignee": "བྱང་གཞི་ __board__ གི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་ཡིག་ __list__ ནང་གི་ཤོག་བྱང་ __card__ ལས་འགན་འཁུར་པ་ __assignee__ བཏོན་ཡོད།",
   "accept": "ངོས་ལེན།",
   "activity-changedTitle": "%s གི་མགོ་མིང་ %s ལུ་བསྒྱུར་ཡོད།",
   "act-deleteCard": "བྱང་གཞི་ __board__ གི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་ཡིག་ __list__ ལས་ཤོག་བྱང་ __card__ བཏོན་ཡོད།",

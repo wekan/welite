@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ tagtadaky __swimlane__ ýodadaky __list__ sanawdaky __card__ kartoçkasyna __assignee__ belledi",
+  "act-unjoinAssignee": "__board__ tagtadaky __swimlane__ ýodadaky __list__ sanawdaky __card__ kartoçkasyndan jogapkär __assignee__ aýyrdy",
   "accept": "Kabul et",
   "activity-changedTitle": "%s adyny üýtgetdi: %s",
   "act-deleteCard": "__board__ tagtasyndaky __swimlane__ ýüzmegindäki __list__ sanawyndan __card__ kartoçkasyny öçürdi",

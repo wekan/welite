@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ дуоскаҕа, __swimlane__ суолга, __list__ испииһэккэ, __card__ карточкаҕа __assignee__ эппиэттиири анаата",
+  "act-unjoinAssignee": "__board__ дуоскаҕа, __swimlane__ суолга, __list__ испииһэккэ, __card__ карточкаттан __assignee__ эппиэттиири сотто",
   "accept": "Ылын",
   "activity-changedTitle": "%s маннык ааттанна: %s",
   "act-deleteCard": "__board__ дуоскаҕа, __swimlane__ суолга, __list__ испииһэктэн __card__ карточканы сотто",

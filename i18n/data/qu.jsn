@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ nisqata __card__ kartaman churasqa, __list__ sutisuyupi, __swimlane__ ñanpi, __board__ pirqapi",
+  "act-unjoinAssignee": "__assignee__ ruranapaq churasqata __card__ kartamanta qichusqa, __list__ sutisuyupi, __swimlane__ ñanpi, __board__ pirqapi",
   "accept": "Chaskiy",
   "activity-changedTitle": "%s sutita %s kaqman tikrarqa",
   "act-deleteCard": "Qullusqa Tarjeta __card__ manta Sinri __list__ atta swimlaneta __swimlane__ atta Pirqa __board__",

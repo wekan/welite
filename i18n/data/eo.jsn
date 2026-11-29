@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "atribuis __assignee__ al karto __card__ en listo __list__ en naĝlinio __swimlane__ en tabulo __board__",
+  "act-unjoinAssignee": "forigis atribuiton __assignee__ el karto __card__ en listo __list__ en naĝlinio __swimlane__ en tabulo __board__",
   "accept": "Akcepti",
   "activity-changedTitle": "ŝanĝis titolon al %s de %s",
   "act-deleteCard": "forigis karton __card__ el listo __list__ ĉe naĝlinio __swimlane__ ĉe tabulo __board__",

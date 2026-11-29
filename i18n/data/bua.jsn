@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ самбарай __swimlane__ зурбаһанай __list__ жагсаал дахь __card__ карточкада __assignee__ хариуцагшые томилоо",
+  "act-unjoinAssignee": "__board__ самбарай __swimlane__ зурбаһанай __list__ жагсаал дахь __card__ карточкаһаа __assignee__ хариуцагшые абаа",
   "accept": "Зүбшөөхэ",
   "activity-changedTitle": "%s-ай гаршагые %s болгожо һэлгээ",
   "act-deleteCard": "__board__ самбарта __swimlane__ зурбаһанай __list__ жагсаалһаа __card__ карточка усадхаа",

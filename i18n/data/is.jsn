@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "úthlutaði __assignee__ á spjald __card__ í lista __list__ á sundbraut __swimlane__ á töflu __board__",
+  "act-unjoinAssignee": "fjarlægði ábyrgðaraðila __assignee__ af spjaldi __card__ í lista __list__ á sundbraut __swimlane__ á töflu __board__",
   "accept": "Samþykkja",
   "activity-changedTitle": "breytti heiti í %s á %s",
   "act-deleteCard": "eyddi spjaldi __card__ úr lista __list__ á sundbraut __swimlane__ á töflu __board__",

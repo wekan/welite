@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "tildelte __assignee__ til kort __card__ i liste __list__ i svømmebane __swimlane__ på tavle __board__",
+  "act-unjoinAssignee": "fjernet tildelt __assignee__ fra kort __card__ i liste __list__ i svømmebane __swimlane__ på tavle __board__",
   "accept": "Godkjenn",
   "activity-changedTitle": "endret tittelen til %s for %s",
   "act-deleteCard": "slettet kortet __card__ fra listen __list__ i svømmebanen __swimlane__ på tavlen __board__",

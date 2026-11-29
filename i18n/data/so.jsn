@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "wuxuu __assignee__ u xilsaaray kaarka __card__ ee liiska __list__ ee waddada __swimlane__ ee sabuuradda __board__",
+  "act-unjoinAssignee": "wuxuu qofka loo xilsaaray __assignee__ ka saaray kaarka __card__ ee liiska __list__ ee waddada __swimlane__ ee sabuuradda __board__",
   "accept": "Aqbal",
   "activity-changedTitle": "wuxuu cinwaanka u beddelay %s ee %s",
   "act-deleteCard": "wuxuu kaarka __card__ ka tirtiray liiska __list__ ee waddada __swimlane__ ee sabuuradda __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "tillutaði __assignee__ kortið __card__ á listanum __list__ á beininum __swimlane__ á talvuni __board__",
+  "act-unjoinAssignee": "tók ábyrgdarpersónina __assignee__ av kortinum __card__ á listanum __list__ á beininum __swimlane__ á talvuni __board__",
   "accept": "Góðtak",
   "activity-changedTitle": "broytti heitið til %s hjá %s",
   "act-deleteCard": "strikaði kortið __card__ av listanum __list__ á beininum __swimlane__ á talvuni __board__",

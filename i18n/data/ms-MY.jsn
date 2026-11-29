@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "menugaskan __assignee__ ke kad __card__ di senarai __list__ di swimlane __swimlane__ di papan __board__",
+  "act-unjoinAssignee": "membuang penerima tugas __assignee__ daripada kad __card__ di senarai __list__ di swimlane __swimlane__ di papan __board__",
   "accept": "Terima",
   "activity-changedTitle": "menukar tajuk kepada %s bagi %s",
   "act-deleteCard": "memadam kad __card__ daripada senarai __list__ di swimlane __swimlane__ di papan __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ কাৰ্ড __card__ ত __assignee__ ক দায়িত্ব দিলে",
+  "act-unjoinAssignee": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ কাৰ্ড __card__ ৰ পৰা দায়িত্বপ্ৰাপ্ত __assignee__ ক আঁতৰালে",
   "accept": "গ্ৰহণ কৰক",
   "activity-changedTitle": "%s ৰ শিৰোনাম %s লৈ সলনি কৰিলে",
   "act-deleteCard": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ পৰা কাৰ্ড __card__ মচিলে",

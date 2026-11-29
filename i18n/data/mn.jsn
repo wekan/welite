@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ самбарын __swimlane__ усан замын __list__ жагсаалтын __card__ картанд __assignee__-г хариуцагчаар томилов",
+  "act-unjoinAssignee": "__board__ самбарын __swimlane__ усан замын __list__ жагсаалтын __card__ картаас __assignee__ хариуцагчийг хасав",
   "accept": "Зөвшөөрөх",
   "activity-changedTitle": "%s болгож %s картын гарчгийг өөрчлөв",
   "act-deleteCard": "__card__ картыг __board__ самбарын __swimlane__ усан замын __list__ жагсаалтаас устгав",

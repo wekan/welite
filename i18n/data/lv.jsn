@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "piešķīra __assignee__ kartiņai __card__ sarakstā __list__ joslā __swimlane__ dēlī __board__",
+  "act-unjoinAssignee": "noņēma atbildīgo __assignee__ no kartiņas __card__ sarakstā __list__ joslā __swimlane__ dēlī __board__",
   "accept": "Piekrist",
   "activity-changedTitle": "nomainīja nosaukumu uz %s objektam %s",
   "act-deleteCard": "dzēsa kartiņu __card__ no saraksta __list__ joslā __swimlane__ dēlī __board__",

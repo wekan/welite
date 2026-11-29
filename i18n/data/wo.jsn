@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "jox na __assignee__ karta __card__ ci limu __list__ ci yoon __swimlane__ ci tablo __board__",
+  "act-unjoinAssignee": "génne na ki ñu jox __assignee__ ci karta __card__ ci limu __list__ ci yoon __swimlane__ ci tablo __board__",
   "accept": "Nangu",
   "activity-changedTitle": "soppi na tur bi ci %s ci %s",
   "act-deleteCard": "far na kart __card__ ci liis __list__ ci kanal __swimlane__ ci tablo __board__",

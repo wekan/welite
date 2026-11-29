@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show the assigned user in the notification tray when REST adds or removes
+  a card member or assignee. The shared Chromium test checks notification
+  delivery and repeated requests in both apps.
 - Notify watchers when a card label is added or removed through HTML5.
   The tray names the label. The label change, activity and notifications
   commit together. Chromium verifies the workflow in both apps.

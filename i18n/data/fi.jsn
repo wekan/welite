@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "lisätty vastuuhenkilö __assignee__ kortille __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",
+  "act-unjoinAssignee": "poistettu vastuuhenkilö __assignee__ kortilta __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",
   "accept": "Hyväksy",
   "activity-changedTitle": "muokkasi otsikoksi %s / %s",
   "act-deleteCard": "poistettu kortti __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",

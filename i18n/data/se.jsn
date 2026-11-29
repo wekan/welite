@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "attii __assignee__:i ovddasvástádusa goartii __card__, listtus __list__, bálgás __swimlane__, távvalis __board__",
+  "act-unjoinAssignee": "válddii eret ovddasvástideaddji __assignee__ goartas __card__, listtus __list__, bálgás __swimlane__, távvalis __board__",
   "accept": "Dohkket",
   "activity-changedTitle": "rievdadii %s namahusa dán láhkai: %s",
   "act-deleteCard": "sihkui goartta __card__ listtus __list__, bálgás __swimlane__, távvalis __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ __assignee__ سُپرٕد کوٗر",
+  "act-unjoinAssignee": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ منٛزٕ ذمہ وار __assignee__ کڈ",
   "accept": "قبول کریو",
   "activity-changedTitle": "%s ہُند عنوان %s کُن بدلٲو",
   "act-deleteCard": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ مٹٲو",

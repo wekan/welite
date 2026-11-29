@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "assenja lil __assignee__ għall-karta __card__ fil-lista __list__ fil-korsija __swimlane__ fil-bord __board__",
+  "act-unjoinAssignee": "neħħa l-assenjat __assignee__ mill-karta __card__ fil-lista __list__ fil-korsija __swimlane__ fil-bord __board__",
   "accept": "Aċċetta",
   "activity-changedTitle": "biddel titlu għal %s ta’ %s",
   "act-deleteCard": "ħassar il-karta __card__ mil-lista __list__ fil-korsija __swimlane__ fil-bord __board__",

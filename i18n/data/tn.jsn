@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "abetse __assignee__ karata __card__ mo lenaaneng __list__ mo tseleng __swimlane__ mo botong __board__",
+  "act-unjoinAssignee": "tlositse moabelwa __assignee__ mo karateng __card__ mo lenaaneng __list__ mo tseleng __swimlane__ mo botong __board__",
   "accept": "Amogela",
   "activity-changedTitle": "fetotse setlhogo go %s sa %s",
   "act-deleteCard": "phumotse karata __card__ mo lenaaneng __list__ mo tseleng __swimlane__ mo botong __board__",

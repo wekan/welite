@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ ᐱᓕᕆᐊᖅᑖᖅᑕᐅᔪᖅ ᐊᓪᓚᖅᓯᒪᔪᖅ __card__-ᒥ ᑎᑎᖅᑲᓕᐊᖅ __list__-ᒥ ᐊᖅᑯᑎ __swimlane__-ᒥ ᐊᓪᓚᕕᒃ __board__-ᒥ",
+  "act-unjoinAssignee": "ᐱᓕᕆᔨ __assignee__ ᐲᖅᑕᐅᔪᖅ ᐊᓪᓚᖅᓯᒪᔪᖅ __card__-ᒥᑦ ᑎᑎᖅᑲᓕᐊᖅ __list__-ᒥ ᐊᖅᑯᑎ __swimlane__-ᒥ ᐊᓪᓚᕕᒃ __board__-ᒥ",
   "accept": "ᐊᖏᖅᐸᕋ",
   "activity-changedTitle": "ᑕᐃᒎᓯᖓ %s-ᒧᑦ ᐊᓯᔾᔨᖅᑕᐅᔪᖅ %s-ᒥ",
   "act-deleteCard": "ᐊᓪᓚᖅᓯᒪᔪᖅ __card__ ᐲᖅᑕᐅᔪᖅ ᑎᑎᖅᑲᓕᐊᖅ __list__-ᒥ ᐊᖅᑯᑎ __swimlane__-ᒥ ᐊᓪᓚᕕᒃ __board__-ᒥ",

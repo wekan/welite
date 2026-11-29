@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ ને કાર્ડ __card__ સોંપ્યું, યાદી __list__, સ્વિમલેન __swimlane__, બોર્ડ __board__",
+  "act-unjoinAssignee": "સોંપાયેલ __assignee__ ને કાર્ડ __card__ માંથી દૂર કર્યા, યાદી __list__, સ્વિમલેન __swimlane__, બોર્ડ __board__",
   "accept": "સ્વીકારો",
   "activity-changedTitle": "%s નું શીર્ષક %s માં બદલ્યું",
   "act-deleteCard": "board __board__ પરના swimlane __swimlane__ પરની list __list__ માંથી card __card__ કાઢી નાખ્યું",

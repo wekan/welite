@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "أسند __assignee__ إلى البطاقة __card__ في القائمة __list__ في المسار __swimlane__ على اللوحة __board__",
+  "act-unjoinAssignee": "أزال المكلَّف __assignee__ من البطاقة __card__ في القائمة __list__ في المسار __swimlane__ على اللوحة __board__",
   "accept": "قبول",
   "activity-changedTitle": "غيّر العنوان إلى %s الخاص بـ %s",
   "act-deleteCard": "حذف البطاقة __card__ من القائمة __list__ في المسار __swimlane__ في اللوحة __board__",

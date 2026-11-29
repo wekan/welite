@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ ናብ ካርድ __card__ ኣብ ዝርዝር __list__ ኣብ መስመር __swimlane__ ኣብ ሰሌዳ __board__ መዲቡ",
+  "act-unjoinAssignee": "ዝተመደበ __assignee__ ካብ ካርድ __card__ ኣብ ዝርዝር __list__ ኣብ መስመር __swimlane__ ኣብ ሰሌዳ __board__ ኣውጺኡ",
   "accept": "ተቐበል",
   "activity-changedTitle": "ኣርእስቲ %s ናይ %s ቀይሩ",
   "act-deleteCard": "ካርድ __card__ ካብ ዝርዝር __list__ ኣብ መስመር __swimlane__ ኣብ ሰሌዳ __board__ ሰሪዙ",

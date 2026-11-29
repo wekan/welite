@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "kenyere __assignee__ kaadị __card__ na listi __list__ na ụzọ __swimlane__ na bọọdụ __board__",
+  "act-unjoinAssignee": "wepụrụ onye e kenyere __assignee__ na kaadị __card__ na listi __list__ na ụzọ __swimlane__ na bọọdụ __board__",
   "accept": "Kwere",
   "activity-changedTitle": "gbanwere aha ka ọ bụrụ %s nke %s",
   "act-deleteCard": "hichapụrụ kaadị __card__ site na ndepụta __list__ na ụgbọ mmiri __swimlane__ na bọọdụ __board__",

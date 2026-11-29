@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "بورڊ __board__ جي سوئم لين __swimlane__ ۾ فهرست __list__ جي ڪارڊ __card__ تي __assignee__ کي ذميوار مقرر ڪيو",
+  "act-unjoinAssignee": "بورڊ __board__ جي سوئم لين __swimlane__ ۾ فهرست __list__ جي ڪارڊ __card__ تان ذميوار __assignee__ کي هٽايو",
   "accept": "قبول ڪريو",
   "activity-changedTitle": "%s جو عنوان %s ۾ تبديل ڪيو",
   "act-deleteCard": "بورڊ __board__ جي سوئم لين __swimlane__ ۾ فهرست __list__ مان ڪارڊ __card__ ڊاهي ڇڏيو",

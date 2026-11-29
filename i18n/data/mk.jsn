@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "го задолжи __assignee__ за картата __card__ во списокот __list__ во лентата __swimlane__ на таблата __board__",
+  "act-unjoinAssignee": "го отстрани задолженото лице __assignee__ од картата __card__ во списокот __list__ во лентата __swimlane__ на таблата __board__",
   "accept": "Прифати",
   "activity-changedTitle": "го промени насловот во %s на %s",
   "act-deleteCard": "ја избриша картичката __card__ од листата __list__ во лентата __swimlane__ на таблата __board__",

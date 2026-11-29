@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ बोर्ड के __swimlane__ स्विमलेन में __list__ सूची के __card__ कार्ड पर __assignee__ के जिम्मा दिहल गइल",
+  "act-unjoinAssignee": "__board__ बोर्ड के __swimlane__ स्विमलेन में __list__ सूची के __card__ कार्ड से जिम्मेदार __assignee__ हटावल गइल",
   "accept": "स्वीकार करीं",
   "activity-changedTitle": "%s के शीर्षक बदल के %s कइल गइल",
   "act-deleteCard": "__board__ बोर्ड के __swimlane__ स्विमलेन में __list__ सूची से __card__ कार्ड मेटवल गइल",

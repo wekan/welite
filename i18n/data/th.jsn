@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "มอบหมาย __assignee__ ให้การ์ด __card__ ในรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",
+  "act-unjoinAssignee": "นำผู้รับมอบหมาย __assignee__ ออกจากการ์ด __card__ ในรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",
   "accept": "ยอมรับ",
   "activity-changedTitle": "เปลี่ยนชื่อเป็น %s ของ %s",
   "act-deleteCard": "ลบการ์ด __card__ ออกจากรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",

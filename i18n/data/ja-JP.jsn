@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ を ボード __board__, スイムレーン __swimlane__, リスト __list__, カード __card__ の担当者に割り当てました",
+  "act-unjoinAssignee": "担当者 __assignee__ を ボード __board__, スイムレーン __swimlane__, リスト __list__, カード __card__ から外しました",
   "accept": "受け入れ",
   "activity-changedTitle": "%s のタイトルを %s に変更しました",
   "act-deleteCard": "ボード __board__ のスイムレーン __swimlane__ のリスト __list__ からカード __card__ を削除しました",

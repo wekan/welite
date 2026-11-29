@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ sigira karata __card__ kan lisiti __list__ kɔnɔ, swimlane __swimlane__ la, tabali __board__ kan",
+  "act-unjoinAssignee": "baarakɛla __assignee__ bɔra karata __card__ la lisiti __list__ kɔnɔ, swimlane __swimlane__ la, tabali __board__ kan",
   "accept": "Sɔn",
   "activity-changedTitle": "tɔgɔ yɛlɛmana ka kɛ %s ye %s la",
   "act-deleteCard": "karata __card__ bɔra lisiti __list__ kɔnɔ, swimlane __swimlane__ la, tabali __board__ kan",

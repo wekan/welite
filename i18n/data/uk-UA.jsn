@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "призначено __assignee__ до картки __card__ у списку __list__ на доріжці __swimlane__ дошки __board__",
+  "act-unjoinAssignee": "видалено виконавця __assignee__ з картки __card__ у списку __list__ на доріжці __swimlane__ дошки __board__",
   "accept": "Прийняти",
   "activity-changedTitle": "змінено назву на %s у %s",
   "act-deleteCard": "видалено картку __card__ зі списку __list__ на доріжці __swimlane__ дошки __board__",

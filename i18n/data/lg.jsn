@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "yawadde __assignee__ omulimu ku kaadi __card__ ku lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",
+  "act-unjoinAssignee": "yaggyewo aweereddwa omulimu __assignee__ okuva ku kaadi __card__ ku lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",
   "accept": "Kkiriza",
   "activity-changedTitle": "kyusizza mutwe eri %s lya %s",
   "act-deleteCard": "yasangudde kaadi __card__ okuva lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",

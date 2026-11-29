@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ esleitu du __card__ txartelera, __list__ zerrendan, __swimlane__ errailean, __board__ arbelean",
+  "act-unjoinAssignee": "__assignee__ arduraduna kendu du __card__ txarteletik, __list__ zerrendan, __swimlane__ errailean, __board__ arbelean",
   "accept": "Ados",
   "activity-changedTitle": "izenburua %s(e)ra aldatu du, honena: %s",
   "act-deleteCard": "__card__ txartela ezabatu du, __list__ zerrendatik, __swimlane__ errailean, __board__ arbelean",

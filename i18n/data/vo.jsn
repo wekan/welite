@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "elegivon kadi __card__ al __assignee__ in lised __list__ in dil horitätik __swimlane__ su tab __board__",
+  "act-unjoinAssignee": "emoükon dunani __assignee__ de kad __card__ in lised __list__ in dil horitätik __swimlane__ su tab __board__",
   "accept": "Lasumön",
   "activity-changedTitle": "evotükon tiädi al %s ela %s",
   "act-deleteCard": "eradon kadi __card__ de lised __list__ in dil horitätik __swimlane__ su tab __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "hat __assignee__ der Karte __card__ auf der Liste __list__ in Swimlane __swimlane__ in Board __board__ zugewiesen",
+  "act-unjoinAssignee": "hat Zuständige(n) __assignee__ von Karte __card__ auf der Liste __list__ in Swimlane __swimlane__ in Board __board__ entfernt",
   "accept": "Akzeptieren",
   "activity-changedTitle": "hat Titel zu %sgeändert auf %s",
   "act-deleteCard": "hat Karte __card__ auf der Liste __list__ in Swimlane __swimlane__ in Board __board__ gelöscht",

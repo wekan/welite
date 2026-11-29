@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ha incumbensà __assignee__ cun la carta __card__ en la glista __list__ en la swimlane __swimlane__ en la tabella __board__",
+  "act-unjoinAssignee": "ha allontanà la persuna incumbensada __assignee__ da la carta __card__ en la glista __list__ en la swimlane __swimlane__ en la tabella __board__",
   "accept": "Acceptar",
   "activity-changedTitle": "ha midà il titel en %s da %s",
   "act-deleteCard": "ha stizzà la carta __card__ da la glista __list__ en la swimlane __swimlane__ en la tabella __board__",

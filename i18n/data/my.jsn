@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ဘုတ် __board__ ရှိ ရေကူးလမ်း __swimlane__ ၏ စာရင်း __list__ မှ ကတ် __card__ သို့ __assignee__ ကို တာဝန်ပေးခဲ့သည်",
+  "act-unjoinAssignee": "ဘုတ် __board__ ရှိ ရေကူးလမ်း __swimlane__ ၏ စာရင်း __list__ မှ ကတ် __card__ ထဲက တာဝန်ခံ __assignee__ ကို ဖယ်ရှားခဲ့သည်",
   "accept": "လက်ခံရန်",
   "activity-changedTitle": "ခေါင်းစဉ်ကို %s ၏ %s သို့ ပြောင်းခဲ့သည်",
   "act-deleteCard": "ဘုတ် __board__ ရှိ ရေကူးလမ်း __swimlane__ ၏ စာရင်း __list__ မှ ကတ် __card__ ကို ဖျက်ခဲ့သည်",

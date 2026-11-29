@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "je __assignee__ karće __card__ w lisćinje __list__ na dróze __swimlane__ na tafli __board__ přirjadował/a",
+  "act-unjoinAssignee": "je zamołwiteho __assignee__ z karty __card__ w lisćinje __list__ na dróze __swimlane__ na tafli __board__ wotstronił/a",
   "accept": "Přiwzać",
   "activity-changedTitle": "je titul karty %s na %s změnił/a",
   "act-deleteCard": "je kartu __card__ z lisćiny __list__ na dróze __swimlane__ na tafli __board__ zhašał/a",

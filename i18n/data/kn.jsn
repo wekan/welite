@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "ಫಲಕ __board__ ನ ಪಥ __swimlane__ ನ ಪಟ್ಟಿ __list__ ಯ ಕಾರ್ಡ್ __card__ ಗೆ __assignee__ ಅವರನ್ನು ನಿಯೋಜಿಸಿದರು",
+  "act-unjoinAssignee": "ಫಲಕ __board__ ನ ಪಥ __swimlane__ ನ ಪಟ್ಟಿ __list__ ಯ ಕಾರ್ಡ್ __card__ ಇಂದ ನಿಯೋಜಿತ __assignee__ ಅವರನ್ನು ತೆಗೆದುಹಾಕಿದರು",
   "accept": "ಸ್ವೀಕರಿಸಿ",
   "activity-changedTitle": "%s ನ ಶೀರ್ಷಿಕೆಯನ್ನು %s ಗೆ ಬದಲಾಯಿಸಿದರು",
   "act-deleteCard": "ಫಲಕ __board__ ನ ಪಥ __swimlane__ ನ ಪಟ್ಟಿ __list__ ಯಿಂದ ಕಾರ್ಡ್ __card__ ಅನ್ನು ಅಳಿಸಿದರು",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "à assegnà __assignee__ ala ciarta __card__ tla lista __list__ tla swimlane __swimlane__ tla tofl __board__",
+  "act-unjoinAssignee": "à tëut demez l respunsabl __assignee__ dala ciarta __card__ tla lista __list__ tla swimlane __swimlane__ tla tofl __board__",
   "accept": "Azeté",
   "activity-changedTitle": "à mudà l titul a %s de %s",
   "act-deleteCard": "à scancelà la ciarta __card__ dala lista __list__ tla swimlane __swimlane__ tla tofl __board__",

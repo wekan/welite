@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__board__ ബോർഡിലെ __swimlane__ സ്വിംലെയിനിലെ __list__ പട്ടികയിലെ __card__ കാർഡിലേക്ക് __assignee__ നെ ചുമതലപ്പെടുത്തി",
+  "act-unjoinAssignee": "__board__ ബോർഡിലെ __swimlane__ സ്വിംലെയിനിലെ __list__ പട്ടികയിലെ __card__ കാർഡിൽ നിന്ന് ചുമതലപ്പെട്ടയാൾ __assignee__ നെ നീക്കി",
   "accept": "സ്വീകരിക്കുക",
   "activity-changedTitle": "ശീർഷകം %s എന്നതിൽ നിന്ന് %s ആയി മാറ്റി",
   "act-deleteCard": "__board__ ബോർഡിലെ __swimlane__ സ്വിംലെയിനിലെ __list__ പട്ടികയിൽ നിന്ന് __card__ കാർഡ് ഇല്ലാതാക്കി",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "appoyntys __assignee__ dhe garten __card__ orth rol __list__ orth hyns __swimlane__ orth estyllen __board__",
+  "act-unjoinAssignee": "dileys omgemerer __assignee__ dhyworth karten __card__ orth rol __list__ orth hyns __swimlane__ orth estyllen __board__",
   "accept": "Degemer",
   "activity-changedTitle": "chanjys an titel dhe %s a %s",
   "act-deleteCard": "dileys karten __card__ dhyworth rol __list__ orth hyns __swimlane__ orth estyllen __board__",

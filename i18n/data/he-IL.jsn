@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ הוקצה לכרטיס __card__ ברשימה __list__ במסלול __swimlane__ בלוח __board__",
+  "act-unjoinAssignee": "האחראי __assignee__ הוסר מהכרטיס __card__ ברשימה __list__ במסלול __swimlane__ בלוח __board__",
   "accept": "אישור",
   "activity-changedTitle": "הכותרת השתנתה מ־%s ל־%s",
   "act-deleteCard": "הכרטיס __card__ נמחק מהרשימה __list__ במסלול __swimlane__ בלוח __board__",

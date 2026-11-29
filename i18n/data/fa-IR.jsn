@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ را به کارت __card__ در لیست __list__ در مسیر __swimlane__ در برد __board__ منتسب کرد",
+  "act-unjoinAssignee": "مسئول __assignee__ را از کارت __card__ در لیست __list__ در مسیر __swimlane__ در برد __board__ حذف کرد",
   "accept": "پذیرفتن",
   "activity-changedTitle": "عنوان را به %s از %s تغییر داد",
   "act-deleteCard": "کارت __card__ را از لیست __list__ در مسیر __swimlane__ در برد __board__ حذف کرد",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ kortsimut __card__ suliassinneqarpoq, allattorsimaffimmi __list__ aqqummi __swimlane__ ilisarnaammi __board__",
+  "act-unjoinAssignee": "akisussaasoq __assignee__ kortsimit __card__ peerpaa, allattorsimaffimmi __list__ aqqummi __swimlane__ ilisarnaammi __board__",
   "accept": "Akueri",
   "activity-changedTitle": "%s-ip qulequtaa %s-imut allanngortippaa",
   "act-deleteCard": "kortsi __card__ allattorsimaffimmit __list__ aqqummi __swimlane__ ilisarnaammi __board__ piiarpaa",

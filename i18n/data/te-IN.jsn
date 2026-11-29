@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "బోర్డు __board__ లోని స్విమ్‌లేన్ __swimlane__ లోని జాబితా __list__ లోని కార్డ్ __card__ కు __assignee__ ను కేటాయించారు",
+  "act-unjoinAssignee": "బోర్డు __board__ లోని స్విమ్‌లేన్ __swimlane__ లోని జాబితా __list__ లోని కార్డ్ __card__ నుండి కేటాయించిన వ్యక్తి __assignee__ ను తొలగించారు",
   "accept": "అంగీకరించు",
   "activity-changedTitle": "%s యొక్క శీర్షికను %sకి మార్చారు",
   "act-deleteCard": "బోర్డు __board__ వద్ద స్విమ్‌లేన్ __swimlane__ వద్ద జాబితా __list__ నుండి కార్డ్ __card__ను తొలగించారు",

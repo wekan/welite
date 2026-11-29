@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "__assignee__ kaardii __card__ irratti, tarree __list__, karaa __swimlane__ fi gabatee __board__ keessatti ramade",
+  "act-unjoinAssignee": "kan itti kenname __assignee__ kaardii __card__ irraa, tarree __list__, karaa __swimlane__ fi gabatee __board__ keessatti haqe",
   "accept": "Fudhu",
   "activity-changedTitle": "mata-duree %s kan %s jijjiire",
   "act-deleteCard": "kaardii __card__ tarree __list__ keessaa, karaa __swimlane__ irratti, gabatee __board__ irraa haqe",

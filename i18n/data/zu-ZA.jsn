@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "unikeze __assignee__ ikhadi __card__ ohlwini __list__ ku-swimlane __swimlane__ ebhodini __board__",
+  "act-unjoinAssignee": "ukhiphe owabelwe __assignee__ ekhadini __card__ ohlwini __list__ ku-swimlane __swimlane__ ebhodini __board__",
   "accept": "Yamukela",
   "activity-changedTitle": "kushintshwe isihloko saba %s ku-%s",
   "act-deleteCard": "kususwe ikhadi __card__ kusuka ohlwini __list__ ku-swimlane __swimlane__ ebhodini __board__",

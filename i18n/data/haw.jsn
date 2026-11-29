@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "hāʻawi ʻia ʻo __assignee__ i kāleka __card__ ma papa inoa __list__ ma ala ʻauʻau __swimlane__ ma papa __board__",
+  "act-unjoinAssignee": "wehe ʻia ka mea i hāʻawi ʻia __assignee__ mai kāleka __card__ ma papa inoa __list__ ma ala ʻauʻau __swimlane__ ma papa __board__",
   "accept": "ʻae",
   "activity-changedTitle": "hoʻololi ʻia inoa i %s o %s",
   "act-deleteCard": "holoi ʻia kāleka __card__ mai papa inoa __list__ ma ala ʻauʻau __swimlane__ ma papa __board__",

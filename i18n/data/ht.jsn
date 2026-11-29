@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "bay __assignee__ kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",
+  "act-unjoinAssignee": "retire responsab __assignee__ nan kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",
   "accept": "Aksepte",
   "activity-changedTitle": "chanje tit la pou %s nan %s",
   "act-deleteCard": "efase kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",

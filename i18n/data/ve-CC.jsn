@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "assegnà __assignee__ a ła scheda __card__ inte ła lista __list__ inte ła corsia __swimlane__ del quadro __board__",
+  "act-unjoinAssignee": "cavà l'assegnatario __assignee__ da ła scheda __card__ inte ła lista __list__ inte ła corsia __swimlane__ del quadro __board__",
   "accept": "Acèta",
   "activity-changedTitle": "ga canbià el tìtoło in %s de %s",
   "act-deleteCard": "scancełà ła scheda __card__ da ła lista __list__ inte ła corsia __swimlane__ inte el quadro __board__",

@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "määras __assignee__ kaardile __card__ nimekirjas __list__ ujulas __swimlane__ laual __board__",
+  "act-unjoinAssignee": "eemaldas täitja __assignee__ kaardilt __card__ nimekirjas __list__ ujulas __swimlane__ laual __board__",
   "accept": "Aktsepteeri",
   "activity-changedTitle": "muutis pealkirjaks %s objektil %s",
   "act-deleteCard": "kustutas kaardi __card__ nimekirjast __list__ ujumisrajal __swimlane__ tahvlil __board__",

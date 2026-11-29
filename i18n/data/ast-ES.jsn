@@ -1,4 +1,6 @@
 {
+  "act-joinAssignee": "asignó a __assignee__ a la tarxeta __card__ na llista __list__ del carril __swimlane__ del tableru __board__",
+  "act-unjoinAssignee": "quitó l'asignáu __assignee__ de la tarxeta __card__ na llista __list__ del carril __swimlane__ del tableru __board__",
   "accept": "Aceptar",
   "activity-changedTitle": "camudó'l títulu a %s de %s",
   "act-deleteCard": "desanició la tarxeta __card__ de la llista __list__ nel carril __swimlane__ del tableru __board__",
