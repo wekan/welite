@@ -929,11 +929,19 @@ def run(request,database,administrator,member,base):
     qoi = qoi_header + bytes((0xff, 255, 0, 0, 96)) + qoi_end
     qoi_mixed = (struct.pack('>4sIIBB', b'qoif', 6, 1, 3, 0)
                  + bytes((0xfe, 1, 2, 3, 0x7f, 0xa1, 0x88, 0xc1, 0x17)) + qoi_end)
+    def png_chunk(kind, payload):
+        return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', zlib.crc32(kind + payload))
+
+    icon_png = (b'\x89PNG\r\n\x1a\n'
+                + png_chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 6, 0, 0, 0))
+                + png_chunk(b'IDAT', zlib.compress(bytes((0, 255, 0, 0, 96))))
+                + png_chunk(b'IEND', b''))
+    icon = struct.pack('<HHHBBBBHHII', 0, 1, 1, 1, 1, 0, 0, 1, 32, len(icon_png), 22) + icon_png
     opaque_rgb_samples = (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565,
                           bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4, webp)
     exact_samples = opaque_rgb_samples + (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle,
                                           tga_gray_alpha, tga_gray_alpha_rle, tga_555a_rle,
-                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi)
+                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi, icon)
     digest = hashlib.sha256(identity.encode()).hexdigest()
     segments = [digest[i:i+8] for i in range(0, len(digest), 8)]
     stored = Path(database).parent.parent.joinpath('attachme', *segments[:-1], segments[-1] + '.bin')
@@ -974,6 +982,8 @@ def run(request,database,administrator,member,base):
             ('image/tiff', tiff[:-1], 0),
             ('image/webp', webp, webp_preview),
             ('image/webp', webp[:-1], 0),
+            ('image/vnd.microsoft.icon', icon, 1),
+            ('image/x-icon', icon[:-1], 0),
             ('image/qoi', qoi, 1),
             ('image/x-qoi', qoi_mixed, 1),
             ('image/qoi', qoi[:-1], 0),
