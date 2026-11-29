@@ -1540,14 +1540,27 @@ begin
   finally Ids.Free; FieldNames.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
+function ExportFieldValue(Data: TJSONData; Choices: TJSONArray): string;
+var Index: Integer; Choice: TJSONObject;
+begin
+  if Data.JSONType = jtBoolean then Exit(Data.AsJSON);
+  Result := Data.AsString;
+  if (Choices = nil) or (Data.JSONType <> jtString) then Exit;
+  for Index := 0 to Choices.Count - 1 do
+  begin
+    Choice := Choices.Objects[Index];
+    if Choice.Get('_id','') = Result then Exit(Choice.Get('name',''));
+  end;
+end;
+
 function ClickUpBoard(Board:TJSONObject):string;
 const Headers:array[0..31] of string=('Task ID','Task Link','Task Type','Task Custom ID','Task Name','Task Content','Status',
   'Date created','Date created Text','Due date','Due date Text','Start date','Start date Text','Parent ID','Subtask IDs',
   'Attachments','Assignees','Tags','Priority','List Name','Folder Name/Path','Space Name','Time Estimated',
   'Time Estimated Text','Checklists','Comments','Assigned Comments','Time Spent','Time Spent Text','Rolled Up Time',
   'Rolled Up Time Text','Checklist');
-var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved,Tokens:TStringList;
-  Cards,Items:TJSONArray; Card,Entry,Fields,Ids,Children:TJSONObject; Values,Value:TJSONData;
+var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Tokens:TStringList;
+  Cards,Items,Definitions:TJSONArray; Card,Entry,Fields,Ids,Children:TJSONObject; Values,Value:TJSONData;
   Rows:array of TJSONObject; Cells:TStringArray; Decimal:TFormatSettings;
   I,J,Count:Integer; Key,Name,Title:string;
 
@@ -1592,31 +1605,55 @@ var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved,T
   end;
 
   function ReadFields:TJSONObject;
-  var K:Integer; Source,Raw:TJSONData; Row:TJSONObject; Field:string;
+  var K,N,L:Integer; Source,Raw:TJSONData; Row,Definition,Settings:TJSONObject;
+    Choices:TJSONArray; Field,Text:string;
   begin
     Result:=TJSONObject.Create;
     Source:=Card.Find('customFields');
-    if Source is TJSONArray then for K:=0 to Source.Count-1 do
+    if not (Source is TJSONArray) then Exit;
+    for K:=0 to Source.Count-1 do
     begin
       Row:=TJSONArray(Source).Objects[K];
-      Field:=FieldNames.Values[Row.Get('_id','')]; Raw:=Row.Find('value');
-      if (Field<>'') and (Raw<>nil) and (Raw.JSONType in [jtString,jtBoolean,jtNumber]) and
-        (Result.Find(Field)=nil) then Result.Add(Field,Raw.AsString);
+      Raw:=Row.Find('value');
+      if (Raw=nil) or (Raw.JSONType in [jtNull,jtObject]) then Continue;
+      for N:=0 to Definitions.Count-1 do
+      begin
+        Definition:=Definitions.Objects[N];
+        if Definition.Get('_id','')<>Row.Get('_id','') then Continue;
+        Field:=Definition.Get('name','');
+        if (Field='') or (Result.Find(Field)<>nil) then Break;
+        Settings:=Definition.Get('settings',TJSONObject(nil));
+        Choices:=nil;
+        if Settings<>nil then Choices:=Settings.Get('dropdownItems',TJSONArray(nil));
+        if Raw is TJSONArray then
+        begin
+          if Definition.Get('type','')<>'dropdownMultiSelect' then Break;
+          Text:='';
+          for L:=0 to Raw.Count-1 do
+          begin
+            if L>0 then Text:=Text+', ';
+            Text:=Text+ExportFieldValue(Raw.Items[L],Choices);
+          end;
+        end
+        else Text:=ExportFieldValue(Raw,Choices);
+        Result.Add(Field,Text);
+        Break;
+      end;
     end;
   end;
 
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
-  UserNames:=TStringList.Create; LabelNames:=TStringList.Create; FieldNames:=TStringList.Create;
+  UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Columns:=TStringList.Create; Reserved:=TStringList.Create; Tokens:=TStringList.Create;
   Ids:=TJSONObject.Create; Children:=TJSONObject.Create;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; UserNames.CaseSensitive:=True;
-    LabelNames.CaseSensitive:=True; FieldNames.CaseSensitive:=True; Columns.CaseSensitive:=True;
+    LabelNames.CaseSensitive:=True; Columns.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title'); IndexNames(LaneNames,Board.Arrays['swimlanes'],'title');
     IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
-    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Definitions:=Board.Arrays['customFields'];
     for Name in Headers do begin Columns.Add(Name); Reserved.Add(Name); end;
     for Name in ['Custom ID','Folder','Time Estimate (hours)'] do Reserved.Add(Name);
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
@@ -1695,7 +1732,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
-  finally Children.Free; Ids.Free; Tokens.Free; Reserved.Free; Columns.Free; FieldNames.Free;
+  finally Children.Free; Ids.Free; Tokens.Free; Reserved.Free; Columns.Free;
     LabelNames.Free; UserNames.Free; LaneNames.Free; ListNames.Free; Lines.Free;
   end;
 end;
@@ -2786,19 +2823,6 @@ var Lines, ListNames, LabelNames, ListTitles: TStringList;
     if Result = '' then Result := Fallback;
   end;
 
-  function OrgFieldValue(Data: TJSONData; Choices: TJSONArray): string;
-  var Index: Integer; Choice: TJSONObject;
-  begin
-    if Data.JSONType = jtBoolean then Exit(Data.AsJSON);
-    Result := Data.AsString;
-    if (Choices = nil) or (Data.JSONType <> jtString) then Exit;
-    for Index := 0 to Choices.Count - 1 do
-    begin
-      Choice := Choices.Objects[Index];
-      if Choice.Get('_id','') = Result then Exit(Choice.Get('name',''));
-    end;
-  end;
-
   procedure AddPlan(const Kind, Date: string);
   begin
     if Date = '' then Exit;
@@ -2912,12 +2936,12 @@ begin
                 for L := 0 to Value.Count - 1 do
                 begin
                   if L > 0 then FieldText := FieldText + ', ';
-                  FieldText := FieldText + OrgFieldValue(Value.Items[L], Options);
+                  FieldText := FieldText + ExportFieldValue(Value.Items[L], Options);
                 end;
               end else
               begin
                 if Value is TJSONArray then Break;
-                FieldText := OrgFieldValue(Value, Options);
+                FieldText := ExportFieldValue(Value, Options);
               end;
               FieldText := OneLine(FieldText);
               if FieldText <> '' then Lines.Add('   :' + Name + ': ' + FieldText);
