@@ -866,6 +866,14 @@ def run(request,database,administrator,member,base):
 
     bmp565 = masked_bmp(16, (0xf800, 0x07e0, 0x001f), 0xf800 | (33 << 5))
     bmp32_masks = masked_bmp(32, (0x000000ff, 0x0000ff00, 0x00ff0000), 0x000084ff)
+    def alpha_bmp(dib_size, alpha_mask=0xff000000):
+        pixel_offset = 14 + dib_size
+        return (struct.pack('<2sIHHI', b'BM', pixel_offset + 4, 0, 0, pixel_offset)
+                + struct.pack('<IiiHHIIiiII', dib_size, 1, 1, 1, 32, 3, 4, 0, 0, 0, 0)
+                + struct.pack('<IIII', 0xff0000, 0xff00, 0xff, alpha_mask)
+                + bytes(dib_size - 56) + bytes((0, 0, 255, 96)))
+
+    bmp_v4, bmp_v5 = alpha_bmp(108), alpha_bmp(124)
     tga = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 24, 32) + bytes((0, 0, 255))
     tga_rle_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 10, 0, 0, 0, 0, 0, 3, 1, 24, 32)
     tga_rle = tga_rle_header + bytes((0x81, 0, 0, 255, 0x00, 0, 255, 0))
@@ -920,6 +928,10 @@ def run(request,database,administrator,member,base):
             ('image/bmp', masked_bmp(16, (0xf800, 0x0fe0, 0x001f), 0), 0),
             ('image/bmp', masked_bmp(32, (0x000000f5, 0xff00, 0xff0000), 0), 0),
             ('image/bmp', bmp565[:65], 0),
+            ('image/bmp', bmp_v4, 1),
+            ('image/x-ms-bmp', bmp_v5, 1),
+            ('image/bmp', alpha_bmp(108, 0xff0000), 0),
+            ('image/bmp', bmp_v5[:137], 0),
             ('image/x-ms-bmp', bmp32[:-1], 0),
             ('image/tiff', tiff, tiff_preview),
             ('image/x-tiff', compressed_tiff, tiff_preview),
@@ -968,7 +980,7 @@ def run(request,database,administrator,member,base):
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
                     if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_gray_alpha, tga_gray_alpha_rle,
-                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks):
+                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_v4, bmp_v5):
                         offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)

@@ -1343,7 +1343,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   bits in 16- and 32-bit BI_RGB images do not affect opacity. Indexed
   previews reject incomplete palettes and invalid color indexes.
   BI_BITFIELDS BMP previews support 16- and 32-bit RGB masks and reject
-  incomplete, overlapping or noncontiguous masks. Excel layouts
+  incomplete, overlapping or noncontiguous masks. BMP V4 and V5 previews
+  also preserve alpha when the header declares a valid alpha mask. Excel layouts
   also support Netpbm bitmap, graymap and pixmap attachments within the
   thumbnail limits. HTTP
   tests cover text and binary encodings for all three formats, plus
