@@ -10546,6 +10546,14 @@ begin
       begin
         R := T.Db.Query('SELECT boardId FROM cards WHERE id=' + QuotedStr(Id) + ' AND deletedAt IS NULL;');
         if Length(R) <> 1 then begin SendJsonAnswer(Response, 200, '{"result":0}'); Exit; end;
+        if (Selector.Count = 1) and (Selector.Names[0] = 'showListOnMinicard') and
+          (Selector.Items[0].JSONType = jtBoolean) then
+        begin
+          Code := SetViewCardMinicardList(T, S.UserId, R[0][0], Id, Selector.Items[0].AsBoolean, Error);
+          if Code = 200 then SendJsonAnswer(Response, 200, '{"result":1}')
+          else SendJsonAnswer(Response, Code, '{"error":' + IntToStr(Code) + ',"reason":"' + StringToJSONString(Error) + '"}');
+          Exit;
+        end;
         Code := 200;
         for n := 0 to Selector.Count - 1 do
           if (Code = 200) and not (((Selector.Names[n] = 'title') or (Selector.Names[n] = 'description')) and

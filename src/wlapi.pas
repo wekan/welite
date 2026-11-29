@@ -343,6 +343,7 @@ function ToggleViewCardMember(const T:TWLTenant;const UserId,BoardId,CardId,Memb
 function ViewCardSource(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
 function SetViewCardPerson(const T:TWLTenant;const UserId,BoardId,CardId,Field,Value:string;out Error:string):Integer;
 // The card's description, from the HTML5 view's description editor.
+function SetViewCardMinicardList(const T:TWLTenant;const UserId,BoardId,CardId:string;Enabled:Boolean;out Error:string):Integer;
 function SetViewCardDescription(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out Error:string):Integer;
 // A board label from a view (WeKan's createLabelPopup), with the checks and
 // write of PUT /api/boards/:boardId/labels: a board admin, a known color.
@@ -18497,6 +18498,17 @@ begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
   Result:=ArchiveCheckedCard(T,UserId,BoardId,CardId,Error);
+end;
+
+function SetViewCardMinicardList(const T:TWLTenant;const UserId,BoardId,CardId:string;Enabled:Boolean;out Error:string):Integer;
+var Scope:string;
+begin
+  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  if Result<>200 then Exit;
+  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
+  if not T.Db.Exec('UPDATE cards SET showListOnMinicard='+IntToStr(Ord(Enabled))+
+    ',modifiedAt='+QuotedStr(NowIso)+' WHERE '+Scope+';') then
+  begin Error:='Could not update the card preference';Exit(500);end;
 end;
 
 function SetViewCardDescription(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out Error:string):Integer;
