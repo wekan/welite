@@ -508,6 +508,12 @@ def http_checks(server, tmp, backend):
             for name in section_flags:
                 assert (('data-card-section="%s"' % name).encode() in page) == (name != section), (section, name)
             assert method('/boards/update', [{'_id': board_id}, {'$set': {flag: True}}])[0] == 200
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLabels': False, 'allowsMembers': False}}])[0] == 200
+        page = request('GET', card_path, cookie=owner)[2]
+        assert b'data-card-section="labels"' not in page
+        assert b'class="card-details-item card-details-item-members"' not in page
+        assert b'data-card-section="members"' in page and b'card-details-item-requested-by' in page
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLabels': True, 'allowsMembers': True}}])[0] == 200
         owner_id = json.loads(request('GET', '/api/user', cookie=owner)[2])['_id']
         assert method('/users/update', [{'_id': owner_id}, {'$set': {'profile.cardSettingsSplit': 0.3}}])[0] == 200
         for args, code in [([{'_id': owner_id}, {'$set': {'profile.cardSettingsSplit': 3}}], 403),
