@@ -201,7 +201,7 @@ procedure ApiUpdateCustomField(aRequest:TRequest;aResponse:TResponse);
 procedure ApiDeleteCustomField(aRequest:TRequest;aResponse:TResponse);
 procedure ApiAppendDropdownItems(aRequest:TRequest;aResponse:TResponse);
 procedure ApiDropdownItem(aRequest:TRequest;aResponse:TResponse);
-function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string):Boolean;
+function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string;const ActorId:string='';const BoardId:string=''):Boolean;
 procedure ApiCardCustomField(aRequest: TRequest; aResponse: TResponse);// POST set card value
 procedure ApiLists(aRequest: TRequest; aResponse: TResponse);          // GET list / POST create
 procedure ApiList(aRequest: TRequest; aResponse: TResponse);
@@ -14895,11 +14895,25 @@ end;
 
 // POST set a card's value for a custom field. Do not delete an existing embedded
 // row: its unknown properties and BSON type metadata belong to the source store.
-function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string):Boolean;
-var Scope:string;
+function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string;const ActorId,BoardId:string):Boolean;
+var Scope,ActivityId,Stamp,Kind,ActivitySql:string; Rows:TWLRows;
 begin
   Scope:='cardId='+QuotedStr(CardId)+' AND customFieldId='+QuotedStr(FieldId);
-  Result:=Db.Exec('BEGIN IMMEDIATE; '+GuardSql+'UPDATE card_custom_field_values SET value='+Value+
+  ActivitySql:='';
+  if ActorId<>'' then
+  begin
+    Rows:=Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+';');
+    if Length(Rows)<>1 then Exit(False);
+    ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
+    Kind:=IfThen(Value='NULL','unsetCustomField','setCustomField');
+    ActivitySql:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
+      QuotedStr(ActivityId)+','+QuotedStr(Kind)+','+QuotedStr(ActorId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+      ',json_object(''customFieldId'','+QuotedStr(FieldId)+',''value'','+Value+') FROM cards WHERE id='+QuotedStr(CardId)+
+      ' AND boardId='+QuotedStr(BoardId)+' AND CAST((SELECT value FROM card_custom_field_values WHERE '+Scope+
+      ') AS TEXT) IS NOT CAST('+Value+' AS TEXT); '+
+      NotificationsSql(Db,ActorId,BoardId,Rows[0][0],CardId,'',ActivityId,Kind);
+  end;
+  Result:=Db.Exec('BEGIN IMMEDIATE; '+GuardSql+ActivitySql+'UPDATE card_custom_field_values SET value='+Value+
     ' WHERE '+Scope+'; INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT '+
     QuotedStr(CardId)+','+QuotedStr(FieldId)+','+Value+' WHERE NOT EXISTS(SELECT 1 FROM card_custom_field_values WHERE '+Scope+'); '+GuardSql+'COMMIT;');
   if not Result then Db.Exec('ROLLBACK;');
@@ -14924,7 +14938,7 @@ begin
       GuardSql:=Policy.Guard(CfId);
     except SendError(aResponse,403,'Custom-field write forbidden');Exit;end;
     try Previous:=CustomFieldHistorySnapshot(T.Db,CardId); except end;
-    if not SaveCardFieldValue(T.Db,CardId,CfId,Value,GuardSql) then
+    if not SaveCardFieldValue(T.Db,CardId,CfId,Value,GuardSql,UserId,aRequest.RouteParams['boardId']) then
     begin SendError(aResponse,500,'Could not save custom-field value');Exit;end;
     if Previous<>nil then
       try
@@ -18596,24 +18610,11 @@ begin
     finally Items.Free;Seen.Free;end;
   end
   else begin Error:='not editable here';Exit(403);end;
-  Rows:=T.Db.Query('SELECT CASE WHEN value IS NULL THEN char(0) ELSE CAST(value AS TEXT) END FROM card_custom_field_values WHERE '+Scope+';');
-  if Length(Rows)=1 then Raw:=Rows[0][0] else Raw:=#0;
   Previous:=nil;Next:=nil;
   try
     try Previous:=CustomFieldHistorySnapshot(T.Db,CardId); except end;
-    if not SaveCardFieldValue(T.Db,CardId,FieldId,Literal,Guard) then
+    if not SaveCardFieldValue(T.Db,CardId,FieldId,Literal,Guard,UserId,BoardId) then
     begin Error:='Could not save custom-field value';Exit(500);end;
-    // WeKan's cardCustomFields hook: a changed value is an activity -
-    // setCustomField with the value, or unsetCustomField - which notifies the
-    // card's watchers and starts the board's rules (an advanced-filter
-    // trigger reads the card as it is now).
-    Rows:=T.Db.Query('SELECT CASE WHEN value IS NULL THEN char(0) ELSE CAST(value AS TEXT) END,'+
-      'CASE WHEN value IS NULL THEN ''unsetCustomField'' ELSE ''setCustomField'' END,'+
-      'json_object(''customFieldId'','+QuotedStr(FieldId)+',''value'',value) FROM card_custom_field_values WHERE '+Scope+';');
-    if (Length(Rows)=1) and (Rows[0][0]<>Raw) then
-      T.Db.Exec('INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
-        'SELECT '+QuotedStr(NewId)+','+QuotedStr(Rows[0][1])+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+QuotedStr(NowIso)+','+
-        QuotedStr(NowIso)+','+QuotedStr(Rows[0][2])+' FROM cards WHERE id='+QuotedStr(CardId)+';');
     if Previous<>nil then
       try
         Next:=CustomFieldHistorySnapshot(T.Db,CardId);

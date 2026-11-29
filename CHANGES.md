@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Record custom field value changes and notify card watchers. The shared
+  REST test verifies the displayed value and suppression of identical retries.
 - Notify board watchers when a custom field is deleted through REST.
   The notification retains the field name.
 - Notify board watchers when a custom field is created. The shared REST
