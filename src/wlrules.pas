@@ -2347,7 +2347,8 @@ begin
   if (ListId='') or (LaneId='') or (Pos(#0,ListId+LaneId+Reason)>0) then Exit;
   PutSort:=SortLiteral(TJSONObject(Put)); ExpectedSort:=SortLiteral(TJSONObject(Expect));
   if (PutSort='') or (ExpectedSort='') then Exit;
-  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
+  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL'+
+    IfThen(TJSONObject(Put).Get('archiveRestore',False) and TJSONObject(Expect).Get('archiveRestore',False),'',' AND archived=0')+
     ' AND listId='+Q(Str(TJSONObject(Expect),'listId'))+' AND swimlaneId='+Q(Str(TJSONObject(Expect),'swimlaneId'))+
     ' AND sort IS '+ExpectedSort+' AND COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''')='+
     Q(Str(TJSONObject(Expect),'lastMoveReason'));

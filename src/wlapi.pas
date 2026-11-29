@@ -2065,12 +2065,12 @@ function RestoreArchivedCard(const T:TWLTenant;const UserId,BoardId,CardId,Move,
 var Scope,ArchivedScope,ListId,Stamp:string; Rows,Current:TWLRows; Before,After:TJSONObject;
   function Placement(const Row:TWLRow):TJSONObject;
   begin
-    Result:=TJSONObject.Create(['boardId',BoardId,'listId',Row[0],'swimlaneId',Row[1],'sort',GetJSON(Row[2])]);
+    Result:=TJSONObject.Create(['boardId',BoardId,'listId',Row[0],'swimlaneId',Row[1],'sort',GetJSON(Row[2]),'lastMoveReason',Row[3],'archiveRestore',True]);
   end;
 begin
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   ArchivedScope:=Scope+' AND archived=1';
-  Rows:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,''''),json_quote(sort) FROM cards WHERE '+ArchivedScope+';');
+  Rows:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,''''),json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''') FROM cards WHERE '+ArchivedScope+';');
   if Length(Rows)<>1 then Exit(False);
   ListId:=IfThen(ToList='',Rows[0][0],ToList);
   Stamp:=QuotedStr(NowIso);
@@ -2081,7 +2081,7 @@ begin
   if not Result then begin T.Db.Exec('ROLLBACK;');Exit;end;
   if Move<>'' then
   begin
-    Current:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,''''),json_quote(sort) FROM cards WHERE '+Scope+';');
+    Current:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,''''),json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''') FROM cards WHERE '+Scope+';');
     if Length(Current)=1 then
     begin
       Before:=Placement(Rows[0]);After:=Placement(Current[0]);

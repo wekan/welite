@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Undo and redo both the placement and archive-state rows for a card
+  restored to another list. Preserve its move reason during replay.
 - Record the old and new placement in History when an archived card is
   restored to another list, alongside the archive-state change.
 - Restore a card into the chosen list’s swimlane. The restore event records
