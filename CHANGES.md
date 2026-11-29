@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify watchers when a card is created. The notification commits with
+  the card and its creation activity. Chromium covers HTML5 and REST.
 - Notify list and board watchers when REST archives or restores a card and
   when HTML5 restores it. Restore events name the destination list and lane.
 - Let card editors delete their own comments from the HTML5 card. The

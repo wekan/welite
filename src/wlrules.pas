@@ -1476,7 +1476,7 @@ begin
   if Length(R) <> 1 then Exit;
   Source := R[0][0];
   NewCard := NewId;
-  if not Db.Exec('BEGIN IMMEDIATE; ' + CardCreateSql(Dest, ListId, LaneId, NewCard, A.UserId, R[0][1], '', 'NULL',
+  if not Db.Exec('BEGIN IMMEDIATE; ' + CardCreateSql(Db,Dest, ListId, LaneId, NewCard, A.UserId, R[0][1], '', 'NULL',
     '(SELECT COALESCE(max(sort),-1)+1 FROM cards WHERE listId=' + Q(ListId) + ' AND swimlaneId=' + Q(LaneId) + ')', Source) + 'COMMIT;') then
     Db.Exec('ROLLBACK;');
 end;
@@ -1516,7 +1516,7 @@ begin
     if Length(R) <> 1 then Exit;
     LaneId := R[0][0];
   end;
-  if not Db.Exec('BEGIN IMMEDIATE; ' + CardCreateSql(A.BoardId, ListId, LaneId, NewId, A.UserId, Title, '', 'NULL',
+  if not Db.Exec('BEGIN IMMEDIATE; ' + CardCreateSql(Db,A.BoardId, ListId, LaneId, NewId, A.UserId, Title, '', 'NULL',
     '(SELECT COALESCE(max(sort),-1)+1 FROM cards WHERE listId=' + Q(ListId) + ' AND swimlaneId=' + Q(LaneId) + ')') + 'COMMIT;') then
     Db.Exec('ROLLBACK;');
 end;

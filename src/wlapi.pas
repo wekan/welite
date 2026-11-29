@@ -237,7 +237,7 @@ function CreateViewList(const T:TWLTenant;const UserId,BoardId,SwimlaneId,AfterL
 // The board's admins (a site admin too): who renames the board.
 // The SQL of a new card (and WeKan's createCard activity of it); a linked
 // card with LinkedId.
-function CardCreateSql(const BoardId,ListId,Lane,CardId,Author,Title,Descr,Parent,Sort:string;const LinkedId:string='';const TitleExpression:string=''):string;
+function CardCreateSql(Db:TWLDb;const BoardId,ListId,Lane,CardId,Author,Title,Descr,Parent,Sort:string;const LinkedId:string='';const TitleExpression:string=''):string;
 // AdminFieldBleed (#3141): whether Fields (a card's customFields, as a
 // client sent them) names a field of the board the user may not write - an
 // admin-only one, for anybody but a board admin. True is an attempt, refused
@@ -15164,10 +15164,10 @@ begin
   try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
 end;
 
-function CardCreateSql(const BoardId,ListId,Lane,CardId,Author,Title,Descr,Parent,Sort:string;const LinkedId:string='';const TitleExpression:string=''):string;
-var Stamp,Board,TitleSql:string;
+function CardCreateSql(Db:TWLDb;const BoardId,ListId,Lane,CardId,Author,Title,Descr,Parent,Sort:string;const LinkedId:string='';const TitleExpression:string=''):string;
+var Stamp,Board,TitleSql,ActivityId:string;
 begin
-  Stamp:=QuotedStr(NowIso);Board:=QuotedStr(BoardId);
+  Stamp:=QuotedStr(NowIso);Board:=QuotedStr(BoardId);ActivityId:=NewId;
   TitleSql:=TitleExpression;
   if TitleSql='' then TitleSql:=QuotedStr(Title);
   Result:='INSERT INTO cards(id,boardId,listId,swimlaneId,title,description,userId,parentId,'+
@@ -15181,9 +15181,10 @@ begin
   // every new card (models/activities.js): what the board's activities show
   // and what a "when a card is added" rule starts from (wlrules).
   Result:=Result+'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
-    'SELECT '+QuotedStr(NewId)+',''createCard'','+QuotedStr(Author)+',c.boardId,c.id,c.listId,c.swimlaneId,'+Stamp+','+Stamp+
+    'SELECT '+QuotedStr(ActivityId)+',''createCard'','+QuotedStr(Author)+',c.boardId,c.id,c.listId,c.swimlaneId,'+Stamp+','+Stamp+
     ',json_object(''cardTitle'',c.title,''listName'',(SELECT l.title FROM lists l WHERE l.id=c.listId),'+
-    '''swimlaneName'',(SELECT s.title FROM swimlanes s WHERE s.id=c.swimlaneId)) FROM cards c WHERE c.id='+QuotedStr(CardId)+'; ';
+    '''swimlaneName'',(SELECT s.title FROM swimlanes s WHERE s.id=c.swimlaneId)) FROM cards c WHERE c.id='+QuotedStr(CardId)+'; '+
+    NotificationsSql(Db,Author,BoardId,ListId,CardId,'',ActivityId,'createCard');
 end;
 
 // A refused attempt in a shared store's eventlog, as WeKan's securityLog
@@ -15331,7 +15332,7 @@ begin
       if not CardRelationSql(T,nil,nil,BoardId,CardId,Relations,True,Entry) then
       begin Item.Add('error','Invalid card assignments');Continue;end;
       try
-        Sql:=CardCreateSql(BoardId,ListId,Lane,CardId,UserId,Entry.Get('title',''),Entry.Get('description',''),
+        Sql:=CardCreateSql(T.Db,BoardId,ListId,Lane,CardId,UserId,Entry.Get('title',''),Entry.Get('description',''),
           ParentSql,'(SELECT count(*) FROM cards WHERE boardId='+QuotedStr(BoardId)+' AND listId='+QuotedStr(ListId)+
           ' AND archived=0 AND deletedAt IS NULL)')+Relations+InitializeCardFields(T.Db,BoardId,CardId);
         if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+WritePermission+' AND EXISTS(SELECT 1 FROM lists WHERE '+Guard+')'+
@@ -15384,7 +15385,7 @@ begin
   Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+Placement+
     ' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND COALESCE(title,'''')='+QuotedStr(Title)+
     ') THEN 1 ELSE json(''Linked card scope changed'') END; '+
-    CardCreateSql(BoardId,ListId,Lane,Id,Actor,Title,'','NULL',
+    CardCreateSql(Db,BoardId,ListId,Lane,Id,Actor,Title,'','NULL',
       '(SELECT count(*) FROM cards WHERE listId='+ListKey+' AND boardId='+Board+
       ' AND archived=0 AND deletedAt IS NULL)',LinkedId)+InitializeSharedAssignments(Db,BoardId,Id,True,True)+'COMMIT;';
   if not Db.Exec(Sql) then
@@ -15492,7 +15493,7 @@ begin
   if not CardRelationSql(T,aRequest,aResponse,BoardId,Id,Relations,True) then Exit;
   try InitialFields:=InitializeCardFields(T.Db,BoardId,Id);
   except SendError(aResponse,500,'Could not initialize custom fields');Exit;end;
-  if not T.Db.Exec('BEGIN IMMEDIATE; '+ParentGuard+CardCreateSql(BoardId,ListId,Swimlane,Id,Author,Title,Descr,ParentSql,'0')+
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+ParentGuard+CardCreateSql(T.Db,BoardId,ListId,Swimlane,Id,Author,Title,Descr,ParentSql,'0')+
     Relations+InitialFields+' COMMIT;') then
   begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not create card'); Exit; end;
   SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
@@ -15613,7 +15614,7 @@ begin
     Labels:='INSERT INTO card_labels(cardId,labelId) SELECT '+QuotedStr(Id)+',labelId FROM card_labels WHERE cardId='+
       QuotedStr(ParentId)+'; ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Subtask scope changed'') END; '+
-    CardCreateSql(Target,ListId,Lane,Id,UserId,Trim(Title),'',QuotedStr(ParentId),Sort)+Fields+Labels+' COMMIT;';
+    CardCreateSql(T.Db,Target,ListId,Lane,Id,UserId,Trim(Title),'',QuotedStr(ParentId),Sort)+Fields+Labels+' COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not create subtask';Exit(500);end;
   Error:='';Result:=200;
@@ -15696,7 +15697,7 @@ begin
             end;
           end;
         end;
-        Sql:=Sql+CardCreateSql(BoardId,ListId,Lane,Id,UserId,Raw,'',QuotedStr(''),Sort,'',TitleSql)+
+        Sql:=Sql+CardCreateSql(T.Db,BoardId,ListId,Lane,Id,UserId,Raw,'',QuotedStr(''),Sort,'',TitleSql)+
           InitializeCardFields(T.Db,BoardId,Id);
         if DueAt<>'' then Sql:=Sql+'UPDATE cards SET dueAt='+QuotedStr(DueAt)+' WHERE id='+QuotedStr(Id)+'; ';
         if LabelSql<>'' then
