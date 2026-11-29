@@ -484,9 +484,9 @@ begin
   until Kind = 'IEND';
 end;
 
-// The common uncompressed, 24-bit Windows bitmap with a BITMAPINFOHEADER.
+// Uncompressed 24- or 32-bit Windows bitmap with a BITMAPINFOHEADER.
 function BMPSize(Stream: TStream): TPoint;
-var Header: array[0..53] of Byte; Width, Height: LongInt; Stride: Int64;
+var Header: array[0..53] of Byte; Width, Height: LongInt; PixelBytes: Integer; Stride: Int64;
   function LE32(Offset: Integer): Cardinal;
   begin
     Result := Cardinal(Header[Offset]) or (Cardinal(Header[Offset+1]) shl 8) or
@@ -496,13 +496,15 @@ begin
   Result := Point(0, 0);
   Stream.ReadBuffer(Header, SizeOf(Header));
   if (Header[0] <> Ord('B')) or (Header[1] <> Ord('M')) or (LE32(10) <> SizeOf(Header)) or (LE32(14) <> 40) or
-    (LE32(26) <> $00180001) or (LE32(30) <> 0) then Exit;
+    (Header[26] <> 1) or (Header[27] <> 0) or (Header[29] <> 0) or
+    not (Header[28] in [24, 32]) or (LE32(30) <> 0) then Exit;
+  PixelBytes := Header[28] div 8;
   Width := LongInt(LE32(18));
   Height := LongInt(LE32(22));
   if (Width <= 0) or (Height = 0) or (Height = Low(LongInt)) then Exit;
   Height := Abs(Height);
   if not ValidSize(Point(Width, Height)) then Exit;
-  Stride := (Int64(Width) * 3 + 3) and not Int64(3);
+  Stride := (Int64(Width) * PixelBytes + 3) and not Int64(3);
   if Stride * Height <= Stream.Size - SizeOf(Header) then Result := Point(Width, Height);
 end;
 
@@ -510,10 +512,11 @@ function RenderAttachmentThumbnail(Output: TStream; const Path, MimeType: string
   PreferWebP: Boolean; out Size: TPoint; out OutputType: string): Boolean;
 var Input: TFileStream; Source, Preview: TFPMemoryImage;
   Reader: TFPCustomImageReader; Writer: TFPWriterPNG; W, H, X, Y, SX, SY, Offset: Integer;
-  Codec: TWebPCodec; Pixels: TBytes; Color: TFPColor; MediaType: string;
+  Codec: TWebPCodec; Pixels: TBytes; Color: TFPColor; MediaType: string; Bitmap: Boolean;
 begin
   Result := False;
   MediaType := ThumbnailMediaType(MimeType);
+  Bitmap := (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp');
   if not SupportsAttachmentThumbnail(MediaType) then Exit;
   Input := nil;
   Source := nil;
@@ -560,7 +563,7 @@ begin
           Size := PNGSize(Input);
           Reader := TFPReaderPNG.Create;
         end
-        else if (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') then
+        else if Bitmap then
         begin
           Size := BMPSize(Input);
           Reader := TFPReaderBMP.Create;
@@ -602,6 +605,8 @@ begin
             Color.Blue := Pixels[Offset + 2] * 257;
             Color.Alpha := Pixels[Offset + 3] * 257;
           end;
+          // BI_RGB reserves the fourth byte, so it cannot make pixels transparent.
+          if Bitmap then Color.Alpha := AlphaOpaque;
           Preview.Colors[X, Y] := Color;
         end;
       if PreferWebP and WriteWebP(Codec, Preview, Output) then OutputType := 'image/webp'
