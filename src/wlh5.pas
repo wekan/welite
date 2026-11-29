@@ -33,6 +33,8 @@ interface
 uses
   SysUtils, Classes, HTTPDefs, fpjson, wldb, wlauth, wli18n;
 
+function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
+  Reason: string; out Error: string): Integer;
 function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination:string;
   const CardSelection:string='SELECT id FROM structural_moving_cards'):string;
 function RemapSwimlaneScrumSql(Db:TWLDb; const Source,Destination,LaneSelection:string;

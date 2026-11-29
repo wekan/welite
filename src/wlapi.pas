@@ -16550,7 +16550,7 @@ end;
 
 procedure ApiCardEdit(aRequest:TRequest; aResponse:TResponse);
 const DateFields:array[0..3] of string=('receivedAt','startAt','dueAt','endAt');
-var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason:string;
+var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId:string;
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
@@ -16685,6 +16685,18 @@ begin
     if not ApiBoardGuard(T,aRequest,aResponse,UserId,CardNotFound) then Exit;
     Scope:=Scope+' AND listId='+QuotedStr(aRequest.RouteParams['listId']);
   end;
+  NewBoardId:=BodyField(aRequest,'newBoardId');
+  NewListId:=BodyField(aRequest,'newListId');
+  NewLaneId:=BodyField(aRequest,'newSwimlaneId');
+  if (NewBoardId<>'') and (NewBoardId<>BoardId) then
+  begin
+    if (NewListId='') or (NewLaneId='') or (Pos(#0,NewBoardId+NewListId+NewLaneId)>0) then
+    begin SendError(aResponse,400,'Invalid card move destination');Exit;end;
+    if not BoardCanWrite(T.Db,UserId,NewBoardId) then
+    begin SendError(aResponse,403,'Destination board access forbidden');Exit;end;
+    if not ApiChildrenBelong(T.Db,NewBoardId,NewLaneId,NewListId,'','','','','') then
+    begin SendError(aResponse,400,'Invalid card move destination');Exit;end;
+  end;
   if HasTitle then
   begin
     Scope:=Scope+' AND archived=0';
@@ -16809,6 +16821,13 @@ begin
   if HasOvertime and (Sets<>'') then RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'isOvertime',OldOvertime,Overtime);
   if HasCompletion then RecordCardCompletionHistory(T.Db,UserId,BoardId,CardId,OldDone,Done);
   if HasColor then RecordCardTextHistory(T.Db,UserId,BoardId,CardId,'color',OldColor,NewColor);
+  if (NewBoardId<>'') and (NewBoardId<>BoardId) then
+  begin
+    Code:=MoveCardToAnotherBoard(T.Db,UserId,BoardId,CardId,NewBoardId,NewLaneId,NewListId,RestMoveReason,MoveError);
+    if Code<>200 then begin SendError(aResponse,Code,MoveError);Exit;end;
+    SendJson(aResponse,'{"_id":"'+StringToJSONString(CardId)+'"}');
+    Exit;
+  end;
   // #6423: a listId or swimlaneId in the body moves the card there, within
   // its board, with WeKan's moveCard activity (MoveViewCard's checks).
   if BodyHasField(aRequest,'listId') or BodyHasField(aRequest,'swimlaneId') then
