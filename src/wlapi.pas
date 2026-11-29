@@ -18234,8 +18234,8 @@ begin
 end;
 
 function ToggleViewCardLabel(const T:TWLTenant;const UserId,BoardId,CardId,LabelId:string;out Error:string):Integer;
-var Pair, CardLabels, BoardLabel, Snapshot, Guard, Mutation: string;
-  Rows: TWLRows; Labels: TJSONData; Before, After: TJSONObject; Index: Integer;
+var Pair, CardLabels, BoardLabel, Snapshot, Guard, Mutation, ActivityId, ActivityType, Stamp: string;
+  Rows, CardRows: TWLRows; Labels: TJSONData; Before, After: TJSONObject; Index: Integer;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
@@ -18243,6 +18243,8 @@ begin
   BoardLabel:='EXISTS(SELECT 1 FROM board_labels WHERE boardId='+QuotedStr(BoardId)+' AND id='+QuotedStr(LabelId)+')';
   if Length(T.Db.Query('SELECT 1 WHERE '+BoardLabel+';'))<>1 then
   begin Error:='Label is not on this board';Exit(400);end;
+  CardRows:=T.Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE id='+QuotedStr(CardId)+';');
+  if Length(CardRows)<>1 then begin Error:='Card not found';Exit(404);end;
   CardLabels:='cardId='+QuotedStr(CardId);
   Pair:=CardLabels+' AND labelId='+QuotedStr(LabelId);
   Snapshot:='(SELECT json_group_array(labelId) FROM (SELECT labelId FROM card_labels WHERE '+CardLabels+' ORDER BY labelId))';
@@ -18257,17 +18259,26 @@ begin
     if (Index<Labels.Count) and (Labels.Items[Index].AsString=LabelId) then
     begin
       TJSONArray(Labels).Delete(Index);
+      ActivityType:='removedLabel';
       Mutation:='DELETE FROM card_labels WHERE '+Pair;
     end
     else
     begin
       TJSONArray(Labels).Insert(Index,TJSONString.Create(LabelId));
+      ActivityType:='addedLabel';
       Mutation:='INSERT INTO card_labels(cardId,labelId) VALUES('+QuotedStr(CardId)+','+QuotedStr(LabelId)+')';
     end;
     Guard:='SELECT CASE WHEN '+BoardLabel+' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+
-      ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL) AND '+Snapshot+'='+QuotedStr(Rows[0][0])+
+      ' AND boardId='+QuotedStr(BoardId)+' AND COALESCE(listId,'''')='+QuotedStr(CardRows[0][0])+
+      ' AND deletedAt IS NULL) AND '+Snapshot+'='+QuotedStr(Rows[0][0])+
       ' THEN 1 ELSE json(''Card labels changed'') END; ';
-    if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+Mutation+'; COMMIT;') then
+    ActivityId:=NewId;
+    Stamp:=QuotedStr(NowIso);
+    if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+Mutation+'; '+
+      'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
+      QuotedStr(ActivityId)+','+QuotedStr(ActivityType)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+      ',json_object(''labelId'','+QuotedStr(LabelId)+') FROM cards WHERE id='+QuotedStr(CardId)+'; '+
+      NotificationsSql(T.Db,UserId,BoardId,CardRows[0][0],CardId,'',ActivityId,ActivityType)+'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');Error:='Could not update card labels';Exit(500);end;
     try
       RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'labels','edited',Before,After);
