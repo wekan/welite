@@ -3017,10 +3017,10 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
     if Length(Labels)=0 then Exit;
     Result:='<div class="js-selection-labels is-hidden"><h3>'+E(Words.Text('multi-selection-label','Labels'))+'</h3><ul class="sidebar-list">';
     for Row in Labels do
-      Result:=Result+'<li><span class="card-label square card-label-'+HtmlAttr(Row[2])+'">'+E(IfThen(Row[1]<>'',Row[1],Row[2]))+
-        '</span> <button type="button" class="js-selection-label" data-label="'+HtmlAttr(Row[0])+
-        '" data-action="add">'+E(Words.Text('add-label','Add'))+'</button> <button type="button" class="js-selection-label" data-label="'+
-        HtmlAttr(Row[0])+'" data-action="remove">'+E(Words.Text('remove-label','Remove'))+'</button></li>';
+      Result:=Result+'<li><button type="button" class="name js-toggle-label-multiselection" aria-pressed="false" data-label="'+
+        HtmlAttr(Row[0])+'"><span class="card-label square card-label-'+HtmlAttr(Row[2])+'"></span>'+
+        '<span class="sidebar-list-item-description">'+E(IfThen(Row[1]<>'',Row[1],Row[2]))+
+        '</span><span class="js-selection-state" aria-hidden="true"></span></button></li>';
     Result:=Result+'</ul><p class="js-selection-label-error" role="alert"></p></div>';
   end;
   function SelectionMembers: string;
@@ -3032,11 +3032,19 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
     if Length(Members)=0 then Exit;
     Result:='<div class="js-selection-members is-hidden"><h3>'+E(Words.Text('multi-selection-member','Members'))+'</h3><ul class="sidebar-list">';
     for Row in Members do
-      Result:=Result+'<li><span>'+E(Row[1])+'</span> <button type="button" class="js-selection-member" data-user="'+
-        HtmlAttr(Row[0])+'" data-action="add">'+E(Words.Text('assign-member','Assign member'))+
-        '</button> <button type="button" class="js-selection-member" data-user="'+HtmlAttr(Row[0])+
-        '" data-action="remove">'+E(Words.Text('unassign-member','Unassign member'))+'</button></li>';
+      Result:=Result+'<li><button type="button" class="name js-toggle-member-multiselection" aria-pressed="false" data-user="'+
+        HtmlAttr(Row[0])+'"><span class="sidebar-list-item-description">'+E(Row[1])+
+        '</span><span class="js-selection-state" aria-hidden="true"></span></button></li>';
     Result:=Result+'</ul><p class="js-selection-member-error" role="alert"></p></div>';
+  end;
+  function SelectionPopup(const Kind,PopupName,RemoveClass,AddClass,RemoveKey,AddKey: string): string;
+  var Prompt: string;
+  begin
+    Prompt:=Words.Text('what-to-do','What to do?');
+    Result:='<template class="js-pop-over-template" data-pop="selection-'+Kind+'" data-popup="'+PopupName+
+      '" data-title="'+HtmlAttr(Prompt)+'"><p>'+E(Prompt)+'</p><button type="button" class="wide '+RemoveClass+
+      '" data-action="remove">'+E(Words.Text(RemoveKey,'Remove'))+'</button><button type="button" class="wide '+AddClass+
+      '" data-action="add">'+E(Words.Text(AddKey,'Add'))+'</button></template>';
   end;
   function MoveObjectsPopup: string;
     function Destination(const Field, LabelText, EmptyText: string): string;
@@ -3185,7 +3193,9 @@ begin
       '</button></div><hr>', '') +
     // WeKan's multiselectionSidebar: what to do with the selected cards.
     IfThen(Writable, '<div class="multiselection-sidebar js-multiselection-view is-hidden"><h3>' +
-      E(Words.Text('multi-selection-on', 'Multi-Selection is on')) + '</h3>' + SelectionLabels + SelectionMembers + '<ul class="pop-over-list"><li><a class="js-archive-selection" href="#">' +
+      E(Words.Text('multi-selection-on', 'Multi-Selection is on')) + '</h3>' + SelectionLabels + SelectionMembers +
+      SelectionPopup('label','disambiguateMultiLabel','js-remove-selection-label','js-add-selection-label','remove-label','add-label') +
+      SelectionPopup('member','disambiguateMultiMember','js-unassign-member','js-assign-member','unassign-member','assign-member') + '<ul class="pop-over-list"><li><a class="js-archive-selection" href="#">' +
       E(Words.Text('archive-selection', 'Move selection to Archive')) + '</a></li><li><a class="js-move-selection" href="#">' +
       E(Words.Text('move-selection', 'Move selection')) + '</a></li></ul></div>' + MoveObjectsPopup, '') +
     '<div class="archives-sidebar js-archives-view is-hidden"><h3>' + E(Words.Text('archives', 'Archives')) + '</h3>' + Archived + '</div>' +
@@ -6271,7 +6281,9 @@ begin
         'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END,' +
         'CASE WHEN c.type=''cardType-linkedCard'' THEN COALESCE(c.linkedId,'''') ELSE '''' END,COALESCE(c.assignedBy,''''),' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
-        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId),c.type,COALESCE(c.linkedId,''''),COALESCE(c.parentId,''''),COALESCE(c.showListOnMinicard,0) ' +
+        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId),c.type,COALESCE(c.linkedId,''''),COALESCE(c.parentId,''''),COALESCE(c.showListOnMinicard,0),' +
+        '(SELECT json_group_array(labelId) FROM card_labels WHERE cardId=c.id),' +
+        '(SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id) ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -6319,7 +6331,8 @@ begin
         Canvas := Canvas + '<div class="minicard-wrapper js-minicard" up-href="' +
           HtmlAttr(CardRoute(BoardId, B[0][2], Cards[k][0])) + '" up-follow up-clickable up-target=".board-wrapper" data-card="' +
           HtmlAttr(Cards[k][0]) + '" data-card-id="' + HtmlAttr(Cards[k][0]) + '" data-sort="' + HtmlAttr(Cards[k][2]) +
-          '">' + IfThen(Writable, SelectionCheckbox(Words, 'card', Cards[k][0], Cards[k][1]), '') +
+          '"' + IfThen(Writable, ' data-selection-labels="'+HtmlAttr(Cards[k][29])+'" data-selection-members="'+HtmlAttr(Cards[k][30])+'"', '') +
+          '>' + IfThen(Writable, SelectionCheckbox(Words, 'card', Cards[k][0], Cards[k][1]), '') +
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
           '<div class="minicard' + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
           IfThen(Shows.Menu and Writable, '<a class="minicard-details-menu-with-handle js-open-minicard-details-menu" href="' +

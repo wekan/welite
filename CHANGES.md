@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show the mixed-selection pop-up when only some selected cards have a
+  label or member. The same WeKan Chromium case for issue #6694 passes
+  against WeLite and Weddy.
 - Add or remove a board member on selected cards. Other card memberships
   are preserved, and a user outside the board cannot be added.
 - Add or remove a board label on selected cards from the multi-selection
