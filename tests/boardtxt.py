@@ -845,6 +845,9 @@ def run(request,database,administrator,member,base):
     tga = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 24, 32) + bytes((0, 0, 255))
     tga_rle_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 10, 0, 0, 0, 0, 0, 3, 1, 24, 32)
     tga_rle = tga_rle_header + bytes((0x81, 0, 0, 255, 0x00, 0, 255, 0))
+    tga_alpha_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 32, 40)
+    tga_alpha = tga_alpha_header + bytes((0, 0, 255, 96))
+    tga_alpha_rle = tga_alpha_header[:2] + bytes((10,)) + tga_alpha_header[3:] + bytes((0x80, 0, 0, 255, 96))
     def make_tiff(pixels, compression):
         tags = [
             (256, 4, 1), (257, 4, 1), (258, 3, 8), (259, 3, compression),
@@ -874,6 +877,9 @@ def run(request,database,administrator,member,base):
             ('image/x-targa', tga, 1),
             ('image/x-tga', tga[:-1], 0),
             ('image/x-tga', tga_rle, 1),
+            ('image/x-tga', tga_alpha, 1),
+            ('image/x-targa', tga_alpha_rle, 1),
+            ('image/x-targa', tga_alpha_rle[:-1], 0),
             ('image/x-targa', tga_rle[:-1], 0),
             ('image/x-tga', tga_rle_header + bytes((0x83, 0, 0, 255)), 0),
             ('image/x-portable-bitmap', b'P1\n1 1\n1\n', 1),
@@ -895,7 +901,22 @@ def run(request,database,administrator,member,base):
                 images = [name for name in bundle.namelist() if name.startswith('xl/media/')]
                 assert len(images) == expected
                 for image in images:
-                    assert bundle.read(image).startswith(bytes.fromhex('89504e470d0a1a0a'))
+                    png = bundle.read(image)
+                    assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
+                    if contents in (tga_alpha, tga_alpha_rle):
+                        offset, chunks = 8, []
+                        while offset < len(png):
+                            length, kind = struct.unpack_from('>I4s', png, offset)
+                            if kind == b'IDAT':
+                                chunks.append(png[offset + 8:offset + 8 + length])
+                            offset += 12 + length
+                        depth, color_type = png[24:26]
+                        assert color_type == 6 and depth in (8, 16)
+                        rgba = zlib.decompress(b''.join(chunks))[1:]
+                        expected_rgba = bytes((255, 0, 0, 96))
+                        if depth == 16:
+                            expected_rgba = b''.join(bytes((sample, sample)) for sample in expected_rgba)
+                        assert rgba == expected_rgba
     finally:
         stored.write_bytes(data)
         with sqlite3.connect(database) as con:

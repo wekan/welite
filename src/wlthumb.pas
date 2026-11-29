@@ -11,7 +11,7 @@ function SendAttachmentThumbnail(Response: TResponse; const Path, MimeType: stri
 
 implementation
 
-uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadBMP, FPReadPNM, FPReadTGA, FPWritePNG, Dynlibs, CTypes;
+uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadBMP, FPReadPNM, FPWritePNG, Dynlibs, CTypes;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;
@@ -250,36 +250,54 @@ begin
   Result := (MimeType = 'image/x-tga') or (MimeType = 'image/x-targa');
 end;
 
-function TargaSize(Stream: TStream): TPoint;
-var Header: array[0..17] of Byte; Size: TPoint; Packet: Byte;
-  Remaining, Pixels, Bytes: Int64;
+function ReadTarga(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+var Header: array[0..17] of Byte; Sample: array[0..3] of Byte;
+  Packet: Byte; Depth, Attributes, Count, K, Index, Total, X, Y, Offset: Integer;
+  RepeatPixel: Boolean;
 begin
-  Result := Point(0, 0);
+  Result := False;
   Stream.ReadBuffer(Header, SizeOf(Header));
-  // Only 24-bit truecolor with no palette or interleaving.
-  if (Header[1] <> 0) or not (Header[2] in [2, 10]) or (Header[16] <> 24) or
-    ((Header[17] and not $20) <> 0) then Exit;
+  Depth := Header[16] div 8;
+  Attributes := Header[17] and $0F;
+  if (Header[1] <> 0) or not (Header[2] in [2, 10]) or not (Header[16] in [24, 32]) or
+    ((Header[17] and $C0) <> 0) or
+    ((Attributes <> 0) and ((Depth <> 4) or (Attributes <> 8))) then Exit;
   Size := Point(Header[12] + 256 * Header[13], Header[14] + 256 * Header[15]);
   if not ValidSize(Size) then Exit;
-  Remaining := Int64(Size.X) * Size.Y;
+  Total := Size.X * Size.Y;
   Stream.Position := SizeOf(Header) + Header[0];
-  if Header[2] = 2 then
+  if Stream.Position > Stream.Size then Exit;
+  if (Header[2] = 2) and (Int64(Total) * Depth > Stream.Size - Stream.Position) then Exit;
+  SetLength(Pixels, Total * 4);
+  Index := 0;
+  while Index < Total do
   begin
-    if Remaining * 3 <= Stream.Size - Stream.Position then Result := Size;
-    Exit;
+    RepeatPixel := False;
+    if Header[2] = 10 then
+    begin
+      Stream.ReadBuffer(Packet, SizeOf(Packet));
+      Count := (Packet and $7F) + 1;
+      RepeatPixel := (Packet and $80) <> 0;
+    end
+    else Count := Total;
+    if Count > Total - Index then Exit;
+    for K := 0 to Count - 1 do
+    begin
+      if (K = 0) or not RepeatPixel then Stream.ReadBuffer(Sample, Depth);
+      X := Index mod Size.X;
+      Y := Index div Size.X;
+      if (Header[17] and $10) <> 0 then X := Size.X - 1 - X;
+      if (Header[17] and $20) = 0 then Y := Size.Y - 1 - Y;
+      Offset := (Y * Size.X + X) * 4;
+      Pixels[Offset] := Sample[2];
+      Pixels[Offset + 1] := Sample[1];
+      Pixels[Offset + 2] := Sample[0];
+      if Attributes = 8 then Pixels[Offset + 3] := Sample[3]
+      else Pixels[Offset + 3] := 255;
+      Inc(Index);
+    end;
   end;
-  while Remaining > 0 do
-  begin
-    if Stream.Position >= Stream.Size then Exit;
-    Stream.ReadBuffer(Packet, SizeOf(Packet));
-    Pixels := (Packet and $7F) + 1;
-    if Pixels > Remaining then Exit;
-    if (Packet and $80) <> 0 then Bytes := 3 else Bytes := Pixels * 3;
-    if Bytes > Stream.Size - Stream.Position then Exit;
-    Stream.Position := Stream.Position + Bytes;
-    Dec(Remaining, Pixels);
-  end;
-  Result := Size;
+  Result := True;
 end;
 
 {$IFDEF LINUX}
@@ -461,6 +479,10 @@ begin
       begin
         if not ReadWebP(Codec, Input, Size, Pixels) then Exit;
       end
+      else if IsTarga(MediaType) then
+      begin
+        if not ReadTarga(Input, Size, Pixels) then Exit;
+      end
       else if IsNetpbm(MediaType) then
       begin
         Reader := TBoundedPNMReader.Create;
@@ -480,11 +502,6 @@ begin
         begin
           Size := BMPSize(Input);
           Reader := TFPReaderBMP.Create;
-        end
-        else if IsTarga(MediaType) then
-        begin
-          Size := TargaSize(Input);
-          Reader := TFPReaderTarga.Create;
         end
         else
         begin
