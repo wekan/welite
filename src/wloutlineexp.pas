@@ -1672,7 +1672,13 @@ begin
         if Values is TJSONArray then for J:=0 to Values.Count-1 do AddToken(LabelNames.Values[Values.Items[J].AsString]);
         Cells[17]:=Bracket(Tokens);
         Name:=LowerCase(Fields.Get('Priority',''));
-        case Name of 'urgent','high','normal','low':Cells[18]:=Name; end;
+        case Name of
+          '1':Cells[18]:='urgent';
+          '2':Cells[18]:='high';
+          '3':Cells[18]:='normal';
+          '4':Cells[18]:='low';
+          'urgent','high','normal','low':Cells[18]:=Name;
+        end;
         Cells[19]:=LaneNames.Values[Card.Get('swimlaneId','')]; if Cells[19]='Default' then Cells[19]:='';
         Cells[20]:=Fields.Get('Folder',''); Cells[21]:=Board.Get('title','');
         Cells[22]:=Milliseconds(Fields.Get('Time Estimate (hours)',''));
