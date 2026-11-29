@@ -1217,9 +1217,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Multi-selection shows checkboxes for swimlanes, lists, cards, and checklists
   and items in the open card. Selections remain checked when opening a card.
 
-- The selection sidebar opens a Move selection dialog with dependent destination
-  fields and before/after controls. Chromium verifies that changing a parent
-  field clears the previous destination below it.
+- Move a mixed selection of lists, swimlanes, cards and checklists from the
+  selection sidebar. The dialog updates its destination fields when their
+  parent changes and lets editors select a before or after position. The
+  shared Chromium suite checks cross-board moves, drag and drop, nested
+  selections and refusal of invalid or read-only moves.
 
 - The structural move endpoint lists destination boards and filters swimlanes,
   lists, cards, checklists and checklist items by the chosen destination.
