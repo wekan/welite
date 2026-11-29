@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Rename a swimlane from its HTML5 board header. History records the
+  previous and new names so the change can be undone.
 - Hide the opened card’s description section when the board disables both
   its title and its text.
 - Verify that hiding labels and members on opened HTML5 cards preserves

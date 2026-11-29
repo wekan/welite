@@ -6111,7 +6111,7 @@ begin
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
-  Lanes := Db.Query('SELECT id,title,color FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
+  Lanes := Db.Query('SELECT id,title,color,COALESCE(type,'''') FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 ORDER BY sort,id;');
   if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
@@ -6140,7 +6140,16 @@ begin
         '"><i class="fa fa-history"></i></a>';
     if Writable and (ViewAssignedOnly = '') then
       Header := Header + SelectionCheckbox(Words, 'swimlane', Lanes[i][0], Lanes[i][1]);
-    Header := Header + '<span class="swimlane-header-name title">' + E(Lanes[i][1]) + '</span>';
+    if Writable and (Lanes[i][3] <> 'template-container') then
+      Header := Header + '<details class="swimlane-rename"><summary title="' +
+        HtmlAttr(Words.Text('rename', 'Rename')) + '"><span class="swimlane-header-name title">' + E(Lanes[i][1]) +
+        '</span></summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
+        '/swimlanes/title" up-submit up-target=".board-wrapper"><input type="hidden" name="lane" value="' +
+        HtmlAttr(Lanes[i][0]) + '"><input type="text" name="title" value="' + HtmlAttr(Lanes[i][1]) +
+        '" required aria-label="' + HtmlAttr(Words.Text('rename', 'Rename')) +
+        '"><button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>'
+    else
+      Header := Header + '<span class="swimlane-header-name title">' + E(Lanes[i][1]) + '</span>';
     if CanExport or Writable then
       Header := Header + '<a class="js-open-swimlane-menu" href="#" data-color="' + HtmlAttr(LaneColor) +
         '" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
@@ -13121,7 +13130,7 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
@@ -13132,7 +13141,7 @@ begin
   else if (n = 4) and (P[2] = 'archive') and (P[3] = 'restore-all-cards') then Action := 'restore-all'
   else if (n = 4) and (P[2] = 'archive') then Action := 'restore'
   else if (n = 4) and (P[2] = 'swimlanes') then
-    Action := IfThen(P[3] = 'color', 'color-swimlane', 'archive-swimlane')
+    Action := P[3] + '-swimlane'
   else if (n = 3) and (P[2] = 'swimlanes') then Action := 'add-swimlane'
   else if (n = 3) and (P[2] = 'custom-fields') then Action := 'add-custom-field'
   else if (n = 3) and (P[2] = 'watch') then Action := 'watch-board'
@@ -13229,6 +13238,8 @@ begin
     begin Code := 200; AnnounceToAll; end
     else begin Code := 500; Error := 'Could not save'; end;
   end
+  else if Action = 'title-swimlane' then
+    Code := SetViewSwimlaneTitle(T, S.UserId, BoardId, Request.ContentFields.Values['lane'], Title, Error)
   else if Action = 'color-swimlane' then
     Code:=SetViewSwimlaneColor(T,S.UserId,BoardId,Request.ContentFields.Values['lane'],
       Request.ContentFields.Values['color'],Request.ContentFields.Values['clear']='1',Error)

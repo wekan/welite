@@ -256,6 +256,7 @@ function ToggleViewBoardStar(Db:TWLDb;const UserId,BoardId:string;out Error:stri
 // only while a hard WIP limit has not filled it (#6772, wipRestore.js), else
 // to ToList when that open list of the board has room: 409 and
 // 'restore-blocked' when its own list is full and no ToList was given.
+function SetViewSwimlaneTitle(const T:TWLTenant;const UserId,BoardId,LaneId,Title:string;out Error:string):Integer;
 function SetViewSwimlaneColor(const T:TWLTenant;const UserId,BoardId,LaneId,Color:string;Clear:Boolean;out Error:string):Integer;
 function SetViewSwimlaneArchived(const T:TWLTenant;const UserId,BoardId,LaneId:string;Archive:Boolean;out Error:string):Integer;
 function RestoreViewItem(const T:TWLTenant;const UserId,BoardId,Kind,ItemId,ToList:string;out Error:string):Integer;
@@ -14122,6 +14123,30 @@ begin
   try
     try RecordHistoryRow(Db,UserId,BoardId,Entity,Id,'title','edited',Before,After);except end;
   finally Before.Free;After.Free;end;
+end;
+
+function SetViewSwimlaneTitle(const T:TWLTenant;const UserId,BoardId,LaneId,Title:string;out Error:string):Integer;
+var Scope, NewTitle, OldTitle: string; Rows: TWLRows;
+begin
+  Error := '';
+  if not BoardCanWrite(T.Db, UserId, BoardId) then begin Error := 'Board access forbidden'; Exit(403); end;
+  if (LaneId = '') or (Pos(#0, LaneId) > 0) then begin Error := 'Swimlane not found'; Exit(404); end;
+  NewTitle := Trim(Title);
+  try
+    CheckUtf8(NewTitle);
+    if (NewTitle = '') or (Pos(#0, NewTitle) > 0) then raise Exception.Create('Invalid title');
+  except Error := 'Invalid swimlane title'; Exit(400); end;
+  Scope := 'id='+QuotedStr(LaneId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND COALESCE(type,'''')<>''template-container''';
+  Rows := T.Db.Query('SELECT title FROM swimlanes WHERE '+Scope+';');
+  if Length(Rows) <> 1 then begin Error := 'Swimlane not found'; Exit(404); end;
+  OldTitle := Rows[0][0];
+  if OldTitle = NewTitle then Exit(200);
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE '+Scope+
+    ' AND title='+QuotedStr(OldTitle)+') THEN 1 ELSE json(''Swimlane title changed'') END; '+
+    'UPDATE swimlanes SET title='+QuotedStr(NewTitle)+' WHERE '+Scope+'; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;'); Error := 'Could not update swimlane title'; Exit(500); end;
+  RecordContainerText(T.Db, UserId, BoardId, 'swimlane', LaneId, 'title', OldTitle, NewTitle);
+  Result := 200;
 end;
 
 function SetViewSwimlaneColor(const T:TWLTenant;const UserId,BoardId,LaneId,Color:string;Clear:Boolean;out Error:string):Integer;

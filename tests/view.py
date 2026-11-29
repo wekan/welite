@@ -237,6 +237,15 @@ def http_checks(server, tmp, backend):
         assert ('id="js-list-%s"' % list_id).encode() in page and b'class="minicard-wrapper js-minicard"' in page
         assert ('up-href="%s/%s"' % (route, card_id)).encode() in page
         assert b'class="card-details js-card-details"' not in page
+        rename_route = '/b/%s/swimlanes/title' % board_id
+        assert ('action="%s"' % rename_route).encode() in page
+        assert request('POST', rename_route, {'lane': lane, 'title': ' '}, cookie=owner)[0] == 400
+        assert request('POST', rename_route, {'lane': 'missing', 'title': 'New lane'}, cookie=owner)[0] == 404
+        status, _, renamed, _ = request('POST', rename_route, {'lane': lane, 'title': '  Renamed lane  '}, cookie=owner)
+        assert status == 200 and b'class="swimlane-header-name title">Renamed lane<' in renamed
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.undoLast', [board_id], cookie=owner, as_json=True)
+        assert status == 200 and json.loads(reply)['result']['undone'] is True
+        assert b'class="swimlane-header-name title">Renamed lane<' not in request('GET', route, cookie=owner)[2]
         # The card: its details inside the board's wrapper, escaped.
         status, _, page, _ = request('GET', '%s/%s' % (route, card_id), cookie=owner)
         assert status == 200 and b'class="card-details js-card-details"' in page
