@@ -2050,15 +2050,29 @@ begin
   Result:=R[0][1]='1';
 end;
 
-function RestoreArchivedCard(const T:TWLTenant;const UserId,BoardId,CardId,Move:string):Boolean;
-var Scope,ArchivedScope:string;
+function CardArchiveActivitySql(Db:TWLDb;const UserId,BoardId,CardId,ListId,Scope,Stamp,Kind:string):string;
+var ActivityId:string;
+begin
+  ActivityId:=NewId;
+  Result:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+    'SELECT '+QuotedStr(ActivityId)+','+QuotedStr(Kind)+','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+    ',json_object(''cardTitle'',title) FROM cards WHERE '+Scope+'; '+
+    NotificationsSql(Db,UserId,BoardId,ListId,CardId,'',ActivityId,Kind);
+end;
+
+function RestoreArchivedCard(const T:TWLTenant;const UserId,BoardId,CardId,Move,ToList:string):Boolean;
+var Scope,ArchivedScope,ListId,Stamp:string; Rows:TWLRows;
 begin
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   ArchivedScope:=Scope+' AND archived=1';
+  Rows:=T.Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE '+ArchivedScope+';');
+  if Length(Rows)<>1 then Exit(False);
+  ListId:=IfThen(ToList='',Rows[0][0],ToList);
+  Stamp:=QuotedStr(NowIso);
   Result:=T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+ArchivedScope+
     ') THEN 1 ELSE json(''Archived card scope changed'') END; UPDATE cards SET archived=0,archivedAt=NULL'+Move+
-    ',modifiedAt='+QuotedStr(NowIso)+' WHERE '+ArchivedScope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+
-    Scope+' AND archived=0) THEN 1 ELSE json(''Restore failed'') END; COMMIT;');
+    ',modifiedAt='+Stamp+' WHERE '+ArchivedScope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+
+    Scope+' AND archived=0) THEN 1 ELSE json(''Restore failed'') END; '+CardArchiveActivitySql(T.Db,UserId,BoardId,CardId,ListId,Scope,Stamp,'restoredCard')+'COMMIT;');
   if Result then RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'archived',True,False)
   else T.Db.Exec('ROLLBACK;');
 end;
@@ -2073,7 +2087,7 @@ begin
   for i:=0 to High(R) do
   begin
     if not ListHasRoom(T.Db,BoardId,R[i][1],Title) then begin Inc(Skipped);Continue;end;
-    if not RestoreArchivedCard(T,UserId,BoardId,R[i][0],'') then begin Error:='Could not restore';Exit(500);end;
+    if not RestoreArchivedCard(T,UserId,BoardId,R[i][0],'','') then begin Error:='Could not restore';Exit(500);end;
   end;
   Result:=200;
 end;
@@ -2173,7 +2187,7 @@ begin
         if Length(R)=1 then Move:=Move+',swimlaneId='+QuotedStr(R[0][0]);
       end;
     end;
-    if not RestoreArchivedCard(T,UserId,BoardId,ItemId,Move) then begin Error:='Could not restore';Exit(500);end;
+    if not RestoreArchivedCard(T,UserId,BoardId,ItemId,Move,ToList) then begin Error:='Could not restore';Exit(500);end;
     Exit(200);
   end;
   Stamp:=QuotedStr(NowIso);
@@ -18710,7 +18724,7 @@ end;
 
 // POST card archive — archives by default; body isArchive=false unarchives.
 procedure ApiCardArchive(aRequest: TRequest; aResponse: TResponse);
-var T:TWLTenant;UserId,CardId,BoardId,LegacyValue,Scope,Predicate,Stamp,ArchivedAt:string;
+var T:TWLTenant;UserId,CardId,BoardId,LegacyValue,Scope,Predicate,Stamp,ArchivedAt,Activity:string;
   Legacy,Archive,WasArchived:Boolean;Rows:TWLRows;Reply:TJSONObject;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
@@ -18721,7 +18735,7 @@ begin
   LegacyValue:=BodyField(aRequest,'isArchive');Legacy:=Archive and (LegacyValue<>'');
   if Legacy then Archive:=BoolInt(LegacyValue)=1;
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
-    ' AND listId='+QuotedStr(aRequest.RouteParams['listId']);
+    ' AND listId='+QuotedStr(aRequest.RouteParams['listId'])+' AND deletedAt IS NULL';
   Predicate:=Scope;
   if not Legacy then Predicate:=Predicate+' AND archived='+IntToStr(Ord(not Archive));
   Rows:=T.Db.Query('SELECT archived FROM cards WHERE '+Predicate+';');
@@ -18730,11 +18744,15 @@ begin
   if Legacy then Predicate:=Predicate+' AND archived='+IntToStr(Ord(WasArchived));
   Stamp:=NowIso;ArchivedAt:='NULL';
   if Archive then ArchivedAt:=QuotedStr(Stamp);
+  Activity:='';
+  if Archive<>WasArchived then
+    Activity:=CardArchiveActivitySql(T.Db,UserId,BoardId,CardId,aRequest.RouteParams['listId'],Scope,
+      QuotedStr(Stamp),IfThen(Archive,'archivedCard','restoredCard'));
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Predicate+
     ')=1 THEN 1 ELSE json(''Archive scope changed'') END; UPDATE cards SET archived='+IntToStr(Ord(Archive))+
     ',archivedAt='+ArchivedAt+',modifiedAt='+QuotedStr(Stamp)+' WHERE '+Predicate+
     '; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+' AND archived='+IntToStr(Ord(Archive))+
-    ')=1 THEN 1 ELSE json(''Archive write failed'') END; COMMIT;') then
+    ')=1 THEN 1 ELSE json(''Archive write failed'') END; '+Activity+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not change card archive state');Exit;end;
   RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'archived',WasArchived,Archive);
   if Legacy then SendCardById(aResponse,T.Db,CardId,UserId,False,BoardId)

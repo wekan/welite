@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify list and board watchers when REST archives or restores a card and
+  when HTML5 restores it. Restore events name the destination list and lane.
 - Let card editors delete their own comments from the HTML5 card. The
   notification tray retains the deleted text.
 - Verify that HTML5 comment creation and edit notifications retain their
