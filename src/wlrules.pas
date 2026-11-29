@@ -2379,8 +2379,11 @@ begin
   if Literal='1' then Result:='archived=1,archivedAt=COALESCE(archivedAt,'+Stamp+')';
 end;
 
+function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,Field,Group:string;
+  Content:TJSONObject; Expected:TJSONArray = nil):Integer; forward;
+
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
-var Prev, Next, Put, Expect: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField: string; R: TWLRows; Current: TJSONObject;
+var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField: string; R: TWLRows; Current: TJSONObject;
   function ValueOf(Content: TJSONData): string;
   var V: TJSONData;
   begin
@@ -2397,6 +2400,20 @@ begin
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
+  if ((Field = 'labelIds') and (Str(Row, 'group') = 'labels')) or
+    ((Field = Str(Row, 'group')) and ((Field = 'members') or (Field = 'assignees'))) then
+  begin
+    if not (Put is TJSONObject) or not (Expect is TJSONObject) or
+      (Str(TJSONObject(Expect), 'field') <> Field) then Exit;
+    ExpectedIds := TJSONObject(Expect).Find('value');
+    if not (ExpectedIds is TJSONArray) then Exit;
+    CardId := Str(Row, 'entityId');
+    Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(Str(Row, 'boardId')) + ' AND deletedAt IS NULL';
+    Result := RestoreCardIdSet(Db, UserId, Str(Row, 'boardId'), CardId, Str(Row, '_id'),
+      Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds)) = 1;
+    if not Result then Error := 'history-conflict';
+    Exit;
+  end;
   if (Field = 'customFields') and (Str(Row, 'group') = 'customFields') then
   begin
     CardId := Str(Row, 'entityId');
@@ -3131,7 +3148,7 @@ begin
 end;
 
 function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,Field,Group:string;
-  Content:TJSONObject):Integer;
+  Content:TJSONObject; Expected:TJSONArray):Integer;
 var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Guard, TableName, ColumnName, TargetScope:string; Index:Integer;
 begin
   Value:=Content.Find('value');
@@ -3160,6 +3177,9 @@ begin
   if Length(Rows)<>1 then Exit(0);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+CardScope+') AND '+Snapshot+'='+Q(Rows[0][0])+
     ' AND NOT EXISTS(SELECT 1 FROM json_each('+Ids+') j WHERE NOT EXISTS('+TargetScope+'))';
+  if Expected <> nil then
+    Guard := Guard + ' AND ' + Snapshot + '=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each(' +
+      Q(Expected.AsJSON) + ') ORDER BY value))';
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Card assignments changed'') END; '+
     'DELETE FROM '+TableName+' WHERE cardId='+Q(CardId)+'; INSERT INTO '+TableName+'(cardId,'+ColumnName+') SELECT DISTINCT '+
     Q(CardId)+',value FROM json_each('+Ids+'); COMMIT;') then
@@ -3167,6 +3187,7 @@ begin
     Db.Exec('ROLLBACK;');
     Exit(0);
   end;
+  if Expected <> nil then Exit(1);
   Before:=TJSONObject.Create(['field',Field,'value',GetJSON(Rows[0][0])]);
   try
     try
