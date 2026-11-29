@@ -523,6 +523,7 @@ procedure ApiCardMember(aRequest: TRequest; aResponse: TResponse);     // POST/D
 procedure ApiCardAssignee(aRequest: TRequest; aResponse: TResponse);   // POST/DELETE card assignee
 procedure ApiCardArchive(aRequest: TRequest; aResponse: TResponse);    // POST archive/unarchive
 procedure ApiBulkCardLabels(aRequest:TRequest;aResponse:TResponse);
+procedure BulkCardLabelsForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict:Boolean);
 procedure ApiBulkCardDelete(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCardDelete(aRequest: TRequest; aResponse: TResponse);     // DELETE card
 procedure ApiListDelete(aRequest: TRequest; aResponse: TResponse);     // DELETE list (+ its cards)
@@ -18646,8 +18647,8 @@ begin
   SendJson(aResponse,'{"_id":"'+StringToJSONString(CardId)+'"}');
 end;
 
-procedure ApiBulkCardLabels(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;UserId,BoardId,Cards,AddIds,RemoveIds,CardScope,LabelCheck,Permission,Bindings,Sql,CardId:string;
+procedure BulkCardLabelsForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict:Boolean);
+var RequiredScope,Cards,AddIds,RemoveIds,CardScope,LabelCheck,Permission,Bindings,Sql,CardId:string;
   Body,Reply,Item:TJSONObject;Input:TJSONData;Updated,NotFound,Labels:TJSONArray;
   Source:TSelectionScope;Policy:TFieldPolicy;Rows:TWLRows;I,J:Integer;
   function ReadIds(const Name:string;Required:Boolean):string;
@@ -18663,9 +18664,6 @@ var T:TWLTenant;UserId,BoardId,Cards,AddIds,RemoveIds,CardScope,LabelCheck,Permi
     if Value.Count<>0 then Result:=Value.AsJSON;
   end;
 begin
-  if not ApiTenant(aRequest,aResponse,T) then Exit;
-  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  BoardId:=aRequest.RouteParams['boardId'];
   if not ApiAuthBoard(T,aResponse,UserId,BoardId,True) then Exit;
   Body:=nil;Reply:=nil;
   try
@@ -18681,16 +18679,28 @@ begin
         Source.StringField('cards','id')+' AND '+Source.StringField('cards','boardId');
       LabelCheck:='NOT EXISTS(SELECT 1 FROM json_each('+AddIds+') wanted WHERE NOT EXISTS(SELECT 1 FROM board_labels'+
         ' WHERE boardId='+QuotedStr(BoardId)+' AND id=wanted.value AND '+Source.StringField('board_labels','id')+'))';
+      if Strict then
+        LabelCheck:=LabelCheck+' AND NOT EXISTS(SELECT 1 FROM json_each('+RemoveIds+') wanted WHERE NOT EXISTS(SELECT 1 FROM board_labels'+
+          ' WHERE boardId='+QuotedStr(BoardId)+' AND id=wanted.value AND '+Source.StringField('board_labels','id')+'))';
       Bindings:='';
       for I:=0 to Source.Bindings.Count-1 do Bindings:=Bindings+Source.Bindings[I];
     finally Source.Free;end;
     Rows:=T.Db.Query('SELECT '+LabelCheck+';');
     if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
-    begin SendError(aResponse,400,'addLabelIds contains labels not on this board');Exit;end;
+    begin SendError(aResponse,400,IfThen(Strict,'A label is not on this board','addLabelIds contains labels not on this board'));Exit;end;
     Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
     try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
     CardScope:=CardScope+' AND id IN (SELECT value FROM json_each('+Cards+'))';
-    Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+LabelCheck+
+    RequiredScope:='';
+    if Strict then
+    begin
+      RequiredScope:='(SELECT count(*) FROM cards WHERE '+CardScope+')=(SELECT count(*) FROM json_each('+Cards+'))';
+      Rows:=T.Db.Query('SELECT '+RequiredScope+';');
+      if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
+      begin SendError(aResponse,400,'A selected card is not on the board');Exit;end;
+      RequiredScope:=' AND '+RequiredScope;
+    end;
+    Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+LabelCheck+RequiredScope+
       ' THEN 1 ELSE json(''Card label scope changed'') END; '+
       'DELETE FROM card_labels WHERE cardId IN (SELECT id FROM cards WHERE '+CardScope+
       ') AND labelId IN (SELECT value FROM json_each('+RemoveIds+')); '+
@@ -18714,6 +18724,14 @@ begin
     end;
     SendJson(aResponse,Reply.AsJSON);
   finally Reply.Free;Body.Free;end;
+end;
+
+procedure ApiBulkCardLabels(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId:string;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  BulkCardLabelsForUser(T,aRequest,aResponse,UserId,aRequest.RouteParams['boardId'],False);
 end;
 
 procedure ApiBulkCardDelete(aRequest:TRequest;aResponse:TResponse);

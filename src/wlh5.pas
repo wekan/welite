@@ -3008,6 +3008,21 @@ end;
 function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId: string; Writable: Boolean;
   const FilterView: string; PlainLinks, PlainSource: Boolean): string;
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
+  function SelectionLabels: string;
+  var Labels:TWLRows; Row:TWLRow;
+  begin
+    Result:='';
+    Labels:=Db.Query('SELECT id,COALESCE(name,''''),COALESCE(color,'''') FROM board_labels WHERE boardId='+
+      QuotedStr(BoardId)+' ORDER BY name,id;');
+    if Length(Labels)=0 then Exit;
+    Result:='<div class="js-selection-labels is-hidden"><h3>'+E(Words.Text('multi-selection-label','Labels'))+'</h3><ul class="sidebar-list">';
+    for Row in Labels do
+      Result:=Result+'<li><span class="card-label square card-label-'+HtmlAttr(Row[2])+'">'+E(IfThen(Row[1]<>'',Row[1],Row[2]))+
+        '</span> <button type="button" class="js-selection-label" data-label="'+HtmlAttr(Row[0])+
+        '" data-action="add">'+E(Words.Text('add-label','Add'))+'</button> <button type="button" class="js-selection-label" data-label="'+
+        HtmlAttr(Row[0])+'" data-action="remove">'+E(Words.Text('remove-label','Remove'))+'</button></li>';
+    Result:=Result+'</ul><p class="js-selection-label-error" role="alert"></p></div>';
+  end;
   function MoveObjectsPopup: string;
     function Destination(const Field, LabelText, EmptyText: string): string;
     begin
@@ -3155,7 +3170,7 @@ begin
       '</button></div><hr>', '') +
     // WeKan's multiselectionSidebar: what to do with the selected cards.
     IfThen(Writable, '<div class="multiselection-sidebar js-multiselection-view is-hidden"><h3>' +
-      E(Words.Text('multi-selection-on', 'Multi-Selection is on')) + '</h3><ul class="pop-over-list"><li><a class="js-archive-selection" href="#">' +
+      E(Words.Text('multi-selection-on', 'Multi-Selection is on')) + '</h3>' + SelectionLabels + '<ul class="pop-over-list"><li><a class="js-archive-selection" href="#">' +
       E(Words.Text('archive-selection', 'Move selection to Archive')) + '</a></li><li><a class="js-move-selection" href="#">' +
       E(Words.Text('move-selection', 'Move selection')) + '</a></li></ul></div>' + MoveObjectsPopup, '') +
     '<div class="archives-sidebar js-archives-view is-hidden"><h3>' + E(Words.Text('archives', 'Archives')) + '</h3>' + Archived + '</div>' +
@@ -13118,6 +13133,20 @@ begin
     // method such as /checklists/remove arrives as %2Fchecklists%2Fremove.
     ServeMethod(Request, Response, HTTPDecode(Copy(Path, 11, MaxInt)));
     Exit;
+  end;
+  if Request.Method = 'POST' then
+  begin
+    P := PathParts(Path);
+    if (Length(P) = 4) and (P[0] = 'b') and (P[2] = 'selection') and (P[3] = 'labels') then
+    begin
+      if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
+      if not Html5User(T.Db,Request,S) then Exit;
+      if not SameText(Trim(Copy(Request.ContentType, 1, Pos(';', Request.ContentType + ';') - 1)), 'application/json') then
+        SendJsonAnswer(Response, 415, '{"error":"Expected application/json"}')
+      else
+        BulkCardLabelsForUser(T,Request,Response,S.UserId,P[1],True);
+      Exit(True);
+    end;
   end;
   // The HTML5 view's forms (board.pug, _cardsec_*.pug), all under /b/:id/cards:
   //   /b/:id/cards                                    add a card
