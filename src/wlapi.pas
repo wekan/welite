@@ -16235,7 +16235,7 @@ begin
   else
     Sql:=Sql+'UPDATE checklist_items SET cardId='+Target+',boardId='+QuotedStr(DestinationBoard)+',modifiedAt='+Stamp+
       ' WHERE '+Items+'; UPDATE checklists SET cardId='+Target+',boardId='+QuotedStr(DestinationBoard)+',modifiedAt='+Stamp+
-      ' WHERE '+Checklist+'; UPDATE activities SET cardId='+Target+' WHERE cardId='+Source+' AND boardId='+QuotedStr(BoardId)+
+      ' WHERE '+Checklist+'; UPDATE activities SET cardId='+Target+' WHERE cardId='+Source+
       ' AND json_extract(data_json,''$.checklistId'')='+QuotedStr(ChecklistId)+'; ';
   if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not transfer checklist';Exit(409);end;

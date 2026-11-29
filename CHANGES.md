@@ -7,7 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## HTML5 mobile board navigation
 - Move or copy checklists from the card menu. Retain completion and item
   details, and assign distinct IDs to copied checklists and items. Chromium
-  verifies same-board and cross-board transfers.
+  verifies same-board and cross-board transfers. Activities follow the
+  checklist’s card reference on a round trip and retain their original board.
 - Keep the Enter-to-submit preference current when opening a card. Shared
   Chromium cases verify single checklist creation by click, Enter or Control+Enter.
 - Verify the translated Latin card export title and Kanboard and Asana
