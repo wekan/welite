@@ -921,6 +921,14 @@ def run(request,database,administrator,member,base):
         tiff_preview = int(hasattr(ctypes.CDLL('libtiff.so.6'), 'TIFFOpenOptionsSetMaxCumulatedMemAlloc'))
     except OSError:
         tiff_preview = 0
+    from view import load_test_webp
+    webp_preview = int(load_test_webp() is not None)
+    webp = bytes.fromhex('524946461c000000574542505650384c100000002f000000000750c2fe47ff0311d1ff00')
+    opaque_rgb_samples = (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565,
+                          bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4, webp)
+    exact_samples = opaque_rgb_samples + (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle,
+                                          tga_gray_alpha, tga_gray_alpha_rle, tga_555a_rle,
+                                          tga_indexed_rle, bmp_v4, bmp_v5)
     digest = hashlib.sha256(identity.encode()).hexdigest()
     segments = [digest[i:i+8] for i in range(0, len(digest), 8)]
     stored = Path(database).parent.parent.joinpath('attachme', *segments[:-1], segments[-1] + '.bin')
@@ -959,6 +967,8 @@ def run(request,database,administrator,member,base):
             ('image/tiff', tiff, tiff_preview),
             ('image/x-tiff', compressed_tiff, tiff_preview),
             ('image/tiff', tiff[:-1], 0),
+            ('image/webp', webp, webp_preview),
+            ('image/webp', webp[:-1], 0),
             ('image/x-tga', tga, 1),
             ('image/x-targa', tga, 1),
             ('image/x-tga', tga[:-1], 0),
@@ -1002,8 +1012,7 @@ def run(request,database,administrator,member,base):
                 for image in images:
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
-                    if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_gray_alpha, tga_gray_alpha_rle,
-                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_v4, bmp_v5, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4):
+                    if contents in exact_samples:
                         offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
@@ -1019,7 +1028,7 @@ def run(request,database,administrator,member,base):
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
                         elif contents in (tga_gray_alpha, tga_gray_alpha_rle):
                             expected = {4: (123, 96), 6: (123, 123, 123, 96)}[color_type]
-                        elif contents in (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4):
+                        elif contents in opaque_rgb_samples:
                             rgb = (255, 134 if contents == bmp565 else 132, 0)
                             expected = {2: rgb, 6: (*rgb, 255)}[color_type]
                         elif contents == tga_555a_rle and color_type == 2:

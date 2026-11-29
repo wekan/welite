@@ -37,6 +37,27 @@ OLD_CHROME = 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko
 IE = 'Mozilla/5.0 (Windows NT 6.1; Trident/7.0; rv:11.0) like Gecko'
 
 
+def load_test_webp():
+    webp = None
+    if sys.platform.startswith(('linux', 'freebsd')):
+        webp_libraries = ('libwebp.so.7',)
+    elif sys.platform == 'darwin':
+        webp_libraries = ('libwebp.7.dylib', '/opt/homebrew/opt/webp/lib/libwebp.7.dylib',
+                          '/usr/local/opt/webp/lib/libwebp.7.dylib')
+    else:
+        webp_libraries = ()
+    for library in webp_libraries:
+        try:
+            webp = ctypes.CDLL(library)
+        except OSError:
+            continue
+        if not all(hasattr(webp, symbol) for symbol in
+                   ('WebPGetInfo', 'WebPDecodeRGBAInto', 'WebPEncodeRGBA', 'WebPFree')):
+            webp = None
+        break
+    return webp
+
+
 def free_port():
     s = socket.socket()
     s.bind(('127.0.0.1', 0))
@@ -968,23 +989,7 @@ def http_checks(server, tmp, backend):
         status, headers, thumbnail, _ = request('GET', thumb_url, cookie=owner)
         assert status == 200
         assert headers['Cache-Control'] == 'private, no-store' and headers['X-Content-Type-Options'] == 'nosniff'
-        webp = None
-        if sys.platform.startswith(('linux', 'freebsd')):
-            webp_libraries = ('libwebp.so.7',)
-        elif sys.platform == 'darwin':
-            webp_libraries = ('libwebp.7.dylib', '/opt/homebrew/opt/webp/lib/libwebp.7.dylib',
-                              '/usr/local/opt/webp/lib/libwebp.7.dylib')
-        else:
-            webp_libraries = ()
-        for library in webp_libraries:
-            try:
-                webp = ctypes.CDLL(library)
-            except OSError:
-                continue
-            if not all(hasattr(webp, symbol) for symbol in
-                       ('WebPGetInfo', 'WebPDecodeRGBAInto', 'WebPEncodeRGBA', 'WebPFree')):
-                webp = None
-            break
+        webp = load_test_webp()
         if webp:
             webp.WebPGetInfo.argtypes = (ctypes.c_char_p, ctypes.c_size_t,
                                         ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int))
