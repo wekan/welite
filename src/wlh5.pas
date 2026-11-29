@@ -611,7 +611,7 @@ begin
     Params[2] := IfThen(R[i][4] <> '', R[i][9], '');
     for k := 3 to High(DRAWER_PARAMS) do Params[k] := R[i][k + 7];
     CardUrl := '';
-    if (R[i][3] <> '') and (R[i][4] <> '') then
+    if (R[i][3] <> '') and (R[i][4] <> '') and (R[i][2] <> 'deleteCard') then
       CardUrl := '/b/' + HTTPEncode(R[i][3]) + '/' + HTTPEncode(R[i][7]) + '/' + HTTPEncode(R[i][4]);
     Known := False;
     for k := 0 to High(DRAWER_SENTENCES) do
