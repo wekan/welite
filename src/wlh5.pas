@@ -2030,7 +2030,7 @@ end;
 // as a tile, its thumbnail or its extension opening attachmentViewer, with
 // its name, size, download and delete.
 function AttachmentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable, Admin: Boolean): string;
-var R, C: TWLRows; i: Integer; Id, Name, Kind, Src, PreviewSrc, Ext, Act, Cover, Background: string; ThumbnailOnly: Boolean;
+var R, C: TWLRows; i: Integer; Id, Name, Kind, Src, PreviewSrc, Ext, Act, Cover, Background, Count: string; ThumbnailOnly: Boolean;
 begin
   C := Db.Query('SELECT COALESCE((SELECT coverId FROM cards WHERE id=' + QuotedStr(CardId) + '),''''),' +
     'COALESCE((SELECT backgroundImageURL FROM boards WHERE id=' + QuotedStr(BoardId) + '),'''');');
@@ -2038,9 +2038,13 @@ begin
   if Length(C) = 1 then begin Cover := C[0][0]; Background := C[0][1]; end;
   R := Db.Query('SELECT id,COALESCE(name,''''),COALESCE(type,''''),COALESCE(size,0) FROM attachments WHERE boardId=' +
     QuotedStr(BoardId) + ' AND cardId=' + QuotedStr(CardId) + ' AND ' + LiveAttachmentSQL(Db) + ' ORDER BY createdAt,id;');
+  Count := '';
+  if (Length(R) > 0) and BoardSettingFlag(Db, BoardId, 'allowsAttachmentCountOnCard', False) then
+    Count := ' <span class="card-details-item-count card-attachment-count">(' +
+      IntToStr(Length(R)) + ')</span>';
   Result := '<div class="card-checklist-attachmentGallery card-attachmentGallery">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="attachments" role="button" tabindex="0">' +
-    '<i class="fa fa-caret-down"></i><i class="fa fa-paperclip"></i> ' + E(Words.Text('attachments', 'Attachments')) + '</h3>' +
+    '<i class="fa fa-caret-down"></i><i class="fa fa-paperclip"></i> ' + E(Words.Text('attachments', 'Attachments')) + Count + '</h3>' +
     '<div class="attachment-gallery attachments js-attachments">';
   if Writable then
     Result := Result + '<a class="card-label add-label add-attachment js-add-attachment" href="#" title="' +
@@ -6448,7 +6452,9 @@ begin
     PutSection(Sections,'scrum',ScrumCardValues(Words,Card[0][11],ScrumVisibility,'card',SprintNames,ReleaseNames,False,IssueBadge,
       BoardId,IfThen(TextEditor,CardId,''),Card[0][12]));
     PutSection(Sections, 'customFields', CustomFieldsSection(Db, Words, S, BoardId, CardId, Writable));
-    PutSection(Sections, 'attachments', AttachmentsSection(Db, Words, BoardId, CardId, Writable, Writable and BoardCanAdmin(Db, S.UserId, BoardId)));
+    if BoardAllows(Db, BoardId, 'allowsAttachments') then
+      PutSection(Sections, 'attachments', AttachmentsSection(Db, Words, BoardId, CardId, Writable,
+        Writable and BoardCanAdmin(Db, S.UserId, BoardId)));
     if BoardAllows(Db, BoardId, 'allowsSubtasks') then
       PutSection(Sections, 'subtasks', SubtasksSection(Db, Words, S.UserId, BoardId, CardId, Writable));
     if BoardAllows(Db, BoardId, 'allowsChecklists') then

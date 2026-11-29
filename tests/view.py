@@ -1097,6 +1097,15 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsAttachmentListOnMinicard': False}}])[0] == 200
         assert b'class="minicard-attachment-name"' not in request('GET', route, cookie=owner)[2]
         att = re.search(rb'data-attachment="([^"]+)"', page).group(1).decode()
+        assert b'card-attachment-count' not in page
+        for settings, expected in [({'allowsAttachmentCountOnCard': True}, True),
+                                   ({'allowsAttachments': False}, False),
+                                   ({'allowsAttachments': True}, True),
+                                   ({'allowsAttachmentCountOnCard': False}, False)]:
+            assert method('/boards/update', [{'_id': board_id}, {'$set': settings}])[0] == 200
+            page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+            assert (b'card-attachment-count">(1)</span>' in page) == expected
+            assert (b'card-attachmentGallery' in page) == (settings.get('allowsAttachments') is not False)
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s/original/dot.png' % att, cookie=owner)
         assert status == 200 and body == png and headers.get('Content-Type') == 'image/png', headers
         assert headers.get('Content-Disposition', '').startswith('inline') and headers.get('X-Content-Type-Options') == 'nosniff'
