@@ -17086,7 +17086,7 @@ end;
 
 // GET checklists of a card / POST create a checklist
 procedure ApiCardChecklists(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, Title, Id, Due, Sql, Stamp, ItemTitle: string;
+var T: TWLTenant; UserId, BoardId, CardId, Title, Id, Due, Sql, Stamp, ItemTitle, ItemId: string;
   Body:TJSONObject;Value,Items,Item:TJSONData;i,Count:Integer;Rows:TWLRows;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
@@ -17125,14 +17125,18 @@ begin
         Id:=NewId;Stamp:=QuotedStr(NowIso);
         Sql:='BEGIN IMMEDIATE; INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) VALUES('+
           QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',0,'+Stamp+','+Stamp+','+Due+'); ';
+        Sql:=Sql+ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklist','checklists',
+          'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)');
         for i:=0 to Count-1 do
         begin
           Item:=Items;if Items.JSONType=jtArray then Item:=Items.Items[i];
           if (Item.JSONType<>jtString) or (Pos(#0,Item.AsString)>0) then raise Exception.Create('Invalid checklist item');
-          ItemTitle:=Item.AsString;
+          ItemTitle:=Item.AsString;ItemId:=NewId;
           Sql:=Sql+'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES('+
-            QuotedStr(NewId)+','+QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+
-            QuotedStr(ItemTitle)+','+IntToStr(i)+','+Stamp+','+Stamp+'); ';
+            QuotedStr(ItemId)+','+QuotedStr(Id)+','+QuotedStr(CardId)+','+QuotedStr(BoardId)+','+
+            QuotedStr(ItemTitle)+','+IntToStr(i)+','+Stamp+','+Stamp+'); '+
+            ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
+              'entry.id='+QuotedStr(ItemId),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)');
         end;
       except SendJson(aResponse,'{"error":"Invalid checklist title, items or dueAt"}',400);Exit;end;
       if not T.Db.Exec(Sql+'COMMIT;') then
@@ -17226,7 +17230,9 @@ begin
       if NewTitle<>'' then Predicate:=UpdateScope;
     end else
     begin
-      Statement:='DELETE FROM checklists WHERE '+Predicate;
+      Statement:=ChecklistActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
+        'entry.id='+QuotedStr(ChecklistId),'json_object(''checklistId'',entry.id,''checklistName'',entry.title)')+
+        'DELETE FROM checklists WHERE '+Predicate;
       FinalCheck:='NOT EXISTS(SELECT 1 FROM checklists WHERE '+Predicate+')';
     end;
     if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM checklists WHERE '+
@@ -17246,7 +17252,7 @@ end;
 
 // POST add an item to a checklist
 procedure ApiChecklistItems(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Title, Id, Due: string;
+var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Title, Id, Due, Stamp: string;
   Body:TJSONObject;Value:TJSONData;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
@@ -17276,12 +17282,14 @@ begin
       if (Trim(Title)='') or (Pos(#0,Title)>0) then raise Exception.Create('Invalid item title');
     except SendJson(aResponse,'{"error":"Invalid item title or dueAt"}',400);Exit;end;
   finally Body.Free;end;
-  Id := NewId;
+  Id := NewId;Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec(Format(
     'BEGIN IMMEDIATE; INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,createdAt,modifiedAt,dueAt) ' +
-    'VALUES(%s,%s,%s,%s,%s,0,%s,%s,%s); COMMIT;',
+    'VALUES(%s,%s,%s,%s,%s,0,%s,%s,%s); ',
     [QuotedStr(Id), QuotedStr(ChecklistId), QuotedStr(CardId), QuotedStr(BoardId),
-     QuotedStr(Title), QuotedStr(NowIso), QuotedStr(NowIso),Due])) then
+     QuotedStr(Title), Stamp, Stamp,Due])+
+    ChecklistActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'addChecklistItem','checklist_items',
+      'entry.id='+QuotedStr(Id),'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not create checklist item');Exit;end;
   SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
 end;
