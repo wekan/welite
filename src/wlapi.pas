@@ -3048,6 +3048,41 @@ begin
   end;
 end;
 
+procedure PruneAttachedCardLinks(Payload: TJSONObject);
+var Ids: TStringList; Cards: TJSONArray; Card: TJSONObject;
+  Links: TJSONData; Collection, Id: string; I, J: Integer;
+begin
+  Ids:=TStringList.Create;
+  try
+    Ids.CaseSensitive:=True;
+    Ids.Sorted:=True;
+    Ids.Duplicates:=dupIgnore;
+    for Collection in ['cards','subtaskItems'] do
+    begin
+      Cards:=Payload.Arrays[Collection];
+      for I:=0 to Cards.Count-1 do
+      begin
+        Id:=Cards.Objects[I].Get('_id','');
+        if Id<>'' then Ids.Add(Id);
+      end;
+    end;
+    for Collection in ['cards','subtaskItems'] do
+    begin
+      Cards:=Payload.Arrays[Collection];
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[I];
+        Links:=Card.Find('attachedCardIds');
+        if not (Links is TJSONArray) then Continue;
+        for J:=Links.Count-1 downto 0 do
+          if not (Links.Items[J] is TJSONString) or (Ids.IndexOf(Links.Items[J].AsString)<0) then
+            TJSONArray(Links).Delete(J);
+        if Links.Count=0 then Card.Delete('attachedCardIds');
+      end;
+    end;
+  finally Ids.Free;end;
+end;
+
 procedure PrepareNativeBoardExport(Db:TWLDb; Payload:TJSONObject;
   const BoardId,LaneId,ListId,CardId,ChecklistId,Fields:string; ExcludeArchive:Boolean);
 begin
@@ -3055,6 +3090,7 @@ begin
   if ExcludeArchive then ExcludeBoardArchive(Payload);
   ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
   if Fields<>'' then FilterBoardExportFields(Payload,Fields,True,False,True,True);
+  PruneAttachedCardLinks(Payload);
   if IncludesScrumExport(Fields) then
     AddScrumTransfer(Db,Payload,BoardId,ExcludeArchive or (LaneId<>'') or (ListId<>'') or
       (CardId<>'') or (ChecklistId<>''));

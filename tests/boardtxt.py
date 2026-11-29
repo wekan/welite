@@ -219,6 +219,18 @@ def run(request,database,administrator,member,base):
                 assert document['subtaskItems'] == []
     with sqlite3.connect(database) as con:
         con.execute("DELETE FROM attachments WHERE id='txtattachment'")
+    for fields in ('attachments', 'attachments,subtasks'):
+        options = urlencode(dict(token=administrator, cardId='txtcard', fields=fields))
+        status, _, body = request('GET', '/api/boards/boardtxt/export?' + options)
+        assert status == 200, body
+        status, _, archive = request('GET', '/api/boards/boardtxt/exportZip?' + options)
+        assert status == 200, archive
+        with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+            exported_zip = json.loads(bundle.read('wekan.json'))
+        for document in (json.loads(body), exported_zip):
+            card, = document['cards']
+            assert card['_id'] == 'txtcard'
+            assert card.get('attachedCardIds') == (['txtchild'] if 'subtasks' in fields else None)
     status, _, full_archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                       urlencode(dict(token=administrator)))
     assert status == 200, full_archive
