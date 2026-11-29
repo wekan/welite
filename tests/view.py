@@ -1003,6 +1003,12 @@ def http_checks(server, tmp, backend):
         assert request('POST', fields + '/toggle', {}, cookie=owner)[0] == 200
         status, _, page, _ = request('POST', fields, {'value': '123,45'}, cookie=owner)
         assert status == 200 and b'card-details-item-customfield' in page and b'>123.45<' in page, page[-400:]
+        assert b'minicard-custom-fields' not in request('GET', route, cookie=owner)[2]
+        assert method('/customFields/update', [{'_id': field_id}, {'$set': {'showOnCard': True}}])[0] == 200
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': True}}])[0] == 200
+        mini_fields = request('GET', route, cookie=owner)[2]
+        assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', mini_fields), re.findall(rb'minicard-custom-field[^<]*', mini_fields)
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': False}}])[0] == 200
         for term in ('123.45', '+123,450'):
             assert [match['id'] for match in search_cards(term)[1]] == [card_id]
         assert search_cards('123')[1] == []

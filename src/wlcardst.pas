@@ -794,6 +794,7 @@ begin
     'spentTime': Result := 'spentTime';
     'attachmentCount': Result := 'attachmentCount';
     'commentCount': Result := 'commentCount';
+    'customFields': Result := 'customFields';
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';

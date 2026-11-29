@@ -3,7 +3,8 @@ unit wlboard;
 {$CODEPAGE UTF8}
 interface
 uses SysUtils, Classes, HTTPDefs, fpjson, jsonparser, wldb, wlauth, wltenant,
-  wlhtml, wlcolors, wlmove, wlaccess, wldesign, wlenhanc, wlbrowse;
+  wlhtml, wli18n, wlcolors, wlmove, wlaccess, wldesign, wlenhanc, wlbrowse;
+function MiniCardFieldsInSnapshot(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator):string;
 function BoardListHtml(Db:TWLDb; const S:TWLSession; const LanguageTag:string=''):string;
 function BoardHtml(Db:TWLDb; const BoardId:string; const S:TWLSession; const Dir:string; X:Integer=1; Y:Integer=1; AllItems:Boolean=False; const OriginWidget:string=''; const OriginPath:string='';const LanguageTag:string='';const ExpandedList:string='';const SubtaskCard:string='';const HeaderNavigation:string='';Columns:Integer=6;VisibleRows:Integer=4;const ViewCommand:string=''):string;
 function BoardMoveDirection(Db:TWLDb;const S:TWLSession;Request:TRequest;out Rtl:Boolean):Boolean;
@@ -18,7 +19,7 @@ procedure BoardAttachmentRenameEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentDeleteEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardDropdownEndpoint(aRequest:TRequest;aResponse:TResponse);
 implementation
-uses DateUtils,Math,wli18n,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes;
+uses DateUtils,Math,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes;
 // WeKan's card route /b/:boardId/:slug/:cardId (wlroutes), with the board's own slug.
 function CardUrl(Db:TWLDb;const BoardId,CardId:string;const S:TWLSession):string;
 begin
@@ -189,7 +190,7 @@ begin
     HtmlAttr(Words.Text('save','Save'))+'"></form>';
 end;
 
-function CardFieldsHtml(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator;MiniCard:Boolean):string;
+function CardFieldsHtml(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator;MiniCard:Boolean;RequireShown:Boolean=False):string;
 var Values:TJSONArray;Field,Definition:TJSONObject;Value,ShowLabel:TJSONData;
   Policy:TFieldPolicy;Id,Caption,Display:string;I:Integer;
 begin
@@ -208,6 +209,7 @@ begin
         Definition:=ReadDefinition(Db,Id);
         if Definition=nil then Continue;
         try
+          if RequireShown and not Definition.Get('showOnCard',True) then Continue;
           Display:='';
           if (Value<>nil) and (Value.JSONType<>jtNull) then Display:=MiniCardFieldValue(Definition,Value,Words);
           if not MiniCard and (Definition.Get('type','')='dropdown') and Policy.Allowed(Id,True) then
@@ -227,6 +229,11 @@ begin
       end;
     except Result:='';end;
   finally Values.Free;Policy.Free;end;
+end;
+
+function MiniCardFieldsInSnapshot(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator):string;
+begin
+  Result:=CardFieldsHtml(Db,S,BoardId,CardId,Words,True,True);
 end;
 
 function MiniCardFields(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator):string;

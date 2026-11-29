@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3515,6 +3515,7 @@ var i: Integer; Profile: TWLRows; Site, Setting: TJSONData; Raw: string;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
   Result.LinkedCard := BoardSettingFlag(Db, BoardId, 'allowsLinkedCardOnMinicard', True);
+  Result.CustomFields := BoardSettingFlag(Db, BoardId, 'allowsCustomFieldsOnMinicard', False);
   Result.Menu := BoardSettingFlag(Db, BoardId, 'allowsMinicardMenu', True);
   Result.Collapse := BoardSettingFlag(Db, BoardId, 'allowsMinicardCollapse', True);
   Raw := SharedFirstDocument(Db, 'settings');
@@ -3861,7 +3862,7 @@ begin
 end;
 
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
-  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup:string): string;
+  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -3884,6 +3885,8 @@ begin
   Mark := 0;
   if not Shows.LabelsAbove then Result := Result + LabelMarkup;
   Piece('labels');
+  if FieldMarkup <> '' then Result := Result + '<div class="minicard-custom-fields">' + FieldMarkup + '</div>';
+  Piece('customFields');
   if Shows.Dependencies then Result := Result + MinicardDependencies(Db, Words, UserId, BoardId, CardId, LinkedId);
   Piece('dependencies');
   if Shows.SortingNumber then
@@ -5761,7 +5764,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
+  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -6028,6 +6031,17 @@ begin
         SourceLink := '';
         if Shows.LinkedCard then
           SourceLink := MinicardSourceLink(Db, Words, S.UserId, BoardId, Cards[k][0], Cards[k][25], Cards[k][26]);
+        FieldMarkup := '';
+        if Shows.CustomFields then
+        begin
+          FieldBoard := BoardId;
+          FieldCard := Cards[k][0];
+          if (Cards[k][18] = '') or
+            (ViewCardSource(Db, BoardId, Cards[k][0], FieldBoard, FieldCard) and
+              (BoardCanRead(Db, S.UserId, FieldBoard) or
+                (AssignedOnlyMember(Db, S.UserId, FieldBoard) and CardAssignedTo(Db, S.UserId, FieldBoard, FieldCard)))) then
+            FieldMarkup := MiniCardFieldsInSnapshot(Db, S, FieldBoard, FieldCard, Words);
+        end;
         LabelMarkup := '';
         if Shows.Labels and (not Shows.LabelsAbove or not MinicardFolded) then
           LabelMarkup := MinicardLabels(Db, S.UserId, BoardId, Cards[k][0], Cards[k][18], Shows.LabelText);
@@ -6064,7 +6078,7 @@ begin
             IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
           MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup) + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then
