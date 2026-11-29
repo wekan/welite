@@ -2108,8 +2108,8 @@ begin
 end;
 
 function LinearBoard(Board:TJSONObject):string;
-var Lines, ListNames, LaneNames, LabelNames, UserNames, FieldNames:TStringList;
-  Cards:TJSONArray; Card, Fields, Entry:TJSONObject; Values, Value:TJSONData;
+var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
+  Cards,Definitions:TJSONArray; Card, Fields:TJSONObject; Values:TJSONData;
   Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate:string;
   I,J:Integer; Number:Double; Decimal:TFormatSettings;
 
@@ -2123,14 +2123,14 @@ var Lines, ListNames, LaneNames, LabelNames, UserNames, FieldNames:TStringList;
 
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
-  LabelNames:=TStringList.Create; UserNames:=TStringList.Create; FieldNames:=TStringList.Create;
+  LabelNames:=TStringList.Create; UserNames:=TStringList.Create;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
-    UserNames.CaseSensitive:=True; FieldNames.CaseSensitive:=True;
+    UserNames.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title'); IndexNames(LaneNames,Board.Arrays['swimlanes'],'title');
     IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
-    IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    IndexNames(UserNames,Board.Arrays['users'],'username'); Definitions:=Board.Arrays['customFields'];
     AddCsvRow(Lines,['ID','Team','Title','Description','Status','Estimate','Priority','Project ID','Project','Creator',
       'Assignee','Labels','Cycle Number','Cycle Name','Cycle Start','Cycle End','Created','Updated','Started','Triaged',
       'Completed','Canceled','Archived','Due Date','Parent issue','Initiatives','Project Milestone ID','Project Milestone','SLA Status'],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
@@ -2164,16 +2164,8 @@ begin
         if Tags<>'' then Tags:=Tags+', ';
         Tags:=Tags+Name;
       end;
-      Fields:=TJSONObject.Create;
+      Fields:=ExportCardFields(Card,Definitions);
       try
-        Values:=Card.Find('customFields');
-        if Values is TJSONArray then for J:=0 to Values.Count-1 do
-        begin
-          Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
-          Value:=Entry.Find('value');
-          if (Name<>'') and (Value<>nil) and (Value.JSONType in [jtString,jtBoolean,jtNumber]) and
-            (Fields.Find(Name)=nil) then Fields.Add(Name,Value.AsString);
-        end;
         Priority:=Fields.Get('Priority','');
         if (Priority<>'Urgent') and (Priority<>'High') and (Priority<>'Medium') and (Priority<>'Low') then
           Priority:='No priority';
@@ -2187,7 +2179,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
-  finally FieldNames.Free; UserNames.Free; LabelNames.Free; LaneNames.Free; ListNames.Free; Lines.Free; end;
+  finally UserNames.Free; LabelNames.Free; LaneNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function MeisterTaskBoard(Board:TJSONObject):string;
