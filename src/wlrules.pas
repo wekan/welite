@@ -3972,7 +3972,15 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     finally Put:=SprintTarget; Guard:=SprintGuard; Seen.Free; end;
   end;
 
-  function PrepareImportedObservations:Boolean;
+  function ReplayableImportedSprint(Doc:TJSONObject):Boolean;
+  begin
+    Result:=(Str(Doc,'state')='planned') or ((Str(Doc,'state')='closed') and
+      (Direction<>'restore') and (Doc.Find('startSnapshot') is TJSONObject) and
+      (Doc.Find('closeSnapshot') is TJSONObject) and
+      (Str(Doc.Objects['startSnapshot'],'stored')='') and (Str(Doc.Objects['closeSnapshot'],'stored')=''));
+  end;
+
+  function PrepareImportedObservations(BatchItems:TJSONArray=nil):Boolean;
   const Hints='{"startedAt":"date","capturedAt":"date","snapshot":{"at":"date"}}';
   var Content,Observations,RecordData:TJSONData; Expected,Stored:TJSONObject;
     Seen:TStringList; Tbl,Raw,Col,DailyScope,ObservationId,RowScope,Snapshot:string;
@@ -3981,7 +3989,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     Result:=False;
     Content:=Row.Find('newContent');
     Observations:=nil;
-    if Content is TJSONObject then Observations:=TJSONObject(Content).Find('dailyObservations');
+    if BatchItems<>nil then Observations:=BatchItems
+    else if Content is TJSONObject then Observations:=TJSONObject(Content).Find('dailyObservations');
     if Observations=nil then Exit(True);
     if not (Observations is TJSONArray) or (Observations.Count=0) or (Observations.Count>10000) or
       (Direction='restore') then Exit;
@@ -4033,7 +4042,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     finally Seen.Free; end;
   end;
 
-  procedure GuardPlanningRemoval(const ImportedEventIds:string='NULL'; const ImportedCardIds:string='');
+  procedure GuardPlanningRemoval(const ImportedEventIds:string='NULL'; const ImportedCardIds:string=''; const ImportedSprintIds:string='');
   var Single,Multiple,Tbl,Raw,Col,Source,Excluded:string;
 
     procedure ExcludeReferences(const Collection,NativeTable,Path:string);
@@ -4050,6 +4059,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       end;
       Excluded:='';
       if (Collection='scrumEvents') and (ImportedEventIds<>'NULL') then Excluded:=' AND json_extract('+Col+',''$._id'') NOT IN ('+ImportedEventIds+')';
+      if (Collection='scrumSprints') and (ImportedSprintIds<>'') then
+        Excluded:=' AND json_extract('+Col+',''$._id'') NOT IN ('+ImportedSprintIds+')';
       Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+
         ',''$.boardId'')='+Q(BoardId)+' AND json_extract('+Col+','+Q(Path)+')='+Q(Id)+Excluded+')';
     end;
@@ -4074,8 +4085,9 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
   function ReplayImportedPlanningBatch:Boolean;
-  var Changed,Checks,Statements,Raw,LiveSql,EventIds,CardIds,SprintRef,RefTable,RefCol,RefRaw:string;
-    J,K:Integer; Seen,AddedSprints,AddedReleases:TStringList; FollowUps,StoredMeta:TJSONData;
+  var Changed,Checks,Statements,Raw,LiveSql,EventIds,CardIds,SprintIds,SprintRef,RefTable,RefCol,RefRaw:string;
+    J,K:Integer; Seen,AddedSprints,AddedReleases:TStringList; FollowUps,StoredMeta,Content,Observations,Observation:TJSONData;
+    BySprint:TJSONObject; DailyItems:TJSONArray;
   begin
     Result:=False;
     Error:='history-conflict';
@@ -4099,9 +4111,9 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     else begin HistoryTable:='_wl_change_history'; HistoryColumn:='document'; end;
     Changed:=Changed+'SELECT CASE WHEN '+PartGuard(Row)+' THEN 1 ELSE json(''Scrum History changed'') END; ';
     Statements:='';
-    EventIds:=''; CardIds:='';
+    EventIds:=''; CardIds:=''; SprintIds:='';
     Seen:=TStringList.Create;
-    AddedSprints:=TStringList.Create; AddedReleases:=TStringList.Create;
+    AddedSprints:=TStringList.Create; AddedReleases:=TStringList.Create; BySprint:=TJSONObject.Create;
     try
       Seen.CaseSensitive:=True; Seen.Sorted:=True;
       AddedSprints.CaseSensitive:=True; AddedSprints.Sorted:=True;
@@ -4118,8 +4130,14 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           if CardIds<>'' then CardIds:=CardIds+',';
           CardIds:=CardIds+Q(Id);
         end
-        else if not BeforeNull or ((Kind<>'scrum-event') and (Str(After,'state')<>'planned')) then Exit;
-        if Kind='scrum-sprint' then AddedSprints.Add(Id);
+        else if not BeforeNull then Exit;
+        if Kind='scrum-sprint' then
+        begin
+          if not ReplayableImportedSprint(After) then Exit;
+          AddedSprints.Add(Id);
+          if SprintIds<>'' then SprintIds:=SprintIds+',';
+          SprintIds:=SprintIds+Q(Id);
+        end;
         if Kind='scrum-release' then AddedReleases.Add(Id);
         if Kind='scrum-event' then
         begin
@@ -4127,6 +4145,21 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           EventIds:=EventIds+Q(Id);
         end;
         Seen.Add(Kind+':'+Id);
+      end;
+      Content:=Row.Find('newContent');
+      Observations:=TJSONObject(Content).Find('dailyObservations');
+      if Observations<>nil then
+      begin
+        if not (Observations is TJSONArray) or (Observations.Count>10000) then Exit;
+        for J:=0 to Observations.Count-1 do
+        begin
+          Observation:=Observations.Items[J];
+          if not (Observation is TJSONObject) then Exit;
+          SprintRef:=Str(TJSONObject(Observation),'sprintId');
+          if AddedSprints.IndexOf(SprintRef)<0 then Exit;
+          if BySprint.Find(SprintRef)=nil then BySprint.Add(SprintRef,TJSONArray.Create);
+          BySprint.Arrays[SprintRef].Add(Observation.Clone);
+        end;
       end;
       if EventIds='' then EventIds:='NULL';
       for J:=0 to NextRecords.Count-1 do
@@ -4180,6 +4213,12 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(NativeTable)))<>1 then Exit;
           TableName:=NativeTable; ColumnName:='document';
         end;
+        DailySql:='';
+        if Kind='scrum-sprint' then
+        begin
+          DailyItems:=TJSONArray(BySprint.Find(Id));
+          if (DailyItems<>nil) and not PrepareImportedObservations(DailyItems) then Exit;
+        end;
         Scope:='json_extract('+ColumnName+',''$._id'')='+Q(Id)+' AND json_extract('+ColumnName+',''$.boardId'')='+Q(BoardId);
         LiveSql:='SELECT 1 FROM '+TableName+' WHERE '+Scope;
         Guard:='1';
@@ -4190,13 +4229,18 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Original:=Rows[0][0];
           Expected:=After; Put:=After;
           if not PreparePlanningUpdate(Mutation) then Exit;
-          GuardPlanningRemoval(EventIds,CardIds);
+          GuardPlanningRemoval(EventIds,CardIds,SprintIds);
           Guard:=Guard+' AND EXISTS('+LiveSql+' AND json('+ColumnName+')='+Q(Original)+')';
-          Statements:=Statements+'DELETE FROM '+TableName+' WHERE '+Scope+'; ';
+          Statements:=Statements+DailySql+'DELETE FROM '+TableName+' WHERE '+Scope+'; ';
         end
         else
         begin
           Guard:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+Q(Id)+')';
+          if Kind='scrum-sprint' then
+          begin
+            Put:=After;
+            if not RequireReferences('rolloverSprintId','','scrumSprints','_wl_scrum_sprints',AddedSprints) then Exit;
+          end;
           if Kind='scrum-event' then
           begin
             SprintRef:=Str(After,'sprintId');
@@ -4236,6 +4280,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
             else Statements:=Statements+'INSERT INTO '+TableName+'(id,boardId,document) VALUES('+Q(Id)+','+
               Q(BoardId)+','+Q(Current.AsJSON)+'); ';
           finally Current.Free; end;
+          Statements:=Statements+DailySql;
         end;
         Changed:=Changed+'SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Scrum import record changed'') END; ';
       end;
@@ -4248,7 +4293,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       begin Db.Exec('ROLLBACK;'); Exit; end;
       Error:='';
       Result:=True;
-    finally AddedReleases.Free; AddedSprints.Free; Seen.Free; end;
+    finally BySprint.Free; AddedReleases.Free; AddedSprints.Free; Seen.Free; end;
   end;
 
 begin
@@ -4267,7 +4312,7 @@ begin
     (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
   begin
     Value:=Row.Find('newContent');
-    if (Value is TJSONObject) and (TJSONObject(Value).Find('dailyObservations')=nil) then
+    if Value is TJSONObject then
     begin
       Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
       if BeforeNull or (Kind='card') then Exit(ReplayImportedPlanningBatch);
@@ -4299,10 +4344,7 @@ begin
   Planning:=(Kind='scrum-sprint') or (Kind='scrum-release') or (Kind='scrum-event');
   ImportedCreation:=Planning and (PriorRecords.Count=1) and BeforeNull and
     (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') and
-    ((Kind<>'scrum-sprint') or (Str(After,'state')='planned') or
-      ((Str(After,'state')='closed') and (Direction<>'restore') and
-        (After.Find('startSnapshot') is TJSONObject) and (After.Find('closeSnapshot') is TJSONObject) and
-        (Str(After.Objects['startSnapshot'],'stored')='') and (Str(After.Objects['closeSnapshot'],'stored')='')));
+    ((Kind<>'scrum-sprint') or ((After<>nil) and ReplayableImportedSprint(After)));
   if not CardsOnly and (((Before=nil) and not (Planning and BeforeNull and
     ((Str(Row,'changeType')='added') or (Str(Row,'changeType')='restored') or ImportedCreation))) or
     (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or (Id='') or
