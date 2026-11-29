@@ -575,9 +575,15 @@ def http_checks(server, tmp, backend):
         card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester')
         page = shown()
         assert page.count(b'Linked &lt;requester&gt;') == 2 and b'Stale requester' not in page
+        assert b'class="card-requester">owner</span>' in opened()
+        assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 200
+        assert b'class="member minicard-requester"' not in shown()
+        assert request('POST', picker_path, {'field': 'requester-add', 'value': login['id']}, cookie=owner)[0] == 200
+        assert shown().count(b'class="member minicard-requester"') == 2
         linked_requester_fixture("UPDATE cards SET archived=1 WHERE id='requester-source'")
         page = shown()
         assert b'Linked &lt;requester&gt;' not in page and b'Stale requester' not in page
+        assert request('POST', picker_path, {'field': 'requester-remove', 'value': login['id']}, cookie=owner)[0] == 403
         card_set(type='cardType-card', linkedId=None, requestedBy='')
         linked_requester_fixture("DELETE FROM cards WHERE id='requester-source'")
         card_set(description='**Minicard preview**', locationAddress='Fallback & address', dateLastActivity='2026-03-21T12:00:00.000Z')

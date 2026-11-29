@@ -3304,11 +3304,11 @@ end;
 
 // _cardsec_members.pug's people: WeKan's Requested By and Assigned By, free
 // text, each on a board that shows it; Edit when set, Add when empty.
-function PeopleSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, RequestedBy, AssignedBy: string;
+function PeopleSection(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, RequestedBy, AssignedBy: string;
   Editable: Boolean): string;
   function Person(const Field, Setting, Key, Caption, Icon, Value: string): string;
-  var Label_, Endpoint, Options: string; People, Kind: TWLRows; Row: TWLRow;
-    Picked: Boolean;
+  var Label_, Endpoint, Options, TargetBoard, TargetCard: string; People: TWLRows; Row: TWLRow;
+    Picked, CanPick: Boolean;
   begin
     Result := '';
     if not BoardAllows(Db, BoardId, Setting) then Exit;
@@ -3334,13 +3334,16 @@ function PeopleSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, R
     end;
     if Field = 'requestedBy' then
     begin
-      Kind := Db.Query('SELECT type FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' + QuotedStr(BoardId) + ';');
-      if (Length(Kind) = 1) and (Kind[0][0] = 'cardType-card') then
+      if ViewRequesterTarget(Db, BoardId, CardId, TargetBoard, TargetCard) and
+        (BoardCanRead(Db, UserId, TargetBoard) or
+        (AssignedOnlyMember(Db, UserId, TargetBoard) and CardAssignedTo(Db, UserId, TargetBoard, TargetCard))) then
       begin
+        CanPick := Editable and BoardCanWrite(Db, UserId, TargetBoard) and
+          BoardCanEditCardText(Db, UserId, TargetBoard) and BoardAllows(Db, TargetBoard, 'allowsRequestedBy');
         Endpoint := '/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/people';
         People := Db.Query('SELECT u.id,u.username,EXISTS(SELECT 1 FROM json_each(c.extra_json,''$.requesters'') ' +
           'WHERE type=''text'' AND value=u.id) FROM board_members m JOIN users u ON u.id=m.userId ' +
-          'JOIN cards c ON c.boardId=m.boardId WHERE c.id=' + QuotedStr(CardId) + ' AND m.boardId=' + QuotedStr(BoardId) +
+          'JOIN cards c ON c.boardId=m.boardId WHERE c.id=' + QuotedStr(TargetCard) + ' AND m.boardId=' + QuotedStr(TargetBoard) +
           ' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0 ORDER BY u.username,u.id;');
         Options := '';
         for Row in People do
@@ -3349,13 +3352,13 @@ function PeopleSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, R
           if Picked then
           begin
             Result := Result + '<span class="card-requester">' + E(Row[1]) + '</span>';
-            if Editable then
+            if CanPick then
               Result := Result + '<form class="js-remove-card-requester" method="post" action="' + Endpoint +
                 '" up-submit up-target=".board-wrapper"><input type="hidden" name="field" value="requester-remove">' +
                 '<input type="hidden" name="value" value="' + HtmlAttr(Row[0]) + '"><button type="submit">' +
                 E(Words.Text('remove', 'Remove')) + ' ' + E(Row[1]) + '</button></form>';
           end
-          else if Editable then
+          else if CanPick then
             Options := Options + '<option value="' + HtmlAttr(Row[0]) + '">' + E(Row[1]) + '</option>';
         end;
         if Options <> '' then
@@ -5897,7 +5900,7 @@ begin
       PutSection(Sections, 'labels', LabelsSection(Db, Words, BoardId, CardId, Writable));
     if BoardAllows(Db, BoardId, 'allowsMembers') then
       PutSection(Sections, 'members', MembersSection(Db, Words, CardId, Writable));
-    PutSection(Sections, 'members', PeopleSection(Db, Words, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
+    PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
     PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor));
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));
     PutSection(Sections, 'vote', VoteSection(Db, Words, S.UserId, BoardId, CardId));

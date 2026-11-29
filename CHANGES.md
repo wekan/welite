@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Edit the source card's picked requesters from linked HTML5 card details.
+  The picker uses active members of the source board and requires edit
+  access on both boards.
 - Add and remove active board members as requesters on local HTML5 cards.
   The card details and minicard show the selected people, and adding the
   same requester again keeps a single entry.

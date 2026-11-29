@@ -340,6 +340,7 @@ function BoardCanEditCardText(Db:TWLDb;const UserId,BoardId:string):Boolean;
 function ToggleViewCardMember(const T:TWLTenant;const UserId,BoardId,CardId,MemberId:string;out Error:string):Integer;
 // The card's Requested By or Assigned By (Field requestedBy or assignedBy),
 // free text, on a board that shows it.
+function ViewRequesterTarget(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
 function SetViewCardPerson(const T:TWLTenant;const UserId,BoardId,CardId,Field,Value:string;out Error:string):Integer;
 // The card's description, from the HTML5 view's description editor.
 function SetViewCardDescription(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out Error:string):Integer;
@@ -17475,20 +17476,37 @@ begin
   RecordCardTextHistory(T.Db,UserId,BoardId,CardId,Column,Old,Value);
 end;
 
+function ViewRequesterTarget(Db:TWLDb;const BoardId,CardId:string;out TargetBoard,TargetCard:string):Boolean;
+var Rows: TWLRows;
+begin
+  TargetBoard:='';TargetCard:='';
+  Rows:=Db.Query('SELECT target.boardId,target.id FROM cards c JOIN cards target ON '+
+    'target.id=CASE WHEN c.type=''cardType-linkedCard'' THEN c.linkedId ELSE c.id END '+
+    'JOIN boards b ON b.id=target.boardId WHERE c.id='+QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+
+    ' AND c.archived=0 AND c.deletedAt IS NULL AND target.type=''cardType-card'' '+
+    'AND target.archived=0 AND target.deletedAt IS NULL AND b.archived=0;');
+  Result:=Length(Rows)=1;
+  if Result then begin TargetBoard:=Rows[0][0];TargetCard:=Rows[0][1];end;
+end;
+
 function SetViewCardRequester(const T:TWLTenant;const UserId,BoardId,CardId,MemberId:string;
   Remove:Boolean;out Error:string):Integer;
-var Scope, Member, Existing, Updated, Stamp: string;
+var Scope, Member, Existing, Updated, Stamp, TargetBoard, TargetCard: string;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
   if not BoardAllows(T.Db,BoardId,'allowsRequestedBy') or not BoardCanEditCardText(T.Db,UserId,BoardId) then
   begin Error:='Board access forbidden';Exit(403);end;
-  if (MemberId='') or (Pos(#0,MemberId)>0) then begin Error:='Member not found';Exit(404);end;
-  if not Remove and not EnabledBoardMember(T.Db,BoardId,MemberId) then
-  begin Error:='userId is not an active member of this board';Exit(400);end;
-  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND type=''cardType-card''';
-  if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
+  if not ViewRequesterTarget(T.Db,BoardId,CardId,TargetBoard,TargetCard) then
   begin Error:='Card access forbidden';Exit(403);end;
+  Result:=ViewCardScope(T,UserId,TargetBoard,TargetCard,Error);
+  if Result<>200 then Exit;
+  if not BoardAllows(T.Db,TargetBoard,'allowsRequestedBy') or not BoardCanEditCardText(T.Db,UserId,TargetBoard) then
+  begin Error:='Board access forbidden';Exit(403);end;
+  if (MemberId='') or (Pos(#0,MemberId)>0) then begin Error:='Member not found';Exit(404);end;
+  if not Remove and not EnabledBoardMember(T.Db,TargetBoard,MemberId) then
+  begin Error:='userId is not an active member of this board';Exit(400);end;
+  Scope:='id='+QuotedStr(TargetCard)+' AND boardId='+QuotedStr(TargetBoard)+' AND archived=0 AND deletedAt IS NULL AND type=''cardType-card''';
   Member:=QuotedStr(MemberId);
   Existing:='CASE WHEN json_type(extra_json,''$.requesters'')=''array'' THEN json_extract(extra_json,''$.requesters'') ELSE ''[]'' END';
   if Remove then
