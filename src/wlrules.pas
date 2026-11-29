@@ -1002,29 +1002,61 @@ begin
   end;
 end;
 
+function RuleVars(Db: TWLDb; const A: TActivity): TStringList; forward;
+function SubstituteVars(const Text: string; Vars: TStringList): string; forward;
+
 function TriggerMatches(Db: TWLDb; const A: TActivity; Trigger: TJSONObject; const Fields: TStringArray): Boolean;
-var F, Want, Actual: string; V: TJSONData;
+var F, Want, Actual, Resolved, Name: string; V: TJSONData; Vars, Names: TStringList;
 begin
   V := Trigger.Find('boardId');
   if (V <> nil) and (V.JSONType = jtString) and (V.AsString <> '*') and (V.AsString <> A.BoardId) then Exit(False);
-  for F in Fields do
-  begin
-    V := Trigger.Find(F);
-    if (V = nil) or (V.JSONType = jtNull) then Continue;
-    if V.JSONType <> jtString then Exit(False);
-    Want := V.AsString;
-    if Want = '*' then Continue;
-    Actual := ActivityValue(Db, A, F);
-    if F = 'cardTitle' then
+  Vars := nil;
+  try
+    for F in Fields do
     begin
-      if not CardTitleMatches(Want, Actual) then Exit(False);
-      Continue;
+      V := Trigger.Find(F);
+      if (V = nil) or (V.JSONType = jtNull) then Continue;
+      if V.JSONType <> jtString then Exit(False);
+      Want := V.AsString;
+      if Want = '*' then Continue;
+      Actual := ActivityValue(Db, A, F);
+      if (Pos('{', Want) > 0) and (Pos('}', Want) > Pos('{', Want)) then
+      begin
+        if Actual = '' then Exit(False);
+        if Vars = nil then Vars := RuleVars(Db, A);
+        Resolved := SubstituteVars(Want, Vars);
+        Name := LowerCase(Trim(Want));
+        if (Name = '{creator}') or (Name = '{assignees}') or (Name = '{members}') then
+        begin
+          Names := TStringList.Create;
+          try
+            Names.StrictDelimiter := True;
+            Names.Delimiter := ',';
+            Names.DelimitedText := Resolved;
+            Name := '';
+            for Name in Names do
+              if Trim(Name) = Actual then Break;
+            if Trim(Name) <> Actual then Exit(False);
+          finally
+            Names.Free;
+          end;
+        end
+        else if Resolved <> Actual then Exit(False);
+        Continue;
+      end;
+      if F = 'cardTitle' then
+      begin
+        if not CardTitleMatches(Want, Actual) then Exit(False);
+        Continue;
+      end;
+      // A trigger names a member by username; the activity its actor by id.
+      if (F = 'userId') and (Want <> Actual) and (Want = UsernameOf(Db, Actual)) then Continue;
+      if Want <> Actual then Exit(False);
     end;
-    // A trigger names a member by username; the activity its actor by id.
-    if (F = 'userId') and (Want <> Actual) and (Want = UsernameOf(Db, Actual)) then Continue;
-    if Want <> Actual then Exit(False);
+    Result := True;
+  finally
+    Vars.Free;
   end;
-  Result := True;
 end;
 
 // WeKan's textContainsMatch: a case-insensitive substring; empty never matches.
@@ -1152,7 +1184,7 @@ end;
 
 // WeKan's rule variables: what an action's text may name.
 function RuleVars(Db: TWLDb; const A: TActivity): TStringList;
-var R: TWLRows; Member: string;
+var R: TWLRows; Member: string; i: Integer;
   function Names(const Sql: string): string;
   var N: TWLRows; i: Integer;
   begin
@@ -1192,6 +1224,17 @@ begin
     Q(A.CardId) + ' ORDER BY u.username;');
   Result.Values['members'] := Names('SELECT u.username FROM card_members m JOIN users u ON u.id=m.userId WHERE m.cardId=' +
     Q(A.CardId) + ' ORDER BY u.username;');
+  R := Db.Query('SELECT trim(f.name), CASE f.type ' +
+    'WHEN ''dropdown'' THEN (SELECT d.name FROM custom_field_dropdown_items d WHERE d.customFieldId=f.id AND d.id=v.value) ' +
+    'WHEN ''dropdownMultiSelect'' THEN (SELECT group_concat(d.name,'', '') FROM ' +
+    'json_each(CASE WHEN json_valid(v.value) THEN v.value ELSE ''[]'' END) j ' +
+    'JOIN custom_field_dropdown_items d ON d.customFieldId=f.id AND d.id=j.value) ' +
+    'ELSE v.value END FROM card_custom_field_values v JOIN cards c ON c.id=v.cardId ' +
+    'JOIN custom_fields f ON f.id=v.customFieldId JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=c.boardId ' +
+    'WHERE c.id=' + Q(A.CardId) + ' AND c.boardId=' + Q(A.BoardId) + ' AND f.adminOnly=0 ORDER BY f.id;');
+  for i := 0 to High(R) do
+    if (R[i][0] <> '') and (Pos('=', R[i][0]) = 0) and (R[i][1] <> '') then
+      Result.Values['customfield:' + Utf8Lower(R[i][0])] := R[i][1];
 end;
 
 // {name} becomes the variable; an unknown one stays as it is.
@@ -1207,7 +1250,7 @@ begin
       Close := Pos('}', Copy(Text, i + 1, MaxInt));
       if Close > 0 then
       begin
-        Name := LowerCase(Copy(Text, i + 1, Close - 1));
+        Name := Utf8Lower(Copy(Text, i + 1, Close - 1));
         if (Name <> '') and (Pos('{', Name) = 0) and (Vars.IndexOfName(Name) >= 0) then
         begin
           Result := Result + Vars.Values[Name];

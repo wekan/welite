@@ -278,6 +278,7 @@ inactive-account-security.e2e.js: admin-created administrator flags persist and 
 20-rules.e2e.js
 44-rules.e2e.js
 rule-move-direction.e2e.js
+rule-trigger-vars.e2e.js: a trigger list name read from a custom field fires only for the matching card
 rule-trigger-vars.e2e.js: the trigger editor explains which variables trigger fields accept
 rule-trigger-vars.e2e.js: the rule editor inserts a picked variable into the last focused field
 71-button-rule-boundary.e2e.js

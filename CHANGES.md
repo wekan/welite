@@ -5,6 +5,10 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Resolve rule trigger variables against the card that raised the activity.
+  A move can match the list named by a readable custom field. Admin-only
+  fields are excluded, and the shared Chromium test covers matching and
+  nonmatching cards.
 - Match Scrum snapshot lists by ID or by a title that is unique in both
   the source and destination.
 - Report missing snapshot cards separately from cards whose lists cannot
