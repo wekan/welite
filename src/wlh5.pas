@@ -8580,6 +8580,66 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     Result:=Code;
   end;
 
+  function ReadTimestamp(V:TJSONData; out Stamp:TDateTime):Boolean;
+  begin
+    if V is TJSONObject then V:=TJSONObject(V).Find('$date');
+    Result:=(V is TJSONString) and TryISO8601ToDate(V.AsString,Stamp,True);
+  end;
+
+  function ValidSprintLifecycle(Sprint:TJSONObject):Boolean;
+  var StartSnap,CloseSnap,StartedValue,CompletedValue,CancelledValue:TJSONData;
+    State,Reason,Field:string; Started,Completed,Cancelled,Stamp:TDateTime;
+
+    function ReadOptionalDate(Value:TJSONData; out Date:TDateTime):Boolean;
+    begin
+      Date:=0;
+      Result:=(Value=nil) or ReadTimestamp(Value,Date);
+    end;
+
+    function SameField(const Key:string):Boolean;
+    var Left,Right:TJSONData;
+    begin
+      Left:=TJSONObject(StartSnap).Find(Key);
+      Right:=TJSONObject(CloseSnap).Find(Key);
+      if (Left<>nil) and (Left.JSONType=jtNull) then Left:=nil;
+      if (Right<>nil) and (Right.JSONType=jtNull) then Right:=nil;
+      Result:=((Left=nil) and (Right=nil)) or
+        ((Left<>nil) and (Right<>nil) and (Left.AsJSON=Right.AsJSON));
+    end;
+
+  begin
+    Result:=False;
+    State:=Sprint.Get('state','');
+    if (State<>'planned') and (State<>'active') and (State<>'closed') and (State<>'cancelled') then Exit;
+    Reason:=Trim(Sprint.Get('cancellationReason',''));
+    StartSnap:=Sprint.Find('startSnapshot');
+    CloseSnap:=Sprint.Find('closeSnapshot');
+    StartedValue:=Sprint.Find('startedAt');
+    CompletedValue:=Sprint.Find('completedAt');
+    CancelledValue:=Sprint.Find('cancelledAt');
+    if not ReadOptionalDate(StartedValue,Started) or not ReadOptionalDate(CompletedValue,Completed) or
+      not ReadOptionalDate(CancelledValue,Cancelled) then Exit;
+    if ((StartSnap<>nil)<>(StartedValue<>nil)) or
+      ((State='planned') and (StartedValue<>nil)) or
+      (((State='active') or (State='closed')) and (StartedValue=nil)) or
+      ((State='closed')<>((CloseSnap<>nil) and (CompletedValue<>nil))) or
+      ((State<>'closed') and ((CloseSnap<>nil) or (CompletedValue<>nil))) or
+      ((State='cancelled')<>((CancelledValue<>nil) and (Reason<>''))) or
+      ((State<>'cancelled') and ((CancelledValue<>nil) or (Reason<>''))) then Exit;
+    if StartSnap<>nil then
+      if not (StartSnap is TJSONObject) or not ReadTimestamp(TJSONObject(StartSnap).Find('at'),Stamp) or
+        (Abs(Stamp-Started)>0.5/MSecsPerDay) then Exit;
+    if CloseSnap<>nil then
+    begin
+      if not (CloseSnap is TJSONObject) or not ReadTimestamp(TJSONObject(CloseSnap).Find('at'),Stamp) or
+        (Abs(Stamp-Completed)>0.5/MSecsPerDay) or (Completed<Started) then Exit;
+      for Field in ['unit','estimateSource','estimateCustomFieldId','completionPolicy'] do
+        if not SameField(Field) then Exit;
+    end;
+    if (StartedValue<>nil) and (CancelledValue<>nil) and (Cancelled<Started) then Exit;
+    Result:=True;
+  end;
+
   function ValidRolloverChains(Sprints:TJSONArray):Boolean;
   var ById:TStringList; State:array of Byte; Path:array of Integer;
     J,Current,Depth:Integer; Target:string; Ref:TJSONData;
@@ -8972,11 +9032,6 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     StartMs,CaptureMs:Int64;
     SprintId,Day,ObservationKey,FieldId,Id,TargetSprint,Path:string; Started,Captured,SnapshotAt:TDateTime;
 
-    function ReadTimestamp(V:TJSONData; out Stamp:TDateTime):Boolean;
-    begin
-      if V is TJSONObject then V:=TJSONObject(V).Find('$date');
-      Result:=(V is TJSONString) and TryISO8601ToDate(V.AsString,Stamp,True);
-    end;
 
   begin
     Result:='Invalid daily observation';
@@ -9390,6 +9445,8 @@ begin
             if (Key='') or (Length(Key)>200) or (Pos(#0,Key)>0) or (Ids.IndexOf(Key)>=0) or
               ((Kind<>'events') and (Trim(Item.Get('name',''))='')) then
               Exit(Fail(400,'invalid-scrum-transfer','Invalid planning record identifier or name'));
+            if (Kind='sprints') and not ValidSprintLifecycle(Item) then
+              Exit(Fail(400,'invalid-scrum-transfer','Inconsistent sprint lifecycle or snapshot date'));
             Ids.Add(Key);
             Incoming.Add(Item.Clone);
           end;
