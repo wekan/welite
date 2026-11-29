@@ -14442,7 +14442,7 @@ end;
 // status and why not.
 function WriteBoardField(const T:TWLTenant;const UserId,BoardId,Name,Typ:string;const Flags:TDefinitionFlags;
   Settings:TJSONObject;out Id,Error:string):Integer;
-var Stamp,Sql,GuardSql,DropdownSql,DropdownGuards,SortSql:string;Data:TJSONObject;Rows:TWLRows;Policy:TFieldPolicy;
+var Stamp,Sql,GuardSql,DropdownSql,DropdownGuards,SortSql,ActivityId:string;Data:TJSONObject;Rows:TWLRows;Policy:TFieldPolicy;
 begin
   Id:='';Error:='';
   Policy:=nil;
@@ -14453,7 +14453,7 @@ begin
       if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
       begin Error:='Custom-field creation forbidden';Exit(403);end;
     except Error:='Custom-field creation forbidden';Exit(403);end;
-    Id:=NewId;Stamp:=NowIso;
+    Id:=NewId;ActivityId:=NewId;Stamp:=NowIso;
     try DropdownSql:=DropdownScript(T.Db,Id,Settings,DropdownGuards);
     except Error:='Could not prepare dropdown settings';Id:='';Exit(500);end;
     GuardSql:='SELECT CASE WHEN '+Policy.DefinitionExpression('',Flags[5]=1)+' THEN 1 ELSE json(''Field creation forbidden'') END; ';
@@ -14468,9 +14468,10 @@ begin
     Data:=TJSONObject.Create(['customFieldId',Id]);
     try
       Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) VALUES('+
-        QuotedStr(NewId)+',''createCustomField'','+QuotedStr(UserId)+','+QuotedStr(BoardId)+','+
+        QuotedStr(ActivityId)+',''createCustomField'','+QuotedStr(UserId)+','+QuotedStr(BoardId)+','+
         QuotedStr(Stamp)+','+QuotedStr(Stamp)+','+QuotedStr(Data.AsJSON)+'); '+
-        'SELECT CASE WHEN '+Policy.DefinitionExpression(Id,Flags[5]=1)+' THEN 1 ELSE json(''Field creation forbidden'') END; '+DropdownGuards+'COMMIT;';
+        'SELECT CASE WHEN '+Policy.DefinitionExpression(Id,Flags[5]=1)+' THEN 1 ELSE json(''Field creation forbidden'') END; '+DropdownGuards+
+        NotificationsSql(T.Db,UserId,BoardId,'','','',ActivityId,'createCustomField')+'COMMIT;';
     finally Data.Free;end;
     if not T.Db.Exec(Sql) then
     begin T.Db.Exec('ROLLBACK;');Id:='';Error:='Could not create custom field';Exit(500);end;
