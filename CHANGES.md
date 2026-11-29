@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Move or copy checklists from the card menu. Retain completion and item
+  details, and assign distinct IDs to copied checklists and items.
 - Keep the Enter-to-submit preference current when opening a card. Shared
   Chromium cases verify single checklist creation by click, Enter or Control+Enter.
 - Verify the translated Latin card export title and Kanboard and Asana

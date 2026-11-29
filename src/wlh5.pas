@@ -1742,13 +1742,37 @@ begin
   Result := Result + '</ul></form></template>';
 end;
 
-function ChecklistPopups(Words: TWLTranslator; const BoardId, CardId: string; CanExport: Boolean): string;
+function BoardTitleOf(Db: TWLDb; const BoardId: string): string; forward;
+
+function ChecklistPopups(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LaneId, ListId: string; CanExport: Boolean): string;
+var Boards: TWLRows; Row: TWLRow; Choices: string;
+  function Target(const Kind, Action, Key: string): string;
+  begin
+    Result := '<template class="js-pop-over-template" data-pop="checklist-' + Kind + '" data-path="' + Action +
+      '" data-title="' + HtmlAttr(Words.Text(Key, Key)) + '"><form class="js-checklist-target" method="post" action="#" up-submit ' +
+      'up-target=".board-wrapper" data-board="' + HtmlAttr(BoardId) + '" data-card="' + HtmlAttr(CardId) +
+      '" data-swimlane="' + HtmlAttr(LaneId) + '" data-list="' + HtmlAttr(ListId) + '">' +
+      '<label>' + E(Words.Text('boards', 'Boards')) + '<select class="js-select-boards" name="boardId">' + Choices + '</select></label>' +
+      '<label>' + E(Words.Text('swimlanes', 'Swimlanes')) + '<select class="js-select-swimlanes"></select></label>' +
+      '<label>' + E(Words.Text('lists', 'Lists')) + '<select class="js-select-lists"></select></label>' +
+      '<label>' + E(Words.Text('cards', 'Cards')) + '<select class="js-select-cards" name="cardId" required></select></label>' +
+      '<button class="primary confirm js-done" type="submit">' + E(Words.Text('done', 'Done')) + '</button></form></template>';
+  end;
 begin
+  Choices := '<option value="' + HtmlAttr(BoardId) + '" selected>' + E(BoardTitleOf(Db, BoardId)) + '</option>';
+  Boards := Db.Query('SELECT b.id,b.title FROM boards b JOIN board_members m ON m.boardId=b.id AND m.userId=' + QuotedStr(UserId) +
+    ' AND m.isActive=1 WHERE b.archived=0 AND b.id<>' + QuotedStr(BoardId) + ' AND COALESCE(b.type,''board'')=''board'' ORDER BY b.title,b.id;');
+  for Row in Boards do
+    if BoardCanWrite(Db, UserId, Row[0]) then Choices := Choices + '<option value="' + HtmlAttr(Row[0]) + '">' + E(Row[1]) + '</option>';
+
   Result := '<template class="js-pop-over-template" data-pop="checklist-actions" data-title="' +
     HtmlAttr(Words.Text('checklistActionsPopup-title', 'Checklist Actions')) + '"><div class="content"><ul class="pop-over-list"><li>' +
     '<a class="js-delete-checklist delete-checklist" href="#"><i class="fa fa-trash"></i> ' + E(Words.Text('delete', 'Delete')) +
     ' ...</a></li>' + IfThen(CanExport, '<li><a class="js-export-checklist" href="#">' +
-      E(Words.Text('export', 'Export')) + '</a></li>', '') + '</ul></div></template>' +
+      E(Words.Text('export', 'Export')) + '</a></li>', '') +
+    '<li><a class="js-move-checklist" href="#">' + E(Words.Text('moveChecklist', 'Move Checklist')) + '</a></li>' +
+    '<li><a class="js-copy-checklist" href="#">' + E(Words.Text('copyChecklist', 'Copy Checklist')) + '</a></li></ul></div></template>' +
+    Target('move', 'move-to', 'moveChecklistPopup-title') + Target('copy', 'copy-to', 'copyChecklistPopup-title') +
     '<template class="js-pop-over-template" data-pop="checklist-item-delete" data-title="' +
     HtmlAttr(Words.Text('delete', 'Delete')) + '"><div class="content"><p>' +
     E(Words.Text('confirm-checklist-item-delete-popup', 'Are you sure you want to delete the checklist item?')) +
@@ -2279,8 +2303,8 @@ end;
 
 // GET /b/:id/places (weddy.js, another board chosen in the move or copy
 // pop-over): that board's swimlanes and lists, for a user who may change it.
-function PlacesJson(Db: TWLDb; const UserId, BoardId: string; out Json: string): Boolean;
-var Lanes, Lists: TWLRows; i: Integer; Part: string;
+function PlacesJson(Db: TWLDb; const UserId, BoardId: string; IncludeCards: Boolean; out Json: string): Boolean;
+var Lanes, Lists, Cards: TWLRows; i: Integer; Part: string;
 begin
   Result := (UserId <> '') and (BoardId <> '') and (Pos(#0, BoardId) = 0) and BoardCanWrite(Db, UserId, BoardId);
   if not Result then Exit;
@@ -2293,7 +2317,19 @@ begin
   for i := 0 to High(Lists) do
     Part := Part + IfThen(i > 0, ',', '') + '{"_id":"' + StringToJSONString(Lists[i][0]) + '","n":' + IntToStr(i + 1) +
       ',"title":"' + StringToJSONString(Lists[i][1]) + '"}';
-  Json := Json + '],"lists":[' + Part + ']}';
+  Json := Json + '],"lists":[' + Part + ']';
+  if IncludeCards then
+  begin
+    Cards := Db.Query('SELECT id,title,listId,swimlaneId FROM cards WHERE boardId=' + QuotedStr(BoardId) +
+      ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
+    Json := Json + ',"cards":[';
+    for i := 0 to High(Cards) do
+      Json := Json + IfThen(i > 0, ',', '') + '{"_id":"' + StringToJSONString(Cards[i][0]) +
+        '","title":"' + StringToJSONString(Cards[i][1]) + '","listId":"' + StringToJSONString(Cards[i][2]) +
+        '","swimlaneId":"' + StringToJSONString(Cards[i][3]) + '"}';
+    Json := Json + ']';
+  end;
+  Json := Json + '}';
 end;
 
 // header.jade's quick access on a board: its title, which opens the rename
@@ -6612,7 +6648,7 @@ begin
       '<i class="fa fa-caret-right"></i> ' + E(Words.Text('activities', 'Activities')) + '</h3>' +
       '<div class="card-details-section js-card-section is-hidden" data-section="activities"><div class="activities js-card-activities">' +
       ActivityRows(Db, Words, BoardId, CardId, 100, PlainLinks, PlainSource) + '</div></div></div>';
-    if Writable then Details := Details + ChecklistPopups(Words, BoardId, CardId, CanExport) + ChecklistAssigneePopup(Db, Words, BoardId) + MembersPopup(Db, Words, BoardId, CardId) +
+    if Writable then Details := Details + ChecklistPopups(Db, Words, S.UserId, BoardId, CardId, Card[0][8], Card[0][9], CanExport) + ChecklistAssigneePopup(Db, Words, BoardId) + MembersPopup(Db, Words, BoardId, CardId) +
       LabelsPopups(Db, Words, BoardId, CardId, CanCreateLabel) + CustomFieldsPopup(Db, Words, S, BoardId, CardId);
     Details := Details + AttachmentsPopups(Words, BoardId, CardId, Writable);
     if Writable then
@@ -13184,7 +13220,7 @@ begin
     if (Length(P) = 3) and (P[2] = 'places') and ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) then
     begin
       Result := True;
-      if PlacesJson(T.Db, S.UserId, P[1], Content) then SendJsonAnswer(Response, 200, Content)
+      if PlacesJson(T.Db, S.UserId, P[1], Request.QueryFields.Values['cards'] = '1', Content) then SendJsonAnswer(Response, 200, Content)
       else SendJsonAnswer(Response, 403, '{"error":"Board access forbidden"}');
     end;
     // addMemberPopup's search: GET /b/:id/members/search?q=, for a board admin.
@@ -13507,6 +13543,7 @@ begin
   else if (n = 7) and (P[4] = 'attachments') and (P[6] = 'background') then Action := 'attachment-background'
   else if (n = 7) and (P[4] = 'custom-fields') and (P[6] = 'toggle') then Action := 'toggle-field'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'items') then Action := 'add-item'
+  else if (n = 7) and (P[4] = 'checklists') and ((P[6] = 'move-to') or (P[6] = 'copy-to')) then Action := 'transfer-checklist'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'visibility') then Action := 'checklist-visibility'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'title') then Action := 'checklist-title'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'due') then Action := 'checklist-due'
@@ -13681,6 +13718,9 @@ begin
     Code := DeleteViewComment(T,S.UserId,BoardId,CardId,P[5],Error,True)
   else if Action = 'add-comment' then
     Code := AddViewComment(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['comment'], NewId, Error)
+  else if Action = 'transfer-checklist' then
+    Code := TransferViewChecklist(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values['boardId'],
+      Request.ContentFields.Values['cardId'], P[6] = 'copy-to', Error)
   else if Action = 'checklist-visibility' then
   begin
     if Request.ContentFields.IndexOfName('hideCheckedChecklistItems') >= 0 then

@@ -300,6 +300,7 @@ function ViewUsersUpdate(Db:TWLDb;const UserId,Content:string):Integer;
 // notification of the user read now, or none left.
 function MarkAllNotificationsRead(Db:TWLDb;const UserId:string):Boolean;
 function DeleteAllNotifications(Db:TWLDb;const UserId:string):Boolean;
+function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string):Integer;
 function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,JsonValue:string;out Error:string):Integer;
 // WeKan's comment capability (models/lib/boardRoleCapabilities.js): a site
 // admin, or an active member who may read the board and whose role may
@@ -16199,6 +16200,45 @@ begin
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,ChecklistId,ItemId,'','') then
   begin Error:='Resource does not belong to this board or parent';Exit(404);end;
   Result:=200;
+end;
+
+function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string):Integer;
+var Source,Target,Checklist,Items,Sql,Stamp,CopyId:string;
+begin
+  if (ChecklistId='') or (DestinationBoard='') or (DestinationCard='') then
+  begin Error:='Checklist or destination missing';Exit(400);end;
+  Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
+  if Result<>200 then Exit;
+  Result:=ViewChecklistScope(T,UserId,DestinationBoard,DestinationCard,'','',Error);
+  if Result<>200 then Exit;
+  if not CopyList and (CardId=DestinationCard) then Exit;
+  Source:=QuotedStr(CardId);
+  Target:=QuotedStr(DestinationCard);
+  Checklist:='id='+QuotedStr(ChecklistId)+' AND cardId='+Source+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
+  Items:='checklistId='+QuotedStr(ChecklistId)+' AND cardId='+Source+' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+')';
+  Stamp:=QuotedStr(NowIso);
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists WHERE '+Checklist+
+    ') AND EXISTS(SELECT 1 FROM cards WHERE id='+Source+' AND boardId='+QuotedStr(BoardId)+
+    ' AND archived=0 AND deletedAt IS NULL) AND EXISTS(SELECT 1 FROM cards WHERE id='+Target+' AND boardId='+QuotedStr(DestinationBoard)+
+    ' AND archived=0 AND deletedAt IS NULL) THEN 1 ELSE json(''Checklist scope changed'') END; ';
+  if CopyList then
+  begin
+    CopyId:=QuotedStr(NewId);
+    Sql:=Sql+'INSERT INTO checklists(id,cardId,boardId,title,sort,finishedAt,dueAt,hideCheckedChecklistItems,'+
+      'hideAllChecklistItems,showChecklistAtMinicard,createdAt,modifiedAt) SELECT '+CopyId+','+Target+','+
+      QuotedStr(DestinationBoard)+',title,sort,finishedAt,dueAt,hideCheckedChecklistItems,hideAllChecklistItems,'+
+      'showChecklistAtMinicard,'+Stamp+','+Stamp+' FROM checklists WHERE '+Checklist+'; '+
+      'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) '+
+      'SELECT lower(hex(randomblob(16))),'+CopyId+','+Target+','+QuotedStr(DestinationBoard)+
+      ',title,sort,isFinished,createdAt,dueAt,assigneeId,'+Stamp+' FROM checklist_items WHERE '+Items+'; ';
+  end
+  else
+    Sql:=Sql+'UPDATE checklist_items SET cardId='+Target+',boardId='+QuotedStr(DestinationBoard)+',modifiedAt='+Stamp+
+      ' WHERE '+Items+'; UPDATE checklists SET cardId='+Target+',boardId='+QuotedStr(DestinationBoard)+',modifiedAt='+Stamp+
+      ' WHERE '+Checklist+'; UPDATE activities SET cardId='+Target+' WHERE cardId='+Source+' AND boardId='+QuotedStr(BoardId)+
+      ' AND json_extract(data_json,''$.checklistId'')='+QuotedStr(ChecklistId)+'; ';
+  if not T.Db.Exec(Sql+'UPDATE cards SET modifiedAt='+Stamp+' WHERE id IN ('+Source+','+Target+'); COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not transfer checklist';Exit(409);end;
 end;
 
 function ValidViewTitle(const Title:string):Boolean;
