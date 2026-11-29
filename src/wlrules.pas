@@ -4066,6 +4066,99 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     end;
   end;
 
+  function ReplayImportedPlanningBatch:Boolean;
+  var Changed,Checks,Statements,Raw,LiveSql:string; J:Integer; Seen:TStringList;
+  begin
+    Result:=False;
+    Error:='history-conflict';
+    Remove:=Direction='undo';
+    ImportedCreation:=True; Closing:=False;
+    DailySql:='';
+    Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+    try Checks:=Policy.ScopeAdminExpression(False); finally Policy.Free; end;
+    if Length(Db.Query('SELECT 1 WHERE '+Checks))<>1 then
+    begin Error:='not-authorized'; Exit; end;
+    Changed:='SELECT CASE WHEN '+Checks+' THEN 1 ELSE json(''Scrum import permission changed'') END; ';
+    if IsShared(Db) then
+    begin
+      if not CollectionTable(Db,'changeHistory',Raw,HistoryTable) then Exit;
+      HistoryColumn:='_ferretdb_sjson';
+      for Key in ['scrumImportPending','scrumHistoryPending'] do
+        if CollectionTable(Db,Key,Raw,TableName) then
+          Changed:=Changed+'SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE '+DocField('_id')+
+            '='+Q(BoardId)+') THEN 1 ELSE json(''Scrum operation pending'') END; ';
+    end
+    else begin HistoryTable:='_wl_change_history'; HistoryColumn:='document'; end;
+    Changed:=Changed+'SELECT CASE WHEN '+PartGuard(Row)+' THEN 1 ELSE json(''Scrum History changed'') END; ';
+    Statements:='';
+    Seen:=TStringList.Create;
+    try
+      Seen.CaseSensitive:=True; Seen.Sorted:=True;
+      for J:=0 to PriorRecords.Count-1 do
+      begin
+        Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,J);
+        After:=Metadata(NextRecords,OtherKind,OtherId,AfterNull,J);
+        if not BeforeNull or (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or
+          (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Kind+':'+Id)>=0) or (Str(After,'state')<>'planned') then Exit;
+        Seen.Add(Kind+':'+Id);
+        case Kind of
+          'scrum-sprint': begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end;
+          'scrum-release': begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
+          else Exit;
+        end;
+        if IsShared(Db) then
+        begin
+          if not CollectionTable(Db,Collection,Raw,TableName) then Exit;
+          ColumnName:='_ferretdb_sjson';
+        end
+        else
+        begin
+          if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(NativeTable)))<>1 then Exit;
+          TableName:=NativeTable; ColumnName:='document';
+        end;
+        Scope:='json_extract('+ColumnName+',''$._id'')='+Q(Id)+' AND json_extract('+ColumnName+',''$.boardId'')='+Q(BoardId);
+        LiveSql:='SELECT 1 FROM '+TableName+' WHERE '+Scope;
+        Guard:='1';
+        if Remove then
+        begin
+          Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE '+Scope);
+          if Length(Rows)<>1 then Exit;
+          Original:=Rows[0][0];
+          Expected:=After; Put:=After;
+          if not PreparePlanningUpdate(Mutation) then Exit;
+          GuardPlanningRemoval;
+          Guard:=Guard+' AND EXISTS('+LiveSql+' AND json('+ColumnName+')='+Q(Original)+')';
+          Statements:=Statements+'DELETE FROM '+TableName+' WHERE '+Scope+'; ';
+        end
+        else
+        begin
+          Guard:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+Q(Id)+')';
+          Current:=TJSONObject(After.Clone);
+          try
+            if not NormalizePlanning(Current) then Exit;
+            Current.Add('incarnation',NewId);
+            Current.Add('revision',1);
+            Current.Add('updatedAt',NowMs);
+            Current.Add('updatedBy',UserId);
+            if IsShared(Db) then Statements:=Statements+InsertDocSql(Db,Collection,Current,PlanningHints)
+            else Statements:=Statements+'INSERT INTO '+TableName+'(id,boardId,document) VALUES('+Q(Id)+','+
+              Q(BoardId)+','+Q(Current.AsJSON)+'); ';
+          finally Current.Free; end;
+        end;
+        Changed:=Changed+'SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Scrum import record changed'') END; ';
+      end;
+      Flags:=TJSONObject.Create(['undone',Remove]);
+      try
+        if Remove then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
+        Statements:=Statements+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
+      finally Flags.Free; end;
+      if not Db.Exec('BEGIN IMMEDIATE; '+Changed+Statements+'COMMIT;') then
+      begin Db.Exec('ROLLBACK;'); Exit; end;
+      Error:='';
+      Result:=True;
+    finally Seen.Free; end;
+  end;
+
 begin
   Result:=False; Error:='';
   BoardId:=Str(Row,'boardId');
@@ -4078,6 +4171,16 @@ begin
   TargetCards:=TJSONArray.Create;
   try
   if not LoadParts then begin Error:='history-conflict'; Exit; end;
+  if (PriorRecords.Count>1) and (BatchId='') and (Direction<>'restore') and
+    (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
+  begin
+    Value:=Row.Find('newContent');
+    if (Value is TJSONObject) and (TJSONObject(Value).Find('dailyObservations')=nil) then
+    begin
+      Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
+      if BeforeNull then Exit(ReplayImportedPlanningBatch);
+    end;
+  end;
   SprintIndex:=0;
   if (PriorRecords.Count>1) or (BatchId<>'') or
     ((Str(Row,'changeType')='restored') and (Str(Row,'entityId')=BoardId) and
