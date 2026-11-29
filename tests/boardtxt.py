@@ -31,11 +31,11 @@ def run(request,database,administrator,member,base):
         profile=con.execute("SELECT profile_json FROM users WHERE username='administrator'").fetchone()[0]
         for bid,title in [('boardtxt','Board <user>'),('boardnone','No lanes <user>')]:
             con.execute("INSERT INTO boards(id,title,slug,permission,createdAt) VALUES(?,?,?,'public','now')",(bid,title,bid))
-        for lid,order in [('txtlane',0),('txtlane2',1),('txtempty',2)]:
+        for lid,order in [('txtlane',20),('txtlane2',30),('txtempty',40)]:
             con.execute("INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(?,'boardtxt',?,?,'now')",(lid,lid,order))
         con.execute("INSERT INTO pages(id,url,title,doctype,dir,minRole,createdAt,modifiedAt) VALUES('boardtxt','/boardtxt','Configured title','html4','auto','anon','now','now')")
         con.execute("INSERT INTO page_widgets(id,pageId,type,binding,options_json,createdAt,modifiedAt) VALUES('boardtxt','boardtxt','dataview','board',?,'now','now')",(json.dumps({'boardId':'protected'}),))
-        for lid,lane,order in [('txtlist','txtlane',0),('txtlist2','txtlane',1),('txtlist3','txtlane2',0),('txtlist4','txtlane2',1)]:
+        for lid,lane,order in [('txtlist','txtlane',10),('txtlist2','txtlane',20),('txtlist3','txtlane2',30),('txtlist4','txtlane2',40)]:
             con.execute("INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES(?,'boardtxt',?,'List <user>',?,'now')",(lid,lane,order))
         con.execute("UPDATE lists SET collapsed=1 WHERE id='txtlist'")
         con.execute("UPDATE lists SET collapsed=0 WHERE id='txtlist2'")
@@ -91,6 +91,8 @@ def run(request,database,administrator,member,base):
         assert zipped['customFields'] == payload['customFields']
         for exported in (payload, zipped):
             assert exported['title'] == 'Board <user>'
+            for collection in ('lists', 'swimlanes'):
+                assert all(('sort' in row) == ('sort' in fields.split(',')) for row in exported[collection])
             assert ('settings_json' in exported) == ('board-header' in fields.split(','))
             assert exported.get('color') == ('pumpkin' if 'board-header' in fields.split(',') else None)
             for key in ('description', 'members', 'createdAt', 'modifiedAt'):
@@ -219,6 +221,12 @@ def run(request,database,administrator,member,base):
         assert con.execute("SELECT color,settings_json FROM boards WHERE id=?",
                            (selected_id,)).fetchone() == ('belize', '{}')
         assert con.execute(
+            "SELECT title,sort FROM swimlanes WHERE boardId=? ORDER BY sort", (selected_id,),
+        ).fetchall() == [('txtlane', 0), ('txtlane2', 1), ('txtempty', 2)]
+        assert con.execute(
+            "SELECT sort FROM lists WHERE boardId=? ORDER BY sort", (selected_id,),
+        ).fetchall() == [(0,), (1,), (2,), (3,)]
+        assert con.execute(
             "SELECT COUNT(*) FROM cards WHERE boardId=? AND COALESCE(parentId,'')<>''",
             (selected_id,),
         ).fetchone() == (0,)
@@ -289,6 +297,8 @@ def run(request,database,administrator,member,base):
         ).fetchall() == [('Archived subtask', 1, 0), ('Subtask <child>', 0, 1)]
     with sqlite3.connect(database) as con:
         con.execute("UPDATE boards SET settings_json='{}' WHERE id='boardtxt'")
+        con.execute("UPDATE swimlanes SET sort=(sort-20)/10 WHERE boardId='boardtxt'")
+        con.execute("UPDATE lists SET sort=((sort-10)/10)%2 WHERE boardId='boardtxt'")
     status,_,published=request('GET','/boardtxt?lang=fi&sessionId='+administrator)
     assert status==200
     attachment_links=[(attrs['href'],text) for tag,attrs,text in BoardPage(published).items

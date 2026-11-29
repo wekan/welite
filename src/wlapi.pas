@@ -4758,6 +4758,12 @@ begin
     RemoveCardFields('locations', ['locations','locationName','locationAddress','locationLatitude','locationLongitude']);
     RemoveCardFields('dependencies', ['cardDependencies','dependencies']);
     RemoveCardFields('sort', ['sort']);
+    if NativeFormat and (Selected.IndexOf('sort') < 0) then
+      for Key in ['lists','swimlanes'] do
+      begin
+        Rows:=CheckedArray(Key);
+        for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('sort');
+      end;
     RemoveCardFields('attachments', ['coverId']);
     if Selected.IndexOf('board-header') < 0 then
     begin
@@ -12936,7 +12942,7 @@ begin
       begin
         Row:=Arrays[0].Objects[J];LaneId:=Mapped(0,Text(Row,'_id'),True);
         if DefaultLane='' then DefaultLane:=LaneId;
-        SortSql := SortValue(Row);
+        SortSql := SortValue(Row,IntToStr(J));
         if TargetLane <> '' then SortSql := LanePosition+'+'+IntToStr(J+1)
         else if TargetBoard <> '' then
           SortSql := '(SELECT COALESCE(MAX(sort),-1)+1 FROM swimlanes WHERE boardId='+Board+')';
@@ -12968,7 +12974,7 @@ begin
         if (LaneId='') and (DefaultLane=TargetLane) then LaneId:=TargetLane;
         if DefaultList='' then DefaultList:=ListId;
         ImportedListLanes.Add(ListId,LaneId);
-        SortSql := SortValue(Row);
+        SortSql := SortValue(Row,IntToStr(J));
         if TargetList <> '' then SortSql := ListPosition+'+'+IntToStr(J+1)
         else if TargetBoard <> '' then
           SortSql := '(SELECT COALESCE(MAX(sort),-1)+1 FROM lists WHERE boardId='+Board+')';

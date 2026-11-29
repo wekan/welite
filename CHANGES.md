@@ -1296,8 +1296,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   that use the default state. Imports retain valid creation and modification
   timestamps on lists, swimlanes and newly imported boards. Custom field
   definitions keep their sort values and valid timestamps on import. The
-  Sort field group controls card sort values in JSON and ZIP. Imports use
-  file order for cards without a sort value. The Board field group controls
+  Sort field group controls card, list and swimlane sort values in JSON
+  and ZIP. Imports use file order when a sort value is absent. The Board field group controls
   the board description, member list and timestamps in JSON and ZIP. The
   title stays in the export so it can still be imported.
   The Board selection also carries the board color and card display settings. New boards
