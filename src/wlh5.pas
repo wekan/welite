@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3514,6 +3514,7 @@ var i: Integer;
 var Profile: TWLRows;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
+  Result.Cover := BoardSettingFlag(Db, BoardId, 'allowsCoverAttachmentOnMinicard', True);
   Result.LabelsAbove := BoardSettingFlag(Db, BoardId, 'labelsAboveTitleOnMinicard', False);
   Result.LabelText := BoardSettingFlag(Db, BoardId, 'showLabelText', True);
   if Result.Labels and (UserId <> '') then
@@ -5985,11 +5986,6 @@ begin
           '">' + IfThen(Writable, SelectionCheckbox(Words, 'card', Cards[k][0], Cards[k][1]), '') +
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
           '<div class="minicard' + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
-          // WeKan's minicard cover: the card's cover image.
-          IfThen((Cards[k][7] <> '') and (RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]) or
-            (Cards[k][16] = 'image/svg+xml')),
-            '<div class="minicard-cover"><img src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Cards[k][7])) +
-            IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
           IfThen(Shows.LabelsAbove, LabelMarkup, '') + '<div class="minicard-title">' +
           IfThen(S.UserId <> '', '<a href="#" role="button" class="minicard-collapse-toggle js-collapse-minicard" data-card="' +
             HtmlAttr(Cards[k][0]) + '" data-collapsed="' + IfThen(MinicardFolded, 'true', '') +
@@ -6003,7 +5999,13 @@ begin
             '"><div class="materialCheckBox' + IfThen(Cards[k][8] = '1', ' is-checked', '') + '"></div></a>', '') +
           '<span class="minicard-title-text">' +
           IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
-          MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
+          MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' +
+          // WeKan's minicard cover: the card's cover image.
+          IfThen(Shows.Cover and (Cards[k][7] <> '') and (RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]) or
+            (Cards[k][16] = 'image/svg+xml')),
+            '<div class="minicard-cover"><img src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Cards[k][7])) +
+            IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
+          MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
           [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup) + '</div></div>';
       end;

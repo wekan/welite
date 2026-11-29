@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Honor the minicard cover visibility setting and place visible covers
+  immediately below the title.
 - Place minicard labels above or below the title and honor the viewer’s
   label text preference. Linked minicards use labels from the readable
   source card.

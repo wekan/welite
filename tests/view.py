@@ -1246,6 +1246,10 @@ def http_checks(server, tmp, backend):
         background = ('style="background-image: url(/cdn/storage/attachments/%s); background-size: cover;"' % att).encode()
         status, _, page, _ = request('POST', '%s/attachments/%s/cover' % (card_path, att), {}, cookie=owner)
         assert status == 200 and cover_img in page and b'js-remove-cover' in page
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCoverAttachmentOnMinicard': False}}])[0] == 200
+        assert cover_img not in request('GET', route, cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCoverAttachmentOnMinicard': True}}])[0] == 200
+        assert cover_img in request('GET', route, cookie=owner)[2]
         assert request('POST', '%s/attachments/%s/cover' % (card_path, att), {}, cookie=owner)[0] == 200
         assert cover_img not in request('GET', route, cookie=owner)[2], 'the same image again takes it off'
         status, _, page, _ = request('POST', '%s/attachments/%s/background' % (card_path, att), {}, cookie=owner)
