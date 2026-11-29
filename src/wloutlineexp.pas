@@ -1310,9 +1310,11 @@ begin
   end;
 end;
 
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxLabels:Boolean = False):TJSONObject; forward;
+
 function NotionBoard(Board:TJSONObject):string;
-var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved,Lanes,People,Tags:TStringList;
-  Cards:TJSONArray; Card,Entry,Fields:TJSONObject; Values,Value:TJSONData; Cells:TStringArray;
+var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Lanes,People,Tags:TStringList;
+  Cards,Definitions:TJSONArray; Card,Fields:TJSONObject; Values:TJSONData; Cells:TStringArray;
   I,J,FirstCustom:Integer; Name,Key,Title,Person:string;
 
   function Lane:string;
@@ -1344,17 +1346,17 @@ var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved,L
 
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
-  UserNames:=TStringList.Create; LabelNames:=TStringList.Create; FieldNames:=TStringList.Create;
+  UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Columns:=TStringList.Create; Reserved:=TStringList.Create; Lanes:=TStringList.Create;
   People:=TStringList.Create; Tags:=TStringList.Create;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True; UserNames.CaseSensitive:=True;
-    LabelNames.CaseSensitive:=True; FieldNames.CaseSensitive:=True; People.CaseSensitive:=True;
+    LabelNames.CaseSensitive:=True; People.CaseSensitive:=True;
     Columns.CaseSensitive:=True; Lanes.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title'); IndexNames(LaneNames,Board.Arrays['swimlanes'],'title');
     IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
-    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Definitions:=Board.Arrays['customFields'];
     for Name in ['Name','Status','Assignee','Tags','Start','Due','Description'] do
     begin Columns.Add(Name); Reserved.Add(Name); end;
     for Name in ['Swimlane','__proto__','constructor','prototype'] do Reserved.Add(Name);
@@ -1370,14 +1372,14 @@ begin
     begin
       Card:=Cards.Objects[I];
       if Card.Get('archived',False) then Continue;
-      Values:=Card.Find('customFields');
-      if Values is TJSONArray then for J:=0 to Values.Count-1 do
-      begin
-        Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
-        Value:=Entry.Find('value');
-        if (Name<>'') and (Value<>nil) and (Value.JSONType in [jtString,jtNumber,jtBoolean]) and
-          (Reserved.IndexOf(Name)<0) and (Columns.IndexOf(Name)<0) then Columns.Add(Name);
-      end;
+      Fields:=ExportCardFields(Card,Definitions,True);
+      try
+        for J:=0 to Fields.Count-1 do
+        begin
+          Name:=Fields.Names[J];
+          if (Reserved.IndexOf(Name)<0) and (Columns.IndexOf(Name)<0) then Columns.Add(Name);
+        end;
+      finally Fields.Free; end;
     end;
     SetLength(Cells,Columns.Count);
     for I:=0 to Columns.Count-1 do Cells[I]:=Columns[I];
@@ -1407,25 +1409,14 @@ begin
       Cells[2]:=Joined(People); Cells[3]:=Joined(Tags); Cells[4]:=DateText('startAt');
       Cells[5]:=DateText('dueAt'); Cells[6]:=Card.Get('description','');
       if Lanes.Count>1 then Cells[7]:=Lane;
-      Fields:=TJSONObject.Create;
+      Fields:=ExportCardFields(Card,Definitions,True);
       try
-        Values:=Card.Find('customFields');
-        if Values is TJSONArray then for J:=0 to Values.Count-1 do
-        begin
-          Entry:=TJSONArray(Values).Objects[J]; Name:=FieldNames.Values[Entry.Get('_id','')];
-          Value:=Entry.Find('value');
-          if (Name='') or (Fields.Find(Name)<>nil) or (Value=nil) then Continue;
-          case Value.JSONType of
-            jtBoolean:Fields.Add(Name,IfThen(Value.AsBoolean,'Yes','No'));
-            jtNumber,jtString:Fields.Add(Name,Value.AsString);
-          end;
-        end;
         for J:=FirstCustom to Columns.Count-1 do Cells[J]:=Fields.Get(Columns[J],'');
         AddCsvRow(Lines,Cells,Columns.Count);
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
-  finally Tags.Free; People.Free; Lanes.Free; Reserved.Free; Columns.Free; FieldNames.Free; LabelNames.Free;
+  finally Tags.Free; People.Free; Lanes.Free; Reserved.Free; Columns.Free; LabelNames.Free;
     UserNames.Free; LaneNames.Free; ListNames.Free; Lines.Free;
   end;
 end;
@@ -1563,7 +1554,7 @@ begin
   finally Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray):TJSONObject;
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxLabels:Boolean):TJSONObject;
 var K,N,L:Integer; Source,Raw:TJSONData; Row,Definition,Settings:TJSONObject;
   Choices:TJSONArray; Field,Text:string;
 begin
@@ -1594,6 +1585,7 @@ begin
           Text:=Text+ExportFieldValue(Raw.Items[L],Choices);
         end;
       end
+      else if CheckboxLabels and (Raw.JSONType=jtBoolean) then Text:=IfThen(Raw.AsBoolean,'Yes','No')
       else Text:=ExportFieldValue(Raw,Choices);
       Result.Add(Field,Text);
       Break;

@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Resolve Notion CSV dropdown names, including multiple selections, and
+  preserve checkbox captions and numeric custom fields.
 - Resolve Pivotal Tracker priority dropdown labels and leave negative
   estimates blank in CSV, matching the shared export contract.
 - Resolve Quire CSV priority dropdowns to their labels and retain the
