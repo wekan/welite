@@ -3479,7 +3479,7 @@ type
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
     DateOrder: TStringArray;
-    TextNotesTable: string;
+    TextNotesTable, ParentMode: string;
     SetDates: Boolean;
   end;
 
@@ -3577,6 +3577,16 @@ begin
     Result.Dates[i] := BoardSettingFlag(Db, BoardId, Settings[i] + 'OnMinicard',
       BoardSettingFlag(Db, BoardId, Settings[i], True));
   Result.DateOrder := CardDateOrder(Db, BoardId, 'minicard');
+  Result.ParentMode := '';
+  if BoardSettingFlag(Db, BoardId, 'allowsParentCardOnMinicard', True) then
+  begin
+    Profile := Db.Query('SELECT presentParentTask FROM boards WHERE id=' + QuotedStr(BoardId) + ';');
+    if Length(Profile) = 1 then
+      case Profile[0][0] of
+        'prefix-with-full-path', 'prefix-with-parent', 'subtext-with-full-path', 'subtext-with-parent':
+          Result.ParentMode := Profile[0][0];
+      end;
+  end;
   Result.TextNotesTable := '';
   if IsShared(Db) and BoardSettingFlag(Db, BoardId, 'allowsTextNotesOnMinicard', False) then
   begin
@@ -3911,6 +3921,33 @@ begin
       '"><i class="fa fa-' + Icon + IfThen(ClassToken(Highlight), ' sticker-' + Highlight, '') + '"></i></span>';
   end;
   if Result <> '' then Result := '<div class="badge badge-state-image-only minicard-stickers">' + Result + '</div>';
+end;
+
+function MinicardParentPath(Db: TWLDb; const UserId, CardId, ParentId: string; FullPath: Boolean): string;
+var NextId: string; Rows: TWLRows; Seen: TStringList;
+begin
+  Result := '';
+  NextId := ParentId;
+  Seen := TStringList.Create;
+  try
+    Seen.CaseSensitive := True;
+    Seen.Add(CardId);
+    while (NextId <> '') and (Seen.IndexOf(NextId) < 0) do
+    begin
+      Seen.Add(NextId);
+      Rows := Db.Query('SELECT c.title,c.boardId,c.parentId FROM cards c JOIN boards b ON b.id=c.boardId ' +
+        'WHERE c.id=' + QuotedStr(NextId) + ' AND c.deletedAt IS NULL AND b.archived=0;');
+      if Length(Rows) <> 1 then Break;
+      if not (BoardCanRead(Db, UserId, Rows[0][1]) or
+        (AssignedOnlyMember(Db, UserId, Rows[0][1]) and CardAssignedTo(Db, UserId, Rows[0][1], NextId))) then Break;
+      if Result = '' then Result := Rows[0][0]
+      else Result := Rows[0][0] + ' > ' + Result;
+      if not FullPath then Break;
+      NextId := Rows[0][2];
+    end;
+  finally
+    Seen.Free;
+  end;
 end;
 
 function MinicardSubtaskProgress(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
@@ -5896,7 +5933,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
+  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -6147,7 +6184,7 @@ begin
         'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END,' +
         'CASE WHEN c.type=''cardType-linkedCard'' THEN COALESCE(c.linkedId,'''') ELSE '''' END,COALESCE(c.assignedBy,''''),' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
-        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId),c.type,COALESCE(c.linkedId,'''') ' +
+        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId),c.type,COALESCE(c.linkedId,''''),COALESCE(c.parentId,'''') ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -6160,6 +6197,9 @@ begin
           if Cards[k][18] = '' then CardKey := MinicardCardKey(B[0][5], Cards[k][23])
           else CardKey := LinkedMinicardKey(Db, S.UserId, BoardId, Cards[k][0]);
         MinicardFolded := Shows.Collapse and ProfileFold(Db, S.UserId, 'collapsedCards', BoardId, Cards[k][0]);
+        ParentPath := '';
+        if (Shows.ParentMode <> '') and (Cards[k][27] <> '') then
+          ParentPath := MinicardParentPath(Db, S.UserId, Cards[k][0], Cards[k][27], EndsStr('-full-path', Shows.ParentMode));
         SourceLink := '';
         if Shows.LinkedCard then
           SourceLink := MinicardSourceLink(Db, Words, S.UserId, BoardId, Cards[k][0], Cards[k][25], Cards[k][26]);
@@ -6189,6 +6229,8 @@ begin
             HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '" aria-label="' +
             HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '"><i class="fa fa-bars" aria-hidden="true"></i></a>', '') +
           IfThen(Shows.LabelsAbove, LabelMarkup, '') + '<div class="minicard-title">' +
+          IfThen((ParentPath <> '') and StartsStr('prefix-', Shows.ParentMode),
+            '<div class="parent-prefix">' + E(ParentPath) + '</div>', '') +
           IfThen(Shows.Collapse and (S.UserId <> ''), '<a href="#" role="button" class="minicard-collapse-toggle js-collapse-minicard" data-card="' +
             HtmlAttr(Cards[k][0]) + '" data-collapsed="' + IfThen(MinicardFolded, 'true', '') +
             '" aria-expanded="' + IfThen(MinicardFolded, 'false', 'true') + '" aria-label="' +
@@ -6210,7 +6252,9 @@ begin
             IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
           MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup) +
+          IfThen((ParentPath <> '') and StartsStr('subtext-', Shows.ParentMode),
+            '<div class="parent-subtext">' + E(ParentPath) + '</div>', '') + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then

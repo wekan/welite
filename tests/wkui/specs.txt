@@ -646,3 +646,4 @@ weddy-specs/02-board-and-cards.e2e.js: site settings hide the minicard controls 
 weddy-specs/02-board-and-cards.e2e.js: #6811: the minicard draws filled custom fields and hides the empty ones
 weddy-specs/02-board-and-cards.e2e.js: minicard text notes count only the card’s live notes
 weddy-specs/02-board-and-cards.e2e.js: minicard subtask progress includes completed and archived subtasks
+weddy-specs/02-board-and-cards.e2e.js: minicard parent titles follow the board’s placement and path settings
