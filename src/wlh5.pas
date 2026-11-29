@@ -6451,10 +6451,12 @@ begin
     PutSection(Sections, 'attachments', AttachmentsSection(Db, Words, BoardId, CardId, Writable, Writable and BoardCanAdmin(Db, S.UserId, BoardId)));
     if BoardAllows(Db, BoardId, 'allowsSubtasks') then
       PutSection(Sections, 'subtasks', SubtasksSection(Db, Words, S.UserId, BoardId, CardId, Writable));
-    PutSection(Sections, 'checklists', ChecklistsSection(Db, Words, BoardId, CardId, Writable, PlainLinks, PlainSource,
-      ProfileFlag(Db, S.UserId, 'showDesktopDragHandles')));
-    PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId, S.UserId, Writable,
-      (S.UserId <> '') and BoardCanComment(Db, S.UserId, BoardId), PlainLinks, PlainSource));
+    if BoardAllows(Db, BoardId, 'allowsChecklists') then
+      PutSection(Sections, 'checklists', ChecklistsSection(Db, Words, BoardId, CardId, Writable, PlainLinks, PlainSource,
+        ProfileFlag(Db, S.UserId, 'showDesktopDragHandles')));
+    if BoardAllows(Db, BoardId, 'allowsComments') then
+      PutSection(Sections, 'comments', CommentsSection(Db, Words, BoardId, CardId, S.UserId, Writable,
+        (S.UserId <> '') and BoardCanComment(Db, S.UserId, BoardId), PlainLinks, PlainSource));
     Details := Details + CardSectionsHtml(Db, Words, BoardId, Sections);
     Details := Details +
       // The card's activities, opened by their heading.

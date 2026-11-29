@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Honor the board’s checklist, subtask and comment visibility settings
+  on opened HTML5 cards.
 - Show the selected cover image on opened HTML5 cards. The board can hide
   it independently of minicard covers.
 - Honor the checklist section heading and total progress settings on

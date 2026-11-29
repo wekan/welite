@@ -500,6 +500,14 @@ def http_checks(server, tmp, backend):
         assert b'data-card-section="labels"' not in page and b'data-card-section="vote"' not in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'cardSettingsHiddenOnCard': [], 'cardSettingsSectionOrder': [],
                                                                       'allowsReceivedDate': True, 'cardFieldOrder': []}}])[0] == 200
+        # The board's three section settings are independent.
+        section_flags = {'checklists': 'allowsChecklists', 'subtasks': 'allowsSubtasks', 'comments': 'allowsComments'}
+        for section, flag in section_flags.items():
+            assert method('/boards/update', [{'_id': board_id}, {'$set': {flag: False}}])[0] == 200
+            page = request('GET', card_path, cookie=owner)[2]
+            for name in section_flags:
+                assert (('data-card-section="%s"' % name).encode() in page) == (name != section), (section, name)
+            assert method('/boards/update', [{'_id': board_id}, {'$set': {flag: True}}])[0] == 200
         owner_id = json.loads(request('GET', '/api/user', cookie=owner)[2])['_id']
         assert method('/users/update', [{'_id': owner_id}, {'$set': {'profile.cardSettingsSplit': 0.3}}])[0] == 200
         for args, code in [([{'_id': owner_id}, {'$set': {'profile.cardSettingsSplit': 3}}], 403),
