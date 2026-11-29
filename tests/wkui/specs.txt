@@ -640,3 +640,5 @@ weddy-specs/17-export-tools.e2e.js: All-board export gives colliding board title
 weddy-specs/17-export-tools.e2e.js: All-board Excel uses valid names for reserved and truncated titles
 weddy-specs/17-export-tools.e2e.js: Jira download includes mapped issue metadata and releases when Scrum is selected
 weddy-specs/17-export-tools.e2e.js: Taiga download includes typed custom attributes only when selected
+
+weddy-specs/02-board-and-cards.e2e.js: the minicard menu opens the correct card actions

@@ -6,7 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 - Open the card actions menu from writable HTML5 minicards when enabled
-  in Card Settings. Without JavaScript the link opens the card.
+  in Card Settings. Without JavaScript the link opens the card. The
+  shared Chromium spec checks that the menu opens actions for that card.
 - Show a direct link to the readable source card or board in the HTML5
   minicard title when enabled in Card Settings.
 - Honor the minicard collapse setting. Disabling it keeps cards expanded
