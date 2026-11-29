@@ -1345,7 +1345,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   BI_BITFIELDS BMP previews support 16- and 32-bit RGB masks and reject
   incomplete, overlapping or noncontiguous masks. BMP V4 and V5 previews
   also preserve alpha when the header declares a valid alpha mask.
-  Legacy BMP CORE headers support indexed palettes and 24-bit pixels. Excel layouts
+  Legacy BMP CORE headers support indexed palettes and 24-bit pixels.
+  BMP RLE4 and RLE8 previews support encoded and literal runs, with
+  row and palette bounds checks. Excel layouts
   also support Netpbm bitmap, graymap and pixmap attachments within the
   thumbnail limits. HTTP
   tests cover text and binary encodings for all three formats, plus

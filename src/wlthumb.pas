@@ -485,7 +485,7 @@ begin
   until Kind = 'IEND';
 end;
 
-// Uncompressed Windows bitmap with a CORE, INFO, V4 or V5 header.
+// Windows bitmap with a CORE, INFO, V4 or V5 header.
 function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
 var Header: array[0..53] of Byte; Width, Height: LongInt;
   Row: TBytes; Palette: array[0..1023] of Byte;
@@ -501,6 +501,69 @@ var Header: array[0..53] of Byte; Width, Height: LongInt;
     Result := Cardinal(Data[Offset]) or (Cardinal(Data[Offset+1]) shl 8) or
       (Cardinal(Data[Offset+2]) shl 16) or (Cardinal(Data[Offset+3]) shl 24);
   end;
+  procedure WriteIndexedPixel(Destination, PaletteIndex: Integer);
+  var Entry: Integer;
+  begin
+    Entry := PaletteIndex * PaletteStride;
+    Pixels[Destination] := Palette[Entry + 2];
+    Pixels[Destination + 1] := Palette[Entry + 1];
+    Pixels[Destination + 2] := Palette[Entry];
+    Pixels[Destination + 3] := 255;
+  end;
+
+  function ReadRLE: Boolean;
+  var Pair, Delta: array[0..1] of Byte; Literal: array[0..255] of Byte;
+    PX, PY, Count, Bytes, K, PaletteIndex: Integer; Encoded: Boolean;
+  begin
+    Result := False;
+    for K := 0 to Width * Height - 1 do WriteIndexedPixel(K * 4, 0);
+    PX := 0;
+    PY := 0;
+    while Stream.Position < Stream.Size do
+    begin
+      Stream.ReadBuffer(Pair, SizeOf(Pair));
+      Encoded := Pair[0] <> 0;
+      if not Encoded then
+        case Pair[1] of
+          0:
+            begin
+              if PY >= Height then Exit;
+              PX := 0;
+              Inc(PY);
+              Continue;
+            end;
+          1: Exit(True);
+          2:
+            begin
+              Stream.ReadBuffer(Delta, SizeOf(Delta));
+              Inc(PX, Delta[0]);
+              Inc(PY, Delta[1]);
+              if (PX > Width) or (PY >= Height) then Exit;
+              Continue;
+            end;
+        end;
+      Count := Pair[0];
+      if not Encoded then Count := Pair[1];
+      if (PY >= Height) or (Count > Width - PX) then Exit;
+      if not Encoded then
+      begin
+        Bytes := (Count * Bits + 7) div 8;
+        Stream.ReadBuffer(Literal, (Bytes + 1) and not 1);
+      end;
+      for K := 0 to Count - 1 do
+      begin
+        if Encoded then PaletteIndex := Pair[1]
+        else PaletteIndex := Literal[K * Bits div 8];
+        if Bits = 4 then
+          if Odd(K) then PaletteIndex := PaletteIndex and $0F
+          else PaletteIndex := PaletteIndex shr 4;
+        if Cardinal(PaletteIndex) >= PaletteCount then Exit;
+        WriteIndexedPixel(((Height - 1 - PY) * Width + PX) * 4, PaletteIndex);
+        Inc(PX);
+      end;
+    end;
+  end;
+
 begin
   Result := False;
   Stream.ReadBuffer(Header, 18);
@@ -529,7 +592,13 @@ begin
     Width := LongInt(LE32(Header, 18));
     Height := LongInt(LE32(Header, 22));
     Compression := LE32(Header, 30);
-    if (Compression <> 0) and ((Compression <> 3) or not (Bits in [16, 32])) then Exit;
+    case Compression of
+      0: ;
+      1: if (Bits <> 8) or (Height < 0) then Exit;
+      2: if (Bits <> 4) or (Height < 0) then Exit;
+      3: if not (Bits in [16, 32]) then Exit;
+      else Exit;
+    end;
     PaletteStride := 4;
     PaletteCount := LE32(Header, 46);
   end;
@@ -574,9 +643,10 @@ begin
   Height := Abs(Height);
   if not ValidSize(Point(Width, Height)) then Exit;
   Stride := ((Width * Bits + 31) div 32) * 4;
-  if Int64(Stride) * Height > Stream.Size - PixelOffset then Exit;
+  if not (Compression in [1, 2]) and (Int64(Stride) * Height > Stream.Size - PixelOffset) then Exit;
   Size := Point(Width, Height);
   SetLength(Pixels, Width * Height * 4);
+  if Compression in [1, 2] then Exit(ReadRLE);
   SetLength(Row, Stride);
   for Y := 0 to Height - 1 do
   begin
@@ -591,10 +661,7 @@ begin
       begin
         Index := (Row[(X * Bits) div 8] shr (8 - Bits - ((X * Bits) and 7))) and ((1 shl Bits) - 1);
         if Cardinal(Index) >= PaletteCount then Exit;
-        Source := Index * PaletteStride;
-        Pixels[Dest] := Palette[Source + 2];
-        Pixels[Dest + 1] := Palette[Source + 1];
-        Pixels[Dest + 2] := Palette[Source];
+        WriteIndexedPixel(Dest, Index);
       end
       else if Compression = 3 then
       begin

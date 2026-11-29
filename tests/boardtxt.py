@@ -878,6 +878,15 @@ def run(request,database,administrator,member,base):
                   + struct.pack('<IHHHH', 12, 1, 1, 1, 24) + bytes((0, 132, 255, 0)))
     bmp_core1 = (struct.pack('<2sIHHI', b'BM', 36, 0, 0, 32)
                  + struct.pack('<IHHHH', 12, 1, 1, 1, 1) + bytes((0, 0, 0, 0, 132, 255, 0x80, 0, 0, 0)))
+    def rle_bmp(depth, width, pixels):
+        palette = bytes((0, 0, 0, 0, 0, 132, 255, 0))
+        return (struct.pack('<2sIHHI', b'BM', 62 + len(pixels), 0, 0, 62)
+                + struct.pack('<IiiHHIIiiII', 40, width, 1, 1, depth, 1 if depth == 8 else 2,
+                              len(pixels), 0, 0, 2, 0)
+                + palette + pixels)
+
+    bmp_rle8 = rle_bmp(8, 1, bytes((1, 1, 0, 1)))
+    bmp_rle4 = rle_bmp(4, 1, bytes((1, 0x10, 0, 0, 0, 1)))
     tga = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 24, 32) + bytes((0, 0, 255))
     tga_rle_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 10, 0, 0, 0, 0, 0, 3, 1, 24, 32)
     tga_rle = tga_rle_header + bytes((0x81, 0, 0, 255, 0x00, 0, 255, 0))
@@ -939,6 +948,13 @@ def run(request,database,administrator,member,base):
             ('image/bmp', bmp_core24, 1),
             ('image/x-ms-bmp', bmp_core1, 1),
             ('image/bmp', bmp_core1[:31], 0),
+            ('image/bmp', bmp_rle8, 1),
+            ('image/x-ms-bmp', bmp_rle4, 1),
+            ('image/bmp', rle_bmp(4, 5, bytes((0, 5, 0x10, 0x10, 0x10, 0, 0, 1))), 1),
+            ('image/bmp', rle_bmp(8, 3, bytes((0, 3, 1, 0, 1, 0, 0, 1))), 1),
+            ('image/bmp', rle_bmp(8, 1, bytes((0, 2, 2, 0, 0, 1))), 0),
+            ('image/bmp', rle_bmp(8, 1, bytes((1, 2, 0, 1))), 0),
+            ('image/bmp', bmp_rle8[:-1], 0),
             ('image/x-ms-bmp', bmp32[:-1], 0),
             ('image/tiff', tiff, tiff_preview),
             ('image/x-tiff', compressed_tiff, tiff_preview),
@@ -987,7 +1003,7 @@ def run(request,database,administrator,member,base):
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
                     if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_gray_alpha, tga_gray_alpha_rle,
-                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_v4, bmp_v5, bmp_core24, bmp_core1):
+                                    tga_555, tga_555a_rle, tga_indexed, tga_indexed_rle, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_v4, bmp_v5, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4):
                         offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
@@ -1003,7 +1019,7 @@ def run(request,database,administrator,member,base):
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
                         elif contents in (tga_gray_alpha, tga_gray_alpha_rle):
                             expected = {4: (123, 96), 6: (123, 123, 123, 96)}[color_type]
-                        elif contents in (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_core24, bmp_core1):
+                        elif contents in (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565, bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4):
                             rgb = (255, 134 if contents == bmp565 else 132, 0)
                             expected = {2: rgb, 6: (*rgb, 255)}[color_type]
                         elif contents == tga_555a_rle and color_type == 2:
