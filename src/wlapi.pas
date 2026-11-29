@@ -14471,7 +14471,7 @@ begin
       [QuotedStr(Id),QuotedStr(Name),QuotedStr(Typ),SortSql,Flags[0],Flags[1],Flags[2],Flags[3],Flags[4],Flags[5],QuotedStr(Stamp),QuotedStr(Stamp),SettingsLiteral(Settings,'currencyCode'),
        SettingsLiteral(Settings,'stringtemplateFormat'),SettingsLiteral(Settings,'stringtemplateSeparator'),SettingsRemainder(Settings)])+
       'INSERT INTO custom_field_boards(customFieldId,boardId) VALUES('+QuotedStr(Id)+','+QuotedStr(BoardId)+'); '+DropdownSql;
-    Data:=TJSONObject.Create(['customFieldId',Id]);
+    Data:=TJSONObject.Create(['customFieldId',Id,'customFieldName',Name]);
     try
       Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) VALUES('+
         QuotedStr(ActivityId)+',''createCustomField'','+QuotedStr(UserId)+','+QuotedStr(BoardId)+','+
