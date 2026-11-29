@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "geuubah deskripsi bak %s",
   "act-removedChecklistItem": "geuhapus item checklist __checklistItem__ nibak checklist __checklist__ bak kad __card__ bak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",
   "act-joinAssignee": "geutugaih __assignee__ u kad __card__ bak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",
   "act-unjoinAssignee": "geuhapus ureueng geutugaih __assignee__ nibak kad __card__ bak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",

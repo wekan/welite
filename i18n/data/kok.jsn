@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s चें वर्णन बदललें",
   "act-removedChecklistItem": "फळो __board__ च्या मार्ग __swimlane__ च्या वळेरी __list__ च्या कार्ड __card__ च्या तपासणी वळेरी __checklist__ तल्यान वस्त __checklistItem__ काडून उडयली",
   "act-joinAssignee": "फळो __board__ च्या मार्ग __swimlane__ च्या वळेरी __list__ च्या कार्ड __card__ क __assignee__ नेमलो",
   "act-unjoinAssignee": "फळो __board__ च्या मार्ग __swimlane__ च्या वळेरी __list__ च्या कार्ड __card__ वयल्यान जापसालदार __assignee__ काडलो",

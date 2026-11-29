@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "kushintshwe incazelo ye-%s",
   "act-removedChecklistItem": "kukhishwe into yohlu lokuhlola __checklistItem__ ohlwini lokuhlola __checklist__ ekhadini __card__ ohlwini __list__ ku-swimlane __swimlane__ ebhodini __board__",
   "act-joinAssignee": "unikeze __assignee__ ikhadi __card__ ohlwini __list__ ku-swimlane __swimlane__ ebhodini __board__",
   "act-unjoinAssignee": "ukhiphe owabelwe __assignee__ ekhadini __card__ ohlwini __list__ ku-swimlane __swimlane__ ebhodini __board__",

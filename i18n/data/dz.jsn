@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s གི་འགྲེལ་བཤད་བསྒྱུར་ཡོད།",
   "act-removedChecklistItem": "བྱང་གཞི་ __board__ གི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་ཡིག་ __list__ ནང་གི་ཤོག་བྱང་ __card__ གི་ཞིབ་ཐོ་ __checklist__ ལས་དོན་ཚན་ __checklistItem__ བཏོན་ཡོད།",
   "act-joinAssignee": "བྱང་གཞི་ __board__ གི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་ཡིག་ __list__ ནང་གི་ཤོག་བྱང་ __card__ ལུ་ __assignee__ འགན་འཁུར་བཀལ་ཡོད།",
   "act-unjoinAssignee": "བྱང་གཞི་ __board__ གི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་ཡིག་ __list__ ནང་གི་ཤོག་བྱང་ __card__ ལས་འགན་འཁུར་པ་ __assignee__ བཏོན་ཡོད།",

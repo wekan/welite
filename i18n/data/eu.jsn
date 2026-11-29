@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s(r)en deskribapena aldatu du",
   "act-removedChecklistItem": "__checklistItem__ elementua kendu du __checklist__ kontrol-zerrendatik, __card__ txartelean, __list__ zerrendan, __swimlane__ errailean, __board__ arbelean",
   "act-joinAssignee": "__assignee__ esleitu du __card__ txartelera, __list__ zerrendan, __swimlane__ errailean, __board__ arbelean",
   "act-unjoinAssignee": "__assignee__ arduraduna kendu du __card__ txarteletik, __list__ zerrendan, __swimlane__ errailean, __board__ arbelean",

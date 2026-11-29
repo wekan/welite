@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "o fetotse tlhaloso ya %s",
   "act-removedChecklistItem": "o tlositse ntho ya lenane la tlhahlobo __checklistItem__ lenaneng la tlhahlobo __checklist__ kareteng __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",
   "act-joinAssignee": "o abetse __assignee__ karete __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",
   "act-unjoinAssignee": "o tlositse moabelwa __assignee__ kareteng __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",

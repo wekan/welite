@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "zvachinjwa tsananguro ye %s",
   "act-removedChecklistItem": "akabvisa chinhu __checklistItem__ murondedzero yekuongorora __checklist__ pakadhi __card__ parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",
   "act-joinAssignee": "akapa __assignee__ basa pakadhi __card__ parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",
   "act-unjoinAssignee": "akabvisa akapiwa basa __assignee__ pakadhi __card__ parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",

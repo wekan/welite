@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "Senisim pinis toksave bilong %s",
   "act-removedChecklistItem": "Rausim pinis samting bilong sekim __checklistItem__ long lis bilong sekim __checklist__ long kat __card__ long lis __list__ long rot __swimlane__ long bot __board__",
   "act-joinAssignee": "Givim wok long __assignee__ long kat __card__ long lis __list__ long rot __swimlane__ long bot __board__",
   "act-unjoinAssignee": "Rausim pinis man bilong wok __assignee__ long kat __card__ long lis __list__ long rot __swimlane__ long bot __board__",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "descrizion modificheta di %s",
   "act-removedChecklistItem": "gjavât l'element __checklistItem__ de liste di control __checklist__ de cjarte __card__ de liste __list__ de corsie __swimlane__ de taule __board__",
   "act-joinAssignee": "assegnât __assignee__ ae cjarte __card__ de liste __list__ de corsie __swimlane__ de taule __board__",
   "act-unjoinAssignee": "gjavât l'assegnatari __assignee__ de cjarte __card__ de liste __list__ de corsie __swimlane__ de taule __board__",

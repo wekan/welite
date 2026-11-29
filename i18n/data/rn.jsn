@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "yahinduye insiguro ya %s",
   "act-removedChecklistItem": "yakuye ikintu __checklistItem__ ku rutonde rwo kugenzura __checklist__ ku karata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",
   "act-joinAssignee": "yahaye __assignee__ igikorwa ku karata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",
   "act-unjoinAssignee": "yakuye uwahawe igikorwa __assignee__ ku karata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",

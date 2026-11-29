@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "د %s څرګندونه يې بدله کړه",
   "act-removedChecklistItem": "د کتنليک توکی __checklistItem__ يې د تختې __board__ د کرښې __swimlane__ په لړليک __list__ کې د کارت __card__ له کتنليک __checklist__ څخه لرې کړ",
   "act-joinAssignee": "__assignee__ يې د تختې __board__ د کرښې __swimlane__ په لړليک __list__ کې کارت __card__ ته وګماره",
   "act-unjoinAssignee": "ګمارل شوی __assignee__ يې د تختې __board__ د کرښې __swimlane__ په لړليک __list__ کې له کارت __card__ څخه لرې کړ",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s ӑнлантарӑвне улӑштарнӑ",
   "act-removedChecklistItem": "__board__ хӑминчи __swimlane__ ҫулӗнчи __list__ списокӗнчи __card__ карточкин __checklist__ тӗрӗслев списокӗнчен __checklistItem__ пункт кӑларнӑ",
   "act-joinAssignee": "__board__ хӑминчи __swimlane__ ҫулӗнчи __list__ списокӗнчи __card__ карточкине __assignee__ яваплӑ ҫынна ҫирӗплетнӗ",
   "act-unjoinAssignee": "__board__ хӑминчи __swimlane__ ҫулӗнчи __list__ списокӗнчи __card__ карточкинчен __assignee__ яваплӑ ҫынна кӑларнӑ",

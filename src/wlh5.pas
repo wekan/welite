@@ -630,6 +630,8 @@ begin
       Sentence := StringReplace(Sentence, '%s', '__newTitle__', []);
       Sentence := StringReplace(Sentence, '%s', '__card__', []);
     end;
+    if R[i][2] = 'a-changedDescription' then
+      Sentence := StringReplace(Words.Text('activity-changedDescription', 'changed description of %s'), '%s', '__card__', []);
     if R[i][2] = 'unsetCustomField' then
     begin
       Sentence := Words.Text('activity-unset-customfield', 'unset custom field ''%s'' in %s');

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s ہُنٛد تفصیل بدلٲو",
   "act-removedChecklistItem": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ چہِ چیک لسٹ __checklist__ منٛزٕ آئٹم __checklistItem__ کڈ",
   "act-joinAssignee": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ __assignee__ سُپرٕد کوٗر",
   "act-unjoinAssignee": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ منٛزٕ ذمہ وار __assignee__ کڈ",

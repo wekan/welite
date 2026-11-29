@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s-ай тайлбариие һэлгээ",
   "act-removedChecklistItem": "__board__ самбарай __swimlane__ зурбаһанай __list__ жагсаал дахь __card__ карточкын __checklist__ шалгалтын жагсаалһаа __checklistItem__ зүйл абаа",
   "act-joinAssignee": "__board__ самбарай __swimlane__ зурбаһанай __list__ жагсаал дахь __card__ карточкада __assignee__ хариуцагшые томилоо",
   "act-unjoinAssignee": "__board__ самбарай __swimlane__ зурбаһанай __list__ жагсаал дахь __card__ карточкаһаа __assignee__ хариуцагшые абаа",

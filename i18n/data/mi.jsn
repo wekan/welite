@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "i huri i te whakaahuatanga o %s",
   "act-removedChecklistItem": "i tango i te tūemi rārangi arowhai __checklistItem__ mai i te rārangi arowhai __checklist__ i te kāri __card__ i te rārangi __list__ i te kauhanga __swimlane__ i te papa __board__",
   "act-joinAssignee": "i tautapa i a __assignee__ ki te kāri __card__ i te rārangi __list__ i te kauhanga __swimlane__ i te papa __board__",
   "act-unjoinAssignee": "i tango i te kaiwhiwhi mahi __assignee__ mai i te kāri __card__ i te rārangi __list__ i te kauhanga __swimlane__ i te papa __board__",

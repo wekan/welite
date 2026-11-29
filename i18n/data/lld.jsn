@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "à mudà la descrizion de %s",
   "act-removedChecklistItem": "à tëut demez l elemënt __checklistItem__ dala lista de control __checklist__ tla ciarta __card__ tla lista __list__ tla swimlane __swimlane__ tla tofl __board__",
   "act-joinAssignee": "à assegnà __assignee__ ala ciarta __card__ tla lista __list__ tla swimlane __swimlane__ tla tofl __board__",
   "act-unjoinAssignee": "à tëut demez l respunsabl __assignee__ dala ciarta __card__ tla lista __list__ tla swimlane __swimlane__ tla tofl __board__",

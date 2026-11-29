@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "muutis kirjeldust objektil %s",
   "act-removedChecklistItem": "eemaldas kontrollnimekirja elemendi __checklistItem__ kontrollnimekirjast __checklist__ kaardil __card__ nimekirjas __list__ ujulas __swimlane__ laual __board__",
   "act-joinAssignee": "määras __assignee__ kaardile __card__ nimekirjas __list__ ujulas __swimlane__ laual __board__",
   "act-unjoinAssignee": "eemaldas täitja __assignee__ kaardilt __card__ nimekirjas __list__ ujulas __swimlane__ laual __board__",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "ngowahi katrangan %s",
   "act-removedChecklistItem": "mbusak item dhaptar priksa __checklistItem__ saka dhaptar priksa __checklist__ ing kertu __card__ ing dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",
   "act-joinAssignee": "menehi tugas marang __assignee__ ing kertu __card__ ing dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",
   "act-unjoinAssignee": "mbusak sing ditugasi __assignee__ saka kertu __card__ ing dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",

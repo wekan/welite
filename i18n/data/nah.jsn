@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "oquipatla itlahtol %s",
   "act-removedChecklistItem": "oquiquixti tlamantli __checklistItem__ ipan tlanextiliztocatlahtolli __checklist__, amatlapalli __card__, tocatlahtolli __list__, ohtli __swimlane__, huapalli __board__",
   "act-joinAssignee": "oquitlanahuati __assignee__ ipan amatlapalli __card__, tocatlahtolli __list__, ohtli __swimlane__, huapalli __board__",
   "act-unjoinAssignee": "oquiquixti tlanahuatilli __assignee__ ipan amatlapalli __card__, tocatlahtolli __list__, ohtli __swimlane__, huapalli __board__",

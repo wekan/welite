@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "тавсифи %s-ро тағйир дод",
   "act-removedChecklistItem": "банди __checklistItem__-ро аз рӯйхати санҷиши __checklist__ дар корти __card__ дар рӯйхати __list__ дар хати __swimlane__ дар тахтаи __board__ дур кард",
   "act-joinAssignee": "__assignee__-ро ба корти __card__ дар рӯйхати __list__ дар хати __swimlane__ дар тахтаи __board__ таъин кард",
   "act-unjoinAssignee": "иҷрокунанда __assignee__-ро аз корти __card__ дар рӯйхати __list__ дар хати __swimlane__ дар тахтаи __board__ дур кард",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "изменил(а) описание у %s",
   "act-removedChecklistItem": "удалил пункт __checklistItem__ из контрольного списка __checklist__ в карточке __card__ в списке __list__ на дорожке __swimlane__ доски __board__",
   "act-joinAssignee": "назначил исполнителя __assignee__ на карточку __card__ в списке __list__ на дорожке __swimlane__ доски __board__",
   "act-unjoinAssignee": "удалил исполнителя __assignee__ из карточки __card__ в списке __list__ на дорожке __swimlane__ доски __board__",

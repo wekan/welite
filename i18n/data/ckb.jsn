@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "وەسفی %sی گۆڕی",
   "act-removedChecklistItem": "بڕگەی __checklistItem__ی لە لیستی پشکنینی __checklist__ لە کارتی __card__ لە لیستی __list__ لە ڕێڕەوی __swimlane__ لە تەختەی __board__ لابرد",
   "act-joinAssignee": "__assignee__ی بۆ کارتی __card__ دیاری کرد لە لیستی __list__ لە ڕێڕەوی __swimlane__ لە تەختەی __board__",
   "act-unjoinAssignee": "بەرپرسی __assignee__ی لە کارتی __card__ لابرد لە لیستی __list__ لە ڕێڕەوی __swimlane__ لە تەختەی __board__",

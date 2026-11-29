@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "dh'atharraich an tuairisgeul air %s",
   "act-removedChecklistItem": "thug e nì __checklistItem__ far liosta-sgrùdaidh __checklist__ aig cairt __card__ san liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",
   "act-joinAssignee": "shònraich e __assignee__ do chairt __card__ san liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",
   "act-unjoinAssignee": "thug e an neach-sònrachaidh __assignee__ far cairt __card__ san liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",

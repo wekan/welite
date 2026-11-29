@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "改过 %s 个描述仔",
   "act-removedChecklistItem": "从检查清单 __checklist__ 移脱清单项目 __checklistItem__ 仔，勒卡片 __card__、列表 __list__、泳道 __swimlane__、看板 __board__ 里向",
   "act-joinAssignee": "拿 __assignee__ 分配到卡片 __card__ 仔，勒列表 __list__、泳道 __swimlane__、看板 __board__ 里向",
   "act-unjoinAssignee": "从卡片 __card__ 移脱负责人 __assignee__ 仔，勒列表 __list__、泳道 __swimlane__、看板 __board__ 里向",

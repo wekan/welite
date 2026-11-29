@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "修改了 %s 的描述",
   "act-removedChecklistItem": "喺看板 __board__、泳道 __swimlane__、清單 __list__、卡片 __card__ 嘅檢查清單 __checklist__ 度刪除咗項目 __checklistItem__",
   "act-joinAssignee": "將 __assignee__ 指派咗去看板 __board__、泳道 __swimlane__、清單 __list__ 嘅卡片 __card__",
   "act-unjoinAssignee": "由看板 __board__、泳道 __swimlane__、清單 __list__ 嘅卡片 __card__ 移除咗負責人 __assignee__",

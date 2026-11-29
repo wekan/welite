@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "đã đổi mô tả của %s",
   "act-removedChecklistItem": "đã xóa mục checklist __checklistItem__ khỏi checklist __checklist__ tại thẻ __card__ tại danh sách __list__ tại làn ngang __swimlane__ tại bảng __board__",
   "act-joinAssignee": "đã giao __assignee__ cho thẻ __card__ tại danh sách __list__ tại làn ngang __swimlane__ tại bảng __board__",
   "act-unjoinAssignee": "đã gỡ người được giao __assignee__ khỏi thẻ __card__ tại danh sách __list__ tại làn ngang __swimlane__ tại bảng __board__",

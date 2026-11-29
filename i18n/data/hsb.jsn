@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "je wopisanje karty %s změnił/a",
   "act-removedChecklistItem": "je zapisk __checklistItem__ z kontrolneje lisćiny __checklist__ na karće __card__ w lisćinje __list__ na dróze __swimlane__ na tafli __board__ wotstronił/a",
   "act-joinAssignee": "je __assignee__ karće __card__ w lisćinje __list__ na dróze __swimlane__ na tafli __board__ přirjadował/a",
   "act-unjoinAssignee": "je zamołwiteho __assignee__ z karty __card__ w lisćinje __list__ na dróze __swimlane__ na tafli __board__ wotstronił/a",

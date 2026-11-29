@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s willakuyninta tikrarqa",
   "act-removedChecklistItem": "__checklistItem__ kaqta __checklist__ qhawana sutisuyumanta qichusqa, __card__ kartapi, __list__ sutisuyupi, __swimlane__ ñanpi, __board__ pirqapi",
   "act-joinAssignee": "__assignee__ nisqata __card__ kartaman churasqa, __list__ sutisuyupi, __swimlane__ ñanpi, __board__ pirqapi",
   "act-unjoinAssignee": "__assignee__ ruranapaq churasqata __card__ kartamanta qichusqa, __list__ sutisuyupi, __swimlane__ ñanpi, __board__ pirqapi",

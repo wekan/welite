@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "nanova ny famaritana an'i %s",
   "act-removedChecklistItem": "nanala singa __checklistItem__ tamin'ny lisitra fanamarinana __checklist__, karatra __card__, lisitra __list__, lalana __swimlane__, solaitra __board__",
   "act-joinAssignee": "nanendry an'i __assignee__ tamin'ny karatra __card__ tao amin'ny lisitra __list__, lalana __swimlane__, solaitra __board__",
   "act-unjoinAssignee": "nanala ny voatendry __assignee__ tamin'ny karatra __card__ tao amin'ny lisitra __list__, lalana __swimlane__, solaitra __board__",

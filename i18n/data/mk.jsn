@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "го промени описот на %s",
   "act-removedChecklistItem": "ја отстрани ставката __checklistItem__ од списокот за проверка __checklist__ на картата __card__ во списокот __list__ во лентата __swimlane__ на таблата __board__",
   "act-joinAssignee": "го задолжи __assignee__ за картата __card__ во списокот __list__ во лентата __swimlane__ на таблата __board__",
   "act-unjoinAssignee": "го отстрани задолженото лице __assignee__ од картата __card__ во списокот __list__ во лентата __swimlane__ на таблата __board__",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "trɔ̃ %s ƒe numeɖeɖe",
   "act-removedChecklistItem": "ɖe ŋkuɖodzinudzesi ƒe nane __checklistItem__ ɖa le ŋkuɖodzinudzesi __checklist__ me le kaɖi __card__ ŋu le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",
   "act-joinAssignee": "de __assignee__ kaɖi __card__ ŋu le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",
   "act-unjoinAssignee": "ɖe dɔwɔla __assignee__ ɖa le kaɖi __card__ ŋu le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",

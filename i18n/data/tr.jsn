@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s açıklamasını değiştirdi",
   "act-removedChecklistItem": "__board__ panosunun __swimlane__ kulvarındaki __list__ listesinde bulunan __card__ kartının __checklist__ kontrol listesinden __checklistItem__ öğesini kaldırdı",
   "act-joinAssignee": "__board__ panosundaki __swimlane__ kulvarındaki __list__ listesindeki __card__ kartına __assignee__ kişisini atadı",
   "act-unjoinAssignee": "__board__ panosundaki __swimlane__ kulvarındaki __list__ listesindeki __card__ kartından atanan __assignee__ kişisini çıkardı",

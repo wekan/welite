@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "chanje deskripsyon %s",
   "act-removedChecklistItem": "retire eleman lis verifikasyon __checklistItem__ nan lis verifikasyon __checklist__ nan kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",
   "act-joinAssignee": "bay __assignee__ kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",
   "act-unjoinAssignee": "retire responsab __assignee__ nan kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",

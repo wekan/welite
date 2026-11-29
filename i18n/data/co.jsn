@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "hà mudificatu a discrizzione di %s",
   "act-removedChecklistItem": "hà cacciatu l’elementu __checklistItem__ da a lista di cuntrollu __checklist__ di a carta __card__ di a lista __list__ di u curridore __swimlane__ di a tavula __board__",
   "act-joinAssignee": "hà attribuitu __assignee__ à a carta __card__ di a lista __list__ di u curridore __swimlane__ di a tavula __board__",
   "act-unjoinAssignee": "hà cacciatu l’incaricatu __assignee__ da a carta __card__ di a lista __list__ di u curridore __swimlane__ di a tavula __board__",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "ändrade beskrivningen av %s",
   "act-removedChecklistItem": "tog bort checklisteobjekt __checklistItem__ från checklistan __checklist__ på kort __card__ i lista __list__ i simbana __swimlane__ på tavla __board__",
   "act-joinAssignee": "tilldelade __assignee__ till kort __card__ i lista __list__ i simbana __swimlane__ på tavla __board__",
   "act-unjoinAssignee": "tog bort tilldelad __assignee__ från kort __card__ i lista __list__ i simbana __swimlane__ på tavla __board__",

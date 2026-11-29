@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "mudou a descrición de %s",
   "act-removedChecklistItem": "eliminou o elemento __checklistItem__ da lista de verificación __checklist__ na tarxeta __card__ na lista __list__ no carril __swimlane__ no taboleiro __board__",
   "act-joinAssignee": "asignou a __assignee__ á tarxeta __card__ na lista __list__ no carril __swimlane__ no taboleiro __board__",
   "act-unjoinAssignee": "quitou o responsable __assignee__ da tarxeta __card__ na lista __list__ no carril __swimlane__ no taboleiro __board__",

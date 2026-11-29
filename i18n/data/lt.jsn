@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "pakeitė %s aprašymą",
   "act-removedChecklistItem": "pašalino kontrolinio sąrašo elementą __checklistItem__ iš kontrolinio sąrašo __checklist__ kortelėje __card__ sąraše __list__ plaukimo juostoje __swimlane__ lentoje __board__",
   "act-joinAssignee": "priskyrė __assignee__ kortelei __card__ sąraše __list__ plaukimo juostoje __swimlane__ lentoje __board__",
   "act-unjoinAssignee": "pašalino atsakingą asmenį __assignee__ iš kortelės __card__ sąraše __list__ plaukimo juostoje __swimlane__ lentoje __board__",

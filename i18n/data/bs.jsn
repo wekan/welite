@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "promijenio opis od %s",
   "act-removedChecklistItem": "obrisao/la je stavku __checklistItem__ sa liste provjere __checklist__ na kartici __card__ na listi __list__ u traci __swimlane__ na tabli __board__",
   "act-joinAssignee": "dodijelio/la je __assignee__ kartici __card__ na listi __list__ u traci __swimlane__ na tabli __board__",
   "act-unjoinAssignee": "uklonio/la je izvršioca __assignee__ sa kartice __card__ na listi __list__ u traci __swimlane__ na tabli __board__",

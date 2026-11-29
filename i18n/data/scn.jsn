@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "discrizzzioni canciata di %s",
   "act-removedChecklistItem": "livau l'elementu __checklistItem__ dâ lista di controllu __checklist__ dâ carta __card__ dâ lista __list__ dâ swimlane __swimlane__ ntâ tàvula __board__",
   "act-joinAssignee": "assignau __assignee__ â carta __card__ dâ lista __list__ ntâ swimlane __swimlane__ dâ tàvula __board__",
   "act-unjoinAssignee": "livau l'assignatu __assignee__ dâ carta __card__ dâ lista __list__ ntâ swimlane __swimlane__ dâ tàvula __board__",

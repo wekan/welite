@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "توضیحات %s را تغییر داد",
   "act-removedChecklistItem": "آیتم چک‌لیست __checklistItem__ را از چک‌لیست __checklist__ در کارت __card__ در لیست __list__ در مسیر __swimlane__ در برد __board__ حذف کرد",
   "act-joinAssignee": "__assignee__ را به کارت __card__ در لیست __list__ در مسیر __swimlane__ در برد __board__ منتسب کرد",
   "act-unjoinAssignee": "مسئول __assignee__ را از کارت __card__ در لیست __list__ در مسیر __swimlane__ در برد __board__ حذف کرد",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "промени описанието на %s",
   "act-removedChecklistItem": "премахна елемент __checklistItem__ от списъка със задачи __checklist__ на карта __card__ в списък __list__ в коридор __swimlane__ в табло __board__",
   "act-joinAssignee": "назначи __assignee__ на карта __card__ в списък __list__ в коридор __swimlane__ в табло __board__",
   "act-unjoinAssignee": "премахна изпълнителя __assignee__ от карта __card__ в списък __list__ в коридор __swimlane__ в табло __board__",

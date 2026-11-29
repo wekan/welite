@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "hat Beschreibung von %s geändert",
   "act-removedChecklistItem": "hat Checklistenposition __checklistItem__ von Checkliste __checklist__ auf der Karte __card__ auf der Liste __list__ in Swimlane __swimlane__ in Board __board__ entfernt",
   "act-joinAssignee": "hat __assignee__ der Karte __card__ auf der Liste __list__ in Swimlane __swimlane__ in Board __board__ zugewiesen",
   "act-unjoinAssignee": "hat Zuständige(n) __assignee__ von Karte __card__ auf der Liste __list__ in Swimlane __swimlane__ in Board __board__ entfernt",

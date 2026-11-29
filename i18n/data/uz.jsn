@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s tavsifi oʻzgartirildi",
   "act-removedChecklistItem": "__board__ taxtasidagi __swimlane__ yoʻlagidagi __list__ roʻyxatidagi __card__ kartasidagi __checklist__ nazorat roʻyxatidan __checklistItem__ elementi olib tashlandi",
   "act-joinAssignee": "__board__ taxtasidagi __swimlane__ yoʻlagidagi __list__ roʻyxatidagi __card__ kartasiga __assignee__ tayinlandi",
   "act-unjoinAssignee": "__board__ taxtasidagi __swimlane__ yoʻlagidagi __list__ roʻyxatidagi __card__ kartasidan ijrochi __assignee__ olib tashlandi",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "maelezo yalibadilishwa ya %s",
   "act-removedChecklistItem": "ameondoa kipengee cha orodha tiki __checklistItem__ kutoka kwa orodha tiki __checklist__ kwenye kadi __card__ kwenye orodha __list__ kwenye swimlane __swimlane__ ubaoni __board__",
   "act-joinAssignee": "amemkabidhi __assignee__ kadi __card__ kwenye orodha __list__ kwenye swimlane __swimlane__ ubaoni __board__",
   "act-unjoinAssignee": "ameondoa mkabidhiwa __assignee__ kutoka kwa kadi __card__ kwenye orodha __list__ kwenye swimlane __swimlane__ ubaoni __board__",

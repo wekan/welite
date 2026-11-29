@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "camudó la descripción de %s",
   "act-removedChecklistItem": "quitó l'elementu __checklistItem__ de la llista de comprobación __checklist__ de la tarxeta __card__ na llista __list__ del carril __swimlane__ del tableru __board__",
   "act-joinAssignee": "asignó a __assignee__ a la tarxeta __card__ na llista __list__ del carril __swimlane__ del tableru __board__",
   "act-unjoinAssignee": "quitó l'asignáu __assignee__ de la tarxeta __card__ na llista __list__ del carril __swimlane__ del tableru __board__",

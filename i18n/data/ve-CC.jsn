@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "ga canbià ła descrision de %s",
   "act-removedChecklistItem": "cavà ła voze __checklistItem__ da ła lista de controło __checklist__ de ła scheda __card__ inte ła lista __list__ inte ła corsia __swimlane__ del quadro __board__",
   "act-joinAssignee": "assegnà __assignee__ a ła scheda __card__ inte ła lista __list__ inte ła corsia __swimlane__ del quadro __board__",
   "act-unjoinAssignee": "cavà l'assegnatario __assignee__ da ła scheda __card__ inte ła lista __list__ inte ła corsia __swimlane__ del quadro __board__",

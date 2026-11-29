@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s qonccissuwaa laammiis",
   "act-removedChecklistItem": "bookkiya __board__ bolla, ogiya __swimlane__ giddon, mazgabaa __list__ giddon, kaardiya __card__ bolla de'iya paacciya mazgabaa __checklist__ giddoppe miishshaa __checklistItem__ diggiis",
   "act-joinAssignee": "bookkiya __board__ bolla, ogiya __swimlane__ giddon, mazgabaa __list__ giddon de'iya kaardiya __card__ bolla __assignee__ wottiis",
   "act-unjoinAssignee": "bookkiya __board__ bolla, ogiya __swimlane__ giddon, mazgabaa __list__ giddon de'iya kaardiya __card__ bollaappe oosuwaa oottiyaagaa __assignee__ diggiis",

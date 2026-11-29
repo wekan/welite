@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "געביטן באַשרייַבונג פֿון %s",
   "act-removedChecklistItem": "אַוועקגענומען טשעקליסט נומער __checklistItem__ פון טשעקליסט __checklist__ ביי קאָרט __card__ ביי רשימה __list__ ביי סווימליין __swimlane__ ביי ברעט __board__",
   "act-joinAssignee": "באַשטימט __assignee__ צו קאָרט __card__ ביי רשימה __list__ ביי סווימליין __swimlane__ ביי ברעט __board__",
   "act-unjoinAssignee": "אַוועקגענומען באַשטימטן __assignee__ פון קאָרט __card__ ביי רשימה __list__ ביי סווימליין __swimlane__ ביי ברעט __board__",

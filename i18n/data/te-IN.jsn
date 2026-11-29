@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s యొక్క వివరణను మార్చారు",
   "act-removedChecklistItem": "బోర్డు __board__ లోని స్విమ్‌లేన్ __swimlane__ లోని జాబితా __list__ లోని కార్డ్ __card__ వద్ద చెక్‌లిస్ట్ __checklist__ నుండి అంశం __checklistItem__ తొలగించారు",
   "act-joinAssignee": "బోర్డు __board__ లోని స్విమ్‌లేన్ __swimlane__ లోని జాబితా __list__ లోని కార్డ్ __card__ కు __assignee__ ను కేటాయించారు",
   "act-unjoinAssignee": "బోర్డు __board__ లోని స్విమ్‌లేన్ __swimlane__ లోని జాబితా __list__ లోని కార్డ్ __card__ నుండి కేటాయించిన వ్యక్తి __assignee__ ను తొలగించారు",

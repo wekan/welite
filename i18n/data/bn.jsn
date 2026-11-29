@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s-এর বিবরণ পরিবর্তন করেছেন",
   "act-removedChecklistItem": "বোর্ড __board__-এর সাঁতারপথ __swimlane__-এর তালিকা __list__-এর কার্ড __card__-এর যাচাইতালিকা __checklist__ থেকে যাচাইতালিকা আইটেম __checklistItem__ সরিয়েছেন",
   "act-joinAssignee": "বোর্ড __board__-এর সাঁতারপথ __swimlane__-এর তালিকা __list__-এর কার্ড __card__-এ __assignee__-কে দায়িত্ব দিয়েছেন",
   "act-unjoinAssignee": "বোর্ড __board__-এর সাঁতারপথ __swimlane__-এর তালিকা __list__-এর কার্ড __card__ থেকে দায়িত্বপ্রাপ্ত __assignee__-কে সরিয়েছেন",

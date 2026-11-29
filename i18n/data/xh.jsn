@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "utshintshe inkcazo ye-%s",
   "act-removedChecklistItem": "isusiwe into yoluhlu lokutshekisha __checklistItem__ kuluhlu lokutshekisha __checklist__ kwikhadi __card__ kuluhlu __list__ kwiswimlane __swimlane__ ebhodini __board__",
   "act-joinAssignee": "kwabelwe __assignee__ kwikhadi __card__ kuluhlu __list__ kwiswimlane __swimlane__ ebhodini __board__",
   "act-unjoinAssignee": "kususwe owabelweyo __assignee__ kwikhadi __card__ kuluhlu __list__ kwiswimlane __swimlane__ ebhodini __board__",

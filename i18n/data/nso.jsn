@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "fetotše tlhalošo ya %s",
   "act-removedChecklistItem": "tlošitše selo __checklistItem__ lenaneong la go hlahloba __checklist__ karateng __card__ lenaneong __list__ tseleng ya go sesa __swimlane__ botong __board__",
   "act-joinAssignee": "filile __assignee__ mošomo karateng __card__ lenaneong __list__ tseleng ya go sesa __swimlane__ botong __board__",
   "act-unjoinAssignee": "tlošitše yo a filwego mošomo __assignee__ karateng __card__ lenaneong __list__ tseleng ya go sesa __swimlane__ botong __board__",

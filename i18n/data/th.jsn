@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "เปลี่ยนคำอธิบายของ %s",
   "act-removedChecklistItem": "นำรายการย่อย __checklistItem__ ออกจากเช็คลิสต์ __checklist__ ในการ์ด __card__ ในรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",
   "act-joinAssignee": "มอบหมาย __assignee__ ให้การ์ด __card__ ในรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",
   "act-unjoinAssignee": "นำผู้รับมอบหมาย __assignee__ ออกจากการ์ด __card__ ในรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",

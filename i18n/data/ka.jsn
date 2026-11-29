@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "შეცვალა %s-ის აღწერა",
   "act-removedChecklistItem": "წაშალა პუნქტი __checklistItem__ საკონტროლო სიიდან __checklist__, ბარათი __card__, სია __list__, ბილიკი __swimlane__, დაფა __board__",
   "act-joinAssignee": "მიანიჭა __assignee__ ბარათს __card__, სია __list__, ბილიკი __swimlane__, დაფა __board__",
   "act-unjoinAssignee": "მოხსნა შემსრულებელი __assignee__ ბარათიდან __card__, სია __list__, ბილიკი __swimlane__, დაფა __board__",

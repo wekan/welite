@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "beschrijving gewijzigd van %s",
   "act-removedChecklistItem": "heeft checklistitem __checklistItem__ verwijderd van checklist __checklist__ op kaart __card__ van lijst __list__ uit swimlane __swimlane__ op bord __board__",
   "act-joinAssignee": "heeft __assignee__ toegewezen aan kaart __card__ van lijst __list__ in swimlane __swimlane__ op bord __board__",
   "act-unjoinAssignee": "heeft toegewezene __assignee__ verwijderd van kaart __card__ van lijst __list__ in swimlane __swimlane__ op bord __board__",

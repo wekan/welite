@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "ዋስፎ %s ቀየረ",
   "act-removedChecklistItem": "ነገር __checklistItem__ ካብ ናይ ምርመራ ዝርዝር __checklist__ ኣብ ወረቀት ካርድ __card__ ኣብ ዝርዝር __list__ ኣብ መገዲ __swimlane__ ኣብ ምዱድ __board__ ኣውጽአ",
   "act-joinAssignee": "__assignee__ ናብ ወረቀት ካርድ __card__ ኣብ ዝርዝር __list__ ኣብ መገዲ __swimlane__ ኣብ ምዱድ __board__ መደበ",
   "act-unjoinAssignee": "ዝተመደበ __assignee__ ካብ ወረቀት ካርድ __card__ ኣብ ዝርዝር __list__ ኣብ መገዲ __swimlane__ ኣብ ምዱድ __board__ ኣውጽአ",

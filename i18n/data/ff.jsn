@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "wayli cifagol %s",
   "act-removedChecklistItem": "momti huunde __checklistItem__ e doggol ƴeewndagol __checklist__ e kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",
   "act-joinAssignee": "hokki __assignee__ kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",
   "act-unjoinAssignee": "momti jom golle __assignee__ e kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "anasintha kufotokozera kwa %s",
   "act-removedChecklistItem": "anachotsa chinthu __checklistItem__ pa mndandanda wowunika __checklist__ pa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",
   "act-joinAssignee": "anapatsa __assignee__ ntchito pa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",
   "act-unjoinAssignee": "anachotsa woperekedwa ntchito __assignee__ pa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",

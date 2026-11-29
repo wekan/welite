@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "ændrede beskrivelsen af %s",
   "act-removedChecklistItem": "fjernede elementet __checklistItem__ fra tjeklisten __checklist__ på kortet __card__ på listen __list__ i svømmebanen __swimlane__ på tavlen __board__",
   "act-joinAssignee": "tildelte __assignee__ til kortet __card__ på listen __list__ i svømmebanen __swimlane__ på tavlen __board__",
   "act-unjoinAssignee": "fjernede den tildelte __assignee__ fra kortet __card__ på listen __list__ i svømmebanen __swimlane__ på tavlen __board__",

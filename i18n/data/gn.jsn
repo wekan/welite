@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "omoambue %s ñemyesakã",
   "act-removedChecklistItem": "oipe'a mba'e __checklistItem__ ysaja ñehesa'ỹijo __checklist__-gui, kuatia'i __card__-pe, ysaja __list__-pe, tape __swimlane__-pe, peteĩcha __board__-pe",
   "act-joinAssignee": "ome'ẽ __assignee__-pe kuatia'i __card__, ysaja __list__-pe, tape __swimlane__-pe, peteĩcha __board__-pe",
   "act-unjoinAssignee": "oipe'a mba'apoha __assignee__ kuatia'i __card__-gui, ysaja __list__-pe, tape __swimlane__-pe, peteĩcha __board__-pe",

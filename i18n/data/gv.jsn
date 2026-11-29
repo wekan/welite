@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "ren eh coontey %s y chaghlaa",
   "act-removedChecklistItem": "gow nhee __checklistItem__ jeh rolley scrutaghey __checklist__ ec kaart __card__ ayns rolley __list__ ayns cassan __swimlane__ er boayrd __board__",
   "act-joinAssignee": "cur __assignee__ rish kaart __card__ ayns rolley __list__ ayns cassan __swimlane__ er boayrd __board__",
   "act-unjoinAssignee": "gow __assignee__ jeh kaart __card__ ayns rolley __list__ ayns cassan __swimlane__ er boayrd __board__",

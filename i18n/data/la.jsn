@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "descriptionem rei %s mutavit",
   "act-removedChecklistItem": "rem __checklistItem__ removit ex indice probationis __checklist__ in charta __card__ in indice __list__ in semita __swimlane__ in tabula __board__",
   "act-joinAssignee": "__assignee__ delegavit chartae __card__ in indice __list__ in semita __swimlane__ in tabula __board__",
   "act-unjoinAssignee": "delegatum __assignee__ removit a charta __card__ in indice __list__ in semita __swimlane__ in tabula __board__",

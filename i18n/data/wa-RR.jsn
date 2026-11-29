@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "ginliwat an deskripsyon han %s",
   "act-removedChecklistItem": "gintangtang an item han checklist __checklistItem__ tikang ha checklist __checklist__ ha card __card__ ha lista __list__ ha swimlane __swimlane__ ha board __board__",
   "act-joinAssignee": "gin-assign hi __assignee__ ha card __card__ ha lista __list__ ha swimlane __swimlane__ ha board __board__",
   "act-unjoinAssignee": "gintangtang an gin-assignan __assignee__ tikang ha card __card__ ha lista __list__ ha swimlane __swimlane__ ha board __board__",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s ৰ বিৱৰণ সলনি কৰিলে",
   "act-removedChecklistItem": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ কাৰ্ড __card__ ৰ পৰীক্ষা-তালিকা __checklist__ ৰ পৰা বস্তু __checklistItem__ আঁতৰালে",
   "act-joinAssignee": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ কাৰ্ড __card__ ত __assignee__ ক দায়িত্ব দিলে",
   "act-unjoinAssignee": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ কাৰ্ড __card__ ৰ পৰা দায়িত্বপ্ৰাপ্ত __assignee__ ক আঁতৰালে",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "o shandula ṱhalutshedzo ya %s",
   "act-removedChecklistItem": "o bvisa tshithu __checklistItem__ kha mutevhe wa u sedza __checklist__ kha khadi __card__ kha mutevhe __list__ kha ḽaini __swimlane__ kha bodo ya Kanban __board__",
   "act-joinAssignee": "o ṋea __assignee__ khadi __card__ kha mutevhe __list__ kha ḽaini __swimlane__ kha bodo ya Kanban __board__",
   "act-unjoinAssignee": "o bvisa muṋewa-mushumo __assignee__ kha khadi __card__ kha mutevhe __list__ kha ḽaini __swimlane__ kha bodo ya Kanban __board__",

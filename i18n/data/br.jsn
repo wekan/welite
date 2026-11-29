@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "kemmet deskrivadur %s",
   "act-removedChecklistItem": "en deus dilamet an elfenn __checklistItem__ eus ar roll-gwiriañ __checklist__ er gartenn __card__ er roll __list__ en trepas __swimlane__ war an daolenn __board__",
   "act-joinAssignee": "en deus fiziet ar gartenn __card__ e __assignee__ er roll __list__ en trepas __swimlane__ en daolenn __board__",
   "act-unjoinAssignee": "en deus tennet an den karget __assignee__ eus ar gartenn __card__ er roll __list__ en trepas __swimlane__ en daolenn __board__",

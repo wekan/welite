@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "%s के विवरण बदलल गइल",
   "act-removedChecklistItem": "__board__ बोर्ड के __swimlane__ स्विमलेन में __list__ सूची के __card__ कार्ड पर __checklist__ जाँच-सूची से __checklistItem__ मद हटावल गइल",
   "act-joinAssignee": "__board__ बोर्ड के __swimlane__ स्विमलेन में __list__ सूची के __card__ कार्ड पर __assignee__ के जिम्मा दिहल गइल",
   "act-unjoinAssignee": "__board__ बोर्ड के __swimlane__ स्विमलेन में __list__ सूची के __card__ कार्ड से जिम्मेदार __assignee__ हटावल गइल",

@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "mengubah deskripsi dari %s",
   "act-removedChecklistItem": "menghapus item checklist __checklistItem__ dari checklist __checklist__ di kartu __card__ di daftar __list__ di swimlane __swimlane__ di papan __board__",
   "act-joinAssignee": "menugaskan __assignee__ ke kartu __card__ di daftar __list__ di swimlane __swimlane__ di papan __board__",
   "act-unjoinAssignee": "menghapus penerima tugas __assignee__ dari kartu __card__ di daftar __list__ di swimlane __swimlane__ di papan __board__",

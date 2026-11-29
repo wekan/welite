@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "hoʻololi ʻia wehewehe o %s",
   "act-removedChecklistItem": "wehe ʻia mea papa kaha __checklistItem__ mai papa kaha __checklist__ ma kāleka __card__ ma papa inoa __list__ ma ala ʻauʻau __swimlane__ ma papa __board__",
   "act-joinAssignee": "hāʻawi ʻia ʻo __assignee__ i kāleka __card__ ma papa inoa __list__ ma ala ʻauʻau __swimlane__ ma papa __board__",
   "act-unjoinAssignee": "wehe ʻia ka mea i hāʻawi ʻia __assignee__ mai kāleka __card__ ma papa inoa __list__ ma ala ʻauʻau __swimlane__ ma papa __board__",

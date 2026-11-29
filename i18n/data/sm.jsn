@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "suia le faamatalaga o %s",
   "act-removedChecklistItem": "aveese le mea __checklistItem__ mai le lisi siaki __checklist__ i le pepa __card__ i le lisi __list__ i le ala __swimlane__ i le laupapa __board__",
   "act-joinAssignee": "tofia __assignee__ i le pepa __card__ i le lisi __list__ i le ala __swimlane__ i le laupapa __board__",
   "act-unjoinAssignee": "aveese le ua tofia __assignee__ mai le pepa __card__ i le lisi __list__ i le ala __swimlane__ i le laupapa __board__",

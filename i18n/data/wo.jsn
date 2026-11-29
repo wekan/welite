@@ -1,4 +1,5 @@
 {
+  "activity-changedDescription": "soppi na melokaan bu %s",
   "act-removedChecklistItem": "dindi na mbirum limu saytu __checklistItem__ ci limu saytu __checklist__ ci karta __card__ ci limu __list__ ci yoon __swimlane__ ci tablo __board__",
   "act-joinAssignee": "jox na __assignee__ karta __card__ ci limu __list__ ci yoon __swimlane__ ci tablo __board__",
   "act-unjoinAssignee": "génne na ki ñu jox __assignee__ ci karta __card__ ci limu __list__ ci yoon __swimlane__ ci tablo __board__",
