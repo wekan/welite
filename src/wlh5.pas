@@ -583,7 +583,7 @@ begin
     'CASE WHEN a.activityType=''removeSwimlane'' THEN COALESCE('+Data('title')+','+Title('swimlanes','a.swimlaneId')+
     ') ELSE '+Title('swimlanes','a.swimlaneId')+' END,'+
     Title('lists', Data('oldListId')) + ',' + Title('swimlanes', Data('oldSwimlaneId')) + ',' + Title('boards', Data('oldBoardId')) + ',' +
-    Title('checklists', Data('checklistId')) + ',' + Title('checklist_items', Data('checklistItemId')) + ',' +
+    'COALESCE(NULLIF('+Data('checklistName')+',''''),'+Title('checklists', Data('checklistId'))+'),' + Title('checklist_items', Data('checklistItemId')) + ',' +
     'COALESCE(' + Data('attachmentName') + ',''''),' +
     'COALESCE((SELECT text FROM card_comments WHERE id=' + Data('commentId') + '),''''),' +
     'COALESCE((SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +

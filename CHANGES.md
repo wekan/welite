@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify watchers when HTML5 adds a checklist or checklist item, or removes
+  a checklist. The removal notification retains the checklist title.
 - Notify watchers when an HTML5 checklist item is checked or unchecked and
   when its checklist is completed or reopened. The item, activity and tray
   updates commit together. Chromium verifies the workflow in both apps.
