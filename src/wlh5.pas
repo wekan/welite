@@ -10717,32 +10717,51 @@ begin
         SendJsonAnswer(Response, 200, '{"result":1}');
         Exit;
       end;
-      if (Id <> '') and (TJSONArray(Args).Items[1] is TJSONObject) and (TJSONArray(Args).Items[1].Count = 1) and
-        (TJSONObject(TJSONArray(Args).Items[1]).Find('$set') is TJSONObject) then
-        Selector := TJSONObject(TJSONObject(TJSONArray(Args).Items[1]).Find('$set'));
+      Enforce := False;
+      if (Id <> '') and (TJSONArray(Args).Items[1] is TJSONObject) and (TJSONObject(TJSONArray(Args).Items[1]).Count = 1) then
+      begin
+        if TJSONObject(TJSONArray(Args).Items[1]).Find('$set') is TJSONObject then
+          Selector := TJSONObject(TJSONObject(TJSONArray(Args).Items[1]).Find('$set'))
+        else if TJSONObject(TJSONArray(Args).Items[1]).Find('$unset') is TJSONObject then
+        begin
+          Selector := TJSONObject(TJSONObject(TJSONArray(Args).Items[1]).Find('$unset'));
+          Enforce := True;
+        end;
+      end;
       Code := 403; Error := 'Access denied';
       if (Selector <> nil) and (Selector.Count >= 1) then
       begin
         R := T.Db.Query('SELECT boardId FROM cards WHERE id=' + QuotedStr(Id) + ' AND deletedAt IS NULL;');
         if Length(R) <> 1 then begin SendJsonAnswer(Response, 200, '{"result":0}'); Exit; end;
-        if (Selector.Count = 1) and (Selector.Names[0] = 'showListOnMinicard') and
+        if Enforce then
+        begin
+          if (Selector.Count = 1) and (Selector.Names[0] = 'description') then
+            Code := SetViewCardDescription(T, S.UserId, R[0][0], Id, '', Error);
+        end
+        else if (Selector.Count = 1) and (Selector.Names[0] = 'archived') and
+          (Selector.Items[0].JSONType = jtBoolean) then
+          Code := SetViewCardArchived(T, S.UserId, R[0][0], Id, Selector.Items[0].AsBoolean, Error)
+        else if (Selector.Count = 1) and (Selector.Names[0] = 'showListOnMinicard') and
           (Selector.Items[0].JSONType = jtBoolean) then
         begin
           Code := SetViewCardMinicardList(T, S.UserId, R[0][0], Id, Selector.Items[0].AsBoolean, Error);
           if Code = 200 then SendJsonAnswer(Response, 200, '{"result":1}')
           else SendJsonAnswer(Response, Code, '{"error":' + IntToStr(Code) + ',"reason":"' + StringToJSONString(Error) + '"}');
           Exit;
+        end
+        else
+        begin
+          Code := 200;
+          for n := 0 to Selector.Count - 1 do
+            if (Code = 200) and not (((Selector.Names[n] = 'title') or (Selector.Names[n] = 'description')) and
+              (Selector.Items[n].JSONType = jtString)) then begin Code := 403; Error := 'Access denied'; end;
+          for n := 0 to Selector.Count - 1 do
+            if Code = 200 then
+              if Selector.Names[n] = 'title' then
+                Code := RenameViewCard(T, S.UserId, R[0][0], Id, Selector.Items[n].AsString, Error)
+              else
+                Code := SetViewCardDescription(T, S.UserId, R[0][0], Id, Selector.Items[n].AsString, Error);
         end;
-        Code := 200;
-        for n := 0 to Selector.Count - 1 do
-          if (Code = 200) and not (((Selector.Names[n] = 'title') or (Selector.Names[n] = 'description')) and
-            (Selector.Items[n].JSONType = jtString)) then begin Code := 403; Error := 'Access denied'; end;
-        for n := 0 to Selector.Count - 1 do
-          if Code = 200 then
-            if Selector.Names[n] = 'title' then
-              Code := RenameViewCard(T, S.UserId, R[0][0], Id, Selector.Items[n].AsString, Error)
-            else
-              Code := SetViewCardDescription(T, S.UserId, R[0][0], Id, Selector.Items[n].AsString, Error);
         if Code = 403 then Error := 'Access denied';
       end;
     finally
@@ -10750,6 +10769,7 @@ begin
     end;
     if Code <> 200 then
     begin SendJsonAnswer(Response, Code, '{"error":' + IntToStr(Code) + ',"reason":"' + StringToJSONString(Error) + '"}'); Exit; end;
+    AnnounceToAll;
     SendJsonAnswer(Response, 200, '{"result":1}');
     Exit;
   end;

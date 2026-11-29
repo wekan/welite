@@ -657,3 +657,4 @@ weddy-specs/02-board-and-cards.e2e.js: minicard checklist titles and due dates h
 76-list-collapse-refresh.e2e.js: #6712 a collapsed list stays collapsed after a hard reload
 issue-calendar-filter.e2e.js: #3361: calendar honors title filters and reopening preserves their text
 board-settings-columns.e2e.js: Card settings are the opened card's Card Settings: Draggable in Card's hamburger, each section a line per row
+card-write-activities.e2e.js

@@ -379,6 +379,7 @@ function SelectedCardMoveActivitySql(Db:TWLDb;const UserId,SourceId,BoardId,Card
 function MoveViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList:string;out Error:string;const Reason:string=''):Integer;
 function CopyViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Title:string;
   out NewCard,Error:string):Integer;
+function SetViewCardArchived(const T:TWLTenant;const UserId,BoardId,CardId:string;Archived:Boolean;out Error:string):Integer;
 function ArchiveViewCard(const T:TWLTenant;const UserId,BoardId,CardId:string;out Error:string):Integer;
 // A board member added (made active again, with Columns/Values/Sets of the
 // role flags) or removed by a board admin, as POST
@@ -18799,6 +18800,20 @@ begin
     'ELSE json(''Archive write failed'') END; '+NotificationsSql(T.Db,UserId,BoardId,R[0][0],CardId,'',ActivityId,'archivedCard')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not change card archive state';Exit(500);end;
   RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'archived',False,True);
+end;
+
+function SetViewCardArchived(const T:TWLTenant;const UserId,BoardId,CardId:string;Archived:Boolean;out Error:string):Integer;
+var Rows:TWLRows;
+begin
+  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  if Result<>200 then Exit;
+  Rows:=T.Db.Query('SELECT COALESCE(archived,0) FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL;');
+  if Length(Rows)<>1 then begin Error:='Card not found';Exit(404);end;
+  if (Rows[0][0]='1')=Archived then Exit;
+  if Archived then Exit(ArchiveCheckedCard(T,UserId,BoardId,CardId,Error));
+  if not RestoreArchivedCard(T,UserId,BoardId,CardId,'','') then
+  begin Error:='Could not restore';Exit(409);end;
 end;
 
 function ArchiveViewCard(const T:TWLTenant;const UserId,BoardId,CardId:string;out Error:string):Integer;

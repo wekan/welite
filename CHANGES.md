@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Refresh the board after a card collection-method edit. The method also
+  clears descriptions and changes archive status using the normal card
+  activity and notification paths.
 - Run the shared Chromium cases for list folding across reloads, Calendar
   title filters, and the Card Settings section layout.
 - Record date changes from the REST card update and notify watchers when a
