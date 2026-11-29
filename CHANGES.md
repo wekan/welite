@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify board watchers when a member is added or removed. The tray names
+  the affected member. Adding an existing member creates no duplicate.
 - Share Chromium coverage for undoing and redoing a swimlane archive.
   Redo uses the original cards and leaves later cards alone.
 - Share the swimlane archive and restore browser test with Weddy. It

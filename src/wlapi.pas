@@ -1757,9 +1757,12 @@ begin
   finally O.Free; end;
 end;
 
+function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
+  const ActivityType:string='';const MemberId:string=''):string; forward;
+
 function ChangeBoardMembership(const T:TWLTenant;const Actor,BoardId,TargetId:string;Add:Boolean;
   const Columns,Values,Sets:string;out Error:string):Integer;
-var Board,Target,Scope,UserScope,Permission,Bindings,Sql,AdminCheck,MemberKey:string;Policy:TFieldPolicy;
+var Board,Target,Scope,UserScope,Permission,Bindings,Sql,AdminCheck,MemberKey,ActivityId,ActivitySql,Kind,Stamp:string;Policy:TFieldPolicy;
   Source:TSelectionScope;Rows:TWLRows;I:Integer;
 begin
   Error:='';Board:=QuotedStr(BoardId);
@@ -1780,6 +1783,11 @@ begin
   finally Source.Free;end;
   Rows:=T.Db.Query('SELECT COALESCE(loginDisabled,0) FROM users WHERE '+UserScope+';');
   if Length(Rows)<>1 then begin Error:='User not found';Exit(404);end;
+  ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
+  Kind:=IfThen(Add,'addBoardMember','removeBoardMember');
+  ActivitySql:='INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) SELECT '+
+    QuotedStr(ActivityId)+','+QuotedStr(Kind)+','+QuotedStr(Actor)+','+Board+','+Stamp+','+Stamp+
+    ',json_object(''memberId'','+Target+')';
   Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+
     '(SELECT count(*) FROM users WHERE '+UserScope;
   if Add then
@@ -1787,11 +1795,12 @@ begin
     if Rows[0][0]<>'0' then begin Error:='User is disabled';Exit(400);end;
     Sql:=Sql+' AND COALESCE(loginDisabled,0)=0)=1 AND NOT EXISTS(SELECT 1 FROM board_members WHERE '+Scope+
       ' AND NOT '+MemberKey+') THEN 1 ELSE json(''Board membership scope changed'') END; '+
+      ActivitySql+' WHERE NOT EXISTS(SELECT 1 FROM board_members WHERE '+Scope+' AND isActive=1); '+
       'UPDATE board_members SET isActive=1'+Sets+' WHERE '+Scope+' AND COALESCE(isActive,0)=0; '+
       'INSERT INTO board_members(boardId,userId,isActive'+Columns+') SELECT '+Board+','+Target+',1'+Values+
       ' WHERE NOT EXISTS(SELECT 1 FROM board_members WHERE '+Scope+'); '+
       'SELECT CASE WHEN (SELECT count(*) FROM board_members WHERE '+Scope+
-      ' AND isActive=1 AND '+MemberKey+')=1 THEN 1 ELSE json(''Board member add failed'') END; COMMIT;';
+      ' AND isActive=1 AND '+MemberKey+')=1 THEN 1 ELSE json(''Board member add failed'') END; ';
   end else
   begin
     Rows:=T.Db.Query('SELECT isAdmin FROM board_members WHERE '+Scope+' AND isActive=1 AND '+MemberKey+';');
@@ -1802,10 +1811,12 @@ begin
     begin Error:='The last board admin cannot be removed';Exit(409);end;
     Sql:=Sql+')=1 AND (SELECT count(*) FROM board_members WHERE '+Scope+' AND isActive=1 AND '+MemberKey+' AND '+
       AdminCheck+')=1 THEN 1 ELSE json(''Board membership scope changed'') END; '+
+      ActivitySql+'; '+
       'UPDATE board_members SET isActive=0,isAdmin=0 WHERE '+Scope+'; SELECT CASE WHEN '+
       '(SELECT count(*) FROM board_members WHERE '+Scope+' AND isActive=0 AND isAdmin=0)=1 '+
-      'THEN 1 ELSE json(''Board member removal failed'') END; COMMIT;';
+      'THEN 1 ELSE json(''Board member removal failed'') END; ';
   end;
+  Sql:=Sql+NotificationsSql(T.Db,Actor,BoardId,'','','',ActivityId,Kind)+'COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not change board membership';Exit(500);end;
   Result:=200;
@@ -15813,7 +15824,7 @@ end;
 // Nothing when Admin Panel turned notifications off (#5820), and only once
 // the activity is there: a statement that wrote none notifies nobody.
 function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
-  const ActivityType:string='';const MemberId:string=''):string;
+  const ActivityType:string;const MemberId:string):string;
 var Participants,Watchers,Scoped,Watching,Tracking,Members,Names:TStringArray;R:TWLRows;i,j:Integer;
   Mentioned,SelfMention:Boolean;Doc:TJSONData;Arr:TJSONData;
 begin
@@ -15885,7 +15896,8 @@ begin
         '''$[#]'',json_object(''activity'','+QuotedStr(ActivityId)+',''read'',json(''null'')))) WHERE id='+QuotedStr(Watchers[i])+
         ' AND NOT EXISTS(SELECT 1 FROM json_each(CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END,''$.notifications'') n '+
         'WHERE json_extract(n.value,''$.activity'')='+QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM activities WHERE id='+
-        QuotedStr(ActivityId)+'); ';
+        QuotedStr(ActivityId)+') AND EXISTS(SELECT 1 FROM board_members m WHERE m.boardId='+QuotedStr(BoardId)+
+        ' AND m.userId=users.id AND m.isActive=1); ';
 end;
 
 function ContainerActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp,ActivityType:string; IsList:Boolean):string;

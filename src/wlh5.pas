@@ -442,8 +442,8 @@ const
     'removeChecklist', 'removeChecklistItem', 'removedChecklistItem', 'removeLabel', 'removeList', 'removeSwimlane',
     'restoredList', 'restoredSwimlane', 'setCustomField', 'uncompleteChecklist');
   // The names an act-* sentence may hold, in the order DrawerItems reads them.
-  DRAWER_PARAMS: array[0..14] of string = ('board', 'user', 'card', 'list', 'swimlane', 'oldList', 'oldSwimlane',
-    'oldBoard', 'checklist', 'checklistItem', 'attachment', 'comment', 'customField', 'customFieldValue', 'label');
+  DRAWER_PARAMS: array[0..15] of string = ('board', 'user', 'card', 'list', 'swimlane', 'oldList', 'oldSwimlane',
+    'oldBoard', 'checklist', 'checklistItem', 'attachment', 'comment', 'customField', 'customFieldValue', 'label', 'member');
 
 // WeKan's renderNotificationItem: the board, the actor, then the sentence
 // with each name in bold and quoted - the card's a link to it - and a name
@@ -590,7 +590,8 @@ begin
     // #3141: an admin-only field's value reaches only board admins.
     'CASE WHEN COALESCE((SELECT adminOnly FROM custom_fields WHERE id=' + Data('customFieldId') + '),0)=0 OR EXISTS(SELECT 1 FROM board_members m ' +
     'WHERE m.boardId=a.boardId AND m.userId=' + QuotedStr(UserId) + ' AND m.isAdmin=1) THEN COALESCE(CAST(' + Data('value') + ' AS TEXT),'''') ELSE '''' END,' +
-    'COALESCE((SELECT COALESCE(NULLIF(l.name,''''),l.color) FROM board_labels l WHERE l.boardId=a.boardId AND l.id=' + Data('labelId') + '),'''') ' +
+    'COALESCE((SELECT COALESCE(NULLIF(l.name,''''),l.color) FROM board_labels l WHERE l.boardId=a.boardId AND l.id=' + Data('labelId') + '),''''), ' +
+    'COALESCE((SELECT username FROM users WHERE id='+Data('memberId')+'),'''') ' +
     'FROM users u, json_each(CASE WHEN json_valid(u.profile_json) AND json_type(u.profile_json,''$.notifications'')=''array'' ' +
     'THEN json_extract(u.profile_json,''$.notifications'') ELSE ''[]'' END) n ' +
     'JOIN activities a ON a.id=json_extract(n.value,''$.activity'') ' +
@@ -605,7 +606,7 @@ begin
     SetLength(Params, Length(DRAWER_PARAMS));
     Params[0] := R[i][6]; Params[1] := R[i][8];
     Params[2] := IfThen(R[i][4] <> '', R[i][9], '');
-    for k := 3 to 14 do Params[k] := R[i][k + 7];
+    for k := 3 to High(DRAWER_PARAMS) do Params[k] := R[i][k + 7];
     CardUrl := '';
     if (R[i][3] <> '') and (R[i][4] <> '') then
       CardUrl := '/b/' + HTTPEncode(R[i][3]) + '/' + HTTPEncode(R[i][7]) + '/' + HTTPEncode(R[i][4]);

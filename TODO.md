@@ -247,7 +247,7 @@ so a WeKan link opens the same page in WeLite.
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   the Blocks and Bots views; the remaining History fields, restore
   types and row summaries described above;
-  notifications for the remaining board and list activity types beyond creation, renaming, archive changes and deletion of lists and swimlanes, the board views, the rest of the Admin Panel (Organizations, Teams, the rest of Settings - Appearance's date format and Hide Logo are in; and of Problems the Recovery - the Security Report and Password length are in), the rest of Card Settings - the popup, its panes, drags and writes are in; left: card-settings-sections-order's second test, which reads Minimongo.
+  notifications for the remaining board and list activity types beyond board membership changes, container creation, renaming, archive changes and deletion of lists and swimlanes, the board views, the rest of the Admin Panel (Organizations, Teams, the rest of Settings - Appearance's date format and Hide Logo are in; and of Problems the Recovery - the Security Report and Password length are in), the rest of Card Settings - the popup, its panes, drags and writes are in; left: card-settings-sections-order's second test, which reads Minimongo.
   Two that wait on something WeLite does not have yet: instance-board-visibility's
   last three tests subscribe to the board with `Meteor.subscribe` and read
   Minimongo, which neither Weddy's nor WeLite's page has (Weddy passes only
