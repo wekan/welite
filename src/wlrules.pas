@@ -4030,8 +4030,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     finally Seen.Free; end;
   end;
 
-  procedure GuardPlanningRemoval;
-  var Single,Multiple,Tbl,Raw,Col,Source:string;
+  procedure GuardPlanningRemoval(const ImportedEventIds:string='NULL');
+  var Single,Multiple,Tbl,Raw,Col,Source,Excluded:string;
 
     procedure ExcludeReferences(const Collection,NativeTable,Path:string);
     begin
@@ -4045,8 +4045,10 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         if (NativeTable='') or (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(NativeTable)))<>1) then Exit;
         Tbl:=NativeTable; Col:='document';
       end;
+      Excluded:='';
+      if (Collection='scrumEvents') and (ImportedEventIds<>'NULL') then Excluded:=' AND json_extract('+Col+',''$._id'') NOT IN ('+ImportedEventIds+')';
       Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+
-        ',''$.boardId'')='+Q(BoardId)+' AND json_extract('+Col+','+Q(Path)+')='+Q(Id)+')';
+        ',''$.boardId'')='+Q(BoardId)+' AND json_extract('+Col+','+Q(Path)+')='+Q(Id)+Excluded+')';
     end;
 
   begin
@@ -4067,7 +4069,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
   function ReplayImportedPlanningBatch:Boolean;
-  var Changed,Checks,Statements,Raw,LiveSql:string; J:Integer; Seen:TStringList;
+  var Changed,Checks,Statements,Raw,LiveSql,EventIds,SprintRef,RefTable,RefCol,RefRaw:string;
+    J,K:Integer; Seen,AddedSprints:TStringList; FollowUps:TJSONData;
   begin
     Result:=False;
     Error:='history-conflict';
@@ -4091,19 +4094,35 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     else begin HistoryTable:='_wl_change_history'; HistoryColumn:='document'; end;
     Changed:=Changed+'SELECT CASE WHEN '+PartGuard(Row)+' THEN 1 ELSE json(''Scrum History changed'') END; ';
     Statements:='';
+    EventIds:='';
     Seen:=TStringList.Create;
+    AddedSprints:=TStringList.Create;
     try
       Seen.CaseSensitive:=True; Seen.Sorted:=True;
+      AddedSprints.CaseSensitive:=True; AddedSprints.Sorted:=True;
       for J:=0 to PriorRecords.Count-1 do
       begin
         Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,J);
         After:=Metadata(NextRecords,OtherKind,OtherId,AfterNull,J);
         if not BeforeNull or (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or
-          (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Kind+':'+Id)>=0) or (Str(After,'state')<>'planned') then Exit;
+          (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Kind+':'+Id)>=0) or
+          ((Kind<>'scrum-event') and (Str(After,'state')<>'planned')) then Exit;
+        if Kind='scrum-sprint' then AddedSprints.Add(Id);
+        if Kind='scrum-event' then
+        begin
+          if EventIds<>'' then EventIds:=EventIds+',';
+          EventIds:=EventIds+Q(Id);
+        end;
         Seen.Add(Kind+':'+Id);
+      end;
+      if EventIds='' then EventIds:='NULL';
+      for J:=0 to NextRecords.Count-1 do
+      begin
+        After:=Metadata(NextRecords,Kind,Id,AfterNull,J);
         case Kind of
           'scrum-sprint': begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end;
           'scrum-release': begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
+          'scrum-event': begin Collection:='scrumEvents'; NativeTable:='_wl_scrum_events'; end;
           else Exit;
         end;
         if IsShared(Db) then
@@ -4126,13 +4145,41 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Original:=Rows[0][0];
           Expected:=After; Put:=After;
           if not PreparePlanningUpdate(Mutation) then Exit;
-          GuardPlanningRemoval;
+          GuardPlanningRemoval(EventIds);
           Guard:=Guard+' AND EXISTS('+LiveSql+' AND json('+ColumnName+')='+Q(Original)+')';
           Statements:=Statements+'DELETE FROM '+TableName+' WHERE '+Scope+'; ';
         end
         else
         begin
           Guard:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+Q(Id)+')';
+          if Kind='scrum-event' then
+          begin
+            SprintRef:=Str(After,'sprintId');
+            if SprintRef='' then Exit;
+            if AddedSprints.IndexOf(SprintRef)<0 then
+            begin
+              if IsShared(Db) then
+              begin
+                if not CollectionTable(Db,'scrumSprints',RefRaw,RefTable) then Exit;
+                RefCol:='_ferretdb_sjson';
+              end
+              else
+              begin
+                RefTable:='_wl_scrum_sprints'; RefCol:='document';
+                if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(RefTable)))<>1 then Exit;
+              end;
+              Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+RefTable+' WHERE json_extract('+RefCol+
+                ',''$._id'')='+Q(SprintRef)+' AND json_extract('+RefCol+',''$.boardId'')='+Q(BoardId)+')';
+            end;
+            FollowUps:=After.Find('followUpCardIds');
+            if FollowUps<>nil then
+            begin
+              if not (FollowUps is TJSONArray) then Exit;
+              for K:=0 to FollowUps.Count-1 do
+                Changed:=Changed+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE id='+Q(FollowUps.Items[K].AsString)+
+                  ' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL) THEN 1 ELSE json(''Scrum follow-up card missing'') END; ';
+            end;
+          end;
           Current:=TJSONObject(After.Clone);
           try
             if not NormalizePlanning(Current) then Exit;
@@ -4156,7 +4203,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       begin Db.Exec('ROLLBACK;'); Exit; end;
       Error:='';
       Result:=True;
-    finally Seen.Free; end;
+    finally AddedSprints.Free; Seen.Free; end;
   end;
 
 begin
