@@ -2009,6 +2009,10 @@ def http_checks(server, tmp, backend):
         # the board's Card Settings show them.
         mini = lambda who=owner: request('GET', route, cookie=who)[2]
         assert b'minicard-comments' not in mini() and b'js-toggle-card-complete' not in mini(), 'off by default'
+        assert b'minicard-comment-count' in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCommentCountOnMinicard': False}}])[0] == 200
+        assert b'minicard-comment-count' not in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCommentCountOnMinicard': True}}])[0] == 200
         card_db('INSERT INTO card_assignees(cardId,userId) VALUES(?,?)', card_id, users['worker'])
         board_db("UPDATE boards SET settings_json=json_set(settings_json,'$.allowsCommentsOnMinicard',json('true'),"
                  "'$.allowsDueCompleteOnMinicard',json('true')) WHERE id=?", board_id)

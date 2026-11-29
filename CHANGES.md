@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show the comment count on HTML5 minicards independently of comment
+  previews. Linked minicards count comments on the readable source card.
 - Show the live attachment count on HTML5 minicards when enabled in
   Card Settings. Linked minicards count attachments on the readable source card.
 - Show the count of visible card dependencies on HTML5 minicards when

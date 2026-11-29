@@ -794,6 +794,7 @@ begin
     'assignedBy': Result := 'assignedBy';
     'spentTime': Result := 'spentTime';
     'attachmentCount': Result := 'attachmentCount';
+    'commentCount': Result := 'commentCount';
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';

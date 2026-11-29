@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3517,6 +3517,7 @@ begin
   // getMinicardFlag: allowsAssigneeOnMinicard, else allowsAssignee, else on.
   Result.Assignees := BoardSettingFlag(Db, BoardId, 'allowsAssigneeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsAssignee', True));
   // Off unless the board turns them on.
+  Result.CommentCount := BoardSettingFlag(Db, BoardId, 'allowsCommentCountOnMinicard', True);
   Result.Comments := BoardSettingFlag(Db, BoardId, 'allowsCommentsOnMinicard', False);
   Result.Dependencies := BoardSettingFlag(Db, BoardId, 'allowsDependenciesOnMinicard', True);
   Result.Creator := BoardSettingFlag(Db, BoardId, 'allowsCreatorOnMinicard', False);
@@ -3785,7 +3786,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray;
+var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -3985,6 +3986,22 @@ begin
     end;
   end;
   Piece('comments');
+  if Shows.CommentCount then
+  begin
+    CommentBoard := BoardId;
+    CommentCard := CardId;
+    R := nil;
+    if (LinkedId = '') or (ViewCardSource(Db, BoardId, CardId, CommentBoard, CommentCard) and
+      (BoardCanRead(Db, UserId, CommentBoard) or
+        (AssignedOnlyMember(Db, UserId, CommentBoard) and CardAssignedTo(Db, UserId, CommentBoard, CommentCard)))) then
+      R := Db.Query('SELECT COUNT(*) FROM card_comments WHERE boardId=' + QuotedStr(CommentBoard) +
+        ' AND cardId=' + QuotedStr(CommentCard) + ';');
+    if (Length(R) > 0) and (R[0][0] <> '0') then
+      Result := Result + '<div class="badge minicard-comment-count" title="' +
+        HtmlAttr(Words.Text('comments', 'Comments')) + '"><span class="badge-icon badge-comment badge-text">' +
+        '<i class="fa fa-comment-o"></i> ' + E(R[0][0]) + '</span></div>';
+  end;
+  Piece('commentCount');
   if Shows.AttachmentCount then Result := Result + MinicardAttachments(Db, Words, UserId, BoardId, CardId, LinkedId, True);
   Piece('attachmentCount');
   if Shows.Attachments then Result := Result + MinicardAttachments(Db, Words, UserId, BoardId, CardId, LinkedId, False);
