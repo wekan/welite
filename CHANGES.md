@@ -1361,6 +1361,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   libtiff provides per-allocation and cumulative memory limits. HTTP tests
   verify embedded uncompressed and Deflate-compressed TIFF previews,
   including the `image/x-tiff` MIME type. A truncated TIFF is skipped.
+  QOI attachments also render as PNG, including per-pixel alpha. The
+  decoder checks dimensions, pixel counts and the end marker.
   Preview format detection accepts mixed-case MIME types and parameters.
 
 - Export one card to Excel from Card Actions with selectable fields. The

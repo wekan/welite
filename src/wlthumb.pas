@@ -251,6 +251,93 @@ begin
 end;
 {$ENDIF}
 
+function IsQOI(const MimeType: string): Boolean;
+begin
+  Result := (MimeType = 'image/qoi') or (MimeType = 'image/x-qoi');
+end;
+
+function ReadQOI(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+type TPixel = array[0..3] of Byte;
+const EndMarker: array[0..7] of Byte = (0, 0, 0, 0, 0, 0, 0, 1);
+var Data: TBytes; Seen: array[0..63] of TPixel; Pixel: TPixel;
+  W, H: Cardinal; Offset, Limit, I, Count, Remaining, Tag, Green, Delta: Integer;
+
+  function BE32(At: Integer): Cardinal;
+  begin
+    Result := (Cardinal(Data[At]) shl 24) or (Cardinal(Data[At+1]) shl 16) or
+      (Cardinal(Data[At+2]) shl 8) or Data[At+3];
+  end;
+
+begin
+  Result := False;
+  if Stream.Size < 23 then Exit;
+  SetLength(Data, Stream.Size);
+  Stream.ReadBuffer(Data[0], Length(Data));
+  Limit := Length(Data) - SizeOf(EndMarker);
+  if (BE32(0) <> $716F6966) or not (Data[12] in [3, 4]) or (Data[13] > 1) or
+    not CompareMem(@Data[Limit], @EndMarker[0], SizeOf(EndMarker)) then Exit;
+  W := BE32(4);
+  H := BE32(8);
+  if (W > MaxPixels) or (H > MaxPixels) then Exit;
+  Size := Point(W, H);
+  if not ValidSize(Size) then Exit;
+  Remaining := Size.X * Size.Y;
+  Offset := 14;
+  if Remaining > Int64(Limit - Offset) * 62 then Exit;
+  SetLength(Pixels, Remaining * 4);
+  FillChar(Seen, SizeOf(Seen), 0);
+  FillChar(Pixel, SizeOf(Pixel), 0);
+  Pixel[3] := 255;
+  I := 0;
+  while Remaining > 0 do
+  begin
+    if Offset >= Limit then Exit;
+    Tag := Data[Offset];
+    Inc(Offset);
+    Count := 1;
+    case Tag of
+      $FE, $FF:
+        begin
+          Delta := 3 + Ord(Tag = $FF);
+          if Delta > Limit - Offset then Exit;
+          Move(Data[Offset], Pixel[0], Delta);
+          Inc(Offset, Delta);
+        end;
+      else
+        case Tag and $C0 of
+          $00: Pixel := Seen[Tag and $3F];
+          $40:
+            begin
+              Pixel[0] := (Pixel[0] + ((Tag shr 4) and 3) - 2) and $FF;
+              Pixel[1] := (Pixel[1] + ((Tag shr 2) and 3) - 2) and $FF;
+              Pixel[2] := (Pixel[2] + (Tag and 3) - 2) and $FF;
+            end;
+          $80:
+            begin
+              if Offset >= Limit then Exit;
+              Green := (Tag and $3F) - 32;
+              Delta := Data[Offset];
+              Inc(Offset);
+              Pixel[0] := (Pixel[0] + Green + (Delta shr 4) - 8) and $FF;
+              Pixel[1] := (Pixel[1] + Green) and $FF;
+              Pixel[2] := (Pixel[2] + Green + (Delta and 15) - 8) and $FF;
+            end;
+          $C0: Count := (Tag and $3F) + 1;
+        end;
+    end;
+    if Count > Remaining then Exit;
+    Seen[(Pixel[0]*3 + Pixel[1]*5 + Pixel[2]*7 + Pixel[3]*11) and 63] := Pixel;
+    Dec(Remaining, Count);
+    while Count > 0 do
+    begin
+      Move(Pixel[0], Pixels[I], SizeOf(Pixel));
+      Inc(I, SizeOf(Pixel));
+      Dec(Count);
+    end;
+  end;
+  Result := Offset = Limit;
+end;
+
 function IsTarga(const MimeType: string): Boolean;
 begin
   Result := (MimeType = 'image/x-tga') or (MimeType = 'image/x-targa');
@@ -450,7 +537,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsNetpbm(MediaType) or IsTarga(MediaType)
+    IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType)
     {$IFDEF LINUX} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -735,6 +822,10 @@ begin
       else if Bitmap then
       begin
         if not ReadBMP(Input, Size, Pixels) then Exit;
+      end
+      else if IsQOI(MediaType) then
+      begin
+        if not ReadQOI(Input, Size, Pixels) then Exit;
       end
       else if IsTarga(MediaType) then
       begin
