@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Cover, Collapse, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3514,6 +3514,7 @@ var i: Integer;
 var Profile: TWLRows;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
+  Result.LinkedCard := BoardSettingFlag(Db, BoardId, 'allowsLinkedCardOnMinicard', True);
   Result.Collapse := BoardSettingFlag(Db, BoardId, 'allowsMinicardCollapse', True);
   Result.Cover := BoardSettingFlag(Db, BoardId, 'allowsCoverAttachmentOnMinicard', True);
   Result.LabelsAbove := BoardSettingFlag(Db, BoardId, 'labelsAboveTitleOnMinicard', False);
@@ -3791,6 +3792,35 @@ begin
   Result := '<div class="badge badge-state-image-only minicard-dependencies" title="' +
     HtmlAttr(Words.Text('card-dependencies', 'Dependencies')) + '"><span class="badge-icon" style="color:' + Color +
     '"><i class="fa fa-' + Icon + '"></i></span><span class="badge-text">' + IntToStr(Length(Rows)) + '</span></div>';
+end;
+
+function MinicardSourceLink(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, CardType, LinkedId: string): string;
+var SourceBoard, SourceCard, Url, Icon, Caption: string; Rows: TWLRows;
+begin
+  Result := '';
+  if LinkedId = '' then Exit;
+  SourceCard := '';
+  if CardType = 'cardType-linkedCard' then
+  begin
+    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or
+      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+    Icon := 'fa-id-card';
+  end
+  else if CardType = 'cardType-linkedBoard' then
+  begin
+    SourceBoard := LinkedId;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or AssignedOnlyMember(Db, UserId, SourceBoard)) then Exit;
+    Icon := 'fa-folder';
+  end
+  else Exit;
+  Rows := Db.Query('SELECT slug FROM boards WHERE id=' + QuotedStr(SourceBoard) + ' AND archived=0;');
+  if Length(Rows) = 0 then Exit;
+  if SourceCard = '' then Url := BoardRoute(SourceBoard, Rows[0][0])
+  else Url := CardRoute(SourceBoard, Rows[0][0], SourceCard);
+  Caption := HtmlAttr(Words.Text('card-settings-linked-card', 'Linked card'));
+  Result := '<a class="js-linked-link" href="' + HtmlAttr(Url) + '" title="' + Caption + '" aria-label="' + Caption +
+    '"><span class="linked-icon"><i class="fa ' + Icon + '" aria-hidden="true"></i></span></a>';
 end;
 
 function MinicardLabels(Db: TWLDb; const UserId, BoardId, CardId, LinkedId: string; ShowText: Boolean): string;
@@ -5713,7 +5743,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
+  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -5964,7 +5994,7 @@ begin
         'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END,' +
         'CASE WHEN c.type=''cardType-linkedCard'' THEN COALESCE(c.linkedId,'''') ELSE '''' END,COALESCE(c.assignedBy,''''),' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
-        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId) ' +
+        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId),c.type,COALESCE(c.linkedId,'''') ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -5977,6 +6007,9 @@ begin
           if Cards[k][18] = '' then CardKey := MinicardCardKey(B[0][5], Cards[k][23])
           else CardKey := LinkedMinicardKey(Db, S.UserId, BoardId, Cards[k][0]);
         MinicardFolded := Shows.Collapse and ProfileFold(Db, S.UserId, 'collapsedCards', BoardId, Cards[k][0]);
+        SourceLink := '';
+        if Shows.LinkedCard then
+          SourceLink := MinicardSourceLink(Db, Words, S.UserId, BoardId, Cards[k][0], Cards[k][25], Cards[k][26]);
         LabelMarkup := '';
         if Shows.Labels and (not Shows.LabelsAbove or not MinicardFolded) then
           LabelMarkup := MinicardLabels(Db, S.UserId, BoardId, Cards[k][0], Cards[k][18], Shows.LabelText);
@@ -5998,6 +6031,7 @@ begin
             '" data-complete="' + IfThen(Cards[k][8] = '1', 'false', 'true') + '" title="' +
             HtmlAttr(IfThen(Cards[k][8] = '1', Words.Text('card-mark-incomplete', 'Mark as incomplete'), Words.Text('card-mark-complete', 'Mark as complete'))) +
             '"><div class="materialCheckBox' + IfThen(Cards[k][8] = '1', ' is-checked', '') + '"></div></a>', '') +
+          SourceLink +
           '<span class="minicard-title-text">' +
           IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' +

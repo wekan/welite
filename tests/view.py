@@ -607,6 +607,10 @@ def http_checks(server, tmp, backend):
         linked_requester_fixture("UPDATE cards SET assignedBy='Linked assigner',cardNumber=8 WHERE id='requester-source'")
         card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester', assignedBy='Stale assigner')
         page = shown()
+        assert b'class="js-linked-link"' in page and b'/requester-source"' in page
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLinkedCardOnMinicard': False}}])[0] == 200
+        assert b'class="js-linked-link"' not in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLinkedCardOnMinicard': True}}])[0] == 200
         assert page.count(b'Linked &lt;requester&gt;') == 2 and b'Stale requester' not in page
         assert page.count(b'class="card-number">DEV-8') == 2
         assert page.count(b'Linked assigner') == 2 and b'Stale assigner' not in page
