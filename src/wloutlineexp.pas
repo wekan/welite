@@ -1563,6 +1563,44 @@ begin
   finally Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray):TJSONObject;
+var K,N,L:Integer; Source,Raw:TJSONData; Row,Definition,Settings:TJSONObject;
+  Choices:TJSONArray; Field,Text:string;
+begin
+  Result:=TJSONObject.Create;
+  Source:=Card.Find('customFields');
+  if not (Source is TJSONArray) then Exit;
+  for K:=0 to Source.Count-1 do
+  begin
+    Row:=TJSONArray(Source).Objects[K];
+    Raw:=Row.Find('value');
+    if (Raw=nil) or (Raw.JSONType in [jtNull,jtObject]) then Continue;
+    for N:=0 to Definitions.Count-1 do
+    begin
+      Definition:=Definitions.Objects[N];
+      if Definition.Get('_id','')<>Row.Get('_id','') then Continue;
+      Field:=Definition.Get('name','');
+      if (Field='') or (Result.Find(Field)<>nil) then Break;
+      Settings:=Definition.Get('settings',TJSONObject(nil));
+      Choices:=nil;
+      if Settings<>nil then Choices:=Settings.Get('dropdownItems',TJSONArray(nil));
+      if Raw is TJSONArray then
+      begin
+        if Definition.Get('type','')<>'dropdownMultiSelect' then Break;
+        Text:='';
+        for L:=0 to Raw.Count-1 do
+        begin
+          if L>0 then Text:=Text+', ';
+          Text:=Text+ExportFieldValue(Raw.Items[L],Choices);
+        end;
+      end
+      else Text:=ExportFieldValue(Raw,Choices);
+      Result.Add(Field,Text);
+      Break;
+    end;
+  end;
+end;
+
 function ClickUpBoard(Board:TJSONObject):string;
 const Headers:array[0..31] of string=('Task ID','Task Link','Task Type','Task Custom ID','Task Name','Task Content','Status',
   'Date created','Date created Text','Due date','Due date Text','Start date','Start date Text','Parent ID','Subtask IDs',
@@ -1614,43 +1652,6 @@ var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Tokens:TStri
     if Text<>'' then Tokens.Add(Text);
   end;
 
-  function ReadFields:TJSONObject;
-  var K,N,L:Integer; Source,Raw:TJSONData; Row,Definition,Settings:TJSONObject;
-    Choices:TJSONArray; Field,Text:string;
-  begin
-    Result:=TJSONObject.Create;
-    Source:=Card.Find('customFields');
-    if not (Source is TJSONArray) then Exit;
-    for K:=0 to Source.Count-1 do
-    begin
-      Row:=TJSONArray(Source).Objects[K];
-      Raw:=Row.Find('value');
-      if (Raw=nil) or (Raw.JSONType in [jtNull,jtObject]) then Continue;
-      for N:=0 to Definitions.Count-1 do
-      begin
-        Definition:=Definitions.Objects[N];
-        if Definition.Get('_id','')<>Row.Get('_id','') then Continue;
-        Field:=Definition.Get('name','');
-        if (Field='') or (Result.Find(Field)<>nil) then Break;
-        Settings:=Definition.Get('settings',TJSONObject(nil));
-        Choices:=nil;
-        if Settings<>nil then Choices:=Settings.Get('dropdownItems',TJSONArray(nil));
-        if Raw is TJSONArray then
-        begin
-          if Definition.Get('type','')<>'dropdownMultiSelect' then Break;
-          Text:='';
-          for L:=0 to Raw.Count-1 do
-          begin
-            if L>0 then Text:=Text+', ';
-            Text:=Text+ExportFieldValue(Raw.Items[L],Choices);
-          end;
-        end
-        else Text:=ExportFieldValue(Raw,Choices);
-        Result.Add(Field,Text);
-        Break;
-      end;
-    end;
-  end;
 
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
@@ -1674,7 +1675,7 @@ begin
       Card:=Cards.Objects[I];
       if Card.Get('archived',False) then Continue;
       Rows[Count]:=Card; Inc(Count); Ids.Add(Card.Get('_id',''),True);
-      Fields:=ReadFields;
+      Fields:=ExportCardFields(Card,Definitions);
       try
         for J:=0 to Fields.Count-1 do
         begin
@@ -1696,7 +1697,7 @@ begin
     AddCsvRow(Lines,Cells,Columns.Count);
     for I:=0 to Count-1 do
     begin
-      Card:=Rows[I]; Fields:=ReadFields;
+      Card:=Rows[I]; Fields:=ExportCardFields(Card,Definitions);
       try
         for J:=0 to High(Cells) do Cells[J]:='';
         Cells[0]:=Card.Get('_id',''); Cells[2]:=Fields.Get('Task Type','Task'); Cells[3]:=Fields.Get('Custom ID','');
@@ -1751,8 +1752,8 @@ function RedmineBoard(Board:TJSONObject):string;
 const Headers:array[0..23] of string=('Unique ID','Project','Tracker','Status','Priority','Subject',
   'Description','Author','Assignee','Category','Target version','Start date','Due date','Estimated time',
   '% Done','Spent time','Created','Closed','Parent task','Related to','Blocks','Blocked by','Is duplicate of','Has duplicate');
-var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved:TStringList;
-  Cards:TJSONArray; Card,Entry,Fields,Ids:TJSONObject; Values,Value:TJSONData;
+var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved:TStringList;
+  Cards,Definitions:TJSONArray; Card,Entry,Fields,Ids:TJSONObject; Values,Value:TJSONData;
   Rows:array of TJSONObject; Cells:TStringArray; Decimal:TFormatSettings;
   I,J,Count,Column:Integer; Key,Name,Text,Creator,Owner,Team,Tracker,Title,Status:string;
 
@@ -1771,31 +1772,18 @@ var Lines,ListNames,LaneNames,UserNames,LabelNames,FieldNames,Columns,Reserved:T
     else Result:=FormatFloat('0.00',Number,Decimal);
   end;
 
-  function ReadFields:TJSONObject;
-  var K:Integer; Source,Raw:TJSONData; Row:TJSONObject; Field:string;
-  begin
-    Result:=TJSONObject.Create;
-    Source:=Card.Find('customFields');
-    if Source is TJSONArray then for K:=0 to Source.Count-1 do
-    begin
-      Row:=TJSONArray(Source).Objects[K];
-      Field:=FieldNames.Values[Row.Get('_id','')]; Raw:=Row.Find('value');
-      if (Field<>'') and (Raw<>nil) and (Raw.JSONType in [jtString,jtBoolean,jtNumber]) and
-        (Result.Find(Field)=nil) then Result.Add(Field,Raw.AsString);
-    end;
-  end;
 
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; LaneNames:=TStringList.Create;
-  UserNames:=TStringList.Create; LabelNames:=TStringList.Create; FieldNames:=TStringList.Create;
+  UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Columns:=TStringList.Create; Reserved:=TStringList.Create; Ids:=TJSONObject.Create;
   try
     Lines.LineBreak:=#13#10; ListNames.CaseSensitive:=True; LaneNames.CaseSensitive:=True;
-    UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True; FieldNames.CaseSensitive:=True;
+    UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
     Columns.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title'); IndexNames(LaneNames,Board.Arrays['swimlanes'],'title');
     IndexNames(UserNames,Board.Arrays['users'],'username'); IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
-    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Definitions:=Board.Arrays['customFields'];
     for Name in Headers do begin Columns.Add(Name); Reserved.Add(Name); end;
     for Name in ['#','ID','Related issues','Parent ID','Updated','Done ratio','Created on','Closed on'] do Reserved.Add(Name);
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
@@ -1805,7 +1793,7 @@ begin
       Card:=Cards.Objects[I];
       if Card.Get('archived',False) then Continue;
       Rows[Count]:=Card; Inc(Count); Ids.Add(Card.Get('_id',''),True);
-      Fields:=ReadFields;
+      Fields:=ExportCardFields(Card,Definitions);
       try
         for J:=0 to Fields.Count-1 do
         begin
@@ -1837,7 +1825,7 @@ begin
         end;
         if Owner<>'' then Break;
       end;
-      Fields:=ReadFields;
+      Fields:=ExportCardFields(Card,Definitions);
       try
         for J:=0 to High(Cells) do Cells[J]:='';
         Cells[0]:=Card.Get('_id',''); Cells[1]:=Team; Cells[2]:=Tracker; Cells[3]:=Status;
@@ -1869,7 +1857,7 @@ begin
       finally Fields.Free; end;
     end;
     Result:=#$EF#$BB#$BF+Lines.Text;
-  finally Ids.Free; Reserved.Free; Columns.Free; FieldNames.Free; LabelNames.Free; UserNames.Free;
+  finally Ids.Free; Reserved.Free; Columns.Free; LabelNames.Free; UserNames.Free;
     LaneNames.Free; ListNames.Free; Lines.Free;
   end;
 end;

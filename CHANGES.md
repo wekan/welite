@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Export readable Redmine dropdown labels, including Priority and Category,
+  using the same custom-field conversion as ClickUp CSV.
 - Resolve TickTick folder and priority dropdowns to their labels before
   writing CSV. The shared suite verifies both mappings and field selection.
 - Export ClickUp dropdown labels instead of stored option IDs, including
