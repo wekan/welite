@@ -1428,6 +1428,11 @@ def http_checks(server, tmp, backend):
         status, _, page, _ = request('POST', card_path + '/vote', {'vote': 'positive'}, cookie=owner)
         assert status == 200 and b'js-vote-positive voted' in page and b'js-show-positive-votes">1<' in page
         assert vote_of()['positive'] == [login['id']] and vote_of()['negative'] == []
+        mini_vote = request('GET', route, cookie=owner)[2]
+        assert b'minicard-vote' in mini_vote and b'badge-icon text-green"><i class="fa fa-thumbs-up"' in mini_vote
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsVoteOnMinicard': False}}])[0] == 200
+        assert b'minicard-vote' not in request('GET', route, cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsVoteOnMinicard': True}}])[0] == 200
         # The other side moves the vote; the same side again takes it back.
         assert request('POST', card_path + '/vote', {'vote': 'negative'}, cookie=owner)[0] == 200
         assert vote_of()['positive'] == [] and vote_of()['negative'] == [login['id']]

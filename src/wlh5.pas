@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3515,6 +3515,7 @@ var i: Integer; Profile: TWLRows; Site, Setting: TJSONData; Raw: string;
 begin
   Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
   Result.LinkedCard := BoardSettingFlag(Db, BoardId, 'allowsLinkedCardOnMinicard', True);
+  Result.Vote := BoardSettingFlag(Db, BoardId, 'allowsVoteOnMinicard', True);
   Result.CustomFields := BoardSettingFlag(Db, BoardId, 'allowsCustomFieldsOnMinicard', False);
   Result.Menu := BoardSettingFlag(Db, BoardId, 'allowsMinicardMenu', True);
   Result.Collapse := BoardSettingFlag(Db, BoardId, 'allowsMinicardCollapse', True);
@@ -3871,7 +3872,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R, Source: TWLRows; i, n, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray;
+var R, Source: TWLRows; i, n, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray; Vote: TCardVote;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -4104,6 +4105,24 @@ begin
         '<i class="fa fa-comment-o"></i> ' + E(R[0][0]) + '</span></div>';
   end;
   Piece('commentCount');
+  if Shows.Vote and (UserId <> '') then
+  begin
+    CommentBoard := BoardId;
+    CommentCard := CardId;
+    if (LinkedId = '') or (ViewCardSource(Db, BoardId, CardId, CommentBoard, CommentCard) and
+      (BoardCanRead(Db, UserId, CommentBoard) or
+        (AssignedOnlyMember(Db, UserId, CommentBoard) and CardAssignedTo(Db, UserId, CommentBoard, CommentCard)))) then
+    begin
+      Vote := ReadCardVote(Db, UserId, CommentBoard, CommentCard);
+      if Vote.Present then
+        Result := Result + '<div class="badge badge-state-image-only minicard-vote" title="' + HtmlAttr(Vote.Question) +
+          '"><span class="badge-icon' + IfThen(Vote.ForIt, ' text-green', '') + '"><i class="fa fa-thumbs-up"></i></span>' +
+          '<span class="badge-text">' + IntToStr(Vote.Positive) + '</span><span class="badge-icon' +
+          IfThen(Vote.Against, ' text-red', '') + '"><i class="fa fa-thumbs-down"></i></span>' +
+          '<span class="badge-text">' + IntToStr(Vote.Negative) + '</span></div>';
+    end;
+  end;
+  Piece('vote');
   if Shows.AttachmentCount then Result := Result + MinicardAttachments(Db, Words, UserId, BoardId, CardId, LinkedId, True);
   Piece('attachmentCount');
   if Shows.Attachments then Result := Result + MinicardAttachments(Db, Words, UserId, BoardId, CardId, LinkedId, False);
