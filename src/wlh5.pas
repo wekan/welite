@@ -8714,6 +8714,11 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         AddHistory(HistoryKind,Id,nil,Snapshot);
       finally Snapshot.Free; end;
     end;
+    if Collection='scrumDailySnapshots' then
+    begin
+      if HistoryAfter.Find('dailyObservations')=nil then HistoryAfter.Add('dailyObservations',TJSONArray.Create);
+      HistoryAfter.Arrays['dailyObservations'].Add(Doc.Clone);
+    end;
     if Shared then WriteSql:=WriteSql+InsertDocSql(Db,Collection,Doc,Hints)
     else WriteSql:=WriteSql+'CREATE TABLE IF NOT EXISTS '+NativeTable+
       '(id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); '+

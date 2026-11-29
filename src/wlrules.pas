@@ -3643,7 +3643,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
   Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch,Container,ImportedCreation:Boolean;
   ContainerRevision:Int64;
-  NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks:string;
+  NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks,DailySql:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index:Integer;
 
@@ -3969,6 +3969,67 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     finally Put:=SprintTarget; Guard:=SprintGuard; Seen.Free; end;
   end;
 
+  function PrepareImportedObservations:Boolean;
+  const Hints='{"startedAt":"date","capturedAt":"date","snapshot":{"at":"date"}}';
+  var Content,Observations,RecordData:TJSONData; Expected,Stored:TJSONObject;
+    Seen:TStringList; Tbl,Raw,Col,DailyScope,ObservationId,RowScope,Snapshot:string;
+    J:Integer; Found:TWLRows;
+  begin
+    Result:=False;
+    Content:=Row.Find('newContent');
+    Observations:=nil;
+    if Content is TJSONObject then Observations:=TJSONObject(Content).Find('dailyObservations');
+    if Observations=nil then Exit(True);
+    if not (Observations is TJSONArray) or (Observations.Count=0) or (Observations.Count>10000) or
+      (Direction='restore') then Exit;
+    if IsShared(Db) then
+    begin
+      if not CollectionTable(Db,'scrumDailySnapshots',Raw,Tbl) then Exit;
+      Col:='_ferretdb_sjson';
+    end
+    else
+    begin
+      Tbl:='_wl_scrum_daily_snapshots'; Col:='document';
+      if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name='+Q(Tbl)))<>1 then Exit;
+    end;
+    DailyScope:='json_extract('+Col+',''$.boardId'')='+Q(BoardId)+
+      ' AND json_extract('+Col+',''$.sprintId'')='+Q(Id);
+    DailySql:='SELECT CASE WHEN (SELECT count(*) FROM '+Tbl+' WHERE '+DailyScope+')='+
+      IfThen(Remove,IntToStr(Observations.Count),'0')+' THEN 1 ELSE json(''Scrum observations changed'') END; ';
+    Seen:=TStringList.Create;
+    try
+      Seen.Sorted:=True; Seen.CaseSensitive:=True;
+      for J:=0 to Observations.Count-1 do
+      begin
+        RecordData:=Observations.Items[J];
+        if not (RecordData is TJSONObject) then Exit;
+        Expected:=TJSONObject(RecordData);
+        ObservationId:=Str(Expected,'_id');
+        if (ObservationId='') or (Pos(#0,ObservationId)>0) or (Seen.IndexOf(ObservationId)>=0) or
+          (Str(Expected,'boardId')<>BoardId) or (Str(Expected,'sprintId')<>Id) then Exit;
+        Seen.Add(ObservationId);
+        if Remove then
+        begin
+          RowScope:=DailyScope+' AND json_extract('+Col+',''$._id'')='+Q(ObservationId);
+          Found:=Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE '+RowScope);
+          if Length(Found)<>1 then Exit;
+          Snapshot:=Found[0][0];
+          if IsShared(Db) then Stored:=ExactObject(PlainDocument(Snapshot)) else Stored:=ExactObject(Snapshot);
+          try
+            if CanonicalHistoryValue(Stored)<>CanonicalHistoryValue(Expected) then Exit;
+          finally Stored.Free; end;
+          DailySql:=DailySql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+RowScope+
+            ' AND json('+Col+')='+Q(Snapshot)+') THEN 1 ELSE json(''Scrum observation changed'') END; ';
+        end
+        else if IsShared(Db) then DailySql:=DailySql+InsertDocSql(Db,'scrumDailySnapshots',Expected,Hints)
+        else DailySql:=DailySql+'INSERT INTO '+Tbl+'(id,boardId,document) VALUES('+Q(ObservationId)+','+
+          Q(BoardId)+','+Q(Expected.AsJSON)+'); ';
+      end;
+      if Remove then DailySql:=DailySql+'DELETE FROM '+Tbl+' WHERE '+DailyScope+'; ';
+      Result:=True;
+    finally Seen.Free; end;
+  end;
+
   procedure GuardPlanningRemoval;
   var Single,Multiple,Tbl,Raw,Col,Source:string;
 
@@ -4001,7 +4062,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     begin
       ExcludeReferences('scrumEvents','_wl_scrum_events','$.sprintId');
       ExcludeReferences('scrumSprints','_wl_scrum_sprints','$.rolloverSprintId');
-      ExcludeReferences('scrumDailySnapshots','_wl_scrum_daily_snapshots','$.sprintId');
+      if DailySql='' then ExcludeReferences('scrumDailySnapshots','_wl_scrum_daily_snapshots','$.sprintId');
     end;
   end;
 
@@ -4055,6 +4116,9 @@ begin
   if Direction='undo' then begin Put:=Before; Expected:=After; end
   else begin Put:=After; Expected:=Before; end;
   Remove:=Planning and (Put=nil);
+  DailySql:='';
+  if ImportedCreation and (Kind='scrum-sprint') and (Direction<>'restore') and not PrepareImportedObservations then
+  begin Error:='history-conflict'; Exit; end;
   Missing:=False;
   if Container then
   begin
@@ -4247,7 +4311,7 @@ begin
   if Remove then Mutation:='DELETE FROM '+TableName+' WHERE '+Scope+'; '
   else if not (Missing or CardsOnly or Container) then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+
-    ' THEN 1 ELSE json(''Scrum History changed'') END; '+HistoryChecks+CardChecks+Mutation+CardSql;
+    ' THEN 1 ELSE json(''Scrum History changed'') END; '+HistoryChecks+CardChecks+IfThen(Remove,DailySql+Mutation,Mutation+DailySql)+CardSql;
   if Direction<>'restore' then
   begin
     Flags:=TJSONObject.Create(['undone',Direction='undo']);
