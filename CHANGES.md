@@ -7,6 +7,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## HTML5 mobile board navigation
 - Show filled custom fields on HTML5 minicards when enabled, honoring
   field visibility and labels. Linked minicards use the readable source.
+  The shared #6811 browser case checks blank values, zero and unticked checkboxes.
 - Render dates within the HTML5 minicard date row in the order set in
   Card Settings.
 - Use each date’s minicard visibility choice when set, falling back to
