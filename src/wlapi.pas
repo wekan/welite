@@ -2062,11 +2062,15 @@ begin
 end;
 
 function RestoreArchivedCard(const T:TWLTenant;const UserId,BoardId,CardId,Move,ToList:string):Boolean;
-var Scope,ArchivedScope,ListId,Stamp:string; Rows:TWLRows;
+var Scope,ArchivedScope,ListId,Stamp:string; Rows,Current:TWLRows; Before,After:TJSONObject;
+  function Placement(const Row:TWLRow):TJSONObject;
+  begin
+    Result:=TJSONObject.Create(['boardId',BoardId,'listId',Row[0],'swimlaneId',Row[1],'sort',GetJSON(Row[2])]);
+  end;
 begin
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
   ArchivedScope:=Scope+' AND archived=1';
-  Rows:=T.Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE '+ArchivedScope+';');
+  Rows:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,''''),json_quote(sort) FROM cards WHERE '+ArchivedScope+';');
   if Length(Rows)<>1 then Exit(False);
   ListId:=IfThen(ToList='',Rows[0][0],ToList);
   Stamp:=QuotedStr(NowIso);
@@ -2074,8 +2078,19 @@ begin
     ') THEN 1 ELSE json(''Archived card scope changed'') END; UPDATE cards SET archived=0,archivedAt=NULL'+Move+
     ',modifiedAt='+Stamp+' WHERE '+ArchivedScope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+
     Scope+' AND archived=0) THEN 1 ELSE json(''Restore failed'') END; '+CardArchiveActivitySql(T.Db,UserId,BoardId,CardId,ListId,Scope,Stamp,'restoredCard')+'COMMIT;');
-  if Result then RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'archived',True,False)
-  else T.Db.Exec('ROLLBACK;');
+  if not Result then begin T.Db.Exec('ROLLBACK;');Exit;end;
+  if Move<>'' then
+  begin
+    Current:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,''''),json_quote(sort) FROM cards WHERE '+Scope+';');
+    if Length(Current)=1 then
+    begin
+      Before:=Placement(Rows[0]);After:=Placement(Current[0]);
+      try
+        try RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'position','moved',Before,After);except end;
+      finally Before.Free;After.Free;end;
+    end;
+  end;
+  RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'archived',True,False);
 end;
 
 function RestoreAllViewCards(const T:TWLTenant;const UserId,BoardId:string;out Skipped:Integer;out Error:string):Integer;
