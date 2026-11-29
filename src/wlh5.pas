@@ -8857,7 +8857,8 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         if (TargetCard='') or (TargetList='') then
         begin
           Result.Booleans['partial']:=True;
-          AddLoss(Path,CardId,'card-not-matched');
+          if TargetCard='' then AddLoss(Path+'.cards',CardId,'not-transferred')
+          else AddLoss(Path,CardId,'card-not-matched');
           Continue;
         end;
         NewEntry:=TJSONObject.Create(['cardId',TargetCard,'listId',TargetList,
