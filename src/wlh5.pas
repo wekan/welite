@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber, Attachments, Creator: Boolean;
+    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber, Attachments, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3518,6 +3518,7 @@ begin
   Result.Assignees := BoardSettingFlag(Db, BoardId, 'allowsAssigneeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsAssignee', True));
   // Off unless the board turns them on.
   Result.Comments := BoardSettingFlag(Db, BoardId, 'allowsCommentsOnMinicard', False);
+  Result.Dependencies := BoardSettingFlag(Db, BoardId, 'allowsDependenciesOnMinicard', True);
   Result.Creator := BoardSettingFlag(Db, BoardId, 'allowsCreatorOnMinicard', False);
   Result.Attachments := BoardSettingFlag(Db, BoardId, 'allowsAttachmentListOnMinicard', False);
   Result.ChecklistCount := BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnMinicard', False);
@@ -3730,6 +3731,37 @@ begin
         E(Row[0]) + '</div>';
 end;
 
+function MinicardDependencies(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
+var SourceBoard, SourceCard, Color, Icon, TargetFilter: string; Rows: TWLRows; Ch: Char;
+begin
+  Result := '';
+  SourceBoard := BoardId;
+  SourceCard := CardId;
+  if LinkedId <> '' then
+  begin
+    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or
+      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+  end;
+  TargetFilter := '';
+  if not BoardCanRead(Db, UserId, SourceBoard) then
+    TargetFilter := ' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=target.id AND a.userId=' +
+      QuotedStr(UserId) + ')';
+  Rows := Db.Query('SELECT d.color,d.icon FROM card_dependencies d JOIN cards target ON target.id=d.targetCardId ' +
+    'WHERE d.cardId=' + QuotedStr(SourceCard) + ' AND target.boardId=' + QuotedStr(SourceBoard) +
+    ' AND target.deletedAt IS NULL' + TargetFilter + ' ORDER BY d.targetCardId,d.type;');
+  if Length(Rows) = 0 then Exit;
+  Color := NormalizeHex(Rows[0][0]);
+  if Color = '' then Color := '#eb144c';
+  Icon := Rows[0][1];
+  for Ch in Icon do
+    if not (Ch in ['a'..'z', '0'..'9', '-']) then begin Icon := ''; Break; end;
+  if Icon = '' then Icon := 'link';
+  Result := '<div class="badge badge-state-image-only minicard-dependencies" title="' +
+    HtmlAttr(Words.Text('card-dependencies', 'Dependencies')) + '"><span class="badge-icon" style="color:' + Color +
+    '"><i class="fa fa-' + Icon + '"></i></span><span class="badge-text">' + IntToStr(Length(Rows)) + '</span></div>';
+end;
+
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
   const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId:string): string;
 const
@@ -3766,6 +3798,8 @@ begin
     end;
   end;
   Piece('labels');
+  if Shows.Dependencies then Result := Result + MinicardDependencies(Db, Words, UserId, BoardId, CardId, LinkedId);
+  Piece('dependencies');
   Line := '';
   for i := 0 to 3 do
     if Shows.Dates[i] and (Dates[i] <> '') then

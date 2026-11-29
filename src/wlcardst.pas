@@ -795,6 +795,7 @@ begin
     'spentTime': Result := 'spentTime';
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
+    'dependencies': Result := 'dependencies';
     'location': Result := 'location';
     'activities': Result := 'activities';
     'descriptionText': Result := 'descriptionBadge';

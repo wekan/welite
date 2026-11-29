@@ -596,6 +596,14 @@ def http_checks(server, tmp, backend):
             "INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,createdAt,modifiedAt,dateLastActivity,requestedBy,extra_json) "
             "SELECT 'requester-source',boardId,swimlaneId,listId,'Source',userId,createdAt,modifiedAt,dateLastActivity,?,? "
             "FROM cards WHERE id=?", ('Linked <requester>', json.dumps({'requesters': [login['id']]}), card_id))
+        linked_requester_fixture("INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) "
+                                 "VALUES(?,'requester-source','blocks','#123456','chain')", (card_id,))
+        assert b'class="badge badge-state-image-only minicard-dependencies"' in shown()
+        assert b'style="color:#123456"><i class="fa fa-chain"' in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsDependenciesOnMinicard': False}}])[0] == 200
+        assert b'minicard-dependencies' not in shown()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsDependenciesOnMinicard': True}}])[0] == 200
+        linked_requester_fixture("DELETE FROM card_dependencies WHERE cardId=? AND targetCardId='requester-source'", (card_id,))
         linked_requester_fixture("UPDATE cards SET assignedBy='Linked assigner',cardNumber=8 WHERE id='requester-source'")
         card_set(type='cardType-linkedCard', linkedId='requester-source', requestedBy='Stale requester', assignedBy='Stale assigner')
         page = shown()
