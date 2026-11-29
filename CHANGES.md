@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 mobile board navigation
 - Shared Chromium coverage verifies the History entry and watcher notice
-  when a list is restored from the archive.
+  when a list is restored from the archive, including undo and redo.
 - Recheck the destination list limit inside the archive restore transaction.
   A refused restore leaves the card and its History intact.
 - Undo and redo both the placement and archive-state rows for a card
