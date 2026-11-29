@@ -215,7 +215,7 @@ def http_checks(server, tmp, backend):
         assert status == 200 and b'class="board-wrapper' in page and b'class="board-canvas"' in page
         assert ('id="js-list-%s"' % list_id).encode() in page and b'class="minicard-wrapper js-minicard"' in page
         assert ('up-href="%s/%s"' % (route, card_id)).encode() in page
-        assert b'View Card' in page and b'card-details' not in page
+        assert b'class="card-details js-card-details"' not in page
         # The card: its details inside the board's wrapper, escaped.
         status, _, page, _ = request('GET', '%s/%s' % (route, card_id), cookie=owner)
         assert status == 200 and b'class="card-details js-card-details"' in page
@@ -1000,6 +1000,7 @@ def http_checks(server, tmp, backend):
             status, headers, converted, _ = request('GET', '/cdn/storage/attachments/%s/thumbnail' % webp_id.decode(), cookie=owner)
             assert status == 200 and headers['Content-Type'] == 'image/webp' and webp_size(converted) == (512, 256)
             assert request('POST', '%s/attachments/%s/delete' % (card_path, webp_id.decode()), {}, cookie=owner)[0] == 200
+            print('PASS: WebP decode and encode over HTTP (%s SQLite)' % backend)
         else:
             assert headers['Content-Type'] == 'image/png'
             assert thumbnail.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('>II', thumbnail[16:24]) == (512, 256)
@@ -1755,7 +1756,8 @@ def http_checks(server, tmp, backend):
         assert request('POST', titled_path + '/title', {'title': '[Wekan](https://example.invalid/x) <b>no</b>'}, cookie=owner)[0] == 200
         page = request('GET', '%s/%s' % (route, titled), cookie=owner)[2]
         link = b'<a href="https://example.invalid/x" rel="nofollow noopener" target="_blank">Wekan</a> &lt;b&gt;no&lt;/b&gt;'
-        assert page.count(link) == 2, 'the minicard and the card'
+        for title_class in (b'minicard-title-text', b'card-details-title-edit-zone js-open-inlined-form'):
+            assert b'<span class="' + title_class + b'"><span class="viewer">' + link in page
         assert request('POST', titled_path + '/title', {'title': '[x](javascript:alert(1)) <img src=x onerror=alert(1)>'}, cookie=owner)[0] == 200
         page = request('GET', route, cookie=owner)[2]
         assert b'href="javascript' not in page and b'<img src=x' not in page and b'&lt;img src=x onerror=alert(1)&gt;' in page

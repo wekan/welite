@@ -1650,6 +1650,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   libwebp library. Linux and FreeBSD use `libwebp.so.7`. The macOS loader
   looks for `libwebp.7.dylib`, including the standard Homebrew prefixes.
   PNG and JPEG attachments still produce PNG previews without libwebp.
+  The view HTTP suite checks WebP decode and encode on Linux.
 - Serve 512-pixel previews of PNG and JPEG card attachments through the
   existing attachment access checks. The gallery and raster minicard covers
   request previews. Unsupported raster decoders and failed conversions fall
