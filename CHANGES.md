@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show the creator's avatar on HTML5 minicards when enabled in Card
+  Settings. Linked minicards use the creator of the readable source card.
 - Show up to five attachment names on HTML5 minicards when Card Settings
   enables the attachment list. Linked minicards use readable source cards.
 - Show card numbers in HTML5 minicard titles when Card Settings enables

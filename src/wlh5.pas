@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber, Attachments: Boolean;
+    Labels, Members, Assignees, Comments, Complete, ChecklistCount, CardNumber, Attachments, Creator: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3518,6 +3518,7 @@ begin
   Result.Assignees := BoardSettingFlag(Db, BoardId, 'allowsAssigneeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsAssignee', True));
   // Off unless the board turns them on.
   Result.Comments := BoardSettingFlag(Db, BoardId, 'allowsCommentsOnMinicard', False);
+  Result.Creator := BoardSettingFlag(Db, BoardId, 'allowsCreatorOnMinicard', False);
   Result.Attachments := BoardSettingFlag(Db, BoardId, 'allowsAttachmentListOnMinicard', False);
   Result.ChecklistCount := BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnMinicard', False);
   Result.Complete := SetDates and BoardSettingFlag(Db, BoardId, 'allowsDueCompleteOnMinicard', False);
@@ -3739,7 +3740,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime: string; Pieces: TSectionBodies; Places: TStringArray;
+var R, Source: TWLRows; i, Mark: Integer; Line, Shown, Label_, Cls, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -3831,7 +3832,7 @@ begin
   // badge, as Card Settings shows them on the minicard (board.pug).
   // Extra, from the board's cards query: requestedBy, description,
   // dateLastActivity, locationName, the locations and the picked requesters.
-  if Length(Extra) = 10 then
+  if Length(Extra) = 11 then
   begin
     SetLength(R, 1);
     SetLength(R[0], 5);
@@ -3839,18 +3840,18 @@ begin
     PeopleBoard := BoardId;
     RequesterText := R[0][0]; RequesterIDs := Extra[5];
     AssignerText := Extra[6]; AssignerIDs := Extra[7];
-    Hours := Extra[8]; Overtime := Extra[9];
-    if (Shows.RequestedBy or Shows.AssignedBy or Shows.SpentTime) and (LinkedId <> '') then
+    Hours := Extra[8]; Overtime := Extra[9]; CreatorID := Extra[10];
+    if (Shows.RequestedBy or Shows.AssignedBy or Shows.SpentTime or Shows.Creator) and (LinkedId <> '') then
     begin
       RequesterText := ''; RequesterIDs := '[]';
       AssignerText := ''; AssignerIDs := '[]';
-      Hours := ''; Overtime := '';
+      Hours := ''; Overtime := ''; CreatorID := '[]';
       Source := Db.Query('SELECT c.boardId,COALESCE(c.requestedBy,''''),COALESCE(c.assignedBy,''''), ' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.requesters'')=''array'' THEN ' +
         'json_extract(c.extra_json,''$.requesters'') ELSE ''[]'' END, ' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
         'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END ' +
-        ',COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0) ' +
+        ',COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),json_array(c.userId) ' +
         'FROM cards c JOIN boards b ON b.id=c.boardId WHERE c.id=' + QuotedStr(LinkedId) +
         ' AND b.archived=0 AND c.archived=0 AND c.deletedAt IS NULL AND c.type=''cardType-card'';');
       if (Length(Source) = 1) and (BoardCanRead(Db, UserId, Source[0][0]) or
@@ -3859,7 +3860,7 @@ begin
         PeopleBoard := Source[0][0];
         RequesterText := Source[0][1]; RequesterIDs := Source[0][3];
         AssignerText := Source[0][2]; AssignerIDs := Source[0][4];
-        Hours := Source[0][5]; Overtime := Source[0][6];
+        Hours := Source[0][5]; Overtime := Source[0][6]; CreatorID := Source[0][7];
       end;
     end;
     if Shows.RequestedBy then
@@ -3878,6 +3879,12 @@ begin
           '"><i class="fa fa-user-plus"></i>' + Line + IfThen(AssignerText <> '', '<span>' + E(AssignerText) + '</span>', '') + '</div>';
     end;
     Piece('assignedBy');
+    if Shows.Creator then
+    begin
+      Line := MinicardPeople(Db, PeopleBoard, CreatorID, 'creator-avatar');
+      if Line <> '' then Result := Result + '<div class="minicard-creator">' + Line + '</div>';
+    end;
+    Piece('creator');
     if Shows.SpentTime then
     begin
       Line := MinicardDuration(Hours);
@@ -5840,7 +5847,7 @@ begin
         'CASE WHEN json_valid(c.extra_json) THEN COALESCE(json_extract(c.extra_json,''$.scrum''),''{}'') ELSE ''{}'' END,' +
         'CASE WHEN c.type=''cardType-linkedCard'' THEN COALESCE(c.linkedId,'''') ELSE '''' END,COALESCE(c.assignedBy,''''),' +
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
-        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,'''') ' +
+        'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId) ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -5879,7 +5886,7 @@ begin
           IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18]) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18]) + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then

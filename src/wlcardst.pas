@@ -794,6 +794,7 @@ begin
     'assignedBy': Result := 'assignedBy';
     'spentTime': Result := 'spentTime';
     'attachments': Result := 'attachments';
+    'creator': Result := 'creator';
     'location': Result := 'location';
     'activities': Result := 'activities';
     'descriptionText': Result := 'descriptionBadge';
