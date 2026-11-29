@@ -6060,7 +6060,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
-  Width, SharedWidth: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth: Boolean;
+  Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
+  HeightValue: Double;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
@@ -6200,6 +6201,7 @@ begin
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
     not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers');
   WidthLocked := BoardSettingFlag(Db, BoardId, 'listWidthResizeLocked', False);
+  LaneHeightLocked := BoardSettingFlag(Db, BoardId, 'swimlaneHeightResizeLocked', False);
   PersonalWidth := (S.UserId <> '') and BoardSettingFlag(Db, BoardId, 'allowsPersonalListWidth', False);
   AutoWidth := BoardSettingFlag(Db, BoardId, 'autoWidth', False);
   FixedWidth := False;
@@ -6269,8 +6271,24 @@ begin
       Canvas := Canvas + '<div class="swimlane swimlane-collapsed" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '">' + Header + '</div>';
       Continue;
     end;
+    LaneHeight := 0;
+    if S.UserId <> '' then
+    begin
+      R := Db.Query('SELECT json_extract(profile_json,' +
+        QuotedStr('$.swimlaneHeights."' + BoardId + '"."' + Lanes[i][0] + '"') +
+        ') FROM users WHERE id=' + QuotedStr(S.UserId) + ' AND json_valid(profile_json);');
+      if Length(R) = 1 then
+      begin
+        HeightValue := StrToFloatDef(R[0][0], -1);
+        if (HeightValue >= 100) and (HeightValue <= 2000) then LaneHeight := Round(HeightValue) + 5;
+      end;
+    end;
     Canvas := Canvas + '<div class="swimlane js-swimlane' + IfThen(FirstLane, ' is-first-swimlane', '') + '" id="swimlane-' +
-      HtmlAttr(Lanes[i][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '">' + Header + '<div class="list-group js-lists">';
+      HtmlAttr(Lanes[i][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
+      IfThen(LaneHeight > 0, ' style="--swimlane-height:' + IntToStr(LaneHeight) + 'px;height:' + IntToStr(LaneHeight) + 'px"', '') + '>' +
+      IfThen((S.UserId <> '') and not LaneHeightLocked and not BoardMobile,
+        '<div class="swimlane-resize-handle js-swimlane-resize-handle nodragscroll"></div>', '') +
+      Header + '<div class="list-group js-lists">';
     FirstLane := False;
     // #6902, Board Settings / Swimlane / One shared list header row: every
     // swimlane shows every list of the board, in its order, each with the
@@ -11432,6 +11450,30 @@ begin
     if Code <> 200 then
     begin SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}'); Exit; end;
     SendJsonAnswer(Response, 200, '{"result":"' + StringToJSONString(Id) + '"}');
+    Exit;
+  end;
+  if (Name = 'applySwimlaneHeight') or (Name = 'applySwimlaneHeightToStorage') then
+  begin
+    Args := nil;
+    try
+      try Args := GetJSON(Request.Content); except end;
+      Code := 400;
+      Error := 'Match failed';
+      if (Args is TJSONArray) and (Args.Count = 3) and (Args.Items[0].JSONType = jtString) and
+        (Args.Items[1].JSONType = jtString) and (Args.Items[2].JSONType = jtNumber) then
+      begin
+        Id := Args.Items[0].AsString;
+        if not ProfileMapKey(Id) or not ProfileMapKey(Args.Items[1].AsString) then Error := 'invalid-map-key'
+        else if (Args.Items[2].AsFloat < 100) or (Args.Items[2].AsFloat > 2000) then Error := 'invalid-height'
+        else if BoardSettingFlag(T.Db, Id, 'swimlaneHeightResizeLocked', False) or
+          (Length(T.Db.Query('SELECT 1 FROM swimlanes WHERE boardId=' + QuotedStr(Id) +
+            ' AND id=' + QuotedStr(Args.Items[1].AsString) + ' AND archived=0;')) <> 1) then
+        begin Code := 403; Error := 'error-notAuthorized'; end
+        else Code := SetViewProfileValue(T, S.UserId, 'swimlaneHeights', Id, Args.Items[1].AsString, Args.Items[2].AsJSON, Error);
+      end;
+    finally Args.Free; end;
+    if Code = 200 then SendJsonAnswer(Response, 200, '{"result":null}')
+    else SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}');
     Exit;
   end;
   if Name = 'applyListWidth' then
