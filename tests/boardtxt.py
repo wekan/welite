@@ -851,6 +851,9 @@ def run(request,database,administrator,member,base):
     tga_gray_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 3, 0, 0, 0, 0, 0, 1, 1, 8, 32)
     tga_gray = tga_gray_header + bytes((123,))
     tga_gray_rle = tga_gray_header[:2] + bytes((11,)) + tga_gray_header[3:] + bytes((0x80, 123))
+    tga_555_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 15, 32)
+    tga_555 = tga_555_header + struct.pack('<H', (31 << 10) | (16 << 5))
+    tga_555a_rle = struct.pack('<BBBHHBHHHHBB', 0, 0, 10, 0, 0, 0, 0, 0, 1, 1, 16, 33) + b'\x80' + tga_555[-2:]
     def make_tiff(pixels, compression):
         tags = [
             (256, 4, 1), (257, 4, 1), (258, 3, 8), (259, 3, compression),
@@ -886,6 +889,9 @@ def run(request,database,administrator,member,base):
             ('image/x-tga', tga_gray, 1),
             ('image/x-targa', tga_gray_rle, 1),
             ('image/x-targa', tga_gray_rle[:-1], 0),
+            ('image/x-tga', tga_555, 1),
+            ('image/x-targa', tga_555a_rle, 1),
+            ('image/x-targa', tga_555a_rle[:-1], 0),
             ('image/x-targa', tga_rle[:-1], 0),
             ('image/x-tga', tga_rle_header + bytes((0x83, 0, 0, 255)), 0),
             ('image/x-portable-bitmap', b'P1\n1 1\n1\n', 1),
@@ -909,21 +915,29 @@ def run(request,database,administrator,member,base):
                 for image in images:
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
-                    if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle):
-                        offset, chunks = 8, []
+                    if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle, tga_555, tga_555a_rle):
+                        offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
                             if kind == b'IDAT':
                                 chunks.append(png[offset + 8:offset + 8 + length])
+                            elif kind == b'tRNS':
+                                transparent = png[offset + 8:offset + 8 + length]
                             offset += 12 + length
                         depth, color_type = png[24:26]
                         assert depth in (8, 16)
                         if contents in (tga_gray, tga_gray_rle):
                             expected = {0: (123,), 2: (123, 123, 123),
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
+                        elif contents == tga_555:
+                            expected = {2: (255, 132, 0), 6: (255, 132, 0, 255)}[color_type]
+                        elif contents == tga_555a_rle and color_type == 2:
+                            expected = (255, 132, 0)
+                            scale = 257 if depth == 16 else 1
+                            assert transparent == struct.pack('>HHH', *(value * scale for value in expected))
                         else:
                             assert color_type == 6
-                            expected = (255, 0, 0, 96)
+                            expected = (255, 132, 0, 0) if contents == tga_555a_rle else (255, 0, 0, 96)
                         if depth == 16:
                             expected = tuple(sample for value in expected for sample in (value, value))
                         assert zlib.decompress(b''.join(chunks))[1:] == bytes(expected)

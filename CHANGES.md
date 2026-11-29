@@ -1343,8 +1343,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   graymap and pixmap attachments, subject to the thumbnail limits. HTTP
   tests cover text and binary encodings for all three formats, plus
   oversized dimensions and an invalid sample range. Uncompressed and run-length encoded
-  24-bit and 32-bit TGA attachments render as PNG, preserving per-pixel
-  alpha. HTTP tests cover both MIME spellings and reject truncated data
+  15-, 16-, 24- and 32-bit truecolor TGA attachments render as PNG,
+  preserving 16-bit and 32-bit images’ declared alpha. HTTP tests cover both MIME spellings and reject truncated data
   and oversized runs. Raw and RLE 8-bit grayscale TGA previews are also supported. On Linux, TIFF renders as PNG when
   libtiff provides per-allocation and cumulative memory limits. HTTP tests
   verify embedded uncompressed and Deflate-compressed TIFF previews,

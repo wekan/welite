@@ -254,10 +254,18 @@ function ReadTarga(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boole
 var Header: array[0..17] of Byte; Sample: array[0..3] of Byte;
   Packet: Byte; Depth, Attributes, Count, K, Index, Total, X, Y, Offset: Integer;
   RepeatPixel, Grayscale, Compressed: Boolean;
+  PackedColor: Word;
+
+  function Expand5(Value: Word): Byte;
+  begin
+    Value:=Value and 31;
+    Result:=(Value shl 3) or (Value shr 2);
+  end;
+
 begin
   Result := False;
   Stream.ReadBuffer(Header, SizeOf(Header));
-  Depth := Header[16] div 8;
+  Depth := (Header[16] + 7) div 8;
   Attributes := Header[17] and $0F;
   Grayscale := Header[2] in [3, 11];
   Compressed := Header[2] in [10, 11];
@@ -266,8 +274,9 @@ begin
   begin
     if (Header[16] <> 8) or (Attributes <> 0) then Exit;
   end
-  else if not (Header[2] in [2, 10]) or not (Header[16] in [24, 32]) or
-    ((Attributes <> 0) and ((Depth <> 4) or (Attributes <> 8))) then Exit;
+  else if not (Header[2] in [2, 10]) or not (Header[16] in [15, 16, 24, 32]) or
+    ((Attributes <> 0) and not (((Header[16] = 16) and (Attributes = 1)) or
+      ((Header[16] = 32) and (Attributes = 8)))) then Exit;
   Size := Point(Header[12] + 256 * Header[13], Header[14] + 256 * Header[15]);
   if not ValidSize(Size) then Exit;
   Total := Size.X * Size.Y;
@@ -295,19 +304,28 @@ begin
       if (Header[17] and $10) <> 0 then X := Size.X - 1 - X;
       if (Header[17] and $20) = 0 then Y := Size.Y - 1 - Y;
       Offset := (Y * Size.X + X) * 4;
+      Pixels[Offset + 3] := 255;
       if Grayscale then
       begin
         Pixels[Offset] := Sample[0];
         Pixels[Offset + 1] := Sample[0];
+        Pixels[Offset + 2] := Sample[0];
+      end
+      else if Depth = 2 then
+      begin
+        PackedColor := Sample[0] or (Word(Sample[1]) shl 8);
+        Pixels[Offset] := Expand5(PackedColor shr 10);
+        Pixels[Offset + 1] := Expand5(PackedColor shr 5);
+        Pixels[Offset + 2] := Expand5(PackedColor);
+        if (Attributes = 1) and ((PackedColor and $8000) = 0) then Pixels[Offset + 3] := 0;
       end
       else
       begin
         Pixels[Offset] := Sample[2];
         Pixels[Offset + 1] := Sample[1];
+        Pixels[Offset + 2] := Sample[0];
+        if Attributes = 8 then Pixels[Offset + 3] := Sample[3];
       end;
-      Pixels[Offset + 2] := Sample[0];
-      if Attributes = 8 then Pixels[Offset + 3] := Sample[3]
-      else Pixels[Offset + 3] := 255;
       Inc(Index);
     end;
   end;
