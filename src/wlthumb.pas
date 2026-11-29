@@ -251,16 +251,35 @@ begin
 end;
 
 function TargaSize(Stream: TStream): TPoint;
-var Header: array[0..17] of Byte; Size: TPoint;
+var Header: array[0..17] of Byte; Size: TPoint; Packet: Byte;
+  Remaining, Pixels, Bytes: Int64;
 begin
   Result := Point(0, 0);
   Stream.ReadBuffer(Header, SizeOf(Header));
-  // The reader gets only complete 24-bit truecolor images with no palette.
-  if (Header[1] <> 0) or (Header[2] <> 2) or (Header[16] <> 24) or
+  // Only 24-bit truecolor with no palette or interleaving.
+  if (Header[1] <> 0) or not (Header[2] in [2, 10]) or (Header[16] <> 24) or
     ((Header[17] and not $20) <> 0) then Exit;
   Size := Point(Header[12] + 256 * Header[13], Header[14] + 256 * Header[15]);
-  if ValidSize(Size) and (Int64(Size.X) * Size.Y * 3 <= Stream.Size - SizeOf(Header) - Header[0]) then
-    Result := Size;
+  if not ValidSize(Size) then Exit;
+  Remaining := Int64(Size.X) * Size.Y;
+  Stream.Position := SizeOf(Header) + Header[0];
+  if Header[2] = 2 then
+  begin
+    if Remaining * 3 <= Stream.Size - Stream.Position then Result := Size;
+    Exit;
+  end;
+  while Remaining > 0 do
+  begin
+    if Stream.Position >= Stream.Size then Exit;
+    Stream.ReadBuffer(Packet, SizeOf(Packet));
+    Pixels := (Packet and $7F) + 1;
+    if Pixels > Remaining then Exit;
+    if (Packet and $80) <> 0 then Bytes := 3 else Bytes := Pixels * 3;
+    if Bytes > Stream.Size - Stream.Position then Exit;
+    Stream.Position := Stream.Position + Bytes;
+    Dec(Remaining, Pixels);
+  end;
+  Result := Size;
 end;
 
 {$IFDEF LINUX}
