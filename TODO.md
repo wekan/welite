@@ -255,6 +255,9 @@ so a WeKan link opens the same page in WeLite.
   `sendInvitation`, which mails the invitation - WeLite has no mail sender
   yet, and a method that refuses a foreign board but cannot send to an
   allowed one would answer differently from WeKan's.
+  The shared suite still differs on Card Settings column actions, live
+  refresh after a collection-method card edit, and label filter choices
+  after the board's labels change.
   Each is Weddy's template ported to `src/wlh5.pas` over WeLite's data, each
   write through the REST API's own checks (as `CreateViewCard`), each Meteor
   method weddy.js calls answered at `/_methods/`. Add a spec line to
