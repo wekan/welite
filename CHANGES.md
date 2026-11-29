@@ -5,6 +5,7 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Undo and redo a Scrum transfer that changes only one existing card.
 - Report an unmatched Scrum event follow-up card as not transferred while
   retaining the event and the follow-up cards that match.
 - Undo and redo imported active Scrum sprints. Redo checks that the

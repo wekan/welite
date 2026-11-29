@@ -4323,14 +4323,14 @@ begin
   TargetCards:=TJSONArray.Create;
   try
   if not LoadParts then begin Error:='history-conflict'; Exit; end;
-  if (PriorRecords.Count>1) and (BatchId='') and (Direction<>'restore') and
+  if (BatchId='') and (Direction<>'restore') and
     (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
   begin
     Value:=Row.Find('newContent');
     if Value is TJSONObject then
     begin
       Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
-      if BeforeNull or (Kind='card') then Exit(ReplayImportedPlanningBatch);
+      if (Kind='card') or ((PriorRecords.Count>1) and BeforeNull) then Exit(ReplayImportedPlanningBatch);
     end;
   end;
   SprintIndex:=0;
