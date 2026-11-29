@@ -307,7 +307,7 @@ function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,Json
 function BoardCanComment(Db:TWLDb;const UserId,BoardId:string):Boolean;
 // A comment on a card from a view (the HTML5 view's comment form), stored as
 // POST /api/boards/:boardId/cards/:cardId/comments stores one.
-function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string):Integer;
+function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author:string=''):Integer;
 // A card's checklists from a view (the HTML5 view's checklists section), with
 // the checks and writes of the REST API's checklist routes: board write
 // access, the card - and the checklist and the item - on that board, a title
@@ -15949,7 +15949,7 @@ begin
     NotificationsSql(Db,ActorId,BoardId,ListId,'','',ActivityId,ActivityType);
 end;
 
-function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string):Integer;
+function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author:string):Integer;
 var Stamp,ActivityId:string;Card:TWLRows;
 begin
   CommentId:='';Error:='';
@@ -15957,16 +15957,16 @@ begin
   if not BoardCanComment(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then
   begin Error:='Resource does not belong to this board or parent';Exit(404);end;
-  if Trim(Text)='' then begin Error:='Invalid comment';Exit(400);end;
+  if (Trim(Text)='') or (Length(Text)>100000) then begin Error:='Invalid comment';Exit(400);end;
   CommentId:=NewId;ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
   Card:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,'''') FROM cards WHERE id='+QuotedStr(CardId)+';');
   if Length(Card)<>1 then begin Error:='Card not found';Exit(404);end;
   // WeKan's addComment activity, and the notifications it makes.
   if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) VALUES('+
-    QuotedStr(CommentId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(UserId)+','+QuotedStr(Text)+','+
+    QuotedStr(CommentId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(IfThen(Author='',UserId,Author))+','+QuotedStr(Text)+','+
     Stamp+','+Stamp+'); INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) VALUES('+
     QuotedStr(ActivityId)+',''addComment'','+QuotedStr(UserId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(Card[0][0])+','+
-    QuotedStr(Card[0][1])+','+Stamp+','+Stamp+',json_object(''commentId'','+QuotedStr(CommentId)+')); '+
+    QuotedStr(Card[0][1])+','+Stamp+','+Stamp+',json_object(''commentId'','+QuotedStr(CommentId)+',''commentText'','+QuotedStr(Text)+')); '+
     NotificationsSql(T.Db,UserId,BoardId,Card[0][0],CardId,Text,ActivityId)+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');CommentId:='';Error:='Could not add comment';Exit(500);end;
   Result:=200;
@@ -17364,7 +17364,7 @@ end;
 // GET comments of a card / POST add a comment
 procedure ApiCardComments(aRequest: TRequest; aResponse: TResponse);
 var
-  T: TWLTenant; UserId, BoardId, CardId, Author, Text1, Id: string;
+  T: TWLTenant; UserId, BoardId, CardId, Author, Text1, Id, Error: string; Code: Integer;
   R: TWLRows; A: TJSONArray; O: TJSONObject; i: Integer;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
@@ -17378,12 +17378,8 @@ begin
     if not ValidAuthor(T.Db,BoardId,UserId,Author) then
     begin SendError(aResponse,403,'Invalid author attribution'); Exit; end;
     Text1  := BodyField(aRequest, 'comment');
-    Id := NewId;
-    T.Db.Exec(Format(
-      'INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) ' +
-      'VALUES(%s,%s,%s,%s,%s,%s,%s);',
-      [QuotedStr(Id), QuotedStr(BoardId), QuotedStr(CardId), QuotedStr(Author),
-       QuotedStr(Text1), QuotedStr(NowIso), QuotedStr(NowIso)]));
+    Code:=AddViewComment(T,UserId,BoardId,CardId,Text1,Id,Error,Author);
+    if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
     SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
     Exit;
   end;

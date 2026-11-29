@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify watchers of new REST comments. The original text remains visible
+  in the notification after later edits or deletion.
 - Notify board watchers when a card attachment is deleted. The drawer keeps
   the filename. The shared Chromium test covers REST deletion in both apps.
   Native HTTP tests verify upload and deletion with linked and CLI SQLite.
