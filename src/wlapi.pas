@@ -19330,7 +19330,7 @@ end;
 
 function DeleteStoredAttachment(const T:TWLTenant;const Actor,BoardId,AttachmentId:string;
   const CardId:string):Boolean;
-var Db:TWLDb;Scope,Permission,Bindings,Sql,BatchId:string; Rows:TWLRows;Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
+var Db:TWLDb;Scope,Permission,Bindings,Sql,BatchId,Notification:string; Rows:TWLRows;Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
 begin
   Db:=T.Db;
   Selector:=TSelectionScope.Create(Db);
@@ -19352,9 +19352,13 @@ begin
   begin
     Rows:=Db.Query('SELECT cardId,listId,swimlaneId,name FROM attachments WHERE '+Scope+';');
     if Length(Rows)<>1 then Exit(False);
+    Notification:='';
+    if Rows[0][0]<>'' then
+      Notification:=CardChildActivitySql(Db,Actor,BoardId,Rows[0][0],QuotedStr(NowIso),'deleteAttachment','attachments',
+        'entry.id='+QuotedStr(AttachmentId),'json_object(''attachmentId'',entry.id,''attachmentName'',entry.name)');
     Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+
       ' AND (SELECT count(*) FROM attachments WHERE '+Scope+')=1 THEN 1 ELSE json(''Attachment scope changed'') END; '+
-      NativeAttachmentRemovalSQL(Scope,BatchId)+'COMMIT;';
+      Notification+NativeAttachmentRemovalSQL(Scope,BatchId)+'COMMIT;';
     Result:=Db.Exec(Sql);
     if not Result then Db.Exec('ROLLBACK;')
     else
@@ -19362,9 +19366,14 @@ begin
         Rows[0][3],BatchId,NowIso);except end;
     Exit;
   end;
+  Rows:=Db.Query('SELECT COALESCE(cardId,''''),COALESCE(listId,'''') FROM attachments WHERE id='+
+    QuotedStr(AttachmentId)+' AND boardId='+QuotedStr(BoardId)+';');
+  Notification:='';
+  if (Length(Rows)=1) and (Rows[0][0]<>'') then
+    Notification:=NotificationsSql(Db,Actor,BoardId,Rows[0][1],Rows[0][0],'',BatchId+':'+AttachmentId,'deleteAttachment');
   Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+
     ' AND (SELECT count(*) FROM attachments WHERE '+Scope+')=1 THEN 1 ELSE json(''Attachment scope changed'') END; '+
-    SharedAttachmentRemovalSQL(Db,Actor,BoardId,Scope,QuotedStr(BatchId),True)+
+    SharedAttachmentRemovalSQL(Db,Actor,BoardId,Scope,QuotedStr(BatchId),True)+Notification+
     Bindings+'SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM attachments WHERE '+Scope+
     ')=1 THEN 1 ELSE json(''Attachment scope changed'') END; COMMIT;';
   Result:=Db.Exec(Sql);
