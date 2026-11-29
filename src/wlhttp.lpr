@@ -960,6 +960,7 @@ begin
   HTTPRouter.RegisterRoute('/import/planner', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/vikunja', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/notion', rmGet, @Html5ExternalImport);
+  HTTPRouter.RegisterRoute('/import/mslists', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/plane', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/taiga', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import/deck', rmGet, @Html5ExternalImport);

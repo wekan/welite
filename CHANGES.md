@@ -5,6 +5,11 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Import Microsoft Lists CSV by pasting the export or uploading a file.
+  Map statuses to lists and preserve descriptions, dates, labels, people,
+  and checkbox and text columns. The import report lists skipped SharePoint
+  metadata, rows without titles, and dates that could not be parsed.
+  Verified both input paths and the import report in Chromium.
 - Verify actual browser downloads for Azure DevOps Boards and Microsoft Lists
   and that each follows the board menu’s selected field groups.
 - Export Microsoft Lists CSV from the board menu and REST API. Preserve
