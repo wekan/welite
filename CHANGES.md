@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Place minicard labels above or below the title and honor the viewer’s
+  label text preference. Linked minicards use labels from the readable
+  source card.
 - Show the swimlane name on HTML5 minicards when enabled. Linked minicards
   use the swimlane of the readable source card.
 - Show the stored sorting number on HTML5 minicards when both the board

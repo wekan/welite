@@ -2009,6 +2009,24 @@ def http_checks(server, tmp, backend):
         # the board's Card Settings show them.
         mini = lambda who=owner: request('GET', route, cookie=who)[2]
         assert b'minicard-comments' not in mini() and b'js-toggle-card-complete' not in mini(), 'off by default'
+        board_db('INSERT INTO board_labels(boardId,id,name,color) VALUES(?,?,?,?)', board_id, 'ltest1', 'Needs <review>', 'sky')
+        card_db('INSERT INTO card_labels(cardId,labelId) VALUES(?,?)', card_id, 'ltest1')
+        label = b'<div class="minicard-labels">'
+        title = b'<div class="minicard-title">'
+        page = mini()
+        assert 0 <= page.rfind(title, 0, page.index(label)) < page.index(label)
+        assert b'title="Needs &lt;review&gt;">Needs &lt;review&gt;</span>' in page
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'labelsAboveTitleOnMinicard': True}}])[0] == 200
+        assert method('setShowLabelTextOverride', [False])[0] == 200
+        page = mini()
+        assert 0 <= page.index(label) < page.index(title, page.index(label))
+        assert b'title="Needs &lt;review&gt;"></span>' in page
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLabelsOnMinicard': False}}])[0] == 200
+        assert label not in mini()
+        assert method('setShowLabelTextOverride', [None])[0] == 200
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsLabelsOnMinicard': True, 'labelsAboveTitleOnMinicard': False}}])[0] == 200
+        card_db('DELETE FROM card_labels WHERE cardId=? AND labelId=?', card_id, 'ltest1')
+        board_db('DELETE FROM board_labels WHERE boardId=? AND id=?', board_id, 'ltest1')
         assert b'minicard-swimlane-name' not in mini()
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsSwimlaneNameOnMinicard': True}}])[0] == 200
         assert b'minicard-swimlane-name' in mini()

@@ -3474,7 +3474,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Labels, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -3508,11 +3508,23 @@ begin
   end;
 end;
 
-function MinicardShows(Db: TWLDb; const BoardId: string; SetDates: Boolean): TMinicardShows;
+function MinicardShows(Db: TWLDb; const BoardId, UserId: string; SetDates: Boolean): TMinicardShows;
 const Settings: array[0..3] of string = ('allowsReceivedDate', 'allowsStartDate', 'allowsDueDate', 'allowsEndDate');
 var i: Integer;
+var Profile: TWLRows;
 begin
-  Result.Labels := BoardAllows(Db, BoardId, 'allowsLabels') and BoardAllows(Db, BoardId, 'allowsLabelsOnMinicard');
+  Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
+  Result.LabelsAbove := BoardSettingFlag(Db, BoardId, 'labelsAboveTitleOnMinicard', False);
+  Result.LabelText := BoardSettingFlag(Db, BoardId, 'showLabelText', True);
+  if Result.Labels and (UserId <> '') then
+  begin
+    Profile := Db.Query('SELECT json_type(p,''$.showLabelTextOverride'') FROM (' +
+      'SELECT CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END AS p FROM users WHERE id=' +
+      QuotedStr(UserId) + ');');
+    if Length(Profile) > 0 then
+      if Profile[0][0] = 'true' then Result.LabelText := True
+      else if Profile[0][0] = 'false' then Result.LabelText := False;
+  end;
   Result.Members := BoardAllows(Db, BoardId, 'allowsMembers') and BoardAllows(Db, BoardId, 'allowsMembersOnMinicard');
   // getMinicardFlag: allowsAssigneeOnMinicard, else allowsAssignee, else on.
   Result.Assignees := BoardSettingFlag(Db, BoardId, 'allowsAssigneeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsAssignee', True));
@@ -3779,8 +3791,30 @@ begin
     '"><i class="fa fa-' + Icon + '"></i></span><span class="badge-text">' + IntToStr(Length(Rows)) + '</span></div>';
 end;
 
+function MinicardLabels(Db: TWLDb; const UserId, BoardId, CardId, LinkedId: string; ShowText: Boolean): string;
+var SourceBoard, SourceCard: string; Rows: TWLRows; Row: TWLRow;
+begin
+  Result := '';
+  SourceBoard := BoardId;
+  SourceCard := CardId;
+  if LinkedId <> '' then
+  begin
+    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or
+      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+  end;
+  Rows := Db.Query('SELECT COALESCE(l.name,''''),l.color FROM card_labels c JOIN board_labels l ON l.id=c.labelId AND l.boardId=' +
+    QuotedStr(SourceBoard) + ' WHERE c.cardId=' + QuotedStr(SourceCard) + ';');
+  if Length(Rows) = 0 then Exit;
+  Result := '<div class="minicard-labels">';
+  for Row in Rows do
+    Result := Result + '<span class="card-label card-label-' + HtmlAttr(Row[1]) + '" title="' + HtmlAttr(Row[0]) +
+      '">' + IfThen(ShowText, E(Row[0]), '') + '</span>';
+  Result := Result + '</div>';
+end;
+
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
-  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle:string): string;
+  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -3801,19 +3835,7 @@ begin
   Result := '';
   Pieces := nil;
   Mark := 0;
-  if Shows.Labels then
-  begin
-    R := Db.Query('SELECT COALESCE(l.name,''''),l.color FROM card_labels c JOIN board_labels l ON l.id=c.labelId AND l.boardId=' +
-      QuotedStr(BoardId) + ' WHERE c.cardId=' + QuotedStr(CardId) + ';');
-    if Length(R) > 0 then
-    begin
-      Result := Result + '<div class="minicard-labels">';
-      for i := 0 to High(R) do
-        Result := Result + '<span class="card-label card-label-' + HtmlAttr(R[i][1]) + '" title="' + HtmlAttr(R[i][0]) +
-          '">' + E(R[i][0]) + '</span>';
-      Result := Result + '</div>';
-    end;
-  end;
+  if not Shows.LabelsAbove then Result := Result + LabelMarkup;
   Piece('labels');
   if Shows.Dependencies then Result := Result + MinicardDependencies(Db, Words, UserId, BoardId, CardId, LinkedId);
   Piece('dependencies');
@@ -5689,7 +5711,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts: TWLRows; i, j, k: Integer; 
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width: Integer; PlainLinks, PlainSource, LaneHasCurrent: Boolean;
   Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
-  ScrumVisibility,ScrumValues,IssueBadge,CardKey,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
+  ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
@@ -5748,7 +5770,7 @@ begin
   Route := BoardRoute(BoardId, B[0][2]);
   Writable := (S.UserId <> '') and BoardCanWrite(Db, S.UserId, BoardId);
   BoardDates := Writable and BoardCanEditCardText(Db, S.UserId, BoardId);
-  Shows := MinicardShows(Db, BoardId, BoardDates);
+  Shows := MinicardShows(Db, BoardId, S.UserId, BoardDates);
   // Admin Panel's text display, for every viewer on the page.
   PlainLinks := SharedSettingOn(Db, 'renderLinksAsPlainText');
   PlainSource := SharedSettingOn(Db, 'alwaysShowCodeAsText');
@@ -5953,6 +5975,9 @@ begin
           if Cards[k][18] = '' then CardKey := MinicardCardKey(B[0][5], Cards[k][23])
           else CardKey := LinkedMinicardKey(Db, S.UserId, BoardId, Cards[k][0]);
         MinicardFolded := ProfileFold(Db, S.UserId, 'collapsedCards', BoardId, Cards[k][0]);
+        LabelMarkup := '';
+        if Shows.Labels and (not Shows.LabelsAbove or not MinicardFolded) then
+          LabelMarkup := MinicardLabels(Db, S.UserId, BoardId, Cards[k][0], Cards[k][18], Shows.LabelText);
         // A block that opens the card, as Weddy's and WeKan's minicard.
         Canvas := Canvas + '<div class="minicard-wrapper js-minicard" up-href="' +
           HtmlAttr(CardRoute(BoardId, B[0][2], Cards[k][0])) + '" up-follow up-clickable up-target=".board-wrapper" data-card="' +
@@ -5964,7 +5989,8 @@ begin
           IfThen((Cards[k][7] <> '') and (RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]) or
             (Cards[k][16] = 'image/svg+xml')),
             '<div class="minicard-cover"><img src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Cards[k][7])) +
-            IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') + '<div class="minicard-title">' +
+            IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
+          IfThen(Shows.LabelsAbove, LabelMarkup, '') + '<div class="minicard-title">' +
           IfThen(S.UserId <> '', '<a href="#" role="button" class="minicard-collapse-toggle js-collapse-minicard" data-card="' +
             HtmlAttr(Cards[k][0]) + '" data-collapsed="' + IfThen(MinicardFolded, 'true', '') +
             '" aria-expanded="' + IfThen(MinicardFolded, 'false', 'true') + '" aria-label="' +
@@ -5979,7 +6005,7 @@ begin
           IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + ' &nbsp;</span>', '') +
           MarkdownViewer(Cards[k][1], PlainLinks, PlainSource) + '</span></div>' + MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1]) + '</div></div>';
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup) + '</div></div>';
       end;
       Canvas := Canvas + '</div>';
       if Writable then
