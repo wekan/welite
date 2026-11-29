@@ -3541,7 +3541,7 @@ begin
       if Profile[0][0] = 'true' then Result.LabelText := True
       else if Profile[0][0] = 'false' then Result.LabelText := False;
   end;
-  Result.Members := BoardAllows(Db, BoardId, 'allowsMembers') and BoardAllows(Db, BoardId, 'allowsMembersOnMinicard');
+  Result.Members := BoardSettingFlag(Db, BoardId, 'allowsMembersOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsMembers', True));
   // getMinicardFlag: allowsAssigneeOnMinicard, else allowsAssignee, else on.
   Result.Assignees := BoardSettingFlag(Db, BoardId, 'allowsAssigneeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsAssignee', True));
   // Off unless the board turns them on.

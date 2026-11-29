@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Let the minicard member visibility choice override the board-wide
+  member setting, which still applies when the minicard choice is absent.
 - On a shared store, honor the site settings that hide minicard collapse
   and card actions while keeping each board’s preferences intact.
 - Open the card actions menu from writable HTML5 minicards when enabled

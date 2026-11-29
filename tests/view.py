@@ -2020,6 +2020,15 @@ def http_checks(server, tmp, backend):
         # The minicard's assignees, newest comments and "Mark as complete", as
         # the board's Card Settings show them.
         mini = lambda who=owner: request('GET', route, cookie=who)[2]
+        card_db('INSERT OR IGNORE INTO card_members(cardId,userId) VALUES(?,?)', card_id, users['worker'])
+        board_db("UPDATE boards SET settings_json=json_remove(settings_json,'$.allowsMembersOnMinicard') WHERE id=?", board_id)
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembers': False}}])[0] == 200
+        assert b'minicard-members' not in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembersOnMinicard': True}}])[0] == 200
+        assert b'minicard-members' in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembers': True, 'allowsMembersOnMinicard': False}}])[0] == 200
+        assert b'minicard-members' not in mini()
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMembersOnMinicard': True}}])[0] == 200
         assert b'js-open-minicard-details-menu' in mini()
         assert b'js-open-minicard-details-menu' not in mini(worker)
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsMinicardMenu': False}}])[0] == 200
