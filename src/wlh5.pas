@@ -3023,6 +3023,21 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
         HtmlAttr(Row[0])+'" data-action="remove">'+E(Words.Text('remove-label','Remove'))+'</button></li>';
     Result:=Result+'</ul><p class="js-selection-label-error" role="alert"></p></div>';
   end;
+  function SelectionMembers: string;
+  var Members:TWLRows; Row:TWLRow;
+  begin
+    Result:='';
+    Members:=Db.Query('SELECT u.id,u.username FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId='+
+      QuotedStr(BoardId)+' AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0 ORDER BY u.username,u.id;');
+    if Length(Members)=0 then Exit;
+    Result:='<div class="js-selection-members is-hidden"><h3>'+E(Words.Text('multi-selection-member','Members'))+'</h3><ul class="sidebar-list">';
+    for Row in Members do
+      Result:=Result+'<li><span>'+E(Row[1])+'</span> <button type="button" class="js-selection-member" data-user="'+
+        HtmlAttr(Row[0])+'" data-action="add">'+E(Words.Text('assign-member','Assign member'))+
+        '</button> <button type="button" class="js-selection-member" data-user="'+HtmlAttr(Row[0])+
+        '" data-action="remove">'+E(Words.Text('unassign-member','Unassign member'))+'</button></li>';
+    Result:=Result+'</ul><p class="js-selection-member-error" role="alert"></p></div>';
+  end;
   function MoveObjectsPopup: string;
     function Destination(const Field, LabelText, EmptyText: string): string;
     begin
@@ -3170,7 +3185,7 @@ begin
       '</button></div><hr>', '') +
     // WeKan's multiselectionSidebar: what to do with the selected cards.
     IfThen(Writable, '<div class="multiselection-sidebar js-multiselection-view is-hidden"><h3>' +
-      E(Words.Text('multi-selection-on', 'Multi-Selection is on')) + '</h3>' + SelectionLabels + '<ul class="pop-over-list"><li><a class="js-archive-selection" href="#">' +
+      E(Words.Text('multi-selection-on', 'Multi-Selection is on')) + '</h3>' + SelectionLabels + SelectionMembers + '<ul class="pop-over-list"><li><a class="js-archive-selection" href="#">' +
       E(Words.Text('archive-selection', 'Move selection to Archive')) + '</a></li><li><a class="js-move-selection" href="#">' +
       E(Words.Text('move-selection', 'Move selection')) + '</a></li></ul></div>' + MoveObjectsPopup, '') +
     '<div class="archives-sidebar js-archives-view is-hidden"><h3>' + E(Words.Text('archives', 'Archives')) + '</h3>' + Archived + '</div>' +
@@ -13137,14 +13152,14 @@ begin
   if Request.Method = 'POST' then
   begin
     P := PathParts(Path);
-    if (Length(P) = 4) and (P[0] = 'b') and (P[2] = 'selection') and (P[3] = 'labels') then
+    if (Length(P) = 4) and (P[0] = 'b') and (P[2] = 'selection') and ((P[3] = 'labels') or (P[3] = 'members')) then
     begin
       if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
       if not Html5User(T.Db,Request,S) then Exit;
       if not SameText(Trim(Copy(Request.ContentType, 1, Pos(';', Request.ContentType + ';') - 1)), 'application/json') then
         SendJsonAnswer(Response, 415, '{"error":"Expected application/json"}')
       else
-        BulkCardLabelsForUser(T,Request,Response,S.UserId,P[1],True);
+        BulkCardSelectionForUser(T,Request,Response,S.UserId,P[1],True,P[3]='members');
       Exit(True);
     end;
   end;

@@ -523,7 +523,7 @@ procedure ApiCardMember(aRequest: TRequest; aResponse: TResponse);     // POST/D
 procedure ApiCardAssignee(aRequest: TRequest; aResponse: TResponse);   // POST/DELETE card assignee
 procedure ApiCardArchive(aRequest: TRequest; aResponse: TResponse);    // POST archive/unarchive
 procedure ApiBulkCardLabels(aRequest:TRequest;aResponse:TResponse);
-procedure BulkCardLabelsForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict:Boolean);
+procedure BulkCardSelectionForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict,Members:Boolean);
 procedure ApiBulkCardDelete(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCardDelete(aRequest: TRequest; aResponse: TResponse);     // DELETE card
 procedure ApiListDelete(aRequest: TRequest; aResponse: TResponse);     // DELETE list (+ its cards)
@@ -18647,8 +18647,8 @@ begin
   SendJson(aResponse,'{"_id":"'+StringToJSONString(CardId)+'"}');
 end;
 
-procedure BulkCardLabelsForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict:Boolean);
-var RequiredScope,Cards,AddIds,RemoveIds,CardScope,LabelCheck,Permission,Bindings,Sql,CardId:string;
+procedure BulkCardSelectionForUser(const T:TWLTenant; aRequest:TRequest; aResponse:TResponse; const UserId,BoardId:string; Strict,Members:Boolean);
+var TableName, ValueColumn, ResponseKey, Suffix, RequiredScope,Cards,AddIds,RemoveIds,CardScope,TargetCheck,Permission,Bindings,Sql,CardId:string;
   Body,Reply,Item:TJSONObject;Input:TJSONData;Updated,NotFound,Labels:TJSONArray;
   Source:TSelectionScope;Policy:TFieldPolicy;Rows:TWLRows;I,J:Integer;
   function ReadIds(const Name:string;Required:Boolean):string;
@@ -18665,29 +18665,36 @@ var RequiredScope,Cards,AddIds,RemoveIds,CardScope,LabelCheck,Permission,Binding
   end;
 begin
   if not ApiAuthBoard(T,aResponse,UserId,BoardId,True) then Exit;
+  TableName:='card_labels'; ValueColumn:='labelId'; ResponseKey:='labelIds'; Suffix:='LabelIds';
+  if Members then
+  begin TableName:='card_members'; ValueColumn:='userId'; ResponseKey:='members'; Suffix:='MemberIds'; end;
   Body:=nil;Reply:=nil;
   try
     try
       Body:=ExactObject(aRequest.Content);
-      Cards:=ReadIds('cardIds',True);AddIds:=ReadIds('addLabelIds',False);RemoveIds:=ReadIds('removeLabelIds',False);
+      Cards:=ReadIds('cardIds',True);AddIds:=ReadIds('add'+Suffix,False);RemoveIds:=ReadIds('remove'+Suffix,False);
       if (AddIds='[]') and (RemoveIds='[]') then raise Exception.Create('Missing label changes');
-    except SendError(aResponse,400,'Invalid card or label IDs');Exit;end;
+    except SendError(aResponse,400,IfThen(Members,'Invalid card or member IDs','Invalid card or label IDs'));Exit;end;
     Cards:=QuotedStr(Cards);AddIds:=QuotedStr(AddIds);RemoveIds:=QuotedStr(RemoveIds);
     Source:=TSelectionScope.Create(T.Db);
     try
       CardScope:='boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL AND '+
         Source.StringField('cards','id')+' AND '+Source.StringField('cards','boardId');
-      LabelCheck:='NOT EXISTS(SELECT 1 FROM json_each('+AddIds+') wanted WHERE NOT EXISTS(SELECT 1 FROM board_labels'+
+      TargetCheck:='NOT EXISTS(SELECT 1 FROM json_each('+AddIds+') wanted WHERE NOT EXISTS(SELECT 1 FROM board_labels'+
         ' WHERE boardId='+QuotedStr(BoardId)+' AND id=wanted.value AND '+Source.StringField('board_labels','id')+'))';
       if Strict then
-        LabelCheck:=LabelCheck+' AND NOT EXISTS(SELECT 1 FROM json_each('+RemoveIds+') wanted WHERE NOT EXISTS(SELECT 1 FROM board_labels'+
+        TargetCheck:=TargetCheck+' AND NOT EXISTS(SELECT 1 FROM json_each('+RemoveIds+') wanted WHERE NOT EXISTS(SELECT 1 FROM board_labels'+
           ' WHERE boardId='+QuotedStr(BoardId)+' AND id=wanted.value AND '+Source.StringField('board_labels','id')+'))';
       Bindings:='';
       for I:=0 to Source.Bindings.Count-1 do Bindings:=Bindings+Source.Bindings[I];
     finally Source.Free;end;
-    Rows:=T.Db.Query('SELECT '+LabelCheck+';');
+    if Members then
+      TargetCheck:='NOT EXISTS(SELECT 1 FROM json_each('+AddIds+') wanted WHERE NOT EXISTS('+
+        'SELECT 1 FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+
+        ' AND m.userId=wanted.value AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0))';
+    Rows:=T.Db.Query('SELECT '+TargetCheck+';');
     if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
-    begin SendError(aResponse,400,IfThen(Strict,'A label is not on this board','addLabelIds contains labels not on this board'));Exit;end;
+    begin SendError(aResponse,400,IfThen(Members,'An added user is not an active member of this board',IfThen(Strict,'A label is not on this board','addLabelIds contains labels not on this board')));Exit;end;
     Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
     try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
     CardScope:=CardScope+' AND id IN (SELECT value FROM json_each('+Cards+'))';
@@ -18700,15 +18707,15 @@ begin
       begin SendError(aResponse,400,'A selected card is not on the board');Exit;end;
       RequiredScope:=' AND '+RequiredScope;
     end;
-    Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+LabelCheck+RequiredScope+
+    Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+TargetCheck+RequiredScope+
       ' THEN 1 ELSE json(''Card label scope changed'') END; '+
-      'DELETE FROM card_labels WHERE cardId IN (SELECT id FROM cards WHERE '+CardScope+
-      ') AND labelId IN (SELECT value FROM json_each('+RemoveIds+')); '+
-      'INSERT INTO card_labels(cardId,labelId) SELECT c.id,l.value FROM (SELECT id FROM cards WHERE '+CardScope+
+      'DELETE FROM '+TableName+' WHERE cardId IN (SELECT id FROM cards WHERE '+CardScope+
+      ') AND '+ValueColumn+' IN (SELECT value FROM json_each('+RemoveIds+')); '+
+      'INSERT INTO '+TableName+'(cardId,'+ValueColumn+') SELECT c.id,l.value FROM (SELECT id FROM cards WHERE '+CardScope+
       ') c CROSS JOIN (SELECT value,min(key) position FROM json_each('+AddIds+') GROUP BY value) l '+
-      'WHERE NOT EXISTS(SELECT 1 FROM card_labels WHERE cardId=c.id AND labelId=l.value) ORDER BY c.id,l.position; COMMIT;';
+      'WHERE NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE cardId=c.id AND '+ValueColumn+'=l.value) ORDER BY c.id,l.position; COMMIT;';
     if not T.Db.Exec(Sql) then
-    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not update card labels');Exit;end;
+    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,IfThen(Members,'Could not update card members','Could not update card labels'));Exit;end;
     Reply:=TJSONObject.Create;Updated:=TJSONArray.Create;Reply.Add('updated',Updated);
     NotFound:=TJSONArray.Create;Reply.Add('notFound',NotFound);
     Input:=Body.Find('cardIds');
@@ -18718,8 +18725,8 @@ begin
       if Length(T.Db.Query('SELECT id FROM cards WHERE '+CardScope+' AND id='+QuotedStr(CardId)+';'))=0 then
       begin NotFound.Add(CardId);Continue;end;
       Item:=TJSONObject.Create(['_id',CardId]);Updated.Add(Item);
-      Labels:=TJSONArray.Create;Item.Add('labelIds',Labels);
-      Rows:=T.Db.Query('SELECT labelId FROM card_labels WHERE cardId='+QuotedStr(CardId)+';');
+      Labels:=TJSONArray.Create;Item.Add(ResponseKey,Labels);
+      Rows:=T.Db.Query('SELECT '+ValueColumn+' FROM '+TableName+' WHERE cardId='+QuotedStr(CardId)+';');
       for J:=0 to High(Rows) do Labels.Add(Rows[J][0]);
     end;
     SendJson(aResponse,Reply.AsJSON);
@@ -18731,7 +18738,7 @@ var T:TWLTenant; UserId:string;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  BulkCardLabelsForUser(T,aRequest,aResponse,UserId,aRequest.RouteParams['boardId'],False);
+  BulkCardSelectionForUser(T,aRequest,aResponse,UserId,aRequest.RouteParams['boardId'],False,False);
 end;
 
 procedure ApiBulkCardDelete(aRequest:TRequest;aResponse:TResponse);

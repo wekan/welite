@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Add or remove a board member on selected cards. Other card memberships
+  are preserved, and a user outside the board cannot be added.
 - Add or remove a board label on selected cards from the multi-selection
   sidebar. The shared Chromium test covers mixed labels, preserving other
   labels, and refusing a batch with an invalid card.
