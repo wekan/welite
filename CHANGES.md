@@ -1306,7 +1306,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   restore recognized switches and aging thresholds from JSON or ZIP.
   Native ZIP imports apply the same field selection as native downloads,
   including checklist deadlines and completion timestamps, container
-  timestamps and parent links.
+  timestamps and parent links. Dates also covers card, list and swimlane
+  archive timestamps and list and swimlane update timestamps. Those values
+  are restored when supplied on import.
   Checklist item assignments survive import when the assignee is the
   importer or maps to an active member of the destination board.
 

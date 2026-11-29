@@ -69,6 +69,10 @@ def run(request,database,administrator,member,base):
         con.execute("UPDATE cards SET createdAt=?, modifiedAt=?, dateLastActivity=? WHERE boardId='boardtxt'",
                     ('2024-01-01T00:00:00.000Z',) * 3)
         con.execute("UPDATE cards SET dueComplete=1 WHERE id='txtchild'")
+        archive_stamp = '2026-10-14T00:00:00.000Z'
+        con.execute("UPDATE cards SET archivedAt=? WHERE id='txtoldchild'", (archive_stamp,))
+        con.execute("UPDATE lists SET updatedAt=? WHERE id='txtlist'", (archive_stamp,))
+        con.execute("UPDATE swimlanes SET updatedAt=? WHERE id='txtlane'", (archive_stamp,))
         con.execute("UPDATE boards SET settings_json=?, color='pumpkin' WHERE id='boardtxt'",
                     (json.dumps(dict(allowsDescriptionTextOnMinicard=True, allowsComments=False,
                                      cardAgingDays1=9, unknownImportSetting=True)),))
@@ -162,6 +166,13 @@ def run(request,database,administrator,member,base):
                         assert all(record[key] == stamp for key in keys)
                     else:
                         assert not set(keys).intersection(record)
+            for collection, identity, key in (
+                ('cards', 'txtoldchild', 'archivedAt'),
+                ('lists', 'txtlist', 'updatedAt'),
+                ('swimlanes', 'txtlane', 'updatedAt'),
+            ):
+                record = next(row for row in document[collection] if row['_id'] == identity)
+                assert record.get(key) == (archive_stamp if 'dates' in fields.split(',') else None)
             child = next(row for row in document['cards'] if row['_id'] == 'txtchild')
             parent = next(row for row in document['cards'] if row['_id'] == 'txtcard')
             if 'people' in fields.split(','):
@@ -297,9 +308,9 @@ def run(request,database,administrator,member,base):
         assert con.execute("SELECT count(DISTINCT sort) FROM cards WHERE boardId=?",
                            (imported_id,)).fetchone() == (3,)
         assert con.execute(
-            "SELECT title,archived,dueComplete FROM cards WHERE boardId=? AND parentId IS NOT NULL ORDER BY title",
+            "SELECT title,archived,dueComplete,archivedAt FROM cards WHERE boardId=? AND parentId IS NOT NULL ORDER BY title",
             (imported_id,)
-        ).fetchall() == [('Archived subtask', 1, 0), ('Subtask <child>', 0, 1)]
+        ).fetchall() == [('Archived subtask', 1, 0, archive_stamp), ('Subtask <child>', 0, 1, None)]
     with sqlite3.connect(database) as con:
         con.execute("UPDATE boards SET settings_json='{}' WHERE id='boardtxt'")
         con.execute("UPDATE swimlanes SET sort=(sort-20)/10 WHERE boardId='boardtxt'")

@@ -4753,8 +4753,18 @@ begin
         begin
           Rows.Objects[I].Delete('createdAt');
           Rows.Objects[I].Delete('modifiedAt');
+          if (Key='lists') or (Key='swimlanes') then
+          begin
+            Rows.Objects[I].Delete('archivedAt');
+            Rows.Objects[I].Delete('updatedAt');
+          end;
         end;
       end;
+    if NativeFormat then
+    begin
+      RemoveCardFields('dates', ['archivedAt']);
+      if Selected.IndexOf('dates') < 0 then Board.Delete('archivedAt');
+    end;
     RemoveCardFields('dates', ['modifiedAt','dateLastActivity','receivedAt','startAt','dueAt','endAt',
       'dueComplete','spentTime','isOvertime','isOverTime','recurrenceInterval']);
     RemoveCardFields('voting', ['vote']);
@@ -12951,10 +12961,11 @@ begin
         if TargetLane <> '' then SortSql := LanePosition+'+'+IntToStr(J+1)
         else if TargetBoard <> '' then
           SortSql := '(SELECT COALESCE(MAX(sort),-1)+1 FROM swimlanes WHERE boardId='+Board+')';
-        Sql:=Sql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt,modifiedAt,color,archived) VALUES('+QuotedStr(LaneId)+
+        Sql:=Sql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt,modifiedAt,color,archived,archivedAt,updatedAt) VALUES('+QuotedStr(LaneId)+
           ','+Board+','+QuotedStr(Text(Row,'title','Default'))+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
           ImportedDate(Row,'modifiedAt','NULL',True)+','+
-          ImportedColor(Row)+','+BooleanValue(Row,'archived')+'); ';
+          ImportedColor(Row)+','+BooleanValue(Row,'archived')+','+
+          ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+'); ';
       end;
       if (DefaultLane='') and (TargetBoard<>'') then
       begin
@@ -12990,11 +13001,12 @@ begin
         else ListWipSql:='1,0,0';
         Name:='';
         if SourceFormat='jira' then Name:=Text(Row,'jiraScrumCategory');
-        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category) VALUES('+
+        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category,archivedAt,updatedAt) VALUES('+
           QuotedStr(ListId)+','+Board+','+QuotedStr(LaneId)+','+
           QuotedStr(Text(Row,'title'))+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
           ImportedDate(Row,'modifiedAt','NULL',True)+','+ImportedColor(Row)+','+
-          ImportedListWidth(Row)+','+BooleanValue(Row,'archived')+','+BooleanValue(Row,'collapsed','NULL')+','+ListWipSql+','+Optional(Name)+'); ';
+          ImportedListWidth(Row)+','+BooleanValue(Row,'archived')+','+BooleanValue(Row,'collapsed','NULL')+','+ListWipSql+','+Optional(Name)+','+
+          ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+'); ';
       end;
       if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
@@ -13014,7 +13026,7 @@ begin
         SortSql := SortValue(Row,IntToStr(J));
         if TargetCard <> '' then SortSql := CardPosition+'+'+IntToStr(J+1);
         Sql:=Sql+'INSERT INTO cards(id,boardId,listId,swimlaneId,parentId,title,description,userId,sort,cardNumber,'+
-          'createdAt,modifiedAt,dateLastActivity,receivedAt,startAt,dueAt,endAt,spentTime,isOvertime,requestedBy,assignedBy,archived,color,dueComplete) VALUES('+
+          'createdAt,modifiedAt,dateLastActivity,receivedAt,startAt,dueAt,endAt,spentTime,isOvertime,requestedBy,assignedBy,archived,color,dueComplete,archivedAt) VALUES('+
           QuotedStr(CardId)+','+Board+','+
           QuotedStr(ListId)+','+QuotedStr(LaneId)+','+
           Optional(Name)+','+QuotedStr(Text(Row,'title'))+','+
@@ -13024,7 +13036,8 @@ begin
           ImportedDate(Row,'receivedAt','NULL')+','+ImportedDate(Row,'startAt','NULL')+','+
           ImportedDate(Row,'dueAt','NULL')+','+ImportedDate(Row,'endAt','NULL')+','+
           ImportedSpentTime(Row)+','+BooleanValue(Row,'isOvertime')+','+QuotedStr(Text(Row,'requestedBy'))+','+
-          QuotedStr(Text(Row,'assignedBy'))+','+BooleanValue(Row,'archived')+','+ImportedColor(Row)+','+BooleanValue(Row,'dueComplete')+'); ';
+          QuotedStr(Text(Row,'assignedBy'))+','+BooleanValue(Row,'archived')+','+ImportedColor(Row)+','+BooleanValue(Row,'dueComplete')+','+
+          ImportedDate(Row,'archivedAt','NULL',True)+'); ';
         ImportParentLinks(Row,CardId);
         ImportCardPeople(Row,CardId);
         ImportCardDecorations(Row,CardId);
