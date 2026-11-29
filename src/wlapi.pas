@@ -4764,6 +4764,7 @@ begin
       for Key in ['description','members','createdAt','modifiedAt'] do Board.Delete(Key);
       if NativeFormat then
       begin
+        Board.Delete('color');
         Board.Delete('settings_json');
         with ExactObject(BoardCardSettingsDefaultsJson) do
         try

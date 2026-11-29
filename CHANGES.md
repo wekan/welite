@@ -1300,7 +1300,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   file order for cards without a sort value. The Board field group controls
   the board description, member list and timestamps in JSON and ZIP. The
   title stays in the export so it can still be imported.
-  The Board selection also carries card display settings. New boards
+  The Board selection also carries the board color and card display settings. New boards
   restore recognized switches and aging thresholds from JSON or ZIP.
   Native ZIP imports apply the same field selection as native downloads,
   including checklist deadlines and completion timestamps, container

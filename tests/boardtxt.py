@@ -69,7 +69,7 @@ def run(request,database,administrator,member,base):
         con.execute("UPDATE cards SET createdAt=?, modifiedAt=?, dateLastActivity=? WHERE boardId='boardtxt'",
                     ('2024-01-01T00:00:00.000Z',) * 3)
         con.execute("UPDATE cards SET dueComplete=1 WHERE id='txtchild'")
-        con.execute("UPDATE boards SET settings_json=? WHERE id='boardtxt'",
+        con.execute("UPDATE boards SET settings_json=?, color='pumpkin' WHERE id='boardtxt'",
                     (json.dumps(dict(allowsDescriptionTextOnMinicard=True, allowsComments=False,
                                      cardAgingDays1=9, unknownImportSetting=True)),))
         container_dates = ('2023-01-01T00:00:00.000Z', '2023-02-01T00:00:00.000Z')
@@ -92,6 +92,7 @@ def run(request,database,administrator,member,base):
         for exported in (payload, zipped):
             assert exported['title'] == 'Board <user>'
             assert ('settings_json' in exported) == ('board-header' in fields.split(','))
+            assert exported.get('color') == ('pumpkin' if 'board-header' in fields.split(',') else None)
             for key in ('description', 'members', 'createdAt', 'modifiedAt'):
                 assert (key in exported) == ('board-header' in fields.split(','))
             for collection in ('lists', 'swimlanes', 'customFields'):
@@ -215,6 +216,8 @@ def run(request,database,administrator,member,base):
     assert status == 200, selected_result
     selected_id = json.loads(selected_result)['boardId']
     with sqlite3.connect(database) as con:
+        assert con.execute("SELECT color,settings_json FROM boards WHERE id=?",
+                           (selected_id,)).fetchone() == ('belize', '{}')
         assert con.execute(
             "SELECT COUNT(*) FROM cards WHERE boardId=? AND COALESCE(parentId,'')<>''",
             (selected_id,),
@@ -258,8 +261,8 @@ def run(request,database,administrator,member,base):
         settings, = con.execute("SELECT settings_json FROM boards WHERE id=?", (imported_id,)).fetchone()
         assert json.loads(settings) == dict(allowsDescriptionTextOnMinicard=True, allowsComments=False,
                                             cardAgingDays1=9)
-        assert con.execute("SELECT createdAt,modifiedAt,permission FROM boards WHERE id=?",
-                           (imported_id,)).fetchone() == (*container_dates, 'private')
+        assert con.execute("SELECT createdAt,modifiedAt,permission,color FROM boards WHERE id=?",
+                           (imported_id,)).fetchone() == (*container_dates, 'private', 'pumpkin')
         assert con.execute(
             "SELECT collapsed FROM lists WHERE boardId=? ORDER BY collapsed DESC", (imported_id,)
         ).fetchall() == [(1,), (0,), (None,), (None,)]
