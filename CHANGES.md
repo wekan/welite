@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Verify TickTick CSV folder, priority and recurrence mappings and omission
+  when the corresponding field groups are excluded.
 - Verify Todoist CSV start dates and deadlines, indented checklist steps,
   comments as notes, and omission of groups excluded from export.
 - Run all shared cross-board card move cases in Chromium, including the
