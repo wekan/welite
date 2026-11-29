@@ -848,6 +848,9 @@ def run(request,database,administrator,member,base):
     tga_alpha_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 2, 0, 0, 0, 0, 0, 1, 1, 32, 40)
     tga_alpha = tga_alpha_header + bytes((0, 0, 255, 96))
     tga_alpha_rle = tga_alpha_header[:2] + bytes((10,)) + tga_alpha_header[3:] + bytes((0x80, 0, 0, 255, 96))
+    tga_gray_header = struct.pack('<BBBHHBHHHHBB', 0, 0, 3, 0, 0, 0, 0, 0, 1, 1, 8, 32)
+    tga_gray = tga_gray_header + bytes((123,))
+    tga_gray_rle = tga_gray_header[:2] + bytes((11,)) + tga_gray_header[3:] + bytes((0x80, 123))
     def make_tiff(pixels, compression):
         tags = [
             (256, 4, 1), (257, 4, 1), (258, 3, 8), (259, 3, compression),
@@ -880,6 +883,9 @@ def run(request,database,administrator,member,base):
             ('image/x-tga', tga_alpha, 1),
             ('image/x-targa', tga_alpha_rle, 1),
             ('image/x-targa', tga_alpha_rle[:-1], 0),
+            ('image/x-tga', tga_gray, 1),
+            ('image/x-targa', tga_gray_rle, 1),
+            ('image/x-targa', tga_gray_rle[:-1], 0),
             ('image/x-targa', tga_rle[:-1], 0),
             ('image/x-tga', tga_rle_header + bytes((0x83, 0, 0, 255)), 0),
             ('image/x-portable-bitmap', b'P1\n1 1\n1\n', 1),
@@ -903,7 +909,7 @@ def run(request,database,administrator,member,base):
                 for image in images:
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
-                    if contents in (tga_alpha, tga_alpha_rle):
+                    if contents in (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle):
                         offset, chunks = 8, []
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
@@ -911,12 +917,16 @@ def run(request,database,administrator,member,base):
                                 chunks.append(png[offset + 8:offset + 8 + length])
                             offset += 12 + length
                         depth, color_type = png[24:26]
-                        assert color_type == 6 and depth in (8, 16)
-                        rgba = zlib.decompress(b''.join(chunks))[1:]
-                        expected_rgba = bytes((255, 0, 0, 96))
+                        assert depth in (8, 16)
+                        if contents in (tga_gray, tga_gray_rle):
+                            expected = {0: (123,), 2: (123, 123, 123),
+                                        4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
+                        else:
+                            assert color_type == 6
+                            expected = (255, 0, 0, 96)
                         if depth == 16:
-                            expected_rgba = b''.join(bytes((sample, sample)) for sample in expected_rgba)
-                        assert rgba == expected_rgba
+                            expected = tuple(sample for value in expected for sample in (value, value))
+                        assert zlib.decompress(b''.join(chunks))[1:] == bytes(expected)
     finally:
         stored.write_bytes(data)
         with sqlite3.connect(database) as con:
