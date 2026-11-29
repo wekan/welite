@@ -3792,13 +3792,16 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     if V is TJSONObject then Result:=TJSONObject(V);
   end;
 
-  function RequireReferences(const Single,Multiple,Collection,NativeTable:string):Boolean;
+  function RequireReferences(const Single,Multiple,Collection,NativeTable:string;
+    BatchRecords:TStringList=nil; RemovingBatch:Boolean=False):Boolean;
   var RefNames:TStringList; Entry:TJSONData; Id,Refs,Raw,Tbl,Col,Check:string; J:Integer;
     function Add(Value:TJSONData):Boolean;
     begin
       if (Value=nil) or (Value.JSONType=jtNull) then Exit(True);
       Result:=(Value is TJSONString) and (Value.AsString<>'') and (Pos(#0,Value.AsString)=0);
-      if Result then RefNames.Add(Value.AsString);
+      if not Result then Exit;
+      if (BatchRecords<>nil) and (BatchRecords.IndexOf(Value.AsString)>=0) then Exit(not RemovingBatch);
+      RefNames.Add(Value.AsString);
     end;
   begin
     RefNames:=TStringList.Create;
@@ -4030,7 +4033,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     finally Seen.Free; end;
   end;
 
-  procedure GuardPlanningRemoval(const ImportedEventIds:string='NULL');
+  procedure GuardPlanningRemoval(const ImportedEventIds:string='NULL'; const ImportedCardIds:string='');
   var Single,Multiple,Tbl,Raw,Col,Source,Excluded:string;
 
     procedure ExcludeReferences(const Collection,NativeTable,Path:string);
@@ -4056,7 +4059,9 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     if Kind='scrum-sprint' then begin Single:='sprintId'; Multiple:='pastSprintIds'; end
     else begin Single:='releaseId'; Multiple:='releaseIds'; end;
     Source:='cards.extra_json';
-    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM cards WHERE boardId='+Q(BoardId)+
+    Excluded:='';
+    if ImportedCardIds<>'' then Excluded:=' AND id NOT IN ('+ImportedCardIds+')';
+    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM cards WHERE boardId='+Q(BoardId)+Excluded+
       ' AND (json_extract('+Source+','+Q('$.scrum.'+Single)+')='+Q(Id)+
       ' OR EXISTS(SELECT 1 FROM json_each('+Source+','+Q('$.scrum.'+Multiple)+') WHERE value='+Q(Id)+')))';
     ExcludeReferences('swimlanes','','$.scrum.'+Single);
@@ -4069,8 +4074,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
   function ReplayImportedPlanningBatch:Boolean;
-  var Changed,Checks,Statements,Raw,LiveSql,EventIds,SprintRef,RefTable,RefCol,RefRaw:string;
-    J,K:Integer; Seen,AddedSprints:TStringList; FollowUps:TJSONData;
+  var Changed,Checks,Statements,Raw,LiveSql,EventIds,CardIds,SprintRef,RefTable,RefCol,RefRaw:string;
+    J,K:Integer; Seen,AddedSprints,AddedReleases:TStringList; FollowUps,StoredMeta:TJSONData;
   begin
     Result:=False;
     Error:='history-conflict';
@@ -4094,20 +4099,28 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     else begin HistoryTable:='_wl_change_history'; HistoryColumn:='document'; end;
     Changed:=Changed+'SELECT CASE WHEN '+PartGuard(Row)+' THEN 1 ELSE json(''Scrum History changed'') END; ';
     Statements:='';
-    EventIds:='';
+    EventIds:=''; CardIds:='';
     Seen:=TStringList.Create;
-    AddedSprints:=TStringList.Create;
+    AddedSprints:=TStringList.Create; AddedReleases:=TStringList.Create;
     try
       Seen.CaseSensitive:=True; Seen.Sorted:=True;
       AddedSprints.CaseSensitive:=True; AddedSprints.Sorted:=True;
+      AddedReleases.CaseSensitive:=True; AddedReleases.Sorted:=True;
       for J:=0 to PriorRecords.Count-1 do
       begin
         Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,J);
         After:=Metadata(NextRecords,OtherKind,OtherId,AfterNull,J);
-        if not BeforeNull or (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or
-          (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Kind+':'+Id)>=0) or
-          ((Kind<>'scrum-event') and (Str(After,'state')<>'planned')) then Exit;
+        if (After=nil) or (Kind<>OtherKind) or (Id<>OtherId) or
+          (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Kind+':'+Id)>=0) then Exit;
+        if Kind='card' then
+        begin
+          if Before=nil then Exit;
+          if CardIds<>'' then CardIds:=CardIds+',';
+          CardIds:=CardIds+Q(Id);
+        end
+        else if not BeforeNull or ((Kind<>'scrum-event') and (Str(After,'state')<>'planned')) then Exit;
         if Kind='scrum-sprint' then AddedSprints.Add(Id);
+        if Kind='scrum-release' then AddedReleases.Add(Id);
         if Kind='scrum-event' then
         begin
           if EventIds<>'' then EventIds:=EventIds+',';
@@ -4119,6 +4132,38 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       for J:=0 to NextRecords.Count-1 do
       begin
         After:=Metadata(NextRecords,Kind,Id,AfterNull,J);
+        if Kind='card' then
+        begin
+          Before:=Metadata(PriorRecords,OtherKind,OtherId,BeforeNull,J);
+          if Remove then begin Put:=Before; Expected:=After; end
+          else begin Put:=After; Expected:=Before; end;
+          Policy:=TFieldPolicy.Create(Db,UserId,BoardId,Id);
+          try Guard:=Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+          if not RequireReferences('sprintId','pastSprintIds','scrumSprints','_wl_scrum_sprints',AddedSprints,Remove) or
+            not RequireReferences('releaseId','releaseIds','scrumReleases','_wl_scrum_releases',AddedReleases,Remove) then Exit;
+          Scope:='id='+Q(Id)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
+          Rows:=Db.Query('SELECT extra_json FROM cards WHERE '+Scope+' AND '+Guard);
+          if Length(Rows)<>1 then Exit;
+          Original:=Rows[0][0];
+          Current:=ExactObject(Original);
+          try
+            StoredMeta:=Current.Find('scrum');
+            if not (StoredMeta is TJSONObject) then
+              if Expected.Count<>0 then Exit
+              else
+              begin
+                Current.Delete('scrum');
+                StoredMeta:=TJSONObject.Create;
+                Current.Add('scrum',StoredMeta);
+              end;
+            if CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Expected) then Exit;
+          finally Current.Free; end;
+          Changed:=Changed+'SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+            ' AND extra_json='+Q(Original)+') THEN 1 ELSE json(''Scrum import card changed'') END; ';
+          Statements:=Statements+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+Q(Put.AsJSON)+
+            '),''$.scrumRevision'',COALESCE(json_extract(extra_json,''$.scrumRevision''),0)+1) WHERE '+Scope+'; ';
+          Continue;
+        end;
         case Kind of
           'scrum-sprint': begin Collection:='scrumSprints'; NativeTable:='_wl_scrum_sprints'; end;
           'scrum-release': begin Collection:='scrumReleases'; NativeTable:='_wl_scrum_releases'; end;
@@ -4145,7 +4190,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Original:=Rows[0][0];
           Expected:=After; Put:=After;
           if not PreparePlanningUpdate(Mutation) then Exit;
-          GuardPlanningRemoval(EventIds);
+          GuardPlanningRemoval(EventIds,CardIds);
           Guard:=Guard+' AND EXISTS('+LiveSql+' AND json('+ColumnName+')='+Q(Original)+')';
           Statements:=Statements+'DELETE FROM '+TableName+' WHERE '+Scope+'; ';
         end
@@ -4203,7 +4248,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       begin Db.Exec('ROLLBACK;'); Exit; end;
       Error:='';
       Result:=True;
-    finally AddedSprints.Free; Seen.Free; end;
+    finally AddedReleases.Free; AddedSprints.Free; Seen.Free; end;
   end;
 
 begin
@@ -4225,7 +4270,7 @@ begin
     if (Value is TJSONObject) and (TJSONObject(Value).Find('dailyObservations')=nil) then
     begin
       Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
-      if BeforeNull then Exit(ReplayImportedPlanningBatch);
+      if BeforeNull or (Kind='card') then Exit(ReplayImportedPlanningBatch);
     end;
   end;
   SprintIndex:=0;
