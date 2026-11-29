@@ -121,7 +121,15 @@ def run(request,database,administrator,member,base):
                     "VALUES('txtitem','txtcheck','txtcard','boardtxt','Assigned step',0,'now',?)", (author,))
         con.execute("UPDATE checklists SET dueAt='2026-10-10T00:00:00.000Z', finishedAt='2026-10-12T00:00:00.000Z' WHERE id='txtcheck'")
         con.execute("UPDATE checklist_items SET dueAt='2026-10-11T00:00:00.000Z' WHERE id='txtitem'")
-    for fields in ('description', 'subtasks', 'dates,checklists', 'people,checklists', 'checklists'):
+        stamp = '2026-10-13T00:00:00.000Z'
+        con.execute("INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) "
+                    "VALUES('txtcomment','boardtxt','txtcard',?,'Export comment',?,?)", (author, stamp, stamp))
+        con.execute("INSERT INTO activities(id,activityType,boardId,cardId,createdAt,modifiedAt) "
+                    "VALUES('txtactivity','addCard','boardtxt','txtcard',?,?)", (stamp, stamp))
+        con.execute("INSERT INTO attachments(id,boardId,cardId,name,createdAt) "
+                    "VALUES('txtattachment','boardtxt','txtcard','Export attachment',?)", (stamp,))
+    for fields in ('description', 'subtasks', 'dates,checklists,comments,attachments,activities',
+                   'people,checklists', 'checklists', 'comments,attachments,activities'):
         options = urlencode(dict(token=administrator, boardIds='boardtxt', fields=fields, attachments='false'))
         status, _, json_body = request('GET', '/api/boards/boardtxt/export?' + options)
         assert status == 200, json_body
@@ -135,6 +143,17 @@ def run(request,database,administrator,member,base):
             name, = bundle.namelist()
             all_zipped = json.loads(bundle.read(name))
         for document in (json.loads(json_body), zipped, all_zipped):
+            if 'comments' in fields.split(','):
+                for collection, identity, keys in (
+                    ('comments', 'txtcomment', ('createdAt', 'modifiedAt')),
+                    ('activities', 'txtactivity', ('createdAt', 'modifiedAt')),
+                    ('attachments', 'txtattachment', ('createdAt',)),
+                ):
+                    record = next(row for row in document[collection] if row['_id'] == identity)
+                    if collection == 'attachments' or 'dates' in fields.split(','):
+                        assert all(record[key] == stamp for key in keys)
+                    else:
+                        assert not set(keys).intersection(record)
             child = next(row for row in document['cards'] if row['_id'] == 'txtchild')
             parent = next(row for row in document['cards'] if row['_id'] == 'txtcard')
             if 'people' in fields.split(','):
@@ -171,6 +190,8 @@ def run(request,database,administrator,member,base):
             else:
                 assert not {'parentId', 'parentIds'}.intersection(child)
                 assert document['subtaskItems'] == []
+    with sqlite3.connect(database) as con:
+        con.execute("DELETE FROM attachments WHERE id='txtattachment'")
     status, _, full_archive = request('GET', '/api/boards/boardtxt/exportZip?' +
                                       urlencode(dict(token=administrator)))
     assert status == 200, full_archive

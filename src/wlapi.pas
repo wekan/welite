@@ -4738,7 +4738,7 @@ begin
         end;
       end;
     if NativeFormat and (Selected.IndexOf('dates') < 0) then
-      for Key in ['lists','swimlanes','customFields','checklists','checklistItems'] do
+      for Key in ['lists','swimlanes','customFields','checklists','checklistItems','comments','activities'] do
       begin
         Rows := CheckedArray(Key);
         for I := 0 to Rows.Count - 1 do
