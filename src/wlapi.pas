@@ -18601,7 +18601,7 @@ begin
 end;
 
 function MoveViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList:string;out Error:string;const Reason:string):Integer;
-var Card,Current:TWLRows;Scope,Stamp,Sort,ActivityId,MoveReason:string;Before,After:TJSONObject;
+var Card,Current:TWLRows;Scope,Stamp,Sort,ActivityId,MoveReason,CardScope:string;Before,After:TJSONObject;
   function Snapshot(const Row:TWLRow):TJSONObject;
   begin
     Result:=TJSONObject.Create(['boardId',BoardId,'swimlaneId',Row[0],'listId',Row[1],
@@ -18632,13 +18632,17 @@ begin
   // WeKan's moveCard activity (models/cards.js), with the lists' names, and
   // its notifications.
   ActivityId:=NewId;
-  if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+  CardScope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
+    ' AND listId='+QuotedStr(Card[0][1])+' AND COALESCE(swimlaneId,'''')='+QuotedStr(Card[0][0]);
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
+    ') THEN 1 ELSE json(''Card move scope changed'') END; INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
     'SELECT '+QuotedStr(ActivityId)+',''moveCard'','+QuotedStr(UserId)+',boardId,id,'+QuotedStr(DestList)+','+QuotedStr(Scope)+','+Stamp+','+Stamp+
     ',json_object(''cardTitle'',title,''oldListId'',listId,''oldSwimlaneId'',swimlaneId,'+
     '''listName'',(SELECT title FROM lists WHERE id='+QuotedStr(DestList)+'),''oldListName'',(SELECT title FROM lists WHERE id=cards.listId),'+
-    '''swimlaneName'',(SELECT title FROM swimlanes WHERE id='+QuotedStr(Scope)+')) FROM cards WHERE id='+QuotedStr(CardId)+'; '+
+    '''swimlaneName'',(SELECT title FROM swimlanes WHERE id='+QuotedStr(Scope)+'),''moveReason'','+QuotedStr(MoveReason)+
+    ') FROM cards WHERE '+CardScope+'; '+
     'UPDATE cards SET swimlaneId='+QuotedStr(Scope)+',listId='+QuotedStr(DestList)+',sort='+Sort+',modifiedAt='+Stamp+
-    ',dateLastActivity='+Stamp+',extra_json=json_set(extra_json,''$.lastMoveReason'','+QuotedStr(MoveReason)+') WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+'; '+
+    ',dateLastActivity='+Stamp+',extra_json=json_set(extra_json,''$.lastMoveReason'','+QuotedStr(MoveReason)+') WHERE '+CardScope+'; '+
     NotificationsSql(T.Db,UserId,BoardId,DestList,CardId,'',ActivityId,'moveCard')+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not move card';Exit(500);end;
   Current:=T.Db.Query('SELECT swimlaneId,listId,json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''') FROM cards WHERE id='+

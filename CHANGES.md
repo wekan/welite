@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Include the reason in REST card move activities and guard against saving a
+  move from stale placement. Chromium verifies destination list notices.
 - Notify watchers when a card is created. The notification commits with
   the card and its creation activity. Chromium covers HTML5 and REST.
 - Notify list and board watchers when REST archives or restores a card and
