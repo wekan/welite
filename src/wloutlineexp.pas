@@ -1430,13 +1430,26 @@ begin
   end;
 end;
 
+function ExportFieldValue(Data: TJSONData; Choices: TJSONArray): string;
+var Index: Integer; Choice: TJSONObject;
+begin
+  if Data.JSONType = jtBoolean then Exit(Data.AsJSON);
+  Result := Data.AsString;
+  if (Choices = nil) or (Data.JSONType <> jtString) then Exit;
+  for Index := 0 to Choices.Count - 1 do
+  begin
+    Choice := Choices.Objects[Index];
+    if Choice.Get('_id','') = Result then Exit(Choice.Get('name',''));
+  end;
+end;
+
 function TickTickBoard(Board:TJSONObject):string;
-var Lines,ListNames,Labels,FieldNames:TStringList;
-  Cards,Items:TJSONArray; Rows:array of TJSONObject;
-  Card,Entry,Ids:TJSONObject; Values,Value:TJSONData;
-  I,J,Count,ColumnOrder:Integer;
+var Lines,ListNames,Labels:TStringList;
+  Cards,Items,Definitions,Choices:TJSONArray; Rows:array of TJSONObject;
+  Card,Entry,Ids,Definition,Settings:TJSONObject; Values,Value:TJSONData;
+  I,J,K,Count,ColumnOrder:Integer;
   Name,Id,Title,ColumnTitle,Content,Kind,Check,Tags,Tag,State,StartAt,DueAt,Completed,AllDay,
-    RepeatRule,Priority,Folder:string;
+    RepeatRule,Priority,Folder,Text:string;
 
   procedure Row(const Cells:array of string);
   var Text:string; K:Integer;
@@ -1458,13 +1471,13 @@ var Lines,ListNames,Labels,FieldNames:TStringList;
   end;
 
 begin
-  Lines:=TStringList.Create; ListNames:=TStringList.Create; Labels:=TStringList.Create; FieldNames:=TStringList.Create;
+  Lines:=TStringList.Create; ListNames:=TStringList.Create; Labels:=TStringList.Create;
   Ids:=TJSONObject.Create;
   try
-    Lines.LineBreak:=#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True; FieldNames.CaseSensitive:=True;
+    Lines.LineBreak:=#10; ListNames.CaseSensitive:=True; Labels.CaseSensitive:=True;
     IndexNames(ListNames,Board.Arrays['lists'],'title');
     IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
-    IndexNames(FieldNames,Board.Arrays['customFields'],'name');
+    Definitions:=Board.Arrays['customFields'];
     Name:=Board.Get('title',''); if Name='' then Name:='WeKan board';
     Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems'];
     SetLength(Rows,Cards.Count); Count:=0;
@@ -1520,9 +1533,19 @@ begin
       begin
         Entry:=TJSONArray(Values).Objects[J]; Value:=Entry.Find('value');
         if not (Value is TJSONString) then Continue;
-        case FieldNames.Values[Entry.Get('_id','')] of
-          'Folder':Folder:=Value.AsString;
-          'Priority':case Value.AsString of 'Low':Priority:='1'; 'Medium':Priority:='3'; 'High':Priority:='5'; end;
+        for K:=0 to Definitions.Count-1 do
+        begin
+          Definition:=Definitions.Objects[K];
+          if Definition.Get('_id','')<>Entry.Get('_id','') then Continue;
+          Settings:=Definition.Get('settings',TJSONObject(nil));
+          Choices:=nil;
+          if Settings<>nil then Choices:=Settings.Get('dropdownItems',TJSONArray(nil));
+          Text:=ExportFieldValue(Value,Choices);
+          case Definition.Get('name','') of
+            'Folder':Folder:=Text;
+            'Priority':case Text of 'Low':Priority:='1'; 'Medium':Priority:='3'; 'High':Priority:='5'; end;
+          end;
+          Break;
         end;
       end;
       RepeatRule:='';
@@ -1537,20 +1560,7 @@ begin
         Ids.Get(Id,''),Ids.Get(Card.Get('parentId',''),''),'TASK']);
     end;
     Result:=Lines.Text;
-  finally Ids.Free; FieldNames.Free; Labels.Free; ListNames.Free; Lines.Free; end;
-end;
-
-function ExportFieldValue(Data: TJSONData; Choices: TJSONArray): string;
-var Index: Integer; Choice: TJSONObject;
-begin
-  if Data.JSONType = jtBoolean then Exit(Data.AsJSON);
-  Result := Data.AsString;
-  if (Choices = nil) or (Data.JSONType <> jtString) then Exit;
-  for Index := 0 to Choices.Count - 1 do
-  begin
-    Choice := Choices.Objects[Index];
-    if Choice.Get('_id','') = Result then Exit(Choice.Get('name',''));
-  end;
+  finally Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
 function ClickUpBoard(Board:TJSONObject):string;
