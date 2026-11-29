@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Notify destination list watchers when selected cards move within a board.
+  Only cards that change list or swimlane produce an activity.
 - Include the reason in REST card move activities and guard against saving a
   move from stale placement. Chromium verifies destination list notices.
 - Notify watchers when a card is created. The notification commits with

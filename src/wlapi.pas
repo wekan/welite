@@ -375,6 +375,7 @@ function ViewFieldAllowed(Db:TWLDb;const UserId,BoardId,CardId,FieldId:string;Wr
 // swimlane of its board, with WeKan's moveCard activity and last in its new
 // place; copied - to this board or another the user may change - as POST
 // .../cards/:cardId/copy copies one, with copyCardPopup's title; archived.
+function SelectedCardMoveActivitySql(Db:TWLDb;const UserId,BoardId,CardId,ListId,LaneId:string):string;
 function MoveViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList:string;out Error:string;const Reason:string=''):Integer;
 function CopyViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Title:string;
   out NewCard,Error:string):Integer;
@@ -18598,6 +18599,19 @@ begin
       end;
   finally Previous.Free;Next.Free;end;
   Result:=200;
+end;
+
+function SelectedCardMoveActivitySql(Db:TWLDb;const UserId,BoardId,CardId,ListId,LaneId:string):string;
+var ActivityId,Stamp,DestList,DestLane:string;
+begin
+  ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
+  DestList:=QuotedStr(ListId);DestLane:=QuotedStr(LaneId);
+  Result:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+    'SELECT '+QuotedStr(ActivityId)+',''moveCard'','+QuotedStr(UserId)+',boardId,id,'+DestList+','+DestLane+','+Stamp+','+Stamp+
+    ',json_object(''cardTitle'',title,''oldListId'',listId,''oldSwimlaneId'',swimlaneId) FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND id IN (SELECT id FROM structural_root_cards)'+
+    ' AND (listId IS NOT '+DestList+' OR swimlaneId IS NOT '+DestLane+'); '+
+    NotificationsSql(Db,UserId,BoardId,ListId,CardId,'',ActivityId,'moveCard');
 end;
 
 function MoveViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList:string;out Error:string;const Reason:string):Integer;
