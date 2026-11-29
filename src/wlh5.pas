@@ -8566,7 +8566,7 @@ end;
 
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,WriteSql,Guard,RecordScope,ReadSql:string;
-  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap,HistoryBefore,HistoryAfter,SprintSkipReasons:TJSONObject;
+  FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap,HistoryBefore,HistoryAfter,SprintSkipReasons,StartSnapshots:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
   Data,Parsed:TJSONData; Rows:TWLRows; Row:TWLRow;
   Decisions:TScrumMergeDecisions; Decision:TScrumMergeDecision;
@@ -8586,9 +8586,24 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     Result:=(V is TJSONString) and TryISO8601ToDate(V.AsString,Stamp,True);
   end;
 
+  function CompatibleSnapshots(First,Second:TJSONObject):Boolean;
+  var Field:string; Left,Right:TJSONData;
+  begin
+    for Field in ['unit','estimateSource','estimateCustomFieldId','completionPolicy'] do
+    begin
+      Left:=First.Find(Field);
+      Right:=Second.Find(Field);
+      if (Left<>nil) and (Left.JSONType=jtNull) then Left:=nil;
+      if (Right<>nil) and (Right.JSONType=jtNull) then Right:=nil;
+      if (Left=nil)<>(Right=nil) then Exit(False);
+      if (Left<>nil) and (Left.AsJSON<>Right.AsJSON) then Exit(False);
+    end;
+    Result:=True;
+  end;
+
   function ValidSprintLifecycle(Sprint:TJSONObject):Boolean;
   var StartSnap,CloseSnap,StartedValue,CompletedValue,CancelledValue:TJSONData;
-    State,Reason,Field:string; Started,Completed,Cancelled,Stamp:TDateTime;
+    State,Reason:string; Started,Completed,Cancelled,Stamp:TDateTime;
 
     function ReadOptionalDate(Value:TJSONData; out Date:TDateTime):Boolean;
     begin
@@ -8596,16 +8611,6 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
       Result:=(Value=nil) or ReadTimestamp(Value,Date);
     end;
 
-    function SameField(const Key:string):Boolean;
-    var Left,Right:TJSONData;
-    begin
-      Left:=TJSONObject(StartSnap).Find(Key);
-      Right:=TJSONObject(CloseSnap).Find(Key);
-      if (Left<>nil) and (Left.JSONType=jtNull) then Left:=nil;
-      if (Right<>nil) and (Right.JSONType=jtNull) then Right:=nil;
-      Result:=((Left=nil) and (Right=nil)) or
-        ((Left<>nil) and (Right<>nil) and (Left.AsJSON=Right.AsJSON));
-    end;
 
   begin
     Result:=False;
@@ -8633,8 +8638,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
     begin
       if not (CloseSnap is TJSONObject) or not ReadTimestamp(TJSONObject(CloseSnap).Find('at'),Stamp) or
         (Abs(Stamp-Completed)>0.5/MSecsPerDay) or (Completed<Started) then Exit;
-      for Field in ['unit','estimateSource','estimateCustomFieldId','completionPolicy'] do
-        if not SameField(Field) then Exit;
+      if not CompatibleSnapshots(TJSONObject(StartSnap),TJSONObject(CloseSnap)) then Exit;
     end;
     if (StartedValue<>nil) and (CancelledValue<>nil) and (Cancelled<Started) then Exit;
     Result:=True;
@@ -9028,9 +9032,9 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
 
   function PlanObservations(Entries:TJSONArray):string;
   const Hints='{"startedAt":"date","capturedAt":"date","snapshot":{"at":"date"}}';
-  var Seen:TStringList; Entry,Snap,Doc,Remapped:TJSONObject; V:TJSONData; J,Count:Integer;
+  var Seen:TStringList; Entry,Snap,Doc,Remapped:TJSONObject; StartSnap:TJSONData; V:TJSONData; J,Count:Integer;
     StartMs,CaptureMs:Int64;
-    SprintId,Day,ObservationKey,FieldId,Id,TargetSprint,Path:string; Started,Captured,SnapshotAt:TDateTime;
+    SprintId,Day,ObservationKey,FieldId,Id,TargetSprint,Path:string; Started,Captured,SnapshotAt,SprintStart:TDateTime;
 
 
   begin
@@ -9053,6 +9057,10 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         Snap:=TJSONObject(V);
         if not ReadTimestamp(Snap.Find('at'),SnapshotAt) or (Started>Captured) or
           (Abs(SnapshotAt-Captured)>0.5/MSecsPerDay) or (Day<>FormatDateTime('yyyy-mm-dd',Captured)) then Exit;
+        StartSnap:=StartSnapshots.Find(SprintId);
+        if (StartSnap is TJSONObject) and ReadTimestamp(TJSONObject(StartSnap).Find('at'),SprintStart) and
+          (Abs(SprintStart-Started)<=0.5/MSecsPerDay) and
+          not CompatibleSnapshots(TJSONObject(StartSnap),Snap) then Exit('Incompatible daily snapshot settings');
         ObservationKey:=SprintId+#0+DateToISO8601(Started,True)+#0+Day;
         if Seen.IndexOf(ObservationKey)>=0 then Exit('Duplicate daily observation');
         Seen.Add(ObservationKey);
@@ -9389,7 +9397,7 @@ begin
   Ids:=TStringList.Create;
   SprintMap:=TJSONObject.Create; ReleaseMap:=TJSONObject.Create; SprintStates:=TJSONObject.Create;
   SprintActions:=TJSONObject.Create; ReleaseActions:=TJSONObject.Create; CardMap:=TJSONObject.Create; NewSprints:=TJSONArray.Create;
-  SprintSkipReasons:=TJSONObject.Create;
+  SprintSkipReasons:=TJSONObject.Create; StartSnapshots:=TJSONObject.Create;
   HistoryBefore:=TJSONObject.Create(['records',TJSONArray.Create]);
   HistoryAfter:=TJSONObject.Create(['records',TJSONArray.Create]);
   try
@@ -9504,7 +9512,12 @@ begin
               Decisions[I]:=Decision;
               SprintSkipReasons.Add(Key,SkipReason);
             end;
-            if Kind='sprints' then SprintActions.Add(Key,Ord(Decision.Action))
+            if Kind='sprints' then
+            begin
+              SprintActions.Add(Key,Ord(Decision.Action));
+              Parsed:=Incoming.Objects[I].Find('startSnapshot');
+              if Parsed is TJSONObject then StartSnapshots.Add(Key,Parsed.Clone);
+            end
             else ReleaseActions.Add(Key,Ord(Decision.Action));
             if Decision.Action=smaSkip then AddLoss(Kind+'.'+Key,Key,SkipReason);
             if Decision.Action=smaSkip then Continue;
@@ -9572,7 +9585,7 @@ begin
     Summary.Add('canApply',True);
     Answer:='{"result":'+Summary.AsJSON+'}';
     Result:=200;
-  finally SprintSkipReasons.Free; ListGuards.Free; HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
+  finally StartSnapshots.Free; SprintSkipReasons.Free; ListGuards.Free; HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
