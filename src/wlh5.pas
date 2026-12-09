@@ -2028,7 +2028,7 @@ end;
 
 // cardCustomFieldsPopup: every field of the board the user may see, ticked
 // when it is on this card; a click puts it on or takes it off.
-function CustomFieldsPopup(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, CardId: string): string;
+function CustomFieldsPopup(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, CardId, BoardTitle: string): string;
 var R, Boards: TWLRows; i: Integer; Board: TWLRow; BoardAdmin, CanEdit: Boolean; Edits, Popup: string;
 
   function FieldFlag(const FieldName, Key, Caption, Value: string): string;
@@ -2076,7 +2076,16 @@ begin
         FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
         FieldFlag('showLabelOnMiniCard', 'showLabel-field-on-card', 'Show field label on minicard', R[i][6]) +
         '<p class="warning" role="alert" hidden></p><button class="primary wide" type="submit">' +
-        E(Words.Text('save', 'Save')) + '</button></form></template>';
+        E(Words.Text('save', 'Save')) + '</button>' +
+        '<button type="button" class="negate wide js-confirm-delete-custom-field" data-edit-popup="' + Popup +
+        '" data-delete-popup="delete-custom-field-' + IntToStr(i) + '">' + E(Words.Text('delete', 'Delete')) +
+        '</button></form></template>' +
+        '<template class="js-pop-over-template" data-pop="delete-custom-field-' + IntToStr(i) + '" data-title="' +
+        HtmlAttr(Words.Text('delete', 'Delete')) + '"><form class="js-delete-custom-field" method="post" action="/b/' +
+        HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' +
+        HtmlAttr(HTTPEncode(R[i][0])) + '/delete"><p>' + E(R[i][1]) + ' — ' + E(BoardTitle) + '</p>' +
+        '<p class="warning" role="alert" hidden></p><button class="negate full" type="submit">' +
+        E(Words.Text('delete', 'Delete')) + '</button></form></template>';
     end;
     Result := Result + '</li>';
   end;
@@ -6704,7 +6713,7 @@ begin
       '<div class="card-details-section js-card-section is-hidden" data-section="activities"><div class="activities js-card-activities">' +
       ActivityRows(Db, Words, BoardId, CardId, 100, PlainLinks, PlainSource) + '</div></div></div>';
     if Writable then Details := Details + ChecklistPopups(Db, Words, S.UserId, BoardId, CardId, Card[0][8], Card[0][9], CanExport) + ChecklistAssigneePopup(Db, Words, BoardId) + MembersPopup(Db, Words, BoardId, CardId) +
-      LabelsPopups(Db, Words, BoardId, CardId, CanCreateLabel) + CustomFieldsPopup(Db, Words, S, BoardId, CardId);
+      LabelsPopups(Db, Words, BoardId, CardId, CanCreateLabel) + CustomFieldsPopup(Db, Words, S, BoardId, CardId, BoardTitle);
     Details := Details + AttachmentsPopups(Words, BoardId, CardId, Writable);
     if Writable then
       Details := Details + CardMenuPopups(Db, Words, S, BoardId, B[0][2], CardId, Card[0][0], Card[0][8], Card[0][9], CanExport) +
@@ -13604,6 +13613,7 @@ begin
   else if (n = 7) and (P[4] = 'attachments') and (P[6] = 'cover') then Action := 'attachment-cover'
   else if (n = 7) and (P[4] = 'attachments') and (P[6] = 'background') then Action := 'attachment-background'
   else if (n = 7) and (P[4] = 'custom-fields') and (P[6] = 'toggle') then Action := 'toggle-field'
+  else if (n = 7) and (P[4] = 'custom-fields') and (P[6] = 'delete') then Action := 'delete-field-definition'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'items') then Action := 'add-item'
   else if (n = 7) and (P[4] = 'checklists') and ((P[6] = 'move-to') or (P[6] = 'copy-to')) then Action := 'transfer-checklist'
   else if (n = 7) and (P[4] = 'checklists') and (P[6] = 'visibility') then Action := 'checklist-visibility'
@@ -13624,6 +13634,16 @@ begin
   if not (ResolveTenant(Request, T) and TenantOpen(T)) then Exit;
   if not Html5User(T.Db, Request, S) then Exit;
   Result := True;
+  if Action = 'delete-field-definition' then
+  begin
+    Code := DeleteCustomFieldDefinition(T, S.UserId, BoardId, P[5], CardId, Error);
+    if Code = 200 then AnnounceToAll;
+    Response.Code := Code;
+    Response.ContentType := 'text/plain; charset=utf-8';
+    Response.Content := Error;
+    SendResponse(Response);
+    Exit;
+  end;
   if Action = 'add-list' then
     Code := CreateViewList(T, S.UserId, BoardId, Request.ContentFields.Values['swimlaneId'], '', Title, NewId, Error)
   else if Action = 'add-card' then

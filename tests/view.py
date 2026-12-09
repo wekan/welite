@@ -23,6 +23,7 @@ import tempfile
 import time
 import zlib
 import zipfile
+from contextlib import closing
 from pathlib import Path
 from urllib.parse import unquote, urlencode
 
@@ -1450,6 +1451,62 @@ def http_checks(server, tmp, backend):
         # The layout, the user's own (toggleCustomFieldsGrid).
         assert request('POST', '/_methods/toggleCustomFieldsGrid', [], cookie=owner, as_json=True)[0] == 200
         assert request('POST', '/_methods/toggleCustomFieldsGrid', [], as_json=True)[0] == 401
+
+        # Delete a field from the picker without removing its values from a second board.
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Shared Budget', 'type': 'currency', 'card': card_id}, cookie=owner)[0] == 200
+        picker_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        confirmation = re.search(rb'action="([^"]+/custom-fields/([^/"]+)/delete)"><p>Shared Budget', picker_page)
+        assert confirmation and b'js-confirm-delete-custom-field' in picker_page
+        delete_path, shared_id = (part.decode() for part in confirmation.groups())
+        assert b'js-confirm-delete-custom-field' not in request('GET', '%s/%s' % (route, card_id), cookie=commenter)[2]
+        assert request('POST', delete_path, {}, cookie=commenter)[0] == 403
+        assert request('POST', delete_path.replace('/cards/' + card_id, '/cards/missing'), {}, cookie=owner)[0] == 404
+        other_board = json.loads(request('POST', '/api/boards', {'title': 'Shared field board', 'owner': login['id']},
+                                         headers=auth, as_json=True)[2])
+        other_id, other_lane = other_board['_id'], other_board['defaultSwimlaneId']
+        other_list = json.loads(request('POST', '/api/boards/%s/lists' % other_id, {'title': 'Other list'},
+                                        headers=auth, as_json=True)[2])['_id']
+        other_card = json.loads(request('POST', '/api/boards/%s/lists/%s/cards' % (other_id, other_list),
+                                        {'title': 'Other card', 'authorId': login['id'], 'swimlaneId': other_lane},
+                                        headers=auth, as_json=True)[2])['_id']
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with closing(sqlite3.connect(db_path)) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='custom_fields'").fetchone():
+                    break
+        else:
+            raise AssertionError('Board database unavailable')
+        with sqlite3.connect(db_path) as con:
+            con.execute('INSERT INTO custom_field_boards (customFieldId,boardId) VALUES (?,?)', (shared_id, other_id))
+        for board_, card_, value_ in [(board_id, card_id, '4.20'), (other_id, other_card, '7.50')]:
+            path = '/b/%s/cards/%s/custom-fields/%s' % (board_, card_, shared_id)
+            assert request('POST', path + '/toggle', {}, cookie=owner)[0] == 200
+            assert request('POST', path, {'value': value_}, cookie=owner)[0] == 200
+        with sqlite3.connect(db_path) as con:
+            con.execute('UPDATE board_members SET isAdmin=0 WHERE boardId=? AND userId=?', (other_id, login['id']))
+        assert request('POST', delete_path, {}, cookie=owner)[0] == 403
+        assert delete_path.encode() not in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        with sqlite3.connect(db_path) as con:
+            con.execute('UPDATE board_members SET isAdmin=1 WHERE boardId=? AND userId=?', (other_id, login['id']))
+        assert request('POST', delete_path, {}, cookie=owner)[0] == 200
+        assert request('POST', delete_path, {}, cookie=owner)[0] == 404
+        with sqlite3.connect(db_path) as con:
+            assert con.execute('SELECT boardId FROM custom_field_boards WHERE customFieldId=?', (shared_id,)).fetchall() == [(other_id,)]
+            assert con.execute('SELECT cardId,CAST(value AS REAL) FROM card_custom_field_values WHERE customFieldId=?',
+                               (shared_id,)).fetchall() == [(other_card, 7.5)]
+        other_path = '/b/%s/cards/%s/custom-fields/%s/delete' % (other_id, other_card, shared_id)
+        assert request('POST', other_path, {}, cookie=owner)[0] == 200
+        with sqlite3.connect(db_path) as con:
+            assert con.execute('SELECT 1 FROM custom_fields WHERE id=?', (shared_id,)).fetchone() is None
+            assert con.execute('SELECT 1 FROM card_custom_field_values WHERE customFieldId=?', (shared_id,)).fetchone() is None
+
+        rest_fields = '/api/boards/%s/custom-fields' % board_id
+        status, _, reply, _ = request('POST', rest_fields, {'name': 'REST delete check', 'type': 'text'},
+                                      headers=auth, as_json=True)
+        assert status == 200
+        rest_id = json.loads(reply)['_id']
+        status, _, reply, _ = request('DELETE', rest_fields + '/' + rest_id, headers=auth)
+        assert status == 200 and json.loads(reply) == {'_id': rest_id}
 
         # Attachments (_cardsec_attachments.pug): a file uploaded onto the card,
         # served by WeKan's file route - a raster image inline, anything else

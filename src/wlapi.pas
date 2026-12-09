@@ -200,6 +200,7 @@ procedure ApiCreateLabel(aRequest: TRequest; aResponse: TResponse);    // PUT bo
 procedure ApiCustomFields(aRequest: TRequest; aResponse: TResponse);   // GET list / POST create
 procedure ApiCustomField(aRequest: TRequest; aResponse: TResponse);    // GET one
 procedure ApiUpdateCustomField(aRequest:TRequest;aResponse:TResponse);
+function DeleteCustomFieldDefinition(const T:TWLTenant;const UserId,BoardId,FieldId,CardId:string;out Error:string):Integer;
 procedure ApiDeleteCustomField(aRequest:TRequest;aResponse:TResponse);
 procedure ApiAppendDropdownItems(aRequest:TRequest;aResponse:TResponse);
 procedure ApiDropdownItem(aRequest:TRequest;aResponse:TResponse);
@@ -15019,33 +15020,52 @@ begin
   finally Scope.Free;Settings.Free;Doc.Free;end;
 end;
 
-procedure ApiDeleteCustomField(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;UserId,BoardId,FieldId,DefinitionRows,ValuesRows,ActivityRows,ActivitySource,Bindings,Permission,Sql,BoardIds,AfterDelete,ActivityId,Stamp:string;
-  Scope:TSelectionScope;Rows:TWLRows;Reply:TJSONObject;i:Integer;
+function DeleteCustomFieldDefinition(const T:TWLTenant;const UserId,BoardId,FieldId,CardId:string;out Error:string):Integer;
+var DefinitionRows,ValuesRows,ActivityRows,ActivitySource,Bindings,Permission,Sql,BoardIds,AfterDelete,ActivityId,Stamp,Binding,RemoveDefinition,Removed:string;
+  Scope:TSelectionScope;Rows:TWLRows;i:Integer;Shared:Boolean;
   function Q(const Value:string):string;
   begin Result:=QuotedStr(Value);end;
   function Guard(const Condition:string):string;
   begin Result:='SELECT CASE WHEN '+Condition+' THEN 1 ELSE json(''Custom field deletion guard failed'') END; ';end;
 begin
-  if not ApiTenant(aRequest,aResponse,T) then Exit;
-  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
-  if not ApiBoardGuard(T,aRequest,aResponse,UserId,CustomFieldNotFound) then Exit;
-  BoardId:=aRequest.RouteParams['boardId'];FieldId:=aRequest.RouteParams['customField'];
+  Error:='Could not delete custom field';
   Scope:=nil;
   try
     try
       Scope:=TSelectionScope.Create(T.Db);
       DefinitionRows:=' FROM custom_fields WHERE id='+Q(FieldId);
+      Binding:=' FROM custom_field_boards WHERE customFieldId='+Q(FieldId)+' AND boardId='+Q(BoardId);
       Rows:=T.Db.Query('SELECT count(*)'+DefinitionRows+' AND '+Scope.StringField('custom_fields','id')+
         ' AND EXISTS(SELECT 1 FROM custom_field_boards WHERE customFieldId='+Q(FieldId)+
         ' AND boardId='+Q(BoardId)+' AND '+Scope.StringField('custom_field_boards','boardId')+');');
       if (Length(Rows)<>1) or (Length(Rows[0])<>1) then
-      begin SendError(aResponse,500,'Could not validate custom field');Exit;end;
-      if Rows[0][0]='0' then begin SendJson(aResponse,CustomFieldNotFound,404);Exit;end;
+        Exit(500);
+      if Rows[0][0]='0' then begin Error:='Custom field not found';Exit(404);end;
       DefinitionWriteScope(T.Db,UserId,FieldId,BoardId,BoardIds,Permission,AfterDelete);
+      // The card picker removes the current board's link. The REST route
+      // deletes the definition and its values on every linked board.
+      Shared:=False;
+      if CardId<>'' then
+      begin
+        if Length(T.Db.Query('SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+';'))=0 then
+        begin Error:='Card not found';Exit(404);end;
+        Permission:=Permission+' AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+')'+
+          ' AND NOT EXISTS(SELECT 1 FROM custom_field_boards b WHERE b.customFieldId='+Q(FieldId)+
+          ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.boardId AND m.userId='+Q(UserId)+
+          ' AND m.isActive=1 AND m.isAdmin=1))';
+        Shared:=BoardIds<>'('+Q(BoardId)+')';
+        BoardIds:='('+Q(BoardId)+')';
+      end;
+      RemoveDefinition:='DELETE'+DefinitionRows+'; ';
+      Removed:='NOT EXISTS(SELECT 1'+DefinitionRows+') AND '+AfterDelete;
+      if Shared then
+      begin
+        RemoveDefinition:='DELETE'+Binding+'; ';
+        Removed:='NOT EXISTS(SELECT 1'+Binding+') AND EXISTS(SELECT 1'+DefinitionRows+')';
+      end;
       Rows:=T.Db.Query('SELECT '+Permission+';');
       if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
-      begin SendError(aResponse,403,'Custom field deletion forbidden');Exit;end;
+      begin Error:='Custom field deletion forbidden';Exit(403);end;
       ValuesRows:=' FROM card_custom_field_values WHERE customFieldId='+Q(FieldId)+
         ' AND EXISTS(SELECT 1 FROM cards WHERE id=card_custom_field_values.cardId AND boardId IN '+BoardIds+
         ' AND '+Scope.StringField('cards','boardId')+') AND '+Scope.StringField('card_custom_field_values','customFieldId');
@@ -15071,15 +15091,32 @@ begin
         'INSERT INTO activities(id,activityType,userId,boardId,createdAt,modifiedAt,data_json) SELECT '+
         Q(ActivityId)+',''deleteCustomField'','+Q(UserId)+','+Q(BoardId)+','+Stamp+','+Stamp+
         ',json_object(''customFieldId'',id,''customFieldName'',name)'+DefinitionRows+'; '+
-        'DELETE'+DefinitionRows+'; '+Bindings+Guard('NOT EXISTS(SELECT 1'+DefinitionRows+
-        ') AND NOT EXISTS(SELECT 1'+ValuesRows+') AND NOT EXISTS(SELECT 1'+ActivityRows+' AND id<>'+Q(ActivityId)+') AND '+AfterDelete)+
+        RemoveDefinition+Bindings+Guard(Removed+' AND NOT EXISTS(SELECT 1'+ValuesRows+
+        ') AND NOT EXISTS(SELECT 1'+ActivityRows+' AND id<>'+Q(ActivityId)+')')+
         NotificationsSql(T.Db,UserId,BoardId,'','','',ActivityId,'deleteCustomField')+'COMMIT;';
       if not T.Db.Exec(Sql) then
-      begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not delete custom field');Exit;end;
-      Reply:=TJSONObject.Create(['_id',FieldId]);
-      try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
-    except SendError(aResponse,500,'Could not delete custom field');end;
+      begin T.Db.Exec('ROLLBACK;');Exit(500);end;
+      Error:='';
+      Result:=200;
+    except Result:=500;end;
   finally Scope.Free;end;
+end;
+
+procedure ApiDeleteCustomField(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant;UserId,FieldId,Error:string;Code:Integer;Reply:TJSONObject;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId,CustomFieldNotFound) then Exit;
+  FieldId:=aRequest.RouteParams['customField'];
+  Code:=DeleteCustomFieldDefinition(T,UserId,aRequest.RouteParams['boardId'],FieldId,'',Error);
+  if Code=404 then SendJson(aResponse,CustomFieldNotFound,404)
+  else if Code<>200 then SendError(aResponse,Code,Error)
+  else
+  begin
+    Reply:=TJSONObject.Create(['_id',FieldId]);
+    try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
+  end;
 end;
 
 const DropdownNotFound = '{"error":"Dropdown item not found"}';

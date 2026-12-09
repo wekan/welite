@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Delete a custom field from the card picker after confirming the field and
+  board. Shared fields and their values stay on the other boards that use them.
 - Edit a custom field's name and four card display settings from the card's
   Custom Fields picker. Editing is available to admins of every board that
   shares the field, and preserves existing card values.
