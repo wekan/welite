@@ -327,6 +327,8 @@ function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:strin
 // the checks and writes of the REST API's checklist routes: board write
 // access, the card - and the checklist and the item - on that board, a title
 // that is text. Each returns the HTTP status (200 when done) and sends nothing.
+function EditViewChecklistText(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId,
+  Text, Token: string; ReadOnly: Boolean; out Output: TJSONObject): Integer;
 function CreateViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out ChecklistId,Error:string):Integer;
 function AddViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,Title:string;out ItemId,Error:string):Integer;
 function ToggleViewChecklistItem(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,ItemId:string;out Error:string):Integer;
@@ -552,7 +554,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 // A list soft-deleted with its cards in one batch (lists.softRemove).
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string):Integer;
 implementation
-uses wlstore,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt;
+uses wlstore,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -16588,6 +16590,174 @@ begin
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,ChecklistId,ItemId,'','') then
   begin Error:='Resource does not belong to this board or parent';Exit(404);end;
   Result:=200;
+end;
+
+function EditViewChecklistText(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId,
+  Text, Token: string; ReadOnly: Boolean; out Output: TJSONObject): Integer;
+var Scope, ItemQuery, CardQuery, Revision, Guard, MutationSql, Stamp, Id, Sort: string;
+    CardRows, Raw: TWLRows;
+    Docs, BeforeItems, AfterItems, Removed: TJSONArray;
+    Existing: TChecklistEditItems;
+    Plan: TChecklistEditPlan;
+    Lines: TChecklistEditLines;
+    ById: TStringList;
+    Doc, OldDoc, NextDoc, Before, After, Preview: TJSONObject;
+    i, OldIndex, Kept, Added: Integer;
+    SameOrder, Unchanged: Boolean;
+
+  procedure AddHistory(const ItemId, Title: string; Lifecycle: Boolean; Previous, Next: TJSONData);
+  begin
+    BeforeItems.Add(TJSONObject.Create(['id', ItemId, 'title', Title, 'lifecycle', Lifecycle, 'value', Previous]));
+    AfterItems.Add(TJSONObject.Create(['id', ItemId, 'title', Title, 'lifecycle', Lifecycle, 'value', Next]));
+  end;
+
+  function ExistingDocument(const ItemId: string): TJSONObject;
+  begin
+    Result := Docs.Objects[PtrInt(Pointer(ById.Objects[ById.IndexOf(ItemId)]))];
+  end;
+
+  function ItemSelect(const ItemId: string): string;
+  begin
+    Result := Scope + ' AND id=' + QuotedStr(ItemId);
+  end;
+
+begin
+  Output := nil;
+  if (Length(Text) > ChecklistTextMaxLength * 4) or (Length(UTF8Decode(Text)) > ChecklistTextMaxLength) or
+    (Pos(#0, Text) > 0) then Exit(400);
+  if Token <> '' then
+  begin
+    if Length(Token) <> 64 then Exit(409);
+    for i := 1 to Length(Token) do
+      if not (Token[i] in ['0'..'9','a'..'f']) then Exit(409);
+  end;
+  Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, '', Guard);
+  if Result <> 200 then Exit;
+  CardQuery := 'SELECT c.listId,c.swimlaneId,l.title FROM cards c JOIN checklists l ON l.cardId=c.id ' +
+    'WHERE c.boardId=' + QuotedStr(BoardId) + ' AND c.id=' + QuotedStr(CardId) + ' AND c.archived=0 AND c.deletedAt IS NULL ' +
+    'AND l.id=' + QuotedStr(ChecklistId);
+  CardRows := T.Db.Query(CardQuery + ';');
+  if Length(CardRows) <> 1 then Exit(404);
+  Scope := 'cardId=' + QuotedStr(CardId) + ' AND checklistId=' + QuotedStr(ChecklistId);
+  ItemQuery := 'SELECT json_group_array(json_object(''$id'',id,''title'',title,''sort'',sort,''isFinished'',isFinished,' +
+    '''boardId'',boardId,''createdAt'',createdAt,''dueAt'',dueAt,''assigneeId'',assigneeId,''modifiedAt'',modifiedAt)) ' +
+    'FROM (SELECT * FROM checklist_items WHERE ' + Scope + ' ORDER BY sort,id)';
+  Raw := T.Db.Query(ItemQuery + ';');
+  if Length(Raw) <> 1 then Exit(500);
+  Docs := TJSONArray(GetJSON(Raw[0][0]));
+  ById := TStringList.Create;
+  Before := TJSONObject.Create(['field', ChecklistTextHistoryField]);
+  After := TJSONObject.Create(['field', ChecklistTextHistoryField]);
+  try
+    BeforeItems := TJSONArray.Create;
+    AfterItems := TJSONArray.Create;
+    Before.Add('value', BeforeItems);
+    After.Add('value', AfterItems);
+    SetLength(Existing, Docs.Count);
+    ById.CaseSensitive := True;
+    for i := 0 to Docs.Count - 1 do
+    begin
+      Doc := Docs.Objects[i];
+      Existing[i].Id := Doc.Get('$id', '');
+      Existing[i].Line.Title := Doc.Get('title', '');
+      Existing[i].Line.Finished := Doc.Get('isFinished', 0) = 1;
+      ById.AddObject(Existing[i].Id, TObject(Pointer(PtrInt(i))));
+    end;
+    ById.Sort;
+    ById.Sorted := True;
+    if ReadOnly then
+    begin
+      Output := TJSONObject.Create(['title', CardRows[0][2], 'text', FormatChecklistEditText(Existing)]);
+      Exit(200);
+    end;
+    Revision := Sha256Hex(UserId + #0 + BoardId + #0 + CardId + #0 + ChecklistId + #0 +
+      CardRows[0][0] + #0 + CardRows[0][1] + #0 + Text + #0 + Raw[0][0]);
+    Unchanged := Text = FormatChecklistEditText(Existing);
+    Lines := ParseChecklistEditText(Text);
+    Plan := PlanChecklistEditText(Existing, Lines);
+    if Token <> Revision then
+    begin
+      Kept := 0;
+      Added := 0;
+      Removed := TJSONArray.Create;
+      if Unchanged then Kept := Length(Existing)
+      else
+      begin
+        for i := 0 to High(Plan.Items) do
+          if Plan.Items[i].Id = '' then Inc(Added) else Inc(Kept);
+        for i := 0 to High(Plan.Removed) do
+        begin
+          Doc := ExistingDocument(Plan.Removed[i].Id);
+          Removed.Add(TJSONObject.Create(['title', Plan.Removed[i].Line.Title,
+            'hasDue', Doc.Get('dueAt', '') <> '', 'hasAssignee', Doc.Get('assigneeId', '') <> '', 'hasLinkedCard', False]));
+        end;
+      end;
+      Preview := TJSONObject.Create(['token', Revision, 'kept', Kept, 'added', Added, 'removed', Removed]);
+      Output := TJSONObject.Create(['preview', Preview]);
+      Exit(200);
+    end;
+    if not Unchanged then
+    begin
+      SameOrder := (Length(Plan.Items) = Length(Existing)) and (Length(Plan.Removed) = 0);
+      if SameOrder then
+        for i := 0 to High(Existing) do
+          if Plan.Items[i].Id <> Existing[i].Id then begin SameOrder := False; Break; end;
+      Stamp := NowIso;
+      MutationSql := '';
+      for i := 0 to High(Plan.Items) do
+      begin
+        Id := Plan.Items[i].Id;
+        if Id = '' then
+        begin
+          Id := NewId;
+          Doc := TJSONObject.Create(['_id', Id, 'title', Plan.Items[i].Line.Title, 'sort', i,
+            'isFinished', Plan.Items[i].Line.Finished, 'createdAt', Stamp,
+            'boardId', BoardId, 'cardId', CardId, 'checklistId', ChecklistId]);
+          AddHistory(Id, Plan.Items[i].Line.Title, True, TJSONNull.Create, Doc);
+          MutationSql := MutationSql + 'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,createdAt,modifiedAt) VALUES(' +
+            QuotedStr(Id) + ',' + QuotedStr(ChecklistId) + ',' + QuotedStr(CardId) + ',' + QuotedStr(BoardId) + ',' +
+            QuotedStr(Plan.Items[i].Line.Title) + ',' + IntToStr(i) + ',' + IntToStr(Ord(Plan.Items[i].Line.Finished)) +
+            ',' + QuotedStr(Stamp) + ',' + QuotedStr(Stamp) + ');' + LineEnding;
+          Continue;
+        end;
+        OldIndex := PtrInt(Pointer(ById.Objects[ById.IndexOf(Id)]));
+        Doc := Docs.Objects[OldIndex];
+        if (SameOrder or (Doc.Floats['sort'] = i)) and (Existing[OldIndex].Line.Finished = Plan.Items[i].Line.Finished) then Continue;
+        Sort := Doc.Find('sort').AsJSON;
+        OldDoc := TJSONObject.Create(['sort', Doc.Find('sort').Clone, 'isFinished', Existing[OldIndex].Line.Finished]);
+        if not SameOrder then Sort := IntToStr(i);
+        NextDoc := TJSONObject.Create(['sort', GetJSON(Sort), 'isFinished', Plan.Items[i].Line.Finished]);
+        AddHistory(Id, Plan.Items[i].Line.Title, False, OldDoc, NextDoc);
+        MutationSql := MutationSql + 'UPDATE checklist_items SET sort=' + Sort + ',isFinished=' +
+          IntToStr(Ord(Plan.Items[i].Line.Finished)) + ',modifiedAt=' + QuotedStr(Stamp) + ' WHERE ' + ItemSelect(Id) + ';' + LineEnding;
+      end;
+      for i := 0 to High(Plan.Removed) do
+      begin
+        Id := Plan.Removed[i].Id;
+        Doc := TJSONObject(ExistingDocument(Id).Clone);
+        Doc.Delete('$id');
+        Doc.Delete('modifiedAt');
+        Doc.Delete('isFinished');
+        Doc.Add('_id', Id);
+        Doc.Add('checklistId', ChecklistId);
+        Doc.Add('cardId', CardId);
+        Doc.Add('isFinished', ExistingDocument(Id).Get('isFinished', 0) = 1);
+        AddHistory(Id, Plan.Removed[i].Line.Title, True, Doc, TJSONNull.Create);
+        MutationSql := MutationSql + 'DELETE FROM checklist_items WHERE ' + ItemSelect(Id) + ';' + LineEnding;
+      end;
+      Guard := '(' + ItemQuery + ')=' + QuotedStr(Raw[0][0]) + ' AND EXISTS(' + CardQuery +
+        ' AND c.listId IS ' + QuotedStr(CardRows[0][0]) + ' AND c.swimlaneId IS ' + QuotedStr(CardRows[0][1]) + ')';
+      if (BeforeItems.Count <> 0) and not RecordHistoryRow(T.Db, UserId, BoardId, 'checklist', ChecklistId,
+        'checklists', 'edited', Before, After, '', '', CardId, Guard, MutationSql, CardRows[0][0], CardRows[0][1]) then Exit(409);
+    end;
+    Output := TJSONObject.Create(['applied', True]);
+    Result := 200;
+  finally
+    After.Free;
+    Before.Free;
+    ById.Free;
+    Docs.Free;
+  end;
 end;
 
 function TransferViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId,DestinationBoard,DestinationCard:string;CopyList:Boolean;out Error:string):Integer;

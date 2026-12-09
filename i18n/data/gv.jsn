@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Reagh myr teks",
+  "editChecklistItemsAsTextPopup-title": "Reagh reddyn y rolley-jeeaghyn myr teks",
+  "interrupted-import-keep": "Freill",
+  "legal-acceptance-changed": "Ta'n duillag shoh er chaghlaa 'sy traa cheddin. Lhaih yn lhieggan noa.",
   "forecast-done": "50 % roish __p50__, 85 % roish __p85__",
   "at-risk-reason-overdue": "lurg y traa",
   "at-risk-reason-due-soon": "cooie taghyn daa laa as ny sloo na lieh jeh'n rolley jeant",

@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Rætta sum tekst",
+  "editChecklistItemsAsTextPopup-title": "Rætta sjekklistuliðir sum tekst",
+  "interrupted-import-keep": "Varðveit",
+  "legal-acceptance-changed": "Henda síðan er broytt í millumtíðini. Vinarliga les nýggju útgávuna.",
   "forecast-done": "50 % í seinasta lagi __p50__, 85 % í seinasta lagi __p85__",
   "at-risk-reason-overdue": "farið um freist",
   "at-risk-reason-due-soon": "freist innan tveir dagar og minni enn helvtin av kanningarlistanum gjørdur",

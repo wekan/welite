@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Rediģēt kā tekstu",
+  "editChecklistItemsAsTextPopup-title": "Rediģēt kontrolsaraksta vienumus kā tekstu",
+  "interrupted-import-keep": "Paturēt",
+  "legal-acceptance-changed": "Šī lapa pa to laiku ir mainījusies. Lūdzu, izlasiet jauno versiju.",
   "forecast-done": "50 % līdz __p50__, 85 % līdz __p85__",
   "at-risk-reason-overdue": "nokavēta",
   "at-risk-reason-due-soon": "termiņš divu dienu laikā un izdarīts mazāk nekā puse kontrolsaraksta",

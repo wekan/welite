@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Текст пек тӳрлетмелле",
+  "editChecklistItemsAsTextPopup-title": "Тӗрӗслев списокӗн элеменчӗсене текст пек тӳрлетмелле",
+  "interrupted-import-keep": "Хӑварас",
+  "legal-acceptance-changed": "Ку страница ҫак хушӑра улшӑннӑ. Ҫӗнӗ версие вулӑр.",
   "forecast-done": "__p50__ таран 50 %, __p85__ таран 85 %",
   "at-risk-reason-overdue": "вӑхӑтран иртнӗ",
   "at-risk-reason-due-soon": "икӗ кун хушшинче вӗҫленмелле, тӗрӗслев списокӗн ҫурринчен сахалтарах тунӑ",

@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Allattaaserlugu aaqqissuiuk",
+  "editChecklistItemsAsTextPopup-title": "Nalunaarsuiffiup imai allattaaserlugit aaqqissuiuk",
+  "interrupted-import-keep": "Toqqoruk",
+  "legal-acceptance-changed": "Quppersagaq una allanngortinneqarpoq. Siunissaq nutaaq atuaruk.",
   "forecast-done": "50 % __p50__ siornagu, 85 % __p85__ siornagu",
   "at-risk-reason-overdue": "kingusinaarpoq",
   "at-risk-reason-due-soon": "ulluni marlunni killigititaqarpoq, misissuiffissallu affaata ataa naammassineqarpoq",

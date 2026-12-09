@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Текст итеп үзгәртү",
+  "editChecklistItemsAsTextPopup-title": "Тикшерү исемлеге элементларын текст итеп үзгәртү",
+  "interrupted-import-keep": "Калдырырга",
+  "legal-acceptance-changed": "Бу бит шул арада үзгәрде. Зинһар, яңа версияне укыгыз.",
   "forecast-done": "__p50__ кадәр 50 %, __p85__ кадәр 85 %",
   "at-risk-reason-overdue": "вакыты узган",
   "at-risk-reason-due-soon": "ике көн эчендә тәмамланырга тиеш һәм тикшерү исемлегенең яртысыннан азы эшләнгән",

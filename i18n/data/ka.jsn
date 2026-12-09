@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "რედაქტირება როგორც ტექსტი",
+  "editChecklistItemsAsTextPopup-title": "საკონტროლო სიის ელემენტების რედაქტირება ტექსტად",
+  "interrupted-import-keep": "დატოვება",
+  "legal-acceptance-changed": "ამასობაში ეს გვერდი შეიცვალა. გთხოვთ, წაიკითხოთ ახალი ვერსია.",
   "forecast-done": "50 % __p50__-მდე, 85 % __p85__-მდე",
   "at-risk-reason-overdue": "ვადაგადაცილებული",
   "at-risk-reason-due-soon": "ვადა ორ დღეში, შემოწმების სიის ნახევარზე ნაკლებია შესრულებული",

@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Fetola jaloka mongolo",
+  "editChecklistItemsAsTextPopup-title": "Fetola dintho tsa lenane la tlhahlobo jaloka mongolo",
+  "interrupted-import-keep": "Boloka",
+  "legal-acceptance-changed": "Leqephe lena le fetohile ka nako ena. Ka kopo bala phetolelo e ntjha.",
   "forecast-done": "50 % ka __p50__, 85 % ka __p85__",
   "at-risk-reason-overdue": "e fetilwe ke nako",
   "at-risk-reason-due-soon": "e lokela ho fela ka matsatsi a mabedi mme ho entswe ka tlase ho halofo ya lethathamo",

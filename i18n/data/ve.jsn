@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Khwinisa sa mafhungo",
+  "editChecklistItemsAsTextPopup-title": "Khwinisa zwithu zwa mutevhe wa u sedza sa maṅwalwa",
+  "interrupted-import-keep": "Vhulunga",
+  "legal-acceptance-changed": "Siaṱari heli ḽo shanduka nga tshenetsho tshifhinga. Ri humbela ni vhale vhushaka vhuswa.",
   "forecast-done": "50 % nga __p50__, 85 % nga __p85__",
   "at-risk-reason-overdue": "yo fhirwa nga tshifhinga",
   "at-risk-reason-due-soon": "i tea u fhela nga maḓuvha mavhili nahone ho itwa fhasi ha hafu ya mutevhe wa u sedza",

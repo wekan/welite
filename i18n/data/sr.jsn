@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Уреди као текст",
+  "editChecklistItemsAsTextPopup-title": "Уреди ставке контролне листе као текст",
+  "interrupted-import-keep": "Задржи",
+  "legal-acceptance-changed": "Ова страница се у међувремену променила. Молимо прочитајте нову верзију.",
   "forecast-done": "50 % до __p50__, 85 % до __p85__",
   "at-risk-reason-overdue": "касни",
   "at-risk-reason-due-soon": "рок за два дана, а урађено је мање од пола контролне листе",

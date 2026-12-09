@@ -1620,6 +1620,9 @@ begin
       Checklist := Checklist + InlinedForm('js-edit-checklist-title', ChecklistUrl + '/title',
         Words.Text('checklist', 'Checklist'), Lists[i][1], True);
     if Writable then
+      Checklist := Checklist + '<a class="js-edit-checklist-items-as-text" href="' + HtmlAttr(ChecklistUrl + '/items/text') +
+        '">' + E(Words.Text('edit-checklist-items-as-text', 'Edit as text')) + '</a>';
+    if Writable then
       Checklist := Checklist + '<form class="js-checklist-visibility" method="post" action="' +
         HtmlAttr(ChecklistUrl + '/visibility') + '" up-submit up-target=".board-wrapper">' +
         '<button type="submit" name="hideCheckedChecklistItems" value="' +
@@ -11145,7 +11148,8 @@ begin
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
-var RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
+var OutDoc: TJSONObject;
+    RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
   WipListId, WipBoardId, WipLiteral: string;
   BeforeWip, AfterWip: TJSONObject;
@@ -11388,6 +11392,37 @@ begin
       Chart := TimeChartReport(T.Db, Id, S.UserId);
       try SendJsonAnswer(Response, 200, '{"result":'+Chart.AsJSON+'}'); finally Chart.Free; end;
     finally Args.Free; end;
+    Exit;
+  end;
+  if Name = 'checklists.editItemsAsText' then
+  begin
+    Args := nil;
+    try
+      try Args := GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count < 2) or (Args.Count > 3) or
+        (Args.Items[0].JSONType <> jtString) or (Args.Items[1].JSONType <> jtString) or
+        ((Args.Count = 3) and (Args.Items[2].JSONType <> jtString)) then
+      begin SendJsonAnswer(Response, 400, '{"error":400,"reason":"Match failed"}'); Exit; end;
+      Id := Args.Items[0].AsString;
+      if (Id = '') or (Pos(#0, Id) > 0) then begin SendJsonAnswer(Response, 404, '{"error":"not found"}'); Exit; end;
+      R := T.Db.Query('SELECT l.cardId,c.boardId FROM checklists l JOIN cards c ON c.id=l.cardId WHERE l.id=' + QuotedStr(Id) + ';');
+      if Length(R) <> 1 then begin SendJsonAnswer(Response, 404, '{"error":"not found"}'); Exit; end;
+      Error := '';
+      if Args.Count = 3 then Error := Args.Items[2].AsString;
+      Code := EditViewChecklistText(T, S.UserId, R[0][1], R[0][0], Id, Args.Items[1].AsString, Error, False, OutDoc);
+      try
+        if Code <> 200 then SendJsonAnswer(Response, Code, '{"error":"checklist-text-edit"}')
+        else
+        begin
+          if OutDoc.Get('applied', False) then AnnounceToAll;
+          SendJsonAnswer(Response, 200, '{"result":' + OutDoc.AsJSON + '}');
+        end;
+      finally
+        OutDoc.Free;
+      end;
+    finally
+      Args.Free;
+    end;
     Exit;
   end;
   // WeKan's changeHistory.page, undoLast, redoLast and restore (wlrules).
@@ -13781,12 +13816,119 @@ begin
   SendResponse(Response);
 end;
 
+function ServeChecklistTextPage(Request: TRequest; Response: TResponse): Boolean;
+var P: TStringArray; T: TWLTenant; S: TWLSession; Words: TWLTranslator; Language: TWLLanguage;
+    Data, Preview, Removed: TJSONData; Output: TJSONObject; Row: TWLRows;
+    Path, EditText, Token, Title, Body, Back: string; Code, i: Integer; Editing: Boolean;
+begin
+  Result := False;
+  if (Request.Method <> 'GET') and (Request.Method <> 'POST') then Exit;
+  Path := Request.PathInfo;
+  if Copy(Path, 1, 3) <> '/b/' then Exit;
+  P := PathParts(Path);
+  if (Length(P) <> 8) or (P[2] <> 'cards') or (P[4] <> 'checklists') or (P[6] <> 'items') or (P[7] <> 'text') then Exit;
+  if not (ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S)) then Exit;
+  Result := True;
+  Output := nil;
+  try
+    Code := EditViewChecklistText(T, S.UserId, P[1], P[3], P[5], '', '', True, Output);
+    if Code <> 200 then
+    begin
+      SendJsonAnswer(Response, Code, '{"error":"error-notAllowed"}'); Exit;
+    end;
+    Title := Output.Get('title', '');
+    EditText := Output.Get('text', '');
+    FreeAndNil(Output);
+    Row := T.Db.Query('SELECT slug FROM boards WHERE id=' + QuotedStr(P[1]) + ';');
+    if Length(Row) <> 1 then begin SendJsonAnswer(Response, 404, '{"error":"not found"}'); Exit; end;
+    Back := BoardRoute(P[1], Row[0][0]) + '/' + HTTPEncode(P[3]);
+    Editing := True;
+    Token := '';
+    Preview := nil;
+    if Request.Method = 'POST' then
+    begin
+      EditText := StringReplace(Request.ContentFields.Values['text'], #13#10, #10, [rfReplaceAll]);
+      if Request.ContentFields.Values['step'] <> 'back' then
+      begin
+        Token := Request.ContentFields.Values['token'];
+        Code := EditViewChecklistText(T, S.UserId, P[1], P[3], P[5], EditText, Token, False, Output);
+        if Code <> 200 then
+        begin
+          SendJsonAnswer(Response, Code, '{"error":"checklist-text-edit"}'); Exit;
+        end;
+        if Output.Get('applied', False) then
+        begin
+          AnnounceToAll;
+          Response.Code := 303;
+          Response.Location := Back;
+          SendResponse(Response);
+          Exit;
+        end;
+        Preview := Output.Find('preview');
+        Editing := False;
+      end;
+    end;
+    Language := ViewerLanguage(T.Db, S, Request);
+    Words := TWLTranslator.Create(Language);
+    try
+      Body := '<div class="setting-content"><h1>' + E(Words.Text('editChecklistItemsAsTextPopup-title',
+        'Edit checklist items as text')) + ' · ' + E(Title) + '</h1><form class="js-edit-checklist-items-as-text-form" method="post" action="' +
+        HtmlAttr(Path) + '">';
+      if Editing then
+        Body := Body + '<textarea name="text" class="js-checklist-items-as-text" rows="10" autofocus maxlength="256000" aria-label="' +
+          HtmlAttr(Words.Text('editChecklistItemsAsTextPopup-title', 'Edit checklist items as text')) + '">' + #10 +
+          E(EditText) + '</textarea><button class="primary confirm" type="submit">' + E(Words.Text('preview', 'Preview')) + '</button>'
+      else
+      begin
+        if Token <> '' then Body := Body + '<p class="warning" role="alert">' +
+          E(Words.Text('legal-acceptance-changed', 'This page has changed meanwhile. Please read the new version.')) + '</p>';
+        Removed := TJSONObject(Preview).Find('removed');
+        Body := Body + '<input type="hidden" name="token" value="' + HtmlAttr(TJSONObject(Preview).Get('token', '')) +
+          '"><textarea name="text" hidden>' + #10 + E(EditText) + '</textarea><dl><dt>' +
+          E(Words.Text('interrupted-import-keep', 'Keep')) + '</dt><dd>' + IntToStr(TJSONObject(Preview).Get('kept', 0)) +
+          '</dd><dt>' + E(Words.Text('added', 'Added')) + '</dt><dd>' + IntToStr(TJSONObject(Preview).Get('added', 0)) +
+          '</dd><dt>' + E(Words.Text('history-change-removed', 'Removed')) + '</dt><dd>' + IntToStr(Removed.Count) + '</dd></dl>';
+        if Removed.Count > 0 then
+        begin
+          Body := Body + '<ul>';
+          for i := 0 to Removed.Count - 1 do
+          begin
+            Data := Removed.Items[i];
+            Body := Body + '<li>' + E(TJSONObject(Data).Get('title', ''));
+            if TJSONObject(Data).Get('hasDue', False) then Body := Body + '<span class="checklist-text-preview-detail">' +
+              E(Words.Text('card-due', 'Due')) + '</span>';
+            if TJSONObject(Data).Get('hasAssignee', False) then Body := Body + '<span class="checklist-text-preview-detail">' +
+              E(Words.Text('assignee', 'Assignee')) + '</span>';
+            Body := Body + '</li>';
+          end;
+          Body := Body + '</ul>';
+        end;
+        Body := Body + '<button class="primary confirm" type="submit">' + E(Words.Text('confirm-btn', 'Confirm')) +
+          '</button><button type="submit" class="js-back-to-checklist-text" name="step" value="back">' +
+          E(Words.Text('back', 'Back')) + '</button>';
+      end;
+      Body := Body + '<a class="js-cancel-checklist-items-as-text" href="' + HtmlAttr(Back) + '">' +
+        E(Words.Text('cancel', 'Cancel')) + '</a></form></div>';
+      Response.Code := 200;
+      Response.ContentType := 'text/html; charset=utf-8';
+      Response.SetCustomHeader('Cache-Control', 'no-store');
+      Response.Content := Page(Request, Language, Words, S, Title, '', Body);
+      SendResponse(Response);
+    finally
+      Words.Free;
+    end;
+  finally
+    Output.Free;
+  end;
+end;
+
 function ServeHtml5Action(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Lines: TStringList;
   Path, BoardId, CardId, ChecklistId, ItemId, NewId, Action, Error, Content, BoardTitle, Title, Back, Columns, Values, Sets, DestinationBoard: string;
   P: TStringArray; Code, n: Integer; Found: Boolean; Proof: TWLLoginProof;
 begin
   ReadBoardView(Request);
+  if ServeChecklistTextPage(Request, Response) then Exit(True);
   Result := False;
   if (Request.Method = 'GET') and (Copy(Request.PathInfo, 1, 3) = '/b/') then
   begin

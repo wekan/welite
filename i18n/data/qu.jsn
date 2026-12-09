@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Qillqasqa hina allichay",
+  "editChecklistItemsAsTextPopup-title": "Maskay listap kaqkunata qillqasqa hina allichay",
+  "interrupted-import-keep": "Waqaychay",
+  "legal-acceptance-changed": "Kay p'anqaqa chaykamaqa tikrakurqanmi. Ama hina kaspa musuq layata ñawinchay.",
   "forecast-done": "50 % __p50__ kama, 85 % __p85__ kama",
   "at-risk-reason-overdue": "pachan pasasqa",
   "at-risk-reason-due-soon": "iskay p'unchawpi tukunan, chekeo listanmanta kuskanmanta pisi rurasqa",

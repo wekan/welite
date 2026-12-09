@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "تېكىست سۈپىتىدە تەھرىرلەش",
+  "editChecklistItemsAsTextPopup-title": "تەكشۈرۈش تىزىملىكى تۈرلىرىنى تېكىست سۈپىتىدە تەھرىرلەش",
+  "interrupted-import-keep": "ساقلاش",
+  "legal-acceptance-changed": "بۇ بەت ئارىلىقتا ئۆزگەردى. يېڭى نەشرىنى ئوقۇڭ.",
   "forecast-done": "__p50__ غىچە 50 %، __p85__ غىچە 85 %",
   "at-risk-reason-overdue": "ۋاقتى ئۆتكەن",
   "at-risk-reason-due-soon": "ئىككى كۈن ئىچىدە تۈگىشى كېرەك، تەكشۈرۈش تىزىملىكىنىڭ يېرىمىدىن ئازى تاماملانغان",

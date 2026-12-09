@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Editar como testu",
+  "editChecklistItemsAsTextPopup-title": "Editar los elementos de la llista de verificación como testu",
+  "interrupted-import-keep": "Caltener",
+  "legal-acceptance-changed": "Esta páxina camudó mentanto. Llei la versión nueva.",
   "forecast-done": "50 % para el __p50__, 85 % para el __p85__",
   "at-risk-reason-overdue": "vencida",
   "at-risk-reason-due-soon": "vence en dos días con menos de la mitad de su lista de verificación hecha",

@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Upraviť ako text",
+  "editChecklistItemsAsTextPopup-title": "Upraviť položky kontrolného zoznamu ako text",
+  "interrupted-import-keep": "Ponechať",
+  "legal-acceptance-changed": "Táto stránka sa medzitým zmenila. Prečítajte si novú verziu.",
   "forecast-done": "50 % do __p50__, 85 % do __p85__",
   "at-risk-reason-overdue": "po termíne",
   "at-risk-reason-due-soon": "termín do dvoch dní a hotová menej ako polovica kontrolného zoznamu",

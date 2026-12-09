@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Redigera som text",
+  "editChecklistItemsAsTextPopup-title": "Redigera checklisteobjekt som text",
+  "interrupted-import-keep": "Behåll",
+  "legal-acceptance-changed": "Den här sidan har ändrats under tiden. Läs den nya utgåvan.",
   "forecast-done": "50 % senast __p50__, 85 % senast __p85__",
   "at-risk-reason-overdue": "försenad",
   "at-risk-reason-due-soon": "förfaller inom två dagar med mindre än hälften av checklistan klar",

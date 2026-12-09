@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "টেক্সট হিসাবে সম্পাদনা করুন",
+  "editChecklistItemsAsTextPopup-title": "চেকলিস্ট আইটেমগুলি টেক্সট হিসাবে সম্পাদনা করুন",
+  "interrupted-import-keep": "রাখুন",
+  "legal-acceptance-changed": "ইতিমধ্যে এই পৃষ্ঠাটি পরিবর্তিত হয়েছে। অনুগ্রহ করে নতুন সংস্করণটি পড়ুন।",
   "forecast-done": "__p50__ এর মধ্যে 50 %, __p85__ এর মধ্যে 85 %",
   "at-risk-reason-overdue": "মেয়াদোত্তীর্ণ",
   "at-risk-reason-due-soon": "দুই দিনের মধ্যে নির্ধারিত এবং চেকলিস্টের অর্ধেকের কম সম্পন্ন",

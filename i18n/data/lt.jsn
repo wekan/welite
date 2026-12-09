@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Redaguoti kaip tekstą",
+  "editChecklistItemsAsTextPopup-title": "Redaguoti kontrolinio sąrašo elementus kaip tekstą",
+  "interrupted-import-keep": "Palikti",
+  "legal-acceptance-changed": "Šis puslapis tuo metu pasikeitė. Perskaitykite naują versiją.",
   "forecast-done": "50 % iki __p50__, 85 % iki __p85__",
   "at-risk-reason-overdue": "pavėluota",
   "at-risk-reason-due-soon": "terminas per dvi dienas, o atlikta mažiau nei pusė kontrolinio sąrašo",

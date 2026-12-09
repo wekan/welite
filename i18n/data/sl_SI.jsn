@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Uredi kot besedilo",
+  "editChecklistItemsAsTextPopup-title": "Uredi elemente kontrolnega seznama kot besedilo",
+  "interrupted-import-keep": "Ohrani",
+  "legal-acceptance-changed": "Ta stran se je medtem spremenila. Preberite novo različico.",
   "forecast-done": "50 % do __p50__, 85 % do __p85__",
   "at-risk-reason-overdue": "zamuja",
   "at-risk-reason-due-soon": "rok v dveh dneh in narejeno manj kot pol kontrolnega seznama",

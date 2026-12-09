@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "ପାଠ୍ୟ ଭାବରେ ସମ୍ପାଦନା କରନ୍ତୁ",
+  "editChecklistItemsAsTextPopup-title": "ଯାଞ୍ଚ ତାଲିକା ଆଇଟମ୍‌ଗୁଡ଼ିକୁ ପାଠ୍ୟ ଭାବରେ ସମ୍ପାଦନା କରନ୍ତୁ",
+  "interrupted-import-keep": "ରଖନ୍ତୁ",
+  "legal-acceptance-changed": "ଏହି ମଧ୍ୟରେ ଏହି ପୃଷ୍ଠା ବଦଳିଯାଇଛି। ଦୟାକରି ନୂଆ ସଂସ୍କରଣ ପଢ଼ନ୍ତୁ।",
   "forecast-done": "__p50__ ସୁଦ୍ଧା 50 %, __p85__ ସୁଦ୍ଧା 85 %",
   "at-risk-reason-overdue": "ବିଳମ୍ବ",
   "at-risk-reason-due-soon": "ଦୁଇ ଦିନରେ ଦେୟ ଏବଂ ଚେକଲିଷ୍ଟର ଅଧାରୁ କମ୍ ସମ୍ପୂର୍ଣ୍ଣ",

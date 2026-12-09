@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "텍스트로 편집",
+  "editChecklistItemsAsTextPopup-title": "체크리스트 항목을 텍스트로 편집",
+  "interrupted-import-keep": "유지",
+  "legal-acceptance-changed": "그동안 이 페이지가 변경되었습니다. 새 버전을 읽어 주세요.",
   "forecast-done": "__p50__까지 50 %, __p85__까지 85 %",
   "at-risk-reason-overdue": "기한 지남",
   "at-risk-reason-due-soon": "2일 이내 마감인데 체크리스트가 절반도 완료되지 않음",

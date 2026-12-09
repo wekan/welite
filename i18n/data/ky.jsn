@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Текст катары түзөтүү",
+  "editChecklistItemsAsTextPopup-title": "Текшерүү тизмесинин элементтерин текст катары түзөтүү",
+  "interrupted-import-keep": "Калтыруу",
+  "legal-acceptance-changed": "Ушул убакта бул барак өзгөрдү. Жаңы версиясын окуңуз.",
   "forecast-done": "__p50__ чейин 50 %, __p85__ чейин 85 %",
   "at-risk-reason-overdue": "мөөнөтү өткөн",
   "at-risk-reason-due-soon": "эки күндө бүтүшү керек жана текшерүү тизмесинин жарымынан азы аткарылган",

@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Senisim olsem raitim",
+  "editChecklistItemsAsTextPopup-title": "Senisim ol samting bilong checklist olsem raitim",
+  "interrupted-import-keep": "Holim",
+  "legal-acceptance-changed": "Dispela pes i senis pinis. Plis ritim nupela vesen.",
   "forecast-done": "50 % long __p50__, 85 % long __p85__",
   "at-risk-reason-overdue": "lait pinis",
   "at-risk-reason-due-soon": "mas pinis insait long tupela de na i no pinis yet hap bilong lis",

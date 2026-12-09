@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Ovay ho lahatsoratra",
+  "editChecklistItemsAsTextPopup-title": "Ovay ho lahatsoratra ny singa ao amin'ny lisi-pandinihana",
+  "interrupted-import-keep": "Tazomy",
+  "legal-acceptance-changed": "Niova tamin'izany fotoana izany ity pejy ity. Vakio ny dika vaovao.",
   "forecast-done": "50 % alohan'ny __p50__, 85 % alohan'ny __p85__",
   "at-risk-reason-overdue": "tara",
   "at-risk-reason-due-soon": "tokony ho vita ao anatin'ny roa andro nefa latsaky ny antsasaky ny lisitra no vita",

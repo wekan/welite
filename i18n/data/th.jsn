@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "แก้ไขเป็นข้อความ",
+  "editChecklistItemsAsTextPopup-title": "แก้ไขรายการเช็คลิสต์เป็นข้อความ",
+  "interrupted-import-keep": "เก็บไว้",
+  "legal-acceptance-changed": "หน้านี้มีการเปลี่ยนแปลงในระหว่างนี้ โปรดอ่านเวอร์ชันใหม่",
   "forecast-done": "50 % ภายใน __p50__, 85 % ภายใน __p85__",
   "at-risk-reason-overdue": "เลยกำหนด",
   "at-risk-reason-due-soon": "ครบกำหนดภายในสองวันและเช็กลิสต์เสร็จไม่ถึงครึ่ง",

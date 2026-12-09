@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Edita com a text",
+  "editChecklistItemsAsTextPopup-title": "Edita els elements de la llista de verificació com a text",
+  "interrupted-import-keep": "Conserva",
+  "legal-acceptance-changed": "Aquesta pàgina ha canviat mentrestant. Llegiu la versió nova.",
   "forecast-done": "50 % per al __p50__, 85 % per al __p85__",
   "at-risk-reason-overdue": "vençuda",
   "at-risk-reason-due-soon": "venç en dos dies amb menys de la meitat de la llista de comprovació feta",

@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Խմբագրել որպես տեքստ",
+  "editChecklistItemsAsTextPopup-title": "Խմբագրել ստուգաթերթի տարրերը որպես տեքստ",
+  "interrupted-import-keep": "Պահել",
+  "legal-acceptance-changed": "Այս էջն այդ ընթացքում փոխվել է։ Կարդացեք նոր տարբերակը։",
   "forecast-done": "50 % մինչև __p50__, 85 % մինչև __p85__",
   "at-risk-reason-overdue": "ուշացած",
   "at-risk-reason-due-soon": "ժամկետը երկու օրում է, իսկ ստուգացանկի կեսից քիչն է արված",

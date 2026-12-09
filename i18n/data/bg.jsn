@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Редактиране като текст",
+  "editChecklistItemsAsTextPopup-title": "Редактиране на елементите на контролния списък като текст",
+  "interrupted-import-keep": "Запазване",
+  "legal-acceptance-changed": "Междувременно тази страница е променена. Моля, прочетете новата версия.",
   "forecast-done": "50 % до __p50__, 85 % до __p85__",
   "at-risk-reason-overdue": "просрочена",
   "at-risk-reason-due-soon": "срокът е до два дни, а е направена по-малко от половината от списъка",

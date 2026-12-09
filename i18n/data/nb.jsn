@@ -1,4 +1,8 @@
 {
+  "edit-checklist-items-as-text": "Rediger som tekst",
+  "editChecklistItemsAsTextPopup-title": "Rediger sjekklisteelementer som tekst",
+  "interrupted-import-keep": "Behold",
+  "legal-acceptance-changed": "Denne siden er endret i mellomtiden. Les den nye versjonen.",
   "forecast-done": "50 % innen __p50__, 85 % innen __p85__",
   "at-risk-reason-overdue": "forfalt",
   "at-risk-reason-due-soon": "forfaller innen to dager med mindre enn halvparten av sjekklista gjort",

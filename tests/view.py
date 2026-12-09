@@ -417,6 +417,50 @@ def http_checks(server, tmp, backend):
                 conn.execute("DELETE FROM _wl_change_history WHERE id=? OR json_extract(document,'$.restoredFromId')=?", (replay_id, replay_id))
         print('PASS: bulk checklist History replay (%s SQLite)' % backend)
 
+        editor_id = 'bulkTextEditor'
+        editor_kept, editor_removed = 'bulkTextKept', 'bulkTextRemoved'
+        with sqlite3.connect(replay_db) as conn:
+            conn.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES(?,?,?,'Edit text',1,'2026-01-02T00:00:00Z','2026-01-02T00:00:00Z')",
+                         (editor_id, card_id, board_id))
+            conn.executemany("INSERT INTO checklist_items(id,checklistId,cardId,title,sort,isFinished,dueAt,modifiedAt) VALUES(?,?,?,?,?,0,'2026-01-02T00:00:00Z','2026-01-02T00:00:00Z')",
+                             [(editor_kept, editor_id, card_id, 'Keep <item>', 1), (editor_removed, editor_id, card_id, 'Remove', 2)])
+        editor_path = '/b/%s/cards/%s/checklists/%s/items/text' % (board_id, card_id, editor_id)
+        def preview_or_apply(token=''):
+            status, _, reply, _ = request('POST', '/_methods/checklists.editItemsAsText',
+                                          [editor_id, '[x] Keep <item>\nNew item', token], cookie=owner, as_json=True)
+            assert status == 200, (status, reply)
+            return json.loads(reply)['result']
+        try:
+            status, _, editor, _ = request('GET', editor_path, cookie=owner)
+            assert status == 200 and b'js-checklist-items-as-text' in editor and b'Keep &lt;item&gt;' in editor
+            status, _, editor, _ = request('POST', editor_path, {'text': '[x] Keep <item>\nNew item'}, cookie=owner)
+            assert status == 200 and b'name="token"' in editor and b'Remove' in editor
+            preview = preview_or_apply()['preview']
+            assert preview['kept'] == 1 and preview['added'] == 1 and preview['removed'][0]['hasDue'], preview
+            with sqlite3.connect(replay_db) as conn:
+                conn.execute('UPDATE checklist_items SET assigneeId=? WHERE id=?', (login['id'], editor_removed))
+            fresh_preview = preview_or_apply(preview['token'])['preview']
+            assert fresh_preview['token'] != preview['token'] and fresh_preview['removed'][0]['hasAssignee']
+            status, headers, _, _ = request('POST', editor_path,
+                                             {'text': '[x] Keep <item>\nNew item', 'token': fresh_preview['token']}, cookie=owner)
+            assert status == 303 and headers['Location'].endswith('/' + card_id), (status, headers)
+            with sqlite3.connect(replay_db) as conn:
+                actual = conn.execute('SELECT title,isFinished,dueAt FROM checklist_items WHERE checklistId=? ORDER BY sort',
+                                      (editor_id,)).fetchall()
+                assert actual == [('Keep <item>', 1, '2026-01-02T00:00:00Z'), ('New item', 0, None)], actual
+            status, _, reply, _ = replay_checklist('undoLast', board_id)
+            assert status == 200 and json.loads(reply)['result']['undone'] is True, (status, reply)
+            with sqlite3.connect(replay_db) as conn:
+                actual = conn.execute('SELECT id,isFinished FROM checklist_items WHERE checklistId=? ORDER BY sort',
+                                      (editor_id,)).fetchall()
+                assert actual == [(editor_kept, 0), (editor_removed, 0)], actual
+        finally:
+            with sqlite3.connect(replay_db) as conn:
+                conn.execute('DELETE FROM checklist_items WHERE checklistId=?', (editor_id,))
+                conn.execute('DELETE FROM checklists WHERE id=?', (editor_id,))
+                conn.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.entityId')=?", (editor_id,))
+        print('PASS: bulk checklist editor (%s SQLite)' % backend)
+
         dependency_row = dict(
             checklist_row, _id='dependency-history', entityType='card', entityId='historical-source',
             cardId='historical-source', group='dependencies', newContent=dict(field='cardDependencies', value=[

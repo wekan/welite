@@ -11,7 +11,8 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 // previousContent and newContent; RestoredFromId and RestoredByUserId for a
 // restore. Appended to the board's hash chain as every row is. True when written.
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
-  Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string=''):Boolean;
+  Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string='';
+  const MutationGuard:string='1';const MutationSql:string='';const ListId:string='';const LaneId:string=''):Boolean;
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
   Previous,Next:TJSONObject):Boolean;
 procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
@@ -503,8 +504,10 @@ begin
         ' AND coalesce(json_extract(_ferretdb_sjson,''$.hash''),'''')='+QuotedStr(Previous)+
         '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''History head changed'') END; ';
     end;
-    Sql:='BEGIN IMMEDIATE; '+LookupSource+'SELECT CASE WHEN '+Guard+' AND ('+MutationGuard+') AND ('+Lookup+')='+QuotedStr(Previous)+
-      ' THEN 1 ELSE json(''History tip changed'') END; '+MutationSql+RedoSql+InsertSql+HeadWrite+'COMMIT;';
+    Sql:='BEGIN IMMEDIATE;'+LineEnding+LookupSource+LineEnding+
+      'SELECT CASE WHEN '+Guard+' AND ('+MutationGuard+') AND ('+Lookup+')='+QuotedStr(Previous)+
+      ' THEN 1 ELSE json(''History tip changed'') END;'+LineEnding+MutationSql+LineEnding+
+      RedoSql+LineEnding+InsertSql+LineEnding+HeadWrite+LineEnding+'COMMIT;';
     if Db.Exec(Sql) then
     begin
       if Written<>nil then Written^:=True;
@@ -515,12 +518,12 @@ begin
 end;
 
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
-  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId,CardId:string):Boolean;
+  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId,CardId,MutationGuard,MutationSql,ListId,LaneId:string):Boolean;
 begin
   Result:=False;
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
-  RecordLifecycleChange(Db,UserId,BoardId,'','','','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
-    RestoredFromId,RestoredByUserId,@Result);
+  RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,'','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
+    RestoredFromId,RestoredByUserId,@Result,MutationGuard,MutationSql);
 end;
 
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
