@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show the smallest and largest numeric values and the number of open
+  cards with a value in the list-total tooltip.
 - Include numeric custom fields in list-header totals from the card
   picker. Each swimlane row counts its own open cards and respects
   viewer permissions and Story or Task field restrictions.

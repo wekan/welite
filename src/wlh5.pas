@@ -6197,7 +6197,12 @@ end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
-var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, NumericTotals, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
+type TNumericListSummary = record
+  ListId, LaneId: string;
+  Sum, Lowest, Highest: Double;
+  WithValue, CardCount: Integer;
+end;
+var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
@@ -6207,6 +6212,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, NumericTotals, R: TWLRows; 
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
+  NumericTotals: array of TNumericListSummary;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
   var Row: TWLRow; Caption: string;
   begin
@@ -6221,21 +6227,76 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, NumericTotals, R: TWLRows; 
           '" title="' + HtmlAttr(Caption) + '">' + E(Row[2] + '/' + Row[3]) + '</span>';
       end;
   end;
+  procedure LoadNumericTotals;
+  var Rows: TWLRows; Row: TWLRow; Index: Integer; PreviousCard, PreviousValuedCard: string;
+    Number: Double; Fmt: TFormatSettings;
+  begin
+    Rows := Db.Query('SELECT c.listId,c.swimlaneId,c.id,COALESCE(v.value,'''')' +
+      ' FROM cards c LEFT JOIN card_custom_field_values v ON v.cardId=c.id AND v.customFieldId IN (SELECT f.id' +
+      NumericFieldScope + ') AND ' + FieldCardKindExpression('v.customFieldId', 'c.id') +
+      ' WHERE c.boardId=' + QuotedStr(BoardId) + ' AND c.deletedAt IS NULL AND c.archived=0' + AssignedCond +
+      ' ORDER BY c.listId,c.swimlaneId,c.id,v.customFieldId;');
+    Index := -1;
+    Fmt := DefaultFormatSettings; Fmt.DecimalSeparator := '.'; Fmt.ThousandSeparator := #0;
+    for Row in Rows do
+    begin
+      if (Index < 0) or (NumericTotals[Index].ListId <> Row[0]) or (NumericTotals[Index].LaneId <> Row[1]) then
+      begin
+        Inc(Index);
+        SetLength(NumericTotals, Index + 1);
+        NumericTotals[Index].ListId := Row[0];
+        NumericTotals[Index].LaneId := Row[1];
+        PreviousCard := '';
+        PreviousValuedCard := '';
+      end;
+      if PreviousCard <> Row[2] then
+      begin
+        Inc(NumericTotals[Index].CardCount);
+        PreviousCard := Row[2];
+      end;
+      if not TryStrToFloat(StringReplace(Trim(Row[3]), ',', '.', []), Number, Fmt) or
+        IsNan(Number) or IsInfinite(Number) then Continue;
+      with NumericTotals[Index] do
+      begin
+        Sum := Sum + Number;
+        if WithValue = 0 then
+        begin
+          Lowest := Number;
+          Highest := Number;
+        end
+        else
+        begin
+          Lowest := Min(Lowest, Number);
+          Highest := Max(Highest, Number);
+        end;
+        if PreviousValuedCard <> Row[2] then
+        begin
+          Inc(WithValue);
+          PreviousValuedCard := Row[2];
+        end;
+      end;
+    end;
+  end;
+
   function NumericTotalBadge(const ListId, LaneId: string): string;
-  var Row: TWLRow; Total: string; Number: Double; Fmt: TFormatSettings;
+  var Row: TNumericListSummary; Total, Tooltip, Stats: string; Fmt: TFormatSettings;
   begin
     Result := '';
     if not ShowNumericTotals then Exit;
-    Total := '0';
+    Total := '0'; Stats := '';
+    Tooltip := Words.Text('sum-of-number-fields', 'Sum of numeric fields');
     Fmt := DefaultFormatSettings; Fmt.DecimalSeparator := '.'; Fmt.ThousandSeparator := #0;
     for Row in NumericTotals do
-      if (Row[0] = ListId) and (Row[1] = LaneId) then
+      if (Row.ListId = ListId) and (Row.LaneId = LaneId) then
       begin
-        if not TryStrToFloat(Row[2], Number, Fmt) or IsNan(Number) or IsInfinite(Number) then Exit;
-        Total := FloatToStr(Number, Fmt);
+        if IsNan(Row.Sum) or IsInfinite(Row.Sum) then Exit;
+        Total := FloatToStr(Row.Sum, Fmt);
+        if Row.WithValue > 0 then
+          Stats := ' (' + FloatToStr(Row.Lowest, Fmt) + '&#8211;' + FloatToStr(Row.Highest, Fmt) +
+            ', ' + IntToStr(Row.WithValue) + '/' + IntToStr(Row.CardCount) + ')';
         Break;
       end;
-    Result := '<span class="list-sum-badge" title="' + HtmlAttr(Words.Text('sum-of-number-fields', 'Sum of numeric fields')) +
+    Result := '<span class="list-sum-badge" title="' + HtmlAttr(Tooltip) + Stats +
       '">&#8721; ' + E(Total) + '</span>';
   end;
   function ViewLink(const View: string): string;
@@ -6356,12 +6417,7 @@ begin
       QuotedStr(BoardId) + ' AND f.type=''number'' AND f.showSumAtTopOfList=1';
     if not BoardOwnAdmin(Db, S.UserId, BoardId) then NumericFieldScope := NumericFieldScope + ' AND f.adminOnly=0';
     ShowNumericTotals := Length(Db.Query('SELECT 1' + NumericFieldScope + ' LIMIT 1;')) > 0;
-    if ShowNumericTotals then
-      NumericTotals := Db.Query('SELECT c.listId,c.swimlaneId,SUM(CAST(REPLACE(v.value,'','',''.'') AS REAL)) ' +
-        'FROM cards c JOIN card_custom_field_values v ON v.cardId=c.id WHERE c.boardId=' + QuotedStr(BoardId) +
-        ' AND c.deletedAt IS NULL AND c.archived=0 AND v.value IS NOT NULL AND v.customFieldId IN (SELECT f.id' +
-        NumericFieldScope + ') AND ' + FieldCardKindExpression('v.customFieldId', 'c.id') + AssignedCond +
-        ' GROUP BY c.listId,c.swimlaneId;');
+    if ShowNumericTotals then LoadNumericTotals;
   end;
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;

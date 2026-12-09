@@ -1449,6 +1449,15 @@ def http_checks(server, tmp, backend):
         assert method('/customFields/update', [{'_id': reference_id}, {'$set': {'showSumAtTopOfList': True}}])[0] == 200
         totals_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'name="showSumAtTopOfList" checked' in totals_page and b'&#8721; 6.25' in totals_page
+        assert b'(6.25&#8211;6.25, 1/1)' in totals_page
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='card_custom_field_values'").fetchone():
+                    con.execute('UPDATE card_custom_field_values SET value=? WHERE cardId=? AND customFieldId=?',
+                                ('not a number', card_id, reference_id))
+        malformed = request('GET', route, cookie=owner)[2]
+        assert b'&#8721; 0' in malformed and b'&#8211;' not in malformed.split(b'list-sum-badge', 1)[1].split(b'</span>', 1)[0]
+        assert request('POST', reference_value, {'value': '6.25'}, cookie=owner)[0] == 200
         assert method('/customFields/update', [{'_id': reference_id}, {'$set': {'adminOnly': True}}])[0] == 200
         assert b'list-sum-badge' not in request('GET', route, cookie=silent)[2]
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', request('GET', route, cookie=owner)[2])
