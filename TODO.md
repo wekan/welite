@@ -240,9 +240,6 @@ so a WeKan link opens the same page in WeLite.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on platforms beyond Linux,
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
-  macOS TIFF workbook HTTP verification (gallery thumbnails and original
-  downloads pass on both SQLite backends, but board Excel export returns
-  HTTP 500 in the focused native fixture);
   editing and deleting a custom field from the picker, as in WeKan's Card
   Settings; the minicard's other badges,
   PDF text extraction on platforms without `pdftotext`;

@@ -1371,9 +1371,19 @@ def http_checks(server, tmp, backend):
                 assert status == expected, (status, expected, thumbnail)
                 if expected == 200:
                     assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (1, 1)
+                status, _, workbook, _ = request(
+                    'GET', '/api/boards/%s/exportExcel?fields=card-details,attachments' % board_id, cookie=owner)
+                assert status == 200, (status, workbook[:500])
+                with zipfile.ZipFile(io.BytesIO(workbook)) as bundle:
+                    images = [name for name in bundle.namelist() if name.startswith('xl/media/')]
+                    assert len(images) == int(expected == 200)
+                    for name in images:
+                        png = bundle.read(name)
+                        assert png.startswith(b'\x89PNG\r\n\x1a\n')
+                        assert struct.unpack('>II', png[16:24]) == (1, 1)
                 assert request('GET', tiff_url, cookie=owner)[2] == payload
                 assert request('POST', '%s/attachments/%s/delete' % (card_path, tiff_id.decode()), {}, cookie=owner)[0] == 200
-            print('PASS: TIFF thumbnails and original downloads (%s SQLite)' % backend)
+            print('PASS: TIFF thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200

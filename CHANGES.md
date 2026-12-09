@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Preserve full relation and field names when collecting board exports.
+  macOS HTTP tests on linked and CLI SQLite verify that Excel workbooks embed
+  valid TIFF previews and skip truncated TIFFs.
 - Preview TIFF attachments in the gallery and Excel exports on macOS when
   libtiff provides both allocation limits. Original downloads remain available.
 - Preview type 0 Wireless Bitmap (WBMP) attachments while preserving the original file.

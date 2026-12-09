@@ -182,6 +182,7 @@ begin
 end;
 
 function SelectionGraph(const T:TWLTenant; Params:TStrings;WholeBoard:Boolean=False):TJSONObject;
+const ChildTables:array[0..1] of string=('attachments','activities');
 var Lanes,Lists,Cards,Checks:TStringList; BoardId,Scope,CardScope,FieldScope:string; Previous,BindingIndex:Integer;TypedScope:TSelectionScope;
   Data,AuditData:TJSONObject;Bindings:TJSONArray;ReadHeld:Boolean;
   function Link(const Name,Column:string):string;
@@ -294,7 +295,7 @@ begin
     Table('card_comments',BoardScope('card_comments')+' AND '+CardOwner('card_comments'));
     Table('checklists','id IN ('+IdSet(Checks)+')');
     Table('checklist_items','checklistId IN ('+IdSet(Checks)+') AND '+Link('checklist_items','checklistId'));
-    for Scope in ['attachments','activities'] do
+    for Scope in ChildTables do
       Table(Scope,BoardScope(Scope)+' AND (('+CardOwner(Scope)+') OR (listId IN ('+IdSet(Lists)+') AND '+Link(Scope,'listId')+
         ') OR (swimlaneId IN ('+IdSet(Lanes)+') AND '+Link(Scope,'swimlaneId')+'))');
     if Bindings<>nil then for BindingIndex:=0 to TypedScope.Bindings.Count-1 do Bindings.Add(TypedScope.Bindings[BindingIndex]);
@@ -447,6 +448,14 @@ end;
 function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;IncludeFiles,AllowPublicGuest,ExcelMetadata:Boolean):TJSONObject;
 const Roots:array[0..8] of string=('swimlanes','lists','cards','card_comments','checklists','checklist_items','custom_fields','attachments','activities');
   ExportKeys:array[0..8] of string=('swimlanes','lists','cards','comments','checklists','checklistItems','customFields','attachments','activities');
+  // Inline array constructors can truncate later strings to the first literal's width.
+  CardPeople:array[0..1] of string=('members','assignees');
+  CardExtraFields:array[0..11] of string=('vote','poker','stickers','locations','parentIds','attachedCardIds','scrum',
+    'requesters','assigners','targetId_gantt','linkType_gantt','linkId_gantt');
+  FieldSettings:array[0..2] of string=('currencyCode','stringtemplateFormat','stringtemplateSeparator');
+  AttachmentFields:array[0..4] of string=('size','uploadedAt','uploadedAtOstrio','createdAt','userId');
+  CardUserFields:array[0..3] of string=('members','assignees','requesters','assigners');
+  WorkflowFields:array[0..2] of string=('rules','triggers','actions');
 var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Files,Attachment:TJSONObject;Source,Target:TJSONArray;
   I,J,Index:Integer;Relation,Options:TJSONArray;OptionRow,Settings:TJSONObject;FieldValue:TJSONData;Name,FileData,Key:string;Value:TJSONData;Rows:TWLRows;
   function ExportRow(const TableName:string;Index:Integer):TJSONObject;
@@ -494,8 +503,7 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
         end;
         Result.Delete('extra_json');
         if Extra is TJSONObject then
-          for FieldName in ['vote','poker','stickers','locations','parentIds','attachedCardIds','scrum',
-            'requesters','assigners','targetId_gantt','linkType_gantt','linkId_gantt'] do
+          for FieldName in CardExtraFields do
           begin
             Field:=TJSONObject(Extra).Find(FieldName);
             if (Field<>nil) and (Result.Find(FieldName)=nil) then Result.Add(FieldName,Field.Clone);
@@ -550,7 +558,7 @@ begin
       not FieldExportRowsAllowed(T.Db,UserId,BoardId,TJSONArray(Data.Find('card_custom_field_values')),AllowPublicGuest) then Exit;
     if not SelectionBindingsValid(T.Db,TJSONArray(Graph.Find('_export_bindings'))) then
       raise Exception.Create('Board export source changed');
-    for Name in ['members','assignees'] do
+    for Name in CardPeople do
     begin
       Source:=TJSONArray(Data.Find('card_'+Name));
       for I:=0 to Source.Count-1 do
@@ -646,7 +654,7 @@ begin
             Settings:=TJSONObject(GetJSON(Row.Get('settings_json','{}')));
             Row.Add('settings',Settings);
             Row.Delete('settings_json');
-            for Key in ['currencyCode','stringtemplateFormat','stringtemplateSeparator'] do
+            for Key in FieldSettings do
             begin
               Value:=Row.Find(Key);
               if (Value<>nil) and (Value.JSONType<>jtNull) then Settings.Add(Key,Value.Clone);
@@ -670,7 +678,7 @@ begin
             Value:=Row.FindPath('meta.cardId');if Value=nil then Value:=Row.Find('cardId');
             if Value<>nil then Attachment.Add('cardId',Value.Clone);
             Value:=Row.FindPath('meta.source');if Value<>nil then Attachment.Add('source',Value.Clone);
-            for Key in ['size','uploadedAt','uploadedAtOstrio','createdAt','userId'] do
+            for Key in AttachmentFields do
             begin
               Value:=Row.Find(Key);
               if (Value=nil) or (Value.JSONType=jtNull) then Value:=Row.FindPath('meta.'+Key);
@@ -681,7 +689,7 @@ begin
           end;
           if Name<>'attachments' then Remember(Row.Find('userId'));
           if Name='cards' then
-            for FileData in ['members','assignees','requesters','assigners'] do Remember(Row.Find(FileData));
+            for FileData in CardUserFields do Remember(Row.Find(FileData));
           if Name='cards' then
           begin
             Index:=Row.IndexOfName('description');
@@ -703,7 +711,7 @@ begin
         Result.Delete('cardDependencies');
         Result.Add('cardDependencies',Data.Find('card_dependencies').Clone);
       end;
-      for Name in ['rules','triggers','actions'] do
+      for Name in WorkflowFields do
       begin
         Result.Delete(Name);Result.Add(Name,Graph.Find(Name).Clone);
       end;
