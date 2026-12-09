@@ -584,6 +584,15 @@ def http_checks(server, tmp, backend):
         card_set(color='green')
         page = shown()
         assert b'minicard-green' not in page and b'card-details-green' in opened() and b'minicard-requested-by' not in page
+        # Older board records can store integer flags. A string is not a flag.
+        for path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(path) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='boards'").fetchone():
+                    con.execute("UPDATE boards SET settings_json=json_set(settings_json,"
+                                "'$.allowsCardColorOnMinicard',0,'$.allowsRequestedByOnMinicard','0') WHERE id=?",
+                                (board_id,))
+        page = shown()
+        assert b'minicard-green' not in page and b'minicard-requested-by' in page
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCardColorOnMinicard': True, 'allowsRequestedByOnMinicard': True}}])[0] == 200
         outsider_id = None
         for path in data.glob('**/files/db/wekan.db'):

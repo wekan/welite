@@ -3664,94 +3664,112 @@ end;
 function MinicardShows(Db: TWLDb; const BoardId, UserId: string; SetDates: Boolean): TMinicardShows;
 const Settings: array[0..3] of string = ('allowsReceivedDate', 'allowsStartDate', 'allowsDueDate', 'allowsEndDate');
 var i: Integer; Profile: TWLRows; Site, Setting: TJSONData; Raw: string;
+  Board: TJSONObject;
+
+  function Flag(const Field: string; Default: Boolean): Boolean;
+  var Value: TJSONData; Number: Int64;
+  begin
+    Result := Default;
+    if Board = nil then Exit;
+    Value := Board.Find(Field);
+    if Value = nil then Exit;
+    if Value.JSONType = jtBoolean then Result := Value.AsBoolean
+    else if (Value.JSONType = jtNumber) and TryStrToInt64(Value.AsJSON, Number) then Result := Number <> 0;
+  end;
+
 begin
-  Result.Labels := BoardSettingFlag(Db, BoardId, 'allowsLabelsOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsLabels', True));
-  Result.LinkedCard := BoardSettingFlag(Db, BoardId, 'allowsLinkedCardOnMinicard', True);
-  Result.Subtasks := BoardSettingFlag(Db, BoardId, 'allowsSubtasksOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsSubtasks', True));
-  Result.Stickers := BoardSettingFlag(Db, BoardId, 'allowsStickersOnMinicard', True);
-  Result.Poker := BoardSettingFlag(Db, BoardId, 'allowsPokerOnMinicard', True);
-  Result.Vote := BoardSettingFlag(Db, BoardId, 'allowsVoteOnMinicard', True);
-  Result.CustomFields := BoardSettingFlag(Db, BoardId, 'allowsCustomFieldsOnMinicard', False);
-  Result.Menu := BoardSettingFlag(Db, BoardId, 'allowsMinicardMenu', True);
-  Result.Collapse := BoardSettingFlag(Db, BoardId, 'allowsMinicardCollapse', True);
-  Result.ShowLists := BoardSettingFlag(Db, BoardId, 'allowsShowListsOnMinicard', False);
-  Result.AllowIndividualList := True;
-  Raw := SharedFirstDocument(Db, 'settings');
-  if Raw <> '' then
-  begin
-    Site := GetJSON(Raw);
-    try
-      Setting := Site.FindPath('cardFieldStates.minicardMenu');
-      if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Menu := False;
-      Setting := Site.FindPath('cardFieldStates.listTitle');
-      if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.AllowIndividualList := False;
-      Setting := Site.FindPath('cardFieldStates.collapse');
-      if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Collapse := False;
-    finally
-      Site.Free;
-    end;
-  end;
-  Result.Cover := BoardSettingFlag(Db, BoardId, 'allowsCoverAttachmentOnMinicard', True);
-  Result.LabelsAbove := BoardSettingFlag(Db, BoardId, 'labelsAboveTitleOnMinicard', False);
-  Result.LabelText := BoardSettingFlag(Db, BoardId, 'showLabelText', True);
-  if Result.Labels and (UserId <> '') then
-  begin
-    Profile := Db.Query('SELECT json_type(p,''$.showLabelTextOverride'') FROM (' +
-      'SELECT CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END AS p FROM users WHERE id=' +
-      QuotedStr(UserId) + ');');
-    if Length(Profile) > 0 then
-      if Profile[0][0] = 'true' then Result.LabelText := True
-      else if Profile[0][0] = 'false' then Result.LabelText := False;
-  end;
-  Result.Members := BoardSettingFlag(Db, BoardId, 'allowsMembersOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsMembers', True));
-  // getMinicardFlag: allowsAssigneeOnMinicard, else allowsAssignee, else on.
-  Result.Assignees := BoardSettingFlag(Db, BoardId, 'allowsAssigneeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsAssignee', True));
-  // Off unless the board turns them on.
-  Result.CommentCount := BoardSettingFlag(Db, BoardId, 'allowsCommentCountOnMinicard', True);
-  Result.Comments := BoardSettingFlag(Db, BoardId, 'allowsCommentsOnMinicard', False);
-  Result.Dependencies := BoardSettingFlag(Db, BoardId, 'allowsDependenciesOnMinicard', True);
-  Result.Creator := BoardSettingFlag(Db, BoardId, 'allowsCreatorOnMinicard', False);
-  Result.AttachmentCount := BoardSettingFlag(Db, BoardId, 'allowsBadgeAttachmentOnMinicard', False);
-  Result.Attachments := BoardSettingFlag(Db, BoardId, 'allowsAttachmentListOnMinicard', False);
-  Result.ChecklistTitle := BoardSettingFlag(Db, BoardId, 'allowsChecklistTitleOnMinicard', True);
-  Result.ChecklistDue := BoardSettingFlag(Db, BoardId, 'allowsChecklistDueDateOnMinicard', False);
-  Result.ChecklistCount := BoardSettingFlag(Db, BoardId, 'allowsChecklistCountBadgeOnMinicard', False);
-  Result.Complete := SetDates and BoardSettingFlag(Db, BoardId, 'allowsDueCompleteOnMinicard', False);
-  Result.SwimlaneName := BoardSettingFlag(Db, BoardId, 'allowsSwimlaneNameOnMinicard', False);
-  Result.SortingNumber := BoardSettingFlag(Db, BoardId, 'allowsCardSortingByNumber', True) and
-    BoardSettingFlag(Db, BoardId, 'allowsCardSortingByNumberOnMinicard', False);
-  Result.CardNumber := BoardSettingFlag(Db, BoardId, 'allowsCardNumberOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsCardNumber', False));
-  Result.RequestedBy := BoardSettingFlag(Db, BoardId, 'allowsRequestedByOnMinicard', True);
-  Result.AssignedBy := BoardSettingFlag(Db, BoardId, 'allowsAssignedByOnMinicard', True);
-  Result.SpentTime := BoardSettingFlag(Db, BoardId, 'allowsSpentTimeOnMinicard', BoardSettingFlag(Db, BoardId, 'allowsSpentTime', True));
-  Result.Location := BoardSettingFlag(Db, BoardId, 'allowsLocationOnMinicard', False);
-  Result.LastActivity := BoardSettingFlag(Db, BoardId, 'allowsActivitiesOnMinicard', False);
-  Result.DescriptionBadge := BoardSettingFlag(Db, BoardId, 'allowsDescriptionBadgeOnMinicard', True);
-  Result.DescriptionText := BoardSettingFlag(Db, BoardId, 'allowsDescriptionTextOnMinicard', False);
-  Result.DescriptionTitle := BoardSettingFlag(Db, BoardId, 'allowsDescriptionTitleOnMinicard', True);
-  Result.CardColor := BoardSettingFlag(Db, BoardId, 'allowsCardColorOnMinicard', True);
-  for i := 0 to 3 do
-    Result.Dates[i] := BoardSettingFlag(Db, BoardId, Settings[i] + 'OnMinicard',
-      BoardSettingFlag(Db, BoardId, Settings[i], True));
-  Result.DateOrder := CardDateOrder(Db, BoardId, 'minicard');
-  Result.ParentMode := '';
-  if BoardSettingFlag(Db, BoardId, 'allowsParentCardOnMinicard', True) then
-  begin
-    Profile := Db.Query('SELECT presentParentTask FROM boards WHERE id=' + QuotedStr(BoardId) + ';');
-    if Length(Profile) = 1 then
-      case Profile[0][0] of
-        'prefix-with-full-path', 'prefix-with-parent', 'subtext-with-full-path', 'subtext-with-parent':
-          Result.ParentMode := Profile[0][0];
+  Board := BoardSettings(Db, BoardId);
+  try
+    Result.Labels := Flag('allowsLabelsOnMinicard', Flag('allowsLabels', True));
+    Result.LinkedCard := Flag('allowsLinkedCardOnMinicard', True);
+    Result.Subtasks := Flag('allowsSubtasksOnMinicard', Flag('allowsSubtasks', True));
+    Result.Stickers := Flag('allowsStickersOnMinicard', True);
+    Result.Poker := Flag('allowsPokerOnMinicard', True);
+    Result.Vote := Flag('allowsVoteOnMinicard', True);
+    Result.CustomFields := Flag('allowsCustomFieldsOnMinicard', False);
+    Result.Menu := Flag('allowsMinicardMenu', True);
+    Result.Collapse := Flag('allowsMinicardCollapse', True);
+    Result.ShowLists := Flag('allowsShowListsOnMinicard', False);
+    Result.AllowIndividualList := True;
+    Raw := SharedFirstDocument(Db, 'settings');
+    if Raw <> '' then
+    begin
+      Site := GetJSON(Raw);
+      try
+        Setting := Site.FindPath('cardFieldStates.minicardMenu');
+        if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Menu := False;
+        Setting := Site.FindPath('cardFieldStates.listTitle');
+        if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.AllowIndividualList := False;
+        Setting := Site.FindPath('cardFieldStates.collapse');
+        if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Collapse := False;
+      finally
+        Site.Free;
       end;
+    end;
+    Result.Cover := Flag('allowsCoverAttachmentOnMinicard', True);
+    Result.LabelsAbove := Flag('labelsAboveTitleOnMinicard', False);
+    Result.LabelText := Flag('showLabelText', True);
+    if Result.Labels and (UserId <> '') then
+    begin
+      Profile := Db.Query('SELECT json_type(p,''$.showLabelTextOverride'') FROM (' +
+        'SELECT CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END AS p FROM users WHERE id=' +
+        QuotedStr(UserId) + ');');
+      if Length(Profile) > 0 then
+        if Profile[0][0] = 'true' then Result.LabelText := True
+        else if Profile[0][0] = 'false' then Result.LabelText := False;
+    end;
+    Result.Members := Flag('allowsMembersOnMinicard', Flag('allowsMembers', True));
+    // getMinicardFlag: allowsAssigneeOnMinicard, else allowsAssignee, else on.
+    Result.Assignees := Flag('allowsAssigneeOnMinicard', Flag('allowsAssignee', True));
+    // Off unless the board turns them on.
+    Result.CommentCount := Flag('allowsCommentCountOnMinicard', True);
+    Result.Comments := Flag('allowsCommentsOnMinicard', False);
+    Result.Dependencies := Flag('allowsDependenciesOnMinicard', True);
+    Result.Creator := Flag('allowsCreatorOnMinicard', False);
+    Result.AttachmentCount := Flag('allowsBadgeAttachmentOnMinicard', False);
+    Result.Attachments := Flag('allowsAttachmentListOnMinicard', False);
+    Result.ChecklistTitle := Flag('allowsChecklistTitleOnMinicard', True);
+    Result.ChecklistDue := Flag('allowsChecklistDueDateOnMinicard', False);
+    Result.ChecklistCount := Flag('allowsChecklistCountBadgeOnMinicard', False);
+    Result.Complete := SetDates and Flag('allowsDueCompleteOnMinicard', False);
+    Result.SwimlaneName := Flag('allowsSwimlaneNameOnMinicard', False);
+    Result.SortingNumber := Flag('allowsCardSortingByNumber', True) and
+      Flag('allowsCardSortingByNumberOnMinicard', False);
+    Result.CardNumber := Flag('allowsCardNumberOnMinicard', Flag('allowsCardNumber', False));
+    Result.RequestedBy := Flag('allowsRequestedByOnMinicard', True);
+    Result.AssignedBy := Flag('allowsAssignedByOnMinicard', True);
+    Result.SpentTime := Flag('allowsSpentTimeOnMinicard', Flag('allowsSpentTime', True));
+    Result.Location := Flag('allowsLocationOnMinicard', False);
+    Result.LastActivity := Flag('allowsActivitiesOnMinicard', False);
+    Result.DescriptionBadge := Flag('allowsDescriptionBadgeOnMinicard', True);
+    Result.DescriptionText := Flag('allowsDescriptionTextOnMinicard', False);
+    Result.DescriptionTitle := Flag('allowsDescriptionTitleOnMinicard', True);
+    Result.CardColor := Flag('allowsCardColorOnMinicard', True);
+    for i := 0 to 3 do
+      Result.Dates[i] := Flag(Settings[i] + 'OnMinicard',
+        Flag(Settings[i], True));
+    Result.DateOrder := CardDateOrder(Db, BoardId, 'minicard');
+    Result.ParentMode := '';
+    if Flag('allowsParentCardOnMinicard', True) then
+    begin
+      Profile := Db.Query('SELECT presentParentTask FROM boards WHERE id=' + QuotedStr(BoardId) + ';');
+      if Length(Profile) = 1 then
+        case Profile[0][0] of
+          'prefix-with-full-path', 'prefix-with-parent', 'subtext-with-full-path', 'subtext-with-parent':
+            Result.ParentMode := Profile[0][0];
+        end;
+    end;
+    Result.TextNotesTable := '';
+    if IsShared(Db) and Flag('allowsTextNotesOnMinicard', False) then
+    begin
+      Profile := Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''card_text_notes'';');
+      if Length(Profile) = 1 then
+        Result.TextNotesTable := '"' + StringReplace(Profile[0][0], '"', '""', [rfReplaceAll]) + '"';
+    end;
+    Result.SetDates := SetDates;
+  finally
+    Board.Free;
   end;
-  Result.TextNotesTable := '';
-  if IsShared(Db) and BoardSettingFlag(Db, BoardId, 'allowsTextNotesOnMinicard', False) then
-  begin
-    Profile := Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''card_text_notes'';');
-    if Length(Profile) = 1 then
-      Result.TextNotesTable := '"' + StringReplace(Profile[0][0], '"', '""', [rfReplaceAll]) + '"';
-  end;
-  Result.SetDates := SetDates;
 end;
 
 type

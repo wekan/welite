@@ -36,6 +36,8 @@ function LayoutApply(const Side: string; const Stored: array of string): TString
 // A board's stored field order of the side (cardFieldOrder,
 // minicardFieldOrder), canonical.
 function BoardFieldOrder(Db: TWLDb; const BoardId, Side: string): TStringArray;
+// The parsed settings document, owned by the caller.
+function BoardSettings(Db: TWLDb; const BoardId: string): TJSONObject;
 // The minicard's pieces (labels, dates, members, assignees, comments) in the
 // order of the board's Minicard pane: its sections, then its rows; none of a
 // section the pane hides. Db nil: the default order.
