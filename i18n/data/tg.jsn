@@ -1,4 +1,5 @@
 {
+  "forecast-done": "то __p50__ 50 %, то __p85__ 85 %",
   "at-risk-reason-overdue": "мӯҳлаташ гузашта",
   "at-risk-reason-due-soon": "дар ду рӯз мӯҳлат дорад ва камтар аз нисфи рӯйхат иҷро шудааст",
   "at-risk-reason-blocked": "аз ҷониби __card__ манъ шудааст",

@@ -1,4 +1,5 @@
 {
+  "forecast-done": "50 % עד __p50__, 85 % עד __p85__",
   "at-risk-reason-overdue": "באיחור",
   "at-risk-reason-due-soon": "יעד בתוך יומיים ופחות ממחצית רשימת הבדיקה בוצעה",
   "at-risk-reason-blocked": "חסום על ידי __card__",

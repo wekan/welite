@@ -1,4 +1,5 @@
 {
+  "forecast-done": "50 % ĝis __p50__, 85 % ĝis __p85__",
   "at-risk-reason-overdue": "posttempa",
   "at-risk-reason-due-soon": "limdato post du tagoj kun malpli ol duono de la kontrollisto farita",
   "at-risk-reason-blocked": "blokita de __card__",

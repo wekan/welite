@@ -1,4 +1,5 @@
 {
+  "forecast-done": "50 % by __p50__, 85 % by __p85__",
   "at-risk-reason-overdue": "overdue",
   "at-risk-reason-due-soon": "due within two days with less than half of its checklist done",
   "at-risk-reason-blocked": "blocked by __card__",

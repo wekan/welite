@@ -109,7 +109,7 @@ implementation
 
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
-  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk,
+  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore,
   wlcrypt, wlscrummerge, wlselect, wlcfspec;
 
 const
@@ -3754,7 +3754,12 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Flowtime, Pomodoro, AtRisk: Boolean;
+    Flowtime, Pomodoro, AtRisk, Forecast: Boolean;
+    ForecastNow: TDateTime;
+    ForecastHistory: array of record
+      BoardId: string;
+      Samples: TCycleTimes;
+    end;
     Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
@@ -3821,6 +3826,8 @@ begin
     Result.Collapse := Flag('allowsMinicardCollapse', True);
     Result.ShowLists := Flag('allowsShowListsOnMinicard', False);
     Result.AllowIndividualList := True;
+    Result.Forecast := Flag('allowsForecastOnMinicard', False);
+    Result.ForecastNow := LocalTimeToUniversal(Now);
     Raw := SharedFirstDocument(Db, 'settings');
     if Raw <> '' then
     begin
@@ -3830,6 +3837,8 @@ begin
         if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Menu := False;
         Setting := Site.FindPath('cardFieldStates.listTitle');
         if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.AllowIndividualList := False;
+        Setting := Site.FindPath('cardFieldStates.forecast');
+        if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Forecast := False;
         Setting := Site.FindPath('cardFieldStates.collapse');
         if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Collapse := False;
       finally
@@ -4367,7 +4376,52 @@ begin
       HtmlAttr(Caption) + '"><span class="badge-icon"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span></div>';
 end;
 
-function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
+function MinicardForecastBadge(Db: TWLDb; Words: TWLTranslator;
+  const UserId, BoardId, CardId, LinkedId: string; var Shows: TMinicardShows): string;
+var SourceBoard, SourceCard, P50, P85, Caption: string;
+    Rows: TWLRows;
+    Forecast: TCardForecast;
+    Card: TForecastCard;
+    i: Integer;
+begin
+  Result := '';
+  if UserId = '' then Exit;
+  SourceBoard := BoardId;
+  SourceCard := CardId;
+  if LinkedId <> '' then
+  begin
+    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or
+      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+  end;
+  Rows := Db.Query('SELECT c.startAt,c.createdAt FROM cards c WHERE c.id=' + QuotedStr(SourceCard) +
+    ' AND c.boardId=' + QuotedStr(SourceBoard) + ' AND c.archived=0 AND c.deletedAt IS NULL ' +
+    'AND COALESCE(c.dueComplete,0)=0 AND COALESCE(c.endAt,'''')='''';');
+  if Length(Rows) = 0 then Exit;
+  Card := Default(TForecastCard);
+  if not TryISO8601ToDate(Rows[0][0], Card.Started, True) then Card.Started := 0;
+  if not TryISO8601ToDate(Rows[0][1], Card.Created, True) then Card.Created := 0;
+  i := 0;
+  while (i < Length(Shows.ForecastHistory)) and (Shows.ForecastHistory[i].BoardId <> SourceBoard) do Inc(i);
+  if i = Length(Shows.ForecastHistory) then
+  begin
+    SetLength(Shows.ForecastHistory, i + 1);
+    Shows.ForecastHistory[i].BoardId := SourceBoard;
+    Shows.ForecastHistory[i].Samples := LoadForecastSamples(Db, SourceBoard, UserId,
+      AssignedOnlyMember(Db, UserId, SourceBoard), Shows.ForecastNow);
+  end;
+  if not ForecastForCard(Card, Shows.ForecastHistory[i].Samples, Shows.ForecastNow, Forecast) then Exit;
+  P50 := FormatShownDate(Copy(DateToISO8601(Forecast.P50, True), 1, 10), ViewDateFormat);
+  P85 := FormatShownDate(Copy(DateToISO8601(Forecast.P85, True), 1, 10), ViewDateFormat);
+  Caption := Words.Text('forecast-done', '50 % by __p50__, 85 % by __p85__');
+  Caption := StringReplace(Caption, '__p50__', P50, [rfReplaceAll]);
+  Caption := StringReplace(Caption, '__p85__', P85, [rfReplaceAll]);
+  Result := '<div class="badge minicard-forecast js-minicard-forecast" title="' + HtmlAttr(Caption) +
+    '"><span class="badge-icon"><i class="fa fa-line-chart" aria-hidden="true"></i></span>' +
+    '<span class="badge-text">' + E(P85) + '</span></div>';
+end;
+
+function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; var Shows: TMinicardShows;
   const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup, ListTitle, CardKind, FlowCount, PomodoroCount:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
@@ -4427,6 +4481,8 @@ begin
   begin
     if (Shows.DateOrder[n] = 'atRisk') and Shows.AtRisk then
       Line := Line + MinicardRiskBadge(Db, Words, UserId, BoardId, CardId, LinkedId);
+    if (Shows.DateOrder[n] = 'forecast') and Shows.Forecast then
+      Line := Line + MinicardForecastBadge(Db, Words, UserId, BoardId, CardId, LinkedId, Shows);
     i := IndexStr(Shows.DateOrder[n], Kinds);
     if (i >= 0) and Shows.Dates[i] and (Dates[i] <> '') then
     begin

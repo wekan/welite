@@ -293,6 +293,47 @@ def http_checks(server, tmp, backend):
                 conn.execute('UPDATE boards SET settings_json=? WHERE id=?', (*settings, board_id))
         print('PASS: At Risk minicard (%s SQLite)' % backend)
 
+        forecast_db = data / 'local/files/db/wekan.db'
+        restricted_id = None
+        with sqlite3.connect(forecast_db) as conn:
+            start_at, = conn.execute('SELECT startAt FROM cards WHERE id=?', (card_id,)).fetchone()
+            forecast_settings, = conn.execute('SELECT settings_json FROM boards WHERE id=?', (board_id,)).fetchone()
+            for days in range(1, 6):
+                conn.execute(
+                    "INSERT INTO cards(id,boardId,listId,swimlaneId,title,userId,archived,archivedAt,"
+                    "createdAt,modifiedAt,dateLastActivity) SELECT ?,boardId,listId,swimlaneId,"
+                    "'Forecast sample',userId,1,strftime('%Y-%m-%dT%H:%M:%fZ','now'),"
+                    "strftime('%Y-%m-%dT%H:%M:%fZ','now',?),modifiedAt,dateLastActivity FROM cards WHERE id=?",
+                    ('forecastSample' + str(days), '-%d days' % days, card_id))
+            conn.execute("UPDATE cards SET startAt=strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 hour') WHERE id=?", (card_id,))
+        try:
+            assert b'js-minicard-forecast' not in request('GET', route, cookie=owner)[2]
+            with sqlite3.connect(forecast_db) as conn:
+                conn.execute("UPDATE boards SET settings_json=json_set(COALESCE(settings_json,'{}'),"
+                             "'$.allowsForecastOnMinicard',json('true')) WHERE id=?", (board_id,))
+            assert b'js-minicard-forecast" title="50 % by ' in request('GET', route, cookie=owner)[2]
+            status, _, _, restricted_cookies = request('POST', '/sign-in', {'username': 'stranger', 'password': 'test-password'})
+            assert status == 302
+            restricted = 'meteor_login_token=' + cookie_value(restricted_cookies, 'meteor_login_token')
+            with sqlite3.connect(forecast_db) as conn:
+                restricted_id, = conn.execute("SELECT id FROM users WHERE username='stranger'").fetchone()
+                conn.execute('INSERT INTO board_members(boardId,userId,isReadAssignedOnly) VALUES(?,?,1)', (board_id, restricted_id))
+                conn.execute('INSERT INTO card_assignees(cardId,userId) VALUES(?,?)', (card_id, restricted_id))
+            status, _, restricted_page, _ = request('GET', route, cookie=restricted)
+            assert status == 200 and b'View Card' in restricted_page and b'js-minicard-forecast' not in restricted_page
+            with sqlite3.connect(forecast_db) as conn:
+                conn.execute("DELETE FROM cards WHERE id='forecastSample5'")
+            assert b'js-minicard-forecast' not in request('GET', route, cookie=owner)[2]
+        finally:
+            with sqlite3.connect(forecast_db) as conn:
+                if restricted_id is not None:
+                    conn.execute('DELETE FROM card_assignees WHERE cardId=? AND userId=?', (card_id, restricted_id))
+                    conn.execute('DELETE FROM board_members WHERE boardId=? AND userId=?', (board_id, restricted_id))
+                conn.execute("DELETE FROM cards WHERE id LIKE 'forecastSample%'")
+                conn.execute('UPDATE cards SET startAt=? WHERE id=?', (start_at, card_id))
+                conn.execute('UPDATE boards SET settings_json=? WHERE id=?', (forecast_settings, board_id))
+        print('PASS: Forecast minicard (%s SQLite)' % backend)
+
         # Existing WeKan rows can contain a bulk checklist edit.
         checklist_row = dict(
             _id='bulk-checklist-history', entityType='checklist', entityId='checklist',
