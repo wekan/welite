@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Add, rename, and remove single-select and multi-select dropdown options
+  from the card picker. Renaming preserves card selections, and a stale
+  editor cannot overwrite newer option changes.
 - Edit a string-template field's format and separator from the card
   picker. Saved items keep their original values, and an empty separator
   joins them directly.

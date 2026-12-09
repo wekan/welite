@@ -1535,6 +1535,33 @@ def http_checks(server, tmp, backend):
                       {'$set': {'settings.stringtemplateSeparator': ''}}])[0] == 200
         assert b'>[one][two]<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert request('POST', template_delete, {}, cookie=owner)[0] == 200
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Option check', 'type': 'dropdown', 'card': card_id}, cookie=owner)[0] == 200
+        definitions = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        option_delete, option_id = (part.decode() for part in re.search(
+            rb'action="([^"]+/custom-fields/([^/"]+)/delete)"><p>Option check', definitions).groups())
+
+        def set_options(previous, items, cookie=owner):
+            return method('/customFields/update', [{'_id': option_id},
+                          {'$set': {'settings.dropdownItems': dict(previous=previous, items=items)}}], cookie=cookie)[0]
+
+        assert set_options([], [dict(id='', name='Blue'), dict(id='', name='Red')]) == 200
+        options_api = '/api/boards/%s/custom-fields/%s' % (board_id, option_id)
+        options = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
+        blue, red = ({'id': item['_id'], 'name': item['name']} for item in options)
+        option_path = card_path + '/custom-fields/' + option_id
+        assert request('POST', option_path + '/toggle', {}, cookie=owner)[0] == 200
+        assert request('POST', option_path, {'value': blue['id']}, cookie=owner)[0] == 200
+        replacement = [dict(id=blue['id'], name='Azure'), dict(id='', name='Green')]
+        assert set_options([blue, red], replacement, cookie=silent) == 403
+        assert set_options([blue, red], replacement) == 200
+        assert set_options([blue, red], replacement) == 400
+        options = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
+        assert [(item['_id'], item['name']) for item in options[:1]] == [(blue['id'], 'Azure')]
+        assert [item['name'] for item in options] == ['Azure', 'Green']
+        page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'>Azure<' in page and b'data-option-id="' + blue['id'].encode() + b'" value="Azure"' in page
+        assert request('POST', option_delete, {}, cookie=owner)[0] == 200
         for term in ('123.45', '+123,450'):
             assert [match['id'] for match in search_cards(term)[1]] == [card_id]
         assert search_cards('123')[1] == []

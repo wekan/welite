@@ -110,7 +110,7 @@ implementation
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst,
-  wlcrypt, wlscrummerge, wlselect;
+  wlcrypt, wlscrummerge, wlselect, wlcfspec;
 
 const
   STATIC_HEAD =
@@ -2051,7 +2051,7 @@ end;
 // cardCustomFieldsPopup: every field of the board the user may see, ticked
 // when it is on this card; a click puts it on or takes it off.
 function CustomFieldsPopup(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, CardId, BoardTitle: string): string;
-var R, Boards: TWLRows; i: Integer; Board: TWLRow; BoardAdmin, CanEdit: Boolean; Edits, Popup: string;
+var R, Boards, Options: TWLRows; i: Integer; Board, Option: TWLRow; BoardAdmin, CanEdit: Boolean; Edits, Popup, OptionsHtml: string;
 
   function FieldFlag(const FieldName, Key, Caption, Value: string): string;
   begin
@@ -2099,11 +2099,27 @@ begin
       Popup := 'edit-custom-field-' + IntToStr(i);
       Result := Result + '<button type="button" class="quiet-button js-open-edit-custom-field" data-edit-popup="' + Popup +
         '">' + E(Words.Text('editCustomFieldPopup-title', 'Edit Field')) + '</button>';
+      OptionsHtml := '';
+      if (R[i][12] = 'dropdown') or (R[i][12] = 'dropdownMultiSelect') then
+      begin
+        Options := Db.Query('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId=' +
+          QuotedStr(R[i][0]) + ' ORDER BY sort,id;');
+        OptionsHtml := '<fieldset class="js-field-dropdown-options"><legend>' +
+          E(Words.Text('custom-field-dropdown-options', 'List Options')) + '</legend>';
+        for Option in Options do
+          OptionsHtml := OptionsHtml + '<input class="js-field-dropdown-option" type="text" maxlength="1000" data-option-id="' +
+            HtmlAttr(Option[0]) + '" value="' + HtmlAttr(Option[1]) + '" aria-label="' +
+            HtmlAttr(Words.Text('custom-field-dropdown-options', 'List Options')) + '">';
+        OptionsHtml := OptionsHtml + '<input class="js-field-dropdown-option last" type="text" maxlength="1000" data-option-id=""' +
+          ' placeholder="' + HtmlAttr(Words.Text('custom-field-dropdown-options-placeholder', 'Press enter to add more options')) +
+          '" aria-label="' + HtmlAttr(Words.Text('custom-field-dropdown-options', 'List Options')) + '"></fieldset>';
+      end;
       Edits := Edits + '<template class="js-pop-over-template" data-pop="' + Popup + '" data-title="' +
         HtmlAttr(Words.Text('editCustomFieldPopup-title', 'Edit Field')) + '"><form class="js-edit-custom-field" data-field-id="' +
         HtmlAttr(R[i][0]) + '"><label>' + E(Words.Text('name', 'Name')) +
         '<input type="text" name="name" required maxlength="200" value="' + HtmlAttr(R[i][1]) + '"></label>' +
         IfThen(R[i][12] = 'currency', FieldCurrencySelect(Words, R[i][14]), '') +
+        OptionsHtml +
         IfThen(R[i][12] = 'stringtemplate',
           '<label>' + E(Words.Text('custom-field-stringtemplate-format', 'Format (use %{value} as placeholder)')) +
           '<input type="text" data-template-setting="stringtemplateFormat" maxlength="8192" value="' + HtmlAttr(R[i][15]) +
@@ -8749,8 +8765,84 @@ begin
   finally Before.Free; Settings.Free; Stored.Free; end;
 end;
 
+function DropdownPickerSql(Db: TWLDb; const FieldId: string; Edit: TJSONData;
+  out BeforeGuard, Mutation, AfterGuard: string): Boolean;
+var Previous, Items, Added: TJSONArray; Settings: TJSONObject; Row: TJSONData;
+  Existing: TWLRows; Used: TStringList; i, j: Integer; Id, Name, Scope, Bindings: string; Guid: TGUID;
+
+  function OptionGuard(const OptionId, OptionName: string): string;
+  begin
+    Result := ' AND EXISTS(SELECT 1' + Scope + ' AND id=' + QuotedStr(OptionId) +
+      ' AND name=' + QuotedStr(OptionName) + ')';
+  end;
+
+begin
+  Result := False;
+  BeforeGuard := ''; Mutation := ''; AfterGuard := '';
+  if not (Edit is TJSONObject) then Exit;
+  Row := TJSONObject(Edit).Find('previous');
+  if not (Row is TJSONArray) then Exit;
+  Previous := TJSONArray(Row);
+  Row := TJSONObject(Edit).Find('items');
+  if not (Row is TJSONArray) then Exit;
+  Items := TJSONArray(Row);
+  if Items.Count > 500 then Exit;
+  Scope := ' FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(FieldId);
+  Existing := Db.Query('SELECT id,name' + Scope + ' ORDER BY sort,id;');
+  if Previous.Count <> Length(Existing) then Exit;
+  BeforeGuard := ' AND (SELECT count(*)' + Scope + ')=' + IntToStr(Previous.Count);
+  AfterGuard := '(SELECT count(*)' + Scope + ')=' + IntToStr(Items.Count);
+  for i := 0 to High(Existing) do
+  begin
+    Row := Previous.Items[i];
+    if not (Row is TJSONObject) or (TJSONObject(Row).Get('id', '') <> Existing[i][0]) or
+      (TJSONObject(Row).Get('name', '') <> Existing[i][1]) then Exit;
+    BeforeGuard := BeforeGuard + OptionGuard(Existing[i][0], Existing[i][1]);
+  end;
+  Settings := TJSONObject.Create;
+  Used := TStringList.Create;
+  try
+    Used.CaseSensitive := True;
+    Added := TJSONArray.Create;
+    Settings.Add('dropdownItems', Added);
+    for i := 0 to Items.Count - 1 do
+    begin
+      Row := Items.Items[i];
+      if not (Row is TJSONObject) or not (TJSONObject(Row).Find('id') is TJSONString) or
+        not (TJSONObject(Row).Find('name') is TJSONString) then Exit;
+      Id := TJSONObject(Row).Get('id', '');
+      Name := Trim(TJSONObject(Row).Get('name', ''));
+      if (Name = '') or (Length(Name) > 1000) or (Pos(#0, Name) <> 0) then Exit;
+      if Id = '' then
+      begin
+        if CreateGUID(Guid) <> 0 then Exit;
+        Id := Copy(GuidToString(Guid), 2, 36);
+        Added.Add(TJSONObject.Create(['_id', Id, 'name', Name]));
+      end
+      else
+      begin
+        j := 0;
+        while (j < Length(Existing)) and (Existing[j][0] <> Id) do Inc(j);
+        if (j = Length(Existing)) or (Used.IndexOf(Id) >= 0) then Exit;
+        if Existing[j][1] <> Name then Mutation := Mutation + DropdownRenameScript(Db, FieldId, Id, Name);
+      end;
+      Used.Add(Id);
+      AfterGuard := AfterGuard + OptionGuard(Id, Name);
+    end;
+    for i := 0 to High(Existing) do
+      if Used.IndexOf(Existing[i][0]) < 0 then
+        Mutation := Mutation + 'DELETE' + Scope + ' AND id=' + QuotedStr(Existing[i][0]) + '; ';
+    if Added.Count > 0 then
+    begin
+      Mutation := Mutation + DropdownScript(Db, FieldId, Settings, Bindings, Length(Existing) > 0);
+      Mutation := Bindings + Mutation;
+    end;
+    Result := True;
+  finally Used.Free; Settings.Free; end;
+end;
+
 function CardSettingsMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
-var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field, KindsSql, Kind, TypeGuard: string; Fields: TStringArray; i, KindIndex: Integer; V, KindItem: TJSONData;
+var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field, KindsSql, Kind, TypeGuard, DropdownBefore, DropdownMutation, DropdownAfter: string; Fields: TStringArray; i, KindIndex: Integer; V, KindItem: TJSONData;
   R: TWLRows; Refused: Boolean;
   ScrumArgs: TJSONArray; BoardFlags, ScrumChanges, ScrumFlags: TJSONObject;
 begin
@@ -8994,6 +9086,9 @@ begin
     Cols := '';
     KindsSql := '';
     TypeGuard := '';
+    DropdownBefore := '';
+    DropdownMutation := '';
+    DropdownAfter := '1';
     for i := 0 to SetPart.Count - 1 do
     begin
       Path := SetPart.Names[i]; V := SetPart.Items[i];
@@ -9013,6 +9108,13 @@ begin
           (Length(T.Db.Query('SELECT 1 WHERE 1' + TypeGuard + ';')) <> 1) then Exit;
         Cols := Cols + ',' + IfThen(Path = 'settings.stringtemplateFormat', 'stringtemplateFormat', 'stringtemplateSeparator') +
           '=' + QuotedStr(V.AsString);
+      end
+      else if Path = 'settings.dropdownItems' then
+      begin
+        TypeGuard := ' AND EXISTS(SELECT 1 FROM custom_fields WHERE id=' + QuotedStr(Id) +
+          ' AND type IN (''dropdown'',''dropdownMultiSelect''))';
+        if (Length(T.Db.Query('SELECT 1 WHERE 1' + TypeGuard + ';')) <> 1) or
+          not DropdownPickerSql(T.Db, Id, V, DropdownBefore, DropdownMutation, DropdownAfter) then Exit;
       end
       else if (Path = 'cardKinds') and (V is TJSONArray) and (V.Count <= 2) then
       begin
@@ -9037,7 +9139,7 @@ begin
         Cols := Cols + ',' + Path + '=' + IfThen(V.AsBoolean, '1', '0')
       else begin Error := 'Access denied'; Exit(403); end;
     end;
-    if (Cols = '') and (KindsSql = '') then Exit;
+    if (Cols = '') and (KindsSql = '') and (DropdownMutation = '') then Exit;
     Sql := '';
     V := SetPart.Find('alwaysOnCard');
     if (V <> nil) and V.AsBoolean then
@@ -9048,9 +9150,10 @@ begin
     if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM custom_field_boards WHERE customFieldId=' +
       QuotedStr(Id) + ') AND NOT EXISTS(SELECT 1 FROM custom_field_boards b WHERE b.customFieldId=' + QuotedStr(Id) +
       ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.boardId AND m.userId=' + QuotedStr(UserId) +
-      ' AND m.isActive=1 AND m.isAdmin=1))' + TypeGuard + ' THEN 1 ELSE json(''Custom field permission changed'') END; ' +
+      ' AND m.isActive=1 AND m.isAdmin=1))' + TypeGuard + DropdownBefore + ' THEN 1 ELSE json(''Custom field permission changed'') END; ' +
       'UPDATE custom_fields SET modifiedAt=' + QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',
-      LocalTimeToUniversal(Now))) + Cols + ' WHERE id=' + QuotedStr(Id) + '; ' + KindsSql + Sql + 'COMMIT;') then
+      LocalTimeToUniversal(Now))) + Cols + ' WHERE id=' + QuotedStr(Id) + '; ' + KindsSql + DropdownMutation + Sql +
+      'SELECT CASE WHEN ' + DropdownAfter + ' THEN 1 ELSE json(''Dropdown options changed'') END; COMMIT;') then
     begin T.Db.Exec('ROLLBACK;'); Error := 'Could not save'; Exit(500); end;
   end
   else begin Error := 'Method not found'; Exit(404); end;
