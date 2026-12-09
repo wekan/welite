@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ci Taiga, ubbil Admin > Project > Export te yeb dump bu projet bi (ubbil fiise .json.gz bi njëkk), ba noppi taf JSON bi. Status yu user story dañuy nekk limu yi, user story yi dañuy nekk karta yi ak seen liggéey ni liggéey yu ndaw, epic ak issue yi dañuy am seen yoon, te sprint, tag, xalaat ak attribute yu ñu def ci soxla dañuy ànd ak ñoom. Takkaay yi duñu leen dugal.",
   "import-report-heading": "Dugal nañu ko ak ay artu",
   "import-report-description": "Tablo bi sos nañu ko, waaye maneesul a indi yenn xaaj yi ci dencukaay bi. Rapoor boobu deñc nañu ko ci Paneelu admin → Jafe-jafe yi → Delloo.",
-  "import-report-open-board": "Ubbil tablo bi"
+  "import-report-open-board": "Ubbil tablo bi",
+  "admin-only-field": "Wonewul rekk ci admin bord bi",
+  "read-only-field": "Jàng rekk: bokkkat yépp dañuy gis njëg bi, admin yu tablo rekk ñoo koy soppi"
 }

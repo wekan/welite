@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Programoje Taiga atverkite Admin > Project > Export ir atsisiųskite projekto duomenų kopiją (pirmiausia išpakuokite .json.gz failą), tada įklijuokite jo JSON turinį. Naudotojų istorijų būsenos tampa sąrašais, naudotojų istorijos — kortelėmis, kurių užduotys tampa antrinėmis užduotimis; epai ir darbo elementai gauna atskiras plaukimo juostas, taip pat perkeliami sprintai, žymos, komentarai ir pasirinktiniai atributai. Priedai neimportuojami.",
   "import-report-heading": "Importuota su įspėjimais",
   "import-report-description": "Lenta sukurta, tačiau kai kurių failo dalių perkelti nepavyko. Ta pati ataskaita saugoma skiltyje Administravimo skydelis → Problemos → Atkūrimas.",
-  "import-report-open-board": "Atverti lentą"
+  "import-report-open-board": "Atverti lentą",
+  "admin-only-field": "Matoma tik lentos administratoriams",
+  "read-only-field": "Tik skaityti: kiekvienas narys mato reikšmę, ją keičia tik lentos administratoriai"
 }

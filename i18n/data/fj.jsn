@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ena Taiga, dolava na Admin > Project > Export ka lavetaka mai na project dump (dolava taumada e dua na faile .json.gz), oti biuta mai na kena JSON. Na ituvaki ni user story e yaco me lisi, na user story e yaco me kadi vata kei na nodra cakacaka me cakacaka lailai, na epic kei na leqa e soli vei rau na nodra sala, ka na sprint, ivakatakilakila, vakasama kei na tikina digitaki e lako vata mai. Na ka e semati e sega ni kauta mai.",
   "import-report-heading": "Sa kau mai kei na ivakasala ni qaqarauni",
   "import-report-description": "Sa buli na vola, ia eso na tiki ni faile e sega ni rawa ni kau mai. Na itukutuku vata ga e maroroi ena Tabana ni dauniveiliutaki → Leqa → Veivakalesui.",
-  "import-report-open-board": "Dolava na vola"
+  "import-report-open-board": "Dolava na vola",
+  "admin-only-field": "Rai wale ga na turaga ni veiliutaki ni bod",
+  "read-only-field": "Wilika ga: na lewe ni soqosoqo kece e raica na ivakarau, ia ga na dauniveiliutaki ni vola e veisautaka"
 }

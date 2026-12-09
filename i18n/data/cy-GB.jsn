@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Yn Taiga, agorwch Admin > Project > Export a lawrlwythwch ddymp y prosiect (dadbaciwch ffeil .json.gz yn gyntaf), yna gludwch ei JSON. Daw statwsau straeon defnyddwyr yn rhestrau, straeon defnyddwyr yn gardiau gyda'u tasgau yn is-dasgau, mae epigau a materion yn cael lonydd nofio eu hunain, a daw sbrintiau, tagiau, sylwadau a phriodoleddau personol hefyd. Ni chaiff ymlyniadau eu mewnforio.",
   "import-report-heading": "Wedi'i fewnforio gyda rhybuddion",
   "import-report-description": "Crëwyd y bwrdd, ond ni ellid dod â rhai rhannau o'r ffeil drosodd. Cedwir yr un adroddiad yn Panel Gweinyddu → Problemau → Adfer.",
-  "import-report-open-board": "Agor y bwrdd"
+  "import-report-open-board": "Agor y bwrdd",
+  "admin-only-field": "Gweladwy i weinyddwyr y bwrdd yn unig",
+  "read-only-field": "Darllen yn unig: mae pob aelod yn gweld y gwerth, dim ond gweinyddwyr y bwrdd sy'n ei newid"
 }

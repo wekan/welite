@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Long Taiga, opim Admin > Project > Export na daunlodim dump bilong projek (opim fail .json.gz pastaim), nau pestim JSON bilong em. Ol stetas bilong user story i kamap ol lis, ol user story i kamap ol kat wantaim ol wok bilong ol olsem liklik wok, ol epic na isyu i kisim rot bilong ol yet, na ol sprint, tag, tok na ol atribut bilong yu yet i kam wantaim. Ol samting i pas i no kam insait.",
   "import-report-heading": "Ol i bringim i kam wantaim ol tok lukaut",
   "import-report-description": "Ol i wokim bot pinis, tasol ol i no inap bringim sampela hap bilong fail i kam. Dispela ripot i stap tu long Panel bilong admin → Ol hevi → Putim bek.",
-  "import-report-open-board": "Opim bot"
+  "import-report-open-board": "Opim bot",
+  "admin-only-field": "Ol admin bilong bod tasol i ken lukim",
+  "read-only-field": "Ritim tasol: olgeta memba i lukim namba, ol admin bilong bot tasol i senisim"
 }

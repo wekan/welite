@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Iepenje yn Taiga Admin > Project > Export en download de projektdump (pak earst in .json.gz-bestân út), plak dan de JSON. Statussen fan user stories wurde listen, user stories wurde kaarten mei harren taken as subtaken, epics en issues krije harren eigen swimbanen, en sprints, tags, kommentaren en oanpaste attributen komme mei. Taheaksels wurde net ymportearre.",
   "import-report-heading": "Ymportearre mei warskôgingen",
   "import-report-description": "It boerd is oanmakke, mar guon dielen fan it bestân koene net oernommen wurde. Itselde rapport wurdt bewarre yn Adminpaniel → Problemen → Werstel.",
-  "import-report-open-board": "Iepenje it boerd"
+  "import-report-open-board": "Iepenje it boerd",
+  "admin-only-field": "Allinnich sichtber foar boerdbehearders",
+  "read-only-field": "Allinnich lêze: elk lid sjocht de wearde, allinnich boerdbehearders feroarje him"
 }

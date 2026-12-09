@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Í Taiga, lat Admin > Project > Export upp og tak verkætlanartømingina niður (pakka eina .json.gz-fílu upp fyrst), set síðan JSON hennara inn. Støður hjá brúkarasøgum verða til listar, brúkarasøgur verða til kort við uppgávum sínum sum undiruppgávum, epikkir og mál fáa egin bein, og sprintir, frámerki, viðmerkingar og egin eginleikar koma við. Viðheft verða ikki innflutt.",
   "import-report-heading": "Innflutt við ávaringum",
   "import-report-description": "Talvan varð stovnað, men summir partar av fíluni kundu ikki flytast inn. Sama frágreiðing verður goymd í Umsitaraborð → Trupulleikar → Endurstovnan.",
-  "import-report-open-board": "Lat talvuna upp"
+  "import-report-open-board": "Lat talvuna upp",
+  "admin-only-field": "Bert sjónlig fyri stjórnarfólk hjá tavluni",
+  "read-only-field": "Bert lesing: allir limir síggja virðið, bert talvuumsitarar broyta tað"
 }

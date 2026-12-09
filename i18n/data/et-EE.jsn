@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Avage rakenduses Taiga Admin > Project > Export ja laadige alla projekti väljavõte (pakkige .json.gz-fail esmalt lahti), seejärel kleepige selle JSON. Kasutajalugude olekud muutuvad loeteludeks ja kasutajalood kaartideks, mille ülesannetest saavad alamülesanded; eeposed ja tööd saavad oma ujumisrajad ning kaasa tulevad sprindid, sildid, kommentaarid ja kohandatud atribuudid. Manuseid ei impordita.",
   "import-report-heading": "Imporditud hoiatustega",
   "import-report-description": "Tahvel loodi, kuid mõnda faili osa ei saanud üle tuua. Sama aruanne säilitatakse jaotises Halduspaneel → Probleemid → Taastamine.",
-  "import-report-open-board": "Ava tahvel"
+  "import-report-open-board": "Ava tahvel",
+  "admin-only-field": "Nähtav ainult tahvli administraatoritele",
+  "read-only-field": "Kirjutuskaitstud: iga liige näeb väärtust, seda muudavad ainult tahvli administraatorid"
 }

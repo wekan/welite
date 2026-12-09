@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga:s, raba Admin > Project > Export ja viečča prošeavtta dump-fiilla (raba .json.gz-fiilla vuos), ja liibme dan JSON:a. User story -dilit šaddet listtuin, user storyt šaddet goarttain main barggut leat oassebargun, epicat ja áššit ožžot iežaset bálgáid, ja sprintat, tággat, kommeanttat ja iešmearriduvvon attribuhtat bohtet mielde. Mildosat eai sisafievrriduvvo.",
   "import-report-heading": "Fievrriduvvon sisa váruhusaiguin",
   "import-report-description": "Távval lea ráhkaduvvon, muhto fiilla buot osiid ii sáhttán sirdit. Seamma raporta vurkejuvvo Hálddašeaddjipanela → Váttisvuođat → Máhcaheapmi oasis.",
-  "import-report-open-board": "Raba távvala"
+  "import-report-open-board": "Raba távvala",
+  "admin-only-field": "Oidno dušše fáddásiiddu hálddašeddjiide",
+  "read-only-field": "Dušše lohkat: juohke lahttu oaidná árvvu, dušše távvalhálddašeaddjit rievdadit dan"
 }

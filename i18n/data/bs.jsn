@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "U aplikaciji Taiga otvorite Admin > Project > Export i preuzmite izvoz projekta (prvo raspakujte .json.gz datoteku), a zatim zalijepite njen JSON. Statusi korisničkih priča postaju liste, korisničke priče postaju kartice s pripadajućim zadacima kao podzadacima, epici i prijave dobijaju vlastite trake, a prenose se i sprintovi, oznake, komentari i prilagođeni atributi. Prilozi se ne uvoze.",
   "import-report-heading": "Uvezeno s upozorenjima",
   "import-report-description": "Tabla je napravljena, ali neki dijelovi datoteke nisu se mogli prenijeti. Isti izvještaj čuva se u Administratorski panel → Problemi → Oporavak.",
-  "import-report-open-board": "Otvori tablu"
+  "import-report-open-board": "Otvori tablu",
+  "admin-only-field": "Vidljivo samo administratorima table",
+  "read-only-field": "Samo za čitanje: svi članovi vide vrijednost, a mijenjaju je samo administratori table"
 }

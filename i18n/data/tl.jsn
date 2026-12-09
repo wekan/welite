@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Sa Taiga, buksan ang Admin > Project > Export at i-download ang dump ng proyekto (i-unpack muna ang .json.gz file), saka i-paste ang JSON nito. Ang mga status ng user story ay magiging mga listahan, ang mga user story ay magiging mga kard na ang kanilang mga gawain ay subtask, ang mga epic at isyu ay may sariling daanan, at kasama ang mga sprint, tag, komento at pasadyang attribute. Hindi ini-import ang mga kalakip.",
   "import-report-heading": "Na-import na may mga babala",
   "import-report-description": "Nalikha ang pisara, ngunit hindi nailipat ang ilang bahagi ng file. Nakaimbak din ang parehong ulat sa Panel ng Tagapangasiwa → Mga problema → Pagbawi.",
-  "import-report-open-board": "Buksan ang pisara"
+  "import-report-open-board": "Buksan ang pisara",
+  "admin-only-field": "Nakikita lamang ng mga admin ng board",
+  "read-only-field": "Basahin lamang: nakikita ng bawat miyembro ang halaga, ang mga admin lang ng pisara ang nagbabago nito"
 }

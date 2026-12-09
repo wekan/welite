@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga'da Admin > Project > Export bölümünü açıp proje dökümünü indirin (önce .json.gz dosyasını açın), ardından JSON içeriğini yapıştırın. Kullanıcı hikâyesi durumları listelere, kullanıcı hikâyeleri kartlara ve bunların görevleri alt görevlere dönüşür; epikler ve sorunlar kendi kulvarlarını alır, sprintler, etiketler, yorumlar ve özel öznitelikler de aktarılır. Ekler içe aktarılmaz.",
   "import-report-heading": "Uyarılarla içe aktarıldı",
   "import-report-description": "Pano oluşturuldu, ancak dosyanın bazı bölümleri aktarılamadı. Aynı rapor Yönetim Paneli → Sorunlar → Kurtarma bölümünde saklanır.",
-  "import-report-open-board": "Panoyu aç"
+  "import-report-open-board": "Panoyu aç",
+  "admin-only-field": "Yalnızca pano yöneticileri tarafından görülebilir",
+  "read-only-field": "Salt okunur: tüm üyeler değeri görür, yalnızca pano yöneticileri değiştirebilir"
 }

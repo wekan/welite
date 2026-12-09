@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Muri Taiga, fungura Admin > Project > Export hanyuma upakurure ivyo umugambi ufise (banza ufungure idosiye .json.gz), hanyuma ushiremwo JSON yayo. Ingene inkuru z'abakoresha zifashe bihinduka intonde, inkuru z'abakoresha zihinduka amakarata hamwe n'ibikorwa vyazo nk'ibikorwa bitoyi, epics n'ingorane bironka imirongo yavyo, kandi sprints, ibimenyetso, ivyiyumviro n'ibiranga vyihariye biraza. Ivyometse ntivyinjizwa.",
   "import-report-heading": "Vyinjijwe hari imburi",
   "import-report-description": "Icapa carakozwe, ariko ibice bimwebimwe vya dosiye ntivyashoboye kwimurwa. Iyo raporo ibikwa muri Ikibaho c'umuyobozi → Ingorane → Kugarura.",
-  "import-report-open-board": "Ugurura icapa"
+  "import-report-open-board": "Ugurura icapa",
+  "admin-only-field": "Iraboneka gusa n'abakuru b'ikibaho",
+  "read-only-field": "Gusoma gusa: umunywanyi wese abona agaciro, abayobozi b'icapa gusa ni bo bagahindura"
 }

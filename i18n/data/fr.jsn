@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Dans Taiga, ouvrez Admin > Project > Export et téléchargez l’export du projet (décompressez d’abord un fichier .json.gz), puis collez son JSON. Les statuts des user stories deviennent des listes et les user stories des cartes avec leurs tâches comme sous-tâches. Les epics et les tickets reçoivent leurs propres couloirs ; les sprints, étiquettes, commentaires et attributs personnalisés sont également repris. Les pièces jointes ne sont pas importées.",
   "import-report-heading": "Importé avec des avertissements",
   "import-report-description": "Le tableau a été créé, mais certaines parties du fichier n’ont pas pu être transférées. Le même rapport est conservé dans Panneau d’administration → Problèmes → Récupération.",
-  "import-report-open-board": "Ouvrir le tableau"
+  "import-report-open-board": "Ouvrir le tableau",
+  "admin-only-field": "Visible uniquement par les administrateurs du tableau",
+  "read-only-field": "Lecture seule : chaque membre voit la valeur, seuls les administrateurs du tableau la modifient"
 }

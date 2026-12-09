@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "No Taiga, abra Admin > Project > Export e descarregue a exportação do projeto (descomprima primeiro um ficheiro .json.gz); depois cole o JSON. Os estados das histórias de utilizador tornam-se listas e as histórias de utilizador tornam-se cartões com as suas tarefas como subtarefas. Os épicos e os problemas recebem pistas próprias; os sprints, etiquetas, comentários e atributos personalizados também são incluídos. Os anexos não são importados.",
   "import-report-heading": "Importado com avisos",
   "import-report-description": "O quadro foi criado, mas algumas partes do ficheiro não puderam ser transferidas. O mesmo relatório é guardado em Painel de administração → Problemas → Recuperação.",
-  "import-report-open-board": "Abrir o quadro"
+  "import-report-open-board": "Abrir o quadro",
+  "admin-only-field": "Visível apenas para os administradores do quadro",
+  "read-only-field": "Só de leitura: cada membro vê o valor, apenas os administradores do quadro o alteram"
 }

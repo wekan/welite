@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga nisqapi, Admin > Project > Export kichay, proyectop dump nisqanta uraykachiy (.json.gz willañiqitaqa ñawpaqta paskay), chaymanta JSONninta k'askachiy. User story kayninkunaqa sutisuyukunam kanqa, user storykunataq kartakunam kanqa llamk'ayninkunawan uchuy llamk'ay hina, epickunapas sasachakuykunapas kikin ñankunata chaskinku, sprintkuna, unanchakuna, rimaykuna, sapaq atributokuna ima hamunku. Watasqakunaqa manam yaykunchu.",
   "import-report-heading": "Yaykuchisqa willanakunawan",
   "import-report-description": "Pirqa ruwasqañam, ichaqa khipu wakin rakinkunata apamuyta mana atikurqanchu. Chay willakuyllataq Kamachiqpa panelnin → Sasachakuykuna → Kutichiy nisqapi waqaychasqa kachkan.",
-  "import-report-open-board": "Pirqata kichay"
+  "import-report-open-board": "Pirqata kichay",
+  "admin-only-field": "Tablakuna kamachiqkunallapaq rikuchikun",
+  "read-only-field": "Ñawinchanallapaq: llapan ayllumasikunam chanita rikunku, pirqa kamachiqkunallam tikranku"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Tu Taiga, dishcljidi Admin > Project > Export shi discarcã dump-lu a proiectului (dizvãrteashti un fisier .json.gz ma nãinti), dupã atsea lipea JSON-lu a lui. Stãrli a isturiilor di ufilisitor s-fac listi, isturiili di ufilisitor s-fac cãrtsã cu lucrurli a lor ca sub-lucruri, epicili shi problemili lja cãljli a lor, shi sprinturli, etichetili, comentariili shi atributili personalizati yin shi eali. Atashamentili nu s-importã.",
   "import-report-heading": "Importatã cu cãnusiri",
   "import-report-description": "Tabela fu fãcutã, ma niscãnti pãrtsã di fișier nu puturã s' hibã adusi. Același raport s' țãni tu Panou di administrator → Probleme → Recuperare.",
-  "import-report-open-board": "Discl'idi tabela"
+  "import-report-open-board": "Discl'idi tabela",
+  "admin-only-field": "S-veadi mash di administratorlji ali tabelã",
+  "read-only-field": "Mash di ghivãsiri: cafi membru vidi valoarea, mash administratorlji a tabelãlji u-alãxescu"
 }

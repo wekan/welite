@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Maak in Taiga Admin > Project > Export oop en laai die projekuitvoer af (pak eers 'n .json.gz-lêer uit); plak dan die JSON. Gebruikerstorietoestande word lyste, gebruikersstories word kaarte met hul take as subtake, epiese stories en kwessies kry hul eie swembane, en naellope, etikette, opmerkings en pasgemaakte eienskappe word ook ingevoer. Aanhegsels word nie ingevoer nie.",
   "import-report-heading": "Ingevoer met waarskuwings",
   "import-report-description": "Die bord is geskep, maar sommige dele van die lêer kon nie oorgedra word nie. Dieselfde verslag word in Administrasiepaneel → Probleme → Herstel gehou.",
-  "import-report-open-board": "Maak die bord oop"
+  "import-report-open-board": "Maak die bord oop",
+  "admin-only-field": "Slegs sigbaar vir bordadmins",
+  "read-only-field": "Leesalleen: elke lid sien die waarde, slegs raadsadministrateurs verander dit"
 }

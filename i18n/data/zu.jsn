@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ku-Taiga, vula Admin > Project > Export bese ulanda ikhophi yephrojekthi (qala ngokuvula iphakheji yefayela le-.json.gz), bese unamathisela i-JSON yalo. Izimo zezindaba zabasebenzisi ziba izinhlu, izindaba zabasebenzisi zibe amakhadi nemisebenzi yazo njengemisebenzi engaphansi, ama-epic nezinkinga zithola imizila yazo, kanti ama-sprint, amathegi, amazwana nezici zangokwezifiso kufakwa nakho. Okunamathiselwe akungeniswa.",
   "import-report-heading": "Kungeniswe ngezixwayiso",
   "import-report-description": "Ibhodi lenziwe, kodwa ezinye izingxenye zefayela azikwazanga ukudluliswa. Umbiko ofanayo ugcinwe ku-Iphaneli yokuphatha → Izinkinga → Ukubuyisela.",
-  "import-report-open-board": "Vula ibhodi"
+  "import-report-open-board": "Vula ibhodi",
+  "admin-only-field": "Kubonakala kuphela kubaphathi bebhodi",
+  "read-only-field": "Okufundwayo kuphela: wonke amalungu abona inani, abaphathi bebhodi kuphela abangalishintsha"
 }

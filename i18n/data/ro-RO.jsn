@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "În Taiga, deschide Admin > Project > Export și descarcă exportul proiectului (dezarhivează mai întâi fișierul .json.gz), apoi lipește JSON-ul. Stările poveștilor utilizatorilor devin liste, poveștile utilizatorilor devin carduri cu sarcinile lor ca subsarcini, epicurile și problemele primesc culoare proprii, iar sprinturile, etichetele, comentariile și atributele personalizate sunt preluate. Atașamentele nu sunt importate.",
   "import-report-heading": "Importat cu avertismente",
   "import-report-description": "Panoul a fost creat, dar unele părți ale fișierului nu au putut fi transferate. Același raport este păstrat în Panou de administrare → Probleme → Recuperare.",
-  "import-report-open-board": "Deschide panoul"
+  "import-report-open-board": "Deschide panoul",
+  "admin-only-field": "Vizibil doar administratorilor panoului",
+  "read-only-field": "Doar citire: fiecare membru vede valoarea, numai administratorii panoului o modifică"
 }

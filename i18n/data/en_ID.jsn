@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, open Admin > Project > Export and download the project dump (unpack a .json.gz file first), then paste its JSON. User story statuses become lists, user stories become cards with their tasks as subtasks, epics and issues get swimlanes of their own, and sprints, tags, comments and custom attributes come along. Attachments are not imported.",
   "import-report-heading": "Imported with warnings",
   "import-report-description": "The board was created, but some parts of the file could not be brought over. The same report is kept in Admin Panel → Problems → Recovery.",
-  "import-report-open-board": "Open the board"
+  "import-report-open-board": "Open the board",
+  "admin-only-field": "Visible only to board admins",
+  "read-only-field": "Read-only: every member sees the value, only board admins change it"
 }

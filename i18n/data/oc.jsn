@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Dins Taiga, dobrissètz Admin > Project > Export e telecargatz l'exportacion del projècte (descompressatz d'en primièr un fichièr .json.gz), puèi pegatz son JSON. Los estats de las user stories venon de listas, las user stories venon de cartas amb lors tascas coma jos-tascas, los epics e las issues an lors pròpris corredors, e los sprints, etiquetas, comentaris e atributs personalizats venon tanben. Las pèças jonchas son pas importadas.",
   "import-report-heading": "Importat amb d'avertiments",
   "import-report-description": "Lo tablèu es estat creat, mas qualques parts del fichièr an pas pogut èsser importadas. Lo meteis rapòrt es conservat dins Panèl d'administracion → Problèmas → Recuperacion.",
-  "import-report-open-board": "Dobrir lo tablèu"
+  "import-report-open-board": "Dobrir lo tablèu",
+  "admin-only-field": "Visible sonque pels administrators del tablèu",
+  "read-only-field": "Lectura sola : cada membre vei la valor, sonque los administrators del tablèu la cambian"
 }

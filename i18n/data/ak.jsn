@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Wɔ Taiga mu, bue Admin > Project > Export na twe prɔgyɛkt no nyinaa (bue .json.gz fael no kan), afei fa ne JSON hyɛ mu. Dwumadini abasɛm tebea bɛyɛ nhwɛso, dwumadini abasɛm bɛyɛ kaad a wɔn nnwuma yɛ adwuma nketewa, epic ne nsɛm nya wɔn ankasa akwan, na sprint, nsɛnkyerɛnne, nsusuiɛ ne wo ankasa su nso ka ho ba. Wɔmfa nneɛma a wɔde aka ho mma mu.",
   "import-report-heading": "Wɔde aba mu a kɔkɔbɔ ahorow ka ho",
   "import-report-description": "Wɔayɛ bɔɔd no, nanso wɔantumi amfa fael no afã bi amma mu. Wɔakora saa amanneɛbɔ no ara so wɔ Sohwɛfoɔ paanel → Ɔhaw → San fa bra.",
-  "import-report-open-board": "Bue bɔɔd no"
+  "import-report-open-board": "Bue bɔɔd no",
+  "admin-only-field": "Bɔɔd sohwɛfo nkutoo na wohu",
+  "read-only-field": "Kenkan nko ara: ɔmanni biara hunu botaeɛ no, bɔɔd sohwɛfoɔ nko ara na wɔsesa"
 }

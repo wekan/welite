@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Í Taiga skaltu opna Admin > Project > Export og sækja verkefnisgögnin (afþjappa .json.gz-skrá fyrst), og líma síðan JSON inn. Stöður notendasagna verða að listum, notendasögur að spjöldum með verkliðum sínum sem undirverkefnum, stórsögur og mál fá eigin sundbrautir og sprettir, merki, athugasemdir og sérsniðnir eiginleikar fylgja með. Viðhengi eru ekki flutt inn.",
   "import-report-heading": "Flutt inn með viðvörunum",
   "import-report-description": "Taflan var búin til en ekki tókst að flytja inn suma hluta skrárinnar. Sama skýrsla er geymd í Stjórnborð → Vandamál → Endurheimt.",
-  "import-report-open-board": "Opna töfluna"
+  "import-report-open-board": "Opna töfluna",
+  "admin-only-field": "Aðeins sýnilegt stjórnendum spjaldsins",
+  "read-only-field": "Skrifvarið: allir meðlimir sjá gildið, aðeins stjórnendur töflunnar breyta því"
 }

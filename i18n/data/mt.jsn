@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "F'Taiga, iftaħ Admin > Project > Export u niżżel id-dejta esportata tal-proġett (l-ewwel iftaħ il-kompressjoni ta' fajl .json.gz), imbagħad waħħal il-JSON tiegħu. L-istati tal-istejjer tal-utent isiru listi, l-istejjer tal-utent isiru karti bil-kompiti tagħhom bħala kompiti sekondarji, l-epiki u l-kwistjonijiet jingħataw korsiji għalihom, u ċ-ċikli ta' xogħol, it-tikketti, il-kummenti u l-attributi personalizzati jiġu magħhom. L-annessi ma jiġux importati.",
   "import-report-heading": "Importat bi twissijiet",
   "import-report-description": "Il-bord inħoloq, iżda xi partijiet tal-fajl ma setgħux jiġu trasferiti. L-istess rapport jinżamm f’Panel tal-Amministratur → Problemi → Irkupru.",
-  "import-report-open-board": "Iftaħ il-bord"
+  "import-report-open-board": "Iftaħ il-bord",
+  "admin-only-field": "Viżibbli biss għall-amministraturi tal-bord",
+  "read-only-field": "Għall-qari biss: kull membru jara l-valur, l-amministraturi tal-bord biss jibdluh"
 }

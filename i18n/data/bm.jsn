@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga kɔnɔ, Admin > Project > Export da wuli ka porozɛ kopi jigin (.json.gz fisiye dabɔ fɔlɔ), o kɔ a ka JSON don. User story cogoyaw bɛ kɛ lisitiw ye, user storyw bɛ kɛ kartiw ye ni u ka baaraw ye i n'a fɔ baara fitininw, epicw ni gɛlɛyaw b'u yɛrɛ ka siraw sɔrɔ, ani sprintw, taamasiyɛnw, hakilinaw ani jogo kɛrɛnkɛrɛnnenw bɛ na fana. Nɔrɔlenw tɛ don.",
   "import-report-heading": "A donna ni lasɔmiliw ye",
   "import-report-description": "Walan dabɔra, nka dosiye yɔrɔ dɔw ma se ka na. O kunnafonisɛbɛn kelen bɛ mara Ɲɛmɔgɔ ka walan → Gɛlɛyaw → Laseginni kɔnɔ.",
-  "import-report-open-board": "Walan dayɛlɛ"
+  "import-report-open-board": "Walan dayɛlɛ",
+  "admin-only-field": "Kunnafoni in ye a to admin kelenpe ye",
+  "read-only-field": "Kalan dɔrɔn: tɔnden bɛɛ bɛ hakɛ ye, walan ɲɛmɔgɔw dɔrɔn bɛ se k'a yɛlɛma"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "W Taiga ôtwōrz Admin > Project > Export i ściōngnij zrzut projektu (piyrwyj rozpakuj zbiōr .json.gz), potym wklej jego JSON. Statusy historyji użytkownika stŏwajōm sie listami, historyje użytkownika kartami z zadaniami jako podzadaniami, epiki i zgłoszynia dostŏwajōm włŏsne ślaki, a sprinty, tagi, kōmyntŏrze i włŏsne atrybuty idōm tyż. Przidŏwki niy sōm importowane.",
   "import-report-heading": "Zaimportowane ze ôstrzeżyniami",
   "import-report-description": "Tabula ôstała stworzōnŏ, ale niykerych czyńści pliku niy szło przeniyś. Tyn sam raport je trzimany w Panelu administratōra → Problymy → Ôdtwŏrzanie.",
-  "import-report-open-board": "Ôtwōrz tabula"
+  "import-report-open-board": "Ôtwōrz tabula",
+  "admin-only-field": "Widoczne yno dlŏ administratorōw tabule",
+  "read-only-field": "Ino do czytanio: kożdy czōnek widzi wert, ino admini tabule go zmiyniajōm"
 }

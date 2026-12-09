@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "ዲብ Taiga፣ Admin > Project > Export ክፈት ወ dump ፕሮጀክት ጸዐን (ቅድም ፈይል .json.gz ፍታሕ)፣ ድሕሪኡ JSON ለጥፍ። ሓላታት User story ዝርዝራት ይኾኑ፣ user stories ምስ ዕዮታቶም ከም ንኡሳት ዕዮታት ወረቀት ካርዳት ይኾኑ፣ epics ወ issues ናይ ገዛእ ርእሶም መገድታት ይረኽቡ፣ sprints፣ tags፣ ርእይታት ወ ብሕታዊ attributes ምስኡ ይመጹ። ተለጠፍቲ ኣይኣትዉን።",
   "import-report-heading": "እብ መሻክል አተ",
   "import-report-description": "ለምዱድ ትወደ፣ ላኪን በዐድ አግዛእ ለፈይል እግል ልእተ ኢቀድረ። እሊ ተቅሪር ዲብ ምዱድ ለሓክም → መሻክል → ምምላስ ልትዐቀብ።",
-  "import-report-open-board": "ፍታሕ ለምዱድ"
+  "import-report-open-board": "ፍታሕ ለምዱድ",
+  "admin-only-field": "ንኣመሓደርቲ ቦርድ ጥራይ ይረአ",
+  "read-only-field": "ንምንባብ ጥራይ፦ ኩሉ አባል ዋጋ ይርኢ፣ ሓካይም ምዱድ ጥራይ ይቕይርዎ"
 }

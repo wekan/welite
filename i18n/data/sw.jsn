@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Katika Taiga, fungua Admin > Project > Export na upakue data ya mradi (fungua mgandamizo wa faili ya .json.gz kwanza), kisha ubandike JSON yake. Hali za hadithi za watumiaji zinakuwa orodha, hadithi za watumiaji zinakuwa kadi zenye kazi zake kama kazi ndogo, epiki na masuala hupata njia zake, na vipindi vya kazi, lebo, maoni na sifa maalum huja pamoja nazo. Viambatisho haviagizwi.",
   "import-report-heading": "Imeingizwa pamoja na maonyo",
   "import-report-description": "Bodi imeundwa, lakini baadhi ya sehemu za faili hazikuweza kuhamishwa. Ripoti hiyo pia imehifadhiwa katika Paneli ya Msimamizi → Matatizo → Urejeshaji.",
-  "import-report-open-board": "Fungua bodi"
+  "import-report-open-board": "Fungua bodi",
+  "admin-only-field": "Inaonekana kwa wasimamizi wa bodi pekee",
+  "read-only-field": "Kusoma tu: kila mwanachama anaona thamani, wasimamizi wa bodi pekee ndio wanaoibadilisha"
 }

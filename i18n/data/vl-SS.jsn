@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Open in Taiga Admin > Project > Export en download de projectdump (pak een .json.gz-bestand eerst uit), en plak dan de JSON. Statussen van user stories worden lijsten, user stories worden kaarten met hun taken als subtaken, epics en issues krijgen een eigen swimlane, en sprints, tags, aantekeningen en eigen attributen komen mee. Bijlagen worden niet geïmporteerd.",
   "import-report-heading": "Geïmporteerd met waarschuwingen",
   "import-report-description": "Het bord is aangemaakt, maar sommige delen van het bestand konden niet worden overgenomen. Hetzelfde rapport wordt bewaard onder Beheerpaneel → Problemen → Herstel.",
-  "import-report-open-board": "Open het bord"
+  "import-report-open-board": "Open het bord",
+  "admin-only-field": "Alleen zichtbaar voor bordbeheerders",
+  "read-only-field": "Alleen-lezen: elk lid ziet de waarde, alleen bordbeheerders wijzigen ze"
 }

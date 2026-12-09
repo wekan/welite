@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "En Taiga, abre Admin > Project > Export y descarga la exportación del proyecto (descomprime primero el archivo .json.gz); después pega su JSON. Los estados de las historias de usuario se convierten en listas y las historias de usuario en tarjetas con sus tareas como subtareas. Las épicas y las incidencias reciben sus propios carriles; también se incluyen los sprints, etiquetas, comentarios y atributos personalizados. Los archivos adjuntos no se importan.",
   "import-report-heading": "Importado con advertencias",
   "import-report-description": "Se creó el tablero, pero no se pudieron transferir algunas partes del archivo. El mismo informe se conserva en Panel de administración → Problemas → Recuperación.",
-  "import-report-open-board": "Abrir el tablero"
+  "import-report-open-board": "Abrir el tablero",
+  "admin-only-field": "Visible solo para los administradores del tablero",
+  "read-only-field": "Solo lectura: cada miembro ve el valor, solo los administradores del tablero pueden cambiarlo"
 }

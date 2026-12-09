@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, apri Admin > Project > Export e scarica l’esportazione del progetto (decomprimi prima un eventuale file .json.gz), quindi incolla il JSON. Gli stati delle storie utente diventano liste e le storie utente diventano schede con le loro attività come sottoattività. Epic e segnalazioni ricevono corsie proprie; vengono inclusi anche sprint, etichette, commenti e attributi personalizzati. Gli allegati non vengono importati.",
   "import-report-heading": "Importato con avvisi",
   "import-report-description": "La bacheca è stata creata, ma alcune parti del file non sono state trasferite. Lo stesso rapporto viene conservato in Pannello di amministrazione → Problemi → Recupero.",
-  "import-report-open-board": "Apri la bacheca"
+  "import-report-open-board": "Apri la bacheca",
+  "admin-only-field": "Visibile solo agli amministratori della bacheca",
+  "read-only-field": "Sola lettura: ogni membro vede il valore, solo gli amministratori della bacheca possono modificarlo"
 }

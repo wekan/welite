@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga-programmas avaida Admin > Project > Export i ladi projektan dump (ezmäi purkaigat .json.gz-fail), siloi pane sen JSON. User story -statusad tegesoiš lugetišikš, user story -tegendad kartoikš, kus niiden tegendad oma alategendoin, epikad i problemad sadas ičeze ujundšoidad, i sprintad, tegad, sel'genzoitused i kävutajan märitud atributad tuldas mugažo. Tartutadud failad ei importiruiše.",
   "import-report-heading": "Todud; om problemad",
   "import-report-description": "Laud om tehtud, no erazid failan ozid ei sand toda. Sama tedotuz om kaitud: Administratoran panel’ → Problemad → Endištand.",
-  "import-report-open-board": "Avaida laud"
+  "import-report-open-board": "Avaida laud",
+  "admin-only-field": "Nägub vaiše laudan administratoroile",
+  "read-only-field": "Vaiše lugemha: kaik ühtnikad nägeba znamoičendan, vaiše laudan administratorad vajehtadas sen"
 }

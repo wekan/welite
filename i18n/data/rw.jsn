@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Muri Taiga, fungura Admin > Project > Export maze umanure ububiko bw'umushinga (banza ufungure dosiye .json.gz), hanyuma ushyiremo JSON yayo. Imiterere y'inkuru z'abakoresha iba intonde, inkuru z'abakoresha ziba amakarita hamwe n'imirimo yazo nk'ibikorwa bito, epics n'ibibazo bihabwa imirongo yabyo, naho sprints, ibimenyetso, ibitekerezo n'ibiranga byihariye biraza. Imigereka ntiyinjizwa.",
   "import-report-heading": "Byinjijwe hari imiburo",
   "import-report-description": "Ikibaho cyarakozwe, ariko ibice bimwe bya dosiye ntibyashoboye kwimurwa. Iyo raporo ibikwa muri Ubuyobozi → Ibibazo → Kugarura.",
-  "import-report-open-board": "Fungura ikibaho"
+  "import-report-open-board": "Fungura ikibaho",
+  "admin-only-field": "Bigaragara gusa ku banyamuryango bakuru b'ikibaho",
+  "read-only-field": "Gusoma gusa: buri munyamuryango abona agaciro, abayobozi b'ikibaho gusa ni bo bakahindura"
 }

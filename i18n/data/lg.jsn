@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Mu Taiga, ggulawo Admin > Project > Export owanule dump ya pulojekiti (sooka osumulule fayiro .json.gz), oluvannyuma oteekemu JSON yaayo. Embeera za user story zifuuka enkalala, user stories zifuuka kaadi n'emirimu gyazo nga emirimu emitono, epics n'ensonga bifuna obukubo bwabyo, era sprints, obubonero, endowooza n'ebifaananyi eby'enjawulo bijja wamu. Ebiyungiddwako tebiyingizibwa.",
   "import-report-heading": "Biyingiziddwa nga biriko okulabula",
   "import-report-description": "Olubaawo lukoleddwa, naye ebitundu ebimu ebya fayiro tebyasobodde kuleetebwa. Lipoota y'emu eterekeddwa mu Ekifo ky'abaddukanya → Bizibu → Okuzzaawo.",
-  "import-report-open-board": "Ggulawo olubaawo"
+  "import-report-open-board": "Ggulawo olubaawo",
+  "admin-only-field": "Kirabika eri baamalamu ba bbodi bokka",
+  "read-only-field": "Kusoma kwokka: buli memba alaba omuwendo, abaddukanya olubaawo bokka be bagukyusa"
 }

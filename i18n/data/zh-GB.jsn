@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "在 Taiga 中，打开 Admin > Project > Export 并下载项目转储文件（先解压 .json.gz 文件），然后粘贴其中的 JSON。用户故事状态会成为列表，用户故事会成为卡片，其任务会成为子任务，史诗和问题会获得各自的泳道，冲刺、标签、评论和自定义属性也会导入。不导入附件。",
   "import-report-heading": "导入完成，但有警告",
   "import-report-description": "看板已创建，但文件的某些部分未能导入。同一报告也保存在管理面板 → 问题 → 恢复中。",
-  "import-report-open-board": "打开看板"
+  "import-report-open-board": "打开看板",
+  "admin-only-field": "仅看板管理员可见",
+  "read-only-field": "只读：所有成员都能看到该值，只有看板管理员可以修改"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Long Taiga, openem Admin > Project > Export mo daonlodem damp blong projek (fes, openem fael .json.gz), afta pestem JSON blong hem. Ol stetas blong yusa stori oli kam ol lis, ol yusa stori oli kam ol kad wetem ol wok blong olgeta olsem smol wok, ol epik mo isiu oli kasem rod blong olgeta, mo ol sprint, tag, toktok mo ol atribiut blong yu oli kam tu. Ol atajmen oli no kam.",
   "import-report-heading": "Oli tekem i kam wetem ol woning",
   "import-report-description": "Oli mekem bod finis, be oli no save tekem sam pat blong fael i kam. Sem ripot i stap long Panel blong admin → Ol problem → Putumbak.",
-  "import-report-open-board": "Openem bod"
+  "import-report-open-board": "Openem bod",
+  "admin-only-field": "Admin blong bod nomo i save luk",
+  "read-only-field": "Blong ridim nomo: evri memba i luk valiu, ol admin blong bod nomo oli jenisim"
 }

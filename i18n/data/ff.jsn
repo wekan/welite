@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "E Taiga, uddit Admin > Project > Export tee aawto dump porose oo (fuɗɗo firtude fiilde .json.gz), refti ɓortu JSON mum. Ngonkaaji user story ina ngonta doggi, user stories ina ngonta karte e golle mum en no golle pamaroore, epics e caɗeele ina keɓa laabi mum en, tee sprints, maantorɗe, yowe e jeyi keeriiɗi ina ngara kadi. Ceŋaaɗi naatnataake.",
   "import-report-heading": "Naatnaama e jertinaango",
   "import-report-description": "Alluwal ngal waɗaama, kono won e pecce fiilde nde mbaawaaka addude. Jaŋtol ngol tigi mooftaama e Palanteere jiiloowo → Caɗeele → Ruttindol.",
-  "import-report-open-board": "Uddit alluwal ngal"
+  "import-report-open-board": "Uddit alluwal ngal",
+  "admin-only-field": "Yiylotoo ko ngonaa admin táabalu",
+  "read-only-field": "Janngugol tan: kala tergal ina yiya keɓal ngal, jiiloowo alluwal tan waawi waylude ngal"
 }

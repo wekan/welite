@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Trong Taiga, mở Admin > Project > Export và tải xuống bản xuất dữ liệu dự án (giải nén tệp .json.gz trước), rồi dán JSON. Trạng thái câu chuyện người dùng trở thành danh sách, câu chuyện người dùng trở thành thẻ với các nhiệm vụ của nó là nhiệm vụ con, epic và vấn đề có làn ngang riêng; sprint, thẻ đánh dấu, bình luận và thuộc tính tùy chỉnh cũng được chuyển sang. Tệp đính kèm không được nhập.",
   "import-report-heading": "Đã nhập kèm cảnh báo",
   "import-report-description": "Bảng đã được tạo, nhưng không thể chuyển một số phần của tệp sang. Báo cáo này cũng được lưu trong Bảng quản trị → Sự cố → Khôi phục.",
-  "import-report-open-board": "Mở bảng"
+  "import-report-open-board": "Mở bảng",
+  "admin-only-field": "Chỉ hiển thị với quản trị viên của bảng",
+  "read-only-field": "Chỉ đọc: mọi thành viên đều thấy giá trị, chỉ quản trị viên bảng được thay đổi"
 }

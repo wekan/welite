@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Në Taiga, hapni Admin > Project > Export dhe shkarkoni kopjen e projektit (fillimisht çpaketoni skedarin .json.gz), pastaj ngjitni JSON-in e tij. Gjendjet e historive të përdoruesve bëhen lista, historitë bëhen karta me detyrat e tyre si nëndetyra, epikat dhe çështjet marrin korsitë e tyre, ndërsa sprintet, etiketat, komentet dhe atributet e personalizuara përfshihen gjithashtu. Bashkëngjitjet nuk importohen.",
   "import-report-heading": "Importuar me paralajmërime",
   "import-report-description": "Tabela u krijua, por disa pjesë të skedarit nuk mund të transferoheshin. I njëjti raport ruhet te Paneli i administratorit → Problemet → Rikuperimi.",
-  "import-report-open-board": "Hap tabelën"
+  "import-report-open-board": "Hap tabelën",
+  "admin-only-field": "Dukshëm vetëm për administratorët e tabelës",
+  "read-only-field": "Vetëm për lexim: çdo anëtar e sheh vlerën, vetëm administratorët e tabelës e ndryshojnë"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga ᎠᏂ, Admin > Project > Export ᎯᏍᏚᎢᏍᏓ ᎠᎴ ᏗᎦᎸᏫᏍᏓᏁᏗ ᎤᏓᏅᏍᏗ ᎡᎳᏗ ᎯᏐᏅᏍᏓ (.json.gz ᎪᏪᎸ ᎢᎬᏱ ᎯᏍᏚᎢᏍᏓ), ᎿᏉ JSON ᎯᏂᏴ. User story ᎨᏒ ᏗᎠᏎᏊᎢ ᏂᎦᎵᏍᏗᏍᎪ, user stories ᏗᎪᏪᎵ ᏂᎦᎵᏍᏗᏍᎪ ᏗᎦᎸᏫᏍᏓᏁᏗ ᎤᏍᏗ ᏗᎦᎸᏫᏍᏓᏁᏗ ᎬᏗ, epics ᎠᎴ issues ᎤᎾᏤᎵ ᏓᏅᏃᎯ ᏓᏂᏩᏛ, ᎠᎴ sprints, ᏗᎪᏪᎳᏅᎯ, ᎧᏁᏨᎯ ᎠᎴ ᎤᏤᎵ ᏗᎦᏙᎯ ᎾᏍᏉ ᏓᏴᏔᏂ. ᏗᏓᏁᏥ Ꮭ ᏱᏓᏴᏔᏂ.",
   "import-report-heading": "ᎠᎦᏴᏔᏅ; ᏗᎦᏓᎭ ᏚᎭ",
   "import-report-description": "ᏗᏟᎶᏍᏙᏗ ᎠᎪᏢᏅ, ᎠᏎᏃ ᎢᎦᏛ ᎪᏪᎵ ᎤᏤᎵ Ꮭ ᎠᎦᏴᏔᏅ ᏱᎩ. ᎯᎠ ᎬᏂᎨᏒ ᎢᎬᏁᏗ ᎠᏍᏆᏂᎪᏔᏅ ᎠᎭᏂ: ᎠᏓᏘᏂᏙᎯ ᎤᏤᎵ → ᏗᎦᏓᎭ → ᎤᏩᏛᏗ ᎢᎬᏗ.",
-  "import-report-open-board": "ᎯᏍᏚᎢ ᏗᏟᎶᏍᏙᏗ"
+  "import-report-open-board": "ᎯᏍᏚᎢ ᏗᏟᎶᏍᏙᏗ",
+  "admin-only-field": "ᎠᏂᏙᎦᏛᏗᏍᎩ ᎤᏅᏒ ᎬᏂᎨᏒ",
+  "read-only-field": "ᎪᎵᏍᏗᏉ: ᏂᎦᏛ ᎠᏂᎳᏫᏍᎩ ᎦᎸᏉᏗ ᎠᏂᎪᏩᏘᏍᎪ, ᏗᏟᎶᏍᏙᏗ ᎤᎵᏍᏙᏗ ᎠᏓᏅᏙ ᎤᏅᏒ ᏓᏁᏟᏴᏍᎪ"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "E Taiga, digorit Admin > Project > Export ha pellgargit dilestradenn ar raktres (dibakit ur restr .json.gz da gentañ), ha pegit he JSON goude. Statudoù an user stories a zeu da vezañ rolloù, an user stories a zeu da vezañ kartennoù gant o zrevelloù evel is-trevelloù, an epics hag an issues a resev bandennoù dezho o-unan, hag ar sprintoù, an tikedennoù, an evezhiadennoù hag an doareennoù personelaet a zeu ivez. Ar stagadennoù n'int ket enporzhiet.",
   "import-report-heading": "Enporzhiet gant kemennadennoù diwall",
   "import-report-description": "Krouet eo bet an daolenn, met n'eus ket bet gallet enporzhiañ rannoù zo eus ar restr. Miret eo an hevelep danevell e Panell verañ → Kudennoù → Adsevel.",
-  "import-report-open-board": "Digeriñ an daolenn"
+  "import-report-open-board": "Digeriñ an daolenn",
+  "admin-only-field": "Hewel hepken evit merourien an dael",
+  "read-only-field": "Lenn hepken: pep ezel a wel an dalvoudegezh, merourien an daolenn hepken a gemm anezhi"
 }

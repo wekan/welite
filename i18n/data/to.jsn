@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "ʻI Taiga, fakaava ʻa e Admin > Project > Export pea feʻaveaki hifo ʻa e tatau ʻo e poloseki (vete ʻuluaki ha faile .json.gz), pea pēsiti hono JSON. Ko e ngaahi tuʻunga ʻo e talanoa ʻa e tokotaha ngāueʻaki ʻoku hoko ko e ngaahi lisi, ko e ngaahi talanoa ʻa e tokotaha ngāueʻaki ʻoku hoko ko e ngaahi kaati mo ʻenau ngaahi ngāue ko e ngaahi ngāue iiki, ko e ngaahi epic mo e ngaahi ʻīsiu ʻoku maʻu honau hala pē ʻonautolu, pea ʻoku haʻu mo e ngaahi sprint, ngaahi fakaʻilonga, ngaahi fakamatala mo e ngaahi ʻulungaanga fakafoʻituitui. ʻOku ʻikai hū mai ʻa e ngaahi meʻa fakapipiki.",
   "import-report-heading": "Kuo ʻomi ki loto mo e ngaahi fakatokanga",
   "import-report-description": "Kuo faʻu ʻa e papá, ka naʻe ʻikai lava ke ʻomi ha ngaahi konga ʻo e failé. ʻOku tauhi ʻa e lipooti tatau ʻi he Palanisi ʻo e pule → Ngaahi palopalema → Fakafoki.",
-  "import-report-open-board": "Fakaava ʻa e papá"
+  "import-report-open-board": "Fakaava ʻa e papá",
+  "admin-only-field": "Hā mai pe ki he kau pule pea pooti",
+  "read-only-field": "Lau pē: ʻoku sio ʻa e mēmipa kotoa pē ki he mahuʻinga, ka ko e kau pule ʻo e papa pē ʻoku nau liliu ia"
 }

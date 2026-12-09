@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga-n, ireki Admin > Project > Export eta deskargatu proiektuaren datuak (lehenik deskonprimitu .json.gz fitxategia); gero itsatsi JSON edukia. Erabiltzaile-istorioen egoerak zerrenda bihurtzen dira, istorioak txartela haien zereginak azpizeregin gisa hartuta, epikek eta arazoek beren errailak dituzte, eta sprintak, etiketak, iruzkinak eta atributu pertsonalizatuak ere ekartzen dira. Eranskinak ez dira inportatzen.",
   "import-report-heading": "Abisuekin inportatuta",
   "import-report-description": "Arbela sortu da, baina fitxategiaren zati batzuk ezin izan dira ekarri. Txosten bera Administrazio-panela → Arazoak → Berreskuratzea atalean gordetzen da.",
-  "import-report-open-board": "Ireki arbela"
+  "import-report-open-board": "Ireki arbela",
+  "admin-only-field": "Taulako administratzaileentzat bakarrik ikusgai",
+  "read-only-field": "Irakurtzeko soilik: kide guztiek ikusten dute balioa, arbelaren administratzaileek soilik aldatzen dute"
 }

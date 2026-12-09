@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga-pe, embojuruja Admin > Project > Export ha emboguejy tembiaporã dump (eipe'a raẽ .json.gz marandurenda), upéi emboja ijJSON. User story teko oiko ysaja, user story oiko kuatia'i itembiapo tembiapo'i ramo, epic ha apañuãi oguereko tape ijupe, ha sprint, techaukaha, je'epy ha tenda ñemomba'epyre ou avei. Mbojoapyha ndojeguerúi.",
   "import-report-heading": "Oñemog̃uahẽ jesarekorã reheve",
   "import-report-description": "Ojejapo tembiapo renda, hákatu ndaikatúi ojegueru kuatia ñongatupy pehẽnguekuéra apytégui oĩva. Upe marandu avei oñeñongatu Sãmbyhyhára renda → Apañuãi kuéra → Ñemboguevi ryepýpe.",
-  "import-report-open-board": "Eipe'a tembiapo renda"
+  "import-report-open-board": "Eipe'a tembiapo renda",
+  "admin-only-field": "Ojekuaa ha umi tabla rembiguái apytépe",
+  "read-only-field": "Moñe'ẽrã añoite: opaite ñemoirũha ohecha mba'epy, peteĩcha sãmbyhyhára añoite omoambue"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "W Taiga wočińće Admin > Project > Export a sćehńće wotpis projekta (najprjedy rozpakujće .json.gz-dataju), potom zasadźće jeho JSON. Statusy wužiwarskich storijow budu lisćiny, wužiwarske storije budu karty z jich nadawkami jako podnadawkami, epiki a problemy dóstanu swójske dróhi, a sprinty, tagi, komentary a swójske atributy so sobu wozmu. Přiwěški so njeimportuja.",
   "import-report-heading": "Z warnowanjemi importowane",
   "import-report-description": "Tafla je so wutworiła, ale někotre dźěle dataje njedachu so přenjesć. Samsna rozprawa so w administraciskim panelu → Problemy → Wobnowjenje wobchowa.",
-  "import-report-open-board": "Taflu wočinić"
+  "import-report-open-board": "Taflu wočinić",
+  "admin-only-field": "Widźomne jenož za administratorow tafle",
+  "read-only-field": "Jenož k čitanju: kóždy čłon hódnotu widźi, jenož administratorojo tafle ju měnjeja"
 }

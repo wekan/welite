@@ -2039,7 +2039,7 @@ var R, Boards: TWLRows; i: Integer; Board: TWLRow; BoardAdmin, CanEdit: Boolean;
 
 begin
   R := Db.Query('SELECT f.id,f.name,EXISTS(SELECT 1 FROM card_custom_field_values v WHERE v.cardId=' + QuotedStr(CardId) +
-    ' AND v.customFieldId=f.id),f.showOnCard,f.automaticallyOnCard,f.alwaysOnCard,f.showLabelOnMiniCard' +
+    ' AND v.customFieldId=f.id),f.showOnCard,f.automaticallyOnCard,f.alwaysOnCard,f.showLabelOnMiniCard,f.adminOnly,f.readOnly' +
     ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' ORDER BY f.name,f.id;');
   Edits := '';
@@ -2049,11 +2049,16 @@ begin
   for i := 0 to High(R) do
   begin
     if not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, R[i][0], False) then Continue;
-    Result := Result + '<li class="item"><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
-      HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' + HtmlAttr(HTTPEncode(R[i][0])) + '/toggle" up-submit up-target=".board-wrapper">' +
-      '<button class="name js-select-field" type="submit" title="' + HtmlAttr(Words.Text('show-field-on-card', 'Show this field on card')) +
-      '"><div class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') + '"></div><span class="full-name">' +
-      E(R[i][1]) + '</span></button></form>';
+    Result := Result + '<li class="item">';
+    if (R[i][8] <> '1') or BoardAdmin then
+      Result := Result + '<form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
+        HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' + HtmlAttr(HTTPEncode(R[i][0])) + '/toggle" up-submit up-target=".board-wrapper">' +
+        '<button class="name js-select-field" type="submit" title="' + HtmlAttr(Words.Text('show-field-on-card', 'Show this field on card')) +
+        '"><div class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') + '"></div><span class="full-name">' +
+        E(R[i][1]) + '</span></button></form>'
+    else
+      Result := Result + '<span class="name"><span class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') +
+        '"></span><span class="full-name">' + E(R[i][1]) + '</span></span>';
     CanEdit := BoardAdmin;
     if CanEdit then
     begin
@@ -2075,6 +2080,8 @@ begin
         FieldFlag('automaticallyOnCard', 'automatically-field-on-card', 'Add field to new cards', R[i][4]) +
         FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
         FieldFlag('showLabelOnMiniCard', 'showLabel-field-on-card', 'Show field label on minicard', R[i][6]) +
+        FieldFlag('adminOnly', 'admin-only-field', 'Visible only to board admins', R[i][7]) +
+        FieldFlag('readOnly', 'read-only-field', 'Read-only: every member sees the value, only board admins change it', R[i][8]) +
         '<p class="warning" role="alert" hidden></p><button class="primary wide" type="submit">' +
         E(Words.Text('save', 'Save')) + '</button>' +
         '<button type="button" class="negate wide js-confirm-delete-custom-field" data-edit-popup="' + Popup +
@@ -8775,7 +8782,7 @@ begin
   end
   else if Name = '/customFields/update' then
   begin
-    // [{_id}, {$set}]: a field's name and its four "on card" flags, for an
+    // [{_id}, {$set}]: a field's name, display and access flags, for an
     // admin of every board it is on.
     if (Args.Count <> 2) or not (Args.Items[0] is TJSONObject) or not (Args.Items[1] is TJSONObject) then Exit;
     Id := TJSONObject(Args.Items[0]).Get('_id', '');
@@ -8795,7 +8802,8 @@ begin
       else if (Path = 'sort') and (V.JSONType = jtNumber) and
         (V.AsFloat >= 0) and (V.AsFloat <= High(Integer)) and (V.AsFloat = V.AsInteger) then
         Cols := Cols + ',sort=' + IntToStr(V.AsInteger)
-      else if ((Path = 'showOnCard') or (Path = 'automaticallyOnCard') or (Path = 'alwaysOnCard') or (Path = 'showLabelOnMiniCard')) and
+      else if ((Path = 'showOnCard') or (Path = 'automaticallyOnCard') or (Path = 'alwaysOnCard') or (Path = 'showLabelOnMiniCard') or
+        (Path = 'adminOnly') or (Path = 'readOnly')) and
         (V.JSONType = jtBoolean) then
         Cols := Cols + ',' + Path + '=' + IfThen(V.AsBoolean, '1', '0')
       else begin Error := 'Access denied'; Exit(403); end;
@@ -8808,7 +8816,11 @@ begin
         QuotedStr(Id) + ',NULL FROM cards c JOIN custom_field_boards b ON b.boardId=c.boardId AND b.customFieldId=' +
         QuotedStr(Id) + ' WHERE NOT EXISTS(SELECT 1 FROM card_custom_field_values v WHERE v.cardId=c.id AND v.customFieldId=' +
         QuotedStr(Id) + '); ';
-    if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE custom_fields SET modifiedAt=' + QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',
+    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM custom_field_boards WHERE customFieldId=' +
+      QuotedStr(Id) + ') AND NOT EXISTS(SELECT 1 FROM custom_field_boards b WHERE b.customFieldId=' + QuotedStr(Id) +
+      ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.boardId AND m.userId=' + QuotedStr(UserId) +
+      ' AND m.isActive=1 AND m.isAdmin=1)) THEN 1 ELSE json(''Custom field permission changed'') END; ' +
+      'UPDATE custom_fields SET modifiedAt=' + QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',
       LocalTimeToUniversal(Now))) + Cols + ' WHERE id=' + QuotedStr(Id) + '; ' + Sql + 'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;'); Error := 'Could not save'; Exit(500); end;
   end

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "A Taiga alkalmazásban nyissa meg az Admin > Project > Export menüpontot, és töltse le a projekt adatexportját (a .json.gz fájlt előbb csomagolja ki), majd illessze be a JSON-t. A felhasználói történetek állapotaiból listák, a történetekből kártyák lesznek, feladataik pedig alfeladatokká válnak. Az epikek és ügyek saját úszósávot kapnak, és a sprintek, címkék, hozzászólások és egyéni attribútumok is átkerülnek. A mellékletek nem kerülnek importálásra.",
   "import-report-heading": "Importálva figyelmeztetésekkel",
   "import-report-description": "A tábla létrejött, de a fájl egyes részeit nem sikerült átvinni. Ugyanez a jelentés az Adminisztrációs panel → Problémák → Helyreállítás alatt is megmarad.",
-  "import-report-open-board": "Tábla megnyitása"
+  "import-report-open-board": "Tábla megnyitása",
+  "admin-only-field": "Csak a tábla adminisztrátorai láthatják",
+  "read-only-field": "Csak olvasható: minden tag látja az értéket, csak a tábla adminisztrátorai módosítják"
 }

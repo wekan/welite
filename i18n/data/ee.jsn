@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Le Taiga me la, ʋu Admin > Project > Export eye nàxɔ dɔ la ƒe nudzraɖoɖo (ʋu .json.gz faɛl gbã), emegbe tsɔ eƒe JSON de eme. Zazãla ƒe ŋutinya ƒe nɔnɔmewo zua xexlẽdzesiwo, zazãla ƒe ŋutinyawo zua kaɖiwo kple woƒe dɔwo abe dɔviwo ene, epics kple nyawo xɔa woawo ŋutɔ ƒe tsiƒuƒuwo, eye sprints, tags, nyaŋuɖoɖowo kple nɔnɔme tɔxɛwo hã vaa eme. Wometsɔa nu siwo wokpe ɖe eŋu vaa eme o.",
   "import-report-heading": "Wotsɔe va eme kple nuxlɔ̃amewo",
   "import-report-description": "Wowɔ ŋɔŋlɔkpea, gake womete ŋu tsɔ faɛla la ƒe akpa aɖewo va o. Wodzra nyatakaka ma ke ɖo le Dɔdzikpɔla ƒe teƒe → Kuxiwo → Nugbugbɔkpɔkpɔ.",
-  "import-report-open-board": "Ʋu ŋɔŋlɔkpea"
+  "import-report-open-board": "Ʋu ŋɔŋlɔkpea",
+  "admin-only-field": "Ele nyanyui ɖeɖeko na board admin",
+  "read-only-field": "Hlɔ̃ ko: dzola ɖesiaɖe kpɔa asixɔxɔ la, kpekpeɖeŋu ƒe dziɖulawo koe trɔnɛ"
 }

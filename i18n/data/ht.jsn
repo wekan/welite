@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Nan Taiga, ouvri Admin > Project > Export epi telechaje kopi done pwojè a (dekonprese fichye .json.gz la anvan), apre sa kole JSON li a. Estati istwa itilizatè yo vin lis, istwa itilizatè yo vin kat ak travay yo kòm sou-travay, epik ak pwoblèm yo jwenn kouloir pa yo, epi sprint, etikèt, kòmantè ak atribi pèsonalize yo vini tou. Pyès atache yo pa enpòte.",
   "import-report-heading": "Enpòte ak avètisman",
   "import-report-description": "Tablo a kreye, men kèk pati nan fichye a pa t kapab enpòte. Menm rapò a konsève nan Panèl administratè → Pwoblèm → Rekiperasyon.",
-  "import-report-open-board": "Ouvri tablo a"
+  "import-report-open-board": "Ouvri tablo a",
+  "admin-only-field": "Vizib sèlman pou admin tablo a",
+  "read-only-field": "Lekti sèlman: tout manm wè valè a, se sèlman administratè tablo a ki ka chanje li"
 }

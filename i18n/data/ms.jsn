@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Dalam Taiga, buka Admin > Project > Export dan muat turun eksport data projek (nyahmampatkan fail .json.gz terlebih dahulu), kemudian tampalkan JSON-nya. Status cerita pengguna menjadi senarai, cerita pengguna menjadi kad dengan tugasannya sebagai subtugasan, epik dan isu mendapat aliran renang masing-masing, manakala sprint, tag, komen dan atribut tersuai turut dipindahkan. Lampiran tidak diimport.",
   "import-report-heading": "Diimport dengan amaran",
   "import-report-description": "Papan telah dicipta, tetapi beberapa bahagian fail tidak dapat dibawa masuk. Laporan yang sama disimpan dalam Panel Pentadbir → Masalah → Pemulihan.",
-  "import-report-open-board": "Buka papan"
+  "import-report-open-board": "Buka papan",
+  "admin-only-field": "Hanya kelihatan kepada pentadbir papan",
+  "read-only-field": "Baca sahaja: setiap ahli boleh melihat nilainya, hanya pentadbir papan boleh mengubahnya"
 }

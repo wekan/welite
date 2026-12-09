@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Mu Taiga, tsegulani Admin > Project > Export ndipo tsitsani dump ya pulojekiti (tsegulani kaye fayilo ya .json.gz), kenako matani JSON yake. Mikhalidwe ya user story imakhala mindandanda, ma user story amakhala makhadi ndi ntchito zawo ngati tintchito, ma epic ndi nkhani zimapeza mizere yosambira yawoyawo, ndipo ma sprint, ma tag, ndemanga ndi makhalidwe apadera zimabweranso. Zolumikizidwa sizilowetsedwa.",
   "import-report-heading": "Zalowetsedwa ndi machenjezo",
   "import-report-description": "Bolodi lapangidwa, koma mbali zina za fayiloyo sizinathe kusamutsidwa. Lipoti lomweli lasungidwa mu Gulu la oyang'anira → Mavuto → Kubwezeretsa.",
-  "import-report-open-board": "Tsegulani bolodi"
+  "import-report-open-board": "Tsegulani bolodi",
+  "admin-only-field": "Kuwoneka kwa oyang'anira bolodi okha",
+  "read-only-field": "Kuwerenga kokha: membala aliyense amaona mtengo, oyang'anira bolodi okha ndi omwe amausintha"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "I Taiga, huakina Admin > Project > Export, ka tikiake i te putunga kaupapa (wetekina tētahi kōnae .json.gz i te tuatahi), kātahi ka whakapiri i tōna JSON. Ka huri ngā tūnga user story hei rārangi, ka huri ngā user story hei kāri me ā rātou tūmahi hei tūmahi-iti, ka whiwhi ngā epic me ngā take i ō rātou ake ara, ā, ka haere tahi mai ngā sprint, tūtohu, kōrero me ngā āhuatanga ritenga. Kāore e kawemaitia ngā āpitihanga.",
   "import-report-heading": "Kua kawemai me ngā whakatūpato",
   "import-report-description": "Kua waihangatia te papa, engari kāore i taea te kawe mai i ētahi wāhanga o te kōnae. Ka puritia taua pūrongo ki Papatohu Kaiwhakahaere → Ngā Raruraru → Whakaora.",
-  "import-report-open-board": "Whakatuwheratia te papa"
+  "import-report-open-board": "Whakatuwheratia te papa",
+  "admin-only-field": "Ka kitea e ngā kaiwhakahaere papa anake",
+  "read-only-field": "Pānui-anake: ka kite ia mema i te uara, ko ngā kaiwhakahaere papa anake ka panoni"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "En Taiga avrì Admin > Project > Export e telechargiai il dump dal project (spachetai l'emprim ina datoteca .json.gz), lura encollai ses JSON. Status da user stories daventan glistas, user stories daventan cartas cun lur lavurs sco sutincumbensas, epics ed issues survegnan atgnas vias, e sprints, tags, commentaris ed attributs persunalisads vegnan er cun. Agiuntas na vegnan betg importadas.",
   "import-report-heading": "Importà cun avertiments",
   "import-report-description": "La tabella è vegnida creada, ma tschertas parts da la datoteca n’han betg pudì vegnir transferidas. Il medem rapport vegn conservà sut Panel d’administraziun → Problems → Restabiliment.",
-  "import-report-open-board": "Avrir la tabella"
+  "import-report-open-board": "Avrir la tabella",
+  "admin-only-field": "Visibel mo per administraturs da la tabella",
+  "read-only-field": "Mo per leger: mintga commember vesa la valur, mo administraturs da la tabella la midan"
 }

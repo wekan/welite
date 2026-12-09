@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga ukan, Admin > Project > Export jist'araña ukat proyecto dump apaqaña (nayraqat .json.gz qillqat jist'araña), ukat JSON qillqaqaña. User story estados ukanakax listanakaruw tuku, user stories ukanakax tarjetanakaruw tuku lurawinakapax subtareas ukhama, epics ukat issues ukanakax pachpa thakhinakanïpxiwa, sprints, chimpunaka, amuyt'awinaka ukat pachpa atributos ukanakas jutapxiwa. Chikachatanakax janiw apanitäkiti.",
   "import-report-heading": "Iwxawinakampi mantayata",
   "import-report-description": "Pirqa lurataxiwa, ukampis archivon yaqhip chiqanakap janiw apaniñjamäkänti. Uka pachpa yatiyawix Apnaqirin pankapa → Jan waltʼäwinaka → Kuttʼayaña ukan imatawa.",
-  "import-report-open-board": "Pirqa jistʼaram"
+  "import-report-open-board": "Pirqa jistʼaram",
+  "admin-only-field": "Tablero admin nayraqatakiw uñjasi",
+  "read-only-field": "Liyiñakiwa: taqi masinakax chani uñjapxi, pirqa apnaqirinakakiw mayjt'ayapxi"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "En Taiga, abri Admin > Project > Export y descarga'l volcáu del proyeutu (desempaqueta primero un ficheru .json.gz), dempués apega'l so JSON. Los estaos de les hestories d'usuariu conviértense en llistes, les hestories d'usuariu en tarxetes coles sos xeres como subxeres, les épiques y les incidencies tienen carriles propios, y vienen tamién los sprints, etiquetes, comentarios y atributos personalizaos. Los axuntos nun s'importen.",
   "import-report-heading": "Importáu con avisos",
   "import-report-description": "Creóse'l tableru, pero delles partes del ficheru nun se pudieron importar. El mesmu informe consérvase en Panel d'alministración → Problemes → Recuperación.",
-  "import-report-open-board": "Abrir el tableru"
+  "import-report-open-board": "Abrir el tableru",
+  "admin-only-field": "Visible namás pa los alministradores del tableru",
+  "read-only-field": "Namás llectura: tolos miembros ven el valor, namás los alministradores del tableru lu camuden"
 }

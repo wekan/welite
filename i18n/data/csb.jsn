@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "W Taiga òtemkni Admin > Project > Export i scygni zrzut projektu (nôprzód rozpakùjë lopk .json.gz), pòtemù wklejë jegò JSON. Statusë historiów brëkòwnika stôwają sã lëstama, historie brëkòwnika kôrtama z jich zadaniama jakno pòdzadaniama, epiczi i zgłoszenia dostôwają swòje stegnë, a sprintë, tagi, kòmentôrze i włôsné atrybutë jidą téż. Załączniczi nie są impòrtowóné.",
   "import-report-heading": "Zaimportowóné z òstrzégama",
   "import-report-description": "Tôfla je ùsôdzonô, ale nie dało sã przeniésc niechtërnëch dzélów lopka. Nen sóm rapòrt je trzëmóny w Panelu administratora → Problemë → Òdzëskiwanié.",
-  "import-report-open-board": "Òtemkni tôflã"
+  "import-report-open-board": "Òtemkni tôflã",
+  "admin-only-field": "Widzewné blós dlô administratorów tôblëcë",
+  "read-only-field": "Blós do czëtaniô: kòżdi nôleżnik widzy wôrtnotã, blós administratorzë tôflë jã zmieniają"
 }

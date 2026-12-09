@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "I le Taiga, tatala Admin > Project > Export ma sii mai le kopi atoa o le poloketi (tatala muamua se faila .json.gz), ona faapipii lea o lona JSON. O tulaga o user story e avea ma lisi, o user stories e avea ma pepa ma a latou galuega o ni galuega laiti, o epics ma issues e maua a latou lava ala, ma e aumai faatasi sprints, faailoga, faamatalaga ma uiga patino. E le faaulufale faapipii.",
   "import-report-heading": "Ua faaulufale mai ma lapataiga",
   "import-report-description": "Ua faia le laupapa, ae e leʻi mafai ona aumai nisi vaega o le faila. O loo teuina le lipoti lava lea i le Laulau a le pule → Faafitauli → Toe Faaleleia.",
-  "import-report-open-board": "Tatala le laupapa"
+  "import-report-open-board": "Tatala le laupapa",
+  "admin-only-field": "E vaaia e le au pule laupapa e toatasi",
+  "read-only-field": "Faitau na o ia: e vaai sui uma i le tau, ae na o pule o le laupapa e suia"
 }

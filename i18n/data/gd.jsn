@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ann an Taiga, fosgail Admin > Project > Export agus luchdaich a-nuas dump a’ phròiseict (dì-phacaich faidhle .json.gz an toiseach), agus cuir a-steach a JSON an uair sin. Thèid staidhean sgeulachdan cleachdaiche nan liostaichean, sgeulachdan cleachdaiche nan cairtean leis na gnìomhan aca mar fho-ghnìomhan, agus gheibh eipigean agus cùisean slighean dhaibh fhèin. Thig sprintean, tagaichean, beachdan agus buadhan gnàthaichte còmhla riutha. Cha tèid ceanglachain ion-phortadh.",
   "import-report-heading": "Air ion-phortadh le rabhaidhean",
   "import-report-description": "Chaidh am bòrd a chruthachadh, ach cha b' urrainn dhuinn cuid dhen fhaidhle a thoirt a-steach. Tha an aon aithisg ga cumail ann am Pannal rianachd → Duilgheadasan → Ath-bheothachadh.",
-  "import-report-open-board": "Fosgail am bòrd"
+  "import-report-open-board": "Fosgail am bòrd",
+  "admin-only-field": "Chan fhaic ach rianairean a' bhùird e",
+  "read-only-field": "Ri leughadh a-mhàin: chì gach ball an luach, ach chan atharraich ach rianairean a’ bhùird e"
 }

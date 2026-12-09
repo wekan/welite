@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Avaa Taigassa Admin > Project > Export ja lataa projektin vedos (pura .json.gz-tiedosto ensin). Liitä sitten sen JSON-sisältö. Käyttäjätarinoiden tiloista tulee listoja ja käyttäjätarinoista kortteja, joiden tehtävistä tulee alitehtäviä. Eepokset ja työasiat saavat omat uimaratansa, ja sprintit, tunnisteet, kommentit ja mukautetut ominaisuudet tulevat mukana. Liitteitä ei tuoda.",
   "import-report-heading": "Tuotu varoituksin",
   "import-report-description": "Taulu luotiin, mutta kaikkia tiedoston osia ei voitu tuoda. Sama raportti säilytetään kohdassa Ylläpitopaneeli → Ongelmat → Palautus.",
-  "import-report-open-board": "Avaa taulu"
+  "import-report-open-board": "Avaa taulu",
+  "admin-only-field": "Näkyy vain taulun ylläpitäjille",
+  "read-only-field": "Vain luku: kaikki jäsenet näkevät arvon, vain taulun ylläpitäjät muuttavat sitä"
 }

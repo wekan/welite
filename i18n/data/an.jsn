@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "En Taiga, ubre Admin > Project > Export y descarga o volcau d'o prochecto (descomprime primero un fichero .json.gz), dimpués apega o suyo JSON. Os estaus d'as historias d'usuario se tornan listas, as historias d'usuario se tornan tarchetas con as suyas tareas como subtareas, as epicas y incidencias tienen carrils propios, y os sprints, etiquetas, comentarios y atributos personalizaus tamién plegan. Os adchuntos no s'importan.",
   "import-report-heading": "Importau con avisos",
   "import-report-description": "S'ha creau o tablero, pero bellas partes d'o fichero no s'han puesto importar. O mesmo informe se conserva en Panel d'administración → Problemas → Recuperación.",
-  "import-report-open-board": "Ubrir o tablero"
+  "import-report-open-board": "Ubrir o tablero",
+  "admin-only-field": "Visible nomás ta ra almins d'o tablero",
+  "read-only-field": "Nomás de lectura: totz os miembros veyen a valor, nomás os administradors d'o tablero la cambian"
 }

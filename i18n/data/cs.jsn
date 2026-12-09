@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "V Taiga otevřete Admin > Project > Export a stáhněte export projektu (soubor .json.gz nejprve rozbalte). Poté vložte jeho JSON. Stavy uživatelských příběhů se převedou na seznamy, uživatelské příběhy na karty se svými úkoly jako podúkoly, epiky a požadavky dostanou vlastní dráhy a sprinty, štítky, komentáře a vlastní atributy se přenesou. Přílohy se neimportují.",
   "import-report-heading": "Importováno s varováními",
   "import-report-description": "Tablo bylo vytvořeno, ale některé části souboru se nepodařilo přenést. Stejná zpráva je uložena v části Panel správce → Problémy → Obnova.",
-  "import-report-open-board": "Otevřít tablo"
+  "import-report-open-board": "Otevřít tablo",
+  "admin-only-field": "Viditelné pouze pro administrátory nástěnky",
+  "read-only-field": "Jen pro čtení: každý člen vidí hodnotu, mění ji pouze správci tabla"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "ኣብ Taiga፡ Admin > Project > Export ክፈት እሞ project dump ኣውርድ (ቅድም .json.gz ፋይል ፍታሕ)፡ ድሕሪኡ JSON ለጥፎ። ኩነታት user story ዝርዝራት ይኾኑ፡ user stories ምስ ዕማማቶም ከም ንኡሳት ዕማማት ካርድታት ይኾኑ፡ epics ከምኡውን issues ናይ ገዛእ ርእሶም መስመራት ይረኽቡ፡ sprints፡ tags፡ ርእይቶታትን ብሕታውያን ባህርያትን ድማ ይኣትዉ። መተሓሓዝቲ ኣይኣትዉን።",
   "import-report-heading": "ምስ መጠንቀቕታታት ኣትዩ",
   "import-report-description": "እቲ ሰሌዳ ተፈጢሩ፣ ግን ገለ ክፋላት ናይቲ ፋይል ክመጹ ኣይከኣሉን። እቲ ተመሳሳሊ ጸብጻብ ኣብ ናይ ኣመሓዳሪ ሰሌዳ → ጸገማት → ምሕዋይ ተዓቂቡ ኣሎ።",
-  "import-report-open-board": "ነቲ ሰሌዳ ክፈት"
+  "import-report-open-board": "ነቲ ሰሌዳ ክፈት",
+  "admin-only-field": "ንኣመሓደርቲ ቦርድ ጥራይ ይረአ",
+  "read-only-field": "ንንባብ ጥራይ፦ ኩሉ ኣባል ነቲ ዋጋ ይርኢ፡ ኣመሓደርቲ ሰሌዳ ጥራይ ይቕይሩዎ"
 }

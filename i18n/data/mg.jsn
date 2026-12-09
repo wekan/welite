@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ao amin’ny Taiga, sokafy ny Admin > Project > Export ary sintomy ny tahirin’angon’ny tetikasa (vahao aloha ny rakitra .json.gz), dia apetaho ny JSON ao aminy. Lasa lisitra ny satan’ny tantaran’ny mpampiasa, lasa karatra ny tantaran’ny mpampiasa ary lasa zana-asany ny asa ao aminy, mahazo lalana manokana ny epika sy ny olana, ary ampidirina koa ny sprint, marika, fanehoan-kevitra ary toetra manokana. Tsy ampidirina ny rakitra ampiarahina.",
   "import-report-heading": "Nampidirina niaraka tamin'ny fampitandremana",
   "import-report-description": "Noforonina ny solaitra, saingy tsy azo nafindra ny ampahany sasany tamin'ny rakitra. Tehirizina ao amin'ny Tontonana mpitantana → Olana → Famerenana amin'ny laoniny koa io tatitra io.",
-  "import-report-open-board": "Sokafy ny solaitra"
+  "import-report-open-board": "Sokafy ny solaitra",
+  "admin-only-field": "Hita fotsiny amin'ny mpitantana ny fikambanana",
+  "read-only-field": "Vakiana ihany: hitan’ny mpikambana rehetra ny sanda, fa ny mpitantana solaitra ihany no afaka manova azy"
 }

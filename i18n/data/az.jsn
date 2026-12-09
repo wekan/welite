@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga-da Admin > Project > Export bölməsini açıb layihənin məlumat faylını endirin (əvvəlcə .json.gz faylını arxivdən çıxarın), sonra onun JSON məzmununu yapışdırın. İstifadəçi hekayələrinin statusları siyahılara, hekayələr tapşırıqları alt tapşırıq kimi saxlayan kartlara çevrilir, epiklərə və məsələlərə ayrıca üzgüçülük zolaqları ayrılır, sprintlər, etiketlər, şərhlər və fərdi atributlar da gətirilir. Qoşmalar idxal edilmir.",
   "import-report-heading": "Xəbərdarlıqlarla idxal edildi",
   "import-report-description": "Lövhə yaradıldı, lakin faylın bəzi hissələrini köçürmək mümkün olmadı. Eyni hesabat İdarəetmə paneli → Problemlər → Bərpa bölməsində saxlanılır.",
-  "import-report-open-board": "Lövhəni aç"
+  "import-report-open-board": "Lövhəni aç",
+  "admin-only-field": "Yalnız lövhə adminlərinə görünür",
+  "read-only-field": "Yalnız oxumaq üçün: dəyəri bütün üzvlər görür, yalnız lövhə inzibatçıları dəyişir"
 }

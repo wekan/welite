@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, vierç Admin > Project > Export e discjame il dump dal progjet (distire prime un file .json.gz), po tache il so JSON. I stâts des user story a deventin listis, lis user story a deventin cjartis cu lis lôr ativitâts come sot-ativitâts, epics e issues a àn corsiis lôr, e sprint, tags, coments e atribûts personalizâts a vegnin daûr. I alegâts no vegnin impuartâts.",
   "import-report-heading": "Impuartât cun avertiments",
   "import-report-description": "La taule e je stade creade, ma ciertis parts dal file no son stadis impuartadis. Il stes rapuart al ven conservât in Panel di aministratôr → Problemis → Ripristinament.",
-  "import-report-open-board": "Vierç la taule"
+  "import-report-open-board": "Vierç la taule",
+  "admin-only-field": "Visibil dome pai aministradôrs de bachede",
+  "read-only-field": "Dome di leture: ogni membri al viot il valôr, dome i aministradôrs de taule lu cambiin"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Go Taiga, bula Admin > Project > Export gomme o theolle kopi ya projeke (pele o bule faele ya .json.gz), ke moka o kgomaretše JSON ya yona. Maemo a dikanegelo tša mošomiši a fetoga malokelelo, dikanegelo tša mošomiši di fetoga dikarata le mešomo ya tšona bjalo ka mešomo-potlana, di-epic le mathata di hwetša ditsela tša tšona, gomme disprint, ditaki, ditshwaotshwao le dika tša gago di tla le tšona. Ditlaleletšo ga di tsenywe.",
   "import-report-heading": "E tsentšwe ka ditemošo",
   "import-report-description": "Poto e hlamilwe, eupša dikarolo tše dingwe tša faele ga se tša kgona go fetišetšwa. Pego yona yeo e bolokilwe go Phanele ya molaodi → Mathata → Khwetšo.",
-  "import-report-open-board": "Bula poto"
+  "import-report-open-board": "Bula poto",
+  "admin-only-field": "E bonagala feela go batsamaiši ba board",
+  "read-only-field": "Go bala feela: leloko le lengwe le le lengwe le bona boleng, ke balaodi ba poto feela ba bo fetošago"
 }

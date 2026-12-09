@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ing Taiga, bukak Admin > Project > Export lan undhuh dump proyek (bukak dhisik berkas .json.gz), banjur tempelake JSON-e. Status user story dadi dhaptar, user story dadi kertu kanthi tugas-tugase minangka sub-tugas, epic lan issue oleh lajur dhewe, lan sprint, tag, komentar lan atribut kustom uga digawa. Lampiran ora diimpor.",
   "import-report-heading": "Diimpor kanthi pepeling",
   "import-report-description": "Papan wis digawe, nanging sawetara bagean berkas ora bisa dipindhah. Laporan sing padha disimpen ing Panel Admin → Masalah → Pamulihan.",
-  "import-report-open-board": "Bukak papan"
+  "import-report-open-board": "Bukak papan",
+  "admin-only-field": "Mung katon kanggo admin papan",
+  "read-only-field": "Mung waca: kabeh anggota bisa ndeleng regane, mung admin papan sing bisa ngowahi"
 }

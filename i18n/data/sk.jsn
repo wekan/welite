@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "V Taiga otvorte Admin > Project > Export a stiahnite export projektu (súbor .json.gz najprv rozbaľte). Potom vložte jeho JSON. Stavy používateľských príbehov sa zmenia na zoznamy, používateľské príbehy na karty so svojimi úlohami ako podúlohami, epiky a požiadavky dostanú vlastné dráhy a šprinty, štítky, komentáre a vlastné atribúty sa prenesú. Prílohy sa neimportujú.",
   "import-report-heading": "Importované s upozorneniami",
   "import-report-description": "Nástenka bola vytvorená, ale niektoré časti súboru sa nepodarilo preniesť. Rovnaká správa je uložená v časti Panel správcu → Problémy → Obnova.",
-  "import-report-open-board": "Otvoriť nástenku"
+  "import-report-open-board": "Otvoriť nástenku",
+  "admin-only-field": "Viditeľné iba pre administrátorov nástenky",
+  "read-only-field": "Iba na čítanie: každý člen vidí hodnotu, menia ju iba správcovia nástenky"
 }

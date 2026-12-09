@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, aberi Admin > Project > Export e iscàrriga su dump de su progetu (iscumprime prima unu file .json.gz), a pustis incolla su JSON suo. Sos istados de sas istòrias de utente diventant listas, sas istòrias de utente diventant cartas cun sas atividades issoro comente suta-atividades, sos èpicos e sos problemas tenent càminos issoro, e benint fintzas sprint, etichetas, cummentos e atributos personalizados. Sos alligados non sunt importados.",
   "import-report-heading": "Importadu cun avisos",
   "import-report-description": "Sa tàula est istada creada, ma unas cantas partes de s'archìviu non sunt istadas trasferidas. Su matessi raportu est cunservadu in Pannellu de amministratzione → Problemas → Recuperu.",
-  "import-report-open-board": "Aberi sa tàula"
+  "import-report-open-board": "Aberi sa tàula",
+  "admin-only-field": "Visìbile isceti a sos amministradores de sa tàula",
+  "read-only-field": "Isceti letura: cada sòtziu bidet su valore, isceti sos amministradores de sa tàula ddu cambiant"
 }

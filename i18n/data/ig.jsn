@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Na Taiga, mepee Nchịkwa > Ọrụ > Mbupụ wee budata data ọrụ ahụ (buru ụzọ wepụ mkpakọ faịlụ .json.gz), tinyezie JSON ya ebe a. Ọnọdụ akụkọ onye ọrụ na-aghọ ndepụta, akụkọ ndị ahụ na-aghọ kaadị nwere ọrụ ha dịka obere ọrụ, epic na nsogbu na-enweta ahịrị igwu mmiri nke ha, sprint, mkpado, nkọwa na njirimara ahaziri na-esokwa. A naghị ebubata mgbakwunye.",
   "import-report-heading": "Ebubatara ya na ịdọ aka ná ntị",
   "import-report-description": "Emepụtara bọọdụ ahụ, mana enweghị ike ibubata akụkụ ụfọdụ nke faịlụ ahụ. A na-echekwa otu akụkọ ahụ na Ogwe nchịkwa → Nsogbu → Mgbake.",
-  "import-report-open-board": "Mepee bọọdụ ahụ"
+  "import-report-open-board": "Mepee bọọdụ ahụ",
+  "admin-only-field": "Ọ na-apụta naanị maka ndị nchịkwa bọọdụ",
+  "read-only-field": "Ọgụgụ naanị: onye otu ọ bụla na-ahụ uru ahụ, naanị ndị nchịkwa bọọdụ na-agbanwe ya"
 }

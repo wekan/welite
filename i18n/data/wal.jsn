@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga-n, Admin > Project > Export dooyada projektiyaa dump ehha (koyro .json.gz fayliyaa birshsha), yaatin a JSON wotta. User story hanotati mazgabata gidoosona, user story-ti eta oosuwaa guutta oosuwaa oothidi kaardiyata gidoosona, epic-tinne oyshati eta huuphe ogeta ekkoosona, qassi sprint-ti, malaatati, qofatinne dumma sohuwati yaana. Gattidobati gelettokkona.",
   "import-report-heading": "Zoriyaara gelissiis",
   "import-report-description": "Bookkiyay medhettiis, shin faayiliyaa issi issi baggati gelanaw danddayibookkona. He yootettidobay Alaafiyaa sohuwaa → Metota → Zaaruwaa giddon naagettees.",
-  "import-report-open-board": "Bookkiyaa dooy"
+  "import-report-open-board": "Bookkiyaa dooy",
+  "admin-only-field": "Kaalluwaa halaqatuu xalaalu bettees",
+  "read-only-field": "Nabbabanaw xalaala: yaraay ubbay wagaa be'ees, bookkiya alaafiyati xalaala laammoosona"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "A Taiga, buɗe Admin > Project > Export kuma sauke juji na aikin (buɗe fayil ɗin .json.gz da farko), sannan ka liƙa JSON ɗinsa. Matsayin user story suna zama jerin abubuwa, user story suna zama katuna tare da ayyukansu a matsayin ƙananan ayyuka, epic da batutuwa suna samun layukansu na kansu, kuma sprint, tambari, sharhuna da halaye na keɓaɓɓu suna zuwa tare. Ba a shigo da abubuwan haɗawa ba.",
   "import-report-heading": "An shigo da shi tare da gargadi",
   "import-report-description": "An ƙirƙiri allon, amma an kasa shigo da wasu sassan fayil ɗin. Ana ajiye wannan rahoton a Panel na Admin → Matsaloli → Farfaɗowa.",
-  "import-report-open-board": "Buɗe allon"
+  "import-report-open-board": "Buɗe allon",
+  "admin-only-field": "Ana gani ga masu gudanar da allo kawai",
+  "read-only-field": "Karatu kawai: kowane mamba yana ganin ƙimar, masu gudanar da allo kawai ke canza ta"
 }

@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ma Taiga, wehe iā Admin > Project > Export a hoʻoiho i ke kope ʻikepili papahana (e wehe mua i ka faila .json.gz), a laila e hoʻopili i kona JSON. Lilo nā kūlana moʻolelo mea hoʻohana i mau papa inoa, nā moʻolelo mea hoʻohana i mau kāleka me ko lākou mau hana ma ke ʻano he hana liʻiliʻi; loaʻa i nā epic a me nā pilikia ko lākou mau ala ponoʻī, a hele pū mai nā sprint, lepili, manaʻo a me nā ʻano hoʻopilikino. ʻAʻole hoʻokomo ʻia nā mea pili.",
   "import-report-heading": "Ua hoʻokomo ʻia me nā ʻōlelo aʻo",
   "import-report-description": "Ua hana ʻia ka papa, akā ʻaʻole i hiki ke lawe mai i kekahi mau ʻāpana o ka waihona. Mālama ʻia kēlā hōʻike ma Papa hoʻomalu → Nā pilikia → Hoʻihoʻi.",
-  "import-report-open-board": "E wehe i ka papa"
+  "import-report-open-board": "E wehe i ka papa",
+  "admin-only-field": "ʻIke ʻia e nā luna hoʻomalu papa wale nō",
+  "read-only-field": "Heluhelu wale nō: ʻike nā lālā a pau i ka waiwai, ʻo nā luna papa wale nō ke hoʻololi iā ia"
 }

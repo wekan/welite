@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, aperi Admin > Project > Export et depone exemplar datorum propositi (prius fasciculum .json.gz decomprime), deinde eius JSON insere. Status narrationum usorum fiunt indices; narrationes usorum fiunt chartae, quarum opera fiunt opera subiecta; narrationes amplae et quaestiones suas semitas accipiunt; cycli Scrum, titelli, commentaria et attributa propria quoque importantur. Adiuncta non importantur.",
   "import-report-heading": "Importatum cum monitionibus",
   "import-report-description": "Tabula creata est, sed nonnullae partes fasciculi importari non potuerunt. Eadem relatio servatur in Tabula administrationis → Problemata → Recuperatio.",
-  "import-report-open-board": "Tabulam aperi"
+  "import-report-open-board": "Tabulam aperi",
+  "admin-only-field": "Solis administratoribus tabulae visibile",
+  "read-only-field": "Tantum legendus: omne membrum valorem videt, soli administratores tabulae eum mutant"
 }

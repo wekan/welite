@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ayns Taiga, foshil Admin > Project > Export as laad neose dump y halloo (fuasgile coadan .json.gz hoshiaght), eisht greimee y JSON echey. Ta staydyn user story jannoo rolleeyn, ta user stories jannoo kaartyn lesh ny gnyn oc myr far-obbraghyn, ta cassanyn oc hene ec epics as cooishyn, as ta sprintyn, tagyn, cooishyn as eiyrtyssyn cliaghtit cheet maroo. Cha nel coyrtyn currit stiagh.",
   "import-report-heading": "Ymchoorit lesh raaueyn",
   "import-report-description": "Va'n boayrd crooit, agh cha dod ad paartyn jeh'n coadan y chur lesh. Ta'n tuarastyl cheddin freilt ayns Panney reireyder → Doilleeidyn → Aaghey.",
-  "import-report-open-board": "Foshil yn boayrd"
+  "import-report-open-board": "Foshil yn boayrd",
+  "admin-only-field": "Ry akin lught-reill y voayrd",
+  "read-only-field": "Lhaih ynrican: ta dy chooilley oltey fakin y feeuid, cha nel agh reireyderyn y voayrd caghlaa eh"
 }

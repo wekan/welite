@@ -1404,6 +1404,21 @@ def http_checks(server, tmp, backend):
         assert b'value="Project &amp; budget"' in page and b'name="showOnCard" checked' in page
         assert b'>123.45<' in page, 'editing the definition preserves the card value'
         assert method('/customFields/update', [{'_id': field_id}, {'$set': {'name': 'Budget'}}])[0] == 200
+        def field_access(cookie=owner, **flags):
+            return method('/customFields/update', [{'_id': field_id}, {'$set': flags}], cookie=cookie)[0]
+
+        assert field_access(silent, readOnly=True) == 403
+        assert field_access(readOnly=True) == 200
+        assert b'name="readOnly" checked' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        member_page = request('GET', '%s/%s' % (route, card_id), cookie=silent)[2]
+        assert b'>123.45<' in member_page and b'js-edit-card-custom-field-value' not in member_page
+        assert (fields + '/toggle').encode() not in member_page
+        assert request('POST', fields, {'value': '30'}, cookie=silent)[0] == 403
+        assert field_access(adminOnly=True) == 200
+        assert b'name="adminOnly" checked' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'>123.45<' not in request('GET', '%s/%s' % (route, card_id), cookie=silent)[2]
+        assert field_access(adminOnly=False, readOnly=False) == 200
+        assert b'>123.45<' in request('GET', '%s/%s' % (route, card_id), cookie=silent)[2]
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': True}}])[0] == 200
         mini_fields = request('GET', route, cookie=owner)[2]
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', mini_fields), re.findall(rb'minicard-custom-field[^<]*', mini_fields)

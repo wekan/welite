@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, aprite Admin > Project > Export è scaricate a copia di u prughjettu (scumpattate prima un schedariu .json.gz), po incullate u so JSON. I stati di e storie d'utilizatori diventanu liste, e storie d'utilizatori diventanu carte cù i so compiti cum'è sottucompiti, l'epiche è e richieste anu i so curridori distinti, è i sprint, etichette, cummenti è attributi persunalizati sò cunservati. L'appicci ùn sò micca impurtati.",
   "import-report-heading": "Impurtatu cù avvisi",
   "import-report-description": "A tavula hè stata creata, ma certe parte di u schedariu ùn anu pussutu esse trasferite. U listessu raportu hè cunservatu in Pannellu d'amministrazione → Prublemi → Ricuperazione.",
-  "import-report-open-board": "Apre a tavula"
+  "import-report-open-board": "Apre a tavula",
+  "admin-only-field": "Visibile solu da l'amministratori di a tavula",
+  "read-only-field": "Solu lettura: ogni membru vede u valore, solu l'amministratori di a tavula u cambianu"
 }

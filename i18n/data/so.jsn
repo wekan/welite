@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga gudihiisa, fur Admin > Project > Export oo soo deji kaydka mashruuca (marka hore kala fur faylka .json.gz), kadibna dhaji JSON-kiisa. Xaaladaha sheekooyinka isticmaalaha waxay noqdaan liisas, sheekooyinka isticmaalahana waxay noqdaan kaarar leh hawlahooda sidii hawlo hoose, epics iyo arrimaha waxay helaan waddooyin u gaar ah, sprint-yada, summadaha, faallooyinka iyo sifooyinka gaarka ahna way la socdaan. Lifaaqyada lama soo dejiyo.",
   "import-report-heading": "La soo dejiyey iyadoo digniino jiraan",
   "import-report-description": "Sabuuradda waa la sameeyey, laakiin qaybo ka mid ah faylka lama soo wareejin karin. Isla warbixinta waxaa lagu hayaa Guddiga Maamulka → Dhibaatooyin → Soo-kabasho.",
-  "import-report-open-board": "Fur sabuuradda"
+  "import-report-open-board": "Fur sabuuradda",
+  "admin-only-field": "Waxay u muuqataa oo keliya maamulayaasha boodhka",
+  "read-only-field": "Akhris keliya: xubin kasta way aragtaa qiimaha, maamulayaasha sabuuradda keliya ayaa beddela"
 }

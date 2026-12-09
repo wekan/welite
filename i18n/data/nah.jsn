@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ipan Taiga, xictlapo Admin > Project > Export ihuan xictemohui tequiyotl itlapializ (achtopa xictlapo ce .json.gz tlanamactli), satepan xictlali iJSON. User story nemiliztli mocuepah tocatlahtoltin, user stories mocuepah amatlapaltin ica intequiuh quen tequitontli, epics ihuan tlahtlaniliztli quipiah inohhuan, ihuan sprints, machiotl, tlahtolpehualiztli ihuan monemac tlamantli no huallauh. Tlanamictilli amo mocalaquiah.",
   "import-report-heading": "Ocalac ica tenonotzaliztli",
   "import-report-description": "Huapalli omochiuh, zan cequi tlen onca itic archivo ahmo huel mocalaqui. Inin tlanonotzaliztli noihqui mopiya ipan Tepachoani ihuapal → Tlahtlacoltin → Cuepaliztli.",
-  "import-report-open-board": "Xictlapo in huapalli"
+  "import-report-open-board": "Xictlapo in huapalli",
+  "admin-only-field": "Zan monextia intech tlapachoanih",
+  "read-only-field": "Zan tlapohualiztli: nochtin tlacah quittah tlapoualli, zan huapalli itlayecanqueh quipatlah"
 }

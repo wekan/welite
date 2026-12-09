@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Ku-Taiga, vula Admin > Project > Export bese ulanda ikhophi yephrojekthi (vula kuqala lifayela le-.json.gz), bese unamatsisela i-JSON yalo. Timo tetindzaba temsebentisi tiba luhlu, tindzaba temsebentisi tiba ngemakhadi kanye nemisebenti yato njengemisebenti lemincane, ema-epic netinkinga kutfola imizila yako, kantsi ema-sprint, ematheg, imibono netimfanelo letikhetsekile kuyeta. Lokunamatselwe akungeniswa.",
   "import-report-heading": "Kungeniswe netecwayiso",
   "import-report-description": "Libhodi lakhiwe, kodvwa letinye tincenye telifayela atikakwati kudluliselwa. Umbiko lofanako ugcinwe ku-Iphaneli yemlawuli → Tinkinga → Kubuyisela.",
-  "import-report-open-board": "Vula libhodi"
+  "import-report-open-board": "Vula libhodi",
+  "admin-only-field": "Kuboniwa kuphela ngu-admin webhodi",
+  "read-only-field": "Kufundza kuphela: onkhe lilunga libona linani, baphatsi belibhodi kuphela labalishintjako"
 }

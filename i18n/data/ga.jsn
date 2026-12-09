@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, oscail Admin > Project > Export agus íoslódáil dumpa an tionscadail (díphacáil comhad .json.gz ar dtús), ansin greamaigh a JSON. Déantar liostaí de stádais scéalta úsáideora, cártaí de scéalta úsáideora lena dtascanna mar fho-thascanna, agus faigheann eipicí agus saincheisteanna a lánaí féin. Tugtar ráigeanna, clibeanna, nótaí tráchta agus tréithe saincheaptha isteach freisin. Ní iompórtáiltear ceangaltáin.",
   "import-report-heading": "Iompórtáilte le rabhaidh",
   "import-report-description": "Cruthaíodh an clár, ach níorbh fhéidir codanna áirithe den chomhad a aistriú. Coinnítear an tuairisc chéanna in Painéal Riaracháin → Fadhbanna → Athshlánú.",
-  "import-report-open-board": "Oscail an clár"
+  "import-report-open-board": "Oscail an clár",
+  "admin-only-field": "Ní fheiceann ach riarthóirí an chláir é",
+  "read-only-field": "Inléite amháin: feiceann gach ball an luach, ach ní féidir ach le riarthóirí an chláir é a athrú"
 }

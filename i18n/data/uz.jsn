@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Taiga-da Admin > Project > Export ni ochib, loyihaning maʼlumot faylini yuklab oling (avval .json.gz faylini arxivdan chiqaring), soʻng uning JSON mazmunini joylashtiring. Foydalanuvchi hikoyalarining holatlari roʻyxatlarga, hikoyalar vazifalari quyi vazifa sifatida saqlanadigan kartalarga aylanadi, epik va masalalarga alohida suzish chiziqlari ajratiladi, sprintlar, teglar, izohlar va maxsus atributlar ham keladi. Qoʻshimchalar import qilinmaydi.",
   "import-report-heading": "Ogohlantirishlar bilan import qilindi",
   "import-report-description": "Taxta yaratildi, ammo faylning ayrim qismlarini olib oʻtib boʻlmadi. Xuddi shu hisobot Administrator paneli → Muammolar → Tiklash boʻlimida saqlanadi.",
-  "import-report-open-board": "Taxtani ochish"
+  "import-report-open-board": "Taxtani ochish",
+  "admin-only-field": "Faqat doska administratorlariga koʻrinadi",
+  "read-only-field": "Faqat oʻqish uchun: qiymatni barcha aʼzolar koʻradi, faqat taxta maʼmurlari oʻzgartiradi"
 }

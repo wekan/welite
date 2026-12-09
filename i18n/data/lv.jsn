@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Lietotnē Taiga atveriet Admin > Project > Export un lejupielādējiet projekta datu kopiju (vispirms izpakojiet .json.gz failu), pēc tam ielīmējiet tā JSON saturu. Lietotājstāstu statusi kļūst par sarakstiem, lietotājstāsti — par kartiņām ar to uzdevumiem kā apakšuzdevumiem; epiki un darba vienumi iegūst savas joslas, un tiek pārnesti arī sprinti, etiķetes, komentāri un pielāgotie atribūti. Pielikumi netiek importēti.",
   "import-report-heading": "Importēts ar brīdinājumiem",
   "import-report-description": "Dēlis tika izveidots, taču dažas faila daļas neizdevās pārnest. Tas pats pārskats glabājas sadaļā Administrēšanas panelis → Problēmas → Atkopšana.",
-  "import-report-open-board": "Atvērt dēli"
+  "import-report-open-board": "Atvērt dēli",
+  "admin-only-field": "Redzams tikai dēļa administratoriem",
+  "read-only-field": "Tikai lasāms: katrs dalībnieks redz vērtību, to maina tikai dēļa administratori"
 }

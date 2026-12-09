@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Mo Taiga, bula Admin > Project > Export mme o folose kopi ya porojeke (bula faele ya .json.gz pele), go tswa foo o kgomaretse JSON ya yona. Maemo a dikgang tsa badirisi a nna manaane, dikgang tsa badirisi di nna dikarata le ditiro tsa tsona jaaka ditiro-potlana, di-epic le mathata di newa ditsela tsa tsona, mme di-sprint, ditshwao, ditshwaelo le dinonofi tse di rulagantsweng di tla le tsona. Tse di tshwaraganeng ga di tsenngwe.",
   "import-report-heading": "E tsentswe ka ditlhagiso",
   "import-report-description": "Boto e dirilwe, mme dikarolo dingwe tsa faele ga di a kgona go fetisiwa. Pego eo e bolokilwe mo Phanele ya motsamaisi → Mathata → Pholoso.",
-  "import-report-open-board": "Bula boto"
+  "import-report-open-board": "Bula boto",
+  "admin-only-field": "E bonala fela mo balaodi ba board",
+  "read-only-field": "Go bala fela: leloko lengwe le lengwe le bona boleng, ke batsamaisi ba boto fela ba ba bo fetolang"
 }

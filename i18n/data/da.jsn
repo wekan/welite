@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Åbn Admin > Project > Export i Taiga, og hent projektets dataeksport (pak først en .json.gz-fil ud). Indsæt derefter dens JSON. Statusser for brugerhistorier bliver til lister, brugerhistorier bliver til kort med deres opgaver som underopgaver, epics og sager får egne svømmebaner, og sprints, tags, kommentarer og brugerdefinerede attributter følger med. Vedhæftninger importeres ikke.",
   "import-report-heading": "Importeret med advarsler",
   "import-report-description": "Tavlen blev oprettet, men nogle dele af filen kunne ikke overføres. Den samme rapport gemmes under Administrationspanel → Problemer → Gendannelse.",
-  "import-report-open-board": "Åbn tavlen"
+  "import-report-open-board": "Åbn tavlen",
+  "admin-only-field": "Kun synlig for tavleadministratorer",
+  "read-only-field": "Skrivebeskyttet: Alle medlemmer ser værdien, kun tavlens administratorer ændrer den"
 }

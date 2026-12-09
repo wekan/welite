@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, maifükolös Admin > Project > Export e donükolös seveigi proyega (säpakolös büo ragivi .json.gz), täno pladolös JSON onik. Stads konotas gebana vedons liseds, konots gebana vedons kads labü vobods onsik as donabligäds, epiks e säkäds getons dilis horitätik lönik, e sprints, tegs, noets e patöfs lönik kömons kobü. Fimükots no panüveigons.",
   "import-report-heading": "Penüveigöl ko nuneds",
   "import-report-description": "Tab pejafon, ab dils anik ragiva no äkanons panüveigön. Nunod ot pakipon in Guvanamafenät → Säkäds → Regetam.",
-  "import-report-open-board": "Maifükön tabi"
+  "import-report-open-board": "Maifükön tabi",
+  "admin-only-field": "Logovik te pro tabaguvans",
+  "read-only-field": "Te reidön: liman alik logon väladi, te guvans taba votükons oni"
 }

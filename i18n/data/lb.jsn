@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Maacht am Taiga Admin > Project > Export op a luet den Dump vum Projet erof (paakt en .json.gz-Fichier fir d'éischt aus), a füügt dann säi JSON an. User-Story-Statusse gi Lëschten, User Stories gi Kaarte mat hiren Aufgaben als Ënneraufgaben, Epics an Issues kréien eege Bunnen, a Sprints, Tags, Kommentaren an eegen Attributer kommen och mat. Unhäng ginn net importéiert.",
   "import-report-heading": "Mat Warnungen importéiert",
   "import-report-description": "D’Tafel gouf erstallt, mee verschidden Deeler vun der Datei konnten net iwwerholl ginn. Dee selwechte Rapport gëtt am Admin-Panel → Problemer → Restauratioun gespäichert.",
-  "import-report-open-board": "D’Tafel opmaachen"
+  "import-report-open-board": "D’Tafel opmaachen",
+  "admin-only-field": "Nëmme fir Board-Administrateuren siichtbar",
+  "read-only-field": "Nëmme liesen: all Member gesäit de Wäert, nëmmen Tafel-Administrateuren änneren en"
 }

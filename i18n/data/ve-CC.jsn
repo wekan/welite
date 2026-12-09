@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "In Taiga, verzi Admin > Project > Export e scarga el dump del progeto (prima despaca un file .json.gz), dopo incoła el so JSON. I stati de łe user story i deventa liste, łe user story łe deventa schede co i so compiti come sotocompiti, epic e issue łe ciapa corsie sò, e sprint, tag, comenti e atributi personałizà i vien drìo. I ałegati no i vien inportà.",
   "import-report-heading": "Importà co avisi",
   "import-report-description": "Ła bacheca ła xe stà creà, ma no se ga podesto trasferir tute łe parti del file. El stesso raporto el vien conservà in Paneło de aministrasion → Problemi → Recupero.",
-  "import-report-open-board": "Verzi ła bacheca"
+  "import-report-open-board": "Verzi ła bacheca",
+  "admin-only-field": "Vixìbiłe soło ai aministradori del quadro",
+  "read-only-field": "Soło łetura: ogni membro el vede el vałor, soło i aministradori del quadro i ło canbia"
 }

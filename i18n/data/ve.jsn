@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Kha Taiga, vulani Admin > Project > Export ni dauniḽoude dump ya phurodzhege (bvulani faela ya .json.gz u thoma), ni kone u nambatedza JSON yayo. Zwiimo zwa user story zwi vha mitevhe, user story dzi vha khadi na mishumo yadzo sa mishumo miṱuku, epic na mafhungo zwi wana ḽaini dzazwo, na sprint, thegi, mihumbulo na custom attributes zwi ḓa nazwo. Zwiṱumetshedzwa a zwi dzheniswi.",
   "import-report-heading": "Zwo dzheniswa hu na tsivhudzo",
   "import-report-description": "Bodo yo sikiwa, fhedzi zwiṅwe zwipiḓa zwa faela a zwo ngo kona u ḓiswa. Muvhigo wonoyo wo vhulungwa kha Phanele ya mulanguli → Vhuleme → U vhuedzedza.",
-  "import-report-open-board": "Vulani bodo"
+  "import-report-open-board": "Vulani bodo",
+  "admin-only-field": "Zwi vhonala nga vhalanguli vha bodo fhedzi",
+  "read-only-field": "U vhala fhedzi: muraḓo muṅwe na muṅwe u vhona ndeme, vhalanguli vha bodo fhedzi vha a i shandukisa"
 }

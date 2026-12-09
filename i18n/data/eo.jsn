@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "En Taiga, malfermu Admin > Project > Export kaj elŝutu la projektan datumaron (unue malkunpremu .json.gz-dosieron), poste algluu ĝian JSON. Statoj de uzantorakontoj fariĝas listoj, uzantorakontoj fariĝas kartoj kun siaj taskoj kiel subtaskoj, epopeoj kaj aferoj ricevas proprajn naĝliniojn, kaj sprintoj, etikedoj, komentoj kaj propraj atributoj estas kunimportitaj. Aldonaĵoj ne estas importitaj.",
   "import-report-heading": "Importita kun avertoj",
   "import-report-description": "La tabulo estis kreita, sed kelkaj partoj de la dosiero ne povis esti transigitaj. La sama raporto estas konservata en Administra panelo → Problemoj → Reakiro.",
-  "import-report-open-board": "Malfermi la tabulon"
+  "import-report-open-board": "Malfermi la tabulon",
+  "admin-only-field": "Videbla nur al la administrantoj de la tabulo",
+  "read-only-field": "Nurlege: ĉiu membro vidas la valoron, nur tabuladministrantoj ŝanĝas ĝin"
 }

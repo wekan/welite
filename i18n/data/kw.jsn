@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Yn Taiga, egorewgh Admin > Project > Export ha iskargewgh dump an ragdres (digeschewgh restren .json.gz kyns), ena glusewgh hy JSON. Studhow hwedhlow devnydhyer a dhe ha bos rolyow, hwedhlow devnydhyer a dhe ha bos kartennow gans aga oberennow avel is-oberennow, epikow ha kudynnow a gyv hynsyow aga honan, ha sprintow, labellow, kampoellyansow ha perghennegow personel a dhe ynwedh. Stagellow nyns yns ynperthys.",
   "import-report-heading": "Ynporzhys gans gwarnyansow",
   "import-report-description": "An estyllen o gwrys, mes ny allas rannow a'n restren bos ynporzhys. An keth derivas yw gwithys yn Panel an menystrer → Kudynnow → Daskorrans.",
-  "import-report-open-board": "Ygeri an estyllen"
+  "import-report-open-board": "Ygeri an estyllen",
+  "admin-only-field": "Hewel dhe wonesygoryon an bord",
+  "read-only-field": "Redya hepken: pub esel a wel an talvosogeth, menystroryon an estyllen hepken a's chanj"
 }

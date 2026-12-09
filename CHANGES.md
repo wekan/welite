@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Board admins can set admin-only visibility and read-only values from the
+  Custom Fields picker. Members can still see a read-only value on the card.
 - Delete a custom field from the card picker after confirming the field and
   board. Shared fields and their values stay on the other boards that use them.
 - Edit a custom field's name and four card display settings from the card's

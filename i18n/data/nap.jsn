@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Dint'a Taiga, arape Admin > Project > Export e scarreca 'o dump d''o progetto (spacchetta primma nu file .json.gz), po' ncolla 'o JSON suojo. 'E stati d''e user story addeventano liste, 'e user story addeventano carte cu 'e compite lloro comme sotto-cumpite, epics e issue teneno corsie lloro, e sprint, tag, commiente e attribute perzunalizzate veneno appriesso. 'E allegate nun se mpòrtano.",
   "import-report-heading": "Mpurtato cu avvertimiente",
   "import-report-description": "'A tavula è stata criata, ma cierti parte d''o file nun se songo putute mpurtà. 'O stesso rapporto è cunservato dint'ô Pannello 'e amministrazzione → Prubbleme → Recupero.",
-  "import-report-open-board": "Apre 'a tavula"
+  "import-report-open-board": "Apre 'a tavula",
+  "admin-only-field": "Visibbele sulamente pe ll'amministrature d''a tavula",
+  "read-only-field": "Sulo lettura: ogne membro vede 'o valore, sulo ll'ammenistrature d'a tavula 'o cagnano"
 }

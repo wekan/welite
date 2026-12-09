@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Eka Taiga, pfula Admin > Project > Export u dawuniloda ku humesiwa ka phurojeke (pfula fayili ya .json.gz ku sungula), kutani u namarhela JSON ya yona. Swiyimo swa switori swa vatirhisi swi va minxaxamelo, switori swa vatirhisi swi va makhadi na mintirho ya swona tanihi swintirhwana, ti-epic na swiphiqo swi kuma tindlela ta swona, naswona ti-sprint, swikombiso, mimbulavulo na swihlawulekisi swa ku tiendlela swa ta. Swihlanganisi a swi nghenisiwi.",
   "import-report-heading": "Swi nghenisiwile ku ri ni switsundzuxo",
   "import-report-description": "Bodo yi endliwile, kambe swiphemu swin'wana swa fayili a swi kotanga ku hundziseriwa. Xiviko xexo xi hlayisiwile eka Phanele ya valawuri → Swiphiqo → Ku vuyisela.",
-  "import-report-open-board": "Pfula bodo"
+  "import-report-open-board": "Pfula bodo",
+  "admin-only-field": "Ku voneka ntsena eka vafambisi va bodo",
+  "read-only-field": "Ku hlaya ntsena: xirho xin'wana na xin'wana xi vona nkoka, valawuri va bodo ntsena va wu cinca"
 }

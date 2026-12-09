@@ -2381,5 +2381,7 @@
   "import-board-instruction-taiga": "Öffne in Taiga Admin > Project > Export und lade den Projektexport herunter (entpacke eine .json.gz-Datei zuerst). Füge dann das JSON ein. Statuswerte von User Stories werden zu Listen, User Stories zu Karten mit ihren Aufgaben als Unteraufgaben. Epics und Issues erhalten eigene Swimlanes; Sprints, Tags, Kommentare und benutzerdefinierte Attribute werden übernommen. Anhänge werden nicht importiert.",
   "import-report-heading": "Mit Warnungen importiert",
   "import-report-description": "Das Board wurde erstellt, aber einige Teile der Datei konnten nicht übernommen werden. Derselbe Bericht wird unter Administrationsbereich → Probleme → Wiederherstellung gespeichert.",
-  "import-report-open-board": "Board öffnen"
+  "import-report-open-board": "Board öffnen",
+  "admin-only-field": "Nur für Board-Administratoren sichtbar",
+  "read-only-field": "Schreibgeschützt: Jedes Mitglied sieht den Wert, nur Administratoren der Arbeitstafel können ihn ändern"
 }
