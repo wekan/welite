@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show voting questions and Planning Poker estimates in card History.
+  The localized summary leaves individual ballots out of the table.
 - Verify PAM and WBMP attachment previews in board Excel exports on linked
   and CLI SQLite, including omission of malformed files and original downloads.
 - Generate GIF thumbnails and Excel previews on macOS with giflib.

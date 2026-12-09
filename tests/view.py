@@ -298,7 +298,14 @@ def http_checks(server, tmp, backend):
                 'legacy-target',
             ]),
         )
-        history_rows = (checklist_row, dependency_row)
+        vote_row = dict(dependency_row, _id='vote-history', entityId=card_id, cardId=card_id,
+                        group='customFields', newContent=dict(field='vote', value={
+                            'question': 'Ship <today>?', 'positive': ['hidden-voter'],
+                        }))
+        poker_row = dict(vote_row, _id='poker-history', newContent=dict(field='poker', value={
+            'estimation': 0, 'three': ['hidden-voter'],
+        }))
+        history_rows = (checklist_row, dependency_row, vote_row, poker_row)
         for row in history_rows:
             row['$s'] = schema(row)['$s']
         history_db = data / 'local/files/db/wekan.db'
@@ -313,6 +320,10 @@ def http_checks(server, tmp, backend):
             assert status == 200 and b'[x] Checked &lt;item&gt;, [ ] Unchecked item, Added New item, Removed Gone item' in page, page[-2000:]
             status, _, page, _ = request('GET', '/b/%s/history?group=dependencies' % board_id, cookie=owner)
             assert status == 200 and b'Blocks: View Card; Is blocked by: missing-target; legacy-target' in page, page[-2000:]
+            status, _, page, _ = request('GET', '/b/%s/history?group=customFields' % board_id, cookie=owner)
+            assert status == 200 and b'hidden-voter' not in page
+            assert re.search(rb'data-id="vote-history"[^>]*>.*?Voting.*?Ship &lt;today&gt;\?', page, re.S)
+            assert re.search(rb'data-id="poker-history"[^>]*>.*?Planning Poker.*?class="history-content">0</td>', page, re.S)
         finally:
             with sqlite3.connect(history_db) as con:
                 con.executemany('DELETE FROM _wl_change_history WHERE id=?', [(row['_id'],) for row in history_rows])

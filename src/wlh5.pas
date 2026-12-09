@@ -14113,6 +14113,32 @@ begin
   Result := '';
   if Values = nil then Exit;
   Value := Values.Find('value');
+  if Row.Get('entityType', '') = 'card' then
+    case Values.Get('field', '') of
+      'vote':
+        begin
+          if Value is TJSONObject then
+          begin
+            Item := TJSONObject(Value).Find('question');
+            if (Item is TJSONString) and (Item.AsString <> '') then Exit(Item.AsString);
+          end;
+          Exit('—');
+        end;
+      'poker':
+        begin
+          if Value is TJSONObject then
+          begin
+            Item := TJSONObject(Value).Find('estimation');
+            if (Item <> nil) and (Item.JSONType = jtNumber) then
+            begin
+              NumberFormat := DefaultFormatSettings;
+              NumberFormat.DecimalSeparator := '.';
+              Exit(FloatToStr(Item.AsFloat, NumberFormat));
+            end;
+          end;
+          Exit('—');
+        end;
+    end;
   if Value <> nil then
   begin
     if Value.JSONType = jtNull then Exit('—');
@@ -14399,6 +14425,12 @@ begin
             'archived':
               if Row.Get('group', '') = 'lifecycle' then
                 GroupLabel := Words.Text('archived', 'Archived');
+            'vote':
+              if Row.Get('entityType', '') = 'card' then
+                GroupLabel := Words.Text('voting', 'Voting');
+            'poker':
+              if Row.Get('entityType', '') = 'card' then
+                GroupLabel := Words.Text('poker-question', 'Planning Poker');
             'wipLimit':
               if Row.Get('entityType', '') = 'list' then
                 GroupLabel := Words.Text('edit-wip-limit', 'Edit WIP Limit');
