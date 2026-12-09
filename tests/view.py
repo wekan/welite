@@ -1534,6 +1534,18 @@ def http_checks(server, tmp, backend):
         assert method('/customFields/update', [{'_id': template_id},
                       {'$set': {'settings.stringtemplateSeparator': ''}}])[0] == 200
         assert b'>[one][two]<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert request('POST', template_path, [('value', 'a + é'), ('value', '%{card.title}')], cookie=owner)[0] == 200
+        context_format = '%{board.title}:%{CARD.TITLE}:%{list.title}:%{swimlane.title}:%{value|urlencode}:%{unknown}'
+        assert method('/customFields/update', [{'_id': template_id}, {'$set': {
+            'settings.stringtemplateFormat': context_format, 'settings.stringtemplateSeparator': ' / ', 'showOnCard': True}}])[0] == 200
+        context_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        prefix = b'View Board:View Card:Todo:'
+        assert prefix in context_page and b'a%20%2B%20%C3%A9:%{unknown}' in context_page
+        assert b'%25%7Bcard.title%7D:%{unknown}' in context_page
+        assert method('/boards/update', allow_mini)[0] == 200
+        mini_template = request('GET', route, cookie=owner)[2]
+        assert re.search(rb'minicard-custom-field">[^<]*View Board:View Card:Todo:[^<]*a%20%2B%20%C3%A9', mini_template)
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': False}}])[0] == 200
         assert request('POST', template_delete, {}, cookie=owner)[0] == 200
         assert request('POST', '/b/%s/custom-fields' % board_id,
                        {'name': 'Option check', 'type': 'dropdown', 'card': card_id}, cookie=owner)[0] == 200

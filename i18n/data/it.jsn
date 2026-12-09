@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Tipo di scheda",
   "card-kind-none": "Scheda ordinaria",
   "sum-of-number-fields": "Somma dei campi personalizzati numerici mostrati in cima all'elenco",
-  "date-range-of-fields": "Intervallo di date dei campi personalizzati di tipo data contrassegnati per essere mostrati in cima all’elenco"
+  "date-range-of-fields": "Intervallo di date dei campi personalizzati di tipo data contrassegnati per essere mostrati in cima all’elenco",
+  "custom-field-stringtemplate-context-hint": "Usa %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Aggiungi |urlencode a una variabile per un parametro URL, ad esempio %{value|urlencode}."
 }

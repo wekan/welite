@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Družina karty",
   "card-kind-none": "Normalna karta",
   "sum-of-number-fields": "Suma ličbnych swójskich polow, kotrež so horjeka lisćiny pokazuja",
-  "date-range-of-fields": "Datumowy wobłuk datumowych swójskich polow, kotrež maja so horjeka lisćiny pokazać"
+  "date-range-of-fields": "Datumowy wobłuk datumowych swójskich polow, kotrež maja so horjeka lisćiny pokazać",
+  "custom-field-stringtemplate-context-hint": "Wužiwajće %{card.title}, %{board.title}, %{list.title} abo %{swimlane.title}. Přidajće |urlencode wariabli za URL-parameter, na přikład %{value|urlencode}."
 }

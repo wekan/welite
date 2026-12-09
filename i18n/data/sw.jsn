@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Aina ya kadi",
   "card-kind-none": "Kadi ya kawaida",
   "sum-of-number-fields": "Jumla ya sehemu maalum za nambari zinazoonyeshwa juu ya orodha",
-  "date-range-of-fields": "Wigo wa tarehe za sehemu maalum za aina ya tarehe zilizowekwa alama kuonyeshwa juu ya orodha"
+  "date-range-of-fields": "Wigo wa tarehe za sehemu maalum za aina ya tarehe zilizowekwa alama kuonyeshwa juu ya orodha",
+  "custom-field-stringtemplate-context-hint": "Tumia %{card.title}, %{board.title}, %{list.title} au %{swimlane.title}. Ongeza |urlencode kwenye kigezo kwa ajili ya kigezo cha URL, kwa mfano %{value|urlencode}."
 }

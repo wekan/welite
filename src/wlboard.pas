@@ -106,7 +106,7 @@ begin
     Result:=Result+'</ul>';
   finally Words.Free;end;
 end;
-function MiniCardFieldValue(Definition:TJSONObject;Value:TJSONData;Words:TWLTranslator):string;
+function MiniCardFieldValue(Db:TWLDb;const BoardId,CardId:string;Definition:TJSONObject;Value:TJSONData;Words:TWLTranslator):string;
 var Options,Selection,Parsed,Item:TJSONData;Kind,Display:string;I:Integer;
   function OptionName(const Id:string):string;
   var J:Integer;Option:TJSONData;
@@ -124,7 +124,24 @@ begin
   Result:='';
   Kind:=Definition.Get('type','');
   Options:=Definition.FindPath('settings.dropdownItems');
-  if Kind='dropdownMultiSelect' then
+  if Kind='stringtemplate' then
+  begin
+    Parsed:=nil;Selection:=Value;
+    try
+      if Value.JSONType=jtString then
+      begin
+        try Parsed:=GetJSON(Value.AsString);except Exit;end;
+        Selection:=Parsed;
+      end;
+      if not (Selection is TJSONArray) then Exit;
+      Item:=Definition.FindPath('settings.stringtemplateFormat');
+      if (Item<>nil) and (Item.JSONType=jtString) then Display:=Item.AsString else Display:='%{value}';
+      Item:=Definition.FindPath('settings.stringtemplateSeparator');
+      if (Item<>nil) and (Item.JSONType=jtString) then Kind:=Item.AsString else Kind:=' ';
+      Result:=RenderStringTemplate(Db,BoardId,CardId,Display,Kind,TJSONArray(Selection));
+    finally Parsed.Free; end;
+  end
+  else if Kind='dropdownMultiSelect' then
   begin
     Parsed:=nil;Selection:=Value;
     try
@@ -212,7 +229,7 @@ begin
         try
           if RequireShown and not Definition.Get('showOnCard',True) then Continue;
           Display:='';
-          if (Value<>nil) and (Value.JSONType<>jtNull) then Display:=MiniCardFieldValue(Definition,Value,Words);
+          if (Value<>nil) and (Value.JSONType<>jtNull) then Display:=MiniCardFieldValue(Db,BoardId,CardId,Definition,Value,Words);
           if not MiniCard and (Definition.Get('type','')='dropdown') and Policy.Allowed(Id,True) then
           begin
             if (Value<>nil) and (Value.JSONType=jtString) then Caption:=Value.AsString else Caption:='';

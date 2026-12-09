@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Tipo 'e carta",
   "card-kind-none": "Carta normale",
   "sum-of-number-fields": "Somma d' 'e cambe numeriche pesunalizzate ammustate 'ncoppa a lista",
-  "date-range-of-fields": "Ambito 'e date d' 'e campe personalizzate 'e data segnate pe' fà vedé ncoppa â lista"
+  "date-range-of-fields": "Ambito 'e date d' 'e campe personalizzate 'e data segnate pe' fà vedé ncoppa â lista",
+  "custom-field-stringtemplate-context-hint": "Ausa %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Agghiunge |urlencode a na variabbile pe nu parametro URL, pe esempio %{value|urlencode}."
 }

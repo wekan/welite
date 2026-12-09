@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Mohuta wa karata",
   "card-kind-none": "Karata ya tlwaelo",
   "sum-of-number-fields": "Kakaretšo ya masimo a dinomoro a tlwaetšego ao a bontšhwago godimo ga lenaneo",
-  "date-range-of-fields": "Sebaka sa matšatši sa dikarolo tša tlwaelo tša letšatši tše di beetšwego go bontšhwa ka godimo ga lenaneo"
+  "date-range-of-fields": "Sebaka sa matšatši sa dikarolo tša tlwaelo tša letšatši tše di beetšwego go bontšhwa ka godimo ga lenaneo",
+  "custom-field-stringtemplate-context-hint": "Diriša %{card.title}, %{board.title}, %{list.title} goba %{swimlane.title}. Oketša |urlencode go leswao leo le emelago boleng bjo bo fetogago bakeng sa paramethara ya URL, mohlala %{value|urlencode}."
 }

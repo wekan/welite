@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Тип картки",
   "card-kind-none": "Звичайна картка",
   "sum-of-number-fields": "Сума числових користувацьких полів, показаних угорі списку",
-  "date-range-of-fields": "Діапазон дат користувацьких полів типу «дата», позначених для показу у верхній частині списку"
+  "date-range-of-fields": "Діапазон дат користувацьких полів типу «дата», позначених для показу у верхній частині списку",
+  "custom-field-stringtemplate-context-hint": "Використовуйте %{card.title}, %{board.title}, %{list.title} або %{swimlane.title}. Для параметра URL додайте до змінної |urlencode, наприклад %{value|urlencode}."
 }

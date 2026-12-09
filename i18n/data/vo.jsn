@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Sot kada",
   "card-kind-none": "Kad kösömik",
   "sum-of-number-fields": "Sum felas numik lönik, kels pemalons ad pajonön sumo liseda",
-  "date-range-of-fields": "Vüdäts felas dätik lönik, kels pemalons ad pajonön sumo liseda"
+  "date-range-of-fields": "Vüdäts felas dätik lönik, kels pemalons ad pajonön sumo liseda",
+  "custom-field-stringtemplate-context-hint": "Gebolöd %{card.title}, %{board.title}, %{list.title} u %{swimlane.title}. Lüükolöd |urlencode male pro völad votovik ad sedön völadi medü URL, samo %{value|urlencode}."
 }

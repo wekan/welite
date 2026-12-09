@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Korttype",
   "card-kind-none": "Almindeligt kort",
   "sum-of-number-fields": "Sum af numeriske brugerdefinerede felter vist øverst på listen",
-  "date-range-of-fields": "Datointerval for tilpassede datofelter markeret til at blive vist øverst på listen"
+  "date-range-of-fields": "Datointerval for tilpassede datofelter markeret til at blive vist øverst på listen",
+  "custom-field-stringtemplate-context-hint": "Brug %{card.title}, %{board.title}, %{list.title} eller %{swimlane.title}. Tilføj |urlencode til en variabel for en URL-parameter, for eksempel %{value|urlencode}."
 }

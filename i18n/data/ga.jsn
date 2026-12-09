@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Cineál cárta",
   "card-kind-none": "Gnáthchárta",
   "sum-of-number-fields": "Suim luachanna na réimsí uimhriúla saincheaptha atá marcáilte le taispeáint ag barr an liosta",
-  "date-range-of-fields": "Raon dátaí de na réimsí saincheaptha de chineál dáta atá marcáilte le taispeáint ag barr an liosta"
+  "date-range-of-fields": "Raon dátaí de na réimsí saincheaptha de chineál dáta atá marcáilte le taispeáint ag barr an liosta",
+  "custom-field-stringtemplate-context-hint": "Úsáid %{card.title}, %{board.title}, %{list.title} nó %{swimlane.title}. Cuir |urlencode le hathróg do pharaiméadar URL, mar shampla %{value|urlencode}."
 }

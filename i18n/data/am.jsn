@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "የካርድ አይነት",
   "card-kind-none": "መደበኛ ካርድ",
   "sum-of-number-fields": "የዝርዝሩ ከላይ የሚታዩ የቁጥር ብጁ መስኮች ድምር",
-  "date-range-of-fields": "ከዝርዝሩ ላይ ለማሳየት የተመረጡ የቀን ብጁ መስኮች የቀን ክልል"
+  "date-range-of-fields": "ከዝርዝሩ ላይ ለማሳየት የተመረጡ የቀን ብጁ መስኮች የቀን ክልል",
+  "custom-field-stringtemplate-context-hint": "%{card.title}፣ %{board.title}፣ %{list.title} ወይም %{swimlane.title} ይጠቀሙ። ለURL መለኪያ በተለዋዋጭ ላይ |urlencode ይጨምሩ፣ ለምሳሌ %{value|urlencode}።"
 }

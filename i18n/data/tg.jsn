@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Навъи корт",
   "card-kind-none": "Корти оддӣ",
   "sum-of-number-fields": "Ҷамъи майдонҳои раками фармоишии дар болои рӯйхат нишондодашуда",
-  "date-range-of-fields": "Фосилаи санаи майдонҳои фармоишии сана, ки барои намоиш дар болои рӯйхат нишон дода шудаанд"
+  "date-range-of-fields": "Фосилаи санаи майдонҳои фармоишии сана, ки барои намоиш дар болои рӯйхат нишон дода шудаанд",
+  "custom-field-stringtemplate-context-hint": "Аз %{card.title}, %{board.title}, %{list.title} ё %{swimlane.title} истифода баред. Барои параметри URL ба тағйирёбанда |urlencode илова кунед, масалан %{value|urlencode}."
 }

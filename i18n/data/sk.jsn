@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Druh karty",
   "card-kind-none": "Bežná karta",
   "sum-of-number-fields": "Súčet číselných vlastných polí zobrazených navrchu zoznamu",
-  "date-range-of-fields": "Rozsah dátumov vlastných polí typu dátum označených na zobrazenie v hornej časti zoznamu"
+  "date-range-of-fields": "Rozsah dátumov vlastných polí typu dátum označených na zobrazenie v hornej časti zoznamu",
+  "custom-field-stringtemplate-context-hint": "Použite %{card.title}, %{board.title}, %{list.title} alebo %{swimlane.title}. Pre parameter URL pridajte k premennej |urlencode, napríklad %{value|urlencode}."
 }

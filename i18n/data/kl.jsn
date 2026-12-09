@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Kortsip suussusia",
   "card-kind-none": "Kortsi nalinginnaasoq",
   "sum-of-number-fields": "Summa naatsorsuutaasunik immikkoortitat tunngavigalugit qulaani takutinneqartartunut",
-  "date-range-of-fields": "Ulloq immikkoortitat siullermik saqqummiussalluni nalunaarutigineqartut ullup silissuutaa"
+  "date-range-of-fields": "Ulloq immikkoortitat siullermik saqqummiussalluni nalunaarutigineqartut ullup silissuutaa",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} imaluunniit %{swimlane.title} atoruk. Nalinga allanngorsinnaasumut nalunaaqqummut |urlencode ilannguguk URL-imi parameteritut atorneqarnissaanut, assersuutigalugu %{value|urlencode}."
 }

@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "ბარათის ტიპი",
   "card-kind-none": "ჩვეულებრივი ბარათი",
   "sum-of-number-fields": "სიის თავში ნაჩვენები რიცხვითი მორგებული ველების ჯამი",
-  "date-range-of-fields": "თარიღის დიაპაზონი მორგებული თარიღის ტიპის ველებისთვის, რომლებიც მონიშნულია სიის თავში საჩვენებლად"
+  "date-range-of-fields": "თარიღის დიაპაზონი მორგებული თარიღის ტიპის ველებისთვის, რომლებიც მონიშნულია სიის თავში საჩვენებლად",
+  "custom-field-stringtemplate-context-hint": "გამოიყენეთ %{card.title}, %{board.title}, %{list.title} ან %{swimlane.title}. URL-ის პარამეტრისთვის ცვლადს დაამატეთ |urlencode, მაგალითად %{value|urlencode}."
 }

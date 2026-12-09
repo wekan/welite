@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Uhlobo lwekhadi",
   "card-kind-none": "Ikhadi elivamileyo",
   "sum-of-number-fields": "Inani lamasimu enombolo akhethiweyo aboniswa phezulu kohlu",
-  "date-range-of-fields": "Isikhathi samalanga amasimu azenzelweyo ebekiweyo ukuthi abonakale phezulu kohlu"
+  "date-range-of-fields": "Isikhathi samalanga amasimu azenzelweyo ebekiweyo ukuthi abonakale phezulu kohlu",
+  "custom-field-stringtemplate-context-hint": "Sebenzisa %{card.title}, %{board.title}, %{list.title} kumbe %{swimlane.title}. Faka |urlencode kokuguquguqukayo ukuze kusetshenziswe njengepharamitha ye-URL, isibonelo %{value|urlencode}."
 }

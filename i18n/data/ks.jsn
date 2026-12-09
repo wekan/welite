@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "کارڈٕچ قسم",
   "card-kind-none": "عام کارڈ",
   "sum-of-number-fields": "لِسٹَس ہیٚکہِ ہیٚشمَتؠ گژھنٕک خٲص عددی کھیٛتٕرَن ہُنٛد جوڑ",
-  "date-range-of-fields": "تٲریخ کسٹم فیلڈُن ہنٛدِس رینج یُس فہرستچ سری تام ہاونہٕ خٲطرہٕ نِشان کرنہٕ آمُت چھُ"
+  "date-range-of-fields": "تٲریخ کسٹم فیلڈُن ہنٛدِس رینج یُس فہرستچ سری تام ہاونہٕ خٲطرہٕ نِشان کرنہٕ آمُت چھُ",
+  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} کٔریو اِستعمال۔ URL پیرامیٹر خٲطرٕ متغیرس مَنٛز |urlencode کٔریو شٲمل، مِثالہٕ پٲٹھۍ %{value|urlencode}۔"
 }

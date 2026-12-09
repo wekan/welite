@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "ᐊᓪᓚᖅᓯᒪᔪᐃᑦ ᖃᓄᐃᑦᑐᐅᓂᖓ",
   "card-kind-none": "ᐊᓪᓚᖅᓯᒪᔪᖅ ᓈᒻᒪᑦᑐᖅ",
   "sum-of-number-fields": "ᑎᑎᕋᖅᓯᒪᔪᑦ ᖃᓄᐃᓕᖓᓂᖏᑦ ᑭᖑᓪᓕᖅᐹᖑᓂᖏᓐᓄᑦ ᐊᒥᓲᓐᓂᖏᑦ ᑲᑎᓪᓗᐊᓂᖏᑦ",
-  "date-range-of-fields": "ᐅᓪᓗᖓ ᓈᒻᒪᑦᑎᐊᖅᑐᑦ ᐱᖁᔨᓯᒪᔪᑦ ᐊᐅᓚᑦᑎᔨᐅᑉ ᓯᕗᒧᑦ ᑕᑯᔭᖅᑐᐃᔾᔪᑎᒃᓴᑦ"
+  "date-range-of-fields": "ᐅᓪᓗᖓ ᓈᒻᒪᑦᑎᐊᖅᑐᑦ ᐱᖁᔨᓯᒪᔪᑦ ᐊᐅᓚᑦᑎᔨᐅᑉ ᓯᕗᒧᑦ ᑕᑯᔭᖅᑐᐃᔾᔪᑎᒃᓴᑦ",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} ᐅᕝᕙᓘᓐᓃᑦ %{swimlane.title} ᐊᑐᕐᓗᒍ. URL-ᑯᑦ ᓇᒃᓯᐅᑎᒋᔭᒃᓴᒧᑦ ᐊᓯᔾᔨᕈᓐᓇᖅᑐᒧᑦ ᓇᓗᓇᐃᒃᑯᑕᒧᑦ |urlencode ᐃᓚᓗᒍ, ᓲᕐᓗ %{value|urlencode}."
 }

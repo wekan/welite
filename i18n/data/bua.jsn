@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Карточкын түрэл",
   "card-kind-none": "Жэрын карточко",
   "sum-of-number-fields": "Жагсаалтын дээдэ хэсэгтэ харуулагдаһан тоото талбарнуудай суу",
-  "date-range-of-fields": "Жагсаалтын дээрэ харуулхаар тэмдэглэгдэhэн үдэрэй саарhан талмайнуудай хугасаа"
+  "date-range-of-fields": "Жагсаалтын дээрэ харуулхаар тэмдэглэгдэhэн үдэрэй саарhан талмайнуудай хугасаа",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} гү, али %{swimlane.title} хэрэглэгты. URL параметртэ хэрэглэхын тула хубилдаг удхын тэмдэгтэ |urlencode нэмэгты, жэшээнь %{value|urlencode}."
 }

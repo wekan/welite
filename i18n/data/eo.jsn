@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Karta speco",
   "card-kind-none": "Ordinara karto",
   "sum-of-number-fields": "Sumo de la numeraj propraj kampoj montrataj supre de la listo",
-  "date-range-of-fields": "Data intervalo de propraj kampoj de tipo dato markitaj por montriĝi supre de la listo"
+  "date-range-of-fields": "Data intervalo de propraj kampoj de tipo dato markitaj por montriĝi supre de la listo",
+  "custom-field-stringtemplate-context-hint": "Uzu %{card.title}, %{board.title}, %{list.title} aŭ %{swimlane.title}. Aldonu |urlencode al variablo por URL-parametro, ekzemple %{value|urlencode}."
 }

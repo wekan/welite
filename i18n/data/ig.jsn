@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Ụdị kaadị",
   "card-kind-none": "Kaadị nkịtị",
   "sum-of-number-fields": "Nchikota nke ubi nọmba ndị e mere ka onwe eweta n'elu ndepụta",
-  "date-range-of-fields": "Oge nke mpaghara ahaziri ahazi ụbọchị akara igosi n'elu ndepụta"
+  "date-range-of-fields": "Oge nke mpaghara ahaziri ahazi ụbọchị akara igosi n'elu ndepụta",
+  "custom-field-stringtemplate-context-hint": "Jiri %{card.title}, %{board.title}, %{list.title} ma ọ bụ %{swimlane.title}. Tinye |urlencode na mgbanwe maka oke URL, dịka %{value|urlencode}."
 }

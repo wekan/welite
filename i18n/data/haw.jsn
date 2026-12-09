@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Ke ʻano kāleka",
   "card-kind-none": "Kāleka maʻamau",
   "sum-of-number-fields": "Ka huina o nā kahua helu i hoʻoponopono ʻia i hōʻike ʻia ma luna o ka papa inoa",
-  "date-range-of-fields": "Ka manawa lā o nā kahua lā kūikawā i hōʻailona ʻia e hōʻike ma luna o ka papa inoa"
+  "date-range-of-fields": "Ka manawa lā o nā kahua lā kūikawā i hōʻailona ʻia e hōʻike ma luna o ka papa inoa",
+  "custom-field-stringtemplate-context-hint": "E hoʻohana iā %{card.title}, %{board.title}, %{list.title} a i ʻole %{swimlane.title}. E hoʻohui iā |urlencode i kekahi hōʻailona no ka waiwai loli no ka hoʻouna ʻana i ka waiwai ma ka URL, e laʻa me %{value|urlencode}."
 }

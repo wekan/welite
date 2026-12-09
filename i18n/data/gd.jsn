@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Seòrsa na cairte",
   "card-kind-none": "Cairt àbhaisteach",
   "sum-of-number-fields": "Suim nan raointean àireamhach gnàthaichte a thèid a shealltainn aig mullach an liosta",
-  "date-range-of-fields": "Rainse cheann-là de raointean gnàthaichte cinn-là a tha comharraichte airson taisbeanadh aig mullach na liosta"
+  "date-range-of-fields": "Rainse cheann-là de raointean gnàthaichte cinn-là a tha comharraichte airson taisbeanadh aig mullach na liosta",
+  "custom-field-stringtemplate-context-hint": "Cleachd %{card.title}, %{board.title}, %{list.title} no %{swimlane.title}. Cuir |urlencode ri caochladair airson paramadair URL, mar eisimpleir %{value|urlencode}."
 }

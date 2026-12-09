@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Kaartsoort",
   "card-kind-none": "Gewone kaart",
   "sum-of-number-fields": "Som van de numerieke maatwerkvelden die bovenaan de lijst getoond worden",
-  "date-range-of-fields": "Datumbereik van de datum-maatwerkvelden die bovenaan de lijst getoond worden"
+  "date-range-of-fields": "Datumbereik van de datum-maatwerkvelden die bovenaan de lijst getoond worden",
+  "custom-field-stringtemplate-context-hint": "Gebruik %{card.title}, %{board.title}, %{list.title} of %{swimlane.title}. Voeg |urlencode toe aan een variabele voor een URL-parameter, bijvoorbeeld %{value|urlencode}."
 }

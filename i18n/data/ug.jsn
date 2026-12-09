@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "كارتا تۈرى",
   "card-kind-none": "ئادەتتىكى كارتا",
   "sum-of-number-fields": "تىزىملىكنىڭ ئۈستىدە كۆرسىتىلىدىغان سانلىق ئالاھىدە بۆلەكلەرنىڭ يىغىندىسى",
-  "date-range-of-fields": "تىزىملىكنىڭ ئۈستىدە كۆرسىتىش بەلگىلەنگەن چېسلا تىپلىق ئۆزى بەلگىلىگەن رايونلارنىڭ چېسلا دائىرىسى"
+  "date-range-of-fields": "تىزىملىكنىڭ ئۈستىدە كۆرسىتىش بەلگىلەنگەن چېسلا تىپلىق ئۆزى بەلگىلىگەن رايونلارنىڭ چېسلا دائىرىسى",
+  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} ياكى %{swimlane.title} نى ئىشلىتىڭ. URL پارامېتىرى ئۈچۈن ئۆزگەرگۈچىگە |urlencode قوشۇڭ، مەسىلەن %{value|urlencode}."
 }

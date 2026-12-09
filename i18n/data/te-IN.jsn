@@ -2377,5 +2377,6 @@
   "cardKindPopup-title": "కార్డ్ రకం",
   "card-kind-none": "సాధారణ కార్డ్",
   "sum-of-number-fields": "జాబితా పైభాగంలో చూపించబడే సంఖ్యా అనుకూల ఫీల్డ్‌ల మొత్తం",
-  "date-range-of-fields": "జాబితా పైభాగంలో చూపడానికి గుర్తించబడిన తేదీ-రకం అనుకూల ఫీల్డ్‌ల తేదీ పరిధి"
+  "date-range-of-fields": "జాబితా పైభాగంలో చూపడానికి గుర్తించబడిన తేదీ-రకం అనుకూల ఫీల్డ్‌ల తేదీ పరిధి",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} లేదా %{swimlane.title} ఉపయోగించండి. URL పారామీటర్ కోసం చరరాశికి |urlencode జోడించండి, ఉదాహరణకు %{value|urlencode}."
 }

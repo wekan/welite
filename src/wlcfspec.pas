@@ -11,8 +11,73 @@ function DropdownRenameScript(Db:TWLDb;const Identity,ItemId,Name:string):string
 function ReadDefinition(Db:TWLDb;const Identity:string):TJSONObject;
 function InitializeCardFields(Db:TWLDb;const BoardId,CardId:string):string;
 function BoardDefinitionAdminRequired(Db:TWLDb;const BoardId:string):Boolean;
+function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray):string;
 implementation
 uses jsonparser,wlmodels,wlselscp;
+function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray):string;
+const Tokens: array[0..4] of string = ('value','card.title','board.title','list.title','swimlane.title');
+var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Integer;
+  Token, Name, Text, Part:string; Encoded, Loaded, HasItem:Boolean;
+
+  procedure LoadTitles;
+  begin
+    if Loaded then Exit;
+    Loaded:=True;
+    Titles:=Db.Query('SELECT c.title,b.title,COALESCE(l.title,''''),COALESCE(s.title,'''') FROM cards c'+
+      ' JOIN boards b ON b.id=c.boardId LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id'+
+      ' LEFT JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE c.id='+QuotedStr(CardId)+
+      ' AND b.id='+QuotedStr(BoardId)+';');
+  end;
+
+  function EncodeComponent(const Value:string):string;
+  var Ch:Char;
+  begin
+    Result:='';
+    for Ch in Value do
+      if Ch in ['A'..'Z','a'..'z','0'..'9','-','_','.','!','~','*','''','(',')'] then Result:=Result+Ch
+      else Result:=Result+'%'+IntToHex(Ord(Ch),2);
+  end;
+
+begin
+  Result:='';
+  if Items=nil then Exit;
+  Loaded:=False; HasItem:=False;
+  for i:=0 to Items.Count-1 do
+  begin
+    Item:=Items.Items[i];
+    if (Item.JSONType<>jtString) or (Trim(Item.AsString)='') then Continue;
+    if HasItem then Result:=Result+Separator;
+    HasItem:=True;
+    Text:=Item.AsString;
+    Cursor:=1;
+    repeat
+      StartAt:=Pos('%{',Format,Cursor);
+      if StartAt=0 then Break;
+      EndAt:=Pos('}',Format,StartAt+2);
+      if EndAt=0 then Break;
+      Result:=Result+Copy(Format,Cursor,StartAt-Cursor);
+      Token:=Copy(Format,StartAt,EndAt-StartAt+1);
+      Name:=LowerCase(Copy(Format,StartAt+2,EndAt-StartAt-2));
+      Encoded:=Copy(Name,Length(Name)-9,10)='|urlencode';
+      if Encoded then SetLength(Name,Length(Name)-10);
+      TokenIndex:=0;
+      while (TokenIndex<=High(Tokens)) and (Tokens[TokenIndex]<>Name) do Inc(TokenIndex);
+      if TokenIndex=0 then Part:=Text
+      else if TokenIndex<=High(Tokens) then
+      begin
+        LoadTitles;
+        if Length(Titles)=1 then Part:=Titles[0][TokenIndex-1]
+        else begin Part:=Token; Encoded:=False; end;
+      end
+      else begin Part:=Token; Encoded:=False; end;
+      if Encoded then Part:=EncodeComponent(Part);
+      Result:=Result+Part;
+      Cursor:=EndAt+1;
+    until Cursor>Length(Format);
+    Result:=Result+Copy(Format,Cursor,MaxInt);
+  end;
+end;
+
 function Utf16Length(const Text:string):Integer;
 var i,N:Integer;B:Byte;
 begin

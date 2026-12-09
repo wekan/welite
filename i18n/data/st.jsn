@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Mofuta wa karete",
   "card-kind-none": "Karete e tlwaelehileng",
   "sum-of-number-fields": "Kakaretso ya dikarolo tse ikgethang tsa dinomoro tse tshwailweng ho bontshwa hodimo ho lenane",
-  "date-range-of-fields": "Nako e pakeng tsa matsatsi a dikarolo tse ikgethang tsa letsatsi tse tshwailweng ho bontshwa hodimo ho lenane"
+  "date-range-of-fields": "Nako e pakeng tsa matsatsi a dikarolo tse ikgethang tsa letsatsi tse tshwailweng ho bontshwa hodimo ho lenane",
+  "custom-field-stringtemplate-context-hint": "Sebedisa %{card.title}, %{board.title}, %{list.title} kapa %{swimlane.title}. Kenya |urlencode letshwaong le emelang boleng bo fetohang bakeng sa paramethara ya URL, mohlala %{value|urlencode}."
 }

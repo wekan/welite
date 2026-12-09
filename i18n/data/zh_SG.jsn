@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "卡片类型",
   "card-kind-none": "普通卡片",
   "sum-of-number-fields": "在列表顶部显示的数字自定义字段的总和",
-  "date-range-of-fields": "标记为在列表顶部显示的日期类型自定义字段的日期范围"
+  "date-range-of-fields": "标记为在列表顶部显示的日期类型自定义字段的日期范围",
+  "custom-field-stringtemplate-context-hint": "使用 %{card.title}、%{board.title}、%{list.title} 或 %{swimlane.title}。若要将变量用作 URL 参数，请加上 |urlencode，例如 %{value|urlencode}。"
 }

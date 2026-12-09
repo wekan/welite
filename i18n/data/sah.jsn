@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Карточка көрүҥэ",
   "card-kind-none": "Көннөрү карточка",
   "sum-of-number-fields": "Испииһэк үрдүгэр көрдөрүллэр ахсаан туспа хонтуоруктарын түмүгэ",
-  "date-range-of-fields": "Испииһэк үрдүгэр көстөр диэн бэлиэтэммит дата хоостордоох күн быыһа"
+  "date-range-of-fields": "Испииһэк үрдүгэр көстөр диэн бэлиэтэммит дата хоостордоох күн быыһа",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} эбэтэр %{swimlane.title} туттуҥ. URL параметрын быһыытынан туттарга уларыйар суолта бэлиэтигэр |urlencode эбэҥ, холобур %{value|urlencode}."
 }

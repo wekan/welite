@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Карточка тӗсӗ",
   "card-kind-none": "Ахаль карточка",
   "sum-of-number-fields": "Списока тăрринче кăтартакан хисеплĕ хушма уй хирĕсен шучĕ",
-  "date-range-of-fields": "Списока тӑрринче кӑтартма паллӑ тунӑ хӑйне уйрӑм дата уйӗсен дата тапхӑрӗ"
+  "date-range-of-fields": "Списока тӑрринче кӑтартма паллӑ тунӑ хӑйне уйрӑм дата уйӗсен дата тапхӑрӗ",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} е %{swimlane.title} усӑ курӑр. URL параметрӗ валли улшӑнакан пӗлтерӗш паллине |urlencode хушӑр, тӗслӗхрен %{value|urlencode}."
 }

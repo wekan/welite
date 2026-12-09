@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "סוג כרטיס",
   "card-kind-none": "כרטיס רגיל",
   "sum-of-number-fields": "סכום השדות המותאמים המספריים המוצגים בראש הרשימה",
-  "date-range-of-fields": "טווח התאריכים של שדות מותאמים אישית מסוג תאריך שסומנו להצגה בראש הרשימה"
+  "date-range-of-fields": "טווח התאריכים של שדות מותאמים אישית מסוג תאריך שסומנו להצגה בראש הרשימה",
+  "custom-field-stringtemplate-context-hint": "אפשר להשתמש ב־%{card.title}, %{board.title}, %{list.title} או %{swimlane.title}. לפרמטר בכתובת URL יש להוסיף למשתנה |urlencode, למשל %{value|urlencode}."
 }

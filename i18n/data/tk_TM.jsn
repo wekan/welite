@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Kart görnüşi",
   "card-kind-none": "Adaty kart",
   "sum-of-number-fields": "Sanawyň ýokarsynda görkezilýän san görnüşli sazlanan meýdançalaryň jemi",
-  "date-range-of-fields": "Sanawyň başynda görkezilmek üçin bellenen sene sazlanylýan meýdanlarynyň sene aralygy"
+  "date-range-of-fields": "Sanawyň başynda görkezilmek üçin bellenen sene sazlanylýan meýdanlarynyň sene aralygy",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} ýa-da %{swimlane.title} ulanyň. URL parametri üçin üýtgeýjä |urlencode goşuň, mysal üçin %{value|urlencode}."
 }

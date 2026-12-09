@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "نوع الكارطة",
   "card-kind-none": "كارطة عادية",
   "sum-of-number-fields": "مجموع الحقول الرقمية ديال الحد ديال فوق اللائحة",
-  "date-range-of-fields": "المدى الزمني ديال الحقول المخصصة من نوع تاريخ اللي معلّمة باش تبان فوق اللائحة"
+  "date-range-of-fields": "المدى الزمني ديال الحقول المخصصة من نوع تاريخ اللي معلّمة باش تبان فوق اللائحة",
+  "custom-field-stringtemplate-context-hint": "ستعمل %{card.title}، %{board.title}، %{list.title} ولا %{swimlane.title}. زيد |urlencode لمتغيّر باش تستعملو كپارامتر ديال URL، مثلا %{value|urlencode}."
 }

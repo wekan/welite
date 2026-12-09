@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Kalite kat",
   "card-kind-none": "Kat òdinè",
   "sum-of-number-fields": "Sòm valè chan pèsonalize nimerik ki make pou parèt anlè lis la",
-  "date-range-of-fields": "Ranje dat pou chan pèsonalize dat ki make pou parèt anlè lis la"
+  "date-range-of-fields": "Ranje dat pou chan pèsonalize dat ki make pou parèt anlè lis la",
+  "custom-field-stringtemplate-context-hint": "Itilize %{card.title}, %{board.title}, %{list.title} oswa %{swimlane.title}. Ajoute |urlencode nan yon varyab pou yon paramèt URL, pa egzanp %{value|urlencode}."
 }

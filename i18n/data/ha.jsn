@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Nau'in kati",
   "card-kind-none": "Kati na yau da kullum",
   "sum-of-number-fields": "Jimlar filayen lambobin da aka keɓance da aka nuna a saman jerin",
-  "date-range-of-fields": "Kewayon kwanan wata na filayen kwanan wata keɓaɓɓu waɗanda aka yiwa alama don nunawa a saman jeri"
+  "date-range-of-fields": "Kewayon kwanan wata na filayen kwanan wata keɓaɓɓu waɗanda aka yiwa alama don nunawa a saman jeri",
+  "custom-field-stringtemplate-context-hint": "Yi amfani da %{card.title}, %{board.title}, %{list.title} ko %{swimlane.title}. Ƙara |urlencode ga mai sauyawa don siga ta URL, misali %{value|urlencode}."
 }

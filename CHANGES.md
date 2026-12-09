@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Render card, board, list, and swimlane titles in string-template custom
+  fields. Templates can URL-encode item values and titles, and render
+  consistently in card details and minicards.
 - Add, rename, and remove single-select and multi-select dropdown options
   from the card picker. Renaming preserves card selections, and a stale
   editor cannot overwrite newer option changes.

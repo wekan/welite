@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Jinis kertu",
   "card-kind-none": "Kertu biasa",
   "sum-of-number-fields": "Jumlah kolom khusus angka sing ditampilake ing ndhuwur dhaptar",
-  "date-range-of-fields": "Rentang tanggal kolom kustom tanggal sing ditandhani supaya katon ing ndhuwur dhaptar"
+  "date-range-of-fields": "Rentang tanggal kolom kustom tanggal sing ditandhani supaya katon ing ndhuwur dhaptar",
+  "custom-field-stringtemplate-context-hint": "Gunakake %{card.title}, %{board.title}, %{list.title} utawa %{swimlane.title}. Tambah |urlencode ing variabel kanggo parameter URL, kayata %{value|urlencode}."
 }

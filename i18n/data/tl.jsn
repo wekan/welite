@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Uri ng kard",
   "card-kind-none": "Karaniwang kard",
   "sum-of-number-fields": "Kabuuan ng mga numerikong custom na larangan na ipinapakita sa itaas ng listahan",
-  "date-range-of-fields": "Saklaw ng petsa ng mga custom na field na uri ng petsa na minarkahan upang ipakita sa itaas ng listahan"
+  "date-range-of-fields": "Saklaw ng petsa ng mga custom na field na uri ng petsa na minarkahan upang ipakita sa itaas ng listahan",
+  "custom-field-stringtemplate-context-hint": "Gamitin ang %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Idagdag ang |urlencode sa isang variable para sa parameter ng URL, halimbawa %{value|urlencode}."
 }

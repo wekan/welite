@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Loại thẻ",
   "card-kind-none": "Thẻ thông thường",
   "sum-of-number-fields": "Tổng các trường tùy chỉnh dạng số được hiển thị ở đầu danh sách",
-  "date-range-of-fields": "Phạm vi ngày của các trường tùy chỉnh kiểu ngày được đánh dấu hiển thị ở đầu danh sách"
+  "date-range-of-fields": "Phạm vi ngày của các trường tùy chỉnh kiểu ngày được đánh dấu hiển thị ở đầu danh sách",
+  "custom-field-stringtemplate-context-hint": "Dùng %{card.title}, %{board.title}, %{list.title} hoặc %{swimlane.title}. Thêm |urlencode vào biến để dùng làm tham số URL, ví dụ %{value|urlencode}."
 }

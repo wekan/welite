@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Sôre di cåte",
   "card-kind-none": "Cåte ordinaire",
   "sum-of-number-fields": "Sômme des tchamps limerikes da vosse mostrés å dzeu del djivêye",
-  "date-range-of-fields": "Sicåle di dates des tchamps da vosse a l' date, metous po esse håynés å dzeu del djivêye"
+  "date-range-of-fields": "Sicåle di dates des tchamps da vosse a l' date, metous po esse håynés å dzeu del djivêye",
+  "custom-field-stringtemplate-context-hint": "Eployîz %{card.title}, %{board.title}, %{list.title} ou %{swimlane.title}. Radjoutez |urlencode a ene variåbe po on paramete d' URL, metans %{value|urlencode}."
 }

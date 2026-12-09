@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Mtundu wa khadi",
   "card-kind-none": "Khadi wamba",
   "sum-of-number-fields": "Chiwerengero cha minda ya manambala yosinthidwa yowonetsedwa pamwamba pa mndandanda",
-  "date-range-of-fields": "Gawo la tsiku la minda yapadera yolembedwa kuti isonyezedwe pamwamba pa mndandanda"
+  "date-range-of-fields": "Gawo la tsiku la minda yapadera yolembedwa kuti isonyezedwe pamwamba pa mndandanda",
+  "custom-field-stringtemplate-context-hint": "Gwiritsani ntchito %{card.title}, %{board.title}, %{list.title} kapena %{swimlane.title}. Onjezani |urlencode ku chosinthika kuti chigwiritsidwe ntchito ngati paramita ya URL, mwachitsanzo %{value|urlencode}."
 }

@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Jenis kad",
   "card-kind-none": "Kad biasa",
   "sum-of-number-fields": "Jumlah medan tersuai berangka yang dipaparkan di bahagian atas senarai",
-  "date-range-of-fields": "Julat tarikh medan tersuai jenis tarikh yang ditandakan untuk dipaparkan di bahagian atas senarai"
+  "date-range-of-fields": "Julat tarikh medan tersuai jenis tarikh yang ditandakan untuk dipaparkan di bahagian atas senarai",
+  "custom-field-stringtemplate-context-hint": "Gunakan %{card.title}, %{board.title}, %{list.title} atau %{swimlane.title}. Tambahkan |urlencode pada pemboleh ubah untuk parameter URL, contohnya %{value|urlencode}."
 }

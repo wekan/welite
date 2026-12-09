@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Вид карта",
   "card-kind-none": "Обикновена карта",
   "sum-of-number-fields": "Сума на числовите потребителски полета, показани в горната част на списъка",
-  "date-range-of-fields": "Диапазон от дати на потребителски полета от тип дата, маркирани да се показват в горната част на списъка"
+  "date-range-of-fields": "Диапазон от дати на потребителски полета от тип дата, маркирани да се показват в горната част на списъка",
+  "custom-field-stringtemplate-context-hint": "Използвайте %{card.title}, %{board.title}, %{list.title} или %{swimlane.title}. Добавете |urlencode към променлива за URL параметър, например %{value|urlencode}."
 }

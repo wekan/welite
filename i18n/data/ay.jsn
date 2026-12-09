@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Karta kasta",
   "card-kind-none": "Sapa uru karta",
   "sum-of-number-fields": "Listaru patanxaru uñstayat jakhu jakhu yaticha uñstayanaka jakhuparinaka",
-  "date-range-of-fields": "Urunakan ampara amparanakan jaya lista patxaru uñacht'ayañataki chimpuntata"
+  "date-range-of-fields": "Urunakan ampara amparanakan jaya lista patxaru uñacht'ayañataki chimpuntata",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} jan ukax %{swimlane.title} apnaqam. URL parametrutaki mayjt'ir chanin chimpujaru |urlencode yapxatam, sañäni %{value|urlencode}."
 }

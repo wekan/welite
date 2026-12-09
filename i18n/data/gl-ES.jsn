@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Tipo de tarxeta",
   "card-kind-none": "Tarxeta común",
   "sum-of-number-fields": "Suma dos campos numéricos personalizados amosados na parte superior da lista",
-  "date-range-of-fields": "Intervalo de datas dos campos personalizados de tipo data marcados para amosarse na parte superior da lista"
+  "date-range-of-fields": "Intervalo de datas dos campos personalizados de tipo data marcados para amosarse na parte superior da lista",
+  "custom-field-stringtemplate-context-hint": "Usa %{card.title}, %{board.title}, %{list.title} ou %{swimlane.title}. Engade |urlencode a unha variable para un parámetro de URL, por exemplo %{value|urlencode}."
 }

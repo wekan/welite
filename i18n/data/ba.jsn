@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Карточка төрө",
   "card-kind-none": "Ғәҙәти карточка",
   "sum-of-number-fields": "Исемлек өҫтөндә күрһәтелгән һанлы ярҙамсы баҫмаларҙың йыйылмаһы",
-  "date-range-of-fields": "Исемлектең өҫкө өлөшөндә күрһәтелергә тамғаланған дата ялдарының дата ара"
+  "date-range-of-fields": "Исемлектең өҫкө өлөшөндә күрһәтелергә тамғаланған дата ялдарының дата ара",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} йәки %{swimlane.title} ҡулланығыҙ. URL параметры өсөн үҙгәрмәгә |urlencode өҫтәгеҙ, мәҫәлән %{value|urlencode}."
 }

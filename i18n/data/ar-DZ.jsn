@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "نوع البطاقة",
   "card-kind-none": "بطاقة عادية",
   "sum-of-number-fields": "مجموع الحقول الرقمية المخصصة الظاهرة أعلى القائمة",
-  "date-range-of-fields": "نطاق تاريخ الحقول المخصصة من نوع التاريخ المحددة للعرض أعلى القائمة"
+  "date-range-of-fields": "نطاق تاريخ الحقول المخصصة من نوع التاريخ المحددة للعرض أعلى القائمة",
+  "custom-field-stringtemplate-context-hint": "استخدم %{card.title} أو %{board.title} أو %{list.title} أو %{swimlane.title}. أضف |urlencode إلى المتغير لاستخدامه كمعامل في عنوان URL، مثل %{value|urlencode}."
 }

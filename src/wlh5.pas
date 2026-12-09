@@ -1933,15 +1933,11 @@ begin
       except
         Arr := nil;
       end;
-      if Arr <> nil then
+      if Kind = 'stringtemplate' then
+        Shown := RenderStringTemplate(Db, BoardId, CardId, R[i][5], R[i][6], Arr)
+      else if Arr <> nil then
         for j := 0 to Arr.Count - 1 do
-        begin
-          if Kind = 'dropdownMultiSelect' then
-            Shown := Shown + IfThen(Shown <> '', ', ', '') + ItemName(Arr.Items[j].AsString)
-          else
-            Shown := Shown + IfThen(j > 0, R[i][6], '') +
-              StringReplace(R[i][5], '%{value}', Arr.Items[j].AsString, [rfReplaceAll]);
-        end;
+          Shown := Shown + IfThen(Shown <> '', ', ', '') + ItemName(Arr.Items[j].AsString);
     end
     else if Kind = 'dropdown' then Shown := ItemName(Value)
     else if Kind = 'currency' then begin if Value <> '' then Shown := Value + IfThen(R[i][4] <> '', ' ' + R[i][4], ''); end
@@ -2123,7 +2119,9 @@ begin
         IfThen(R[i][12] = 'stringtemplate',
           '<label>' + E(Words.Text('custom-field-stringtemplate-format', 'Format (use %{value} as placeholder)')) +
           '<input type="text" data-template-setting="stringtemplateFormat" maxlength="8192" value="' + HtmlAttr(R[i][15]) +
-          '"></label><label>' + E(Words.Text('custom-field-stringtemplate-separator', 'Separator')) +
+          '"></label><p class="quiet">' + E(Words.Text('custom-field-stringtemplate-context-hint',
+            'Use %{card.title}, %{board.title}, %{list.title} or %{swimlane.title}. Add |urlencode to encode a variable.')) +
+          '</p><label>' + E(Words.Text('custom-field-stringtemplate-separator', 'Separator')) +
           '<input type="text" data-template-setting="stringtemplateSeparator" maxlength="8192" value="' + HtmlAttr(R[i][16]) +
           '"></label>', '') +
         FieldFlag('showOnCard', 'show-field-on-card', 'Show this field on card', R[i][3]) +

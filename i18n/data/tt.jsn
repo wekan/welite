@@ -2390,5 +2390,6 @@
   "cardKindPopup-title": "Карточка төре",
   "card-kind-none": "Гади карточка",
   "sum-of-number-fields": "Исемлек өстендә күрсәтелгән санлы махсус кырлар суммасы",
-  "date-range-of-fields": "Исемлек өстендә күрсәтү өчен билгеләнгән дата махсус кырларының дата аралыгы"
+  "date-range-of-fields": "Исемлек өстендә күрсәтү өчен билгеләнгән дата махсус кырларының дата аралыгы",
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} яки %{swimlane.title} кулланыгыз. URL параметры өчен үзгәрешчегә |urlencode өстәгез, мәсәлән %{value|urlencode}."
 }
