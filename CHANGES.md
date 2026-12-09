@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Add an Assigned By picker for board members. Record additions and removals
+  in card History, with undo and redo verified on linked and CLI SQLite.
 - Undo and redo requester and assigner History changes when the card's
   current list still matches the saved snapshot. Keep later edits intact.
 - Record requester additions and removals from the card picker in History.

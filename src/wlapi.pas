@@ -18130,28 +18130,31 @@ begin
   if Result then begin TargetBoard:=Rows[0][0];TargetCard:=Rows[0][1];end;
 end;
 
-function SetViewCardRequester(const T:TWLTenant;const UserId,BoardId,CardId,MemberId:string;
+function SetViewCardPersonList(const T:TWLTenant;const UserId,BoardId,CardId,MemberId,Field:string;
   Remove:Boolean;out Error:string):Integer;
-var Scope, Member, Existing, Updated, Stamp, TargetBoard, TargetCard, Guard, Kind: string;
+var Scope, Member, Existing, Updated, Stamp, TargetBoard, TargetCard, Guard, Kind, Setting, Group, Path: string;
   Rows: TWLRows;
   Before, After: TJSONObject;
 begin
+  if Field='requesters' then begin Setting:='allowsRequestedBy';Group:='members';end
+  else begin Setting:='allowsAssignedBy';Group:='assignees';end;
+  Path:=QuotedStr('$.'+Field);
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
-  if not BoardAllows(T.Db,BoardId,'allowsRequestedBy') or not BoardCanEditCardText(T.Db,UserId,BoardId) then
+  if not BoardAllows(T.Db,BoardId,Setting) or not BoardCanEditCardText(T.Db,UserId,BoardId) then
   begin Error:='Board access forbidden';Exit(403);end;
   if not ViewCardSource(T.Db,BoardId,CardId,TargetBoard,TargetCard) then
   begin Error:='Card access forbidden';Exit(403);end;
   Result:=ViewCardScope(T,UserId,TargetBoard,TargetCard,Error);
   if Result<>200 then Exit;
-  if not BoardAllows(T.Db,TargetBoard,'allowsRequestedBy') or not BoardCanEditCardText(T.Db,UserId,TargetBoard) then
+  if not BoardAllows(T.Db,TargetBoard,Setting) or not BoardCanEditCardText(T.Db,UserId,TargetBoard) then
   begin Error:='Board access forbidden';Exit(403);end;
   if (MemberId='') or (Pos(#0,MemberId)>0) then begin Error:='Member not found';Exit(404);end;
   if not Remove and not EnabledBoardMember(T.Db,TargetBoard,MemberId) then
   begin Error:='userId is not an active member of this board';Exit(400);end;
   Scope:='id='+QuotedStr(TargetCard)+' AND boardId='+QuotedStr(TargetBoard)+' AND archived=0 AND deletedAt IS NULL AND type=''cardType-card''';
   Member:=QuotedStr(MemberId);
-  Existing:='CASE WHEN json_type(extra_json,''$.requesters'')=''array'' THEN json_extract(extra_json,''$.requesters'') ELSE ''[]'' END';
+  Existing:='CASE WHEN json_type(extra_json,'+Path+')=''array'' THEN json_extract(extra_json,'+Path+') ELSE ''[]'' END';
   if Remove then
     Updated:='(SELECT json_group_array(value) FROM json_each('+Existing+') WHERE type=''text'' AND value<>'+Member+')'
   else
@@ -18166,23 +18169,23 @@ begin
       QuotedStr(TargetBoard)+' AND bm.userId='+Member+' AND bm.isActive=1 AND COALESCE(u.loginDisabled,0)=0)';
   Stamp:=QuotedStr(NowIso);
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Guard+
-    ') THEN 1 ELSE json(''Card requesters changed'') END; UPDATE cards SET extra_json=json_set(extra_json,''$.requesters'',json('+
+    ') THEN 1 ELSE json(''Card people list changed'') END; UPDATE cards SET extra_json=json_set(extra_json,'+Path+',json('+
     QuotedStr(Rows[0][1])+')),modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Guard+
     '; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND '+Existing+'='+QuotedStr(Rows[0][1])+
-    ') THEN 1 ELSE json(''Could not update card requesters'') END; COMMIT;') then
+    ') THEN 1 ELSE json(''Could not update card people list'') END; COMMIT;') then
   begin
     T.Db.Exec('ROLLBACK;');
-    Error:='Could not update card requesters';
+    Error:='Could not update card people list';
     Exit(500);
   end;
   Kind:='edited';
   if Rows[0][0]='[]' then Kind:='added'
   else if Rows[0][1]='[]' then Kind:='removed';
-  Before:=TJSONObject.Create(['field','requesters','value',GetJSON(Rows[0][0])]);
-  After:=TJSONObject.Create(['field','requesters','value',GetJSON(Rows[0][1])]);
+  Before:=TJSONObject.Create(['field',Field,'value',GetJSON(Rows[0][0])]);
+  After:=TJSONObject.Create(['field',Field,'value',GetJSON(Rows[0][1])]);
   try
     try
-      RecordHistoryRow(T.Db,UserId,TargetBoard,'card',TargetCard,'members',Kind,Before,After);
+      RecordHistoryRow(T.Db,UserId,TargetBoard,'card',TargetCard,Group,Kind,Before,After);
     except
       // History never fails the edit it records.
     end;
@@ -18195,7 +18198,9 @@ begin
   // Only WeKan's two, each on a board that shows it.
   Error:='';
   if (Field='requester-add') or (Field='requester-remove') then
-    Exit(SetViewCardRequester(T,UserId,BoardId,CardId,Value,Field='requester-remove',Error));
+    Exit(SetViewCardPersonList(T,UserId,BoardId,CardId,Value,'requesters',Field='requester-remove',Error));
+  if (Field='assigner-add') or (Field='assigner-remove') then
+    Exit(SetViewCardPersonList(T,UserId,BoardId,CardId,Value,'assigners',Field='assigner-remove',Error));
   if Field='requestedBy' then Setting:='allowsRequestedBy'
   else if Field='assignedBy' then Setting:='allowsAssignedBy'
   else begin Error:='this field is not yours to change';Exit(403);end;

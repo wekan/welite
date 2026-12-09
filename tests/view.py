@@ -439,27 +439,34 @@ def http_checks(server, tmp, backend):
                 con.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
                             "AND json_extract(document,'$.newContent.field')='requesters'", (card_id,))
 
-        assigner_replay = dict(
-            assigner_row, _id='assigner-replay', createdAt=int(time.time() * 1000), undone=False,
-            previousContent=dict(field='assigners', value=[]),
-            newContent=dict(field='assigners', value=[login['id']]),
-        )
-        assigner_replay.pop('$s')
-        assigner_replay['$s'] = schema(assigner_replay)['$s']
-        with sqlite3.connect(history_db) as con:
-            con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.assigners',json_array(?)) WHERE id=?",
-                        (login['id'], card_id))
-            con.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
-                        (assigner_replay['_id'], board_id, login['id'], 'fixture', json.dumps(assigner_replay)))
         try:
+            status, _, page, _ = request('GET', '%s/%s' % (route, card_id), cookie=owner)
+            assert status == 200 and b'js-add-card-assigner' in page
+            assert requester_change('assigner-add') == 200
+            assert requester_change('assigner-add') == 200
+            status, _, page, _ = request('GET', '%s/%s' % (route, card_id), cookie=owner)
+            assert status == 200 and b'class="card-assigner">owner</span>' in page
+            assert requester_change('assigner-remove') == 200
+            assert requester_change('assigner-remove') == 200
+            with sqlite3.connect(history_db) as con:
+                docs = con.execute(
+                    "SELECT document FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                    "AND json_extract(document,'$.newContent.field')='assigners'", (card_id,),
+                ).fetchall()
+            changes = {row['changeType']: row for row in (json.loads(doc[0]) for doc in docs)}
+            assert len(docs) == 2 and changes.keys() == {'added', 'removed'}
+            assert changes['added']['newContent']['value'] == [login['id']]
+            assert changes['removed']['previousContent']['value'] == [login['id']]
+            assert changes['removed']['newContent']['value'] == []
             replay_card_people('undo')
-            assert current_people()['assigners'] == []
-            replay_card_people('redo')
             assert current_people()['assigners'] == [login['id']]
+            replay_card_people('redo')
+            assert current_people()['assigners'] == []
         finally:
             with sqlite3.connect(history_db) as con:
                 con.execute('UPDATE cards SET extra_json=? WHERE id=?', (original_extra, card_id))
-                con.execute('DELETE FROM _wl_change_history WHERE id=?', (assigner_replay['_id'],))
+                con.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                            "AND json_extract(document,'$.newContent.field')='assigners'", (card_id,))
 
         # Both Scrum container kinds are returned with their metadata and revision.
         def scrum_method(name, args):
