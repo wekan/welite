@@ -1443,6 +1443,7 @@ def http_checks(server, tmp, backend):
             assert request('POST', kind_path, {'kind': 'story'}, cookie=owner)[0] == 200
         story_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'<option value="story" selected>' in story_page and b'>123.45<' in story_page
+        assert b'class="badge card-kind-badge" title="Story"' in story_page
         assert story_page.count(('data-field="%s"' % reference_id).encode()) == 1
         reference_value = card_path + '/custom-fields/' + reference_id
         assert request('POST', reference_value, {'value': '6.25'}, cookie=owner)[0] == 200
@@ -1484,10 +1485,12 @@ def http_checks(server, tmp, backend):
         assert request('POST', kind_path, {'kind': 'task'}, cookie=owner)[0] == 200
         task_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'<option value="task" selected>' in task_page and b'>123.45<' not in task_page
+        assert b'class="badge card-kind-badge" title="Task"' in task_page
         assert b'&#8721; 0' in task_page and b'&#8721; 6.25' not in task_page
         assert b'list-sum-badge" title="Date range' not in task_page
         assert request('POST', date_delete, {}, cookie=owner)[0] == 200
         assert request('POST', kind_path, {'kind': ''}, cookie=owner)[0] == 200
+        assert b'card-kind-badge' not in request('GET', route, cookie=owner)[2]
         assert request('POST', reference_delete, {}, cookie=owner)[0] == 200
         assert field_access(cardKinds=[]) == 200
         assert b'>123.45<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]

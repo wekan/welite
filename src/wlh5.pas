@@ -4289,7 +4289,7 @@ begin
 end;
 
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
-  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup, ListTitle:string): string;
+  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup, ListTitle, CardKind:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -4588,6 +4588,13 @@ begin
         E(R[0][0]) + '</span></div>';
   end;
   Piece('textNotes');
+  if CardKind = 'story' then
+    Result := Result + '<div class="badge card-kind-badge" title="' + HtmlAttr(Words.Text('card-kind-story', 'Story')) +
+      '"><span class="badge-icon"><i class="fa fa-book" aria-hidden="true"></i></span></div>'
+  else if CardKind = 'task' then
+    Result := Result + '<div class="badge card-kind-badge" title="' + HtmlAttr(Words.Text('card-kind-task', 'Task')) +
+      '"><span class="badge-icon"><i class="fa fa-check-square-o" aria-hidden="true"></i></span></div>';
+  Piece('cardKind');
   Result:=Result+Scrum; Piece('scrum');
   Result:=Result+IssueBadge; Piece('scrumIssueType');
   // The Minicard pane's order (wlcardst): its sections, its rows.
@@ -6685,7 +6692,8 @@ begin
         'CASE WHEN json_valid(c.extra_json) AND json_type(c.extra_json,''$.assigners'')=''array'' THEN ' +
         'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId),c.type,COALESCE(c.linkedId,''''),COALESCE(c.parentId,''''),COALESCE(c.showListOnMinicard,0),' +
         '(SELECT json_group_array(labelId) FROM card_labels WHERE cardId=c.id),' +
-        '(SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id) ' +
+        '(SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id),' +
+        'COALESCE(CASE WHEN json_valid(c.extra_json) THEN json_extract(c.extra_json,''$.cardKind'') END,'''') ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -6765,7 +6773,7 @@ begin
             IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
           MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup,MiniListTitle) +
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup,MiniListTitle,Cards[k][31]) +
           IfThen((ParentPath <> '') and StartsStr('subtext-', Shows.ParentMode),
             '<div class="parent-subtext">' + E(ParentPath) + '</div>', '') + '</div></div>';
       end;

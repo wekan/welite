@@ -906,6 +906,7 @@ begin
     for i := 0 to High(Sections) do
     begin
       if Contains(Hidden, Sections[i]) then Continue;
+      if Sections[i] = 'scrum' then Push(Result, 'cardKind');
       for k := 0 to High(Fields) do
         if SectionKeyOf(MinicardLayout, Fields[k]) = Sections[i] then
         begin
