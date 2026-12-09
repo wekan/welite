@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Intervallo di date dei campi personalizzati di tipo data contrassegnati per essere mostrati in cima all’elenco",
   "custom-field-stringtemplate-context-hint": "Usa %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Aggiungi |urlencode a una variabile per un parametro URL, ad esempio %{value|urlencode}.",
   "flow-interruptions": "%s interruzioni",
-  "pomodoro-completed": "%s completati"
+  "pomodoro-completed": "%s completati",
+  "flow-start": "Avvia Flusso",
+  "flow-stop": "Ferma Flusso",
+  "flow-add-interruption": "Aggiungi Interruzione"
 }

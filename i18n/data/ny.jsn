@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Gawo la tsiku la minda yapadera yolembedwa kuti isonyezedwe pamwamba pa mndandanda",
   "custom-field-stringtemplate-context-hint": "Gwiritsani ntchito %{card.title}, %{board.title}, %{list.title} kapena %{swimlane.title}. Onjezani |urlencode ku chosinthika kuti chigwiritsidwe ntchito ngati paramita ya URL, mwachitsanzo %{value|urlencode}.",
   "flow-interruptions": "%s kusokoneza",
-  "pomodoro-completed": "%s zamalizidwa"
+  "pomodoro-completed": "%s zamalizidwa",
+  "flow-start": "Yambitsa Kuyenda",
+  "flow-stop": "Imitsa Kuyenda",
+  "flow-add-interruption": "Onjezani Kusokoneza"
 }

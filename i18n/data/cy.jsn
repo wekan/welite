@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Ystod dyddiadau meysydd dyddiad personol wedi’u nodi i’w dangos ar frig y rhestr",
   "custom-field-stringtemplate-context-hint": "Defnyddiwch %{card.title}, %{board.title}, %{list.title} neu %{swimlane.title}. Ychwanegwch |urlencode at newidyn ar gyfer paramedr URL, er enghraifft %{value|urlencode}.",
   "flow-interruptions": "%s ymyriad",
-  "pomodoro-completed": "%s wedi'u cwblhau"
+  "pomodoro-completed": "%s wedi'u cwblhau",
+  "flow-start": "Dechrau Llif",
+  "flow-stop": "Atal Llif",
+  "flow-add-interruption": "Ychwanegu Ymyriad"
 }

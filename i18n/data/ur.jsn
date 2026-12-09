@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "فہرست کے اوپر دکھانے کے لیے نشان زد تاریخ کی قسم کے حسب ضرورت فیلڈز کی تاریخ کی حد",
   "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} استعمال کریں۔ URL پیرامیٹر کے لیے متغیر میں |urlencode شامل کریں، مثلاً %{value|urlencode}۔",
   "flow-interruptions": "%s رکاوٹیں",
-  "pomodoro-completed": "%s مکمل"
+  "pomodoro-completed": "%s مکمل",
+  "flow-start": "بہاؤ شروع کریں",
+  "flow-stop": "بہاؤ روکیں",
+  "flow-add-interruption": "رکاوٹ شامل کریں"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Intervallu de datas de is campos personalizados de data marcados pro ammustrare in artu de sa lista",
   "custom-field-stringtemplate-context-hint": "Imprea %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Agiunghe |urlencode a una variàbile pro unu paràmetru URL, pro esempru %{value|urlencode}.",
   "flow-interruptions": "%s interrutziones",
-  "pomodoro-completed": "%s cumpletados"
+  "pomodoro-completed": "%s cumpletados",
+  "flow-start": "Cumintza Fluxu",
+  "flow-stop": "Firma Fluxu",
+  "flow-add-interruption": "Agiunghe Interrutzione"
 }

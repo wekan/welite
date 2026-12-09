@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Date range of date custom fields marked to show at top of list",
   "custom-field-stringtemplate-context-hint": "Use %{card.title}, %{board.title}, %{list.title} or %{swimlane.title}. Add |urlencode to a variable for a URL parameter, for example %{value|urlencode}.",
   "flow-interruptions": "%s interruptions",
-  "pomodoro-completed": "%s completed"
+  "pomodoro-completed": "%s completed",
+  "flow-start": "Start Flow",
+  "flow-stop": "Stop Flow",
+  "flow-add-interruption": "Add Interruption"
 }

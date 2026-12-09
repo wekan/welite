@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Диапазон от дати на потребителски полета от тип дата, маркирани да се показват в горната част на списъка",
   "custom-field-stringtemplate-context-hint": "Използвайте %{card.title}, %{board.title}, %{list.title} или %{swimlane.title}. Добавете |urlencode към променлива за URL параметър, например %{value|urlencode}.",
   "flow-interruptions": "%s прекъсвания",
-  "pomodoro-completed": "%s завършени"
+  "pomodoro-completed": "%s завършени",
+  "flow-start": "Старт на потока",
+  "flow-stop": "Спри потока",
+  "flow-add-interruption": "Добави прекъсване"
 }

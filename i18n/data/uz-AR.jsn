@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "رۉیخت یوقاری قسمیده کۉرستیش اوچون بیلگیلنگن سنه توریدگی ماسلشتیریلگن میدانلرنینگ سنه آرلیغی",
   "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} دن فایدلنینگ. URL پرامتری اوچون اۉزگرووچیگه |urlencode قۉشینگ، مثلاً %{value|urlencode}.",
   "flow-interruptions": "%s اوزیلیش",
-  "pomodoro-completed": "%s توگللندی"
+  "pomodoro-completed": "%s توگللندی",
+  "flow-start": "آقیمنی باشلش",
+  "flow-stop": "آقیمنی تۉختتیش",
+  "flow-add-interruption": "اوزیلیش قۉشیش"
 }

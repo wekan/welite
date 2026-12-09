@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Rot bilong de bilong ol kastom fil we oli makim long soim antap long lis",
   "custom-field-stringtemplate-context-hint": "Yusim %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Putim |urlencode long wanpela mak bilong veliu i save senis bilong mekim paramita bilong URL, olsem %{value|urlencode}.",
   "flow-interruptions": "%s bagarap",
-  "pomodoro-completed": "%s i pinis"
+  "pomodoro-completed": "%s i pinis",
+  "flow-start": "Statim Plo",
+  "flow-stop": "Pinisim Plo",
+  "flow-add-interruption": "Adim Bagarap"
 }

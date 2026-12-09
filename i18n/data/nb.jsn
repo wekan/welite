@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Datointervall for egendefinerte datofelter merket for visning øverst i listen",
   "custom-field-stringtemplate-context-hint": "Bruk %{card.title}, %{board.title}, %{list.title} eller %{swimlane.title}. Legg til |urlencode i en variabel for en URL-parameter, for eksempel %{value|urlencode}.",
   "flow-interruptions": "%s avbrudd",
-  "pomodoro-completed": "%s fullført"
+  "pomodoro-completed": "%s fullført",
+  "flow-start": "Start flyt",
+  "flow-stop": "Stopp flyt",
+  "flow-add-interruption": "Legg til avbrudd"
 }

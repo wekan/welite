@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "ତାଲିକା ଉପରେ ଦେଖାଇବା ପାଇଁ ଚିହ୍ନିତ ତାରିଖ ପ୍ରକାରର ଅନୁକୂଳିତ କ୍ଷେତ୍ରଗୁଡ଼ିକର ତାରିଖ ପରିସର",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} କିମ୍ବା %{swimlane.title} ବ୍ୟବହାର କରନ୍ତୁ। URL ପାରାମିଟର ପାଇଁ ଏକ ଚଳରେ |urlencode ଯୋଡ଼ନ୍ତୁ, ଉଦାହରଣ ସ୍ୱରୂପ %{value|urlencode}।",
   "flow-interruptions": "%s ବାଧା",
-  "pomodoro-completed": "%s ସମ୍ପୂର୍ଣ୍ଣ"
+  "pomodoro-completed": "%s ସମ୍ପୂର୍ଣ୍ଣ",
+  "flow-start": "ପ୍ରବାହ ଆରମ୍ଭ କରନ୍ତୁ",
+  "flow-stop": "ପ୍ରବାହ ବନ୍ଦ କରନ୍ତୁ",
+  "flow-add-interruption": "ବାଧା ଯୋଗ କରନ୍ତୁ"
 }

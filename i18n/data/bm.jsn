@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Don yɔrɔ kelen kelenw waati janya minnu sigilen bɛ ka jira lisi sanfɛ",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} walima %{swimlane.title} kɛ. |urlencode fara taamasiyɛn kan min bɛ nafa yɛlɛmali nɔ ta, walasa ka a kɛ URL paramɛtɛri ye, misali la %{value|urlencode}.",
   "flow-interruptions": "%s balokun",
-  "pomodoro-completed": "%s banna"
+  "pomodoro-completed": "%s banna",
+  "flow-start": "Ka Taama Daminɛ",
+  "flow-stop": "Ka Taama Jɔ",
+  "flow-add-interruption": "Ka Balokun Fara A Kan"
 }

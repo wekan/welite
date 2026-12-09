@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Siyahının yuxarısında göstərilməsi üçün işarələnmiş tarix xüsusi sahələrinin tarix aralığı",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} və ya %{swimlane.title} istifadə edin. URL parametri üçün dəyişənə |urlencode əlavə edin, məsələn, %{value|urlencode}.",
   "flow-interruptions": "%s fasilə",
-  "pomodoro-completed": "%s tamamlandı"
+  "pomodoro-completed": "%s tamamlandı",
+  "flow-start": "Axını Başlat",
+  "flow-stop": "Axını Dayandır",
+  "flow-add-interruption": "Fasilə Əlavə Et"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Fe-potoana amin'ny saha manokana momba ny daty voamarika mba haseho eo ambonin'ny lisitra",
   "custom-field-stringtemplate-context-hint": "Ampiasao ny %{card.title}, %{board.title}, %{list.title} na %{swimlane.title}. Ampio |urlencode amin'ny miovaova ho an'ny masontsivana URL, ohatra %{value|urlencode}.",
   "flow-interruptions": "%s fanelingelenana",
-  "pomodoro-completed": "%s vita"
+  "pomodoro-completed": "%s vita",
+  "flow-start": "Manomboka Fikorianana",
+  "flow-stop": "Ajanony Fikorianana",
+  "flow-add-interruption": "Ampio Fanelingelenana"
 }

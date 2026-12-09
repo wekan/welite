@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Опсег на датуми на прилагодените полиња од тип датум означени да се прикажуваат на врвот на листата",
   "custom-field-stringtemplate-context-hint": "Користете %{card.title}, %{board.title}, %{list.title} или %{swimlane.title}. За URL-параметар додајте |urlencode на променливата, на пример %{value|urlencode}.",
   "flow-interruptions": "%s прекини",
-  "pomodoro-completed": "%s завршени"
+  "pomodoro-completed": "%s завршени",
+  "flow-start": "Започни тек",
+  "flow-stop": "Запри тек",
+  "flow-add-interruption": "Додај прекин"
 }

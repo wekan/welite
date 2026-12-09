@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Loendi ülaosas kuvamiseks märgitud kuupäevatüüpi kohandatud väljade kuupäevavahemik",
   "custom-field-stringtemplate-context-hint": "Kasuta %{card.title}, %{board.title}, %{list.title} või %{swimlane.title}. URL-i parameetri jaoks lisa muutujale |urlencode, näiteks %{value|urlencode}.",
   "flow-interruptions": "%s katkestust",
-  "pomodoro-completed": "%s lõpetatud"
+  "pomodoro-completed": "%s lõpetatud",
+  "flow-start": "Alusta voogu",
+  "flow-stop": "Peata voog",
+  "flow-add-interruption": "Lisa katkestus"
 }

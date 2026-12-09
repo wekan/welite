@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "सूची के ऊपर देखावे खातिर चिन्हित कस्टम डेट फील्ड के तारीख के रेंज",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} भा %{swimlane.title} इस्तेमाल करीं। URL पैरामीटर खातिर चर में |urlencode जोड़ीं, जइसे %{value|urlencode}।",
   "flow-interruptions": "%s बाधा",
-  "pomodoro-completed": "%s पूरा"
+  "pomodoro-completed": "%s पूरा",
+  "flow-start": "प्रवाह शुरू करीं",
+  "flow-stop": "प्रवाह रोकीं",
+  "flow-add-interruption": "बाधा जोड़ीं"
 }

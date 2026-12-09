@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Interval de datas dels camps personalizats de tipe data marcats per s'afichar amont de la lista",
   "custom-field-stringtemplate-context-hint": "Utilizatz %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Ajustatz |urlencode a una variabla per un paramètre URL, per exemple %{value|urlencode}.",
   "flow-interruptions": "%s interrupcions",
-  "pomodoro-completed": "%s acabats"
+  "pomodoro-completed": "%s acabats",
+  "flow-start": "Aviar Flux",
+  "flow-stop": "Arrestar Flux",
+  "flow-add-interruption": "Apondre Interrupcion"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Dagsetningarbil sérsniðinna dagsetningarreita sem eru merktir til að birtast efst á listanum",
   "custom-field-stringtemplate-context-hint": "Notaðu %{card.title}, %{board.title}, %{list.title} eða %{swimlane.title}. Bættu |urlencode við breytu fyrir vefslóðarbreytu, til dæmis %{value|urlencode}.",
   "flow-interruptions": "%s truflanir",
-  "pomodoro-completed": "%s lokið"
+  "pomodoro-completed": "%s lokið",
+  "flow-start": "Hefja flæði",
+  "flow-stop": "Stöðva flæði",
+  "flow-add-interruption": "Bæta við truflun"
 }

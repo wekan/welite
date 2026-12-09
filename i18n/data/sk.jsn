@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Rozsah dátumov vlastných polí typu dátum označených na zobrazenie v hornej časti zoznamu",
   "custom-field-stringtemplate-context-hint": "Použite %{card.title}, %{board.title}, %{list.title} alebo %{swimlane.title}. Pre parameter URL pridajte k premennej |urlencode, napríklad %{value|urlencode}.",
   "flow-interruptions": "%s prerušení",
-  "pomodoro-completed": "%s dokončených"
+  "pomodoro-completed": "%s dokončených",
+  "flow-start": "Spustiť tok",
+  "flow-stop": "Zastaviť tok",
+  "flow-add-interruption": "Pridať prerušenie"
 }

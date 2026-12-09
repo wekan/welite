@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Zerrendaren goialdean erakusteko markatutako data motako eremu pertsonalizatuen data-tartea",
   "custom-field-stringtemplate-context-hint": "Erabili %{card.title}, %{board.title}, %{list.title} edo %{swimlane.title}. Gehitu |urlencode aldagai bati URL parametro baterako, adibidez %{value|urlencode}.",
   "flow-interruptions": "%s etenaldi",
-  "pomodoro-completed": "%s osatuta"
+  "pomodoro-completed": "%s osatuta",
+  "flow-start": "Hasi Fluxua",
+  "flow-stop": "Gelditu Fluxua",
+  "flow-add-interruption": "Gehitu Etenaldia"
 }

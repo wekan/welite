@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Tonalli inauac tlanahuatilli neneuhqui tonalli tlen motlalia ic monextiz ipan tlacpac listatl",
   "custom-field-stringtemplate-context-hint": "Xictequiti %{card.title}, %{board.title}, %{list.title} anozo %{swimlane.title}. Xictlali |urlencode ipan machiyotl ipatca tlen huel mopatla, ic tictitlaniz ipan URL, iuhquin %{value|urlencode}.",
   "flow-interruptions": "%s cuepōnaliztli",
-  "pomodoro-completed": "%s tlamic"
+  "pomodoro-completed": "%s tlamic",
+  "flow-start": "Peuhcayotl Pehua",
+  "flow-stop": "Toltecayotl Cāhua",
+  "flow-add-interruption": "Cuepōnaliztli Tlapōhua"
 }

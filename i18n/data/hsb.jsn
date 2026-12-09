@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Datumowy wobłuk datumowych swójskich polow, kotrež maja so horjeka lisćiny pokazać",
   "custom-field-stringtemplate-context-hint": "Wužiwajće %{card.title}, %{board.title}, %{list.title} abo %{swimlane.title}. Přidajće |urlencode wariabli za URL-parameter, na přikład %{value|urlencode}.",
   "flow-interruptions": "%s přetorhnjenjow",
-  "pomodoro-completed": "%s dokónčenych"
+  "pomodoro-completed": "%s dokónčenych",
+  "flow-start": "Běženje startować",
+  "flow-stop": "Běženje zastajić",
+  "flow-add-interruption": "Přetorhnjenje přidać"
 }

@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Start, interrupt, and stop Flowtime from the card's Time section.
+  Stopping adds elapsed hours to spent time once and records the change
+  in History.
 - Show Flowtime interruptions and completed Pomodoro intervals on
   minicards for active sessions when their badges are enabled.
 - Show Story and Task icons in the minicard's Scrum section, following

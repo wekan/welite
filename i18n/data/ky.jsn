@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Тизменин башында көрсөтүлүүчү дата ыңгайлаштырылган талааларынын дата аралыгы",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} же %{swimlane.title} колдонуңуз. URL параметри үчүн өзгөрмөгө |urlencode кошуңуз, мисалы %{value|urlencode}.",
   "flow-interruptions": "%s үзгүлтүк",
-  "pomodoro-completed": "%s аяктады"
+  "pomodoro-completed": "%s аяктады",
+  "flow-start": "Агымды баштоо",
+  "flow-stop": "Агымды токтотуу",
+  "flow-add-interruption": "Үзгүлтүк кошуу"
 }

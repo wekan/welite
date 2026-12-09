@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Vaha ʻaho ʻo e ngaahi ngoue fakatāʻofi ʻaho ʻoku fakaʻilonga ke hā ʻi ʻolunga he lisi",
   "custom-field-stringtemplate-context-hint": "Ngāueʻaki ʻa e %{card.title}, %{board.title}, %{list.title} pe %{swimlane.title}. Tānaki ʻa e |urlencode ki ha fakaʻilonga ʻo ha mahuʻinga ʻoku lava ke liliu ke ngāueʻaki ko ha palamita URL, hangē ko e %{value|urlencode}.",
   "flow-interruptions": "%s fakaʻafeʻi",
-  "pomodoro-completed": "%s kuo osi"
+  "pomodoro-completed": "%s kuo osi",
+  "flow-start": "Kamata Tafe",
+  "flow-stop": "Tuku Tafe",
+  "flow-add-interruption": "Tanaki Fakaʻafeʻi"
 }

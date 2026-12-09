@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "poH cha'moHlu'pu'bogh De' machmey tetlh Dung",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} pagh %{swimlane.title} yIlo'. URL Dalo'taHvIS De' DangeHmeH choHlaHbogh De' 'oSbogh perDaq |urlencode yIchel; ghantoH 'oH %{value|urlencode}'e'.",
   "flow-interruptions": "%s toqmoHwI'",
-  "pomodoro-completed": "%s rInpu'"
+  "pomodoro-completed": "%s rInpu'",
+  "flow-start": "Qay tagh",
+  "flow-stop": "Qay mev",
+  "flow-add-interruption": "toqmoH chelmoH"
 }

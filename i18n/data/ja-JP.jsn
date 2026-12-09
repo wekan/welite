@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "リストの上部に表示するようマークされた日付型カスタムフィールドの日付範囲",
   "custom-field-stringtemplate-context-hint": "%{card.title}、%{board.title}、%{list.title}、%{swimlane.title} を使用できます。URL パラメーターに使う変数には |urlencode を追加してください。例: %{value|urlencode}。",
   "flow-interruptions": "%s 件の中断",
-  "pomodoro-completed": "%s 完了"
+  "pomodoro-completed": "%s 完了",
+  "flow-start": "フロー開始",
+  "flow-stop": "フロー停止",
+  "flow-add-interruption": "中断を追加"
 }

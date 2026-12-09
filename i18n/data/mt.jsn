@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Firxa tad-dati tal-oqsma personalizzati tat-tip data mmarkati biex jidhru fil-quċċata tal-lista",
   "custom-field-stringtemplate-context-hint": "Uża %{card.title}, %{board.title}, %{list.title} jew %{swimlane.title}. Żid |urlencode ma’ varjabbli għal parametru ta’ URL, pereżempju %{value|urlencode}.",
   "flow-interruptions": "%s interruzzjonijiet",
-  "pomodoro-completed": "%s lesti"
+  "pomodoro-completed": "%s lesti",
+  "flow-start": "Ibda l-Fluss",
+  "flow-stop": "Waqqaf il-Fluss",
+  "flow-add-interruption": "Żid Interruzzjoni"
 }

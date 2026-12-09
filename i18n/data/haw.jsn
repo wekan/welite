@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Ka manawa lā o nā kahua lā kūikawā i hōʻailona ʻia e hōʻike ma luna o ka papa inoa",
   "custom-field-stringtemplate-context-hint": "E hoʻohana iā %{card.title}, %{board.title}, %{list.title} a i ʻole %{swimlane.title}. E hoʻohui iā |urlencode i kekahi hōʻailona no ka waiwai loli no ka hoʻouna ʻana i ka waiwai ma ka URL, e laʻa me %{value|urlencode}.",
   "flow-interruptions": "%s hoʻopau",
-  "pomodoro-completed": "%s pau"
+  "pomodoro-completed": "%s pau",
+  "flow-start": "Hoʻomaka i ke Kahe",
+  "flow-stop": "Hoʻōki i ke Kahe",
+  "flow-add-interruption": "Hoʻohui i ka Hoʻopau"
 }

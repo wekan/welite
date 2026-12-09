@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Sicåle di dates des tchamps da vosse a l' date, metous po esse håynés å dzeu del djivêye",
   "custom-field-stringtemplate-context-hint": "Eployîz %{card.title}, %{board.title}, %{list.title} ou %{swimlane.title}. Radjoutez |urlencode a ene variåbe po on paramete d' URL, metans %{value|urlencode}.",
   "flow-interruptions": "%s côpeures",
-  "pomodoro-completed": "%s fini"
+  "pomodoro-completed": "%s fini",
+  "flow-start": "Enonder li Flouw",
+  "flow-stop": "Arester li Flouw",
+  "flow-add-interruption": "Radjouter ene Côpeure"
 }

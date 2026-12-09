@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "بازهٔ تاریخ فیلدهای سفارشی از نوع تاریخ که برای نمایش در بالای فهرست علامت‌گذاری شده‌اند",
   "custom-field-stringtemplate-context-hint": "از %{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} استفاده کنید. برای پارامتر نشانی URL، به متغیر |urlencode اضافه کنید؛ مانند %{value|urlencode}.",
   "flow-interruptions": "%s وقفه",
-  "pomodoro-completed": "%s تکمیل شد"
+  "pomodoro-completed": "%s تکمیل شد",
+  "flow-start": "شروع جریان",
+  "flow-stop": "توقف جریان",
+  "flow-add-interruption": "افزودن وقفه"
 }

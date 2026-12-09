@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "பட்டியலின் மேல் காண்பிக்கக் குறிக்கப்பட்ட தேதி-வகை தனிப்பயன் புலங்களின் தேதி வரம்பு",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} அல்லது %{swimlane.title} பயன்படுத்தவும். URL அளவுருவுக்கான மாறியில் |urlencode சேர்க்கவும்; எடுத்துக்காட்டு: %{value|urlencode}.",
   "flow-interruptions": "%s இடையூறுகள்",
-  "pomodoro-completed": "%s முடிந்தது"
+  "pomodoro-completed": "%s முடிந்தது",
+  "flow-start": "ஓட்டத்தைத் தொடங்கு",
+  "flow-stop": "ஓட்டத்தை நிறுத்து",
+  "flow-add-interruption": "இடையூறு சேர்"
 }

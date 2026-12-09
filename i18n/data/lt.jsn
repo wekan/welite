@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Sąrašo viršuje rodyti pažymėtų datos tipo pasirinktinių laukų datų intervalas",
   "custom-field-stringtemplate-context-hint": "Naudokite %{card.title}, %{board.title}, %{list.title} arba %{swimlane.title}. URL parametrui prie kintamojo pridėkite |urlencode, pavyzdžiui, %{value|urlencode}.",
   "flow-interruptions": "%s pertraukimai",
-  "pomodoro-completed": "%s baigta"
+  "pomodoro-completed": "%s baigta",
+  "flow-start": "Pradėti srautą",
+  "flow-stop": "Sustabdyti srautą",
+  "flow-add-interruption": "Pridėti pertraukimą"
 }

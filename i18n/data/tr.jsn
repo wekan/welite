@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Listenin üstünde gösterilmek üzere işaretlenmiş tarih türündeki özel alanların tarih aralığı",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} veya %{swimlane.title} kullanın. URL parametresi için değişkene |urlencode ekleyin; örneğin %{value|urlencode}.",
   "flow-interruptions": "%s kesinti",
-  "pomodoro-completed": "%s tamamlandı"
+  "pomodoro-completed": "%s tamamlandı",
+  "flow-start": "Akışı Başlat",
+  "flow-stop": "Akışı Durdur",
+  "flow-add-interruption": "Kesinti Ekle"
 }

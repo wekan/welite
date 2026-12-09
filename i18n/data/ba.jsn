@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Исемлектең өҫкө өлөшөндә күрһәтелергә тамғаланған дата ялдарының дата ара",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} йәки %{swimlane.title} ҡулланығыҙ. URL параметры өсөн үҙгәрмәгә |urlencode өҫтәгеҙ, мәҫәлән %{value|urlencode}.",
   "flow-interruptions": "%s өҙөлеү",
-  "pomodoro-completed": "%s тамамланды"
+  "pomodoro-completed": "%s тамамланды",
+  "flow-start": "Ағымды башлау",
+  "flow-stop": "Ағымды туҡтатыу",
+  "flow-add-interruption": "Өҙөлеү өҫтәү"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Datumberik fan datum-oanpaste fjilden markearre om boppe oan de list te sjen",
   "custom-field-stringtemplate-context-hint": "Brûk %{card.title}, %{board.title}, %{list.title} of %{swimlane.title}. Foegje |urlencode ta oan in fariabele foar in URL-parameter, bygelyks %{value|urlencode}.",
   "flow-interruptions": "%s underbrekkingen",
-  "pomodoro-completed": "%s klear"
+  "pomodoro-completed": "%s klear",
+  "flow-start": "Streamje starte",
+  "flow-stop": "Streamje stopje",
+  "flow-add-interruption": "Underbrekking tafoegje"
 }

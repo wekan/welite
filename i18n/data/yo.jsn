@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Àkókò ọjọ́ ti àwọn pápá aṣàmúlò ọjọ́ tí a sàmì sí láti fi hàn lókè àkọsílẹ̀",
   "custom-field-stringtemplate-context-hint": "Lo %{card.title}, %{board.title}, %{list.title} tàbí %{swimlane.title}. Fi |urlencode kún oníyípadà fún pàràmítà URL, fún àpẹẹrẹ %{value|urlencode}.",
   "flow-interruptions": "%s ìdíwọ́",
-  "pomodoro-completed": "%s ti parí"
+  "pomodoro-completed": "%s ti parí",
+  "flow-start": "Bẹ̀rẹ̀ Ìṣàn",
+  "flow-stop": "Dá Ìṣàn Dúró",
+  "flow-add-interruption": "Fi Ìdíwọ́ Kún"
 }

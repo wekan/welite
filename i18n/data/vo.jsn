@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Vüdäts felas dätik lönik, kels pemalons ad pajonön sumo liseda",
   "custom-field-stringtemplate-context-hint": "Gebolöd %{card.title}, %{board.title}, %{list.title} u %{swimlane.title}. Lüükolöd |urlencode male pro völad votovik ad sedön völadi medü URL, samo %{value|urlencode}.",
   "flow-interruptions": "rops %s",
-  "pomodoro-completed": "%s pefinüköls"
+  "pomodoro-completed": "%s pefinüköls",
+  "flow-start": "Primön flumi",
+  "flow-stop": "Stopön flumi",
+  "flow-add-interruption": "Lüükön ropi"
 }

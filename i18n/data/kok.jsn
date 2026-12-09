@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "वळेरेच्या वयर दाखोवपाक चिन्हांकित केल्ल्या तारीख सानुकूल क्षेत्रांची तारीख व्याप्ती",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} वा %{swimlane.title} वापरात. URL पॅरामीटराखातीर बदलपी मोलाच्या खुणेक |urlencode जोडात, देखीक %{value|urlencode}.",
   "flow-interruptions": "%s व्यत्यय",
-  "pomodoro-completed": "%s पूर्ण"
+  "pomodoro-completed": "%s पूर्ण",
+  "flow-start": "प्रवाह सुरू करात",
+  "flow-stop": "प्रवाह बंद करात",
+  "flow-add-interruption": "व्यत्यय जोडात"
 }

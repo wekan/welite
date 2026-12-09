@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "ช่วงวันที่ของฟิลด์กำหนดเองประเภทวันที่ที่ทำเครื่องหมายให้แสดงที่ด้านบนของรายการ",
   "custom-field-stringtemplate-context-hint": "ใช้ %{card.title}, %{board.title}, %{list.title} หรือ %{swimlane.title} เพิ่ม |urlencode ในตัวแปรสำหรับพารามิเตอร์ URL เช่น %{value|urlencode}",
   "flow-interruptions": "%s ครั้งของการขัดจังหวะ",
-  "pomodoro-completed": "เสร็จสิ้น %s ครั้ง"
+  "pomodoro-completed": "เสร็จสิ้น %s ครั้ง",
+  "flow-start": "เริ่มโฟลว์",
+  "flow-stop": "หยุดโฟลว์",
+  "flow-add-interruption": "เพิ่มการขัดจังหวะ"
 }

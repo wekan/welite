@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Дыяпазон дат карыстальніцкіх палёў тыпу \"дата\", пазначаных для паказу ўверсе спіса",
   "custom-field-stringtemplate-context-hint": "Выкарыстоўвайце %{card.title}, %{board.title}, %{list.title} або %{swimlane.title}. Для параметра URL дадайце |urlencode да зменнай, напрыклад %{value|urlencode}.",
   "flow-interruptions": "%s перапынкаў",
-  "pomodoro-completed": "%s завершана"
+  "pomodoro-completed": "%s завершана",
+  "flow-start": "Пачаць плынь",
+  "flow-stop": "Спыніць плынь",
+  "flow-add-interruption": "Дадаць перапынак"
 }

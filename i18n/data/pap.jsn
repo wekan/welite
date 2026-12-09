@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Rango di fecha di kamponan personalisá di fecha marká pa mustra na parti ariba di lista",
   "custom-field-stringtemplate-context-hint": "Usa %{card.title}, %{board.title}, %{list.title} òf %{swimlane.title}. Agregá |urlencode na un variabel pa un parámetro di URL, por ehèmpel %{value|urlencode}.",
   "flow-interruptions": "%s interupshon",
-  "pomodoro-completed": "%s kompletá"
+  "pomodoro-completed": "%s kompletá",
+  "flow-start": "Kuminsá Fluho",
+  "flow-stop": "Stòp Fluho",
+  "flow-add-interruption": "Agregá Interupshon"
 }

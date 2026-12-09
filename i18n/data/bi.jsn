@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Taem bitwin ol deit long ol spesel fil we oli makem blong soemaot long antap blong lis",
   "custom-field-stringtemplate-context-hint": "Yusum %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Adem |urlencode long wan mak blong valiu we i save jenis blong mekem wan paramita blong URL, olsem %{value|urlencode}.",
   "flow-interruptions": "%s samting we i spolem wok",
-  "pomodoro-completed": "%s i finis"
+  "pomodoro-completed": "%s i finis",
+  "flow-start": "Statem Flo",
+  "flow-stop": "Stopem Flo",
+  "flow-add-interruption": "Adem Samting we i Spolem Wok"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Жагсаалтын дээд хэсэгт харуулахаар тэмдэглэсэн огнооны төрлийн захиалгат талбаруудын огнооны хязгаар",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} эсвэл %{swimlane.title} ашиглана уу. URL параметрт оруулах хувьсагчид |urlencode нэмнэ үү. Жишээ: %{value|urlencode}.",
   "flow-interruptions": "%s тасалдал",
-  "pomodoro-completed": "%s дууссан"
+  "pomodoro-completed": "%s дууссан",
+  "flow-start": "Урсгал эхлүүлэх",
+  "flow-stop": "Урсгал зогсоох",
+  "flow-add-interruption": "Тасалдал нэмэх"
 }

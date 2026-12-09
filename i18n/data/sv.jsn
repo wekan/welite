@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Datumintervall för anpassade datumfält markerade att visas överst i listan",
   "custom-field-stringtemplate-context-hint": "Använd %{card.title}, %{board.title}, %{list.title} eller %{swimlane.title}. Lägg till |urlencode i en variabel för en URL-parameter, till exempel %{value|urlencode}.",
   "flow-interruptions": "%s avbrott",
-  "pomodoro-completed": "%s slutförda"
+  "pomodoro-completed": "%s slutförda",
+  "flow-start": "Starta flöde",
+  "flow-stop": "Stoppa flöde",
+  "flow-add-interruption": "Lägg till avbrott"
 }

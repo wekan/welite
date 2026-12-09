@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Doomettida gallassaa dumma gam77e gallassaa doorettidoy gita mazgabaa bollan bessana",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} woykko %{swimlane.title} go'etta. URL parametiretuwaa gishshau laamettana danddayiya gatiyaa bessa malaataa bolli |urlencode gujja, leemisuwaadan %{value|urlencode}.",
   "flow-interruptions": "%s metotto",
-  "pomodoro-completed": "%s polettis"
+  "pomodoro-completed": "%s polettis",
+  "flow-start": "Bishatte Doomma",
+  "flow-stop": "Bishatte Agissa",
+  "flow-add-interruption": "Metotto Gujji"
 }

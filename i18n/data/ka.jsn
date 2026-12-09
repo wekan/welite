@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "თარიღის დიაპაზონი მორგებული თარიღის ტიპის ველებისთვის, რომლებიც მონიშნულია სიის თავში საჩვენებლად",
   "custom-field-stringtemplate-context-hint": "გამოიყენეთ %{card.title}, %{board.title}, %{list.title} ან %{swimlane.title}. URL-ის პარამეტრისთვის ცვლადს დაამატეთ |urlencode, მაგალითად %{value|urlencode}.",
   "flow-interruptions": "%s შეწყვეტა",
-  "pomodoro-completed": "%s დასრულებული"
+  "pomodoro-completed": "%s დასრულებული",
+  "flow-start": "ნაკადის დაწყება",
+  "flow-stop": "ნაკადის გაჩერება",
+  "flow-add-interruption": "შეწყვეტის დამატება"
 }

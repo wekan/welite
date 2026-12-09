@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Wigo wa tarehe za sehemu maalum za aina ya tarehe zilizowekwa alama kuonyeshwa juu ya orodha",
   "custom-field-stringtemplate-context-hint": "Tumia %{card.title}, %{board.title}, %{list.title} au %{swimlane.title}. Ongeza |urlencode kwenye kigezo kwa ajili ya kigezo cha URL, kwa mfano %{value|urlencode}.",
   "flow-interruptions": "%s usumbufu",
-  "pomodoro-completed": "%s zimekamilika"
+  "pomodoro-completed": "%s zimekamilika",
+  "flow-start": "Anzisha Mtiririko",
+  "flow-stop": "Simamisha Mtiririko",
+  "flow-add-interruption": "Ongeza Usumbufu"
 }

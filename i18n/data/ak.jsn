@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Afã a woahyɛ da ayɛ a nna wom na wɔahyɛ agyirae sɛ wɔkyerɛ wɔ din a wɔahyehyɛ no atifi no nna ntam",
   "custom-field-stringtemplate-context-hint": "Fa %{card.title}, %{board.title}, %{list.title} anaa %{swimlane.title} di dwuma. Fa |urlencode ka agyiraehyɛde a egyina hɔ ma bo a ɛsakra ho na wode ayɛ URL paramita, sɛ nhwɛso no %{value|urlencode}.",
   "flow-interruptions": "%s twaatwaa",
-  "pomodoro-completed": "%s awie"
+  "pomodoro-completed": "%s awie",
+  "flow-start": "Fi Flow Ase",
+  "flow-stop": "Gyae Flow",
+  "flow-add-interruption": "Fa Twaatwaa Ka Ho"
 }

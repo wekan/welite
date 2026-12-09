@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "यादीच्या शीर्षस्थानी दाखवण्यासाठी चिन्हांकित केलेल्या तारीख-प्रकारच्या सानुकूल फील्डची तारीख श्रेणी",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} किंवा %{swimlane.title} वापरा. URL पॅरामीटरसाठी चलाला |urlencode जोडा, उदाहरणार्थ %{value|urlencode}.",
   "flow-interruptions": "%s व्यत्यय",
-  "pomodoro-completed": "%s पूर्ण"
+  "pomodoro-completed": "%s पूर्ण",
+  "flow-start": "प्रवाह सुरू करा",
+  "flow-stop": "प्रवाह थांबवा",
+  "flow-add-interruption": "व्यत्यय जोडा"
 }

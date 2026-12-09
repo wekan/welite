@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Ambito 'e date d' 'e campe personalizzate 'e data segnate pe' fà vedé ncoppa â lista",
   "custom-field-stringtemplate-context-hint": "Ausa %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Agghiunge |urlencode a na variabbile pe nu parametro URL, pe esempio %{value|urlencode}.",
   "flow-interruptions": "%s interruzzione",
-  "pomodoro-completed": "%s cumpletate"
+  "pomodoro-completed": "%s cumpletate",
+  "flow-start": "Accummenza o Fluss",
+  "flow-stop": "Ferma o Fluss",
+  "flow-add-interruption": "Azzecca Interruzzione"
 }

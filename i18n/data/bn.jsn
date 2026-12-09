@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "তালিকার শীর্ষে দেখানোর জন্য চিহ্নিত তারিখ-প্রকার কাস্টম ফিল্ডের তারিখ পরিসীমা",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} বা %{swimlane.title} ব্যবহার করুন। URL প্যারামিটারের জন্য ভেরিয়েবলে |urlencode যোগ করুন, যেমন %{value|urlencode}।",
   "flow-interruptions": "%s বিঘ্ন",
-  "pomodoro-completed": "%s সম্পন্ন"
+  "pomodoro-completed": "%s সম্পন্ন",
+  "flow-start": "প্রবাহ শুরু করুন",
+  "flow-stop": "প্রবাহ বন্ধ করুন",
+  "flow-add-interruption": "বিঘ্ন যোগ করুন"
 }

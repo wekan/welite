@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Rentang tanggai field khusus tanggai nyang geutanda keu geupeuleumah di ateuh dapeuta",
   "custom-field-stringtemplate-context-hint": "Nguy %{card.title}, %{board.title}, %{list.title} atawa %{swimlane.title}. Tamah |urlencode bak variabel keu parameter URL, misai jih %{value|urlencode}.",
   "flow-interruptions": "%s gangguan",
-  "pomodoro-completed": "%s ka lheuh"
+  "pomodoro-completed": "%s ka lheuh",
+  "flow-start": "Peuphon Alé",
+  "flow-stop": "Piôh Alé",
+  "flow-add-interruption": "Tamah Gangguan"
 }

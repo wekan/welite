@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "ཐོ་ཡིག་གི་མགོ་ལུ་སྟོན་ནི་ལུ་རྟགས་བཀོད་ཡོད་པའི་ཚེས་གྲངས་ཁྱད་དོན་ས་སྟོང་གི་ཚེས་གྲངས་ཁྱབ་ཚད།",
   "custom-field-stringtemplate-context-hint": "%{card.title} དང་ %{board.title} དང་ %{list.title} ཡང་ན་ %{swimlane.title} ལག་ལེན་འཐབ། URL ཚད་གཞིའི་དོན་ལུ་ གནས་གོང་འགྱུར་བའི་རྟགས་ལུ་ |urlencode ཁ་སྐོང་རྐྱབ། དཔེར་ན་ %{value|urlencode}།",
   "flow-interruptions": "%s བར་འགལ།",
-  "pomodoro-completed": "%s མཇུག་བསྡུ"
+  "pomodoro-completed": "%s མཇུག་བསྡུ",
+  "flow-start": "འགྱོ་བ་འགོ་བཙུགས།",
+  "flow-stop": "འགྱོ་བ་མཚམས་འཇོག",
+  "flow-add-interruption": "བར་འགལ་ཁ་སྐོང"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "তালিকাৰ ওপৰত দেখুৱাবলৈ চিহ্নিত কৰা তাৰিখ নিজস্ব ফিল্ডৰ তাৰিখৰ পৰিসৰ",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} বা %{swimlane.title} ব্যৱহাৰ কৰক। URL প্ৰাচলৰ বাবে চলকত |urlencode যোগ কৰক, উদাহৰণস্বৰূপে %{value|urlencode}।",
   "flow-interruptions": "%s টা বাধা",
-  "pomodoro-completed": "%s সম্পূৰ্ণ"
+  "pomodoro-completed": "%s সম্পূৰ্ণ",
+  "flow-start": "প্ৰবাহ আৰম্ভ কৰক",
+  "flow-stop": "প্ৰবাহ বন্ধ কৰক",
+  "flow-add-interruption": "বাধা যোগ কৰক"
 }

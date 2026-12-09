@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Datumsberäich vun de Datumfelder déi markéiert sinn fir uewe bei der Lëscht ugewisen ze ginn",
   "custom-field-stringtemplate-context-hint": "Benotzt %{card.title}, %{board.title}, %{list.title} oder %{swimlane.title}. Füügt |urlencode un eng Variabel fir en URL-Parameter un, zum Beispill %{value|urlencode}.",
   "flow-interruptions": "%s Ënnerbriechungen",
-  "pomodoro-completed": "%s ofgeschloss"
+  "pomodoro-completed": "%s ofgeschloss",
+  "flow-start": "Flow starten",
+  "flow-stop": "Flow stoppen",
+  "flow-add-interruption": "Ënnerbriechung derbäisetzen"
 }

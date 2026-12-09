@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "ලැයිස්තුවේ ඉහළින් පෙන්වීමට සලකුණු කර ඇති දින-වර්ගයේ අභිරුචි ක්ෂේත්‍රවල දින පරාසය",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} හෝ %{swimlane.title} භාවිත කරන්න. URL පරාමිතියක් සඳහා විචල්‍යයට |urlencode එක් කරන්න, උදාහරණයක් ලෙස %{value|urlencode}.",
   "flow-interruptions": "%s බාධා",
-  "pomodoro-completed": "%s සම්පූර්ණයි"
+  "pomodoro-completed": "%s සම්පූර්ණයි",
+  "flow-start": "ගලායාම අරඹන්න",
+  "flow-stop": "ගලායාම නවත්වන්න",
+  "flow-add-interruption": "බාධාවක් එක් කරන්න"
 }

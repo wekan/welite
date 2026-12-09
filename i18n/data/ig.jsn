@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Oge nke mpaghara ahaziri ahazi ụbọchị akara igosi n'elu ndepụta",
   "custom-field-stringtemplate-context-hint": "Jiri %{card.title}, %{board.title}, %{list.title} ma ọ bụ %{swimlane.title}. Tinye |urlencode na mgbanwe maka oke URL, dịka %{value|urlencode}.",
   "flow-interruptions": "%s nkwụsịtụ",
-  "pomodoro-completed": "%s emechara"
+  "pomodoro-completed": "%s emechara",
+  "flow-start": "Malite Iso Ihe",
+  "flow-stop": "Kwụsị Iso Ihe",
+  "flow-add-interruption": "Tinye Nkwụsịtụ"
 }

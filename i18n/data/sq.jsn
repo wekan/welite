@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Diapazoni i datave i fushave të personalizuara të tipit datë të shënuara për t’u shfaqur në krye të listës",
   "custom-field-stringtemplate-context-hint": "Përdor %{card.title}, %{board.title}, %{list.title} ose %{swimlane.title}. Shto |urlencode te një ndryshore për një parametër URL-je, për shembull %{value|urlencode}.",
   "flow-interruptions": "%s ndërprerje",
-  "pomodoro-completed": "%s përfunduar"
+  "pomodoro-completed": "%s përfunduar",
+  "flow-start": "Fillo Rrjedhën",
+  "flow-stop": "Ndalo Rrjedhën",
+  "flow-add-interruption": "Shto Ndërprerje"
 }

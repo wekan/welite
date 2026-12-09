@@ -230,6 +230,8 @@ function CreateViewCard(const T:TWLTenant;const UserId,BoardId,ListId,Swimlane,T
 // PUT /api/boards/:boardId/lists/:listId/cards/:cardId checks a title: board
 // write access, the card on that board, a title that is text. Returns the
 // HTTP status (200 when renamed) and sends nothing.
+function FlowtimeDate(const Raw:string;out Stamp:TDateTime):Boolean;
+function SetViewFlowtime(const T:TWLTenant;const UserId,BoardId,CardId,Action:string;out Error:string):Integer;
 function SetViewCardKind(const T:TWLTenant;const UserId,BoardId,CardId,Kind:string;out Error:string):Integer;
 function RenameViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out Error:string):Integer;
 // A list added from a view, as WeKan's createListAfter adds one
@@ -18161,6 +18163,69 @@ begin
   if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId)>0) then begin Error:='Card not found';Exit(404);end;
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then begin Error:='Card not found';Exit(404);end;
+  Result:=200;
+end;
+
+function FlowtimeDate(const Raw:string;out Stamp:TDateTime):Boolean;
+var Millis:Int64;
+begin
+  if (Length(Raw)>=10) and (Raw[5]='-') and TryISO8601ToDate(Raw,Stamp,True) then Exit(True);
+  Result:=TryStrToInt64(Raw,Millis) and (Millis<>0) and (Millis>=-62135596800000) and (Millis<=253402300799999);
+  if Result then Stamp:=UnixToDateTime(Millis div 1000,True)+(Millis mod 1000)/MSecsPerDay;
+end;
+
+function SetViewFlowtime(const T:TWLTenant;const UserId,BoardId,CardId,Action:string;out Error:string):Integer;
+var Scope,Permission,Extra,Assignments,Started,Guard,HoursText:string; Rows:TWLRows;
+  Policy:TFieldPolicy; StartAt,NowAt:TDateTime; Active:Boolean; Hours:Double;
+  Fmt:TFormatSettings; BeforeTime,AfterTime:TJSONObject;
+begin
+  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  if Result<>200 then Exit;
+  if (Action<>'start') and (Action<>'interrupt') and (Action<>'stop') then
+  begin Error:='Unknown Flowtime action';Exit(404);end;
+  if not BoardAllows(T.Db,BoardId,'allowsFlowtime') then
+  begin Error:='Flowtime is disabled';Exit(403);end;
+  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
+    ' AND COALESCE(type,''cardType-card'')=''cardType-card''';
+  Extra:='CASE WHEN json_valid(extra_json) THEN extra_json ELSE ''{}'' END';
+  Started:='COALESCE(CAST(json_extract('+Extra+',''$.flowStartAt'') AS TEXT),'''')';
+  Rows:=T.Db.Query('SELECT '+Started+',COALESCE(CAST(spentTime AS TEXT),'''') FROM cards WHERE '+Scope+';');
+  if Length(Rows)<>1 then begin Error:='Card cannot use Flowtime';Exit(403);end;
+  Active:=FlowtimeDate(Rows[0][0],StartAt);
+  if (Action='start')=Active then Exit(200);
+  Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,CardId);
+  try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
+  Scope:=Scope+' AND '+Started+'='+QuotedStr(Rows[0][0]);
+  NowAt:=LocalTimeToUniversal(Now);
+  HoursText:='';
+  if Action='start' then
+    Assignments:='extra_json=json_set('+Extra+',''$.flowStartAt'','+QuotedStr(DateToISO8601(NowAt,True))+
+      ',''$.flowInterruptions'',0,''$.flowUserId'','+QuotedStr(UserId)+')'
+  else if Action='interrupt' then
+    Assignments:='extra_json=json_set('+Extra+',''$.flowInterruptions'',COALESCE(CAST(json_extract('+Extra+
+      ',''$.flowInterruptions'') AS INTEGER),0)+1)'
+  else
+  begin
+    Fmt:=DefaultFormatSettings;Fmt.DecimalSeparator:='.';Fmt.ThousandSeparator:=#0;
+    if not TryStrToFloat(Rows[0][1],Hours,Fmt) or IsNan(Hours) or IsInfinite(Hours) or (Hours<0) then Hours:=0;
+    HoursText:=FloatToStrF(Hours+Max(0,(NowAt-StartAt)*24),ffGeneral,17,0,Fmt);
+    Scope:=Scope+' AND COALESCE(CAST(spentTime AS TEXT),'''')='+QuotedStr(Rows[0][1]);
+    Assignments:='extra_json=json_remove('+Extra+',''$.flowStartAt'',''$.flowInterruptions'',''$.flowUserId''),spentTime='+HoursText;
+  end;
+  Guard:='SELECT CASE WHEN ('+Permission+') AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ') AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
+    ' AND COALESCE(json_extract(settings_json,''$.allowsFlowtime''),1)=1) THEN 1 ELSE json(''Flowtime changed'') END; ';
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+'UPDATE cards SET '+Assignments+' WHERE '+Scope+'; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not save Flowtime session';Exit(409);end;
+  if Action='stop' then
+  begin
+    BeforeTime:=CardHistoryDateValue('spentTime',Rows[0][1]);
+    AfterTime:=CardHistoryDateValue('spentTime',HoursText);
+    try
+      if BeforeTime.AsJSON<>AfterTime.AsJSON then
+        try RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'dates','edited',BeforeTime,AfterTime); except end;
+    finally BeforeTime.Free;AfterTime.Free;end;
+  end;
   Result:=200;
 end;
 

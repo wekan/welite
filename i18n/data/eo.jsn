@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Data intervalo de propraj kampoj de tipo dato markitaj por montriĝi supre de la listo",
   "custom-field-stringtemplate-context-hint": "Uzu %{card.title}, %{board.title}, %{list.title} aŭ %{swimlane.title}. Aldonu |urlencode al variablo por URL-parametro, ekzemple %{value|urlencode}.",
   "flow-interruptions": "%s interrompoj",
-  "pomodoro-completed": "%s kompletigitaj"
+  "pomodoro-completed": "%s kompletigitaj",
+  "flow-start": "Ekigi Fluon",
+  "flow-stop": "Halti Fluon",
+  "flow-add-interruption": "Aldoni Interrompon"
 }

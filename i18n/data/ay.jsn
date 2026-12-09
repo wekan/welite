@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Urunakan ampara amparanakan jaya lista patxaru uñacht'ayañataki chimpuntata",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} jan ukax %{swimlane.title} apnaqam. URL parametrutaki mayjt'ir chanin chimpujaru |urlencode yapxatam, sañäni %{value|urlencode}.",
   "flow-interruptions": "%s jark’awinaka",
-  "pomodoro-completed": "%s tukuyata"
+  "pomodoro-completed": "%s tukuyata",
+  "flow-start": "Jawsu Qalltaña",
+  "flow-stop": "Jawsu Jark’aña",
+  "flow-add-interruption": "Jark’awi Yapaña"
 }

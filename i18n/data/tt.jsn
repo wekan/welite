@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Исемлек өстендә күрсәтү өчен билгеләнгән дата махсус кырларының дата аралыгы",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} яки %{swimlane.title} кулланыгыз. URL параметры өчен үзгәрешчегә |urlencode өстәгез, мәсәлән %{value|urlencode}.",
   "flow-interruptions": "%s өзеклек",
-  "pomodoro-completed": "%s тәмамланды"
+  "pomodoro-completed": "%s тәмамланды",
+  "flow-start": "Агымны башлау",
+  "flow-stop": "Агымны туктату",
+  "flow-add-interruption": "Өзеклек өстәү"
 }

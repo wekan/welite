@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Periodu di i campi persunalizati di data marcati per esse mostrati in cima à a lista",
   "custom-field-stringtemplate-context-hint": "Aduprà %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Aghjunghje |urlencode à una variabile per un parametru URL, per esempiu %{value|urlencode}.",
   "flow-interruptions": "%s interruzzioni",
-  "pomodoro-completed": "%s compii"
+  "pomodoro-completed": "%s compii",
+  "flow-start": "Cumincia u Flussu",
+  "flow-stop": "Ferma u Flussu",
+  "flow-add-interruption": "Aghjunghje Interruzzione"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Nako e pakeng tsa matsatsi a dikarolo tse ikgethang tsa letsatsi tse tshwailweng ho bontshwa hodimo ho lenane",
   "custom-field-stringtemplate-context-hint": "Sebedisa %{card.title}, %{board.title}, %{list.title} kapa %{swimlane.title}. Kenya |urlencode letshwaong le emelang boleng bo fetohang bakeng sa paramethara ya URL, mohlala %{value|urlencode}.",
   "flow-interruptions": "%s litšitiso",
-  "pomodoro-completed": "%s e phethiloeng"
+  "pomodoro-completed": "%s e phethiloeng",
+  "flow-start": "Qala Phallo",
+  "flow-stop": "Emisa Phallo",
+  "flow-add-interruption": "Kenya Tšitiso"
 }

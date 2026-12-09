@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Va o aso mo fanua faapitoa aso ua faailogaina e faaali i le pito i luga o le lisi",
   "custom-field-stringtemplate-context-hint": "Faaaoga %{card.title}, %{board.title}, %{list.title} po o %{swimlane.title}. Faaopoopo |urlencode i se fesuiaiga e faaaogā e fai ma tapulaa URL, mo se faataitaiga %{value|urlencode}.",
   "flow-interruptions": "%s faalavelave",
-  "pomodoro-completed": "%s ua maeʻa"
+  "pomodoro-completed": "%s ua maeʻa",
+  "flow-start": "Amata le Tafega",
+  "flow-stop": "Taofi le Tafega",
+  "flow-add-interruption": "Faaopoopo se Faalavelave"
 }

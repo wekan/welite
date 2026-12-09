@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Spatium dierum camporum propriorum diei signatorum ut in summo indicis ostendantur",
   "custom-field-stringtemplate-context-hint": "Adhibe %{card.title}, %{board.title}, %{list.title} vel %{swimlane.title}. Variabili adde |urlencode pro parametro URL, exempli gratia %{value|urlencode}.",
   "flow-interruptions": "%s interruptiones",
-  "pomodoro-completed": "%s perfecta"
+  "pomodoro-completed": "%s perfecta",
+  "flow-start": "Fluxum Incipere",
+  "flow-stop": "Fluxum Sistere",
+  "flow-add-interruption": "Interruptionem Addere"
 }

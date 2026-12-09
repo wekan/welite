@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Raspon datuma prilagođenih polja tipa datum označenih za prikaz na vrhu liste",
   "custom-field-stringtemplate-context-hint": "Koristite %{card.title}, %{board.title}, %{list.title} ili %{swimlane.title}. Za URL parametar dodajte |urlencode promjenljivoj, naprimjer %{value|urlencode}.",
   "flow-interruptions": "%s prekida",
-  "pomodoro-completed": "%s završeno"
+  "pomodoro-completed": "%s završeno",
+  "flow-start": "Pokreni tok",
+  "flow-stop": "Zaustavi tok",
+  "flow-add-interruption": "Dodaj prekid"
 }

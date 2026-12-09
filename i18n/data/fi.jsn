@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Luettelon yläosassa näytettäväksi merkittyjen päivämäärätyyppisten mukautettujen kenttien päivämääräväli",
   "custom-field-stringtemplate-context-hint": "Käytä muuttujia %{card.title}, %{board.title}, %{list.title} tai %{swimlane.title}. Lisää URL-parametrina käytettävään muuttujaan |urlencode, esimerkiksi %{value|urlencode}.",
   "flow-interruptions": "%s keskeytystä",
-  "pomodoro-completed": "%s valmiina"
+  "pomodoro-completed": "%s valmiina",
+  "flow-start": "Aloita virtaus",
+  "flow-stop": "Pysäytä virtaus",
+  "flow-add-interruption": "Lisää keskeytys"
 }

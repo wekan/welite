@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Bogolo jwa letlha jwa dintlha tse di beetsweng go bonala mo godimo ga lenaane",
   "custom-field-stringtemplate-context-hint": "Dirisa %{card.title}, %{board.title}, %{list.title} kgotsa %{swimlane.title}. Tsenya |urlencode mo letshwaong le le emelang boleng jo bo fetogang go dira paramethara ya URL, sekai %{value|urlencode}.",
   "flow-interruptions": "%s dikgoreletso",
-  "pomodoro-completed": "%s e fedile"
+  "pomodoro-completed": "%s e fedile",
+  "flow-start": "Simolola Phologolo",
+  "flow-stop": "Emisa Phologolo",
+  "flow-add-interruption": "Oketsa Kgoreletso"
 }

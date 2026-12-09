@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "ᐅᓪᓗᖓ ᓈᒻᒪᑦᑎᐊᖅᑐᑦ ᐱᖁᔨᓯᒪᔪᑦ ᐊᐅᓚᑦᑎᔨᐅᑉ ᓯᕗᒧᑦ ᑕᑯᔭᖅᑐᐃᔾᔪᑎᒃᓴᑦ",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} ᐅᕝᕙᓘᓐᓃᑦ %{swimlane.title} ᐊᑐᕐᓗᒍ. URL-ᑯᑦ ᓇᒃᓯᐅᑎᒋᔭᒃᓴᒧᑦ ᐊᓯᔾᔨᕈᓐᓇᖅᑐᒧᑦ ᓇᓗᓇᐃᒃᑯᑕᒧᑦ |urlencode ᐃᓚᓗᒍ, ᓲᕐᓗ %{value|urlencode}.",
   "flow-interruptions": "%s ᐊᑦᑕᖅᑐᖅ",
-  "pomodoro-completed": "%s ᐱᔭᕇᖅᑐᖅ"
+  "pomodoro-completed": "%s ᐱᔭᕇᖅᑐᖅ",
+  "flow-start": "ᐊᐅᓚᔾᔭᐅᑉ ᐊᐅᓚᖃᑦᑕᖅᑐᖅ",
+  "flow-stop": "ᓄᖅᑲᖅᑎᑦᑎᒃᑯᑦ",
+  "flow-add-interruption": "ᐊᑦᑕᖅᑐᖅ ᐃᓚᒋᐊᖅᑎᑦᑎᒃᑯᑦ"
 }

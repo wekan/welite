@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "목록 상단에 표시하도록 표시된 날짜 유형 사용자 지정 필드의 날짜 범위",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} 또는 %{swimlane.title}을 사용하세요. URL 매개변수로 사용할 변수에는 |urlencode를 추가하세요. 예: %{value|urlencode}.",
   "flow-interruptions": "%s개 방해 요소",
-  "pomodoro-completed": "%s개 완료"
+  "pomodoro-completed": "%s개 완료",
+  "flow-start": "플로우 시작",
+  "flow-stop": "플로우 중지",
+  "flow-add-interruption": "방해 요소 추가"
 }

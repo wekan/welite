@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Ցանկի վերևում ցուցադրելու համար նշված ամսաթվի տեսակի հատուկ դաշտերի ամսաթվերի միջակայքը",
   "custom-field-stringtemplate-context-hint": "Օգտագործեք %{card.title}, %{board.title}, %{list.title} կամ %{swimlane.title}։ URL-ի պարամետրի համար փոփոխականին ավելացրեք |urlencode, օրինակ՝ %{value|urlencode}։",
   "flow-interruptions": "%s ընդհատում",
-  "pomodoro-completed": "%s ավարտված"
+  "pomodoro-completed": "%s ավարտված",
+  "flow-start": "Սկսել հոսքը",
+  "flow-stop": "Կանգնեցնել հոսքը",
+  "flow-add-interruption": "Ավելացնել ընդհատում"
 }

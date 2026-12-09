@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "A lista tetején megjelenítésre jelölt dátum típusú egyéni mezők dátumtartománya",
   "custom-field-stringtemplate-context-hint": "Használja a %{card.title}, %{board.title}, %{list.title} vagy %{swimlane.title} változót. URL-paraméterhez adja a változóhoz a |urlencode módosítót, például: %{value|urlencode}.",
   "flow-interruptions": "%s megszakítás",
-  "pomodoro-completed": "%s befejezve"
+  "pomodoro-completed": "%s befejezve",
+  "flow-start": "Áramlás indítása",
+  "flow-stop": "Áramlás leállítása",
+  "flow-add-interruption": "Megszakítás hozzáadása"
 }

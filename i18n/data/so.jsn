@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Xadka taariikhda goobaha gaarka ah ee taariikhda loo calaamadeeyay in lagu muujiyo sare liiska",
   "custom-field-stringtemplate-context-hint": "Adeegso %{card.title}, %{board.title}, %{list.title} ama %{swimlane.title}. Ku dar |urlencode doorsoome si loogu isticmaalo halbeeg URL ah, tusaale ahaan %{value|urlencode}.",
   "flow-interruptions": "%s carqalado",
-  "pomodoro-completed": "%s dhammaaday"
+  "pomodoro-completed": "%s dhammaaday",
+  "flow-start": "Bilaw Socodka",
+  "flow-stop": "Jooji Socodka",
+  "flow-add-interruption": "Ku Dar Carqalad"
 }

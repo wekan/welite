@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Uluhlu lomhla lwamacandelo aziqhelanisayo ohlobo lomhla aphawulelwe ukuboniswa phezulu koluhlu",
   "custom-field-stringtemplate-context-hint": "Sebenzisa %{card.title}, %{board.title}, %{list.title} okanye %{swimlane.title}. Yongeza |urlencode kokuguquguqukayo ukuze kusetyenziswe njengepharamitha ye-URL, umzekelo %{value|urlencode}.",
   "flow-interruptions": "%s uphazamiseko",
-  "pomodoro-completed": "%s kugqityiwe"
+  "pomodoro-completed": "%s kugqityiwe",
+  "flow-start": "Qalisa Ukuhamba",
+  "flow-stop": "Misa Ukuhamba",
+  "flow-add-interruption": "Yongeza Uphazamiseko"
 }

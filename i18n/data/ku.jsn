@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Navbera dîrokên qadên taybet ên cureyê dîrokê yên ku ji bo li serê lîsteyê xuya bibin hatine nîşankirin",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} an %{swimlane.title} bi kar bîne. Ji bo parametreyeke URL, |urlencode li guherbarekê zêde bike, mînak %{value|urlencode}.",
   "flow-interruptions": "%s navber",
-  "pomodoro-completed": "%s temam bûn"
+  "pomodoro-completed": "%s temam bûn",
+  "flow-start": "Herikînê Dest Pê Bike",
+  "flow-stop": "Herikînê Rawestîne",
+  "flow-add-interruption": "Navberê Zêde Bike"
 }

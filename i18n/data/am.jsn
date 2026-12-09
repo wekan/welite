@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "ከዝርዝሩ ላይ ለማሳየት የተመረጡ የቀን ብጁ መስኮች የቀን ክልል",
   "custom-field-stringtemplate-context-hint": "%{card.title}፣ %{board.title}፣ %{list.title} ወይም %{swimlane.title} ይጠቀሙ። ለURL መለኪያ በተለዋዋጭ ላይ |urlencode ይጨምሩ፣ ለምሳሌ %{value|urlencode}።",
   "flow-interruptions": "%s መቆራረጦች",
-  "pomodoro-completed": "%s ተጠናቅቋል"
+  "pomodoro-completed": "%s ተጠናቅቋል",
+  "flow-start": "ፍሰት ጀምር",
+  "flow-stop": "ፍሰት አቁም",
+  "flow-add-interruption": "መቆራረጥ ጨምር"
 }

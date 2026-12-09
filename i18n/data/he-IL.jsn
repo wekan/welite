@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "טווח התאריכים של שדות מותאמים אישית מסוג תאריך שסומנו להצגה בראש הרשימה",
   "custom-field-stringtemplate-context-hint": "אפשר להשתמש ב־%{card.title}, %{board.title}, %{list.title} או %{swimlane.title}. לפרמטר בכתובת URL יש להוסיף למשתנה |urlencode, למשל %{value|urlencode}.",
   "flow-interruptions": "%s הפרעות",
-  "pomodoro-completed": "%s הושלמו"
+  "pomodoro-completed": "%s הושלמו",
+  "flow-start": "התחל זרימה",
+  "flow-stop": "עצור זרימה",
+  "flow-add-interruption": "הוסף הפרעה"
 }

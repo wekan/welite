@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "标记为在列表顶部显示的日期类型自定义字段的日期范围",
   "custom-field-stringtemplate-context-hint": "使用 %{card.title}、%{board.title}、%{list.title} 或 %{swimlane.title}。用作網址參數嘅變數要加 |urlencode，例如 %{value|urlencode}。",
   "flow-interruptions": "%s 次中斷",
-  "pomodoro-completed": "已完成 %s 個"
+  "pomodoro-completed": "已完成 %s 個",
+  "flow-start": "開始流動",
+  "flow-stop": "停止流動",
+  "flow-add-interruption": "加入中斷"
 }

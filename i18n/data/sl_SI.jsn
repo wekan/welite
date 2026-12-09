@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Obseg datumov datumskih polj po meri, označenih za prikaz na vrhu seznama",
   "custom-field-stringtemplate-context-hint": "Uporabite %{card.title}, %{board.title}, %{list.title} ali %{swimlane.title}. Za parameter URL spremenljivki dodajte |urlencode, na primer %{value|urlencode}.",
   "flow-interruptions": "%s prekinitev",
-  "pomodoro-completed": "%s zaključenih"
+  "pomodoro-completed": "%s zaključenih",
+  "flow-start": "Začni pretok",
+  "flow-stop": "Ustavi pretok",
+  "flow-add-interruption": "Dodaj prekinitev"
 }

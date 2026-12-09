@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Фосилаи санаи майдонҳои фармоишии сана, ки барои намоиш дар болои рӯйхат нишон дода шудаанд",
   "custom-field-stringtemplate-context-hint": "Аз %{card.title}, %{board.title}, %{list.title} ё %{swimlane.title} истифода баред. Барои параметри URL ба тағйирёбанда |urlencode илова кунед, масалан %{value|urlencode}.",
   "flow-interruptions": "%s халал",
-  "pomodoro-completed": "%s анҷом ёфт"
+  "pomodoro-completed": "%s анҷом ёфт",
+  "flow-start": "Ҷараёнро оғоз кунед",
+  "flow-stop": "Ҷараёнро қатъ кунед",
+  "flow-add-interruption": "Халал илова кунед"
 }

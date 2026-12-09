@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "تٲریخ کسٹم فیلڈُن ہنٛدِس رینج یُس فہرستچ سری تام ہاونہٕ خٲطرہٕ نِشان کرنہٕ آمُت چھُ",
   "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} کٔریو اِستعمال۔ URL پیرامیٹر خٲطرٕ متغیرس مَنٛز |urlencode کٔریو شٲمل، مِثالہٕ پٲٹھۍ %{value|urlencode}۔",
   "flow-interruptions": "%s رکاوٹہٕ",
-  "pomodoro-completed": "%s مکمل"
+  "pomodoro-completed": "%s مکمل",
+  "flow-start": "بہاؤ شروع کریو",
+  "flow-stop": "بہاؤ بند کریو",
+  "flow-add-interruption": "رکاوٹ ہاوزیو"
 }

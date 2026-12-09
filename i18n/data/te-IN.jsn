@@ -2380,5 +2380,8 @@
   "date-range-of-fields": "జాబితా పైభాగంలో చూపడానికి గుర్తించబడిన తేదీ-రకం అనుకూల ఫీల్డ్‌ల తేదీ పరిధి",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} లేదా %{swimlane.title} ఉపయోగించండి. URL పారామీటర్ కోసం చరరాశికి |urlencode జోడించండి, ఉదాహరణకు %{value|urlencode}.",
   "flow-interruptions": "%s అంతరాయాలు",
-  "pomodoro-completed": "%s పూర్తయింది"
+  "pomodoro-completed": "%s పూర్తయింది",
+  "flow-start": "ప్రవాహం ప్రారంభించండి",
+  "flow-stop": "ప్రవాహం ఆపండి",
+  "flow-add-interruption": "అంతరాయం జోడించండి"
 }

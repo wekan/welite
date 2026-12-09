@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Te awhe rā o ngā āpure ritenga rā kua tohua kia whakaatuhia ki runga o te rārangi",
   "custom-field-stringtemplate-context-hint": "Whakamahia te %{card.title}, te %{board.title}, te %{list.title}, te %{swimlane.title} rānei. Tāpiritia te |urlencode ki tētahi taurangi mō tētahi tawhā URL, hei tauira %{value|urlencode}.",
   "flow-interruptions": "%s whakararuraru",
-  "pomodoro-completed": "%s kua oti"
+  "pomodoro-completed": "%s kua oti",
+  "flow-start": "Tīmata Rere",
+  "flow-stop": "Whakamutu Rere",
+  "flow-add-interruption": "Tāpiri Whakararuraru"
 }

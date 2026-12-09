@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Raon dátaí de na réimsí saincheaptha de chineál dáta atá marcáilte le taispeáint ag barr an liosta",
   "custom-field-stringtemplate-context-hint": "Úsáid %{card.title}, %{board.title}, %{list.title} nó %{swimlane.title}. Cuir |urlencode le hathróg do pharaiméadar URL, mar shampla %{value|urlencode}.",
   "flow-interruptions": "%s cur isteach",
-  "pomodoro-completed": "%s críochnaithe"
+  "pomodoro-completed": "%s críochnaithe",
+  "flow-start": "Tosaigh Sreabhadh",
+  "flow-stop": "Stop Sreabhadh",
+  "flow-add-interruption": "Cuir Cur Isteach Leis"
 }

@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Igihe cy'itariki cy'imyanya yihariye y'itariki yashyizweho ikimenyetso ngo igaragazwe hejuru y'urutonde",
   "custom-field-stringtemplate-context-hint": "Koresha %{card.title}, %{board.title}, %{list.title} cyangwa %{swimlane.title}. Ongeraho |urlencode ku mpinduragaciro kugira ngo ikoreshwe nk'iparametero ya URL, urugero %{value|urlencode}.",
   "flow-interruptions": "%s ihagarikwa",
-  "pomodoro-completed": "%s byarangiye"
+  "pomodoro-completed": "%s byarangiye",
+  "flow-start": "Tangira Umuyoboro",
+  "flow-stop": "Hagarika Umuyoboro",
+  "flow-add-interruption": "Ongeraho Ihagarikwa"
 }

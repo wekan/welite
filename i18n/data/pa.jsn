@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "ਸੂਚੀ ਦੇ ਸਿਖਰ 'ਤੇ ਦਿਖਾਉਣ ਲਈ ਨਿਸ਼ਾਨਬੱਧ ਕੀਤੇ ਮਿਤੀ-ਕਿਸਮ ਦੇ ਕਸਟਮ ਖੇਤਰਾਂ ਦੀ ਮਿਤੀ ਸੀਮਾ",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} ਜਾਂ %{swimlane.title} ਵਰਤੋ। URL ਪੈਰਾਮੀਟਰ ਲਈ ਵੇਰੀਏਬਲ ਨਾਲ |urlencode ਜੋੜੋ, ਉਦਾਹਰਨ ਲਈ %{value|urlencode}.",
   "flow-interruptions": "%s ਰੁਕਾਵਟਾਂ",
-  "pomodoro-completed": "%s ਪੂਰੇ"
+  "pomodoro-completed": "%s ਪੂਰੇ",
+  "flow-start": "ਪ੍ਰਵਾਹ ਸ਼ੁਰੂ ਕਰੋ",
+  "flow-stop": "ਪ੍ਰਵਾਹ ਬੰਦ ਕਰੋ",
+  "flow-add-interruption": "ਰੁਕਾਵਟ ਜੋੜੋ"
 }

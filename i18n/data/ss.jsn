@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Ibanga lelusuku lemasimu lolukhetsiwe lolusuku lolumakiwe kutsi liboniswe etulu kuluhla",
   "custom-field-stringtemplate-context-hint": "Sebentisa %{card.title}, %{board.title}, %{list.title} noma %{swimlane.title}. Ngeta |urlencode kulokugucukako kuze kusetjentiswe njengepharamitha ye-URL, sibonelo %{value|urlencode}.",
   "flow-interruptions": "%s kuphazanyiswa",
-  "pomodoro-completed": "%s kuphelile"
+  "pomodoro-completed": "%s kuphelile",
+  "flow-start": "Cala Umfudlana",
+  "flow-stop": "Misa Umfudlana",
+  "flow-add-interruption": "Ngeta Kuphazanyiswa"
 }

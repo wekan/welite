@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "تاريخ ڪسٽم فيلڊز جي تاريخ جي حد جيڪا فهرست جي مٿان ڏيکارڻ لاءِ نشان لڳل آهي",
   "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} يا %{swimlane.title} استعمال ڪريو. URL پيراميٽر لاءِ متغير ۾ |urlencode شامل ڪريو، مثال طور %{value|urlencode}.",
   "flow-interruptions": "%s رڪاوٽون",
-  "pomodoro-completed": "%s مڪمل"
+  "pomodoro-completed": "%s مڪمل",
+  "flow-start": "وهڪرو شروع ڪريو",
+  "flow-stop": "وهڪرو بند ڪريو",
+  "flow-add-interruption": "رڪاوٽ شامل ڪريو"
 }

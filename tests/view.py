@@ -1602,6 +1602,36 @@ def http_checks(server, tmp, backend):
                     con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.flowStartAt','$.pomodoroPhase') WHERE id=?", (card_id,))
         stopped = request('GET', route, cookie=owner)[2]
         assert b'badge minicard-flowtime' not in stopped and b'badge minicard-pomodoro' not in stopped
+        flow_path = card_path + '/flowtime/'
+        assert request('POST', flow_path + 'start', {}, cookie=silent)[0] == 200
+        assert request('POST', flow_path + 'start', {}, cookie=commenter)[0] == 403
+        assert request('POST', flow_path + 'interrupt', {}, cookie=owner)[0] == 200
+        active_flow = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'data-flow-start=' in active_flow and b'1 interruptions' in active_flow
+        spent_rows = "SELECT count(*) FROM _wl_change_history WHERE json_extract(document,'$.cardId')=? " \
+                     "AND json_extract(document,'$.newContent.field')='spentTime'"
+        previous_spent_rows = 0
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                    if con.execute("SELECT 1 FROM sqlite_master WHERE name='_wl_change_history'").fetchone():
+                        previous_spent_rows = con.execute(spent_rows, (card_id,)).fetchone()[0]
+                    con.execute("UPDATE cards SET spentTime=2,extra_json=json_set(extra_json,'$.flowStartAt',"
+                                "strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 hour')) WHERE id=?", (card_id,))
+        for _ in range(2):
+            assert request('POST', flow_path + 'stop', {}, cookie=owner)[0] == 200
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                    continue
+                hours, started = con.execute("SELECT spentTime,json_extract(extra_json,'$.flowStartAt') FROM cards WHERE id=?",
+                                             (card_id,)).fetchone()
+                assert 3 <= hours < 3.02 and started is None
+                assert con.execute(spent_rows, (card_id,)).fetchone() == (previous_spent_rows + 1,)
+        assert b'data-flow-start=' not in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsFlowtime': False}}])[0] == 200
+        assert request('POST', flow_path + 'start', {}, cookie=owner)[0] == 403
+        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsFlowtime': True}}])[0] == 200
         for term in ('123.45', '+123,450'):
             assert [match['id'] for match in search_cards(term)[1]] == [card_id]
         assert search_cards('123')[1] == []

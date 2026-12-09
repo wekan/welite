@@ -6259,6 +6259,41 @@ begin
   finally Sprint.Free; end;
 end;
 
+function FlowtimeSection(Db:TWLDb;Words:TWLTranslator;const BoardId,CardId:string;Writable:Boolean):string;
+var Rows:TWLRows; StartAt:TDateTime; Active:Boolean; Base:string;
+
+  function Button(const Action, Css, Key, Caption:string):string;
+  begin
+    Result:='<form method="post" action="'+HtmlAttr(Base+Action)+'" up-submit up-target=".board-wrapper">'+
+      '<button class="'+Css+'" type="submit">'+E(Words.Text(Key,Caption))+'</button></form>';
+  end;
+
+begin
+  Result:='';
+  if not BoardAllows(Db,BoardId,'allowsFlowtime') then Exit;
+  Rows:=Db.Query('SELECT COALESCE(json_extract(extra_json,''$.flowStartAt''),''''),'+
+    'COALESCE(json_extract(extra_json,''$.flowInterruptions''),0) FROM cards WHERE id='+QuotedStr(CardId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
+    ' AND COALESCE(type,''cardType-card'')=''cardType-card'' AND json_valid(extra_json);');
+  if Length(Rows)<>1 then Exit;
+  Active:=FlowtimeDate(Rows[0][0],StartAt);
+  if not (Active or Writable) then Exit;
+  Result:='<div class="card-details-item card-details-item-flow"><h3 class="card-details-item-title">'+
+    E(Words.Text('flowtime','Flowtime'))+'</h3><div class="card-flowtime">';
+  Base:='/b/'+HTTPEncode(BoardId)+'/cards/'+HTTPEncode(CardId)+'/flowtime/';
+  if Active then
+  begin
+    Result:=Result+'<div class="flow-status"><span class="flow-elapsed" data-flow-start="'+
+      HtmlAttr(DateToISO8601(StartAt,True))+'">00:00:00</span><span class="flow-interruptions">'+
+      E(StringReplace(Words.Text('flow-interruptions','%s interruptions'),'%s',Rows[0][1],[rfReplaceAll]))+'</span></div>';
+    if Writable then Result:=Result+
+      Button('interrupt','primary js-add-flow-interruption','flow-add-interruption','Add Interruption')+
+      Button('stop','negate js-stop-flow','flow-stop','Stop Flow');
+  end
+  else Result:=Result+Button('start','primary js-start-flow','flow-start','Start Flow');
+  Result:=Result+'</div></div>';
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 type TListFieldSummary = record
@@ -6932,6 +6967,7 @@ begin
       PutSection(Sections, 'members', MembersSection(Db, Words, CardId, Writable));
     PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
     PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor));
+    PutSection(Sections, 'time', FlowtimeSection(Db, Words, BoardId, CardId, Writable));
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));
     PutSection(Sections, 'vote', VoteSection(Db, Words, S.UserId, BoardId, CardId));
     PutSection(Sections, 'poker', PokerSection(Db, Words, S.UserId, BoardId, CardId));
@@ -13957,6 +13993,7 @@ begin
   else if n = 3 then Action := 'add-card'
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
   else if (n = 5) and (P[4] = 'kind') then Action := 'set-card-kind'
+  else if (n = 6) and (P[4] = 'flowtime') then Action := 'set-flowtime'
   else if (n = 5) and (P[4] = 'subtasks') then Action := 'add-subtask'
   else if (n = 5) and (P[4] = 'checklists') then Action := 'add-checklist'
   else if (n = 7) and (P[4] = 'comments') and (P[6] = 'edit') then Action := 'edit-comment'
@@ -14023,6 +14060,11 @@ begin
       Request.ContentFields.Values['inheritLabels'] = 'on', Error)
   else if Action = 'rename-card' then
     Code := RenameViewCard(T, S.UserId, BoardId, CardId, Title, Error)
+  else if Action = 'set-flowtime' then
+  begin
+    Code := SetViewFlowtime(T, S.UserId, BoardId, CardId, P[5], Error);
+    if Code = 200 then AnnounceToAll;
+  end
   else if Action = 'set-card-kind' then
   begin
     Code := SetViewCardKind(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['kind'], Error);

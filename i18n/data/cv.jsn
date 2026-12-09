@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Списока тӑрринче кӑтартма паллӑ тунӑ хӑйне уйрӑм дата уйӗсен дата тапхӑрӗ",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} е %{swimlane.title} усӑ курӑр. URL параметрӗ валли улшӑнакан пӗлтерӗш паллине |urlencode хушӑр, тӗслӗхрен %{value|urlencode}.",
   "flow-interruptions": "%s татăлу",
-  "pomodoro-completed": "%s пӗтнӗ"
+  "pomodoro-completed": "%s пӗтнӗ",
+  "flow-start": "Юхăма пуçлас",
+  "flow-stop": "Юхăма чарас",
+  "flow-add-interruption": "Татăлу хушас"
 }

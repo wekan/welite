@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "सूचीक शीर्ष पर देखेबाक लेल चिह्नित तिथि कस्टम फील्डक तिथि सीमा",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} वा %{swimlane.title} उपयोग करू। URL पैरामीटरक लेल चरमे |urlencode जोड़ू, उदाहरणक लेल %{value|urlencode}।",
   "flow-interruptions": "%s बाधा",
-  "pomodoro-completed": "%s पूर्ण"
+  "pomodoro-completed": "%s पूर्ण",
+  "flow-start": "प्रवाह शुरू करू",
+  "flow-stop": "प्रवाह रोकू",
+  "flow-add-interruption": "बाधा जोड़ू"
 }

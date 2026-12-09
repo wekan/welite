@@ -2393,5 +2393,8 @@
   "date-range-of-fields": "Yeroo dirree guyyaa dhuunfaa jalqabatti argamuuf mallatteeffame",
   "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} yookaan %{swimlane.title} fayyadami. Paaraameetira URL'f jijjiiramaatti |urlencode dabali, fakkeenyaaf %{value|urlencode}.",
   "flow-interruptions": "%s rakkoolee",
-  "pomodoro-completed": "%s xumurame"
+  "pomodoro-completed": "%s xumurame",
+  "flow-start": "Yaa’aa Jalqabi",
+  "flow-stop": "Yaa’aa Dhaabi",
+  "flow-add-interruption": "Rakkoo Dabali"
 }
