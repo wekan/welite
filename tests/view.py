@@ -1391,7 +1391,18 @@ def http_checks(server, tmp, backend):
         status, _, page, _ = request('POST', fields, {'value': '123,45'}, cookie=owner)
         assert status == 200 and b'card-details-item-customfield' in page and b'>123.45<' in page, page[-400:]
         assert b'minicard-custom-fields' not in request('GET', route, cookie=owner)[2]
-        assert method('/customFields/update', [{'_id': field_id}, {'$set': {'showOnCard': True}}])[0] == 200
+        edit_button = re.search(rb'data-edit-popup="(edit-custom-field-[0-9]+)"', page).group(1)
+        assert b'data-pop="' + edit_button + b'"' in page
+        assert ('data-field-id="%s"' % field_id).encode() in page
+        assert b'name="name" required maxlength="200" value="Budget"' in page
+        assert b'data-edit-popup=' not in request('GET', '%s/%s' % (route, card_id), cookie=commenter)[2]
+        changes = [{'_id': field_id}, {'$set': {'name': 'Project & budget', 'showOnCard': True}}]
+        assert method('/customFields/update', changes, cookie=commenter)[0] == 403
+        assert method('/customFields/update', changes)[0] == 200
+        page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'value="Project &amp; budget"' in page and b'name="showOnCard" checked' in page
+        assert b'>123.45<' in page, 'editing the definition preserves the card value'
+        assert method('/customFields/update', [{'_id': field_id}, {'$set': {'name': 'Budget'}}])[0] == 200
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': True}}])[0] == 200
         mini_fields = request('GET', route, cookie=owner)[2]
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', mini_fields), re.findall(rb'minicard-custom-field[^<]*', mini_fields)

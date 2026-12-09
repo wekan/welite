@@ -2029,20 +2029,57 @@ end;
 // cardCustomFieldsPopup: every field of the board the user may see, ticked
 // when it is on this card; a click puts it on or takes it off.
 function CustomFieldsPopup(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, CardId: string): string;
-var R: TWLRows; i: Integer;
+var R, Boards: TWLRows; i: Integer; Board: TWLRow; BoardAdmin, CanEdit: Boolean; Edits, Popup: string;
+
+  function FieldFlag(const FieldName, Key, Caption, Value: string): string;
+  begin
+    Result := '<label><input type="checkbox" name="' + FieldName + '"' +
+      IfThen(Value = '1', ' checked', '') + '> ' + E(Words.Text(Key, Caption)) + '</label>';
+  end;
+
 begin
   R := Db.Query('SELECT f.id,f.name,EXISTS(SELECT 1 FROM card_custom_field_values v WHERE v.cardId=' + QuotedStr(CardId) +
-    ' AND v.customFieldId=f.id) FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
+    ' AND v.customFieldId=f.id),f.showOnCard,f.automaticallyOnCard,f.alwaysOnCard,f.showLabelOnMiniCard' +
+    ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' ORDER BY f.name,f.id;');
+  Edits := '';
+  BoardAdmin := BoardOwnAdmin(Db, S.UserId, BoardId);
   Result := '<template class="js-pop-over-template" data-pop="card-custom-fields" data-title="' +
     HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) + '"><ul class="pop-over-list">';
   for i := 0 to High(R) do
-    if ViewFieldAllowed(Db, S.UserId, BoardId, CardId, R[i][0], False) then
-      Result := Result + '<li class="item"><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
-        HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' + HtmlAttr(HTTPEncode(R[i][0])) + '/toggle" up-submit up-target=".board-wrapper">' +
-        '<button class="name js-select-field" type="submit" title="' + HtmlAttr(Words.Text('show-field-on-card', 'Show this field on card')) +
-        '"><div class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') + '"></div><span class="full-name">' +
-        E(R[i][1]) + '</span></button></form></li>';
+  begin
+    if not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, R[i][0], False) then Continue;
+    Result := Result + '<li class="item"><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
+      HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' + HtmlAttr(HTTPEncode(R[i][0])) + '/toggle" up-submit up-target=".board-wrapper">' +
+      '<button class="name js-select-field" type="submit" title="' + HtmlAttr(Words.Text('show-field-on-card', 'Show this field on card')) +
+      '"><div class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') + '"></div><span class="full-name">' +
+      E(R[i][1]) + '</span></button></form>';
+    CanEdit := BoardAdmin;
+    if CanEdit then
+    begin
+      Boards := Db.Query('SELECT boardId FROM custom_field_boards WHERE customFieldId=' + QuotedStr(R[i][0]) +
+        ' AND boardId<>' + QuotedStr(BoardId) + ';');
+      for Board in Boards do
+        if not BoardOwnAdmin(Db, S.UserId, Board[0]) then begin CanEdit := False; Break; end;
+    end;
+    if CanEdit then
+    begin
+      Popup := 'edit-custom-field-' + IntToStr(i);
+      Result := Result + '<button type="button" class="quiet-button js-open-edit-custom-field" data-edit-popup="' + Popup +
+        '">' + E(Words.Text('editCustomFieldPopup-title', 'Edit Field')) + '</button>';
+      Edits := Edits + '<template class="js-pop-over-template" data-pop="' + Popup + '" data-title="' +
+        HtmlAttr(Words.Text('editCustomFieldPopup-title', 'Edit Field')) + '"><form class="js-edit-custom-field" data-field-id="' +
+        HtmlAttr(R[i][0]) + '"><label>' + E(Words.Text('name', 'Name')) +
+        '<input type="text" name="name" required maxlength="200" value="' + HtmlAttr(R[i][1]) + '"></label>' +
+        FieldFlag('showOnCard', 'show-field-on-card', 'Show this field on card', R[i][3]) +
+        FieldFlag('automaticallyOnCard', 'automatically-field-on-card', 'Add field to new cards', R[i][4]) +
+        FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
+        FieldFlag('showLabelOnMiniCard', 'showLabel-field-on-card', 'Show field label on minicard', R[i][6]) +
+        '<p class="warning" role="alert" hidden></p><button class="primary wide" type="submit">' +
+        E(Words.Text('save', 'Save')) + '</button></form></template>';
+    end;
+    Result := Result + '</li>';
+  end;
   Result := Result + '</ul><div class="card-custom-fields-more">' + IfThen(Length(R) > 0, '<hr>', '') +
     '<a class="quiet-button full js-open-create-custom-field" href="#"><i class="fa fa-plus"></i><span> ' +
     E(Words.Text('createCustomField', 'Create Field')) + '</span></a></div></template>' +
@@ -2059,7 +2096,7 @@ begin
     '<option value="checkbox">' + E(Words.Text('custom-field-checkbox', 'Checkbox')) + '</option>' +
     '<option value="currency">' + E(Words.Text('custom-field-currency', 'Currency')) + '</option>' +
     '<option value="dropdown">' + E(Words.Text('custom-field-dropdown', 'Dropdown List')) + '</option>' +
-    '</select></label><button class="primary wide" type="submit">' + E(Words.Text('create', 'Create')) + '</button></form></template>';
+    '</select></label><button class="primary wide" type="submit">' + E(Words.Text('create', 'Create')) + '</button></form></template>' + Edits;
 end;
 
 // The kind of preview WeKan's attachmentViewer gives a file: a raster image

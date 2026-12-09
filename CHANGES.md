@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Edit a custom field's name and four card display settings from the card's
+  Custom Fields picker. Editing is available to admins of every board that
+  shares the field, and preserves existing card values.
 - Preview farbfeld attachments with transparency in the gallery and in
   Excel exports. Recognize ordinary .ff uploads with a generic media type
   and retain the original download.
