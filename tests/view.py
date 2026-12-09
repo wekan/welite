@@ -1494,6 +1494,27 @@ def http_checks(server, tmp, backend):
         mini_fields = request('GET', route, cookie=owner)[2]
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', mini_fields), re.findall(rb'minicard-custom-field[^<]*', mini_fields)
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': False}}])[0] == 200
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Currency check', 'type': 'currency', 'card': card_id}, cookie=owner)[0] == 200
+        definitions = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        check_delete, check_id = (part.decode() for part in re.search(
+            rb'action="([^"]+/custom-fields/([^/"]+)/delete)"><p>Currency check', definitions).groups())
+        check_path = card_path + '/custom-fields/' + check_id
+        assert request('POST', check_path + '/toggle', {}, cookie=owner)[0] == 200
+        assert request('POST', check_path, {'value': '12.50'}, cookie=owner)[0] == 200
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='custom_fields'").fetchone():
+                    con.execute("UPDATE custom_fields SET settings_json=json_object('extra','keep') WHERE id=?", (check_id,))
+        change_currency = [{'_id': check_id}, {'$set': {'settings.currencyCode': 'JPY'}}]
+        assert method('/customFields/update', change_currency, cookie=silent)[0] == 403
+        assert method('/customFields/update', [{'_id': check_id}, {'$set': {'settings.currencyCode': 'invalid'}}])[0] == 400
+        assert method('/customFields/update', change_currency)[0] == 200
+        currency_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'value="JPY" selected' in currency_page and b'>12.5 JPY<' in currency_page
+        definition = json.loads(request('GET', '/api/boards/%s/custom-fields/%s' % (board_id, check_id), headers=auth)[2])
+        assert definition['settings'] == {'extra': 'keep', 'currencyCode': 'JPY'}
+        assert request('POST', check_delete, {}, cookie=owner)[0] == 200
         for term in ('123.45', '+123,450'):
             assert [match['id'] for match in search_cards(term)[1]] == [card_id]
         assert search_cards('123')[1] == []

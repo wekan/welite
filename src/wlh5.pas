@@ -2027,6 +2027,27 @@ begin
   Result := Result + '</div></div>';
 end;
 
+// Currency choices from WeKan's custom field settings.
+const FieldCurrencyCodes: array[0..9] of string =
+  ('USD', 'EUR', 'JPY', 'GBP', 'AUD', 'CAD', 'CHF', 'CNY', 'HKD', 'NZD');
+const FieldCurrencyNames: array[0..9] of string =
+  ('US Dollar', 'Euro', 'Yen', 'Pound Sterling', 'Australian Dollar', 'Canadian Dollar',
+   'Swiss Franc', 'Yuan Renminbi', 'Hong Kong Dollar', 'New Zealand Dollar');
+
+function FieldCurrencySelect(Words: TWLTranslator; const Current: string): string;
+var i: Integer;
+begin
+  Result := '<label>' + E(Words.Text('custom-field-currency-option', 'Currency Code')) +
+    '<select class="js-field-currency">';
+  if not MatchStr(Current, FieldCurrencyCodes) then
+    Result := Result + '<option value="' + HtmlAttr(Current) + '" selected>' + E(Current) + '</option>';
+  for i := Low(FieldCurrencyCodes) to High(FieldCurrencyCodes) do
+    Result := Result + '<option value="' + FieldCurrencyCodes[i] + '"' +
+      IfThen(Current = FieldCurrencyCodes[i], ' selected', '') + '>' +
+      E(FieldCurrencyCodes[i] + ' - ' + FieldCurrencyNames[i]) + '</option>';
+  Result := Result + '</select></label>';
+end;
+
 // cardCustomFieldsPopup: every field of the board the user may see, ticked
 // when it is on this card; a click puts it on or takes it off.
 function CustomFieldsPopup(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, CardId, BoardTitle: string): string;
@@ -2043,7 +2064,7 @@ begin
     ' AND v.customFieldId=f.id),f.showOnCard,f.automaticallyOnCard,f.alwaysOnCard,f.showLabelOnMiniCard,f.adminOnly,f.readOnly' +
     ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''story'')' +
     ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''task''),' +
-    FieldCardKindExpression('f.id', QuotedStr(CardId)) + ',f.type,f.showSumAtTopOfList' +
+    FieldCardKindExpression('f.id', QuotedStr(CardId)) + ',f.type,f.showSumAtTopOfList,COALESCE(f.currencyCode,'''')' +
     ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' ORDER BY f.name,f.id;');
   Edits := '';
@@ -2081,6 +2102,7 @@ begin
         HtmlAttr(Words.Text('editCustomFieldPopup-title', 'Edit Field')) + '"><form class="js-edit-custom-field" data-field-id="' +
         HtmlAttr(R[i][0]) + '"><label>' + E(Words.Text('name', 'Name')) +
         '<input type="text" name="name" required maxlength="200" value="' + HtmlAttr(R[i][1]) + '"></label>' +
+        IfThen(R[i][12] = 'currency', FieldCurrencySelect(Words, R[i][14]), '') +
         FieldFlag('showOnCard', 'show-field-on-card', 'Show this field on card', R[i][3]) +
         FieldFlag('automaticallyOnCard', 'automatically-field-on-card', 'Add field to new cards', R[i][4]) +
         FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
@@ -8721,7 +8743,7 @@ begin
 end;
 
 function CardSettingsMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
-var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field, KindsSql, Kind: string; Fields: TStringArray; i, KindIndex: Integer; V, KindItem: TJSONData;
+var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field, KindsSql, Kind, TypeGuard: string; Fields: TStringArray; i, KindIndex: Integer; V, KindItem: TJSONData;
   R: TWLRows; Refused: Boolean;
   ScrumArgs: TJSONArray; BoardFlags, ScrumChanges, ScrumFlags: TJSONObject;
 begin
@@ -8964,11 +8986,19 @@ begin
     SetPart := TJSONObject(Modifier.Find('$set'));
     Cols := '';
     KindsSql := '';
+    TypeGuard := '';
     for i := 0 to SetPart.Count - 1 do
     begin
       Path := SetPart.Names[i]; V := SetPart.Items[i];
       if (Path = 'name') and (V.JSONType = jtString) and (Trim(V.AsString) <> '') and (Length(V.AsString) <= 200) then
         Cols := Cols + ',name=' + QuotedStr(V.AsString)
+      else if Path = 'settings.currencyCode' then
+      begin
+        TypeGuard := ' AND EXISTS(SELECT 1 FROM custom_fields WHERE id=' + QuotedStr(Id) + ' AND type=''currency'')';
+        if (V.JSONType <> jtString) or not MatchStr(V.AsString, FieldCurrencyCodes) or
+          (Length(T.Db.Query('SELECT 1 WHERE 1' + TypeGuard + ';')) <> 1) then Exit;
+        Cols := Cols + ',currencyCode=' + QuotedStr(V.AsString);
+      end
       else if (Path = 'cardKinds') and (V is TJSONArray) and (V.Count <= 2) then
       begin
         KindsSql := 'DELETE FROM custom_field_card_kinds WHERE customFieldId=' + QuotedStr(Id) + '; ';
@@ -9003,7 +9033,7 @@ begin
     if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM custom_field_boards WHERE customFieldId=' +
       QuotedStr(Id) + ') AND NOT EXISTS(SELECT 1 FROM custom_field_boards b WHERE b.customFieldId=' + QuotedStr(Id) +
       ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.boardId AND m.userId=' + QuotedStr(UserId) +
-      ' AND m.isActive=1 AND m.isAdmin=1)) THEN 1 ELSE json(''Custom field permission changed'') END; ' +
+      ' AND m.isActive=1 AND m.isAdmin=1))' + TypeGuard + ' THEN 1 ELSE json(''Custom field permission changed'') END; ' +
       'UPDATE custom_fields SET modifiedAt=' + QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',
       LocalTimeToUniversal(Now))) + Cols + ' WHERE id=' + QuotedStr(Id) + '; ' + KindsSql + Sql + 'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;'); Error := 'Could not save'; Exit(500); end;

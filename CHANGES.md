@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Change a currency field's code from the card picker. Saved amounts and
+  other field settings are preserved.
 - Include date custom fields in list-header ranges from the card picker.
   The badge shows the earliest and latest eligible dates and counts the
   open cards with a valid date in the tooltip.
