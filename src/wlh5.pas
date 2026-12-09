@@ -6294,6 +6294,35 @@ begin
   Result:=Result+'</div></div>';
 end;
 
+function PomodoroSection(Db:TWLDb;Words:TWLTranslator;const BoardId,CardId:string;Writable:Boolean):string;
+var State:TViewPomodoro; Base:string;
+begin
+  Result:='';
+  if not BoardAllows(Db,BoardId,'allowsPomodoro') or not ReadViewPomodoro(Db,BoardId,CardId,State) then Exit;
+  if (State.Phase='') and not Writable then Exit;
+  Base:='/b/'+HTTPEncode(BoardId)+'/cards/'+HTTPEncode(CardId)+'/pomodoro/';
+  Result:='<div class="card-details-item card-details-item-pomodoro"><h3 class="card-details-item-title">'+
+    E(Words.Text('pomodoro','Pomodoro'))+'</h3><div class="card-pomodoro">';
+  if State.Phase<>'' then
+  begin
+    Result:=Result+'<div class="pomodoro-status"><span class="pomodoro-phase">'+
+      E(IfThen(State.Phase='work',Words.Text('pomodoro-work','Work'),Words.Text('pomodoro-break','Break')))+'</span>'+
+      '<span class="pomodoro-remaining" data-pomodoro-end="'+HtmlAttr(DateToISO8601(State.Deadline,True))+
+      '" data-started="'+HtmlAttr(DateToISO8601(State.StartAt,True))+'" data-phase="'+HtmlAttr(State.Phase)+
+      '" data-advance="'+HtmlAttr(IfThen(Writable,Base+'advance',''))+'">00:00</span><span class="pomodoro-count">'+
+      E(StringReplace(Words.Text('pomodoro-completed','%s completed'),'%s',IntToStr(State.Count),[rfReplaceAll]))+'</span></div>';
+    if Writable then
+      Result:=Result+'<form method="post" action="'+HtmlAttr(Base+'stop')+'" up-submit up-target=".board-wrapper">'+
+        '<button class="negate js-stop-pomodoro" type="submit">'+E(Words.Text('stop','Stop'))+'</button></form>';
+  end
+  else
+    Result:=Result+'<form method="post" action="'+HtmlAttr(Base+'start')+'" up-submit up-target=".board-wrapper">'+
+      '<input class="js-pomodoro-work-minutes" type="number" name="minutes" min="1" max="1440" value="'+IntToStr(State.Minutes)+
+      '" required aria-label="'+HtmlAttr(Words.Text('pomodoro-work','Work')+' ('+Words.Text('minutes','minutes')+')')+'">'+
+      '<button class="primary js-start-pomodoro" type="submit">'+E(Words.Text('pomodoro-start','Start Pomodoro'))+'</button></form>';
+  Result:=Result+'</div></div>';
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 type TListFieldSummary = record
@@ -6967,7 +6996,8 @@ begin
       PutSection(Sections, 'members', MembersSection(Db, Words, CardId, Writable));
     PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
     PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor));
-    PutSection(Sections, 'time', FlowtimeSection(Db, Words, BoardId, CardId, Writable));
+    PutSection(Sections, 'time', FlowtimeSection(Db, Words, BoardId, CardId, Writable) +
+      PomodoroSection(Db, Words, BoardId, CardId, Writable));
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));
     PutSection(Sections, 'vote', VoteSection(Db, Words, S.UserId, BoardId, CardId));
     PutSection(Sections, 'poker', PokerSection(Db, Words, S.UserId, BoardId, CardId));
@@ -13994,6 +14024,7 @@ begin
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
   else if (n = 5) and (P[4] = 'kind') then Action := 'set-card-kind'
   else if (n = 6) and (P[4] = 'flowtime') then Action := 'set-flowtime'
+  else if (n = 6) and (P[4] = 'pomodoro') then Action := 'set-pomodoro'
   else if (n = 5) and (P[4] = 'subtasks') then Action := 'add-subtask'
   else if (n = 5) and (P[4] = 'checklists') then Action := 'add-checklist'
   else if (n = 7) and (P[4] = 'comments') and (P[6] = 'edit') then Action := 'edit-comment'
@@ -14060,6 +14091,18 @@ begin
       Request.ContentFields.Values['inheritLabels'] = 'on', Error)
   else if Action = 'rename-card' then
     Code := RenameViewCard(T, S.UserId, BoardId, CardId, Title, Error)
+  else if Action = 'set-pomodoro' then
+  begin
+    Code := SetViewPomodoro(T, S.UserId, BoardId, CardId, P[5], Request.ContentFields.Values['minutes'],
+      Request.ContentFields.Values['started'], Request.ContentFields.Values['phase'], Error);
+    if Code in [200, 204] then AnnounceToAll;
+    if Code = 204 then
+    begin
+      Response.Code := 204;
+      SendResponse(Response);
+      Exit;
+    end;
+  end
   else if Action = 'set-flowtime' then
   begin
     Code := SetViewFlowtime(T, S.UserId, BoardId, CardId, P[5], Error);

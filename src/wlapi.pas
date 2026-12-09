@@ -230,6 +230,14 @@ function CreateViewCard(const T:TWLTenant;const UserId,BoardId,ListId,Swimlane,T
 // PUT /api/boards/:boardId/lists/:listId/cards/:cardId checks a title: board
 // write access, the card on that board, a title that is text. Returns the
 // HTTP status (200 when renamed) and sends nothing.
+type TViewPomodoro = record
+  RawStart, RawPhase, Phase, SpentTime: string;
+  StartAt, Deadline: TDateTime;
+  Count, Minutes: Integer;
+end;
+function ReadViewPomodoro(Db:TWLDb;const BoardId,CardId:string;out State:TViewPomodoro):Boolean;
+function SetViewPomodoro(const T:TWLTenant;const UserId,BoardId,CardId,Action,Minutes,Token,Phase:string;
+  out Error:string):Integer;
 function FlowtimeDate(const Raw:string;out Stamp:TDateTime):Boolean;
 function SetViewFlowtime(const T:TWLTenant;const UserId,BoardId,CardId,Action:string;out Error:string):Integer;
 function SetViewCardKind(const T:TWLTenant;const UserId,BoardId,CardId,Kind:string;out Error:string):Integer;
@@ -18226,6 +18234,104 @@ begin
         try RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'dates','edited',BeforeTime,AfterTime); except end;
     finally BeforeTime.Free;AfterTime.Free;end;
   end;
+  Result:=200;
+end;
+
+function PomodoroCardScope(const BoardId,CardId:string):string;
+begin
+  Result:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
+    ' AND COALESCE(type,''cardType-card'')=''cardType-card''';
+end;
+
+function ReadViewPomodoro(Db:TWLDb;const BoardId,CardId:string;out State:TViewPomodoro):Boolean;
+var Rows:TWLRows; Duration:Integer;
+begin
+  State:=Default(TViewPomodoro);
+  Rows:=Db.Query('SELECT COALESCE(json_extract(extra_json,''$.pomodoroStartAt''),''''),'+
+    'COALESCE(json_extract(extra_json,''$.pomodoroPhase''),''''),COALESCE(json_extract(extra_json,''$.pomodoroCount''),0),'+
+    'COALESCE(json_extract(extra_json,''$.pomodoroWorkMinutes''),25),COALESCE(CAST(spentTime AS TEXT),'''')'+
+    ' FROM cards WHERE '+PomodoroCardScope(BoardId,CardId)+' AND json_valid(extra_json);');
+  Result:=Length(Rows)=1;
+  if not Result then Exit;
+  State.RawStart:=Rows[0][0];State.RawPhase:=Rows[0][1];State.SpentTime:=Rows[0][4];
+  State.Count:=Max(0,StrToIntDef(Rows[0][2],0));
+  State.Minutes:=StrToIntDef(Rows[0][3],25);
+  if (State.Minutes<1) or (State.Minutes>1440) then State.Minutes:=25;
+  if ((State.RawPhase<>'work') and (State.RawPhase<>'break')) or not FlowtimeDate(State.RawStart,State.StartAt) then Exit;
+  State.Phase:=State.RawPhase;Duration:=State.Minutes;
+  if State.Phase='break' then
+    if (State.Count>0) and (State.Count mod 4=0) then Duration:=15 else Duration:=5;
+  State.Deadline:=IncMinute(State.StartAt,Duration);
+end;
+
+function SetViewPomodoro(const T:TWLTenant;const UserId,BoardId,CardId,Action,Minutes,Token,Phase:string;
+  out Error:string):Integer;
+var State:TViewPomodoro; Policy:TFieldPolicy; Scope,Permission,Guard,Assignments,NowIsoText,HoursText:string;
+  NowAt:TDateTime; Duration:Integer; Elapsed,Hours:Double; Fmt:TFormatSettings; BeforeTime,AfterTime:TJSONObject;
+begin
+  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  if Result<>200 then Exit;
+  if not BoardAllows(T.Db,BoardId,'allowsPomodoro') or not ReadViewPomodoro(T.Db,BoardId,CardId,State) then
+  begin Error:='Pomodoro is unavailable';Exit(403);end;
+  NowAt:=LocalTimeToUniversal(Now);NowIsoText:=QuotedStr(DateToISO8601(NowAt,True));
+  Elapsed:=0;
+  if Action='start' then
+  begin
+    if State.Phase<>'' then Exit(200);
+    Duration:=StrToIntDef(Minutes,0);
+    if (Duration<1) or (Duration>1440) then begin Error:='Invalid Pomodoro duration';Exit(400);end;
+    Assignments:='extra_json=json_set(extra_json,''$.pomodoroStartAt'','+NowIsoText+
+      ',''$.pomodoroPhase'',''work'',''$.pomodoroWorkMinutes'','+IntToStr(Duration)+
+      ',''$.pomodoroUserId'','+QuotedStr(UserId)+')';
+  end
+  else if Action='advance' then
+  begin
+    if (State.Phase='') or (Token<>DateToISO8601(State.StartAt,True)) or (Phase<>State.Phase) then Exit(204);
+    if NowAt<State.Deadline then begin Error:='Pomodoro interval is still active';Exit(409);end;
+    if State.Phase='work' then
+    begin
+      Elapsed:=State.Minutes/60;
+      Assignments:='extra_json=json_set(extra_json,''$.pomodoroStartAt'','+NowIsoText+
+        ',''$.pomodoroPhase'',''break'',''$.pomodoroCount'','+IntToStr(Int64(State.Count)+1)+')';
+    end
+    else Assignments:='extra_json=json_remove(extra_json,''$.pomodoroStartAt'',''$.pomodoroPhase'')';
+  end
+  else if Action='stop' then
+  begin
+    if State.Phase='' then Exit(200);
+    if State.Phase='work' then Elapsed:=Min(State.Minutes/60,Max(0,(NowAt-State.StartAt)*24));
+    Assignments:='extra_json=json_remove(extra_json,''$.pomodoroStartAt'',''$.pomodoroPhase'',''$.pomodoroCount'','+
+      '''$.pomodoroUserId'',''$.pomodoroWorkMinutes'')';
+  end
+  else begin Error:='Unknown Pomodoro action';Exit(404);end;
+  Scope:=PomodoroCardScope(BoardId,CardId)+' AND json_valid(extra_json)'+
+    ' AND COALESCE(CAST(json_extract(extra_json,''$.pomodoroStartAt'') AS TEXT),'''')='+QuotedStr(State.RawStart)+
+    ' AND COALESCE(json_extract(extra_json,''$.pomodoroPhase''),'''')='+QuotedStr(State.RawPhase);
+  if Elapsed>0 then
+  begin
+    Fmt:=DefaultFormatSettings;Fmt.DecimalSeparator:='.';Fmt.ThousandSeparator:=#0;
+    if not TryStrToFloat(State.SpentTime,Hours,Fmt) or IsNan(Hours) or IsInfinite(Hours) or (Hours<0) then Hours:=0;
+    HoursText:=FloatToStrF(Hours+Elapsed,ffGeneral,17,0,Fmt);
+    Scope:=Scope+' AND COALESCE(CAST(spentTime AS TEXT),'''')='+QuotedStr(State.SpentTime);
+    Assignments:=Assignments+',spentTime='+HoursText;
+  end;
+  Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,CardId);
+  try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
+  Guard:='SELECT CASE WHEN ('+Permission+') AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ') AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
+    ' AND COALESCE(json_extract(settings_json,''$.allowsPomodoro''),1)=1) THEN 1 ELSE json(''Pomodoro changed'') END; ';
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+'UPDATE cards SET '+Assignments+' WHERE '+Scope+'; COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not save Pomodoro session';Exit(409);end;
+  if Elapsed>0 then
+  begin
+    BeforeTime:=CardHistoryDateValue('spentTime',State.SpentTime);
+    AfterTime:=CardHistoryDateValue('spentTime',HoursText);
+    try
+      if BeforeTime.AsJSON<>AfterTime.AsJSON then
+        try RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'dates','edited',BeforeTime,AfterTime); except end;
+    finally BeforeTime.Free;AfterTime.Free;end;
+  end;
+  if Action='advance' then Exit(204);
   Result:=200;
 end;
 

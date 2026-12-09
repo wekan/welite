@@ -2383,5 +2383,8 @@
   "pomodoro-completed": "%s పూర్తయింది",
   "flow-start": "ప్రవాహం ప్రారంభించండి",
   "flow-stop": "ప్రవాహం ఆపండి",
-  "flow-add-interruption": "అంతరాయం జోడించండి"
+  "flow-add-interruption": "అంతరాయం జోడించండి",
+  "pomodoro-start": "పొమడోరో ప్రారంభించండి",
+  "pomodoro-work": "పని",
+  "pomodoro-break": "విరామం"
 }

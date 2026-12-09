@@ -2396,5 +2396,8 @@
   "pomodoro-completed": "%s بشپړ شو",
   "flow-start": "بهیر پیل کړئ",
   "flow-stop": "بهیر ودروئ",
-  "flow-add-interruption": "ځنډونه ورزیات کړئ"
+  "flow-add-interruption": "ځنډونه ورزیات کړئ",
+  "pomodoro-start": "پوموډورو پیل کړئ",
+  "pomodoro-work": "کار",
+  "pomodoro-break": "تفریح"
 }

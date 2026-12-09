@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Run Pomodoro work and break countdowns from the card's Time section.
+  Every fourth completed work interval starts a longer break. Completed
+  and interrupted work adds to spent time and History.
 - Start, interrupt, and stop Flowtime from the card's Time section.
   Stopping adds elapsed hours to spent time once and records the change
   in History.

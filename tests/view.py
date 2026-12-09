@@ -1632,6 +1632,54 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsFlowtime': False}}])[0] == 200
         assert request('POST', flow_path + 'start', {}, cookie=owner)[0] == 403
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsFlowtime': True}}])[0] == 200
+        pomodoro_path = card_path + '/pomodoro/'
+        assert request('POST', pomodoro_path + 'start', {'minutes': '10'}, cookie=commenter)[0] == 403
+        assert request('POST', pomodoro_path + 'start', {'minutes': '0'}, cookie=owner)[0] == 400
+        assert request('POST', pomodoro_path + 'start', {'minutes': '10'}, cookie=owner)[0] == 200
+
+        def pomodoro_form():
+            timer = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+            end, started, phase = (part.decode() for part in re.search(
+                rb'data-pomodoro-end="([^"]+)" data-started="([^"]+)" data-phase="([^"]+)"', timer).groups())
+            return end, dict(started=started, phase=phase)
+
+        def set_timer_start(delta, count=None):
+            for db_path in data.glob('**/files/db/wekan.db'):
+                with sqlite3.connect(db_path) as con:
+                    if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                        continue
+                    if count is not None:
+                        con.execute("UPDATE cards SET spentTime=2,extra_json=json_set(extra_json,'$.pomodoroCount',?) WHERE id=?",
+                                    (count, card_id))
+                    con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.pomodoroStartAt',"
+                                "strftime('%Y-%m-%dT%H:%M:%SZ','now',?)) WHERE id=?", (delta, card_id))
+
+        _, work = pomodoro_form()
+        assert request('POST', pomodoro_path + 'advance', work, cookie=owner)[0] == 409
+        set_timer_start('-11 minutes', 3)
+        _, work = pomodoro_form()
+        for _ in range(2):
+            assert request('POST', pomodoro_path + 'advance', work, cookie=owner)[0] == 204
+        deadline, rest = pomodoro_form()
+        from datetime import datetime
+        assert rest['phase'] == 'break'
+        assert (datetime.fromisoformat(deadline.replace('Z', '+00:00')) -
+                datetime.fromisoformat(rest['started'].replace('Z', '+00:00'))).total_seconds() == 900
+        assert b'4 completed' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        set_timer_start('-16 minutes')
+        _, rest = pomodoro_form()
+        assert request('POST', pomodoro_path + 'advance', rest, cookie=owner)[0] == 204
+        assert request('POST', pomodoro_path + 'start', {'minutes': '10'}, cookie=owner)[0] == 200
+        set_timer_start('-3 minutes')
+        assert request('POST', pomodoro_path + 'stop', {}, cookie=owner)[0] == 200
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                    continue
+                hours, started = con.execute("SELECT spentTime,json_extract(extra_json,'$.pomodoroStartAt') FROM cards WHERE id=?",
+                                             (card_id,)).fetchone()
+                assert abs(hours - (2 + 13/60)) < 0.002 and started is None
+                assert con.execute(spent_rows, (card_id,)).fetchone() == (previous_spent_rows + 3,)
         for term in ('123.45', '+123,450'):
             assert [match['id'] for match in search_cards(term)[1]] == [card_id]
         assert search_cards('123')[1] == []

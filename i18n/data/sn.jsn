@@ -2396,5 +2396,8 @@
   "pomodoro-completed": "%s zvapera",
   "flow-start": "Tanga Kuyerera",
   "flow-stop": "Mira Kuyerera",
-  "flow-add-interruption": "Wedzera Kukanganisa"
+  "flow-add-interruption": "Wedzera Kukanganisa",
+  "pomodoro-start": "Tanga Pomodoro",
+  "pomodoro-work": "Basa",
+  "pomodoro-break": "Zororo"
 }

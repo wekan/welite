@@ -2396,5 +2396,8 @@
   "pomodoro-completed": "%s klear",
   "flow-start": "Streamje starte",
   "flow-stop": "Streamje stopje",
-  "flow-add-interruption": "Underbrekking tafoegje"
+  "flow-add-interruption": "Underbrekking tafoegje",
+  "pomodoro-start": "Begjin Pomodoro",
+  "pomodoro-work": "Wurk",
+  "pomodoro-break": "Skoft"
 }
