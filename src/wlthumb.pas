@@ -4,6 +4,7 @@ interface
 
 uses HTTPDefs, Classes, Types;
 
+function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
 function RenderAttachmentThumbnail(Output: TStream; const Path, MimeType: string;
   PreferWebP: Boolean; out Size: TPoint; out OutputType: string): Boolean;
@@ -836,13 +837,41 @@ begin
   Result := (MimeType = 'image/x-icon') or (MimeType = 'image/vnd.microsoft.icon');
 end;
 
+function HasFarbfeldHeader(Input: TStream): Boolean;
+const Signature: array[0..7] of Char = ('f','a','r','b','f','e','l','d');
+var Header: array[0..7] of Char;
+begin
+  Result := (Input.Read(Header, SizeOf(Header)) = SizeOf(Header)) and
+    CompareMem(@Header[0], @Signature[0], SizeOf(Signature));
+end;
+
+function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
+var MediaType, Ext: string; Position: Int64;
+begin
+  Result := MimeType;
+  MediaType := ThumbnailMediaType(MimeType);
+  if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
+  Ext := LowerCase(ExtractFileExt(FileName));
+  if (Ext <> '.ff') and (Ext <> '.farbfeld') then Exit;
+  Position := Input.Position;
+  try
+    Input.Position := 0;
+    if HasFarbfeldHeader(Input) then Result := 'image/farbfeld';
+  finally Input.Position := Position; end;
+end;
+
+function IsFarbfeld(const MimeType: string): Boolean;
+begin
+  Result := (MimeType = 'image/farbfeld') or (MimeType = 'image/x-farbfeld');
+end;
+
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
 var MediaType: string;
 begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
+    IsFarbfeld(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -851,6 +880,41 @@ var B: array[0..3] of Byte;
 begin
   Stream.ReadBuffer(B, SizeOf(B));
   Result := (Cardinal(B[0]) shl 24) or (Cardinal(B[1]) shl 16) or (Cardinal(B[2]) shl 8) or B[3];
+end;
+
+function ReadFarbfeld(Stream: TStream; out Size: TPoint; out Source: TFPMemoryImage): Boolean;
+var W, H: Cardinal; X, Y, Offset: Integer;
+  Row: TBytes; Color: TFPColor;
+
+  function Sample(Index: Integer): Word;
+  begin
+    Result := Word(Row[Index]) shl 8 or Row[Index + 1];
+  end;
+
+begin
+  Result := False;
+  if (Stream.Size < 16) or not HasFarbfeldHeader(Stream) then Exit;
+  W := ReadBE32(Stream);
+  H := ReadBE32(Stream);
+  if (W > MaxPixels) or (H > MaxPixels) then Exit;
+  Size := Point(W, H);
+  if not ValidSize(Size) or (Stream.Size - Stream.Position <> Int64(W) * H * 8) then Exit;
+  Source := TFPMemoryImage.Create(Size.X, Size.Y);
+  SetLength(Row, Size.X * 8);
+  for Y := 0 to Size.Y - 1 do
+  begin
+    Stream.ReadBuffer(Row[0], Length(Row));
+    for X := 0 to Size.X - 1 do
+    begin
+      Offset := X * 8;
+      Color.Red := Sample(Offset);
+      Color.Green := Sample(Offset + 2);
+      Color.Blue := Sample(Offset + 4);
+      Color.Alpha := Sample(Offset + 6);
+      Source.Colors[X, Y] := Color;
+    end;
+  end;
+  Result := True;
 end;
 
 // Check full-width dimensions and chunk sizes before the PNG reader allocates.
@@ -1324,6 +1388,10 @@ begin
       else if IsIcon(MediaType) then
       begin
         if not ReadIcon(Input, Size, Source, Pixels) then Exit;
+      end
+      else if IsFarbfeld(MediaType) then
+      begin
+        if not ReadFarbfeld(Input, Size, Source) then Exit;
       end
       else if IsWBMP(MediaType) then
       begin

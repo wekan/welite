@@ -1700,6 +1700,38 @@ def http_checks(server, tmp, backend):
                 assert request('GET', gif_url, cookie=owner)[2] == payload
                 assert request('POST', '%s/attachments/%s/delete' % (card_path, gif_id.decode()), {}, cookie=owner)[0] == 200
             print('PASS: GIF first-frame thumbnails and workbook previews (%s SQLite)' % backend)
+        farbfeld = struct.pack('>8sII4H', b'farbfeld', 1, 1, 65535, 0, 0, 0x8080)
+        for mime, payload, expected in (
+            ('image/farbfeld', farbfeld, 200),
+            ('image/x-farbfeld', farbfeld, 200),
+            ('application/octet-stream', farbfeld, 200),
+            ('image/farbfeld', farbfeld[:-1], 302),
+            ('image/farbfeld', farbfeld + b'extra', 302),
+            ('image/farbfeld', farbfeld[:8] + struct.pack('>I', 0xffffffff) + farbfeld[12:], 302),
+        ):
+            status, _, page, _ = upload('sample.ff', mime, payload, owner)
+            assert status == 200
+            ff_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            ff_url = '/cdn/storage/attachments/' + ff_id.decode()
+            status, _, _, _ = request('GET', ff_url + '/thumbnail', cookie=owner)
+            assert status == expected, (status, expected)
+            images = new_workbook_previews()
+            assert len(images) == int(expected == 200)
+            for png in images:
+                assert struct.unpack('>II', png[16:24]) == (1, 1)
+                depth, kind = png[24:26]
+                assert depth in (8, 16) and kind == 6
+                chunks, offset = [], 8
+                while offset < len(png):
+                    length, chunk_kind = struct.unpack_from('>I4s', png, offset)
+                    if chunk_kind == b'IDAT':
+                        chunks.append(png[offset + 8:offset + 8 + length])
+                    offset += 12 + length
+                assert zlib.decompress(b''.join(chunks))[1:] == (
+                    struct.pack('>4H', 65535, 0, 0, 0x8080) if depth == 16 else bytes((255, 0, 0, 128)))
+            assert request('GET', ff_url, cookie=owner)[2] == payload
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, ff_id.decode()), {}, cookie=owner)[0] == 200
+        print('PASS: farbfeld thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200

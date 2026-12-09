@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Preview farbfeld attachments with transparency in the gallery and in
+  Excel exports. Recognize ordinary .ff uploads with a generic media type
+  and retain the original download.
 - Undo and redo card dependency additions, edits and removals. Replay
   preserves later edits when the current edge list differs from the saved
   snapshot. Verified on linked and CLI SQLite.
