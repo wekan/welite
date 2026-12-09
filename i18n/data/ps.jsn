@@ -2391,5 +2391,7 @@
   "card-kind-none": "عادي کارت",
   "sum-of-number-fields": "د لیست په سر کې ښودل شوي شمېریز دودیز ساحو مجموعه",
   "date-range-of-fields": "د لیست په سر کې ښودلو لپاره نښه شوي د نیټې ډول ځانګړي ساحو نیټه ساحه",
-  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} يا %{swimlane.title} وکاروئ. د URL پاراميټر لپاره متغير ته |urlencode ورزیات کړئ، لکه %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} يا %{swimlane.title} وکاروئ. د URL پاراميټر لپاره متغير ته |urlencode ورزیات کړئ، لکه %{value|urlencode}.",
+  "flow-interruptions": "%s ځنډونه",
+  "pomodoro-completed": "%s بشپړ شو"
 }

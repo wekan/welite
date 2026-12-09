@@ -2391,5 +2391,7 @@
   "card-kind-none": "Tarxeta normal",
   "sum-of-number-fields": "Suma de los campos numbéricos personalizaos amosaos enriba la llista",
   "date-range-of-fields": "Rangu de feches de los campos personalizaos de tipu fecha marcaos pa amosase enriba de la llista",
-  "custom-field-stringtemplate-context-hint": "Usa %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Amiesta |urlencode a una variable pa un parámetru URL, por exemplu %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Usa %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Amiesta |urlencode a una variable pa un parámetru URL, por exemplu %{value|urlencode}.",
+  "flow-interruptions": "%s interrupciones",
+  "pomodoro-completed": "%s completaos"
 }

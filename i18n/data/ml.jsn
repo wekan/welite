@@ -2391,5 +2391,7 @@
   "card-kind-none": "സാധാരണ കാർഡ്",
   "sum-of-number-fields": "ലിസ്റ്റിന്റെ മുകളിൽ കാണിക്കുന്ന സംഖ്യാ ഇഷ്ടാനുസൃത ഫീൽഡുകളുടെ ആകെത്തുക",
   "date-range-of-fields": "പട്ടികയുടെ മുകളിൽ കാണിക്കാൻ അടയാളപ്പെടുത്തിയ തീയതി തരത്തിലുള്ള ഇഷ്‌ടാനുസൃത ഫീൽഡുകളുടെ തീയതി പരിധി",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} അല്ലെങ്കിൽ %{swimlane.title} ഉപയോഗിക്കുക. URL പാരാമീറ്ററിനായി വേരിയബിളിൽ |urlencode ചേർക്കുക, ഉദാഹരണത്തിന് %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} അല്ലെങ്കിൽ %{swimlane.title} ഉപയോഗിക്കുക. URL പാരാമീറ്ററിനായി വേരിയബിളിൽ |urlencode ചേർക്കുക, ഉദാഹരണത്തിന് %{value|urlencode}.",
+  "flow-interruptions": "%s തടസ്സങ്ങൾ",
+  "pomodoro-completed": "%s പൂർത്തിയായി"
 }

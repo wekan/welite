@@ -2391,5 +2391,7 @@
   "card-kind-none": "Кадимки карточка",
   "sum-of-number-fields": "Тизменин үстүндө көрсөтүлгөн сандык атайын талаалардын суммасы",
   "date-range-of-fields": "Тизменин башында көрсөтүлүүчү дата ыңгайлаштырылган талааларынын дата аралыгы",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} же %{swimlane.title} колдонуңуз. URL параметри үчүн өзгөрмөгө |urlencode кошуңуз, мисалы %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} же %{swimlane.title} колдонуңуз. URL параметри үчүн өзгөрмөгө |urlencode кошуңуз, мисалы %{value|urlencode}.",
+  "flow-interruptions": "%s үзгүлтүк",
+  "pomodoro-completed": "%s аяктады"
 }

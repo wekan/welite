@@ -2391,5 +2391,7 @@
   "card-kind-none": "عام کارڈ",
   "sum-of-number-fields": "فہرست کے اوپر دکھانے کے لیے نشان زد عددی حسب ضرورت فیلڈز کا مجموعہ",
   "date-range-of-fields": "فہرست کے اوپر دکھانے کے لیے نشان زد تاریخ کی قسم کے حسب ضرورت فیلڈز کی تاریخ کی حد",
-  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} استعمال کریں۔ URL پیرامیٹر کے لیے متغیر میں |urlencode شامل کریں، مثلاً %{value|urlencode}۔"
+  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} استعمال کریں۔ URL پیرامیٹر کے لیے متغیر میں |urlencode شامل کریں، مثلاً %{value|urlencode}۔",
+  "flow-interruptions": "%s رکاوٹیں",
+  "pomodoro-completed": "%s مکمل"
 }

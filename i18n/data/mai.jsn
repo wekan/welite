@@ -2391,5 +2391,7 @@
   "card-kind-none": "साधारण कार्ड",
   "sum-of-number-fields": "सूची के ऊपर देखाओल गेल संख्यात्मक कस्टम क्षेत्रक जोड़",
   "date-range-of-fields": "सूचीक शीर्ष पर देखेबाक लेल चिह्नित तिथि कस्टम फील्डक तिथि सीमा",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} वा %{swimlane.title} उपयोग करू। URL पैरामीटरक लेल चरमे |urlencode जोड़ू, उदाहरणक लेल %{value|urlencode}।"
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} वा %{swimlane.title} उपयोग करू। URL पैरामीटरक लेल चरमे |urlencode जोड़ू, उदाहरणक लेल %{value|urlencode}।",
+  "flow-interruptions": "%s बाधा",
+  "pomodoro-completed": "%s पूर्ण"
 }

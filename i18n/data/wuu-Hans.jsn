@@ -2391,5 +2391,7 @@
   "card-kind-none": "普通卡片",
   "sum-of-number-fields": "标记成勒列表顶浪显示个数字自定义字段个总和",
   "date-range-of-fields": "标记成勒列表顶浪显示个日期自定义字段个日期范围",
-  "custom-field-stringtemplate-context-hint": "用 %{card.title}、%{board.title}、%{list.title} 或者 %{swimlane.title}。要拿变量当 URL 参数，就加上 |urlencode，比方讲 %{value|urlencode}。"
+  "custom-field-stringtemplate-context-hint": "用 %{card.title}、%{board.title}、%{list.title} 或者 %{swimlane.title}。要拿变量当 URL 参数，就加上 |urlencode，比方讲 %{value|urlencode}。",
+  "flow-interruptions": "%s 趟中断",
+  "pomodoro-completed": "已完成 %s 个"
 }

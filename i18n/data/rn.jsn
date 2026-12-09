@@ -2391,5 +2391,7 @@
   "card-kind-none": "Ikarata isanzwe",
   "sum-of-number-fields": "Igiteranyo c'ibipimo vy'imibare zihariye zerekanwa hejuru y'urutonde",
   "date-range-of-fields": "Igihe c'imirwi y'itariki yagenywe kugira ngo yerekanwe hejuru y'urutonde",
-  "custom-field-stringtemplate-context-hint": "Koresha %{card.title}, %{board.title}, %{list.title} canke %{swimlane.title}. Ongerako |urlencode ku kimenyetso gisubirira agaciro gahinduka kugira ngo gikoreshwe nk'iparametero ya URL, nk'akarorero %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Koresha %{card.title}, %{board.title}, %{list.title} canke %{swimlane.title}. Ongerako |urlencode ku kimenyetso gisubirira agaciro gahinduka kugira ngo gikoreshwe nk'iparametero ya URL, nk'akarorero %{value|urlencode}.",
+  "flow-interruptions": "%s ivyo gutangaza",
+  "pomodoro-completed": "%s vyarangiye"
 }

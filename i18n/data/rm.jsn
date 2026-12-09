@@ -2391,5 +2391,7 @@
   "card-kind-none": "Carta ordinaria",
   "sum-of-number-fields": "Summa dals champs numerics persunalisads mussads sura la glista",
   "date-range-of-fields": "Period da datums dals champs persunalisads da data marcads per mussar amunt en la glista",
-  "custom-field-stringtemplate-context-hint": "Utilisar %{card.title}, %{board.title}, %{list.title} u %{swimlane.title}. Agiuntar |urlencode ad ina variabla per in parameter URL, per exempel %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Utilisar %{card.title}, %{board.title}, %{list.title} u %{swimlane.title}. Agiuntar |urlencode ad ina variabla per in parameter URL, per exempel %{value|urlencode}.",
+  "flow-interruptions": "%s interrupziuns",
+  "pomodoro-completed": "%s cumplettà"
 }

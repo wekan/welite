@@ -2391,5 +2391,7 @@
   "card-kind-none": "Ekaadi eya bulijjo",
   "sum-of-number-fields": "Omugabi gw'ebifo by'ennamba ebyekozesebwa ebiraga waggulu w'olukalala",
   "date-range-of-fields": "Ebbanga ly'ennaku ku bifo eby'ennaku ebyalondebwa okulabika waggulu w'olukalala",
-  "custom-field-stringtemplate-context-hint": "Kozesa %{card.title}, %{board.title}, %{list.title} oba %{swimlane.title}. Yongera |urlencode ku kabonero akakiikirira omuwendo ogukyuka okukakozesa nga paramita ya URL, okugeza %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Kozesa %{card.title}, %{board.title}, %{list.title} oba %{swimlane.title}. Yongera |urlencode ku kabonero akakiikirira omuwendo ogukyuka okukakozesa nga paramita ya URL, okugeza %{value|urlencode}.",
+  "flow-interruptions": "%s okuziyizibwa",
+  "pomodoro-completed": "%s kimaze"
 }

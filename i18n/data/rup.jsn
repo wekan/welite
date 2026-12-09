@@ -2391,5 +2391,7 @@
   "card-kind-none": "Cartã di tuti dzãlili",
   "sum-of-number-fields": "Suma a cãmpurlor personalizati di numir sãmnati ta s-aspunã nsus tu listã",
   "date-range-of-fields": "Intervalu di dati a câmpurilor personalizati marcati ta s'aspunã pi capu a listãljei",
-  "custom-field-stringtemplate-context-hint": "Ufiliseashti %{card.title}, %{board.title}, %{list.title} i %{swimlane.title}. Adavgã |urlencode la un semnu trã unã valoari tsi s-ascãmbã trã un parametru URL, bunãoarã %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Ufiliseashti %{card.title}, %{board.title}, %{list.title} i %{swimlane.title}. Adavgã |urlencode la un semnu trã unã valoari tsi s-ascãmbã trã un parametru URL, bunãoarã %{value|urlencode}.",
+  "flow-interruptions": "%s ntreruptsii",
+  "pomodoro-completed": "%s bitisitsã"
 }

@@ -2391,5 +2391,7 @@
   "card-kind-none": "Obična kartica",
   "sum-of-number-fields": "Zbroj numeričkih prilagođenih polja prikazanih na vrhu popisa",
   "date-range-of-fields": "Raspon datuma prilagođenih polja tipa datum označenih za prikaz na vrhu popisa",
-  "custom-field-stringtemplate-context-hint": "Upotrijebite %{card.title}, %{board.title}, %{list.title} ili %{swimlane.title}. Za parametar URL-a varijabli dodajte |urlencode, primjerice %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Upotrijebite %{card.title}, %{board.title}, %{list.title} ili %{swimlane.title}. Za parametar URL-a varijabli dodajte |urlencode, primjerice %{value|urlencode}.",
+  "flow-interruptions": "%s prekida",
+  "pomodoro-completed": "%s dovršeno"
 }

@@ -3754,6 +3754,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
+    Flowtime, Pomodoro: Boolean;
     Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
@@ -3868,6 +3869,8 @@ begin
     Result.RequestedBy := Flag('allowsRequestedByOnMinicard', True);
     Result.AssignedBy := Flag('allowsAssignedByOnMinicard', True);
     Result.SpentTime := Flag('allowsSpentTimeOnMinicard', Flag('allowsSpentTime', True));
+    Result.Flowtime := Flag('allowsFlowtimeOnMinicard', False);
+    Result.Pomodoro := Flag('allowsPomodoroOnMinicard', False);
     Result.Location := Flag('allowsLocationOnMinicard', False);
     Result.LastActivity := Flag('allowsActivitiesOnMinicard', False);
     Result.DescriptionBadge := Flag('allowsDescriptionBadgeOnMinicard', True);
@@ -4289,7 +4292,7 @@ begin
 end;
 
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
-  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup, ListTitle, CardKind:string): string;
+  const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup, ListTitle, CardKind, FlowCount, PomodoroCount:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -4476,6 +4479,16 @@ begin
           HtmlAttr(Words.Text('time', 'Time')) + '"><i class="fa fa-clock-o"></i> ' + E(Line) + '</span></div>';
     end;
     Piece('spentTime');
+  if Shows.Flowtime and (FlowCount <> '') then
+    Result := Result + '<div class="badge minicard-flowtime" title="' + HtmlAttr(Words.Text('flowtime', 'Flowtime')) +
+      '"><span class="badge-icon"><i class="fa fa-bolt" aria-hidden="true"></i></span><span class="badge-text">' +
+      E(StringReplace(Words.Text('flow-interruptions', '%s interruptions'), '%s', FlowCount, [rfReplaceAll])) + '</span></div>';
+  Piece('flowtime');
+  if Shows.Pomodoro and (PomodoroCount <> '') then
+    Result := Result + '<div class="badge minicard-pomodoro" title="' + HtmlAttr(Words.Text('pomodoro', 'Pomodoro')) +
+      '"><span class="badge-icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span><span class="badge-text">' +
+      E(StringReplace(Words.Text('pomodoro-completed', '%s completed'), '%s', PomodoroCount, [rfReplaceAll])) + '</span></div>';
+  Piece('pomodoro');
     if Shows.Location then
     begin
       Places := LocationNames(R[0][4], R[0][3]);
@@ -6693,7 +6706,11 @@ begin
         'json_extract(c.extra_json,''$.assigners'') ELSE ''[]'' END,COALESCE(c.spentTime,''''),COALESCE(c.isOvertime,0),COALESCE(c.cardNumber,''''),json_array(c.userId),c.type,COALESCE(c.linkedId,''''),COALESCE(c.parentId,''''),COALESCE(c.showListOnMinicard,0),' +
         '(SELECT json_group_array(labelId) FROM card_labels WHERE cardId=c.id),' +
         '(SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id),' +
-        'COALESCE(CASE WHEN json_valid(c.extra_json) THEN json_extract(c.extra_json,''$.cardKind'') END,'''') ' +
+        'COALESCE(CASE WHEN json_valid(c.extra_json) THEN json_extract(c.extra_json,''$.cardKind'') END,''''),' +
+        'CASE WHEN json_valid(c.extra_json) THEN CASE WHEN json_extract(c.extra_json,''$.flowStartAt'') <> '''' ' +
+        'THEN CAST(COALESCE(json_extract(c.extra_json,''$.flowInterruptions''),0) AS INTEGER) END END,' +
+        'CASE WHEN json_valid(c.extra_json) THEN CASE WHEN json_extract(c.extra_json,''$.pomodoroStartAt'') <> '''' ' +
+        'AND json_extract(c.extra_json,''$.pomodoroPhase'') <> '''' THEN CAST(COALESCE(json_extract(c.extra_json,''$.pomodoroCount''),0) AS INTEGER) END END ' +
         'FROM cards c LEFT JOIN attachments ON attachments.id=c.coverId AND attachments.cardId=c.id AND attachments.boardId=c.boardId AND ' +
         LiveAttachmentSQL(Db) + ' WHERE c.boardId=' + QuotedStr(BoardId) +
         ' AND c.swimlaneId=' + QuotedStr(Lanes[i][0]) + ' AND c.listId=' + QuotedStr(Lists[j][0]) +
@@ -6773,7 +6790,7 @@ begin
             IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
           MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
-          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup,MiniListTitle,Cards[k][31]) +
+          [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup,MiniListTitle,Cards[k][31],Cards[k][32],Cards[k][33]) +
           IfThen((ParentPath <> '') and StartsStr('subtext-', Shows.ParentMode),
             '<div class="parent-subtext">' + E(ParentPath) + '</div>', '') + '</div></div>';
       end;

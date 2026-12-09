@@ -2391,5 +2391,7 @@
   "card-kind-none": "सादें कार्ड",
   "sum-of-number-fields": "यादिचे वयर दाखय्ता ती अंकीय स्वताकुशीक क्षेत्रांचें बेरीज",
   "date-range-of-fields": "वळेरेच्या वयर दाखोवपाक चिन्हांकित केल्ल्या तारीख सानुकूल क्षेत्रांची तारीख व्याप्ती",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} वा %{swimlane.title} वापरात. URL पॅरामीटराखातीर बदलपी मोलाच्या खुणेक |urlencode जोडात, देखीक %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} वा %{swimlane.title} वापरात. URL पॅरामीटराखातीर बदलपी मोलाच्या खुणेक |urlencode जोडात, देखीक %{value|urlencode}.",
+  "flow-interruptions": "%s व्यत्यय",
+  "pomodoro-completed": "%s पूर्ण"
 }

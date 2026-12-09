@@ -2391,5 +2391,7 @@
   "card-kind-none": "Սովորական քարտ",
   "sum-of-number-fields": "Ցուցակի վերևում ցուցադրվող թվային հատուկ դաշտերի գումարը",
   "date-range-of-fields": "Ցանկի վերևում ցուցադրելու համար նշված ամսաթվի տեսակի հատուկ դաշտերի ամսաթվերի միջակայքը",
-  "custom-field-stringtemplate-context-hint": "Օգտագործեք %{card.title}, %{board.title}, %{list.title} կամ %{swimlane.title}։ URL-ի պարամետրի համար փոփոխականին ավելացրեք |urlencode, օրինակ՝ %{value|urlencode}։"
+  "custom-field-stringtemplate-context-hint": "Օգտագործեք %{card.title}, %{board.title}, %{list.title} կամ %{swimlane.title}։ URL-ի պարամետրի համար փոփոխականին ավելացրեք |urlencode, օրինակ՝ %{value|urlencode}։",
+  "flow-interruptions": "%s ընդհատում",
+  "pomodoro-completed": "%s ավարտված"
 }

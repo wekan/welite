@@ -2391,5 +2391,7 @@
   "card-kind-none": "การ์ดทั่วไป",
   "sum-of-number-fields": "ผลรวมของฟิลด์แบบกำหนดเองที่เป็นตัวเลขซึ่งแสดงที่ด้านบนของรายการ",
   "date-range-of-fields": "ช่วงวันที่ของฟิลด์กำหนดเองประเภทวันที่ที่ทำเครื่องหมายให้แสดงที่ด้านบนของรายการ",
-  "custom-field-stringtemplate-context-hint": "ใช้ %{card.title}, %{board.title}, %{list.title} หรือ %{swimlane.title} เพิ่ม |urlencode ในตัวแปรสำหรับพารามิเตอร์ URL เช่น %{value|urlencode}"
+  "custom-field-stringtemplate-context-hint": "ใช้ %{card.title}, %{board.title}, %{list.title} หรือ %{swimlane.title} เพิ่ม |urlencode ในตัวแปรสำหรับพารามิเตอร์ URL เช่น %{value|urlencode}",
+  "flow-interruptions": "%s ครั้งของการขัดจังหวะ",
+  "pomodoro-completed": "เสร็จสิ้น %s ครั้ง"
 }

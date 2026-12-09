@@ -2391,5 +2391,7 @@
   "card-kind-none": "Ciarta normala",
   "sum-of-number-fields": "Suma di i ciamps numerics personalisá mustrá insom la lista",
   "date-range-of-fields": "Spazi de dates di ciamps persunalisei de data marcà per mustré dessura tla lista",
-  "custom-field-stringtemplate-context-hint": "Adurvé %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Ajonté |urlencode a na variabla per n paramëter URL, per ejëmpl %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Adurvé %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Ajonté |urlencode a na variabla per n paramëter URL, per ejëmpl %{value|urlencode}.",
+  "flow-interruptions": "%s interuzions",
+  "pomodoro-completed": "%s fenii"
 }

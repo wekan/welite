@@ -2391,5 +2391,7 @@
   "card-kind-none": "Oddiy karta",
   "sum-of-number-fields": "Roʻyxat tepasida koʻrsatiladigan raqamli maxsus maydonlar yigʻindisi",
   "date-range-of-fields": "Roʻyxat yuqori qismida koʻrsatish uchun belgilangan sana turidagi moslashtirilgan maydonlarning sana oraligʻi",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} yoki %{swimlane.title} dan foydalaning. URL parametri uchun oʻzgaruvchiga |urlencode qoʻshing, masalan %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} yoki %{swimlane.title} dan foydalaning. URL parametri uchun oʻzgaruvchiga |urlencode qoʻshing, masalan %{value|urlencode}.",
+  "flow-interruptions": "%s uzilish",
+  "pomodoro-completed": "%s tugallandi"
 }

@@ -2391,5 +2391,7 @@
   "card-kind-none": "Dábálaš goartta",
   "sum-of-number-fields": "Listtu bajás čájehuvvon logolaš heivehuvvon giettiid submi",
   "date-range-of-fields": "Beaivi gieddiid áigodat mii lea merkejuvvon čájehuvvot listtu bajimusas",
-  "custom-field-stringtemplate-context-hint": "Geavat %{card.title}, %{board.title}, %{list.title} dahje %{swimlane.title}. Lasit |urlencode rievdavaš árvvu mearkii URL-paramehtera várás, ovdamearkka dihtii %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Geavat %{card.title}, %{board.title}, %{list.title} dahje %{swimlane.title}. Lasit |urlencode rievdavaš árvvu mearkii URL-paramehtera várás, ovdamearkka dihtii %{value|urlencode}.",
+  "flow-interruptions": "%s gaskkaldusa",
+  "pomodoro-completed": "%s gárvánan"
 }

@@ -2391,5 +2391,7 @@
   "card-kind-none": "साधारण कार्ड",
   "sum-of-number-fields": "सूची के ऊपर देखावल जाए वाला संख्या कस्टम फील्ड सभ के जोड़",
   "date-range-of-fields": "सूची के ऊपर देखावे खातिर चिन्हित कस्टम डेट फील्ड के तारीख के रेंज",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} भा %{swimlane.title} इस्तेमाल करीं। URL पैरामीटर खातिर चर में |urlencode जोड़ीं, जइसे %{value|urlencode}।"
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} भा %{swimlane.title} इस्तेमाल करीं। URL पैरामीटर खातिर चर में |urlencode जोड़ीं, जइसे %{value|urlencode}।",
+  "flow-interruptions": "%s बाधा",
+  "pomodoro-completed": "%s पूरा"
 }

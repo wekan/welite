@@ -2391,5 +2391,7 @@
   "card-kind-none": "Sıradan kart",
   "sum-of-number-fields": "Listenin üst kısmında gösterilen sayısal özel alanların toplamı",
   "date-range-of-fields": "Listenin üstünde gösterilmek üzere işaretlenmiş tarih türündeki özel alanların tarih aralığı",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} veya %{swimlane.title} kullanın. URL parametresi için değişkene |urlencode ekleyin; örneğin %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} veya %{swimlane.title} kullanın. URL parametresi için değişkene |urlencode ekleyin; örneğin %{value|urlencode}.",
+  "flow-interruptions": "%s kesinti",
+  "pomodoro-completed": "%s tamamlandı"
 }

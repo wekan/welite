@@ -2391,5 +2391,7 @@
   "card-kind-none": "Gewöhnliche Karte",
   "sum-of-number-fields": "Summe der numerischen benutzerdefinierten Felder, die oben in der Liste angezeigt werden",
   "date-range-of-fields": "Datumsbereich der Datum-Benutzerdefinierten Felder, die oben in der Liste angezeigt werden sollen",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} oder %{swimlane.title} verwenden. Für einen URL-Parameter |urlencode an die Variable anhängen, zum Beispiel %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} oder %{swimlane.title} verwenden. Für einen URL-Parameter |urlencode an die Variable anhängen, zum Beispiel %{value|urlencode}.",
+  "flow-interruptions": "%s Unterbrechungen",
+  "pomodoro-completed": "%s abgeschlossen"
 }

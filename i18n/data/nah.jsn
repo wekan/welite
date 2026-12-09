@@ -2391,5 +2391,7 @@
   "card-kind-none": "Amatlapalli zan quemeh",
   "sum-of-number-fields": "Tlapowalli in tlapouhcayotl in cencuiliztli inic panic monextia in tlatecpanaliztli",
   "date-range-of-fields": "Tonalli inauac tlanahuatilli neneuhqui tonalli tlen motlalia ic monextiz ipan tlacpac listatl",
-  "custom-field-stringtemplate-context-hint": "Xictequiti %{card.title}, %{board.title}, %{list.title} anozo %{swimlane.title}. Xictlali |urlencode ipan machiyotl ipatca tlen huel mopatla, ic tictitlaniz ipan URL, iuhquin %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Xictequiti %{card.title}, %{board.title}, %{list.title} anozo %{swimlane.title}. Xictlali |urlencode ipan machiyotl ipatca tlen huel mopatla, ic tictitlaniz ipan URL, iuhquin %{value|urlencode}.",
+  "flow-interruptions": "%s cuepōnaliztli",
+  "pomodoro-completed": "%s tlamic"
 }

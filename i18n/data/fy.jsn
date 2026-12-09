@@ -2391,5 +2391,7 @@
   "card-kind-none": "Gewoane kaart",
   "sum-of-number-fields": "Som fan numerike oanpaste fjilden dy't boppe oan de list werjûn wurde",
   "date-range-of-fields": "Datumberik fan datum-oanpaste fjilden markearre om boppe oan de list te sjen",
-  "custom-field-stringtemplate-context-hint": "Brûk %{card.title}, %{board.title}, %{list.title} of %{swimlane.title}. Foegje |urlencode ta oan in fariabele foar in URL-parameter, bygelyks %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Brûk %{card.title}, %{board.title}, %{list.title} of %{swimlane.title}. Foegje |urlencode ta oan in fariabele foar in URL-parameter, bygelyks %{value|urlencode}.",
+  "flow-interruptions": "%s underbrekkingen",
+  "pomodoro-completed": "%s klear"
 }

@@ -2391,5 +2391,7 @@
   "card-kind-none": "ਆਮ ਕਾਰਡ",
   "sum-of-number-fields": "ਸੂਚੀ ਦੇ ਸਿਖਰ 'ਤੇ ਦਿਖਾਏ ਗਏ ਸੰਖਿਆਤਮਕ ਕਸਟਮ ਫੀਲਡਾਂ ਦਾ ਜੋੜ",
   "date-range-of-fields": "ਸੂਚੀ ਦੇ ਸਿਖਰ 'ਤੇ ਦਿਖਾਉਣ ਲਈ ਨਿਸ਼ਾਨਬੱਧ ਕੀਤੇ ਮਿਤੀ-ਕਿਸਮ ਦੇ ਕਸਟਮ ਖੇਤਰਾਂ ਦੀ ਮਿਤੀ ਸੀਮਾ",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} ਜਾਂ %{swimlane.title} ਵਰਤੋ। URL ਪੈਰਾਮੀਟਰ ਲਈ ਵੇਰੀਏਬਲ ਨਾਲ |urlencode ਜੋੜੋ, ਉਦਾਹਰਨ ਲਈ %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} ਜਾਂ %{swimlane.title} ਵਰਤੋ। URL ਪੈਰਾਮੀਟਰ ਲਈ ਵੇਰੀਏਬਲ ਨਾਲ |urlencode ਜੋੜੋ, ਉਦਾਹਰਨ ਲਈ %{value|urlencode}.",
+  "flow-interruptions": "%s ਰੁਕਾਵਟਾਂ",
+  "pomodoro-completed": "%s ਪੂਰੇ"
 }

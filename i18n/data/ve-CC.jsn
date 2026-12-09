@@ -2391,5 +2391,7 @@
   "card-kind-none": "Scheda normałe",
   "sum-of-number-fields": "Soma dei canpi personalizà numèrici segnà da mostrar in sima a la lista",
   "date-range-of-fields": "Intervalo de date dei canpi personalizà de data segnà da mostrar in sima a la lista",
-  "custom-field-stringtemplate-context-hint": "Dòpara %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Zonta |urlencode a na variàbiłe par un paràmetro de URL, par ezénpio %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Dòpara %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Zonta |urlencode a na variàbiłe par un paràmetro de URL, par ezénpio %{value|urlencode}.",
+  "flow-interruptions": "%s interusion",
+  "pomodoro-completed": "%s conpletà"
 }

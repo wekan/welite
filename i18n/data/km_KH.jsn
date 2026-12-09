@@ -2391,5 +2391,7 @@
   "card-kind-none": "កាតធម្មតា",
   "sum-of-number-fields": "ផលបូកនៃវាលចំនួនផ្ទាល់ខ្លួនដែលបង្ហាញនៅផ្នែកខាងលើបញ្ជី",
   "date-range-of-fields": "ចន្លោះកាលបរិច្ឆេទនៃវាលផ្ទាល់ខ្លួនប្រភេទកាលបរិច្ឆេទដែលបានសម្គាល់ដើម្បីបង្ហាញនៅផ្នែកខាងលើនៃបញ្ជី",
-  "custom-field-stringtemplate-context-hint": "ប្រើ %{card.title}, %{board.title}, %{list.title} ឬ %{swimlane.title}។ បន្ថែម |urlencode ទៅអថេរសម្រាប់ប៉ារ៉ាម៉ែត្រ URL ឧទាហរណ៍ %{value|urlencode}។"
+  "custom-field-stringtemplate-context-hint": "ប្រើ %{card.title}, %{board.title}, %{list.title} ឬ %{swimlane.title}។ បន្ថែម |urlencode ទៅអថេរសម្រាប់ប៉ារ៉ាម៉ែត្រ URL ឧទាហរណ៍ %{value|urlencode}។",
+  "flow-interruptions": "%s ការរំខាន",
+  "pomodoro-completed": "%s បានបញ្ចប់"
 }

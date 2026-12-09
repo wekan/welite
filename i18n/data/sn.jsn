@@ -2391,5 +2391,7 @@
   "card-kind-none": "Kadhi rakajairika",
   "sum-of-number-fields": "Wongororo yemipata yenhamba yakagadzirwa inoratidzwa pamusoro perondedzero",
   "date-range-of-fields": "Nguva yemazuva yeminda yakagadziridzwa yezuva yakanangwa kuti iratidzwe pamusoro pelisiti",
-  "custom-field-stringtemplate-context-hint": "Shandisa %{card.title}, %{board.title}, %{list.title} kana %{swimlane.title}. Wedzera |urlencode pachinotsiviwa nemashoko kuti chishandiswe separamita yeURL, semuenzaniso %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Shandisa %{card.title}, %{board.title}, %{list.title} kana %{swimlane.title}. Wedzera |urlencode pachinotsiviwa nemashoko kuti chishandiswe separamita yeURL, semuenzaniso %{value|urlencode}.",
+  "flow-interruptions": "%s kukanganisa",
+  "pomodoro-completed": "%s zvapera"
 }

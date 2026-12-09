@@ -2391,5 +2391,7 @@
   "card-kind-none": "Sapalla karta",
   "sum-of-number-fields": "Listap patan rikuchisqa yupay sapaq campokunapa tantasqan",
   "date-range-of-fields": "P'unchaykunapa kuska kikin-ruwasqa p'unchay fieluspa, listapa patanpi rikuchinankupaq churasqa",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} utaq %{swimlane.title} nisqata llamk'achiy. URL parametrupaq tikraqman |urlencode nisqata yapay, kay hinata %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} utaq %{swimlane.title} nisqata llamk'achiy. URL parametrupaq tikraqman |urlencode nisqata yapay, kay hinata %{value|urlencode}.",
+  "flow-interruptions": "%s hark’ay",
+  "pomodoro-completed": "%s tukusqa"
 }

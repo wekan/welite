@@ -2391,5 +2391,7 @@
   "card-kind-none": "Kaardii idilee",
   "sum-of-number-fields": "Waliigala qaamaawwan lakkoofsaa dhuunfaa gubbaa tarreeffamaa irratti agarsiifaman",
   "date-range-of-fields": "Yeroo dirree guyyaa dhuunfaa jalqabatti argamuuf mallatteeffame",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} yookaan %{swimlane.title} fayyadami. Paaraameetira URL'f jijjiiramaatti |urlencode dabali, fakkeenyaaf %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} yookaan %{swimlane.title} fayyadami. Paaraameetira URL'f jijjiiramaatti |urlencode dabali, fakkeenyaaf %{value|urlencode}.",
+  "flow-interruptions": "%s rakkoolee",
+  "pomodoro-completed": "%s xumurame"
 }

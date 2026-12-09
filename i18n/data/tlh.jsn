@@ -2391,5 +2391,7 @@
   "card-kind-none": "'echletHom motlh",
   "sum-of-number-fields": "mI' pInpu' beq nuvbogh telHa'lu'meH tetlhutlh porghmey'e' choHmoHlu'bogh",
   "date-range-of-fields": "poH cha'moHlu'pu'bogh De' machmey tetlh Dung",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} pagh %{swimlane.title} yIlo'. URL Dalo'taHvIS De' DangeHmeH choHlaHbogh De' 'oSbogh perDaq |urlencode yIchel; ghantoH 'oH %{value|urlencode}'e'."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} pagh %{swimlane.title} yIlo'. URL Dalo'taHvIS De' DangeHmeH choHlaHbogh De' 'oSbogh perDaq |urlencode yIchel; ghantoH 'oH %{value|urlencode}'e'.",
+  "flow-interruptions": "%s toqmoHwI'",
+  "pomodoro-completed": "%s rInpu'"
 }

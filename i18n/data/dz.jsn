@@ -2391,5 +2391,7 @@
   "card-kind-none": "སྤྱིར་བཏང་ཤོག་བྱང་།",
   "sum-of-number-fields": "ཐོ་ཡིག་གི་མགོ་ཁར་སྟོན་མི་ཨང་གྲངས་སོ་སོར་བཟོས་པའི་ས་སྒོའི་བསྡོམས།",
   "date-range-of-fields": "ཐོ་ཡིག་གི་མགོ་ལུ་སྟོན་ནི་ལུ་རྟགས་བཀོད་ཡོད་པའི་ཚེས་གྲངས་ཁྱད་དོན་ས་སྟོང་གི་ཚེས་གྲངས་ཁྱབ་ཚད།",
-  "custom-field-stringtemplate-context-hint": "%{card.title} དང་ %{board.title} དང་ %{list.title} ཡང་ན་ %{swimlane.title} ལག་ལེན་འཐབ། URL ཚད་གཞིའི་དོན་ལུ་ གནས་གོང་འགྱུར་བའི་རྟགས་ལུ་ |urlencode ཁ་སྐོང་རྐྱབ། དཔེར་ན་ %{value|urlencode}།"
+  "custom-field-stringtemplate-context-hint": "%{card.title} དང་ %{board.title} དང་ %{list.title} ཡང་ན་ %{swimlane.title} ལག་ལེན་འཐབ། URL ཚད་གཞིའི་དོན་ལུ་ གནས་གོང་འགྱུར་བའི་རྟགས་ལུ་ |urlencode ཁ་སྐོང་རྐྱབ། དཔེར་ན་ %{value|urlencode}།",
+  "flow-interruptions": "%s བར་འགལ།",
+  "pomodoro-completed": "%s མཇུག་བསྡུ"
 }

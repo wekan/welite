@@ -2391,5 +2391,7 @@
   "card-kind-none": "Kuatia'i jepiguáva",
   "sum-of-number-fields": "Lista ru'ãme ojehechaukáva ñe'ẽndy jerure papapy rembiapokuéra ombyaty",
   "date-range-of-fields": "Ára jotopa umi ñemboheko arange oñemboheséva tenondegua lista-pe",
-  "custom-field-stringtemplate-context-hint": "Eiporu %{card.title}, %{board.title}, %{list.title} térã %{swimlane.title}. Emoĩ |urlencode peteĩ techaukaha omyengoviáva mba'e repy ikatúva oñemoambuévape, reiporu hag̃ua URL parámetro ramo, techapyrã %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Eiporu %{card.title}, %{board.title}, %{list.title} térã %{swimlane.title}. Emoĩ |urlencode peteĩ techaukaha omyengoviáva mba'e repy ikatúva oñemoambuévape, reiporu hag̃ua URL parámetro ramo, techapyrã %{value|urlencode}.",
+  "flow-interruptions": "%s mbyaha",
+  "pomodoro-completed": "%s oĩma"
 }

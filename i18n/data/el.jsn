@@ -2391,5 +2391,7 @@
   "card-kind-none": "Συνηθισμένη κάρτα",
   "sum-of-number-fields": "Άθροισμα αριθμητικών προσαρμοσμένων πεδίων που εμφανίζονται στην κορυφή της λίστας",
   "date-range-of-fields": "Εύρος ημερομηνιών των προσαρμοσμένων πεδίων τύπου ημερομηνίας που έχουν επισημανθεί για εμφάνιση στην κορυφή της λίστας",
-  "custom-field-stringtemplate-context-hint": "Χρησιμοποιήστε %{card.title}, %{board.title}, %{list.title} ή %{swimlane.title}. Προσθέστε |urlencode σε μια μεταβλητή για παράμετρο URL, για παράδειγμα %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Χρησιμοποιήστε %{card.title}, %{board.title}, %{list.title} ή %{swimlane.title}. Προσθέστε |urlencode σε μια μεταβλητή για παράμετρο URL, για παράδειγμα %{value|urlencode}.",
+  "flow-interruptions": "%s διακοπές",
+  "pomodoro-completed": "%s ολοκληρώθηκαν"
 }

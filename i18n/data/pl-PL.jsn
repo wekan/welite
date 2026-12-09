@@ -2391,5 +2391,7 @@
   "card-kind-none": "Zwykła karta",
   "sum-of-number-fields": "Suma liczbowych pól niestandardowych wyświetlanych na górze listy",
   "date-range-of-fields": "Zakres dat niestandardowych pól typu data oznaczonych do wyświetlania na górze listy",
-  "custom-field-stringtemplate-context-hint": "Użyj %{card.title}, %{board.title}, %{list.title} lub %{swimlane.title}. Dla parametru adresu URL dodaj |urlencode do zmiennej, np. %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Użyj %{card.title}, %{board.title}, %{list.title} lub %{swimlane.title}. Dla parametru adresu URL dodaj |urlencode do zmiennej, np. %{value|urlencode}.",
+  "flow-interruptions": "%s przerwań",
+  "pomodoro-completed": "%s ukończonych"
 }

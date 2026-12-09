@@ -2391,5 +2391,7 @@
   "card-kind-none": "Carte ordinaire",
   "sum-of-number-fields": "Somme des champs personnalisés numériques affichés en haut de la liste",
   "date-range-of-fields": "Plage de dates des champs personnalisés de type date marqués pour s’afficher en haut de la liste",
-  "custom-field-stringtemplate-context-hint": "Utilisez %{card.title}, %{board.title}, %{list.title} ou %{swimlane.title}. Ajoutez |urlencode à une variable pour un paramètre d’URL, par exemple %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Utilisez %{card.title}, %{board.title}, %{list.title} ou %{swimlane.title}. Ajoutez |urlencode à une variable pour un paramètre d’URL, par exemple %{value|urlencode}.",
+  "flow-interruptions": "%s interruption(s)",
+  "pomodoro-completed": "%s terminés"
 }

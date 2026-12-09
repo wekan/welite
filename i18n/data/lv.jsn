@@ -2391,5 +2391,7 @@
   "card-kind-none": "Parasta kartiņa",
   "sum-of-number-fields": "Skaitlisko pielāgoto lauku summa, kas tiek rādīta saraksta augšpusē",
   "date-range-of-fields": "Saraksta augšpusē rādāmo datuma tipa pielāgoto lauku datumu diapazons",
-  "custom-field-stringtemplate-context-hint": "Izmantojiet %{card.title}, %{board.title}, %{list.title} vai %{swimlane.title}. URL parametram pievienojiet mainīgajam |urlencode, piemēram, %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Izmantojiet %{card.title}, %{board.title}, %{list.title} vai %{swimlane.title}. URL parametram pievienojiet mainīgajam |urlencode, piemēram, %{value|urlencode}.",
+  "flow-interruptions": "%s pārtraukumi",
+  "pomodoro-completed": "%s pabeigti"
 }

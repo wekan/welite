@@ -2391,5 +2391,7 @@
   "card-kind-none": "Zwykłŏ karta",
   "sum-of-number-fields": "Suma liczbowych włosnych pól pokazowanych na gōrze wykazu",
   "date-range-of-fields": "Zakres dat włŏsnych pōl typu data, kere sōm zaznaczōne, coby pokazać na wiyrchu listy",
-  "custom-field-stringtemplate-context-hint": "Użyj %{card.title}, %{board.title}, %{list.title} abo %{swimlane.title}. Dodej |urlencode do zmiynnyj dlŏ parametru URL, na przikłŏd %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Użyj %{card.title}, %{board.title}, %{list.title} abo %{swimlane.title}. Dodej |urlencode do zmiynnyj dlŏ parametru URL, na przikłŏd %{value|urlencode}.",
+  "flow-interruptions": "%s przerw",
+  "pomodoro-completed": "%s durchanych"
 }

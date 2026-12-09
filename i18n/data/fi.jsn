@@ -2391,5 +2391,7 @@
   "card-kind-none": "Tavallinen kortti",
   "sum-of-number-fields": "Listan yläreunassa näytettävien numeeristen mukautettujen kenttien summa",
   "date-range-of-fields": "Luettelon yläosassa näytettäväksi merkittyjen päivämäärätyyppisten mukautettujen kenttien päivämääräväli",
-  "custom-field-stringtemplate-context-hint": "Käytä muuttujia %{card.title}, %{board.title}, %{list.title} tai %{swimlane.title}. Lisää URL-parametrina käytettävään muuttujaan |urlencode, esimerkiksi %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Käytä muuttujia %{card.title}, %{board.title}, %{list.title} tai %{swimlane.title}. Lisää URL-parametrina käytettävään muuttujaan |urlencode, esimerkiksi %{value|urlencode}.",
+  "flow-interruptions": "%s keskeytystä",
+  "pomodoro-completed": "%s valmiina"
 }

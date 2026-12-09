@@ -2391,5 +2391,7 @@
   "card-kind-none": "Vanligt kort",
   "sum-of-number-fields": "Summa av talkendum sernøktum feltum, sum vísast ovast á listanum",
   "date-range-of-fields": "Dagfestingarmanagement av serligum dagfestingarfeltum, ið eru merkt at vísast ovast í listanum",
-  "custom-field-stringtemplate-context-hint": "Brúka %{card.title}, %{board.title}, %{list.title} ella %{swimlane.title}. Legg |urlencode afturat eini variablu fyri ein URL-parametur, til dømis %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Brúka %{card.title}, %{board.title}, %{list.title} ella %{swimlane.title}. Legg |urlencode afturat eini variablu fyri ein URL-parametur, til dømis %{value|urlencode}.",
+  "flow-interruptions": "%s afbrót",
+  "pomodoro-completed": "%s liðugt"
 }

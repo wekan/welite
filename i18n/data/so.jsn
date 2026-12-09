@@ -2391,5 +2391,7 @@
   "card-kind-none": "Kaar caadi ah",
   "sum-of-number-fields": "Isu-geynta beeraha tirooyinka ee la habeeyay ee lagu muujiyo sare ee liiska",
   "date-range-of-fields": "Xadka taariikhda goobaha gaarka ah ee taariikhda loo calaamadeeyay in lagu muujiyo sare liiska",
-  "custom-field-stringtemplate-context-hint": "Adeegso %{card.title}, %{board.title}, %{list.title} ama %{swimlane.title}. Ku dar |urlencode doorsoome si loogu isticmaalo halbeeg URL ah, tusaale ahaan %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Adeegso %{card.title}, %{board.title}, %{list.title} ama %{swimlane.title}. Ku dar |urlencode doorsoome si loogu isticmaalo halbeeg URL ah, tusaale ahaan %{value|urlencode}.",
+  "flow-interruptions": "%s carqalado",
+  "pomodoro-completed": "%s dhammaaday"
 }

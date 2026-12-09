@@ -861,6 +861,8 @@ begin
     'requestedBy': Result := 'requestedBy';
     'assignedBy': Result := 'assignedBy';
     'spentTime': Result := 'spentTime';
+    'flowtime': Result := 'flowtime';
+    'pomodoro': Result := 'pomodoro';
     'attachmentCount': Result := 'attachmentCount';
     'subtasks': Result := 'subtasks';
     'stickers': Result := 'stickers';

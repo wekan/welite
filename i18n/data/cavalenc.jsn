@@ -2384,5 +2384,7 @@
   "card-kind-none": "Fitxa ordinària",
   "sum-of-number-fields": "Suma dels camps numèrics personalitzats mostrats a la part superior de la llista",
   "date-range-of-fields": "Interval de dates dels camps personalitzats de tipus data marcats per mostrar a la part superior de la llista",
-  "custom-field-stringtemplate-context-hint": "Useu %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Afegiu |urlencode a una variable per a un paràmetre d'URL, per exemple %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Useu %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Afegiu |urlencode a una variable per a un paràmetre d'URL, per exemple %{value|urlencode}.",
+  "flow-interruptions": "%s interrupcions",
+  "pomodoro-completed": "%s completats"
 }

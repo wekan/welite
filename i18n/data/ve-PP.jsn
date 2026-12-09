@@ -2391,5 +2391,7 @@
   "card-kind-none": "Tavaline kart",
   "sum-of-number-fields": "Kävutajan märitud lugu-pöudoiden luguiden ližaduz, miččed oma märitud ozutada lugetižen ülähäl",
   "date-range-of-fields": "Päivmäriden keskust kävutajan märitud päivmär-pöudoiš, miččed oma märitud ozutada lugetižen ülähäl",
-  "custom-field-stringtemplate-context-hint": "Kävuta %{card.title}, %{board.title}, %{list.title} vai %{swimlane.title}. Liža |urlencode muutujan merkale URL-parametran täht, ezimerkiks %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Kävuta %{card.title}, %{board.title}, %{list.title} vai %{swimlane.title}. Liža |urlencode muutujan merkale URL-parametran täht, ezimerkiks %{value|urlencode}.",
+  "flow-interruptions": "%s katkendad",
+  "pomodoro-completed": "%s loptud"
 }

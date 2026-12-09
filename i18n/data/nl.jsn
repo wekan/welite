@@ -2391,5 +2391,7 @@
   "card-kind-none": "Gewone kaart",
   "sum-of-number-fields": "Som van numerieke aangepaste velden die bovenaan de lijst worden weergegeven",
   "date-range-of-fields": "Datumbereik van aangepaste velden van het type datum die zijn gemarkeerd om boven aan de lijst te worden weergegeven",
-  "custom-field-stringtemplate-context-hint": "Gebruik %{card.title}, %{board.title}, %{list.title} of %{swimlane.title}. Voeg |urlencode toe aan een variabele voor een URL-parameter, bijvoorbeeld %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Gebruik %{card.title}, %{board.title}, %{list.title} of %{swimlane.title}. Voeg |urlencode toe aan een variabele voor een URL-parameter, bijvoorbeeld %{value|urlencode}.",
+  "flow-interruptions": "%s onderbrekingen",
+  "pomodoro-completed": "%s voltooid"
 }

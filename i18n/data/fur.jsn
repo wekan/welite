@@ -2391,5 +2391,7 @@
   "card-kind-none": "Cjarte ordenarie",
   "sum-of-number-fields": "Sume dai cjamps numerics personalizâts mostrâts in cime ae liste",
   "date-range-of-fields": "Interval di date dai cjamps personalizâts date segnâts par mostrâ insomp de liste",
-  "custom-field-stringtemplate-context-hint": "Dopre %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Zonte |urlencode a une variabile par un parametri URL, par esempli %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Dopre %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Zonte |urlencode a une variabile par un parametri URL, par esempli %{value|urlencode}.",
+  "flow-interruptions": "%s interuzions",
+  "pomodoro-completed": "%s completâts"
 }

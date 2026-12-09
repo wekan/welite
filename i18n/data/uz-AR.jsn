@@ -2391,5 +2391,7 @@
   "card-kind-none": "اودتیدگی کارت",
   "sum-of-number-fields": "رۉیخت تیپه‌سیده کۉرستیله‌دیگن رقملی مخصوص میدانلر ییغیندیسی",
   "date-range-of-fields": "رۉیخت یوقاری قسمیده کۉرستیش اوچون بیلگیلنگن سنه توریدگی ماسلشتیریلگن میدانلرنینگ سنه آرلیغی",
-  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} دن فایدلنینگ. URL پرامتری اوچون اۉزگرووچیگه |urlencode قۉشینگ، مثلاً %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}، %{board.title}، %{list.title} یا %{swimlane.title} دن فایدلنینگ. URL پرامتری اوچون اۉزگرووچیگه |urlencode قۉشینگ، مثلاً %{value|urlencode}.",
+  "flow-interruptions": "%s اوزیلیش",
+  "pomodoro-completed": "%s توگللندی"
 }

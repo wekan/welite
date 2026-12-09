@@ -2391,5 +2391,7 @@
   "card-kind-none": "Charta ordinaria",
   "sum-of-number-fields": "Summa camporum numeralium propriorum in summo indicis ostensorum",
   "date-range-of-fields": "Spatium dierum camporum propriorum diei signatorum ut in summo indicis ostendantur",
-  "custom-field-stringtemplate-context-hint": "Adhibe %{card.title}, %{board.title}, %{list.title} vel %{swimlane.title}. Variabili adde |urlencode pro parametro URL, exempli gratia %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Adhibe %{card.title}, %{board.title}, %{list.title} vel %{swimlane.title}. Variabili adde |urlencode pro parametro URL, exempli gratia %{value|urlencode}.",
+  "flow-interruptions": "%s interruptiones",
+  "pomodoro-completed": "%s perfecta"
 }

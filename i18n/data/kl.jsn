@@ -2391,5 +2391,7 @@
   "card-kind-none": "Kortsi nalinginnaasoq",
   "sum-of-number-fields": "Summa naatsorsuutaasunik immikkoortitat tunngavigalugit qulaani takutinneqartartunut",
   "date-range-of-fields": "Ulloq immikkoortitat siullermik saqqummiussalluni nalunaarutigineqartut ullup silissuutaa",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} imaluunniit %{swimlane.title} atoruk. Nalinga allanngorsinnaasumut nalunaaqqummut |urlencode ilannguguk URL-imi parameteritut atorneqarnissaanut, assersuutigalugu %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} imaluunniit %{swimlane.title} atoruk. Nalinga allanngorsinnaasumut nalunaaqqummut |urlencode ilannguguk URL-imi parameteritut atorneqarnissaanut, assersuutigalugu %{value|urlencode}.",
+  "flow-interruptions": "%s aqqutissat",
+  "pomodoro-completed": "%s naammassisimavoq"
 }

@@ -2391,5 +2391,7 @@
   "card-kind-none": "သာမန်ကတ်",
   "sum-of-number-fields": "စာရင်း၏ထိပ်တွင်ပြသထားသော ဂဏန်းအလိုကျအကွက်များ၏ ပေါင်းလဒ်",
   "date-range-of-fields": "စာရင်း၏ ထိပ်ဆုံးတွင် ပြသရန် အမှတ်အသားပြုထားသော ရက်စွဲ စိတ်ကြိုက်ချက်များ၏ ရက်စွဲအပိုင်းအခြား",
-  "custom-field-stringtemplate-context-hint": "%{card.title}၊ %{board.title}၊ %{list.title} သို့မဟုတ် %{swimlane.title} ကို အသုံးပြုပါ။ URL ပါရာမီတာအတွက် ကိန်းရှင်တွင် |urlencode ထည့်ပါ၊ ဥပမာ %{value|urlencode}။"
+  "custom-field-stringtemplate-context-hint": "%{card.title}၊ %{board.title}၊ %{list.title} သို့မဟုတ် %{swimlane.title} ကို အသုံးပြုပါ။ URL ပါရာမီတာအတွက် ကိန်းရှင်တွင် |urlencode ထည့်ပါ၊ ဥပမာ %{value|urlencode}။",
+  "flow-interruptions": "%s အနှောင့်အယှက်",
+  "pomodoro-completed": "%s ပြီးစီး"
 }

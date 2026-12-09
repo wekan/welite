@@ -2391,5 +2391,7 @@
   "card-kind-none": "Carta urdinaria",
   "sum-of-number-fields": "Summa di i campi numerichi persunalizati fatti vede in cima à a lista",
   "date-range-of-fields": "Periodu di i campi persunalizati di data marcati per esse mostrati in cima à a lista",
-  "custom-field-stringtemplate-context-hint": "Aduprà %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Aghjunghje |urlencode à una variabile per un parametru URL, per esempiu %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Aduprà %{card.title}, %{board.title}, %{list.title} o %{swimlane.title}. Aghjunghje |urlencode à una variabile per un parametru URL, per esempiu %{value|urlencode}.",
+  "flow-interruptions": "%s interruzzioni",
+  "pomodoro-completed": "%s compii"
 }

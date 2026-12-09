@@ -1584,6 +1584,24 @@ def http_checks(server, tmp, backend):
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'>Azure<' in page and b'data-option-id="' + blue['id'].encode() + b'" value="Azure"' in page
         assert request('POST', option_delete, {}, cookie=owner)[0] == 200
+        timer_flags = [{'_id': board_id}, {'$set': {'allowsFlowtimeOnMinicard': True, 'allowsPomodoroOnMinicard': True}}]
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                    con.execute("UPDATE cards SET extra_json=json_patch(extra_json,?) WHERE id=?", (json.dumps(dict(
+                        flowStartAt='2026-01-01T10:00:00Z', flowInterruptions=2, pomodoroStartAt='2026-01-01T10:00:00Z',
+                        pomodoroPhase='work', pomodoroCount=3)), card_id))
+        timer_page = request('GET', route, cookie=owner)[2]
+        assert b'badge minicard-flowtime' not in timer_page and b'badge minicard-pomodoro' not in timer_page
+        assert method('/boards/update', timer_flags)[0] == 200
+        timer_page = request('GET', route, cookie=owner)[2]
+        assert b'2 interruptions' in timer_page and b'3 completed' in timer_page
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                    con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.flowStartAt','$.pomodoroPhase') WHERE id=?", (card_id,))
+        stopped = request('GET', route, cookie=owner)[2]
+        assert b'badge minicard-flowtime' not in stopped and b'badge minicard-pomodoro' not in stopped
         for term in ('123.45', '+123,450'):
             assert [match['id'] for match in search_cards(term)[1]] == [card_id]
         assert search_cards('123')[1] == []

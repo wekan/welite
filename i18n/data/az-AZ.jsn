@@ -2391,5 +2391,7 @@
   "card-kind-none": "Adi kart",
   "sum-of-number-fields": "Siyahının yuxarısında göstərilən ədədi xüsusi sahələrin cəmi",
   "date-range-of-fields": "Siyahının yuxarısında göstərilməsi üçün işarələnmiş tarix xüsusi sahələrinin tarix aralığı",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} və ya %{swimlane.title} istifadə edin. URL parametri üçün dəyişənə |urlencode əlavə edin, məsələn, %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} və ya %{swimlane.title} istifadə edin. URL parametri üçün dəyişənə |urlencode əlavə edin, məsələn, %{value|urlencode}.",
+  "flow-interruptions": "%s fasilə",
+  "pomodoro-completed": "%s tamamlandı"
 }

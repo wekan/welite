@@ -2391,5 +2391,7 @@
   "card-kind-none": "Agbalẽvi gbadzaa",
   "sum-of-number-fields": "Xexlẽme dzesi tɔxɛwo ƒe sumi si wodena le nyatakakawo ƒe dzigbeta",
   "date-range-of-fields": "Ŋkeke ƒe didime na fefe tɔxɛ siwo wode dzesii be woafia ɖe xexlẽdzesiwo ƒe tame",
-  "custom-field-stringtemplate-context-hint": "Zã %{card.title}, %{board.title}, %{list.title} alo %{swimlane.title}. Tsɔ |urlencode kpe ɖe dzesi si le asixɔxɔ si ate ŋu atrɔ teƒe ŋu be nàzãe abe URL ƒe parameter ene, abe %{value|urlencode} ene."
+  "custom-field-stringtemplate-context-hint": "Zã %{card.title}, %{board.title}, %{list.title} alo %{swimlane.title}. Tsɔ |urlencode kpe ɖe dzesi si le asixɔxɔ si ate ŋu atrɔ teƒe ŋu be nàzãe abe URL ƒe parameter ene, abe %{value|urlencode} ene.",
+  "flow-interruptions": "%s nuxaxa",
+  "pomodoro-completed": "%s wu enu"
 }

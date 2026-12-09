@@ -2391,5 +2391,7 @@
   "card-kind-none": "Қарапайым карточка",
   "sum-of-number-fields": "Тізімнің жоғарғы жағында көрсетілетін сандық арнайы өрістердің қосындысы",
   "date-range-of-fields": "Тізімнің жоғарғы жағында көрсету үшін белгіленген күн түріндегі теңшелетін өрістердің күн аралығы",
-  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} немесе %{swimlane.title} пайдаланыңыз. URL параметрі үшін айнымалыға |urlencode қосыңыз, мысалы %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "%{card.title}, %{board.title}, %{list.title} немесе %{swimlane.title} пайдаланыңыз. URL параметрі үшін айнымалыға |urlencode қосыңыз, мысалы %{value|urlencode}.",
+  "flow-interruptions": "%s үзіліс",
+  "pomodoro-completed": "%s аяқталды"
 }

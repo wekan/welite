@@ -2391,5 +2391,7 @@
   "card-kind-none": "Běžná karta",
   "sum-of-number-fields": "Součet číselných vlastních polí zobrazených nahoře seznamu",
   "date-range-of-fields": "Rozsah dat vlastních polí typu datum označených k zobrazení v horní části seznamu",
-  "custom-field-stringtemplate-context-hint": "Použijte %{card.title}, %{board.title}, %{list.title} nebo %{swimlane.title}. Pro parametr URL přidejte k proměnné |urlencode, například %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Použijte %{card.title}, %{board.title}, %{list.title} nebo %{swimlane.title}. Pro parametr URL přidejte k proměnné |urlencode, například %{value|urlencode}.",
+  "flow-interruptions": "%s přerušení",
+  "pomodoro-completed": "%s dokončeno"
 }

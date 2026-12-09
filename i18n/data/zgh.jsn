@@ -2391,5 +2391,7 @@
   "card-kind-none": "ⵜⴰⴽⴰⵕⴹⴰ ⵜⴰⵎⴰⴳⵏⵓⵜ",
   "sum-of-number-fields": "ⵜⴰⵎⵓⵜⵜⵔⵜ ⵏ ⵢⵉⴳⵔⴰⵏ ⵉⵥⵍⵉⵏ ⵏ ⵉⵎⴹⴰⵏⵏ ⵍⵍⵉ ⵜⵜⵢⴰⵕⵛⵎⵏ ⵉ ⵓⵙⴽⴰⵏ ⴳ ⵓⴼⵍⵍⴰ ⵏ ⵜⵍⴳⴰⵎⵜ",
   "date-range-of-fields": "ⴰⵡⵜⵜⴰ ⵏ ⵉⵙⵓⴽⴰⴷ ⵏ ⵉⴳⵔⴰⵏ ⵉⵥⵍⵉⵏ ⵏ ⵓⵙⴰⴽⵓⴷ ⵍⵍⵉ ⵉⵜⵜⵓⵔⵛⵎⵏ ⴰⴷ ⴱⴰⵢⵏⵏ ⴳ ⵓⴼⵍⵍⴰ ⵏ ⵜⵍⴳⴰⵎⵜ",
-  "custom-field-stringtemplate-context-hint": "ⵙⵎⵔⵙ %{card.title}, %{board.title}, %{list.title} ⵏⵖ %{swimlane.title}. ⵔⵏⵓ |urlencode ⵉ ⵓⵎⵓⵜⵜⵉ ⵉ ⵡⴰⵙⵙⴰⴼ ⵏ URL, ⵣⵓⵏⴷ %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "ⵙⵎⵔⵙ %{card.title}, %{board.title}, %{list.title} ⵏⵖ %{swimlane.title}. ⵔⵏⵓ |urlencode ⵉ ⵓⵎⵓⵜⵜⵉ ⵉ ⵡⴰⵙⵙⴰⴼ ⵏ URL, ⵣⵓⵏⴷ %{value|urlencode}.",
+  "flow-interruptions": "%s ⵉⵔⵥⵥⵓⵎⵏ",
+  "pomodoro-completed": "%s ⵉⵎⵎⴷ"
 }

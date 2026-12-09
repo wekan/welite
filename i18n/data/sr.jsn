@@ -2391,5 +2391,7 @@
   "card-kind-none": "Обична картица",
   "sum-of-number-fields": "Збир нумеричких прилагођених поља приказаних на врху листе",
   "date-range-of-fields": "Опсег датума прилагођених поља типа датум означених за приказ на врху листе",
-  "custom-field-stringtemplate-context-hint": "Користите %{card.title}, %{board.title}, %{list.title} или %{swimlane.title}. За URL параметар додајте |urlencode променљивој, на пример %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Користите %{card.title}, %{board.title}, %{list.title} или %{swimlane.title}. За URL параметар додајте |urlencode променљивој, на пример %{value|urlencode}.",
+  "flow-interruptions": "%s прекида",
+  "pomodoro-completed": "%s завршено"
 }

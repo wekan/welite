@@ -2391,5 +2391,7 @@
   "card-kind-none": "Vanlig kort",
   "sum-of-number-fields": "Summen av numeriske egendefinerte felt vist øverst på listen",
   "date-range-of-fields": "Datointervall for egendefinerte datofelter merket for visning øverst i listen",
-  "custom-field-stringtemplate-context-hint": "Bruk %{card.title}, %{board.title}, %{list.title} eller %{swimlane.title}. Legg til |urlencode i en variabel for en URL-parameter, for eksempel %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Bruk %{card.title}, %{board.title}, %{list.title} eller %{swimlane.title}. Legg til |urlencode i en variabel for en URL-parameter, for eksempel %{value|urlencode}.",
+  "flow-interruptions": "%s avbrudd",
+  "pomodoro-completed": "%s fullført"
 }

@@ -2391,5 +2391,7 @@
   "card-kind-none": "Ikhadi elijwayelekile",
   "sum-of-number-fields": "Isamba samasimu enombolo alungiselelwe aboniswa phezulu kohlu",
   "date-range-of-fields": "Ibanga losuku lamasimu wezifiso ohlobo losuku aphawulwe ukuba aboniswe phezulu ohlwini",
-  "custom-field-stringtemplate-context-hint": "Sebenzisa %{card.title}, %{board.title}, %{list.title} noma %{swimlane.title}. Engeza |urlencode kokuguquguqukayo ukuze kusetshenziswe njengepharamitha ye-URL, isibonelo %{value|urlencode}."
+  "custom-field-stringtemplate-context-hint": "Sebenzisa %{card.title}, %{board.title}, %{list.title} noma %{swimlane.title}. Engeza |urlencode kokuguquguqukayo ukuze kusetshenziswe njengepharamitha ye-URL, isibonelo %{value|urlencode}.",
+  "flow-interruptions": "%s ukuphazanyiswa",
+  "pomodoro-completed": "%s kuqediwe"
 }
