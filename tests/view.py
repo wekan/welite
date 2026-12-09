@@ -1319,6 +1319,21 @@ def http_checks(server, tmp, backend):
                 assert request('GET', icon_url, cookie=owner)[2] == icon
             assert request('POST', '%s/attachments/%s/delete' % (card_path, icon_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: PNG-backed ICO thumbnails over HTTP (%s SQLite)' % backend)
+        def workbook_previews():
+            status, _, workbook, _ = request(
+                'GET', '/api/boards/%s/exportExcel?fields=card-details,attachments' % board_id, cookie=owner)
+            assert status == 200, (status, workbook[:500])
+            with zipfile.ZipFile(io.BytesIO(workbook)) as bundle:
+                return [bundle.read(name) for name in bundle.namelist() if name.startswith('xl/media/')]
+
+        baseline_previews = workbook_previews()
+
+        def new_workbook_previews():
+            previews = workbook_previews()
+            for earlier in baseline_previews:
+                previews.remove(earlier)
+            return previews
+
         pam_header = (b'P7\n# 16-bit image with opacity\nWIDTH 2\nHEIGHT 1\n'
                       b'DEPTH 4\nMAXVAL 1023\nTUPLTYPE RGB_ALPHA\nENDHDR\n')
         pam = pam_header + struct.pack('>8H', 1023, 0, 0, 256, 0, 1023, 0, 1023)
@@ -1357,9 +1372,11 @@ def http_checks(server, tmp, backend):
                             offset += 12 + length
                         # The first pixel has no preceding bytes in any PNG filter.
                         assert zlib.decompress(b''.join(chunks))[1:5] == bytes((255, 0, 0, 64))
+            assert [struct.unpack('>II', png[16:24]) for png in new_workbook_previews()] == (
+                [(2, 1)] if expected == 200 else [])
             assert request('GET', pam_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, pam_id.decode()), {}, cookie=owner)[0] == 200
-        print('PASS: PAM thumbnails and original downloads (%s SQLite)' % backend)
+        print('PASS: PAM thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         wbmp = b'\x00\x00\x81\x01\x02' + (b'\x80' + bytes(15) + b'\x80') * 2
         for payload, expected in ((wbmp, 200), (wbmp[:-1], 302), (b'\x01' + wbmp[1:], 302)):
             status, _, page, _ = upload('sample.wbmp', 'image/vnd.wap.wbmp', payload, owner)
@@ -1370,9 +1387,11 @@ def http_checks(server, tmp, backend):
             assert status == expected
             if expected == 200:
                 assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (129, 2)
+            assert [struct.unpack('>II', png[16:24]) for png in new_workbook_previews()] == (
+                [(129, 2)] if expected == 200 else [])
             assert request('GET', wbmp_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, wbmp_id.decode()), {}, cookie=owner)[0] == 200
-        print('PASS: WBMP thumbnails and original downloads (%s SQLite)' % backend)
+        print('PASS: WBMP thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         if has_test_tiff():
             tiff = make_tiff(bytes((128,)), 1)
             for mime, payload, expected in (
@@ -1388,16 +1407,11 @@ def http_checks(server, tmp, backend):
                 assert status == expected, (status, expected, thumbnail)
                 if expected == 200:
                     assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (1, 1)
-                status, _, workbook, _ = request(
-                    'GET', '/api/boards/%s/exportExcel?fields=card-details,attachments' % board_id, cookie=owner)
-                assert status == 200, (status, workbook[:500])
-                with zipfile.ZipFile(io.BytesIO(workbook)) as bundle:
-                    images = [name for name in bundle.namelist() if name.startswith('xl/media/')]
-                    assert len(images) == int(expected == 200)
-                    for name in images:
-                        png = bundle.read(name)
-                        assert png.startswith(b'\x89PNG\r\n\x1a\n')
-                        assert struct.unpack('>II', png[16:24]) == (1, 1)
+                images = new_workbook_previews()
+                assert len(images) == int(expected == 200)
+                for png in images:
+                    assert png.startswith(b'\x89PNG\r\n\x1a\n')
+                    assert struct.unpack('>II', png[16:24]) == (1, 1)
                 assert request('GET', tiff_url, cookie=owner)[2] == payload
                 assert request('POST', '%s/attachments/%s/delete' % (card_path, tiff_id.decode()), {}, cookie=owner)[0] == 200
             print('PASS: TIFF thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
@@ -1416,41 +1430,36 @@ def http_checks(server, tmp, backend):
                 gif_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
                 gif_url = '/cdn/storage/attachments/' + gif_id.decode()
                 assert request('GET', gif_url + '/thumbnail', cookie=owner)[0] == (200 if expected else 302)
-                status, _, workbook, _ = request(
-                    'GET', '/api/boards/%s/exportExcel?fields=card-details,attachments' % board_id, cookie=owner)
-                assert status == 200, (status, workbook[:500])
-                with zipfile.ZipFile(io.BytesIO(workbook)) as bundle:
-                    images = [name for name in bundle.namelist() if name.startswith('xl/media/')]
-                    assert len(images) == expected
-                    for name in images:
-                        png = bundle.read(name)
-                        assert struct.unpack('>II', png[16:24]) == (2, 1)
-                        depth, color_type = png[24:26]
-                        assert depth in (8, 16) and color_type in (2, 6), (depth, color_type)
-                        chunks, offset, transparent = [], 8, None
-                        while offset < len(png):
-                            length, kind = struct.unpack_from('>I4s', png, offset)
-                            chunk = png[offset + 8:offset + 8 + length]
-                            if kind == b'IDAT':
-                                chunks.append(chunk)
-                            elif kind == b'tRNS':
-                                transparent = chunk
-                            offset += 12 + length
-                        channels = 4 if color_type == 6 else 3
-                        pixel_bytes = channels * (depth // 8)
-                        row = bytearray(zlib.decompress(b''.join(chunks)))
-                        # This fixture has one row, so the prior row is zero.
-                        for i in range(1 + pixel_bytes, len(row)):
-                            left = row[i - pixel_bytes]
-                            predictor = (0, left, 0, left // 2, left)[row[0]]
-                            row[i] = (row[i] + predictor) & 255
-                        scale = 257 if depth == 16 else 1
-                        samples = tuple(row[1:]) if depth == 8 else struct.unpack('>' + 'H' * (2 * channels), row[1:])
-                        assert samples[:3] == (255 * scale, 0, 0)
-                        if channels == 4:
-                            assert samples[3] == 255 * scale and samples[7] == 0
-                        else:
-                            assert transparent == struct.pack('>HHH', *samples[3:])
+                images = new_workbook_previews()
+                assert len(images) == expected
+                for png in images:
+                    assert struct.unpack('>II', png[16:24]) == (2, 1)
+                    depth, color_type = png[24:26]
+                    assert depth in (8, 16) and color_type in (2, 6), (depth, color_type)
+                    chunks, offset, transparent = [], 8, None
+                    while offset < len(png):
+                        length, kind = struct.unpack_from('>I4s', png, offset)
+                        chunk = png[offset + 8:offset + 8 + length]
+                        if kind == b'IDAT':
+                            chunks.append(chunk)
+                        elif kind == b'tRNS':
+                            transparent = chunk
+                        offset += 12 + length
+                    channels = 4 if color_type == 6 else 3
+                    pixel_bytes = channels * (depth // 8)
+                    row = bytearray(zlib.decompress(b''.join(chunks)))
+                    # This fixture has one row, so the prior row is zero.
+                    for i in range(1 + pixel_bytes, len(row)):
+                        left = row[i - pixel_bytes]
+                        predictor = (0, left, 0, left // 2, left)[row[0]]
+                        row[i] = (row[i] + predictor) & 255
+                    scale = 257 if depth == 16 else 1
+                    samples = tuple(row[1:]) if depth == 8 else struct.unpack('>' + 'H' * (2 * channels), row[1:])
+                    assert samples[:3] == (255 * scale, 0, 0)
+                    if channels == 4:
+                        assert samples[3] == 255 * scale and samples[7] == 0
+                    else:
+                        assert transparent == struct.pack('>HHH', *samples[3:])
                 assert request('GET', gif_url, cookie=owner)[2] == payload
                 assert request('POST', '%s/attachments/%s/delete' % (card_path, gif_id.decode()), {}, cookie=owner)[0] == 200
             print('PASS: GIF first-frame thumbnails and workbook previews (%s SQLite)' % backend)
