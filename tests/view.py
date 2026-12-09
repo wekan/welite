@@ -1247,10 +1247,15 @@ def http_checks(server, tmp, backend):
             '/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcH'
             'CAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAABQcQAQAAAAAAAAAAAAAAAAAA'
             'AAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAEAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCOAL+Lf//Z')
-        exif = (b'Exif\0\0II' + struct.pack('<HIH', 42, 8, 1)
-                + struct.pack('<HHIHHI', 0x112, 3, 1, 6, 0, 0))
-        portrait = jpeg[:2] + b'\xff\xe1' + struct.pack('>H', len(exif) + 2) + exif + jpeg[2:]
-        for mime, source, expected in [('image/jpeg', jpeg, (8, 4)), ('image/pjpeg', portrait, (4, 8))]:
+        def oriented_jpeg(byte_order, orientation):
+            encoding = '<' if byte_order == b'II' else '>'
+            exif = (b'Exif\0\0' + byte_order + struct.pack(encoding + 'HIH', 42, 8, 1)
+                    + struct.pack(encoding + 'HHIHHI', 0x112, 3, 1, orientation, 0, 0))
+            return jpeg[:2] + b'\xff\xe1' + struct.pack('>H', len(exif) + 2) + exif + jpeg[2:]
+
+        for mime, source, expected in [('image/jpeg', jpeg, (8, 4)),
+                                       ('image/pjpeg', oriented_jpeg(b'II', 6), (4, 8)),
+                                       ('image/jpeg', oriented_jpeg(b'MM', 8), (4, 8))]:
             status, _, page, _ = upload('photo.jpg', mime, source, owner)
             assert status == 200
             jpg_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
@@ -2775,7 +2780,9 @@ def http_checks(server, tmp, backend):
                       '11,Child,,,Active,Expedite,,<p>Ready</p>,urgent,Task,1.5,3,1\r\n')
         status, _, import_page, _ = request('GET', '/import/azuredevops', cookie=owner)
         assert status == 200 and b'data-source="azuredevops"' in import_page and b'accept=".csv,text/csv"' in import_page
-        status, result = method('importBoard', [azure_tree, {}, 'azuredevops'])
+        status, _, body, _ = request('POST', '/_methods/importBoard', [azure_tree, {}, 'azuredevops'],
+                                     cookie=owner, as_json=True)
+        result = json.loads(body)
         assert status == 200, result
         azure_id = result['result']['_id']
         assert 'Board Column Done' in result['result']['importLosses'][0]
@@ -2796,7 +2803,10 @@ def http_checks(server, tmp, backend):
         child = card_db("SELECT parentId FROM cards WHERE boardId=? AND title='Flat child'", flat_id)
         assert parent == child and parent[0]
         assert request('POST', azure_endpoint, 'ID,State\n1,New\n', headers=auth, as_json=True)[0] == 400
-        status, result = method('importBoard', ['Title,Retention Label Applied\nRow,Ignored\n', {}, 'mslists'])
+        status, _, body, _ = request('POST', '/_methods/importBoard',
+                                     ['Title,Retention Label Applied\nRow,Ignored\n', {}, 'mslists'],
+                                     cookie=owner, as_json=True)
+        result = json.loads(body)
         assert status == 200 and 'retention label applied' in result['result']['importLosses'][0], result
         print('PASS: Azure DevOps flat and tree CSV imports preserve work-item hierarchy (%s SQLite)' % backend)
 

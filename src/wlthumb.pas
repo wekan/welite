@@ -1019,16 +1019,84 @@ begin
   Result := True;
 end;
 
+{$if not declared(TExifOrientation)}
+// Older FCL JPEG readers return the stored pixel order.
+function JPEGOrientation(Stream: TStream): Integer;
+var Marker, B: Byte; SegmentSize, Entry, Count: Integer; Data: TBytes;
+  Directory: Cardinal; Value: Word; LittleEndian: Boolean;
+
+  function WordAt(Index: Integer): Word;
+  begin
+    if LittleEndian then Result := Data[Index] or (Word(Data[Index + 1]) shl 8)
+    else Result := (Word(Data[Index]) shl 8) or Data[Index + 1];
+  end;
+
+  function LongAt(Index: Integer): Cardinal;
+  begin
+    if LittleEndian then Result := WordAt(Index) or (Cardinal(WordAt(Index + 2)) shl 16)
+    else Result := (Cardinal(WordAt(Index)) shl 16) or WordAt(Index + 2);
+  end;
+
+begin
+  Result := 1;
+  Stream.Position := 2; // The JPEG size probe has already validated the signature.
+  while Stream.Position < Stream.Size - 1 do
+  begin
+    if (Stream.Read(B, 1) <> 1) or (B <> $FF) then Exit;
+    repeat
+      if Stream.Read(Marker, 1) <> 1 then Exit;
+    until Marker <> $FF;
+    if (Marker = $DA) or (Marker = $D9) then Exit;
+    if (Marker = $01) or (Marker in [$D0..$D7]) then Continue;
+    if Stream.Read(B, 1) <> 1 then Exit;
+    SegmentSize := Integer(B) shl 8;
+    if Stream.Read(B, 1) <> 1 then Exit;
+    Inc(SegmentSize, B - 2);
+    if (SegmentSize < 0) or (SegmentSize > Stream.Size - Stream.Position) then Exit;
+    if (Marker <> $E1) or (SegmentSize < 14) then
+    begin
+      Stream.Seek(SegmentSize, soCurrent);
+      Continue;
+    end;
+    SetLength(Data, SegmentSize);
+    Stream.ReadBuffer(Data[0], SegmentSize);
+    if (Data[0] <> Ord('E')) or (Data[1] <> Ord('x')) or (Data[2] <> Ord('i')) or
+      (Data[3] <> Ord('f')) or (Data[4] <> 0) or (Data[5] <> 0) then Continue;
+    LittleEndian := (Data[6] = Ord('I')) and (Data[7] = Ord('I'));
+    if not LittleEndian and ((Data[6] <> Ord('M')) or (Data[7] <> Ord('M'))) then Continue;
+    if WordAt(8) <> 42 then Continue;
+    Directory := LongAt(10);
+    if (Directory < 8) or (Directory > Cardinal(SegmentSize - 8)) then Continue;
+    Entry := Directory + 6;
+    Count := WordAt(Entry);
+    Inc(Entry, 2);
+    if Count > (SegmentSize - Entry) div 12 then Continue;
+    while Count > 0 do
+    begin
+      if (WordAt(Entry) = $0112) and (WordAt(Entry + 2) = 3) and (LongAt(Entry + 4) = 1) then
+      begin
+        Value := WordAt(Entry + 8);
+        if Value in [1..8] then Exit(Value);
+      end;
+      Inc(Entry, 12);
+      Dec(Count);
+    end;
+  end;
+end;
+{$endif}
+
 function RenderAttachmentThumbnail(Output: TStream; const Path, MimeType: string;
   PreferWebP: Boolean; out Size: TPoint; out OutputType: string): Boolean;
 var Input: TFileStream; Source, Preview: TFPMemoryImage;
   Reader: TFPCustomImageReader; Writer: TFPWriterPNG; W, H, X, Y, SX, SY, Offset: Integer;
+  Orientation, RawX, RawY: Integer;
   Codec: TWebPCodec; Pixels: TBytes; Color: TFPColor; MediaType: string; Bitmap: Boolean;
 begin
   Result := False;
   MediaType := ThumbnailMediaType(MimeType);
   Bitmap := (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp');
   if not SupportsAttachmentThumbnail(MediaType) then Exit;
+  Orientation := 1;
   Input := nil;
   Source := nil;
   Preview := nil;
@@ -1099,11 +1167,19 @@ begin
         Input.Position := 0;
         Source := TFPMemoryImage.Create(0, 0);
         Source.LoadFromStream(Input, Reader);
-        // The JPEG reader already applies EXIF orientation. Its header-size
-        // probe reports the unrotated dimensions.
+        {$if declared(TExifOrientation)}
+        // The FCL size probe reports the stored dimensions.
         if (Reader is TFPReaderJPEG) and (Source.Width = Size.Y) and (Source.Height = Size.X) then
           Size := Point(Source.Width, Source.Height);
+        {$endif}
         if (Source.Width <> Size.X) or (Source.Height <> Size.Y) then Exit;
+        {$if not declared(TExifOrientation)}
+        if Reader is TFPReaderJPEG then
+        begin
+          Orientation := JPEGOrientation(Input);
+          if Orientation >= 5 then Size := Point(Source.Height, Source.Width);
+        end;
+        {$endif}
       end;
       W := Size.X;
       H := Size.Y;
@@ -1118,7 +1194,19 @@ begin
         begin
           SX := X * Int64(Size.X) div W;
           SY := Y * Int64(Size.Y) div H;
-          if Source <> nil then Color := Source.Colors[SX, SY]
+          if Source <> nil then
+          begin
+            RawX := SX;
+            RawY := SY;
+            if Orientation >= 5 then
+            begin
+              RawX := SY;
+              RawY := SX;
+            end;
+            if Orientation in [2, 3, 7, 8] then RawX := Source.Width - 1 - RawX;
+            if Orientation in [3, 4, 6, 7] then RawY := Source.Height - 1 - RawY;
+            Color := Source.Colors[RawX, RawY];
+          end
           else
           begin
             Offset := (SY * Size.X + SX) * 4;
