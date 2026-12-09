@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import shutil
 import socket
 import sqlite3
 import struct
@@ -1431,6 +1432,43 @@ def http_checks(server, tmp, backend):
                 assert search_cards(absent) == (200, [])
             assert request('GET', '/cdn/storage/attachments/' + workbook_id.decode(), cookie=owner)[2] == workbook
             assert request('POST', '%s/attachments/%s/delete' % (card_path, workbook_id.decode()), {}, cookie=owner)[0] == 200
+            assert search_cards(term) == (200, [])
+        def sample_pdf():
+            text = b'BT /F1 14 Tf 50 100 Td (PDF indexed quartz) Tj ET'
+            objects = [
+                b'<< /Type /Catalog /Pages 2 0 R >>',
+                b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+                b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] '
+                b'/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
+                b'<< /Length %d >>\nstream\n' % len(text) + text + b'\nendstream',
+                b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+            ]
+            pdf = bytearray(b'%PDF-1.4\n')
+            offsets = []
+            for number, body in enumerate(objects, 1):
+                offsets.append(len(pdf))
+                pdf.extend(b'%d 0 obj\n' % number + body + b'\nendobj\n')
+            xref = len(pdf)
+            pdf.extend(b'xref\n0 6\n0000000000 65535 f \n')
+            for offset in offsets:
+                pdf.extend(b'%010d 00000 n \n' % offset)
+            pdf.extend(b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n' % xref)
+            return bytes(pdf)
+
+        pdf_bytes = sample_pdf()
+        pdf_matches = [card_id] if shutil.which('pdftotext') else []
+        for mime, payload, expected in [
+            ('application/pdf', pdf_bytes, pdf_matches),
+            ('application/octet-stream', pdf_bytes, pdf_matches),
+            ('application/pdf', b'%PDF-1.4\nPDF indexed quartz', []),
+        ]:
+            status, _, page, _ = upload('document.pdf', mime, payload, owner)
+            assert status == 200
+            pdf_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            term = 'pdf indexed quartz'
+            assert [match['id'] for match in search_cards(term)[1]] == expected
+            assert request('GET', '/cdn/storage/attachments/' + pdf_id.decode(), cookie=owner)[2] == payload
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, pdf_id.decode()), {}, cookie=owner)[0] == 200
             assert search_cards(term) == (200, [])
         status, _, page, _ = upload('page.html', 'text/html', b'<script>alert(1)</script>', owner)
         html_att = [a for a in re.findall(rb'data-attachment="([^"]+)"', page) if a.decode() != att][0].decode()

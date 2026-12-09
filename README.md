@@ -44,6 +44,14 @@ so it can load the SQL, assets, and catalogs. Plain HTTP is the default.
 The [cross-build record](docs/cross.md) gives target-specific compiler and
 SQLite requirements.
 
+### PDF attachment indexing
+
+On Unix and Windows builds, put the `pdftotext` command from Poppler or
+Xpdf on the server’s `PATH` to make PDF text searchable after upload.
+Extraction reads up to 200 pages, with a 64 MiB input limit, a 2 MiB text
+limit, and a 10-second timeout. The PDF stays downloadable if extraction
+fails or the command is unavailable.
+
 ## Import a board ZIP
 
 In the HTML5 header, choose **Import board** and select the WeKan ZIP.
