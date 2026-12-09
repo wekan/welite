@@ -84,6 +84,129 @@ begin
     (MimeType = 'image/x-portable-graymap') or (MimeType = 'image/x-portable-pixmap');
 end;
 
+function IsPAM(const MimeType: string): Boolean;
+begin
+  Result := MimeType = 'image/x-portable-arbitrarymap';
+end;
+
+function ReadPAM(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+const MaxHeaderBytes = 8192;
+var Line, Key, Value, TupleType: string;
+  Width, Height, Depth, MaxValue, Split, ColorPlanes, RequiredPlanes: Integer;
+  SampleBytes, X, Y, Plane, Sample, Dest, Offset: Integer;
+  Row: TBytes;
+  Samples: array[0..3] of Byte;
+
+  function HeaderLine(out S: string): Boolean;
+  var C: Char;
+  begin
+    S := '';
+    while (Stream.Position < Stream.Size) and (Stream.Position < MaxHeaderBytes) do
+    begin
+      C := Chr(Stream.ReadByte);
+      if C = #10 then Exit(True);
+      S := S + C;
+    end;
+    Result := False;
+  end;
+
+  function ReadNumber(var Number: Integer): Boolean;
+  var C: Char;
+  begin
+    if (Number <> 0) or (Value = '') then Exit(False);
+    for C in Value do
+      if not (C in ['0'..'9']) then Exit(False);
+    Result := TryStrToInt(Value, Number) and (Number > 0);
+  end;
+
+begin
+  Result := False;
+  if not HeaderLine(Line) or (TrimRight(Line) <> 'P7') then Exit;
+  Width := 0;
+  Height := 0;
+  Depth := 0;
+  MaxValue := 0;
+  TupleType := '';
+  repeat
+    if not HeaderLine(Line) then Exit;
+    Line := Trim(Line);
+    if (Line = '') or (Line[1] = '#') then Continue;
+    if Line = 'ENDHDR' then Break;
+    Split := 1;
+    while (Split <= Length(Line)) and (Line[Split] > ' ') do Inc(Split);
+    Key := Copy(Line, 1, Split - 1);
+    Value := Trim(Copy(Line, Split, MaxInt));
+    case Key of
+      'WIDTH': if not ReadNumber(Width) then Exit;
+      'HEIGHT': if not ReadNumber(Height) then Exit;
+      'DEPTH': if not ReadNumber(Depth) then Exit;
+      'MAXVAL': if not ReadNumber(MaxValue) then Exit;
+      'TUPLTYPE':
+        begin
+          if Value = '' then Exit;
+          if TupleType <> '' then TupleType := TupleType + ' ';
+          TupleType := TupleType + Value;
+        end;
+      else Exit;
+    end;
+  until False;
+  Size := Point(Width, Height);
+  if not ValidSize(Size) or (Depth = 0) or (MaxValue = 0) or (MaxValue > 65535) then Exit;
+  if TupleType = '' then
+    case Depth of
+      1: TupleType := 'GRAYSCALE';
+      2: TupleType := 'GRAYSCALE_ALPHA';
+      3: TupleType := 'RGB';
+      4: TupleType := 'RGB_ALPHA';
+      else Exit;
+    end;
+  case TupleType of
+    'BLACKANDWHITE', 'BLACKANDWHITE_ALPHA':
+      begin
+        if MaxValue <> 1 then Exit;
+        ColorPlanes := 1;
+      end;
+    'GRAYSCALE', 'GRAYSCALE_ALPHA': ColorPlanes := 1;
+    'RGB', 'RGB_ALPHA': ColorPlanes := 3;
+    else Exit;
+  end;
+  RequiredPlanes := ColorPlanes;
+  if Copy(TupleType, Length(TupleType) - 5, 6) = '_ALPHA' then Inc(RequiredPlanes);
+  if Depth < RequiredPlanes then Exit;
+  SampleBytes := 1 + Ord(MaxValue > 255);
+  // Divide before multiplying so an untrusted depth cannot overflow.
+  if Depth > (Stream.Size - Stream.Position) div SampleBytes div Width div Height then Exit;
+  SetLength(Row, Width * Depth * SampleBytes);
+  SetLength(Pixels, Width * Height * 4);
+  Dest := 0;
+  for Y := 0 to Height - 1 do
+  begin
+    Stream.ReadBuffer(Row[0], Length(Row));
+    Offset := 0;
+    for X := 0 to Width - 1 do
+    begin
+      for Plane := 0 to Depth - 1 do
+      begin
+        Sample := Row[Offset];
+        Inc(Offset);
+        if SampleBytes = 2 then
+        begin
+          Sample := Sample * 256 + Row[Offset];
+          Inc(Offset);
+        end;
+        if Sample > MaxValue then Exit;
+        if Plane < RequiredPlanes then Samples[Plane] := (Sample * 255 + MaxValue div 2) div MaxValue;
+      end;
+      if ColorPlanes = 1 then FillByte(Pixels[Dest], 3, Samples[0])
+      else Move(Samples[0], Pixels[Dest], 3);
+      Pixels[Dest + 3] := 255;
+      if RequiredPlanes > ColorPlanes then Pixels[Dest + 3] := Samples[ColorPlanes];
+      Inc(Dest, 4);
+    end;
+  end;
+  Result := True;
+end;
+
 function ReadWebP(const Codec: TWebPCodec; Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
 var Data: TBytes; W, H: cint;
 begin
@@ -648,7 +771,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
+    IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IFDEF LINUX} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -1130,6 +1253,10 @@ begin
       else if IsIcon(MediaType) then
       begin
         if not ReadIcon(Input, Size, Source, Pixels) then Exit;
+      end
+      else if IsPAM(MediaType) then
+      begin
+        if not ReadPAM(Input, Size, Pixels) then Exit;
       end
       else if IsPCX(MediaType) then
       begin

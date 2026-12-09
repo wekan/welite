@@ -1275,6 +1275,47 @@ def http_checks(server, tmp, backend):
                 assert request('GET', icon_url, cookie=owner)[2] == icon
             assert request('POST', '%s/attachments/%s/delete' % (card_path, icon_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: PNG-backed ICO thumbnails over HTTP (%s SQLite)' % backend)
+        pam_header = (b'P7\n# 16-bit image with opacity\nWIDTH 2\nHEIGHT 1\n'
+                      b'DEPTH 4\nMAXVAL 1023\nTUPLTYPE RGB_ALPHA\nENDHDR\n')
+        pam = pam_header + struct.pack('>8H', 1023, 0, 0, 256, 0, 1023, 0, 1023)
+        monochrome = b'P7\nWIDTH 2\nHEIGHT 1\nDEPTH 1\nMAXVAL 1\nTUPLTYPE BLACKANDWHITE\nENDHDR\n\0\1'
+        for payload, expected in (
+            (pam, 200),
+            (monochrome, 200),
+            (pam[:-1], 302),
+            (pam[:-2] + b'\x04\0', 302),
+            (pam.replace(b'WIDTH 2', b'WIDTH 2\nWIDTH 2'), 302),
+        ):
+            status, _, page, _ = upload('small.pam', 'image/x-portable-arbitrarymap', payload, owner)
+            assert status == 200
+            pam_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            pam_url = '/cdn/storage/attachments/' + pam_id.decode()
+            status, headers, thumbnail, _ = request('GET', pam_url + '/thumbnail', cookie=owner)
+            assert status == expected, (status, expected, headers)
+            if expected == 200:
+                assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (2, 1)
+                if payload == pam:
+                    if webp:
+                        decode = webp.WebPDecodeRGBAInto
+                        decode.argtypes = (ctypes.c_char_p, ctypes.c_size_t, ctypes.c_void_p,
+                                           ctypes.c_size_t, ctypes.c_int)
+                        decode.restype = ctypes.c_void_p
+                        pixels = ctypes.create_string_buffer(8)
+                        assert decode(thumbnail, len(thumbnail), pixels, len(pixels), 8)
+                        assert pixels.raw[3] == 64
+                    else:
+                        offset, chunks = 8, []
+                        assert thumbnail[24:26] == bytes((8, 6))
+                        while offset < len(thumbnail):
+                            length, kind = struct.unpack_from('>I4s', thumbnail, offset)
+                            if kind == b'IDAT':
+                                chunks.append(thumbnail[offset + 8:offset + 8 + length])
+                            offset += 12 + length
+                        # The first pixel has no preceding bytes in any PNG filter.
+                        assert zlib.decompress(b''.join(chunks))[1:5] == bytes((255, 0, 0, 64))
+            assert request('GET', pam_url, cookie=owner)[2] == payload
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, pam_id.decode()), {}, cookie=owner)[0] == 200
+        print('PASS: PAM thumbnails and original downloads (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200
