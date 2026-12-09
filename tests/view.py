@@ -334,6 +334,34 @@ def http_checks(server, tmp, backend):
                 conn.execute('UPDATE boards SET settings_json=? WHERE id=?', (forecast_settings, board_id))
         print('PASS: Forecast minicard (%s SQLite)' % backend)
 
+        checkbox_route = '/b/%s/cards/%s' % (board_id, card_id)
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Checkbox <status>', 'type': 'checkbox', 'card': card_id}, cookie=owner)[0] == 200
+        details = request('GET', route + '/' + card_id, cookie=owner)[2]
+        checkbox_id = re.search(rb'/custom-fields/([^/"]+)/toggle"', details).group(1).decode()
+        def set_checkbox_minicard(visible):
+            return request('POST', '/_methods//boards/update',
+                           [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': visible}}],
+                           cookie=owner, as_json=True)[0]
+        checkbox_field_route = checkbox_route + '/custom-fields/' + checkbox_id
+        try:
+            assert request('POST', checkbox_field_route + '/toggle', {}, cookie=owner)[0] == 200
+            assert set_checkbox_minicard(True) == 200
+            assert b'minicard-custom-field-checkbox-icon' not in request('GET', route, cookie=owner)[2]
+            for state, icon, caption in ((True, b'fa-check-circle minicard-custom-field-checkbox-true', b'Yes'),
+                                         (False, b'fa-times-circle minicard-custom-field-checkbox-false', b'No')):
+                status, _, reply, _ = request('POST', '/_methods/setCardCustomFieldCheckbox',
+                                              [card_id, checkbox_id, state], cookie=owner, as_json=True)
+                assert status == 200, (status, reply)
+                page = request('GET', route, cookie=owner)[2]
+                assert icon + b'" role="img" aria-label="' + caption + b'"' in page, page[-1500:]
+            assert set_checkbox_minicard(False) == 200
+            assert b'minicard-custom-field-checkbox-icon' not in request('GET', route, cookie=owner)[2]
+        finally:
+            set_checkbox_minicard(False)
+            request('POST', checkbox_field_route + '/delete', {'card': card_id}, cookie=owner)
+        print('PASS: minicard checkbox icons (%s SQLite)' % backend)
+
         # Existing WeKan rows can contain a bulk checklist edit.
         checklist_row = dict(
             _id='bulk-checklist-history', entityType='checklist', entityId='checklist',

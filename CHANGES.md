@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show checked and unchecked custom fields as icons on HTML5 minicards,
+  with localized Yes and No labels. Unset fields stay hidden. The HTML4
+  view continues to display the checkbox value as text.
 - Edit checklist items as text from Checklist Actions with Markdown
   checkbox markers. Preview additions and removals before confirming.
   The save preserves metadata

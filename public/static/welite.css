@@ -278,3 +278,10 @@ body.has-hide-focus-outline :is(a, button, input, select, textarea, summary, [ta
   background-color: #ffd5d2;
   color: #6a1512;
 }
+
+.minicard .minicard-custom-field-checkbox-true {
+  color: #2ecc71;
+}
+.minicard .minicard-custom-field-checkbox-false {
+  color: #e74c3c;
+}

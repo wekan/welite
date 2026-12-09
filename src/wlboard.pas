@@ -207,9 +207,9 @@ begin
     HtmlAttr(Words.Text('save','Save'))+'"></form>';
 end;
 
-function CardFieldsHtml(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator;MiniCard:Boolean;RequireShown:Boolean=False):string;
+function CardFieldsHtml(Db:TWLDb;const S:TWLSession;const BoardId,CardId:string;Words:TWLTranslator;MiniCard:Boolean;Html5Minicard:Boolean=False):string;
 var Values:TJSONArray;Field,Definition:TJSONObject;Value,ShowLabel:TJSONData;
-  Policy:TFieldPolicy;Id,Caption,Display:string;I:Integer;
+  Policy:TFieldPolicy;Id,Caption,Display,Icon:string;I:Integer;
 begin
   Result:='';
   if S.UserId='' then Exit;
@@ -227,7 +227,7 @@ begin
         Definition:=ReadDefinition(Db,Id);
         if Definition=nil then Continue;
         try
-          if RequireShown and not Definition.Get('showOnCard',True) then Continue;
+          if Html5Minicard and not Definition.Get('showOnCard',True) then Continue;
           Display:='';
           if (Value<>nil) and (Value.JSONType<>jtNull) then Display:=MiniCardFieldValue(Db,BoardId,CardId,Definition,Value,Words);
           if not MiniCard and (Definition.Get('type','')='dropdown') and Policy.Allowed(Id,True) then
@@ -240,7 +240,15 @@ begin
           ShowLabel:=Definition.Find('showLabelOnMiniCard');
           if not MiniCard or ((ShowLabel<>nil) and (ShowLabel.JSONType=jtBoolean) and ShowLabel.AsBoolean) then
             Caption:=HtmlEncode(Definition.Get('name',''))+': ';
-          if MiniCard then
+          if Html5Minicard and (Definition.Get('type','')='checkbox') then
+          begin
+            if (Value.AsString='true') or (Value.AsString='1') then Icon:='fa-check-circle minicard-custom-field-checkbox-true'
+            else Icon:='fa-times-circle minicard-custom-field-checkbox-false';
+            Result:=Result+'<p class="minicard-custom-field">'+Caption+
+              '<i class="fa minicard-custom-field-checkbox-icon '+Icon+'" role="img" aria-label="'+
+              HtmlAttr(Display)+'" title="'+HtmlAttr(Display)+'"></i></p>';
+          end
+          else if MiniCard then
             Result:=Result+'<p class="minicard-custom-field">'+Caption+HtmlEncode(Display)+'</p>'
           else Result:=Result+'<p>'+Caption+HtmlEncode(Display)+'</p>';
         finally Definition.Free;end;
