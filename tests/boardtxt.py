@@ -1,6 +1,5 @@
 """Native board links, titles and empty/not-found states over real HTTP."""
 import html
-import ctypes
 import hashlib
 import struct
 import io
@@ -906,22 +905,10 @@ def run(request,database,administrator,member,base):
     tga_indexed = tga_indexed_header + bytes((0, 132, 255, 17))
     tga_indexed_rle_header = struct.pack('<BBBHHBHHHHBB', 0, 1, 9, 300, 1, 32, 0, 0, 1, 1, 16, 32)
     tga_indexed_rle = tga_indexed_rle_header + bytes((0, 0, 255, 96, 0x80)) + struct.pack('<H', 300)
-    def make_tiff(pixels, compression):
-        tags = [
-            (256, 4, 1), (257, 4, 1), (258, 3, 8), (259, 3, compression),
-            (262, 3, 1), (273, 4, 122), (277, 3, 1), (278, 4, 1), (279, 4, len(pixels)),
-        ]
-        return (b'II' + struct.pack('<HIH', 42, 8, len(tags))
-                + b''.join(struct.pack('<HHII', tag, kind, 1, value) for tag, kind, value in tags)
-                + bytes(4) + pixels)
-
+    from view import has_test_tiff, load_test_webp, make_tiff
     tiff = make_tiff(bytes((128,)), 1)
     compressed_tiff = make_tiff(zlib.compress(bytes((128,))), 8)
-    try:
-        tiff_preview = int(hasattr(ctypes.CDLL('libtiff.so.6'), 'TIFFOpenOptionsSetMaxCumulatedMemAlloc'))
-    except OSError:
-        tiff_preview = 0
-    from view import load_test_webp
+    tiff_preview = int(has_test_tiff())
     webp_preview = int(load_test_webp() is not None)
     webp = bytes.fromhex('524946461c000000574542505650384c100000002f000000000750c2fe47ff0311d1ff00')
     qoi_end = bytes(7) + b'\x01'

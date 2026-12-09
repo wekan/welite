@@ -233,13 +233,16 @@ so a WeKan link opens the same page in WeLite.
   selections recorded in CHANGES.md and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF, WebP, Netpbm (including visual
   PAM), WBMP, QOI, uncompressed and RLE TGA (8/16-bit grayscale,
-  15/16/24/32-bit truecolor and indexed), Linux TIFF, PNG- or bitmap-backed
+  15/16/24/32-bit truecolor and indexed), TIFF on Linux and macOS, PNG- or bitmap-backed
   ICO, and packed, indexed and planar RGB PCX decoders.
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on platforms beyond Linux,
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
+  macOS TIFF workbook HTTP verification (gallery thumbnails and original
+  downloads pass on both SQLite backends, but board Excel export returns
+  HTTP 500 in the focused native fixture);
   editing and deleting a custom field from the picker, as in WeKan's Card
   Settings; the minicard's other badges,
   PDF text extraction on platforms without `pdftotext`;

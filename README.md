@@ -44,6 +44,13 @@ so it can load the SQL, assets, and catalogs. Plain HTTP is the default.
 The [cross-build record](docs/cross.md) gives target-specific compiler and
 SQLite requirements.
 
+### TIFF attachment previews
+
+Linux and macOS can preview TIFF attachments in the gallery and in Excel
+exports when libtiff 4.6.1 or later is available as a shared library. On macOS,
+WeLite also searches the standard Homebrew prefixes. The original TIFF
+remains downloadable if the library is unavailable or decoding fails.
+
 ### PDF attachment indexing
 
 On Unix and Windows builds, put the `pdftotext` command from Poppler or

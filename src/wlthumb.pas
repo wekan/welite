@@ -740,7 +740,7 @@ begin
   Result := True;
 end;
 
-{$IFDEF LINUX}
+{$IF DEFINED(LINUX) OR DEFINED(DARWIN)}
 function IsTIFF(const MimeType: string): Boolean;
 begin
   Result := (MimeType = 'image/tiff') or (MimeType = 'image/x-tiff');
@@ -753,11 +753,19 @@ var Lib: TLibHandle; Options, Image: Pointer; W, H, I, A, ColorWord: Cardinal; P
   SetSingleLimit, SetTotalLimit: procedure(Options: Pointer; Limit: PtrInt); cdecl;
   OpenImage: function(Path, Mode: PChar; Options: Pointer): Pointer; cdecl;
   CloseImage: procedure(Image: Pointer); cdecl;
-  GetField: function(Image: Pointer; Tag: Cardinal; Value: PCardinal): cint; cdecl;
+  GetField: function(Image: Pointer; Tag: Cardinal): cint; cdecl; varargs;
   ReadRGBA: function(Image: Pointer; W, H: Cardinal; Raster: PCardinal; Orientation, StopOnError: cint): cint; cdecl;
 begin
   Result := False;
+  {$IFDEF DARWIN}
+  Lib := LoadLibrary('libtiff.6.dylib');
+  if Lib = NilHandle then
+    Lib := LoadLibrary('/opt/homebrew/opt/libtiff/lib/libtiff.6.dylib');
+  if Lib = NilHandle then
+    Lib := LoadLibrary('/usr/local/opt/libtiff/lib/libtiff.6.dylib');
+  {$ELSE}
   Lib := LoadLibrary('libtiff.so.6');
+  {$ENDIF}
   if Lib = NilHandle then Exit;
   try
     Pointer(NewOptions) := GetProcedureAddress(Lib, 'TIFFOpenOptionsAlloc');
@@ -827,7 +835,8 @@ begin
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
     IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
-    {$IFDEF LINUX} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
+    {$IFDEF LINUX} or (MediaType = 'image/gif') {$ENDIF}
+    {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or IsTIFF(MediaType) {$ENDIF};
 end;
 
 function ReadBE32(Stream: TStream): Cardinal;
@@ -1291,7 +1300,10 @@ begin
       begin
         if not ReadGif(Path, Size, Source) then Exit;
       end
-      else if IsTIFF(MediaType) then
+      else
+      {$ENDIF}
+      {$IF DEFINED(LINUX) OR DEFINED(DARWIN)}
+      if IsTIFF(MediaType) then
       begin
         if not ReadTIFF(Path, Size, Pixels) then Exit;
       end

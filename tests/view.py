@@ -61,6 +61,33 @@ def load_test_webp():
     return webp
 
 
+def has_test_tiff():
+    if sys.platform.startswith('linux'):
+        libraries = ('libtiff.so.6',)
+    elif sys.platform == 'darwin':
+        libraries = ('libtiff.6.dylib', '/opt/homebrew/opt/libtiff/lib/libtiff.6.dylib',
+                     '/usr/local/opt/libtiff/lib/libtiff.6.dylib')
+    else:
+        return False
+    for library in libraries:
+        try:
+            tiff = ctypes.CDLL(library)
+        except OSError:
+            continue
+        return hasattr(tiff, 'TIFFOpenOptionsSetMaxCumulatedMemAlloc')
+    return False
+
+
+def make_tiff(pixels, compression):
+    tags = [
+        (256, 4, 1), (257, 4, 1), (258, 3, 8), (259, 3, compression),
+        (262, 3, 1), (273, 4, 122), (277, 3, 1), (278, 4, 1), (279, 4, len(pixels)),
+    ]
+    return (b'II' + struct.pack('<HIH', 42, 8, len(tags))
+            + b''.join(struct.pack('<HHII', tag, kind, 1, value) for tag, kind, value in tags)
+            + bytes(4) + pixels)
+
+
 def free_port():
     s = socket.socket()
     s.bind(('127.0.0.1', 0))
@@ -1329,6 +1356,24 @@ def http_checks(server, tmp, backend):
             assert request('GET', wbmp_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, wbmp_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: WBMP thumbnails and original downloads (%s SQLite)' % backend)
+        if has_test_tiff():
+            tiff = make_tiff(bytes((128,)), 1)
+            for mime, payload, expected in (
+                ('image/tiff', tiff, 200),
+                ('image/x-tiff', make_tiff(zlib.compress(bytes((128,))), 8), 200),
+                ('image/tiff', tiff[:-1], 302),
+            ):
+                status, _, page, _ = upload('sample.tiff', mime, payload, owner)
+                assert status == 200
+                tiff_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+                tiff_url = '/cdn/storage/attachments/' + tiff_id.decode()
+                status, _, thumbnail, _ = request('GET', tiff_url + '/thumbnail', cookie=owner)
+                assert status == expected, (status, expected, thumbnail)
+                if expected == 200:
+                    assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (1, 1)
+                assert request('GET', tiff_url, cookie=owner)[2] == payload
+                assert request('POST', '%s/attachments/%s/delete' % (card_path, tiff_id.decode()), {}, cookie=owner)[0] == 200
+            print('PASS: TIFF thumbnails and original downloads (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200
