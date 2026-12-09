@@ -2386,5 +2386,7 @@
   "read-only-field": "Yalnız oxumaq üçün: dəyəri bütün üzvlər görür, yalnız lövhə inzibatçıları dəyişir",
   "custom-field-card-kinds": "Yalnız bu kart növlərində (heç biri seçilməyibsə: hər kart):",
   "card-kind-story": "Hekayə",
-  "card-kind-task": "Tapşırıq"
+  "card-kind-task": "Tapşırıq",
+  "cardKindPopup-title": "Kart növü",
+  "card-kind-none": "Adi kart"
 }

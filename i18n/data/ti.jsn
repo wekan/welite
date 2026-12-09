@@ -2386,5 +2386,7 @@
   "read-only-field": "ንንባብ ጥራይ፦ ኩሉ ኣባል ነቲ ዋጋ ይርኢ፡ ኣመሓደርቲ ሰሌዳ ጥራይ ይቕይሩዎ",
   "custom-field-card-kinds": "ኣብዞም ዓይነታት ካርድ ጥራይ (ዝተመርጸ የለን፡ ኩሉ ካርድ)፡",
   "card-kind-story": "ዛንታ",
-  "card-kind-task": "ዕማም"
+  "card-kind-task": "ዕማም",
+  "cardKindPopup-title": "ዓይነት ካርድ",
+  "card-kind-none": "ልሙድ ካርድ"
 }

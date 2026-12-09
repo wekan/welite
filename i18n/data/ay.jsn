@@ -2386,5 +2386,7 @@
   "read-only-field": "Liyiñakiwa: taqi masinakax chani uñjapxi, pirqa apnaqirinakakiw mayjt'ayapxi",
   "custom-field-card-kinds": "Aka karta kastanakanakiki (janiw kunas chimpuntatäkiti: taqi karta):",
   "card-kind-story": "Jawari",
-  "card-kind-task": "Lurawi"
+  "card-kind-task": "Lurawi",
+  "cardKindPopup-title": "Karta kasta",
+  "card-kind-none": "Sapa uru karta"
 }

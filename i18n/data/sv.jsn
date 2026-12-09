@@ -2386,5 +2386,7 @@
   "read-only-field": "Skrivskyddat: varje medlem ser värdet, bara tavlans administratörer ändrar det",
   "custom-field-card-kinds": "Endast på dessa korttyper (inget markerat: alla kort):",
   "card-kind-story": "Berättelse",
-  "card-kind-task": "Uppgift"
+  "card-kind-task": "Uppgift",
+  "cardKindPopup-title": "Korttyp",
+  "card-kind-none": "Vanligt kort"
 }

@@ -2386,5 +2386,7 @@
   "read-only-field": "Mung waca: kabeh anggota bisa ndeleng regane, mung admin papan sing bisa ngowahi",
   "custom-field-card-kinds": "Mung ing jinis kertu iki (ora ana sing dicenthang: kabeh kertu):",
   "card-kind-story": "Crita",
-  "card-kind-task": "Tugas"
+  "card-kind-task": "Tugas",
+  "cardKindPopup-title": "Jinis kertu",
+  "card-kind-none": "Kertu biasa"
 }

@@ -2386,5 +2386,7 @@
   "read-only-field": "Diňe okamak üçin: her agza bahany görýär, ony diňe tagta dolandyryjylary üýtgedýär",
   "custom-field-card-kinds": "Diňe şu kart görnüşlerinde (hiç zat bellenmedik: ähli kartlar):",
   "card-kind-story": "Hekaýa",
-  "card-kind-task": "Mesele"
+  "card-kind-task": "Mesele",
+  "cardKindPopup-title": "Kart görnüşi",
+  "card-kind-none": "Adaty kart"
 }

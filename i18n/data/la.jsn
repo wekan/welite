@@ -2386,5 +2386,7 @@
   "read-only-field": "Tantum legendus: omne membrum valorem videt, soli administratores tabulae eum mutant",
   "custom-field-card-kinds": "Tantum in his chartarum generibus (nullo notato: omnis charta):",
   "card-kind-story": "Fabula",
-  "card-kind-task": "Munus"
+  "card-kind-task": "Munus",
+  "cardKindPopup-title": "Genus chartae",
+  "card-kind-none": "Charta ordinaria"
 }

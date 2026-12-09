@@ -2307,7 +2307,7 @@ end;
 // the moveCardPopup, copyCardPopup and cardArchivePopup it opens.
 function CardMenuPopups(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, Slug, CardId, Title,
   LaneId, ListId: string; CanExport: Boolean): string;
-var Lanes, Lists, Boards, Preference: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem: string; i: Integer;
+var Lanes, Lists, Boards, Preference, KindRows: TWLRows; Base, BoardOptions, CopyBoards, PrefBoard, PrefCard, PrefItem, KindTitle, CurrentKind, KindItem, KindPopup: string; i: Integer;
   function Target(const Kind, Action, Extra, ButtonText: string; const Choices: string): string;
   begin
     Result := '<template class="js-pop-over-template" data-pop="' + Kind + '" data-title="' + HtmlAttr(ButtonText) + '">' +
@@ -2318,6 +2318,12 @@ var Lanes, Lists, Boards, Preference: TWLRows; Base, BoardOptions, CopyBoards, P
       PlaceOptions(Lists, ListId) + '</select><button class="primary confirm js-done" type="submit">' + E(Words.Text('done', 'Done')) +
       '</button></form></template>';
   end;
+  function KindOption(const Value, Key, Caption: string): string;
+  begin
+    Result := '<option value="' + Value + '"' + IfThen(Value = CurrentKind, ' selected', '') + '>' +
+      E(Words.Text(Key, Caption)) + '</option>';
+  end;
+
 begin
   BoardPlaces(Db, BoardId, '', Lanes, Lists);
   Base := '/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId);
@@ -2340,11 +2346,28 @@ begin
         '"><i class="fa ' + IfThen(Preference[0][0] = '1', 'fa-check-square-o', 'fa-square-o') +
         '" aria-hidden="true"></i> ' + E(Words.Text('show-list-on-minicard', 'Show List on Minicard')) + '</button></li>';
   end;
+  KindItem := ''; KindPopup := '';
+  KindRows := Db.Query('SELECT COALESCE(json_extract(extra_json,''$.cardKind''),'''') FROM cards WHERE id=' +
+    QuotedStr(CardId) + ' AND boardId=' + QuotedStr(BoardId) +
+    ' AND archived=0 AND deletedAt IS NULL AND COALESCE(type,''cardType-card'')=''cardType-card'';');
+  if Length(KindRows) = 1 then
+  begin
+    CurrentKind := KindRows[0][0];
+    if (CurrentKind <> 'story') and (CurrentKind <> 'task') then CurrentKind := '';
+    KindTitle := Words.Text('cardKindPopup-title', 'Card Kind');
+    KindItem := '<li><button class="js-open-card-kind" type="button">' + E(KindTitle) + '</button></li>';
+    KindPopup := '<template class="js-pop-over-template" data-pop="card-kind" data-title="' + HtmlAttr(KindTitle) +
+      '"><form class="js-card-kind-form" method="post" action="' + HtmlAttr(Base + '/kind') +
+      '"><label>' + E(KindTitle) + '<select name="kind">' +
+      KindOption('story', 'card-kind-story', 'Story') + KindOption('task', 'card-kind-task', 'Task') +
+      KindOption('', 'card-kind-none', 'Ordinary Card') + '</select></label>' +
+      '<button class="primary wide" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></template>';
+  end;
   Result := '<template class="js-pop-over-template" data-pop="card-actions" data-title="' +
     HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '"><ul class="pop-over-list">' +
     '<li><a class="js-copy-card-link" href="#" data-path="' + HtmlAttr(CardRoute(BoardId, Slug, CardId)) + '"><i class="fa fa-link"></i> ' +
     E(Words.Text('copy-card-link-to-clipboard', 'Copy card link to clipboard')) + '</a></li>' +
-    PrefItem + '<li><a class="js-move-card" href="#"><i class="fa fa-arrow-right"></i> ' + E(Words.Text('moveCardPopup-title', 'Move Card')) + '</a></li>' +
+    PrefItem + KindItem + '<li><a class="js-move-card" href="#"><i class="fa fa-arrow-right"></i> ' + E(Words.Text('moveCardPopup-title', 'Move Card')) + '</a></li>' +
     '<li><a class="js-copy-card" href="#"><i class="fa fa-copy"></i> ' + E(Words.Text('copyCardPopup-title', 'Copy Card')) + '</a></li>' +
     IfThen(CanExport, '<li><a class="js-open-card-export js-export-card" href="#"><i class="fa fa-download"></i> ' +
       E(Words.Text('export-card', 'Export card')) + '</a></li>', '') +
@@ -2352,7 +2375,7 @@ begin
       '/history?card=' + HtmlAttr(HTTPEncode(CardId)) + '" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
       E(Words.Text('history', 'History')) + '</a></li>', '') +
     '<li><a class="js-archive" href="#"><i class="fa fa-archive"></i> ' + E(Words.Text('archive', 'Archive')) + '</a></li></ul></template>' +
-    Target('move-card', '/move-to', '<label for="move-card-reason">' + E(Words.Text('move-reason', 'Move reason')) +
+    KindPopup + Target('move-card', '/move-to', '<label for="move-card-reason">' + E(Words.Text('move-reason', 'Move reason')) +
       '</label><input id="move-card-reason" name="reason" maxlength="1000">', Words.Text('moveCardPopup-title', 'Move Card'), CopyBoards) +
     Target('copy-card', '/copy-to', '<label for="copy-card-title">' + E(Words.Text('title', 'Title')) +
       '</label><textarea id="copy-card-title" name="title" rows="2">' + E(Title) + '</textarea>',
@@ -13626,6 +13649,7 @@ begin
   else if (n = 5) and (P[2] = 'members') then Action := 'remove-member'
   else if n = 3 then Action := 'add-card'
   else if (n = 5) and (P[4] = 'title') then Action := 'rename-card'
+  else if (n = 5) and (P[4] = 'kind') then Action := 'set-card-kind'
   else if (n = 5) and (P[4] = 'subtasks') then Action := 'add-subtask'
   else if (n = 5) and (P[4] = 'checklists') then Action := 'add-checklist'
   else if (n = 7) and (P[4] = 'comments') and (P[6] = 'edit') then Action := 'edit-comment'
@@ -13692,6 +13716,11 @@ begin
       Request.ContentFields.Values['inheritLabels'] = 'on', Error)
   else if Action = 'rename-card' then
     Code := RenameViewCard(T, S.UserId, BoardId, CardId, Title, Error)
+  else if Action = 'set-card-kind' then
+  begin
+    Code := SetViewCardKind(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['kind'], Error);
+    if Code = 200 then AnnounceToAll;
+  end
   else if Action = 'set-person' then
     Code := SetViewCardPerson(T, S.UserId, BoardId, CardId, Request.ContentFields.Values['field'],
       Request.ContentFields.Values['value'], Error)

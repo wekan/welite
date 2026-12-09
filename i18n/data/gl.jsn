@@ -2386,5 +2386,7 @@
   "read-only-field": "Só lectura: todos os membros ven o valor, só os administradores do taboleiro poden cambialo",
   "custom-field-card-kinds": "Só nestes tipos de tarxeta (ningún marcado: todas as tarxetas):",
   "card-kind-story": "Historia",
-  "card-kind-task": "Tarefa"
+  "card-kind-task": "Tarefa",
+  "cardKindPopup-title": "Tipo de tarxeta",
+  "card-kind-none": "Tarxeta ordinaria"
 }

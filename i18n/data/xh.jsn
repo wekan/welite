@@ -2386,5 +2386,7 @@
   "read-only-field": "Ukufunda kuphela: ilungu ngalinye libona ixabiso, ngabaphathi bebhodi kuphela abanokulitshintsha",
   "custom-field-card-kinds": "Kuphela kwezi ntlobo zekhadi (akukho nanye ikhethiweyo: onke amakhadi):",
   "card-kind-story": "Ibali",
-  "card-kind-task": "Umsebenzi"
+  "card-kind-task": "Umsebenzi",
+  "cardKindPopup-title": "Uhlobo lwekhadi",
+  "card-kind-none": "Ikhadi eliqhelekileyo"
 }

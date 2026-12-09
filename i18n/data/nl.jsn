@@ -2386,5 +2386,7 @@
   "read-only-field": "Alleen-lezen: elk lid ziet de waarde, alleen bordbeheerders wijzigen deze",
   "custom-field-card-kinds": "Alleen bij deze kaartsoorten (niets aangevinkt: elke kaart):",
   "card-kind-story": "Verhaal",
-  "card-kind-task": "Taak"
+  "card-kind-task": "Taak",
+  "cardKindPopup-title": "Kaartsoort",
+  "card-kind-none": "Gewone kaart"
 }

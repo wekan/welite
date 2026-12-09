@@ -2386,5 +2386,7 @@
   "read-only-field": "Nëmme liesen: all Member gesäit de Wäert, nëmmen Tafel-Administrateuren änneren en",
   "custom-field-card-kinds": "Nëmmen op dësen Kaartenaarten (keng ugekräizt: all Kaart):",
   "card-kind-story": "Geschicht",
-  "card-kind-task": "Aufgab"
+  "card-kind-task": "Aufgab",
+  "cardKindPopup-title": "Kaartenaart",
+  "card-kind-none": "Normal Kaart"
 }

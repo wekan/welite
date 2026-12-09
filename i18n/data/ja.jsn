@@ -2386,5 +2386,7 @@
   "read-only-field": "読み取り専用: 全メンバーが値を閲覧でき、変更できるのはボード管理者のみ",
   "custom-field-card-kinds": "これらのカードの種類のみ（何もチェックしない場合：すべてのカード）：",
   "card-kind-story": "ストーリー",
-  "card-kind-task": "タスク"
+  "card-kind-task": "タスク",
+  "cardKindPopup-title": "カードの種類",
+  "card-kind-none": "通常のカード"
 }

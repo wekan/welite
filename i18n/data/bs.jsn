@@ -2386,5 +2386,7 @@
   "read-only-field": "Samo za čitanje: svi članovi vide vrijednost, a mijenjaju je samo administratori table",
   "custom-field-card-kinds": "Samo na ovim vrstama kartica (ništa označeno: svaka kartica):",
   "card-kind-story": "Priča",
-  "card-kind-task": "Zadatak"
+  "card-kind-task": "Zadatak",
+  "cardKindPopup-title": "Vrsta kartice",
+  "card-kind-none": "Obična kartica"
 }

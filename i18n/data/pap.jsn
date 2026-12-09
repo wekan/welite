@@ -2386,5 +2386,7 @@
   "read-only-field": "Solamente pa lesa: tur miembro ta mira e balor, solamente administradónan di tabla por kambi'é",
   "custom-field-card-kinds": "Solamente riba e tiponan di karchi aki (niun marká: tur karchi):",
   "card-kind-story": "Historia",
-  "card-kind-task": "Tarea"
+  "card-kind-task": "Tarea",
+  "cardKindPopup-title": "Tipo di karchi",
+  "card-kind-none": "Karchi ordinario"
 }

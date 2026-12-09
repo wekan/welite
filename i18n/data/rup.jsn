@@ -2386,5 +2386,7 @@
   "read-only-field": "Mash di ghivãsiri: cafi membru vidi valoarea, mash administratorlji a tabelãlji u-alãxescu",
   "custom-field-card-kinds": "Mash pi aesti soiuri di cartã (tsiva semnat: cathi cartã):",
   "card-kind-story": "Pãrmithi",
-  "card-kind-task": "Huzmeti"
+  "card-kind-task": "Huzmeti",
+  "cardKindPopup-title": "Soi di cartã",
+  "card-kind-none": "Cartã di tuti dzãlili"
 }

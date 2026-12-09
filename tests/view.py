@@ -1428,18 +1428,28 @@ def http_checks(server, tmp, backend):
         assert (fields + '/toggle').encode() not in scoped
         assert b'minicard-custom-field">' not in request('GET', route, cookie=owner)[2]
         assert request('POST', fields, {'value': '30'}, cookie=owner)[0] == 404
-        for path in data.glob('**/files/db/wekan.db'):
-            with sqlite3.connect(path) as con:
-                if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
-                    continue
-                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.cardKind','story') WHERE id=?", (card_id,))
-        assert b'>123.45<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        kind_path = card_path + '/kind'
+        assert b'data-pop="card-kind"' in scoped
+        assert request('POST', kind_path, {'kind': 'invalid'}, cookie=owner)[0] == 400
+        assert request('POST', kind_path, {'kind': 'story'}, cookie=commenter)[0] == 403
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Story reference', 'type': 'text', 'card': card_id}, cookie=owner)[0] == 200
+        definitions = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        reference = re.search(rb'action="([^"]+/custom-fields/([^/"]+)/delete)"><p>Story reference', definitions)
+        assert reference
+        reference_delete, reference_id = (part.decode() for part in reference.groups())
+        assert method('/customFields/update', [{'_id': reference_id}, {'$set': {'cardKinds': ['story']}}])[0] == 200
+        for _ in range(2):
+            assert request('POST', kind_path, {'kind': 'story'}, cookie=owner)[0] == 200
+        story_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'<option value="story" selected>' in story_page and b'>123.45<' in story_page
+        assert story_page.count(('data-field="%s"' % reference_id).encode()) == 1
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', request('GET', route, cookie=owner)[2])
-        for path in data.glob('**/files/db/wekan.db'):
-            with sqlite3.connect(path) as con:
-                if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
-                    continue
-                con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.cardKind') WHERE id=?", (card_id,))
+        assert request('POST', kind_path, {'kind': 'task'}, cookie=owner)[0] == 200
+        task_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'<option value="task" selected>' in task_page and b'>123.45<' not in task_page
+        assert request('POST', kind_path, {'kind': ''}, cookie=owner)[0] == 200
+        assert request('POST', reference_delete, {}, cookie=owner)[0] == 200
         assert field_access(cardKinds=[]) == 200
         assert b'>123.45<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         mini_fields = request('GET', route, cookie=owner)[2]

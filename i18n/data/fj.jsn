@@ -2386,5 +2386,7 @@
   "read-only-field": "Wilika ga: na lewe ni soqosoqo kece e raica na ivakarau, ia ga na dauniveiliutaki ni vola e veisautaka",
   "custom-field-card-kinds": "Ena mataqali kadi oqo ga (kevaka e sega ni digitaki e dua: na kadi kece):",
   "card-kind-story": "Italanoa",
-  "card-kind-task": "Cakacaka"
+  "card-kind-task": "Cakacaka",
+  "cardKindPopup-title": "Mataqali kadi",
+  "card-kind-none": "Kadi vakatabakidua"
 }

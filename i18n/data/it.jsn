@@ -2386,5 +2386,7 @@
   "read-only-field": "Sola lettura: ogni membro vede il valore, solo gli amministratori della bacheca possono modificarlo",
   "custom-field-card-kinds": "Solo su questi tipi di scheda (nessuno selezionato: tutte le schede):",
   "card-kind-story": "Storia",
-  "card-kind-task": "Attività"
+  "card-kind-task": "Attività",
+  "cardKindPopup-title": "Tipo di scheda",
+  "card-kind-none": "Scheda ordinaria"
 }

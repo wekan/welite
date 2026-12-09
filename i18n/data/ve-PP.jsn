@@ -2386,5 +2386,7 @@
   "read-only-field": "Vaiše lugemha: kaik ühtnikad nägeba znamoičendan, vaiše laudan administratorad vajehtadas sen",
   "custom-field-card-kinds": "Vaiše nenil kartoiden tipoil (nimidä ei ole valitud: kaik kartad):",
   "card-kind-story": "Starin",
-  "card-kind-task": "Tego"
+  "card-kind-task": "Tego",
+  "cardKindPopup-title": "Kartan tip",
+  "card-kind-none": "Tavaline kart"
 }

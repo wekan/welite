@@ -2386,5 +2386,7 @@
   "read-only-field": "Hlɔ̃ ko: dzola ɖesiaɖe kpɔa asixɔxɔ la, kpekpeɖeŋu ƒe dziɖulawo koe trɔnɛ",
   "custom-field-card-kinds": "Le agbalẽvi ƒomevi siawo ko dzi (ne wometia ɖeke o: agbalẽvi ɖesiaɖe):",
   "card-kind-story": "Ŋutinya",
-  "card-kind-task": "Dɔ"
+  "card-kind-task": "Dɔ",
+  "cardKindPopup-title": "Agbalẽvi ƒomevi",
+  "card-kind-none": "Agbalẽvi gbadzaa"
 }

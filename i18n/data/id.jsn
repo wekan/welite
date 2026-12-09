@@ -2386,5 +2386,7 @@
   "read-only-field": "Hanya baca: setiap anggota dapat melihat nilainya, hanya admin papan yang dapat mengubahnya",
   "custom-field-card-kinds": "Hanya pada jenis kartu ini (tidak ada yang dicentang: semua kartu):",
   "card-kind-story": "Cerita",
-  "card-kind-task": "Tugas"
+  "card-kind-task": "Tugas",
+  "cardKindPopup-title": "Jenis kartu",
+  "card-kind-none": "Kartu biasa"
 }

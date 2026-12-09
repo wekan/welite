@@ -2386,5 +2386,7 @@
   "read-only-field": "Dušše lohkat: juohke lahttu oaidná árvvu, dušše távvalhálddašeaddjit rievdadit dan",
   "custom-field-card-kinds": "Dušše dáid goartašlájaide (ii mihkkege merkejuvvon: juohke goartta):",
   "card-kind-story": "Muitalus",
-  "card-kind-task": "Bargu"
+  "card-kind-task": "Bargu",
+  "cardKindPopup-title": "Goartta šládja",
+  "card-kind-none": "Dábálaš goartta"
 }

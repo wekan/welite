@@ -2386,5 +2386,7 @@
   "read-only-field": "Tikai lasāms: katrs dalībnieks redz vērtību, to maina tikai dēļa administratori",
   "custom-field-card-kinds": "Tikai šiem kartiņu veidiem (nekas nav atzīmēts: katra kartiņa):",
   "card-kind-story": "Stāsts",
-  "card-kind-task": "Uzdevums"
+  "card-kind-task": "Uzdevums",
+  "cardKindPopup-title": "Kartiņas veids",
+  "card-kind-none": "Parasta kartiņa"
 }

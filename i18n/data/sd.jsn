@@ -2386,5 +2386,7 @@
   "read-only-field": "رڳو پڙهڻ لاءِ: هر ميمبر قدر ڏسي ٿو، رڳو بورڊ ايڊمن ان کي بدلائين ٿا",
   "custom-field-card-kinds": "صرف انهن ڪارڊ قسمن تي (ڪجهه به نشان لڳل نه: هر ڪارڊ):",
   "card-kind-story": "ڪهاڻي",
-  "card-kind-task": "ڪم"
+  "card-kind-task": "ڪم",
+  "cardKindPopup-title": "ڪارڊ جو قسم",
+  "card-kind-none": "عام ڪارڊ"
 }

@@ -2386,5 +2386,7 @@
   "read-only-field": "Zan tlapohualiztli: nochtin tlacah quittah tlapoualli, zan huapalli itlayecanqueh quipatlah",
   "custom-field-card-kinds": "Zan ipan inin amatlapalli itlamantiliz (ayac machiyotilli: mochi amatlapalli):",
   "card-kind-story": "Tlahtolpouhqui",
-  "card-kind-task": "Tequitl"
+  "card-kind-task": "Tequitl",
+  "cardKindPopup-title": "Amatlapalli itlamantiliz",
+  "card-kind-none": "Amatlapalli zan quemeh"
 }

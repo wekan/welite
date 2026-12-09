@@ -2386,5 +2386,7 @@
   "read-only-field": "Bert lesing: allir limir síggja virðið, bert talvuumsitarar broyta tað",
   "custom-field-card-kinds": "Bara á hesum kortsløgum (einki krossað: øll kort):",
   "card-kind-story": "Søga",
-  "card-kind-task": "Uppgáva"
+  "card-kind-task": "Uppgáva",
+  "cardKindPopup-title": "Kortslag",
+  "card-kind-none": "Vanligt kort"
 }

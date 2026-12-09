@@ -2386,5 +2386,7 @@
   "read-only-field": "Go bala fela: leloko lengwe le lengwe le bona boleng, ke batsamaisi ba boto fela ba ba bo fetolang",
   "custom-field-card-kinds": "Fela mo mefuteng eno ya dikarata (ga go se se tshwailweng: karata nngwe le nngwe):",
   "card-kind-story": "Kgang",
-  "card-kind-task": "Tiro"
+  "card-kind-task": "Tiro",
+  "cardKindPopup-title": "Mofuta wa karata",
+  "card-kind-none": "Karata e e tlwaelegileng"
 }

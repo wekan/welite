@@ -2386,5 +2386,7 @@
   "read-only-field": "صرف پرنہٕ خٲطرٕ: پرٛتھ ممبر چھُ قدر وُچھان، صرف بورڈ ایڈمن چھِ تمِچ تبدیلی کران",
   "custom-field-card-kinds": "صرف یِمن کارڈ قسمن پیٚٹھ (کانٛہ نشان نہٕ: ہر کارڈ):",
   "card-kind-story": "کہانی",
-  "card-kind-task": "کام"
+  "card-kind-task": "کام",
+  "cardKindPopup-title": "کارڈٕچ قسم",
+  "card-kind-none": "عام کارڈ"
 }

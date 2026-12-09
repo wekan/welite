@@ -2386,5 +2386,7 @@
   "read-only-field": "Només de lectura: tots els membres veuen el valor, però només els administradors del tauler el poden canviar",
   "custom-field-card-kinds": "Només en aquests tipus de fitxa (cap marcat: totes les fitxes):",
   "card-kind-story": "Història",
-  "card-kind-task": "Tasca"
+  "card-kind-task": "Tasca",
+  "cardKindPopup-title": "Tipus de fitxa",
+  "card-kind-none": "Fitxa ordinària"
 }

@@ -2386,5 +2386,7 @@
   "read-only-field": "לקריאה בלבד: כל חבר רואה את הערך, רק מנהלי הלוח משנים אותו",
   "custom-field-card-kinds": "רק בסוגי הכרטיסים האלה (אף אחד לא מסומן: כל כרטיס):",
   "card-kind-story": "סיפור",
-  "card-kind-task": "משימה"
+  "card-kind-task": "משימה",
+  "cardKindPopup-title": "סוג כרטיס",
+  "card-kind-none": "כרטיס רגיל"
 }

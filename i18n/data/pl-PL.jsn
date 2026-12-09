@@ -2386,5 +2386,7 @@
   "read-only-field": "Tylko do odczytu: każdy członek widzi wartość, zmieniają ją tylko administratorzy tablicy",
   "custom-field-card-kinds": "Tylko dla tych rodzajów kart (nic nie zaznaczono: każda karta):",
   "card-kind-story": "Historyjka użytkownika",
-  "card-kind-task": "Zadanie"
+  "card-kind-task": "Zadanie",
+  "cardKindPopup-title": "Rodzaj karty",
+  "card-kind-none": "Zwykła karta"
 }

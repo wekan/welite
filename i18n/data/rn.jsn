@@ -2386,5 +2386,7 @@
   "read-only-field": "Gusoma gusa: umunywanyi wese abona agaciro, abayobozi b'icapa gusa ni bo bagahindura",
   "custom-field-card-kinds": "Ku moko y'amakarata gusa (nta na kimwe catowe: amakarata yose):",
   "card-kind-story": "Inkuru",
-  "card-kind-task": "Igikorwa"
+  "card-kind-task": "Igikorwa",
+  "cardKindPopup-title": "Ubwoko bw'ikarata",
+  "card-kind-none": "Ikarata isanzwe"
 }

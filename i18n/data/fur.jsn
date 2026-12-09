@@ -2386,5 +2386,7 @@
   "read-only-field": "Dome di leture: ogni membri al viot il valôr, dome i aministradôrs de taule lu cambiin",
   "custom-field-card-kinds": "Dome su chescj gjenars di cjartis (nissun segnât: dutis lis cjartis):",
   "card-kind-story": "Storie",
-  "card-kind-task": "Ativitât"
+  "card-kind-task": "Ativitât",
+  "cardKindPopup-title": "Gjenar di cjarte",
+  "card-kind-none": "Cjarte ordenarie"
 }

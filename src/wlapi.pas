@@ -230,6 +230,7 @@ function CreateViewCard(const T:TWLTenant;const UserId,BoardId,ListId,Swimlane,T
 // PUT /api/boards/:boardId/lists/:listId/cards/:cardId checks a title: board
 // write access, the card on that board, a title that is text. Returns the
 // HTTP status (200 when renamed) and sends nothing.
+function SetViewCardKind(const T:TWLTenant;const UserId,BoardId,CardId,Kind:string;out Error:string):Integer;
 function RenameViewCard(const T:TWLTenant;const UserId,BoardId,CardId,Title:string;out Error:string):Integer;
 // A list added from a view, as WeKan's createListAfter adds one
 // (server/models/lists.js): with board write access, into the swimlane of
@@ -18160,6 +18161,41 @@ begin
   if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId)>0) then begin Error:='Card not found';Exit(404);end;
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
   if not ApiChildrenBelong(T.Db,BoardId,'','',CardId,'','','','') then begin Error:='Card not found';Exit(404);end;
+  Result:=200;
+end;
+
+function SetViewCardKind(const T:TWLTenant;const UserId,BoardId,CardId,Kind:string;out Error:string):Integer;
+var Scope,Permission,Guard,Extra,Fields:string;Policy:TFieldPolicy;
+begin
+  Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
+  if Result<>200 then Exit;
+  if (Kind<>'') and (Kind<>'story') and (Kind<>'task') then
+  begin Error:='Invalid card kind';Exit(400);end;
+  Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
+    ' AND COALESCE(type,''cardType-card'')=''cardType-card''';
+  if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
+  begin Error:='Card kind cannot be changed';Exit(403);end;
+  Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,CardId);
+  try
+    Permission:=Policy.ScopeBoardExpression(True);
+  finally Policy.Free;end;
+  Guard:='SELECT CASE WHEN ('+Permission+') AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+    ') THEN 1 ELSE json(''Card kind write refused'') END; ';
+  Fields:='';
+  if Kind='' then Extra:='json_remove(extra_json,''$.cardKind'')'
+  else
+  begin
+    Extra:='json_set(extra_json,''$.cardKind'','+QuotedStr(Kind)+')';
+    Fields:='INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT '+QuotedStr(CardId)+
+      ',f.id,NULL FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id'+
+      ' JOIN custom_field_card_kinds k ON k.customFieldId=f.id WHERE b.boardId='+QuotedStr(BoardId)+
+      ' AND k.kind='+QuotedStr(Kind)+' AND (f.adminOnly=0 OR EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.boardId'+
+      ' AND m.userId='+QuotedStr(UserId)+' AND m.isActive=1 AND m.isAdmin=1))'+
+      ' AND NOT EXISTS(SELECT 1 FROM card_custom_field_values v WHERE v.cardId='+QuotedStr(CardId)+
+      ' AND v.customFieldId=f.id); ';
+  end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+'UPDATE cards SET extra_json='+Extra+' WHERE '+Scope+'; '+Fields+'COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not save card kind';Exit(500);end;
   Result:=200;
 end;
 

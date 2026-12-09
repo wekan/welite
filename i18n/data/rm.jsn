@@ -2386,5 +2386,7 @@
   "read-only-field": "Mo per leger: mintga commember vesa la valur, mo administraturs da la tabella la midan",
   "custom-field-card-kinds": "Mo per quests geners da carta (nagin marcà: mintga carta):",
   "card-kind-story": "Istorgia",
-  "card-kind-task": "Incumbensa"
+  "card-kind-task": "Incumbensa",
+  "cardKindPopup-title": "Gener da carta",
+  "card-kind-none": "Carta ordinaria"
 }

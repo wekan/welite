@@ -2386,5 +2386,7 @@
   "read-only-field": "Inléite amháin: feiceann gach ball an luach, ach ní féidir ach le riarthóirí an chláir é a athrú",
   "custom-field-card-kinds": "Ar na cineálacha cárta seo amháin (gan aon cheann marcáilte: gach cárta):",
   "card-kind-story": "Scéal",
-  "card-kind-task": "Tasc"
+  "card-kind-task": "Tasc",
+  "cardKindPopup-title": "Cineál cárta",
+  "card-kind-none": "Gnáthchárta"
 }

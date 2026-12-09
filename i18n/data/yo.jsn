@@ -2386,5 +2386,7 @@
   "read-only-field": "Kika nikan: gbogbo ọmọ ẹgbẹ ri iye naa, awọn alakoso pátákó nikan ni o le yi pada",
   "custom-field-card-kinds": "Lori awọn iru kaadi wọnyi nikan (ko si eyi ti a samisi: gbogbo kaadi):",
   "card-kind-story": "Itan",
-  "card-kind-task": "Iṣẹ-ṣiṣe"
+  "card-kind-task": "Iṣẹ-ṣiṣe",
+  "cardKindPopup-title": "Iru kaadi",
+  "card-kind-none": "Kaadi lasan"
 }

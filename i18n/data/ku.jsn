@@ -2386,5 +2386,7 @@
   "read-only-field": "Tenê xwendin: her endam nirxê dibîne, tenê rêveberên depoyê wê diguherînin",
   "custom-field-card-kinds": "Tenê li ser van cureyên kartê (tu tişt nehatiye nîşankirin: her kart):",
   "card-kind-story": "Çîrok",
-  "card-kind-task": "Erk"
+  "card-kind-task": "Erk",
+  "cardKindPopup-title": "Cureyê kartê",
+  "card-kind-none": "Karta asayî"
 }

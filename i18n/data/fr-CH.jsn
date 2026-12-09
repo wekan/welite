@@ -2386,5 +2386,7 @@
   "read-only-field": "Lecture seule : chaque membre voit la valeur, seuls les administrateurs du tableau la modifient",
   "custom-field-card-kinds": "Uniquement pour ces types de carte (aucun coché : toutes les cartes) :",
   "card-kind-story": "Récit utilisateur",
-  "card-kind-task": "Tâche"
+  "card-kind-task": "Tâche",
+  "cardKindPopup-title": "Type de carte",
+  "card-kind-none": "Carte ordinaire"
 }

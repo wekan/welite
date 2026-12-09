@@ -2386,5 +2386,7 @@
   "read-only-field": "Heluhelu wale nō: ʻike nā lālā a pau i ka waiwai, ʻo nā luna papa wale nō ke hoʻololi iā ia",
   "custom-field-card-kinds": "Ma kēia mau ʻano kāleka wale nō (ʻaʻohe i kaha ʻia: nā kāleka a pau):",
   "card-kind-story": "Moʻolelo",
-  "card-kind-task": "Hana"
+  "card-kind-task": "Hana",
+  "cardKindPopup-title": "Ke ʻano kāleka",
+  "card-kind-none": "Kāleka maʻamau"
 }

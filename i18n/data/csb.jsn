@@ -2386,5 +2386,7 @@
   "read-only-field": "Blós do czëtaniô: kòżdi nôleżnik widzy wôrtnotã, blós administratorzë tôflë jã zmieniają",
   "custom-field-card-kinds": "Blós dlô tëch ôrtów kôrtów (nic nie zaznaczoné: wszëtczé kôrtë):",
   "card-kind-story": "Historiô",
-  "card-kind-task": "Zadanié"
+  "card-kind-task": "Zadanié",
+  "cardKindPopup-title": "Ôrt kôrtë",
+  "card-kind-none": "Zwëkłô kôrta"
 }

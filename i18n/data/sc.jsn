@@ -2386,5 +2386,7 @@
   "read-only-field": "Isceti letura: cada sòtziu bidet su valore, isceti sos amministradores de sa tàula ddu cambiant",
   "custom-field-card-kinds": "Petzi in custos tipos de carta (nudda marcadu: totu sas cartas):",
   "card-kind-story": "Istòria",
-  "card-kind-task": "Atividade"
+  "card-kind-task": "Atividade",
+  "cardKindPopup-title": "Tipu de carta",
+  "card-kind-none": "Carta normale"
 }

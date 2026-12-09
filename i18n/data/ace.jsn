@@ -2386,5 +2386,7 @@
   "read-only-field": "Baca mantong: bandum anggota jeuet kalon nilai, admin papan mantong jeuet ubah",
   "custom-field-card-kinds": "Cuma bak jeunèh kad nyoe (hana nyang geucontreng: mandum kad):",
   "card-kind-story": "Carita",
-  "card-kind-task": "Tugas"
+  "card-kind-task": "Tugas",
+  "cardKindPopup-title": "Jeunèh kad",
+  "card-kind-none": "Kad biasa"
 }

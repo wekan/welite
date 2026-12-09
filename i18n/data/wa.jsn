@@ -2386,5 +2386,7 @@
   "read-only-field": "Seulmint lere: tos les mimbes veyèt l' valixhance, seulmint les manaedjeus do tåvlea l' candjèt",
   "custom-field-card-kinds": "Seulmint so ces sôres di cåtes ci (nou marké: tchaeke cåte):",
   "card-kind-story": "Istwere",
-  "card-kind-task": "Bouye"
+  "card-kind-task": "Bouye",
+  "cardKindPopup-title": "Sôre di cåte",
+  "card-kind-none": "Cåte ordinaire"
 }

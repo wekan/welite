@@ -2386,5 +2386,7 @@
   "read-only-field": "Doar citire: fiecare membru vede valoarea, numai administratorii panoului o modifică",
   "custom-field-card-kinds": "Doar pe aceste tipuri de card (nimic bifat: fiecare card):",
   "card-kind-story": "Poveste",
-  "card-kind-task": "Sarcină"
+  "card-kind-task": "Sarcină",
+  "cardKindPopup-title": "Tipul cardului",
+  "card-kind-none": "Card obișnuit"
 }

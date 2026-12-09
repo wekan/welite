@@ -2386,5 +2386,7 @@
   "read-only-field": "Soło łetura: ogni membro el vede el vałor, soło i aministradori del quadro i ło canbia",
   "custom-field-card-kinds": "Soło so sti tipi de scheda (gnente segnà: ogni scheda):",
   "card-kind-story": "Storia",
-  "card-kind-task": "Conpito"
+  "card-kind-task": "Conpito",
+  "cardKindPopup-title": "Tipo de scheda",
+  "card-kind-none": "Scheda normałe"
 }

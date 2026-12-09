@@ -2386,5 +2386,7 @@
   "read-only-field": "Ino do czytanio: kożdy czōnek widzi wert, ino admini tabule go zmiyniajōm",
   "custom-field-card-kinds": "Ino lo tych zort kart (nic niy zaznaczōne: kŏżdŏ karta):",
   "card-kind-story": "Gyszichta",
-  "card-kind-task": "Zadanie"
+  "card-kind-task": "Zadanie",
+  "cardKindPopup-title": "Zorta karty",
+  "card-kind-none": "Zwykłŏ karta"
 }

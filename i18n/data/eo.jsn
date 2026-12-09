@@ -2386,5 +2386,7 @@
   "read-only-field": "Nurlege: ĉiu membro vidas la valoron, nur tabuladministrantoj ŝanĝas ĝin",
   "custom-field-card-kinds": "Nur ĉe ĉi tiuj kartaj specoj (nenio markita: ĉiu karto):",
   "card-kind-story": "Rakonto",
-  "card-kind-task": "Tasko"
+  "card-kind-task": "Tasko",
+  "cardKindPopup-title": "Karta speco",
+  "card-kind-none": "Ordinara karto"
 }

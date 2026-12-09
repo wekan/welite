@@ -2386,5 +2386,7 @@
   "read-only-field": "Kalan dɔrɔn: tɔnden bɛɛ bɛ hakɛ ye, walan ɲɛmɔgɔw dɔrɔn bɛ se k'a yɛlɛma",
   "custom-field-card-kinds": "Nin karti suguyaw dɔrɔn kan (ni foyi ma sugandi: karti bɛɛ):",
   "card-kind-story": "Maana",
-  "card-kind-task": "Baara"
+  "card-kind-task": "Baara",
+  "cardKindPopup-title": "Karti suguya",
+  "card-kind-none": "Karti gansan"
 }

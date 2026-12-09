@@ -2386,5 +2386,7 @@
   "read-only-field": "Okokubala kuphela: wonke amalunga abona inani, ngabaphathi bebhodi kuphela abalitshintshayo",
   "custom-field-card-kinds": "Kuphela kulezi zinhlobo zamakhadi (akukho okukhethiweyo: wonke amakhadi):",
   "card-kind-story": "Indaba",
-  "card-kind-task": "Umsebenzi"
+  "card-kind-task": "Umsebenzi",
+  "cardKindPopup-title": "Uhlobo lwekhadi",
+  "card-kind-none": "Ikhadi elivamileyo"
 }

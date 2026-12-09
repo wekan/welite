@@ -2386,5 +2386,7 @@
   "read-only-field": "Faqat oʻqish uchun: qiymatni barcha aʼzolar koʻradi, faqat taxta maʼmurlari oʻzgartiradi",
   "custom-field-card-kinds": "Faqat shu karta turlarida (hech narsa belgilanmagan: har bir karta):",
   "card-kind-story": "Hikoya",
-  "card-kind-task": "Vazifa"
+  "card-kind-task": "Vazifa",
+  "cardKindPopup-title": "Karta turi",
+  "card-kind-none": "Oddiy karta"
 }

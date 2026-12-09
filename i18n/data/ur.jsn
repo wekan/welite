@@ -2386,5 +2386,7 @@
   "read-only-field": "صرف پڑھنے کے لیے: ہر رکن قدر دیکھ سکتا ہے، صرف بورڈ کے منتظمین اسے بدل سکتے ہیں",
   "custom-field-card-kinds": "صرف ان کارڈ اقسام پر (کوئی نشان زد نہیں: ہر کارڈ):",
   "card-kind-story": "کہانی",
-  "card-kind-task": "کام"
+  "card-kind-task": "کام",
+  "cardKindPopup-title": "کارڈ کی قسم",
+  "card-kind-none": "عام کارڈ"
 }

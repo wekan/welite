@@ -2386,5 +2386,7 @@
   "read-only-field": "खाली पढ़े खातिर: हर सदस्य मान देखेला, खाली बोर्ड प्रशासक ओकरा के बदलेला",
   "custom-field-card-kinds": "खाली एह कार्ड प्रकार पर (कुछो ना चुनल: हर कार्ड):",
   "card-kind-story": "कहानी",
-  "card-kind-task": "काम"
+  "card-kind-task": "काम",
+  "cardKindPopup-title": "कार्ड के प्रकार",
+  "card-kind-none": "साधारण कार्ड"
 }

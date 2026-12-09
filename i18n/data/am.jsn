@@ -2386,5 +2386,7 @@
   "read-only-field": "ለንባብ ብቻ፦ ሁሉም አባላት እሴቱን ያያሉ፣ የሰሌዳ አስተዳዳሪዎች ብቻ ይቀይሩታል",
   "custom-field-card-kinds": "በእነዚህ የካርድ አይነቶች ላይ ብቻ (ምንም ካልተመረጠ፦ በሁሉም ካርዶች)፦",
   "card-kind-story": "የተጠቃሚ ታሪክ",
-  "card-kind-task": "ተግባር"
+  "card-kind-task": "ተግባር",
+  "cardKindPopup-title": "የካርድ አይነት",
+  "card-kind-none": "መደበኛ ካርድ"
 }

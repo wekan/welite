@@ -2386,5 +2386,7 @@
   "read-only-field": "Te reidön: liman alik logon väladi, te guvans taba votükons oni",
   "custom-field-card-kinds": "Te su sots kadas at (nonik pevälon: kad alik):",
   "card-kind-story": "Konot",
-  "card-kind-task": "Bligäd"
+  "card-kind-task": "Bligäd",
+  "cardKindPopup-title": "Sot kada",
+  "card-kind-none": "Kad kösömik"
 }

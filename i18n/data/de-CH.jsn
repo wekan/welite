@@ -2386,5 +2386,7 @@
   "read-only-field": "Schreibgeschützt: Jedes Mitglied sieht den Wert, nur Administratoren der Arbeitstafel können ihn ändern",
   "custom-field-card-kinds": "Nur bei diesen Kartenarten (nichts angekreuzt: jede Karte):",
   "card-kind-story": "User-Story",
-  "card-kind-task": "Aufgabe"
+  "card-kind-task": "Aufgabe",
+  "cardKindPopup-title": "Kartenart",
+  "card-kind-none": "Gewöhnliche Karte"
 }

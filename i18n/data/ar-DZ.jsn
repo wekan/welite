@@ -2386,5 +2386,7 @@
   "read-only-field": "للقراءة فقط: يرى كل عضو القيمة، ولا يغيرها إلا مسؤولو اللوحة",
   "custom-field-card-kinds": "فقط على أنواع البطاقات هذه (بدون تحديد: كل بطاقة):",
   "card-kind-story": "قصة",
-  "card-kind-task": "مهمة"
+  "card-kind-task": "مهمة",
+  "cardKindPopup-title": "نوع البطاقة",
+  "card-kind-none": "بطاقة عادية"
 }

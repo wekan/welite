@@ -2386,5 +2386,7 @@
   "read-only-field": "Faitau na o ia: e vaai sui uma i le tau, ae na o pule o le laupapa e suia",
   "custom-field-card-kinds": "Na'o ituaiga pepa nei (leai se mea ua siaki: pepa uma):",
   "card-kind-story": "Tala",
-  "card-kind-task": "Galuega"
+  "card-kind-task": "Galuega",
+  "cardKindPopup-title": "Ituaiga pepa",
+  "card-kind-none": "Pepa masani"
 }

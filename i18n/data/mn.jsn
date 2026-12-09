@@ -2386,5 +2386,7 @@
   "read-only-field": "Зөвхөн унших: бүх гишүүн утгыг харах ба зөвхөн самбарын админ өөрчилнө",
   "custom-field-card-kinds": "Зөвхөн эдгээр картын төрөлд (юу ч сонгоогүй: бүх карт):",
   "card-kind-story": "Түүх",
-  "card-kind-task": "Даалгавар"
+  "card-kind-task": "Даалгавар",
+  "cardKindPopup-title": "Картын төрөл",
+  "card-kind-none": "Энгийн карт"
 }

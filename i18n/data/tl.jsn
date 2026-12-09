@@ -2386,5 +2386,7 @@
   "read-only-field": "Basahin lamang: nakikita ng bawat miyembro ang halaga, ang mga admin lang ng pisara ang nagbabago nito",
   "custom-field-card-kinds": "Sa mga uring ito ng kard lamang (walang naka-tsek: bawat kard):",
   "card-kind-story": "Kuwento",
-  "card-kind-task": "Gawain"
+  "card-kind-task": "Gawain",
+  "cardKindPopup-title": "Uri ng kard",
+  "card-kind-none": "Karaniwang kard"
 }

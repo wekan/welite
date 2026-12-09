@@ -2386,5 +2386,7 @@
   "read-only-field": "ᐅᖃᓕᒫᕆᐊᖅᑐᐊᖅ: ᐃᓚᐅᔪᓕᒫᑦ ᑕᑯᔪᓐᓇᖅᑕᖓ, ᐊᓪᓚᕕᒻᒥ ᐊᐅᓚᑦᓯᔩᑦ ᑭᓯᒥ ᐊᓯᔾᔨᖅᑐᓐᓇᖅᑕᖓ",
   "custom-field-card-kinds": "ᑖᒃᑯᓂᖓ ᐊᓪᓚᖅᓯᒪᔪᓂ ᑭᓯᐊᓂ (ᓇᓗᓇᐃᖅᑕᐅᙱᑦᑐᖅ: ᐊᓪᓚᖅᓯᒪᔪᑦ ᑕᒪᕐᒥᒃ):",
   "card-kind-story": "ᐅᓂᑉᑳᖅ",
-  "card-kind-task": "ᐱᓕᕆᐊᖅ"
+  "card-kind-task": "ᐱᓕᕆᐊᖅ",
+  "cardKindPopup-title": "ᐊᓪᓚᖅᓯᒪᔪᐃᑦ ᖃᓄᐃᑦᑐᐅᓂᖓ",
+  "card-kind-none": "ᐊᓪᓚᖅᓯᒪᔪᖅ ᓈᒻᒪᑦᑐᖅ"
 }

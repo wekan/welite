@@ -2386,5 +2386,7 @@
   "read-only-field": "Atuarneqarsinnaasoq kisimi: ilaasortat tamarmik naleqarnera takusinnaavaat, ilisarnaatip aqutsisui kisimik allanngortitsisinnaapput",
   "custom-field-card-kinds": "Kortsit suussusii makku kisiisa (sumik nalunaaqutaqanngitsoq: kortsit tamarmik):",
   "card-kind-story": "Oqaluttuaq",
-  "card-kind-task": "Suliassaq"
+  "card-kind-task": "Suliassaq",
+  "cardKindPopup-title": "Kortsip suussusia",
+  "card-kind-none": "Kortsi nalinginnaasoq"
 }

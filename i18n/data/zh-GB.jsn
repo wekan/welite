@@ -2386,5 +2386,7 @@
   "read-only-field": "只读：所有成员都能看到该值，只有看板管理员可以修改",
   "custom-field-card-kinds": "仅用于这些卡片类型（均未勾选：所有卡片）：",
   "card-kind-story": "故事",
-  "card-kind-task": "任务"
+  "card-kind-task": "任务",
+  "cardKindPopup-title": "卡片类型",
+  "card-kind-none": "普通卡片"
 }

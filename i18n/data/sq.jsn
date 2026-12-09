@@ -2386,5 +2386,7 @@
   "read-only-field": "Vetëm për lexim: çdo anëtar e sheh vlerën, vetëm administratorët e tabelës e ndryshojnë",
   "custom-field-card-kinds": "Vetëm në këto lloje kartash (asnjë e shënuar: çdo kartë):",
   "card-kind-story": "Histori",
-  "card-kind-task": "Detyrë"
+  "card-kind-task": "Detyrë",
+  "cardKindPopup-title": "Lloji i kartës",
+  "card-kind-none": "Kartë e zakonshme"
 }

@@ -2386,5 +2386,7 @@
   "read-only-field": "Ọgụgụ naanị: onye otu ọ bụla na-ahụ uru ahụ, naanị ndị nchịkwa bọọdụ na-agbanwe ya",
   "custom-field-card-kinds": "Naanị n'ụdị kaadị ndị a (ọ dịghị nke akara: kaadị ọ bụla):",
   "card-kind-story": "Akụkọ",
-  "card-kind-task": "Ọrụ"
+  "card-kind-task": "Ọrụ",
+  "cardKindPopup-title": "Ụdị kaadị",
+  "card-kind-none": "Kaadị nkịtị"
 }

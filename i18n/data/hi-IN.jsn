@@ -2386,5 +2386,7 @@
   "read-only-field": "केवल पढ़ने के लिए: हर सदस्य मान देख सकता है, केवल बोर्ड व्यवस्थापक उसे बदल सकते हैं",
   "custom-field-card-kinds": "केवल इन कार्ड प्रकारों पर (कोई चिह्नित नहीं: हर कार्ड):",
   "card-kind-story": "कहानी",
-  "card-kind-task": "कार्य"
+  "card-kind-task": "कार्य",
+  "cardKindPopup-title": "कार्ड का प्रकार",
+  "card-kind-none": "साधारण कार्ड"
 }
