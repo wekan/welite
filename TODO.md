@@ -229,9 +229,12 @@ so a WeKan link opens the same page in WeLite.
   reliably (REST API, viewport, RTL, stability and notification specs among
   them, and restore-wip-limit once the WIP limit methods and the Archive's
   restore at a hard limit were in).
-  By what they wait for: field-group parity beyond the JSON and ZIP selections
-  recorded in CHANGES.md, inline Excel previews for formats outside the existing PNG, JPEG, BMP, GIF,
-  WebP, Netpbm (including visual PAM), QOI, uncompressed and RLE 8/16-bit grayscale and 15/16/24/32-bit truecolor TGA, indexed TGA, Linux TIFF and PNG- or bitmap-backed ICO and packed, indexed and planar RGB PCX decoder support.
+  Remaining coverage includes field-group parity beyond the JSON and ZIP
+  selections recorded in CHANGES.md and inline Excel previews for formats
+  beyond the supported PNG, JPEG, BMP, GIF, WebP, Netpbm (including visual
+  PAM), WBMP, QOI, uncompressed and RLE TGA (8/16-bit grayscale,
+  15/16/24/32-bit truecolor and indexed), Linux TIFF, PNG- or bitmap-backed
+  ICO, and packed, indexed and planar RGB PCX decoders.
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:

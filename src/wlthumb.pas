@@ -84,6 +84,61 @@ begin
     (MimeType = 'image/x-portable-graymap') or (MimeType = 'image/x-portable-pixmap');
 end;
 
+function IsWBMP(const MimeType: string): Boolean;
+begin
+  Result := MimeType = 'image/vnd.wap.wbmp';
+end;
+
+function ReadWBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+var Header, Value: Byte;
+  Width, Height, Stride, X, Y, Dest: Integer;
+  Row: TBytes;
+
+  function Dimension: Integer;
+  var I: Integer; B: Byte;
+  begin
+    Result := 0;
+    for I := 1 to 5 do
+    begin
+      if Stream.Position >= Stream.Size then Exit(0);
+      B := Stream.ReadByte;
+      if Result > MaxPixels div 128 then Exit(0);
+      Result := Result * 128 + (B and $7F);
+      if Result > MaxPixels then Exit(0);
+      if B and $80 = 0 then Exit;
+    end;
+    Result := 0;
+  end;
+
+begin
+  Result := False;
+  if (Stream.Size < 5) or (Stream.ReadByte <> 0) then Exit;
+  Header := Stream.ReadByte;
+  // Type 0 permits the two extension-type bits with no extension header.
+  if Header and $9F <> 0 then Exit;
+  Width := Dimension;
+  Height := Dimension;
+  Size := Point(Width, Height);
+  if not ValidSize(Size) then Exit;
+  Stride := (Width + 7) div 8;
+  if Stream.Size - Stream.Position <> Int64(Stride) * Height then Exit;
+  SetLength(Row, Stride);
+  SetLength(Pixels, Width * Height * 4);
+  Dest := 0;
+  for Y := 0 to Height - 1 do
+  begin
+    Stream.ReadBuffer(Row[0], Stride);
+    for X := 0 to Width - 1 do
+    begin
+      Value := 255 * Ord(Row[X div 8] and ($80 shr (X and 7)) <> 0);
+      FillByte(Pixels[Dest], 3, Value);
+      Pixels[Dest + 3] := 255;
+      Inc(Dest, 4);
+    end;
+  end;
+  Result := True;
+end;
+
 function IsPAM(const MimeType: string): Boolean;
 begin
   Result := MimeType = 'image/x-portable-arbitrarymap';
@@ -771,7 +826,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
+    IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IFDEF LINUX} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -1253,6 +1308,10 @@ begin
       else if IsIcon(MediaType) then
       begin
         if not ReadIcon(Input, Size, Source, Pixels) then Exit;
+      end
+      else if IsWBMP(MediaType) then
+      begin
+        if not ReadWBMP(Input, Size, Pixels) then Exit;
       end
       else if IsPAM(MediaType) then
       begin

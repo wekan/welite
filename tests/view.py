@@ -1316,6 +1316,19 @@ def http_checks(server, tmp, backend):
             assert request('GET', pam_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, pam_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: PAM thumbnails and original downloads (%s SQLite)' % backend)
+        wbmp = b'\x00\x00\x81\x01\x02' + (b'\x80' + bytes(15) + b'\x80') * 2
+        for payload, expected in ((wbmp, 200), (wbmp[:-1], 302), (b'\x01' + wbmp[1:], 302)):
+            status, _, page, _ = upload('sample.wbmp', 'image/vnd.wap.wbmp', payload, owner)
+            assert status == 200
+            wbmp_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            wbmp_url = '/cdn/storage/attachments/' + wbmp_id.decode()
+            status, _, thumbnail, _ = request('GET', wbmp_url + '/thumbnail', cookie=owner)
+            assert status == expected
+            if expected == 200:
+                assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (129, 2)
+            assert request('GET', wbmp_url, cookie=owner)[2] == payload
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, wbmp_id.decode()), {}, cookie=owner)[0] == 200
+        print('PASS: WBMP thumbnails and original downloads (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200
