@@ -239,7 +239,7 @@ so a WeKan link opens the same page in WeLite.
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
   editing and deleting a custom field from the picker, as in WeKan's Card
   Settings; the minicard's other badges,
-  PDF and XLSX text extraction for attachment indexing on WeLite uploads;
+  PDF text extraction for attachment indexing on WeLite uploads;
   37-card-drag-sort's mobile card controls and touch drags;
   card-window-touch-drag, card-popup-over-header and card-over-header-ios-stacking,
   which need the card opened as a window, as WeKan's Card Settings has it;

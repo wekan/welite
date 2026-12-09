@@ -19601,10 +19601,13 @@ begin
   GenericType:=(Mime='') or (Mime='application/octet-stream') or (Mime='application/zip');
   if (Mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document') or
     (GenericType and SameText(ExtractFileExt(FileName),'.docx')) then
-    Raw:=ReadOfficeSearchText(Content,MaxSearchBytes,False)
+    Raw:=ReadOfficeSearchText(Content,MaxSearchBytes,oskWord)
   else if (Mime='application/vnd.openxmlformats-officedocument.presentationml.presentation') or
     (GenericType and SameText(ExtractFileExt(FileName),'.pptx')) then
-    Raw:=ReadOfficeSearchText(Content,MaxSearchBytes,True)
+    Raw:=ReadOfficeSearchText(Content,MaxSearchBytes,oskPresentation)
+  else if (Mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') or
+    (GenericType and SameText(ExtractFileExt(FileName),'.xlsx')) then
+    Raw:=ReadOfficeSearchText(Content,MaxSearchBytes,oskWorkbook)
   else
   begin
     if (Mime<>'text/plain') and (Mime<>'text/csv') and (Mime<>'text/tab-separated-values') and

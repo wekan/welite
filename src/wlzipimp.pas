@@ -5,6 +5,8 @@ interface
 
 uses Classes, fpjson;
 
+type TOfficeSearchKind = (oskWord, oskPresentation, oskWorkbook);
+
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
 function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath: string; out RollbackJournal: Boolean): Boolean;
@@ -13,7 +15,7 @@ function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
-function ReadOfficeSearchText(Input: TStream; Limit: Integer; Presentation: Boolean): string;
+function ReadOfficeSearchText(Input: TStream; Limit: Integer; Kind: TOfficeSearchKind): string;
 function ReadTrelloZip(const Bytes: RawByteString): TJSONArray;
 function ReadMarkdownZip(const Bytes: RawByteString; IncludeTables:Boolean=False; IncludeIssues:Boolean=False): TJSONArray;
 
@@ -137,17 +139,18 @@ begin
   Output := nil;
 end;
 
-function ReadOfficeSearchText(Input: TStream; Limit: Integer; Presentation: Boolean): string;
+function ReadOfficeSearchText(Input: TStream; Limit: Integer; Kind: TOfficeSearchKind): string;
 const
   WordMember = 'word/document.xml';
-  SlidePrefix = 'ppt/slides/slide';
+  SharedMember = 'xl/sharedStrings.xml';
+  SharedKey = '!';
   MaxParts = 200;
   MaxExpanded = 96 * 1024 * 1024;
   Transitional = 'http://schemas.openxmlformats.org/';
   Strict = 'http://purl.oclc.org/ooxml/';
 var Archive: TUnZipper; Zip: TArchiveZipReader; Item: TFullZipFileEntry;
-  Selected: TStringList; Text: TMemoryStream; Settings: TXMLReaderSettings;
-  I, Part, Count: Integer; Expanded: Int64; Name, Number: string; Digit: Char;
+  Selected, Shared: TStringList; Text: TMemoryStream; Settings: TXMLReaderSettings;
+  I, Part, Count: Integer; Expanded: Int64; Name, Number, PartPrefix, PartKey: string; Digit: Char;
   RootName, RootNamespace, TextNamespace: XMLString;
 
   procedure Append(const Value: string);
@@ -161,24 +164,106 @@ var Archive: TUnZipper; Zip: TArchiveZipReader; Item: TFullZipFileEntry;
     Result := (URI = Transitional + Suffix + '/2006/main') or (URI = Strict + Suffix + '/main');
   end;
 
-  procedure AppendPart(const Entry: TFullZipFileEntry);
-  var XML: TStream; Reader: TXMLTextReader; TextDepth: Integer; TextNode: Boolean;
+  procedure AppendPart(const Entry: TFullZipFileEntry; IsSharedPart: Boolean);
+  var XML: TStream; Reader: TXMLTextReader; Cell: TMemoryStream;
+    TextDepth, CellDepth, InlineDepth, Index: Integer; TextNode: Boolean;
+    ExpectedRoot: XMLString; CellKind, Value: string;
+
+    procedure WorkbookNode;
+    begin
+      case Reader.NodeType of
+        ntElement:
+          begin
+            TextDepth := -1;
+            if not TextNode then Exit;
+            if IsSharedPart then
+            begin
+              if (Reader.Depth = 1) and (Reader.LocalName = 'si') then
+              begin
+                CellDepth := Reader.Depth;
+                Cell.Clear;
+                // Empty items still occupy a shared string index.
+                Shared.Add('');
+              end
+              else if (CellDepth >= 0) and (Reader.LocalName = 't') then
+                TextDepth := Reader.Depth;
+            end
+            else if Reader.LocalName = 'c' then
+            begin
+              CellDepth := Reader.Depth;
+              InlineDepth := -1;
+              CellKind := UTF8Encode(Reader.GetAttribute('t'));
+              Cell.Clear;
+            end
+            else if (CellDepth >= 0) and (Reader.Depth = CellDepth + 1) then
+            begin
+              if (CellKind = 'inlineStr') and (Reader.LocalName = 'is') then InlineDepth := Reader.Depth
+              else if (CellKind <> 'inlineStr') and (Reader.LocalName = 'v') then TextDepth := Reader.Depth;
+            end
+            else if (InlineDepth >= 0) and (Reader.LocalName = 't') then TextDepth := Reader.Depth;
+          end;
+        ntText, ntWhitespace, ntSignificantWhitespace:
+          if (TextDepth >= 0) and (Reader.Depth = TextDepth + 1) then
+          begin
+            Value := UTF8Encode(Reader.Value);
+            if Length(Value) > Limit - Cell.Size then raise EConvertError.Create('Workbook cell exceeds limit');
+            if Value <> '' then Cell.WriteBuffer(Value[1], Length(Value));
+          end;
+        ntEndElement:
+          begin
+            TextDepth := -1;
+            if not TextNode then Exit;
+            if Reader.Depth = InlineDepth then InlineDepth := -1;
+            if (Reader.Depth <> CellDepth) or
+              (IsSharedPart and (Reader.LocalName <> 'si')) or
+              (not IsSharedPart and (Reader.LocalName <> 'c')) then Exit;
+            CellDepth := -1;
+            SetString(Value, PChar(Cell.Memory), Cell.Size);
+            if IsSharedPart then Shared[Shared.Count - 1] := Value
+            else
+            begin
+              if CellKind = 's' then
+              begin
+                if not TryStrToInt(Trim(Value), Index) or (Index < 0) or (Index >= Shared.Count) then Exit;
+                Value := Shared[Index];
+              end;
+              if Value <> '' then
+              begin
+                Append(Value);
+                Append(' ');
+              end;
+            end;
+          end;
+      end;
+    end;
+
   begin
     XML := Zip.Extract(Archive, Entry);
     Reader := nil;
+    Cell := nil;
     try
       Reader := TXMLTextReader.Create(XML, '', Settings);
+      if Kind = oskWorkbook then Cell := TMemoryStream.Create;
+      ExpectedRoot := RootName;
+      if IsSharedPart then ExpectedRoot := 'sst';
       TextDepth := -1;
+      CellDepth := -1;
+      InlineDepth := -1;
       while Reader.Read do
       begin
         if Reader.Depth > 128 then raise EConvertError.Create('Office XML nesting exceeds limit');
         TextNode := MatchesNamespace(Reader.NamespaceURI, TextNamespace);
+        if (Reader.NodeType = ntElement) and (Reader.Depth = 0) and
+          ((Reader.LocalName <> ExpectedRoot) or not MatchesNamespace(Reader.NamespaceURI, RootNamespace)) then
+          raise EConvertError.Create('Invalid Office XML root');
+        if Kind = oskWorkbook then
+        begin
+          WorkbookNode;
+          Continue;
+        end;
         case Reader.NodeType of
           ntElement:
             begin
-              if (Reader.Depth = 0) and ((Reader.LocalName <> RootName) or
-                not MatchesNamespace(Reader.NamespaceURI, RootNamespace)) then
-                raise EConvertError.Create('Invalid Office XML root');
               TextDepth := -1;
               if not TextNode then Continue;
               if Reader.LocalName = 't' then TextDepth := Reader.Depth
@@ -195,6 +280,7 @@ var Archive: TUnZipper; Zip: TArchiveZipReader; Item: TFullZipFileEntry;
         end;
       end;
     finally
+      Cell.Free;
       Reader.Free;
       XML.Free;
     end;
@@ -203,21 +289,32 @@ var Archive: TUnZipper; Zip: TArchiveZipReader; Item: TFullZipFileEntry;
 begin
   Result := '';
   if (Input.Size <= 0) or (Input.Size > MaxArchive) or (Limit <= 0) then Exit;
-  if Presentation then
-  begin
-    RootName := 'sld';
-    RootNamespace := 'presentationml';
-    TextNamespace := 'drawingml';
-  end
-  else
-  begin
-    RootName := 'document';
-    RootNamespace := 'wordprocessingml';
-    TextNamespace := RootNamespace;
+  case Kind of
+    oskWord:
+      begin
+        RootName := 'document';
+        RootNamespace := 'wordprocessingml';
+        TextNamespace := RootNamespace;
+      end;
+    oskPresentation:
+      begin
+        RootName := 'sld';
+        RootNamespace := 'presentationml';
+        TextNamespace := 'drawingml';
+        PartPrefix := 'ppt/slides/slide';
+      end;
+    oskWorkbook:
+      begin
+        RootName := 'worksheet';
+        RootNamespace := 'spreadsheetml';
+        TextNamespace := RootNamespace;
+        PartPrefix := 'xl/worksheets/sheet';
+      end;
   end;
   Archive := TUnZipper.Create;
   Zip := TArchiveZipReader.Create;
   Selected := TStringList.Create;
+  Shared := TStringList.Create;
   Text := TMemoryStream.Create;
   Settings := TXMLReaderSettings.Create;
   try
@@ -235,18 +332,23 @@ begin
       begin
         Item := Archive.Entries[I];
         Name := Item.ArchiveFileName;
-        Part := 0;
-        if Presentation then
+        if Kind = oskWord then
         begin
-          if not AnsiStartsStr(SlidePrefix, Name) or not AnsiEndsStr('.xml', Name) then Continue;
-          Number := Copy(Name, Length(SlidePrefix) + 1, Length(Name) - Length(SlidePrefix) - 4);
+          if Name <> WordMember then Continue;
+          PartKey := '0';
+        end
+        else if (Kind = oskWorkbook) and (Name = SharedMember) then PartKey := SharedKey
+        else
+        begin
+          if not AnsiStartsStr(PartPrefix, Name) or not AnsiEndsStr('.xml', Name) then Continue;
+          Number := Copy(Name, Length(PartPrefix) + 1, Length(Name) - Length(PartPrefix) - 4);
           for Digit in Number do
             if not (Digit in ['0'..'9']) then begin Number := ''; Break; end;
           if not TryStrToInt(Number, Part) or (Part <= 0) then Continue;
-        end
-        else if Name <> WordMember then Continue;
+          PartKey := Format('%.10d', [Part]);
+        end;
         if Item.IsLink or Item.IsDirectory or (Item.Size <= 0) or (Item.Size > Limit) then Exit;
-        Selected.AddObject(Format('%.10d', [Part]), Item);
+        Selected.AddObject(PartKey, Item);
       end;
       Settings.Namespaces := True;
       Settings.DisallowDoctype := True;
@@ -256,6 +358,13 @@ begin
       Settings.ConformanceLevel := clDocument;
       Settings.MaxChars := Limit;
       Expanded := 0;
+      if (Selected.Count > 0) and (Selected[0] = SharedKey) then
+      begin
+        Item := TFullZipFileEntry(Selected.Objects[0]);
+        Expanded := Item.Size;
+        AppendPart(Item, True);
+        Selected.Delete(0);
+      end;
       Count := Selected.Count;
       if Count > MaxParts then Count := MaxParts;
       for I := 0 to Count - 1 do
@@ -263,7 +372,7 @@ begin
         Item := TFullZipFileEntry(Selected.Objects[I]);
         Inc(Expanded, Item.Size);
         if Expanded > MaxExpanded then Exit;
-        AppendPart(Item);
+        AppendPart(Item, False);
         if I < Count - 1 then Append(' ');
       end;
       if Text.Size > 0 then SetString(Result, PChar(Text.Memory), Text.Size);
@@ -273,6 +382,7 @@ begin
   finally
     Settings.Free;
     Text.Free;
+    Shared.Free;
     Selected.Free;
     Archive.Free;
     Zip.Free;

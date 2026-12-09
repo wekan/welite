@@ -1404,6 +1404,34 @@ def http_checks(server, tmp, backend):
             assert request('GET', '/cdn/storage/attachments/' + slide_id.decode(), cookie=owner)[2] == slides
             assert request('POST', '%s/attachments/%s/delete' % (card_path, slide_id.decode()), {}, cookie=owner)[0] == 200
             assert search_cards(term) == (200, [])
+        sheet_ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+        workbook = office_package({
+            'xl/worksheets/sheet10.xml':
+                f'<s:worksheet xmlns:s="{sheet_ns}"><s:sheetData><s:row><s:c t="inlineStr">'
+                '<s:is><s:t>tenth sheet</s:t></s:is></s:c></s:row></s:sheetData></s:worksheet>',
+            'xl/worksheets/sheet2.xml':
+                f'<s:worksheet xmlns:s="{sheet_ns}"><s:sheetData><s:row><s:c t="str">'
+                '<s:f>unindexed formula</s:f><s:v>cached output</s:v></s:c></s:row></s:sheetData></s:worksheet>',
+            'xl/worksheets/sheet1.xml':
+                f'<s:worksheet xmlns:s="{sheet_ns}"><s:sheetData><s:row><s:c t="s"><s:v>1</s:v></s:c>'
+                '<s:c t="inlineStr"><s:is><s:r><s:t>in</s:t></s:r><s:r><s:t>line text</s:t></s:r></s:is></s:c>'
+                '<s:c t="s"><s:v>98765</s:v></s:c></s:row></s:sheetData></s:worksheet>',
+            'xl/sharedStrings.xml':
+                f'<s:sst xmlns:s="{sheet_ns}"><s:si/><s:si><s:r><s:t>shared &amp; </s:t></s:r>'
+                '<s:r><s:t>résumé</s:t></s:r></s:si><s:si><s:t>unreferenced string</s:t></s:si></s:sst>',
+        })
+        xlsx_type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        for mime in (xlsx_type, 'application/octet-stream'):
+            status, _, page, _ = upload('workbook.xlsx', mime, workbook, owner)
+            assert status == 200
+            workbook_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            term = 'shared & résumé inline text cached output tenth sheet'
+            assert [match['id'] for match in search_cards(term)[1]] == [card_id]
+            for absent in ('unindexed formula', 'unreferenced string', '98765'):
+                assert search_cards(absent) == (200, [])
+            assert request('GET', '/cdn/storage/attachments/' + workbook_id.decode(), cookie=owner)[2] == workbook
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, workbook_id.decode()), {}, cookie=owner)[0] == 200
+            assert search_cards(term) == (200, [])
         status, _, page, _ = upload('page.html', 'text/html', b'<script>alert(1)</script>', owner)
         html_att = [a for a in re.findall(rb'data-attachment="([^"]+)"', page) if a.decode() != att][0].decode()
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s' % html_att, cookie=owner)
