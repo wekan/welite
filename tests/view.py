@@ -1515,6 +1515,26 @@ def http_checks(server, tmp, backend):
         definition = json.loads(request('GET', '/api/boards/%s/custom-fields/%s' % (board_id, check_id), headers=auth)[2])
         assert definition['settings'] == {'extra': 'keep', 'currencyCode': 'JPY'}
         assert request('POST', check_delete, {}, cookie=owner)[0] == 200
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Template check', 'type': 'stringtemplate', 'card': card_id}, cookie=owner)[0] == 200
+        definitions = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        template_delete, template_id = (part.decode() for part in re.search(
+            rb'action="([^"]+/custom-fields/([^/"]+)/delete)"><p>Template check', definitions).groups())
+        assert b'data-template-setting="stringtemplateFormat"' in definitions
+        assert b'data-template-setting="stringtemplateSeparator"' in definitions
+        template_path = card_path + '/custom-fields/' + template_id
+        assert request('POST', template_path + '/toggle', {}, cookie=owner)[0] == 200
+        assert request('POST', template_path, [('value', 'one'), ('value', 'two')], cookie=owner)[0] == 200
+        template_settings = {'settings.stringtemplateFormat': '[%{value}]', 'settings.stringtemplateSeparator': ' / '}
+        assert method('/customFields/update', [{'_id': field_id}, {'$set': template_settings}])[0] == 400
+        assert method('/customFields/update', [{'_id': template_id}, {'$set': template_settings}], cookie=silent)[0] == 403
+        assert method('/customFields/update', [{'_id': template_id}, {'$set': template_settings}])[0] == 200
+        template_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'>[one] / [two]<' in template_page
+        assert method('/customFields/update', [{'_id': template_id},
+                      {'$set': {'settings.stringtemplateSeparator': ''}}])[0] == 200
+        assert b'>[one][two]<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert request('POST', template_delete, {}, cookie=owner)[0] == 200
         for term in ('123.45', '+123,450'):
             assert [match['id'] for match in search_cards(term)[1]] == [card_id]
         assert search_cards('123')[1] == []

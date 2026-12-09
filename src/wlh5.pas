@@ -1898,7 +1898,7 @@ begin
   Result := '';
   if not (Writable and BoardAllows(Db, BoardId, 'allowsCustomFields')) then Exit;
   R := Db.Query('SELECT f.id,f.name,f.type,COALESCE(v.value,''''),COALESCE(f.currencyCode,''''),' +
-    'COALESCE(f.stringtemplateFormat,''''),COALESCE(f.stringtemplateSeparator,'''') FROM card_custom_field_values v ' +
+    'COALESCE(f.stringtemplateFormat,''%{value}''),COALESCE(f.stringtemplateSeparator,'' '') FROM card_custom_field_values v ' +
     'JOIN custom_fields f ON f.id=v.customFieldId JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' WHERE v.cardId=' + QuotedStr(CardId) + ' AND ' +
     FieldCardKindExpression('f.id', 'v.cardId') + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
@@ -1939,8 +1939,8 @@ begin
           if Kind = 'dropdownMultiSelect' then
             Shown := Shown + IfThen(Shown <> '', ', ', '') + ItemName(Arr.Items[j].AsString)
           else
-            Shown := Shown + IfThen(Shown <> '', IfThen(R[i][6] <> '', R[i][6], ' '), '') +
-              StringReplace(IfThen(R[i][5] <> '', R[i][5], '%{value}'), '%{value}', Arr.Items[j].AsString, [rfReplaceAll]);
+            Shown := Shown + IfThen(j > 0, R[i][6], '') +
+              StringReplace(R[i][5], '%{value}', Arr.Items[j].AsString, [rfReplaceAll]);
         end;
     end
     else if Kind = 'dropdown' then Shown := ItemName(Value)
@@ -2065,6 +2065,7 @@ begin
     ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''story'')' +
     ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''task''),' +
     FieldCardKindExpression('f.id', QuotedStr(CardId)) + ',f.type,f.showSumAtTopOfList,COALESCE(f.currencyCode,'''')' +
+    ',COALESCE(f.stringtemplateFormat,''%{value}''),COALESCE(f.stringtemplateSeparator,'' '')' +
     ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' ORDER BY f.name,f.id;');
   Edits := '';
@@ -2103,6 +2104,12 @@ begin
         HtmlAttr(R[i][0]) + '"><label>' + E(Words.Text('name', 'Name')) +
         '<input type="text" name="name" required maxlength="200" value="' + HtmlAttr(R[i][1]) + '"></label>' +
         IfThen(R[i][12] = 'currency', FieldCurrencySelect(Words, R[i][14]), '') +
+        IfThen(R[i][12] = 'stringtemplate',
+          '<label>' + E(Words.Text('custom-field-stringtemplate-format', 'Format (use %{value} as placeholder)')) +
+          '<input type="text" data-template-setting="stringtemplateFormat" maxlength="8192" value="' + HtmlAttr(R[i][15]) +
+          '"></label><label>' + E(Words.Text('custom-field-stringtemplate-separator', 'Separator')) +
+          '<input type="text" data-template-setting="stringtemplateSeparator" maxlength="8192" value="' + HtmlAttr(R[i][16]) +
+          '"></label>', '') +
         FieldFlag('showOnCard', 'show-field-on-card', 'Show this field on card', R[i][3]) +
         FieldFlag('automaticallyOnCard', 'automatically-field-on-card', 'Add field to new cards', R[i][4]) +
         FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
@@ -8998,6 +9005,14 @@ begin
         if (V.JSONType <> jtString) or not MatchStr(V.AsString, FieldCurrencyCodes) or
           (Length(T.Db.Query('SELECT 1 WHERE 1' + TypeGuard + ';')) <> 1) then Exit;
         Cols := Cols + ',currencyCode=' + QuotedStr(V.AsString);
+      end
+      else if (Path = 'settings.stringtemplateFormat') or (Path = 'settings.stringtemplateSeparator') then
+      begin
+        TypeGuard := ' AND EXISTS(SELECT 1 FROM custom_fields WHERE id=' + QuotedStr(Id) + ' AND type=''stringtemplate'')';
+        if (V.JSONType <> jtString) or (Length(V.AsString) > 8192) or (Pos(#0, V.AsString) <> 0) or
+          (Length(T.Db.Query('SELECT 1 WHERE 1' + TypeGuard + ';')) <> 1) then Exit;
+        Cols := Cols + ',' + IfThen(Path = 'settings.stringtemplateFormat', 'stringtemplateFormat', 'stringtemplateSeparator') +
+          '=' + QuotedStr(V.AsString);
       end
       else if (Path = 'cardKinds') and (V is TJSONArray) and (V.Count <= 2) then
       begin

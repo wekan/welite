@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Edit a string-template field's format and separator from the card
+  picker. Saved items keep their original values, and an empty separator
+  joins them directly.
 - Change a currency field's code from the card picker. Saved amounts and
   other field settings are preserved.
 - Include date custom fields in list-header ranges from the card picker.
