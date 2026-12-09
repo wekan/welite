@@ -925,7 +925,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         if (form.dataset.source === 'plane' && /[.](csv|json)$/i.test(file.name)) {
           return file.text().then(function (data) { return callAsync('importBoard', data, {}, 'plane'); });
         }
-        if ((form.dataset.source === 'notion' && /[.]csv$/i.test(file.name)) || form.dataset.source === 'mslists') {
+        if ((form.dataset.source === 'notion' && /[.]csv$/i.test(file.name)) || ['mslists', 'azuredevops'].includes(form.dataset.source)) {
           return file.text().then(function (data) { return callAsync('importBoard', data, {}, form.dataset.source); });
         }
         if (form.dataset.source === 'vikunja' && /[.]json$/i.test(file.name)) {
@@ -955,7 +955,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         })).then(function (input) { return callAsync('importBoard', { files: input }, {}, form.dataset.source); });
       }
       var text = form.querySelector('textarea').value;
-      return callAsync('importBoard', ['markdown', 'pivotal', 'redmine', 'clickup', 'ticktick', 'linear', 'quire', 'obsidian', 'meistertask', 'opml', 'leo', 'todotxt', 'taskwarrior', 'orgmode', 'focalboard', 'todoist', 'notion', 'mslists', 'plane'].includes(form.dataset.source) ? text : JSON.parse(text), {}, form.dataset.source, options);
+      return callAsync('importBoard', ['markdown', 'pivotal', 'redmine', 'clickup', 'ticktick', 'linear', 'quire', 'obsidian', 'meistertask', 'opml', 'leo', 'todotxt', 'taskwarrior', 'orgmode', 'focalboard', 'todoist', 'notion', 'mslists', 'azuredevops', 'plane'].includes(form.dataset.source) ? text : JSON.parse(text), {}, form.dataset.source, options);
     }).then(function (board) {
       if (Array.isArray(board.files)) {
         var results = form.parentElement.querySelector('.js-import-many-results');

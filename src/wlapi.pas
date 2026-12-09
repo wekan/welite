@@ -570,7 +570,7 @@ begin
   SendJson(aResponse, Format('{"error":%d,"reason":%s}', [Code, AnsiQuotedStr(Reason, '"')]), Code);
 end;
 
-function ApiBodyValid(Request:TRequest; AllowArray: Boolean):Boolean;
+function ApiBodyValid(Request:TRequest; AllowArray: Boolean; AllowString: Boolean = False):Boolean;
 var D:TJSONData;
 begin
   Result:=True;
@@ -578,18 +578,18 @@ begin
     (Pos('application/json',LowerCase(Request.ContentType))<>1) then Exit;
   D:=nil;
   try
-    try D:=GetJSON(Request.Content); Result:=(D is TJSONObject) or (AllowArray and (D is TJSONArray)); except Result:=False; end;
+    try D:=GetJSON(Request.Content); Result:=(D is TJSONObject) or (AllowArray and (D is TJSONArray)) or (AllowString and (D is TJSONString)); except Result:=False; end;
   finally D.Free; end;
 end;
 
 // Resolve the tenant for an API request, or send a JSON error. Static, no web session needed.
-function ApiTenant(aRequest: TRequest; aResponse: TResponse; out T: TWLTenant; AllowArray: Boolean = False): Boolean;
+function ApiTenant(aRequest: TRequest; aResponse: TResponse; out T: TWLTenant; AllowArray: Boolean = False; AllowString: Boolean = False): Boolean;
 begin
   if not DecodeApiPath(aRequest) then
   begin Result:=False;SendError(aResponse,400,'Invalid encoded route identifier');Exit;end;
   Result := ResolveTenant(aRequest, T) and TenantOpen(T);
   if not Result then SendError(aResponse,404,'Unknown domain')
-  else if not ApiBodyValid(aRequest,AllowArray) then
+  else if not ApiBodyValid(aRequest,AllowArray,AllowString) then
   begin Result:=False; SendError(aResponse,400,'Expected a valid JSON object'); end;
 end;
 
@@ -9329,15 +9329,19 @@ begin
   finally RelationsSeen.Free; Losses.Free; Rows.Free; Issues.Free; Files.Free; end;
 end;
 
-function MicrosoftListsImport(const Source:TJSONData):TJSONObject;
-const DateKeys:array[0..3] of string=('createdAt','startAt','dueAt','endAt');
+function MicrosoftCSVImport(const Source:TJSONData; Azure:Boolean):TJSONObject;
+const DateKeys:array[0..5] of string=('createdAt','startAt','dueAt','endAt','dueAt','dueAt');
 var Csv:TCSVDocument; Board,Card,Authors:TJSONObject;
-  Lists,Cards,Labels,Definitions,Fields,Tags,Assignees:TJSONArray;
-  Header,Losses:TStringList; Used,Checkbox:array of Boolean;
-  DateCols:array[0..3] of Integer;
+  Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,Assignees:TJSONArray;
+  Header,Losses,TitleColumns:TStringList; Used,Checkbox,Numeric:array of Boolean;
+  DateCols:array[0..5] of Integer;
+  Tree:array of record Level:Integer; Id:string; end;
+  TreeCount,Level,LaneCol,ParentCol,TypeCol,SpentCol,CriteriaCol,ReproCol,StateCol:Integer;
+  FormatName,BoardTitle,Lane,Parent,Description:string;
+  Decimal:TFormatSettings; Amount:Double;
   TitleCol,StatusCol,DescriptionCol,PeopleCol,AuthorCol,TagsCol,IdCol,I,J,K,Untitled,InvalidDates:Integer;
   Raw,Title,Status,Name,Value,Part,Person,Id:string; DayFirst,Found:Boolean;
-  DatePattern:TRegExpr;
+  DatePattern,TitlePattern,HtmlBreak,HtmlTag,HtmlSuppressed:TRegExpr;
   function Column(const Names:array of string):Integer;
   var Alias:string;
   begin
@@ -9366,10 +9370,42 @@ var Csv:TCSVDocument; Board,Card,Authors:TJSONObject;
     for C in Text do if not (C in ['0'..'9']) then Exit(True);
     Result:=False;
   end;
+  function NumberCell(const Text:string; out Number:Double):Boolean;
+  begin
+    Result:=TryStrToFloat(StringReplace(Text,',','.',[]),Number,Decimal) and
+      not IsNan(Number) and not IsInfinite(Number);
+  end;
+  function PersonName(const Text:string):string;
+  var P:Integer;
+  begin
+    Result:=Text;
+    P:=Pos('<',Text);
+    if (P=0) or not EndsStr('>',Text) then Exit;
+    Result:=Trim(Copy(Text,1,P-1));
+    if Result='' then Result:=Trim(Copy(Text,P+1,Length(Text)-P-1));
+  end;
+  function PlainText(const Text:string):string;
+  begin
+    Result:=HtmlTag.Replace(HtmlBreak.Replace(HtmlSuppressed.Replace(Text,'',False),#10,False),'',False);
+    Result:=StringReplace(Result,'&nbsp;',' ',[rfReplaceAll]);
+    Result:=StringReplace(Result,'&lt;','<',[rfReplaceAll]);
+    Result:=StringReplace(Result,'&gt;','>',[rfReplaceAll]);
+    Result:=StringReplace(Result,'&quot;','"',[rfReplaceAll]);
+    Result:=StringReplace(Result,'&#39;',#39,[rfReplaceAll]);
+    Result:=Trim(StringReplace(Result,'&amp;','&',[rfReplaceAll]));
+  end;
+  procedure AppendSection(const Caption,Text:string);
+  var Content:string;
+  begin
+    Content:=PlainText(Text);
+    if Content='' then Exit;
+    if Description<>'' then Description:=Description+#10#10;
+    Description:=Description+Caption+':'+#10+Content;
+  end;
   procedure ApplyDate(const Key,Text:string);
   var A,B,Year,Hour,Minute,Second:Integer; At,Clock:TDateTime; Meridiem:string;
   begin
-    if Text='' then Exit;
+    if (Text='') or (Card.Find(Key)<>nil) then Exit;
     if DatePattern.Exec(Text) and (DatePattern.Match[2]=DatePattern.Match[4]) then
     begin
       A:=StrToIntDef(DatePattern.Match[1],0); B:=StrToIntDef(DatePattern.Match[3],0);
@@ -9388,31 +9424,71 @@ var Csv:TCSVDocument; Board,Card,Authors:TJSONObject;
     if Card.Find(Key)=nil then Inc(InvalidDates);
   end;
 begin
-  if not (Source is TJSONString) then raise EConvertError.Create('Invalid Microsoft Lists CSV');
+  FormatName:=IfThen(Azure,'Azure DevOps','Microsoft Lists');
+  BoardTitle:=IfThen(Azure,'Imported Azure DevOps work items','Imported Microsoft Lists list');
+  if not (Source is TJSONString) then raise EConvertError.Create('Invalid '+FormatName+' CSV');
+  Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.'; Decimal.ThousandSeparator:=#0;
   Raw:=Source.AsString;
   if Copy(Raw,1,3)=#$EF#$BB#$BF then Delete(Raw,1,3);
   Csv:=TCSVDocument.Create; Header:=TStringList.Create; Losses:=TStringList.Create;
   DatePattern:=TRegExpr.Create('^(\d{1,2})([/.])(\d{1,2})([/.])(\d{4})(?:[ T]+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([AaPp][Mm])?)?$');
+  TitleColumns:=TStringList.Create;
+  TitleColumns.Sorted:=True; TitleColumns.Duplicates:=dupAccept;
+  TitlePattern:=TRegExpr.Create('^[Tt][Ii][Tt][Ll][Ee] +([0-9]+)$');
+  HtmlSuppressed:=TRegExpr.Create('(?is)<(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>');
+  HtmlBreak:=TRegExpr.Create('(?i)<(?:br\s*/?|/(?:p|div|li))\s*>');
+  HtmlTag:=TRegExpr.Create('<[^>]+>');
   try
     Csv.CSVText:=Raw;
     if (Csv.RowCount<2) or (Csv.RowCount>100001) or (Csv.ColCount[0]=0) or (Csv.ColCount[0]>1000) then
-      raise EConvertError.Create('Invalid Microsoft Lists CSV size');
+      raise EConvertError.Create('Invalid '+FormatName+' CSV size');
     for I:=0 to Csv.ColCount[0]-1 do Header.Add(Cell(I,0));
-    SetLength(Used,Header.Count); SetLength(Checkbox,Header.Count);
-    TitleCol:=Column(['Title','Name','Item','Task']);
-    if TitleCol<0 then begin TitleCol:=0;Used[0]:=True;end;
-    StatusCol:=Column(['Status','Progress','Stage','State','Bucket','Board column']);
-    DescriptionCol:=Column(['Description','Notes','Details','Comments']);
-    PeopleCol:=Column(['Assigned to','Owner','Assignee','Assigned']);
-    AuthorCol:=Column(['Created By']);
-    TagsCol:=Column(['Tags','Category','Categories','Labels']);
-    IdCol:=Column(['ID']);
-    DateCols[0]:=Column(['Created']); DateCols[1]:=Column(['Start date','Start']);
-    DateCols[2]:=Column(['Due date','Date due','End date','Target date','Due']);
-    DateCols[3]:=Column(['Completed date','Date completed','Completed on']);
-    for Name in ['modified','modified by','item type','path','content type','version','attachments','compliance asset id',
-      'label applied by','retention label','retention label applied'] do
-      if Column([Name])>=0 then Losses.Add('SharePoint metadata column omitted: '+Name);
+    SetLength(Used,Header.Count); SetLength(Checkbox,Header.Count); SetLength(Numeric,Header.Count);
+    for J:=0 to High(DateCols) do DateCols[J]:=-1;
+    if Azure then
+    begin
+      TitleCol:=Column(['Title']);
+      for J:=0 to Header.Count-1 do
+        if TitlePattern.Exec(Header[J]) then
+        begin
+          Level:=StrToIntDef(TitlePattern.Match[1],-1);
+          if Level<0 then Continue;
+          Used[J]:=True;
+          TitleColumns.AddObject(Format('%.10d',[Level]),TObject(PtrInt(J)));
+        end;
+      if (TitleCol<0) and (TitleColumns.Count=0) then
+        raise EConvertError.Create('Azure DevOps CSV needs Title or numbered Title columns');
+      SetLength(Tree,TitleColumns.Count);
+      TreeCount:=0;
+      StatusCol:=Column(['Board Column']); StateCol:=Column(['State']); LaneCol:=Column(['Board Lane']);
+      DescriptionCol:=Column(['Description']); CriteriaCol:=Column(['Acceptance Criteria']); ReproCol:=Column(['Repro Steps']);
+      PeopleCol:=Column(['Assigned To']); AuthorCol:=Column(['Created By']); TagsCol:=Column(['Tags']);
+      TypeCol:=Column(['Work Item Type']); IdCol:=Column(['ID']); ParentCol:=Column(['Parent']);
+      SpentCol:=Column(['Completed Work']);
+      DateCols[0]:=Column(['Created Date']); DateCols[1]:=Column(['Start Date']);
+      DateCols[2]:=Column(['Target Date']); DateCols[3]:=Column(['Closed Date']);
+      DateCols[4]:=Column(['Due Date']); DateCols[5]:=Column(['Finish Date']);
+      for Name in ['Changed Date','Changed By','Rev','History','Board Column Done','Activated Date',
+        'Activated By','Resolved Date','Resolved By','Closed By','State Change Date'] do
+        if Column([Name])>=0 then Losses.Add('Azure DevOps metadata column omitted: '+Name);
+    end
+    else
+    begin
+      TitleCol:=Column(['Title','Name','Item','Task']);
+      if TitleCol<0 then begin TitleCol:=0;Used[0]:=True;end;
+      StatusCol:=Column(['Status','Progress','Stage','State','Bucket','Board column']);
+      DescriptionCol:=Column(['Description','Notes','Details','Comments']);
+      PeopleCol:=Column(['Assigned to','Owner','Assignee','Assigned']);
+      AuthorCol:=Column(['Created By']);
+      TagsCol:=Column(['Tags','Category','Categories','Labels']);
+      IdCol:=Column(['ID']);
+      DateCols[0]:=Column(['Created']); DateCols[1]:=Column(['Start date','Start']);
+      DateCols[2]:=Column(['Due date','Date due','End date','Target date','Due']);
+      DateCols[3]:=Column(['Completed date','Date completed','Completed on']);
+      for Name in ['modified','modified by','item type','path','content type','version','attachments','compliance asset id',
+        'label applied by','retention label','retention label applied'] do
+        if Column([Name])>=0 then Losses.Add('SharePoint metadata column omitted: '+Name);
+    end;
     DayFirst:=False;
     for I:=1 to Csv.RowCount-1 do
       for J:=0 to High(DateCols) do
@@ -9421,22 +9497,27 @@ begin
     for J:=0 to Header.Count-1 do
     begin
       if Used[J] then Continue;
-      Found:=False; Checkbox[J]:=True;
+      Found:=False; Checkbox[J]:=not Azure;
+      Numeric[J]:=Azure and not AnsiEndsText('path',Header[J]);
       for I:=1 to Csv.RowCount-1 do
       begin
         Value:=Cell(J,I);
         if Value='' then Continue;
         Found:=True;
-        if not (SameText(Value,'true') or SameText(Value,'false')) then begin Checkbox[J]:=False;Break;end;
+        if Checkbox[J] and not (SameText(Value,'true') or SameText(Value,'false')) then Checkbox[J]:=False;
+        if Numeric[J] and not NumberCell(Value,Amount) then Numeric[J]:=False;
+        if not (Checkbox[J] or Numeric[J]) then Break;
       end;
       Checkbox[J]:=Checkbox[J] and Found;
+      Numeric[J]:=Numeric[J] and Found;
     end;
     Result:=TJSONObject.Create;
     try
-      Board:=TJSONObject.Create(['title','Imported Microsoft Lists list']); Result.Add('board',Board);
+      Board:=TJSONObject.Create(['title',BoardTitle]); Result.Add('board',Board);
       Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
-      Board.Add('swimlanes',TJSONArray.Create([TJSONObject.Create(['_id','default','title','Default','sort',0])]));
+      Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
+      if not Azure then Lanes.Add(TJSONObject.Create(['_id','default','title','Default','sort',0]));
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
@@ -9444,25 +9525,59 @@ begin
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell(TitleCol,I);
+        Level:=-1;
+        if Azure and (Title='') then
+          for J:=0 to TitleColumns.Count-1 do
+          begin
+            Title:=Cell(PtrInt(TitleColumns.Objects[J]),I);
+            if Title='' then Continue;
+            Level:=StrToInt(TitleColumns[J]);
+            Break;
+          end;
         if Title='' then begin Inc(Untitled); Continue; end;
-        Status:=Cell(StatusCol,I); if Status='' then Status:='Items';
+        Status:=Cell(StatusCol,I);
+        if Azure and (Status='') then Status:=Cell(StateCol,I);
+        if Status='' then Status:=IfThen(Azure,'New','Items');
         Named(Lists,Status,'title');
         Id:=Cell(IdCol,I); if Id='' then Id:='row-'+IntToStr(I);
-        Card:=TJSONObject.Create(['_id',Id,'title',Title,'description',Cell(DescriptionCol,I),
-          'listId',Status,'swimlaneId','default','sort',Cards.Count]);
+        Lane:='default'; Parent:=''; Description:=Cell(DescriptionCol,I);
+        if Azure then
+        begin
+          Parent:=Cell(ParentCol,I);
+          if Level>0 then
+          begin
+            while (TreeCount>0) and (Tree[TreeCount-1].Level>=Level) do Dec(TreeCount);
+            if (Parent='') and (TreeCount>0) and (Tree[TreeCount-1].Level=Level-1) then
+              Parent:=Tree[TreeCount-1].Id;
+            Tree[TreeCount].Level:=Level; Tree[TreeCount].Id:=Id; Inc(TreeCount);
+          end;
+          Lane:=Cell(LaneCol,I);
+          if Lane='' then Lane:='Default';
+          Named(Lanes,Lane,'title');
+          Description:=PlainText(Description);
+          AppendSection('Acceptance Criteria',Cell(CriteriaCol,I));
+          AppendSection('Repro Steps',Cell(ReproCol,I));
+        end;
+        Card:=TJSONObject.Create(['_id',Id,'title',Title,'description',Description,
+          'listId',Status,'swimlaneId',Lane,'sort',Cards.Count]);
         Cards.Add(Card);
+        if Parent<>'' then Card.Add('parentId',Parent);
+        if Azure and NumberCell(Cell(SpentCol,I),Amount) and (Amount>0) then Card.Add('spentTime',Amount);
         for J:=0 to High(DateCols) do ApplyDate(DateKeys[J],Cell(DateCols[J],I));
         Value:=StringReplace(Cell(TagsCol,I),';#',';',[rfReplaceAll]);
+        if Azure then Value:=Cell(TypeCol,I)+';'+Value;
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         for Part in Value.Split([';']) do
         begin
-          Name:=Trim(Part); if not LookupName(Name) then Continue;
+          Name:=Trim(Part);
+          if (Name='') or (not Azure and not LookupName(Name)) then Continue;
           Found:=False;
           for K:=0 to Tags.Count-1 do if Tags.Strings[K]=Name then begin Found:=True;Break;end;
           if Found then Continue;
           Named(Labels,Name,'name'); Tags.Add(Name);
         end;
         Value:=StringReplace(Cell(PeopleCol,I),';#',';',[rfReplaceAll]);
+        if Azure then Value:=PersonName(Cell(PeopleCol,I));
         Assignees:=TJSONArray.Create; Card.Add('assignees',Assignees);
         for Part in Value.Split([';']) do
         begin
@@ -9471,7 +9586,9 @@ begin
           if Person='' then Continue;
           if Card.Find('userId')=nil then Card.Add('userId',Person) else Assignees.Add(Person);
         end;
-        for Part in StringReplace(Cell(AuthorCol,I),';#',';',[rfReplaceAll]).Split([';']) do
+        Value:=StringReplace(Cell(AuthorCol,I),';#',';',[rfReplaceAll]);
+        if Azure then Value:=PersonName(Cell(AuthorCol,I));
+        for Part in Value.Split([';']) do
         begin
           Name:=Trim(Part); if not LookupName(Name) then Continue;
           Card.Add('requestedBy',Name); Break;
@@ -9485,17 +9602,21 @@ begin
           Found:=False;
           for K:=0 to Definitions.Count-1 do if Definitions.Objects[K].Get('_id','')=Name then begin Found:=True;Break;end;
           if not Found then Definitions.Add(TJSONObject.Create(['_id',Name,'name',Header[J],
-            'type',IfThen(Checkbox[J],'checkbox','text')]));
+            'type',IfThen(Checkbox[J],'checkbox',IfThen(Numeric[J],'number','text'))]));
           if Checkbox[J] then Fields.Add(TJSONObject.Create(['_id',Name,'value',SameText(Value,'true')]))
+          else if Numeric[J] and NumberCell(Value,Amount) then Fields.Add(TJSONObject.Create(['_id',Name,'value',Amount]))
           else Fields.Add(TJSONObject.Create(['_id',Name,'value',Value]));
         end;
       end;
-      if Cards.Count=0 then raise EConvertError.Create('Microsoft Lists CSV has no items with a title');
-      if Untitled>0 then Losses.Add('Microsoft Lists rows without a title omitted: '+IntToStr(Untitled));
-      if InvalidDates>0 then Losses.Add('Microsoft Lists dates that could not be parsed: '+IntToStr(InvalidDates));
+      if Cards.Count=0 then raise EConvertError.Create(FormatName+' CSV has no items with a title');
+      if Untitled>0 then Losses.Add(FormatName+' rows without a title omitted: '+IntToStr(Untitled));
+      if InvalidDates>0 then Losses.Add(FormatName+' dates that could not be parsed: '+IntToStr(InvalidDates));
       if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
     except Result.Free;raise;end;
-  finally DatePattern.Free;Losses.Free;Header.Free;Csv.Free;end;
+  finally
+    HtmlTag.Free; HtmlBreak.Free; HtmlSuppressed.Free; TitlePattern.Free; TitleColumns.Free;
+    DatePattern.Free; Losses.Free; Header.Free; Csv.Free;
+  end;
 end;
 
 function NotionImport(const Source:TJSONData):TJSONObject;
@@ -11869,7 +11990,7 @@ end;
 function ExternalImportSupported(const FormatName: string): Boolean;
 begin
   Result:=(FormatName='excel') or (FormatName='csv') or (FormatName='kanboard') or (FormatName='deck') or (FormatName='github') or
-    (FormatName='gitlab') or (FormatName='gitea') or (FormatName='forgejo') or (FormatName='asana') or (FormatName='openproject') or (FormatName='zenkit') or (FormatName='jira') or (FormatName='kanri') or (FormatName='markdown') or (FormatName='wekan') or (FormatName='trello') or (FormatName='pivotal') or (FormatName='redmine') or (FormatName='tasksorg') or (FormatName='superproductivity') or (FormatName='clickup') or (FormatName='ticktick') or (FormatName='linear') or (FormatName='quire') or (FormatName='obsidian') or (FormatName='meistertask') or (FormatName='nullboard') or (FormatName='monday') or (FormatName='wrike') or (FormatName='teamwork') or (FormatName='businessmap') or (FormatName='opml') or (FormatName='leo') or (FormatName='todotxt') or (FormatName='taskwarrior') or (FormatName='orgmode') or (FormatName='focalboard') or (FormatName='todoist') or (FormatName='planner') or (FormatName='vikunja') or (FormatName='notion') or (FormatName='mslists') or (FormatName='plane') or (FormatName='taiga');
+    (FormatName='gitlab') or (FormatName='gitea') or (FormatName='forgejo') or (FormatName='asana') or (FormatName='openproject') or (FormatName='zenkit') or (FormatName='jira') or (FormatName='kanri') or (FormatName='markdown') or (FormatName='wekan') or (FormatName='trello') or (FormatName='pivotal') or (FormatName='redmine') or (FormatName='tasksorg') or (FormatName='superproductivity') or (FormatName='clickup') or (FormatName='ticktick') or (FormatName='linear') or (FormatName='quire') or (FormatName='obsidian') or (FormatName='meistertask') or (FormatName='nullboard') or (FormatName='monday') or (FormatName='wrike') or (FormatName='teamwork') or (FormatName='businessmap') or (FormatName='opml') or (FormatName='leo') or (FormatName='todotxt') or (FormatName='taskwarrior') or (FormatName='orgmode') or (FormatName='focalboard') or (FormatName='todoist') or (FormatName='planner') or (FormatName='vikunja') or (FormatName='notion') or (FormatName='mslists') or (FormatName='azuredevops') or (FormatName='plane') or (FormatName='taiga');
 end;
 
 const ImportRecoveryType='import-completed-with-warnings';
@@ -12966,10 +13087,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 begin
   TrelloHTTP:=aRequest.PathInfo='/import-trello';
-  if MethodActor<>'' then T:=Tenant
-  else if not ApiTenant(aRequest,aResponse,T,TrelloHTTP or (aRequest.QueryFields.Values['source']<>'')) then Exit;
-  IsZip := SameText(Trim(aRequest.ContentType.Split([';'])[0]), 'application/zip');
   SourceFormat := aRequest.QueryFields.Values['source'];
+  if MethodActor<>'' then T:=Tenant
+  else if not ApiTenant(aRequest,aResponse,T,TrelloHTTP or (SourceFormat<>''),
+    (SourceFormat='azuredevops') or (SourceFormat='mslists')) then Exit;
+  IsZip := SameText(Trim(aRequest.ContentType.Split([';'])[0]), 'application/zip');
   if MethodActor<>'' then SourceFormat:=MethodFormat
   else if TrelloHTTP then SourceFormat:='trello';
   TrelloMultipart:=not TrelloHTTP and (SourceFormat='trello') and
@@ -13100,7 +13222,8 @@ begin
             else if SourceFormat='planner' then Body:=PlannerImport(Value)
             else if SourceFormat='vikunja' then Body:=VikunjaImport(Value)
             else if SourceFormat='notion' then Body:=NotionImport(Value)
-            else if SourceFormat='mslists' then Body:=MicrosoftListsImport(Value)
+            else if (SourceFormat='mslists') or (SourceFormat='azuredevops') then
+              Body:=MicrosoftCSVImport(Value,SourceFormat='azuredevops')
             else if SourceFormat='plane' then Body:=PlaneImport(Value)
             else if SourceFormat='taiga' then Body:=TaigaImport(Value)
             else if SourceFormat='csv' then Body:=CsvMappedBoard(Value,nil)

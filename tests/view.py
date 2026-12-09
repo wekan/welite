@@ -2753,6 +2753,36 @@ def http_checks(server, tmp, backend):
         got = request('POST', '/users/login', {'username': 'stranger', 'password': 'Admin-set-pass-1'})
         assert json.loads(got[2]).get('token'), got[:3]
 
+        azure_endpoint = '/api/boards/import?source=azuredevops'
+        azure_tree = ('ID,Title 2,Title 1,Board Column,State,Board Lane,Description,'
+                      'Acceptance Criteria,Tags,Work Item Type,Completed Work,Story Points,Rev\r\n'
+                      '10,,Parent,Doing,New,Expedite,<p>Parent &amp; notes</p>,,roadmap,Epic,0,0,2\r\n'
+                      '11,Child,,,Active,Expedite,,<p>Ready</p>,urgent,Task,1.5,3,1\r\n')
+        status, _, import_page, _ = request('GET', '/import/azuredevops', cookie=owner)
+        assert status == 200 and b'data-source="azuredevops"' in import_page and b'accept=".csv,text/csv"' in import_page
+        status, result = method('importBoard', [azure_tree, {}, 'azuredevops'])
+        assert status == 200, result
+        azure_id = result['result']['_id']
+        assert 'Rev' in result['result']['importLosses'][0]
+        parent = card_db("SELECT id,description,swimlaneId,listId FROM cards WHERE boardId=? AND title='Parent'", azure_id)
+        child = card_db("SELECT parentId,description,swimlaneId,listId,spentTime FROM cards WHERE boardId=? AND title='Child'", azure_id)
+        assert parent[1] == 'Parent & notes' and child[1] == 'Acceptance Criteria:\nReady'
+        assert (child[0], child[2], child[4]) == (parent[0], parent[2], 1.5)
+        assert parent[3] != child[3]
+        field = card_db("SELECT f.type,v.value FROM custom_fields f JOIN card_custom_field_values v "
+                        "ON v.customFieldId=f.id JOIN cards c ON c.id=v.cardId "
+                        "WHERE c.boardId=? AND c.title='Parent' AND f.name='Story Points'", azure_id)
+        assert field and field[0] == 'number' and float(field[1]) == 0, field
+        flat = 'ID,Title,Parent\n1,Flat parent,\n2,Flat child,1\n'
+        status, _, body, _ = request('POST', azure_endpoint, flat, headers=auth, as_json=True)
+        assert status == 200, body
+        flat_id = json.loads(body)['_id']
+        parent = card_db("SELECT id FROM cards WHERE boardId=? AND title='Flat parent'", flat_id)
+        child = card_db("SELECT parentId FROM cards WHERE boardId=? AND title='Flat child'", flat_id)
+        assert parent == child and parent[0]
+        assert request('POST', azure_endpoint, 'ID,State\n1,New\n', headers=auth, as_json=True)[0] == 400
+        print('PASS: Azure DevOps flat and tree CSV imports preserve work-item hierarchy (%s SQLite)' % backend)
+
         # Archive and restore the lane and its live cards in either SQLite backend.
         status, _, body, _ = request('POST', '/_methods/importBoard', [{
             'title': 'Archive transaction test',

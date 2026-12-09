@@ -234,8 +234,6 @@ so a WeKan link opens the same page in WeLite.
   WebP, Netpbm, QOI, uncompressed and RLE 8/16-bit grayscale and 15/16/24/32-bit truecolor TGA, indexed TGA, Linux TIFF and PNG- or bitmap-backed ICO and packed, indexed and planar RGB PCX decoder support.
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
-  Add Azure DevOps Boards CSV import to match Weddy's flat and tree-query
-  import.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   the card's other sections (additional thumbnail decoders, WebP support on platforms beyond Linux, FreeBSD and macOS, and native verification of the FreeBSD and macOS WebP loaders (Linux GIF and optional WebP support and PNG, EXIF-aware JPEG and uncompressed indexed, truecolor and RGB and alpha bitfield BMP previews, including CORE headers and RLE4/RLE8 are recorded in CHANGES.md); a custom field's edit and
   delete from the picker, as WeKan's Card Settings has them), the minicard's

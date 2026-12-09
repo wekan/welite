@@ -5,6 +5,10 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Import flat and tree-query Azure DevOps Boards CSV through the HTML5 page
+  or REST API. Preserve work item hierarchy, columns, lanes, descriptions,
+  people, labels, dates, completed work and custom fields. The import report
+  lists skipped metadata, untitled rows and invalid dates.
 - Import Microsoft Lists CSV by pasting the export or uploading a file.
   Map statuses to lists and preserve descriptions, dates, labels, people,
   and checkbox and text columns. The import report lists skipped SharePoint
