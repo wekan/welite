@@ -2383,7 +2383,7 @@ function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,F
   Content:TJSONObject; Expected:TJSONArray = nil):Integer; forward;
 
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
-var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField: string; R: TWLRows; Current: TJSONObject;
+var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows; Current: TJSONObject;
   function ValueOf(Content: TJSONData): string;
   var V: TJSONData;
   begin
@@ -2400,16 +2400,23 @@ begin
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
+  RoleSetting := '';
+  if (Field = 'requesters') and (Str(Row, 'group') = 'members') then RoleSetting := 'allowsRequestedBy'
+  else if (Field = 'assigners') and (Str(Row, 'group') = 'assignees') then RoleSetting := 'allowsAssignedBy';
   if ((Field = 'labelIds') and (Str(Row, 'group') = 'labels')) or
-    ((Field = Str(Row, 'group')) and ((Field = 'members') or (Field = 'assignees'))) then
+    ((Field = Str(Row, 'group')) and ((Field = 'members') or (Field = 'assignees'))) or (RoleSetting <> '') then
   begin
     if not (Put is TJSONObject) or not (Expect is TJSONObject) or
       (Str(TJSONObject(Expect), 'field') <> Field) then Exit;
     ExpectedIds := TJSONObject(Expect).Find('value');
     if not (ExpectedIds is TJSONArray) then Exit;
     CardId := Str(Row, 'entityId');
-    Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(Str(Row, 'boardId')) + ' AND deletedAt IS NULL';
-    Result := RestoreCardIdSet(Db, UserId, Str(Row, 'boardId'), CardId, Str(Row, '_id'),
+    BoardId := Str(Row, 'boardId');
+    if (RoleSetting <> '') and
+      (not BoardCanEditCardText(Db, UserId, BoardId) or not BoardAllows(Db, BoardId, RoleSetting)) then
+    begin Error := 'not-authorized'; Exit; end;
+    Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL';
+    Result := RestoreCardIdSet(Db, UserId, BoardId, CardId, Str(Row, '_id'),
       Scope, Field, Str(Row, 'group'), TJSONObject(Put), TJSONArray(ExpectedIds)) = 1;
     if not Result then Error := 'history-conflict';
     Exit;
@@ -3191,9 +3198,13 @@ begin
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+CardScope+') AND '+Snapshot+'='+Q(Rows[0][0])+
     ' AND NOT EXISTS(SELECT 1 FROM json_each('+Ids+') j WHERE NOT EXISTS('+TargetScope+'))';
   if Expected <> nil then
-    Guard := Guard + ' AND ' + Snapshot + '=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each(' +
-      Q(Expected.AsJSON) + ') ORDER BY value))';
-  if PeopleInExtra then Mutation:=Mutation+' WHERE '+CardScope+' AND '+Guard+';';
+  begin
+    if PeopleInExtra then Guard:=Guard+' AND '+Snapshot+'=json('+Q(Expected.AsJSON)+')'
+    else Guard:=Guard+' AND '+Snapshot+'=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each('+
+      Q(Expected.AsJSON)+') ORDER BY value))';
+  end;
+  if PeopleInExtra then Mutation:=Mutation+' WHERE '+CardScope+' AND '+Guard+
+    '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Card people changed'') END;';
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Card assignments changed'') END; '+
     Mutation+' COMMIT;') then
   begin

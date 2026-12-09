@@ -396,11 +396,34 @@ def http_checks(server, tmp, backend):
                 ).fetchall()
             return [json.loads(row[0]) for row in docs]
 
+        def replay_card_people(direction, expected_status=200):
+            status, _, reply, _ = request('POST', '/_methods/changeHistory.' + direction + 'Last',
+                                          [board_id], cookie=owner, as_json=True)
+            assert status == expected_status, (status, reply)
+            if status == 200:
+                assert json.loads(reply)['result'][{'undo': 'undone', 'redo': 'redone'}[direction]], reply
+
         try:
             assert requester_change('requester-add') == 200
             assert requester_change('requester-add') == 200
+            with sqlite3.connect(history_db) as con:
+                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.requesters',json('[\"newer-requester\"]')) "
+                            "WHERE id=?", (card_id,))
+            replay_card_people('undo', 409)
+            assert current_people()['requesters'] == ['newer-requester']
+            with sqlite3.connect(history_db) as con:
+                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.requesters',json_array(?)) WHERE id=?",
+                            (login['id'], card_id))
+            replay_card_people('undo')
+            assert current_people()['requesters'] == []
+            replay_card_people('redo')
+            assert current_people()['requesters'] == [login['id']]
             assert requester_change('requester-remove') == 200
             assert requester_change('requester-remove') == 200
+            replay_card_people('undo')
+            assert current_people()['requesters'] == [login['id']]
+            replay_card_people('redo')
+            assert current_people()['requesters'] == []
             changes = {row['changeType']: row for row in requester_history()}
             assert len(requester_history()) == 2 and changes.keys() == {'added', 'removed'}
             assert changes['added']['previousContent']['value'] == []
@@ -415,6 +438,28 @@ def http_checks(server, tmp, backend):
                 con.execute('UPDATE cards SET extra_json=? WHERE id=?', (original_extra, card_id))
                 con.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
                             "AND json_extract(document,'$.newContent.field')='requesters'", (card_id,))
+
+        assigner_replay = dict(
+            assigner_row, _id='assigner-replay', createdAt=int(time.time() * 1000), undone=False,
+            previousContent=dict(field='assigners', value=[]),
+            newContent=dict(field='assigners', value=[login['id']]),
+        )
+        assigner_replay.pop('$s')
+        assigner_replay['$s'] = schema(assigner_replay)['$s']
+        with sqlite3.connect(history_db) as con:
+            con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.assigners',json_array(?)) WHERE id=?",
+                        (login['id'], card_id))
+            con.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
+                        (assigner_replay['_id'], board_id, login['id'], 'fixture', json.dumps(assigner_replay)))
+        try:
+            replay_card_people('undo')
+            assert current_people()['assigners'] == []
+            replay_card_people('redo')
+            assert current_people()['assigners'] == [login['id']]
+        finally:
+            with sqlite3.connect(history_db) as con:
+                con.execute('UPDATE cards SET extra_json=? WHERE id=?', (original_extra, card_id))
+                con.execute('DELETE FROM _wl_change_history WHERE id=?', (assigner_replay['_id'],))
 
         # Both Scrum container kinds are returned with their metadata and revision.
         def scrum_method(name, args):

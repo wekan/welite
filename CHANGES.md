@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Undo and redo requester and assigner History changes when the card's
+  current list still matches the saved snapshot. Keep later edits intact.
 - Record requester additions and removals from the card picker in History.
   The rows save both lists for restore, and duplicate clicks add no rows.
 - Restore selected requester and assigner snapshots from card History.
