@@ -114,7 +114,7 @@ const
 
 implementation
 
-uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel;
+uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp;
 
 threadvar
   ArmedRequest: TRequest;
@@ -3223,6 +3223,89 @@ begin
   Result:=1;
 end;
 
+function RestoreCardDependencies(Db:TWLDb;const UserId,BoardId,CardId,RowId:string;Content:TJSONObject):Integer;
+const Types='|related-to|blocks|is-blocked-by|fixes|is-fixed-by|duplicates|is-duplicated-by|';
+var Value,Entry:TJSONData;Wanted:TJSONArray;Before,After:TJSONObject;Ids:TStringList;Selector:TSelectionScope;Policy:TFieldPolicy;
+  Target,Kind,Color,Icon,CardScope,EdgeScope,Snapshot,Projection,Bindings,Guard,Gate,Targets,Sql:string;
+  Rows:TWLRows;I:Integer;
+  function OptionalString(Edge:TJSONObject;const Key,Default:string;out Text:string):Boolean;
+  var Prop:TJSONData;
+  begin
+    Prop:=Edge.Find(Key);
+    if Prop=nil then begin Text:=Default;Exit(True);end;
+    Result:=Prop is TJSONString;
+    if Result then Text:=Prop.AsString;
+  end;
+begin
+  Result:=0;
+  if not BoardCanWrite(Db,UserId,BoardId) then Exit(-1);
+  if (CardId='') or (Pos(#0,BoardId+CardId)>0) then Exit;
+  Value:=Content.Find('value');
+  if not (Value is TJSONArray) then Exit;
+  Wanted:=TJSONArray.Create;Ids:=TStringList.Create;Selector:=TSelectionScope.Create(Db);
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,CardId);
+  try
+    Ids.CaseSensitive:=True;
+    for I:=0 to Value.Count-1 do
+    begin
+      Entry:=Value.Items[I];
+      Kind:='related-to';Color:='#eb144c';Icon:='link';
+      if Entry is TJSONString then Target:=Entry.AsString
+      else if Entry is TJSONObject then
+      begin
+        if not OptionalString(TJSONObject(Entry),'cardId','',Target) or
+          not OptionalString(TJSONObject(Entry),'type','related-to',Kind) or
+          not OptionalString(TJSONObject(Entry),'color','#eb144c',Color) or
+          not OptionalString(TJSONObject(Entry),'icon','link',Icon) then Exit;
+      end
+      else Exit;
+      if (Target='') or (Target=CardId) or (Ids.IndexOf(Target)>=0) or (Pos(#0,Target+Kind+Color+Icon)>0) then Exit;
+      if (Kind<>'') and ((Pos('|',Kind)>0) or (Pos('|'+Kind+'|',Types)=0)) then Exit;
+      Ids.Add(Target);
+      Wanted.Add(TJSONObject.Create(['cardId',Target,'type',Kind,'color',Color,'icon',Icon]));
+    end;
+    CardScope:='boardId='+Q(BoardId)+' AND deletedAt IS NULL AND archived=0 AND '+
+      Selector.StringField('cards','id')+' AND '+Selector.StringField('cards','boardId');
+    EdgeScope:='cardId='+Q(CardId);
+    Snapshot:='(SELECT json_group_array(json_object(''cardId'',targetCardId,''type'',type,''color'',color,''icon'',icon)) FROM '+
+      '(SELECT targetCardId,COALESCE(type,'''') AS type,COALESCE(color,'''') AS color,COALESCE(icon,'''') AS icon '+
+      'FROM card_dependencies WHERE '+EdgeScope+' ORDER BY targetCardId))';
+    Rows:=Db.Query('SELECT '+Snapshot+';');
+    if Length(Rows)<>1 then Exit;
+    Projection:='SELECT json_extract(value,''$.cardId'') AS targetId,json_extract(value,''$.type'') AS kind,'+
+      'json_extract(value,''$.color'') AS color,json_extract(value,''$.icon'') AS icon FROM json_each('+Q(Wanted.AsJSON)+')';
+    Targets:='SELECT targetId FROM ('+Projection+')';
+    Guard:='('+Policy.ScopeBoardExpression(True)+') AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND '+CardScope+') AND '+Snapshot+'='+Q(Rows[0][0])+
+      ' AND NOT EXISTS(SELECT 1 FROM ('+Projection+') target WHERE NOT EXISTS(SELECT 1 FROM cards WHERE id=target.targetId AND '+CardScope+'))'+
+      ' AND NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' AND NOT ('+
+      Selector.StringField('card_dependencies','cardId')+' AND '+Selector.StringField('card_dependencies','targetCardId')+'))'+
+      ' AND NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' GROUP BY targetCardId HAVING count(*)>1)';
+    if Length(Db.Query('SELECT 1 WHERE '+Guard+';'))<>1 then Exit;
+    Bindings:='';for I:=0 to Selector.Bindings.Count-1 do Bindings:=Bindings+Selector.Bindings[I];
+    Gate:='EXISTS(SELECT 1 FROM temp._wl_dependency_restore)';
+    Sql:='BEGIN IMMEDIATE; '+Bindings+'CREATE TEMP TABLE _wl_dependency_restore AS SELECT 1 WHERE '+Guard+'; '+
+      'DELETE FROM card_dependencies WHERE '+EdgeScope+' AND targetCardId NOT IN ('+Targets+') AND '+Gate+'; '+
+      'UPDATE card_dependencies SET (type,color,icon)=(SELECT want.kind,want.color,want.icon FROM ('+Projection+') want '+
+      'WHERE want.targetId=card_dependencies.targetCardId) WHERE '+EdgeScope+' AND targetCardId IN ('+Targets+') AND '+Gate+'; '+
+      'INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) SELECT '+Q(CardId)+',want.targetId,want.kind,want.color,want.icon '+
+      'FROM ('+Projection+') want WHERE '+Gate+' AND NOT EXISTS(SELECT 1 FROM card_dependencies WHERE '+EdgeScope+' AND targetCardId=want.targetId); '+
+      Bindings+'SELECT CASE WHEN '+Gate+' AND '+Snapshot+'=(SELECT json_group_array(json_object(''cardId'',targetId,''type'',kind,'+
+      '''color'',color,''icon'',icon)) FROM (SELECT * FROM ('+Projection+') ORDER BY targetId)) '+
+      'THEN 1 ELSE json(''Dependency restore failed'') END; DROP TABLE temp._wl_dependency_restore; COMMIT;';
+    if not Db.Exec(Sql) then begin Db.Exec('ROLLBACK;');Exit;end;
+    Before:=TJSONObject.Create(['field','cardDependencies','value',GetJSON(Rows[0][0])]);
+    After:=TJSONObject.Create(['field','cardDependencies','value',Wanted.Clone]);
+    try
+      try
+        RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'dependencies','restored',Before,After,RowId,UserId);
+      except
+        // History never fails the restore it records.
+      end;
+    finally Before.Free;After.Free;end;
+    Result:=1;
+  finally Wanted.Free;Ids.Free;Selector.Free;Policy.Free;end;
+end;
+
 function RestoreCardRow(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope): Integer;
 var Content: TJSONData; Field, CardId, Value, Literal, Group, Scope, ReadField: string; R: TWLRows; Before, After: TJSONObject;
   function MayChange(const BoardId: string): Boolean;
@@ -3243,6 +3326,11 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
+  if (Field='cardDependencies') and (Group='dependencies') then
+  begin
+    if R[0][0]<>Str(Row,'boardId') then Exit(0);
+    Exit(RestoreCardDependencies(Db,UserId,R[0][0],CardId,Str(Row,'_id'),TJSONObject(Content)));
+  end;
   if ((Field='labelIds') and (Group='labels')) or
     ((Field=Group) and ((Field='members') or (Field='assignees'))) or
     ((Field='requesters') and (Group='members')) or ((Field='assigners') and (Group='assignees')) then
@@ -4809,7 +4897,7 @@ begin
           // A card's title or description: whoever may edit that card now.
           if (Str(Row, 'entityType') = 'card') and ((Str(Row, 'group') = 'title') or (Str(Row, 'group') = 'description') or (Str(Row, 'group') = 'dates') or (Str(Row, 'group') = 'customFields') or
             (Str(Row, 'group') = 'lifecycle') or (Str(Row, 'group') = 'labels') or
-            (Str(Row, 'group') = 'members') or (Str(Row, 'group') = 'assignees')) then
+            (Str(Row, 'group') = 'members') or (Str(Row, 'group') = 'assignees') or (Str(Row, 'group') = 'dependencies')) then
           begin
             Done := RestoreCardRow(T.Db, UserId, Row, Readable);
             if Done < 0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));

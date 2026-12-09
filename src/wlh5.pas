@@ -14495,6 +14495,8 @@ begin
                   BoardCanEditCardText(T.Db, S.UserId, Row.Get('boardId', '')) and BoardAllows(T.Db, Row.Get('boardId', ''), 'allowsRequestedBy')) or
                 ((RowField = 'assigners') and (RowGroup = 'assignees') and
                   BoardCanEditCardText(T.Db, S.UserId, Row.Get('boardId', '')) and BoardAllows(T.Db, Row.Get('boardId', ''), 'allowsAssignedBy')))) or
+            (CanRestoreList and (Row.Get('entityType', '') = 'card') and
+              (RowGroup = 'dependencies') and (RowField = 'cardDependencies')) or
             (CanRestoreCard and CanRestoreRule and (Row.Get('entityType', '') = 'card') and
               (RowGroup = 'customFields') and (RowField = 'customFields')) or
             (CanRestoreCard and (Row.Get('entityType', '') = 'card') and

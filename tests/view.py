@@ -501,6 +501,33 @@ def http_checks(server, tmp, backend):
             assert history['removed']['newContent']['value'] == []
             status, _, page, _ = request('GET', '/b/%s/history?group=dependencies' % board_id, cookie=owner)
             assert status == 200 and b'Blocks: History target' in page
+            assert ('name="id" value="' + history['added']['_id'] + '"').encode() in page
+
+            def current_dependencies():
+                status, _, reply, _ = request('GET', dependency_url, headers=auth)
+                assert status == 200, (status, reply)
+                return json.loads(reply)
+
+            with sqlite3.connect(history_db) as con:
+                con.execute('UPDATE cards SET archived=1 WHERE id=?', (target,))
+            assert restore_people(history['added']['_id']) == {'restored': 0, 'skipped': 1}
+            assert current_dependencies() == []
+            with sqlite3.connect(history_db) as con:
+                con.execute('UPDATE cards SET archived=0 WHERE id=?', (target,))
+            for kind, expected in (('added', [initial]), ('edited', [updated]), ('removed', [])):
+                assert restore_people(history[kind]['_id']) == {'restored': 1, 'skipped': 0}, kind
+                assert current_dependencies() == expected
+            for index, value in enumerate(([target], [{'cardId': target}])):
+                row = dict(dependency_row, _id='legacy-dependency-restore-%s' % index,
+                           cardId=card_id, entityId=card_id,
+                           newContent=dict(field='cardDependencies', value=value))
+                row.pop('$s')
+                row['$s'] = schema(row)['$s']
+                with sqlite3.connect(history_db) as con:
+                    con.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
+                                (row['_id'], board_id, login['id'], 'fixture', json.dumps(row)))
+                assert restore_people(row['_id']) == {'restored': 1, 'skipped': 0}
+                assert current_dependencies() == [dict(initial, type='related-to')]
         finally:
             with sqlite3.connect(history_db) as con:
                 con.execute('DELETE FROM card_dependencies WHERE targetCardId=?', (target,))
