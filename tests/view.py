@@ -353,6 +353,70 @@ def http_checks(server, tmp, backend):
                 return {'t': 'array', 'i': [schema(v) for v in value]}
             return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
 
+        replay_db = data / 'local/files/db/wekan.db'
+        checklist_id = 'bulkReplayChecklist'
+        replay_id = 'bulkReplayHistory'
+        kept_id, removed_id, added_id = 'bulkReplayKept', 'bulkReplayRemoved', 'bulkReplayAdded'
+        def item_doc(item_id, title, sort):
+            return dict(_id=item_id, cardId=card_id, checklistId=checklist_id, title=title, sort=sort,
+                        isFinished=False, dueAt=1780000000000)
+        def bulk_snapshot(order, checked, old, new):
+            return dict(field='checklistItemsAsText', value=[
+                dict(id=kept_id, title='Kept', lifecycle=False, value=dict(sort=order, isFinished=checked)),
+                dict(id=removed_id, title='Removed', lifecycle=True, value=old),
+                dict(id=added_id, title='Added', lifecycle=True, value=new),
+            ])
+        replay_row = dict(checklist_row, _id=replay_id, entityId=checklist_id, createdAt=int(time.time() * 1000),
+                          undone=False, superseded=False, isCheckpoint=False,
+                          previousContent=bulk_snapshot(1, False, item_doc(removed_id, 'Removed', 3), None),
+                          newContent=bulk_snapshot(0, True, None, item_doc(added_id, 'Added', 2)))
+        replay_row['$s'] = schema(replay_row)['$s']
+        with sqlite3.connect(replay_db) as conn:
+            conn.execute('CREATE TABLE IF NOT EXISTS _wl_change_history('
+                         'id TEXT PRIMARY KEY, boardId TEXT NOT NULL, userId TEXT NOT NULL, '
+                         'integrityHash TEXT NOT NULL, document TEXT NOT NULL CHECK(json_valid(document)))')
+            conn.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
+                         (replay_id, board_id, login['id'], 'fixture', json.dumps(replay_row)))
+            conn.execute("INSERT INTO checklists(id,cardId,boardId,title,sort,createdAt,modifiedAt) VALUES(?,?,?,'Bulk replay',1,'2026-01-02T00:00:00Z','2026-01-02T00:00:00Z')",
+                         (checklist_id, card_id, board_id))
+            conn.executemany("INSERT INTO checklist_items(id,checklistId,cardId,title,sort,isFinished,modifiedAt) VALUES(?,?,?,?,?,0,'2026-01-02T00:00:00Z')",
+                             [(kept_id, checklist_id, card_id, 'Kept', 1), (removed_id, checklist_id, card_id, 'Removed', 3)])
+            conn.execute("UPDATE checklist_items SET dueAt='2026-05-28T20:26:40Z' WHERE id=?", (removed_id,))
+        def replay_checklist(method, argument):
+            return request('POST', '/_methods/changeHistory.' + method, [argument], cookie=owner, as_json=True)
+        def checklist_state():
+            with sqlite3.connect(replay_db) as conn:
+                return conn.execute('SELECT id,sort,isFinished FROM checklist_items WHERE checklistId=? ORDER BY sort',
+                                    (checklist_id,)).fetchall()
+        before_checklist = [(kept_id, 1, 0), (removed_id, 3, 0)]
+        after_checklist = [(kept_id, 0, 1), (added_id, 2, 0)]
+        try:
+            status, _, reply, _ = replay_checklist('restore', replay_id)
+            assert status == 200 and json.loads(reply)['result']['restored'] == 1, (status, reply)
+            assert checklist_state() == after_checklist
+            with sqlite3.connect(replay_db) as conn:
+                due_at, = conn.execute('SELECT dueAt FROM checklist_items WHERE id=?', (added_id,)).fetchone()
+                assert due_at == '2026-05-28T20:26:40.000Z', due_at
+            status, _, reply, _ = replay_checklist('undoLast', board_id)
+            assert status == 200 and json.loads(reply)['result']['undone'] is True, (status, reply)
+            assert checklist_state() == before_checklist
+            with sqlite3.connect(replay_db) as conn:
+                conn.execute('UPDATE checklist_items SET sort=9 WHERE id=?', (kept_id,))
+            status, _, reply, _ = replay_checklist('redoLast', board_id)
+            assert status == 409 and b'history-conflict' in reply, (status, reply)
+            assert checklist_state() == [(removed_id, 3, 0), (kept_id, 9, 0)]
+            with sqlite3.connect(replay_db) as conn:
+                conn.execute('UPDATE checklist_items SET sort=1 WHERE id=?', (kept_id,))
+            status, _, reply, _ = replay_checklist('redoLast', board_id)
+            assert status == 200 and json.loads(reply)['result']['redone'] is True, (status, reply)
+            assert checklist_state() == after_checklist
+        finally:
+            with sqlite3.connect(replay_db) as conn:
+                conn.execute('DELETE FROM checklist_items WHERE checklistId=?', (checklist_id,))
+                conn.execute('DELETE FROM checklists WHERE id=?', (checklist_id,))
+                conn.execute("DELETE FROM _wl_change_history WHERE id=? OR json_extract(document,'$.restoredFromId')=?", (replay_id, replay_id))
+        print('PASS: bulk checklist History replay (%s SQLite)' % backend)
+
         dependency_row = dict(
             checklist_row, _id='dependency-history', entityType='card', entityId='historical-source',
             cardId='historical-source', group='dependencies', newContent=dict(field='cardDependencies', value=[

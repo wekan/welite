@@ -114,7 +114,7 @@ const
 
 implementation
 
-uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp;
+uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt;
 
 threadvar
   ArmedRequest: TRequest;
@@ -3078,6 +3078,205 @@ begin
   Result:=1;
 end;
 
+function ReplayChecklistTextHistory(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId: string;
+  Row: TJSONObject; Content, Expected: TJSONData; const Direction: string): Integer;
+var Target, Source: TChecklistTextEntries;
+    Before, Snapshot, Entry, Live, Flags: TJSONObject;
+    Values: TJSONArray;
+    Items: TWLRows;
+    i: Integer;
+    Scope, Guard, CheckSql, WriteSql, Query, Stamp, Id, CardFilter, Raw, HistTable, HistColumn, Author: string;
+    TargetSort, TargetFinished, TargetTitle, TargetCreated, TargetDue, TargetAssignee, TargetBoard: string;
+    SourceSort, SourceFinished, SourceTitle, SourceCreated, SourceDue, SourceAssignee, SourceBoard: string;
+
+  function TextLiteral(Value: TJSONData; out Literal: string): Boolean;
+  begin
+    Literal := 'NULL';
+    if (Value = nil) or (Value.JSONType = jtNull) then Exit(True);
+    Result := (Value.JSONType = jtString) and (Pos(#0, Value.AsString) = 0);
+    if Result then Literal := Q(Value.AsString);
+  end;
+
+  function DateLiteral(Value: TJSONData; out Literal: string): Boolean;
+  var Millis: Int64;
+  begin
+    Literal := 'NULL';
+    if (Value = nil) or (Value.JSONType = jtNull) then Exit(True);
+    if Value.JSONType = jtNumber then
+    begin
+      if not HistoryDateMillis(Value, Millis) then Exit(False);
+      Exit(CardDateSql(Value, Literal));
+    end;
+    Result := CardDateSql(Value, Literal);
+  end;
+
+  function Literals(const Item: TChecklistTextEntry; out Sort, Finished, Title, Created, Due, Assignee, Board: string): Boolean;
+  var Value: TJSONData;
+  begin
+    Result := False;
+    if Item.Value = nil then Exit(True);
+    Sort := CanonicalHistoryValue(Item.Value.Find('sort'));
+    Finished := '0';
+    Value := Item.Value.Find('isFinished');
+    if (Value <> nil) and Value.AsBoolean then Finished := '1';
+    if not Item.Lifecycle then Exit(True);
+    Result := TextLiteral(Item.Value.Find('title'), Title) and
+      TextLiteral(Item.Value.Find('assigneeId'), Assignee) and TextLiteral(Item.Value.Find('boardId'), Board) and
+      DateLiteral(Item.Value.Find('createdAt'), Created) and DateLiteral(Item.Value.Find('dueAt'), Due);
+  end;
+
+  function SameDue(const Literal: string): string;
+  begin
+    Result := '(dueAt IS ' + Literal + ' OR julianday(dueAt)=julianday(' + Literal + '))';
+  end;
+
+  function Require(const Predicate: string): string;
+  begin
+    // The sqlite3 CLI applies .bail between input lines. Give every guard
+    // its own line so a failed SELECT cannot reach writes on the same line.
+    Result := 'SELECT CASE WHEN ' + Predicate + ' THEN 1 ELSE json(''Checklist History conflict'') END;' + LineEnding;
+  end;
+
+begin
+  Result := 0;
+  if not ReadChecklistTextEntries(Content, BoardId, CardId, ChecklistId, Target) then Exit;
+  if Direction <> 'restore' then
+  begin
+    if not ReadChecklistTextEntries(Expected, BoardId, CardId, ChecklistId, Source) or
+      (Length(Source) <> Length(Target)) then Exit;
+    for i := 0 to High(Target) do
+      if (Source[i].Id <> Target[i].Id) or (Source[i].Lifecycle <> Target[i].Lifecycle) then Exit;
+  end;
+  CardFilter := 'c.id=' + Q(CardId) + ' AND c.boardId=' + Q(BoardId) + ' AND c.archived=0 AND c.deletedAt IS NULL';
+  Scope := 'l.id=' + Q(ChecklistId) + ' AND l.cardId=c.id AND (l.boardId IS NULL OR l.boardId=' + Q(BoardId) + ')';
+  Query := 'SELECT 1 FROM checklists l JOIN cards c ON ' + CardFilter + ' WHERE ' + Scope;
+  if Length(Db.Query(Query + ';')) <> 1 then Exit;
+  CheckSql := Require('EXISTS(' + Query + ')');
+  WriteSql := '';
+  Stamp := Q(NowIso);
+  Before := TJSONObject.Create(['field', ChecklistTextHistoryField]);
+  try
+    Values := TJSONArray.Create;
+    Before.Add('value', Values);
+    for i := 0 to High(Target) do
+    begin
+      Id := Q(Target[i].Id);
+      Scope := 'id=' + Id + ' AND checklistId=' + Q(ChecklistId) + ' AND cardId=' + Q(CardId) +
+        ' AND (boardId IS NULL OR boardId=' + Q(BoardId) + ')';
+      Items := Db.Query('SELECT id,quote(title),quote(sort),quote(COALESCE(isFinished,0)),quote(createdAt),quote(dueAt),' +
+        'quote(assigneeId),quote(boardId),quote(modifiedAt),title,sort,COALESCE(isFinished,0),createdAt,dueAt,assigneeId,boardId ' +
+        'FROM checklist_items WHERE ' + Scope + ';');
+      if not Literals(Target[i], TargetSort, TargetFinished, TargetTitle, TargetCreated, TargetDue, TargetAssignee, TargetBoard) then Exit;
+      if Direction <> 'restore' then
+      begin
+        if not Literals(Source[i], SourceSort, SourceFinished, SourceTitle, SourceCreated, SourceDue, SourceAssignee, SourceBoard) then Exit;
+        if Source[i].Value = nil then
+          CheckSql := CheckSql + Require('NOT EXISTS(SELECT 1 FROM checklist_items WHERE id=' + Id + ')')
+        else
+        begin
+          Guard := Scope + ' AND sort=' + SourceSort + ' AND COALESCE(isFinished,0)=' + SourceFinished;
+          if Source[i].Lifecycle then Guard := Guard + ' AND title IS ' + SourceTitle + ' AND ' +
+            SameDue(SourceDue) + ' AND assigneeId IS ' + SourceAssignee + ' AND boardId IS ' + SourceBoard;
+          CheckSql := CheckSql + Require('EXISTS(SELECT 1 FROM checklist_items WHERE ' + Guard + ')');
+        end;
+      end;
+      Entry := TJSONObject.Create(['id', Target[i].Id, 'title', Target[i].Title, 'lifecycle', Target[i].Lifecycle]);
+      Values.Add(Entry);
+      if Length(Items) = 0 then
+      begin
+        Entry.Add('value', TJSONNull.Create);
+        if not Target[i].Lifecycle then Exit(-2);
+        CheckSql := CheckSql + Require('NOT EXISTS(SELECT 1 FROM checklist_items WHERE id=' + Id + ')');
+        if Target[i].Value <> nil then
+          WriteSql := WriteSql + 'INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) VALUES(' +
+            Id + ',' + Q(ChecklistId) + ',' + Q(CardId) + ',' + TargetBoard + ',' + TargetTitle + ',' + TargetSort + ',' +
+            TargetFinished + ',' + TargetCreated + ',' + TargetDue + ',' + TargetAssignee + ',' + Stamp + ');' + LineEnding;
+        Continue;
+      end;
+      Live := TJSONObject.Create;
+      Entry.Add('value', Live);
+      Live.Add('sort', GetJSON(Items[0][10]));
+      Live.Add('isFinished', Items[0][11] = '1');
+      if Target[i].Lifecycle then
+      begin
+        Live.Add('_id', Target[i].Id);
+        Live.Add('cardId', CardId);
+        Live.Add('checklistId', ChecklistId);
+        Live.Add('title', Items[0][9]);
+        if Items[0][12] <> '' then Live.Add('createdAt', Items[0][12]);
+        if Items[0][13] <> '' then Live.Add('dueAt', Items[0][13]);
+        if Items[0][14] <> '' then Live.Add('assigneeId', Items[0][14]);
+        if Items[0][15] <> '' then Live.Add('boardId', Items[0][15]);
+      end;
+      Guard := Scope + ' AND title IS ' + Items[0][1] + ' AND sort IS ' + Items[0][2] +
+        ' AND COALESCE(isFinished,0) IS ' + Items[0][3] + ' AND createdAt IS ' + Items[0][4] +
+        ' AND dueAt IS ' + Items[0][5] + ' AND assigneeId IS ' + Items[0][6] + ' AND boardId IS ' +
+        Items[0][7] + ' AND modifiedAt IS ' + Items[0][8];
+      CheckSql := CheckSql + Require('EXISTS(SELECT 1 FROM checklist_items WHERE ' + Guard + ')');
+      if not Target[i].Lifecycle then
+        WriteSql := WriteSql + 'UPDATE checklist_items SET sort=' + TargetSort + ',isFinished=' + TargetFinished +
+          ',modifiedAt=' + Stamp + ' WHERE ' + Scope + ';' + LineEnding
+      else if Target[i].Value = nil then
+        WriteSql := WriteSql + 'DELETE FROM checklist_items WHERE ' + Scope + ';' + LineEnding
+      else
+        CheckSql := CheckSql + Require('EXISTS(SELECT 1 FROM checklist_items WHERE ' + Scope + ' AND title IS ' +
+          TargetTitle + ' AND sort=' + TargetSort + ' AND COALESCE(isFinished,0)=' + TargetFinished +
+          ' AND ' + SameDue(TargetDue) + ' AND assigneeId IS ' + TargetAssignee + ' AND boardId IS ' + TargetBoard + ')');
+    end;
+    if Direction <> 'restore' then
+    begin
+      if not IsShared(Db) then
+      begin
+        HistTable := '_wl_change_history';
+        HistColumn := 'document';
+      end
+      else
+      begin
+        if not CollectionTable(Db, 'changeHistory', Raw, HistTable) then Exit(-2);
+        HistColumn := '_ferretdb_sjson';
+      end;
+      Scope := 'json_extract(' + HistColumn + ',''$._id'')=' + Q(Str(Row, '_id')) +
+        ' AND json_type(' + HistColumn + ',''$.undone'')=' + Q(IfThen(Direction = 'undo', 'false', 'true')) +
+        ' AND COALESCE(json_type(' + HistColumn + ',''$.superseded''),'''')<>''true''';
+      Items := Db.Query('SELECT json(' + HistColumn + ') FROM ' + HistTable + ' WHERE ' + Scope + ';');
+      if Length(Items) <> 1 then Exit(-2);
+      CheckSql := CheckSql + Require('EXISTS(SELECT 1 FROM ' + HistTable + ' WHERE ' + Scope +
+        ' AND json(' + HistColumn + ')=' + Q(Items[0][0]) + ')');
+      Flags := TJSONObject.Create(['undone', Direction = 'undo']);
+      try
+        if Direction = 'undo' then Flags.Add('undoneAt', NowMs)
+        else Flags.Add('undoneAt', TJSONNull.Create);
+        WriteSql := WriteSql + UpdateDocSql(Db, 'changeHistory', Str(Row, '_id'), Flags,
+          '{"undoneAt":"date","createdAt":"date"}') + LineEnding;
+      finally
+        Flags.Free;
+      end;
+    end;
+    if not Db.Exec('BEGIN IMMEDIATE;' + LineEnding + CheckSql + WriteSql + LineEnding + 'COMMIT;') then
+    begin
+      Db.Exec('ROLLBACK;');
+      Exit(-2);
+    end;
+    if Direction = 'restore' then
+    begin
+      Snapshot := TJSONObject(Content);
+      try
+        Author := Str(Row, 'userId');
+        if (Author <> '') and (Author <> UserId) then
+          RecordHistoryRow(Db, Author, BoardId, 'checklist', ChecklistId, 'checklists', 'restored',
+            Before, Snapshot, Str(Row, '_id'), UserId, CardId);
+        RecordHistoryRow(Db, UserId, BoardId, 'checklist', ChecklistId, 'checklists', 'restored',
+          Before, Snapshot, Str(Row, '_id'), UserId, CardId);
+      except
+        // A restored checkpoint follows the completed replay.
+      end;
+    end;
+    Result := 1;
+  finally
+    Before.Free;
+  end;
+end;
+
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
 var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
   Items: TWLRows; Before: TJSONObject;
@@ -3102,6 +3301,8 @@ begin
     (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content)));
   Field := Str(TJSONObject(Content), 'field');
+  if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
+    Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
     ((Field = 'title') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems')) then TableName := 'checklists'
@@ -4865,7 +5066,7 @@ end;
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
 var BoardId, Direction, Key, Error, Sort: string; Rows: TJSONArray; Row, Fields, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
-  i, Restored, Skipped, Done: Integer; Applied: Boolean; Readable: THistoryScope;
+  i, Restored, Skipped, Done: Integer; Applied, StackApplied: Boolean; Readable: THistoryScope;
 begin
   Answer := '';
   if (Name <> 'changeHistory.undoLast') and (Name <> 'changeHistory.redoLast') and (Name <> 'changeHistory.restore') and
@@ -4931,6 +5132,7 @@ begin
             ((Str(Row,'entityType')='comment') and (Str(Row,'group')='comments')) then
           begin
             Done := RestoreChildField(T.Db, UserId, Row, Readable);
+            if Done = -2 then Exit(MethodError(409, 'history-conflict', 'It changed after this history entry', Answer));
             if Done < 0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
             if Done = 0 then Inc(Skipped) else begin Inc(Restored); AnnounceToAll; end;
             Continue;
@@ -5028,6 +5230,7 @@ begin
   try
     if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
     Row := Rows.Objects[0];
+    StackApplied := False;
     if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
       Applied:=ReplayScrumMetadata(T.Db,UserId,Direction,Row,Error)
     else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, Error)
@@ -5044,6 +5247,9 @@ begin
       try
         Done := RestoreChildField(T.Db, UserId, Row, Readable, Direction);
         Applied := Done = 1;
+        if Applied and (Str(Row, 'entityType') = 'checklist') and
+          (Row.Find('newContent') is TJSONObject) then
+          StackApplied := Str(TJSONObject(Row.Find('newContent')), 'field') = ChecklistTextHistoryField;
         if Done = -2 then Error := 'history-conflict';
         if Done = -1 then Error := 'not-authorized';
       finally
@@ -5054,7 +5260,7 @@ begin
     else begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
     if Error = 'history-conflict' then Exit(MethodError(409, Error, 'It changed after this history entry', Answer));
     if Error <> '' then Exit(MethodError(403, Error, Error, Answer));
-    if Applied and (Str(Row,'entityType')<>'scrum') then
+    if Applied and not StackApplied and (Str(Row,'entityType')<>'scrum') then
     begin
       Fields := TJSONObject.Create(['undone', Direction = 'undo']);
       try

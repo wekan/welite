@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Restore, undo, and redo saved bulk checklist edits from History,
+  including item order, completion and additions or removals. The
+  SQLite transaction refuses stale snapshots without applying any items.
 - Show the 85th-percentile Forecast date on minicards when the board
   enables it. The tooltip also gives the 50th-percentile date, calculated
   from recent completed cards the viewer can access.
