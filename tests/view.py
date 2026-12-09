@@ -224,6 +224,40 @@ def http_checks(server, tmp, backend):
         assert token and any('HttpOnly' in c for c in cookies), cookies
         owner = 'meteor_login_token=' + token
 
+        # Existing WeKan rows can contain a bulk checklist edit.
+        checklist_row = dict(
+            _id='bulk-checklist-history', entityType='checklist', entityId='checklist',
+            cardId=card_id, boardId=board_id, listId=list_id, swimlaneId=lane,
+            userId=login['id'], group='checklists', changeType='edited',
+            createdAt=1780000000000, newContent=dict(field='checklistItemsAsText', value=[
+                dict(title='Checked <item>', value=dict(isFinished=True)),
+                dict(title='Unchecked item', value=dict(isFinished=False)),
+                dict(title='New item', lifecycle=True, value=dict(title='New item')),
+                dict(title='Gone item', lifecycle=True, value=None),
+            ]),
+        )
+        def schema(value):
+            if isinstance(value, dict):
+                return {'t': 'object', '$s': {'$k': list(value), 'p': {k: schema(v) for k, v in value.items()}}}
+            if isinstance(value, list):
+                return {'t': 'array', 'i': [schema(v) for v in value]}
+            return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
+
+        checklist_row['$s'] = schema(checklist_row)['$s']
+        history_db = data / 'local/files/db/wekan.db'
+        with sqlite3.connect(history_db) as con:
+            con.execute('CREATE TABLE IF NOT EXISTS _wl_change_history('
+                        'id TEXT PRIMARY KEY, boardId TEXT NOT NULL, userId TEXT NOT NULL, '
+                        'integrityHash TEXT NOT NULL, document TEXT NOT NULL CHECK(json_valid(document)))')
+            con.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
+                        (checklist_row['_id'], board_id, login['id'], 'fixture', json.dumps(checklist_row)))
+        try:
+            status, _, page, _ = request('GET', '/b/%s/history?card=%s' % (board_id, card_id), cookie=owner)
+            assert status == 200 and b'[x] Checked &lt;item&gt;, [ ] Unchecked item, Added New item, Removed Gone item' in page, page[-2000:]
+        finally:
+            with sqlite3.connect(history_db) as con:
+                con.execute('DELETE FROM _wl_change_history WHERE id=?', (checklist_row['_id'],))
+
         # Both Scrum container kinds are returned with their metadata and revision.
         def scrum_method(name, args):
             status, _, body, _ = request('POST', '/_methods/scrum.' + name, args,

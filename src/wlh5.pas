@@ -14018,6 +14018,30 @@ begin
   end;
 end;
 
+function HistoryChecklistTextSummary(Entries: TJSONArray; Words: TWLTranslator): string;
+var Entry, Value: TJSONData; Item: TJSONObject; I: Integer; Title, Prefix: string;
+begin
+  Result := '';
+  for I := 0 to Entries.Count - 1 do
+  begin
+    Entry := Entries.Items[I];
+    if not (Entry is TJSONObject) then Continue;
+    Item := TJSONObject(Entry);
+    Title := Item.Get('title', '');
+    if Title = '' then Continue;
+    Value := Item.Find('value');
+    Prefix := '[ ]';
+    if Item.Get('lifecycle', False) then
+    begin
+      if Value is TJSONObject then Prefix := Words.Text('added', 'Added')
+      else Prefix := Words.Text('history-change-removed', 'Removed');
+    end
+    else if (Value is TJSONObject) and TJSONObject(Value).Get('isFinished', False) then Prefix := '[x]';
+    if Result <> '' then Result := Result + ', ';
+    Result := Result + Prefix + ' ' + Title;
+  end;
+end;
+
 function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
 var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; I: Integer; Lists: TWLRows; ListId, Reason, SourceBoard: string;
   function ArrayItemText(Entry:TJSONData;const Field,BoardId:string):string;
@@ -14095,6 +14119,8 @@ begin
     end;
     if Value is TJSONArray then
     begin
+      if Values.Get('field', '') = 'checklistItemsAsText' then
+        Exit(HistoryChecklistTextSummary(TJSONArray(Value), Words));
       for I := 0 to TJSONArray(Value).Count - 1 do
       begin
         if I > 0 then Result := Result + ', ';
