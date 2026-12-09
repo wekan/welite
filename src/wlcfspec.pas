@@ -17,7 +17,7 @@ uses jsonparser,wlmodels,wlselscp;
 function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray):string;
 const Tokens: array[0..4] of string = ('value','card.title','board.title','list.title','swimlane.title');
 var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Integer;
-  Token, Name, Text, Part:string; Encoded, Loaded, HasItem:Boolean;
+  Token, Name, Text, Part:string; Encoded, Loaded, HasItem, RegexToken:Boolean;
 
   procedure LoadTitles;
   begin
@@ -38,6 +38,25 @@ var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Intege
       else Result:=Result+'%'+IntToHex(Ord(Ch),2);
   end;
 
+  function TokenEnd(OpenAt:Integer; Regex:Boolean):Integer;
+  var k:Integer; InString,Escaped:Boolean; Ch:Char;
+  begin
+    Result:=0; InString:=False; Escaped:=False;
+    for k:=OpenAt+2 to Length(Format) do
+    begin
+      Ch:=Format[k];
+      if Regex and InString then
+      begin
+        if Escaped then Escaped:=False
+        else if Ch=#92 then Escaped:=True
+        else if Ch='"' then InString:=False;
+      end
+      else if Ch='}' then Exit(k)
+      else if Ch='{' then Exit
+      else if Regex and (Ch='"') then InString:=True;
+    end;
+  end;
+
 begin
   Result:='';
   if Items=nil then Exit;
@@ -50,13 +69,28 @@ begin
     HasItem:=True;
     Text:=Item.AsString;
     Cursor:=1;
-    repeat
-      StartAt:=Pos('%{',Format,Cursor);
-      if StartAt=0 then Break;
-      EndAt:=Pos('}',Format,StartAt+2);
-      if EndAt=0 then Break;
+    StartAt:=1;
+    while StartAt<Length(Format) do
+    begin
+      Token:=Copy(Format,StartAt,2);
+      RegexToken:=Token='${';
+      if RegexToken or (Token='%{') or (Token='{%') then EndAt:=TokenEnd(StartAt,RegexToken)
+      else EndAt:=0;
+      if EndAt=0 then
+      begin
+        Inc(StartAt);
+        Continue;
+      end;
       Result:=Result+Copy(Format,Cursor,StartAt-Cursor);
       Token:=Copy(Format,StartAt,EndAt-StartAt+1);
+      Cursor:=EndAt+1;
+      if RegexToken then
+      begin
+        // Preserve the entire expression until a bounded regex engine is available.
+        Result:=Result+Token;
+        StartAt:=Cursor;
+        Continue;
+      end;
       Name:=LowerCase(Copy(Format,StartAt+2,EndAt-StartAt-2));
       Encoded:=Copy(Name,Length(Name)-9,10)='|urlencode';
       if Encoded then SetLength(Name,Length(Name)-10);
@@ -72,8 +106,8 @@ begin
       else begin Part:=Token; Encoded:=False; end;
       if Encoded then Part:=EncodeComponent(Part);
       Result:=Result+Part;
-      Cursor:=EndAt+1;
-    until Cursor>Length(Format);
+      StartAt:=Cursor;
+    end;
     Result:=Result+Copy(Format,Cursor,MaxInt);
   end;
 end;

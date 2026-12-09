@@ -1546,6 +1546,13 @@ def http_checks(server, tmp, backend):
         mini_template = request('GET', route, cookie=owner)[2]
         assert re.search(rb'minicard-custom-field">[^<]*View Board:View Card:Todo:[^<]*a%20%2B%20%C3%A9', mini_template)
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': False}}])[0] == 200
+        literal_regex = '$' + json.dumps(dict(regex='a{1}', replace='%{value}"'), separators=(',', ':'))
+        alternate_format = '{%card.title}={%value|urlencode}{%unknown}' + literal_regex
+        assert method('/customFields/update', [{'_id': template_id}, {'$set': {
+            'settings.stringtemplateFormat': alternate_format}}])[0] == 200
+        alternate_page = html.unescape(request('GET', '%s/%s' % (route, card_id), cookie=owner)[2].decode())
+        assert 'View Card=a%20%2B%20%C3%A9{%unknown}' + literal_regex in alternate_page
+        assert 'View Card=%25%7Bcard.title%7D{%unknown}' + literal_regex in alternate_page
         assert request('POST', template_delete, {}, cookie=owner)[0] == 200
         assert request('POST', '/b/%s/custom-fields' % board_id,
                        {'name': 'Option check', 'type': 'dropdown', 'card': card_id}, cookie=owner)[0] == 200
