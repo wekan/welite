@@ -236,7 +236,7 @@ so a WeKan link opens the same page in WeLite.
   15/16/24/32-bit truecolor and indexed), TIFF on Linux and macOS, PNG- or bitmap-backed
   ICO, and packed, indexed and planar RGB PCX decoders.
   Also left are additional History restore types, row summaries, and
-  native undo/redo coverage for dependencies and other fields and entities.
+  native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on platforms beyond Linux,
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;

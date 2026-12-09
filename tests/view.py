@@ -396,7 +396,7 @@ def http_checks(server, tmp, backend):
                 ).fetchall()
             return [json.loads(row[0]) for row in docs]
 
-        def replay_card_people(direction, expected_status=200):
+        def replay_history(direction, expected_status=200):
             status, _, reply, _ = request('POST', '/_methods/changeHistory.' + direction + 'Last',
                                           [board_id], cookie=owner, as_json=True)
             assert status == expected_status, (status, reply)
@@ -409,20 +409,20 @@ def http_checks(server, tmp, backend):
             with sqlite3.connect(history_db) as con:
                 con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.requesters',json('[\"newer-requester\"]')) "
                             "WHERE id=?", (card_id,))
-            replay_card_people('undo', 409)
+            replay_history('undo', 409)
             assert current_people()['requesters'] == ['newer-requester']
             with sqlite3.connect(history_db) as con:
                 con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.requesters',json_array(?)) WHERE id=?",
                             (login['id'], card_id))
-            replay_card_people('undo')
+            replay_history('undo')
             assert current_people()['requesters'] == []
-            replay_card_people('redo')
+            replay_history('redo')
             assert current_people()['requesters'] == [login['id']]
             assert requester_change('requester-remove') == 200
             assert requester_change('requester-remove') == 200
-            replay_card_people('undo')
+            replay_history('undo')
             assert current_people()['requesters'] == [login['id']]
-            replay_card_people('redo')
+            replay_history('redo')
             assert current_people()['requesters'] == []
             changes = {row['changeType']: row for row in requester_history()}
             assert len(requester_history()) == 2 and changes.keys() == {'added', 'removed'}
@@ -458,9 +458,9 @@ def http_checks(server, tmp, backend):
             assert changes['added']['newContent']['value'] == [login['id']]
             assert changes['removed']['previousContent']['value'] == [login['id']]
             assert changes['removed']['newContent']['value'] == []
-            replay_card_people('undo')
+            replay_history('undo')
             assert current_people()['assigners'] == [login['id']]
-            replay_card_people('redo')
+            replay_history('redo')
             assert current_people()['assigners'] == []
         finally:
             with sqlite3.connect(history_db) as con:
@@ -475,15 +475,41 @@ def http_checks(server, tmp, backend):
                         "VALUES(?,?,?,?,'History target',?,'now','now','now')",
                         (target, board_id, lane, list_id, login['id']))
         dependency_url = '/api/boards/%s/cards/%s/dependencies' % (board_id, card_id)
+        initial = {'cardId': target, 'type': 'blocks', 'color': '#eb144c', 'icon': 'link'}
+        updated = dict(initial, color='#135790')
+
+        def current_dependencies():
+            status, _, reply, _ = request('GET', dependency_url, headers=auth)
+            assert status == 200, (status, reply)
+            return json.loads(reply)
+
         try:
             status, _, reply, _ = request('POST', dependency_url, {'cardId': target, 'type': 'blocks'},
                                           headers=auth, as_json=True)
             assert status == 200, (status, reply)
+            replay_history('undo')
+            assert current_dependencies() == []
+            replay_history('redo')
+            assert current_dependencies() == [initial]
             for _ in range(2):
                 status, _, reply, _ = request('PUT', dependency_url + '/' + target, {'color': '#135790'},
                                               headers=auth, as_json=True)
                 assert status == 200, (status, reply)
+            replay_history('undo')
+            assert current_dependencies() == [initial]
+            replay_history('redo')
+            assert current_dependencies() == [updated]
             assert request('DELETE', dependency_url + '/' + target, headers=auth)[0] == 200
+            with sqlite3.connect(history_db) as con:
+                con.execute("INSERT INTO card_dependencies(cardId,targetCardId,type) VALUES(?,?,'fixes')", (card_id, target))
+            replay_history('undo', 409)
+            assert current_dependencies() == [dict(initial, type='fixes')]
+            with sqlite3.connect(history_db) as con:
+                con.execute('DELETE FROM card_dependencies WHERE cardId=? AND targetCardId=?', (card_id, target))
+            replay_history('undo')
+            assert current_dependencies() == [updated]
+            replay_history('redo')
+            assert current_dependencies() == []
             with sqlite3.connect(history_db) as con:
                 docs = con.execute(
                     "SELECT document FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
@@ -491,8 +517,6 @@ def http_checks(server, tmp, backend):
                 ).fetchall()
             history = {row['changeType']: row for row in (json.loads(doc[0]) for doc in docs)}
             assert len(docs) == 3 and history.keys() == {'added', 'edited', 'removed'}
-            initial = {'cardId': target, 'type': 'blocks', 'color': '#eb144c', 'icon': 'link'}
-            updated = dict(initial, color='#135790')
             assert history['added']['previousContent']['value'] == []
             assert history['added']['newContent']['value'] == [initial]
             assert history['edited']['previousContent']['value'] == [initial]
@@ -502,11 +526,6 @@ def http_checks(server, tmp, backend):
             status, _, page, _ = request('GET', '/b/%s/history?group=dependencies' % board_id, cookie=owner)
             assert status == 200 and b'Blocks: History target' in page
             assert ('name="id" value="' + history['added']['_id'] + '"').encode() in page
-
-            def current_dependencies():
-                status, _, reply, _ = request('GET', dependency_url, headers=auth)
-                assert status == 200, (status, reply)
-                return json.loads(reply)
 
             with sqlite3.connect(history_db) as con:
                 con.execute('UPDATE cards SET archived=1 WHERE id=?', (target,))
