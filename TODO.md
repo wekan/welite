@@ -235,9 +235,10 @@ so a WeKan link opens the same page in WeLite.
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
-  the card's other sections (additional thumbnail decoders, WebP support on platforms beyond Linux, FreeBSD and macOS, and native verification of the FreeBSD and macOS WebP loaders (Linux GIF and optional WebP support and PNG, EXIF-aware JPEG and uncompressed indexed, truecolor and RGB and alpha bitfield BMP previews, including CORE headers and RLE4/RLE8 are recorded in CHANGES.md); a custom field's edit and
-  delete from the picker, as WeKan's Card Settings has them), the minicard's
-  other badges,
+  additional thumbnail decoders, WebP support on platforms beyond Linux,
+  FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
+  editing and deleting a custom field from the picker, as in WeKan's Card
+  Settings; the minicard's other badges,
   document extraction for attachment indexing on WeLite uploads;
   37-card-drag-sort's mobile card controls and touch drags;
   card-window-touch-drag, card-popup-over-header and card-over-header-ios-stacking,
