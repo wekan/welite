@@ -383,6 +383,39 @@ def http_checks(server, tmp, backend):
             with sqlite3.connect(history_db) as con:
                 con.executemany('DELETE FROM _wl_change_history WHERE id=?', [(row['_id'],) for row in history_rows])
 
+        # Requester edits made through the picker create the snapshots used by restore.
+        picker = '/b/%s/cards/%s/people' % (board_id, card_id)
+        def requester_change(action):
+            return request('POST', picker, {'field': action, 'value': login['id']}, cookie=owner)[0]
+
+        def requester_history():
+            with sqlite3.connect(history_db) as con:
+                docs = con.execute(
+                    "SELECT document FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                    "AND json_extract(document,'$.newContent.field')='requesters'", (card_id,),
+                ).fetchall()
+            return [json.loads(row[0]) for row in docs]
+
+        try:
+            assert requester_change('requester-add') == 200
+            assert requester_change('requester-add') == 200
+            assert requester_change('requester-remove') == 200
+            assert requester_change('requester-remove') == 200
+            changes = {row['changeType']: row for row in requester_history()}
+            assert len(requester_history()) == 2 and changes.keys() == {'added', 'removed'}
+            assert changes['added']['previousContent']['value'] == []
+            assert changes['added']['newContent']['value'] == [login['id']]
+            assert changes['removed']['previousContent']['value'] == [login['id']]
+            assert changes['removed']['newContent']['value'] == []
+            for kind, expected in (('added', [login['id']]), ('removed', [])):
+                assert restore_people(changes[kind]['_id']) == {'restored': 1, 'skipped': 0}
+                assert current_people()['requesters'] == expected
+        finally:
+            with sqlite3.connect(history_db) as con:
+                con.execute('UPDATE cards SET extra_json=? WHERE id=?', (original_extra, card_id))
+                con.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                            "AND json_extract(document,'$.newContent.field')='requesters'", (card_id,))
+
         # Both Scrum container kinds are returned with their metadata and revision.
         def scrum_method(name, args):
             status, _, body, _ = request('POST', '/_methods/scrum.' + name, args,

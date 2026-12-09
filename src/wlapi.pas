@@ -18132,7 +18132,9 @@ end;
 
 function SetViewCardRequester(const T:TWLTenant;const UserId,BoardId,CardId,MemberId:string;
   Remove:Boolean;out Error:string):Integer;
-var Scope, Member, Existing, Updated, Stamp, TargetBoard, TargetCard: string;
+var Scope, Member, Existing, Updated, Stamp, TargetBoard, TargetCard, Guard, Kind: string;
+  Rows: TWLRows;
+  Before, After: TJSONObject;
 begin
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
@@ -18155,10 +18157,36 @@ begin
   else
     Updated:='CASE WHEN EXISTS(SELECT 1 FROM json_each('+Existing+') WHERE type=''text'' AND value='+Member+
       ') THEN '+Existing+' ELSE json_insert('+Existing+',''$[#]'','+Member+') END';
+  Rows:=T.Db.Query('SELECT '+Existing+', '+Updated+' FROM cards WHERE '+Scope+';');
+  if Length(Rows)<>1 then begin Error:='Card not found';Exit(404);end;
+  if Rows[0][0]=Rows[0][1] then Exit(200);
+  Guard:=Scope+' AND '+Existing+'='+QuotedStr(Rows[0][0]);
+  if not Remove then
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members bm JOIN users u ON u.id=bm.userId WHERE bm.boardId='+
+      QuotedStr(TargetBoard)+' AND bm.userId='+Member+' AND bm.isActive=1 AND COALESCE(u.loginDisabled,0)=0)';
   Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec('UPDATE cards SET extra_json=json_set(extra_json,''$.requesters'',json('+Updated+
-    ')),modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Scope+';') then
-  begin Error:='Could not update card requesters';Exit(500);end;
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Guard+
+    ') THEN 1 ELSE json(''Card requesters changed'') END; UPDATE cards SET extra_json=json_set(extra_json,''$.requesters'',json('+
+    QuotedStr(Rows[0][1])+')),modifiedAt='+Stamp+',dateLastActivity='+Stamp+' WHERE '+Guard+
+    '; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND '+Existing+'='+QuotedStr(Rows[0][1])+
+    ') THEN 1 ELSE json(''Could not update card requesters'') END; COMMIT;') then
+  begin
+    T.Db.Exec('ROLLBACK;');
+    Error:='Could not update card requesters';
+    Exit(500);
+  end;
+  Kind:='edited';
+  if Rows[0][0]='[]' then Kind:='added'
+  else if Rows[0][1]='[]' then Kind:='removed';
+  Before:=TJSONObject.Create(['field','requesters','value',GetJSON(Rows[0][0])]);
+  After:=TJSONObject.Create(['field','requesters','value',GetJSON(Rows[0][1])]);
+  try
+    try
+      RecordHistoryRow(T.Db,UserId,TargetBoard,'card',TargetCard,'members',Kind,Before,After);
+    except
+      // History never fails the edit it records.
+    end;
+  finally Before.Free;After.Free;end;
 end;
 
 function SetViewCardPerson(const T:TWLTenant;const UserId,BoardId,CardId,Field,Value:string;out Error:string):Integer;
