@@ -2383,5 +2383,8 @@
   "import-report-description": "La tavula fu criata, ma quarchi parti di lu file nun si potti trasfiriri. Lu stissu rapportu veni cunsirvatu nta Pannellu d'amministrazzioni → Prubblemi → Ricùpiru.",
   "import-report-open-board": "Grapi la tavula",
   "admin-only-field": "Vìsibbili sulu pi l'amministraturi dâ tavula",
-  "read-only-field": "Sulu littura: ogni membru vidi lu valuri, sulu l'amministratura dâ tavula lu càncianu"
+  "read-only-field": "Sulu littura: ogni membru vidi lu valuri, sulu l'amministratura dâ tavula lu càncianu",
+  "custom-field-card-kinds": "Sulu pi sti tipi di carta (nuddu spuntatu: ogni carta):",
+  "card-kind-story": "Storia cuntata",
+  "card-kind-task": "Compitu"
 }

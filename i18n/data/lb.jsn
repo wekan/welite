@@ -2383,5 +2383,8 @@
   "import-report-description": "D’Tafel gouf erstallt, mee verschidden Deeler vun der Datei konnten net iwwerholl ginn. Dee selwechte Rapport gëtt am Admin-Panel → Problemer → Restauratioun gespäichert.",
   "import-report-open-board": "D’Tafel opmaachen",
   "admin-only-field": "Nëmme fir Board-Administrateuren siichtbar",
-  "read-only-field": "Nëmme liesen: all Member gesäit de Wäert, nëmmen Tafel-Administrateuren änneren en"
+  "read-only-field": "Nëmme liesen: all Member gesäit de Wäert, nëmmen Tafel-Administrateuren änneren en",
+  "custom-field-card-kinds": "Nëmmen op dësen Kaartenaarten (keng ugekräizt: all Kaart):",
+  "card-kind-story": "Geschicht",
+  "card-kind-task": "Aufgab"
 }

@@ -2383,5 +2383,8 @@
   "import-report-description": "Bảng đã được tạo, nhưng không thể chuyển một số phần của tệp sang. Báo cáo này cũng được lưu trong Bảng quản trị → Sự cố → Khôi phục.",
   "import-report-open-board": "Mở bảng",
   "admin-only-field": "Chỉ hiển thị với quản trị viên của bảng",
-  "read-only-field": "Chỉ đọc: mọi thành viên đều thấy giá trị, chỉ quản trị viên bảng được thay đổi"
+  "read-only-field": "Chỉ đọc: mọi thành viên đều thấy giá trị, chỉ quản trị viên bảng được thay đổi",
+  "custom-field-card-kinds": "Chỉ trên các loại thẻ này (không chọn gì: mọi thẻ):",
+  "card-kind-story": "Câu chuyện",
+  "card-kind-task": "Nhiệm vụ"
 }

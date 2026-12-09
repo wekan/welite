@@ -2383,5 +2383,8 @@
   "import-report-description": "Talvan varð stovnað, men summir partar av fíluni kundu ikki flytast inn. Sama frágreiðing verður goymd í Umsitaraborð → Trupulleikar → Endurstovnan.",
   "import-report-open-board": "Lat talvuna upp",
   "admin-only-field": "Bert sjónlig fyri stjórnarfólk hjá tavluni",
-  "read-only-field": "Bert lesing: allir limir síggja virðið, bert talvuumsitarar broyta tað"
+  "read-only-field": "Bert lesing: allir limir síggja virðið, bert talvuumsitarar broyta tað",
+  "custom-field-card-kinds": "Bara á hesum kortsløgum (einki krossað: øll kort):",
+  "card-kind-story": "Søga",
+  "card-kind-task": "Uppgáva"
 }

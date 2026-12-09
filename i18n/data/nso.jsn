@@ -2383,5 +2383,8 @@
   "import-report-description": "Poto e hlamilwe, eupša dikarolo tše dingwe tša faele ga se tša kgona go fetišetšwa. Pego yona yeo e bolokilwe go Phanele ya molaodi → Mathata → Khwetšo.",
   "import-report-open-board": "Bula poto",
   "admin-only-field": "E bonagala feela go batsamaiši ba board",
-  "read-only-field": "Go bala feela: leloko le lengwe le le lengwe le bona boleng, ke balaodi ba poto feela ba bo fetošago"
+  "read-only-field": "Go bala feela: leloko le lengwe le le lengwe le bona boleng, ke balaodi ba poto feela ba bo fetošago",
+  "custom-field-card-kinds": "Fela go mehuta ye ya dikarata (ga go se kgethilwego: karata ye nngwe le ye nngwe):",
+  "card-kind-story": "Kanegelo",
+  "card-kind-task": "Mošomo"
 }

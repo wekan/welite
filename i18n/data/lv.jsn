@@ -2383,5 +2383,8 @@
   "import-report-description": "Dēlis tika izveidots, taču dažas faila daļas neizdevās pārnest. Tas pats pārskats glabājas sadaļā Administrēšanas panelis → Problēmas → Atkopšana.",
   "import-report-open-board": "Atvērt dēli",
   "admin-only-field": "Redzams tikai dēļa administratoriem",
-  "read-only-field": "Tikai lasāms: katrs dalībnieks redz vērtību, to maina tikai dēļa administratori"
+  "read-only-field": "Tikai lasāms: katrs dalībnieks redz vērtību, to maina tikai dēļa administratori",
+  "custom-field-card-kinds": "Tikai šiem kartiņu veidiem (nekas nav atzīmēts: katra kartiņa):",
+  "card-kind-story": "Stāsts",
+  "card-kind-task": "Uzdevums"
 }

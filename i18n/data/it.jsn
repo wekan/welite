@@ -2383,5 +2383,8 @@
   "import-report-description": "La bacheca è stata creata, ma alcune parti del file non sono state trasferite. Lo stesso rapporto viene conservato in Pannello di amministrazione → Problemi → Recupero.",
   "import-report-open-board": "Apri la bacheca",
   "admin-only-field": "Visibile solo agli amministratori della bacheca",
-  "read-only-field": "Sola lettura: ogni membro vede il valore, solo gli amministratori della bacheca possono modificarlo"
+  "read-only-field": "Sola lettura: ogni membro vede il valore, solo gli amministratori della bacheca possono modificarlo",
+  "custom-field-card-kinds": "Solo su questi tipi di scheda (nessuno selezionato: tutte le schede):",
+  "card-kind-story": "Storia",
+  "card-kind-task": "Attività"
 }

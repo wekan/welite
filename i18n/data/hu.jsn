@@ -2383,5 +2383,8 @@
   "import-report-description": "A tábla létrejött, de a fájl egyes részeit nem sikerült átvinni. Ugyanez a jelentés az Adminisztrációs panel → Problémák → Helyreállítás alatt is megmarad.",
   "import-report-open-board": "Tábla megnyitása",
   "admin-only-field": "Csak a tábla adminisztrátorai láthatják",
-  "read-only-field": "Csak olvasható: minden tag látja az értéket, csak a tábla adminisztrátorai módosítják"
+  "read-only-field": "Csak olvasható: minden tag látja az értéket, csak a tábla adminisztrátorai módosítják",
+  "custom-field-card-kinds": "Csak ezeknél a kártyatípusoknál (nincs bejelölve: minden kártya):",
+  "card-kind-story": "Felhasználói történet",
+  "card-kind-task": "Feladat"
 }

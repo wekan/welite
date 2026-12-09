@@ -2383,5 +2383,8 @@
   "import-report-description": "The board was created, but some parts of the file could not be brought over. The same report is kept in Admin Panel → Problems → Recovery.",
   "import-report-open-board": "Open the board",
   "admin-only-field": "Visible only to board admins",
-  "read-only-field": "Read-only: every member sees the value, only board admins change it"
+  "read-only-field": "Read-only: every member sees the value, only board admins change it",
+  "custom-field-card-kinds": "Only on these card kinds (none ticked: every card):",
+  "card-kind-story": "Story",
+  "card-kind-task": "Task"
 }

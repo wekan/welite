@@ -1900,7 +1900,8 @@ begin
   R := Db.Query('SELECT f.id,f.name,f.type,COALESCE(v.value,''''),COALESCE(f.currencyCode,''''),' +
     'COALESCE(f.stringtemplateFormat,''''),COALESCE(f.stringtemplateSeparator,'''') FROM card_custom_field_values v ' +
     'JOIN custom_fields f ON f.id=v.customFieldId JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
-    QuotedStr(BoardId) + ' WHERE v.cardId=' + QuotedStr(CardId) + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
+    QuotedStr(BoardId) + ' WHERE v.cardId=' + QuotedStr(CardId) + ' AND ' +
+    FieldCardKindExpression('f.id', 'v.cardId') + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
   Result := '<div class="card-details-group card-details-group-custom-fields">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="customFields" role="button" tabindex="0">' +
     '<i class="fa fa-caret-down"></i><i class="fa fa-list-alt"></i> ' + E(Words.Text('custom-fields', 'Custom Fields')) +
@@ -2040,6 +2041,9 @@ var R, Boards: TWLRows; i: Integer; Board: TWLRow; BoardAdmin, CanEdit: Boolean;
 begin
   R := Db.Query('SELECT f.id,f.name,EXISTS(SELECT 1 FROM card_custom_field_values v WHERE v.cardId=' + QuotedStr(CardId) +
     ' AND v.customFieldId=f.id),f.showOnCard,f.automaticallyOnCard,f.alwaysOnCard,f.showLabelOnMiniCard,f.adminOnly,f.readOnly' +
+    ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''story'')' +
+    ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''task''),' +
+    FieldCardKindExpression('f.id', QuotedStr(CardId)) +
     ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' ORDER BY f.name,f.id;');
   Edits := '';
@@ -2049,16 +2053,6 @@ begin
   for i := 0 to High(R) do
   begin
     if not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, R[i][0], False) then Continue;
-    Result := Result + '<li class="item">';
-    if (R[i][8] <> '1') or BoardAdmin then
-      Result := Result + '<form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
-        HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' + HtmlAttr(HTTPEncode(R[i][0])) + '/toggle" up-submit up-target=".board-wrapper">' +
-        '<button class="name js-select-field" type="submit" title="' + HtmlAttr(Words.Text('show-field-on-card', 'Show this field on card')) +
-        '"><div class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') + '"></div><span class="full-name">' +
-        E(R[i][1]) + '</span></button></form>'
-    else
-      Result := Result + '<span class="name"><span class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') +
-        '"></span><span class="full-name">' + E(R[i][1]) + '</span></span>';
     CanEdit := BoardAdmin;
     if CanEdit then
     begin
@@ -2067,6 +2061,17 @@ begin
       for Board in Boards do
         if not BoardOwnAdmin(Db, S.UserId, Board[0]) then begin CanEdit := False; Break; end;
     end;
+    if (R[i][11] <> '1') and not CanEdit then Continue;
+    Result := Result + '<li class="item">';
+    if (R[i][11] = '1') and ((R[i][8] <> '1') or BoardAdmin) then
+      Result := Result + '<form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
+        HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' + HtmlAttr(HTTPEncode(R[i][0])) + '/toggle" up-submit up-target=".board-wrapper">' +
+        '<button class="name js-select-field" type="submit" title="' + HtmlAttr(Words.Text('show-field-on-card', 'Show this field on card')) +
+        '"><div class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') + '"></div><span class="full-name">' +
+        E(R[i][1]) + '</span></button></form>'
+    else
+      Result := Result + '<span class="name"><span class="materialCheckBox' + IfThen(R[i][2] = '1', ' is-checked', '') +
+        '"></span><span class="full-name">' + E(R[i][1]) + '</span></span>';
     if CanEdit then
     begin
       Popup := 'edit-custom-field-' + IntToStr(i);
@@ -2080,6 +2085,11 @@ begin
         FieldFlag('automaticallyOnCard', 'automatically-field-on-card', 'Add field to new cards', R[i][4]) +
         FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
         FieldFlag('showLabelOnMiniCard', 'showLabel-field-on-card', 'Show field label on minicard', R[i][6]) +
+        '<fieldset><legend>' + E(Words.Text('custom-field-card-kinds', 'Only on these card kinds (none ticked: every card):')) +
+        '</legend><label><input type="checkbox" data-card-kind="story"' + IfThen(R[i][9] = '1', ' checked', '') +
+        '> ' + E(Words.Text('card-kind-story', 'Story')) +
+        '</label><label><input type="checkbox" data-card-kind="task"' + IfThen(R[i][10] = '1', ' checked', '') +
+        '> ' + E(Words.Text('card-kind-task', 'Task')) + '</label></fieldset>' +
         FieldFlag('adminOnly', 'admin-only-field', 'Visible only to board admins', R[i][7]) +
         FieldFlag('readOnly', 'read-only-field', 'Read-only: every member sees the value, only board admins change it', R[i][8]) +
         '<p class="warning" role="alert" hidden></p><button class="primary wide" type="submit">' +
@@ -8552,7 +8562,7 @@ begin
 end;
 
 function CardSettingsMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
-var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field: string; Fields: TStringArray; i: Integer; V: TJSONData;
+var Selector, Modifier, Clean, SetPart: TJSONObject; BoardId, Sql, Profile, Path, Id, Cols, Deposit, Field, KindsSql, Kind: string; Fields: TStringArray; i, KindIndex: Integer; V, KindItem: TJSONData;
   R: TWLRows; Refused: Boolean;
   ScrumArgs: TJSONArray; BoardFlags, ScrumChanges, ScrumFlags: TJSONObject;
 begin
@@ -8794,11 +8804,26 @@ begin
       if not BoardOwnAdmin(T.Db, UserId, R[i][0]) then begin Error := 'Access denied'; Exit(403); end;
     SetPart := TJSONObject(Modifier.Find('$set'));
     Cols := '';
+    KindsSql := '';
     for i := 0 to SetPart.Count - 1 do
     begin
       Path := SetPart.Names[i]; V := SetPart.Items[i];
       if (Path = 'name') and (V.JSONType = jtString) and (Trim(V.AsString) <> '') and (Length(V.AsString) <= 200) then
         Cols := Cols + ',name=' + QuotedStr(V.AsString)
+      else if (Path = 'cardKinds') and (V is TJSONArray) and (V.Count <= 2) then
+      begin
+        KindsSql := 'DELETE FROM custom_field_card_kinds WHERE customFieldId=' + QuotedStr(Id) + '; ';
+        for KindIndex := 0 to V.Count - 1 do
+        begin
+          KindItem := V.Items[KindIndex];
+          if KindItem.JSONType <> jtString then Exit;
+          Kind := KindItem.AsString;
+          if ((Kind <> 'story') and (Kind <> 'task')) or
+            ((KindIndex > 0) and (Kind = V.Items[0].AsString)) then Exit;
+          KindsSql := KindsSql + 'INSERT INTO custom_field_card_kinds(customFieldId,kind) VALUES(' +
+            QuotedStr(Id) + ',' + QuotedStr(Kind) + '); ';
+        end;
+      end
       else if (Path = 'sort') and (V.JSONType = jtNumber) and
         (V.AsFloat >= 0) and (V.AsFloat <= High(Integer)) and (V.AsFloat = V.AsInteger) then
         Cols := Cols + ',sort=' + IntToStr(V.AsInteger)
@@ -8808,7 +8833,7 @@ begin
         Cols := Cols + ',' + Path + '=' + IfThen(V.AsBoolean, '1', '0')
       else begin Error := 'Access denied'; Exit(403); end;
     end;
-    if Cols = '' then Exit;
+    if (Cols = '') and (KindsSql = '') then Exit;
     Sql := '';
     V := SetPart.Find('alwaysOnCard');
     if (V <> nil) and V.AsBoolean then
@@ -8821,7 +8846,7 @@ begin
       ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=b.boardId AND m.userId=' + QuotedStr(UserId) +
       ' AND m.isActive=1 AND m.isAdmin=1)) THEN 1 ELSE json(''Custom field permission changed'') END; ' +
       'UPDATE custom_fields SET modifiedAt=' + QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',
-      LocalTimeToUniversal(Now))) + Cols + ' WHERE id=' + QuotedStr(Id) + '; ' + Sql + 'COMMIT;') then
+      LocalTimeToUniversal(Now))) + Cols + ' WHERE id=' + QuotedStr(Id) + '; ' + KindsSql + Sql + 'COMMIT;') then
     begin T.Db.Exec('ROLLBACK;'); Error := 'Could not save'; Exit(500); end;
   end
   else begin Error := 'Method not found'; Exit(404); end;

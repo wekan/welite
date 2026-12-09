@@ -2383,5 +2383,8 @@
   "import-report-description": "Boto e dirilwe, mme dikarolo dingwe tsa faele ga di a kgona go fetisiwa. Pego eo e bolokilwe mo Phanele ya motsamaisi → Mathata → Pholoso.",
   "import-report-open-board": "Bula boto",
   "admin-only-field": "E bonala fela mo balaodi ba board",
-  "read-only-field": "Go bala fela: leloko lengwe le lengwe le bona boleng, ke batsamaisi ba boto fela ba ba bo fetolang"
+  "read-only-field": "Go bala fela: leloko lengwe le lengwe le bona boleng, ke batsamaisi ba boto fela ba ba bo fetolang",
+  "custom-field-card-kinds": "Fela mo mefuteng eno ya dikarata (ga go se se tshwailweng: karata nngwe le nngwe):",
+  "card-kind-story": "Kgang",
+  "card-kind-task": "Tiro"
 }

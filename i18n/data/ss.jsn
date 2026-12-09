@@ -2383,5 +2383,8 @@
   "import-report-description": "Libhodi lakhiwe, kodvwa letinye tincenye telifayela atikakwati kudluliselwa. Umbiko lofanako ugcinwe ku-Iphaneli yemlawuli → Tinkinga → Kubuyisela.",
   "import-report-open-board": "Vula libhodi",
   "admin-only-field": "Kuboniwa kuphela ngu-admin webhodi",
-  "read-only-field": "Kufundza kuphela: onkhe lilunga libona linani, baphatsi belibhodi kuphela labalishintjako"
+  "read-only-field": "Kufundza kuphela: onkhe lilunga libona linani, baphatsi belibhodi kuphela labalishintjako",
+  "custom-field-card-kinds": "Kulolu luhlobo lwemakhadi kuphela (kungakhetfwanga lutfo: onkhe emakhadi):",
+  "card-kind-story": "Indzaba",
+  "card-kind-task": "Umsebenti"
 }

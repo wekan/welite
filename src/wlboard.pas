@@ -206,6 +206,7 @@ begin
         Field:=TJSONObject(Values.Items[I]);
         Id:=Field.Get('_id','');Value:=Field.Find('value');
         if not Policy.Allowed(Id,False) then Continue;
+        if Length(Db.Query('SELECT 1 WHERE '+FieldCardKindExpression(QuotedStr(Id),QuotedStr(CardId))+';'))<>1 then Continue;
         Definition:=ReadDefinition(Db,Id);
         if Definition=nil then Continue;
         try

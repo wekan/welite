@@ -2383,5 +2383,8 @@
   "import-report-description": "Wowɔ ŋɔŋlɔkpea, gake womete ŋu tsɔ faɛla la ƒe akpa aɖewo va o. Wodzra nyatakaka ma ke ɖo le Dɔdzikpɔla ƒe teƒe → Kuxiwo → Nugbugbɔkpɔkpɔ.",
   "import-report-open-board": "Ʋu ŋɔŋlɔkpea",
   "admin-only-field": "Ele nyanyui ɖeɖeko na board admin",
-  "read-only-field": "Hlɔ̃ ko: dzola ɖesiaɖe kpɔa asixɔxɔ la, kpekpeɖeŋu ƒe dziɖulawo koe trɔnɛ"
+  "read-only-field": "Hlɔ̃ ko: dzola ɖesiaɖe kpɔa asixɔxɔ la, kpekpeɖeŋu ƒe dziɖulawo koe trɔnɛ",
+  "custom-field-card-kinds": "Le agbalẽvi ƒomevi siawo ko dzi (ne wometia ɖeke o: agbalẽvi ɖesiaɖe):",
+  "card-kind-story": "Ŋutinya",
+  "card-kind-task": "Dɔ"
 }

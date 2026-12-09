@@ -2383,5 +2383,8 @@
   "import-report-description": "Bolodi lapangidwa, koma mbali zina za fayiloyo sizinathe kusamutsidwa. Lipoti lomweli lasungidwa mu Gulu la oyang'anira → Mavuto → Kubwezeretsa.",
   "import-report-open-board": "Tsegulani bolodi",
   "admin-only-field": "Kuwoneka kwa oyang'anira bolodi okha",
-  "read-only-field": "Kuwerenga kokha: membala aliyense amaona mtengo, oyang'anira bolodi okha ndi omwe amausintha"
+  "read-only-field": "Kuwerenga kokha: membala aliyense amaona mtengo, oyang'anira bolodi okha ndi omwe amausintha",
+  "custom-field-card-kinds": "Pa mitundu iyi ya khadi yokha (palibe yosankhidwa: khadi lililonse):",
+  "card-kind-story": "Nkhani",
+  "card-kind-task": "Ntchito"
 }

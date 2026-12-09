@@ -2383,5 +2383,8 @@
   "import-report-description": "Bhodhi ragadzirwa, asi zvimwe zvikamu zvefaira hazvina kukwanisa kupinzwa. Mushumo mumwe chete unochengetwa muPaneru yemutarisiri → Matambudziko → Kudzoreredza.",
   "import-report-open-board": "Vhura bhodhi",
   "admin-only-field": "Inooneka nevatariri vebhodhi chete",
-  "read-only-field": "Kuverenga chete: nhengo yese inoona kukosha, vatariri vebhodhi chete ndivo vanokushandura"
+  "read-only-field": "Kuverenga chete: nhengo yese inoona kukosha, vatariri vebhodhi chete ndivo vanokushandura",
+  "custom-field-card-kinds": "Pamhando idzi dzemakadhi chete (hapana yakasarudzwa: kadhi rega rega):",
+  "card-kind-story": "Nyaya",
+  "card-kind-task": "Basa"
 }

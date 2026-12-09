@@ -2383,5 +2383,8 @@
   "import-report-description": "Papan wis digawe, nanging sawetara bagean berkas ora bisa dipindhah. Laporan sing padha disimpen ing Panel Admin → Masalah → Pamulihan.",
   "import-report-open-board": "Bukak papan",
   "admin-only-field": "Mung katon kanggo admin papan",
-  "read-only-field": "Mung waca: kabeh anggota bisa ndeleng regane, mung admin papan sing bisa ngowahi"
+  "read-only-field": "Mung waca: kabeh anggota bisa ndeleng regane, mung admin papan sing bisa ngowahi",
+  "custom-field-card-kinds": "Mung ing jinis kertu iki (ora ana sing dicenthang: kabeh kertu):",
+  "card-kind-story": "Crita",
+  "card-kind-task": "Tugas"
 }

@@ -28,8 +28,17 @@ type
   end;
 function BoardFieldExportAllowed(Db:TWLDb;const UserId,BoardId:string;AllowPublicGuest:Boolean=False):Boolean;
 function FieldExportRowsAllowed(Db:TWLDb;const UserId,BoardId:string;Rows:TJSONArray;AllowPublicGuest:Boolean=False):Boolean;
+function FieldCardKindExpression(const FieldSql, CardSql: string): string;
 implementation
 uses wlcfspec,wlcfjson;
+function FieldCardKindExpression(const FieldSql, CardSql: string): string;
+begin
+  Result := '(NOT EXISTS(SELECT 1 FROM custom_field_card_kinds k WHERE k.customFieldId=' + FieldSql +
+    ') OR EXISTS(SELECT 1 FROM custom_field_card_kinds k JOIN cards kc ON kc.id=' + CardSql +
+    ' WHERE k.customFieldId=' + FieldSql + ' AND k.kind=CASE WHEN json_valid(kc.extra_json)' +
+    ' THEN json_extract(kc.extra_json,''$.cardKind'') END))';
+end;
+
 function FalseFlag(const Doc,Name:string):string;
 begin
   Result:='COALESCE(json_type('+Doc+',''$.'+Name+''') IN (''null'',''false''),1)';

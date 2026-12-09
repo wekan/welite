@@ -2383,5 +2383,8 @@
   "import-report-description": "Tabela u krijua, por disa pjesë të skedarit nuk mund të transferoheshin. I njëjti raport ruhet te Paneli i administratorit → Problemet → Rikuperimi.",
   "import-report-open-board": "Hap tabelën",
   "admin-only-field": "Dukshëm vetëm për administratorët e tabelës",
-  "read-only-field": "Vetëm për lexim: çdo anëtar e sheh vlerën, vetëm administratorët e tabelës e ndryshojnë"
+  "read-only-field": "Vetëm për lexim: çdo anëtar e sheh vlerën, vetëm administratorët e tabelës e ndryshojnë",
+  "custom-field-card-kinds": "Vetëm në këto lloje kartash (asnjë e shënuar: çdo kartë):",
+  "card-kind-story": "Histori",
+  "card-kind-task": "Detyrë"
 }

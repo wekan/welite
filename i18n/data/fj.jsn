@@ -2383,5 +2383,8 @@
   "import-report-description": "Sa buli na vola, ia eso na tiki ni faile e sega ni rawa ni kau mai. Na itukutuku vata ga e maroroi ena Tabana ni dauniveiliutaki → Leqa → Veivakalesui.",
   "import-report-open-board": "Dolava na vola",
   "admin-only-field": "Rai wale ga na turaga ni veiliutaki ni bod",
-  "read-only-field": "Wilika ga: na lewe ni soqosoqo kece e raica na ivakarau, ia ga na dauniveiliutaki ni vola e veisautaka"
+  "read-only-field": "Wilika ga: na lewe ni soqosoqo kece e raica na ivakarau, ia ga na dauniveiliutaki ni vola e veisautaka",
+  "custom-field-card-kinds": "Ena mataqali kadi oqo ga (kevaka e sega ni digitaki e dua: na kadi kece):",
+  "card-kind-story": "Italanoa",
+  "card-kind-task": "Cakacaka"
 }

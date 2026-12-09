@@ -2383,5 +2383,8 @@
   "import-report-description": "An estyllen o gwrys, mes ny allas rannow a'n restren bos ynporzhys. An keth derivas yw gwithys yn Panel an menystrer → Kudynnow → Daskorrans.",
   "import-report-open-board": "Ygeri an estyllen",
   "admin-only-field": "Hewel dhe wonesygoryon an bord",
-  "read-only-field": "Redya hepken: pub esel a wel an talvosogeth, menystroryon an estyllen hepken a's chanj"
+  "read-only-field": "Redya hepken: pub esel a wel an talvosogeth, menystroryon an estyllen hepken a's chanj",
+  "custom-field-card-kinds": "Unnsel war an eghennow karten ma (travyth merkys: pub karten):",
+  "card-kind-story": "Hwedhel",
+  "card-kind-task": "Ober"
 }

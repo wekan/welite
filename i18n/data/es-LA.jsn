@@ -2383,5 +2383,8 @@
   "import-report-description": "Se creó el tablero, pero no se pudieron transferir algunas partes del archivo. El mismo informe se conserva en Panel de administración → Problemas → Recuperación.",
   "import-report-open-board": "Abrir el tablero",
   "admin-only-field": "Visible solo para los administradores del tablero",
-  "read-only-field": "Solo lectura: cada miembro ve el valor, solo los administradores del tablero pueden cambiarlo"
+  "read-only-field": "Solo lectura: cada miembro ve el valor, solo los administradores del tablero pueden cambiarlo",
+  "custom-field-card-kinds": "Solo en estos tipos de tarjeta (ninguno marcado: todas las tarjetas):",
+  "card-kind-story": "Historia",
+  "card-kind-task": "Tarea"
 }

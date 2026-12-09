@@ -2383,5 +2383,8 @@
   "import-report-description": "Crëwyd y bwrdd, ond ni ellid dod â rhai rhannau o'r ffeil drosodd. Cedwir yr un adroddiad yn Panel Gweinyddu → Problemau → Adfer.",
   "import-report-open-board": "Agor y bwrdd",
   "admin-only-field": "Gweladwy i weinyddwyr y bwrdd yn unig",
-  "read-only-field": "Darllen yn unig: mae pob aelod yn gweld y gwerth, dim ond gweinyddwyr y bwrdd sy'n ei newid"
+  "read-only-field": "Darllen yn unig: mae pob aelod yn gweld y gwerth, dim ond gweinyddwyr y bwrdd sy'n ei newid",
+  "custom-field-card-kinds": "Dim ond ar y mathau hyn o gerdyn (dim wedi'u ticio: pob cerdyn):",
+  "card-kind-story": "Stori",
+  "card-kind-task": "Tasg"
 }

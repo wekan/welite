@@ -2383,5 +2383,8 @@
   "import-report-description": "Wɔayɛ bɔɔd no, nanso wɔantumi amfa fael no afã bi amma mu. Wɔakora saa amanneɛbɔ no ara so wɔ Sohwɛfoɔ paanel → Ɔhaw → San fa bra.",
   "import-report-open-board": "Bue bɔɔd no",
   "admin-only-field": "Bɔɔd sohwɛfo nkutoo na wohu",
-  "read-only-field": "Kenkan nko ara: ɔmanni biara hunu botaeɛ no, bɔɔd sohwɛfoɔ nko ara na wɔsesa"
+  "read-only-field": "Kenkan nko ara: ɔmanni biara hunu botaeɛ no, bɔɔd sohwɛfoɔ nko ara na wɔsesa",
+  "custom-field-card-kinds": "Kaad su yi nko ara so (sɛ wompaw biara a: kaad biara):",
+  "card-kind-story": "Asɛm",
+  "card-kind-task": "Adwuma"
 }

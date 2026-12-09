@@ -2383,5 +2383,8 @@
   "import-report-description": "Taflan var búin til en ekki tókst að flytja inn suma hluta skrárinnar. Sama skýrsla er geymd í Stjórnborð → Vandamál → Endurheimt.",
   "import-report-open-board": "Opna töfluna",
   "admin-only-field": "Aðeins sýnilegt stjórnendum spjaldsins",
-  "read-only-field": "Skrifvarið: allir meðlimir sjá gildið, aðeins stjórnendur töflunnar breyta því"
+  "read-only-field": "Skrifvarið: allir meðlimir sjá gildið, aðeins stjórnendur töflunnar breyta því",
+  "custom-field-card-kinds": "Aðeins á þessum spjaldategundum (ekkert hakað: öll spjöld):",
+  "card-kind-story": "Notandasaga",
+  "card-kind-task": "Verk"
 }

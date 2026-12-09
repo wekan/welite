@@ -2383,5 +2383,8 @@
   "import-report-description": "ボードは作成されましたが、ファイルの一部を取り込めませんでした。同じレポートは管理パネル → 問題 → 復旧にも保存されます。",
   "import-report-open-board": "ボードを開く",
   "admin-only-field": "ボード管理者にのみ表示されます",
-  "read-only-field": "読み取り専用: 全メンバーが値を閲覧でき、変更できるのはボード管理者のみ"
+  "read-only-field": "読み取り専用: 全メンバーが値を閲覧でき、変更できるのはボード管理者のみ",
+  "custom-field-card-kinds": "次のカードの種類のみ（チェックなし：すべてのカード）：",
+  "card-kind-story": "ストーリー",
+  "card-kind-task": "タスク"
 }

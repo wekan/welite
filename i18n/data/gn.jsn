@@ -2383,5 +2383,8 @@
   "import-report-description": "Ojejapo tembiapo renda, hákatu ndaikatúi ojegueru kuatia ñongatupy pehẽnguekuéra apytégui oĩva. Upe marandu avei oñeñongatu Sãmbyhyhára renda → Apañuãi kuéra → Ñemboguevi ryepýpe.",
   "import-report-open-board": "Eipe'a tembiapo renda",
   "admin-only-field": "Ojekuaa ha umi tabla rembiguái apytépe",
-  "read-only-field": "Moñe'ẽrã añoite: opaite ñemoirũha ohecha mba'epy, peteĩcha sãmbyhyhára añoite omoambue"
+  "read-only-field": "Moñe'ẽrã añoite: opaite ñemoirũha ohecha mba'epy, peteĩcha sãmbyhyhára añoite omoambue",
+  "custom-field-card-kinds": "Ko'ã kuatia'i rehegua añoite (ndojeporavói mba'eve: opaite kuatia'i):",
+  "card-kind-story": "Mombe'u",
+  "card-kind-task": "Tembiaporã"
 }

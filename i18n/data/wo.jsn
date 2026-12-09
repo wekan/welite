@@ -2383,5 +2383,8 @@
   "import-report-description": "Tablo bi sos nañu ko, waaye maneesul a indi yenn xaaj yi ci dencukaay bi. Rapoor boobu deñc nañu ko ci Paneelu admin → Jafe-jafe yi → Delloo.",
   "import-report-open-board": "Ubbil tablo bi",
   "admin-only-field": "Wonewul rekk ci admin bord bi",
-  "read-only-field": "Jàng rekk: bokkkat yépp dañuy gis njëg bi, admin yu tablo rekk ñoo koy soppi"
+  "read-only-field": "Jàng rekk: bokkkat yépp dañuy gis njëg bi, admin yu tablo rekk ñoo koy soppi",
+  "custom-field-card-kinds": "Ci xeeti karta yii rekk (dara tànnuwul: karta bu nekk):",
+  "card-kind-story": "Léeb",
+  "card-kind-task": "Liggéey"
 }

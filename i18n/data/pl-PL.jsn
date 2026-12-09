@@ -2383,5 +2383,8 @@
   "import-report-description": "Tablica została utworzona, ale nie udało się przenieść niektórych części pliku. Ten sam raport jest przechowywany w sekcji Panel administratora → Problemy → Odzyskiwanie.",
   "import-report-open-board": "Otwórz tablicę",
   "admin-only-field": "Widoczne tylko dla administratorów tablicy",
-  "read-only-field": "Tylko do odczytu: każdy członek widzi wartość, zmieniają ją tylko administratorzy tablicy"
+  "read-only-field": "Tylko do odczytu: każdy członek widzi wartość, zmieniają ją tylko administratorzy tablicy",
+  "custom-field-card-kinds": "Tylko dla tych rodzajów kart (nic nie zaznaczono: każda karta):",
+  "card-kind-story": "Historyjka użytkownika",
+  "card-kind-task": "Zadanie"
 }

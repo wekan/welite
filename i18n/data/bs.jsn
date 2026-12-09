@@ -2383,5 +2383,8 @@
   "import-report-description": "Tabla je napravljena, ali neki dijelovi datoteke nisu se mogli prenijeti. Isti izvještaj čuva se u Administratorski panel → Problemi → Oporavak.",
   "import-report-open-board": "Otvori tablu",
   "admin-only-field": "Vidljivo samo administratorima table",
-  "read-only-field": "Samo za čitanje: svi članovi vide vrijednost, a mijenjaju je samo administratori table"
+  "read-only-field": "Samo za čitanje: svi članovi vide vrijednost, a mijenjaju je samo administratori table",
+  "custom-field-card-kinds": "Samo na ovim vrstama kartica (ništa označeno: svaka kartica):",
+  "card-kind-story": "Priča",
+  "card-kind-task": "Zadatak"
 }

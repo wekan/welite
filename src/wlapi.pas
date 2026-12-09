@@ -19035,10 +19035,15 @@ begin
   Def:=T.Db.Query('SELECT f.type FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE f.id='+
     QuotedStr(FieldId)+' AND b.boardId='+QuotedStr(BoardId)+';');
   if Length(Def)<>1 then begin Error:='custom-field-not-found';Exit(404);end;
+  if Length(T.Db.Query('SELECT 1 WHERE '+FieldCardKindExpression(QuotedStr(FieldId),QuotedStr(CardId))+';'))<>1 then
+  begin Error:='custom-field-not-found';Exit(404);end;
   Kind:=Def[0][0];
   Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,CardId);
   try
-    try Allowed:=Policy.Allowed(FieldId,True);Guard:=Policy.Guard(FieldId);except Allowed:=False;end;
+    try
+      Allowed:=Policy.Allowed(FieldId,True);
+      Guard:=Policy.Guard(FieldId)+'SELECT CASE WHEN '+FieldCardKindExpression(QuotedStr(FieldId),QuotedStr(CardId))+
+        ' THEN 1 ELSE json(''Custom field card kind changed'') END; ';except Allowed:=False;end;
   finally Policy.Free;end;
   if not Allowed then begin Error:='Custom-field write forbidden';Exit(403);end;
   Scope:='cardId='+QuotedStr(CardId)+' AND customFieldId='+QuotedStr(FieldId);

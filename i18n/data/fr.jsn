@@ -2383,5 +2383,8 @@
   "import-report-description": "Le tableau a été créé, mais certaines parties du fichier n’ont pas pu être transférées. Le même rapport est conservé dans Panneau d’administration → Problèmes → Récupération.",
   "import-report-open-board": "Ouvrir le tableau",
   "admin-only-field": "Visible uniquement par les administrateurs du tableau",
-  "read-only-field": "Lecture seule : chaque membre voit la valeur, seuls les administrateurs du tableau la modifient"
+  "read-only-field": "Lecture seule : chaque membre voit la valeur, seuls les administrateurs du tableau la modifient",
+  "custom-field-card-kinds": "Uniquement sur ces types de carte (aucun coché : toutes les cartes) :",
+  "card-kind-story": "Récit utilisateur",
+  "card-kind-task": "Tâche"
 }

@@ -2383,5 +2383,8 @@
   "import-report-description": "Il-bord inħoloq, iżda xi partijiet tal-fajl ma setgħux jiġu trasferiti. L-istess rapport jinżamm f’Panel tal-Amministratur → Problemi → Irkupru.",
   "import-report-open-board": "Iftaħ il-bord",
   "admin-only-field": "Viżibbli biss għall-amministraturi tal-bord",
-  "read-only-field": "Għall-qari biss: kull membru jara l-valur, l-amministraturi tal-bord biss jibdluh"
+  "read-only-field": "Għall-qari biss: kull membru jara l-valur, l-amministraturi tal-bord biss jibdluh",
+  "custom-field-card-kinds": "Biss fuq dawn it-tipi ta' karta (xejn immarkat: kull karta):",
+  "card-kind-story": "Storja",
+  "card-kind-task": "Kompitu"
 }

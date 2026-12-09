@@ -2383,5 +2383,8 @@
   "import-report-description": "Taulu luotiin, mutta kaikkia tiedoston osia ei voitu tuoda. Sama raportti säilytetään kohdassa Ylläpitopaneeli → Ongelmat → Palautus.",
   "import-report-open-board": "Avaa taulu",
   "admin-only-field": "Näkyy vain taulun ylläpitäjille",
-  "read-only-field": "Vain luku: kaikki jäsenet näkevät arvon, vain taulun ylläpitäjät muuttavat sitä"
+  "read-only-field": "Vain luku: kaikki jäsenet näkevät arvon, vain taulun ylläpitäjät muuttavat sitä",
+  "custom-field-card-kinds": "Vain näillä korttityypeillä (ei valintoja: kaikilla korteilla):",
+  "card-kind-story": "Käyttäjätarina",
+  "card-kind-task": "Tehtävä"
 }

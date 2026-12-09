@@ -2383,5 +2383,8 @@
   "import-report-description": "Creóse'l tableru, pero delles partes del ficheru nun se pudieron importar. El mesmu informe consérvase en Panel d'alministración → Problemes → Recuperación.",
   "import-report-open-board": "Abrir el tableru",
   "admin-only-field": "Visible namás pa los alministradores del tableru",
-  "read-only-field": "Namás llectura: tolos miembros ven el valor, namás los alministradores del tableru lu camuden"
+  "read-only-field": "Namás llectura: tolos miembros ven el valor, namás los alministradores del tableru lu camuden",
+  "custom-field-card-kinds": "Namái nestes tribes de tarxeta (si nun se marca nenguna: toles tarxetes):",
+  "card-kind-story": "Historia",
+  "card-kind-task": "Xera"
 }

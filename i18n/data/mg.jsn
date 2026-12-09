@@ -2383,5 +2383,8 @@
   "import-report-description": "Noforonina ny solaitra, saingy tsy azo nafindra ny ampahany sasany tamin'ny rakitra. Tehirizina ao amin'ny Tontonana mpitantana → Olana → Famerenana amin'ny laoniny koa io tatitra io.",
   "import-report-open-board": "Sokafy ny solaitra",
   "admin-only-field": "Hita fotsiny amin'ny mpitantana ny fikambanana",
-  "read-only-field": "Vakiana ihany: hitan’ny mpikambana rehetra ny sanda, fa ny mpitantana solaitra ihany no afaka manova azy"
+  "read-only-field": "Vakiana ihany: hitan’ny mpikambana rehetra ny sanda, fa ny mpitantana solaitra ihany no afaka manova azy",
+  "custom-field-card-kinds": "Amin'ireto karazana karatra ireto ihany (tsy misy voafantina: karatra rehetra):",
+  "card-kind-story": "Tantara",
+  "card-kind-task": "Asa"
 }

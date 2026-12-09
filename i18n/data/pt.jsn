@@ -2383,5 +2383,8 @@
   "import-report-description": "O quadro foi criado, mas algumas partes do ficheiro não puderam ser transferidas. O mesmo relatório é guardado em Painel de administração → Problemas → Recuperação.",
   "import-report-open-board": "Abrir o quadro",
   "admin-only-field": "Visível apenas para os administradores do quadro",
-  "read-only-field": "Só de leitura: cada membro vê o valor, apenas os administradores do quadro o alteram"
+  "read-only-field": "Só de leitura: cada membro vê o valor, apenas os administradores do quadro o alteram",
+  "custom-field-card-kinds": "Apenas nestes tipos de cartão (nenhum marcado: todos os cartões):",
+  "card-kind-story": "História",
+  "card-kind-task": "Tarefa"
 }

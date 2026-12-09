@@ -2383,5 +2383,8 @@
   "import-report-description": "Panoul a fost creat, dar unele părți ale fișierului nu au putut fi transferate. Același raport este păstrat în Panou de administrare → Probleme → Recuperare.",
   "import-report-open-board": "Deschide panoul",
   "admin-only-field": "Vizibil doar administratorilor panoului",
-  "read-only-field": "Doar citire: fiecare membru vede valoarea, numai administratorii panoului o modifică"
+  "read-only-field": "Doar citire: fiecare membru vede valoarea, numai administratorii panoului o modifică",
+  "custom-field-card-kinds": "Doar pe aceste tipuri de card (nimic bifat: fiecare card):",
+  "card-kind-story": "Poveste de utilizator",
+  "card-kind-task": "Sarcină"
 }

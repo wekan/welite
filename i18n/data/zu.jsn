@@ -2383,5 +2383,8 @@
   "import-report-description": "Ibhodi lenziwe, kodwa ezinye izingxenye zefayela azikwazanga ukudluliswa. Umbiko ofanayo ugcinwe ku-Iphaneli yokuphatha → Izinkinga → Ukubuyisela.",
   "import-report-open-board": "Vula ibhodi",
   "admin-only-field": "Kubonakala kuphela kubaphathi bebhodi",
-  "read-only-field": "Okufundwayo kuphela: wonke amalungu abona inani, abaphathi bebhodi kuphela abangalishintsha"
+  "read-only-field": "Okufundwayo kuphela: wonke amalungu abona inani, abaphathi bebhodi kuphela abangalishintsha",
+  "custom-field-card-kinds": "Kulezi zinhlobo zamakhadi kuphela (akukho okumakiwe: wonke amakhadi):",
+  "card-kind-story": "Indaba",
+  "card-kind-task": "Umsebenzi"
 }

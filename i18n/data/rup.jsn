@@ -2383,5 +2383,8 @@
   "import-report-description": "Tabela fu fãcutã, ma niscãnti pãrtsã di fișier nu puturã s' hibã adusi. Același raport s' țãni tu Panou di administrator → Probleme → Recuperare.",
   "import-report-open-board": "Discl'idi tabela",
   "admin-only-field": "S-veadi mash di administratorlji ali tabelã",
-  "read-only-field": "Mash di ghivãsiri: cafi membru vidi valoarea, mash administratorlji a tabelãlji u-alãxescu"
+  "read-only-field": "Mash di ghivãsiri: cafi membru vidi valoarea, mash administratorlji a tabelãlji u-alãxescu",
+  "custom-field-card-kinds": "Mash pi aesti soiuri di cartã (tsiva semnat: cathi cartã):",
+  "card-kind-story": "Pãrmithi",
+  "card-kind-task": "Huzmeti"
 }

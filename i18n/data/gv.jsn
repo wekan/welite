@@ -2383,5 +2383,8 @@
   "import-report-description": "Va'n boayrd crooit, agh cha dod ad paartyn jeh'n coadan y chur lesh. Ta'n tuarastyl cheddin freilt ayns Panney reireyder → Doilleeidyn → Aaghey.",
   "import-report-open-board": "Foshil yn boayrd",
   "admin-only-field": "Ry akin lught-reill y voayrd",
-  "read-only-field": "Lhaih ynrican: ta dy chooilley oltey fakin y feeuid, cha nel agh reireyderyn y voayrd caghlaa eh"
+  "read-only-field": "Lhaih ynrican: ta dy chooilley oltey fakin y feeuid, cha nel agh reireyderyn y voayrd caghlaa eh",
+  "custom-field-card-kinds": "Ynrican er ny sorchyn kaart shoh (gyn veg cowrit: dy chooilley kaart):",
+  "card-kind-story": "Skeeal",
+  "card-kind-task": "Obbragh"
 }

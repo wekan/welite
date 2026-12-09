@@ -2383,5 +2383,8 @@
   "import-report-description": "Krouet eo bet an daolenn, met n'eus ket bet gallet enporzhiañ rannoù zo eus ar restr. Miret eo an hevelep danevell e Panell verañ → Kudennoù → Adsevel.",
   "import-report-open-board": "Digeriñ an daolenn",
   "admin-only-field": "Hewel hepken evit merourien an dael",
-  "read-only-field": "Lenn hepken: pep ezel a wel an dalvoudegezh, merourien an daolenn hepken a gemm anezhi"
+  "read-only-field": "Lenn hepken: pep ezel a wel an dalvoudegezh, merourien an daolenn hepken a gemm anezhi",
+  "custom-field-card-kinds": "War ar seurtoù kartennoù-mañ hepken (netra merket: an holl gartennoù):",
+  "card-kind-story": "Istor",
+  "card-kind-task": "Trevell"
 }

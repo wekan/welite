@@ -2383,5 +2383,8 @@
   "import-report-description": "Tafla je so wutworiła, ale někotre dźěle dataje njedachu so přenjesć. Samsna rozprawa so w administraciskim panelu → Problemy → Wobnowjenje wobchowa.",
   "import-report-open-board": "Taflu wočinić",
   "admin-only-field": "Widźomne jenož za administratorow tafle",
-  "read-only-field": "Jenož k čitanju: kóždy čłon hódnotu widźi, jenož administratorojo tafle ju měnjeja"
+  "read-only-field": "Jenož k čitanju: kóždy čłon hódnotu widźi, jenož administratorojo tafle ju měnjeja",
+  "custom-field-card-kinds": "Jenož pola tutych družin kartow (ničo njewubrane: kóžda karta):",
+  "card-kind-story": "Powědančko",
+  "card-kind-task": "Nadawk"
 }

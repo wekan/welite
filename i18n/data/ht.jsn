@@ -2383,5 +2383,8 @@
   "import-report-description": "Tablo a kreye, men kèk pati nan fichye a pa t kapab enpòte. Menm rapò a konsève nan Panèl administratè → Pwoblèm → Rekiperasyon.",
   "import-report-open-board": "Ouvri tablo a",
   "admin-only-field": "Vizib sèlman pou admin tablo a",
-  "read-only-field": "Lekti sèlman: tout manm wè valè a, se sèlman administratè tablo a ki ka chanje li"
+  "read-only-field": "Lekti sèlman: tout manm wè valè a, se sèlman administratè tablo a ki ka chanje li",
+  "custom-field-card-kinds": "Sèlman sou kalite kat sa yo (anyen pa koche: tout kat):",
+  "card-kind-story": "Istwa",
+  "card-kind-task": "Travay"
 }

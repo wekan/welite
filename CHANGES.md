@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Limit a custom field to Story cards, Task cards, or both from the card
+  picker. Card details and minicards hide the field on other cards and keep
+  existing values.
 - Board admins can set admin-only visibility and read-only values from the
   Custom Fields picker. Members can still see a read-only value on the card.
 - Delete a custom field from the card picker after confirming the field and

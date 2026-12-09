@@ -2383,5 +2383,8 @@
   "import-report-description": "Nalikha ang pisara, ngunit hindi nailipat ang ilang bahagi ng file. Nakaimbak din ang parehong ulat sa Panel ng Tagapangasiwa → Mga problema → Pagbawi.",
   "import-report-open-board": "Buksan ang pisara",
   "admin-only-field": "Nakikita lamang ng mga admin ng board",
-  "read-only-field": "Basahin lamang: nakikita ng bawat miyembro ang halaga, ang mga admin lang ng pisara ang nagbabago nito"
+  "read-only-field": "Basahin lamang: nakikita ng bawat miyembro ang halaga, ang mga admin lang ng pisara ang nagbabago nito",
+  "custom-field-card-kinds": "Sa mga uring ito ng kard lamang (walang naka-tsek: bawat kard):",
+  "card-kind-story": "Kuwento",
+  "card-kind-task": "Gawain"
 }

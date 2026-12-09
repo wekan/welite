@@ -2383,5 +2383,8 @@
   "import-report-description": "'echlet chenmoHlu'pu', 'ach ta 'ay'mey puS SuqlaHbe' pat. che'wI' leQmey → Qaghmey → chu'qa'ghachDaq De' rap pollu'.",
   "import-report-open-board": "'echlet yIpoSmoH",
   "admin-only-field": "ghomwI' DevwI'pu' neH leghlaH",
-  "read-only-field": "laD neH: lo'laHghach legh Hoch jeSwI', raS che'wI'pu' neH choH"
+  "read-only-field": "laD neH: lo'laHghach legh Hoch jeSwI', raS che'wI'pu' neH choH",
+  "custom-field-card-kinds": "'echletHom Seghmeyvam neH (pagh wIghItlh: Hoch 'echletHom):",
+  "card-kind-story": "lut",
+  "card-kind-task": "Qu'"
 }

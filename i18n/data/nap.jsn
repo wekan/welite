@@ -2383,5 +2383,8 @@
   "import-report-description": "'A tavula è stata criata, ma cierti parte d''o file nun se songo putute mpurtà. 'O stesso rapporto è cunservato dint'ô Pannello 'e amministrazzione → Prubbleme → Recupero.",
   "import-report-open-board": "Apre 'a tavula",
   "admin-only-field": "Visibbele sulamente pe ll'amministrature d''a tavula",
-  "read-only-field": "Sulo lettura: ogne membro vede 'o valore, sulo ll'ammenistrature d'a tavula 'o cagnano"
+  "read-only-field": "Sulo lettura: ogne membro vede 'o valore, sulo ll'ammenistrature d'a tavula 'o cagnano",
+  "custom-field-card-kinds": "Sulo ncopp'a chiste tipe 'e carta (nisciuno signato: ogne carta):",
+  "card-kind-story": "Storia",
+  "card-kind-task": "Cumpito"
 }

@@ -97,28 +97,28 @@ const ModelJson=
   'alse,"default":0},{"name":"showSumAtTopOfList","path":"showSumAtTopOfList","kind":"bool","type":"INTEGER","required":false,"default":0},{"name":"createdAt","path":"createdAt","kind'+
   '":"date","type":"TEXT","required":false,"default":null},{"name":"modifiedAt","path":"modifiedAt","kind":"date","type":"TEXT","required":true,"default":null},{"name":"dropdownItemsP'+
   'resent","path":"dropdownItemsPresent","kind":"scalar","type":"INTEGER","required":true,"default":0},{"name":"settings_json","path":"settings","kind":"extra","type":"TEXT","required'+
-  '":true,"default":"{}","exclude":["currencyCode","dropdownItems","stringtemplateFormat","stringtemplateSeparator"]}],"managed":["boardIds","settings.dropdownItems"],"foreignKeys":[]'+
-  ',"uniqueKeys":[]},{"table":"users","collection":"users","fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"username","path":'+
-  '"username","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"isAdmin","path":"isAdmin","kind":"bool","type":"INTEGER","required":false,"default":0},{"name":"l'+
-  'oginDisabled","path":"loginDisabled","kind":"bool","type":"INTEGER","required":false,"default":0},{"name":"authenticationMethod","path":"authenticationMethod","kind":"scalar","type'+
-  '":"TEXT","required":true,"default":"password"},{"name":"createdThroughApi","path":"createdThroughApi","kind":"bool","type":"INTEGER","required":false,"default":0},{"name":"heartbea'+
-  't","path":"heartbeat","kind":"date","type":"TEXT","required":false,"default":null},{"name":"lastConnectionDate","path":"lastConnectionDate","kind":"date","type":"TEXT","required":f'+
-  'alse,"default":null},{"name":"createdAt","path":"createdAt","kind":"date","type":"TEXT","required":true,"default":null},{"name":"modifiedAt","path":"modifiedAt","kind":"date","type'+
-  '":"TEXT","required":true,"default":null},{"name":"services_json","path":"services","kind":"json","type":"TEXT","required":true,"default":"{}"},{"name":"profile_json","path":"profil'+
-  'e","kind":"json","type":"TEXT","required":true,"default":"{}"}],"managed":["emails"],"foreignKeys":[],"uniqueKeys":[["username"]]},{"table":"activities","collection":"activities","'+
-  'fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"activityType","path":"activityType","kind":"scalar","type":"TEXT","require'+
-  'd":true,"default":null},{"name":"userId","path":"userId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"boardId","path":"boardId","kind":"scalar","type":"T'+
-  'EXT","required":false,"default":null},{"name":"cardId","path":"cardId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"listId","path":"listId","kind":"scala'+
-  'r","type":"TEXT","required":false,"default":null},{"name":"swimlaneId","path":"swimlaneId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"createdAt","path"'+
-  ':"createdAt","kind":"date","type":"TEXT","required":true,"default":null},{"name":"modifiedAt","path":"modifiedAt","kind":"date","type":"TEXT","required":false,"default":null},{"nam'+
-  'e":"data_json","path":"","kind":"extra","type":"TEXT","required":true,"default":"{}"}],"managed":[],"foreignKeys":[],"uniqueKeys":[]},{"table":"attachments","collection":"attachmen'+
-  'ts","fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"boardId","path":"meta.boardId","kind":"scalar","type":"TEXT","require'+
-  'd":false,"default":null},{"name":"swimlaneId","path":"meta.swimlaneId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"listId","path":"meta.listId","kind":"'+
-  'scalar","type":"TEXT","required":false,"default":null},{"name":"cardId","path":"meta.cardId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"name","path":"n'+
-  'ame","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"type","path":"type","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"size","path'+
-  '":"size","kind":"scalar","type":"INTEGER","required":false,"default":0},{"name":"storageBackend","path":"storageBackend","kind":"scalar","type":"TEXT","required":false,"default":"f'+
-  'ilesystem"},{"name":"userId","path":"userId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"createdAt","path":"createdAt","kind":"date","type":"TEXT","requ'+
-  'ired":true,"default":null}],"managed":[],"foreignKeys":[],"uniqueKeys":[]}]';
+  '":true,"default":"{}","exclude":["currencyCode","dropdownItems","stringtemplateFormat","stringtemplateSeparator"]}],"managed":["boardIds","cardKinds","settings.dropdownItems"],"for'+
+  'eignKeys":[],"uniqueKeys":[]},{"table":"users","collection":"users","fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"usern'+
+  'ame","path":"username","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"isAdmin","path":"isAdmin","kind":"bool","type":"INTEGER","required":false,"default":0'+
+  '},{"name":"loginDisabled","path":"loginDisabled","kind":"bool","type":"INTEGER","required":false,"default":0},{"name":"authenticationMethod","path":"authenticationMethod","kind":"s'+
+  'calar","type":"TEXT","required":true,"default":"password"},{"name":"createdThroughApi","path":"createdThroughApi","kind":"bool","type":"INTEGER","required":false,"default":0},{"nam'+
+  'e":"heartbeat","path":"heartbeat","kind":"date","type":"TEXT","required":false,"default":null},{"name":"lastConnectionDate","path":"lastConnectionDate","kind":"date","type":"TEXT",'+
+  '"required":false,"default":null},{"name":"createdAt","path":"createdAt","kind":"date","type":"TEXT","required":true,"default":null},{"name":"modifiedAt","path":"modifiedAt","kind":'+
+  '"date","type":"TEXT","required":true,"default":null},{"name":"services_json","path":"services","kind":"json","type":"TEXT","required":true,"default":"{}"},{"name":"profile_json","p'+
+  'ath":"profile","kind":"json","type":"TEXT","required":true,"default":"{}"}],"managed":["emails"],"foreignKeys":[],"uniqueKeys":[["username"]]},{"table":"activities","collection":"a'+
+  'ctivities","fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"activityType","path":"activityType","kind":"scalar","type":"TE'+
+  'XT","required":true,"default":null},{"name":"userId","path":"userId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"boardId","path":"boardId","kind":"scala'+
+  'r","type":"TEXT","required":false,"default":null},{"name":"cardId","path":"cardId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"listId","path":"listId","'+
+  'kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"swimlaneId","path":"swimlaneId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"creat'+
+  'edAt","path":"createdAt","kind":"date","type":"TEXT","required":true,"default":null},{"name":"modifiedAt","path":"modifiedAt","kind":"date","type":"TEXT","required":false,"default"'+
+  ':null},{"name":"data_json","path":"","kind":"extra","type":"TEXT","required":true,"default":"{}"}],"managed":[],"foreignKeys":[],"uniqueKeys":[]},{"table":"attachments","collection'+
+  '":"attachments","fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"boardId","path":"meta.boardId","kind":"scalar","type":"TE'+
+  'XT","required":false,"default":null},{"name":"swimlaneId","path":"meta.swimlaneId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"listId","path":"meta.list'+
+  'Id","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"cardId","path":"meta.cardId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"nam'+
+  'e","path":"name","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"type","path":"type","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":'+
+  '"size","path":"size","kind":"scalar","type":"INTEGER","required":false,"default":0},{"name":"storageBackend","path":"storageBackend","kind":"scalar","type":"TEXT","required":false,'+
+  '"default":"filesystem"},{"name":"userId","path":"userId","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"createdAt","path":"createdAt","kind":"date","type":'+
+  '"TEXT","required":true,"default":null}],"managed":[],"foreignKeys":[],"uniqueKeys":[]}]';
 const RelationJson=
   '[{"table":"board_labels","parent":"boards","parentKey":"boardId","path":"labels","scalar":false,"fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"d'+
   'efault":null},{"name":"name","path":"name","kind":"scalar","type":"TEXT","required":false,"default":null},{"name":"color","path":"color","kind":"scalar","type":"TEXT","required":tr'+
@@ -143,12 +143,13 @@ const RelationJson=
   'e":"TEXT","required":true,"default":null},{"name":"value","path":"value","kind":"scalar","type":"TEXT","required":false,"default":null}],"keys":["_id"]},{"table":"card_dependencies'+
   '","parent":"cards","parentKey":"cardId","path":"cardDependencies","scalar":false,"fields":[{"name":"targetCardId","path":"cardId","kind":"scalar","type":"TEXT","required":true,"def'+
   'ault":null},{"name":"type","path":"type","kind":"scalar","type":"TEXT","required":true,"default":"related-to"},{"name":"color","path":"color","kind":"scalar","type":"TEXT","require'+
-  'd":false,"default":"#eb144c"},{"name":"icon","path":"icon","kind":"scalar","type":"TEXT","required":false,"default":"link"}],"keys":["cardId","type"]},{"table":"custom_field_boards'+
-  '","parent":"custom_fields","parentKey":"customFieldId","path":"boardIds","scalar":true,"fields":[{"name":"boardId","path":"boardId","kind":"scalar","type":"TEXT","required":true,"d'+
-  'efault":null}],"keys":["boardId"]},{"table":"custom_field_dropdown_items","parent":"custom_fields","parentKey":"customFieldId","path":"settings.dropdownItems","scalar":false,"field'+
-  's":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"name","path":"name","kind":"scalar","type":"TEXT","required":true,"default":nul'+
-  'l},{"name":"sort","path":"sort","kind":"scalar","type":"REAL","required":false,"default":null}],"keys":["_id"]},{"table":"user_emails","parent":"users","parentKey":"userId","path":'+
-  '"emails","scalar":false,"fields":[{"name":"address","path":"address","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"verified","path":"verified","kind":"bool'+
-  '","type":"INTEGER","required":false,"default":0}],"keys":["address"]}]';
+  'd":false,"default":"#eb144c"},{"name":"icon","path":"icon","kind":"scalar","type":"TEXT","required":false,"default":"link"}],"keys":["cardId","type"]},{"table":"custom_field_card_k'+
+  'inds","parent":"custom_fields","parentKey":"customFieldId","path":"cardKinds","scalar":true,"fields":[{"name":"kind","path":"kind","kind":"scalar","type":"TEXT","required":true,"de'+
+  'fault":null}],"keys":["kind"]},{"table":"custom_field_boards","parent":"custom_fields","parentKey":"customFieldId","path":"boardIds","scalar":true,"fields":[{"name":"boardId","path'+
+  '":"boardId","kind":"scalar","type":"TEXT","required":true,"default":null}],"keys":["boardId"]},{"table":"custom_field_dropdown_items","parent":"custom_fields","parentKey":"customFi'+
+  'eldId","path":"settings.dropdownItems","scalar":false,"fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"name","path":"name"'+
+  ',"kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"sort","path":"sort","kind":"scalar","type":"REAL","required":false,"default":null}],"keys":["_id"]},{"table"'+
+  ':"user_emails","parent":"users","parentKey":"userId","path":"emails","scalar":false,"fields":[{"name":"address","path":"address","kind":"scalar","type":"TEXT","required":true,"defa'+
+  'ult":null},{"name":"verified","path":"verified","kind":"bool","type":"INTEGER","required":false,"default":0}],"keys":["address"]}]';
 implementation
 end.

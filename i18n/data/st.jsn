@@ -2383,5 +2383,8 @@
   "import-report-description": "Boto e entsoe, empa likarolo tse ling tsa faele ha lia ka tsa fetisetsoa. Tlaleho eona eo e bolokiloe ho Phanele ea motsamaisi → Mathata → Ho kgutlisetsa.",
   "import-report-open-board": "Bula boto",
   "admin-only-field": "E bonahala feela ho batsamaisi ba boto",
-  "read-only-field": "Ho bala feela: setho se seng le se seng se bona boleng, ke balaodi ba boto feela ba bo fetolang"
+  "read-only-field": "Ho bala feela: setho se seng le se seng se bona boleng, ke balaodi ba boto feela ba bo fetolang",
+  "custom-field-card-kinds": "Feela mefuteng ena ya dikarete (ha ho e tshwailweng: dikarete tsohle):",
+  "card-kind-story": "Pale",
+  "card-kind-task": "Mosebetsi"
 }

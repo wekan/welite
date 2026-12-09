@@ -2383,5 +2383,8 @@
   "import-report-description": "It boerd is oanmakke, mar guon dielen fan it bestân koene net oernommen wurde. Itselde rapport wurdt bewarre yn Adminpaniel → Problemen → Werstel.",
   "import-report-open-board": "Iepenje it boerd",
   "admin-only-field": "Allinnich sichtber foar boerdbehearders",
-  "read-only-field": "Allinnich lêze: elk lid sjocht de wearde, allinnich boerdbehearders feroarje him"
+  "read-only-field": "Allinnich lêze: elk lid sjocht de wearde, allinnich boerdbehearders feroarje him",
+  "custom-field-card-kinds": "Allinnich op dizze kaartsoarten (neat oanfinkt: elke kaart):",
+  "card-kind-story": "Brûkersferhaal",
+  "card-kind-task": "Taak"
 }

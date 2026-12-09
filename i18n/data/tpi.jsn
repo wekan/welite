@@ -2383,5 +2383,8 @@
   "import-report-description": "Ol i wokim bot pinis, tasol ol i no inap bringim sampela hap bilong fail i kam. Dispela ripot i stap tu long Panel bilong admin → Ol hevi → Putim bek.",
   "import-report-open-board": "Opim bot",
   "admin-only-field": "Ol admin bilong bod tasol i ken lukim",
-  "read-only-field": "Ritim tasol: olgeta memba i lukim namba, ol admin bilong bot tasol i senisim"
+  "read-only-field": "Ritim tasol: olgeta memba i lukim namba, ol admin bilong bot tasol i senisim",
+  "custom-field-card-kinds": "Long dispela kain kat tasol (i no gat wanpela makim: olgeta kat):",
+  "card-kind-story": "Stori",
+  "card-kind-task": "Wok"
 }

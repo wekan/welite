@@ -2383,5 +2383,8 @@
   "import-report-description": "Ploča je stvorena, ali neki dijelovi datoteke nisu se mogli prenijeti. Isto izvješće čuva se u Administratorska ploča → Problemi → Oporavak.",
   "import-report-open-board": "Otvori ploču",
   "admin-only-field": "Vidljivo samo administratorima ploče",
-  "read-only-field": "Samo za čitanje: svi članovi vide vrijednost, a mijenjaju je samo administratori ploče"
+  "read-only-field": "Samo za čitanje: svi članovi vide vrijednost, a mijenjaju je samo administratori ploče",
+  "custom-field-card-kinds": "Samo na ovim vrstama kartica (ništa označeno: svaka kartica):",
+  "card-kind-story": "Korisnička priča",
+  "card-kind-task": "Zadatak"
 }

@@ -2383,5 +2383,8 @@
   "import-report-description": "Tahvel loodi, kuid mõnda faili osa ei saanud üle tuua. Sama aruanne säilitatakse jaotises Halduspaneel → Probleemid → Taastamine.",
   "import-report-open-board": "Ava tahvel",
   "admin-only-field": "Nähtav ainult tahvli administraatoritele",
-  "read-only-field": "Kirjutuskaitstud: iga liige näeb väärtust, seda muudavad ainult tahvli administraatorid"
+  "read-only-field": "Kirjutuskaitstud: iga liige näeb väärtust, seda muudavad ainult tahvli administraatorid",
+  "custom-field-card-kinds": "Ainult nende kaardiliikide puhul (midagi märkimata: iga kaart):",
+  "card-kind-story": "Kasutajalugu",
+  "card-kind-task": "Ülesanne"
 }

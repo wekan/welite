@@ -2383,5 +2383,8 @@
   "import-report-description": "Olubaawo lukoleddwa, naye ebitundu ebimu ebya fayiro tebyasobodde kuleetebwa. Lipoota y'emu eterekeddwa mu Ekifo ky'abaddukanya → Bizibu → Okuzzaawo.",
   "import-report-open-board": "Ggulawo olubaawo",
   "admin-only-field": "Kirabika eri baamalamu ba bbodi bokka",
-  "read-only-field": "Kusoma kwokka: buli memba alaba omuwendo, abaddukanya olubaawo bokka be bagukyusa"
+  "read-only-field": "Kusoma kwokka: buli memba alaba omuwendo, abaddukanya olubaawo bokka be bagukyusa",
+  "custom-field-card-kinds": "Ku bika bino byokka eby'ekaadi (tewali kirondeddwa: buli kaadi):",
+  "card-kind-story": "Olugero",
+  "card-kind-task": "Omulimu"
 }

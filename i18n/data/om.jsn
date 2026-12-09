@@ -2383,5 +2383,8 @@
   "import-report-description": "Gabateen uumameera, garuu kutaan faayilii tokko tokko fidamuu hin dandeenye. Gabaasni kun Paanaalii bulchaa → Rakkoolee → Deebisuu keessatti kuufama.",
   "import-report-open-board": "Gabatee bani",
   "admin-only-field": "Bulchitoota boordichaa qofaaf mul'ata",
-  "read-only-field": "Dubbisuuf qofa: miseensi hundi gatii ni arga, bulchitoota gabatee qofatu jijjiira"
+  "read-only-field": "Dubbisuuf qofa: miseensi hundi gatii ni arga, bulchitoota gabatee qofatu jijjiira",
+  "custom-field-card-kinds": "Gosa kaardii kanneen qofa irratti (homtuu yoo hin filatamne: kaardii hunda):",
+  "card-kind-story": "Seenaa",
+  "card-kind-task": "Hojii"
 }

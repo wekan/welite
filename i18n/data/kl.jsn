@@ -2383,5 +2383,8 @@
   "import-report-description": "Allattarfik pilersinneqarpoq, kisianni filip ilai nuunneqarsinnaanngillat. Nalunaarusiaq taanna aamma uani toqqorneqarpoq: Aqutsisup iserfia → Ajornartorsiutit → Utertitsineq.",
   "import-report-open-board": "Allattarfik ammaruk",
   "admin-only-field": "Immikkoortumut aqutsisunut kisimik takusinnaavoq",
-  "read-only-field": "Atuarneqarsinnaasoq kisimi: ilaasortat tamarmik naleqarnera takusinnaavaat, ilisarnaatip aqutsisui kisimik allanngortitsisinnaapput"
+  "read-only-field": "Atuarneqarsinnaasoq kisimi: ilaasortat tamarmik naleqarnera takusinnaavaat, ilisarnaatip aqutsisui kisimik allanngortitsisinnaapput",
+  "custom-field-card-kinds": "Kortsit suussusii makku kisiisa (sumik nalunaaqutaqanngitsoq: kortsit tamarmik):",
+  "card-kind-story": "Oqaluttuaq",
+  "card-kind-task": "Suliassaq"
 }

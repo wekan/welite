@@ -2,6 +2,7 @@ unit wlcfup;
 {$mode objfpc}{$H+}
 interface
 uses SysUtils,wldb;
+function EnsureCustomFieldKinds(Db:TWLDb):Boolean;
 function EnsureSettingsColumn(Db:TWLDb):Boolean;
 function EnsureFieldPolicyColumns(Db:TWLDb):Boolean;
 function EnsureDropdownColumn(Db:TWLDb):Boolean;
@@ -15,6 +16,13 @@ implementation
 const ValidSettings='CASE WHEN json_valid(settings_json) THEN json_type(settings_json)=''object'' AND '+
   'json_type(settings_json,''$.currencyCode'') IS NULL AND json_type(settings_json,''$.stringtemplateFormat'') IS NULL AND '+
   'json_type(settings_json,''$.stringtemplateSeparator'') IS NULL AND json_type(settings_json,''$.dropdownItems'') IS NULL ELSE 0 END';
+function EnsureCustomFieldKinds(Db:TWLDb):Boolean;
+begin
+  Result:=Db.Exec('CREATE TABLE IF NOT EXISTS custom_field_card_kinds ('+
+    'customFieldId TEXT NOT NULL REFERENCES custom_fields(id) ON DELETE CASCADE, '+
+    'kind TEXT NOT NULL CHECK(kind IN (''story'',''task'')), PRIMARY KEY (customFieldId, kind));');
+end;
+
 function EnsureSettingsColumn(Db:TWLDb):Boolean;
 var Rows:TWLRows;i:Integer;Found:Boolean;
   function ValidColumn:Boolean;

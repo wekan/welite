@@ -2383,5 +2383,8 @@
   "import-report-description": "Depo hat afirandin, lê hin beşên pelê nehatin veguhestin. Heman rapor li Panela rêveber → Pirsgirêk → Vegerandin tê parastin.",
   "import-report-open-board": "Depoyê veke",
   "admin-only-field": "Tenê ji rêveberên texte re xuya ye",
-  "read-only-field": "Tenê xwendin: her endam nirxê dibîne, tenê rêveberên depoyê wê diguherînin"
+  "read-only-field": "Tenê xwendin: her endam nirxê dibîne, tenê rêveberên depoyê wê diguherînin",
+  "custom-field-card-kinds": "Tenê li ser van cureyên kartê (tu tişt nehatiye nîşankirin: her kart):",
+  "card-kind-story": "Çîrok",
+  "card-kind-task": "Erk"
 }

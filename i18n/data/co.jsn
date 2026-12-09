@@ -2383,5 +2383,8 @@
   "import-report-description": "A tavula hè stata creata, ma certe parte di u schedariu ùn anu pussutu esse trasferite. U listessu raportu hè cunservatu in Pannellu d'amministrazione → Prublemi → Ricuperazione.",
   "import-report-open-board": "Apre a tavula",
   "admin-only-field": "Visibile solu da l'amministratori di a tavula",
-  "read-only-field": "Solu lettura: ogni membru vede u valore, solu l'amministratori di a tavula u cambianu"
+  "read-only-field": "Solu lettura: ogni membru vede u valore, solu l'amministratori di a tavula u cambianu",
+  "custom-field-card-kinds": "Solu nant'à sti tipi di carta (nisunu marcatu: ogni carta):",
+  "card-kind-story": "Storia",
+  "card-kind-task": "Compitu"
 }

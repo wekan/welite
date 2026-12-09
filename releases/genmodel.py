@@ -7,7 +7,7 @@ import sqlite3
 root=Path(__file__).resolve().parents[1]
 collections={'boards':'boards','swimlanes':'swimlanes','lists':'lists','cards':'cards','card_comments':'card_comments','checklists':'checklists','checklist_items':'checklistItems','custom_fields':'customFields','users':'users','activities':'activities','attachments':'attachments'}
 booleans=set('archived collapsed isOvertime starred wip_enabled wip_soft dueComplete showActivities showListOnMinicard showChecklistAtMinicard hideFinishedChecklistIfItemsAreHidden hideCheckedChecklistItems hideAllChecklistItems isFinished showOnCard automaticallyOnCard alwaysOnCard showLabelOnMiniCard showSumAtTopOfList readOnly adminOnly isAdmin loginDisabled createdThroughApi'.split())
-managed={'boards':['labels','members','orgs','teams','domains'],'cards':['members','assignees','labelIds','customFields','cardDependencies'],'custom_fields':['boardIds','settings.dropdownItems'],'users':['emails']}
+managed={'boards':['labels','members','orgs','teams','domains'],'cards':['members','assignees','labelIds','customFields','cardDependencies'],'custom_fields':['boardIds','cardKinds','settings.dropdownItems'],'users':['emails']}
 db=sqlite3.connect(':memory:');db.executescript((root/'src/schema.sql').read_text())
 models=[]
 for table,collection in collections.items():
@@ -46,6 +46,7 @@ relation_map={
  'card_labels':('cards','cardId','labelIds',True),
  'card_custom_field_values':('cards','cardId','customFields',False),
  'card_dependencies':('cards','cardId','cardDependencies',False),
+ 'custom_field_card_kinds':('custom_fields','customFieldId','cardKinds',True),
  'custom_field_boards':('custom_fields','customFieldId','boardIds',True),
  'custom_field_dropdown_items':('custom_fields','customFieldId','settings.dropdownItems',False),
  'user_emails':('users','userId','emails',False),

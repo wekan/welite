@@ -2383,5 +2383,8 @@
   "import-report-description": "Lövhə yaradıldı, lakin faylın bəzi hissələrini köçürmək mümkün olmadı. Eyni hesabat İdarəetmə paneli → Problemlər → Bərpa bölməsində saxlanılır.",
   "import-report-open-board": "Lövhəni aç",
   "admin-only-field": "Yalnız lövhə adminlərinə görünür",
-  "read-only-field": "Yalnız oxumaq üçün: dəyəri bütün üzvlər görür, yalnız lövhə inzibatçıları dəyişir"
+  "read-only-field": "Yalnız oxumaq üçün: dəyəri bütün üzvlər görür, yalnız lövhə inzibatçıları dəyişir",
+  "custom-field-card-kinds": "Yalnız bu kart növlərində (heç biri seçilməyibsə: hər kart):",
+  "card-kind-story": "Hekayə",
+  "card-kind-task": "Tapşırıq"
 }

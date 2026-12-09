@@ -2383,5 +2383,8 @@
   "import-report-description": "看板已创建，但文件的某些部分未能导入。同一报告也保存在管理面板 → 问题 → 恢复中。",
   "import-report-open-board": "打开看板",
   "admin-only-field": "仅看板管理员可见",
-  "read-only-field": "只读：所有成员都能看到该值，只有看板管理员可以修改"
+  "read-only-field": "只读：所有成员都能看到该值，只有看板管理员可以修改",
+  "custom-field-card-kinds": "仅用于以下卡片类型（未勾选：所有卡片）：",
+  "card-kind-story": "用户故事",
+  "card-kind-task": "任务"
 }

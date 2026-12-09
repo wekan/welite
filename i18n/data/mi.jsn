@@ -2383,5 +2383,8 @@
   "import-report-description": "Kua waihangatia te papa, engari kāore i taea te kawe mai i ētahi wāhanga o te kōnae. Ka puritia taua pūrongo ki Papatohu Kaiwhakahaere → Ngā Raruraru → Whakaora.",
   "import-report-open-board": "Whakatuwheratia te papa",
   "admin-only-field": "Ka kitea e ngā kaiwhakahaere papa anake",
-  "read-only-field": "Pānui-anake: ka kite ia mema i te uara, ko ngā kaiwhakahaere papa anake ka panoni"
+  "read-only-field": "Pānui-anake: ka kite ia mema i te uara, ko ngā kaiwhakahaere papa anake ka panoni",
+  "custom-field-card-kinds": "Ki ēnei momo kāri anake (kāore he tohu: ia kāri):",
+  "card-kind-story": "Kōrero",
+  "card-kind-task": "Tūmahi"
 }

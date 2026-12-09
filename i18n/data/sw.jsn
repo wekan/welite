@@ -2383,5 +2383,8 @@
   "import-report-description": "Bodi imeundwa, lakini baadhi ya sehemu za faili hazikuweza kuhamishwa. Ripoti hiyo pia imehifadhiwa katika Paneli ya Msimamizi → Matatizo → Urejeshaji.",
   "import-report-open-board": "Fungua bodi",
   "admin-only-field": "Inaonekana kwa wasimamizi wa bodi pekee",
-  "read-only-field": "Kusoma tu: kila mwanachama anaona thamani, wasimamizi wa bodi pekee ndio wanaoibadilisha"
+  "read-only-field": "Kusoma tu: kila mwanachama anaona thamani, wasimamizi wa bodi pekee ndio wanaoibadilisha",
+  "custom-field-card-kinds": "Kwenye aina hizi za kadi pekee (hakuna iliyochaguliwa: kila kadi):",
+  "card-kind-story": "Hadithi",
+  "card-kind-task": "Kazi"
 }

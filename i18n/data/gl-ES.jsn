@@ -2383,5 +2383,8 @@
   "import-report-description": "Creouse o taboleiro, pero non se puideron transferir algunhas partes do ficheiro. O mesmo informe consérvase en Panel de administración → Problemas → Recuperación.",
   "import-report-open-board": "Abrir o taboleiro",
   "admin-only-field": "Visible só para os administradores do taboleiro",
-  "read-only-field": "Só lectura: todos os membros ven o valor, só os administradores do taboleiro poden cambialo"
+  "read-only-field": "Só lectura: todos os membros ven o valor, só os administradores do taboleiro poden cambialo",
+  "custom-field-card-kinds": "Só nestes tipos de tarxeta (ningún marcado: todas as tarxetas):",
+  "card-kind-story": "Historia",
+  "card-kind-task": "Tarefa"
 }

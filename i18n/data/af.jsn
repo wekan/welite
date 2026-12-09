@@ -2383,5 +2383,8 @@
   "import-report-description": "Die bord is geskep, maar sommige dele van die lêer kon nie oorgedra word nie. Dieselfde verslag word in Administrasiepaneel → Probleme → Herstel gehou.",
   "import-report-open-board": "Maak die bord oop",
   "admin-only-field": "Slegs sigbaar vir bordadmins",
-  "read-only-field": "Leesalleen: elke lid sien die waarde, slegs raadsadministrateurs verander dit"
+  "read-only-field": "Leesalleen: elke lid sien die waarde, slegs raadsadministrateurs verander dit",
+  "custom-field-card-kinds": "Slegs op hierdie kaartsoorte (niks gemerk nie: elke kaart):",
+  "card-kind-story": "Storie",
+  "card-kind-task": "Taak"
 }

@@ -2383,5 +2383,8 @@
   "import-report-description": "La tabulo estis kreita, sed kelkaj partoj de la dosiero ne povis esti transigitaj. La sama raporto estas konservata en Administra panelo → Problemoj → Reakiro.",
   "import-report-open-board": "Malfermi la tabulon",
   "admin-only-field": "Videbla nur al la administrantoj de la tabulo",
-  "read-only-field": "Nurlege: ĉiu membro vidas la valoron, nur tabuladministrantoj ŝanĝas ĝin"
+  "read-only-field": "Nurlege: ĉiu membro vidas la valoron, nur tabuladministrantoj ŝanĝas ĝin",
+  "custom-field-card-kinds": "Nur ĉe ĉi tiuj kartaj specoj (nenio markita: ĉiu karto):",
+  "card-kind-story": "Rakonto",
+  "card-kind-task": "Tasko"
 }

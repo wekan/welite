@@ -2383,5 +2383,8 @@
   "import-report-description": "Lo tablèu es estat creat, mas qualques parts del fichièr an pas pogut èsser importadas. Lo meteis rapòrt es conservat dins Panèl d'administracion → Problèmas → Recuperacion.",
   "import-report-open-board": "Dobrir lo tablèu",
   "admin-only-field": "Visible sonque pels administrators del tablèu",
-  "read-only-field": "Lectura sola : cada membre vei la valor, sonque los administrators del tablèu la cambian"
+  "read-only-field": "Lectura sola : cada membre vei la valor, sonque los administrators del tablèu la cambian",
+  "custom-field-card-kinds": "Solament per aquestes tipes de carta (pas cap de marcat : totas las cartas) :",
+  "card-kind-story": "Istòria",
+  "card-kind-task": "Tasca"
 }

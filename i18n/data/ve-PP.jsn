@@ -2383,5 +2383,8 @@
   "import-report-description": "Laud om tehtud, no erazid failan ozid ei sand toda. Sama tedotuz om kaitud: Administratoran panel’ → Problemad → Endištand.",
   "import-report-open-board": "Avaida laud",
   "admin-only-field": "Nägub vaiše laudan administratoroile",
-  "read-only-field": "Vaiše lugemha: kaik ühtnikad nägeba znamoičendan, vaiše laudan administratorad vajehtadas sen"
+  "read-only-field": "Vaiše lugemha: kaik ühtnikad nägeba znamoičendan, vaiše laudan administratorad vajehtadas sen",
+  "custom-field-card-kinds": "Vaiše nenil kartoiden tipoil (nimidä ei ole valitud: kaik kartad):",
+  "card-kind-story": "Starin",
+  "card-kind-task": "Tego"
 }

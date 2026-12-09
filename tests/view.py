@@ -1419,7 +1419,29 @@ def http_checks(server, tmp, backend):
         assert b'>123.45<' not in request('GET', '%s/%s' % (route, card_id), cookie=silent)[2]
         assert field_access(adminOnly=False, readOnly=False) == 200
         assert b'>123.45<' in request('GET', '%s/%s' % (route, card_id), cookie=silent)[2]
-        assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': True}}])[0] == 200
+        allow_mini = [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': True}}]
+        assert method('/boards/update', allow_mini)[0] == 200
+        assert field_access(cardKinds=['story', 'invalid']) == 400
+        assert field_access(cardKinds=['story']) == 200
+        scoped = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'data-card-kind="story" checked' in scoped and b'>123.45<' not in scoped
+        assert (fields + '/toggle').encode() not in scoped
+        assert b'minicard-custom-field">' not in request('GET', route, cookie=owner)[2]
+        assert request('POST', fields, {'value': '30'}, cookie=owner)[0] == 404
+        for path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(path) as con:
+                if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                    continue
+                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.cardKind','story') WHERE id=?", (card_id,))
+        assert b'>123.45<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', request('GET', route, cookie=owner)[2])
+        for path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(path) as con:
+                if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cards'").fetchone():
+                    continue
+                con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.cardKind') WHERE id=?", (card_id,))
+        assert field_access(cardKinds=[]) == 200
+        assert b'>123.45<' in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         mini_fields = request('GET', route, cookie=owner)[2]
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', mini_fields), re.findall(rb'minicard-custom-field[^<]*', mini_fields)
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': False}}])[0] == 200

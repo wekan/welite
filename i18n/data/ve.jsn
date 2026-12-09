@@ -2383,5 +2383,8 @@
   "import-report-description": "Bodo yo sikiwa, fhedzi zwiṅwe zwipiḓa zwa faela a zwo ngo kona u ḓiswa. Muvhigo wonoyo wo vhulungwa kha Phanele ya mulanguli → Vhuleme → U vhuedzedza.",
   "import-report-open-board": "Vulani bodo",
   "admin-only-field": "Zwi vhonala nga vhalanguli vha bodo fhedzi",
-  "read-only-field": "U vhala fhedzi: muraḓo muṅwe na muṅwe u vhona ndeme, vhalanguli vha bodo fhedzi vha a i shandukisa"
+  "read-only-field": "U vhala fhedzi: muraḓo muṅwe na muṅwe u vhona ndeme, vhalanguli vha bodo fhedzi vha a i shandukisa",
+  "custom-field-card-kinds": "Kha tshaka idzi dza khadi fhedzi (a hu na yo nangiwaho: khadi iṅwe na iṅwe):",
+  "card-kind-story": "Ngano",
+  "card-kind-task": "Mushumo"
 }

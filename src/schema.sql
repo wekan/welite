@@ -277,6 +277,11 @@ CREATE TABLE custom_field_boards (
   boardId       TEXT NOT NULL,
   PRIMARY KEY (customFieldId, boardId)
 );
+CREATE TABLE custom_field_card_kinds (
+  customFieldId TEXT NOT NULL REFERENCES custom_fields(id) ON DELETE CASCADE,
+  kind          TEXT NOT NULL CHECK(kind IN ('story','task')),
+  PRIMARY KEY (customFieldId, kind)
+);
 CREATE TABLE custom_field_dropdown_items (
   customFieldId TEXT NOT NULL REFERENCES custom_fields(id) ON DELETE CASCADE,
   id            TEXT NOT NULL,

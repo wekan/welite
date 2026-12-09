@@ -2383,5 +2383,8 @@
   "import-report-description": "Ikibaho cyarakozwe, ariko ibice bimwe bya dosiye ntibyashoboye kwimurwa. Iyo raporo ibikwa muri Ubuyobozi → Ibibazo → Kugarura.",
   "import-report-open-board": "Fungura ikibaho",
   "admin-only-field": "Bigaragara gusa ku banyamuryango bakuru b'ikibaho",
-  "read-only-field": "Gusoma gusa: buri munyamuryango abona agaciro, abayobozi b'ikibaho gusa ni bo bakahindura"
+  "read-only-field": "Gusoma gusa: buri munyamuryango abona agaciro, abayobozi b'ikibaho gusa ni bo bakahindura",
+  "custom-field-card-kinds": "Gusa kuri ubu bwoko bw'amakarita (nta na kimwe cyatoranyijwe: buri karita):",
+  "card-kind-story": "Inkuru",
+  "card-kind-task": "Igikorwa"
 }

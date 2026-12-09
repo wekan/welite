@@ -2383,5 +2383,8 @@
   "import-report-description": "Oli mekem bod finis, be oli no save tekem sam pat blong fael i kam. Sem ripot i stap long Panel blong admin → Ol problem → Putumbak.",
   "import-report-open-board": "Openem bod",
   "admin-only-field": "Admin blong bod nomo i save luk",
-  "read-only-field": "Blong ridim nomo: evri memba i luk valiu, ol admin blong bod nomo oli jenisim"
+  "read-only-field": "Blong ridim nomo: evri memba i luk valiu, ol admin blong bod nomo oli jenisim",
+  "custom-field-card-kinds": "Long ol kaen kad ia nomo (sapos i no gat jek: evri kad):",
+  "card-kind-story": "Stori",
+  "card-kind-task": "Wok"
 }

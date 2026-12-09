@@ -2383,5 +2383,8 @@
   "import-report-description": "Kuo faʻu ʻa e papá, ka naʻe ʻikai lava ke ʻomi ha ngaahi konga ʻo e failé. ʻOku tauhi ʻa e lipooti tatau ʻi he Palanisi ʻo e pule → Ngaahi palopalema → Fakafoki.",
   "import-report-open-board": "Fakaava ʻa e papá",
   "admin-only-field": "Hā mai pe ki he kau pule pea pooti",
-  "read-only-field": "Lau pē: ʻoku sio ʻa e mēmipa kotoa pē ki he mahuʻinga, ka ko e kau pule ʻo e papa pē ʻoku nau liliu ia"
+  "read-only-field": "Lau pē: ʻoku sio ʻa e mēmipa kotoa pē ki he mahuʻinga, ka ko e kau pule ʻo e papa pē ʻoku nau liliu ia",
+  "custom-field-card-kinds": "Ki he ngaahi faʻahinga kaati ko ʻeni pē (ʻikai ha meʻa kuo fili: kaati kotoa):",
+  "card-kind-story": "Talanoa",
+  "card-kind-task": "Ngāue"
 }

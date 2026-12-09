@@ -2383,5 +2383,8 @@
   "import-report-description": "Tôfla je ùsôdzonô, ale nie dało sã przeniésc niechtërnëch dzélów lopka. Nen sóm rapòrt je trzëmóny w Panelu administratora → Problemë → Òdzëskiwanié.",
   "import-report-open-board": "Òtemkni tôflã",
   "admin-only-field": "Widzewné blós dlô administratorów tôblëcë",
-  "read-only-field": "Blós do czëtaniô: kòżdi nôleżnik widzy wôrtnotã, blós administratorzë tôflë jã zmieniają"
+  "read-only-field": "Blós do czëtaniô: kòżdi nôleżnik widzy wôrtnotã, blós administratorzë tôflë jã zmieniają",
+  "custom-field-card-kinds": "Blós dlô tëch ôrtów kôrtów (nic nie zaznaczoné: wszëtczé kôrtë):",
+  "card-kind-story": "Historiô",
+  "card-kind-task": "Zadanié"
 }

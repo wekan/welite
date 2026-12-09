@@ -137,6 +137,7 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                     ('card_labels','cards','card','labelIds',dict(cardId='card',labelId='label')),
                     ('card_custom_field_values','cards','card','customFields',dict(cardId='card',customFieldId='field',value='plain text')),
                     ('card_dependencies','cards','card','cardDependencies',dict(cardId='card',targetCardId='target')),
+                    ('custom_field_card_kinds','customFields','field','cardKinds',dict(customFieldId='field',kind='story')),
                     ('custom_field_boards','customFields','field','boardIds',dict(customFieldId='field',boardId='board')),
                     ('custom_field_dropdown_items','customFields','field','settings.dropdownItems',dict(customFieldId='field',id='option',name='Option',sort=1)),
                     ('user_emails','users','author','emails',dict(userId='author',address='user@example.org',verified=1)),
@@ -149,6 +150,11 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                     assert isinstance(document,list) and len(document)>0,table
                     assert sql('SELECT count(*) FROM '+table+';')[0][0]!='0',table
                     assert sql(statement,'exec')=='error',table
+                assert client.find('customFields','field')[0]['cardKinds']==['story']
+                assert sql("DELETE FROM custom_field_card_kinds WHERE customFieldId='field';",'exec')=='ok'
+                assert client.find('customFields','field')[0]['cardKinds']==[]
+                assert sql("INSERT INTO custom_field_card_kinds VALUES('field','task');",'exec')=='ok'
+                assert client.find('customFields','field')[0]['cardKinds']==['task']
                 check_custom_values(client,sql)
                 check_custom_inserts(client,sql)
                 check_custom_nulls(client,sql)
@@ -274,7 +280,7 @@ with tempfile.TemporaryDirectory(prefix='wlroots-',dir=os.environ['TMPDIR']) as 
                 assert sql("DELETE FROM users WHERE id='author';",'exec')=='ok'
                 assert sql('SELECT count(*) FROM user_emails;')==[['0']]
                 assert sql("DELETE FROM custom_fields WHERE id='field';",'exec')=='ok'
-                for table in ['custom_field_boards','custom_field_dropdown_items']:
+                for table in ['custom_field_boards','custom_field_card_kinds','custom_field_dropdown_items']:
                     assert sql('SELECT count(*) FROM '+table+';')==[['0']]
 
                 # SQLite JSON subtypes must not change TEXT patch value types.

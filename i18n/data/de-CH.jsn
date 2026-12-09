@@ -2383,5 +2383,8 @@
   "import-report-description": "Das Board wurde erstellt, aber einige Teile der Datei konnten nicht übernommen werden. Derselbe Bericht wird unter Administrationsbereich → Probleme → Wiederherstellung gespeichert.",
   "import-report-open-board": "Board öffnen",
   "admin-only-field": "Nur für Board-Administratoren sichtbar",
-  "read-only-field": "Schreibgeschützt: Jedes Mitglied sieht den Wert, nur Administratoren der Arbeitstafel können ihn ändern"
+  "read-only-field": "Schreibgeschützt: Jedes Mitglied sieht den Wert, nur Administratoren der Arbeitstafel können ihn ändern",
+  "custom-field-card-kinds": "Nur bei diesen Kartenarten (nichts angekreuzt: jede Karte):",
+  "card-kind-story": "User-Story",
+  "card-kind-task": "Aufgabe"
 }

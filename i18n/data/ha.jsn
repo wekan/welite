@@ -2383,5 +2383,8 @@
   "import-report-description": "An ƙirƙiri allon, amma an kasa shigo da wasu sassan fayil ɗin. Ana ajiye wannan rahoton a Panel na Admin → Matsaloli → Farfaɗowa.",
   "import-report-open-board": "Buɗe allon",
   "admin-only-field": "Ana gani ga masu gudanar da allo kawai",
-  "read-only-field": "Karatu kawai: kowane mamba yana ganin ƙimar, masu gudanar da allo kawai ke canza ta"
+  "read-only-field": "Karatu kawai: kowane mamba yana ganin ƙimar, masu gudanar da allo kawai ke canza ta",
+  "custom-field-card-kinds": "Kawai a kan waɗannan nau'ikan kati (ba a zaɓi ko ɗaya ba: kowane kati):",
+  "card-kind-story": "Labari",
+  "card-kind-task": "Aiki"
 }

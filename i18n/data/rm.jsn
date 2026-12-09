@@ -2383,5 +2383,8 @@
   "import-report-description": "La tabella è vegnida creada, ma tschertas parts da la datoteca n’han betg pudì vegnir transferidas. Il medem rapport vegn conservà sut Panel d’administraziun → Problems → Restabiliment.",
   "import-report-open-board": "Avrir la tabella",
   "admin-only-field": "Visibel mo per administraturs da la tabella",
-  "read-only-field": "Mo per leger: mintga commember vesa la valur, mo administraturs da la tabella la midan"
+  "read-only-field": "Mo per leger: mintga commember vesa la valur, mo administraturs da la tabella la midan",
+  "custom-field-card-kinds": "Mo per quests geners da carta (nagin marcà: mintga carta):",
+  "card-kind-story": "Istorgia",
+  "card-kind-task": "Incumbensa"
 }

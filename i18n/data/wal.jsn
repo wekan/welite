@@ -2383,5 +2383,8 @@
   "import-report-description": "Bookkiyay medhettiis, shin faayiliyaa issi issi baggati gelanaw danddayibookkona. He yootettidobay Alaafiyaa sohuwaa → Metota → Zaaruwaa giddon naagettees.",
   "import-report-open-board": "Bookkiyaa dooy",
   "admin-only-field": "Kaalluwaa halaqatuu xalaalu bettees",
-  "read-only-field": "Nabbabanaw xalaala: yaraay ubbay wagaa be'ees, bookkiya alaafiyati xalaala laammoosona"
+  "read-only-field": "Nabbabanaw xalaala: yaraay ubbay wagaa be'ees, bookkiya alaafiyati xalaala laammoosona",
+  "custom-field-card-kinds": "Ha kaardiyaa dumatethan xalla (aykkoka malaatettibeenna: kaardiya ubbaa):",
+  "card-kind-story": "Taarikiya",
+  "card-kind-task": "Oosuwa"
 }

@@ -2383,5 +2383,8 @@
   "import-report-description": "Huapalli omochiuh, zan cequi tlen onca itic archivo ahmo huel mocalaqui. Inin tlanonotzaliztli noihqui mopiya ipan Tepachoani ihuapal → Tlahtlacoltin → Cuepaliztli.",
   "import-report-open-board": "Xictlapo in huapalli",
   "admin-only-field": "Zan monextia intech tlapachoanih",
-  "read-only-field": "Zan tlapohualiztli: nochtin tlacah quittah tlapoualli, zan huapalli itlayecanqueh quipatlah"
+  "read-only-field": "Zan tlapohualiztli: nochtin tlacah quittah tlapoualli, zan huapalli itlayecanqueh quipatlah",
+  "custom-field-card-kinds": "Zan ipan inin amatlapalli itlamantiliz (ayac machiyotilli: mochi amatlapalli):",
+  "card-kind-story": "Tlahtolpouhqui",
+  "card-kind-task": "Tequitl"
 }

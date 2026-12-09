@@ -2383,5 +2383,8 @@
   "import-report-description": "Chaidh am bòrd a chruthachadh, ach cha b' urrainn dhuinn cuid dhen fhaidhle a thoirt a-steach. Tha an aon aithisg ga cumail ann am Pannal rianachd → Duilgheadasan → Ath-bheothachadh.",
   "import-report-open-board": "Fosgail am bòrd",
   "admin-only-field": "Chan fhaic ach rianairean a' bhùird e",
-  "read-only-field": "Ri leughadh a-mhàin: chì gach ball an luach, ach chan atharraich ach rianairean a’ bhùird e"
+  "read-only-field": "Ri leughadh a-mhàin: chì gach ball an luach, ach chan atharraich ach rianairean a’ bhùird e",
+  "custom-field-card-kinds": "Air na seòrsaichean cairte seo a-mhàin (gun chomharra: gach cairt):",
+  "card-kind-story": "Sgeulachd",
+  "card-kind-task": "Gnìomh"
 }

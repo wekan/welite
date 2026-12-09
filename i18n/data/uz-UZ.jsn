@@ -2383,5 +2383,8 @@
   "import-report-description": "Taxta yaratildi, ammo faylning ayrim qismlarini olib oʻtib boʻlmadi. Xuddi shu hisobot Administrator paneli → Muammolar → Tiklash boʻlimida saqlanadi.",
   "import-report-open-board": "Taxtani ochish",
   "admin-only-field": "Faqat doska administratorlariga koʻrinadi",
-  "read-only-field": "Faqat oʻqish uchun: qiymatni barcha aʼzolar koʻradi, faqat taxta maʼmurlari oʻzgartiradi"
+  "read-only-field": "Faqat oʻqish uchun: qiymatni barcha aʼzolar koʻradi, faqat taxta maʼmurlari oʻzgartiradi",
+  "custom-field-card-kinds": "Faqat shu karta turlarida (hech biri belgilanmagan: har bir karta):",
+  "card-kind-story": "Hikoya",
+  "card-kind-task": "Vazifa"
 }

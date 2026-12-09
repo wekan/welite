@@ -2383,5 +2383,8 @@
   "import-report-description": "Tablo bylo vytvořeno, ale některé části souboru se nepodařilo přenést. Stejná zpráva je uložena v části Panel správce → Problémy → Obnova.",
   "import-report-open-board": "Otevřít tablo",
   "admin-only-field": "Viditelné pouze pro administrátory nástěnky",
-  "read-only-field": "Jen pro čtení: každý člen vidí hodnotu, mění ji pouze správci tabla"
+  "read-only-field": "Jen pro čtení: každý člen vidí hodnotu, mění ji pouze správci tabla",
+  "custom-field-card-kinds": "Pouze u těchto druhů karet (nic nezaškrtnuto: každá karta):",
+  "card-kind-story": "Uživatelský příběh",
+  "card-kind-task": "Úkol"
 }

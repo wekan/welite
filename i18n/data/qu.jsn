@@ -2383,5 +2383,8 @@
   "import-report-description": "Pirqa ruwasqañam, ichaqa khipu wakin rakinkunata apamuyta mana atikurqanchu. Chay willakuyllataq Kamachiqpa panelnin → Sasachakuykuna → Kutichiy nisqapi waqaychasqa kachkan.",
   "import-report-open-board": "Pirqata kichay",
   "admin-only-field": "Tablakuna kamachiqkunallapaq rikuchikun",
-  "read-only-field": "Ñawinchanallapaq: llapan ayllumasikunam chanita rikunku, pirqa kamachiqkunallam tikranku"
+  "read-only-field": "Ñawinchanallapaq: llapan ayllumasikunam chanita rikunku, pirqa kamachiqkunallam tikranku",
+  "custom-field-card-kinds": "Kay karta laykunallapi (mana imapas akllasqa: llapa kartakuna):",
+  "card-kind-story": "Willakuy",
+  "card-kind-task": "Llamkay"
 }

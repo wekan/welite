@@ -2383,5 +2383,8 @@
   "import-report-description": "S'ha creau o tablero, pero bellas partes d'o fichero no s'han puesto importar. O mesmo informe se conserva en Panel d'administración → Problemas → Recuperación.",
   "import-report-open-board": "Ubrir o tablero",
   "admin-only-field": "Visible nomás ta ra almins d'o tablero",
-  "read-only-field": "Nomás de lectura: totz os miembros veyen a valor, nomás os administradors d'o tablero la cambian"
+  "read-only-field": "Nomás de lectura: totz os miembros veyen a valor, nomás os administradors d'o tablero la cambian",
+  "custom-field-card-kinds": "Nomás en istos tipos de tarcheta (si no se marca dengún: totas as tarchetas):",
+  "card-kind-story": "Historia",
+  "card-kind-task": "Tarea"
 }

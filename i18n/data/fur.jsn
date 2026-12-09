@@ -2383,5 +2383,8 @@
   "import-report-description": "La taule e je stade creade, ma ciertis parts dal file no son stadis impuartadis. Il stes rapuart al ven conservât in Panel di aministratôr → Problemis → Ripristinament.",
   "import-report-open-board": "Vierç la taule",
   "admin-only-field": "Visibil dome pai aministradôrs de bachede",
-  "read-only-field": "Dome di leture: ogni membri al viot il valôr, dome i aministradôrs de taule lu cambiin"
+  "read-only-field": "Dome di leture: ogni membri al viot il valôr, dome i aministradôrs de taule lu cambiin",
+  "custom-field-card-kinds": "Dome su chescj gjenars di cjartis (nissun segnât: dutis lis cjartis):",
+  "card-kind-story": "Storie",
+  "card-kind-task": "Ativitât"
 }

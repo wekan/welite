@@ -2383,5 +2383,8 @@
   "import-report-description": "Arbela sortu da, baina fitxategiaren zati batzuk ezin izan dira ekarri. Txosten bera Administrazio-panela → Arazoak → Berreskuratzea atalean gordetzen da.",
   "import-report-open-board": "Ireki arbela",
   "admin-only-field": "Taulako administratzaileentzat bakarrik ikusgai",
-  "read-only-field": "Irakurtzeko soilik: kide guztiek ikusten dute balioa, arbelaren administratzaileek soilik aldatzen dute"
+  "read-only-field": "Irakurtzeko soilik: kide guztiek ikusten dute balioa, arbelaren administratzaileek soilik aldatzen dute",
+  "custom-field-card-kinds": "Txartel mota hauetan soilik (bat ere ez markatuta: txartel guztiak):",
+  "card-kind-story": "Istorioa",
+  "card-kind-task": "Ataza"
 }

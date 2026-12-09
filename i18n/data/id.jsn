@@ -2383,5 +2383,8 @@
   "import-report-description": "Papan telah dibuat, tetapi beberapa bagian berkas tidak dapat dipindahkan. Laporan yang sama disimpan di Panel Admin → Masalah → Pemulihan.",
   "import-report-open-board": "Buka papan",
   "admin-only-field": "Hanya terlihat oleh admin board",
-  "read-only-field": "Hanya baca: setiap anggota dapat melihat nilainya, hanya admin papan yang dapat mengubahnya"
+  "read-only-field": "Hanya baca: setiap anggota dapat melihat nilainya, hanya admin papan yang dapat mengubahnya",
+  "custom-field-card-kinds": "Hanya pada jenis kartu ini (tidak ada yang dicentang: semua kartu):",
+  "card-kind-story": "Cerita",
+  "card-kind-task": "Tugas"
 }

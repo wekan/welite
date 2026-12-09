@@ -2383,5 +2383,8 @@
   "import-report-description": "看板已建立，但檔案的某些部分未能匯入。同一報告也儲存在管理面板 → 問題 → 復原中。",
   "import-report-open-board": "開啟看板",
   "admin-only-field": "僅看板管理員可見",
-  "read-only-field": "唯讀：所有成員都能看到該值，只有看板管理員可以修改"
+  "read-only-field": "唯讀：所有成員都能看到該值，只有看板管理員可以修改",
+  "custom-field-card-kinds": "僅用於以下卡片類型（未勾選：所有卡片）：",
+  "card-kind-story": "使用者故事",
+  "card-kind-task": "任務"
 }

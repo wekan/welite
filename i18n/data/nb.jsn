@@ -2383,5 +2383,8 @@
   "import-report-description": "Tavlen ble opprettet, men enkelte deler av filen kunne ikke overføres. Den samme rapporten lagres under Administrasjonspanel → Problemer → Gjenoppretting.",
   "import-report-open-board": "Åpne tavlen",
   "admin-only-field": "Kun synlig for tavleadministratorer",
-  "read-only-field": "Skrivebeskyttet: Alle medlemmer ser verdien, bare tavleadministratorer endrer den"
+  "read-only-field": "Skrivebeskyttet: Alle medlemmer ser verdien, bare tavleadministratorer endrer den",
+  "custom-field-card-kinds": "Bare på disse korttypene (ingen avkrysset: alle kort):",
+  "card-kind-story": "Brukerhistorie",
+  "card-kind-task": "Oppgave"
 }

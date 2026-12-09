@@ -2383,5 +2383,8 @@
   "import-report-description": "Icapa carakozwe, ariko ibice bimwebimwe vya dosiye ntivyashoboye kwimurwa. Iyo raporo ibikwa muri Ikibaho c'umuyobozi → Ingorane → Kugarura.",
   "import-report-open-board": "Ugurura icapa",
   "admin-only-field": "Iraboneka gusa n'abakuru b'ikibaho",
-  "read-only-field": "Gusoma gusa: umunywanyi wese abona agaciro, abayobozi b'icapa gusa ni bo bagahindura"
+  "read-only-field": "Gusoma gusa: umunywanyi wese abona agaciro, abayobozi b'icapa gusa ni bo bagahindura",
+  "custom-field-card-kinds": "Ku moko y'amakarata gusa (nta na kimwe catowe: amakarata yose):",
+  "card-kind-story": "Inkuru",
+  "card-kind-task": "Igikorwa"
 }

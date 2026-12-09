@@ -2383,5 +2383,8 @@
   "import-report-description": "Li tåvlea a stî ahivé, mins sacwantès pårteyes do fitchî n' ont nén polou esse abaguwêyes. Li minme rapoirt est wårdé dins Panel administratife → Problinmes → Ricweraedje.",
   "import-report-open-board": "Drovi li tåvlea",
   "admin-only-field": "Veyåve seulmint po les manaedjeus del tåvlea",
-  "read-only-field": "Seulmint lere: tos les mimbes veyèt l' valixhance, seulmint les manaedjeus do tåvlea l' candjèt"
+  "read-only-field": "Seulmint lere: tos les mimbes veyèt l' valixhance, seulmint les manaedjeus do tåvlea l' candjèt",
+  "custom-field-card-kinds": "Seulmint so ces sôres di cåtes ci (nou marké: tchaeke cåte):",
+  "card-kind-story": "Istwere",
+  "card-kind-task": "Bouye"
 }

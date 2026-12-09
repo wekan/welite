@@ -2383,5 +2383,8 @@
   "import-report-description": "Nahimo an pisara, pero may pipira nga bahin han file nga waray madara. An amo gihapon nga report gintipigan ha Panel han pagdumara → Mga problema → Pagpahiuli.",
   "import-report-open-board": "Abrihi an pisara",
   "admin-only-field": "Nakikita la han mga administrador han board",
-  "read-only-field": "Basa la: kada membro nakakakita han bili, an mga admin la han pisara an makakabag-o"
+  "read-only-field": "Basa la: kada membro nakakakita han bili, an mga admin la han pisara an makakabag-o",
+  "custom-field-card-kinds": "Ha mga klase la nga ini han kard (waray gin-tsek: ngatanan nga kard):",
+  "card-kind-story": "Istorya",
+  "card-kind-task": "Buruhaton"
 }

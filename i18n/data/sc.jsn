@@ -2383,5 +2383,8 @@
   "import-report-description": "Sa tàula est istada creada, ma unas cantas partes de s'archìviu non sunt istadas trasferidas. Su matessi raportu est cunservadu in Pannellu de amministratzione → Problemas → Recuperu.",
   "import-report-open-board": "Aberi sa tàula",
   "admin-only-field": "Visìbile isceti a sos amministradores de sa tàula",
-  "read-only-field": "Isceti letura: cada sòtziu bidet su valore, isceti sos amministradores de sa tàula ddu cambiant"
+  "read-only-field": "Isceti letura: cada sòtziu bidet su valore, isceti sos amministradores de sa tàula ddu cambiant",
+  "custom-field-card-kinds": "Petzi in custos tipos de carta (nudda marcadu: totu sas cartas):",
+  "card-kind-story": "Istòria",
+  "card-kind-task": "Atividade"
 }

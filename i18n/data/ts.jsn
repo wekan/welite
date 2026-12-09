@@ -2383,5 +2383,8 @@
   "import-report-description": "Bodo yi endliwile, kambe swiphemu swin'wana swa fayili a swi kotanga ku hundziseriwa. Xiviko xexo xi hlayisiwile eka Phanele ya valawuri → Swiphiqo → Ku vuyisela.",
   "import-report-open-board": "Pfula bodo",
   "admin-only-field": "Ku voneka ntsena eka vafambisi va bodo",
-  "read-only-field": "Ku hlaya ntsena: xirho xin'wana na xin'wana xi vona nkoka, valawuri va bodo ntsena va wu cinca"
+  "read-only-field": "Ku hlaya ntsena: xirho xin'wana na xin'wana xi vona nkoka, valawuri va bodo ntsena va wu cinca",
+  "custom-field-card-kinds": "Eka mixaka leyi ya tikhadi ntsena (loko ku nga hlawuriwanga nchumu: khadi rin'wana na rin'wana):",
+  "card-kind-story": "Xitori",
+  "card-kind-task": "Ntirho"
 }
