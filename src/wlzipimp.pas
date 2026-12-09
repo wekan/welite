@@ -13,7 +13,7 @@ function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
-function ReadWordSearchText(Input: TStream; Limit: Integer): string;
+function ReadOfficeSearchText(Input: TStream; Limit: Integer; Presentation: Boolean): string;
 function ReadTrelloZip(const Bytes: RawByteString): TJSONArray;
 function ReadMarkdownZip(const Bytes: RawByteString; IncludeTables:Boolean=False; IncludeIssues:Boolean=False): TJSONArray;
 
@@ -137,71 +137,50 @@ begin
   Output := nil;
 end;
 
-function ReadWordSearchText(Input: TStream; Limit: Integer): string;
+function ReadOfficeSearchText(Input: TStream; Limit: Integer; Presentation: Boolean): string;
 const
-  Member = 'word/document.xml';
-  WordNamespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-  StrictWordNamespace = 'http://purl.oclc.org/ooxml/wordprocessingml/main';
-var Archive: TUnZipper; Zip: TArchiveZipReader; Item, Selected: TFullZipFileEntry;
-  XML: TStream; Text: TMemoryStream; Settings: TXMLReaderSettings; Reader: TXMLTextReader;
-  I, TextDepth: Integer; WordNode: Boolean;
+  WordMember = 'word/document.xml';
+  SlidePrefix = 'ppt/slides/slide';
+  MaxParts = 200;
+  MaxExpanded = 96 * 1024 * 1024;
+  Transitional = 'http://schemas.openxmlformats.org/';
+  Strict = 'http://purl.oclc.org/ooxml/';
+var Archive: TUnZipper; Zip: TArchiveZipReader; Item: TFullZipFileEntry;
+  Selected: TStringList; Text: TMemoryStream; Settings: TXMLReaderSettings;
+  I, Part, Count: Integer; Expanded: Int64; Name, Number: string; Digit: Char;
+  RootName, RootNamespace, TextNamespace: XMLString;
 
   procedure Append(const Value: string);
   begin
-    if Length(Value) > Limit - Text.Size then raise EConvertError.Create('DOCX text exceeds limit');
+    if Length(Value) > Limit - Text.Size then raise EConvertError.Create('Office text exceeds limit');
     if Value <> '' then Text.WriteBuffer(Value[1], Length(Value));
   end;
 
-begin
-  Result := '';
-  if (Input.Size <= 0) or (Input.Size > MaxArchive) or (Limit <= 0) then Exit;
-  Archive := TUnZipper.Create;
-  Zip := TArchiveZipReader.Create;
-  XML := nil;
-  Text := nil;
-  Settings := nil;
-  Reader := nil;
-  try
-    try
-      Zip.Input := Input;
-      Archive.OnOpenInputStream := @Zip.OpenInput;
-      Archive.OnCloseInputStream := @Zip.CloseInput;
-      Archive.OnCreateStream := @Zip.CreateEntry;
-      Archive.OnDoneStream := @Zip.FinishEntry;
-      Archive.Examine;
-      if Archive.Entries.Count > MaxEntries then Exit;
-      Selected := nil;
-      for I := 0 to Archive.Entries.Count - 1 do
-      begin
-        Item := Archive.Entries[I];
-        if Item.ArchiveFileName <> Member then Continue;
-        if (Selected <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size <= 0) or (Item.Size > Limit) then Exit;
-        Selected := Item;
-      end;
-      if Selected = nil then Exit;
+  function MatchesNamespace(const URI, Suffix: XMLString): Boolean;
+  begin
+    Result := (URI = Transitional + Suffix + '/2006/main') or (URI = Strict + Suffix + '/main');
+  end;
 
-      XML := Zip.Extract(Archive, Selected);
-      Text := TMemoryStream.Create;
-      Settings := TXMLReaderSettings.Create;
-      Settings.Namespaces := True;
-      Settings.DisallowDoctype := True;
-      Settings.ExpandEntities := True;
-      Settings.PreserveWhitespace := True;
-      Settings.CDSectionsAsText := True;
-      Settings.ConformanceLevel := clDocument;
-      Settings.MaxChars := Limit;
+  procedure AppendPart(const Entry: TFullZipFileEntry);
+  var XML: TStream; Reader: TXMLTextReader; TextDepth: Integer; TextNode: Boolean;
+  begin
+    XML := Zip.Extract(Archive, Entry);
+    Reader := nil;
+    try
       Reader := TXMLTextReader.Create(XML, '', Settings);
       TextDepth := -1;
       while Reader.Read do
       begin
-        if Reader.Depth > 128 then Exit;
-        WordNode := (Reader.NamespaceURI = WordNamespace) or (Reader.NamespaceURI = StrictWordNamespace);
+        if Reader.Depth > 128 then raise EConvertError.Create('Office XML nesting exceeds limit');
+        TextNode := MatchesNamespace(Reader.NamespaceURI, TextNamespace);
         case Reader.NodeType of
           ntElement:
             begin
-              if (Reader.Depth = 0) and (not WordNode or (Reader.LocalName <> 'document')) then Exit;
+              if (Reader.Depth = 0) and ((Reader.LocalName <> RootName) or
+                not MatchesNamespace(Reader.NamespaceURI, RootNamespace)) then
+                raise EConvertError.Create('Invalid Office XML root');
               TextDepth := -1;
-              if not WordNode then Continue;
+              if not TextNode then Continue;
               if Reader.LocalName = 't' then TextDepth := Reader.Depth
               else if (Reader.LocalName = 'tab') or (Reader.LocalName = 'br') or
                 (Reader.LocalName = 'cr') then Append(' ');
@@ -211,19 +190,90 @@ begin
           ntEndElement:
             begin
               TextDepth := -1;
-              if WordNode and (Reader.LocalName = 'p') then Append(' ');
+              if TextNode and (Reader.LocalName = 'p') then Append(' ');
             end;
         end;
+      end;
+    finally
+      Reader.Free;
+      XML.Free;
+    end;
+  end;
+
+begin
+  Result := '';
+  if (Input.Size <= 0) or (Input.Size > MaxArchive) or (Limit <= 0) then Exit;
+  if Presentation then
+  begin
+    RootName := 'sld';
+    RootNamespace := 'presentationml';
+    TextNamespace := 'drawingml';
+  end
+  else
+  begin
+    RootName := 'document';
+    RootNamespace := 'wordprocessingml';
+    TextNamespace := RootNamespace;
+  end;
+  Archive := TUnZipper.Create;
+  Zip := TArchiveZipReader.Create;
+  Selected := TStringList.Create;
+  Text := TMemoryStream.Create;
+  Settings := TXMLReaderSettings.Create;
+  try
+    try
+      Zip.Input := Input;
+      Archive.OnOpenInputStream := @Zip.OpenInput;
+      Archive.OnCloseInputStream := @Zip.CloseInput;
+      Archive.OnCreateStream := @Zip.CreateEntry;
+      Archive.OnDoneStream := @Zip.FinishEntry;
+      Archive.Examine;
+      if Archive.Entries.Count > MaxEntries then Exit;
+      Selected.Sorted := True;
+      Selected.Duplicates := dupError;
+      for I := 0 to Archive.Entries.Count - 1 do
+      begin
+        Item := Archive.Entries[I];
+        Name := Item.ArchiveFileName;
+        Part := 0;
+        if Presentation then
+        begin
+          if not AnsiStartsStr(SlidePrefix, Name) or not AnsiEndsStr('.xml', Name) then Continue;
+          Number := Copy(Name, Length(SlidePrefix) + 1, Length(Name) - Length(SlidePrefix) - 4);
+          for Digit in Number do
+            if not (Digit in ['0'..'9']) then begin Number := ''; Break; end;
+          if not TryStrToInt(Number, Part) or (Part <= 0) then Continue;
+        end
+        else if Name <> WordMember then Continue;
+        if Item.IsLink or Item.IsDirectory or (Item.Size <= 0) or (Item.Size > Limit) then Exit;
+        Selected.AddObject(Format('%.10d', [Part]), Item);
+      end;
+      Settings.Namespaces := True;
+      Settings.DisallowDoctype := True;
+      Settings.ExpandEntities := True;
+      Settings.PreserveWhitespace := True;
+      Settings.CDSectionsAsText := True;
+      Settings.ConformanceLevel := clDocument;
+      Settings.MaxChars := Limit;
+      Expanded := 0;
+      Count := Selected.Count;
+      if Count > MaxParts then Count := MaxParts;
+      for I := 0 to Count - 1 do
+      begin
+        Item := TFullZipFileEntry(Selected.Objects[I]);
+        Inc(Expanded, Item.Size);
+        if Expanded > MaxExpanded then Exit;
+        AppendPart(Item);
+        if I < Count - 1 then Append(' ');
       end;
       if Text.Size > 0 then SetString(Result, PChar(Text.Memory), Text.Size);
     except
       on E: Exception do Result := ''; // Keep the original file available even when it cannot be indexed.
     end;
   finally
-    Reader.Free;
     Settings.Free;
     Text.Free;
-    XML.Free;
+    Selected.Free;
     Archive.Free;
     Zip.Free;
   end;

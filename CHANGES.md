@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Index uploaded PPTX slide text for board search in slide-number order.
+  Keep speaker notes out of the index and preserve the original download.
 - Index the main body of uploaded DOCX attachments for board search.
   Text split across Word runs stays searchable. Invalid or oversized
   document XML leaves the original attachment available for download.

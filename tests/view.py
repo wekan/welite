@@ -1346,12 +1346,15 @@ def http_checks(server, tmp, backend):
             wide_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
             assert [match['id'] for match in search_cards('🦊 quartz')[1]] == [card_id]
             assert request('POST', '%s/attachments/%s/delete' % (card_path, wide_id.decode()), {}, cookie=owner)[0] == 200
-        def docx(xml):
+        def office_package(parts):
             package = io.BytesIO()
             with zipfile.ZipFile(package, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
-                archive.writestr('word/document.xml', xml)
-                archive.writestr('word/header1.xml', '<text>unindexed header</text>')
+                for path, xml in parts.items():
+                    archive.writestr(path, xml)
             return package.getvalue()
+
+        def docx(xml):
+            return office_package({'word/document.xml': xml, 'word/header1.xml': '<text>unindexed header</text>'})
 
         word_ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
         document = (f'<n:document xmlns:n="{word_ns}"><n:body><n:p>'
@@ -1378,6 +1381,29 @@ def http_checks(server, tmp, backend):
             assert request('GET', '/cdn/storage/attachments/' + doc_id.decode(), cookie=owner)[2] == archive
             assert request('POST', '%s/attachments/%s/delete' % (card_path, doc_id.decode()), {}, cookie=owner)[0] == 200
             assert search_cards(query) == (200, [])
+        def slide(text):
+            return ('<s:sld xmlns:s="http://schemas.openxmlformats.org/presentationml/2006/main" '
+                    'xmlns:d="http://schemas.openxmlformats.org/drawingml/2006/main">'
+                    '<s:cSld><s:spTree><s:sp><s:txBody><d:p><d:r>'
+                    f'<d:t>{text}</d:t></d:r></d:p></s:txBody></s:sp></s:spTree></s:cSld></s:sld>')
+
+        slides = office_package({
+            'ppt/slides/slide10.xml': slide('tenth'),
+            'ppt/slides/slide2.xml': slide('second'),
+            'ppt/slides/slide1.xml': slide('first &amp; figures'),
+            'ppt/notesSlides/notesSlide1.xml': slide('unindexed notes'),
+        })
+        pptx_type = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+        for mime in (pptx_type, 'application/octet-stream'):
+            status, _, page, _ = upload('presentation.pptx', mime, slides, owner)
+            assert status == 200
+            slide_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            term = 'first & figures second tenth'
+            assert [match['id'] for match in search_cards(term)[1]] == [card_id]
+            assert search_cards('unindexed notes') == (200, [])
+            assert request('GET', '/cdn/storage/attachments/' + slide_id.decode(), cookie=owner)[2] == slides
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, slide_id.decode()), {}, cookie=owner)[0] == 200
+            assert search_cards(term) == (200, [])
         status, _, page, _ = upload('page.html', 'text/html', b'<script>alert(1)</script>', owner)
         html_att = [a for a in re.findall(rb'data-attachment="([^"]+)"', page) if a.decode() != att][0].decode()
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s' % html_att, cookie=owner)
