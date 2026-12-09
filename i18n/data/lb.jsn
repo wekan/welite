@@ -2389,5 +2389,6 @@
   "card-kind-task": "Aufgab",
   "cardKindPopup-title": "Kaartenaart",
   "card-kind-none": "Normal Kaart",
-  "sum-of-number-fields": "Zomm vun de numerëschen ugepassten Felder, déi uewe op der Lëscht ugewise ginn"
+  "sum-of-number-fields": "Zomm vun de numerëschen ugepassten Felder, déi uewe op der Lëscht ugewise ginn",
+  "date-range-of-fields": "Datumsberäich vun de Datumfelder déi markéiert sinn fir uewe bei der Lëscht ugewisen ze ginn"
 }

@@ -2389,5 +2389,6 @@
   "card-kind-task": "Detyrë",
   "cardKindPopup-title": "Lloji i kartës",
   "card-kind-none": "Kartë e zakonshme",
-  "sum-of-number-fields": "Shuma e fushave numerike të personalizuara të shfaqura në krye të listës"
+  "sum-of-number-fields": "Shuma e fushave numerike të personalizuara të shfaqura në krye të listës",
+  "date-range-of-fields": "Diapazoni i datave i fushave të personalizuara të tipit datë të shënuara për t’u shfaqur në krye të listës"
 }

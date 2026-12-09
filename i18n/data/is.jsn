@@ -2389,5 +2389,6 @@
   "card-kind-task": "Verk",
   "cardKindPopup-title": "Tegund spjalds",
   "card-kind-none": "Venjulegt spjald",
-  "sum-of-number-fields": "Summa talnasérsviða sem birt eru efst á listanum"
+  "sum-of-number-fields": "Summa talnasérsviða sem birt eru efst á listanum",
+  "date-range-of-fields": "Dagsetningarbil sérsniðinna dagsetningarreita sem eru merktir til að birtast efst á listanum"
 }

@@ -2389,5 +2389,6 @@
   "card-kind-task": "Lëur",
   "cardKindPopup-title": "Sort de ciarta",
   "card-kind-none": "Ciarta normala",
-  "sum-of-number-fields": "Suma di i ciamps numerics personalisá mustrá insom la lista"
+  "sum-of-number-fields": "Suma di i ciamps numerics personalisá mustrá insom la lista",
+  "date-range-of-fields": "Spazi de dates di ciamps persunalisei de data marcà per mustré dessura tla lista"
 }

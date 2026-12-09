@@ -2389,5 +2389,6 @@
   "card-kind-task": "Nhiệm vụ",
   "cardKindPopup-title": "Loại thẻ",
   "card-kind-none": "Thẻ thông thường",
-  "sum-of-number-fields": "Tổng các trường tùy chỉnh dạng số được hiển thị ở đầu danh sách"
+  "sum-of-number-fields": "Tổng các trường tùy chỉnh dạng số được hiển thị ở đầu danh sách",
+  "date-range-of-fields": "Phạm vi ngày của các trường tùy chỉnh kiểu ngày được đánh dấu hiển thị ở đầu danh sách"
 }

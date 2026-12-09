@@ -2389,5 +2389,6 @@
   "card-kind-task": "Atividade",
   "cardKindPopup-title": "Tipu de carta",
   "card-kind-none": "Carta normale",
-  "sum-of-number-fields": "Sa summa de is campos numéricos personalizados ammostraos in punta a sa lista"
+  "sum-of-number-fields": "Sa summa de is campos numéricos personalizados ammostraos in punta a sa lista",
+  "date-range-of-fields": "Intervallu de datas de is campos personalizados de data marcados pro ammustrare in artu de sa lista"
 }

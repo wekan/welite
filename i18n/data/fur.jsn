@@ -2389,5 +2389,6 @@
   "card-kind-task": "Ativitât",
   "cardKindPopup-title": "Gjenar di cjarte",
   "card-kind-none": "Cjarte ordenarie",
-  "sum-of-number-fields": "Sume dai cjamps numerics personalizâts mostrâts in cime ae liste"
+  "sum-of-number-fields": "Sume dai cjamps numerics personalizâts mostrâts in cime ae liste",
+  "date-range-of-fields": "Interval di date dai cjamps personalizâts date segnâts par mostrâ insomp de liste"
 }

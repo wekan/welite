@@ -2389,5 +2389,6 @@
   "card-kind-task": "Zadatak",
   "cardKindPopup-title": "Vrsta kartice",
   "card-kind-none": "Obična kartica",
-  "sum-of-number-fields": "Zbir numeričkih prilagođenih polja prikazanih na vrhu liste"
+  "sum-of-number-fields": "Zbir numeričkih prilagođenih polja prikazanih na vrhu liste",
+  "date-range-of-fields": "Raspon datuma prilagođenih polja tipa datum označenih za prikaz na vrhu liste"
 }

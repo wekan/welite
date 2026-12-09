@@ -2389,5 +2389,6 @@
   "card-kind-task": "Hana",
   "cardKindPopup-title": "Ke ʻano kāleka",
   "card-kind-none": "Kāleka maʻamau",
-  "sum-of-number-fields": "Ka huina o nā kahua helu i hoʻoponopono ʻia i hōʻike ʻia ma luna o ka papa inoa"
+  "sum-of-number-fields": "Ka huina o nā kahua helu i hoʻoponopono ʻia i hōʻike ʻia ma luna o ka papa inoa",
+  "date-range-of-fields": "Ka manawa lā o nā kahua lā kūikawā i hōʻailona ʻia e hōʻike ma luna o ka papa inoa"
 }

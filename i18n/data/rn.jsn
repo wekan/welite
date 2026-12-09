@@ -2389,5 +2389,6 @@
   "card-kind-task": "Igikorwa",
   "cardKindPopup-title": "Ubwoko bw'ikarata",
   "card-kind-none": "Ikarata isanzwe",
-  "sum-of-number-fields": "Igiteranyo c'ibipimo vy'imibare zihariye zerekanwa hejuru y'urutonde"
+  "sum-of-number-fields": "Igiteranyo c'ibipimo vy'imibare zihariye zerekanwa hejuru y'urutonde",
+  "date-range-of-fields": "Igihe c'imirwi y'itariki yagenywe kugira ngo yerekanwe hejuru y'urutonde"
 }

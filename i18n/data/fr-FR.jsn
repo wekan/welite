@@ -2389,5 +2389,6 @@
   "card-kind-task": "Tâche",
   "cardKindPopup-title": "Type de carte",
   "card-kind-none": "Carte ordinaire",
-  "sum-of-number-fields": "Somme des champs personnalisés numériques affichés en haut de la liste"
+  "sum-of-number-fields": "Somme des champs personnalisés numériques affichés en haut de la liste",
+  "date-range-of-fields": "Plage de dates des champs personnalisés de type date marqués pour s’afficher en haut de la liste"
 }

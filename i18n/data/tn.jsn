@@ -2389,5 +2389,6 @@
   "card-kind-task": "Tiro",
   "cardKindPopup-title": "Mofuta wa karata",
   "card-kind-none": "Karata e e tlwaelegileng",
-  "sum-of-number-fields": "Kakaretso ya masimo a dipalo tse di rulagantsweng tse di bontshiwang mo godimo ga lenaane"
+  "sum-of-number-fields": "Kakaretso ya masimo a dipalo tse di rulagantsweng tse di bontshiwang mo godimo ga lenaane",
+  "date-range-of-fields": "Bogolo jwa letlha jwa dintlha tse di beetsweng go bonala mo godimo ga lenaane"
 }

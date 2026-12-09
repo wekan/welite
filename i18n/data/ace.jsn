@@ -2389,5 +2389,6 @@
   "card-kind-task": "Tugas",
   "cardKindPopup-title": "Jeunèh kad",
   "card-kind-none": "Kad biasa",
-  "sum-of-number-fields": "Jumlah field khusus angka nyang geutanda keu geupeuleumah di ateuh dapeuta"
+  "sum-of-number-fields": "Jumlah field khusus angka nyang geutanda keu geupeuleumah di ateuh dapeuta",
+  "date-range-of-fields": "Rentang tanggai field khusus tanggai nyang geutanda keu geupeuleumah di ateuh dapeuta"
 }

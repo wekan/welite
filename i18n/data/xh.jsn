@@ -2389,5 +2389,6 @@
   "card-kind-task": "Umsebenzi",
   "cardKindPopup-title": "Uhlobo lwekhadi",
   "card-kind-none": "Ikhadi eliqhelekileyo",
-  "sum-of-number-fields": "Isamba samabala amanani azenzelweyo aboniswa phezulu koluhlu"
+  "sum-of-number-fields": "Isamba samabala amanani azenzelweyo aboniswa phezulu koluhlu",
+  "date-range-of-fields": "Uluhlu lomhla lwamacandelo aziqhelanisayo ohlobo lomhla aphawulelwe ukuboniswa phezulu koluhlu"
 }

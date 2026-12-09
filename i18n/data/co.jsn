@@ -2389,5 +2389,6 @@
   "card-kind-task": "Compitu",
   "cardKindPopup-title": "Tipu di carta",
   "card-kind-none": "Carta urdinaria",
-  "sum-of-number-fields": "Summa di i campi numerichi persunalizati fatti vede in cima à a lista"
+  "sum-of-number-fields": "Summa di i campi numerichi persunalizati fatti vede in cima à a lista",
+  "date-range-of-fields": "Periodu di i campi persunalizati di data marcati per esse mostrati in cima à a lista"
 }

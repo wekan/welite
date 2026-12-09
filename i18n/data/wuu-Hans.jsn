@@ -2389,5 +2389,6 @@
   "card-kind-task": "任务",
   "cardKindPopup-title": "卡片类型",
   "card-kind-none": "普通卡片",
-  "sum-of-number-fields": "标记成勒列表顶浪显示个数字自定义字段个总和"
+  "sum-of-number-fields": "标记成勒列表顶浪显示个数字自定义字段个总和",
+  "date-range-of-fields": "标记成勒列表顶浪显示个日期自定义字段个日期范围"
 }

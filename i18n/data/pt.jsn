@@ -2389,5 +2389,6 @@
   "card-kind-task": "Tarefa",
   "cardKindPopup-title": "Tipo de cartão",
   "card-kind-none": "Cartão comum",
-  "sum-of-number-fields": "Soma dos campos numéricos personalizados exibidos no topo da lista"
+  "sum-of-number-fields": "Soma dos campos numéricos personalizados exibidos no topo da lista",
+  "date-range-of-fields": "Intervalo de datas dos campos personalizados do tipo data marcados para serem mostrados no topo da lista"
 }

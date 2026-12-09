@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Include date custom fields in list-header ranges from the card picker.
+  The badge shows the earliest and latest eligible dates and counts the
+  open cards with a valid date in the tooltip.
 - Show the smallest and largest numeric values and the number of open
   cards with a value in the list-total tooltip.
 - Include numeric custom fields in list-header totals from the card

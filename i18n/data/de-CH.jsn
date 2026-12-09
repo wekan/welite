@@ -2389,5 +2389,6 @@
   "card-kind-task": "Aufgabe",
   "cardKindPopup-title": "Kartenart",
   "card-kind-none": "Gewöhnliche Karte",
-  "sum-of-number-fields": "Summe der numerischen benutzerdefinierten Felder, die oben in der Liste angezeigt werden"
+  "sum-of-number-fields": "Summe der numerischen benutzerdefinierten Felder, die oben in der Liste angezeigt werden",
+  "date-range-of-fields": "Datumsbereich der Datum-Benutzerdefinierten Felder, die oben in der Liste angezeigt werden sollen"
 }

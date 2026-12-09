@@ -2389,5 +2389,6 @@
   "card-kind-task": "ተግባር",
   "cardKindPopup-title": "የካርድ አይነት",
   "card-kind-none": "መደበኛ ካርድ",
-  "sum-of-number-fields": "የዝርዝሩ ከላይ የሚታዩ የቁጥር ብጁ መስኮች ድምር"
+  "sum-of-number-fields": "የዝርዝሩ ከላይ የሚታዩ የቁጥር ብጁ መስኮች ድምር",
+  "date-range-of-fields": "ከዝርዝሩ ላይ ለማሳየት የተመረጡ የቀን ብጁ መስኮች የቀን ክልል"
 }

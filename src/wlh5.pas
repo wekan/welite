@@ -2086,6 +2086,7 @@ begin
         FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
         FieldFlag('showLabelOnMiniCard', 'showLabel-field-on-card', 'Show field label on minicard', R[i][6]) +
         IfThen(R[i][12] = 'number', FieldFlag('showSumAtTopOfList', 'showSum-field-on-list', 'Show sum of fields at top of list', R[i][13]), '') +
+        IfThen(R[i][12] = 'date', FieldFlag('showSumAtTopOfList', 'date-range-of-fields', 'Date range at top of list', R[i][13]), '') +
         '<fieldset><legend>' + E(Words.Text('custom-field-card-kinds', 'Only on these card kinds (none ticked: every card):')) +
         '</legend><label><input type="checkbox" data-card-kind="story"' + IfThen(R[i][9] = '1', ' checked', '') +
         '> ' + E(Words.Text('card-kind-story', 'Story')) +
@@ -6197,10 +6198,11 @@ end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
-type TNumericListSummary = record
+type TListFieldSummary = record
   ListId, LaneId: string;
   Sum, Lowest, Highest: Double;
-  WithValue, CardCount: Integer;
+  FirstDate, LastDate: TDateTime;
+  WithValue, WithDate, CardCount: Integer;
 end;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
@@ -6208,11 +6210,11 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
-  Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, NumericFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
+  Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
-  NumericTotals: array of TNumericListSummary;
+  ListFieldSummaries: array of TListFieldSummary;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
   var Row: TWLRow; Caption: string;
   begin
@@ -6227,36 +6229,57 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
           '" title="' + HtmlAttr(Caption) + '">' + E(Row[2] + '/' + Row[3]) + '</span>';
       end;
   end;
-  procedure LoadNumericTotals;
-  var Rows: TWLRows; Row: TWLRow; Index: Integer; PreviousCard, PreviousValuedCard: string;
-    Number: Double; Fmt: TFormatSettings;
+  procedure LoadListFieldSummaries;
+  var Rows: TWLRows; Row: TWLRow; Index: Integer; PreviousCard, PreviousValuedCard, PreviousDatedCard: string;
+    Number: Double; Fmt: TFormatSettings; Stamp: TDateTime; Millis: Int64;
   begin
-    Rows := Db.Query('SELECT c.listId,c.swimlaneId,c.id,COALESCE(v.value,'''')' +
+    Rows := Db.Query('SELECT c.listId,c.swimlaneId,c.id,COALESCE(v.value,''''),COALESCE(d.type,'''')' +
       ' FROM cards c LEFT JOIN card_custom_field_values v ON v.cardId=c.id AND v.customFieldId IN (SELECT f.id' +
-      NumericFieldScope + ') AND ' + FieldCardKindExpression('v.customFieldId', 'c.id') +
-      ' WHERE c.boardId=' + QuotedStr(BoardId) + ' AND c.deletedAt IS NULL AND c.archived=0' + AssignedCond +
+      SummaryFieldScope + ') AND ' + FieldCardKindExpression('v.customFieldId', 'c.id') +
+      ' LEFT JOIN custom_fields d ON d.id=v.customFieldId WHERE c.boardId=' + QuotedStr(BoardId) + ' AND c.deletedAt IS NULL AND c.archived=0' + AssignedCond +
       ' ORDER BY c.listId,c.swimlaneId,c.id,v.customFieldId;');
     Index := -1;
     Fmt := DefaultFormatSettings; Fmt.DecimalSeparator := '.'; Fmt.ThousandSeparator := #0;
     for Row in Rows do
     begin
-      if (Index < 0) or (NumericTotals[Index].ListId <> Row[0]) or (NumericTotals[Index].LaneId <> Row[1]) then
+      if (Index < 0) or (ListFieldSummaries[Index].ListId <> Row[0]) or (ListFieldSummaries[Index].LaneId <> Row[1]) then
       begin
         Inc(Index);
-        SetLength(NumericTotals, Index + 1);
-        NumericTotals[Index].ListId := Row[0];
-        NumericTotals[Index].LaneId := Row[1];
+        SetLength(ListFieldSummaries, Index + 1);
+        ListFieldSummaries[Index].ListId := Row[0];
+        ListFieldSummaries[Index].LaneId := Row[1];
         PreviousCard := '';
         PreviousValuedCard := '';
+        PreviousDatedCard := '';
       end;
       if PreviousCard <> Row[2] then
       begin
-        Inc(NumericTotals[Index].CardCount);
+        Inc(ListFieldSummaries[Index].CardCount);
         PreviousCard := Row[2];
+      end;
+      if Row[4] = 'date' then
+      begin
+        if (Length(Row[3]) < 10) or (Row[3][5] <> '-') or (Row[3][8] <> '-') or
+          not TryISO8601ToDate(Row[3], Stamp, True) then
+        begin
+          if not TryStrToInt64(Row[3], Millis) or (Millis < -62135596800000) or (Millis > 253402300799999) then Continue;
+          Stamp := UnixToDateTime(Millis div 1000, True) + (Millis mod 1000) / MSecsPerDay;
+        end;
+        with ListFieldSummaries[Index] do
+        begin
+          if (WithDate = 0) or (Stamp < FirstDate) then FirstDate := Stamp;
+          if (WithDate = 0) or (Stamp > LastDate) then LastDate := Stamp;
+          if PreviousDatedCard <> Row[2] then
+          begin
+            Inc(WithDate);
+            PreviousDatedCard := Row[2];
+          end;
+        end;
+        Continue;
       end;
       if not TryStrToFloat(StringReplace(Trim(Row[3]), ',', '.', []), Number, Fmt) or
         IsNan(Number) or IsInfinite(Number) then Continue;
-      with NumericTotals[Index] do
+      with ListFieldSummaries[Index] do
       begin
         Sum := Sum + Number;
         if WithValue = 0 then
@@ -6279,14 +6302,14 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   end;
 
   function NumericTotalBadge(const ListId, LaneId: string): string;
-  var Row: TNumericListSummary; Total, Tooltip, Stats: string; Fmt: TFormatSettings;
+  var Row: TListFieldSummary; Total, Tooltip, Stats: string; Fmt: TFormatSettings;
   begin
     Result := '';
     if not ShowNumericTotals then Exit;
     Total := '0'; Stats := '';
     Tooltip := Words.Text('sum-of-number-fields', 'Sum of numeric fields');
     Fmt := DefaultFormatSettings; Fmt.DecimalSeparator := '.'; Fmt.ThousandSeparator := #0;
-    for Row in NumericTotals do
+    for Row in ListFieldSummaries do
       if (Row.ListId = ListId) and (Row.LaneId = LaneId) then
       begin
         if IsNan(Row.Sum) or IsInfinite(Row.Sum) then Exit;
@@ -6298,6 +6321,27 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
       end;
     Result := '<span class="list-sum-badge" title="' + HtmlAttr(Tooltip) + Stats +
       '">&#8721; ' + E(Total) + '</span>';
+  end;
+  function DateRangeBadge(const ListId, LaneId: string): string;
+  var Row: TListFieldSummary;
+
+    function DateLabel(Stamp: TDateTime): string;
+    var Iso: string;
+    begin
+      Iso := DateToISO8601(Stamp, True);
+      Result := '<time datetime="' + HtmlAttr(Iso) + '">' + E(FormatShownDate(Copy(Iso, 1, 10), ViewDateFormat)) + '</time>';
+    end;
+
+  begin
+    Result := '';
+    for Row in ListFieldSummaries do
+      if (Row.ListId = ListId) and (Row.LaneId = LaneId) and (Row.WithDate > 0) then
+      begin
+        Result := '<span class="list-sum-badge" title="' + HtmlAttr(Words.Text('date-range-of-fields', 'Date range')) +
+          ' (' + IntToStr(Row.WithDate) + '/' + IntToStr(Row.CardCount) + ')">' + DateLabel(Row.FirstDate);
+        if Row.FirstDate <> Row.LastDate then Result := Result + ' &#8211; ' + DateLabel(Row.LastDate);
+        Exit(Result + '</span>');
+      end;
   end;
   function ViewLink(const View: string): string;
   const Keys: array[0..6] of string = ('text', 'labels', 'xlabels', 'labelMode', 'advanced', 'last', 'sort');
@@ -6413,11 +6457,14 @@ begin
   ShowNumericTotals := False;
   if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   begin
-    NumericFieldScope := ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId=' +
-      QuotedStr(BoardId) + ' AND f.type=''number'' AND f.showSumAtTopOfList=1';
-    if not BoardOwnAdmin(Db, S.UserId, BoardId) then NumericFieldScope := NumericFieldScope + ' AND f.adminOnly=0';
-    ShowNumericTotals := Length(Db.Query('SELECT 1' + NumericFieldScope + ' LIMIT 1;')) > 0;
-    if ShowNumericTotals then LoadNumericTotals;
+    SummaryFieldScope := ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId=' +
+      QuotedStr(BoardId) + ' AND f.showSumAtTopOfList=1';
+    if not BoardOwnAdmin(Db, S.UserId, BoardId) then SummaryFieldScope := SummaryFieldScope + ' AND f.adminOnly=0';
+    R := Db.Query('SELECT DISTINCT f.type' + SummaryFieldScope + ' AND f.type IN (''number'',''date'');');
+    for j := 0 to High(R) do
+      if R[j][0] = 'number' then ShowNumericTotals := True;
+    SummaryFieldScope := SummaryFieldScope + ' AND f.type IN (''number'',''date'')';
+    if Length(R) > 0 then LoadListFieldSummaries;
   end;
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
@@ -6540,7 +6587,7 @@ begin
     begin
       if BoardMobile and LaneHasCurrent and (Lists[j][0] <> CurrentList) then Continue;
       WipBadges := WipGroupBadges(Lists[j][0], WipExceeded);
-      NumericBadge := NumericTotalBadge(Lists[j][0], Lanes[i][0]);
+      NumericBadge := NumericTotalBadge(Lists[j][0], Lanes[i][0]) + DateRangeBadge(Lists[j][0], Lanes[i][0]);
       if BoardMobile and not LaneHasCurrent then
       begin
         Canvas := Canvas + '<a class="mini-list js-select-list js-list mobile-view" id="js-list-' + HtmlAttr(Lists[j][0]) +

@@ -2389,5 +2389,6 @@
   "card-kind-task": "Huzmeti",
   "cardKindPopup-title": "Soi di cartã",
   "card-kind-none": "Cartã di tuti dzãlili",
-  "sum-of-number-fields": "Suma a cãmpurlor personalizati di numir sãmnati ta s-aspunã nsus tu listã"
+  "sum-of-number-fields": "Suma a cãmpurlor personalizati di numir sãmnati ta s-aspunã nsus tu listã",
+  "date-range-of-fields": "Intervalu di dati a câmpurilor personalizati marcati ta s'aspunã pi capu a listãljei"
 }

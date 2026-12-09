@@ -2389,5 +2389,6 @@
   "card-kind-task": "Incumbensa",
   "cardKindPopup-title": "Gener da carta",
   "card-kind-none": "Carta ordinaria",
-  "sum-of-number-fields": "Summa dals champs numerics persunalisads mussads sura la glista"
+  "sum-of-number-fields": "Summa dals champs numerics persunalisads mussads sura la glista",
+  "date-range-of-fields": "Period da datums dals champs persunalisads da data marcads per mussar amunt en la glista"
 }

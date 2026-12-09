@@ -2389,5 +2389,6 @@
   "card-kind-task": "Mesele",
   "cardKindPopup-title": "Kart görnüşi",
   "card-kind-none": "Adaty kart",
-  "sum-of-number-fields": "Sanawyň ýokarsynda görkezilýän san görnüşli sazlanan meýdançalaryň jemi"
+  "sum-of-number-fields": "Sanawyň ýokarsynda görkezilýän san görnüşli sazlanan meýdançalaryň jemi",
+  "date-range-of-fields": "Sanawyň başynda görkezilmek üçin bellenen sene sazlanylýan meýdanlarynyň sene aralygy"
 }

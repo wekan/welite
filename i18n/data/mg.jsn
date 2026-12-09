@@ -2389,5 +2389,6 @@
   "card-kind-task": "Asa",
   "cardKindPopup-title": "Karazana karatra",
   "card-kind-none": "Karatra tsotra",
-  "sum-of-number-fields": "Fitambaran’ny sanda ao amin’ny saha manokana isa voamarika haseho eo ambonin’ny lisitra"
+  "sum-of-number-fields": "Fitambaran’ny sanda ao amin’ny saha manokana isa voamarika haseho eo ambonin’ny lisitra",
+  "date-range-of-fields": "Fe-potoana amin'ny saha manokana momba ny daty voamarika mba haseho eo ambonin'ny lisitra"
 }

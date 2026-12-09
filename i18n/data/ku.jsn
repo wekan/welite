@@ -2389,5 +2389,6 @@
   "card-kind-task": "Erk",
   "cardKindPopup-title": "Cureyê kartê",
   "card-kind-none": "Karta asayî",
-  "sum-of-number-fields": "Berhevoka qadên hejmarî yên taybet ên ku li serê lîsteyê tê nîşandan"
+  "sum-of-number-fields": "Berhevoka qadên hejmarî yên taybet ên ku li serê lîsteyê tê nîşandan",
+  "date-range-of-fields": "Navbera dîrokên qadên taybet ên cureyê dîrokê yên ku ji bo li serê lîsteyê xuya bibin hatine nîşankirin"
 }

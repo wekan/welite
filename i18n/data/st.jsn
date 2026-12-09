@@ -2389,5 +2389,6 @@
   "card-kind-task": "Mosebetsi",
   "cardKindPopup-title": "Mofuta wa karete",
   "card-kind-none": "Karete e tlwaelehileng",
-  "sum-of-number-fields": "Kakaretso ya dikarolo tse ikgethang tsa dinomoro tse tshwailweng ho bontshwa hodimo ho lenane"
+  "sum-of-number-fields": "Kakaretso ya dikarolo tse ikgethang tsa dinomoro tse tshwailweng ho bontshwa hodimo ho lenane",
+  "date-range-of-fields": "Nako e pakeng tsa matsatsi a dikarolo tse ikgethang tsa letsatsi tse tshwailweng ho bontshwa hodimo ho lenane"
 }

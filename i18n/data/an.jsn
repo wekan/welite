@@ -2389,5 +2389,6 @@
   "card-kind-task": "Tarea",
   "cardKindPopup-title": "Tipo de tarcheta",
   "card-kind-none": "Tarcheta ordinaria",
-  "sum-of-number-fields": "Suma d'os campos numericos personalizatos que amuestran a la parte alta d'a lista"
+  "sum-of-number-fields": "Suma d'os campos numericos personalizatos que amuestran a la parte alta d'a lista",
+  "date-range-of-fields": "Rango de calendata d'os campos personalizaus de calendata marcaus ta amostrar en a parte alta d'a lista"
 }

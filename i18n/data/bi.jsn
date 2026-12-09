@@ -2389,5 +2389,6 @@
   "card-kind-task": "Wok",
   "cardKindPopup-title": "Kaen kad",
   "card-kind-none": "Kad nomo",
-  "sum-of-number-fields": "Sam blong ol namba kastom fil we oli soem antap long lis"
+  "sum-of-number-fields": "Sam blong ol namba kastom fil we oli soem antap long lis",
+  "date-range-of-fields": "Taem bitwin ol deit long ol spesel fil we oli makem blong soemaot long antap blong lis"
 }

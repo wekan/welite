@@ -2389,5 +2389,6 @@
   "card-kind-task": "Qu'",
   "cardKindPopup-title": "'echletHom Segh",
   "card-kind-none": "'echletHom motlh",
-  "sum-of-number-fields": "mI' pInpu' beq nuvbogh telHa'lu'meH tetlhutlh porghmey'e' choHmoHlu'bogh"
+  "sum-of-number-fields": "mI' pInpu' beq nuvbogh telHa'lu'meH tetlhutlh porghmey'e' choHmoHlu'bogh",
+  "date-range-of-fields": "poH cha'moHlu'pu'bogh De' machmey tetlh Dung"
 }

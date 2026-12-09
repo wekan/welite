@@ -2389,5 +2389,6 @@
   "card-kind-task": "Úloha",
   "cardKindPopup-title": "Druh karty",
   "card-kind-none": "Bežná karta",
-  "sum-of-number-fields": "Súčet číselných vlastných polí zobrazených navrchu zoznamu"
+  "sum-of-number-fields": "Súčet číselných vlastných polí zobrazených navrchu zoznamu",
+  "date-range-of-fields": "Rozsah dátumov vlastných polí typu dátum označených na zobrazenie v hornej časti zoznamu"
 }

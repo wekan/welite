@@ -2389,5 +2389,6 @@
   "card-kind-task": "Trevell",
   "cardKindPopup-title": "Seurt kartenn",
   "card-kind-none": "Kartenn boutin",
-  "sum-of-number-fields": "Sammad ar maeziennaet niverel personelaet diskouezet e krec'h al listenn"
+  "sum-of-number-fields": "Sammad ar maeziennaet niverel personelaet diskouezet e krec'h al listenn",
+  "date-range-of-fields": "Lijorenn deiziadoù ar maeziennoù personelaet doare-deiziad merket evit bezañ diskouezet e penn al listenn"
 }

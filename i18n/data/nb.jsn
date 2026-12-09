@@ -2389,5 +2389,6 @@
   "card-kind-task": "Oppgave",
   "cardKindPopup-title": "Korttype",
   "card-kind-none": "Vanlig kort",
-  "sum-of-number-fields": "Summen av numeriske egendefinerte felt vist øverst på listen"
+  "sum-of-number-fields": "Summen av numeriske egendefinerte felt vist øverst på listen",
+  "date-range-of-fields": "Datointervall for egendefinerte datofelter merket for visning øverst i listen"
 }

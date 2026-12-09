@@ -2389,5 +2389,6 @@
   "card-kind-task": "Basa",
   "cardKindPopup-title": "Rudzi rwekadhi",
   "card-kind-none": "Kadhi rakajairika",
-  "sum-of-number-fields": "Wongororo yemipata yenhamba yakagadzirwa inoratidzwa pamusoro perondedzero"
+  "sum-of-number-fields": "Wongororo yemipata yenhamba yakagadzirwa inoratidzwa pamusoro perondedzero",
+  "date-range-of-fields": "Nguva yemazuva yeminda yakagadziridzwa yezuva yakanangwa kuti iratidzwe pamusoro pelisiti"
 }

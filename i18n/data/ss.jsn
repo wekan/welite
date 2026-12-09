@@ -2389,5 +2389,6 @@
   "card-kind-task": "Umsebenti",
   "cardKindPopup-title": "Luhlobo lwelikhadi",
   "card-kind-none": "Likhadi lelivamile",
-  "sum-of-number-fields": "Inhlanganisela yemasimu enombolo lahleliwe leyakhonjiswa etulu kwelusu"
+  "sum-of-number-fields": "Inhlanganisela yemasimu enombolo lahleliwe leyakhonjiswa etulu kwelusu",
+  "date-range-of-fields": "Ibanga lelusuku lemasimu lolukhetsiwe lolusuku lolumakiwe kutsi liboniswe etulu kuluhla"
 }

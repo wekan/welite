@@ -1460,11 +1460,33 @@ def http_checks(server, tmp, backend):
         assert request('POST', reference_value, {'value': '6.25'}, cookie=owner)[0] == 200
         assert method('/customFields/update', [{'_id': reference_id}, {'$set': {'adminOnly': True}}])[0] == 200
         assert b'list-sum-badge' not in request('GET', route, cookie=silent)[2]
+        assert request('POST', '/b/%s/custom-fields' % board_id,
+                       {'name': 'Story target date', 'type': 'date', 'card': card_id}, cookie=owner)[0] == 200
+        definitions = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        date_delete, date_id = (part.decode() for part in re.search(
+            rb'action="([^"]+/custom-fields/([^/"]+)/delete)"><p>Story target date', definitions).groups())
+        assert method('/customFields/update', [{'_id': date_id},
+                      {'$set': {'cardKinds': ['story'], 'showSumAtTopOfList': True}}])[0] == 200
+        assert request('POST', kind_path, {'kind': 'story'}, cookie=owner)[0] == 200
+        date_path = card_path + '/custom-fields/' + date_id
+        assert request('POST', date_path, {'at': '2099-01-03T12:00:00Z'}, cookie=owner)[0] == 200
+        date_page = request('GET', route, cookie=owner)[2]
+        date_badge = re.search(rb'<span class="list-sum-badge" title="Date range[^<]*</?[^>]*>[^<]*</time></span>', date_page)
+        assert date_badge and b'(1/1)' in date_badge[0] and b'>2099-01-03</time>' in date_badge[0]
+        for db_path in data.glob('**/files/db/wekan.db'):
+            with sqlite3.connect(db_path) as con:
+                if con.execute("SELECT 1 FROM sqlite_master WHERE name='card_custom_field_values'").fetchone():
+                    con.execute('UPDATE card_custom_field_values SET value=? WHERE cardId=? AND customFieldId=?',
+                                ('not a date', card_id, date_id))
+        assert b'list-sum-badge" title="Date range' not in request('GET', route, cookie=owner)[2]
+        assert request('POST', date_path, {'at': '2099-01-03T12:00:00Z'}, cookie=owner)[0] == 200
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', request('GET', route, cookie=owner)[2])
         assert request('POST', kind_path, {'kind': 'task'}, cookie=owner)[0] == 200
         task_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'<option value="task" selected>' in task_page and b'>123.45<' not in task_page
         assert b'&#8721; 0' in task_page and b'&#8721; 6.25' not in task_page
+        assert b'list-sum-badge" title="Date range' not in task_page
+        assert request('POST', date_delete, {}, cookie=owner)[0] == 200
         assert request('POST', kind_path, {'kind': ''}, cookie=owner)[0] == 200
         assert request('POST', reference_delete, {}, cookie=owner)[0] == 200
         assert field_access(cardKinds=[]) == 200

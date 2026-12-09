@@ -2389,5 +2389,6 @@
   "card-kind-task": "Görev",
   "cardKindPopup-title": "Kart türü",
   "card-kind-none": "Sıradan kart",
-  "sum-of-number-fields": "Listenin üst kısmında gösterilen sayısal özel alanların toplamı"
+  "sum-of-number-fields": "Listenin üst kısmında gösterilen sayısal özel alanların toplamı",
+  "date-range-of-fields": "Listenin üstünde gösterilmek üzere işaretlenmiş tarih türündeki özel alanların tarih aralığı"
 }

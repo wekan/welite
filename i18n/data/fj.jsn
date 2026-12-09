@@ -2389,5 +2389,6 @@
   "card-kind-task": "Cakacaka",
   "cardKindPopup-title": "Mataqali kadi",
   "card-kind-none": "Kadi vakatabakidua",
-  "sum-of-number-fields": "Isogo ni yavu ni wili tabulewa e vakaraitaki ena delana ni lisi"
+  "sum-of-number-fields": "Isogo ni yavu ni wili tabulewa e vakaraitaki ena delana ni lisi",
+  "date-range-of-fields": "Gauna ni yasana ni siga vakatabatabaki me vakaraitaki ena ulu ni ivakaro"
 }

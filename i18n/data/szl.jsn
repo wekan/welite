@@ -2389,5 +2389,6 @@
   "card-kind-task": "Zadanie",
   "cardKindPopup-title": "Zorta karty",
   "card-kind-none": "Zwykłŏ karta",
-  "sum-of-number-fields": "Suma liczbowych włosnych pól pokazowanych na gōrze wykazu"
+  "sum-of-number-fields": "Suma liczbowych włosnych pól pokazowanych na gōrze wykazu",
+  "date-range-of-fields": "Zakres dat włŏsnych pōl typu data, kere sōm zaznaczōne, coby pokazać na wiyrchu listy"
 }

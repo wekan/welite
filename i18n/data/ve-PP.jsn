@@ -2389,5 +2389,6 @@
   "card-kind-task": "Tego",
   "cardKindPopup-title": "Kartan tip",
   "card-kind-none": "Tavaline kart",
-  "sum-of-number-fields": "Kävutajan märitud lugu-pöudoiden luguiden ližaduz, miččed oma märitud ozutada lugetižen ülähäl"
+  "sum-of-number-fields": "Kävutajan märitud lugu-pöudoiden luguiden ližaduz, miččed oma märitud ozutada lugetižen ülähäl",
+  "date-range-of-fields": "Päivmäriden keskust kävutajan märitud päivmär-pöudoiš, miččed oma märitud ozutada lugetižen ülähäl"
 }

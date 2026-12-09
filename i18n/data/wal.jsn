@@ -2389,5 +2389,6 @@
   "card-kind-task": "Oosuwa",
   "cardKindPopup-title": "Kaardiyaa dumatethaa",
   "card-kind-none": "Ubba wode kaardiya",
-  "sum-of-number-fields": "Wodhihi bolla bessiya paydo giddo dumma qofa qoodaa woga"
+  "sum-of-number-fields": "Wodhihi bolla bessiya paydo giddo dumma qofa qoodaa woga",
+  "date-range-of-fields": "Doomettida gallassaa dumma gam77e gallassaa doorettidoy gita mazgabaa bollan bessana"
 }

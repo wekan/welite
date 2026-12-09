@@ -2389,5 +2389,6 @@
   "card-kind-task": "Umsebenzi",
   "cardKindPopup-title": "Uhlobo lwekhadi",
   "card-kind-none": "Ikhadi elijwayelekile",
-  "sum-of-number-fields": "Isamba samasimu enombolo alungiselelwe aboniswa phezulu kohlu"
+  "sum-of-number-fields": "Isamba samasimu enombolo alungiselelwe aboniswa phezulu kohlu",
+  "date-range-of-fields": "Ibanga losuku lamasimu wezifiso ohlobo losuku aphawulwe ukuba aboniswe phezulu ohlwini"
 }

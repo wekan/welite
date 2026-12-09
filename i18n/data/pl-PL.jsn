@@ -2389,5 +2389,6 @@
   "card-kind-task": "Zadanie",
   "cardKindPopup-title": "Rodzaj karty",
   "card-kind-none": "Zwykła karta",
-  "sum-of-number-fields": "Suma liczbowych pól niestandardowych wyświetlanych na górze listy"
+  "sum-of-number-fields": "Suma liczbowych pól niestandardowych wyświetlanych na górze listy",
+  "date-range-of-fields": "Zakres dat niestandardowych pól typu data oznaczonych do wyświetlania na górze listy"
 }

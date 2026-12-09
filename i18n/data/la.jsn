@@ -2389,5 +2389,6 @@
   "card-kind-task": "Munus",
   "cardKindPopup-title": "Genus chartae",
   "card-kind-none": "Charta ordinaria",
-  "sum-of-number-fields": "Summa camporum numeralium propriorum in summo indicis ostensorum"
+  "sum-of-number-fields": "Summa camporum numeralium propriorum in summo indicis ostensorum",
+  "date-range-of-fields": "Spatium dierum camporum propriorum diei signatorum ut in summo indicis ostendantur"
 }

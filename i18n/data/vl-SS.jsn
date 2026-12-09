@@ -2389,5 +2389,6 @@
   "card-kind-task": "Taak",
   "cardKindPopup-title": "Kaartsoort",
   "card-kind-none": "Gewone kaart",
-  "sum-of-number-fields": "Som van de numerieke maatwerkvelden die bovenaan de lijst getoond worden"
+  "sum-of-number-fields": "Som van de numerieke maatwerkvelden die bovenaan de lijst getoond worden",
+  "date-range-of-fields": "Datumbereik van de datum-maatwerkvelden die bovenaan de lijst getoond worden"
 }

@@ -2389,5 +2389,6 @@
   "card-kind-task": "Omulimu",
   "cardKindPopup-title": "Ekika ky'ekaadi",
   "card-kind-none": "Ekaadi eya bulijjo",
-  "sum-of-number-fields": "Omugabi gw'ebifo by'ennamba ebyekozesebwa ebiraga waggulu w'olukalala"
+  "sum-of-number-fields": "Omugabi gw'ebifo by'ennamba ebyekozesebwa ebiraga waggulu w'olukalala",
+  "date-range-of-fields": "Ebbanga ly'ennaku ku bifo eby'ennaku ebyalondebwa okulabika waggulu w'olukalala"
 }
