@@ -13,12 +13,13 @@ function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
 function ReadZipMember(const Bytes:RawByteString; const Name:string; out Content:RawByteString):Boolean;
+function ReadWordSearchText(Input: TStream; Limit: Integer): string;
 function ReadTrelloZip(const Bytes: RawByteString): TJSONArray;
 function ReadMarkdownZip(const Bytes: RawByteString; IncludeTables:Boolean=False; IncludeIssues:Boolean=False): TJSONArray;
 
 implementation
 
-uses SysUtils, StrUtils, zipper, jsonparser, base64, DOM, XMLRead, paszlib, wltmp;
+uses SysUtils, StrUtils, zipper, jsonparser, base64, DOM, XMLRead, XMLReader, XMLTextReader, XMLUtils, paszlib, wltmp;
 
 const
   MaxArchive = 64 * 1024 * 1024;
@@ -134,6 +135,98 @@ begin
   Output.Position := 0;
   Result := Output;
   Output := nil;
+end;
+
+function ReadWordSearchText(Input: TStream; Limit: Integer): string;
+const
+  Member = 'word/document.xml';
+  WordNamespace = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  StrictWordNamespace = 'http://purl.oclc.org/ooxml/wordprocessingml/main';
+var Archive: TUnZipper; Zip: TArchiveZipReader; Item, Selected: TFullZipFileEntry;
+  XML: TStream; Text: TMemoryStream; Settings: TXMLReaderSettings; Reader: TXMLTextReader;
+  I, TextDepth: Integer; WordNode: Boolean;
+
+  procedure Append(const Value: string);
+  begin
+    if Length(Value) > Limit - Text.Size then raise EConvertError.Create('DOCX text exceeds limit');
+    if Value <> '' then Text.WriteBuffer(Value[1], Length(Value));
+  end;
+
+begin
+  Result := '';
+  if (Input.Size <= 0) or (Input.Size > MaxArchive) or (Limit <= 0) then Exit;
+  Archive := TUnZipper.Create;
+  Zip := TArchiveZipReader.Create;
+  XML := nil;
+  Text := nil;
+  Settings := nil;
+  Reader := nil;
+  try
+    try
+      Zip.Input := Input;
+      Archive.OnOpenInputStream := @Zip.OpenInput;
+      Archive.OnCloseInputStream := @Zip.CloseInput;
+      Archive.OnCreateStream := @Zip.CreateEntry;
+      Archive.OnDoneStream := @Zip.FinishEntry;
+      Archive.Examine;
+      if Archive.Entries.Count > MaxEntries then Exit;
+      Selected := nil;
+      for I := 0 to Archive.Entries.Count - 1 do
+      begin
+        Item := Archive.Entries[I];
+        if Item.ArchiveFileName <> Member then Continue;
+        if (Selected <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size <= 0) or (Item.Size > Limit) then Exit;
+        Selected := Item;
+      end;
+      if Selected = nil then Exit;
+
+      XML := Zip.Extract(Archive, Selected);
+      Text := TMemoryStream.Create;
+      Settings := TXMLReaderSettings.Create;
+      Settings.Namespaces := True;
+      Settings.DisallowDoctype := True;
+      Settings.ExpandEntities := True;
+      Settings.PreserveWhitespace := True;
+      Settings.CDSectionsAsText := True;
+      Settings.ConformanceLevel := clDocument;
+      Settings.MaxChars := Limit;
+      Reader := TXMLTextReader.Create(XML, '', Settings);
+      TextDepth := -1;
+      while Reader.Read do
+      begin
+        if Reader.Depth > 128 then Exit;
+        WordNode := (Reader.NamespaceURI = WordNamespace) or (Reader.NamespaceURI = StrictWordNamespace);
+        case Reader.NodeType of
+          ntElement:
+            begin
+              if (Reader.Depth = 0) and (not WordNode or (Reader.LocalName <> 'document')) then Exit;
+              TextDepth := -1;
+              if not WordNode then Continue;
+              if Reader.LocalName = 't' then TextDepth := Reader.Depth
+              else if (Reader.LocalName = 'tab') or (Reader.LocalName = 'br') or
+                (Reader.LocalName = 'cr') then Append(' ');
+            end;
+          ntText, ntWhitespace, ntSignificantWhitespace:
+            if (TextDepth >= 0) and (Reader.Depth = TextDepth + 1) then Append(UTF8Encode(Reader.Value));
+          ntEndElement:
+            begin
+              TextDepth := -1;
+              if WordNode and (Reader.LocalName = 'p') then Append(' ');
+            end;
+        end;
+      end;
+      if Text.Size > 0 then SetString(Result, PChar(Text.Memory), Text.Size);
+    except
+      on E: Exception do Result := ''; // Keep the original file available even when it cannot be indexed.
+    end;
+  finally
+    Reader.Free;
+    Settings.Free;
+    Text.Free;
+    XML.Free;
+    Archive.Free;
+    Zip.Free;
+  end;
 end;
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;

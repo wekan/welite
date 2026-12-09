@@ -19590,7 +19590,7 @@ begin
 end;
 
 // Match WeKan's bounded indexing for common text formats.
-function AttachmentSearchText(Content:TStream;const FileType:string):string;
+function AttachmentSearchText(Content:TStream;const FileName,FileType:string):string;
 const MaxSearchBytes=2*1024*1024;
 var Mime,Raw:string; Separator,Bytes,i,n,Last,TryCount:Integer; Space:Boolean; C:Char;
 begin
@@ -19598,27 +19598,34 @@ begin
   Mime:=LowerCase(Trim(FileType));
   Separator:=Pos(';',Mime);
   if Separator>0 then Mime:=Trim(Copy(Mime,1,Separator-1));
-  if (Mime<>'text/plain') and (Mime<>'text/csv') and (Mime<>'text/tab-separated-values') and
-    (Mime<>'text/markdown') and (Mime<>'application/json') then Exit;
-  Bytes:=Min(Content.Size,Int64(MaxSearchBytes));
-  if Bytes<=0 then Exit;
-  SetLength(Raw,Bytes);
-  Content.Position:=0;
-  Content.ReadBuffer(Raw[1],Bytes);
-  if (Copy(Raw,1,2)=#$FF#$FE) or (Copy(Raw,1,2)=#$FE#$FF) then
-    Raw:=DecodeAttachmentUtf16(Raw,Raw[1]=#$FE,Content.Size>Bytes)
+  if (Mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document') or
+    (((Mime='') or (Mime='application/octet-stream') or (Mime='application/zip')) and
+     SameText(ExtractFileExt(FileName),'.docx')) then
+    Raw:=ReadWordSearchText(Content,MaxSearchBytes)
   else
   begin
-    if Pos(#0,Raw)>0 then Exit;
-    // If the bounded read cuts a multibyte character, discard that suffix.
-    for TryCount:=0 to 3 do
+    if (Mime<>'text/plain') and (Mime<>'text/csv') and (Mime<>'text/tab-separated-values') and
+      (Mime<>'text/markdown') and (Mime<>'application/json') then Exit;
+    Bytes:=Min(Content.Size,Int64(MaxSearchBytes));
+    if Bytes<=0 then Exit;
+    SetLength(Raw,Bytes);
+    Content.Position:=0;
+    Content.ReadBuffer(Raw[1],Bytes);
+    if (Copy(Raw,1,2)=#$FF#$FE) or (Copy(Raw,1,2)=#$FE#$FF) then
+      Raw:=DecodeAttachmentUtf16(Raw,Raw[1]=#$FE,Content.Size>Bytes)
+    else
     begin
-      try
-        CheckUtf8(Raw);
-        Break;
-      except
-        if (Content.Size<=Bytes) or (TryCount=3) then Exit;
-        SetLength(Raw,Length(Raw)-1);
+      if Pos(#0,Raw)>0 then Exit;
+      // If the bounded read cuts a multibyte character, discard that suffix.
+      for TryCount:=0 to 3 do
+      begin
+        try
+          CheckUtf8(Raw);
+          Break;
+        except
+          if (Content.Size<=Bytes) or (TryCount=3) then Exit;
+          SetLength(Raw,Length(Raw)-1);
+        end;
       end;
     end;
   end;
@@ -19674,7 +19681,7 @@ begin
       'entry.id='+QuotedStr(Id),'json_object(''attachmentId'',entry.id,''attachmentName'',entry.name)');
   OwnsPath:=False;
   try
-    if Crd<>'' then SearchText:=AttachmentSearchText(Content,FileType);
+    if Crd<>'' then SearchText:=AttachmentSearchText(Content,FileName,FileType);
     if SearchText<>'' then
     begin
       if IsShared(T.Db) then

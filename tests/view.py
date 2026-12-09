@@ -9,6 +9,7 @@ import html
 import ctypes
 import base64
 import http.client
+import io
 import json
 import os
 import re
@@ -20,6 +21,7 @@ import sys
 import tempfile
 import time
 import zlib
+import zipfile
 from pathlib import Path
 from urllib.parse import unquote, urlencode
 
@@ -1344,6 +1346,38 @@ def http_checks(server, tmp, backend):
             wide_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
             assert [match['id'] for match in search_cards('🦊 quartz')[1]] == [card_id]
             assert request('POST', '%s/attachments/%s/delete' % (card_path, wide_id.decode()), {}, cookie=owner)[0] == 200
+        def docx(xml):
+            package = io.BytesIO()
+            with zipfile.ZipFile(package, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr('word/document.xml', xml)
+                archive.writestr('word/header1.xml', '<text>unindexed header</text>')
+            return package.getvalue()
+
+        word_ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+        document = (f'<n:document xmlns:n="{word_ns}"><n:body><n:p>'
+                    '<n:r><n:t>Docu</n:t></n:r><n:r><n:t>ment</n:t><n:tab/>'
+                    '<n:t>quartz &amp; résumé</n:t></n:r></n:p>'
+                    '<n:p><n:r><n:t>second paragraph</n:t></n:r></n:p></n:body></n:document>')
+        for mime, archive, query, expected in [
+            ('application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+             docx(document), 'document quartz & résumé second paragraph', [card_id]),
+            ('application/octet-stream',
+             docx(document.replace(word_ns, 'http://purl.oclc.org/ooxml/wordprocessingml/main')),
+             'document quartz', [card_id]),
+            ('application/octet-stream',
+             docx('<!DOCTYPE n:document>' + document), 'document quartz', []),
+            ('application/octet-stream',
+             docx(document.replace('quartz', 'quartz' + ' ' * (2 * 1024 * 1024))),
+             'document quartz', []),
+        ]:
+            status, _, page, _ = upload('document.docx', mime, archive, owner)
+            assert status == 200
+            doc_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            assert [match['id'] for match in search_cards(query)[1]] == expected
+            assert search_cards('unindexed header') == (200, [])
+            assert request('GET', '/cdn/storage/attachments/' + doc_id.decode(), cookie=owner)[2] == archive
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, doc_id.decode()), {}, cookie=owner)[0] == 200
+            assert search_cards(query) == (200, [])
         status, _, page, _ = upload('page.html', 'text/html', b'<script>alert(1)</script>', owner)
         html_att = [a for a in re.findall(rb'data-attachment="([^"]+)"', page) if a.decode() != att][0].decode()
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s' % html_att, cookie=owner)

@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Index the main body of uploaded DOCX attachments for board search.
+  Text split across Word runs stays searchable. Invalid or oversized
+  document XML leaves the original attachment available for download.
 - Show localized dependency types and readable card titles in History.
   Keep the saved ID when a target is missing or inaccessible.
 - Show item titles and checked, unchecked, added and removed states in
