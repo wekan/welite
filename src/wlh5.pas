@@ -14042,7 +14042,44 @@ begin
   end;
 end;
 
-function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator; const DateFormat: string): string;
+function HistoryDependencySummary(Db: TWLDb; Entries: TJSONArray; Words: TWLTranslator;
+  const UserId, BoardId: string): string;
+var Entry: TJSONData; Dependency: TJSONObject; Rows: TWLRows;
+  I: Integer; CardId, Relation, Title: string; ReadBoard, ReadAssigned: Boolean;
+begin
+  if Entries.Count = 0 then Exit('—');
+  Result := '';
+  ReadBoard := BoardCanRead(Db, UserId, BoardId);
+  ReadAssigned := not ReadBoard and AssignedOnlyMember(Db, UserId, BoardId);
+  for I := 0 to Entries.Count - 1 do
+  begin
+    Entry := Entries.Items[I];
+    Relation := '';
+    if Entry is TJSONString then CardId := Entry.AsString
+    else if Entry is TJSONObject then
+    begin
+      Dependency := TJSONObject(Entry);
+      CardId := Dependency.Get('cardId', '');
+      Relation := Dependency.Get('type', '');
+    end
+    else Continue;
+    if CardId = '' then Continue;
+    Title := CardId;
+    if (Pos(#0, CardId + BoardId) = 0) and
+      (ReadBoard or (ReadAssigned and CardAssignedTo(Db, UserId, BoardId, CardId))) then
+    begin
+      Rows := Db.Query('SELECT title FROM cards WHERE id=' + QuotedStr(CardId) +
+        ' AND boardId=' + QuotedStr(BoardId) + ' AND deletedAt IS NULL;');
+      if (Length(Rows) = 1) and (Rows[0][0] <> '') then Title := Rows[0][0];
+    end;
+    if Result <> '' then Result := Result + '; ';
+    if Relation <> '' then Result := Result + Words.Text('dependency-type-' + Relation, Relation) + ': ';
+    Result := Result + Title;
+  end;
+end;
+
+function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator;
+  const DateFormat, UserId: string): string;
 var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; I: Integer; Lists: TWLRows; ListId, Reason, SourceBoard: string;
   function ArrayItemText(Entry:TJSONData;const Field,BoardId:string):string;
   var Id,Scope:string; Names:TWLRows;
@@ -14121,6 +14158,8 @@ begin
     begin
       if Values.Get('field', '') = 'checklistItemsAsText' then
         Exit(HistoryChecklistTextSummary(TJSONArray(Value), Words));
+      if Values.Get('field', '') = 'cardDependencies' then
+        Exit(HistoryDependencySummary(Db, TJSONArray(Value), Words, UserId, Row.Get('boardId', '')));
       for I := 0 to TJSONArray(Value).Count - 1 do
       begin
         if I > 0 then Result := Result + ', ';
@@ -14330,7 +14369,7 @@ begin
         case Row.Get('entityType', '') of
           'rule': Summary := HistoryRuleSummary(Row, Words);
           'scrum': Summary := HistoryScrumSummary(Row, Values, Words);
-        else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat);
+        else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat, S.UserId);
         end;
         RowGroup := Row.Get('group', '');
         RowField := '';

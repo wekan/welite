@@ -243,20 +243,32 @@ def http_checks(server, tmp, backend):
                 return {'t': 'array', 'i': [schema(v) for v in value]}
             return {'t': {type(None): 'null', bool: 'bool', int: 'long', str: 'string'}[type(value)]}
 
-        checklist_row['$s'] = schema(checklist_row)['$s']
+        dependency_row = dict(
+            checklist_row, _id='dependency-history', entityType='card', entityId='historical-source',
+            cardId='historical-source', group='dependencies', newContent=dict(field='cardDependencies', value=[
+                dict(cardId=card_id, type='blocks'),
+                dict(cardId='missing-target', type='is-blocked-by'),
+                'legacy-target',
+            ]),
+        )
+        history_rows = (checklist_row, dependency_row)
+        for row in history_rows:
+            row['$s'] = schema(row)['$s']
         history_db = data / 'local/files/db/wekan.db'
         with sqlite3.connect(history_db) as con:
             con.execute('CREATE TABLE IF NOT EXISTS _wl_change_history('
                         'id TEXT PRIMARY KEY, boardId TEXT NOT NULL, userId TEXT NOT NULL, '
                         'integrityHash TEXT NOT NULL, document TEXT NOT NULL CHECK(json_valid(document)))')
-            con.execute('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
-                        (checklist_row['_id'], board_id, login['id'], 'fixture', json.dumps(checklist_row)))
+            con.executemany('INSERT INTO _wl_change_history(id,boardId,userId,integrityHash,document) VALUES(?,?,?,?,?)',
+                            [(row['_id'], board_id, login['id'], 'fixture', json.dumps(row)) for row in history_rows])
         try:
             status, _, page, _ = request('GET', '/b/%s/history?card=%s' % (board_id, card_id), cookie=owner)
             assert status == 200 and b'[x] Checked &lt;item&gt;, [ ] Unchecked item, Added New item, Removed Gone item' in page, page[-2000:]
+            status, _, page, _ = request('GET', '/b/%s/history?group=dependencies' % board_id, cookie=owner)
+            assert status == 200 and b'Blocks: View Card; Is blocked by: missing-target; legacy-target' in page, page[-2000:]
         finally:
             with sqlite3.connect(history_db) as con:
-                con.execute('DELETE FROM _wl_change_history WHERE id=?', (checklist_row['_id'],))
+                con.executemany('DELETE FROM _wl_change_history WHERE id=?', [(row['_id'],) for row in history_rows])
 
         # Both Scrum container kinds are returned with their metadata and revision.
         def scrum_method(name, args):
