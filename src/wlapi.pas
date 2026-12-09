@@ -9330,7 +9330,12 @@ begin
 end;
 
 function MicrosoftCSVImport(const Source:TJSONData; Azure:Boolean):TJSONObject;
-const DateKeys:array[0..5] of string=('createdAt','startAt','dueAt','endAt','dueAt','dueAt');
+const
+  DateKeys:array[0..5] of string=('createdAt','startAt','dueAt','endAt','dueAt','dueAt');
+  AzureMetadata:array[0..10] of string=('Changed Date','Changed By','Rev','History','Board Column Done',
+    'Activated Date','Activated By','Resolved Date','Resolved By','Closed By','State Change Date');
+  ListsMetadata:array[0..10] of string=('modified','modified by','item type','path','content type','version',
+    'attachments','compliance asset id','label applied by','retention label','retention label applied');
 var Csv:TCSVDocument; Board,Card,Authors:TJSONObject;
   Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,Assignees:TJSONArray;
   Header,Losses,TitleColumns:TStringList; Used,Checkbox,Numeric:array of Boolean;
@@ -9468,8 +9473,7 @@ begin
       DateCols[0]:=Column(['Created Date']); DateCols[1]:=Column(['Start Date']);
       DateCols[2]:=Column(['Target Date']); DateCols[3]:=Column(['Closed Date']);
       DateCols[4]:=Column(['Due Date']); DateCols[5]:=Column(['Finish Date']);
-      for Name in ['Changed Date','Changed By','Rev','History','Board Column Done','Activated Date',
-        'Activated By','Resolved Date','Resolved By','Closed By','State Change Date'] do
+      for Name in AzureMetadata do
         if Column([Name])>=0 then Losses.Add('Azure DevOps metadata column omitted: '+Name);
     end
     else
@@ -9485,8 +9489,7 @@ begin
       DateCols[0]:=Column(['Created']); DateCols[1]:=Column(['Start date','Start']);
       DateCols[2]:=Column(['Due date','Date due','End date','Target date','Due']);
       DateCols[3]:=Column(['Completed date','Date completed','Completed on']);
-      for Name in ['modified','modified by','item type','path','content type','version','attachments','compliance asset id',
-        'label applied by','retention label','retention label applied'] do
+      for Name in ListsMetadata do
         if Column([Name])>=0 then Losses.Add('SharePoint metadata column omitted: '+Name);
     end;
     DayFirst:=False;

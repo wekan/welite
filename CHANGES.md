@@ -5,6 +5,10 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Save minicard visibility settings through the same board update method
+  as card settings, including color and requesters.
+- Keep full Azure DevOps and Microsoft Lists metadata column names in CSV
+  import reports, including Board Column Done and Retention Label Applied.
 - Import flat and tree-query Azure DevOps Boards CSV through the HTML5 page
   or REST API. Preserve work item hierarchy, columns, lanes, descriptions,
   people, labels, dates, completed work and custom fields. The import report

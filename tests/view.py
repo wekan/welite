@@ -2755,7 +2755,7 @@ def http_checks(server, tmp, backend):
 
         azure_endpoint = '/api/boards/import?source=azuredevops'
         azure_tree = ('ID,Title 2,Title 1,Board Column,State,Board Lane,Description,'
-                      'Acceptance Criteria,Tags,Work Item Type,Completed Work,Story Points,Rev\r\n'
+                      'Acceptance Criteria,Tags,Work Item Type,Completed Work,Story Points,Board Column Done\r\n'
                       '10,,Parent,Doing,New,Expedite,<p>Parent &amp; notes</p>,,roadmap,Epic,0,0,2\r\n'
                       '11,Child,,,Active,Expedite,,<p>Ready</p>,urgent,Task,1.5,3,1\r\n')
         status, _, import_page, _ = request('GET', '/import/azuredevops', cookie=owner)
@@ -2763,7 +2763,7 @@ def http_checks(server, tmp, backend):
         status, result = method('importBoard', [azure_tree, {}, 'azuredevops'])
         assert status == 200, result
         azure_id = result['result']['_id']
-        assert 'Rev' in result['result']['importLosses'][0]
+        assert 'Board Column Done' in result['result']['importLosses'][0]
         parent = card_db("SELECT id,description,swimlaneId,listId FROM cards WHERE boardId=? AND title='Parent'", azure_id)
         child = card_db("SELECT parentId,description,swimlaneId,listId,spentTime FROM cards WHERE boardId=? AND title='Child'", azure_id)
         assert parent[1] == 'Parent & notes' and child[1] == 'Acceptance Criteria:\nReady'
@@ -2781,6 +2781,8 @@ def http_checks(server, tmp, backend):
         child = card_db("SELECT parentId FROM cards WHERE boardId=? AND title='Flat child'", flat_id)
         assert parent == child and parent[0]
         assert request('POST', azure_endpoint, 'ID,State\n1,New\n', headers=auth, as_json=True)[0] == 400
+        status, result = method('importBoard', ['Title,Retention Label Applied\nRow,Ignored\n', {}, 'mslists'])
+        assert status == 200 and 'retention label applied' in result['result']['importLosses'][0], result
         print('PASS: Azure DevOps flat and tree CSV imports preserve work-item hierarchy (%s SQLite)' % backend)
 
         # Archive and restore the lane and its live cards in either SQLite backend.

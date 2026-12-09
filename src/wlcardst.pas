@@ -931,6 +931,7 @@ begin
 end;
 
 procedure Load;
+const Sides: array[0..1] of string = ('card', 'minicard');
 var i: Integer; Rows: TJSONArray; S: TJSONObject; Side: string;
 begin
   Table := TJSONObject(GetJSON(CARD_SETTINGS_JSON));
@@ -942,7 +943,7 @@ begin
   BoardFields.Add('sameWidthForAllLists');
   Rows := TJSONArray(Table.Find('rows'));
   for i := 0 to Rows.Count - 1 do
-    for Side in ['card', 'minicard'] do
+    for Side in Sides do
     begin
       S := SideOf(TJSONObject(Rows.Items[i]), Side);
       if (S <> nil) and (S.Get('kind', '') = 'board') then BoardFields.Add(S.Get('field', ''));
