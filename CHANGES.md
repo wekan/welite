@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Return Scrum swimlane purposes, assignments and revisions alongside list
+  metadata in the HTML5 board planner. Preserve complete planning date and
+  report setting names on older Free Pascal compilers.
 - Save minicard visibility settings through the same board update method
   as card settings, including color and requesters.
 - Keep full Azure DevOps and Microsoft Lists metadata column names in CSV

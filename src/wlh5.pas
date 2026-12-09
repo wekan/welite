@@ -8000,6 +8000,13 @@ begin
 end;
 
 function ScrumBoardData(Db:TWLDb; const UserId,BoardId:string; out Reply:TJSONObject):Integer;
+const
+  PlanningDates: array[0..8] of string = ('createdAt','updatedAt','plannedStart','plannedEnd','startedAt','completedAt','cancelledAt','releasedAt','startsAt');
+  PartialSnapshotFields: array[0..4] of string = ('partial','totalEstimate','missingEstimates','rowCount','chunks');
+  HistoryJobFields: array[0..4] of string = ('direction','done','total','state','error');
+  ContainerKinds: array[0..1] of string = ('list','swimlane');
+  InternalSprintFields: array[0..3] of string = ('report','reportTotals','rolloverLease','$storage');
+  ReportSettings: array[0..3] of string = ('unit','estimateSource','estimateCustomFieldId','completionPolicy');
 var Partial,Admin,Writable,Pending,Journal,Shared:Boolean; Rows:TWLRows; Row:TWLRow;
   Board,Settings,Doc,Sprint,Header,Report:TJSONObject; V,Days:TJSONData;
   Cards,Sprints,Events,Started,Finished,FollowUps,Containers:TJSONArray; Visible:TStringList;
@@ -8029,7 +8036,7 @@ var Partial,Admin,Writable,Pending,Journal,Shared:Boolean; Rows:TWLRows; Row:TWL
         Result.Add(Item);
         if RawRows then Item.Add('$storage',R[0]);
         Item.Delete('incarnation');
-        for Field in ['createdAt','updatedAt','plannedStart','plannedEnd','startedAt','completedAt','cancelledAt','releasedAt','startsAt'] do
+        for Field in PlanningDates do
         begin
           Date:=Item.Find(Field);
           if Date is TJSONNumber then
@@ -8074,7 +8081,7 @@ var Partial,Admin,Writable,Pending,Journal,Shared:Boolean; Rows:TWLRows; Row:TWL
             if (Estimate is TJSONNumber) and (Estimate.AsFloat>=0) then Sum:=Sum+Estimate.AsFloat
             else Inc(Unknown);
           end;
-        for Field in ['partial','totalEstimate','missingEstimates','rowCount','chunks'] do Snap.Delete(Field);
+        for Field in PartialSnapshotFields do Snap.Delete(Field);
         Snap.Add('partial',True); Snap.Add('totalEstimate',Sum); Snap.Add('missingEstimates',Unknown);
         Snap.Add('rowCount',Count);
       end
@@ -8137,7 +8144,7 @@ begin
         Doc:=ExactObject(PlainDocument(Rows[0][0]));
         try
           Header:=TJSONObject.Create; Reply.Add('historyJob',Header);
-          for Key in ['direction','done','total','state','error'] do
+          for Key in HistoryJobFields do
           begin
             V:=Doc.Find(Key);
             if V<>nil then Header.Add(Key,V.Clone);
@@ -8178,7 +8185,7 @@ begin
       Reply.Add('swimlanes',QueryDocs('SELECT json_object(''_id'',id,''title'',title,''sort'',sort,'+
         '''archived'',json(CASE WHEN archived=1 THEN ''true'' ELSE ''false'' END)) FROM swimlanes WHERE boardId='+
         QuotedStr(BoardId)+' ORDER BY sort,id'));
-      for Kind in ['list','swimlane'] do
+      for Kind in ContainerKinds do
       begin
         Containers:=Reply.Arrays[Kind+'s'];
         for I:=0 to Containers.Count-1 do
@@ -8220,7 +8227,7 @@ begin
                 (Visible.IndexOf(TJSONObject(V.Items[J]).Get('cardId',''))>=0)) then Inc(K);
           if (V is TJSONBoolean) and V.AsBoolean and not Partial then K:=1;
           Sprint.Delete('rolloverPending'); Sprint.Add('rolloverPending',K>0);
-          for Key in ['report','reportTotals','rolloverLease','$storage'] do Sprint.Delete(Key);
+          for Key in InternalSprintFields do Sprint.Delete(Key);
           if Partial then begin Sprint.Delete('rolloverTotal'); Sprint.Delete('rolloverDone'); end;
           if (Started=nil) and (Finished=nil) then begin Sprint.Add('report',TJSONNull.Create); Continue; end;
           Report:=TJSONObject.Create(['sprintId',Sprint.Get('_id',''),'name',Sprint.Get('name',''),
@@ -8229,7 +8236,7 @@ begin
           Header:=nil;
           if Started<>nil then Header:=Sprint.Objects['startSnapshot'];
           if Finished<>nil then Header:=Sprint.Objects['closeSnapshot'];
-          for Key in ['unit','estimateSource','estimateCustomFieldId','completionPolicy'] do
+          for Key in ReportSettings do
           begin
             V:=Header.Find(Key);
             if V<>nil then Report.Add(Key,V.Clone) else Report.Add(Key,'');

@@ -224,6 +224,21 @@ def http_checks(server, tmp, backend):
         assert token and any('HttpOnly' in c for c in cookies), cookies
         owner = 'meteor_login_token=' + token
 
+        # Both Scrum container kinds are returned with their metadata and revision.
+        def scrum_method(name, args):
+            status, _, body, _ = request('POST', '/_methods/scrum.' + name, args,
+                                         cookie=owner, as_json=True)
+            assert status == 200, (name, status, body)
+            return json.loads(body)['result']
+
+        scrum_method('updateList', [board_id, list_id, {'category': 'done'}, 0])
+        scrum_method('updateSwimlane', [board_id, lane, {'purpose': 'Delivery'}, 0])
+        scrum_board = scrum_method('getBoardData', [board_id])
+        scrum_list = next(item for item in scrum_board['lists'] if item['_id'] == list_id)
+        scrum_lane = next(item for item in scrum_board['swimlanes'] if item['_id'] == lane)
+        assert scrum_list['scrum']['category'] == 'done' and scrum_list['scrumRevision'] == 1, scrum_list
+        assert scrum_lane['scrum']['purpose'] == 'Delivery' and scrum_lane['scrumRevision'] == 1, scrum_lane
+
         # All Boards: WeKan's sections and a li.js-board.<id> under Remaining.
         status, _, page, _ = request('GET', '/', cookie=owner)
         assert status == 200 and b'class="board-list-menu js-board-sections"' in page
