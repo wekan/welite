@@ -14425,6 +14425,12 @@ begin
             'archived':
               if Row.Get('group', '') = 'lifecycle' then
                 GroupLabel := Words.Text('archived', 'Archived');
+            'requesters':
+              if Row.Get('entityType', '') = 'card' then
+                GroupLabel := Words.Text('requested-by', 'Requested By');
+            'assigners':
+              if Row.Get('entityType', '') = 'card' then
+                GroupLabel := Words.Text('assigned-by', 'Assigned By');
             'vote':
               if Row.Get('entityType', '') = 'card' then
                 GroupLabel := Words.Text('voting', 'Voting');

@@ -305,7 +305,11 @@ def http_checks(server, tmp, backend):
         poker_row = dict(vote_row, _id='poker-history', newContent=dict(field='poker', value={
             'estimation': 0, 'three': ['hidden-voter'],
         }))
-        history_rows = (checklist_row, dependency_row, vote_row, poker_row)
+        requester_row = dict(vote_row, _id='requester-history', group='members',
+                             newContent=dict(field='requesters', value=[login['id'], 'missing-person']))
+        assigner_row = dict(requester_row, _id='assigner-history', group='assignees',
+                            newContent=dict(field='assigners', value=[login['id'], 'missing-person']))
+        history_rows = (checklist_row, dependency_row, vote_row, poker_row, requester_row, assigner_row)
         for row in history_rows:
             row['$s'] = schema(row)['$s']
         history_db = data / 'local/files/db/wekan.db'
@@ -324,6 +328,11 @@ def http_checks(server, tmp, backend):
             assert status == 200 and b'hidden-voter' not in page
             assert re.search(rb'data-id="vote-history"[^>]*>.*?Voting.*?Ship &lt;today&gt;\?', page, re.S)
             assert re.search(rb'data-id="poker-history"[^>]*>.*?Planning Poker.*?class="history-content">0</td>', page, re.S)
+            for group, row_id, label in (('members', b'requester-history', b'Requested By'),
+                                         ('assignees', b'assigner-history', b'Assigned By')):
+                status, _, page, _ = request('GET', '/b/%s/history?group=%s' % (board_id, group), cookie=owner)
+                assert status == 200 and b'data-id="' + row_id + b'"' in page
+                assert label in page and b'class="history-content">owner, missing-person</td>' in page
         finally:
             with sqlite3.connect(history_db) as con:
                 con.executemany('DELETE FROM _wl_change_history WHERE id=?', [(row['_id'],) for row in history_rows])
