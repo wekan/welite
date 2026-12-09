@@ -309,7 +309,12 @@ def http_checks(server, tmp, backend):
                              newContent=dict(field='requesters', value=[login['id'], 'missing-person']))
         assigner_row = dict(requester_row, _id='assigner-history', group='assignees',
                             newContent=dict(field='assigners', value=[login['id'], 'missing-person']))
-        history_rows = (checklist_row, dependency_row, vote_row, poker_row, requester_row, assigner_row)
+        restore_requester = dict(requester_row, _id='restore-requester',
+                                 newContent=dict(field='requesters', value=[login['id']]))
+        restore_assigner = dict(assigner_row, _id='restore-assigner',
+                                newContent=dict(field='assigners', value=[login['id']]))
+        history_rows = (checklist_row, dependency_row, vote_row, poker_row, requester_row, assigner_row,
+                        restore_requester, restore_assigner)
         for row in history_rows:
             row['$s'] = schema(row)['$s']
         history_db = data / 'local/files/db/wekan.db'
@@ -333,6 +338,47 @@ def http_checks(server, tmp, backend):
                 status, _, page, _ = request('GET', '/b/%s/history?group=%s' % (board_id, group), cookie=owner)
                 assert status == 200 and b'data-id="' + row_id + b'"' in page
                 assert label in page and b'class="history-content">owner, missing-person</td>' in page
+            with sqlite3.connect(history_db) as con:
+                original_extra, = con.execute('SELECT extra_json FROM cards WHERE id=?', (card_id,)).fetchone()
+                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.restoreSentinel','keep') WHERE id=?",
+                            (card_id,))
+            try:
+                def restore_people(row_id):
+                    status, _, reply, _ = request('POST', '/_methods/changeHistory.restore', [row_id],
+                                                  cookie=owner, as_json=True)
+                    assert status == 200, (status, reply)
+                    return json.loads(reply)['result']
+
+                def current_people():
+                    with sqlite3.connect(history_db) as con:
+                        raw, = con.execute('SELECT extra_json FROM cards WHERE id=?', (card_id,)).fetchone()
+                    return json.loads(raw)
+
+                before = current_people()
+                for row_id in ('requester-history', 'assigner-history'):
+                    assert restore_people(row_id) == {'restored': 0, 'skipped': 1}
+                    assert current_people() == before, (row_id, before, current_people())
+                with sqlite3.connect(history_db) as con:
+                    settings, = con.execute('SELECT settings_json FROM boards WHERE id=?', (board_id,)).fetchone()
+                    con.execute("UPDATE boards SET settings_json=json_set(settings_json,'$.allowsRequestedBy',json('false')) WHERE id=?",
+                                (board_id,))
+                try:
+                    status, _, reply, _ = request('POST', '/_methods/changeHistory.restore', ['restore-requester'],
+                                                  cookie=owner, as_json=True)
+                    assert status == 403, (status, reply)
+                    assert current_people() == before
+                finally:
+                    with sqlite3.connect(history_db) as con:
+                        con.execute('UPDATE boards SET settings_json=? WHERE id=?', (settings, board_id))
+                for row_id, field in (('restore-requester', 'requesters'), ('restore-assigner', 'assigners')):
+                    assert restore_people(row_id) == {'restored': 1, 'skipped': 0}
+                    before[field] = [login['id']]
+                    assert current_people() == before, (row_id, before, current_people())
+            finally:
+                with sqlite3.connect(history_db) as con:
+                    con.execute('UPDATE cards SET extra_json=? WHERE id=?', (original_extra, card_id))
+                    con.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.restoredFromId') IN (?,?)",
+                                ('restore-requester', 'restore-assigner'))
         finally:
             with sqlite3.connect(history_db) as con:
                 con.executemany('DELETE FROM _wl_change_history WHERE id=?', [(row['_id'],) for row in history_rows])

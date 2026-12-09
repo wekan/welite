@@ -3149,7 +3149,7 @@ end;
 
 function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,Field,Group:string;
   Content:TJSONObject; Expected:TJSONArray):Integer;
-var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Guard, TableName, ColumnName, TargetScope:string; Index:Integer;
+var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Guard, TableName, ColumnName, TargetScope, Mutation:string; Index:Integer; PeopleInExtra:Boolean;
 begin
   Value:=Content.Find('value');
   if not (Value is TJSONArray) then Exit(0);
@@ -3159,6 +3159,7 @@ begin
     if (Item.JSONType<>jtString) or (Item.AsString='') or (Pos(#0,Item.AsString)>0) then Exit(0);
   end;
   Ids:=Q(Value.AsJSON);
+  PeopleInExtra:=(Field='requesters') or (Field='assigners');
   if Field='labelIds' then
   begin
     TableName:='card_labels'; ColumnName:='labelId';
@@ -3171,8 +3172,20 @@ begin
     TargetScope:='SELECT 1 FROM board_members m JOIN users u ON u.id=m.userId WHERE m.boardId='+Q(BoardId)+
       ' AND m.userId=j.value AND m.isActive=1 AND COALESCE(u.loginDisabled,0)=0';
   end;
-  Snapshot:='(SELECT json_group_array('+ColumnName+') FROM (SELECT '+ColumnName+' FROM '+TableName+
-    ' WHERE cardId='+Q(CardId)+' ORDER BY '+ColumnName+'))';
+  if PeopleInExtra then
+  begin
+    Snapshot:='(SELECT CASE WHEN json_type(extra_json,''$.'+Field+''')=''array'' THEN '+
+      'json_extract(extra_json,''$.'+Field+''') ELSE ''[]'' END FROM cards WHERE '+CardScope+')';
+    Mutation:='UPDATE cards SET extra_json=json_set(extra_json,''$.'+Field+''',json((SELECT json_group_array(value) '+
+      'FROM (SELECT value FROM json_each('+Ids+') GROUP BY value ORDER BY min(key))))),modifiedAt='+Q(NowIso);
+  end
+  else
+  begin
+    Snapshot:='(SELECT json_group_array('+ColumnName+') FROM (SELECT '+ColumnName+' FROM '+TableName+
+      ' WHERE cardId='+Q(CardId)+' ORDER BY '+ColumnName+'))';
+    Mutation:='DELETE FROM '+TableName+' WHERE cardId='+Q(CardId)+'; INSERT INTO '+TableName+'(cardId,'+ColumnName+
+      ') SELECT DISTINCT '+Q(CardId)+',value FROM json_each('+Ids+');';
+  end;
   Rows:=Db.Query('SELECT '+Snapshot+';');
   if Length(Rows)<>1 then Exit(0);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+CardScope+') AND '+Snapshot+'='+Q(Rows[0][0])+
@@ -3180,9 +3193,9 @@ begin
   if Expected <> nil then
     Guard := Guard + ' AND ' + Snapshot + '=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each(' +
       Q(Expected.AsJSON) + ') ORDER BY value))';
+  if PeopleInExtra then Mutation:=Mutation+' WHERE '+CardScope+' AND '+Guard+';';
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Card assignments changed'') END; '+
-    'DELETE FROM '+TableName+' WHERE cardId='+Q(CardId)+'; INSERT INTO '+TableName+'(cardId,'+ColumnName+') SELECT DISTINCT '+
-    Q(CardId)+',value FROM json_each('+Ids+'); COMMIT;') then
+    Mutation+' COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     Exit(0);
@@ -3220,10 +3233,14 @@ begin
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
   if ((Field='labelIds') and (Group='labels')) or
-    ((Field=Group) and ((Field='members') or (Field='assignees'))) then
+    ((Field=Group) and ((Field='members') or (Field='assignees'))) or
+    ((Field='requesters') and (Group='members')) or ((Field='assigners') and (Group='assignees')) then
   begin
     if R[0][0]<>Str(Row,'boardId') then Exit(0);
     if (Field<>'labelIds') and not BoardCanWrite(Db,UserId,R[0][0]) then Exit(-1);
+    if ((Field='requesters') or (Field='assigners')) and
+      (not BoardCanEditCardText(Db,UserId,R[0][0]) or
+        not BoardAllows(Db,R[0][0],IfThen(Field='requesters','allowsRequestedBy','allowsAssignedBy'))) then Exit(-1);
     Exit(RestoreCardIdSet(Db,UserId,R[0][0],CardId,Str(Row,'_id'),Scope,Field,Group,TJSONObject(Content)));
   end;
   if (Field = 'customFields') and (Group = 'customFields') then

@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Restore selected requester and assigner snapshots from card History.
+  The restore checks active board membership, edit permissions and the
+  board's field settings before replacing the saved list.
 - Label requester and assigner changes in card History as Requested By
   and Assigned By, using the viewer's language.
 - Show voting questions and Planning Poker estimates in card History.
