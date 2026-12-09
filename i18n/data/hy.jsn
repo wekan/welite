@@ -2388,5 +2388,6 @@
   "card-kind-story": "Պատմություն",
   "card-kind-task": "Առաջադրանք",
   "cardKindPopup-title": "Քարտի տեսակ",
-  "card-kind-none": "Սովորական քարտ"
+  "card-kind-none": "Սովորական քարտ",
+  "sum-of-number-fields": "Ցուցակի վերևում ցուցադրվող թվային հատուկ դաշտերի գումարը"
 }

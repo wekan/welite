@@ -2388,5 +2388,6 @@
   "card-kind-story": "Récit utilisateur",
   "card-kind-task": "Tâche",
   "cardKindPopup-title": "Type de carte",
-  "card-kind-none": "Carte ordinaire"
+  "card-kind-none": "Carte ordinaire",
+  "sum-of-number-fields": "Somme des champs personnalisés numériques affichés en haut de la liste"
 }

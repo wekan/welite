@@ -2388,5 +2388,6 @@
   "card-kind-story": "Storja",
   "card-kind-task": "Kompitu",
   "cardKindPopup-title": "Tip ta' karta",
-  "card-kind-none": "Karta ordinarja"
+  "card-kind-none": "Karta ordinarja",
+  "sum-of-number-fields": "Somma tal-oqsma numeriċi personalizzati murija fil-quċċata tal-lista"
 }

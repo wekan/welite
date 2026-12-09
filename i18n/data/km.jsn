@@ -2388,5 +2388,6 @@
   "card-kind-story": "រឿង",
   "card-kind-task": "កិច្ចការ",
   "cardKindPopup-title": "ប្រភេទកាត",
-  "card-kind-none": "កាតធម្មតា"
+  "card-kind-none": "កាតធម្មតា",
+  "sum-of-number-fields": "ផលបូកនៃវាលចំនួនផ្ទាល់ខ្លួនដែលបង្ហាញនៅផ្នែកខាងលើបញ្ជី"
 }

@@ -2388,5 +2388,6 @@
   "card-kind-story": "Istorgia",
   "card-kind-task": "Incumbensa",
   "cardKindPopup-title": "Gener da carta",
-  "card-kind-none": "Carta ordinaria"
+  "card-kind-none": "Carta ordinaria",
+  "sum-of-number-fields": "Summa dals champs numerics persunalisads mussads sura la glista"
 }

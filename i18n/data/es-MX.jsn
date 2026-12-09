@@ -2388,5 +2388,6 @@
   "card-kind-story": "Historia",
   "card-kind-task": "Tarea",
   "cardKindPopup-title": "Tipo de tarjeta",
-  "card-kind-none": "Tarjeta normal"
+  "card-kind-none": "Tarjeta normal",
+  "sum-of-number-fields": "Suma de los campos numéricos personalizados mostrados en la parte superior de la lista"
 }

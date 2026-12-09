@@ -2388,5 +2388,6 @@
   "card-kind-story": "Story",
   "card-kind-task": "Task",
   "cardKindPopup-title": "Card kind",
-  "card-kind-none": "Ordinary card"
+  "card-kind-none": "Ordinary card",
+  "sum-of-number-fields": "Sum of number custom fields marked to show at top of list"
 }

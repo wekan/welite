@@ -2388,5 +2388,6 @@
   "card-kind-story": "ისტორია",
   "card-kind-task": "ამოცანა",
   "cardKindPopup-title": "ბარათის ტიპი",
-  "card-kind-none": "ჩვეულებრივი ბარათი"
+  "card-kind-none": "ჩვეულებრივი ბარათი",
+  "sum-of-number-fields": "სიის თავში ნაჩვენები რიცხვითი მორგებული ველების ჯამი"
 }

@@ -2388,5 +2388,6 @@
   "card-kind-story": "Historia",
   "card-kind-task": "Xera",
   "cardKindPopup-title": "Triba de tarxeta",
-  "card-kind-none": "Tarxeta normal"
+  "card-kind-none": "Tarxeta normal",
+  "sum-of-number-fields": "Suma de los campos numbéricos personalizaos amosaos enriba la llista"
 }

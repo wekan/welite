@@ -2388,5 +2388,6 @@
   "card-kind-story": "lut",
   "card-kind-task": "Qu'",
   "cardKindPopup-title": "'echletHom Segh",
-  "card-kind-none": "'echletHom motlh"
+  "card-kind-none": "'echletHom motlh",
+  "sum-of-number-fields": "mI' pInpu' beq nuvbogh telHa'lu'meH tetlhutlh porghmey'e' choHmoHlu'bogh"
 }

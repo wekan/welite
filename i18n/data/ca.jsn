@@ -2388,5 +2388,6 @@
   "card-kind-story": "Història",
   "card-kind-task": "Tasca",
   "cardKindPopup-title": "Tipus de fitxa",
-  "card-kind-none": "Fitxa ordinària"
+  "card-kind-none": "Fitxa ordinària",
+  "sum-of-number-fields": "Suma dels camps numèrics personalitzats mostrats a la part superior de la llista"
 }

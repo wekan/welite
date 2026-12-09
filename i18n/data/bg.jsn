@@ -2388,5 +2388,6 @@
   "card-kind-story": "История",
   "card-kind-task": "Задача",
   "cardKindPopup-title": "Вид карта",
-  "card-kind-none": "Обикновена карта"
+  "card-kind-none": "Обикновена карта",
+  "sum-of-number-fields": "Сума на числовите потребителски полета, показани в горната част на списъка"
 }

@@ -2388,5 +2388,6 @@
   "card-kind-story": "Uživatelský příběh",
   "card-kind-task": "Úkol",
   "cardKindPopup-title": "Druh karty",
-  "card-kind-none": "Běžná karta"
+  "card-kind-none": "Běžná karta",
+  "sum-of-number-fields": "Součet číselných vlastních polí zobrazených nahoře seznamu"
 }

@@ -2388,5 +2388,6 @@
   "card-kind-story": "Crita",
   "card-kind-task": "Tugas",
   "cardKindPopup-title": "Jinis kertu",
-  "card-kind-none": "Kertu biasa"
+  "card-kind-none": "Kertu biasa",
+  "sum-of-number-fields": "Jumlah kolom khusus angka sing ditampilake ing ndhuwur dhaptar"
 }

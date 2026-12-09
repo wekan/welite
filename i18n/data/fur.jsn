@@ -2388,5 +2388,6 @@
   "card-kind-story": "Storie",
   "card-kind-task": "Ativitât",
   "cardKindPopup-title": "Gjenar di cjarte",
-  "card-kind-none": "Cjarte ordenarie"
+  "card-kind-none": "Cjarte ordenarie",
+  "sum-of-number-fields": "Sume dai cjamps numerics personalizâts mostrâts in cime ae liste"
 }

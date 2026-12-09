@@ -2388,5 +2388,6 @@
   "card-kind-story": "Istorya",
   "card-kind-task": "Buruhaton",
   "cardKindPopup-title": "Klase han kard",
-  "card-kind-none": "Ordinaryo nga kard"
+  "card-kind-none": "Ordinaryo nga kard",
+  "sum-of-number-fields": "Kabug-osan han mga pasadya nga kahon han numero nga ginmarkahan nga ipakita ha igbaw han lista"
 }

@@ -2388,5 +2388,6 @@
   "card-kind-story": "Poveste de utilizator",
   "card-kind-task": "Sarcină",
   "cardKindPopup-title": "Tipul cardului",
-  "card-kind-none": "Card obișnuit"
+  "card-kind-none": "Card obișnuit",
+  "sum-of-number-fields": "Suma câmpurilor numerice personalizate afișate în partea de sus a listei"
 }

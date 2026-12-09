@@ -2388,5 +2388,6 @@
   "card-kind-story": "Felhasználói történet",
   "card-kind-task": "Feladat",
   "cardKindPopup-title": "Kártyatípus",
-  "card-kind-none": "Normál kártya"
+  "card-kind-none": "Normál kártya",
+  "sum-of-number-fields": "A lista tetején megjelenített számmezők (egyéni mezők) összege"
 }

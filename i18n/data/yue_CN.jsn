@@ -2388,5 +2388,6 @@
   "card-kind-story": "故事",
   "card-kind-task": "任務",
   "cardKindPopup-title": "卡片類型",
-  "card-kind-none": "普通卡片"
+  "card-kind-none": "普通卡片",
+  "sum-of-number-fields": "喺清單頂部顯示嘅數字自訂欄位總和"
 }

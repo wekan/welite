@@ -2388,5 +2388,6 @@
   "card-kind-story": "Түүх",
   "card-kind-task": "Даалгавар",
   "cardKindPopup-title": "Картын төрөл",
-  "card-kind-none": "Энгийн карт"
+  "card-kind-none": "Энгийн карт",
+  "sum-of-number-fields": "Жагсаалтын дээд хэсэгт харуулсан тоон захиалгат талбаруудын нийлбэр"
 }

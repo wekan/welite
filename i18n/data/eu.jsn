@@ -2388,5 +2388,6 @@
   "card-kind-story": "Istorioa",
   "card-kind-task": "Ataza",
   "cardKindPopup-title": "Txartel mota",
-  "card-kind-none": "Txartel arrunta"
+  "card-kind-none": "Txartel arrunta",
+  "sum-of-number-fields": "Zerrendaren goialdean erakusten diren zenbakizko eremu pertsonalizatuen batura"
 }

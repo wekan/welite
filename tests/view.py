@@ -1433,7 +1433,7 @@ def http_checks(server, tmp, backend):
         assert request('POST', kind_path, {'kind': 'invalid'}, cookie=owner)[0] == 400
         assert request('POST', kind_path, {'kind': 'story'}, cookie=commenter)[0] == 403
         assert request('POST', '/b/%s/custom-fields' % board_id,
-                       {'name': 'Story reference', 'type': 'text', 'card': card_id}, cookie=owner)[0] == 200
+                       {'name': 'Story reference', 'type': 'number', 'card': card_id}, cookie=owner)[0] == 200
         definitions = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         reference = re.search(rb'action="([^"]+/custom-fields/([^/"]+)/delete)"><p>Story reference', definitions)
         assert reference
@@ -1444,10 +1444,18 @@ def http_checks(server, tmp, backend):
         story_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'<option value="story" selected>' in story_page and b'>123.45<' in story_page
         assert story_page.count(('data-field="%s"' % reference_id).encode()) == 1
+        reference_value = card_path + '/custom-fields/' + reference_id
+        assert request('POST', reference_value, {'value': '6.25'}, cookie=owner)[0] == 200
+        assert method('/customFields/update', [{'_id': reference_id}, {'$set': {'showSumAtTopOfList': True}}])[0] == 200
+        totals_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert b'name="showSumAtTopOfList" checked' in totals_page and b'&#8721; 6.25' in totals_page
+        assert method('/customFields/update', [{'_id': reference_id}, {'$set': {'adminOnly': True}}])[0] == 200
+        assert b'list-sum-badge' not in request('GET', route, cookie=silent)[2]
         assert re.search(rb'minicard-custom-field">[^<]*123[.,]45', request('GET', route, cookie=owner)[2])
         assert request('POST', kind_path, {'kind': 'task'}, cookie=owner)[0] == 200
         task_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'<option value="task" selected>' in task_page and b'>123.45<' not in task_page
+        assert b'&#8721; 0' in task_page and b'&#8721; 6.25' not in task_page
         assert request('POST', kind_path, {'kind': ''}, cookie=owner)[0] == 200
         assert request('POST', reference_delete, {}, cookie=owner)[0] == 200
         assert field_access(cardKinds=[]) == 200

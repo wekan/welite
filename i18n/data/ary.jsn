@@ -2388,5 +2388,6 @@
   "card-kind-story": "قصة",
   "card-kind-task": "مهمة",
   "cardKindPopup-title": "نوع الكارطة",
-  "card-kind-none": "كارطة عادية"
+  "card-kind-none": "كارطة عادية",
+  "sum-of-number-fields": "مجموع الحقول الرقمية ديال الحد ديال فوق اللائحة"
 }

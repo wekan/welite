@@ -2388,5 +2388,6 @@
   "card-kind-story": "Storia",
   "card-kind-task": "Lëur",
   "cardKindPopup-title": "Sort de ciarta",
-  "card-kind-none": "Ciarta normala"
+  "card-kind-none": "Ciarta normala",
+  "sum-of-number-fields": "Suma di i ciamps numerics personalisá mustrá insom la lista"
 }

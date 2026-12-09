@@ -2388,5 +2388,6 @@
   "card-kind-story": "युजर स्टोरी",
   "card-kind-task": "कार्य",
   "cardKindPopup-title": "कार्डचा प्रकार",
-  "card-kind-none": "साधे कार्ड"
+  "card-kind-none": "साधे कार्ड",
+  "sum-of-number-fields": "यादीच्या वरच्या बाजूला दर्शवलेल्या संख्यात्मक सानुकूल फील्डांची बेरीज"
 }

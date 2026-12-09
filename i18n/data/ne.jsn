@@ -2388,5 +2388,6 @@
   "card-kind-story": "कथा",
   "card-kind-task": "कार्य",
   "cardKindPopup-title": "कार्डको प्रकार",
-  "card-kind-none": "साधारण कार्ड"
+  "card-kind-none": "साधारण कार्ड",
+  "sum-of-number-fields": "सूचीको माथि देखाइने संख्यात्मक अनुकूलित फिल्डहरूको योग"
 }

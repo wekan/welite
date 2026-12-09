@@ -2388,5 +2388,6 @@
   "card-kind-story": "Priča",
   "card-kind-task": "Zadatak",
   "cardKindPopup-title": "Vrsta kartice",
-  "card-kind-none": "Obična kartica"
+  "card-kind-none": "Obična kartica",
+  "sum-of-number-fields": "Zbir numeričkih prilagođenih polja prikazanih na vrhu liste"
 }

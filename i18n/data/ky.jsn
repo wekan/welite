@@ -2388,5 +2388,6 @@
   "card-kind-story": "Окуя",
   "card-kind-task": "Тапшырма",
   "cardKindPopup-title": "Карточканын түрү",
-  "card-kind-none": "Кадимки карточка"
+  "card-kind-none": "Кадимки карточка",
+  "sum-of-number-fields": "Тизменин үстүндө көрсөтүлгөн сандык атайын талаалардын суммасы"
 }

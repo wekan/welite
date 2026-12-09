@@ -2388,5 +2388,6 @@
   "card-kind-story": "Istorija",
   "card-kind-task": "Užduotis",
   "cardKindPopup-title": "Kortelės tipas",
-  "card-kind-none": "Įprasta kortelė"
+  "card-kind-none": "Įprasta kortelė",
+  "sum-of-number-fields": "Skaitinių tinkintų laukų, rodomų sąrašo viršuje, suma"
 }

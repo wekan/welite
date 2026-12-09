@@ -2388,5 +2388,6 @@
   "card-kind-story": "ストーリー",
   "card-kind-task": "タスク",
   "cardKindPopup-title": "カードの種類",
-  "card-kind-none": "通常のカード"
+  "card-kind-none": "通常のカード",
+  "sum-of-number-fields": "リストの上部に表示される数値カスタムフィールドの合計"
 }

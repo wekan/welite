@@ -2388,5 +2388,6 @@
   "card-kind-story": "ਕਹਾਣੀ",
   "card-kind-task": "ਕਾਰਜ",
   "cardKindPopup-title": "ਕਾਰਡ ਦੀ ਕਿਸਮ",
-  "card-kind-none": "ਆਮ ਕਾਰਡ"
+  "card-kind-none": "ਆਮ ਕਾਰਡ",
+  "sum-of-number-fields": "ਸੂਚੀ ਦੇ ਸਿਖਰ 'ਤੇ ਦਿਖਾਏ ਗਏ ਸੰਖਿਆਤਮਕ ਕਸਟਮ ਫੀਲਡਾਂ ਦਾ ਜੋੜ"
 }

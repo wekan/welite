@@ -2388,5 +2388,6 @@
   "card-kind-story": "Kullanıcı hikayesi",
   "card-kind-task": "Görev",
   "cardKindPopup-title": "Kart türü",
-  "card-kind-none": "Sıradan kart"
+  "card-kind-none": "Sıradan kart",
+  "sum-of-number-fields": "Listenin üst kısmında gösterilen sayısal özel alanların toplamı"
 }

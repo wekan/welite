@@ -2375,5 +2375,6 @@
   "card-kind-story": "కథ",
   "card-kind-task": "టాస్క్",
   "cardKindPopup-title": "కార్డ్ రకం",
-  "card-kind-none": "సాధారణ కార్డ్"
+  "card-kind-none": "సాధారణ కార్డ్",
+  "sum-of-number-fields": "జాబితా పైభాగంలో చూపించబడే సంఖ్యా అనుకూల ఫీల్డ్‌ల మొత్తం"
 }

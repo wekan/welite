@@ -2388,5 +2388,6 @@
   "card-kind-story": "Inkuru",
   "card-kind-task": "Igikorwa",
   "cardKindPopup-title": "Ubwoko bw'ikarata",
-  "card-kind-none": "Ikarata isanzwe"
+  "card-kind-none": "Ikarata isanzwe",
+  "sum-of-number-fields": "Igiteranyo c'ibipimo vy'imibare zihariye zerekanwa hejuru y'urutonde"
 }

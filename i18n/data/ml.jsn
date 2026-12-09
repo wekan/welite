@@ -2388,5 +2388,6 @@
   "card-kind-story": "കഥ",
   "card-kind-task": "ചുമതല",
   "cardKindPopup-title": "കാർഡ് തരം",
-  "card-kind-none": "സാധാരണ കാർഡ്"
+  "card-kind-none": "സാധാരണ കാർഡ്",
+  "sum-of-number-fields": "ലിസ്റ്റിന്റെ മുകളിൽ കാണിക്കുന്ന സംഖ്യാ ഇഷ്ടാനുസൃത ഫീൽഡുകളുടെ ആകെത്തുക"
 }

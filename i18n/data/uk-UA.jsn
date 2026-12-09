@@ -2388,5 +2388,6 @@
   "card-kind-story": "Історія",
   "card-kind-task": "Завдання",
   "cardKindPopup-title": "Тип картки",
-  "card-kind-none": "Звичайна картка"
+  "card-kind-none": "Звичайна картка",
+  "sum-of-number-fields": "Сума числових користувацьких полів, показаних угорі списку"
 }

@@ -2388,5 +2388,6 @@
   "card-kind-story": "Käyttäjätarina",
   "card-kind-task": "Tehtävä",
   "cardKindPopup-title": "Kortin tyyppi",
-  "card-kind-none": "Tavallinen kortti"
+  "card-kind-none": "Tavallinen kortti",
+  "sum-of-number-fields": "Listan yläreunassa näytettävien numeeristen mukautettujen kenttien summa"
 }

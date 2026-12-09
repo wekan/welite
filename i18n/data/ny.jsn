@@ -2388,5 +2388,6 @@
   "card-kind-story": "Nkhani",
   "card-kind-task": "Ntchito",
   "cardKindPopup-title": "Mtundu wa khadi",
-  "card-kind-none": "Khadi wamba"
+  "card-kind-none": "Khadi wamba",
+  "sum-of-number-fields": "Chiwerengero cha minda ya manambala yosinthidwa yowonetsedwa pamwamba pa mndandanda"
 }

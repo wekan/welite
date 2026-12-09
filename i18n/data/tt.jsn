@@ -2388,5 +2388,6 @@
   "card-kind-story": "Хикәя",
   "card-kind-task": "Бирем",
   "cardKindPopup-title": "Карточка төре",
-  "card-kind-none": "Гади карточка"
+  "card-kind-none": "Гади карточка",
+  "sum-of-number-fields": "Исемлек өстендә күрсәтелгән санлы махсус кырлар суммасы"
 }

@@ -2043,7 +2043,7 @@ begin
     ' AND v.customFieldId=f.id),f.showOnCard,f.automaticallyOnCard,f.alwaysOnCard,f.showLabelOnMiniCard,f.adminOnly,f.readOnly' +
     ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''story'')' +
     ',EXISTS(SELECT 1 FROM custom_field_card_kinds WHERE customFieldId=f.id AND kind=''task''),' +
-    FieldCardKindExpression('f.id', QuotedStr(CardId)) +
+    FieldCardKindExpression('f.id', QuotedStr(CardId)) + ',f.type,f.showSumAtTopOfList' +
     ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' ORDER BY f.name,f.id;');
   Edits := '';
@@ -2085,6 +2085,7 @@ begin
         FieldFlag('automaticallyOnCard', 'automatically-field-on-card', 'Add field to new cards', R[i][4]) +
         FieldFlag('alwaysOnCard', 'always-field-on-card', 'Add field to all cards', R[i][5]) +
         FieldFlag('showLabelOnMiniCard', 'showLabel-field-on-card', 'Show field label on minicard', R[i][6]) +
+        IfThen(R[i][12] = 'number', FieldFlag('showSumAtTopOfList', 'showSum-field-on-list', 'Show sum of fields at top of list', R[i][13]), '') +
         '<fieldset><legend>' + E(Words.Text('custom-field-card-kinds', 'Only on these card kinds (none ticked: every card):')) +
         '</legend><label><input type="checkbox" data-card-kind="story"' + IfThen(R[i][9] = '1', ' checked', '') +
         '> ' + E(Words.Text('card-kind-story', 'Story')) +
@@ -6196,16 +6197,16 @@ end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
-var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
+var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, NumericTotals, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
-  Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
+  Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, NumericFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
-  ShowIssueBadge:Boolean;
+  ShowIssueBadge, ShowNumericTotals:Boolean;
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
   var Row: TWLRow; Caption: string;
   begin
@@ -6219,6 +6220,23 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
         Result := Result + '<span class="wip-group-count' + IfThen(Row[4] = '1', ' is-exceeded', '') +
           '" title="' + HtmlAttr(Caption) + '">' + E(Row[2] + '/' + Row[3]) + '</span>';
       end;
+  end;
+  function NumericTotalBadge(const ListId, LaneId: string): string;
+  var Row: TWLRow; Total: string; Number: Double; Fmt: TFormatSettings;
+  begin
+    Result := '';
+    if not ShowNumericTotals then Exit;
+    Total := '0';
+    Fmt := DefaultFormatSettings; Fmt.DecimalSeparator := '.'; Fmt.ThousandSeparator := #0;
+    for Row in NumericTotals do
+      if (Row[0] = ListId) and (Row[1] = LaneId) then
+      begin
+        if not TryStrToFloat(Row[2], Number, Fmt) or IsNan(Number) or IsInfinite(Number) then Exit;
+        Total := FloatToStr(Number, Fmt);
+        Break;
+      end;
+    Result := '<span class="list-sum-badge" title="' + HtmlAttr(Words.Text('sum-of-number-fields', 'Sum of numeric fields')) +
+      '">&#8721; ' + E(Total) + '</span>';
   end;
   function ViewLink(const View: string): string;
   const Keys: array[0..6] of string = ('text', 'labels', 'xlabels', 'labelMode', 'advanced', 'last', 'sort');
@@ -6331,6 +6349,20 @@ begin
     '</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
     SettingsPanel+BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
+  ShowNumericTotals := False;
+  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  begin
+    NumericFieldScope := ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId=' +
+      QuotedStr(BoardId) + ' AND f.type=''number'' AND f.showSumAtTopOfList=1';
+    if not BoardOwnAdmin(Db, S.UserId, BoardId) then NumericFieldScope := NumericFieldScope + ' AND f.adminOnly=0';
+    ShowNumericTotals := Length(Db.Query('SELECT 1' + NumericFieldScope + ' LIMIT 1;')) > 0;
+    if ShowNumericTotals then
+      NumericTotals := Db.Query('SELECT c.listId,c.swimlaneId,SUM(CAST(REPLACE(v.value,'','',''.'') AS REAL)) ' +
+        'FROM cards c JOIN card_custom_field_values v ON v.cardId=c.id WHERE c.boardId=' + QuotedStr(BoardId) +
+        ' AND c.deletedAt IS NULL AND c.archived=0 AND v.value IS NOT NULL AND v.customFieldId IN (SELECT f.id' +
+        NumericFieldScope + ') AND ' + FieldCardKindExpression('v.customFieldId', 'c.id') + AssignedCond +
+        ' GROUP BY c.listId,c.swimlaneId;');
+  end;
   SharedRow := BoardSettingFlag(Db, BoardId, 'sharedListHeaders', False);
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color,COALESCE(type,'''') FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
@@ -6452,11 +6484,12 @@ begin
     begin
       if BoardMobile and LaneHasCurrent and (Lists[j][0] <> CurrentList) then Continue;
       WipBadges := WipGroupBadges(Lists[j][0], WipExceeded);
+      NumericBadge := NumericTotalBadge(Lists[j][0], Lanes[i][0]);
       if BoardMobile and not LaneHasCurrent then
       begin
         Canvas := Canvas + '<a class="mini-list js-select-list js-list mobile-view" id="js-list-' + HtmlAttr(Lists[j][0]) +
           '" href="#" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) +
-          '"><div class="list-header"><span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') +
+          '"><div class="list-header">' + NumericBadge + '<span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') +
           '">' + E(Lists[j][1]) + '</span>' + WipBadges + '</div></a>';
         Continue;
       end;
@@ -6489,7 +6522,7 @@ begin
           HtmlAttr(IfThen(ListFolded, Words.Text('uncollapse', 'Uncollapse'), Words.Text('collapse', 'Collapse'))) + '"><i class="fa ' +
           IfThen(ListFolded, 'fa-caret-right', 'fa-caret-down') + '"></i></a>', '') +
         IfThen(Writable and (ViewAssignedOnly = ''), SelectionCheckbox(Words, 'list', Lists[j][0], Lists[j][1]), '') +
-        '<span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') + '">' +
+        NumericBadge + '<span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') + '">' +
         E(Lists[j][1]) + '</span>' + WipBadges + Composer + '</div>' +
         '<div class="list-body js-minicards" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '">';
       Cards := Db.Query('SELECT c.id,c.title,c.sort,COALESCE(c.receivedAt,''''),COALESCE(c.startAt,''''),' +
@@ -8851,7 +8884,7 @@ begin
         (V.AsFloat >= 0) and (V.AsFloat <= High(Integer)) and (V.AsFloat = V.AsInteger) then
         Cols := Cols + ',sort=' + IntToStr(V.AsInteger)
       else if ((Path = 'showOnCard') or (Path = 'automaticallyOnCard') or (Path = 'alwaysOnCard') or (Path = 'showLabelOnMiniCard') or
-        (Path = 'adminOnly') or (Path = 'readOnly')) and
+        (Path = 'adminOnly') or (Path = 'readOnly') or (Path = 'showSumAtTopOfList')) and
         (V.JSONType = jtBoolean) then
         Cols := Cols + ',' + Path + '=' + IfThen(V.AsBoolean, '1', '0')
       else begin Error := 'Access denied'; Exit(403); end;

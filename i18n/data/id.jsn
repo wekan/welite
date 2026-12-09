@@ -2388,5 +2388,6 @@
   "card-kind-story": "Cerita",
   "card-kind-task": "Tugas",
   "cardKindPopup-title": "Jenis kartu",
-  "card-kind-none": "Kartu biasa"
+  "card-kind-none": "Kartu biasa",
+  "sum-of-number-fields": "Jumlah bidang khusus numerik yang ditampilkan di bagian atas daftar"
 }
