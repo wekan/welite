@@ -1233,8 +1233,8 @@ const Fields:array[0..2] of string=('type','color','icon');
   Defaults:array[0..2] of string=('related-to','#eb144c','link');
   Types='|related-to|blocks|is-blocked-by|fixes|is-fixed-by|duplicates|is-duplicated-by|';
 var T:TWLTenant;UserId,Actor,Board,Source,Target,Method,Member,Allowed,SourceScope,TargetScope,
-  Dependency,Scope,Columns,Values,Patch,Mutation,Guard,AfterWrite,Bindings,CardFilter,RoleBinding,RoleDecision:string;
-  Rows:TWLRows;Row:TWLRow;Input,Item,Reply:TJSONObject;Items:TJSONArray;
+  Dependency,Scope,Columns,Values,Patch,Mutation,Guard,AfterWrite,Bindings,CardFilter,RoleBinding,RoleDecision,DependencyRows,Snapshot,NextSnapshot,NextEdge,Kind:string;
+  Rows,HistoryRows:TWLRows;Row:TWLRow;Input,Item,Reply,Before,After:TJSONObject;Items:TJSONArray;
   Selector:TSelectionScope;Field:TJSONData;I:Integer;Props:array[0..2] of string;
   function TypeValid(const Value:string):Boolean;
   begin Result:=(Value<>'') and (Pos('|',Value)=0) and (Pos('|'+Value+'|',Types)>0);end;
@@ -1288,6 +1288,11 @@ var T:TWLTenant;UserId,Actor,Board,Source,Target,Method,Member,Allowed,SourceSco
       ' AND ((board_members.isAdmin=1 OR COALESCE('+RoleDecision+',COALESCE(board_members.isReadOnly,0)=0 '+
       'AND COALESCE(board_members.isCommentOnly,0)=0 AND COALESCE(board_members.isReadAssignedOnly,0)=0 '+
       'AND COALESCE(board_members.isCommentAssignedOnly,0)=0))'+Assignee+'))))';
+  end;
+  function SnapshotOf(const Selection:string):string;
+  begin
+    Result:='(SELECT json_group_array(json_object(''cardId'',targetCardId,''type'',type,''color'',color,''icon'',icon)) '+
+      'FROM (SELECT * FROM ('+Selection+') ORDER BY targetCardId))';
   end;
   procedure AddNumber(Entry:TJSONObject;const Key,Value:string);
   var Number:Int64;
@@ -1412,11 +1417,46 @@ begin
     if Method='DELETE' then Mutation:='DELETE FROM card_dependencies WHERE '+Scope+'; '
     else if Length(Rows)=0 then Mutation:='INSERT INTO card_dependencies('+Columns+') VALUES('+Values+'); '
     else Mutation:='UPDATE card_dependencies SET '+Patch+' WHERE '+Scope+'; ';
+    DependencyRows:='SELECT targetCardId,COALESCE(type,'''') AS type,COALESCE(color,'''') AS color,'+
+      'COALESCE(icon,'''') AS icon FROM card_dependencies WHERE cardId='+QuotedStr(Source)+
+      ' AND '+Selector.StringField('card_dependencies','targetCardId');
+    Snapshot:=SnapshotOf(DependencyRows);
+    NextSnapshot:=DependencyRows+' AND targetCardId<>'+QuotedStr(Target);
+    if Method<>'DELETE' then
+    begin
+      NextEdge:='SELECT '+QuotedStr(Target);
+      for I:=0 to 2 do
+      begin
+        if (Method='PUT') and (Input.Find(Fields[I])=nil) then Props[I]:=Rows[0][I];
+        NextEdge:=NextEdge+','+QuotedStr(Props[I]);
+      end;
+      NextSnapshot:=NextSnapshot+' UNION ALL '+NextEdge;
+    end;
+    HistoryRows:=T.Db.Query('SELECT '+Snapshot+', '+SnapshotOf(NextSnapshot)+';');
+    if Length(HistoryRows)<>1 then
+    begin SendError(aResponse,409,'Could not read dependencies');Exit;end;
+    Guard:=Guard+' AND '+Snapshot+'='+QuotedStr(HistoryRows[0][0]);
+    AfterWrite:=AfterWrite+' AND '+Snapshot+'='+QuotedStr(HistoryRows[0][1]);
     Bindings:='';for I:=0 to Selector.Bindings.Count-1 do Bindings:=Bindings+Selector.Bindings[I];
     if not T.Db.Exec('BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Guard+
       ' THEN 1 ELSE json(''Dependency scope changed'') END; '+Mutation+Bindings+
       'SELECT CASE WHEN '+AfterWrite+' THEN 1 ELSE json(''Dependency write changed scope'') END; COMMIT;') then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,409,'Could not save dependency');Exit;end;
+    if HistoryRows[0][0]<>HistoryRows[0][1] then
+    begin
+      Kind:='edited';
+      if HistoryRows[0][0]='[]' then Kind:='added'
+      else if HistoryRows[0][1]='[]' then Kind:='removed';
+      Before:=TJSONObject.Create(['field','cardDependencies','value',GetJSON(HistoryRows[0][0])]);
+      After:=TJSONObject.Create(['field','cardDependencies','value',GetJSON(HistoryRows[0][1])]);
+      try
+        try
+          RecordHistoryRow(T.Db,UserId,aRequest.RouteParams['boardId'],'card',Source,'dependencies',Kind,Before,After);
+        except
+          // History never fails the edit it records.
+        end;
+      finally Before.Free;After.Free;end;
+    end;
     Reply:=TJSONObject.Create(['_id',Source]);
     try
       if Method='POST' then

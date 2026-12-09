@@ -468,6 +468,46 @@ def http_checks(server, tmp, backend):
                 con.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
                             "AND json_extract(document,'$.newContent.field')='assigners'", (card_id,))
 
+        # Dependency API writes record the same edge metadata the card uses.
+        target = 'history-target'
+        with sqlite3.connect(history_db) as con:
+            con.execute('INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,createdAt,modifiedAt,dateLastActivity) '
+                        "VALUES(?,?,?,?,'History target',?,'now','now','now')",
+                        (target, board_id, lane, list_id, login['id']))
+        dependency_url = '/api/boards/%s/cards/%s/dependencies' % (board_id, card_id)
+        try:
+            status, _, reply, _ = request('POST', dependency_url, {'cardId': target, 'type': 'blocks'},
+                                          headers=auth, as_json=True)
+            assert status == 200, (status, reply)
+            for _ in range(2):
+                status, _, reply, _ = request('PUT', dependency_url + '/' + target, {'color': '#135790'},
+                                              headers=auth, as_json=True)
+                assert status == 200, (status, reply)
+            assert request('DELETE', dependency_url + '/' + target, headers=auth)[0] == 200
+            with sqlite3.connect(history_db) as con:
+                docs = con.execute(
+                    "SELECT document FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                    "AND json_extract(document,'$.newContent.field')='cardDependencies'", (card_id,),
+                ).fetchall()
+            history = {row['changeType']: row for row in (json.loads(doc[0]) for doc in docs)}
+            assert len(docs) == 3 and history.keys() == {'added', 'edited', 'removed'}
+            initial = {'cardId': target, 'type': 'blocks', 'color': '#eb144c', 'icon': 'link'}
+            updated = dict(initial, color='#135790')
+            assert history['added']['previousContent']['value'] == []
+            assert history['added']['newContent']['value'] == [initial]
+            assert history['edited']['previousContent']['value'] == [initial]
+            assert history['edited']['newContent']['value'] == [updated]
+            assert history['removed']['previousContent']['value'] == [updated]
+            assert history['removed']['newContent']['value'] == []
+            status, _, page, _ = request('GET', '/b/%s/history?group=dependencies' % board_id, cookie=owner)
+            assert status == 200 and b'Blocks: History target' in page
+        finally:
+            with sqlite3.connect(history_db) as con:
+                con.execute('DELETE FROM card_dependencies WHERE targetCardId=?', (target,))
+                con.execute('DELETE FROM cards WHERE id=?', (target,))
+                con.execute("DELETE FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                            "AND json_extract(document,'$.newContent.field')='cardDependencies'", (card_id,))
+
         # Both Scrum container kinds are returned with their metadata and revision.
         def scrum_method(name, args):
             status, _, body, _ = request('POST', '/_methods/scrum.' + name, args,
