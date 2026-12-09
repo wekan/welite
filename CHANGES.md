@@ -5,8 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
-- Edit checklist items as text with Markdown checkbox markers. Preview
-  additions and removals before confirming. The save preserves metadata
+- Edit checklist items as text from Checklist Actions with Markdown
+  checkbox markers. Preview additions and removals before confirming.
+  The save preserves metadata
   on matched items and records the edit in History for undo and redo.
 - Restore, undo, and redo saved bulk checklist edits from History,
   including item order, completion and additions or removals. The

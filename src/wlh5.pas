@@ -1611,7 +1611,8 @@ begin
       Checklist := Checklist + Deadline('', ChecklistUrl, 'checklist');
     if Writable then
       Checklist := Checklist + '<a class="fa fa-navicon checklist-details-menu js-open-checklist-details-menu" href="#" data-checklist="' +
-        HtmlAttr(Lists[i][0]) + '" title="' + HtmlAttr(Words.Text('checklistActionsPopup-title', 'Checklist Actions')) +
+        HtmlAttr(Lists[i][0]) + '" data-edit-text="' + HtmlAttr(ChecklistUrl + '/items/text') +
+        '" title="' + HtmlAttr(Words.Text('checklistActionsPopup-title', 'Checklist Actions')) +
         '" aria-label="' + HtmlAttr(Words.Text('checklistActionsPopup-title', 'Checklist Actions')) + '"></a>';
     Checklist := Checklist + '<h4 class="title' +
       IfThen(Writable, ' js-open-inlined-form is-editable" data-opens="edit-checklist-title', '') + '">' +
@@ -1620,8 +1621,8 @@ begin
       Checklist := Checklist + InlinedForm('js-edit-checklist-title', ChecklistUrl + '/title',
         Words.Text('checklist', 'Checklist'), Lists[i][1], True);
     if Writable then
-      Checklist := Checklist + '<a class="js-edit-checklist-items-as-text" href="' + HtmlAttr(ChecklistUrl + '/items/text') +
-        '">' + E(Words.Text('edit-checklist-items-as-text', 'Edit as text')) + '</a>';
+      Checklist := Checklist + '<noscript><a class="js-edit-checklist-items-as-text" href="' + HtmlAttr(ChecklistUrl + '/items/text') +
+        '">' + E(Words.Text('edit-checklist-items-as-text', 'Edit as text')) + '</a></noscript>';
     if Writable then
       Checklist := Checklist + '<form class="js-checklist-visibility" method="post" action="' +
         HtmlAttr(ChecklistUrl + '/visibility') + '" up-submit up-target=".board-wrapper">' +
@@ -1770,6 +1771,8 @@ begin
 
   Result := '<template class="js-pop-over-template" data-pop="checklist-actions" data-title="' +
     HtmlAttr(Words.Text('checklistActionsPopup-title', 'Checklist Actions')) + '"><div class="content"><ul class="pop-over-list"><li>' +
+    '<a class="js-edit-checklist-items-as-text" href="#"><i class="fa fa-pencil"></i> ' +
+    E(Words.Text('edit-checklist-items-as-text', 'Edit as text')) + ' ...</a></li><li>' +
     '<a class="js-delete-checklist delete-checklist" href="#"><i class="fa fa-trash"></i> ' + E(Words.Text('delete', 'Delete')) +
     ' ...</a></li>' + IfThen(CanExport, '<li><a class="js-export-checklist" href="#">' +
       E(Words.Text('export', 'Export')) + '</a></li>', '') +
