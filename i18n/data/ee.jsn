@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "eƒe ɣeyiɣi va yi",
+  "at-risk-reason-due-soon": "ele be woawu enu le ŋkeke eve me, eye wowɔ eƒe nuwo ƒe afã ko",
+  "at-risk-reason-blocked": "__card__ xe mɔ nɛ",
+  "at-risk-reason-idle": "dɔ aɖeke mele ŋkeke __days__ me o",
   "activity-changedDescription": "trɔ̃ %s ƒe numeɖeɖe",
   "act-removedChecklistItem": "ɖe ŋkuɖodzinudzesi ƒe nane __checklistItem__ ɖa le ŋkuɖodzinudzesi __checklist__ me le kaɖi __card__ ŋu le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",
   "act-joinAssignee": "de __assignee__ kaɖi __card__ ŋu le xexlẽdzesi __list__ me le tsiƒuƒu __swimlane__ me le kpekpeɖeŋu __board__ dzi",

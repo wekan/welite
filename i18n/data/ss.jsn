@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "sesendlulile sikhatsi",
+  "at-risk-reason-due-soon": "kufanele kuphele emalangeni lamabili kodvwa kwentiwe ngaphansi kwesigamu seluhla",
+  "at-risk-reason-blocked": "kuvinjwe ngu __card__",
+  "at-risk-reason-idle": "kute umsebenti emalangeni langu __days__",
   "activity-changedDescription": "ushintje inchazelo ya-%s",
   "act-removedChecklistItem": "ususe intfo __checklistItem__ eluhlwini lwekuhlola __checklist__ ekhadini __card__ eluhlwini __list__ emzileni __swimlane__ ebhodini __board__",
   "act-joinAssignee": "unike __assignee__ umsebenti ekhadini __card__ eluhlwini __list__ emzileni __swimlane__ ebhodini __board__",

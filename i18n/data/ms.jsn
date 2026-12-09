@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "tertunggak",
+  "at-risk-reason-due-soon": "perlu siap dalam dua hari dengan kurang daripada separuh senarai semak selesai",
+  "at-risk-reason-blocked": "disekat oleh __card__",
+  "at-risk-reason-idle": "tiada aktiviti selama __days__ hari",
   "activity-changedDescription": "menukar penerangan bagi %s",
   "act-removedChecklistItem": "membuang item senarai semak __checklistItem__ daripada senarai semak __checklist__ di kad __card__ di senarai __list__ di swimlane __swimlane__ di papan __board__",
   "act-joinAssignee": "menugaskan __assignee__ ke kad __card__ di senarai __list__ di swimlane __swimlane__ di papan __board__",

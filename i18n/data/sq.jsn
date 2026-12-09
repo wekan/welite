@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "me vonesë",
+  "at-risk-reason-due-soon": "afati brenda dy ditëve me më pak se gjysmën e listës së kryer",
+  "at-risk-reason-blocked": "bllokuar nga __card__",
+  "at-risk-reason-idle": "asnjë veprimtari prej __days__ ditësh",
   "activity-changedDescription": "ndryshoi përshkrimin e %s",
   "act-removedChecklistItem": "hoqi artikullin __checklistItem__ nga lista e kontrollit __checklist__ te karta __card__ në listën __list__ në korsinë __swimlane__ në tabelën __board__",
   "act-joinAssignee": "caktoi __assignee__ te karta __card__ në listën __list__ në korsinë __swimlane__ në tabelën __board__",

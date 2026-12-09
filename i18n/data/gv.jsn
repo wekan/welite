@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "lurg y traa",
+  "at-risk-reason-due-soon": "cooie taghyn daa laa as ny sloo na lieh jeh'n rolley jeant",
+  "at-risk-reason-blocked": "er ny lhiettal liorish __card__",
+  "at-risk-reason-idle": "gyn obbyr rish __days__ laa",
   "activity-changedDescription": "ren eh coontey %s y chaghlaa",
   "act-removedChecklistItem": "gow nhee __checklistItem__ jeh rolley scrutaghey __checklist__ ec kaart __card__ ayns rolley __list__ ayns cassan __swimlane__ er boayrd __board__",
   "act-joinAssignee": "cur __assignee__ rish kaart __card__ ayns rolley __list__ ayns cassan __swimlane__ er boayrd __board__",

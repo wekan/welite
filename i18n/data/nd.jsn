@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "kudlulwe isikhathi",
+  "at-risk-reason-due-soon": "kumele kuqedwe ngensuku ezimbili kodwa kwenziwe ngaphansi kwengxenye yohlu",
+  "at-risk-reason-blocked": "kuvinjwe ngu __card__",
+  "at-risk-reason-idle": "akulamsebenzi okwensuku ezingu __days__",
   "activity-changedDescription": "utshintshe incazelo ye %s",
   "act-removedChecklistItem": "ususe into __checklistItem__ kuluhlu lokuhlola __checklist__ ekhadini __card__ kuluhlu __list__ emzileni __swimlane__ ebhodini __board__",
   "act-joinAssignee": "unike __assignee__ umsebenzi ekhadini __card__ kuluhlu __list__ emzileni __swimlane__ ebhodini __board__",

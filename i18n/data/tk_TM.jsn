@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "möhleti geçen",
+  "at-risk-reason-due-soon": "iki günüň içinde gutarmaly we barlag sanawynyň ýarysyndan azy edilen",
+  "at-risk-reason-blocked": "__card__ tarapyndan petiklenen",
+  "at-risk-reason-idle": "__days__ gün hiç hili hereket ýok",
   "activity-changedDescription": "%s beýanyny üýtgetdi",
   "act-removedChecklistItem": "__board__ tagtadaky __swimlane__ ýodadaky __list__ sanawdaky __card__ kartoçkadaky __checklist__ barlag sanawyndan __checklistItem__ elementini aýyrdy",
   "act-joinAssignee": "__board__ tagtadaky __swimlane__ ýodadaky __list__ sanawdaky __card__ kartoçkasyna __assignee__ belledi",

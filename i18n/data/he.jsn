@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "באיחור",
+  "at-risk-reason-due-soon": "יעד בתוך יומיים ופחות ממחצית רשימת הבדיקה בוצעה",
+  "at-risk-reason-blocked": "חסום על ידי __card__",
+  "at-risk-reason-idle": "ללא פעילות כבר __days__ ימים",
   "activity-changedDescription": "התיאור של %s השתנה",
   "act-removedChecklistItem": "פריט הסימון __checklistItem__ הוסר מרשימת המטלות __checklist__ בכרטיס __card__ ברשימה __list__ במסלול __swimlane__ בלוח __board__",
   "act-joinAssignee": "__assignee__ הוקצה לכרטיס __card__ ברשימה __list__ במסלול __swimlane__ בלוח __board__",

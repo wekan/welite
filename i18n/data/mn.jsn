@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "хугацаа хэтэрсэн",
+  "at-risk-reason-due-soon": "хоёр хоногийн дотор дуусах ёстой, шалгах жагсаалтын хагасаас бага нь хийгдсэн",
+  "at-risk-reason-blocked": "__card__ хаасан",
+  "at-risk-reason-idle": "__days__ хоног ямар ч үйл ажиллагаа алга",
   "activity-changedDescription": "%s-ийн тайлбарыг өөрчлөв",
   "act-removedChecklistItem": "__board__ самбарын __swimlane__ усан замын __list__ жагсаалтын __card__ картын __checklist__ шалгах хуудаснаас __checklistItem__ зүйлийг хасав",
   "act-joinAssignee": "__board__ самбарын __swimlane__ усан замын __list__ жагсаалтын __card__ картанд __assignee__-г хариуцагчаар томилов",

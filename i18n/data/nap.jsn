@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "'n ritardo",
+  "at-risk-reason-due-soon": "scade 'nfra duje juorne cu meno d''a metà d''a lista fatta",
+  "at-risk-reason-blocked": "bluccata 'a __card__",
+  "at-risk-reason-idle": "nisciuna attività 'a __days__ juorne",
   "activity-changedDescription": "descrizzione cagnata 'e %s",
   "act-removedChecklistItem": "ha levato ll'elemento __checklistItem__ d' 'a lista 'e cuntrollo __checklist__ d' 'a carta __card__ d' 'a lista __list__ int' 'a swimlane __swimlane__ d' 'a tavula __board__",
   "act-joinAssignee": "ha assignato __assignee__ â carta __card__ d' 'a lista __list__ int' 'a swimlane __swimlane__ d' 'a tavula __board__",

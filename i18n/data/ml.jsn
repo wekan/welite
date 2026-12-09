@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "കാലാവധി കഴിഞ്ഞു",
+  "at-risk-reason-due-soon": "രണ്ട് ദിവസത്തിനുള്ളിൽ അവസാന തീയതി, ചെക്ക്‌ലിസ്റ്റിന്റെ പകുതിയിൽ താഴെ മാത്രം പൂർത്തി",
+  "at-risk-reason-blocked": "__card__ തടഞ്ഞിരിക്കുന്നു",
+  "at-risk-reason-idle": "__days__ ദിവസമായി പ്രവർത്തനമില്ല",
   "activity-changedDescription": "%s എന്നതിന്റെ വിവരണം മാറ്റി",
   "act-removedChecklistItem": "__board__ ബോർഡിലെ __swimlane__ സ്വിംലെയിനിലെ __list__ പട്ടികയിലെ __card__ കാർഡിലുള്ള __checklist__ ചെക്ക്‌ലിസ്റ്റിൽ നിന്ന് __checklistItem__ ഇനം നീക്കം ചെയ്തു",
   "act-joinAssignee": "__board__ ബോർഡിലെ __swimlane__ സ്വിംലെയിനിലെ __list__ പട്ടികയിലെ __card__ കാർഡിലേക്ക് __assignee__ നെ ചുമതലപ്പെടുത്തി",

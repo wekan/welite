@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "te let",
+  "at-risk-reason-due-soon": "binnen twa dagen ferfallen mei minder as de helte fan de kontrôlelist dien",
+  "at-risk-reason-blocked": "blokkearre troch __card__",
+  "at-risk-reason-idle": "gjin aktiviteit foar __days__ dagen",
   "activity-changedDescription": "beskriuwing feroare fan %s",
   "act-removedChecklistItem": "kontrolelistitem __checklistItem__ fuortsmiten fan kontrolelist __checklist__ by kaart __card__ by list __list__ by baan __swimlane__ oan boerd __board__",
   "act-joinAssignee": "__assignee__ tawiisd oan kaart __card__ by list __list__ by baan __swimlane__ oan boerd __board__",

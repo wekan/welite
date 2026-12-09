@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "dale ennañ",
+  "at-risk-reason-due-soon": "termen a-benn daou zevezh gant nebeutoc'h eget an hanter eus e roll-gwiriañ graet",
+  "at-risk-reason-blocked": "stanket gant __card__",
+  "at-risk-reason-idle": "oberiantiz ebet abaoe __days__ devezh",
   "activity-changedDescription": "kemmet deskrivadur %s",
   "act-removedChecklistItem": "en deus dilamet an elfenn __checklistItem__ eus ar roll-gwiriañ __checklist__ er gartenn __card__ er roll __list__ en trepas __swimlane__ war an daolenn __board__",
   "act-joinAssignee": "en deus fiziet ar gartenn __card__ e __assignee__ er roll __list__ en trepas __swimlane__ en daolenn __board__",

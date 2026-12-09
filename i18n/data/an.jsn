@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "vencida",
+  "at-risk-reason-due-soon": "vence en dos días con menos d'a metat d'a suya lista feita",
+  "at-risk-reason-blocked": "bloqueyada per __card__",
+  "at-risk-reason-idle": "sin actividat en __days__ días",
   "activity-changedDescription": "cambió a descripción de %s",
   "act-removedChecklistItem": "ha sacau l'elemento __checklistItem__ d'a lista de comprebación __checklist__ d'a tarcheta __card__ en a lista __list__ d'o carril __swimlane__ d'o tablero __board__",
   "act-joinAssignee": "ha asignau a __assignee__ a la tarcheta __card__ en a lista __list__ d'o carril __swimlane__ d'o tablero __board__",

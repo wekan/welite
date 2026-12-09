@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "in ritardu",
+  "at-risk-reason-due-soon": "iscadet intro de duas dies cun mancu de sa metade de sa lista fata",
+  "at-risk-reason-blocked": "blocada dae __card__",
+  "at-risk-reason-idle": "peruna atividade dae __days__ dies",
   "activity-changedDescription": "at cambiadu sa descritzione de %s",
   "act-removedChecklistItem": "at bogadu s'elementu __checklistItem__ dae sa lista de controllu __checklist__ in sa carta __card__ in sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",
   "act-joinAssignee": "at assignadu __assignee__ a sa carta __card__ in sa lista __list__ in sa corsia __swimlane__ in sa tàula __board__",

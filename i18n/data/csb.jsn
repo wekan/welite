@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "pò terminie",
+  "at-risk-reason-due-soon": "termin w dwa dni ë zrobiono mni jak pół lëstë",
+  "at-risk-reason-blocked": "zablokòwónô przez __card__",
+  "at-risk-reason-idle": "nijednégò dzejaniô òd __days__ dni",
   "activity-changedDescription": "zmienił òpisënk w %s",
   "act-removedChecklistItem": "rëmôł element __checklistItem__ z lëstë kòntrólny __checklist__ na kôrce __card__ na lësce __list__ w stegnie __swimlane__ na tôfli __board__",
   "act-joinAssignee": "przëpisôł __assignee__ do kôrtë __card__ na lësce __list__ w stegnie __swimlane__ na tôfli __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "aig om mänd",
+  "at-risk-reason-due-soon": "lopaig kahten päivän aigan i tehtud om vähemba poliže nimikirjaspäi",
+  "at-risk-reason-blocked": "sen salbab __card__",
+  "at-risk-reason-idle": "ei ole radod __days__ päiväd",
   "activity-changedDescription": "vajehti kuvadusen objektal %s",
   "act-removedChecklistItem": "Heittud koht __checklistItem__ kodvindlugetišespäi __checklist__ kartal __card__ lugetišes __list__ ujundšoidul __swimlane__ laudal __board__",
   "act-joinAssignee": "Andoi __assignee__ kartale __card__ lugetišes __list__ ujundšoidul __swimlane__ laudal __board__",

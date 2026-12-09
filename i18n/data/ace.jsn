@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "leupah watèe",
+  "at-risk-reason-due-soon": "abéh lam dua uroe, kurang nibak siteungoh checklist ka lheuh",
+  "at-risk-reason-blocked": "geutham lé __card__",
+  "at-risk-reason-idle": "hana buet __days__ uroe",
   "activity-changedDescription": "geuubah deskripsi bak %s",
   "act-removedChecklistItem": "geuhapus item checklist __checklistItem__ nibak checklist __checklist__ bak kad __card__ bak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",
   "act-joinAssignee": "geutugaih __assignee__ u kad __card__ bak dapeuta __list__ bak swimlane __swimlane__ bak papan __board__",

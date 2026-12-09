@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "e fetilwe ke nako",
+  "at-risk-reason-due-soon": "e lokela ho fela ka matsatsi a mabedi mme ho entswe ka tlase ho halofo ya lethathamo",
+  "at-risk-reason-blocked": "e thibilwe ke __card__",
+  "at-risk-reason-idle": "ha ho mosebetsi ka matsatsi a __days__",
   "activity-changedDescription": "o fetotse tlhaloso ya %s",
   "act-removedChecklistItem": "o tlositse ntho ya lenane la tlhahlobo __checklistItem__ lenaneng la tlhahlobo __checklist__ kareteng __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",
   "act-joinAssignee": "o abetse __assignee__ karete __card__ lenaneng __list__ tseleng ya ho sesa __swimlane__ botong __board__",

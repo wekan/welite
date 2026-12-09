@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "forfalt",
+  "at-risk-reason-due-soon": "forfaller innen to dager med mindre enn halvparten av sjekklista gjort",
+  "at-risk-reason-blocked": "blokkert av __card__",
+  "at-risk-reason-idle": "ingen aktivitet på __days__ dager",
   "activity-changedDescription": "endret beskrivelsen av %s",
   "act-removedChecklistItem": "fjernet sjekklistepunkt __checklistItem__ fra sjekklisten __checklist__ på kort __card__ i liste __list__ i svømmebane __swimlane__ på tavle __board__",
   "act-joinAssignee": "tildelte __assignee__ til kort __card__ i liste __list__ i svømmebane __swimlane__ på tavle __board__",

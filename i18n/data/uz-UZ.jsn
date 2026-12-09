@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "muddati o'tgan",
+  "at-risk-reason-due-soon": "ikki kun ichida tugashi kerak va ro'yxatning yarmidan kami bajarilgan",
+  "at-risk-reason-blocked": "__card__ to'sib qo'ygan",
+  "at-risk-reason-idle": "__days__ kundan beri hech qanday faollik yo'q",
   "activity-changedDescription": "%s tavsifi oʻzgartirildi",
   "act-removedChecklistItem": "__board__ taxtasidagi __swimlane__ yoʻlagidagi __list__ roʻyxatidagi __card__ kartasidagi __checklist__ nazorat roʻyxatidan __checklistItem__ elementi olib tashlandi",
   "act-joinAssignee": "__board__ taxtasidagi __swimlane__ yoʻlagidagi __list__ roʻyxatidagi __card__ kartasiga __assignee__ tayinlandi",

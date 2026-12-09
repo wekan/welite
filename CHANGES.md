@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show At Risk on minicards in the Minicard pane's date order. The
+  localized tooltip explains overdue dates, unfinished checklists,
+  visible blockers, and inactivity when they reach WeKan's risk threshold.
 - Run Pomodoro work and break countdowns from the card's Time section.
   Every fourth completed work interval starts a longer break. Completed
   and interrupted work adds to spent time and History.

@@ -109,7 +109,7 @@ implementation
 
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
-  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst,
+  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk,
   wlcrypt, wlscrummerge, wlselect, wlcfspec;
 
 const
@@ -3754,7 +3754,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Flowtime, Pomodoro: Boolean;
+    Flowtime, Pomodoro, AtRisk: Boolean;
     Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
@@ -3871,6 +3871,7 @@ begin
     Result.SpentTime := Flag('allowsSpentTimeOnMinicard', Flag('allowsSpentTime', True));
     Result.Flowtime := Flag('allowsFlowtimeOnMinicard', False);
     Result.Pomodoro := Flag('allowsPomodoroOnMinicard', False);
+    Result.AtRisk := Flag('allowsAtRiskOnMinicard', True);
     Result.Location := Flag('allowsLocationOnMinicard', False);
     Result.LastActivity := Flag('allowsActivitiesOnMinicard', False);
     Result.DescriptionBadge := Flag('allowsDescriptionBadgeOnMinicard', True);
@@ -4291,6 +4292,81 @@ begin
       IntToStr(Done) + '/' + IntToStr(Total) + '</span></div>';
 end;
 
+function MinicardRiskBadge(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
+var SourceBoard, SourceCard, Visible, Caption, Text: string;
+    Rows, Lists: TWLRows;
+    Input: TMinicardRiskInput;
+    Reason: TMinicardRiskReason;
+    i: Integer;
+begin
+  Result := '';
+  SourceBoard := BoardId;
+  SourceCard := CardId;
+  if LinkedId <> '' then
+  begin
+    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+    if not (BoardCanRead(Db, UserId, SourceBoard) or
+      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+  end;
+  Rows := Db.Query('SELECT c.dueAt,c.dateLastActivity,c.modifiedAt,c.listId,COALESCE(l.swimlaneId,'''') ' +
+    'FROM cards c LEFT JOIN lists l ON l.id=c.listId WHERE c.id=' + QuotedStr(SourceCard) +
+    ' AND c.boardId=' + QuotedStr(SourceBoard) + ' AND c.archived=0 AND c.deletedAt IS NULL ' +
+    'AND COALESCE(c.dueComplete,0)=0 AND COALESCE(c.endAt,'''')='''';');
+  if Length(Rows) = 0 then Exit;
+  Input := Default(TMinicardRiskInput);
+  Input.NowUTC := LocalTimeToUniversal(Now);
+  Input.HasDue := TryISO8601ToDate(Rows[0][0], Input.DueUTC, True);
+  Input.HasLastActivity := TryISO8601ToDate(Rows[0][1], Input.LastActivityUTC, True);
+  if not Input.HasLastActivity then
+    Input.HasLastActivity := TryISO8601ToDate(Rows[0][2], Input.LastActivityUTC, True);
+  if Input.HasLastActivity and (Input.NowUTC - Input.LastActivityUTC >= 14) then
+  begin
+    Lists := Db.Query('SELECT id FROM lists WHERE boardId=' + QuotedStr(SourceBoard) +
+      ' AND archived=0 AND deletedAt IS NULL AND COALESCE(swimlaneId,'''')=' + QuotedStr(Rows[0][4]) + ' ORDER BY sort,id;');
+    for i := 1 to High(Lists) - 1 do
+      if Lists[i][0] = Rows[0][3] then Input.MiddleList := True;
+  end;
+  if Input.HasDue and (Input.DueUTC >= Input.NowUTC) and (Input.DueUTC - Input.NowUTC <= 2) then
+  begin
+    Rows := Db.Query('SELECT COUNT(*),COALESCE(SUM(i.isFinished=1),0) FROM checklist_items i ' +
+      'JOIN checklists l ON l.id=i.checklistId WHERE l.cardId=' + QuotedStr(SourceCard) + ';');
+    if Length(Rows) > 0 then
+    begin
+      Input.ChecklistTotal := StrToIntDef(Rows[0][0], 0);
+      Input.ChecklistDone := StrToIntDef(Rows[0][1], 0);
+    end;
+  end;
+  Visible := '';
+  if not BoardCanRead(Db, UserId, SourceBoard) then
+    Visible := ' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId=' +
+      QuotedStr(UserId) + ')';
+  Rows := Db.Query('SELECT c.title FROM card_dependencies d JOIN cards c ON c.id=d.targetCardId ' +
+    'WHERE d.cardId=' + QuotedStr(SourceCard) + ' AND d.type=''is-blocked-by'' AND c.boardId=' +
+    QuotedStr(SourceBoard) + ' AND c.deletedAt IS NULL AND c.archived=0 AND COALESCE(c.dueComplete,0)=0 ' +
+    'AND COALESCE(c.endAt,'''')=''''' + Visible + ' ORDER BY d.rowid;');
+  Input.OpenBlockerCount := Length(Rows);
+  for i := 0 to High(Rows) do
+  begin
+    if i > 0 then Input.OpenBlockerTitles := Input.OpenBlockerTitles + ', ';
+    Input.OpenBlockerTitles := Input.OpenBlockerTitles + Rows[i][0];
+  end;
+  Caption := '';
+  for Reason in MinicardRisk(Input) do
+  begin
+    case Reason.Key of
+      'at-risk-reason-overdue': Text := Words.Text('at-risk-reason-overdue', 'overdue');
+      'at-risk-reason-due-soon': Text := Words.Text('at-risk-reason-due-soon', 'due within two days with less than half of its checklist done');
+      'at-risk-reason-blocked': Text := StringReplace(Words.Text('at-risk-reason-blocked', 'blocked by __card__'), '__card__', Reason.Value, [rfReplaceAll]);
+      'at-risk-reason-idle': Text := StringReplace(Words.Text('at-risk-reason-idle', 'no activity for __days__ days'), '__days__', Reason.Value, [rfReplaceAll]);
+    end;
+    if Caption <> '' then Caption := Caption + '; ';
+    Caption := Caption + Text;
+  end;
+  if Caption <> '' then
+    Result := '<div class="badge badge-state-image-only minicard-at-risk js-minicard-at-risk" title="' +
+      HtmlAttr(Caption) + '"><span class="badge-icon"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span></div>';
+end;
+
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; const Shows: TMinicardShows;
   const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup, ListTitle, CardKind, FlowCount, PomodoroCount:string): string;
 const
@@ -4349,6 +4425,8 @@ begin
   Line := '';
   for n := 0 to High(Shows.DateOrder) do
   begin
+    if (Shows.DateOrder[n] = 'atRisk') and Shows.AtRisk then
+      Line := Line + MinicardRiskBadge(Db, Words, UserId, BoardId, CardId, LinkedId);
     i := IndexStr(Shows.DateOrder[n], Kinds);
     if (i >= 0) and Shows.Dates[i] and (Dates[i] <> '') then
     begin

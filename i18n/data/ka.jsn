@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ვადაგადაცილებული",
+  "at-risk-reason-due-soon": "ვადა ორ დღეში, შემოწმების სიის ნახევარზე ნაკლებია შესრულებული",
+  "at-risk-reason-blocked": "დაბლოკილია __card__-ის მიერ",
+  "at-risk-reason-idle": "__days__ დღეა აქტივობა არ არის",
   "activity-changedDescription": "შეცვალა %s-ის აღწერა",
   "act-removedChecklistItem": "წაშალა პუნქტი __checklistItem__ საკონტროლო სიიდან __checklist__, ბარათი __card__, სია __list__, ბილიკი __swimlane__, დაფა __board__",
   "act-joinAssignee": "მიანიჭა __assignee__ ბარათს __card__, სია __list__, ბილიკი __swimlane__, დაფა __board__",

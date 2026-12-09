@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "e rtård",
+  "at-risk-reason-due-soon": "a echeyance dins deus djoûs avou moens del mitan di s' djivêye di verifiaedje fwaite",
+  "at-risk-reason-blocked": "blokêye pa __card__",
+  "at-risk-reason-idle": "nole activité dispoy __days__ djoûs",
   "activity-changedDescription": "a candjî l' discrijhaedje di %s",
   "act-removedChecklistItem": "a oisté l' elemint __checklistItem__ del djivêye di verifiaedje __checklist__ del cåte __card__ del djivêye __list__ do coridôr __swimlane__ do tåvlea __board__",
   "act-joinAssignee": "a dné __assignee__ al cåte __card__ del djivêye __list__ do coridôr __swimlane__ do tåvlea __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "dib u dhacay",
+  "at-risk-reason-due-soon": "waa inay dhammaataa laba maalmood gudahood, wax ka yar kala bar liiskeeda ayaa la sameeyay",
+  "at-risk-reason-blocked": "waxaa xannibay __card__",
+  "at-risk-reason-idle": "wax hawl ah ma jirto __days__ maalmood",
   "activity-changedDescription": "wuxuu beddelay sharraxaadda %s",
   "act-removedChecklistItem": "wuxuu qodobka __checklistItem__ ka saaray liiska hubinta __checklist__ ee kaarka __card__ ee liiska __list__ ee waddada __swimlane__ ee sabuuradda __board__",
   "act-joinAssignee": "wuxuu __assignee__ u xilsaaray kaarka __card__ ee liiska __list__ ee waddada __swimlane__ ee sabuuradda __board__",

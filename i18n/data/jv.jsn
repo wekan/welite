@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "telat",
+  "at-risk-reason-due-soon": "tenggat ing rong dina lan kurang saka separo daftar priksa rampung",
+  "at-risk-reason-blocked": "diblokir dening __card__",
+  "at-risk-reason-idle": "ora ana kagiyatan suwene __days__ dina",
   "activity-changedDescription": "ngowahi katrangan %s",
   "act-removedChecklistItem": "mbusak item dhaptar priksa __checklistItem__ saka dhaptar priksa __checklist__ ing kertu __card__ ing dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",
   "act-joinAssignee": "menehi tugas marang __assignee__ ing kertu __card__ ing dhaptar __list__ ing swimlane __swimlane__ ing papan __board__",

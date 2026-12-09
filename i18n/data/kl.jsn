@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "kingusinaarpoq",
+  "at-risk-reason-due-soon": "ulluni marlunni killigititaqarpoq, misissuiffissallu affaata ataa naammassineqarpoq",
+  "at-risk-reason-blocked": "__card__ -mit matuneqarpoq",
+  "at-risk-reason-idle": "ulluni __days__ -ni suliaqanngilaq",
   "activity-changedDescription": "%s-ip nassuiaataa allanngortippaa",
   "act-removedChecklistItem": "misissuiffiusumik immikkoortoq __checklistItem__ misissuiffiusumit __checklist__ peerpaa, kortsimi __card__ allattorsimaffimmi __list__ aqqummi __swimlane__ ilisarnaammi __board__",
   "act-joinAssignee": "__assignee__ kortsimut __card__ suliassinneqarpoq, allattorsimaffimmi __list__ aqqummi __swimlane__ ilisarnaammi __board__",

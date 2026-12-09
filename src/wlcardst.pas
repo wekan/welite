@@ -852,7 +852,7 @@ function PieceOf(const Field: string): string;
 begin
   case Field of
     'labels': Result := 'labels';
-    'receivedDate', 'startDate', 'dueDate', 'endDate': Result := 'dates';
+    'receivedDate', 'startDate', 'dueDate', 'endDate', 'atRisk': Result := 'dates';
     'members': Result := 'members';
     'assignee': Result := 'assignees';
     'comments': Result := 'comments';
@@ -932,6 +932,7 @@ begin
       'startDate': Push(Result, 'start');
       'dueDate': Push(Result, 'due');
       'endDate': Push(Result, 'end');
+      'atRisk': if Side = 'minicard' then Push(Result, 'atRisk');
     end;
 end;
 
@@ -976,7 +977,7 @@ begin
   SetLength(MinicardLayout.Sections, 14);
   MinicardLayout.Sections[0] := Sec('scrum', ['scrumSprint', 'scrumPastSprints', 'scrumRelease', 'scrumAcceptanceCriteria', 'scrumBacklogRank',
     'scrumIssueType']);
-  MinicardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'endDate']);
+  MinicardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'atRisk', 'endDate']);
   MinicardLayout.Sections[2] := Sec('time', ['spentTime', 'flowtime', 'pomodoro']);
   MinicardLayout.Sections[3] := Sec('labels', ['labels', 'stickers', 'location']);
   MinicardLayout.Sections[4] := Sec('customFields', ['customFields']);

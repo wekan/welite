@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "просрочена",
+  "at-risk-reason-due-soon": "срок через два дня, а выполнено меньше половины чек-листа",
+  "at-risk-reason-blocked": "заблокирована карточкой __card__",
+  "at-risk-reason-idle": "нет активности __days__ дн.",
   "activity-changedDescription": "изменил(а) описание у %s",
   "act-removedChecklistItem": "удалил пункт __checklistItem__ из контрольного списка __checklist__ в карточке __card__ в списке __list__ на дорожке __swimlane__ доски __board__",
   "act-joinAssignee": "назначил исполнителя __assignee__ на карточку __card__ в списке __list__ на дорожке __swimlane__ доски __board__",

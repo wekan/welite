@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "üle tähtaja",
+  "at-risk-reason-due-soon": "tähtaeg kahe päeva pärast ja vähem kui pool kontrollnimekirjast tehtud",
+  "at-risk-reason-blocked": "blokeeritud kaardi __card__ poolt",
+  "at-risk-reason-idle": "__days__ päeva ilma tegevuseta",
   "activity-changedDescription": "muutis kirjeldust objektil %s",
   "act-removedChecklistItem": "eemaldas kontrollnimekirja elemendi __checklistItem__ kontrollnimekirjast __checklist__ kaardil __card__ nimekirjas __list__ ujulas __swimlane__ laual __board__",
   "act-joinAssignee": "määras __assignee__ kaardile __card__ nimekirjas __list__ ujulas __swimlane__ laual __board__",

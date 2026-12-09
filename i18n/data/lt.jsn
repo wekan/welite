@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "pavėluota",
+  "at-risk-reason-due-soon": "terminas per dvi dienas, o atlikta mažiau nei pusė kontrolinio sąrašo",
+  "at-risk-reason-blocked": "užblokuota kortelės __card__",
+  "at-risk-reason-idle": "jokios veiklos __days__ dienas",
   "activity-changedDescription": "pakeitė %s aprašymą",
   "act-removedChecklistItem": "pašalino kontrolinio sąrašo elementą __checklistItem__ iš kontrolinio sąrašo __checklist__ kortelėje __card__ sąraše __list__ plaukimo juostoje __swimlane__ lentoje __board__",
   "act-joinAssignee": "priskyrė __assignee__ kortelei __card__ sąraše __list__ plaukimo juostoje __swimlane__ lentoje __board__",

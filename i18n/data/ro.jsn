@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "restant",
+  "at-risk-reason-due-soon": "scadent în două zile cu mai puțin de jumătate din listă făcută",
+  "at-risk-reason-blocked": "blocat de __card__",
+  "at-risk-reason-idle": "nicio activitate de __days__ zile",
   "activity-changedDescription": "a schimbat descrierea lui %s",
   "act-removedChecklistItem": "a eliminat elementul __checklistItem__ din lista de verificare __checklist__ de pe cardul __card__ din lista __list__ din culoarul __swimlane__ din panoul __board__",
   "act-joinAssignee": "a atribuit __assignee__ cardului __card__ din lista __list__ din culoarul __swimlane__ din panoul __board__",

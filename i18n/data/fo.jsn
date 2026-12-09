@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "farið um freist",
+  "at-risk-reason-due-soon": "freist innan tveir dagar og minni enn helvtin av kanningarlistanum gjørdur",
+  "at-risk-reason-blocked": "forðað av __card__",
+  "at-risk-reason-idle": "eingin virksemi í __days__ dagar",
   "activity-changedDescription": "broytti lýsingina hjá %s",
   "act-removedChecklistItem": "tók kanningarlistalutin __checklistItem__ av kanningarlistanum __checklist__ á kortinum __card__ á listanum __list__ á beininum __swimlane__ á talvuni __board__",
   "act-joinAssignee": "tillutaði __assignee__ kortið __card__ á listanum __list__ á beininum __swimlane__ á talvuni __board__",

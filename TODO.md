@@ -240,7 +240,7 @@ so a WeKan link opens the same page in WeLite.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on platforms beyond Linux,
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
-  regex rendering in string-template fields; the minicard's other badges,
+  regex rendering in string-template fields; the minicard’s Forecast and other remaining badges,
   PDF text extraction on platforms without `pdftotext`;
   37-card-drag-sort's mobile card controls and touch drags;
   card-window-touch-drag, card-popup-over-header and card-over-header-ios-stacking,

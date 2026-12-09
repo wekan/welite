@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "সময় পাৰ হৈছে",
+  "at-risk-reason-due-soon": "দুদিনৰ ভিতৰত নিৰ্ধাৰিত আৰু চেকলিষ্টৰ আধাতকৈ কম সম্পূৰ্ণ",
+  "at-risk-reason-blocked": "__card__ য়ে অৱৰোধ কৰিছে",
+  "at-risk-reason-idle": "__days__ দিন কোনো কাৰ্যকলাপ নাই",
   "activity-changedDescription": "%s ৰ বিৱৰণ সলনি কৰিলে",
   "act-removedChecklistItem": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ কাৰ্ড __card__ ৰ পৰীক্ষা-তালিকা __checklist__ ৰ পৰা বস্তু __checklistItem__ আঁতৰালে",
   "act-joinAssignee": "ব'ৰ্ড __board__ ৰ স্বীমলেন __swimlane__ ৰ তালিকা __list__ ৰ কাৰ্ড __card__ ত __assignee__ ক দায়িত্ব দিলে",

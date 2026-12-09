@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "пратэрмінавана",
+  "at-risk-reason-due-soon": "тэрмін праз два дні, а зроблена менш за палову чэк-ліста",
+  "at-risk-reason-blocked": "заблакавана карткай __card__",
+  "at-risk-reason-idle": "няма актыўнасці __days__ дзён",
   "activity-changedDescription": "змяніў(ла) апісанне %s",
   "act-removedChecklistItem": "выдаліў(ла) пункт кантрольнага спіса __checklistItem__ з кантрольнага спіса __checklist__ на картцы __card__ у спісе __list__ на дарожцы __swimlane__ на дошцы __board__",
   "act-joinAssignee": "прызначыў(ла) __assignee__ на картку __card__ у спісе __list__ на дарожцы __swimlane__ на дошцы __board__",

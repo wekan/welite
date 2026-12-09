@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "задоцнета",
+  "at-risk-reason-due-soon": "рок за два дена, а направена е помалку од половина од листата",
+  "at-risk-reason-blocked": "блокирана од __card__",
+  "at-risk-reason-idle": "нема активност __days__ дена",
   "activity-changedDescription": "го промени описот на %s",
   "act-removedChecklistItem": "ја отстрани ставката __checklistItem__ од списокот за проверка __checklist__ на картата __card__ во списокот __list__ во лентата __swimlane__ на таблата __board__",
   "act-joinAssignee": "го задолжи __assignee__ за картата __card__ во списокот __list__ во лентата __swimlane__ на таблата __board__",

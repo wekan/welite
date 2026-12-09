@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "an reta",
+  "at-risk-reason-due-soon": "dat limit nan de jou ak mwens pase mwatye lis verifikasyon an fèt",
+  "at-risk-reason-blocked": "bloke pa __card__",
+  "at-risk-reason-idle": "pa gen aktivite depi __days__ jou",
   "activity-changedDescription": "chanje deskripsyon %s",
   "act-removedChecklistItem": "retire eleman lis verifikasyon __checklistItem__ nan lis verifikasyon __checklist__ nan kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",
   "act-joinAssignee": "bay __assignee__ kat __card__ nan lis __list__ nan kouloir __swimlane__ sou tablo __board__",

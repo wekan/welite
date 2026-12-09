@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "tu amãnari",
+  "at-risk-reason-due-soon": "lipseashti s-bitiseascã tu doauã dzãli shi easti faptã ma putsãn di giumitati",
+  "at-risk-reason-blocked": "blucatã di __card__",
+  "at-risk-reason-idle": "tsiva activitati di __days__ dzãli",
   "activity-changedDescription": "alãxi discriirea a %s",
   "act-removedChecklistItem": "scoasi elementul __checklistItem__ dit lista di verificari __checklist__ di la carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",
   "act-joinAssignee": "deadi __assignee__ ca responsabil la carta __card__ dit lista __list__, calea __swimlane__, tabela __board__",

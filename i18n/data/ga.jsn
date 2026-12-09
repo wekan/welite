@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "thar téarma",
+  "at-risk-reason-due-soon": "dlite laistigh de dhá lá agus níos lú ná leath dá seicliosta déanta",
+  "at-risk-reason-blocked": "bactha ag __card__",
+  "at-risk-reason-idle": "gan aon ghníomhaíocht le __days__ lá",
   "activity-changedDescription": "d'athraigh cur síos %s",
   "act-removedChecklistItem": "bhain mír seicliosta __checklistItem__ de sheicliosta __checklist__ ag cárta __card__ i liosta __list__ i lána snámha __swimlane__ ar chlár __board__",
   "act-joinAssignee": "shann __assignee__ do chárta __card__ i liosta __list__ i lána snámha __swimlane__ ar chlár __board__",

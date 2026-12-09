@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "iwwerfälleg",
+  "at-risk-reason-due-soon": "bannent zwee Deeg fälleg a manner wéi d'Hallschent vun der Checklëscht gemaach",
+  "at-risk-reason-blocked": "blockéiert vun __card__",
+  "at-risk-reason-idle": "keng Aktivitéit zënter __days__ Deeg",
   "activity-changedDescription": "huet Beschreiwung vun %s geännert",
   "act-removedChecklistItem": "huet Checklëschtenelement __checklistItem__ vun der Checklëscht __checklist__ op der Kaart __card__ op der Lëscht __list__ in Swimlane __swimlane__ in Board __board__ ewechgeholl",
   "act-joinAssignee": "huet __assignee__ der Kaart __card__ op der Lëscht __list__ in Swimlane __swimlane__ in Board __board__ zougewisen",

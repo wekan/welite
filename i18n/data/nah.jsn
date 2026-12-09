@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ye opanoc",
+  "at-risk-reason-due-soon": "monequi ipan ome tonalli ihuan ahmo onechiuh tlahco",
+  "at-risk-reason-blocked": "quitzacuilia __card__",
+  "at-risk-reason-idle": "ahtle tequitl ipan __days__ tonalli",
   "activity-changedDescription": "oquipatla itlahtol %s",
   "act-removedChecklistItem": "oquiquixti tlamantli __checklistItem__ ipan tlanextiliztocatlahtolli __checklist__, amatlapalli __card__, tocatlahtolli __list__, ohtli __swimlane__, huapalli __board__",
   "act-joinAssignee": "oquitlanahuati __assignee__ ipan amatlapalli __card__, tocatlahtolli __list__, ohtli __swimlane__, huapalli __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ጊዜው ያለፈበት",
+  "at-risk-reason-due-soon": "በሁለት ቀናት ውስጥ የሚያበቃ እና ከዝርዝሩ ግማሽ ያነሰ የተጠናቀቀ",
+  "at-risk-reason-blocked": "በ__card__ የታገደ",
+  "at-risk-reason-idle": "ለ__days__ ቀናት ምንም እንቅስቃሴ የለም",
   "activity-changedDescription": "የ%s መግለጫን ቀይሯል",
   "act-removedChecklistItem": "ንጥል __checklistItem__ን ከማረጋገጫ ዝርዝር __checklist__፣ ካርድ __card__፣ ዝርዝር __list__፣ መስመር __swimlane__፣ ሰሌዳ __board__ አስወግዷል",
   "act-joinAssignee": "__assignee__ን ለካርድ __card__፣ ዝርዝር __list__፣ መስመር __swimlane__፣ ሰሌዳ __board__ መድቧል",

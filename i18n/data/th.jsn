@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "เลยกำหนด",
+  "at-risk-reason-due-soon": "ครบกำหนดภายในสองวันและเช็กลิสต์เสร็จไม่ถึงครึ่ง",
+  "at-risk-reason-blocked": "ถูกบล็อกโดย __card__",
+  "at-risk-reason-idle": "ไม่มีความเคลื่อนไหว __days__ วัน",
   "activity-changedDescription": "เปลี่ยนคำอธิบายของ %s",
   "act-removedChecklistItem": "นำรายการย่อย __checklistItem__ ออกจากเช็คลิสต์ __checklist__ ในการ์ด __card__ ในรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",
   "act-joinAssignee": "มอบหมาย __assignee__ ให้การ์ด __card__ ในรายการ __list__ ในสวิมเลน __swimlane__ บนบอร์ด __board__",

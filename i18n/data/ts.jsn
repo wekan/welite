@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "yi hundzeriwile hi nkarhi",
+  "at-risk-reason-due-soon": "yi fanele ku hela hi masiku mambirhi naswona ku endliwile ehansi ka hafu ya nxaxamelo",
+  "at-risk-reason-blocked": "yi siveriwile hi __card__",
+  "at-risk-reason-idle": "a ku na ntirho eka masiku ya __days__",
   "activity-changedDescription": "cinciwile nhlamuselo ya %s",
   "act-removedChecklistItem": "u susile nchumu __checklistItem__ eka nxaxamelo wo kambela __checklist__ eka khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",
   "act-joinAssignee": "u averile __assignee__ eka khadi __card__ eka nxaxamelo __list__ eka ndlela __swimlane__ eka bodo __board__",

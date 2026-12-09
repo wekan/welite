@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "fadalach",
+  "at-risk-reason-due-soon": "ri phàigheadh taobh a-staigh dà latha le nas lugha na leth dhen liosta-dearbhaidh deiseil",
+  "at-risk-reason-blocked": "air a bhacadh le __card__",
+  "at-risk-reason-idle": "gun ghnìomhachd fad __days__ latha",
   "activity-changedDescription": "dh'atharraich an tuairisgeul air %s",
   "act-removedChecklistItem": "thug e nì __checklistItem__ far liosta-sgrùdaidh __checklist__ aig cairt __card__ san liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",
   "act-joinAssignee": "shònraich e __assignee__ do chairt __card__ san liosta __list__ san t-sreath-snàmh __swimlane__ air a' bhòrd __board__",

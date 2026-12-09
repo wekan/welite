@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "dereng mayî",
+  "at-risk-reason-due-soon": "di du rojan de dawî tê û kêmtir ji nîvê lîsteya kontrolê hatiye kirin",
+  "at-risk-reason-blocked": "ji aliyê __card__ ve hatiye astengkirin",
+  "at-risk-reason-idle": "__days__ roj e çalakî tune",
   "activity-changedDescription": "danasîna %s guherand",
   "act-removedChecklistItem": "hêmana __checklistItem__ ji lîsteya kontrolê __checklist__ ya karta __card__ di lîsteya __list__ li rêça __swimlane__ ya depoya __board__ jê bir",
   "act-joinAssignee": "__assignee__ li karta __card__ di lîsteya __list__ li rêça __swimlane__ ya depoya __board__ wezîfedar kir",

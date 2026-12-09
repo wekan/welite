@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "diwedhes",
+  "at-risk-reason-due-soon": "termyn a-ji dhe dhew dhydh gans le ages hanter y rol gwrys",
+  "at-risk-reason-blocked": "lettys gans __card__",
+  "at-risk-reason-idle": "heb gwrians a-dhia __days__ dydh",
   "activity-changedDescription": "chanjys an deskrifans a %s",
   "act-removedChecklistItem": "dileys taklen __checklistItem__ dhyworth rol checkya __checklist__ orth karten __card__ orth rol __list__ orth hyns __swimlane__ orth estyllen __board__",
   "act-joinAssignee": "appoyntys __assignee__ dhe garten __card__ orth rol __list__ orth hyns __swimlane__ orth estyllen __board__",

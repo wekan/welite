@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "sa bera",
+  "at-risk-reason-due-soon": "me vakaoti ena rua na siga ka sega ni cakava na veimama ni kena lisi",
+  "at-risk-reason-blocked": "tarovi mai vei __card__",
+  "at-risk-reason-idle": "sega ni cakacaka ena __days__ na siga",
   "activity-changedDescription": "veisautaka na ivakamacala ni %s",
   "act-removedChecklistItem": "kauta tani na ka __checklistItem__ mai na lisi ni vakadinadina __checklist__ ena kadi __card__ ena lisi __list__ ena sala __swimlane__ ena vola __board__",
   "act-joinAssignee": "lesia o __assignee__ ki na kadi __card__ ena lisi __list__ ena sala __swimlane__ ena vola __board__",

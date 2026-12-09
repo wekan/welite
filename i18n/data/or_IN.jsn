@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ବିଳମ୍ବ",
+  "at-risk-reason-due-soon": "ଦୁଇ ଦିନରେ ଦେୟ ଏବଂ ଚେକଲିଷ୍ଟର ଅଧାରୁ କମ୍ ସମ୍ପୂର୍ଣ୍ଣ",
+  "at-risk-reason-blocked": "__card__ ଦ୍ୱାରା ଅବରୁଦ୍ଧ",
+  "at-risk-reason-idle": "__days__ ଦିନ ହେଲା କୌଣସି କାର୍ଯ୍ୟ ନାହିଁ",
   "activity-changedDescription": "%s ର ବର୍ଣ୍ଣନା ପରିବର୍ତ୍ତନ କଲେ",
   "act-removedChecklistItem": "ବୋର୍ଡ __board__ ର ସ୍ୱିମଲେନ __swimlane__ ର ତାଲିକା __list__ ର କାର୍ଡ __card__ ର ଚେକଲିଷ୍ଟ __checklist__ ରୁ ଚେକଲିଷ୍ଟ ଆଇଟମ __checklistItem__ ହଟାଇଲେ",
   "act-joinAssignee": "ବୋର୍ଡ __board__ ର ସ୍ୱିମଲେନ __swimlane__ ର ତାଲିକା __list__ ର କାର୍ଡ __card__ ରେ __assignee__ ଙ୍କୁ ନ୍ୟସ୍ତ କଲେ",

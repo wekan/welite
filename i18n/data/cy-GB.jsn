@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "yn hwyr",
+  "at-risk-reason-due-soon": "yn ddyledus o fewn deuddydd gyda llai na hanner ei rhestr wirio wedi'i gwneud",
+  "at-risk-reason-blocked": "wedi'i rhwystro gan __card__",
+  "at-risk-reason-idle": "dim gweithgarwch ers __days__ diwrnod",
   "activity-changedDescription": "wedi newid disgrifiad %s",
   "act-removedChecklistItem": "tynnu eitem rhestr wirio __checklistItem__ o restr wirio __checklist__ ar gerdyn __card__ ar y rhestr __list__ yn swimlane __swimlane__ ar fwrdd __board__",
   "act-joinAssignee": "neilltuo __assignee__ i gerdyn __card__ ar y rhestr __list__ yn swimlane __swimlane__ ar fwrdd __board__",

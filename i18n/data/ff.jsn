@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "sahaa mum ɓennii",
+  "at-risk-reason-due-soon": "ina timmoo e nder balɗe ɗiɗi, ko ɓuri famɗude feccere doggol mum waɗaa",
+  "at-risk-reason-blocked": "__card__ haɗii",
+  "at-risk-reason-idle": "alaa golle balɗe __days__",
   "activity-changedDescription": "wayli cifagol %s",
   "act-removedChecklistItem": "momti huunde __checklistItem__ e doggol ƴeewndagol __checklist__ e kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",
   "act-joinAssignee": "hokki __assignee__ kartal __card__ e doggol __list__ e laawol __swimlane__ e alluwal __board__",

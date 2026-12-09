@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "i let finis",
+  "at-risk-reason-due-soon": "i mas finis insaed long tu dei mo i no finisim haf blong cheklis",
+  "at-risk-reason-blocked": "__card__ i blokem",
+  "at-risk-reason-idle": "i no gat wok blong __days__ dei",
   "activity-changedDescription": "jenisim finis diskripsen blong %s",
   "act-removedChecklistItem": "tekemaot finis samting __checklistItem__ long jeklis __checklist__ long kad __card__ long lis __list__ long swimlane __swimlane__ long bod __board__",
   "act-joinAssignee": "putum finis __assignee__ long kad __card__ long lis __list__ long swimlane __swimlane__ long bod __board__",

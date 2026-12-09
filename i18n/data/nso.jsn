@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "e fetilwe ke nako",
+  "at-risk-reason-due-soon": "e swanetše go fela matšatšing a mabedi gomme go dirilwe ka tlase ga seripa sa lenaneo",
+  "at-risk-reason-blocked": "e thibilwe ke __card__",
+  "at-risk-reason-idle": "ga go mošomo matšatši a __days__",
   "activity-changedDescription": "fetotše tlhalošo ya %s",
   "act-removedChecklistItem": "tlošitše selo __checklistItem__ lenaneong la go hlahloba __checklist__ karateng __card__ lenaneong __list__ tseleng ya go sesa __swimlane__ botong __board__",
   "act-joinAssignee": "filile __assignee__ mošomo karateng __card__ lenaneong __list__ tseleng ya go sesa __swimlane__ botong __board__",

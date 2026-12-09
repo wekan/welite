@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "һуңлаған",
+  "at-risk-reason-due-soon": "ике көн эсендә тамамланырға тейеш һәм тикшереү исемлегенең яртыһынан әҙе эшләнгән",
+  "at-risk-reason-blocked": "__card__ тарафынан блокланған",
+  "at-risk-reason-idle": "__days__ көн бер ниндәй ҙә эшмәкәрлек юҡ",
   "activity-changedDescription": "%s тасуирламаһын үҙгәртте",
   "act-removedChecklistItem": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегендәге __card__ карточкаһының __checklist__ тикшереү исемлегенән __checklistItem__ пунктын алып ташланы",
   "act-joinAssignee": "__board__ таҡтаһындағы __swimlane__ юлдың __list__ исемлегендәге __card__ карточкаһына __assignee__ яуаплыһын билдәләне",

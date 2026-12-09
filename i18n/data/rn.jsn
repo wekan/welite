@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "yarenze igihe",
+  "at-risk-reason-due-soon": "itegerezwa kurangira mu misi ibiri kandi ibitarenze igice c'urutonde vyakozwe",
+  "at-risk-reason-blocked": "ihagaritswe na __card__",
+  "at-risk-reason-idle": "nta gikorwa mu misi __days__",
   "activity-changedDescription": "yahinduye insiguro ya %s",
   "act-removedChecklistItem": "yakuye ikintu __checklistItem__ ku rutonde rwo kugenzura __checklist__ ku karata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",
   "act-joinAssignee": "yahaye __assignee__ igikorwa ku karata __card__ mu rutonde __list__ ku murongo __swimlane__ ku capa __board__",

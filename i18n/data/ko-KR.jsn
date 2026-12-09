@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "기한 지남",
+  "at-risk-reason-due-soon": "2일 이내 마감인데 체크리스트가 절반도 완료되지 않음",
+  "at-risk-reason-blocked": "__card__에 의해 차단됨",
+  "at-risk-reason-idle": "__days__일 동안 활동 없음",
   "activity-changedDescription": "%s의 설명을 변경함",
   "act-removedChecklistItem": "보드 __board__ 의 스윔레인 __swimlane__ 의 리스트 __list__ 의 카드 __card__ 의 체크리스트 __checklist__ 에서 체크리스트 항목 __checklistItem__ 을(를) 삭제했습니다",
   "act-joinAssignee": "__assignee__ 을(를) 보드 __board__ 의 스윔레인 __swimlane__ 의 리스트 __list__ 의 카드 __card__ 에 담당자로 지정했습니다",

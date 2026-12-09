@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "kuo tōmui",
+  "at-risk-reason-due-soon": "ngata ʻi he ʻaho ʻe ua mo e siʻi hifo he vaeua ʻo hono lisi kuo fai",
+  "at-risk-reason-blocked": "taʻofi ʻe __card__",
+  "at-risk-reason-idle": "ʻikai ha ngāue ʻi he ʻaho ʻe __days__",
   "activity-changedDescription": "liliu ʻa e fakamatala fakaikiiki ʻo e %s",
   "act-removedChecklistItem": "toʻo ʻa e meʻa __checklistItem__ mei he lisi sivi __checklist__ ʻi he kaati __card__ ʻi he lisi __list__ ʻi he hala __swimlane__ ʻi he papa __board__",
   "act-joinAssignee": "vahe ʻa __assignee__ ki he kaati __card__ ʻi he lisi __list__ ʻi he hala __swimlane__ ʻi he papa __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "wodee aadhdhiis",
+  "at-risk-reason-due-soon": "naa gallassaa giddon wurssanaw bessees, qassi xaafettaa baggaappe guuxxiyaa oottiis",
+  "at-risk-reason-blocked": "__card__ diggiis",
+  "at-risk-reason-idle": "__days__ gallassaa oosoy baawa",
   "activity-changedDescription": "%s qonccissuwaa laammiis",
   "act-removedChecklistItem": "bookkiya __board__ bolla, ogiya __swimlane__ giddon, mazgabaa __list__ giddon, kaardiya __card__ bolla de'iya paacciya mazgabaa __checklist__ giddoppe miishshaa __checklistItem__ diggiis",
   "act-joinAssignee": "bookkiya __board__ bolla, ogiya __swimlane__ giddon, mazgabaa __list__ giddon de'iya kaardiya __card__ bolla __assignee__ wottiis",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "εκπρόθεσμη",
+  "at-risk-reason-due-soon": "λήγει σε δύο ημέρες με λιγότερο από το μισό της λίστας ελέγχου ολοκληρωμένο",
+  "at-risk-reason-blocked": "μπλοκαρισμένη από __card__",
+  "at-risk-reason-idle": "χωρίς δραστηριότητα για __days__ ημέρες",
   "activity-changedDescription": "άλλαξε την περιγραφή του %s",
   "act-removedChecklistItem": "αφαίρεσε το στοιχείο __checklistItem__ από τη λίστα ελέγχου __checklist__ στην κάρτα __card__ στη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",
   "act-joinAssignee": "ανέθεσε στον/στην __assignee__ την κάρτα __card__ στη λίστα __list__ στη λωρίδα __swimlane__ στον πίνακα __board__",

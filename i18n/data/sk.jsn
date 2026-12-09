@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "po termíne",
+  "at-risk-reason-due-soon": "termín do dvoch dní a hotová menej ako polovica kontrolného zoznamu",
+  "at-risk-reason-blocked": "blokovaná kartou __card__",
+  "at-risk-reason-idle": "žiadna aktivita __days__ dní",
   "activity-changedDescription": "zmenil popis %s",
   "act-removedChecklistItem": "odstránil(a) položku __checklistItem__ z kontrolného zoznamu __checklist__ na karte __card__ v zozname __list__ v dráhe __swimlane__ na nástenke __board__",
   "act-joinAssignee": "priradil(a) __assignee__ ku karte __card__ v zozname __list__ v dráhe __swimlane__ na nástenke __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "a waati tɛmɛna",
+  "at-risk-reason-due-soon": "a ka kan ka ban tile fila kɔnɔ, a ka lisɛli tilancɛ ma dafa",
+  "at-risk-reason-blocked": "__card__ y'a bali",
+  "at-risk-reason-idle": "baara si tɛ tile __days__",
   "activity-changedDescription": "%s ɲɛfɔli yɛlɛmana",
   "act-removedChecklistItem": "lajɛli lisiti fɛn __checklistItem__ bɔra lajɛli lisiti __checklist__ la karata __card__ kan, lisiti __list__ kɔnɔ, swimlane __swimlane__ la, tabali __board__ kan",
   "act-joinAssignee": "__assignee__ sigira karata __card__ kan lisiti __list__ kɔnɔ, swimlane __swimlane__ la, tabali __board__ kan",

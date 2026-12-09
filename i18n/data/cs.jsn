@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "po termínu",
+  "at-risk-reason-due-soon": "termín do dvou dnů a hotová méně než polovina kontrolního seznamu",
+  "at-risk-reason-blocked": "blokovaná kartou __card__",
+  "at-risk-reason-idle": "žádná aktivita __days__ dní",
   "activity-changedDescription": "změnil(a) popis karty %s",
   "act-removedChecklistItem": "smazal(a) položku __checklistItem__ ze zaškrtávacího seznamu __checklist__ na kartě __card__ ve sloupci __list__ ve swimlane __swimlane__ na tablu __board__",
   "act-joinAssignee": "přiřadil(a) __assignee__ ke kartě __card__ ve sloupci __list__ ve swimlane __swimlane__ na tablu __board__",

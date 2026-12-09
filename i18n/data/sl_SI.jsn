@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "zamuja",
+  "at-risk-reason-due-soon": "rok v dveh dneh in narejeno manj kot pol kontrolnega seznama",
+  "at-risk-reason-blocked": "blokira jo __card__",
+  "at-risk-reason-idle": "brez dejavnosti __days__ dni",
   "activity-changedDescription": "spremenil opis od %s",
   "act-removedChecklistItem": "odstranil postavko __checklistItem__ kontrolnega seznama __checklist__ na kartici __card__ na seznamu __list__ na plavalni stezi __swimlane__ na tabli __board__",
   "act-joinAssignee": "dodelil __assignee__ kartici __card__ na seznamu __list__ na plavalni stezi __swimlane__ na tabli __board__",

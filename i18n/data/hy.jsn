@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ուշացած",
+  "at-risk-reason-due-soon": "ժամկետը երկու օրում է, իսկ ստուգացանկի կեսից քիչն է արված",
+  "at-risk-reason-blocked": "արգելափակված է __card__-ով",
+  "at-risk-reason-idle": "__days__ օր ոչ մի գործողություն",
   "activity-changedDescription": "փոխեց %s-ի նկարագրությունը",
   "act-removedChecklistItem": "հեռացրել է ստուգաթերթի կետը __checklistItem__ ստուգաթերթից __checklist__ քարտում __card__ ցուցակում __list__ ուղում __swimlane__ տախտակում __board__",
   "act-joinAssignee": "նշանակել է __assignee__-ին քարտին __card__ ցուցակում __list__ ուղում __swimlane__ տախտակում __board__",

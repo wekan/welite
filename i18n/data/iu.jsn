@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ᑭᖑᕙᖅᓯᒪᔪᖅ",
+  "at-risk-reason-due-soon": "ᒪᕐᕉᓂ ᐅᓪᓗᓂ ᐱᔭᕇᖅᑕᐅᒋᐊᖃᖅᑐᖅ",
+  "at-risk-reason-blocked": "__card__ ᐊᑭᓪᓕᖅᑐᖅ",
+  "at-risk-reason-idle": "__days__ ᐅᓪᓗᓂ ᐱᓕᕆᓂᖃᙱᑦᑐᖅ",
   "activity-changedDescription": "%s ᓇᓗᓇᐃᕈᑖ ᐊᓯᔾᔨᖅᑕᐅᔪᖅ",
   "act-removedChecklistItem": "ᓇᓗᓇᐃᖅᓯᕕᐅᑉ ᐃᓚᖓ __checklistItem__ ᐲᖅᑕᐅᔪᖅ ᓇᓗᓇᐃᖅᓯᕕᒃ __checklist__-ᒥᑦ ᐊᓪᓚᖅᓯᒪᔪᖅ __card__-ᒥ ᑎᑎᖅᑲᓕᐊᖅ __list__-ᒥ ᐊᖅᑯᑎ __swimlane__-ᒥ ᐊᓪᓚᕕᒃ __board__-ᒥ",
   "act-joinAssignee": "__assignee__ ᐱᓕᕆᐊᖅᑖᖅᑕᐅᔪᖅ ᐊᓪᓚᖅᓯᒪᔪᖅ __card__-ᒥ ᑎᑎᖅᑲᓕᐊᖅ __list__-ᒥ ᐊᖅᑯᑎ __swimlane__-ᒥ ᐊᓪᓚᕕᒃ __board__-ᒥ",

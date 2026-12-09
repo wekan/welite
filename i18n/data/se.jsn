@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ádjánan",
+  "at-risk-reason-due-soon": "mearreáigi guovtti beaivvis ja unnit go bealli dárkkistanlisttas dahkkon",
+  "at-risk-reason-blocked": "__card__ hehtte",
+  "at-risk-reason-idle": "ii doaimma __days__ beaivvis",
   "activity-changedDescription": "rievdadii %s válddahusa",
   "act-removedChecklistItem": "válddii eret dárkkistančuoggá __checklistItem__ dárkkistanlisttus __checklist__, goartas __card__, listtus __list__, bálgás __swimlane__, távvalis __board__",
   "act-joinAssignee": "attii __assignee__:i ovddasvástádusa goartii __card__, listtus __list__, bálgás __swimlane__, távvalis __board__",

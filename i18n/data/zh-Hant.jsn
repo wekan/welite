@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "已逾期",
+  "at-risk-reason-due-soon": "兩天內到期且檢查清單完成不到一半",
+  "at-risk-reason-blocked": "被 __card__ 阻擋",
+  "at-risk-reason-idle": "已 __days__ 天沒有活動",
   "activity-changedDescription": "已變更 %s 的描述",
   "act-removedChecklistItem": "從看板 __board__ 中泳道 __swimlane__ 的清單 __list__ 的卡片 __card__ 的檢查清單 __checklist__ 中移除了項目 __checklistItem__",
   "act-joinAssignee": "將 __assignee__ 指派到看板 __board__ 中泳道 __swimlane__ 的清單 __list__ 的卡片 __card__",

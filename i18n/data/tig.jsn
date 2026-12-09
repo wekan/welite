@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ሰዓቱ ሐልፈ",
+  "at-risk-reason-due-soon": "ዲብ ክልኤ ዮም ለትፈግር ወእም ፈርቅ ዝርዝሩ ንኡስ ለተገብአ",
+  "at-risk-reason-blocked": "ብ__card__ ተዐገተ",
+  "at-risk-reason-idle": "__days__ ዮም ምንም ዐማል ኢለ",
   "activity-changedDescription": "ዋስፎ %s ቀየረ",
   "act-removedChecklistItem": "ነገር __checklistItem__ ካብ ናይ ምርመራ ዝርዝር __checklist__ ኣብ ወረቀት ካርድ __card__ ኣብ ዝርዝር __list__ ኣብ መገዲ __swimlane__ ኣብ ምዱድ __board__ ኣውጽአ",
   "act-joinAssignee": "__assignee__ ናብ ወረቀት ካርድ __card__ ኣብ ዝርዝር __list__ ኣብ መገዲ __swimlane__ ኣብ ምዱድ __board__ መደበ",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "פֿאַרשפּעטיקט",
+  "at-risk-reason-due-soon": "דער טערמין אין צוויי טעג און ווייניקער ווי האַלב פֿון דער רשימה געטאָן",
+  "at-risk-reason-blocked": "בלאָקירט דורך __card__",
+  "at-risk-reason-idle": "קיין טעטיקייט שוין __days__ טעג",
   "activity-changedDescription": "געביטן באַשרייַבונג פֿון %s",
   "act-removedChecklistItem": "אַוועקגענומען טשעקליסט נומער __checklistItem__ פון טשעקליסט __checklist__ ביי קאָרט __card__ ביי רשימה __list__ ביי סווימליין __swimlane__ ביי ברעט __board__",
   "act-joinAssignee": "באַשטימט __assignee__ צו קאָרט __card__ ביי רשימה __list__ ביי סווימליין __swimlane__ ביי ברעט __board__",

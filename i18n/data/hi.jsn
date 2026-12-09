@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "समय से पीछे",
+  "at-risk-reason-due-soon": "दो दिन में नियत और चेकलिस्ट का आधे से कम पूरा",
+  "at-risk-reason-blocked": "__card__ द्वारा अवरुद्ध",
+  "at-risk-reason-idle": "__days__ दिन से कोई गतिविधि नहीं",
   "activity-changedDescription": "%s का विवरण बदला",
   "act-removedChecklistItem": "चेकलिस्ट आइटम __checklistItem__ को चेकलिस्ट __checklist__ से हटाया, कार्ड __card__, सूची __list__, स्विमलेन __swimlane__, बोर्ड __board__",
   "act-joinAssignee": "__assignee__ को कार्ड __card__ सौंपा, सूची __list__, स्विमलेन __swimlane__, बोर्ड __board__",

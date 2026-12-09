@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "කල් ඉකුත්",
+  "at-risk-reason-due-soon": "දින දෙකකින් නියමිත අතර පිරික්සුම් ලැයිස්තුවෙන් අඩකටත් අඩු ප්‍රමාණයක් නිම කර ඇත",
+  "at-risk-reason-blocked": "__card__ මගින් අවහිර කර ඇත",
+  "at-risk-reason-idle": "දින __days__ ක් ක්‍රියාකාරකමක් නැත",
   "activity-changedDescription": "%s හි විස්තරය වෙනස් කළේය",
   "act-removedChecklistItem": "__board__ පුවරුවේ __swimlane__ පිහිනුම් මංතීරුවේ __list__ ලැයිස්තුවේ __card__ කාඩ්පතේ __checklist__ පිරික්සුම් ලැයිස්තුවෙන් __checklistItem__ අයිතමය ඉවත් කළේය",
   "act-joinAssignee": "__board__ පුවරුවේ __swimlane__ පිහිනුම් මංතීරුවේ __list__ ලැයිස්තුවේ __card__ කාඩ්පතට __assignee__ පැවරීය",

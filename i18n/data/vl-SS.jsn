@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "te loate",
+  "at-risk-reason-due-soon": "vervalt binnen twee dagn me minder of de 'elft van de checklist gedoan",
+  "at-risk-reason-blocked": "geblokkeerd deur __card__",
+  "at-risk-reason-idle": "gin activiteit sinds __days__ dagn",
   "activity-changedDescription": "beschrijving gewijzigd van %s",
   "act-removedChecklistItem": "heeft checklistitem __checklistItem__ verwijderd van checklist __checklist__ op kaart __card__ van lijst __list__ uit swimlane __swimlane__ op bord __board__",
   "act-joinAssignee": "heeft __assignee__ toegewezen aan kaart __card__ van lijst __list__ in swimlane __swimlane__ op bord __board__",

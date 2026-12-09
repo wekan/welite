@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "en retard",
+  "at-risk-reason-due-soon": "escasença dins dos jorns amb mens de la mitat de sa lista facha",
+  "at-risk-reason-blocked": "blocada per __card__",
+  "at-risk-reason-idle": "cap d'activitat dempuèi __days__ jorns",
   "activity-changedDescription": "as cambiat la descripcion de %s",
   "act-removedChecklistItem": "a suprimit l'element __checklistItem__ de la lista de contraròtle __checklist__ de la carta __card__ dins la tièra __list__ del corredor __swimlane__ del tablèu __board__",
   "act-joinAssignee": "a assignat __assignee__ a la carta __card__ de la tièra __list__ del corredor __swimlane__ del tablèu __board__",

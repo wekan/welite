@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "yanonoka",
+  "at-risk-reason-due-soon": "inofanira kupera mumazuva maviri uye zvishoma pane hafu yerondedzero zvaitwa",
+  "at-risk-reason-blocked": "yakavharwa na __card__",
+  "at-risk-reason-idle": "hapana basa kwemazuva __days__",
   "activity-changedDescription": "zvachinjwa tsananguro ye %s",
   "act-removedChecklistItem": "akabvisa chinhu __checklistItem__ murondedzero yekuongorora __checklist__ pakadhi __card__ parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",
   "act-joinAssignee": "akapa __assignee__ basa pakadhi __card__ parondedzero __list__ mumugwagwa __swimlane__ pabhodhi __board__",

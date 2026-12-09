@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ۋاقتى ئۆتكەن",
+  "at-risk-reason-due-soon": "ئىككى كۈن ئىچىدە تۈگىشى كېرەك، تەكشۈرۈش تىزىملىكىنىڭ يېرىمىدىن ئازى تاماملانغان",
+  "at-risk-reason-blocked": "__card__ توسۇۋالغان",
+  "at-risk-reason-idle": "__days__ كۈندىن بېرى ھېچقانداق پائالىيەت يوق",
   "activity-changedDescription": "%s نىڭ چۈشەندۈرۈشىنى ئۆزگەرتتى",
   "act-removedChecklistItem": "__checklistItem__ تۈرىنى __checklist__ تەكشۈرۈش تىزىملىكىدىن ئۆچۈردى، كارتا __card__، تىزىملىك __list__، سۇ ئۈزۈش يولى __swimlane__، تاختا __board__",
   "act-joinAssignee": "__assignee__ نى كارتا __card__ غا تەقسىملىدى، تىزىملىك __list__، سۇ ئۈزۈش يولى __swimlane__، تاختا __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "epez kanpo",
+  "at-risk-reason-due-soon": "bi egunen buruan muga, eta egiaztapen-zerrendaren erdia baino gutxiago eginda",
+  "at-risk-reason-blocked": "__card__ txartelak blokeatua",
+  "at-risk-reason-idle": "__days__ egun jarduerarik gabe",
   "activity-changedDescription": "%s(r)en deskribapena aldatu du",
   "act-removedChecklistItem": "__checklistItem__ elementua kendu du __checklist__ kontrol-zerrendatik, __card__ txartelean, __list__ zerrendan, __swimlane__ errailean, __board__ arbelean",
   "act-joinAssignee": "__assignee__ esleitu du __card__ txartelera, __list__ zerrendan, __swimlane__ errailean, __board__ arbelean",

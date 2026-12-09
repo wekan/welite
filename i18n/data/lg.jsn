@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "eyiseeko ekiseera",
+  "at-risk-reason-due-soon": "esembayo mu nnaku bbiri nga n'ekitundu ky'olukalala tekinnaba kuggwa",
+  "at-risk-reason-blocked": "eziyizibwa __card__",
+  "at-risk-reason-idle": "tewali kikolebwa nnaku __days__",
   "activity-changedDescription": "kyusizza kunnyonnyola lya %s",
   "act-removedChecklistItem": "yaggyewo ekintu ky'olukalala lw'okukebera __checklistItem__ okuva ku lukalala lw'okukebera __checklist__ ku kaadi __card__ ku lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",
   "act-joinAssignee": "yawadde __assignee__ omulimu ku kaadi __card__ ku lukalala __list__ ku akakubo __swimlane__ ku lubaawo __board__",

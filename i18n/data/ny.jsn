@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "lachedwa",
+  "at-risk-reason-due-soon": "liyenera kutha m'masiku awiri koma osakwana theka la mndandanda latha",
+  "at-risk-reason-blocked": "latsekedwa ndi __card__",
+  "at-risk-reason-idle": "palibe ntchito kwa masiku __days__",
   "activity-changedDescription": "anasintha kufotokozera kwa %s",
   "act-removedChecklistItem": "anachotsa chinthu __checklistItem__ pa mndandanda wowunika __checklist__ pa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",
   "act-joinAssignee": "anapatsa __assignee__ ntchito pa khadi __card__ mu mndandanda __list__ pa mzere wosambira __swimlane__ pa bolodi __board__",

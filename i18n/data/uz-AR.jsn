@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "مهلتی اۉتگن",
+  "at-risk-reason-due-soon": "ایکی کون ایچیده تُگه‌شی کیره‌ک وه رۉیخت‌نینگ یریمیدن آزی بجریلگن",
+  "at-risk-reason-blocked": "__card__ توسیب قۉیگن",
+  "at-risk-reason-idle": "__days__ کوندن بیری هیچ فعالیت یوق",
   "activity-changedDescription": "%s نینگ توصیفی اۉزگرتیریلدی",
   "act-removedChecklistItem": "__board__ تخته‌سیدگی __swimlane__ ایش یۉلگیدگی __list__ رۉیختیدگی __card__ کارتسیدگی __checklist__ تیکشیروو رۉیختیدن __checklistItem__ ایلیمینتینی آلیب تشله‌دی",
   "act-joinAssignee": "__board__ تخته‌سیدگی __swimlane__ ایش یۉلگیدگی __list__ رۉیختیدگی __card__ کارتسیگه __assignee__ نی تاینله‌دی",

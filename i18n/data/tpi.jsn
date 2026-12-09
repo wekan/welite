@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "lait pinis",
+  "at-risk-reason-due-soon": "mas pinis insait long tupela de na i no pinis yet hap bilong lis",
+  "at-risk-reason-blocked": "__card__ i pasim",
+  "at-risk-reason-idle": "i no gat wok long __days__ de",
   "activity-changedDescription": "Senisim pinis toksave bilong %s",
   "act-removedChecklistItem": "Rausim pinis samting bilong sekim __checklistItem__ long lis bilong sekim __checklist__ long kat __card__ long lis __list__ long rot __swimlane__ long bot __board__",
   "act-joinAssignee": "Givim wok long __assignee__ long kat __card__ long lis __list__ long rot __swimlane__ long bot __board__",

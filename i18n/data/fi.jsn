@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "myöhässä",
+  "at-risk-reason-due-soon": "erääntyy kahden päivän sisällä ja alle puolet tarkistuslistasta tehty",
+  "at-risk-reason-blocked": "estää __card__",
+  "at-risk-reason-idle": "ei toimintaa __days__ päivään",
   "activity-changedDescription": "muokkasi kuvausta / %s",
   "act-removedChecklistItem": "poistettu tarkistuslistan kohta __checklistItem__ tarkistuslistalta __checklist__ kortilla __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",
   "act-joinAssignee": "lisätty vastuuhenkilö __assignee__ kortille __card__ listalla __list__ uimaradalla __swimlane__ taululla __board__",

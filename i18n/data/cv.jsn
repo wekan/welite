@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "вӑхӑтран иртнӗ",
+  "at-risk-reason-due-soon": "икӗ кун хушшинче вӗҫленмелле, тӗрӗслев списокӗн ҫурринчен сахалтарах тунӑ",
+  "at-risk-reason-blocked": "__card__ чарнӑ",
+  "at-risk-reason-idle": "__days__ кун хушши нимӗнле ӗҫ те ҫук",
   "activity-changedDescription": "%s ӑнлантарӑвне улӑштарнӑ",
   "act-removedChecklistItem": "__board__ хӑминчи __swimlane__ ҫулӗнчи __list__ списокӗнчи __card__ карточкин __checklist__ тӗрӗслев списокӗнчен __checklistItem__ пункт кӑларнӑ",
   "act-joinAssignee": "__board__ хӑминчи __swimlane__ ҫулӗнчи __list__ списокӗнчи __card__ карточкине __assignee__ яваплӑ ҫынна ҫирӗплетнӗ",

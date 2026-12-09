@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ua tuai",
+  "at-risk-reason-due-soon": "e tatau ona uma i aso e lua ma e itiiti ifo i le afa o lana lisi ua uma",
+  "at-risk-reason-blocked": "poloka e __card__",
+  "at-risk-reason-idle": "leai se gaioiga mo aso e __days__",
   "activity-changedDescription": "suia le faamatalaga o %s",
   "act-removedChecklistItem": "aveese le mea __checklistItem__ mai le lisi siaki __checklist__ i le pepa __card__ i le lisi __list__ i le ala __swimlane__ i le laupapa __board__",
   "act-joinAssignee": "tofia __assignee__ i le pepa __card__ i le lisi __list__ i le ala __swimlane__ i le laupapa __board__",

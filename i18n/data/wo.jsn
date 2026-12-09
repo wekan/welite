@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "jot gi weesu na",
+  "at-risk-reason-due-soon": "war na jeex ci ñaari fan te lu yées genn-wàll ci limu ko ñu def",
+  "at-risk-reason-blocked": "__card__ moo ko tëj",
+  "at-risk-reason-idle": "amul liggéey ci __days__ fan",
   "activity-changedDescription": "soppi na melokaan bu %s",
   "act-removedChecklistItem": "dindi na mbirum limu saytu __checklistItem__ ci limu saytu __checklist__ ci karta __card__ ci limu __list__ ci yoon __swimlane__ ci tablo __board__",
   "act-joinAssignee": "jox na __assignee__ karta __card__ ci limu __list__ ci yoon __swimlane__ ci tablo __board__",

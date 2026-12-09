@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "காலம் கடந்தது",
+  "at-risk-reason-due-soon": "இரண்டு நாட்களில் நிலுவை, சரிபார்ப்புப் பட்டியலில் பாதிக்கும் குறைவாக முடிந்தது",
+  "at-risk-reason-blocked": "__card__ ஆல் தடுக்கப்பட்டது",
+  "at-risk-reason-idle": "__days__ நாட்களாக எந்தச் செயல்பாடும் இல்லை",
   "activity-changedDescription": "%s இன் விளக்கத்தை மாற்றியது",
   "act-removedChecklistItem": "__board__ பலகையின் __swimlane__ நீச்சல்பாதையில் உள்ள __list__ பட்டியலின் __card__ அட்டையில் உள்ள __checklist__ சரிபார்ப்புப் பட்டியலிலிருந்து __checklistItem__ உருப்படியை நீக்கினார்",
   "act-joinAssignee": "__board__ பலகையின் __swimlane__ நீச்சல்பாதையில் உள்ள __list__ பட்டியலின் __card__ அட்டைக்கு __assignee__ ஐ ஒதுக்கினார்",

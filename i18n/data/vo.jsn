@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "poedik",
+  "at-risk-reason-due-soon": "termadät in dels tel e läs ka lafik lisäda pedunon",
+  "at-risk-reason-blocked": "pebaron fa __card__",
+  "at-risk-reason-idle": "nos jäfidot dü dels __days__",
   "activity-changedDescription": "evotükon beskribi ela %s",
   "act-removedChecklistItem": "emoükon noteti __checklistItem__ de kontrolalised __checklist__ su kad __card__ in lised __list__ in dil horitätik __swimlane__ su tab __board__",
   "act-joinAssignee": "elegivon kadi __card__ al __assignee__ in lised __list__ in dil horitätik __swimlane__ su tab __board__",

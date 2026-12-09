@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "yeroon darbe",
+  "at-risk-reason-due-soon": "guyyaa lama keessatti xumuramuu qaba, tarree isaa walakkaa gadi hojjetame",
+  "at-risk-reason-blocked": "__card__ dhorkame",
+  "at-risk-reason-idle": "guyyaa __days__ hojiin hin jiru",
   "activity-changedDescription": "ibsa %s jijjiire",
   "act-removedChecklistItem": "wanta tarree qorannoo __checklistItem__ tarree qorannoo __checklist__ irraa, kaardii __card__, tarree __list__, karaa __swimlane__ fi gabatee __board__ keessatti haqe",
   "act-joinAssignee": "__assignee__ kaardii __card__ irratti, tarree __list__, karaa __swimlane__ fi gabatee __board__ keessatti ramade",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "وقتہٕ پتہٕ",
+  "at-risk-reason-due-soon": "زٕ دۄہن منٛز آخری تٲریخ تہٕ چیک لسٹ اڑٕ کھوتہٕ کم مکمل",
+  "at-risk-reason-blocked": "__card__ کوٚر بند",
+  "at-risk-reason-idle": "__days__ دۄہ کانٛہہ سرگرمی نہٕ",
   "activity-changedDescription": "%s ہُنٛد تفصیل بدلٲو",
   "act-removedChecklistItem": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ چہِ چیک لسٹ __checklist__ منٛزٕ آئٹم __checklistItem__ کڈ",
   "act-joinAssignee": "بورڈ __board__ کس وَتھ __swimlane__ تہٕ فہرست __list__ پؠٹھ کارڈ __card__ __assignee__ سُپرٕد کوٗر",

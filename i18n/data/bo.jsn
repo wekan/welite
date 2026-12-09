@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "དུས་ཡོལ།",
+  "at-risk-reason-due-soon": "ཉིན་གཉིས་ནང་མཇུག་སྒྲིལ་དགོས་ལ་ཞིབ་ཐོའི་ཕྱེད་ལས་ཉུང་བ་གྲུབ།",
+  "at-risk-reason-blocked": "__card__ ཡིས་བཀག",
+  "at-risk-reason-idle": "ཉིན་ __days__ རིང་བྱ་འགུལ་མེད།",
   "activity-changedDescription": "%s ཡི་འགྲེལ་བཤད་བསྒྱུར།",
   "act-removedChecklistItem": "ལས་སྒྲོམ་ __board__ ཡི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་གཞུང་ __list__ གི་བྱང་བུ་ __card__ ཡི་ཞིབ་བཤེར་ཐོ་ __checklist__ ནས་དོན་ཚན་ __checklistItem__ བསུབས།",
   "act-joinAssignee": "ལས་སྒྲོམ་ __board__ ཡི་ཆུ་ལམ་ __swimlane__ ནང་གི་ཐོ་གཞུང་ __list__ གི་བྱང་བུ་ __card__ ལ་ __assignee__ འགན་འཁུར་དུ་བསྐོས།",

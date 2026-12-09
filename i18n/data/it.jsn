@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "in ritardo",
+  "at-risk-reason-due-soon": "scade entro due giorni con meno di metà della checklist fatta",
+  "at-risk-reason-blocked": "bloccata da __card__",
+  "at-risk-reason-idle": "nessuna attività da __days__ giorni",
   "activity-changedDescription": "descrizione modificata di %s",
   "act-removedChecklistItem": "rimosso elemento __checklistItem__ dalla lista di controllo __checklist__ della scheda __card__ della lista __list__ della swimlane __swimlane__ della bacheca __board__",
   "act-joinAssignee": "assegnato __assignee__ alla scheda __card__ della lista __list__ della swimlane __swimlane__ della bacheca __board__",

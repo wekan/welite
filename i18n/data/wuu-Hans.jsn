@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "已逾期",
+  "at-risk-reason-due-soon": "两天内到期且检查清单完成不到一半",
+  "at-risk-reason-blocked": "被 __card__ 阻塞",
+  "at-risk-reason-idle": "已 __days__ 天没有活动",
   "activity-changedDescription": "改过 %s 个描述仔",
   "act-removedChecklistItem": "从检查清单 __checklist__ 移脱清单项目 __checklistItem__ 仔，勒卡片 __card__、列表 __list__、泳道 __swimlane__、看板 __board__ 里向",
   "act-joinAssignee": "拿 __assignee__ 分配到卡片 __card__ 仔，勒列表 __list__、泳道 __swimlane__、看板 __board__ 里向",

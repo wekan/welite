@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "po terminje",
+  "at-risk-reason-due-soon": "termin za dwaj dnjej a mjenje hač połojca kontrolneje lisćiny sčinjena",
+  "at-risk-reason-blocked": "zablokowana přez __card__",
+  "at-risk-reason-idle": "žana aktiwita wot __days__ dnjow",
   "activity-changedDescription": "je wopisanje karty %s změnił/a",
   "act-removedChecklistItem": "je zapisk __checklistItem__ z kontrolneje lisćiny __checklist__ na karće __card__ w lisćinje __list__ na dróze __swimlane__ na tafli __board__ wotstronił/a",
   "act-joinAssignee": "je __assignee__ karće __card__ w lisćinje __list__ na dróze __swimlane__ na tafli __board__ přirjadował/a",

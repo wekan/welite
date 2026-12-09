@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "gecikib",
+  "at-risk-reason-due-soon": "iki gün ərzində bitməlidir və yoxlama siyahısının yarısından azı edilib",
+  "at-risk-reason-blocked": "__card__ tərəfindən bloklanıb",
+  "at-risk-reason-idle": "__days__ gündür heç bir fəaliyyət yoxdur",
   "activity-changedDescription": "%s təsvirini dəyişdi",
   "act-removedChecklistItem": "__board__ lövhəsində __swimlane__ zolağında __list__ siyahısında __card__ kartında __checklist__ yoxlama siyahısından __checklistItem__ elementini sildi",
   "act-joinAssignee": "__assignee__ istifadəçisini __board__ lövhəsində __swimlane__ zolağında __list__ siyahısında __card__ kartına təyin etdi",

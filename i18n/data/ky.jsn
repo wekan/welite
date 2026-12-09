@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "мөөнөтү өткөн",
+  "at-risk-reason-due-soon": "эки күндө бүтүшү керек жана текшерүү тизмесинин жарымынан азы аткарылган",
+  "at-risk-reason-blocked": "__card__ бөгөттөгөн",
+  "at-risk-reason-idle": "__days__ күндөн бери эч кандай аракет жок",
   "activity-changedDescription": "%s сүрөттөмөсүн өзгөрттү",
   "act-removedChecklistItem": "__board__ тактасындагы __swimlane__ жолунун __list__ тизмесиндеги __card__ карточкасынын __checklist__ текшерүү тизмесинен __checklistItem__ элементин өчүрдү",
   "act-joinAssignee": "__board__ тактасындагы __swimlane__ жолунун __list__ тизмесиндеги __card__ карточкасына __assignee__ аткаруучусун дайындады",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "terlambat",
+  "at-risk-reason-due-soon": "jatuh tempo dalam dua hari dengan kurang dari separuh daftar periksa selesai",
+  "at-risk-reason-blocked": "diblokir oleh __card__",
+  "at-risk-reason-idle": "tidak ada aktivitas selama __days__ hari",
   "activity-changedDescription": "mengubah deskripsi dari %s",
   "act-removedChecklistItem": "menghapus item checklist __checklistItem__ dari checklist __checklist__ di kartu __card__ di daftar __list__ di swimlane __swimlane__ di papan __board__",
   "act-joinAssignee": "menugaskan __assignee__ ke kartu __card__ di daftar __list__ di swimlane __swimlane__ di papan __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ਮਿਆਦ ਲੰਘੀ",
+  "at-risk-reason-due-soon": "ਦੋ ਦਿਨਾਂ ਵਿੱਚ ਨਿਯਤ ਅਤੇ ਚੈੱਕਲਿਸਟ ਦਾ ਅੱਧੇ ਤੋਂ ਘੱਟ ਪੂਰਾ",
+  "at-risk-reason-blocked": "__card__ ਦੁਆਰਾ ਰੋਕਿਆ",
+  "at-risk-reason-idle": "__days__ ਦਿਨਾਂ ਤੋਂ ਕੋਈ ਗਤੀਵਿਧੀ ਨਹੀਂ",
   "activity-changedDescription": "%s ਦਾ ਵੇਰਵਾ ਬਦਲਿਆ",
   "act-removedChecklistItem": "ਬੋਰਡ __board__ ਦੀ ਸਵਿਮਲੇਨ __swimlane__ ਦੀ ਸੂਚੀ __list__ ਦੇ ਕਾਰਡ __card__ ਦੀ ਚੈੱਕਲਿਸਟ __checklist__ ਤੋਂ ਚੈੱਕਲਿਸਟ ਆਈਟਮ __checklistItem__ ਹਟਾਈ",
   "act-joinAssignee": "ਬੋਰਡ __board__ ਦੀ ਸਵਿਮਲੇਨ __swimlane__ ਦੀ ਸੂਚੀ __list__ ਦੇ ਕਾਰਡ __card__ 'ਤੇ __assignee__ ਨੂੰ ਨਿਯੁਕਤ ਕੀਤਾ",

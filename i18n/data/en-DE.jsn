@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "overdue",
+  "at-risk-reason-due-soon": "due within two days with less than half of its checklist done",
+  "at-risk-reason-blocked": "blocked by __card__",
+  "at-risk-reason-idle": "no activity for __days__ days",
   "activity-changedDescription": "changed description of %s",
   "act-removedChecklistItem": "removed checklist item __checklistItem__ from checklist __checklist__ at card __card__ at list __list__ at swimlane __swimlane__ at board __board__",
   "act-joinAssignee": "assigned __assignee__ to card __card__ at list __list__ at swimlane __swimlane__ at board __board__",

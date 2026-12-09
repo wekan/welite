@@ -272,6 +272,27 @@ def http_checks(server, tmp, backend):
         assert token and any('HttpOnly' in c for c in cookies), cookies
         owner = 'meteor_login_token=' + token
 
+        risk_db = data / 'local/files/db/wekan.db'
+        with sqlite3.connect(risk_db) as conn:
+            dates = conn.execute('SELECT dueAt,dueComplete FROM cards WHERE id=?', (card_id,)).fetchone()
+            settings = conn.execute('SELECT settings_json FROM boards WHERE id=?', (board_id,)).fetchone()
+            conn.execute("UPDATE cards SET dueAt='2000-01-01T12:00:00.000Z' WHERE id=?", (card_id,))
+        try:
+            assert b'js-minicard-at-risk" title="overdue"' in request('GET', route, cookie=owner)[2]
+            with sqlite3.connect(risk_db) as conn:
+                conn.execute('UPDATE cards SET dueComplete=1 WHERE id=?', (card_id,))
+            assert b'js-minicard-at-risk' not in request('GET', route, cookie=owner)[2]
+            with sqlite3.connect(risk_db) as conn:
+                conn.execute('UPDATE cards SET dueComplete=0 WHERE id=?', (card_id,))
+                conn.execute("UPDATE boards SET settings_json=json_set(COALESCE(settings_json,'{}'),"
+                             "'$.allowsAtRiskOnMinicard',json('false')) WHERE id=?", (board_id,))
+            assert b'js-minicard-at-risk' not in request('GET', route, cookie=owner)[2]
+        finally:
+            with sqlite3.connect(risk_db) as conn:
+                conn.execute('UPDATE cards SET dueAt=?,dueComplete=? WHERE id=?', (*dates, card_id))
+                conn.execute('UPDATE boards SET settings_json=? WHERE id=?', (*settings, board_id))
+        print('PASS: At Risk minicard (%s SQLite)' % backend)
+
         # Existing WeKan rows can contain a bulk checklist edit.
         checklist_row = dict(
             _id='bulk-checklist-history', entityType='checklist', entityId='checklist',

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "tukuyañ urup pasxi",
+  "at-risk-reason-due-soon": "pä urunakan tukuyañawa, checklist chikatsa juk'a lurata",
+  "at-risk-reason-blocked": "__card__ ukamp jark'atawa",
+  "at-risk-reason-idle": "__days__ urunakan jan kuna lurata",
   "activity-changedDescription": "mayjtʼayata qhanañchäwi -na %s",
   "act-removedChecklistItem": "apaqata uñakipañ lista yänaka __checklistItem__ ukata uñakipañ lista __checklist__ ukana tarjeta __card__ ukana lista __list__ ukana thakhi __swimlane__ ukana pirqa __board__",
   "act-joinAssignee": "churata __assignee__ ukaru tarjeta __card__ ukana lista __list__ ukana thakhi __swimlane__ ukana pirqa __board__",

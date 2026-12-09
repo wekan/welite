@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "en retard",
+  "at-risk-reason-due-soon": "scada entaifer dus dis cun main che la mesadad da sia glista fatga",
+  "at-risk-reason-blocked": "bloccada da __card__",
+  "at-risk-reason-idle": "nagina activitad dapi __days__ dis",
   "activity-changedDescription": "ha midà la descripziun da %s",
   "act-removedChecklistItem": "ha allontanà l'element __checklistItem__ da la glista da controlla __checklist__ da la carta __card__ en la glista __list__ en la swimlane __swimlane__ en la tabella __board__",
   "act-joinAssignee": "ha incumbensà __assignee__ cun la carta __card__ en la glista __list__ en la swimlane __swimlane__ en la tabella __board__",

@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "poH Hopqu' qaghpu'",
+  "at-risk-reason-due-soon": "cha' jajmey qaSpa' rInnIS 'ej tetlh bID rInpu'be'",
+  "at-risk-reason-blocked": "__card__ bot",
+  "at-risk-reason-idle": "__days__ jaj Qu' pagh",
   "activity-changedDescription": "%s Del choHlu'pu'",
   "act-removedChecklistItem": "__board__ raSDaq __swimlane__ HeDaq __list__ tetlhDaq __card__ 'echletHomDaq __checklist__ ghItlhHommey tetlhvo' __checklistItem__ ghItlhHom teqlu'pu'",
   "act-joinAssignee": "__board__ raSDaq __swimlane__ HeDaq __list__ tetlhDaq __card__ 'echletHomvaD __assignee__ wIvlu'pu'",

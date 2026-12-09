@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "nokavēta",
+  "at-risk-reason-due-soon": "termiņš divu dienu laikā un izdarīts mazāk nekā puse kontrolsaraksta",
+  "at-risk-reason-blocked": "bloķē __card__",
+  "at-risk-reason-idle": "nav aktivitātes __days__ dienas",
   "activity-changedDescription": "nomainīja aprakstu objektam %s",
   "act-removedChecklistItem": "dzēsa kontrolsaraksta elementu __checklistItem__ no kontrolsaraksta __checklist__ kartiņai __card__ sarakstā __list__ joslā __swimlane__ dēlī __board__",
   "act-joinAssignee": "piešķīra __assignee__ kartiņai __card__ sarakstā __list__ joslā __swimlane__ dēlī __board__",

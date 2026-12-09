@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "ne bere atwam",
+  "at-risk-reason-due-soon": "ɛsɛ sɛ wowie no nna mmienu mu na ne checklist fã mmiaa nwiee",
+  "at-risk-reason-blocked": "__card__ asiw ano",
+  "at-risk-reason-idle": "dwumadi biara nni hɔ nna __days__",
   "activity-changedDescription": "sesaa nkyerɛmu a %s",
   "act-removedChecklistItem": "yii nhwehwɛmu ade __checklistItem__ fi nhwehwɛmu __checklist__ wɔ kaad __card__ wɔ nhyehyɛe __list__ wɔ kwan __swimlane__ wɔ bɔɔd __board__",
   "act-joinAssignee": "de __assignee__ hyɛɛ kaad __card__ wɔ nhyehyɛe __list__ wɔ kwan __swimlane__ wɔ bɔɔd __board__",

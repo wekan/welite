@@ -1,4 +1,8 @@
 {
+  "at-risk-reason-overdue": "از موعد گذشته",
+  "at-risk-reason-due-soon": "تا دو روز دیگر سررسید است و کمتر از نیمی از چک‌لیستش انجام شده",
+  "at-risk-reason-blocked": "مسدود شده توسط __card__",
+  "at-risk-reason-idle": "__days__ روز بدون فعالیت",
   "activity-changedDescription": "توضیحات %s را تغییر داد",
   "act-removedChecklistItem": "آیتم چک‌لیست __checklistItem__ را از چک‌لیست __checklist__ در کارت __card__ در لیست __list__ در مسیر __swimlane__ در برد __board__ حذف کرد",
   "act-joinAssignee": "__assignee__ را به کارت __card__ در لیست __list__ در مسیر __swimlane__ در برد __board__ منتسب کرد",
