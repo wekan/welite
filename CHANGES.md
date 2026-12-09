@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Generate GIF thumbnails and Excel previews on macOS with giflib.
+  Previews use the first frame and preserve transparency.
 - Preserve full relation and field names when collecting board exports.
   macOS HTTP tests on linked and CLI SQLite verify that Excel workbooks embed
   valid TIFF previews and skip truncated TIFFs.

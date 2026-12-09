@@ -304,7 +304,7 @@ begin
   end;
 end;
 
-{$IFDEF LINUX}
+{$IF DEFINED(LINUX) OR DEFINED(DARWIN)}
 {$PUSH}
 {$PACKRECORDS C}
 type
@@ -364,7 +364,15 @@ var Lib: TLibHandle; Gif: PGifFile; Palette: PGifPalette;
 
 begin
   Result := False;
+  {$IFDEF DARWIN}
+  Lib := LoadLibrary('libgif.7.dylib');
+  if Lib = NilHandle then
+    Lib := LoadLibrary('/opt/homebrew/opt/giflib/lib/libgif.7.dylib');
+  if Lib = NilHandle then
+    Lib := LoadLibrary('/usr/local/opt/giflib/lib/libgif.7.dylib');
+  {$ELSE}
   Lib := LoadLibrary('libgif.so.7');
+  {$ENDIF}
   if Lib = NilHandle then Exit;
   Gif := nil;
   try
@@ -835,8 +843,7 @@ begin
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
     IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
-    {$IFDEF LINUX} or (MediaType = 'image/gif') {$ENDIF}
-    {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or IsTIFF(MediaType) {$ENDIF};
+    {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
 function ReadBE32(Stream: TStream): Cardinal;
@@ -1295,15 +1302,12 @@ begin
     try
       Input := TFileStream.Create(Path, fmOpenRead or fmShareDenyWrite);
       if (Input.Size = 0) or (Input.Size > MaxInputBytes) then Exit;
-      {$IFDEF LINUX}
+      {$IF DEFINED(LINUX) OR DEFINED(DARWIN)}
       if MediaType = 'image/gif' then
       begin
         if not ReadGif(Path, Size, Source) then Exit;
       end
-      else
-      {$ENDIF}
-      {$IF DEFINED(LINUX) OR DEFINED(DARWIN)}
-      if IsTIFF(MediaType) then
+      else if IsTIFF(MediaType) then
       begin
         if not ReadTIFF(Path, Size, Pixels) then Exit;
       end

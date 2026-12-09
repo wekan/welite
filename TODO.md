@@ -231,7 +231,7 @@ so a WeKan link opens the same page in WeLite.
   restore at a hard limit were in).
   Remaining coverage includes field-group parity beyond the JSON and ZIP
   selections recorded in CHANGES.md and inline Excel previews for formats
-  beyond the supported PNG, JPEG, BMP, GIF, WebP, Netpbm (including visual
+  beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual
   PAM), WBMP, QOI, uncompressed and RLE TGA (8/16-bit grayscale,
   15/16/24/32-bit truecolor and indexed), TIFF on Linux and macOS, PNG- or bitmap-backed
   ICO, and packed, indexed and planar RGB PCX decoders.

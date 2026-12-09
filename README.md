@@ -44,7 +44,10 @@ so it can load the SQL, assets, and catalogs. Plain HTTP is the default.
 The [cross-build record](docs/cross.md) gives target-specific compiler and
 SQLite requirements.
 
-### TIFF attachment previews
+### GIF and TIFF attachment previews
+
+Linux and macOS use giflib 7 to create static first-frame GIF thumbnails and
+Excel previews.
 
 Linux and macOS can preview TIFF attachments in the gallery and in Excel
 exports when libtiff 4.6.1 or later is available as a shared library. On macOS,

@@ -61,6 +61,23 @@ def load_test_webp():
     return webp
 
 
+def has_test_gif():
+    if sys.platform.startswith('linux'):
+        libraries = ('libgif.so.7',)
+    elif sys.platform == 'darwin':
+        libraries = ('libgif.7.dylib', '/opt/homebrew/opt/giflib/lib/libgif.7.dylib',
+                     '/usr/local/opt/giflib/lib/libgif.7.dylib')
+    else:
+        return False
+    for library in libraries:
+        try:
+            gif = ctypes.CDLL(library)
+        except OSError:
+            continue
+        return hasattr(gif, 'DGifGetExtensionNext')
+    return False
+
+
 def has_test_tiff():
     if sys.platform.startswith('linux'):
         libraries = ('libtiff.so.6',)
@@ -1384,6 +1401,59 @@ def http_checks(server, tmp, backend):
                 assert request('GET', tiff_url, cookie=owner)[2] == payload
                 assert request('POST', '%s/attachments/%s/delete' % (card_path, tiff_id.decode()), {}, cookie=owner)[0] == 200
             print('PASS: TIFF thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
+        if has_test_gif():
+            # A red pixel and a transparent pixel in the first frame; the
+            # second frame paints both pixels green.
+            gif = bytes.fromhex(
+                '47494638396102000100800000ff000000ff00'
+                '21f9040100000100'
+                '2c0000000002000100000202440a00'
+                '2c00000000020001000002024c0a003b'
+            )
+            for payload, expected in ((gif, 1), (gif[:34], 0)):
+                status, _, page, _ = upload('animation.gif', 'image/gif', payload, owner)
+                assert status == 200
+                gif_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+                gif_url = '/cdn/storage/attachments/' + gif_id.decode()
+                assert request('GET', gif_url + '/thumbnail', cookie=owner)[0] == (200 if expected else 302)
+                status, _, workbook, _ = request(
+                    'GET', '/api/boards/%s/exportExcel?fields=card-details,attachments' % board_id, cookie=owner)
+                assert status == 200, (status, workbook[:500])
+                with zipfile.ZipFile(io.BytesIO(workbook)) as bundle:
+                    images = [name for name in bundle.namelist() if name.startswith('xl/media/')]
+                    assert len(images) == expected
+                    for name in images:
+                        png = bundle.read(name)
+                        assert struct.unpack('>II', png[16:24]) == (2, 1)
+                        depth, color_type = png[24:26]
+                        assert depth in (8, 16) and color_type in (2, 6), (depth, color_type)
+                        chunks, offset, transparent = [], 8, None
+                        while offset < len(png):
+                            length, kind = struct.unpack_from('>I4s', png, offset)
+                            chunk = png[offset + 8:offset + 8 + length]
+                            if kind == b'IDAT':
+                                chunks.append(chunk)
+                            elif kind == b'tRNS':
+                                transparent = chunk
+                            offset += 12 + length
+                        channels = 4 if color_type == 6 else 3
+                        pixel_bytes = channels * (depth // 8)
+                        row = bytearray(zlib.decompress(b''.join(chunks)))
+                        # This fixture has one row, so the prior row is zero.
+                        for i in range(1 + pixel_bytes, len(row)):
+                            left = row[i - pixel_bytes]
+                            predictor = (0, left, 0, left // 2, left)[row[0]]
+                            row[i] = (row[i] + predictor) & 255
+                        scale = 257 if depth == 16 else 1
+                        samples = tuple(row[1:]) if depth == 8 else struct.unpack('>' + 'H' * (2 * channels), row[1:])
+                        assert samples[:3] == (255 * scale, 0, 0)
+                        if channels == 4:
+                            assert samples[3] == 255 * scale and samples[7] == 0
+                        else:
+                            assert transparent == struct.pack('>HHH', *samples[3:])
+                assert request('GET', gif_url, cookie=owner)[2] == payload
+                assert request('POST', '%s/attachments/%s/delete' % (card_path, gif_id.decode()), {}, cookie=owner)[0] == 200
+            print('PASS: GIF first-frame thumbnails and workbook previews (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200
