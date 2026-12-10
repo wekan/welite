@@ -202,6 +202,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   ASCII hexadecimal escapes such as \x41 and \x{43} can also be used
   as bracket members and range endpoints without PCRE2.
   Shared Chromium coverage verifies hexadecimal ranges in both card views.
+  Case-sensitive bracket classes also match Unicode literals and ranges
+  without PCRE2, including supplementary characters.
   Shared Chromium coverage verifies mixed classes in minicards and open
   card details.
   A standalone class or dot can use greedy `+`, `*`, or `?` repetition

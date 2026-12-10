@@ -3,7 +3,7 @@ unit wlregex;
 interface
 function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
 implementation
-uses SysUtils,StrUtils,Dynlibs;
+uses SysUtils,StrUtils,Dynlibs,Math;
 
 type
   TOffsets=array[0..199] of SizeUInt;
@@ -31,7 +31,8 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
+  type TClassRange=record First,Last:Integer; end;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -60,24 +61,55 @@ var
         (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
     end;
 
+    function ReadScalar(const Input:string; var Position:SizeInt; Last:SizeInt):Integer;
+    var Lead,Next,Remaining,Minimum:Integer;
+    begin
+      Result:=-1;
+      if Position>Last then Exit;
+      Lead:=Ord(Input[Position]);
+      Inc(Position);
+      if Lead<128 then Exit(Lead);
+      case Lead of
+        $C2..$DF: begin Lead:=Lead and $1F; Remaining:=1; Minimum:=$80; end;
+        $E0..$EF: begin Lead:=Lead and $0F; Remaining:=2; Minimum:=$800; end;
+        $F0..$F4: begin Lead:=Lead and $07; Remaining:=3; Minimum:=$10000; end;
+        else Exit;
+      end;
+      while Remaining>0 do
+      begin
+        if Position>Last then Exit;
+        Next:=Ord(Input[Position]);
+        if (Next and $C0)<>$80 then Exit;
+        Lead:=(Lead shl 6) or (Next and $3F);
+        Inc(Position);
+        Dec(Remaining);
+      end;
+      if (Lead>=Minimum) and (Lead<=$10FFFF) and ((Lead<$D800) or (Lead>$DFFF)) then Result:=Lead;
+    end;
+
     function ParseBracketClass:Boolean;
     const
       DigitBytes=['0'..'9'];
       SpaceBytes=[#9,#10,#12,#13,' '];
       WordBytes=['0'..'9','a'..'z','A'..'Z','_'];
       AllBytes=[#0..#255];
-    var Index,Endpoint:SizeInt; LowByte,HighByte,Member:AnsiChar;
+    var Index,Endpoint:SizeInt; LowCode,HighCode:Integer; Member:AnsiChar;
       IsSingle,HighSingle:Boolean;
       Members:set of AnsiChar;
 
-      function ReadMember(out ByteValue:AnsiChar; out SingleByte:Boolean):Boolean;
-      var Number:Integer;
+      function ReadMember(out Number:Integer; out SingleByte:Boolean):Boolean;
+      var ByteValue:AnsiChar;
       begin
         Result:=False;
         if Index>=AtomEnd then Exit;
+        SingleByte:=True;
+        if Ord(Pattern[Index])>127 then
+        begin
+          Number:=ReadScalar(Pattern,Index,AtomEnd-1);
+          Exit(Number>=0);
+        end;
         ByteValue:=Pattern[Index];
         Inc(Index);
-        SingleByte:=True;
         if ByteValue=#92 then
         begin
           if Index>=AtomEnd then Exit;
@@ -93,8 +125,7 @@ var
             'W': Members:=Members+(AllBytes-WordBytes);
             'x':
               begin
-                if not ReadHexEscape(Index,AtomEnd-1,Number) or (Number>127) then Exit;
-                ByteValue:=AnsiChar(Number);
+                Exit(ReadHexEscape(Index,AtomEnd-1,Number));
               end;
             'b': ByteValue:=#8;
             't': ByteValue:=#9;
@@ -106,7 +137,8 @@ var
             else Exit;
           end;
         end
-        else if (Ord(ByteValue)>127) or (ByteValue in ['[',']']) then Exit;
+        else if ByteValue in ['[',']'] then Exit;
+        Number:=Ord(ByteValue);
         Result:=True;
       end;
 
@@ -118,18 +150,27 @@ var
       if Negated then Inc(Index);
       if Index>=AtomEnd then Exit;
       Members:=[];
+      SetLength(ClassRanges,0);
       while Index<AtomEnd do
       begin
-        if not ReadMember(LowByte,IsSingle) then Exit;
-        HighByte:=LowByte;
+        if not ReadMember(LowCode,IsSingle) then Exit;
+        HighCode:=LowCode;
         if (Index+1<AtomEnd) and (Pattern[Index]='-') then
         begin
           Inc(Index);
-          if not IsSingle or not ReadMember(HighByte,HighSingle) or
-            not HighSingle or (HighByte<LowByte) then Exit;
+          if not IsSingle or not ReadMember(HighCode,HighSingle) or
+            not HighSingle or (HighCode<LowCode) then Exit;
         end;
-        if IsSingle then
-          for Endpoint:=Ord(LowByte) to Ord(HighByte) do Include(Members,AnsiChar(Endpoint));
+        if not IsSingle then Continue;
+        for Endpoint:=LowCode to Min(HighCode,127) do Include(Members,AnsiChar(Endpoint));
+        if HighCode>127 then
+        begin
+          if (Options and Caseless)<>0 then Exit;
+          Endpoint:=Length(ClassRanges);
+          SetLength(ClassRanges,Endpoint+1);
+          ClassRanges[Endpoint].First:=Max(LowCode,128);
+          ClassRanges[Endpoint].Last:=HighCode;
+        end;
       end;
       ClassBytes:=Members;
       if (Options and Caseless)<>0 then
@@ -143,11 +184,22 @@ var
     end;
 
     function MatchesClass(Position:SizeInt):Boolean;
-    var ByteValue:Char;
+    var ByteValue:Char; Number:Integer; Range:TClassRange; InClass:Boolean;
     begin
       ByteValue:=Value[Position];
       case CharacterClass of
-        '[': Result:=(ByteValue in ClassBytes)<>Negated;
+        '[':
+          begin
+            InClass:=ByteValue in ClassBytes;
+            if not InClass and (Ord(ByteValue)>127) and (Length(ClassRanges)>0) then
+            begin
+              Number:=ReadScalar(Value,Position,Length(Value));
+              for Range in ClassRanges do
+                if (Number>=Range.First) and (Number<=Range.Last) then
+                begin InClass:=True; Break; end;
+            end;
+            Result:=InClass<>Negated;
+          end;
         '.': Result:=((Options and DotAll)<>0) or (ByteValue<>#10);
         'd','D': Result:=(ByteValue in ['0'..'9'])=(CharacterClass='d');
         's','S': Result:=(ByteValue in [#9,#10,#12,#13,' '])=(CharacterClass='s');
