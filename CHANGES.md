@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Identify stopped Scrum History checkpoints without an operation ID by
+  their History row ID. Shared Chromium coverage verifies administrator
+  inspection and rollback on both backends.
 - Show the translated recovery hint to board administrators when Scrum
   History rollback is available. The shared English and Malagasy Chromium
   cases verify the hint.

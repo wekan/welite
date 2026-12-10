@@ -6729,13 +6729,19 @@ begin
     '(''scrum-conflict'',''not-authorized'',''invalid-scrum-reference'',''invalid-scrum-history'',''invalid-scrum'')';
 end;
 
+function ScrumCheckpointKeySql(const ColumnName:string):string;
+begin
+  Result:='coalesce(nullif(json_extract('+ColumnName+',''$.operationId''),''''),'+
+    '''row:'' || nullif(json_extract('+ColumnName+',''$.rowId''),''''))';
+end;
+
 function StoppedScrumCheckpoint(Db:TWLDb; const BoardId:string):TWLRows;
 var TableName,ColumnName:string;
 begin
   Result:=nil;
   TableName:=ScrumRecordTable(Db,'scrumHistoryPending','_wl_scrum_history_pending',ColumnName);
   if TableName='' then Exit;
-  Result:=Db.Query('SELECT json_extract('+ColumnName+',''$.operationId''), json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId''), json('+ColumnName+') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
+  Result:=Db.Query('SELECT '+ScrumCheckpointKeySql(ColumnName)+', json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId''), json('+ColumnName+') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
     QuotedStr(BoardId)+' AND '+ScrumCheckpointFailed(ColumnName)+' LIMIT 1');
 end;
 
@@ -7021,7 +7027,7 @@ begin
   Answer:='{"result":{"changed":false,"state":"absent","action":"'+Action+'"}}';
   if TableName='' then Exit(200);
   Scope:='json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId)+
-    ' AND json_extract('+ColumnName+',''$.operationId'')='+QuotedStr(Key);
+    ' AND '+ScrumCheckpointKeySql(ColumnName)+'='+QuotedStr(Key);
   Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE '+Scope);
   if Length(Rows)=0 then Exit(200);
   Answer:='{"error":"scrum-history-recovery","reason":"The checkpoint changed or another recovery is active."}';
