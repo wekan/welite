@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Shared macOS WebKit tests verify scoped Scrum snapshots in JSON and ZIP
+  exports and stored snapshot rows in velocity and sprint report exports.
+
 - Cross-board moves keep cards in the moved swimlane when they use a
   board-wide list. The copied list keeps its Scrum category and revision,
   and the source list stays in place. The regression and four companion
