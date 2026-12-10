@@ -16,6 +16,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Trello ZIP applies the board anonymizer and is offered in the export menu.
   The linked SQLite HTTP suite verifies an aliased card mention inside
   the archive’s `board.json`.
+  The macOS WebKit test downloads Trello JSON and `trello.zip` from the
+  board menu with user anonymization enabled.
 
 - Trello JSON applies user anonymization and is offered in the board export
   menu. The linked SQLite HTTP suite verifies an aliased card mention.
