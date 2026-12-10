@@ -5465,6 +5465,8 @@ begin
     ReceiptCode:=ReadReceipt;
     if ReceiptCode<>0 then Exit(ReceiptCode);
   end;
+  if ScrumImportIncomplete(T.Db,BoardId) then
+    Exit(MethodError(409,'scrum-import-pending','The Scrum import is incomplete.',Answer));
   ReceiptCode:=PendingHistoryError;
   if ReceiptCode<>0 then Exit(ReceiptCode);
   Rows := FindDocs(T.Db, 'changeHistory', DocField('boardId') + '=' + Q(BoardId) + ' AND ' + DocField('userId') + '=' + Q(UserId) +

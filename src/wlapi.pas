@@ -4256,6 +4256,8 @@ var T:TWLTenant; Session:TWLSession; Words:TWLTranslator; BoardId,UserId,SprintI
   AsPdf,Partial:Boolean; Code,I,J,K:Integer;
 begin
   if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
+  if ScrumImportIncomplete(T.Db,BoardId) then
+  begin SendError(aResponse,409,'The Scrum import is incomplete. Report exports are unavailable.'); Exit; end;
   SprintId:=aRequest.QueryFields.Values['sprintId'];
   Code:=ReadScrumDailyHistory(T.Db,UserId,BoardId,SprintId,Reply);
   if Code<>200 then
@@ -4510,6 +4512,8 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
   end;
 begin
   if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
+  if ScrumImportIncomplete(T.Db,BoardId) then
+  begin SendError(aResponse,409,'The Scrum import is incomplete. Report exports are unavailable.'); Exit; end;
   Restricted:=AssignedOnlyMember(T.Db,UserId,BoardId);
   AsPdf:=AnsiEndsStr('/exportPDF',aRequest.PathInfo);
   SingleSprint:=Pos('/charts/scrumSprint/',aRequest.PathInfo)>0;

@@ -44,6 +44,7 @@ function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
 function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
   Doc,Metadata:TJSONObject; Revision:Int64; var Guard:string):string;
 function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string; const DestinationBoard:string=''; Metadata:TJSONObject=nil):string;
+function ScrumImportIncomplete(Db:TWLDb; const BoardId:string):Boolean;
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string;
   NativeCards:TJSONObject=nil; NativeLists:TJSONObject=nil; NativeFields:TJSONObject=nil; NativeSql:PAnsiString=nil):Integer;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
@@ -5584,6 +5585,18 @@ begin
   end;
 end;
 
+function ScrumImportIncomplete(Db:TWLDb; const BoardId:string):Boolean;
+var TableName,ColumnName:string;
+begin
+  TableName:=ScrumRecordTable(Db,'scrumImportPending','',ColumnName);
+  if (TableName<>'') and (Length(Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract('+
+    ColumnName+',''$._id'')='+QuotedStr(BoardId)))>0) then Exit(True);
+  TableName:=ScrumRecordTable(Db,'scrumSprints','_wl_scrum_sprints',ColumnName);
+  Result:=(TableName<>'') and (Length(Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract('+
+    ColumnName+',''$.boardId'')='+QuotedStr(BoardId)+' AND json_type('+ColumnName+
+    ',''$.scrumImportPending'')=''true'' LIMIT 1'))>0);
+end;
+
 function ScrumRecordNames(Db:TWLDb; const BoardId,Collection,NativeTable:string):TWLRows;
 var TableName,ColumnName:string;
 begin
@@ -6493,7 +6506,8 @@ begin
     Result:='<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+HtmlAttr(Link)+
       '" data-sprint="'+HtmlAttr(Id)+'" data-confirm-close="'+HtmlAttr(Words.Text('scrum-confirm-close','Close this sprint?'))+
       '" data-confirm-cancel="'+HtmlAttr(Words.Text('scrum-confirm-cancel','Cancel this sprint?'))+
-      '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2>'+ScrumHistoryLink(Words,BoardId,UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>';
+      '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><button class="js-scrum-refresh" type="button">'+
+      LabelText('refresh','Refresh')+'</button>'+ScrumHistoryLink(Words,BoardId,UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>';
     if Pending then Result:=Result+'<p class="warning scrum-import-pending" role="alert">'+
       LabelText('scrum-import-pending','The Scrum import is incomplete.')+'</p>';
     if CanAdmin and not AssignedOnlyMember(Db,UserId,BoardId) and
@@ -12150,6 +12164,12 @@ begin
       try Args:=GetJSON(Request.Content); except end;
       if not (Args is TJSONArray) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
+      if (Args.Count>0) and (Args.Items[0] is TJSONString) and
+         BoardCanRead(T.Db,S.UserId,Args.Items[0].AsString) and ScrumImportIncomplete(T.Db,Args.Items[0].AsString) then
+      begin
+        SendJsonAnswer(Response,409,'{"error":"scrum-import-pending","reason":"The Scrum import is incomplete."}');
+        Exit;
+      end;
       if Name='scrum.configure' then Code:=ConfigureScrum(T.Db,S.UserId,TJSONArray(Args),Error)
       else if Name='scrum.updateCard' then Code:=UpdateScrumCard(T.Db,S.UserId,TJSONArray(Args),Error)
       else if Name='scrum.updateList' then Code:=UpdateScrumContainer(T.Db,S.UserId,'list',TJSONArray(Args),Error)

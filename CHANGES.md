@@ -2191,6 +2191,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Explain why Scrum edits, History replay and report downloads are
+  unavailable during an incomplete import. Refresh the Sprints view to
+  restore its editing controls after the import marker is cleared. Both
+  shared Chromium tests pass, including a checkpoint before any sprint exists.
+
 - Localize the Scrum import preview for an existing board and keep the
   release list on cards assigned to a single release. The shared Chromium
   spec checks preview, matching, unmatched cards and repeat imports in
