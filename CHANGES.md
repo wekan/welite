@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Jira imports can omit Scrum planning using the Scrum settings checkbox.
+  With planning included, issue types and list categories survive native
+  and Jira round trips. All six shared Jira and GitLab Scrum import cases
+  passed in macOS WebKit on fresh builds.
+
 - The shared Jira status-name case passed in macOS WebKit. It verifies
   that names such as `constructor` and `__proto__` retain their lists,
   Scrum categories, and valid card dependencies.

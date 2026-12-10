@@ -13654,6 +13654,12 @@ begin
         else ListWipSql:='1,0,0';
         Name:='';
         if SourceFormat='jira' then Name:=Text(Row,'jiraScrumCategory');
+        if (SourceFormat='wekan') or (SourceFormat='') then
+        begin
+          Value:=Row.FindPath('scrum.category');
+          if (Value is TJSONString) and
+            ((Value.AsString='todo') or (Value.AsString='doing') or (Value.AsString='done')) then Name:=Value.AsString;
+        end;
         Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category,archivedAt,updatedAt) VALUES('+
           QuotedStr(ListId)+','+Board+','+QuotedStr(LaneId)+','+
           QuotedStr(Text(Row,'title'))+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
@@ -14135,7 +14141,7 @@ end;
 
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
 var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapping:TJSONObject; EffectiveMapping:TJSONData; BatchSql: TStringList; Ids: TJSONArray; Reply: TJSONObject; I,J: Integer;
-  Files, Members, Results: TJSONArray; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded: string;
+  Files, Members, Results: TJSONArray; PlanningRows:TJSONData; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded: string;
   procedure ImportOne(const Name, Content: string);
   var Payload: TJSONString;
   begin
@@ -14295,16 +14301,31 @@ begin
       end;
     end;
   end;
-  if (Args.Items[2].AsString='gitlab') and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if ((Args.Items[2].AsString='gitlab') or (Args.Items[2].AsString='jira')) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     not TJSONObject(Args.Items[3]).Get('scrum',True) then
   begin
     Doc:=nil;
     try
-      try Doc:=IssueImport(Args.Items[0],'gitlab',False);
+      try
+        if Args.Items[2].AsString='gitlab' then Doc:=IssueImport(Args.Items[0],'gitlab',False)
+        else
+        begin
+          Doc:=JiraImport(Args.Items[0]);
+          Part:=Doc.Objects['board'];
+          for Text in ['jiraSprints','jiraReleases','scrum','scrumRevision'] do Part.Delete(Text);
+          PlanningRows:=Part.Find('cards');
+          if PlanningRows is TJSONArray then
+            for I:=0 to PlanningRows.Count-1 do
+              for Text in ['jiraIssueType','jiraSprint','jiraBacklogRank','jiraReleaseIds'] do
+                TJSONArray(PlanningRows).Objects[I].Delete(Text);
+          PlanningRows:=Part.Find('lists');
+          if PlanningRows is TJSONArray then
+            for I:=0 to PlanningRows.Count-1 do TJSONArray(PlanningRows).Objects[I].Delete('jiraScrumCategory');
+        end;
       except
         on E:EConvertError do begin SendJson(aResponse,'{"error":"invalid-import-format"}',400); Exit; end;
       end;
-      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','gitlab',nil,nil,False,Doc);
+      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Args.Items[2].AsString,nil,nil,False,Doc);
     finally Doc.Free; end;
     Exit;
   end;
