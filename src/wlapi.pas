@@ -5813,6 +5813,11 @@ begin
       if Text='' then Text:=Task.Get('assignee_username','');
       if Text='' then Text:=Task.Get('owner_name','');
       if Text='' then Text:=Task.Get('assignee_name','');
+      if Text='' then
+      begin
+        Text:=Reference(Task,'owner_id');
+        if Text='0' then Text:='';
+      end;
       Author:=ImportAuthorIdentity(Authors,Text);
       if Author<>'' then Card.Add('assignees',TJSONArray.Create([Author]));
       Text:=MapImportColor('kanboard',Task.Get('color_id',''));

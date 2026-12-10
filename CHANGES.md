@@ -106,8 +106,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   modes, including when a source username matches an existing account.
   The shared API case passed on Weddy and WeLite.
 
-- Kanboard imports map named owners to existing accounts and preserve
-  unmapped comment authors as disabled placeholders. The shared macOS
+- Kanboard imports map named owners and numeric-only owner IDs to existing
+  accounts and preserve unmapped comment authors as disabled placeholders. The shared macOS
   WebKit case passed on Weddy and WeLite.
 
 - Zenkit flat and API JSON imports map assignees to existing accounts or
