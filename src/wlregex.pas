@@ -788,7 +788,7 @@ var
       Kind:Char;
       ClassBytes:TClassBytes;
       ClassRanges:TClassRanges;
-      Negated,Quantified:Boolean;
+      Negated,Quantified,Assertion:Boolean;
       Minimum,Maximum,GroupWidth:SizeInt;
       Lazy:Boolean;
     end;
@@ -829,7 +829,7 @@ var
     begin
       if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
       begin
-        if Atom.Quantified then Exit(False);
+        if Atom.Quantified or Atom.Assertion then Exit(False);
         Atom.Quantified:=True;
         case Pattern[At] of
           '?': begin Atom.Minimum:=0; Inc(At); end;
@@ -888,7 +888,7 @@ var
             ByteValue:=Pattern[At];
             Inc(At);
             case ByteValue of
-              'd','D','s','S','w','W': Atom.Kind:=ByteValue;
+              'd','D','s','S','w','W','b','B': Atom.Kind:=ByteValue;
               'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
               't': ByteValue:=#9;
               'n': ByteValue:=#10;
@@ -919,8 +919,17 @@ var
       Atom.Maximum:=1;
       Atom.Lazy:=False;
       Atom.Quantified:=False;
+      Atom.Assertion:=Atom.Kind in ['b','B'];
       Atom.GroupWidth:=1;
       Result:=ReadQuantifier;
+    end;
+
+    function IsWordAt(Position:SizeInt):Boolean;
+    var Scalar:SizeInt;
+    begin
+      if (Position<1) or (Position>=LastPosition) then Exit(False);
+      Scalar:=Scalars[Position];
+      Result:=(Scalar<=127) and (Char(Scalar) in ['a'..'z','A'..'Z','0'..'9','_']);
     end;
 
     function MatchesAtom(const Atom:TAtom; Position:SizeInt):Boolean;
@@ -948,7 +957,7 @@ var
         '.': Result:=((Options and DotAll)<>0) or (Scalar<>10);
         'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
         's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
-        'w','W': Result:=((Scalar<=127) and (Char(Scalar) in ['a'..'z','A'..'Z','0'..'9','_']))=(Atom.Kind='w');
+        'w','W': Result:=IsWordAt(Position)=(Atom.Kind='w');
         else Result:=False;
       end;
     end;
@@ -1062,7 +1071,7 @@ var
           GroupWidth:=Length(Atoms)-GroupStart;
           if GroupWidth=0 then Exit;
           for MemberIndex:=GroupStart to High(Atoms) do
-            if Atoms[MemberIndex].Quantified then Exit;
+            if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion then Exit;
           Atom:=Atoms[GroupStart];
           if not ReadQuantifier then Exit;
           Atom.GroupWidth:=GroupWidth;
@@ -1115,6 +1124,21 @@ var
       GroupWidth:=Atom.GroupWidth;
       if GroupWidth=0 then Continue;
       if Length(Choices)>0 then SetLength(Choices[AtomIndex],LastPosition+1);
+      if Atom.Assertion then
+      begin
+        for Index:=1 to LastPosition do
+        begin
+          Ends[Index]:=0;
+          if ((IsWordAt(Index-1)<>IsWordAt(Index))=(Atom.Kind='b')) then
+            Ends[Index]:=FollowingEnds[Index];
+          if Length(Choices)>0 then Choices[AtomIndex][Index]:=Index;
+        end;
+        Swap:=FollowingEnds;
+        FollowingEnds:=Ends;
+        Ends:=Swap;
+        Swap:=nil;
+        Continue;
+      end;
       if Atom.Minimum<>Atom.Maximum then
       begin
         Finish:=0;

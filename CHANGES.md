@@ -244,6 +244,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   PCRE2. The matcher keeps repeat boundaries aligned by Unicode character
   count and preserves the last iteration of nested captures. Shared Chromium
   coverage verifies a repeated letter and digit pair in both card views.
+  Word-boundary assertions `\b` and `\B` work in portable mixed sequences,
+  including beside quantified classes and inside captures. The Pascal suite
+  verifies empty matches with Unicode input, and shared Chromium coverage
+  verifies whole-word matching in both card views.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.
