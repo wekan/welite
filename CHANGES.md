@@ -8,8 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The native Admin HTTP suite passes, including deletion of stale field
   activity, retention of the named deletion event and sibling activity,
-  and rollback on a definition write failure. The focused live FerretDB
-  run also passes with linked SQLite.
+  and rollback on a definition write failure. Focused live FerretDB runs
+  pass with linked and CLI SQLite, including multi-board definition changes.
 
 ## REST custom field clear verification
 
