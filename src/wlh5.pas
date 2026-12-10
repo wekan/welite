@@ -16927,7 +16927,9 @@ begin
     if Path='/admin/settings/security' then
     begin
       if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'','',''))
-      else Send(200,Page(Request,Language,Words,S,Words.Text('disable-all-import','Disable all import'),'',ImportSecurityContent(T.Db,Words)));
+      else Send(200, Page(Request, Language, Words, S, Words.Text('disable-all-import', 'Disable all import'), '',
+        ImportSecurityContent(T.Db, Words), AdminQuickAccess(Words, Words.Text('settings', 'Settings'),
+          Words.Text('features-security', 'Security'))));
       Exit;
     end;
     // Admin Panel / Settings / Appearance, a site admin's.
