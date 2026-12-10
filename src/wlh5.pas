@@ -16950,7 +16950,8 @@ begin
     if Path = '/admin/problems/recovery' then
     begin
       if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'', '', ''))
-      else Send(200,Page(Request,Language,Words,S,Words.Text('recoveryReportTitle','Recovery'),'',ImportRecoveryContent(T.Db,Words)));
+      else Send(200, Page(Request, Language, Words, S, Words.Text('recoveryReportTitle', 'Recovery'), '',
+        ImportRecoveryContent(T.Db, Words), ProblemsQuickAccess(Words, Words.Text('recoveryReportTitle', 'Recovery'))));
       Exit;
     end;
     if Path = '/admin/problems/security-report' then
