@@ -50,6 +50,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   nullable atom. Greedy ranges preserve the final empty capture when the
   last iteration consumes no text. Checked tests also cover nested numbered and named
   captures with PCRE2 disabled.
+- Finite ranges also handle a body made of one optional fixed-width group.
+  A final empty outer capture retains the previous successful inner capture.
 - Fixed-width nested groups with exact counts can expand inside unbounded
   repeats while preserving last-iteration captures at each nesting level.
 - Exact counts on single-width atoms can form fixed-width groups inside

@@ -314,6 +314,8 @@ begin
   ExpectReplacement('ab aab aaab b','(a?){1,3}b','g','<$1:$&>','<:ab> <:aab> <a:aaab> <:b>');
   ExpectReplacement('aaab','^(a*){0,3}b$','','<$1:$&>','<:aaab>');
   ExpectReplacement('aaab','^(a*){1,3}ab$','','<$1:$&>','<:aaab>');
+  ExpectReplacement('abX ababX X','((ab)?){1,3}X','g','<$1:$2:$&>','<:ab:abX> <:ab:ababX> <::X>');
+  ExpectReplacement('abX ababX X','((ab)?){1,3}?X','g','<$1:$2:$&>','<ab:ab:abX> <ab:ab:ababX> <::X>');
   ExpectReplacement('ab aaab b','((?<letter>a?)){1,3}b','g','<$1:$<letter>:$&>','<::ab> <a:a:aaab> <::b>');
   ExpectReplacement('ab aaab b','((?<letter>a?)){1,3}?b','g','<$1:$<letter>:$&>','<a:a:ab> <a:a:aaab> <::b>');
   ExpectReplacement('aaab','^(a?){1,3}?b$','','<$1:$&>','<a:aaab>');

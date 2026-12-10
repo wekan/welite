@@ -1808,10 +1808,10 @@ var
                 else if not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Minimum>0) then Break
                 else Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
               end;
-              // Copies of a single greedy atom try consuming widths
-              // before empty. Extra empty copies leave the same capture.
+              // A single greedy matcher tries consuming widths before
+              // empty. It may span several atoms for a fixed-width group.
               if (BodyIndex=Length(Atoms)) and (GroupSearchAnchor or
-                 (GroupWidth<>1) or Atoms[GroupStart].Lazy or Atoms[GroupStart].Assertion or
+                 (GroupWidth<>Atoms[GroupStart].GroupWidth) or Atoms[GroupStart].Lazy or Atoms[GroupStart].Assertion or
                  (Atoms[GroupStart].Kind='R') or (Atoms[GroupStart].OptionalWidth<>0)) then Exit;
               // A consuming iteration cannot return to the search start.
               if GroupSearchAnchor then
