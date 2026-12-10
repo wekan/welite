@@ -14427,7 +14427,7 @@ type
 // What the board is now, as a short text that changes when the board does:
 // its cards, lists, swimlanes, activities and rules.
 function LinkedContextSignature(Db: TWLDb; const BoardId, UserId: string): string;
-var R: TWLRows; B, SourceBoard, SourceCard: string; Link, Source: TWLRow;
+var R: TWLRows; B, SourceBoard, SourceCard: string; Link, Source, Field: TWLRow;
 begin
   Result := '';
   B := QuotedStr(BoardId);
@@ -14438,11 +14438,19 @@ begin
     if ViewCardSource(Db, BoardId, Link[0], SourceBoard, SourceCard) and
        (BoardCanRead(Db, UserId, SourceBoard) or
         (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then
+    begin
       for Source in Db.Query('SELECT json_array(c.id,c.title,b.title,l.title,s.title) FROM cards c ' +
         'JOIN boards b ON b.id=c.boardId LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id ' +
         'LEFT JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE c.id=' +
         QuotedStr(SourceCard) + ' AND b.id=' + QuotedStr(SourceBoard) + ';') do
         Result := Result + '|' + Source[0];
+      for Field in Db.Query('SELECT f.id,json_array(f.id,f.stringtemplateFormat,f.stringtemplateSeparator,v.value) ' +
+        'FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId ' +
+        'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId=' + QuotedStr(SourceCard) +
+        ' AND b.boardId=' + QuotedStr(SourceBoard) + ' AND f.type=''stringtemplate'' ORDER BY f.id;') do
+        if ViewFieldAllowed(Db, UserId, SourceBoard, SourceCard, Field[0], False) then
+          Result := Result + '|template:' + Field[1];
+    end;
 end;
 
 function BoardSignature(Db: TWLDb; const BoardId: string): string;
