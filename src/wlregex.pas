@@ -1763,6 +1763,17 @@ var
             RepeatMin:=Atom.Minimum;
             RepeatMax:=Atom.Maximum;
             if (RepeatMin=1) and (RepeatMax=1) then Continue;
+            // The first greedy iteration can consume every possible width
+            // of a single unbounded atom. Keep its boundary as the capture.
+            if (RepeatMax=MaxInt) and (RepeatMin<=1) and not Atom.Lazy and
+               (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
+               (Atoms[GroupStart].Minimum=1) and (Atoms[GroupStart].Maximum=MaxInt) and
+               not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
+               (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') then
+            begin
+              Atoms[GroupStart].Minimum:=RepeatMin;
+              Continue;
+            end;
             // A body made of assertions and zero-count atoms cannot
             // advance. Every iteration tests the same subject position.
             BodyIndex:=GroupStart;
