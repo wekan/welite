@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Table view supports sorting, search across card titles, lists, swimlanes
+  and labels, and 25-card pagination. The WebKit fixture verifies both
+  navigation directions, ascending and descending title order, and search.
+
 - Board View includes a Table that lists active cards with their list,
   swimlane, start date, and due date and applies existing board filters.
   Both projects register the full settings reorder spec. Both cases and

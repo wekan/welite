@@ -7253,26 +7253,84 @@ begin
   Result:=200;
 end;
 
-function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:string):string;
-var Rows:TWLRows; Row:TWLRow; LabelKey:string; I:Integer;
+function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:string; Query:TStrings):string;
+const Keys:array[0..4] of string=('title','list','swimlane','card-start','card-due');
+  Columns:array[0..4] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt');
+  PageSize=25;
+var Rows:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria:string;
+  I,J,Column,PageNumber:Integer;
+  function Param(const Name:string):string;
+  begin
+    Result:='';
+    if Query<>nil then Result:=Query.Values[Name];
+  end;
+  function PageLink(Number:Integer; const Caption:string):string;
+  begin
+    Result:='<a href="'+HtmlAttr(Base+'&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+
+      '&tablePage='+IntToStr(Number))+'">'+E(Caption)+'</a>';
+  end;
 begin
+  Search:=Trim(Param('tableSearch'));
+  Base:=Route+'?view=table';
+  Hidden:='<input type="hidden" name="view" value="table">';
+  for Key in ['text','labels','xlabels','labelMode','advanced','last','sort'] do
+    if Param(Key)<>'' then
+    begin
+      Base:=Base+'&'+Key+'='+HTTPEncode(Param(Key));
+      Hidden:=Hidden+'<input type="hidden" name="'+Key+'" value="'+HtmlAttr(Param(Key))+'">';
+    end;
+  Column:=StrToIntDef(Param('tableSort'),-1);
+  Direction:='asc';
+  if Param('tableDirection')='desc' then Direction:='desc';
+  Order:='sw.sort,l.sort,c.sort,c.id';
+  if (Column>=Low(Columns)) and (Column<=High(Columns)) then Order:=Columns[Column]+' '+Direction+','+Order;
+  PageNumber:=EnsureRange(StrToIntDef(Param('tablePage'),1),1,100000);
+  Needle:='';
+  if Search<>'' then
+  begin
+    Base:=Base+'&tableSearch='+HTTPEncode(Search);
+    Needle:=QuotedStr(Search);
+    Needle:=' AND (instr(lower(c.title),lower('+Needle+'))>0 OR instr(lower(l.title),lower('+Needle+
+      '))>0 OR instr(lower(sw.title),lower('+Needle+'))>0 OR EXISTS(SELECT 1 FROM card_labels cl JOIN board_labels label '+
+      'ON label.id=cl.labelId AND label.boardId=c.boardId WHERE cl.cardId=c.id AND instr(lower(label.name),lower('+Needle+'))>0))';
+  end;
   Rows:=Db.Query('SELECT c.id,c.title,l.title,sw.title,COALESCE(c.startAt,''''),COALESCE(c.dueAt,'''') '+
     'FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
     'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
     ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND sw.archived=0'+
-    Filter+' ORDER BY sw.sort,l.sort,c.sort,c.id;');
+    Filter+Needle+' ORDER BY '+Order+' LIMIT '+IntToStr(PageSize+1)+' OFFSET '+IntToStr((PageNumber-1)*PageSize)+';');
   Result:='<section class="table-view"><h2>'+E(Words.Text('board-view-table','Table'))+
-    '</h2><table class="my-cards-board-table table-view-table"><thead><tr>';
-  for LabelKey in ['title','list','swimlane','card-start','card-due'] do
-    Result:=Result+'<th scope="col">'+E(Words.Text(LabelKey,LabelKey))+'</th>';
-  Result:=Result+'</tr></thead><tbody>';
-  for Row in Rows do
+    '</h2><form method="get" action="'+HtmlAttr(Route)+'">'+Hidden+
+    '<input type="hidden" name="tableSort" value="'+IntToStr(Column)+'">'+
+    '<input type="hidden" name="tableDirection" value="'+Direction+'">'+
+    '<label>'+E(Words.Text('search','Search'))+' <input type="search" name="tableSearch" value="'+HtmlAttr(Search)+'"></label> '+
+    '<button type="submit">'+E(Words.Text('search','Search'))+'</button></form>'+
+    '<table class="my-cards-board-table table-view-table"><thead><tr>';
+  for I:=Low(Keys) to High(Keys) do
   begin
+    Aria:='';
+    if I=Column then Aria:=' aria-sort="'+IfThen(Direction='desc','descending','ascending')+'"';
+    Result:=Result+'<th scope="col"'+Aria+'><a href="'+HtmlAttr(Base+'&tableSort='+IntToStr(I)+
+      '&tableDirection='+IfThen((I=Column) and (Direction='asc'),'desc','asc'))+
+      '">'+E(Words.Text(Keys[I],Keys[I]))+'</a></th>';
+  end;
+  Result:=Result+'</tr></thead><tbody>';
+  for I:=0 to Min(High(Rows),PageSize-1) do
+  begin
+    Row:=Rows[I];
     Result:=Result+'<tr><td><a href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0])+'?view=table')+'">'+E(Row[1])+'</a></td>';
-    for I:=2 to High(Row) do Result:=Result+'<td>'+E(Row[I])+'</td>';
+    for J:=2 to High(Row) do Result:=Result+'<td>'+E(Row[J])+'</td>';
     Result:=Result+'</tr>';
   end;
-  Result:=Result+'</tbody></table></section>';
+  Result:=Result+'</tbody></table>';
+  if (PageNumber>1) or (Length(Rows)>PageSize) then
+  begin
+    Result:=Result+'<p>';
+    if PageNumber>1 then Result:=Result+PageLink(PageNumber-1,Words.Text('previous','Previous'))+' ';
+    if Length(Rows)>PageSize then Result:=Result+PageLink(PageNumber+1,Words.Text('next','Next'));
+    Result:=Result+'</p>';
+  end;
+  Result:=Result+'</section>';
 end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
@@ -7538,7 +7596,7 @@ begin
   begin SelectedRelease:=Query.Values['release']; SelectedEvent:=Query.Values['event']; end;
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
-  if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond)
+  if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,Query)
   else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
