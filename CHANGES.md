@@ -16,6 +16,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - GitHub, Gitea, and Forgejo JSON apply user anonymization and appear
   in the board export menu. The linked SQLite HTTP suite verifies an
   aliased card mention in each format.
+  The macOS WebKit test downloads each format from the anonymized menu.
 
 - Focalboard downloads apply user anonymization and are offered in the
   board export menu. The linked SQLite HTTP suite verifies an aliased card
