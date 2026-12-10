@@ -3087,7 +3087,7 @@ end;
 // language - the sentence escaped, each name in it escaped too.
 function ActivityRows(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Limit: Integer;
   PlainLinks, PlainSource: Boolean): string;
-var R: TWLRows; i, k: Integer; Key, Fallback, Board, Text, Sentence, Part: string; Args: array of string;
+var R: TWLRows; i, k: Integer; Key, Fallback, Board, Text, Sentence, Part, Color, Foreground: string; RGB: LongInt; Args: array of string;
   function Data(const Field: string): string;
   begin
     Result := 'CASE WHEN json_valid(a.data_json) THEN json_extract(a.data_json,''$.' + Field + ''') END';
@@ -3117,13 +3117,18 @@ begin
     'COALESCE((SELECT title FROM swimlanes WHERE id=a.swimlaneId),''''),' +
     'COALESCE(' + Data('customFieldName') + ',(SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +
     'COALESCE(' + Data('value') + ',''''),COALESCE(a.createdAt,''''),(SELECT title FROM boards WHERE id=a.boardId),' +
-    'COALESCE(' + Data('checklistItemName') + ',(SELECT title FROM checklist_items WHERE id=' + Data('checklistItemId') + '),'''') ' +
-    'FROM activities a WHERE a.boardId=' + QuotedStr(BoardId) + IfThen(CardId <> '', ' AND a.cardId=' + QuotedStr(CardId), '') +
+    'COALESCE(' + Data('checklistItemName') + ',(SELECT title FROM checklist_items WHERE id=' + Data('checklistItemId') + '),''''),' +
+    'COALESCE(l.name,' + Data('labelName') + ',''''),COALESCE(l.color,'''') ' +
+
+    'FROM activities a LEFT JOIN board_labels l ON l.boardId=a.boardId AND l.id=' + Data('labelId') +
+    ' WHERE a.boardId=' + QuotedStr(BoardId) + IfThen(CardId <> '', ' AND a.cardId=' + QuotedStr(CardId), '') +
     ' ORDER BY a.createdAt DESC LIMIT ' + IntToStr(Limit) + ';');
   for i := 0 to High(R) do
   begin
     Board := R[i][15];
     case R[i][1] of
+      'addedLabel': Say('activity-added-label', 'added label %s to %s', [R[i][17], R[i][3]]);
+      'removedLabel': Say('activity-removed-label', 'removed label %s from %s', [R[i][17], R[i][3]]);
       'a-changedTitle': Say('activity-changedTitle', 'changed title to %s of %s', [R[i][13], R[i][3]]);
       'a-changedDescription': Say('activity-changedDescription', 'changed description of %s', [R[i][3]]);
       'createBoard': Say('activity-created', 'created %s', [Board]);
@@ -3160,6 +3165,7 @@ begin
     end;
     Sentence := Words.Text(Key, Fallback);
     Text := ''; k := 0;
+    Color := ResolveColor(R[i][18]);
     while Pos('%s', Sentence) > 0 do
     begin
       Part := Copy(Sentence, 1, Pos('%s', Sentence) - 1);
@@ -3167,6 +3173,15 @@ begin
       if k <= High(Args) then
         if (k = 0) and (R[i][1] = 'a-changedTitle') then
           Text := Text + MarkdownViewer(Args[k], PlainLinks, PlainSource)
+        else if (k = 0) and ((R[i][1] = 'addedLabel') or (R[i][1] = 'removedLabel')) and
+          (Length(Color) = 7) and TryStrToInt('$' + Copy(Color, 2, 6), RGB) then
+        begin
+          Foreground := '#fff';
+          if 299 * (RGB shr 16) + 587 * ((RGB shr 8) and 255) + 114 * (RGB and 255) >= 128000 then
+            Foreground := '#000';
+          Text := Text + '<span class="activity-label" style="background-color:' + Color +
+            ';color:' + Foreground + ';border-radius:4px;padding:0 4px">' + E(Args[k]) + '</span>';
+        end
         else
           Text := Text + E(Args[k]);
       Inc(k);
