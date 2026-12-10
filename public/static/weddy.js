@@ -5779,7 +5779,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     scrumMutate(el.classList.contains('js-scrum-resume-import') ? 'scrum.resumeImport' : 'scrum.discardImport');
   });
 
-  up.compiler('.js-scrum-rollover-progress[data-rollover-running]', function (progress) {
+  up.compiler('.js-scrum-rollover-progress[data-rollover-running], .js-scrum-history-job[data-history-running]', function (progress) {
     var timer = setTimeout(function () {
       if (progress.isConnected && !scrumBusy) up.reload('.scrum-view', { cache: false });
     }, 2500);

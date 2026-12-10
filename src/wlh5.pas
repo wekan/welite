@@ -6445,6 +6445,37 @@ begin
       E(Words.Text('scrum-import-resume','Resume Scrum import'))+'</button>';
 end;
 
+function ScrumHistoryJobNotice(Db:TWLDb; Words:TWLTranslator; const BoardId:string):string;
+var Tbl,Col,Text:string; Rows:TWLRows; Job:TJSONObject; Done,Total,Percent:Integer;
+begin
+  Result:='';
+  Tbl:=ScrumRecordTable(Db,'scrumBatchJobs','',Col);
+  if Tbl='' then Exit;
+  Rows:=Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE json_extract('+Col+',''$._id'')='+QuotedStr(BoardId));
+  if Length(Rows)<>1 then Exit;
+  Job:=ExactObject(PlainDocument(Rows[0][0]));
+  try
+    if Job.Get('state','')='failed' then
+      Result:='<p class="warning">'+E(Words.Text('scrum-history-job-failed',
+        'A large undo or redo stopped. Press undo or redo again to continue it:'))+' '+E(Job.Get('error',''))+'</p>'
+    else if Job.Get('state','')='running' then
+    begin
+      Total:=Max(0,Job.Get('total',0));
+      Done:=EnsureRange(Job.Get('done',0),0,Total);
+      Percent:=0;
+      if Total>0 then Percent:=Round(100.0*Done/Total);
+      Text:=Words.Text('scrum-history-job-running','Undoing or redoing a large change: __done__ of __total__ History rows');
+      Text:=StringReplace(StringReplace(Text,'__done__',IntToStr(Done),[rfReplaceAll]),
+        '__total__',IntToStr(Total),[rfReplaceAll]);
+      Result:='<p>'+E(Text)+'</p><div class="scrum-progress"><div class="scrum-progress-bar" style="width: '+
+        IntToStr(Percent)+'%"></div></div>';
+    end;
+    if Result<>'' then
+      Result:='<div class="scrum-background-job js-scrum-history-job" aria-live="polite"'+
+        IfThen(Job.Get('state','')='running',' data-history-running="true"','')+'>'+Result+'</div>';
+  finally Job.Free; end;
+end;
+
 function BoardSprints(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Slug,Route,SelectedSprint,SelectedRelease,SelectedEvent,Limit:string):string;
 var Sprints,Rows:TWLRows; Row:TWLRow; Sprint:TJSONObject;
   Tbl,Col,Id,State,Revision,Link,Rollover,Capacity,Goal,Name,SettingsPanel,SettingsAttr:string;
@@ -6524,6 +6555,7 @@ begin
       '" data-confirm-cancel="'+HtmlAttr(Words.Text('scrum-confirm-cancel','Cancel this sprint?'))+
       '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><button class="js-scrum-refresh" type="button">'+
       LabelText('refresh','Refresh')+'</button>'+ScrumHistoryLink(Words,BoardId,UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>';
+    Result:=Result+ScrumHistoryJobNotice(Db,Words,BoardId);
     if Pending then Result:=Result+ScrumImportNotice(Db,Words,BoardId,UserId);
     if CanAdmin and not AssignedOnlyMember(Db,UserId,BoardId) and
       not SharedSettingOn(Db,'disableAllExport') and not SharedSettingOn(Db,'anonymizeExportUsers') then

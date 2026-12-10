@@ -682,6 +682,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Chromium coverage verifies a 10,001-card sprint close and its final report.
   It also verifies that a metadata-heavy close spans several History rows
   and one undo restores all 800 card assignments and the active sprint.
+  Sprints refreshes the progress of a running History job from a shared
+  database and shows its saved error and retry instructions if it stops.
 
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
