@@ -105,8 +105,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the Minicard pane's section order and visibility.
 - Offer String Template when creating a custom field from a card. Show
   the translated placeholder help only for that field type.
-  Shared Chromium coverage verifies the English, Kurdish, Central Kurdish,
-  Tatar and Yiddish help text and its literal placeholders.
+  Shared Chromium coverage verifies the help text and its literal
+  placeholders in all 67 language cases in the spec.
 - Render imported string templates that use the alternate `{%value}`
   placeholder syntax. Keep regex expressions intact when displaying
   them as literal text.

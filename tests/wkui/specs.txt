@@ -704,8 +704,4 @@ weddy-specs/minicard-drag-scroll.e2e.js
 weddy-specs/minicard-drop-reopened-list.e2e.js
 weddy-specs/open-card-window-drag.e2e.js
 weddy-specs/open-card-over-header.e2e.js
-string-template-context.e2e.js: = String Template help preserves literal examples and is hidden for other field types (en)
-string-template-context.e2e.js: = String Template help preserves literal examples and is hidden for other field types (ku)
-string-template-context.e2e.js: = String Template help preserves literal examples and is hidden for other field types (ckb)
-string-template-context.e2e.js: = String Template help preserves literal examples and is hidden for other field types (tt)
-string-template-context.e2e.js: = String Template help preserves literal examples and is hidden for other field types (yi)
+string-template-context.e2e.js: String Template help preserves literal examples and is hidden for other field types
