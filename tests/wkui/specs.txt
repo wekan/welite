@@ -749,6 +749,7 @@ string-template-context.e2e.js: String Template regex skips zero-count captures 
 string-template-context.e2e.js: String Template regex keeps nested exact-count captures inside unbounded repeats
 string-template-context.e2e.js: String Template regex keeps exact-count captures inside unbounded repeats
 string-template-context.e2e.js: String Template regex keeps exact-one captures inside unbounded repeats
+string-template-context.e2e.js: String Template regex applies finite ranges to nullable atom groups
 string-template-context.e2e.js: String Template regex applies greedy and lazy ranges to variable-width groups
 string-template-context.e2e.js: String Template regex preserves capture numbers after a zero-count group
 string-template-context.e2e.js: String Template regex substitutes captures from an optional variable-width group

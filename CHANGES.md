@@ -74,6 +74,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared Chromium coverage verifies greedy and lazy finite repeat ranges
+  over single-atom nullable groups in both card views.
 - Both test manifests contain the same 75 String Template selections.
   The remaining upstream client-store assertion is tracked in the TODO.
 - Readable source String Template field renames refresh linked minicards
