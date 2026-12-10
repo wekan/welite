@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Keep claimed Scrum History checkpoints visible while hiding competing
+  rollback and discard controls. Chromium verifies the notice, method
+  responses, and preservation of the card and checkpoint.
 - Identify stopped Scrum History checkpoints without an operation ID by
   their History row ID. Shared Chromium coverage verifies administrator
   inspection and rollback on both backends.

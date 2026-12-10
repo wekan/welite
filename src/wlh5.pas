@@ -6735,13 +6735,18 @@ begin
     '''row:'' || nullif(json_extract('+ColumnName+',''$.rowId''),''''))';
 end;
 
+function ScrumCheckpointUnclaimedSql(const ColumnName:string):string;
+begin
+  Result:='coalesce(json_type('+ColumnName+',''$.resolving''),''null'')=''null''';
+end;
+
 function StoppedScrumCheckpoint(Db:TWLDb; const BoardId:string):TWLRows;
 var TableName,ColumnName:string;
 begin
   Result:=nil;
   TableName:=ScrumRecordTable(Db,'scrumHistoryPending','_wl_scrum_history_pending',ColumnName);
   if TableName='' then Exit;
-  Result:=Db.Query('SELECT '+ScrumCheckpointKeySql(ColumnName)+', json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId''), json('+ColumnName+') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
+  Result:=Db.Query('SELECT '+ScrumCheckpointKeySql(ColumnName)+', json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId''), json('+ColumnName+'), '+ScrumCheckpointUnclaimedSql(ColumnName)+' FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
     QuotedStr(BoardId)+' AND '+ScrumCheckpointFailed(ColumnName)+' LIMIT 1');
 end;
 
@@ -6995,7 +7000,7 @@ begin
   if not BoardCanAdmin(Db,UserId,BoardId) then
     Result:=Result+'<p class="quiet">'+
       E(Words.Text('scrum-history-checkpoint-ask-admin','A board administrator can roll it back or keep the board as it is.'))+'</p>'
-  else if IsShared(Db) and (Pending[0][0]<>'') then
+  else if IsShared(Db) and (Pending[0][0]<>'') and (Pending[0][4]='1') then
   begin
     if PrepareCheckpointMetadataRollback(Db,BoardId,Pending[0][3],Sql,Applied,Total) then
     begin
@@ -7032,7 +7037,7 @@ begin
   if Length(Rows)=0 then Exit(200);
   Answer:='{"error":"scrum-history-recovery","reason":"The checkpoint changed or another recovery is active."}';
   Scope:=Scope+' AND '+ScrumCheckpointFailed(ColumnName)+
-    ' AND coalesce(json_type('+ColumnName+',''$.resolving''),''null'')=''null''';
+    ' AND '+ScrumCheckpointUnclaimedSql(ColumnName);
   Scope:=Scope+' AND json('+ColumnName+')='+QuotedStr(Rows[0][0]);
   RollbackSql:=''; State:='discarded';
   Detail:='Discarded stopped Scrum History checkpoint '+Key+' and left the records as they were.';
@@ -12351,7 +12356,7 @@ end;
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
     CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql:string;
-    CheckpointApplied,CheckpointTotal:Integer; CheckpointCanRollback:Boolean;
+    CheckpointApplied,CheckpointTotal:Integer; CheckpointCanRollback,CheckpointCanDiscard:Boolean;
     RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args, CopyScrum: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
   WipListId, WipBoardId, WipLiteral: string;
@@ -13044,11 +13049,12 @@ begin
             if BoardCanAdmin(T.Db,S.UserId,CheckpointBoard) then
             begin
               CheckpointReply.Booleans['canResolve']:=True;
-              CheckpointCanRollback:=IsShared(T.Db) and (CheckpointRows[0][0]<>'') and
+              CheckpointCanDiscard:=IsShared(T.Db) and (CheckpointRows[0][0]<>'') and (CheckpointRows[0][4]='1');
+              CheckpointCanRollback:=CheckpointCanDiscard and
                 PrepareCheckpointMetadataRollback(T.Db,CheckpointBoard,CheckpointRows[0][3],
                   CheckpointSql,CheckpointApplied,CheckpointTotal);
               CheckpointReply.Add('canRollback',CheckpointCanRollback);
-              CheckpointReply.Add('canDiscard',IsShared(T.Db) and (CheckpointRows[0][0]<>''));
+              CheckpointReply.Add('canDiscard',CheckpointCanDiscard);
               if CheckpointCanRollback then
               begin
                 CheckpointReply.Add('total',CheckpointTotal);
