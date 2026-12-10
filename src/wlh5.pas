@@ -5978,7 +5978,7 @@ begin
   end;
 end;
 
-const ScrumSettingsDefaults='{"enabled":false,"productGoal":"","definitionOfDone":"","estimateSource":"poker",'+
+const ScrumSettingsDefaults='{"enabled":false,"productGoal":"","definitionOfDone":"","definitionOfReady":"","estimateSource":"poker",'+
   '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
   '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"visibility":{}}';
 
@@ -6011,6 +6011,10 @@ var Rows,Members,Fields:TWLRows; Row:TWLRow; Stored,Settings:TJSONObject; V:TJSO
 
 begin
   Result:=''; RevisionAttr:='';
+  Rows:=Db.Query('SELECT json_extract(settings_json,''$.scrum.definitionOfReady'') FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0');
+  if (Length(Rows)=1) and (Rows[0][0]<>'') then
+    Result:='<details class="js-scrum-definition-of-ready"><summary>'+LabelText('scrum-definition-of-ready','Definition of Ready')+
+      '</summary><p class="scrum-definition-text">'+E(Rows[0][0])+'</p></details>';
   if not BoardCanAdmin(Db,UserId,BoardId) then Exit;
   Tbl:=ScrumRecordTable(Db,'scrumImportPending','',Col);
   if (Tbl<>'') and (Length(Db.Query('SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+',''$._id'')='+QuotedStr(BoardId)))>0) then Exit;
@@ -6032,11 +6036,12 @@ begin
       'JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+' AND m.isActive=1 ORDER BY 2,1');
     Fields:=Db.Query('SELECT f.id,f.name FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id '+
       'WHERE b.boardId='+QuotedStr(BoardId)+' AND f.type=''number'' ORDER BY f.name,f.id');
-    Result:='<details class="scrum-settings"><summary>'+LabelText('scrum-settings','Scrum settings')+
+    Result:=Result+'<details class="scrum-settings"><summary>'+LabelText('scrum-settings','Scrum settings')+
       '</summary><form class="js-scrum-settings"><label><input type="checkbox" name="enabled"'+
       IfThen(Settings.Get('enabled',False),' checked','')+'>'+LabelText('scrum-enabled','Enable Scrum')+'</label>'+
       Area('productGoal',LabelText('scrum-product-goal','Product goal'),False)+
-      Area('definitionOfDone',LabelText('scrum-definition-of-done','Definition of Done'),False);
+      Area('definitionOfDone',LabelText('scrum-definition-of-done','Definition of Done'),False)+
+      Area('definitionOfReady',LabelText('scrum-definition-of-ready','Definition of Ready'),False);
     for Key in ['productOwnerId','scrumMasterId','developerIds'] do
     begin
       if Key='productOwnerId' then Caption:=LabelText('scrum-product-owner','Product Owner')
@@ -9840,7 +9845,7 @@ begin
             Continue;
           end;
         'enabled': if not (Value is TJSONBoolean) then Exit(Invalid('Invalid enabled flag'));
-        'productGoal','definitionOfDone','estimateUnit':
+        'productGoal','definitionOfDone','definitionOfReady','estimateUnit':
           begin
             if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) or
               (Length(UTF8Decode(Value.AsString))>10000) then Exit(Invalid('Invalid text'));

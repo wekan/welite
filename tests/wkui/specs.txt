@@ -972,3 +972,4 @@ import-people-modes.e2e.js: Notion CSV upload maps existing assignees and preser
 import-people-modes.e2e.js: Notion ZIP upload maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Plane XLSX upload maps existing assignees and preserves unmapped people
 list-sync-estimate.e2e.js: dotted checkbox writes emit false once and removing a valued field emits an unset
+scrum-definition-of-ready.e2e.js
