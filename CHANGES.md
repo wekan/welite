@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Adding or moving a card from Table view returns to the current search,
+  sort, grouping, and page. WebKit verifies those options after a move
+  and shows the card under its new swimlane.
+
 - Table pagination displays the current and total pages for the filtered
   board. A page beyond the available results shows the last page. WebKit
   verifies both page counts and the out-of-range behavior.

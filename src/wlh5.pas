@@ -7257,7 +7257,7 @@ function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:st
 const Keys:array[0..7] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels');
   Columns:array[0..7] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE');
   PageSize=25;
-var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope:string; Grouped:Boolean;
+var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope,ReturnFields:string; Grouped:Boolean;
   I,J,Column,PageNumber,TotalPages:Integer;
   function Param(const Name:string):string;
   begin
@@ -7345,6 +7345,11 @@ begin
     '" aria-current="'+IfThen(Grouped,'true','false')+'">'+
     E(Words.Text('board-table-group-by-swimlane-'+IfThen(Grouped,'on','off'),'Group by swimlane'))+'</a>'+
     '<table class="my-cards-board-table table-view-table"><thead><tr>';
+  ReturnFields:='<input type="hidden" name="returnTable" value="1">'+Hidden+
+    '<input type="hidden" name="tableSearch" value="'+HtmlAttr(Search)+'">'+
+    '<input type="hidden" name="tableSort" value="'+IntToStr(Column)+'">'+
+    '<input type="hidden" name="tableDirection" value="'+Direction+'">'+
+    '<input type="hidden" name="tablePage" value="'+IntToStr(PageNumber)+'">';
   for I:=Low(Keys) to High(Keys) do
   begin
     Aria:='';
@@ -7374,7 +7379,7 @@ begin
     if Writable then
       Result:=Result+'<td><details><summary>'+E(Words.Text('move','Move'))+'</summary>'+
         '<form class="js-table-view-move-card" method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+
-        '/cards/'+HtmlAttr(HTTPEncode(Row[0]))+'/move-to"><input type="hidden" name="returnTable" value="1">'+
+        '/cards/'+HtmlAttr(HTTPEncode(Row[0]))+'/move-to">'+ReturnFields+
         '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+TableListOptions(Row[10],Row[9])+'</select></label> '+
         '<label>'+E(Words.Text('swimlane','Swimlane'))+' <select name="swimlaneId">'+PlaceOptions(Swimlanes,Row[9])+'</select></label> '+
         '<button type="submit">'+E(Words.Text('move','Move'))+'</button></form></details></td>';
@@ -7393,7 +7398,7 @@ begin
   if Writable and (Length(Lists)>0) and (Length(Swimlanes)>0) then
       Result:=Result+'<form class="table-view-add-card js-table-view-add-card" method="post" action="/b/'+
         HtmlAttr(HTTPEncode(BoardId))+'/cards">'+
-        '<input type="hidden" name="returnTable" value="1">'+
+        ReturnFields+
         '<input type="hidden" name="position" value="bottom">'+
         '<label>'+E(Words.Text('title','Title'))+' <input name="title" required></label> '+
         '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+TableListOptions('',Swimlanes[0][0])+'</select></label> '+
@@ -16396,7 +16401,12 @@ begin
     if ((Action='add-card') or (Action='move-card')) and (Request.ContentFields.Values['returnTable']='1') then
     begin
       Response.Code:=303;
-      Response.SetCustomHeader('Location',BoardRoute(BoardId,BoardSlug(T.Db,BoardId))+'?view=table');
+      Back:=BoardRoute(BoardId,BoardSlug(T.Db,BoardId))+'?view=table';
+      for Path in ['text','labels','xlabels','labelMode','advanced','last','sort',
+        'tableSearch','tableSort','tableDirection','tablePage','tableGroup'] do
+        if Request.ContentFields.Values[Path]<>'' then
+          Back:=Back+'&'+Path+'='+HTTPEncode(Request.ContentFields.Values[Path]);
+      Response.SetCustomHeader('Location',Back);
       SendResponse(Response);
       Exit;
     end;
