@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## WIP limit groups
+
+- All five shared cases passed in macOS WebKit, covering mouse and keyboard
+  selection, saved edits, validation, and the Southern Sotho, Haitian Creole,
+  and Malagasy dialogs.
+
 ## Card Settings
 
 - The shared minicard comment layout case passed on both apps in macOS
