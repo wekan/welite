@@ -938,11 +938,17 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
-  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') then Exit;
+  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
+    (Ext <> '.qoi') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.pcx' then
+    if Ext = '.qoi' then
+    begin
+      if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadQOI(Input, Size, Pixels) then
+        Result := 'image/qoi';
+    end
+    else if Ext = '.pcx' then
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPCX(Input, Size, Pixels) then
         Result := 'image/vnd.zbrush.pcx';
