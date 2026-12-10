@@ -16,6 +16,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Linear and Quire CSV apply user anonymization and appear in the export
   menu. The linked SQLite HTTP suite verifies an aliased card mention in
   each response.
+  The macOS WebKit test downloads both from the anonymized board menu.
 
 - Asana and Zenkit downloads apply user anonymization and appear in the
   board export menu. The linked SQLite HTTP suite verifies an aliased card
