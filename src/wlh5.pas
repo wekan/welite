@@ -3375,6 +3375,42 @@ begin
   Result := Result + '</ul></div></template>';
 end;
 
+const BoardViewKeys:array[0..8] of string=('board-view-swimlanes','board-view-cal','board-view-calendar-mode',
+  'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
+  'board-view-velocity','board-view-multiboard-cal');
+
+function BoardViewOrder(Db:TWLDb; const BoardId:string):TStringList;
+var Rows:TWLRows; Row:TWLRow; Key:string;
+begin
+  Result:=TStringList.Create;
+  try
+    Rows:=Db.Query('SELECT v.value FROM boards b,json_each(CASE WHEN json_valid(b.settings_json) '+
+      'THEN b.settings_json ELSE ''{}'' END,''$.boardViewOrder'') v WHERE b.id='+QuotedStr(BoardId)+
+      ' AND v.type=''text'' ORDER BY v.key;');
+    for Row in Rows do
+      if MatchStr(Row[0],BoardViewKeys) and (Result.IndexOf(Row[0])<0) then Result.Add(Row[0]);
+    for Key in BoardViewKeys do if Result.IndexOf(Key)<0 then Result.Add(Key);
+  except Result.Free; raise; end;
+end;
+
+function BoardViewOrderPopup(Db:TWLDb; Words:TWLTranslator; const BoardId:string; Handles:Boolean):string;
+var Order:TStringList; Key,Hint:string;
+begin
+  Hint:=HtmlAttr(Words.Text('drag-to-reorder','Drag to reorder'));
+  Result:='<template class="js-pop-over-template" data-pop="board-view-settings" data-popup="boardViewSettingsPopup" data-title="'+
+    HtmlAttr(Words.Text('board-view','Board View'))+'"><div class="board-view-settings" data-board="'+HtmlAttr(BoardId)+
+    '"><div class="board-view-settings-rows js-board-view-sortable">';
+  Order:=BoardViewOrder(Db,BoardId);
+  try
+    for Key in Order do
+      Result:=Result+'<div class="js-board-view-row board-view-order-row" data-view="'+HtmlAttr(Key)+'">'+
+        IfThen(Handles,'<a class="board-view-order-handle js-board-view-order-handle" href="#" role="button" aria-label="'+
+          Hint+'"><i class="fa fa-arrows"></i></a> <span>','<span class="board-view-drag-label js-board-view-order-handle" tabindex="0" title="'+Hint+'">')+
+        E(Words.Text(Key,IfThen(Key='board-view-swimlanes','Swimlanes',Key)))+'</span></div>';
+  finally Order.Free; end;
+  Result:=Result+'</div></div></template>';
+end;
+
 function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId: string; Writable: Boolean;
   const FilterView: string; PlainLinks, PlainSource: Boolean): string;
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
@@ -3615,6 +3651,8 @@ begin
     IfThen(BoardCanAdmin(Db, S.UserId, BoardId),
       '<li><a class="js-open-board-swimlane-settings" href="#">' + E(Words.Text('swimlane', 'Swimlane')) +
       '</a></li><li><a class="js-open-board-list-settings" href="#">' + E(Words.Text('list', 'List')) + '</a></li>', '') +
+    IfThen(BoardOwnAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-board-view-settings" href="#">'+
+      E(Words.Text('board-view','Board View'))+'</a></li>','')+
     // Board Settings / Card (sidebar.jade boardMenuPopup), for a member.
     IfThen(S.UserId <> '', '<li><a class="js-open-board-card-settings" href="#" title="' + HtmlAttr(Words.Text('card-settings', 'Card Settings')) +
       '"><i class="fa fa-id-card-o"></i> ' + E(Words.Text('card-settings', 'Card Settings')) + '</a></li>', '') +
@@ -3640,6 +3678,8 @@ begin
     IfThen(CanImport, BoardZipImportPopup(Words, BoardId), '') +
     IfThen(BoardCanAdmin(Db, S.UserId, BoardId), ContainerSettingsPopup(Db, Words, BoardId, 'swimlane') +
       ContainerSettingsPopup(Db, Words, BoardId, 'list'), '') +
+    IfThen(BoardOwnAdmin(Db,S.UserId,BoardId),BoardViewOrderPopup(Db,Words,BoardId,
+      ProfileField(Db,S.UserId,'showDesktopDragHandles')='1'),'')+
     IfThen(S.UserId <> '', BoardDateSettingsPopup(Db, Words, S.UserId, BoardId) +
       CardSettingsPopup(Db, Words, S.UserId, BoardId, BoardOwnAdmin(Db, S.UserId, BoardId),
         ProfileField(Db, S.UserId, 'showDesktopDragHandles') = '1'), '');
@@ -7371,6 +7411,18 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
         if Query.Values[Key] <> '' then Result := Result + '&' + Key + '=' + HTTPEncode(Query.Values[Key]);
     Result := HtmlAttr(Result);
   end;
+  function OrderedViewLinks(const Links:array of string):string;
+  var Order:TStringList; Key:string; I:Integer;
+  begin
+    Result:='';
+    Order:=BoardViewOrder(Db,BoardId);
+    try
+      for Key in Order do
+        for I:=Low(BoardViewKeys) to High(BoardViewKeys) do
+          if Key=BoardViewKeys[I] then Result:=Result+Links[I];
+    finally Order.Free; end;
+  end;
+
 begin
   Result := ''; BoardTitle := ''; Found := False;
   if (BoardId = '') or (Pos(#0, BoardId + CardId) > 0) then Exit;
@@ -8039,31 +8091,32 @@ begin
     ScrumCheckpointNotice(Db, Words, BoardId, S.UserId) +
     '<template class="js-pop-over-template" data-pop="board-view" data-title="' + HtmlAttr(Words.Text('board-view', 'Board View')) +
       '"><div class="header"><span class="header-title">' + E(Words.Text('board-view', 'Board View')) + '</span><a class="close-btn js-close-pop-over" ' +
-      'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list"><li>' +
+      'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' + OrderedViewLinks([
+      '<li>'+
       '<a class="js-board-view-entry js-open-swimlanes-view" href="' + ViewLink('swimlanes') + '"><i class="fa fa-th-large"></i> ' +
-      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li><li>' +
+      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-cal-view" href="' + ViewLink('calendar') + '"><i class="fa fa-calendar"></i> ' +
-      E(Words.Text('board-view-cal', 'Calendar')) + IfThen(CalendarView, ' <i class="fa fa-check"></i>', '') + '</a></li><li>' +
+      E(Words.Text('board-view-cal', 'Calendar')) + IfThen(CalendarView, ' <i class="fa fa-check"></i>', '') + '</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-calendar-mode-view" href="' + ViewLink('calendar-mode') +
       '"><i class="fa fa-calendar"></i> ' + E(Words.Text('board-view-calendar-mode', 'Calendar Mode')) +
-      IfThen(CalendarMode, ' <i class="fa fa-check"></i>', '') + '</a></li>' +
+      IfThen(CalendarMode, ' <i class="fa fa-check"></i>', '') + '</a></li>',
       '<li><a class="js-board-view-entry js-open-time-view" href="' + ViewLink('time') + '"><i class="fa fa-clock-o"></i> ' +
-      E(Words.Text('board-view-time', 'Time')) + IfThen(TimeView, ' <i class="fa fa-check"></i>', '') + '</a></li>' +
+      E(Words.Text('board-view-time', 'Time')) + IfThen(TimeView, ' <i class="fa fa-check"></i>', '') + '</a></li>',
       '<li><a class="js-board-view-entry js-open-product-backlog-view" href="'+ViewLink('product-backlog')+
       '"><i class="fa fa-list-ol"></i> '+E(Words.Text('board-view-product-backlog','Product Backlog'))+
-      IfThen(ProductBacklog,' <i class="fa fa-check"></i>','')+'</a></li>'+
+      IfThen(ProductBacklog,' <i class="fa fa-check"></i>','')+'</a></li>',
       '<li><a class="js-board-view-entry js-open-sprints-view" href="'+ViewLink('sprints')+
       '"><i class="fa fa-repeat"></i> '+E(Words.Text('board-view-sprints','Sprints'))+
-      IfThen(SprintPlanning,' <i class="fa fa-check"></i>','')+'</a></li>'+
+      IfThen(SprintPlanning,' <i class="fa fa-check"></i>','')+'</a></li>',
       '<li><a class="js-board-view-entry js-open-sprint-report-view" href="'+ViewLink('sprint-report')+
       '"><i class="fa fa-bar-chart"></i> '+E(Words.Text('board-view-sprint-report','Sprint Report'))+
-      IfThen(SprintReport,' <i class="fa fa-check"></i>','')+'</a></li>'+
+      IfThen(SprintReport,' <i class="fa fa-check"></i>','')+'</a></li>',
       '<li><a class="js-board-view-entry js-open-velocity-view" href="'+ViewLink('velocity')+
       '"><i class="fa fa-line-chart"></i> '+E(Words.Text('board-view-velocity','Velocity'))+
-      IfThen(Velocity,' <i class="fa fa-check"></i>','')+'</a></li>'+
+      IfThen(Velocity,' <i class="fa fa-check"></i>','')+'</a></li>',
       IfThen(S.UserId <> '', '<li><a class="js-board-view-entry js-open-multiboard-cal-view" href="' + ViewLink('multiboard-calendar') +
         '"><i class="fa fa-calendar"></i> ' + E(Words.Text('board-view-multiboard-cal', 'Multi Board Calendar')) +
-        IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', '') + '</ul></div></template>' +
+        IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', '')]) + '</ul></div></template>' +
     BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
@@ -10132,6 +10185,20 @@ begin
           // logging must never break the guard
         end;
       Error := 'Access denied'; Exit(403);
+    end;
+    if (SetPart.Count=1) and (SetPart.Find('boardViewOrder')<>nil) then
+    begin
+      V:=SetPart.Find('boardViewOrder');
+      if not (V is TJSONArray) or (V.Count<>Length(BoardViewKeys)) then Exit;
+      for i:=0 to V.Count-1 do
+      begin
+        if not (V.Items[i] is TJSONString) or not MatchStr(V.Items[i].AsString,BoardViewKeys) then Exit;
+        for KindIndex:=0 to i-1 do if V.Items[KindIndex].AsString=V.Items[i].AsString then Exit;
+      end;
+      if not T.Db.Exec('UPDATE boards SET settings_json=json_set(CASE WHEN json_valid(settings_json) '+
+        'THEN settings_json ELSE ''{}'' END,''$.boardViewOrder'',json('+QuotedStr(V.AsJSON)+')) WHERE id='+QuotedStr(BoardId)+';') then
+      begin Error:='Could not save'; Exit(500); end;
+      Exit(200);
     end;
     if not CardSettingsBoardWrite(TJSONObject(Modifier.Find('$set')), Clean) then
     begin Clean.Free; Error := 'Access denied'; Exit(403); end;
