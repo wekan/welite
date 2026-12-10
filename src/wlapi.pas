@@ -6045,6 +6045,9 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
       end;
       if (State<>'') and (State<>'1') and (State<>'2') and (State<>'upcoming') and
         (State<>'opened') and (State<>'current') and (State<>'started') then Exit('');
+      if ((State='2') or (State='current') or (State='started')) and
+        (Index.Find(Result)=nil) and (Length(PlanningLosses)<12000) then
+        PlanningLosses:=PlanningLosses+'current iteration imported as planned because the export lacks a commitment snapshot'+LineEnding;
       TextKey:='goal';
       State:='planned';
     end
