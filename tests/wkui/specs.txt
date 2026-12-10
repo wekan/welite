@@ -809,4 +809,6 @@ import-people-modes.e2e.js: Plane CSV upload maps existing assignees and preserv
 import-people-modes.e2e.js: Plane ZIP upload maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Vikunja JSON upload maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Vikunja ZIP upload maps existing assignees and preserves unmapped people
+import-people-modes.e2e.js: Notion CSV upload maps existing assignees and preserves unmapped people
+import-people-modes.e2e.js: Notion ZIP upload maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Plane XLSX upload maps existing assignees and preserves unmapped people

@@ -10080,7 +10080,7 @@ var Files,Inner,Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,People:TJSONArr
     Caption:=LowerCase(Header[Column]);
     case Caption of
       'labels','label','tags','tag','multi-select': Exit('labels');
-      'assignee','assignees','people','person','owner','responsible': Exit('people');
+      'assignee','assignees','assigned to','people','person','owner','owners','responsible','member','members': Exit('people');
       'creator','created by','author': Exit('creator');
       'description','details','notes','body': Exit('description');
       'swimlane','lane','group': Exit('swimlane');
@@ -14529,7 +14529,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14546,6 +14546,7 @@ begin
       else if Args.Items[2].AsString='wrike' then Doc:=WrikeImport(Args.Items[0],True)
       else if Args.Items[2].AsString='businessmap' then Doc:=BusinessmapImport(Args.Items[0])
       else if Args.Items[2].AsString='vikunja' then Doc:=VikunjaImport(Args.Items[0])
+      else if Args.Items[2].AsString='notion' then Doc:=NotionImport(Args.Items[0])
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then
