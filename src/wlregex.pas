@@ -782,7 +782,7 @@ var
     Minimum,Maximum:Integer;
     Prefix,Suffix,Subject,Text:string;
     Repeated, Ch:Char;
-    Lazy:Boolean;
+    Lazy,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode:Boolean;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
     var J:SizeInt;
@@ -834,6 +834,13 @@ var
     Prefix:=Copy(Pattern,1,OpenAt-2);
     Lazy:=(CloseAt<Length(Pattern)) and (Pattern[CloseAt+1]='?');
     Suffix:=Copy(Pattern,CloseAt+1+Ord(Lazy),MaxInt);
+    AbsoluteStart:=Copy(Prefix,1,2)=#92+'A';
+    AbsoluteEnd:=Copy(Suffix,Length(Suffix)-1,2)=#92+'z';
+    StartAnchor:=AbsoluteStart or (Copy(Prefix,1,1)='^');
+    EndAnchor:=AbsoluteEnd or (Copy(Suffix,Length(Suffix),1)='$');
+    Delete(Prefix,1,Ord(StartAnchor)+Ord(AbsoluteStart));
+    SetLength(Suffix,Length(Suffix)-Ord(EndAnchor)-Ord(AbsoluteEnd));
+    MultilineMode:=(Options and Multiline)<>0;
     if (Prefix='') and (Suffix='') then Exit;
     for Ch in Prefix+Repeated+Suffix do
       if Ch in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
@@ -854,6 +861,17 @@ var
     begin
       if Prefix='' then Found:=SearchAt else Found:=PosEx(Prefix,Subject,SearchAt);
       if Found=0 then Break;
+      if StartAnchor and (Found<>1) then
+      begin
+        if AbsoluteStart or not MultilineMode then Break;
+        if Subject[Found-1]<>#10 then
+        begin
+          SearchAt:=PosEx(#10,Subject,Found);
+          if SearchAt=0 then Break;
+          Inc(SearchAt);
+          Continue;
+        end;
+      end;
       RunStart:=Found+Length(Prefix);
       RunEnd:=RunStart;
       if (RunStart>=PreviousRunStart) and (RunStart<PreviousRunEnd) then RunEnd:=PreviousRunEnd;
@@ -872,7 +890,10 @@ var
         else begin Finish:=LastFinish; Step:=-1; end;
         while (Finish>=FirstFinish) and (Finish<=LastFinish) do
         begin
-          if Copy(Subject,Finish,Length(Suffix))=Suffix then Break;
+          Index:=Finish+Length(Suffix);
+          if (Copy(Subject,Finish,Length(Suffix))=Suffix) and
+             (not EndAnchor or (Index>Length(Subject)) or
+              (MultilineMode and not AbsoluteEnd and (Subject[Index]=#10))) then Break;
           Inc(Finish,Step);
         end;
         if (Finish>=FirstFinish) and (Finish<=LastFinish) then
