@@ -1097,6 +1097,7 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists/:listId/cards/:cardId/assignees/:assignee', rmPost, @ApiCardAssignee);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists/:listId/cards/:cardId/assignees/:assignee', rmDelete, @ApiCardAssignee);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/dependencies', rmGet, @ApiDependencies);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/cards/:cardId/history', rmGet, @ApiCardFieldHistory);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/cards/:cardId/dependencies', rmGet, @ApiDependencies);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/cards/:cardId/dependencies', rmPost, @ApiDependencies);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/cards/:cardId/dependencies/:targetId', rmPut, @ApiDependencies);

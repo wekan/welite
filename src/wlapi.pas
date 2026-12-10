@@ -506,6 +506,7 @@ function QuitViewBoard(const T:TWLTenant;const UserId,BoardId:string;out Error:s
 // One of the board's labels on the card, or off it (cardLabelsPopup).
 function ToggleViewCardLabel(const T:TWLTenant;const UserId,BoardId,CardId,LabelId:string;out Error:string):Integer;
 procedure ApiCard(aRequest: TRequest; aResponse: TResponse);
+procedure ApiCardFieldHistory(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCardEdit(aRequest: TRequest; aResponse: TResponse);      // PUT card (title/desc/color/labels)
 procedure ApiListCards(aRequest: TRequest; aResponse: TResponse);     // GET cards in a list
 procedure ApiListCardsCount(aRequest: TRequest; aResponse: TResponse);
@@ -17038,6 +17039,38 @@ begin
     if not ApiAuthBoard(T,aResponse,UserId,BoardId,False) then Exit;
   end;
   SendCardById(aResponse,T.Db,CardId,UserId,True,BoardId,ListId);
+end;
+
+procedure ApiCardFieldHistory(aRequest: TRequest; aResponse: TResponse);
+var T: TWLTenant; UserId, Field, LimitText, OffsetText, Answer: string; Limit, Offset, Status: Integer;
+  function SingleQuery(const Name, Default: string): string;
+  var i: Integer; Seen: Boolean;
+  begin
+    Result := Default;
+    Seen := False;
+    for i := 0 to aRequest.QueryFields.Count - 1 do
+      if aRequest.QueryFields.Names[i] = Name then
+      begin
+        if Seen then Exit('');
+        Result := aRequest.QueryFields.ValueFromIndex[i];
+        Seen := True;
+      end;
+  end;
+begin
+  if not ApiTenant(aRequest, aResponse, T) or not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
+  Field := SingleQuery('field', 'dueAt');
+  LimitText := SingleQuery('limit', '100');
+  OffsetText := SingleQuery('offset', '0');
+  if ExecRegExpr('^[1-9][0-9]{0,2}$', LimitText) then Limit := StrToInt(LimitText) else Limit := -1;
+  if ExecRegExpr('^[0-9]{1,9}$', OffsetText) then Offset := StrToInt(OffsetText) else Offset := -1;
+  Status := CardFieldHistory(T.Db, UserId, aRequest.RouteParams['boardId'], aRequest.RouteParams['cardId'],
+    Field, Limit, Offset, Answer);
+  case Status of
+    200: SendJson(aResponse, Answer, 200);
+    403: SendError(aResponse, 403, 'Card history is outside your access');
+    404: SendError(aResponse, 404, 'Card not found');
+  else SendError(aResponse, 400, 'Invalid history field, limit or offset');
+  end;
 end;
 
 // PUT card — update any of title/description/color and replace labelIds if given.

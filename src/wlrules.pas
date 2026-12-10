@@ -59,6 +59,8 @@ procedure RecordRuleHistory(Db: TWLDb; const UserId: string; Before, After: TJSO
 // restore(rowId), for the rule rows of a board one administers: 0 for any
 // other method name.
 function TimeAdjustmentRows(Db:TWLDb; const UserId,BoardId:string):TJSONArray;
+function CardFieldHistory(Db: TWLDb; const UserId, BoardId, CardId, Field: string;
+  Limit, Offset: Integer; out Answer: string): Integer;
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard: string = ''; const RestoreCard: string = '';
   const RestoreList: string = ''; const RestoreLane: string = ''; MemberRestore: Boolean = False): Integer;
@@ -2841,6 +2843,80 @@ begin
   if Pos('A', F) = 0 then Exit(True);
   CardId := HistoryRowCard(Row);
   Result := (CardId <> '') and (Length(Db.Query('SELECT 1 FROM card_assignees WHERE cardId=' + Q(CardId) + ' AND userId=' + Q(UserId) + ';')) = 1);
+end;
+
+function CardFieldHistory(Db: TWLDb; const UserId, BoardId, CardId, Field: string;
+  Limit, Offset: Integer; out Answer: string): Integer;
+var Reader: THistoryScope; ScopeRow, Row, Entry: TJSONObject; Page, Rows: TJSONArray;
+  Before, After, OldValue, NewValue, Value: TJSONData; Where, Group: string; i: Integer;
+  function ForeignList(Content: TJSONData): Boolean;
+  var SourceBoard: string;
+  begin
+    Result := False;
+    if not (Content is TJSONObject) then Exit;
+    SourceBoard := Str(TJSONObject(Content), 'boardId');
+    Result := (SourceBoard <> '') and (SourceBoard <> BoardId);
+  end;
+  function Serialized(Content: TJSONData): TJSONData;
+  var V: TJSONData; Millis: Int64;
+  begin
+    Result := nil;
+    if Content is TJSONObject then
+    begin
+      if Field = 'listId' then V := TJSONObject(Content).Find('listId')
+      else V := TJSONObject(Content).Find('value');
+      if (Field <> 'listId') and TJSONObject(Content).Get('isDate', False) then
+      begin
+        if HistoryDateMillis(V, Millis) then Exit(JsonDate(Millis));
+      end
+      else if (V <> nil) and (V.JSONType = jtString) then Exit(V.Clone);
+    end;
+    Result := TJSONNull.Create;
+  end;
+begin
+  Answer := '[]';
+  Reader := THistoryScope.Create(Db, UserId);
+  ScopeRow := TJSONObject.Create(['boardId', BoardId, 'cardId', CardId]);
+  try
+    if not Reader.Readable(ScopeRow) then Exit(403);
+  finally ScopeRow.Free; Reader.Free; end;
+  if Length(Db.Query('SELECT 1 FROM cards WHERE boardId=' + Q(BoardId) +
+    ' AND id=' + Q(CardId) + ' AND deletedAt IS NULL;')) <> 1 then Exit(404);
+  if ((Field <> 'dueAt') and (Field <> 'startAt') and (Field <> 'endAt') and (Field <> 'listId')) or
+    (Limit < 1) or (Limit > 500) or (Offset < 0) then Exit(400);
+
+  Group := 'dates';
+  if Field = 'listId' then Group := 'position';
+  Where := DocField('boardId') + '=' + Q(BoardId) + ' AND ' + DocField('entityType') + '=''card'' AND ' +
+    DocField('entityId') + '=' + Q(CardId) + ' AND ' + DocField('group') + '=' + Q(Group);
+  if Field <> 'listId' then Where := Where + ' AND (' + DocField('previousContent.field') + '=' + Q(Field) +
+    ' OR ' + DocField('newContent.field') + '=' + Q(Field) + ')';
+  Rows := FindDocs(Db, 'changeHistory', Where, DocField('createdAt') + ' DESC,' + DocField('_id') + ' DESC');
+  Page := TJSONArray.Create;
+  try
+    for i := 0 to Rows.Count - 1 do
+    begin
+      Row := Rows.Objects[i];
+      Before := Row.Find('previousContent'); After := Row.Find('newContent');
+      if (Field = 'listId') and (ForeignList(Before) or ForeignList(After)) then Continue;
+      OldValue := Serialized(Before); NewValue := Serialized(After);
+      try
+        if OldValue.AsJSON = NewValue.AsJSON then Continue;
+        if Offset > 0 then begin Dec(Offset); Continue; end;
+        Entry := TJSONObject.Create;
+        Page.Add(Entry);
+        Value := Row.Find('createdAt');
+        if Value = nil then Entry.Add('date', TJSONNull.Create) else Entry.Add('date', Value.Clone);
+        Value := Row.Find('userId');
+        if Value = nil then Entry.Add('userId', TJSONNull.Create) else Entry.Add('userId', Value.Clone);
+        Entry.Add('oldValue', OldValue.Clone);
+        Entry.Add('newValue', NewValue.Clone);
+      finally OldValue.Free; NewValue.Free; end;
+      if Page.Count = Limit then Break;
+    end;
+    Answer := Page.AsJSON;
+    Result := 200;
+  finally Page.Free; Rows.Free; end;
 end;
 
 // models/lib/changeHistoryQuery.js matchesSearch: the change type, group,
