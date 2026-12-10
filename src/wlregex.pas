@@ -788,21 +788,22 @@ var
       Kind:Char;
       ClassBytes:TClassBytes;
       ClassRanges:TClassRanges;
-      Negated:Boolean;
+      Negated,Quantified:Boolean;
       Minimum,Maximum:SizeInt;
       Lazy:Boolean;
     end;
     TPositions=array of SizeInt;
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
+      LastIteration:Boolean;
     end;
   var
     Atoms:array of TAtom;
     Atom:TAtom;
     Captures:array of TCapture;
-    OpenGroups,Boundaries:TPositions;
+    OpenGroups,GroupStarts,GroupCaptures,Boundaries,LastIterations:TPositions;
     Choices:array of array of Word;
-    Depth,CaptureIndex,Position:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,RunEnd,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd:SizeInt;
@@ -819,6 +820,39 @@ var
         Number:=Number*10+Ord(Pattern[At])-Ord('0');
         if Number>1000 then Exit;
         Inc(At);
+      end;
+      Result:=True;
+    end;
+
+    function ReadQuantifier:Boolean;
+    begin
+      if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
+      begin
+        if Atom.Quantified then Exit(False);
+        Atom.Quantified:=True;
+        case Pattern[At] of
+          '?': begin Atom.Minimum:=0; Inc(At); end;
+          '*': begin Atom.Minimum:=0; Atom.Maximum:=MaxInt; Inc(At); end;
+          '+': begin Atom.Maximum:=MaxInt; Inc(At); end;
+          '{':
+            begin
+              Inc(At);
+              if not ReadCount(Atom.Minimum) then Exit(False);
+              Atom.Maximum:=Atom.Minimum;
+              if (At<=Length(Pattern)) and (Pattern[At]=',') then
+              begin
+                Inc(At);
+                if (At<=Length(Pattern)) and (Pattern[At]='}') then Atom.Maximum:=MaxInt
+                else if not ReadCount(Atom.Maximum) then Exit(False);
+              end;
+              if (At>Length(Pattern)) or (Pattern[At]<>'}') or
+                 (Atom.Maximum<Atom.Minimum) then Exit(False);
+              Inc(At);
+            end;
+        end;
+        Atom.Lazy:=(At<=Length(Pattern)) and (Pattern[At]='?');
+        if Atom.Lazy then Inc(At);
+        Inc(SpecialCount);
       end;
       Result:=True;
     end;
@@ -883,33 +917,8 @@ var
       Atom.Minimum:=1;
       Atom.Maximum:=1;
       Atom.Lazy:=False;
-      if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
-      begin
-        case Pattern[At] of
-          '?': begin Atom.Minimum:=0; Inc(At); end;
-          '*': begin Atom.Minimum:=0; Atom.Maximum:=MaxInt; Inc(At); end;
-          '+': begin Atom.Maximum:=MaxInt; Inc(At); end;
-          '{':
-            begin
-              Inc(At);
-              if not ReadCount(Atom.Minimum) then Exit;
-              Atom.Maximum:=Atom.Minimum;
-              if (At<=Length(Pattern)) and (Pattern[At]=',') then
-              begin
-                Inc(At);
-                if (At<=Length(Pattern)) and (Pattern[At]='}') then Atom.Maximum:=MaxInt
-                else if not ReadCount(Atom.Maximum) then Exit;
-              end;
-              if (At>Length(Pattern)) or (Pattern[At]<>'}') or
-                 (Atom.Maximum<Atom.Minimum) then Exit;
-              Inc(At);
-            end;
-        end;
-        Atom.Lazy:=(At<=Length(Pattern)) and (Pattern[At]='?');
-        if Atom.Lazy then Inc(At);
-        Inc(SpecialCount);
-      end;
-      Result:=True;
+      Atom.Quantified:=False;
+      Result:=ReadQuantifier;
     end;
 
     function MatchesAtom(Position:SizeInt):Boolean;
@@ -971,6 +980,8 @@ var
                 begin
                   First:=Boundaries[Captures[Number-1].FirstAtom];
                   AfterLast:=Boundaries[Captures[Number-1].AfterLastAtom];
+                  if Captures[Number-1].LastIteration then
+                    First:=LastIterations[Captures[Number-1].FirstAtom];
                   Result:=Result+Copy(Value,First,AfterLast-First);
                   Inc(J,Digits+1);
                   Continue;
@@ -1002,6 +1013,10 @@ var
       if Pattern[At]='(' then
       begin
         SetLength(OpenGroups,Depth+1);
+        SetLength(GroupStarts,Depth+1);
+        SetLength(GroupCaptures,Depth+1);
+        GroupStarts[Depth]:=Length(Atoms);
+        GroupCaptures[Depth]:=Length(Captures);
         OpenGroups[Depth]:=-1;
         if Copy(Pattern,At,3)='(?:' then Inc(At,3)
         else
@@ -1023,13 +1038,23 @@ var
         CaptureIndex:=OpenGroups[Depth];
         if CaptureIndex>=0 then Captures[CaptureIndex].AfterLastAtom:=Length(Atoms);
         Inc(At);
+        if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
+        begin
+          if Length(Atoms)-GroupStarts[Depth]<>1 then Exit;
+          Atom:=Atoms[High(Atoms)];
+          if not ReadQuantifier then Exit;
+          Atoms[High(Atoms)]:=Atom;
+          for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+            if Captures[CaptureIndex].FirstAtom<Captures[CaptureIndex].AfterLastAtom then
+              Captures[CaptureIndex].LastIteration:=True;
+        end;
         Continue;
       end;
       if not ReadAtom then Exit;
       SetLength(Atoms,Length(Atoms)+1);
       Atoms[High(Atoms)]:=Atom;
     end;
-    if (Depth<>0) or (SpecialCount=0) or (Length(Atoms)<2) then Exit;
+    if (Depth<>0) or (SpecialCount=0) or (Length(Atoms)=0) then Exit;
 
     SetLength(Offsets,Length(Value)+2);
     SetLength(Scalars,Length(Value)+2);
@@ -1050,6 +1075,7 @@ var
     begin
       SetLength(Choices,Length(Atoms));
       SetLength(Boundaries,Length(Atoms)+1);
+      SetLength(LastIterations,Length(Atoms));
     end;
     for Index:=1 to LastPosition do
       if not EndAnchor or (Index=LastPosition) or
@@ -1122,7 +1148,9 @@ var
           Boundaries[0]:=ByteAt;
           for AtomIndex:=0 to High(Atoms) do
           begin
+            StartPosition:=Position;
             Position:=Choices[AtomIndex][Position];
+            LastIterations[AtomIndex]:=Offsets[Max(StartPosition,Position-1)];
             Boundaries[AtomIndex+1]:=Offsets[Position];
           end;
         end;

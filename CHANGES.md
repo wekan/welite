@@ -236,6 +236,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Mixed sequences can quantify hexadecimal escapes for ASCII and
   supplementary Unicode characters. The forced-portable suite verifies
   capture substitution and rejects surrogate escapes.
+  Groups containing one unquantified atom accept greedy and lazy
+  quantifiers. Capture replacement uses the last matched iteration.
+  The portable suite covers zero iterations, nesting and Unicode, and
+  shared Chromium coverage verifies capture substitution in both card views.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

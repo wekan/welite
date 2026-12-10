@@ -243,5 +243,11 @@ begin
   ExpectReplacement('😀😀12 😀3','(\x{1F600}{2})(\d+)','g','<$2:$1>','<12:😀😀> 😀3');
   ExpectReplacement('é12 a1','\xE9\d+','g','X','X a1');
   ExpectFallback('a1','\x{D800}\d+','','X');
+  ExpectReplacement('猫ABC! a! xy','([a-z]){2,3}!','gi','<$1:$&>','猫<C:ABC!> a! xy');
+  ExpectReplacement('ABCx','((?:[A-Z]))+?([A-Z]+)','','<$1:$2>','<A:BC>x');
+  ExpectReplacement('😀😀12','(😀){2}(\d+)','','<$2:$1>','<12:😀>');
+  ExpectReplacement('b ab','(a)*b','g','<$1>','<> <a>');
+  ExpectReplacement('ABC','(([A-Z])+)','','<$1:$2>','<ABC:C>');
+  ExpectReplacement('ABC','(?:[A-Z])+','','X','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
