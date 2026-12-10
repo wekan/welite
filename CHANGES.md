@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Table view displays sortable member, assignee, and label columns.
+  WebKit checks the three cells and verifies that a label search finds
+  the tagged card.
+
 - Table view can wrap card titles and group rows by swimlane. WebKit
   verifies that wrapping survives reload and that grouping preserves search.
 

@@ -7254,8 +7254,8 @@ begin
 end;
 
 function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:string; Query:TStrings):string;
-const Keys:array[0..4] of string=('title','list','swimlane','card-start','card-due');
-  Columns:array[0..4] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt');
+const Keys:array[0..7] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels');
+  Columns:array[0..7] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE');
   PageSize=25;
 var Rows:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey:string; Grouped:Boolean;
   I,J,Column,PageNumber:Integer;
@@ -7301,7 +7301,14 @@ begin
       '))>0 OR instr(lower(sw.title),lower('+Needle+'))>0 OR EXISTS(SELECT 1 FROM card_labels cl JOIN board_labels label '+
       'ON label.id=cl.labelId AND label.boardId=c.boardId WHERE cl.cardId=c.id AND instr(lower(label.name),lower('+Needle+'))>0))';
   end;
-  Rows:=Db.Query('SELECT c.id,c.title,l.title,sw.title,COALESCE(c.startAt,''''),COALESCE(c.dueAt,''''),sw.id '+
+  Rows:=Db.Query('SELECT c.id,c.title,l.title,sw.title,COALESCE(c.startAt,''''),COALESCE(c.dueAt,''''),'+
+    'COALESCE((SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(u.username,''''),u.id) AS name '+
+    'FROM card_members m JOIN users u ON u.id=m.userId WHERE m.cardId=c.id ORDER BY name,u.id)),'''') AS memberNames,'+
+    'COALESCE((SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(u.username,''''),u.id) AS name '+
+    'FROM card_assignees a JOIN users u ON u.id=a.userId WHERE a.cardId=c.id ORDER BY name,u.id)),'''') AS assigneeNames,'+
+    'COALESCE((SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name '+
+    'FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId '+
+    'WHERE cl.cardId=c.id ORDER BY name,bl.id)),'''') AS labelNames,sw.id '+
     'FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
     'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
     ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND sw.archived=0'+
@@ -7332,14 +7339,14 @@ begin
   for I:=0 to Min(High(Rows),PageSize-1) do
   begin
     Row:=Rows[I];
-    Lane:=Row[6];
+    Lane:=Row[9];
     if Grouped and (Lane<>GroupKey) then
     begin
-      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="5">'+E(Row[3])+'</th></tr>';
+      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="8">'+E(Row[3])+'</th></tr>';
       GroupKey:=Lane;
     end;
     Result:=Result+'<tr><td class="table-view-cell-card-title"><a href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0])+'?view=table')+'">'+E(Row[1])+'</a></td>';
-    for J:=2 to 5 do Result:=Result+'<td>'+E(Row[J])+'</td>';
+    for J:=2 to 8 do Result:=Result+'<td>'+E(Row[J])+'</td>';
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table>';
