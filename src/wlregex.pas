@@ -306,12 +306,25 @@ var
       MatchSize:=Length(Literal);
       if AnyCharacter then
       begin
-        if MinCount>0 then
-          while (SearchAt<=Length(Subject)) and not MatchesClass(SearchAt) do
+        while SearchAt<=Length(Subject) do
+        begin
+          if StartAnchor and (SearchAt<>1) and
+            (AbsoluteStart or not LineMode or (Subject[SearchAt-1]<>#10)) then
           begin
-            Inc(SearchAt);
-            while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
+            if AbsoluteStart or not LineMode then
+              SearchAt:=Length(Subject)+2
+            else
+            begin
+              Found:=PosEx(#10,Subject,SearchAt);
+              if Found=0 then SearchAt:=Length(Subject)+2
+              else SearchAt:=Found+1;
+            end;
+            Continue;
           end;
+          if (MinCount=0) or MatchesClass(SearchAt) then Break;
+          Inc(SearchAt);
+          while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
+        end;
         if SearchAt>Length(Subject)+1 then Break;
         if (SearchAt>Length(Subject)) and (MinCount>0) then Break;
         Found:=SearchAt;

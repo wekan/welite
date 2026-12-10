@@ -157,6 +157,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   patterns such as `\d+?` and `\d{2,4}?`.
   Repeated standalone classes and dots support start and end anchors,
   including multiline matching without PCRE2.
+  A start anchor skips runs that begin outside the permitted line starts.
   Shared Chromium coverage verifies complete-line matching for repeated
   digit classes in minicards and open card details.
   Regex replacement tokens can insert the text before or after a match,
