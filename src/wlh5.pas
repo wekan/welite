@@ -7073,7 +7073,7 @@ begin
           '"' + IfThen(Writable, ' data-selection-labels="'+HtmlAttr(Cards[k][29])+'" data-selection-members="'+HtmlAttr(Cards[k][30])+'"', '') +
           '>' + IfThen(Writable, SelectionCheckbox(Words, 'card', Cards[k][0], Cards[k][1]), '') +
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
-          '<div class="minicard' + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
+          '<div class="minicard' + IfThen(not (Shows.Menu and Writable), ' minicard-no-menu', '') + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
           IfThen(Writable, '<div class="minicard-move-buttons"><button type="button" class="js-card-move-up">' +
             E(Words.Text('move-card-up', 'Move card up')) + '</button><button type="button" class="js-card-move-down">' +
             E(Words.Text('move-card-down', 'Move card down')) + '</button></div>', '') +
@@ -13213,7 +13213,7 @@ type
 // What the board is now, as a short text that changes when the board does:
 // its cards, lists, swimlanes, activities and rules.
 function BoardSignature(Db: TWLDb; const BoardId: string): string;
-var R: TWLRows; B, AnnBody, AnnVersion: string; AnnOn: Boolean;
+var R: TWLRows; B, AnnBody, AnnVersion, SiteRaw: string; AnnOn: Boolean; Site, Fields: TJSONData;
 begin
   B := QuotedStr(BoardId);
   // A soft delete and its undo change neither modifiedAt nor archived: the
@@ -13236,6 +13236,15 @@ begin
   Result := Result + '|' + RulesSignature(Db, BoardId) +
     // Admin Panel's date format draws every board's dates (wldatef).
     '|' + SharedSettingText(Db, 'globalDateFormat') + IfThen(SharedSettingOn(Db, 'hideDateFormat'), '+', '-');
+  SiteRaw := SharedFirstDocument(Db, 'settings');
+  if SiteRaw <> '' then
+  begin
+    Site := GetJSON(SiteRaw);
+    try
+      Fields := Site.FindPath('cardFieldStates');
+      if Fields <> nil then Result := Result + '|' + Fields.AsJSON;
+    finally Site.Free; end;
+  end;
 end;
 
 // weddy.js' live board: GET /b/:id/live?p=<page>, an event stream that says

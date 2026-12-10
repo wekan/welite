@@ -642,9 +642,10 @@ begin
             Line := '<div class="card-settings-line card-settings-inline-item js-card-field-order-row' + IfThen(Positioned, ' is-positioned', '') +
               '" data-key="' + E(Row.Get('key', '')) + '" data-side="' + Side + '" data-kind="' + E(SideSpec.Get('kind', '')) +
               '" data-field="' + E(SideSpec.Get('field', '')) + '" data-scrum="' + E(SideSpec.Get('scrum', '')) + '">' +
-              '<span class="card-settings-side card-settings-side-' + Side + '"><a class="flex card-field-order-toggle ' +
-              IfThen(Writable, 'js-card-settings-toggle', 'is-disabled') + IfThen(On_, ' is-checked', '') + '" href="#" role="checkbox" ' +
-              'aria-checked="' + IfThen(On_, 'true', 'false') + '" aria-label="' + E(Label_) + '">' + Box(On_) + '</a></span>' +
+              '<span class="card-settings-side card-settings-side-' + Side + '"><button type="button" class="flex card-field-order-toggle ' +
+              IfThen(Writable, 'js-card-settings-toggle', 'is-disabled') + IfThen(On_, ' is-checked', '') + '" role="checkbox" ' +
+              IfThen(Writable, '', 'disabled ') + 'aria-checked="' + IfThen(On_, 'true', 'false') + '" aria-label="' + E(Label_) +
+              '"><span class="materialCheckBox' + IfThen(On_, ' is-checked', '') + '"></span></button></span>' +
               '<span class="card-settings-line-label' + IfThen(Writable and Positioned and not Handles,
                 ' js-card-field-order-handle card-field-order-drag-label', '') + '"' +
               IfThen(Writable and Positioned and not Handles, ' tabindex="0"', '') + '>';

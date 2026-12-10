@@ -2103,6 +2103,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Toggle minicard controls from Board Settings with the keyboard. Labels
+  and custom fields widen when the menu is hidden, and open boards reflect
+  site-wide control settings as they change.
 - Keep desktop minicard controls alongside the title. Description badges
   sit below the title, and hiding the controls frees their space for text.
 - Run all upstream requester and assigner badge checks, including a picked

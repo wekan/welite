@@ -240,6 +240,7 @@ weddy-specs/minicard-checklist-fold.e2e.js
 minicard-checklist-reorder.e2e.js
 minicard-requested-by-6872.e2e.js
 minicard-spacing-6943.e2e.js
+minicard-controls-6943.e2e.js
 minicard-rule-button-6836.e2e.js
 notification-delivery-settings.e2e.js: #5171 tray: an entry scheduled for later is not counted until its time
 notification-delivery-settings.e2e.js: Corsican clear notification drawer renders corrected card activity
