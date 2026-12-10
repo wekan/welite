@@ -419,5 +419,9 @@ begin
   ExpectReplacement('KſA','[\W]+','gi','X','XA');
   ExpectReplacement('KſA','[[:alpha:]]+','gi','X','KſX');
   ExpectReplacement('Ka12','([k])([a-z]\d+)','i','<$2:$1>','<a12:K>');
+  ExpectReplacement('A😀😀12','\x{000000000041}(\x{00000001F600}+)(\d+)','','<$2:$1>','<12:😀😀>');
+  ExpectReplacement('abcD','[\x{000000000061}-\x{000000000063}]+','','X','XD');
+  ExpectFallback('a','\x{00000000110000}','','X');
+  ExpectFallback('a','\x{0000000000D800}','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

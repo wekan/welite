@@ -40,7 +40,7 @@ var
   const LiteralEscapeBytes=[#9..#13,' '..'/',':'..'@','['..#96,'{'..'~'];
 
   function ReadHexEscape(const Pattern:string; var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
-  var First,Finish,Index:SizeInt;
+  var First,Finish,Index:SizeInt; Digit:Integer;
   begin
     Result:=False;
     First:=Position;
@@ -59,11 +59,20 @@ var
         (Pattern[Finish+1] in ['0'..'9','a'..'f','A'..'F']) do Inc(Finish);
       Position:=Finish+1;
     end;
-    if (Finish<First) or (Finish>Last) or (Finish-First>=6) then Exit;
+    if (Finish<First) or (Finish>Last) then Exit;
+    Number:=0;
     for Index:=First to Finish do
-      if not (Pattern[Index] in ['0'..'9','a'..'f','A'..'F']) then Exit;
-    Result:=TryStrToInt('$'+Copy(Pattern,First,Finish-First+1),Number) and
-      (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
+    begin
+      case Pattern[Index] of
+        '0'..'9': Digit:=Ord(Pattern[Index])-Ord('0');
+        'a'..'f': Digit:=Ord(Pattern[Index])-Ord('a')+10;
+        'A'..'F': Digit:=Ord(Pattern[Index])-Ord('A')+10;
+        else Exit;
+      end;
+      Number:=Number*16+Digit;
+      if Number>$10FFFF then Exit;
+    end;
+    Result:=(Number<$D800) or (Number>$DFFF);
   end;
 
   function ReadNumericEscape(const Pattern:string; var Position:SizeInt;
