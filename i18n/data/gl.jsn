@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Unha operación de desfacer, refacer ou restaurar cambios Scrum detívose por un conflito. A edición de Scrum neste taboleiro está bloqueada ata que se resolva.",
   "scrum-history-checkpoint-ask-admin": "Un administrador do taboleiro pode reverter os cambios ou conservar o taboleiro tal como está.",
   "scrum-history-checkpoint-discard": "Conservar o taboleiro tal como está",
-  "scrum-history-checkpoint-discard-confirm": "Conservar todos os rexistros tal como están agora, incluídos os cambios que a operación detida xa escribiu?"
+  "scrum-history-checkpoint-discard-confirm": "Conservar todos os rexistros tal como están agora, incluídos os cambios que a operación detida xa escribiu?",
+  "scrum-history-checkpoint-counts": "Escribíronse __applied__ de __total__ cambios, __pending__ non se escribiron e __conflicted__ foron modificados por outra persoa desde entón.",
+  "scrum-history-checkpoint-rollback": "Reverter os cambios"
 }

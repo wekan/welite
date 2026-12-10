@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum اۉزگریشلرینی بېکار قیلیش، قیته بجریش یاکی تیکلش زیددیتده توختب قالدی. اوشبو تخته‌دهگی Scrum تهریرلری بو حل بۉلگونچه بلاکلنگن.",
   "scrum-history-checkpoint-ask-admin": "تخته ادمینیستراتوری اونی آرقه‌گه قیته‌ریشی یاکی تخته‌نی بارلیگیچه قالدیریشی ممکن.",
   "scrum-history-checkpoint-discard": "تخته‌نی بارلیگیچه قالدیریش",
-  "scrum-history-checkpoint-discard-confirm": "هر بیر قیدنی حاضرگی حالیچه، توختگن عملیات آلدین یازگن اۉزگریشلر بیلن بیرگه قالدیریشمی؟"
+  "scrum-history-checkpoint-discard-confirm": "هر بیر قیدنی حاضرگی حالیچه، توختگن عملیات آلدین یازگن اۉزگریشلر بیلن بیرگه قالدیریشمی؟",
+  "scrum-history-checkpoint-counts": "__applied__ / __total__ اۉزگریش یازیلدی، __pending__ یازیلمدی، __conflicted__ ایسه شوندن بېری باشقه کیشی تامانیدن اۉزگرتیریلدی.",
+  "scrum-history-checkpoint-rollback": "آرقه‌گه قیته‌ریش"
 }

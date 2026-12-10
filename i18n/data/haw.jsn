@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Ua kū kekahi hoʻihoʻi hana mua, hana hou a hoʻihoʻi paha o nā hoʻololi Scrum ma kekahi kūʻē. Ua ālai ʻia nā hoʻoponopono Scrum ma kēia papa a hiki i ka hoʻoholo ʻia ʻana.",
   "scrum-history-checkpoint-ask-admin": "Hiki i ka luna papa ke hoʻihoʻi i ke kūlana mua a mālama paha i ka papa e like me ia.",
   "scrum-history-checkpoint-discard": "Mālama i ka papa e like me ia",
-  "scrum-history-checkpoint-discard-confirm": "Mālama i kēlā me kēia moʻolelo e like me ia i kēia manawa, me nā hoʻololi i kākau ʻia e ka hana i kū pū?"
+  "scrum-history-checkpoint-discard-confirm": "Mālama i kēlā me kēia moʻolelo e like me ia i kēia manawa, me nā hoʻololi i kākau ʻia e ka hana i kū pū?",
+  "scrum-history-checkpoint-counts": "Ua kākau ʻia __applied__ o __total__ hoʻololi, ʻaʻole i kākau ʻia __pending__, a ua hoʻololi ʻia __conflicted__ e kekahi mea ʻē aʻe ma hope.",
+  "scrum-history-checkpoint-rollback": "Hoʻi i ke kūlana mua"
 }

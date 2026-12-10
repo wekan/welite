@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum-rievdadusaid máhcaheapmi, ođđasit dahkan dahje máhcaheapmi bisánii riidui. Scrum-rievdadusat dán távvalis leat hehttejuvvon dassážii go dat čovdojuvvo.",
   "scrum-history-checkpoint-ask-admin": "Távvalhálddašeaddji sáhttá máhcahit dan dahje bisuhit távvala nu movt lea.",
   "scrum-history-checkpoint-discard": "Bisut távvala nu movt lea",
-  "scrum-history-checkpoint-discard-confirm": "Bisutgo juohke dieđu nu movt dál lea, maiddái rievdadusaid maid bisánan doaibma juo čálii?"
+  "scrum-history-checkpoint-discard-confirm": "Bisutgo juohke dieđu nu movt dál lea, maiddái rievdadusaid maid bisánan doaibma juo čálii?",
+  "scrum-history-checkpoint-counts": "__applied__ / __total__ rievdadusa čállojuvvojedje, __pending__ eai, ja __conflicted__ leat eará olbmo rievdadan dan maŋŋá.",
+  "scrum-history-checkpoint-rollback": "Máhcat"
 }

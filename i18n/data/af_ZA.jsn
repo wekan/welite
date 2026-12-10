@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "'n Ontdoen, herdoen of herstel van Scrum-veranderinge het weens 'n konflik gestop. Scrum-wysigings op hierdie raad word geblokkeer totdat dit opgelos is.",
   "scrum-history-checkpoint-ask-admin": "'n Raadsadministrateur kan dit terugrol of die raad behou soos dit is.",
   "scrum-history-checkpoint-discard": "Behou die raad soos dit is",
-  "scrum-history-checkpoint-discard-confirm": "Behou elke rekord soos dit nou is, insluitend die veranderinge wat die gestopte bewerking reeds geskryf het?"
+  "scrum-history-checkpoint-discard-confirm": "Behou elke rekord soos dit nou is, insluitend die veranderinge wat die gestopte bewerking reeds geskryf het?",
+  "scrum-history-checkpoint-counts": "__applied__ van __total__ veranderinge is geskryf, __pending__ is nie geskryf nie, en __conflicted__ is sedertdien deur iemand anders verander.",
+  "scrum-history-checkpoint-rollback": "Rol terug"
 }

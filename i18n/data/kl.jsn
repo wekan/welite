@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum-imi allannguutinik utertitsineq, iliuuseqqiineq imaluunniit utertitsineq akerleriissummi unippoq. Ilisarnaammi matumani Scrum-imi aaqqissuinerit aaqqinneqarnissaata tungaanut unitsinneqarput.",
   "scrum-history-checkpoint-ask-admin": "Ilisarnaatip aqutsisuata utertissinnaavaa imaluunniit ilisarnaat taamaattoq toqqorsinnaavaa.",
   "scrum-history-checkpoint-discard": "Ilisarnaat taamaattoq toqqoruk",
-  "scrum-history-checkpoint-discard-confirm": "Allattukkat tamarmik massakkutut pissusiat toqqussavigit, allannguutit suliap unigaasup allareersai ilanngullugit?"
+  "scrum-history-checkpoint-discard-confirm": "Allattukkat tamarmik massakkutut pissusiat toqqussavigit, allannguutit suliap unigaasup allareersai ilanngullugit?",
+  "scrum-history-checkpoint-counts": "Allannguutit __applied__ / __total__ allanneqarput, __pending__ allanneqanngillat, __conflicted__-ilu taamanimiit allamit allanngortinneqarsimapput.",
+  "scrum-history-checkpoint-rollback": "Utertiguk"
 }

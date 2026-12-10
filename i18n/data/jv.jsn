@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Batalake, baleni utawa pulihake owah-owahan Scrum mandheg amarga konflik. Suntingan Scrum ing papan iki diblokir nganti rampung.",
   "scrum-history-checkpoint-ask-admin": "Administrator papan bisa mbalekake utawa nyimpen papan kaya saiki.",
   "scrum-history-checkpoint-discard": "Simpen papan kaya saiki",
-  "scrum-history-checkpoint-discard-confirm": "Simpen saben cathetan kaya saiki, kalebu owah-owahan sing wis ditulis operasi sing mandheg?"
+  "scrum-history-checkpoint-discard-confirm": "Simpen saben cathetan kaya saiki, kalebu owah-owahan sing wis ditulis operasi sing mandheg?",
+  "scrum-history-checkpoint-counts": "__applied__ saka __total__ owah-owahan wis ditulis, __pending__ durung, lan __conflicted__ wis diowahi wong liya wiwit kuwi.",
+  "scrum-history-checkpoint-rollback": "Balekake"
 }

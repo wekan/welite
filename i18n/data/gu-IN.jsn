@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum ફેરફારોને પૂર્વવત્ કરવાની, ફરી કરવાની અથવા પુનઃસ્થાપિત કરવાની ક્રિયા તકરારને કારણે અટકી ગઈ. તેનો ઉકેલ ન આવે ત્યાં સુધી આ બોર્ડમાં Scrum સંપાદન રોકાયેલું છે.",
   "scrum-history-checkpoint-ask-admin": "બોર્ડ સંચાલક ફેરફારો પાછા ફેરવી શકે છે અથવા બોર્ડને જેમ છે તેમ રાખી શકે છે.",
   "scrum-history-checkpoint-discard": "બોર્ડને જેમ છે તેમ રાખો",
-  "scrum-history-checkpoint-discard-confirm": "અટકેલી ક્રિયાએ પહેલેથી લખેલા ફેરફારો સહિત દરેક રેકોર્ડને અત્યારે જેમ છે તેમ રાખવો છે?"
+  "scrum-history-checkpoint-discard-confirm": "અટકેલી ક્રિયાએ પહેલેથી લખેલા ફેરફારો સહિત દરેક રેકોર્ડને અત્યારે જેમ છે તેમ રાખવો છે?",
+  "scrum-history-checkpoint-counts": "__total__ ફેરફારોમાંથી __applied__ લખાયા, __pending__ લખાયા નથી અને __conflicted__ ત્યારથી બીજા કોઈએ બદલ્યા છે.",
+  "scrum-history-checkpoint-rollback": "ફેરફારો પાછા ફેરવો"
 }

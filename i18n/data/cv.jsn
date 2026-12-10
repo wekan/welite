@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum улшӑнӑвӗсене каялла тавӑрни, тепре туни е тавӑрни хирӗҫӳпе чарӑннӑ. Ҫак хӑмари Scrum улшӑнӑвӗсене ӑна татса паричченех чарнӑ.",
   "scrum-history-checkpoint-ask-admin": "Хӑма администраторӗ ӑна каялла тавӑрма е хӑмана ҫавӑн пекех хӑварма пултарать.",
   "scrum-history-checkpoint-discard": "Хӑмана ҫавӑн пекех хӑварас",
-  "scrum-history-checkpoint-discard-confirm": "Кашни ҫырӑва халӗ мӗнле пулнӑ пекех хӑварас-и, чарӑннӑ операци ҫырса ӗлкӗрнӗ улшӑнусене те?"
+  "scrum-history-checkpoint-discard-confirm": "Кашни ҫырӑва халӗ мӗнле пулнӑ пекех хӑварас-и, чарӑннӑ операци ҫырса ӗлкӗрнӗ улшӑнусене те?",
+  "scrum-history-checkpoint-counts": "__total__ улшӑнуран __applied__ ҫырнӑ, __pending__ ҫырман, __conflicted__ кайран урӑх ҫын улӑштарнӑ.",
+  "scrum-history-checkpoint-rollback": "Каялла тавӑрас"
 }

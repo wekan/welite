@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Go dirolla, go dira gape goba go bušetša diphetogo tša Scrum go emišitšwe ke thulano. Diphetogo tša Scrum mo potong ye di thibetšwe go fihlela thulano e rarollwa.",
   "scrum-history-checkpoint-ask-admin": "Molaodi wa poto a ka bušetša morago goba a boloka poto e le ka fao e lego ka gona.",
   "scrum-history-checkpoint-discard": "Boloka poto e le ka fao e lego ka gona",
-  "scrum-history-checkpoint-discard-confirm": "Boloka rekoto ye nngwe le ye nngwe e le ka fao e lego ka gona bjale, go akaretša diphetogo tše tiro ye e emišitšwego e šetšego e di ngwadile?"
+  "scrum-history-checkpoint-discard-confirm": "Boloka rekoto ye nngwe le ye nngwe e le ka fao e lego ka gona bjale, go akaretša diphetogo tše tiro ye e emišitšwego e šetšego e di ngwadile?",
+  "scrum-history-checkpoint-counts": "Go ngwadilwe diphetogo tše __applied__ go tše __total__, tše __pending__ ga se tša ngwalwa, gomme tše __conflicted__ di fetotšwe ke motho yo mongwe go tloga ka nako yeo.",
+  "scrum-history-checkpoint-rollback": "Bušetša morago"
 }

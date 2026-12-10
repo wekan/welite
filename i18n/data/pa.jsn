@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum ਤਬਦੀਲੀਆਂ ਦਾ ਅਨਡੂ, ਰੀਡੂ ਜਾਂ ਬਹਾਲੀ ਇੱਕ ਟਕਰਾਅ 'ਤੇ ਰੁਕ ਗਈ। ਜਦੋਂ ਤੱਕ ਇਹ ਹੱਲ ਨਹੀਂ ਹੁੰਦਾ, ਇਸ ਬੋਰਡ 'ਤੇ Scrum ਸੋਧਾਂ ਬਲੌਕ ਹਨ।",
   "scrum-history-checkpoint-ask-admin": "ਬੋਰਡ ਪ੍ਰਬੰਧਕ ਇਸਨੂੰ ਵਾਪਸ ਲਿਆ ਸਕਦਾ ਹੈ ਜਾਂ ਬੋਰਡ ਨੂੰ ਜਿਵੇਂ ਹੈ ਰੱਖ ਸਕਦਾ ਹੈ।",
   "scrum-history-checkpoint-discard": "ਬੋਰਡ ਨੂੰ ਜਿਵੇਂ ਹੈ ਰੱਖੋ",
-  "scrum-history-checkpoint-discard-confirm": "ਕੀ ਹਰ ਰਿਕਾਰਡ ਨੂੰ ਜਿਵੇਂ ਹੁਣ ਹੈ ਰੱਖਣਾ ਹੈ, ਉਹਨਾਂ ਤਬਦੀਲੀਆਂ ਸਮੇਤ ਜੋ ਰੁਕੀ ਕਾਰਵਾਈ ਪਹਿਲਾਂ ਹੀ ਲਿਖ ਚੁੱਕੀ ਹੈ?"
+  "scrum-history-checkpoint-discard-confirm": "ਕੀ ਹਰ ਰਿਕਾਰਡ ਨੂੰ ਜਿਵੇਂ ਹੁਣ ਹੈ ਰੱਖਣਾ ਹੈ, ਉਹਨਾਂ ਤਬਦੀਲੀਆਂ ਸਮੇਤ ਜੋ ਰੁਕੀ ਕਾਰਵਾਈ ਪਹਿਲਾਂ ਹੀ ਲਿਖ ਚੁੱਕੀ ਹੈ?",
+  "scrum-history-checkpoint-counts": "__total__ ਵਿੱਚੋਂ __applied__ ਤਬਦੀਲੀਆਂ ਲਿਖੀਆਂ ਗਈਆਂ, __pending__ ਨਹੀਂ ਲਿਖੀਆਂ ਗਈਆਂ, ਅਤੇ __conflicted__ ਨੂੰ ਉਸ ਤੋਂ ਬਾਅਦ ਕਿਸੇ ਹੋਰ ਨੇ ਬਦਲਿਆ।",
+  "scrum-history-checkpoint-rollback": "ਵਾਪਸ ਲਿਆਓ"
 }

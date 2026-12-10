@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "On disfaedje, rifaedje ou rimetaedje di candjmints Scrum s' a arestê so on conflit. Les candjmints Scrum so ci tåvlea ci sont blokîs disk' a tant k' i soeye rizolou.",
   "scrum-history-checkpoint-ask-admin": "On manaedjeu do tåvlea pout rivni en erî ou wårder l' tåvlea come il est.",
   "scrum-history-checkpoint-discard": "Wårder l' tåvlea come il est",
-  "scrum-history-checkpoint-discard-confirm": "Wårder tos les eredjistraedjes come i sont asteure, avou les candjmints ki l' operåcion arestêye a ddja scrît?"
+  "scrum-history-checkpoint-discard-confirm": "Wårder tos les eredjistraedjes come i sont asteure, avou les candjmints ki l' operåcion arestêye a ddja scrît?",
+  "scrum-history-checkpoint-counts": "__applied__ so __total__ candjmints ont stî scrîts, __pending__ nén, eyet __conflicted__ ont stî candjîs pa ene ôte djin dispoy.",
+  "scrum-history-checkpoint-rollback": "Rivni en erî"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Un annullamentu, un rifacimentu o una risturazione di cambiamenti Scrum s'hè firmatu per via d'un cunflittu. E mudificazioni Scrum in sta tavula sò bluccate finch'ellu sia risoltu.",
   "scrum-history-checkpoint-ask-admin": "Un amministratore di a tavula pò vultà in daretu o cunservà a tavula tale è quale.",
   "scrum-history-checkpoint-discard": "Cunservà a tavula tale è quale",
-  "scrum-history-checkpoint-discard-confirm": "Cunservà ogni registru cum'ellu hè avà, cumpresi i cambiamenti digià scritti da l'operazione firmata?"
+  "scrum-history-checkpoint-discard-confirm": "Cunservà ogni registru cum'ellu hè avà, cumpresi i cambiamenti digià scritti da l'operazione firmata?",
+  "scrum-history-checkpoint-counts": "__applied__ cambiamenti nant'à __total__ sò stati scritti, __pending__ ùn sò micca stati scritti, è __conflicted__ sò stati mudificati da qualchissia altru dapoi.",
+  "scrum-history-checkpoint-rollback": "Vultà in daretu"
 }

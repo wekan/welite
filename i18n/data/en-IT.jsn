@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "An undo, redo or restore of Scrum changes stopped on a conflict. Scrum edits on this board are blocked until it is resolved.",
   "scrum-history-checkpoint-ask-admin": "A board administrator can roll it back or keep the board as it is.",
   "scrum-history-checkpoint-discard": "Keep the board as it is",
-  "scrum-history-checkpoint-discard-confirm": "Keep every record as it is now, including the changes the stopped operation already wrote?"
+  "scrum-history-checkpoint-discard-confirm": "Keep every record as it is now, including the changes the stopped operation already wrote?",
+  "scrum-history-checkpoint-counts": "__applied__ of __total__ changes were written, __pending__ were not, and __conflicted__ were changed by someone else since.",
+  "scrum-history-checkpoint-rollback": "Roll back"
 }

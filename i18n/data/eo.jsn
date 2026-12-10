@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Malfaro, refaro aŭ restarigo de Scrum-ŝanĝoj haltis pro konflikto. Scrum-redaktoj en ĉi tiu tabulo estas blokitaj ĝis ĝi estas solvita.",
   "scrum-history-checkpoint-ask-admin": "Tabuladministranto povas revenigi ĝin al la antaŭa stato aŭ konservi la tabulon kiel ĝi estas.",
   "scrum-history-checkpoint-discard": "Konservi la tabulon kiel ĝi estas",
-  "scrum-history-checkpoint-discard-confirm": "Ĉu konservi ĉiun registron kiel ĝi nun estas, inkluzive de la ŝanĝoj jam skribitaj de la haltinta operacio?"
+  "scrum-history-checkpoint-discard-confirm": "Ĉu konservi ĉiun registron kiel ĝi nun estas, inkluzive de la ŝanĝoj jam skribitaj de la haltinta operacio?",
+  "scrum-history-checkpoint-counts": "__applied__ el __total__ ŝanĝoj estis skribitaj, __pending__ ne estis, kaj __conflicted__ estis ŝanĝitaj de iu alia poste.",
+  "scrum-history-checkpoint-rollback": "Reveni al la antaŭa stato"
 }

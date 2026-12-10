@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Una operación de desfacer, refacer o restaurar cambeos Scrum paró por un conflictu. Les ediciones Scrum nesti tableru tán bloquiaes hasta que se resuelva.",
   "scrum-history-checkpoint-ask-admin": "Un alministrador del tableru pue revertir los cambeos o caltener el tableru como ta.",
   "scrum-history-checkpoint-discard": "Caltién el tableru como ta",
-  "scrum-history-checkpoint-discard-confirm": "¿Caltener cada rexistru como ta agora, incluyíos los cambeos que la operación parada yá escribió?"
+  "scrum-history-checkpoint-discard-confirm": "¿Caltener cada rexistru como ta agora, incluyíos los cambeos que la operación parada yá escribió?",
+  "scrum-history-checkpoint-counts": "Escribiéronse __applied__ de __total__ cambeos, __pending__ nun s'escribieron y __conflicted__ camudáronse por otra persona dende entós.",
+  "scrum-history-checkpoint-rollback": "Revierte los cambeos"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Поништавање, понављање или враћање Scrum промена заустављено је због сукоба. Scrum измене на овој табли блокиране су док се сукоб не реши.",
   "scrum-history-checkpoint-ask-admin": "Администратор табле може вратити претходно стање или задржати тренутно стање табле.",
   "scrum-history-checkpoint-discard": "Задржи тренутно стање табле",
-  "scrum-history-checkpoint-discard-confirm": "Задржати сваки запис у тренутном стању, укључујући промене које је заустављена операција већ уписала?"
+  "scrum-history-checkpoint-discard-confirm": "Задржати сваки запис у тренутном стању, укључујући промене које је заустављена операција већ уписала?",
+  "scrum-history-checkpoint-counts": "Уписано је __applied__ од __total__ промена, __pending__ није уписано, а __conflicted__ је у међувремену променио неко други.",
+  "scrum-history-checkpoint-rollback": "Врати претходно стање"
 }

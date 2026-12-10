@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum aldaketak desegitea, berregitea edo leheneratzea gelditu egin da gatazka batengatik. Arbel honetako Scrum aldaketak blokeatuta daude gatazka konpondu arte.",
   "scrum-history-checkpoint-ask-admin": "Arbelaren administratzaile batek atzera egin dezake edo arbela dagoen bezala mantendu.",
   "scrum-history-checkpoint-discard": "Mantendu arbela dagoen bezala",
-  "scrum-history-checkpoint-discard-confirm": "Erregistro guztiak orain dauden bezala mantendu, gelditutako eragiketak dagoeneko idatzitako aldaketak barne?"
+  "scrum-history-checkpoint-discard-confirm": "Erregistro guztiak orain dauden bezala mantendu, gelditutako eragiketak dagoeneko idatzitako aldaketak barne?",
+  "scrum-history-checkpoint-counts": "__total__ aldaketatik __applied__ idatzi dira, __pending__ ez dira idatzi, eta beste norbaitek __conflicted__ aldatu ditu ordutik.",
+  "scrum-history-checkpoint-rollback": "Atzera egin"
 }

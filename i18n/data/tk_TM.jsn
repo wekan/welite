@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum üýtgeşmelerini yzyna gaýtarmak, gaýtalamak ýa-da dikeltmek gapma-garşylykda saklandy. Ol çözülýänçä bu tagtadaky Scrum üýtgetmeleri bökdelýär.",
   "scrum-history-checkpoint-ask-admin": "Tagta dolandyryjysy ony yzyna gaýtaryp ýa-da tagtany şol durşuna saklap biler.",
   "scrum-history-checkpoint-discard": "Tagtany şol durşuna sakla",
-  "scrum-history-checkpoint-discard-confirm": "Saklanan amalyň eýýäm ýazan üýtgeşmelerini goşmak bilen, her ýazgyny häzirki durşuna saklamalymy?"
+  "scrum-history-checkpoint-discard-confirm": "Saklanan amalyň eýýäm ýazan üýtgeşmelerini goşmak bilen, her ýazgyny häzirki durşuna saklamalymy?",
+  "scrum-history-checkpoint-counts": "__total__ üýtgeşmeden __applied__ ýazyldy, __pending__ ýazylmady, __conflicted__ bolsa şondan bäri başga biri tarapyndan üýtgedildi.",
+  "scrum-history-checkpoint-rollback": "Yzyna gaýtar"
 }

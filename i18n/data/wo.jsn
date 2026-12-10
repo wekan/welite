@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Neenal, defaat walla delloo coppiteb Scrum taxaw na ci xuloo. Soppi Scrum ci tablo bii dañu leen tëj ba ñu saafara ko.",
   "scrum-history-checkpoint-ask-admin": "Admin bu tablo man na koo dellu ginaaw walla denc tablo bi ni mu nekk.",
   "scrum-history-checkpoint-discard": "Denc tablo bi ni mu nekk",
-  "scrum-history-checkpoint-discard-confirm": "Denc kayit yépp ni ñu nekk léegi, boole ci coppite yi jëf bi taxaw bind ba noppi?"
+  "scrum-history-checkpoint-discard-confirm": "Denc kayit yépp ni ñu nekk léegi, boole ci coppite yi jëf bi taxaw bind ba noppi?",
+  "scrum-history-checkpoint-counts": "__applied__ ci __total__ coppite bind nañu leen, __pending__ binduñu leen, te __conflicted__ keneen soppi na leen ginaaw gi.",
+  "scrum-history-checkpoint-rollback": "Dellu ginaaw"
 }

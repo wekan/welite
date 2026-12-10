@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Un desfà, rifà o ripristino dei canbiamenti Scrum el se ga fermà par un conflito. Łe modìfeghe Scrum so sto quadro łe ze blocà fin che no'l vien resolto.",
   "scrum-history-checkpoint-ask-admin": "Un aministrador del quadro el pol tornar indrìo o tegnir el quadro come che el ze.",
   "scrum-history-checkpoint-discard": "Tien el quadro come che el ze",
-  "scrum-history-checkpoint-discard-confirm": "Tegnir ogni record come che el ze adesso, anca i canbiamenti che l'operasion fermà ła ga za scrito?"
+  "scrum-history-checkpoint-discard-confirm": "Tegnir ogni record come che el ze adesso, anca i canbiamenti che l'operasion fermà ła ga za scrito?",
+  "scrum-history-checkpoint-counts": "__applied__ de __total__ canbiamenti i ze stà scriti, __pending__ no, e __conflicted__ i ze stà canbià da calcun altro dopo.",
+  "scrum-history-checkpoint-rollback": "Torna indrìo"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "واگرد، انجام دوباره یا بازیابی تغییرات Scrum به‌دلیل تعارض متوقف شد. ویرایش Scrum در این تخته تا رفع تعارض مسدود است.",
   "scrum-history-checkpoint-ask-admin": "مدیر تخته می‌تواند بازگردانی کند یا تخته را به همین شکل نگه دارد.",
   "scrum-history-checkpoint-discard": "نگه‌داشتن تخته به همین شکل",
-  "scrum-history-checkpoint-discard-confirm": "همهٔ رکوردها به شکل کنونی نگه داشته شوند، از جمله تغییراتی که عملیات متوقف‌شده قبلاً نوشته است؟"
+  "scrum-history-checkpoint-discard-confirm": "همهٔ رکوردها به شکل کنونی نگه داشته شوند، از جمله تغییراتی که عملیات متوقف‌شده قبلاً نوشته است؟",
+  "scrum-history-checkpoint-counts": "__applied__ از __total__ تغییر نوشته شد، __pending__ نوشته نشد و __conflicted__ از آن زمان به‌دست شخص دیگری تغییر کرد.",
+  "scrum-history-checkpoint-rollback": "بازگردانی"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum ئۆزگىرىشلىرىنى يېنىۋېلىش، قايتا قىلىش ياكى ئەسلىگە كەلتۈرۈش زىددىيەتتە توختاپ قالدى. ھەل قىلىنغۇچە بۇ تاختىدىكى Scrum تەھرىرلەش چەكلەنگەن.",
   "scrum-history-checkpoint-ask-admin": "تاختا باشقۇرغۇچىسى ئۇنى ئارقىغا قايتۇرالايدۇ ياكى تاختىنى ئۆز پېتى ساقلىيالايدۇ.",
   "scrum-history-checkpoint-discard": "تاختىنى ئۆز پېتى ساقلاش",
-  "scrum-history-checkpoint-discard-confirm": "ھەر بىر خاتىرىنى ھازىرقى پېتى ساقلامسىز، توختىغان مەشغۇلات يازغان ئۆزگىرىشلەرنىمۇ قوشۇپ؟"
+  "scrum-history-checkpoint-discard-confirm": "ھەر بىر خاتىرىنى ھازىرقى پېتى ساقلامسىز، توختىغان مەشغۇلات يازغان ئۆزگىرىشلەرنىمۇ قوشۇپ؟",
+  "scrum-history-checkpoint-counts": "__total__ ئۆزگىرىشتىن __applied__ يېزىلدى، __pending__ يېزىلمىدى، __conflicted__ شۇنىڭدىن كېيىن باشقا بىرى تەرىپىدىن ئۆزگەرتىلدى.",
+  "scrum-history-checkpoint-rollback": "ئارقىغا قايتۇرۇش"
 }

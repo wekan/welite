@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Vrácení, opakování nebo obnovení změn Scrumu se zastavilo kvůli konfliktu. Úpravy Scrumu na tomto tablu jsou blokovány, dokud se konflikt nevyřeší.",
   "scrum-history-checkpoint-ask-admin": "Správce tabla může změny vrátit nebo ponechat tablo v současném stavu.",
   "scrum-history-checkpoint-discard": "Ponechat tablo v současném stavu",
-  "scrum-history-checkpoint-discard-confirm": "Ponechat všechny záznamy v současném stavu včetně změn, které již zastavená operace zapsala?"
+  "scrum-history-checkpoint-discard-confirm": "Ponechat všechny záznamy v současném stavu včetně změn, které již zastavená operace zapsala?",
+  "scrum-history-checkpoint-counts": "Bylo zapsáno __applied__ z __total__ změn, __pending__ zapsáno nebylo a __conflicted__ mezitím změnil někdo jiný.",
+  "scrum-history-checkpoint-rollback": "Vrátit změny"
 }

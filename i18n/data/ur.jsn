@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum تبدیلیوں کو کالعدم کرنے، دوبارہ کرنے یا بحال کرنے کی کارروائی تصادم کی وجہ سے رک گئی۔ تصادم حل ہونے تک اس بورڈ پر Scrum تدوین بند ہے۔",
   "scrum-history-checkpoint-ask-admin": "بورڈ منتظم تبدیلیاں واپس لوٹا سکتا ہے یا بورڈ کو جوں کا توں رکھ سکتا ہے۔",
   "scrum-history-checkpoint-discard": "بورڈ کو جوں کا توں رکھیں",
-  "scrum-history-checkpoint-discard-confirm": "ہر ریکارڈ کو ابھی جیسا ہے ویسا ہی رکھیں، ان تبدیلیوں سمیت جو رکی ہوئی کارروائی پہلے ہی لکھ چکی ہے؟"
+  "scrum-history-checkpoint-discard-confirm": "ہر ریکارڈ کو ابھی جیسا ہے ویسا ہی رکھیں، ان تبدیلیوں سمیت جو رکی ہوئی کارروائی پہلے ہی لکھ چکی ہے؟",
+  "scrum-history-checkpoint-counts": "__total__ تبدیلیوں میں سے __applied__ لکھی گئیں، __pending__ نہیں لکھی گئیں اور __conflicted__ کو اس کے بعد کسی اور نے بدل دیا۔",
+  "scrum-history-checkpoint-rollback": "تبدیلیاں واپس لوٹائیں"
 }

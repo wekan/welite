@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "ⴰⵙⵔⵔⵓ, ⴰⵍⵙ ⵏⵖ ⴰⵙⵔⴰⵔ ⵏ ⵉⵙⵏⴼⴰⵍⵏ ⵏ Scrum ⵉⵃⴱⵙ ⴳ ⵓⵎⵏⵖⴰⵡ. ⵉⵙⵏⴼⴰⵍⵏ ⵏ Scrum ⴳ ⵜⴼⵍⵡⵉⵜ ⴰⴷ ⵜⵜⵓⴳⴷⵍⵏ ⴰⵔ ⴷ ⵉⵜⵜⵓⴼⵙⵙⵔ.",
   "scrum-history-checkpoint-ask-admin": "ⴰⵎⵙⵙⵓⴳⵓⵔ ⵏ ⵜⴼⵍⵡⵉⵜ ⵉⵣⵎⵔ ⴰⴷ ⵜ ⵉⵔⴰⵔ ⵖⵔ ⴷⴼⴼⵉⵔ ⵏⵖ ⴰⴷ ⵢⴰⵊⵊ ⵜⴰⴼⵍⵡⵉⵜ ⴰⵎⵎ ⵎⴰ ⵜⵍⵍⴰ.",
   "scrum-history-checkpoint-discard": "ⴰⵊⵊ ⵜⴰⴼⵍⵡⵉⵜ ⴰⵎⵎ ⵎⴰ ⵜⵍⵍⴰ",
-  "scrum-history-checkpoint-discard-confirm": "ⴰⵊⵊ ⴽⵓ ⴰⵣⵎⵎⴻⵎ ⴰⵎⵎ ⵎⴰ ⵉⵍⵍⴰ ⴷⵖⵉ, ⵙ ⵉⵙⵏⴼⴰⵍⵏ ⵏⵏⴰ ⵢⴰⴷ ⵜⵓⵔⴰ ⵜⵎⵀⵍⵜ ⵉⵃⴱⵙⵏ?"
+  "scrum-history-checkpoint-discard-confirm": "ⴰⵊⵊ ⴽⵓ ⴰⵣⵎⵎⴻⵎ ⴰⵎⵎ ⵎⴰ ⵉⵍⵍⴰ ⴷⵖⵉ, ⵙ ⵉⵙⵏⴼⴰⵍⵏ ⵏⵏⴰ ⵢⴰⴷ ⵜⵓⵔⴰ ⵜⵎⵀⵍⵜ ⵉⵃⴱⵙⵏ?",
+  "scrum-history-checkpoint-counts": "__applied__ ⵙⴳ __total__ ⵏ ⵉⵙⵏⴼⴰⵍⵏ ⵜⵜⵓⵢⴰⵔⴰⵏ, __pending__ ⵓⵔ ⵜⵜⵓⵢⴰⵔⴰⵏ, ⴷ __conflicted__ ⵙⵏⴼⵍⵏ ⵜⵏ ⵢⴰⴹⵏ ⵙⴳ ⵖⵉⵍⴰⵏ.",
+  "scrum-history-checkpoint-rollback": "ⵔⴰⵔ ⵖⵔ ⴷⴼⴼⵉⵔ"
 }

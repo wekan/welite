@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum değişikliklerini geri alma, yineleme veya geri yükleme işlemi bir çakışma nedeniyle durdu. Çakışma çözülene kadar bu panoda Scrum düzenlemeleri engellenir.",
   "scrum-history-checkpoint-ask-admin": "Bir pano yöneticisi geri döndürebilir veya panoyu olduğu gibi koruyabilir.",
   "scrum-history-checkpoint-discard": "Panoyu olduğu gibi koru",
-  "scrum-history-checkpoint-discard-confirm": "Durmuş işlemin zaten yazdığı değişiklikler de dahil olmak üzere, her kayıt şu anki haliyle korunsun mu?"
+  "scrum-history-checkpoint-discard-confirm": "Durmuş işlemin zaten yazdığı değişiklikler de dahil olmak üzere, her kayıt şu anki haliyle korunsun mu?",
+  "scrum-history-checkpoint-counts": "__total__ değişikliğin __applied__ tanesi yazıldı, __pending__ tanesi yazılmadı ve __conflicted__ tanesi o zamandan beri başka biri tarafından değiştirildi.",
+  "scrum-history-checkpoint-rollback": "Geri döndür"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum परिवर्तनों को पूर्ववत करने, फिर करने या बहाल करने की कार्रवाई टकराव के कारण रुक गई। इसका समाधान होने तक इस बोर्ड में Scrum संपादन अवरुद्ध है।",
   "scrum-history-checkpoint-ask-admin": "बोर्ड व्यवस्थापक परिवर्तन वापस लौटा सकता है या बोर्ड को जैसा है वैसा रख सकता है।",
   "scrum-history-checkpoint-discard": "बोर्ड को जैसा है वैसा रखें",
-  "scrum-history-checkpoint-discard-confirm": "हर रिकॉर्ड को अभी जैसा है वैसा ही रखें, उन परिवर्तनों सहित जिन्हें रुकी हुई कार्रवाई पहले ही लिख चुकी है?"
+  "scrum-history-checkpoint-discard-confirm": "हर रिकॉर्ड को अभी जैसा है वैसा ही रखें, उन परिवर्तनों सहित जिन्हें रुकी हुई कार्रवाई पहले ही लिख चुकी है?",
+  "scrum-history-checkpoint-counts": "__total__ में से __applied__ परिवर्तन लिखे गए, __pending__ नहीं लिखे गए और __conflicted__ को तब से किसी और ने बदल दिया है।",
+  "scrum-history-checkpoint-rollback": "परिवर्तन वापस लौटाएँ"
 }

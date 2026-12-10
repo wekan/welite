@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Paşvegerandin, dîsakirin an vegerandineke guhertinên Scrum li ser nakokiyekê rawestiya. Guhertinên Scrum li ser vê depoyê asteng in heta ku were çareserkirin.",
   "scrum-history-checkpoint-ask-admin": "Rêveberekî depoyê dikare wê paşve bibe an depoyê wekî xwe bihêle.",
   "scrum-history-checkpoint-discard": "Depoyê wekî xwe bihêle",
-  "scrum-history-checkpoint-discard-confirm": "Her tomarê wekî niha bihêlî, tevî guhertinên ku karûbarê rawestiyayî jixwe nivîsandine?"
+  "scrum-history-checkpoint-discard-confirm": "Her tomarê wekî niha bihêlî, tevî guhertinên ku karûbarê rawestiyayî jixwe nivîsandine?",
+  "scrum-history-checkpoint-counts": "__applied__ ji __total__ guhertinan hatin nivîsandin, __pending__ nehatin, û __conflicted__ ji wê demê ve ji aliyê kesekî din ve hatin guhertin.",
+  "scrum-history-checkpoint-rollback": "Paşve bibe"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "ምምላስ፡ ዳግም ምግባር ወይ ምሕዋይ ለውጥታት Scrum ብግጭት ደው ኢሉ። ክሳብ ዝፍታሕ ምእራም Scrum ኣብዚ ሰሌዳ ተዓጊቱ ኣሎ።",
   "scrum-history-checkpoint-ask-admin": "ኣመሓዳሪ ሰሌዳ ንድሕሪት ክመልሶ ወይ ነቲ ሰሌዳ ከም ዘሎ ክሕዞ ይኽእል።",
   "scrum-history-checkpoint-discard": "ነቲ ሰሌዳ ከም ዘሎ ሓዞ",
-  "scrum-history-checkpoint-discard-confirm": "ነፍሲ ወከፍ መዝገብ ከምቲ ሕጂ ዘሎ፡ እቲ ደው ዝበለ ስራሕ ድሮ ዝጸሓፎ ለውጥታት ሓዊሱ፡ ክሕዞ ዶ?"
+  "scrum-history-checkpoint-discard-confirm": "ነፍሲ ወከፍ መዝገብ ከምቲ ሕጂ ዘሎ፡ እቲ ደው ዝበለ ስራሕ ድሮ ዝጸሓፎ ለውጥታት ሓዊሱ፡ ክሕዞ ዶ?",
+  "scrum-history-checkpoint-counts": "__applied__ ካብ __total__ ለውጥታት ተጻሒፎም፡ __pending__ ኣይተጻሕፉን፡ __conflicted__ ድማ ካብኡ ንነጀው ብኻልእ ሰብ ተቐይሮም።",
+  "scrum-history-checkpoint-rollback": "ንድሕሪት መልስ"
 }

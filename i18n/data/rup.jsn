@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Disfatsirea, fãtsirea iara icã turnarea a alãxirilor Scrum s-opri la un conflictu. Editãrili Scrum pi aestã tabelã suntu blucati pãnã s-adragã conflictul.",
   "scrum-history-checkpoint-ask-admin": "Un administrator a tabelãlji poati s-toarnã nãpoi icã s-tsãnã tabela ashi cum easti.",
   "scrum-history-checkpoint-discard": "Tsãni tabela ashi cum easti",
-  "scrum-history-checkpoint-discard-confirm": "Tsãni cafi registru ashi cum easti tora, cu alãxirili cari operatsia opritã li scrisi dza?"
+  "scrum-history-checkpoint-discard-confirm": "Tsãni cafi registru ashi cum easti tora, cu alãxirili cari operatsia opritã li scrisi dza?",
+  "scrum-history-checkpoint-counts": "S-scrisã __applied__ di __total__ alãxiri, __pending__ nu s-scrisã, sh-__conflicted__ furã alãxiti di altu dupã atsea.",
+  "scrum-history-checkpoint-rollback": "Toarnã nãpoi"
 }

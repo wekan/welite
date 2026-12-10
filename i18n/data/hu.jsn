@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "A Scrum-módosítások visszavonása, ismétlése vagy visszaállítása ütközés miatt leállt. A tábla Scrum-adatainak szerkesztése az ütközés megoldásáig le van tiltva.",
   "scrum-history-checkpoint-ask-admin": "A tábla rendszergazdája visszaállíthatja a korábbi állapotot, vagy megtarthatja a tábla jelenlegi állapotát.",
   "scrum-history-checkpoint-discard": "A tábla jelenlegi állapotának megtartása",
-  "scrum-history-checkpoint-discard-confirm": "Maradjon minden rekord a jelenlegi állapotában, beleértve a leállt művelet által már rögzített módosításokat is?"
+  "scrum-history-checkpoint-discard-confirm": "Maradjon minden rekord a jelenlegi állapotában, beleértve a leállt művelet által már rögzített módosításokat is?",
+  "scrum-history-checkpoint-counts": "A(z) __total__ módosításból __applied__ rögzítve lett, __pending__ nem lett rögzítve, és __conflicted__ elemet azóta másvalaki módosított.",
+  "scrum-history-checkpoint-rollback": "Korábbi állapot visszaállítása"
 }

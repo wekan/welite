@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum өзгерістерін болдырмау, қайталау немесе қалпына келтіру қайшылыққа тап болып тоқтады. Бұл шешілгенше осы тақтадағы Scrum өңдеулері бұғатталған.",
   "scrum-history-checkpoint-ask-admin": "Тақта әкімшісі оны кері қайтара алады немесе тақтаны сол күйінде қалдыра алады.",
   "scrum-history-checkpoint-discard": "Тақтаны сол күйінде қалдыру",
-  "scrum-history-checkpoint-discard-confirm": "Тоқтаған операция жазып үлгерген өзгерістерді қоса, әр жазбаны қазіргі күйінде қалдыру керек пе?"
+  "scrum-history-checkpoint-discard-confirm": "Тоқтаған операция жазып үлгерген өзгерістерді қоса, әр жазбаны қазіргі күйінде қалдыру керек пе?",
+  "scrum-history-checkpoint-counts": "__total__ өзгерістің __applied__ жазылды, __pending__ жазылмады, ал __conflicted__ содан бері басқа біреумен өзгертілді.",
+  "scrum-history-checkpoint-rollback": "Кері қайтару"
 }

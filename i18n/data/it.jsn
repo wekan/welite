@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Un’operazione di annullamento, ripetizione o ripristino delle modifiche Scrum si è fermata su un conflitto. Le modifiche Scrum su questa bacheca sono bloccate finché il conflitto non viene risolto.",
   "scrum-history-checkpoint-ask-admin": "Un amministratore della bacheca può ripristinare lo stato precedente oppure mantenere la bacheca così com’è.",
   "scrum-history-checkpoint-discard": "Mantieni la bacheca così com’è",
-  "scrum-history-checkpoint-discard-confirm": "Mantenere ogni elemento nello stato attuale, comprese le modifiche già scritte dall’operazione interrotta?"
+  "scrum-history-checkpoint-discard-confirm": "Mantenere ogni elemento nello stato attuale, comprese le modifiche già scritte dall’operazione interrotta?",
+  "scrum-history-checkpoint-counts": "Sono state scritte __applied__ modifiche su __total__, __pending__ non sono state scritte e __conflicted__ sono state modificate da qualcun altro nel frattempo.",
+  "scrum-history-checkpoint-rollback": "Ripristina lo stato precedente"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Una anullacion, un restabliment o una restauracion de cambiaments Scrum s'es arrestada per causa d'un conflicte. Las modificacions Scrum dins aqueste tablèu son blocadas fins que lo conflicte siá resolgut.",
   "scrum-history-checkpoint-ask-admin": "Un administrator del tablèu pòt tornar en arrièr o conservar lo tablèu tal coma es.",
   "scrum-history-checkpoint-discard": "Conservatz lo tablèu tal coma es",
-  "scrum-history-checkpoint-discard-confirm": "Conservar cada enregistrament tal coma es ara, amb los cambiaments que l'operacion arrestada a ja escriches?"
+  "scrum-history-checkpoint-discard-confirm": "Conservar cada enregistrament tal coma es ara, amb los cambiaments que l'operacion arrestada a ja escriches?",
+  "scrum-history-checkpoint-counts": "__applied__ cambiaments sus __total__ son estats escriches, __pending__ son pas estats escriches e __conflicted__ son estats modificats per qualqu'un mai dempuèi.",
+  "scrum-history-checkpoint-rollback": "Tornatz en arrièr"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "گەڕاندنەوە، دووبارەکردنەوە یان هێنانەوەی گۆڕانکارییەکانی Scrum لەسەر ناکۆکییەک وەستا. دەستکارییەکانی Scrum لەم تەختەیەدا ڕاگیراون تا چارەسەر دەکرێت.",
   "scrum-history-checkpoint-ask-admin": "بەڕێوەبەرێکی تەختە دەتوانێت بیگەڕێنێتەوە یان تەختەکە وەک خۆی بهێڵێتەوە.",
   "scrum-history-checkpoint-discard": "تەختەکە وەک خۆی بهێڵەرەوە",
-  "scrum-history-checkpoint-discard-confirm": "هەموو تۆمارێک وەک ئێستای بهێڵرێتەوە، لەوانە ئەو گۆڕانکارییانەی کردارە وەستاوەکە پێشتر نووسیونی؟"
+  "scrum-history-checkpoint-discard-confirm": "هەموو تۆمارێک وەک ئێستای بهێڵرێتەوە، لەوانە ئەو گۆڕانکارییانەی کردارە وەستاوەکە پێشتر نووسیونی؟",
+  "scrum-history-checkpoint-counts": "__applied__ لە __total__ گۆڕانکاری نووسران، __pending__ نەنووسران، و __conflicted__ لەو کاتەوە لەلایەن کەسێکی ترەوە گۆڕدران.",
+  "scrum-history-checkpoint-rollback": "گەڕاندنەوە"
 }

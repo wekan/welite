@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Deebisuun, irra deebiin hojjechuun ykn deebisuun jijjiiramoota Scrum walitti bu'iinsa irratti dhaabbate. Gulaalli Scrum gabatee kana irratti hanga furamutti dhorkameera.",
   "scrum-history-checkpoint-ask-admin": "Bulchaan gabatee duubatti deebisuu ykn gabatee akkuma jirutti eeguu danda'a.",
   "scrum-history-checkpoint-discard": "Gabatee akkuma jirutti eegi",
-  "scrum-history-checkpoint-discard-confirm": "Galmee hunda akkuma amma jirutti eegi, jijjiiramoota hojiin dhaabbate duraanuu barreesse dabalatee?"
+  "scrum-history-checkpoint-discard-confirm": "Galmee hunda akkuma amma jirutti eegi, jijjiiramoota hojiin dhaabbate duraanuu barreesse dabalatee?",
+  "scrum-history-checkpoint-counts": "Jijjiirama __applied__ __total__ keessaa barreeffame, __pending__ hin barreeffamne, __conflicted__ immoo erga sanaa nama biraatiin jijjiirame.",
+  "scrum-history-checkpoint-rollback": "Duubatti deebisi"
 }

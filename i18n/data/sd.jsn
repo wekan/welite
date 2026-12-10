@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum تبديلين جو اڻڪرڻ، ٻيهر ڪرڻ يا بحالي ٽڪراءَ تي رڪجي وئي. جيستائين اهو حل نه ٿئي، هن بورڊ تي Scrum ايڊٽ بند آهن.",
   "scrum-history-checkpoint-ask-admin": "بورڊ ايڊمن ان کي واپس ڪري سگهي ٿو يا بورڊ جيئن آهي تيئن رکي سگهي ٿو.",
   "scrum-history-checkpoint-discard": "بورڊ جيئن آهي تيئن رکو",
-  "scrum-history-checkpoint-discard-confirm": "هر رڪارڊ جيئن هاڻي آهي تيئن رکجي، بشمول اهي تبديليون جيڪي رڪيل عمل اڳ ۾ لکي چڪو آهي؟"
+  "scrum-history-checkpoint-discard-confirm": "هر رڪارڊ جيئن هاڻي آهي تيئن رکجي، بشمول اهي تبديليون جيڪي رڪيل عمل اڳ ۾ لکي چڪو آهي؟",
+  "scrum-history-checkpoint-counts": "__total__ مان __applied__ تبديليون لکيون ويون، __pending__ نه لکيون ويون، ۽ __conflicted__ بعد ۾ ڪنهن ٻئي بدلايون.",
+  "scrum-history-checkpoint-rollback": "واپس ڪريو"
 }

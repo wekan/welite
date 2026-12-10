@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "د Scrum بدلونونو بېرته کول، بیا کول یا بیا رغول په یوه ټکر کې ودرېدل. په دې تخته کې د Scrum سمونې تر هغه بندې دي چې دا حل شي.",
   "scrum-history-checkpoint-ask-admin": "د تختې مدیر کولی شي دا شاته راوګرځوي یا تخته لکه څنګه چې ده وساتي.",
   "scrum-history-checkpoint-discard": "تخته لکه څنګه چې ده وساتئ",
-  "scrum-history-checkpoint-discard-confirm": "هر ثبت لکه څنګه چې اوس دی وساتئ، په شمول د هغو بدلونونو چې ودرېدلي عملیات دمخه لیکلي؟"
+  "scrum-history-checkpoint-discard-confirm": "هر ثبت لکه څنګه چې اوس دی وساتئ، په شمول د هغو بدلونونو چې ودرېدلي عملیات دمخه لیکلي؟",
+  "scrum-history-checkpoint-counts": "د __total__ بدلونونو څخه __applied__ ولیکل شول، __pending__ نه دي لیکل شوي، او __conflicted__ له هغه وخته د بل چا له خوا بدل شوي.",
+  "scrum-history-checkpoint-rollback": "شاته راګرځول"
 }

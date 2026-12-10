@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Скасування, повторення або відновлення змін Scrum зупинилося через конфлікт. Редагування даних Scrum на цій дошці заблоковано до його вирішення.",
   "scrum-history-checkpoint-ask-admin": "Адміністратор дошки може відкотити зміни або зберегти поточний стан дошки.",
   "scrum-history-checkpoint-discard": "Зберегти поточний стан дошки",
-  "scrum-history-checkpoint-discard-confirm": "Залишити всі записи в поточному стані, включно зі змінами, які зупинена операція вже записала?"
+  "scrum-history-checkpoint-discard-confirm": "Залишити всі записи в поточному стані, включно зі змінами, які зупинена операція вже записала?",
+  "scrum-history-checkpoint-counts": "Записано __applied__ із __total__ змін, __pending__ не записано, а __conflicted__ відтоді змінено кимось іншим.",
+  "scrum-history-checkpoint-rollback": "Відкотити зміни"
 }

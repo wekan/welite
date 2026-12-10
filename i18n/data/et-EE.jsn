@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrumi muudatuste tagasivõtmine, uuestitegemine või taastamine peatus konflikti tõttu. Selle tahvli Scrumi andmete muutmine on kuni konflikti lahendamiseni blokeeritud.",
   "scrum-history-checkpoint-ask-admin": "Tahvli haldur saab muudatused tagasi pöörata või säilitada tahvli praeguse oleku.",
   "scrum-history-checkpoint-discard": "Säilita tahvli praegune olek",
-  "scrum-history-checkpoint-discard-confirm": "Kas jätta kõik kirjed praegusesse olekusse, sealhulgas muudatused, mille peatunud toiming juba kirjutas?"
+  "scrum-history-checkpoint-discard-confirm": "Kas jätta kõik kirjed praegusesse olekusse, sealhulgas muudatused, mille peatunud toiming juba kirjutas?",
+  "scrum-history-checkpoint-counts": "__total__ muudatusest kirjutati __applied__, __pending__ jäi kirjutamata ja __conflicted__ on vahepeal keegi teine muutnud.",
+  "scrum-history-checkpoint-rollback": "Pööra muudatused tagasi"
 }

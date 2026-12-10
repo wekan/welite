@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Huminto dahil sa conflict ang pag-undo, pag-redo o pagbabalik ng mga pagbabago sa Scrum. Naka-block ang mga pag-edit ng Scrum sa pisarang ito hanggang malutas ito.",
   "scrum-history-checkpoint-ask-admin": "Maaari itong i-rollback ng isang tagapangasiwa ng pisara o panatilihin ang pisara kung ano ito.",
   "scrum-history-checkpoint-discard": "Panatilihin ang pisara kung ano ito",
-  "scrum-history-checkpoint-discard-confirm": "Panatilihin ang bawat tala kung ano ito ngayon, kasama ang mga pagbabagong naisulat na ng nakahintong operasyon?"
+  "scrum-history-checkpoint-discard-confirm": "Panatilihin ang bawat tala kung ano ito ngayon, kasama ang mga pagbabagong naisulat na ng nakahintong operasyon?",
+  "scrum-history-checkpoint-counts": "__applied__ sa __total__ pagbabago ang naisulat, __pending__ ang hindi, at __conflicted__ ang binago ng ibang tao mula noon.",
+  "scrum-history-checkpoint-rollback": "I-rollback"
 }

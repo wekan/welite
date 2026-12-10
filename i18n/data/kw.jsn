@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Diswul, daswul po restorya chanjyow Scrum a hedhis war gesstrif. Chanjyow Scrum war an estyllen ma yw lettys bys may fo dyskoleysys.",
   "scrum-history-checkpoint-ask-admin": "Menystrer estyllen a yll y dreylya war-dhelergh po gwitha an estyllen kepar dell yw.",
   "scrum-history-checkpoint-discard": "Gwitha an estyllen kepar dell yw",
-  "scrum-history-checkpoint-discard-confirm": "Gwitha pub kovskrifans kepar dell yw lemmyn, ynwedh an chanjyow re skrifas an oberyans hedhys seulabrys?"
+  "scrum-history-checkpoint-discard-confirm": "Gwitha pub kovskrifans kepar dell yw lemmyn, ynwedh an chanjyow re skrifas an oberyans hedhys seulabrys?",
+  "scrum-history-checkpoint-counts": "__applied__ a __total__ chanj a veu skrifys, __pending__ na veu, ha __conflicted__ a veu chanjys gans nebonan aral a-dhia ena.",
+  "scrum-history-checkpoint-rollback": "Treylya war-dhelergh"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Kubweza, kubwerezanso kapena kubwezeretsa zosintha za Scrum kunayima pa kusemphana. Kusintha kwa Scrum pa bolodi ili kwatsekerezedwa mpaka kutathetsedwa.",
   "scrum-history-checkpoint-ask-admin": "Woyang'anira bolodi angathe kulibwezera mmbuyo kapena kusunga bolodi monga lilili.",
   "scrum-history-checkpoint-discard": "Sungani bolodi monga lilili",
-  "scrum-history-checkpoint-discard-confirm": "Sungani cholembedwa chilichonse monga chilili tsopano, kuphatikizapo zosintha zomwe ntchito yoyimitsidwa yalemba kale?"
+  "scrum-history-checkpoint-discard-confirm": "Sungani cholembedwa chilichonse monga chilili tsopano, kuphatikizapo zosintha zomwe ntchito yoyimitsidwa yalemba kale?",
+  "scrum-history-checkpoint-counts": "Zosintha __applied__ mwa __total__ zinalembedwa, __pending__ sizinalembedwe, ndipo __conflicted__ zinasinthidwa ndi wina kuyambira pamenepo.",
+  "scrum-history-checkpoint-rollback": "Bwezerani mmbuyo"
 }

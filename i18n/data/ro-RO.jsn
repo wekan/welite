@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "O operație de anulare, refacere sau restaurare a modificărilor Scrum s-a oprit din cauza unui conflict. Editările Scrum pe acest panou sunt blocate până la rezolvarea conflictului.",
   "scrum-history-checkpoint-ask-admin": "Un administrator al panoului poate reveni la starea anterioară sau poate păstra panoul așa cum este.",
   "scrum-history-checkpoint-discard": "Păstrează panoul așa cum este",
-  "scrum-history-checkpoint-discard-confirm": "Păstrați fiecare înregistrare în starea actuală, inclusiv modificările deja scrise de operația oprită?"
+  "scrum-history-checkpoint-discard-confirm": "Păstrați fiecare înregistrare în starea actuală, inclusiv modificările deja scrise de operația oprită?",
+  "scrum-history-checkpoint-counts": "Au fost scrise __applied__ din __total__ modificări, __pending__ nu au fost scrise, iar __conflicted__ au fost modificate de altcineva între timp.",
+  "scrum-history-checkpoint-rollback": "Revino la starea anterioară"
 }

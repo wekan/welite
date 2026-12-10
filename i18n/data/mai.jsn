@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "स्क्रम बदलावक पूर्ववत, पुनः करू वा पुनर्स्थापन एकटा टकराव पर रुकि गेल। जखन धरि ई सुलझाओल नहि जाइत अछि, एहि पट्ट पर स्क्रम संपादन रोकल अछि।",
   "scrum-history-checkpoint-ask-admin": "पट्टक प्रशासक एकरा वापस लऽ सकैत छथि वा पट्टकेँ जेना अछि तेना राखि सकैत छथि।",
   "scrum-history-checkpoint-discard": "पट्टकेँ जेना अछि तेना राखू",
-  "scrum-history-checkpoint-discard-confirm": "प्रत्येक अभिलेख एखन जेना अछि तेना राखू, रुकल कार्रवाई द्वारा पहिने लिखल बदलाव सहित?"
+  "scrum-history-checkpoint-discard-confirm": "प्रत्येक अभिलेख एखन जेना अछि तेना राखू, रुकल कार्रवाई द्वारा पहिने लिखल बदलाव सहित?",
+  "scrum-history-checkpoint-counts": "__total__ मे सँ __applied__ बदलाव लिखल गेल, __pending__ नहि लिखल गेल, आ __conflicted__ तकर बाद आन कियो बदलि देलक।",
+  "scrum-history-checkpoint-rollback": "वापस लिअ"
 }

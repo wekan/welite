@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Mwegharị, mmeghachi ma ọ bụ mweghachi nke mgbanwe Scrum kwụsịrị nʼihi esemokwu. Egbochiri mgbanwe Scrum na bọọdụ a ruo mgbe a dozịrị ya.",
   "scrum-history-checkpoint-ask-admin": "Onye nchịkwa bọọdụ nwere ike ilaghachi ya azụ ma ọ bụ hapụ bọọdụ otu o dị.",
   "scrum-history-checkpoint-discard": "Hapụ bọọdụ otu o dị",
-  "scrum-history-checkpoint-discard-confirm": "Hapụ ndekọ ọ bụla otu o dị ugbu a, gụnyere mgbanwe ọrụ kwụsịrị edelarị?"
+  "scrum-history-checkpoint-discard-confirm": "Hapụ ndekọ ọ bụla otu o dị ugbu a, gụnyere mgbanwe ọrụ kwụsịrị edelarị?",
+  "scrum-history-checkpoint-counts": "E dere __applied__ nʼime mgbanwe __total__, edeghị __pending__, ma onye ọzọ gbanwere __conflicted__ kemgbe ahụ.",
+  "scrum-history-checkpoint-rollback": "Laghachi azụ"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Cofnjenje, wospjetowanje abo wobnowjenje Scrum-změnow je so při konflikće zastajiło. Scrum-změny na tutej tafli su zablokowane, doniž so to njerozrisa.",
   "scrum-history-checkpoint-ask-admin": "Administrator tafle móže to wróćo stajić abo taflu wobchować, kaž je.",
   "scrum-history-checkpoint-discard": "Taflu wobchować, kaž je",
-  "scrum-history-checkpoint-discard-confirm": "Kóždy zapisk wobchować, kaž je nětko, inkluziwnje změnow, kotrež je zastajena operacija hižo zapisała?"
+  "scrum-history-checkpoint-discard-confirm": "Kóždy zapisk wobchować, kaž je nětko, inkluziwnje změnow, kotrež je zastajena operacija hižo zapisała?",
+  "scrum-history-checkpoint-counts": "__applied__ z __total__ změnow bu zapisanych, __pending__ nic, a __conflicted__ je wot toho něchtó druhi změnił.",
+  "scrum-history-checkpoint-rollback": "Wróćo stajić"
 }

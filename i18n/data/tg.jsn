@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Бекор кардан, такрор кардан ё барқарор кардани тағйироти Scrum дар зиддият қатъ шуд. То ҳал шудани он таҳрири Scrum дар ин тахта баста аст.",
   "scrum-history-checkpoint-ask-admin": "Маъмури тахта метавонад онро бозгардонад ё тахтаро чунон ки ҳаст нигоҳ дорад.",
   "scrum-history-checkpoint-discard": "Тахтаро чунон ки ҳаст нигоҳ доштан",
-  "scrum-history-checkpoint-discard-confirm": "Ҳар сабтро чунон ки ҳоло ҳаст нигоҳ дорем, аз ҷумла тағйиротеро, ки амалиёти қатъшуда аллакай навиштааст?"
+  "scrum-history-checkpoint-discard-confirm": "Ҳар сабтро чунон ки ҳоло ҳаст нигоҳ дорем, аз ҷумла тағйиротеро, ки амалиёти қатъшуда аллакай навиштааст?",
+  "scrum-history-checkpoint-counts": "__applied__ аз __total__ тағйирот навишта шуд, __pending__ навишта нашуд, ва __conflicted__ аз он вақт аз ҷониби каси дигар тағйир дода шуд.",
+  "scrum-history-checkpoint-rollback": "Бозгардонидан"
 }

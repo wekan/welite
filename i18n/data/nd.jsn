@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Ukubuyisela emuva, ukuphinda loba ukubuyisela kwezinguquko ze-Scrum kwema ngenxa yokungqubuzana. Ukuhlela kwe-Scrum kule bhodi kuvinjiwe kuze kuxazululwe.",
   "scrum-history-checkpoint-ask-admin": "Umphathi webhodi angakubuyisela emuva loba agcine ibhodi linjalo.",
   "scrum-history-checkpoint-discard": "Gcina ibhodi linjalo",
-  "scrum-history-checkpoint-discard-confirm": "Gcina yonke imibhalo injalo khathesi, kuhlanganisa lezinguquko umsebenzi omileyo osuzibhalile?"
+  "scrum-history-checkpoint-discard-confirm": "Gcina yonke imibhalo injalo khathesi, kuhlanganisa lezinguquko umsebenzi omileyo osuzibhalile?",
+  "scrum-history-checkpoint-counts": "__applied__ ku-__total__ izinguquko zabhalwa, __pending__ kazibhalwanga, njalo __conflicted__ zatshintshwa ngomunye umuntu selokhu.",
+  "scrum-history-checkpoint-rollback": "Buyisela emuva"
 }

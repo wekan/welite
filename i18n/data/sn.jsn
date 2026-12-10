@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Kudzosera, kuitazve kana kudzoreredza shanduko dzeScrum kwakamira panokonana. Kugadzirisa kweScrum pabhodhi rino kwakavharwa kusvika izvi zvagadziriswa.",
   "scrum-history-checkpoint-ask-admin": "Mutariri webhodhi anogona kuridzosera kana kuchengeta bhodhi sezvariri.",
   "scrum-history-checkpoint-discard": "Chengeta bhodhi sezvariri",
-  "scrum-history-checkpoint-discard-confirm": "Chengeta rekodhi yega yega sezvairi izvozvi, kusanganisira shanduko dzakatonyorwa nebasa rakamira?"
+  "scrum-history-checkpoint-discard-confirm": "Chengeta rekodhi yega yega sezvairi izvozvi, kusanganisira shanduko dzakatonyorwa nebasa rakamira?",
+  "scrum-history-checkpoint-counts": "Shanduko __applied__ pa__total__ dzakanyorwa, __pending__ hadzina, uye __conflicted__ dzakashandurwa nemumwe munhu kubvira ipapo.",
+  "scrum-history-checkpoint-rollback": "Dzosera"
 }

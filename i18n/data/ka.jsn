@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "სკრამის ცვლილებების გაუქმება, დაბრუნება ან აღდგენა კონფლიქტზე შეჩერდა. სკრამის რედაქტირება ამ დაფაზე დაბლოკილია, სანამ ეს არ გადაწყდება.",
   "scrum-history-checkpoint-ask-admin": "დაფის ადმინისტრატორს შეუძლია მისი უკან დაბრუნება ან დაფის ისე დატოვება, როგორც არის.",
   "scrum-history-checkpoint-discard": "დაფის ისე დატოვება, როგორც არის",
-  "scrum-history-checkpoint-discard-confirm": "დავტოვოთ ყველა ჩანაწერი ისე, როგორც ახლაა, შეჩერებული ოპერაციის მიერ უკვე ჩაწერილი ცვლილებების ჩათვლით?"
+  "scrum-history-checkpoint-discard-confirm": "დავტოვოთ ყველა ჩანაწერი ისე, როგორც ახლაა, შეჩერებული ოპერაციის მიერ უკვე ჩაწერილი ცვლილებების ჩათვლით?",
+  "scrum-history-checkpoint-counts": "__applied__ / __total__ ცვლილება ჩაიწერა, __pending__ — არა, ხოლო __conflicted__ მას შემდეგ სხვამ შეცვალა.",
+  "scrum-history-checkpoint-rollback": "უკან დაბრუნება"
 }

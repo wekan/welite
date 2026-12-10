@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Ka-noqoshada, ku-celinta ama soo-celinta isbeddellada Scrum ayaa ku joogsatay isku dhac. Wax-ka-beddelka Scrum ee sabuuraddan waa xanniban yahay ilaa isku dhaca la xalliyo.",
   "scrum-history-checkpoint-ask-admin": "Maamulaha sabuuradda ayaa dib ugu celin kara sidii hore ama sabuuradda sideeda u dayn kara.",
   "scrum-history-checkpoint-discard": "Sabuuradda sideeda u daa",
-  "scrum-history-checkpoint-discard-confirm": "Diiwaan kasta ma lagu hayaa sida uu hadda yahay, oo ay ku jiraan isbeddelladii ay hawsha joogsatay hore u qortay?"
+  "scrum-history-checkpoint-discard-confirm": "Diiwaan kasta ma lagu hayaa sida uu hadda yahay, oo ay ku jiraan isbeddelladii ay hawsha joogsatay hore u qortay?",
+  "scrum-history-checkpoint-counts": "__applied__ ka mid ah __total__ isbeddel ayaa la qoray, __pending__ lama qorin, __conflicted__na qof kale ayaa beddelay tan iyo markaas.",
+  "scrum-history-checkpoint-rollback": "Dib ugu celi sidii hore"
 }

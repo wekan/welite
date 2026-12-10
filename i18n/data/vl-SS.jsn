@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Het ongedaan maken, opnieuw uitvoeren of herstellen van Scrum-wijzigingen is gestopt op een conflict. Scrum-bewerkingen op dit bord zijn geblokkeerd tot het opgelost is.",
   "scrum-history-checkpoint-ask-admin": "Een bordbeheerder kan het terugdraaien of het bord behouden zoals het is.",
   "scrum-history-checkpoint-discard": "Het bord behouden zoals het is",
-  "scrum-history-checkpoint-discard-confirm": "Elk record behouden zoals het nu is, inclusief de wijzigingen die de gestopte bewerking al schreef?"
+  "scrum-history-checkpoint-discard-confirm": "Elk record behouden zoals het nu is, inclusief de wijzigingen die de gestopte bewerking al schreef?",
+  "scrum-history-checkpoint-counts": "__applied__ van __total__ wijzigingen werden geschreven, __pending__ niet, en __conflicted__ werden sindsdien door iemand anders gewijzigd.",
+  "scrum-history-checkpoint-rollback": "Terugdraaien"
 }

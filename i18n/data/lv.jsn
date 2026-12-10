@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum izmaiņu atsaukšana, atkārtošana vai atjaunošana apstājās konflikta dēļ. Scrum rediģēšana šajā dēlī ir bloķēta, līdz konflikts ir atrisināts.",
   "scrum-history-checkpoint-ask-admin": "Dēļa administrators var atcelt izmaiņas vai paturēt dēli tādu, kāds tas ir.",
   "scrum-history-checkpoint-discard": "Paturēt dēli tādu, kāds tas ir",
-  "scrum-history-checkpoint-discard-confirm": "Vai paturēt katru ierakstu pašreizējā stāvoklī, ieskaitot izmaiņas, kuras apstādinātā darbība jau ierakstīja?"
+  "scrum-history-checkpoint-discard-confirm": "Vai paturēt katru ierakstu pašreizējā stāvoklī, ieskaitot izmaiņas, kuras apstādinātā darbība jau ierakstīja?",
+  "scrum-history-checkpoint-counts": "Ierakstītas __applied__ no __total__ izmaiņām, __pending__ nav ierakstītas, un __conflicted__ kopš tā laika ir mainījis kāds cits.",
+  "scrum-history-checkpoint-rollback": "Atcelt izmaiņas"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Stopiodd dadwneud, ailwneud neu adfer newidiadau Scrum oherwydd gwrthdaro. Mae newidiadau Scrum ar y bwrdd hwn wedi’u rhwystro nes bod y gwrthdaro wedi’i ddatrys.",
   "scrum-history-checkpoint-ask-admin": "Gall gweinyddwr y bwrdd ddychwelyd i’r cyflwr blaenorol neu gadw’r bwrdd fel y mae.",
   "scrum-history-checkpoint-discard": "Cadw’r bwrdd fel y mae",
-  "scrum-history-checkpoint-discard-confirm": "Cadw pob cofnod fel y mae nawr, gan gynnwys y newidiadau a ysgrifennwyd eisoes gan y weithred a stopiodd?"
+  "scrum-history-checkpoint-discard-confirm": "Cadw pob cofnod fel y mae nawr, gan gynnwys y newidiadau a ysgrifennwyd eisoes gan y weithred a stopiodd?",
+  "scrum-history-checkpoint-counts": "Ysgrifennwyd __applied__ o __total__ o newidiadau, ni ysgrifennwyd __pending__, ac mae rhywun arall wedi newid __conflicted__ ers hynny.",
+  "scrum-history-checkpoint-rollback": "Dychwelyd i’r cyflwr blaenorol"
 }

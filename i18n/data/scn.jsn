@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Un annullamentu, un rifacimentu o un riprìstinu di canciamenti Scrum si firmau pi un cunflittu. Li mudìfichi Scrum nta sta tavula sunnu bluccati finu a quannu si risolvi.",
   "scrum-history-checkpoint-ask-admin": "Un amministraturi di la tavula pò turnari nnarrè o tèniri la tavula com'è.",
   "scrum-history-checkpoint-discard": "Teni la tavula com'è",
-  "scrum-history-checkpoint-discard-confirm": "Tèniri ogni riggistru com'è ora, cumprisi li canciamenti chi l'operazzioni firmata scrissi già?"
+  "scrum-history-checkpoint-discard-confirm": "Tèniri ogni riggistru com'è ora, cumprisi li canciamenti chi l'operazzioni firmata scrissi già?",
+  "scrum-history-checkpoint-counts": "__applied__ canciamenti di __total__ foru scritti, __pending__ nun foru scritti e __conflicted__ foru canciati di quarchidunu àutru doppu d'allura.",
+  "scrum-history-checkpoint-rollback": "Turna nnarrè"
 }

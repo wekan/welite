@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Ren gaase, aa-yannoo ny aa-hoie caghlaaghyn Scrum scuirr er streeu. Ta caghlaaghyn Scrum er y voayrd shoh lhiettit derrey t'eh reaghit.",
   "scrum-history-checkpoint-ask-admin": "Foddee reireyder boayrd chyndaa eh erash ny freayll y boayrd myr t'eh.",
   "scrum-history-checkpoint-discard": "Freill y boayrd myr t'eh",
-  "scrum-history-checkpoint-discard-confirm": "Freayll dy chooilley recort myr t'eh nish, cour ny caghlaaghyn t'er ve screeuit hannah liorish yn obbraghey scuirrit?"
+  "scrum-history-checkpoint-discard-confirm": "Freayll dy chooilley recort myr t'eh nish, cour ny caghlaaghyn t'er ve screeuit hannah liorish yn obbraghey scuirrit?",
+  "scrum-history-checkpoint-counts": "Va __applied__ jeh __total__ caghlaaghyn screeuit, cha row __pending__, as va __conflicted__ caghlaait liorish peiagh elley neayr's shen.",
+  "scrum-history-checkpoint-rollback": "Chyndaa erash"
 }

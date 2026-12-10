@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Copanié, pòwtôrzanié abò przëwrócenié zmianów Scrum zatrzimało sã przez kònflikt. Zmianë Scrum na ti tôfli są zablokòwóné, jaż kònflikt òstanie rozrzeszony.",
   "scrum-history-checkpoint-ask-admin": "Administrator tôflë mòże copnąc zmianë abò zachòwac tôflã tak, jak je.",
   "scrum-history-checkpoint-discard": "Zachòwôj tôflã tak, jak je",
-  "scrum-history-checkpoint-discard-confirm": "Zachòwac kòżdi zapis tak, jak je terô, razã ze zmianama ju zapisonëma przez zatrzimóną òperacjã?"
+  "scrum-history-checkpoint-discard-confirm": "Zachòwac kòżdi zapis tak, jak je terô, razã ze zmianama ju zapisonëma przez zatrzimóną òperacjã?",
+  "scrum-history-checkpoint-counts": "Zapisóné òstało __applied__ z __total__ zmianów, __pending__ nie òstało zapisónëch, a __conflicted__ òstało òd tegò czasu zmienionëch przez kògòs jinszégò.",
+  "scrum-history-checkpoint-rollback": "Copnij zmianë"
 }

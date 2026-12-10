@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum choHmey chIlHa', ta'qa' pagh chenqa'moH Qochmo' mevpu'. raSvamDaq Scrum choHmey bIghHa'lu' rIQHa'moHlu'pa'.",
   "scrum-history-checkpoint-ask-admin": "cheghmoHlaH raS che'wI' pagh DaH rur raS pollaH.",
   "scrum-history-checkpoint-discard": "raS DaH rur yIpol",
-  "scrum-history-checkpoint-discard-confirm": "Hoch qon DaH rur Dapol'a', mevpu'bogh Qu' ghItlhpu'bogh choHmey je?"
+  "scrum-history-checkpoint-discard-confirm": "Hoch qon DaH rur Dapol'a', mevpu'bogh Qu' ghItlhpu'bogh choHmey je?",
+  "scrum-history-checkpoint-counts": "__total__ vo' __applied__ choHmey ghItlhlu'pu', __pending__ ghItlhlu'be', 'ej latlh ghot choHpu' __conflicted__.",
+  "scrum-history-checkpoint-rollback": "yIcheghmoH"
 }

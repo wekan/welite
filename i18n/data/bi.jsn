@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Wan andu, ridu o ristoa blong ol jenis blong Scrum i stop long wan rao. Ol jenis blong Scrum long bod ia oli blok gogo oli stretem.",
   "scrum-history-checkpoint-ask-admin": "Wan admin blong bod i save tanem i go bak o kipim bod olsem we i stap.",
   "scrum-history-checkpoint-discard": "Kipim bod olsem we i stap",
-  "scrum-history-checkpoint-discard-confirm": "Kipim evri rekod olsem we i stap naoia, wetem ol jenis we wok we i stop i raetem finis?"
+  "scrum-history-checkpoint-discard-confirm": "Kipim evri rekod olsem we i stap naoia, wetem ol jenis we wok we i stop i raetem finis?",
+  "scrum-history-checkpoint-counts": "__applied__ long __total__ jenis oli raet, __pending__ oli no raet, mo __conflicted__ narafala man i jenisim afta.",
+  "scrum-history-checkpoint-rollback": "Tanem i go bak"
 }

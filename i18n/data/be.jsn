@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Адмена, паўтор або аднаўленне змен Scrum спыніліся праз канфлікт. Змены Scrum на гэтай дошцы заблакаваныя, пакуль канфлікт не будзе вырашаны.",
   "scrum-history-checkpoint-ask-admin": "Адміністратар дошкі можа адкаціць змены або пакінуць дошку як ёсць.",
   "scrum-history-checkpoint-discard": "Пакінуць дошку як ёсць",
-  "scrum-history-checkpoint-discard-confirm": "Пакінуць кожны запіс у бягучым стане, уключаючы змены, якія спыненая аперацыя ўжо запісала?"
+  "scrum-history-checkpoint-discard-confirm": "Пакінуць кожны запіс у бягучым стане, уключаючы змены, якія спыненая аперацыя ўжо запісала?",
+  "scrum-history-checkpoint-counts": "Запісана __applied__ з __total__ змен, __pending__ не запісана, а __conflicted__ з таго часу змяніў нехта іншы.",
+  "scrum-history-checkpoint-rollback": "Адкаціць"
 }

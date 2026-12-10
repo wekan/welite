@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Peteĩ Scrum ñemoambue ñembojevy, ñembojevyjey térã ñemoĩjey opyta peteĩ joavýpe. Scrum ñembosako'i ko peteĩchápe ojejoko oñemoĩporã peve.",
   "scrum-history-checkpoint-ask-admin": "Peteĩ peteĩcha sãmbyhyhára ikatu ombojevy térã oñongatu peteĩcha oĩháicha.",
   "scrum-history-checkpoint-discard": "Eñongatu peteĩcha oĩháicha",
-  "scrum-history-checkpoint-discard-confirm": "Eñongatu opaite jehaipyre oĩháicha ko'ág̃a, ñemoambue tembiapo opytáva ohaimava'ekue avei?"
+  "scrum-history-checkpoint-discard-confirm": "Eñongatu opaite jehaipyre oĩháicha ko'ág̃a, ñemoambue tembiapo opytáva ohaimava'ekue avei?",
+  "scrum-history-checkpoint-counts": "__applied__ __total__ ñemoambuégui ojehai, __pending__ ndojehaíri, ha __conflicted__ ambue tapicha omoambue upe guive.",
+  "scrum-history-checkpoint-rollback": "Embojevy"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Operasi buat asal, buat semula atau pemulihan perubahan Scrum terhenti akibat konflik. Suntingan Scrum pada papan ini disekat sehingga konflik diselesaikan.",
   "scrum-history-checkpoint-ask-admin": "Pentadbir papan boleh mengembalikan perubahan atau mengekalkan papan seadanya.",
   "scrum-history-checkpoint-discard": "Kekalkan papan seadanya",
-  "scrum-history-checkpoint-discard-confirm": "Kekalkan setiap rekod seperti sekarang, termasuk perubahan yang sudah ditulis oleh operasi yang terhenti?"
+  "scrum-history-checkpoint-discard-confirm": "Kekalkan setiap rekod seperti sekarang, termasuk perubahan yang sudah ditulis oleh operasi yang terhenti?",
+  "scrum-history-checkpoint-counts": "__applied__ daripada __total__ perubahan telah ditulis, __pending__ belum ditulis, dan __conflicted__ telah diubah oleh orang lain sejak itu.",
+  "scrum-history-checkpoint-rollback": "Kembalikan perubahan"
 }

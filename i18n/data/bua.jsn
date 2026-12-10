@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum хубилалтануудые бусааха, дахин хэхэ али һэргээхэ үйлэ зүрилдөөн дээрэ зогсоо. Шиидхэгдэтэр энэ самбар дээрэхи Scrum заһалганууд һаагдана.",
   "scrum-history-checkpoint-ask-admin": "Самбарай захирагша тэрэниие бусааха али самбарые байгаагаарнь үлөөхэ аргатай.",
   "scrum-history-checkpoint-discard": "Самбарые байгаагаарнь үлөөхэ",
-  "scrum-history-checkpoint-discard-confirm": "Зогсоһон үйлын бэшэһэн хубилалтануудые оруулжа, бэшэлгэ бүхэниие одоохи байдалаарнь үлөөхэ гү?"
+  "scrum-history-checkpoint-discard-confirm": "Зогсоһон үйлын бэшэһэн хубилалтануудые оруулжа, бэшэлгэ бүхэниие одоохи байдалаарнь үлөөхэ гү?",
+  "scrum-history-checkpoint-counts": "__total__ хубилалтаһаа __applied__ бэшэгдээ, __pending__ бэшэгдээгүй, __conflicted__ тэрэнһээ хойшо ондоо хүнөөр хубилгагдаа.",
+  "scrum-history-checkpoint-rollback": "Бусааха"
 }

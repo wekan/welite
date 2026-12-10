@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum වෙනස්කම්වල අහෝසි කිරීමක්, නැවත කිරීමක් හෝ ප්‍රතිස්ථාපනයක් ගැටුමකදී නැවතුණි. එය විසඳන තුරු මෙම පුවරුවේ Scrum සංස්කරණ අවහිර කර ඇත.",
   "scrum-history-checkpoint-ask-admin": "පුවරු පරිපාලකයෙකුට එය ආපසු පෙරළීමට හෝ පුවරුව එලෙසම තබා ගැනීමට හැක.",
   "scrum-history-checkpoint-discard": "පුවරුව එලෙසම තබා ගන්න",
-  "scrum-history-checkpoint-discard-confirm": "නැවතුණු මෙහෙයුම දැනටමත් ලියූ වෙනස්කම් ඇතුළුව, සෑම වාර්තාවක්ම දැන් පවතින ආකාරයටම තබා ගන්නද?"
+  "scrum-history-checkpoint-discard-confirm": "නැවතුණු මෙහෙයුම දැනටමත් ලියූ වෙනස්කම් ඇතුළුව, සෑම වාර්තාවක්ම දැන් පවතින ආකාරයටම තබා ගන්නද?",
+  "scrum-history-checkpoint-counts": "වෙනස්කම් __total__ න් __applied__ ලියන ලදී, __pending__ ලියා නැත, සහ __conflicted__ එතැන් සිට වෙනත් අයෙකු විසින් වෙනස් කරන ලදී.",
+  "scrum-history-checkpoint-rollback": "ආපසු පෙරළන්න"
 }

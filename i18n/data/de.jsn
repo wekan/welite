@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Das Rückgängigmachen, Wiederholen oder Wiederherstellen von Scrum-Änderungen wurde wegen eines Konflikts angehalten. Scrum-Bearbeitungen auf dieser Arbeitstafel sind bis zur Lösung des Konflikts gesperrt.",
   "scrum-history-checkpoint-ask-admin": "Ein Administrator der Arbeitstafel kann den Vorgang zurücksetzen oder die Arbeitstafel unverändert behalten.",
   "scrum-history-checkpoint-discard": "Arbeitstafel unverändert behalten",
-  "scrum-history-checkpoint-discard-confirm": "Alle Datensätze in ihrem jetzigen Zustand behalten, einschließlich der Änderungen, die der angehaltene Vorgang bereits geschrieben hat?"
+  "scrum-history-checkpoint-discard-confirm": "Alle Datensätze in ihrem jetzigen Zustand behalten, einschließlich der Änderungen, die der angehaltene Vorgang bereits geschrieben hat?",
+  "scrum-history-checkpoint-counts": "__applied__ von __total__ Änderungen wurden geschrieben, __pending__ wurden nicht geschrieben und __conflicted__ wurden seitdem von jemand anderem verändert.",
+  "scrum-history-checkpoint-rollback": "Zurücksetzen"
 }

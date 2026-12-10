@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum tɔtrɔwo ƒe gbugbɔtsɔtsɔ, gbugbɔwɔwɔ alo gbugbɔɖoɖo aɖe tɔ te le masɔmasɔ aɖe ta. Woxe mɔ na Scrum tɔtrɔwo le kpekpeɖeŋu sia dzi va se ɖe esime woagbɔe.",
   "scrum-history-checkpoint-ask-admin": "Kpekpeɖeŋu ƒe dziɖula ate ŋu agbugbɔe aɖo alo alé kpekpeɖeŋu la ɖe asi abe ale si wòle ene.",
   "scrum-history-checkpoint-discard": "Lé kpekpeɖeŋu la ɖe asi abe ale si wòle ene",
-  "scrum-history-checkpoint-discard-confirm": "Lé nuŋlɔɖi ɖesiaɖe ɖe asi abe ale si wòle fifia ene, kple tɔtrɔ siwo dɔwɔwɔ si tɔ te la ŋlɔ xoxo?"
+  "scrum-history-checkpoint-discard-confirm": "Lé nuŋlɔɖi ɖesiaɖe ɖe asi abe ale si wòle fifia ene, kple tɔtrɔ siwo dɔwɔwɔ si tɔ te la ŋlɔ xoxo?",
+  "scrum-history-checkpoint-counts": "Woŋlɔ tɔtrɔ __applied__ le __total__ me, womeŋlɔ __pending__ o, eye ame bubu trɔ __conflicted__ tso ɣemaɣi.",
+  "scrum-history-checkpoint-rollback": "Gbugbɔe ɖo"
 }

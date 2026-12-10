@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Una operación de desfer, refer u restaurar cambios Scrum s'ha aturau por un conflicto. As edicions Scrum en este tablero son blocadas dica que se resuelva.",
   "scrum-history-checkpoint-ask-admin": "Un administrador d'o tablero puede revertir os cambios u conservar o tablero como ye.",
   "scrum-history-checkpoint-discard": "Conserva o tablero como ye",
-  "scrum-history-checkpoint-discard-confirm": "Conservar cada rechistro como ye agora, incluyindo os cambios que a operación aturada ya ha escrito?"
+  "scrum-history-checkpoint-discard-confirm": "Conservar cada rechistro como ye agora, incluyindo os cambios que a operación aturada ya ha escrito?",
+  "scrum-history-checkpoint-counts": "S'han escrito __applied__ de __total__ cambios, __pending__ no s'han escrito y __conflicted__ han estau cambiaus por atra persona dende alavez.",
+  "scrum-history-checkpoint-rollback": "Reverte os cambios"
 }

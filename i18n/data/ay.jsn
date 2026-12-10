@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum mayjt'awinakan mä jan luratäkaspas ukham luraña, wasitat luraña jan ukax kutt'ayañax mä ch'axwawin sayt'i. Aka pirqan Scrum askichawinakax askichatäñkamaw jark'ata.",
   "scrum-history-checkpoint-ask-admin": "Mä pirqa apnaqiriw qhiparu kutt'ayaspa jan ukax pirqa kunjamäki ukham imaspa.",
   "scrum-history-checkpoint-discard": "Pirqa kunjamäki ukham imaña",
-  "scrum-history-checkpoint-discard-confirm": "Taqi qillqanak jichhax kunjamäki ukham imañati, sayt'at lurawix niya qillqki uka mayjt'awinakamp chika?"
+  "scrum-history-checkpoint-discard-confirm": "Taqi qillqanak jichhax kunjamäki ukham imañati, sayt'at lurawix niya qillqki uka mayjt'awinakamp chika?",
+  "scrum-history-checkpoint-counts": "__applied__ / __total__ mayjt'awinakaw qillqata, __pending__ janiw qillqatäkiti, ukat __conflicted__ yaqhaniw jilat mayjt'ayi.",
+  "scrum-history-checkpoint-rollback": "Qhiparu kutt'ayaña"
 }

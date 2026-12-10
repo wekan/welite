@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Batai buet, ulang lom atawa peuwoe peuubahan Scrum meuhenti bak saboh konflik. Sunting Scrum bak papan nyoe geuhambat sampoe geupeuleusoe.",
   "scrum-history-checkpoint-ask-admin": "Admin papan jeuet peuwoe u likôt atawa peutheun papan lagee jinoe.",
   "scrum-history-checkpoint-discard": "Peutheun papan lagee jinoe",
-  "scrum-history-checkpoint-discard-confirm": "Peutheun bandum catatan lagee jinoe, rôh peuubahan nyang ka geutuléh le operasi nyang meuhenti?"
+  "scrum-history-checkpoint-discard-confirm": "Peutheun bandum catatan lagee jinoe, rôh peuubahan nyang ka geutuléh le operasi nyang meuhenti?",
+  "scrum-history-checkpoint-counts": "__applied__ nibak __total__ peuubahan ka geutuléh, __pending__ goh, ngon __conflicted__ ka geuubah le ureueng laen lheuh nyan.",
+  "scrum-history-checkpoint-rollback": "Peuwoe u likôt"
 }

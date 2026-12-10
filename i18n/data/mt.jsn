@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Operazzjoni biex jitneħħew, jerġgħu jsiru jew jiġu rrestawrati bidliet Scrum waqfet minħabba kunflitt. Il-modifiki Scrum fuq dan il-bord huma mblukkati sakemm jiġi solvut.",
   "scrum-history-checkpoint-ask-admin": "Amministratur tal-bord jista' jreġġgħu għall-istat preċedenti jew iżomm il-bord kif inhu.",
   "scrum-history-checkpoint-discard": "Żomm il-bord kif inhu",
-  "scrum-history-checkpoint-discard-confirm": "Iżżomm kull rekord kif inhu issa, inklużi l-bidliet li l-operazzjoni mwaqqfa diġà kitbet?"
+  "scrum-history-checkpoint-discard-confirm": "Iżżomm kull rekord kif inhu issa, inklużi l-bidliet li l-operazzjoni mwaqqfa diġà kitbet?",
+  "scrum-history-checkpoint-counts": "Inkitbu __applied__ minn __total__ bidliet, __pending__ ma nkitbux, u __conflicted__ inbidlu minn xi ħadd ieħor minn dak iż-żmien.",
+  "scrum-history-checkpoint-rollback": "Erġa' lura għall-istat preċedenti"
 }

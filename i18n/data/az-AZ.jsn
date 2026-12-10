@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum dəyişikliklərinin geri alınması, təkrarlanması və ya bərpası ziddiyyətə görə dayanıb. Həll olunana qədər bu lövhədə Scrum redaktələri bloklanır.",
   "scrum-history-checkpoint-ask-admin": "Lövhə inzibatçısı geri qaytara və ya lövhəni olduğu kimi saxlaya bilər.",
   "scrum-history-checkpoint-discard": "Lövhəni olduğu kimi saxlayın",
-  "scrum-history-checkpoint-discard-confirm": "Dayanmış əməliyyatın artıq yazdığı dəyişikliklər də daxil olmaqla hər qeyd indiki kimi saxlanılsın?"
+  "scrum-history-checkpoint-discard-confirm": "Dayanmış əməliyyatın artıq yazdığı dəyişikliklər də daxil olmaqla hər qeyd indiki kimi saxlanılsın?",
+  "scrum-history-checkpoint-counts": "__total__ dəyişiklikdən __applied__ yazılıb, __pending__ yazılmayıb, __conflicted__ isə sonradan başqa şəxs tərəfindən dəyişdirilib.",
+  "scrum-history-checkpoint-rollback": "Geri qaytarın"
 }

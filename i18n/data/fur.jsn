@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Un anulament, une ripetizion o un ripristin di cambiaments Scrum si è fermât suntun conflit. Lis modifichis Scrum su cheste taule a son blocadis fin che nol ven risolt.",
   "scrum-history-checkpoint-ask-admin": "Un aministradôr de taule al pues tornâ indaûr o tignî la taule come che e je.",
   "scrum-history-checkpoint-discard": "Ten la taule come che e je",
-  "scrum-history-checkpoint-discard-confirm": "Tignî ogni regjistrazion come che e je cumò, includûts i cambiaments che la operazion fermade e à za scrit?"
+  "scrum-history-checkpoint-discard-confirm": "Tignî ogni regjistrazion come che e je cumò, includûts i cambiaments che la operazion fermade e à za scrit?",
+  "scrum-history-checkpoint-counts": "__applied__ di __total__ cambiaments a son stâts scrits, __pending__ no, e __conflicted__ a son stâts cambiâts di cualchidun altri intant.",
+  "scrum-history-checkpoint-rollback": "Torne indaûr"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Stop cealú, athdhéanamh nó athchóiriú athruithe Scrum de bharr coinbhleachta. Tá cosc ar eagarthóireacht Scrum sa chlár seo go dtí go réiteofar í.",
   "scrum-history-checkpoint-ask-admin": "Is féidir le riarthóir cláir na hathruithe a aisiompú nó an clár a choinneáil mar atá sé.",
   "scrum-history-checkpoint-discard": "Coinnigh an clár mar atá sé",
-  "scrum-history-checkpoint-discard-confirm": "Coinnigh gach taifead mar atá sé anois, lena n-áirítear na hathruithe a scríobh an oibríocht stoptha cheana féin?"
+  "scrum-history-checkpoint-discard-confirm": "Coinnigh gach taifead mar atá sé anois, lena n-áirítear na hathruithe a scríobh an oibríocht stoptha cheana féin?",
+  "scrum-history-checkpoint-counts": "Scríobhadh __applied__ as __total__ athrú, níor scríobhadh __pending__, agus d'athraigh duine eile __conflicted__ ó shin.",
+  "scrum-history-checkpoint-rollback": "Aisiompaigh na hathruithe"
 }

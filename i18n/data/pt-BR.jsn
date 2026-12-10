@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Uma operação para desfazer, refazer ou restaurar alterações Scrum parou devido a um conflito. As edições Scrum neste quadro estão bloqueadas até que o conflito seja resolvido.",
   "scrum-history-checkpoint-ask-admin": "Um administrador do quadro pode reverter as alterações ou manter o quadro como está.",
   "scrum-history-checkpoint-discard": "Manter o quadro como está",
-  "scrum-history-checkpoint-discard-confirm": "Manter cada registro no estado atual, incluindo as alterações que a operação interrompida já escreveu?"
+  "scrum-history-checkpoint-discard-confirm": "Manter cada registro no estado atual, incluindo as alterações que a operação interrompida já escreveu?",
+  "scrum-history-checkpoint-counts": "Foram escritas __applied__ de __total__ alterações, __pending__ não foram escritas e __conflicted__ foram modificadas por outra pessoa desde então.",
+  "scrum-history-checkpoint-rollback": "Reverter"
 }

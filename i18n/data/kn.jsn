@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum ಬದಲಾವಣೆಗಳನ್ನು ರದ್ದುಮಾಡುವ, ಮತ್ತೆ ಮಾಡುವ ಅಥವಾ ಮರುಸ್ಥಾಪಿಸುವ ಕಾರ್ಯವು ಸಂಘರ್ಷದಿಂದ ನಿಂತಿದೆ. ಸಂಘರ್ಷ ಬಗೆಹರಿಯುವವರೆಗೆ ಈ ಫಲಕದಲ್ಲಿ Scrum ಸಂಪಾದನೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.",
   "scrum-history-checkpoint-ask-admin": "ಫಲಕದ ನಿರ್ವಾಹಕರು ಬದಲಾವಣೆಗಳನ್ನು ಹಿಂದಿರುಗಿಸಬಹುದು ಅಥವಾ ಫಲಕವನ್ನು ಹಾಗೆಯೇ ಉಳಿಸಬಹುದು.",
   "scrum-history-checkpoint-discard": "ಫಲಕವನ್ನು ಹಾಗೆಯೇ ಉಳಿಸಿ",
-  "scrum-history-checkpoint-discard-confirm": "ನಿಂತ ಕಾರ್ಯವು ಈಗಾಗಲೇ ಬರೆದ ಬದಲಾವಣೆಗಳೂ ಸೇರಿದಂತೆ ಪ್ರತಿಯೊಂದು ದಾಖಲೆಯನ್ನು ಈಗಿರುವಂತೆಯೇ ಉಳಿಸಬೇಕೇ?"
+  "scrum-history-checkpoint-discard-confirm": "ನಿಂತ ಕಾರ್ಯವು ಈಗಾಗಲೇ ಬರೆದ ಬದಲಾವಣೆಗಳೂ ಸೇರಿದಂತೆ ಪ್ರತಿಯೊಂದು ದಾಖಲೆಯನ್ನು ಈಗಿರುವಂತೆಯೇ ಉಳಿಸಬೇಕೇ?",
+  "scrum-history-checkpoint-counts": "__total__ ಬದಲಾವಣೆಗಳಲ್ಲಿ __applied__ ಬರೆಯಲಾಗಿದೆ, __pending__ ಬರೆಯಲಾಗಿಲ್ಲ ಮತ್ತು __conflicted__ ಅನ್ನು ಆ ಬಳಿಕ ಬೇರೆಯವರು ಬದಲಾಯಿಸಿದ್ದಾರೆ.",
+  "scrum-history-checkpoint-rollback": "ಬದಲಾವಣೆಗಳನ್ನು ಹಿಂದಿರುಗಿಸಿ"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum 改動嘅復原、重做或者還原因為衝突停咗。解決之前，呢個看板上面嘅 Scrum 編輯都會被封鎖。",
   "scrum-history-checkpoint-ask-admin": "看板管理員可以回滾，或者保留看板原樣。",
   "scrum-history-checkpoint-discard": "保留看板原樣",
-  "scrum-history-checkpoint-discard-confirm": "保留所有記錄而家嘅樣，包括停咗嘅操作已經寫入嘅改動？"
+  "scrum-history-checkpoint-discard-confirm": "保留所有記錄而家嘅樣，包括停咗嘅操作已經寫入嘅改動？",
+  "scrum-history-checkpoint-counts": "__total__ 個改動入面寫入咗 __applied__ 個，__pending__ 個未寫入，__conflicted__ 個之後俾其他人改過。",
+  "scrum-history-checkpoint-rollback": "回滾"
 }

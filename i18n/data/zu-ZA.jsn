@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Ukuhlehlisa, ukwenza futhi noma ukubuyisela izinguquko ze-Scrum kumiswe ukungqubuzana. Ukuhlela kwe-Scrum kuleli bhodi kuvinjiwe kuze kube kuxazululiwe.",
   "scrum-history-checkpoint-ask-admin": "Umphathi webhodi angabuyisela emuva noma agcine ibhodi njengoba linjalo.",
   "scrum-history-checkpoint-discard": "Gcina ibhodi njengoba linjalo",
-  "scrum-history-checkpoint-discard-confirm": "Gcina wonke amarekhodi njengoba enjalo manje, kufaka izinguquko umsebenzi omile osuzibhalile?"
+  "scrum-history-checkpoint-discard-confirm": "Gcina wonke amarekhodi njengoba enjalo manje, kufaka izinguquko umsebenzi omile osuzibhalile?",
+  "scrum-history-checkpoint-counts": "Izinguquko ezingu-__applied__ kwezingu-__total__ zibhaliwe, ezingu-__pending__ azibhalwanga, kanti ezingu-__conflicted__ sezishintshwe ngomunye umuntu kusukela lapho.",
+  "scrum-history-checkpoint-rollback": "Buyisela emuva"
 }

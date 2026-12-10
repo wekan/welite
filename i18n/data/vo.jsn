@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Sädunam, dönudunam u gegetükam votükamas ela Scrum estopon sekü feit. Redakams ela Scrum su tab at peblokons jüs pasolvon.",
   "scrum-history-checkpoint-ask-admin": "Guvan taba kanon gegolükön oni u kipön tabi äsä binon.",
   "scrum-history-checkpoint-discard": "Kipön tabi äsä binon",
-  "scrum-history-checkpoint-discard-confirm": "Kipön penedi alik äsä binon anu, keninükamü votükams, kelis dunod pestopöl ya epenon?"
+  "scrum-history-checkpoint-discard-confirm": "Kipön penedi alik äsä binon anu, keninükamü votükams, kelis dunod pestopöl ya epenon?",
+  "scrum-history-checkpoint-counts": "Votükams __applied__ se __total__ pepenons, __pending__ no pepenons, e __conflicted__ pevotükons fa ek votik sis tim et.",
+  "scrum-history-checkpoint-rollback": "Gegolükön"
 }

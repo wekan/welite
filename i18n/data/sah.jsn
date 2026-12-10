@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum уларыйыыларын төннөрүүтэ, хатылааһына эбэтэр чөлүгэр түһэриитэ мөккүөргэ тохтообут. Ол быһаарыллыар диэри бу дуоскаҕа Scrum уларытыылара бобуллаллар.",
   "scrum-history-checkpoint-ask-admin": "Дуоска дьаһабыла маны төттөрү төннөрүөн эбэтэр дуосканы баарынан хаалларыан сөп.",
   "scrum-history-checkpoint-discard": "Дуосканы баарынан хааллар",
-  "scrum-history-checkpoint-discard-confirm": "Хас биирдии суругу билиҥҥитин курдук хаалларарыҥ дуо, тохтообут операция суруйбут уларыйыыларын кытта?"
+  "scrum-history-checkpoint-discard-confirm": "Хас биирдии суругу билиҥҥитин курдук хаалларарыҥ дуо, тохтообут операция суруйбут уларыйыыларын кытта?",
+  "scrum-history-checkpoint-counts": "__total__ уларыйыыттан __applied__ суруллубут, __pending__ суруллубатах, онтон __conflicted__ ол кэнниттэн атын киһи уларыппыт.",
+  "scrum-history-checkpoint-rollback": "Төттөрү төннөр"
 }

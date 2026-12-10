@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "En åtgärd för att ångra, göra om eller återställa Scrum-ändringar stannade vid en konflikt. Scrum-redigeringar på tavlan är blockerade tills konflikten är löst.",
   "scrum-history-checkpoint-ask-admin": "En tavladministratör kan återställa ändringarna eller behålla tavlan som den är.",
   "scrum-history-checkpoint-discard": "Behåll tavlan som den är",
-  "scrum-history-checkpoint-discard-confirm": "Behålla varje post som den är nu, inklusive de ändringar som den stoppade åtgärden redan har skrivit?"
+  "scrum-history-checkpoint-discard-confirm": "Behålla varje post som den är nu, inklusive de ändringar som den stoppade åtgärden redan har skrivit?",
+  "scrum-history-checkpoint-counts": "__applied__ av __total__ ändringar skrevs, __pending__ skrevs inte och __conflicted__ har ändrats av någon annan sedan dess.",
+  "scrum-history-checkpoint-rollback": "Återställ"
 }

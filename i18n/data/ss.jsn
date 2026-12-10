@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Kubuyisela emuva, kuphindza noma kubuyisela kwekushintja kwe-Scrum kwema ngenca yekungavumelani. Kuhlela kwe-Scrum kulelibhodi kuvinjelwe kuze kulungiswe.",
   "scrum-history-checkpoint-ask-admin": "Umphatsi welibhodi angakubuyisela emuva noma agcine libhodi njengobe linjalo.",
   "scrum-history-checkpoint-discard": "Gcina libhodi njengobe linjalo",
-  "scrum-history-checkpoint-discard-confirm": "Gcina onkhe emarekhodi njengobe anjalo nyalo, kufaka nekushintja lokusabhalwe ngumsebenti lowemile?"
+  "scrum-history-checkpoint-discard-confirm": "Gcina onkhe emarekhodi njengobe anjalo nyalo, kufaka nekushintja lokusabhalwe ngumsebenti lowemile?",
+  "scrum-history-checkpoint-counts": "Kushintja lokungu-__applied__ ku-__total__ kubhaliwe, lokungu-__pending__ akukabhalwa, kantsi lokungu-__conflicted__ kushintjwe ngulomunye selokhu.",
+  "scrum-history-checkpoint-rollback": "Buyisela emuva"
 }

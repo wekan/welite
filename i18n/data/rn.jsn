@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Gusubiza inyuma, gusubiramwo canke kugarura impinduka za Scrum vyahagaze kubera amatati. Guhindura Scrum kuri iki capa kurabujijwe gushika bitunganijwe.",
   "scrum-history-checkpoint-ask-admin": "Umuyobozi w'icapa ashobora kubisubiza inyuma canke kugumana icapa uko kiri.",
   "scrum-history-checkpoint-discard": "Gumana icapa uko kiri",
-  "scrum-history-checkpoint-discard-confirm": "Gumana icanditswe cose uko kimeze ubu, harimwo n'impinduka igikorwa cahagaze camaze kwandika?"
+  "scrum-history-checkpoint-discard-confirm": "Gumana icanditswe cose uko kimeze ubu, harimwo n'impinduka igikorwa cahagaze camaze kwandika?",
+  "scrum-history-checkpoint-counts": "Impinduka __applied__ muri __total__ zanditswe, __pending__ ntizanditswe, __conflicted__ zahinduwe n'uwundi muntu kuva ico gihe.",
+  "scrum-history-checkpoint-rollback": "Subiza inyuma"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "スクラムの変更の取り消し、やり直し、または復元が競合により停止しました。解決するまで、このボードのスクラム編集はできません。",
   "scrum-history-checkpoint-ask-admin": "ボード管理者はロールバックするか、ボードをそのまま残すことができます。",
   "scrum-history-checkpoint-discard": "ボードをそのまま残す",
-  "scrum-history-checkpoint-discard-confirm": "停止した処理が既に書き込んだ変更も含め、すべてのレコードを現在の状態で残しますか？"
+  "scrum-history-checkpoint-discard-confirm": "停止した処理が既に書き込んだ変更も含め、すべてのレコードを現在の状態で残しますか？",
+  "scrum-history-checkpoint-counts": "__total__ 件中 __applied__ 件を書き込み済み、__pending__ 件は未書き込み、__conflicted__ 件はその後ほかの人が変更しました。",
+  "scrum-history-checkpoint-rollback": "ロールバック"
 }

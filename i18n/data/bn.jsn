@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum পরিবর্তন পূর্বাবস্থায় ফেরানো, পুনরায় করা বা পুনরুদ্ধারের কাজ দ্বন্দ্বের কারণে থেমেছে। দ্বন্দ্বের সমাধান না হওয়া পর্যন্ত এই বোর্ডে Scrum সম্পাদনা বন্ধ থাকবে।",
   "scrum-history-checkpoint-ask-admin": "বোর্ড প্রশাসক পরিবর্তন ফিরিয়ে নিতে বা বোর্ড যেমন আছে তেমন রাখতে পারেন।",
   "scrum-history-checkpoint-discard": "বোর্ড যেমন আছে তেমন রাখুন",
-  "scrum-history-checkpoint-discard-confirm": "থেমে যাওয়া কাজটি ইতিমধ্যে যে পরিবর্তনগুলো লিখেছে সেগুলোসহ প্রতিটি রেকর্ড এখন যেমন আছে তেমন রাখবেন?"
+  "scrum-history-checkpoint-discard-confirm": "থেমে যাওয়া কাজটি ইতিমধ্যে যে পরিবর্তনগুলো লিখেছে সেগুলোসহ প্রতিটি রেকর্ড এখন যেমন আছে তেমন রাখবেন?",
+  "scrum-history-checkpoint-counts": "__total__টি পরিবর্তনের মধ্যে __applied__টি লেখা হয়েছে, __pending__টি লেখা হয়নি এবং __conflicted__টি পরে অন্য কেউ পরিবর্তন করেছেন।",
+  "scrum-history-checkpoint-rollback": "পরিবর্তন ফিরিয়ে নিন"
 }

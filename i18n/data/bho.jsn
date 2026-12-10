@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum बदलाव के पूर्ववत, फेर से करे भा वापस लावे के काम एगो टकराव पर रुक गइल। जब तक ई हल ना होई तब तक एह बोर्ड पर Scrum संपादन रोकल बा।",
   "scrum-history-checkpoint-ask-admin": "बोर्ड प्रशासक एकरा के पीछे लौटा सकेला भा बोर्ड जइसन बा ओइसहीं रख सकेला।",
   "scrum-history-checkpoint-discard": "बोर्ड जइसन बा ओइसहीं रखीं",
-  "scrum-history-checkpoint-discard-confirm": "हर रिकॉर्ड अबहीं जइसन बा ओइसहीं रखीं, रुकल काम के पहिले से लिखल बदलाव के साथे?"
+  "scrum-history-checkpoint-discard-confirm": "हर रिकॉर्ड अबहीं जइसन बा ओइसहीं रखीं, रुकल काम के पहिले से लिखल बदलाव के साथे?",
+  "scrum-history-checkpoint-counts": "__total__ में से __applied__ बदलाव लिखाइल, __pending__ ना लिखाइल, आ __conflicted__ के ओकरा बाद केहू दोसर बदल दिहलस।",
+  "scrum-history-checkpoint-rollback": "पीछे लौटाईं"
 }

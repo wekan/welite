@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "توقفت عملية تراجع أو إعادة أو استعادة لتغييرات Scrum بسبب تعارض. تُمنع تعديلات Scrum في هذه اللوحة حتى يُحل التعارض.",
   "scrum-history-checkpoint-ask-admin": "يمكن لمسؤول اللوحة إعادتها إلى الحالة السابقة أو الاحتفاظ باللوحة كما هي.",
   "scrum-history-checkpoint-discard": "الاحتفاظ باللوحة كما هي",
-  "scrum-history-checkpoint-discard-confirm": "هل تريد الاحتفاظ بكل سجل كما هو الآن، بما في ذلك التغييرات التي كتبتها العملية المتوقفة بالفعل؟"
+  "scrum-history-checkpoint-discard-confirm": "هل تريد الاحتفاظ بكل سجل كما هو الآن، بما في ذلك التغييرات التي كتبتها العملية المتوقفة بالفعل؟",
+  "scrum-history-checkpoint-counts": "كُتب __applied__ من __total__ تغييرًا، ولم يُكتب __pending__، وغيّر شخص آخر __conflicted__ منها منذ ذلك الحين.",
+  "scrum-history-checkpoint-rollback": "العودة إلى الحالة السابقة"
 }

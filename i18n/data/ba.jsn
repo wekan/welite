@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum үҙгәрештәрен кире ҡайтарыу, ҡабатлау йәки тергеҙеү ҡаршылыҡ арҡаһында туҡтаны. Был тактала Scrum мөхәррирләүҙәре ул хәл ителгәнсе бикләнгән.",
   "scrum-history-checkpoint-ask-admin": "Такта администраторы уны кире ҡайтара йәки тактаны нисек бар, шулай ҡалдыра ала.",
   "scrum-history-checkpoint-discard": "Тактаны нисек бар, шулай ҡалдырыу",
-  "scrum-history-checkpoint-discard-confirm": "Һәр яҙманы хәҙерге килеш ҡалдырырғамы, туҡтаған операция инде яҙған үҙгәрештәр менән бергә?"
+  "scrum-history-checkpoint-discard-confirm": "Һәр яҙманы хәҙерге килеш ҡалдырырғамы, туҡтаған операция инде яҙған үҙгәрештәр менән бергә?",
+  "scrum-history-checkpoint-counts": "__total__ үҙгәрештән __applied__ яҙылды, __pending__ яҙылманы, ә __conflicted__ шунан бирле икенсе кеше тарафынан үҙгәртелде.",
+  "scrum-history-checkpoint-rollback": "Кире ҡайтарыу"
 }

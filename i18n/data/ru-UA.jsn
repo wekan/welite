@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Отмена, повтор или восстановление изменений Scrum остановились из-за конфликта. Изменение данных Scrum на этой доске заблокировано до его разрешения.",
   "scrum-history-checkpoint-ask-admin": "Администратор доски может откатить изменения или сохранить текущее состояние доски.",
   "scrum-history-checkpoint-discard": "Сохранить текущее состояние доски",
-  "scrum-history-checkpoint-discard-confirm": "Оставить все записи в текущем состоянии, включая изменения, которые остановленная операция уже записала?"
+  "scrum-history-checkpoint-discard-confirm": "Оставить все записи в текущем состоянии, включая изменения, которые остановленная операция уже записала?",
+  "scrum-history-checkpoint-counts": "Записано __applied__ из __total__ изменений, __pending__ не записано, а __conflicted__ с тех пор изменены кем-то другим.",
+  "scrum-history-checkpoint-rollback": "Откатить изменения"
 }

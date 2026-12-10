@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "すくらむの へんこうの とりけし、やりなおし、または ふくげんが きょうごうにより とまりました。かいけつするまで、この ぼーどの すくらむへんしゅうは できません。",
   "scrum-history-checkpoint-ask-admin": "ぼーどかんりしゃは ろーるばっくするか、ぼーどを そのまま のこすことが できます。",
   "scrum-history-checkpoint-discard": "ぼーどを そのまま のこす",
-  "scrum-history-checkpoint-discard-confirm": "とまった しょりが すでに かきこんだ へんこうも ふくめ、すべての れこーどを いまの じょうたいで のこしますか？"
+  "scrum-history-checkpoint-discard-confirm": "とまった しょりが すでに かきこんだ へんこうも ふくめ、すべての れこーどを いまの じょうたいで のこしますか？",
+  "scrum-history-checkpoint-counts": "__total__ けんのうち __applied__ けんを かきこみずみ、__pending__ けんは みかきこみ、__conflicted__ けんは そのあと ほかの ひとが かえました。",
+  "scrum-history-checkpoint-rollback": "ろーるばっく"
 }

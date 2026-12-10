@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Cofniyńcie, powtōrzynie abo prziwrōcynie zmian Scrum zatrzimało sie na kōnflikcie. Edycyje Scrum na tyj tabuli sōm zablokowane, aż to bydzie rozwiōnzane.",
   "scrum-history-checkpoint-ask-admin": "Administrator tabule może to cofnōńć abo ôstawić tabula, jak je.",
   "scrum-history-checkpoint-discard": "Ôstŏw tabula, jak je",
-  "scrum-history-checkpoint-discard-confirm": "Ôstawić kożdy zapis, jak je terŏz, ze zmianami, kere zatrzimanŏ ôperacyjŏ już zapisała?"
+  "scrum-history-checkpoint-discard-confirm": "Ôstawić kożdy zapis, jak je terŏz, ze zmianami, kere zatrzimanŏ ôperacyjŏ już zapisała?",
+  "scrum-history-checkpoint-counts": "Zapisano __applied__ z __total__ zmian, __pending__ niy, a __conflicted__ zmiyniōł ftoś inkszy ôd tego czasu.",
+  "scrum-history-checkpoint-rollback": "Cofnij"
 }

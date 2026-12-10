@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "N desfà, refà o recuperamënt de mudaziuns Scrum s'à fermé pro n conflit. Les mudaziuns Scrum sön chësc tofl é blocades cina che al vëgn resolt.",
   "scrum-history-checkpoint-ask-admin": "N aministradú dl tofl po jí zoruch o tigní le tofl coche al é.",
   "scrum-history-checkpoint-discard": "Tigní le tofl coche al é",
-  "scrum-history-checkpoint-discard-confirm": "Tigní vigni registraziun coche ara é sëgn, ince les mudaziuns che l'operaziun fermada à bele scrit?"
+  "scrum-history-checkpoint-discard-confirm": "Tigní vigni registraziun coche ara é sëgn, ince les mudaziuns che l'operaziun fermada à bele scrit?",
+  "scrum-history-checkpoint-counts": "__applied__ de __total__ mudaziuns é gnüdes scrites, __pending__ nia, y __conflicted__ é gnüdes mudades da n'ater da spo.",
+  "scrum-history-checkpoint-rollback": "Jí zoruch"
 }

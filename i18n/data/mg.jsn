@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Nijanona noho ny fifanoherana ny fanafoanana, famerenana na famerenana amin’ny laoniny ny fanovana Scrum. Voasakana ny fanovana Scrum eto amin’ity solaitra ity mandra-pamaha izany.",
   "scrum-history-checkpoint-ask-admin": "Afaka mamerina amin’ny teo aloha na mitazona ny solaitra amin’ny endriny ankehitriny ny mpitantana solaitra.",
   "scrum-history-checkpoint-discard": "Tazomy amin’ny endriny ankehitriny ny solaitra",
-  "scrum-history-checkpoint-discard-confirm": "Tazonina amin’ny endriny ankehitriny ve ny firaketana rehetra, anisan’izany ny fanovana efa nosoratan’ilay asa nijanona?"
+  "scrum-history-checkpoint-discard-confirm": "Tazonina amin’ny endriny ankehitriny ve ny firaketana rehetra, anisan’izany ny fanovana efa nosoratan’ilay asa nijanona?",
+  "scrum-history-checkpoint-counts": "Fanovana __applied__ amin’ny __total__ no voasoratra, __pending__ no tsy voasoratra, ary __conflicted__ no novain’olon-kafa hatramin’izay.",
+  "scrum-history-checkpoint-rollback": "Avereno amin’ny teo aloha"
 }

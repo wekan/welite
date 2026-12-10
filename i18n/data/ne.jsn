@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum परिवर्तन पूर्ववत गर्ने, फेरि गर्ने वा पुनःस्थापना गर्ने कार्य द्वन्द्वका कारण रोकियो। समाधान नभएसम्म यस बोर्डमा Scrum सम्पादन रोकिएको छ।",
   "scrum-history-checkpoint-ask-admin": "बोर्ड प्रशासकले परिवर्तन फिर्ता गर्न वा बोर्ड जस्ताको तस्तै राख्न सक्छन्।",
   "scrum-history-checkpoint-discard": "बोर्ड जस्ताको तस्तै राख्नुहोस्",
-  "scrum-history-checkpoint-discard-confirm": "रोकिएको कार्यले पहिले नै लेखेका परिवर्तनसहित प्रत्येक अभिलेख अहिले जस्तो छ त्यस्तै राख्ने?"
+  "scrum-history-checkpoint-discard-confirm": "रोकिएको कार्यले पहिले नै लेखेका परिवर्तनसहित प्रत्येक अभिलेख अहिले जस्तो छ त्यस्तै राख्ने?",
+  "scrum-history-checkpoint-counts": "__total__ परिवर्तनमध्ये __applied__ लेखिए, __pending__ लेखिएनन् र __conflicted__ त्यसपछि अरू कसैले परिवर्तन गरे।",
+  "scrum-history-checkpoint-rollback": "परिवर्तन फिर्ता गर्नुहोस्"
 }

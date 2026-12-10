@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Yon operasyon pou defè, refè oswa retabli chanjman Scrum te kanpe sou yon konfli. Modifikasyon Scrum sou tablo sa a bloke jiskaske konfli a rezoud.",
   "scrum-history-checkpoint-ask-admin": "Yon administratè tablo a ka retounen dèyè oswa kenbe tablo a jan li ye a.",
   "scrum-history-checkpoint-discard": "Kenbe tablo a jan li ye a",
-  "scrum-history-checkpoint-discard-confirm": "Kenbe chak dosye jan li ye kounye a, ansanm ak chanjman operasyon ki kanpe a deja ekri yo?"
+  "scrum-history-checkpoint-discard-confirm": "Kenbe chak dosye jan li ye kounye a, ansanm ak chanjman operasyon ki kanpe a deja ekri yo?",
+  "scrum-history-checkpoint-counts": "__applied__ sou __total__ chanjman te ekri, __pending__ pa t ekri, epi yon lòt moun modifye __conflicted__ ladan yo depi lè sa a.",
+  "scrum-history-checkpoint-rollback": "Retounen dèyè"
 }

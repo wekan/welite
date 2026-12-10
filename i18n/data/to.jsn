@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Naʻe tuʻu ha fakafoki, toe fai pe toe fokotuʻu ʻo e ngaahi liliu Scrum ʻi ha fepakipaki. ʻOku taʻofi ʻa e ngaahi fakatonutonu Scrum ʻi he papa ko ʻeni kae ʻoua kuo fakaleleiʻi.",
   "scrum-history-checkpoint-ask-admin": "ʻE lava ʻe ha pule ʻo e papa ʻo fakafoki ki mui pe tauhi ʻa e papa ʻo hangē ko ia ʻoku ʻi ai.",
   "scrum-history-checkpoint-discard": "Tauhi ʻa e papa ʻo hangē ko ia ʻoku ʻi ai",
-  "scrum-history-checkpoint-discard-confirm": "Tauhi ʻa e lekooti kotoa ʻo hangē ko ia he taimi ni, fakakau ai ʻa e ngaahi liliu kuo ʻosi tohi ʻe he ngāue naʻe tuʻu?"
+  "scrum-history-checkpoint-discard-confirm": "Tauhi ʻa e lekooti kotoa ʻo hangē ko ia he taimi ni, fakakau ai ʻa e ngaahi liliu kuo ʻosi tohi ʻe he ngāue naʻe tuʻu?",
+  "scrum-history-checkpoint-counts": "Naʻe tohi ʻa e liliu ʻe __applied__ ʻo e __total__, naʻe ʻikai tohi ʻa e __pending__, pea naʻe liliu ʻe ha taha kehe ʻa e __conflicted__ talu mei ai.",
+  "scrum-history-checkpoint-rollback": "Fakafoki ki mui"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum tikraykunap paskaynin, hukmanta ruwaynin utaq kutichiyninqa huk ch'aqwaypim sayarqa. Kay pirqapi Scrum allichaykunaqa hark'asqam allichakunankama.",
   "scrum-history-checkpoint-ask-admin": "Pirqa kamachiqmi qhipaman kutichiyta utaq pirqata kasqanta hina waqaychayta atin.",
   "scrum-history-checkpoint-discard": "Pirqata kasqanta hina waqaychay",
-  "scrum-history-checkpoint-discard-confirm": "Sapa qillqasqata kunan kasqanta hina waqaychanki, sayasqa ruray ñam qillqasqan tikraykunatapas?"
+  "scrum-history-checkpoint-discard-confirm": "Sapa qillqasqata kunan kasqanta hina waqaychanki, sayasqa ruray ñam qillqasqan tikraykunatapas?",
+  "scrum-history-checkpoint-counts": "__applied__ __total__ tikraykunamanta qillqakurqa, __pending__ mana, __conflicted__ taq chaymantapacha huk runap tikrasqan.",
+  "scrum-history-checkpoint-rollback": "Qhipaman kutichiy"
 }

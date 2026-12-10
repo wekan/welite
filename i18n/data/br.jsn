@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Paouezet eo bet dizober, adober pe adsevel kemmoù Scrum abalamour d’ur c’henniñv. Stanket eo ar c’hemmoù Scrum en daolenn-mañ betek ma vo diskoulmet.",
   "scrum-history-checkpoint-ask-admin": "Ur merour taolenn a c’hall distreiñ d’ar stad a-raok pe mirout an daolenn evel m’emañ.",
   "scrum-history-checkpoint-discard": "Mirout an daolenn evel m’emañ",
-  "scrum-history-checkpoint-discard-confirm": "Mirout pep enrolladenn evel m’emañ bremañ, gant ar c’hemmoù skrivet dija gant an oberiadenn paouezet?"
+  "scrum-history-checkpoint-discard-confirm": "Mirout pep enrolladenn evel m’emañ bremañ, gant ar c’hemmoù skrivet dija gant an oberiadenn paouezet?",
+  "scrum-history-checkpoint-counts": "Skrivet eo bet __applied__ diwar __total__ kemm, __pending__ n’int ket bet skrivet, ha __conflicted__ zo bet kemmet gant unan all abaoe.",
+  "scrum-history-checkpoint-rollback": "Distreiñ d’ar stad a-raok"
 }

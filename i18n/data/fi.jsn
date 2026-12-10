@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum-muutosten kumoaminen, uudelleentekeminen tai palauttaminen pysähtyi ristiriitaan. Taulun Scrum-muokkaukset on estetty, kunnes ristiriita on ratkaistu.",
   "scrum-history-checkpoint-ask-admin": "Taulun ylläpitäjä voi palauttaa aiemman tilan tai säilyttää taulun ennallaan.",
   "scrum-history-checkpoint-discard": "Säilytä taulu ennallaan",
-  "scrum-history-checkpoint-discard-confirm": "Säilytetäänkö kaikki tietueet nykyisessä tilassaan, myös pysähtyneen toiminnon jo kirjoittamat muutokset?"
+  "scrum-history-checkpoint-discard-confirm": "Säilytetäänkö kaikki tietueet nykyisessä tilassaan, myös pysähtyneen toiminnon jo kirjoittamat muutokset?",
+  "scrum-history-checkpoint-counts": "__applied__ / __total__ muutosta kirjoitettiin, __pending__ jäi kirjoittamatta ja __conflicted__ on sittemmin jonkun muun muuttamia.",
+  "scrum-history-checkpoint-rollback": "Palauta aiempaan tilaan"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum འགྱུར་བའི་ཕྱིར་ལྡོག་གམ་བསྐྱར་བཟོ་འམ་སླར་གསོ་ཞིག་འགལ་ཟླ་ཞིག་ལ་མཚམས་བཞག ཐག་མ་ཆོད་བར་ལས་སྒྲོམ་འདིའི་ Scrum རྩོམ་སྒྲིག་བཀག་ཡོད།",
   "scrum-history-checkpoint-ask-admin": "ལས་སྒྲོམ་དོ་དམ་པས་དེ་ཕྱིར་ལོག་བྱེད་པའམ་ལས་སྒྲོམ་ཇི་བཞིན་ཉར་ཐུབ།",
   "scrum-history-checkpoint-discard": "ལས་སྒྲོམ་ཇི་བཞིན་ཉར།",
-  "scrum-history-checkpoint-discard-confirm": "མཚམས་བཞག་པའི་བྱ་སྤྱོད་ཀྱིས་བྲིས་ཟིན་པའི་འགྱུར་བ་ཚུད་པ་ཐོ་འགོད་ཚང་མ་ད་ལྟ་ཇི་བཞིན་ཉར་རམ།"
+  "scrum-history-checkpoint-discard-confirm": "མཚམས་བཞག་པའི་བྱ་སྤྱོད་ཀྱིས་བྲིས་ཟིན་པའི་འགྱུར་བ་ཚུད་པ་ཐོ་འགོད་ཚང་མ་ད་ལྟ་ཇི་བཞིན་ཉར་རམ།",
+  "scrum-history-checkpoint-counts": "__total__ ནས་འགྱུར་བ་ __applied__ བྲིས། __pending__ མ་བྲིས། __conflicted__ དེའི་རྗེས་མི་གཞན་གྱིས་བསྒྱུར།",
+  "scrum-history-checkpoint-rollback": "ཕྱིར་ལོག"
 }

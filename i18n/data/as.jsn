@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum সলনিৰ এটা আনডু, ৰিডু বা পুনৰুদ্ধাৰ এটা সংঘাতত ৰৈ গ'ল। সমাধান নোহোৱালৈকে এই ফলকত Scrum সম্পাদনা অৱৰুদ্ধ।",
   "scrum-history-checkpoint-ask-admin": "এজন ফলক প্ৰশাসকে ইয়াক ৰ'লবেক কৰিব পাৰে বা ফলকখন যিদৰে আছে তেনেদৰে ৰাখিব পাৰে।",
   "scrum-history-checkpoint-discard": "ফলকখন যিদৰে আছে তেনেদৰে ৰাখক",
-  "scrum-history-checkpoint-discard-confirm": "ৰৈ যোৱা কাৰ্যটোৱে ইতিমধ্যে লিখা সলনিসমূহকে ধৰি, প্ৰতিটো অভিলেখ এতিয়া যিদৰে আছে তেনেদৰে ৰাখিবনে?"
+  "scrum-history-checkpoint-discard-confirm": "ৰৈ যোৱা কাৰ্যটোৱে ইতিমধ্যে লিখা সলনিসমূহকে ধৰি, প্ৰতিটো অভিলেখ এতিয়া যিদৰে আছে তেনেদৰে ৰাখিবনে?",
+  "scrum-history-checkpoint-counts": "__total__ টা সলনিৰ ভিতৰত __applied__ টা লিখা হ'ল, __pending__ টা লিখা নহ'ল, আৰু __conflicted__ টা তাৰ পিছত আন কোনোবাই সলনি কৰিলে।",
+  "scrum-history-checkpoint-rollback": "ৰ'লবেক কৰক"
 }

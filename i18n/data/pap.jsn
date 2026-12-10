@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Un deshasementu, rehasi òf restourashon di kambionan di Scrum a para riba un konflikto. Edishonnan di Scrum riba e tabla aki ta bloká te ora esaki ta resolví.",
   "scrum-history-checkpoint-ask-admin": "Un administrador di tabla por revertí esaki òf warda e tabla manera e ta.",
   "scrum-history-checkpoint-discard": "Warda e tabla manera e ta",
-  "scrum-history-checkpoint-discard-confirm": "Warda kada registro manera e ta awor, inklusivo e kambionan ku e operashon pará a skirbi kaba?"
+  "scrum-history-checkpoint-discard-confirm": "Warda kada registro manera e ta awor, inklusivo e kambionan ku e operashon pará a skirbi kaba?",
+  "scrum-history-checkpoint-counts": "__applied__ di __total__ kambio a wordu skirbí, __pending__ no, i __conflicted__ a wordu kambiá pa un otro hende despues.",
+  "scrum-history-checkpoint-rollback": "Revertí"
 }

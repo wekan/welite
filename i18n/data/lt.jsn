@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum pakeitimų atšaukimas, pakartojimas arba atkūrimas sustojo dėl konflikto. Scrum redagavimas šioje lentoje užblokuotas, kol konfliktas bus išspręstas.",
   "scrum-history-checkpoint-ask-admin": "Lentos administratorius gali grąžinti pakeitimus arba palikti lentą tokią, kokia ji yra.",
   "scrum-history-checkpoint-discard": "Palikti lentą tokią, kokia ji yra",
-  "scrum-history-checkpoint-discard-confirm": "Palikti kiekvieną įrašą dabartinės būsenos, įskaitant pakeitimus, kuriuos sustabdyta operacija jau įrašė?"
+  "scrum-history-checkpoint-discard-confirm": "Palikti kiekvieną įrašą dabartinės būsenos, įskaitant pakeitimus, kuriuos sustabdyta operacija jau įrašė?",
+  "scrum-history-checkpoint-counts": "Įrašyta __applied__ iš __total__ pakeitimų, __pending__ neįrašyta, o __conflicted__ nuo to laiko pakeitė kažkas kitas.",
+  "scrum-history-checkpoint-rollback": "Grąžinti pakeitimus"
 }

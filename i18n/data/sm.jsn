@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "O se toe faaleaoga, toe fai po o se toe faafoi o suiga Scrum na taofi i se feteenaiga. Ua poloka suiga Scrum i lenei laupapa seia foia.",
   "scrum-history-checkpoint-ask-admin": "E mafai e se pule o le laupapa ona toe faafoi i tua pe teu le laupapa e pei ona i ai.",
   "scrum-history-checkpoint-discard": "Teu le laupapa e pei ona i ai",
-  "scrum-history-checkpoint-discard-confirm": "Teu faamaumauga uma e pei ona i ai nei, e aofia ai suiga ua uma ona tusia e le galuega na taofi?"
+  "scrum-history-checkpoint-discard-confirm": "Teu faamaumauga uma e pei ona i ai nei, e aofia ai suiga ua uma ona tusia e le galuega na taofi?",
+  "scrum-history-checkpoint-counts": "__applied__ o __total__ suiga na tusia, __pending__ e lei tusia, ma __conflicted__ na suia e se isi talu mai.",
+  "scrum-history-checkpoint-rollback": "Toe faafoi i tua"
 }

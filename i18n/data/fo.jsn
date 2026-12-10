@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Ein ógilding, endurgerð ella endurskapan av Scrum-broytingum steðgaði við eini ósemju. Scrum-broytingar á hesi talvuni eru stongdar, til hetta er loyst.",
   "scrum-history-checkpoint-ask-admin": "Ein talvuumsitari kann rulla tað aftur ella varðveita talvuna, sum hon er.",
   "scrum-history-checkpoint-discard": "Varðveit talvuna, sum hon er",
-  "scrum-history-checkpoint-discard-confirm": "Varðveita allar skrásetingar, sum tær eru nú, eisini broytingarnar, sum steðgaða gerðin longu skrivaði?"
+  "scrum-history-checkpoint-discard-confirm": "Varðveita allar skrásetingar, sum tær eru nú, eisini broytingarnar, sum steðgaða gerðin longu skrivaði?",
+  "scrum-history-checkpoint-counts": "__applied__ av __total__ broytingum vórðu skrivaðar, __pending__ vórðu ikki, og __conflicted__ eru broyttar av onkrum øðrum síðan.",
+  "scrum-history-checkpoint-rollback": "Rulla aftur"
 }

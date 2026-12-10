@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum өөрчлөлтийг буцаах, дахин хийх эсвэл сэргээх үйлдэл зөрчил дээр зогссон. Үүнийг шийдэх хүртэл энэ самбар дээрх Scrum засварууд хаагдсан.",
   "scrum-history-checkpoint-ask-admin": "Самбарын админ үүнийг буцаах эсвэл самбарыг байгаагаар нь үлдээж болно.",
   "scrum-history-checkpoint-discard": "Самбарыг байгаагаар нь үлдээх",
-  "scrum-history-checkpoint-discard-confirm": "Зогссон үйлдлийн аль хэдийн бичсэн өөрчлөлтүүдийг оролцуулан бүх бичлэгийг одоогийнхоор нь үлдээх үү?"
+  "scrum-history-checkpoint-discard-confirm": "Зогссон үйлдлийн аль хэдийн бичсэн өөрчлөлтүүдийг оролцуулан бүх бичлэгийг одоогийнхоор нь үлдээх үү?",
+  "scrum-history-checkpoint-counts": "__total__ өөрчлөлтөөс __applied__ бичигдсэн, __pending__ бичигдээгүй, __conflicted__-ийг үүнээс хойш өөр хүн өөрчилсөн.",
+  "scrum-history-checkpoint-rollback": "Буцаах"
 }

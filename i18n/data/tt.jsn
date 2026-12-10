@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum үзгәрешләрен кире кайтару, кабатлау яки торгызу каршылыкта тукталды. Бу тактада Scrum үзгәртүләре ул чишелгәнче тыела.",
   "scrum-history-checkpoint-ask-admin": "Такта идарәчесе аны кире кайтара яки тактаны булганча калдыра ала.",
   "scrum-history-checkpoint-discard": "Тактаны булганча калдырырга",
-  "scrum-history-checkpoint-discard-confirm": "Һәр язманы хәзерге хәлендә калдырыргамы, тукталган операция инде язган үзгәрешләр белән бергә?"
+  "scrum-history-checkpoint-discard-confirm": "Һәр язманы хәзерге хәлендә калдырыргамы, тукталган операция инде язган үзгәрешләр белән бергә?",
+  "scrum-history-checkpoint-counts": "__total__ үзгәрештән __applied__ язылды, __pending__ язылмады, һәм __conflicted__ шуннан соң башка кеше тарафыннан үзгәртелде.",
+  "scrum-history-checkpoint-rollback": "Кире кайтару"
 }

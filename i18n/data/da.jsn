@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "En handling, der fortryder, gentager eller gendanner Scrum-ændringer, stoppede ved en konflikt. Scrum-redigeringer på tavlen er blokeret, indtil konflikten er løst.",
   "scrum-history-checkpoint-ask-admin": "En tavleadministrator kan rulle ændringerne tilbage eller beholde tavlen, som den er.",
   "scrum-history-checkpoint-discard": "Behold tavlen, som den er",
-  "scrum-history-checkpoint-discard-confirm": "Behold hver post i dens nuværende tilstand, inklusive de ændringer, som den stoppede handling allerede har skrevet?"
+  "scrum-history-checkpoint-discard-confirm": "Behold hver post i dens nuværende tilstand, inklusive de ændringer, som den stoppede handling allerede har skrevet?",
+  "scrum-history-checkpoint-counts": "__applied__ af __total__ ændringer blev skrevet, __pending__ blev ikke skrevet, og __conflicted__ er siden blevet ændret af en anden.",
+  "scrum-history-checkpoint-rollback": "Rul tilbage"
 }

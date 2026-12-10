@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "In revocar, repeter u restaurar da midadas Scrum è sa fermà pervia d'in conflict. Modificaziuns Scrum sin questa tabella èn bloccadas fin ch'il conflict è schlià.",
   "scrum-history-checkpoint-ask-admin": "In administratur da la tabella po returnar u mantegnair la tabella sco ch'ella è.",
   "scrum-history-checkpoint-discard": "Mantegnair la tabella sco ch'ella è",
-  "scrum-history-checkpoint-discard-confirm": "Mantegnair mintga registraziun sco ch'ella è ussa, inclus las midadas che l'operaziun fermada ha gia scrit?"
+  "scrum-history-checkpoint-discard-confirm": "Mantegnair mintga registraziun sco ch'ella è ussa, inclus las midadas che l'operaziun fermada ha gia scrit?",
+  "scrum-history-checkpoint-counts": "__applied__ da __total__ midadas èn vegnidas scrittas, __pending__ betg, e __conflicted__ èn vegnidas midadas d'insatgi auter dapi lura.",
+  "scrum-history-checkpoint-rollback": "Returnar"
 }

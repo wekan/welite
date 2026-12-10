@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "N'annullamento, nu rifacimento o nu ripristino 'e cagnamiente Scrum s'è fermato pe nu cunflitto. 'E mudifiche Scrum dint'a sta tavula songo bluccate nfino a quanno se risolve.",
   "scrum-history-checkpoint-ask-admin": "N'amministratore d'a tavula po' turnà arreto o tené 'a tavula comme sta.",
   "scrum-history-checkpoint-discard": "Tiene 'a tavula comme sta",
-  "scrum-history-checkpoint-discard-confirm": "Tené ogne record comme sta mo, cumpreso 'e cagnamiente ca l'operazzione fermata ha già scritto?"
+  "scrum-history-checkpoint-discard-confirm": "Tené ogne record comme sta mo, cumpreso 'e cagnamiente ca l'operazzione fermata ha già scritto?",
+  "scrum-history-checkpoint-counts": "__applied__ cagnamiente 'e __total__ songo state scritte, __pending__ nun songo state scritte e __conflicted__ songo state cagnate da quaccun'ato doppo 'e allora.",
+  "scrum-history-checkpoint-rollback": "Torna arreto"
 }

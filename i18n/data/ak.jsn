@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum nsesaeɛ a wɔsan, wɔsan yɛ anaa wɔsan de si hɔ bi gyinaa wɔ ntawntawdi so. Wɔasiw Scrum nsesaeɛ wɔ bɔɔd yi so kosi sɛ wɔbɛsiesie.",
   "scrum-history-checkpoint-ask-admin": "Bɔɔd sohwɛfoɔ tumi san de akyi anaa ɔkora bɔɔd no sɛdeɛ ɛte.",
   "scrum-history-checkpoint-discard": "Kora bɔɔd no sɛdeɛ ɛte",
-  "scrum-history-checkpoint-discard-confirm": "Kora nsɛm biara sɛdeɛ ɛte seesei, a nsesaeɛ a dwumadie a ɛgyinaeɛ no akyerɛw dada ka ho?"
+  "scrum-history-checkpoint-discard-confirm": "Kora nsɛm biara sɛdeɛ ɛte seesei, a nsesaeɛ a dwumadie a ɛgyinaeɛ no akyerɛw dada ka ho?",
+  "scrum-history-checkpoint-counts": "Wɔakyerɛw nsesaeɛ __applied__ wɔ __total__ mu, __pending__ deɛ wɔankyerɛw, na __conflicted__ deɛ obi foforɔ asesa firi saa berɛ no.",
+  "scrum-history-checkpoint-rollback": "San de akyi"
 }

@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Wok bilong rausim, mekim gen o bringim bek ol senis bilong Scrum i stop long wanpela samting i pait. Yu no inap editim Scrum long dispela bot inap ol i stretim dispela samting.",
   "scrum-history-checkpoint-ask-admin": "Admin bilong bot inap bringim bek olsem bipo o holim bot olsem em i stap.",
   "scrum-history-checkpoint-discard": "Holim bot olsem em i stap",
-  "scrum-history-checkpoint-discard-confirm": "Holim olgeta rekot olsem ol i stap nau, wantaim ol senis wok i stop i raitim pinis?"
+  "scrum-history-checkpoint-discard-confirm": "Holim olgeta rekot olsem ol i stap nau, wantaim ol senis wok i stop i raitim pinis?",
+  "scrum-history-checkpoint-counts": "Ol i raitim __applied__ bilong __total__ senis, ol i no raitim __pending__, na narapela i senisim __conflicted__ bihain long dispela.",
+  "scrum-history-checkpoint-rollback": "Bringim bek olsem bipo"
 }

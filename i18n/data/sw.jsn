@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Operesheni ya kutendua, kurudia au kurejesha mabadiliko ya Scrum ilisimama kwa sababu ya mgongano. Uhariri wa Scrum kwenye bodi hii umezuiwa mpaka mgongano huo utatuliwe.",
   "scrum-history-checkpoint-ask-admin": "Msimamizi wa bodi anaweza kurudisha nyuma au kuweka bodi ilivyo.",
   "scrum-history-checkpoint-discard": "Weka bodi ilivyo",
-  "scrum-history-checkpoint-discard-confirm": "Uweke kila rekodi ilivyo sasa, pamoja na mabadiliko ambayo operesheni iliyosimama tayari iliandika?"
+  "scrum-history-checkpoint-discard-confirm": "Uweke kila rekodi ilivyo sasa, pamoja na mabadiliko ambayo operesheni iliyosimama tayari iliandika?",
+  "scrum-history-checkpoint-counts": "Mabadiliko __applied__ kati ya __total__ yaliandikwa, __pending__ hayakuandikwa, na __conflicted__ yalibadilishwa na mtu mwingine tangu wakati huo.",
+  "scrum-history-checkpoint-rollback": "Rudisha nyuma"
 }

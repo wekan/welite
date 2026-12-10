@@ -6735,12 +6735,72 @@ begin
   Result:=nil;
   TableName:=ScrumRecordTable(Db,'scrumHistoryPending','_wl_scrum_history_pending',ColumnName);
   if TableName='' then Exit;
-  Result:=Db.Query('SELECT json_extract('+ColumnName+',''$.operationId''), json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
+  Result:=Db.Query('SELECT json_extract('+ColumnName+',''$.operationId''), json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId''), json('+ColumnName+') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
     QuotedStr(BoardId)+' AND '+ScrumCheckpointFailed(ColumnName)+' LIMIT 1');
 end;
 
+function PrepareCheckpointCardRollback(Db:TWLDb; const BoardId,Raw:string;
+  out Sql:string; out Applied,Total:Integer):Boolean;
+var Checkpoint,Live:TJSONData; BeforeRows,AfterRows,Revisions:TJSONArray;
+  BeforeRow,AfterRow,BeforeDoc,AfterDoc:TJSONObject;
+  I:Integer; Revision,Current:Int64; Id,Scope,BeforeMeta,AfterMeta,LiveMeta:string;
+  Rows:TWLRows; Seen:TStringList;
+begin
+  Result:=False; Sql:=''; Applied:=0; Total:=0;
+  Checkpoint:=GetJSON(Raw);
+  Seen:=TStringList.Create;
+  try
+    Seen.CaseSensitive:=True;
+    if not (Checkpoint.FindPath('before.records') is TJSONArray) or
+      not (Checkpoint.FindPath('content.records') is TJSONArray) or
+      not (Checkpoint.FindPath('revisions') is TJSONArray) then Exit;
+    BeforeRows:=TJSONArray(Checkpoint.FindPath('before.records'));
+    AfterRows:=TJSONArray(Checkpoint.FindPath('content.records'));
+    Revisions:=TJSONArray(Checkpoint.FindPath('revisions'));
+    Total:=BeforeRows.Count;
+    if (Total=0) or (Total<>AfterRows.Count) or (Total<>Revisions.Count) then Exit;
+    for I:=0 to Total-1 do
+    begin
+      if not (BeforeRows.Items[I] is TJSONObject) or not (AfterRows.Items[I] is TJSONObject) or
+        not (Revisions.Items[I] is TJSONNumber) or not TryStrToInt64(Revisions.Items[I].AsJSON,Revision) or
+        (Revision<0) or (Revision=High(Int64)) then Exit;
+      BeforeRow:=BeforeRows.Objects[I]; AfterRow:=AfterRows.Objects[I];
+      Id:=BeforeRow.Get('id','');
+      if (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Id)>=0) or
+        (Id<>AfterRow.Get('id','')) or (BeforeRow.Get('type','')<>'card') or
+        (AfterRow.Get('type','')<>'card') or not (BeforeRow.Find('document') is TJSONObject) or
+        not (AfterRow.Find('document') is TJSONObject) then Exit;
+      Seen.Add(Id);
+      BeforeDoc:=BeforeRow.Objects['document']; AfterDoc:=AfterRow.Objects['document'];
+      if (BeforeDoc.Get('_id','')<>Id) or (AfterDoc.Get('_id','')<>Id) or
+        (BeforeDoc.Get('boardId','')<>BoardId) or (AfterDoc.Get('boardId','')<>BoardId) or
+        not (BeforeDoc.Find('scrum') is TJSONObject) or not (AfterDoc.Find('scrum') is TJSONObject) then Exit;
+      BeforeMeta:=CanonicalHistoryValue(BeforeDoc.Find('scrum'));
+      AfterMeta:=CanonicalHistoryValue(AfterDoc.Find('scrum'));
+      Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
+      Rows:=Db.Query('SELECT extra_json FROM cards WHERE '+Scope);
+      if Length(Rows)<>1 then Exit;
+      Live:=GetJSON(Rows[0][0]);
+      try
+        if not (Live is TJSONObject) then Exit;
+        Current:=TJSONObject(Live).Get('scrumRevision',Int64(0));
+        LiveMeta:=CanonicalHistoryValue(TJSONObject(Live).Find('scrum'));
+      finally Live.Free; end;
+      Scope:=Scope+' AND extra_json='+QuotedStr(Rows[0][0]);
+      Sql:=Sql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+        ') THEN 1 ELSE json(''Scrum card changed'') END; ';
+      if (Current=Revision) and (LiveMeta=BeforeMeta) then Continue;
+      if (Current<>Revision+1) or (LiveMeta<>AfterMeta) then Exit;
+      Inc(Applied);
+      Sql:=Sql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+QuotedStr(BeforeMeta)+
+        '),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+'; ';
+    end;
+    Result:=True;
+  finally Seen.Free; Checkpoint.Free; end;
+end;
+
 function ScrumCheckpointNotice(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId:string):string;
-var Pending:TWLRows;
+var Pending:TWLRows; Sql,Counts:string; Applied,Total:Integer;
 begin
   Result:='';
   if (UserId='') or not BoardCanWrite(Db,UserId,BoardId) then Exit;
@@ -6754,32 +6814,55 @@ begin
     Result:=Result+'<p class="quiet">'+
       E(Words.Text('scrum-history-checkpoint-ask-admin','A board administrator can roll it back or keep the board as it is.'))+'</p>'
   else if IsShared(Db) and (Pending[0][0]<>'') then
+  begin
+    if PrepareCheckpointCardRollback(Db,BoardId,Pending[0][3],Sql,Applied,Total) then
+    begin
+      Counts:=Words.Text('scrum-history-checkpoint-counts','');
+      Counts:=StringReplace(Counts,'__applied__',IntToStr(Applied),[rfReplaceAll]);
+      Counts:=StringReplace(Counts,'__total__',IntToStr(Total),[rfReplaceAll]);
+      Counts:=StringReplace(Counts,'__pending__',IntToStr(Total-Applied),[rfReplaceAll]);
+      Counts:=StringReplace(Counts,'__conflicted__','0',[rfReplaceAll]);
+      Result:=Result+'<p class="quiet js-history-checkpoint-counts">'+E(Counts)+'</p>'+
+        '<button type="button" class="js-history-checkpoint-rollback">'+
+        E(Words.Text('scrum-history-checkpoint-rollback','Roll back'))+'</button>';
+    end;
     Result:=Result+'<button type="button" class="js-history-checkpoint-discard">'+
       E(Words.Text('scrum-history-checkpoint-discard','Keep the board as it is'))+'</button>'+
       '<p class="warning js-history-checkpoint-error" role="alert" hidden></p>';
+  end;
   Result:=Result+'</div>';
 end;
 
-function DiscardScrumCheckpoint(Db:TWLDb; const BoardId,UserId,Key:string; out Answer:string):Integer;
-var TableName,ColumnName,Scope,Guard,AuditSql:string; Rows:TWLRows; Event:TJSONObject;
+function ResolveScrumCheckpoint(Db:TWLDb; const BoardId,UserId,Key,Action:string; out Answer:string):Integer;
+var TableName,ColumnName,Scope,Guard,AuditSql,RollbackSql,Detail,State:string; Rows:TWLRows; Event:TJSONObject; Applied,Total:Integer;
 begin
-  Answer:='{"error":"scrum-history-recovery","reason":"The checkpoint cannot be discarded in its current state."}';
+  Answer:='{"error":"scrum-history-recovery","reason":"The checkpoint cannot be resolved in its current state."}';
   Result:=409;
   if (Key='') or (Length(Key)>300) or (Pos(#0,Key)>0) or not IsShared(Db) then Exit;
   if not BoardAdminPermission(Db,UserId,BoardId,Guard) then Exit;
   TableName:=ScrumRecordTable(Db,'scrumHistoryPending','',ColumnName);
-  Answer:='{"result":{"changed":false,"state":"absent","action":"discard"}}';
+  Answer:='{"result":{"changed":false,"state":"absent","action":"'+Action+'"}}';
   if TableName='' then Exit(200);
   Scope:='json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId)+
     ' AND json_extract('+ColumnName+',''$.operationId'')='+QuotedStr(Key);
-  Rows:=Db.Query('SELECT 1 FROM '+TableName+' WHERE '+Scope);
+  Rows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE '+Scope);
   if Length(Rows)=0 then Exit(200);
   Answer:='{"error":"scrum-history-recovery","reason":"The checkpoint changed or another recovery is active."}';
   Scope:=Scope+' AND '+ScrumCheckpointFailed(ColumnName)+
     ' AND coalesce(json_type('+ColumnName+',''$.resolving''),''null'')=''null''';
+  Scope:=Scope+' AND json('+ColumnName+')='+QuotedStr(Rows[0][0]);
+  RollbackSql:=''; State:='discarded';
+  Detail:='Discarded stopped Scrum History checkpoint '+Key+' and left the records as they were.';
+  if Action='rollback' then
+  begin
+    if not PrepareCheckpointCardRollback(Db,BoardId,Rows[0][0],RollbackSql,Applied,Total) then Exit;
+    State:='rolled-back';
+    Detail:='Resolved stopped Scrum History checkpoint '+Key+' and rolled back '+
+      IntToStr(Applied)+' of '+IntToStr(Total)+' records.';
+  end;
   if not EnsureSharedCollection(Db,'recoveryEvents') then Exit;
   Event:=TJSONObject.Create(['_id',NewId,'type','scrum-history-checkpoint-resolved','severity','warning',
-    'source','scrum-history','detail','Discarded stopped Scrum History checkpoint '+Key+' and left the records as they were.',
+    'source','scrum-history','detail',Detail,
     'userId',UserId,'createdAt',DateTimeToUnix(Now,False)*1000,'done',True,'deletedData',False]);
   try
     Event.Add('boardIds',TJSONArray.Create([BoardId]));
@@ -6788,12 +6871,12 @@ begin
   if AuditSql='' then Exit;
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
     ' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+') THEN 1 ELSE json(''Checkpoint changed'') END; '+
-    'DELETE FROM '+TableName+' WHERE '+Scope+'; '+AuditSql+'COMMIT;') then
+    RollbackSql+'DELETE FROM '+TableName+' WHERE '+Scope+'; '+AuditSql+'COMMIT;') then
   begin
     Db.Exec('ROLLBACK;');
     Exit;
   end;
-  Answer:='{"result":{"changed":true,"state":"discarded","action":"discard"}}';
+  Answer:='{"result":{"changed":true,"state":"'+State+'","action":"'+Action+'"}}';
   Result:=200;
 end;
 
@@ -12757,9 +12840,9 @@ begin
         if (Args.Count<>3) or not (Args.Items[1] is TJSONString) or
           not (Args.Items[2] is TJSONString) then
         begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
-        if Args.Items[2].AsString<>'discard' then
+        if (Args.Items[2].AsString<>'discard') and (Args.Items[2].AsString<>'rollback') then
         begin SendJsonAnswer(Response,409,'{"error":"scrum-history-recovery"}'); Exit; end;
-        Code:=DiscardScrumCheckpoint(T.Db,CheckpointBoard,S.UserId,Args.Items[1].AsString,Error);
+        Code:=ResolveScrumCheckpoint(T.Db,CheckpointBoard,S.UserId,Args.Items[1].AsString,Args.Items[2].AsString,Error);
         if Code=200 then AnnounceToAll;
         SendJsonAnswer(Response,Code,Error);
         Exit;

@@ -2428,5 +2428,7 @@
   "scrum-history-checkpoint-stuck": "Scrum మార్పుల రద్దు, పునరావృతం లేదా పునరుద్ధరణ వైరుధ్యం వల్ల ఆగిపోయింది. అది పరిష్కరించబడే వరకు ఈ బోర్డులో Scrum సవరణలు నిరోధించబడ్డాయి.",
   "scrum-history-checkpoint-ask-admin": "బోర్డు నిర్వాహకుడు దాన్ని వెనక్కి తీసుకోవచ్చు లేదా బోర్డును అలాగే ఉంచవచ్చు.",
   "scrum-history-checkpoint-discard": "బోర్డును అలాగే ఉంచు",
-  "scrum-history-checkpoint-discard-confirm": "ఆగిపోయిన కార్యకలాపం ఇప్పటికే వ్రాసిన మార్పులతో సహా, ప్రతి రికార్డును ఇప్పుడు ఉన్నట్లే ఉంచాలా?"
+  "scrum-history-checkpoint-discard-confirm": "ఆగిపోయిన కార్యకలాపం ఇప్పటికే వ్రాసిన మార్పులతో సహా, ప్రతి రికార్డును ఇప్పుడు ఉన్నట్లే ఉంచాలా?",
+  "scrum-history-checkpoint-counts": "__total__ మార్పులలో __applied__ వ్రాయబడ్డాయి, __pending__ వ్రాయబడలేదు, మరియు __conflicted__ అప్పటి నుండి మరొకరు మార్చారు.",
+  "scrum-history-checkpoint-rollback": "వెనక్కి తీసుకో"
 }

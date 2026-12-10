@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "撤销、重做或者恢复 Scrum 改动个辰光碰着冲突，停脱仔。冲突解决前，搿块看板个 Scrum 编辑侪被阻止。",
   "scrum-history-checkpoint-ask-admin": "看板管理员好回滚，或者拿看板保持原样。",
   "scrum-history-checkpoint-discard": "拿看板保持原样",
-  "scrum-history-checkpoint-discard-confirm": "要拿每条记录保持现在个样子，包括停牢个操作已经写进去个改动伐？"
+  "scrum-history-checkpoint-discard-confirm": "要拿每条记录保持现在个样子，包括停牢个操作已经写进去个改动伐？",
+  "scrum-history-checkpoint-counts": "__total__ 项改动里向，__applied__ 项写入好仔，__pending__ 项还朆写入，__conflicted__ 项后来畀别个人改过仔。",
+  "scrum-history-checkpoint-rollback": "回滚"
 }

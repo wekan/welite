@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "En Réckgängegmaachen, Widderhuelen oder Restauréiere vu Scrum-Ännerunge blouf bei engem Konflikt stoen. Scrum-Ännerungen op dëser Tafel si blockéiert, bis et geléist ass.",
   "scrum-history-checkpoint-ask-admin": "En Tafel-Administrateur kann et zrécksetzen oder d'Tafel esou behalen, wéi se ass.",
   "scrum-history-checkpoint-discard": "D'Tafel esou behalen, wéi se ass",
-  "scrum-history-checkpoint-discard-confirm": "All Opzeechnung esou behalen, wéi se elo ass, inklusiv der Ännerungen, déi déi gestoppt Operatioun scho geschriwwen huet?"
+  "scrum-history-checkpoint-discard-confirm": "All Opzeechnung esou behalen, wéi se elo ass, inklusiv der Ännerungen, déi déi gestoppt Operatioun scho geschriwwen huet?",
+  "scrum-history-checkpoint-counts": "__applied__ vu __total__ Ännerunge goufe geschriwwen, __pending__ net, an __conflicted__ goufen zënterhier vun engem aneren geännert.",
+  "scrum-history-checkpoint-rollback": "Zrécksetzen"
 }

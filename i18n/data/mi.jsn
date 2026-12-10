@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Kua mutu te wetewete, te mahi anō, te whakaora rānei i ngā panonitanga Scrum nā tētahi taupatupatu. Kua aukatia ngā whakatikatika Scrum ki tēnei papa kia whakatauria rā anō te taupatupatu.",
   "scrum-history-checkpoint-ask-admin": "Ka taea e tētahi kaiwhakahaere papa te whakahoki ki te āhua o mua, te pupuri rānei i te papa pēnei tonu.",
   "scrum-history-checkpoint-discard": "Puritia te papa pēnei tonu",
-  "scrum-history-checkpoint-discard-confirm": "Puritia ngā pūkete katoa ki ō rātou āhua o nāianei, tae atu ki ngā panonitanga kua tuhia kētia e te mahi kua mutu?"
+  "scrum-history-checkpoint-discard-confirm": "Puritia ngā pūkete katoa ki ō rātou āhua o nāianei, tae atu ki ngā panonitanga kua tuhia kētia e te mahi kua mutu?",
+  "scrum-history-checkpoint-counts": "Kua tuhia __applied__ o ngā panonitanga __total__, kāore __pending__ i tuhia, ā, kua panonitia __conflicted__ e tētahi atu mai i taua wā.",
+  "scrum-history-checkpoint-rollback": "Whakahokia ki te āhua o mua"
 }

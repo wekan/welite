@@ -2441,5 +2441,7 @@
   "scrum-history-checkpoint-stuck": "Scrum yɛlɛmaw segin kɔ, u kɛ tugun walima u lasegin, o jɔra sɔsɔli dɔ kan. Scrum yɛlɛmaliw bilalen don nin walan kan fo a ka ɲɛnabɔ.",
   "scrum-history-checkpoint-ask-admin": "Walan ɲɛmɔgɔ bɛ se k'a segin kɔ walima ka walan to a cogo la.",
   "scrum-history-checkpoint-discard": "Walan to a cogo la",
-  "scrum-history-checkpoint-discard-confirm": "Sɛbɛn bɛɛ to a cogo la sisan, ka fara yɛlɛmaw kan baara jɔlen ye minnu sɛbɛn kaban wa?"
+  "scrum-history-checkpoint-discard-confirm": "Sɛbɛn bɛɛ to a cogo la sisan, ka fara yɛlɛmaw kan baara jɔlen ye minnu sɛbɛn kaban wa?",
+  "scrum-history-checkpoint-counts": "Yɛlɛma __applied__ sɛbɛnna __total__ la, __pending__ ma sɛbɛn, ani __conflicted__ yɛlɛmana mɔgɔ wɛrɛ fɛ kabini.",
+  "scrum-history-checkpoint-rollback": "A segin kɔ"
 }
