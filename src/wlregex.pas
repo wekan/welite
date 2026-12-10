@@ -1209,7 +1209,7 @@ var
       Name:=Copy(Pattern,First,At-First);
       for Index:=0 to High(CaptureNames) do
         if CaptureNames[Index]=Name then Exit(False);
-      SetLength(CaptureNames,Length(CaptureNames)+1);
+      SetLength(CaptureNames,Length(Captures)+1);
       CaptureNames[High(CaptureNames)]:=Name;
       Inc(At);
       Inc(SpecialCount);
@@ -1496,7 +1496,46 @@ var
     end;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
-    var J,Number,Digits,TwoDigits,First,AfterLast,Position,OptionIndex:SizeInt;
+    var J,Number,Digits,TwoDigits,Closing:SizeInt; Name:string;
+
+      function CaptureText(Number:SizeInt):string;
+      var First,AfterLast,Position,OptionIndex:SizeInt;
+      begin
+      Capture:=Captures[Number-1];
+      First:=1;
+      AfterLast:=1;
+      while not Capture.Skipped do
+      begin
+        OptionIndex:=Capture.FirstAtom-1;
+        while OptionIndex>=0 do
+        begin
+          if (Atoms[OptionIndex].OptionalWidth>0) and
+             (OptionIndex+1+Atoms[OptionIndex].OptionalWidth>=Capture.AfterLastAtom) and
+             (Number-1>=Atoms[OptionIndex].FirstCapture) and
+             (Number-1<Atoms[OptionIndex].AfterLastCapture) and
+             (TakenOptions[OptionIndex]=0) then Break;
+          Dec(OptionIndex);
+        end;
+        Position:=Capture.RepeatedAt;
+        if (OptionIndex<0) and ((Position<0) or (LastIterations[Position]>0)) then
+        begin
+          if Position<0 then
+          begin
+            First:=Boundaries[Capture.FirstAtom];
+            AfterLast:=Boundaries[Capture.AfterLastAtom];
+          end
+          else
+          begin
+            First:=Offsets[LastIterations[Position]+Capture.FirstAtom-Position];
+            AfterLast:=Offsets[LastIterations[Position]+Capture.AfterLastAtom-Position];
+          end;
+          Break;
+        end;
+        if Capture.Earlier<0 then Break;
+        Capture:=EarlierCaptures[Capture.Earlier];
+      end;
+      Result:=Copy(Value,First,AfterLast-First);
+      end;
     begin
       Result:=''; J:=1;
       while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
@@ -1507,6 +1546,24 @@ var
             '&': begin Result:=Result+Copy(Value,StartAt,EndAt-StartAt); Inc(J,2); Continue; end;
             #96: begin Result:=Result+Copy(Value,1,StartAt-1); Inc(J,2); Continue; end;
             #39: begin Result:=Result+Copy(Value,EndAt,MaxInt); Inc(J,2); Continue; end;
+            '<':
+              if Length(CaptureNames)>0 then
+              begin
+                Closing:=PosEx('>',Replacement,J+2);
+                if Closing>0 then
+                begin
+                  Name:=Copy(Replacement,J+2,Closing-J-2);
+                  if Name<>'' then
+                    for Number:=0 to High(CaptureNames) do
+                      if CaptureNames[Number]=Name then
+                      begin
+                        Result:=Result+CaptureText(Number+1);
+                        Break;
+                      end;
+                  J:=Closing+1;
+                  Continue;
+                end;
+              end;
             '0'..'9':
               begin
                 Number:=Ord(Replacement[J+1])-Ord('0');
@@ -1522,40 +1579,7 @@ var
                 end;
                 if (Number>0) and (Number<=Length(Captures)) then
                 begin
-                  Capture:=Captures[Number-1];
-                  First:=1;
-                  AfterLast:=1;
-                  while not Capture.Skipped do
-                  begin
-                    OptionIndex:=Capture.FirstAtom-1;
-                    while OptionIndex>=0 do
-                    begin
-                      if (Atoms[OptionIndex].OptionalWidth>0) and
-                         (OptionIndex+1+Atoms[OptionIndex].OptionalWidth>=Capture.AfterLastAtom) and
-                         (Number-1>=Atoms[OptionIndex].FirstCapture) and
-                         (Number-1<Atoms[OptionIndex].AfterLastCapture) and
-                         (TakenOptions[OptionIndex]=0) then Break;
-                      Dec(OptionIndex);
-                    end;
-                    Position:=Capture.RepeatedAt;
-                    if (OptionIndex<0) and ((Position<0) or (LastIterations[Position]>0)) then
-                    begin
-                      if Position<0 then
-                      begin
-                        First:=Boundaries[Capture.FirstAtom];
-                        AfterLast:=Boundaries[Capture.AfterLastAtom];
-                      end
-                      else
-                      begin
-                        First:=Offsets[LastIterations[Position]+Capture.FirstAtom-Position];
-                        AfterLast:=Offsets[LastIterations[Position]+Capture.AfterLastAtom-Position];
-                      end;
-                      Break;
-                    end;
-                    if Capture.Earlier<0 then Break;
-                    Capture:=EarlierCaptures[Capture.Earlier];
-                  end;
-                  Result:=Result+Copy(Value,First,AfterLast-First);
+                  Result:=Result+CaptureText(Number);
                   Inc(J,Digits+1);
                   Continue;
                 end;

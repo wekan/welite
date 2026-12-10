@@ -308,6 +308,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Numbered captures can enclose mixed sequences or individual repeats.
   Named capture declarations also preserve their original group numbers
   for numbered replacement tokens in portable patterns.
+  Portable named replacement tokens use the same capture history as numbered
+  tokens and substitute empty text for skipped or unknown names.
   The portable suite verifies adjacent, nested and empty captures and
   greedy and lazy boundaries. Shared Chromium coverage verifies capture
   substitution in both card views.

@@ -547,5 +547,10 @@ begin
   ExpectReplacement('a12','(?''word''a)(\d+)','','<$2:$1>','<12:a>');
   ExpectFallback('ab','(?<same>a)(?<same>b)','','X');
   ExpectFallback('a','(?<1bad>a)','','X');
+  ExpectReplacement('a12','(a)(?<number>\d+)','','<$<number>:$1:$<unknown>>','<12:a:>');
+  ExpectReplacement('a12 34','(?<word>a+)?(?<number>\d+)','g','[$<word>:$<number>]','[a:12] [:34]');
+  ExpectReplacement('a1234','((?<letter>a+)?\d{2}){2}','','<$<letter>:$1>','<a:34>');
+  ExpectReplacement('a','(a)','','$<word>','$<word>');
+  ExpectReplacement('a','(?<word>a)','','$<word','$<word');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
