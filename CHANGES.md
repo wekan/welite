@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Rules JSON and CSV downloads alias user selectors and rewrite mentions
+  while retaining rule titles and action types. Anonymized exports omit
+  structured extension fields and clear recipient fields. The linked
+  FerretDB HTTP suite verifies both downloads.
+
 - Card, checklist, list, swimlane, and Scrum planning export controls remain
   available under anonymization. The WebKit fixture downloads a scoped
   swimlane JSON and checks that it contains one swimlane and an aliased user.

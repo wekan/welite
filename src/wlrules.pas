@@ -42,7 +42,7 @@ function RulesMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSON
 // ids=...): the board's rules as WeKan exports them, or the board as a Wrike
 // workflow. False when the user is not the board's admin.
 function ExportWrikeWorkflow(Db:TWLDb; const BoardId:string):string;
-function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out Body, ContentType, FileName: string): Boolean;
+function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out Body, ContentType, FileName: string; Anonymize:Boolean=False): Boolean;
 
 // WeKan's boardButtons and cardButtons: the board's enabled button rules of
 // ButtonType ('board' or 'card') as the board header's links or the opened
@@ -116,7 +116,7 @@ const
 
 implementation
 
-uses wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
+uses wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
 
 threadvar
   ArmedRequest: TRequest;
@@ -1979,9 +1979,39 @@ begin
   end;
 end;
 
-function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out Body, ContentType, FileName: string): Boolean;
+function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out Body, ContentType, FileName: string; Anonymize:Boolean=False): Boolean;
 var Parts, Entries, Extra: TJSONArray; Picked: TStringList; i, k: Integer; Rule, Trig, Act, E, Out_, TF, AF: TJSONObject;
-  ActIds: TStringArray; More: TJSONObject;
+  ActIds: TStringArray; More, People, Aliases: TJSONObject; Users:TWLRows;
+  AliasText:string;
+
+  function ExportPart(Doc:TJSONObject):TJSONObject;
+  var I:Integer; Key,Value:string;
+  begin
+    Result:=PortableDoc(Doc);
+    if not Anonymize then Exit;
+    for I:=Result.Count-1 downto 0 do
+    begin
+      Key:=Result.Names[I];
+      if Result.Items[I].JSONType<>jtString then
+      begin
+        if Result.Items[I].JSONType in [jtArray,jtObject] then Result.Delete(I);
+        Continue;
+      end;
+      Value:=Result.Items[I].AsString;
+      case LowerCase(Key) of
+        'userid','memberid','assigneeid','ownerid','createdby':
+          if (Value<>'') and (Value<>'*') then Value:=People.Get(Value,'unknown-user');
+        'username','membername','assigneename':
+          if (Value<>'') and (Value<>'*') and (Value<>'_actinguser_') then
+            Value:=Aliases.Get(Value,'unknown-user');
+        'email','emails','recipient','recipients','requestedby','assignedby':
+          Value:='';
+      else
+        Value:=RewriteMentions(Value,Aliases);
+      end;
+      Result.Items[I].AsString:=Value;
+    end;
+  end;
 begin
   Result := False; Body := ''; ContentType := ''; FileName := '';
   if (BoardId = '') or (Pos(#0, BoardId) > 0) or not IsShared(Db) or not BoardCanAdmin(Db, UserId, BoardId) then Exit;
@@ -1994,7 +2024,21 @@ begin
     Exit;
   end;
   Parts := BoardRuleParts(Db, BoardId);
+  People:=nil;
+  Aliases:=nil;
   try
+    if Anonymize then
+    begin
+      People:=TJSONObject.Create;
+      Aliases:=TJSONObject.Create;
+      Users:=Db.Query('SELECT id,COALESCE(username,'''') FROM users ORDER BY id COLLATE BINARY;');
+      for i:=0 to High(Users) do
+      begin
+        AliasText:='user'+IntToStr(i+1);
+        People.Add(Users[i][0],AliasText);
+        if (Users[i][1]<>'') and (Aliases.Find(Users[i][1])=nil) then Aliases.Add(Users[i][1],AliasText);
+      end;
+    end;
     Picked := TStringList.Create;
     Entries := TJSONArray.Create;
     try
@@ -2006,8 +2050,9 @@ begin
         Trig := TJSONArray(Parts.Items[i]).Objects[1];
         Act := TJSONArray(Parts.Items[i]).Objects[2];
         E := TJSONObject.Create(['title', Str(Rule, 'title')]);
-        E.Add('trigger', PortableDoc(Trig));
-        E.Add('action', PortableDoc(Act));
+        if Anonymize then E.Strings['title']:=RewriteMentions(E.Strings['title'],Aliases);
+        E.Add('trigger', ExportPart(Trig));
+        E.Add('action', ExportPart(Act));
         ActIds := RuleActionIds(Rule);
         if Length(ActIds) > 1 then
         begin
@@ -2017,7 +2062,7 @@ begin
             More := FindDoc(Db, 'actions', ActIds[k]);
             if More <> nil then
             begin
-              Extra.Add(PortableDoc(More));
+              Extra.Add(ExportPart(More));
               More.Free;
             end;
           end;
@@ -2061,7 +2106,7 @@ begin
       Picked.Free;
     end;
   finally
-    Parts.Free;
+    Aliases.Free; People.Free; Parts.Free;
   end;
 end;
 

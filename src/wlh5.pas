@@ -17072,12 +17072,10 @@ begin
     begin
       if not NativeExportPolicy(T.Db,Response,AnonymizeRules) then Exit;
       if RulesExport(T.Db, S.UserId, Request.QueryFields.Values['id'], Request.QueryFields.Values['format'],
-        Request.QueryFields.Values['ids'], Content, Section, Title) then
+        Request.QueryFields.Values['ids'], Content, Section, Title, AnonymizeRules) then
       begin
-        if AnonymizeRules then
+        if AnonymizeRules and (Request.QueryFields.Values['format']='wrike') then
         begin
-          if Request.QueryFields.Values['format']<>'wrike' then
-          begin Send(403,'Board export restricted by instance settings'); Exit; end;
           RulesPayload:=ReadRestBoardExport(T,S.UserId,Request.QueryFields.Values['id'],False);
           if RulesPayload=nil then begin Send(403,'Board export forbidden'); Exit; end;
           try
@@ -17092,9 +17090,14 @@ begin
         Response.ContentType := Section;
         Response.SetCustomHeader('Content-Disposition', 'attachment; filename="' + Title + '"');
         Response.SetCustomHeader('Cache-Control', 'no-store');
-        Response.Content := Content;
-        Response.ContentLength := Length(Content);
-        SendResponse(Response);
+        Response.ContentStream := TStringStream.Create(Content);
+        try
+          Response.ContentLength := Response.ContentStream.Size;
+          SendResponse(Response);
+        finally
+          Response.ContentStream.Free;
+          Response.ContentStream := nil;
+        end;
       end
       else
         Send(404, Page(Request, Language, Words, S, Words.Text('board-not-found', 'Board not found'), '', NotFoundContent(Words)));

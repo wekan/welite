@@ -1446,11 +1446,28 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     status,headers,body=request('GET',rules_path+'&format=wrike',cookie=rules_cookie)
                     assert status==200 and 'wrike-workflow.json' in headers['Content-Disposition'],(status,body[:300])
                     assert json.loads(body)['data'][0]['name']=='Rules workflow @user1'
-                    assert request('GET',rules_path+'&format=json',cookie=rules_cookie)[0]==403
-                    assert request('GET',rules_path+'&format=csv',cookie=rules_cookie)[0]==403
+                    client.command({'insert':'triggers','documents':[dict(_id='anon-rule-trigger',boardId='b',
+                        activityType='createCard',userId='u')]})
+                    client.command({'insert':'actions','documents':[dict(_id='anon-rule-action',boardId='b',
+                        actionType='addAssignee',username='user')]})
+                    client.command({'insert':'rules','documents':[dict(_id='anon-rule',boardId='b',title='Rule for @user',
+                        triggerId='anon-rule-trigger',actionId='anon-rule-action')]})
+                    status,_,body=request('GET',rules_path+'&format=json',cookie=rules_cookie)
+                    assert status==200,(status,body[:300])
+                    rules=json.loads(body)['rules']
+                    matching=[rule for rule in rules if re.fullmatch(r'Rule for @user[0-9]+',rule['title'])]
+                    assert len(matching)==1,rules
+                    rule=matching[0]
+                    alias=rule['title'].split('@')[1]
+                    assert rule['trigger']['userId']==alias and rule['action']['username']==alias,rule
+                    status,_,body=request('GET',rules_path+'&format=csv',cookie=rules_cookie)
+                    assert status==200 and rule['title'].encode() in body and b'addAssignee' in body,(status,body)
+
                     client.command({'update':'settings','updates':[dict(q={'_id':'rules-export-policy'},u={'$set':{'disableAllExport':True}})]})
                     assert request('GET',rules_path+'&format=wrike',cookie=rules_cookie)[0]==403
                 finally:
+                    for collection,fixture in [('rules','anon-rule'),('triggers','anon-rule-trigger'),('actions','anon-rule-action')]:
+                        client.command({'delete':collection,'deletes':[dict(q={'_id':fixture},limit=1)]})
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'rules-export-policy'},limit=1)]})
                     client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':original_board['title']}})]})
                 download='/board/export?id=b&sessionId='+web_session
