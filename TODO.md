@@ -221,8 +221,9 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Bring the remaining test cases into both manifests as their coverage is verified. The full
   Excel import, PDF export, rule trigger variable, and subtask landing-list
-  specs are recorded in CHANGES.md. The upstream Board View reorder case
-  still needs WeLite’s Table view. Ordering the available views is done.
+  specs are recorded in CHANGES.md, along with the full settings reorder
+  spec. Table view still needs the upstream sorting, search, pagination,
+  and layout controls.
   Verify the upstream linked String Template assertions against Meteor’s
   client collections. The shared HTML response checks are in CHANGES.md.
   Deterministic restore rows and recovery from a finalized undo with a

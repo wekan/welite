@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Board View includes a Table that lists active cards with their list,
+  swimlane, start date, and due date and applies existing board filters.
+  Both projects register the full settings reorder spec. Both cases and
+  the focused Table navigation check passed in macOS WebKit.
+
 - Board administrators can reorder available views by drag or keyboard.
   The order persists and controls the Board View navigation menu. WebKit
   verifies both gestures, persistence, menu order, and optional handles.

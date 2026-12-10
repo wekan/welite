@@ -3375,7 +3375,7 @@ begin
   Result := Result + '</ul></div></template>';
 end;
 
-const BoardViewKeys:array[0..8] of string=('board-view-swimlanes','board-view-cal','board-view-calendar-mode',
+const BoardViewKeys:array[0..9] of string=('board-view-swimlanes','board-view-table','board-view-cal','board-view-calendar-mode',
   'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
   'board-view-velocity','board-view-multiboard-cal');
 
@@ -7253,6 +7253,28 @@ begin
   Result:=200;
 end;
 
+function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:string):string;
+var Rows:TWLRows; Row:TWLRow; LabelKey:string; I:Integer;
+begin
+  Rows:=Db.Query('SELECT c.id,c.title,l.title,sw.title,COALESCE(c.startAt,''''),COALESCE(c.dueAt,'''') '+
+    'FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
+    'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
+    ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND sw.archived=0'+
+    Filter+' ORDER BY sw.sort,l.sort,c.sort,c.id;');
+  Result:='<section class="table-view"><h2>'+E(Words.Text('board-view-table','Table'))+
+    '</h2><table class="my-cards-board-table table-view-table"><thead><tr>';
+  for LabelKey in ['title','list','swimlane','card-start','card-due'] do
+    Result:=Result+'<th scope="col">'+E(Words.Text(LabelKey,LabelKey))+'</th>';
+  Result:=Result+'</tr></thead><tbody>';
+  for Row in Rows do
+  begin
+    Result:=Result+'<tr><td><a href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0])+'?view=table')+'">'+E(Row[1])+'</a></td>';
+    for I:=2 to High(Row) do Result:=Result+'<td>'+E(Row[I])+'</td>';
+    Result:=Result+'</tr>';
+  end;
+  Result:=Result+'</tbody></table></section>';
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 type TListFieldSummary = record
@@ -7264,7 +7286,7 @@ end;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
-  SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
+  SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
   DesktopDragHandles: Boolean;
@@ -7494,10 +7516,12 @@ begin
   if Query <> nil then SelectedView := Query.Values['view'];
   if SelectedView = '' then
     case ProfileField(Db, S.UserId, 'boardView') of
+      'board-view-table': SelectedView := 'table';
       'board-view-cal': SelectedView := 'calendar';
       'board-view-calendar-mode': SelectedView := 'calendar-mode';
       'board-view-multiboard-cal': SelectedView := 'multiboard-calendar';
     end;
+  TableView := SelectedView = 'table';
   CalendarMode := SelectedView = 'calendar-mode';
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');
   CalendarView := SelectedView = 'calendar';
@@ -7514,7 +7538,8 @@ begin
   begin SelectedRelease:=Query.Values['release']; SelectedEvent:=Query.Values['event']; end;
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
-  if CalendarView or MultiCalendar then
+  if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond)
+  else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
   else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly)
@@ -7531,7 +7556,7 @@ begin
     BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
   ShowNumericTotals := False;
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   begin
     SummaryFieldScope := ' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId=' +
       QuotedStr(BoardId) + ' AND f.showSumAtTopOfList=1';
@@ -7546,9 +7571,9 @@ begin
   FirstLane := True;
   Lanes := Db.Query('SELECT id,title,color,COALESCE(type,'''') FROM swimlanes WHERE boardId=' + QuotedStr(BoardId) +
     ' AND archived=0 ORDER BY sort,id;');
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
     not SharedSettingOn(Db, 'disableAllExport');
   WidthLocked := BoardSettingFlag(Db, BoardId, 'listWidthResizeLocked', False);
@@ -7576,7 +7601,7 @@ begin
     if (Length(R) = 1) and (StrToFloatDef(R[0][0], -1) >= 200) and (StrToFloatDef(R[0][0], -1) <= 1000) then
       SharedWidth := Round(StrToFloatDef(R[0][0], 220));
   end;
-  if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   for i := 0 to High(Lanes) do
   begin
     // swimlaneHeader.jade: the caret folds the swimlane, for this user
@@ -8094,7 +8119,9 @@ begin
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' + OrderedViewLinks([
       '<li>'+
       '<a class="js-board-view-entry js-open-swimlanes-view" href="' + ViewLink('swimlanes') + '"><i class="fa fa-th-large"></i> ' +
-      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li>', '<li>'+
+      E(Words.Text('swimlanes', 'Swimlanes')) + IfThen(TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning, '', ' <i class="fa fa-check"></i>') + '</a></li>', '<li>'+
+      '<a class="js-board-view-entry js-open-table-view" href="'+ViewLink('table')+'"><i class="fa fa-table"></i> '+
+      E(Words.Text('board-view-table','Table'))+IfThen(TableView,' <i class="fa fa-check"></i>','')+'</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-cal-view" href="' + ViewLink('calendar') + '"><i class="fa fa-calendar"></i> ' +
       E(Words.Text('board-view-cal', 'Calendar')) + IfThen(CalendarView, ' <i class="fa fa-check"></i>', '') + '</a></li>', '<li>'+
       '<a class="js-board-view-entry js-open-calendar-mode-view" href="' + ViewLink('calendar-mode') +
