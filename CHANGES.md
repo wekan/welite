@@ -232,6 +232,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   atoms and their negations, including inside bracket classes.
   Portable sequences support Unicode general-category atoms such as `\p{L}`
   and `\P{Nd}`, including supplementary characters and repeated captures.
+  Bracket classes combine general categories with literal members and support
+  category and class negation.
   Portable bracket expressions also support ASCII POSIX classes and their
   negations, including case-insensitive lower and upper classes.
   Shared Chromium coverage verifies POSIX class captures in both card views.

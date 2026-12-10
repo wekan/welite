@@ -168,8 +168,43 @@ var
     Result:=False;
   end;
 
+  function ScalarCategory(Scalar:SizeInt):TUnicodeCategory;
+  begin
+    if Scalar<=$FFFF then Exit(TCharacter.GetUnicodeCategory(UnicodeChar(Scalar)));
+    Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
+  end;
+
+  function ReadCategory(var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet):Boolean;
+  const Names:array[TUnicodeCategory] of string[2]=(
+    'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
+    'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
+    'Zs','Zl','Zp','Cc','Cf','Cs','Co','Cn');
+  var Name:string; Category:TUnicodeCategory; Finish:SizeInt;
+  begin
+    Categories:=[];
+    if At>Last then Exit(False);
+    if Pattern[At]='{' then
+    begin
+      Finish:=PosEx('}',Pattern,At+1);
+      if (Finish=0) or (Finish>Last) then Exit(False);
+      Name:=Copy(Pattern,At+1,Finish-At-1);
+      At:=Finish+1;
+    end
+    else
+    begin
+      Name:=Pattern[At];
+      Inc(At);
+    end;
+    for Category:=Low(TUnicodeCategory) to High(TUnicodeCategory) do
+      if (Name=Names[Category]) or (Name=Copy(Names[Category],1,1)) then
+        Include(Categories,Category);
+    if (Name='L&') or (Name='Lc') or (Name='LC') then
+      Categories:=[TUnicodeCategory.ucUppercaseLetter,TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucTitlecaseLetter];
+    Result:=Categories<>[];
+  end;
+
   function ParseBracketClass(const Pattern:string; PatternAt,AtomEnd:SizeInt;
-    out ClassBytes,WhitespaceKinds:TClassBytes; out ClassRanges:TClassRanges; out Negated:Boolean):Boolean;
+    out ClassBytes,WhitespaceKinds:TClassBytes; out ClassRanges:TClassRanges; out ClassCategories:TUnicodeCategorySet; out Negated:Boolean):Boolean;
   const
     DigitBytes=['0'..'9'];
     SpaceBytes=[#9,#10,#12,#13,' '];
@@ -222,7 +257,7 @@ var
     end;
 
     function ReadMember(out Number:Integer; out SingleByte:Boolean):Boolean;
-    var ByteValue:AnsiChar;
+    var ByteValue:AnsiChar; Categories:TUnicodeCategorySet;
     begin
       Result:=False;
       if Index>=AtomEnd then Exit;
@@ -245,7 +280,7 @@ var
         if Index>=AtomEnd then Exit;
         ByteValue:=Pattern[Index];
         Inc(Index);
-        SingleByte:=not (ByteValue in ['d','D','s','S','w','W','h','H','v','V']);
+        SingleByte:=not (ByteValue in ['d','D','s','S','w','W','h','H','v','V','p','P']);
         case ByteValue of
           'd': Members:=Members+DigitBytes;
           'D': Members:=Members+(AllBytes-DigitBytes);
@@ -253,6 +288,13 @@ var
           'S': Members:=Members+(AllBytes-SpaceBytes);
           'w': Members:=Members+WordBytes;
           'W': Members:=Members+(AllBytes-WordBytes);
+          'p','P':
+            begin
+              if not ReadCategory(Index,AtomEnd-1,Categories) then Exit;
+              if ByteValue='P' then
+                Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)]-Categories;
+              ClassCategories:=ClassCategories+Categories;
+            end;
           'N':
             begin
               if Copy(Pattern,Index,3)<>'{U+' then Exit;
@@ -297,6 +339,7 @@ var
     Members:=[];
     SetLength(ClassRanges,0);
     WhitespaceKinds:=[];
+    ClassCategories:=[];
     while Index<AtomEnd do
     begin
       if not ReadMember(LowCode,IsSingle) then Exit;
@@ -342,7 +385,7 @@ var
       StartWord,EndWord:Char;
       NextMatch:SizeInt;
     end;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes,WhitespaceKinds:TClassBytes; ClassRanges:TClassRanges; Alternatives:array of TAlternative;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes,WhitespaceKinds:TClassBytes; ClassRanges:TClassRanges; ClassCategories:TUnicodeCategorySet; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
@@ -411,10 +454,11 @@ var
         '[':
           begin
             InClass:=ByteValue in ClassBytes;
-            if not InClass and ((WhitespaceKinds<>[]) or ((Ord(ByteValue)>127) and (Length(ClassRanges)>0))) then
+            if not InClass and ((ClassCategories<>[]) or (WhitespaceKinds<>[]) or ((Ord(ByteValue)>127) and (Length(ClassRanges)>0))) then
             begin
               Number:=ReadScalar(Value,Position,Length(Value));
-              InClass:=MatchesWhitespaceClass(WhitespaceKinds,Number);
+              InClass:=MatchesWhitespaceClass(WhitespaceKinds,Number) or
+                ((ClassCategories<>[]) and (Number>=0) and (ScalarCategory(Number) in ClassCategories));
               for Range in ClassRanges do
                 if (Number>=Range.First) and (Number<=Range.Last) then
                 begin InClass:=True; Break; end;
@@ -527,7 +571,7 @@ var
     if (AtomEnd=PatternAt) and (Pattern[PatternAt]='.') then CharacterClass:='.'
     else if (AtomEnd=PatternAt+1) and (Pattern[PatternAt]=#92) and
       (Pattern[PatternAt+1] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[PatternAt+1]
-    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,WhitespaceKinds,ClassRanges,Negated) then
+    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,WhitespaceKinds,ClassRanges,ClassCategories,Negated) then
       CharacterClass:='[';
     if (CharacterClass=#0) and (AtomEnd=PatternAt) and
       (Pattern[PatternAt] in [' '..'~']) and
@@ -959,7 +1003,7 @@ var
       Kind:Char;
       ClassBytes,WhitespaceKinds:TClassBytes;
       ClassRanges:TClassRanges;
-      Categories:TUnicodeCategorySet;
+      Categories,ClassCategories:TUnicodeCategorySet;
       Negated,Quantified,Assertion:Boolean;
       Minimum,Maximum,GroupWidth:SizeInt;
       Lazy:Boolean;
@@ -1086,41 +1130,6 @@ var
       end;
     end;
 
-    function ScalarCategory(Scalar:SizeInt):TUnicodeCategory;
-    begin
-      if Scalar<=$FFFF then Exit(TCharacter.GetUnicodeCategory(UnicodeChar(Scalar)));
-      Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
-    end;
-
-    function ReadCategory(out Categories:TUnicodeCategorySet):Boolean;
-    const Names:array[TUnicodeCategory] of string[2]=(
-      'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
-      'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
-      'Zs','Zl','Zp','Cc','Cf','Cs','Co','Cn');
-    var Name:string; Category:TUnicodeCategory; Finish:SizeInt;
-    begin
-      Categories:=[];
-      if At>Length(Pattern) then Exit(False);
-      if Pattern[At]='{' then
-      begin
-        Finish:=PosEx('}',Pattern,At+1);
-        if Finish=0 then Exit(False);
-        Name:=Copy(Pattern,At+1,Finish-At-1);
-        At:=Finish+1;
-      end
-      else
-      begin
-        Name:=Pattern[At];
-        Inc(At);
-      end;
-      for Category:=Low(TUnicodeCategory) to High(TUnicodeCategory) do
-        if (Name=Names[Category]) or (Name=Copy(Names[Category],1,1)) then
-          Include(Categories,Category);
-      if (Name='L&') or (Name='Lc') or (Name='LC') then
-        Categories:=[TUnicodeCategory.ucUppercaseLetter,TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucTitlecaseLetter];
-      Result:=Categories<>[];
-    end;
-
     function ReadAtom:Boolean;
     var ByteValue:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
@@ -1166,7 +1175,7 @@ var
                 Inc(At);
               end;
               if (At>Length(Pattern)) or
-                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.WhitespaceKinds,Atom.ClassRanges,Atom.Negated) then Exit;
+                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.WhitespaceKinds,Atom.ClassRanges,Atom.ClassCategories,Atom.Negated) then Exit;
               Inc(At);
               Atom.Kind:='[';
             end;
@@ -1180,7 +1189,7 @@ var
                 'd','D','s','S','w','W','b','B','A','Z','z','h','H','v','V','R': Atom.Kind:=ByteValue;
                 'p','P':
                   begin
-                    if not ReadCategory(Atom.Categories) then Exit;
+                    if not ReadCategory(At,Length(Pattern),Atom.Categories) then Exit;
                     Atom.Kind:=ByteValue;
                   end;
                 'N':
@@ -1274,7 +1283,8 @@ var
         '[':
           begin
             InClass:=(Value[Offsets[Position]] in Atom.ClassBytes) or
-              MatchesWhitespaceClass(Atom.WhitespaceKinds,Scalar);
+              MatchesWhitespaceClass(Atom.WhitespaceKinds,Scalar) or
+              ((Atom.ClassCategories<>[]) and (ScalarCategory(Scalar) in Atom.ClassCategories));
             if not InClass then
               for Range in Atom.ClassRanges do
                 if (Scalar>=Range.First) and (Scalar<=Range.Last) then
