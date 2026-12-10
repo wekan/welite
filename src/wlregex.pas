@@ -30,39 +30,7 @@ var
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
-  function ReplaceWholeGroup:Boolean;
-  var Inner, Expanded:string; J:SizeInt; Capturing:Boolean;
-  begin
-    Result:=False;
-    if (Length(Pattern)<3) or (Pattern[1]<>'(') or (Pattern[Length(Pattern)]<>')') then Exit;
-    Capturing:=Copy(Pattern,1,3)<>'(?:';
-    if Capturing then Inner:=Copy(Pattern,2,Length(Pattern)-2)
-    else Inner:=Copy(Pattern,4,Length(Pattern)-4);
-    // Keep nested groups, escaped closing delimiters and character classes
-    // in the regular parser. This path handles one group of literal branches.
-    if (Inner='') or (Pos('(',Inner)>0) or (Pos(')',Inner)>0) or
-      (Pos(#92,Inner)>0) or (Pos('[',Inner)>0) or (Pos('.',Inner)>0) or
-      (Pos('*',Inner)>0) or (Pos('+',Inner)>0) or (Pos('?',Inner)>0) or
-      (Pos('{',Inner)>0) or (Pos('}',Inner)>0) then Exit;
-    Expanded:=''; J:=1;
-    while J<=Length(Replacement) do
-    begin
-      if (Replacement[J]='$') and (J<Length(Replacement)) then
-      begin
-        if Replacement[J+1]='$' then
-        begin Expanded:=Expanded+'$$'; Inc(J,2); Continue; end;
-        if Capturing and (Replacement[J+1]='1') then
-        begin Expanded:=Expanded+'$&'; Inc(J,2); Continue; end;
-        if Capturing and (Copy(Replacement,J,3)='$01') then
-        begin Expanded:=Expanded+'$&'; Inc(J,3); Continue; end;
-      end;
-      Expanded:=Expanded+Replacement[J];
-      Inc(J);
-    end;
-    Result:=TemplateRegexReplace(Value,Inner,Flags,Expanded,Output);
-  end;
-
-  function ReplaceLiteralPattern:Boolean;
+  function ReplaceLiteralPattern(const Pattern:string; Capturing:Boolean=False; PrefixSize:SizeInt=0; SuffixSize:SizeInt=0):Boolean;
   type TClassRange=record First,Last:Integer; end;
     TAlternative=record
       Text:string;
@@ -285,6 +253,16 @@ var
           case Replacement[J+1] of
             '$': begin Result:=Result+'$'; Inc(J,2); Continue; end;
             '&': begin Result:=Result+Copy(Value,Position,MatchLength); Inc(J,2); Continue; end;
+            '1': if Capturing then
+              begin
+                Result:=Result+Copy(Value,Position+PrefixSize,MatchLength-PrefixSize-SuffixSize);
+                Inc(J,2); Continue;
+              end;
+            '0': if Capturing and (Copy(Replacement,J,3)='$01') then
+              begin
+                Result:=Result+Copy(Value,Position+PrefixSize,MatchLength-PrefixSize-SuffixSize);
+                Inc(J,3); Continue;
+              end;
             #96: begin Result:=Result+Copy(Value,1,Position-1); Inc(J,2); Continue; end;
             #39: begin Result:=Result+Copy(Value,Position+MatchLength,MaxInt); Inc(J,2); Continue; end;
           end;
@@ -579,6 +557,46 @@ var
     Result:=True;
   end;
 
+  function ReplaceLiteralGroup:Boolean;
+  var Inner,Prefix,Suffix,Expanded:string; OpenAt,CloseAt,First,Index:SizeInt; Capturing:Boolean;
+    function IsLiteral(const Segment:string):Boolean;
+    var C:Char;
+    begin
+      for C in Segment do
+        if C in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit(False);
+      Result:=True;
+    end;
+  begin
+    Result:=False;
+    OpenAt:=Pos('(',Pattern);
+    CloseAt:=Pos(')',Pattern);
+    if (OpenAt=0) or (CloseAt<=OpenAt) then Exit;
+    Prefix:=Copy(Pattern,1,OpenAt-1);
+    Suffix:=Copy(Pattern,CloseAt+1,MaxInt);
+    if not IsLiteral(Prefix) or not IsLiteral(Suffix) then Exit;
+    Capturing:=Copy(Pattern,OpenAt,3)<>'(?:';
+    First:=OpenAt+1;
+    if not Capturing then Inc(First,2);
+    Inner:=Copy(Pattern,First,CloseAt-First);
+    if Inner='' then Exit;
+    if (Prefix='') and (Suffix='') then
+    begin
+      for Index:=1 to Length(Inner) do
+        if Inner[Index] in [#92,'(',')','[',']','.','*','+','?','{','}'] then Exit;
+      Exit(ReplaceLiteralPattern(Inner,Capturing));
+    end;
+    Expanded:=''; First:=1;
+    for Index:=1 to Length(Inner)+1 do
+      if (Index>Length(Inner)) or (Inner[Index]='|') then
+      begin
+        if (Index=First) or not IsLiteral(Copy(Inner,First,Index-First)) then Exit;
+        if Expanded<>'' then Expanded:=Expanded+'|';
+        Expanded:=Expanded+Prefix+Copy(Inner,First,Index-First)+Suffix;
+        First:=Index+1;
+      end;
+    Result:=ReplaceLiteralPattern(Expanded,Capturing,Length(Prefix),Length(Suffix));
+  end;
+
   procedure Append(const Text:string);
   begin
     if Length(Text)>OutputLimit-Length(Output) then raise ERangeError.Create('String Template output limit');
@@ -599,7 +617,7 @@ begin
       'u': ;
       else Exit;
     end;
-  if ReplaceLiteralPattern or ReplaceWholeGroup then Exit(True);
+  if ReplaceLiteralPattern(Pattern) or ReplaceLiteralGroup then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
