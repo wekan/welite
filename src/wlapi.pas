@@ -12237,8 +12237,8 @@ begin
 end;
 
 function BusinessmapImport(const Source:TJSONData):TJSONObject;
-var Workbook,Sheet,Header,Row,Lanes,Lists,Cards,Definitions,Fields,Labels,Tags,Comments:TJSONArray;
-  Board,Card,Parents:TJSONObject; I,Y,M,D:Integer; Id,Title,BoardTitle,Stage,Lane,Text,Name,Tag,Parent,Child,Color:string;
+var Workbook,Sheet,Header,Row,Lanes,Lists,Cards,Definitions,Fields,Labels,Tags,Comments,People:TJSONArray;
+  Board,Card,Parents:TJSONObject; I,Y,M,D:Integer; Id,Title,BoardTitle,Stage,Lane,Text,Name,Tag,Parent,Child,Color,CoOwners:string;
   Parts:TStringArray; Day:TDateTime; CardNumber:Int64; Serial:Double; Decimal:TFormatSettings;
   function Cell(const Key:string):string;
   var C:Integer;
@@ -12254,6 +12254,14 @@ var Workbook,Sheet,Header,Row,Lanes,Lists,Cards,Definitions,Fields,Labels,Tags,C
     Entry:=TJSONObject.Create(['_id',Id,Key,Value,'sort',Rows.Count]);
     if Kind<>'' then Entry.Add('type',Kind);
     Rows.Add(Entry);
+  end;
+  procedure AddPerson(const Value:string);
+  var Identity:string; N:Integer;
+  begin
+    Identity:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Value));
+    if Identity='' then Exit;
+    for N:=0 to People.Count-1 do if People.Strings[N]=Identity then Exit;
+    People.Add(Identity);
   end;
   procedure AddDeadline;
   var Value:string;
@@ -12305,6 +12313,19 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'description',Cell('Description'),
           'listId',Stage,'swimlaneId',Lane,'sort',I]);
         Cards.Add(Card);
+        People:=TJSONArray.Create; Card.Add('assignees',People);
+        AddPerson(Cell('Owner'));
+        CoOwners:='';
+        for Name in ['Co-Owners','Co-Owner','CoOwners','CoOwner'] do
+        begin
+          CoOwners:=Cell(Name);
+          if CoOwners<>'' then Break;
+        end;
+        if (Pos(',',CoOwners)>0) or (Pos(';',CoOwners)>0) then
+          Parts:=CoOwners.Split([',',';'])
+        else
+          Parts:=CoOwners.Split([' ',#9,#10,#11,#12,#13]);
+        for Name in Parts do AddPerson(Name);
         AddDeadline;
         Color:=LowerCase(Cell('Color'));
         if ResolveColor(Color)<>'' then Card.Add('color',Color);
@@ -14508,7 +14529,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14523,6 +14544,7 @@ begin
       else if Args.Items[2].AsString='monday' then Doc:=MondayImport(Args.Items[0],True)
       else if Args.Items[2].AsString='teamwork' then Doc:=TeamworkImport(Args.Items[0])
       else if Args.Items[2].AsString='wrike' then Doc:=WrikeImport(Args.Items[0],True)
+      else if Args.Items[2].AsString='businessmap' then Doc:=BusinessmapImport(Args.Items[0])
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then

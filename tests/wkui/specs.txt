@@ -797,6 +797,7 @@ import-people-modes.e2e.js: Microsoft Planner XLSX import maps existing assignee
 import-people-modes.e2e.js: monday.com XLSX import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Teamwork XLSX import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Wrike XLSX import maps existing assignees and preserves unmapped people
+import-people-modes.e2e.js: Businessmap XLSX import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Todoist CSV import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: MeisterTask CSV import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Microsoft Lists CSV import maps existing assignees and preserves unmapped people
