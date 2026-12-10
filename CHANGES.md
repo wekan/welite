@@ -189,6 +189,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and repeated captures.
   Case-insensitive portable literal patterns match Kelvin sign with K and
   long s with S, preserving the original text in captured matches.
+  Shared Chromium coverage verifies the original characters in both card views.
   Bell and escape character escapes also work in literals, classes and captures.
   The portable matcher also accepts ASCII control escapes such as `\cA`
   in literals, classes and captured repeats.
