@@ -310,5 +310,9 @@ begin
   ExpectReplacement(StringOfChar('a',199)+'b','(?:a+){199}b','','X','X');
   if ParamStr(1)='portable' then
     ExpectFallback(StringOfChar('a',200)+'b','(?:a+){200}b','','X');
+  ExpectReplacement('a12 xa34','((\b)){2,4}(a\d+)','g','<$1:$2:$3>','<::a12> xa34');
+  ExpectReplacement('a12 xa34','((\b))*(a\d+)','g','<$1:$2:$3>','<::a12> x<::a34>');
+  ExpectReplacement('a12'+#10+'a34','(^){2,}(a\d+)','gm','<$1:$2>','<:a12>'+#10+'<:a34>');
+  ExpectReplacement('a12','(^\B)+(a\d+)','','X','a12');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

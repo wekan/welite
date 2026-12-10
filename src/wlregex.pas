@@ -1186,6 +1186,15 @@ var
             if GroupWidth=0 then Continue;
             RepeatMin:=Atom.Minimum;
             RepeatMax:=Atom.Maximum;
+            // Assertions test the same position in every iteration.
+            // Their captures are empty whether the group runs or is skipped.
+            BodyIndex:=GroupStart;
+            while (BodyIndex<Length(Atoms)) and Atoms[BodyIndex].Assertion do Inc(BodyIndex);
+            if BodyIndex=Length(Atoms) then
+            begin
+              if RepeatMin>0 then Continue;
+              RepeatMax:=0;
+            end;
             if RepeatMax=MaxInt then Exit;
             if RepeatMin<>RepeatMax then
             begin
