@@ -229,7 +229,8 @@ so a WeKan link opens the same page in WeLite.
   Markdown, Excel, PDF, OPML, Leo, Org mode, Obsidian Kanban, iCalendar,
   todo.txt, Taskwarrior, Todoist, Nullboard, Kanri, Kanboard, Trello JSON and
   ZIP, Nextcloud Deck, Focalboard, GitHub, Gitea, Forgejo, GitLab, Asana,
-  Zenkit, Linear, Quire, Pivotal Tracker, Redmine, and ClickUp.
+  Zenkit, Linear, Quire, Pivotal Tracker, Redmine, ClickUp, TickTick, Tasks.org,
+  OpenProject, and Super Productivity.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

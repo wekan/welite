@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- TickTick CSV and Tasks.org, OpenProject, and Super Productivity JSON apply
+  user anonymization. The linked FerretDB HTTP suite checks aliased card
+  mentions, and the Weddy fixture checks the board menu downloads in WebKit.
+
 - Pivotal Tracker, Redmine, and ClickUp CSV downloads apply user anonymization
   and appear in the export menu. The linked FerretDB HTTP suite and the Weddy
   board menu fixture in WebKit verify the anonymized downloads.
