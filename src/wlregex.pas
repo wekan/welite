@@ -50,9 +50,8 @@ var
     end;
   begin
     Result:=False;
-    if Pattern='' then Exit;
     LineMode:=(Options and Multiline)<>0;
-    StartAnchor:=Pattern[1]='^';
+    StartAnchor:=(Pattern<>'') and (Pattern[1]='^');
     EndAnchor:=False;
     Literal:=''; PatternAt:=1;
     if StartAnchor then Inc(PatternAt);
@@ -72,7 +71,6 @@ var
       Literal:=Literal+Ch;
       Inc(PatternAt);
     end;
-    if (Literal='') and not (StartAnchor or EndAnchor) then Exit;
     Subject:=Value;
     Needle:=Literal;
     if (Literal<>'') and ((Options and Caseless)<>0) then
@@ -105,7 +103,11 @@ var
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
       Cursor:=Found+Length(Literal);
       SearchAt:=Cursor;
-      if Literal='' then Inc(SearchAt);
+      if Literal='' then
+      begin
+        Inc(SearchAt);
+        while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
+      end;
       if not Global then Break;
     end;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;

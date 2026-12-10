@@ -26,6 +26,9 @@ begin
   ExpectReplacement('a'+#10,'$','gm','X','aX'+#10+'X');
   ExpectReplacement('cat'+#10,'cat$','','X','cat'+#10);
   ExpectReplacement('','^$','g','X','X');
+  ExpectReplacement('å猫','','g','X','XåX猫X');
+  ExpectReplacement('å猫','','','X','Xå猫');
+  ExpectReplacement('','','g','X','X');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));
