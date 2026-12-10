@@ -48,6 +48,11 @@ var
     if (First<=Last) and (Pattern[First]='{') then
     begin
       Inc(First);
+      if (Position>1) and (Pattern[Position-1]='N') then
+      begin
+        if Copy(Pattern,First,2)<>'U+' then Exit;
+        Inc(First,2);
+      end;
       Finish:=PosEx('}',Pattern,First)-1;
       if Finish>=Last then Exit;
       Position:=Finish+2;
@@ -1131,7 +1136,14 @@ var
               ByteValue:=Pattern[At];
               Inc(At);
               case ByteValue of
-                'd','D','s','S','w','W','b','B','A','Z','z','N','h','H','v','V','R': Atom.Kind:=ByteValue;
+                'd','D','s','S','w','W','b','B','A','Z','z','h','H','v','V','R': Atom.Kind:=ByteValue;
+                'N':
+                  if Copy(Pattern,At,3)='{U+' then
+                  begin
+                    if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                    Inc(SpecialCount);
+                  end
+                  else Atom.Kind:='N';
                 'x','o','0': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
                 'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;

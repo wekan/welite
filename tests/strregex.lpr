@@ -423,5 +423,10 @@ begin
   ExpectReplacement('abcD','[\x{000000000061}-\x{000000000063}]+','','X','XD');
   ExpectFallback('a','\x{00000000110000}','','X');
   ExpectFallback('a','\x{0000000000D800}','','X');
+  ExpectReplacement('a😀b','\N{U+1F600}','','X','aXb');
+  ExpectReplacement('😀😀12','(\N{U+0001F600}+)(\d+)','','<$2:$1>','<12:😀😀>');
+  ExpectReplacement('ab','\N{2}','','X','X');
+  ExpectFallback('a','\N{U+D800}','','X');
+  ExpectFallback('a','\N{U+110000}','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
