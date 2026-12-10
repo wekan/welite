@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Template repetition
 
+- Match lazy outer repeats such as `(a+)+?` and `(a+){1,1000}?`
+  compactly. The first required greedy iteration can supply the capture
+  even when a suffix forces backtracking.
+
 - Bound finite consuming repeat expansion by the subject’s Unicode scalar
   length. A short subject can now match a group such as `(a+\d){1,1000}`
   with greedy or lazy ordering and capture substitution. An optional group

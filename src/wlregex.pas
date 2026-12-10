@@ -1774,6 +1774,8 @@ var
                (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') and
                ((RepeatMin=RepeatMax) or
                 (Atom.Lazy and Atoms[GroupStart].Lazy and (Atoms[GroupStart].Minimum<=1)) or
+                (Atom.Lazy and (RepeatMin=1) and not Atoms[GroupStart].Lazy and
+                 (Atoms[GroupStart].Maximum=MaxInt)) or
                 (not Atom.Lazy and not Atoms[GroupStart].Lazy and
                  (Int64(RepeatMin)*(Atoms[GroupStart].Maximum-Atoms[GroupStart].Minimum)+1>=
                   Atoms[GroupStart].Minimum))) and
@@ -1787,7 +1789,9 @@ var
               Continue;
             end;
             // A single greedy iteration can supply the entire capture.
-            if (RepeatMax=MaxInt) and (RepeatMin<=1) and not Atom.Lazy and
+            // A lazy outer quantifier tries that required iteration first.
+            if (((RepeatMax=MaxInt) and (RepeatMin<=1) and not Atom.Lazy) or
+                (Atom.Lazy and (RepeatMin=1))) and
                (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (Atoms[GroupStart].Minimum=1) and (Atoms[GroupStart].Maximum=MaxInt) and
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
