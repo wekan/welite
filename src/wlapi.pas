@@ -11261,8 +11261,8 @@ begin
 end;
 
 function FocalboardImport(const Source:TJSONData):TJSONObject;
-var Rows,Lists,Cards,Labels,Checks,Items,Comments,Defs,Tags,Values:TJSONArray;
-  Board,InputBoard,BoardFields,Row,Block,Fields,Props,PropertyDef,Group,Card:TJSONObject;
+var Rows,Lists,Cards,Labels,Checks,Items,Comments,Defs,Tags,Values,Assignees:TJSONArray;
+  Board,InputBoard,BoardFields,Row,Block,Fields,Props,PropertyDef,Group,Card,Authors:TJSONObject;
   Data,PropertyList,Options,Value:TJSONData;
   ById,Children,PropertyIds,SeenContent,Losses:TStringList;
   Input,RawLine,Line,Kind,BoardId,Id,Parent,Name,Key,Column,Description,StartDate,DueDate:string;
@@ -11363,8 +11363,24 @@ var Rows,Lists,Cards,Labels,Checks,Items,Comments,Defs,Tags,Values:TJSONArray;
     finally Parsed.Free; end;
   end;
 
+  procedure AddAssignee(Value:TJSONData);
+  var Person:string; N:Integer;
+  begin
+    if Value is TJSONArray then
+    begin
+      for N:=0 to Value.Count-1 do
+        if Value.Items[N] is TJSONString then AddAssignee(Value.Items[N]);
+      Exit;
+    end;
+    if not (Value is TJSONString) then Exit;
+    Person:=ImportAuthorIdentity(Authors,Trim(Value.AsString));
+    if Person='' then Exit;
+    for N:=0 to Assignees.Count-1 do if Assignees.Strings[N]=Person then Exit;
+    Assignees.Add(Person);
+  end;
+
   procedure ReadContent(Content:TJSONObject);
-  var ContentId,Text,ContentType,CheckId,DateText:string; Entry:TJSONObject; Done:Boolean;
+  var ContentId,Text,ContentType,CheckId,DateText,Author:string; Entry:TJSONObject; Done:Boolean;
   begin
     ContentId:=Content.Get('id','');
     if SeenContent.IndexOf(ContentId)>=0 then Exit;
@@ -11395,6 +11411,8 @@ var Rows,Lists,Cards,Labels,Checks,Items,Comments,Defs,Tags,Values:TJSONArray;
           if Text='' then Exit;
           Entry:=TJSONObject.Create(['_id',ContentId,'cardId',Id,'text',Text]);
           Comments.Add(Entry);
+          Author:=ImportAuthorIdentity(Authors,Trim(Content.Get('createdBy','')));
+          if Author<>'' then Entry.Add('userId',Author);
           DateText:=Millis(Content,'createAt');
           if DateText<>'' then Entry.Add('createdAt',DateText);
         end;
@@ -11499,6 +11517,7 @@ begin
       Name:=Trim(InputBoard.Get('title',''));
       if Name='' then Name:='Imported Focalboard';
       Board:=TJSONObject.Create(['title',Name,'description',Caption(BoardFields,'description')]); Result.Add('board',Board);
+      Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
@@ -11531,6 +11550,9 @@ begin
         Name:=Trim(Block.Get('title',''));
         if Name='' then Name:='Imported card';
         Card:=TJSONObject.Create(['_id',Id,'title',Name,'sort',Cards.Count]); Cards.Add(Card);
+        Name:=ImportAuthorIdentity(Authors,Trim(Block.Get('createdBy','')));
+        if Name<>'' then Card.Add('userId',Name);
+        Assignees:=TJSONArray.Create; Card.Add('assignees',Assignees);
         DueDate:=''; StartDate:=''; Description:='';
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         Values:=TJSONArray.Create; Card.Add('customFields',Values);
@@ -11559,6 +11581,7 @@ begin
                   for K:=0 to Value.Count-1 do AddTag(PropertyDef,Value.Items[K].AsString)
                 else AddTag(PropertyDef,Value.AsString);
               'date': ReadRange(Value,Name);
+              'person','multiPerson': AddAssignee(Value);
               'text','number','email','url','phone','checkbox':
                 if Value.JSONType in [jtString,jtNumber,jtBoolean] then AddCustom(Name,Value.AsString);
               'createdTime','updatedTime','createdBy','updatedBy': ;
@@ -14721,7 +14744,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14731,6 +14754,7 @@ begin
       else if Args.Items[2].AsString='jira' then Doc:=JiraImport(Args.Items[0])
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
+      else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
       else if Args.Items[2].AsString='planner' then Doc:=PlannerImport(Args.Items[0])
       else if Args.Items[2].AsString='monday' then Doc:=MondayImport(Args.Items[0],True)

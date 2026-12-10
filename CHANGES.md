@@ -11,6 +11,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   preserved and protected values masked.
   The full linked SQLite HTTP suite passed with the same batch size.
 
+## Imported people
+
+- Focalboard archives accept the existing people mapping choices for card
+  creators, comment authors, and person and multi-person properties. The
+  WebKit fixture verifies preview and persistence to a mapped account.
+
 ## Native board export policy
 
 - The registered board text formats now use the same export policy directly.
