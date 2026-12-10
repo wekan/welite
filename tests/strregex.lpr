@@ -32,6 +32,10 @@ begin
   ExpectReplacement('cat cats _cat cat!','\bcat\b','g','X','X cats _cat X!');
   ExpectReplacement('échat 猫chat','\bchat\b','g','X','éX 猫X');
   ExpectReplacement('ab','\b','g','X','XabX');
+  ExpectReplacement('ab','\B','g','X','aXb');
+  ExpectReplacement('cat scat catfish','\Bcat','g','X','cat sX catfish');
+  ExpectReplacement('cat scat catfish','cat\B','g','X','cat scat Xfish');
+  ExpectReplacement('','\B','g','X','X');
   ExpectReplacement('cat'+#10+'cat','^\bcat\b$','gm','X','X'+#10+'X');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');

@@ -128,6 +128,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   without splitting multibyte characters.
   Plain patterns also support ASCII word boundaries with `\b`, including
   whole-word replacement and insertion at word edges.
+  Use `\B` to match positions that are not ASCII word boundaries.
   The checked Pascal regression covers both the normal build and a build
   with no loadable PCRE2, including invalid patterns and the output limit.
   Shared Chromium coverage verifies complete-line replacement in the
