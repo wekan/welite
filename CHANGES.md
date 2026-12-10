@@ -243,6 +243,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage verifies quoted captures in both card views.
   Empty quoted segments preserve how quantifiers bind to preceding literals
   and groups, including lazy modifiers.
+  Shared Chromium coverage verifies group quantifiers across empty quotes.
   Groups containing one unquantified atom accept greedy and lazy
   quantifiers. Capture replacement uses the last matched iteration.
   The portable suite covers zero iterations, nesting and Unicode, and
