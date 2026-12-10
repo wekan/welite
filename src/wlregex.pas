@@ -1790,8 +1790,7 @@ var
             end;
             // A single greedy iteration can supply the entire capture.
             // A lazy outer quantifier tries that required iteration first.
-            if (((RepeatMax=MaxInt) and (RepeatMin<=1) and not Atom.Lazy) or
-                (Atom.Lazy and (RepeatMin<=1))) and
+            if (RepeatMin<=1) and ((RepeatMax>1) or Atom.Lazy) and
                (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (Atoms[GroupStart].Minimum=1) and (Atoms[GroupStart].Maximum=MaxInt) and
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
