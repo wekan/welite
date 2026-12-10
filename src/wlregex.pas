@@ -87,6 +87,14 @@ var
       Result:=0;
     end;
 
+    function FoldAscii(const Input:string):string;
+    var Index:SizeInt;
+    begin
+      Result:=Input;
+      for Index:=1 to Length(Input) do
+        if Result[Index] in ['A'..'Z'] then Result[Index]:=Chr(Ord(Result[Index])+32);
+    end;
+
     function ReadHexEscape(var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
     var First,Finish,Index:SizeInt;
     begin
@@ -445,15 +453,16 @@ var
     Needle:=Literal;
     if ((Literal<>'') or (Length(Alternatives)>0)) and ((Options and Caseless)<>0) then
     begin
-      // Delegate Unicode folding to PCRE2. ASCII folding preserves byte offsets.
-      for Ch in Value do if Ord(Ch)>127 then Exit;
+      // Kelvin sign and long s can match ASCII under Unicode case folding.
+      // Delegate those values and non-ASCII patterns to PCRE2.
+      if (Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0) then Exit;
       for Ch in Literal do if Ord(Ch)>127 then Exit;
-      Subject:=LowerCase(Value);
-      Needle:=LowerCase(Literal);
+      Subject:=FoldAscii(Value);
+      Needle:=FoldAscii(Literal);
       for AlternativeIndex:=0 to High(Alternatives) do
       begin
         for Ch in Alternatives[AlternativeIndex].Text do if Ord(Ch)>127 then Exit;
-        Alternatives[AlternativeIndex].Text:=LowerCase(Alternatives[AlternativeIndex].Text);
+        Alternatives[AlternativeIndex].Text:=FoldAscii(Alternatives[AlternativeIndex].Text);
       end;
     end;
     Cursor:=1; SearchAt:=1;

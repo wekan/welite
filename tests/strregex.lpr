@@ -150,7 +150,9 @@ begin
   ExpectReplacement('ab','a|','','X','Xb');
   ExpectReplacement('cat cats dog dogs','\bcat\b|\bdog\b','g','X','X cats X dogs');
   ExpectReplacement('cat scat dog dogma','\Bcat|dog\B','g','X','cat sX dog Xma');
-  ExpectReplacement('cat dog_ DOG!','(cat\b|dog\b)','gi','<$1>','<cat> dog_ <DOG>!');
+  ExpectReplacement('猫cat dog_ DOG!','(cat\b|dog\b)','gi','<$1>','猫<cat> dog_ <DOG>!');
+  ExpectReplacement('😀CATécat','cat','gi','<$&>','😀<CAT>é<cat>');
+  ExpectReplacement('épreDOG!猫','pre(cat|dog)!','gi','<$1>','é<DOG>猫');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));

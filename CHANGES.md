@@ -233,6 +233,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   A single group around the whole pattern supports literal alternatives
   without PCRE2, including capturing with `$1`.
   A literal group can also have fixed text before or after it.
+  ASCII literal patterns can match case-insensitively in mixed Unicode
+  text without splitting characters. Unicode case folding uses PCRE2.
   Line and absolute anchors can surround the group and any fixed text.
   A group spanning the whole pattern can capture a repeated class or dot.
   Shared Chromium coverage verifies repeated digit captures in both card views.
