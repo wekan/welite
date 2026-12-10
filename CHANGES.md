@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Imported people
 
+- Excel workbook imports offer the same people choices as CSV. The
+  preview deduplicates source names across sheets, while each sheet applies
+  the chosen mapping before the workbook commits. Workbook placeholders
+  retain their display names and receive unique disabled usernames.
+
 - CSV column imports can map owners, members, and assignees to existing
   accounts, use the importer’s account, or keep placeholder users. WebKit
   verifies the mapping form and saved owner and assignee.

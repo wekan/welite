@@ -17192,7 +17192,7 @@ var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Ti
       E(Words.Text('csv-mapping-list-name','List for every card'))+'<input class="js-csv-map-list-name" maxlength="255" value="'+
       HtmlAttr(Words.Text('scrum-category-todo','To Do'))+'"></label></div>'+
       '<fieldset class="js-csv-extra-fields"><legend>'+E(Words.Text('csv-mapping-custom-fields','Other columns to import as text custom fields'))+'</legend></fieldset>'+
-      IfThen(Source='csv','<fieldset><select class="js-csv-people-mode" aria-label="'+
+      IfThen((Source='csv') or (Source='excel'),'<fieldset><select class="js-csv-people-mode" aria-label="'+
         HtmlAttr(Words.Text('members','Members'))+'"><option value=""></option>'+
         '<option value="map">'+E(Words.Text('import-members-mode-map','Choose an existing user for each of them'))+'</option>'+
         '<option value="me">'+E(Words.Text('import-members-mode-me','Make them all me'))+'</option>'+

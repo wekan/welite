@@ -12770,7 +12770,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         OriginalName:=Authors.Names[K];
         UserName:=OriginalName;
-        if Length(T.Db.Query('SELECT 1 FROM users WHERE lower(username)=lower('+QuotedStr(UserName)+');'))>0 then
+        if Body.Get('importUniquePlaceholderNames',False) or
+          (Length(T.Db.Query('SELECT 1 FROM users WHERE lower(username)=lower('+QuotedStr(UserName)+');'))>0) then
           UserName:='imported-'+Id;
         if IsShared(T.Db) then
         begin
@@ -14583,8 +14584,8 @@ begin
 end;
 
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
-var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapping:TJSONObject; EffectiveMapping:TJSONData; BatchSql: TStringList; Ids: TJSONArray; Reply: TJSONObject; I,J: Integer;
-  Files, Members, Results: TJSONArray; PlanningRows:TJSONData; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded: string;
+var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapping,WorkbookPeople,SheetPeople,SelectedPeople:TJSONObject; EffectiveMapping:TJSONData; BatchSql: TStringList; Ids: TJSONArray; Reply: TJSONObject; I,J: Integer;
+  Files, Members, Results: TJSONArray; PlanningRows:TJSONData; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded, PeopleMode, Identity: string; PreviewPeople:Boolean;
   procedure ImportOne(const Name, Content: string);
   var Payload: TJSONString;
   begin
@@ -14604,6 +14605,21 @@ begin
   if Args.Items[2].AsString='excel' then
   begin
     Workbook:=nil; Doc:=nil;
+    PeopleMode:=''; PreviewPeople:=False;
+    if Args.Count=4 then
+    begin
+      if not (Args.Items[3] is TJSONObject) then
+      begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+      Options:=Args.Items[3];
+      PeopleMode:=TJSONObject(Options).Get('membersMode','');
+      if not MatchStr(PeopleMode,['me','placeholder','map']) then
+      begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+      PreviewPeople:=(PeopleMode='map') and TJSONObject(Options).Get('previewPeople',False);
+      if (PeopleMode='map') and not PreviewPeople and
+        not (TJSONObject(Options).Find('peopleMapping') is TJSONObject) then
+      begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+    end;
+    WorkbookPeople:=TJSONObject.Create;
     BatchSql:=TStringList.Create; Ids:=TJSONArray.Create;
     try
       try
@@ -14623,9 +14639,33 @@ begin
               (Part.Arrays['rows'].Items[0].AsJSON=TJSONObject(Projects.Items[0]).Arrays['rows'].Items[0].AsJSON)) then
               EffectiveMapping:=Mapping;
             Doc:=CsvMappedBoard(Part.Arrays['rows'],EffectiveMapping,Part.Get('title',''),True,Workbook.Get('date1904',False));
-            try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','excel',BatchSql,Ids,False,Doc);
+            try
+              if PeopleMode<>'' then
+              begin
+                SheetPeople:=Doc.Objects['importedAuthors'];
+                for J:=0 to SheetPeople.Count-1 do
+                  Identity:=ImportAuthorIdentity(WorkbookPeople,SheetPeople.Names[J]);
+                Doc.Add('importPeopleAsActor',PeopleMode='me');
+                Doc.Add('importPeopleAsPlaceholders',PeopleMode<>'me');
+                Doc.Add('importUniquePlaceholderNames',True);
+                if (PeopleMode='map') and not PreviewPeople then
+                begin
+                  SelectedPeople:=TJSONObject.Create;
+                  Doc.Add('importPeopleMapping',SelectedPeople);
+                  for J:=0 to SheetPeople.Count-1 do
+                  begin
+                    Identity:=WorkbookPeople.Get(SheetPeople.Names[J],'');
+                    FileData:=TJSONObject(Options).Objects['peopleMapping'].Find(Identity);
+                    if FileData<>nil then SelectedPeople.Add(SheetPeople.Items[J].AsString,FileData.Clone);
+                  end;
+                end;
+              end;
+              if not PreviewPeople then
+              begin
+                ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','excel',BatchSql,Ids,False,Doc);
+                if Ids.Count<>I+1 then Exit;
+              end;
             finally FreeAndNil(Doc); end;
-            if Ids.Count<>I+1 then Exit;
           finally SheetMapping.Free; end;
         end;
       except
@@ -14635,6 +14675,8 @@ begin
           Exit;
         end;
       end;
+      if PreviewPeople then
+      begin SendJson(aResponse,'{"result":{"people":'+WorkbookPeople.AsJSON+'}}'); Exit; end;
       if not Tenant.Db.Exec('BEGIN IMMEDIATE; '+BatchSql.Text+'COMMIT;') then
       begin
         Tenant.Db.Exec('ROLLBACK;');
@@ -14646,7 +14688,7 @@ begin
         Reply.Add('boardIds',Ids.Clone);
         SendJson(aResponse,'{"result":'+Reply.AsJSON+'}');
       finally Reply.Free; end;
-    finally Workbook.Free; Ids.Free; BatchSql.Free; end;
+    finally WorkbookPeople.Free; Workbook.Free; Ids.Free; BatchSql.Free; end;
     Exit;
   end;
   if Args.Items[2].AsString='csv' then
