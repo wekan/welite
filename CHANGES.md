@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Four shared Chromium cases passed for interrupted import recovery,
+  pending checkpoint guards, and mixed-sprint replay with daily observations.
+
 - Undo and redo handle Scrum transfer batches containing several sprints.
   Five shared macOS WebKit cases passed, including mixed sprint states
   with daily observations, incompatible redo rejection, and sprint close replay. A
