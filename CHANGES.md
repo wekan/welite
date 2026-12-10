@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- The HTML5 browser runner finds the companion FerretDB build and a system
+  Free Pascal compiler when the sandbox toolchain is absent. Failed builds
+  clean up their temporary work directories.
+
 - Verify that a running FerretDB (`10635f841e`) discovers a database newly
   provisioned through WeLite HTTP. Update the bootstrap sign-in and native
   registration checks in `tests/shrhttp.py` to use cookie-free form navigation.

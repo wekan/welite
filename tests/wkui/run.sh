@@ -10,9 +10,9 @@
 # helpers/auth.js signs in with the meteor_login_token cookie.
 #
 # Tools (WeKan's .tools, two levels above this checkout): node-*/bin,
-# ms-playwright, ferretdb-test/ferretdb (FERRETDB), Weddy's prepared
-# tests/wekan (WEDDY_WEKAN_TESTS) and FPC (default: the fpcupdeluxe compiler
-# through the same fpc.cfg rebase build.sh does).
+# ms-playwright, a SQLite-enabled FerretDB (FERRETDB), and Weddy's prepared
+# tests/wekan (WEDDY_WEKAN_TESTS). FPC defaults to the sandbox compiler on
+# Linux when installed, or fpc on PATH.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 TOOLS="${TOOLS:-$(cd "$ROOT/../.." && pwd)}"
@@ -23,20 +23,42 @@ command -v node >/dev/null || { echo "run.sh: Node.js is needed to run the tests
 export WEDDY_WEKAN_TESTS="${WEDDY_WEKAN_TESTS:-$TOOLS/w/weddy/tests/wekan}"
 [ -d "$WEDDY_WEKAN_TESTS/node_modules/@playwright/test" ] || {
   echo "run.sh: $WEDDY_WEKAN_TESTS has no node_modules: run Weddy's tests/wekan/run.sh once" >&2; exit 1; }
-FERRETDB="${FERRETDB:-$TOOLS/ferretdb-test/ferretdb}"
+if [ -z "${FERRETDB:-}" ]; then
+  FERRETDB="$TOOLS/ferretdb-test/ferretdb"
+  for candidate in "$FERRETDB" "$TOOLS/w/FerretDB/bin/ferretdb-sqlite" "$TOOLS/w/FerretDB/bin/ferretdb"; do
+    if [ -x "$candidate" ]; then FERRETDB="$candidate"; break; fi
+  done
+fi
 [ -x "$FERRETDB" ] || { echo "run.sh: no FerretDB at $FERRETDB (FERRETDB)" >&2; exit 1; }
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$TOOLS/ms-playwright}"
 
 WORK="$(mktemp -d "$TMPDIR/welite-wkui.XXXXXX")"
+FPID=
+WPID=
+cleanup() {
+  for pid in "$WPID" "$FPID"; do
+    [ -n "$pid" ] || continue
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  done
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
 LOG_DIR="${LOG_DIR:-$TOOLS/log/welite-wkui/$(date +%Y-%m-%d_%H-%M-%S)}"; mkdir -p "$LOG_DIR"
 
 # Build.
 if [ -z "${FPC:-}" ]; then
-  FPC="$WORK/fpc"; cfg="$TOOLS/bin/fpcupdeluxe/fpc/bin/$(uname -m)-linux/fpc.cfg"
-  orig="$(sed -n 's#^-FM\(.*\)/fpc/share/unicode/$#\1#p' "$cfg" | head -n 1)"
-  sed "s#$orig#$TOOLS/bin/fpcupdeluxe#g" "$cfg" > "$WORK/fpc.cfg"
-  printf '#!/bin/sh\nexec "%s" -n "@%s" "$@"\n' "${cfg%/fpc.cfg}/fpc" "$WORK/fpc.cfg" > "$FPC"; chmod +x "$FPC"
+  FPC=fpc
+  cfg="$TOOLS/bin/fpcupdeluxe/fpc/bin/$(uname -m)-linux/fpc.cfg"
+  if [ "$(uname -s)" = Linux ] &&
+     [ -r "$cfg" ] && [ -x "${cfg%/fpc.cfg}/fpc" ]; then
+    FPC="$WORK/fpc"
+    orig="$(sed -n 's#^-FM\(.*\)/fpc/share/unicode/$#\1#p' "$cfg" | head -n 1)"
+    sed "s#$orig#$TOOLS/bin/fpcupdeluxe#g" "$cfg" > "$WORK/fpc.cfg"
+    printf '#!/bin/sh\nexec "%s" -n "@%s" "$@"\n' "${cfg%/fpc.cfg}/fpc" "$WORK/fpc.cfg" > "$FPC"; chmod +x "$FPC"
+  fi
 fi
+command -v "$FPC" >/dev/null || { echo "run.sh: Free Pascal compiler not found: $FPC (FPC)" >&2; exit 1; }
 mkdir -p "$WORK/build"
 "$FPC" -B -FU"$WORK/build" -FE"$WORK/build" "$ROOT/src/wlhttp.lpr" > "$LOG_DIR/welite-build.log" 2>&1 || {
   tail -n 20 "$LOG_DIR/welite-build.log" >&2; exit 1; }
@@ -72,14 +94,12 @@ const { MongoClient } = require(process.argv[1]);
   await c.close();
 })().catch(e => { console.error(e.message); process.exit(1); });
 ' "$WEDDY_WEKAN_TESTS/node_modules/mongodb" "mongodb://127.0.0.1:$DBPORT/wekan" >> "$LOG_DIR/ferretdb.log" 2>&1 || {
-  echo "run.sh: FerretDB did not create the collections:" >&2; tail -n 20 "$LOG_DIR/ferretdb.log" >&2; kill "$FPID"; exit 1; }
+  echo "run.sh: FerretDB did not create the collections:" >&2; tail -n 20 "$LOG_DIR/ferretdb.log" >&2; exit 1; }
 export WELITE_DATA="$WORK/data" WELITE_SHARED=1 WELITE_PORT="$PORT" \
   WELITE_SCHEMA="$ROOT/src/schema.sql" WELITE_DESIGNER="$ROOT/src/designer.sql" \
   WELITE_PUBLIC="$ROOT/public" WELITE_I18N="$ROOT/i18n"
 ( cd "$WORK" && exec "$WORK/build/wlhttp" ) > "$LOG_DIR/welite-server.log" 2>&1 &
 WPID=$!
-cleanup() { kill "$WPID" "$FPID" 2>/dev/null || true; wait "$WPID" "$FPID" 2>/dev/null || true; rm -rf "$WORK"; }
-trap cleanup EXIT
 for _ in $(seq 1 100); do
   curl -fsS -o /dev/null "http://127.0.0.1:$PORT/sign-in" 2>/dev/null && break
   kill -0 "$WPID" 2>/dev/null || { echo "run.sh: WeLite exited:" >&2; tail -n 20 "$LOG_DIR/welite-server.log" >&2; exit 1; }
