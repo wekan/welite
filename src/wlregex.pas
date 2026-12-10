@@ -1515,7 +1515,8 @@ var
     AnyCRLF:=False;
     At:=1;
     repeat
-      if Copy(Pattern,At,6)='(*UTF)' then Inc(At,6)
+      if Copy(Pattern,At,5)='(*LF)' then Inc(At,5)
+      else if Copy(Pattern,At,6)='(*UTF)' then Inc(At,6)
       else if Copy(Pattern,At,6)='(*UCP)' then
       begin
         UnicodeProperties:=True;

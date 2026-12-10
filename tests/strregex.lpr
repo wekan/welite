@@ -498,5 +498,9 @@ begin
   ExpectReplacement(#13+#10+' '+#11,'(*BSR_ANYCRLF)(*BSR_UNICODE)\R+','g','X','X');
   ExpectReplacement(#13+#10+' ','(*UTF)(*BSR_ANYCRLF)^\R\n','','X',#13+#10+' ');
   ExpectReplacement(' ','(*BSR_ANYCRLF)\v','','X','X');
+  ExpectReplacement('a'+#13+#10+'b','(*LF)^.+$','gm','X','X'+#10+'X');
+  ExpectReplacement('a'+#13+#10+'b','(*LF)(*BSR_ANYCRLF)\R','','X','aXb');
+  ExpectReplacement('猫١','(*UCP)(*LF)(*UTF)\A\w+\z','','X','X');
+  ExpectFallback('a','a(*LF)','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
