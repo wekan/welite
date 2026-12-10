@@ -47,6 +47,10 @@ begin
   ExpectReplacement('','\A\z','gm','X','X');
   ExpectReplacement('','^$','g','X','X');
   ExpectReplacement('å猫','','g','X','XåX猫X');
+  ExpectReplacement('å猫😀','.','g','[$&]','[å][猫][😀]');
+  ExpectReplacement(#10+'猫'+#10+'.','.','g','X',#10+'X'+#10+'X');
+  ExpectReplacement('猫'+#10,'.','gs','X','XX');
+  ExpectReplacement('','.','g','X','');
   ExpectReplacement('å猫','','','X','Xå猫');
   ExpectReplacement('','','g','X','X');
   ExpectReplacement('cat cats _cat cat!','\bcat\b','g','X','X cats _cat X!');

@@ -137,6 +137,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   value or matching lines without consuming any of the original text.
   Empty patterns support global insertion at UTF-8 character boundaries
   without splitting multibyte characters.
+  A single dot matches one UTF-8 character without PCRE2, with the
+  dot-all flag controlling whether it also matches line feeds.
   Plain patterns also support ASCII word boundaries with `\b`, including
   whole-word replacement and insertion at word edges.
   Use `\B` to match positions that are not ASCII word boundaries.

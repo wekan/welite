@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd:Boolean; StartWord,EndWord:Char;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -62,6 +62,8 @@ var
     StartWord:=#0; EndWord:=#0;
     Literal:=''; PatternAt:=1;
     if StartAnchor then Inc(PatternAt);
+    AnyCharacter:=Pattern='.';
+    if AnyCharacter then PatternAt:=Length(Pattern)+1;
     while PatternAt<=Length(Pattern) do
     begin
       Ch:=Pattern[PatternAt];
@@ -159,7 +161,18 @@ var
     Cursor:=1; SearchAt:=1;
     while True do
     begin
-      if Needle='' then
+      MatchSize:=Length(Literal);
+      if AnyCharacter then
+      begin
+        if (Options and DotAll)=0 then
+          while (SearchAt<=Length(Subject)) and (Subject[SearchAt]=#10) do Inc(SearchAt);
+        if SearchAt>Length(Subject) then Break;
+        Found:=SearchAt;
+        MatchSize:=1;
+        while (Found+MatchSize<=Length(Subject)) and
+          ((Ord(Subject[Found+MatchSize]) and $C0)=$80) do Inc(MatchSize);
+      end
+      else if Needle='' then
       begin
         if SearchAt>Length(Subject)+1 then Break;
         Found:=SearchAt;
@@ -176,12 +189,12 @@ var
         SearchAt:=Found+1;
         Continue;
       end;
-      Text:=ExpandReplacement(Copy(Value,Found,Length(Literal)));
+      Text:=ExpandReplacement(Copy(Value,Found,MatchSize));
       if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
-      Cursor:=Found+Length(Literal);
+      Cursor:=Found+MatchSize;
       SearchAt:=Cursor;
-      if Literal='' then
+      if MatchSize=0 then
       begin
         Inc(SearchAt);
         while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
