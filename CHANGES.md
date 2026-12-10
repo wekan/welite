@@ -217,6 +217,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   A bounded ASCII repeat can appear between fixed literal text, as in
   `prea{2,4}!`. A single repeat in fixed text also accepts `+`, `*`, and
   open-ended counts such as `{2,}`.
+  Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.
   Shared Chromium coverage verifies optional literals in both card views.
   Shared Chromium coverage verifies greedy and lazy repeats followed by

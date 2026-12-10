@@ -714,6 +714,7 @@ string-template-context.e2e.js: String Template regex replaces escaped Unicode c
 string-template-context.e2e.js: String Template regex applies greedy and lazy bounded repetition
 string-template-context.e2e.js: String Template regex applies greedy and lazy literal repetition
 string-template-context.e2e.js: String Template regex leaves room for literal text after a bounded repeat
+string-template-context.e2e.js: String Template regex leaves room for literal text after an open-ended repeat
 string-template-context.e2e.js: String Template regex substitutes the text before and after each match
 string-template-context.e2e.js: String Template regex mixes shorthand and escaped bracket members
 string-template-context.e2e.js: String Template regex matches hexadecimal bracket range endpoints
