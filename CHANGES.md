@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Open Scrum-filtered board History from the Scrum views. Board admins
+  can select and restore Scrum entries in the popup. The shared Chromium
+  test verifies that restoring a sprint entry records its source row.
+
 - Localize the Scrum product backlog instructions, estimate heading and
   pagination controls. The shared Chromium spec checks the first 100
   rows and loading the remaining rows in Sesotho, English and Hawaiian.

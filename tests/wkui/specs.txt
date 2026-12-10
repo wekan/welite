@@ -450,6 +450,7 @@ scrum-daily-history.e2e.js
 scrum-release-assignment.e2e.js
 scrum-backlog-paging.e2e.js
 scrum-scope-history.e2e.js
+scrum-history.e2e.js: Scrum views open the existing board History filtered to Scrum changes
 scrum-chart-scope.e2e.js
 weddy-specs/scrum-configure.e2e.js
 weddy-specs/scrum-daily-replay.e2e.js

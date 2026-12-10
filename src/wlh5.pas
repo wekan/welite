@@ -5988,6 +5988,13 @@ begin
   finally Settings.Free; Stored.Free; end;
 end;
 
+function ScrumHistoryLink(Words:TWLTranslator; const BoardId,UserId:string):string;
+begin
+  if UserId='' then Exit('');
+  Result:='<a class="button js-scrum-history" href="/b/'+HTMLEncode(HTTPEncode(BoardId))+
+    '/history?group=scrum">'+E(Words.Text('history','History'))+'</a>';
+end;
+
 function BoardSprintReport(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Route,SelectedSprint:string):string;
 var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesAttrs,SettingsPanel,SettingsAttr:string;
 
@@ -6020,7 +6027,7 @@ begin
   SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,UserId,SettingsAttr);
   Result:='<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
     HtmlAttr(Route+'?view=sprint-report')+'"'+SettingsAttr+'><h2>'+E(Words.Text('board-view-sprint-report','Sprint Report'))+
-    '</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+SettingsPanel+'<label>'+E(Words.Text('scrum-sprint','Sprint'))+
+    '</h2>'+ScrumHistoryLink(Words,BoardId,UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>'+SettingsPanel+'<label>'+E(Words.Text('scrum-sprint','Sprint'))+
     '<select class="js-scrum-sprint"><option value="">—</option>';
   for Sprint in Sprints do
   begin
@@ -6458,7 +6465,7 @@ begin
     Result:='<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+HtmlAttr(Link)+
       '" data-sprint="'+HtmlAttr(Id)+'" data-confirm-close="'+HtmlAttr(Words.Text('scrum-confirm-close','Close this sprint?'))+
       '" data-confirm-cancel="'+HtmlAttr(Words.Text('scrum-confirm-cancel','Cancel this sprint?'))+
-      '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>';
+      '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2>'+ScrumHistoryLink(Words,BoardId,UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>';
     if Pending then Result:=Result+'<p class="warning scrum-import-pending" role="alert">'+
       LabelText('scrum-import-pending','The Scrum import is incomplete.')+'</p>';
     if CanAdmin and not AssignedOnlyMember(Db,UserId,BoardId) and
@@ -6859,13 +6866,13 @@ begin
   else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly)
   else if SprintReport then Canvas := BoardSprintReport(Db,Words,BoardId,S.UserId,Route,SelectedSprint)
   else if Velocity then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'"'+SettingsAttr+'>'+
-    '<h2>'+E(Words.Text('board-view-velocity','Velocity'))+'</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
+    '<h2>'+E(Words.Text('board-view-velocity','Velocity'))+'</h2>'+ScrumHistoryLink(Words,BoardId,S.UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>'+
     '<a class="button js-export-chart" href="#" data-chart-key="scrumVelocity">'+E(Words.Text('export','Export'))+'</a>'+
     SettingsPanel+SprintSnapshotSummary(Db,Words,BoardId,S.UserId,'',True)+'</section>'
   else if ProductBacklog then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
     HtmlAttr(Route+'?view=product-backlog')+'"'+SettingsAttr+'><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
     '</h2><button class="js-scrum-refresh" type="button">'+E(Words.Text('refresh','Refresh'))+'</button>'+
-    '<p class="warning js-scrum-error" role="alert" hidden></p>'+
+    ScrumHistoryLink(Words,BoardId,S.UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>'+
     SettingsPanel+'<p>'+E(Words.Text('scrum-backlog-help','Order work by backlog rank. Assign cards to a planned or active sprint.'))+'</p>'+
     BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
@@ -15464,6 +15471,7 @@ begin
                Row.Get('cardId', ''), Row.Get('entityId', ''), ChecklistEntries)))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklistItem') and
             (RowGroup = 'checklists') and ((RowField = 'title') or (RowField = 'isFinished'))) or
+            (CanRestoreRule and (Row.Get('entityType', '') = 'scrum') and (RowGroup = 'scrum')) or
             (CanRestoreRule and (Row.Get('entityType', '') = 'rule')) or
             (CanRestoreList and ((Row.Get('entityType','')='list') or (Row.Get('entityType','')='swimlane')) and
               (RowGroup='lifecycle') and (RowField='archived')) or
@@ -15490,7 +15498,8 @@ begin
                 ((RowGroup = 'labels') and (RowField = 'labelIds')) or
                 ((RowGroup = 'dates') and CardHistoryDateField(RowField)))) then
             Content := Content + '<input class="js-history-select" type="checkbox" name="id" value="' +
-              HtmlAttr(Row.Get('_id', '')) + '" aria-label="' + HtmlAttr(Label_) + '">';
+              HtmlAttr(Row.Get('_id', '')) + '" data-id="' + HtmlAttr(Row.Get('_id', '')) +
+              '" aria-label="' + HtmlAttr(Label_) + '">';
           Content := Content + '</td>';
         end;
         Content := Content + '<td class="history-change-type">' + E(Label_) +
