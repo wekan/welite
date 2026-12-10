@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card Settings
 
+- The four minicard completion and avatar upload settings cases passed on
+  both apps in macOS WebKit. Both manifests register the full spec.
+
 - All three browser cases for showing fields on either side of a card
   passed in macOS WebKit. Both apps use the same full spec registration.
 
