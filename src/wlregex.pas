@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode:Boolean; StartWord,EndWord:Char;
+  var Cursor,SearchAt,Found,PatternAt:SizeInt; Code,Digit:Integer; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode:Boolean; StartWord,EndWord:Char;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -84,6 +84,18 @@ var
           'v': Ch:=#11;
           'f': Ch:=#12;
           'r': Ch:=#13;
+          'x':
+          begin
+            if (PatternAt+2>Length(Pattern)) or
+              not TryStrToInt('$'+Copy(Pattern,PatternAt+1,2),Code) or
+              (Code<0) or (Code>255) then Exit;
+            // Accept exactly two hexadecimal digits.
+            for Digit:=1 to 2 do
+              if not (Pattern[PatternAt+Digit] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+            Literal:=Literal+UTF8Encode(WideChar(Code));
+            Inc(PatternAt,3);
+            Continue;
+          end;
           '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
           else Exit;
         end;
