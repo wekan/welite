@@ -92,7 +92,7 @@ end;
 
 function ReadXBM(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
 var Input, Name, Token: RawByteString;
-  At, Width, Height, X, Y, Bits, Dest: Integer;
+  At, Width, Height, X, Y, Bits, UnitBits, BitIndex, Dest: Integer;
   Value: Byte;
 
   function NextToken: RawByteString;
@@ -140,7 +140,11 @@ begin
   if not ValidSize(Size) or (Token <> 'static') then Exit;
   Token := NextToken;
   if Token = 'unsigned' then Token := NextToken;
-  if Token <> 'char' then Exit;
+  case Token of
+    'char': UnitBits := 8;
+    'short': UnitBits := 16;
+    else Exit;
+  end;
   Name := NextToken;
   if (Copy(Name, Length(Name) - 4, 5) <> '_bits') or
     (NextToken <> '[') or (NextToken <> ']') or (NextToken <> '=') or (NextToken <> '{') then Exit;
@@ -149,14 +153,15 @@ begin
   for Y := 0 to Height - 1 do
     for X := 0 to Width - 1 do
     begin
-      if (X and 7) = 0 then
+      BitIndex := X mod UnitBits;
+      if BitIndex = 0 then
       begin
         Token := NextToken;
         if Token = ',' then Token := NextToken;
-        if (Length(Token) < 3) or (Length(Token) > 4) or (LowerCase(Copy(Token, 1, 2)) <> '0x') or
-          not TryStrToInt('$' + Copy(Token, 3, 2), Bits) then Exit;
+        if (Length(Token) < 3) or (Length(Token) > 2 + UnitBits div 4) or (LowerCase(Copy(Token, 1, 2)) <> '0x') or
+          not TryStrToInt('$' + Copy(Token, 3, UnitBits div 4), Bits) then Exit;
       end;
-      Value := 255 * Ord((Bits and (1 shl (X and 7))) = 0);
+      Value := 255 * Ord((Bits and (1 shl BitIndex)) = 0);
       FillByte(Pixels[Dest], 3, Value);
       Pixels[Dest + 3] := 255;
       Inc(Dest, 4);

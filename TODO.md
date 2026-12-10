@@ -234,7 +234,7 @@ so a WeKan link opens the same page in WeLite.
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual
   PAM), WBMP, QOI, farbfeld, uncompressed and RLE TGA (8/16-bit grayscale,
   15/16/24/32-bit truecolor and indexed), TIFF on Linux and macOS, PNG- or bitmap-backed
-  ICO, packed, indexed and planar RGB PCX, and X11 XBM decoders.
+  ICO, packed, indexed and planar RGB PCX, and X10 and X11 XBM decoders.
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:

@@ -956,6 +956,8 @@ def run(request,database,administrator,member,base):
     pcx_planar = pcx_legacy(1, 4, 5, (0x80, 0, 0, 0, 0x80, 0, 0, 0))
     xbm = (b'#define sample_width 1\n#define sample_height 1\n'
            b'static unsigned char sample_bits[] = { /* pixel */ 0x01 };')
+    xbm_x10 = (b'#define sample_width 17\n#define sample_height 2\n'
+               b'static short sample_bits[] = { 0x8001, 0xffff, 0x0000, 0x0001 };')
     opaque_rgb_samples = (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565,
                           bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4, webp, pcx_rgb, pcx_indexed,
                           pcx_mono, pcx_packed2, pcx_packed4, pcx_planar)
@@ -1002,6 +1004,9 @@ def run(request,database,administrator,member,base):
             ('image/tiff', tiff[:-1], 0),
             ('image/x-xbitmap', xbm, 1),
             ('image/x-xbm', xbm, 1),
+            ('image/x-xbitmap', xbm_x10, 1),
+            ('image/x-xbitmap', xbm_x10.replace(b', 0x0001', b''), 0),
+            ('image/x-xbitmap', xbm_x10.replace(b'0xffff', b'0x10000'), 0),
             ('image/x-xbitmap', xbm.replace(b'0x01', b''), 0),
             ('image/x-xbitmap', xbm.replace(b'width 1', b'width 16000001'), 0),
             ('image/vnd.zbrush.pcx', pcx_rgb, 1),
@@ -1071,7 +1076,9 @@ def run(request,database,administrator,member,base):
                 for image in images:
                     png = bundle.read(image)
                     assert png.startswith(bytes.fromhex('89504e470d0a1a0a'))
-                    if contents in exact_samples:
+                    if contents == xbm_x10:
+                        assert struct.unpack_from('>II', png, 16) == (17, 2)
+                    if contents in exact_samples or contents == xbm_x10:
                         offset, chunks, transparent = 8, [], None
                         while offset < len(png):
                             length, kind = struct.unpack_from('>I4s', png, offset)
@@ -1082,6 +1089,18 @@ def run(request,database,administrator,member,base):
                             offset += 12 + length
                         depth, color_type = png[24:26]
                         assert depth in (8, 16)
+                        if contents == xbm_x10:
+                            channels = {0: 1, 2: 3, 4: 2, 6: 4}[color_type]
+                            pixel_bytes = channels * (depth // 8)
+                            rows = zlib.decompress(b''.join(chunks))
+                            stride = 1 + 17 * pixel_bytes
+                            for row, black_pixels in enumerate(((0, 15, 16), (16,))):
+                                start = row * stride
+                                assert rows[start] == 0
+                                for column in range(17):
+                                    offset = start + 1 + column * pixel_bytes
+                                    assert rows[offset] == (0 if column in black_pixels else 255)
+                            continue
                         if contents in (tga_gray, tga_gray_rle):
                             expected = {0: (123,), 2: (123, 123, 123),
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
