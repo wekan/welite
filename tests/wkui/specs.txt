@@ -975,3 +975,4 @@ scrum-team-settings.e2e.js
 scrum-export-anonymization.e2e.js
 welite-anon-menu.e2e.js
 subtask-landing-list.e2e.js
+settings-drag-reorder.e2e.js: Board Settings / Card reorders each side by drag and drop and by the arrow keys

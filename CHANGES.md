@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Board Settings / Card drag and keyboard reordering passed in macOS
+  WebKit and is registered in the WeLite manifest.
+
 - The addSubtaskCard method uses the existing subtask write and returns the
   created card ID. The shared landing-list case passed in macOS WebKit and
   verifies the parent board’s chosen list on a separate deposit board. It also
