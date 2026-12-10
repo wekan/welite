@@ -294,8 +294,6 @@ Design questions for the maintainer (work goes on with the stated default):
   `meteor_login_token` cookie. Default: the HTML5 view accepts that cookie, and
   the HTML4 view keeps working without any cookie. Is a cookie in the HTML5
   view acceptable for WeLite's no-cookie goal?
-- **Unpoly and interact in the binary.** Weddy's view needs them (about 170 KB).
-  Default: embedded like WeLite's other `public/` files.
 
 ## Implementation checklist
 

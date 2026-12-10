@@ -64,7 +64,14 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                     assert server.poll() is None
                     time.sleep(.05)
                 else:raise AssertionError('Embedded HTTP startup timed out')
-                for url,file in [('/robots.txt',root/'public/robots.txt'),('/i18n/locales.jsn',root/'i18n/locales.jsn'),('/i18n/data/bs.jsn',root/'i18n/data/bs.jsn')]:
+                assets = [
+                    ('/robots.txt', root/'public/robots.txt'),
+                    ('/i18n/locales.jsn', root/'i18n/locales.jsn'),
+                    ('/i18n/data/bs.jsn', root/'i18n/data/bs.jsn'),
+                ]
+                assets.extend((f'/static/{name}', root/'public/static'/name)
+                              for name in ('unpoly.js', 'unpoly.css', 'interact.js'))
+                for url,file in assets:
                     status,_,body=request('GET',url);assert status==200 and body==file.read_bytes(),url
                 for tag, direction in [('am','ltr'),('ckb','rtl'),('ur','rtl')]:
                     locale_file=root/f'i18n/data/{tag}.jsn'

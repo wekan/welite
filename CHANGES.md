@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Embedded HTML5 dependencies
+
+- WeLite embeds Unpoly JavaScript and CSS and interact.js. The macOS linked
+  SQLite test verified that a copied binary serves all three files byte for
+  byte with no external public directory.
+
 ## Webhook destination validation on macOS
 
 - WeLite uses the system resolver on macOS to validate webhook destinations.
