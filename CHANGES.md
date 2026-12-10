@@ -9,6 +9,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Read policy in batches of 16 fields. The focused macOS CLI HTTP fixture
   verified all 70 fields in their original positions, with readable values
   preserved and protected values masked.
+  The full linked SQLite HTTP suite passed with the same batch size.
 
 ## Native board export policy
 
