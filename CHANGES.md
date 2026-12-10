@@ -10,6 +10,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   activity, retention of the named deletion event and sibling activity,
   and rollback on a definition write failure. Focused live FerretDB runs
   pass with linked and CLI SQLite, including multi-board definition changes.
+- Run these checks and the shared JSON null round trip on both SQLite
+  backends with `WELITE_SHARED_CUSTOM_FIELD_LIFECYCLE=1` using the
+  existing `tests/shrhttp.py` harness.
 
 ## REST custom field clear verification
 

@@ -5,6 +5,7 @@ from urllib.parse import quote, urlencode
 from wire import DateMs, Long, Binary, encode
 from pathhttp import run_native as check_native_paths, run_shared as check_shared_paths
 from cfpolicy import run_native as check_native_policy, run_shared as check_shared_policy
+from defdel import shared as check_shared_delete
 from defapi import run_native as check_native_definitions, run_shared as check_shared_definitions
 
 
@@ -118,7 +119,7 @@ def run_native(request, db):
     check_native_policy(call,db,login['id'],'cust-board','cust-list')
 
 
-def run_shared(request, client, db, token):
+def run_shared(request, client, db, token, lifecycle_only=False):
     identity = 'cust-"漢'
     kinds = dict(text='text', array='dropdownMultiSelect', number='number', bool='checkbox', date='date', failure='text', foreign='text')
     definitions = [dict(_id='cust-' + kind, name=kind, type=typ, boardIds=[] if kind == 'foreign' else ['b']) for kind, typ in kinds.items()]
@@ -168,6 +169,16 @@ def run_shared(request, client, db, token):
     def un_fail():
         with sqlite3.connect(db) as con:con.execute('DROP TRIGGER cust_fail')
     base='/api/boards/b/lists/l/cards/' + quote(identity, safe='')
+    if lifecycle_only:
+        status, _, body = call('POST', base + '/customFields/cust-text', {'value': None})
+        assert status == 200 and json.loads(body)['_id'] == identity, (status, body)
+        check('text', None)
+        print('PASS: shared explicit JSON null clears BSON value and GET returns JSON null')
+        def lifecycle_snapshot():
+            return tuple(encode(doc) for name in ('cards', 'customFields', 'activities')
+                         for doc in client.command({'find': name, 'sort': {'_id': 1}})['cursor']['firstBatch'])
+        check_shared_delete(call, client, db, 'b', lifecycle_snapshot)
+        return
     exercise(call, base, snapshot, check, fail, un_fail, True)
     check_shared_paths(call,client,'u')
     check_shared_definitions(call,client,db,'b','u')

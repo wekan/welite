@@ -50,6 +50,10 @@ if selected_backend is not None:
         raise SystemExit('WELITE_SHARED_BACKEND must be linked or cli')
     backends = {selected_backend: backends[selected_backend]}
 strict_shared = os.environ.get('WELITE_SHARED_SHORT_TEST') == '1'
+# Run null clearing and definition deletion on either or both SQLite backends.
+custom_field_lifecycle = os.environ.get('WELITE_SHARED_CUSTOM_FIELD_LIFECYCLE') == '1'
+if custom_field_lifecycle and (upstream or strict_shared):
+    raise SystemExit('Run the custom-field lifecycle fixture separately from upstream or short-name tests')
 if strict_shared and upstream:
     raise SystemExit('Run upstream API tests separately from WELITE_SHARED_SHORT_TEST')
 with sqlite3.connect(':memory:') as con:
@@ -95,7 +99,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
         for key in ['WELITE_SHORT_NAMES','WELITE_SQLITE_EXT','WELITE_ENTROPY_FILE','WELITE_ARGON_SECRET_FILE','REQUIRE_2FA','LDAP_ENABLE','LDAP_LOGIN_FALLBACK','LDAP_MIGRATION_ALLOW_PASSWORD_LOGIN','PASSWORD_LOGIN_ENABLED','ACCOUNTS_COMMON_LOGIN_EXPIRATION_IN_DAYS']:env.pop(key,None)
         if backend=='cli':
             build(root/'src/wlfunc.lpr',out/'ext',['-Cg','-dWLSQLEXT'],'wlfunc.so');env['WELITE_SQLITE_EXT']=str(out/'ext/wlfunc.so')
-        snapshot_control=snapshot_proxy(env,out) if backend=='cli' and not upstream else None
+        snapshot_control=snapshot_proxy(env,out) if backend=='cli' and not upstream and not custom_field_lifecycle else None
         data=out/'data/local/files/db';data.mkdir(parents=True);state=out/'state';state.mkdir()
         mongo_port=port();http_port=port();env['WELITE_PORT']=str(http_port)
         database=data/'wekan.sqlite';shadow=data/'wekan.db';app=None
@@ -155,6 +159,20 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         WELITE_TEST_DB=str(database),
                         WEKAN_PLAYWRIGHT_ALL='0',WEKAN_PLAYWRIGHT_WORKERS='1'),
                         check=True)
+                    continue
+                if custom_field_lifecycle:
+                    password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
+                    client.command({'insert': 'users', 'documents': [
+                        dict(_id='u', username='user', services=dict(password=password))]})
+                    client.command({'insert': 'boards', 'documents': [
+                        dict(_id='b', title='Shared board', slug='shared-board', permission='private',
+                             members=[dict(userId='u', isAdmin=True, isActive=True, isReadOnly=False)])]})
+                    client.command({'insert': 'swimlanes', 'documents': [dict(_id='s', boardId='b', title='Lane')]})
+                    client.command({'insert': 'lists', 'documents': [dict(_id='l', boardId='b', title='List')]})
+                    app = start('')
+                    status, _, body = request('POST', '/users/login', dict(username='user', password='test-password'))
+                    assert status == 200, (backend, status, body)
+                    check_custom_api(request, client, database, json.loads(body)['token'], lifecycle_only=True)
                     continue
                 for extension in (('db',) if strict_shared else ('sqlite','db')):
                     fresh=out/('fresh-'+extension)
