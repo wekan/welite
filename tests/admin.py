@@ -105,6 +105,37 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
             check_admin_tiers(request,tmp,admin)
             db = tmp/'data/local/files/db/wekan.db'
             with sqlite3.connect(db) as con:
+                user_id, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
+                con.executemany("INSERT INTO boards(id,title,slug,createdAt) VALUES(?,?,?,'now')",
+                                [(name, name, name) for name in ('lane-source', 'lane-target')])
+                con.executemany("INSERT INTO board_members(boardId,userId,isAdmin) VALUES(?,?,1)",
+                                [(name, user_id) for name in ('lane-source', 'lane-target')])
+                con.execute("INSERT INTO swimlanes(id,boardId,title,createdAt) VALUES "
+                            "('moving-lane','lane-source','Moving','now'),('existing-lane','lane-target','Existing','now')")
+                con.execute("INSERT INTO lists(id,boardId,swimlaneId,title,createdAt) VALUES "
+                            "('shared-list','lane-source','','Same title','now'),"
+                            "('existing-list','lane-target','existing-lane','Same title','now')")
+                con.execute("INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,dateLastActivity,createdAt,modifiedAt) "
+                            "VALUES('moving-card','lane-source','moving-lane','shared-list','Moving card',?,'now','now','now')",
+                            (user_id,))
+                con.execute("CREATE TABLE IF NOT EXISTS _wl_scrum_containers "
+                            "(kind TEXT,id TEXT,boardId TEXT,document TEXT,PRIMARY KEY(kind,id,boardId))")
+                con.execute("INSERT INTO _wl_scrum_containers VALUES ('list','shared-list','lane-source',?)",
+                            (json.dumps({'_id':'shared-list','boardId':'lane-source','scrumRevision':8,
+                                         'scrum':{'category':'doing'}}),))
+            status, _, body = request('POST', '/_methods/moveBoardObjects',
+                json.dumps(['lane-source', [{'kind':'swimlane','id':'moving-lane'}], {'boardId':'lane-target'}]).encode(),
+                extra_headers={'Cookie':'meteor_login_token='+admin})
+            assert status == 200 and json.loads(body)['result']['moved'] == 1, (status, body)
+            with sqlite3.connect(db) as con:
+                lane, list_id = con.execute("SELECT swimlaneId,listId FROM cards WHERE id='moving-card' AND boardId='lane-target'").fetchone()
+                assert lane == 'moving-lane' and list_id not in ('existing-list', 'shared-list')
+                assert con.execute("SELECT boardId,swimlaneId FROM lists WHERE id=?", (list_id,)).fetchone() == ('lane-target','moving-lane')
+                assert con.execute("SELECT boardId FROM lists WHERE id='shared-list'").fetchone() == ('lane-source',)
+                metadata, = con.execute("SELECT document FROM _wl_scrum_containers WHERE kind='list' AND id=?", (list_id,)).fetchone()
+                assert json.loads(metadata) == {'_id':list_id,'boardId':'lane-target','scrumRevision':8,'scrum':{'category':'doing'}}
+            print('PASS: native cross-board swimlane move preserves shared list placement and Scrum revision')
+            with sqlite3.connect(db) as con:
                 passwords=[json.loads(row[0])['password'] for row in con.execute("SELECT services_json FROM users WHERE username IN ('administrator','member') ORDER BY username")]
             with sqlite3.connect(tmp/'data/admin/files/db/wekan.db') as con:
                 bootstrap_password=json.loads(con.execute('SELECT services_json FROM users').fetchone()[0])['password']
