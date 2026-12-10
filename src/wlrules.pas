@@ -4211,7 +4211,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   SprintApplied:Boolean;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks,DailySql:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
-  SprintIndex,Index:Integer;
+  SprintIndex,Index,PendingOffset,PendingCount:Integer;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
   var Field:string; Date:TJSONData; Stamp:TDateTime; Millis:Int64;
@@ -4454,6 +4454,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       begin
         if Str(Part,'integrityHash')<>Str(Row,'integrityHash') then Exit;
         Selected:=True;
+        PendingOffset:=PriorRecords.Count;
       end;
       if BatchId<>'' then
         if (Str(Part,'entityId')<>BoardId) or (Str(Part,'userId')<>Str(Row,'userId')) or
@@ -4462,6 +4463,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       NextSide:=RecordsOnSide(Part,'newContent');
       if (PreviousSide=nil) or (NextSide=nil) or (PreviousSide.Count=0) or
         (PreviousSide.Count<>NextSide.Count) or (PreviousSide.Count>1000) then Exit;
+      if Str(Part,'_id')=Str(Row,'_id') then PendingCount:=PreviousSide.Count;
       for J:=0 to PreviousSide.Count-1 do
       begin
         PriorRecords.Add(PreviousSide.Items[J].Clone);
@@ -4527,9 +4529,9 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           if not (Entry is TJSONObject) then Exit;
           StoredMeta:=TJSONObject(Entry);
           Applied:=False;
-          if Pending<>nil then
+          if (Pending<>nil) and (Index>=PendingOffset) and (Index<PendingOffset+PendingCount) then
           begin
-            Entry:=Pending.Arrays['revisions'].Items[Index];
+            Entry:=Pending.Arrays['revisions'].Items[Index-PendingOffset];
             if not (Entry is TJSONNumber) or not TryStrToInt64(Entry.AsJSON,SavedRevision) or
               (SavedRevision<0) or (SavedRevision>=High(LongInt)) then Exit;
             LiveRevision:=Extra.Get('scrumRevision',Int64(0));
@@ -4889,7 +4891,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
 begin
-  Result:=False; Error:=''; SprintApplied:=False;
+  Result:=False; Error:=''; SprintApplied:=False; PendingOffset:=0; PendingCount:=0;
   BoardId:=Str(Row,'boardId');
   BatchId:=Str(Row,'batchId');
   WholeBatch:=(BatchId<>'') and (Direction<>'restore');
@@ -4933,8 +4935,8 @@ begin
   if Pending<>nil then
   begin
     Value:=Pending.Find('revisions');
-    if not Closing or WholeBatch or not (Value is TJSONArray) or
-      (Value.Count<>PriorRecords.Count) or
+    if not Closing or not (Value is TJSONArray) or
+      (Value.Count<>PendingCount) or
       (CanonicalHistoryValue(Pending.Find('content'))<>
         CanonicalHistoryValue(Row.Find(IfThen(Direction='undo','previousContent','newContent')))) or
       (CanonicalHistoryValue(Pending.Find('before'))<>
@@ -5032,9 +5034,9 @@ begin
     if (Length(Rows)>1) or ((Direction<>'restore') and (Missing<>(Expected=nil))) then
     begin Error:='history-conflict'; Exit; end;
     if not Missing then Original:=Rows[0][0];
-    if Pending<>nil then
+    if (Pending<>nil) and (SprintIndex>=PendingOffset) and (SprintIndex<PendingOffset+PendingCount) then
     begin
-      Value:=Pending.Arrays['revisions'].Items[SprintIndex];
+      Value:=Pending.Arrays['revisions'].Items[SprintIndex-PendingOffset];
       if not (Value is TJSONNumber) or not TryStrToInt64(Value.AsJSON,SprintRevision) or
         (SprintRevision<0) or (SprintRevision>=High(LongInt)) then begin Error:='history-conflict'; Exit; end;
       Current:=ExactObject(PlainDocument(Original));

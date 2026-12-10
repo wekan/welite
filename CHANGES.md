@@ -709,6 +709,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   shared History checkpoint. Preserve card revisions for moves already
   applied and retire the checkpoint in the same transaction as the replay.
   Preserve the sprint revision too when it matches the applied checkpoint.
+  A checkpoint for one row of a sprint close can also resume the whole
+  batch. The shared 800-card undo verifies that an already-restored card
+  keeps its revision and all remaining cards regain their sprint assignment.
   Retrying a recovered redo with the same request ID returns the saved
   result without advancing the sprint revision or writing another History row.
   Concurrent retries also read the saved result when another request
