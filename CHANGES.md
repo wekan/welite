@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- OPML and Leo downloads apply user anonymization and appear in the export
+  menu. The linked SQLite HTTP suite verified aliased mentions in both
+  outline formats.
+
 - Native PDF uses the board anonymizer and is available in the export menu.
   The linked SQLite suite verified the PDF response, and macOS WebKit
   downloaded `board.pdf` from the menu with anonymization enabled.

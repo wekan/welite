@@ -3508,12 +3508,13 @@ begin
 end;
 
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream; Anonymize:Boolean;
+var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream; Anonymize,SupportsAnonymization:Boolean;
 begin
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, Format='markdown') then Exit;
+  SupportsAnonymization:=(Format='markdown') or (Format='opml') or (Format='leo');
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
-  if (Format='markdown') and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
+  if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if not BoardTextExportType(Format,MediaType,Extension) then
   begin SendError(aResponse,404,'Unknown export format'); Exit; end;
   aResponse.ContentType:=MediaType;

@@ -1077,6 +1077,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     pdf_text=subprocess.check_output(['pdftotext','-','-'],input=body) if shutil.which('pdftotext') else None
                     if pdf_text is not None:
                         assert b'Scoped @user1' in pdf_text and not re.search(rb'Scoped @user(?![0-9])',pdf_text),pdf_text
+                    for format_name in ('opml','leo'):
+                        status,headers,body=request('GET',export_path+'/'+format_name,token=token)
+                        assert status==200 and f'board.{format_name}' in headers['Content-Disposition'],(status,headers)
+                        assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
