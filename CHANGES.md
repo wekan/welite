@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   continuous interval. When widths have gaps, preserve the original
   iteration boundaries.
 
+- Match unbounded greedy noncapturing repeats of a nullable atom, including
+  `(?:a?){200,}`. Global replacement advances after empty matches.
+
 ## REST custom field deletion verification
 
 - The native Admin HTTP suite passes, including deletion of stale field

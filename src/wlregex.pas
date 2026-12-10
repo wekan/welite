@@ -1773,8 +1773,7 @@ var
                 (not Atom.Lazy and not Atoms[GroupStart].Lazy and
                  (Int64(RepeatMin)*(Atoms[GroupStart].Maximum-Atoms[GroupStart].Minimum)+1>=
                   Atoms[GroupStart].Minimum))) and
-               (Atoms[GroupStart].Minimum<=MaxInt div Max(1,RepeatMin)) and
-               ((RepeatMax<MaxInt) or (Atoms[GroupStart].Minimum>0)) then
+               (Atoms[GroupStart].Minimum<=MaxInt div Max(1,RepeatMin)) then
             begin
               Atoms[GroupStart].Minimum:=Atoms[GroupStart].Minimum*RepeatMin;
               if Atoms[GroupStart].Maximum>MaxInt div RepeatMax then
