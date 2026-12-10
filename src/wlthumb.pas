@@ -927,17 +927,22 @@ begin
 end;
 
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
-var MediaType, Ext: string; Position: Int64;
+var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes;
 begin
   Result := MimeType;
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
-  if (Ext <> '.ff') and (Ext <> '.farbfeld') then Exit;
+  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if HasFarbfeldHeader(Input) then Result := 'image/farbfeld';
+    if Ext = '.xbm' then
+    begin
+      if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadXBM(Input, Size, Pixels) then
+        Result := 'image/x-xbitmap';
+    end
+    else if HasFarbfeldHeader(Input) then Result := 'image/farbfeld';
   finally Input.Position := Position; end;
 end;
 

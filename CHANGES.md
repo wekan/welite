@@ -1091,8 +1091,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   libtiff provides both allocation limits. Original downloads remain available.
 - Preview type 0 Wireless Bitmap (WBMP) attachments while preserving the original file.
 - Render X11 bitmap (XBM) attachments as thumbnails and inline Excel
-  previews. The native HTTP suite checks pixel output, truncated input,
-  and oversized dimensions.
+  previews. Recognize valid .xbm uploads sent as application/octet-stream.
+  Native HTTP tests cover pixel output, truncated and oversized input,
+  embedded previews, and byte-for-byte original downloads.
 - Preview visual Netpbm PAM attachments, including grayscale, RGB and alpha
   with 8- or 16-bit samples. Downloads retain the original PAM bytes.
 - Index uploaded PDFs for board search when `pdftotext` is available.
