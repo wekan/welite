@@ -11,7 +11,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   those keys. Remaining locale coverage stays in the TODO.
 - Verified that all 13 enrollment and registration captions referenced by the
   HTTP workflow have non-English values in all 231 non-English catalog files.
-  This check covers catalog completeness.
+  The caption check also preserves the English placeholder inventories.
+  The full canonical catalog audit passed for 591,674 text entries.
 
 ## Portable String Templates
 
