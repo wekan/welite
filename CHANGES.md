@@ -220,6 +220,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Line and absolute anchors can surround the full repeated sequence.
   Fixed text surrounding the repeat can include escaped punctuation and
   whitespace.
+  Shared Chromium coverage verifies literal parentheses in both card views.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.
