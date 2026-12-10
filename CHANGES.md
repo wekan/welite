@@ -204,6 +204,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage verifies hexadecimal ranges in both card views.
   Case-sensitive bracket classes also match Unicode literals and ranges
   without PCRE2, including supplementary characters.
+  Shared Chromium coverage verifies emoji ranges in both card views.
   Shared Chromium coverage verifies mixed classes in minicards and open
   card details.
   A standalone class or dot can use greedy `+`, `*`, or `?` repetition
