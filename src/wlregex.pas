@@ -1319,6 +1319,12 @@ var
                       Atom.PropertyKinds:=[PropertyKind];
                     end;
                   end;
+                'G':
+                  begin
+                    if Length(Atoms)<>0 then Exit;
+                    SearchAnchor:=True;
+                    Atom.Kind:='G';
+                  end;
                 'N':
                   if Copy(Pattern,At,3)='{U+' then
                   begin
@@ -1368,7 +1374,7 @@ var
       Atom.Maximum:=1;
       Atom.Lazy:=False;
       Atom.Quantified:=False;
-      Atom.Assertion:=Atom.Kind in ['b','B','^','$','A','Z','z'];
+      Atom.Assertion:=Atom.Kind in ['b','B','^','$','A','Z','z','G'];
       Atom.GroupWidth:=1;
       Atom.OptionalWidth:=0;
       if QuoteEnd>0 then Exit(True);
@@ -1408,6 +1414,7 @@ var
         '^': Result:=(Position=1) or (MultilineMode and AfterNewline(Position));
         '$': Result:=(Position=LastPosition) or (MultilineMode and (NewlineWidth(Position)>0));
         'A': Result:=Position=1;
+        'G': Result:=True; // The search loop restricts the match start.
         'Z': Result:=(Position=LastPosition) or
           ((NewlineWidth(Position)>0) and (Position+NewlineWidth(Position)=LastPosition));
         'z': Result:=Position=LastPosition;
@@ -1646,6 +1653,8 @@ var
           GroupStart:=GroupStarts[Depth];
           GroupWidth:=Length(Atoms)-GroupStart;
           FixedWidth:=GroupWidth>0;
+          for MemberIndex:=GroupStart to High(Atoms) do
+            if Atoms[MemberIndex].Kind='G' then Exit;
           for MemberIndex:=GroupStart to High(Atoms) do
             if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion or
                (Atoms[MemberIndex].Kind='R') then
