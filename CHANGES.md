@@ -235,6 +235,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Bracket classes combine general categories with literal members and support
   category and class negation.
   A leading caret inside the category braces also negates the category.
+  Category names accept mixed case, embedded separators and the Any property.
   Shared Chromium coverage verifies category captures in both card views.
   Portable bracket expressions also support ASCII POSIX classes and their
   negations, including case-insensitive lower and upper classes.

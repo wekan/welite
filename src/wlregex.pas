@@ -179,7 +179,7 @@ var
     'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
     'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
     'Zs','Zl','Zp','Cc','Cf','Cs','Co','Cn');
-  var Name:string; Category:TUnicodeCategory; Finish:SizeInt; Negated:Boolean;
+  var Name:string; Category:TUnicodeCategory; Finish:SizeInt; Negated:Boolean; ByteValue:Char; Normalized:string;
   begin
     Categories:=[];
     if At>Last then Exit(False);
@@ -197,11 +197,17 @@ var
     end;
     Negated:=Copy(Name,1,1)='^';
     if Negated then Delete(Name,1,1);
+    Normalized:='';
+    for ByteValue in Name do
+      if not (ByteValue in [#9..#13,' ','-','_']) then
+        Normalized:=Normalized+UpCase(ByteValue);
+    Name:=Normalized;
     for Category:=Low(TUnicodeCategory) to High(TUnicodeCategory) do
-      if (Name=Names[Category]) or (Name=Copy(Names[Category],1,1)) then
+      if (Name=UpperCase(Names[Category])) or (Name=Copy(Names[Category],1,1)) then
         Include(Categories,Category);
-    if (Name='L&') or (Name='Lc') or (Name='LC') then
+    if (Name='L&') or (Name='LC') then
       Categories:=[TUnicodeCategory.ucUppercaseLetter,TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucTitlecaseLetter];
+    if Name='ANY' then Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)];
     Result:=Categories<>[];
     if Result and Negated then
       Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)]-Categories;
