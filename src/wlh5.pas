@@ -1019,7 +1019,7 @@ end;
 // has of it - Hide Logo as it stands, and the date format for everyone with
 // its own Save (js-visibility-date-save), which writes only those two.
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
-var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse: Boolean; i: Integer;
+var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse, ListTitle, Forecast: Boolean; i: Integer;
   function Flag(const Name: string): Boolean;
   var V: TJSONData;
   begin
@@ -1039,7 +1039,7 @@ var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardColl
       IfThen(On_, ' is-checked', '') + '" aria-hidden="true"></span><span>' + E(Caption) + '</span></button>';
   end;
 begin
-  MinicardMenu := True; MinicardCollapse := True;
+  MinicardMenu := True; MinicardCollapse := True; ListTitle := True; Forecast := True;
   Id := ''; Format := ''; DateOn := False; Logo := False;
   Doc := nil;
   try
@@ -1056,6 +1056,8 @@ begin
       Logo := Flag('hideLogo');
       MinicardMenu := Shown('cardFieldStates.minicardMenu');
       MinicardCollapse := Shown('cardFieldStates.collapse');
+      ListTitle := Shown('cardFieldStates.listTitle');
+      Forecast := Shown('cardFieldStates.forecast');
     end;
   finally
     Doc.Free;
@@ -1078,6 +1080,8 @@ begin
     '"><h2>' + E(Words.Text('show-on-minicard', 'Show on Minicard')) + '</h2>' +
     MinicardSwitch('minicardMenu', Words.Text('cardDetailsActionsPopup-title', 'Card Actions'), MinicardMenu) +
     MinicardSwitch('collapse', Words.Text('collapse', 'Collapse'), MinicardCollapse) +
+    MinicardSwitch('listTitle', Words.Text('list', 'List') + ' ' + Words.Text('title', 'Title'), ListTitle) +
+    MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
 end;
 
@@ -1145,7 +1149,8 @@ begin
       begin
         Name := TJSONObject(Part).Names[k];
         if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') and
-          (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') then
+          (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
+          (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
         else if Name = 'globalDateFormat' then

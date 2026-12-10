@@ -2103,6 +2103,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Admin Panel Appearance can show or hide per-card list titles on minicards
+  and forecasts on cards. Open boards apply the changes as they are saved.
 - Admin Panel Appearance can show or hide the minicard menu and collapse
   caret site-wide. Open boards update as soon as the settings are saved.
 - Toggle minicard controls from Board Settings with the keyboard. Labels

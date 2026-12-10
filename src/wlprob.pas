@@ -195,7 +195,7 @@ begin
     begin
       Name := Fields.Names[i];
       Target := Plain;
-      if (Collection = 'settings') and ((Name = 'cardFieldStates.minicardMenu') or (Name = 'cardFieldStates.collapse')) then
+      if (Collection = 'settings') and StartsStr('cardFieldStates.', Name) then
       begin
         States := Plain.Find('cardFieldStates');
         if States = nil then
