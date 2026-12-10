@@ -6005,6 +6005,58 @@ function IssueImport(const Source: TJSONData; const FormatName: string): TJSONOb
 var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Issue, Card, Note: TJSONObject;
   Data, Value: TJSONData; I,J,K: Integer; Id, Name, LabelId, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
+  Planning:TJSONObject;
+  Sprints,Releases,PlanningCards:TJSONArray;
+  SprintIndex,ReleaseIndex:TJSONObject;
+  SprintId,ReleaseId:string;
+
+  function PlanningRecord(const Key:string; Records:TJSONArray; Index:TJSONObject):string;
+  var Raw:TJSONData; Item,RecordData:TJSONObject; Name,State,StartText,EndText,TextKey:string;
+    StartDate,EndDate:TDateTime;
+  begin
+    Result:='';
+    Raw:=Issue.Find(Key);
+    if not (Raw is TJSONObject) then Exit;
+    Item:=TJSONObject(Raw);
+    Name:=Copy(Trim(Item.Get('title','')),1,200);
+    Raw:=Item.Find('id');
+    if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) then Result:=Raw.AsString;
+    if Result='' then
+    begin
+      if Name='' then Exit;
+      Result:='title:'+Name;
+    end;
+    if (Length(Result)>200) or (Pos(#0,Result)>0) then Exit('');
+    State:='';
+    Raw:=Item.Find('state');
+    if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) then State:=LowerCase(Raw.AsString);
+    if Key='iteration' then
+    begin
+      if (State<>'') and (State<>'1') and (State<>'2') and (State<>'upcoming') and
+        (State<>'opened') and (State<>'current') and (State<>'started') then Exit('');
+      TextKey:='goal';
+      State:='planned';
+    end
+    else
+    begin
+      TextKey:='notes';
+      State:=IfThen(State='closed','released','planned');
+    end;
+    if Index.Find(Result)<>nil then Exit;
+    if Name='' then Name:=Copy('Iteration '+Result,1,200);
+    RecordData:=TJSONObject.Create(['_id',Result,'name',Name,'state',State,
+      TextKey,Copy(Item.Get('description',''),1,10000),
+      'provenance',TJSONObject.Create(['system','gitlab','recordId',Result])]);
+    Records.Add(RecordData);
+    Index.Add(Result,True);
+    StartText:=Item.Get('start_date','');
+    EndText:=Item.Get('due_date','');
+    if ((StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True)) or
+       ((EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True)) then Exit;
+    if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then Exit;
+    if StartText<>'' then RecordData.Add('plannedStart',StartText);
+    if EndText<>'' then RecordData.Add('plannedEnd',EndText);
+  end;
   function AuthorName(Value: TJSONData): string;
   begin
     Result:='';
@@ -6025,6 +6077,9 @@ begin
   Issues:=TJSONArray(Data);
   GitLab:=FormatName='gitlab';
   Result:=TJSONObject.Create;
+  SprintIndex:=nil;
+  ReleaseIndex:=nil;
+  try
   try
     Board:=TJSONObject.Create(['title',FormatName+' issues']); Result.Add('board',Board);
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
@@ -6034,6 +6089,15 @@ begin
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
+    if GitLab then
+    begin
+      Sprints:=TJSONArray.Create; Releases:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
+      Planning:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
+        'sprints',Sprints,'releases',Releases,'cards',PlanningCards]);
+      Board.Add('scrumTransfer',Planning);
+      SprintIndex:=TJSONObject.Create;
+      ReleaseIndex:=TJSONObject.Create;
+    end;
     for I:=0 to Issues.Count-1 do
     begin
       if not (Issues.Items[I] is TJSONObject) then raise EConvertError.Create('Invalid issue row');
@@ -6062,6 +6126,18 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'title',Issue.Get('title',''),'description',Description,
         'listId',IfThen(Closed,'closed','open'),'dueComplete',Closed,'sort',I]);
       Cards.Add(Card);
+      if GitLab then
+      begin
+        SprintId:=PlanningRecord('iteration',Sprints,SprintIndex);
+        ReleaseId:=PlanningRecord('milestone',Releases,ReleaseIndex);
+        if (SprintId<>'') or (ReleaseId<>'') then
+        begin
+          Planning:=TJSONObject.Create;
+          PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',Planning]));
+          if SprintId<>'' then Planning.Add('sprintId',SprintId);
+          if ReleaseId<>'' then Planning.Add('releaseId',ReleaseId);
+        end;
+      end;
       Author:=ImportAuthorIdentity(Authors,AuthorName(Data));
       if Author<>'' then Card.Add('userId',Author);
       Due:=Issue.Get('due_date','');
@@ -6098,7 +6174,9 @@ begin
         if Note.Get('created_at','')<>'' then TJSONObject(Value).Add('createdAt',Note.Get('created_at',''));
       end;
     end;
+    if GitLab and (Sprints.Count=0) and (Releases.Count=0) then Board.Delete('scrumTransfer');
   except Result.Free; raise; end;
+  finally ReleaseIndex.Free; SprintIndex.Free; end;
 end;
 
 function AsanaImport(const Source: TJSONData): TJSONObject;

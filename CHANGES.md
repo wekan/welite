@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- GitLab imports map planned iterations and milestones to Scrum sprints
+  and releases, including card assignments, dates, and provenance. The
+  shared WebKit case verifies export and reimport into a new board.
+
 - Two shared WebKit cases passed for Jira issue field selection and GitLab
   iteration and milestone export.
 
