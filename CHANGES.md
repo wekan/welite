@@ -8,7 +8,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - GitLab imports map planned iterations and milestones to Scrum sprints
   and releases, including card assignments, dates, and provenance. The
-  shared WebKit case verifies export and reimport into a new board.
+  shared WebKit case verifies export and reimport into a new board. Closed
+  iterations without snapshots are reported and skipped while milestones
+  still import.
 
 - Two shared WebKit cases passed for Jira issue field selection and GitLab
   iteration and milestone export.

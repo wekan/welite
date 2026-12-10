@@ -222,7 +222,7 @@ so a WeKan link opens the same page in WeLite.
   Bring the remaining test cases into both manifests as their coverage is verified.
   Verify the upstream linked String Template client-store assertions.
   Complete Jira and GitLab Scrum import parity. The upstream GitLab import
-  still has gaps in omission controls and reporting skipped closed iterations. The Jira cases still fail metadata
+  still needs a control to omit Scrum planning. The Jira cases still fail metadata
   import and the expected validation error.
   Implement and verify shared Scrum undo-finalization checkpoints. WeLite
   commits the mutations, source row updates, and optional keyed receipt in

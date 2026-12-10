@@ -6008,7 +6008,7 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
   Planning:TJSONObject;
   Sprints,Releases,PlanningCards:TJSONArray;
   SprintIndex,ReleaseIndex:TJSONObject;
-  SprintId,ReleaseId:string;
+  SprintId,ReleaseId,PlanningLosses:string;
 
   function PlanningRecord(const Key:string; Records:TJSONArray; Index:TJSONObject):string;
   var Raw:TJSONData; Item,RecordData:TJSONObject; Name,State,StartText,EndText,TextKey:string;
@@ -6032,6 +6032,17 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
     if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) then State:=LowerCase(Raw.AsString);
     if Key='iteration' then
     begin
+      if (State='3') or (State='closed') then
+      begin
+        if SprintIndex.Find(Result)=nil then
+        begin
+          SprintIndex.Add(Result,False);
+          if Name='' then Name:='Iteration '+Result;
+          if Length(PlanningLosses)<12000 then
+            PlanningLosses:=PlanningLosses+'closed iteration "'+Name+'" is not imported because the export lacks commitment and close snapshots'+LineEnding;
+        end;
+        Exit('');
+      end;
       if (State<>'') and (State<>'1') and (State<>'2') and (State<>'upcoming') and
         (State<>'opened') and (State<>'current') and (State<>'started') then Exit('');
       TextKey:='goal';
@@ -6042,7 +6053,11 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
       TextKey:='notes';
       State:=IfThen(State='closed','released','planned');
     end;
-    if Index.Find(Result)<>nil then Exit;
+    if Index.Find(Result)<>nil then
+    begin
+      if not Index.Get(Result,False) then Result:='';
+      Exit;
+    end;
     if Name='' then Name:=Copy('Iteration '+Result,1,200);
     RecordData:=TJSONObject.Create(['_id',Result,'name',Name,'state',State,
       TextKey,Copy(Item.Get('description',''),1,10000),
@@ -6175,6 +6190,7 @@ begin
       end;
     end;
     if GitLab and (Sprints.Count=0) and (Releases.Count=0) then Board.Delete('scrumTransfer');
+    if PlanningLosses<>'' then Result.Add('importLosses',Trim(PlanningLosses));
   except Result.Free; raise; end;
   finally ReleaseIndex.Free; SprintIndex.Free; end;
 end;
