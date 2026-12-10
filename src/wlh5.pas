@@ -1931,7 +1931,7 @@ end;
 // - and each field of the card the user may see, with its cardCustomField-*
 // editor, whose fields are on the page only while it is open.
 function CustomFieldsSection(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId, CardId: string;
-  Writable: Boolean): string;
+  Writable: Boolean; LinkedTemplateView: Boolean = False): string;
 var R, Items: TWLRows; i, j: Integer; Id, Name, Kind, Value, Shown, Action, Editor, Body, Close, Copy_: string;
   Editable, Checked: Boolean; Parsed: TJSONData; Arr: TJSONArray;
   function ItemName(const ItemId: string): string;
@@ -1942,21 +1942,21 @@ var R, Items: TWLRows; i, j: Integer; Id, Name, Kind, Value, Shown, Action, Edit
   end;
 begin
   Result := '';
-  if not (Writable and BoardAllows(Db, BoardId, 'allowsCustomFields')) then Exit;
+  if not ((Writable or LinkedTemplateView) and BoardAllows(Db, BoardId, 'allowsCustomFields')) then Exit;
   R := Db.Query('SELECT f.id,f.name,f.type,COALESCE(v.value,''''),COALESCE(f.currencyCode,''''),' +
     'COALESCE(f.stringtemplateFormat,''%{value}''),COALESCE(f.stringtemplateSeparator,'' '') FROM card_custom_field_values v ' +
     'JOIN custom_fields f ON f.id=v.customFieldId JOIN custom_field_boards b ON b.customFieldId=f.id AND b.boardId=' +
     QuotedStr(BoardId) + ' WHERE v.cardId=' + QuotedStr(CardId) + ' AND ' +
-    FieldCardKindExpression('f.id', 'v.cardId') + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
+    FieldCardKindExpression('f.id', 'v.cardId') + IfThen(LinkedTemplateView, ' AND f.type=''stringtemplate''', '') + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
   Result := '<div class="card-details-group card-details-group-custom-fields">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="customFields" role="button" tabindex="0">' +
     '<i class="fa fa-caret-down"></i><i class="fa fa-list-alt"></i> ' + E(Words.Text('custom-fields', 'Custom Fields')) +
-    '<a class="card-details-section-menu js-open-custom-fields-settings" href="#" title="' +
+    IfThen(not LinkedTemplateView, '<a class="card-details-section-menu js-open-custom-fields-settings" href="#" title="' +
     HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) + '" aria-label="' + HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) +
     '"><i class="fa fa-navicon"></i></a><button class="custom-fields-layout-toggle js-section-open-only" id="toggleCustomFieldsGridButton" ' +
     'type="button" title="' + HtmlAttr(Words.Text('change', 'Change') + ' ' + Words.Text('custom-fields', 'Custom Fields') + ' ' +
     Words.Text('layout', 'Layout')) + '" aria-label="' + HtmlAttr(Words.Text('change', 'Change') + ' ' +
-    Words.Text('custom-fields', 'Custom Fields') + ' ' + Words.Text('layout', 'Layout')) + '"><i class="fa fa-th-large"></i></button></h3>' +
+    Words.Text('custom-fields', 'Custom Fields') + ' ' + Words.Text('layout', 'Layout')) + '"><i class="fa fa-th-large"></i></button>', '') + '</h3>' +
     '<div class="card-details-group-body ' + IfThen(ProfileFlag(Db, S.UserId, 'customFieldsGrid'), 'custom-fields-one-per-row',
     'custom-fields-grid') + '">';
   Close := '<div class="edit-controls clearfix"><button class="primary" type="submit">' + E(Words.Text('save', 'Save')) +
@@ -1965,7 +1965,7 @@ begin
   begin
     Id := R[i][0]; Name := R[i][1]; Kind := R[i][2]; Value := R[i][3];
     if not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, Id, False) then Continue;
-    Editable := ViewFieldAllowed(Db, S.UserId, BoardId, CardId, Id, True);
+    Editable := Writable and ViewFieldAllowed(Db, S.UserId, BoardId, CardId, Id, True);
     Items := Db.Query('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(Id) + ' ORDER BY sort,id;');
     // The value as it is shown.
     Shown := Value;
@@ -7806,7 +7806,15 @@ begin
     PutSection(Sections, 'poker', PokerSection(Db, Words, S.UserId, BoardId, CardId));
     PutSection(Sections,'scrum',ScrumCardValues(Words,Card[0][11],ScrumVisibility,'card',SprintNames,ReleaseNames,False,IssueBadge,
       BoardId,IfThen(TextEditor,CardId,''),Card[0][12]));
-    PutSection(Sections, 'customFields', CustomFieldsSection(Db, Words, S, BoardId, CardId, Writable));
+    if Card[0][14] = 'cardType-linkedCard' then
+    begin
+      if ViewCardSource(Db, BoardId, CardId, FieldBoard, FieldCard) and
+         (BoardCanRead(Db, S.UserId, FieldBoard) or
+           (AssignedOnlyMember(Db, S.UserId, FieldBoard) and CardAssignedTo(Db, S.UserId, FieldBoard, FieldCard))) then
+        PutSection(Sections, 'customFields', CustomFieldsSection(Db, Words, S, FieldBoard, FieldCard, False, True));
+    end
+    else
+      PutSection(Sections, 'customFields', CustomFieldsSection(Db, Words, S, BoardId, CardId, Writable));
     if BoardAllows(Db, BoardId, 'allowsAttachments') then
       PutSection(Sections, 'attachments', AttachmentsSection(Db, Words, BoardId, CardId, Writable,
         Writable and BoardCanAdmin(Db, S.UserId, BoardId)));

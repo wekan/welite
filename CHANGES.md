@@ -31,6 +31,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Linked card details show readable source String Templates without source
+  edit controls. Chromium verifies source context in both card views.
 - WeLite refreshes String Template context on minicards and open card
   details after direct database edits to titles, card placement and template
   format. The upstream case passes in Chromium and macOS WebKit on both apps.
