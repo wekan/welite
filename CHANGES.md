@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## WIP limit groups
 
+- Enabled WIP group badges show the total active cards across member lists
+  and highlight counts above the limit. The shared archive and disabled-group
+  case passed in macOS WebKit on both apps.
+
 - The shared macOS WebKit case verifies creating, editing, and removing
   WIP groups, alongside validation and administrator access checks.
 
