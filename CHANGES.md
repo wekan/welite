@@ -39,6 +39,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Thirty-two Scrum configuration and release assignment cases passed in
+  macOS WebKit, including sprint lifecycle, backlog ranks, and planning
+  transfer.
+
 - Five shared Scrum reporting cases passed in macOS WebKit on both apps.
   They verify assigned-card scope, measured gaps, stale responses,
   history window truncation, and incomplete Sprint Report history.
