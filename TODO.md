@@ -259,9 +259,8 @@ so a WeKan link opens the same page in WeLite.
 
 Found on the way, not part of this goal:
 
-- **Rerun `tests/shrhttp.py` for the current HTML4 view.** Verify the full
-  suite against the current FerretDB build on linked and CLI SQLite, including
-  the explicit ObjectId list selection and typed relationship scope checks.
+- **Finish the CLI SQLite run of `tests/shrhttp.py` for the current HTML4
+  view.** Verify the full shared suite against the current FerretDB build.
 
 Design questions for the maintainer (work goes on with the stated default):
 

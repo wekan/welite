@@ -8,7 +8,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - WeLite uses the system resolver on macOS to validate webhook destinations.
   The resolver test accepts public IPv4 and IPv6 destinations and rejects
-  loopback addresses. The full shared HTTP suite passed on linked SQLite.
+  loopback addresses.
+- The full `tests/shrhttp.py` suite passed on macOS with linked SQLite and
+  the companion FerretDB binary. It verified the explicit ObjectId list
+  export, typed relationship scope, and cookie-free HTML4 webhook forms.
 - The shared HTTP fixture allows up to 60 seconds by default for CLI SQLite
   requests. The macOS retry passed the card date update that exceeded the
   original 10-second deadline.
