@@ -31,12 +31,25 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
       Result:=(Position>=1) and (Position<=Length(Value)) and
         (Value[Position] in ['a'..'z','A'..'Z','0'..'9','_']);
+    end;
+
+    function MatchesClass(Position:SizeInt):Boolean;
+    var ByteValue:Char;
+    begin
+      ByteValue:=Value[Position];
+      case CharacterClass of
+        '.': Result:=((Options and DotAll)<>0) or (ByteValue<>#10);
+        'd','D': Result:=(ByteValue in ['0'..'9'])=(CharacterClass='d');
+        's','S': Result:=(ByteValue in [#9,#10,#12,#13,' '])=(CharacterClass='s');
+        'w','W': Result:=IsWordAt(Position)=(CharacterClass='w');
+        else Result:=False;
+      end;
     end;
 
     function ExpandReplacement(const Matched:string):string;
@@ -62,7 +75,11 @@ var
     StartWord:=#0; EndWord:=#0;
     Literal:=''; PatternAt:=1;
     if StartAnchor then Inc(PatternAt);
-    AnyCharacter:=Pattern='.';
+    CharacterClass:=#0;
+    if Pattern='.' then CharacterClass:='.'
+    else if (Length(Pattern)=2) and (Pattern[1]=#92) and
+      (Pattern[2] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[2];
+    AnyCharacter:=CharacterClass<>#0;
     if AnyCharacter then PatternAt:=Length(Pattern)+1;
     while PatternAt<=Length(Pattern) do
     begin
@@ -164,8 +181,11 @@ var
       MatchSize:=Length(Literal);
       if AnyCharacter then
       begin
-        if (Options and DotAll)=0 then
-          while (SearchAt<=Length(Subject)) and (Subject[SearchAt]=#10) do Inc(SearchAt);
+        while (SearchAt<=Length(Subject)) and not MatchesClass(SearchAt) do
+        begin
+          Inc(SearchAt);
+          while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
+        end;
         if SearchAt>Length(Subject) then Break;
         Found:=SearchAt;
         MatchSize:=1;
