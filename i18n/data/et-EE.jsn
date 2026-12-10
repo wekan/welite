@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Säilita tahvli praegune olek",
   "scrum-history-checkpoint-discard-confirm": "Kas jätta kõik kirjed praegusesse olekusse, sealhulgas muudatused, mille peatunud toiming juba kirjutas?",
   "scrum-history-checkpoint-counts": "__total__ muudatusest kirjutati __applied__, __pending__ jäi kirjutamata ja __conflicted__ on vahepeal keegi teine muutnud.",
-  "scrum-history-checkpoint-rollback": "Pööra muudatused tagasi"
+  "scrum-history-checkpoint-rollback": "Pööra muudatused tagasi",
+  "scrum-history-checkpoint-hint": "Tagasipööramine taastab iga muudetud kirje varasema oleku. See on võimalik ainult siis, kui keegi teine pole neid kirjeid vahepeal muutnud. Tahvli praeguse oleku säilitamine eemaldab peatunud toimingu ega muuda ühtegi kirjet. Mõlemad valikud salvestatakse halduspaneeli jaotises Probleemid, Taastamine."
 }

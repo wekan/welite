@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Manter o quadro como está",
   "scrum-history-checkpoint-discard-confirm": "Manter cada registo no estado atual, incluindo as alterações que a operação interrompida já escreveu?",
   "scrum-history-checkpoint-counts": "Foram escritas __applied__ de __total__ alterações, __pending__ não foram escritas e __conflicted__ foram modificadas por outra pessoa desde então.",
-  "scrum-history-checkpoint-rollback": "Reverter"
+  "scrum-history-checkpoint-rollback": "Reverter",
+  "scrum-history-checkpoint-hint": "A reversão repõe cada registo alterado no seu estado anterior; só é proposta quando ninguém mais alterou esses registos desde então. Manter o quadro como está remove a operação interrompida sem alterar qualquer registo. Em ambos os casos, a ação é registada em Painel de administração, Problemas, Recuperação."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Boloka poto e le ka fao e lego ka gona",
   "scrum-history-checkpoint-discard-confirm": "Boloka rekoto ye nngwe le ye nngwe e le ka fao e lego ka gona bjale, go akaretša diphetogo tše tiro ye e emišitšwego e šetšego e di ngwadile?",
   "scrum-history-checkpoint-counts": "Go ngwadilwe diphetogo tše __applied__ go tše __total__, tše __pending__ ga se tša ngwalwa, gomme tše __conflicted__ di fetotšwe ke motho yo mongwe go tloga ka nako yeo.",
-  "scrum-history-checkpoint-rollback": "Bušetša morago"
+  "scrum-history-checkpoint-rollback": "Bušetša morago",
+  "scrum-history-checkpoint-hint": "Go bušetša morago go bušetša rekoto ye nngwe le ye nngwe ye e fetotšwego boemong bja yona bja pele; go hwetšagala fela ge go se motho yo mongwe yo a fetotšego direkoto tšeo go tloga ka nako yeo. Go boloka poto e le ka fao e lego ka gona go tloša tiro ye e emišitšwego gomme ga go fetole direkoto. Kgetho efe goba efe e ngwalwa go Phanele ya Molaodi, Mathata, Pušetšo."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Ten la taule come che e je",
   "scrum-history-checkpoint-discard-confirm": "Tignî ogni regjistrazion come che e je cumò, includûts i cambiaments che la operazion fermade e à za scrit?",
   "scrum-history-checkpoint-counts": "__applied__ di __total__ cambiaments a son stâts scrits, __pending__ no, e __conflicted__ a son stâts cambiâts di cualchidun altri intant.",
-  "scrum-history-checkpoint-rollback": "Torne indaûr"
+  "scrum-history-checkpoint-rollback": "Torne indaûr",
+  "scrum-history-checkpoint-hint": "Tornâ indaûr al torne a meti ogni regjistrazion cambiade come che e jere prime; al ven ufiert dome cuant che nissun altri al à cambiât chês regjistrazions intant. Tignî la taule come che e je al gjave la operazion fermade e nol cambie nissune regjistrazion. In ogni câs, al ven regjistrât in Panel di aministratôr, Problemis, Ripristin."
 }

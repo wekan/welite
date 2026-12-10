@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "ሰሌዳውን እንዳለ አቆይ",
   "scrum-history-checkpoint-discard-confirm": "የቆመው ክዋኔ አስቀድሞ የጻፋቸውን ለውጦች ጨምሮ እያንዳንዱን መዝገብ አሁን እንዳለ ይቆይ?",
   "scrum-history-checkpoint-counts": "__applied__ ከ __total__ ለውጦች ተጽፈዋል፣ __pending__ አልተጻፉም፣ __conflicted__ ደግሞ ከዚያ ወዲህ በሌላ ሰው ተቀይረዋል።",
-  "scrum-history-checkpoint-rollback": "መልሰህ አንከባልል"
+  "scrum-history-checkpoint-rollback": "መልሰህ አንከባልል",
+  "scrum-history-checkpoint-hint": "መልሶ ማንከባለል እያንዳንዱን የተቀየረ መዝገብ ቀድሞ እንደነበረ ይመልሳል፤ የሚቀርበው ከዚያ ወዲህ ማንም ሌላ ሰው እነዚያን መዛግብት ካልቀየረ ብቻ ነው። ሰሌዳውን እንዳለ ማቆየት የቆመውን ክዋኔ ያስወግዳል እና ምንም መዝገብ አይቀይርም። በሁለቱም መንገድ፣ በየአስተዳዳሪ ፓነል፣ ችግሮች፣ መልሶ ማግኛ ውስጥ ይመዘገባል።"
 }

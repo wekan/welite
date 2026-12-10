@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "पट्टकेँ जेना अछि तेना राखू",
   "scrum-history-checkpoint-discard-confirm": "प्रत्येक अभिलेख एखन जेना अछि तेना राखू, रुकल कार्रवाई द्वारा पहिने लिखल बदलाव सहित?",
   "scrum-history-checkpoint-counts": "__total__ मे सँ __applied__ बदलाव लिखल गेल, __pending__ नहि लिखल गेल, आ __conflicted__ तकर बाद आन कियो बदलि देलक।",
-  "scrum-history-checkpoint-rollback": "वापस लिअ"
+  "scrum-history-checkpoint-rollback": "वापस लिअ",
+  "scrum-history-checkpoint-hint": "वापस लेनाइ प्रत्येक बदलल अभिलेखकेँ पहिने जकाँ कऽ दैत अछि; ई केवल तखने देल जाइत अछि जखन तकर बाद कियो आन ओहि अभिलेख सभकेँ नहि बदलने हो। पट्टकेँ जेना अछि तेना रखनाइ रुकल कार्रवाई हटबैत अछि आ कोनो अभिलेख नहि बदलैत अछि। दुनू स्थिति मे, ई प्रशासक पैनल, Problems, Recovery मे दर्ज होइत अछि।"
 }

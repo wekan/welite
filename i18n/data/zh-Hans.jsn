@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "保留看板现状",
   "scrum-history-checkpoint-discard-confirm": "保留每条记录的当前状态，包括停止的操作已经写入的更改？",
   "scrum-history-checkpoint-counts": "已写入 __applied__ / __total__ 项更改，__pending__ 项未写入，__conflicted__ 项此后被其他人更改。",
-  "scrum-history-checkpoint-rollback": "回滚"
+  "scrum-history-checkpoint-rollback": "回滚",
+  "scrum-history-checkpoint-hint": "回滚会将每条已更改的记录恢复到之前的状态；仅当此后没有其他人更改这些记录时才可用。保留看板现状会移除停止的操作，但不更改任何记录。无论选择哪种方式，都会记入管理面板的“问题 → 恢复”。"
 }

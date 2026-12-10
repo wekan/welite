@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "A tábla jelenlegi állapotának megtartása",
   "scrum-history-checkpoint-discard-confirm": "Maradjon minden rekord a jelenlegi állapotában, beleértve a leállt művelet által már rögzített módosításokat is?",
   "scrum-history-checkpoint-counts": "A(z) __total__ módosításból __applied__ rögzítve lett, __pending__ nem lett rögzítve, és __conflicted__ elemet azóta másvalaki módosított.",
-  "scrum-history-checkpoint-rollback": "Korábbi állapot visszaállítása"
+  "scrum-history-checkpoint-rollback": "Korábbi állapot visszaállítása",
+  "scrum-history-checkpoint-hint": "A visszaállítás minden módosított rekordot a korábbi állapotára állít vissza. Csak akkor érhető el, ha azóta senki más nem módosította ezeket a rekordokat. A tábla jelenlegi állapotának megtartása eltávolítja a leállt műveletet, és egyetlen rekordot sem módosít. Mindkét lehetőség naplózásra kerül az Adminisztrációs panel Problémák, Helyreállítás részében."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Kipim bod olsem we i stap",
   "scrum-history-checkpoint-discard-confirm": "Kipim evri rekod olsem we i stap naoia, wetem ol jenis we wok we i stop i raetem finis?",
   "scrum-history-checkpoint-counts": "__applied__ long __total__ jenis oli raet, __pending__ oli no raet, mo __conflicted__ narafala man i jenisim afta.",
-  "scrum-history-checkpoint-rollback": "Tanem i go bak"
+  "scrum-history-checkpoint-rollback": "Tanem i go bak",
+  "scrum-history-checkpoint-hint": "Tanem i go bak i putum evri rekod we i jenis olsem we i stap bifo; i stap nomo taem i no gat narafala man we i jenisim ol rekod ia afta. Kipim bod olsem we i stap i tekemaot wok we i stop mo i no jenisim eni rekod. Wanem rod yu jusum, i stap long Panel blong admin, Ol problem, Rekavri."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Pirqa kunjamäki ukham imaña",
   "scrum-history-checkpoint-discard-confirm": "Taqi qillqanak jichhax kunjamäki ukham imañati, sayt'at lurawix niya qillqki uka mayjt'awinakamp chika?",
   "scrum-history-checkpoint-counts": "__applied__ / __total__ mayjt'awinakaw qillqata, __pending__ janiw qillqatäkiti, ukat __conflicted__ yaqhaniw jilat mayjt'ayi.",
-  "scrum-history-checkpoint-rollback": "Qhiparu kutt'ayaña"
+  "scrum-history-checkpoint-rollback": "Qhiparu kutt'ayaña",
+  "scrum-history-checkpoint-hint": "Qhiparu kutt'ayañax taqi mayjt'at qillqanak nayrjam kutt'ayi; jilat janiw khitis uka qillqanak mayjt'aykiti ukhakiw churasi. Pirqa kunjamäki ukham imañax sayt'at lurawi apaqi ukat janiw kuna qillqanakas mayjt'aykiti. Kunjamatsa, Admin Panel, Problems, Recovery ukanw qillqasi."
 }

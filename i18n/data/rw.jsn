@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Gumana ikibaho uko kiri",
   "scrum-history-checkpoint-discard-confirm": "Gumana buri nyandiko uko iri ubu, harimo n'impinduka igikorwa cyahagaze cyamaze kwandika?",
   "scrum-history-checkpoint-counts": "Impinduka __applied__ kuri __total__ zanditswe, __pending__ ntizanditswe, naho __conflicted__ zahinduwe n'undi muntu kuva icyo gihe.",
-  "scrum-history-checkpoint-rollback": "Subiza inyuma"
+  "scrum-history-checkpoint-rollback": "Subiza inyuma",
+  "scrum-history-checkpoint-hint": "Gusubiza inyuma bisubiza buri nyandiko yahindutse uko yari iri mbere; bitangwa gusa iyo nta wundi wahinduye izo nyandiko kuva icyo gihe. Kugumana ikibaho uko kiri bikuraho igikorwa cyahagaze kandi ntibihindura inyandiko. Uko byagenda kose, byandikwa mu Buyobozi, Ibibazo, Kugarura."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Mantendu arbela dagoen bezala",
   "scrum-history-checkpoint-discard-confirm": "Erregistro guztiak orain dauden bezala mantendu, gelditutako eragiketak dagoeneko idatzitako aldaketak barne?",
   "scrum-history-checkpoint-counts": "__total__ aldaketatik __applied__ idatzi dira, __pending__ ez dira idatzi, eta beste norbaitek __conflicted__ aldatu ditu ordutik.",
-  "scrum-history-checkpoint-rollback": "Atzera egin"
+  "scrum-history-checkpoint-rollback": "Atzera egin",
+  "scrum-history-checkpoint-hint": "Atzera egiteak aldatutako erregistro bakoitza lehen zegoen bezala uzten du; ordutik beste inork erregistro horiek aldatu ez dituenean bakarrik eskaintzen da. Arbela dagoen bezala mantentzeak gelditutako eragiketa kentzen du eta ez du erregistrorik aldatzen. Bi kasuetan, Administrazio panela, Arazoak, Berreskuratzea atalean erregistratzen da."
 }

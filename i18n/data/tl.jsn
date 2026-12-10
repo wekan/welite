@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Panatilihin ang pisara kung ano ito",
   "scrum-history-checkpoint-discard-confirm": "Panatilihin ang bawat tala kung ano ito ngayon, kasama ang mga pagbabagong naisulat na ng nakahintong operasyon?",
   "scrum-history-checkpoint-counts": "__applied__ sa __total__ pagbabago ang naisulat, __pending__ ang hindi, at __conflicted__ ang binago ng ibang tao mula noon.",
-  "scrum-history-checkpoint-rollback": "I-rollback"
+  "scrum-history-checkpoint-rollback": "I-rollback",
+  "scrum-history-checkpoint-hint": "Ibinabalik ng rollback ang bawat binagong tala sa dati nitong anyo; iniaalok lamang ito kapag walang ibang nagbago ng mga talang iyon mula noon. Ang pagpapanatili sa pisara kung ano ito ay nag-aalis ng nakahintong operasyon at walang binabagong tala. Alinman dito, naitatala ito sa Panel ng Tagapangasiwa, Mga problema, Recovery."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Teu le laupapa e pei ona i ai",
   "scrum-history-checkpoint-discard-confirm": "Teu faamaumauga uma e pei ona i ai nei, e aofia ai suiga ua uma ona tusia e le galuega na taofi?",
   "scrum-history-checkpoint-counts": "__applied__ o __total__ suiga na tusia, __pending__ e lei tusia, ma __conflicted__ na suia e se isi talu mai.",
-  "scrum-history-checkpoint-rollback": "Toe faafoi i tua"
+  "scrum-history-checkpoint-rollback": "Toe faafoi i tua",
+  "scrum-history-checkpoint-hint": "O le toe faafoi i tua e toe tuu ai faamaumauga uma ua suia e pei ona sa i ai muamua; e ofo mai na o le taimi e leai se isi na suia na faamaumauga talu mai. O le teuina o le laupapa e pei ona i ai e aveese ai le galuega na taofi ma e le suia ai ni faamaumauga. Soo se auala, e faamaumauina i le Admin Panel, Problems, Recovery."
 }

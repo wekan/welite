@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Sabuuradda sideeda u daa",
   "scrum-history-checkpoint-discard-confirm": "Diiwaan kasta ma lagu hayaa sida uu hadda yahay, oo ay ku jiraan isbeddelladii ay hawsha joogsatay hore u qortay?",
   "scrum-history-checkpoint-counts": "__applied__ ka mid ah __total__ isbeddel ayaa la qoray, __pending__ lama qorin, __conflicted__na qof kale ayaa beddelay tan iyo markaas.",
-  "scrum-history-checkpoint-rollback": "Dib ugu celi sidii hore"
+  "scrum-history-checkpoint-rollback": "Dib ugu celi sidii hore",
+  "scrum-history-checkpoint-hint": "Dib-u-celintu waxay diiwaan kasta oo la beddelay ku celisaa sidii uu markii hore ahaa; waxaa la heli karaa oo keliya haddii uusan qof kale beddelin diiwaannadaas tan iyo markaas. In sabuuradda sideeda loo daayo waxay tirtirtaa hawsha joogsatay mana beddesho wax diiwaan ah. Labada doorashoba waxaa lagu diiwaangeliyaa Guddiga Maamulka, Dhibaatooyinka, Soo-celinta."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Denc tablo bi ni mu nekk",
   "scrum-history-checkpoint-discard-confirm": "Denc kayit yépp ni ñu nekk léegi, boole ci coppite yi jëf bi taxaw bind ba noppi?",
   "scrum-history-checkpoint-counts": "__applied__ ci __total__ coppite bind nañu leen, __pending__ binduñu leen, te __conflicted__ keneen soppi na leen ginaaw gi.",
-  "scrum-history-checkpoint-rollback": "Dellu ginaaw"
+  "scrum-history-checkpoint-rollback": "Dellu ginaaw",
+  "scrum-history-checkpoint-hint": "Dellu ginaaw dafay delloo kayit yépp yu soppiku ni ñu nekkoon; dañu koy may rekk su kenn soppiwul kayit yooyu ginaaw gi. Denc tablo bi ni mu nekk dafay dindi jëf bi taxaw te du soppi benn kayit. Ci ñaar yépp, dañu koy bind ci Paneelu admin, Jafe-jafe, Delloo."
 }

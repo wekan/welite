@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Ohrani tablo takšno, kot je",
   "scrum-history-checkpoint-discard-confirm": "Ohranite vse zapise v trenutnem stanju, vključno s spremembami, ki jih je ustavljena operacija že zapisala?",
   "scrum-history-checkpoint-counts": "Zapisanih je __applied__ od __total__ sprememb, __pending__ jih ni bilo zapisanih, __conflicted__ pa jih je od takrat spremenil nekdo drug.",
-  "scrum-history-checkpoint-rollback": "Povrni spremembe"
+  "scrum-history-checkpoint-rollback": "Povrni spremembe",
+  "scrum-history-checkpoint-hint": "Povrnitev vrne vsak spremenjeni zapis v prejšnje stanje; na voljo je samo, če od takrat teh zapisov ni spremenil nihče drug. Če tablo ohranite takšno, kot je, se ustavljena operacija odstrani, noben zapis pa se ne spremeni. Obe možnosti se zabeležita v skrbniški plošči, Težave, Obnovitev."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Ilisarnaat taamaattoq toqqoruk",
   "scrum-history-checkpoint-discard-confirm": "Allattukkat tamarmik massakkutut pissusiat toqqussavigit, allannguutit suliap unigaasup allareersai ilanngullugit?",
   "scrum-history-checkpoint-counts": "Allannguutit __applied__ / __total__ allanneqarput, __pending__ allanneqanngillat, __conflicted__-ilu taamanimiit allamit allanngortinneqarsimapput.",
-  "scrum-history-checkpoint-rollback": "Utertiguk"
+  "scrum-history-checkpoint-rollback": "Utertiguk",
+  "scrum-history-checkpoint-hint": "Utertitsinikkut allattukkat allanngortinneqarsimasut tamarmik siornatigutut pissusiannut utertinneqartarput; taamaallaat neqeroorutigineqartarpoq kia allap allattukkat taakku taamanimiit allanngortissimanngippagit. Ilisarnaat taamaattoq toqqorlugu suliaq unigaasoq peerneqartarpoq allattukkallu allanngortinneqaratik. Qanorluunniit iliorutit, Aqutsisup iserfiani, Ajornartorsiutini, Utertitsinermi allattorneqassaaq."
 }

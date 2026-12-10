@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Zadrži trenutačno stanje ploče",
   "scrum-history-checkpoint-discard-confirm": "Zadržati svaki zapis u trenutačnom stanju, uključujući promjene koje je zaustavljena radnja već zapisala?",
   "scrum-history-checkpoint-counts": "Zapisano je __applied__ od __total__ promjena, __pending__ nije zapisano, a __conflicted__ je u međuvremenu promijenio netko drugi.",
-  "scrum-history-checkpoint-rollback": "Vrati prethodno stanje"
+  "scrum-history-checkpoint-rollback": "Vrati prethodno stanje",
+  "scrum-history-checkpoint-hint": "Vraćanje vraća svaki promijenjeni zapis u prethodno stanje; dostupno je samo ako nitko drugi u međuvremenu nije promijenio te zapise. Zadržavanje trenutačnog stanja ploče uklanja zaustavljenu radnju i ne mijenja zapise. Oba se postupka bilježe u odjeljku Administratorska ploča, Problemi, Oporavak."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Sungani bolodi monga lilili",
   "scrum-history-checkpoint-discard-confirm": "Sungani cholembedwa chilichonse monga chilili tsopano, kuphatikizapo zosintha zomwe ntchito yoyimitsidwa yalemba kale?",
   "scrum-history-checkpoint-counts": "Zosintha __applied__ mwa __total__ zinalembedwa, __pending__ sizinalembedwe, ndipo __conflicted__ zinasinthidwa ndi wina kuyambira pamenepo.",
-  "scrum-history-checkpoint-rollback": "Bwezerani mmbuyo"
+  "scrum-history-checkpoint-rollback": "Bwezerani mmbuyo",
+  "scrum-history-checkpoint-hint": "Kubwezera mmbuyo kumabwezeretsa cholembedwa chilichonse chosinthidwa monga chinalili kale; kumaperekedwa pokhapokha palibe wina amene wasintha zolembedwazo kuyambira pamenepo. Kusunga bolodi monga lilili kumachotsa ntchito yoyimitsidwa ndipo sikusintha zolembedwa. Mulimonse momwe zingakhalire, zimalembedwa mu Gulu la oyang'anira, Mavuto, Kubwezeretsa."
 }

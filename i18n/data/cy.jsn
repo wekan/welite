@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Cadw’r bwrdd fel y mae",
   "scrum-history-checkpoint-discard-confirm": "Cadw pob cofnod fel y mae nawr, gan gynnwys y newidiadau a ysgrifennwyd eisoes gan y weithred a stopiodd?",
   "scrum-history-checkpoint-counts": "Ysgrifennwyd __applied__ o __total__ o newidiadau, ni ysgrifennwyd __pending__, ac mae rhywun arall wedi newid __conflicted__ ers hynny.",
-  "scrum-history-checkpoint-rollback": "Dychwelyd i’r cyflwr blaenorol"
+  "scrum-history-checkpoint-rollback": "Dychwelyd i’r cyflwr blaenorol",
+  "scrum-history-checkpoint-hint": "Mae dychwelyd i’r cyflwr blaenorol yn rhoi pob cofnod a newidiwyd yn ôl fel yr oedd; dim ond pan nad oes neb arall wedi newid y cofnodion hynny ers hynny y cynigir hyn. Mae cadw’r bwrdd fel y mae yn dileu’r weithred a stopiodd ac nid yw’n newid unrhyw gofnodion. Yn y ddau achos, caiff hyn ei gofnodi yn Panel Gweinyddol, Problemau, Adfer."
 }

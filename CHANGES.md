@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Show the translated recovery hint to board administrators when Scrum
+  History rollback is available. The shared English and Malagasy Chromium
+  cases verify the hint.
 - Board administrators can inspect stopped Scrum History checkpoints via
   the method API. It reports available recovery actions and counts for
   checkpoints eligible for rollback. Shared Chromium coverage verifies

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Pirqata kasqanta hina waqaychay",
   "scrum-history-checkpoint-discard-confirm": "Sapa qillqasqata kunan kasqanta hina waqaychanki, sayasqa ruray ñam qillqasqan tikraykunatapas?",
   "scrum-history-checkpoint-counts": "__applied__ __total__ tikraykunamanta qillqakurqa, __pending__ mana, __conflicted__ taq chaymantapacha huk runap tikrasqan.",
-  "scrum-history-checkpoint-rollback": "Qhipaman kutichiy"
+  "scrum-history-checkpoint-rollback": "Qhipaman kutichiy",
+  "scrum-history-checkpoint-hint": "Qhipaman kutichiyqa sapa tikrasqa qillqasqatam ñawpaq kasqanman kutichin; mana pipas chay qillqasqakunata chaymantapacha tikrachiptinllam quykun. Pirqata kasqanta hina waqaychayqa sayasqa rurayta qichun, manataq ima qillqasqatapas tikranchu. Mayqinpas kaptinqa, Kamachiqpa panelnin, Sasachakuykuna, Kutichiy nisqapim qillqakun."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "D'Tafel esou behalen, wéi se ass",
   "scrum-history-checkpoint-discard-confirm": "All Opzeechnung esou behalen, wéi se elo ass, inklusiv der Ännerungen, déi déi gestoppt Operatioun scho geschriwwen huet?",
   "scrum-history-checkpoint-counts": "__applied__ vu __total__ Ännerunge goufe geschriwwen, __pending__ net, an __conflicted__ goufen zënterhier vun engem aneren geännert.",
-  "scrum-history-checkpoint-rollback": "Zrécksetzen"
+  "scrum-history-checkpoint-rollback": "Zrécksetzen",
+  "scrum-history-checkpoint-hint": "Zrécksetzen setzt all geännert Opzeechnung zréck, wéi se virdru war; et gëtt nëmmen ugebueden, wann zënterhier keen aneren déi Opzeechnunge geännert huet. D'Tafel esou behalen, wéi se ass, hëlt déi gestoppt Operatioun ewech an ännert keng Opzeechnungen. Esou oder esou gëtt et am Admin-Panel, Probleemer, Erhuelung festgehalen."
 }

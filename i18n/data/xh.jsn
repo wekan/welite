@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Gcina ibhodi injengoko injalo",
   "scrum-history-checkpoint-discard-confirm": "Ugcina yonke ingxelo injengoko injalo ngoku, kuquka utshintsho esele lubhaliwe yinkqubo emileyo?",
   "scrum-history-checkpoint-counts": "Utshintsho oluyi-__applied__ koluyi-__total__ lubhaliwe, oluyi-__pending__ alubhalwanga, kwaye oluyi-__conflicted__ lutshintshwe ngomnye umntu ukususela ngoko.",
-  "scrum-history-checkpoint-rollback": "Buyisela kwimeko yangaphambili"
+  "scrum-history-checkpoint-rollback": "Buyisela kwimeko yangaphambili",
+  "scrum-history-checkpoint-hint": "Ukubuyisela kubeka ingxelo nganye etshintshiweyo kwimeko yayo yangaphambili; kufumaneka kuphela xa kungekho mntu wumbi utshintshe ezo ngxelo ukususela ngoko. Ukugcina ibhodi injengoko injalo kususa inkqubo emileyo kwaye akutshintshi zingxelo. Nokuba ukhetha yiphi, ibhalwa kwiPhaneli yoLawulo, Iingxaki, Ukubuyisela."
 }

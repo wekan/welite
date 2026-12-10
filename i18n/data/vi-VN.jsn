@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Giữ nguyên bảng",
   "scrum-history-checkpoint-discard-confirm": "Giữ nguyên mọi bản ghi như hiện tại, kể cả các thay đổi mà thao tác bị dừng đã ghi?",
   "scrum-history-checkpoint-counts": "Đã ghi __applied__ trên __total__ thay đổi, __pending__ chưa được ghi, và __conflicted__ đã bị người khác thay đổi kể từ đó.",
-  "scrum-history-checkpoint-rollback": "Khôi phục về trước"
+  "scrum-history-checkpoint-rollback": "Khôi phục về trước",
+  "scrum-history-checkpoint-hint": "Khôi phục về trước đưa mọi bản ghi đã thay đổi về trạng thái trước đó; lựa chọn này chỉ có khi không ai khác thay đổi các bản ghi đó kể từ đó. Giữ nguyên bảng sẽ gỡ thao tác bị dừng và không thay đổi bản ghi nào. Dù chọn cách nào, hành động đều được ghi trong Bảng quản trị, Sự cố, Khôi phục."
 }

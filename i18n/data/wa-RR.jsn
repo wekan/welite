@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Hibilina an pisara sugad hit iya kahimtang",
   "scrum-history-checkpoint-discard-confirm": "Hibilinon an kada rekord sugad hit iya kahimtang yana, upod an mga pagbag-o nga nasurat na han naundang nga operasyon?",
   "scrum-history-checkpoint-counts": "__applied__ han __total__ nga pagbag-o an nasurat, __pending__ an diri, ngan __conflicted__ an binag-o han iba tikang hito.",
-  "scrum-history-checkpoint-rollback": "Ibalik"
+  "scrum-history-checkpoint-rollback": "Ibalik",
+  "scrum-history-checkpoint-hint": "An pagbalik nagbabalik han kada binag-o nga rekord sugad han una; ginhahatag la ini kon waray iba nga nagbag-o hito nga mga rekord tikang hito. An paghibilin han pisara sugad hit iya kahimtang nagkukuha han naundang nga operasyon ngan waray ginbabag-o nga rekord. Bisan hain, ginrerekord ini ha Panel han pagdumara, Mga Problema, Recovery."
 }

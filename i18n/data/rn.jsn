@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Gumana icapa uko kiri",
   "scrum-history-checkpoint-discard-confirm": "Gumana icanditswe cose uko kimeze ubu, harimwo n'impinduka igikorwa cahagaze camaze kwandika?",
   "scrum-history-checkpoint-counts": "Impinduka __applied__ muri __total__ zanditswe, __pending__ ntizanditswe, __conflicted__ zahinduwe n'uwundi muntu kuva ico gihe.",
-  "scrum-history-checkpoint-rollback": "Subiza inyuma"
+  "scrum-history-checkpoint-rollback": "Subiza inyuma",
+  "scrum-history-checkpoint-hint": "Gusubiza inyuma bisubiza icanditswe cose cahindutse uko cari kimeze imbere; bitangwa gusa iyo ata wundi yahinduye ivyo vyanditswe kuva ico gihe. Kugumana icapa uko kiri bikuraho igikorwa cahagaze kandi nta canditswe gihindura. Uko biri kwose, vyandikwa muri Admin Panel, Problems, Recovery."
 }

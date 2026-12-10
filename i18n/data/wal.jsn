@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Bookkiyaa de'iyo mala naaga",
   "scrum-history-checkpoint-discard-confirm": "Eqqida oosoy kase xaafida laamettaa gujjada, xaafay ubbaa ha'i de'iyo mala naagane?",
   "scrum-history-checkpoint-counts": "__total__ laamettaappe __applied__ xaafettidosona, __pending__ xaafettibookkona, qassi __conflicted__ hara asay guyyeppe laammiis.",
-  "scrum-history-checkpoint-rollback": "Guyye simmissa"
+  "scrum-history-checkpoint-rollback": "Guyye simmissa",
+  "scrum-history-checkpoint-hint": "Guyye simmissiyoogee laamettida xaafay ubbaa kase de'iyo mala zaarees; he xaafata guyyeppe hara asay laammibeennaba xalaala immettees. Bookkiyaa de'iyo mala naagiyoogee eqqida oosuwaa diggees qassi ay xaafaakka laammenna. Waanna gidikkokka, Admin Panel, Problems, Recovery giddon xaafettees."
 }

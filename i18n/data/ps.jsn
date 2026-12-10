@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "تخته لکه څنګه چې ده وساتئ",
   "scrum-history-checkpoint-discard-confirm": "هر ثبت لکه څنګه چې اوس دی وساتئ، په شمول د هغو بدلونونو چې ودرېدلي عملیات دمخه لیکلي؟",
   "scrum-history-checkpoint-counts": "د __total__ بدلونونو څخه __applied__ ولیکل شول، __pending__ نه دي لیکل شوي، او __conflicted__ له هغه وخته د بل چا له خوا بدل شوي.",
-  "scrum-history-checkpoint-rollback": "شاته راګرځول"
+  "scrum-history-checkpoint-rollback": "شاته راګرځول",
+  "scrum-history-checkpoint-hint": "شاته راګرځول هر بدل شوی ثبت بېرته هغه ډول کوي چې مخکې و؛ دا یوازې هغه وخت وړاندې کېږي چې له هغه وخته بل چا هغه ثبتونه نه وي بدل کړي. د تختې ساتل لکه څنګه چې ده ودرېدلی عملیات لرې کوي او هېڅ ثبت نه بدلوي. په هر حال، دا په Admin Panel، Problems، Recovery کې ثبتېږي."
 }

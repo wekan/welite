@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Lövhəni olduğu kimi saxlayın",
   "scrum-history-checkpoint-discard-confirm": "Dayanmış əməliyyatın artıq yazdığı dəyişikliklər də daxil olmaqla hər qeyd indiki kimi saxlanılsın?",
   "scrum-history-checkpoint-counts": "__total__ dəyişiklikdən __applied__ yazılıb, __pending__ yazılmayıb, __conflicted__ isə sonradan başqa şəxs tərəfindən dəyişdirilib.",
-  "scrum-history-checkpoint-rollback": "Geri qaytarın"
+  "scrum-history-checkpoint-rollback": "Geri qaytarın",
+  "scrum-history-checkpoint-hint": "Geri qaytarma dəyişmiş hər qeydi əvvəlki vəziyyətinə qaytarır; yalnız həmin qeydləri sonradan başqa heç kim dəyişməyibsə təklif olunur. Lövhəni olduğu kimi saxlamaq dayanmış əməliyyatı silir və heç bir qeydi dəyişmir. Hər iki halda İnzibatçı paneli, Problemlər, Bərpa bölməsində qeydə alınır."
 }

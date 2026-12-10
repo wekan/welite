@@ -6999,6 +6999,7 @@ begin
       Counts:=StringReplace(Counts,'__pending__',IntToStr(Total-Applied),[rfReplaceAll]);
       Counts:=StringReplace(Counts,'__conflicted__','0',[rfReplaceAll]);
       Result:=Result+'<p class="quiet js-history-checkpoint-counts">'+E(Counts)+'</p>'+
+        '<p class="quiet">'+E(Words.Text('scrum-history-checkpoint-hint',''))+'</p>'+
         '<button type="button" class="js-history-checkpoint-rollback">'+
         E(Words.Text('scrum-history-checkpoint-rollback','Roll back'))+'</button>';
     end;

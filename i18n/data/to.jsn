@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Tauhi ʻa e papa ʻo hangē ko ia ʻoku ʻi ai",
   "scrum-history-checkpoint-discard-confirm": "Tauhi ʻa e lekooti kotoa ʻo hangē ko ia he taimi ni, fakakau ai ʻa e ngaahi liliu kuo ʻosi tohi ʻe he ngāue naʻe tuʻu?",
   "scrum-history-checkpoint-counts": "Naʻe tohi ʻa e liliu ʻe __applied__ ʻo e __total__, naʻe ʻikai tohi ʻa e __pending__, pea naʻe liliu ʻe ha taha kehe ʻa e __conflicted__ talu mei ai.",
-  "scrum-history-checkpoint-rollback": "Fakafoki ki mui"
+  "scrum-history-checkpoint-rollback": "Fakafoki ki mui",
+  "scrum-history-checkpoint-hint": "ʻOku fakafoki ʻe he fakafoki ki mui ʻa e lekooti kotoa kuo liliu ki hono tuʻunga ki muʻa; ʻoku ʻoatu pē ia ʻi he taimi ʻoku ʻikai ha taha kehe kuo ne liliu ʻa e ngaahi lekooti ko ia talu mei ai. ʻOku toʻo ʻe hono tauhi ʻa e papa ʻo hangē ko ia ʻoku ʻi ai ʻa e ngāue naʻe tuʻu pea ʻikai liliu ha lekooti. ʻI ha founga pē, ʻoku lekooti ia ʻi he Palanisi ʻo e pule, Ngaahi palopalema, Fakafoki."
 }

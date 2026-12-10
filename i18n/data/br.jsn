@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Mirout an daolenn evel m’emañ",
   "scrum-history-checkpoint-discard-confirm": "Mirout pep enrolladenn evel m’emañ bremañ, gant ar c’hemmoù skrivet dija gant an oberiadenn paouezet?",
   "scrum-history-checkpoint-counts": "Skrivet eo bet __applied__ diwar __total__ kemm, __pending__ n’int ket bet skrivet, ha __conflicted__ zo bet kemmet gant unan all abaoe.",
-  "scrum-history-checkpoint-rollback": "Distreiñ d’ar stad a-raok"
+  "scrum-history-checkpoint-rollback": "Distreiñ d’ar stad a-raok",
+  "scrum-history-checkpoint-hint": "Distreiñ a laka pep enrolladenn kemmet evel ma oa a-raok; ne vez kinniget nemet pa n’eus den all ebet en deus kemmet an enrolladennoù-se abaoe. Mirout an daolenn evel m’emañ a zilemel an oberiadenn paouezet hep kemmañ enrolladenn ebet. En daou zegouezh e vez enrollet e Panell ar merour, Kudennoù, Adtapout."
 }

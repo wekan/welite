@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Jätta laud muga, kut se om",
   "scrum-history-checkpoint-discard-confirm": "Jätta jogahine kirjutez muga, kut se om nügüd', mülütaden vajehtused, kudambid seižutadud operacii jo kirjuti?",
   "scrum-history-checkpoint-counts": "__applied__ / __total__ vajehtust kirjutadihe, __pending__ ei kirjutadud, i __conflicted__ vajehti ken-ni toine sen jäl'ghe.",
-  "scrum-history-checkpoint-rollback": "Pörta tagaze"
+  "scrum-history-checkpoint-rollback": "Pörta tagaze",
+  "scrum-history-checkpoint-hint": "Tagaze pördand paneb jogahižen vajehtadud kirjutesen muga, kut se oli enne; sidä tarjoitase vaiše, konz ni-ken toine ei ole vajehtanu nenid kirjutesid sen jäl'ghe. Laudan jätand muga, kut se om, heittab seižutadud operacijan i ei vajehta kirjutesid. Kumbalgi tabal se kirjutase Admin Panel, Problems, Recovery -palaha."
 }

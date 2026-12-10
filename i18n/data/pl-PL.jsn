@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Zachowaj tablicę bez zmian",
   "scrum-history-checkpoint-discard-confirm": "Zachować każdy rekord w obecnym stanie, w tym zmiany już zapisane przez zatrzymaną operację?",
   "scrum-history-checkpoint-counts": "Zapisano __applied__ z __total__ zmian, __pending__ nie zapisano, a __conflicted__ zostało później zmienionych przez kogoś innego.",
-  "scrum-history-checkpoint-rollback": "Wycofaj zmiany"
+  "scrum-history-checkpoint-rollback": "Wycofaj zmiany",
+  "scrum-history-checkpoint-hint": "Wycofanie przywraca każdy zmieniony rekord do poprzedniego stanu; jest dostępne tylko wtedy, gdy nikt inny nie zmienił tych rekordów od tego czasu. Zachowanie tablicy bez zmian usuwa zatrzymaną operację bez zmieniania rekordów. W obu przypadkach działanie jest rejestrowane w sekcji Panel administracyjny, Problemy, Odzyskiwanie."
 }

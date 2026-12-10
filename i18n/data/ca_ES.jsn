@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Conserva el tauler tal com està",
   "scrum-history-checkpoint-discard-confirm": "Voleu conservar tots els registres tal com estan ara, inclosos els canvis que l’operació aturada ja ha escrit?",
   "scrum-history-checkpoint-counts": "S’han escrit __applied__ de __total__ canvis, __pending__ no s’han escrit i __conflicted__ han estat modificats per algú altre des de llavors.",
-  "scrum-history-checkpoint-rollback": "Reverteix els canvis"
+  "scrum-history-checkpoint-rollback": "Reverteix els canvis",
+  "scrum-history-checkpoint-hint": "Revertir els canvis torna cada registre modificat a l’estat anterior; només s’ofereix quan ningú més no ha modificat aquests registres des de llavors. Conservar el tauler tal com està elimina l’operació aturada i no modifica cap registre. En tots dos casos, queda registrat al tauler d’administració, a Problemes, Recuperació."
 }

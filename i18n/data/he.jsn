@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "שמירת הלוח כפי שהוא",
   "scrum-history-checkpoint-discard-confirm": "לשמור כל רשומה כפי שהיא כעת, כולל השינויים שהפעולה שנעצרה כבר כתבה?",
   "scrum-history-checkpoint-counts": "__applied__ מתוך __total__ שינויים נכתבו, __pending__ לא נכתבו, ו-__conflicted__ שונו בינתיים בידי אדם אחר.",
-  "scrum-history-checkpoint-rollback": "החזרה לאחור"
+  "scrum-history-checkpoint-rollback": "החזרה לאחור",
+  "scrum-history-checkpoint-hint": "החזרה לאחור מחזירה כל רשומה שהשתנתה למצבה הקודם; אפשרות זו זמינה רק אם איש אחר לא שינה רשומות אלה מאז. שמירת הלוח כפי שהוא מסירה את הפעולה שנעצרה ואינה משנה רשומות. בכל מקרה הפעולה נרשמת בלוח הניהול, בעיות, שחזור."
 }

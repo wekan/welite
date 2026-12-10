@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "بورڊ جيئن آهي تيئن رکو",
   "scrum-history-checkpoint-discard-confirm": "هر رڪارڊ جيئن هاڻي آهي تيئن رکجي، بشمول اهي تبديليون جيڪي رڪيل عمل اڳ ۾ لکي چڪو آهي؟",
   "scrum-history-checkpoint-counts": "__total__ مان __applied__ تبديليون لکيون ويون، __pending__ نه لکيون ويون، ۽ __conflicted__ بعد ۾ ڪنهن ٻئي بدلايون.",
-  "scrum-history-checkpoint-rollback": "واپس ڪريو"
+  "scrum-history-checkpoint-rollback": "واپس ڪريو",
+  "scrum-history-checkpoint-hint": "واپس ڪرڻ سان هر بدليل رڪارڊ اڳ وانگر ٿي وڃي ٿو؛ اهو رڳو تڏهن پيش ڪيو وڃي ٿو جڏهن ٻئي ڪنهن انهن رڪارڊن کي بعد ۾ نه بدلايو هجي. بورڊ جيئن آهي تيئن رکڻ سان رڪيل عمل هٽي وڃي ٿو ۽ ڪو رڪارڊ نٿو بدلجي. ٻنهي صورتن ۾، اهو Admin Panel، Problems، Recovery ۾ درج ٿئي ٿو."
 }

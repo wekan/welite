@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Bisut távvala nu movt lea",
   "scrum-history-checkpoint-discard-confirm": "Bisutgo juohke dieđu nu movt dál lea, maiddái rievdadusaid maid bisánan doaibma juo čálii?",
   "scrum-history-checkpoint-counts": "__applied__ / __total__ rievdadusa čállojuvvojedje, __pending__ eai, ja __conflicted__ leat eará olbmo rievdadan dan maŋŋá.",
-  "scrum-history-checkpoint-rollback": "Máhcat"
+  "scrum-history-checkpoint-rollback": "Máhcat",
+  "scrum-history-checkpoint-hint": "Máhcaheapmi bidjá juohke rievdaduvvon dieđu ruovttoluotta nu movt lei ovdal; dat fállojuvvo dušše go ii oktage eará leat rievdadan daid dieđuid dan maŋŋá. Go bisuhat távvala nu movt lea, bisánan doaibma váldojuvvo eret ja dieđut eai rievdda. Goappá ge láhkai, dat vurkejuvvo Admin Panel, Problems, Recovery -oassái."
 }

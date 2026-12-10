@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Weka bodi ilivyo",
   "scrum-history-checkpoint-discard-confirm": "Uweke kila rekodi ilivyo sasa, pamoja na mabadiliko ambayo operesheni iliyosimama tayari iliandika?",
   "scrum-history-checkpoint-counts": "Mabadiliko __applied__ kati ya __total__ yaliandikwa, __pending__ hayakuandikwa, na __conflicted__ yalibadilishwa na mtu mwingine tangu wakati huo.",
-  "scrum-history-checkpoint-rollback": "Rudisha nyuma"
+  "scrum-history-checkpoint-rollback": "Rudisha nyuma",
+  "scrum-history-checkpoint-hint": "Kurudisha nyuma kunarejesha kila rekodi iliyobadilishwa ilivyokuwa awali; chaguo hili hutolewa tu ikiwa hakuna mtu mwingine aliyebadilisha rekodi hizo tangu wakati huo. Kuweka bodi ilivyo kunaondoa operesheni iliyosimama na hakubadilishi rekodi yoyote. Kwa njia yoyote, hatua hiyo inarekodiwa katika Paneli ya Usimamizi, Matatizo, Urejeshaji."
 }

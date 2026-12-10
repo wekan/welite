@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Conservatz lo tablèu tal coma es",
   "scrum-history-checkpoint-discard-confirm": "Conservar cada enregistrament tal coma es ara, amb los cambiaments que l'operacion arrestada a ja escriches?",
   "scrum-history-checkpoint-counts": "__applied__ cambiaments sus __total__ son estats escriches, __pending__ son pas estats escriches e __conflicted__ son estats modificats per qualqu'un mai dempuèi.",
-  "scrum-history-checkpoint-rollback": "Tornatz en arrièr"
+  "scrum-history-checkpoint-rollback": "Tornatz en arrièr",
+  "scrum-history-checkpoint-hint": "Tornar en arrièr remèt cada enregistrament modificat dins son estat precedent; aquesta causida es disponibla sonque se degun mai a pas modificat aqueles enregistraments dempuèi. Conservar lo tablèu tal coma es suprimís l'operacion arrestada e càmbia pas cap d'enregistrament. Dins los dos cases, l'accion es enregistrada dins Panèl d'administracion, Problèmas, Recuperacion."
 }

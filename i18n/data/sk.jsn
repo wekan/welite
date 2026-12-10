@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Ponechať tabuľu v súčasnom stave",
   "scrum-history-checkpoint-discard-confirm": "Ponechať všetky záznamy v súčasnom stave vrátane zmien, ktoré už zastavená operácia zapísala?",
   "scrum-history-checkpoint-counts": "Zapísalo sa __applied__ z __total__ zmien, __pending__ sa nezapísalo a __conflicted__ medzitým zmenil niekto iný.",
-  "scrum-history-checkpoint-rollback": "Vrátiť zmeny"
+  "scrum-history-checkpoint-rollback": "Vrátiť zmeny",
+  "scrum-history-checkpoint-hint": "Vrátenie obnoví pôvodný stav každého zmeneného záznamu. Je dostupné iba vtedy, ak tieto záznamy medzitým nezmenil nikto iný. Ponechanie tabule v súčasnom stave odstráni zastavenú operáciu a nezmení žiadne záznamy. Obe možnosti sa zaznamenajú v Paneli správcu v časti Problémy, Obnovenie."
 }

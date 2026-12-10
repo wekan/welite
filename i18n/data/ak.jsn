@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Kora bɔɔd no sɛdeɛ ɛte",
   "scrum-history-checkpoint-discard-confirm": "Kora nsɛm biara sɛdeɛ ɛte seesei, a nsesaeɛ a dwumadie a ɛgyinaeɛ no akyerɛw dada ka ho?",
   "scrum-history-checkpoint-counts": "Wɔakyerɛw nsesaeɛ __applied__ wɔ __total__ mu, __pending__ deɛ wɔankyerɛw, na __conflicted__ deɛ obi foforɔ asesa firi saa berɛ no.",
-  "scrum-history-checkpoint-rollback": "San de akyi"
+  "scrum-history-checkpoint-rollback": "San de akyi",
+  "scrum-history-checkpoint-hint": "Sɛ wosan de akyi a, ɛde nsɛm biara a wɔasesa san kɔ sɛdeɛ na ɛte kane no; wɔde ma berɛ a obi foforɔ nnsesaa saa nsɛm no firi saa berɛ no nko ara. Sɛ wokora bɔɔd no sɛdeɛ ɛte a, ɛyi dwumadie a ɛgyinaeɛ no na ɛnsesa nsɛm biara. Ɛkwan biara so no, wɔkyerɛw wɔ Sohwɛfoɔ paanel, Ɔhaw, San nya mu."
 }

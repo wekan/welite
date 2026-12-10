@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Freill y boayrd myr t'eh",
   "scrum-history-checkpoint-discard-confirm": "Freayll dy chooilley recort myr t'eh nish, cour ny caghlaaghyn t'er ve screeuit hannah liorish yn obbraghey scuirrit?",
   "scrum-history-checkpoint-counts": "Va __applied__ jeh __total__ caghlaaghyn screeuit, cha row __pending__, as va __conflicted__ caghlaait liorish peiagh elley neayr's shen.",
-  "scrum-history-checkpoint-rollback": "Chyndaa erash"
+  "scrum-history-checkpoint-rollback": "Chyndaa erash",
+  "scrum-history-checkpoint-hint": "Ta chyndaa erash cur dy chooilley recort caghlaait erash myr v'eh roie; cha nel eh er ny hebbal agh tra nagh vel peiagh elley er chaghlaa ny recortyn shen neayr's shen. Ta freayll y boayrd myr t'eh scuirr yn obbraghey scuirrit as cha nel eh caghlaa recort erbee. Aght erbee, t'eh recortyssit ayns Admin Panel, Problems, Recovery."
 }

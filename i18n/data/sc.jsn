@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Mantene sa tàula comente est",
   "scrum-history-checkpoint-discard-confirm": "Mantènnere cada registru comente est immoe, inclùdidos is cambiamentos chi s'operatzione firmada at giai iscritu?",
   "scrum-history-checkpoint-counts": "__applied__ cambiamentos de __total__ sunt istados iscritos, __pending__ non sunt istados iscritos e __conflicted__ sunt istados cambiados dae un'àtera persone dae cussu momentu.",
-  "scrum-history-checkpoint-rollback": "Torra in segus"
+  "scrum-history-checkpoint-rollback": "Torra in segus",
+  "scrum-history-checkpoint-hint": "Torrare in segus torrat cada registru cambiadu a su istadu de prima; custa sèbera est disponìbile isceti si nissunu àteru at cambiadu cussos registros dae cussu momentu. Mantènnere sa tàula comente est bogat s'operatzione firmada e non càmbiat perunu registru. In ambos is casos, s'atzione est registrada in Pannellu de amministratzione, Problemas, Recùperu."
 }

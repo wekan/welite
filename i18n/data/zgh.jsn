@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "ⴰⵊⵊ ⵜⴰⴼⵍⵡⵉⵜ ⴰⵎⵎ ⵎⴰ ⵜⵍⵍⴰ",
   "scrum-history-checkpoint-discard-confirm": "ⴰⵊⵊ ⴽⵓ ⴰⵣⵎⵎⴻⵎ ⴰⵎⵎ ⵎⴰ ⵉⵍⵍⴰ ⴷⵖⵉ, ⵙ ⵉⵙⵏⴼⴰⵍⵏ ⵏⵏⴰ ⵢⴰⴷ ⵜⵓⵔⴰ ⵜⵎⵀⵍⵜ ⵉⵃⴱⵙⵏ?",
   "scrum-history-checkpoint-counts": "__applied__ ⵙⴳ __total__ ⵏ ⵉⵙⵏⴼⴰⵍⵏ ⵜⵜⵓⵢⴰⵔⴰⵏ, __pending__ ⵓⵔ ⵜⵜⵓⵢⴰⵔⴰⵏ, ⴷ __conflicted__ ⵙⵏⴼⵍⵏ ⵜⵏ ⵢⴰⴹⵏ ⵙⴳ ⵖⵉⵍⴰⵏ.",
-  "scrum-history-checkpoint-rollback": "ⵔⴰⵔ ⵖⵔ ⴷⴼⴼⵉⵔ"
+  "scrum-history-checkpoint-rollback": "ⵔⴰⵔ ⵖⵔ ⴷⴼⴼⵉⵔ",
+  "scrum-history-checkpoint-hint": "ⴰⵙⵔⵔⵓ ⵖⵔ ⴷⴼⴼⵉⵔ ⵉⵜⵜⵔⴰⵔ ⴽⵓ ⴰⵣⵎⵎⴻⵎ ⵉⵜⵜⵓⵙⵏⴼⵍⵏ ⴰⵎⵎ ⵎⴰ ⵉⵍⵍⴰ ⵇⴱⵍ; ⵉⵜⵜⵓⴼⴽⴰ ⵖⴰⵙ ⵎⵍⵎⵉ ⵓⵔ ⵉⵙⵏⴼⵍ ⵓⵍⴰ ⵢⴰⵏ ⵢⴰⴹⵏ ⵉⵣⵎⵎⴻⵎⵏ ⴰⴷ ⵙⴳ ⵖⵉⵍⴰⵏ. ⴰⵃⴹⴰⵢ ⵏ ⵜⴼⵍⵡⵉⵜ ⴰⵎⵎ ⵎⴰ ⵜⵍⵍⴰ ⵉⴽⴽⴰⵙ ⵜⴰⵎⵀⵍⵜ ⵉⵃⴱⵙⵏ ⴷ ⵓⵔ ⵉⵙⵏⴼⴰⵍ ⵓⵍⴰ ⵢⴰⵏ ⵓⵣⵎⵎⴻⵎ. ⴳ ⵙⵉⵏ, ⵉⵜⵜⵓⵣⵎⵎⴻⵎ ⴳ Admin Panel, Problems, Recovery."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Ôstŏw tabula, jak je",
   "scrum-history-checkpoint-discard-confirm": "Ôstawić kożdy zapis, jak je terŏz, ze zmianami, kere zatrzimanŏ ôperacyjŏ już zapisała?",
   "scrum-history-checkpoint-counts": "Zapisano __applied__ z __total__ zmian, __pending__ niy, a __conflicted__ zmiyniōł ftoś inkszy ôd tego czasu.",
-  "scrum-history-checkpoint-rollback": "Cofnij"
+  "scrum-history-checkpoint-rollback": "Cofnij",
+  "scrum-history-checkpoint-hint": "Cofniyńcie dŏwŏ kożdy zmiyniōny zapis nazŏd, jak był przedtym; je możliwe ino wtedy, kej nikt inkszy niy zmiyniōł tych zapisōw ôd tego czasu. Ôstawiynie tabule, jak je, wyciepuje zatrzimanŏ ôperacyjŏ i niy zmiyniŏ żŏdnych zapisōw. Tak abo tak to je zapisane w Panel administratora, Problymy, Ôdzyskowanie."
 }

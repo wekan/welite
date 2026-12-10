@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Garder le tableau tel quel",
   "scrum-history-checkpoint-discard-confirm": "Garder chaque enregistrement dans son état actuel, y compris les changements déjà écrits par l’opération arrêtée ?",
   "scrum-history-checkpoint-counts": "__applied__ changements sur __total__ ont été écrits, __pending__ ne l’ont pas été, et __conflicted__ ont été modifiés par quelqu’un d’autre depuis.",
-  "scrum-history-checkpoint-rollback": "Revenir à l’état précédent"
+  "scrum-history-checkpoint-rollback": "Revenir à l’état précédent",
+  "scrum-history-checkpoint-hint": "Le retour en arrière remet chaque enregistrement modifié dans son état précédent ; il n’est proposé que si personne d’autre n’a modifié ces enregistrements depuis. Garder le tableau tel quel retire l’opération arrêtée sans modifier aucun enregistrement. Dans les deux cas, l’action est enregistrée dans Panneau d’administration, Problèmes, Récupération."
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "خلي اللوحة كيف ما هي",
   "scrum-history-checkpoint-discard-confirm": "تخلي كل سجل كيف ما هو دابا، حتى التبديلات اللي كتبات العملية اللي وقفات؟",
   "scrum-history-checkpoint-counts": "__applied__ من __total__ تبديل تكتبو، __pending__ ما تكتبوش، و__conflicted__ بدلهم شي واحد آخر من بعد.",
-  "scrum-history-checkpoint-rollback": "رجوع لور"
+  "scrum-history-checkpoint-rollback": "رجوع لور",
+  "scrum-history-checkpoint-hint": "الرجوع لور كيرجع كل سجل تبدل كيف كان قبل؛ كيتعرض غير إلا ما حد ما بدل هاد السجلات من بعد. خلي اللوحة كيف ما هي كيحيد العملية اللي وقفات وما كيبدل حتى سجل. فجوج الحالات، كيتسجل فلوحة التحكم، المشاكل، الاسترجاع."
 }

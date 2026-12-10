@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Lé kpekpeɖeŋu la ɖe asi abe ale si wòle ene",
   "scrum-history-checkpoint-discard-confirm": "Lé nuŋlɔɖi ɖesiaɖe ɖe asi abe ale si wòle fifia ene, kple tɔtrɔ siwo dɔwɔwɔ si tɔ te la ŋlɔ xoxo?",
   "scrum-history-checkpoint-counts": "Woŋlɔ tɔtrɔ __applied__ le __total__ me, womeŋlɔ __pending__ o, eye ame bubu trɔ __conflicted__ tso ɣemaɣi.",
-  "scrum-history-checkpoint-rollback": "Gbugbɔe ɖo"
+  "scrum-history-checkpoint-rollback": "Gbugbɔe ɖo",
+  "scrum-history-checkpoint-hint": "Gbugbɔtsɔtsɔ gbugbɔa nuŋlɔɖi siwo trɔ katã ɖoa ale si wonɔ do ŋgɔ; wonanɛ ne ame bubu aɖeke metrɔ nuŋlɔɖi mawo tso ɣemaɣi o ko. Kpekpeɖeŋu la léle ɖe asi abe ale si wòle ene ɖea dɔwɔwɔ si tɔ te la ɖa eye metrɔa nuŋlɔɖi aɖeke o. Le mɔ ɖesiaɖe nu la, woŋlɔnɛ ɖe Dziɖula ƒe Kpɔƒe, Kuxiwo, Gbugbɔxɔ me."
 }

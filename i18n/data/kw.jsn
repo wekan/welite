@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Gwitha an estyllen kepar dell yw",
   "scrum-history-checkpoint-discard-confirm": "Gwitha pub kovskrifans kepar dell yw lemmyn, ynwedh an chanjyow re skrifas an oberyans hedhys seulabrys?",
   "scrum-history-checkpoint-counts": "__applied__ a __total__ chanj a veu skrifys, __pending__ na veu, ha __conflicted__ a veu chanjys gans nebonan aral a-dhia ena.",
-  "scrum-history-checkpoint-rollback": "Treylya war-dhelergh"
+  "scrum-history-checkpoint-rollback": "Treylya war-dhelergh",
+  "scrum-history-checkpoint-hint": "Treylya war-dhelergh a worr pub kovskrifans chanjys arta kepar dell o kyns; ev yw profys hepken pan na janjyas nagonan aral an kovskrifansow na a-dhia ena. Gwitha an estyllen kepar dell yw a dhilea an oberyans hedhys ha ny janj kovskrifans vyth. Yn neb fordh, ev yw kovskrifys yn Panel an menystrer, Kudynnow, Dasnevesans."
 }

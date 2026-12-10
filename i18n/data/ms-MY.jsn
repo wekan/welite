@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Kekalkan papan seadanya",
   "scrum-history-checkpoint-discard-confirm": "Kekalkan setiap rekod seperti sekarang, termasuk perubahan yang sudah ditulis oleh operasi yang terhenti?",
   "scrum-history-checkpoint-counts": "__applied__ daripada __total__ perubahan telah ditulis, __pending__ belum ditulis, dan __conflicted__ telah diubah oleh orang lain sejak itu.",
-  "scrum-history-checkpoint-rollback": "Kembalikan perubahan"
+  "scrum-history-checkpoint-rollback": "Kembalikan perubahan",
+  "scrum-history-checkpoint-hint": "Pengembalian memulihkan setiap rekod yang diubah kepada keadaan sebelumnya; pilihan ini hanya ditawarkan jika tiada orang lain mengubah rekod tersebut sejak itu. Mengekalkan papan seadanya membuang operasi yang terhenti tanpa mengubah sebarang rekod. Dalam kedua-dua keadaan, tindakan direkodkan dalam Panel Pentadbir, Masalah, Pemulihan."
 }

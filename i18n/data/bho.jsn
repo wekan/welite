@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "बोर्ड जइसन बा ओइसहीं रखीं",
   "scrum-history-checkpoint-discard-confirm": "हर रिकॉर्ड अबहीं जइसन बा ओइसहीं रखीं, रुकल काम के पहिले से लिखल बदलाव के साथे?",
   "scrum-history-checkpoint-counts": "__total__ में से __applied__ बदलाव लिखाइल, __pending__ ना लिखाइल, आ __conflicted__ के ओकरा बाद केहू दोसर बदल दिहलस।",
-  "scrum-history-checkpoint-rollback": "पीछे लौटाईं"
+  "scrum-history-checkpoint-rollback": "पीछे लौटाईं",
+  "scrum-history-checkpoint-hint": "पीछे लौटवला से हर बदलल रिकॉर्ड पहिले जइसन हो जाला; ई तबे दिहल जाला जब ओकरा बाद केहू दोसर ओह रिकॉर्ड के ना बदलले होखे। बोर्ड जइसन बा ओइसहीं रखला से रुकल काम हट जाला आ कवनो रिकॉर्ड ना बदलेला। दूनो तरह से, ई प्रशासक पैनल, समस्या, रिकवरी में दर्ज होला।"
 }

@@ -2443,5 +2443,6 @@
   "scrum-history-checkpoint-discard": "Tigní le tofl coche al é",
   "scrum-history-checkpoint-discard-confirm": "Tigní vigni registraziun coche ara é sëgn, ince les mudaziuns che l'operaziun fermada à bele scrit?",
   "scrum-history-checkpoint-counts": "__applied__ de __total__ mudaziuns é gnüdes scrites, __pending__ nia, y __conflicted__ é gnüdes mudades da n'ater da spo.",
-  "scrum-history-checkpoint-rollback": "Jí zoruch"
+  "scrum-history-checkpoint-rollback": "Jí zoruch",
+  "scrum-history-checkpoint-hint": "Jí zoruch mët vigni registraziun mudada coche ara ê denant; al vëgn ofert ma sce degügn atri à mudé chëres registraziuns da spo. Tigní le tofl coche al é tol demez l'operaziun fermada y ne müda degöna registraziun. Te vigni caje vëgnel registré te Panel d'aministrazion, Problemi, Recuperamënt."
 }
