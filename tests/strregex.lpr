@@ -526,5 +526,9 @@ begin
   ExpectReplacement(#13+#10,'(*LF)()','g','X','X'+#13+'X'+#10+'X');
   if ParamStr(1)<>'portable' then
     ExpectReplacement(#13+#10,'(*CRLF)(?=)','g','X','X'+#13+#10+'X');
+  ExpectReplacement('12-34','\G(\d)','g','<$1>','<1><2>-34');
+  ExpectReplacement('a12','\G\d+','g','X','a12');
+  ExpectReplacement('😀a','\G()','g','X','X😀XaX');
+  ExpectReplacement('١٢-٣','(*UTF)(*UCP)\G\d','g','X','XX-٣');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

@@ -1150,7 +1150,7 @@ var
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
     NewlineScalar:Integer;
     Text:string;
-    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF:Boolean;
+    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor:Boolean;
 
     function CopyCaptureHistory(const Original,Latest:TCapture; Width:SizeInt):TCapture;
     var Previous,PreviousLatest,CopyIndex:SizeInt;
@@ -1578,6 +1578,12 @@ var
       else Break;
     until False;
     SpecialCount:=Ord(At>1);
+    SearchAnchor:=Copy(Pattern,At,2)=#92+'G';
+    if SearchAnchor then
+    begin
+      Inc(At,2);
+      Inc(SpecialCount);
+    end;
     AbsoluteStart:=Copy(Pattern,At,2)=#92+'A';
     StartAnchor:=AbsoluteStart or (Copy(Pattern,At,1)='^');
     Inc(At,Ord(StartAnchor)+Ord(AbsoluteStart));
@@ -2037,7 +2043,8 @@ var
           Inc(SearchAt,2);
           Continue;
         end;
-      end;
+      end
+      else if SearchAnchor then Break;
       Inc(SearchAt);
     end;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;

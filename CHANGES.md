@@ -235,6 +235,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The LF, CR, CRLF, ANYCRLF, ANY and NUL newline conventions control dot matching, the
   non-newline atom and line anchors alongside other supported prefixes.
   Global empty matches advance over CRLF as a pair when the newline convention\n  recognizes it, in the portable matcher and the PCRE2 fallback.
+  A leading `\G` anchors each match to its search start, so global replacement
+  stops at the first gap.
   Portable sequences support horizontal and vertical Unicode whitespace
   atoms and their negations, including inside bracket classes.
   Portable sequences support Unicode general-category atoms such as `\p{L}`
