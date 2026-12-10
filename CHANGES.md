@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Scrum planning receipt hashes preserve BSON dates inside planning records.
+  The shared review-event case matched JavaScript BSON encoding with
+  millisecond precision on both apps in macOS WebKit.
+
 - Undo and redo for planning imported into an existing board write a
   completion receipt and a deterministic history row in the same transaction
   as the changes. All seven shared WebKit cases passed on both apps.

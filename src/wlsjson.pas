@@ -334,7 +334,9 @@ begin
           if (j<OldValue.Count) and (Field(OldSchema,'i') is TJSONArray) and (j<Field(OldSchema,'i').Count) then
           begin OldChild:=OldValue.Items[j];ChildSchema:=Field(OldSchema,'i').Items[j];end;
         end;
-        Items.Add(MakeSchema(Child,OldChild,ChildSchema,nil,Depth+1));
+        ChildHint:=nil;
+        if (Hint is TJSONArray) and (i<Hint.Count) then ChildHint:=Hint.Items[i];
+        Items.Add(MakeSchema(Child,OldChild,ChildSchema,ChildHint,Depth+1));
       end;
     end;
     Validate(Value,Result,Depth);

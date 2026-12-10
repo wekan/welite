@@ -4216,16 +4216,57 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   CompletedRecords,CompletedParts,OperationId,NewIncarnation:string;
 
   function CompletionSql(Plan:TJSONObject):string;
-  var Receipt:TJSONObject; Stamp:Int64;
+  var Receipt,Hints,SideHints,EntryHints,DocumentHints,Doc,DateHints:TJSONObject;
+    Side,Field:string; Records,RecordHints:TJSONArray; Entry,Value:TJSONData; RecordIndex:Integer;
+    Stamp:Int64;
+
+    procedure EncodeDate(Target,Types:TJSONObject; const Name:string);
+    var Parsed:TDateTime;
+    begin
+      Value:=Target.Find(Name);
+      if (Value is TJSONString) and TryISO8601ToDate(Value.AsString,Parsed,True) then
+      begin
+        Target.Delete(Name);
+        Target.Add(Name,DateTimeToUnix(Parsed,True)*1000+MilliSecondOf(Parsed));
+        Types.Add(Name,'date');
+      end;
+    end;
   begin
-    Stamp:=NowMs;
-    Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
-      'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
-      'planHash',ScrumCompletionPlanHash(TypedDocument(Plan.AsJSON,'','{}')),'completedAt',Stamp]);
+    Hints:=TJSONObject.Create;
     try
-      Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
-      Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
-    finally Receipt.Free; end;
+      for Side in ['before','content'] do
+      begin
+        SideHints:=TJSONObject.Create; Hints.Add(Side,SideHints);
+        RecordHints:=TJSONArray.Create; SideHints.Add('records',RecordHints);
+        Records:=Plan.Objects[Side].Arrays['records'];
+        for RecordIndex:=0 to Records.Count-1 do
+        begin
+          Entry:=Records.Items[RecordIndex];
+          EntryHints:=TJSONObject.Create; RecordHints.Add(EntryHints);
+          if Pos('scrum-',Str(TJSONObject(Entry),'type'))<>1 then Continue;
+          Value:=TJSONObject(Entry).Find('document');
+          if not (Value is TJSONObject) then Continue;
+          Doc:=TJSONObject(Value);
+          DocumentHints:=TJSONObject.Create; EntryHints.Add('document',DocumentHints);
+          for Field in ['createdAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt'] do
+            EncodeDate(Doc,DocumentHints,Field);
+          for Field in ['startSnapshot','closeSnapshot','provenance'] do
+            if Doc.Find(Field) is TJSONObject then
+            begin
+              DateHints:=TJSONObject.Create; DocumentHints.Add(Field,DateHints);
+              EncodeDate(Doc.Objects[Field],DateHints,IfThen(Field='provenance','sourceTimestamp','at'));
+            end;
+        end;
+      end;
+      Stamp:=NowMs;
+      Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
+        'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
+        'planHash',ScrumCompletionPlanHash(TypedDocument(Plan.AsJSON,'',Hints.AsJSON)),'completedAt',Stamp]);
+      try
+        Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
+        Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
+      finally Receipt.Free; end;
+    finally Hints.Free; end;
   end;
 
   function InitialCompletionSql:string;
