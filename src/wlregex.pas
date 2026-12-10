@@ -1765,11 +1765,14 @@ var
             if (RepeatMin=1) and (RepeatMax=1) then Continue;
             // Exact counts inherit the inner atom's matching order.
             // For a greedy range, the first two width intervals must
-            // touch or overlap. Later intervals only widen.
+            // touch or overlap. Later intervals only widen. A lazy
+            // range can add one character at a time when both
+            // quantifiers are lazy and the inner minimum is one.
             if (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]) and
                not Atoms[GroupStart].Assertion and
                (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') and
                ((RepeatMin=RepeatMax) or
+                (Atom.Lazy and Atoms[GroupStart].Lazy and (Atoms[GroupStart].Minimum=1)) or
                 (not Atom.Lazy and not Atoms[GroupStart].Lazy and
                  (Int64(RepeatMin)*(Atoms[GroupStart].Maximum-Atoms[GroupStart].Minimum)+1>=
                   Atoms[GroupStart].Minimum))) and
