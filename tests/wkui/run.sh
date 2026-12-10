@@ -123,7 +123,8 @@ if [ "${1:-}" = --rollover-restart ]; then
 fi
 cd "$WEDDY_WEKAN_TESTS"
 set +e
-npx playwright test -c "$ROOT/tests/wkui/pwconf.js" --project=chromium "$@" 2>&1 | tee "$LOG_DIR/welite-wkui-playwright.log"
+if [ "${WEKAN_PLAYWRIGHT_ALL:-}" != 1 ]; then set -- --project=chromium "$@"; fi
+npx playwright test -c "$ROOT/tests/wkui/pwconf.js" "$@" 2>&1 | tee "$LOG_DIR/welite-wkui-playwright.log"
 status=${PIPESTATUS[0]}
 echo "===== WeKan tests against WeLite's HTML5 view finished: exit $status (logs in $LOG_DIR) ====="
 exit "$status"

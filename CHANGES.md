@@ -685,6 +685,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Each chunk commits with its card changes in the original close’s History batch.
   Shared Chromium coverage verifies that recovery respects an active
   rollover lease from another server and can continue after it expires.
+  All three shared Scrum rollover browser cases pass in WebKit on macOS.
+  Set `WEKAN_PLAYWRIGHT_ALL=1` to select additional browser projects in the
+  WeLite test runner.
   A process restart test verifies that startup resumes a pending rollover
   from disk and records its card move in the original History batch.
   Sprints shows administrators how many cards were processed and displays
