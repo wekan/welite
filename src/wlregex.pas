@@ -586,11 +586,14 @@ var
     if not Capturing then Inc(First,2);
     Inner:=Copy(Pattern,First,CloseAt-First);
     if Inner='' then Exit;
-    if (Prefix='') and (Suffix='') and (LeadingAnchor='') and (TrailingAnchor='') then
+    if (Prefix='') and (Suffix='') then
     begin
-      for Index:=1 to Length(Inner) do
-        if Inner[Index] in [#92,'(',')','[',']','.','*','+','?','{','}'] then Exit;
-      Exit(ReplaceLiteralPattern(Inner,Capturing));
+      if (LeadingAnchor='') and (TrailingAnchor='') then
+        Exit(ReplaceLiteralPattern(Inner,Capturing));
+      // Outer anchors apply to the entire group. A top-level alternative
+      // needs the per-branch expansion below.
+      if Pos('|',Inner)=0 then
+        Exit(ReplaceLiteralPattern(LeadingAnchor+Inner+TrailingAnchor,Capturing));
     end;
     Expanded:=''; First:=1;
     for Index:=1 to Length(Inner)+1 do
