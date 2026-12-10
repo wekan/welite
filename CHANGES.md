@@ -46,6 +46,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
+- Lazy finite repeat ranges can contain a group with a single greedy
+  nullable atom. Captures preserve the matched iteration.
 - Fixed-width nested groups with exact counts can expand inside unbounded
   repeats while preserving last-iteration captures at each nesting level.
 - Exact counts on single-width atoms can form fixed-width groups inside
