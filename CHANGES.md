@@ -20,6 +20,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- WeLite and Weddy now register the full Scrum History spec. All 14 cases
+  passed in macOS WebKit on both apps.
+
 - Weddy and WeLite acknowledge each other’s Scrum completion receipts on
   the same SQLite store. The WebKit test covers a release and a dated review
   event in both directions. WeLite also recognizes its earlier row hashes.
