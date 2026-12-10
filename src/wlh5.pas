@@ -9469,7 +9469,16 @@ begin
     begin
       TableName:=TableFor(Collection);
       if TableName<>'' then
-        Require('NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(BoardId)+')');
+      begin
+        Constraint:='NOT EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(BoardId)+')';
+        if Length(Db.Query('SELECT 1 WHERE '+Constraint))<>1 then
+        begin
+          if Collection='scrumHistoryPending' then
+            Exit(Fail(409,'scrum-history-pending','A Scrum History operation is pending'));
+          Exit(Fail(409,'scrum-import-pending','The Scrum import is incomplete.'));
+        end;
+        Require(Constraint);
+      end;
     end;
     PlanChanged:=False;
     for Key in ['estimateSource','estimateCustomFieldId','estimateUnit','completionPolicy'] do

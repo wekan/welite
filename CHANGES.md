@@ -705,6 +705,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Sprints refreshes the progress of a running History job from a shared
   database and shows its saved error and retry instructions if it stops.
 
+- Report the pending History or import operation when it blocks a Scrum
+  settings save.
+
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
   that restoration leaves settings untouched during rollover and can
