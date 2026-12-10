@@ -14,6 +14,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   repeats, zero-count atoms, quoted text, empty quotes and octal ranges.
   Four more macOS WebKit cases passed on both backends, covering POSIX
   classes, literal opening and closing brackets, and escaped punctuation.
+  Five newer cases passed on both backends in macOS WebKit, covering
+  zero-padded escapes, case-folded Unicode captures and ranges, and Unicode
+  category and ASCII property captures.
 - On macOS, WebKit passes all 62 shared Scrum History checkpoint recovery
   cases on both backends, including all 15 language variants.
 - Shared Chromium coverage verifies that both backends refuse rollback of
