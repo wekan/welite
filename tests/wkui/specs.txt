@@ -502,6 +502,7 @@ title-bracket-label-6810.e2e.js
 subtask-done-4693.e2e.js
 
 calendar-mode.e2e.js
+weddy-specs/27-multiboard-calendar.e2e.js
 
 
 wip-limit-group-selection.e2e.js
