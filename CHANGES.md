@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card Settings
 
+- The shared minicard comment layout case passed on both apps in macOS
+  WebKit with seven assignees and an unclipped comment preview.
+
 - The four minicard completion and avatar upload settings cases passed on
   both apps in macOS WebKit. Both manifests register the full spec.
 
