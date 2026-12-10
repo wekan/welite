@@ -178,6 +178,13 @@ var
     Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
   end;
 
+  const
+    LetterCategories=[TUnicodeCategory.ucUppercaseLetter..TUnicodeCategory.ucOtherLetter];
+    NumberCategories=[TUnicodeCategory.ucDecimalNumber..TUnicodeCategory.ucOtherNumber];
+    WordCategories=LetterCategories+NumberCategories+
+      [TUnicodeCategory.ucNonSpacingMark,TUnicodeCategory.ucConnectPunctuation];
+    AllCategories=[Low(TUnicodeCategory)..High(TUnicodeCategory)];
+
   function ReadCategory(var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet; out PropertyKind:Char):Boolean;
   const Names:array[TUnicodeCategory] of string[2]=(
     'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
@@ -227,18 +234,15 @@ var
         Include(Categories,Category);
     if (Name='L&') or (Name='LC') then
       Categories:=[TUnicodeCategory.ucUppercaseLetter,TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucTitlecaseLetter];
-    if (Name='XAN') or (Name='XWD') then
-      Categories:=[TUnicodeCategory.ucUppercaseLetter..TUnicodeCategory.ucOtherLetter,
-        TUnicodeCategory.ucDecimalNumber..TUnicodeCategory.ucOtherNumber];
-    if Name='XWD' then Categories:=Categories+
-      [TUnicodeCategory.ucNonSpacingMark,TUnicodeCategory.ucConnectPunctuation];
+    if Name='XAN' then Categories:=LetterCategories+NumberCategories;
+    if Name='XWD' then Categories:=WordCategories;
     if Name='ANY' then Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)];
     Result:=Categories<>[];
     if Result and Negated then
       Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)]-Categories;
   end;
 
-  function ParseBracketClass(const Pattern:string; PatternAt,AtomEnd:SizeInt;
+  function ParseBracketClass(const Pattern:string; PatternAt,AtomEnd:SizeInt; UnicodeProperties:Boolean;
     out ClassBytes,PropertyKinds:TClassBytes; out ClassRanges:TClassRanges; out ClassCategories:TUnicodeCategorySet; out Negated:Boolean):Boolean;
   const
     DigitBytes=['0'..'9'];
@@ -261,6 +265,7 @@ var
     const Letters=['a'..'z','A'..'Z'];
     var Finish:SizeInt; Name:string; Bytes:TClassBytes; Invert:Boolean;
     begin
+      if UnicodeProperties then Exit(False);
       Finish:=PosEx(':]',Pattern,Index+2);
       if (Finish=0) or (Finish+1>=AtomEnd) then Exit(False);
       Name:=Copy(Pattern,Index+2,Finish-Index-2);
@@ -316,6 +321,15 @@ var
         ByteValue:=Pattern[Index];
         Inc(Index);
         SingleByte:=not (ByteValue in ['d','D','s','S','w','W','h','H','v','V','p','P']);
+        Number:=0;
+        if UnicodeProperties then
+          case ByteValue of
+            'd': begin ClassCategories:=ClassCategories+[TUnicodeCategory.ucDecimalNumber]; Exit(True); end;
+            'D': begin ClassCategories:=ClassCategories+(AllCategories-[TUnicodeCategory.ucDecimalNumber]); Exit(True); end;
+            'w': begin ClassCategories:=ClassCategories+WordCategories; Exit(True); end;
+            'W': begin ClassCategories:=ClassCategories+(AllCategories-WordCategories); Exit(True); end;
+            's','S': begin Include(PropertyKinds,ByteValue); Exit(True); end;
+          end;
         case ByteValue of
           'd': Members:=Members+DigitBytes;
           'D': Members:=Members+(AllBytes-DigitBytes);
@@ -613,7 +627,7 @@ var
     if (AtomEnd=PatternAt) and (Pattern[PatternAt]='.') then CharacterClass:='.'
     else if (AtomEnd=PatternAt+1) and (Pattern[PatternAt]=#92) and
       (Pattern[PatternAt+1] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[PatternAt+1]
-    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,PropertyKinds,ClassRanges,ClassCategories,Negated) then
+    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,False,ClassBytes,PropertyKinds,ClassRanges,ClassCategories,Negated) then
       CharacterClass:='[';
     if (CharacterClass=#0) and (AtomEnd=PatternAt) and
       (Pattern[PatternAt] in [' '..'~']) and
@@ -1200,7 +1214,6 @@ var
             begin
               if (At<=Length(Pattern)) and (Pattern[At]='^') then Inc(At);
               if (At<=Length(Pattern)) and (Pattern[At]=']') then Inc(At);
-              if UnicodeProperties then Exit;
               while (At<=Length(Pattern)) and (Pattern[At]<>']') do
               begin
                 if Copy(Pattern,At,2)='[:' then
@@ -1218,7 +1231,7 @@ var
                 Inc(At);
               end;
               if (At>Length(Pattern)) or
-                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.PropertyKinds,Atom.ClassRanges,Atom.ClassCategories,Atom.Negated) then Exit;
+                 not ParseBracketClass(Pattern,StartAt,At,UnicodeProperties,Atom.ClassBytes,Atom.PropertyKinds,Atom.ClassRanges,Atom.ClassCategories,Atom.Negated) then Exit;
               Inc(At);
               Atom.Kind:='[';
             end;
@@ -1306,10 +1319,7 @@ var
       if (Position<1) or (Position>=LastPosition) then Exit(False);
       Scalar:=Scalars[Position];
       if UnicodeProperties then
-        Exit(ScalarCategory(Scalar) in
-          [TUnicodeCategory.ucUppercaseLetter..TUnicodeCategory.ucOtherLetter,
-           TUnicodeCategory.ucDecimalNumber..TUnicodeCategory.ucOtherNumber,
-           TUnicodeCategory.ucNonSpacingMark,TUnicodeCategory.ucConnectPunctuation]);
+        Exit(ScalarCategory(Scalar) in WordCategories);
       Result:=(Scalar<=127) and (Char(Scalar) in ['a'..'z','A'..'Z','0'..'9','_']);
     end;
 

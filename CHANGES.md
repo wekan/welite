@@ -243,7 +243,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The Xwd property also includes nonspacing marks and connector punctuation.
   The Xps and Xsp properties match horizontal and vertical Unicode whitespace.
   The `(*UCP)` prefix enables Unicode-aware digit, space and word atoms
-  and word boundaries in portable sequences outside bracket classes.
+  and word boundaries in portable sequences, including shorthand escapes\n  inside bracket classes.
   The Xuc property matches characters permitted in universal character names.
   The ASCII property matches all 128 ASCII code points, including controls.
   The Pascal suite verifies the unassigned category and its negation beside
