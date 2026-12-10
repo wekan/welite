@@ -4534,7 +4534,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           if not (Entry is TJSONObject) then Exit;
           StoredMeta:=TJSONObject(Entry);
           Applied:=CompletedRecords[Index+1]='1';
-          if Applied and (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Put)) then Exit;
+          if Applied and (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Put)) then
+          begin Error:='scrum-conflict'; Exit; end;
           if (Pending<>nil) and (Index>=PendingOffset) and (Index<PendingOffset+PendingCount) then
           begin
             Entry:=Pending.Arrays['revisions'].Items[Index-PendingOffset];
@@ -5146,7 +5147,7 @@ begin
   if Closing then
   begin
     if not RequireReferences('rolloverSprintId','','scrumSprints','_wl_scrum_sprints') or not PrepareCloseCards then
-    begin Error:='history-conflict'; Exit; end;
+    begin if Error='' then Error:='history-conflict'; Exit; end;
   end;
   if IsShared(Db) then
     for Key in ['scrumImportPending','scrumHistoryPending'] do
@@ -5354,7 +5355,7 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
             if ReplayScrumMetadata(T.Db,UserId,Direction,Source,Error,MakeReceipt(200,Answer),Pending,Checkpoint[0][0]) then
             begin AnnounceToAll; Exit(200); end;
             if Error='scrum-conflict' then
-              Exit(MethodError(409,Error,'The sprint revision changed after the checkpoint',Answer));
+              Exit(MethodError(409,Error,'Scrum data changed after the checkpoint',Answer));
           end;
         end;
         Result:=MethodError(409,'scrum-history-pending','A Scrum History operation is pending',Answer);
