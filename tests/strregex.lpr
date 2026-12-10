@@ -283,5 +283,10 @@ begin
   ExpectReplacement('a','^(){2,}$','','X','a');
   ExpectReplacement('','^(){2,}$','','<$1>','<>');
   ExpectFallback('a','(){4,2}a','','X');
+  ExpectReplacement('aa12'+#10+'xaa34'+#10+'a56','(^a+)(\d+$)','gm','[$2:$1]','[12:aa]'+#10+'xaa34'+#10+'[56:a]');
+  ExpectReplacement('a12'+#10+'a34','(\Aa+)(\d+$)','gm','[$2:$1]','[12:a]'+#10+'a34');
+  ExpectReplacement('a12'+#10+'aa34','(^a+)(\d+\z)','gm','[$2:$1]','a12'+#10+'[34:aa]');
+  ExpectReplacement('a12'+#10,'(^a+)(\d+$)','g','X','a12'+#10);
+  ExpectReplacement('a12','a(^\d+)','','X','a12');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

@@ -738,6 +738,7 @@ string-template-context.e2e.js: String Template regex repeats a variable-width g
 string-template-context.e2e.js: String Template regex preserves capture numbers after a zero-count group
 string-template-context.e2e.js: String Template regex substitutes captures from an optional variable-width group
 string-template-context.e2e.js: String Template regex preserves capture numbers after repeating an empty group
+string-template-context.e2e.js: String Template regex matches line anchors inside mixed capture groups
 string-template-context.e2e.js: String Template regex substitutes consecutive captures with hexadecimal escapes
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures

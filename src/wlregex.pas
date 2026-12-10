@@ -891,7 +891,7 @@ var
             ByteValue:=Pattern[At];
             Inc(At);
             case ByteValue of
-              'd','D','s','S','w','W','b','B': Atom.Kind:=ByteValue;
+              'd','D','s','S','w','W','b','B','A','z': Atom.Kind:=ByteValue;
               'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
               't': ByteValue:=#9;
               'n': ByteValue:=#10;
@@ -902,7 +902,8 @@ var
               else Exit;
             end;
           end;
-        '^','$','*','+','?','(',')',']','{','}','|': Exit;
+        '^','$': Atom.Kind:=ByteValue;
+        '*','+','?','(',')',']','{','}','|': Exit;
       end;
       Atom.Literal:=Ord(ByteValue);
       if HexScalar>=0 then Atom.Literal:=HexScalar
@@ -922,7 +923,7 @@ var
       Atom.Maximum:=1;
       Atom.Lazy:=False;
       Atom.Quantified:=False;
-      Atom.Assertion:=Atom.Kind in ['b','B'];
+      Atom.Assertion:=Atom.Kind in ['b','B','^','$','A','z'];
       Atom.GroupWidth:=1;
       Atom.OptionalWidth:=0;
       Result:=ReadQuantifier;
@@ -934,6 +935,18 @@ var
       if (Position<1) or (Position>=LastPosition) then Exit(False);
       Scalar:=Scalars[Position];
       Result:=(Scalar<=127) and (Char(Scalar) in ['a'..'z','A'..'Z','0'..'9','_']);
+    end;
+
+    function MatchesAssertion(Kind:Char; Position:SizeInt):Boolean;
+    begin
+      case Kind of
+        'b','B': Result:=(IsWordAt(Position-1)<>IsWordAt(Position))=(Kind='b');
+        '^': Result:=(Position=1) or (MultilineMode and (Scalars[Position-1]=10));
+        '$': Result:=(Position=LastPosition) or (MultilineMode and (Scalars[Position]=10));
+        'A': Result:=Position=1;
+        'z': Result:=Position=LastPosition;
+        else Result:=False;
+      end;
     end;
 
     function MatchesAtom(const Atom:TAtom; Position:SizeInt):Boolean;
@@ -1225,7 +1238,7 @@ var
         for Index:=1 to LastPosition do
         begin
           Ends[Index]:=0;
-          if ((IsWordAt(Index-1)<>IsWordAt(Index))=(Atom.Kind='b')) then
+          if MatchesAssertion(Atom.Kind,Index) then
             Ends[Index]:=FollowingEnds[Index];
           if Length(Choices)>0 then Choices[AtomIndex][Index]:=Index;
         end;
