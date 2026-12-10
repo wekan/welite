@@ -428,5 +428,10 @@ begin
   ExpectReplacement('ab','\N{2}','','X','X');
   ExpectFallback('a','\N{U+D800}','','X');
   ExpectFallback('a','\N{U+110000}','','X');
+  ExpectReplacement('😀😁x','([\N{U+1F600}-\N{U+1F601}]+)(x)','','<$2:$1>','<x:😀😁>');
+  ExpectReplacement('aBCd','[\N{U+41}-\N{U+43}]+','i','X','Xd');
+  ExpectReplacement('😀xx😀','[^\N{U+1F600}]+','g','X','😀X😀');
+  ExpectFallback('a','[\N]','','X');
+  ExpectFallback('a','[\N{U+D800}]','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

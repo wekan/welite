@@ -224,7 +224,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   forms, also work without PCRE2.
   The portable `\N` escape matches one Unicode character other than a line feed,
   even in dot-all mode.
-  The braced `\N{U+…}` form matches a specific Unicode scalar and can be repeated.
+  The braced `\N{U+…}` form matches a specific Unicode scalar in repeats and bracket ranges.
   The portable `\R` escape matches Unicode newline sequences, including
   indivisible CRLF pairs, with exact, ranged and open-ended counts. Greedy
   and lazy repeats choose a newline boundary that lets the suffix match.

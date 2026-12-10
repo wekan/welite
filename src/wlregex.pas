@@ -253,6 +253,11 @@ var
           'S': Members:=Members+(AllBytes-SpaceBytes);
           'w': Members:=Members+WordBytes;
           'W': Members:=Members+(AllBytes-WordBytes);
+          'N':
+            begin
+              if Copy(Pattern,Index,3)<>'{U+' then Exit;
+              Exit(ReadHexEscape(Pattern,Index,AtomEnd-1,Number));
+            end;
           'x','o','0'..'7':
             begin
               Exit(ReadNumericEscape(Pattern,Index,AtomEnd-1,Number));
