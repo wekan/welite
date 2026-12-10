@@ -41,6 +41,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Readable source String Template field renames refresh linked minicards
+  and open card details across boards in Chromium on both backends.
 - Readable source String Template format and value edits refresh linked minicards and
   open card details across boards. Chromium verifies the change on both backends.
 - Shared Chromium and macOS WebKit coverage verifies live removal of readable

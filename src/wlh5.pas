@@ -14444,7 +14444,7 @@ begin
         'LEFT JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE c.id=' +
         QuotedStr(SourceCard) + ' AND b.id=' + QuotedStr(SourceBoard) + ';') do
         Result := Result + '|' + Source[0];
-      for Field in Db.Query('SELECT f.id,json_array(f.id,f.stringtemplateFormat,f.stringtemplateSeparator,v.value) ' +
+      for Field in Db.Query('SELECT f.id,json_array(f.id,f.name,f.stringtemplateFormat,f.stringtemplateSeparator,v.value) ' +
         'FROM card_custom_field_values v JOIN custom_fields f ON f.id=v.customFieldId ' +
         'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE v.cardId=' + QuotedStr(SourceCard) +
         ' AND b.boardId=' + QuotedStr(SourceBoard) + ' AND f.type=''stringtemplate'' ORDER BY f.id;') do
