@@ -6563,7 +6563,8 @@ begin
       if CanAdmin then
       begin
         Result:=Result+'<div class="scrum-toolbar">';
-        if (State='closed') and (Sprint.Find('rolloverPending') is TJSONArray) and (Sprint.Arrays['rolloverPending'].Count>0) then
+        if (State='closed') and (((Sprint.Find('rolloverPending') is TJSONArray) and
+          (Sprint.Arrays['rolloverPending'].Count>0)) or Sprint.Get('rolloverPending',False)) then
           Result:=Result+'<button type="button" class="primary js-scrum-resume-close" data-revision="'+
             HtmlAttr(Value('closedFromRevision'))+'" data-rollover="'+HtmlAttr(Value('rolloverSprintId'))+'">'+
             LabelText('scrum-resume-close','Resume sprint close')+'</button>';
@@ -7905,19 +7906,24 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
   procedure PutDate(Doc:TJSONObject; const Key:string; Millis:Int64);
   begin Doc.Delete(Key); Doc.Add(Key,Millis); end;
 
-  function FinishSavedRollover(Plan:TJSONArray):Boolean;
+  function FinishSavedRollover(Plan:TJSONArray; const ChunkScope,ChunkSql:string;
+    Chunked:Boolean):Boolean;
   var Entry:TJSONObject; BeforeMeta,AfterMeta:TJSONData; CardRows:TWLRows;
-    SeenCards:TStringList; CardId,CardScope,Statements,RevisionSql,Patch:string;
+    SeenCards:TStringList; CardId,CardScope,Statements,RevisionSql,Patch,CheckSql,HistoryUser:string;
+    BeforeSide,AfterSide:TJSONObject;
     CardRevision,CurrentRevision:Int64; K:Integer; Applied:Boolean;
   begin
     Result:=False;
     Statements:='';
+    BeforeSide:=TJSONObject.Create(['records',TJSONArray.Create]);
+    AfterSide:=TJSONObject.Create(['records',TJSONArray.Create]);
     SeenCards:=TStringList.Create;
     SeenCards.CaseSensitive:=True;
     SeenCards.Sorted:=True;
     try
+      CheckSql:=Guard+' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+')';
       if Rollover<>'' then
-        Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+
+        CheckSql:=CheckSql+' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE json_extract('+ColumnName+
           ',''$._id'')='+QuotedStr(Rollover)+' AND json_extract('+ColumnName+',''$.boardId'')='+
           QuotedStr(BoardId)+' AND json_extract('+ColumnName+',''$.state'')=''planned'')';
       for K:=0 to Plan.Count-1 do
@@ -7950,21 +7956,96 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
         Statements:=Statements+'SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
           ') THEN 1 ELSE json(''Rollover card changed'') END; ';
         if not Applied then
+        begin
+          if Chunked then
+          begin
+            BeforeSide.Arrays['records'].Add(TJSONObject.Create(['type','card','id',CardId,'document',
+              TJSONObject.Create(['_id',CardId,'boardId',BoardId,'scrum',BeforeMeta.Clone])]));
+            AfterSide.Arrays['records'].Add(TJSONObject.Create(['type','card','id',CardId,'document',
+              TJSONObject.Create(['_id',CardId,'boardId',BoardId,'scrum',AfterMeta.Clone])]));
+          end;
           Statements:=Statements+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+
             QuotedStr(AfterMeta.AsJSON)+'),''$.scrumRevision'','+IntToStr(CardRevision+1)+') WHERE '+CardScope+'; ';
+        end;
       end;
-      Doc.Delete('rolloverPending'); Doc.Add('rolloverPending',TJSONArray.Create);
+      if Chunked then
+      begin
+        CheckSql:=CheckSql+' AND '+ChunkScope;
+        if ChunkSql='' then
+        begin
+          for Patch in ['rolloverPending','rolloverDone','rolloverTotal','rolloverLease','rolloverError'] do
+            Doc.Delete(Patch);
+        end
+        else
+        begin
+          CardRevision:=Doc.Get('rolloverDone',Int64(0))+Plan.Count;
+          Doc.Delete('rolloverDone'); Doc.Add('rolloverDone',CardRevision);
+        end;
+      end
+      else begin Doc.Delete('rolloverPending'); Doc.Add('rolloverPending',TJSONArray.Create); end;
       Patch:=QuotedStr(Doc.AsJSON);
       if Shared then
       begin
         Patch:=QuotedStr(TypedDocument(Doc.AsJSON,Previous,Hints));
         Patch:='CASE WHEN typeof('+ColumnName+')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END';
       end;
-      Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM '+TableName+
-        ' WHERE '+Scope+') THEN 1 ELSE json(''Sprint rollover changed'') END; '+Statements+
-        'UPDATE '+TableName+' SET '+ColumnName+'='+Patch+' WHERE '+Scope+'; COMMIT;');
-      if not Result then Db.Exec('ROLLBACK;');
-    finally SeenCards.Free; end;
+      Statements:=Statements+ChunkSql+'UPDATE '+TableName+' SET '+ColumnName+'='+Patch+' WHERE '+Scope+'; ';
+      if BeforeSide.Arrays['records'].Count>0 then
+      begin
+        HistoryUser:=Doc.Get('updatedBy',UserId);
+        Result:=RecordScrumTransferHistory(Db,HistoryUser,BoardId,CheckSql,Statements,BeforeSide,AfterSide,
+          'scrum-close-'+Id+'-'+IntToStr(Expected));
+      end
+      else
+      begin
+        Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+CheckSql+
+          ' THEN 1 ELSE json(''Sprint rollover changed'') END; '+Statements+'COMMIT;');
+        if not Result then Db.Exec('ROLLBACK;');
+      end;
+    finally SeenCards.Free; AfterSide.Free; BeforeSide.Free; end;
+  end;
+
+  function FinishChunkedRollover:Boolean;
+  var ChunkTable,ChunkColumn,ChunkScope,SprintScope,ChunkQuery:string;
+    ChunkRows:TWLRows; Chunk:TJSONObject; Plan,Lease:TJSONData;
+  begin
+    Result:=False;
+    ChunkTable:=ScrumRecordTable(Db,'scrumRolloverRows','',ChunkColumn);
+    if ChunkTable='' then Exit;
+    ChunkQuery:='SELECT json('+ChunkColumn+') FROM '+ChunkTable+' WHERE json_extract('+ChunkColumn+
+      ',''$.sprintId'')='+QuotedStr(Id);
+    SprintScope:='json_extract('+ColumnName+',''$._id'')='+QuotedStr(Id)+' AND json_extract('+ColumnName+
+      ',''$.boardId'')='+QuotedStr(BoardId);
+    repeat
+      Lease:=Doc.Find('rolloverLease');
+      if (Lease<>nil) and ((not (Lease is TJSONObject)) or
+        (TJSONObject(Lease).Get('until',High(Int64))>DateTimeToUnix(Now,False)*1000)) then Exit;
+      ChunkRows:=Db.Query(ChunkQuery+' ORDER BY json_extract('+ChunkColumn+',''$.chunk'') LIMIT 1');
+      if Length(ChunkRows)=0 then
+      begin
+        Plan:=TJSONArray.Create;
+        try Result:=FinishSavedRollover(TJSONArray(Plan),'NOT EXISTS('+ChunkQuery+')','',True);
+        finally Plan.Free; end;
+        Exit;
+      end;
+      Chunk:=ExactObject(PlainDocument(ChunkRows[0][0]));
+      try
+        Plan:=Chunk.Find('rows');
+        if (Chunk.Get('boardId','')<>BoardId) or not (Plan is TJSONArray) or (Plan.Count=0) then Exit;
+        ChunkScope:='json('+ChunkColumn+')='+QuotedStr(ChunkRows[0][0]);
+        if not FinishSavedRollover(TJSONArray(Plan),'EXISTS(SELECT 1 FROM '+ChunkTable+' WHERE '+ChunkScope+')',
+          'DELETE FROM '+ChunkTable+' WHERE '+ChunkScope+'; ',True) then Exit;
+      finally Chunk.Free; end;
+      ChunkRows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE '+SprintScope);
+      if Length(ChunkRows)<>1 then Exit;
+      Previous:=ChunkRows[0][0];
+      Scope:=SprintScope+' AND json('+ColumnName+')='+QuotedStr(Previous);
+      Doc.Free;
+      Doc:=ExactObject(PlainDocument(Previous));
+      if not Doc.Get('rolloverPending',False) then Exit(True);
+      if (Doc.Get('state','')<>'closed') or (Doc.Get('closedFromRevision',Int64(-1))<>Expected) or
+        (Doc.Get('rolloverSprintId','')<>Rollover) then Exit;
+    until False;
   end;
 
   function BuildSprintSnapshot(out Reason:string):Boolean;
@@ -8327,8 +8408,10 @@ begin
         (Doc.Get('rolloverSprintId','')=Rollover) then
       begin
         Value:=Doc.Find('rolloverPending');
-        if (Value is TJSONArray) and (Value.Count>0) and not FinishSavedRollover(TJSONArray(Value)) then
+        if (Value is TJSONArray) and (Value.Count>0) and not FinishSavedRollover(TJSONArray(Value),'','',False) then
           Exit(Fail(409,'scrum-conflict','The saved sprint rollover no longer matches the board'));
+        if Doc.Get('rolloverPending',False) and not FinishChunkedRollover then
+          Exit(Fail(409,'scrum-conflict','The saved sprint rollover no longer matches the board or is still running'));
         UseDateStrings(Doc,['createdAt','updatedAt','plannedStart','plannedEnd','startedAt','completedAt']);
         for Key in ['startSnapshot','closeSnapshot'] do
         begin

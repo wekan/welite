@@ -14,7 +14,7 @@ function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Grou
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string='';
   const MutationGuard:string='1';const MutationSql:string='';const ListId:string='';const LaneId:string=''):Boolean;
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
-  Previous,Next:TJSONObject):Boolean;
+  Previous,Next:TJSONObject; const BatchId:string=''):Boolean;
 procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
   Before,After:TJSONObject; CardBefore,CardAfter:TJSONArray; const RestoredFromId:string='');
 procedure StripScrumPlanningRuntime(Doc:TJSONObject);
@@ -527,10 +527,10 @@ begin
 end;
 
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
-  Previous,Next:TJSONObject):Boolean;
+  Previous,Next:TJSONObject; const BatchId:string):Boolean;
 begin
   Result:=False;
-  RecordLifecycleChange(Db,UserId,BoardId,'','','','','scrum',BoardId,'','',False,
+  RecordLifecycleChange(Db,UserId,BoardId,'','',BatchId,'','scrum',BoardId,'','',False,
     'scrum','edited',Previous,Next,'','',@Result,MutationGuard,MutationSql);
 end;
 

@@ -671,6 +671,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   can complete the remaining moves after reloading the board, including
   plans that move unfinished cards and clear completed cards’ sprint assignments.
   Each click sends one recovery request.
+  Administrators can also resume saved rollover chunks in a shared database.
+  Each chunk commits with its card changes in the original close’s History batch.
 
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
