@@ -13,6 +13,7 @@ function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out O
 const
   Caseless=$00000008; DollarEndOnly=$00000010; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
   NoMatch=-1; OutputLimit=1024*1024;
+  InfoNameCount=17; InfoNameEntrySize=18; InfoNameTable=19;
   InfoNewline=20; NewlineCRLF=3; NewlineAny=4; NewlineAnyCRLF=5;
 var
   Lib:TLibHandle;
@@ -30,6 +31,10 @@ var
   Options,CaptureCount,NewlineConvention:Cardinal; Error,Count,I,Group,Width,Two:LongInt;
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
+  NameCount,NameEntrySize,NameIndex:Cardinal;
+  NameTable,NameEntry:PByte;
+  Closing:SizeInt;
+  ReplacementName:string;
 
   type
     TCaptureSpan=record PrefixSize,SuffixSize:SizeInt; end;
@@ -2179,6 +2184,10 @@ begin
     try
       if (PatternInfo(Code,4,@CaptureCount)<>0) or (CaptureCount>99) then Exit;
       if PatternInfo(Code,InfoNewline,@NewlineConvention)<>0 then Exit;
+      if PatternInfo(Code,InfoNameCount,@NameCount)<>0 then Exit;
+      if NameCount>0 then
+        if (PatternInfo(Code,InfoNameEntrySize,@NameEntrySize)<>0) or
+           (PatternInfo(Code,InfoNameTable,@NameTable)<>0) then Exit;
       Data:=CreateData(Code,nil);
       Context:=CreateContext(nil);
       if (Data=nil) or (Context=nil) or (SetLimit(Context,10000)<>0) or (SetDepth(Context,100)<>0) then Exit;
@@ -2202,6 +2211,30 @@ begin
               if Next='&' then begin Append(Copy(Value,A+1,B-A)); Inc(I,2); Continue; end;
               if Next=#96 then begin Append(Copy(Value,1,A)); Inc(I,2); Continue; end;
               if Next=#39 then begin Append(Copy(Value,B+1,MaxInt)); Inc(I,2); Continue; end;
+              if (Next='<') and (NameCount>0) then
+              begin
+                Closing:=PosEx('>',Replacement,I+2);
+                if Closing>0 then
+                begin
+                  ReplacementName:=Copy(Replacement,I+2,Closing-I-2);
+                  NameEntry:=NameTable;
+                  for NameIndex:=1 to NameCount do
+                  begin
+                    if ReplacementName=PChar(NameEntry+2) then
+                    begin
+                      Group:=NameEntry[0]*256+NameEntry[1];
+                      if (Group<Count) and (Offsets^[Group*2]<>High(SizeUInt)) then
+                      begin
+                        Append(Copy(Value,Offsets^[Group*2]+1,Offsets^[Group*2+1]-Offsets^[Group*2]));
+                        Break;
+                      end;
+                    end;
+                    Inc(NameEntry,NameEntrySize);
+                  end;
+                  I:=Closing+1;
+                  Continue;
+                end;
+              end;
               if Next in ['0'..'9'] then
               begin
                 Group:=Ord(Next)-Ord('0'); Width:=1;

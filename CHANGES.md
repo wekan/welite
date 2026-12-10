@@ -310,7 +310,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   for numbered replacement tokens in portable patterns.
   Portable named replacement tokens use the same capture history as numbered
   tokens and substitute empty text for skipped or unknown names.
-  The portable suite verifies adjacent, nested and empty captures and
+  The PCRE2 fallback also substitutes named captures, including the first\n  participating group when duplicate names are enabled.\n  The portable suite verifies adjacent, nested and empty captures and
   greedy and lazy boundaries. Shared Chromium coverage verifies capture
   substitution in both card views.
   Mixed sequences can quantify hexadecimal escapes for ASCII and

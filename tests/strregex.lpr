@@ -552,5 +552,11 @@ begin
   ExpectReplacement('a1234','((?<letter>a+)?\d{2}){2}','','<$<letter>:$1>','<a:34>');
   ExpectReplacement('a','(a)','','$<word>','$<word>');
   ExpectReplacement('a','(?<word>a)','','$<word','$<word');
+  if ParamStr(1)<>'portable' then
+  begin
+    ExpectReplacement('a12 34','(?<word>a)?(?<number>\d+)(?= |$)','g','[$<word>:$<number>:$<missing>]','[a:12:] [:34:]');
+    ExpectReplacement('ab','(?J)(?:(?<v>a)|(?<v>b))','g','<$<v>>','<a><b>');
+    ExpectReplacement('a','(?=a)a','','$<name>','$<name>');
+  end;
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
