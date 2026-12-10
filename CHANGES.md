@@ -16,7 +16,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The HTTP suite verifies that explicit JSON null clears a native custom
   field value to SQL NULL and that native card GET returns an empty string
   for the cleared value. Missing and malformed request values remain errors.
-  The focused live FerretDB run verifies BSON null and JSON null on read.
+  Focused live FerretDB checks verify BSON null and JSON null on read with
+  linked and CLI SQLite. The macOS CLI run uses Homebrew SQLite with the
+  WeLite extension.
 
 ## REST card field history verification
 
