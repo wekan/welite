@@ -5226,6 +5226,25 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
     if Result=0 then Result:=MethodError(503,'history-request-unavailable','Could not save History request',Answer);
   end;
 
+  function PendingHistoryError:Integer;
+  var Pending,Source:TJSONObject;
+  begin
+    Result:=0;
+    Pending:=FindDoc(T.Db,'scrumHistoryPending',BoardId);
+    if Pending=nil then Exit;
+    try
+      Source:=FindDoc(T.Db,'changeHistory',Str(Pending,'rowId'));
+      try
+        if (Direction='redo') and (Str(Pending,'direction')=Direction) and
+           (Str(Pending,'userId')=UserId) and (Source<>nil) and
+           (Str(Source,'boardId')=BoardId) and (Str(Source,'userId')=UserId) and
+           Source.Get('superseded',False) then
+          Exit(MethodError(409,'scrum-conflict','A newer change superseded this Scrum redo',Answer));
+        Result:=MethodError(409,'scrum-history-pending','A Scrum History operation is pending',Answer);
+      finally Source.Free; end;
+    finally Pending.Free; end;
+  end;
+
   function ReplayAnswer(Row:TJSONObject; Applied:Boolean):string;
   begin
     Result:='{"result":{"'+Key+'":'+IfThen(Applied,'true','false')+',"entityType":"'+
@@ -5412,6 +5431,8 @@ begin
     ReceiptCode:=ReadReceipt;
     if ReceiptCode<>0 then Exit(ReceiptCode);
   end;
+  ReceiptCode:=PendingHistoryError;
+  if ReceiptCode<>0 then Exit(ReceiptCode);
   Rows := FindDocs(T.Db, 'changeHistory', DocField('boardId') + '=' + Q(BoardId) + ' AND ' + DocField('userId') + '=' + Q(UserId) +
     ' AND json_type(_ferretdb_sjson,''$.undone'')=' + IfThen(Direction = 'redo', '''true''', '''false''') +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.isCheckpoint''),'''')<>''true''' +

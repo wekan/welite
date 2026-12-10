@@ -2191,6 +2191,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Keep undo and redo from selecting another History row while a shared
+  Scrum operation is pending. A newer edit that supersedes a pending redo
+  produces a Scrum conflict and preserves the pending operation and the
+  newer edit. The shared Chromium test verifies repeated refusals.
+
 - Persist keyed Scrum undo and redo results in the shared SQLite store. A
   retry after a lost reply returns the saved result, and a request that
   found an empty stack or an ordinary edit cannot select later Scrum work.
