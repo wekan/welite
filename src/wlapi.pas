@@ -6625,7 +6625,7 @@ end;
 
 function ZenkitImport(const Source: TJSONData): TJSONObject;
 var Input, Board, Authors, Entry, Card, Element, Check, Child, Field: TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields: TJSONArray;
+  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, People: TJSONArray;
   Entries, Schema, Data, Value, Row: TJSONData; I,J,K: Integer; IsApi: Boolean;
   Title, Id, Stage, Name, Key, CheckId, Author, Kind: string;
   procedure AddNamed(Rows: TJSONArray; const Id, NameKey, Name, Kind: string);
@@ -6657,6 +6657,26 @@ var Input, Board, Authors, Entry, Card, Element, Check, Child, Field: TJSONObjec
     Text:=FromRow.Get(FromKey,'');
     if Text<>'' then ToRow.Add(ToKey,Text);
   end;
+  procedure AddPerson(const Value:TJSONData; const ApiPerson:Boolean);
+  var Person:TJSONObject; Identity:string; N:Integer;
+  begin
+    Identity:='';
+    if Value is TJSONObject then
+    begin
+      Person:=TJSONObject(Value);
+      if ApiPerson then Identity:=Person.Get('displayname','')
+      else
+      begin
+        Identity:=Person.Get('email','');
+        if Identity='' then Identity:=Person.Get('name','');
+      end;
+    end
+    else if (not ApiPerson) and (Value is TJSONString) then Identity:=Value.AsString;
+    Identity:=ImportAuthorIdentity(Authors,Trim(Identity));
+    if Identity='' then Exit;
+    for N:=0 to People.Count-1 do if People.Strings[N]=Identity then Exit;
+    People.Add(Identity);
+  end;
   procedure ReadApiEntry;
   var A,B, Category: Integer; Suffix, Column, Semantic: string; V, CategoryRow: TJSONData;
   begin
@@ -6678,6 +6698,13 @@ var Input, Board, Authors, Entry, Card, Element, Check, Child, Field: TJSONObjec
       begin CopyText(Entry,Card,Column+'_text','description'); Continue; end;
       if (Category=4) and ((Semantic='due date') or (Semantic='due')) then
       begin CopyText(Entry,Card,Column+'_date','dueAt'); Continue; end;
+      if Category=14 then
+      begin
+        V:=Entry.Find(Column+'_persons_sort');
+        if V is TJSONArray then
+          for B:=0 to V.Count-1 do AddPerson(V.Items[B],True);
+        Continue;
+      end;
       if Category=6 then
       begin
         V:=Entry.Find(Column+'_categories_sort');
@@ -6751,6 +6778,7 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'title',Entry.Get('title',Entry.Get('displayString','')),
         'sort',Entry.Get('sortOrder',I)]);
       Cards.Add(Card);
+      People:=TJSONArray.Create; Card.Add('assignees',People);
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       Stage:=Entry.Get('stage_name','Tasks');
@@ -6758,6 +6786,12 @@ begin
       if IsApi then ReadApiEntry
       else
       begin
+        Data:=Entry.Find('assignees');
+        if Data is TJSONArray then
+        begin
+          for J:=0 to Data.Count-1 do AddPerson(Data.Items[J],False);
+        end
+        else AddPerson(Entry.Find('assignee'),False);
         CopyText(Entry,Card,'description','description');
         CopyText(Entry,Card,'due','dueAt');
         Data:=Entry.Find('tags');
@@ -14550,7 +14584,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14571,6 +14605,7 @@ begin
       else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0])
       else if Args.Items[2].AsString='redmine' then Doc:=RedmineImport(Args.Items[0])
       else if Args.Items[2].AsString='quire' then Doc:=QuireImport(Args.Items[0])
+      else if Args.Items[2].AsString='zenkit' then Doc:=ZenkitImport(Args.Items[0])
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then
