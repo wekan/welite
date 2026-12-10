@@ -1863,17 +1863,7 @@ var
               begin
                 if RepeatMin=0 then Exit;
                 if RepeatMin=1 then Continue;
-                SetLength(Atoms,GroupStart+1);
-                Atom.Kind:='!';
-                Atom.Assertion:=True;
-                Atom.GroupWidth:=1;
-                Atom.OptionalWidth:=0;
-                Atom.Minimum:=1;
-                Atom.Maximum:=1;
-                Atoms[GroupStart]:=Atom;
-                for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
-                  Captures[CaptureIndex].Skipped:=True;
-                Continue;
+                RepeatMax:=0;
               end;
             end;
             // Bound expansion by the number of consuming iterations
@@ -1892,8 +1882,22 @@ var
               end;
             end;
             if MinWidth>0 then
-              RepeatMax:=Min(RepeatMax,Max(RepeatMin,(LastPosition-1) div MinWidth))
+              RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
             else if RepeatMax=MaxInt then Exit;
+            if RepeatMax<RepeatMin then
+            begin
+              SetLength(Atoms,GroupStart+1);
+              Atom.Kind:='!';
+              Atom.Assertion:=True;
+              Atom.GroupWidth:=1;
+              Atom.OptionalWidth:=0;
+              Atom.Minimum:=1;
+              Atom.Maximum:=1;
+              Atoms[GroupStart]:=Atom;
+              for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+                Captures[CaptureIndex].Skipped:=True;
+              Continue;
+            end;
             if RepeatMax=0 then
             begin
               SetLength(Atoms,GroupStart);

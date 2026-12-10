@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Bound finite consuming repeat expansion by the subject’s Unicode scalar
   length. A short subject can now match a group such as `(a+\d){1,1000}`
-  with greedy or lazy ordering and capture substitution.
+  with greedy or lazy ordering and capture substitution. An optional group
+  can also skip a repeat whose required count exceeds the subject length.
 
 - Match greedy nested repeats such as `(a+)+` and `(a+)*` with a
   single unbounded atom. This supports long runs while preserving the
