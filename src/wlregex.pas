@@ -157,12 +157,52 @@ var
     IsSingle,HighSingle:Boolean;
     Members:set of AnsiChar;
 
+    function ReadPosixClass:Boolean;
+    const Letters=['a'..'z','A'..'Z'];
+    var Finish:SizeInt; Name:string; Bytes:TClassBytes; Invert:Boolean;
+    begin
+      Finish:=PosEx(':]',Pattern,Index+2);
+      if (Finish=0) or (Finish+1>=AtomEnd) then Exit(False);
+      Name:=Copy(Pattern,Index+2,Finish-Index-2);
+      Invert:=Copy(Name,1,1)='^';
+      if Invert then Delete(Name,1,1);
+      case Name of
+        'alnum': Bytes:=Letters+DigitBytes;
+        'alpha': Bytes:=Letters;
+        'ascii': Bytes:=[#0..#127];
+        'blank': Bytes:=[#9,' '];
+        'cntrl': Bytes:=[#0..#31,#127];
+        'digit': Bytes:=DigitBytes;
+        'graph': Bytes:=['!'..'~'];
+        'lower': Bytes:=['a'..'z'];
+        'print': Bytes:=[' '..'~'];
+        'punct': Bytes:=['!'..'~']-Letters-DigitBytes;
+        'space': Bytes:=SpaceBytes+[#11];
+        'upper': Bytes:=['A'..'Z'];
+        'word': Bytes:=WordBytes;
+        'xdigit': Bytes:=DigitBytes+['a'..'f','A'..'F'];
+        else Exit(False);
+      end;
+      if ((Options and Caseless)<>0) and ((Name='lower') or (Name='upper')) then
+        Bytes:=Letters;
+      if Invert then Bytes:=AllBytes-Bytes;
+      Members:=Members+Bytes;
+      Index:=Finish+2;
+      Result:=True;
+    end;
+
     function ReadMember(out Number:Integer; out SingleByte:Boolean):Boolean;
     var ByteValue:AnsiChar;
     begin
       Result:=False;
       if Index>=AtomEnd then Exit;
       SingleByte:=True;
+      if Copy(Pattern,Index,2)='[:' then
+      begin
+        SingleByte:=False;
+        Number:=0;
+        Exit(ReadPosixClass);
+      end;
       if Ord(Pattern[Index])>127 then
       begin
         Number:=ReadScalar(Pattern,Index,AtomEnd-1);
@@ -1017,6 +1057,13 @@ var
             begin
               while (At<=Length(Pattern)) and (Pattern[At]<>']') do
               begin
+                if Copy(Pattern,At,2)='[:' then
+                begin
+                  At:=PosEx(':]',Pattern,At+2);
+                  if At=0 then Exit;
+                  Inc(At,2);
+                  Continue;
+                end;
                 if Pattern[At]=#92 then
                 begin
                   Inc(At);

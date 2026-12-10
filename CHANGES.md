@@ -212,6 +212,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   even in dot-all mode.
   Portable sequences support horizontal and vertical Unicode whitespace
   atoms and their negations, including inside bracket classes.
+  Portable bracket expressions also support ASCII POSIX classes and their
+  negations, including case-insensitive lower and upper classes.
   Standalone bracketed ASCII classes support ranges, negation, and
   case-insensitive matching without PCRE2.
   Bracketed classes can combine shorthand classes such as \d and \w
