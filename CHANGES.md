@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Board administrators can inspect stopped Scrum History checkpoints via
+  the method API. It reports available recovery actions and counts for
+  checkpoints eligible for rollback. Shared Chromium coverage verifies
+  the report for a stopped undo.
 - Rollback can remove planning records created by a stopped Scrum History
   operation in shared SQLite. WeLite checks their revisions and refuses
   removal when another record references them. Chromium verifies removal

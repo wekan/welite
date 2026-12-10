@@ -12343,7 +12343,8 @@ end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
-    CheckpointRows:TWLRows; CheckpointBoard:string;
+    CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql:string;
+    CheckpointApplied,CheckpointTotal:Integer; CheckpointCanRollback:Boolean;
     RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args, CopyScrum: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
   WipListId, WipBoardId, WipLiteral: string;
@@ -13023,7 +13024,7 @@ begin
         SendJsonAnswer(Response,Code,Error);
         Exit;
       end;
-      if (Name='scrum.inspectHistoryCheckpoint') and not BoardCanAdmin(T.Db,S.UserId,CheckpointBoard) then
+      if Name='scrum.inspectHistoryCheckpoint' then
       begin
         CheckpointRows:=StoppedScrumCheckpoint(T.Db,CheckpointBoard);
         if Length(CheckpointRows)=0 then SendJsonAnswer(Response,200,'{"result":null}')
@@ -13032,7 +13033,24 @@ begin
           CheckpointReply:=TJSONObject.Create(['present',True,'stuck',True,
             'key',CheckpointRows[0][0],'direction',CheckpointRows[0][1],
             'own',CheckpointRows[0][2]=S.UserId,'canResolve',False]);
-          try SendJsonAnswer(Response,200,'{"result":'+CheckpointReply.AsJSON+'}');
+          try
+            if BoardCanAdmin(T.Db,S.UserId,CheckpointBoard) then
+            begin
+              CheckpointReply.Booleans['canResolve']:=True;
+              CheckpointCanRollback:=IsShared(T.Db) and (CheckpointRows[0][0]<>'') and
+                PrepareCheckpointMetadataRollback(T.Db,CheckpointBoard,CheckpointRows[0][3],
+                  CheckpointSql,CheckpointApplied,CheckpointTotal);
+              CheckpointReply.Add('canRollback',CheckpointCanRollback);
+              CheckpointReply.Add('canDiscard',IsShared(T.Db) and (CheckpointRows[0][0]<>''));
+              if CheckpointCanRollback then
+              begin
+                CheckpointReply.Add('total',CheckpointTotal);
+                CheckpointReply.Add('applied',CheckpointApplied);
+                CheckpointReply.Add('pending',CheckpointTotal-CheckpointApplied);
+                CheckpointReply.Add('conflicted',0);
+              end;
+            end;
+            SendJsonAnswer(Response,200,'{"result":'+CheckpointReply.AsJSON+'}');
           finally CheckpointReply.Free; end;
         end;
         Exit;
