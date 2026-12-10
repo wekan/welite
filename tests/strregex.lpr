@@ -322,6 +322,10 @@ begin
   ExpectReplacement('a1aa2aaa3','(a+\d){1,}?','','<$1:$&>','<a1:a1>aa2aaa3');
   ExpectReplacement('!','((a+\d){2,})?!','','<$1:$2:$&>','<::!>');
   ExpectReplacement('a1aa2aaa3 a4','(a+\d){1,3}','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
+  ExpectReplacement(StringOfChar('a',300),'^(?:a?){200,300}a$','','X','X');
+  ExpectReplacement(StringOfChar('a',301),'^(?:a?){200,300}$','','X',StringOfChar('a',301));
+  ExpectReplacement('b','^(?:a?){200,300}b$','','X','X');
+  ExpectReplacement(StringOfChar('a',350),'^(?:a*){200,300}a$','','X','X');
   ExpectReplacement('ab aab aaab b','(a?){1,3}b','g','<$1:$&>','<:ab> <:aab> <a:aaab> <:b>');
   ExpectReplacement('aaab','^(a*){0,3}b$','','<$1:$&>','<:aaab>');
   ExpectReplacement('aaab','^(a*){1,3}ab$','','<$1:$&>','<:aaab>');

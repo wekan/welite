@@ -12,6 +12,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   such as `(?:a+){200,}` also enforce their minimum without expanding
   the group into copies.
 
+- Match large finite ranges of a greedy nullable atom in a
+  noncapturing group, such as `(?:a?){200,300}`. The portable matcher
+  enforces the maximum and allows empty iterations without copying the
+  body for every repetition.
+
 ## REST custom field deletion verification
 
 - The native Admin HTTP suite passes, including deletion of stale field
