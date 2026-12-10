@@ -11,6 +11,8 @@ function HistoryBoardKey(const Prefix,BoardId:string):string;
 // rule snapshots are the same when their canonical texts are.
 function CanonicalHistoryValue(Value:TJSONData):string;
 // hashHistoryRow of any row: its protected keys, canonical, SHA-256.
+function ScrumCompletionPlanHash(const PendingDocument:string):string;
+function ScrumCompletionChecksum(Receipt:TJSONObject; CompletedAt:Int64):string;
 function HistoryRowHash(Row:TJSONObject):string;
 function ListReservationHash(Row:TJSONObject):string;
 procedure ReservationHashes(const Document:string;out RowHash,PendingHash:string;
@@ -512,6 +514,86 @@ begin
       end;
     else raise Exception.Create('Unsupported history reservation value');
   end;
+end;
+
+function ScrumExtendedValue(Value,Schema:TJSONData):TJSONData;
+var Kind,Name,Number:string; Props,Obj:TJSONObject; Items,Arr:TJSONArray; I:Integer; N:Double;
+begin
+  Kind:=TJSONObject(Schema).Get('t','');
+  case Kind of
+    'date':Result:=TJSONObject.Create(['$date',TJSONObject.Create(['$numberLong',Value.AsString])]);
+    'int','long','double':
+      begin
+        N:=Value.AsFloat;
+        if (N>=Low(LongInt)) and (N<=High(LongInt)) and (N=Trunc(N)) and
+           not ((N=0) and (Value.AsJSON[1]='-')) then
+          Exit(TJSONObject.Create(['$numberInt',IntToStr(Trunc(N))]));
+        Number:=JsNumber(Value);
+        if (N=0) and (Value.AsJSON[1]='-') then Number:='-0.0'
+        else if (Abs(N)<1e21) and (Frac(N)=0) then Number:=Number+'.0'
+        else if (Abs(N)>=1e21) and (Frac(N)=0) then
+          Number:=FloatToStrF(N,ffFixed,0,1,DefaultFormatSettings);
+        Result:=TJSONObject.Create(['$numberDouble',Number]);
+      end;
+    'object':
+      begin
+        if Value.Count=0 then Exit(TJSONObject.Create);
+        Props:=TJSONObject(Schema).Objects['$s'].Objects['p'];
+        Obj:=TJSONObject.Create;
+        try
+          for I:=0 to Props.Count-1 do
+          begin
+            Name:=Props.Names[I];
+            Obj.Add(Name,ScrumExtendedValue(TJSONObject(Value).Find(Name),Props.Items[I]));
+          end;
+        except Obj.Free; raise; end;
+        Result:=Obj;
+      end;
+    'array':
+      begin
+        Items:=TJSONObject(Schema).Arrays['i']; Arr:=TJSONArray.Create;
+        try
+          for I:=0 to Items.Count-1 do Arr.Add(ScrumExtendedValue(Value.Items[I],Items.Items[I]));
+        except Arr.Free; raise; end;
+        Result:=Arr;
+      end;
+    'null','bool','string':Result:=Value.Clone;
+    else raise EConvertError.Create('Unsupported Scrum completion value');
+  end;
+end;
+
+function ScrumCompletionPlanHash(const PendingDocument:string):string;
+var Pending,Props,Selector:TJSONObject; Field:string; Value:TJSONData;
+begin
+  PlainDocument(PendingDocument);
+  Pending:=ExactObject(PendingDocument);
+  Selector:=TJSONObject.Create;
+  try
+    Props:=Pending.Objects['$s'].Objects['p'];
+    for Field in ['_id','rowId','userId','direction','operationId'] do
+      Selector.Add(Field,Pending.Find(Field).Clone);
+    for Field in ['content','before','revisions','incarnations'] do
+    begin
+      Value:=Pending.Find(Field);
+      if (Value=nil) and (Field='incarnations') then Continue;
+      Selector.Add(Field,TJSONObject.Create(['$eq',ScrumExtendedValue(Value,Props.Find(Field))]));
+    end;
+    Result:=Sha256Hex(CanonicalHistoryValue(Selector));
+  finally Selector.Free; Pending.Free; end;
+end;
+
+function ScrumCompletionChecksum(Receipt:TJSONObject; CompletedAt:Int64):string;
+var Body:TJSONObject;
+begin
+  Body:=TJSONObject(Receipt.Clone);
+  try
+    Body.Delete('checksum');
+    Body.Delete('version');
+    Body.Add('version',TJSONObject.Create(['$numberInt','1']));
+    Body.Delete('completedAt');
+    Body.Add('completedAt',TJSONObject.Create(['$date',TJSONObject.Create(['$numberLong',IntToStr(CompletedAt)])]));
+    Result:=Sha256Hex(CanonicalHistoryValue(Body));
+  finally Body.Free; end;
 end;
 
 procedure ReservationHashes(const Document:string;out RowHash,PendingHash:string;

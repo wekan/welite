@@ -5341,7 +5341,8 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
 
   function AcknowledgeScrumCheckpoint(Pending,Source:TJSONObject; const TableName,PendingRaw:string):Boolean;
   var Identity:TJSONArray; Timeline:TJSONObject; OperationId,TimelineId,BeforeKey,AfterKey,Field,RawHistory,HistoryTable:string;
-    Stamp:Int64; StampDate:TDateTime; Evidence:TWLRows; SavedSource:TJSONObject;
+    Stamp:Int64; StampDate:TDateTime; Evidence,ReceiptRows:TWLRows; SavedSource,Receipt,SavedReceipt:TJSONObject;
+    CompletionSql,ReceiptRaw,ReceiptTable:string;
     function SameValue(Left,Right:TJSONData):Boolean;
     begin
       Result:=CanonicalHistoryValue(Left)=CanonicalHistoryValue(Right);
@@ -5375,6 +5376,7 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
     try
       if not SameValue(SavedSource,Source) then Exit;
     finally SavedSource.Free; end;
+    Receipt:=nil; SavedReceipt:=nil;
     Timeline:=DocumentJson(Evidence[0][0]);
     try
       if (Timeline=nil) or (HistoryRowHash(Timeline)<>Str(Timeline,'integrityHash')) or
@@ -5385,6 +5387,40 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
          not SameValue(Timeline.Find('newContent'),Pending.Find('content')) then Exit;
       for Field in ['boardId','entityId','entityType','group','userId','listId','swimlaneId','cardId'] do
         if not SameValue(Timeline.Find(Field),Source.Find(Field)) then Exit;
+      Receipt:=nil; SavedReceipt:=nil;
+      try
+        if not EnsureSharedCollection(T.Db,'scrumHistoryCompletions') or
+           not CollectionTable(T.Db,'scrumHistoryCompletions',ReceiptRaw,ReceiptTable) then Exit;
+        Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
+          'rowId',Str(Source,'_id'),'userId',UserId,'direction',Direction,
+          'sourceHash',Str(Source,'integrityHash'),'planHash',ScrumCompletionPlanHash(PendingRaw)]);
+        ReceiptRows:=T.Db.Query('SELECT json(_ferretdb_sjson) FROM '+ReceiptTable+
+          ' WHERE '+DocField('_id')+'='+Q(OperationId));
+        if Length(ReceiptRows)=0 then
+        begin
+          Stamp:=NowMs;
+          Receipt.Add('completedAt',Stamp);
+          Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
+          CompletionSql:=InsertDocSql(T.Db,'scrumHistoryCompletions',Receipt,
+            '{"version":"int","completedAt":"date"}');
+        end
+        else
+        begin
+          if Length(ReceiptRows)<>1 then Exit;
+          SavedReceipt:=ExactObject(ReceiptRows[0][0]);
+          if (SavedReceipt.Objects['$s'].Objects['p'].Objects['completedAt'].Get('t','')<>'date') or
+             not HistoryDateMillis(SavedReceipt.Find('completedAt'),Stamp) then Exit;
+          SavedReceipt.Delete('$s');
+          Receipt.Add('completedAt',Stamp);
+          Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
+          if not SameValue(Receipt,SavedReceipt) then Exit;
+          CompletionSql:='SELECT CASE WHEN EXISTS(SELECT 1 FROM '+ReceiptTable+
+            ' WHERE '+DocField('_id')+'='+Q(OperationId)+' AND json(_ferretdb_sjson)='+Q(ReceiptRows[0][0])+
+            ') THEN 1 ELSE json(''Scrum completion changed'') END; ';
+        end;
+      except
+        on E:Exception do Exit;
+      end;
       // Guard the evidence and pending document against concurrent edits.
       Answer:=ReplayAnswer(Source,True);
       Result:=T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+HistoryTable+
@@ -5394,9 +5430,9 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
         ') THEN 1 ELSE json(''Scrum History evidence changed'') END; DELETE FROM '+TableName+
         ' WHERE '+DocField('_id')+'='+Q(BoardId)+' AND json(_ferretdb_sjson)='+Q(PendingRaw)+
         '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Scrum checkpoint changed'') END; '+
-        MakeReceipt(200,Answer)+'COMMIT;');
+        CompletionSql+MakeReceipt(200,Answer)+'COMMIT;');
       if not Result then T.Db.Exec('ROLLBACK;');
-    finally Timeline.Free; end;
+    finally SavedReceipt.Free; Receipt.Free; Timeline.Free; end;
   end;
 
   function PendingHistoryError:Integer;

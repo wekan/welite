@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Recovery of a finalized Scrum undo stores and validates its completion
+  receipt in the same transaction that clears the pending operation. The
+  shared macOS WebKit regression passed on Weddy and WeLite.
+
 - Scrum undo and redo write deterministic restore rows in the same SQLite
   transaction as the mutations. The shared undo-finalization case passed in
   macOS WebKit. It rejects a damaged timeline row or missing undo timestamp,
