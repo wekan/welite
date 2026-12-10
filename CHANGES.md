@@ -127,6 +127,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared macOS WebKit coverage verifies that skipping a zero-count group
+  preserves the numbering of subsequent captures in both card views.
+
 - Shared Chromium and macOS WebKit coverage verifies that skipped greedy iterations
   preserve earlier captures and that global matches reset capture state.
 
