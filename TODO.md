@@ -231,7 +231,9 @@ so a WeKan link opens the same page in WeLite.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on platforms beyond Linux,
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
-  regex metacharacter and flag support in string-template fields on hosts without PCRE2; the remaining minicard badges,
+  remaining regex metacharacter and flag support in string-template fields on
+  hosts without PCRE2, including mixed character classes and literal repeats
+  in one sequence; the remaining minicard badges,
   PDF text extraction on platforms without `pdftotext`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   the Blocks and Bots views; the remaining History fields, restore

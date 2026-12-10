@@ -777,38 +777,92 @@ var
   end;
 
   function ReplaceRepeatedLiteralSequence:Boolean;
-  var OpenAt,CloseAt,CommaAt,Index,Cursor,SearchAt,Found,RunStart,RunEnd,PreviousRunStart,PreviousRunEnd,
-    Finish,FirstFinish,LastFinish,Step:SizeInt;
-    Minimum,Maximum:Integer;
-    Prefix,Suffix,Subject,Text,Decoded:string;
-    Repeated, Ch:Char;
-    Lazy,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode:Boolean;
+  type
+    TAtom=record
+      Literal:Char;
+      Minimum,Maximum:SizeInt;
+      Lazy:Boolean;
+    end;
+    TPositions=array of SizeInt;
+  var
+    Atoms:array of TAtom;
+    Atom:TAtom;
+    Ends,FollowingEnds,Nearest,Swap:TPositions;
+    At,Index,AtomIndex,LastPosition,RepeatCount,RunEnd,LowFinish,HighFinish,
+      Finish,Cursor,SearchAt,Found:SizeInt;
+    Subject,Text:string;
+    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode:Boolean;
 
-    function DecodeLiteral(const Encoded:string; out Plain:string):Boolean;
-    var Offset:SizeInt; ByteValue:Char;
+    function ReadCount(out Number:SizeInt):Boolean;
     begin
-      Result:=False; Plain:=''; Offset:=1;
-      while Offset<=Length(Encoded) do
+      Result:=False;
+      if (At>Length(Pattern)) or not (Pattern[At] in ['0'..'9']) then Exit;
+      Number:=0;
+      while (At<=Length(Pattern)) and (Pattern[At] in ['0'..'9']) do
       begin
-        ByteValue:=Encoded[Offset];
-        if ByteValue=#92 then
-        begin
-          Inc(Offset);
-          if Offset>Length(Encoded) then Exit;
-          ByteValue:=Encoded[Offset];
-          case ByteValue of
-            't': ByteValue:=#9;
-            'n': ByteValue:=#10;
-            'v': ByteValue:=#11;
-            'f': ByteValue:=#12;
-            'r': ByteValue:=#13;
-            '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
-            else Exit;
-          end;
-        end
-        else if ByteValue in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
-        Plain:=Plain+ByteValue;
-        Inc(Offset);
+        Number:=Number*10+Ord(Pattern[At])-Ord('0');
+        if Number>1000 then Exit;
+        Inc(At);
+      end;
+      Result:=True;
+    end;
+
+    function ReadAtom:Boolean;
+    begin
+      Result:=False;
+      Atom.Literal:=Pattern[At];
+      Inc(At);
+      if Atom.Literal=#92 then
+      begin
+        if At>Length(Pattern) then Exit;
+        Atom.Literal:=Pattern[At];
+        Inc(At);
+        case Atom.Literal of
+          't': Atom.Literal:=#9;
+          'n': Atom.Literal:=#10;
+          'v': Atom.Literal:=#11;
+          'f': Atom.Literal:=#12;
+          'r': Atom.Literal:=#13;
+          '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
+          else Exit;
+        end;
+      end
+      else if Atom.Literal in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
+      Atom.Minimum:=1;
+      Atom.Maximum:=1;
+      Atom.Lazy:=False;
+      if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
+      begin
+        // UTF-8 literals occupy several bytes. Only ASCII atoms may repeat here.
+        if Ord(Atom.Literal)>127 then Exit;
+        case Pattern[At] of
+          '?': begin Atom.Minimum:=0; Inc(At); end;
+          '*': begin Atom.Minimum:=0; Atom.Maximum:=MaxInt; Inc(At); end;
+          '+': begin Atom.Maximum:=MaxInt; Inc(At); end;
+          '{':
+            begin
+              Inc(At);
+              if not ReadCount(Atom.Minimum) then Exit;
+              Atom.Maximum:=Atom.Minimum;
+              if (At<=Length(Pattern)) and (Pattern[At]=',') then
+              begin
+                Inc(At);
+                if (At<=Length(Pattern)) and (Pattern[At]='}') then Atom.Maximum:=MaxInt
+                else if not ReadCount(Atom.Maximum) then Exit;
+              end;
+              if (At>Length(Pattern)) or (Pattern[At]<>'}') or
+                 (Atom.Maximum<Atom.Minimum) then Exit;
+              Inc(At);
+            end;
+        end;
+        Atom.Lazy:=(At<=Length(Pattern)) and (Pattern[At]='?');
+        if Atom.Lazy then Inc(At);
+        Inc(RepeatCount);
+      end;
+      if CaselessMode then
+      begin
+        if Ord(Atom.Literal)>127 then Exit;
+        Atom.Literal:=UpCase(Atom.Literal);
       end;
       Result:=True;
     end;
@@ -833,121 +887,104 @@ var
 
   begin
     Result:=False;
-    OpenAt:=1;
-    while OpenAt<=Length(Pattern) do
-    begin
-      if Pattern[OpenAt]=#92 then Inc(OpenAt)
-      else if Pattern[OpenAt] in ['{','?','*','+'] then Break;
-      Inc(OpenAt);
-    end;
-    if (OpenAt<2) or (OpenAt>Length(Pattern)) then Exit;
-    if Pattern[OpenAt]<>'{' then
-    begin
-      CloseAt:=OpenAt;
-      Minimum:=Ord(Pattern[OpenAt]='+');
-      if Pattern[OpenAt]='?' then Maximum:=1 else Maximum:=MaxInt;
-    end
-    else
-    begin
-      if OpenAt<2 then Exit;
-      CloseAt:=PosEx('}',Pattern,OpenAt+1);
-      if CloseAt=0 then Exit;
-      CommaAt:=PosEx(',',Pattern,OpenAt+1);
-      if (CommaAt<=OpenAt+1) or (CommaAt>=CloseAt) then Exit;
-      for Index:=OpenAt+1 to CloseAt-1 do
-        if (Index<>CommaAt) and not (Pattern[Index] in ['0'..'9']) then Exit;
-      if not TryStrToInt(Copy(Pattern,OpenAt+1,CommaAt-OpenAt-1),Minimum) or (Minimum>1000) then Exit;
-      if CommaAt=CloseAt-1 then Maximum:=MaxInt
-      else if not TryStrToInt(Copy(Pattern,CommaAt+1,CloseAt-CommaAt-1),Maximum) or
-        (Maximum<Minimum) or (Maximum>1000) then Exit;
-    end;
-
-    Repeated:=Pattern[OpenAt-1];
-    if not (Repeated in [' '..'~']) then Exit;
-    Prefix:=Copy(Pattern,1,OpenAt-2);
-    Lazy:=(CloseAt<Length(Pattern)) and (Pattern[CloseAt+1]='?');
-    Suffix:=Copy(Pattern,CloseAt+1+Ord(Lazy),MaxInt);
-    AbsoluteStart:=Copy(Prefix,1,2)=#92+'A';
-    AbsoluteEnd:=Copy(Suffix,Length(Suffix)-1,2)=#92+'z';
-    StartAnchor:=AbsoluteStart or (Copy(Prefix,1,1)='^');
-    Index:=Length(Suffix)-1;
-    while (Index>=1) and (Suffix[Index]=#92) do Dec(Index);
-    AbsoluteEnd:=AbsoluteEnd and Odd(Length(Suffix)-1-Index);
-    EndAnchor:=AbsoluteEnd or ((Copy(Suffix,Length(Suffix),1)='$') and not Odd(Length(Suffix)-1-Index));
-    Delete(Prefix,1,Ord(StartAnchor)+Ord(AbsoluteStart));
-    SetLength(Suffix,Length(Suffix)-Ord(EndAnchor)-Ord(AbsoluteEnd));
+    AbsoluteStart:=Copy(Pattern,1,2)=#92+'A';
+    StartAnchor:=AbsoluteStart or (Copy(Pattern,1,1)='^');
+    At:=1+Ord(StartAnchor)+Ord(AbsoluteStart);
+    EndAnchor:=False;
+    AbsoluteEnd:=False;
     MultilineMode:=(Options and Multiline)<>0;
-    if (Prefix='') and (Suffix='') then Exit;
-    if not DecodeLiteral(Prefix,Decoded) then Exit;
-    Prefix:=Decoded;
-    if not DecodeLiteral(Suffix,Decoded) then Exit;
-    Suffix:=Decoded;
-    if Repeated in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
+    CaselessMode:=(Options and Caseless)<>0;
+    if CaselessMode and ((Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0)) then Exit;
+    RepeatCount:=0;
+    while At<=Length(Pattern) do
+    begin
+      AbsoluteEnd:=Copy(Pattern,At,MaxInt)=#92+'z';
+      EndAnchor:=AbsoluteEnd or ((At=Length(Pattern)) and (Pattern[At]='$'));
+      if EndAnchor then Break;
+      if not ReadAtom then Exit;
+      SetLength(Atoms,Length(Atoms)+1);
+      Atoms[High(Atoms)]:=Atom;
+    end;
+    if (RepeatCount=0) or (Length(Atoms)<2) then Exit;
 
     Subject:=Value;
-    if (Options and Caseless)<>0 then
+    if CaselessMode then
+      for Index:=1 to Length(Subject) do
+        if Subject[Index] in ['a'..'z'] then Subject[Index]:=UpCase(Subject[Index]);
+    LastPosition:=Length(Subject)+1;
+    SetLength(Ends,LastPosition+1);
+    SetLength(FollowingEnds,LastPosition+1);
+    SetLength(Nearest,LastPosition+1);
+    for Index:=1 to LastPosition do
+      if not EndAnchor or (Index=LastPosition) or
+         (MultilineMode and not AbsoluteEnd and (Subject[Index]=#10)) then
+        FollowingEnds[Index]:=Index;
+
+    // Each row records where the remaining sequence ends from each position.
+    // Nearest marks the next viable suffix position in the quantifier's order.
+    for AtomIndex:=High(Atoms) downto 0 do
     begin
-      if (Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0) then Exit;
-      for Ch in Prefix+Repeated+Suffix do if Ord(Ch)>127 then Exit;
-      for Index:=1 to Length(Subject) do if Subject[Index] in ['a'..'z'] then Subject[Index]:=UpCase(Subject[Index]);
-      Prefix:=UpperCase(Prefix);
-      Suffix:=UpperCase(Suffix);
-      Repeated:=UpCase(Repeated);
+      Atom:=Atoms[AtomIndex];
+      if Atom.Minimum<>Atom.Maximum then
+      begin
+        Finish:=0;
+        if Atom.Lazy then
+          for Index:=LastPosition downto 1 do
+          begin
+            if FollowingEnds[Index]<>0 then Finish:=Index;
+            Nearest[Index]:=Finish;
+          end
+        else
+          for Index:=1 to LastPosition do
+          begin
+            if FollowingEnds[Index]<>0 then Finish:=Index;
+            Nearest[Index]:=Finish;
+          end;
+      end;
+      RunEnd:=LastPosition;
+      for Index:=LastPosition downto 1 do
+      begin
+        if (Index<LastPosition) and (Subject[Index]<>Atom.Literal) then RunEnd:=Index;
+        Ends[Index]:=0;
+        LowFinish:=Index+Atom.Minimum;
+        if LowFinish>RunEnd then Continue;
+        if Atom.Minimum=Atom.Maximum then
+          Finish:=LowFinish
+        else
+        begin
+          HighFinish:=Index+Min(RunEnd-Index,Atom.Maximum);
+          if Atom.Lazy then Finish:=Nearest[LowFinish]
+          else Finish:=Nearest[HighFinish];
+          if (Finish<LowFinish) or (Finish>HighFinish) then Continue;
+        end;
+        Ends[Index]:=FollowingEnds[Finish];
+      end;
+      Swap:=FollowingEnds;
+      FollowingEnds:=Ends;
+      Ends:=Swap;
+      Swap:=nil;
     end;
 
-    Output:=''; Cursor:=1; SearchAt:=1; PreviousRunStart:=0; PreviousRunEnd:=0;
-    while SearchAt<=Length(Subject) do
+    Output:='';
+    Cursor:=1;
+    SearchAt:=1;
+    while SearchAt<=LastPosition do
     begin
-      if Prefix='' then Found:=SearchAt else Found:=PosEx(Prefix,Subject,SearchAt);
-      if Found=0 then Break;
-      if StartAnchor and (Found<>1) then
+      Found:=SearchAt;
+      Finish:=FollowingEnds[Found];
+      if (Finish<>0) and (not StartAnchor or (Found=1) or
+         (MultilineMode and not AbsoluteStart and (Subject[Found-1]=#10))) then
       begin
-        if AbsoluteStart or not MultilineMode then Break;
-        if Subject[Found-1]<>#10 then
-        begin
-          SearchAt:=PosEx(#10,Subject,Found);
-          if SearchAt=0 then Break;
-          Inc(SearchAt);
-          Continue;
-        end;
+        Text:=ReplacementText(Found,Finish);
+        if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
+        Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
+        Cursor:=Finish;
+        if not Global then Break;
+        SearchAt:=Finish;
+        if Finish>Found then Continue;
       end;
-      RunStart:=Found+Length(Prefix);
-      RunEnd:=RunStart;
-      if (RunStart>=PreviousRunStart) and (RunStart<PreviousRunEnd) then RunEnd:=PreviousRunEnd;
-      while (RunEnd<=Length(Subject)) and (Subject[RunEnd]=Repeated) do Inc(RunEnd);
-      PreviousRunStart:=RunStart; PreviousRunEnd:=RunEnd;
-      FirstFinish:=RunStart+Minimum;
-      LastFinish:=RunStart+Min(RunEnd-RunStart,Maximum);
-      if Suffix<>'' then
-      begin
-        // Inside the run only the repeated byte can begin the suffix.
-        if Suffix[1]<>Repeated then FirstFinish:=Max(FirstFinish,RunEnd);
-      end;
-      if FirstFinish<=LastFinish then
-      begin
-        if Lazy then begin Finish:=FirstFinish; Step:=1; end
-        else begin Finish:=LastFinish; Step:=-1; end;
-        while (Finish>=FirstFinish) and (Finish<=LastFinish) do
-        begin
-          Index:=Finish+Length(Suffix);
-          if (Copy(Subject,Finish,Length(Suffix))=Suffix) and
-             (not EndAnchor or (Index>Length(Subject)) or
-              (MultilineMode and not AbsoluteEnd and (Subject[Index]=#10))) then Break;
-          Inc(Finish,Step);
-        end;
-        if (Finish>=FirstFinish) and (Finish<=LastFinish) then
-        begin
-          Inc(Finish,Length(Suffix));
-          Text:=ReplacementText(Found,Finish);
-          if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
-          Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
-          Cursor:=Finish; SearchAt:=Cursor;
-          if not Global then Break;
-          Continue;
-        end;
-      end;
-      SearchAt:=Found+1;
-      while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
+      Inc(SearchAt);
+      while (SearchAt<LastPosition) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
     end;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
     Output:=Output+Copy(Value,Cursor,MaxInt);

@@ -727,6 +727,7 @@ string-template-context.e2e.js: String Template regex substitutes nested capture
 string-template-context.e2e.js: String Template regex substitutes consecutive fixed-text captures
 string-template-context.e2e.js: String Template regex substitutes consecutive captures with escaped punctuation
 string-template-context.e2e.js: String Template regex matches escaped punctuation surrounding a repeat
+string-template-context.e2e.js: String Template regex matches sequences with multiple variable repeats
 string-template-context.e2e.js: String Template regex substitutes consecutive captures with hexadecimal escapes
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures

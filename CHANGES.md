@@ -221,6 +221,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Fixed text surrounding the repeat can include escaped punctuation and
   whitespace.
   Shared Chromium coverage verifies literal parentheses in both card views.
+  Literal sequences can now combine several ASCII repeats, including adjacent
+  greedy and lazy counts, without PCRE2. The matcher computes suffix matches
+  without recursive backtracking. The shared Chromium case covers both card
+  views, and the Pascal suite also checks empty matches and long nonmatches.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.
