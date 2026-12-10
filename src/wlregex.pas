@@ -1015,7 +1015,7 @@ var
               ByteValue:=Pattern[At];
               Inc(At);
               case ByteValue of
-                'd','D','s','S','w','W','b','B','A','Z','z': Atom.Kind:=ByteValue;
+                'd','D','s','S','w','W','b','B','A','Z','z','N': Atom.Kind:=ByteValue;
                 'x','o','0': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
                 'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;
@@ -1103,6 +1103,7 @@ var
             Result:=InClass<>Atom.Negated;
           end;
         '.': Result:=((Options and DotAll)<>0) or (Scalar<>10);
+        'N': Result:=Scalar<>10;
         'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
         's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
         'w','W': Result:=IsWordAt(Position)=(Atom.Kind='w');

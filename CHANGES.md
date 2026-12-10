@@ -208,6 +208,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   dot-all flag controlling whether it also matches line feeds.
   Standalone ASCII classes `\d`, `\w`, and `\s`, and their negated
   forms, also work without PCRE2.
+  The portable `\N` escape matches one Unicode character other than a line feed,
+  even in dot-all mode.
   Standalone bracketed ASCII classes support ranges, negation, and
   case-insensitive matching without PCRE2.
   Bracketed classes can combine shorthand classes such as \d and \w

@@ -357,5 +357,9 @@ begin
   ExpectReplacement('a12 xa34','(\ba{0}){2,}(a\d+)','g','<$1:$2>','<:a12> xa34');
   ExpectReplacement('a12 xa34','(\ba{0})*(a\d+)','g','<$1:$2>','<:a12> x<:a34>');
   ExpectReplacement('12','((ab){0})+(\d+)','','<$1:$2:$3>','<::12>');
+  ExpectReplacement('😀a'+#10+'狗b','(\N+)','gs','<$1>','<😀a>'+#10+'<狗b>');
+  ExpectReplacement('a'+#10+'b','^\N.b$','s','X','X');
+  ExpectReplacement('a'+#10+'b','^.\Nb$','s','X','a'+#10+'b');
+  ExpectReplacement('😀a','\N{2}','','X','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
