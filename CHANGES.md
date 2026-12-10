@@ -127,10 +127,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
-- Shared macOS WebKit coverage verifies that skipped greedy iterations
+- Shared Chromium and macOS WebKit coverage verifies that skipped greedy iterations
   preserve earlier captures and that global matches reset capture state.
 
-- Shared macOS WebKit coverage verifies long nested repeat captures in
+- Shared Chromium and macOS WebKit coverage verifies long nested repeat captures in
   minicards and open card details, including suffix backtracking.
 
 - Select one browser for the HTML5 test runner with
@@ -154,7 +154,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   over single-atom nullable groups in both card views.
 - Both test manifests contain the same 79 String Template selections. All 145
   resulting browser cases passed in macOS WebKit on fresh builds of both apps. A later
-  shared WebKit case verifies greedy and lazy range limits of 1,000 in both card views.
+  shared Chromium and macOS WebKit case verifies greedy and lazy range limits of 1,000 in both card views.
   The remaining upstream client-store assertion is tracked in the TODO.
 - Readable source String Template field renames refresh linked minicards
   and open card details across boards in Chromium and macOS WebKit on both backends.
