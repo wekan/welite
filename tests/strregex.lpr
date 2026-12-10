@@ -79,6 +79,10 @@ begin
   ExpectReplacement('a'+#8+#9+#10+'b','[\b\s]+','g','X','aXb');
   ExpectFallback('abc','[a-\d]','','X');
   ExpectFallback('abc','[z-a]','','X');
+  ExpectReplacement('猫12'+#10+'123'+#10+'45','^\d{2}$','gm','X','猫12'+#10+'123'+#10+'X');
+  ExpectReplacement('12'+#10+'3','^\d+?$','gm','X','X'+#10+'X');
+  ExpectReplacement('a'+#10+'é!','^.{1,2}$','ms','X','X'+#10+'é!');
+  ExpectReplacement(#10+'a','^.*?$','gms','X','X'+#10+'X');
   ExpectReplacement('猫1a2','\D','g','X','X1X2');
   ExpectReplacement('猫1_a','\w','g','X','猫XXX');
   ExpectReplacement('猫1_a','\W','g','X','X1_a');

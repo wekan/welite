@@ -155,6 +155,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   repetition counts such as `{2}`, `{2,4}` and `{2,}`.
   A trailing `?` makes standalone class repetition lazy, including
   patterns such as `\d+?` and `\d{2,4}?`.
+  Repeated standalone classes and dots support start and end anchors,
+  including multiline matching without PCRE2.
   Regex replacement tokens can insert the text before or after a match,
   including on hosts without PCRE2.
   Shared Chromium coverage verifies the rendered result in minicards and

@@ -85,8 +85,8 @@ var
 
     begin
       Result:=False;
-      if (AtomEnd<3) or (Pattern[1]<>'[') or (Pattern[AtomEnd]<>']') then Exit;
-      Index:=2;
+      if (AtomEnd-PatternAt<2) or (Pattern[PatternAt]<>'[') or (Pattern[AtomEnd]<>']') then Exit;
+      Index:=PatternAt+1;
       Negated:=Pattern[Index]='^';
       if Negated then Inc(Index);
       if Index>=AtomEnd then Exit;
@@ -156,10 +156,16 @@ var
     if StartAnchor then Inc(PatternAt);
     CharacterClass:=#0;
     AtomEnd:=Length(Pattern);
-    Lazy:=(AtomEnd>2) and (Pattern[AtomEnd]='?') and (Pattern[AtomEnd-1] in ['+','*','?','}']);
+    if (AtomEnd>PatternAt) and (Pattern[AtomEnd]='$') then
+    begin
+      LimitStart:=AtomEnd-1;
+      while (LimitStart>=PatternAt) and (Pattern[LimitStart]=#92) do Dec(LimitStart);
+      if not Odd(AtomEnd-1-LimitStart) then Dec(AtomEnd);
+    end;
+    Lazy:=(AtomEnd-PatternAt>=2) and (Pattern[AtomEnd]='?') and (Pattern[AtomEnd-1] in ['+','*','?','}']);
     if Lazy then Dec(AtomEnd);
     Quantifier:=#0;
-    if (AtomEnd>1) and (Pattern[AtomEnd] in ['+','*','?']) then
+    if (AtomEnd>PatternAt) and (Pattern[AtomEnd] in ['+','*','?']) then
     begin
       Quantifier:=Pattern[AtomEnd];
       Dec(AtomEnd);
@@ -170,14 +176,14 @@ var
       '*': begin MinCount:=0; MaxCount:=MaxInt; end;
       '?': MinCount:=0;
     end;
-    if (Quantifier=#0) and (AtomEnd>1) and (Pattern[AtomEnd]='}') then
+    if (Quantifier=#0) and (AtomEnd>PatternAt) and (Pattern[AtomEnd]='}') then
     begin
       LimitStart:=RPos('{',Pattern);
-      if (LimitStart>1) and (Pattern[1] in ['.', '[', #92]) and
-        (Copy(Pattern,1,2)<>#92+'x') then
+      if (LimitStart>PatternAt) and (Pattern[PatternAt] in ['.', '[', #92]) and
+        (Copy(Pattern,PatternAt,2)<>#92+'x') then
       begin
         Separator:=PosEx(',',Pattern,LimitStart+1);
-        if Separator=0 then Separator:=AtomEnd;
+        if (Separator=0) or (Separator>=AtomEnd) then Separator:=AtomEnd;
         if not TryStrToInt(Copy(Pattern,LimitStart+1,Separator-LimitStart-1),MinCount) or
           (MinCount<0) or (MinCount>1000) then Exit;
         if Separator=AtomEnd then MaxCount:=MinCount
@@ -189,13 +195,17 @@ var
         AtomEnd:=LimitStart-1;
       end;
     end;
-    if (AtomEnd=1) and (Pattern[1]='.') then CharacterClass:='.'
-    else if (AtomEnd=2) and (Pattern[1]=#92) and
-      (Pattern[2] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[2]
+    if (AtomEnd=PatternAt) and (Pattern[PatternAt]='.') then CharacterClass:='.'
+    else if (AtomEnd=PatternAt+1) and (Pattern[PatternAt]=#92) and
+      (Pattern[PatternAt+1] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[PatternAt+1]
     else if ParseBracketClass then CharacterClass:='[';
     AnyCharacter:=CharacterClass<>#0;
-    if AnyCharacter and Lazy then MaxCount:=MinCount;
-    if AnyCharacter then PatternAt:=Length(Pattern)+1;
+    if AnyCharacter then
+    begin
+      EndAnchor:=Pattern[Length(Pattern)]='$';
+      if Lazy and not EndAnchor then MaxCount:=MinCount;
+      PatternAt:=Length(Pattern)+1;
+    end;
     while PatternAt<=Length(Pattern) do
     begin
       Ch:=Pattern[PatternAt];
@@ -306,7 +316,9 @@ var
         if (SearchAt>Length(Subject)) and (MinCount>0) then Break;
         Found:=SearchAt;
         MatchSize:=0; MatchedCount:=0;
-        while (MatchedCount<MaxCount) and (Found+MatchSize<=Length(Subject)) and MatchesClass(Found+MatchSize) do
+        while not (Lazy and EndAnchor and (MatchedCount>=MinCount) and
+          ((Found+MatchSize>Length(Subject)) or (LineMode and (Subject[Found+MatchSize]=#10)))) and
+          (MatchedCount<MaxCount) and (Found+MatchSize<=Length(Subject)) and MatchesClass(Found+MatchSize) do
         begin
           AtomSize:=1;
           while (Found+MatchSize+AtomSize<=Length(Subject)) and
@@ -314,6 +326,14 @@ var
           Inc(MatchSize,AtomSize);
           Inc(MatchedCount);
         end;
+        if EndAnchor and LineMode then
+          while (MatchedCount>MinCount) and (Found+MatchSize<=Length(Subject)) and
+            (Subject[Found+MatchSize]<>#10) do
+          begin
+            Dec(MatchSize);
+            while (Ord(Subject[Found+MatchSize]) and $C0)=$80 do Dec(MatchSize);
+            Dec(MatchedCount);
+          end;
         if MatchedCount<MinCount then
         begin
           // The entire run is too short, so none of its suffixes can match.
@@ -329,13 +349,14 @@ var
       else Found:=PosEx(Needle,Subject,SearchAt);
       if Found=0 then Break;
       if (StartAnchor and (Found<>1) and (AbsoluteStart or not LineMode or (Subject[Found-1]<>#10))) or
-        (EndAnchor and (Found+Length(Needle)<=Length(Subject)) and
-          (AbsoluteEnd or not LineMode or (Subject[Found+Length(Needle)]<>#10))) or
+        (EndAnchor and (Found+MatchSize<=Length(Subject)) and
+          (AbsoluteEnd or not LineMode or (Subject[Found+MatchSize]<>#10))) or
         ((StartWord<>#0) and ((IsWordAt(Found-1)<>IsWordAt(Found))<>(StartWord='b'))) or
         ((EndWord<>#0) and
-          ((IsWordAt(Found+Length(Needle)-1)<>IsWordAt(Found+Length(Needle)))<>(EndWord='b'))) then
+          ((IsWordAt(Found+MatchSize-1)<>IsWordAt(Found+MatchSize))<>(EndWord='b'))) then
       begin
         SearchAt:=Found+1;
+        while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
         Continue;
       end;
       if AnyCharacter and (MatchSize=0) and (Found=Cursor) and (Cursor>1) then
