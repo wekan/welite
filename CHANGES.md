@@ -117,6 +117,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Plain patterns support first and global replacement without PCRE2,
   including ASCII case-insensitive matches, original-case whole-match
   substitution and escaped dollar signs.
+  Escaped punctuation in plain patterns works without PCRE2, including
+  literal dots, brackets and backslashes.
 - Render card, board, list, and swimlane titles in string-template custom
   fields. Templates can URL-encode item values and titles, and render
   consistently in card details and minicards.

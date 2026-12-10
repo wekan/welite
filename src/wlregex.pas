@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,Found:SizeInt; Text,Subject,Needle:string; Ch:Char;
+  var Cursor,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char;
 
     function ExpandReplacement(const Matched:string):string;
     var J:SizeInt;
@@ -51,26 +51,39 @@ var
   begin
     Result:=False;
     if (Pattern='') or ((Options and (Multiline or DotAll))<>0) then Exit;
-    for Ch in Pattern do
-      if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|',#92] then Exit;
+    Literal:=''; PatternAt:=1;
+    while PatternAt<=Length(Pattern) do
+    begin
+      Ch:=Pattern[PatternAt];
+      if Ch=#92 then
+      begin
+        Inc(PatternAt);
+        if PatternAt>Length(Pattern) then Exit;
+        Ch:=Pattern[PatternAt];
+        if not (Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
+      end
+      else if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
+      Literal:=Literal+Ch;
+      Inc(PatternAt);
+    end;
     Subject:=Value;
-    Needle:=Pattern;
+    Needle:=Literal;
     if (Options and Caseless)<>0 then
     begin
       // Delegate Unicode folding to PCRE2. ASCII folding preserves byte offsets.
       for Ch in Value do if Ord(Ch)>127 then Exit;
-      for Ch in Pattern do if Ord(Ch)>127 then Exit;
+      for Ch in Literal do if Ord(Ch)>127 then Exit;
       Subject:=LowerCase(Value);
-      Needle:=LowerCase(Pattern);
+      Needle:=LowerCase(Literal);
     end;
     Cursor:=1;
     repeat
       Found:=PosEx(Needle,Subject,Cursor);
       if Found=0 then Break;
-      Text:=ExpandReplacement(Copy(Value,Found,Length(Pattern)));
+      Text:=ExpandReplacement(Copy(Value,Found,Length(Literal)));
       if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
-      Cursor:=Found+Length(Pattern);
+      Cursor:=Found+Length(Literal);
     until not Global;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
     Output:=Output+Copy(Value,Cursor,MaxInt);
