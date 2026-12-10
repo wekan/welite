@@ -37,6 +37,8 @@ var
     TClassBytes=set of AnsiChar;
   const NoCaptures:array of TCaptureSpan=();
 
+  const LiteralEscapeBytes=[' '..'/',':'..'@','['..#96,'{'..'~'];
+
   function ReadHexEscape(const Pattern:string; var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
   var First,Finish,Index:SizeInt;
   begin
@@ -242,8 +244,7 @@ var
           'h','H','v','V': Include(WhitespaceKinds,ByteValue);
           'f': ByteValue:=#12;
           'r': ByteValue:=#13;
-          '[',']','-','^',#92: ;
-          else Exit;
+          else if not (ByteValue in LiteralEscapeBytes) then Exit;
         end;
       end
       else if (ByteValue=']') and (Index-1<>FirstMember) then Exit;
@@ -583,8 +584,7 @@ var
             Literal:=Literal+UTF8Encode(Scalar);
             Continue;
           end;
-          '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
-          else Exit;
+          else if not (Ch in LiteralEscapeBytes) then Exit;
         end;
       end
       else if Ch='|' then
@@ -892,8 +892,7 @@ var
               Encoded:=Encoded+Copy(Pattern,EscapeStart,Index-EscapeStart);
               Continue;
             end;
-            if not (Pattern[Index] in ['a','e','t','n','f','r',
-              '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
+            if not (Pattern[Index] in (LiteralEscapeBytes+['a','e','t','n','f','r'])) then Exit;
             Inc(LiteralLength);
             Encoded:=Encoded+#92+Pattern[Index];
           end;
@@ -1101,8 +1100,7 @@ var
                 'n': ByteValue:=#10;
                 'f': ByteValue:=#12;
                 'r': ByteValue:=#13;
-                '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
-                else Exit;
+                else if not (ByteValue in LiteralEscapeBytes) then Exit;
               end;
             end;
           '^','$': Atom.Kind:=ByteValue;

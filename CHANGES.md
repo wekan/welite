@@ -179,7 +179,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   literal dots, brackets and backslashes.
   Plain patterns also match escaped tabs, line feeds, carriage returns,
   vertical tabs and form feeds without PCRE2.
-  Bell and escape character escapes also work in literals, classes and captures.
+  Escaped ASCII punctuation and spaces match literally in classes, repeats\n  and captures.\n  Bell and escape character escapes also work in literals, classes and captures.
   The portable matcher also accepts ASCII control escapes such as `\cA`
   in literals, classes and captured repeats.
   Explicit octal escapes such as `\o{101}` work in the same contexts,
