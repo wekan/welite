@@ -2191,6 +2191,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Preserve a list’s Scrum category with a fresh revision when moving its
+  swimlane to another board. A same-named destination list keeps its own
+  category and revision and receives the moved cards. Both shared Chromium
+  swimlane cases pass.
+
 - Duplicate boards through the HTML5 method with remapped Scrum planning
   and snapshot rows. Copies can omit Scrum or omit cards. A structure-only
   copy marks incomplete snapshots in the Velocity table, and copied lists

@@ -10107,13 +10107,19 @@ begin
       ' WHERE boardId='+QuotedStr(Source)+' AND id IN ('+LaneIds+'); ';
     if CrossBoard then
     begin
-      LaneMapSql := 'CREATE TEMP TABLE structural_lane_lists AS SELECT l.id AS oldId,c.swimlaneId AS laneId,' +
-        'lower(hex(randomblob(12))) AS newId FROM cards c JOIN lists l ON l.id=c.listId WHERE c.boardId=' + QuotedStr(Source) +
-        ' AND c.swimlaneId IN (' + LaneIds + ') AND COALESCE(l.swimlaneId,'''')<>c.swimlaneId GROUP BY l.id,c.swimlaneId; ' +
+      LaneMapSql := 'CREATE TEMP TABLE structural_lane_lists AS SELECT l.id AS oldId,c.swimlaneId AS laneId,'+
+        'NOT EXISTS(SELECT 1 FROM lists d WHERE d.boardId='+Board+' AND d.title=l.title AND d.archived=0 AND d.deletedAt IS NULL) AS created,' +
+        'COALESCE((SELECT d.id FROM lists d WHERE d.boardId='+Board+' AND d.title=l.title AND d.archived=0 '+
+        'AND d.deletedAt IS NULL ORDER BY d.sort,d.id LIMIT 1),lower(hex(randomblob(12)))) AS newId '+
+        'FROM cards c JOIN lists l ON l.id=c.listId WHERE c.boardId=' + QuotedStr(Source) +
+        ' AND c.swimlaneId IN (' + LaneIds + ') AND (COALESCE(l.swimlaneId,'''')<>c.swimlaneId OR EXISTS('+
+        'SELECT 1 FROM lists d WHERE d.boardId='+Board+' AND d.title=l.title AND d.archived=0 AND d.deletedAt IS NULL)) '+
+        'GROUP BY l.id,c.swimlaneId; ' +
         'INSERT INTO lists(id,boardId,swimlaneId,title,type,color,sort,width,starred,collapsed,wip_enabled,wip_value,wip_soft,archived,archivedAt,' +
         'deletedAt,deletedBy,deleteBatchId,createdAt,modifiedAt,updatedAt,scrum_category) SELECT m.newId,' + Board +
         ',m.laneId,l.title,l.type,l.color,l.sort,l.width,l.starred,l.collapsed,l.wip_enabled,l.wip_value,l.wip_soft,l.archived,l.archivedAt,' +
-        'l.deletedAt,l.deletedBy,l.deleteBatchId,l.createdAt,l.modifiedAt,l.updatedAt,l.scrum_category FROM structural_lane_lists m JOIN lists l ON l.id=m.oldId; ';
+        'l.deletedAt,l.deletedBy,l.deleteBatchId,l.createdAt,l.modifiedAt,l.updatedAt,l.scrum_category FROM structural_lane_lists m JOIN lists l ON l.id=m.oldId '+
+        'WHERE NOT EXISTS(SELECT 1 FROM lists d WHERE d.id=m.newId); ';
       ListStorage:=ScrumRecordTable(Db,'lists',NativeScrumContainers,ListColumn);
       if ListStorage<>'' then
         if IsShared(Db) then
@@ -10121,20 +10127,32 @@ begin
           // The SQL view projects the category, so copy the full metadata from storage.
           ListPatch:='wl_sjson(json_patch(wl_plain(json(dst.'+ListColumn+')), src.patch),json(dst.'+
             ListColumn+'),''{"scrumRevision":"int"}'')';
-          LaneMapSql:=LaneMapSql+'UPDATE '+ListStorage+' AS dst SET '+ListColumn+
+          LaneMapSql:=LaneMapSql+'UPDATE '+ListStorage+' SET '+ListColumn+
+            '=CASE WHEN typeof('+ListColumn+')=''blob'' THEN jsonb(wl_sjson(json_set(wl_plain(json('+ListColumn+
+            ')),''$.scrumRevision'',1),json('+ListColumn+'),''{"scrumRevision":"int"}'')) ELSE wl_sjson(json_set(wl_plain(json('+
+            ListColumn+')),''$.scrumRevision'',1),json('+ListColumn+'),''{"scrumRevision":"int"}'') END '+
+            'WHERE json_extract('+ListColumn+',''$.boardId'')='+QuotedStr(Source)+' AND json_type('+ListColumn+
+            ',''$.scrum'')=''object'' AND json_extract('+ListColumn+',''$._id'') IN (SELECT id FROM lists WHERE boardId='+
+            QuotedStr(Source)+' AND swimlaneId IN ('+LaneIds+') AND id NOT IN (SELECT oldId FROM structural_lane_lists WHERE NOT created)); '+
+            'UPDATE '+ListStorage+' AS dst SET '+ListColumn+
             '=CASE WHEN typeof(dst.'+ListColumn+')=''blob'' THEN jsonb('+ListPatch+') ELSE '+ListPatch+' END '+
             'FROM (SELECT m.newId,json_object(''scrum'',json_extract(s.'+ListColumn+',''$.scrum''),'+
-            '''scrumRevision'',json_extract(s.'+ListColumn+',''$.scrumRevision'')) AS patch FROM '+
+            '''scrumRevision'',1) AS patch FROM '+
             'structural_lane_lists m JOIN '+ListStorage+' s ON json_extract(s.'+ListColumn+',''$._id'')=m.oldId '+
-            'WHERE json_type(s.'+ListColumn+',''$.scrum'')=''object'') src WHERE json_extract(dst.'+ListColumn+',''$._id'')=src.newId; ';
+            'WHERE m.created AND json_type(s.'+ListColumn+',''$.scrum'')=''object'') src WHERE json_extract(dst.'+ListColumn+',''$._id'')=src.newId; ';
         end
         else LaneMapSql:=LaneMapSql+'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) SELECT ''list'',m.newId,'+
-          Board+',json_set(s.document,''$._id'',m.newId,''$.boardId'','+Board+') FROM structural_lane_lists m JOIN '+
-          NativeScrumContainers+' s ON s.id=m.oldId AND s.kind=''list'' AND s.boardId='+QuotedStr(Source)+'; ';
+          Board+',json_set(s.document,''$._id'',m.newId,''$.boardId'','+Board+',''$.scrumRevision'',1) FROM structural_lane_lists m JOIN '+
+          NativeScrumContainers+' s ON s.id=m.oldId AND s.kind=''list'' AND s.boardId='+QuotedStr(Source)+' WHERE m.created; ';
       LaneMoveSql := 'UPDATE swimlanes SET boardId=' + Board + ' WHERE id IN (' + LaneIds + '); ' +
-        'UPDATE lists SET boardId=' + Board + ' WHERE boardId=' + QuotedStr(Source) + ' AND swimlaneId IN (' + LaneIds + '); ' +
+        'UPDATE lists SET archived=1 WHERE boardId='+QuotedStr(Source)+' AND id IN '+
+        '(SELECT oldId FROM structural_lane_lists WHERE NOT created) AND swimlaneId IN ('+LaneIds+'); '+
+        'UPDATE lists SET boardId=' + Board + ' WHERE boardId=' + QuotedStr(Source) + ' AND swimlaneId IN (' + LaneIds + ') '+
+        'AND id NOT IN (SELECT oldId FROM structural_lane_lists WHERE NOT created); ' +
         'UPDATE cards SET boardId=' + Board + ',listId=COALESCE((SELECT newId FROM structural_lane_lists WHERE oldId=cards.listId ' +
-        'AND laneId=cards.swimlaneId),listId) WHERE id IN (SELECT id FROM structural_lane_cards); ' +
+        'AND laneId=cards.swimlaneId),listId),swimlaneId=COALESCE((SELECT d.swimlaneId FROM structural_lane_lists m '+
+        'JOIN lists d ON d.id=m.newId WHERE m.oldId=cards.listId AND m.laneId=cards.swimlaneId AND NOT m.created '+
+        'AND d.swimlaneId<>''''),swimlaneId) WHERE id IN (SELECT id FROM structural_lane_cards); ' +
         'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) SELECT ' + QuotedStr(NewId) + ',' + QuotedStr(Source) +
         ',''Default'',0,' + Stamp + ' WHERE NOT EXISTS(SELECT 1 FROM swimlanes WHERE boardId=' + QuotedStr(Source) +
         ' AND archived=0); DROP TABLE structural_lane_lists; ';
