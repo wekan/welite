@@ -1566,6 +1566,9 @@ var
         NewlineScalar:=0;
         Inc(At,6);
       end
+      else if Copy(Pattern,At,18)='(*NO_AUTO_POSSESS)' then Inc(At,18)
+      else if Copy(Pattern,At,15)='(*NO_START_OPT)' then Inc(At,15)
+      else if Copy(Pattern,At,9)='(*NO_JIT)' then Inc(At,9)
       else if Copy(Pattern,At,6)='(*UTF)' then Inc(At,6)
       else if Copy(Pattern,At,6)='(*UCP)' then
       begin

@@ -253,7 +253,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The `(*UCP)` prefix enables Unicode-aware digit, space and word atoms
   and word boundaries in portable sequences, including shorthand escapes\n  inside bracket classes.
   The explicit UTF prefix works alone or with UCP in either order.
-  With UCP, portable POSIX classes use Unicode-aware membership. The Pascal
+  The portable matcher accepts NO_AUTO_POSSESS, NO_START_OPT and NO_JIT\n  as leading optimization directives, including alongside UTF and UCP.\n  With UCP, portable POSIX classes use Unicode-aware membership. The Pascal
   suite verifies graphic and printable characters, punctuation, and fullwidth
   hexadecimal digits alongside the category and whitespace classes.
   The Xuc property matches characters permitted in universal character names.

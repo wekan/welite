@@ -538,5 +538,9 @@ begin
   ExpectReplacement('12-34','((\G)a{0})+(\d)','g','<$1:$2:$3>','<::1><::2>-34');
   ExpectReplacement('x12','(\G){2,}\d+','g','X','x12');
   if ParamStr(1)='portable' then ExpectFallback('12','(\G\d){2}','','X');
+  ExpectReplacement('猫١','(*NO_JIT)(*UCP)(*NO_START_OPT)(\d+)','g','<$1>','猫<١>');
+  ExpectReplacement('aaa','(*NO_AUTO_POSSESS)(a+)(a)','','<$1:$2>','<aa:a>');
+  ExpectReplacement('😀','(*NO_START_OPT)(*NO_AUTO_POSSESS)(*NO_JIT)^.$','','X','X');
+  ExpectFallback('a','a(*NO_JIT)','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
