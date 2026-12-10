@@ -126,8 +126,28 @@ var
     if (Lead>=Minimum) and (Lead<=$10FFFF) and ((Lead<$D800) or (Lead>$DFFF)) then Result:=Lead;
   end;
 
+  function MatchesWhitespace(Kind:Char; Scalar:Integer):Boolean;
+  begin
+    case Kind of
+      'h','H': Result:=((Scalar=9) or (Scalar=32) or (Scalar=$A0) or
+        (Scalar=$1680) or (Scalar=$180E) or ((Scalar>=$2000) and (Scalar<=$200A)) or
+        (Scalar=$202F) or (Scalar=$205F) or (Scalar=$3000))=(Kind='h');
+      'v','V': Result:=(((Scalar>=10) and (Scalar<=13)) or
+        (Scalar=$85) or (Scalar=$2028) or (Scalar=$2029))=(Kind='v');
+      else Result:=False;
+    end;
+  end;
+
+  function MatchesWhitespaceClass(const Kinds:TClassBytes; Scalar:Integer):Boolean;
+  var Kind:Char;
+  begin
+    for Kind in ['h','H','v','V'] do
+      if (Kind in Kinds) and MatchesWhitespace(Kind,Scalar) then Exit(True);
+    Result:=False;
+  end;
+
   function ParseBracketClass(const Pattern:string; PatternAt,AtomEnd:SizeInt;
-    out ClassBytes:TClassBytes; out ClassRanges:TClassRanges; out Negated:Boolean):Boolean;
+    out ClassBytes,WhitespaceKinds:TClassBytes; out ClassRanges:TClassRanges; out Negated:Boolean):Boolean;
   const
     DigitBytes=['0'..'9'];
     SpaceBytes=[#9,#10,#12,#13,' '];
@@ -155,7 +175,7 @@ var
         if Index>=AtomEnd then Exit;
         ByteValue:=Pattern[Index];
         Inc(Index);
-        SingleByte:=not (ByteValue in ['d','D','s','S','w','W']);
+        SingleByte:=not (ByteValue in ['d','D','s','S','w','W','h','H','v','V']);
         case ByteValue of
           'd': Members:=Members+DigitBytes;
           'D': Members:=Members+(AllBytes-DigitBytes);
@@ -173,7 +193,7 @@ var
           'e': ByteValue:=#27;
           't': ByteValue:=#9;
           'n': ByteValue:=#10;
-          'v': ByteValue:=#11;
+          'h','H','v','V': Include(WhitespaceKinds,ByteValue);
           'f': ByteValue:=#12;
           'r': ByteValue:=#13;
           '[',']','-','^',#92: ;
@@ -194,6 +214,7 @@ var
     if Index>=AtomEnd then Exit;
     Members:=[];
     SetLength(ClassRanges,0);
+    WhitespaceKinds:=[];
     while Index<AtomEnd do
     begin
       if not ReadMember(LowCode,IsSingle) then Exit;
@@ -233,7 +254,7 @@ var
       StartWord,EndWord:Char;
       NextMatch:SizeInt;
     end;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:TClassBytes; ClassRanges:TClassRanges; Alternatives:array of TAlternative;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes,WhitespaceKinds:TClassBytes; ClassRanges:TClassRanges; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
@@ -302,9 +323,10 @@ var
         '[':
           begin
             InClass:=ByteValue in ClassBytes;
-            if not InClass and (Ord(ByteValue)>127) and (Length(ClassRanges)>0) then
+            if not InClass and ((WhitespaceKinds<>[]) or ((Ord(ByteValue)>127) and (Length(ClassRanges)>0))) then
             begin
               Number:=ReadScalar(Value,Position,Length(Value));
+              InClass:=MatchesWhitespaceClass(WhitespaceKinds,Number);
               for Range in ClassRanges do
                 if (Number>=Range.First) and (Number<=Range.Last) then
                 begin InClass:=True; Break; end;
@@ -417,7 +439,7 @@ var
     if (AtomEnd=PatternAt) and (Pattern[PatternAt]='.') then CharacterClass:='.'
     else if (AtomEnd=PatternAt+1) and (Pattern[PatternAt]=#92) and
       (Pattern[PatternAt+1] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[PatternAt+1]
-    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,ClassRanges,Negated) then
+    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,WhitespaceKinds,ClassRanges,Negated) then
       CharacterClass:='[';
     if (CharacterClass=#0) and (AtomEnd=PatternAt) and
       (Pattern[PatternAt] in [' '..'~']) and
@@ -849,7 +871,7 @@ var
     TAtom=record
       Literal:Integer;
       Kind:Char;
-      ClassBytes:TClassBytes;
+      ClassBytes,WhitespaceKinds:TClassBytes;
       ClassRanges:TClassRanges;
       Negated,Quantified,Assertion:Boolean;
       Minimum,Maximum,GroupWidth:SizeInt;
@@ -1003,7 +1025,7 @@ var
                 Inc(At);
               end;
               if (At>Length(Pattern)) or
-                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.ClassRanges,Atom.Negated) then Exit;
+                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.WhitespaceKinds,Atom.ClassRanges,Atom.Negated) then Exit;
               Inc(At);
               Atom.Kind:='[';
             end;
@@ -1090,7 +1112,8 @@ var
           end;
         '[':
           begin
-            InClass:=Value[Offsets[Position]] in Atom.ClassBytes;
+            InClass:=(Value[Offsets[Position]] in Atom.ClassBytes) or
+              MatchesWhitespaceClass(Atom.WhitespaceKinds,Scalar);
             if not InClass then
               for Range in Atom.ClassRanges do
                 if (Scalar>=Range.First) and (Scalar<=Range.Last) then
@@ -1102,11 +1125,7 @@ var
           end;
         '.': Result:=((Options and DotAll)<>0) or (Scalar<>10);
         'N': Result:=Scalar<>10;
-        'h','H': Result:=((Scalar=9) or (Scalar=32) or (Scalar=$A0) or
-          (Scalar=$1680) or (Scalar=$180E) or ((Scalar>=$2000) and (Scalar<=$200A)) or
-          (Scalar=$202F) or (Scalar=$205F) or (Scalar=$3000))=(Atom.Kind='h');
-        'v','V': Result:=(((Scalar>=10) and (Scalar<=13)) or
-          (Scalar=$85) or (Scalar=$2028) or (Scalar=$2029))=(Atom.Kind='v');
+        'h','H','v','V': Result:=MatchesWhitespace(Atom.Kind,Scalar);
         'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
         's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
         'w','W': Result:=IsWordAt(Position)=(Atom.Kind='w');

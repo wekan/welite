@@ -211,7 +211,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The portable `\N` escape matches one Unicode character other than a line feed,
   even in dot-all mode.
   Portable sequences support horizontal and vertical Unicode whitespace
-  atoms and their negations outside bracket classes.
+  atoms and their negations, including inside bracket classes.
   Standalone bracketed ASCII classes support ranges, negation, and
   case-insensitive matching without PCRE2.
   Bracketed classes can combine shorthand classes such as \d and \w
