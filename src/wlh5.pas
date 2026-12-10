@@ -3521,6 +3521,8 @@ begin
       RuleMenuLink('js-open-rules-view', '', 'fa-magic', 'rules', 'Rules') +
       RuleMenuLink('js-open-rules-list-view', '?view=list', 'fa-list', 'r-list-view', 'List view') +
       RuleMenuLink('js-open-rules-workflow-view', '?view=workflow', 'fa-sitemap', 'r-workflow-view', 'Workflow view') +
+      '<li><a class="js-open-rules-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
+      '/history?group=rules"><i class="fa fa-history"></i> ' + E(Words.Text('history', 'History')) + '</a></li>' +
       RuleMenuLink('js-open-rules-import-export', '?view=import', 'fa-exchange', 'rulesImportExportPopup-title', 'Import / Export'), '') +
     IfThen(S.UserId <> '', '<li><a class="js-open-board-history" href="/b/' +
       HtmlAttr(HTTPEncode(BoardId)) + '/history" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +

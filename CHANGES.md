@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Rules History
+
+- The Rules menu opens board History filtered to rule changes. The shared
+  rule lifecycle and snapshot restore case passed in macOS WebKit on both apps.
+
 ## Scrum History
 
 - Weddy and WeLite acknowledge each other’s Scrum completion receipts on

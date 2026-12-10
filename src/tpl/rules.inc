@@ -20,7 +20,9 @@ const TPL_RULES =
 'rd.Slug}}/rules?view=blocks" title="{{t $.L `r-blocks-view`}}"><i class="fa fa-puzzle-piece"></i> {{t' +
 ' $.L "r-blocks-view"}}</a></li><li><a class="js-open-rules-bots-view" href="/b/{{.Board.ID}}/{{.Board' +
 '.Slug}}/rules?view=bots" title="{{t $.L `bots`}}"><i class="fa fa-android"></i> {{t $.L "bots"}}</a><' +
-'/li><li><a class="js-open-rules-import-export" href="/b/{{.Board.ID}}/{{.Board.Slug}}/rules?view=impo' +
+'/li><li><a class="js-open-rules-history" href="/b/{{.Board.ID}}/history?group=rules">' +
+'<i class="fa fa-history"></i> {{t $.L "history"}}</a></li>' +
+'<li><a class="js-open-rules-import-export" href="/b/{{.Board.ID}}/{{.Board.Slug}}/rules?view=impo' +
 'rt" title="{{t $.L `rulesImportExportPopup-title`}}"><i class="fa fa-exchange"></i> {{t $.L "rulesImp' +
 'ortExportPopup-title"}}</a></li>{{ end }}</ul></div></template>{{ if .CanEdit }}<template class="js-p' +
 'op-over-template" data-pop="rules-import-export" data-title="{{t $.L `rulesImportExportPopup-title`}}' +

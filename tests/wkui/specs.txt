@@ -306,6 +306,7 @@ corsican-rule-controls.e2e.js: Latin rule import dialog explains partial convers
 corsican-rule-controls.e2e.js: Latin workflow toolbox distinguishes its trigger and action labels
 
 advanced-filter-card-dates.e2e.js
+rules-history.e2e.js: rule create, compound edit, enable and delete use existing history and reversible snapshots
 rules-history.e2e.js: ordinary board members cannot restore rule configuration through History
 rules-history.e2e.js: undo refuses to overwrite another administrator’s newer rule edit
 rules-history.e2e.js: Rules REST writes create one attributed History entry per compound operation
