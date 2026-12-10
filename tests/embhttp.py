@@ -48,9 +48,10 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
         assert refused.returncode!=0,'Explicit missing schema silently fell back to resources'
         initialized=subprocess.run([*runner,str(binary),'initadmin','embedded-admin'],cwd=work,env=env,capture_output=True,text=True)
         assert initialized.returncode==0,(backend,'directory-free initadmin',initialized.stdout,initialized.stderr)
-        def request(method,path,fields=None,host='localhost'):
+        def request(method,path,fields=None,host='localhost',cookie=None):
             con=http.client.HTTPConnection('127.0.0.1',port,timeout=30)
             headers={'Host':host,'User-Agent':'embedded-http'}
+            if cookie is not None:headers['Cookie']=cookie
             if fields is not None:headers['Content-Type']='application/x-www-form-urlencoded'
             con.request(method,path,urlencode(fields) if fields is not None else None,headers)
             response=con.getresponse();result=response.status,dict(response.getheaders()),response.read();con.close();return result
@@ -104,6 +105,14 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                                      confirm='test-password',lang='fi'))
                 assert 'Set-Cookie' not in registration[1]
                 session=signed_in(registration)
+                login_cookie=f'meteor_login_token={session}'
+                status,headers,body=request('GET','/?ui=html5',cookie=login_cookie)
+                assert status==200 and body.startswith(b'<!DOCTYPE html>')
+                assert 'welite-ui=html5' in headers['Set-Cookie']
+                status,_,body=request('GET','/',cookie=login_cookie+'; welite-ui=html5')
+                assert status==200 and body.startswith(b'<!DOCTYPE html>')
+                status,_,body=request('GET','/',cookie=login_cookie)
+                assert status==200 and b'HTML 3.2' in body
                 status,_,body=request('POST','/designer',dict(sessionId=session,nav_view='1',lang='fi'))
                 assert status==200
                 parser=Forms();parser.feed(body.decode())

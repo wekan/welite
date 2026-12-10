@@ -282,9 +282,6 @@ Design questions for the maintainer (work goes on with the stated default):
   get a tag allow-list for HTML too? Admin Panel's renderLinksAsPlainText and
   alwaysShowCodeAsText are read (the viewer draws no link, or the source).
 
-- **Where the HTML5 view remembers the choice when the viewer is signed in.**
-  Default: the `welite-ui` cookie only. Alternative: a per-user profile setting
-  in the database, so the choice follows the account to another browser.
 - **Sessions in the HTML5 view.** WeLite's HTML4 view carries the session in the
   URL, without cookies (G4). Weddy's view and WeKan's tests use the
   `meteor_login_token` cookie. Default: the HTML5 view accepts that cookie, and

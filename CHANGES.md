@@ -22,6 +22,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Browser defaults for HTML4 and HTML5
 
+- A signed-in view choice is stored in the `welite-ui` cookie. The linked
+  SQLite HTTP test verifies that the same login uses the browser default
+  when the preference cookie is absent.
+
 - The view-selection test verifies the exact cutoffs for HTML5: Chromium 90,
   Firefox 90, and Safari 14. It also checks HTML4 for the preceding versions,
   unknown browsers, and Pale Moon even when it reports a modern Firefox version.
