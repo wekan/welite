@@ -123,6 +123,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared macOS WebKit coverage verifies long nested repeat captures in
+  minicards and open card details, including suffix backtracking.
+
 - Select one browser for the HTML5 test runner with
   `WEKAN_PLAYWRIGHT_PROJECT`. A focused macOS WebKit run verified that
   this works with the all-browsers flag unset.
