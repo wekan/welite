@@ -223,6 +223,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   digit classes in minicards and open card details.
   Unanchored literal alternatives such as `cat|dog` work without PCRE2.
   Individual branches can also use ^, $, \A, and \z without PCRE2.
+  Shared Chromium coverage verifies multiline branch anchors in both card views.
   When branches match at the same position, the first branch wins.
   Shared Chromium coverage verifies branch order in both card views.
   Regex replacement tokens can insert the text before or after a match,
