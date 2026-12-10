@@ -43,7 +43,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   board-wide list. The copied list keeps its Scrum category and revision,
   and the source list stays in place. The regression and four companion
   list and swimlane move cases passed in macOS WebKit. The native HTTP
-  suite also verifies placement and metadata on linked SQLite.
+  suite also verifies placement and metadata on linked and CLI SQLite.
 
 - All 33 shared Scrum configuration and release assignment cases passed
   in one macOS WebKit run after the swimlane move fix. The selection covers
