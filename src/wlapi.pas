@@ -3520,7 +3520,7 @@ begin
     (Format='orgmode') or (Format='obsidian') or (Format='todotxt') or (Format='taskwarrior') or (Format='todoist') or
     (Format='nullboard') or (Format='kanri') or (Format='kanboard') or (Format='trello') or (Format='deck') or (Format='focalboard') or
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or
-    (Format='asana') or (Format='zenkit');
+    (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
   if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;

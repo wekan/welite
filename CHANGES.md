@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Linear and Quire CSV apply user anonymization and appear in the export
+  menu. The linked SQLite HTTP suite verifies an aliased card mention in
+  each response.
+
 - Asana and Zenkit downloads apply user anonymization and appear in the
   board export menu. The linked SQLite HTTP suite verifies an aliased card
   mention in each format.
