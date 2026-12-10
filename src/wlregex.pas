@@ -23,9 +23,10 @@ var
   Match:function(Code:Pointer; Subject:PChar; L,Start:SizeUInt; Options:Cardinal;
     Data,Context:Pointer):LongInt;cdecl;
   Vector:function(Data:Pointer):POffsets;cdecl;
+  PatternInfo:function(Code:Pointer; What:Cardinal; Where:Pointer):LongInt;cdecl;
   FreeCode,FreeData,FreeContext:procedure(P:Pointer);cdecl;
   Code,Data,Context:Pointer;
-  Options:Cardinal; Error,Count,I,Group,Width,Two:LongInt;
+  Options,CaptureCount:Cardinal; Error,Count,I,Group,Width,Two:LongInt;
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
@@ -70,16 +71,18 @@ begin
     Pointer(SetDepth):=GetProcedureAddress(Lib,'pcre2_set_depth_limit_8');
     Pointer(Match):=GetProcedureAddress(Lib,'pcre2_match_8');
     Pointer(Vector):=GetProcedureAddress(Lib,'pcre2_get_ovector_pointer_8');
+    Pointer(PatternInfo):=GetProcedureAddress(Lib,'pcre2_pattern_info_8');
     Pointer(FreeCode):=GetProcedureAddress(Lib,'pcre2_code_free_8');
     Pointer(FreeData):=GetProcedureAddress(Lib,'pcre2_match_data_free_8');
     Pointer(FreeContext):=GetProcedureAddress(Lib,'pcre2_match_context_free_8');
     if not (Assigned(Compile) and Assigned(CreateData) and Assigned(CreateContext) and
       Assigned(SetLimit) and Assigned(SetDepth) and Assigned(Match) and Assigned(Vector) and
-      Assigned(FreeCode) and Assigned(FreeData) and Assigned(FreeContext)) then Exit;
+      Assigned(PatternInfo) and Assigned(FreeCode) and Assigned(FreeData) and Assigned(FreeContext)) then Exit;
     Code:=Compile(PChar(Pattern),Length(Pattern),Options,Error,ErrorAt,nil);
     if Code=nil then Exit;
     Data:=nil; Context:=nil;
     try
+      if (PatternInfo(Code,4,@CaptureCount)<>0) or (CaptureCount>99) then Exit;
       Data:=CreateData(Code,nil);
       Context:=CreateContext(nil);
       if (Data=nil) or (Context=nil) or (SetLimit(Context,10000)<>0) or (SetDepth(Context,100)<>0) then Exit;
@@ -107,11 +110,11 @@ begin
                 if (I+2<=Length(Replacement)) and (Replacement[I+2] in ['0'..'9']) then
                 begin
                   Two:=Group*10+Ord(Replacement[I+2])-Ord('0');
-                  if (Two>0) and (Two<Count) then begin Group:=Two; Width:=2; end;
+                  if (Two>0) and (Cardinal(Two)<=CaptureCount) then begin Group:=Two; Width:=2; end;
                 end;
-                if (Group>0) and (Group<Count) then
+                if (Group>0) and (Cardinal(Group)<=CaptureCount) then
                 begin
-                  if Offsets^[Group*2]<>High(SizeUInt) then
+                  if (Group<Count) and (Offsets^[Group*2]<>High(SizeUInt)) then
                     Append(Copy(Value,Offsets^[Group*2]+1,Offsets^[Group*2+1]-Offsets^[Group*2]));
                   Inc(I,Width+1);
                   Continue;

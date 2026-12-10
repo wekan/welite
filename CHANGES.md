@@ -112,6 +112,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   available, and preserve the literal expression if the engine is absent,
   the pattern is invalid or a resource limit is exceeded. Render Markdown
   links in HTML5 minicards and details. Chromium verifies this on macOS.
+  Unmatched optional captures substitute an empty string. Shared Chromium
+  coverage also checks global matches, whole-match substitution and literal dollars.
 - Render card, board, list, and swimlane titles in string-template custom
   fields. Templates can URL-encode item values and titles, and render
   consistently in card details and minicards.
