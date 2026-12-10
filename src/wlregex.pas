@@ -1147,6 +1147,7 @@ var
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
+    NewlineScalar:Integer;
     Text:string;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF:Boolean;
 
@@ -1387,11 +1388,11 @@ var
     begin
       case Kind of
         'b','B': Result:=(IsWordAt(Position-1)<>IsWordAt(Position))=(Kind='b');
-        '^': Result:=(Position=1) or (MultilineMode and (Scalars[Position-1]=10));
-        '$': Result:=(Position=LastPosition) or (MultilineMode and (Scalars[Position]=10));
+        '^': Result:=(Position=1) or (MultilineMode and (Scalars[Position-1]=NewlineScalar));
+        '$': Result:=(Position=LastPosition) or (MultilineMode and (Scalars[Position]=NewlineScalar));
         'A': Result:=Position=1;
         'Z': Result:=(Position=LastPosition) or
-          ((Position=LastPosition-1) and (Scalars[Position]=10));
+          ((Position=LastPosition-1) and (Scalars[Position]=NewlineScalar));
         'z': Result:=Position=LastPosition;
         else Result:=False;
       end;
@@ -1421,8 +1422,8 @@ var
                 end;
             Result:=InClass<>Atom.Negated;
           end;
-        '.': Result:=((Options and DotAll)<>0) or (Scalar<>10);
-        'N': Result:=Scalar<>10;
+        '.': Result:=((Options and DotAll)<>0) or (Scalar<>NewlineScalar);
+        'N': Result:=Scalar<>NewlineScalar;
         'p','P': Result:=(ScalarCategory(Scalar) in
           Atom.Categories)=(Atom.Kind='p');
         'h','H','v','V': Result:=MatchesSpecialProperty(Atom.Kind,Scalar);
@@ -1513,9 +1514,14 @@ var
     Result:=False;
     UnicodeProperties:=False;
     AnyCRLF:=False;
+    NewlineScalar:=10;
     At:=1;
     repeat
-      if Copy(Pattern,At,5)='(*LF)' then Inc(At,5)
+      if (Copy(Pattern,At,5)='(*LF)') or (Copy(Pattern,At,5)='(*CR)') then
+      begin
+        if Pattern[At+2]='C' then NewlineScalar:=13 else NewlineScalar:=10;
+        Inc(At,5);
+      end
       else if Copy(Pattern,At,6)='(*UTF)' then Inc(At,6)
       else if Copy(Pattern,At,6)='(*UCP)' then
       begin
@@ -1773,7 +1779,7 @@ var
     end;
     for Index:=1 to LastPosition do
       if not EndAnchor or (Index=LastPosition) or
-         (MultilineMode and not AbsoluteEnd and (Scalars[Index]=10)) then
+         (MultilineMode and not AbsoluteEnd and (Scalars[Index]=NewlineScalar)) then
         FollowingEnds[Index]:=Index;
 
     // Each row records where the remaining sequence ends from each position.
@@ -1942,7 +1948,7 @@ var
       Found:=SearchAt;
       Finish:=FollowingEnds[Found];
       if (Finish<>0) and (not StartAnchor or (Found=1) or
-         (MultilineMode and not AbsoluteStart and (Scalars[Found-1]=10))) then
+         (MultilineMode and not AbsoluteStart and (Scalars[Found-1]=NewlineScalar))) then
       begin
         ByteAt:=Offsets[Found];
         MatchEnd:=Offsets[Finish];

@@ -502,5 +502,12 @@ begin
   ExpectReplacement('a'+#13+#10+'b','(*LF)(*BSR_ANYCRLF)\R','','X','aXb');
   ExpectReplacement('猫١','(*UCP)(*LF)(*UTF)\A\w+\z','','X','X');
   ExpectFallback('a','a(*LF)','','X');
+  ExpectReplacement('a'+#13+'b'+#10+'c','(*CR)^.+$','gm','X','X'+#13+'X');
+  ExpectReplacement('a'+#10+'b'+#13+'c','(*CR)(^.+$)','gm','<$1>','<a'+#10+'b>'+#13+'<c>');
+  ExpectReplacement('a'+#13,'(*CR)a\Z','','X','X'+#13);
+  ExpectReplacement('a'+#13,'(*CR)a$','','X','a'+#13);
+  ExpectReplacement('a'+#13+'b','(*CR)\N+','gs','X','X'+#13+'X');
+  ExpectReplacement(#10+' ','(*CR)\R+','','X','X');
+  ExpectReplacement('a'+#13+'b','(*CR)(*LF)^.+$','gm','X','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

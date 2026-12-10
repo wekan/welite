@@ -232,7 +232,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   indivisible CRLF pairs, with exact, ranged and open-ended counts. Greedy
   and lazy repeats choose a newline boundary that lets the suffix match.
   The BSR_ANYCRLF and BSR_UNICODE prefixes select which newlines the escape matches.
-  The explicit LF newline convention works with other supported pattern prefixes.
+  The explicit LF and CR newline conventions control dot matching, the\n  non-newline atom and line anchors alongside other supported prefixes.
   Portable sequences support horizontal and vertical Unicode whitespace
   atoms and their negations, including inside bracket classes.
   Portable sequences support Unicode general-category atoms such as `\p{L}`
