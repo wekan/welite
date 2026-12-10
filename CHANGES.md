@@ -127,6 +127,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared macOS WebKit coverage verifies that skipped greedy iterations
+  preserve earlier captures and that global matches reset capture state.
+
 - Shared macOS WebKit coverage verifies long nested repeat captures in
   minicards and open card details, including suffix backtracking.
 
