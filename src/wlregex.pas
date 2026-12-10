@@ -62,7 +62,7 @@ var
       StartWord,EndWord:Char;
       NextMatch:SizeInt;
     end;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of TAlternative;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
@@ -248,6 +248,8 @@ var
     begin
       ByteValue:=Value[Position];
       case CharacterClass of
+        'L': Result:=(ByteValue=RepeatedLiteral) or
+          (((Options and Caseless)<>0) and (UpCase(ByteValue)=UpCase(RepeatedLiteral)));
         '[':
           begin
             InClass:=ByteValue in ClassBytes;
@@ -347,7 +349,7 @@ var
     if (Quantifier=#0) and (AtomEnd>PatternAt) and (Pattern[AtomEnd]='}') then
     begin
       LimitStart:=RPos('{',Pattern);
-      if (LimitStart>PatternAt) and (Pattern[PatternAt] in ['.', '[', #92]) and
+      if (LimitStart>PatternAt) and ((LimitStart=PatternAt+1) or (Pattern[PatternAt] in ['.', '[', #92])) and
         (Copy(Pattern,PatternAt,2)<>#92+'x') then
       begin
         Separator:=PosEx(',',Pattern,LimitStart+1);
@@ -367,6 +369,18 @@ var
     else if (AtomEnd=PatternAt+1) and (Pattern[PatternAt]=#92) and
       (Pattern[PatternAt+1] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[PatternAt+1]
     else if ParseBracketClass then CharacterClass:='[';
+    if (CharacterClass=#0) and (AtomEnd=PatternAt) and
+      (Pattern[PatternAt] in [' '..'~']) and
+      not (Pattern[PatternAt] in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|']) and
+      ((Quantifier<>#0) or (MinCount<>1) or (MaxCount<>1) or Lazy) then
+    begin
+      RepeatedLiteral:=Pattern[PatternAt];
+      // Unicode equivalents of ASCII K and S require Unicode case folding.
+      if ((Options and Caseless)<>0) and
+        (((UpCase(RepeatedLiteral)='K') and (Pos(#$E2#$84#$AA,Value)>0)) or
+         ((UpCase(RepeatedLiteral)='S') and (Pos(#$C5#$BF,Value)>0))) then Exit;
+      CharacterClass:='L';
+    end;
     AnyCharacter:=CharacterClass<>#0;
     if AnyCharacter then
     begin
