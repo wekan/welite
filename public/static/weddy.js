@@ -5385,10 +5385,6 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     event.preventDefault();
     scrumMutate('scrum.startSprint', scrumView().dataset.sprint, Number(el.dataset.revision));
   });
-  up.on('click', '.js-scrum-resume-close', function (event, el) {
-    event.preventDefault();
-    scrumMutate('scrum.closeSprint', scrumView().dataset.sprint, Number(el.dataset.revision), nullable(el.dataset.rollover));
-  });
   up.on('click', '.js-scrum-close', function (event, el) {
     event.preventDefault();
     if (!confirm(scrumView().dataset.confirmClose)) return;

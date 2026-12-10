@@ -670,6 +670,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   closed sprint stores its pending card moves inline. Board administrators
   can complete the remaining moves after reloading the board, including
   plans that move unfinished cards and clear completed cards’ sprint assignments.
+  Each click sends one recovery request.
 
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
