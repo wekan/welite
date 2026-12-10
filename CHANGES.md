@@ -12,8 +12,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Chromium coverage verifies restoration of the product goal and revision
   while preserving a later board title edit.
 - Keep claimed Scrum History checkpoints visible while hiding competing
-  rollback and discard controls. Chromium verifies the notice, method
-  responses, and preservation of the card and checkpoint.
+  rollback and discard controls. Shared Chromium coverage verifies the
+  notice, method responses, and preserved records on both backends.
 - Identify stopped Scrum History checkpoints without an operation ID by
   their History row ID. Shared Chromium coverage verifies administrator
   inspection and rollback on both backends.
