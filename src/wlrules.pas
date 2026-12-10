@@ -4909,14 +4909,6 @@ begin
   TargetCards:=TJSONArray.Create;
   try
   if not LoadParts then begin Error:='history-conflict'; Exit; end;
-  // Imported batches can contain several sprint records. Dispatch
-  // them before selecting the single sprint used by close replay.
-  if (BatchId='') and (Pending=nil) and (Direction<>'restore') and
-    (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
-  begin
-    Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
-    if (Kind='card') or ((PriorRecords.Count>1) and BeforeNull) then Exit(ReplayImportedPlanningBatch);
-  end;
   SprintIndex:=0;
   if (PriorRecords.Count>1) or (BatchId<>'') or
     ((Str(Row,'changeType')='restored') and (Str(Row,'entityId')=BoardId) and
@@ -4927,7 +4919,15 @@ begin
       if (PriorRecords.Items[Index] is TJSONObject) and
         (Str(TJSONObject(PriorRecords.Items[Index]),'type')='scrum-sprint') then
       begin
-        if SprintIndex>=0 then Exit;
+        if SprintIndex>=0 then
+        begin
+          // Multi-sprint transfer rows must reach batch replay before
+          // the single-sprint close path validates its record layout.
+          if (BatchId='') and (Pending=nil) and (Direction<>'restore') and
+            (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
+            Exit(ReplayImportedPlanningBatch);
+          Exit;
+        end;
         SprintIndex:=Index;
       end;
   end;
@@ -4936,6 +4936,17 @@ begin
   Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,SprintIndex);
   After:=Metadata(NextRecords,OtherKind,OtherId,AfterNull,SprintIndex);
   Closing:=(Kind='scrum-sprint') and (Str(Before,'state')='active') and (Str(After,'state')='closed');
+  if not Closing and (BatchId='') and (Direction<>'restore') and
+    (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
+  begin
+    Value:=Row.Find('newContent');
+    if Value is TJSONObject then
+    begin
+      Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
+      if (Kind='card') or ((PriorRecords.Count>1) and BeforeNull) then Exit(ReplayImportedPlanningBatch);
+      Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,SprintIndex);
+    end;
+  end;
   if Pending<>nil then
   begin
     Value:=Pending.Find('revisions');
