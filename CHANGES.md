@@ -98,6 +98,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared Chromium and macOS WebKit coverage verifies mixed repeat captures,
+  quantified hexadecimal escapes, last-iteration captures, repeated
+  multi-atom groups, word boundaries in mixed repeats, and exact counts of
+  variable-width groups in both card views.
+
 - Shared Chromium and macOS WebKit coverage verifies greedy and lazy unbounded repeats
   of consuming variable-width groups in both card views.
 - Shared Chromium and macOS WebKit coverage verifies that finite repeats retain
