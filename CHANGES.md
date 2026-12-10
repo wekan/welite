@@ -16,7 +16,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The linked SQLite shared HTTP suite verifies that disabling all exports
   returns HTTP 403 with no exported users, including when anonymization is
-  enabled.
+  enabled. The same restriction is verified for native ZIP and browser
+  JSON downloads.
 
 - Native board JSON now supports user anonymization. The shared macOS
   WebKit regression verifies Scrum prose with anonymization on and off,
