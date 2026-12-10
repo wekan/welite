@@ -251,6 +251,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Fixed-text groups can include escaped punctuation and whitespace.
   Consecutive captures can also include hexadecimal escapes, including
   Unicode code points that occupy multiple UTF-8 bytes.
+  Shared Chromium coverage verifies multibyte captures in both card views.
   Shared Chromium coverage verifies escaped punctuation in both card views.
   Shared Chromium coverage verifies independent substitution in both card views.
   Shared Chromium coverage verifies both capture spans in both card views.
