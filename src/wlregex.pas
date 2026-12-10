@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt:SizeInt; Code,Digit:Integer; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode:Boolean; StartWord,EndWord:Char;
+  var Cursor,SearchAt,Found,PatternAt:SizeInt; Code,Digit,HexStart,HexEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode:Boolean; StartWord,EndWord:Char;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -86,14 +86,27 @@ var
           'r': Ch:=#13;
           'x':
           begin
-            if (PatternAt+2>Length(Pattern)) or
-              not TryStrToInt('$'+Copy(Pattern,PatternAt+1,2),Code) or
-              (Code<0) or (Code>255) then Exit;
-            // Accept exactly two hexadecimal digits.
-            for Digit:=1 to 2 do
-              if not (Pattern[PatternAt+Digit] in ['0'..'9','a'..'f','A'..'F']) then Exit;
-            Literal:=Literal+UTF8Encode(WideChar(Code));
-            Inc(PatternAt,3);
+            HexStart:=PatternAt+1;
+            HexEnd:=HexStart+1;
+            if (HexStart<=Length(Pattern)) and (Pattern[HexStart]='{') then
+            begin
+              Inc(HexStart);
+              HexEnd:=PosEx('}',Pattern,HexStart)-1;
+              PatternAt:=HexEnd+2;
+            end
+            else PatternAt:=HexEnd+1;
+            if (HexEnd<HexStart) or (HexEnd>Length(Pattern)) or (HexEnd-HexStart>=6) then Exit;
+            for Digit:=HexStart to HexEnd do
+              if not (Pattern[Digit] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+            if not TryStrToInt('$'+Copy(Pattern,HexStart,HexEnd-HexStart+1),Code) or
+              (Code>$10FFFF) or ((Code>=$D800) and (Code<=$DFFF)) then Exit;
+            if Code<=$FFFF then Scalar:=WideChar(Code)
+            else
+            begin
+              Dec(Code,$10000);
+              Scalar:=WideChar($D800+(Code shr 10))+WideChar($DC00+(Code and $3FF));
+            end;
+            Literal:=Literal+UTF8Encode(Scalar);
             Continue;
           end;
           '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;

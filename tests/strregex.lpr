@@ -25,6 +25,10 @@ begin
   ExpectReplacement('a'+#11+#12+'b','\v\f','','X','aXb');
   ExpectReplacement('a.b aXb','a\x2eb','g','X','X aXb');
   ExpectReplacement('café','\xE9','','X','cafX');
+  ExpectReplacement('猫😀猫','\x{732b}','g','X','X😀X');
+  ExpectReplacement('猫😀猫','\x{1F600}','','X','猫X猫');
+  ExpectFallback('cat','\x{D800}','','X');
+  ExpectFallback('cat','\x{110000}','','X');
   ExpectReplacement('a'+#0+'b','\x00','','X','aXb');
   if ParamStr(1)='portable' then ExpectFallback('a','\xG0','','X');
   ExpectReplacement('scat'+#10+'cat'+#10+'CAT','^cat$','gim','[$&]','scat'+#10+'[cat]'+#10+'[CAT]');
