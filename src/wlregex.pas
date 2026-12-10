@@ -264,13 +264,46 @@ var
     function ReadPosixClass:Boolean;
     const Letters=['a'..'z','A'..'Z'];
     var Finish:SizeInt; Name:string; Bytes:TClassBytes; Invert:Boolean;
+      Categories:TUnicodeCategorySet; PropertyKind:Char;
     begin
-      if UnicodeProperties then Exit(False);
       Finish:=PosEx(':]',Pattern,Index+2);
       if (Finish=0) or (Finish+1>=AtomEnd) then Exit(False);
       Name:=Copy(Pattern,Index+2,Finish-Index-2);
       Invert:=Copy(Name,1,1)='^';
       if Invert then Delete(Name,1,1);
+      if UnicodeProperties then
+      begin
+        Categories:=[];
+        PropertyKind:=#0;
+        case Name of
+          'alnum': Categories:=LetterCategories+NumberCategories;
+          'alpha': Categories:=LetterCategories;
+          'ascii': PropertyKind:='a';
+          'blank': PropertyKind:='h';
+          'cntrl': Categories:=[TUnicodeCategory.ucControl];
+          'digit': Categories:=[TUnicodeCategory.ucDecimalNumber];
+          'lower': Categories:=[TUnicodeCategory.ucLowercaseLetter];
+          'space': PropertyKind:='s';
+          'upper': Categories:=[TUnicodeCategory.ucUppercaseLetter];
+          'word': Categories:=WordCategories;
+          else Exit(False);
+        end;
+        if ((Options and Caseless)<>0) and ((Name='lower') or (Name='upper')) then
+          Categories:=[TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucUppercaseLetter,
+            TUnicodeCategory.ucTitlecaseLetter];
+        if PropertyKind<>#0 then
+        begin
+          if Invert then PropertyKind:=UpCase(PropertyKind);
+          Include(PropertyKinds,PropertyKind);
+        end
+        else
+        begin
+          if Invert then Categories:=AllCategories-Categories;
+          ClassCategories:=ClassCategories+Categories;
+        end;
+        Index:=Finish+2;
+        Exit(True);
+      end;
       case Name of
         'alnum': Bytes:=Letters+DigitBytes;
         'alpha': Bytes:=Letters;
