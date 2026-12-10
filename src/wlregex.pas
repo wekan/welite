@@ -37,7 +37,7 @@ var
     TClassBytes=set of AnsiChar;
   const NoCaptures:array of TCaptureSpan=();
 
-  const LiteralEscapeBytes=[' '..'/',':'..'@','['..#96,'{'..'~'];
+  const LiteralEscapeBytes=[#9..#13,' '..'/',':'..'@','['..#96,'{'..'~'];
 
   function ReadHexEscape(const Pattern:string; var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
   var First,Finish,Index:SizeInt;

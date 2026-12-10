@@ -401,5 +401,8 @@ begin
   ExpectReplacement('!@','(\!)(\@)','','<$2:$1>','<@:!>');
   ExpectReplacement('!!!12','(\!+)(\d+)','','<$2:$1>','<12:!!!>');
   if ParamStr(1)='portable' then ExpectFallback('j','\j','','X');
+  ExpectReplacement('a'+#9+'b','a\'+#9+'b','','X','X');
+  ExpectReplacement(#10+'12','(\'+#10+')(\d+)','','<$2:$1>','<12:'+#10+'>');
+  ExpectReplacement(#9+#13+'x','[\'+#9+'\'+#13+']+','','X','Xx');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
