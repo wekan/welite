@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- todo.txt and Taskwarrior downloads apply the board anonymizer and appear
+  in the export menu. The linked SQLite HTTP suite verified aliased card
+  text in both responses.
+
 - The iCalendar endpoint anonymizes card titles and descriptions using the
   board export aliases. The full linked SQLite HTTP suite verified an
   aliased due-date event summary.

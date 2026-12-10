@@ -3260,7 +3260,9 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/export/leo?fields=">Leo (.leo)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/orgmode?fields=">Org mode (.org)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/obsidian?fields=">Obsidian Kanban (.md)</a></li>'+
-      '<li><a download href="'+Base+'/calendar.ics">iCalendar (.ics)</a></li></ul></div></template>');
+      '<li><a download href="'+Base+'/calendar.ics">iCalendar (.ics)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/todotxt?fields=">todo.txt (.txt)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/taskwarrior?fields=">Taskwarrior (.json)</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +
