@@ -40,7 +40,49 @@ var
     end;
 
     function ParseBracketClass:Boolean;
+    const
+      DigitBytes=['0'..'9'];
+      SpaceBytes=[#9,#10,#12,#13,' '];
+      WordBytes=['0'..'9','a'..'z','A'..'Z','_'];
+      AllBytes=[#0..#255];
     var Index,Endpoint:SizeInt; LowByte,HighByte,Member:AnsiChar;
+      IsSingle,HighSingle:Boolean;
+      Members:set of AnsiChar;
+
+      function ReadMember(out ByteValue:AnsiChar; out SingleByte:Boolean):Boolean;
+      begin
+        Result:=False;
+        if Index>=AtomEnd then Exit;
+        ByteValue:=Pattern[Index];
+        Inc(Index);
+        SingleByte:=True;
+        if ByteValue=#92 then
+        begin
+          if Index>=AtomEnd then Exit;
+          ByteValue:=Pattern[Index];
+          Inc(Index);
+          SingleByte:=not (ByteValue in ['d','D','s','S','w','W']);
+          case ByteValue of
+            'd': Members:=Members+DigitBytes;
+            'D': Members:=Members+(AllBytes-DigitBytes);
+            's': Members:=Members+SpaceBytes;
+            'S': Members:=Members+(AllBytes-SpaceBytes);
+            'w': Members:=Members+WordBytes;
+            'W': Members:=Members+(AllBytes-WordBytes);
+            'b': ByteValue:=#8;
+            't': ByteValue:=#9;
+            'n': ByteValue:=#10;
+            'v': ByteValue:=#11;
+            'f': ByteValue:=#12;
+            'r': ByteValue:=#13;
+            '[',']','-','^',#92: ;
+            else Exit;
+          end;
+        end
+        else if (Ord(ByteValue)>127) or (ByteValue in ['[',']']) then Exit;
+        Result:=True;
+      end;
+
     begin
       Result:=False;
       if (AtomEnd<3) or (Pattern[1]<>'[') or (Pattern[AtomEnd]<>']') then Exit;
@@ -48,29 +90,28 @@ var
       Negated:=Pattern[Index]='^';
       if Negated then Inc(Index);
       if Index>=AtomEnd then Exit;
-      ClassBytes:=[];
+      Members:=[];
       while Index<AtomEnd do
       begin
-        LowByte:=Pattern[Index]; HighByte:=LowByte;
-        if (Ord(LowByte)>127) or (LowByte in ['[',']',#92]) then Exit;
-        if (Index+2<AtomEnd) and (Pattern[Index+1]='-') then
+        if not ReadMember(LowByte,IsSingle) then Exit;
+        HighByte:=LowByte;
+        if (Index+1<AtomEnd) and (Pattern[Index]='-') then
         begin
-          HighByte:=Pattern[Index+2];
-          if (Ord(HighByte)>127) or (HighByte in ['[',']',#92]) or (HighByte<LowByte) then Exit;
-          Inc(Index,2);
+          Inc(Index);
+          if not IsSingle or not ReadMember(HighByte,HighSingle) or
+            not HighSingle or (HighByte<LowByte) then Exit;
         end;
-        for Endpoint:=Ord(LowByte) to Ord(HighByte) do
-        begin
-          Member:=AnsiChar(Endpoint);
-          Include(ClassBytes,Member);
-          if (Options and Caseless)<>0 then
-          begin
-            if Member in ['a'..'z'] then Include(ClassBytes,UpCase(Member))
-            else if Member in ['A'..'Z'] then Include(ClassBytes,AnsiChar(Ord(Member)+32));
-          end;
-        end;
-        Inc(Index);
+        if IsSingle then
+          for Endpoint:=Ord(LowByte) to Ord(HighByte) do Include(Members,AnsiChar(Endpoint));
       end;
+      ClassBytes:=Members;
+      if (Options and Caseless)<>0 then
+        for Member:='a' to 'z' do
+          if (Member in Members) or (UpCase(Member) in Members) then
+          begin
+            Include(ClassBytes,Member);
+            Include(ClassBytes,UpCase(Member));
+          end;
       Result:=True;
     end;
 
