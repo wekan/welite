@@ -1182,7 +1182,7 @@ end;
 function ProfileFlag(Db: TWLDb; const UserId, Name: string): Boolean; forward;
 
 // What the board is now (below, with the live board).
-function BoardSignature(Db: TWLDb; const BoardId: string): string; forward;
+function BoardSignature(Db: TWLDb; const BoardId, UserId: string): string; forward;
 
 // WeKan's changeAvatarPopup (below, with the avatar upload).
 function ChangeAvatarPopup(Db: TWLDb; Words: TWLTranslator; const UserId, Error: string): string; forward;
@@ -7901,7 +7901,7 @@ begin
     IfThen(AutoWidth, ' data-auto-width="true"', '') + ' data-live="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/live?v=1&amp;s=' +
     // The board as this page drew it: a change made before its live
     // connection opens is sent as soon as it does, not missed.
-    Sha256Hex(BoardSignature(Db, BoardId)) + '">' +
+    Sha256Hex(BoardSignature(Db, BoardId, S.UserId)) + '">' +
     '<div class="board-header"><h1 class="header-board-name js-board-title">' + E(BoardTitle) + '</h1>' +
     BoardStarButton(Db, Words, S, BoardId) + BoardWatchButton(Db, Words, S, BoardId) +
     // WeKan's boardButtons: the board's button rules, for whoever may change it.
@@ -14425,8 +14425,8 @@ type
 
 // What the board is now, as a short text that changes when the board does:
 // its cards, lists, swimlanes, activities and rules.
-function BoardSignature(Db: TWLDb; const BoardId: string): string;
-var R: TWLRows; B, AnnBody, AnnVersion, SiteRaw: string; AnnOn: Boolean; Site, Fields: TJSONData;
+function BoardSignature(Db: TWLDb; const BoardId, UserId: string): string;
+var R: TWLRows; B, AnnBody, AnnVersion, SiteRaw, SourceBoard, SourceCard, Column: string; AnnOn: Boolean; Site, Fields: TJSONData; Link, Source: TWLRow;
 begin
   B := QuotedStr(BoardId);
   // A soft delete and its undo change neither modifiedAt nor archived: the
@@ -14453,7 +14453,19 @@ begin
     ' AND f.type=''stringtemplate'' ORDER BY f.id));');
   Result := '';
   if Length(R) = 1 then
-    for B in R[0] do Result := Result + '|' + B;
+    for Column in R[0] do Result := Result + '|' + Column;
+  // The viewing board also displays context from readable linked cards.
+  R := Db.Query('SELECT id FROM cards WHERE boardId=' + B +
+    ' AND type=''cardType-linkedCard'' AND archived=0 AND deletedAt IS NULL ORDER BY id;');
+  for Link in R do
+    if ViewCardSource(Db, BoardId, Link[0], SourceBoard, SourceCard) and
+       (BoardCanRead(Db, UserId, SourceBoard) or
+        (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then
+      for Source in Db.Query('SELECT json_array(c.id,c.title,b.title,l.title,s.title) FROM cards c ' +
+        'JOIN boards b ON b.id=c.boardId LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id ' +
+        'LEFT JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE c.id=' +
+        QuotedStr(SourceCard) + ' AND b.id=' + QuotedStr(SourceBoard) + ';') do
+        Result := Result + '|linked:' + Source[0];
   // The announcement, read where it is kept (a shared store's board document).
   ReadBoardAnnouncement(Db, BoardId, AnnOn, AnnBody, AnnVersion);
   Result := Result + '|' + IfThen(AnnOn, '1', '0') + AnnVersion + ':' + AnnBody;
@@ -14475,7 +14487,7 @@ end;
 // "board-changed <page that changed it>" whenever the board changes, so every
 // open page of the board draws it again - another user's change, or a rule's.
 // The stream ends after five minutes; EventSource opens it again.
-procedure ServeLiveBoard(const T: TWLTenant; Response: TResponse; const BoardId: string; const Drawn: string = '');
+procedure ServeLiveBoard(const T: TWLTenant; Response: TResponse; const BoardId, UserId: string; const Drawn: string = '');
 var Last, Now_: string; i: Integer; Line: string; Socket: TSocketStream; Waits: Boolean; B: Byte;
 begin
   Response.Code := 200;
@@ -14486,7 +14498,7 @@ begin
   Response.SendHeaders;
   if not (Response is TFPHTTPConnectionResponse) then begin Response.Content := ''; Response.SendContent; Exit; end;
   Socket := TLiveResponse(Response).Connection.Socket;
-  Last := BoardSignature(T.Db, BoardId);
+  Last := BoardSignature(T.Db, BoardId, UserId);
   // The second between two looks is a read with a one-second timeout: an
   // EventSource sends nothing after its request, so the read ends at the
   // timeout, or at once with 0 when the page has closed the stream - which
@@ -14510,7 +14522,7 @@ begin
     begin
       if not Waits then Sleep(1000)
       else if Socket.Read(B, 1) = 0 then Break;
-      Now_ := BoardSignature(T.Db, BoardId);
+      Now_ := BoardSignature(T.Db, BoardId, UserId);
       if Now_ <> Last then
       begin
         Last := Now_;
@@ -15350,7 +15362,7 @@ begin
     if (Length(P) = 3) and (P[2] = 'live') and ResolveTenant(Request, T) and TenantOpen(T) and BoardCanRead(T.Db, '', P[1]) then
     begin
       Result := True;
-      ServeLiveBoard(T, Response, P[1], Request.QueryFields.Values['s']);
+      ServeLiveBoard(T, Response, P[1], '', Request.QueryFields.Values['s']);
       Exit;
     end;
   end;
@@ -15361,7 +15373,7 @@ begin
     if (Length(P) = 3) and (P[2] = 'live') and ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) then
     begin
       Result := True;
-      if BoardCanRead(T.Db, S.UserId, P[1]) then ServeLiveBoard(T, Response, P[1], Request.QueryFields.Values['s'])
+      if BoardCanRead(T.Db, S.UserId, P[1]) then ServeLiveBoard(T, Response, P[1], S.UserId, Request.QueryFields.Values['s'])
       else SendJsonAnswer(Response, 404, '{"error":"not found"}');
       Exit;
     end;
