@@ -6560,6 +6560,8 @@ begin
     if Id<>'' then
     begin
       Result:=Result+'<p>'+E(Goal)+'</p><p>'+LabelText('scrum-state-'+State,State)+'</p>';
+      if Value('rolloverError')<>'' then
+        Result:=Result+'<p class="warning js-scrum-rollover-error">'+E(Value('rolloverError'))+'</p>';
       if CanAdmin then
       begin
         Result:=Result+'<div class="scrum-toolbar">';
@@ -8034,7 +8036,14 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
         if (Chunk.Get('boardId','')<>BoardId) or not (Plan is TJSONArray) or (Plan.Count=0) then Exit;
         ChunkScope:='json('+ChunkColumn+')='+QuotedStr(ChunkRows[0][0]);
         if not FinishSavedRollover(TJSONArray(Plan),'EXISTS(SELECT 1 FROM '+ChunkTable+' WHERE '+ChunkScope+')',
-          'DELETE FROM '+ChunkTable+' WHERE '+ChunkScope+'; ',True) then Exit;
+          'DELETE FROM '+ChunkTable+' WHERE '+ChunkScope+'; ',True) then
+        begin
+          Db.Exec('UPDATE '+TableName+' SET '+ColumnName+'=CASE WHEN typeof('+ColumnName+
+            ')=''blob'' THEN jsonb_set('+ColumnName+',''$.rolloverError'',''The saved sprint rollover no longer matches the board'')'+
+            ' ELSE json_set('+ColumnName+',''$.rolloverError'',''The saved sprint rollover no longer matches the board'') END'+
+            ' WHERE '+Scope+' AND '+Guard+';');
+          Exit;
+        end;
       finally Chunk.Free; end;
       ChunkRows:=Db.Query('SELECT json('+ColumnName+') FROM '+TableName+' WHERE '+SprintScope);
       if Length(ChunkRows)<>1 then Exit;

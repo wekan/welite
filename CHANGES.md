@@ -673,6 +673,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Each click sends one recovery request.
   Administrators can also resume saved rollover chunks in a shared database.
   Each chunk commits with its card changes in the original close’s History batch.
+  Sprints shows the saved warning if recovery stops on a conflicting card.
 
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
