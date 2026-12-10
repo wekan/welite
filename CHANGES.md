@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Asana and Zenkit downloads apply user anonymization and appear in the
+  board export menu. The linked SQLite HTTP suite verifies an aliased card
+  mention in each format.
+
 - GitLab JSON anonymizes card text and planning prose and is offered in the
   board export menu. The linked SQLite HTTP suite verifies aliasing in a
   card title and its linked sprint goal.
