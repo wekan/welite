@@ -1680,7 +1680,13 @@ def http_checks(server, tmp, backend):
         assert method('/customFields/update', [{'_id': reference_id}, {'$set': {'showSumAtTopOfList': True}}])[0] == 200
         totals_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'name="showSumAtTopOfList" checked' in totals_page and b'&#8721; 6.25' in totals_page
-        assert b'(6.25&#8211;6.25, 1/1)' in totals_page
+        with sqlite3.connect(data / 'local/files/db/wekan.db') as con:
+            list_card_count, = con.execute(
+                'SELECT count(*) FROM cards WHERE boardId=? AND listId=? AND swimlaneId=? '
+                'AND archived=0 AND deletedAt IS NULL', (board_id, list_id, lane)).fetchone()
+        assert list_card_count >= 3, 'the list includes the cards added earlier in this test'
+        numeric_title = ('(6.25&#8211;6.25, 1/%d)' % list_card_count).encode()
+        assert numeric_title in totals_page
         for db_path in data.glob('**/files/db/wekan.db'):
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='card_custom_field_values'").fetchone():
@@ -1703,7 +1709,7 @@ def http_checks(server, tmp, backend):
         assert request('POST', date_path, {'at': '2099-01-03T12:00:00Z'}, cookie=owner)[0] == 200
         date_page = request('GET', route, cookie=owner)[2]
         date_badge = re.search(rb'<span class="list-sum-badge" title="Date range[^<]*</?[^>]*>[^<]*</time></span>', date_page)
-        assert date_badge and b'(1/1)' in date_badge[0] and b'>2099-01-03</time>' in date_badge[0]
+        assert date_badge and ('(1/%d)' % list_card_count).encode() in date_badge[0] and b'>2099-01-03</time>' in date_badge[0]
         for db_path in data.glob('**/files/db/wekan.db'):
             with sqlite3.connect(db_path) as con:
                 if con.execute("SELECT 1 FROM sqlite_master WHERE name='card_custom_field_values'").fetchone():
@@ -1772,20 +1778,22 @@ def http_checks(server, tmp, backend):
         assert method('/customFields/update', [{'_id': template_id}, {'$set': {
             'settings.stringtemplateFormat': context_format, 'settings.stringtemplateSeparator': ' / ', 'showOnCard': True}}])[0] == 200
         context_page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
-        prefix = b'View Board:View Card:Todo:'
+        current_title = card_title()
+        assert current_title == 'Renamed Card'
+        prefix = ('View Board:%s:Todo:' % current_title).encode()
         assert prefix in context_page and b'a%20%2B%20%C3%A9:%{unknown}' in context_page
         assert b'%25%7Bcard.title%7D:%{unknown}' in context_page
         assert method('/boards/update', allow_mini)[0] == 200
         mini_template = request('GET', route, cookie=owner)[2]
-        assert re.search(rb'minicard-custom-field">[^<]*View Board:View Card:Todo:[^<]*a%20%2B%20%C3%A9', mini_template)
+        assert re.search(rb'minicard-custom-field">[^<]*' + re.escape(prefix) + rb'[^<]*a%20%2B%20%C3%A9', mini_template)
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': False}}])[0] == 200
         literal_regex = '$' + json.dumps(dict(regex='a{1}', replace='%{value}"'), separators=(',', ':'))
         alternate_format = '{%card.title}={%value|urlencode}{%unknown}' + literal_regex
         assert method('/customFields/update', [{'_id': template_id}, {'$set': {
             'settings.stringtemplateFormat': alternate_format}}])[0] == 200
         alternate_page = html.unescape(request('GET', '%s/%s' % (route, card_id), cookie=owner)[2].decode())
-        assert 'View Card=a%20%2B%20%C3%A9{%unknown}' + literal_regex in alternate_page
-        assert 'View Card=%25%7Bcard.title%7D{%unknown}' + literal_regex in alternate_page
+        assert current_title + '=a%20%2B%20%C3%A9{%unknown}' + literal_regex in alternate_page
+        assert current_title + '=%25%7Bcard.title%7D{%unknown}' + literal_regex in alternate_page
         assert request('POST', template_delete, {}, cookie=owner)[0] == 200
         assert request('POST', '/b/%s/custom-fields' % board_id,
                        {'name': 'Option check', 'type': 'dropdown', 'card': card_id}, cookie=owner)[0] == 200
