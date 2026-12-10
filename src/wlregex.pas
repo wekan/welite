@@ -818,6 +818,38 @@ var
     Text:string;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth:Boolean;
 
+    function CopyCaptureHistory(const Original,Latest:TCapture; Width:SizeInt):TCapture;
+    var Previous,PreviousLatest,CopyIndex:SizeInt;
+
+      procedure Shift(var Entry:TCapture);
+      begin
+        Inc(Entry.FirstAtom,Width);
+        Inc(Entry.AfterLastAtom,Width);
+        if Entry.RepeatedAt>=0 then Inc(Entry.RepeatedAt,Width);
+      end;
+
+    begin
+      PreviousLatest:=Length(EarlierCaptures);
+      SetLength(EarlierCaptures,PreviousLatest+1);
+      EarlierCaptures[PreviousLatest]:=Latest;
+      Result:=Original;
+      Shift(Result);
+      Previous:=Original.Earlier;
+      // Copy the original inner iterations, then link to the previous outer copy.
+      Result.Earlier:=Length(EarlierCaptures);
+      while Previous>=0 do
+      begin
+        CopyIndex:=Length(EarlierCaptures);
+        SetLength(EarlierCaptures,CopyIndex+1);
+        EarlierCaptures[CopyIndex]:=EarlierCaptures[Previous];
+        Shift(EarlierCaptures[CopyIndex]);
+        Previous:=EarlierCaptures[Previous].Earlier;
+        EarlierCaptures[CopyIndex].Earlier:=CopyIndex+1;
+      end;
+      if Length(EarlierCaptures)=Result.Earlier then Result.Earlier:=PreviousLatest
+      else EarlierCaptures[High(EarlierCaptures)].Earlier:=PreviousLatest;
+    end;
+
     function ReadCount(out Number:SizeInt):Boolean;
     begin
       Result:=False;
@@ -1160,8 +1192,6 @@ var
                 Captures[CaptureIndex].Skipped:=True;
               Continue;
             end;
-            for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
-              if not Captures[CaptureIndex].Skipped and (Captures[CaptureIndex].Earlier>=0) then Exit;
             ExtraAtoms:=(Atom.Minimum-1)*GroupWidth;
             if Length(Atoms)+ExtraAtoms>200 then Exit;
             SetLength(Atoms,Length(Atoms)+ExtraAtoms);
@@ -1173,13 +1203,8 @@ var
               if Capture.Skipped then Continue;
               CopyOffset:=0;
               repeat
-                SetLength(EarlierCaptures,Length(EarlierCaptures)+1);
-                EarlierCaptures[High(EarlierCaptures)]:=Capture;
-                Capture.Earlier:=High(EarlierCaptures);
-                Inc(Capture.FirstAtom,GroupWidth);
-                Inc(Capture.AfterLastAtom,GroupWidth);
-                if Capture.RepeatedAt>=0 then Inc(Capture.RepeatedAt,GroupWidth);
                 Inc(CopyOffset,GroupWidth);
+                Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
               until CopyOffset=ExtraAtoms;
               Captures[CaptureIndex]:=Capture;
             end;
