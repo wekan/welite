@@ -457,8 +457,22 @@ var
       else if (Ch='$') and ((PatternAt=Length(Pattern)) or (Pattern[PatternAt+1]='|')) then
       begin EndAnchor:=True; Inc(PatternAt); Continue; end
       else if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
-      Literal:=Literal+Ch;
       Inc(PatternAt);
+      if (PatternAt<=Length(Pattern)) and (Pattern[PatternAt]='{') then
+      begin
+        if Ord(Ch)>127 then Exit;
+        LimitStart:=PatternAt+1;
+        Separator:=PosEx('}',Pattern,LimitStart);
+        if Separator<=LimitStart then Exit;
+        for Digit:=LimitStart to Separator-1 do
+          if not (Pattern[Digit] in ['0'..'9']) then Exit;
+        if not TryStrToInt(Copy(Pattern,LimitStart,Separator-LimitStart),MinCount) or
+          (MinCount>1000) or (Length(Literal)+MinCount>10000) then Exit;
+        Literal:=Literal+StringOfChar(Ch,MinCount);
+        PatternAt:=Separator+1;
+        if (PatternAt<=Length(Pattern)) and (Pattern[PatternAt]='?') then Inc(PatternAt);
+      end
+      else Literal:=Literal+Ch;
     end;
     if Length(Alternatives)>0 then SaveAlternative;
     Subject:=Value;

@@ -181,6 +181,12 @@ begin
   ExpectReplacement('a','()()','g','<$2:$1:$3>','<::$3>a<::$3>');
   ExpectReplacement('a😀b','a()😀()b','','<$1:$2:$&>','<::a😀b>');
   ExpectReplacement('a'+#10+#10+'b','^()$','gm','X','a'+#10+'X'+#10+'b');
+  ExpectReplacement('preaaa! preaa!','prea{3}!','g','X','X preaa!');
+  ExpectReplacement('Aaa BBBBb','(a{3}|b{4})','gi','<$1>','<Aaa> <BBBB>b');
+  ExpectReplacement('a.b .','a\.{1}b','g','X','X .');
+  ExpectReplacement('cat','ca{0}t','','X','cat');
+  ExpectReplacement('ct','ca{0}t','','X','X');
+  ExpectReplacement('aaa','a{3}?','','X','X');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));
