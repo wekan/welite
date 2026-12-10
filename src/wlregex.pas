@@ -157,6 +157,7 @@ var
       'v','V': Result:=(((Scalar>=10) and (Scalar<=13)) or
         (Scalar=$85) or (Scalar=$2028) or (Scalar=$2029))=(Kind='v');
       's','S': Result:=(MatchesSpecialProperty('h',Scalar) or MatchesSpecialProperty('v',Scalar))=(Kind='s');
+      'a','A': Result:=(Scalar>=0) and ((Scalar<128)=(Kind='a'));
       'u','U': Result:=(Scalar>=0) and (((Scalar>=$A0) or (Scalar=Ord('$')) or
         (Scalar=Ord('@')) or (Scalar=96))=(Kind='u'));
       else Result:=False;
@@ -166,7 +167,7 @@ var
   function MatchesSpecialPropertyClass(const Kinds:TClassBytes; Scalar:Integer):Boolean;
   var Kind:Char;
   begin
-    for Kind in ['h','H','v','V','s','S','u','U'] do
+    for Kind in ['h','H','v','V','s','S','u','U','a','A'] do
       if (Kind in Kinds) and MatchesSpecialProperty(Kind,Scalar) then Exit(True);
     Result:=False;
   end;
@@ -209,6 +210,11 @@ var
     if (Name='XPS') or (Name='XSP') then
     begin
       if Negated then PropertyKind:='S' else PropertyKind:='s';
+      Exit(True);
+    end;
+    if Name='ASCII' then
+    begin
+      if Negated then PropertyKind:='A' else PropertyKind:='a';
       Exit(True);
     end;
     if Name='XUC' then

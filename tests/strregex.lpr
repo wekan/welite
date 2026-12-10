@@ -464,5 +464,9 @@ begin
   ExpectReplacement('a$@~😀','\p{Xuc}+','g','X','aX~X');
   ExpectReplacement('a$@~😀','[\P{Xuc}]+','g','X','X$@X😀');
   ExpectReplacement(#96+#127+' ','[\p{Xuc}]+','g','X','X'+#127+'X');
+  ExpectReplacement(#0+#9+'A'+#127+'é😀','\p{ASCII}+','g','X','Xé😀');
+  ExpectReplacement('aé😀z','[\P{ASCII}]+','g','X','aXz');
+  ExpectReplacement('A猫!','[\p{ASCII}\p{L}]+','','X','X');
+  ExpectReplacement('aKſ','\p{ASCII}+','gi','X','XKſ');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
