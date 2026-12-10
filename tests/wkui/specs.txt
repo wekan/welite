@@ -720,6 +720,7 @@ string-template-context.e2e.js: String Template regex advances by character afte
 string-template-context.e2e.js: String Template regex substitutes captures from grouped literal alternatives
 string-template-context.e2e.js: String Template regex substitutes nested captures of the same text
 string-template-context.e2e.js: String Template regex substitutes nested captures of different lengths
+string-template-context.e2e.js: String Template regex substitutes consecutive fixed-text captures
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures
 string-template-context.e2e.js: String Template regex anchors grouped alternatives to complete lines
