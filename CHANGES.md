@@ -240,6 +240,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   capture substitution and rejects surrogate escapes.
   Mixed sequences also accept `\Q…\E` quoted literals alongside repeats
   and captures, including Unicode and quotes that extend to the pattern end.
+  Shared Chromium coverage verifies quoted captures in both card views.
   Groups containing one unquantified atom accept greedy and lazy
   quantifiers. Capture replacement uses the last matched iteration.
   The portable suite covers zero iterations, nesting and Unicode, and
