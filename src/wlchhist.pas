@@ -99,6 +99,38 @@ begin
   Result:=Int64(Stamp.Date-Epoch.Date)*86400000+Stamp.Time;
 end;
 
+// The History hash treats createdAt and deletedAt as dates at any depth.
+procedure EncodeHistoryContentDates(Value:TJSONData; Hints:TJSONData);
+var I:Integer; Name:string; Child,ChildHints:TJSONData; Parsed:TDateTime;
+begin
+  if Value is TJSONObject then
+    for I:=0 to Value.Count-1 do
+    begin
+      Name:=TJSONObject(Value).Names[I];
+      Child:=Value.Items[I];
+      if ((Name='createdAt') or (Name='deletedAt')) and (Child is TJSONString) and
+         TryISO8601ToDate(Child.AsString,Parsed,True) then
+      begin
+        TJSONObject(Value).Items[I]:=TJSONInt64Number.Create(Milliseconds(Child.AsString));
+        TJSONObject(Hints).Add(Name,'date');
+      end
+      else if Child.JSONType in [jtArray,jtObject] then
+      begin
+        if Child is TJSONArray then ChildHints:=TJSONArray.Create else ChildHints:=TJSONObject.Create;
+        TJSONObject(Hints).Add(Name,ChildHints);
+        EncodeHistoryContentDates(Child,ChildHints);
+      end;
+    end
+  else if Value is TJSONArray then
+    for I:=0 to Value.Count-1 do
+    begin
+      Child:=Value.Items[I];
+      if Child is TJSONArray then ChildHints:=TJSONArray.Create else ChildHints:=TJSONObject.Create;
+      TJSONArray(Hints).Add(ChildHints);
+      EncodeHistoryContentDates(Child,ChildHints);
+    end;
+end;
+
 procedure RecordLifecycleChange(Db:TWLDb;const UserId,BoardId,ListId,LaneId,BatchId,DeletedAt,
   EntityType,EntityId,CardId,Name:string;Restored:Boolean;const OwnGroup:string='';const OwnChange:string='';
   OwnPrevious:TJSONData=nil;OwnNext:TJSONData=nil;const RestoredFromId:string='';const RestoredByUserId:string='';
@@ -113,7 +145,7 @@ const GateCollections:array[0..1] of string=('historyWriterGates','historyChainH
     ' AND json_extract(_ferretdb_sjson,''$.version'')=1';
   MigrationId='json_extract(_ferretdb_sjson,''$.migrationId'')';
   HeadHash='json_extract(_ferretdb_sjson,''$.hash'')';
-var Row,BeforeState,AfterState,DateState,Hints:TJSONObject;Rows,Place:TWLRows;
+var Row,BeforeState,AfterState,DateState,Hints,ContentHints:TJSONObject;Rows,Place:TWLRows;
   BoardSql,UserSql,Lookup,LookupSource,Previous,Stamp,Id,ChangeType,DateKey,Hash,Doc,Sql,
     TableName,TableSql,Gate,GateTable,Guard,BoardScope,RedoSql,InsertSql,HeadTable,HeadScope,HeadWrite,HeadValue,GateScope,AlreadyRecorded:string;
   Attempt:Integer;Shared,Coordinated:Boolean;
@@ -446,6 +478,14 @@ begin
         Hash:=HistoryRowHash(Row);
         Row.Add('integrityHash',Hash);
         Row.Delete('createdAt');Row.Add('createdAt',Milliseconds(Stamp));
+        if EntityType='scrum' then
+        begin
+          ContentHints:=TJSONObject.Create; Hints.Add('previousContent',ContentHints);
+          EncodeHistoryContentDates(Row.Find('previousContent'),ContentHints);
+          ContentHints:=TJSONObject.Create; Hints.Add('newContent',ContentHints);
+          EncodeHistoryContentDates(Row.Find('newContent'),ContentHints);
+        end;
+
         Doc:=QuotedStr(TypedDocument(Row.AsJSON,'',Hints.AsJSON));
       finally Hints.Free;Row.Free;end;
     end

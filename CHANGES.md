@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Scrum History stores nested creation and deletion timestamps as BSON
+  dates, matching the protected row hash. The shared-store WebKit test
+  verified that Weddy acknowledges a release redo completed by WeLite.
+
 - Shared macOS WebKit coverage verifies that retrying a completed Scrum
   release or dated event redo clears the pending operation without changing
   the restored record or adding another history row.

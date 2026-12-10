@@ -41,8 +41,9 @@ export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$TOOLS/ms-playwrigh
 WORK="$(mktemp -d "$TMPDIR/welite-wkui.XXXXXX")"
 FPID=
 WPID=
+WEDDY_PID=
 cleanup() {
-  for pid in "$WPID" "$FPID"; do
+  for pid in "$WPID" "$FPID" "$WEDDY_PID"; do
     [ -n "$pid" ] || continue
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
@@ -117,6 +118,31 @@ start_welite
 
 export WEKAN_BASE_URL="http://127.0.0.1:$PORT" WEKAN_MONGO_URL="mongodb://127.0.0.1:$DBPORT/wekan"
 export WELITE_TEST_RESULTS="$LOG_DIR/test-results"
+if [ -n "${WEDDY_RECEIPT_BINARY:-}" ]; then
+  WEDDY_PORT="$(free_port)"
+  cat > "$WORK/Caddyfile" <<CADDY
+{
+  admin off
+  persist_config off
+  wekan {
+    data $WORK/data/local
+  }
+}
+http://127.0.0.1:$WEDDY_PORT {
+  wekan
+}
+CADDY
+  "$WEDDY_RECEIPT_BINARY" run --config "$WORK/Caddyfile" --adapter caddyfile > "$LOG_DIR/weddy-receipt.log" 2>&1 &
+  WEDDY_PID=$!
+  export WEDDY_RECEIPT_URL="http://127.0.0.1:$WEDDY_PORT"
+  for _ in $(seq 1 100); do
+    curl -fsS -o /dev/null "$WEDDY_RECEIPT_URL/sign-in" 2>/dev/null && break
+    kill -0 "$WEDDY_PID" 2>/dev/null || { tail -n 20 "$LOG_DIR/weddy-receipt.log" >&2; exit 1; }
+    sleep 0.2
+  done
+  curl -fsS -o /dev/null "$WEDDY_RECEIPT_URL/sign-in" || exit 1
+fi
+
 if [ "${1:-}" = --rollover-restart ]; then
   kill "$WPID"
   wait "$WPID" || true
