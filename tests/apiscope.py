@@ -33,6 +33,7 @@ def run(request, db, token):
         ('GET','/swimlanes/foreignlane/cards'),
         ('DELETE','/swimlanes/foreignlane'),
         ('GET','/cards/foreigncard/dependencies'),
+        ('GET','/cards/foreigncard/history'),
         ('POST','/cards/foreigncard/dependencies'),
         ('PUT','/cards/foreigncard/dependencies/card'),
         ('DELETE','/cards/foreigncard/dependencies/card'),
@@ -66,6 +67,10 @@ def run(request, db, token):
             assert "SELECT CASE WHEN '+Guard+" in handler
             checked += 1
             continue  # Dependencies allow narrower write roles and guard their card scope directly.
+        if name.group(1) == 'ApiCardFieldHistory':
+            assert "CardFieldHistory(T.Db, UserId, aRequest.RouteParams['boardId'], aRequest.RouteParams['cardId']" in handler
+            checked += 1
+            continue  # The read helper checks board/card scope before reading history.
         if name.group(1) == 'ApiBulkCards':
             assert 'if not ApiAuthBoard(' in handler and "FROM lists WHERE '+Guard" in handler
             continue  # The static bulk route has no card ID and checks the list directly.
