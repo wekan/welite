@@ -1650,6 +1650,18 @@ var
       end
       else Break;
     until False;
+    SetLength(Offsets,Length(Value)+2);
+    SetLength(Scalars,Length(Value)+2);
+    LastPosition:=1;
+    ByteAt:=1;
+    while ByteAt<=Length(Value) do
+    begin
+      Offsets[LastPosition]:=ByteAt;
+      Scalars[LastPosition]:=ReadScalar(Value,ByteAt,Length(Value));
+      if Scalars[LastPosition]<0 then Exit;
+      Inc(LastPosition);
+    end;
+    Offsets[LastPosition]:=ByteAt;
     SpecialCount:=Ord(At>1);
     SearchAnchor:=Copy(Pattern,At,2)=#92+'G';
     if SearchAnchor then
@@ -1834,7 +1846,7 @@ var
             if RepeatMax=MaxInt then
             begin
               // Bound expansion by the number of consuming iterations
-              // possible on this subject. Its byte length bounds its scalars.
+              // possible on this subject, measured in Unicode scalars.
               MinWidth:=0;
               BodyIndex:=GroupStart;
               while BodyIndex<Length(Atoms) do
@@ -1849,7 +1861,7 @@ var
                 end;
               end;
               if MinWidth=0 then Exit;
-              RepeatMax:=Max(RepeatMin,Length(Value) div MinWidth);
+              RepeatMax:=Max(RepeatMin,(LastPosition-1) div MinWidth);
             end;
             if RepeatMax=0 then
             begin
@@ -1951,18 +1963,6 @@ var
     for AtomIndex:=0 to High(Atoms) do
       if Atoms[AtomIndex].Kind='G' then SearchAnchor:=True;
 
-    SetLength(Offsets,Length(Value)+2);
-    SetLength(Scalars,Length(Value)+2);
-    LastPosition:=1;
-    ByteAt:=1;
-    while ByteAt<=Length(Value) do
-    begin
-      Offsets[LastPosition]:=ByteAt;
-      Scalars[LastPosition]:=ReadScalar(Value,ByteAt,Length(Value));
-      if Scalars[LastPosition]<0 then Exit;
-      Inc(LastPosition);
-    end;
-    Offsets[LastPosition]:=ByteAt;
     SetLength(Ends,LastPosition+1);
     SetLength(FollowingEnds,LastPosition+1);
     SetLength(Nearest,LastPosition+1);
