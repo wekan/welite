@@ -1763,10 +1763,12 @@ var
             RepeatMin:=Atom.Minimum;
             RepeatMax:=Atom.Maximum;
             if (RepeatMin=1) and (RepeatMax=1) then Continue;
-            // The first greedy iteration can consume every possible width
-            // of a single unbounded atom. Keep its boundary as the capture.
-            if (RepeatMax=MaxInt) and (RepeatMin<=1) and not Atom.Lazy and
-               (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
+            // A single unbounded atom can match every total width from the
+            // required iteration count onward. A capture can use the whole
+            // width only when one consuming iteration is sufficient.
+            if (RepeatMax=MaxInt) and ((CaptureIndex<0) or (RepeatMin<=1)) and
+               not Atom.Lazy and (GroupWidth=1) and
+               (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (Atoms[GroupStart].Minimum=1) and (Atoms[GroupStart].Maximum=MaxInt) and
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
                (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') then

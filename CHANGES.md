@@ -8,7 +8,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Match greedy nested repeats such as `(a+)+` and `(a+)*` with a
   single unbounded atom. This supports long runs while preserving the
-  outer capture when a suffix forces backtracking.
+  outer capture when a suffix forces backtracking. Noncapturing groups
+  such as `(?:a+){200,}` also enforce their minimum without expanding
+  the group into copies.
 
 ## REST custom field deletion verification
 

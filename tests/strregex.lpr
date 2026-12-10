@@ -315,6 +315,8 @@ begin
   ExpectReplacement('a'+StringReplace(StringOfChar('x',80),'x','猫',[rfReplaceAll])+'1',
     '(猫+[0-9])+','','X','aX');
   ExpectReplacement(StringOfChar('a',300),'^(a+)+a$','','<$1>','<'+StringOfChar('a',299)+'>');
+  ExpectReplacement(StringOfChar('a',300),'^(?:a+){200,}(a)$','','<$1>','<a>');
+  ExpectReplacement(StringOfChar('a',200),'^(?:a+){200,}(a)$','','X',StringOfChar('a',200));
   ExpectReplacement('b','^(a+)*b$','','<$1>','<>');
   ExpectReplacement('a1aa2aaa3 a4','(a+\d)+','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
   ExpectReplacement('a1aa2aaa3','(a+\d){1,}?','','<$1:$&>','<a1:a1>aa2aaa3');
