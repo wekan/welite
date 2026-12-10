@@ -98,6 +98,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Live board verification
 
+- The Password length report shows its Admin Panel / Problems path in
+  the header. The existing browser case passed in macOS WebKit on both apps.
+
 - The shared date settings browser test verifies global, board, and
   member overrides in macOS WebKit on both apps. The card closes before
   opening the board sidebar and reopens for the final date heading check.
@@ -126,7 +129,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   signatures. Either stale signature triggers an immediate refresh, and
   matching signatures produce no immediate change event. The live update
   check verifies the write result and reports a closed stream or timeout
-  instead of waiting indefinitely.
+  instead of waiting indefinitely. The CLI SQLite HTTP view checks passed.
 
 ## Shared board transfer verification
 

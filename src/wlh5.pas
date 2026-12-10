@@ -16912,7 +16912,12 @@ begin
           '<div class="big-message quiet"><h1>' + E(Words.Text('error-notAuthorized', 'You are not authorized to view this page.')) + '</h1></div>'))
       else
         Send(200, Page(Request, Language, Words, S, Words.Text('password-length-report-title', 'Password length'), '',
-          PasswordLengthContent(T.Db, Words, Language.Tag, Request.QueryFields)));
+          PasswordLengthContent(T.Db, Words, Language.Tag, Request.QueryFields),
+          QuickAccessBar(Words, '<span class="header-page-title" role="heading" aria-level="1" title="' +
+            HtmlAttr(Words.Text('admin-panel', 'Admin Panel') + ' / ' + Words.Text('problems', 'Problems') + ' / ' +
+              Words.Text('password-length-report-title', 'Password length')) + '">' +
+            E(Words.Text('admin-panel', 'Admin Panel') + ' / ' + Words.Text('problems', 'Problems') + ' / ' +
+              Words.Text('password-length-report-title', 'Password length')) + '</span>', '')));
       Exit;
     end;
     if Path='/admin/settings/security' then
