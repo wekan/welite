@@ -311,6 +311,9 @@ begin
   ExpectReplacement('a1234 5678 a12b34','(((a+)?\d){2}){2}','gi','<$1:$2:$3>','<34:4:a> <78:8:> a12b34');
   ExpectReplacement('a1AAA234','(((a+)?\d){2}){2}','i','<$1:$2:$3>','<34:4:AAA>');
   ExpectReplacement('a1aa2aaa3 a4','(a+\d){1,3}','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
+  ExpectReplacement('ab aab aaab b','(a?){1,3}b','g','<$1:$&>','<:ab> <:aab> <a:aaab> <:b>');
+  ExpectReplacement('aaab','^(a*){0,3}b$','','<$1:$&>','<:aaab>');
+  ExpectReplacement('aaab','^(a*){1,3}ab$','','<$1:$&>','<:aaab>');
   ExpectReplacement('aaab','^(a?){1,3}?b$','','<$1:$&>','<a:aaab>');
   ExpectReplacement('b ab','(a?){0,3}?b','g','<$1:$&>','<:b> <a:ab>');
   ExpectReplacement('a1aa2aaa3','(a+\d){1,3}?','','<$1:$&>','<a1:a1>aa2aaa3');

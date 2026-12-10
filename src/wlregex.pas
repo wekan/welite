@@ -1808,10 +1808,9 @@ var
                 else if not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Minimum>0) then Break
                 else Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
               end;
-              // A single greedy atom tries every consuming width before
-              // empty. A lazy outer range has already tried the unchanged
-              // suffix before it considers another optional iteration.
-              if (BodyIndex=Length(Atoms)) and (not Atom.Lazy or GroupSearchAnchor or
+              // Copies of a single greedy atom try consuming widths
+              // before empty. Extra empty copies leave the same capture.
+              if (BodyIndex=Length(Atoms)) and (GroupSearchAnchor or
                  (GroupWidth<>1) or Atoms[GroupStart].Lazy or Atoms[GroupStart].Assertion or
                  (Atoms[GroupStart].Kind='R') or (Atoms[GroupStart].OptionalWidth<>0)) then Exit;
               // A consuming iteration cannot return to the search start.
