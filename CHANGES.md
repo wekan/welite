@@ -238,6 +238,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Mixed sequences can quantify hexadecimal escapes for ASCII and
   supplementary Unicode characters. The forced-portable suite verifies
   capture substitution and rejects surrogate escapes.
+  Mixed sequences also accept `\Q…\E` quoted literals alongside repeats
+  and captures, including Unicode and quotes that extend to the pattern end.
   Groups containing one unquantified atom accept greedy and lazy
   quantifiers. Capture replacement uses the last matched iteration.
   The portable suite covers zero iterations, nesting and Unicode, and

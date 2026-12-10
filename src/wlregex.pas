@@ -815,7 +815,7 @@ var
     Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
-      Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex:SizeInt;
+      Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
     Text:string;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth:Boolean;
 
@@ -905,42 +905,56 @@ var
       Atom.Kind:='L';
       HexScalar:=-1;
       Atom.ClassRanges:=nil;
-      StartAt:=At;
-      ByteValue:=Pattern[At];
-      Inc(At);
-      case ByteValue of
-        '[':
-          begin
-            while (At<=Length(Pattern)) and (Pattern[At]<>']') do
+      if QuoteEnd>0 then
+      begin
+        HexScalar:=ReadScalar(Pattern,At,QuoteEnd-1);
+        if HexScalar<0 then Exit;
+        if At=QuoteEnd then
+        begin
+          Inc(At,2);
+          QuoteEnd:=0;
+        end;
+        ByteValue:=#0;
+      end
+      else
+      begin
+        StartAt:=At;
+        ByteValue:=Pattern[At];
+        Inc(At);
+        case ByteValue of
+          '[':
             begin
-              if Pattern[At]=#92 then Inc(At);
+              while (At<=Length(Pattern)) and (Pattern[At]<>']') do
+              begin
+                if Pattern[At]=#92 then Inc(At);
+                Inc(At);
+              end;
+              if (At>Length(Pattern)) or
+                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.ClassRanges,Atom.Negated) then Exit;
               Inc(At);
+              Atom.Kind:='[';
             end;
-            if (At>Length(Pattern)) or
-               not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.ClassRanges,Atom.Negated) then Exit;
-            Inc(At);
-            Atom.Kind:='[';
-          end;
-        '.': Atom.Kind:='.';
-        #92:
-          begin
-            if At>Length(Pattern) then Exit;
-            ByteValue:=Pattern[At];
-            Inc(At);
-            case ByteValue of
-              'd','D','s','S','w','W','b','B','A','z': Atom.Kind:=ByteValue;
-              'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
-              't': ByteValue:=#9;
-              'n': ByteValue:=#10;
-              'v': ByteValue:=#11;
-              'f': ByteValue:=#12;
-              'r': ByteValue:=#13;
-              '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
-              else Exit;
+          '.': Atom.Kind:='.';
+          #92:
+            begin
+              if At>Length(Pattern) then Exit;
+              ByteValue:=Pattern[At];
+              Inc(At);
+              case ByteValue of
+                'd','D','s','S','w','W','b','B','A','z': Atom.Kind:=ByteValue;
+                'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                't': ByteValue:=#9;
+                'n': ByteValue:=#10;
+                'v': ByteValue:=#11;
+                'f': ByteValue:=#12;
+                'r': ByteValue:=#13;
+                '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
+                else Exit;
+              end;
             end;
-          end;
-        '^','$': Atom.Kind:=ByteValue;
-        '*','+','?','(',')',']','{','}','|': Exit;
+          '^','$': Atom.Kind:=ByteValue;
+          '*','+','?','(',')',']','{','}','|': Exit;
+        end;
       end;
       Atom.Literal:=Ord(ByteValue);
       if HexScalar>=0 then Atom.Literal:=HexScalar
@@ -963,6 +977,7 @@ var
       Atom.Assertion:=Atom.Kind in ['b','B','^','$','A','z'];
       Atom.GroupWidth:=1;
       Atom.OptionalWidth:=0;
+      if QuoteEnd>0 then Exit(True);
       Result:=ReadQuantifier;
     end;
 
@@ -1099,12 +1114,25 @@ var
     if CaselessMode and ((Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0)) then Exit;
     SpecialCount:=0;
     Depth:=0;
+    QuoteEnd:=0;
     while At<=Length(Pattern) do
     begin
-      AbsoluteEnd:=Copy(Pattern,At,MaxInt)=#92+'z';
-      EndAnchor:=AbsoluteEnd or ((At=Length(Pattern)) and (Pattern[At]='$'));
+      if (QuoteEnd=0) and (Copy(Pattern,At,2)=#92+'Q') then
+      begin
+        Inc(At,2);
+        QuoteEnd:=PosEx(#92+'E',Pattern,At);
+        if QuoteEnd=0 then QuoteEnd:=Length(Pattern)+1;
+        if At=QuoteEnd then
+        begin
+          Inc(At,2);
+          QuoteEnd:=0;
+        end;
+        Continue;
+      end;
+      AbsoluteEnd:=(QuoteEnd=0) and (Copy(Pattern,At,MaxInt)=#92+'z');
+      EndAnchor:=AbsoluteEnd or ((QuoteEnd=0) and (At=Length(Pattern)) and (Pattern[At]='$'));
       if EndAnchor then Break;
-      if Pattern[At]='(' then
+      if (QuoteEnd=0) and (Pattern[At]='(') then
       begin
         SetLength(OpenGroups,Depth+1);
         SetLength(GroupStarts,Depth+1);
@@ -1127,7 +1155,7 @@ var
         Inc(Depth);
         Continue;
       end;
-      if Pattern[At]=')' then
+      if (QuoteEnd=0) and (Pattern[At]=')') then
       begin
         if Depth=0 then Exit;
         Dec(Depth);
