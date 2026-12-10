@@ -673,6 +673,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Each click sends one recovery request.
   Administrators can also resume saved rollover chunks in a shared database.
   Each chunk commits with its card changes in the original close’s History batch.
+  Shared Chromium coverage verifies that recovery respects an active
+  rollover lease from another server and can continue after it expires.
   Sprints shows administrators how many cards were processed and displays
   the saved warning if recovery stops on a conflicting card.
   Closing a sprint with more than 2,000 cards in a shared database saves
