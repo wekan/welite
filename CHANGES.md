@@ -211,6 +211,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   without PCRE2, including global replacement across UTF-8 input.
   ASCII literals support exact counts such as `a{3}` in portable patterns,
   including within a capture group or an alternative.
+  Shared Chromium coverage verifies exact literal counts in both card views.
   Standalone classes and dots also accept exact, ranged and open-ended
   repetition counts such as `{2}`, `{2,4}` and `{2,}`.
   A trailing `?` makes standalone class repetition lazy, including
