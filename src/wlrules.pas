@@ -4198,7 +4198,7 @@ begin
   end;
 end;
 
-function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string):Boolean;
+function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string; const ReceiptSql:string=''):Boolean;
 const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date",'+
   '"completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},'+
@@ -4869,7 +4869,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         if Remove then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
         Statements:=Statements+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
       finally Flags.Free; end;
-      if not Db.Exec('BEGIN IMMEDIATE; '+Changed+Statements+'COMMIT;') then
+      if not Db.Exec('BEGIN IMMEDIATE; '+Changed+Statements+ReceiptSql+'COMMIT;') then
       begin Db.Exec('ROLLBACK;'); Exit; end;
       Error:='';
       Result:=True;
@@ -5142,7 +5142,7 @@ begin
         Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Parts.Objects[Index],'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
     finally Flags.Free; end;
   end;
-  Sql:=Sql+'COMMIT;';
+  Sql:=Sql+ReceiptSql+'COMMIT;';
   if not Db.Exec(Sql) then
   begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
   if Direction='restore' then
@@ -5189,8 +5189,49 @@ end;
 
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
   const RestoreBoard, RestoreCard, RestoreList, RestoreLane: string; MemberRestore: Boolean): Integer;
-var BoardId, Direction, Key, Error, Sort: string; Rows: TJSONArray; Row, Fields, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
-  i, Restored, Skipped, Done: Integer; Applied, StackApplied: Boolean; Readable: THistoryScope;
+var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: string; Rows: TJSONArray; Row, Fields, Before, After: TJSONObject; Ids: TStringList; ListState: TWLRows;
+  i, Restored, Skipped, Done, ReceiptCode: Integer; Applied, StackApplied: Boolean; Readable: THistoryScope;
+
+  function ReadReceipt: Integer;
+  var Receipt:TJSONObject;
+  begin
+    Result:=0;
+    if ReceiptId='' then Exit;
+    Receipt:=FindDoc(T.Db,'scrumHistoryRequests',ReceiptId);
+    if Receipt=nil then Exit;
+    try
+      if (Str(Receipt,'direction')<>Direction) or (Str(Receipt,'boardId')<>BoardId) then
+        Exit(MethodError(409,'scrum-history-request-conflict','History request direction changed',Answer));
+      Answer:=Str(Receipt,'answer');
+      Result:=Receipt.Get('status',500);
+    finally Receipt.Free; end;
+  end;
+
+  function MakeReceipt(Code:Integer; const Response:string):string;
+  var Receipt:TJSONObject;
+  begin
+    Result:='';
+    if ReceiptId='' then Exit;
+    Receipt:=TJSONObject.Create(['_id',ReceiptId,'requestId',RequestId,'boardId',BoardId,
+      'userId',UserId,'direction',Direction,'status',Code,'answer',Response]);
+    try Result:=InsertDocSql(T.Db,'scrumHistoryRequests',Receipt,'');
+    finally Receipt.Free; end;
+  end;
+
+  function SaveReceipt(Code:Integer):Integer;
+  begin
+    Result:=Code;
+    if (ReceiptId='') or T.Db.Exec(MakeReceipt(Code,Answer)) then Exit;
+    Result:=ReadReceipt;
+    if Result=0 then Result:=MethodError(503,'history-request-unavailable','Could not save History request',Answer);
+  end;
+
+  function ReplayAnswer(Row:TJSONObject; Applied:Boolean):string;
+  begin
+    Result:='{"result":{"'+Key+'":'+IfThen(Applied,'true','false')+',"entityType":"'+
+      StringToJSONString(Str(Row,'entityType'))+'","entityId":"'+StringToJSONString(Str(Row,'entityId'))+
+      '","group":"'+StringToJSONString(Str(Row,'group'))+'"}}';
+  end;
 begin
   Answer := '';
   if (Name <> 'changeHistory.undoLast') and (Name <> 'changeHistory.redoLast') and (Name <> 'changeHistory.restore') and
@@ -5354,17 +5395,54 @@ begin
   if (Pos(#0, BoardId) > 0) or not BoardCanWrite(T.Db, UserId, BoardId) then Exit(MethodError(403, 'not-authorized', 'not-authorized', Answer));
   if Name = 'changeHistory.undoLast' then begin Direction := 'undo'; Key := 'undone'; Sort := 'createdAt'; end
   else begin Direction := 'redo'; Key := 'redone'; Sort := 'undoneAt'; end;
+  ReceiptId:='';
+  if (Args.Count>=2) and (Args.Items[1].JSONType<>jtNull) then
+  begin
+    if Args.Items[1].JSONType<>jtString then
+      Exit(MethodError(409,'scrum-history-request-conflict','Invalid History request ID',Answer));
+    RequestId:=Args.Strings[1];
+    if (Length(RequestId)<16) or (Length(RequestId)>128) then
+      Exit(MethodError(409,'scrum-history-request-conflict','Invalid History request ID',Answer));
+    for i:=1 to Length(RequestId) do
+      if not (RequestId[i] in ['a'..'z','A'..'Z','0'..'9','_','-']) then
+        Exit(MethodError(409,'scrum-history-request-conflict','Invalid History request ID',Answer));
+    if not IsShared(T.Db) then
+      Exit(MethodError(409,'scrum-history-request-unsupported','Keyed History is unavailable',Answer));
+    ReceiptId:='welite:'+IntToStr(Length(UserId))+':'+UserId+RequestId;
+    ReceiptCode:=ReadReceipt;
+    if ReceiptCode<>0 then Exit(ReceiptCode);
+  end;
   Rows := FindDocs(T.Db, 'changeHistory', DocField('boardId') + '=' + Q(BoardId) + ' AND ' + DocField('userId') + '=' + Q(UserId) +
     ' AND json_type(_ferretdb_sjson,''$.undone'')=' + IfThen(Direction = 'redo', '''true''', '''false''') +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.isCheckpoint''),'''')<>''true''' +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.newContent.archiveCascadeChild''),'''')<>''true''' +
     ' AND COALESCE(json_type(_ferretdb_sjson,''$.superseded''),'''')<>''true''', DocField(Sort) + ' DESC LIMIT 1');
   try
-    if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
+    if Rows.Count = 0 then begin Answer := '{"result":{"' + Key + '":false}}'; Exit(SaveReceipt(200)); end;
     Row := Rows.Objects[0];
     StackApplied := False;
     if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
-      Applied:=ReplayScrumMetadata(T.Db,UserId,Direction,Row,Error)
+    begin
+      // The receipt and replay commit together. A duplicate receipt ID
+      // rolls back the replay if a concurrent retry already committed.
+      ReceiptSql:=MakeReceipt(200,ReplayAnswer(Row,True));
+      Applied:=ReplayScrumMetadata(T.Db,UserId,Direction,Row,Error,ReceiptSql);
+      if not Applied and (ReceiptId<>'') then
+      begin
+        ReceiptCode:=ReadReceipt;
+        if ReceiptCode<>0 then Exit(ReceiptCode);
+        if Error='' then
+        begin
+          Answer:=ReplayAnswer(Row,False);
+          Exit(SaveReceipt(200));
+        end;
+      end;
+    end
+    else if ReceiptId<>'' then
+    begin
+      MethodError(409,'scrum-history-request-unsupported','Selected History entry is not Scrum',Answer);
+      Exit(SaveReceipt(409));
+    end
     else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, Error)
     else if ((Str(Row,'entityType')='list') or (Str(Row,'entityType')='swimlane')) and ContainerArchiveHistory(Row) then
       Applied:=ApplyContainerArchiveHistory(T.Db,UserId,Row,Direction,Error)
@@ -5403,9 +5481,14 @@ begin
     if Error = 'history-conflict' then
     begin
       if Str(Row,'entityType')='scrum' then Error:='scrum-conflict';
-      Exit(MethodError(409, Error, 'It changed after this history entry', Answer));
+      MethodError(409, Error, 'It changed after this history entry', Answer);
+      Exit(SaveReceipt(409));
     end;
-    if Error <> '' then Exit(MethodError(403, Error, Error, Answer));
+    if Error <> '' then
+    begin
+      MethodError(403, Error, Error, Answer);
+      Exit(SaveReceipt(403));
+    end;
     if Applied and not StackApplied and (Str(Row,'entityType')<>'scrum') then
     begin
       Fields := TJSONObject.Create(['undone', Direction = 'undo']);
@@ -5418,8 +5501,7 @@ begin
       end;
     end;
     if Applied then AnnounceToAll;
-    Answer := '{"result":{"' + Key + '":' + IfThen(Applied, 'true', 'false') + ',"entityType":"' + StringToJSONString(Str(Row, 'entityType')) +
-      '","entityId":"' + StringToJSONString(Str(Row, 'entityId')) + '","group":"' + StringToJSONString(Str(Row, 'group')) + '"}}';
+    Answer := ReplayAnswer(Row,Applied);
     Result := 200;
   finally
     Rows.Free;

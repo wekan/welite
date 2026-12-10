@@ -2191,6 +2191,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Persist keyed Scrum undo and redo results in the shared SQLite store. A
+  retry after a lost reply returns the saved result, and a request that
+  found an empty stack or an ordinary edit cannot select later Scrum work.
+  The shared Chromium tests also verify the keyboard fallback for ordinary
+  History edits.
+
 - Undo and redo a Scrum sprint close and all of its card moves together.
   The shared Chromium checks also cover conflicting metadata, planning
   record creation, referenced releases and administrator-only restoration.
