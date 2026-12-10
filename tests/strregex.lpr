@@ -322,6 +322,10 @@ begin
   ExpectReplacement('a1aa2aaa3','(a+\d){1,}?','','<$1:$&>','<a1:a1>aa2aaa3');
   ExpectReplacement('!','((a+\d){2,})?!','','<$1:$2:$&>','<::!>');
   ExpectReplacement('a1aa2aaa3 a4','(a+\d){1,3}','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
+  ExpectReplacement(StringOfChar('a',501),'^(?:a{2,3}){200}a$','','X','X');
+  ExpectReplacement(StringOfChar('a',399),'^(?:a{2,3}){200}$','','X',StringOfChar('a',399));
+  ExpectReplacement(StringOfChar('a',601),'^(?:a{2,3}){200}$','','X',StringOfChar('a',601));
+  ExpectReplacement('aaa','^(?:a{2}){1,2}$','','X','aaa');
   ExpectReplacement(StringOfChar('a',300),'^(?:a?){200,300}a$','','X','X');
   ExpectReplacement(StringOfChar('a',301),'^(?:a?){200,300}$','','X',StringOfChar('a',301));
   ExpectReplacement('b','^(?:a?){200,300}b$','','X','X');
@@ -343,8 +347,7 @@ begin
   ExpectReplacement('a1234','^((((a+)?\d){0,2})-?){2}$','','<$1:$2:$3:$4>','<34:34:4:a>');
   ExpectReplacement('a12!34!','((((a+)?\d){1,2}?)!){1,2}?','','<$1:$2:$3:$4>','<a12!:a12:2:a>34!');
   ExpectReplacement(StringOfChar('a',199)+'b','(?:a+){199}b','','X','X');
-  if ParamStr(1)='portable' then
-    ExpectFallback(StringOfChar('a',200)+'b','(?:a+){200}b','','X');
+  ExpectReplacement(StringOfChar('a',200)+'b','(?:a+){200}b','','X','X');
   ExpectReplacement('a12 xa34','((\b)?){2,4}(a\d+)','g','<$1:$2:$3>','<::a12> x<::a34>');
   ExpectReplacement('a12 xa34','((\b)?){0,4}?(a\d+)','g','<$1:$2:$3>','<::a12> x<::a34>');
   ExpectReplacement('a12 xa34','((\b)){2,4}(a\d+)','g','<$1:$2:$3>','<::a12> xa34');

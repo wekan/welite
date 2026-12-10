@@ -1763,32 +1763,31 @@ var
             RepeatMin:=Atom.Minimum;
             RepeatMax:=Atom.Maximum;
             if (RepeatMin=1) and (RepeatMax=1) then Continue;
-            // A single unbounded atom can match every total width from the
-            // required iteration count onward. A capture can use the whole
-            // width only when one consuming iteration is sufficient.
-            if (RepeatMax=MaxInt) and ((CaptureIndex<0) or (RepeatMin<=1)) and
-               not Atom.Lazy and (GroupWidth=1) and
-               (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
+            // Combine greedy noncapturing repeats when the iteration
+            // count is fixed or the inner atom can consume one character.
+            if not Atom.Lazy and (GroupWidth=1) and
+               (Length(Captures)=GroupCaptures[Depth]) and
+               not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
+               (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') and
+               ((RepeatMin=RepeatMax) or (Atoms[GroupStart].Minimum<=1)) and
+               (Atoms[GroupStart].Minimum<=MaxInt div Max(1,RepeatMin)) and
+               ((RepeatMax<MaxInt) or (Atoms[GroupStart].Minimum>0)) then
+            begin
+              Atoms[GroupStart].Minimum:=Atoms[GroupStart].Minimum*RepeatMin;
+              if Atoms[GroupStart].Maximum>MaxInt div RepeatMax then
+                Atoms[GroupStart].Maximum:=MaxInt
+              else
+                Atoms[GroupStart].Maximum:=Atoms[GroupStart].Maximum*RepeatMax;
+              Continue;
+            end;
+            // A single greedy iteration can supply the entire capture.
+            if (RepeatMax=MaxInt) and (RepeatMin<=1) and not Atom.Lazy and
+               (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (Atoms[GroupStart].Minimum=1) and (Atoms[GroupStart].Maximum=MaxInt) and
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
                (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') then
             begin
               Atoms[GroupStart].Minimum:=RepeatMin;
-              Continue;
-            end;
-            // With no captures, a greedy nullable atom repeated a finite
-            // number of times can try every total width from the combined
-            // maximum down to zero, regardless of the minimum count.
-            if (RepeatMax<MaxInt) and not Atom.Lazy and (GroupWidth=1) and
-               (Length(Captures)=GroupCaptures[Depth]) and
-               (Atoms[GroupStart].Minimum=0) and not Atoms[GroupStart].Lazy and
-               not Atoms[GroupStart].Assertion and
-               (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') then
-            begin
-              if Atoms[GroupStart].Maximum>MaxInt div RepeatMax then
-                Atoms[GroupStart].Maximum:=MaxInt
-              else
-                Atoms[GroupStart].Maximum:=Atoms[GroupStart].Maximum*RepeatMax;
               Continue;
             end;
             // A body made of assertions and zero-count atoms cannot
