@@ -4024,7 +4024,7 @@ begin
   end;
 end;
 
-function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string;
+function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, FoldCardId: string;
   Writable, ShowTitle, ShowDue: Boolean): string;
 var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText: string; Folded, Finished: Boolean;
 begin
@@ -4041,7 +4041,7 @@ begin
     begin
       if ChecklistId <> '' then Result := Result + IfThen(Folded, '</div>', '</div></div>');
       ChecklistId := Row[0];
-      Folded := ProfileFold(Db, UserId, 'collapsedCardSections', CardId, 'checklist-' + ChecklistId);
+      Folded := ProfileFold(Db, UserId, 'collapsedCardSections', FoldCardId, 'checklist-' + ChecklistId);
       Result := Result + '<div class="minicard-checklist" data-checklist="' + HtmlAttr(ChecklistId) +
         '"><div class="checklist-header">' +
         IfThen(Writable, SelectionCheckbox(Words, 'checklist', ChecklistId, Row[1]), '');
@@ -4486,7 +4486,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R, Source: TWLRows; i, n, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray; Vote: TCardVote; Poker: TCardPoker;
+var R, Source: TWLRows; i, n, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, ChecklistBoard, ChecklistCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray; Vote: TCardVote; Poker: TCardPoker;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -4587,11 +4587,18 @@ begin
     end;
   end;
   Piece('assignees');
-  if Shows.ChecklistCount then
+  ChecklistBoard := BoardId;
+  ChecklistCard := CardId;
+  if LinkedId <> '' then
+    if not ViewCardSource(Db, BoardId, CardId, ChecklistBoard, ChecklistCard) or
+      not (BoardCanRead(Db, UserId, ChecklistBoard) or
+        (AssignedOnlyMember(Db, UserId, ChecklistBoard) and CardAssignedTo(Db, UserId, ChecklistBoard, ChecklistCard))) then
+      ChecklistCard := '';
+  if Shows.ChecklistCount and (ChecklistCard <> '') then
   begin
     R := Db.Query('SELECT COUNT(i.id),COALESCE(SUM(CASE WHEN i.isFinished=1 THEN 1 ELSE 0 END),0) ' +
       'FROM checklists l LEFT JOIN checklist_items i ON i.checklistId=l.id AND i.cardId=l.cardId ' +
-      'WHERE l.cardId=' + QuotedStr(CardId) + ' AND (l.boardId IS NULL OR l.boardId=' + QuotedStr(BoardId) + ') ' +
+      'WHERE l.cardId=' + QuotedStr(ChecklistCard) + ' AND (l.boardId IS NULL OR l.boardId=' + QuotedStr(ChecklistBoard) + ') ' +
       'HAVING COUNT(l.id)>0;');
     if Length(R) > 0 then
       Result := Result + '<div class="badge' + IfThen((R[0][0] <> '0') and (R[0][0] = R[0][1]), ' is-finished', '') +
@@ -4602,7 +4609,9 @@ begin
   Piece('checklistCount');
   if Shows.Subtasks then Result := Result + MinicardSubtaskProgress(Db, Words, UserId, BoardId, CardId, LinkedId);
   Piece('subtasks');
-  Result := Result + MinicardChecklists(Db, Words, UserId, BoardId, CardId, Writable, Shows.ChecklistTitle, Shows.ChecklistDue);
+  if ChecklistCard <> '' then
+    Result := Result + MinicardChecklists(Db, Words, UserId, ChecklistBoard, ChecklistCard, CardId,
+      Writable and (LinkedId = ''), Shows.ChecklistTitle, Shows.ChecklistDue);
   Piece('checklists');
   // Requested By, its location, its last activity and the description's
   // badge, as Card Settings shows them on the minicard (board.pug).

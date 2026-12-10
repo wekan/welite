@@ -2103,6 +2103,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Show checklist previews and counts on linked minicards when the viewer
+  can read the source card. Each link keeps its own checklist fold state
+  across page reloads.
 - Apply the shared card-date styling to minicard dates. The Chromium suite
   checks due-date badge width with English and Persian profile settings.
 - Render unchecked custom-field checkboxes on minicards. Chromium also
