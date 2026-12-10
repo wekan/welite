@@ -8,6 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - CSV and TSV apply the board export anonymizer. The linked SQLite HTTP
   suite verified that both delimiters return card text with user aliases.
+  Both formats are available in the anonymized board menu, and the macOS
+  WebKit regression downloads TSV directly from that menu.
 
 - With user anonymization enabled, the HTML5 board menu offers native
   JSON and ZIP downloads. The existing macOS WebKit board-menu test
