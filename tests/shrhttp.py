@@ -1025,7 +1025,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert all(key not in exported_user for key in ('services','emails','loginTokens'))
 
                 client.command({'insert':'settings','documents':[dict(_id='export-settings',disableAllExport=True)]})
-                assert request('GET',export_path,token=token)[0]==403
+                status,_,body=request('GET',export_path,token=token)
+                assert status==403 and 'users' not in json.loads(body),(status,body)
+                client.command({'update':'settings','updates':[dict(q={'_id':'export-settings'},
+                    u={'$set':{'anonymizeExportUsers':True}})]})
+                status,_,body=request('GET',export_path,token=token)
+                assert status==403 and 'users' not in json.loads(body),(status,body)
                 client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
                 print('PASS: REST whole-board export uses typed data and honors the shared export guard')
 
