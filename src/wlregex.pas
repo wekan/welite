@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt:SizeInt; Code,Digit,HexStart,HexEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd:Boolean; StartWord,EndWord:Char;
+  var Cursor,SearchAt,Found,PatternAt:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd:Boolean; StartWord,EndWord:Char;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -82,6 +82,19 @@ var
           EndAnchor:=True;
           AbsoluteEnd:=True;
           Break;
+        end;
+        if Ch='Q' then
+        begin
+          Inc(PatternAt);
+          QuoteEnd:=PosEx(#92+'E',Pattern,PatternAt);
+          if QuoteEnd=0 then
+          begin
+            Literal:=Literal+Copy(Pattern,PatternAt,MaxInt);
+            Break;
+          end;
+          Literal:=Literal+Copy(Pattern,PatternAt,QuoteEnd-PatternAt);
+          PatternAt:=QuoteEnd+2;
+          Continue;
         end;
         if Ch in ['b','B'] then
         begin

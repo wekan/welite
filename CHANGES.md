@@ -125,6 +125,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   patterns without PCRE2.
   Braced hexadecimal escapes such as `\x{1F600}` match Unicode scalar
   values, including supplementary characters.
+  Use `\Q…\E` to match a run of punctuation literally without escaping
+  each metacharacter individually.
   Shared Chromium coverage verifies their replacement in both card views.
   Plain patterns can anchor matches at the start or end of the value.
   With the multiline flag, plain patterns can also anchor at LF line
