@@ -225,6 +225,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Individual branches can also use ^, $, \A, and \z without PCRE2.
   Shared Chromium coverage verifies multiline branch anchors in both card views.
   Literal alternatives can also check ASCII word boundaries with \b and \B.
+  Shared Chromium coverage verifies word boundaries on captures in both card views.
   When branches match at the same position, the first branch wins.
   Empty branches match without consuming a character. Global replacement
   advances to the next UTF-8 character boundary after an empty match.
