@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card History verification
 
+- Six shared History access tests passed in macOS WebKit on both apps,
+  covering filtering before search and paging, restoration scope, and
+  access changes after revocation or a card move.
+
 - Eleven shared rules and checklist-text History cases passed in macOS
   WebKit on both apps. The cases verify permission and conflict checks,
   attributed compound operations, and replay without overwriting shared
