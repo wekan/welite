@@ -85,6 +85,10 @@ begin
   ExpectReplacement(#10+'a','^.*?$','gms','X','X'+#10+'X');
   ExpectReplacement('猫'+StringOfChar('1',9999),'^\d+','g','X','猫'+StringOfChar('1',9999));
   ExpectReplacement('猫12'+#10+'é34'+#10+'56','^\d+','gm','X','猫12'+#10+'é34'+#10+'X');
+  ExpectReplacement('12'+#10+'34','\A\d+','gm','X','X'+#10+'34');
+  ExpectReplacement('12'+#10+'34','\d+?\z','gm','X','12'+#10+'X');
+  ExpectReplacement('12'+#10+'34','\A\d+\z','gm','X','12'+#10+'34');
+  ExpectReplacement('１２34','\A.{4}\z','gm','X','X');
   ExpectReplacement('猫1a2','\D','g','X','X1X2');
   ExpectReplacement('猫1_a','\w','g','X','猫XXX');
   ExpectReplacement('猫1_a','\W','g','X','X1_a');

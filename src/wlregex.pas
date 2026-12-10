@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -154,13 +154,25 @@ var
     StartWord:=#0; EndWord:=#0;
     Literal:=''; PatternAt:=1;
     if StartAnchor then Inc(PatternAt);
+    LiteralStart:=PatternAt;
+    if not StartAnchor and (Copy(Pattern,1,2)=#92+'A') then Inc(PatternAt,2);
     CharacterClass:=#0;
+    ClassEndAnchor:=#0;
     AtomEnd:=Length(Pattern);
-    if (AtomEnd>PatternAt) and (Pattern[AtomEnd]='$') then
+    if (AtomEnd>PatternAt) and (Pattern[AtomEnd] in ['$','z']) then
     begin
       LimitStart:=AtomEnd-1;
       while (LimitStart>=PatternAt) and (Pattern[LimitStart]=#92) do Dec(LimitStart);
-      if not Odd(AtomEnd-1-LimitStart) then Dec(AtomEnd);
+      if (Pattern[AtomEnd]='$') and not Odd(AtomEnd-1-LimitStart) then
+      begin
+        ClassEndAnchor:='$';
+        Dec(AtomEnd);
+      end
+      else if (Pattern[AtomEnd]='z') and Odd(AtomEnd-1-LimitStart) then
+      begin
+        ClassEndAnchor:='z';
+        Dec(AtomEnd,2);
+      end;
     end;
     Lazy:=(AtomEnd-PatternAt>=2) and (Pattern[AtomEnd]='?') and (Pattern[AtomEnd-1] in ['+','*','?','}']);
     if Lazy then Dec(AtomEnd);
@@ -202,10 +214,14 @@ var
     AnyCharacter:=CharacterClass<>#0;
     if AnyCharacter then
     begin
-      EndAnchor:=Pattern[Length(Pattern)]='$';
+      AbsoluteStart:=PatternAt<>LiteralStart;
+      StartAnchor:=StartAnchor or AbsoluteStart;
+      EndAnchor:=ClassEndAnchor<>#0;
+      AbsoluteEnd:=ClassEndAnchor='z';
       if Lazy and not EndAnchor then MaxCount:=MinCount;
       PatternAt:=Length(Pattern)+1;
-    end;
+    end
+    else PatternAt:=LiteralStart;
     while PatternAt<=Length(Pattern) do
     begin
       Ch:=Pattern[PatternAt];
@@ -330,7 +346,7 @@ var
         Found:=SearchAt;
         MatchSize:=0; MatchedCount:=0;
         while not (Lazy and EndAnchor and (MatchedCount>=MinCount) and
-          ((Found+MatchSize>Length(Subject)) or (LineMode and (Subject[Found+MatchSize]=#10)))) and
+          ((Found+MatchSize>Length(Subject)) or (LineMode and not AbsoluteEnd and (Subject[Found+MatchSize]=#10)))) and
           (MatchedCount<MaxCount) and (Found+MatchSize<=Length(Subject)) and MatchesClass(Found+MatchSize) do
         begin
           AtomSize:=1;
@@ -339,7 +355,7 @@ var
           Inc(MatchSize,AtomSize);
           Inc(MatchedCount);
         end;
-        if EndAnchor and LineMode then
+        if EndAnchor and LineMode and not AbsoluteEnd then
           while (MatchedCount>MinCount) and (Found+MatchSize<=Length(Subject)) and
             (Subject[Found+MatchSize]<>#10) do
           begin
