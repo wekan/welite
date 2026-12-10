@@ -16,6 +16,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - todo.txt and Taskwarrior downloads apply the board anonymizer and appear
   in the export menu. The linked SQLite HTTP suite verified aliased card
   text in both responses.
+  The macOS WebKit test downloads both formats from the board menu with
+  anonymization enabled.
 
 - The iCalendar endpoint anonymizes card titles and descriptions using the
   board export aliases. The full linked SQLite HTTP suite verified an
