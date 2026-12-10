@@ -717,6 +717,7 @@ string-template-context.e2e.js: String Template regex mixes shorthand and escape
 string-template-context.e2e.js: String Template regex matches hexadecimal bracket range endpoints
 string-template-context.e2e.js: String Template regex prefers the first matching literal alternative
 string-template-context.e2e.js: String Template regex substitutes captures from grouped literal alternatives
+string-template-context.e2e.js: String Template regex distinguishes captures from the whole match with surrounding text
 string-template-context.e2e.js: String Template regex respects anchors on individual alternatives
 string-template-context.e2e.js: String Template regex matches supplementary Unicode bracket ranges
 string-template-context.e2e.js: String Template regex anchors repeated classes to complete lines
