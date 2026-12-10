@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Jira imports return `invalid-jira-scrum` for invalid issue types or
+  conflicting categories before board creation. The shared macOS WebKit
+  regression passed on both apps.
+
 - GitLab imports can omit Scrum planning with the Scrum settings checkbox.
   Milestone and iteration labels are retained. All three shared GitLab
   import cases passed in macOS WebKit.

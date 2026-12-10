@@ -671,6 +671,7 @@ import-export-format-audit.e2e.js: GitLab export maps selected board planning to
 gitlab-scrum-import.e2e.js: a GitLab iteration and milestone import as a sprint and a release, and export back
 gitlab-scrum-import.e2e.js: a closed GitLab iteration is reported on the import page and not invented
 gitlab-scrum-import.e2e.js: without the Scrum settings part, a GitLab import makes no sprints or releases
+jira-scrum-import.e2e.js: invalid Jira issue types and conflicting categories fail before board creation
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies
 leo-outline-import.e2e.js: a Leo outline imports lists, cards, bodies and checklists (en)
 leo-outline-import.e2e.js: text that is not a Leo outline is refused without creating a board

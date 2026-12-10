@@ -6720,6 +6720,8 @@ begin
     Result:=TJSONObject(List.Objects[Left]).Get('sort',0)-TJSONObject(List.Objects[Right]).Get('sort',0);
 end;
 
+type EJiraScrumImport=class(EConvertError);
+
 function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
@@ -6728,6 +6730,7 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
   EstimateSeen,OriginalTimeDefined,RemainingTimeDefined:Boolean;
   Ranked,Losses,SeenLinks:TStringList;
   RankId,SprintId,EpicFieldId:string;
+  StatusIds:TJSONObject;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -7003,6 +7006,29 @@ begin
   EpicFieldId:=PlanningFieldId('com.pyxis.greenhopper.jira:gh-epic-link','Epic Link');
   if Source is TJSONObject then Issues:=TJSONObject(Source).Find('issues');
   if not (Issues is TJSONArray) then raise EConvertError.Create('Invalid Jira issue export');
+  StatusIds:=TJSONObject.Create;
+  try
+    for I:=0 to Issues.Count-1 do
+    begin
+      JiraFields:=Obj(Issues.Items[I],'fields');
+      Part:=Obj(JiraFields,'issuetype');
+      if Part<>nil then
+      begin
+        Value:=Part.Find('name');
+        if (Value<>nil) and (Value.JSONType<>jtNull) and
+          (not (Value is TJSONString) or (Length(UTF8Decode(Value.AsString))>100) or
+           (Pos(#0,Value.AsString)>0)) then raise EJiraScrumImport.Create('Invalid Jira issue type');
+      end;
+      Part:=Obj(JiraFields,'status');
+      Name:=Str(Part,'name');
+      if Name='' then Name:='Imported';
+      Key:=Str(Obj(Part,'statusCategory'),'key');
+      if not ((Key='new') or (Key='indeterminate') or (Key='done')) then Continue;
+      if StatusIds.Find(Name)=nil then StatusIds.Add(Name,Key)
+      else if StatusIds.Get(Name,'')<>Key then
+        raise EJiraScrumImport.Create('Jira statuses with the same name have conflicting Scrum categories');
+    end;
+  finally StatusIds.Free; end;
   EstimateId:=''; EstimateUnit:='points'; EstimateSeen:=False;
   OriginalTimeDefined:=False; RemainingTimeDefined:=False;
   if Source is TJSONObject then
@@ -13437,6 +13463,7 @@ begin
         else Body:=ExactObject(aRequest.Content);
       except
         on E:EExternalArchiveMissingData do raise;
+        on E:EJiraScrumImport do raise;
         else raise EConvertError.Create('Invalid board export');
       end;
       Value:=Body.Find('board');
@@ -13715,6 +13742,15 @@ begin
         raise Exception.Create('Board import failed');
       Committed:=True;
     except
+      on E:EJiraScrumImport do
+      begin
+        if not Quiet then
+        begin
+          Reply:=TJSONObject.Create(['error','invalid-jira-scrum','reason',E.Message]);
+          try SendJson(aResponse,Reply.AsJSON,400); finally Reply.Free; end;
+        end;
+        Exit;
+      end;
       on E:EExternalArchiveMissingData do
       begin
         if MethodActor<>'' then
