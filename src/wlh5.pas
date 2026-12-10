@@ -6560,11 +6560,16 @@ begin
     if Id<>'' then
     begin
       Result:=Result+'<p>'+E(Goal)+'</p><p>'+LabelText('scrum-state-'+State,State)+'</p>';
-      if Value('rolloverError')<>'' then
-        Result:=Result+'<p class="warning js-scrum-rollover-error">'+E(Value('rolloverError'))+'</p>';
       if CanAdmin then
       begin
+        if Sprint.Get('rolloverPending',False) and (Sprint.Get('rolloverTotal',Int64(0))>0) then
+          Result:=Result+'<p class="js-scrum-rollover-progress">'+E(StringReplace(StringReplace(
+            Words.Text('scrum-rollover-progress','Moving the sprint''s cards on: __done__ of __total__'),
+            '__done__',IntToStr(Sprint.Get('rolloverDone',Int64(0))),[rfReplaceAll]),
+            '__total__',IntToStr(Sprint.Get('rolloverTotal',Int64(0))),[rfReplaceAll]))+'</p>';
         Result:=Result+'<div class="scrum-toolbar">';
+        if Value('rolloverError')<>'' then
+          Result:=Result+'<p class="warning js-scrum-rollover-error">'+E(Value('rolloverError'))+'</p>';
         if (State='closed') and (((Sprint.Find('rolloverPending') is TJSONArray) and
           (Sprint.Arrays['rolloverPending'].Count>0)) or Sprint.Get('rolloverPending',False)) then
           Result:=Result+'<button type="button" class="primary js-scrum-resume-close" data-revision="'+
