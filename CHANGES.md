@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Verify in Chromium that reopened lists accept and release cards
+  after repeated collapses and a page reload.
 - Verify in Chromium that dragging a card away from viewport edges keeps
   the board and swimlanes at their existing scroll positions.
 - Verify in Chromium that a drag at the viewport edge scrolls a long
