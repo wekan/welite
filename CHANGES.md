@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- On macOS, WebKit passes five shared Scrum History recovery cases on
+  both backends, covering English rollback, discard, and member access,
+  plus legacy checkpoint recovery and offline claim protection.
 - Shared Chromium coverage verifies that both backends refuse rollback of
   estimate settings during an active sprint and preserve the checkpoint.
 - Roll back board Scrum settings in stopped History checkpoints. Shared
