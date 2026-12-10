@@ -123,14 +123,15 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 con.execute("INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,dateLastActivity,createdAt,modifiedAt) "
                             "VALUES('legacy-card','lane-source','moving-lane','legacy-list','Legacy card',?,'now','now','now')",
                             (user_id,))
-                con.execute("CREATE TABLE IF NOT EXISTS _wl_scrum_containers "
-                            "(kind TEXT,id TEXT,boardId TEXT,document TEXT,PRIMARY KEY(kind,id,boardId))")
-                con.execute("INSERT INTO _wl_scrum_containers VALUES ('list','shared-list','lane-source',?)",
-                            (json.dumps({'_id':'shared-list','boardId':'lane-source','scrumRevision':8,
-                                         'scrum':{'category':'doing'}}),))
+            scrum_headers = {'Cookie':'meteor_login_token='+admin}
+            for revision, category in enumerate(('done', 'doing')):
+                status, _, body = request('POST', '/_methods/scrum.updateList',
+                    json.dumps(['lane-source', 'shared-list', {'category':category}, revision]).encode(),
+                    extra_headers=scrum_headers)
+                assert status == 200 and json.loads(body)['result']['scrumRevision'] == revision + 1, (status, body)
             status, _, body = request('POST', '/_methods/moveBoardObjects',
                 json.dumps(['lane-source', [{'kind':'swimlane','id':'moving-lane'}], {'boardId':'lane-target'}]).encode(),
-                extra_headers={'Cookie':'meteor_login_token='+admin})
+                extra_headers=scrum_headers)
             assert status == 200 and json.loads(body)['result']['moved'] == 1, (status, body)
             with sqlite3.connect(db) as con:
                 lane, list_id = con.execute("SELECT swimlaneId,listId FROM cards WHERE id='moving-card' AND boardId='lane-target'").fetchone()
@@ -138,7 +139,7 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 assert con.execute("SELECT boardId,swimlaneId FROM lists WHERE id=?", (list_id,)).fetchone() == ('lane-target','moving-lane')
                 assert con.execute("SELECT boardId FROM lists WHERE id='shared-list'").fetchone() == ('lane-source',)
                 metadata, = con.execute("SELECT document FROM _wl_scrum_containers WHERE kind='list' AND id=?", (list_id,)).fetchone()
-                assert json.loads(metadata) == {'_id':list_id,'boardId':'lane-target','scrumRevision':8,'scrum':{'category':'doing'}}
+                assert json.loads(metadata) == {'_id':list_id,'boardId':'lane-target','scrumRevision':2,'scrum':{'category':'doing'}}
                 assert con.execute(
                     "SELECT c.swimlaneId,l.swimlaneId,l.scrum_category FROM cards c JOIN lists l ON l.id=c.listId "
                     "WHERE c.id='legacy-card' AND c.boardId='lane-target' AND l.boardId='lane-target'"

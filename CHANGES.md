@@ -48,7 +48,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   list and swimlane move cases passed in macOS WebKit. The native HTTP
   suite passed in full on linked and CLI SQLite, including placement
   and metadata checks. The linked SQLite run also covers legacy categories
-  stored directly on the list.
+  stored directly on the list alongside metadata saved through the
+  normal Scrum method.
 
 - All 33 shared Scrum configuration and release assignment cases passed
   in one macOS WebKit run after the swimlane move fix. The selection covers
