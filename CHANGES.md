@@ -666,6 +666,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Entries include before and after snapshots in the shared format, and
   rejected saves leave no history entry.
 
+- Resume an interrupted sprint rollover from the Sprints view when the
+  closed sprint stores its pending card moves inline. Board administrators
+  can complete the remaining moves after reloading the board.
+
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
   that restoration leaves settings untouched during rollover and can
