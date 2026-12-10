@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Shared macOS WebKit coverage verifies that retrying a completed Scrum
+  release or dated event redo clears the pending operation without changing
+  the restored record or adding another history row.
+
 - Scrum planning receipt hashes preserve BSON dates inside planning records.
   The shared review-event case matched JavaScript BSON encoding with
   millisecond precision on both apps in macOS WebKit.
