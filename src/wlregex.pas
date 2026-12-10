@@ -804,12 +804,12 @@ var
     OpenGroups,GroupStarts,GroupCaptures,Boundaries,LastIterations:TPositions;
     Choices:array of array of Word;
     Repeats:TPositions;
-    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd:SizeInt;
     Text:string;
-    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode:Boolean;
+    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth:Boolean;
 
     function ReadCount(out Number:SizeInt):Boolean;
     begin
@@ -1070,9 +1070,39 @@ var
           GroupStart:=GroupStarts[Depth];
           GroupWidth:=Length(Atoms)-GroupStart;
           if GroupWidth=0 then Exit;
+          FixedWidth:=True;
           for MemberIndex:=GroupStart to High(Atoms) do
-            if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion then Exit;
+            if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion then
+              FixedWidth:=False;
           Atom:=Atoms[GroupStart];
+          if not FixedWidth then
+          begin
+            // A positive exact count is a sequence of identical group bodies.
+            // Keep the existing atom budget and point captures at the last copy.
+            Atom.Quantified:=False;
+            Atom.Assertion:=False;
+            Atom.Minimum:=1;
+            Atom.Maximum:=1;
+            if not ReadQuantifier then Exit;
+            if (Atom.Minimum<>Atom.Maximum) or
+               (Atom.Minimum=0) then Exit;
+            for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+              if (Captures[CaptureIndex].RepeatedAt>=0) and
+                 (Atoms[Captures[CaptureIndex].RepeatedAt].Minimum=0) then Exit;
+            ExtraAtoms:=(Atom.Minimum-1)*GroupWidth;
+            if Length(Atoms)+ExtraAtoms>200 then Exit;
+            SetLength(Atoms,Length(Atoms)+ExtraAtoms);
+            for MemberIndex:=GroupStart+GroupWidth to High(Atoms) do
+              Atoms[MemberIndex]:=Atoms[GroupStart+(MemberIndex-GroupStart) mod GroupWidth];
+            for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+            begin
+              Inc(Captures[CaptureIndex].FirstAtom,ExtraAtoms);
+              Inc(Captures[CaptureIndex].AfterLastAtom,ExtraAtoms);
+              if Captures[CaptureIndex].RepeatedAt>=0 then
+                Inc(Captures[CaptureIndex].RepeatedAt,ExtraAtoms);
+            end;
+            Continue;
+          end;
           if not ReadQuantifier then Exit;
           Atom.GroupWidth:=GroupWidth;
           Atoms[GroupStart]:=Atom;

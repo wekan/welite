@@ -262,5 +262,9 @@ begin
   ExpectReplacement('a-b','a\b-b','','X','X');
   ExpectReplacement('猫A!','(\b)([A-Z]+)(\b)','','<$1:$2:$3>','猫<:A:>!');
   ExpectReplacement('猫a 😀','(\B)','g','X','X猫a X😀X');
+  ExpectReplacement('猫aaa1b2 a1','([a-z]+[0-9]){2}','g','<$1:$&>','猫<b2:aaa1b2> a1');
+  ExpectReplacement('aaaa','((a+?){2})','','<$1:$2>','<aa:a>aa');
+  ExpectReplacement('11233','((\d)+x?){2}','','<$1:$2>','<3:3>');
+  ExpectReplacement('猫😀😀!😀!','(😀+!){2}','','<$1>','猫<😀!>');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

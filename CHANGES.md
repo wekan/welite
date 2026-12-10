@@ -248,6 +248,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   including beside quantified classes and inside captures. The Pascal suite
   verifies empty matches with Unicode input, and shared Chromium coverage
   verifies whole-word matching in both card views.
+  Positive exact quantifiers can repeat variable-width groups within the
+  200-atom expansion limit. Nested captures that participate in every
+  iteration preserve their values from the last iteration.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.
