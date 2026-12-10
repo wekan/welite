@@ -20,10 +20,16 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The shared macOS WebKit cases passed on WeLite and Weddy, covering time
   corrections, move reasons, retained activity, and report authors.
 
+## HTML5 Markdown rendering
+
+- The Pascal viewer displays raw HTML as text and renders Markdown syntax.
+  The 23-case renderer test passed, including raw HTML escaping and the
+  plain-link and source-view options.
+
 ## Browser defaults for HTML4 and HTML5
 
-- A signed-in view choice is stored in the `welite-ui` cookie. The linked
-  SQLite HTTP test verifies that the same login uses the browser default
+- A signed-in view choice is stored in the `welite-ui` cookie. The linked and
+  CLI SQLite HTTP tests verify that the same login uses the browser default
   when the preference cookie is absent.
 
 - The view-selection test verifies the exact cutoffs for HTML5: Chromium 90,

@@ -272,15 +272,9 @@ Design questions for the maintainer (work goes on with the stated default):
   an account under a required second factor be sent to sign-in instead, as
   now, or be shown a prompt for its code right after the link?
 
-- **HTML inside Markdown in the HTML5 view.** WeKan's viewer renders Markdown
-  and lets the safe part of any HTML a user wrote through DOMPurify (bold,
-  tables, a link); Weddy does the same with bluemonday. WeLite's viewer
-  (`src/wlmd.pas`) is written in Pascal without an HTML sanitizer, so it
-  escapes every character first and only Markdown's own syntax becomes
-  markup. Default: HTML a user wrote is shown as its text, never as markup -
-  nothing can be run, at the cost of `<b>` showing as `<b>`. Should WeLite
-  get a tag allow-list for HTML too? Admin Panel's renderLinksAsPlainText and
-  alwaysShowCodeAsText are read (the viewer draws no link, or the source).
+- **HTML inside Markdown in the HTML5 view.** Decide whether to support a
+  safe tag allow-list, as WeKan and Weddy do. The current escaped-HTML
+  behavior and viewer settings are recorded in [CHANGES.md](CHANGES.md).
 
 - **Sessions in the HTML5 view.** WeLite's HTML4 view carries the session in the
   URL, without cookies (G4). Weddy's view and WeKan's tests use the
