@@ -1150,7 +1150,8 @@ var
     Choices:array of array of Word;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
-    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax,MinWidth:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
+    MinWidth:Int64;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
@@ -1875,26 +1876,24 @@ var
                 Continue;
               end;
             end;
-            if RepeatMax=MaxInt then
+            // Bound expansion by the number of consuming iterations
+            // possible on this subject, measured in Unicode scalars.
+            MinWidth:=0;
+            BodyIndex:=GroupStart;
+            while BodyIndex<Length(Atoms) do
             begin
-              // Bound expansion by the number of consuming iterations
-              // possible on this subject, measured in Unicode scalars.
-              MinWidth:=0;
-              BodyIndex:=GroupStart;
-              while BodyIndex<Length(Atoms) do
+              if Atoms[BodyIndex].OptionalWidth>0 then
+                Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth)
+              else
               begin
-                if Atoms[BodyIndex].OptionalWidth>0 then
-                  Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth)
-                else
-                begin
-                  if not Atoms[BodyIndex].Assertion then
-                    Inc(MinWidth,Atoms[BodyIndex].Minimum*Atoms[BodyIndex].GroupWidth);
-                  Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
-                end;
+                if not Atoms[BodyIndex].Assertion then
+                  Inc(MinWidth,Int64(Atoms[BodyIndex].Minimum)*Atoms[BodyIndex].GroupWidth);
+                Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
               end;
-              if MinWidth=0 then Exit;
-              RepeatMax:=Max(RepeatMin,(LastPosition-1) div MinWidth);
             end;
+            if MinWidth>0 then
+              RepeatMax:=Min(RepeatMax,Max(RepeatMin,(LastPosition-1) div MinWidth))
+            else if RepeatMax=MaxInt then Exit;
             if RepeatMax=0 then
             begin
               SetLength(Atoms,GroupStart);

@@ -318,6 +318,9 @@ begin
   ExpectReplacement(StringOfChar('a',300),'^(?:a+){200,}(a)$','','<$1>','<a>');
   ExpectReplacement(StringOfChar('a',200),'^(?:a+){200,}(a)$','','X',StringOfChar('a',200));
   ExpectReplacement('b','^(a+)*b$','','<$1>','<>');
+  ExpectReplacement('a1aa2aaa3 a4','(a+\d){1,1000}','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
+  ExpectReplacement('a1aa2aaa3','(a+\d){1,1000}?','','<$1:$&>','<a1:a1>aa2aaa3');
+  ExpectReplacement('b','((a+\d){0,1000})b','','<$1:$2>','<:>');
   ExpectReplacement('a1aa2aaa3 a4','(a+\d)+','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
   ExpectReplacement('a1aa2aaa3','(a+\d){1,}?','','<$1:$&>','<a1:a1>aa2aaa3');
   ExpectReplacement('!','((a+\d){2,})?!','','<$1:$2:$&>','<::!>');
