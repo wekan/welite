@@ -124,6 +124,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   boundaries without PCRE2.
   Anchor-only patterns can insert text at the beginning or end of the
   value or matching lines without consuming any of the original text.
+  The checked Pascal regression covers both the normal build and a build
+  with no loadable PCRE2, including invalid patterns and the output limit.
   Shared Chromium coverage verifies complete-line replacement in the
   minicard and open card details.
 - Render card, board, list, and swimlane titles in string-template custom

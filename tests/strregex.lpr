@@ -1,0 +1,34 @@
+program strregex;
+{$mode objfpc}{$H+}{$CODEPAGE UTF8}
+uses SysUtils, wlregex;
+
+procedure ExpectReplacement(const Input, Pattern, Flags, Replacement, Expected: string);
+var Output: string;
+begin
+  if not TemplateRegexReplace(Input, Pattern, Flags, Replacement, Output) then
+    raise Exception.Create('Pattern was rejected: '+Pattern);
+  if Output<>Expected then raise Exception.Create('Unexpected replacement for '+Pattern+': '+Output);
+end;
+
+procedure ExpectFallback(const Input, Pattern, Flags, Replacement: string);
+var Output: string;
+begin
+  if TemplateRegexReplace(Input, Pattern, Flags, Replacement, Output) then
+    raise Exception.Create('Expected literal fallback for '+Pattern);
+end;
+
+begin
+  ExpectReplacement('cat CAT','cat','gi','[$&/$$/$1]','[cat/$/$1] [CAT/$/$1]');
+  ExpectReplacement('foo.bar fooXbar','foo\.bar','g','X','X fooXbar');
+  ExpectReplacement('scat'+#10+'cat'+#10+'CAT','^cat$','gim','[$&]','scat'+#10+'[cat]'+#10+'[CAT]');
+  ExpectReplacement('a'+#10+#10+'b','^$','gm','X','a'+#10+'X'+#10+'b');
+  ExpectReplacement('a'+#10,'^','gm','X','Xa'+#10+'X');
+  ExpectReplacement('a'+#10,'$','gm','X','aX'+#10+'X');
+  ExpectReplacement('cat'+#10,'cat$','','X','cat'+#10);
+  ExpectReplacement('','^$','g','X','X');
+  ExpectFallback('cat','cat','z','X');
+  ExpectFallback('cat','[','','X');
+  ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));
+  if ParamStr(1)='portable' then ExpectFallback('ab','a.','','X');
+  Writeln('PASS: bounded String Template replacement and anchor behavior');
+end.
