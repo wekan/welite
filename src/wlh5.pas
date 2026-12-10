@@ -2213,7 +2213,10 @@ begin
     '<option value="checkbox">' + E(Words.Text('custom-field-checkbox', 'Checkbox')) + '</option>' +
     '<option value="currency">' + E(Words.Text('custom-field-currency', 'Currency')) + '</option>' +
     '<option value="dropdown">' + E(Words.Text('custom-field-dropdown', 'Dropdown List')) + '</option>' +
-    '</select></label><button class="primary wide" type="submit">' + E(Words.Text('create', 'Create')) + '</button></form></template>' + Edits;
+    '<option value="stringtemplate">' + E(Words.Text('custom-field-stringtemplate', 'String Template')) + '</option>' +
+    '</select></label><div class="js-field-settings-stringtemplate" hidden><p class="quiet">' +
+    E(Words.Text('custom-field-stringtemplate-context-hint','Use %{card.title}, %{board.title}, %{list.title}, or %{swimlane.title}.')) +
+    '</p></div><button class="primary wide" type="submit">' + E(Words.Text('create', 'Create')) + '</button></form></template>' + Edits;
 end;
 
 // The kind of preview WeKan's attachmentViewer gives a file: a raster image

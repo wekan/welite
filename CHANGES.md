@@ -103,6 +103,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   minicards for active sessions when their badges are enabled.
 - Show Story and Task icons in the minicard's Scrum section, following
   the Minicard pane's section order and visibility.
+- Offer String Template when creating a custom field from a card. Show
+  the translated placeholder help only for that field type.
 - Render imported string templates that use the alternate `{%value}`
   placeholder syntax. Keep regex expressions intact when displaying
   them as literal text.
