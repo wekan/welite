@@ -64,9 +64,9 @@ var
   begin
     if Pattern[Position-1]='x' then Exit(ReadHexEscape(Pattern,Position,Last,Number));
     Result:=False;
-    if Pattern[Position-1]='0' then
+    if Pattern[Position-1] in ['0'..'7'] then
     begin
-      Number:=0;
+      Number:=Ord(Pattern[Position-1])-Ord('0');
       for Digit:=1 to 2 do
       begin
         if (Position>Last) or not (Pattern[Position] in ['0'..'7']) then Break;
@@ -163,7 +163,7 @@ var
           'S': Members:=Members+(AllBytes-SpaceBytes);
           'w': Members:=Members+WordBytes;
           'W': Members:=Members+(AllBytes-WordBytes);
-          'x','o','0':
+          'x','o','0'..'7':
             begin
               Exit(ReadNumericEscape(Pattern,Index,AtomEnd-1,Number));
             end;
