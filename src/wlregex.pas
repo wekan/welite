@@ -1789,8 +1789,6 @@ var
               if RepeatMin>0 then Continue;
               RepeatMax:=0;
             end;
-            if GroupSearchAnchor then Exit;
-            if RepeatMax=MaxInt then Exit;
             if RepeatMin<>RepeatMax then
             begin
               // A range may stop after any consuming iteration. Leave
@@ -1804,7 +1802,10 @@ var
                 else Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
               end;
               if BodyIndex=Length(Atoms) then Exit;
+              // A consuming iteration cannot return to the search start.
+              if GroupSearchAnchor and (RepeatMin=1) then Continue;
             end;
+            if GroupSearchAnchor or (RepeatMax=MaxInt) then Exit;
             if RepeatMax=0 then
             begin
               SetLength(Atoms,GroupStart);

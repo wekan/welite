@@ -10,6 +10,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   matcher skips its captures and searches the rest of the subject normally.
 - A group repeated exactly once keeps its search-start assertion and any
   captures, including when the group consumes text.
+- Bounded and unbounded search-start groups that must consume text can
+  repeat when their minimum is one. The assertion limits them to one match
+  per search position while retaining the iteration’s captures.
 
 ## Shared browser coverage baseline
 
