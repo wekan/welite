@@ -9,6 +9,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Verified that 29 sign-in, registration and enrollment keys match WeKan's
   canonical English catalog and that the Finnish and Arabic copies match for
   those keys. Remaining locale coverage stays in the TODO.
+- Verified that all 13 enrollment and registration captions referenced by the
+  HTTP workflow have non-English values in all 231 non-English catalog files.
+  This check covers catalog completeness.
 
 ## Portable String Templates
 
