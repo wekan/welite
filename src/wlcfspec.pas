@@ -13,7 +13,7 @@ function InitializeCardFields(Db:TWLDb;const BoardId,CardId:string):string;
 function BoardDefinitionAdminRequired(Db:TWLDb;const BoardId:string):Boolean;
 function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray):string;
 implementation
-uses jsonparser,wlmodels,wlselscp;
+uses jsonparser,wlmodels,wlselscp,wlregex;
 function RenderStringTemplate(Db:TWLDb;const BoardId,CardId,Format,Separator:string;Items:TJSONArray):string;
 const Tokens: array[0..4] of string = ('value','card.title','board.title','list.title','swimlane.title');
 var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Integer;
@@ -36,6 +36,22 @@ var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Intege
     for Ch in Value do
       if Ch in ['A'..'Z','a'..'z','0'..'9','-','_','.','!','~','*','''','(',')'] then Result:=Result+Ch
       else Result:=Result+'%'+IntToHex(Ord(Ch),2);
+  end;
+
+  function RegexValue(const Token,Value:string):string;
+  var Spec:TJSONObject; Pattern,Replacement,Flags:TJSONData; Output,Options:string;
+  begin
+    Result:=Token;
+    try Spec:=ExactObject(Copy(Token,2,MaxInt)); except Exit; end;
+    try
+      Pattern:=Spec.Find('regex');
+      Replacement:=Spec.Find('replace');
+      Flags:=Spec.Find('flags');
+      if not (Pattern is TJSONString) or not (Replacement is TJSONString) or
+        ((Flags<>nil) and not (Flags is TJSONString)) then Exit;
+      Options:=Spec.Get('flags','');
+      if TemplateRegexReplace(Value,Pattern.AsString,Options,Replacement.AsString,Output) then Result:=Output;
+    finally Spec.Free; end;
   end;
 
   function TokenEnd(OpenAt:Integer; Regex:Boolean):Integer;
@@ -86,8 +102,7 @@ begin
       Cursor:=EndAt+1;
       if RegexToken then
       begin
-        // Preserve the entire expression until a bounded regex engine is available.
-        Result:=Result+Token;
+        Result:=Result+RegexValue(Token,Text);
         StartAt:=Cursor;
         Continue;
       end;

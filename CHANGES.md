@@ -108,8 +108,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage verifies the help text and its literal
   placeholders in all 67 language cases in the spec.
 - Render imported string templates that use the alternate `{%value}`
-  placeholder syntax. Keep regex expressions intact when displaying
-  them as literal text.
+  placeholder syntax. Apply bounded regex replacements when PCRE2 is
+  available, and preserve the literal expression if the engine is absent,
+  the pattern is invalid or a resource limit is exceeded. Render Markdown
+  links in HTML5 minicards and details. Chromium verifies this on macOS.
 - Render card, board, list, and swimlane titles in string-template custom
   fields. Templates can URL-encode item values and titles, and render
   consistently in card details and minicards.

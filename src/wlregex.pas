@@ -1,0 +1,143 @@
+unit wlregex;
+{$mode objfpc}{$H+}
+interface
+function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
+implementation
+uses SysUtils,Dynlibs;
+
+type
+  TOffsets=array[0..199] of SizeUInt;
+  POffsets=^TOffsets;
+
+function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
+const
+  Caseless=$00000008; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
+  NoMatch=-1; OutputLimit=1024*1024;
+var
+  Lib:TLibHandle;
+  Compile:function(P:PChar; L:SizeUInt; Options:Cardinal; var Error:LongInt;
+    var Offset:SizeUInt; Context:Pointer):Pointer;cdecl;
+  CreateData:function(Code,Context:Pointer):Pointer;cdecl;
+  CreateContext:function(Context:Pointer):Pointer;cdecl;
+  SetLimit,SetDepth:function(Context:Pointer; Limit:Cardinal):LongInt;cdecl;
+  Match:function(Code:Pointer; Subject:PChar; L,Start:SizeUInt; Options:Cardinal;
+    Data,Context:Pointer):LongInt;cdecl;
+  Vector:function(Data:Pointer):POffsets;cdecl;
+  FreeCode,FreeData,FreeContext:procedure(P:Pointer);cdecl;
+  Code,Data,Context:Pointer;
+  Options:Cardinal; Error,Count,I,Group,Width,Two:LongInt;
+  ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
+  Flag,Next:Char; Global:Boolean;
+
+  procedure Append(const Text:string);
+  begin
+    if Length(Text)>OutputLimit-Length(Output) then raise ERangeError.Create('String Template output limit');
+    Output:=Output+Text;
+  end;
+
+begin
+  Result:=False; Output:='';
+  if (Length(Pattern)>800) or (Length(UTF8Decode(Pattern))>200) or
+    (Length(Value)>40000) or (Length(UTF8Decode(Value))>10000) or (Length(Replacement)>8192) then Exit;
+  Options:=Utf; Global:=False;
+  for Flag in Flags do
+    case Flag of
+      'g': Global:=True;
+      'i': Options:=Options or Caseless;
+      'm': Options:=Options or Multiline;
+      's': Options:=Options or DotAll;
+      'u': ;
+      else Exit;
+    end;
+  {$IFDEF DARWIN}
+  Lib:=LoadLibrary('libpcre2-8.0.dylib');
+  if Lib=NilHandle then Lib:=LoadLibrary('/opt/homebrew/opt/pcre2/lib/libpcre2-8.0.dylib');
+  if Lib=NilHandle then Lib:=LoadLibrary('/usr/local/opt/pcre2/lib/libpcre2-8.0.dylib');
+  {$ELSE}
+  {$IFDEF WINDOWS}
+  Lib:=LoadLibrary('pcre2-8.dll');
+  {$ELSE}
+  Lib:=LoadLibrary('libpcre2-8.so.0');
+  if Lib=NilHandle then Lib:=LoadLibrary('libpcre2-8.so');
+  {$ENDIF}
+  {$ENDIF}
+  if Lib=NilHandle then Exit;
+  try
+    Pointer(Compile):=GetProcedureAddress(Lib,'pcre2_compile_8');
+    Pointer(CreateData):=GetProcedureAddress(Lib,'pcre2_match_data_create_from_pattern_8');
+    Pointer(CreateContext):=GetProcedureAddress(Lib,'pcre2_match_context_create_8');
+    Pointer(SetLimit):=GetProcedureAddress(Lib,'pcre2_set_match_limit_8');
+    Pointer(SetDepth):=GetProcedureAddress(Lib,'pcre2_set_depth_limit_8');
+    Pointer(Match):=GetProcedureAddress(Lib,'pcre2_match_8');
+    Pointer(Vector):=GetProcedureAddress(Lib,'pcre2_get_ovector_pointer_8');
+    Pointer(FreeCode):=GetProcedureAddress(Lib,'pcre2_code_free_8');
+    Pointer(FreeData):=GetProcedureAddress(Lib,'pcre2_match_data_free_8');
+    Pointer(FreeContext):=GetProcedureAddress(Lib,'pcre2_match_context_free_8');
+    if not (Assigned(Compile) and Assigned(CreateData) and Assigned(CreateContext) and
+      Assigned(SetLimit) and Assigned(SetDepth) and Assigned(Match) and Assigned(Vector) and
+      Assigned(FreeCode) and Assigned(FreeData) and Assigned(FreeContext)) then Exit;
+    Code:=Compile(PChar(Pattern),Length(Pattern),Options,Error,ErrorAt,nil);
+    if Code=nil then Exit;
+    Data:=nil; Context:=nil;
+    try
+      Data:=CreateData(Code,nil);
+      Context:=CreateContext(nil);
+      if (Data=nil) or (Context=nil) or (SetLimit(Context,10000)<>0) or (SetDepth(Context,100)<>0) then Exit;
+      Last:=0; Start:=0;
+      try
+        while Start<=SizeUInt(Length(Value)) do
+        begin
+          Count:=Match(Code,PChar(Value),Length(Value),Start,0,Data,Context);
+          if Count=NoMatch then Break;
+          if Count<=0 then Exit;
+          Offsets:=Vector(Data);
+          A:=Offsets^[0]; B:=Offsets^[1];
+          Append(Copy(Value,Last+1,A-Last));
+          I:=1;
+          while I<=Length(Replacement) do
+          begin
+            if (Replacement[I]='$') and (I<Length(Replacement)) then
+            begin
+              Next:=Replacement[I+1];
+              if Next='$' then begin Append('$'); Inc(I,2); Continue; end;
+              if Next='&' then begin Append(Copy(Value,A+1,B-A)); Inc(I,2); Continue; end;
+              if Next in ['0'..'9'] then
+              begin
+                Group:=Ord(Next)-Ord('0'); Width:=1;
+                if (I+2<=Length(Replacement)) and (Replacement[I+2] in ['0'..'9']) then
+                begin
+                  Two:=Group*10+Ord(Replacement[I+2])-Ord('0');
+                  if (Two>0) and (Two<Count) then begin Group:=Two; Width:=2; end;
+                end;
+                if (Group>0) and (Group<Count) then
+                begin
+                  if Offsets^[Group*2]<>High(SizeUInt) then
+                    Append(Copy(Value,Offsets^[Group*2]+1,Offsets^[Group*2+1]-Offsets^[Group*2]));
+                  Inc(I,Width+1);
+                  Continue;
+                end;
+              end;
+            end;
+            Append(Replacement[I]);
+            Inc(I);
+          end;
+          Last:=B;
+          if not Global then Break;
+          Start:=B;
+          if A=B then
+          begin
+            Inc(Start);
+            while (Start<SizeUInt(Length(Value))) and ((Ord(Value[Start+1]) and $C0)=$80) do Inc(Start);
+          end;
+        end;
+        Append(Copy(Value,Last+1,MaxInt));
+        Result:=True;
+      except on ERangeError do Exit; end;
+    finally
+      if Data<>nil then FreeData(Data);
+      if Context<>nil then FreeContext(Context);
+      FreeCode(Code);
+    end;
+  finally UnloadLibrary(Lib); end;
+end;
+end.

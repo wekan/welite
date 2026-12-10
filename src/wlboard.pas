@@ -20,7 +20,7 @@ procedure BoardAttachmentRenameEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentDeleteEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardDropdownEndpoint(aRequest:TRequest;aResponse:TResponse);
 implementation
-uses DateUtils,Math,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes,wlchhist;
+uses DateUtils,Math,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes,wlchhist,wlmd,wlshared;
 // WeKan's card route /b/:boardId/:slug/:cardId (wlroutes), with the board's own slug.
 function CardUrl(Db:TWLDb;const BoardId,CardId:string;const S:TWLSession):string;
 begin
@@ -249,6 +249,9 @@ begin
               '<i class="fa minicard-custom-field-checkbox-icon '+Icon+'" role="img" aria-label="'+
               HtmlAttr(Display)+'" title="'+HtmlAttr(Display)+'"></i></p>';
           end
+          else if Html5Minicard and (Definition.Get('type','')='stringtemplate') then
+            Result:=Result+'<div class="minicard-custom-field">'+Caption+
+              MarkdownViewer(Display,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))+'</div>'
           else if MiniCard then
             Result:=Result+'<p class="minicard-custom-field">'+Caption+HtmlEncode(Display)+'</p>'
           else Result:=Result+'<p>'+Caption+HtmlEncode(Display)+'</p>';

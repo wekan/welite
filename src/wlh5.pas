@@ -2021,6 +2021,9 @@ begin
         '"></div></label><input type="hidden" name="value" value="false">' + Close + '</template></form>'
     else if Editable then
     begin
+      if (Kind='stringtemplate') and (Shown<>'') then
+        Result:=Result+MarkdownViewer(Shown,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))
+      else
       Result := Result + '<a class="js-edit-card-custom-field-value" href="#" title="' + HtmlAttr(Words.Text('edit', 'Edit')) +
         '" aria-label="' + HtmlAttr(Words.Text('edit', 'Edit')) + '">' +
         IfThen(Shown <> '', E(Shown), '<i class="fa fa-pencil-square-o" aria-hidden="true"></i>') + '</a>';
@@ -2062,7 +2065,9 @@ begin
         HtmlAttr(Action) + '" up-submit up-target=".board-wrapper"><template class="js-inlined-form-body">' + Body + '</template></form>';
     end
     else if Shown <> '' then
-      Result := Result + '<div class="viewer">' + E(Shown) + '</div>';
+      if Kind='stringtemplate' then
+        Result:=Result+MarkdownViewer(Shown,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))
+      else Result := Result + '<div class="viewer">' + E(Shown) + '</div>';
     Arr.Free;
     Result := Result + '</div>';
   end;
