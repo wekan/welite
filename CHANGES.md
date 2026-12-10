@@ -687,6 +687,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   rollover lease from another server and can continue after it expires.
   The shared Scrum rollover and snapshot-limits suites pass in WebKit on
   macOS, including a 10,001-card close, an 800-card undo and History job status.
+  Ten shared Scrum History cases also pass in WebKit, including conflict
+  handling and retrying an undo after a lost reply.
   Set `WEKAN_PLAYWRIGHT_ALL=1` to select additional browser projects in the
   WeLite test runner.
   A process restart test verifies that startup resumes a pending rollover
