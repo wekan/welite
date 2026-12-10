@@ -786,4 +786,6 @@ import-people-modes.e2e.js: Placeholder users keep the original person, inactive
 import-people-modes.e2e.js: Choose existing users: the file's people are listed to map; one left unmapped becomes a placeholder
 import-people-modes.e2e.js: GitLab assignees can be imported as the current user
 import-people-modes.e2e.js: GitLab import maps an existing account and keeps an unmapped placeholder
-import-people-modes.e2e.js: GitHub import maps an existing account and keeps an unmapped placeholder
+import-people-modes.e2e.js: github import maps an existing account and keeps an unmapped placeholder
+import-people-modes.e2e.js: gitea import maps an existing account and keeps an unmapped placeholder
+import-people-modes.e2e.js: forgejo import maps an existing account and keeps an unmapped placeholder
