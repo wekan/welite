@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## WIP limit groups
 
+- The shared macOS WebKit case verifies creating, editing, and removing
+  WIP groups, alongside validation and administrator access checks.
+
 - All five shared cases passed in macOS WebKit, covering mouse and keyboard
   selection, saved edits, validation, and the Southern Sotho, Haitian Creole,
   and Malagasy dialogs.
