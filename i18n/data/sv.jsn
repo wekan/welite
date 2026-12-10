@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Observerad omfattning",
   "scrum-total": "__count__ kort; __estimate__ uppskattat; __unknown__ okända",
   "scrum-daily-observations-export-help": "Första registrerade observationen under varje UTC-dygn; saknade dagar utelämnas. Observationerna registrerar inte varje ändring eller summor vid dagens slut. Okända uppskattningar är inte noll.",
-  "scrum-partial-report": "Delrapport: endast kort som för närvarande är tilldelade dig ingår."
+  "scrum-partial-report": "Delrapport: endast kort som för närvarande är tilldelade dig ingår.",
+  "board-view-product-backlog": "Produktbacklogg",
+  "scrum-backlog-help": "Ordna arbetet efter plats i backloggen. Tilldela kort till en planerad eller aktiv sprint.",
+  "scrum-estimate": "Uppskattning",
+  "scrum-show-more": "Visa __count__ till"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Lavurs previsas observadas",
   "scrum-total": "__count__ cartas; __estimate__ stimà; __unknown__ nunenconuschent",
   "scrum-daily-observations-export-help": "Emprima observaziun registrada da mintga di UTC; dis mancants vegnan omess. Las observaziuns na registreschan betg mintga midada u ils totals a la fin dal di. Stimaziuns nunenconuschentas n’èn betg zero.",
-  "scrum-partial-report": "Rapport parzial: mo las cartas actualmain attribuidas a tai èn inclusas."
+  "scrum-partial-report": "Rapport parzial: mo las cartas actualmain attribuidas a tai èn inclusas.",
+  "board-view-product-backlog": "Glista da lavurs dal product",
+  "scrum-backlog-help": "Ordinar las lavurs tenor lur rang en la glista da lavurs. Attribuir cartas ad in cicli da lavur planisà u activ.",
+  "scrum-estimate": "Stimaziun",
+  "scrum-show-more": "Mussar anc __count__"
 }

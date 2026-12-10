@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "觀測到的範圍",
   "scrum-total": "__count__ 張卡片；估算 __estimate__；未知 __unknown__",
   "scrum-daily-observations-export-help": "每個 UTC 日期首次記錄的觀測值；沒有資料的日期會省略。觀測值不會記錄每次變更或每日結束時的總計。未知估算不等於零。",
-  "scrum-partial-report": "部分報告：僅包含目前指派給您的卡片。"
+  "scrum-partial-report": "部分報告：僅包含目前指派給您的卡片。",
+  "board-view-product-backlog": "產品待辦清單",
+  "scrum-backlog-help": "依待辦清單順位排列工作。將卡片指派至已規劃或進行中的衝刺。",
+  "scrum-estimate": "估算",
+  "scrum-show-more": "再顯示 __count__ 項"
 }

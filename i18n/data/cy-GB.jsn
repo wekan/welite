@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Cwmpas a arsylwyd",
   "scrum-total": "__count__ cerdyn; __estimate__ wedi'u hamcangyfrif; __unknown__ anhysbys",
   "scrum-daily-observations-export-help": "Yr arsylwad cyntaf a gofnodwyd ym mhob diwrnod UTC; hepgorir diwrnodau sydd ar goll. Nid yw arsylwadau'n cofnodi pob newid na chyfansymiau diwedd dydd. Nid sero yw amcangyfrifon anhysbys.",
-  "scrum-partial-report": "Adroddiad rhannol: dim ond cardiau sydd wedi'u neilltuo i chi ar hyn o bryd a gynhwysir."
+  "scrum-partial-report": "Adroddiad rhannol: dim ond cardiau sydd wedi'u neilltuo i chi ar hyn o bryd a gynhwysir.",
+  "board-view-product-backlog": "Ôl-groniad y cynnyrch",
+  "scrum-backlog-help": "Trefnwch waith yn ôl ei safle yn yr ôl-groniad. Neilltuwch gardiau i sbrint wedi'i gynllunio neu weithredol.",
+  "scrum-estimate": "Amcangyfrif",
+  "scrum-show-more": "Dangos __count__ yn rhagor"
 }

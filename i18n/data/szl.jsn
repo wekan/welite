@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ôbserwowany zakres",
   "scrum-total": "__count__ kart; __estimate__ ôszacowane; __unknown__ niyznane",
   "scrum-daily-observations-export-help": "Piyrszŏ zapisanŏ ôbserwacyjŏ kożdego dnia UTC; brakujōnce dni sōm pōmijane. Ôbserwacyje niy zapisujōm kożdyj zmiany ani sum na kōniec dnia. Niyznane ôszacowania niy sōm zerym.",
-  "scrum-partial-report": "Czyńściowy raport: zawiyrŏ ino karty teroz przipisane tobie."
+  "scrum-partial-report": "Czyńściowy raport: zawiyrŏ ino karty teroz przipisane tobie.",
+  "board-view-product-backlog": "Lista roboty dlŏ produktu",
+  "scrum-backlog-help": "Ułoż robota podug pozycyje na liście roboty. Przipisz karty do zaplanowanego abo aktywnego sprintu.",
+  "scrum-estimate": "Ôszacowanie",
+  "scrum-show-more": "Pokoż jeszcze __count__"
 }

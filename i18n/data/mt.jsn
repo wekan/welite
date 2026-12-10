@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ambitu osservat",
   "scrum-total": "__count__ karti; __estimate__ stmati; __unknown__ mhux magħrufa",
   "scrum-daily-observations-export-help": "L-ewwel osservazzjoni rreġistrata ta’ kull jum UTC; il-jiem neqsin jitħallew barra. L-osservazzjonijiet ma jirreġistrawx kull bidla jew it-totali ta’ tmiem il-jum. L-istimi mhux magħrufa mhumiex żero.",
-  "scrum-partial-report": "Rapport parzjali: jinkludi biss il-karti li bħalissa huma assenjati lilek."
+  "scrum-partial-report": "Rapport parzjali: jinkludi biss il-karti li bħalissa huma assenjati lilek.",
+  "board-view-product-backlog": "Xogħol pendenti tal-prodott",
+  "scrum-backlog-help": "Ordna x-xogħol skont il-pożizzjoni tiegħu fil-lista tax-xogħol pendenti. Assenja l-karti lil ċiklu ta’ xogħol ippjanat jew attiv.",
+  "scrum-estimate": "Stima",
+  "scrum-show-more": "Uri __count__ oħra"
 }

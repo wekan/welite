@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Tshikalo tsho vhonwaho",
   "scrum-total": "Khadi dza __count__; __estimate__ dzo khakhathelwa; __unknown__ a dzi ḓivhiwi",
   "scrum-daily-observations-export-help": "Zwo vhonwaho zwa u thoma zwo rekhodiwaho zwa ḓuvha ḽiṅwe na ḽiṅwe ḽa UTC; maḓuvha a si ho a sa sumbedzwi. Zwo vhonwaho a zwi rekhodi tshanduko iṅwe na iṅwe kana tshanganyelo tsha magumo a ḓuvha. Khakhathelo dzi sa ḓivhiwi a si ziro.",
-  "scrum-partial-report": "Muvhigo wa tshipiḓa: ho katelwa khadi dzo avhelwaho inwi zwino fhedzi."
+  "scrum-partial-report": "Muvhigo wa tshipiḓa: ho katelwa khadi dzo avhelwaho inwi zwino fhedzi.",
+  "board-view-product-backlog": "Mishumo yo salaho ya Bveledzwa",
+  "scrum-backlog-help": "Dzudzanyani mushumo nga vhuimo ha mishumo yo salaho. Avhelani khadi kha sprint yo dzudzanywaho kana i shumaho.",
+  "scrum-estimate": "Nyanganyelo",
+  "scrum-show-more": "Sumbedza zwiṅwe zwa __count__"
 }

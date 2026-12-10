@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ayyukan da aka tsara da aka lura da su",
   "scrum-total": "Katuna __count__; kiyasi __estimate__; ba a sani ba __unknown__",
   "scrum-daily-observations-export-help": "Abin lura na farko da aka rubuta a kowace ranar UTC; ana tsallake kwanakin da babu bayanai. Bayanan lura ba sa rubuta kowane canji ko jimillar ƙarshen rana. Kiyasin da ba a sani ba ba sifili ba ne.",
-  "scrum-partial-report": "Rahoton wani ɓangare: katunan da aka sanya maka a yanzu kawai aka haɗa."
+  "scrum-partial-report": "Rahoton wani ɓangare: katunan da aka sanya maka a yanzu kawai aka haɗa.",
+  "board-view-product-backlog": "Jerin ayyukan samfur da ake jira",
+  "scrum-backlog-help": "Jera ayyuka bisa matsayinsu a jerin ayyukan da ake jira. Sanya katuna a zangon aikin da aka tsara ko wanda ake yi yanzu.",
+  "scrum-estimate": "Kiyasi",
+  "scrum-show-more": "Nuna ƙarin __count__"
 }

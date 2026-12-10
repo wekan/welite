@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Abast observau",
   "scrum-total": "__count__ tarchetas; __estimate__ estimau; __unknown__ desconoixidas",
   "scrum-daily-observations-export-help": "Primera observación rechistrada de cada día UTC; os días ausents s'omiten. As observacions no rechistran cada cambio ni os totals de fin de día. As estimacions desconoixidas no son zero.",
-  "scrum-partial-report": "Informe parcial: nomás s'incluyen as tarchetas que tiens asignadas agora."
+  "scrum-partial-report": "Informe parcial: nomás s'incluyen as tarchetas que tiens asignadas agora.",
+  "board-view-product-backlog": "Reserva de treballo d'o producto",
+  "scrum-backlog-help": "Ordena o treballo por a suya posición en a reserva. Asigna tarchetas a una iteración planificada u activa.",
+  "scrum-estimate": "Estimación",
+  "scrum-show-more": "Amostrar __count__ más"
 }

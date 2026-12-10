@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Observed scope",
   "scrum-total": "__count__ cards; __estimate__ estimated; __unknown__ unknown",
   "scrum-daily-observations-export-help": "First recorded observation of each UTC day; missing days are omitted. Observations do not record every change or end-of-day totals. Unknown estimates are not zero.",
-  "scrum-partial-report": "Partial report: only cards currently assigned to you are included."
+  "scrum-partial-report": "Partial report: only cards currently assigned to you are included.",
+  "board-view-product-backlog": "Product Backlog",
+  "scrum-backlog-help": "Order work by backlog rank. Assign cards to a planned or active sprint.",
+  "scrum-estimate": "Estimate",
+  "scrum-show-more": "Show __count__ more"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "የታየ የሥራ ወሰን",
   "scrum-total": "__count__ ካርዶች፤ __estimate__ የተገመተ፤ __unknown__ ያልታወቀ",
   "scrum-daily-observations-export-help": "የእያንዳንዱ UTC ቀን የመጀመሪያ የተመዘገበ ምልከታ፤ የጎደሉ ቀናት አይካተቱም። ምልከታዎች ሁሉንም ለውጥ ወይም የቀን መጨረሻ ድምሮችን አይመዘግቡም። ያልታወቁ ግምቶች ዜሮ አይደሉም።",
-  "scrum-partial-report": "ከፊል ሪፖርት፦ በአሁኑ ጊዜ ለእርስዎ የተመደቡ ካርዶች ብቻ ተካትተዋል።"
+  "scrum-partial-report": "ከፊል ሪፖርት፦ በአሁኑ ጊዜ ለእርስዎ የተመደቡ ካርዶች ብቻ ተካትተዋል።",
+  "board-view-product-backlog": "የምርት ቀሪ ሥራዎች",
+  "scrum-backlog-help": "ሥራዎችን በቀሪ ሥራ ቅደም ተከተል ያደራጁ። ካርዶችን ለታቀደ ወይም በሂደት ላይ ላለ ስፕሪንት ይመድቡ።",
+  "scrum-estimate": "ግምት",
+  "scrum-show-more": "ተጨማሪ __count__ አሳይ"
 }

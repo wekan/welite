@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "ዝተዓዘበ ወሰን",
   "scrum-total": "__count__ ወረቀት ካርዳት፤ __estimate__ ዝተገመተ፤ __unknown__ ዘይፍለጥ",
   "scrum-daily-observations-export-help": "ቀዳማይ ዝተመዝገበ ዕዙብ ናይ ነፍሲ ወከፍ ምዕል UTC፤ ዝጎደሉ አምዕል ኣይኣትዉን። ዕዙባት ኩሉ ለውጢ ወይ ድምር መወዳእታ ምዕል ኣይምዝግቡን። ዘይፍለጡ ግምታት ዜሮ ኢኮኑን።",
-  "scrum-partial-report": "ከፊላዊ ጸብጻብ፦ ሕጂ ናባኻ ዝተመደባ ወረቀት ካርዳት ጥራይ ይኣትዋ።"
+  "scrum-partial-report": "ከፊላዊ ጸብጻብ፦ ሕጂ ናባኻ ዝተመደባ ወረቀት ካርዳት ጥራይ ይኣትዋ።",
+  "board-view-product-backlog": "Backlog ፍርያት",
+  "scrum-backlog-help": "ዕዮ ብ ደረጃ backlog ስርዐ። ወረቀት ካርዳት ናብ ዝተመደበ ወይ ንጡፍ ስፕሪንት መድብ።",
+  "scrum-estimate": "ቅያስ",
+  "scrum-show-more": "__count__ ወስክ አርኤ"
 }

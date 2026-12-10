@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Vaadeldud töömaht",
   "scrum-total": "__count__ kaarti; hinnatud __estimate__; teadmata __unknown__",
   "scrum-daily-observations-export-help": "Iga UTC päeva esimene salvestatud vaatlus; puuduvad päevad jäetakse välja. Vaatlused ei salvesta iga muudatust ega päeva lõpu kogusummasid. Teadmata hinnangud ei ole nullid.",
-  "scrum-partial-report": "Osaline aruanne: kaasatud on ainult praegu sulle määratud kaardid."
+  "scrum-partial-report": "Osaline aruanne: kaasatud on ainult praegu sulle määratud kaardid.",
+  "board-view-product-backlog": "Toote tööde loend",
+  "scrum-backlog-help": "Järjesta tööd tööde loendi järjekorra järgi. Määra kaardid kavandatud või aktiivsesse sprinti.",
+  "scrum-estimate": "Hinnang",
+  "scrum-show-more": "Näita veel __count__"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ambito osservato",
   "scrum-total": "__count__ schede; stima: __estimate__; sconosciute: __unknown__",
   "scrum-daily-observations-export-help": "Prima osservazione registrata di ogni giorno UTC; i giorni mancanti sono omessi. Le osservazioni non registrano ogni modifica né i totali di fine giornata. Le stime sconosciute non sono zero.",
-  "scrum-partial-report": "Rapporto parziale: include solo le schede attualmente assegnate a te."
+  "scrum-partial-report": "Rapporto parziale: include solo le schede attualmente assegnate a te.",
+  "board-view-product-backlog": "Elenco delle attività del prodotto",
+  "scrum-backlog-help": "Ordina il lavoro per posizione nell'elenco delle attività. Assegna le schede a uno sprint pianificato o attivo.",
+  "scrum-estimate": "Stima",
+  "scrum-show-more": "Mostra altri __count__"
 }

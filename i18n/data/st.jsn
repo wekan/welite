@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Mosebetsi o rerilweng o bonweng",
   "scrum-total": "Dikarete tse __count__; tekanyo ya __estimate__; tse __unknown__ tse sa tsejweng",
   "scrum-daily-observations-export-help": "Temoho ya pele e rekotilweng ya letsatsi ka leng la UTC; matsatsi a se nang data ha a bontshwe. Ditemoho ha di rekote phetoho e nngwe le e nngwe kapa dikakaretso tsa qetellong ya letsatsi. Ditekanyo tse sa tsejweng ha se lefela.",
-  "scrum-partial-report": "Tlaleho e sa fellang: ho kenyelleditswe feela dikarete tseo o di abetsweng hona jwale."
+  "scrum-partial-report": "Tlaleho e sa fellang: ho kenyelleditswe feela dikarete tseo o di abetsweng hona jwale.",
+  "board-view-product-backlog": "Mosebetsi o emetseng wa sehlahiswa",
+  "scrum-backlog-help": "Hlophisa mosebetsi ka boemo ba wona lenaneng la mosebetsi o emetseng. Abela dikarete potoloho ya Scrum e rerilweng kapa e tswellang pele.",
+  "scrum-estimate": "Tekanyo",
+  "scrum-show-more": "Bontša tse ling tse __count__"
 }

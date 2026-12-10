@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "観測された範囲",
   "scrum-total": "カード __count__ 件、見積もり __estimate__、不明 __unknown__",
   "scrum-daily-observations-export-help": "UTC の各日で最初に記録された観測値です。データのない日は省略されます。観測値はすべての変更や一日の終わりの合計を記録しません。不明な見積もりはゼロではありません。",
-  "scrum-partial-report": "部分レポート: 現在自分に割り当てられているカードのみを含みます。"
+  "scrum-partial-report": "部分レポート: 現在自分に割り当てられているカードのみを含みます。",
+  "board-view-product-backlog": "プロダクトバックログ",
+  "scrum-backlog-help": "バックログの順位で作業を並べ替えます。カードを計画中または進行中のスプリントに割り当ててください。",
+  "scrum-estimate": "見積もり",
+  "scrum-show-more": "さらに __count__ 件表示"
 }

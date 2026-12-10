@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Cakupan nyang geuamati",
   "scrum-total": "__count__ kad; __estimate__ geupeukira; __unknown__ h'an geuthee",
   "scrum-daily-observations-export-help": "Pengamatan phon nyang geucatat bak tiep uroe UTC; uroe nyang hana h'an geupeuleumah. Pengamatan h'an geucatat bandum peuubahan atawa jumlah akhé uroe. Peukira nyang h'an geuthee kon sifar.",
-  "scrum-partial-report": "Laporan sibagian: kad nyang jinoe geubri u droeneueh mantong nyang rôh."
+  "scrum-partial-report": "Laporan sibagian: kad nyang jinoe geubri u droeneueh mantong nyang rôh.",
+  "board-view-product-backlog": "Backlog Produk",
+  "scrum-backlog-help": "Peuurot buet ngon peringkat backlog. Bri kad u sprint nyang geurencana atawa aktif.",
+  "scrum-estimate": "Peukira",
+  "scrum-show-more": "Peuleumah __count__ lom"
 }

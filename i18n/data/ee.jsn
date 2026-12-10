@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Dɔ ƒe keke si wokpɔ",
   "scrum-total": "kaɖi __count__; wobu __estimate__ ƒe akɔnta; __unknown__ womenya o",
   "scrum-daily-observations-export-help": "UTC ŋkeke ɖesiaɖe ƒe nukpɔkpɔ gbãtɔ si woŋlɔ; wometsɔa ŋkeke siwo meli o de eme o. Nukpɔkpɔwo meŋlɔa tɔtrɔ ɖesiaɖe alo ŋkeke ƒe nuwuwu ƒe katãxexlẽ o. Akɔntabubu siwo womenya o menye zero o.",
-  "scrum-partial-report": "Nyatakaka ƒe akpa aɖe: kaɖi siwo wode asi na wò fifia koe le eme."
+  "scrum-partial-report": "Nyatakaka ƒe akpa aɖe: kaɖi siwo wode asi na wò fifia koe le eme.",
+  "board-view-product-backlog": "Nunyinyi ƒe dɔ siwo le lalam",
+  "scrum-backlog-help": "Ðo dɔwo ɖe dɔ siwo le lalam ƒe ɖoƒe nu. Tsɔ kaɖiwo de sprint si woɖo alo si le dɔ wɔm me.",
+  "scrum-estimate": "Lolome",
+  "scrum-show-more": "Fia __count__ bubu"
 }

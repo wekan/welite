@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Alkanse opservá",
   "scrum-total": "__count__ karchi; __estimate__ estimá; __unknown__ deskonosí",
   "scrum-daily-observations-export-help": "Promé opservashon registrá di kada dia UTC; dianan ku falta ta omití. Opservashonnan no ta registrá tur kambio ni totalnan na fin di dia. Estimashonnan deskonosí no ta zero.",
-  "scrum-partial-report": "Rapòrt parsial: solamente karchinan asigná na bo aktualemente ta inkluí."
+  "scrum-partial-report": "Rapòrt parsial: solamente karchinan asigná na bo aktualemente ta inkluí.",
+  "board-view-product-backlog": "Lista di trabou pendiente di produkto",
+  "scrum-backlog-help": "Ordená trabou segun su posishon den e lista di trabou pendiente. Asigná karchinan na un sprint planifiká òf aktivo.",
+  "scrum-estimate": "Estimashon",
+  "scrum-show-more": "Mustra __count__ mas"
 }

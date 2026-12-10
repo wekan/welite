@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Pozorovaný rozsah",
   "scrum-total": "__count__ kariet; odhad: __estimate__; neznáme: __unknown__",
   "scrum-daily-observations-export-help": "Prvé zaznamenané pozorovanie každého dňa UTC; chýbajúce dni sú vynechané. Pozorovania nezaznamenávajú každú zmenu ani súčty na konci dňa. Neznáme odhady nie sú nulové.",
-  "scrum-partial-report": "Čiastočná správa: zahŕňa iba karty, ktoré sú vám práve priradené."
+  "scrum-partial-report": "Čiastočná správa: zahŕňa iba karty, ktoré sú vám práve priradené.",
+  "board-view-product-backlog": "Produktový backlog",
+  "scrum-backlog-help": "Zoraďte prácu podľa poradia v zásobníku. Priraďte karty k plánovanému alebo aktívnemu šprintu.",
+  "scrum-estimate": "Odhad",
+  "scrum-show-more": "Zobraziť ďalších __count__"
 }

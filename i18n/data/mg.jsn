@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Sahan'asa voadinika",
   "scrum-total": "Karatra __count__; __estimate__ voatombana; __unknown__ tsy fantatra",
   "scrum-daily-observations-export-help": "Fandinihana voalohany voarakitra isan'andro UTC; tsy aseho ny andro tsy misy firaketana. Tsy mirakitra ny fiovana rehetra na ny fitambaran'ny faran'ny andro ireo fandinihana ireo. Tsy aotra ny tombana tsy fantatra.",
-  "scrum-partial-report": "Tatitra ampahany: ny karatra voatendry ho anao amin'izao fotoana izao ihany no tafiditra."
+  "scrum-partial-report": "Tatitra ampahany: ny karatra voatendry ho anao amin'izao fotoana izao ihany no tafiditra.",
+  "board-view-product-backlog": "Asan'ny vokatra mbola miandry",
+  "scrum-backlog-help": "Alaharo araka ny laharan'ny asa miandry ny asa. Tendreo ho ao amin'ny tsingerin'asa voalahatra na mandeha ny karatra.",
+  "scrum-estimate": "Tombana",
+  "scrum-show-more": "Asehoy __count__ fanampiny"
 }

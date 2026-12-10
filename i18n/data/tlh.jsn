@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "bejlu'pu'bogh Qu' 'aD",
   "scrum-total": "__count__ 'echletHommey; __estimate__ pIlmoHlu'pu'; __unknown__ Sovbe'lu'",
   "scrum-daily-observations-export-help": "UTC jaj Hoch bej wa'DIch qonlu'pu'bogh; Hutlhbogh jajmey cha'lu'be'. Hoch choH pagh jaj bIr boqmey qonbe' bejmey. pagh 'oHbe' Sovbe'lu'bogh pIlmoHmey.",
-  "scrum-partial-report": "ja' 'ay': DaH SoHvaD noblu'pu'bogh 'echletHommey neH ghaj."
+  "scrum-partial-report": "ja' 'ay': DaH SoHvaD noblu'pu'bogh 'echletHommey neH ghaj.",
+  "board-view-product-backlog": "Doch Qu'mey ratlhbogh",
+  "scrum-backlog-help": "Qu'mey ratlhbogh patlh lo' Qu' yIpat. nablu'bogh pagh Qapbogh Qu' poHvaD 'echletHommey yInob.",
+  "scrum-estimate": "tInqu'ghach",
+  "scrum-show-more": "__count__ latlh tI'ang"
 }

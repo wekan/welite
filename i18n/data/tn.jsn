@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Bophaphathi jo bo lebeletsweng",
   "scrum-total": "dikarata di le __count__; __estimate__ e akanyeditswe; __unknown__ ga e itsiwe",
   "scrum-daily-observations-export-help": "Tebo ya ntlha e e kwadilweng ya letsatsi lengwe le lengwe la UTC; malatsi a a seyong a tlogelwa. Ditebo ga di kwale phetogo nngwe le nngwe kgotsa dipalo tsa bofelo jwa letsatsi. Dikakanyetso tse di sa itsiweng ga se lefela.",
-  "scrum-partial-report": "Pego e e sa feleletsang: ke dikarata tse di abetsweng wena jaanong fela tse di akareditsweng."
+  "scrum-partial-report": "Pego e e sa feleletsang: ke dikarata tse di abetsweng wena jaanong fela tse di akareditsweng.",
+  "board-view-product-backlog": "Ditiro tse di Emetseng tsa Setlhagiswa",
+  "scrum-backlog-help": "Rulaganya tiro ka maemo a ditiro tse di emetseng. Abela dikarata kwa sprint e e rulagantsweng kgotsa e e tsamayang.",
+  "scrum-estimate": "Bogolo",
+  "scrum-show-more": "Bontsha tse dingwe tse __count__"
 }

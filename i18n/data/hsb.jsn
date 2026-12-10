@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Wobkedźbowany wobjim",
   "scrum-total": "__count__ kartow; __estimate__ šacowane; __unknown__ njeznate",
   "scrum-daily-observations-export-help": "Prěnje zapisane wobkedźbowanje kóždeho dnja UTC; falowace dny so wuwostaja. Wobkedźbowanja kóždu změnu abo cyłkowne hódnoty na kóncu dnja njezapisuja. Njeznate šacowanja njejsu nula.",
-  "scrum-partial-report": "Dźělna rozprawa: jenož kartki, kotrež su wam tuchwilu přirjadowane, su zapřijate."
+  "scrum-partial-report": "Dźělna rozprawa: jenož kartki, kotrež su wam tuchwilu přirjadowane, su zapřijate.",
+  "board-view-product-backlog": "Produktowa lisćina nadawkow",
+  "scrum-backlog-help": "Rjadujće dźěło po poziciji w lisćinje nadawkow. Přirjadujće karty planowanemu abo aktiwnemu sprintej.",
+  "scrum-estimate": "Šacowanje",
+  "scrum-show-more": "Hišće __count__ pokazać"
 }

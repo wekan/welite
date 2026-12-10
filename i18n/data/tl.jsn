@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Naobserbahang saklaw",
   "scrum-total": "__count__ kard; __estimate__ ang tinatayang halaga; __unknown__ ang hindi alam",
   "scrum-daily-observations-export-help": "Unang naitalang obserbasyon ng bawat araw ayon sa UTC; nilalaktawan ang mga araw na walang tala. Hindi itinatala ng mga obserbasyon ang bawat pagbabago o ang mga kabuuan sa pagtatapos ng araw. Hindi sero ang mga hindi alam na pagtataya.",
-  "scrum-partial-report": "Bahagyang ulat: mga kard lamang na kasalukuyang nakatalaga sa iyo ang kasama."
+  "scrum-partial-report": "Bahagyang ulat: mga kard lamang na kasalukuyang nakatalaga sa iyo ang kasama.",
+  "board-view-product-backlog": "Mga nakabinbing gawain ng produkto",
+  "scrum-backlog-help": "Ayusin ang mga gawain ayon sa ranggo sa mga nakabinbing gawain. Italaga ang mga kard sa nakaplano o aktibong sprint.",
+  "scrum-estimate": "Pagtataya",
+  "scrum-show-more": "Ipakita ang __count__ pa"
 }

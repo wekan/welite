@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Perimetru osservatu",
   "scrum-total": "__count__ carte; __estimate__ stimatu; __unknown__ scunnisciutu",
   "scrum-daily-observations-export-help": "Prima osservazione arregistrata di ogni ghjornu UTC; i ghjorni mancanti sò omessi. L'osservazioni ùn arregistranu micca ogni cambiamentu o i tutali di fine di ghjurnata. E stime scunnisciute ùn sò micca zeru.",
-  "scrum-partial-report": "Raportu parziale: solu e carte attualmente assignate à voi sò incluse."
+  "scrum-partial-report": "Raportu parziale: solu e carte attualmente assignate à voi sò incluse.",
+  "board-view-product-backlog": "Riserva di travagliu di u pruduttu",
+  "scrum-backlog-help": "Urganizà u travagliu secondu u so rangu in a riserva. Assignà carte à un'iterazione pianificata o attiva.",
+  "scrum-estimate": "Stima",
+  "scrum-show-more": "Mustrà __count__ di più"
 }

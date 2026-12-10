@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Phạm vi được ghi nhận",
   "scrum-total": "__count__ thẻ; ước lượng __estimate__; chưa biết __unknown__",
   "scrum-daily-observations-export-help": "Ghi nhận đầu tiên của mỗi ngày theo UTC; bỏ qua ngày thiếu. Các ghi nhận không lưu mọi thay đổi hay tổng cuối ngày. Ước lượng chưa biết không phải bằng không.",
-  "scrum-partial-report": "Báo cáo một phần: chỉ bao gồm các thẻ hiện được giao cho bạn."
+  "scrum-partial-report": "Báo cáo một phần: chỉ bao gồm các thẻ hiện được giao cho bạn.",
+  "board-view-product-backlog": "Danh sách công việc sản phẩm",
+  "scrum-backlog-help": "Sắp xếp công việc theo thứ hạng tồn đọng. Giao thẻ cho một đợt phát triển đã lên kế hoạch hoặc đang diễn ra.",
+  "scrum-estimate": "Ước lượng",
+  "scrum-show-more": "Hiển thị thêm __count__"
 }

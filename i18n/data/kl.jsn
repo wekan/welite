@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Annertussuseq malugisaq",
   "scrum-total": "__count__ kortsit; __estimate__ missingersorneqartut; __unknown__ ilisimaneqanngitsut",
   "scrum-daily-observations-export-help": "UTC-mi ullormi tamarmi malugisaq siulleq allattorneqarsimasoq; ulluit amigaatigineqartut peerneqarput. Malugisat allannguutit tamaasa ullulluunniit naggataani katinnerit allattortanngilaat. Missingersuutit ilisimaneqanngitsut 0-iunngillat.",
-  "scrum-partial-report": "Nalunaarusiaq ilaannaq: kortsit massakkut illinnut tunniunneqarsimasut kisimik ilanngunneqarput."
+  "scrum-partial-report": "Nalunaarusiaq ilaannaq: kortsit massakkut illinnut tunniunneqarsimasut kisimik ilanngunneqarput.",
+  "board-view-product-backlog": "Nioqqutissap suliassai utaqqisut",
+  "scrum-backlog-help": "Suliassat suliassat utaqqisut inissisimaffiat malillugu tulleriiaarikkit. Kortsit sprintimut pilersaarutigineqartumut imaluunniit atuuttumut tunniukkit.",
+  "scrum-estimate": "Angissuseq",
+  "scrum-show-more": "__count__ allat takukkit"
 }

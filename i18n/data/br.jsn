@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Perimetr arsellet",
   "scrum-total": "__count__ kartenn; __estimate__ istimet; __unknown__ dianav",
   "scrum-daily-observations-export-help": "Arselladenn enrollet kentañ pep devezh UTC; lezet a-gostez e vez an devezhioù a vank. Ne enroll ket an arselladennoù pep cheñchamant na sammad diwezh an devezh. An istimadennoù dianav n'int ket zero.",
-  "scrum-partial-report": "Danevell darnel: ar c'hartennoù roet deoc'h bremañ hepken zo enni."
+  "scrum-partial-report": "Danevell darnel: ar c'hartennoù roet deoc'h bremañ hepken zo enni.",
+  "board-view-product-backlog": "Roll labour ar produ",
+  "scrum-backlog-help": "Urzhiañ al labour hervez e renk er roll labour. Reiñ kartennoù d'ur sprint steuñvet pe oberiant.",
+  "scrum-estimate": "Istimadenn",
+  "scrum-show-more": "Diskouez __count__ ouzhpenn"
 }

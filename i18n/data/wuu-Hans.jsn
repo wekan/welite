@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "观察到个范围",
   "scrum-total": "__count__ 张卡片；估算 __estimate__；勿晓得 __unknown__",
   "scrum-daily-observations-export-help": "每个 UTC 日里最早记下来个观察；缺失个日子会略脱。观察勿会记录每一趟改动或者一天结束个总数。勿晓得个估算勿是零。",
-  "scrum-partial-report": "部分报告：只包括眼前分配拨侬个卡片。"
+  "scrum-partial-report": "部分报告：只包括眼前分配拨侬个卡片。",
+  "board-view-product-backlog": "产品待办列表",
+  "scrum-backlog-help": "照待办列表个次序排工作。拿卡片分配到计划中或者正勒进行个冲刺。",
+  "scrum-estimate": "估算",
+  "scrum-show-more": "再显示 __count__ 项"
 }

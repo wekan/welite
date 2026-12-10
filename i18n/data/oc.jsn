@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Perimètre observat",
   "scrum-total": "__count__ cartas ; __estimate__ estimat ; __unknown__ desconegudas",
   "scrum-daily-observations-export-help": "Primièra observacion enregistrada de cada jorn UTC ; los jorns absents son omeses. Las observacions enregistran pas cada cambiament ni los totals de fin de jorn. Las estimacions desconegudas son pas zèro.",
-  "scrum-partial-report": "Rapòrt parcial : sonque las cartas que vos son assignadas ara son inclusas."
+  "scrum-partial-report": "Rapòrt parcial : sonque las cartas que vos son assignadas ara son inclusas.",
+  "board-view-product-backlog": "Resèrva de trabalh del produit",
+  "scrum-backlog-help": "Ordenatz lo trabalh segon son reng dins la resèrva. Assignatz las cartas a una iteracion planificada o activa.",
+  "scrum-estimate": "Estimacion",
+  "scrum-show-more": "Afichar __count__ de mai"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Alcance observado",
   "scrum-total": "__count__ tarjetas; estimación: __estimate__; desconocidas: __unknown__",
   "scrum-daily-observations-export-help": "Primera observación registrada de cada día UTC; se omiten los días sin datos. Las observaciones no registran todos los cambios ni los totales al final del día. Las estimaciones desconocidas no son cero.",
-  "scrum-partial-report": "Informe parcial: solo incluye las tarjetas que tienes asignadas actualmente."
+  "scrum-partial-report": "Informe parcial: solo incluye las tarjetas que tienes asignadas actualmente.",
+  "board-view-product-backlog": "Lista de trabajo del producto",
+  "scrum-backlog-help": "Ordena el trabajo por su posición en la lista de trabajo pendiente. Asigna tarjetas a una iteración planificada o activa.",
+  "scrum-estimate": "Estimación",
+  "scrum-show-more": "Mostrar __count__ más"
 }

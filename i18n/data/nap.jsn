@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Àmbito osservato",
   "scrum-total": "__count__ carte; __estimate__ stimato; __unknown__ scanusciuto",
   "scrum-daily-observations-export-help": "Primma osservazzione registrata 'e ogne juorno UTC; 'e juorne ca mancano veneno omisse. Ll'osservazzione nun registrano ogne cagnamento o 'e tutale 'e fine jurnata. 'E stime scanusciute nun songo zero.",
-  "scrum-partial-report": "Rapporto parziale: songo ncluse sulo 'e carte assignate a te mo."
+  "scrum-partial-report": "Rapporto parziale: songo ncluse sulo 'e carte assignate a te mo.",
+  "board-view-product-backlog": "Riserva 'e fatica d'o prudotto",
+  "scrum-backlog-help": "Miette 'a fatica 'n ordene seconno 'a pusizzione dint'a riserva. Assigna carte a n'iterazzione pianificata o attiva.",
+  "scrum-estimate": "Stima",
+  "scrum-show-more": "Mmosta ate __count__"
 }

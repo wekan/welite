@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Megfigyelt feladatmennyiség",
   "scrum-total": "__count__ kártya; becsült: __estimate__; ismeretlen: __unknown__",
   "scrum-daily-observations-export-help": "Minden UTC-nap első rögzített megfigyelése; a hiányzó napok kimaradnak. A megfigyelések nem rögzítenek minden változást vagy nap végi összesítést. Az ismeretlen becslések nem nullák.",
-  "scrum-partial-report": "Részleges jelentés: csak a jelenleg Önhöz rendelt kártyákat tartalmazza."
+  "scrum-partial-report": "Részleges jelentés: csak a jelenleg Önhöz rendelt kártyákat tartalmazza.",
+  "board-view-product-backlog": "Termékfeladatlista",
+  "scrum-backlog-help": "Rendezze a munkát a feladatlistabeli sorrend szerint. Rendelje a kártyákat egy tervezett vagy aktív sprinthez.",
+  "scrum-estimate": "Becslés",
+  "scrum-show-more": "További __count__ megjelenítése"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ñemboja'opa ojehecháva",
   "scrum-total": "__count__ kuatia'i; __estimate__ oñembopapáva; __unknown__ ojekuaa'ỹva",
   "scrum-daily-observations-export-help": "Peteĩteĩ UTC ára jehecha peteĩha ojehaíva; ára ndaipóriva noñehechaukái. Jehecha ndohaíri opaite ñemoambue ni ára paha ñembojoapy. Ñembopapa ojekuaa'ỹva ndaha'éi cero.",
-  "scrum-partial-report": "Momarandu vore: kuatia'i ko'ag̃aite ndéve oñeme'ẽva añoite oike."
+  "scrum-partial-report": "Momarandu vore: kuatia'i ko'ag̃aite ndéve oñeme'ẽva añoite oike.",
+  "board-view-product-backlog": "Mba'ejapopyre tembiapo opytáva",
+  "scrum-backlog-help": "Emohenda tembiapo backlog ñemohenda rupive. Eme'ẽ kuatia'i peteĩ sprint oñembosako'íva térã oikóvape.",
+  "scrum-estimate": "Tuichakue",
+  "scrum-show-more": "Ehechauka __count__ hetave"
 }

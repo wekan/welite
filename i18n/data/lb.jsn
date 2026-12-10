@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Observéierten Ëmfang",
   "scrum-total": "__count__ Kaarten; __estimate__ geschat; __unknown__ onbekannt",
   "scrum-daily-observations-export-help": "Éischt opgezeechent Observatioun vun all UTC-Dag; feelend Deeg ginn ausgelooss. Observatiounen erfaassen net all Ännerung oder Gesamtwäerter um Enn vum Dag. Onbekannt Schätzunge sinn net null.",
-  "scrum-partial-report": "Deelrapport: nëmmen d’Kaarten, déi Iech aktuell zougewise sinn, sinn abegraff."
+  "scrum-partial-report": "Deelrapport: nëmmen d’Kaarten, déi Iech aktuell zougewise sinn, sinn abegraff.",
+  "board-view-product-backlog": "Produkt-Backlog",
+  "scrum-backlog-help": "Uerdent d’Aarbecht no hirer Positioun am Backlog. Weist Kaarte engem geplangten oder aktive Sprint zou.",
+  "scrum-estimate": "Schätzung",
+  "scrum-show-more": "__count__ méi weisen"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ibigize akazi byagaragaye",
   "scrum-total": "Amakarita __count__; __estimate__ byagereranyijwe; __unknown__ bitazwi",
   "scrum-daily-observations-export-help": "Icyagaragaye cya mbere cyanditswe kuri buri munsi wa UTC; iminsi ibura ntigaragazwa. Ibyagaragaye ntibyandika buri mpinduka cyangwa igiteranyo cyo ku iherezo ry'umunsi. Igereranya ritazwi si zeru.",
-  "scrum-partial-report": "Raporo ituzuye: amakarita wahawe ubu gusa ni yo arimo."
+  "scrum-partial-report": "Raporo ituzuye: amakarita wahawe ubu gusa ni yo arimo.",
+  "board-view-product-backlog": "Urutonde rw'ibikenewe ku gicuruzwa",
+  "scrum-backlog-help": "Tondeka akazi hakurikijwe urwego mu bitegereje. Ha amakarita sprint iteganyijwe cyangwa iri gukora.",
+  "scrum-estimate": "Ingano",
+  "scrum-show-more": "Erekana ibindi __count__"
 }

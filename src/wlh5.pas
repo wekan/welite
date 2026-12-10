@@ -6866,7 +6866,8 @@ begin
     HtmlAttr(Route+'?view=product-backlog')+'"'+SettingsAttr+'><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
     '</h2><button class="js-scrum-refresh" type="button">'+E(Words.Text('refresh','Refresh'))+'</button>'+
     '<p class="warning js-scrum-error" role="alert" hidden></p>'+
-    SettingsPanel+BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
+    SettingsPanel+'<p>'+E(Words.Text('scrum-backlog-help','Order work by backlog rank. Assign cards to a planned or active sprint.'))+'</p>'+
+    BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
   ShowNumericTotals := False;
   if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then

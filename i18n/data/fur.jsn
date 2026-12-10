@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Lavôr previodût osservât",
   "scrum-total": "__count__ cjartis; __estimate__ stimât; __unknown__ no cognossût",
   "scrum-daily-observations-export-help": "Prime osservazion regjistrade di ogni dì UTC; i dîs che a mancjin a vegnin saltâts. Lis osservazions no regjistrin ogni modifiche ni i totâi ae fin de zornade. Lis stimis no cognossudis no son zero.",
-  "scrum-partial-report": "Rapuart parziâl: a son includudis dome lis cjartis che a son cumò assegnadis a te."
+  "scrum-partial-report": "Rapuart parziâl: a son includudis dome lis cjartis che a son cumò assegnadis a te.",
+  "board-view-product-backlog": "Liste des voris dal prodot",
+  "scrum-backlog-help": "Ordene il lavôr daûr de prioritât te liste des voris. Assegne lis cjartis a un cicli di lavôr planificât o atîf.",
+  "scrum-estimate": "Stime",
+  "scrum-show-more": "Mostre altris __count__"
 }

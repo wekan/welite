@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Kuchuluka kwa ntchito kowonedwa",
   "scrum-total": "makhadi __count__; __estimate__ oyerekezedwa; __unknown__ osadziwika",
   "scrum-daily-observations-export-help": "Chowonedwa choyamba cholembedwa cha tsiku lililonse la UTC; masiku osowa sanaikidwe. Zowonedwa sizilemba kusintha kulikonse kapena ziŵerengero za kumapeto kwa tsiku. Kuyerekeza kosadziwika si ziro.",
-  "scrum-partial-report": "Lipoti losakwanira: makhadi omwe mwapatsidwa panopa okha ndi omwe aphatikizidwa."
+  "scrum-partial-report": "Lipoti losakwanira: makhadi omwe mwapatsidwa panopa okha ndi omwe aphatikizidwa.",
+  "board-view-product-backlog": "Ntchito Zodikira za Chinthu",
+  "scrum-backlog-help": "Sanjani ntchito motsatira udindo mu ntchito zodikira. Patsani makhadi ku sprint yokonzedwa kapena yomwe ikuchitika.",
+  "scrum-estimate": "Kukula",
+  "scrum-show-more": "Onetsani zina __count__"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Uñjat lurawi",
   "scrum-total": "__count__ tarjetanaka; __estimate__ jakhuta; __unknown__ jan uñt'ata",
   "scrum-daily-observations-export-help": "Sapa UTC urun nayrïr qillqat uñjawipa; jan utjki uka urunakax jaytatawa. Uñjawinakax janiw taqi mayjt'awinak ni uru tukuyan taqpach jakhunak qillqapkiti. Jan uñt'at jakhuwinakax janiw ch'usäkiti.",
-  "scrum-partial-report": "Mä t'aqa yatiyäwi: jichhax jumar churat tarjetanakakiw uchantatäski."
+  "scrum-partial-report": "Mä t'aqa yatiyäwi: jichhax jumar churat tarjetanakakiw uchantatäski.",
+  "board-view-product-backlog": "Producto Backlog",
+  "scrum-backlog-help": "Lurawinak backlog jach'a chiqapjam wakicht'aña. Tarjetanak mä amtata jan ukax sarantir sprint ukar churaña.",
+  "scrum-estimate": "jachʼa tupu",
+  "scrum-show-more": "__count__ juk'ampi uñachayaña"
 }

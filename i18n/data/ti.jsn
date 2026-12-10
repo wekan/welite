@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "ዝተዓዘበ ወሰን",
   "scrum-total": "__count__ ካርድታት፤ __estimate__ ተገሚቱ፤ __unknown__ ዘይፍለጥ",
   "scrum-daily-observations-export-help": "ቀዳማይ ዝተመዝገበ ዕዝብቲ ናይ ነፍሲ ወከፍ መዓልቲ UTC፤ ዝጎደሉ መዓልትታት ይግደፉ። ዕዝብታት ኩሉ ለውጢ ወይ ድምር መወዳእታ መዓልቲ ኣይምዝግቡን። ዘይፍለጡ ግምታት ዜሮ ኣይኮኑን።",
-  "scrum-partial-report": "ከፊላዊ ጸብጻብ፦ ሕጂ ናባኻ ዝተመደቡ ካርድታት ጥራይ ተኻቲቶም ኣለዉ።"
+  "scrum-partial-report": "ከፊላዊ ጸብጻብ፦ ሕጂ ናባኻ ዝተመደቡ ካርድታት ጥራይ ተኻቲቶም ኣለዉ።",
+  "board-view-product-backlog": "ዝተረፈ ስራሕ ፍርያት",
+  "scrum-backlog-help": "ስራሕ ብደረጃ ዝተረፈ ስራሕ ስርዕ። ካርድታት ናብ ዝተመደበ ወይ ንጡፍ ስፕሪንት መድብ።",
+  "scrum-estimate": "ዓቐን",
+  "scrum-show-more": "ተወሳኺ __count__ ኣርኢ"
 }

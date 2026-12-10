@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Baara yɔrɔ lajɛlen",
   "scrum-total": "karti __count__; __estimate__ jatemina; __unknown__ dɔnbali",
   "scrum-daily-observations-export-help": "UTC don kelen-kelen bɛɛ ka lajɛli fɔlɔ sɛbɛnnen; don minnu tɛ yen, olu bɛ to kɛnɛ ma. Lajɛliw tɛ yɛlɛma bɛɛ walima don laban faralenw sɛbɛn. Jateminɛ dɔnbaliw tɛ fu ye.",
-  "scrum-partial-report": "Rapɔɔri dɔɔnin: karti minnu dilen bɛ i ma sisan, olu dɔrɔn de bɛ a kɔnɔ."
+  "scrum-partial-report": "Rapɔɔri dɔɔnin: karti minnu dilen bɛ i ma sisan, olu dɔrɔn de bɛ a kɔnɔ.",
+  "board-view-product-backlog": "Fɛn ka baara tolen",
+  "scrum-backlog-help": "Baaraw labɛn baara tolen dakun cogo la. Kartiw di sprint labɛnnen walima sprint min bɛ taa, o ma.",
+  "scrum-estimate": "Bonya",
+  "scrum-show-more": "__count__ wɛrɛ jira"
 }

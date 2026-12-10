@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Volum de lucru observat",
   "scrum-total": "__count__ carduri; __estimate__ estimat; __unknown__ necunoscute",
   "scrum-daily-observations-export-help": "Prima observație înregistrată în fiecare zi UTC; zilele lipsă sunt omise. Observațiile nu înregistrează fiecare modificare sau totaluri la sfârșitul zilei. Estimările necunoscute nu sunt zero.",
-  "scrum-partial-report": "Raport parțial: sunt incluse doar cardurile atribuite în prezent dvs."
+  "scrum-partial-report": "Raport parțial: sunt incluse doar cardurile atribuite în prezent dvs.",
+  "board-view-product-backlog": "Lista de lucru a produsului",
+  "scrum-backlog-help": "Ordonați lucrul după poziția în lista de lucru. Atribuiți carduri unui sprint planificat sau activ.",
+  "scrum-estimate": "Estimare",
+  "scrum-show-more": "Afișează încă __count__"
 }

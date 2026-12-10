@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Òbserwowóny zôkrãg",
   "scrum-total": "__count__ kôrtów; __estimate__ òszacowóné; __unknown__ nieznóné",
   "scrum-daily-observations-export-help": "Pierszô zapisónô òbserwacjô kòżdégò dnia UTC; felëjącé dnie są pòminiãté. Òbserwacje nie zapisëją kòżdi zmianë ani sëmów z kùńca dnia. Nieznóné òszacowania nie są zerã.",
-  "scrum-partial-report": "Dzélowi rapòrt: òbjimô blós kôrtë terô przëpisóné Tobie."
+  "scrum-partial-report": "Dzélowi rapòrt: òbjimô blós kôrtë terô przëpisóné Tobie.",
+  "board-view-product-backlog": "Lësta robòtë nad prodùktã",
+  "scrum-backlog-help": "Ùłożë robòtã wedle placu na lësce robòtë. Przëpiszë kôrtë do zaplanowónégò abò aktiwnégò sprintu.",
+  "scrum-estimate": "Òszacowanié",
+  "scrum-show-more": "Pòkôż jesz __count__"
 }

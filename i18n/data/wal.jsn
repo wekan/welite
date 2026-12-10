@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Xeellettida oosuwaa gaggaa",
   "scrum-total": "kaardiyata __count__; __estimate__ qoodettiis; __unknown__ erettibeenna",
   "scrum-daily-observations-export-help": "UTC gallassaa ubbaa koyro xaafettida xeelluwaa; baynna gallassati bessettokkona. Xeelluwati laamettaa ubbaa woykko gallassaa wurssettaa qoodaa xaafokkona. Erettibeenna qoodati zoppa gidokkona.",
-  "scrum-partial-report": "Bagaa erissuwaa: ha'i neessi immettida kaardiyata xalaala gujjettidosona."
+  "scrum-partial-report": "Bagaa erissuwaa: ha'i neessi immettida kaardiyata xalaala gujjettidosona.",
+  "board-view-product-backlog": "Miishsha attida oosuwaa",
+  "scrum-backlog-help": "Oosuwaa backlog maaran wotta. Kaardiyata halchchettida woykko oottiya sprint-a imma.",
+  "scrum-estimate": "Gidiyo keenaa qoodaa",
+  "scrum-show-more": "__count__ hara gujja bessa"
 }

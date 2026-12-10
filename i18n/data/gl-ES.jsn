@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Alcance observado",
   "scrum-total": "__count__ tarxetas; estimación: __estimate__; descoñecidas: __unknown__",
   "scrum-daily-observations-export-help": "Primeira observación rexistrada de cada día UTC; omítense os días sen datos. As observacións non rexistran todos os cambios nin os totais ao final do día. As estimacións descoñecidas non son cero.",
-  "scrum-partial-report": "Informe parcial: só inclúe as tarxetas que tes asignadas actualmente."
+  "scrum-partial-report": "Informe parcial: só inclúe as tarxetas que tes asignadas actualmente.",
+  "board-view-product-backlog": "Lista de traballo do produto",
+  "scrum-backlog-help": "Ordena o traballo pola súa posición na lista de traballo pendente. Asigna tarxetas a unha iteración planificada ou activa.",
+  "scrum-estimate": "Estimación",
+  "scrum-show-more": "Amosar __count__ máis"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Lucrul observat",
   "scrum-total": "__count__ carti; __estimate__ estimati; __unknown__ nicunuscuti",
   "scrum-daily-observations-export-help": "Prota observatsii aspusã di cafi dzuã UTC; dzãlili cari lipsescu nu suntu bãgati. Observatsiili nu scriu cafi alãxiri icã totaluri di bitisirea a dzuãlji. Estimãrili nicunuscuti nu suntu zero.",
-  "scrum-partial-report": "Raportu partsial: suntu bãgati mash cartili dati a tsia tora."
+  "scrum-partial-report": "Raportu partsial: suntu bãgati mash cartili dati a tsia tora.",
+  "board-view-product-backlog": "Lucruri di fãtsiri ti productu",
+  "scrum-backlog-help": "Puni lucrurli dupã rãndul lor tu lista di fãtsiri. Dã carti la un sprintu planificat icã activu.",
+  "scrum-estimate": "Estimari",
+  "scrum-show-more": "Aratã ncã __count__"
 }

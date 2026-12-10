@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Localize the Scrum product backlog instructions, estimate heading and
+  pagination controls. The shared Chromium spec checks the first 100
+  rows and loading the remaining rows in Sesotho, English and Hawaiian.
+
 - Refresh the Scrum product backlog from its toolbar. The shared Chromium
   spec verifies stable ordering for equal ranks, release assignment undo
   and redo, and clearing an explicit zero backlog rank.

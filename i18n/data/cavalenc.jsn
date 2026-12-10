@@ -2399,5 +2399,9 @@
   "scrum-observed-scope": "Abast observat",
   "scrum-total": "__count__ fitxes; __estimate__ estimat; __unknown__ desconegut",
   "scrum-daily-observations-export-help": "Primera observació registrada de cada dia UTC; s'ometen els dies sense dades. Les observacions no registren cada canvi ni els totals de final de dia. Les estimacions desconegudes no són zero.",
-  "scrum-partial-report": "Informe parcial: només inclou les fitxes que teniu assignades actualment."
+  "scrum-partial-report": "Informe parcial: només inclou les fitxes que teniu assignades actualment.",
+  "board-view-product-backlog": "Tasques pendents del producte",
+  "scrum-backlog-help": "Ordeneu la feina segons la prioritat de les tasques pendents. Assigneu fitxes a una iteració planificada o activa.",
+  "scrum-estimate": "Estimació",
+  "scrum-show-more": "Mostra’n __count__ més"
 }

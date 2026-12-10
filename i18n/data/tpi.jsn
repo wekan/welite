@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ol wok ol i lukim",
   "scrum-total": "__count__ kat; __estimate__ ol i skelim; __unknown__ ol i no save",
   "scrum-daily-observations-export-help": "Fes samting ol i lukim na raitim long wan wan de UTC; ol de i no gat samting i stap ausait. Ol samting ol i lukim i no raitim olgeta senis o olgeta kaun long pinis bilong de. Ol skelim ol i no save long en i no siro.",
-  "scrum-partial-report": "Hap ripot: ol kat ol i givim long yu nau tasol i stap insait."
+  "scrum-partial-report": "Hap ripot: ol kat ol i givim long yu nau tasol i stap insait.",
+  "board-view-product-backlog": "Ol wok bilong prodak i wet yet",
+  "scrum-backlog-help": "Putim ol wok long oda bilong lis bilong wok i wet yet. Givim ol kat long wanpela sprint ol i plenim o i wok yet.",
+  "scrum-estimate": "Skelim",
+  "scrum-show-more": "Soim __count__ moa"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Bubanzi lobubonakele",
   "scrum-total": "Emakhadi langu-__count__; langu-__estimate__ alinganisiwe; langu-__unknown__ akatiwa",
   "scrum-daily-observations-export-help": "Lokubonakele kwekucala lokubhalwe kulilanga ngalinye le-UTC; emalanga langekho ayayekelwa. Lokubonakele akubhali konkhe kushintja noma emanani ekuphela kwelilanga. Kulinganisa lokungatiwa akusiko 0.",
-  "scrum-partial-report": "Umbiko lophelele kancane: kufakwe emakhadi lonikwe wona nyalo kuphela."
+  "scrum-partial-report": "Umbiko lophelele kancane: kufakwe emakhadi lonikwe wona nyalo kuphela.",
+  "board-view-product-backlog": "Luhlu lwemsebenti lolulindzile lwemkhicito",
+  "scrum-backlog-help": "Hlela umsebenti ngelizinga lalokulindzile. Nika emakhadi ku-sprint lehleliwe noma lesebentako.",
+  "scrum-estimate": "Bukhulu",
+  "scrum-show-more": "Khombisa letinye letingu-__count__"
 }

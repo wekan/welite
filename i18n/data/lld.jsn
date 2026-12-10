@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Laour preudù osservé",
   "scrum-total": "__count__ ciartes; __estimate__ stimé; __unknown__ nia cunescù",
   "scrum-daily-observations-export-help": "Prima osservazion registreda de uni di UTC; i dis che manca vën lascés ora. Les osservazions ne registrea nia uni mudaziun o i totai ala fin dl di. Les stimes nia cunescides ne é nia zero.",
-  "scrum-partial-report": "Relazion parziala: la conten demé les ciartes al mumënt assegnedes a vos."
+  "scrum-partial-report": "Relazion parziala: la conten demé les ciartes al mumënt assegnedes a vos.",
+  "board-view-product-backlog": "Lista di laours dl produt",
+  "scrum-backlog-help": "Ordené l laour aldò dla posizion tla lista di laours da fé. Assegné les ciartes a n sprint planifié o atif.",
+  "scrum-estimate": "Stima",
+  "scrum-show-more": "Mostré __count__ de plü"
 }

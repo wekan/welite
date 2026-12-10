@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Travay prevwa ki obsève",
   "scrum-total": "__count__ kat; __estimate__ estime; __unknown__ enkoni",
   "scrum-daily-observations-export-help": "Premye obsèvasyon ki anrejistre nan chak jou UTC; jou ki manke yo pa parèt. Obsèvasyon yo pa anrejistre chak chanjman ni total nan fen jounen an. Estimasyon enkoni yo pa zewo.",
-  "scrum-partial-report": "Rapò pasyèl: se sèlman kat ki asiyen ba ou kounye a ki ladan."
+  "scrum-partial-report": "Rapò pasyèl: se sèlman kat ki asiyen ba ou kounye a ki ladan.",
+  "board-view-product-backlog": "Lis travay pwodwi a ki annatant",
+  "scrum-backlog-help": "Mete travay yo nan lòd selon ran yo nan lis travay ki annatant lan. Asiyen kat yo nan yon sprint planifye oswa aktif.",
+  "scrum-estimate": "Estimasyon",
+  "scrum-show-more": "Montre __count__ anplis"
 }

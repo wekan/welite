@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Tequitl tlachialli",
   "scrum-total": "__count__ amatlapaltin; __estimate__ tlatemachilli; __unknown__ amo machiztli",
   "scrum-daily-observations-export-help": "Iachtopa tlachializtli tlahcuilolli itech sesen UTC tonalli; tonalli tlen amo oncateh amo monextiah. Tlachializtli amo quitlahcuiloah nochi tlapatlaliztli noso tonalli itlamiliz inechicol. Tlatemachiliztli amo machiztli amo cero.",
-  "scrum-partial-report": "Tlanonotzaliztli achi: zan amatlapaltin tlen axcan momacah tehhuatl mocalaquiah."
+  "scrum-partial-report": "Tlanonotzaliztli achi: zan amatlapaltin tlen axcan momacah tehhuatl mocalaquiah.",
+  "board-view-product-backlog": "Tlachihualli itequiuh mochiyahtoc",
+  "scrum-backlog-help": "Xictecpana tequitl ica itlatecpanaliz. Xiquinmaca amatlapaltin ce sprint tlanemililli noso tlen tequiti.",
+  "scrum-estimate": "Hueyiliztli",
+  "scrum-show-more": "Xiquinnexti oc __count__"
 }

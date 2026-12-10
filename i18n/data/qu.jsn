@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Qhawasqa aypay",
   "scrum-total": "__count__ kartakuna; __estimate__ chaninchasqa; __unknown__ mana riqsisqa",
   "scrum-daily-observations-export-help": "Sapa UTC p'unchawpa ñawpaq qillqasqa qhawaynin; mana kaq p'unchawkunaqa saqisqam. Qhawaykunaqa manam sapa tikrayta nitaq p'unchaw tukukuypi yapasqakunata qillqankuchu. Mana riqsisqa chaninchaykunaqa manam ch'usaqchu.",
-  "scrum-partial-report": "Rak'i willakuy: kunan qampaq churasqa kartakunallam kaypi kan."
+  "scrum-partial-report": "Rak'i willakuy: kunan qampaq churasqa kartakunallam kaypi kan.",
+  "board-view-product-backlog": "Producto ruranakuna (Backlog)",
+  "scrum-backlog-help": "Llamk'ayta ruranakuna patanman hina siqichay. Kartakunata yuyaychasqa utaq kawsaq sprintman churay.",
+  "scrum-estimate": "Chaninchay",
+  "scrum-show-more": "__count__ aswan rikuchiy"
 }

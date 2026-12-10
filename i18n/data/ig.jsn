@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ọrụ e zubere dịka ihe a hụrụ si dị",
   "scrum-total": "Kaadị __count__; atụmatụ __estimate__; a na-amaghị __unknown__",
   "scrum-daily-observations-export-help": "Ihe mbụ edekọtara nʼụbọchị UTC ọ bụla; a na-ahapụ ụbọchị ndị na-adịghị. Ihe ndị a hụrụ anaghị edekọ mgbanwe niile ma ọ bụ ngụkọta na njedebe ụbọchị. Atụmatụ a na-amaghị abụghị efu.",
-  "scrum-partial-report": "Akụkọ akụkụ ụfọdụ: ọ gụnyere naanị kaadị e kenyere gị ugbu a."
+  "scrum-partial-report": "Akụkọ akụkụ ụfọdụ: ọ gụnyere naanị kaadị e kenyere gị ugbu a.",
+  "board-view-product-backlog": "Ndepụta ọrụ ngwaahịa fọdụrụ",
+  "scrum-backlog-help": "Hazie ọrụ dịka ọkwa ya na ndepụta ọrụ fọdụrụ. Kenye kaadị na oge ọrụ dị mkpirikpi e mere atụmatụ ma ọ bụ nke na-aga nʼihu.",
+  "scrum-estimate": "Atụmatụ ọnụọgụ ọrụ",
+  "scrum-show-more": "Gosi __count__ ọzọ"
 }

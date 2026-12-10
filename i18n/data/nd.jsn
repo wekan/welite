@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ububanzi obubonwayo",
   "scrum-total": "__count__ amakhadi; __estimate__ kulinganisiwe; __unknown__ kakwaziwa",
   "scrum-daily-observations-export-help": "Okubonwe kokuqala okubhaliweyo kwelanga ngalinye le-UTC; amalanga angekho atshiyiwe. Okubonwayo kakubhali konke ukutshintsha loba izamba zokucina kwelanga. Izilinganiso ezingaziwayo kaziso zikazero.",
-  "scrum-partial-report": "Umbiko oyingxenye: kuphela amakhadi onikwe wona khathesi afakiweyo."
+  "scrum-partial-report": "Umbiko oyingxenye: kuphela amakhadi onikwe wona khathesi afakiweyo.",
+  "board-view-product-backlog": "Imisebenzi elindileyo yomkhiqizo",
+  "scrum-backlog-help": "Hlela umsebenzi ngezinga lemisebenzi elindileyo. Nika amakhadi ku-sprint ehleliweyo loba esebenzayo.",
+  "scrum-estimate": "Ubukhulu",
+  "scrum-show-more": "Tshengisa ezinye ezingu-__count__"
 }

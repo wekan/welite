@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Observert omfang",
   "scrum-total": "__count__ kort; __estimate__ estimert; __unknown__ ukjente",
   "scrum-daily-observations-export-help": "Første registrerte observasjon i hvert UTC-døgn; manglende dager utelates. Observasjonene registrerer ikke hver endring eller totaler ved dagens slutt. Ukjente estimater er ikke null.",
-  "scrum-partial-report": "Delvis rapport: Bare kort som for øyeblikket er tildelt deg, er tatt med."
+  "scrum-partial-report": "Delvis rapport: Bare kort som for øyeblikket er tildelt deg, er tatt med.",
+  "board-view-product-backlog": "Produktkø",
+  "scrum-backlog-help": "Sorter arbeidet etter plassering i oppgavekøen. Tildel kort til en planlagt eller aktiv sprint.",
+  "scrum-estimate": "Estimat",
+  "scrum-show-more": "Vis __count__ til"
 }

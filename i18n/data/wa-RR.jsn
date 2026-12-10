@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Naobserbahan nga sakop",
   "scrum-total": "__count__ nga kard; __estimate__ an ginbanabana; __unknown__ an diri hinbabaroan",
   "scrum-daily-observations-export-help": "Siyahan nga nairekord nga obserbasyon han tagsa nga adlaw ha UTC; ginlulaktawan an mga adlaw nga waray rekord. An mga obserbasyon diri nagrirekord han tagsa nga pagbag-o o han mga kabug-osan ha kataposan han adlaw. An diri hinbabaroan nga mga pagbanabana diri sero.",
-  "scrum-partial-report": "Diri bug-os nga report: upod la an mga kard nga yana igintoka ha imo."
+  "scrum-partial-report": "Diri bug-os nga report: upod la an mga kard nga yana igintoka ha imo.",
+  "board-view-product-backlog": "Lista han buruhaton para ha produkto",
+  "scrum-backlog-help": "Isunod an mga buruhaton sumala han ranggo ha lista han buruhaton. Itoka an mga kard ngadto ha ginplano o aktibo nga sprint.",
+  "scrum-estimate": "Pagbanabana",
+  "scrum-show-more": "Ipakita an __count__ pa"
 }

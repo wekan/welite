@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Raon obrach a chaidh fhaicinn",
   "scrum-total": "__count__ cairt; __estimate__ air a thuairmse; __unknown__ neo-aithnichte",
   "scrum-daily-observations-export-help": "A' chiad bheachd clàraichte de gach latha UTC; thèid làithean a tha a dhìth fhàgail às. Cha chlàraich na beachdan gach atharrachadh no suimean iomlan deireadh an latha. Chan eil tuairmsean neo-aithnichte co-ionann ri neoni.",
-  "scrum-partial-report": "Aithisg phàirteach: chan eil innte ach na cairtean a tha air an sònrachadh dhut an-dràsta."
+  "scrum-partial-report": "Aithisg phàirteach: chan eil innte ach na cairtean a tha air an sònrachadh dhut an-dràsta.",
+  "board-view-product-backlog": "Liosta obrach a' bhathair",
+  "scrum-backlog-help": "Cuir obair ann an òrdugh a-rèir a h-àite san liosta obrach. Sònraich cairtean do sprint planaichte no gnìomhach.",
+  "scrum-estimate": "Tuairmse",
+  "scrum-show-more": "Seall __count__ a bharrachd"
 }

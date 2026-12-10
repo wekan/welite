@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Iyalayala e raici",
   "scrum-total": "__count__ na kadi; __estimate__ e vakatautauvatataki; __unknown__ e sega ni kilai",
   "scrum-daily-observations-export-help": "Imatai ni ka e raici ka volai ena yadua na siga UTC; na siga e sega e biuti laivi. Na ka e raici e sega ni volai kina na veisau kece se na iwiliwili ni vakaotioti ni siga. Na ivakatautauvata e sega ni kilai e sega ni saiva.",
-  "scrum-partial-report": "Ripote vakatikina: e okati ga na kadi e lesi vei iko edaidai."
+  "scrum-partial-report": "Ripote vakatikina: e okati ga na kadi e lesi vei iko edaidai.",
+  "board-view-product-backlog": "Lisi ni Cakacaka ni Parodaki",
+  "scrum-backlog-help": "Vakatuvatuvataka na cakacaka ena ivakatagedegede ni lisi ni cakacaka. Lesia na kadi ki na dua na sprint e vakarautaki se sa tekivu.",
+  "scrum-estimate": "Levu",
+  "scrum-show-more": "Vakaraitaka e __count__ tale"
 }

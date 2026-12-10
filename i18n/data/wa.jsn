@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Foûtrinne rimarkeye",
   "scrum-total": "__count__ cåtes; __estimate__ preyjhî; __unknown__ nén cnoxhou",
   "scrum-daily-observations-export-help": "Prumire rimarke eredjistrêye di tchaeke djoû UTC; les djoûs ki mankèt sont leyîs foû. Les rimarkes n' eredjistrèt nén tos les candjmints ni les totås al fén do djoû. Les preyjhaedjes nén cnoxhous ni sont nén zero.",
-  "scrum-partial-report": "Rapoirt pårtiel: seulmint les cåtes ki vos sont dnêyes pol moumint sont dvins."
+  "scrum-partial-report": "Rapoirt pårtiel: seulmint les cåtes ki vos sont dnêyes pol moumint sont dvins.",
+  "board-view-product-backlog": "Backlog do prodût",
+  "scrum-backlog-help": "Metoz l' ovraedje en ôre pa ringuete do backlog. Dinez des cåtes a on sprint planifyî ou en alaedje.",
+  "scrum-estimate": "Preyjhaedje",
+  "scrum-show-more": "Mostrer co __count__"
 }

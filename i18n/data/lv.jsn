@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Novērotais darba apjoms",
   "scrum-total": "Kartiņas: __count__; novērtēts: __estimate__; nezināms: __unknown__",
   "scrum-daily-observations-export-help": "Pirmais reģistrētais katras UTC dienas novērojums; dienas bez novērojumiem tiek izlaistas. Novērojumi nereģistrē katru izmaiņu vai dienas beigu kopsummas. Nezināmi novērtējumi nav nulle.",
-  "scrum-partial-report": "Daļējs pārskats: iekļautas tikai jums pašlaik piešķirtās kartiņas."
+  "scrum-partial-report": "Daļējs pārskats: iekļautas tikai jums pašlaik piešķirtās kartiņas.",
+  "board-view-product-backlog": "Produkta darbu saraksts",
+  "scrum-backlog-help": "Sakārtojiet darbus pēc to vietas darbu sarakstā. Piešķiriet kartiņas plānotam vai aktīvam sprintam.",
+  "scrum-estimate": "Novērtējums",
+  "scrum-show-more": "Rādīt vēl __count__"
 }

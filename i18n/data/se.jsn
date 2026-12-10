@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Áicojuvvon viidodat",
   "scrum-total": "__count__ goartta; __estimate__ árvvoštallon; __unknown__ amas",
   "scrum-daily-observations-export-help": "Juohke UTC-beaivvi vuosttaš vurkejuvvon áican; váilevaš beaivvit eai leat mielde. Áicamat eai vurke juohke rievdadusa dahje beaivvi loahpa submiid. Amas árvvoštallamat eai leat nulla.",
-  "scrum-partial-report": "Oasseraporta: dušše goarttat mat dál leat biddjon dutnje leat mielde."
+  "scrum-partial-report": "Oasseraporta: dušše goarttat mat dál leat biddjon dutnje leat mielde.",
+  "board-view-product-backlog": "Buvttavuordinlistu",
+  "scrum-backlog-help": "Ordne barggu vuordinlistta sajádaga mielde. Bija goarttaid plánejuvvon dahje aktiivvalaš sprintii.",
+  "scrum-estimate": "Sturrodat",
+  "scrum-show-more": "Čájet __count__ eanet"
 }

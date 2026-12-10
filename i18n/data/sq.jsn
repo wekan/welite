@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Fushëveprimi i vëzhguar",
   "scrum-total": "__count__ karta; __estimate__ të vlerësuara; __unknown__ të panjohura",
   "scrum-daily-observations-export-help": "Vëzhgimi i parë i regjistruar i çdo dite UTC; ditët që mungojnë nuk përfshihen. Vëzhgimet nuk regjistrojnë çdo ndryshim ose totalet në fund të ditës. Vlerësimet e panjohura nuk janë zero.",
-  "scrum-partial-report": "Raport i pjesshëm: përfshihen vetëm kartat që të janë caktuar aktualisht."
+  "scrum-partial-report": "Raport i pjesshëm: përfshihen vetëm kartat që të janë caktuar aktualisht.",
+  "board-view-product-backlog": "Lista e punëve të produktit",
+  "scrum-backlog-help": "Rendit punën sipas renditjes në listën e punëve. Cakto kartat në një sprint të planifikuar ose aktiv.",
+  "scrum-estimate": "Vlerësimi",
+  "scrum-show-more": "Shfaq edhe __count__"
 }

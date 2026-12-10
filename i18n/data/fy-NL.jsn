@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Waarnommen wurkomfang",
   "scrum-total": "__count__ kaarten; __estimate__ rûsd; __unknown__ ûnbekend",
   "scrum-daily-observations-export-help": "Earste fêstleine waarnimming fan elke UTC-dei; ûntbrekkende dagen wurde oerslein. Waarnimmingen lizze net elke feroaring of de totalen oan de ein fan de dei fêst. Ûnbekende skattings binne net nul.",
-  "scrum-partial-report": "Dielrapport: allinnich kaarten dy’t no oan dy tawiisd binne, binne opnommen."
+  "scrum-partial-report": "Dielrapport: allinnich kaarten dy’t no oan dy tawiisd binne, binne opnommen.",
+  "board-view-product-backlog": "Produktwurklist",
+  "scrum-backlog-help": "Oarderje it wurk neffens de rang yn de wurklist. Wiis kaarten ta oan in plande of aktive wurkperioade.",
+  "scrum-estimate": "Skatting",
+  "scrum-show-more": "Noch __count__ sjen litte"
 }

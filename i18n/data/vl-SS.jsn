@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Waargenomen omvang",
   "scrum-total": "__count__ kaarten; __estimate__ geschat; __unknown__ onbekend",
   "scrum-daily-observations-export-help": "Eerste vastgelegde waarneming van elke UTC-dag; ontbrekende dagen worden weggelaten. Waarnemingen leggen niet elke wijziging of totalen aan het einde van de dag vast. Onbekende schattingen zijn niet nul.",
-  "scrum-partial-report": "Gedeeltelijk rapport: alleen kaarten die momenteel aan jou zijn toegewezen, zijn opgenomen."
+  "scrum-partial-report": "Gedeeltelijk rapport: alleen kaarten die momenteel aan jou zijn toegewezen, zijn opgenomen.",
+  "board-view-product-backlog": "Productwerkvoorraad",
+  "scrum-backlog-help": "Orden het werk op rang in de werkvoorraad. Wijs kaarten toe aan een geplande of actieve sprint.",
+  "scrum-estimate": "Schatting",
+  "scrum-show-more": "Nog __count__ tonen"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Obunene bw'omulimu obwetegerezeddwa",
   "scrum-total": "Kaadi __count__; __estimate__ ezibaliriddwa; __unknown__ ezitamanyiddwa",
   "scrum-daily-observations-export-help": "Ekyetegerezeddwa ekisooka ekyawandiikibwa ku buli lunaku lwa UTC; ennaku ezibulawo zirekebwa. Ebyetegerezeddwa tebiwandiika buli nkyukakyuka wadde emigatte egy'enkomerero y'olunaku. Okubalirira okutamanyiddwa si zero.",
-  "scrum-partial-report": "Alipoota ey'ekitundu: kaadi zokka eziweereddwa ggwe kati ze zitwaliddwamu."
+  "scrum-partial-report": "Alipoota ey'ekitundu: kaadi zokka eziweereddwa ggwe kati ze zitwaliddwamu.",
+  "board-view-product-backlog": "Emirimu egisigadde ku kintu",
+  "scrum-backlog-help": "Tegeka omulimu okusinziira ku ddaala lya backlog. Wa kaadi eri sprint etegekeddwa oba ekola.",
+  "scrum-estimate": "Bunene",
+  "scrum-show-more": "Laga ebirala __count__"
 }

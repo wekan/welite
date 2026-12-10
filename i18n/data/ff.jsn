@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Keerol ƴeewtaangol",
   "scrum-total": "karte __count__; __estimate__ kiisaama; __unknown__ anndaaka",
   "scrum-daily-observations-export-help": "Ƴeewtaare aranere winndaande e kala ñalnde UTC; ñalɗi majjuɗi ittaama. Ƴeewtaaɗe mbinndataa kala waylo walla denndaaje timmoode ñalnde. Kiisaaji ɗi anndaaka wonaa meere.",
-  "scrum-partial-report": "Jaŋtol feccungol: ko karte ɗe kalfinaa-ɗaa jooni tan naatnaa."
+  "scrum-partial-report": "Jaŋtol feccungol: ko karte ɗe kalfinaa-ɗaa jooni tan naatnaa.",
+  "board-view-product-backlog": "Doggol golle porodiwi",
+  "scrum-backlog-help": "Doos golle e darnde doggol golle. Halfin karte e sprint feewnaaɗo walla gollotooɗo.",
+  "scrum-estimate": "Mawneendi",
+  "scrum-show-more": "Hollu __count__ goɗɗe"
 }

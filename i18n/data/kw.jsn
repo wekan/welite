@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Efander an ober aspiys",
   "scrum-total": "__count__ karten; __estimate__ estemys; __unknown__ ankoth",
   "scrum-daily-observations-export-help": "An kynsa aspians rekordys a bub dedh UTC; dedhyow a fyll yw hepkorrys. Aspiansow ny wra rekordya pub chanj na sommennow diwedh an dedh. Dismygrivow ankoth nyns yns mann.",
-  "scrum-partial-report": "Derivas darnel: kartennow apoyntys dhywgh a-lemmyn hepken yw komprehendys."
+  "scrum-partial-report": "Derivas darnel: kartennow apoyntys dhywgh a-lemmyn hepken yw komprehendys.",
+  "board-view-product-backlog": "Rol oberow an askorras",
+  "scrum-backlog-help": "Ordenewgh ober herwydh y le y'n rol oberow. Apoyntyewgh kartennow dhe dermyn sprint towlenys po gweythresek.",
+  "scrum-estimate": "Dismygriv",
+  "scrum-show-more": "Diskwedhes __count__ moy"
 }

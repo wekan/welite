@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Àmbitu ossirvatu",
   "scrum-total": "__count__ carti; __estimate__ stimatu; __unknown__ scunusciutu",
   "scrum-daily-observations-export-help": "Prima ossirvazzioni riggistrata di ogni jornu UTC; li jorna mancanti vennu omissi. L'ossirvazzioni nun riggìstranu ogni canciamentu o li tutali di fini jurnata. Li stimi scunusciuti nun sunnu zeru.",
-  "scrum-partial-report": "Rapportu parziali: sunnu nclusi sulu li carti assignati a tia ora."
+  "scrum-partial-report": "Rapportu parziali: sunnu nclusi sulu li carti assignati a tia ora.",
+  "board-view-product-backlog": "Riserva di travagghiu di lu prudottu",
+  "scrum-backlog-help": "Òrdina lu travagghiu secunnu la pusizzioni nta la riserva. Assigna carti a n'iterazzioni pianificata o attiva.",
+  "scrum-estimate": "Stima",
+  "scrum-show-more": "Ammustra àutri __count__"
 }

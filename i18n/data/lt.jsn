@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Stebėta darbų apimtis",
   "scrum-total": "Kortelių: __count__; įvertinta: __estimate__; nežinoma: __unknown__",
   "scrum-daily-observations-export-help": "Pirmas užfiksuotas kiekvienos UTC dienos stebėjimas; dienos be stebėjimų praleidžiamos. Stebėjimai nefiksuoja kiekvieno pakeitimo ar dienos pabaigos sumų. Nežinomi įverčiai nėra nuliai.",
-  "scrum-partial-report": "Dalinė ataskaita: įtrauktos tik šiuo metu jums priskirtos kortelės."
+  "scrum-partial-report": "Dalinė ataskaita: įtrauktos tik šiuo metu jums priskirtos kortelės.",
+  "board-view-product-backlog": "Produkto darbų sąrašas",
+  "scrum-backlog-help": "Rikiuokite darbus pagal vietą darbų sąraše. Priskirkite korteles suplanuotam arba aktyviam sprintui.",
+  "scrum-estimate": "Įvertis",
+  "scrum-show-more": "Rodyti dar __count__"
 }

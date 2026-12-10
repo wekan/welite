@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Waargenome omvang",
   "scrum-total": "__count__ kaarte; __estimate__ geraam; __unknown__ onbekend",
   "scrum-daily-observations-export-help": "Eerste aangetekende waarneming van elke UTC-dag; dae sonder waarnemings word weggelaat. Waarnemings teken nie elke verandering of totale aan die einde van die dag aan nie. Onbekende ramings is nie nul nie.",
-  "scrum-partial-report": "Gedeeltelike verslag: slegs kaarte wat tans aan jou toegewys is, word ingesluit."
+  "scrum-partial-report": "Gedeeltelike verslag: slegs kaarte wat tans aan jou toegewys is, word ingesluit.",
+  "board-view-product-backlog": "Produkagterstand",
+  "scrum-backlog-help": "Rangskik werk volgens sy posisie in die werkagterstand. Wys kaarte aan 'n beplande of aktiewe naelloop toe.",
+  "scrum-estimate": "Raming",
+  "scrum-show-more": "Wys nog __count__"
 }

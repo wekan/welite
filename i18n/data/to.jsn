@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ngataʻanga kuo vakai",
   "scrum-total": "kaati ʻe __count__; __estimate__ kuo fakafuofua; __unknown__ ʻikai ʻiloa",
   "scrum-daily-observations-export-help": "Ko e vakai ʻuluaki naʻe lekooti ʻi he ʻaho UTC takitaha; ʻoku ʻikai fakakau ʻa e ngaahi ʻaho ʻoku ʻikai ʻi ai. ʻOku ʻikai lekooti ʻe he ngaahi vakai ʻa e liliu kotoa pē pe fakakātoa ʻi he ngataʻanga ʻo e ʻaho. ʻOku ʻikai noa ʻa e ngaahi fakafuofua ʻikai ʻiloa.",
-  "scrum-partial-report": "Lipooti konga: ko e ngaahi kaati pē ʻoku vahe atu kiate koe he taimi ni ʻoku fakakau."
+  "scrum-partial-report": "Lipooti konga: ko e ngaahi kaati pē ʻoku vahe atu kiate koe he taimi ni ʻoku fakakau.",
+  "board-view-product-backlog": "Lisi ngāue ʻo e koloa (Product Backlog)",
+  "scrum-backlog-help": "Fakahokohoko ʻa e ngāue ʻaki ʻa e tuʻunga ʻi he lisi ngāue. Vahe ʻa e ngaahi kaati ki ha sprint kuo palani pe ʻoku lolotonga.",
+  "scrum-estimate": "Fakafuofua",
+  "scrum-show-more": "Fakaʻaliʻali ha __count__ kehe"
 }

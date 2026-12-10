@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Basa rakarongwa rakaonekwa",
   "scrum-total": "Makadhi __count__; ane fungidziro __estimate__; asingazivikanwi __unknown__",
   "scrum-daily-observations-export-help": "Zvakatanga kunyorwa pazuva rimwe nerimwe reUTC; mazuva asina zvinyorwa haasanganisirwi. Zvakaonekwa hazvinyori shanduko dzose kana huwandu hwekupera kwezuva. Fungidziro dzisingazivikanwi hadzisi zero.",
-  "scrum-partial-report": "Mushumo usina kuzara: unongosanganisira makadhi awakapiwa pari zvino chete."
+  "scrum-partial-report": "Mushumo usina kuzara: unongosanganisira makadhi awakapiwa pari zvino chete.",
+  "board-view-product-backlog": "Rondedzero yemabasa echigadzirwa akamirira kuitwa",
+  "scrum-backlog-help": "Ronga mabasa nenhanho yawo murondedzero yeakamirira kuitwa. Isa makadhi munguva pfupi yebasa yakarongwa kana iri kushanda.",
+  "scrum-estimate": "Fungidziro",
+  "scrum-show-more": "Ratidza mamwe __count__"
 }

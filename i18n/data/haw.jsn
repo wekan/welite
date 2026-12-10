@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Laulā hana i nānā ʻia",
   "scrum-total": "__count__ kāleka; __estimate__ i kuhi ʻia; __unknown__ ʻike ʻole ʻia",
   "scrum-daily-observations-export-help": "Ka nānā mua i hoʻopaʻa ʻia o kēlā me kēia lā UTC; waiho ʻia nā lā i loaʻa ʻole. ʻAʻole hoʻopaʻa nā nānā i kēlā me kēia hoʻololi a i ʻole nā huina ma ka hopena o ka lā. ʻAʻole he 0 nā kuhi ʻike ʻole ʻia.",
-  "scrum-partial-report": "Hōʻike hapa: komo wale nō nā kāleka i hāʻawi ʻia iā ʻoe i kēia manawa."
+  "scrum-partial-report": "Hōʻike hapa: komo wale nō nā kāleka i hāʻawi ʻia iā ʻoe i kēia manawa.",
+  "board-view-product-backlog": "Papa hana kali o ka huahana",
+  "scrum-backlog-help": "Hoʻokaʻina i nā hana ma ko lākou kūlana ma ka papa hana kali. Hāʻawi i nā kāleka i ka pōʻai hana i hoʻolālā ʻia a i ʻole e holo nei.",
+  "scrum-estimate": "Kuhi",
+  "scrum-show-more": "Hōʻike i __count__ hou aku"
 }

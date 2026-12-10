@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "ᎠᎪᏩᏛ ᎦᎸᏫᏍᏓᏁᏗ",
   "scrum-total": "__count__ ᏗᎪᏪᎵ; __estimate__ ᎠᏟᎶᏛ; __unknown__ ᏄᏙᎴᎰᏒᎾ",
   "scrum-daily-observations-export-help": "ᏂᎦᏛ UTC ᎢᎦ ᎢᎬᏱ ᎪᏪᎳᏅ ᎠᎪᏩᏛᏗ; ᎠᏰᎲ ᏧᏒᎯᏛ Ꮭ ᏱᏓᏄᎪᏫᏍᎪ. ᏗᎪᏩᏛᏗ Ꮭ ᏂᎦᏛ ᏧᏓᏁᏟᏴᏒ ᎠᎴᏉ ᎢᎦ ᎤᎵᏍᏆᏗᏍᏗ ᏚᏟᏌᏅ ᏱᏓᏬᏪᎳᏁᎰ. ᏄᏙᎴᎰᏒᎾ ᏗᏟᎶᏛ Ꮭ 0 ᏱᎩ.",
-  "scrum-partial-report": "ᎢᎦᏛ ᎧᏃᎮᏛ: ᎪᎯ ᏂᎯ ᏣᎦᏅᏅ ᏗᎪᏪᎵ ᎤᏅᏒ ᏓᏯᎢ."
+  "scrum-partial-report": "ᎢᎦᏛ ᎧᏃᎮᏛ: ᎪᎯ ᏂᎯ ᏣᎦᏅᏅ ᏗᎪᏪᎵ ᎤᏅᏒ ᏓᏯᎢ.",
+  "board-view-product-backlog": "ᎤᏬᏢᏅᎯ ᎠᏏ ᏂᎦᎸᏫᏍᏓᏁᎸᎾ",
+  "scrum-backlog-help": "ᏗᎦᎸᏫᏍᏓᏁᏗ ᎯᏂᏒᏍᏓ ᎠᏏ ᏂᎦᎸᏫᏍᏓᏁᎸᎾ ᏂᏚᏍᏛ ᎬᏗ. ᏗᎪᏪᎵ ᎠᏓᏅᏖᏔᏅ ᎠᎴᏉ ᎦᏍᏚᎢᏛ ᎤᎵᏍᏗ ᎦᎸᏫᏍᏓᏁᏗ ᎢᏗᏢ ᎯᏅᏁᎵ.",
+  "scrum-estimate": "ᎢᎦᎢ",
+  "scrum-show-more": "ᏏᏃ __count__ ᎯᎪᏩᏛᎭ"
 }

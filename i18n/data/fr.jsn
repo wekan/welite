@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Périmètre observé",
   "scrum-total": "__count__ cartes ; estimation : __estimate__ ; inconnues : __unknown__",
   "scrum-daily-observations-export-help": "Première observation enregistrée de chaque journée UTC ; les jours sans données sont omis. Les observations n’enregistrent pas chaque modification ni les totaux de fin de journée. Les estimations inconnues ne valent pas zéro.",
-  "scrum-partial-report": "Rapport partiel : seules les cartes qui vous sont actuellement affectées sont incluses."
+  "scrum-partial-report": "Rapport partiel : seules les cartes qui vous sont actuellement affectées sont incluses.",
+  "board-view-product-backlog": "Liste de travail du produit",
+  "scrum-backlog-help": "Ordonnez le travail selon son rang dans la liste de travail en attente. Affectez les cartes à un sprint planifié ou actif.",
+  "scrum-estimate": "Estimation",
+  "scrum-show-more": "Afficher __count__ de plus"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Vidot pelogöl",
   "scrum-total": "kads __count__; __estimate__ pestimöl; __unknown__ nesevädik",
   "scrum-daily-observations-export-help": "Logot balid pepenöl dela UTC alik; dels defik pamoükons. Logots no penons votükami alik u suämis fina dela. Stimäds nesevädik no binons ziläk.",
-  "scrum-partial-report": "Nunod dilik: te kads, kels anu palasagons ole, pakeninükons."
+  "scrum-partial-report": "Nunod dilik: te kads, kels anu palasagons ole, pakeninükons.",
+  "board-view-product-backlog": "Lised dinas prodäda",
+  "scrum-backlog-help": "Leodükolös vobi ma plad in lised dinas. Lasagolös kadis lü sprint pelanöl u aktivik.",
+  "scrum-estimate": "Gretot",
+  "scrum-show-more": "Jonön __count__ plu"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Àmbitu osservadu",
   "scrum-total": "__count__ cartas; __estimate__ istimadu; __unknown__ disconnotu",
   "scrum-daily-observations-export-help": "Prima osservatzione registrada de cada die UTC; is dies chi mancant sunt omìtidas. Is osservatziones non registrant cada càmbiu o is totales de fine de die. Is istimas disconnotas non sunt zero.",
-  "scrum-partial-report": "Raportu partziale: sunt inclùdidas isceti is cartas assignadas a tie immoe."
+  "scrum-partial-report": "Raportu partziale: sunt inclùdidas isceti is cartas assignadas a tie immoe.",
+  "board-view-product-backlog": "Riserva de traballu de su prodotu",
+  "scrum-backlog-help": "Òrdina su traballu segundu sa positzione in sa riserva. Assigna cartas a un'iteratzione pianificada o ativa.",
+  "scrum-estimate": "Istima",
+  "scrum-show-more": "Mustra àteros __count__"
 }

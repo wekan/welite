@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Iṣẹ́ tí a pinnu gẹ́gẹ́ bí àkíyèsí",
   "scrum-total": "Káàdì __count__; ìṣírò __estimate__; àìmọ̀ __unknown__",
   "scrum-daily-observations-export-help": "Àkíyèsí àkọ́kọ́ tí a kọ sílẹ̀ fún ọjọ́ UTC kọ̀ọ̀kan; a fo àwọn ọjọ́ tí kò sí sílẹ̀. Àwọn àkíyèsí kò kọ gbogbo àyípadà tàbí àpapọ̀ ìparí ọjọ́ sílẹ̀. Àwọn ìṣírò tí a kò mọ̀ kì í ṣe òdo.",
-  "scrum-partial-report": "Ìròyìn apá kan: àwọn káàdì tí a yàn fún ọ lọ́wọ́lọ́wọ́ nìkan ló wà nínú rẹ̀."
+  "scrum-partial-report": "Ìròyìn apá kan: àwọn káàdì tí a yàn fún ọ lọ́wọ́lọ́wọ́ nìkan ló wà nínú rẹ̀.",
+  "board-view-product-backlog": "Àkọjọ iṣẹ́ tó kù fún ọjà",
+  "scrum-backlog-help": "Ṣètò iṣẹ́ gẹ́gẹ́ bí ipò rẹ̀ nínú àkọjọ iṣẹ́ tó kù. Yan àkókò iṣẹ́ kúkúrú tí a ti ṣètò tàbí tó ń lọ lọ́wọ́ fún àwọn káàdì.",
+  "scrum-estimate": "Ìṣírò iye iṣẹ́",
+  "scrum-show-more": "Ṣàfihàn __count__ sí i"
 }

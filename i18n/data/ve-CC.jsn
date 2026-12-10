@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Ambito osservà",
   "scrum-total": "__count__ schede; __estimate__ stimà; __unknown__ sconossùe",
   "scrum-daily-observations-export-help": "Prima osservasion registrà de ogni dì UTC; i dì che manca i ze omessi. Łe osservasion no łe registra ogni canbiamento o i totałi de fine dì. Łe stime sconossùe no łe ze zero.",
-  "scrum-partial-report": "Raporto parsiałe: ghe ze soło łe schede assegnà a ti adesso."
+  "scrum-partial-report": "Raporto parsiałe: ghe ze soło łe schede assegnà a ti adesso.",
+  "board-view-product-backlog": "Backlog del prodoto",
+  "scrum-backlog-help": "Ordina el lavoro par posision inte el backlog. Assegna łe schede a un sprint pianificà o ativo.",
+  "scrum-estimate": "Stima",
+  "scrum-show-more": "Mostra altri __count__"
 }

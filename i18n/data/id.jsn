@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Cakupan yang diamati",
   "scrum-total": "__count__ kartu; __estimate__ diestimasi; __unknown__ tidak diketahui",
   "scrum-daily-observations-export-help": "Pengamatan pertama yang tercatat setiap hari UTC; hari tanpa data diabaikan. Pengamatan tidak mencatat setiap perubahan atau total akhir hari. Estimasi yang tidak diketahui bukan nol.",
-  "scrum-partial-report": "Laporan sebagian: hanya kartu yang saat ini ditugaskan kepada Anda yang disertakan."
+  "scrum-partial-report": "Laporan sebagian: hanya kartu yang saat ini ditugaskan kepada Anda yang disertakan.",
+  "board-view-product-backlog": "Daftar pekerjaan produk",
+  "scrum-backlog-help": "Urutkan pekerjaan berdasarkan peringkat dalam daftar pekerjaan. Tetapkan kartu ke sprint yang direncanakan atau aktif.",
+  "scrum-estimate": "Estimasi",
+  "scrum-show-more": "Tampilkan __count__ lagi"
 }

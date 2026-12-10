@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Umsebenzi ocwangcisiweyo oqatshelweyo",
   "scrum-total": "Amakhadi angu-__count__; uqikelelo __estimate__; okungaziwayo __unknown__",
   "scrum-daily-observations-export-help": "Okuqatshelwe kuqala kwaza kwarekhodwa ngosuku ngalunye lwe-UTC; iintsuku ezingekhoyo azifakwa. Okuqatshelweyo akurekhodi lonke utshintsho okanye amanani okuphela kosuku. Uqikelelo olungaziwayo alunguziro.",
-  "scrum-partial-report": "Ingxelo engaphelelanga: kufakwe kuphela amakhadi owabelweyo ngoku."
+  "scrum-partial-report": "Ingxelo engaphelelanga: kufakwe kuphela amakhadi owabelweyo ngoku.",
+  "board-view-product-backlog": "Umsebenzi wemveliso osalindileyo",
+  "scrum-backlog-help": "Cwangcisa umsebenzi ngokwenqanaba lomsebenzi osalindileyo. Yabela amakhadi kwi-sprint ecwangcisiweyo okanye esebenzayo.",
+  "scrum-estimate": "Uqikelelo",
+  "scrum-show-more": "Bonisa ezinye eziyi-__count__"
 }

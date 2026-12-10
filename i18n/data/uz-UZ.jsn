@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Kuzatilgan ish hajmi",
   "scrum-total": "__count__ ta karta; __estimate__ baholangan; __unknown__ nomaʼlum",
   "scrum-daily-observations-export-help": "UTC boʻyicha har bir kunning birinchi qayd etilgan kuzatuvi; maʼlumot yoʻq kunlar tashlab ketiladi. Kuzatuvlar har bir oʻzgarishni yoki kun oxiridagi jami qiymatlarni qayd etmaydi. Nomaʼlum baholar nol emas.",
-  "scrum-partial-report": "Qisman hisobot: faqat hozir sizga biriktirilgan kartalar kiritilgan."
+  "scrum-partial-report": "Qisman hisobot: faqat hozir sizga biriktirilgan kartalar kiritilgan.",
+  "board-view-product-backlog": "Mahsulot vazifalari roʻyxati",
+  "scrum-backlog-help": "Ishlarni vazifalar roʻyxatidagi oʻrniga qarab tartiblang. Kartalarni rejalashtirilgan yoki faol sprintga biriktiring.",
+  "scrum-estimate": "Baho",
+  "scrum-show-more": "Yana __count__ ta ko‘rsatish"
 }

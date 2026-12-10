@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Havaittu työmäärä",
   "scrum-total": "__count__ korttia; arvioitu __estimate__; tuntemattomia __unknown__",
   "scrum-daily-observations-export-help": "Kunkin UTC-vuorokauden ensimmäinen tallennettu havainto; puuttuvat päivät jätetään pois. Havainnot eivät tallenna jokaista muutosta eivätkä päivän lopun yhteismääriä. Tuntemattomia arvioita ei käsitellä nollina.",
-  "scrum-partial-report": "Osittainen raportti: mukana ovat vain sinulle tällä hetkellä osoitetut kortit."
+  "scrum-partial-report": "Osittainen raportti: mukana ovat vain sinulle tällä hetkellä osoitetut kortit.",
+  "board-view-product-backlog": "Tuotteen kehitysjono",
+  "scrum-backlog-help": "Järjestä työt kehitysjonon järjestysnumeron mukaan. Liitä kortteja suunniteltuun tai aktiiviseen sprinttiin.",
+  "scrum-estimate": "Arvio",
+  "scrum-show-more": "Näytä vielä __count__"
 }

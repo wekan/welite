@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Âmbito observado",
   "scrum-total": "__count__ cartões; estimativa: __estimate__; desconhecidas: __unknown__",
   "scrum-daily-observations-export-help": "Primeira observação registada de cada dia UTC; os dias em falta são omitidos. As observações não registam todas as alterações nem totais de fim do dia. As estimativas desconhecidas não são zero.",
-  "scrum-partial-report": "Relatório parcial: inclui apenas os cartões atualmente atribuídos a si."
+  "scrum-partial-report": "Relatório parcial: inclui apenas os cartões atualmente atribuídos a si.",
+  "board-view-product-backlog": "Lista de trabalho do produto",
+  "scrum-backlog-help": "Ordene o trabalho pela posição na lista de trabalho pendente. Atribua cartões a um sprint planeado ou ativo.",
+  "scrum-estimate": "Estimativa",
+  "scrum-show-more": "Mostrar mais __count__"
 }

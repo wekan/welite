@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Beobachteter Umfang",
   "scrum-total": "__count__ Karten; Schätzung __estimate__; unbekannt __unknown__",
   "scrum-daily-observations-export-help": "Erste aufgezeichnete Beobachtung jedes UTC-Tages; fehlende Tage werden ausgelassen. Beobachtungen erfassen nicht jede Änderung oder Tagesendwerte. Unbekannte Schätzungen sind nicht null.",
-  "scrum-partial-report": "Teilbericht: Enthält nur die dir derzeit zugewiesenen Karten."
+  "scrum-partial-report": "Teilbericht: Enthält nur die dir derzeit zugewiesenen Karten.",
+  "board-view-product-backlog": "Produkt-Backlog",
+  "scrum-backlog-help": "Arbeit nach ihrem Rang im Aufgabenvorrat sortieren. Karten einem geplanten oder aktiven Sprint zuweisen.",
+  "scrum-estimate": "Schätzung",
+  "scrum-show-more": "__count__ weitere anzeigen"
 }

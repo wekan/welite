@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Observita amplekso",
   "scrum-total": "__count__ kartoj; __estimate__ taksitaj; __unknown__ nekonataj",
   "scrum-daily-observations-export-help": "Unua registrita observo de ĉiu UTC-tago; mankantaj tagoj estas preterlasitaj. Observoj ne registras ĉiun ŝanĝon aŭ sumojn je la fino de la tago. Nekonataj taksoj ne estas nulaj.",
-  "scrum-partial-report": "Parta raporto: nur kartoj nun asignitaj al vi estas inkluzivitaj."
+  "scrum-partial-report": "Parta raporto: nur kartoj nun asignitaj al vi estas inkluzivitaj.",
+  "board-view-product-backlog": "Produkta laborlisto",
+  "scrum-backlog-help": "Ordigu laboron laŭ la rango en la laborlisto. Asignu kartojn al planita aŭ aktiva sprinto.",
+  "scrum-estimate": "Takso",
+  "scrum-show-more": "Montri pliajn __count__"
 }

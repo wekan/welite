@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Eygleitt arbeiðsvav",
   "scrum-total": "__count__ kort; __estimate__ mett; __unknown__ ókent",
   "scrum-daily-observations-export-help": "Fyrsta skrásetta eygleiðingin hvønn UTC-dag; dagar, ið vanta, verða lopnir um. Eygleiðingar skráseta ikki hvørja broyting ella samanteljingar við dagsenda. Ókendar metingar eru ikki null.",
-  "scrum-partial-report": "Lutvís frágreiðing: bert kort, sum tú hevur ábyrgd av í løtuni, eru við."
+  "scrum-partial-report": "Lutvís frágreiðing: bert kort, sum tú hevur ábyrgd av í løtuni, eru við.",
+  "board-view-product-backlog": "Vøruuppgávulisti",
+  "scrum-backlog-help": "Raða arbeiðið eftir raðfestingini í uppgávulistanum. Set kort í eitt ætlað ella virkið arbeiðsskeið.",
+  "scrum-estimate": "Meting",
+  "scrum-show-more": "Vís __count__ afturat"
 }

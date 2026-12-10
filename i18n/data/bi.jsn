@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Skop we oli luk",
   "scrum-total": "__count__ kad; __estimate__ estimet; __unknown__ we oli no save",
   "scrum-daily-observations-export-help": "Fas lukluk we oli rikodem long wanwan UTC dei; oli livimaot ol dei we oli no gat. Ol lukluk oli no rikodem evri jenis o ol total long en blong dei. Ol estimet we oli no save oli no ziro.",
-  "scrum-partial-report": "Haf ripot: i gat ol kad nomo we oli givim long yu naoia."
+  "scrum-partial-report": "Haf ripot: i gat ol kad nomo we oli givim long yu naoia.",
+  "board-view-product-backlog": "Lis blong wok blong prodak we i stap wet",
+  "scrum-backlog-help": "Putum wok long oda blong lis blong wok we i stap wet. Putum ol kad long wan sprint we oli planem o we i aktif.",
+  "scrum-estimate": "Estimet",
+  "scrum-show-more": "Soem __count__ moa"
 }

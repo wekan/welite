@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Skop yang diperhatikan",
   "scrum-total": "__count__ kad; anggaran __estimate__; tidak diketahui __unknown__",
   "scrum-daily-observations-export-help": "Pemerhatian pertama yang direkodkan bagi setiap hari UTC; hari tanpa data tidak disertakan. Pemerhatian tidak merekodkan setiap perubahan atau jumlah akhir hari. Anggaran yang tidak diketahui bukan sifar.",
-  "scrum-partial-report": "Laporan separa: hanya kad yang kini ditugaskan kepada anda disertakan."
+  "scrum-partial-report": "Laporan separa: hanya kad yang kini ditugaskan kepada anda disertakan.",
+  "board-view-product-backlog": "Senarai kerja produk",
+  "scrum-backlog-help": "Susun kerja mengikut kedudukan dalam senarai kerja. Tetapkan kad kepada pecutan yang dirancang atau aktif.",
+  "scrum-estimate": "Anggaran",
+  "scrum-show-more": "Tunjukkan __count__ lagi"
 }

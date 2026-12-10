@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Wigo wa kazi ulioonekana",
   "scrum-total": "Kadi __count__; makadirio __estimate__; yasiyojulikana __unknown__",
   "scrum-daily-observations-export-help": "Uchunguzi wa kwanza uliorekodiwa kwa kila siku ya UTC; siku zisizo na rekodi hazionyeshwi. Uchunguzi haurekodi kila badiliko wala jumla za mwisho wa siku. Makadirio yasiyojulikana si sifuri.",
-  "scrum-partial-report": "Ripoti isiyokamilika: inajumuisha tu kadi ulizopangiwa kwa sasa."
+  "scrum-partial-report": "Ripoti isiyokamilika: inajumuisha tu kadi ulizopangiwa kwa sasa.",
+  "board-view-product-backlog": "Orodha ya Kazi za Bidhaa Zinazosubiri",
+  "scrum-backlog-help": "Panga kazi kulingana na nafasi katika orodha ya kazi zinazosubiri. Weka kadi katika kipindi cha kazi kilichopangwa au kinachoendelea.",
+  "scrum-estimate": "Makadirio",
+  "scrum-show-more": "Onyesha __count__ zaidi"
 }

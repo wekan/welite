@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Baaxadda shaqada ee la arkay",
   "scrum-total": "__count__ kaar; __estimate__ la qiyaasay; __unknown__ aan la garanayn",
   "scrum-daily-observations-export-help": "Indha-indhayntii ugu horraysay ee la diiwaangeliyey maalin kasta oo UTC ah; maalmaha maqan waa laga tagaa. Indha-indhayntu ma diiwaangeliso isbeddel kasta ama wadarta dhammaadka maalinta. Qiyaasaha aan la garanayn ma aha eber.",
-  "scrum-partial-report": "Warbixin qayb ah: waxaa ku jira keliya kaararka hadda laguu qoondeeyey."
+  "scrum-partial-report": "Warbixin qayb ah: waxaa ku jira keliya kaararka hadda laguu qoondeeyey.",
+  "board-view-product-backlog": "Shaqooyinka badeecadda ee sugaya",
+  "scrum-backlog-help": "Shaqada u kala hor mari darajada shaqooyinka sugaya. Kaararka u qoondee wareeg shaqo oo qorshaysan ama socda.",
+  "scrum-estimate": "Qiyaas",
+  "scrum-show-more": "Muuji __count__ kale"
 }

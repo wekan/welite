@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Mpimo lowu voniweke",
   "scrum-total": "makhadi ya __count__; __estimate__ swi ringanyetiwile; __unknown__ a swi tiviwi",
   "scrum-daily-observations-export-help": "Xivoniwa xo sungula lexi tsariweke xa siku rin'wana na rin'wana ra UTC; masiku lama pfumalekaka a ma kombisiwi. Swivoniwa a swi tsali ku cinca hinkwako kumbe nhlayo ya makumu ya siku. Swilinganiso leswi nga tiviwiki a hi zero.",
-  "scrum-partial-report": "Xiviko xa xiphemu: makhadi lama averiweke wena sweswi ntsena hi wona ma katsiweke."
+  "scrum-partial-report": "Xiviko xa xiphemu: makhadi lama averiweke wena sweswi ntsena hi wona ma katsiweke.",
+  "board-view-product-backlog": "Nxaxamelo wa Ntirho wa Xiendliwa",
+  "scrum-backlog-help": "Hlela ntirho hi xiyimo xa ntirho lowu salaka. Avela makhadi eka sprint leyi pulaniweke kumbe leyi tirhaka.",
+  "scrum-estimate": "Ringanyeta",
+  "scrum-show-more": "Kombisa swin’wana swa __count__"
 }

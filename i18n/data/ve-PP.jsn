@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Homaitud tegendoiden pird",
   "scrum-total": "__count__ kartad; __estimate__ arvostadud; __unknown__ tundmatoi",
   "scrum-daily-observations-export-help": "Jogahižen UTC-päivän ezmäine kirjutadud homaičend; puttujad päiväd ei ozutagoi. Homaičendad ei kirjutagoi jogahišt vajehtust i päivän lopun summid. Tundmatomad arvostused ei olgoi nollad.",
-  "scrum-partial-report": "Palaine raport: vaiše kartad, kudambad nügüd' om annetud teile, oma mülütadud."
+  "scrum-partial-report": "Palaine raport: vaiše kartad, kudambad nügüd' om annetud teile, oma mülütadud.",
+  "board-view-product-backlog": "Produktan tegendoiden varaz",
+  "scrum-backlog-help": "Järgetkat rad tegendoiden varazan sijan mödhe. Andkat kartad planiruidud vai aktivižele sprintale.",
+  "scrum-estimate": "Suruz'",
+  "scrum-show-more": "Ozuta völ __count__"
 }

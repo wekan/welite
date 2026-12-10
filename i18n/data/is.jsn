@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Skráð umfang",
   "scrum-total": "Spjöld: __count__; metið: __estimate__; óþekkt: __unknown__",
   "scrum-daily-observations-export-help": "Fyrsta skráða athugun hvers UTC-dags; dögum án athugana er sleppt. Athuganir skrá ekki hverja breytingu eða heildartölur í lok dags. Óþekkt mat er ekki núll.",
-  "scrum-partial-report": "Hlutaskýrsla: aðeins spjöld sem þér eru nú úthlutuð eru tekin með."
+  "scrum-partial-report": "Hlutaskýrsla: aðeins spjöld sem þér eru nú úthlutuð eru tekin með.",
+  "board-view-product-backlog": "Verkefnalisti vöru",
+  "scrum-backlog-help": "Raðaðu verkum eftir sæti þeirra á verkefnalistanum. Úthlutaðu spjöldum á áætlaðan eða virkan sprett.",
+  "scrum-estimate": "Mat",
+  "scrum-show-more": "Sýna __count__ í viðbót"
 }

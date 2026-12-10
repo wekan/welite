@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Çarçoveya hatî çavdêrîkirin",
   "scrum-total": "__count__ kart; __estimate__ texmînkirî; __unknown__ nenas",
   "scrum-daily-observations-export-help": "Yekem çavdêriya tomarkirî ya her roja UTC; rojên bê dane nayên nîşandan. Çavdêrî her guhertin an komên dawiya rojê tomar nakin. Texmînên nenas ne sifir in.",
-  "scrum-partial-report": "Rapora beşî: tenê kartên ku niha ji te re hatine diyarkirin tê de ne."
+  "scrum-partial-report": "Rapora beşî: tenê kartên ku niha ji te re hatine diyarkirin tê de ne.",
+  "board-view-product-backlog": "Lîsteya karên hilberê",
+  "scrum-backlog-help": "Karê li gorî rêza lîsteya karên li bendê rêz bike. Kartan ji sprinteke plankirî an çalak re diyar bike.",
+  "scrum-estimate": "Texmîn",
+  "scrum-show-more": "__count__ yên din nîşan bide"
 }

@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Zaobserwowany zakres",
   "scrum-total": "__count__ kart; oszacowano: __estimate__; nieznane: __unknown__",
   "scrum-daily-observations-export-help": "Pierwsza zapisana obserwacja z każdego dnia UTC; brakujące dni są pomijane. Obserwacje nie rejestrują każdej zmiany ani sum na koniec dnia. Nieznane oszacowania nie są zerami.",
-  "scrum-partial-report": "Raport częściowy: uwzględniono tylko karty aktualnie przypisane do Ciebie."
+  "scrum-partial-report": "Raport częściowy: uwzględniono tylko karty aktualnie przypisane do Ciebie.",
+  "board-view-product-backlog": "Rejestr produktu",
+  "scrum-backlog-help": "Uporządkuj pracę według pozycji w rejestrze zadań. Przypisz karty do planowanego lub aktywnego sprintu.",
+  "scrum-estimate": "Oszacowanie",
+  "scrum-show-more": "Pokaż jeszcze __count__"
 }

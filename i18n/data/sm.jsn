@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Lautele na matauina",
   "scrum-total": "__count__ pepa; __estimate__ ua fuafuaina; __unknown__ e le iloa",
   "scrum-daily-observations-export-help": "Matauga muamua na faamaumauina o aso UTC taitasi; o aso e misi e le faaalia. E le faamaumauina e matauga suiga uma po o aofai i le faaiuga o le aso. O fuafuaga e le iloa e le o ni zero.",
-  "scrum-partial-report": "Lipoti vaega: e na o pepa o loo tofia nei ia te oe e aofia ai."
+  "scrum-partial-report": "Lipoti vaega: e na o pepa o loo tofia nei ia te oe e aofia ai.",
+  "board-view-product-backlog": "Lisi o Galuega o le Oloa (Backlog)",
+  "scrum-backlog-help": "Faasologa galuega i le tulaga i le backlog. Tofia pepa i se sprint ua fuafuaina pe o loo galue.",
+  "scrum-estimate": "Telē",
+  "scrum-show-more": "Faʻaali isi __count__"
 }

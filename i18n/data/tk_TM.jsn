@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Gözegçilikde görülen iş çägi",
   "scrum-total": "__count__ kartoçka; __estimate__ çaklanan; __unknown__ näbelli",
   "scrum-daily-observations-export-help": "Her UTC gününiň ilkinji ýazga alnan gözegçiligi; maglumaty ýok günler goýberilýär. Gözegçilikler her üýtgeşmäni ýa-da günüň ahyryndaky jemi bahalary ýazga almaýar. Näbelli çaklamalar nol däldir.",
-  "scrum-partial-report": "Bölekleýin hasabat: diňe häzirki wagtda size bellenen kartoçkalar girizilýär."
+  "scrum-partial-report": "Bölekleýin hasabat: diňe häzirki wagtda size bellenen kartoçkalar girizilýär.",
+  "board-view-product-backlog": "Önümiň garaşýan işleri",
+  "scrum-backlog-help": "Işleri garaşýan işleriň tertibine görä ýerleşdir. Kartoçkalary meýilleşdirilen ýa-da işjeň sprinte belle.",
+  "scrum-estimate": "Çaklama",
+  "scrum-show-more": "Ýene __count__ görkez"
 }

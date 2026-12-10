@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Cakupan sing diamati",
   "scrum-total": "__count__ kertu; __estimate__ diprakirakake; __unknown__ ora dingerteni",
   "scrum-daily-observations-export-help": "Pengamatan kapisan sing direkam saben dina UTC; dina tanpa rekaman ora ditampilake. Pengamatan ora ngrekam saben owah-owahan utawa gunggung ing pungkasan dina. Prakiraan sing ora dingerteni dudu nol.",
-  "scrum-partial-report": "Laporan sebagean: mung ngemot kertu sing saiki ditugasake marang sampeyan."
+  "scrum-partial-report": "Laporan sebagean: mung ngemot kertu sing saiki ditugasake marang sampeyan.",
+  "board-view-product-backlog": "Dhaptar gaweyan produk",
+  "scrum-backlog-help": "Urutake gaweyan miturut urutan ing dhaptar gaweyan. Lebokake kertu menyang sprint sing direncanakake utawa aktif.",
+  "scrum-estimate": "Prakiraan",
+  "scrum-show-more": "Tampilna __count__ maneh"
 }

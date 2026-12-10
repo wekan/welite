@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Daangaa hubatame",
   "scrum-total": "kaardii __count__; __estimate__ tilmaamame; __unknown__ hin beekamne",
   "scrum-daily-observations-export-help": "Hubannoo jalqabaa guyyaa UTC tokkoon tokkoon isaa galmaa'e; guyyoonni hin jirre hin agarsiifaman. Hubannoowwan jijjiirama hunda ykn ida'ama dhuma guyyaa hin galmeessan. Tilmaamni hin beekamne zeeroo miti.",
-  "scrum-partial-report": "Gabaasa walakkaa: kaardiiwwan amma siif ramadaman qofatu dabalame."
+  "scrum-partial-report": "Gabaasa walakkaa: kaardiiwwan amma siif ramadaman qofatu dabalame.",
+  "board-view-product-backlog": "Kuusaa Hojii Oomishaa",
+  "scrum-backlog-help": "Hojii sadarkaa kuusaa hojiitiin tartiibessi. Kaardiiwwan sprint karoorfame ykn hojii irra jiru irratti ramadi.",
+  "scrum-estimate": "Hammamtaa",
+  "scrum-show-more": "__count__ dabalataa agarsiisi"
 }

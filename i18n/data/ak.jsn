@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Adwuma dodow a wɔahu",
   "scrum-total": "Kaad __count__; akontaa a wɔabu __estimate__; nea wonnim __unknown__",
   "scrum-daily-observations-export-help": "Nea edi kan a wɔhu na wɔkyerɛwee wɔ UTC da biara mu; nna a enni hɔ no, wɔayi afi mu. Nea wɔahu no nkyerɛw nsakrae biara anaa da no awiei akontaabom. Akontaa a wonnim no nyɛ 0.",
-  "scrum-partial-report": "Amanneɛbɔ no fã bi: kaad a wɔde ahyɛ wo nsa seesei nkutoo na ɛwom."
+  "scrum-partial-report": "Amanneɛbɔ no fã bi: kaad a wɔde ahyɛ wo nsa seesei nkutoo na ɛwom.",
+  "board-view-product-backlog": "Adwuma a aka ma ade a wɔreyɛ no",
+  "scrum-backlog-help": "Hyehyɛ adwuma no sɛnea ɛtoatoa so wɔ adwuma a aka no mu. Fa kaad hyɛ adwuma bere tiawa a wɔahyɛ ho nhyehyɛe anaa nea ɛrekɔ so mu.",
+  "scrum-estimate": "Akontaa a wɔbu",
+  "scrum-show-more": "Kyerɛ __count__ foforo"
 }

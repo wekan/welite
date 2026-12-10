@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Scóip bhreathnaithe",
   "scrum-total": "__count__ cárta; __estimate__ measta; __unknown__ anaithnid",
   "scrum-daily-observations-export-help": "An chéad bhreathnú taifeadta de gach lá UTC; fágtar laethanta atá ar iarraidh ar lár. Ní thaifeadann breathnuithe gach athrú ná iomláin dheireadh an lae. Ní hionann meastacháin anaithnide agus nialas.",
-  "scrum-partial-report": "Tuairisc pháirteach: ní chuirtear san áireamh ach cártaí atá sannta duit faoi láthair."
+  "scrum-partial-report": "Tuairisc pháirteach: ní chuirtear san áireamh ach cártaí atá sannta duit faoi láthair.",
+  "board-view-product-backlog": "Riaráiste táirge",
+  "scrum-backlog-help": "Cuir obair in ord de réir céime sa riaráiste. Sann cártaí do ráib phleanáilte nó ghníomhach.",
+  "scrum-estimate": "Meastachán",
+  "scrum-show-more": "Taispeáin __count__ eile"
 }

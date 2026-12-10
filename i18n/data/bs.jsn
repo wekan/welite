@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Opaženi obim",
   "scrum-total": "__count__ kartica; procijenjeno: __estimate__; nepoznato: __unknown__",
   "scrum-daily-observations-export-help": "Prvo zabilježeno opažanje svakog dana po UTC-u; dani koji nedostaju su izostavljeni. Opažanja ne bilježe svaku promjenu niti ukupne vrijednosti na kraju dana. Nepoznate procjene nisu nula.",
-  "scrum-partial-report": "Djelimičan izvještaj: uključene su samo kartice koje su vam trenutno dodijeljene."
+  "scrum-partial-report": "Djelimičan izvještaj: uključene su samo kartice koje su vam trenutno dodijeljene.",
+  "board-view-product-backlog": "Lista zahtjeva proizvoda",
+  "scrum-backlog-help": "Poredajte posao prema redoslijedu na listi zahtjeva. Dodijelite kartice planiranom ili aktivnom sprintu.",
+  "scrum-estimate": "Procjena",
+  "scrum-show-more": "Prikaži još __count__"
 }

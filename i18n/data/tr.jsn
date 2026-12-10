@@ -2417,5 +2417,9 @@
   "scrum-observed-scope": "Gözlemlenen kapsam",
   "scrum-total": "__count__ kart; tahmin __estimate__; bilinmeyen __unknown__",
   "scrum-daily-observations-export-help": "Her UTC gününün ilk kaydedilen gözlemi; eksik günler atlanır. Gözlemler her değişikliği veya gün sonu toplamlarını kaydetmez. Bilinmeyen tahminler sıfır değildir.",
-  "scrum-partial-report": "Kısmi rapor: yalnızca şu anda size atanmış kartlar dahildir."
+  "scrum-partial-report": "Kısmi rapor: yalnızca şu anda size atanmış kartlar dahildir.",
+  "board-view-product-backlog": "Ürün İş Listesi",
+  "scrum-backlog-help": "İşleri iş listesindeki sırasına göre düzenleyin. Kartları planlanmış veya etkin bir sprinte atayın.",
+  "scrum-estimate": "Tahmin",
+  "scrum-show-more": "__count__ tane daha göster"
 }
