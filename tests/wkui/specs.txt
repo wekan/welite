@@ -975,3 +975,4 @@ list-sync-estimate.e2e.js: dotted checkbox writes emit false once and removing a
 scrum-definition-of-ready.e2e.js
 scrum-team-settings.e2e.js
 scrum-export-anonymization.e2e.js
+welite-anon-menu.e2e.js

@@ -9,6 +9,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - With user anonymization enabled, the HTML5 board menu offers native
   JSON and ZIP downloads. The existing macOS WebKit board-menu test
   still passes for both JSON attachment modes.
+  A dedicated WebKit test also verifies the anonymized JSON download and
+  the formats shown when anonymization is enabled.
 
 - Native WeKan ZIP downloads use the same user anonymization policy as
   board JSON. The linked SQLite HTTP suite verifies anonymized card and
