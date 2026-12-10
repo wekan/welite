@@ -31,7 +31,13 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode:Boolean;
+  var Cursor,SearchAt,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode,StartWord,EndWord:Boolean;
+
+    function IsWordAt(Position:SizeInt):Boolean;
+    begin
+      Result:=(Position>=1) and (Position<=Length(Value)) and
+        (Value[Position] in ['a'..'z','A'..'Z','0'..'9','_']);
+    end;
 
     function ExpandReplacement(const Matched:string):string;
     var J:SizeInt;
@@ -52,7 +58,7 @@ var
     Result:=False;
     LineMode:=(Options and Multiline)<>0;
     StartAnchor:=(Pattern<>'') and (Pattern[1]='^');
-    EndAnchor:=False;
+    EndAnchor:=False; StartWord:=False; EndWord:=False;
     Literal:=''; PatternAt:=1;
     if StartAnchor then Inc(PatternAt);
     while PatternAt<=Length(Pattern) do
@@ -63,6 +69,15 @@ var
         Inc(PatternAt);
         if PatternAt>Length(Pattern) then Exit;
         Ch:=Pattern[PatternAt];
+        if Ch='b' then
+        begin
+          if (Literal='') and not StartWord then StartWord:=True
+          else if (PatternAt=Length(Pattern)) or
+            ((PatternAt=Length(Pattern)-1) and (Pattern[PatternAt+1]='$')) then EndWord:=True
+          else Exit;
+          Inc(PatternAt);
+          Continue;
+        end;
         if not (Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
       end
       else if (Ch='$') and (PatternAt=Length(Pattern)) then
@@ -93,7 +108,9 @@ var
       if Found=0 then Break;
       if (StartAnchor and (Found<>1) and (not LineMode or (Subject[Found-1]<>#10))) or
         (EndAnchor and (Found+Length(Needle)<=Length(Subject)) and
-          (not LineMode or (Subject[Found+Length(Needle)]<>#10))) then
+          (not LineMode or (Subject[Found+Length(Needle)]<>#10))) or
+        (StartWord and (IsWordAt(Found-1)=IsWordAt(Found))) or
+        (EndWord and (IsWordAt(Found+Length(Needle)-1)=IsWordAt(Found+Length(Needle)))) then
       begin
         SearchAt:=Found+1;
         Continue;

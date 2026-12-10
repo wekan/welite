@@ -126,6 +126,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   value or matching lines without consuming any of the original text.
   Empty patterns support global insertion at UTF-8 character boundaries
   without splitting multibyte characters.
+  Plain patterns also support ASCII word boundaries with `\b`, including
+  whole-word replacement and insertion at word edges.
   The checked Pascal regression covers both the normal build and a build
   with no loadable PCRE2, including invalid patterns and the output limit.
   Shared Chromium coverage verifies complete-line replacement in the
