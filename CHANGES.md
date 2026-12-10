@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## History access
 
+- List-deletion undo coverage uses the same full browser spec registration
+  as Weddy, with the duplicate individual selectors removed.
+
 - All six registered History read-scope cases passed in macOS WebKit.
   They cover search and paging, membership changes, and restore access for
   currently assigned cards. The suite is now registered in both apps.
