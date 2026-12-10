@@ -3431,12 +3431,25 @@ begin
 end;
 
 function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False):string;
-var CreatedAt,ModifiedAt,SelectedFields:string; IncludeScrum:Boolean;
+var CreatedAt,ModifiedAt,SelectedFields:string; IncludeScrum:Boolean; Workflow:TJSONObject;
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if (Format='gitlab') or (IncludeScrum and ((Format='jira') or (Format='taiga'))) then
     LoadBoardExportPlanning(T.Db,BoardId,Payload,Format='taiga',Format='jira');
+  if Format='wrikeworkflow' then
+  begin
+    Result:=ExportWrikeWorkflow(T.Db,BoardId);
+    if Anonymize then
+    begin
+      Workflow:=TJSONObject(GetJSON(Result));
+      try
+        AnonymizeBoardUsers(Payload,Workflow);
+        Result:=Workflow.FormatJSON([],2);
+      finally Workflow.Free; end;
+    end;
+    Exit;
+  end;
   if Anonymize then AnonymizeBoardUsers(Payload);
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
   CreatedAt := Payload.Get('createdAt', '');
@@ -3464,7 +3477,6 @@ begin
     'focalboard': Result := FocalboardBoard(Payload);
     'tasksorg': Result := TasksOrgBoard(Payload);
     'superproductivity': Result := SuperProductivityBoard(Payload);
-    'wrikeworkflow': Result := ExportWrikeWorkflow(T.Db,BoardId);
     'obsidian': Result := ObsidianBoard(Payload);
     'taskwarrior': Result := TaskwarriorBoard(Payload);
     'orgmode': Result := OrgModeBoard(Payload);
@@ -3506,7 +3518,7 @@ begin
     (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or
     (Format='pivotal') or (Format='redmine') or (Format='clickup') or
     (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='superproductivity') or
-    (Format='meistertask') or (Format='notion') or (Format='mslists') or (Format='azuredevops') or (Format='jira') or (Format='taiga');
+    (Format='meistertask') or (Format='notion') or (Format='mslists') or (Format='azuredevops') or (Format='jira') or (Format='taiga') or (Format='wrikeworkflow');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
   if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -3537,11 +3549,15 @@ begin
 end;
 
 procedure WriteExternalWorkbook(Output:TStream; const T:TWLTenant; const BoardId,Format:string;
-  Payload:TJSONObject; const Fields:string);
-var Workflow:TJSONData;
+  Payload:TJSONObject; const Fields:string; Anonymize:Boolean=False);
+var Workflow:TJSONObject;
 begin
   if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
-  FilterBoardExportFields(Payload,Fields,True,Format='planner',True);
+  if Format<>'wrike' then
+  begin
+    if Anonymize then AnonymizeBoardUsers(Payload);
+    FilterBoardExportFields(Payload,Fields,True,Format='planner',True);
+  end;
   case Format of
     'planner': WritePlannerDocument(Output,Payload);
     'teamwork': WriteTeamworkDocument(Output,Payload);
@@ -3549,8 +3565,11 @@ begin
     'monday': WriteMondayDocument(Output,Payload);
     'wrike':
       begin
-        Workflow:=GetJSON(ExportWrikeWorkflow(T.Db,BoardId));
-        try WriteWrikeDocument(Output,Payload,TJSONObject(Workflow));
+        Workflow:=TJSONObject(GetJSON(ExportWrikeWorkflow(T.Db,BoardId)));
+        try
+          if Anonymize then AnonymizeBoardUsers(Payload,Workflow);
+          FilterBoardExportFields(Payload,Fields,True,False,True);
+          WriteWrikeDocument(Output,Payload,Workflow);
         finally Workflow.Free; end;
       end;
   end;
@@ -4763,7 +4782,7 @@ end;
 procedure ApiBoardDocument(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, CardId, ChecklistId, LaneId, ListId, RouteCardId, RouteListId, Filename: string;
   Payload, Card, Checklist: TJSONObject; Cards, Checklists, OtherCards: TJSONArray;
-  Output: TMemoryStream; I: Integer; Matches, Scoped, SingleCard, AsPdf, ExternalWorkbook, NativeDocument, Anonymize: Boolean;
+  Output: TMemoryStream; I: Integer; Matches, Scoped, SingleCard, AsPdf, ExternalWorkbook, Anonymize: Boolean;
   Format:string;
   function LoadPreview(Attachment: TJSONObject; Target: TStream; out Size: TPoint): Boolean;
   var Mime, Id, OutputType: string; Metadata: TWLRows;
@@ -4790,10 +4809,8 @@ begin
   Format:=Copy(aRequest.PathInfo,RPos('/',aRequest.PathInfo)+1,MaxInt);
   ExternalWorkbook:=(Format='planner') or (Format='wrike') or (Format='teamwork') or
     (Format='businessmap') or (Format='monday');
-  NativeDocument:=Format<>'wrike';
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId, False, NativeDocument) then Exit;
-  Anonymize:=False;
-  if NativeDocument and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId, False, True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if SingleCard then
   begin
     CardId := RouteCardId;
@@ -4815,7 +4832,7 @@ begin
   Output := TMemoryStream.Create;
   OtherCards := nil;
   try
-    if Anonymize then
+    if Anonymize and not ExternalWorkbook then
       try AnonymizeBoardUsers(Payload);
       except SendError(aResponse, 500, 'Could not anonymize board'); Exit; end;
     if Scoped then
@@ -4852,7 +4869,7 @@ begin
         ListId := '';
       end;
       if ExternalWorkbook then
-        WriteExternalWorkbook(Output,T,BoardId,Format,Payload,aRequest.QueryFields.Values['fields'])
+        WriteExternalWorkbook(Output,T,BoardId,Format,Payload,aRequest.QueryFields.Values['fields'],Anonymize)
       else WriteBoardDocument(Output, Payload, aRequest.QueryFields.Values['fields'], Scoped, OtherCards, LaneId, ListId, @LoadPreview, SingleCard, AsPdf);
     except SendError(aResponse, 500, 'Could not export board'); Exit; end;
     aResponse.Code := 200;

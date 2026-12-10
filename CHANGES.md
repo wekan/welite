@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Wrike workbook and workflow downloads in the board export menu share the
+  board’s user aliases for card mentions and workflow names. Linked FerretDB
+  HTTP coverage checks both files, and the Weddy fixture downloads both in
+  WebKit.
+
 - Microsoft Planner, Teamwork.com, Businessmap, and monday.com workbooks
   apply user anonymization. Linked FerretDB HTTP coverage inspects the
   workbook XML for aliased card mentions, and the Weddy fixture covers the

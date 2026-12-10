@@ -1092,6 +1092,18 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     with zipfile.ZipFile(io.BytesIO(body)) as workbook:
                         workbook_xml=b''.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
                     assert b'Scoped @user1' in workbook_xml and not re.search(rb'Scoped @user(?![0-9])',workbook_xml)
+                    original_board=client.find('boards','b')[0]
+                    client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':'Workflow @user'}})]})
+                    try:
+                        status,_,body=request('GET',export_path+'/wrikeworkflow',token=token)
+                        assert status==200 and json.loads(body)['data'][0]['name']=='Workflow @user1',(status,body)
+                        status,headers,body=request('GET',export_path+'/wrike?download=1',token=token)
+                        assert status==200 and 'wrike.xlsx' in headers['Content-Disposition'],(status,headers)
+                        with zipfile.ZipFile(io.BytesIO(body)) as workbook:
+                            xml=b' '.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
+                        assert b'Scoped @user1' in xml and b'Workflow @user1' in xml and not re.search(rb'(?:Scoped|Workflow) @user(?![0-9])',xml)
+                    finally:
+                        client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':original_board['title']}})]})
                     for workbook_format in ('planner','teamwork','businessmap','monday'):
                         status,headers,body=request('GET',export_path+'/'+workbook_format+'?download=1',token=token)
                         assert status==200 and workbook_format+'.xlsx' in headers['Content-Disposition'],(status,headers)

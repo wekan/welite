@@ -6,7 +6,7 @@ uses fpjson;
 procedure AnonymizeScrumProse(Transfer:TJSONObject; Aliases:TJSONObject);
 procedure AnonymizeBoardProse(Board,Aliases:TJSONObject);
 procedure RemoveImportedPeople(Board:TJSONObject);
-procedure AnonymizeBoardUsers(Board:TJSONObject);
+procedure AnonymizeBoardUsers(Board:TJSONObject; WrikeWorkflow:TJSONObject=nil);
 
 implementation
 uses Classes,SysUtils;
@@ -157,9 +157,9 @@ begin
   finally Ids.Free;end;
 end;
 
-procedure AnonymizeBoardUsers(Board:TJSONObject);
-var Users:TJSONData; User:TJSONObject; Ordered:TStringList; Aliases:TJSONObject;
-  I:Integer; Id,Name,LabelText:string;
+procedure AnonymizeBoardUsers(Board:TJSONObject; WrikeWorkflow:TJSONObject=nil);
+var Users:TJSONData; User,Workflow,Status:TJSONObject; Ordered:TStringList; Aliases:TJSONObject;
+  I,J:Integer; Id,Name,LabelText:string;
 begin
   RemoveImportedPeople(Board);
   Users:=Board.Find('users');
@@ -186,6 +186,24 @@ begin
       User.Delete('profile');User.Add('profile',TJSONObject.Create(['fullname',LabelText,'initials','U'+IntToStr(I+1)]));
     end;
     AnonymizeBoardProse(Board,Aliases);
+    if WrikeWorkflow<>nil then
+    begin
+      for I:=0 to Board.Arrays['lists'].Count-1 do
+      begin
+        Status:=Board.Arrays['lists'].Objects[I];
+        Status.Strings['title']:=RewriteMentions(Status.Get('title',''),Aliases);
+      end;
+      for I:=0 to WrikeWorkflow.Arrays['data'].Count-1 do
+      begin
+        Workflow:=WrikeWorkflow.Arrays['data'].Objects[I];
+        Workflow.Strings['name']:=RewriteMentions(Workflow.Get('name',''),Aliases);
+        for J:=0 to Workflow.Arrays['customStatuses'].Count-1 do
+        begin
+          Status:=Workflow.Arrays['customStatuses'].Objects[J];
+          Status.Strings['name']:=RewriteMentions(Status.Get('name',''),Aliases);
+        end;
+      end;
+    end;
   finally Aliases.Free;Ordered.Free;end;
 end;
 end.
