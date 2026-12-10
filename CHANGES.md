@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card History verification
 
+- Eight shared History cases passed in macOS WebKit on both apps. They
+  cover restoration of container titles and colors, card colors and
+  custom fields, and WIP limits changed through REST or board methods.
+
 - On Unix, a client disconnect during a response now returns a socket
   error instead of terminating the HTTP server. The ten checklist and
   comment History cases pass in macOS WebKit, including the checklist
