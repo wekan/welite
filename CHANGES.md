@@ -122,6 +122,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Plain patterns can anchor matches at the start or end of the value.
   With the multiline flag, plain patterns can also anchor at LF line
   boundaries without PCRE2.
+  Shared Chromium coverage verifies complete-line replacement in the
+  minicard and open card details.
 - Render card, board, list, and swimlane titles in string-template custom
   fields. Templates can URL-encode item values and titles, and render
   consistently in card details and minicards.
