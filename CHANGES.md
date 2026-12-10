@@ -225,6 +225,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   greedy and lazy counts, without PCRE2. The matcher computes suffix matches
   without recursive backtracking. The shared Chromium case covers both card
   views, and the Pascal suite also checks empty matches and long nonmatches.
+  Portable sequences also combine bracket classes, shorthand classes or dots
+  with literal repeats. Counts apply to Unicode characters, and replacement
+  preserves the original UTF-8 bytes. The forced-portable suite and shared
+  Chromium test verify mixed sequences.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

@@ -227,6 +227,12 @@ begin
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));
-  if ParamStr(1)='portable' then ExpectFallback('ab','a.','','X');
+  ExpectReplacement('ab','a.','','X','X');
+  ExpectReplacement('猫aaa12 a3 a-','a+\d+','g','X','猫X X a-');
+  ExpectReplacement('é😀😀-12 😀-2','[😀-😁]+-\d{2}','g','<$&>','é<😀😀-12> 😀-2');
+  ExpectReplacement('😀a😀b','.+?b','','<$&>','<😀a😀b>');
+  ExpectReplacement('猫猫12 猫3','猫+\d+','g','X','X X');
+  ExpectReplacement('xa'+#10+'xb','x[^a]+','','X','xa'+#10+'X');
+  ExpectReplacement('x'+#10+'z','x.z','s','X','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

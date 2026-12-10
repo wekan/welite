@@ -30,7 +30,11 @@ var
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
-  type TCaptureSpan=record PrefixSize,SuffixSize:SizeInt; end;
+  type
+    TCaptureSpan=record PrefixSize,SuffixSize:SizeInt; end;
+    TClassRange=record First,Last:Integer; end;
+    TClassRanges=array of TClassRange;
+    TClassBytes=set of AnsiChar;
   const NoCaptures:array of TCaptureSpan=();
 
   function ReadHexEscape(const Pattern:string; var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
@@ -54,15 +58,137 @@ var
       (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
   end;
 
+  function ReadScalar(const Input:string; var Position:SizeInt; Last:SizeInt):Integer;
+  var Lead,Next,Remaining,Minimum:Integer;
+  begin
+    Result:=-1;
+    if Position>Last then Exit;
+    Lead:=Ord(Input[Position]);
+    Inc(Position);
+    if Lead<128 then Exit(Lead);
+    case Lead of
+      $C2..$DF: begin Lead:=Lead and $1F; Remaining:=1; Minimum:=$80; end;
+      $E0..$EF: begin Lead:=Lead and $0F; Remaining:=2; Minimum:=$800; end;
+      $F0..$F4: begin Lead:=Lead and $07; Remaining:=3; Minimum:=$10000; end;
+      else Exit;
+    end;
+    while Remaining>0 do
+    begin
+      if Position>Last then Exit;
+      Next:=Ord(Input[Position]);
+      if (Next and $C0)<>$80 then Exit;
+      Lead:=(Lead shl 6) or (Next and $3F);
+      Inc(Position);
+      Dec(Remaining);
+    end;
+    if (Lead>=Minimum) and (Lead<=$10FFFF) and ((Lead<$D800) or (Lead>$DFFF)) then Result:=Lead;
+  end;
+
+  function ParseBracketClass(const Pattern:string; PatternAt,AtomEnd:SizeInt;
+    out ClassBytes:TClassBytes; out ClassRanges:TClassRanges; out Negated:Boolean):Boolean;
+  const
+    DigitBytes=['0'..'9'];
+    SpaceBytes=[#9,#10,#12,#13,' '];
+    WordBytes=['0'..'9','a'..'z','A'..'Z','_'];
+    AllBytes=[#0..#255];
+  var Index,Endpoint:SizeInt; LowCode,HighCode:Integer; Member:AnsiChar;
+    IsSingle,HighSingle:Boolean;
+    Members:set of AnsiChar;
+
+    function ReadMember(out Number:Integer; out SingleByte:Boolean):Boolean;
+    var ByteValue:AnsiChar;
+    begin
+      Result:=False;
+      if Index>=AtomEnd then Exit;
+      SingleByte:=True;
+      if Ord(Pattern[Index])>127 then
+      begin
+        Number:=ReadScalar(Pattern,Index,AtomEnd-1);
+        Exit(Number>=0);
+      end;
+      ByteValue:=Pattern[Index];
+      Inc(Index);
+      if ByteValue=#92 then
+      begin
+        if Index>=AtomEnd then Exit;
+        ByteValue:=Pattern[Index];
+        Inc(Index);
+        SingleByte:=not (ByteValue in ['d','D','s','S','w','W']);
+        case ByteValue of
+          'd': Members:=Members+DigitBytes;
+          'D': Members:=Members+(AllBytes-DigitBytes);
+          's': Members:=Members+SpaceBytes;
+          'S': Members:=Members+(AllBytes-SpaceBytes);
+          'w': Members:=Members+WordBytes;
+          'W': Members:=Members+(AllBytes-WordBytes);
+          'x':
+            begin
+              Exit(ReadHexEscape(Pattern,Index,AtomEnd-1,Number));
+            end;
+          'b': ByteValue:=#8;
+          't': ByteValue:=#9;
+          'n': ByteValue:=#10;
+          'v': ByteValue:=#11;
+          'f': ByteValue:=#12;
+          'r': ByteValue:=#13;
+          '[',']','-','^',#92: ;
+          else Exit;
+        end;
+      end
+      else if ByteValue in ['[',']'] then Exit;
+      Number:=Ord(ByteValue);
+      Result:=True;
+    end;
+
+  begin
+    Result:=False;
+    if (AtomEnd-PatternAt<2) or (Pattern[PatternAt]<>'[') or (Pattern[AtomEnd]<>']') then Exit;
+    Index:=PatternAt+1;
+    Negated:=Pattern[Index]='^';
+    if Negated then Inc(Index);
+    if Index>=AtomEnd then Exit;
+    Members:=[];
+    SetLength(ClassRanges,0);
+    while Index<AtomEnd do
+    begin
+      if not ReadMember(LowCode,IsSingle) then Exit;
+      HighCode:=LowCode;
+      if (Index+1<AtomEnd) and (Pattern[Index]='-') then
+      begin
+        Inc(Index);
+        if not IsSingle or not ReadMember(HighCode,HighSingle) or
+          not HighSingle or (HighCode<LowCode) then Exit;
+      end;
+      if not IsSingle then Continue;
+      for Endpoint:=LowCode to Min(HighCode,127) do Include(Members,AnsiChar(Endpoint));
+      if HighCode>127 then
+      begin
+        if (Options and Caseless)<>0 then Exit;
+        Endpoint:=Length(ClassRanges);
+        SetLength(ClassRanges,Endpoint+1);
+        ClassRanges[Endpoint].First:=Max(LowCode,128);
+        ClassRanges[Endpoint].Last:=HighCode;
+      end;
+    end;
+    ClassBytes:=Members;
+    if (Options and Caseless)<>0 then
+      for Member:='a' to 'z' do
+        if (Member in Members) or (UpCase(Member) in Members) then
+        begin
+          Include(ClassBytes,Member);
+          Include(ClassBytes,UpCase(Member));
+        end;
+    Result:=True;
+  end;
+
   function ReplaceLiteralPattern(const Pattern:string; const Captures:array of TCaptureSpan):Boolean;
-  type TClassRange=record First,Last:Integer; end;
-    TAlternative=record
+  type TAlternative=record
       Text:string;
       StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd:Boolean;
       StartWord,EndWord:Char;
       NextMatch:SizeInt;
     end;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of TAlternative;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:TClassBytes; ClassRanges:TClassRanges; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
@@ -119,128 +245,6 @@ var
       Result:=Input;
       for Index:=1 to Length(Input) do
         if Result[Index] in ['A'..'Z'] then Result[Index]:=Chr(Ord(Result[Index])+32);
-    end;
-
-    function ReadScalar(const Input:string; var Position:SizeInt; Last:SizeInt):Integer;
-    var Lead,Next,Remaining,Minimum:Integer;
-    begin
-      Result:=-1;
-      if Position>Last then Exit;
-      Lead:=Ord(Input[Position]);
-      Inc(Position);
-      if Lead<128 then Exit(Lead);
-      case Lead of
-        $C2..$DF: begin Lead:=Lead and $1F; Remaining:=1; Minimum:=$80; end;
-        $E0..$EF: begin Lead:=Lead and $0F; Remaining:=2; Minimum:=$800; end;
-        $F0..$F4: begin Lead:=Lead and $07; Remaining:=3; Minimum:=$10000; end;
-        else Exit;
-      end;
-      while Remaining>0 do
-      begin
-        if Position>Last then Exit;
-        Next:=Ord(Input[Position]);
-        if (Next and $C0)<>$80 then Exit;
-        Lead:=(Lead shl 6) or (Next and $3F);
-        Inc(Position);
-        Dec(Remaining);
-      end;
-      if (Lead>=Minimum) and (Lead<=$10FFFF) and ((Lead<$D800) or (Lead>$DFFF)) then Result:=Lead;
-    end;
-
-    function ParseBracketClass:Boolean;
-    const
-      DigitBytes=['0'..'9'];
-      SpaceBytes=[#9,#10,#12,#13,' '];
-      WordBytes=['0'..'9','a'..'z','A'..'Z','_'];
-      AllBytes=[#0..#255];
-    var Index,Endpoint:SizeInt; LowCode,HighCode:Integer; Member:AnsiChar;
-      IsSingle,HighSingle:Boolean;
-      Members:set of AnsiChar;
-
-      function ReadMember(out Number:Integer; out SingleByte:Boolean):Boolean;
-      var ByteValue:AnsiChar;
-      begin
-        Result:=False;
-        if Index>=AtomEnd then Exit;
-        SingleByte:=True;
-        if Ord(Pattern[Index])>127 then
-        begin
-          Number:=ReadScalar(Pattern,Index,AtomEnd-1);
-          Exit(Number>=0);
-        end;
-        ByteValue:=Pattern[Index];
-        Inc(Index);
-        if ByteValue=#92 then
-        begin
-          if Index>=AtomEnd then Exit;
-          ByteValue:=Pattern[Index];
-          Inc(Index);
-          SingleByte:=not (ByteValue in ['d','D','s','S','w','W']);
-          case ByteValue of
-            'd': Members:=Members+DigitBytes;
-            'D': Members:=Members+(AllBytes-DigitBytes);
-            's': Members:=Members+SpaceBytes;
-            'S': Members:=Members+(AllBytes-SpaceBytes);
-            'w': Members:=Members+WordBytes;
-            'W': Members:=Members+(AllBytes-WordBytes);
-            'x':
-              begin
-                Exit(ReadHexEscape(Pattern,Index,AtomEnd-1,Number));
-              end;
-            'b': ByteValue:=#8;
-            't': ByteValue:=#9;
-            'n': ByteValue:=#10;
-            'v': ByteValue:=#11;
-            'f': ByteValue:=#12;
-            'r': ByteValue:=#13;
-            '[',']','-','^',#92: ;
-            else Exit;
-          end;
-        end
-        else if ByteValue in ['[',']'] then Exit;
-        Number:=Ord(ByteValue);
-        Result:=True;
-      end;
-
-    begin
-      Result:=False;
-      if (AtomEnd-PatternAt<2) or (Pattern[PatternAt]<>'[') or (Pattern[AtomEnd]<>']') then Exit;
-      Index:=PatternAt+1;
-      Negated:=Pattern[Index]='^';
-      if Negated then Inc(Index);
-      if Index>=AtomEnd then Exit;
-      Members:=[];
-      SetLength(ClassRanges,0);
-      while Index<AtomEnd do
-      begin
-        if not ReadMember(LowCode,IsSingle) then Exit;
-        HighCode:=LowCode;
-        if (Index+1<AtomEnd) and (Pattern[Index]='-') then
-        begin
-          Inc(Index);
-          if not IsSingle or not ReadMember(HighCode,HighSingle) or
-            not HighSingle or (HighCode<LowCode) then Exit;
-        end;
-        if not IsSingle then Continue;
-        for Endpoint:=LowCode to Min(HighCode,127) do Include(Members,AnsiChar(Endpoint));
-        if HighCode>127 then
-        begin
-          if (Options and Caseless)<>0 then Exit;
-          Endpoint:=Length(ClassRanges);
-          SetLength(ClassRanges,Endpoint+1);
-          ClassRanges[Endpoint].First:=Max(LowCode,128);
-          ClassRanges[Endpoint].Last:=HighCode;
-        end;
-      end;
-      ClassBytes:=Members;
-      if (Options and Caseless)<>0 then
-        for Member:='a' to 'z' do
-          if (Member in Members) or (UpCase(Member) in Members) then
-          begin
-            Include(ClassBytes,Member);
-            Include(ClassBytes,UpCase(Member));
-          end;
-      Result:=True;
     end;
 
     function MatchesClass(Position:SizeInt):Boolean;
@@ -368,7 +372,8 @@ var
     if (AtomEnd=PatternAt) and (Pattern[PatternAt]='.') then CharacterClass:='.'
     else if (AtomEnd=PatternAt+1) and (Pattern[PatternAt]=#92) and
       (Pattern[PatternAt+1] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[PatternAt+1]
-    else if ParseBracketClass then CharacterClass:='[';
+    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,ClassRanges,Negated) then
+      CharacterClass:='[';
     if (CharacterClass=#0) and (AtomEnd=PatternAt) and
       (Pattern[PatternAt] in [' '..'~']) and
       not (Pattern[PatternAt] in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|']) and
@@ -776,10 +781,14 @@ var
     Result:=ReplaceLiteralPattern(LeadingAnchor+Encoded+TrailingAnchor,Captures);
   end;
 
-  function ReplaceRepeatedLiteralSequence:Boolean;
+  function ReplaceAtomSequence:Boolean;
   type
     TAtom=record
-      Literal:Char;
+      Literal:Integer;
+      Kind:Char;
+      ClassBytes:TClassBytes;
+      ClassRanges:TClassRanges;
+      Negated:Boolean;
       Minimum,Maximum:SizeInt;
       Lazy:Boolean;
     end;
@@ -787,10 +796,10 @@ var
   var
     Atoms:array of TAtom;
     Atom:TAtom;
-    Ends,FollowingEnds,Nearest,Swap:TPositions;
-    At,Index,AtomIndex,LastPosition,RepeatCount,RunEnd,LowFinish,HighFinish,
-      Finish,Cursor,SearchAt,Found:SizeInt;
-    Subject,Text:string;
+    Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
+    At,Index,AtomIndex,LastPosition,SpecialCount,RunEnd,LowFinish,HighFinish,
+      Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd:SizeInt;
+    Text:string;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode:Boolean;
 
     function ReadCount(out Number:SizeInt):Boolean;
@@ -808,33 +817,60 @@ var
     end;
 
     function ReadAtom:Boolean;
+    var ByteValue:Char; StartAt:SizeInt;
     begin
       Result:=False;
-      Atom.Literal:=Pattern[At];
+      Atom.Kind:='L';
+      Atom.ClassRanges:=nil;
+      StartAt:=At;
+      ByteValue:=Pattern[At];
       Inc(At);
-      if Atom.Literal=#92 then
+      case ByteValue of
+        '[':
+          begin
+            while (At<=Length(Pattern)) and (Pattern[At]<>']') do
+            begin
+              if Pattern[At]=#92 then Inc(At);
+              Inc(At);
+            end;
+            if (At>Length(Pattern)) or
+               not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.ClassRanges,Atom.Negated) then Exit;
+            Inc(At);
+            Atom.Kind:='[';
+          end;
+        '.': Atom.Kind:='.';
+        #92:
+          begin
+            if At>Length(Pattern) then Exit;
+            ByteValue:=Pattern[At];
+            Inc(At);
+            case ByteValue of
+              'd','D','s','S','w','W': Atom.Kind:=ByteValue;
+              't': ByteValue:=#9;
+              'n': ByteValue:=#10;
+              'v': ByteValue:=#11;
+              'f': ByteValue:=#12;
+              'r': ByteValue:=#13;
+              '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
+              else Exit;
+            end;
+          end;
+        '^','$','*','+','?','(',')',']','{','}','|': Exit;
+      end;
+      Atom.Literal:=Ord(ByteValue);
+      if Atom.Literal>127 then
       begin
-        if At>Length(Pattern) then Exit;
-        Atom.Literal:=Pattern[At];
-        Inc(At);
-        case Atom.Literal of
-          't': Atom.Literal:=#9;
-          'n': Atom.Literal:=#10;
-          'v': Atom.Literal:=#11;
-          'f': Atom.Literal:=#12;
-          'r': Atom.Literal:=#13;
-          '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
-          else Exit;
-        end;
-      end
-      else if Atom.Literal in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
+        At:=StartAt;
+        Atom.Literal:=ReadScalar(Pattern,At,Length(Pattern));
+        if (Atom.Literal<0) or CaselessMode then Exit;
+      end;
+      if CaselessMode and (Atom.Kind='L') then Atom.Literal:=Ord(UpCase(ByteValue));
+      if Atom.Kind<>'L' then Inc(SpecialCount);
       Atom.Minimum:=1;
       Atom.Maximum:=1;
       Atom.Lazy:=False;
       if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
       begin
-        // UTF-8 literals occupy several bytes. Only ASCII atoms may repeat here.
-        if Ord(Atom.Literal)>127 then Exit;
         case Pattern[At] of
           '?': begin Atom.Minimum:=0; Inc(At); end;
           '*': begin Atom.Minimum:=0; Atom.Maximum:=MaxInt; Inc(At); end;
@@ -857,14 +893,39 @@ var
         end;
         Atom.Lazy:=(At<=Length(Pattern)) and (Pattern[At]='?');
         if Atom.Lazy then Inc(At);
-        Inc(RepeatCount);
-      end;
-      if CaselessMode then
-      begin
-        if Ord(Atom.Literal)>127 then Exit;
-        Atom.Literal:=UpCase(Atom.Literal);
+        Inc(SpecialCount);
       end;
       Result:=True;
+    end;
+
+    function MatchesAtom(Position:SizeInt):Boolean;
+    var InClass:Boolean; Range:TClassRange; Scalar:SizeInt;
+    begin
+      Scalar:=Scalars[Position];
+      case Atom.Kind of
+        'L':
+          begin
+            if CaselessMode and (Scalar<128) then Scalar:=Ord(UpCase(Char(Scalar)));
+            Result:=Scalar=Atom.Literal;
+          end;
+        '[':
+          begin
+            InClass:=Value[Offsets[Position]] in Atom.ClassBytes;
+            if not InClass then
+              for Range in Atom.ClassRanges do
+                if (Scalar>=Range.First) and (Scalar<=Range.Last) then
+                begin
+                  InClass:=True;
+                  Break;
+                end;
+            Result:=InClass<>Atom.Negated;
+          end;
+        '.': Result:=((Options and DotAll)<>0) or (Scalar<>10);
+        'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
+        's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
+        'w','W': Result:=((Scalar<=127) and (Char(Scalar) in ['a'..'z','A'..'Z','0'..'9','_']))=(Atom.Kind='w');
+        else Result:=False;
+      end;
     end;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
@@ -895,7 +956,7 @@ var
     MultilineMode:=(Options and Multiline)<>0;
     CaselessMode:=(Options and Caseless)<>0;
     if CaselessMode and ((Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0)) then Exit;
-    RepeatCount:=0;
+    SpecialCount:=0;
     while At<=Length(Pattern) do
     begin
       AbsoluteEnd:=Copy(Pattern,At,MaxInt)=#92+'z';
@@ -905,19 +966,26 @@ var
       SetLength(Atoms,Length(Atoms)+1);
       Atoms[High(Atoms)]:=Atom;
     end;
-    if (RepeatCount=0) or (Length(Atoms)<2) then Exit;
+    if (SpecialCount=0) or (Length(Atoms)<2) then Exit;
 
-    Subject:=Value;
-    if CaselessMode then
-      for Index:=1 to Length(Subject) do
-        if Subject[Index] in ['a'..'z'] then Subject[Index]:=UpCase(Subject[Index]);
-    LastPosition:=Length(Subject)+1;
+    SetLength(Offsets,Length(Value)+2);
+    SetLength(Scalars,Length(Value)+2);
+    LastPosition:=1;
+    ByteAt:=1;
+    while ByteAt<=Length(Value) do
+    begin
+      Offsets[LastPosition]:=ByteAt;
+      Scalars[LastPosition]:=ReadScalar(Value,ByteAt,Length(Value));
+      if Scalars[LastPosition]<0 then Exit;
+      Inc(LastPosition);
+    end;
+    Offsets[LastPosition]:=ByteAt;
     SetLength(Ends,LastPosition+1);
     SetLength(FollowingEnds,LastPosition+1);
     SetLength(Nearest,LastPosition+1);
     for Index:=1 to LastPosition do
       if not EndAnchor or (Index=LastPosition) or
-         (MultilineMode and not AbsoluteEnd and (Subject[Index]=#10)) then
+         (MultilineMode and not AbsoluteEnd and (Scalars[Index]=10)) then
         FollowingEnds[Index]:=Index;
 
     // Each row records where the remaining sequence ends from each position.
@@ -944,7 +1012,7 @@ var
       RunEnd:=LastPosition;
       for Index:=LastPosition downto 1 do
       begin
-        if (Index<LastPosition) and (Subject[Index]<>Atom.Literal) then RunEnd:=Index;
+        if (Index<LastPosition) and not MatchesAtom(Index) then RunEnd:=Index;
         Ends[Index]:=0;
         LowFinish:=Index+Atom.Minimum;
         if LowFinish>RunEnd then Continue;
@@ -973,18 +1041,19 @@ var
       Found:=SearchAt;
       Finish:=FollowingEnds[Found];
       if (Finish<>0) and (not StartAnchor or (Found=1) or
-         (MultilineMode and not AbsoluteStart and (Subject[Found-1]=#10))) then
+         (MultilineMode and not AbsoluteStart and (Scalars[Found-1]=10))) then
       begin
-        Text:=ReplacementText(Found,Finish);
-        if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
-        Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
-        Cursor:=Finish;
+        ByteAt:=Offsets[Found];
+        MatchEnd:=Offsets[Finish];
+        Text:=ReplacementText(ByteAt,MatchEnd);
+        if (ByteAt-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
+        Output:=Output+Copy(Value,Cursor,ByteAt-Cursor)+Text;
+        Cursor:=MatchEnd;
         if not Global then Break;
         SearchAt:=Finish;
         if Finish>Found then Continue;
       end;
       Inc(SearchAt);
-      while (SearchAt<LastPosition) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
     end;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
     Output:=Output+Copy(Value,Cursor,MaxInt);
@@ -1012,7 +1081,7 @@ begin
       else Exit;
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
-    ReplaceRepeatedLiteralSequence then Exit(True);
+    ReplaceAtomSequence then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
