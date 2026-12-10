@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Wɔamfa kaad bi ankɔ sprint a awie mu: __reference__",
   "scrum-import-into-board-hint": "Paw WeKan bɔɔd a wɔayi adi anaa Scrum fael a wɔde twa mu. Sprint ne adeyi a bɔɔd yi wɔ dada no, wɔde bɔ ho, wɔnyɛ ho mmienu da. Wɔde kaad hyia wɔ ID so, anaa kaad nɔma ne din so; kaad a ɛnhyia no wɔkyerɛw na wɔgyaw saa. Hwɛ kan na hunu deɛ ɛbɛsesa.",
   "scrum-history-checkpoint-stuck": "Scrum nsesaeɛ a wɔsan, wɔsan yɛ anaa wɔsan de si hɔ bi gyinaa wɔ ntawntawdi so. Wɔasiw Scrum nsesaeɛ wɔ bɔɔd yi so kosi sɛ wɔbɛsiesie.",
-  "scrum-history-checkpoint-ask-admin": "Bɔɔd sohwɛfoɔ tumi san de akyi anaa ɔkora bɔɔd no sɛdeɛ ɛte."
+  "scrum-history-checkpoint-ask-admin": "Bɔɔd sohwɛfoɔ tumi san de akyi anaa ɔkora bɔɔd no sɛdeɛ ɛte.",
+  "scrum-history-checkpoint-discard": "Kora bɔɔd no sɛdeɛ ɛte",
+  "scrum-history-checkpoint-discard-confirm": "Kora nsɛm biara sɛdeɛ ɛte seesei, a nsesaeɛ a dwumadie a ɛgyinaeɛ no akyerɛw dada ka ho?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Korttia ei siirretty päättyneeseen sprinttiin: __reference__",
   "scrum-import-into-board-hint": "Valitse WeKan-taulun vientitiedosto tai Scrum-siirtotiedosto. Taulussa jo olevat sprintit ja julkaisut yhdistetään, eikä niistä koskaan luoda kaksoiskappaleita. Kortit yhdistetään tunnisteen tai kortin numeron ja otsikon perusteella; kortit, joille ei löydy vastinetta, luetellaan ja jätetään ennalleen. Tarkista tulevat muutokset ensin esikatselusta.",
   "scrum-history-checkpoint-stuck": "Scrum-muutosten kumoaminen, uudelleentekeminen tai palauttaminen pysähtyi ristiriitaan. Taulun Scrum-muokkaukset on estetty, kunnes ristiriita on ratkaistu.",
-  "scrum-history-checkpoint-ask-admin": "Taulun ylläpitäjä voi palauttaa aiemman tilan tai säilyttää taulun ennallaan."
+  "scrum-history-checkpoint-ask-admin": "Taulun ylläpitäjä voi palauttaa aiemman tilan tai säilyttää taulun ennallaan.",
+  "scrum-history-checkpoint-discard": "Säilytä taulu ennallaan",
+  "scrum-history-checkpoint-discard-confirm": "Säilytetäänkö kaikki tietueet nykyisessä tilassaan, myös pysähtyneen toiminnon jo kirjoittamat muutokset?"
 }

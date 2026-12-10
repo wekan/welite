@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Na carta nun fu spustata nta n'iterazzioni finuta: __reference__",
   "scrum-import-into-board-hint": "Scegghi un schedariu d'esportazzioni di na tavula WeKan o di trasfirimentu Scrum. Li iterazzioni e li virsioni chi sunnu già nta sta tavula vennu culligati, mai duplicati. Li carti vennu assuciati pi ID, o pi nùmmaru e tìtulu di la carta; li carti senza currispunnenza vennu elencati e lassati senza canciamenti. Talìa prima l'antiprima pi vidiri chi cosa cancia.",
   "scrum-history-checkpoint-stuck": "Un annullamentu, un rifacimentu o un riprìstinu di canciamenti Scrum si firmau pi un cunflittu. Li mudìfichi Scrum nta sta tavula sunnu bluccati finu a quannu si risolvi.",
-  "scrum-history-checkpoint-ask-admin": "Un amministraturi di la tavula pò turnari nnarrè o tèniri la tavula com'è."
+  "scrum-history-checkpoint-ask-admin": "Un amministraturi di la tavula pò turnari nnarrè o tèniri la tavula com'è.",
+  "scrum-history-checkpoint-discard": "Teni la tavula com'è",
+  "scrum-history-checkpoint-discard-confirm": "Tèniri ogni riggistru com'è ora, cumprisi li canciamenti chi l'operazzioni firmata scrissi già?"
 }

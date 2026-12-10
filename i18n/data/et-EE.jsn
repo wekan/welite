@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kaarti ei viidud lõpetatud sprinti: __reference__",
   "scrum-import-into-board-hint": "Valige WeKani tahvli eksport või Scrumi ülekandefail. Sellel tahvlil juba olevad sprindid ja väljalasked seotakse, neid ei dubleerita kunagi. Kaardid sobitatakse ID või kaardi numbri ja pealkirja järgi; vasteta kaardid loetletakse ja jäetakse muutmata. Vaadake esmalt eelvaadet, et näha, mis muutub.",
   "scrum-history-checkpoint-stuck": "Scrumi muudatuste tagasivõtmine, uuestitegemine või taastamine peatus konflikti tõttu. Selle tahvli Scrumi andmete muutmine on kuni konflikti lahendamiseni blokeeritud.",
-  "scrum-history-checkpoint-ask-admin": "Tahvli haldur saab muudatused tagasi pöörata või säilitada tahvli praeguse oleku."
+  "scrum-history-checkpoint-ask-admin": "Tahvli haldur saab muudatused tagasi pöörata või säilitada tahvli praeguse oleku.",
+  "scrum-history-checkpoint-discard": "Säilita tahvli praegune olek",
+  "scrum-history-checkpoint-discard-confirm": "Kas jätta kõik kirjed praegusesse olekusse, sealhulgas muudatused, mille peatunud toiming juba kirjutas?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "May kard na hindi inilipat sa tapos nang sprint: __reference__",
   "scrum-import-into-board-hint": "Pumili ng export ng pisara ng WeKan o Scrum transfer file. Iniuugnay ang mga sprint at paglabas na mayroon na ang pisarang ito, hindi kailanman dinodoble. Itinutugma ang mga kard ayon sa ID, o ayon sa numero at pamagat ng kard; ang mga kard na hindi tugma ay inililista at hindi binabago. Silipin muna para makita kung ano ang magbabago.",
   "scrum-history-checkpoint-stuck": "Huminto dahil sa conflict ang pag-undo, pag-redo o pagbabalik ng mga pagbabago sa Scrum. Naka-block ang mga pag-edit ng Scrum sa pisarang ito hanggang malutas ito.",
-  "scrum-history-checkpoint-ask-admin": "Maaari itong i-rollback ng isang tagapangasiwa ng pisara o panatilihin ang pisara kung ano ito."
+  "scrum-history-checkpoint-ask-admin": "Maaari itong i-rollback ng isang tagapangasiwa ng pisara o panatilihin ang pisara kung ano ito.",
+  "scrum-history-checkpoint-discard": "Panatilihin ang pisara kung ano ito",
+  "scrum-history-checkpoint-discard-confirm": "Panatilihin ang bawat tala kung ano ito ngayon, kasama ang mga pagbabagong naisulat na ng nakahintong operasyon?"
 }

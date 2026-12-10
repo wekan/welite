@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ce amatlapalli amo ocuicac ipan ce sprint tlamic: __reference__",
   "scrum-import-into-board-hint": "Xicpehpena ce WeKan huapalli iquixtiliz noso Scrum itlanamac. Sprintmeh ihuan tlaquixtiliztli tlen ye quipia inin huapalli mohuilpiah, amo quemman moompayotiah. Amatlapaltin monamiquih ica ID, noso ica amatlapalli itlapohual ihuan itocayo; amatlapaltin tlen amo monamiquih monextiah ihuan amo mopatlah. Achtopa xiquitta tlen mopatlaz.",
   "scrum-history-checkpoint-stuck": "Ce tlacuepaliztli, occepa chihualiztli noso Scrum itlapatlaliz icuepaliz omoquetz ipan ce netehuiliztli. Scrum itlapatlaliz ipan inin huapalli motzacuah hasta moyectiliz.",
-  "scrum-history-checkpoint-ask-admin": "Ce huapalli itlayecani huel quicuepaz noso quipiyaz huapalli quen ca."
+  "scrum-history-checkpoint-ask-admin": "Ce huapalli itlayecani huel quicuepaz noso quipiyaz huapalli quen ca.",
+  "scrum-history-checkpoint-discard": "Xicpiya huapalli quen ca",
+  "scrum-history-checkpoint-discard-confirm": "¿Xicpiya nochi tlahcuilolli quen ca axcan, ica tlapatlaliztli tlen tequitiliztli omoquetz ye oquintlahcuilo?"
 }

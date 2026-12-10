@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Non se moveu unha tarxeta a un sprint finalizado: __reference__",
   "scrum-import-into-board-hint": "Escolle unha exportación de taboleiro WeKan ou un ficheiro de transferencia Scrum. Os sprints e as versións que xa ten este taboleiro vincúlanse, nunca se duplican. As tarxetas relaciónanse polo ID ou polo número e o título da tarxeta; as que non coinciden amósanse nunha lista e déixanse sen cambios. Fai primeiro unha vista previa para ver o que cambiará.",
   "scrum-history-checkpoint-stuck": "Unha operación de desfacer, refacer ou restaurar cambios Scrum detívose por un conflito. A edición de Scrum neste taboleiro está bloqueada ata que se resolva.",
-  "scrum-history-checkpoint-ask-admin": "Un administrador do taboleiro pode reverter os cambios ou conservar o taboleiro tal como está."
+  "scrum-history-checkpoint-ask-admin": "Un administrador do taboleiro pode reverter os cambios ou conservar o taboleiro tal como está.",
+  "scrum-history-checkpoint-discard": "Conservar o taboleiro tal como está",
+  "scrum-history-checkpoint-discard-confirm": "Conservar todos os rexistros tal como están agora, incluídos os cambios que a operación detida xa escribiu?"
 }

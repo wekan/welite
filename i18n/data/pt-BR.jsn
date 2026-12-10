@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Um cartão não foi movido para um sprint concluído: __reference__",
   "scrum-import-into-board-hint": "Escolha uma exportação de um quadro WeKan ou um arquivo de transferência Scrum. Os sprints e as versões já existentes neste quadro são associados, nunca duplicados. Os cartões são associados pelo ID ou pelo número do cartão e título; os cartões sem correspondência são listados e permanecem inalterados. Consulte primeiro a prévia para ver as alterações previstas.",
   "scrum-history-checkpoint-stuck": "Uma operação para desfazer, refazer ou restaurar alterações Scrum parou devido a um conflito. As edições Scrum neste quadro estão bloqueadas até que o conflito seja resolvido.",
-  "scrum-history-checkpoint-ask-admin": "Um administrador do quadro pode reverter as alterações ou manter o quadro como está."
+  "scrum-history-checkpoint-ask-admin": "Um administrador do quadro pode reverter as alterações ou manter o quadro como está.",
+  "scrum-history-checkpoint-discard": "Manter o quadro como está",
+  "scrum-history-checkpoint-discard-confirm": "Manter cada registro no estado atual, incluindo as alterações que a operação interrompida já escreveu?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kāore tētahi kāri i nukuhia ki tētahi wā mahi poto kua oti: __reference__",
   "scrum-import-into-board-hint": "Kōwhiria he kaweake papa WeKan, he kōnae whakawhiti Scrum rānei. Ka honoa ngā wā mahi poto me ngā tukunga kei tēnei papa kē, kāore e tāruatia. Ka whakahāngaitia ngā kāri mā te ID, mā te tau me te taitara o te kāri rānei; ka whakarārangitia ngā kāri kāore e hāngai, ka waiho kia kore e panonitia. Tirohia te arokite i te tuatahi kia kite ai i ngā panonitanga.",
   "scrum-history-checkpoint-stuck": "Kua mutu te wetewete, te mahi anō, te whakaora rānei i ngā panonitanga Scrum nā tētahi taupatupatu. Kua aukatia ngā whakatikatika Scrum ki tēnei papa kia whakatauria rā anō te taupatupatu.",
-  "scrum-history-checkpoint-ask-admin": "Ka taea e tētahi kaiwhakahaere papa te whakahoki ki te āhua o mua, te pupuri rānei i te papa pēnei tonu."
+  "scrum-history-checkpoint-ask-admin": "Ka taea e tētahi kaiwhakahaere papa te whakahoki ki te āhua o mua, te pupuri rānei i te papa pēnei tonu.",
+  "scrum-history-checkpoint-discard": "Puritia te papa pēnei tonu",
+  "scrum-history-checkpoint-discard-confirm": "Puritia ngā pūkete katoa ki ō rātou āhua o nāianei, tae atu ki ngā panonitanga kua tuhia kētia e te mahi kua mutu?"
 }

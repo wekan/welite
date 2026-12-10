@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kad no petopätükon ini sprint pefinöl: __reference__",
   "scrum-import-into-board-hint": "Välolös seveigi taba WeKan u ragivi lovepola ela Scrum. Sprints e dabükots, kelis tab at ya labon, payümons, neföro patelükons. Kads pakobükons ma ID, u ma num e tiäd kada; kads no baiädöl palisedons e no pavotükons. Logolös büo ad logön, kisi ovotikon.",
   "scrum-history-checkpoint-stuck": "Sädunam, dönudunam u gegetükam votükamas ela Scrum estopon sekü feit. Redakams ela Scrum su tab at peblokons jüs pasolvon.",
-  "scrum-history-checkpoint-ask-admin": "Guvan taba kanon gegolükön oni u kipön tabi äsä binon."
+  "scrum-history-checkpoint-ask-admin": "Guvan taba kanon gegolükön oni u kipön tabi äsä binon.",
+  "scrum-history-checkpoint-discard": "Kipön tabi äsä binon",
+  "scrum-history-checkpoint-discard-confirm": "Kipön penedi alik äsä binon anu, keninükamü votükams, kelis dunod pestopöl ya epenon?"
 }

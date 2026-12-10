@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kartad ei sirtud lopnuhe sprintaha: __reference__",
   "scrum-import-into-board-hint": "Valiče WeKan-laudan eksport vai Scrum-sirdandan fail. Sprintad i versijad, kudambad om jo necil laudal, ühtenzoittas, nikonz ei kahtenzoitagoi. Kartad ühtejitetas ID:n mödhe, vai kartan lugun i nimen mödhe; kartad, kudambad ei sobigoi, ozutadas i jäetas ningoi. Ezmäi kacu, midä vajehtase.",
   "scrum-history-checkpoint-stuck": "Scrum-vajehtusiden pördand, udeskerdand vai sauvomine seižui konfliktal. Scrum-vajehtused necil laudal oma estetud, kuni se ei ole sel'genzoittud.",
-  "scrum-history-checkpoint-ask-admin": "Laudan administrator voib pörta sen tagaze vai jätta laudan muga, kut se om."
+  "scrum-history-checkpoint-ask-admin": "Laudan administrator voib pörta sen tagaze vai jätta laudan muga, kut se om.",
+  "scrum-history-checkpoint-discard": "Jätta laud muga, kut se om",
+  "scrum-history-checkpoint-discard-confirm": "Jätta jogahine kirjutez muga, kut se om nügüd', mülütaden vajehtused, kudambid seižutadud operacii jo kirjuti?"
 }

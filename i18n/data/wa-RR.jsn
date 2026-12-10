@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "An usa nga kard diri iginbalhin ngadto ha natapos nga sprint: __reference__",
   "scrum-import-into-board-hint": "Pili hin WeKan nga export han pisara o Scrum nga transfer file. An mga sprint ngan release nga aada na hini nga pisara in ginlilink, diri gindodoble. An mga kard ginpaparehas pinaagi han ID, o pinaagi han numero ngan titulo han kard; an mga kard nga diri parehas ginlilista ngan diri ginbabag-o. Kitaa anay an preview basi makita kon ano an mababag-o.",
   "scrum-history-checkpoint-stuck": "An pag-undo, pag-redo o pagbalik han mga pagbag-o han Scrum in naundang ha usa nga kontra. An pag-edit han Scrum hini nga pisara ginbabarangan tubtob masulbad ini.",
-  "scrum-history-checkpoint-ask-admin": "An administrador han pisara mahimo magbalik hini o maghibilin han pisara sugad hit iya kahimtang."
+  "scrum-history-checkpoint-ask-admin": "An administrador han pisara mahimo magbalik hini o maghibilin han pisara sugad hit iya kahimtang.",
+  "scrum-history-checkpoint-discard": "Hibilina an pisara sugad hit iya kahimtang",
+  "scrum-history-checkpoint-discard-confirm": "Hibilinon an kada rekord sugad hit iya kahimtang yana, upod an mga pagbag-o nga nasurat na han naundang nga operasyon?"
 }

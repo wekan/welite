@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ni symudwyd cerdyn i sbrint sydd wedi gorffen: __reference__",
   "scrum-import-into-board-hint": "Dewiswch ffeil allforio bwrdd WeKan neu ffeil trosglwyddo Scrum. Caiff sbrintiau a rhyddhadau sydd eisoes ar y bwrdd hwn eu cysylltu, byth eu dyblygu. Caiff cardiau eu paru yn ôl ID, neu yn ôl rhif a theitl y cerdyn; caiff cardiau heb gyfatebiaeth eu rhestru a’u gadael heb eu newid. Edrychwch ar y rhagolwg yn gyntaf i weld beth fydd yn newid.",
   "scrum-history-checkpoint-stuck": "Stopiodd dadwneud, ailwneud neu adfer newidiadau Scrum oherwydd gwrthdaro. Mae newidiadau Scrum ar y bwrdd hwn wedi’u rhwystro nes bod y gwrthdaro wedi’i ddatrys.",
-  "scrum-history-checkpoint-ask-admin": "Gall gweinyddwr y bwrdd ddychwelyd i’r cyflwr blaenorol neu gadw’r bwrdd fel y mae."
+  "scrum-history-checkpoint-ask-admin": "Gall gweinyddwr y bwrdd ddychwelyd i’r cyflwr blaenorol neu gadw’r bwrdd fel y mae.",
+  "scrum-history-checkpoint-discard": "Cadw’r bwrdd fel y mae",
+  "scrum-history-checkpoint-discard-confirm": "Cadw pob cofnod fel y mae nawr, gan gynnwys y newidiadau a ysgrifennwyd eisoes gan y weithred a stopiodd?"
 }

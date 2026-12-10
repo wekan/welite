@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kaardiyay wurssettida sprint-a giddo sirssettibeenna: __reference__",
   "scrum-import-into-board-hint": "WeKan bookkiyaa kessuwaa woykko Scrum sirssiyo fayliyaa doora. Ha bookkiyan kase de'iya sprint-tinne kessuwati gattettoosona, naa'u toho medhettokkona. Kaardiyati ID-n, woykko kaardiyaa qoodaaninne sunttan gaittettoosona; gaittonna kaardiyati xaafettidi laamettokkona. Aybee laamettiyaakko be'anaw koyro sinttan xeella.",
   "scrum-history-checkpoint-stuck": "Scrum laamettaa guyye simmissiyoogee, zaarada oottiyoogee woykko zaariyoogee palaman eqqiis. Ha bookkiyan Scrum laammiyoogee a birshshettana gakkanaw diggettiis.",
-  "scrum-history-checkpoint-ask-admin": "Bookkiya alaafiyaa a guyye simmissana woykko bookkiyaa de'iyo mala naagana danddayees."
+  "scrum-history-checkpoint-ask-admin": "Bookkiya alaafiyaa a guyye simmissana woykko bookkiyaa de'iyo mala naagana danddayees.",
+  "scrum-history-checkpoint-discard": "Bookkiyaa de'iyo mala naaga",
+  "scrum-history-checkpoint-discard-confirm": "Eqqida oosoy kase xaafida laamettaa gujjada, xaafay ubbaa ha'i de'iyo mala naagane?"
 }

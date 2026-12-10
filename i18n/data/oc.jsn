@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Una carta es pas estada desplaçada dins una iteracion acabada: __reference__",
   "scrum-import-into-board-hint": "Causissètz un fichièr d'exportacion d'un tablèu WeKan o de transferiment Scrum. Las iteracions e las versions ja presentas dins aqueste tablèu son ligadas, jamai duplicadas. Las cartas son associadas segon l'ID, o segon lo numèro e lo títol de la carta; las cartas sens correspondéncia son listadas e daissadas sens cambiament. Agachatz d'en primièr l'apercebut per veire çò que cambiarà.",
   "scrum-history-checkpoint-stuck": "Una anullacion, un restabliment o una restauracion de cambiaments Scrum s'es arrestada per causa d'un conflicte. Las modificacions Scrum dins aqueste tablèu son blocadas fins que lo conflicte siá resolgut.",
-  "scrum-history-checkpoint-ask-admin": "Un administrator del tablèu pòt tornar en arrièr o conservar lo tablèu tal coma es."
+  "scrum-history-checkpoint-ask-admin": "Un administrator del tablèu pòt tornar en arrièr o conservar lo tablèu tal coma es.",
+  "scrum-history-checkpoint-discard": "Conservatz lo tablèu tal coma es",
+  "scrum-history-checkpoint-discard-confirm": "Conservar cada enregistrament tal coma es ara, amb los cambiaments que l'operacion arrestada a ja escriches?"
 }

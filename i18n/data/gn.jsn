@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Peteĩ kuatia'i noñemongu'éi peteĩ sprint opámavape: __reference__",
   "scrum-import-into-board-hint": "Eiporavo peteĩ WeKan peteĩcha mosẽ térã Scrum ñembohasa marandurenda. Sprint ha ñemosẽ ko peteĩcha oguerekómava ojejoaju, ndojejapói mokõijey. Kuatia'i ojejoja ID rupive, térã kuatia'i papapy ha héra rupive; kuatia'i ndojojoguáiva oñemohenda ha ojeheja ndoñemoambuéi. Ehecha raẽ mba'épa oñemoambuéta.",
   "scrum-history-checkpoint-stuck": "Peteĩ Scrum ñemoambue ñembojevy, ñembojevyjey térã ñemoĩjey opyta peteĩ joavýpe. Scrum ñembosako'i ko peteĩchápe ojejoko oñemoĩporã peve.",
-  "scrum-history-checkpoint-ask-admin": "Peteĩ peteĩcha sãmbyhyhára ikatu ombojevy térã oñongatu peteĩcha oĩháicha."
+  "scrum-history-checkpoint-ask-admin": "Peteĩ peteĩcha sãmbyhyhára ikatu ombojevy térã oñongatu peteĩcha oĩháicha.",
+  "scrum-history-checkpoint-discard": "Eñongatu peteĩcha oĩháicha",
+  "scrum-history-checkpoint-discard-confirm": "Eñongatu opaite jehaipyre oĩháicha ko'ág̃a, ñemoambue tembiapo opytáva ohaimava'ekue avei?"
 }

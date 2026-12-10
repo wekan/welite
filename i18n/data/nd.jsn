@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ikhadi kalihanjiswanga ku-sprint eseqediwe: __reference__",
   "scrum-import-into-board-hint": "Khetha ukuthumela kwebhodi likaWeKan loba ifayili yokudlulisela ye-Scrum. Ama-sprint lokukhutshwa le bhodi esela kona kuyaxhumaniswa, kakuphindwa. Amakhadi afaniswa nge-ID, loba ngenombolo yekhadi lesihloko; amakhadi angafanani ayabhalwa njalo atshiywe enjalo. Bona kuqala ukuze ubone okuzatshintsha.",
   "scrum-history-checkpoint-stuck": "Ukubuyisela emuva, ukuphinda loba ukubuyisela kwezinguquko ze-Scrum kwema ngenxa yokungqubuzana. Ukuhlela kwe-Scrum kule bhodi kuvinjiwe kuze kuxazululwe.",
-  "scrum-history-checkpoint-ask-admin": "Umphathi webhodi angakubuyisela emuva loba agcine ibhodi linjalo."
+  "scrum-history-checkpoint-ask-admin": "Umphathi webhodi angakubuyisela emuva loba agcine ibhodi linjalo.",
+  "scrum-history-checkpoint-discard": "Gcina ibhodi linjalo",
+  "scrum-history-checkpoint-discard-confirm": "Gcina yonke imibhalo injalo khathesi, kuhlanganisa lezinguquko umsebenzi omileyo osuzibhalile?"
 }

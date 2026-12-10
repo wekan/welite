@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kartal eggitaaka e sprint timmungo: __reference__",
   "scrum-import-into-board-hint": "Suɓo yaltingol alluwal WeKan walla fiilde dirtingol Scrum. Sprints e yaltine ɗe alluwal ngal jogii tawo ina jokkondira, ɗi ɗiɗitinataake abada. Karte ina fotondira e ID, walla e limre kartal e innde; karte ɗe fotondiraani ina mbinndaa tee ina njoppee no ngonnoo. Yiy tawo ngam anndude ko waylotoo.",
   "scrum-history-checkpoint-stuck": "Firtugol, waɗtugol walla artirgol bayle Scrum darii e luure. Taƴtooji Scrum e alluwal ngal ina kaɗaa haa ɗum ñaawee.",
-  "scrum-history-checkpoint-ask-admin": "Jiiloowo alluwal ina waawi rutto caggal walla jogitde alluwal ngal no wonirngal."
+  "scrum-history-checkpoint-ask-admin": "Jiiloowo alluwal ina waawi rutto caggal walla jogitde alluwal ngal no wonirngal.",
+  "scrum-history-checkpoint-discard": "Jogit alluwal ngal no wonirngal",
+  "scrum-history-checkpoint-discard-confirm": "Jogit kala winndannde no woniri jooni, e bayle ɗe gollal dariingal ngal winndi tawo?"
 }

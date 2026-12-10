@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ny veu karten movys yn sprint gorfennys: __reference__",
   "scrum-import-into-board-hint": "Dewisewgh esperth estyllen WeKan po restren treusperth Scrum. Sprintow ha dyllansow a's teves an estyllen ma seulabrys yw kolmys, bythkweyth dewblekhes. Kartennow a vydh desedhys herwydh aswonnans, po herwydh niver ha titel an karten; kartennow na dhesedh yw rolys ha gesys heb chanj. Rakwelewgh kyns rag gweles pyth a vydh chanjys.",
   "scrum-history-checkpoint-stuck": "Diswul, daswul po restorya chanjyow Scrum a hedhis war gesstrif. Chanjyow Scrum war an estyllen ma yw lettys bys may fo dyskoleysys.",
-  "scrum-history-checkpoint-ask-admin": "Menystrer estyllen a yll y dreylya war-dhelergh po gwitha an estyllen kepar dell yw."
+  "scrum-history-checkpoint-ask-admin": "Menystrer estyllen a yll y dreylya war-dhelergh po gwitha an estyllen kepar dell yw.",
+  "scrum-history-checkpoint-discard": "Gwitha an estyllen kepar dell yw",
+  "scrum-history-checkpoint-discard-confirm": "Gwitha pub kovskrifans kepar dell yw lemmyn, ynwedh an chanjyow re skrifas an oberyans hedhys seulabrys?"
 }

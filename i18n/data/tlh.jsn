@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "rInpu'bogh Qu' poHDaq 'echletHom vIHmoHlu'be': __reference__",
   "scrum-import-into-board-hint": "WeKan raS ngeH pagh Scrum ngeHmeH De'wI' teywI' yIwIv. raSvam ghajpu'bogh Qu' poHmey nobmey je rarlu', lI'lu'be'. ngu'wI' lo', pagh 'echletHom mI' pong je lo' 'echletHommey rapmoHlu'; rapbe'bogh 'echletHommey tetlhlu' 'ej choHlu'be'. nuq choH 'e' leghmeH wa'DIch yIlegh.",
   "scrum-history-checkpoint-stuck": "Scrum choHmey chIlHa', ta'qa' pagh chenqa'moH Qochmo' mevpu'. raSvamDaq Scrum choHmey bIghHa'lu' rIQHa'moHlu'pa'.",
-  "scrum-history-checkpoint-ask-admin": "cheghmoHlaH raS che'wI' pagh DaH rur raS pollaH."
+  "scrum-history-checkpoint-ask-admin": "cheghmoHlaH raS che'wI' pagh DaH rur raS pollaH.",
+  "scrum-history-checkpoint-discard": "raS DaH rur yIpol",
+  "scrum-history-checkpoint-discard-confirm": "Hoch qon DaH rur Dapol'a', mevpu'bogh Qu' ghItlhpu'bogh choHmey je?"
 }

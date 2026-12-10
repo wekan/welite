@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Sawijining kertu ora dipindhah menyang sprint sing wis rampung: __reference__",
   "scrum-import-into-board-hint": "Pilih berkas ekspor papan WeKan utawa berkas transfer Scrum. Sprint lan rilis sing wis ana ing papan iki digandhengake, ora tau diduplikasi. Kertu dicocogake miturut ID, utawa miturut nomer lan irah-irahan kertu; kertu sing ora cocog didhaptar lan ora diowahi. Delengen pratinjau dhisik kanggo ngerti apa sing bakal owah.",
   "scrum-history-checkpoint-stuck": "Batalake, baleni utawa pulihake owah-owahan Scrum mandheg amarga konflik. Suntingan Scrum ing papan iki diblokir nganti rampung.",
-  "scrum-history-checkpoint-ask-admin": "Administrator papan bisa mbalekake utawa nyimpen papan kaya saiki."
+  "scrum-history-checkpoint-ask-admin": "Administrator papan bisa mbalekake utawa nyimpen papan kaya saiki.",
+  "scrum-history-checkpoint-discard": "Simpen papan kaya saiki",
+  "scrum-history-checkpoint-discard-confirm": "Simpen saben cathetan kaya saiki, kalebu owah-owahan sing wis ditulis operasi sing mandheg?"
 }

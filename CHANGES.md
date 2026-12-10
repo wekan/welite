@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Board administrators can discard stopped Scrum History checkpoints in
+  the shared SQLite store and preserve current board records. Confirmation
+  is localized and the discard writes a recovery event in the same
+  transaction. All 15 shared Chromium discard cases pass.
 - Show a Scrum History recovery notice to board members when a checkpoint
   stops. Chromium verifies the translated notice and the member recovery
   restrictions in all 15 shared language cases.

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Naʻe ʻikai hiki ha kaati ki ha sprint kuo ʻosi: __reference__",
   "scrum-import-into-board-hint": "Fili ha ʻave ki tuʻa ʻo ha papa WeKan pe faile fetuku Scrum. Ko e ngaahi sprint mo e ngaahi tukuange ʻoku ʻosi maʻu ʻe he papa ko ʻeni ʻoku fakahokohoko, ʻikai toe faʻu tatau. ʻOku fakahoa ʻa e ngaahi kaati ʻaki ʻa e ID, pe ʻaki ʻa e fika mo e hingoa ʻo e kaati; ko e ngaahi kaati ʻoku ʻikai tatau ʻoku lisi pea tuku taʻeliliu. Vakai ʻuluaki ke sio ki he meʻa ʻe liliu.",
   "scrum-history-checkpoint-stuck": "Naʻe tuʻu ha fakafoki, toe fai pe toe fokotuʻu ʻo e ngaahi liliu Scrum ʻi ha fepakipaki. ʻOku taʻofi ʻa e ngaahi fakatonutonu Scrum ʻi he papa ko ʻeni kae ʻoua kuo fakaleleiʻi.",
-  "scrum-history-checkpoint-ask-admin": "ʻE lava ʻe ha pule ʻo e papa ʻo fakafoki ki mui pe tauhi ʻa e papa ʻo hangē ko ia ʻoku ʻi ai."
+  "scrum-history-checkpoint-ask-admin": "ʻE lava ʻe ha pule ʻo e papa ʻo fakafoki ki mui pe tauhi ʻa e papa ʻo hangē ko ia ʻoku ʻi ai.",
+  "scrum-history-checkpoint-discard": "Tauhi ʻa e papa ʻo hangē ko ia ʻoku ʻi ai",
+  "scrum-history-checkpoint-discard-confirm": "Tauhi ʻa e lekooti kotoa ʻo hangē ko ia he taimi ni, fakakau ai ʻa e ngaahi liliu kuo ʻosi tohi ʻe he ngāue naʻe tuʻu?"
 }

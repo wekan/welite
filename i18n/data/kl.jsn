@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kortsi sprintimut naammassereersumut nuunneqanngilaq: __reference__",
   "scrum-import-into-board-hint": "WeKan-ip ilisarnaataanik nuussineq imaluunniit Scrum-imik nuussinermi fiili toqqaruk. Sprintit saqqummersitallu ilisarnaatip matuma pigereersai atassuteqartinneqartarput, marloriaatinneqarneq ajorput. Kortsit ID-mikkut imaluunniit kortsip normuatigut qulequtaatigullu naapertuutsinneqartarput; kortsit naapertuunngitsut allattorneqartarput allanngortinneqaratik. Siullermik suut allanngussanersut takuniarlugit siumut takuuk.",
   "scrum-history-checkpoint-stuck": "Scrum-imi allannguutinik utertitsineq, iliuuseqqiineq imaluunniit utertitsineq akerleriissummi unippoq. Ilisarnaammi matumani Scrum-imi aaqqissuinerit aaqqinneqarnissaata tungaanut unitsinneqarput.",
-  "scrum-history-checkpoint-ask-admin": "Ilisarnaatip aqutsisuata utertissinnaavaa imaluunniit ilisarnaat taamaattoq toqqorsinnaavaa."
+  "scrum-history-checkpoint-ask-admin": "Ilisarnaatip aqutsisuata utertissinnaavaa imaluunniit ilisarnaat taamaattoq toqqorsinnaavaa.",
+  "scrum-history-checkpoint-discard": "Ilisarnaat taamaattoq toqqoruk",
+  "scrum-history-checkpoint-discard-confirm": "Allattukkat tamarmik massakkutut pissusiat toqqussavigit, allannguutit suliap unigaasup allareersai ilanngullugit?"
 }

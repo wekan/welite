@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "A card was not moved into a finished sprint: __reference__",
   "scrum-import-into-board-hint": "Choose a WeKan board export or Scrum transfer file. Sprints and releases this board already has are linked, never duplicated. Cards are matched by ID, or by card number and title; cards that do not match are listed and left unchanged. Preview first to see what will change.",
   "scrum-history-checkpoint-stuck": "An undo, redo or restore of Scrum changes stopped on a conflict. Scrum edits on this board are blocked until it is resolved.",
-  "scrum-history-checkpoint-ask-admin": "A board administrator can roll it back or keep the board as it is."
+  "scrum-history-checkpoint-ask-admin": "A board administrator can roll it back or keep the board as it is.",
+  "scrum-history-checkpoint-discard": "Keep the board as it is",
+  "scrum-history-checkpoint-discard-confirm": "Keep every record as it is now, including the changes the stopped operation already wrote?"
 }

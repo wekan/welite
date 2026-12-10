@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Një kartë nuk u zhvendos në një sprint të përfunduar: __reference__",
   "scrum-import-into-board-hint": "Zgjidhni një eksport tabele WeKan ose një skedar transferimi Scrum. Sprintet dhe publikimet që kjo tabelë ka tashmë lidhen dhe nuk dyfishohen kurrë. Kartat përputhen sipas ID-së ose numrit dhe titullit të kartës; kartat pa përputhje renditen dhe lihen të pandryshuara. Shihni fillimisht pamjen paraprake për të parë çfarë do të ndryshojë.",
   "scrum-history-checkpoint-stuck": "Një zhbërje, ribërje ose rikthim i ndryshimeve Scrum u ndal nga një konflikt. Ndryshimet Scrum në këtë tabelë janë bllokuar derisa ai të zgjidhet.",
-  "scrum-history-checkpoint-ask-admin": "Një administrator i tabelës mund ta kthejë prapa ose ta mbajë tabelën siç është."
+  "scrum-history-checkpoint-ask-admin": "Një administrator i tabelës mund ta kthejë prapa ose ta mbajë tabelën siç është.",
+  "scrum-history-checkpoint-discard": "Mbaj tabelën siç është",
+  "scrum-history-checkpoint-discard-confirm": "Të mbahen të gjitha regjistrimet siç janë tani, përfshirë ndryshimet që veprimi i ndalur ka shkruar tashmë?"
 }

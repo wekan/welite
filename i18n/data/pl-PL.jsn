@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Karta nie została przeniesiona do zakończonego sprintu: __reference__",
   "scrum-import-into-board-hint": "Wybierz eksport tablicy WeKan lub plik przenoszenia Scrum. Sprinty i wydania już istniejące na tej tablicy są łączone, nigdy powielane. Karty są dopasowywane według ID albo numeru karty i tytułu; karty bez dopasowania są wyświetlane na liście i pozostawiane bez zmian. Najpierw sprawdź podgląd, aby zobaczyć planowane zmiany.",
   "scrum-history-checkpoint-stuck": "Cofanie, ponawianie lub przywracanie zmian Scrum zatrzymało się z powodu konfliktu. Edycja Scrum na tej tablicy jest zablokowana do jego rozwiązania.",
-  "scrum-history-checkpoint-ask-admin": "Administrator tablicy może wycofać zmiany lub zachować tablicę bez zmian."
+  "scrum-history-checkpoint-ask-admin": "Administrator tablicy może wycofać zmiany lub zachować tablicę bez zmian.",
+  "scrum-history-checkpoint-discard": "Zachowaj tablicę bez zmian",
+  "scrum-history-checkpoint-discard-confirm": "Zachować każdy rekord w obecnym stanie, w tym zmiany już zapisane przez zatrzymaną operację?"
 }

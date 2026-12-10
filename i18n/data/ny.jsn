@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Khadi silinasunthidwe kupita mu sprint yomwe yatha: __reference__",
   "scrum-import-into-board-hint": "Sankhani fayilo yotulutsidwa ya bolodi la WeKan kapena fayilo yosamutsira Scrum. Ma sprint ndi zotulutsidwa zomwe bolodi ili lili nazo kale zimalumikizidwa, osabwerezedwa. Makhadi amafananitsidwa ndi ID, kapena ndi nambala ya khadi ndi mutu; makhadi osafanana amalembedwa ndi kusiyidwa osasinthidwa. Onani kaye kuti mudziwe zomwe zisinthe.",
   "scrum-history-checkpoint-stuck": "Kubweza, kubwerezanso kapena kubwezeretsa zosintha za Scrum kunayima pa kusemphana. Kusintha kwa Scrum pa bolodi ili kwatsekerezedwa mpaka kutathetsedwa.",
-  "scrum-history-checkpoint-ask-admin": "Woyang'anira bolodi angathe kulibwezera mmbuyo kapena kusunga bolodi monga lilili."
+  "scrum-history-checkpoint-ask-admin": "Woyang'anira bolodi angathe kulibwezera mmbuyo kapena kusunga bolodi monga lilili.",
+  "scrum-history-checkpoint-discard": "Sungani bolodi monga lilili",
+  "scrum-history-checkpoint-discard-confirm": "Sungani cholembedwa chilichonse monga chilili tsopano, kuphatikizapo zosintha zomwe ntchito yoyimitsidwa yalemba kale?"
 }

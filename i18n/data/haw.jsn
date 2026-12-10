@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "ʻAʻole i hoʻoneʻe ʻia kekahi kāleka i ka pōʻai hana i pau: __reference__",
   "scrum-import-into-board-hint": "Koho i ka hoʻopuka papa WeKan a i ʻole ka faila hoʻoili Scrum. Hoʻopili ʻia nā pōʻai hana a me nā hoʻokuʻu e kū nei ma kēia papa, ʻaʻole hana ʻia nā kope hou. Hoʻohālikelike ʻia nā kāleka ma ka ID, a i ʻole ma ka helu kāleka a me ke poʻo inoa; hōʻike ʻia nā kāleka kūlike ʻole ma ka papa inoa a waiho hoʻololi ʻole ʻia. Nānā mua e ʻike i nā mea e loli ai.",
   "scrum-history-checkpoint-stuck": "Ua kū kekahi hoʻihoʻi hana mua, hana hou a hoʻihoʻi paha o nā hoʻololi Scrum ma kekahi kūʻē. Ua ālai ʻia nā hoʻoponopono Scrum ma kēia papa a hiki i ka hoʻoholo ʻia ʻana.",
-  "scrum-history-checkpoint-ask-admin": "Hiki i ka luna papa ke hoʻihoʻi i ke kūlana mua a mālama paha i ka papa e like me ia."
+  "scrum-history-checkpoint-ask-admin": "Hiki i ka luna papa ke hoʻihoʻi i ke kūlana mua a mālama paha i ka papa e like me ia.",
+  "scrum-history-checkpoint-discard": "Mālama i ka papa e like me ia",
+  "scrum-history-checkpoint-discard-confirm": "Mālama i kēlā me kēia moʻolelo e like me ia i kēia manawa, me nā hoʻololi i kākau ʻia e ka hana i kū pū?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Charta in cursum brevem perfectum non mota est: __reference__",
   "scrum-import-into-board-hint": "Elige exportationem tabulae WeKan aut fasciculum translationis Scrum. Cursus breves et editiones quos haec tabula iam habet coniunguntur, numquam duplicantur. Chartae per ID, aut per numerum chartae et titulum, conferuntur; chartae quae non congruunt enumerantur et immutatae relinquuntur. Primum praevisionem vide ut scias quid mutabitur.",
   "scrum-history-checkpoint-stuck": "Revocatio, repetitio vel restitutio mutationum Scrum propter conflictum substitit. Mutationes Scrum in hac tabula impediuntur donec conflictus solvatur.",
-  "scrum-history-checkpoint-ask-admin": "Administrator tabulae statum priorem restituere vel tabulam ut est servare potest."
+  "scrum-history-checkpoint-ask-admin": "Administrator tabulae statum priorem restituere vel tabulam ut est servare potest.",
+  "scrum-history-checkpoint-discard": "Serva tabulam ut est",
+  "scrum-history-checkpoint-discard-confirm": "Servare quamque rem ut nunc est, etiam mutationes quas operatio interrupta iam scripsit?"
 }

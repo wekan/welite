@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ikarata ntiyimuriwe muri sprint yarangiye: __reference__",
   "scrum-import-into-board-hint": "Hitamwo idosiye y'icapa ca WeKan yasohowe canke idosiye yo kwimura Scrum. Ama-sprint n'amasohorwa iki capa gisanzwe gifise birahuzwa, ntibisubirwamwo. Amakarata ahuzwa na ID, canke n'inomero y'ikarata n'umutwe; amakarata adahuye arandikwa agasigara uko ari. Banza urabe imbere kugira umenye ivyo bizohinduka.",
   "scrum-history-checkpoint-stuck": "Gusubiza inyuma, gusubiramwo canke kugarura impinduka za Scrum vyahagaze kubera amatati. Guhindura Scrum kuri iki capa kurabujijwe gushika bitunganijwe.",
-  "scrum-history-checkpoint-ask-admin": "Umuyobozi w'icapa ashobora kubisubiza inyuma canke kugumana icapa uko kiri."
+  "scrum-history-checkpoint-ask-admin": "Umuyobozi w'icapa ashobora kubisubiza inyuma canke kugumana icapa uko kiri.",
+  "scrum-history-checkpoint-discard": "Gumana icapa uko kiri",
+  "scrum-history-checkpoint-discard-confirm": "Gumana icanditswe cose uko kimeze ubu, harimwo n'impinduka igikorwa cahagaze camaze kwandika?"
 }

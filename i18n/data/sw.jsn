@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kadi haikuhamishwa kwenda kwenye kipindi cha kazi kilichokamilika: __reference__",
   "scrum-import-into-board-hint": "Chagua faili iliyohamishwa ya bodi ya WeKan au faili ya uhamisho wa Scrum. Vipindi vya kazi na matoleo yaliyopo kwenye bodi hii huunganishwa, havinakiliwi kamwe. Kadi hulinganishwa kwa kitambulisho, au kwa namba na kichwa cha kadi; kadi zisizolingana huorodheshwa na kuachwa bila kubadilishwa. Hakiki kwanza ili kuona kitakachobadilika.",
   "scrum-history-checkpoint-stuck": "Operesheni ya kutendua, kurudia au kurejesha mabadiliko ya Scrum ilisimama kwa sababu ya mgongano. Uhariri wa Scrum kwenye bodi hii umezuiwa mpaka mgongano huo utatuliwe.",
-  "scrum-history-checkpoint-ask-admin": "Msimamizi wa bodi anaweza kurudisha nyuma au kuweka bodi ilivyo."
+  "scrum-history-checkpoint-ask-admin": "Msimamizi wa bodi anaweza kurudisha nyuma au kuweka bodi ilivyo.",
+  "scrum-history-checkpoint-discard": "Weka bodi ilivyo",
+  "scrum-history-checkpoint-discard-confirm": "Uweke kila rekodi ilivyo sasa, pamoja na mabadiliko ambayo operesheni iliyosimama tayari iliandika?"
 }

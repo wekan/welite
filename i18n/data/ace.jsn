@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Saboh kad h'an geupinah u sprint nyang ka leusoe: __reference__",
   "scrum-import-into-board-hint": "Pileh ekspor papan WeKan atawa file transfer Scrum. Sprint ngon rilis nyang ka na bak papan nyoe geuhubong, h'an tom geuduplikat. Kad geupeusaban ngon ID, atawa ngon nomor ngon judul kad; kad nyang h'an saban geutuléh ngon h'an geuubah. Kalon phon keu theui peue nyang meuubah.",
   "scrum-history-checkpoint-stuck": "Batai buet, ulang lom atawa peuwoe peuubahan Scrum meuhenti bak saboh konflik. Sunting Scrum bak papan nyoe geuhambat sampoe geupeuleusoe.",
-  "scrum-history-checkpoint-ask-admin": "Admin papan jeuet peuwoe u likôt atawa peutheun papan lagee jinoe."
+  "scrum-history-checkpoint-ask-admin": "Admin papan jeuet peuwoe u likôt atawa peutheun papan lagee jinoe.",
+  "scrum-history-checkpoint-discard": "Peutheun papan lagee jinoe",
+  "scrum-history-checkpoint-discard-confirm": "Peutheun bandum catatan lagee jinoe, rôh peuubahan nyang ka geutuléh le operasi nyang meuhenti?"
 }

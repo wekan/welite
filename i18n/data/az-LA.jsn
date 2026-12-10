@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kart bitmiş sprintə köçürülmədi: __reference__",
   "scrum-import-into-board-hint": "WeKan lövhəsinin ixrac faylını və ya Scrum köçürmə faylını seçin. Bu lövhədə artıq mövcud olan sprintlər və buraxılışlarla əlaqə yaradılır, onlar təkrar yaradılmır. Kartlar identifikator və ya kart nömrəsi və başlığı üzrə uyğunlaşdırılır; uyğun gəlməyən kartlar siyahıya alınır və dəyişməz qalır. Nəyin dəyişəcəyini görmək üçün əvvəlcə önbaxışa baxın.",
   "scrum-history-checkpoint-stuck": "Scrum dəyişikliklərinin geri alınması, təkrarlanması və ya bərpası ziddiyyətə görə dayanıb. Həll olunana qədər bu lövhədə Scrum redaktələri bloklanır.",
-  "scrum-history-checkpoint-ask-admin": "Lövhə inzibatçısı geri qaytara və ya lövhəni olduğu kimi saxlaya bilər."
+  "scrum-history-checkpoint-ask-admin": "Lövhə inzibatçısı geri qaytara və ya lövhəni olduğu kimi saxlaya bilər.",
+  "scrum-history-checkpoint-discard": "Lövhəni olduğu kimi saxlayın",
+  "scrum-history-checkpoint-discard-confirm": "Dayanmış əməliyyatın artıq yazdığı dəyişikliklər də daxil olmaqla hər qeyd indiki kimi saxlanılsın?"
 }

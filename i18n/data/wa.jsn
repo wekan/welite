@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ene cåte n' a nén stî bodjeye dins on sprint fini: __reference__",
   "scrum-import-into-board-hint": "Tchoezixhoz on ebagaedje di tåvlea WeKan ou on fitchî di transfert Scrum. Les sprints eyet modêyes ki ci tåvlea ci a ddja sont raloyîs, måy metous e dobe. Les cåtes sont aparyeyes pa ID, ou pa limero eyet tite di cåte; les cåtes ki n' corespondèt nén sont metowes e djivêye eyet leyeyes come ele sont. Rwaitîz d' aboird po vey çou ki va candjî.",
   "scrum-history-checkpoint-stuck": "On disfaedje, rifaedje ou rimetaedje di candjmints Scrum s' a arestê so on conflit. Les candjmints Scrum so ci tåvlea ci sont blokîs disk' a tant k' i soeye rizolou.",
-  "scrum-history-checkpoint-ask-admin": "On manaedjeu do tåvlea pout rivni en erî ou wårder l' tåvlea come il est."
+  "scrum-history-checkpoint-ask-admin": "On manaedjeu do tåvlea pout rivni en erî ou wårder l' tåvlea come il est.",
+  "scrum-history-checkpoint-discard": "Wårder l' tåvlea come il est",
+  "scrum-history-checkpoint-discard-confirm": "Wårder tos les eredjistraedjes come i sont asteure, avou les candjmints ki l' operåcion arestêye a ddja scrît?"
 }

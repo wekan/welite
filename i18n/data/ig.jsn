@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ebughị otu kaadị gaa na oge ọrụ dị mkpirikpi emechara: __reference__",
   "scrum-import-into-board-hint": "Họrọ faịlụ mbupụ bọọdụ WeKan ma ọ bụ faịlụ nnyefe Scrum. Oge ọrụ dị mkpirikpi na mwepụta bọọdụ a nwerelarị ka a na-ejikọ, a naghị emegharị ha abụọ. A na-achọta kaadị site na ID, ma ọ bụ site na nọmba kaadị na aha ya; kaadị ndị na-adabaghị ka a na-edepụta ma hapụ ha otu ha dị. Buru ụzọ lelee iji hụ ihe ga-agbanwe.",
   "scrum-history-checkpoint-stuck": "Mwegharị, mmeghachi ma ọ bụ mweghachi nke mgbanwe Scrum kwụsịrị nʼihi esemokwu. Egbochiri mgbanwe Scrum na bọọdụ a ruo mgbe a dozịrị ya.",
-  "scrum-history-checkpoint-ask-admin": "Onye nchịkwa bọọdụ nwere ike ilaghachi ya azụ ma ọ bụ hapụ bọọdụ otu o dị."
+  "scrum-history-checkpoint-ask-admin": "Onye nchịkwa bọọdụ nwere ike ilaghachi ya azụ ma ọ bụ hapụ bọọdụ otu o dị.",
+  "scrum-history-checkpoint-discard": "Hapụ bọọdụ otu o dị",
+  "scrum-history-checkpoint-discard-confirm": "Hapụ ndekọ ọ bụla otu o dị ugbu a, gụnyere mgbanwe ọrụ kwụsịrị edelarị?"
 }

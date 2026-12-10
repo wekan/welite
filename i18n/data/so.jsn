@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kaar looma wareejin sprint dhammaaday: __reference__",
   "scrum-import-into-board-hint": "Dooro dhoofinta sabuurad WeKan ama faylka wareejinta Scrum. Sprint-yada iyo sii-deynaha sabuuraddan hore ugu jiray waa la xiriiriyaa, marna lama nuquliyo. Kaararka waxaa la waafajiyaa aqoonsiga ID, ama lambarka iyo cinwaanka kaarka; kaararka aan la waafajin waxaa lagu muujiyaa liiska waxaana loo daayaa iyagoo aan la beddelin. Marka hore eeg horudhaca si aad u aragto waxa isbeddelaya.",
   "scrum-history-checkpoint-stuck": "Ka-noqoshada, ku-celinta ama soo-celinta isbeddellada Scrum ayaa ku joogsatay isku dhac. Wax-ka-beddelka Scrum ee sabuuraddan waa xanniban yahay ilaa isku dhaca la xalliyo.",
-  "scrum-history-checkpoint-ask-admin": "Maamulaha sabuuradda ayaa dib ugu celin kara sidii hore ama sabuuradda sideeda u dayn kara."
+  "scrum-history-checkpoint-ask-admin": "Maamulaha sabuuradda ayaa dib ugu celin kara sidii hore ama sabuuradda sideeda u dayn kara.",
+  "scrum-history-checkpoint-discard": "Sabuuradda sideeda u daa",
+  "scrum-history-checkpoint-discard-confirm": "Diiwaan kasta ma lagu hayaa sida uu hadda yahay, oo ay ku jiraan isbeddelladii ay hawsha joogsatay hore u qortay?"
 }

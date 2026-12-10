@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Karta njebu do dokónčeneho sprinta přesunjena: __reference__",
   "scrum-import-into-board-hint": "Wubjerće eksport tafle WeKan abo přenošowu dataju Scrum. Sprinty a wozjewjenja, kotrež tuta tafla hižo ma, so zwjazaja, ženje podwojeja. Karty so po ID abo po čisle a titulu karty přirjaduja; karty, kotrež njewotpowěduja, so nalistuja a wostanu njezměnjene. Wobhladajće sej najprjedy přehlad, štož so změni.",
   "scrum-history-checkpoint-stuck": "Cofnjenje, wospjetowanje abo wobnowjenje Scrum-změnow je so při konflikće zastajiło. Scrum-změny na tutej tafli su zablokowane, doniž so to njerozrisa.",
-  "scrum-history-checkpoint-ask-admin": "Administrator tafle móže to wróćo stajić abo taflu wobchować, kaž je."
+  "scrum-history-checkpoint-ask-admin": "Administrator tafle móže to wróćo stajić abo taflu wobchować, kaž je.",
+  "scrum-history-checkpoint-discard": "Taflu wobchować, kaž je",
+  "scrum-history-checkpoint-discard-confirm": "Kóždy zapisk wobchować, kaž je nětko, inkluziwnje změnow, kotrež je zastajena operacija hižo zapisała?"
 }

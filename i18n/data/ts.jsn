@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Khadi a ri rhurhiseriwanga eka sprint leyi heleke: __reference__",
   "scrum-import-into-board-hint": "Hlawula fayili yo humesa bodo ya WeKan kumbe fayili yo rhurhisa ya Scrum. Ti-sprint na ku humesiwa leswi bodo leyi se yi nga na swona swa hlanganisiwa, a swi phindhiwi. Makhadi ma fambelanisiwa hi ID, kumbe hi nomboro ya khadi na nhloko-mhaka; makhadi lama nga fambelaniki ma kombisiwa naswona ma tshikiwa ma nga cinciwanga. Langutisisa ku sungula ku vona leswi nga ta cinca.",
   "scrum-history-checkpoint-stuck": "Ku tlherisela endzhaku, ku endla nakambe kumbe ku vuyisela ku cinca ka Scrum ku yimile hikwalaho ka ku kanetana. Ku lulamisa ka Scrum eka bodo leyi ku siviwile ku kondza swi tlhantlhiwa.",
-  "scrum-history-checkpoint-ask-admin": "Mulawuri wa bodo a nga yi tlherisela endzhaku kumbe a hlayisa bodo hilaha yi nga hakona."
+  "scrum-history-checkpoint-ask-admin": "Mulawuri wa bodo a nga yi tlherisela endzhaku kumbe a hlayisa bodo hilaha yi nga hakona.",
+  "scrum-history-checkpoint-discard": "Hlayisa bodo hilaha yi nga hakona",
+  "scrum-history-checkpoint-discard-confirm": "Hlayisa rhekhodo yin'wana na yin'wana hilaha yi nga hakona sweswi, ku katsa na ku cinca loku ntirho lowu yimeke se wu ku tsaleke?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Egy kártya nem lett áthelyezve egy befejezett sprintbe: __reference__",
   "scrum-import-into-board-hint": "Válasszon egy WeKan-táblaexportot vagy Scrum-átviteli fájlt. A táblán már meglévő sprintek és kiadások összekapcsolódnak, soha nem duplikálódnak. A kártyák azonosító alapján, vagy kártyaszám és cím alapján kerülnek megfeleltetésre; az egyezés nélküli kártyák listázva lesznek, és változatlanul maradnak. Először tekintse meg az előnézetet a várható változásokról.",
   "scrum-history-checkpoint-stuck": "A Scrum-módosítások visszavonása, ismétlése vagy visszaállítása ütközés miatt leállt. A tábla Scrum-adatainak szerkesztése az ütközés megoldásáig le van tiltva.",
-  "scrum-history-checkpoint-ask-admin": "A tábla rendszergazdája visszaállíthatja a korábbi állapotot, vagy megtarthatja a tábla jelenlegi állapotát."
+  "scrum-history-checkpoint-ask-admin": "A tábla rendszergazdája visszaállíthatja a korábbi állapotot, vagy megtarthatja a tábla jelenlegi állapotát.",
+  "scrum-history-checkpoint-discard": "A tábla jelenlegi állapotának megtartása",
+  "scrum-history-checkpoint-discard-confirm": "Maradjon minden rekord a jelenlegi állapotában, beleértve a leállt művelet által már rögzített módosításokat is?"
 }

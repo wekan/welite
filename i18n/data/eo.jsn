@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Karto ne estis movita en finitan sprinton: __reference__",
   "scrum-import-into-board-hint": "Elektu tabulan eksporton de WeKan aŭ Scrum-transigan dosieron. Sprintoj kaj eldonoj, kiujn ĉi tiu tabulo jam havas, estas ligitaj, neniam duobligitaj. Kartoj estas kongruigitaj laŭ identigilo, aŭ laŭ kartnumero kaj titolo; nekongruaj kartoj estas listigitaj kaj lasitaj senŝanĝaj. Unue antaŭrigardu por vidi kio ŝanĝiĝos.",
   "scrum-history-checkpoint-stuck": "Malfaro, refaro aŭ restarigo de Scrum-ŝanĝoj haltis pro konflikto. Scrum-redaktoj en ĉi tiu tabulo estas blokitaj ĝis ĝi estas solvita.",
-  "scrum-history-checkpoint-ask-admin": "Tabuladministranto povas revenigi ĝin al la antaŭa stato aŭ konservi la tabulon kiel ĝi estas."
+  "scrum-history-checkpoint-ask-admin": "Tabuladministranto povas revenigi ĝin al la antaŭa stato aŭ konservi la tabulon kiel ĝi estas.",
+  "scrum-history-checkpoint-discard": "Konservi la tabulon kiel ĝi estas",
+  "scrum-history-checkpoint-discard-confirm": "Ĉu konservi ĉiun registron kiel ĝi nun estas, inkluzive de la ŝanĝoj jam skribitaj de la haltinta operacio?"
 }

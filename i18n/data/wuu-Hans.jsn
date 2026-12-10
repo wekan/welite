@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "一张卡片呒没移到已经结束个冲刺里向：__reference__",
   "scrum-import-into-board-hint": "选一只 WeKan 看板导出文件或者 Scrum 转移文件。搿块看板已经有个冲刺搭仔发布版本只做关联，绝勿重复建立。卡片照 ID，或者照卡片编号搭仔标题匹配；匹配勿着个卡片会列出来，保持原样。先看预览，晓得哪些地方会改。",
   "scrum-history-checkpoint-stuck": "撤销、重做或者恢复 Scrum 改动个辰光碰着冲突，停脱仔。冲突解决前，搿块看板个 Scrum 编辑侪被阻止。",
-  "scrum-history-checkpoint-ask-admin": "看板管理员好回滚，或者拿看板保持原样。"
+  "scrum-history-checkpoint-ask-admin": "看板管理员好回滚，或者拿看板保持原样。",
+  "scrum-history-checkpoint-discard": "拿看板保持原样",
+  "scrum-history-checkpoint-discard-confirm": "要拿每条记录保持现在个样子，包括停牢个操作已经写进去个改动伐？"
 }

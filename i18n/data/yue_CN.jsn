@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "有張卡片冇移入已完成嘅衝刺：__reference__",
   "scrum-import-into-board-hint": "揀一個 WeKan 看板匯出檔或者 Scrum 轉移檔。呢個看板已經有嘅衝刺同發佈會連結，唔會重複。卡片會用 ID 配對，或者用卡片編號同標題配對；配對唔到嘅卡片會列出嚟，唔會改。先預覽睇下會改啲乜。",
   "scrum-history-checkpoint-stuck": "Scrum 改動嘅復原、重做或者還原因為衝突停咗。解決之前，呢個看板上面嘅 Scrum 編輯都會被封鎖。",
-  "scrum-history-checkpoint-ask-admin": "看板管理員可以回滾，或者保留看板原樣。"
+  "scrum-history-checkpoint-ask-admin": "看板管理員可以回滾，或者保留看板原樣。",
+  "scrum-history-checkpoint-discard": "保留看板原樣",
+  "scrum-history-checkpoint-discard-confirm": "保留所有記錄而家嘅樣，包括停咗嘅操作已經寫入嘅改動？"
 }

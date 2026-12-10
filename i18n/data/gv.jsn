@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Cha row kaart scughit gys sprint jeant: __reference__",
   "scrum-import-into-board-hint": "Reih cur magh boayrd WeKan ny coadan aa-chur Scrum. Ta sprintyn as livreeyn t'ec y voayrd shoh hannah kianglt, as cha nel ad doopleit dy bragh. Ta kaartyn cordit liorish ID, ny liorish earroo as ard-ennym y chaart; ta kaartyn nagh vel cordail ayns rolley as faagit gyn caghlaa. Jeeagh er hoshiaght dy akin cre vees caghlaait.",
   "scrum-history-checkpoint-stuck": "Ren gaase, aa-yannoo ny aa-hoie caghlaaghyn Scrum scuirr er streeu. Ta caghlaaghyn Scrum er y voayrd shoh lhiettit derrey t'eh reaghit.",
-  "scrum-history-checkpoint-ask-admin": "Foddee reireyder boayrd chyndaa eh erash ny freayll y boayrd myr t'eh."
+  "scrum-history-checkpoint-ask-admin": "Foddee reireyder boayrd chyndaa eh erash ny freayll y boayrd myr t'eh.",
+  "scrum-history-checkpoint-discard": "Freill y boayrd myr t'eh",
+  "scrum-history-checkpoint-discard-confirm": "Freayll dy chooilley recort myr t'eh nish, cour ny caghlaaghyn t'er ve screeuit hannah liorish yn obbraghey scuirrit?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Eitt kort varð ikki flutt inn í ein liðugan sprint: __reference__",
   "scrum-import-into-board-hint": "Vel ein WeKan-talvuútflutning ella eina Scrum-flutningsfílu. Sprintir og útgávur, sum henda talvan longu hevur, verða leinkjaðar, ongantíð tvífaldaðar. Kort verða samsvarað eftir ID, ella eftir kortnummari og heiti; kort, sum ikki samsvara, verða skrásett og latin óbroytt. Forskoða fyrst fyri at síggja, hvat verður broytt.",
   "scrum-history-checkpoint-stuck": "Ein ógilding, endurgerð ella endurskapan av Scrum-broytingum steðgaði við eini ósemju. Scrum-broytingar á hesi talvuni eru stongdar, til hetta er loyst.",
-  "scrum-history-checkpoint-ask-admin": "Ein talvuumsitari kann rulla tað aftur ella varðveita talvuna, sum hon er."
+  "scrum-history-checkpoint-ask-admin": "Ein talvuumsitari kann rulla tað aftur ella varðveita talvuna, sum hon er.",
+  "scrum-history-checkpoint-discard": "Varðveit talvuna, sum hon er",
+  "scrum-history-checkpoint-discard-confirm": "Varðveita allar skrásetingar, sum tær eru nú, eisini broytingarnar, sum steðgaða gerðin longu skrivaði?"
 }

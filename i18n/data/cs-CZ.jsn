@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Karta nebyla přesunuta do dokončeného sprintu: __reference__",
   "scrum-import-into-board-hint": "Vyberte export tabla WeKan nebo soubor pro přenos Scrumu. Sprinty a vydání, které již na tablu existují, se propojí, nikdy se neduplikují. Karty se přiřazují podle ID nebo podle čísla a názvu karty. Karty bez shody se vypíší a zůstanou beze změny. Nejprve zobrazte náhled změn.",
   "scrum-history-checkpoint-stuck": "Vrácení, opakování nebo obnovení změn Scrumu se zastavilo kvůli konfliktu. Úpravy Scrumu na tomto tablu jsou blokovány, dokud se konflikt nevyřeší.",
-  "scrum-history-checkpoint-ask-admin": "Správce tabla může změny vrátit nebo ponechat tablo v současném stavu."
+  "scrum-history-checkpoint-ask-admin": "Správce tabla může změny vrátit nebo ponechat tablo v současném stavu.",
+  "scrum-history-checkpoint-discard": "Ponechat tablo v současném stavu",
+  "scrum-history-checkpoint-discard-confirm": "Ponechat všechny záznamy v současném stavu včetně změn, které již zastavená operace zapsala?"
 }

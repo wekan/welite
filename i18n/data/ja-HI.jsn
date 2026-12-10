@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "おわった すぷりんとには かーどを いどうしませんでした: __reference__",
   "scrum-import-into-board-hint": "WeKanの ぼーどえくすぽーと または すくらむてんそうふぁいるを えらんでください。この ぼーどに すでに ある すぷりんとと りりーすは かんれんづけられ、じゅうふくして つくられません。かーどは ID、または かーどばんごうと なまえで しょうごうします。いっちしない かーどは いちらんに ひょうじされ、へんこうされません。まず ぷれびゅーで へんこうないようを かくにんしてください。",
   "scrum-history-checkpoint-stuck": "すくらむの へんこうの とりけし、やりなおし、または ふくげんが きょうごうにより とまりました。かいけつするまで、この ぼーどの すくらむへんしゅうは できません。",
-  "scrum-history-checkpoint-ask-admin": "ぼーどかんりしゃは ろーるばっくするか、ぼーどを そのまま のこすことが できます。"
+  "scrum-history-checkpoint-ask-admin": "ぼーどかんりしゃは ろーるばっくするか、ぼーどを そのまま のこすことが できます。",
+  "scrum-history-checkpoint-discard": "ぼーどを そのまま のこす",
+  "scrum-history-checkpoint-discard-confirm": "とまった しょりが すでに かきこんだ へんこうも ふくめ、すべての れこーどを いまの じょうたいで のこしますか？"
 }

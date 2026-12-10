@@ -2421,5 +2421,7 @@
   "scrum-import-sprint-finished": "No s’ha mogut una fitxa a un esprint finalitzat: __reference__",
   "scrum-import-into-board-hint": "Trieu una exportació de tauler WeKan o un fitxer de transferència Scrum. Els esprints i llançaments que ja té este tauler es vinculen, mai no es dupliquen. Les fitxes es relacionen per ID o pel número i el títol de la fitxa; les fitxes sense coincidència es mostren en una llista i es deixen sense canvis. Feu primer una previsualització per veure què canviarà.",
   "scrum-history-checkpoint-stuck": "Una operació de desfer, refer o restaurar canvis Scrum s’ha aturat per un conflicte. L’edició de Scrum en este tauler està bloquejada fins que es resolga.",
-  "scrum-history-checkpoint-ask-admin": "Un administrador del tauler pot revertir els canvis o conservar el tauler tal com està."
+  "scrum-history-checkpoint-ask-admin": "Un administrador del tauler pot revertir els canvis o conservar el tauler tal com està.",
+  "scrum-history-checkpoint-discard": "Conserva el tauler tal com està",
+  "scrum-history-checkpoint-discard-confirm": "Voleu conservar tots els registres tal com estan ara, inclosos els canvis que l’operació aturada ja ha escrit?"
 }

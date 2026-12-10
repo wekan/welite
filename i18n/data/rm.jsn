@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ina carta n'è betg vegnida spustada en in sprint terminà: __reference__",
   "scrum-import-into-board-hint": "Tschernai in export d'ina tabella WeKan u ina datoteca da transferiment Scrum. Sprints e releases che questa tabella ha gia vegnan colliads, mai dubliads. Cartas vegnan cumparegliadas tenor ID, u tenor numer e titel da la carta; cartas che na correspundan betg vegnan enumeradas e restan nunmidadas. Guardai l'emprim la prevista per vesair tge che sa mida.",
   "scrum-history-checkpoint-stuck": "In revocar, repeter u restaurar da midadas Scrum è sa fermà pervia d'in conflict. Modificaziuns Scrum sin questa tabella èn bloccadas fin ch'il conflict è schlià.",
-  "scrum-history-checkpoint-ask-admin": "In administratur da la tabella po returnar u mantegnair la tabella sco ch'ella è."
+  "scrum-history-checkpoint-ask-admin": "In administratur da la tabella po returnar u mantegnair la tabella sco ch'ella è.",
+  "scrum-history-checkpoint-discard": "Mantegnair la tabella sco ch'ella è",
+  "scrum-history-checkpoint-discard-confirm": "Mantegnair mintga registraziun sco ch'ella è ussa, inclus las midadas che l'operaziun fermada ha gia scrit?"
 }

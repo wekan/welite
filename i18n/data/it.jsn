@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Una scheda non è stata spostata in uno sprint concluso: __reference__",
   "scrum-import-into-board-hint": "Scegli un’esportazione di una bacheca WeKan o un file di trasferimento Scrum. Gli sprint e i rilasci già presenti in questa bacheca vengono collegati, mai duplicati. Le schede vengono associate tramite ID oppure tramite numero e titolo; le schede senza corrispondenza vengono elencate e lasciate invariate. Consulta prima l’anteprima per vedere le modifiche previste.",
   "scrum-history-checkpoint-stuck": "Un’operazione di annullamento, ripetizione o ripristino delle modifiche Scrum si è fermata su un conflitto. Le modifiche Scrum su questa bacheca sono bloccate finché il conflitto non viene risolto.",
-  "scrum-history-checkpoint-ask-admin": "Un amministratore della bacheca può ripristinare lo stato precedente oppure mantenere la bacheca così com’è."
+  "scrum-history-checkpoint-ask-admin": "Un amministratore della bacheca può ripristinare lo stato precedente oppure mantenere la bacheca così com’è.",
+  "scrum-history-checkpoint-discard": "Mantieni la bacheca così com’è",
+  "scrum-history-checkpoint-discard-confirm": "Mantenere ogni elemento nello stato attuale, comprese le modifiche già scritte dall’operazione interrotta?"
 }

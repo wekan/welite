@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "ᎪᏪᎵ Ꮭ ᏱᏭᏪᏅᏒ ᎠᎵᏍᏆᏛ ᎤᎵᏍᏗ ᎦᎸᏫᏍᏓᏁᏗ ᎢᏗᏢ: __reference__",
   "scrum-import-into-board-hint": "WeKan ᏗᏟᎶᏍᏙᏗ ᎤᏄᎪᏫᏒ ᎠᎴᏉ Scrum ᎤᏓᏅᏍᏗ ᎪᏪᎸ ᎯᏑᏰᏍᏓ. ᎤᎵᏍᏗ ᏗᎦᎸᏫᏍᏓᏁᏗ ᎠᎴ ᏧᏄᎪᏫᏒ ᎯᎠ ᏗᏟᎶᏍᏙᏗ ᎾᏍᏉ ᎤᏪᎲ ᏓᏓᏙᏓᏍᎪ, ᏂᎪᎯᎸ ᏂᏓᏟᏍᏗᏍᎬᎾ. ᏗᎪᏪᎵ ID ᎬᏗ ᎾᏍᎩᏯ ᏂᏓᎬᏁᎰ, ᎠᎴᏉ ᎪᏪᎵ ᏗᏎᏍᏗ ᎠᎴ ᏚᏙᎥ ᎬᏗ; ᏗᎪᏪᎵ ᎾᏍᎩᏯ ᏂᎨᏒᎾ ᏕᎪᏪᎸ ᎠᎴ Ꮭ ᏱᏚᏓᏁᏟᏴᏍᏗ. ᎢᎬᏱ ᎯᎪᎵᏯ ᎦᏙ ᏓᏓᏁᏟᏴᏏ.",
   "scrum-history-checkpoint-stuck": "Scrum ᏧᏓᏁᏟᏴᏒ ᎣᏂᏗᏢ ᎢᏯᏛᏁᏗ, ᏔᎵᏁ ᎢᏯᏛᏁᏗ ᎠᎴᏉ ᏔᎵᏁ ᎢᏯᏅᏁᏗ ᏗᏓᏟᏴᏍᏗ ᎤᎦᏅᏅ. Scrum ᏧᏓᏁᏟᏴᏒ ᎯᎠ ᏗᏟᎶᏍᏙᏗ ᎠᏂ ᏓᏍᏚᏗ ᎬᏂ ᎤᏍᏆᏛ.",
-  "scrum-history-checkpoint-ask-admin": "ᏗᏟᎶᏍᏙᏗ ᎤᎵᏍᏙᏗ ᎠᏓᏅᏙ ᏰᎵ ᎣᏂᏗᏢ ᎢᏳᏛᏁᏗ ᎠᎴᏉ ᏗᏟᎶᏍᏙᏗ ᏄᏍᏛ ᎦᏍᏆᏂᎪᏙᏗ."
+  "scrum-history-checkpoint-ask-admin": "ᏗᏟᎶᏍᏙᏗ ᎤᎵᏍᏙᏗ ᎠᏓᏅᏙ ᏰᎵ ᎣᏂᏗᏢ ᎢᏳᏛᏁᏗ ᎠᎴᏉ ᏗᏟᎶᏍᏙᏗ ᏄᏍᏛ ᎦᏍᏆᏂᎪᏙᏗ.",
+  "scrum-history-checkpoint-discard": "ᏗᏟᎶᏍᏙᏗ ᏄᏍᏛ ᎯᏍᏆᏂᎪᏓ",
+  "scrum-history-checkpoint-discard-confirm": "ᏂᎦᏛ ᎪᏪᎸ ᎪᎯ ᏄᏍᏛ ᎯᏍᏆᏂᎪᏓ, ᎾᏍᏉ ᏧᏓᏁᏟᏴᏒ ᎠᎦᏅᏅ ᎦᎸᏫᏍᏓᏁᏗ ᎾᏍᏉ ᏧᏬᏪᎳᏅ?"
 }

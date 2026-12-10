@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Una carta ùn hè stata spustata in un'iterazione compia: __reference__",
   "scrum-import-into-board-hint": "Sceglie un schedariu d'espurtazione d'una tavula WeKan o di trasferimentu Scrum. L'iterazioni è e versioni chì sò digià in sta tavula sò ligate, mai duplicate. E carte sò assuciate secondu l'ID, o secondu u numeru è u titulu di a carta; e carte senza currispundenza sò elencate è lasciate senza cambiamenti. Vede prima l'anteprima per sapè ciò chì cambierà.",
   "scrum-history-checkpoint-stuck": "Un annullamentu, un rifacimentu o una risturazione di cambiamenti Scrum s'hè firmatu per via d'un cunflittu. E mudificazioni Scrum in sta tavula sò bluccate finch'ellu sia risoltu.",
-  "scrum-history-checkpoint-ask-admin": "Un amministratore di a tavula pò vultà in daretu o cunservà a tavula tale è quale."
+  "scrum-history-checkpoint-ask-admin": "Un amministratore di a tavula pò vultà in daretu o cunservà a tavula tale è quale.",
+  "scrum-history-checkpoint-discard": "Cunservà a tavula tale è quale",
+  "scrum-history-checkpoint-discard-confirm": "Cunservà ogni registru cum'ellu hè avà, cumpresi i cambiamenti digià scritti da l'operazione firmata?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "終了したスプリントにはカードを移動しませんでした: __reference__",
   "scrum-import-into-board-hint": "WeKanのボードエクスポートまたはスクラム転送ファイルを選択してください。このボードに既にあるスプリントとリリースは関連付けられ、重複作成されません。カードはID、またはカード番号と名前で照合します。一致しないカードは一覧に表示され、変更されません。まずプレビューで変更内容を確認してください。",
   "scrum-history-checkpoint-stuck": "スクラムの変更の取り消し、やり直し、または復元が競合により停止しました。解決するまで、このボードのスクラム編集はできません。",
-  "scrum-history-checkpoint-ask-admin": "ボード管理者はロールバックするか、ボードをそのまま残すことができます。"
+  "scrum-history-checkpoint-ask-admin": "ボード管理者はロールバックするか、ボードをそのまま残すことができます。",
+  "scrum-history-checkpoint-discard": "ボードをそのまま残す",
+  "scrum-history-checkpoint-discard-confirm": "停止した処理が既に書き込んだ変更も含め、すべてのレコードを現在の状態で残しますか？"
 }

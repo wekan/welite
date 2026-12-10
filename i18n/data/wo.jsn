@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Yóbbuñu benn karta ci sprint bu jeex: __reference__",
   "scrum-import-into-board-hint": "Tànnal export tablo WeKan walla fiise yónnee Scrum. Sprint ak génne yi tablo bii am ba noppi dañu leen di lëkkale, duñu leen ñaareel mukk. Karta yi dañu leen di méngale ci ID, walla ci nimerob karta ak tur; karta yi dëppoowul dañu leen di lim te bàyyi leen ni ñu nekk. Xoolal njëkk ngir gis li di soppiku.",
   "scrum-history-checkpoint-stuck": "Neenal, defaat walla delloo coppiteb Scrum taxaw na ci xuloo. Soppi Scrum ci tablo bii dañu leen tëj ba ñu saafara ko.",
-  "scrum-history-checkpoint-ask-admin": "Admin bu tablo man na koo dellu ginaaw walla denc tablo bi ni mu nekk."
+  "scrum-history-checkpoint-ask-admin": "Admin bu tablo man na koo dellu ginaaw walla denc tablo bi ni mu nekk.",
+  "scrum-history-checkpoint-discard": "Denc tablo bi ni mu nekk",
+  "scrum-history-checkpoint-discard-confirm": "Denc kayit yépp ni ñu nekk léegi, boole ci coppite yi jëf bi taxaw bind ba noppi?"
 }

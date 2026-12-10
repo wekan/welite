@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Một thẻ không được chuyển vào sprint đã kết thúc: __reference__",
   "scrum-import-into-board-hint": "Chọn bản xuất bảng WeKan hoặc tệp chuyển kế hoạch Scrum. Các sprint và bản phát hành đã có trên bảng này được liên kết, không tạo bản sao. Thẻ được đối chiếu theo mã định danh, hoặc theo số thẻ và tiêu đề; các thẻ không khớp được liệt kê và giữ nguyên. Xem trước để biết những gì sẽ thay đổi.",
   "scrum-history-checkpoint-stuck": "Một thao tác hoàn tác, làm lại hoặc khôi phục thay đổi Scrum đã dừng do xung đột. Việc sửa Scrum trên bảng này bị chặn cho đến khi xung đột được giải quyết.",
-  "scrum-history-checkpoint-ask-admin": "Quản trị viên bảng có thể khôi phục về trước hoặc giữ nguyên bảng."
+  "scrum-history-checkpoint-ask-admin": "Quản trị viên bảng có thể khôi phục về trước hoặc giữ nguyên bảng.",
+  "scrum-history-checkpoint-discard": "Giữ nguyên bảng",
+  "scrum-history-checkpoint-discard-confirm": "Giữ nguyên mọi bản ghi như hiện tại, kể cả các thay đổi mà thao tác bị dừng đã ghi?"
 }

@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ikhadi alihanjiswanga kwi-sprint egqityiweyo: __reference__",
   "scrum-import-into-board-hint": "Khetha ifayile yebhodi ekhutshwe kwi-WeKan okanye ifayile yokudlulisa i-Scrum. Ii-sprint nokukhutshwa esele kukho kule bhodi kuyaqhagamshelwa, akuphindwa. Amakhadi athelekiswa nge-ID, okanye ngenombolo yekhadi nesihloko; amakhadi angahambelaniyo adweliswa aze ashiywe engatshintshwanga. Jonga kuqala ukuze ubone okuza kutshintsha.",
   "scrum-history-checkpoint-stuck": "Ukuhlehlisa, ukuphinda okanye ukubuyisela utshintsho lwe-Scrum kume ngenxa yongquzulwano. Ukuhlela i-Scrum kule bhodi kuthintelwe de lusonjululwe.",
-  "scrum-history-checkpoint-ask-admin": "Umlawuli webhodi angabuyisela kwimeko yangaphambili okanye agcine ibhodi injengoko injalo."
+  "scrum-history-checkpoint-ask-admin": "Umlawuli webhodi angabuyisela kwimeko yangaphambili okanye agcine ibhodi injengoko injalo.",
+  "scrum-history-checkpoint-discard": "Gcina ibhodi injengoko injalo",
+  "scrum-history-checkpoint-discard-confirm": "Ugcina yonke ingxelo injengoko injalo ngoku, kuquka utshintsho esele lubhaliwe yinkqubo emileyo?"
 }

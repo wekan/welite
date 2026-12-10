@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ba a matsar da wani kati cikin sprint da ya ƙare ba: __reference__",
   "scrum-import-into-board-hint": "Zaɓi fitarwar allon WeKan ko fayil ɗin canja wurin Scrum. Sprint da saki da wannan allo ya riga yana da su ana haɗa su, ba a taɓa ninka su ba. Ana daidaita katuna ta ID, ko ta lambar kati da take; katunan da ba su dace ba ana lissafa su kuma a bar su ba tare da canji ba. Yi samfoti da farko don ganin abin da zai canza.",
   "scrum-history-checkpoint-stuck": "Sokewa, maimaitawa ko maido da canje-canjen Scrum ya tsaya a kan rikici. An toshe gyare-gyaren Scrum a wannan allo har sai an warware shi.",
-  "scrum-history-checkpoint-ask-admin": "Mai gudanar da allo zai iya mayar da shi baya ko ya bar allon yadda yake."
+  "scrum-history-checkpoint-ask-admin": "Mai gudanar da allo zai iya mayar da shi baya ko ya bar allon yadda yake.",
+  "scrum-history-checkpoint-discard": "Bar allon yadda yake",
+  "scrum-history-checkpoint-discard-confirm": "A bar kowane bayani yadda yake yanzu, har da canje-canjen da aikin da ya tsaya ya riga ya rubuta?"
 }

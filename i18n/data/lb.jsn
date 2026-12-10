@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Eng Kaart gouf net an e fäerdege Sprint geréckelt: __reference__",
   "scrum-import-into-board-hint": "Wielt e WeKan-Tafelexport oder e Scrum-Transferfichier. Sprints a Versiounen, déi dës Tafel schonn huet, gi verlinkt, ni duebel. Kaarte gi no ID zougeuerdnet, oder no Kaartennummer an Titel; Kaarten, déi net passen, gi opgelëscht an onverännert gelooss. Kuckt fir d'éischt d'Virschau, fir ze gesinn, wat sech ännert.",
   "scrum-history-checkpoint-stuck": "En Réckgängegmaachen, Widderhuelen oder Restauréiere vu Scrum-Ännerunge blouf bei engem Konflikt stoen. Scrum-Ännerungen op dëser Tafel si blockéiert, bis et geléist ass.",
-  "scrum-history-checkpoint-ask-admin": "En Tafel-Administrateur kann et zrécksetzen oder d'Tafel esou behalen, wéi se ass."
+  "scrum-history-checkpoint-ask-admin": "En Tafel-Administrateur kann et zrécksetzen oder d'Tafel esou behalen, wéi se ass.",
+  "scrum-history-checkpoint-discard": "D'Tafel esou behalen, wéi se ass",
+  "scrum-history-checkpoint-discard-confirm": "All Opzeechnung esou behalen, wéi se elo ass, inklusiv der Ännerungen, déi déi gestoppt Operatioun scho geschriwwen huet?"
 }

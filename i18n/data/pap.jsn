@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "No a move un karchi pa un sprint terminá: __reference__",
   "scrum-import-into-board-hint": "Skohe un eksportashon di tabla di WeKan òf un fail di transferensia di Scrum. Sprintnan i vershonnan ku e tabla aki tin kaba ta wordu linká, nunka dupliká. Karchinan ta wordu kompará pa ID, òf pa number i título di karchi; karchinan ku no ta korespondé ta wordu listá i ta keda sin kambio. Mira e bista previo promé pa sa kiko lo kambia.",
   "scrum-history-checkpoint-stuck": "Un deshasementu, rehasi òf restourashon di kambionan di Scrum a para riba un konflikto. Edishonnan di Scrum riba e tabla aki ta bloká te ora esaki ta resolví.",
-  "scrum-history-checkpoint-ask-admin": "Un administrador di tabla por revertí esaki òf warda e tabla manera e ta."
+  "scrum-history-checkpoint-ask-admin": "Un administrador di tabla por revertí esaki òf warda e tabla manera e ta.",
+  "scrum-history-checkpoint-discard": "Warda e tabla manera e ta",
+  "scrum-history-checkpoint-discard-confirm": "Warda kada registro manera e ta awor, inklusivo e kambionan ku e operashon pará a skirbi kaba?"
 }

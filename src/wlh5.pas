@@ -6723,6 +6723,12 @@ begin
   Result:=Result+'</div></div>';
 end;
 
+function ScrumCheckpointFailed(const ColumnName:string):string;
+begin
+  Result:='json_extract('+ColumnName+',''$.lastFailure.error'') IN '+
+    '(''scrum-conflict'',''not-authorized'',''invalid-scrum-reference'',''invalid-scrum-history'',''invalid-scrum'')';
+end;
+
 function StoppedScrumCheckpoint(Db:TWLDb; const BoardId:string):TWLRows;
 var TableName,ColumnName:string;
 begin
@@ -6730,21 +6736,65 @@ begin
   TableName:=ScrumRecordTable(Db,'scrumHistoryPending','_wl_scrum_history_pending',ColumnName);
   if TableName='' then Exit;
   Result:=Db.Query('SELECT json_extract('+ColumnName+',''$.operationId''), json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
-    QuotedStr(BoardId)+' AND json_extract('+ColumnName+',''$.lastFailure.error'') IN (''scrum-conflict'',''not-authorized'',''invalid-scrum-reference'',''invalid-scrum-history'',''invalid-scrum'') LIMIT 1');
+    QuotedStr(BoardId)+' AND '+ScrumCheckpointFailed(ColumnName)+' LIMIT 1');
 end;
 
 function ScrumCheckpointNotice(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId:string):string;
+var Pending:TWLRows;
 begin
   Result:='';
   if (UserId='') or not BoardCanWrite(Db,UserId,BoardId) then Exit;
-  if Length(StoppedScrumCheckpoint(Db,BoardId))=0 then Exit;
+  Pending:=StoppedScrumCheckpoint(Db,BoardId);
+  if Length(Pending)=0 then Exit;
   Result:='<div class="history-recovery-notice history-checkpoint-notice js-history-checkpoint-notice"'+
-    ' role="status" aria-live="polite"><p>'+
+    ' role="status" aria-live="polite" data-board="'+HtmlAttr(BoardId)+'" data-key="'+HtmlAttr(Pending[0][0])+
+    '" data-confirm="'+HtmlAttr(Words.Text('scrum-history-checkpoint-discard-confirm','Keep every record as it is now, including the changes the stopped operation already wrote?'))+'"><p>'+
     E(Words.Text('scrum-history-checkpoint-stuck','A Scrum History operation is blocked.'))+'</p>';
   if not BoardCanAdmin(Db,UserId,BoardId) then
     Result:=Result+'<p class="quiet">'+
-      E(Words.Text('scrum-history-checkpoint-ask-admin','A board administrator can roll it back or keep the board as it is.'))+'</p>';
+      E(Words.Text('scrum-history-checkpoint-ask-admin','A board administrator can roll it back or keep the board as it is.'))+'</p>'
+  else if IsShared(Db) and (Pending[0][0]<>'') then
+    Result:=Result+'<button type="button" class="js-history-checkpoint-discard">'+
+      E(Words.Text('scrum-history-checkpoint-discard','Keep the board as it is'))+'</button>'+
+      '<p class="warning js-history-checkpoint-error" role="alert" hidden></p>';
   Result:=Result+'</div>';
+end;
+
+function DiscardScrumCheckpoint(Db:TWLDb; const BoardId,UserId,Key:string; out Answer:string):Integer;
+var TableName,ColumnName,Scope,Guard,AuditSql:string; Rows:TWLRows; Event:TJSONObject;
+begin
+  Answer:='{"error":"scrum-history-recovery","reason":"The checkpoint cannot be discarded in its current state."}';
+  Result:=409;
+  if (Key='') or (Length(Key)>300) or (Pos(#0,Key)>0) or not IsShared(Db) then Exit;
+  if not BoardAdminPermission(Db,UserId,BoardId,Guard) then Exit;
+  TableName:=ScrumRecordTable(Db,'scrumHistoryPending','',ColumnName);
+  Answer:='{"result":{"changed":false,"state":"absent","action":"discard"}}';
+  if TableName='' then Exit(200);
+  Scope:='json_extract('+ColumnName+',''$._id'')='+QuotedStr(BoardId)+
+    ' AND json_extract('+ColumnName+',''$.operationId'')='+QuotedStr(Key);
+  Rows:=Db.Query('SELECT 1 FROM '+TableName+' WHERE '+Scope);
+  if Length(Rows)=0 then Exit(200);
+  Answer:='{"error":"scrum-history-recovery","reason":"The checkpoint changed or another recovery is active."}';
+  Scope:=Scope+' AND '+ScrumCheckpointFailed(ColumnName)+
+    ' AND coalesce(json_type('+ColumnName+',''$.resolving''),''null'')=''null''';
+  if not EnsureSharedCollection(Db,'recoveryEvents') then Exit;
+  Event:=TJSONObject.Create(['_id',NewId,'type','scrum-history-checkpoint-resolved','severity','warning',
+    'source','scrum-history','detail','Discarded stopped Scrum History checkpoint '+Key+' and left the records as they were.',
+    'userId',UserId,'createdAt',DateTimeToUnix(Now,False)*1000,'done',True,'deletedData',False]);
+  try
+    Event.Add('boardIds',TJSONArray.Create([BoardId]));
+    AuditSql:=InsertDocSql(Db,'recoveryEvents',Event,'{"createdAt":"date"}');
+  finally Event.Free; end;
+  if AuditSql='' then Exit;
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+    ' AND EXISTS(SELECT 1 FROM '+TableName+' WHERE '+Scope+') THEN 1 ELSE json(''Checkpoint changed'') END; '+
+    'DELETE FROM '+TableName+' WHERE '+Scope+'; '+AuditSql+'COMMIT;') then
+  begin
+    Db.Exec('ROLLBACK;');
+    Exit;
+  end;
+  Answer:='{"result":{"changed":true,"state":"discarded","action":"discard"}}';
+  Result:=200;
 end;
 
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
@@ -12702,6 +12752,18 @@ begin
       if not BoardCanWrite(T.Db,S.UserId,CheckpointBoard) or
         ((Name='scrum.resolveHistoryCheckpoint') and not BoardCanAdmin(T.Db,S.UserId,CheckpointBoard)) then
       begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
+      if Name='scrum.resolveHistoryCheckpoint' then
+      begin
+        if (Args.Count<>3) or not (Args.Items[1] is TJSONString) or
+          not (Args.Items[2] is TJSONString) then
+        begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+        if Args.Items[2].AsString<>'discard' then
+        begin SendJsonAnswer(Response,409,'{"error":"scrum-history-recovery"}'); Exit; end;
+        Code:=DiscardScrumCheckpoint(T.Db,CheckpointBoard,S.UserId,Args.Items[1].AsString,Error);
+        if Code=200 then AnnounceToAll;
+        SendJsonAnswer(Response,Code,Error);
+        Exit;
+      end;
       if (Name='scrum.inspectHistoryCheckpoint') and not BoardCanAdmin(T.Db,S.UserId,CheckpointBoard) then
       begin
         CheckpointRows:=StoppedScrumCheckpoint(T.Db,CheckpointBoard);

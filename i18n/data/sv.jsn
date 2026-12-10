@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Ett kort flyttades inte till en avslutad sprint: __reference__",
   "scrum-import-into-board-hint": "Välj en exporterad WeKan-tavla eller en Scrum-överföringsfil. Sprintar och utgåvor som redan finns på tavlan länkas och dupliceras aldrig. Kort matchas med ID eller kortnummer och titel; kort utan matchning listas och lämnas oförändrade. Förhandsgranska först för att se vad som ändras.",
   "scrum-history-checkpoint-stuck": "En åtgärd för att ångra, göra om eller återställa Scrum-ändringar stannade vid en konflikt. Scrum-redigeringar på tavlan är blockerade tills konflikten är löst.",
-  "scrum-history-checkpoint-ask-admin": "En tavladministratör kan återställa ändringarna eller behålla tavlan som den är."
+  "scrum-history-checkpoint-ask-admin": "En tavladministratör kan återställa ändringarna eller behålla tavlan som den är.",
+  "scrum-history-checkpoint-discard": "Behåll tavlan som den är",
+  "scrum-history-checkpoint-discard-confirm": "Behålla varje post som den är nu, inklusive de ändringar som den stoppade åtgärden redan har skrivit?"
 }

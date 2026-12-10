@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "'n Kaart is nie na 'n voltooide naelloop geskuif nie: __reference__",
   "scrum-import-into-board-hint": "Kies 'n WeKan-raaduitvoer of Scrum-oordraglêer. Naellope en vrystellings wat hierdie raad reeds het, word gekoppel en nooit gedupliseer nie. Kaarte word volgens ID, of volgens kaartnommer en titel, gepas; kaarte wat nie pas nie, word gelys en onveranderd gelaat. Bekyk eers die voorskou om te sien wat sal verander.",
   "scrum-history-checkpoint-stuck": "'n Ontdoen, herdoen of herstel van Scrum-veranderinge het weens 'n konflik gestop. Scrum-wysigings op hierdie raad word geblokkeer totdat dit opgelos is.",
-  "scrum-history-checkpoint-ask-admin": "'n Raadsadministrateur kan dit terugrol of die raad behou soos dit is."
+  "scrum-history-checkpoint-ask-admin": "'n Raadsadministrateur kan dit terugrol of die raad behou soos dit is.",
+  "scrum-history-checkpoint-discard": "Behou die raad soos dit is",
+  "scrum-history-checkpoint-discard-confirm": "Behou elke rekord soos dit nou is, insluitend die veranderinge wat die gestopte bewerking reeds geskryf het?"
 }

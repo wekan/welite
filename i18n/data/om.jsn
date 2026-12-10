@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kaardiin tokko gara sprint xumurameetti hin siqfamne: __reference__",
   "scrum-import-into-board-hint": "Baasii gabatee WeKan ykn faayilii dabarsa Scrum filadhu. Sprintoonni fi gadhiifamoonni gabateen kun duraanuu qabu walitti hidhamu, gonkumaa hin dachaa'an. Kaardiiwwan ID-n, ykn lakkoofsa kaardii fi maqaan walsimsiifamu; kaardiiwwan hin walsimne tarreeffamanii akkuma jiranitti hafu. Maal akka jijjiiramu arguuf dursa ilaali.",
   "scrum-history-checkpoint-stuck": "Deebisuun, irra deebiin hojjechuun ykn deebisuun jijjiiramoota Scrum walitti bu'iinsa irratti dhaabbate. Gulaalli Scrum gabatee kana irratti hanga furamutti dhorkameera.",
-  "scrum-history-checkpoint-ask-admin": "Bulchaan gabatee duubatti deebisuu ykn gabatee akkuma jirutti eeguu danda'a."
+  "scrum-history-checkpoint-ask-admin": "Bulchaan gabatee duubatti deebisuu ykn gabatee akkuma jirutti eeguu danda'a.",
+  "scrum-history-checkpoint-discard": "Gabatee akkuma jirutti eegi",
+  "scrum-history-checkpoint-discard-confirm": "Galmee hunda akkuma amma jirutti eegi, jijjiiramoota hojiin dhaabbate duraanuu barreesse dabalatee?"
 }

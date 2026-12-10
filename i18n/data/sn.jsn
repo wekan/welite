@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Kadhi harina kuendeswa munguva pfupi yebasa yapera: __reference__",
   "scrum-import-into-board-hint": "Sarudza kubudisa kwebhodhi reWeKan kana faira rekutamisa reScrum. Nguva pfupi dzebasa nezvaburitswa zvatova pabhodhi rino zvinobatanidzwa, hazvimbopetwi. Makadhi anoenderaniswa neID, kana nenhamba yekadhi nemusoro; makadhi asingaenderani anonyorwa uye anosiyiwa asina kushandurwa. Tanga waona kuti chii chichashanduka.",
   "scrum-history-checkpoint-stuck": "Kudzosera, kuitazve kana kudzoreredza shanduko dzeScrum kwakamira panokonana. Kugadzirisa kweScrum pabhodhi rino kwakavharwa kusvika izvi zvagadziriswa.",
-  "scrum-history-checkpoint-ask-admin": "Mutariri webhodhi anogona kuridzosera kana kuchengeta bhodhi sezvariri."
+  "scrum-history-checkpoint-ask-admin": "Mutariri webhodhi anogona kuridzosera kana kuchengeta bhodhi sezvariri.",
+  "scrum-history-checkpoint-discard": "Chengeta bhodhi sezvariri",
+  "scrum-history-checkpoint-discard-confirm": "Chengeta rekodhi yega yega sezvairi izvozvi, kusanganisira shanduko dzakatonyorwa nebasa rakamira?"
 }

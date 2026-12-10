@@ -2439,5 +2439,7 @@
   "scrum-import-sprint-finished": "Na ciarta ne n'é nia gnüda spostada te n sprint conclüdü: __reference__",
   "scrum-import-into-board-hint": "Tlü fora n'esportaziun de n tofl de WeKan o n documënt de trasferimënt Scrum. I sprint y les publicazions che chësc tofl à bele vëgn lis, mai dopiá. Les ciartes vëgn assegnades dal ID, o dal numer y titul dla ciarta; les ciartes che ne va nia adöm vëgn metüdes sö y resta coche ares é. Ciara dan dut la vijion dant por odëi ci che se müda.",
   "scrum-history-checkpoint-stuck": "N desfà, refà o recuperamënt de mudaziuns Scrum s'à fermé pro n conflit. Les mudaziuns Scrum sön chësc tofl é blocades cina che al vëgn resolt.",
-  "scrum-history-checkpoint-ask-admin": "N aministradú dl tofl po jí zoruch o tigní le tofl coche al é."
+  "scrum-history-checkpoint-ask-admin": "N aministradú dl tofl po jí zoruch o tigní le tofl coche al é.",
+  "scrum-history-checkpoint-discard": "Tigní le tofl coche al é",
+  "scrum-history-checkpoint-discard-confirm": "Tigní vigni registraziun coche ara é sëgn, ince les mudaziuns che l'operaziun fermada à bele scrit?"
 }
