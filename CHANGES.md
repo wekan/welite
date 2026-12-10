@@ -258,6 +258,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Optional variable-width groups support greedy and lazy matching without
   PCRE2. The matcher tests the remaining pattern before choosing a branch,
   and captures from a skipped branch substitute empty strings.
+  Quantified empty groups also preserve capture numbering without
+  consuming text. The Pascal suite covers bounded and unbounded counts,
+  and the shared Chromium case verifies substitution in both card views.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

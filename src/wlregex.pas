@@ -1112,6 +1112,9 @@ var
               end;
               Continue;
             end;
+            // Every iteration of an empty body has the same position and
+            // contributes only empty capture text.
+            if GroupWidth=0 then Continue;
             if Atom.Minimum<>Atom.Maximum then Exit;
             if Atom.Minimum=0 then
             begin
