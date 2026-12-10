@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -118,6 +118,31 @@ var
     begin
       Quantifier:=Pattern[AtomEnd];
       Dec(AtomEnd);
+    end;
+    MinCount:=1; MaxCount:=1;
+    case Quantifier of
+      '+': MaxCount:=MaxInt;
+      '*': begin MinCount:=0; MaxCount:=MaxInt; end;
+      '?': MinCount:=0;
+    end;
+    if (Quantifier=#0) and (AtomEnd>1) and (Pattern[AtomEnd]='}') then
+    begin
+      LimitStart:=RPos('{',Pattern);
+      if (LimitStart>1) and (Pattern[1] in ['.', '[', #92]) and
+        (Copy(Pattern,1,2)<>#92+'x') then
+      begin
+        Separator:=PosEx(',',Pattern,LimitStart+1);
+        if Separator=0 then Separator:=AtomEnd;
+        if not TryStrToInt(Copy(Pattern,LimitStart+1,Separator-LimitStart-1),MinCount) or
+          (MinCount<0) or (MinCount>1000) then Exit;
+        if Separator=AtomEnd then MaxCount:=MinCount
+        else if Separator=AtomEnd-1 then MaxCount:=MaxInt
+        else if not TryStrToInt(Copy(Pattern,Separator+1,AtomEnd-Separator-1),MaxCount) or
+          (MaxCount<MinCount) or (MaxCount>1000) then Exit;
+        for Digit:=LimitStart+1 to AtomEnd-1 do
+          if (Digit<>Separator) and not (Pattern[Digit] in ['0'..'9']) then Exit;
+        AtomEnd:=LimitStart-1;
+      end;
     end;
     if (AtomEnd=1) and (Pattern[1]='.') then CharacterClass:='.'
     else if (AtomEnd=2) and (Pattern[1]=#92) and
@@ -225,23 +250,29 @@ var
       MatchSize:=Length(Literal);
       if AnyCharacter then
       begin
-        if Quantifier in [#0,'+'] then
+        if MinCount>0 then
           while (SearchAt<=Length(Subject)) and not MatchesClass(SearchAt) do
           begin
             Inc(SearchAt);
             while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
           end;
         if SearchAt>Length(Subject)+1 then Break;
-        if (SearchAt>Length(Subject)) and (Quantifier in [#0,'+']) then Break;
+        if (SearchAt>Length(Subject)) and (MinCount>0) then Break;
         Found:=SearchAt;
-        MatchSize:=0;
-        while (Found+MatchSize<=Length(Subject)) and MatchesClass(Found+MatchSize) do
+        MatchSize:=0; MatchedCount:=0;
+        while (MatchedCount<MaxCount) and (Found+MatchSize<=Length(Subject)) and MatchesClass(Found+MatchSize) do
         begin
           AtomSize:=1;
           while (Found+MatchSize+AtomSize<=Length(Subject)) and
             ((Ord(Subject[Found+MatchSize+AtomSize]) and $C0)=$80) do Inc(AtomSize);
           Inc(MatchSize,AtomSize);
-          if Quantifier in [#0,'?'] then Break;
+          Inc(MatchedCount);
+        end;
+        if MatchedCount<MinCount then
+        begin
+          // The entire run is too short, so none of its suffixes can match.
+          SearchAt:=Found+MatchSize;
+          Continue;
         end;
       end
       else if Needle='' then
