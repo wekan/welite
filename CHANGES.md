@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- CSV and TSV apply the board export anonymizer. The linked SQLite HTTP
+  suite verified that both delimiters return card text with user aliases.
+
 - With user anonymization enabled, the HTML5 board menu offers native
   JSON and ZIP downloads. The existing macOS WebKit board-menu test
   still passes for both JSON attachment modes.

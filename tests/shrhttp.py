@@ -1058,6 +1058,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         archived=json.loads(archive.read('wekan.json'))
                     assert archived['cards'][0]['title']=='Scoped @user1',archived
                     assert archived['cards'][0]['scrum']['acceptanceCriteria']=='Review @user1',archived
+                    for delimiter,media_type in [(',', 'text/csv'), ('\t', 'text/tsv')]:
+                        status,headers,body=request('GET',export_path+'/csv?'+urlencode(dict(delimiter=delimiter)),token=token)
+                        assert status==200 and headers['Content-Type'].startswith(media_type),(status,headers)
+                        assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})

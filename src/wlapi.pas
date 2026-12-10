@@ -3769,9 +3769,10 @@ begin
 end;
 
 procedure ApiBoardCsv(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Separator: string; Payload: TJSONObject; Output: TMemoryStream;
+var T: TWLTenant; BoardId, UserId, Separator: string; Payload: TJSONObject; Output: TMemoryStream; Anonymize:Boolean;
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   try
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
@@ -3781,6 +3782,7 @@ begin
     Separator := aRequest.QueryFields.Values['delimiter'];
     if (Length(Separator) <> 1) or (Separator[1] in [#0,#10,#13,'"']) then Separator := ',';
     try
+      if Anonymize then AnonymizeBoardUsers(Payload);
       WriteBoardCsv(Output, Payload, aRequest.QueryFields.Values['fields'], Separator);
     except SendError(aResponse, 500, 'Could not export board'); Exit; end;
     aResponse.Code := 200;
