@@ -219,16 +219,7 @@ so a WeKan link opens the same page in WeLite.
   same piece of work, so WeKan's own Web UI and REST API specs pass against
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
-  On 2026-11-26 they shared 62 lines; Weddy had 405 more - many of them
-  WeKan's REST API specs, which run against WeLite's REST API - and WeLite 3
-  that Weddy does not yet pass. Work the lists toward the same set, then add
-  each new feature to both.
-  Later on 2026-11-26 WeLite passed 137 more of Weddy's lines (most of them
-  REST API specs) and spec 14's vote, Planning Poker and watch. On
-  2026-11-27 a run of all of Weddy's remaining 298 lines passed 101 more
-  reliably (REST API, viewport, RTL, stability and notification specs among
-  them, and restore-wip-limit once the WIP limit methods and the Archive's
-  restore at a hard limit were in).
+  Bring the remaining test cases into both manifests as their coverage is verified.
   Remaining coverage includes field-group parity beyond the JSON and ZIP
   selections recorded in CHANGES.md and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

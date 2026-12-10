@@ -4,6 +4,16 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Shared browser coverage baseline
+
+- On 2026-11-26 the manifests shared 62 lines. Weddy had 405 additional
+  lines, and WeLite had three. Later that day WeLite passed another 137
+  Weddy candidates, mostly REST API coverage, and spec 14’s vote, Planning
+  Poker and watch cases.
+- On 2026-11-27, 101 of the 298 remaining Weddy candidates passed reliably in
+  WeLite. They included REST API, viewport, RTL, stability and notification
+  cases, plus Archive restore at a hard WIP limit.
+
 ## REST card history
 
 - Read a card's due-date, start-date, end-date or list changes through REST.
