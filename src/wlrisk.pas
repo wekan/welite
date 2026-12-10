@@ -13,7 +13,7 @@ type
     NowUTC, DueUTC, LastActivityUTC: TDateTime;
     HasDue, HasLastActivity, Complete, MiddleList: Boolean;
     ChecklistDone, ChecklistTotal: Integer;
-    OpenBlockerCount: Integer;
+    OpenBlockerCount, BackMoves: Integer;
     OpenBlockerTitles: string;
   end;
 
@@ -52,6 +52,7 @@ begin
     IdleDays := Trunc(Input.NowUTC - Input.LastActivityUTC);
     if IdleDays >= 14 then Add('at-risk-reason-idle', IntToStr(IdleDays), 2);
   end;
+  if Input.BackMoves >= 2 then Add('at-risk-reason-sent-back', IntToStr(Input.BackMoves), 1);
   if Score < 3 then Result := nil;
 end;
 

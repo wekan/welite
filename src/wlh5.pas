@@ -1797,7 +1797,7 @@ end;
 // _cardsec_date.pug: Received, Start, Due and End, as the board allows them -
 // a badge, or a "+" for whoever may set them, opening the date picker.
 function DatesSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; const Values: array of string;
-  CanSet: Boolean; const ForecastMarkup: string): string;
+  CanSet: Boolean; const ForecastMarkup, RiskMarkup: string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -1812,6 +1812,11 @@ begin
   // In the Card pane's row order (wlcardst), WeKan's own without one.
   for n := 0 to High(ViewCardDates) do
   begin
+    if ViewCardDates[n] = 'atRisk' then
+    begin
+      Result := Result + RiskMarkup;
+      Continue;
+    end;
     if ViewCardDates[n] = 'forecast' then
     begin
       Result := Result + ForecastMarkup;
@@ -4316,7 +4321,7 @@ begin
       IntToStr(Done) + '/' + IntToStr(Total) + '</span></div>';
 end;
 
-function MinicardRiskBadge(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
+function CardRiskMarkup(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Opened: Boolean): string;
 var SourceBoard, SourceCard, Visible, Caption, Text: string;
     Rows, Lists: TWLRows;
     Input: TMinicardRiskInput;
@@ -4324,14 +4329,10 @@ var SourceBoard, SourceCard, Visible, Caption, Text: string;
     i: Integer;
 begin
   Result := '';
-  SourceBoard := BoardId;
-  SourceCard := CardId;
-  if LinkedId <> '' then
-  begin
-    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
-    if not (BoardCanRead(Db, UserId, SourceBoard) or
-      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
-  end;
+  if Opened and not BoardSettingFlag(Db, BoardId, 'allowsAtRiskOnCard', True) then Exit;
+  if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+  if not (BoardCanRead(Db, UserId, SourceBoard) or
+    (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
   Rows := Db.Query('SELECT c.dueAt,c.dateLastActivity,c.modifiedAt,c.listId,COALESCE(l.swimlaneId,'''') ' +
     'FROM cards c LEFT JOIN lists l ON l.id=c.listId WHERE c.id=' + QuotedStr(SourceCard) +
     ' AND c.boardId=' + QuotedStr(SourceBoard) + ' AND c.archived=0 AND c.deletedAt IS NULL ' +
@@ -4374,6 +4375,15 @@ begin
     if i > 0 then Input.OpenBlockerTitles := Input.OpenBlockerTitles + ', ';
     Input.OpenBlockerTitles := Input.OpenBlockerTitles + Rows[i][0];
   end;
+  if Opened then
+  begin
+    Rows := Db.Query('SELECT COUNT(*) FROM activities a JOIN lists destination ON destination.id=a.listId ' +
+      'JOIN lists origin ON origin.id=json_extract(CASE WHEN json_valid(a.data_json) THEN a.data_json ELSE ''{}'' END,''$.oldListId'') ' +
+      'WHERE a.activityType=''moveCard'' AND a.cardId=' + QuotedStr(SourceCard) + ' AND a.boardId=' + QuotedStr(SourceBoard) +
+      ' AND origin.boardId=a.boardId AND destination.boardId=a.boardId AND origin.archived=0 AND destination.archived=0 ' +
+      'AND origin.deletedAt IS NULL AND destination.deletedAt IS NULL AND (destination.sort,destination.id)<(origin.sort,origin.id);');
+    if Length(Rows) = 1 then Input.BackMoves := StrToIntDef(Rows[0][0], 0);
+  end;
   Caption := '';
   for Reason in MinicardRisk(Input) do
   begin
@@ -4381,12 +4391,17 @@ begin
       'at-risk-reason-overdue': Text := Words.Text('at-risk-reason-overdue', 'overdue');
       'at-risk-reason-due-soon': Text := Words.Text('at-risk-reason-due-soon', 'due within two days with less than half of its checklist done');
       'at-risk-reason-blocked': Text := StringReplace(Words.Text('at-risk-reason-blocked', 'blocked by __card__'), '__card__', Reason.Value, [rfReplaceAll]);
+      'at-risk-reason-sent-back': Text := StringReplace(Words.Text('at-risk-reason-sent-back', 'moved back __count__ times'), '__count__', Reason.Value, [rfReplaceAll]);
       'at-risk-reason-idle': Text := StringReplace(Words.Text('at-risk-reason-idle', 'no activity for __days__ days'), '__days__', Reason.Value, [rfReplaceAll]);
     end;
     if Caption <> '' then Caption := Caption + '; ';
     Caption := Caption + Text;
   end;
-  if Caption <> '' then
+  if Caption = '' then Exit;
+  if Opened then
+    Result := '<div class="card-details-at-risk js-card-at-risk"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> ' +
+      E(Words.Text('at-risk', 'At risk') + ': ' + Caption) + '</div>'
+  else
     Result := '<div class="badge badge-state-image-only minicard-at-risk js-minicard-at-risk" title="' +
       HtmlAttr(Caption) + '"><span class="badge-icon"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span></div>';
 end;
@@ -4518,7 +4533,7 @@ begin
   for n := 0 to High(Shows.DateOrder) do
   begin
     if (Shows.DateOrder[n] = 'atRisk') and Shows.AtRisk then
-      Line := Line + MinicardRiskBadge(Db, Words, UserId, BoardId, CardId, LinkedId);
+      Line := Line + CardRiskMarkup(Db, Words, UserId, BoardId, CardId, False);
     if (Shows.DateOrder[n] = 'forecast') and Shows.Forecast then
       Line := Line + MinicardForecastBadge(Db, Words, UserId, BoardId, CardId, Shows);
     i := IndexStr(Shows.DateOrder[n], Kinds);
@@ -7168,7 +7183,8 @@ begin
       PutSection(Sections, 'members', MembersSection(Db, Words, CardId, Writable));
     PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
     PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor,
-      CardForecastRow(Db, Words, S.UserId, BoardId, CardId, Shows)));
+      CardForecastRow(Db, Words, S.UserId, BoardId, CardId, Shows),
+      CardRiskMarkup(Db, Words, S.UserId, BoardId, CardId, True)));
     PutSection(Sections, 'time', FlowtimeSection(Db, Words, BoardId, CardId, Writable) +
       PomodoroSection(Db, Words, BoardId, CardId, Writable));
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));

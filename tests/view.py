@@ -277,7 +277,16 @@ def http_checks(server, tmp, backend):
             dates = conn.execute('SELECT dueAt,dueComplete FROM cards WHERE id=?', (card_id,)).fetchone()
             settings = conn.execute('SELECT settings_json FROM boards WHERE id=?', (board_id,)).fetchone()
             conn.execute("UPDATE cards SET dueAt='2000-01-01T12:00:00.000Z' WHERE id=?", (card_id,))
+            conn.execute("INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) "
+                         "SELECT 'riskLaterList',boardId,swimlaneId,'Later',sort+1,createdAt FROM lists WHERE id=?", (list_id,))
+            for move in ('riskBack1', 'riskBack2'):
+                conn.execute("INSERT INTO activities(id,activityType,boardId,cardId,listId,createdAt,data_json) "
+                             "VALUES(?,'moveCard',?,?,?,'2026-01-02T00:00:00Z',json_object('oldListId','riskLaterList'))",
+                             (move, board_id, card_id, list_id))
         try:
+            details_path = route + '/' + card_id
+            details = request('GET', details_path, cookie=owner)[2]
+            assert b'js-card-at-risk' in details and b'moved back 2 times' in details
             assert b'js-minicard-at-risk" title="overdue"' in request('GET', route, cookie=owner)[2]
             with sqlite3.connect(risk_db) as conn:
                 conn.execute('UPDATE cards SET dueComplete=1 WHERE id=?', (card_id,))
@@ -287,8 +296,14 @@ def http_checks(server, tmp, backend):
                 conn.execute("UPDATE boards SET settings_json=json_set(COALESCE(settings_json,'{}'),"
                              "'$.allowsAtRiskOnMinicard',json('false')) WHERE id=?", (board_id,))
             assert b'js-minicard-at-risk' not in request('GET', route, cookie=owner)[2]
+            assert b'js-card-at-risk' in request('GET', details_path, cookie=owner)[2]
+            with sqlite3.connect(risk_db) as conn:
+                conn.execute("UPDATE boards SET settings_json=json_set(settings_json,'$.allowsAtRiskOnCard',json('false')) WHERE id=?", (board_id,))
+            assert b'js-card-at-risk' not in request('GET', details_path, cookie=owner)[2]
         finally:
             with sqlite3.connect(risk_db) as conn:
+                conn.execute("DELETE FROM activities WHERE id IN ('riskBack1','riskBack2')")
+                conn.execute("DELETE FROM lists WHERE id='riskLaterList'")
                 conn.execute('UPDATE cards SET dueAt=?,dueComplete=? WHERE id=?', (*dates, card_id))
                 conn.execute('UPDATE boards SET settings_json=? WHERE id=?', (*settings, board_id))
         print('PASS: At Risk minicard (%s SQLite)' % backend)

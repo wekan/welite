@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show At Risk reasons beside the dates on opened HTML5 cards. Repeated
+  moves to earlier lists contribute to the opened card's score, and the
+  Card pane controls the row's placement and visibility.
 - Show Forecast beside the dates on opened HTML5 cards. The row gives
   both percentile dates when enough eligible history exists and explains
   when more completed cards are needed.
