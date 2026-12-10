@@ -674,6 +674,7 @@ gitlab-scrum-import.e2e.js: a current GitLab iteration without a snapshot import
 gitlab-scrum-import.e2e.js: GitLab import reports missing and unknown iteration states
 gitlab-scrum-import.e2e.js: GitLab import reports invalid and reversed planning dates
 gitlab-scrum-import.e2e.js: GitLab import reports milestones with incomplete release state information
+gitlab-scrum-import.e2e.js: GitLab import preserves unnamed iterations and reports unnamed milestones
 gitlab-scrum-import.e2e.js: without the Scrum settings part, a GitLab import makes no sprints or releases
 jira-scrum-import.e2e.js: invalid Jira issue types and conflicting categories fail before board creation
 jira-scrum-import.e2e.js: Jira status names that match object properties retain lists and Scrum categories

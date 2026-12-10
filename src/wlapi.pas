@@ -6022,6 +6022,12 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
     Name:=Copy(Trim(Item.Get('title','')),1,200);
     Raw:=Item.Find('id');
     if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) then Result:=Raw.AsString;
+    if (Name='') and ((Key<>'iteration') or (Result='')) then
+    begin
+      if Length(PlanningLosses)<12000 then
+        PlanningLosses:=PlanningLosses+'unnamed '+Key+' was not imported'+LineEnding;
+      Exit('');
+    end;
     if Result='' then
     begin
       if Name='' then Exit;
@@ -6082,14 +6088,24 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
       if not Index.Get(Result,False) then Result:='';
       Exit;
     end;
-    if Name='' then Name:=Copy('Iteration '+Result,1,200);
+    StartText:=Item.Get('start_date','');
+    EndText:=Item.Get('due_date','');
+    if Name='' then
+    begin
+      if (StartText<>'') and (EndText<>'') then Name:=Copy(StartText+' '+#$E2#$80#$93+' '+EndText,1,200)
+      else
+      begin
+        Raw:=Item.Find('iid');
+        if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) and (Raw.AsString<>'') then
+          Name:=Copy('Iteration '+Raw.AsString,1,200)
+        else Name:=Copy('Iteration '+Result,1,200);
+      end;
+    end;
     RecordData:=TJSONObject.Create(['_id',Result,'name',Name,'state',State,
       TextKey,Copy(Item.Get('description',''),1,10000),
       'provenance',TJSONObject.Create(['system','gitlab','recordId',Result])]);
     Records.Add(RecordData);
     Index.Add(Result,True);
-    StartText:=Item.Get('start_date','');
-    EndText:=Item.Get('due_date','');
     if ((StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True)) or
        ((EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True)) then
     begin

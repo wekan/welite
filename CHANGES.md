@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Shared macOS WebKit coverage verifies that GitLab imports name untitled
+  iterations from their date range and report skipped untitled milestones.
+
 - Shared macOS WebKit coverage verifies GitLab milestone warnings. Closed
   milestones become released without an invented release date, and milestones
   with missing state become planned.
