@@ -17116,6 +17116,8 @@ begin
       '<main><h1>'+E(Title)+'</h1><form class="js-external-board-import" data-source="'+Source+'"'+IfThen(Source='trello',' data-trello-mapping="raw"','')+
       ' method="post" action="/api/boards/import?source='+Source+'">' +
       '<label for="import-textarea">' + E(Instruction) + '</label><textarea id="import-textarea"></textarea>' +
+      IfThen(Source='gitlab','<label><input type="checkbox" class="js-import-part-toggle" data-field="scrum" checked> '+
+        E(Words.Text('scrum-settings','Scrum settings'))+'</label>','')+
       IfThen((Source='monday') or (Source='wrike') or (Source='teamwork') or (Source='businessmap') or (Source='planner'),'<label>'+E(FormatName)+' XLSX<input type="file" class="js-import-file" accept=".xlsx"></label>','')+
       IfThen(Source='excel','<label>'+E(Words.Text('import-file-label','Choose a file'))+
         '<input type="file" class="js-import-file" accept=".xlsx"></label>','')+

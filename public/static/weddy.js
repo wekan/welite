@@ -973,6 +973,8 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     Promise.resolve().then(function () {
       var split = form.querySelector('.js-import-split-value');
       var options = split && split.value ? { splitBy: split.value } : {};
+      var scrum = form.querySelector('.js-import-part-toggle[data-field="scrum"]');
+      if (scrum) options.scrum = scrum.checked;
       if (zipFile) {
         return fetch(form.action, {
           method: 'POST',

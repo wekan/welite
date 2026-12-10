@@ -6001,7 +6001,7 @@ begin
   except Result.Free; raise; end;
 end;
 
-function IssueImport(const Source: TJSONData; const FormatName: string): TJSONObject;
+function IssueImport(const Source: TJSONData; const FormatName: string; IncludeScrum:Boolean=True): TJSONObject;
 var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Issue, Card, Note: TJSONObject;
   Data, Value: TJSONData; I,J,K: Integer; Id, Name, LabelId, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
@@ -6104,7 +6104,7 @@ begin
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
-    if GitLab then
+    if GitLab and IncludeScrum then
     begin
       Sprints:=TJSONArray.Create; Releases:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
       Planning:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
@@ -6141,7 +6141,7 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'title',Issue.Get('title',''),'description',Description,
         'listId',IfThen(Closed,'closed','open'),'dueComplete',Closed,'sort',I]);
       Cards.Add(Card);
-      if GitLab then
+      if GitLab and IncludeScrum then
       begin
         SprintId:=PlanningRecord('iteration',Sprints,SprintIndex);
         ReleaseId:=PlanningRecord('milestone',Releases,ReleaseIndex);
@@ -6163,6 +6163,15 @@ begin
       if Issue.Get('created_at','')<>'' then Card.Add('createdAt',Issue.Get('created_at',''));
       if Closed and (Issue.Get('closed_at','')<>'') then Card.Add('endAt',Issue.Get('closed_at',''));
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
+      if GitLab then
+      begin
+        for Name in ['milestone','iteration'] do
+        begin
+          Value:=Issue.Find(Name);
+          if (Value is TJSONObject) and (TJSONObject(Value).Get('title','')<>'') then
+            Tags.Add(LabelFor(Name+':'+TJSONObject(Value).Get('title','')));
+        end;
+      end;
       Data:=Issue.Find('labels');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
       begin
@@ -6189,7 +6198,7 @@ begin
         if Note.Get('created_at','')<>'' then TJSONObject(Value).Add('createdAt',Note.Get('created_at',''));
       end;
     end;
-    if GitLab and (Sprints.Count=0) and (Releases.Count=0) then Board.Delete('scrumTransfer');
+    if GitLab and IncludeScrum and (Sprints.Count=0) and (Releases.Count=0) then Board.Delete('scrumTransfer');
     if PlanningLosses<>'' then Result.Add('importLosses',Trim(PlanningLosses));
   except Result.Free; raise; end;
   finally ReleaseIndex.Free; SprintIndex.Free; end;
@@ -14249,6 +14258,19 @@ begin
         Exit;
       end;
     end;
+  end;
+  if (Args.Items[2].AsString='gitlab') and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+    not TJSONObject(Args.Items[3]).Get('scrum',True) then
+  begin
+    Doc:=nil;
+    try
+      try Doc:=IssueImport(Args.Items[0],'gitlab',False);
+      except
+        on E:EConvertError do begin SendJson(aResponse,'{"error":"invalid-import-format"}',400); Exit; end;
+      end;
+      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','gitlab',nil,nil,False,Doc);
+    finally Doc.Free; end;
+    Exit;
   end;
   ImportBoardRequest(aRequest,aResponse,Tenant,Actor,Args.Items[0].AsJSON,Args.Items[2].AsString);
 end;

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- GitLab imports can omit Scrum planning with the Scrum settings checkbox.
+  Milestone and iteration labels are retained. All three shared GitLab
+  import cases passed in macOS WebKit.
+
 - GitLab imports map planned iterations and milestones to Scrum sprints
   and releases, including card assignments, dates, and provenance. The
   shared WebKit case verifies export and reimport into a new board. Closed
