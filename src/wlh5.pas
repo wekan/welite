@@ -44,6 +44,8 @@ function ReadScrumContainer(Db:TWLDb; const BoardId,Kind,Id:string;
 function ScrumContainerStorageSql(Db:TWLDb; const BoardId,Kind,Id,Tbl,Col,Original:string;
   Doc,Metadata:TJSONObject; Revision:Int64; var Guard:string):string;
 function CloneScrumContainerSql(Db:TWLDb; const Kind,BoardId,OldId,NewId:string; const DestinationBoard:string=''; Metadata:TJSONObject=nil):string;
+function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string;
+  NativeCards:TJSONObject=nil; NativeLists:TJSONObject=nil; NativeFields:TJSONObject=nil; NativeSql:PAnsiString=nil):Integer;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
 procedure CaptureActiveScrumDays(Db:TWLDb);
 
@@ -6391,6 +6393,29 @@ begin
   end;
 end;
 
+function ScrumImportReport(Db:TWLDb; Words:TWLTranslator; const BoardId:string):string;
+var Rows:TWLRows; Losses:TJSONData; Loss:TJSONObject; I:Integer;
+begin
+  Result:='';
+  Rows:=Db.Query('SELECT json_extract(settings_json,''$.scrumImportLosses'') FROM boards WHERE id='+QuotedStr(BoardId));
+  if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
+  Losses:=GetJSON(Rows[0][0]);
+  try
+    if not (Losses is TJSONArray) or (Losses.Count=0) then Exit;
+    Result:='<details class="scrum-import-report"><summary>'+
+      E(Words.Text('import','Import'))+'</summary><ul>';
+    for I:=0 to Losses.Count-1 do
+      if Losses.Items[I] is TJSONObject then
+      begin
+        Loss:=TJSONObject(Losses.Items[I]);
+        Result:=Result+'<li>'+E(StringReplace(Words.Text('scrum-import-reference-omitted',
+          'A source reference could not be restored: __reference__'),'__reference__',
+          Loss.Get('sourceId',''),[rfReplaceAll]))+'</li>';
+      end;
+    Result:=Result+'</ul></details>';
+  finally Losses.Free; end;
+end;
+
 function BoardSprints(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Slug,Route,SelectedSprint,SelectedRelease,SelectedEvent,Limit:string):string;
 var Sprints,Rows:TWLRows; Row:TWLRow; Sprint:TJSONObject;
   Tbl,Col,Id,State,Revision,Link,Rollover,Capacity,Goal,Name,SettingsPanel,SettingsAttr:string;
@@ -6499,6 +6524,7 @@ begin
         '<input class="js-scrum-transfer-file" type="file" accept=".json,application/json"></label>'+
         '<button class="js-scrum-transfer-preview" type="button">'+LabelText('scrum-import-preview','Preview')+
         '</button><div class="js-scrum-transfer-result"></div></details>';
+    if CanAdmin then Result:=Result+ScrumImportReport(Db,Words,BoardId);
     Result:=Result+'<label>'+LabelText('scrum-sprint','Sprint')+'<select class="js-scrum-sprint">'+JumpOption('','—');
     for Row in Sprints do Result:=Result+JumpOption(Row[0],Row[1]);
     Result:=Result+'</select></label>';
@@ -10388,7 +10414,8 @@ begin
   finally Selection.Free; end;
 end;
 
-function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string):Integer;
+function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string;
+  NativeCards:TJSONObject; NativeLists:TJSONObject; NativeFields:TJSONObject; NativeSql:PAnsiString):Integer;
 var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,WriteSql,Guard,RecordScope,ReadSql:string;
   FileData,Transfer,Options,Summary,Group,SprintMap,ReleaseMap,SprintStates,SprintActions,ReleaseActions,CardMap,HistoryBefore,HistoryAfter,SprintSkipReasons,StartSnapshots:TJSONObject;
   Incoming,Existing,Created,Matched,Skipped,NewSprints:TJSONArray;
@@ -10558,6 +10585,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
   begin
     Result:='';
     if SourceId='' then Exit;
+    if NativeSql<>nil then Exit(NativeFields.Get(SourceId,''));
     Scope:=' FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId='+
       QuotedStr(BoardId)+' AND f.type=''number''';
     ById:=Scope+' AND f.id='+QuotedStr(SourceId);
@@ -10647,7 +10675,8 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         ListId:=Entry.Get('listId','');
         TargetCard:=CardMap.Get(CardId,'');
         TargetList:='';
-        if TargetCard<>'' then
+        if NativeSql<>nil then TargetList:=NativeLists.Get(ListId,'')
+        else if TargetCard<>'' then
         begin
           IdLookup:=ListScope+' AND id='+QuotedStr(ListId);
           ListLookup:=IdLookup;
@@ -11051,7 +11080,20 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
         Targets.Add(Target);
         TargetIndex.Add(Target.Get('_id',''),Targets.Count-1);
       end;
-      Matches:=ResolveScrumCards(CardIds,SourceCards,Targets);
+      if NativeSql<>nil then
+      begin
+        SetLength(Matches,CardIds.Count);
+        for J:=0 to CardIds.Count-1 do
+        begin
+          CardId:=CardIds.Strings[J];
+          Field:=NativeCards.Get(CardId,'');
+          if Field='' then raise EConvertError.Create('Invalid Scrum card reference');
+          Matches[J].TargetId:=Field;
+          TargetIndex.Add(Field,Targets.Count);
+          Targets.Add(TJSONObject.Create(['_id',Field]));
+        end;
+      end
+      else Matches:=ResolveScrumCards(CardIds,SourceCards,Targets);
       for J:=0 to High(Matches) do
         if Matches[J].TargetId<>'' then CardMap.Add(CardIds.Strings[J],Matches[J].TargetId);
       Updated:=0; Unchanged:=0; Unmatched:=0;
@@ -11111,7 +11153,10 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
             begin
               Ref:=SprintMap.Get(V.AsString,'');
               if (Ref='') and (V.AsString<>'') then
+              begin
+                if NativeSql<>nil then raise EConvertError.Create('Invalid Scrum sprint reference');
                 AddLoss('cards.'+CardId+'.scrum.sprintId',V.AsString,ReferenceLoss(SprintActions,V.AsString));
+              end;
             end;
             if (Ref<>Previous) and ((Ref<>'') or (V.JSONType=jtNull)) then
               if (Ref<>'') and (SprintStates.Get(Ref,'')<>'planned') and (SprintStates.Get(Ref,'')<>'active') then
@@ -11187,7 +11232,7 @@ begin
     not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONObject) then
     Exit(Fail(400,'Match.Error','Expected board, Scrum transfer and options'));
   BoardId:=Args.Strings[0];
-  if not BoardCanAdmin(Db,UserId,BoardId) then
+  if (NativeSql=nil) and not BoardCanAdmin(Db,UserId,BoardId) then
     Exit(Fail(403,'not-authorized','Board administration required'));
   Options:=Args.Objects[2];
   Data:=Options.Find('dryRun');
@@ -11219,7 +11264,7 @@ begin
   Shared:=IsShared(Db);
   WriteSql:='';
   Guard:='1';
-  if not DryRun then
+  if not DryRun and (NativeSql=nil) then
   begin
     Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
     try Guard:=Policy.ScopeAdminExpression(True); finally Policy.Free; end;
@@ -11288,8 +11333,14 @@ begin
             if (Key='') or (Length(Key)>200) or (Pos(#0,Key)>0) or (Ids.IndexOf(Key)>=0) or
               ((Kind<>'events') and (Trim(Item.Get('name',''))='')) then
               Exit(Fail(400,'invalid-scrum-transfer','Invalid planning record identifier or name'));
-            if (Kind='sprints') and not ValidSprintLifecycle(Item) then
-              Exit(Fail(400,'invalid-scrum-transfer','Inconsistent sprint lifecycle or snapshot date'));
+            if Kind='sprints' then
+            begin
+              if (Item.Find('startSnapshot') is TJSONObject) and (Item.Find('closeSnapshot') is TJSONObject) and
+                 not CompatibleSnapshots(Item.Objects['startSnapshot'],Item.Objects['closeSnapshot']) then
+                Exit(Fail(400,'invalid-scrum-transfer','incompatible sprint snapshot settings'));
+              if not ValidSprintLifecycle(Item) then
+                Exit(Fail(400,'invalid-scrum-transfer','Inconsistent sprint lifecycle or snapshot timestamp'));
+            end;
             Ids.Add(Key);
             Incoming.Add(Item.Clone);
           end;
@@ -11342,6 +11393,7 @@ begin
             SkipReason:='record-ambiguous';
             if (Kind='sprints') and (Decision.Action=smaCreate) and MissingSnapshotEstimateField(Incoming.Objects[I]) then
             begin
+              if NativeSql<>nil then Exit(Fail(400,'invalid-scrum-transfer','The snapshot estimate field is unavailable'));
               SkipReason:='record-not-imported';
               Decision.Action:=smaSkip;
               Decisions[I]:=Decision;
@@ -11407,6 +11459,27 @@ begin
       try Key:=PlanObservations(TJSONArray(Data));
       except on E:EConvertError do Exit(Fail(400,'invalid-scrum-transfer',E.Message)); end;
       if Key<>'' then Exit(Fail(400,'invalid-scrum-transfer',Key));
+    end;
+    if NativeSql<>nil then
+    begin
+      Data:=Transfer.Find('settings');
+      if Data is TJSONObject then
+      begin
+        Item:=TJSONObject(Data.Clone);
+        try
+          if Item.Get('estimateSource','')='customField' then
+          begin
+            Key:=DestinationEstimateField(Item.Get('estimateCustomFieldId',''));
+            if Key='' then Exit(Fail(400,'invalid-scrum-transfer','The Scrum estimate field is unavailable'));
+            Item.Strings['estimateCustomFieldId']:=Key;
+          end;
+          WriteSql:=WriteSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum'',json('+
+            QuotedStr(Item.AsJSON)+')) WHERE id='+QuotedStr(BoardId)+'; ';
+        finally Item.Free; end;
+      end;
+      NativeSql^:=WriteSql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrumRevision'',1,'+
+        '''$.scrumImportLosses'',json('+QuotedStr(Summary.Arrays['losses'].AsJSON)+')) WHERE id='+QuotedStr(BoardId)+'; ';
+      Exit(200);
     end;
     if not DryRun and (WriteSql<>'') then
     begin

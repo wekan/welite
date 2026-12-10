@@ -2191,6 +2191,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Import Scrum planning with a native WeKan board export in the same
+  transaction as the board. Remap sprint, release, card, list and estimate
+  field references, preserve observation timestamps and zero estimates,
+  and show the transfer’s omitted references. Invalid Scrum data leaves
+  no imported board.
+
 - Enable the shared Scrum read-only browser check. A read-only member can
   load Scrum data repeatedly and view the sprint picker without editing
   controls or losing their session.

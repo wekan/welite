@@ -12139,7 +12139,7 @@ const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers'
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
-  Value:TJSONData;Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; Session:TWLSession; Policy:TFieldPolicy;
+  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -12148,6 +12148,19 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     if not (Field is TJSONString) or (Pos(#0,Field.AsString)>0) then
       raise EConvertError.Create('Invalid import text field');
     Result:=Field.AsString;
+  end;
+  function ImportedListCredential(const Id:string):string;
+  var Storage:TWLRows; TableName,Patch:string;
+  begin
+    Result:='';
+    if not IsShared(T.Db) then Exit;
+    Storage:=T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''lists'';');
+    if Length(Storage)<>1 then Exit;
+    TableName:='"'+StringReplace(Storage[0][0],'"','""',[rfReplaceAll])+'"';
+    Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.syncCredentialIncarnation'','+
+      QuotedStr(NewId)+'),json(_ferretdb_sjson),''{}'')';
+    Result:='UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+
+      Patch+') ELSE '+Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id)+'; ';
   end;
   function ImportedBoardCardSettings: string;
   var Defaults, Settings, NestedObject: TJSONObject; Nested, Field: TJSONData;
@@ -13513,6 +13526,7 @@ begin
           ImportedDate(Row,'modifiedAt','NULL',True)+','+ImportedColor(Row)+','+
           ImportedListWidth(Row)+','+BooleanValue(Row,'archived')+','+BooleanValue(Row,'collapsed','NULL')+','+ListWipSql+','+Optional(Name)+','+
           ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+'); ';
+        if Input.Find('scrumTransfer')<>nil then Sql:=Sql+ImportedListCredential(ListId);
       end;
       if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
@@ -13555,6 +13569,17 @@ begin
         ImportAttachedCards(Row,CardId);
       end;
       ImportCardChildren;
+      if (TargetBoard='') and (Input.Find('scrumTransfer')<>nil) then
+      begin
+        ScrumArgs:=TJSONArray.Create([BoardId,Input.Clone,TJSONObject.Create]);
+        try
+          ScrumSql:='';
+          ScrumCode:=ImportScrumTransfer(T.Db,Actor,ScrumArgs,ScrumAnswer,Maps[2],Maps[1],Maps[10],@ScrumSql);
+          if ScrumCode<>200 then
+          begin SendJson(aResponse,ScrumAnswer,ScrumCode); Exit; end;
+          Sql:=Sql+ScrumSql;
+        finally ScrumArgs.Free; end;
+      end;
       ImportAttachments;
       for I:=3 to 5 do ImportWorkflow(I);
       LossDetail:=Body.Get('importLosses','');
@@ -14049,7 +14074,9 @@ begin
   end;
   if not ExternalImportSupported(Args.Items[2].AsString) then
   begin SendJson(aResponse,'{"error":"invalid-import-format","reason":"Unknown import source"}',400); Exit; end;
-  if Args.Items[1].Count<>0 then
+  Mapping:=TJSONObject(Args.Items[1]).Find('membersMapping');
+  if (Args.Items[1].Count<>0) and not ((Args.Items[2].AsString='wekan') and
+     (Args.Items[1].Count=1) and (Mapping is TJSONObject) and (Mapping.Count=0)) then
   begin SendJson(aResponse,'{"error":"invalid-member-mapping","reason":"External import member mapping is unavailable"}',400); Exit; end;
   if (Args.Items[2].AsString='markdown') and (Args.Items[0] is TJSONObject) then
   begin
@@ -14089,7 +14116,7 @@ begin
       Exit;
     end;
   end;
-  if Args.Count=4 then
+  if (Args.Count=4) and (Args.Items[3].JSONType<>jtNull) then
   begin
     Options:=Args.Items[3];
     if not (Options is TJSONObject) then
