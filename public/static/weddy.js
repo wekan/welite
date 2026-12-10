@@ -5287,8 +5287,6 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     return run(0);
   }
 
-  window.weddyMultiDrag = { sorts: sorts }; // for the tests
-
   // WeKan's Board View button (boardChangeViewPopup): the views this board has.
   up.on('click', '.js-toggle-board-view', function (event) {
     event.preventDefault();

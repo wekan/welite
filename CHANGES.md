@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Fix HTML5 script initialization so the Board View menu and Scrum release
+  and event editors respond to user actions. The shared Chromium test
+  verifies edits, retained follow-up cards and undo.
+
 - The HTML5 browser runner finds the companion FerretDB build and a system
   Free Pascal compiler when the sandbox toolchain is absent. Failed builds
   clean up their temporary work directories.

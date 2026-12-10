@@ -29,8 +29,9 @@ and [SQL bootstrap](docs/static.md#private-bootstrap-sql); cross-target acceptan
 
 ## Run with standalone SQLite
 
-From the repository root, use Free Pascal with its FCL and SQLite units
-and the system SQLite library. To use the SQLite command-line tool
+From the repository root, use Free Pascal with its FCL (including
+`fpsha256`), its SQLite units, and the system SQLite library. Free Pascal
+3.3.1 provides the required hash unit. To use the SQLite command-line tool
 instead, add `-dWLDB_CLI` and make `sqlite3` available on `PATH`.
 
 ```sh
