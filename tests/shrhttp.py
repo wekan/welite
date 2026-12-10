@@ -3,6 +3,8 @@ import base64
 import datetime
 import hashlib
 import http.client
+import io
+import zipfile
 import json
 import os
 import re
@@ -1046,6 +1048,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert exported_card['_id']==card['_id'] and exported_card['title']=='Scoped @user1',scoped
                     assert exported_card['scrum']['acceptanceCriteria']=='Review @user1',scoped
                     assert {row['username'] for row in scoped['users']}=={'user1'},scoped
+                    status,_,body=request('GET',scoped_url.replace('/export?', '/exportZip?'),token=token)
+                    assert status==200,status
+                    with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                        archived=json.loads(archive.read('wekan.json'))
+                    assert archived['cards'][0]['title']=='Scoped @user1',archived
+                    assert archived['cards'][0]['scrum']['acceptanceCriteria']=='Review @user1',archived
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})

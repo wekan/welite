@@ -3090,7 +3090,7 @@ end;
 
 function BoardDownloadAccess(aRequest: TRequest; aResponse: TResponse; out T: TWLTenant;
   out BoardId, UserId: string; PlainNotFound: Boolean = False;
-  const RouteCardId: string = ''; ScopedScrum: Boolean = False): Boolean; forward;
+  const RouteCardId: string = ''; ScopedScrum: Boolean = False; NativeJSON: Boolean = False): Boolean; forward;
 procedure ExcludeBoardArchive(Board: TJSONObject); forward;
 
 function DownloadScopeId(Request: TRequest; const Key: string): string; forward;
@@ -3231,14 +3231,35 @@ begin
       (CardId<>'') or (ChecklistId<>''));
 end;
 
-procedure BoardExport(aRequest:TRequest;aResponse:TResponse;Browser:Boolean);
-var T:TWLTenant;UserId,BoardId,TableName,LaneId,ListId,CardId,ChecklistId,Fields:string;Payload:TJSONObject;Rows:TWLRows;Session:TWLSession; Html5Download,Filtered,IncludeFiles,ExcludeArchive,Anonymize:Boolean;
+function NativeExportPolicy(Db:TWLDb; Response:TResponse; out Anonymize:Boolean):Boolean;
+var Rows:TWLRows; TableName:string;
 begin
+  Result:=False;
   Anonymize:=False;
+  if Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))=1 then
+  begin
+    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''settings'';');
+    if Length(Rows)=1 then
+    begin
+      TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+      Rows:=Db.Query('SELECT count(CASE WHEN json_type(_ferretdb_sjson,''$.disableAllExport'')=''true'' THEN 1 END),'+
+        'count(CASE WHEN json_type(_ferretdb_sjson,''$.anonymizeExportUsers'')=''true'' THEN 1 END) FROM '+TableName+';');
+      if (Length(Rows)<>1) or (Rows[0][0]<>'0') then
+      begin SendError(Response,403,'Board export restricted by instance settings');Exit;end;
+      Anonymize:=Rows[0][1]<>'0';
+    end else if Length(Rows)>1 then
+    begin SendError(Response,500,'Ambiguous export settings source');Exit;end;
+  end;
+  Result:=True;
+end;
+
+procedure BoardExport(aRequest:TRequest;aResponse:TResponse;Browser:Boolean);
+var T:TWLTenant;UserId,BoardId,LaneId,ListId,CardId,ChecklistId,Fields:string;Payload:TJSONObject;Session:TWLSession; Html5Download,Filtered,IncludeFiles,ExcludeArchive,Anonymize:Boolean;
+begin
   Html5Download := not Browser and (aRequest.QueryFields.Values['download'] = '1');
   if Html5Download then
   begin
-    if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
+    if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, True) then Exit;
   end
   else if not ApiTenant(aRequest,aResponse,T) then Exit;
   if Browser then
@@ -3254,20 +3275,7 @@ begin
     BoardId:=aRequest.RouteParams['boardId'];
   end;
   if not Html5Download and not ApiAuthBoard(T,aResponse,UserId,BoardId,False) then Exit;
-  if Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_ferretdb_collections'';'))=1 then
-  begin
-    Rows:=T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''settings'';');
-    if Length(Rows)=1 then
-    begin
-      TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
-      Rows:=T.Db.Query('SELECT count(CASE WHEN json_type(_ferretdb_sjson,''$.disableAllExport'')=''true'' THEN 1 END),'+
-        'count(CASE WHEN json_type(_ferretdb_sjson,''$.anonymizeExportUsers'')=''true'' THEN 1 END) FROM '+TableName+';');
-      if (Length(Rows)<>1) or (Rows[0][0]<>'0') then
-      begin SendError(aResponse,403,'Board export restricted by instance settings');Exit;end;
-      Anonymize:=Rows[0][1]<>'0';
-    end else if Length(Rows)>1 then
-    begin SendError(aResponse,500,'Ambiguous export settings source');Exit;end;
-  end;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   LaneId := DownloadScopeId(aRequest, 'swimlaneId');
   ListId := DownloadScopeId(aRequest, 'listId');
   CardId := DownloadScopeId(aRequest, 'cardId');
@@ -3326,13 +3334,13 @@ end;
 
 function BoardDownloadAccess(aRequest: TRequest; aResponse: TResponse; out T: TWLTenant;
   out BoardId, UserId: string; PlainNotFound: Boolean;
-  const RouteCardId: string; ScopedScrum: Boolean): Boolean;
+  const RouteCardId: string; ScopedScrum, NativeJSON: Boolean): Boolean;
 var Board: TWLRows; Session: TWLSession;
 
 begin
   Result := False;
   if not ApiTenant(aRequest, aResponse, T) then Exit;
-  if SharedSettingOn(T.Db, 'disableAllExport') or SharedSettingOn(T.Db, 'anonymizeExportUsers') then
+  if not NativeJSON and (SharedSettingOn(T.Db, 'disableAllExport') or SharedSettingOn(T.Db, 'anonymizeExportUsers')) then
   begin SendError(aResponse, 403, 'Board export restricted by instance settings'); Exit; end;
   BoardId := aRequest.RouteParams['boardId'];
   if (BoardId = '') or (Pos(#0, BoardId) > 0) then
@@ -5207,11 +5215,13 @@ procedure ApiBoardZip(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, Id, Name, Candidate, Path, LaneId, ListId, CardId, ChecklistId, Fields: string;
   Payload, Attachment: TJSONObject; Attachments: TJSONData; Metadata: TWLRows;
   Output: TMemoryStream; Document: TStringStream; Archive: TZipper; Used: TStringList;
-  I: Integer; C: Char; Trello, ExcludeArchive: Boolean;
+  I: Integer; C: Char; Trello, ExcludeArchive, Anonymize: Boolean;
 
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
   Trello := AnsiEndsStr('/trellozip', aRequest.PathInfo);
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, not Trello) then Exit;
+  Anonymize:=False;
+  if not Trello and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   try
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
@@ -5229,7 +5239,12 @@ begin
       ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
       FilterBoardExportFields(Payload,Fields);
     end
-    else PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
+    else
+    begin
+      if Anonymize and (Fields<>'') then RemoveImportedPeople(Payload);
+      PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
+      if Anonymize then AnonymizeBoardUsers(Payload);
+    end;
     PruneBoardExportUsers(Payload);
   except
     Payload.Free;

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Native WeKan ZIP downloads use the same user anonymization policy as
+  board JSON. The linked SQLite HTTP suite verifies anonymized card and
+  Scrum prose inside `wekan.json` in a scoped ZIP download.
+
 - The full linked SQLite HTTP suite verifies an anonymized native JSON
   export scoped to one card and selected field groups, including card and
   Scrum prose, exported user aliases, and unchanged stored data.
