@@ -4474,7 +4474,7 @@ begin
   Result := Result + '</span></div>';
 end;
 
-function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; var Shows: TMinicardShows;
+function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; var Shows: TMinicardShows; const RuleButtons: string;
   const Dates: array of string; const Extra: array of string; PlainLinks, PlainSource: Boolean; const Scrum, IssueBadge, LinkedId, SortNumber, LaneTitle, LabelMarkup, FieldMarkup, ListTitle, CardKind, FlowCount, PomodoroCount:string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
@@ -4506,6 +4506,8 @@ begin
     Result := Result + '<div class="badge"><span class="badge-icon"><i class="fa fa-sort-numeric-asc"></i></span>' +
       '<span class="badge-text check-list-sort">' + E(SortNumber) + '</span></div>';
   Piece('cardSortingByNumber');
+  Result := Result + RuleButtons;
+  Piece('cardButtons');
   if Shows.SwimlaneName then
   begin
     Line := LaneTitle;
@@ -6524,7 +6526,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
-  Shows: TMinicardShows; Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
+  Shows: TMinicardShows; MiniRuleButtons, Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
@@ -6700,6 +6702,9 @@ begin
   Writable := (S.UserId <> '') and BoardCanWrite(Db, S.UserId, BoardId);
   BoardDates := Writable and BoardCanEditCardText(Db, S.UserId, BoardId);
   Shows := MinicardShows(Db, BoardId, S.UserId, BoardDates);
+  MiniRuleButtons := '';
+  if Writable and BoardSettingFlag(Db, BoardId, 'allowsCardButtonsOnMinicard', False) then
+    MiniRuleButtons := RuleButtonsHtml(Db, BoardId, 'card', Words, True);
   // Admin Panel's text display, for every viewer on the page.
   PlainLinks := SharedSettingOn(Db, 'renderLinksAsPlainText');
   PlainSource := SharedSettingOn(Db, 'alwaysShowCodeAsText');
@@ -7039,7 +7044,7 @@ begin
             (Cards[k][16] = 'image/svg+xml')),
             '<div class="minicard-cover"><img src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Cards[k][7])) +
             IfThen(RasterAttachment(Cards[k][16]) or SupportsAttachmentThumbnail(Cards[k][16]), '/thumbnail', '') + '" alt="" loading="lazy"></div>', '') +
-          MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows,
+          MinicardBadges(Db, Words, S.UserId, BoardId, Cards[k][0], Writable, Shows, MiniRuleButtons,
           [Cards[k][3], Cards[k][4], Cards[k][5], Cards[k][6]],
           [Cards[k][10], Cards[k][11], Cards[k][12], Cards[k][13], Cards[k][14], Cards[k][15], Cards[k][19], Cards[k][20], Cards[k][21], Cards[k][22], Cards[k][24]], PlainLinks, PlainSource,ScrumValues,IssueBadge,Cards[k][18],Cards[k][2],Lanes[i][1],LabelMarkup,FieldMarkup,MiniListTitle,Cards[k][31],Cards[k][32],Cards[k][33]) +
           IfThen((ParentPath <> '') and StartsStr('subtext-', Shows.ParentMode),

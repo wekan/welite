@@ -47,7 +47,7 @@ function RulesExport(Db: TWLDb; const UserId, BoardId, Format, Ids: string; out 
 // WeKan's boardButtons and cardButtons: the board's enabled button rules of
 // ButtonType ('board' or 'card') as the board header's links or the opened
 // card's buttons; '' when there are none.
-function RuleButtonsHtml(Db: TWLDb; const BoardId, ButtonType: string; Words: TWLTranslator): string;
+function RuleButtonsHtml(Db: TWLDb; const BoardId, ButtonType: string; Words: TWLTranslator; Minicard: Boolean = False): string;
 
 // Rules' history, as WeKan's server/lib/ruleHistory.js: a rule as one
 // snapshot - {rule, trigger, action[, extraTriggers, extraActions]} without
@@ -1678,7 +1678,7 @@ begin
     '>', '&gt;', [rfReplaceAll]), '"', '&quot;', [rfReplaceAll]);
 end;
 
-function RuleButtonsHtml(Db: TWLDb; const BoardId, ButtonType: string; Words: TWLTranslator): string;
+function RuleButtonsHtml(Db: TWLDb; const BoardId, ButtonType: string; Words: TWLTranslator; Minicard: Boolean): string;
 var Docs: TJSONArray; i: Integer; V: TJSONData; Lbl, Items: string;
 begin
   Result := '';
@@ -1696,6 +1696,9 @@ begin
       if ButtonType = 'board' then
         Items := Items + '<a class="board-header-btn js-run-board-button" href="#" data-rule-id="' + HtmlText(Str(Docs.Objects[i], '_id')) +
           '" title="' + HtmlText(Lbl) + '"><i class="fa fa-magic"></i><span>' + HtmlText(Lbl) + '</span></a>'
+      else if Minicard then
+        Items := Items + '<button class="js-run-minicard-card-button" type="button" data-rule-id="' + HtmlText(Str(Docs.Objects[i], '_id')) +
+          '" title="' + HtmlText(Lbl) + '"><i class="fa fa-magic" aria-hidden="true"></i> ' + HtmlText(Lbl) + '</button>'
       else
         Items := Items + '<button class="primary js-run-card-button" type="button" data-rule-id="' + HtmlText(Str(Docs.Objects[i], '_id')) +
           '"><i class="fa fa-magic"></i> ' + HtmlText(Lbl) + '</button>';
@@ -1704,6 +1707,7 @@ begin
     Docs.Free;
   end;
   if (Items = '') or (ButtonType = 'board') then Exit(Items);
+  if Minicard then Exit('<div class="minicard-card-buttons">' + Items + '</div>');
   Result := '<div class="card-details-item card-details-item-buttons"><h3 class="card-details-item-title">' +
     '<i class="fa fa-hand-pointer-o"></i> ' + HtmlText(Words.Text('r-card-button', 'Card button')) + '</h3>' +
     '<div class="card-details-item-content card-buttons">' + Items + '</div></div>';

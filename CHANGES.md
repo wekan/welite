@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Run enabled card rules directly from minicards when Show on Minicard
+  is enabled in Card Settings. Clicking a rule keeps the board open.
 - Keep list summary and string-template HTTP checks in sync with cards
   added and renamed earlier in the fixture.
 - Record attachment renames in History and support restore, undo, and redo

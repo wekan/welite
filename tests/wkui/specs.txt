@@ -232,7 +232,7 @@ keyboard-nonlatin-once.e2e.js: a shortcut runs once for the d key on a Latin, a 
 minicard-comment-beside-assignees.e2e.js
 minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › negative: nothing picked and nothing typed draws no line
 minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › Show on Minicard off hides a picked member
-minicard-rule-button-6836.e2e.js: negative: with Show on Minicard off (the default) the minicard has no rule button
+minicard-rule-button-6836.e2e.js
 notification-delivery-settings.e2e.js: #5171 tray: an entry scheduled for later is not counted until its time
 notification-delivery-settings.e2e.js: Corsican clear notification drawer renders corrected card activity
 notification-delivery-settings.e2e.js: Corsican delete-all confirmation preserves cancellation
@@ -285,7 +285,6 @@ rule-trigger-vars.e2e.js: the rule editor inserts a picked variable into the las
 88-basque-rule-subject-order.e2e.js
 corsican-rule-controls.e2e.js: Latin rule actions distinguish top and bottom of the current list
 haitian-rule-semantics.e2e.js
-minicard-rule-button-6836.e2e.js: negative: with Show on Minicard off
 rules-back-to-board-6852.e2e.js: #6852 Rules page Back to the board › Back on the Rules page opens the board
 rules-blocks.e2e.js: Blocks keeps rule writes restricted to board admins
 rule-copy-card.e2e.js
