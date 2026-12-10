@@ -1036,6 +1036,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert status==403 and 'users' not in json.loads(body),(status,body)
                 status,_,body=request('GET',export_path+'Zip',token=token)
                 assert status==403 and not zipfile.is_zipfile(io.BytesIO(body)),(status,body)
+                for chart in ('burnup','burndown'):
+                    assert request('GET','/api/boards/b/charts/'+chart+'/exportExcel',token=token)[0]==403
                 status,_,body=request('GET',export_path+'?download=1',token=token)
                 assert status==403 and 'users' not in json.loads(body),(status,body)
                 client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
@@ -1120,6 +1122,15 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     with zipfile.ZipFile(io.BytesIO(body)) as archive:
                         exported_data=b' '.join(archive.read(name) for name in archive.namelist() if name.endswith('.xml'))
                     assert b'Scoped @user1' in exported_data and not re.search(rb'Scoped @user(?![0-9])',exported_data)
+                    for chart in ('burnup','burndown'):
+                        chart_path='/api/boards/b/charts/'+chart
+                        status,headers,body=request('GET',chart_path+'/exportExcel',token=token)
+                        assert status==200 and chart+'.xlsx' in headers['Content-Disposition'],(status,headers)
+                        with zipfile.ZipFile(io.BytesIO(body)) as workbook:
+                            xml=b' '.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
+                        assert b'Scoped @user' not in xml
+                        status,headers,body=request('GET',chart_path+'/exportPDF',token=token)
+                        assert status==200 and chart+'.pdf' in headers['Content-Disposition'] and body.startswith(b'%PDF')
                     original_board=client.find('boards','b')[0]
                     client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':'Workflow @user'}})]})
                     try:

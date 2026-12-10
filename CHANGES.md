@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Aggregate burnup and burndown Excel and PDF downloads remain available
+  with user anonymization enabled. The linked FerretDB HTTP suite checks
+  both formats and rejection when all exports are disabled.
+
 - Export all boards applies the instance anonymization policy across its
   serializers and uses generic ZIP entry names when aliases are enabled. The
   linked HTTP suite checks archived JSON, CSV, Jira, Planner, Wrike, Vikunja,

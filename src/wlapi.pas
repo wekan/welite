@@ -4659,9 +4659,10 @@ end;
 
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename: string;
-  AsPdf, Burnup: Boolean; Rows: TWLRows; Row: TWLRow; Report: TJSONArray; Output: TMemoryStream;
+  AsPdf, Burnup, Anonymize: Boolean; Rows: TWLRows; Row: TWLRow; Report: TJSONArray; Output: TMemoryStream;
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '') then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False, True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if AssignedOnlyMember(T.Db, UserId, BoardId) then
   begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
   AsPdf := AnsiEndsStr('/exportPDF', aRequest.PathInfo);
