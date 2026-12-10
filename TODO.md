@@ -313,50 +313,8 @@ Platform and browser claims require testing on those targets.
   automatic-card policies.
   The changelog also records verified custom-field permission storage and
   enforcement in the API, selection exports and selection clones.
-  Shared clones now capture typed seeds for root records in the same SQL read
-  snapshot as projected columns, validating/pinning owned descriptor, version and
-  collection bindings through commit. Managed arrays are excluded and rebuilt by
-  existing relation remapping. Unknown root BSON subtrees retain stored types,
-  bits and order, including Date/Long/Binary/ObjectId/Timestamp/Regex and special
-  doubles. Plain JSON inspection accepts unsigned timestamps without BSON-width
-  inference and preserves literal metadata-like source keys. Typed seed identifiers
-  retain their schema identity, and API/clone checks reject nonstring card-field
-  identifier lookalikes. Selection collection
-  fails closed on source/query/ownership errors. Checked/normal tests and live
-  shared BSON comparisons cover these paths and binding-change rollback.
-  Shared selection exports now audit complete typed root source captured beside
-  projected columns, including boards, selected definitions and activities.
-  Nonstring BSON field/board identifiers cannot inherit authority from SQL string
-  renderings, while literal Regex markers and metadata-like keys retain their
-  identity. Private audit data never enters downloads; root bindings are rechecked
-  before delivery. Live both-backend tests verify identity gates, unchanged output
-  shape/source BSON and missing-ownership refusal.
-  Shared card clones now capture complete typed sources privately and audit
-  relation extras before file preparation. A final guarded typed copy preserves
-  members/assignees/labels/custom values/dependencies with their BSON schemas,
-  metadata, order and missing/null/empty states. Stored custom values do not get
-  coerced through today's definition. Selected dependency targets are remapped;
-  external targets and opaque nested data stay intact. Canonical key/binding and
-  duplicate checks plus source/destination guards surround the copy. Normal/checked
-  and live both-backend tests cover these paths, hidden relation metadata and
-  complete rollback after malformed keys or protected trigger writes.
-  Shared root clones now use explicit partial patches through existing root views,
-  changing only intended IDs/titles/timestamps/order/counters and canonical string
-  references. Untouched mapped fields preserve BSON type/bits, nulls and absence,
-  including missing required source fields and nested parent state. Normal inserts
-  retain their defaults and reference/unique checks still apply. Clone identities
-  and envelopes are validated; shared descendant traversal excludes nonstring
-  parent lookalikes and ID-query failures deny collection. Normal/checked tests,
-  real TEXT/JSONB SQL tests and live all-seven-root clones on both backends cover
-  nested settings, source preservation, remapping and attachment bytes.
-  Shared declared root references now check BSON string identity on both the
-  reference and matching parent ID; plain ObjectId/Regex renderings cannot grant
-  a relationship. Explicit reference writes repair same-text legacy metadata to
-  strings, while null/missing references stay optional. Cascades retain nonstring
-  lookalikes and validate actual owner/child types. Complete physical mapping and
-  deferred custom-trigger restoration preserve delete order on reinstall.
-  Normal/checked mixed TEXT/JSONB SQL tests and live both-backend Mongo/SQL tests
-  verify identity, explicit repairs, unchanged unsupported data and atomic cascades.
+  Verified preservation of typed BSON in selection clones, export identity
+  checks, and typed reference checks and cascades are recorded in the changelog.
   Root selection scopes now validate canonical board/explicit root identities and
   exact case, rejecting mixed invalid edit/save roots before rendering or mutation.
   Owned cached predicates check BSON string board/lane/list/card/checklist links,
