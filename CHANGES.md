@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Run the full shared Scrum copy spec in Chromium. It verifies list
+  categories, fresh copy revisions, and the planning references kept
+  when a swimlane is copied within the same board.
+
 - Run the full shared native Scrum export spec in Chromium. It checks
   the exported Scrum records, snapshot scope, selected fields, and the
   refusal to export a private board to assigned-only members.
