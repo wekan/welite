@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The shared WebKit fixture verifies that a live board refresh preserves
+  whether the Scrum metadata editor is open or closed on the current card.
+
 - Open Set width from the list menu and toggle automatic list width. WebKit
   verifies on and off, resize handles, and refusal for read-only members.
   In personal mode, the preference survives reload without changing the
