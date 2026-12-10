@@ -221,6 +221,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   A closing bracket in the first member position is literal in positive
   and negated portable classes, including in captured repeats.
   Literal opening brackets also work beside POSIX classes and closing brackets.
+  Shared Chromium coverage verifies the opening bracket beside an uppercase class.
   Shared Chromium coverage verifies the literal bracket in both card views.
   Standalone bracketed ASCII classes support ranges, negation, and
   case-insensitive matching without PCRE2.

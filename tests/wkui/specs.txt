@@ -749,6 +749,7 @@ string-template-context.e2e.js: String Template regex captures octal bracket ran
 string-template-context.e2e.js: String Template regex captures bracket ranges with nonzero octal endpoints
 string-template-context.e2e.js: String Template regex captures POSIX bracket classes
 string-template-context.e2e.js: String Template regex captures leading literal closing brackets
+string-template-context.e2e.js: String Template regex captures literal opening brackets beside POSIX classes
 string-template-context.e2e.js: String Template regex substitutes consecutive captures with hexadecimal escapes
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures
