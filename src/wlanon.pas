@@ -5,6 +5,7 @@ uses fpjson;
 
 procedure AnonymizeScrumProse(Transfer:TJSONObject; Aliases:TJSONObject);
 procedure AnonymizeBoardProse(Board,Aliases:TJSONObject);
+procedure RemoveImportedPeople(Board:TJSONObject);
 procedure AnonymizeBoardUsers(Board:TJSONObject);
 
 implementation
@@ -67,6 +68,7 @@ procedure AnonymizeScrumProse(Transfer:TJSONObject; Aliases:TJSONObject);
 var Key:string;
 begin
   Rewrite(Transfer.Find('settings'),['productGoal','definitionOfDone','definitionOfReady']);
+  Rewrite(Transfer.Find('scrum'),['productGoal','definitionOfDone','definitionOfReady']);
   RewriteRows('cards','scrum',['issueType','acceptanceCriteria']);
   RewriteRows('swimlanes','scrum',['purpose']);
   for Key in ['sprints','releases','events'] do
@@ -104,13 +106,50 @@ begin
         Value:=TJSONObject(Rows.Items[I]).Find('text');
         if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
       end;
+  AnonymizeScrumProse(Board,Aliases);
   Value:=Board.Find('scrumTransfer');
   if Value is TJSONObject then AnonymizeScrumProse(TJSONObject(Value),Aliases);
 end;
+procedure RemoveImportedPeople(Board:TJSONObject);
+var Fields,Cards,Values,Options:TJSONData; Field,Card:TJSONObject; Ids:TStringList; I,J:Integer;
+begin
+  Fields:=Board.Find('customFields');
+  Cards:=Board.Find('cards');
+  if not (Cards is TJSONArray) then Exit;
+  Ids:=TStringList.Create;
+  try
+    Ids.CaseSensitive:=True;
+    if Fields is TJSONArray then
+      for I:=0 to Fields.Count-1 do
+      begin
+        Field:=TJSONArray(Fields).Objects[I];
+        case Field.Get('name','') of
+          'Jira assignee','Jira reporter','OpenProject author name',
+          'OpenProject assignee reference','OpenProject responsible reference','OpenProject source revisions':
+            Ids.Add(Field.Get('_id',''));
+        end;
+        Options:=Field.FindPath('settings.dropdownItems');
+        if Options is TJSONArray then
+          for J:=0 to Options.Count-1 do
+            if Options.Items[J] is TJSONObject then TJSONArray(Options).Objects[J].Delete('openProjectHref');
+      end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=TJSONArray(Cards).Objects[I];
+      Card.Delete('syncLastSource');
+      Values:=Card.Find('customFields');
+      if Values is TJSONArray then
+        for J:=Values.Count-1 downto 0 do
+          if Ids.IndexOf(TJSONArray(Values).Objects[J].Get('_id',''))>=0 then TJSONArray(Values).Delete(J);
+    end;
+  finally Ids.Free;end;
+end;
+
 procedure AnonymizeBoardUsers(Board:TJSONObject);
 var Users:TJSONData; User:TJSONObject; Ordered:TStringList; Aliases:TJSONObject;
   I:Integer; Id,Name,LabelText:string;
 begin
+  RemoveImportedPeople(Board);
   Users:=Board.Find('users');
   if not (Users is TJSONArray) then Exit;
   Ordered:=TStringList.Create;

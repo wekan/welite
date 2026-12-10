@@ -10,9 +10,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   returns HTTP 403 with no exported users, including when anonymization is
   enabled.
 
-- The macOS WebKit Scrum export probe confirmed that the native board export
-  currently returns HTTP 403 when user anonymization is enabled. Support for
-  producing an anonymized native export remains in the TODO.
+- Native board JSON now supports user anonymization. The shared macOS
+  WebKit regression verifies Scrum prose with anonymization on and off,
+  preserved planning IDs, and unchanged stored Scrum settings.
 
 ## Scrum team settings
 

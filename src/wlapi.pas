@@ -557,7 +557,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 // A list soft-deleted with its cards in one batch (lists.softRemove).
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string):Integer;
 implementation
-uses wlstore,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -3232,8 +3232,9 @@ begin
 end;
 
 procedure BoardExport(aRequest:TRequest;aResponse:TResponse;Browser:Boolean);
-var T:TWLTenant;UserId,BoardId,TableName,LaneId,ListId,CardId,ChecklistId,Fields:string;Payload:TJSONObject;Rows:TWLRows;Session:TWLSession; Html5Download,Filtered,IncludeFiles,ExcludeArchive:Boolean;
+var T:TWLTenant;UserId,BoardId,TableName,LaneId,ListId,CardId,ChecklistId,Fields:string;Payload:TJSONObject;Rows:TWLRows;Session:TWLSession; Html5Download,Filtered,IncludeFiles,ExcludeArchive,Anonymize:Boolean;
 begin
+  Anonymize:=False;
   Html5Download := not Browser and (aRequest.QueryFields.Values['download'] = '1');
   if Html5Download then
   begin
@@ -3259,10 +3260,11 @@ begin
     if Length(Rows)=1 then
     begin
       TableName:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
-      Rows:=T.Db.Query('SELECT count(*) FROM '+TableName+' WHERE json_type(_ferretdb_sjson,''$.disableAllExport'')=''true'''+
-        ' OR json_type(_ferretdb_sjson,''$.anonymizeExportUsers'')=''true'';');
+      Rows:=T.Db.Query('SELECT count(CASE WHEN json_type(_ferretdb_sjson,''$.disableAllExport'')=''true'' THEN 1 END),'+
+        'count(CASE WHEN json_type(_ferretdb_sjson,''$.anonymizeExportUsers'')=''true'' THEN 1 END) FROM '+TableName+';');
       if (Length(Rows)<>1) or (Rows[0][0]<>'0') then
       begin SendError(aResponse,403,'Board export restricted by instance settings');Exit;end;
+      Anonymize:=Rows[0][1]<>'0';
     end else if Length(Rows)>1 then
     begin SendError(aResponse,500,'Ambiguous export settings source');Exit;end;
   end;
@@ -3281,7 +3283,9 @@ begin
   if Payload=nil then begin SendError(aResponse,403,'Board export forbidden');Exit;end;
   try
     try
+      if Anonymize and Filtered then RemoveImportedPeople(Payload);
       PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
+      if Anonymize then AnonymizeBoardUsers(Payload);
       if Filtered then PruneBoardExportUsers(Payload);
       if Filtered and IncludeFiles then AddFilteredExportFiles(T, Payload, BoardId);
     except SendError(aResponse,500,'Could not scope board export');Exit;end;
