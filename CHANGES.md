@@ -255,6 +255,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   empty strings for its captures while preserving the original numbering.
   The Pascal suite covers nested skips and Unicode empty matches. Shared
   Chromium coverage verifies capture numbering in both card views.
+  Optional variable-width groups support greedy and lazy matching without
+  PCRE2. The matcher tests the remaining pattern before choosing a branch,
+  and captures from a skipped branch substitute empty strings.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

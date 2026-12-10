@@ -271,5 +271,11 @@ begin
   ExpectReplacement('12','((a+){0}\d){2}','','[$1:$2]','[2:]');
   ExpectReplacement('a','(){0}a','','<$1:$&>','<:a>');
   ExpectReplacement('a','((a+){0}){0}a','','<$1:$2>','<:>');
+  ExpectReplacement('猫aaa12 34','((a+))?(\d+)','g','[$1:$2:$3]','猫[aaa:aaa:12] [::34]');
+  ExpectReplacement('aaaa','(a+)?(a+)','','[$1:$2]','[aaa:a]');
+  ExpectReplacement('aaaa','(a+)??(a+)','','[$1:$2]','[:aaaa]');
+  ExpectReplacement('aaa12 12','^(((a+)?\d+)?)(!)?$','','[$1:$2:$3:$4]','aaa12 12');
+  ExpectReplacement('aaa12','^((a+)?\d+)?$','','[$1:$2]','[aaa12:aaa]');
+  ExpectReplacement('😀','((a+)?)','g','[$1:$2]','[:]😀[:]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
