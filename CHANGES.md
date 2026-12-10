@@ -22,6 +22,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the author ID and leaving the stored comment unchanged.
   The checked fixture also verifies that exported subtasks drop imported
   people values and sync metadata while retaining ordinary custom fields.
+  The live linked SQLite suite also verifies that a scoped JSON download
+  omits a subtask’s imported Jira assignee and leaves its stored value intact.
 
 - todo.txt and Taskwarrior downloads apply the board anonymizer and appear
   in the export menu. The linked SQLite HTTP suite verified aliased card

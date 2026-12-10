@@ -1045,8 +1045,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},
                     u={'$set':{'title':'Scoped @user','dueAt':DateMs(1780876800000),'scrum':{'acceptanceCriteria':'Review @user'}}})]})
                 try:
+                    client.command({'insert':'customFields','documents':[dict(_id='export-person-field',
+                        name='Jira assignee',type='text',boardIds=['b'])]})
                     client.command({'insert':'cards','documents':[dict(_id='export-subtask',title='Child @user',
-                        boardId='b',listId='l',swimlaneId='s',parentId=card['_id'])]})
+                        boardId='b',listId='l',swimlaneId='s',parentId=card['_id'],
+                        customFields=[dict(_id='export-person-field',value='remote-person')])]})
                     client.command({'insert':'card_comments','documents':[dict(_id='export-subtask-comment',
                         boardId='b',cardId='export-subtask',userId='u',text='Child comment @user')]})
                     status,_,body=request('GET',export_path+'?attachments=false',token=token)
@@ -1054,7 +1057,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     comment=next(row for row in json.loads(body)['comments'] if row['_id']=='export-subtask-comment')
                     assert comment['text']=='Child comment @user1' and comment['userId']=='u',comment
                     assert client.find('card_comments','export-subtask-comment')[0]['text']=='Child comment @user'
-                    scoped_url=export_path+'?'+urlencode(dict(cardId=card['_id'],fields='title,people,scrum,subtasks',attachments='false'))
+                    scoped_url=export_path+'?'+urlencode(dict(cardId=card['_id'],fields='title,people,scrum,subtasks,custom-fields',attachments='false'))
                     status,_,body=request('GET',scoped_url,token=token)
                     assert status==200,(status,body)
                     scoped=json.loads(body)
@@ -1063,6 +1066,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert exported_card['scrum']['acceptanceCriteria']=='Review @user1',scoped
                     subtask,=scoped['subtaskItems']
                     assert subtask['title']=='Child @user1' and subtask['parentId']==card['_id'],subtask
+                    assert not subtask.get('customFields'),subtask
+                    assert client.find('cards','export-subtask')[0]['customFields'][0]['value']=='remote-person'
                     assert {row['username'] for row in scoped['users']}=={'user1'},scoped
                     status,_,body=request('GET',scoped_url.replace('/export?', '/exportZip?'),token=token)
                     assert status==200,status
@@ -1101,6 +1106,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
                     client.command({'delete':'card_comments','deletes':[dict(q={'_id':'export-subtask-comment'},limit=1)]})
                     client.command({'delete':'cards','deletes':[dict(q={'_id':'export-subtask'},limit=1)]})
+                    client.command({'delete':'customFields','deletes':[dict(q={'_id':'export-person-field'},limit=1)]})
                     changes={'$set':{'title':original_card['title']}}
                     if 'scrum' in original_card:changes['$set']['scrum']=original_card['scrum']
                     else:changes['$unset']={'scrum':''}
