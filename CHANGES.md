@@ -2191,6 +2191,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Move standalone lists and their cards through the HTML5 method. Across
+  boards, a moved list keeps its Scrum category with a fresh revision,
+  while a same-named destination list keeps its own category and revision.
+  The full shared container-move spec passes in Chromium.
+
 - Preserve a list’s Scrum category with a fresh revision when moving its
   swimlane to another board. A same-named destination list keeps its own
   category and revision and receives the moved cards. Both shared Chromium

@@ -9933,11 +9933,12 @@ begin
 end;
 
 function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
-  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil): Integer;
+  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''): Integer;
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
   ListStorage,ListColumn,ListPatch,ContainerMoveSql,ReasonValue,ActivitiesSql:string;
+  RootListMap,RootListCardSql:string;
   Rows: TWLRows; I, Count, RootCount, ListCount, LaneCount, ChecklistCount, Code: Integer; Drag, CrossBoard: Boolean;
   function Failure(Status: Integer; const Reason: string): Integer;
   begin
@@ -10076,6 +10077,19 @@ begin
   else
     SortKey := 'CASE WHEN id IN (SELECT id FROM structural_root_cards) THEN 1 ELSE 0 END';
   ListSql := '';
+  RootListMap:='';
+  RootListCardSql:='';
+  if (StandaloneListTitle<>'') and (ListCount=1) and CrossBoard then
+  begin
+    RootListMap:='CREATE TEMP TABLE structural_standalone_list AS SELECT id AS oldId,COALESCE((SELECT d.id FROM lists d '+
+      'WHERE d.boardId='+Board+' AND d.title='+QuotedStr(StandaloneListTitle)+' AND d.archived=0 AND d.deletedAt IS NULL '+
+      'ORDER BY d.sort,d.id LIMIT 1),id) AS destId FROM structural_root_lists; ';
+    RootListCardSql:='UPDATE cards SET listId=(SELECT destId FROM structural_standalone_list),'+
+      'swimlaneId=COALESCE((SELECT NULLIF(l.swimlaneId,'''') FROM lists l JOIN structural_standalone_list m ON l.id=m.destId),swimlaneId) '+
+      'WHERE id IN (SELECT id FROM structural_child_cards); '+
+      'UPDATE lists SET archived=1 WHERE id IN (SELECT oldId FROM structural_standalone_list WHERE oldId<>destId); '+
+      'DROP TABLE structural_standalone_list; ';
+  end;
   if ListCount > 0 then
   begin
     ListDestination := OpenCard + ' AND boardId=' + Board + ' AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId=' + Lane + ')';
@@ -10086,7 +10100,26 @@ begin
     ListSql := 'CREATE TEMP TABLE structural_list_order AS SELECT id,row_number() OVER (ORDER BY ' + ListSort +
       ',sort,id)-1 AS position FROM lists WHERE (' + ListDestination + ') OR id IN (' + 'SELECT id FROM structural_root_lists' + '); ' +
       'UPDATE lists SET sort=(SELECT position FROM structural_list_order WHERE id=lists.id) WHERE id IN (SELECT id FROM structural_list_order); ' +
-      'UPDATE lists SET boardId=' + Board + ',swimlaneId=' + Lane + ' WHERE id IN (' + 'SELECT id FROM structural_root_lists' + '); DROP TABLE structural_list_order; ';
+      'UPDATE lists SET boardId=' + Board + ',swimlaneId=' + Lane +
+      IfThen(StandaloneListTitle<>'',',title='+QuotedStr(StandaloneListTitle),'')+' WHERE id IN ('+
+      IfThen(RootListMap<>'','SELECT oldId FROM structural_standalone_list WHERE oldId=destId','SELECT id FROM structural_root_lists')+
+      '); DROP TABLE structural_list_order; ';
+    if RootListMap<>'' then
+    begin
+      ListStorage:=ScrumRecordTable(Db,'lists',NativeScrumContainers,ListColumn);
+      if ListStorage<>'' then
+      begin
+        ListPatch:='json_set('+IfThen(IsShared(Db),'wl_plain(json('+ListColumn+'))',ListColumn)+',''$.scrumRevision'',1)';
+        if IsShared(Db) then
+        begin
+          ListPatch:='wl_sjson('+ListPatch+',json('+ListColumn+'),''{"scrumRevision":"int"}'')';
+          ListPatch:='CASE WHEN typeof('+ListColumn+')=''blob'' THEN jsonb('+ListPatch+') ELSE '+ListPatch+' END';
+        end;
+        ListSql:=ListSql+'UPDATE '+ListStorage+' SET '+ListColumn+'='+ListPatch+' WHERE json_extract('+
+          ListColumn+',''$._id'') IN (SELECT destId FROM structural_standalone_list WHERE oldId=destId) AND json_type('+
+          ListColumn+',''$.scrum'')=''object''; ';
+      end;
+    end;
   end;
   LaneSql := '';
   LaneMapSql := '';
@@ -10224,10 +10257,10 @@ begin
     'CREATE TEMP TABLE structural_card_order AS SELECT id,row_number() OVER (ORDER BY ' + SortKey + ',sort,id)-1 AS position ' +
     'FROM cards WHERE ((' + Destination + ') OR id IN (SELECT id FROM structural_root_cards)) ' +
     'AND EXISTS(SELECT 1 FROM structural_root_cards); ' +
-    ActivitiesSql + CrossBoardSql + LaneMapSql + ContainerMoveSql + LaneSql + ListSql + LaneMoveSql +
+    RootListMap + ActivitiesSql + CrossBoardSql + LaneMapSql + ContainerMoveSql + LaneSql + ListSql + LaneMoveSql +
     'UPDATE cards SET sort=(SELECT position FROM structural_card_order WHERE structural_card_order.id=cards.id), ' +
     'boardId=' + Board + ',swimlaneId=' + Lane + ',listId=' + ListId + ' WHERE id IN (SELECT id FROM structural_card_order); ' +
-    'UPDATE cards SET boardId=' + Board + ',swimlaneId=' + Lane + ' WHERE id IN (SELECT id FROM structural_child_cards); ' +
+    'UPDATE cards SET boardId=' + Board + ',swimlaneId=' + Lane + ' WHERE id IN (SELECT id FROM structural_child_cards); ' + RootListCardSql +
     IfThen(MoveReason <> nil, 'UPDATE cards SET extra_json=json_set(extra_json,''$.lastMoveReason'',' +
       QuotedStr(ReasonValue) + ') WHERE id IN (SELECT id FROM structural_root_cards); ', '') +
     'UPDATE attachments SET boardId=' + Board + ',swimlaneId=(SELECT swimlaneId FROM cards WHERE id=attachments.cardId)' +
@@ -10264,6 +10297,48 @@ begin
       try Error := TJSONObject(Reply).Get('reason', 'Could not move card'); finally Reply.Free; end;
     end;
   finally Args.Free; end;
+end;
+
+function MoveStandaloneList(Db:TWLDb; const UserId:string; Args:TJSONData; out Answer:string):Integer;
+var ListId,TargetBoard,SourceBoard,Lane,Neighbor,Position,Title:string; Rows:TWLRows;
+  Selection:TJSONArray; I:Integer;
+begin
+  Answer:='{"error":"Match.Error","reason":"Invalid list move arguments"}';
+  Result:=400;
+  if not (Args is TJSONArray) or (Args.Count<3) or (Args.Count>6) then Exit;
+  for I:=0 to Args.Count-1 do
+  begin
+    if (I>=3) and (Args.Items[I].JSONType=jtNull) then Continue;
+    if not (Args.Items[I] is TJSONString) or (Pos(#0,Args.Items[I].AsString)>0) then Exit;
+  end;
+  ListId:=Args.Items[0].AsString;
+  TargetBoard:=Args.Items[1].AsString;
+  Lane:=Args.Items[2].AsString;
+  Rows:=Db.Query('SELECT boardId,title,COALESCE(swimlaneId,'''') FROM lists WHERE archived=0 AND deletedAt IS NULL AND id='+QuotedStr(ListId));
+  if Length(Rows)<>1 then begin Answer:='{"error":"list-not-found"}'; Exit(404); end;
+  SourceBoard:=Rows[0][0];
+  if not BoardCanWrite(Db,UserId,SourceBoard) or not BoardCanWrite(Db,UserId,TargetBoard) or
+     AssignedOnlyMember(Db,UserId,SourceBoard) then
+  begin Answer:='{"error":"not-authorized"}'; Exit(403); end;
+  Title:=Rows[0][1];
+  if (Args.Count>5) and (Args.Items[5] is TJSONString) and (Trim(Args.Items[5].AsString)<>'') then
+    Title:=Trim(Args.Items[5].AsString);
+  if (Title='') or (Length(Title)>1000) then Exit;
+  if (Lane='') and (SourceBoard=TargetBoard) then Lane:=Rows[0][2];
+  if Lane='' then
+  begin
+    Rows:=Db.Query('SELECT id FROM swimlanes WHERE boardId='+QuotedStr(TargetBoard)+' AND archived=0 ORDER BY sort,id LIMIT 1;');
+    if Length(Rows)<>1 then Exit;
+    Lane:=Rows[0][0];
+  end;
+  Neighbor:=''; Position:='';
+  if (Args.Count>3) and (Args.Items[3] is TJSONString) then Neighbor:=Args.Items[3].AsString;
+  if (Args.Count>4) and (Args.Items[4] is TJSONString) then
+    if (Args.Items[4].AsString='left') or (Args.Items[4].AsString='before') then Position:='before' else Position:='after';
+  Selection:=TJSONArray.Create([SourceBoard,TJSONArray.Create([TJSONObject.Create(['kind','list','id',ListId])]),
+    TJSONObject.Create(['boardId',TargetBoard,'swimlaneId',Lane,'listId',Neighbor,'position',Position])]);
+  try Result:=MoveSelectedBoardCards(Db,UserId,Selection,Answer,'',nil,Title);
+  finally Selection.Free; end;
 end;
 
 function MoveStandaloneSwimlane(Db:TWLDb; const UserId:string; Args:TJSONData; out Answer:string):Integer;
@@ -11583,13 +11658,14 @@ begin
     finally Args.Free; end;
     Exit;
   end;
-  if (Name='structuralMoveOptions') or (Name='moveBoardObjects') or (Name='moveSwimlane') then
+  if (Name='structuralMoveOptions') or (Name='moveBoardObjects') or (Name='moveSwimlane') or (Name='moveList') then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content);except end;
       if Name='structuralMoveOptions' then Code:=StructuralMoveOptions(T.Db,S.UserId,Args,Error)
       else if Name='moveSwimlane' then Code:=MoveStandaloneSwimlane(T.Db,S.UserId,Args,Error)
+      else if Name='moveList' then Code:=MoveStandaloneList(T.Db,S.UserId,Args,Error)
       else Code:=MoveSelectedBoardCards(T.Db,S.UserId,Args,Error);
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free;end;
