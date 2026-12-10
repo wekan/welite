@@ -6,8 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
-- Fixed-width groups with exact-one quantifiers can nest inside unbounded
-  repeats while preserving inner and outer captures.
+- Exact-one quantifiers on atoms and nested groups preserve fixed width
+  inside unbounded repeats and retain inner and outer captures.
 - Optional groups, zero-minimum ranges and stars around assertion-only
   search-start groups allow matching to continue after a prefix or separator.
 - Finite repeat ranges can contain nested optional assertions that only

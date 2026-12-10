@@ -1415,6 +1415,8 @@ var
       Atom.OptionalWidth:=0;
       if QuoteEnd>0 then Exit(True);
       Result:=ReadQuantifier;
+      if Result and (Atom.Minimum=1) and (Atom.Maximum=1) then
+        Atom.Quantified:=False;
     end;
 
     function IsWordAt(Position:SizeInt):Boolean;
