@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## History access
+
+- All six registered History read-scope cases passed in macOS WebKit.
+  They cover search and paging, membership changes, and restore access for
+  currently assigned cards. The suite is now registered in both apps.
+
 ## Rules History
 
 - The Rules menu opens board History filtered to rule changes. The shared
