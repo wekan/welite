@@ -238,8 +238,8 @@ minicard-dates-width-6834.e2e.js
 minicard-filled-custom-fields-6811.e2e.js
 weddy-specs/minicard-checklist-fold.e2e.js
 minicard-checklist-reorder.e2e.js
-minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › negative: nothing picked and nothing typed draws no line
-minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › Show on Minicard off hides a picked member
+minicard-requested-by-6872.e2e.js
+minicard-spacing-6943.e2e.js
 minicard-rule-button-6836.e2e.js
 notification-delivery-settings.e2e.js: #5171 tray: an entry scheduled for later is not counted until its time
 notification-delivery-settings.e2e.js: Corsican clear notification drawer renders corrected card activity
@@ -410,8 +410,6 @@ card-settings-both-sides.e2e.js
 assist-due-from-title.e2e.js: Board Settings / Card turns it off for the add-card form (negative)
 due-date-keyboard-shortcut.e2e.js: negative: Space on a focused button activates the button, not the Space shortcut (#6755)
 due-date-keyboard-shortcut.e2e.js: negative: d over a minicard does nothing when shortcuts are disabled (#6755)
-minicard-requested-by-6872.e2e.js: Show on Minicard off hides a picked member
-minicard-requested-by-6872.e2e.js: negative: nothing picked and nothing typed draws no line
 viewport-matrix.e2e.js: board header: icons and texts on screen, no sideways page scroll
 15-board-actions.e2e.js: header collapse sits beside Home and keeps Home and title visible
 02-cards-open-view.e2e.js: #6639: a markdown link in a minicard title opens instead of editing

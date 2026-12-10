@@ -2103,6 +2103,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Keep desktop minicard controls alongside the title. Description badges
+  sit below the title, and hiding the controls frees their space for text.
+- Run all upstream requester and assigner badge checks, including a picked
+  requester and a typed assigner displayed on the same minicard.
 - Check and uncheck items on editable minicards with the keyboard or mouse.
   Checklist progress updates on the board without opening the card.
 - Drag checklist items between minicards in different lists or swimlanes
