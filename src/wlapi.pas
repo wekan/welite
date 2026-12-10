@@ -6215,18 +6215,15 @@ begin
       end;
       Author:=ImportAuthorIdentity(Authors,AuthorName(Data));
       if Author<>'' then Card.Add('userId',Author);
-      if GitLab then
+      Value:=Issue.Find('assignees');
+      if Value is TJSONArray then
       begin
-        Value:=Issue.Find('assignees');
-        if Value is TJSONArray then
+        Assignees:=TJSONArray.Create;
+        Card.Add('assignees',Assignees);
+        for J:=0 to Value.Count-1 do
         begin
-          Assignees:=TJSONArray.Create;
-          Card.Add('assignees',Assignees);
-          for J:=0 to Value.Count-1 do
-          begin
-            Author:=ImportAuthorIdentity(Authors,AuthorName(Value.Items[J]));
-            if Author<>'' then Assignees.Add(Author);
-          end;
+          Author:=ImportAuthorIdentity(Authors,AuthorName(Value.Items[J]));
+          if Author<>'' then Assignees.Add(Author);
         end;
       end;
       Due:=Issue.Get('due_date','');
@@ -14437,13 +14434,12 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','gitlab']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
-      if Args.Items[2].AsString='gitlab' then
-        Doc:=IssueImport(Args.Items[0],'gitlab',TJSONObject(Args.Items[3]).Get('scrum',True))
-      else Doc:=TaskExportCsvImport(Args.Items[0],'clickup');
+      if Args.Items[2].AsString='clickup' then Doc:=TaskExportCsvImport(Args.Items[0],'clickup')
+      else Doc:=IssueImport(Args.Items[0],Args.Items[2].AsString,TJSONObject(Args.Items[3]).Get('scrum',True));
     except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
     try
       if TJSONObject(Args.Items[3]).Get('membersMode','')='map' then

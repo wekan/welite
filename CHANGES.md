@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- GitHub issue import preserves assignees and offers people mapping. The
+  shared existing-account and placeholder case passed in macOS WebKit on
+  Weddy and WeLite.
+
 - The GitLab people mapping case passed in macOS WebKit on both apps. It
   keeps the selected existing assignee and creates a disabled placeholder
   for the unmapped assignee in the same issue.
