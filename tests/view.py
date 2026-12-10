@@ -2029,9 +2029,9 @@ def http_checks(server, tmp, backend):
                            headers={'Content-Type': 'multipart/form-data; boundary=' + boundary})
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'js-add-attachment' in page and b'data-pop="card-attachments"' in page and b'id="pdf-viewer"' in page
-        png = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000'
-                            '1f15c4890000000d49444154789c6360000000000500010d0a2db40000000049454e44ae426082')
-        status, _, page, _ = upload('dot.png', 'image/png', png, owner)
+        dot_png = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000'
+                                '1f15c4890000000d49444154789c6360000000000500010d0a2db40000000049454e44ae426082')
+        status, _, page, _ = upload('dot.png', 'image/png', dot_png, owner)
         assert status == 200 and b'attachment-name">dot.png<' in page, page[-300:]
         assert b'class="minicard-attachment-name"' not in request('GET', route, cookie=owner)[2]
         assert b'minicard-attachment-count' not in request('GET', route, cookie=owner)[2]
@@ -2064,7 +2064,7 @@ def http_checks(server, tmp, backend):
             assert (b'card-attachment-count">(1)</span>' in page) == expected
             assert (b'card-attachmentGallery' in page) == (settings.get('allowsAttachments') is not False)
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s/original/dot.png' % att, cookie=owner)
-        assert status == 200 and body == png and headers.get('Content-Type') == 'image/png', headers
+        assert status == 200 and body == dot_png and headers.get('Content-Type') == 'image/png', headers
         assert headers.get('Content-Disposition', '').startswith('inline') and headers.get('X-Content-Type-Options') == 'nosniff'
         def png_chunk(kind, payload):
             return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', zlib.crc32(kind + payload))
@@ -2368,7 +2368,7 @@ def http_checks(server, tmp, backend):
         status, _, page, _ = request('POST', rename, {'name': 'new & name'}, cookie=owner)
         assert status == 200 and b'attachment-name">new &amp; name.png<' in page
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s?download=true' % att, cookie=owner)
-        assert status == 200 and body == png and 'new & name.png' in unquote(headers['Content-Disposition'])
+        assert status == 200 and body == dot_png and 'new & name.png' in unquote(headers['Content-Disposition'])
         assert b'attachment-name">new &amp; name.png<' in opened()
         history_status, _, history_html, _ = request('GET', '/b/%s/history?card=%s&group=attachments' % (board_id, card_id), cookie=owner)
         assert history_status == 200 and b'new &amp; name.png' in history_html
