@@ -3763,15 +3763,18 @@ begin
 end;
 
 procedure ApiBoardVikunja(aRequest: TRequest; aResponse: TResponse);
-var T:TWLTenant; BoardId,UserId:string; Payload:TJSONObject; Output:TMemoryStream;
+var T:TWLTenant; BoardId,UserId:string; Payload:TJSONObject; Output:TMemoryStream; Anonymize:Boolean;
 begin
-  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId) then Exit;
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,False,'',False,True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   try Payload:=ReadRestBoardExport(T,UserId,BoardId,False,True);
   except SendError(aResponse,500,'Could not export board'); Exit; end;
   if Payload=nil then begin SendError(aResponse,403,'Board export forbidden'); Exit; end;
   Output:=TMemoryStream.Create;
   try
-    try WriteVikunjaArchive(Output,Payload);
+    try
+      if Anonymize then AnonymizeBoardUsers(Payload);
+      WriteVikunjaArchive(Output,Payload);
     except SendError(aResponse,500,'Could not export board'); Exit; end;
     aResponse.Code:=200;
     aResponse.ContentType:='application/zip';

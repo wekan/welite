@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Vikunja ZIP downloads apply user aliases to task creators, assignees,
+  comment authors, and mentions. Linked FerretDB HTTP coverage reads the
+  archive data, and the Weddy fixture downloads it in WebKit.
+
 - Wrike workbook and workflow downloads in the board export menu share the
   board’s user aliases for card mentions and workflow names. Linked FerretDB
   HTTP coverage checks both files, and the Weddy fixture downloads both in

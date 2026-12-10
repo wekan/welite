@@ -1092,6 +1092,17 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     with zipfile.ZipFile(io.BytesIO(body)) as workbook:
                         workbook_xml=b''.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
                     assert b'Scoped @user1' in workbook_xml and not re.search(rb'Scoped @user(?![0-9])',workbook_xml)
+                    status,headers,body=request('GET',export_path+'/vikunja?download=1',token=token)
+                    assert status==200 and 'vikunja.zip' in headers['Content-Disposition'],(status,headers)
+                    with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                        projects=json.loads(archive.read('data.json'))
+                    tasks=[task for project in projects for task in project['tasks']]
+                    main=next(task for task in tasks if task['title']=='Scoped @user1')
+                    child=next(task for task in tasks if task['title']=='Child @user1')
+                    assert main['created_by']['username']=='user1',main
+                    assert [person['username'] for person in main['assignees']]==['user1'],main
+                    assert child['comments'][0]['author']['username']=='user1',child
+                    assert 'Child comment @user1' in child['comments'][0]['comment'],child
                     original_board=client.find('boards','b')[0]
                     client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':'Workflow @user'}})]})
                     try:
