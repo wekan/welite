@@ -5330,6 +5330,7 @@ end;
 procedure ApiBoardCalendar(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, Base, Slug, Stamp, StartAt, EndAt, Title, Description, Link: string;
   Board, Cards: TWLRows; Card: TWLRow; Calendar: TStringStream; Session: TWLSession; C: Char;
+  Anonymize:Boolean; Payload,ExportedCard:TJSONObject; ExportedCards:TJSONArray; CardsById:TStringList; I,J:Integer;
   function EscapeText(const Value: string): string;
   begin
     Result := StringReplace(Value, '\', '\\', [rfReplaceAll]);
@@ -5373,8 +5374,7 @@ var T: TWLTenant; BoardId, UserId, Base, Slug, Stamp, StartAt, EndAt, Title, Des
   end;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
-  if SharedSettingOn(T.Db, 'disableAllExport') or SharedSettingOn(T.Db, 'anonymizeExportUsers') then
-  begin SendError(aResponse, 403, 'Board export restricted by instance settings'); Exit; end;
+
   BoardId := aRequest.RouteParams['boardId'];
   if (BoardId = '') or (Pos(#0, BoardId) > 0) then
   begin SendError(aResponse, 404, 'Board not found'); Exit; end;
@@ -5392,8 +5392,7 @@ begin
   end;
   if not T.Db.BeginRead then begin SendError(aResponse, 500, 'Could not export calendar'); Exit; end;
   try
-    if SharedSettingOn(T.Db, 'disableAllExport') or SharedSettingOn(T.Db, 'anonymizeExportUsers') then
-    begin SendError(aResponse, 403, 'Board export restricted by instance settings'); Exit; end;
+    if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
     Board := T.Db.Query('SELECT title,slug,permission FROM boards WHERE id=' + QuotedStr(BoardId) + ' AND archived=0;');
     if Length(Board) <> 1 then begin SendError(aResponse, 404, 'Board not found'); Exit; end;
     if (Board[0][2] <> 'public') and
@@ -5403,6 +5402,34 @@ begin
       'COALESCE(endAt,''''),COALESCE(dueAt,''''),COALESCE(receivedAt,'''') FROM cards WHERE boardId=' +
       QuotedStr(BoardId) + ' AND archived=0 AND deletedAt IS NULL AND COALESCE(linkedId,'''')='''' ORDER BY sort,id;');
   finally T.Db.EndRead; end;
+  if Anonymize then
+  begin
+    Payload:=nil;
+    CardsById:=TStringList.Create;
+    CardsById.CaseSensitive:=True;
+    CardsById.Sorted:=True;
+    try
+      try
+        Payload:=ReadRestBoardExport(T,UserId,BoardId,False,True);
+        if Payload=nil then begin SendError(aResponse,403,'Board export forbidden');Exit;end;
+        AnonymizeBoardUsers(Payload);
+        ExportedCards:=Payload.Arrays['cards'];
+        for J:=0 to ExportedCards.Count-1 do
+        begin
+          ExportedCard:=ExportedCards.Objects[J];
+          CardsById.AddObject(ExportedCard.Get('_id',''),ExportedCard);
+        end;
+        for I:=0 to High(Cards) do
+        begin
+          Cards[I][1]:='';Cards[I][2]:='';
+          if not CardsById.Find(Cards[I][0],J) then Continue;
+          ExportedCard:=TJSONObject(CardsById.Objects[J]);
+          Cards[I][1]:=ExportedCard.Get('title','');
+          Cards[I][2]:=ExportedCard.Get('description','');
+        end;
+      except SendError(aResponse,500,'Could not anonymize calendar');Exit;end;
+    finally CardsById.Free;Payload.Free;end;
+  end;
   Slug := Board[0][1];
   Base := GetEnvironmentVariable('ROOT_URL');
   if Base = '' then

@@ -226,7 +226,8 @@ so a WeKan link opens the same page in WeLite.
   pending checkpoint are recorded in CHANGES.md.
   Extend imported people choices to external formats still missing them.
   Extend anonymization to export formats beyond native JSON, ZIP, CSV, TSV,
-  Markdown, Excel, PDF, OPML, Leo, Org mode, and Obsidian Kanban.
+  Markdown, Excel, PDF, OPML, Leo, Org mode, Obsidian Kanban, and iCalendar.
+  Expose anonymized iCalendar downloads in the export menu.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

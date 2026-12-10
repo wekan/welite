@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- The iCalendar endpoint anonymizes card titles and descriptions using the
+  board export aliases. The full linked SQLite HTTP suite verified an
+  aliased due-date event summary.
+
 - Org mode and Obsidian Kanban exports use the board anonymizer and are
   available in the export menu. The linked SQLite HTTP suite verified
   aliased card text in both formats.

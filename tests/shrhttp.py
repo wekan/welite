@@ -1043,7 +1043,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 client.command({'insert':'settings','documents':[dict(_id='export-settings',anonymizeExportUsers=True)]})
                 original_card=client.find('cards',card['_id'])[0]
                 client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},
-                    u={'$set':{'title':'Scoped @user','scrum':{'acceptanceCriteria':'Review @user'}}})]})
+                    u={'$set':{'title':'Scoped @user','dueAt':DateMs(1780876800000),'scrum':{'acceptanceCriteria':'Review @user'}}})]})
                 try:
                     scoped_url=export_path+'?'+urlencode(dict(cardId=card['_id'],fields='title,people,scrum',attachments='false'))
                     status,_,body=request('GET',scoped_url,token=token)
@@ -1081,12 +1081,17 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         status,headers,body=request('GET',export_path+'/'+format_name,token=token)
                         assert status==200 and f'board.{extension}' in headers['Content-Disposition'],(status,headers)
                         assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body
+                    status,headers,body=request('GET',export_path.replace('/export','/calendar.ics'),token=token)
+                    assert status==200 and headers['Content-Type'].startswith('text/calendar'),(status,headers)
+                    assert b'SUMMARY:Scoped @user1 (due)' in body,body
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
                     changes={'$set':{'title':original_card['title']}}
                     if 'scrum' in original_card:changes['$set']['scrum']=original_card['scrum']
                     else:changes['$unset']={'scrum':''}
+                    if 'dueAt' in original_card:changes['$set']['dueAt']=original_card['dueAt']
+                    else:changes.setdefault('$unset',{})['dueAt']=''
                     client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},u=changes)]})
                 print('PASS: scoped and field-filtered JSON anonymizes card and Scrum prose without changing stored data')
 
