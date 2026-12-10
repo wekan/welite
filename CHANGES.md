@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Shared custom-field policy on CLI SQLite
+
+- Read policy in batches of 16 fields. The focused macOS CLI HTTP fixture
+  verified all 70 fields in their original positions, with readable values
+  preserved and protected values masked.
+
 ## Native board export policy
 
 - Org mode and Obsidian Kanban exports use the board anonymizer and are

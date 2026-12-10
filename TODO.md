@@ -262,9 +262,8 @@ so a WeKan link opens the same page in WeLite.
 Found on the way, not part of this goal:
 
 - **Finish the CLI SQLite run of `tests/shrhttp.py` for the current HTML4
-  view.** The macOS CLI run reached `cfpolicy.py` and failed the assertion
-  for the expected values in the 70-field batch. Diagnose that mismatch
-  and verify the full suite against the current FerretDB build.
+  view.** The focused CLI field-policy regression now passes. Verify the
+  full suite against the current FerretDB build.
 
 Design questions for the maintainer (work goes on with the stated default):
 

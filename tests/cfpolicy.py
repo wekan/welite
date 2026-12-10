@@ -211,7 +211,9 @@ def run_shared(call,client,db,uid,board,list_id):
         update('cards',cid,dict(customFields=rows))
         before=encode(client.find('cards',cid)[0]);status,_,body=call('GET',base,None)
         assert status==200,(status,body)
-        assert json.loads(body)['customFields']==[dict(_id=row['_id'],value=None if i%2 else str(i)) for i,row in enumerate(batch)]
+        actual=json.loads(body)['customFields']
+        expected=[dict(_id=row['_id'],value=None if i%2 else str(i)) for i,row in enumerate(batch)]
+        assert actual==expected,(len(actual),[(a,e) for a,e in zip(actual,expected) if a!=e][:10])
         assert encode(client.find('cards',cid)[0])==before
         print('PASS: corrupt BSON policy metadata masks values without mutation; 70-field shared batches preserve positions and readable values')
     finally:

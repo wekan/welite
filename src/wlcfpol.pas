@@ -214,12 +214,13 @@ begin
   Result:='SELECT CASE WHEN '+Expression(FieldId,True)+' THEN 1 ELSE json(''Field permission denied'') END; ';
 end;
 procedure TFieldPolicy.Redact(Fields:TJSONArray);
+const BatchSize=16;
 var i,j,Last:Integer;Sql:string;Rows:TWLRows;Field:TJSONObject;
 begin
   i:=0;
   while i<Fields.Count do
   begin
-    Last:=i+63;if Last>=Fields.Count then Last:=Fields.Count-1;Sql:='';
+    Last:=i+BatchSize-1;if Last>=Fields.Count then Last:=Fields.Count-1;Sql:='';
     for j:=i to Last do
     begin
       if Sql<>'' then Sql:=Sql+' UNION ALL ';
