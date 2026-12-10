@@ -744,6 +744,7 @@ string-template-context.e2e.js: String Template regex matches line anchors insid
 string-template-context.e2e.js: String Template regex repeats assertion-only groups
 string-template-context.e2e.js: String Template regex captures quoted literals beside repeats
 string-template-context.e2e.js: String Template regex binds group quantifiers across empty quotes
+string-template-context.e2e.js: String Template regex captures octal bracket ranges
 string-template-context.e2e.js: String Template regex substitutes consecutive captures with hexadecimal escapes
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures

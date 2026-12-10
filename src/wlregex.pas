@@ -60,9 +60,21 @@ var
 
   function ReadNumericEscape(const Pattern:string; var Position:SizeInt;
     Last:SizeInt; out Number:Integer):Boolean;
+  var Digit:Integer;
   begin
     if Pattern[Position-1]='x' then Exit(ReadHexEscape(Pattern,Position,Last,Number));
     Result:=False;
+    if Pattern[Position-1]='0' then
+    begin
+      Number:=0;
+      for Digit:=1 to 2 do
+      begin
+        if (Position>Last) or not (Pattern[Position] in ['0'..'7']) then Break;
+        Number:=Number*8+Ord(Pattern[Position])-Ord('0');
+        Inc(Position);
+      end;
+      Exit(True);
+    end;
     if (Position>=Last) or (Pattern[Position]<>'{') then Exit;
     Inc(Position);
     if not (Pattern[Position] in ['0'..'7']) then Exit;
@@ -151,7 +163,7 @@ var
           'S': Members:=Members+(AllBytes-SpaceBytes);
           'w': Members:=Members+WordBytes;
           'W': Members:=Members+(AllBytes-WordBytes);
-          'x','o':
+          'x','o','0':
             begin
               Exit(ReadNumericEscape(Pattern,Index,AtomEnd-1,Number));
             end;
@@ -490,7 +502,7 @@ var
           'v': Ch:=#11;
           'f': Ch:=#12;
           'r': Ch:=#13;
-          'x','o':
+          'x','o','0':
           begin
             Inc(PatternAt);
             if not ReadNumericEscape(Pattern,PatternAt,Length(Pattern),Code) then Exit;
@@ -791,7 +803,7 @@ var
           begin
             Inc(Index);
             if Index>Last then Exit;
-            if Pattern[Index] in ['x','o'] then
+            if Pattern[Index] in ['x','o','0'] then
             begin
               EscapeStart:=Index-1;
               Inc(Index);
@@ -1004,7 +1016,7 @@ var
               Inc(At);
               case ByteValue of
                 'd','D','s','S','w','W','b','B','A','Z','z': Atom.Kind:=ByteValue;
-                'x','o': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                'x','o','0': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
                 'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;
                 'e': ByteValue:=#27;

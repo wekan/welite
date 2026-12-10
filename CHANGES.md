@@ -182,6 +182,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   in literals, classes and captured repeats.
   Explicit octal escapes such as `\o{101}` work in the same contexts,
   including bracket ranges and supplementary Unicode characters.
+  Zero-prefixed octal escapes work in the same contexts. Shared Chromium
+  coverage verifies capture substitution from an octal bracket range.
   Two-digit hexadecimal escapes such as `\x2e` also work in plain
   patterns without PCRE2.
   Braced hexadecimal escapes such as `\x{1F600}` match Unicode scalar

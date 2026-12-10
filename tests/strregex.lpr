@@ -345,5 +345,8 @@ begin
   ExpectFallback('a','\o{8}','','X');
   ExpectFallback('a','\o{154000}','','X');
   ExpectFallback('a','\o{4200000}','','X');
+  ExpectReplacement('!"#-12 D-34','([\041-\043]+)-(\d+)','g','<$2:$1>','<12:!"#> D-34');
+  ExpectReplacement(#0+'8','(\0)(8)','','<$2>','<8>');
+  ExpectReplacement(#1+#1+'12','(\001+)(\d+)','','<$2:$1>','<12:'+#1+#1+'>');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
