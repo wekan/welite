@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Stopped Scrum History checkpoints can roll back list and swimlane
+  metadata in shared SQLite. Chromium verifies list rollback and
+  preservation of an unrelated title edit on both backends.
 - Board administrators can roll back stopped Scrum History checkpoints
   for card metadata in shared SQLite. Rollback checks the recorded
   revisions and saves card changes, checkpoint removal, and the recovery
