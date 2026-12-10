@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Sprint-close undo and redo save completion receipts with the revisions
+  of the sprint and affected cards. The shared case passed on both apps,
+  and all 14 registered Scrum History cases passed in WeLite.
+
 - Single-record planning undo and redo save completion receipts with the
   record revision and incarnation. Release and event creation passed in the
   shared macOS WebKit case on both apps.

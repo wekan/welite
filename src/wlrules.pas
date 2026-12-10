@@ -4211,14 +4211,16 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   SprintApplied:Boolean;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks,DailySql:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
+  CardRevisions:TJSONObject;
   SprintIndex,Index,PendingOffset,PendingCount:Integer;
   CompletedRecords,CompletedParts,OperationId,NewIncarnation:string;
 
   function InitialCompletionSql:string;
   var Plan,Receipt,Stored:TJSONObject; Stamp:Int64; Revision,PriorIncarnation,NextIncarnation:TJSONData;
+    Entry:TJSONObject; RecordIndex:Integer;
   begin
     PriorIncarnation:=TJSONNull.Create;
-    if Planning and Missing then Revision:=TJSONNull.Create
+    if CardsOnly or (Planning and Missing) then Revision:=TJSONNull.Create
     else if Container then Revision:=TJSONInt64Number.Create(ContainerRevision)
     else
     begin
@@ -4241,15 +4243,28 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       'direction',Direction,'operationId',OperationId,'before',Row.Find(IfThen(Direction='undo',
       'newContent','previousContent')).Clone,'content',Row.Find(IfThen(Direction='undo',
       'previousContent','newContent')).Clone,'revisions',TJSONArray.Create]);
-    Plan.Arrays['revisions'].Add(Revision);
     try
-      if Planning then
+      if Planning or CardsOnly then Plan.Add('incarnations',TJSONArray.Create);
+      for RecordIndex:=0 to Plan.Objects['content'].Arrays['records'].Count-1 do
       begin
-        if Remove then NextIncarnation:=TJSONNull.Create
-        else if Missing then NextIncarnation:=TJSONString.Create(NewIncarnation)
-        else NextIncarnation:=PriorIncarnation.Clone;
-        Plan.Add('incarnations',TJSONArray.Create([TJSONObject.Create(
-          ['before',PriorIncarnation.Clone,'after',NextIncarnation])]));
+        Entry:=Plan.Objects['content'].Arrays['records'].Objects[RecordIndex];
+        if (Closing or CardsOnly) and (Str(Entry,'type')='card') then
+        begin
+          Plan.Arrays['revisions'].Add(CardRevisions.Find(Str(Entry,'id')).Clone);
+          Plan.Arrays['incarnations'].Add(TJSONObject.Create(['before',TJSONNull.Create,'after',TJSONNull.Create]));
+        end
+        else
+        begin
+          Plan.Arrays['revisions'].Add(Revision.Clone);
+          if Planning then
+          begin
+            if Remove then NextIncarnation:=TJSONNull.Create
+            else if Missing then NextIncarnation:=TJSONString.Create(NewIncarnation)
+            else NextIncarnation:=PriorIncarnation.Clone;
+            Plan.Arrays['incarnations'].Add(TJSONObject.Create(
+              ['before',PriorIncarnation.Clone,'after',NextIncarnation]));
+          end;
+        end;
       end;
       Stamp:=NowMs;
       Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
@@ -4259,7 +4274,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
         Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
       finally Receipt.Free; end;
-    finally Plan.Free; PriorIncarnation.Free; end;
+    finally Plan.Free; PriorIncarnation.Free; Revision.Free; end;
   end;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
@@ -4581,6 +4596,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Entry:=Extra.Find('scrum');
           if not (Entry is TJSONObject) then Exit;
           StoredMeta:=TJSONObject(Entry);
+          CardRevisions.Add(CardId,Extra.Get('scrumRevision',Int64(0)));
           Applied:=CompletedRecords[Index+1]='1';
           if Applied and (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Put)) then
           begin Error:='scrum-conflict'; Exit; end;
@@ -4951,6 +4967,7 @@ begin
   BatchId:=Str(Row,'batchId');
   WholeBatch:=(BatchId<>'') and (Direction<>'restore');
   Parts:=TJSONArray.Create;
+  CardRevisions:=TJSONObject.Create;
   PriorRecords:=TJSONArray.Create;
   NextRecords:=TJSONArray.Create;
   LiveCards:=TJSONArray.Create;
@@ -5275,7 +5292,7 @@ begin
   else
   begin
     OperationId:=NewId;
-    if IsShared(Db) and (Pending=nil) and (PriorRecords.Count=1) and not CardsOnly then
+    if IsShared(Db) and (Pending=nil) then
       Sql:=Sql+InitialCompletionSql;
     SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,OperationId,Sql,Row);
   end;
@@ -5320,7 +5337,7 @@ begin
     end;
   end;
   Result:=True;
-  finally TargetCards.Free; LiveCards.Free; NextRecords.Free; PriorRecords.Free; Parts.Free; end;
+  finally CardRevisions.Free; TargetCards.Free; LiveCards.Free; NextRecords.Free; PriorRecords.Free; Parts.Free; end;
 end;
 
 function HistoryMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Answer: string;
