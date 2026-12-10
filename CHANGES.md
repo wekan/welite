@@ -240,6 +240,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   quantifiers. Capture replacement uses the last matched iteration.
   The portable suite covers zero iterations, nesting and Unicode, and
   shared Chromium coverage verifies capture substitution in both card views.
+  Quantifiers also repeat fixed-width groups of several atoms without
+  PCRE2. The matcher keeps repeat boundaries aligned by Unicode character
+  count and preserves the last iteration of nested captures. Shared Chromium
+  coverage verifies a repeated letter and digit pair in both card views.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

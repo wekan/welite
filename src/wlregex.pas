@@ -789,13 +789,13 @@ var
       ClassBytes:TClassBytes;
       ClassRanges:TClassRanges;
       Negated,Quantified:Boolean;
-      Minimum,Maximum:SizeInt;
+      Minimum,Maximum,GroupWidth:SizeInt;
       Lazy:Boolean;
     end;
     TPositions=array of SizeInt;
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
-      LastIteration:Boolean;
+      RepeatedAt:SizeInt;
     end;
   var
     Atoms:array of TAtom;
@@ -803,9 +803,10 @@ var
     Captures:array of TCapture;
     OpenGroups,GroupStarts,GroupCaptures,Boundaries,LastIterations:TPositions;
     Choices:array of array of Word;
-    Depth,CaptureIndex,Position,StartPosition:SizeInt;
+    Repeats:TPositions;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
-    At,Index,AtomIndex,LastPosition,SpecialCount,RunEnd,LowFinish,HighFinish,
+    At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd:SizeInt;
     Text:string;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode:Boolean;
@@ -918,10 +919,11 @@ var
       Atom.Maximum:=1;
       Atom.Lazy:=False;
       Atom.Quantified:=False;
+      Atom.GroupWidth:=1;
       Result:=ReadQuantifier;
     end;
 
-    function MatchesAtom(Position:SizeInt):Boolean;
+    function MatchesAtom(const Atom:TAtom; Position:SizeInt):Boolean;
     var InClass:Boolean; Range:TClassRange; Scalar:SizeInt;
     begin
       Scalar:=Scalars[Position];
@@ -952,7 +954,7 @@ var
     end;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
-    var J,Number,Digits,TwoDigits,First,AfterLast:SizeInt;
+    var J,Number,Digits,TwoDigits,First,AfterLast,Position:SizeInt;
     begin
       Result:=''; J:=1;
       while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
@@ -978,10 +980,25 @@ var
                 end;
                 if (Number>0) and (Number<=Length(Captures)) then
                 begin
-                  First:=Boundaries[Captures[Number-1].FirstAtom];
-                  AfterLast:=Boundaries[Captures[Number-1].AfterLastAtom];
-                  if Captures[Number-1].LastIteration then
-                    First:=LastIterations[Captures[Number-1].FirstAtom];
+                  if Captures[Number-1].RepeatedAt>=0 then
+                  begin
+                    Position:=Captures[Number-1].RepeatedAt;
+                    if LastIterations[Position]=0 then
+                    begin
+                      First:=1;
+                      AfterLast:=1;
+                    end
+                    else
+                    begin
+                      First:=Offsets[LastIterations[Position]+Captures[Number-1].FirstAtom-Position];
+                      AfterLast:=Offsets[LastIterations[Position]+Captures[Number-1].AfterLastAtom-Position];
+                    end;
+                  end
+                  else
+                  begin
+                    First:=Boundaries[Captures[Number-1].FirstAtom];
+                    AfterLast:=Boundaries[Captures[Number-1].AfterLastAtom];
+                  end;
                   Result:=Result+Copy(Value,First,AfterLast-First);
                   Inc(J,Digits+1);
                   Continue;
@@ -1025,6 +1042,7 @@ var
           if CaptureIndex>=99 then Exit;
           SetLength(Captures,CaptureIndex+1);
           Captures[CaptureIndex].FirstAtom:=Length(Atoms);
+          Captures[CaptureIndex].RepeatedAt:=-1;
           OpenGroups[Depth]:=CaptureIndex;
           Inc(At);
         end;
@@ -1040,13 +1058,19 @@ var
         Inc(At);
         if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
         begin
-          if Length(Atoms)-GroupStarts[Depth]<>1 then Exit;
-          Atom:=Atoms[High(Atoms)];
+          GroupStart:=GroupStarts[Depth];
+          GroupWidth:=Length(Atoms)-GroupStart;
+          if GroupWidth=0 then Exit;
+          for MemberIndex:=GroupStart to High(Atoms) do
+            if Atoms[MemberIndex].Quantified then Exit;
+          Atom:=Atoms[GroupStart];
           if not ReadQuantifier then Exit;
-          Atoms[High(Atoms)]:=Atom;
+          Atom.GroupWidth:=GroupWidth;
+          Atoms[GroupStart]:=Atom;
+          for MemberIndex:=GroupStart+1 to High(Atoms) do
+            Atoms[MemberIndex].GroupWidth:=0;
           for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
-            if Captures[CaptureIndex].FirstAtom<Captures[CaptureIndex].AfterLastAtom then
-              Captures[CaptureIndex].LastIteration:=True;
+            Captures[CaptureIndex].RepeatedAt:=GroupStart;
         end;
         Continue;
       end;
@@ -1071,6 +1095,7 @@ var
     SetLength(Ends,LastPosition+1);
     SetLength(FollowingEnds,LastPosition+1);
     SetLength(Nearest,LastPosition+1);
+    SetLength(Repeats,LastPosition+1);
     if Length(Captures)>0 then
     begin
       SetLength(Choices,Length(Atoms));
@@ -1087,6 +1112,8 @@ var
     for AtomIndex:=High(Atoms) downto 0 do
     begin
       Atom:=Atoms[AtomIndex];
+      GroupWidth:=Atom.GroupWidth;
+      if GroupWidth=0 then Continue;
       if Length(Choices)>0 then SetLength(Choices[AtomIndex],LastPosition+1);
       if Atom.Minimum<>Atom.Maximum then
       begin
@@ -1094,28 +1121,44 @@ var
         if Atom.Lazy then
           for Index:=LastPosition downto 1 do
           begin
-            if FollowingEnds[Index]<>0 then Finish:=Index;
+            Finish:=Index;
+            if FollowingEnds[Index]=0 then
+            begin
+              Finish:=0;
+              if Index+GroupWidth<=LastPosition then Finish:=Nearest[Index+GroupWidth];
+            end;
             Nearest[Index]:=Finish;
           end
         else
           for Index:=1 to LastPosition do
           begin
-            if FollowingEnds[Index]<>0 then Finish:=Index;
+            Finish:=Index;
+            if FollowingEnds[Index]=0 then
+            begin
+              Finish:=0;
+              if Index>GroupWidth then Finish:=Nearest[Index-GroupWidth];
+            end;
             Nearest[Index]:=Finish;
           end;
       end;
-      RunEnd:=LastPosition;
       for Index:=LastPosition downto 1 do
       begin
-        if (Index<LastPosition) and not MatchesAtom(Index) then RunEnd:=Index;
+        Repeats[Index]:=0;
+        if Index+GroupWidth<=LastPosition then
+        begin
+          MemberIndex:=0;
+          while (MemberIndex<GroupWidth) and
+                MatchesAtom(Atoms[AtomIndex+MemberIndex],Index+MemberIndex) do Inc(MemberIndex);
+          if MemberIndex=GroupWidth then Repeats[Index]:=1+Repeats[Index+GroupWidth];
+        end;
         Ends[Index]:=0;
-        LowFinish:=Index+Atom.Minimum;
-        if LowFinish>RunEnd then Continue;
+        if Atom.Minimum>Repeats[Index] then Continue;
+        LowFinish:=Index+Atom.Minimum*GroupWidth;
         if Atom.Minimum=Atom.Maximum then
           Finish:=LowFinish
         else
         begin
-          HighFinish:=Index+Min(RunEnd-Index,Atom.Maximum);
+          HighFinish:=Index+Min(Repeats[Index],Atom.Maximum)*GroupWidth;
           if Atom.Lazy then Finish:=Nearest[LowFinish]
           else Finish:=Nearest[HighFinish];
           if (Finish<LowFinish) or (Finish>HighFinish) then Continue;
@@ -1146,12 +1189,18 @@ var
         begin
           Position:=Found;
           Boundaries[0]:=ByteAt;
-          for AtomIndex:=0 to High(Atoms) do
+          AtomIndex:=0;
+          while AtomIndex<Length(Atoms) do
           begin
+            GroupWidth:=Atoms[AtomIndex].GroupWidth;
             StartPosition:=Position;
             Position:=Choices[AtomIndex][Position];
-            LastIterations[AtomIndex]:=Offsets[Max(StartPosition,Position-1)];
-            Boundaries[AtomIndex+1]:=Offsets[Position];
+            LastIterations[AtomIndex]:=0;
+            if Position>StartPosition then LastIterations[AtomIndex]:=Position-GroupWidth;
+            // Captures inside repeated groups use the last iteration.
+            // Captures outside use the boundaries of the entire repetition.
+            Inc(AtomIndex,GroupWidth);
+            Boundaries[AtomIndex]:=Offsets[Position];
           end;
         end;
         Text:=ReplacementText(ByteAt,MatchEnd);
