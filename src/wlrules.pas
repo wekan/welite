@@ -5035,7 +5035,7 @@ begin
       if not (Value is TJSONNumber) then begin Error:='history-conflict'; Exit; end;
       Current:=ExactObject(PlainDocument(Original));
       try
-        if Current.Get('revision',Int64(-1))<>Value.AsInt64 then begin Error:='history-conflict'; Exit; end;
+        if Current.Get('revision',Int64(-1))<>Value.AsInt64 then begin Error:='scrum-conflict'; Exit; end;
       finally Current.Free; end;
     end;
     if Remove then
@@ -5319,6 +5319,8 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
             Answer:=ReplayAnswer(Source,True);
             if ReplayScrumMetadata(T.Db,UserId,Direction,Source,Error,MakeReceipt(200,Answer),Pending,Checkpoint[0][0]) then
             begin AnnounceToAll; Exit(200); end;
+            if Error='scrum-conflict' then
+              Exit(MethodError(409,Error,'The sprint revision changed after the checkpoint',Answer));
           end;
         end;
         Result:=MethodError(409,'scrum-history-pending','A Scrum History operation is pending',Answer);

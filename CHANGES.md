@@ -710,6 +710,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the checkpoint in the same transaction as the remaining undo.
   Shared Chromium coverage verifies that a conflicting newer card edit
   leaves the card, closed sprint and checkpoint intact.
+  Report a Scrum conflict when the sprint revision has advanced, preserving
+  the sprint, its cards and the checkpoint.
 
 - Report the pending History or import operation when it blocks a Scrum
   settings save.
