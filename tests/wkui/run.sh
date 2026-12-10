@@ -2,6 +2,7 @@
 # Run WeKan's own browser tests against WeLite's HTML5 view - locally only.
 #
 #   bash tests/wkui/run.sh [playwright args...]
+#   WEKAN_PLAYWRIGHT_PROJECT=webkit bash tests/wkui/run.sh [playwright args...]
 #   bash tests/wkui/run.sh --rollover-restart
 #
 # Builds WeLite (linked SQLite), starts FerretDB on a fresh data directory -
@@ -123,7 +124,9 @@ if [ "${1:-}" = --rollover-restart ]; then
 fi
 cd "$WEDDY_WEKAN_TESTS"
 set +e
-if [ "${WEKAN_PLAYWRIGHT_ALL:-}" != 1 ]; then set -- --project=chromium "$@"; fi
+if [ -z "${WEKAN_PLAYWRIGHT_PROJECT:-}" ] && [ "${WEKAN_PLAYWRIGHT_ALL:-}" != 1 ]; then
+  set -- --project=chromium "$@"
+fi
 npx playwright test -c "$ROOT/tests/wkui/pwconf.js" "$@" 2>&1 | tee "$LOG_DIR/welite-wkui-playwright.log"
 status=${PIPESTATUS[0]}
 echo "===== WeKan tests against WeLite's HTML5 view finished: exit $status (logs in $LOG_DIR) ====="

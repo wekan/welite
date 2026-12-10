@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Select one browser for the HTML5 test runner with
+  `WEKAN_PLAYWRIGHT_PROJECT`. A focused macOS WebKit run verified that
+  this works with the all-browsers flag unset.
+
 - Shared Chromium and macOS WebKit coverage verifies mixed repeat captures,
   quantified hexadecimal escapes, last-iteration captures, repeated
   multi-atom groups, word boundaries in mixed repeats, and exact counts of
