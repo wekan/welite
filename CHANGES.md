@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Route Time report card titles through the Markdown viewer. The upstream
+  WebKit spec verifies headings, emoji, plain-text display, and link settings.
+
 - The shared WebKit gallery fixture uploads a PNG from the card, opens it
   from its attachment tile and closes the image viewer.
 

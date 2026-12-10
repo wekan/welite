@@ -5676,7 +5676,8 @@ begin
   finally Report.Free;end;
 end;
 
-function BoardTimeView(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Filter,AssignedOnly:string):string;
+function BoardTimeView(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Filter,AssignedOnly:string;
+  PlainLinks,PlainSource:Boolean):string;
 var Totals:TWLRows; Changes:TJSONArray; Row:TJSONObject; I:Integer; Fmt:TFormatSettings; CardTitle:string;
   Breakdown:TJSONObject; Section, Cells:TJSONArray; Key:string;
 const Sections:array[0..1] of string=('assignees','card');
@@ -5706,7 +5707,11 @@ begin
       for I:=0 to Section.Count-1 do
       begin
         Cells:=Section.Arrays[I];
-        Result:=Result+'<tr><td>'+E(Cells.Strings[0])+'</td><td>'+E(Cells.Items[1].AsJSON)+'</td></tr>';
+        if Key='card' then
+          Result:=Result+'<tr><td class="time-view-card-title">'+MarkdownViewer(Cells.Strings[0],PlainLinks,PlainSource)
+        else
+          Result:=Result+'<tr><td>'+E(Cells.Strings[0]);
+        Result:=Result+'</td><td>'+E(Cells.Items[1].AsJSON)+'</td></tr>';
       end;
       Result:=Result+'</tbody></table></section>';
     end;
@@ -5721,7 +5726,8 @@ begin
     begin
       Row:=Changes.Objects[I];
       CardTitle:=Row.Get('title','');
-      Result:=Result+'<tr><td>'+E(CardTitle)+'</td><td>'+E(UserName(Db,Row.Get('userId','')))+
+      Result:=Result+'<tr><td><div class="time-view-card-title">'+
+        MarkdownViewer(CardTitle,PlainLinks,PlainSource)+'</div></td><td>'+E(UserName(Db,Row.Get('userId','')))+
         '</td><td>'+E(FloatToStr(Row.Floats['delta'],Fmt))+'</td><td>'+E(FloatToStr(Row.Floats['value'],Fmt))+'</td></tr>';
     end;
   finally Changes.Free;end;
@@ -7677,7 +7683,7 @@ begin
   else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
-  else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly)
+  else if TimeView then Canvas := BoardTimeView(Db, Words, BoardId, S.UserId, FilterCond, ViewAssignedOnly, PlainLinks, PlainSource)
   else if SprintReport then Canvas := BoardSprintReport(Db,Words,BoardId,S.UserId,Route,SelectedSprint)
   else if Velocity then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'"'+SettingsAttr+'>'+
     '<h2>'+E(Words.Text('board-view-velocity','Velocity'))+'</h2>'+ScrumHistoryLink(Words,BoardId,S.UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>'+
