@@ -8823,8 +8823,8 @@ begin
   finally Workbook.Free; end;
 end;
 
-function WrikeImport(const Source:TJSONData):TJSONObject;
-var Workbook,Sheet,Header,Row,Lanes,Lists,Cards,Definitions,Fields,Dependencies:TJSONArray;
+function WrikeImport(const Source:TJSONData; MapPeople:Boolean=False):TJSONObject;
+var Workbook,Sheet,Header,Row,Lanes,Lists,Cards,Definitions,Fields,Dependencies,People:TJSONArray;
   Board,Authors,Card:TJSONObject; I,J,K:Integer; Title,Workflow,Lane,Stage,Status,Id,Name,Parent,Value,Assignee,Part:string;
   Serial:Double; Decimal:TFormatSettings;
   function Cell(const Key:string):string;
@@ -8892,9 +8892,24 @@ begin
         Cards.Add(Card);
         Parent:=Cell('Parent Task'); if (Parent<>'') and (Parent<>Id) then Card.Add('parentId',Parent);
         AddDate('Start Date','startAt'); AddDate('End Date','dueAt');
-        Assignee:=Cell('Assigned To'); J:=Pos('<',Assignee);
-        if J>0 then Assignee:=Trim(Copy(Assignee,1,J-1));
-        if Assignee<>'' then Card.Add('userId',ImportAuthorIdentity(Authors,Assignee));
+        if MapPeople then
+        begin
+          People:=TJSONArray.Create; Card.Add('assignees',People);
+          for Part in Cell('Assigned To').Split([',']) do
+          begin
+            Assignee:=Trim(Part); J:=Pos('<',Assignee);
+            if J>1 then Assignee:=Trim(Copy(Assignee,1,J-1))
+            else if (J=1) and EndsStr('>',Assignee) then Assignee:=Copy(Assignee,2,Length(Assignee)-2);
+            Assignee:=ImportAuthorIdentity(Authors,Trim(Assignee));
+            if Assignee<>'' then People.Add(Assignee);
+          end;
+        end
+        else
+        begin
+          Assignee:=Cell('Assigned To'); J:=Pos('<',Assignee);
+          if J>0 then Assignee:=Trim(Copy(Assignee,1,J-1));
+          if Assignee<>'' then Card.Add('userId',ImportAuthorIdentity(Authors,Assignee));
+        end;
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
         for Part in ['Duration','Priority'] do
         begin
@@ -14493,7 +14508,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14507,6 +14522,7 @@ begin
       else if Args.Items[2].AsString='planner' then Doc:=PlannerImport(Args.Items[0])
       else if Args.Items[2].AsString='monday' then Doc:=MondayImport(Args.Items[0],True)
       else if Args.Items[2].AsString='teamwork' then Doc:=TeamworkImport(Args.Items[0])
+      else if Args.Items[2].AsString='wrike' then Doc:=WrikeImport(Args.Items[0],True)
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then
