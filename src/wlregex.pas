@@ -793,9 +793,16 @@ var
       Lazy:Boolean;
     end;
     TPositions=array of SizeInt;
+    TCapture=record
+      FirstAtom,AfterLastAtom:SizeInt;
+    end;
   var
     Atoms:array of TAtom;
     Atom:TAtom;
+    Captures:array of TCapture;
+    OpenGroups,Boundaries:TPositions;
+    Choices:array of array of Word;
+    Depth,CaptureIndex,Position:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,RunEnd,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd:SizeInt;
@@ -929,7 +936,7 @@ var
     end;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
-    var J:SizeInt;
+    var J,Number,Digits,TwoDigits,First,AfterLast:SizeInt;
     begin
       Result:=''; J:=1;
       while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
@@ -940,6 +947,28 @@ var
             '&': begin Result:=Result+Copy(Value,StartAt,EndAt-StartAt); Inc(J,2); Continue; end;
             #96: begin Result:=Result+Copy(Value,1,StartAt-1); Inc(J,2); Continue; end;
             #39: begin Result:=Result+Copy(Value,EndAt,MaxInt); Inc(J,2); Continue; end;
+            '0'..'9':
+              begin
+                Number:=Ord(Replacement[J+1])-Ord('0');
+                Digits:=1;
+                if (J+2<=Length(Replacement)) and (Replacement[J+2] in ['0'..'9']) then
+                begin
+                  TwoDigits:=Number*10+Ord(Replacement[J+2])-Ord('0');
+                  if (TwoDigits>0) and (TwoDigits<=Length(Captures)) then
+                  begin
+                    Number:=TwoDigits;
+                    Digits:=2;
+                  end;
+                end;
+                if (Number>0) and (Number<=Length(Captures)) then
+                begin
+                  First:=Boundaries[Captures[Number-1].FirstAtom];
+                  AfterLast:=Boundaries[Captures[Number-1].AfterLastAtom];
+                  Result:=Result+Copy(Value,First,AfterLast-First);
+                  Inc(J,Digits+1);
+                  Continue;
+                end;
+              end;
           end;
         Result:=Result+Replacement[J];
         Inc(J);
@@ -957,16 +986,43 @@ var
     CaselessMode:=(Options and Caseless)<>0;
     if CaselessMode and ((Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0)) then Exit;
     SpecialCount:=0;
+    Depth:=0;
     while At<=Length(Pattern) do
     begin
       AbsoluteEnd:=Copy(Pattern,At,MaxInt)=#92+'z';
       EndAnchor:=AbsoluteEnd or ((At=Length(Pattern)) and (Pattern[At]='$'));
       if EndAnchor then Break;
+      if Pattern[At]='(' then
+      begin
+        SetLength(OpenGroups,Depth+1);
+        OpenGroups[Depth]:=-1;
+        if Copy(Pattern,At,3)='(?:' then Inc(At,3)
+        else
+        begin
+          CaptureIndex:=Length(Captures);
+          if CaptureIndex>=99 then Exit;
+          SetLength(Captures,CaptureIndex+1);
+          Captures[CaptureIndex].FirstAtom:=Length(Atoms);
+          OpenGroups[Depth]:=CaptureIndex;
+          Inc(At);
+        end;
+        Inc(Depth);
+        Continue;
+      end;
+      if Pattern[At]=')' then
+      begin
+        if Depth=0 then Exit;
+        Dec(Depth);
+        CaptureIndex:=OpenGroups[Depth];
+        if CaptureIndex>=0 then Captures[CaptureIndex].AfterLastAtom:=Length(Atoms);
+        Inc(At);
+        Continue;
+      end;
       if not ReadAtom then Exit;
       SetLength(Atoms,Length(Atoms)+1);
       Atoms[High(Atoms)]:=Atom;
     end;
-    if (SpecialCount=0) or (Length(Atoms)<2) then Exit;
+    if (Depth<>0) or (SpecialCount=0) or (Length(Atoms)<2) then Exit;
 
     SetLength(Offsets,Length(Value)+2);
     SetLength(Scalars,Length(Value)+2);
@@ -983,6 +1039,11 @@ var
     SetLength(Ends,LastPosition+1);
     SetLength(FollowingEnds,LastPosition+1);
     SetLength(Nearest,LastPosition+1);
+    if Length(Captures)>0 then
+    begin
+      SetLength(Choices,Length(Atoms));
+      SetLength(Boundaries,Length(Atoms)+1);
+    end;
     for Index:=1 to LastPosition do
       if not EndAnchor or (Index=LastPosition) or
          (MultilineMode and not AbsoluteEnd and (Scalars[Index]=10)) then
@@ -993,6 +1054,7 @@ var
     for AtomIndex:=High(Atoms) downto 0 do
     begin
       Atom:=Atoms[AtomIndex];
+      if Length(Choices)>0 then SetLength(Choices[AtomIndex],LastPosition+1);
       if Atom.Minimum<>Atom.Maximum then
       begin
         Finish:=0;
@@ -1026,6 +1088,8 @@ var
           if (Finish<LowFinish) or (Finish>HighFinish) then Continue;
         end;
         Ends[Index]:=FollowingEnds[Finish];
+        // The subject limit keeps every character position within a Word.
+        if Length(Choices)>0 then Choices[AtomIndex][Index]:=Finish;
       end;
       Swap:=FollowingEnds;
       FollowingEnds:=Ends;
@@ -1045,6 +1109,16 @@ var
       begin
         ByteAt:=Offsets[Found];
         MatchEnd:=Offsets[Finish];
+        if Length(Choices)>0 then
+        begin
+          Position:=Found;
+          Boundaries[0]:=ByteAt;
+          for AtomIndex:=0 to High(Atoms) do
+          begin
+            Position:=Choices[AtomIndex][Position];
+            Boundaries[AtomIndex+1]:=Offsets[Position];
+          end;
+        end;
         Text:=ReplacementText(ByteAt,MatchEnd);
         if (ByteAt-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
         Output:=Output+Copy(Value,Cursor,ByteAt-Cursor)+Text;

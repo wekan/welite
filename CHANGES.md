@@ -229,6 +229,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   with literal repeats. Counts apply to Unicode characters, and replacement
   preserves the original UTF-8 bytes. The forced-portable suite and shared
   Chromium test verify mixed sequences.
+  Numbered captures can enclose mixed sequences or individual repeats.
+  The portable suite verifies adjacent, nested and empty captures and
+  greedy and lazy boundaries. Shared Chromium coverage verifies capture
+  substitution in both card views.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

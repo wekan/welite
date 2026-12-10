@@ -234,5 +234,10 @@ begin
   ExpectReplacement('猫猫12 猫3','猫+\d+','g','X','X X');
   ExpectReplacement('xa'+#10+'xb','x[^a]+','','X','xa'+#10+'X');
   ExpectReplacement('x'+#10+'z','x.z','s','X','X');
+  ExpectReplacement('猫aaa12 a3','(a+)(\d+)','g','<$2:$1:$&>','猫<12:aaa:aaa12> <3:a:a3>');
+  ExpectReplacement('aaa12','((a+)(?:\d+))()','','<$03:$2:$1:$4>','<:aaa:aaa12:$4>');
+  ExpectReplacement('aaaa','(a+?)(a+)','','<$1:$2>','<a:aaa>');
+  ExpectReplacement('😀a','(a*)(b?)','g','<$1:$2>','<:>😀<a:><:>');
+  if ParamStr(1)='portable' then ExpectFallback('aaa12','(a+)+(\d+)','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
