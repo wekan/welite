@@ -8219,12 +8219,30 @@ begin
       E(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '</a></li>' +
       '<li><a class="js-add-card list-header-plus-bottom" href="#">&darr; ' +
       E(Words.Text('add-card-to-bottom-of-list', 'Add card to bottom of list')) + '</a></li>' +
+      '<li><a class="js-set-list-width" href="#">' + E(Words.Text('set-list-width','Set width')) + '</a></li>' +
       '<li><a class="js-select-cards" href="#">' + E(Words.Text('list-select-cards', 'Select all cards in this list')) + '</a></li>' +
       IfThen(CanExport, '<li><a class="js-export-list" href="#">' + E(Words.Text('export-list', 'Export list')) +
         '</a></li>', '') +
       IfThen(S.UserId<>'', '<li><a class="js-open-list-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/history" data-close="' + HtmlAttr(Words.Text('close', 'Close')) + '"><i class="fa fa-history"></i> ' +
         E(Words.Text('history', 'History')) + '</a></li>', '') + '</ul></template>';
+  if Writable then
+    Details := Details + '<template class="js-pop-over-template" data-pop="list-width" data-title="' +
+      HtmlAttr(Words.Text('set-list-width','Set width')) + '"><div id="js-list-width-edit">' +
+      '<label class="list-width-value-label' + IfThen(AutoWidth,' is-hidden','') + '">' +
+      E(Words.Text('set-list-width-value','List width')) +
+      '<input class="list-width-value" type="number" min="200" max="1000" step="1">' +
+      '<button class="list-width-apply" type="button">' + E(Words.Text('apply','Apply')) + '</button></label>' +
+      '<p class="list-width-error is-hidden" role="alert">' + E(Words.Text('list-width-error-message','Invalid width')) + '</p>' +
+      '<a class="js-toggle-auto-width" href="#"><i class="fa ' + IfThen(AutoWidth,'fa-compress','fa-arrows-h') +
+      '"></i> ' + E(Words.Text('auto-list-width','Automatic list width')) + '</a>' +
+      '<a class="js-toggle-fixed-list-width" href="#" data-on-title="' +
+      HtmlAttr(Words.Text('click-to-disable-fixed-list-width','Disable fixed list width')) + '" data-off-title="' +
+      HtmlAttr(Words.Text('click-to-enable-fixed-list-width','Enable fixed list width')) + '">' +
+      '<i class="fa fa-square-o"></i> ' + E(Words.Text('fixed-list-width','Fixed list width')) + '</a>' +
+      '<p class="list-width-scope-note" data-fixed="' + HtmlAttr(Words.Text('fixed-list-width-note','')) +
+      '" data-personal="' + HtmlAttr(Words.Text('list-width-personal-note','')) +
+      '" data-shared="' + HtmlAttr(Words.Text('list-width-shared-note','')) + '"></p></div></template>';
   WipPopup := '';
   if BoardCanAdmin(Db, S.UserId, BoardId) then WipPopup := WipGroupsPopup(Db, Words, BoardId);
   Result := '<div class="board-wrapper board-color-' + HtmlAttr(B[0][1]) + '"' + BackgroundStyle(Db, BoardId, B[0][3]) +
@@ -13935,6 +13953,31 @@ begin
     finally Args.Free; end;
     if Code = 200 then SendJsonAnswer(Response, 200, '{"result":null}')
     else SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}');
+    Exit;
+  end;
+  if (Name = 'setBoardAutoWidth') or (Name = 'setPersonalAutoWidth') then
+  begin
+    Args := nil;
+    try
+      try Args := GetJSON(Request.Content); except end;
+      Code := 400;
+      Error := 'Match.Error';
+      if (Args is TJSONArray) and (Args.Count = 2) and
+        (Args.Items[0].JSONType = jtString) and (Args.Items[1].JSONType = jtBoolean) then
+      begin
+        Id := Args.Items[0].AsString;
+        if Name = 'setPersonalAutoWidth' then
+          Code := SetViewProfileValue(T, S.UserId, 'autoWidthBoards', Id, '', Args.Items[1].AsJSON, Error)
+        else if not BoardCanWrite(T.Db, S.UserId, Id) then
+        begin Code := 403; Error := 'error-notAuthorized'; end
+        else if T.Db.Exec('UPDATE boards SET settings_json=json_set(CASE WHEN json_valid(settings_json) ' +
+          'THEN settings_json ELSE ''{}'' END,''$.autoWidth'',json(' + QuotedStr(Args.Items[1].AsJSON) +
+          ')) WHERE id=' + QuotedStr(Id) + ';') then Code := 200
+        else begin Code := 500; Error := 'Could not save'; end;
+      end;
+    finally Args.Free; end;
+    if Code = 200 then SendJsonAnswer(Response, 200, '{"result":true}')
+    else SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '"}');
     Exit;
   end;
   if Name = 'applyListWidth' then
