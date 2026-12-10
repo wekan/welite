@@ -736,4 +736,5 @@ string-template-context.e2e.js: String Template regex distinguishes captures fro
 string-template-context.e2e.js: String Template regex respects anchors on individual alternatives
 string-template-context.e2e.js: String Template regex matches supplementary Unicode bracket ranges
 string-template-context.e2e.js: String Template regex anchors repeated classes to complete lines
+string-template-context.e2e.js: String Template regex anchors literal repeat sequences to complete lines
 string-template-context.e2e.js: String Template regex keeps absolute anchors at the value boundaries
