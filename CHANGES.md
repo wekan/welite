@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
+- Fixed-width nested groups with exact counts can expand inside unbounded
+  repeats while preserving last-iteration captures at each nesting level.
 - Exact counts on single-width atoms can form fixed-width groups inside
   unbounded repeats. Captures retain the last iteration, and compact matching
   stays available for patterns whose expansion exceeds the atom budget.

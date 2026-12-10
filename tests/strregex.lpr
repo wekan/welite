@@ -298,6 +298,7 @@ begin
   ExpectReplacement('aabbaacc!','((a{2})([b-c]{2})){1,}?!','','<$1:$2:$3>','<aacc:aa:cc>');
   ExpectReplacement(StringOfChar('a',201),'(a{201})','','<$1>','<'+StringOfChar('a',201)+'>');
   ExpectReplacement(StringOfChar('a',199)+'bc','(a{199})bc','','X','X');
+  ExpectReplacement('ababccdcde','((([ac])[bd]){2}[ce])+','g','<$1:$2:$3:$&>','<cdcde:cd:c:ababccdcde>');
   ExpectReplacement('abcabc abc','((ab){1}c)+','g','<$1:$2:$&>','<abc:ab:abcabc> <abc:ab:abc>');
   ExpectReplacement('abcabc!','((ab){1,1}?c){1,}?!','','<$1:$2:$&>','<abc:ab:abcabc!>');
   ExpectReplacement('aa12','(((a)*){1}\d+){1}','','[$1:$2:$3]','[aa12:aa:a]');

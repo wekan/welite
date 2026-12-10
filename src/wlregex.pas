@@ -1726,15 +1726,18 @@ var
                (Atoms[MemberIndex].Kind='R') then
               FixedWidth:=False;
           if GroupWidth>0 then Atom:=Atoms[GroupStart];
+          Atom.Quantified:=False;
+          Atom.Assertion:=False;
+          Atom.Minimum:=1;
+          Atom.Maximum:=1;
+          if not ReadQuantifier then Exit;
+          if ExpandExactCounts and (Depth>0) and
+             (Atom.Minimum=Atom.Maximum) and (Atom.Minimum>1) and
+             (GroupWidth*Atom.Minimum<=MaxAtoms-GroupStart) then FixedWidth:=False;
           if not FixedWidth then
           begin
             // Exact counts can remove the group or expand it into copies.
             // Captures retain their original numbers in either case.
-            Atom.Quantified:=False;
-            Atom.Assertion:=False;
-            Atom.Minimum:=1;
-            Atom.Maximum:=1;
-            if not ReadQuantifier then Exit;
             if Atom.Maximum=0 then
             begin
               SetLength(Atoms,GroupStart);
@@ -1882,7 +1885,6 @@ var
             end;
             Continue;
           end;
-          if not ReadQuantifier then Exit;
           if (Atom.Minimum=1) and (Atom.Maximum=1) then Continue;
           if Atom.Maximum=0 then
           begin
