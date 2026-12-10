@@ -292,6 +292,8 @@ begin
   ExpectReplacement('aaa12 34','((a+)?\d+){1,1}?','g','[$1:$2]','[aaa12:aaa] [34:]');
   ExpectReplacement('abac ad','(a{1}([b-d]{1,1}?))+','g','<$1:$2:$&>','<ac:c:abac> <ad:d:ad>');
   ExpectReplacement('abac!','(a{1}([b-d]{1})){1,}?!','','<$1:$2>','<ac:c>');
+  ExpectReplacement('abac ad','(a(x{0})(yz){0}([b-d]))+','g','<$1:$2:$3:$4:$&>','<ac:::c:abac> <ad:::d:ad>');
+  ExpectReplacement('abac!','(a[0-9]{0}([b-d])){1,}?!','','<$1:$2>','<ac:c>');
   ExpectReplacement('abcabc abc','((ab){1}c)+','g','<$1:$2:$&>','<abc:ab:abcabc> <abc:ab:abc>');
   ExpectReplacement('abcabc!','((ab){1,1}?c){1,}?!','','<$1:$2:$&>','<abc:ab:abcabc!>');
   ExpectReplacement('aa12','(((a)*){1}\d+){1}','','[$1:$2:$3]','[aa12:aa:a]');

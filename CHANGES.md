@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
+- Zero-count atoms and groups preserve fixed width inside unbounded
+  repeats. Skipped captures expand to empty text.
 - Exact-one quantifiers on atoms and nested groups preserve fixed width
   inside unbounded repeats and retain inner and outer captures.
 - Optional groups, zero-minimum ranges and stars around assertion-only

@@ -1884,6 +1884,13 @@ var
           end;
           if not ReadQuantifier then Exit;
           if (Atom.Minimum=1) and (Atom.Maximum=1) then Continue;
+          if Atom.Maximum=0 then
+          begin
+            SetLength(Atoms,GroupStart);
+            for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+              Captures[CaptureIndex].Skipped:=True;
+            Continue;
+          end;
           Atom.GroupWidth:=GroupWidth;
           Atoms[GroupStart]:=Atom;
           for MemberIndex:=GroupStart+1 to High(Atoms) do
@@ -1894,6 +1901,7 @@ var
         Continue;
       end;
       if (Length(Atoms)>=MaxAtoms) or not ReadAtom then Exit;
+      if Atom.Maximum=0 then Continue;
       SetLength(Atoms,Length(Atoms)+1);
       Atoms[High(Atoms)]:=Atom;
     end;
