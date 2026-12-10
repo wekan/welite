@@ -34,7 +34,8 @@ def exercise(call, base, snapshot, check, fail, un_fail, typed):
     accepted('bool', False, False)
     accepted('date', '1969-12-31T23:59:59.999Z', DateMs(-1) if typed else '1969-12-31T23:59:59.999Z')
     accepted('date', 1234, DateMs(1234) if typed else 1234)
-    for raw in [{}, dict(value=None), dict(value={}), dict(value=[1]),
+    accepted('text', None, None)
+    for raw in [{}, dict(value={}), dict(value=[1]),
                 dict(value=[True]), dict(value=[[]]), dict(value='\0'), dict(value=['\0']),
                 b'{"value":"one","value":"two"}', b'{"value":1}garbage', b'{"value":1e999}',
                 'value=one&value=two', 'other=missing']:
@@ -90,7 +91,9 @@ def run_native(request, db):
     def check(kind, expected):
         with sqlite3.connect(db) as con:
             value = con.execute('SELECT value FROM card_custom_field_values WHERE cardId=? AND customFieldId=?', ('cust-"漢', 'cust-' + kind)).fetchone()[0]
-        if isinstance(expected, list):
+        if expected is None:
+            assert value is None
+        elif isinstance(expected, list):
             assert json.loads(value) == expected, (value, expected)
         elif isinstance(expected, bool):
             assert value == str(int(expected)), (value, expected)
@@ -101,7 +104,7 @@ def run_native(request, db):
         fields = json.loads(body)['customFields']
         response = next(row['value'] for row in fields if row['_id'] == 'cust-' + kind)
         assert isinstance(response, str), (kind, response)
-        assert response == value, (kind, response, value)
+        assert response == ('' if expected is None else value), (kind, response, value)
     def fail(operation):
         with sqlite3.connect(db) as con:
             con.execute('CREATE TRIGGER cust_fail AFTER ' + operation.upper() +
