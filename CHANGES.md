@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Admin People error pages
+
+- Missing account targets on People update forms retain HTTP 404 and use
+  the viewer's localized page frame. HTTP checks cover Finnish and Arabic
+  on both People form routes.
+
 ## Authentication catalog reconciliation
 
 - Verified that 29 sign-in, registration and enrollment keys match WeKan's

@@ -1,6 +1,7 @@
 """Denied administrator frames use the denied viewer's own language context."""
 import json
 import sqlite3
+from pathlib import Path
 from urllib.parse import urlencode
 from frames import Document
 
@@ -31,6 +32,16 @@ def run(request,database,admin,member):
         for method in ['GET','POST']:
             denied(method,'/admin/domains',admin,tag='he')
             denied(method,'/admin/domains',admin,'fi','fi')
+        locale_dir = Path(__file__).resolve().parents[1] / 'i18n' / 'data'
+        for path in ['/admin/people/missing-user', '/admin/people/missing-user/edit']:
+            for lang in ['fi', 'ar']:
+                caption = json.loads((locale_dir / (lang + '.jsn')).read_text())['page-not-found']
+                status, headers, body = request('POST', path, dict(sessionId=admin, lang=lang))
+                assert status == 404 and headers['Content-Language'] == lang
+                assert caption.encode() in body
+                doc = Document(); doc.feed(body.decode())
+                assert doc.html['lang'] == lang
+                assert (doc.body.get('dir') == 'rtl') == (lang == 'ar')
         with sqlite3.connect(database) as con:
             for name,language in [('administrator','he'),('member','ar')]:
                 assert json.loads(con.execute('SELECT profile_json FROM users WHERE username=?',(name,)).fetchone()[0])==dict(language=language,keep=name)

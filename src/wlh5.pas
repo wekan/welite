@@ -15616,9 +15616,15 @@ begin
     Code := AdminUpdateViewUser(T, S.UserId, P[2], Request.ContentFields, n = 3, Error);
     if Code = 404 then
     begin
-      Response.Code := 404;
-      Response.Content := 'not found';
-      SendResponse(Response);
+      Language := ViewerLanguage(T.Db, S, Request);
+      Words := TWLTranslator.Create(Language);
+      try
+        Title := Words.Text('page-not-found', 'Page not found.');
+        SendPage(Response, 404, Page(Request, Language, Words, S, Title, '',
+          '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
+      finally
+        Words.Free;
+      end;
       Exit;
     end;
     Response.Code := 303;
