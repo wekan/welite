@@ -30,7 +30,7 @@ var
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
-  function ReplaceLiteralPattern(const Pattern:string; Capturing:Boolean=False; PrefixSize:SizeInt=0; SuffixSize:SizeInt=0):Boolean;
+  function ReplaceLiteralPattern(const Pattern:string; CaptureTotal:Integer=0; PrefixSize:SizeInt=0; SuffixSize:SizeInt=0):Boolean;
   type TClassRange=record First,Last:Integer; end;
     TAlternative=record
       Text:string;
@@ -266,7 +266,7 @@ var
     end;
 
     function ExpandReplacement(Position,MatchLength:SizeInt):string;
-    var J:SizeInt;
+    var J:SizeInt; Number,TwoDigits,Width:Integer;
     begin
       Result:=''; J:=1;
       while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
@@ -275,15 +275,21 @@ var
           case Replacement[J+1] of
             '$': begin Result:=Result+'$'; Inc(J,2); Continue; end;
             '&': begin Result:=Result+Copy(Value,Position,MatchLength); Inc(J,2); Continue; end;
-            '1': if Capturing then
+            '0'..'9':
               begin
-                Result:=Result+Copy(Value,Position+PrefixSize,MatchLength-PrefixSize-SuffixSize);
-                Inc(J,2); Continue;
-              end;
-            '0': if Capturing and (Copy(Replacement,J,3)='$01') then
-              begin
-                Result:=Result+Copy(Value,Position+PrefixSize,MatchLength-PrefixSize-SuffixSize);
-                Inc(J,3); Continue;
+                Number:=Ord(Replacement[J+1])-Ord('0');
+                Width:=1;
+                if (J+2<=Length(Replacement)) and (Replacement[J+2] in ['0'..'9']) then
+                begin
+                  TwoDigits:=Number*10+Ord(Replacement[J+2])-Ord('0');
+                  if (TwoDigits>0) and (TwoDigits<=CaptureTotal) then
+                  begin Number:=TwoDigits; Width:=2; end;
+                end;
+                if (Number>0) and (Number<=CaptureTotal) then
+                begin
+                  Result:=Result+Copy(Value,Position+PrefixSize,MatchLength-PrefixSize-SuffixSize);
+                  Inc(J,Width+1); Continue;
+                end;
               end;
             #96: begin Result:=Result+Copy(Value,1,Position-1); Inc(J,2); Continue; end;
             #39: begin Result:=Result+Copy(Value,Position+MatchLength,MaxInt); Inc(J,2); Continue; end;
@@ -583,7 +589,7 @@ var
   end;
 
   function ReplaceLiteralGroup:Boolean;
-  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor:string; OpenAt,CloseAt,First,Index:SizeInt; Capturing:Boolean;
+  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor:string; OpenAt,CloseAt,First,Index:SizeInt; CaptureTotal,Depth:Integer;
     function IsLiteral(const Segment:string):Boolean;
     var C:Char;
     begin
@@ -594,10 +600,20 @@ var
   begin
     Result:=False;
     OpenAt:=Pos('(',Pattern);
-    CloseAt:=Pos(')',Pattern);
-    if (OpenAt=0) or (CloseAt<=OpenAt) then Exit;
+    if OpenAt=0 then Exit;
+    CaptureTotal:=0; Depth:=0; First:=OpenAt;
+    while (First<=Length(Pattern)) and (Pattern[First]='(') do
+    begin
+      Inc(Depth);
+      if Copy(Pattern,First,3)='(?:' then Inc(First,3)
+      else
+      begin Inc(CaptureTotal); Inc(First); end;
+    end;
+    CloseAt:=PosEx(')',Pattern,First);
+    if (CloseAt<=First) or (Copy(Pattern,CloseAt,Depth)<>StringOfChar(')',Depth)) then Exit;
+    if (Depth>1) and (Pos('(',Copy(Pattern,First,CloseAt-First))>0) then Exit;
     Prefix:=Copy(Pattern,1,OpenAt-1);
-    Suffix:=Copy(Pattern,CloseAt+1,MaxInt);
+    Suffix:=Copy(Pattern,CloseAt+Depth,MaxInt);
     LeadingAnchor:=''; TrailingAnchor:='';
     if Copy(Prefix,1,1)='^' then LeadingAnchor:='^'
     else if Copy(Prefix,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
@@ -606,19 +622,16 @@ var
     Delete(Prefix,1,Length(LeadingAnchor));
     SetLength(Suffix,Length(Suffix)-Length(TrailingAnchor));
     if not IsLiteral(Prefix) or not IsLiteral(Suffix) then Exit;
-    Capturing:=Copy(Pattern,OpenAt,3)<>'(?:';
-    First:=OpenAt+1;
-    if not Capturing then Inc(First,2);
     Inner:=Copy(Pattern,First,CloseAt-First);
     if Inner='' then Exit;
     if (Prefix='') and (Suffix='') then
     begin
       if (LeadingAnchor='') and (TrailingAnchor='') then
-        Exit(ReplaceLiteralPattern(Inner,Capturing));
+        Exit(ReplaceLiteralPattern(Inner,CaptureTotal));
       // Outer anchors apply to the entire group. A top-level alternative
       // needs the per-branch expansion below.
       if Pos('|',Inner)=0 then
-        Exit(ReplaceLiteralPattern(LeadingAnchor+Inner+TrailingAnchor,Capturing));
+        Exit(ReplaceLiteralPattern(LeadingAnchor+Inner+TrailingAnchor,CaptureTotal));
     end;
     Expanded:=''; First:=1;
     for Index:=1 to Length(Inner)+1 do
@@ -629,7 +642,7 @@ var
         Expanded:=Expanded+LeadingAnchor+Prefix+Copy(Inner,First,Index-First)+Suffix+TrailingAnchor;
         First:=Index+1;
       end;
-    Result:=ReplaceLiteralPattern(Expanded,Capturing,Length(Prefix),Length(Suffix));
+    Result:=ReplaceLiteralPattern(Expanded,CaptureTotal,Length(Prefix),Length(Suffix));
   end;
 
   procedure Append(const Text:string);
