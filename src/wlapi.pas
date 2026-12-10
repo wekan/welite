@@ -206,7 +206,7 @@ function DeleteCustomFieldDefinition(const T:TWLTenant;const UserId,BoardId,Fiel
 procedure ApiDeleteCustomField(aRequest:TRequest;aResponse:TResponse);
 procedure ApiAppendDropdownItems(aRequest:TRequest;aResponse:TResponse);
 procedure ApiDropdownItem(aRequest:TRequest;aResponse:TResponse);
-function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string;const ActorId:string='';const BoardId:string=''):Boolean;
+function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string;const ActorId:string='';const BoardId:string='';Remove:Boolean=False):Boolean;
 procedure ApiCardCustomField(aRequest: TRequest; aResponse: TResponse);// POST set card value
 procedure ApiLists(aRequest: TRequest; aResponse: TResponse);          // GET list / POST create
 procedure ApiList(aRequest: TRequest; aResponse: TResponse);
@@ -15960,8 +15960,8 @@ end;
 
 // POST set a card's value for a custom field. Do not delete an existing embedded
 // row: its unknown properties and BSON type metadata belong to the source store.
-function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string;const ActorId,BoardId:string):Boolean;
-var Scope,ActivityId,Stamp,Kind,ActivitySql:string; Rows:TWLRows;
+function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string;const ActorId,BoardId:string;Remove:Boolean):Boolean;
+var Scope,ActivityId,Stamp,Kind,ActivitySql,ActivityValue,Mutation:string; Rows:TWLRows;
 begin
   Scope:='cardId='+QuotedStr(CardId)+' AND customFieldId='+QuotedStr(FieldId);
   ActivitySql:='';
@@ -15971,16 +15971,23 @@ begin
     if Length(Rows)<>1 then Exit(False);
     ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
     Kind:=IfThen(Value='NULL','unsetCustomField','setCustomField');
+    ActivityValue:=Value;
+    if Value='0' then ActivityValue:='CASE WHEN (SELECT type FROM custom_fields WHERE id='+
+      QuotedStr(FieldId)+')=''checkbox'' THEN json(''false'') ELSE 0 END'
+    else if Value='1' then ActivityValue:='CASE WHEN (SELECT type FROM custom_fields WHERE id='+
+      QuotedStr(FieldId)+')=''checkbox'' THEN json(''true'') ELSE 1 END';
     ActivitySql:='INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) SELECT '+
       QuotedStr(ActivityId)+','+QuotedStr(Kind)+','+QuotedStr(ActorId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
-      ',json_object(''customFieldId'','+QuotedStr(FieldId)+',''value'','+Value+') FROM cards WHERE id='+QuotedStr(CardId)+
+      ',json_object(''customFieldId'','+QuotedStr(FieldId)+',''value'','+ActivityValue+') FROM cards WHERE id='+QuotedStr(CardId)+
       ' AND boardId='+QuotedStr(BoardId)+' AND CAST((SELECT value FROM card_custom_field_values WHERE '+Scope+
       ') AS TEXT) IS NOT CAST('+Value+' AS TEXT); '+
       NotificationsSql(Db,ActorId,BoardId,Rows[0][0],CardId,'',ActivityId,Kind);
   end;
-  Result:=Db.Exec('BEGIN IMMEDIATE; '+GuardSql+ActivitySql+'UPDATE card_custom_field_values SET value='+Value+
+  if Remove then Mutation:='DELETE FROM card_custom_field_values WHERE '+Scope+'; '
+  else Mutation:='UPDATE card_custom_field_values SET value='+Value+
     ' WHERE '+Scope+'; INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT '+
-    QuotedStr(CardId)+','+QuotedStr(FieldId)+','+Value+' WHERE NOT EXISTS(SELECT 1 FROM card_custom_field_values WHERE '+Scope+'); '+GuardSql+'COMMIT;');
+    QuotedStr(CardId)+','+QuotedStr(FieldId)+','+Value+' WHERE NOT EXISTS(SELECT 1 FROM card_custom_field_values WHERE '+Scope+'); ';
+  Result:=Db.Exec('BEGIN IMMEDIATE; '+GuardSql+ActivitySql+Mutation+GuardSql+'COMMIT;');
   if not Result then Db.Exec('ROLLBACK;');
 end;
 
@@ -20116,7 +20123,7 @@ begin
     // cardCustomFieldsPopup: the field onto the card, empty, or off it.
     if Length(T.Db.Query('SELECT 1 FROM card_custom_field_values WHERE '+Scope+';'))=1 then
     begin
-      if not T.Db.Exec('BEGIN IMMEDIATE; '+Guard+'DELETE FROM card_custom_field_values WHERE '+Scope+'; COMMIT;') then
+      if not SaveCardFieldValue(T.Db,CardId,FieldId,'NULL',Guard,UserId,BoardId,True) then
       begin T.Db.Exec('ROLLBACK;');Error:='Could not save custom-field value';Exit(500);end;
     end
     else if not SaveCardFieldValue(T.Db,CardId,FieldId,'NULL',Guard) then

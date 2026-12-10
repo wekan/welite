@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Custom field activity
+
+- Checkbox activity stores Boolean values. Repeating the same checkbox
+  choice adds no duplicate activity, and removing a valued field records
+  an unset. The shared macOS WebKit regression passed.
+
 ## Localized History coverage
 
 - The remaining 140 localized History cases passed on both apps in macOS
@@ -22,8 +28,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Embedded HTML5 dependencies
 
-- WeLite embeds Unpoly JavaScript and CSS and interact.js. The macOS linked
-  SQLite test verified that a copied binary serves all three files byte for
+- WeLite embeds Unpoly JavaScript and CSS and interact.js. The macOS linked and CLI
+  SQLite tests verified that a copied binary serves all three files byte for
   byte with no external public directory.
 
 ## Webhook destination validation on macOS
