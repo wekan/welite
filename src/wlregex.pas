@@ -32,8 +32,42 @@ var
 
   function ReplaceLiteralPattern:Boolean;
   type TClassRange=record First,Last:Integer; end;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of string;
+    TAlternative=record
+      Text:string;
+      StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd:Boolean;
+    end;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
+
+    procedure SaveAlternative;
+    begin
+      SetLength(Alternatives,Length(Alternatives)+1);
+      Alternatives[High(Alternatives)].Text:=Literal;
+      Alternatives[High(Alternatives)].StartAnchor:=StartAnchor;
+      Alternatives[High(Alternatives)].EndAnchor:=EndAnchor;
+      Alternatives[High(Alternatives)].AbsoluteStart:=AbsoluteStart;
+      Alternatives[High(Alternatives)].AbsoluteEnd:=AbsoluteEnd;
+      Literal:='';
+      StartAnchor:=False; EndAnchor:=False;
+      AbsoluteStart:=False; AbsoluteEnd:=False;
+    end;
+
+    function FindAlternative(const Branch:TAlternative):SizeInt;
+    var Finish:SizeInt;
+    begin
+      Result:=PosEx(Branch.Text,Subject,SearchAt);
+      while Result>0 do
+      begin
+        Finish:=Result+Length(Branch.Text);
+        if (not Branch.StartAnchor or (Result=1) or
+            (LineMode and not Branch.AbsoluteStart and (Subject[Result-1]=#10))) and
+           (not Branch.EndAnchor or (Finish>Length(Subject)) or
+            (LineMode and not Branch.AbsoluteEnd and (Subject[Finish]=#10))) then Exit;
+        if Branch.AbsoluteStart or (Branch.StartAnchor and not LineMode) then Break;
+        Result:=PosEx(Branch.Text,Subject,Result+1);
+      end;
+      Result:=0;
+    end;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -317,11 +351,12 @@ var
           Inc(PatternAt);
           Continue;
         end;
-        if (Ch='z') and (PatternAt=Length(Pattern)) then
+        if (Ch='z') and ((PatternAt=Length(Pattern)) or (Pattern[PatternAt+1]='|')) then
         begin
           EndAnchor:=True;
           AbsoluteEnd:=True;
-          Break;
+          Inc(PatternAt);
+          Continue;
         end;
         if Ch='Q' then
         begin
@@ -370,28 +405,27 @@ var
       end
       else if Ch='|' then
       begin
-        if StartAnchor or (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
-        SetLength(Alternatives,Length(Alternatives)+1);
-        Alternatives[High(Alternatives)]:=Literal;
-        Literal:='';
+        if (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
+        SaveAlternative;
         Inc(PatternAt);
         Continue;
       end
-      else if (Ch='$') and (PatternAt=Length(Pattern)) then
-      begin EndAnchor:=True; Break; end
+      else if (Ch='^') and (Literal='') and (Length(Alternatives)>0) and not StartAnchor then
+      begin StartAnchor:=True; Inc(PatternAt); Continue; end
+      else if (Ch='$') and ((PatternAt=Length(Pattern)) or (Pattern[PatternAt+1]='|')) then
+      begin EndAnchor:=True; Inc(PatternAt); Continue; end
       else if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
       Literal:=Literal+Ch;
       Inc(PatternAt);
     end;
     if Length(Alternatives)>0 then
     begin
-      if StartAnchor or EndAnchor or (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
-      SetLength(Alternatives,Length(Alternatives)+1);
-      Alternatives[High(Alternatives)]:=Literal;
+      if (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
+      SaveAlternative;
     end;
     Subject:=Value;
     Needle:=Literal;
-    if (Literal<>'') and ((Options and Caseless)<>0) then
+    if ((Literal<>'') or (Length(Alternatives)>0)) and ((Options and Caseless)<>0) then
     begin
       // Delegate Unicode folding to PCRE2. ASCII folding preserves byte offsets.
       for Ch in Value do if Ord(Ch)>127 then Exit;
@@ -400,8 +434,8 @@ var
       Needle:=LowerCase(Literal);
       for AlternativeIndex:=0 to High(Alternatives) do
       begin
-        for Ch in Alternatives[AlternativeIndex] do if Ord(Ch)>127 then Exit;
-        Alternatives[AlternativeIndex]:=LowerCase(Alternatives[AlternativeIndex]);
+        for Ch in Alternatives[AlternativeIndex].Text do if Ord(Ch)>127 then Exit;
+        Alternatives[AlternativeIndex].Text:=LowerCase(Alternatives[AlternativeIndex].Text);
       end;
     end;
     Cursor:=1; SearchAt:=1;
@@ -463,11 +497,11 @@ var
         Found:=0;
         for AlternativeIndex:=0 to High(Alternatives) do
         begin
-          Candidate:=PosEx(Alternatives[AlternativeIndex],Subject,SearchAt);
+          Candidate:=FindAlternative(Alternatives[AlternativeIndex]);
           if (Candidate<>0) and ((Found=0) or (Candidate<Found)) then
           begin
             Found:=Candidate;
-            MatchSize:=Length(Alternatives[AlternativeIndex]);
+            MatchSize:=Length(Alternatives[AlternativeIndex].Text);
             if Found=SearchAt then Break;
           end;
         end;

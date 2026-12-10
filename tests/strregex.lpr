@@ -120,7 +120,10 @@ begin
   ExpectReplacement('猫犬猫','犬|猫','','X','X犬猫');
   ExpectReplacement('a|b c','a\|b|c','g','X','X X');
   ExpectReplacement('a|b c','\Qa|b\E|c','g','X','X X');
-  if ParamStr(1)='portable' then ExpectFallback('ca','^a|b$','','X');
+  ExpectReplacement('cat cater dog','^cat|dog$','g','X','X cater X');
+  ExpectReplacement('a cat'+#10+'cat dog'+#10+'dog a','^cat|dog$','gm','X','a cat'+#10+'X X'+#10+'dog a');
+  ExpectReplacement('cat'+#10+'cat'+#10+'dog'+#10+'dog','\Acat|dog\z','gm','X','X'+#10+'cat'+#10+'dog'+#10+'X');
+  ExpectReplacement('cat dog','cat$|dog','gi','X','cat X');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));
