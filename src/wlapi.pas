@@ -5233,9 +5233,8 @@ var T: TWLTenant; BoardId, UserId, Id, Name, Candidate, Path, LaneId, ListId, Ca
 
 begin
   Trello := AnsiEndsStr('/trellozip', aRequest.PathInfo);
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, not Trello) then Exit;
-  Anonymize:=False;
-  if not Trello and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   try
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
@@ -5247,18 +5246,15 @@ begin
     CardId:=DownloadScopeId(aRequest,'cardId');
     ChecklistId:=DownloadScopeId(aRequest,'checklistId');
     Fields:=aRequest.QueryFields.Values['fields'];
+    if Anonymize and (Fields<>'') then RemoveImportedPeople(Payload);
     if Trello then
     begin
       if ExcludeArchive then ExcludeBoardArchive(Payload);
       ScopeBoardExport(Payload,LaneId,ListId,CardId,ChecklistId);
       FilterBoardExportFields(Payload,Fields);
     end
-    else
-    begin
-      if Anonymize and (Fields<>'') then RemoveImportedPeople(Payload);
-      PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
-      if Anonymize then AnonymizeBoardUsers(Payload);
-    end;
+    else PrepareNativeBoardExport(T.Db,Payload,BoardId,LaneId,ListId,CardId,ChecklistId,Fields,ExcludeArchive);
+    if Anonymize then AnonymizeBoardUsers(Payload);
     PruneBoardExportUsers(Payload);
   except
     Payload.Free;

@@ -3267,7 +3267,8 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/export/nullboard?fields=">Nullboard (.nbx)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/kanri?fields=">Kanri (.json)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/kanboard?fields=">Kanboard (.json)</a></li>'+
-      '<li><a class="js-export-fields" download href="'+Base+'/export/trello?fields=">Trello (.json)</a></li></ul></div></template>');
+      '<li><a class="js-export-fields" download href="'+Base+'/export/trello?fields=">Trello (.json)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/trellozip?fields=">Trello (.zip)</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +

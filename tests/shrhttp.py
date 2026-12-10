@@ -1075,6 +1075,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         archived=json.loads(archive.read('wekan.json'))
                     assert archived['cards'][0]['title']=='Scoped @user1',archived
                     assert archived['cards'][0]['scrum']['acceptanceCriteria']=='Review @user1',archived
+                    status,_,body=request('GET',export_path+'/trellozip?attachments=false',token=token)
+                    assert status==200,status
+                    with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                        trello=archive.read('board.json')
+                    assert b'Scoped @user1' in trello and not re.search(rb'Scoped @user(?![0-9])',trello),trello
                     for delimiter,media_type in [(',', 'text/csv'), ('\t', 'text/tsv')]:
                         status,headers,body=request('GET',export_path+'/csv?'+urlencode(dict(delimiter=delimiter)),token=token)
                         assert status==200 and headers['Content-Type'].startswith(media_type),(status,headers)

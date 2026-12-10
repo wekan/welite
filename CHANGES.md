@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Trello ZIP applies the board anonymizer and is offered in the export menu.
+  The linked SQLite HTTP suite verifies an aliased card mention inside
+  the archive’s `board.json`.
+
 - Trello JSON applies user anonymization and is offered in the board export
   menu. The linked SQLite HTTP suite verifies an aliased card mention.
 
