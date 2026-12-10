@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Scrum recovery receipt plan hashes and checksums match JavaScript BSON
+  encoding in the shared macOS WebKit case. Both backends accepted the
+  independently recomputed checksum on retry.
+
 - Recovery of a finalized Scrum undo stores and validates its completion
   receipt in the same transaction that clears the pending operation. The
   shared macOS WebKit regression passed on Weddy and WeLite.
