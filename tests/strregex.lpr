@@ -374,5 +374,10 @@ begin
   ExpectReplacement('a'+#11+' b','[[:space:]]+','g','X','aXb');
   ExpectReplacement('0-fZ','[[:xdigit:]-]+','','X','XZ');
   ExpectFallback('a','[[:bogus:]]','','X');
+  ExpectReplacement('a'+#13+#10+'b'+#10+'c','\R','g','X','aXbXc');
+  ExpectReplacement('a'+#13+#10+'b','^\R\nb$','','X','a'+#13+#10+'b');
+  ExpectReplacement(#13+#10+'b','^\R\nb$','','X',#13+#10+'b');
+  ExpectReplacement(#13+#10+' b','^(\R{2})(b)$','','<$2:$1>','<b:'+#13+#10+' >');
+  ExpectReplacement('a'+#13+#10+'b','^(\R){0}a','','X','X'+#13+#10+'b');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

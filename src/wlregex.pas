@@ -1083,7 +1083,7 @@ var
               ByteValue:=Pattern[At];
               Inc(At);
               case ByteValue of
-                'd','D','s','S','w','W','b','B','A','Z','z','N','h','H','v','V': Atom.Kind:=ByteValue;
+                'd','D','s','S','w','W','b','B','A','Z','z','N','h','H','v','V','R': Atom.Kind:=ByteValue;
                 'x','o','0': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
                 'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;
@@ -1318,7 +1318,8 @@ var
           GroupWidth:=Length(Atoms)-GroupStart;
           FixedWidth:=GroupWidth>0;
           for MemberIndex:=GroupStart to High(Atoms) do
-            if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion then
+            if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion or
+               (Atoms[MemberIndex].Kind='R') then
               FixedWidth:=False;
           if GroupWidth>0 then Atom:=Atoms[GroupStart];
           if not FixedWidth then
@@ -1521,6 +1522,32 @@ var
             if Length(Choices)>0 then Choices[AtomIndex][Index]:=1;
           end
           else Ends[Index]:=Finish;
+        end;
+        Swap:=FollowingEnds;
+        FollowingEnds:=Ends;
+        Ends:=Swap;
+        Swap:=nil;
+        Continue;
+      end;
+      if Atom.Kind='R' then
+      begin
+        if Atom.Minimum<>Atom.Maximum then Exit;
+        // A CRLF pair is indivisible, even if the remaining pattern fails.
+        for Index:=1 to LastPosition do
+        begin
+          Finish:=Index;
+          for MemberIndex:=1 to Atom.Minimum do
+          begin
+            if (Finish>=LastPosition) or not MatchesWhitespace('v',Scalars[Finish]) then
+            begin
+              Finish:=0;
+              Break;
+            end;
+            if (Scalars[Finish]=13) and (Scalars[Finish+1]=10) then Inc(Finish);
+            Inc(Finish);
+          end;
+          Ends[Index]:=FollowingEnds[Finish];
+          if Length(Choices)>0 then Choices[AtomIndex][Index]:=Finish;
         end;
         Swap:=FollowingEnds;
         FollowingEnds:=Ends;

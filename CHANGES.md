@@ -210,6 +210,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   forms, also work without PCRE2.
   The portable `\N` escape matches one Unicode character other than a line feed,
   even in dot-all mode.
+  The portable `\R` escape matches Unicode newline sequences, including
+  indivisible CRLF pairs, in single atoms and exact counts.
   Portable sequences support horizontal and vertical Unicode whitespace
   atoms and their negations, including inside bracket classes.
   Portable bracket expressions also support ASCII POSIX classes and their
