@@ -11,9 +11,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   comment History cases pass in macOS WebKit, including the checklist
   completion case that previously disconnected the server.
 
-- Ten cases passed in macOS WebKit on a fresh build. They cover attachment
-  restore, card label and member names, label and assignment restoration,
-  and checklist visibility restoration.
+- All 19 shared card History cases passed in one macOS WebKit run on
+  a fresh build. They cover attachment bytes, card labels and assignments,
+  checklist visibility, completion and titles, and comment restoration,
+  undo, and redo.
 
 ## Shared Scrum browser verification
 
