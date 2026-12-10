@@ -17118,6 +17118,10 @@ begin
       '<main><h1>'+E(Title)+'</h1><form class="js-external-board-import" data-source="'+Source+'"'+IfThen(Source='trello',' data-trello-mapping="raw"','')+
       ' method="post" action="/api/boards/import?source='+Source+'">' +
       '<label for="import-textarea">' + E(Instruction) + '</label><textarea id="import-textarea"></textarea>' +
+      IfThen(Source='clickup','<div class="import-members-mode">'+
+        '<input type="hidden" class="js-import-members-mode-value" value="">'+
+        '<a href="#" class="js-import-members-mode" data-mode="me"><span class="materialCheckBox"></span> '+
+        E(Words.Text('import-members-mode-me','Make them all me'))+'</a></div>','')+
       IfThen((Source='gitlab') or (Source='jira'),'<label><input type="checkbox" class="js-import-part-toggle" data-field="scrum" checked> '+
         E(Words.Text('scrum-settings','Scrum settings'))+'</label>','')+
       IfThen((Source='monday') or (Source='wrike') or (Source='teamwork') or (Source='businessmap') or (Source='planner'),'<label>'+E(FormatName)+' XLSX<input type="file" class="js-import-file" accept=".xlsx"></label>','')+
@@ -17145,7 +17149,7 @@ begin
         E(Words.Text('import-one-board-per-project','One board per project'))+
         '</button><input type="hidden" class="js-import-split-value">','')+
       '<p class="warning" role="alert" hidden>'+E(Words.Text('import-scoped-failed','Import failed'))+'</p>' +
-      IfThen(Source='excel','<input type="submit" class="primary js-import-without-mapping" value="'+
+      IfThen((Source='excel') or (Source='clickup'),'<input type="submit" class="primary js-import-without-mapping" value="'+
         HtmlAttr(Words.Text('import','Import'))+'">','<button class="primary js-import-without-mapping" type="submit">'+
         E(Words.Text('import','Import'))+'</button>')+'</form>'+IfThen((Source='csv') or (Source='excel'),CsvMappingForm,'')+'<section class="js-import-report" hidden><h2>'+
       E(Words.Text('import-report-heading','Import report'))+'</h2><p>'+

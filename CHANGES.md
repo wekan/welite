@@ -98,6 +98,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- ClickUp CSV import can assign imported people to the importing user. The
+  shared English macOS WebKit case passed without creating placeholders.
+
 - The board menu downloads complete JSON in both attachment modes. The
   shared regression passed on fresh Weddy and WeLite builds in macOS WebKit.
 

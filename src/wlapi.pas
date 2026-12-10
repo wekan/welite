@@ -8293,7 +8293,7 @@ begin
 end;
 
 function TaskExportCsvImport(const Source:TJSONData; const FormatName:string):TJSONObject;
-var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions:TJSONArray;
+var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees:TJSONArray;
   I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status:string; Ms:Int64; MeisterTask:Boolean;
   function Cell(const Header:string):string;
   var C:Integer;
@@ -8336,7 +8336,7 @@ begin
     try
       Csv.CSVText:=Raw;
       I:=0;
-      if (Csv.RowCount=0) or not SameText(Cell(TitleColumn),TitleColumn) or (not MeisterTask and not SameText(Cell(IdColumn),IdColumn)) then
+      if (Csv.RowCount=0) or not SameText(Cell(TitleColumn),TitleColumn) or (not MeisterTask and (FormatName<>'clickup') and not SameText(Cell(IdColumn),IdColumn)) then
         raise EConvertError.Create('Missing task CSV columns');
       Board:=TJSONObject.Create; Result.Add('board',Board);
       Result.Add('importedAuthors',TJSONObject.Create);
@@ -8351,7 +8351,7 @@ begin
         Title:=Cell(TitleColumn);
         if Title='' then Continue;
         Id:=Cell(IdColumn);
-        if MeisterTask and (Id='') then Id:='task-'+IntToStr(I);
+        if (MeisterTask or (FormatName='clickup')) and (Id='') then Id:='task-'+IntToStr(I);
         if Id='' then raise EConvertError.Create('Missing task ID');
         if BoardTitle='' then BoardTitle:=Cell(ProjectColumn);
         Stage:=Cell(StatusColumn); if Stage='' then Stage:='Tasks';
@@ -8361,6 +8361,18 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Title,'description',Cell(DescriptionColumn),'swimlaneId',Lane,
           'listId',Stage,'sort',I,'dueComplete',SameText(Stage,'complete') or SameText(Stage,'closed') or SameText(Stage,'done')]);
         Cards.Add(Card);
+        if FormatName='clickup' then
+        begin
+          Raw:=Cell('Assignees');
+          if (Length(Raw)>=2) and (Raw[1]='[') and (Raw[Length(Raw)]=']') then Raw:=Copy(Raw,2,Length(Raw)-2);
+          Assignees:=TJSONArray.Create;
+          Card.Add('assignees',Assignees);
+          for TagText in Raw.Split([',']) do
+          begin
+            Name:=Trim(TagText);
+            if Name<>'' then Assignees.Add(ImportAuthorIdentity(Result.Objects['importedAuthors'],Name));
+          end;
+        end;
         if MeisterTask then
         begin
           Status:=Cell('status');
@@ -12420,6 +12432,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Authors:=Body.Objects['importedAuthors'];
     for K:=0 to Authors.Count-1 do
     begin
+      if Body.Get('importPeopleAsActor',False) then
+      begin
+        MemberMap.Add(Authors.Items[K].AsString,Actor);
+        Continue;
+      end;
       Id:=NewId;
       MemberMap.Add(Authors.Items[K].AsString,Id);
       Sql:=Sql+'INSERT INTO users(id,username,createdAt,modifiedAt,profile_json,loginDisabled,isAdmin) VALUES('+
@@ -14362,6 +14379,17 @@ begin
         Exit;
       end;
     end;
+  end;
+  if (Args.Items[2].AsString='clickup') and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+    (TJSONObject(Args.Items[3]).Get('membersMode','')='me') then
+  begin
+    try Doc:=TaskExportCsvImport(Args.Items[0],'clickup');
+    except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
+    try
+      Doc.Add('importPeopleAsActor',True);
+      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','clickup',nil,nil,False,Doc);
+    finally Doc.Free; end;
+    Exit;
   end;
   if ((Args.Items[2].AsString='gitlab') or (Args.Items[2].AsString='jira')) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     not TJSONObject(Args.Items[3]).Get('scrum',True) then
