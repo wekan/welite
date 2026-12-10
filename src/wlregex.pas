@@ -1148,7 +1148,7 @@ var
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
     Text:string;
-    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties:Boolean;
+    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF:Boolean;
 
     function CopyCaptureHistory(const Original,Latest:TCapture; Width:SizeInt):TCapture;
     var Previous,PreviousLatest,CopyIndex:SizeInt;
@@ -1512,12 +1512,27 @@ var
   begin
     Result:=False;
     UnicodeProperties:=False;
+    AnyCRLF:=False;
     At:=1;
-    while (Copy(Pattern,At,6)='(*UTF)') or (Copy(Pattern,At,6)='(*UCP)') do
-    begin
-      if Pattern[At+3]='C' then UnicodeProperties:=True;
-      Inc(At,6);
-    end;
+    repeat
+      if Copy(Pattern,At,6)='(*UTF)' then Inc(At,6)
+      else if Copy(Pattern,At,6)='(*UCP)' then
+      begin
+        UnicodeProperties:=True;
+        Inc(At,6);
+      end
+      else if Copy(Pattern,At,14)='(*BSR_ANYCRLF)' then
+      begin
+        AnyCRLF:=True;
+        Inc(At,14);
+      end
+      else if Copy(Pattern,At,14)='(*BSR_UNICODE)' then
+      begin
+        AnyCRLF:=False;
+        Inc(At,14);
+      end
+      else Break;
+    until False;
     SpecialCount:=Ord(At>1);
     AbsoluteStart:=Copy(Pattern,At,2)=#92+'A';
     StartAnchor:=AbsoluteStart or (Copy(Pattern,At,1)='^');
@@ -1801,7 +1816,9 @@ var
         for Index:=LastPosition downto 1 do
         begin
           Repeats[Index]:=0;
-          if (Index<LastPosition) and MatchesSpecialProperty('v',Scalars[Index]) then
+          if (Index<LastPosition) and
+             ((Scalars[Index]=10) or (Scalars[Index]=13) or
+              (not AnyCRLF and MatchesSpecialProperty('v',Scalars[Index]))) then
           begin
             Repeats[Index]:=Index+1;
             if (Scalars[Index]=13) and (Scalars[Index+1]=10) then Inc(Repeats[Index]);
