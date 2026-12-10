@@ -16,7 +16,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Open Set width from the list menu and toggle automatic list width. WebKit
   verifies on and off, resize handles, and refusal for read-only members.
   In personal mode, the preference survives reload without changing the
-  board setting or another member's view.
+  board setting or another member's view. The same fixture verifies that
+  a manually entered width survives reload and applies only to its list.
 
 - Route Time report card titles through the Markdown viewer. The upstream
   WebKit spec verifies headings, emoji, plain-text display, and link settings.
