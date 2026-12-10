@@ -7932,7 +7932,8 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
           not (BeforeMeta is TJSONObject) or not (AfterMeta is TJSONObject) or
           (CardRevision<0) or (CardRevision>=High(LongInt)) then Exit;
         if (TJSONObject(BeforeMeta).Get('sprintId','')<>Id) or
-          (TJSONObject(AfterMeta).Get('sprintId','')<>Rollover) then Exit;
+          ((TJSONObject(AfterMeta).Get('sprintId','')<>'') and
+           (TJSONObject(AfterMeta).Get('sprintId','')<>Rollover)) then Exit;
         SeenCards.Add(CardId);
         CardScope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL';
         RevisionSql:='COALESCE(json_extract(extra_json,''$.scrumRevision''),0)';
