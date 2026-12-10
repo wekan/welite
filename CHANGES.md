@@ -71,6 +71,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Both test manifests contain the same 75 String Template selections.
+  The remaining upstream client-store assertion is tracked in the TODO.
 - Readable source String Template field renames refresh linked minicards
   and open card details across boards in Chromium and macOS WebKit on both backends.
 - Readable source String Template format and value edits refresh linked minicards and
