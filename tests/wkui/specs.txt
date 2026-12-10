@@ -461,6 +461,7 @@ scrum-history.e2e.js: keyed Scrum undo and redo return their original result wit
 scrum-history.e2e.js: keyed empty and unsupported History requests never reselect later Scrum work
 scrum-history.e2e.js: Ctrl+Z sends a persisted request ID, retries it after a lost reply, and falls back for ordinary edits
 scrum-chart-scope.e2e.js
+scrum-read-access.e2e.js
 weddy-specs/scrum-configure.e2e.js
 weddy-specs/scrum-daily-replay.e2e.js
 scrum.e2e.js: Scrum menus plan work, retain closed snapshots and export Excel/PDF

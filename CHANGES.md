@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Enable the shared Scrum read-only browser check. A read-only member can
+  load Scrum data repeatedly and view the sprint picker without editing
+  controls or losing their session.
+
 - Move standalone lists and their cards through the HTML5 method. Across
   boards, a moved list keeps its Scrum category with a fresh revision,
   while a same-named destination list keeps its own category and revision.
