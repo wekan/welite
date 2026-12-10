@@ -129,6 +129,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Plain patterns can anchor matches at the start or end of the value.
   With the multiline flag, plain patterns can also anchor at LF line
   boundaries without PCRE2.
+  Absolute anchors `\A` and `\z` still match only at the value’s start
+  and end when the multiline flag is enabled.
   Anchor-only patterns can insert text at the beginning or end of the
   value or matching lines without consuming any of the original text.
   Empty patterns support global insertion at UTF-8 character boundaries
