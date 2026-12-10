@@ -5226,6 +5226,36 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
     if Result=0 then Result:=MethodError(503,'history-request-unavailable','Could not save History request',Answer);
   end;
 
+  function PendingCardRevisionConflict(Pending:TJSONObject):Boolean;
+  var Content,Entry:TJSONObject; Records,Revisions:TJSONArray; Value:TJSONData;
+    Rows:TWLRows; I:Integer; Expected,Current:Int64;
+  begin
+    Result:=False;
+    Value:=Pending.Find('content');
+    if not (Value is TJSONObject) then Exit;
+    Content:=TJSONObject(Value);
+    Value:=Content.Find('records');
+    if not (Value is TJSONArray) then Exit;
+    Records:=TJSONArray(Value);
+    Value:=Pending.Find('revisions');
+    if not (Value is TJSONArray) then Exit;
+    Revisions:=TJSONArray(Value);
+    if Records.Count<>Revisions.Count then Exit;
+    for I:=0 to Records.Count-1 do
+    begin
+      if not (Records.Items[I] is TJSONObject) then Continue;
+      Entry:=Records.Objects[I];
+      if (Str(Entry,'type')<>'card') or (Str(Entry,'id')='') or
+         not (Revisions.Items[I] is TJSONNumber) or
+         not TryStrToInt64(Revisions.Items[I].AsJSON,Expected) or
+         (Expected<0) or (Expected=High(Int64)) then Continue;
+      Rows:=T.Db.Query('SELECT COALESCE(json_extract(extra_json,''$.scrumRevision''),0) FROM cards WHERE id='+
+        Q(Str(Entry,'id'))+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL;');
+      if (Length(Rows)<>1) or not TryStrToInt64(Rows[0][0],Current) then Continue;
+      if (Current<Expected) or (Current>Expected+1) then Exit(True);
+    end;
+  end;
+
   function PendingHistoryError:Integer;
   var Pending,Source:TJSONObject;
   begin
@@ -5235,11 +5265,15 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
     try
       Source:=FindDoc(T.Db,'changeHistory',Str(Pending,'rowId'));
       try
-        if (Direction='redo') and (Str(Pending,'direction')=Direction) and
-           (Str(Pending,'userId')=UserId) and (Source<>nil) and
-           (Str(Source,'boardId')=BoardId) and (Str(Source,'userId')=UserId) and
-           Source.Get('superseded',False) then
-          Exit(MethodError(409,'scrum-conflict','A newer change superseded this Scrum redo',Answer));
+        if (Str(Pending,'direction')=Direction) and (Str(Pending,'userId')=UserId) and
+           (Source<>nil) and (Str(Source,'boardId')=BoardId) and (Str(Source,'userId')=UserId) and
+           (Str(Source,'entityType')='scrum') and (Str(Source,'group')='scrum') then
+        begin
+          if (Direction='redo') and Source.Get('superseded',False) then
+            Exit(MethodError(409,'scrum-conflict','A newer change superseded this Scrum redo',Answer));
+          if PendingCardRevisionConflict(Pending) then
+            Exit(MethodError(409,'scrum-conflict','A Scrum card revision changed after the checkpoint',Answer));
+        end;
         Result:=MethodError(409,'scrum-history-pending','A Scrum History operation is pending',Answer);
       finally Source.Free; end;
     finally Pending.Free; end;

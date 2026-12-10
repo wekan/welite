@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Refuse a pending Scrum History replay when a card revision has moved
+  beyond the checkpoint, even if its Scrum values match. The shared browser
+  test verifies that repeated attempts preserve the card and the checkpoint.
+
 - Keep undo and redo from selecting another History row while a shared
   Scrum operation is pending. A newer edit that supersedes a pending redo
   produces a Scrum conflict and preserves the pending operation and the
