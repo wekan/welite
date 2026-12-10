@@ -1796,7 +1796,9 @@ var
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
                (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') then
             begin
-              if Atom.Lazy and (RepeatMin=0) then
+              // Keep a skippable capture distinct from an empty match so
+              // enclosing repeats can retain its last participating value.
+              if (RepeatMin=0) and (Atom.Lazy or (CaptureIndex>=0)) then
                 RepeatMax:=1
               else
               begin

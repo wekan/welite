@@ -308,6 +308,8 @@ begin
   ExpectReplacement('aaaa','((?:a+)??a){2}','','<$1:$&>','<a:aa>aa');
   ExpectReplacement('aaaa','((?:a+)?a){2}','','<$1:$&>','<a:aaaa>');
   ExpectReplacement('aaa1234 5678 a12b34','((([a-z]+))?\d{2}){2}','g','<$1:$2:$3>','<34:aaa:aaa> <78::> <b34:b:b>');
+  ExpectReplacement('a1234','((a+)*\d{2}){2}','','<$1:$2>','<34:a>');
+  ExpectReplacement('a1234','((a+){0,1000}\d{2}){2}','','<$1:$2>','<34:a>');
   ExpectReplacement('a1234','((a)*\d{2}){2}','','<$1:$2>','<34:a>');
   ExpectReplacement('a1234! !','(((a+)?\d{2}){2})?!','g','<$1:$2:$3>','<a1234:34:a> <::>');
   ExpectReplacement('a1234 5678 a12b34','(((a+)?\d){2}){2}','gi','<$1:$2:$3>','<34:4:a> <78:8:> a12b34');

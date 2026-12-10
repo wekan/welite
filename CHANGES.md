@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Template repetition
 
+- Preserve the last participating capture when a later enclosing
+  iteration skips a compact greedy group such as `(a+)*` or
+  `(a+){0,1000}`.
+
 - Match lazy outer repeats such as `(a+)+?` and `(a+){1,1000}?`
   compactly. The first required greedy iteration can supply the capture
   even when a suffix forces backtracking. Lazy ranges starting at zero, such
