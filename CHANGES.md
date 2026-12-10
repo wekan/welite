@@ -15,6 +15,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Kanboard JSON applies user anonymization and is offered in the board
   export menu. The linked SQLite HTTP suite verifies an aliased card mention.
+  The macOS WebKit test downloads Kanboard JSON from the anonymized menu.
 
 - Nullboard and Kanri downloads apply user anonymization and appear in
   the board export menu. The linked SQLite HTTP suite verifies aliased
