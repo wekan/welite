@@ -6723,6 +6723,30 @@ begin
   Result:=Result+'</div></div>';
 end;
 
+function StoppedScrumCheckpoint(Db:TWLDb; const BoardId:string):TWLRows;
+var TableName,ColumnName:string;
+begin
+  Result:=nil;
+  TableName:=ScrumRecordTable(Db,'scrumHistoryPending','_wl_scrum_history_pending',ColumnName);
+  if TableName='' then Exit;
+  Result:=Db.Query('SELECT json_extract('+ColumnName+',''$.operationId''), json_extract('+ColumnName+',''$.direction''), json_extract('+ColumnName+',''$.userId'') FROM '+TableName+' WHERE json_extract('+ColumnName+',''$._id'')='+
+    QuotedStr(BoardId)+' AND json_extract('+ColumnName+',''$.lastFailure.error'') IN (''scrum-conflict'',''not-authorized'',''invalid-scrum-reference'',''invalid-scrum-history'',''invalid-scrum'') LIMIT 1');
+end;
+
+function ScrumCheckpointNotice(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId:string):string;
+begin
+  Result:='';
+  if (UserId='') or not BoardCanWrite(Db,UserId,BoardId) then Exit;
+  if Length(StoppedScrumCheckpoint(Db,BoardId))=0 then Exit;
+  Result:='<div class="history-recovery-notice history-checkpoint-notice js-history-checkpoint-notice"'+
+    ' role="status" aria-live="polite"><p>'+
+    E(Words.Text('scrum-history-checkpoint-stuck','A Scrum History operation is blocked.'))+'</p>';
+  if not BoardCanAdmin(Db,UserId,BoardId) then
+    Result:=Result+'<p class="quiet">'+
+      E(Words.Text('scrum-history-checkpoint-ask-admin','A board administrator can roll it back or keep the board as it is.'))+'</p>';
+  Result:=Result+'</div>';
+end;
+
 function BoardContent(Db: TWLDb; const S: TWLSession; Words: TWLTranslator; const BoardId, CardId: string;
   out BoardTitle: string; out Found: Boolean; Query: TStrings = nil): string;
 type TListFieldSummary = record
@@ -7538,6 +7562,7 @@ begin
     '<a class="board-header-btn js-toggle-board-view" href="#" title="' + HtmlAttr(Words.Text('swimlanes', 'Swimlanes')) +
       '"><i class="fa fa-th-large"></i><span class="board-header-btn-label">' + E(Words.Text('swimlanes', 'Swimlanes')) + '</span></a>' +
     '</div>' +
+    ScrumCheckpointNotice(Db, Words, BoardId, S.UserId) +
     '<template class="js-pop-over-template" data-pop="board-view" data-title="' + HtmlAttr(Words.Text('board-view', 'Board View')) +
       '"><div class="header"><span class="header-title">' + E(Words.Text('board-view', 'Board View')) + '</span><a class="close-btn js-close-pop-over" ' +
       'href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list"><li>' +
@@ -12008,7 +12033,8 @@ begin
 end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
-var OutDoc: TJSONObject;
+var OutDoc,CheckpointReply: TJSONObject;
+    CheckpointRows:TWLRows; CheckpointBoard:string;
     RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args, CopyScrum: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
   WipListId, WipBoardId, WipLiteral: string;
@@ -12664,6 +12690,33 @@ begin
       end;
     finally Args.Free; end;
     Exit;
+  end;
+  if (Name='scrum.inspectHistoryCheckpoint') or (Name='scrum.resolveHistoryCheckpoint') then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count=0) or not (Args.Items[0] is TJSONString) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+      CheckpointBoard:=Args.Items[0].AsString;
+      if not BoardCanWrite(T.Db,S.UserId,CheckpointBoard) or
+        ((Name='scrum.resolveHistoryCheckpoint') and not BoardCanAdmin(T.Db,S.UserId,CheckpointBoard)) then
+      begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
+      if (Name='scrum.inspectHistoryCheckpoint') and not BoardCanAdmin(T.Db,S.UserId,CheckpointBoard) then
+      begin
+        CheckpointRows:=StoppedScrumCheckpoint(T.Db,CheckpointBoard);
+        if Length(CheckpointRows)=0 then SendJsonAnswer(Response,200,'{"result":null}')
+        else
+        begin
+          CheckpointReply:=TJSONObject.Create(['present',True,'stuck',True,
+            'key',CheckpointRows[0][0],'direction',CheckpointRows[0][1],
+            'own',CheckpointRows[0][2]=S.UserId,'canResolve',False]);
+          try SendJsonAnswer(Response,200,'{"result":'+CheckpointReply.AsJSON+'}');
+          finally CheckpointReply.Free; end;
+        end;
+        Exit;
+      end;
+    finally Args.Free; end;
   end;
   if (Name='scrum.configure') or (Name='scrum.updateCard') or (Name='scrum.updateList') or (Name='scrum.updateSwimlane') or (Name='scrum.saveSprint') or
     (Name='scrum.saveRelease') or (Name='scrum.saveEvent') or (Name='scrum.startSprint') or
