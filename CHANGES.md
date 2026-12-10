@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Trello JSON applies user anonymization and is offered in the board export
+  menu. The linked SQLite HTTP suite verifies an aliased card mention.
+
 - Kanboard JSON applies user anonymization and is offered in the board
   export menu. The linked SQLite HTTP suite verifies an aliased card mention.
   The macOS WebKit test downloads Kanboard JSON from the anonymized menu.
