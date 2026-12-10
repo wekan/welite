@@ -35,7 +35,8 @@ begin
   finally Aliases.Free;Board.Free;end;
   Board:=TJSONObject(GetJSON('{"users":[{"_id":"z","username":"bob"},{"_id":"a","username":"alice","profile":{"avatarUrl":"private"}}],'+
     '"comments":[{"text":"Ask @alice and @bob"}],'+
-    '"customFields":[{"_id":"person","name":"Jira assignee"}],'+
+    '"customFields":[{"_id":"person","name":"Jira assignee","settings":{"dropdownItems":['+
+    '{"openProjectHref":"/api/v3/users/1"},{"openProjectHref":"/api/v3/versions/2"}]}}],'+
     '"subtaskItems":[{"title":"Ask @alice","syncLastSource":{"jiraAssignee":"private"},'+
     '"customFields":[{"_id":"person","value":"private"},{"_id":"label","value":"keep"}]}]}'));
   try
@@ -47,6 +48,8 @@ begin
     if Board.Arrays['subtaskItems'].Objects[0].Find('syncLastSource')<>nil then Halt(20);
     if Board.Arrays['subtaskItems'].Objects[0].Arrays['customFields'].Count<>1 then Halt(21);
     if Board.Arrays['subtaskItems'].Objects[0].Arrays['customFields'].Objects[0].Get('_id','')<>'label' then Halt(22);
+    if TJSONArray(Board.Arrays['customFields'].Objects[0].FindPath('settings.dropdownItems')).Objects[0].Find('openProjectHref')<>nil then Halt(23);
+    if TJSONArray(Board.Arrays['customFields'].Objects[0].FindPath('settings.dropdownItems')).Objects[1].Get('openProjectHref','')<>'/api/v3/versions/2' then Halt(24);
   finally Board.Free;end;
   WriteLn('PASS: Board and Scrum exports rewrite prose and retain planning references');
 end.

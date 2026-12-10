@@ -114,7 +114,7 @@ begin
   if Value is TJSONObject then AnonymizeScrumProse(TJSONObject(Value),Aliases);
 end;
 procedure RemoveImportedPeople(Board:TJSONObject);
-var Fields,Cards,Values,Options:TJSONData; Field,Card:TJSONObject; Ids:TStringList; I,J:Integer; Collection:string;
+var Fields,Cards,Values,Options:TJSONData; Field,Card:TJSONObject; Ids:TStringList; I,J:Integer; Collection,Href:string;
 begin
   Fields:=Board.Find('customFields');
   Ids:=TStringList.Create;
@@ -132,7 +132,13 @@ begin
         Options:=Field.FindPath('settings.dropdownItems');
         if Options is TJSONArray then
           for J:=0 to Options.Count-1 do
-            if Options.Items[J] is TJSONObject then TJSONArray(Options).Objects[J].Delete('openProjectHref');
+            if Options.Items[J] is TJSONObject then
+            begin
+              Href:=TJSONArray(Options).Objects[J].Get('openProjectHref','');
+              if (Pos('/api/v3/users/',Href)=1) or (Pos('/api/v3/groups/',Href)=1) or
+                (Pos('/api/v3/placeholder_users/',Href)=1) then
+                TJSONArray(Options).Objects[J].Delete('openProjectHref');
+            end;
       end;
     for Collection in ['cards','subtaskItems'] do
     begin

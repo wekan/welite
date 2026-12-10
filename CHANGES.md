@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Anonymized exports remove OpenProject principal links from dropdown
+  options and retain version links. The checked Pascal fixture verifies both.
+
 - Todoist CSV applies user anonymization and is offered in the board export
   menu. The linked SQLite HTTP suite verifies an aliased card mention.
   The macOS WebKit test downloads Todoist CSV from the anonymized menu.
