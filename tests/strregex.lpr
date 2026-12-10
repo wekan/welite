@@ -163,6 +163,11 @@ begin
   ExpectReplacement(StringOfChar('a',9998)+'z','z|a','g','X',StringOfChar('X',9999));
   ExpectReplacement('ababa','aba|ba','g','X','XX');
   ExpectReplacement('aaab','b|a|','g','X','XXXXX');
+  ExpectReplacement('CAT-dog猫','(cat)-(dog)','gi','$2/$1/$&','dog/CAT/CAT-dog猫');
+  ExpectReplacement('犬猫鳥','(犬)(?:猫)(鳥)','g','$2$1','鳥犬');
+  ExpectReplacement('ab','((a)(b))','','<$1:$2:$3>','<ab:a:b>');
+  ExpectReplacement('ab','(a)()(b)','','<$1:$2:$3>','<a::b>');
+  ExpectReplacement('cat-dog'+#10+'cat-dogs','^(cat)-(dog)$','gm','$2/$1','dog/cat'+#10+'cat-dogs');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));

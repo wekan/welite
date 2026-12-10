@@ -669,6 +669,57 @@ var
     Result:=ReplaceLiteralPattern(Expanded,Captures);
   end;
 
+  function ReplaceFixedCaptureSequence:Boolean;
+  var Literal,LeadingAnchor,TrailingAnchor:string;
+    Index,GroupIndex,Depth,CaptureIndex,GroupCount:SizeInt;
+    Captures:array of TCaptureSpan;
+    OpenGroups:array of SizeInt;
+  begin
+    Result:=False;
+    if Pos('(',Pattern)=0 then Exit;
+    LeadingAnchor:=''; TrailingAnchor:='';
+    if Copy(Pattern,1,1)='^' then LeadingAnchor:='^'
+    else if Copy(Pattern,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
+    if Copy(Pattern,Length(Pattern),1)='$' then TrailingAnchor:='$'
+    else if Copy(Pattern,Length(Pattern)-1,2)=#92+'z' then TrailingAnchor:=#92+'z';
+    Index:=Length(LeadingAnchor)+1;
+    Literal:=''; Depth:=0; GroupCount:=0;
+    while Index<=Length(Pattern)-Length(TrailingAnchor) do
+    begin
+      case Pattern[Index] of
+        '(':
+          begin
+            Inc(GroupCount);
+            SetLength(OpenGroups,Depth+1);
+            OpenGroups[Depth]:=-1;
+            if Copy(Pattern,Index,3)='(?:' then Inc(Index,2)
+            else
+            begin
+              CaptureIndex:=Length(Captures);
+              SetLength(Captures,CaptureIndex+1);
+              Captures[CaptureIndex].PrefixSize:=Length(Literal);
+              OpenGroups[Depth]:=CaptureIndex;
+            end;
+            Inc(Depth);
+          end;
+        ')':
+          begin
+            if Depth=0 then Exit;
+            Dec(Depth);
+            GroupIndex:=OpenGroups[Depth];
+            if GroupIndex>=0 then Captures[GroupIndex].SuffixSize:=Length(Literal);
+          end;
+        #92,'.','^','$','*','+','?','[',']','{','}','|': Exit;
+        else Literal:=Literal+Pattern[Index];
+      end;
+      Inc(Index);
+    end;
+    if (Depth<>0) or (GroupCount<2) or (Literal='') then Exit;
+    for CaptureIndex:=0 to High(Captures) do
+      Captures[CaptureIndex].SuffixSize:=Length(Literal)-Captures[CaptureIndex].SuffixSize;
+    Result:=ReplaceLiteralPattern(LeadingAnchor+Literal+TrailingAnchor,Captures);
+  end;
+
   procedure Append(const Text:string);
   begin
     if Length(Text)>OutputLimit-Length(Output) then raise ERangeError.Create('String Template output limit');
@@ -689,7 +740,7 @@ begin
       'u': ;
       else Exit;
     end;
-  if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup then Exit(True);
+  if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
