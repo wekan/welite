@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show the dropped card at its destination while the move is saving.
+  Restore its original position if the server refuses the move.
 - Keep formatted minicard titles within one pointer target so cards can
   be reordered by the title when drag handles are off. Chromium verifies
   both title and handle dragging.

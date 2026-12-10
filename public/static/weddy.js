@@ -4141,13 +4141,29 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       destination.cardId = neighbour.dataset.card;
       destination.position = target.after ? 'before' : 'after';
     }
+    var previous = [];
+    if (drag) {
+      previous = moving.map(function (card) {
+        return { parent: card.parentNode, next: card.nextSibling };
+      });
+      moving.forEach(function (card) { target.body.insertBefore(card, target.after); });
+    }
     return callAsync('moveBoardObjects', wrapper.dataset.board, selection, destination, { drag: drag }).then(function () {
       moving.forEach(function (card) {
         card.classList.remove('is-selected');
         delete multiSelection.cards[card.dataset.card];
       });
       return true;
-    }, function () { return false; });
+    }, function () {
+      // Restore the original cards if the server refuses the move.
+      for (var i = previous.length - 1; i >= 0; i--) {
+        var place = previous[i];
+        if (!place.parent.isConnected || moving[i].parentNode !== target.body) continue;
+        var next = place.next && place.next.parentNode === place.parent ? place.next : null;
+        place.parent.insertBefore(moving[i], next);
+      }
+      return false;
+    });
   }
 
   function cardMoveFocusSelector(control) {
