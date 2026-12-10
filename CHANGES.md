@@ -201,6 +201,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   with ranges and escaped punctuation, including in negated classes.
   ASCII hexadecimal escapes such as \x41 and \x{43} can also be used
   as bracket members and range endpoints without PCRE2.
+  Shared Chromium coverage verifies hexadecimal ranges in both card views.
   Shared Chromium coverage verifies mixed classes in minicards and open
   card details.
   A standalone class or dot can use greedy `+`, `*`, or `?` repetition
