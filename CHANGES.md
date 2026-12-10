@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card History verification
 
+- Shared WebKit runs passed the REST check for deadline and list History
+  and the check that position restoration stays within the card’s board.
+
 - Six shared History access tests passed in macOS WebKit on both apps,
   covering filtering before search and paging, restoration scope, and
   access changes after revocation or a card move.
