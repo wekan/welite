@@ -9,7 +9,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Rollback can remove planning records created by a stopped Scrum History
   operation in shared SQLite. WeLite checks their revisions and refuses
   removal when another record references them. Chromium verifies removal
-  of an unreferenced release on both backends.
+  of unreferenced releases, sprints, and events on both backends.
 - Rollback can recreate planning records deleted by a stopped Scrum
   History operation in shared SQLite. Chromium verifies recreation of
   releases, sprints, and events with their original revisions and BSON
