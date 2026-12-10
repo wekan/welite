@@ -185,6 +185,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and captures.
   Shared Chromium coverage verifies repeated punctuation in both card views.
   Backslash-escaped ASCII whitespace also matches literally in patterns and classes.
+  Escaped Unicode literals work in case-sensitive patterns, bracket ranges
+  and repeated captures.
   Bell and escape character escapes also work in literals, classes and captures.
   The portable matcher also accepts ASCII control escapes such as `\cA`
   in literals, classes and captured repeats.

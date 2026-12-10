@@ -244,7 +244,14 @@ var
           'h','H','v','V': Include(WhitespaceKinds,ByteValue);
           'f': ByteValue:=#12;
           'r': ByteValue:=#13;
-          else if not (ByteValue in LiteralEscapeBytes) then Exit;
+          else
+            if Ord(ByteValue)>127 then
+            begin
+              Dec(Index);
+              Number:=ReadScalar(Pattern,Index,AtomEnd-1);
+              Exit(Number>=0);
+            end
+            else if not (ByteValue in LiteralEscapeBytes) then Exit;
         end;
       end
       else if (ByteValue=']') and (Index-1<>FirstMember) then Exit;
@@ -1100,7 +1107,15 @@ var
                 'n': ByteValue:=#10;
                 'f': ByteValue:=#12;
                 'r': ByteValue:=#13;
-                else if not (ByteValue in LiteralEscapeBytes) then Exit;
+                else
+                  if Ord(ByteValue)>127 then
+                  begin
+                    Dec(At);
+                    HexScalar:=ReadScalar(Pattern,At,Length(Pattern));
+                    if HexScalar<0 then Exit;
+                    Inc(SpecialCount);
+                  end
+                  else if not (ByteValue in LiteralEscapeBytes) then Exit;
               end;
             end;
           '^','$': Atom.Kind:=ByteValue;

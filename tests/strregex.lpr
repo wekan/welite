@@ -404,5 +404,8 @@ begin
   ExpectReplacement('a'+#9+'b','a\'+#9+'b','','X','X');
   ExpectReplacement(#10+'12','(\'+#10+')(\d+)','','<$2:$1>','<12:'+#10+'>');
   ExpectReplacement(#9+#13+'x','[\'+#9+'\'+#13+']+','','X','Xx');
+  ExpectReplacement('a😀b','\😀','','X','aXb');
+  ExpectReplacement('猫😀😀12','(\😀+)(\d+)','','<$2:$1>','猫<12:😀😀>');
+  ExpectReplacement('😀😁x','[\😀-\😁]+','','X','Xx');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
