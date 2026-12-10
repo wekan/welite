@@ -7308,11 +7308,18 @@ begin
     'FROM card_assignees a JOIN users u ON u.id=a.userId WHERE a.cardId=c.id ORDER BY name,u.id)),'''') AS assigneeNames,'+
     'COALESCE((SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name '+
     'FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId '+
-    'WHERE cl.cardId=c.id ORDER BY name,bl.id)),'''') AS labelNames,sw.id '+
+    'WHERE cl.cardId=c.id ORDER BY name,bl.id)),'''') AS labelNames,sw.id,l.id '+
     'FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
     'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
     ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND sw.archived=0'+
     Filter+Needle+' ORDER BY '+Order+' LIMIT '+IntToStr(PageSize+1)+' OFFSET '+IntToStr((PageNumber-1)*PageSize)+';');
+  if Writable then
+  begin
+    Lists:=Db.Query('SELECT id,title FROM lists WHERE boardId='+QuotedStr(BoardId)+
+      ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
+    Swimlanes:=Db.Query('SELECT id,title FROM swimlanes WHERE boardId='+QuotedStr(BoardId)+
+      ' AND archived=0 ORDER BY sort,id;');
+  end;
   Result:='<section class="table-view"><h2>'+E(Words.Text('board-view-table','Table'))+
     '</h2><form method="get" action="'+HtmlAttr(Route)+'">'+Hidden+
     '<input type="hidden" name="tableSort" value="'+IntToStr(Column)+'">'+
@@ -7334,6 +7341,8 @@ begin
       '&tableDirection='+IfThen((I=Column) and (Direction='asc'),'desc','asc'))+
       '">'+E(Words.Text(Keys[I],Keys[I]))+'</a></th>';
   end;
+  if Writable then
+    Result:=Result+'<th scope="col">'+E(Words.Text('move','Move'))+'</th>';
   Result:=Result+'</tr></thead><tbody>';
   GroupKey:='';
   for I:=0 to Min(High(Rows),PageSize-1) do
@@ -7342,7 +7351,7 @@ begin
     Lane:=Row[9];
     if Grouped and (Lane<>GroupKey) then
     begin
-      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="8">'+E(Row[3])+'</th></tr>';
+      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="'+IfThen(Writable,'9','8')+'">'+E(Row[3])+'</th></tr>';
       GroupKey:=Lane;
     end;
     Result:=Result+'<tr><td class="table-view-cell-card-title"><a href="'+
@@ -7350,6 +7359,13 @@ begin
         '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
       '">'+E(Row[1])+'</a></td>';
     for J:=2 to 8 do Result:=Result+'<td>'+E(Row[J])+'</td>';
+    if Writable then
+      Result:=Result+'<td><details><summary>'+E(Words.Text('move','Move'))+'</summary>'+
+        '<form class="js-table-view-move-card" method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+
+        '/cards/'+HtmlAttr(HTTPEncode(Row[0]))+'/move-to"><input type="hidden" name="returnTable" value="1">'+
+        '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+PlaceOptions(Lists,Row[10])+'</select></label> '+
+        '<label>'+E(Words.Text('swimlane','Swimlane'))+' <select name="swimlaneId">'+PlaceOptions(Swimlanes,Row[9])+'</select></label> '+
+        '<button type="submit">'+E(Words.Text('move','Move'))+'</button></form></details></td>';
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table>';
@@ -7360,13 +7376,7 @@ begin
     if Length(Rows)>PageSize then Result:=Result+PageLink(PageNumber+1,Words.Text('next','Next'));
     Result:=Result+'</p>';
   end;
-  if Writable then
-  begin
-    Lists:=Db.Query('SELECT id,title FROM lists WHERE boardId='+QuotedStr(BoardId)+
-      ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
-    Swimlanes:=Db.Query('SELECT id,title FROM swimlanes WHERE boardId='+QuotedStr(BoardId)+
-      ' AND archived=0 ORDER BY sort,id;');
-    if (Length(Lists)>0) and (Length(Swimlanes)>0) then
+  if Writable and (Length(Lists)>0) and (Length(Swimlanes)>0) then
       Result:=Result+'<form class="table-view-add-card js-table-view-add-card" method="post" action="/b/'+
         HtmlAttr(HTTPEncode(BoardId))+'/cards">'+
         '<input type="hidden" name="returnTable" value="1">'+
@@ -7375,7 +7385,6 @@ begin
         '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+PlaceOptions(Lists,'')+'</select></label> '+
         '<label>'+E(Words.Text('swimlane','Swimlane'))+' <select name="swimlaneId">'+PlaceOptions(Swimlanes,'')+'</select></label> '+
         '<button class="primary" type="submit">'+E(Words.Text('add-card','Add Card'))+'</button></form>';
-  end;
   Result:=Result+'</section>';
 end;
 
@@ -16370,7 +16379,7 @@ begin
       SendResponse(Response);
       Exit;
     end;
-    if (Action='add-card') and (Request.ContentFields.Values['returnTable']='1') then
+    if ((Action='add-card') or (Action='move-card')) and (Request.ContentFields.Values['returnTable']='1') then
     begin
       Response.Code:=303;
       Response.SetCustomHeader('Location',BoardRoute(BoardId,BoardSlug(T.Db,BoardId))+'?view=table');
