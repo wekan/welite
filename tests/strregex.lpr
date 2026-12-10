@@ -520,5 +520,11 @@ begin
   ExpectReplacement('a b','(*ANY)(*BSR_ANYCRLF)\R','','X','a b');
   ExpectReplacement('a'+#0+'b'+#10+'c','(*NUL)^.+$','gm','X','X'+#0+'X');
   ExpectReplacement('a'+#0,'(*NUL)a\Z','','X','X'+#0);
+  ExpectReplacement(#13+#10,'(*CRLF)()','g','X','X'+#13+#10+'X');
+  ExpectReplacement(#13+#10,'(*ANYCRLF)()','g','X','X'+#13+#10+'X');
+  ExpectReplacement(#13+#10,'(*ANY)()','g','X','X'+#13+#10+'X');
+  ExpectReplacement(#13+#10,'(*LF)()','g','X','X'+#13+'X'+#10+'X');
+  if ParamStr(1)<>'portable' then
+    ExpectReplacement(#13+#10,'(*CRLF)(?=)','g','X','X'+#13+#10+'X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

@@ -13,6 +13,7 @@ function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out O
 const
   Caseless=$00000008; DollarEndOnly=$00000010; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
   NoMatch=-1; OutputLimit=1024*1024;
+  InfoNewline=20; NewlineCRLF=3; NewlineAny=4; NewlineAnyCRLF=5;
 var
   Lib:TLibHandle;
   Compile:function(P:PChar; L:SizeUInt; Options:Cardinal; var Error:LongInt;
@@ -26,7 +27,7 @@ var
   PatternInfo:function(Code:Pointer; What:Cardinal; Where:Pointer):LongInt;cdecl;
   FreeCode,FreeData,FreeContext:procedure(P:Pointer);cdecl;
   Code,Data,Context:Pointer;
-  Options,CaptureCount:Cardinal; Error,Count,I,Group,Width,Two:LongInt;
+  Options,CaptureCount,NewlineConvention:Cardinal; Error,Count,I,Group,Width,Two:LongInt;
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
@@ -2031,6 +2032,11 @@ var
         if not Global then Break;
         SearchAt:=Finish;
         if Finish>Found then Continue;
+        if NewlineWidth(Found)=2 then
+        begin
+          Inc(SearchAt,2);
+          Continue;
+        end;
       end;
       Inc(SearchAt);
     end;
@@ -2095,6 +2101,7 @@ begin
     Data:=nil; Context:=nil;
     try
       if (PatternInfo(Code,4,@CaptureCount)<>0) or (CaptureCount>99) then Exit;
+      if PatternInfo(Code,InfoNewline,@NewlineConvention)<>0 then Exit;
       Data:=CreateData(Code,nil);
       Context:=CreateContext(nil);
       if (Data=nil) or (Context=nil) or (SetLimit(Context,10000)<>0) or (SetDepth(Context,100)<>0) then Exit;
@@ -2143,7 +2150,10 @@ begin
           Start:=B;
           if A=B then
           begin
-            Inc(Start);
+            if (NewlineConvention in [NewlineCRLF,NewlineAny,NewlineAnyCRLF]) and
+               (Start+1<SizeUInt(Length(Value))) and (Value[Start+1]=#13) and
+               (Value[Start+2]=#10) then Inc(Start,2)
+            else Inc(Start);
             while (Start<SizeUInt(Length(Value))) and ((Ord(Value[Start+1]) and $C0)=$80) do Inc(Start);
           end;
         end;
