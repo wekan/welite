@@ -233,6 +233,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The portable suite verifies adjacent, nested and empty captures and
   greedy and lazy boundaries. Shared Chromium coverage verifies capture
   substitution in both card views.
+  Mixed sequences can quantify hexadecimal escapes for ASCII and
+  supplementary Unicode characters. The forced-portable suite verifies
+  capture substitution and rejects surrogate escapes.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

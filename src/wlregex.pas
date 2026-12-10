@@ -824,10 +824,11 @@ var
     end;
 
     function ReadAtom:Boolean;
-    var ByteValue:Char; StartAt:SizeInt;
+    var ByteValue:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
       Result:=False;
       Atom.Kind:='L';
+      HexScalar:=-1;
       Atom.ClassRanges:=nil;
       StartAt:=At;
       ByteValue:=Pattern[At];
@@ -853,6 +854,7 @@ var
             Inc(At);
             case ByteValue of
               'd','D','s','S','w','W': Atom.Kind:=ByteValue;
+              'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
               't': ByteValue:=#9;
               'n': ByteValue:=#10;
               'v': ByteValue:=#11;
@@ -865,13 +867,18 @@ var
         '^','$','*','+','?','(',')',']','{','}','|': Exit;
       end;
       Atom.Literal:=Ord(ByteValue);
-      if Atom.Literal>127 then
+      if HexScalar>=0 then Atom.Literal:=HexScalar
+      else if Atom.Literal>127 then
       begin
         At:=StartAt;
         Atom.Literal:=ReadScalar(Pattern,At,Length(Pattern));
-        if (Atom.Literal<0) or CaselessMode then Exit;
+        if Atom.Literal<0 then Exit;
       end;
-      if CaselessMode and (Atom.Kind='L') then Atom.Literal:=Ord(UpCase(ByteValue));
+      if CaselessMode and (Atom.Kind='L') then
+      begin
+        if Atom.Literal>127 then Exit;
+        Atom.Literal:=Ord(UpCase(Char(Atom.Literal)));
+      end;
       if Atom.Kind<>'L' then Inc(SpecialCount);
       Atom.Minimum:=1;
       Atom.Maximum:=1;
