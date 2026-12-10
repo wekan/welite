@@ -4291,14 +4291,33 @@ begin
   end;
 end;
 
+function ReportUserAliases(Db:TWLDb; People:TJSONObject=nil):TJSONObject;
+var Rows:TWLRows; I:Integer; AliasText:string;
+begin
+  Result:=TJSONObject.Create;
+  try
+    Rows:=Db.Query('SELECT id,COALESCE(username,'''') FROM users ORDER BY id COLLATE BINARY;');
+    for I:=0 to High(Rows) do
+    begin
+      AliasText:='user'+IntToStr(I+1);
+      if People<>nil then People.Add(Rows[I][0],AliasText);
+      if (Rows[I][1]<>'') and (Result.Find(Rows[I][1])=nil) then Result.Add(Rows[I][1],AliasText);
+    end;
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
 procedure ApiScrumDailyReport(aRequest:TRequest; aResponse:TResponse);
 const Groups:array[0..2] of string=('scope','remaining','completed');
   GroupKeys:array[0..2] of string=('scrum-observed-scope','scrum-incomplete','scrum-completed');
 var T:TWLTenant; Session:TWLSession; Words:TWLTranslator; BoardId,UserId,SprintId,Key,Caption,Filename:string;
-  Reply,Item,Totals:TJSONObject; Report,Notes,Header,Row,Rows,PdfRows:TJSONArray; Output:TMemoryStream;
-  AsPdf,Partial:Boolean; Code,I,J,K:Integer;
+  Reply,Item,Totals,Aliases:TJSONObject; Report,Notes,Header,Row,Rows,PdfRows:TJSONArray; Output:TMemoryStream;
+  AsPdf,Partial,Anonymize:Boolean; Code,I,J,K:Integer;
 begin
-  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True,True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if ScrumImportIncomplete(T.Db,BoardId) then
   begin SendError(aResponse,409,'The Scrum import is incomplete. Report exports are unavailable.'); Exit; end;
   SprintId:=aRequest.QueryFields.Values['sprintId'];
@@ -4316,6 +4335,12 @@ begin
   Notes:=TJSONArray.Create;
   Output:=TMemoryStream.Create;
   try
+    if Anonymize then
+    begin
+      Aliases:=ReportUserAliases(T.Db);
+      try Reply.Strings['sprintName']:=RewriteMentions(Reply.Get('sprintName',''),Aliases);
+      finally Aliases.Free; end;
+    end;
     Rows:=Reply.Arrays['rows'];
     Partial:=Reply.Get('partial',False);
     Notes.Add(TJSONArray.Create([Words.Text('scrum-daily-observations-export-help','Daily observations')]));
@@ -4473,8 +4498,8 @@ end;
 procedure ApiScrumVelocityReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, SprintTable, ChunkTable, PendingTable,
   Scope, Name, Caption, Filename, EstimateField, SprintId, SprintColumn, ChartName: string;
-  Restricted, AsPdf, Admin, SingleSprint, Shared: Boolean;
-  Report, Header, Row, StartRows, CloseRows: TJSONArray; Sprint: TJSONObject; CloseSnap: TJSONData;
+  Restricted, AsPdf, Admin, SingleSprint, Shared, Anonymize: Boolean;
+  Report, Header, Row, StartRows, CloseRows: TJSONArray; Sprint, Aliases: TJSONObject; CloseSnap: TJSONData;
   Sprints, Cards: TWLRows; Raw: TWLRow; Totals: TScrumReportTotals; I: Integer;
   Visible: TStringList; Output: TMemoryStream;
   function Collection(const Name: string): string;
@@ -4517,6 +4542,7 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
       IfThen(Admin,'',' AND COALESCE(f.adminOnly,1)=0')))<>1)) then
       raise Exception.Create('Sprint estimate field is inaccessible');
     Name:=Sprint.Get('name','');
+    if Aliases<>nil then Name:=RewriteMentions(Name,Aliases);
     if Restricted then Name:=Name+' — '+Words.Text('scrum-partial-snapshot','This sprint contains only part of the original snapshot.');
     if AsPdf then
     begin
@@ -4554,7 +4580,8 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     Report.Add(Row);
   end;
 begin
-  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True,True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if ScrumImportIncomplete(T.Db,BoardId) then
   begin SendError(aResponse,409,'The Scrum import is incomplete. Report exports are unavailable.'); Exit; end;
   Restricted:=AssignedOnlyMember(T.Db,UserId,BoardId);
@@ -4596,7 +4623,9 @@ begin
   Report:=TJSONArray.Create;
   Output:=TMemoryStream.Create;
   Visible:=nil;
+  Aliases:=nil;
   try
+    if Anonymize then Aliases:=ReportUserAliases(T.Db);
     if Restricted then
     begin
       Visible:=TStringList.Create; Visible.Sorted:=True; Visible.CaseSensitive:=True;
@@ -4654,7 +4683,7 @@ begin
     aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
     Output.Position:=0; aResponse.ContentLength:=Output.Size; aResponse.ContentStream:=Output;
     try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
-  finally Visible.Free; Output.Free; Report.Free; Words.Free; end;
+  finally Aliases.Free; Visible.Free; Output.Free; Report.Free; Words.Free; end;
 end;
 
 procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
@@ -4722,7 +4751,7 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator;
   BoardId, UserId, Filename, CardId, Author: string; AsPdf, Anonymize: Boolean;
   Report, Adjustments: TJSONArray; Row: TJSONObject; Output: TMemoryStream;
   Person, Totals: TWLRows; I: Integer;
-  Breakdown, People, Mentions:TJSONObject; AliasText:string; Section:TJSONArray; Key:string;
+  Breakdown, People, Mentions:TJSONObject; Section:TJSONArray; Key:string;
 const Sections:array[0..1] of string=('assignees','card');
 begin
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False, True) then Exit;
@@ -4740,14 +4769,7 @@ begin
     if Anonymize then
     begin
       People:=TJSONObject.Create;
-      Mentions:=TJSONObject.Create;
-      Person:=T.Db.Query('SELECT id,COALESCE(username,'''') FROM users ORDER BY id COLLATE BINARY;');
-      for I:=0 to High(Person) do
-      begin
-        AliasText:='user'+IntToStr(I+1);
-        People.Add(Person[I][0],AliasText);
-        if (Person[I][1]<>'') and (Mentions.Find(Person[I][1])=nil) then Mentions.Add(Person[I][1],AliasText);
-      end;
+      Mentions:=ReportUserAliases(T.Db,People);
     end;
     Report.Add(TJSONArray.Create([Words.Text('board-view-time', 'Time')]));
     Totals := T.Db.Query('SELECT COALESCE(SUM(spentTime),0) FROM cards WHERE boardId=' + QuotedStr(BoardId) +

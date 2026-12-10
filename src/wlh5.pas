@@ -6155,7 +6155,7 @@ var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesA
   function ExportLink(const Key:string):string;
   var Download,SprintQuery:string;
   begin
-    if SharedSettingOn(Db,'disableAllExport') or SharedSettingOn(Db,'anonymizeExportUsers') then Exit('');
+    if SharedSettingOn(Db,'disableAllExport') then Exit('');
     Download:='/api/boards/'+HTTPEncode(BoardId)+'/charts/'+Key;
     SprintQuery:='?sprintId='+HTTPEncode(SelectedSprint);
     Result:='<button type="button" class="js-export-chart" data-local-popup="'+Key+'-export">'+

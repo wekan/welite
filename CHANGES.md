@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Scrum velocity, sprint, and daily reports apply user aliases to sprint
+  name mentions. The linked FerretDB HTTP suite checks aliased Excel
+  contents and verifies that all three PDF downloads succeed.
+
 - Time report Excel and PDF downloads use aliases for assignees and
   adjustment authors and rewrite card mentions. The linked FerretDB HTTP
   suite checks workbook contents and totals, and the Weddy fixture covers

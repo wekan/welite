@@ -1151,6 +1151,27 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         if 'assignees' in original_card: update.setdefault('$set',{})['assignees']=original_card['assignees']
                         else: update.setdefault('$unset',{})['assignees']=''
                         client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},u=update)]})
+                    report_sprint='export-report-sprint'
+                    report_day='export-report-daily'
+                    snapshot=dict(at=DateMs(1780876800000),unit='points',cards=[])
+                    client.command({'insert':'scrumSprints','documents':[dict(_id=report_sprint,boardId='b',
+                        name='Report @user',state='closed',startSnapshot=snapshot,closeSnapshot=snapshot)]})
+                    client.command({'insert':'scrumDailySnapshots','documents':[dict(_id=report_day,boardId='b',
+                        sprintId=report_sprint,day='2026-06-08',startedAt=snapshot['at'],capturedAt=snapshot['at'],snapshot=snapshot)]})
+                    try:
+                        for chart in ('scrumSprint','scrumVelocity','scrumDaily'):
+                            path='/api/boards/b/charts/'+chart
+                            query='?sprintId='+report_sprint
+                            status,_,body=request('GET',path+'/exportExcel'+query,token=token)
+                            assert status==200,(chart,status,body[:300])
+                            with zipfile.ZipFile(io.BytesIO(body)) as workbook:
+                                xml=b' '.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
+                            assert re.search(rb'Report @user[0-9]+',xml) and not re.search(rb'Report @user(?![0-9])',xml),chart
+                            status,_,body=request('GET',path+'/exportPDF'+query,token=token)
+                            assert status==200 and body.startswith(b'%PDF'),(chart,status)
+                    finally:
+                        client.command({'delete':'scrumDailySnapshots','deletes':[dict(q={'_id':report_day},limit=1)]})
+                        client.command({'delete':'scrumSprints','deletes':[dict(q={'_id':report_sprint},limit=1)]})
                     original_board=client.find('boards','b')[0]
                     client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':'Workflow @user'}})]})
                     try:
