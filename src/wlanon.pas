@@ -77,27 +77,30 @@ end;
 procedure AnonymizeBoardProse(Board,Aliases:TJSONObject);
 const CardText:array[0..2] of string=('title','description','environment');
   CardIdentities:array[0..1] of string=('requestedBy','assignedBy');
-var Rows,Value,Alias:TJSONData; Row:TJSONObject; Key:string; I:Integer;
+var Rows,Value,Alias:TJSONData; Row:TJSONObject; Key,Collection:string; I:Integer;
 begin
-  Rows:=Board.Find('cards');
-  if Rows is TJSONArray then
-    for I:=0 to Rows.Count-1 do
-      if Rows.Items[I] is TJSONObject then
-      begin
-        Row:=TJSONObject(Rows.Items[I]);
-        for Key in CardText do
+  for Collection in ['cards','subtaskItems'] do
+  begin
+    Rows:=Board.Find(Collection);
+    if Rows is TJSONArray then
+      for I:=0 to Rows.Count-1 do
+        if Rows.Items[I] is TJSONObject then
         begin
-          Value:=Row.Find(Key);
-          if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
+          Row:=TJSONObject(Rows.Items[I]);
+          for Key in CardText do
+          begin
+            Value:=Row.Find(Key);
+            if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
+          end;
+          for Key in CardIdentities do
+          begin
+            Value:=Row.Find(Key);
+            if not (Value is TJSONString) then Continue;
+            Alias:=Aliases.Find(Value.AsString);
+            if Alias is TJSONString then Value.AsString:=Alias.AsString;
+          end;
         end;
-        for Key in CardIdentities do
-        begin
-          Value:=Row.Find(Key);
-          if not (Value is TJSONString) then Continue;
-          Alias:=Aliases.Find(Value.AsString);
-          if Alias is TJSONString then Value.AsString:=Alias.AsString;
-        end;
-      end;
+  end;
   Rows:=Board.Find('comments');
   if Rows is TJSONArray then
     for I:=0 to Rows.Count-1 do

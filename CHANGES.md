@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- The board anonymizer rewrites mentions in exported subtask titles and
+  descriptions. The checked Pascal fixture verifies the alias and preserves
+  the parent card ID.
+
 - todo.txt and Taskwarrior downloads apply the board anonymizer and appear
   in the export menu. The linked SQLite HTTP suite verified aliased card
   text in both responses.

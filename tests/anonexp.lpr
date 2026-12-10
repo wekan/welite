@@ -19,6 +19,7 @@ begin
     if Transfer.Arrays['releases'].Objects[0].Get('updatedBy','')<>'alice' then Halt(7);
   finally Aliases.Free;Transfer.Free;end;
   Board:=TJSONObject(GetJSON('{"cards":[{"title":"Ask @alice","requestedBy":"alice","assignedBy":"unknown","userId":"alice"}],'+
+    '"subtaskItems":[{"title":"Ask @alice","parentId":"card-id"}],'+
     '"comments":[{"text":"Ask @alice"}],"scrumTransfer":{"settings":{"definitionOfReady":"Ask @alice"}}}'));
   Aliases:=TJSONObject.Create(['alice','user1']);
   try
@@ -29,6 +30,8 @@ begin
     if Board.Arrays['cards'].Objects[0].Get('userId','')<>'alice' then Halt(11);
     if Board.Arrays['comments'].Objects[0].Get('text','')<>'Ask @user1' then Halt(12);
     if Board.FindPath('scrumTransfer.settings.definitionOfReady').AsString<>'Ask @user1' then Halt(13);
+    if Board.Arrays['subtaskItems'].Objects[0].Get('title','')<>'Ask @user1' then Halt(18);
+    if Board.Arrays['subtaskItems'].Objects[0].Get('parentId','')<>'card-id' then Halt(19);
   finally Aliases.Free;Board.Free;end;
   Board:=TJSONObject(GetJSON('{"users":[{"_id":"z","username":"bob"},{"_id":"a","username":"alice","profile":{"avatarUrl":"private"}}],'+
     '"comments":[{"text":"Ask @alice and @bob"}]}'));
