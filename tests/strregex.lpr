@@ -535,7 +535,8 @@ begin
   ExpectReplacement('12-34','(\G\d)','g','<$1>','<1><2>-34');
   ExpectReplacement('12-34','((\G)\d)','g','<$1:$2>','<1:><2:>-34');
   ExpectReplacement('a12','(?:\G)(\d+)','g','X','a12');
-  if ParamStr(1)='portable' then ExpectFallback('a12','(\G)?\d+','g','X');
+  ExpectReplacement('a12-34','(\G)?(\d+)','g','<$1:$2>','a<:12>-<:34>');
+  ExpectReplacement('a12-34','((\G)a{0})??(\d+)','g','<$1:$2:$3>','a<::12>-<::34>');
   ExpectReplacement('x12-34','((\G)a{0}){0,4}(\d+)','g','<$1:$2:$3>','x<::12>-<::34>');
   ExpectReplacement('x12-34','((\G)a{0})*(\d+)','g','<$1:$2:$3>','x<::12>-<::34>');
   ExpectReplacement('12-34','(\G){2,4}(\d)','g','<$1:$2>','<:1><:2>-34');

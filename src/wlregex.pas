@@ -1740,7 +1740,28 @@ var
                 Captures[CaptureIndex].Skipped:=True;
               Continue;
             end;
-            if (Atom.Minimum=0) and (Atom.Maximum=1) and (GroupWidth>0) then
+            // Every iteration of an empty body has the same position and
+            // contributes only empty capture text.
+            if GroupWidth=0 then Continue;
+            RepeatMin:=Atom.Minimum;
+            RepeatMax:=Atom.Maximum;
+            if (RepeatMin=1) and (RepeatMax=1) then Continue;
+            // A body made of assertions and zero-count atoms cannot
+            // advance. Every iteration tests the same subject position.
+            BodyIndex:=GroupStart;
+            while BodyIndex<Length(Atoms) do
+            begin
+              // Visit optional bodies too. The wrapper itself consumes nothing.
+              if (Atoms[BodyIndex].OptionalWidth=0) and
+                 not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Maximum<>0) then Break;
+              Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
+            end;
+            if BodyIndex=Length(Atoms) then
+            begin
+              if RepeatMin>0 then Continue;
+              RepeatMax:=0;
+            end;
+            if (RepeatMin=0) and (RepeatMax=1) then
             begin
               if GroupSearchAnchor then Exit;
               if Length(Atoms)>=MaxAtoms then Exit;
@@ -1769,27 +1790,6 @@ var
                   Inc(Captures[CaptureIndex].RepeatedAt);
               end;
               Continue;
-            end;
-            // Every iteration of an empty body has the same position and
-            // contributes only empty capture text.
-            if GroupWidth=0 then Continue;
-            RepeatMin:=Atom.Minimum;
-            RepeatMax:=Atom.Maximum;
-            if (RepeatMin=1) and (RepeatMax=1) then Continue;
-            // A body made of assertions and zero-count atoms cannot
-            // advance. Every iteration tests the same subject position.
-            BodyIndex:=GroupStart;
-            while BodyIndex<Length(Atoms) do
-            begin
-              // Visit optional bodies too. The wrapper itself consumes nothing.
-              if (Atoms[BodyIndex].OptionalWidth=0) and
-                 not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Maximum<>0) then Break;
-              Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
-            end;
-            if BodyIndex=Length(Atoms) then
-            begin
-              if RepeatMin>0 then Continue;
-              RepeatMax:=0;
             end;
             if (RepeatMax>0) and ((RepeatMin<>RepeatMax) or GroupSearchAnchor) then
             begin

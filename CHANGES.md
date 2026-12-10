@@ -6,8 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
-- Zero-minimum ranges and stars around assertion-only search-start groups
-  allow matching to continue after a prefix or separator.
+- Optional groups, zero-minimum ranges and stars around assertion-only
+  search-start groups allow matching to continue after a prefix or separator.
 - Finite repeat ranges can contain nested optional assertions that only
   match empty text. The surrounding match resumes at the same position.
 - A zero-count group can contain a search-start assertion. The portable
