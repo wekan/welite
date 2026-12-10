@@ -22,7 +22,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   resulting width range. Exact noncapturing repeats of lazy atoms,
   such as `(?:a+?){200}`, preserve the shortest-first match order.
   Lazy noncapturing ranges such as `(?:a+?){200,}?` also keep this
-  order when the inner lazy atom has a minimum of one.
+  order when the inner lazy atom can match empty text or has a minimum
+  of one. Global replacement still advances after empty matches.
 
 - Match greedy noncapturing ranges such as `(?:a{2,3}){200,300}`
   without expanding each iteration when the possible widths form a
