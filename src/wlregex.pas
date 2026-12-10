@@ -148,8 +148,16 @@ var
     if (Lead>=Minimum) and (Lead<=$10FFFF) and ((Lead<$D800) or (Lead>$DFFF)) then Result:=Lead;
   end;
 
-  function MatchesSpecialProperty(Kind:Char; Scalar:Integer):Boolean;
+  function ScalarCategory(Scalar:SizeInt):TUnicodeCategory;
   begin
+    if Scalar<=$FFFF then Exit(TCharacter.GetUnicodeCategory(UnicodeChar(Scalar)));
+    Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
+  end;
+
+  function MatchesSpecialProperty(Kind:Char; Scalar:Integer):Boolean;
+  var Member:Boolean;
+  begin
+    if Scalar<0 then Exit(False);
     case Kind of
       'h','H': Result:=((Scalar=9) or (Scalar=32) or (Scalar=$A0) or
         (Scalar=$1680) or (Scalar=$180E) or ((Scalar>=$2000) and (Scalar<=$200A)) or
@@ -160,6 +168,26 @@ var
       'a','A': Result:=(Scalar>=0) and ((Scalar<128)=(Kind='a'));
       'u','U': Result:=(Scalar>=0) and (((Scalar>=$A0) or (Scalar=Ord('$')) or
         (Scalar=Ord('@')) or (Scalar=96))=(Kind='u'));
+      'g','G','p','P':
+        begin
+          Member:=not (ScalarCategory(Scalar) in
+            [TUnicodeCategory.ucControl,TUnicodeCategory.ucSurrogate,
+             TUnicodeCategory.ucPrivateUse,TUnicodeCategory.ucUnassigned,
+             TUnicodeCategory.ucLineSeparator,TUnicodeCategory.ucParagraphSeparator]);
+          Member:=Member and (Scalar<>$61C) and ((Scalar<$2066) or (Scalar>$2069));
+          if UpCase(Kind)='G' then
+            Member:=Member and (Scalar<>$180E) and
+              (ScalarCategory(Scalar)<>TUnicodeCategory.ucSpaceSeparator);
+          Result:=Member=(Kind in ['g','p']);
+        end;
+      'q','Q': Result:=((ScalarCategory(Scalar) in
+        [TUnicodeCategory.ucConnectPunctuation..TUnicodeCategory.ucOtherPunctuation]) or
+        ((Scalar<128) and (ScalarCategory(Scalar) in
+         [TUnicodeCategory.ucMathSymbol..TUnicodeCategory.ucOtherSymbol])))=(Kind='q');
+      'x','X': Result:=(((Scalar>=48) and (Scalar<=57)) or
+        ((Scalar>=65) and (Scalar<=70)) or ((Scalar>=97) and (Scalar<=102)) or
+        ((Scalar>=$FF10) and (Scalar<=$FF19)) or ((Scalar>=$FF21) and (Scalar<=$FF26)) or
+        ((Scalar>=$FF41) and (Scalar<=$FF46)))=(Kind='x');
       else Result:=False;
     end;
   end;
@@ -167,16 +195,11 @@ var
   function MatchesSpecialPropertyClass(const Kinds:TClassBytes; Scalar:Integer):Boolean;
   var Kind:Char;
   begin
-    for Kind in ['h','H','v','V','s','S','u','U','a','A'] do
+    for Kind in ['h','H','v','V','s','S','u','U','a','A','g','G','p','P','q','Q','x','X'] do
       if (Kind in Kinds) and MatchesSpecialProperty(Kind,Scalar) then Exit(True);
     Result:=False;
   end;
 
-  function ScalarCategory(Scalar:SizeInt):TUnicodeCategory;
-  begin
-    if Scalar<=$FFFF then Exit(TCharacter.GetUnicodeCategory(UnicodeChar(Scalar)));
-    Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
-  end;
 
   const
     LetterCategories=[TUnicodeCategory.ucUppercaseLetter..TUnicodeCategory.ucOtherLetter];
@@ -286,6 +309,10 @@ var
           'space': PropertyKind:='s';
           'upper': Categories:=[TUnicodeCategory.ucUppercaseLetter];
           'word': Categories:=WordCategories;
+          'graph': PropertyKind:='g';
+          'print': PropertyKind:='p';
+          'punct': PropertyKind:='q';
+          'xdigit': PropertyKind:='x';
           else Exit(False);
         end;
         if ((Options and Caseless)<>0) and ((Name='lower') or (Name='upper')) then

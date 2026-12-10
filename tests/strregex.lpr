@@ -484,5 +484,10 @@ begin
   ExpectReplacement('猫éÉǅ١','(*UCP)[[:lower:]]+','i','X','猫X١');
   ExpectReplacement('a١猫','(*UCP)[[:^ascii:]]+','g','X','aX');
   ExpectReplacement('猫١','(*UCP)[[:^digit:]]+','g','X','X١');
+  ExpectReplacement('A ᠎😀','(*UCP)[[:graph:]]+','g','X','X ᠎X');
+  ExpectReplacement('A ᠎😀'+#10+'Z','(*UCP)[[:print:]]+','g','X','X'+#10+'X');
+  ExpectReplacement('$+_—€©','(*UCP)[[:punct:]]+','','X','X€©');
+  ExpectReplacement('ＡＦｆ９١G','(*UCP)[[:xdigit:]]+','','X','X١G');
+  ExpectReplacement('ＡＦｆ９١G','(*UCP)[[:^xdigit:]]+','','X','ＡＦｆ９X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
