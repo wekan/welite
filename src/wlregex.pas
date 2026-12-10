@@ -148,7 +148,7 @@ var
     if (Lead>=Minimum) and (Lead<=$10FFFF) and ((Lead<$D800) or (Lead>$DFFF)) then Result:=Lead;
   end;
 
-  function MatchesWhitespace(Kind:Char; Scalar:Integer):Boolean;
+  function MatchesSpecialProperty(Kind:Char; Scalar:Integer):Boolean;
   begin
     case Kind of
       'h','H': Result:=((Scalar=9) or (Scalar=32) or (Scalar=$A0) or
@@ -156,16 +156,18 @@ var
         (Scalar=$202F) or (Scalar=$205F) or (Scalar=$3000))=(Kind='h');
       'v','V': Result:=(((Scalar>=10) and (Scalar<=13)) or
         (Scalar=$85) or (Scalar=$2028) or (Scalar=$2029))=(Kind='v');
-      's','S': Result:=(MatchesWhitespace('h',Scalar) or MatchesWhitespace('v',Scalar))=(Kind='s');
+      's','S': Result:=(MatchesSpecialProperty('h',Scalar) or MatchesSpecialProperty('v',Scalar))=(Kind='s');
+      'u','U': Result:=(Scalar>=0) and (((Scalar>=$A0) or (Scalar=Ord('$')) or
+        (Scalar=Ord('@')) or (Scalar=96))=(Kind='u'));
       else Result:=False;
     end;
   end;
 
-  function MatchesWhitespaceClass(const Kinds:TClassBytes; Scalar:Integer):Boolean;
+  function MatchesSpecialPropertyClass(const Kinds:TClassBytes; Scalar:Integer):Boolean;
   var Kind:Char;
   begin
-    for Kind in ['h','H','v','V','s','S'] do
-      if (Kind in Kinds) and MatchesWhitespace(Kind,Scalar) then Exit(True);
+    for Kind in ['h','H','v','V','s','S','u','U'] do
+      if (Kind in Kinds) and MatchesSpecialProperty(Kind,Scalar) then Exit(True);
     Result:=False;
   end;
 
@@ -175,7 +177,7 @@ var
     Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
   end;
 
-  function ReadCategory(var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet; out SpaceKind:Char):Boolean;
+  function ReadCategory(var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet; out PropertyKind:Char):Boolean;
   const Names:array[TUnicodeCategory] of string[2]=(
     'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
     'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
@@ -183,7 +185,7 @@ var
   var Name:string; Category:TUnicodeCategory; Finish:SizeInt; Negated:Boolean; ByteValue:Char; Normalized:string;
   begin
     Categories:=[];
-    SpaceKind:=#0;
+    PropertyKind:=#0;
     if At>Last then Exit(False);
     if Pattern[At]='{' then
     begin
@@ -206,7 +208,12 @@ var
     Name:=Normalized;
     if (Name='XPS') or (Name='XSP') then
     begin
-      if Negated then SpaceKind:='S' else SpaceKind:='s';
+      if Negated then PropertyKind:='S' else PropertyKind:='s';
+      Exit(True);
+    end;
+    if Name='XUC' then
+    begin
+      if Negated then PropertyKind:='U' else PropertyKind:='u';
       Exit(True);
     end;
     for Category:=Low(TUnicodeCategory) to High(TUnicodeCategory) do
@@ -226,7 +233,7 @@ var
   end;
 
   function ParseBracketClass(const Pattern:string; PatternAt,AtomEnd:SizeInt;
-    out ClassBytes,WhitespaceKinds:TClassBytes; out ClassRanges:TClassRanges; out ClassCategories:TUnicodeCategorySet; out Negated:Boolean):Boolean;
+    out ClassBytes,PropertyKinds:TClassBytes; out ClassRanges:TClassRanges; out ClassCategories:TUnicodeCategorySet; out Negated:Boolean):Boolean;
   const
     DigitBytes=['0'..'9'];
     SpaceBytes=[#9,#10,#12,#13,' '];
@@ -279,7 +286,7 @@ var
     end;
 
     function ReadMember(out Number:Integer; out SingleByte:Boolean):Boolean;
-    var ByteValue,SpaceKind:AnsiChar; Categories:TUnicodeCategorySet;
+    var ByteValue,PropertyKind:AnsiChar; Categories:TUnicodeCategorySet;
     begin
       Result:=False;
       if Index>=AtomEnd then Exit;
@@ -312,11 +319,11 @@ var
           'W': Members:=Members+(AllBytes-WordBytes);
           'p','P':
             begin
-              if not ReadCategory(Index,AtomEnd-1,Categories,SpaceKind) then Exit;
-              if SpaceKind<>#0 then
+              if not ReadCategory(Index,AtomEnd-1,Categories,PropertyKind) then Exit;
+              if PropertyKind<>#0 then
               begin
-                if ByteValue='P' then SpaceKind:=Chr(Ord(SpaceKind) xor $20);
-                Include(WhitespaceKinds,SpaceKind);
+                if ByteValue='P' then PropertyKind:=Chr(Ord(PropertyKind) xor $20);
+                Include(PropertyKinds,PropertyKind);
                 Number:=0;
                 Exit(True);
               end;
@@ -339,7 +346,7 @@ var
           'e': ByteValue:=#27;
           't': ByteValue:=#9;
           'n': ByteValue:=#10;
-          'h','H','v','V': Include(WhitespaceKinds,ByteValue);
+          'h','H','v','V': Include(PropertyKinds,ByteValue);
           'f': ByteValue:=#12;
           'r': ByteValue:=#13;
           else
@@ -367,7 +374,7 @@ var
     if Index>=AtomEnd then Exit;
     Members:=[];
     SetLength(ClassRanges,0);
-    WhitespaceKinds:=[];
+    PropertyKinds:=[];
     ClassCategories:=[];
     while Index<AtomEnd do
     begin
@@ -414,7 +421,7 @@ var
       StartWord,EndWord:Char;
       NextMatch:SizeInt;
     end;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes,WhitespaceKinds:TClassBytes; ClassRanges:TClassRanges; ClassCategories:TUnicodeCategorySet; Alternatives:array of TAlternative;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes,PropertyKinds:TClassBytes; ClassRanges:TClassRanges; ClassCategories:TUnicodeCategorySet; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
@@ -483,10 +490,10 @@ var
         '[':
           begin
             InClass:=ByteValue in ClassBytes;
-            if not InClass and ((ClassCategories<>[]) or (WhitespaceKinds<>[]) or ((Ord(ByteValue)>127) and (Length(ClassRanges)>0))) then
+            if not InClass and ((ClassCategories<>[]) or (PropertyKinds<>[]) or ((Ord(ByteValue)>127) and (Length(ClassRanges)>0))) then
             begin
               Number:=ReadScalar(Value,Position,Length(Value));
-              InClass:=MatchesWhitespaceClass(WhitespaceKinds,Number) or
+              InClass:=MatchesSpecialPropertyClass(PropertyKinds,Number) or
                 ((ClassCategories<>[]) and (Number>=0) and (ScalarCategory(Number) in ClassCategories));
               for Range in ClassRanges do
                 if (Number>=Range.First) and (Number<=Range.Last) then
@@ -600,7 +607,7 @@ var
     if (AtomEnd=PatternAt) and (Pattern[PatternAt]='.') then CharacterClass:='.'
     else if (AtomEnd=PatternAt+1) and (Pattern[PatternAt]=#92) and
       (Pattern[PatternAt+1] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[PatternAt+1]
-    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,WhitespaceKinds,ClassRanges,ClassCategories,Negated) then
+    else if ParseBracketClass(Pattern,PatternAt,AtomEnd,ClassBytes,PropertyKinds,ClassRanges,ClassCategories,Negated) then
       CharacterClass:='[';
     if (CharacterClass=#0) and (AtomEnd=PatternAt) and
       (Pattern[PatternAt] in [' '..'~']) and
@@ -1030,7 +1037,7 @@ var
     TAtom=record
       Literal:Integer;
       Kind:Char;
-      ClassBytes,WhitespaceKinds:TClassBytes;
+      ClassBytes,PropertyKinds:TClassBytes;
       ClassRanges:TClassRanges;
       Categories,ClassCategories:TUnicodeCategorySet;
       Negated,Quantified,Assertion:Boolean;
@@ -1160,7 +1167,7 @@ var
     end;
 
     function ReadAtom:Boolean;
-    var ByteValue,SpaceKind:Char; StartAt:SizeInt; HexScalar:Integer;
+    var ByteValue,PropertyKind:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
       Result:=False;
       Atom.Kind:='L';
@@ -1204,7 +1211,7 @@ var
                 Inc(At);
               end;
               if (At>Length(Pattern)) or
-                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.WhitespaceKinds,Atom.ClassRanges,Atom.ClassCategories,Atom.Negated) then Exit;
+                 not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.PropertyKinds,Atom.ClassRanges,Atom.ClassCategories,Atom.Negated) then Exit;
               Inc(At);
               Atom.Kind:='[';
             end;
@@ -1218,16 +1225,16 @@ var
                 'd','D','s','S','w','W','b','B','A','Z','z','h','H','v','V','R': Atom.Kind:=ByteValue;
                 'p','P':
                   begin
-                    if not ReadCategory(At,Length(Pattern),Atom.Categories,SpaceKind) then Exit;
+                    if not ReadCategory(At,Length(Pattern),Atom.Categories,PropertyKind) then Exit;
                     Atom.Kind:=ByteValue;
-                    if SpaceKind<>#0 then
+                    if PropertyKind<>#0 then
                     begin
                       Atom.Kind:='[';
                       Atom.ClassBytes:=[];
                       Atom.ClassCategories:=[];
                       Atom.Negated:=False;
-                      if ByteValue='P' then SpaceKind:=Chr(Ord(SpaceKind) xor $20);
-                      Atom.WhitespaceKinds:=[SpaceKind];
+                      if ByteValue='P' then PropertyKind:=Chr(Ord(PropertyKind) xor $20);
+                      Atom.PropertyKinds:=[PropertyKind];
                     end;
                   end;
                 'N':
@@ -1321,7 +1328,7 @@ var
         '[':
           begin
             InClass:=(Value[Offsets[Position]] in Atom.ClassBytes) or
-              MatchesWhitespaceClass(Atom.WhitespaceKinds,Scalar) or
+              MatchesSpecialPropertyClass(Atom.PropertyKinds,Scalar) or
               ((Atom.ClassCategories<>[]) and (ScalarCategory(Scalar) in Atom.ClassCategories));
             if not InClass then
               for Range in Atom.ClassRanges do
@@ -1336,7 +1343,7 @@ var
         'N': Result:=Scalar<>10;
         'p','P': Result:=(ScalarCategory(Scalar) in
           Atom.Categories)=(Atom.Kind='p');
-        'h','H','v','V': Result:=MatchesWhitespace(Atom.Kind,Scalar);
+        'h','H','v','V': Result:=MatchesSpecialProperty(Atom.Kind,Scalar);
         'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
         's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
         'w','W': Result:=IsWordAt(Position)=(Atom.Kind='w');
@@ -1700,7 +1707,7 @@ var
         for Index:=LastPosition downto 1 do
         begin
           Repeats[Index]:=0;
-          if (Index<LastPosition) and MatchesWhitespace('v',Scalars[Index]) then
+          if (Index<LastPosition) and MatchesSpecialProperty('v',Scalars[Index]) then
           begin
             Repeats[Index]:=Index+1;
             if (Scalars[Index]=13) and (Scalars[Index+1]=10) then Inc(Repeats[Index]);
