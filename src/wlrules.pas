@@ -4207,7 +4207,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   Kind,OtherKind,Id,OtherId,BoardId,TableName,ColumnName,Guard,Scope,Original,Sql,RawTable,HistoryTable,HistoryColumn,Key,Condition,HistoryGuard:string;
   Value:TJSONData; Rows:TWLRows; Policy:TFieldPolicy;
   Planning,Missing,Remove,BeforeNull,AfterNull,Closing,CardsOnly,WholeBatch,Container,ImportedCreation:Boolean;
-  ContainerRevision:Int64;
+  ContainerRevision,SprintRevision:Int64;
+  SprintApplied:Boolean;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks,DailySql:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index:Integer;
@@ -4888,7 +4889,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
 begin
-  Result:=False; Error:='';
+  Result:=False; Error:=''; SprintApplied:=False;
   BoardId:=Str(Row,'boardId');
   BatchId:=Str(Row,'batchId');
   WholeBatch:=(BatchId<>'') and (Direction<>'restore');
@@ -5034,10 +5035,21 @@ begin
     if Pending<>nil then
     begin
       Value:=Pending.Arrays['revisions'].Items[SprintIndex];
-      if not (Value is TJSONNumber) then begin Error:='history-conflict'; Exit; end;
+      if not (Value is TJSONNumber) or not TryStrToInt64(Value.AsJSON,SprintRevision) or
+        (SprintRevision<0) or (SprintRevision>=High(LongInt)) then begin Error:='history-conflict'; Exit; end;
       Current:=ExactObject(PlainDocument(Original));
       try
-        if Current.Get('revision',Int64(-1))<>Value.AsInt64 then begin Error:='scrum-conflict'; Exit; end;
+        ContainerRevision:=Current.Get('revision',Int64(-1));
+        if ContainerRevision=SprintRevision+1 then
+        begin
+          BeforeSide:=TJSONObject(Put.Clone);
+          try
+            SprintApplied:=NormalizePlanning(Current) and NormalizePlanning(BeforeSide) and
+              (CanonicalHistoryValue(Current)=CanonicalHistoryValue(BeforeSide));
+          finally BeforeSide.Free; end;
+        end;
+        if not SprintApplied and (ContainerRevision<>SprintRevision) then
+        begin Error:='scrum-conflict'; Exit; end;
       finally Current.Free; end;
     end;
     if Remove then
@@ -5063,7 +5075,7 @@ begin
           Q(BoardId)+','+Q(Current.AsJSON)+'); ';
       finally Current.Free; end;
     end
-    else if ((Expected=nil) and (Direction<>'restore')) or not PreparePlanningUpdate(Mutation) then
+    else if not SprintApplied and (((Expected=nil) and (Direction<>'restore')) or not PreparePlanningUpdate(Mutation)) then
     begin Error:='history-conflict'; Exit; end;
   end
   else
@@ -5161,6 +5173,7 @@ begin
     Mutation:='json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
       ColumnName+',''$.scrumRevision''),0)+1)';
   if Remove then Mutation:='DELETE FROM '+TableName+' WHERE '+Scope+'; '
+  else if SprintApplied then Mutation:=''
   else if not (Missing or CardsOnly or Container) then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+
     ' THEN 1 ELSE json(''Scrum History changed'') END; '+HistoryChecks+CardChecks+IfThen(Remove,DailySql+Mutation,Mutation+DailySql)+CardSql;
