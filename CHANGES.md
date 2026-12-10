@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Ten native Scrum transfer cases passed in macOS WebKit on both apps.
+  They verify export access and field selection, round-trip snapshot
+  outcomes with new IDs, and repeat-safe imports into existing boards
+  in seven locales.
+
 - Six cases passed in macOS WebKit on fresh Weddy and WeLite builds.
   They verify backlog paging in Southern Sotho, English, and Hawaiian,
   multiple release assignment and undo, and read-only Scrum access.
