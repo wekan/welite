@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- The full linked SQLite HTTP suite verifies an anonymized native JSON
+  export scoped to one card and selected field groups, including card and
+  Scrum prose, exported user aliases, and unchanged stored data.
+
 - The linked SQLite shared HTTP suite verifies that disabling all exports
   returns HTTP 403 with no exported users, including when anonymization is
   enabled.

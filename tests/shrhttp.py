@@ -1033,6 +1033,27 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 assert status==403 and 'users' not in json.loads(body),(status,body)
                 client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
                 print('PASS: REST whole-board export uses typed data and honors the shared export guard')
+                client.command({'insert':'settings','documents':[dict(_id='export-settings',anonymizeExportUsers=True)]})
+                original_card=client.find('cards',card['_id'])[0]
+                client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},
+                    u={'$set':{'title':'Scoped @user','scrum':{'acceptanceCriteria':'Review @user'}}})]})
+                try:
+                    scoped_url=export_path+'?'+urlencode(dict(cardId=card['_id'],fields='title,people,scrum',attachments='false'))
+                    status,_,body=request('GET',scoped_url,token=token)
+                    assert status==200,(status,body)
+                    scoped=json.loads(body)
+                    exported_card,=scoped['cards']
+                    assert exported_card['_id']==card['_id'] and exported_card['title']=='Scoped @user1',scoped
+                    assert exported_card['scrum']['acceptanceCriteria']=='Review @user1',scoped
+                    assert {row['username'] for row in scoped['users']}=={'user1'},scoped
+                    assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
+                finally:
+                    client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
+                    changes={'$set':{'title':original_card['title']}}
+                    if 'scrum' in original_card:changes['$set']['scrum']=original_card['scrum']
+                    else:changes['$unset']={'scrum':''}
+                    client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},u=changes)]})
+                print('PASS: scoped and field-filtered JSON anonymizes card and Scrum prose without changing stored data')
 
                 create_card_path='/api/boards/b/lists/l/cards'
                 status,_,body=request('POST',create_card_path,dict(linkedId=card['_id'],swimlaneId='s'),token)

@@ -225,8 +225,7 @@ so a WeKan link opens the same page in WeLite.
   Deterministic restore rows and recovery from a finalized undo with a
   pending checkpoint are recorded in CHANGES.md.
   Extend imported people choices to external formats still missing them.
-  Verify native JSON anonymization across scoped and field-filtered exports,
-  and extend anonymization support to the other export formats.
+  Extend anonymization support to the other export formats.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual
