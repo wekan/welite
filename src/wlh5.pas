@@ -17043,13 +17043,15 @@ begin
 end;
 
 procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Username: string);
-var Language: TWLLanguage; Words: TWLTranslator;
+var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo: string;
 begin
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
+  Logo := '';
+  if ResolveTenant(Request, T) and TenantOpen(T) then Logo := SiteLogo(T.Db, 'customLoginLogoImageUrl');
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username)));
+      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo)));
   finally
     Words.Free;
   end;
