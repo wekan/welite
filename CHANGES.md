@@ -708,6 +708,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Resume an interrupted single-row sprint close undo or redo from a legacy
   shared History checkpoint. Preserve card revisions for moves already
   applied and retire the checkpoint in the same transaction as the replay.
+  Retrying a recovered redo with the same request ID returns the saved
+  result without advancing the sprint revision or writing another History row.
   Shared Chromium coverage verifies that a conflicting newer card edit
   leaves the card, closed sprint and checkpoint intact.
   Report a Scrum conflict when the sprint revision has advanced, preserving
