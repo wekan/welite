@@ -776,6 +776,49 @@ var
     Result:=ReplaceLiteralPattern(LeadingAnchor+Encoded+TrailingAnchor,Captures);
   end;
 
+  function ReplaceBoundedLiteralSequence:Boolean;
+  var OpenAt,CloseAt,CommaAt,Index:SizeInt;
+    Minimum,Maximum,RepeatCount,First,Last,Step:Integer;
+    Prefix,Suffix,Expanded:string;
+    Repeated, Ch:Char;
+    Lazy:Boolean;
+  begin
+    Result:=False;
+    OpenAt:=Pos('{',Pattern);
+    if OpenAt<2 then Exit;
+    CloseAt:=PosEx('}',Pattern,OpenAt+1);
+    if CloseAt=0 then Exit;
+    CommaAt:=PosEx(',',Pattern,OpenAt+1);
+    if (CommaAt<=OpenAt+1) or (CommaAt>=CloseAt-1) then Exit;
+    for Index:=OpenAt+1 to CloseAt-1 do
+      if (Index<>CommaAt) and not (Pattern[Index] in ['0'..'9']) then Exit;
+    if not TryStrToInt(Copy(Pattern,OpenAt+1,CommaAt-OpenAt-1),Minimum) or
+      not TryStrToInt(Copy(Pattern,CommaAt+1,CloseAt-CommaAt-1),Maximum) or
+      (Maximum<Minimum) or (Maximum>1000) then Exit;
+
+    Repeated:=Pattern[OpenAt-1];
+    if not (Repeated in [' '..'~']) then Exit;
+    Prefix:=Copy(Pattern,1,OpenAt-2);
+    Lazy:=(CloseAt<Length(Pattern)) and (Pattern[CloseAt+1]='?');
+    Suffix:=Copy(Pattern,CloseAt+1+Ord(Lazy),MaxInt);
+    if (Prefix='') and (Suffix='') then Exit;
+    for Ch in Prefix+Repeated+Suffix do
+      if Ch in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
+
+    // Expand only while the generated alternatives fit the portable pattern budget.
+    if (Maximum-Minimum+1)*(Length(Prefix)+Maximum+Length(Suffix)+1)>800 then Exit;
+    if Lazy then begin First:=Minimum; Last:=Maximum; Step:=1; end
+    else begin First:=Maximum; Last:=Minimum; Step:=-1; end;
+    Expanded:=''; RepeatCount:=First;
+    repeat
+      if Expanded<>'' then Expanded:=Expanded+'|';
+      Expanded:=Expanded+Prefix+StringOfChar(Repeated,RepeatCount)+Suffix;
+      if RepeatCount=Last then Break;
+      Inc(RepeatCount,Step);
+    until False;
+    Result:=ReplaceLiteralPattern(Expanded,NoCaptures);
+  end;
+
   procedure Append(const Text:string);
   begin
     if Length(Text)>OutputLimit-Length(Output) then raise ERangeError.Create('String Template output limit');
@@ -796,7 +839,8 @@ begin
       'u': ;
       else Exit;
     end;
-  if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence then Exit(True);
+  if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
+    ReplaceBoundedLiteralSequence then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');

@@ -194,6 +194,10 @@ begin
   ExpectReplacement('b','a*','g','X','XbX');
   ExpectReplacement('bbb','a{1}','g','X','bbb');
   ExpectReplacement('xaaa'+#10+'aaa','^a+$','gm','X','xaaa'+#10+'X');
+  ExpectReplacement('猫preaaaa! preaa! prea!','prea{2,4}!','g','X','猫X X prea!');
+  ExpectReplacement('aaaaa','a{2,4}a','','<$&>','<aaaaa>');
+  ExpectReplacement('aaaaa','a{2,4}?a','','<$&>','<aaa>aa');
+  ExpectReplacement('猫b aab ab','a{0,2}b','gi','X','猫X X X');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));

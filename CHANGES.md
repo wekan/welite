@@ -214,6 +214,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage verifies exact literal counts in both card views.
   A standalone ASCII literal also accepts variable repetition, including
   greedy and lazy ranges and open-ended counts.
+  A bounded ASCII repeat can appear between fixed literal text, as in
+  `prea{2,4}!`, within the portable pattern size limit.
   Shared Chromium coverage verifies greedy and lazy literal ranges in both card views.
   Standalone classes and dots also accept exact, ranged and open-ended
   repetition counts such as `{2}`, `{2,4}` and `{2,}`.
