@@ -159,7 +159,7 @@ var
     SpaceBytes=[#9,#10,#12,#13,' '];
     WordBytes=['0'..'9','a'..'z','A'..'Z','_'];
     AllBytes=[#0..#255];
-  var Index,Endpoint:SizeInt; LowCode,HighCode:Integer; Member:AnsiChar;
+  var Index,FirstMember,Endpoint:SizeInt; LowCode,HighCode:Integer; Member:AnsiChar;
     IsSingle,HighSingle:Boolean;
     Members:set of AnsiChar;
 
@@ -246,7 +246,7 @@ var
           else Exit;
         end;
       end
-      else if ByteValue in ['[',']'] then Exit;
+      else if (ByteValue='[') or ((ByteValue=']') and (Index-1<>FirstMember)) then Exit;
       Number:=Ord(ByteValue);
       Result:=True;
     end;
@@ -257,6 +257,7 @@ var
     Index:=PatternAt+1;
     Negated:=Pattern[Index]='^';
     if Negated then Inc(Index);
+    FirstMember:=Index;
     if Index>=AtomEnd then Exit;
     Members:=[];
     SetLength(ClassRanges,0);
@@ -1061,6 +1062,8 @@ var
         case ByteValue of
           '[':
             begin
+              if (At<=Length(Pattern)) and (Pattern[At]='^') then Inc(At);
+              if (At<=Length(Pattern)) and (Pattern[At]=']') then Inc(At);
               while (At<=Length(Pattern)) and (Pattern[At]<>']') do
               begin
                 if Copy(Pattern,At,2)='[:' then

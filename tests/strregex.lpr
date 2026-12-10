@@ -388,5 +388,9 @@ begin
   ExpectReplacement(#9+#10+'x','[\x9-\xA]+','','X','Xx');
   ExpectReplacement(#10+'Z','(\xA)(Z)','','<$2>','<Z>');
   if ParamStr(1)='portable' then ExpectFallback('Z','\xZ','','X');
+  ExpectReplacement(']a]x','[]a]+','g','X','Xx');
+  ExpectReplacement('猫]12','([]]+)(\d+)','','<$2:$1>','猫<12:]>');
+  ExpectReplacement('ab]cd','[^]]+','g','X','X]X');
+  ExpectFallback(']', '[]', '', 'X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
