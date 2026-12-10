@@ -1117,7 +1117,7 @@ var
     Result:=ReplaceLiteralPattern(LeadingAnchor+Encoded+TrailingAnchor,Captures);
   end;
 
-  function ReplaceAtomSequence:Boolean;
+  function ReplaceAtomSequence(ExpandExactCounts:Boolean):Boolean;
   const MaxAtoms=200;
   type
     TAtom=record
@@ -1902,8 +1902,25 @@ var
       end;
       if (Length(Atoms)>=MaxAtoms) or not ReadAtom then Exit;
       if Atom.Maximum=0 then Continue;
-      SetLength(Atoms,Length(Atoms)+1);
-      Atoms[High(Atoms)]:=Atom;
+      // Expand exact counts inside groups so outer quantifiers can use the
+      // fixed-width matcher. Keep the compact atom if expansion would exceed
+      // the atom budget.
+      BodyStart:=Length(Atoms);
+      if ExpandExactCounts and (Depth>0) and not Atom.Assertion and (Atom.Kind<>'R') and
+         (Atom.Minimum=Atom.Maximum) and (Atom.Minimum>1) and
+         (BodyStart+Atom.Minimum<=MaxAtoms) then
+      begin
+        SetLength(Atoms,BodyStart+Atom.Minimum);
+        Atom.Minimum:=1;
+        Atom.Maximum:=1;
+        Atom.Quantified:=False;
+        for MemberIndex:=BodyStart to High(Atoms) do Atoms[MemberIndex]:=Atom;
+      end
+      else
+      begin
+        SetLength(Atoms,BodyStart+1);
+        Atoms[BodyStart]:=Atom;
+      end;
     end;
     if (Depth<>0) or (SpecialCount=0) then Exit;
     for AtomIndex:=0 to High(Atoms) do
@@ -2185,7 +2202,7 @@ begin
       else Exit;
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
-    ReplaceAtomSequence then Exit(True);
+    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');

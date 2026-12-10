@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
+- Exact counts on single-width atoms can form fixed-width groups inside
+  unbounded repeats. Captures retain the last iteration, and compact matching
+  stays available for patterns whose expansion exceeds the atom budget.
 - Zero-count atoms and groups preserve fixed width inside unbounded
   repeats. Skipped captures expand to empty text.
 - Exact-one quantifiers on atoms and nested groups preserve fixed width
