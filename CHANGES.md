@@ -191,6 +191,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   long s with S, preserving the original text in captured matches.
   The same folds apply to explicit members and ASCII ranges in bracket classes,
   while shorthand and POSIX classes retain ASCII membership.
+  Shared Chromium coverage verifies the folded bracket ranges in both card views.
   Shared Chromium coverage verifies the original characters in both card views.
   Bell and escape character escapes also work in literals, classes and captures.
   The portable matcher also accepts ASCII control escapes such as `\cA`
