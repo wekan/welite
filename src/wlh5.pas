@@ -11559,14 +11559,15 @@ begin
         ((Args.Count = 3) and (Args.Items[2].JSONType <> jtString)) then
       begin SendJsonAnswer(Response, 400, '{"error":400,"reason":"Match failed"}'); Exit; end;
       Id := Args.Items[0].AsString;
-      if (Id = '') or (Pos(#0, Id) > 0) then begin SendJsonAnswer(Response, 404, '{"error":"not found"}'); Exit; end;
+      if (Id = '') or (Pos(#0, Id) > 0) then begin SendJsonAnswer(Response, 403, '{"error":"error-notAllowed"}'); Exit; end;
       R := T.Db.Query('SELECT l.cardId,c.boardId FROM checklists l JOIN cards c ON c.id=l.cardId WHERE l.id=' + QuotedStr(Id) + ';');
-      if Length(R) <> 1 then begin SendJsonAnswer(Response, 404, '{"error":"not found"}'); Exit; end;
+      if Length(R) <> 1 then begin SendJsonAnswer(Response, 403, '{"error":"error-notAllowed"}'); Exit; end;
       Error := '';
       if Args.Count = 3 then Error := Args.Items[2].AsString;
       Code := EditViewChecklistText(T, S.UserId, R[0][1], R[0][0], Id, Args.Items[1].AsString, Error, False, OutDoc);
       try
-        if Code <> 200 then SendJsonAnswer(Response, Code, '{"error":"checklist-text-edit"}')
+        if (Code = 403) or (Code = 404) then SendJsonAnswer(Response, 403, '{"error":"error-notAllowed"}')
+        else if Code <> 200 then SendJsonAnswer(Response, Code, '{"error":"checklist-text-edit"}')
         else
         begin
           if OutDoc.Get('applied', False) then AnnounceToAll;

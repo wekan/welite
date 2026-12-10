@@ -74,6 +74,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Restore, undo, and redo saved bulk checklist edits from History,
   including item order, completion and additions or removals. The
   SQLite transaction refuses stale snapshots without applying any items.
+- Return the checklist-edit permission error before validating a confirmation
+  token. The shared browser suite verifies preview, cancel, stale confirmation,
+  undo, redo, restore, and rejection of requests from outside the board.
 - Show the 85th-percentile Forecast date on minicards when the board
   enables it. The tooltip also gives the 50th-percentile date, calculated
   from recent completed cards the viewer can access.

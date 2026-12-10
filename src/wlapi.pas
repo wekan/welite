@@ -16626,12 +16626,6 @@ begin
   Output := nil;
   if (Length(Text) > ChecklistTextMaxLength * 4) or (Length(UTF8Decode(Text)) > ChecklistTextMaxLength) or
     (Pos(#0, Text) > 0) then Exit(400);
-  if Token <> '' then
-  begin
-    if Length(Token) <> 64 then Exit(409);
-    for i := 1 to Length(Token) do
-      if not (Token[i] in ['0'..'9','a'..'f']) then Exit(409);
-  end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, '', Guard);
   if Result <> 200 then Exit;
   CardQuery := 'SELECT c.listId,c.swimlaneId,l.title FROM cards c JOIN checklists l ON l.cardId=c.id ' +
@@ -16639,6 +16633,12 @@ begin
     'AND l.id=' + QuotedStr(ChecklistId);
   CardRows := T.Db.Query(CardQuery + ';');
   if Length(CardRows) <> 1 then Exit(404);
+  if Token <> '' then
+  begin
+    if Length(Token) <> 64 then Exit(409);
+    for i := 1 to Length(Token) do
+      if not (Token[i] in ['0'..'9','a'..'f']) then Exit(409);
+  end;
   Scope := 'cardId=' + QuotedStr(CardId) + ' AND checklistId=' + QuotedStr(ChecklistId);
   ItemQuery := 'SELECT json_group_array(json_object(''$id'',id,''title'',title,''sort'',sort,''isFinished'',isFinished,' +
     '''boardId'',boardId,''createdAt'',createdAt,''dueAt'',dueAt,''assigneeId'',assigneeId,''modifiedAt'',modifiedAt)) ' +
