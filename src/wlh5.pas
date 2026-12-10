@@ -7264,6 +7264,15 @@ var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needl
     Result:='';
     if Query<>nil then Result:=Query.Values[Name];
   end;
+  function TableListOptions(const Selected,SelectedLane:string):string;
+  var N:Integer;
+  begin
+    Result:='';
+    for N:=0 to High(Lists) do
+      Result:=Result+'<option value="'+HtmlAttr(Lists[N][0])+'" data-swimlane="'+HtmlAttr(Lists[N][2])+'"'+
+        IfThen(Lists[N][0]=Selected,' selected','')+
+        IfThen((Lists[N][2]<>'') and (Lists[N][2]<>SelectedLane),' hidden disabled','')+'>'+E(Lists[N][1])+'</option>';
+  end;
   function PageLink(Number:Integer; const Caption:string):string;
   begin
     Result:='<a href="'+HtmlAttr(Base+'&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+
@@ -7315,7 +7324,7 @@ begin
     Filter+Needle+' ORDER BY '+Order+' LIMIT '+IntToStr(PageSize+1)+' OFFSET '+IntToStr((PageNumber-1)*PageSize)+';');
   if Writable then
   begin
-    Lists:=Db.Query('SELECT id,title FROM lists WHERE boardId='+QuotedStr(BoardId)+
+    Lists:=Db.Query('SELECT id,title,COALESCE(swimlaneId,'''') FROM lists WHERE boardId='+QuotedStr(BoardId)+
       ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
     Swimlanes:=Db.Query('SELECT id,title FROM swimlanes WHERE boardId='+QuotedStr(BoardId)+
       ' AND archived=0 ORDER BY sort,id;');
@@ -7363,7 +7372,7 @@ begin
       Result:=Result+'<td><details><summary>'+E(Words.Text('move','Move'))+'</summary>'+
         '<form class="js-table-view-move-card" method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+
         '/cards/'+HtmlAttr(HTTPEncode(Row[0]))+'/move-to"><input type="hidden" name="returnTable" value="1">'+
-        '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+PlaceOptions(Lists,Row[10])+'</select></label> '+
+        '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+TableListOptions(Row[10],Row[9])+'</select></label> '+
         '<label>'+E(Words.Text('swimlane','Swimlane'))+' <select name="swimlaneId">'+PlaceOptions(Swimlanes,Row[9])+'</select></label> '+
         '<button type="submit">'+E(Words.Text('move','Move'))+'</button></form></details></td>';
     Result:=Result+'</tr>';
@@ -7382,7 +7391,7 @@ begin
         '<input type="hidden" name="returnTable" value="1">'+
         '<input type="hidden" name="position" value="bottom">'+
         '<label>'+E(Words.Text('title','Title'))+' <input name="title" required></label> '+
-        '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+PlaceOptions(Lists,'')+'</select></label> '+
+        '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+TableListOptions('',Swimlanes[0][0])+'</select></label> '+
         '<label>'+E(Words.Text('swimlane','Swimlane'))+' <select name="swimlaneId">'+PlaceOptions(Swimlanes,'')+'</select></label> '+
         '<button class="primary" type="submit">'+E(Words.Text('add-card','Add Card'))+'</button></form>';
   Result:=Result+'</section>';

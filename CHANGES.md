@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Table add and move forms offer lists compatible with the selected
+  swimlane. WebKit verifies that changing lanes selects a valid list.
+
 - Table view provides a Move control for changing a card’s list and
   swimlane on the same board. WebKit verifies the saved list and swimlane
   after a cross-swimlane move and the return to Table view.
