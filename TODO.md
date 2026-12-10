@@ -223,7 +223,7 @@ so a WeKan link opens the same page in WeLite.
   Excel import, PDF export, rule trigger variable, and subtask landing-list
   specs are recorded in CHANGES.md, along with the full settings reorder
   spec, Table view layout controls, Time view title rendering, manual and automatic list width,
-  the Scrum metadata editor during live board refreshes, and checklist menu workflows.
+  the Scrum metadata editor during live board refreshes, checklist menu workflows, and card custom-field editors.
   Verify the upstream linked String Template assertions against Meteor’s
   client collections. The shared HTML response checks are in CHANGES.md.
   Deterministic restore rows and recovery from a finalized undo with a

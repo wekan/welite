@@ -2004,7 +2004,12 @@ begin
     Id := R[i][0]; Name := R[i][1]; Kind := R[i][2]; Value := R[i][3];
     if not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, Id, False) then Continue;
     Editable := Writable and ViewFieldAllowed(Db, S.UserId, BoardId, CardId, Id, True);
-    Items := Db.Query('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(Id) + ' ORDER BY sort,id;');
+    if IsShared(Db) and ((Kind='dropdown') or (Kind='dropdownMultiSelect')) then
+      Items := Db.Query('SELECT json_extract(value,''$._id''),json_extract(value,''$.name'') FROM json_each(' +
+        'wl_plain(' + QuotedStr(ReadModelSjson(Db,'custom_fields','customFields',Id)) +
+        '),''$.settings.dropdownItems'') WHERE type=''object'' ORDER BY CAST(key AS INTEGER);')
+    else
+      Items := Db.Query('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(Id) + ' ORDER BY sort,id;');
     // The value as it is shown.
     Shown := Value;
     Arr := nil;
@@ -2063,8 +2068,15 @@ begin
         Result:=Result+MarkdownViewer(Shown,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))
       else
       Result := Result + '<a class="js-edit-card-custom-field-value" href="#" title="' + HtmlAttr(Words.Text('edit', 'Edit')) +
-        '" aria-label="' + HtmlAttr(Words.Text('edit', 'Edit')) + '">' +
-        IfThen(Shown <> '', E(Shown), '<i class="fa fa-pencil-square-o" aria-hidden="true"></i>') + '</a>';
+        '" aria-label="' + HtmlAttr(Words.Text('edit', 'Edit')) + '">';
+      if (Kind<>'stringtemplate') or (Shown='') then
+      begin
+        if Shown='' then Result:=Result+'<i class="fa fa-pencil-square-o" aria-hidden="true"></i>'
+        else if Kind='text' then
+          Result:=Result+MarkdownViewer(Shown,SharedSettingOn(Db,'renderLinksAsPlainText'),SharedSettingOn(Db,'alwaysShowCodeAsText'))
+        else Result:=Result+E(Shown);
+        Result:=Result+'</a>';
+      end;
       if Kind = 'text' then
         Editor := '<textarea class="editor" name="value" dir="auto" aria-label="' + HtmlAttr(Name) + '">' + E(Value) + '</textarea>'
       else if Kind = 'number' then

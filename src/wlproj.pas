@@ -128,11 +128,11 @@ end;
 function CustomInsert(Value:TJSONData;const FieldType:string;Field:TJSONObject):TJSONData;
 var Kind:string;Schema:TJSONObject;
 begin
-  if (FieldType='text') or (FieldType='dropdown') or (FieldType='stringtemplate') then Kind:='string'
+  if (FieldType='text') or (FieldType='dropdown') then Kind:='string'
   else if (FieldType='number') or (FieldType='currency') then Kind:='double'
   else if FieldType='checkbox' then Kind:='bool'
   else if FieldType='date' then Kind:='date'
-  else if FieldType='dropdownMultiSelect' then Kind:='array'
+  else if (FieldType='dropdownMultiSelect') or (FieldType='stringtemplate') then Kind:='array'
   else begin Invalid;Exit(nil);end;
   Schema:=TJSONObject.Create(['t',Kind]);
   try Result:=CustomUpdate(Value,Schema,Field);finally Schema.Free;end;

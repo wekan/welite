@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Render editable text fields with the Markdown viewer, preserve shared
+  dropdown option order, and save new String Template values as arrays.
+  Both card custom-field editor tests pass in WebKit.
+
 - Name the checklist export popup for its scope and remove cleared item
   assignees from shared Mongo documents. WebKit verifies scoped JSON, Excel
   and PDF exports, renaming, editing, deletion, moving and copying checklists,

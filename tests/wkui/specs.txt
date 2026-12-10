@@ -674,6 +674,7 @@ time-history.e2e.js: = REST time corrections, move reasons, retained activity an
 time-history.e2e.js: activity timestamps are exact inline text (#1673)
 time-history.e2e.js: checklist completion activity survives deleting its checklist (#1598)
 weddy-specs/20-checklist-export.e2e.js
+weddy-specs/21-card-custom-fields.e2e.js
 weddy-specs/29-checklist-item-cross-drag.e2e.js
 weddy-specs/30-checklist-text-selection.e2e.js
 structural-selection.e2e.js
