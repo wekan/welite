@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- With user anonymization enabled, the HTML5 board menu offers native
+  JSON and ZIP downloads. The existing macOS WebKit board-menu test
+  still passes for both JSON attachment modes.
+
 - Native WeKan ZIP downloads use the same user anonymization policy as
   board JSON. The linked SQLite HTTP suite verifies anonymized card and
   Scrum prose inside `wekan.json` in a scoped ZIP download.

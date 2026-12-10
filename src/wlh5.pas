@@ -3197,7 +3197,7 @@ end;
 // board.pug's sidebar: the board's members, the board menu (boardMenuPopup,
 // its Archived Items) and the Archive (archivesSidebar) with its restore.
 function BoardExportPopup(Words: TWLTranslator; const BoardId: string; const CardId: string = '';
-  const ListId: string = ''; Scoped: Boolean = False): string;
+  const ListId: string = ''; Scoped: Boolean = False; NativeOnly: Boolean = False): string;
 const
   Parts: array[0..16] of string = ('description','board-info','people','labels','dates','voting','custom-fields','board-header','activities','checklists','comments','attachments','subtasks',
     'poker','stickers','locations','dependencies');
@@ -3245,6 +3245,11 @@ begin
       E(Words.Text(Keys[I], Captions[I])) + '</span></a></li>';
   end;
   Result := Result + '</ul><ul class="pop-over-list export-board-pane-formats">';
+  if NativeOnly then
+    Exit(Result+'<li><a class="js-export-fields" download href="'+Base+'/export?download=1">WeKan JSON</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export?download=1&amp;attachments=false">WeKan JSON ('+
+      E(Words.Text('export-board-without-attachments','without attachments'))+')</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/exportZip">WeKan ZIP</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +
@@ -3487,7 +3492,7 @@ begin
       '</p></div></template><span class="js-open-pop-on-load" data-pop="restore-all-skipped" hidden></span>';
   CanImport := Writable and BoardCanWrite(Db, S.UserId, BoardId) and not SharedSettingOn(Db, 'disableAllImport');
   CanExport := (ViewAssignedOnly = '') and BoardCanRead(Db, S.UserId, BoardId) and
-    not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers');
+    not SharedSettingOn(Db, 'disableAllExport');
   Result := '<div class="board-sidebar sidebar"><a class="sidebar-xmark js-close-sidebar" href="#" aria-label="' +
     HtmlAttr(Words.Text('close', 'Close')) + '">&#10005;</a>' +
     '<div class="sidebar-content js-board-search is-hidden"><a class="fa fa-arrow-left js-back-home" href="#" aria-label="' +
@@ -3581,7 +3586,7 @@ begin
     IfThen(CanExport, '<li><a class="js-export-board" href="#">' + E(Words.Text('export', 'Export')) + '</a></li>', '') +
     IfThen(CanImport, '<li><a class="js-open-board-zip-import" data-pop="existing-board-zip-import" href="#">' +
       E(Words.Text('import', 'Import')) + '</a></li>', '') +
-    '</ul></div></template>' + IfThen(CanExport, BoardExportPopup(Words, BoardId), '') +
+    '</ul></div></template>' + IfThen(CanExport, BoardExportPopup(Words, BoardId, '', '', False, SharedSettingOn(Db,'anonymizeExportUsers')), '') +
     IfThen(CanImport, BoardZipImportPopup(Words, BoardId), '') +
     IfThen(BoardCanAdmin(Db, S.UserId, BoardId), ContainerSettingsPopup(Db, Words, BoardId, 'swimlane') +
       ContainerSettingsPopup(Db, Words, BoardId, 'list'), '') +
