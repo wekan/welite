@@ -266,6 +266,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Consuming variable-width groups support finite greedy and lazy repeat
   ranges within the 200-atom expansion limit. The Pascal suite verifies
   zero-minimum ranges and captures retained across skipped iterations.
+  The suite also verifies nested ranges, including optional captures
+  carried across copies and lazy outer ranges that leave a suffix intact.
   Shared Chromium coverage verifies greedy and lazy ranges in both card views.
   Shared Chromium coverage verifies this behavior in both card views.
   A zero-count quantifier skips a variable-width group and substitutes
