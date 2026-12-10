@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Wrike workbooks export blocking relationships as finish-to-start
+  dependencies using the workbook task keys. The shared macOS WebKit test
+  verifies deduplication and field selection in single-board and ZIP exports.
+
 - Shared macOS WebKit coverage verifies dates and people field selection
   in Planner, Wrike, Teamwork.com, Businessmap, and monday.com workbooks.
   It also checks descriptions in all five formats and labels in Planner,

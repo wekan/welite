@@ -1118,9 +1118,9 @@ begin
 end;
 
 procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
-var Report,Cards,Lanes,Ids,Members:TJSONArray; Keys,Lists,Users,StatusGroups:TJSONObject;
+var Report,Cards,Lanes,Ids,Members,Dependencies,Predecessors:TJSONArray; Keys,Lists,Users,StatusGroups,DependsByCard:TJSONObject;
   Card,Row:TJSONObject; LaneNames,People:TStringList;
-  I,J,K,NextKey:Integer; LaneName,BoardName,Key,ParentKey,Title,Status,Group,Name,Field:string;
+  I,J,K,NextKey:Integer; LaneName,BoardName,Key,ParentKey,Title,Status,Group,Name,Field,Target,Predecessor,Depends,Ref:string;
 
   function Day(const DateField:string):string;
   var At:TDateTime;
@@ -1150,6 +1150,7 @@ var Report,Cards,Lanes,Ids,Members:TJSONArray; Keys,Lists,Users,StatusGroups:TJS
 begin
   Report:=TJSONArray.Create;
   Keys:=TJSONObject.Create; Lists:=TJSONObject.Create; Users:=TJSONObject.Create; StatusGroups:=TJSONObject.Create;
+  DependsByCard:=TJSONObject.Create;
   LaneNames:=TStringList.Create; People:=TStringList.Create;
   try
     People.Delimiter:=','; People.StrictDelimiter:=True;
@@ -1183,6 +1184,36 @@ begin
         if not Active(Card) or (CardLane(Card)<>LaneName) then Continue;
         Keys.Add(Card.Get('_id',''),IntToStr(NextKey));
         Inc(NextKey);
+      end;
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      Key:=Card.Get('_id','');
+      if Keys.Find(Key)=nil then Continue;
+      Dependencies:=Card.Get('cardDependencies',TJSONArray(nil));
+      if Dependencies=nil then Continue;
+      for J:=0 to Dependencies.Count-1 do
+      begin
+        Row:=Dependencies.Objects[J];
+        Target:=Key;
+        Predecessor:=Row.Get('cardId','');
+        if (Predecessor=Target) or (Keys.Find(Predecessor)=nil) then Continue;
+        case Row.Get('type','') of
+          'blocks': begin Target:=Predecessor; Predecessor:=Key; end;
+          'is-blocked-by': ;
+          else Continue;
+        end;
+        Predecessors:=DependsByCard.Get(Target,TJSONArray(nil));
+        if Predecessors=nil then
+        begin
+          Predecessors:=TJSONArray.Create;
+          DependsByCard.Add(Target,Predecessors);
+        end;
+        Ref:=Keys.Get(Predecessor,'')+'FS';
+        K:=0;
+        while (K<Predecessors.Count) and (Predecessors.Strings[K]<>Ref) do Inc(K);
+        if K=Predecessors.Count then Predecessors.Add(Ref);
       end;
     end;
     Report.Add(TJSONArray.Create(['Key','Parent Task','Title','Default task workflow','Default project workflow',
@@ -1223,13 +1254,22 @@ begin
           if K>0 then Name:=Name+', ';
           Name:=Name+People[K];
         end;
+        Depends:='';
+        Predecessors:=DependsByCard.Get(Card.Get('_id',''),TJSONArray(nil));
+        if Predecessors<>nil then
+          for J:=0 to Predecessors.Count-1 do
+          begin
+            if J>0 then Depends:=Depends+', ';
+            Depends:=Depends+Predecessors.Strings[J];
+          end;
         Report.Add(TJSONArray.Create([StrToInt(Key),ParentKey,Title,'','',BoardName,Group,Status,'',Name,
-          Day('startAt'),'',Day('dueAt'),'','',Card.Get('description','')]));
+          Day('startAt'),'',Day('dueAt'),Depends,'',Card.Get('description','')]));
         Inc(NextKey);
       end;
     end;
     WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,'Tasks');
   finally
+    DependsByCard.Free;
     People.Free; LaneNames.Free; StatusGroups.Free; Users.Free; Lists.Free; Keys.Free; Report.Free;
   end;
 end;
