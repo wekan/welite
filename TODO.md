@@ -302,18 +302,7 @@ The design above remains the acceptance criteria. Move verified items to [CHANGE
 Platform and browser claims require testing on those targets.
 
 - [ ] Implement and verify FerretDB SQLite interoperability from the actual storage format.
-  Completed storage and credential milestones are recorded in [CHANGES.md](CHANGES.md).
-  Argon2 v19 PHC parsing, configurable verification budgets and live/HTTP logins now pass on both backends.
-  Legacy v16/versionless Argon2 now passes official C-reference, live database and HTTP tests.
-  Optional private Argon2 secret files and secret-bound token issuance/revocation now pass C/HTTP/live tests.
-  Password-only routes now enforce active-factor, required-factor and deployment LDAP policy with durable revocation.
-  Portable TOTP now passes RFC/Python vectors, Meteor-window and replay-boundary tests in checked/normal builds.
-  Durable OTP replay claims now pass concurrent/rollback/restart tests and shared-adapter cleanup.
-  Password/OTP proofs and atomic factor-bound web/API token issuance now pass concurrency, rollback and live shared-account tests.
-  Durable pre-authentication account/peer/tenant reservations now pass concurrency, rollback, bounded cleanup and shared-store tests.
-  HTTP form/JSON OTP login and shared durable attempt limits now pass both-backend HTTP and no-JS/no-cookie Chromium tests.
-  Limited enrollment proofs, private pending setup and atomic activation now pass concurrency, rollback and shared BSON tests.
-  HTTP enrollment/confirmation, required-factor registration and shared attempt limits now pass both-backend HTTP and no-JS/no-cookie Chromium tests.
+  Completed storage, Argon2 credential, OTP login and enrollment milestones are recorded in [CHANGES.md](CHANGES.md).
   Shared auth now binds to the users collection UUID/table, rejects stale proofs/tokens and verifies atomic recreation/legacy-upgrade cleanup.
   Owned physical model unique keys now protect direct Mongo and SQL username writes, with mixed-writer and ownership/repair tests.
   Meteor SHA256/base64 digests and typed resume-array append/remove/clear now pass TEXT/JSONB, concurrency and live BSON tests.
