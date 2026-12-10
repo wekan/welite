@@ -218,6 +218,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   `prea{2,4}!`. A single repeat in fixed text also accepts `+`, `*`, and
   open-ended counts such as `{2,}`.
   Line and absolute anchors can surround the full repeated sequence.
+  Fixed text surrounding the repeat can include escaped punctuation and
+  whitespace.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

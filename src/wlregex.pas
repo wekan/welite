@@ -780,9 +780,38 @@ var
   var OpenAt,CloseAt,CommaAt,Index,Cursor,SearchAt,Found,RunStart,RunEnd,PreviousRunStart,PreviousRunEnd,
     Finish,FirstFinish,LastFinish,Step:SizeInt;
     Minimum,Maximum:Integer;
-    Prefix,Suffix,Subject,Text:string;
+    Prefix,Suffix,Subject,Text,Decoded:string;
     Repeated, Ch:Char;
     Lazy,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode:Boolean;
+
+    function DecodeLiteral(const Encoded:string; out Plain:string):Boolean;
+    var Offset:SizeInt; ByteValue:Char;
+    begin
+      Result:=False; Plain:=''; Offset:=1;
+      while Offset<=Length(Encoded) do
+      begin
+        ByteValue:=Encoded[Offset];
+        if ByteValue=#92 then
+        begin
+          Inc(Offset);
+          if Offset>Length(Encoded) then Exit;
+          ByteValue:=Encoded[Offset];
+          case ByteValue of
+            't': ByteValue:=#9;
+            'n': ByteValue:=#10;
+            'v': ByteValue:=#11;
+            'f': ByteValue:=#12;
+            'r': ByteValue:=#13;
+            '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
+            else Exit;
+          end;
+        end
+        else if ByteValue in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
+        Plain:=Plain+ByteValue;
+        Inc(Offset);
+      end;
+      Result:=True;
+    end;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
     var J:SizeInt;
@@ -804,12 +833,16 @@ var
 
   begin
     Result:=False;
-    OpenAt:=Pos('{',Pattern);
-    if OpenAt=0 then
+    OpenAt:=1;
+    while OpenAt<=Length(Pattern) do
     begin
-      OpenAt:=2;
-      while (OpenAt<=Length(Pattern)) and not (Pattern[OpenAt] in ['?','*','+']) do Inc(OpenAt);
-      if OpenAt>Length(Pattern) then Exit;
+      if Pattern[OpenAt]=#92 then Inc(OpenAt)
+      else if Pattern[OpenAt] in ['{','?','*','+'] then Break;
+      Inc(OpenAt);
+    end;
+    if (OpenAt<2) or (OpenAt>Length(Pattern)) then Exit;
+    if Pattern[OpenAt]<>'{' then
+    begin
       CloseAt:=OpenAt;
       Minimum:=Ord(Pattern[OpenAt]='+');
       if Pattern[OpenAt]='?' then Maximum:=1 else Maximum:=MaxInt;
@@ -837,13 +870,19 @@ var
     AbsoluteStart:=Copy(Prefix,1,2)=#92+'A';
     AbsoluteEnd:=Copy(Suffix,Length(Suffix)-1,2)=#92+'z';
     StartAnchor:=AbsoluteStart or (Copy(Prefix,1,1)='^');
-    EndAnchor:=AbsoluteEnd or (Copy(Suffix,Length(Suffix),1)='$');
+    Index:=Length(Suffix)-1;
+    while (Index>=1) and (Suffix[Index]=#92) do Dec(Index);
+    AbsoluteEnd:=AbsoluteEnd and Odd(Length(Suffix)-1-Index);
+    EndAnchor:=AbsoluteEnd or ((Copy(Suffix,Length(Suffix),1)='$') and not Odd(Length(Suffix)-1-Index));
     Delete(Prefix,1,Ord(StartAnchor)+Ord(AbsoluteStart));
     SetLength(Suffix,Length(Suffix)-Ord(EndAnchor)-Ord(AbsoluteEnd));
     MultilineMode:=(Options and Multiline)<>0;
     if (Prefix='') and (Suffix='') then Exit;
-    for Ch in Prefix+Repeated+Suffix do
-      if Ch in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
+    if not DecodeLiteral(Prefix,Decoded) then Exit;
+    Prefix:=Decoded;
+    if not DecodeLiteral(Suffix,Decoded) then Exit;
+    Suffix:=Decoded;
+    if Repeated in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
 
     Subject:=Value;
     if (Options and Caseless)<>0 then
