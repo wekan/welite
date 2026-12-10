@@ -1042,6 +1042,16 @@ var
       Result:=True;
     end;
 
+    function FoldLiteral(Scalar:Integer):Integer;
+    begin
+      case Scalar of
+        0..127: Result:=Ord(UpCase(Char(Scalar)));
+        $212A: Result:=Ord('K');
+        $017F: Result:=Ord('S');
+        else Result:=Scalar;
+      end;
+    end;
+
     function ReadAtom:Boolean;
     var ByteValue:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
@@ -1089,6 +1099,8 @@ var
               if (At>Length(Pattern)) or
                  not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.WhitespaceKinds,Atom.ClassRanges,Atom.Negated) then Exit;
               Inc(At);
+              if CaselessMode and ((Pos(#$E2#$84#$AA,Value)>0) or
+                (Pos(#$C5#$BF,Value)>0)) then Exit;
               Atom.Kind:='[';
             end;
           '.': Atom.Kind:='.';
@@ -1132,8 +1144,9 @@ var
       end;
       if CaselessMode and (Atom.Kind='L') then
       begin
+        Atom.Literal:=FoldLiteral(Atom.Literal);
         if Atom.Literal>127 then Exit;
-        Atom.Literal:=Ord(UpCase(Char(Atom.Literal)));
+        Inc(SpecialCount);
       end;
       if Atom.Kind<>'L' then Inc(SpecialCount);
       Atom.Minimum:=1;
@@ -1176,7 +1189,7 @@ var
       case Atom.Kind of
         'L':
           begin
-            if CaselessMode and (Scalar<128) then Scalar:=Ord(UpCase(Char(Scalar)));
+            if CaselessMode then Scalar:=FoldLiteral(Scalar);
             Result:=Scalar=Atom.Literal;
           end;
         '[':
@@ -1282,7 +1295,6 @@ var
     AbsoluteEnd:=False;
     MultilineMode:=(Options and Multiline)<>0;
     CaselessMode:=(Options and Caseless)<>0;
-    if CaselessMode and ((Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0)) then Exit;
     SpecialCount:=0;
     Depth:=0;
     QuoteEnd:=0;

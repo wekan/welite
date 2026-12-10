@@ -187,6 +187,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Backslash-escaped ASCII whitespace also matches literally in patterns and classes.
   Escaped Unicode literals work in case-sensitive patterns, bracket ranges
   and repeated captures.
+  Case-insensitive portable literal patterns match Kelvin sign with K and
+  long s with S, preserving the original text in captured matches.
   Bell and escape character escapes also work in literals, classes and captures.
   The portable matcher also accepts ASCII control escapes such as `\cA`
   in literals, classes and captured repeats.
