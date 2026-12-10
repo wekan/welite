@@ -110,7 +110,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The native HTTP regression now checks both board and linked-context
   signatures. Either stale signature triggers an immediate refresh, and
-  matching signatures produce no immediate change event.
+  matching signatures produce no immediate change event. The live update
+  check verifies the write result and reports a closed stream or timeout
+  instead of waiting indefinitely.
 
 ## Shared board transfer verification
 

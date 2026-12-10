@@ -922,11 +922,23 @@ def http_checks(server, tmp, backend):
         live = conn.getresponse()
         assert live.status == 200 and live.getheader('Content-Type', '').startswith('text/event-stream'), live.status
         assert live.fp.readline().startswith(b'retry:')
-        request('POST', '/_methods/%2Fcards%2Fupdate', [card_id, {'$set': {'title': 'Live change'}}], cookie=owner, as_json=True)
-        seen = b''
-        while b'event: board-changed' not in seen:
-            seen += live.fp.readline()
-        conn.close()
+        try:
+            status, _, reply, _ = request(
+                'POST', '/_methods/%2Fcards%2Fupdate', [card_id, {'$set': {'title': 'Live change'}}],
+                cookie=owner, as_json=True)
+            assert status == 200 and json.loads(reply) == {'result': 1}, reply
+            deadline = time.monotonic() + 10
+            changed = False
+            while time.monotonic() < deadline:
+                line = live.fp.readline()
+                if not line:
+                    break
+                if line.strip() == b'event: board-changed':
+                    changed = True
+                    break
+            assert changed, 'live board stream closed or timed out before reporting the change'
+        finally:
+            conn.close()
         request('POST', '/_methods/%2Fcards%2Fupdate', [card_id, {'$set': {'title': 'View Card'}}], cookie=owner, as_json=True)
         status, headers, body, _ = request('GET', '/b/%s/live?v=1' % board_id, cookie=stranger)
         assert status == 404 and b'event' not in body, (status, body)
