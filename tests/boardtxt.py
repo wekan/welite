@@ -1158,10 +1158,13 @@ def run(request,database,administrator,member,base):
 
     bitmap = (b'#define sample_width 9\n#define sample_height 2\n'
               b'static char sample_bits[] = { 0x01, 0x01, 0x00, 0x01 };')
-    for filename, payload, expected_type in (
-        ('valid.xbm', bitmap, 'image/x-xbitmap'),
-        ('truncated.xbm', bitmap.replace(b'0x00, 0x01', b'0x00'), 'application/octet-stream'),
-        ('fake.xbm', b'not a bitmap', 'application/octet-stream'),
+    for filename, payload, expected_type, dimensions in (
+        ('valid.xbm', bitmap, 'image/x-xbitmap', (9, 2)),
+        ('truncated.xbm', bitmap.replace(b'0x00, 0x01', b'0x00'), 'application/octet-stream', None),
+        ('fake.xbm', b'not a bitmap', 'application/octet-stream', None),
+        ('valid.PCX', pcx_mono, 'image/vnd.zbrush.pcx', (1, 1)),
+        ('truncated.pcx', pcx_mono[:-1], 'application/octet-stream', None),
+        ('fake.pcx', b'not a bitmap', 'application/octet-stream', None),
     ):
         status, _, page = request('GET', card_path+'&sessionId='+administrator)
         assert status == 200
@@ -1183,16 +1186,16 @@ def run(request,database,administrator,member,base):
             assert mime == expected_type
         bitmap_download = download.replace(identity, bitmap_id)
         assert request('GET', bitmap_download)[2] == payload
-        if mime == 'image/x-xbitmap':
+        if dimensions is not None:
             status, _, workbook = request('GET', '/api/boards/boardtxt/exportExcel?' +
                                           urlencode(dict(token=administrator, fields='card-details,attachments')))
             assert status == 200
             with zipfile.ZipFile(io.BytesIO(workbook)) as bundle:
                 image, = [name for name in bundle.namelist() if name.startswith('xl/media/')]
-                assert struct.unpack_from('>II', bundle.read(image), 16) == (9, 2)
+                assert struct.unpack_from('>II', bundle.read(image), 16) == dimensions
         with sqlite3.connect(database) as con:
             con.execute('DELETE FROM attachments WHERE id=?', (bitmap_id,))
-    print('PASS: generic XBM uploads preserve downloads and embed valid Excel previews')
+    print('PASS: generic XBM and PCX uploads preserve downloads and embed valid Excel previews')
 
     minicard='/board?id=boardtxt&expand=txtlist'
     def card_page(session):

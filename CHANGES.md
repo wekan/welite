@@ -1504,6 +1504,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Preview TIFF attachments in the gallery and Excel exports on macOS when
   libtiff provides both allocation limits. Original downloads remain available.
 - Preview type 0 Wireless Bitmap (WBMP) attachments while preserving the original file.
+- Recognize valid PCX attachments uploaded as application/octet-stream so
+  they can be previewed and embedded in Excel. The upload tests cover
+  uppercase extensions, truncated data, and byte-for-byte downloads.
 - Render X10 bitmap attachments in thumbnails and Excel exports. Workbook
   coverage checks 16-bit scanline padding, pixel order, and rejection of
   truncated and out-of-range words.

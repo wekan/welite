@@ -938,11 +938,16 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
-  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') then Exit;
+  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.xbm' then
+    if Ext = '.pcx' then
+    begin
+      if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPCX(Input, Size, Pixels) then
+        Result := 'image/vnd.zbrush.pcx';
+    end
+    else if Ext = '.xbm' then
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadXBM(Input, Size, Pixels) then
         Result := 'image/x-xbitmap';
