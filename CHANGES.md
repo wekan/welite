@@ -20,8 +20,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Card Settings
 
 - The shared Card Settings test verifies the exact section order with
-  every field enabled and active vote and poker sections. It passed in
-  macOS WebKit on both apps.
+  every field enabled and active vote and poker sections. All 11 section
+  order cases passed in macOS WebKit on both apps, including the inline
+  menu with the other sections folded.
 
 - The shared minicard comment layout case passed on both apps in macOS
   WebKit with seven assignees and an unclipped comment preview.
