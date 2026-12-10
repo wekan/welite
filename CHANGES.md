@@ -8,6 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Fresh Weddy and WeLite builds passed all 41 shared String Template regex
   cases in WebKit on macOS, covering minicards and open card details.
+  Both backends also passed four later cases covering nested exact captures,
+  finite variable-width ranges, repeated empty groups and grouped line anchors.
 - On macOS, WebKit passes all 62 shared Scrum History checkpoint recovery
   cases on both backends, including all 15 language variants.
 - Shared Chromium coverage verifies that both backends refuse rollback of
