@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Align the card drag handle and actions menu in Mobile Mode and keep
+  the swimlane handle in place when switching modes. Preserve keyboard move
+  focus when the board refreshes.
 - Reorder minicards with focused Move card up and Move card down buttons.
   After a move, focus returns to the same button on the card.
 - Save card drags through the board move method. Chromium verifies that

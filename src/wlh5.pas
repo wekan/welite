@@ -6526,6 +6526,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   SharedRow, FirstLane, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
+  DesktopDragHandles: Boolean;
   Shows: TMinicardShows; MiniRuleButtons, Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
@@ -6701,6 +6702,7 @@ begin
   Route := BoardRoute(BoardId, B[0][2]);
   Writable := (S.UserId <> '') and BoardCanWrite(Db, S.UserId, BoardId);
   BoardDates := Writable and BoardCanEditCardText(Db, S.UserId, BoardId);
+  DesktopDragHandles := (S.UserId <> '') and ProfileFlag(Db, S.UserId, 'showDesktopDragHandles');
   Shows := MinicardShows(Db, BoardId, S.UserId, BoardDates);
   MiniRuleButtons := '';
   if Writable and BoardSettingFlag(Db, BoardId, 'allowsCardButtonsOnMinicard', False) then
@@ -6829,6 +6831,9 @@ begin
     LaneColor := ResolveColor(Lanes[i][2]);
     Header := '<div class="swimlane-header js-swimlane-header" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
       IfThen(LaneColor<>'', ' style="border-inline-start: 4px solid '+HtmlAttr(LaneColor)+'"', '') + '>';
+    if Writable and DesktopDragHandles then
+      Header := Header + '<span class="swimlane-header-handle handle nodragscroll js-swimlane-header-handle" title="' +
+        HtmlAttr(Words.Text('moveSwimlanePopup-title', 'Move swimlane')) + '"><i class="fa fa-arrows" aria-hidden="true"></i></span>';
     if S.UserId <> '' then
       Header := Header + '<a class="swimlane-collapse-indicator js-collapse-swimlane swimlane-header-collapse" href="#" data-swimlane="' +
         HtmlAttr(Lanes[i][0]) + '" data-collapsed="' + IfThen(Folded, 'true', '') + '" title="' +
@@ -7021,10 +7026,14 @@ begin
           IfThen(Writable, '<div class="minicard-move-buttons"><button type="button" class="js-card-move-up">' +
             E(Words.Text('move-card-up', 'Move card up')) + '</button><button type="button" class="js-card-move-down">' +
             E(Words.Text('move-card-down', 'Move card down')) + '</button></div>', '') +
+          '<div class="minicard-controls">' +
+          IfThen(Writable, '<span class="js-card-drag-handle nodragscroll" aria-hidden="true" data-desktop="' +
+            IfThen(DesktopDragHandles, 'true', 'false') + '"><i class="fa fa-arrows"></i></span>', '') +
           IfThen(Shows.Menu and Writable, '<a class="minicard-details-menu-with-handle js-open-minicard-details-menu" href="' +
             HtmlAttr(CardRoute(BoardId, B[0][2], Cards[k][0])) + '" title="' +
             HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '" aria-label="' +
             HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '"><i class="fa fa-bars" aria-hidden="true"></i></a>', '') +
+          '</div>' +
           IfThen(Shows.LabelsAbove, LabelMarkup, '') + '<div class="minicard-title">' +
           IfThen((ParentPath <> '') and StartsStr('prefix-', Shows.ParentMode),
             '<div class="parent-prefix">' + E(ParentPath) + '</div>', '') +
