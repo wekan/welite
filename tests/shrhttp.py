@@ -1103,6 +1103,23 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert [person['username'] for person in main['assignees']]==['user1'],main
                     assert child['comments'][0]['author']['username']=='user1',child
                     assert 'Child comment @user1' in child['comments'][0]['comment'],child
+                    for bulk_format, extension in [('wekan','json'),('csv','csv'),('jira','json'),
+                                                   ('planner','xlsx'),('wrike','xlsx'),('vikunja','zip')]:
+                        status,_,body=request('GET','/api/export-all-boards/'+bulk_format+'?boardIds=b&attachments=false',token=token)
+                        assert status==200,(bulk_format,status,body[:200])
+                        with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                            assert archive.namelist()==['board.'+extension],archive.namelist()
+                            exported_data=archive.read('board.'+extension)
+                        if extension in ('xlsx','zip'):
+                            with zipfile.ZipFile(io.BytesIO(exported_data)) as archive:
+                                exported_data=b' '.join(archive.read(name) for name in archive.namelist()
+                                                        if name.endswith(('.xml','.json')))
+                        assert b'Scoped @user1' in exported_data and not re.search(rb'Scoped @user(?![0-9])',exported_data),bulk_format
+                    status,_,body=request('GET','/api/export-all-boards/excel?boardIds=b',token=token)
+                    assert status==200,(status,body[:200])
+                    with zipfile.ZipFile(io.BytesIO(body)) as archive:
+                        exported_data=b' '.join(archive.read(name) for name in archive.namelist() if name.endswith('.xml'))
+                    assert b'Scoped @user1' in exported_data and not re.search(rb'Scoped @user(?![0-9])',exported_data)
                     original_board=client.find('boards','b')[0]
                     client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':'Workflow @user'}})]})
                     try:

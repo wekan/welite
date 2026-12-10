@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Export all boards applies the instance anonymization policy across its
+  serializers and uses generic ZIP entry names when aliases are enabled. The
+  linked HTTP suite checks archived JSON, CSV, Jira, Planner, Wrike, Vikunja,
+  and combined Excel content. The Weddy fixture covers the menu in WebKit.
+
 - Vikunja ZIP downloads apply user aliases to task creators, assignees,
   comment authors, and mentions. Linked FerretDB HTTP coverage reads the
   archive data, and the Weddy fixture downloads it in WebKit.

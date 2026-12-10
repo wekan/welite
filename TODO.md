@@ -233,7 +233,7 @@ so a WeKan link opens the same page in WeLite.
   OpenProject, Super Productivity, MeisterTask, Notion, Microsoft Lists,
   Azure DevOps Boards, Jira, Taiga, Microsoft Planner, Teamwork.com, Businessmap,
   monday.com, Vikunja ZIP, and the Wrike workbook and workflow from the board
-  export menu.
+  export menu, plus the formats in Export all boards.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

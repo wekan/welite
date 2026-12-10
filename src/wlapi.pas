@@ -3581,7 +3581,7 @@ var T:TWLTenant; Session:TWLSession;
   Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards:TJSONArray;
   Archive:TZipper; Output:TMemoryStream; Files:TList; Used,SelectedIds:TStringList;
   NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
-  FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles:Boolean; EntryStream:TStream;
+  FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles,Anonymize:Boolean; EntryStream:TStream;
 
   procedure AddFile(const FileName,Content:string);
   var FileStream:TStringStream;
@@ -3594,7 +3594,7 @@ var T:TWLTenant; Session:TWLSession;
   procedure AddSkipped(const Title,BoardId,Reason:string);
   var Clean:UnicodeString; Index:Integer;
   begin
-    Clean:=UTF8Decode(Title);
+    if Anonymize then Clean:='board' else Clean:=UTF8Decode(Title);
     for Index:=1 to Length(Clean) do
       if (Ord(Clean[Index])<$20) or ((Ord(Clean[Index])>=$7F) and (Ord(Clean[Index])<=$9F)) or
         (Ord(Clean[Index])=$2028) or (Ord(Clean[Index])=$2029) then Clean[Index]:=' ';
@@ -3603,8 +3603,7 @@ var T:TWLTenant; Session:TWLSession;
 
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
-  if SharedSettingOn(T.Db,'disableAllExport') or SharedSettingOn(T.Db,'anonymizeExportUsers') then
-  begin SendError(aResponse,403,'Board export restricted by instance settings'); Exit; end;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   Format:=aRequest.RouteParams['format'];
   Extension:='';
   for FormatEntry in BoardArchiveFormats do
@@ -3668,7 +3667,13 @@ begin
         end;
         if Format='excel' then
         begin
-          Boards.Add(Payload);
+          try
+            if Anonymize then AnonymizeBoardUsers(Payload);
+            Boards.Add(Payload);
+          except
+            Payload.Free;
+            raise;
+          end;
           Inc(Count);
           Continue;
         end;
@@ -3679,7 +3684,7 @@ begin
               begin
                 EntryStream:=TMemoryStream.Create;
                 Files.Add(EntryStream);
-                WriteExternalWorkbook(EntryStream,T,BoardId,Format,Payload,Fields);
+                WriteExternalWorkbook(EntryStream,T,BoardId,Format,Payload,Fields,Anonymize);
                 EntryStream.Position:=0;
               end;
             'vikunja':
@@ -3687,13 +3692,16 @@ begin
                 EntryStream:=TMemoryStream.Create;
                 Files.Add(EntryStream);
                 if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
+                if Anonymize then AnonymizeBoardUsers(Payload);
                 FilterBoardExportFields(Payload,Fields,True,False,True);
                 WriteVikunjaArchive(EntryStream,Payload);
                 EntryStream.Position:=0;
               end;
             'wekan':
               begin
+                if Anonymize and (Fields<>'') then RemoveImportedPeople(Payload);
                 PrepareNativeBoardExport(T.Db,Payload,BoardId,'','','','',Fields,False);
+                if Anonymize then AnonymizeBoardUsers(Payload);
                 if Fields<>'' then
                 begin
                   PruneBoardExportUsers(Payload);
@@ -3703,6 +3711,7 @@ begin
               end;
             'csv','scsv','tsv':
               begin
+                if Anonymize then AnonymizeBoardUsers(Payload);
                 Separator:=',';
                 if Format='scsv' then Separator:=';';
                 if Format='tsv' then Separator:=#9;
@@ -3712,14 +3721,14 @@ begin
                   Body:=Csv.DataString;
                 finally Csv.Free; end;
               end;
-            else Body:=RenderBoardTextExport(T,BoardId,Format,Fields,Payload);
+            else Body:=RenderBoardTextExport(T,BoardId,Format,Fields,Payload,Anonymize);
           end;
         finally Payload.Free; end;
       except
         AddSkipped(Row[1],BoardId,'Could not export board');
         Continue;
       end;
-      Base:=NamePattern.Replace(Row[1],'-');
+      if Anonymize then Base:='board' else Base:=NamePattern.Replace(Row[1],'-');
       while (Base<>'') and (Base[1] in ['-','.']) do Delete(Base,1,1);
       while (Base<>'') and (Base[Length(Base)] in ['-','.']) do SetLength(Base,Length(Base)-1);
       Base:=Copy(Base,1,80);
