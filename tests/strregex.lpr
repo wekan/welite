@@ -453,7 +453,7 @@ begin
   ExpectFallback('A','\p{Lowercase_Letter}','','X');
   ExpectReplacement('猫١Ⅷ²_😀','(\p{Xan}+)','','<$1>','<猫١Ⅷ²>_😀');
   ExpectReplacement('猫١_😀','[\P{Xan}]+','g','X','猫١X');
-  ExpectReplacement('a'+#$CC+#$81+'2','[\p{Xan}\p{Mn}]+','','X','X');
+  ExpectReplacement('á2','[\p{Xan}\p{Mn}]+','','X','X');
   ExpectReplacement('猫١_‿́!','(\p{Xwd}+)','','<$1>','<猫١_‿́>!');
   ExpectReplacement('猫_!😀','[\P{Xwd}]+','g','X','猫_X');
   ExpectReplacement('猫‿_','\w+','g','X','猫‿X');
@@ -468,5 +468,8 @@ begin
   ExpectReplacement('aé😀z','[\P{ASCII}]+','g','X','aXz');
   ExpectReplacement('A猫!','[\p{ASCII}\p{L}]+','','X','X');
   ExpectReplacement('aKſ','\p{ASCII}+','gi','X','XKſ');
+  ExpectReplacement('A͸𐐀','\p{Cn}+','g','X','AX𐐀');
+  ExpectReplacement('A͸𐐀','[\P{Cn}]+','g','X','X͸X');
+  ExpectReplacement('A͸𐐀','[^\P{Cn}]+','g','X','AX𐐀');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
