@@ -1531,23 +1531,47 @@ var
       end;
       if Atom.Kind='R' then
       begin
-        if Atom.Minimum<>Atom.Maximum then Exit;
-        // A CRLF pair is indivisible, even if the remaining pattern fails.
+        // Every newline has one successor. Work backwards so an unbounded
+        // repeat can reuse the best suffix found at that successor.
+        Nearest[0]:=0;
+        for Index:=LastPosition downto 1 do
+        begin
+          Repeats[Index]:=0;
+          if (Index<LastPosition) and MatchesWhitespace('v',Scalars[Index]) then
+          begin
+            Repeats[Index]:=Index+1;
+            if (Scalars[Index]=13) and (Scalars[Index+1]=10) then Inc(Repeats[Index]);
+          end;
+          if FollowingEnds[Index]<>0 then Nearest[Index]:=Index else Nearest[Index]:=0;
+          if (Repeats[Index]<>0) and (Nearest[Repeats[Index]]<>0) and
+             ((Nearest[Index]=0) or not Atom.Lazy) then Nearest[Index]:=Nearest[Repeats[Index]];
+        end;
         for Index:=1 to LastPosition do
         begin
           Finish:=Index;
           for MemberIndex:=1 to Atom.Minimum do
           begin
-            if (Finish>=LastPosition) or not MatchesWhitespace('v',Scalars[Finish]) then
-            begin
-              Finish:=0;
-              Break;
-            end;
-            if (Scalars[Finish]=13) and (Scalars[Finish+1]=10) then Inc(Finish);
-            Inc(Finish);
+            Finish:=Repeats[Finish];
+            if Finish=0 then Break;
           end;
-          Ends[Index]:=FollowingEnds[Finish];
-          if Length(Choices)>0 then Choices[AtomIndex][Index]:=Finish;
+          LowFinish:=0;
+          if Finish<>0 then
+          begin
+            if Atom.Maximum=MaxInt then LowFinish:=Nearest[Finish]
+            else
+              for MemberIndex:=Atom.Minimum to Atom.Maximum do
+              begin
+                if FollowingEnds[Finish]<>0 then
+                begin
+                  LowFinish:=Finish;
+                  if Atom.Lazy then Break;
+                end;
+                Finish:=Repeats[Finish];
+                if Finish=0 then Break;
+              end;
+          end;
+          Ends[Index]:=FollowingEnds[LowFinish];
+          if Length(Choices)>0 then Choices[AtomIndex][Index]:=LowFinish;
         end;
         Swap:=FollowingEnds;
         FollowingEnds:=Ends;

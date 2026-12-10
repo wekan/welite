@@ -379,5 +379,10 @@ begin
   ExpectReplacement(#13+#10+'b','^\R\nb$','','X',#13+#10+'b');
   ExpectReplacement(#13+#10+' b','^(\R{2})(b)$','','<$2:$1>','<b:'+#13+#10+' >');
   ExpectReplacement('a'+#13+#10+'b','^(\R){0}a','','X','X'+#13+#10+'b');
+  ExpectReplacement(#13+#10+#10+'b','^(\R+)\R(b)$','','<$2:$1>','<b:'+#13+#10+'>');
+  ExpectReplacement(#13+#10+#10+'b','^(\R+?)(\R*)b$','','<$1:$2>','<'+#13+#10+':'+#10+'>');
+  ExpectReplacement(#13+#10+#10+'b','(\R{1,2})','','<$1>','<'+#13+#10+#10+'>b');
+  ExpectReplacement(#13+#10+#10+'b','(\R{1,2}?)','','<$1>','<'+#13+#10+'>'+#10+'b');
+  ExpectReplacement(#13+#10+'b','^\R*\nb$','','X',#13+#10+'b');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
