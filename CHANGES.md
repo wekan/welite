@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- The Plane CSV upload case verifies people mapping from JSON-list cells:
+  one assignee maps to an existing account and the other becomes a disabled
+  placeholder. It passed on both apps in macOS WebKit.
+
 - Plane JSON imports map assignees to existing accounts or preserve them
   as disabled placeholders. The shared case passed in macOS WebKit on
   Weddy and WeLite.
