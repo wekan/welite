@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Live board verification
 
+- Render configured sign-in and board-header logos. The shared macOS
+  WebKit test verifies that custom raster logos appear without requesting
+  the stock assets.
+
 - Linked String Template tests verify that board and card-detail HTML
   omit private placement names and IDs while leaving the source tokens
   unresolved after refresh. The case passed in macOS WebKit on both apps.

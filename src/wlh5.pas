@@ -1226,9 +1226,31 @@ begin
     IfThen(BoardId='', '<p><a href="/import/kanboard">Kanboard JSON</a></p><p><a href="/import/deck">Nextcloud Deck JSON</a></p><p><a href="/import/github">GitHub JSON</a></p><p><a href="/import/gitlab">GitLab JSON</a></p><p><a href="/import/gitea">Gitea JSON</a></p><p><a href="/import/forgejo">Forgejo JSON</a></p><p><a href="/import/asana">Asana JSON</a></p><p><a href="/import/openproject">OpenProject JSON</a></p><p><a href="/import/zenkit">Zenkit JSON</a></p><p><a href="/import/jira">Jira JSON</a></p><p><a href="/import/kanri">Kanri JSON</a></p><p><a href="/import/markdown">Markdown</a></p><p><a href="/import/wekan">WeKan JSON</a></p><p><a href="/import/trello">Trello</a></p><p><a href="/import/pivotal">Pivotal Tracker CSV</a></p><p><a href="/import/redmine">Redmine CSV</a></p><p><a href="/import/tasksorg">Tasks.org JSON</a></p><p><a href="/import/superproductivity">Super Productivity JSON</a></p><p><a href="/import/clickup">ClickUp CSV</a></p><p><a href="/import/ticktick">TickTick CSV</a></p><p><a href="/import/linear">Linear CSV</a></p><p><a href="/import/quire">Quire CSV</a></p><p><a href="/import/obsidian">Obsidian Kanban</a></p><p><a href="/import/meistertask">MeisterTask CSV</a></p><p><a href="/import/nullboard">Nullboard NBX</a></p><p><a href="/import/monday">monday.com XLSX</a></p><p><a href="/import/wrike">Wrike XLSX</a></p><p><a href="/import/teamwork">Teamwork.com XLSX</a></p><p><a href="/import/businessmap">Businessmap XLSX</a></p><p><a href="/import/opml">OPML</a></p><p><a href="/import/leo">Leo</a></p><p><a href="/import/todotxt">todo.txt</a></p><p><a href="/import/taskwarrior">Taskwarrior JSON</a></p><p><a href="/import/orgmode">Org mode</a></p><p><a href="/import/focalboard">Focalboard JSONL</a></p><p><a href="/import/todoist">Todoist CSV</a></p><p><a href="/import/csv">CSV / TSV</a></p><p><a href="/import/excel">Excel XLSX</a></p><p><a href="/import/planner">Microsoft Planner XLSX</a></p><p><a href="/import/vikunja">Vikunja ZIP / JSON</a></p><p><a href="/import/notion">Notion ZIP / CSV</a></p><p><a href="/import/azuredevops">Azure DevOps Boards CSV</a></p><p><a href="/import/mslists">Microsoft Lists CSV</a></p><p><a href="/import/plane">Plane ZIP / JSON / CSV / XLSX</a></p><p><a href="/import/taiga">Taiga JSON</a></p>', '') + '</template>';
 end;
 
+function SiteLogo(Db: TWLDb; const Field: string): string;
+var Settings: TJSONData; Value, Prefix: string;
+begin
+  Result := '';
+  Settings := nil;
+  try
+    try
+      Settings := GetJSON(SharedFirstDocument(Db, 'settings'));
+      if not (Settings is TJSONObject) then Exit;
+      if (Field = 'customTopLeftCornerLogoImageUrl') and TJSONObject(Settings).Get('hideLogo', False) then Exit;
+      Value := Trim(TJSONObject(Settings).Get(Field, ''));
+      for Prefix in ['https://', 'http://', 'data:image/png;base64,', 'data:image/jpeg;base64,',
+        'data:image/gif;base64,', 'data:image/webp;base64,'] do
+        if StartsStr(Prefix, Value) then Exit(Value);
+    except
+      Result := '';
+    end;
+  finally
+    Settings.Free;
+  end;
+end;
+
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
   const S: TWLSession; const Title, BoardTitle, Content: string; const QuickAccess: string = ''): string;
-var Dir, Header, ProfilePopup, Drawer, DateAttributes: string; SiteAdmin: Boolean; T: TWLTenant;
+var Dir, Header, ProfilePopup, Drawer, DateAttributes, Logo: string; SiteAdmin: Boolean; T: TWLTenant;
 begin
   SiteAdmin := (S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and IsSiteAdmin(T.Db, S.UserId);
   ProfilePopup := ''; Drawer := ''; DateAttributes := '';
@@ -1247,6 +1269,11 @@ begin
   begin
     Header := '<div id="header" class="header-bar">' +
       '<a class="header-all-boards js-all-boards" href="/" up-follow>' + E(Words.Text('all-boards', 'All Boards')) + '</a>';
+    if ResolveTenant(Request, T) and TenantOpen(T) then
+    begin
+      Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
+      if Logo <> '' then Header := Header + '<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="27">';
+    end;
     Header := Header + '<a class="board-header-btn js-global-search" href="/global-search" title="' +
       HtmlAttr(Words.Text('globalSearch-title', 'Search All Boards')) + '" aria-label="' +
       HtmlAttr(Words.Text('globalSearch-title', 'Search All Boards')) + '"><i class="fa fa-search"></i></a>';
@@ -1374,9 +1401,10 @@ begin
     '</form><p><a href="/sign-in">' + E(Words.Text('log-in', 'Log In')) + '</a></p></div></div>';
 end;
 
-function SignInContent(Words: TWLTranslator; const Error, Username: string): string;
+function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''): string;
 begin
   Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
+    IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan">', '') +
     '<h1 class="at-title">' + E(Words.Text('log-in', 'Log In')) + '</h1>';
   if Error <> '' then
     Result := Result + '<div class="at-error js-login-error">' + E(Error) + '</div>';
@@ -16822,7 +16850,7 @@ begin
     if Path = '/sign-in' then
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-        SignInContent(Words, '', '')));
+        SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'))));
       Exit;
     end;
     if Path = '/register' then
