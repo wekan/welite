@@ -101,6 +101,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Wrike workbooks export blocking relationships as finish-to-start
   dependencies using the workbook task keys. The shared macOS WebKit test
   verifies deduplication and field selection in single-board and ZIP exports.
+  A shared browser round trip verifies that the selected link reconnects the
+  imported cards in the correct direction.
 
 - Shared macOS WebKit coverage verifies dates and people field selection
   in Planner, Wrike, Teamwork.com, Businessmap, and monday.com workbooks.
