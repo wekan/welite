@@ -782,3 +782,4 @@ string-template-context.e2e.js: String Template regex anchors repeated classes t
 string-template-context.e2e.js: String Template regex anchors literal repeat sequences to complete lines
 string-template-context.e2e.js: String Template regex keeps absolute anchors at the value boundaries
 import-people-modes.e2e.js: Make them all me: every person becomes the person importing in en
+import-people-modes.e2e.js: Placeholder users keep the original person, inactive and unable to log in

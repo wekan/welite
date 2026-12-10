@@ -12425,7 +12425,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     finally Source.Free;end;
   end;
   procedure CreateImportedAuthors;
-  var Authors: TJSONObject; K: Integer; Id: string;
+  var Authors,Placeholder: TJSONObject; K: Integer; Id,UserName,OriginalName: string;
+    Timestamp:Int64;
   begin
     if SourceFormat='' then Exit;
     if not (Body.Find('importedAuthors') is TJSONObject) then Exit;
@@ -12439,6 +12440,30 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       end;
       Id:=NewId;
       MemberMap.Add(Authors.Items[K].AsString,Id);
+      if Body.Get('importPeopleAsPlaceholders',False) then
+      begin
+        OriginalName:=Authors.Names[K];
+        UserName:=OriginalName;
+        if Length(T.Db.Query('SELECT 1 FROM users WHERE lower(username)=lower('+QuotedStr(UserName)+');'))>0 then
+          UserName:='imported-'+Id;
+        if IsShared(T.Db) then
+        begin
+          Timestamp:=DateTimeToUnix(Now,False)*1000;
+          Placeholder:=TJSONObject.Create(['_id',Id,'username',UserName,'loginDisabled',True,
+            'createdAt',Timestamp,'modifiedAt',Timestamp,'importUsernames',TJSONArray.Create([OriginalName]),
+            'profile',TJSONObject.Create(['fullname',OriginalName])]);
+          try Sql:=Sql+InsertDocSql(T.Db,'users',Placeholder,'{"createdAt":"date","modifiedAt":"date"}');
+          finally Placeholder.Free; end;
+        end
+        else
+          Sql:=Sql+'INSERT INTO users(id,username,createdAt,modifiedAt,profile_json,loginDisabled,isAdmin) VALUES('+
+            QuotedStr(Id)+','+QuotedStr(UserName)+','+Stamp+','+Stamp+',json_object(''fullname'','+
+            QuotedStr(OriginalName)+'),1,0); ';
+        ImportedMembers.Add(Id);
+        Sql:=Sql+'INSERT INTO board_members(boardId,userId,isActive,isAdmin) VALUES('+Board+','+
+          QuotedStr(Id)+',0,0); ';
+        Continue;
+      end;
       Sql:=Sql+'INSERT INTO users(id,username,createdAt,modifiedAt,profile_json,loginDisabled,isAdmin) VALUES('+
         QuotedStr(Id)+','+QuotedStr('imported-'+Id)+','+Stamp+','+Stamp+',json_object(''fullname'','+
         QuotedStr(Authors.Names[K])+'),1,0); ';
@@ -14381,12 +14406,13 @@ begin
     end;
   end;
   if (Args.Items[2].AsString='clickup') and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
-    (TJSONObject(Args.Items[3]).Get('membersMode','')='me') then
+    MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder']) then
   begin
     try Doc:=TaskExportCsvImport(Args.Items[0],'clickup');
     except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
     try
-      Doc.Add('importPeopleAsActor',True);
+      Doc.Add('importPeopleAsActor',TJSONObject(Args.Items[3]).Get('membersMode','')='me');
+      Doc.Add('importPeopleAsPlaceholders',TJSONObject(Args.Items[3]).Get('membersMode','')='placeholder');
       ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','clickup',nil,nil,False,Doc);
     finally Doc.Free; end;
     Exit;

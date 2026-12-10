@@ -17121,7 +17121,10 @@ begin
       IfThen(Source='clickup','<div class="import-members-mode">'+
         '<input type="hidden" class="js-import-members-mode-value" value="">'+
         '<a href="#" class="js-import-members-mode" data-mode="me"><span class="materialCheckBox"></span> '+
-        E(Words.Text('import-members-mode-me','Make them all me'))+'</a></div>','')+
+        E(Words.Text('import-members-mode-me','Make them all me'))+'</a>'+
+        '<a href="#" class="js-import-members-mode" data-mode="placeholder"><span class="materialCheckBox"></span> '+
+        E(Words.Text('import-members-mode-placeholder','Keep them as placeholder users with their own names, to map to real users later'))+
+        '</a></div>','')+
       IfThen((Source='gitlab') or (Source='jira'),'<label><input type="checkbox" class="js-import-part-toggle" data-field="scrum" checked> '+
         E(Words.Text('scrum-settings','Scrum settings'))+'</label>','')+
       IfThen((Source='monday') or (Source='wrike') or (Source='teamwork') or (Source='businessmap') or (Source='planner'),'<label>'+E(FormatName)+' XLSX<input type="file" class="js-import-file" accept=".xlsx"></label>','')+
