@@ -114,11 +114,9 @@ begin
   if Value is TJSONObject then AnonymizeScrumProse(TJSONObject(Value),Aliases);
 end;
 procedure RemoveImportedPeople(Board:TJSONObject);
-var Fields,Cards,Values,Options:TJSONData; Field,Card:TJSONObject; Ids:TStringList; I,J:Integer;
+var Fields,Cards,Values,Options:TJSONData; Field,Card:TJSONObject; Ids:TStringList; I,J:Integer; Collection:string;
 begin
   Fields:=Board.Find('customFields');
-  Cards:=Board.Find('cards');
-  if not (Cards is TJSONArray) then Exit;
   Ids:=TStringList.Create;
   try
     Ids.CaseSensitive:=True;
@@ -136,14 +134,19 @@ begin
           for J:=0 to Options.Count-1 do
             if Options.Items[J] is TJSONObject then TJSONArray(Options).Objects[J].Delete('openProjectHref');
       end;
-    for I:=0 to Cards.Count-1 do
+    for Collection in ['cards','subtaskItems'] do
     begin
-      Card:=TJSONArray(Cards).Objects[I];
-      Card.Delete('syncLastSource');
-      Values:=Card.Find('customFields');
-      if Values is TJSONArray then
-        for J:=Values.Count-1 downto 0 do
-          if Ids.IndexOf(TJSONArray(Values).Objects[J].Get('_id',''))>=0 then TJSONArray(Values).Delete(J);
+      Cards:=Board.Find(Collection);
+      if not (Cards is TJSONArray) then Continue;
+      for I:=0 to Cards.Count-1 do
+      begin
+        Card:=TJSONArray(Cards).Objects[I];
+        Card.Delete('syncLastSource');
+        Values:=Card.Find('customFields');
+        if Values is TJSONArray then
+          for J:=Values.Count-1 downto 0 do
+            if Ids.IndexOf(TJSONArray(Values).Objects[J].Get('_id',''))>=0 then TJSONArray(Values).Delete(J);
+      end;
     end;
   finally Ids.Free;end;
 end;

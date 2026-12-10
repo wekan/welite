@@ -34,13 +34,19 @@ begin
     if Board.Arrays['subtaskItems'].Objects[0].Get('parentId','')<>'card-id' then Halt(19);
   finally Aliases.Free;Board.Free;end;
   Board:=TJSONObject(GetJSON('{"users":[{"_id":"z","username":"bob"},{"_id":"a","username":"alice","profile":{"avatarUrl":"private"}}],'+
-    '"comments":[{"text":"Ask @alice and @bob"}]}'));
+    '"comments":[{"text":"Ask @alice and @bob"}],'+
+    '"customFields":[{"_id":"person","name":"Jira assignee"}],'+
+    '"subtaskItems":[{"title":"Ask @alice","syncLastSource":{"jiraAssignee":"private"},'+
+    '"customFields":[{"_id":"person","value":"private"},{"_id":"label","value":"keep"}]}]}'));
   try
     AnonymizeBoardUsers(Board);
     if Board.Arrays['users'].Objects[0].Get('username','')<>'user2' then Halt(14);
     if Board.Arrays['users'].Objects[1].Get('_id','')<>'a' then Halt(15);
     if Board.Arrays['users'].Objects[1].FindPath('profile.avatarUrl')<>nil then Halt(16);
     if Board.Arrays['comments'].Objects[0].Get('text','')<>'Ask @user1 and @user2' then Halt(17);
+    if Board.Arrays['subtaskItems'].Objects[0].Find('syncLastSource')<>nil then Halt(20);
+    if Board.Arrays['subtaskItems'].Objects[0].Arrays['customFields'].Count<>1 then Halt(21);
+    if Board.Arrays['subtaskItems'].Objects[0].Arrays['customFields'].Objects[0].Get('_id','')<>'label' then Halt(22);
   finally Board.Free;end;
   WriteLn('PASS: Board and Scrum exports rewrite prose and retain planning references');
 end.

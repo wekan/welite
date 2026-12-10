@@ -20,6 +20,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   JSON download.
   Whole-board JSON also aliases mentions in subtask comments while preserving
   the author ID and leaving the stored comment unchanged.
+  The checked fixture also verifies that exported subtasks drop imported
+  people values and sync metadata while retaining ordinary custom fields.
 
 - todo.txt and Taskwarrior downloads apply the board anonymizer and appear
   in the export menu. The linked SQLite HTTP suite verified aliased card
