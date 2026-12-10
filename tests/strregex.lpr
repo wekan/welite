@@ -153,6 +153,9 @@ begin
   ExpectReplacement('猫cat dog_ DOG!','(cat\b|dog\b)','gi','<$1>','猫<cat> dog_ <DOG>!');
   ExpectReplacement('😀CATécat','cat','gi','<$&>','😀<CAT>é<cat>');
   ExpectReplacement('épreDOG!猫','pre(cat|dog)!','gi','<$1>','é<DOG>猫');
+  ExpectReplacement(StringOfChar('a',9998)+'z','z|a','g','X',StringOfChar('X',9999));
+  ExpectReplacement('ababa','aba|ba','g','X','XX');
+  ExpectReplacement('aaab','b|a|','g','X','XXXXX');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));

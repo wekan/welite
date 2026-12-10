@@ -36,6 +36,7 @@ var
       Text:string;
       StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd:Boolean;
       StartWord,EndWord:Char;
+      NextMatch:SizeInt;
     end;
   var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
@@ -50,6 +51,7 @@ var
     begin
       SetLength(Alternatives,Length(Alternatives)+1);
       Alternatives[High(Alternatives)].Text:=Literal;
+      Alternatives[High(Alternatives)].NextMatch:=-1;
       Alternatives[High(Alternatives)].StartAnchor:=StartAnchor;
       Alternatives[High(Alternatives)].EndAnchor:=EndAnchor;
       Alternatives[High(Alternatives)].AbsoluteStart:=AbsoluteStart;
@@ -524,7 +526,13 @@ var
         Found:=0;
         for AlternativeIndex:=0 to High(Alternatives) do
         begin
-          Candidate:=FindAlternative(Alternatives[AlternativeIndex]);
+          // A branch's pending match stays valid until another match passes it.
+          with Alternatives[AlternativeIndex] do
+          begin
+            if (NextMatch<0) or ((NextMatch>0) and (NextMatch<SearchAt)) then
+              NextMatch:=FindAlternative(Alternatives[AlternativeIndex]);
+            Candidate:=NextMatch;
+          end;
           if (Candidate<>0) and ((Found=0) or (Candidate<Found)) then
           begin
             Found:=Candidate;
