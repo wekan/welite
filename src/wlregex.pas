@@ -55,8 +55,9 @@ var
     function FindAlternative(const Branch:TAlternative):SizeInt;
     var Finish:SizeInt;
     begin
-      Result:=PosEx(Branch.Text,Subject,SearchAt);
-      while Result>0 do
+      if Branch.Text='' then Result:=SearchAt
+      else Result:=PosEx(Branch.Text,Subject,SearchAt);
+      while (Result>0) and (Result<=Length(Subject)+1) do
       begin
         Finish:=Result+Length(Branch.Text);
         if (not Branch.StartAnchor or (Result=1) or
@@ -64,7 +65,12 @@ var
            (not Branch.EndAnchor or (Finish>Length(Subject)) or
             (LineMode and not Branch.AbsoluteEnd and (Subject[Finish]=#10))) then Exit;
         if Branch.AbsoluteStart or (Branch.StartAnchor and not LineMode) then Break;
-        Result:=PosEx(Branch.Text,Subject,Result+1);
+        if Branch.Text='' then
+        begin
+          Inc(Result);
+          while (Result<=Length(Subject)) and ((Ord(Subject[Result]) and $C0)=$80) do Inc(Result);
+        end
+        else Result:=PosEx(Branch.Text,Subject,Result+1);
       end;
       Result:=0;
     end;
@@ -415,7 +421,7 @@ var
       end
       else if Ch='|' then
       begin
-        if (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
+        if (StartWord<>#0) or (EndWord<>#0) then Exit;
         SaveAlternative;
         Inc(PatternAt);
         Continue;
@@ -430,7 +436,7 @@ var
     end;
     if Length(Alternatives)>0 then
     begin
-      if (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
+      if (StartWord<>#0) or (EndWord<>#0) then Exit;
       SaveAlternative;
     end;
     Subject:=Value;
@@ -599,7 +605,7 @@ var
     for Index:=1 to Length(Inner)+1 do
       if (Index>Length(Inner)) or (Inner[Index]='|') then
       begin
-        if (Index=First) or not IsLiteral(Copy(Inner,First,Index-First)) then Exit;
+        if not IsLiteral(Copy(Inner,First,Index-First)) then Exit;
         if Expanded<>'' then Expanded:=Expanded+'|';
         Expanded:=Expanded+LeadingAnchor+Prefix+Copy(Inner,First,Index-First)+Suffix+TrailingAnchor;
         First:=Index+1;
