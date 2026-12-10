@@ -19,7 +19,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   retain their display names and receive unique disabled usernames. WebKit
   verifies persisted placeholder names and card references across two sheets
   and confirms that “Make them all me” assigns both sheets’ cards to the
-  signed-in account.
+  signed-in account. An invalid mapping on the second sheet leaves both
+  boards uncreated, and correcting it allows a successful retry.
 
 - CSV column imports can map owners, members, and assignees to existing
   accounts, use the importer’s account, or keep placeholder users. WebKit
