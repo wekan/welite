@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show localized search help for combining operators and preserve catalog
+  examples. Verify Latin, Corsican and Southern Sotho in Chromium.
 - Verify localized description and exact card-number search in Chromium.
 - Verify in Chromium that localized board, list and swimlane filters
   combine correctly in global search.

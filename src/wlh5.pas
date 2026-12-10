@@ -13658,14 +13658,16 @@ const
         Words.Text('operator-' + Name, IfThen(Name = 'label-abbrev', '#', IfThen(Name = 'user-abbrev', '@', Name))), [rfReplaceAll]);
     for Name in Fields do
       Result := StringReplace(Result, '__predicate_' + Name + '__', Words.Text('predicate-' + Name, Name), [rfReplaceAll]);
-    Result := StringReplace(Result, 'has:-due', Words.Text('operator-has', 'has') + ':-' + Words.Text('predicate-due', 'due'), [rfReplaceAll]);
+    Result := StringReplace(Result, '*<', '`<', [rfReplaceAll]);
+    Result := StringReplace(Result, '>*', '>`', [rfReplaceAll]);
     Result := MarkdownViewer(Result, True);
   end;
 var Name: string;
 begin
   Result := '<details class="global-search-instructions"><summary>' +
     E(Words.Text('globalSearch-instructions-heading', 'Search Instructions')) + '</summary><p>' +
-    Instruction('description', 'Use a colon between the operator and its value. Quote values containing spaces.') + '</p><ul>';
+    Instruction('description', 'Use a colon between the operator and its value. Quote values containing spaces.') + '</p><h2>' +
+    E(Words.Text('globalSearch-instructions-operators', 'Available operators')) + '</h2><ul>';
   for Name in Described do
     Result := Result + '<li>' + Instruction('operator-' + Name, '') + '</li>';
   for Name in TextFields do
@@ -13680,9 +13682,12 @@ begin
     E(Words.Text('predicate-selector', 'selector')) + '</code>, <code>' + E(Words.Text('operator-debug', 'debug')) + ':' +
     E(Words.Text('predicate-projection', 'projection')) + '</code></li>';
   Result := Result + '<li><code>' + E(Words.Text('operator-title', 'title')) + ':&quot;Alpha Card&quot;</code></li>' +
-    '</ul><p>' +
+    '</ul><h2>' + E(Words.Text('heading-notes', 'Notes')) + '</h2><p>' +
     Instruction('notes-1', 'Multiple operators may be specified.') + '</p><p>' +
+    Instruction('notes-2', 'Repeated operators match any of their values.') + '</p><p>' +
+    Instruction('notes-3', 'Different operators must all match.') + '</p><p>' +
     Instruction('notes-3-2', 'Use a signed number of days or a named calendar period.') + '</p><p>' +
+    Instruction('notes-4', 'Text searches are case insensitive.') + '</p><p>' +
     Instruction('notes-5', 'By default archived cards are not searched.') + '</p></details>';
 end;
 
