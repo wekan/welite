@@ -9350,8 +9350,8 @@ var Files,Issues,Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,People,Comment
     finally Document.Free; end;
   end;
 
-  procedure ReadTable(Table:TJSONArray);
-  var Head,Row:TJSONArray; N,C:Integer; Key,Text:string; Data:TJSONData; Item:TJSONObject;
+  procedure ReadTable(Table:TJSONArray; Workbook:Boolean=False);
+  var Head,Row:TJSONArray; N,C:Integer; Key,Text,Person:string; Data:TJSONData; Item:TJSONObject;
   begin
     if Table.Count=0 then Exit;
     Head:=Table.Arrays[0];
@@ -9374,7 +9374,13 @@ var Files,Issues,Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,People,Comment
           Continue;
         end;
         Data:=nil;
-        if AnsiStartsStr('[',Text) then
+        if Workbook and MatchStr(Key,['assignees','subscribers','labels','cycles','modules']) then
+        begin
+          Data:=TJSONArray.Create;
+          for Person in Text.Split([', ']) do
+            if Trim(Person)<>'' then TJSONArray(Data).Add(Trim(Person));
+        end
+        else if AnsiStartsStr('[',Text) then
           try Data:=GetJSON(Text,True); except end;
         if Data is TJSONArray then Item.Add(Key,Data)
         else
@@ -9410,7 +9416,7 @@ var Files,Issues,Lists,Lanes,Cards,Labels,Definitions,Fields,Tags,People,Comment
       Sheets:=ReadWorkbookRows(DecodeStringBase64(Data,True),Names);
       N:=Names.IndexOf('Issues');
       if (N<0) or (N>=Sheets.Count) then N:=0;
-      ReadTable(Sheets.Arrays[N]);
+      ReadTable(Sheets.Arrays[N],True);
     finally Sheets.Free; Names.Free; end;
   end;
 
