@@ -238,6 +238,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   A leading `\G` anchors each match to its search start, so global replacement
   stops at the first gap.
   The assertion also works inside leading unquantified groups, including empty captures.
+  Positive repeat counts also work for leading groups containing only\n  zero-width assertions and zero-count atoms.
   Portable sequences support horizontal and vertical Unicode whitespace
   atoms and their negations, including inside bracket classes.
   Portable sequences support Unicode general-category atoms such as `\p{L}`

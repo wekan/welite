@@ -1150,7 +1150,7 @@ var
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
     NewlineScalar:Integer;
     Text:string;
-    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor:Boolean;
+    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor,GroupSearchAnchor:Boolean;
 
     function CopyCaptureHistory(const Original,Latest:TCapture; Width:SizeInt):TCapture;
     var Previous,PreviousLatest,CopyIndex:SizeInt;
@@ -1653,8 +1653,9 @@ var
           GroupStart:=GroupStarts[Depth];
           GroupWidth:=Length(Atoms)-GroupStart;
           FixedWidth:=GroupWidth>0;
+          GroupSearchAnchor:=False;
           for MemberIndex:=GroupStart to High(Atoms) do
-            if Atoms[MemberIndex].Kind='G' then Exit;
+            if Atoms[MemberIndex].Kind='G' then GroupSearchAnchor:=True;
           for MemberIndex:=GroupStart to High(Atoms) do
             if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion or
                (Atoms[MemberIndex].Kind='R') then
@@ -1669,6 +1670,7 @@ var
             Atom.Minimum:=1;
             Atom.Maximum:=1;
             if not ReadQuantifier then Exit;
+            if GroupSearchAnchor and (Atom.Minimum=0) then Exit;
             if (Atom.Minimum=0) and (Atom.Maximum=1) and (GroupWidth>0) then
             begin
               if Length(Atoms)>=MaxAtoms then Exit;
@@ -1717,6 +1719,7 @@ var
               if RepeatMin>0 then Continue;
               RepeatMax:=0;
             end;
+            if GroupSearchAnchor then Exit;
             if RepeatMax=MaxInt then Exit;
             if RepeatMin<>RepeatMax then
             begin
