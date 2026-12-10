@@ -14443,12 +14443,17 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana','deck']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
       if Args.Items[2].AsString='clickup' then Doc:=TaskExportCsvImport(Args.Items[0],'clickup')
       else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0])
+      else if Args.Items[2].AsString='deck' then
+      begin
+        if not (Args.Items[0] is TJSONObject) then raise EConvertError.Create('Invalid Deck board export');
+        Doc:=DeckImport(TJSONObject(Args.Items[0]));
+      end
       else Doc:=IssueImport(Args.Items[0],Args.Items[2].AsString,TJSONObject(Args.Items[3]).Get('scrum',True));
     except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
     try

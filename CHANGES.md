@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Nextcloud Deck imports can map assignees to existing users or preserve
+  them as disabled placeholders. The shared case passed in macOS WebKit
+  on both apps.
+
 - Asana imports retain task assignees. The shared macOS WebKit case passed
   on both apps, mapping one assignee to an existing account and keeping
   another as a disabled placeholder.
