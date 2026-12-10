@@ -12426,7 +12426,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
   procedure CreateImportedAuthors;
   var Authors,Placeholder: TJSONObject; K: Integer; Id,UserName,OriginalName: string;
-    Timestamp:Int64;
+    Timestamp:Int64; Selection:TJSONData; Matches:TWLRows; Condition:string;
   begin
     if SourceFormat='' then Exit;
     if not (Body.Find('importedAuthors') is TJSONObject) then Exit;
@@ -12437,6 +12437,24 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         MemberMap.Add(Authors.Items[K].AsString,Actor);
         Continue;
+      end;
+      if Body.Find('importPeopleMapping') is TJSONObject then
+      begin
+        Selection:=Body.Objects['importPeopleMapping'].Find(Authors.Items[K].AsString);
+        if Selection<>nil then
+        begin
+          if not (Selection is TJSONString) or (Pos(#0,Selection.AsString)>0) then
+            raise EConvertError.Create('Invalid mapped account');
+          if Trim(Selection.AsString)<>'' then
+          begin
+            Condition:='lower(username)=lower('+QuotedStr(Trim(Selection.AsString))+') AND COALESCE(loginDisabled,0)=0';
+            Matches:=T.Db.Query('SELECT id FROM users WHERE '+Condition+';');
+            if Length(Matches)<>1 then raise EConvertError.Create('Invalid mapped account');
+            Guard:=Guard+' AND EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(Matches[0][0])+' AND '+Condition+')';
+            MemberMap.Add(Authors.Items[K].AsString,Matches[0][0]);
+            Continue;
+          end;
+        end;
       end;
       Id:=NewId;
       MemberMap.Add(Authors.Items[K].AsString,Id);
@@ -14406,13 +14424,25 @@ begin
     end;
   end;
   if (Args.Items[2].AsString='clickup') and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
-    MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder']) then
+    MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try Doc:=TaskExportCsvImport(Args.Items[0],'clickup');
     except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
     try
+      if TJSONObject(Args.Items[3]).Get('membersMode','')='map' then
+      begin
+        if TJSONObject(Args.Items[3]).Get('previewPeople',False) then
+        begin
+          SendJson(aResponse,'{"result":{"people":'+Doc.Objects['importedAuthors'].AsJSON+'}}');
+          Exit;
+        end;
+        Mapping:=TJSONObject(Args.Items[3]).Find('peopleMapping');
+        if not (Mapping is TJSONObject) then
+        begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+        Doc.Add('importPeopleMapping',Mapping.Clone);
+      end;
       Doc.Add('importPeopleAsActor',TJSONObject(Args.Items[3]).Get('membersMode','')='me');
-      Doc.Add('importPeopleAsPlaceholders',TJSONObject(Args.Items[3]).Get('membersMode','')='placeholder');
+      Doc.Add('importPeopleAsPlaceholders',TJSONObject(Args.Items[3]).Get('membersMode','')<>'me');
       ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','clickup',nil,nil,False,Doc);
     finally Doc.Free; end;
     Exit;

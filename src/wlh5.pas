@@ -17120,6 +17120,8 @@ begin
       '<label for="import-textarea">' + E(Instruction) + '</label><textarea id="import-textarea"></textarea>' +
       IfThen(Source='clickup','<div class="import-members-mode">'+
         '<input type="hidden" class="js-import-members-mode-value" value="">'+
+        '<a href="#" class="js-import-members-mode" data-mode="map"><span class="materialCheckBox"></span> '+
+        E(Words.Text('import-members-mode-map','Choose an existing user for each of them'))+'</a>'+
         '<a href="#" class="js-import-members-mode" data-mode="me"><span class="materialCheckBox"></span> '+
         E(Words.Text('import-members-mode-me','Make them all me'))+'</a>'+
         '<a href="#" class="js-import-members-mode" data-mode="placeholder"><span class="materialCheckBox"></span> '+
@@ -17154,7 +17156,8 @@ begin
       '<p class="warning" role="alert" hidden>'+E(Words.Text('import-scoped-failed','Import failed'))+'</p>' +
       IfThen((Source='excel') or (Source='clickup'),'<input type="submit" class="primary js-import-without-mapping" value="'+
         HtmlAttr(Words.Text('import','Import'))+'">','<button class="primary js-import-without-mapping" type="submit">'+
-        E(Words.Text('import','Import'))+'</button>')+'</form>'+IfThen((Source='csv') or (Source='excel'),CsvMappingForm,'')+'<section class="js-import-report" hidden><h2>'+
+        E(Words.Text('import','Import'))+'</button>')+'</form>'+IfThen(Source='clickup','<section class="map-members" hidden><form><div class="js-import-people-fields"></div>'+
+        '<input type="submit" value="'+HtmlAttr(Words.Text('import','Import'))+'"></form></section>','')+IfThen((Source='csv') or (Source='excel'),CsvMappingForm,'')+'<section class="js-import-report" hidden><h2>'+
       E(Words.Text('import-report-heading','Import report'))+'</h2><p>'+
       E(Words.Text('import-report-description','The board was created, but some parts of the file could not be brought over. The same report is kept in Admin Panel → Problems → Recovery.'))+
       '</p><ul></ul><a class="js-open-imported-board">'+

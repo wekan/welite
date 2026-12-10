@@ -1024,8 +1024,43 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         })).then(function (input) { return callAsync('importBoard', { files: input }, {}, form.dataset.source); });
       }
       var text = form.querySelector('textarea').value;
+      if (form.dataset.source === 'clickup' && options.membersMode === 'map') {
+        var mappingSection = form.parentElement.querySelector('.map-members');
+        if (form.dataset.peopleReady === 'true') {
+          options.peopleMapping = Object.fromEntries(new FormData(mappingSection.querySelector('form')));
+          delete form.dataset.peopleReady;
+        } else {
+          options.previewPeople = true;
+        }
+      }
       return callAsync('importBoard', ['markdown', 'pivotal', 'redmine', 'clickup', 'ticktick', 'linear', 'quire', 'obsidian', 'meistertask', 'opml', 'leo', 'todotxt', 'taskwarrior', 'orgmode', 'focalboard', 'todoist', 'notion', 'mslists', 'azuredevops', 'plane'].includes(form.dataset.source) ? text : JSON.parse(text), {}, form.dataset.source, options);
     }).then(function (board) {
+      if (board.people) {
+        var section = form.parentElement.querySelector('.map-members');
+        var mappingForm = section.querySelector('form');
+        var container = section.querySelector('.js-import-people-fields');
+        container.replaceChildren();
+        Object.entries(board.people).forEach(function (entry) {
+          var row = document.createElement('label');
+          row.className = 'mapping-item';
+          var name = document.createElement('span');
+          name.className = 'username';
+          name.textContent = entry[0];
+          var input = document.createElement('input');
+          input.name = entry[1];
+          input.autocomplete = 'off';
+          row.append(name, input);
+          container.appendChild(row);
+        });
+        mappingForm.onsubmit = function (event) {
+          event.preventDefault();
+          form.dataset.peopleReady = 'true';
+          form.requestSubmit();
+        };
+        section.hidden = false;
+        submit.disabled = false;
+        return;
+      }
       if (Array.isArray(board.files)) {
         var results = form.parentElement.querySelector('.js-import-many-results');
         var list = results.querySelector('ul');

@@ -783,3 +783,4 @@ string-template-context.e2e.js: String Template regex anchors literal repeat seq
 string-template-context.e2e.js: String Template regex keeps absolute anchors at the value boundaries
 import-people-modes.e2e.js: Make them all me: every person becomes the person importing in en
 import-people-modes.e2e.js: Placeholder users keep the original person, inactive and unable to log in
+import-people-modes.e2e.js: Choose existing users: the file's people are listed to map; one left unmapped becomes a placeholder

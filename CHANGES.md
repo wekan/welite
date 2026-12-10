@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- ClickUp CSV import previews the people in the file and accepts existing
+  usernames, with placeholders for unmapped people. All three registered
+  ClickUp people-import cases passed in macOS WebKit.
+
 - ClickUp CSV can preserve imported assignees as disabled placeholder
   accounts with inactive board memberships. Both registered ClickUp people
   cases passed in macOS WebKit.
