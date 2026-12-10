@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Imported people
 
+- The full upstream Excel import and board PDF export spec is registered
+  in both manifests. Both cases passed against WeLite in macOS WebKit.
+
 - Excel workbook imports offer the same people choices as CSV. The
   preview deduplicates source names across sheets, while each sheet applies
   the chosen mapping before the workbook commits. Workbook placeholders

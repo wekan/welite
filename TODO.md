@@ -219,7 +219,8 @@ so a WeKan link opens the same page in WeLite.
   same piece of work, so WeKan's own Web UI and REST API specs pass against
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
-  Bring the remaining test cases into both manifests as their coverage is verified.
+  Bring the remaining test cases into both manifests as their coverage is verified. The full
+  Excel import and PDF export spec is recorded in CHANGES.md.
   Verify the upstream linked String Template assertions against Meteor’s
   client collections. The shared HTML response checks are in CHANGES.md.
   Deterministic restore rows and recovery from a finalized undo with a
