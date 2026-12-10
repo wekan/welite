@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Chromium verifies that restoring a board History row cannot move a card
+  from another board into the current board.
 - Verify greedy and lazy bounded String Template repetition in minicards
   and open card details through the shared Chromium suite.
 - On 2026-11-26 the manifests shared 62 lines. Weddy had 405 additional

@@ -433,6 +433,7 @@ password-submit-event.e2e.js
 restore-wip-limit.e2e.js
 shared-list-row-6902.e2e.js
 history-read-scope.e2e.js
+position-history-bleed.e2e.js: a forged history entry cannot pull another board's card in
 history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js
 checklist-text-history.e2e.js
