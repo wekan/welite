@@ -98,6 +98,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- The board menu downloads complete JSON in both attachment modes. The
+  shared regression passed on fresh Weddy and WeLite builds in macOS WebKit.
+
 - All eight [registered GitLab Scrum transfer cases](https://github.com/wekan/welite/commit/8cda1a61b6dd17e780dca0f7f879f4509c5b4a03)
   passed in macOS WebKit on fresh Weddy and WeLite builds. The suite covers
   round-trip planning data, import warnings, and opting out of Scrum settings.
