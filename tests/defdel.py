@@ -56,8 +56,12 @@ def native(call, db, board, snapshot):
     def verify(identity, sibling):
         with connect(db) as con:
             assert con.execute('SELECT id FROM custom_fields WHERE id IN (?,?)', (identity, sibling)).fetchall() == [(sibling,)]
-            assert con.execute("SELECT json_extract(data_json,'$.customFieldId') FROM activities WHERE "
-                               "json_extract(data_json,'$.customFieldId') IN (?,?)", (identity, sibling)).fetchall() == [(sibling,)]
+            events = con.execute("SELECT json_extract(data_json,'$.customFieldId'),activityType,"
+                                 "json_extract(data_json,'$.customFieldName') FROM activities WHERE "
+                                 "json_extract(data_json,'$.customFieldId') IN (?,?)", (identity, sibling)).fetchall()
+            assert sorted((field, kind) for field, kind, _ in events) == sorted([
+                (identity, 'deleteCustomField'), (sibling, 'createCustomField')]), events
+            assert next(name for field, _, name in events if field == identity) == 'Delete definition'
             assert con.execute('SELECT customFieldId,value FROM card_custom_field_values WHERE cardId=? AND customFieldId IN (?,?)',
                                (card, identity, sibling)).fetchall() == [(sibling, 'Keep')]
 
@@ -110,7 +114,9 @@ def shared(call, client, db, board, snapshot):
         assert len(client.find('customFields', sibling)) == 1
         activities = client.command({'find':'activities','filter':{
             'customFieldId':{'$in':[identity, sibling]}}})['cursor']['firstBatch']
-        assert [entry['customFieldId'] for entry in activities] == [sibling], activities
+        assert sorted((entry['customFieldId'], entry['activityType']) for entry in activities) == sorted([
+            (identity, 'deleteCustomField'), (sibling, 'createCustomField')]), activities
+        assert next(entry['customFieldName'] for entry in activities if entry['customFieldId'] == identity) == 'Delete definition'
         assert encode(client.find('cards', card_id)[0]) == expected
 
     with connect(db) as con:

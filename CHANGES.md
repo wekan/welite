@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST custom field deletion verification
+
+- The native Admin HTTP suite passes, including deletion of stale field
+  activity, retention of the named deletion event and sibling activity,
+  and rollback on a definition write failure.
+
 ## REST custom field clear verification
 
 - The HTTP suite verifies that explicit JSON null clears a native custom
