@@ -224,7 +224,6 @@ so a WeKan link opens the same page in WeLite.
   Deterministic restore rows and recovery from a finalized undo with a
   pending checkpoint are recorded in CHANGES.md.
   Extend the ClickUp imported people choices to the other external formats.
-  Verify explicit selection of an existing account in the browser.
   Remaining coverage includes field-group parity beyond the JSON and ZIP
   selections recorded in CHANGES.md and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

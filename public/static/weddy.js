@@ -1047,6 +1047,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
           name.className = 'username';
           name.textContent = entry[0];
           var input = document.createElement('input');
+          input.type = 'text';
           input.name = entry[1];
           input.autocomplete = 'off';
           row.append(name, input);

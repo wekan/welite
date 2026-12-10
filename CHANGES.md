@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- The shared ClickUp mapping case verifies an existing account and an
+  unmapped placeholder in the same import. It passed on Weddy and WeLite
+  in macOS WebKit.
+
 - ClickUp CSV import previews the people in the file and accepts existing
   usernames, with placeholders for unmapped people. All three registered
   ClickUp people-import cases passed in macOS WebKit.
