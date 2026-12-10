@@ -14529,7 +14529,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14545,6 +14545,7 @@ begin
       else if Args.Items[2].AsString='teamwork' then Doc:=TeamworkImport(Args.Items[0])
       else if Args.Items[2].AsString='wrike' then Doc:=WrikeImport(Args.Items[0],True)
       else if Args.Items[2].AsString='businessmap' then Doc:=BusinessmapImport(Args.Items[0])
+      else if Args.Items[2].AsString='vikunja' then Doc:=VikunjaImport(Args.Items[0])
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then
@@ -14553,7 +14554,10 @@ begin
         Doc:=DeckImport(TJSONObject(Args.Items[0]));
       end
       else Doc:=IssueImport(Args.Items[0],Args.Items[2].AsString,TJSONObject(Args.Items[3]).Get('scrum',True));
-    except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
+    except
+      on E:EExternalArchiveMissingData do begin SendError(aResponse,400,E.Message); Exit; end;
+      on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
+    end;
     try
       if (Args.Items[2].AsString='jira') and not TJSONObject(Args.Items[3]).Get('scrum',True) then
       begin

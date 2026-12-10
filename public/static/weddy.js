@@ -1007,7 +1007,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
           return file.text().then(function (data) { return callAsync('importBoard', data, {}, form.dataset.source, options); });
         }
         if (form.dataset.source === 'vikunja' && /[.]json$/i.test(file.name)) {
-          return file.text().then(function (data) { return callAsync('importBoard', JSON.parse(data), {}, 'vikunja'); });
+          return file.text().then(function (data) { return callAsync('importBoard', JSON.parse(data), {}, 'vikunja', options); });
         }
         return new Promise(function (resolve, reject) {
           var reader = new FileReader();
