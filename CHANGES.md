@@ -32,7 +32,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage baseline
 
 - Readable linked-card title changes refresh minicards and open card details
-  on another board. The Chromium case is registered on both backends.
+  on another board. The Chromium case is registered on both backends. WeLite
+  tracks source changes separately from local page writes so it can refresh
+  even when the most recent local write came from the viewing page.
 - Linked card details show readable source String Templates without source
   edit controls. Chromium verifies both card views on Weddy and WeLite.
 - WeLite refreshes String Template context on minicards and open card
