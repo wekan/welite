@@ -1108,7 +1108,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                                                   ('github','json'),('gitea','json'),('forgejo','json'),
                                                   ('asana','json'),('zenkit','json'),('linear','csv'),('quire','csv'),
                                                   ('pivotal','csv'),('redmine','csv'),('clickup','csv'),('ticktick','csv'),
-                                                  ('tasksorg','json'),('openproject','json'),('superproductivity','json')]:
+                                                  ('tasksorg','json'),('openproject','json'),('superproductivity','json'),
+                                                  ('meistertask','csv'),('notion','csv'),('mslists','csv'),('azuredevops','csv')]:
                         status,headers,body=request('GET',export_path+'/'+format_name,token=token)
                         assert status==200 and f'board.{extension}' in headers['Content-Disposition'],(status,headers)
                         assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body

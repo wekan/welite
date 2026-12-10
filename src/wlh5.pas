@@ -3285,7 +3285,11 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/export/ticktick?fields=">TickTick (.csv)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/tasksorg?fields=">Tasks.org (.json)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/openproject?fields=">OpenProject (.json)</a></li>'+
-      '<li><a class="js-export-fields" download href="'+Base+'/export/superproductivity?fields=">Super Productivity (.json)</a></li></ul></div></template>');
+      '<li><a class="js-export-fields" download href="'+Base+'/export/superproductivity?fields=">Super Productivity (.json)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/meistertask?fields=">MeisterTask (.csv)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/notion?fields=">Notion (.csv)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/mslists?fields=">Microsoft Lists (.csv)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/azuredevops?fields=">Azure DevOps Boards (.csv)</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +

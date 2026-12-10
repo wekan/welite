@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- MeisterTask, Notion, Microsoft Lists, and Azure DevOps Boards CSV downloads
+  apply user anonymization. Linked FerretDB HTTP coverage verifies aliased
+  card mentions, and the Weddy fixture covers the board menu in WebKit.
+
 - TickTick CSV and Tasks.org, OpenProject, and Super Productivity JSON apply
   user anonymization. The linked FerretDB HTTP suite checks aliased card
   mentions, and the Weddy fixture checks the board menu downloads in WebKit.

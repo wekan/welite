@@ -3522,7 +3522,8 @@ begin
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or
     (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or
     (Format='pivotal') or (Format='redmine') or (Format='clickup') or
-    (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='superproductivity');
+    (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='superproductivity') or
+    (Format='meistertask') or (Format='notion') or (Format='mslists') or (Format='azuredevops');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
   if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
