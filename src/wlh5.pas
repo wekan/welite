@@ -7345,7 +7345,10 @@ begin
       Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="8">'+E(Row[3])+'</th></tr>';
       GroupKey:=Lane;
     end;
-    Result:=Result+'<tr><td class="table-view-cell-card-title"><a href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0])+'?view=table')+'">'+E(Row[1])+'</a></td>';
+    Result:=Result+'<tr><td class="table-view-cell-card-title"><a href="'+
+      HtmlAttr(Route+'/'+HTTPEncode(Row[0])+Copy(Base,Length(Route)+1,MaxInt)+
+        '&tableSort='+IntToStr(Column)+'&tableDirection='+Direction+'&tablePage='+IntToStr(PageNumber))+
+      '">'+E(Row[1])+'</a></td>';
     for J:=2 to 8 do Result:=Result+'<td>'+E(Row[J])+'</td>';
     Result:=Result+'</tr>';
   end;
