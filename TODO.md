@@ -311,49 +311,8 @@ Platform and browser claims require testing on those targets.
   typed migration and validation, full settings API mapping and validation,
   legacy-root normalization, full adminOnly/readOnly parity, and broader
   automatic-card policies.
-  Native custom-field readOnly/adminOnly flags now have constrained boolean storage,
-  additive/concurrent upgrades and definition metadata reads. Shared SQL projects
-  and writes them as BSON booleans without changing unrelated source data; old
-  adapters acquire the columns on reinstall. Storage regression tests cover true
-  flags, defaults, invalid column/value refusal and preserved legacy relations.
-  API card responses now mask unreadable custom values while retaining field IDs,
-  positions and missing values; absent/wrong-board definitions are unreadable even
-  to admins. Custom-value POST requires active board administration for protected
-  fields and rechecks the user, board, definition, association, card and shared
-  source bindings before and after mutation in one transaction. Shared checks
-  validate typed source metadata and reject nonboolean grants. Both-backend native/
-  shared HTTP tests cover all card responses, role/site-admin boundaries, malformed
-  data and triggered authority changes with complete rollback. Normal/checked
-  batching/error tests and live shared multi-batch/corrupt-metadata tests pass.
-  Definition creation now accepts/validates canonical/form/lowercase permission
-  flags and persists actual native/shared booleans. Board writers may create
-  read-only fields; admin-only creation requires active board administration,
-  including when the caller is a site admin. Transaction guards recheck authority,
-  the resulting definition, exact board association and shared bindings after the
-  activity, rolling back triggered revocation/repointing/malformed flag changes.
-  HTTP and normal/checked regressions verify these gates and stored values.
-  Selection exports now check whole-board field visibility before graph collection
-  and before delivery. A narrow selection cannot bypass private values or an
-  unassigned admin-only definition elsewhere; site-admin status alone does not
-  bypass the gate. Nonnull orphan/wrong-board values deny even board admins,
-  while null/missing orphans and readable read-only values retain export behavior.
-  Captured nonnull rows are also checked, including values cleared after collection.
-  Native/shared HTML HTTP and checked/normal tests cover board scope, role gates,
-  null/read-only semantics and source/query refusal. Selection export payloads now
-  receive recursive checks for activity old/new/customFieldValue data, nested
-  customFields arrays, integrity hashes, encoded JSON columns and typed source
-  seeds where supplied. Historical visibility resolves the field and board without
-  requiring a live card. Readable payloads and original BSON remain unchanged;
-  unreadable/malformed data denies the export. Normal/checked tests cover 156
-  payload cases per backend, and HTML tests cover history, extras and hash gates.
-  Selection clones now inspect copied rows/payloads and require board-admin
-  permission for nonnull hidden/read-only values, without blocking assigned nulls
-  or unrelated uncopied history. Collected payload, actor/board and source-card
-  guards execute before writes and again before commit; destination-card guards
-  inspect actual nonnull values, including trigger-injected protected values.
-  Native/shared HTML tests on both backends verify role/flag revocation, source
-  preservation and transaction rollback; native attachment cleanup remains covered.
-  Normal/checked helper tests exercise correlated guards and collected SQL checks.
+  The changelog also records verified custom-field permission storage and
+  enforcement in the API, selection exports and selection clones.
   Shared clones now capture typed seeds for root records in the same SQL read
   snapshot as projected columns, validating/pinning owned descriptor, version and
   collection bindings through commit. Managed arrays are excluded and rebuilt by
