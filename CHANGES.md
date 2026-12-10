@@ -15,7 +15,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The addSubtaskCard method uses the existing subtask write and returns the
   created card ID. The shared landing-list case passed in macOS WebKit and
-  verifies the parent board’s chosen list on a separate deposit board.
+  verifies the parent board’s chosen list on a separate deposit board. It also
+  checks that the returned ID matches the saved card.
 
 - The full rule trigger variable spec now uses the same manifest entry as
   Weddy. All 69 cases passed against WeLite in macOS WebKit, covering trigger
