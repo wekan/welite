@@ -78,7 +78,15 @@ var
           Inc(PatternAt);
           Continue;
         end;
-        if not (Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
+        case Ch of
+          't': Ch:=#9;
+          'n': Ch:=#10;
+          'v': Ch:=#11;
+          'f': Ch:=#12;
+          'r': Ch:=#13;
+          '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
+          else Exit;
+        end;
       end
       else if (Ch='$') and (PatternAt=Length(Pattern)) then
       begin EndAnchor:=True; Break; end

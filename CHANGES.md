@@ -119,6 +119,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   substitution and escaped dollar signs.
   Escaped punctuation in plain patterns works without PCRE2, including
   literal dots, brackets and backslashes.
+  Plain patterns also match escaped tabs, line feeds, carriage returns,
+  vertical tabs and form feeds without PCRE2.
   Plain patterns can anchor matches at the start or end of the value.
   With the multiline flag, plain patterns can also anchor at LF line
   boundaries without PCRE2.

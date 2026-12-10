@@ -20,6 +20,9 @@ end;
 begin
   ExpectReplacement('cat CAT','cat','gi','[$&/$$/$1]','[cat/$/$1] [CAT/$/$1]');
   ExpectReplacement('foo.bar fooXbar','foo\.bar','g','X','X fooXbar');
+  ExpectReplacement('a'+#9+'b'+#9+'c','\t','g',' ','a b c');
+  ExpectReplacement('a'+#13+#10+'b'+#10+'c','\r\n','',' / ','a / b'+#10+'c');
+  ExpectReplacement('a'+#11+#12+'b','\v\f','','X','aXb');
   ExpectReplacement('scat'+#10+'cat'+#10+'CAT','^cat$','gim','[$&]','scat'+#10+'[cat]'+#10+'[CAT]');
   ExpectReplacement('a'+#10+#10+'b','^$','gm','X','a'+#10+'X'+#10+'b');
   ExpectReplacement('a'+#10,'^','gm','X','Xa'+#10+'X');
