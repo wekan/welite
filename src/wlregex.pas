@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -113,6 +113,8 @@ var
     if StartAnchor then Inc(PatternAt);
     CharacterClass:=#0;
     AtomEnd:=Length(Pattern);
+    Lazy:=(AtomEnd>2) and (Pattern[AtomEnd]='?') and (Pattern[AtomEnd-1] in ['+','*','?','}']);
+    if Lazy then Dec(AtomEnd);
     Quantifier:=#0;
     if (AtomEnd>1) and (Pattern[AtomEnd] in ['+','*','?']) then
     begin
@@ -149,6 +151,7 @@ var
       (Pattern[2] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[2]
     else if ParseBracketClass then CharacterClass:='[';
     AnyCharacter:=CharacterClass<>#0;
+    if AnyCharacter and Lazy then MaxCount:=MinCount;
     if AnyCharacter then PatternAt:=Length(Pattern)+1;
     while PatternAt<=Length(Pattern) do
     begin

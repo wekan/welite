@@ -51,6 +51,11 @@ begin
   ExpectReplacement('猫1a2','\d','g','X','猫XaX');
   ExpectReplacement('猫123a45','\d+','g','X','猫XaX');
   ExpectReplacement('1 12345 67','\d{2,4}','g','X','1 X5 X');
+  ExpectReplacement('12345','\d+?','g','X','XXXXX');
+  ExpectReplacement('12345','\d{2,4}?','g','X','XX5');
+  ExpectReplacement('12','\d*?','g','X','X1X2X');
+  ExpectReplacement('12','\d??','g','X','X1X2X');
+  ExpectReplacement('猫😀','.+?','g','X','XX');
   ExpectReplacement('1 12345 67','\d{2}','g','X','1 XX5 X');
   ExpectReplacement('1 12345 67','\d{2,}','g','X','1 X X');
   ExpectReplacement('猫😀é','.{2}','g','X','Xé');
