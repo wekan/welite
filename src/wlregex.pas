@@ -948,7 +948,7 @@ var
               ByteValue:=Pattern[At];
               Inc(At);
               case ByteValue of
-                'd','D','s','S','w','W','b','B','A','z': Atom.Kind:=ByteValue;
+                'd','D','s','S','w','W','b','B','A','Z','z': Atom.Kind:=ByteValue;
                 'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
                 't': ByteValue:=#9;
                 'n': ByteValue:=#10;
@@ -981,7 +981,7 @@ var
       Atom.Maximum:=1;
       Atom.Lazy:=False;
       Atom.Quantified:=False;
-      Atom.Assertion:=Atom.Kind in ['b','B','^','$','A','z'];
+      Atom.Assertion:=Atom.Kind in ['b','B','^','$','A','Z','z'];
       Atom.GroupWidth:=1;
       Atom.OptionalWidth:=0;
       if QuoteEnd>0 then Exit(True);
@@ -1003,6 +1003,8 @@ var
         '^': Result:=(Position=1) or (MultilineMode and (Scalars[Position-1]=10));
         '$': Result:=(Position=LastPosition) or (MultilineMode and (Scalars[Position]=10));
         'A': Result:=Position=1;
+        'Z': Result:=(Position=LastPosition) or
+          ((Position=LastPosition-1) and (Scalars[Position]=10));
         'z': Result:=Position=LastPosition;
         else Result:=False;
       end;

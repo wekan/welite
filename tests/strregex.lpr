@@ -323,5 +323,10 @@ begin
   ExpectReplacement('aaa12','(a)\Q\E+(\d+)','','<$1:$2>','<a:12>');
   ExpectReplacement('aaaa','(a+\Q\E?)(a+)','','<$1:$2>','<a:aaa>');
   ExpectReplacement('abcabc12','(abc)\Q\E{2}(\d+)','','<$1:$2>','<abc:12>');
+  ExpectReplacement('a12'+#10+'a34'+#10,'(a\d+)\Z','gm','<$1>','a12'+#10+'<a34>'+#10);
+  ExpectReplacement('猫12','(\d+\Z)','','<$1>','猫<12>');
+  ExpectReplacement('猫12'+#10,'(\d+\z)','','X','猫12'+#10);
+  ExpectReplacement('12'+#13+#10,'\d+\Z','','X','12'+#13+#10);
+  ExpectReplacement('猫'+#10,'\Z','g','X','猫X'+#10+'X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

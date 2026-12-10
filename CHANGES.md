@@ -259,6 +259,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Line and absolute anchors also work inside mixed capture groups without
   PCRE2. The Pascal suite distinguishes `^` and `$` from `\A` and `\z`
   under multiline matching. Shared Chromium coverage verifies both card views.
+  The portable `\Z` anchor matches the end of input or immediately before
+  a final line feed, including when multiline mode is enabled.
   Groups made entirely of zero-width assertions support finite and open-ended
   quantifiers. Positive counts test the same position once and captures stay empty.
   Shared Chromium coverage verifies required and optional boundaries in both card views.
