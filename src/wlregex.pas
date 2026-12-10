@@ -776,22 +776,43 @@ var
     Result:=ReplaceLiteralPattern(LeadingAnchor+Encoded+TrailingAnchor,Captures);
   end;
 
-  function ReplaceBoundedLiteralSequence:Boolean;
-  var OpenAt,CloseAt,CommaAt,Index:SizeInt;
-    Minimum,Maximum,RepeatCount,First,Last,Step:Integer;
-    Prefix,Suffix,Expanded:string;
+  function ReplaceRepeatedLiteralSequence:Boolean;
+  var OpenAt,CloseAt,CommaAt,Index,Cursor,SearchAt,Found,RunStart,RunEnd,PreviousRunStart,PreviousRunEnd,
+    Finish,FirstFinish,LastFinish,Step:SizeInt;
+    Minimum,Maximum:Integer;
+    Prefix,Suffix,Subject,Text:string;
     Repeated, Ch:Char;
     Lazy:Boolean;
+
+    function ReplacementText(StartAt,EndAt:SizeInt):string;
+    var J:SizeInt;
+    begin
+      Result:=''; J:=1;
+      while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
+      begin
+        if (Replacement[J]='$') and (J<Length(Replacement)) then
+          case Replacement[J+1] of
+            '$': begin Result:=Result+'$'; Inc(J,2); Continue; end;
+            '&': begin Result:=Result+Copy(Value,StartAt,EndAt-StartAt); Inc(J,2); Continue; end;
+            #96: begin Result:=Result+Copy(Value,1,StartAt-1); Inc(J,2); Continue; end;
+            #39: begin Result:=Result+Copy(Value,EndAt,MaxInt); Inc(J,2); Continue; end;
+          end;
+        Result:=Result+Replacement[J];
+        Inc(J);
+      end;
+    end;
+
   begin
     Result:=False;
     OpenAt:=Pos('{',Pattern);
     if OpenAt=0 then
     begin
-      OpenAt:=Pos('?',Pattern);
-      if OpenAt<2 then Exit;
+      OpenAt:=2;
+      while (OpenAt<=Length(Pattern)) and not (Pattern[OpenAt] in ['?','*','+']) do Inc(OpenAt);
+      if OpenAt>Length(Pattern) then Exit;
       CloseAt:=OpenAt;
-      Minimum:=0;
-      Maximum:=1;
+      Minimum:=Ord(Pattern[OpenAt]='+');
+      if Pattern[OpenAt]='?' then Maximum:=1 else Maximum:=MaxInt;
     end
     else
     begin
@@ -799,11 +820,12 @@ var
       CloseAt:=PosEx('}',Pattern,OpenAt+1);
       if CloseAt=0 then Exit;
       CommaAt:=PosEx(',',Pattern,OpenAt+1);
-      if (CommaAt<=OpenAt+1) or (CommaAt>=CloseAt-1) then Exit;
+      if (CommaAt<=OpenAt+1) or (CommaAt>=CloseAt) then Exit;
       for Index:=OpenAt+1 to CloseAt-1 do
         if (Index<>CommaAt) and not (Pattern[Index] in ['0'..'9']) then Exit;
-      if not TryStrToInt(Copy(Pattern,OpenAt+1,CommaAt-OpenAt-1),Minimum) or
-        not TryStrToInt(Copy(Pattern,CommaAt+1,CloseAt-CommaAt-1),Maximum) or
+      if not TryStrToInt(Copy(Pattern,OpenAt+1,CommaAt-OpenAt-1),Minimum) or (Minimum>1000) then Exit;
+      if CommaAt=CloseAt-1 then Maximum:=MaxInt
+      else if not TryStrToInt(Copy(Pattern,CommaAt+1,CloseAt-CommaAt-1),Maximum) or
         (Maximum<Minimum) or (Maximum>1000) then Exit;
     end;
 
@@ -816,18 +838,60 @@ var
     for Ch in Prefix+Repeated+Suffix do
       if Ch in [#92,'.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
 
-    // Expand only while the generated alternatives fit the portable pattern budget.
-    if (Maximum-Minimum+1)*(Length(Prefix)+Maximum+Length(Suffix)+1)>800 then Exit;
-    if Lazy then begin First:=Minimum; Last:=Maximum; Step:=1; end
-    else begin First:=Maximum; Last:=Minimum; Step:=-1; end;
-    Expanded:=''; RepeatCount:=First;
-    repeat
-      if Expanded<>'' then Expanded:=Expanded+'|';
-      Expanded:=Expanded+Prefix+StringOfChar(Repeated,RepeatCount)+Suffix;
-      if RepeatCount=Last then Break;
-      Inc(RepeatCount,Step);
-    until False;
-    Result:=ReplaceLiteralPattern(Expanded,NoCaptures);
+    Subject:=Value;
+    if (Options and Caseless)<>0 then
+    begin
+      if (Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0) then Exit;
+      for Ch in Prefix+Repeated+Suffix do if Ord(Ch)>127 then Exit;
+      for Index:=1 to Length(Subject) do if Subject[Index] in ['a'..'z'] then Subject[Index]:=UpCase(Subject[Index]);
+      Prefix:=UpperCase(Prefix);
+      Suffix:=UpperCase(Suffix);
+      Repeated:=UpCase(Repeated);
+    end;
+
+    Output:=''; Cursor:=1; SearchAt:=1; PreviousRunStart:=0; PreviousRunEnd:=0;
+    while SearchAt<=Length(Subject) do
+    begin
+      if Prefix='' then Found:=SearchAt else Found:=PosEx(Prefix,Subject,SearchAt);
+      if Found=0 then Break;
+      RunStart:=Found+Length(Prefix);
+      RunEnd:=RunStart;
+      if (RunStart>=PreviousRunStart) and (RunStart<PreviousRunEnd) then RunEnd:=PreviousRunEnd;
+      while (RunEnd<=Length(Subject)) and (Subject[RunEnd]=Repeated) do Inc(RunEnd);
+      PreviousRunStart:=RunStart; PreviousRunEnd:=RunEnd;
+      FirstFinish:=RunStart+Minimum;
+      LastFinish:=RunStart+Min(RunEnd-RunStart,Maximum);
+      if Suffix<>'' then
+      begin
+        // Inside the run only the repeated byte can begin the suffix.
+        if Suffix[1]<>Repeated then FirstFinish:=Max(FirstFinish,RunEnd);
+      end;
+      if FirstFinish<=LastFinish then
+      begin
+        if Lazy then begin Finish:=FirstFinish; Step:=1; end
+        else begin Finish:=LastFinish; Step:=-1; end;
+        while (Finish>=FirstFinish) and (Finish<=LastFinish) do
+        begin
+          if Copy(Subject,Finish,Length(Suffix))=Suffix then Break;
+          Inc(Finish,Step);
+        end;
+        if (Finish>=FirstFinish) and (Finish<=LastFinish) then
+        begin
+          Inc(Finish,Length(Suffix));
+          Text:=ReplacementText(Found,Finish);
+          if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
+          Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
+          Cursor:=Finish; SearchAt:=Cursor;
+          if not Global then Break;
+          Continue;
+        end;
+      end;
+      SearchAt:=Found+1;
+      while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
+    end;
+    if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
+    Output:=Output+Copy(Value,Cursor,MaxInt);
+    Result:=True;
   end;
 
   procedure Append(const Text:string);
@@ -851,7 +915,7 @@ begin
       else Exit;
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
-    ReplaceBoundedLiteralSequence then Exit(True);
+    ReplaceRepeatedLiteralSequence then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
