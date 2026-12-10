@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- OpenProject imports map assignees and responsible people to existing
+  accounts or preserve them as disabled placeholders. The shared macOS
+  WebKit case passed on Weddy and WeLite.
+
 - Plane CSV, ZIP, and Excel upload cases passed in macOS WebKit on both
   apps. Excel reads the export’s comma-separated assignee names, and all
   three cases verify existing accounts and disabled placeholders.
