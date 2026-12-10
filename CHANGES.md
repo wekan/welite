@@ -48,7 +48,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Greedy and lazy finite ranges can repeat a group with a single greedy
   nullable atom. Greedy ranges preserve the final empty capture when the
-  last iteration consumes no text.
+  last iteration consumes no text. Checked tests also cover nested numbered and named
+  captures with PCRE2 disabled.
 - Fixed-width nested groups with exact counts can expand inside unbounded
   repeats while preserving last-iteration captures at each nesting level.
 - Exact counts on single-width atoms can form fixed-width groups inside

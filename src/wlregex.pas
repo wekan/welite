@@ -1798,8 +1798,8 @@ var
             end;
             if (RepeatMax>0) and ((RepeatMin<>RepeatMax) or GroupSearchAnchor) then
             begin
-              // A range may stop after any consuming iteration. Leave
-              // nullable bodies to the engine that handles empty repetition.
+              // Look for a required consuming atom. Other bodies need
+              // the nullable-repeat check below before expansion.
               BodyIndex:=GroupStart;
               while BodyIndex<Length(Atoms) do
               begin
