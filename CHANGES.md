@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card History verification
 
+- Three shared archive History cases passed in macOS WebKit on both apps,
+  including card archive restoration in either direction and replay of a
+  template-list archive with all its cards as one operation.
+
 - Eight shared History cases passed in macOS WebKit on both apps. They
   cover restoration of container titles and colors, card colors and
   custom fields, and WIP limits changed through REST or board methods.
