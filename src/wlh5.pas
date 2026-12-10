@@ -7115,7 +7115,7 @@ begin
     try
       Card := Db.Query('SELECT title,description,COALESCE(requestedBy,''''),COALESCE(assignedBy,''''),COALESCE(receivedAt,''''),' +
         'COALESCE(startAt,''''),COALESCE(dueAt,''''),COALESCE(endAt,''''),swimlaneId,listId,COALESCE(color,''''),'+
-        'CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrum''),''{}'') ELSE ''{}'' END, CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrumRevision''),0) ELSE 0 END FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
+        'CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrum''),''{}'') ELSE ''{}'' END, CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrumRevision''),0) ELSE 0 END, COALESCE(cardNumber,''''), type FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
         QuotedStr(BoardId) + ' AND archived=0 AND deletedAt IS NULL AND ' + Selector.StringField('cards', 'id') +
         ' AND ' + Selector.StringField('cards', 'boardId') + ';');
     finally
@@ -7127,6 +7127,11 @@ begin
     // user's own fold), the header's colour, the description's badge.
     CardCollapse := BoardSettingFlag(Db, BoardId, 'allowsCardCollapse', True);
     CardCollapsed := CardCollapse and ProfileFlag(Db, S.UserId, 'cardCollapsed');
+    CardKey := '';
+    if BoardSettingFlag(Db, BoardId, 'allowsCardNumber', False) then
+      if Card[0][14] = 'cardType-linkedCard' then CardKey := LinkedMinicardKey(Db, S.UserId, BoardId, CardId)
+      else CardKey := MinicardCardKey(B[0][5], Card[0][13]);
+
     Details := '<div class="card-details js-card-details' + IfThen(Maximized, ' card-details-maximized', '') +
       IfThen(CardCollapsed, ' card-details-collapsed', '') + '" data-card="' + HtmlAttr(CardId) + '">' +
       '<div class="card-details-header' + IfThen(BoardSettingFlag(Db, BoardId, 'allowsCardColorOnCard', True) and ColorName(Card[0][10]),
@@ -7137,7 +7142,9 @@ begin
       IfThen(CardCollapse and (S.UserId <> ''), '<a class="card-collapse-toggle js-card-collapse-toggle" href="#" data-collapsed="' +
         IfThen(CardCollapsed, 'true', '') + '" title="' + HtmlAttr(Words.Text('collapse', 'Collapse')) + '" aria-label="' +
         HtmlAttr(Words.Text('collapse', 'Collapse')) + '"><i class="fa ' + IfThen(CardCollapsed, 'fa-caret-right', 'fa-caret-down') +
-        '"></i></a>', '') + '<h2 class="card-details-title js-card-title">' +
+        '"></i></a>', '') +
+      IfThen(CardKey <> '', '<span class="card-number">' + E(CardKey) + '</span>', '') +
+      '<h2 class="card-details-title js-card-title">' +
       '<span class="card-details-title-edit-zone js-open-inlined-form">' + MarkdownViewer(Card[0][0], PlainLinks, PlainSource) + '</span></h2>' +
       IfThen(BoardSettingFlag(Db, BoardId, 'allowsDescriptionBadgeOnCard', False) and (Trim(Card[0][1]) <> ''),
         '<i class="fa fa-file-text-o card-details-description-badge" title="' + HtmlAttr(Words.Text('description', 'Description')) + '"></i>', '');
