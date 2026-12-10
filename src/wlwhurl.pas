@@ -6,11 +6,11 @@ interface
 function PublicWebhookUrl(const Value:string):Boolean;
 
 implementation
-{$IF DEFINED(LINUX) OR DEFINED(WINDOWS)}
+{$IF DEFINED(LINUX) OR DEFINED(DARWIN) OR DEFINED(WINDOWS)}
 {$DEFINE WL_WEBHOOK_DNS}
 {$ENDIF}
 uses SysUtils{$IFDEF WL_WEBHOOK_DNS},Sockets{$ENDIF}
-  {$IFDEF LINUX},cnetdb{$ENDIF}
+  {$IFDEF UNIX},cnetdb{$ENDIF}
   {$IFDEF WINDOWS},JwaWS2tcpip,Winsock2{$ENDIF};
 
 {$IFDEF WL_WEBHOOK_DNS}
