@@ -39,6 +39,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Cross-board moves keep cards in the moved swimlane when they use a
+  board-wide list. The copied list keeps its Scrum category and revision,
+  and the source list stays in place. The regression and four companion
+  list and swimlane move cases passed in macOS WebKit.
+
 - Thirty-two Scrum configuration and release assignment cases passed in
   macOS WebKit, including sprint lifecycle, backlog ranks, and planning
   transfer.

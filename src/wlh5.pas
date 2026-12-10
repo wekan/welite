@@ -10869,9 +10869,9 @@ begin
       ' WHERE boardId='+QuotedStr(Source)+' AND id IN ('+LaneIds+'); ';
     if CrossBoard then
     begin
-      LaneMapSql := 'CREATE TEMP TABLE structural_lane_lists AS SELECT l.id AS oldId,c.swimlaneId AS laneId,'+
-        'NOT EXISTS(SELECT 1 FROM lists d WHERE d.boardId='+Board+' AND d.title=l.title AND d.archived=0 AND d.deletedAt IS NULL) AS created,' +
-        'COALESCE((SELECT d.id FROM lists d WHERE d.boardId='+Board+' AND d.title=l.title AND d.archived=0 '+
+      LaneMapSql := 'CREATE TEMP TABLE structural_lane_lists AS SELECT l.id AS oldId,c.swimlaneId AS laneId,COALESCE(l.swimlaneId,'''')='''' AS sharedList,'+
+        'NOT EXISTS(SELECT 1 FROM lists d WHERE COALESCE(l.swimlaneId,'''')<>'''' AND d.boardId='+Board+' AND d.title=l.title AND d.archived=0 AND d.deletedAt IS NULL) AS created,' +
+        'COALESCE((SELECT d.id FROM lists d WHERE COALESCE(l.swimlaneId,'''')<>'''' AND d.boardId='+Board+' AND d.title=l.title AND d.archived=0 '+
         'AND d.deletedAt IS NULL ORDER BY d.sort,d.id LIMIT 1),lower(hex(randomblob(12)))) AS newId '+
         'FROM cards c JOIN lists l ON l.id=c.listId WHERE c.boardId=' + QuotedStr(Source) +
         ' AND c.swimlaneId IN (' + LaneIds + ') AND (COALESCE(l.swimlaneId,'''')<>c.swimlaneId OR EXISTS('+
@@ -10899,12 +10899,12 @@ begin
             'UPDATE '+ListStorage+' AS dst SET '+ListColumn+
             '=CASE WHEN typeof(dst.'+ListColumn+')=''blob'' THEN jsonb('+ListPatch+') ELSE '+ListPatch+' END '+
             'FROM (SELECT m.newId,json_object(''scrum'',json_extract(s.'+ListColumn+',''$.scrum''),'+
-            '''scrumRevision'',1) AS patch FROM '+
+            '''scrumRevision'',CASE WHEN m.sharedList THEN COALESCE(json_extract(s.'+ListColumn+',''$.scrumRevision''),0) ELSE 1 END) AS patch FROM '+
             'structural_lane_lists m JOIN '+ListStorage+' s ON json_extract(s.'+ListColumn+',''$._id'')=m.oldId '+
             'WHERE m.created AND json_type(s.'+ListColumn+',''$.scrum'')=''object'') src WHERE json_extract(dst.'+ListColumn+',''$._id'')=src.newId; ';
         end
         else LaneMapSql:=LaneMapSql+'INSERT INTO '+NativeScrumContainers+'(kind,id,boardId,document) SELECT ''list'',m.newId,'+
-          Board+',json_set(s.document,''$._id'',m.newId,''$.boardId'','+Board+',''$.scrumRevision'',1) FROM structural_lane_lists m JOIN '+
+          Board+',json_set(s.document,''$._id'',m.newId,''$.boardId'','+Board+',''$.scrumRevision'',CASE WHEN m.sharedList THEN COALESCE(json_extract(s.document,''$.scrumRevision''),0) ELSE 1 END) FROM structural_lane_lists m JOIN '+
           NativeScrumContainers+' s ON s.id=m.oldId AND s.kind=''list'' AND s.boardId='+QuotedStr(Source)+' WHERE m.created; ';
       LaneMoveSql := 'UPDATE swimlanes SET boardId=' + Board + ' WHERE id IN (' + LaneIds + '); ' +
         'UPDATE lists SET archived=1 WHERE boardId='+QuotedStr(Source)+' AND id IN '+
