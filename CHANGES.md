@@ -8,13 +8,15 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The native Admin HTTP suite passes, including deletion of stale field
   activity, retention of the named deletion event and sibling activity,
-  and rollback on a definition write failure.
+  and rollback on a definition write failure. The focused live FerretDB
+  run also passes with linked SQLite.
 
 ## REST custom field clear verification
 
 - The HTTP suite verifies that explicit JSON null clears a native custom
   field value to SQL NULL and that native card GET returns an empty string
   for the cleared value. Missing and malformed request values remain errors.
+  The focused live FerretDB run verifies BSON null and JSON null on read.
 
 ## REST card field history verification
 
