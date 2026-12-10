@@ -514,5 +514,11 @@ begin
   ExpectReplacement('a'+#13+#10,'(*CRLF)a\Z','','X','X'+#13+#10);
   ExpectReplacement(#13+#10+'b','(*CRLF)^\n','gm','X',#13+#10+'b');
   ExpectReplacement(#13+#10+'b','(*CRLF)\r$','gm','X',#13+#10+'b');
+  ExpectReplacement('a'+#13+#10+'b'+#13+'c'+#10+'d','(*ANYCRLF)^.+$','gm','X','X'+#13+#10+'X'+#13+'X'+#10+'X');
+  ExpectReplacement('a'+#13+#10+'b','(*ANYCRLF)^\n','gm','X','a'+#13+#10+'b');
+  ExpectReplacement('a b'+#11+'c','(*ANY)\N+','g','X','X X'+#11+'X');
+  ExpectReplacement('a b','(*ANY)(*BSR_ANYCRLF)\R','','X','a b');
+  ExpectReplacement('a'+#0+'b'+#10+'c','(*NUL)^.+$','gm','X','X'+#0+'X');
+  ExpectReplacement('a'+#0,'(*NUL)a\Z','','X','X'+#0);
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

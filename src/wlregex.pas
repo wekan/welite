@@ -1387,12 +1387,12 @@ var
     function NewlineWidth(Position:SizeInt):SizeInt;
     begin
       if (Position<1) or (Position>=LastPosition) then Exit(0);
-      if NewlineScalar=0 then
-      begin
-        if (Scalars[Position]=13) and (Scalars[Position+1]=10) then Exit(2);
-        Exit(0);
-      end;
-      Result:=Ord(Scalars[Position]=NewlineScalar);
+      if NewlineScalar>=0 then Exit(Ord(Scalars[Position]=NewlineScalar));
+      if (Scalars[Position]=13) and (Scalars[Position+1]=10) then Exit(2);
+      if NewlineScalar=-1 then Exit(0);
+      if (Scalars[Position]=10) and (Position>1) and (Scalars[Position-1]=13) then Exit(0);
+      if NewlineScalar=-2 then Exit(Ord((Scalars[Position]=10) or (Scalars[Position]=13)));
+      Result:=Ord(MatchesSpecialProperty('v',Scalars[Position]));
     end;
 
     function AfterNewline(Position:SizeInt):Boolean;
@@ -1540,8 +1540,23 @@ var
       end
       else if Copy(Pattern,At,7)='(*CRLF)' then
       begin
-        NewlineScalar:=0;
+        NewlineScalar:=-1;
         Inc(At,7);
+      end
+      else if Copy(Pattern,At,10)='(*ANYCRLF)' then
+      begin
+        NewlineScalar:=-2;
+        Inc(At,10);
+      end
+      else if Copy(Pattern,At,6)='(*ANY)' then
+      begin
+        NewlineScalar:=-3;
+        Inc(At,6);
+      end
+      else if Copy(Pattern,At,6)='(*NUL)' then
+      begin
+        NewlineScalar:=0;
+        Inc(At,6);
       end
       else if Copy(Pattern,At,6)='(*UTF)' then Inc(At,6)
       else if Copy(Pattern,At,6)='(*UCP)' then
