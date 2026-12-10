@@ -8,7 +8,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Match lazy outer repeats such as `(a+)+?` and `(a+){1,1000}?`
   compactly. The first required greedy iteration can supply the capture
-  even when a suffix forces backtracking.
+  even when a suffix forces backtracking. Lazy ranges starting at zero, such
+  as `(a+)*?`, try skipping the capture first and use one greedy iteration
+  when the suffix needs it.
 
 - Bound finite consuming repeat expansion by the subject’s Unicode scalar
   length. A short subject can now match a group such as `(a+\d){1,1000}`

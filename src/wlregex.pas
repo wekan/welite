@@ -1791,14 +1791,19 @@ var
             // A single greedy iteration can supply the entire capture.
             // A lazy outer quantifier tries that required iteration first.
             if (((RepeatMax=MaxInt) and (RepeatMin<=1) and not Atom.Lazy) or
-                (Atom.Lazy and (RepeatMin=1))) and
+                (Atom.Lazy and (RepeatMin<=1))) and
                (GroupWidth=1) and (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (Atoms[GroupStart].Minimum=1) and (Atoms[GroupStart].Maximum=MaxInt) and
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
                (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') then
             begin
-              Atoms[GroupStart].Minimum:=RepeatMin;
-              Continue;
+              if Atom.Lazy and (RepeatMin=0) then
+                RepeatMax:=1
+              else
+              begin
+                Atoms[GroupStart].Minimum:=RepeatMin;
+                Continue;
+              end;
             end;
             // A body made of assertions and zero-count atoms cannot
             // advance. Every iteration tests the same subject position.
