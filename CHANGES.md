@@ -147,6 +147,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   case-insensitive matching without PCRE2.
   Bracketed classes can combine shorthand classes such as \d and \w
   with ranges and escaped punctuation, including in negated classes.
+  Shared Chromium coverage verifies mixed classes in minicards and open
+  card details.
   A standalone class or dot can use greedy `+`, `*`, or `?` repetition
   without PCRE2, including global replacement across UTF-8 input.
   Standalone classes and dots also accept exact, ranged and open-ended
