@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Native PDF uses the board anonymizer and is available in the export menu.
+  The linked SQLite suite verified the PDF response, and macOS WebKit
+  downloaded `board.pdf` from the menu with anonymization enabled.
+
 - Native Excel download endpoints apply user anonymization. The linked
   SQLite HTTP suite inspects the workbook XML and verifies aliased card
   mentions. The macOS WebKit test downloads `board.xlsx` from the board

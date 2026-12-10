@@ -10,6 +10,7 @@ import os
 import re
 from pathlib import Path
 import socket
+import shutil
 import sqlite3
 import subprocess
 import tempfile
@@ -1070,6 +1071,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     with zipfile.ZipFile(io.BytesIO(body)) as workbook:
                         workbook_xml=b''.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
                     assert b'Scoped @user1' in workbook_xml and not re.search(rb'Scoped @user(?![0-9])',workbook_xml)
+                    status,headers,body=request('GET',export_path+'PDF',token=token)
+                    assert status==200 and headers['Content-Type']=='application/pdf',(status,headers)
+                    assert body.startswith(b'%PDF-'),body[:300]
+                    pdf_text=subprocess.check_output(['pdftotext','-','-'],input=body) if shutil.which('pdftotext') else None
+                    if pdf_text is not None:
+                        assert b'Scoped @user1' in pdf_text and not re.search(rb'Scoped @user(?![0-9])',pdf_text),pdf_text
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
