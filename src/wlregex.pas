@@ -179,7 +179,7 @@ var
     'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
     'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
     'Zs','Zl','Zp','Cc','Cf','Cs','Co','Cn');
-  var Name:string; Category:TUnicodeCategory; Finish:SizeInt;
+  var Name:string; Category:TUnicodeCategory; Finish:SizeInt; Negated:Boolean;
   begin
     Categories:=[];
     if At>Last then Exit(False);
@@ -195,12 +195,16 @@ var
       Name:=Pattern[At];
       Inc(At);
     end;
+    Negated:=Copy(Name,1,1)='^';
+    if Negated then Delete(Name,1,1);
     for Category:=Low(TUnicodeCategory) to High(TUnicodeCategory) do
       if (Name=Names[Category]) or (Name=Copy(Names[Category],1,1)) then
         Include(Categories,Category);
     if (Name='L&') or (Name='Lc') or (Name='LC') then
       Categories:=[TUnicodeCategory.ucUppercaseLetter,TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucTitlecaseLetter];
     Result:=Categories<>[];
+    if Result and Negated then
+      Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)]-Categories;
   end;
 
   function ParseBracketClass(const Pattern:string; PatternAt,AtomEnd:SizeInt;

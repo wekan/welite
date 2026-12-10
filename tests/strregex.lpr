@@ -442,5 +442,9 @@ begin
   ExpectReplacement('猫1!','[^\P{L}]+','g','X','X1!');
   ExpectReplacement('A猫9!','[\p{L}\pN]+','g','X','X!');
   ExpectFallback('a','[\p{L}-z]','','X');
+  ExpectReplacement('猫١!','\p{^L}+','g','X','猫X');
+  ExpectReplacement('猫١!','\P{^Nd}+','g','X','猫X!');
+  ExpectReplacement('猫_١!','[^\p{^L}]+','g','X','X_١!');
+  ExpectFallback('a','\p{^Bogus}','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
