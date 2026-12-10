@@ -14,8 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage
 
 - Table view provides a Move control for changing a card’s list and
-  swimlane on the same board. WebKit verifies the saved list and return
-  to Table view.
+  swimlane on the same board. WebKit verifies the saved list and swimlane
+  after a cross-swimlane move and the return to Table view.
 
 - Members with write access can add a card from Table view by choosing
   its list and swimlane. WebKit verifies the saved destination and return
