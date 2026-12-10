@@ -14,7 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage
 
 - Render editable text fields with the Markdown viewer, preserve shared
-  dropdown option order, and save new String Template values as arrays.
+  dropdown option order, and save String Template editor values as arrays,
+  including edits to values previously stored as JSON strings.
   Both card custom-field editor tests pass in WebKit.
 
 - Name the checklist export popup for its scope and remove cleared item

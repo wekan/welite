@@ -391,7 +391,10 @@ begin
           if not (Schema is TJSONArray) or (Found>=Schema.Count) then Invalid;
           if not (Schema.Items[Found] is TJSONObject) then Invalid;
           Schema:=AtPath(TJSONObject(Schema.Items[Found]),'$s.p.value');
-          if ((Schema=nil) or ((Schema is TJSONObject) and (TJSONObject(Schema).Get('t','')='null'))) and
+          if (Cmd.Get('customType','')='stringtemplate') and (Value is TJSONString) and
+            (Copy(Trim(Value.AsString),1,1)='[') then
+            Converted:=CustomInsert(Value,'stringtemplate',Field)
+          else if ((Schema=nil) or ((Schema is TJSONObject) and (TJSONObject(Schema).Get('t','')='null'))) and
             (Cmd.Get('customCount',0)>0) then
           begin
             Converted:=CustomInsert(Value,Cmd.Get('customType',''),Field);
