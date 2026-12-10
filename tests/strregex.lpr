@@ -173,6 +173,10 @@ begin
   ExpectReplacement('a'+#9+'b','(a\t)(b)','','<$2:$1>','<b:a'+#9+'>');
   ExpectReplacement('ab$ ab','(a)(b)\$','g','<$1:$2>','<a:b> ab');
   ExpectReplacement('ab\','\A(a)(b)\\\z','','<$1:$2>','<a:b>');
+  ExpectReplacement('a😀猫!','(\x61\x{1F600})(\x{732b})','g','$2/$1','猫/a😀!');
+  ExpectReplacement('éa','(\xE9)(a)','','<$2:$1>','<a:é>');
+  ExpectReplacement('A.b','(\x41\x2E)(b)','gi','$2/$1','b/A.');
+  ExpectFallback('ab','(\x{D800})(b)','','X');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));

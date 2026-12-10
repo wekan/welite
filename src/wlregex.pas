@@ -33,6 +33,27 @@ var
   type TCaptureSpan=record PrefixSize,SuffixSize:SizeInt; end;
   const NoCaptures:array of TCaptureSpan=();
 
+  function ReadHexEscape(const Pattern:string; var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
+  var First,Finish,Index:SizeInt;
+  begin
+    Result:=False;
+    First:=Position;
+    Finish:=First+1;
+    if (First<=Last) and (Pattern[First]='{') then
+    begin
+      Inc(First);
+      Finish:=PosEx('}',Pattern,First)-1;
+      if Finish>=Last then Exit;
+      Position:=Finish+2;
+    end
+    else Position:=Finish+1;
+    if (Finish<First) or (Finish>Last) or (Finish-First>=6) then Exit;
+    for Index:=First to Finish do
+      if not (Pattern[Index] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+    Result:=TryStrToInt('$'+Copy(Pattern,First,Finish-First+1),Number) and
+      (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
+  end;
+
   function ReplaceLiteralPattern(const Pattern:string; const Captures:array of TCaptureSpan):Boolean;
   type TClassRange=record First,Last:Integer; end;
     TAlternative=record
@@ -100,27 +121,6 @@ var
         if Result[Index] in ['A'..'Z'] then Result[Index]:=Chr(Ord(Result[Index])+32);
     end;
 
-    function ReadHexEscape(var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
-    var First,Finish,Index:SizeInt;
-    begin
-      Result:=False;
-      First:=Position;
-      Finish:=First+1;
-      if (First<=Last) and (Pattern[First]='{') then
-      begin
-        Inc(First);
-        Finish:=PosEx('}',Pattern,First)-1;
-        if Finish>=Last then Exit;
-        Position:=Finish+2;
-      end
-      else Position:=Finish+1;
-      if (Finish<First) or (Finish>Last) or (Finish-First>=6) then Exit;
-      for Index:=First to Finish do
-        if not (Pattern[Index] in ['0'..'9','a'..'f','A'..'F']) then Exit;
-      Result:=TryStrToInt('$'+Copy(Pattern,First,Finish-First+1),Number) and
-        (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
-    end;
-
     function ReadScalar(const Input:string; var Position:SizeInt; Last:SizeInt):Integer;
     var Lead,Next,Remaining,Minimum:Integer;
     begin
@@ -185,7 +185,7 @@ var
             'W': Members:=Members+(AllBytes-WordBytes);
             'x':
               begin
-                Exit(ReadHexEscape(Index,AtomEnd-1,Number));
+                Exit(ReadHexEscape(Pattern,Index,AtomEnd-1,Number));
               end;
             'b': ByteValue:=#8;
             't': ByteValue:=#9;
@@ -432,7 +432,7 @@ var
           'x':
           begin
             Inc(PatternAt);
-            if not ReadHexEscape(PatternAt,Length(Pattern),Code) then Exit;
+            if not ReadHexEscape(Pattern,PatternAt,Length(Pattern),Code) then Exit;
             if Code<=$FFFF then Scalar:=WideChar(Code)
             else
             begin
@@ -671,7 +671,7 @@ var
 
   function ReplaceFixedCaptureSequence:Boolean;
   var Encoded,LeadingAnchor,TrailingAnchor:string;
-    Index,GroupIndex,Depth,CaptureIndex,GroupCount,Last,BackslashAt,LiteralLength:SizeInt;
+    Index,GroupIndex,Depth,CaptureIndex,GroupCount,Last,BackslashAt,LiteralLength,EscapeStart:SizeInt; Code:Integer;
     Captures:array of TCaptureSpan;
     OpenGroups:array of SizeInt;
   begin
@@ -717,6 +717,18 @@ var
           begin
             Inc(Index);
             if Index>Last then Exit;
+            if Pattern[Index]='x' then
+            begin
+              EscapeStart:=Index-1;
+              Inc(Index);
+              if not ReadHexEscape(Pattern,Index,Last,Code) then Exit;
+              if Code<$80 then Inc(LiteralLength)
+              else if Code<$800 then Inc(LiteralLength,2)
+              else if Code<$10000 then Inc(LiteralLength,3)
+              else Inc(LiteralLength,4);
+              Encoded:=Encoded+Copy(Pattern,EscapeStart,Index-EscapeStart);
+              Continue;
+            end;
             if not (Pattern[Index] in ['t','n','v','f','r',
               '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
             Inc(LiteralLength);
