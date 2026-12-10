@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- With shared storage, single-card Scrum metadata undo and redo write a
+  completion receipt in the same transaction as the edit and timeline row.
+  The shared regression passed on both apps in macOS WebKit.
+
 - Scrum recovery receipt plan hashes and checksums match JavaScript BSON
   encoding in the shared macOS WebKit case. Both backends accepted the
   independently recomputed checksum on retry.

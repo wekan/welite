@@ -221,7 +221,7 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Bring the remaining test cases into both manifests as their coverage is verified.
   Verify the upstream linked String Template client-store assertions.
-  Write interoperable Scrum completion receipts on the initial undo and redo,
+  Extend initial Scrum completion receipts beyond single-card metadata edits,
   and verify receipt exchange between backends.
   Deterministic restore rows and recovery from a finalized undo with a
   pending checkpoint are recorded in CHANGES.md.

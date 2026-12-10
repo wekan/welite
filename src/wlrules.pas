@@ -4212,7 +4212,29 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks,DailySql:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index,PendingOffset,PendingCount:Integer;
-  CompletedRecords,CompletedParts:string;
+  CompletedRecords,CompletedParts,OperationId:string;
+
+  function InitialCardCompletionSql:string;
+  var Plan,Receipt,Card:TJSONObject; Stamp:Int64;
+  begin
+    Card:=ExactObject(Original);
+    try
+      Plan:=TJSONObject.Create(['_id',BoardId,'rowId',Str(Row,'_id'),'userId',UserId,
+        'direction',Direction,'operationId',OperationId,'before',Row.Find(IfThen(Direction='undo',
+        'newContent','previousContent')).Clone,'content',Row.Find(IfThen(Direction='undo',
+        'previousContent','newContent')).Clone,'revisions',TJSONArray.Create([Card.Get('scrumRevision',Int64(0))])]);
+      try
+        Stamp:=NowMs;
+        Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
+          'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
+          'planHash',ScrumCompletionPlanHash(TypedDocument(Plan.AsJSON,'','{}')),'completedAt',Stamp]);
+        try
+          Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
+          Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
+        finally Receipt.Free; end;
+      finally Plan.Free; end;
+    finally Card.Free; end;
+  end;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
   var Field:string; Date:TJSONData; Stamp:TDateTime; Millis:Int64;
@@ -5223,7 +5245,13 @@ begin
   end;
   Sql:=Sql+ReceiptSql;
   if Direction='restore' then SprintApplied:=Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;')
-  else SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,NewId,Sql,Row);
+  else
+  begin
+    OperationId:=NewId;
+    if IsShared(Db) and (Pending=nil) and (Kind='card') and not CardsOnly then
+      Sql:=Sql+InitialCardCompletionSql;
+    SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,OperationId,Sql,Row);
+  end;
   if not SprintApplied then
   begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
   if Direction='restore' then
