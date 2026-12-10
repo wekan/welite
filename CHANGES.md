@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Card, checklist, list, swimlane, and Scrum planning export controls remain
+  available under anonymization. The WebKit fixture downloads a scoped
+  swimlane JSON and checks that it contains one swimlane and an aliased user.
+
 - The Rules-page Wrike workflow download applies the same aliases as the
   board menu. The linked FerretDB HTTP suite checks workflow name aliases,
   denials for Rules JSON and CSV under anonymization, and the global export

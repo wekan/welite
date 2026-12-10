@@ -225,17 +225,7 @@ so a WeKan link opens the same page in WeLite.
   Deterministic restore rows and recovery from a finalized undo with a
   pending checkpoint are recorded in CHANGES.md.
   Extend imported people choices to external formats still missing them.
-  Extend anonymization to export formats beyond native JSON, ZIP, CSV, TSV,
-  Markdown, Excel, PDF, OPML, Leo, Org mode, Obsidian Kanban, iCalendar,
-  todo.txt, Taskwarrior, Todoist, Nullboard, Kanri, Kanboard, Trello JSON and
-  ZIP, Nextcloud Deck, Focalboard, GitHub, Gitea, Forgejo, GitLab, Asana,
-  Zenkit, Linear, Quire, Pivotal Tracker, Redmine, ClickUp, TickTick, Tasks.org,
-  OpenProject, Super Productivity, MeisterTask, Notion, Microsoft Lists,
-  Azure DevOps Boards, Jira, Taiga, Microsoft Planner, Teamwork.com, Businessmap,
-  monday.com, Vikunja ZIP, the Wrike workbook and workflow from the board
-  export menu, the Wrike workflow from the Rules page, the formats in Export
-  all boards, and aggregate burnup and
-  burndown reports, time reports, and Scrum velocity, sprint, and daily reports.
+  Extend anonymization to remaining export formats, including Rules JSON and CSV.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

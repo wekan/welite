@@ -6683,7 +6683,7 @@ begin
     Result:=Result+ScrumHistoryJobNotice(Db,Words,BoardId);
     if Pending then Result:=Result+ScrumImportNotice(Db,Words,BoardId,UserId);
     if CanAdmin and not AssignedOnlyMember(Db,UserId,BoardId) and
-      not SharedSettingOn(Db,'disableAllExport') and not SharedSettingOn(Db,'anonymizeExportUsers') then
+      not SharedSettingOn(Db,'disableAllExport') then
       Result:=Result+'<p><a class="button js-scrum-transfer-export" download href="/api/boards/'+
         HtmlAttr(HTTPEncode(BoardId))+'/export?download=1">'+LabelText('export-board','Export board')+
         ' (WeKan JSON)</a></p>';
@@ -7498,7 +7498,7 @@ begin
     WipCounts := BoardWipGroupCounts(Db, BoardId, ViewAssignedOnly);
   if not (CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
   CanExport := not AssignedOnlyMember(Db, S.UserId, BoardId) and BoardCanRead(Db, S.UserId, BoardId) and
-    not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers');
+    not SharedSettingOn(Db, 'disableAllExport');
   WidthLocked := BoardSettingFlag(Db, BoardId, 'listWidthResizeLocked', False);
   LaneHeightLocked := BoardSettingFlag(Db, BoardId, 'swimlaneHeightResizeLocked', False);
   PersonalWidth := (S.UserId <> '') and BoardSettingFlag(Db, BoardId, 'allowsPersonalListWidth', False);
