@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Refresh the Scrum product backlog from its toolbar. The shared Chromium
+  spec verifies stable ordering for equal ranks, release assignment undo
+  and redo, and clearing an explicit zero backlog rank.
+
 - Explain missing days and unknown estimates in the daily Scrum report.
   Download the selected sprint’s scoped Excel and PDF reports using the
   signed-in browser session. Excel stores the scope notices on a Notes

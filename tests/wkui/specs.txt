@@ -447,6 +447,7 @@ weddy-specs/history-custom-field.e2e.js
 weddy-specs/scrum-velocity-stored.e2e.js
 weddy-specs/scrum-transfer-stored.e2e.js
 scrum-daily-history.e2e.js
+scrum-release-assignment.e2e.js
 scrum-scope-history.e2e.js
 scrum-chart-scope.e2e.js
 weddy-specs/scrum-configure.e2e.js

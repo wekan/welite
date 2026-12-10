@@ -6864,7 +6864,8 @@ begin
     SettingsPanel+SprintSnapshotSummary(Db,Words,BoardId,S.UserId,'',True)+'</section>'
   else if ProductBacklog then Canvas := '<section class="scrum-view" data-board="'+HtmlAttr(BoardId)+'" data-link="'+
     HtmlAttr(Route+'?view=product-backlog')+'"'+SettingsAttr+'><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
-    '</h2><p class="warning js-scrum-error" role="alert" hidden></p>'+
+    '</h2><button class="js-scrum-refresh" type="button">'+E(Words.Text('refresh','Refresh'))+'</button>'+
+    '<p class="warning js-scrum-error" role="alert" hidden></p>'+
     SettingsPanel+BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
   ShowNumericTotals := False;
