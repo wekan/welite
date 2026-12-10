@@ -263,6 +263,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   with fresh capture state.
   Nested exact repeats preserve the most recent participating capture
   across inner and outer iterations.
+  Consuming variable-width groups support finite greedy and lazy repeat
+  ranges within the 200-atom expansion limit. The Pascal suite verifies
+  zero-minimum ranges and captures retained across skipped iterations.
   Shared Chromium coverage verifies this behavior in both card views.
   A zero-count quantifier skips a variable-width group and substitutes
   empty strings for its captures while preserving the original numbering.

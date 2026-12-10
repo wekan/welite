@@ -299,5 +299,10 @@ begin
   ExpectReplacement('a1234! !','(((a+)?\d{2}){2})?!','g','<$1:$2:$3>','<a1234:34:a> <::>');
   ExpectReplacement('a1234 5678 a12b34','(((a+)?\d){2}){2}','gi','<$1:$2:$3>','<34:4:a> <78:8:> a12b34');
   ExpectReplacement('a1AAA234','(((a+)?\d){2}){2}','i','<$1:$2:$3>','<34:4:AAA>');
+  ExpectReplacement('a1aa2aaa3 a4','(a+\d){1,3}','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
+  ExpectReplacement('a1aa2aaa3','(a+\d){1,3}?','','<$1:$&>','<a1:a1>aa2aaa3');
+  ExpectReplacement('a1a2! !','(a+\d){0,3}!','g','<$1>','<a2> <>');
+  ExpectReplacement('a1a2','(a+\d){0,3}?(a+\d)','','<$1:$2>','<:a1>a2');
+  ExpectReplacement('a123!','((a+)?\d){2,3}!','','<$1:$2>','<3:a>');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

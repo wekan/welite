@@ -811,7 +811,7 @@ var
     Choices:array of array of Word;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
-    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex:SizeInt;
@@ -1183,29 +1183,77 @@ var
             // Every iteration of an empty body has the same position and
             // contributes only empty capture text.
             if GroupWidth=0 then Continue;
-            if Atom.Minimum<>Atom.Maximum then Exit;
-            if Atom.Minimum=1 then Continue;
-            if Atom.Minimum=0 then
+            RepeatMin:=Atom.Minimum;
+            RepeatMax:=Atom.Maximum;
+            if RepeatMax=MaxInt then Exit;
+            if RepeatMin<>RepeatMax then
+            begin
+              // A range may stop after any consuming iteration. Leave
+              // nullable bodies to the engine that handles empty repetition.
+              BodyIndex:=GroupStart;
+              while BodyIndex<Length(Atoms) do
+              begin
+                if Atoms[BodyIndex].OptionalWidth>0 then
+                  Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth)
+                else if not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Minimum>0) then Break
+                else Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
+              end;
+              if BodyIndex=Length(Atoms) then Exit;
+            end;
+            if (RepeatMin=1) and (RepeatMax=1) then Continue;
+            if RepeatMax=0 then
             begin
               SetLength(Atoms,GroupStart);
               for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
                 Captures[CaptureIndex].Skipped:=True;
               Continue;
             end;
-            ExtraAtoms:=(Atom.Minimum-1)*GroupWidth;
+            ExtraAtoms:=(RepeatMax-1)*GroupWidth+RepeatMax-RepeatMin;
             if Length(Atoms)+ExtraAtoms>200 then Exit;
             SetLength(Atoms,Length(Atoms)+ExtraAtoms);
-            for MemberIndex:=GroupStart+GroupWidth to High(Atoms) do
-              Atoms[MemberIndex]:=Atoms[GroupStart+(MemberIndex-GroupStart) mod GroupWidth];
+            // Work backwards so the source body remains intact until copied.
+            BodyStart:=Length(Atoms);
+            for Iteration:=RepeatMax downto 1 do
+            begin
+              Dec(BodyStart,GroupWidth);
+              for MemberIndex:=GroupWidth-1 downto 0 do
+                Atoms[BodyStart+MemberIndex]:=Atoms[GroupStart+MemberIndex];
+              if Iteration>RepeatMin then
+              begin
+                Dec(BodyStart);
+                Atom.OptionalWidth:=Length(Atoms)-BodyStart-1;
+                Atom.GroupWidth:=1;
+                Atom.FirstCapture:=GroupCaptures[Depth];
+                Atom.AfterLastCapture:=Length(Captures);
+                Atoms[BodyStart]:=Atom;
+              end;
+            end;
             for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
             begin
               Capture:=Captures[CaptureIndex];
               if Capture.Skipped then Continue;
-              CopyOffset:=0;
-              repeat
-                Inc(CopyOffset,GroupWidth);
+              if RepeatMin=0 then
+              begin
+                Inc(Capture.FirstAtom);
+                Inc(Capture.AfterLastAtom);
+                if Capture.RepeatedAt>=0 then Inc(Capture.RepeatedAt);
+                CopyOffset:=Capture.Earlier;
+                while CopyOffset>=0 do
+                begin
+                  Inc(EarlierCaptures[CopyOffset].FirstAtom);
+                  Inc(EarlierCaptures[CopyOffset].AfterLastAtom);
+                  if EarlierCaptures[CopyOffset].RepeatedAt>=0 then Inc(EarlierCaptures[CopyOffset].RepeatedAt);
+                  CopyOffset:=EarlierCaptures[CopyOffset].Earlier;
+                end;
+                Captures[CaptureIndex]:=Capture;
+              end;
+              // Build each copy from the original capture history.
+              for Iteration:=2 to RepeatMax do
+              begin
+                CopyOffset:=(Iteration-1)*GroupWidth+
+                  Max(0,Iteration-RepeatMin)-Ord(RepeatMin=0);
                 Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
-              until CopyOffset=ExtraAtoms;
+              end;
               Captures[CaptureIndex]:=Capture;
             end;
             Continue;
