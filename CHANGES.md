@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Single-record planning undo and redo save completion receipts with the
+  record revision and incarnation. Release and event creation passed in the
+  shared macOS WebKit case on both apps.
+
 - Initial undo and redo of Scrum board settings, list metadata, and swimlane
   metadata now save completion receipts in the same transaction. The shared
   macOS WebKit case passed on both backends.

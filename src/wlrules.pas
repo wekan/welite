@@ -4212,23 +4212,45 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks,DailySql:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index,PendingOffset,PendingCount:Integer;
-  CompletedRecords,CompletedParts,OperationId:string;
+  CompletedRecords,CompletedParts,OperationId,NewIncarnation:string;
 
-  function InitialMetadataCompletionSql:string;
-  var Plan,Receipt,Stored:TJSONObject; Stamp,Revision:Int64;
+  function InitialCompletionSql:string;
+  var Plan,Receipt,Stored:TJSONObject; Stamp:Int64; Revision,PriorIncarnation,NextIncarnation:TJSONData;
   begin
-    if Container then Revision:=ContainerRevision
+    PriorIncarnation:=TJSONNull.Create;
+    if Planning and Missing then Revision:=TJSONNull.Create
+    else if Container then Revision:=TJSONInt64Number.Create(ContainerRevision)
     else
     begin
-      Stored:=ExactObject(Original);
-      try Revision:=Stored.Get('scrumRevision',Int64(0));
+      if Planning then Stored:=ExactObject(PlainDocument(Original))
+      else Stored:=ExactObject(Original);
+      try
+        if Planning then
+        begin
+          Revision:=TJSONInt64Number.Create(Stored.Get('revision',Int64(0)));
+          if Str(Stored,'incarnation')<>'' then
+          begin
+            PriorIncarnation.Free;
+            PriorIncarnation:=Stored.Find('incarnation').Clone;
+          end;
+        end
+        else Revision:=TJSONInt64Number.Create(Stored.Get('scrumRevision',Int64(0)));
       finally Stored.Free; end;
     end;
     Plan:=TJSONObject.Create(['_id',BoardId,'rowId',Str(Row,'_id'),'userId',UserId,
       'direction',Direction,'operationId',OperationId,'before',Row.Find(IfThen(Direction='undo',
       'newContent','previousContent')).Clone,'content',Row.Find(IfThen(Direction='undo',
-      'previousContent','newContent')).Clone,'revisions',TJSONArray.Create([Revision])]);
+      'previousContent','newContent')).Clone,'revisions',TJSONArray.Create]);
+    Plan.Arrays['revisions'].Add(Revision);
     try
+      if Planning then
+      begin
+        if Remove then NextIncarnation:=TJSONNull.Create
+        else if Missing then NextIncarnation:=TJSONString.Create(NewIncarnation)
+        else NextIncarnation:=PriorIncarnation.Clone;
+        Plan.Add('incarnations',TJSONArray.Create([TJSONObject.Create(
+          ['before',PriorIncarnation.Clone,'after',NextIncarnation])]));
+      end;
       Stamp:=NowMs;
       Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
         'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
@@ -4237,7 +4259,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
         Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
       finally Receipt.Free; end;
-    finally Plan.Free; end;
+    finally Plan.Free; PriorIncarnation.Free; end;
   end;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
@@ -5119,7 +5141,8 @@ begin
       try
         if not NormalizePlanning(Current) or ((Kind='scrum-sprint') and (Str(Current,'state')<>'planned') and not ImportedCreation) then
         begin Error:='history-conflict'; Exit; end;
-        Current.Add('incarnation',NewId);
+        NewIncarnation:=NewId;
+        Current.Add('incarnation',NewIncarnation);
         Current.Add('revision',1);
         Current.Add('updatedAt',NowMs);
         Current.Add('updatedBy',UserId);
@@ -5252,8 +5275,8 @@ begin
   else
   begin
     OperationId:=NewId;
-    if IsShared(Db) and (Pending=nil) and (Container or (Kind='card') or (Kind='board')) and not CardsOnly then
-      Sql:=Sql+InitialMetadataCompletionSql;
+    if IsShared(Db) and (Pending=nil) and (PriorRecords.Count=1) and not CardsOnly then
+      Sql:=Sql+InitialCompletionSql;
     SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,OperationId,Sql,Row);
   end;
   if not SprintApplied then
