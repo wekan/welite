@@ -11,7 +11,7 @@ type
 
 function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
 const
-  Caseless=$00000008; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
+  Caseless=$00000008; DollarEndOnly=$00000010; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
   NoMatch=-1; OutputLimit=1024*1024;
 var
   Lib:TLibHandle;
@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char;
+  var Cursor,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor:Boolean;
 
     function ExpandReplacement(const Matched:string):string;
     var J:SizeInt;
@@ -51,7 +51,10 @@ var
   begin
     Result:=False;
     if (Pattern='') or ((Options and (Multiline or DotAll))<>0) then Exit;
+    StartAnchor:=Pattern[1]='^';
+    EndAnchor:=False;
     Literal:=''; PatternAt:=1;
+    if StartAnchor then Inc(PatternAt);
     while PatternAt<=Length(Pattern) do
     begin
       Ch:=Pattern[PatternAt];
@@ -62,10 +65,13 @@ var
         Ch:=Pattern[PatternAt];
         if not (Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
       end
+      else if (Ch='$') and (PatternAt=Length(Pattern)) then
+      begin EndAnchor:=True; Break; end
       else if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
       Literal:=Literal+Ch;
       Inc(PatternAt);
     end;
+    if Literal='' then Exit;
     Subject:=Value;
     Needle:=Literal;
     if (Options and Caseless)<>0 then
@@ -78,13 +84,18 @@ var
     end;
     Cursor:=1;
     repeat
-      Found:=PosEx(Needle,Subject,Cursor);
-      if Found=0 then Break;
+      if EndAnchor then
+      begin
+        Found:=Length(Subject)-Length(Needle)+1;
+        if (Found<Cursor) or (Copy(Subject,Found,Length(Needle))<>Needle) then Break;
+      end
+      else Found:=PosEx(Needle,Subject,Cursor);
+      if (Found=0) or (StartAnchor and (Found<>1)) then Break;
       Text:=ExpandReplacement(Copy(Value,Found,Length(Literal)));
       if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
       Cursor:=Found+Length(Literal);
-    until not Global;
+    until (not Global) or StartAnchor or EndAnchor;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
     Output:=Output+Copy(Value,Cursor,MaxInt);
     Result:=True;
@@ -100,7 +111,7 @@ begin
   Result:=False; Output:='';
   if (Length(Pattern)>800) or (Length(UTF8Decode(Pattern))>200) or
     (Length(Value)>40000) or (Length(UTF8Decode(Value))>10000) or (Length(Replacement)>8192) then Exit;
-  Options:=Utf; Global:=False;
+  Options:=Utf or DollarEndOnly; Global:=False;
   for Flag in Flags do
     case Flag of
       'g': Global:=True;

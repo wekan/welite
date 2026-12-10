@@ -119,6 +119,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   substitution and escaped dollar signs.
   Escaped punctuation in plain patterns works without PCRE2, including
   literal dots, brackets and backslashes.
+  Plain patterns can anchor matches at the start or end of the value.
 - Render card, board, list, and swimlane titles in string-template custom
   fields. Templates can URL-encode item values and titles, and render
   consistently in card details and minicards.
