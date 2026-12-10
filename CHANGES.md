@@ -306,6 +306,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   preserves the original UTF-8 bytes. The forced-portable suite and shared
   Chromium test verify mixed sequences.
   Numbered captures can enclose mixed sequences or individual repeats.
+  Named capture declarations also preserve their original group numbers
+  for numbered replacement tokens in portable patterns.
   The portable suite verifies adjacent, nested and empty captures and
   greedy and lazy boundaries. Shared Chromium coverage verifies capture
   substitution in both card views.

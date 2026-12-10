@@ -1137,6 +1137,7 @@ var
     Atoms:array of TAtom;
     Atom:TAtom;
     Captures:array of TCapture;
+    CaptureNames:array of string;
     EarlierCaptures:array of TCapture;
     Capture:TCapture;
     TakenOptions:TPositions;
@@ -1182,6 +1183,37 @@ var
       end;
       if Length(EarlierCaptures)=Result.Earlier then Result.Earlier:=PreviousLatest
       else EarlierCaptures[High(EarlierCaptures)].Earlier:=PreviousLatest;
+    end;
+
+    function ReadCaptureName:Boolean;
+    var Closing:Char; First,Index:SizeInt; Name:string;
+    begin
+      if Copy(Pattern,At,2)<>'(?' then
+      begin
+        Inc(At);
+        Exit(True);
+      end;
+      Closing:='>';
+      if Copy(Pattern,At,3)='(?<' then Inc(At,3)
+      else if Copy(Pattern,At,4)='(?P<' then Inc(At,4)
+      else if Copy(Pattern,At,3)='(?' + #39 then
+      begin
+        Inc(At,3);
+        Closing:=#39;
+      end
+      else Exit(False);
+      First:=At;
+      if (At>Length(Pattern)) or not (Pattern[At] in ['a'..'z','A'..'Z','_']) then Exit(False);
+      while (At<=Length(Pattern)) and (Pattern[At] in ['a'..'z','A'..'Z','0'..'9','_']) do Inc(At);
+      if (At>Length(Pattern)) or (Pattern[At]<>Closing) or (At-First>32) then Exit(False);
+      Name:=Copy(Pattern,First,At-First);
+      for Index:=0 to High(CaptureNames) do
+        if CaptureNames[Index]=Name then Exit(False);
+      SetLength(CaptureNames,Length(CaptureNames)+1);
+      CaptureNames[High(CaptureNames)]:=Name;
+      Inc(At);
+      Inc(SpecialCount);
+      Result:=True;
     end;
 
     function ReadCount(out Number:SizeInt):Boolean;
@@ -1632,13 +1664,12 @@ var
         else
         begin
           CaptureIndex:=Length(Captures);
-          if CaptureIndex>=99 then Exit;
+          if (CaptureIndex>=99) or not ReadCaptureName then Exit;
           SetLength(Captures,CaptureIndex+1);
           Captures[CaptureIndex].FirstAtom:=Length(Atoms);
           Captures[CaptureIndex].RepeatedAt:=-1;
           Captures[CaptureIndex].Earlier:=-1;
           OpenGroups[Depth]:=CaptureIndex;
-          Inc(At);
         end;
         Inc(Depth);
         Continue;

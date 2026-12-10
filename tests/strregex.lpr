@@ -542,5 +542,10 @@ begin
   ExpectReplacement('aaa','(*NO_AUTO_POSSESS)(a+)(a)','','<$1:$2>','<aa:a>');
   ExpectReplacement('😀','(*NO_START_OPT)(*NO_AUTO_POSSESS)(*NO_JIT)^.$','','X','X');
   ExpectFallback('a','a(*NO_JIT)','','X');
+  ExpectReplacement('a12','(?<word>a)(?P<number>\d+)','','<$2:$1>','<12:a>');
+  ExpectReplacement('猫','(?<word>猫)','','<$1>','<猫>');
+  ExpectReplacement('a12','(?''word''a)(\d+)','','<$2:$1>','<12:a>');
+  ExpectFallback('ab','(?<same>a)(?<same>b)','','X');
+  ExpectFallback('a','(?<1bad>a)','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
