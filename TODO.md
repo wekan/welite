@@ -302,19 +302,7 @@ The design above remains the acceptance criteria. Move verified items to [CHANGE
 Platform and browser claims require testing on those targets.
 
 - [ ] Implement and verify FerretDB SQLite interoperability from the actual storage format.
-  Typed SJSON and TEXT/JSONB SQL-write kernels now pass against FerretDB source.
-  Large CLI adapter scripts now use private short scratch files without argument-size limits.
-  Eleven root collection views now pass live two-way Mongo-wire tests on both backends,
-  including fresh collection creation, legacy TEXT/restart and preservation of typed unknown fields.
-  Typed embedded-array editing now passes live object/scalar relation tests on both backends.
-  Thirteen writable child views now pass live tests, including nested paths and safe reinstall.
-  Declared root foreign keys and nested delete cascades now pass missing-reference/rollback tests.
-  Private token tables now pass actual issuance/validation and SQL/Mongo deletion cleanup tests.
-  SQL username uniqueness and ambiguous-login denial now pass concurrent-writer/Mongo-duplicate tests.
-  Portable Meteor bcrypt verification/generation now passes an independent oracle, live account and HTTP tests.
-  Registration, local bootstrap and CLI seeding now create shared-format Meteor bcrypt objects.
-  Portable BLAKE2b and Argon2 H' now pass hashlib/Go helper oracles in normal/checked builds.
-  Argon2d/i/id memory processing now passes RFC/Go vectors with explicit kernel resource limits.
+  Completed storage and credential milestones are recorded in [CHANGES.md](CHANGES.md).
   Argon2 v19 PHC parsing, configurable verification budgets and live/HTTP logins now pass on both backends.
   Legacy v16/versionless Argon2 now passes official C-reference, live database and HTTP tests.
   Optional private Argon2 secret files and secret-bound token issuance/revocation now pass C/HTTP/live tests.
