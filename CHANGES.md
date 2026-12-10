@@ -6,8 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
-- Chromium verifies that rollback refuses estimate-setting changes during
-  an active sprint and preserves the settings, sprint, and checkpoint.
+- Shared Chromium coverage verifies that both backends refuse rollback of
+  estimate settings during an active sprint and preserve the checkpoint.
 - Roll back board Scrum settings in stopped History checkpoints. Shared
   Chromium coverage verifies restoration of the product goal and revision
   while preserving a later board title edit.
