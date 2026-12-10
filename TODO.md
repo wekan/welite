@@ -276,11 +276,9 @@ Design questions for the maintainer (work goes on with the stated default):
   safe tag allow-list, as WeKan and Weddy do. The current escaped-HTML
   behavior and viewer settings are recorded in [CHANGES.md](CHANGES.md).
 
-- **Sessions in the HTML5 view.** WeLite's HTML4 view carries the session in the
-  URL, without cookies (G4). Weddy's view and WeKan's tests use the
-  `meteor_login_token` cookie. Default: the HTML5 view accepts that cookie, and
-  the HTML4 view keeps working without any cookie. Is a cookie in the HTML5
-  view acceptable for WeLite's no-cookie goal?
+- **Cookie-free HTML5 sessions.** Decide whether HTML5 should also support
+  signed-in navigation with cookies disabled. The current HTML4 and HTML5
+  session behavior is recorded in [CHANGES.md](CHANGES.md).
 
 ## Implementation checklist
 

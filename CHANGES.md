@@ -28,6 +28,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Browser defaults for HTML4 and HTML5
 
+- HTML5 accepts the `meteor_login_token` cookie. HTML4 supports session
+  tokens in form navigation with cookies disabled. The embedded HTTP suite
+  exercised both paths on linked and CLI SQLite.
+
 - A signed-in view choice is stored in the `welite-ui` cookie. The linked and
   CLI SQLite HTTP tests verify that the same login uses the browser default
   when the preference cookie is absent.
