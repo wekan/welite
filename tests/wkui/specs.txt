@@ -9,6 +9,7 @@
 04-search.e2e.js: global search does not return cards from boards the user cannot access
 04-search.e2e.js: public boards are searchable only by their active members
 04-search.e2e.js: all seeded cards are findable via global search
+weddy-specs/global-search-move.e2e.js
 04-search.e2e.js: Latin overdue predicate excludes future cards
 04-search.e2e.js: Latin title operator finds a matching card and excludes other titles
 04-search.e2e.js: Veps overdue search uses the translated predicate and excludes future cards
