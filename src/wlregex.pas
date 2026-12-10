@@ -58,6 +58,27 @@ var
       (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
   end;
 
+  function ReadNumericEscape(const Pattern:string; var Position:SizeInt;
+    Last:SizeInt; out Number:Integer):Boolean;
+  begin
+    if Pattern[Position-1]='x' then Exit(ReadHexEscape(Pattern,Position,Last,Number));
+    Result:=False;
+    if (Position>=Last) or (Pattern[Position]<>'{') then Exit;
+    Inc(Position);
+    if not (Pattern[Position] in ['0'..'7']) then Exit;
+    Number:=0;
+    while (Position<=Last) and (Pattern[Position] in ['0'..'7']) do
+    begin
+      Number:=Number*8+Ord(Pattern[Position])-Ord('0');
+      if Number>$10FFFF then Exit;
+      Inc(Position);
+    end;
+    if (Position>Last) or (Pattern[Position]<>'}') or
+       ((Number>=$D800) and (Number<=$DFFF)) then Exit;
+    Inc(Position);
+    Result:=True;
+  end;
+
   function ReadControlEscape(const Pattern:string; var Position:SizeInt;
     Last:SizeInt; out Value:Char):Boolean;
   begin
@@ -130,9 +151,9 @@ var
           'S': Members:=Members+(AllBytes-SpaceBytes);
           'w': Members:=Members+WordBytes;
           'W': Members:=Members+(AllBytes-WordBytes);
-          'x':
+          'x','o':
             begin
-              Exit(ReadHexEscape(Pattern,Index,AtomEnd-1,Number));
+              Exit(ReadNumericEscape(Pattern,Index,AtomEnd-1,Number));
             end;
           'c': if not ReadControlEscape(Pattern,Index,AtomEnd-1,ByteValue) then Exit;
           'b': ByteValue:=#8;
@@ -469,10 +490,10 @@ var
           'v': Ch:=#11;
           'f': Ch:=#12;
           'r': Ch:=#13;
-          'x':
+          'x','o':
           begin
             Inc(PatternAt);
-            if not ReadHexEscape(Pattern,PatternAt,Length(Pattern),Code) then Exit;
+            if not ReadNumericEscape(Pattern,PatternAt,Length(Pattern),Code) then Exit;
             if Code<=$FFFF then Scalar:=WideChar(Code)
             else
             begin
@@ -770,11 +791,11 @@ var
           begin
             Inc(Index);
             if Index>Last then Exit;
-            if Pattern[Index]='x' then
+            if Pattern[Index] in ['x','o'] then
             begin
               EscapeStart:=Index-1;
               Inc(Index);
-              if not ReadHexEscape(Pattern,Index,Last,Code) then Exit;
+              if not ReadNumericEscape(Pattern,Index,Last,Code) then Exit;
               if Code<$80 then Inc(LiteralLength)
               else if Code<$800 then Inc(LiteralLength,2)
               else if Code<$10000 then Inc(LiteralLength,3)
@@ -983,7 +1004,7 @@ var
               Inc(At);
               case ByteValue of
                 'd','D','s','S','w','W','b','B','A','Z','z': Atom.Kind:=ByteValue;
-                'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                'x','o': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
                 'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;
                 'e': ByteValue:=#27;

@@ -180,6 +180,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Bell and escape character escapes also work in literals, classes and captures.
   The portable matcher also accepts ASCII control escapes such as `\cA`
   in literals, classes and captured repeats.
+  Explicit octal escapes such as `\o{101}` work in the same contexts,
+  including bracket ranges and supplementary Unicode characters.
   Two-digit hexadecimal escapes such as `\x2e` also work in plain
   patterns without PCRE2.
   Braced hexadecimal escapes such as `\x{1F600}` match Unicode scalar
