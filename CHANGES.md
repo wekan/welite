@@ -229,6 +229,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   without PCRE2, including capturing with `$1`.
   A literal group can also have fixed text before or after it.
   Line and absolute anchors can surround the group and any fixed text.
+  Shared Chromium coverage verifies complete-line captures in both card views.
   Shared Chromium coverage checks the captured branch and the whole match.
   Shared Chromium coverage verifies capture substitution in both card views.
   Shared Chromium coverage verifies branch order in both card views.
