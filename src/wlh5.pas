@@ -5860,7 +5860,10 @@ begin
         begin
           if GroupKeys[J]<>GroupKey then Continue;
           Totals:=Report[J].Totals;
-          Cells:='<td>'+E(Report[J].Name)+'</td><td>'+E(Report[J].UnitName)+'</td>';
+          Cells:='<td>'+E(Report[J].Name)+
+            IfThen(Report[J].Partial,'<p>'+E(Words.Text('scrum-partial-snapshot',
+              'This sprint contains only part of the original snapshot.'))+'</p>','')+
+            '</td><td>'+E(Report[J].UnitName)+'</td>';
           Series:='';
           for I:=0 to 4 do
           begin
@@ -11329,7 +11332,7 @@ end;
 
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc: TJSONObject;
-    RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
+    RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args, CopyScrum: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
   Limit: Double;
   WipListId, WipBoardId, WipLiteral: string;
   BeforeWip, AfterWip: TJSONObject;
@@ -11491,6 +11494,26 @@ begin
     try
       try Args:=GetJSON(Request.Content); except end;
       ImportBoardMethod(Request,Response,T,S.UserId,Args);
+    finally Args.Free; end;
+    Exit;
+  end;
+  if Name='copyBoard' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>2) or
+        not (Args.Items[0] is TJSONString) or not (Args.Items[1] is TJSONObject) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+      CopyScrum:=TJSONObject(Args.Items[1]).FindPath('copyOptions.scrum');
+      if (CopyScrum<>nil) and (CopyScrum.JSONType<>jtBoolean) then
+      begin SendJsonAnswer(Response,400,'{"error":"invalid-copy-options"}'); Exit; end;
+      Code:=CopyViewBoard(T,S.UserId,Args.Items[0].AsString,TJSONObject(Args.Items[1]).Get('title',''),
+        not TJSONObject(Args.Items[1]).Get('withoutCards',False),
+        (CopyScrum=nil) or CopyScrum.AsBoolean,
+        Id,Error);
+      if Code=200 then SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}')
+      else SendJsonAnswer(Response,Code,'{"error":"copy-failed","reason":"'+StringToJSONString(Error)+'"}');
     finally Args.Free; end;
     Exit;
   end;

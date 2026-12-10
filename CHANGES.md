@@ -2191,6 +2191,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Duplicate boards through the HTML5 method with remapped Scrum planning
+  and snapshot rows. Copies can omit Scrum or omit cards. A structure-only
+  copy marks incomplete snapshots in the Velocity table, and copied lists
+  get fresh sync credential identities.
+
 - Refuse a pending Scrum History replay when a card revision has moved
   beyond the checkpoint, even if its Scrum values match. The shared browser
   test verifies that repeated attempts preserve the card and the checkpoint.

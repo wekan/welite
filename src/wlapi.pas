@@ -194,6 +194,8 @@ function CsvImportPreview(const Text:string):TJSONObject;
 function ExcelImportPreview(const Encoded:string):TJSONObject;
 procedure ApiCreateBoard(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);     // POST copy board
+function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum:Boolean;
+  out NewBoard,Error:string):Integer;
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlanes(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCreateLabel(aRequest: TRequest; aResponse: TResponse);    // PUT board label
@@ -14227,8 +14229,9 @@ var Collection,TableName,ColumnName,Id,Key,ChunkTable,State,SourceSprint,TargetS
   FollowUps:TJSONArray; I:Integer;
   Shared:Boolean; Timestamp:Int64;
   procedure CopySnapshot(const Field,Kind:string);
-  var Snap,Item:TJSONObject; Cards:TJSONArray; Entry:TJSONData;
-    CardId,ListId,Stamp,MetaKey:string; I,Missing:Integer; Total:Double;
+  const ChunkSize=250;
+  var Snap,Item,Chunk:TJSONObject; Cards,Parts:TJSONArray; Entry:TJSONData;
+    CardId,ListId,Stamp,MetaKey:string; I,J,Missing,Chunks:Integer; Total:Double;
   begin
     Entry:=Source.Find(Field);
     if not (Entry is TJSONObject) then Exit;
@@ -14257,8 +14260,24 @@ var Collection,TableName,ColumnName,Id,Key,ChunkTable,State,SourceSprint,TargetS
       for MetaKey in ['stored','chunks','rowCount','cards','estimateCustomFieldId'] do Snap.Delete(MetaKey);
       Snap.Floats['totalEstimate']:=Total;
       Snap.Integers['missingEstimates']:=Missing;
-      Snap.Add('cards',Cards);
-      Cards:=nil;
+      if Shared then
+      begin
+        Chunks:=0;
+        while Chunks*ChunkSize<Cards.Count do
+        begin
+          Chunk:=TJSONObject.Create(['_id',Id+':'+Kind+':'+IntToStr(Chunks),'boardId',NewBoard,
+            'sprintId',SprintIds.Get(SourceSprint,''),'kind',Kind,'chunk',Chunks]);
+          Chunk.Add('at',Snap.Find('at').Clone);
+          Parts:=TJSONArray.Create; Chunk.Add('rows',Parts);
+          try
+            for J:=Chunks*ChunkSize to Min((Chunks+1)*ChunkSize,Cards.Count)-1 do Parts.Add(Cards.Items[J].Clone);
+            Result:=Result+InsertDocSql(Db,'scrumSnapshotRows',Chunk,'{"at":"date","chunk":"int"}');
+          finally Chunk.Free; end;
+          Inc(Chunks);
+        end;
+        Snap.Add('stored','rows'); Snap.Add('rowCount',Cards.Count); Snap.Add('chunks',Chunks);
+      end
+      else begin Snap.Add('cards',Cards); Cards:=nil; end;
       Copy.Add(Field,Snap.Clone);
     finally Cards.Free; end;
   end;
@@ -14448,48 +14467,48 @@ end;
 
 // POST copy board — structural deep copy: board + members + swimlanes + lists + cards, with
 // remapped ids. (Labels/checklists/comments copy is TODO.)
-procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);
+function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum:Boolean;
+  out NewBoard,Error:string):Integer;
 var
-  T: TWLTenant; UserId, SrcId, Title, NewBoard,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
+  CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
   Policy:TFieldPolicy;
   B, Rows, ListRows, CardRows: TWLRows;
   swMap, listMap, cardMap: TStringList;
   SprintIds,ReleaseIds:TJSONObject;
   i: Integer;
-  newSw, newList, newCard: string;
+  newSw, newList, newCard, ListStorage, Patch: string;
 begin
-  if not ApiTenant(aRequest, aResponse, T) then Exit;
-  if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
-  SrcId := aRequest.RouteParams['boardId'];
+  NewBoard:=''; Error:='';
+  if (SrcId='') or (Pos(#0,SrcId)>0) then begin Error:='Invalid source board'; Exit(400);end;
   Policy:=TFieldPolicy.Create(T.Db,UserId,SrcId,'');
   try Permission:=Policy.ScopeAdminExpression(True);finally Policy.Free;end;
   Rows:=T.Db.Query('SELECT '+Permission+';');
   if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
-  begin SendError(aResponse,403,'Board administration required');Exit;end;
+  begin Error:='Board administration required';Exit(403);end;
   try BoardCreationSettings(T.Db,AdminOnly,PrivateOnly,RegistryGuard);
-  except SendError(aResponse,500,'Could not read board creation policy');Exit;end;
+  except Error:='Could not read board creation policy';Exit(500);end;
   Permission:=Permission+' AND (NOT '+AdminOnly+' OR EXISTS(SELECT 1 FROM users WHERE id='+QuotedStr(UserId)+
     ' AND isAdmin=1 AND COALESCE(loginDisabled,0)=0))';
   Rows:=T.Db.Query('SELECT '+Permission+';');
   if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
-  begin SendError(aResponse,403,'Board creation is restricted to admins');Exit;end;
-  Title := BodyField(aRequest, 'title');
+  begin Error:='Board creation is restricted to admins';Exit(403);end;
+  CopyTitle := Title;
 
   B := T.Db.Query(Format('SELECT title,permission,type,color FROM boards WHERE id=%s LIMIT 1;',
     [QuotedStr(SrcId)]));
-  if Length(B) = 0 then begin SendError(aResponse, 404, 'Board not found'); Exit; end;
-  if Title = '' then Title := B[0][0] + ' Copy';
-  if Pos(#0,Title)>0 then begin SendError(aResponse,400,'Invalid board title');Exit;end;
+  if Length(B) = 0 then begin Error:='Board not found';Exit(404); end;
+  if CopyTitle = '' then CopyTitle := B[0][0] + ' Copy';
+  if Pos(#0,CopyTitle)>0 then begin Error:='Invalid board title';Exit(400);end;
   NewBoard := NewId;
   Visibility:='CASE WHEN '+PrivateOnly+' THEN ''private'' ELSE '+QuotedStr(B[0][1])+' END';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RegistryGuard+' THEN 1 ELSE json(''Copy permission changed'') END; '+Format(
     'INSERT INTO boards(id,title,slug,permission,type,color,createdAt,modifiedAt) ' +
     'VALUES(%s,%s,%s,%s,%s,%s,%s,%s);',
-    [QuotedStr(NewBoard), QuotedStr(Title), QuotedStr(Slugify(Title)),
+    [QuotedStr(NewBoard), QuotedStr(CopyTitle), QuotedStr(Slugify(CopyTitle)),
      Visibility, QuotedStr(B[0][2]), QuotedStr(B[0][3]),
      QuotedStr(NowIso), QuotedStr(NowIso)]);
 
-  Sql:=Sql+'UPDATE boards SET settings_json=(SELECT json_object(''scrum'',json(CASE '+
+  if IncludeScrum then Sql:=Sql+'UPDATE boards SET settings_json=(SELECT json_object(''scrum'',json(CASE '+
     'WHEN json_extract(settings_json,''$.scrum.estimateSource'')=''customField'' THEN '+
     'json_set(json_remove(json_extract(settings_json,''$.scrum''),''$.estimateCustomFieldId''),''$.estimateSource'',''poker'') '+
     'ELSE json_extract(settings_json,''$.scrum'') END),''scrumRevision'',1) FROM boards WHERE id='+QuotedStr(SrcId)+
@@ -14511,12 +14530,13 @@ begin
     try
       ListRows:=T.Db.Query('SELECT id,title,COALESCE(sort,0),swimlaneId,scrum_category FROM lists WHERE boardId='+
         QuotedStr(SrcId)+' AND deletedAt IS NULL;');
-      CardRows:=T.Db.Query('SELECT id,title,description,listId,swimlaneId,userId,color,COALESCE(sort,0),'+
+      CardRows:=nil;
+      if IncludeCards then CardRows:=T.Db.Query('SELECT id,title,description,listId,swimlaneId,userId,color,COALESCE(sort,0),'+
         'CASE WHEN json_type(extra_json,''$.scrum'')=''object'' THEN json_extract(extra_json,''$.scrum'') END '+
         'FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND deletedAt IS NULL;');
       for i:=0 to High(ListRows) do listMap.Values[ListRows[i][0]]:=NewId;
       for i:=0 to High(CardRows) do cardMap.Values[CardRows[i][0]]:=NewId;
-      Sql:=Sql+CopyScrumPlanningSql(T.Db,SrcId,NewBoard,UserId,SprintIds,ReleaseIds,cardMap,listMap);
+      if IncludeScrum then Sql:=Sql+CopyScrumPlanningSql(T.Db,SrcId,NewBoard,UserId,SprintIds,ReleaseIds,cardMap,listMap);
       // swimlanes
       Rows := T.Db.Query(Format('SELECT id,title,COALESCE(sort,0) FROM swimlanes WHERE boardId=%s;', [QuotedStr(SrcId)]));
       for i := 0 to High(Rows) do
@@ -14525,8 +14545,14 @@ begin
           newSw := NewId; swMap.Values[Rows[i][0]] := newSw;
           Sql:=Sql+Format('INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES(%s,%s,%s,%s,%s);',
             [QuotedStr(newSw), QuotedStr(NewBoard), QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso)]);
-          Sql:=Sql+CopySwimlaneScrumSql(T.Db,SrcId,NewBoard,Rows[i][0],newSw,SprintIds,ReleaseIds);
+          if IncludeScrum then Sql:=Sql+CopySwimlaneScrumSql(T.Db,SrcId,NewBoard,Rows[i][0],newSw,SprintIds,ReleaseIds);
         end;
+      ListStorage:='';
+      if IsShared(T.Db) then
+      begin
+        Rows:=T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''lists'';');
+        if Length(Rows)=1 then ListStorage:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+      end;
       // lists
       Rows:=ListRows;
       for i := 0 to High(Rows) do
@@ -14536,8 +14562,15 @@ begin
           Sql:=Sql+Format('INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,scrum_category) VALUES(%s,%s,%s,%s,%s,%s,%s);',
             [QuotedStr(newList), QuotedStr(NewBoard), QuotedStr(swMap.Values[Rows[i][3]]),
              QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(NowIso),
-             IfThen(Rows[i][4]<>'',QuotedStr(Rows[i][4]),'NULL')]);
-          Sql:=Sql+CloneScrumContainerSql(T.Db,'list',SrcId,Rows[i][0],newList,NewBoard);
+             IfThen(IncludeScrum and (Rows[i][4]<>''),QuotedStr(Rows[i][4]),'NULL')]);
+          if IncludeScrum then Sql:=Sql+CloneScrumContainerSql(T.Db,'list',SrcId,Rows[i][0],newList,NewBoard);
+          if ListStorage<>'' then
+          begin
+            Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.syncCredentialIncarnation'','+
+              QuotedStr(NewId)+'),json(_ferretdb_sjson),''{}'')';
+            Sql:=Sql+'UPDATE '+ListStorage+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+
+              Patch+') ELSE '+Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(newList)+'; ';
+          end;
 
         end;
       // cards
@@ -14554,15 +14587,24 @@ begin
              QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(Rows[i][5]),
              QuotedStr(Rows[i][6]), QuotedStr(Rows[i][7]),
              QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(NowIso)]);
-          Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
+          if IncludeScrum then Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
         end;
       Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId)+'COMMIT;';
       if not T.Db.Exec(Sql) then raise Exception.Create('Board copy failed');
-    except T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not copy board');Exit;end;
+    except T.Db.Exec('ROLLBACK;');Error:='Could not copy board';Exit(500);end;
   finally
     ReleaseIds.Free; SprintIds.Free; swMap.Free; listMap.Free; cardMap.Free;
   end;
-  SendJson(aResponse,'"'+StringToJSONString(NewBoard)+'"');
+  Result:=200;
+end;
+
+procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);
+var T:TWLTenant; UserId,NewBoard,Error:string; Code:Integer;
+begin
+  if not ApiTenant(aRequest,aResponse,T) or not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  Code:=CopyViewBoard(T,UserId,aRequest.RouteParams['boardId'],BodyField(aRequest,'title'),True,True,NewBoard,Error);
+  if Code=200 then SendJson(aResponse,'"'+StringToJSONString(NewBoard)+'"')
+  else SendError(aResponse,Code,Error);
 end;
 
 procedure RecordContainerText(Db:TWLDb;const UserId,BoardId,Entity,Id,Field,OldTitle,NewTitle:string);
