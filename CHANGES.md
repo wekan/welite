@@ -9,6 +9,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Stopped Scrum History checkpoints can roll back edits to existing sprint,
   release, and event records in shared SQLite. Chromium verifies restored
   values and revisions for all three record types on both backends.
+  Event rollback also restores its BSON start date with millisecond precision.
 - Stopped Scrum History checkpoints can roll back list and swimlane
   metadata in shared SQLite. Chromium verifies that both rollbacks
   preserve later title edits on Weddy and WeLite.
