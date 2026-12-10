@@ -1131,6 +1131,26 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         assert b'Scoped @user' not in xml
                         status,headers,body=request('GET',chart_path+'/exportPDF',token=token)
                         assert status==200 and chart+'.pdf' in headers['Content-Disposition'] and body.startswith(b'%PDF')
+                    assert request('PUT',card_path,dict(spentTime=2.5),token)[0]==200
+                    client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},
+                        u={'$set':{'spentTime':2.5,'assignees':['u']}})]})
+                    try:
+                        time_path='/api/boards/b/charts/time'
+                        status,headers,body=request('GET',time_path+'/exportExcel',token=token)
+                        assert status==200 and 'time.xlsx' in headers['Content-Disposition'],(status,headers)
+                        with zipfile.ZipFile(io.BytesIO(body)) as workbook:
+                            xml=b' '.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
+                        assert re.search(rb'Scoped @user[0-9]+',xml)
+                        assert len(re.findall(rb'>user[0-9]+<',xml))>=2
+                        assert any(float(value)==2.5 for value in re.findall(rb'<v>([-+0-9.Ee]+)</v>',xml))
+                        assert not re.search(rb'Scoped @user(?![0-9])|>user<',xml)
+                        status,headers,body=request('GET',time_path+'/exportPDF',token=token)
+                        assert status==200 and 'time.pdf' in headers['Content-Disposition'] and body.startswith(b'%PDF')
+                    finally:
+                        update={'$set':{'spentTime':original_card['spentTime']}} if 'spentTime' in original_card else {'$unset':{'spentTime':''}}
+                        if 'assignees' in original_card: update.setdefault('$set',{})['assignees']=original_card['assignees']
+                        else: update.setdefault('$unset',{})['assignees']=''
+                        client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},u=update)]})
                     original_board=client.find('boards','b')[0]
                     client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':'Workflow @user'}})]})
                     try:

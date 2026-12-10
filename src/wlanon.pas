@@ -3,6 +3,8 @@ unit wlanon;
 interface
 uses fpjson;
 
+function RewriteMentions(const Text:string; Aliases:TJSONObject):string;
+
 procedure AnonymizeScrumProse(Transfer:TJSONObject; Aliases:TJSONObject);
 procedure AnonymizeBoardProse(Board,Aliases:TJSONObject);
 procedure RemoveImportedPeople(Board:TJSONObject);

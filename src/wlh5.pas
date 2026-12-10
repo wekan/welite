@@ -107,11 +107,12 @@ procedure Html5LogoutEndpoint(Request: TRequest; Response: TResponse);
 procedure ResetViewState;
 
 // Localized summary and breakdown rows shared by the Time view and export.
-function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string):TJSONObject;
+function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string;
+  People:TJSONObject=nil; Mentions:TJSONObject=nil):TJSONObject;
 
 implementation
 
-uses wlboard, wlthumb, wlcolors, Math,
+uses wlboard, wlthumb, wlcolors, wlanon, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
@@ -5600,7 +5601,8 @@ end;
 
 function TimeChartReport(Db:TWLDb; const BoardId,UserId:string; const Filter:string=''):TJSONObject; forward;
 
-function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string):TJSONObject;
+function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string;
+  People:TJSONObject; Mentions:TJSONObject):TJSONObject;
 var Report, Row, Remaining:TJSONObject; Section:TJSONArray; I:Integer; LabelText,Duration:string;
 begin
   Report:=TimeChartReport(Db,BoardId,'',Filter);
@@ -5617,7 +5619,8 @@ begin
     begin
       Row:=Report.Arrays['byAssignee'].Objects[I];
       LabelText:=Row.Strings['label'];
-      if Row.Strings['key']='__no_assignee__' then LabelText:=Words.Text('no-assignee','No assignee');
+      if Row.Strings['key']='__no_assignee__' then LabelText:=Words.Text('no-assignee','No assignee')
+      else if People<>nil then LabelText:=People.Get(Row.Strings['key'],Words.Text('unknown','Unknown'));
       Section.Add(TJSONArray.Create([LabelText,Row.Find('hours').Clone]));
     end;
     Section:=TJSONArray.Create;
@@ -5626,6 +5629,7 @@ begin
     begin
       Row:=Report.Arrays['byCard'].Objects[I];
       LabelText:=Row.Strings['title'];
+      if Mentions<>nil then LabelText:=RewriteMentions(LabelText,Mentions);
       if Row.Booleans['isOvertime'] then LabelText:=LabelText+' ('+Words.Text('overtime','Overtime')+')';
       Section.Add(TJSONArray.Create([LabelText,Row.Find('hours').Clone]));
     end;
@@ -5643,7 +5647,7 @@ begin
   Result:='<section class="time-view"><h2>'+E(Words.Text('board-view-time','Time'))+'</h2>';
   if Length(Totals)=1 then Result:=Result+'<p>'+E(Words.Text('spent-time-hours','Spent time (hours)'))+' '+E(Totals[0][0])+'</p>';
   if AssignedOnly<>'' then Exit(Result+'</section>');
-  if not SharedSettingOn(Db, 'disableAllExport') and not SharedSettingOn(Db, 'anonymizeExportUsers') then
+  if not SharedSettingOn(Db, 'disableAllExport') then
     Result := Result + '<button type="button" class="js-export-chart" data-chart-key="time" data-local-popup="time-export">' +
       E(Words.Text('export', 'Export')) + '</button><template class="js-pop-over-template" data-pop="time-export"><ul class="pop-over-list">' +
       '<li><a href="/api/boards/' + HTTPEncode(BoardId) + '/charts/time/exportPDF" download>PDF</a></li>' +

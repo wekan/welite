@@ -4719,13 +4719,14 @@ end;
 
 procedure ApiBoardTimeReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator;
-  BoardId, UserId, Filename, CardId, Author: string; AsPdf: Boolean;
+  BoardId, UserId, Filename, CardId, Author: string; AsPdf, Anonymize: Boolean;
   Report, Adjustments: TJSONArray; Row: TJSONObject; Output: TMemoryStream;
   Person, Totals: TWLRows; I: Integer;
-  Breakdown:TJSONObject; Section:TJSONArray; Key:string;
+  Breakdown, People, Mentions:TJSONObject; AliasText:string; Section:TJSONArray; Key:string;
 const Sections:array[0..1] of string=('assignees','card');
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '') then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False, True) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if AssignedOnlyMember(T.Db, UserId, BoardId) then
   begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
   Session := Default(TWLSession);
@@ -4733,13 +4734,27 @@ begin
   Words := TWLTranslator.Create(ViewerLanguage(T.Db, Session, aRequest));
   Report := TJSONArray.Create;
   Output := TMemoryStream.Create;
+  People:=nil;
+  Mentions:=nil;
   try
+    if Anonymize then
+    begin
+      People:=TJSONObject.Create;
+      Mentions:=TJSONObject.Create;
+      Person:=T.Db.Query('SELECT id,COALESCE(username,'''') FROM users ORDER BY id COLLATE BINARY;');
+      for I:=0 to High(Person) do
+      begin
+        AliasText:='user'+IntToStr(I+1);
+        People.Add(Person[I][0],AliasText);
+        if (Person[I][1]<>'') and (Mentions.Find(Person[I][1])=nil) then Mentions.Add(Person[I][1],AliasText);
+      end;
+    end;
     Report.Add(TJSONArray.Create([Words.Text('board-view-time', 'Time')]));
     Totals := T.Db.Query('SELECT COALESCE(SUM(spentTime),0) FROM cards WHERE boardId=' + QuotedStr(BoardId) +
       ' AND archived=0 AND deletedAt IS NULL;');
     if Length(Totals) = 1 then
       Report.Add(TJSONArray.Create([Words.Text('spent-time-hours', 'Spent time (hours)'), GetJSON(Totals[0][0])]));
-    Breakdown:=TimeBreakdown(T.Db,Words,BoardId,'');
+    Breakdown:=TimeBreakdown(T.Db,Words,BoardId,'',People,Mentions);
     try
       Report.Add(Breakdown.Find('remaining').Clone);
       for Key in Sections do
@@ -4762,8 +4777,16 @@ begin
         Row := Adjustments.Objects[I];
         CardId := Row.Get('title', '');
         Author := Row.Get('userId', '');
-        Person := T.Db.Query('SELECT username FROM users WHERE id=' + QuotedStr(Author) + ';');
-        if Length(Person) = 1 then Author := Person[0][0];
+        if Anonymize then
+        begin
+          CardId:=RewriteMentions(CardId,Mentions);
+          Author:=People.Get(Author,Words.Text('unknown','Unknown'));
+        end
+        else
+        begin
+          Person := T.Db.Query('SELECT username FROM users WHERE id=' + QuotedStr(Author) + ';');
+          if Length(Person) = 1 then Author := Person[0][0];
+        end;
         Report.Add(TJSONArray.Create([CardId, Author, Row.Find('delta').Clone, Row.Find('value').Clone]));
       end;
     finally Adjustments.Free; end;
@@ -4789,7 +4812,7 @@ begin
     aResponse.ContentLength := Output.Size;
     aResponse.ContentStream := Output;
     try aResponse.SendContent; finally aResponse.ContentStream := nil; end;
-  finally Output.Free; Report.Free; Words.Free; end;
+  finally Mentions.Free; People.Free; Output.Free; Report.Free; Words.Free; end;
 end;
 
 procedure ApiBoardDocument(aRequest: TRequest; aResponse: TResponse);

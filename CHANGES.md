@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Time report Excel and PDF downloads use aliases for assignees and
+  adjustment authors and rewrite card mentions. The linked FerretDB HTTP
+  suite checks workbook contents and totals, and the Weddy fixture covers
+  the time view download in WebKit.
+
 - Aggregate burnup and burndown Excel and PDF downloads remain available
   with user anonymization enabled. The linked FerretDB HTTP suite checks
   both formats and rejection when all exports are disabled.
