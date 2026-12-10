@@ -29,7 +29,7 @@ uses
   // cthreads for the threaded server; NOT cmem — FPC's `hmac` unit (used by wlpasswd)
   // corrupts the heap under cmem ("free(): invalid pointer"), and the default FPC memory
   // manager is already thread-safe, so cmem is unnecessary here.
-  {$IFDEF UNIX} cthreads, {$ENDIF}
+  {$IFDEF UNIX} cthreads, BaseUnix, {$ENDIF}
   {$IFDEF AMIGA} Sockets, {$ENDIF}
   SysUtils, Classes, DateUtils, wlattemp, wlenroll, wlpolicy, wlshared, wlmaint, wlstop, wli18n, wllocale, fphttpapp, httpdefs, httproute,
   wltenant, wlauth, wldb, wlhtml, wlbrowse, wldesign, wlmove, wlstatic, wlapi, wlpasswd, wladmin, wlaccess, wlboard,wlselect,wlentrop, wlwkweb, wlroutes, wlview, wlh5, wlrules, wlprob
@@ -1123,6 +1123,11 @@ begin
   PortEnv := GetEnvironmentVariable('WELITE_PORT');
   Application.Port := StrToIntDef(PortEnv, DEFAULT_PORT);
   Application.Address := GetEnvironmentVariable('WELITE_ADDRESS');
+  {$IFDEF UNIX}
+  // A client can close its socket while a worker is sending a response.
+  // Let the socket write return EPIPE instead of terminating the server.
+  fpSignal(SIGPIPE, SignalHandler(SIG_IGN));
+  {$ENDIF}
   Application.Threaded := True;
   Application.Initialize;
   Writeln('WeKan-Lite listening on :', Application.Port, ' (data root: ', DataDir, ')');

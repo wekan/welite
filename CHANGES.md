@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card History verification
 
+- On Unix, a client disconnect during a response now returns a socket
+  error instead of terminating the HTTP server. The ten checklist and
+  comment History cases pass in macOS WebKit, including the checklist
+  completion case that previously disconnected the server.
+
 - Ten cases passed in macOS WebKit on a fresh build. They cover attachment
   restore, card label and member names, label and assignment restoration,
   and checklist visibility restoration.
