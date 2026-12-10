@@ -1141,9 +1141,10 @@ var
               if not Captures[CaptureIndex].Skipped and
                  (Captures[CaptureIndex].RepeatedAt>=0) and
                  (Atoms[Captures[CaptureIndex].RepeatedAt].Minimum=0) then Exit;
-            if Atom.Minimum>1 then
-              for MemberIndex:=GroupStart to High(Atoms) do
-                if Atoms[MemberIndex].OptionalWidth>0 then Exit;
+            // Copy branches whose skip decisions cannot change capture state.
+            for MemberIndex:=GroupStart to High(Atoms) do
+              if (Atoms[MemberIndex].OptionalWidth>0) and
+                 (Atoms[MemberIndex].FirstCapture<>Atoms[MemberIndex].AfterLastCapture) then Exit;
             ExtraAtoms:=(Atom.Minimum-1)*GroupWidth;
             if Length(Atoms)+ExtraAtoms>200 then Exit;
             SetLength(Atoms,Length(Atoms)+ExtraAtoms);

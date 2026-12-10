@@ -256,6 +256,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   iteration preserve their values from the last iteration.
   Exact-one groups retain nested optional captures, including when those
   captures are skipped on subsequent global matches.
+  Exact repeats can also enclose greedy or lazy optional sections without
+  captures of their own. An enclosing capture returns the last iteration.
   A zero-count quantifier skips a variable-width group and substitutes
   empty strings for its captures while preserving the original numbering.
   The Pascal suite covers nested skips and Unicode empty matches. Shared

@@ -291,5 +291,8 @@ begin
   ExpectReplacement('猫aaa12 34','((a)*\d+){1}','g','[$1:$2]','猫[aaa12:a] [34:]');
   ExpectReplacement('aaa12 34','((a+)?\d+){1,1}?','g','[$1:$2]','[aaa12:aaa] [34:]');
   ExpectReplacement('aa12','(((a)*){1}\d+){1}','','[$1:$2:$3]','[aa12:aa:a]');
+  ExpectReplacement('猫aaa1234b5','((?:a+)?\d{2}){2}','g','<$1:$&>','猫<34:aaa1234>b5');
+  ExpectReplacement('aaaa','((?:a+)??a){2}','','<$1:$&>','<a:aa>aa');
+  ExpectReplacement('aaaa','((?:a+)?a){2}','','<$1:$&>','<a:aaaa>');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
