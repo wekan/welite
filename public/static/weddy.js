@@ -498,6 +498,25 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     };
   });
 
+  up.on('click', '.js-admin-minicard-control', function (event, button) {
+    if (button.disabled) return;
+    button.disabled = true;
+    var pane = button.closest('.admin-minicard-controls');
+    var error = pane.querySelector('.js-admin-minicard-error');
+    error.hidden = true;
+    var shown = button.getAttribute('aria-checked') !== 'true';
+    var fields = {};
+    fields['cardFieldStates.' + button.dataset.field] = shown;
+    callAsync('/settings/update', { _id: pane.dataset.setting }, { $set: fields })
+      .then(function (count) {
+        if (count !== 1) return window.location.reload();
+        button.setAttribute('aria-checked', String(shown));
+        button.querySelector('.materialCheckBox').classList.toggle('is-checked', shown);
+      }).catch(function (err) {
+        error.textContent = err.reason || err.message;
+        error.hidden = false;
+      }).finally(function () { button.disabled = false; });
+  });
   var checklistAudio;
   document.addEventListener('submit', function (event) {
     var form = event.target;

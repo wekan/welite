@@ -1019,14 +1019,27 @@ end;
 // has of it - Hide Logo as it stands, and the date format for everyone with
 // its own Save (js-visibility-date-save), which writes only those two.
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;
-var Doc: TJSONData; Id, Format: string; DateOn, Logo: Boolean; i: Integer;
+var Doc: TJSONData; Id, Format: string; DateOn, Logo, MinicardMenu, MinicardCollapse: Boolean; i: Integer;
   function Flag(const Name: string): Boolean;
   var V: TJSONData;
   begin
     V := TJSONObject(Doc).Find(Name);
     Result := (V <> nil) and (V.JSONType = jtBoolean) and V.AsBoolean;
   end;
+  function Shown(const Path: string): Boolean;
+  var V: TJSONData;
+  begin
+    V := Doc.FindPath(Path);
+    Result := (V = nil) or (V.JSONType <> jtBoolean) or V.AsBoolean;
+  end;
+  function MinicardSwitch(const Field, Caption: string; On_: Boolean): string;
+  begin
+    Result := '<button class="js-admin-minicard-control" type="button" role="switch" data-field="' + Field +
+      '" aria-checked="' + IfThen(On_, 'true', 'false') + '"><span class="materialCheckBox' +
+      IfThen(On_, ' is-checked', '') + '" aria-hidden="true"></span><span>' + E(Caption) + '</span></button>';
+  end;
 begin
+  MinicardMenu := True; MinicardCollapse := True;
   Id := ''; Format := ''; DateOn := False; Logo := False;
   Doc := nil;
   try
@@ -1041,6 +1054,8 @@ begin
       Format := TJSONObject(Doc).Get('globalDateFormat', '');
       DateOn := Flag('hideDateFormat');
       Logo := Flag('hideLogo');
+      MinicardMenu := Shown('cardFieldStates.minicardMenu');
+      MinicardCollapse := Shown('cardFieldStates.collapse');
     end;
   finally
     Doc.Free;
@@ -1059,7 +1074,11 @@ begin
     Result := Result + '<option value="' + DATE_FORMATS[i] + '"' + IfThen(DATE_FORMATS[i] = Format, ' selected', '') + '>' +
       E(DateFormatLabel(Words, DATE_FORMATS[i])) + '</option>';
   Result := Result + '</select></li><li><button class="js-visibility-date-save primary" type="button">' + E(Words.Text('save', 'Save')) +
-    '</button></li></ul></div>';
+    '</button></li></ul><section class="admin-minicard-controls" data-setting="' + HtmlAttr(Id) +
+    '"><h2>' + E(Words.Text('show-on-minicard', 'Show on Minicard')) + '</h2>' +
+    MinicardSwitch('minicardMenu', Words.Text('cardDetailsActionsPopup-title', 'Card Actions'), MinicardMenu) +
+    MinicardSwitch('collapse', Words.Text('collapse', 'Collapse'), MinicardCollapse) +
+    '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
 end;
 
 function ImportSecurityContent(Db:TWLDb; Words:TWLTranslator):string;
@@ -1125,7 +1144,8 @@ begin
       for k := 0 to TJSONObject(Part).Count - 1 do
       begin
         Name := TJSONObject(Part).Names[k];
-        if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') then
+        if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') and
+          (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
         else if Name = 'globalDateFormat' then

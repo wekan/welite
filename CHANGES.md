@@ -2103,6 +2103,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Admin Panel Appearance can show or hide the minicard menu and collapse
+  caret site-wide. Open boards update as soon as the settings are saved.
 - Toggle minicard controls from Board Settings with the keyboard. Labels
   and custom fields widen when the menu is hidden, and open boards reflect
   site-wide control settings as they change.
