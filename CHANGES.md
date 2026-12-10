@@ -101,8 +101,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Shared macOS WebKit coverage verifies dates and people field selection
   in Planner, Wrike, Teamwork.com, Businessmap, and monday.com workbooks.
   It also checks descriptions in all five formats and labels in Planner,
-  Teamwork.com, Businessmap, and monday.com, for individual exports and
-  workbooks inside All Boards ZIPs.
+  Teamwork.com, Businessmap, and monday.com. Planner checklist items and
+  completion counts, and Businessmap comments, are included only when
+  selected. All checks cover individual exports and All Boards ZIPs.
 
 - The Trello import page offers current-user, placeholder, and existing
   account mapping choices. JSON and ZIP browser cases passed in macOS
