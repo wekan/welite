@@ -1774,6 +1774,7 @@ var
             if GroupWidth=0 then Continue;
             RepeatMin:=Atom.Minimum;
             RepeatMax:=Atom.Maximum;
+            if (RepeatMin=1) and (RepeatMax=1) then Continue;
             // A body made of assertions and zero-count atoms cannot
             // advance. Every iteration tests the same subject position.
             BodyIndex:=GroupStart;
@@ -1804,7 +1805,6 @@ var
               end;
               if BodyIndex=Length(Atoms) then Exit;
             end;
-            if (RepeatMin=1) and (RepeatMax=1) then Continue;
             if RepeatMax=0 then
             begin
               SetLength(Atoms,GroupStart);

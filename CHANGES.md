@@ -8,6 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - A zero-count group can contain a search-start assertion. The portable
   matcher skips its captures and searches the rest of the subject normally.
+- A group repeated exactly once keeps its search-start assertion and any
+  captures, including when the group consumes text.
 
 ## Shared browser coverage baseline
 
