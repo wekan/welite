@@ -7914,7 +7914,7 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
 
 function PivotalImport(const Source: TJSONData): TJSONObject;
 var Csv: TCSVDocument; Board, Authors, Card, Comment: TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields: TJSONArray;
+  Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People: TJSONArray;
   I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId: string;
   Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
   function Cell(const Header: string): string;
@@ -7975,6 +7975,13 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'listId',Stage,'title',Title,'description',Cell('Description'),
           'requestedBy',Cell('Requested By'),'sort',I,'dueComplete',SameText(Stage,'Accepted')]);
         Cards.Add(Card);
+        People:=TJSONArray.Create; Card.Add('assignees',People);
+        for J:=0 to Csv.ColCount[0]-1 do
+          if SameText(Trim(Csv.Cells[J,0]),'Owned By') then
+          begin
+            Author:=ImportAuthorIdentity(Authors,Trim(Csv.Cells[J,I]));
+            if Author<>'' then People.Add(Author);
+          end;
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
         if TryStrToFloat(Cell('Estimate'),Estimate,Decimal) and (Estimate>=0) and not IsInfinite(Estimate) then
           AddField('Story points','number',TJSONFloatNumber.Create(Estimate));
@@ -8028,7 +8035,7 @@ end;
 
 function RedmineImport(const Source: TJSONData): TJSONObject;
 var Csv:TCSVDocument; Board,Card,Field:TJSONObject; Lists,Cards,Labels,Defs,Fields,Tags,Dependencies:TJSONArray;
-  Seen:TStringList; I,J,Y,M,D:Integer; Id,Title,Status,Tracker,Text,Target,Kind,Inverse,Prefix,Raw:string;
+  Seen:TStringList; I,J,Y,M,D:Integer; Id,Title,Status,Tracker,Text,Target,Kind,Inverse,Prefix,Raw,Person:string;
   Parts:TStringArray; Day:TDateTime; Hours:Double; Decimal:TFormatSettings;
   function Cell(const Name:string):string;
   var K:Integer;
@@ -8077,6 +8084,9 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'listId',Status,'title',Title,
           'description',Cell('Description'),'sort',I]);
         Cards.Add(Card);
+        Person:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Cell('Assignee'));
+        if Person='' then Person:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Cell('assigned_to'));
+        if Person<>'' then Card.Add('assignees',TJSONArray.Create([Person]));
         Text:=Cell('Parent task');
         if AnsiStartsStr('#',Text) then Delete(Text,1,1);
         if (Text<>'') and (Text<>Id) then Card.Add('parentId',Text);
@@ -8575,8 +8585,8 @@ begin
 end;
 
 function QuireImport(const Source:TJSONData):TJSONObject;
-var Csv:TCSVDocument; Board,Authors,Card:TJSONObject; Lists,Cards,Labels,Tags,Definitions:TJSONArray;
-  Ancestors:array of string; I,J,Depth,Level:Integer; Id,Name,Stage,Priority,Author,Parent,Completed:string;
+var Csv:TCSVDocument; Board,Authors,Card:TJSONObject; Lists,Cards,Labels,Tags,Definitions,People:TJSONArray;
+  Ancestors:array of string; I,J,Depth,Level:Integer; Id,Name,Stage,Priority,Author,Parent,Completed,Person,Value:string;
   function Cell(const Header:string):string;
   var C:Integer;
   begin
@@ -8629,6 +8639,17 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'title',Name,'description',Cell('Description'),'listId',Stage,
           'sort',I,'dueComplete',(Completed<>'') or SameText(Stage,'Completed')]);
         Cards.Add(Card);
+        People:=TJSONArray.Create; Card.Add('assignees',People);
+        for J:=0 to Csv.ColCount[0]-1 do
+          if SameText(Trim(Csv.Cells[J,0]),'Assignee') then
+          begin
+            Value:=Csv.Cells[J,I];
+            for Name in Value.Split([',']) do
+            begin
+              Person:=ImportAuthorIdentity(Authors,Trim(Name));
+              if Person<>'' then People.Add(Person);
+            end;
+          end;
         if (Parent<>'') and (Parent<>Id) then Card.Add('parentId',Parent);
         ImportEnglishDate(Card,'createdAt',Cell('Created')); ImportEnglishDate(Card,'startAt',Cell('Start'));
         ImportEnglishDate(Card,'dueAt',Cell('Due')); ImportEnglishDate(Card,'endAt',Completed);
@@ -14529,7 +14550,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14547,6 +14568,9 @@ begin
       else if Args.Items[2].AsString='businessmap' then Doc:=BusinessmapImport(Args.Items[0])
       else if Args.Items[2].AsString='vikunja' then Doc:=VikunjaImport(Args.Items[0])
       else if Args.Items[2].AsString='notion' then Doc:=NotionImport(Args.Items[0])
+      else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0])
+      else if Args.Items[2].AsString='redmine' then Doc:=RedmineImport(Args.Items[0])
+      else if Args.Items[2].AsString='quire' then Doc:=QuireImport(Args.Items[0])
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then

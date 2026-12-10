@@ -800,6 +800,9 @@ import-people-modes.e2e.js: Wrike XLSX import maps existing assignees and preser
 import-people-modes.e2e.js: Businessmap XLSX import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Todoist CSV import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: MeisterTask CSV import maps existing assignees and preserves unmapped people
+import-people-modes.e2e.js: Pivotal Tracker CSV import maps existing assignees and preserves unmapped people
+import-people-modes.e2e.js: Redmine CSV import maps existing assignees and preserves unmapped people
+import-people-modes.e2e.js: Quire CSV import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Microsoft Lists CSV import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Azure DevOps Boards CSV import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Deck import maps existing assignees and preserves unmapped people
