@@ -42,7 +42,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage baseline
 
 - Readable source String Template format edits refresh linked minicards and
-  open card details across boards. Chromium verifies the format change.
+  open card details across boards. Chromium verifies the change on both backends.
 - Shared Chromium and macOS WebKit coverage verifies live removal of readable
   linked String Template context when source access is revoked.
 - Linked String Templates retain unresolved list and swimlane placeholders
