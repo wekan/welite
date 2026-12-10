@@ -272,6 +272,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   a final line feed, including when multiline mode is enabled.
   Groups made entirely of zero-width assertions support finite and open-ended
   quantifiers. Positive counts test the same position once and captures stay empty.
+  The same rule applies when the group also contains zero-count atoms.
   Shared Chromium coverage verifies required and optional boundaries in both card views.
   Positive exact quantifiers can repeat variable-width groups within the
   200-atom expansion limit. Nested captures that participate in every

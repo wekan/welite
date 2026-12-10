@@ -1294,10 +1294,15 @@ var
             if GroupWidth=0 then Continue;
             RepeatMin:=Atom.Minimum;
             RepeatMax:=Atom.Maximum;
-            // Assertions test the same position in every iteration.
-            // Their captures are empty whether the group runs or is skipped.
+            // A body made of assertions and zero-count atoms cannot
+            // advance. Every iteration tests the same subject position.
             BodyIndex:=GroupStart;
-            while (BodyIndex<Length(Atoms)) and Atoms[BodyIndex].Assertion do Inc(BodyIndex);
+            while BodyIndex<Length(Atoms) do
+            begin
+              if Atoms[BodyIndex].OptionalWidth>0 then Break;
+              if not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Maximum<>0) then Break;
+              Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
+            end;
             if BodyIndex=Length(Atoms) then
             begin
               if RepeatMin>0 then Continue;
