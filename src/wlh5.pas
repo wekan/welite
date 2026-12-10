@@ -3270,7 +3270,10 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/export/trello?fields=">Trello (.json)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/trellozip?fields=">Trello (.zip)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/deck?fields=">Nextcloud Deck (.json)</a></li>'+
-      '<li><a class="js-export-fields" download href="'+Base+'/export/focalboard?fields=">Focalboard (.boardarchive)</a></li></ul></div></template>');
+      '<li><a class="js-export-fields" download href="'+Base+'/export/focalboard?fields=">Focalboard (.boardarchive)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/github?fields=">GitHub (.json)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/gitea?fields=">Gitea (.json)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/forgejo?fields=">Forgejo (.json)</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +
