@@ -11,7 +11,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   removal when another record references them. Chromium verifies removal
   of unreferenced releases, sprints, and events on both backends.
   Shared Chromium coverage verifies that rollback leaves a referenced
-  release and its checkpoint intact on both backends.
+  release or sprint and its checkpoint intact on both backends.
 - Rollback can recreate planning records deleted by a stopped Scrum
   History operation in shared SQLite. Chromium verifies recreation of
   releases, sprints, and events with their original revisions and BSON
