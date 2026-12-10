@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Zonta n'interusion",
   "pomodoro-start": "Taca el Pomodoro",
   "pomodoro-work": "Łavoro",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Ogni bara ła mostra ła prima osservasion registrà de un dì UTC, a l'ora mostrà. I dì che manca i ze omessi. Ste osservasion no łe registra ogni canbiamento e no łe mostra i totałi de fine dì. Łe stime sconossùe no łe ze zero. Dòpara l'asion Esporta de sta sesion par łe osservasion de ogni dì; l'asion Esporta de ła bara dei strumenti ła esporta i risultati del sprint.",
+  "scrum-daily-empty": "No ze stà registrà gnissuna osservasion de ogni dì par sto sprint.",
+  "scrum-daily-truncated": "Ghe ze mostrà soło łe 366 osservasion pì resenti.",
+  "scrum-observed-scope": "Ambito osservà",
+  "scrum-total": "__count__ schede; __estimate__ stimà; __unknown__ sconossùe",
+  "scrum-daily-observations-export-help": "Prima osservasion registrà de ogni dì UTC; i dì che manca i ze omessi. Łe osservasion no łe registra ogni canbiamento o i totałi de fine dì. Łe stime sconossùe no łe ze zero.",
+  "scrum-partial-report": "Raporto parsiałe: ghe ze soło łe schede assegnà a ti adesso."
 }

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Yongeza Uphazamiseko",
   "pomodoro-start": "Qalisa i-Pomodoro",
   "pomodoro-work": "Umsebenzi",
-  "pomodoro-break": "Ikhefu"
+  "pomodoro-break": "Ikhefu",
+  "scrum-daily-observations-help": "Ibha nganye ibonisa okuqatshelwe kuqala kwaza kwarekhodwa ngosuku lwe-UTC, ngexesha elibonisiweyo. Iintsuku ezingekhoyo azifakwa. Oku kuqatshelweyo akurekhodi lonke utshintsho okanye kubonise amanani okuphela kosuku. Uqikelelo olungaziwayo alunguziro. Sebenzisa isenzo sokuthumela ngaphandle seli candelo ukufumana okuqatshelwe yonke imihla; isenzo sokuthumela ngaphandle kwibha yezixhobo sithumela iziphumo ze-sprint.",
+  "scrum-daily-empty": "Akukho kuqatshelweyo kwemihla ngemihla kurekhodiweyo kule sprint.",
+  "scrum-daily-truncated": "Kuboniswa kuphela okuqatshelweyo kwamva nje okungu-366.",
+  "scrum-observed-scope": "Umsebenzi ocwangcisiweyo oqatshelweyo",
+  "scrum-total": "Amakhadi angu-__count__; uqikelelo __estimate__; okungaziwayo __unknown__",
+  "scrum-daily-observations-export-help": "Okuqatshelwe kuqala kwaza kwarekhodwa ngosuku ngalunye lwe-UTC; iintsuku ezingekhoyo azifakwa. Okuqatshelweyo akurekhodi lonke utshintsho okanye amanani okuphela kosuku. Uqikelelo olungaziwayo alunguziro.",
+  "scrum-partial-report": "Ingxelo engaphelelanga: kufakwe kuphela amakhadi owabelweyo ngoku."
 }

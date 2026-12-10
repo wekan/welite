@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Junci Nterruzzioni",
   "pomodoro-start": "Accumincia Pomodoro",
   "pomodoro-work": "Travagghiu",
-  "pomodoro-break": "Pàusa"
+  "pomodoro-break": "Pàusa",
+  "scrum-daily-observations-help": "Ogni barra ammustra la prima ossirvazzioni riggistrata d'un jornu UTC, a l'ura ammustrata. Li jorna mancanti vennu omissi. Sti ossirvazzioni nun riggìstranu ogni canciamentu e nun ammùstranu li tutali di fini jurnata. Li stimi scunusciuti nun sunnu zeru. Usa l'azzioni Esporta di sta sizzioni pi l'ossirvazzioni di ogni jornu; l'azzioni Esporta di la barra di strumenti esporta li risultati di l'iterazzioni.",
+  "scrum-daily-empty": "Nudda ossirvazzioni di ogni jornu fu riggistrata pi st'iterazzioni.",
+  "scrum-daily-truncated": "Vennu ammustrati sulu l'ùrtimi 366 ossirvazzioni.",
+  "scrum-observed-scope": "Àmbitu ossirvatu",
+  "scrum-total": "__count__ carti; __estimate__ stimatu; __unknown__ scunusciutu",
+  "scrum-daily-observations-export-help": "Prima ossirvazzioni riggistrata di ogni jornu UTC; li jorna mancanti vennu omissi. L'ossirvazzioni nun riggìstranu ogni canciamentu o li tutali di fini jurnata. Li stimi scunusciuti nun sunnu zeru.",
+  "scrum-partial-report": "Rapportu parziali: sunnu nclusi sulu li carti assignati a tia ora."
 }

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Tanaki Fakaʻafeʻi",
   "pomodoro-start": "Kamata Pomodoro",
   "pomodoro-work": "Ngāue",
-  "pomodoro-break": "Malolo"
+  "pomodoro-break": "Malolo",
+  "scrum-daily-observations-help": "ʻOku fakahā ʻe he pā takitaha ʻa e vakai ʻuluaki naʻe lekooti ʻi ha ʻaho UTC, ʻi he taimi ʻoku fakahā. ʻOku ʻikai fakakau ʻa e ngaahi ʻaho ʻoku ʻikai ʻi ai. ʻOku ʻikai lekooti ʻe he ngaahi vakai ko ʻeni ʻa e liliu kotoa pē pe fakahā ʻa e fakakātoa ʻi he ngataʻanga ʻo e ʻaho. ʻOku ʻikai noa ʻa e ngaahi fakafuofua ʻikai ʻiloa. Ngāueʻaki ʻa e ngāue ʻAve ki tuʻa ʻo e konga ko ʻeni ki he ngaahi vakai fakaʻaho; ʻoku ʻave ki tuʻa ʻe he ngāue ʻAve ki tuʻa ʻi he laine meʻangāue ʻa e ngaahi ola ʻo e sprint.",
+  "scrum-daily-empty": "ʻOku teʻeki ha vakai fakaʻaho kuo lekooti ki he sprint ko ʻeni.",
+  "scrum-daily-truncated": "Ko e vakai fakamuimui taha pē ʻe 366 ʻoku fakahā.",
+  "scrum-observed-scope": "Ngataʻanga kuo vakai",
+  "scrum-total": "kaati ʻe __count__; __estimate__ kuo fakafuofua; __unknown__ ʻikai ʻiloa",
+  "scrum-daily-observations-export-help": "Ko e vakai ʻuluaki naʻe lekooti ʻi he ʻaho UTC takitaha; ʻoku ʻikai fakakau ʻa e ngaahi ʻaho ʻoku ʻikai ʻi ai. ʻOku ʻikai lekooti ʻe he ngaahi vakai ʻa e liliu kotoa pē pe fakakātoa ʻi he ngataʻanga ʻo e ʻaho. ʻOku ʻikai noa ʻa e ngaahi fakafuofua ʻikai ʻiloa.",
+  "scrum-partial-report": "Lipooti konga: ko e ngaahi kaati pē ʻoku vahe atu kiate koe he taimi ni ʻoku fakakau."
 }

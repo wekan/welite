@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Cur Sheiyt Rish",
   "pomodoro-start": "Toshiaght Pomodoro",
   "pomodoro-work": "Obbyr",
-  "pomodoro-break": "Fea"
+  "pomodoro-break": "Fea",
+  "scrum-daily-observations-help": "Ta dagh barr taishbyney yn chied vaght recortit jeh laa UTC, ec y cowrey traa ry-akin. Ta laghyn coayllit faagit magh. Cha nel ny baghtyn shoh recortaghey dagh caghlaa ny taishbyney coontey slane ec jerrey yn laa. Cha nee nearee ta ooley gyn fys. Ymmyd Cur magh yn ayrn shoh son baghtyn gagh laa; ta Cur magh y varr greie cur magh eiyrtyssyn y ratch.",
+  "scrum-daily-empty": "Cha nel baghtyn gagh laa er nyn recortaghey son y ratch shoh.",
+  "scrum-daily-truncated": "Cha nel agh ny 366 baghtyn s'noa ry-akin.",
+  "scrum-observed-scope": "Obbyr er ny akin",
+  "scrum-total": "__count__ kaartyn; __estimate__ oolit; __unknown__ gyn fys",
+  "scrum-daily-observations-export-help": "Yn chied vaght recortit jeh dagh laa UTC; ta laghyn coayllit faagit magh. Cha nel baghtyn recortaghey dagh caghlaa ny coontey slane ec jerrey yn laa. Cha nee nearee ta ooley gyn fys.",
+  "scrum-partial-report": "Tuarastyl ayrnagh: cha nel agh kaartyn ta currit dhyt nish goit stiagh."
 }

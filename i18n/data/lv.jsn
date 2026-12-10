@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Pievienot pārtraukumu",
   "pomodoro-start": "Sākt Pomodoro",
   "pomodoro-work": "Darbs",
-  "pomodoro-break": "Pārtraukums"
+  "pomodoro-break": "Pārtraukums",
+  "scrum-daily-observations-help": "Katrs stabiņš rāda pirmo reģistrēto UTC dienas novērojumu norādītajā laikā. Dienas bez novērojumiem tiek izlaistas. Šie novērojumi nereģistrē katru izmaiņu un nerāda dienas beigu kopsummas. Nezināmi novērtējumi nav nulle. Dienas novērojumiem izmantojiet šīs sadaļas eksportēšanas darbību; rīkjoslas eksportēšanas darbība eksportē sprinta rezultātus.",
+  "scrum-daily-empty": "Šim sprintam vēl nav reģistrētu dienas novērojumu.",
+  "scrum-daily-truncated": "Tiek rādīti tikai jaunākie 366 novērojumi.",
+  "scrum-observed-scope": "Novērotais darba apjoms",
+  "scrum-total": "Kartiņas: __count__; novērtēts: __estimate__; nezināms: __unknown__",
+  "scrum-daily-observations-export-help": "Pirmais reģistrētais katras UTC dienas novērojums; dienas bez novērojumiem tiek izlaistas. Novērojumi nereģistrē katru izmaiņu vai dienas beigu kopsummas. Nezināmi novērtējumi nav nulle.",
+  "scrum-partial-report": "Daļējs pārskats: iekļautas tikai jums pašlaik piešķirtās kartiņas."
 }

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Azzecca Interruzzione",
   "pomodoro-start": "Accumincia Pomodoro",
   "pomodoro-work": "Fatica",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Ogni barra mostra 'a primma osservazzione registrata 'e nu juorno UTC, a ll'ora mustrata. 'E juorne ca mancano veneno omisse. St'osservazzione nun registrano ogni cagnamento e nun mostrano 'e tutale 'e fine jurnata. 'E stime scanusciute nun songo zero. Usa ll'azzione Esporta 'e sta sezzione pe ll'osservazzione 'e ogni juorno; ll'azzione Esporta d'a barra 'e strumiente esporta 'e resultate 'e ll'iterazzione.",
+  "scrum-daily-empty": "Nisciuna osservazzione 'e ogne juorno è stata registrata pe st'iterazzione.",
+  "scrum-daily-truncated": "Veneno mustrate sulo ll'ùrdeme 366 osservazzione.",
+  "scrum-observed-scope": "Àmbito osservato",
+  "scrum-total": "__count__ carte; __estimate__ stimato; __unknown__ scanusciuto",
+  "scrum-daily-observations-export-help": "Primma osservazzione registrata 'e ogne juorno UTC; 'e juorne ca mancano veneno omisse. Ll'osservazzione nun registrano ogne cagnamento o 'e tutale 'e fine jurnata. 'E stime scanusciute nun songo zero.",
+  "scrum-partial-report": "Rapporto parziale: songo ncluse sulo 'e carte assignate a te mo."
 }

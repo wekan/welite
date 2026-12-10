@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ƙara Katsewa",
   "pomodoro-start": "Fara Pomodoro",
   "pomodoro-work": "Aiki",
-  "pomodoro-break": "Hutu"
+  "pomodoro-break": "Hutu",
+  "scrum-daily-observations-help": "Kowane ginshiƙi yana nuna abin lura na farko da aka rubuta a ranar UTC, a lokacin da aka nuna. Ana tsallake kwanakin da babu bayanai. Waɗannan bayanan lura ba sa rubuta kowane canji ko nuna jimillar ƙarshen rana. Kiyasin da ba a sani ba ba sifili ba ne. Yi amfani da aikin Fitarwa na wannan sashe don bayanan lura na yau da kullum; aikin Fitarwa na sandar kayan aiki yana fitar da sakamakon zangon aiki.",
+  "scrum-daily-empty": "Ba a rubuta bayanan lura na yau da kullum don wannan zangon aiki ba.",
+  "scrum-daily-truncated": "Bayanan lura 366 na baya-bayan nan kawai ake nunawa.",
+  "scrum-observed-scope": "Ayyukan da aka tsara da aka lura da su",
+  "scrum-total": "Katuna __count__; kiyasi __estimate__; ba a sani ba __unknown__",
+  "scrum-daily-observations-export-help": "Abin lura na farko da aka rubuta a kowace ranar UTC; ana tsallake kwanakin da babu bayanai. Bayanan lura ba sa rubuta kowane canji ko jimillar ƙarshen rana. Kiyasin da ba a sani ba ba sifili ba ne.",
+  "scrum-partial-report": "Rahoton wani ɓangare: katunan da aka sanya maka a yanzu kawai aka haɗa."
 }

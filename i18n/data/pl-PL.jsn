@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Dodaj Przerwanie",
   "pomodoro-start": "Rozpocznij Pomodoro",
   "pomodoro-work": "Praca",
-  "pomodoro-break": "Przerwa"
+  "pomodoro-break": "Przerwa",
+  "scrum-daily-observations-help": "Każdy słupek przedstawia pierwszą zapisaną obserwację z danego dnia UTC, z podanym znacznikiem czasu. Brakujące dni są pomijane. Obserwacje te nie rejestrują każdej zmiany ani nie pokazują sum na koniec dnia. Nieznane oszacowania nie są zerami. Aby wyeksportować dzienne obserwacje, użyj działania Eksportuj w tej sekcji; działanie Eksportuj na pasku narzędzi eksportuje wyniki sprintu.",
+  "scrum-daily-empty": "Nie zapisano dziennych obserwacji dla tego sprintu.",
+  "scrum-daily-truncated": "Wyświetlono tylko 366 najnowszych obserwacji.",
+  "scrum-observed-scope": "Zaobserwowany zakres",
+  "scrum-total": "__count__ kart; oszacowano: __estimate__; nieznane: __unknown__",
+  "scrum-daily-observations-export-help": "Pierwsza zapisana obserwacja z każdego dnia UTC; brakujące dni są pomijane. Obserwacje nie rejestrują każdej zmiany ani sum na koniec dnia. Nieznane oszacowania nie są zerami.",
+  "scrum-partial-report": "Raport częściowy: uwzględniono tylko karty aktualnie przypisane do Ciebie."
 }

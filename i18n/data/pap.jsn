@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Agregá Interupshon",
   "pomodoro-start": "Cuminsá Pomodoro",
   "pomodoro-work": "Trabou",
-  "pomodoro-break": "Deskanso"
+  "pomodoro-break": "Deskanso",
+  "scrum-daily-observations-help": "Kada bara ta mustra e promé opservashon registrá di un dia UTC, na e tempu indiká. Dianan ku falta ta omití. E opservashonnan aki no ta registrá tur kambio ni mustra totalnan na fin di dia. Estimashonnan deskonosí no ta zero. Usa e akshon Eksportá di e sekshon aki pa opservashonnan diario; e akshon Eksportá di e bara di herment ta eksportá resultadonan di sprint.",
+  "scrum-daily-empty": "No tin opservashon diario registrá pa e sprint aki.",
+  "scrum-daily-truncated": "Solamente e 366 opservashonnan mas resien ta mustrá.",
+  "scrum-observed-scope": "Alkanse opservá",
+  "scrum-total": "__count__ karchi; __estimate__ estimá; __unknown__ deskonosí",
+  "scrum-daily-observations-export-help": "Promé opservashon registrá di kada dia UTC; dianan ku falta ta omití. Opservashonnan no ta registrá tur kambio ni totalnan na fin di dia. Estimashonnan deskonosí no ta zero.",
+  "scrum-partial-report": "Rapòrt parsial: solamente karchinan asigná na bo aktualemente ta inkluí."
 }

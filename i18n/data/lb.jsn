@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ënnerbriechung derbäisetzen",
   "pomodoro-start": "Pomodoro starten",
   "pomodoro-work": "Aarbecht",
-  "pomodoro-break": "Paus"
+  "pomodoro-break": "Paus",
+  "scrum-daily-observations-help": "All Balken weist déi éischt opgezeechent Observatioun vun engem UTC-Dag, um ugewisenen Zäitstempel. Feelend Deeg ginn ausgelooss. Dës Observatiounen erfaassen net all Ännerung a weisen keng Gesamtwäerter um Enn vum Dag. Onbekannt Schätzunge sinn net null. Benotzt d’Exportaktioun vun dëser Sektioun fir deeglech Observatiounen; d’Exportaktioun an der Geschierleescht exportéiert Sprintresultater.",
+  "scrum-daily-empty": "Fir dëse Sprint goufe keng deeglech Observatiounen opgezeechent.",
+  "scrum-daily-truncated": "Nëmmen déi lescht 366 Observatioune gi gewisen.",
+  "scrum-observed-scope": "Observéierten Ëmfang",
+  "scrum-total": "__count__ Kaarten; __estimate__ geschat; __unknown__ onbekannt",
+  "scrum-daily-observations-export-help": "Éischt opgezeechent Observatioun vun all UTC-Dag; feelend Deeg ginn ausgelooss. Observatiounen erfaassen net all Ännerung oder Gesamtwäerter um Enn vum Dag. Onbekannt Schätzunge sinn net null.",
+  "scrum-partial-report": "Deelrapport: nëmmen d’Kaarten, déi Iech aktuell zougewise sinn, sinn abegraff."
 }

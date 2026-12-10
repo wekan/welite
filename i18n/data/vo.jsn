@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Lüükön ropi",
   "pomodoro-start": "Primön Pomodoro",
   "pomodoro-work": "Vob",
-  "pomodoro-break": "Paud"
+  "pomodoro-break": "Paud",
+  "scrum-daily-observations-help": "Bär alik jonon logoti balid pepenöl dela UTC, ün timamäk pejonöl. Dels defik pamoükons. Logots at no penons votükami alik e no jonons suämis fina dela. Stimäds nesevädik no binons ziläk. Gebolös duni Export dila at pro logots delik; dun Export stumabära seveigon seki sprinta.",
+  "scrum-daily-empty": "Logots delik nonik pepenons pro sprint at.",
+  "scrum-daily-truncated": "Te logots 366 nulikün pajonons.",
+  "scrum-observed-scope": "Vidot pelogöl",
+  "scrum-total": "kads __count__; __estimate__ pestimöl; __unknown__ nesevädik",
+  "scrum-daily-observations-export-help": "Logot balid pepenöl dela UTC alik; dels defik pamoükons. Logots no penons votükami alik u suämis fina dela. Stimäds nesevädik no binons ziläk.",
+  "scrum-partial-report": "Nunod dilik: te kads, kels anu palasagons ole, pakeninükons."
 }

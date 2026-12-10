@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Fa Twaatwaa Ka Ho",
   "pomodoro-start": "Fi Pomodoro ase",
   "pomodoro-work": "Adwuma",
-  "pomodoro-break": "Home"
+  "pomodoro-break": "Home",
+  "scrum-daily-observations-help": "Dua biara kyerɛ nea edi kan a wɔhu na wɔkyerɛwee wɔ UTC da bi mu, wɔ bere a wɔakyerɛ no. Nna a enni hɔ no, wɔayi afi mu. Nea wɔahu yi nkyerɛw nsakrae biara anaasɛ ɛnkyerɛ da no awiei akontaabom. Akontaa a wonnim no nyɛ 0. Fa ɔfã yi Yi adi adeyɛ no yi da biara nea wɔahu no adi; nnwinnade no Yi adi adeyɛ no yi adwuma bere tiawa no mu nea efii mu bae adi.",
+  "scrum-daily-empty": "Wɔnkyerɛwee da biara nea wɔahu biara mma adwuma bere tiawa yi.",
+  "scrum-daily-truncated": "Nea wɔahu foforo 366 a etwa to no nkutoo na wɔakyerɛ.",
+  "scrum-observed-scope": "Adwuma dodow a wɔahu",
+  "scrum-total": "Kaad __count__; akontaa a wɔabu __estimate__; nea wonnim __unknown__",
+  "scrum-daily-observations-export-help": "Nea edi kan a wɔhu na wɔkyerɛwee wɔ UTC da biara mu; nna a enni hɔ no, wɔayi afi mu. Nea wɔahu no nkyerɛw nsakrae biara anaa da no awiei akontaabom. Akontaa a wonnim no nyɛ 0.",
+  "scrum-partial-report": "Amanneɛbɔ no fã bi: kaad a wɔde ahyɛ wo nsa seesei nkutoo na ɛwom."
 }

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Přidat přerušení",
   "pomodoro-start": "Spustit Pomodoro",
   "pomodoro-work": "Práce",
-  "pomodoro-break": "Přestávka"
+  "pomodoro-break": "Přestávka",
+  "scrum-daily-observations-help": "Každý sloupec ukazuje první zaznamenané pozorování daného dne UTC v uvedeném čase. Chybějící dny jsou vynechány. Tato pozorování nezaznamenávají každou změnu ani neukazují součty na konci dne. Neznámé odhady nejsou nulové. Pro denní pozorování použijte akci Exportovat v této sekci; akce Exportovat na panelu nástrojů exportuje výsledky sprintu.",
+  "scrum-daily-empty": "Pro tento sprint nebyla zaznamenána žádná denní pozorování.",
+  "scrum-daily-truncated": "Zobrazuje se pouze posledních 366 pozorování.",
+  "scrum-observed-scope": "Pozorovaný rozsah",
+  "scrum-total": "__count__ karet; odhad: __estimate__; neznámé: __unknown__",
+  "scrum-daily-observations-export-help": "První zaznamenané pozorování každého dne UTC; chybějící dny jsou vynechány. Pozorování nezaznamenávají každou změnu ani součty na konci dne. Neznámé odhady nejsou nulové.",
+  "scrum-partial-report": "Částečná zpráva: zahrnuje pouze karty, které jsou vám právě přiřazeny."
 }

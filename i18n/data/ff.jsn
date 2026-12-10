@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ɓeydu Saɗteende",
   "pomodoro-start": "Fuɗɗ Pomodoro",
   "pomodoro-work": "Golle",
-  "pomodoro-break": "Fooyre"
+  "pomodoro-break": "Fooyre",
+  "scrum-daily-observations-help": "Kala palal ina hollira ƴeewtaare aranere winndaande e ñalnde UTC, e sahaa hollitaaɗo. Ñalɗi majjuɗi ittaama. Ƴeewtaaɗe ɗee mbinndataa kala waylo walla kolla denndaaje timmoode ñalnde. Kiisaaji ɗi anndaaka wonaa meere. Huutoro gollal Yaltin pecce ndee ngam ƴeewtaaɗe ñalnde; gollal Yaltin palal kuutorɗe ina yaltina njeñtudi sprint.",
+  "scrum-daily-empty": "Alaa ƴeewtaaɗe ñalnde winndaaɗe wonande sprint oo.",
+  "scrum-daily-truncated": "Ko ƴeewtaaɗe 366 ɓurɗe hesɗude tan hollitaa.",
+  "scrum-observed-scope": "Keerol ƴeewtaangol",
+  "scrum-total": "karte __count__; __estimate__ kiisaama; __unknown__ anndaaka",
+  "scrum-daily-observations-export-help": "Ƴeewtaare aranere winndaande e kala ñalnde UTC; ñalɗi majjuɗi ittaama. Ƴeewtaaɗe mbinndataa kala waylo walla denndaaje timmoode ñalnde. Kiisaaji ɗi anndaaka wonaa meere.",
+  "scrum-partial-report": "Jaŋtol feccungol: ko karte ɗe kalfinaa-ɗaa jooni tan naatnaa."
 }

@@ -6002,9 +6002,16 @@ var Sprints:TWLRows; Sprint:TWLRow; IsSelected,Found:Boolean; BoardAttrs,SeriesA
   end;
 
   function ExportLink(const Key:string):string;
+  var Download,SprintQuery:string;
   begin
-    Result:='<a class="button js-export-chart" href="#" data-chart-key="'+Key+'" data-sprint-id="'+
-      HtmlAttr(SelectedSprint)+'">'+E(Words.Text('export','Export'))+'</a>';
+    if SharedSettingOn(Db,'disableAllExport') or SharedSettingOn(Db,'anonymizeExportUsers') then Exit('');
+    Download:='/api/boards/'+HTTPEncode(BoardId)+'/charts/'+Key;
+    SprintQuery:='?sprintId='+HTTPEncode(SelectedSprint);
+    Result:='<button type="button" class="js-export-chart" data-local-popup="'+Key+'-export">'+
+      E(Words.Text('export','Export'))+'</button><template class="js-pop-over-template" data-pop="'+Key+
+      '-export"><ul class="pop-over-list"><li><a href="'+Download+'/exportPDF'+SprintQuery+
+      '" download>PDF</a></li><li><a href="'+Download+'/exportExcel'+SprintQuery+
+      '" download>Excel</a></li></ul></template>';
   end;
 
 begin
@@ -6036,7 +6043,9 @@ begin
     LabelAttr('truncated','scrum-daily-truncated','Older observations omitted')+
     LabelAttr('cards','cards','Cards')+LabelAttr('estimate','scrum-estimate','Estimate')+
     LabelAttr('total','scrum-total','Total')+'><h3>'+E(Words.Text('scrum-daily-observations','Daily observations'))+
-    '</h3>'+ExportLink('scrumDaily')+Loading('js-scrum-daily-body')+'</section>'+
+    '</h3>'+ExportLink('scrumDaily')+'<p>'+E(Words.Text('scrum-daily-observations-help',
+      'Missing days are omitted. Unknown estimates are not zero.'))+'</p>'+
+    Loading('js-scrum-daily-body')+'</section>'+
     '<section class="scrum-scope-history js-scrum-scope"'+BoardAttrs+SeriesAttrs+
     LabelAttr('empty','scrum-scope-history-empty','No changes since the sprint started.')+
     LabelAttr('inconsistent','scrum-scope-history-inconsistent','History does not reproduce this sprint’s snapshot.')+

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Kuria e Dua na Vakacegui",
   "pomodoro-start": "Tekivu Pomodoro",
   "pomodoro-work": "Cakacaka",
-  "pomodoro-break": "Vakacegu"
+  "pomodoro-break": "Vakacegu",
+  "scrum-daily-observations-help": "Yadua na bar e vakaraitaka na imatai ni ka e raici ka volai ena dua na siga UTC, ena gauna e vakaraitaki. Na siga e sega e biuti laivi. Na ka e raici oqo e sega ni volai kina na veisau kece se vakaraitaka na iwiliwili ni vakaotioti ni siga. Na ivakatautauvata e sega ni kilai e sega ni saiva. Vakayagataka na cakacaka Export ni iwasewase oqo me baleta na ka e raici veisiga; na cakacaka Export ena toolbar e vakauta yani na revurevu ni sprint.",
+  "scrum-daily-empty": "E sega ni volai e dua na ka e raici veisiga me baleta na sprint oqo.",
+  "scrum-daily-truncated": "E vakaraitaki ga na 366 na ka e raici vou duadua.",
+  "scrum-observed-scope": "Iyalayala e raici",
+  "scrum-total": "__count__ na kadi; __estimate__ e vakatautauvatataki; __unknown__ e sega ni kilai",
+  "scrum-daily-observations-export-help": "Imatai ni ka e raici ka volai ena yadua na siga UTC; na siga e sega e biuti laivi. Na ka e raici e sega ni volai kina na veisau kece se na iwiliwili ni vakaotioti ni siga. Na ivakatautauvata e sega ni kilai e sega ni saiva.",
+  "scrum-partial-report": "Ripote vakatikina: e okati ga na kadi e lesi vei iko edaidai."
 }

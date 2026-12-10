@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Engeza Ukuphazamiseka",
   "pomodoro-start": "Qalisa iPomodoro",
   "pomodoro-work": "Umsebenzi",
-  "pomodoro-break": "Ikhefu"
+  "pomodoro-break": "Ikhefu",
+  "scrum-daily-observations-help": "Ibha ngayinye itshengisa okubonwe kokuqala okubhaliweyo kwelanga le-UTC, ngesikhathi esitshengisiweyo. Amalanga angekho atshiyiwe. Lokhu okubonwayo kakubhali konke ukutshintsha loba kutshengise izamba zokucina kwelanga. Izilinganiso ezingaziwayo kaziso zikazero. Sebenzisa isenzo esithi Thumela salesi sigaba ekuboneni kwansuku zonke; isenzo esithi Thumela sebha yamathuluzi sithumela imiphumela ye-sprint.",
+  "scrum-daily-empty": "Kakulakubonwa kwansuku zonke okubhalelwe le sprint.",
+  "scrum-daily-truncated": "Kutshengiswa okubonwe okungu-366 kwakamuva kuphela.",
+  "scrum-observed-scope": "Ububanzi obubonwayo",
+  "scrum-total": "__count__ amakhadi; __estimate__ kulinganisiwe; __unknown__ kakwaziwa",
+  "scrum-daily-observations-export-help": "Okubonwe kokuqala okubhaliweyo kwelanga ngalinye le-UTC; amalanga angekho atshiyiwe. Okubonwayo kakubhali konke ukutshintsha loba izamba zokucina kwelanga. Izilinganiso ezingaziwayo kaziso zikazero.",
+  "scrum-partial-report": "Umbiko oyingxenye: kuphela amakhadi onikwe wona khathesi afakiweyo."
 }

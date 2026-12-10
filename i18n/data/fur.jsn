@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Zonte Interuzion",
   "pomodoro-start": "Fâs partî Pomodoro",
   "pomodoro-work": "Lavôr",
-  "pomodoro-break": "Pause"
+  "pomodoro-break": "Pause",
+  "scrum-daily-observations-help": "Ogni sbare e mostre la prime osservazion regjistrade di un dì UTC, ae marche temporâl mostrade. I dîs che a mancjin a vegnin saltâts. Chestis osservazions no regjistrin ogni modifiche e no mostrin i totâi ae fin de zornade. Lis stimis no cognossudis no son zero. Dopre la azion Esporte di cheste sezion pes osservazions di ogni dì; la azion Esporte de sbare dai struments e espuarte i risultâts dal cicli di lavôr.",
+  "scrum-daily-empty": "Nissune osservazion par dì e je stade regjistrade par chest cicli di lavôr.",
+  "scrum-daily-truncated": "A vegnin mostradis dome lis ultimis 366 osservazions.",
+  "scrum-observed-scope": "Lavôr previodût osservât",
+  "scrum-total": "__count__ cjartis; __estimate__ stimât; __unknown__ no cognossût",
+  "scrum-daily-observations-export-help": "Prime osservazion regjistrade di ogni dì UTC; i dîs che a mancjin a vegnin saltâts. Lis osservazions no regjistrin ogni modifiche ni i totâi ae fin de zornade. Lis stimis no cognossudis no son zero.",
+  "scrum-partial-report": "Rapuart parziâl: a son includudis dome lis cjartis che a son cumò assegnadis a te."
 }

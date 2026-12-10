@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Aghjunghje Interruzzione",
   "pomodoro-start": "Principia Pomodoro",
   "pomodoro-work": "Travagliu",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Ogni barra mostra a prima osservazione arregistrata d'un ghjornu UTC, à l'ora mustrata. I ghjorni mancanti sò omessi. St'osservazioni ùn arregistranu micca ogni cambiamentu è ùn mostranu micca i tutali di fine di ghjurnata. E stime scunnisciute ùn sò micca zeru. Aduprà l'azzione Espurtà di sta sezzione per l'osservazioni cutidiane; l'azzione Espurtà di a barra d'arnesi espurta i risultati di l'iterazione.",
+  "scrum-daily-empty": "Nisuna osservazione cutidiana hè stata arregistrata per st'iterazione.",
+  "scrum-daily-truncated": "Solu l'ultime 366 osservazioni sò mustrate.",
+  "scrum-observed-scope": "Perimetru osservatu",
+  "scrum-total": "__count__ carte; __estimate__ stimatu; __unknown__ scunnisciutu",
+  "scrum-daily-observations-export-help": "Prima osservazione arregistrata di ogni ghjornu UTC; i ghjorni mancanti sò omessi. L'osservazioni ùn arregistranu micca ogni cambiamentu o i tutali di fine di ghjurnata. E stime scunnisciute ùn sò micca zeru.",
+  "scrum-partial-report": "Raportu parziale: solu e carte attualmente assignate à voi sò incluse."
 }

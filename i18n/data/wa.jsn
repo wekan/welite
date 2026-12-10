@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Radjouter ene Côpeure",
   "pomodoro-start": "Enonder Pomodoro",
   "pomodoro-work": "Bèsogne",
-  "pomodoro-break": "Pôse"
+  "pomodoro-break": "Pôse",
+  "scrum-daily-observations-help": "Tchaeke bår mostere li prumire rimarke eredjistrêye d' on djoû UTC, al date eyet eure mostrêye. Les djoûs ki mankèt sont leyîs foû. Ces rimarkes ci n' eredjistrèt nén tos les candjmints et n' mostrèt nén les totås al fén do djoû. Les preyjhaedjes nén cnoxhous ni sont nén zero. Eployîz l' accion Ebaguer di cisse seccion ci po les rimarkes di tos les djoûs; l' accion Ebaguer del bår ås usteyes ebague les rizultats do sprint.",
+  "scrum-daily-empty": "Nole rimarke di tos les djoûs n' a stî eredjistrêye po ci sprint ci.",
+  "scrum-daily-truncated": "Seulmint les 366 dierinnès rimarkes sont mostrêyes.",
+  "scrum-observed-scope": "Foûtrinne rimarkeye",
+  "scrum-total": "__count__ cåtes; __estimate__ preyjhî; __unknown__ nén cnoxhou",
+  "scrum-daily-observations-export-help": "Prumire rimarke eredjistrêye di tchaeke djoû UTC; les djoûs ki mankèt sont leyîs foû. Les rimarkes n' eredjistrèt nén tos les candjmints ni les totås al fén do djoû. Les preyjhaedjes nén cnoxhous ni sont nén zero.",
+  "scrum-partial-report": "Rapoirt pårtiel: seulmint les cåtes ki vos sont dnêyes pol moumint sont dvins."
 }

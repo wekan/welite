@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Lisa katkestus",
   "pomodoro-start": "Alusta Pomodoro",
   "pomodoro-work": "Töö",
-  "pomodoro-break": "Paus"
+  "pomodoro-break": "Paus",
+  "scrum-daily-observations-help": "Iga tulp näitab UTC päeva esimest salvestatud vaatlust näidatud ajahetkel. Puuduvad päevad jäetakse välja. Need vaatlused ei salvesta iga muudatust ega näita päeva lõpu kogusummasid. Teadmata hinnangud ei ole nullid. Päevaste vaatluste jaoks kasuta selle jaotise eksporditoimingut; tööriistariba eksporditoiming ekspordib sprindi tulemused.",
+  "scrum-daily-empty": "Selle sprindi kohta pole päevaseid vaatlusi salvestatud.",
+  "scrum-daily-truncated": "Kuvatakse ainult 366 viimast vaatlust.",
+  "scrum-observed-scope": "Vaadeldud töömaht",
+  "scrum-total": "__count__ kaarti; hinnatud __estimate__; teadmata __unknown__",
+  "scrum-daily-observations-export-help": "Iga UTC päeva esimene salvestatud vaatlus; puuduvad päevad jäetakse välja. Vaatlused ei salvesta iga muudatust ega päeva lõpu kogusummasid. Teadmata hinnangud ei ole nullid.",
+  "scrum-partial-report": "Osaline aruanne: kaasatud on ainult praegu sulle määratud kaardid."
 }

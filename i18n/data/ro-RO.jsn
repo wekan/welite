@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Adaugă Întrerupere",
   "pomodoro-start": "Pornește Pomodoro",
   "pomodoro-work": "Muncă",
-  "pomodoro-break": "Pauză"
+  "pomodoro-break": "Pauză",
+  "scrum-daily-observations-help": "Fiecare bară arată prima observație înregistrată într-o zi UTC, la momentul afișat. Zilele lipsă sunt omise. Aceste observații nu înregistrează fiecare modificare și nu arată totaluri la sfârșitul zilei. Estimările necunoscute nu sunt zero. Folosiți acțiunea Exportă din această secțiune pentru observațiile zilnice; acțiunea Exportă din bara de instrumente exportă rezultatele sprintului.",
+  "scrum-daily-empty": "Nu au fost înregistrate observații zilnice pentru acest sprint.",
+  "scrum-daily-truncated": "Sunt afișate doar cele mai recente 366 de observații.",
+  "scrum-observed-scope": "Volum de lucru observat",
+  "scrum-total": "__count__ carduri; __estimate__ estimat; __unknown__ necunoscute",
+  "scrum-daily-observations-export-help": "Prima observație înregistrată în fiecare zi UTC; zilele lipsă sunt omise. Observațiile nu înregistrează fiecare modificare sau totaluri la sfârșitul zilei. Estimările necunoscute nu sunt zero.",
+  "scrum-partial-report": "Raport parțial: sunt incluse doar cardurile atribuite în prezent dvs."
 }

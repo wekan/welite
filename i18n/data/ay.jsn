@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Jark’awi Yapaña",
   "pomodoro-start": "Pomodoro qalltaña",
   "pomodoro-work": "Irnaqaña",
-  "pomodoro-break": "Samarayaña"
+  "pomodoro-break": "Samarayaña",
+  "scrum-daily-observations-help": "Sapa barrax mä UTC urun nayrïr qillqat uñjawip uñacht'ayi, uñacht'at pachana. Jan utjki uka urunakax jaytatawa. Aka uñjawinakax janiw taqi mayjt'awinak qillqapkiti ni uru tukuyan taqpach jakhunak uñacht'ayapkiti. Jan uñt'at jakhuwinakax janiw ch'usäkiti. Sapüru uñjawinakatakix aka t'aqan Export lurawip apnaqaña; barra Export lurawix sprint achuwinak mistuyi.",
+  "scrum-daily-empty": "Aka sprintatakix janiw kuna sapüru uñjawinakas qillqatäkiti.",
+  "scrum-daily-truncated": "Qhipïr 366 uñjawinakakiw uñacht'ayatäski.",
+  "scrum-observed-scope": "Uñjat lurawi",
+  "scrum-total": "__count__ tarjetanaka; __estimate__ jakhuta; __unknown__ jan uñt'ata",
+  "scrum-daily-observations-export-help": "Sapa UTC urun nayrïr qillqat uñjawipa; jan utjki uka urunakax jaytatawa. Uñjawinakax janiw taqi mayjt'awinak ni uru tukuyan taqpach jakhunak qillqapkiti. Jan uñt'at jakhuwinakax janiw ch'usäkiti.",
+  "scrum-partial-report": "Mä t'aqa yatiyäwi: jichhax jumar churat tarjetanakakiw uchantatäski."
 }

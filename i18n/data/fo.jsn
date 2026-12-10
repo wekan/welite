@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Legg afbrót afturat",
   "pomodoro-start": "Byrja Pomodoro",
   "pomodoro-work": "Arbeiði",
-  "pomodoro-break": "Steðgur"
+  "pomodoro-break": "Steðgur",
+  "scrum-daily-observations-help": "Hvør stabbur vísir fyrstu skrásettu eygleiðingina ein UTC-dag, við vístu tíðarmerkingini. Dagar, ið vanta, verða lopnir um. Hesar eygleiðingar skráseta ikki hvørja broyting og vísa ikki samanteljingar við dagsenda. Ókendar metingar eru ikki null. Brúka útflutningsgerðina í hesum parti fyri dagligar eygleiðingar; útflutningsgerðin í amboðsstikuni flytur úrslitini av arbeiðsskeiðinum út.",
+  "scrum-daily-empty": "Ongar dagligar eygleiðingar eru skrásettar fyri hetta arbeiðsskeiðið.",
+  "scrum-daily-truncated": "Bert tær seinastu 366 eygleiðingarnar verða vístar.",
+  "scrum-observed-scope": "Eygleitt arbeiðsvav",
+  "scrum-total": "__count__ kort; __estimate__ mett; __unknown__ ókent",
+  "scrum-daily-observations-export-help": "Fyrsta skrásetta eygleiðingin hvønn UTC-dag; dagar, ið vanta, verða lopnir um. Eygleiðingar skráseta ikki hvørja broyting ella samanteljingar við dagsenda. Ókendar metingar eru ikki null.",
+  "scrum-partial-report": "Lutvís frágreiðing: bert kort, sum tú hevur ábyrgd av í løtuni, eru við."
 }

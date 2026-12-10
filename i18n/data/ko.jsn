@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "방해 요소 추가",
   "pomodoro-start": "뽀모도로 시작",
   "pomodoro-work": "작업",
-  "pomodoro-break": "휴식"
+  "pomodoro-break": "휴식",
+  "scrum-daily-observations-help": "각 막대는 표시된 시각에 기록된 해당 UTC 날짜의 첫 관측값을 보여 줍니다. 데이터가 없는 날짜는 생략됩니다. 이 관측값은 모든 변경 사항을 기록하거나 하루 종료 시점의 합계를 보여 주지 않습니다. 알 수 없는 추정값은 0이 아닙니다. 일별 관측값을 내보내려면 이 섹션의 내보내기를 사용하세요. 도구 모음의 내보내기는 스프린트 결과를 내보냅니다.",
+  "scrum-daily-empty": "이 스프린트에 기록된 일별 관측값이 없습니다.",
+  "scrum-daily-truncated": "가장 최근 관측값 366개만 표시됩니다.",
+  "scrum-observed-scope": "관측된 범위",
+  "scrum-total": "카드 __count__개; 추정값 __estimate__; 알 수 없음 __unknown__",
+  "scrum-daily-observations-export-help": "각 UTC 날짜의 첫 관측값이며, 데이터가 없는 날짜는 생략됩니다. 관측값은 모든 변경 사항이나 하루 종료 시점의 합계를 기록하지 않습니다. 알 수 없는 추정값은 0이 아닙니다.",
+  "scrum-partial-report": "부분 보고서: 현재 본인에게 배정된 카드만 포함됩니다."
 }

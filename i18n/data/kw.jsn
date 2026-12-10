@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Keworta Terroesans",
   "pomodoro-start": "Dalleth Pomodoro",
   "pomodoro-work": "Ober",
-  "pomodoro-break": "Ambos"
+  "pomodoro-break": "Ambos",
+  "scrum-daily-observations-help": "Pub barr a dhiskwedh an kynsa aspians rekordys a dhedh UTC, orth an termyn diskwedhys. Dedhyow a fyll yw hepkorrys. An aspiansow ma ny wra rekordya pub chanj na diskwedhes sommennow diwedh an dedh. Dismygrivow ankoth nyns yns mann. Devnydhyewgh ober Esperthi an rann ma rag aspiansow pub dedh; ober Esperthi an barr toulys a esperth sewyansow an termyn sprint.",
+  "scrum-daily-empty": "Nyns eus aspiansow pub dedh rekordys rag an termyn sprint ma.",
+  "scrum-daily-truncated": "An 366 aspians diwettha hepken yw diskwedhys.",
+  "scrum-observed-scope": "Efander an ober aspiys",
+  "scrum-total": "__count__ karten; __estimate__ estemys; __unknown__ ankoth",
+  "scrum-daily-observations-export-help": "An kynsa aspians rekordys a bub dedh UTC; dedhyow a fyll yw hepkorrys. Aspiansow ny wra rekordya pub chanj na sommennow diwedh an dedh. Dismygrivow ankoth nyns yns mann.",
+  "scrum-partial-report": "Derivas darnel: kartennow apoyntys dhywgh a-lemmyn hepken yw komprehendys."
 }

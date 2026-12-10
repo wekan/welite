@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Adim Bagarap",
   "pomodoro-start": "Statim Pomodoro",
   "pomodoro-work": "Wok",
-  "pomodoro-break": "Malolo"
+  "pomodoro-break": "Malolo",
+  "scrum-daily-observations-help": "Wan wan ba i soim fes samting ol i lukim na raitim long wanpela de UTC, long taim skrin i soim. Ol de i no gat samting i stap ausait. Ol dispela samting ol i lukim i no raitim olgeta senis o soim olgeta kaun long pinis bilong de. Ol skelim ol i no save long en i no siro. Yusim wok Salim i go aut bilong dispela hap bilong ol samting ol i lukim long wan wan de; wok Salim i go aut long ba bilong ol tul i salim ol risal bilong sprint.",
+  "scrum-daily-empty": "I no gat samting bilong wan wan de ol i lukim na raitim bilong dispela sprint.",
+  "scrum-daily-truncated": "Ol las 366 samting ol i lukim tasol i stap long skrin.",
+  "scrum-observed-scope": "Ol wok ol i lukim",
+  "scrum-total": "__count__ kat; __estimate__ ol i skelim; __unknown__ ol i no save",
+  "scrum-daily-observations-export-help": "Fes samting ol i lukim na raitim long wan wan de UTC; ol de i no gat samting i stap ausait. Ol samting ol i lukim i no raitim olgeta senis o olgeta kaun long pinis bilong de. Ol skelim ol i no save long en i no siro.",
+  "scrum-partial-report": "Hap ripot: ol kat ol i givim long yu nau tasol i stap insait."
 }

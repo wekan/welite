@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ka Balokun Fara A Kan",
   "pomodoro-start": "Pomodoro daminɛ",
   "pomodoro-work": "Baara",
-  "pomodoro-break": "Lafiɲɛbɔ"
+  "pomodoro-break": "Lafiɲɛbɔ",
+  "scrum-daily-observations-help": "Bɔɔri kelen-kelen bɛɛ bɛ UTC don dɔ ka lajɛli fɔlɔ sɛbɛnnen jira, waati jiralen na. Don minnu tɛ yen, olu bɛ to kɛnɛ ma. Nin lajɛliw tɛ yɛlɛma bɛɛ sɛbɛn walima don laban faralenw jira. Jateminɛ dɔnbaliw tɛ fu ye. Nin yɔrɔ ka Labɔ kɛwale kɛ don o don lajɛliw kama; minɛn sira ka Labɔ kɛwale bɛ sprint jaabiw labɔ.",
+  "scrum-daily-empty": "Don o don lajɛli si ma sɛbɛn nin sprint kama.",
+  "scrum-daily-truncated": "Lajɛli 366 kura dɔrɔn de bɛ jira.",
+  "scrum-observed-scope": "Baara yɔrɔ lajɛlen",
+  "scrum-total": "karti __count__; __estimate__ jatemina; __unknown__ dɔnbali",
+  "scrum-daily-observations-export-help": "UTC don kelen-kelen bɛɛ ka lajɛli fɔlɔ sɛbɛnnen; don minnu tɛ yen, olu bɛ to kɛnɛ ma. Lajɛliw tɛ yɛlɛma bɛɛ walima don laban faralenw sɛbɛn. Jateminɛ dɔnbaliw tɛ fu ye.",
+  "scrum-partial-report": "Rapɔɔri dɔɔnin: karti minnu dilen bɛ i ma sisan, olu dɔrɔn de bɛ a kɔnɔ."
 }

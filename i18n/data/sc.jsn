@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Agiunghe Interrutzione",
   "pomodoro-start": "Incumintza Pomodoro",
   "pomodoro-work": "Traballu",
-  "pomodoro-break": "Pasa"
+  "pomodoro-break": "Pasa",
+  "scrum-daily-observations-help": "Cada barra ammustrat sa prima osservatzione registrada de una die UTC, a s'ora indicada. Is dies chi mancant sunt omìtidas. Custas osservatziones non registrant cada càmbiu e non ammustrant is totales de fine de die. Is istimas disconnotas non sunt zero. Imprea s'atzione Esporta de custa setzione pro is osservatziones de cada die; s'atzione Esporta de sa barra de ainas esportat is resurtados de s'iteratzione.",
+  "scrum-daily-empty": "Peruna osservatzione de cada die est istada registrada pro custa iteratzione.",
+  "scrum-daily-truncated": "Sunt ammustradas isceti is ùrtimas 366 osservatziones.",
+  "scrum-observed-scope": "Àmbitu osservadu",
+  "scrum-total": "__count__ cartas; __estimate__ istimadu; __unknown__ disconnotu",
+  "scrum-daily-observations-export-help": "Prima osservatzione registrada de cada die UTC; is dies chi mancant sunt omìtidas. Is osservatziones non registrant cada càmbiu o is totales de fine de die. Is istimas disconnotas non sunt zero.",
+  "scrum-partial-report": "Raportu partziale: sunt inclùdidas isceti is cartas assignadas a tie immoe."
 }

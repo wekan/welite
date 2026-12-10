@@ -2392,5 +2392,12 @@
   "flow-add-interruption": "Afegeix Interrupció",
   "pomodoro-start": "Inicia Pomodoro",
   "pomodoro-work": "Treball",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Cada barra mostra la primera observació registrada d'un dia UTC, a la marca de temps indicada. S'ometen els dies sense dades. Aquestes observacions no registren cada canvi ni mostren totals de final de dia. Les estimacions desconegudes no són zero. Useu l'acció Exporta d'aquesta secció per a les observacions diàries; l'acció Exporta de la barra d'eines exporta els resultats de la iteració.",
+  "scrum-daily-empty": "No s'han registrat observacions diàries d'aquesta iteració.",
+  "scrum-daily-truncated": "Només es mostren les 366 observacions més recents.",
+  "scrum-observed-scope": "Abast observat",
+  "scrum-total": "__count__ fitxes; __estimate__ estimat; __unknown__ desconegut",
+  "scrum-daily-observations-export-help": "Primera observació registrada de cada dia UTC; s'ometen els dies sense dades. Les observacions no registren cada canvi ni els totals de final de dia. Les estimacions desconegudes no són zero.",
+  "scrum-partial-report": "Informe parcial: només inclou les fitxes que teniu assignades actualment."
 }

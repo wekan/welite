@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Apondre Interrupcion",
   "pomodoro-start": "Avia Pomodoro",
   "pomodoro-work": "Trabalh",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Cada barra aficha la primièra observacion enregistrada d'un jorn UTC, a la data e l'ora indicadas. Los jorns absents son omeses. Aquestas observacions enregistran pas cada cambiament e afichan pas los totals de fin de jorn. Las estimacions desconegudas son pas zèro. Utilizatz l'accion Exportar d'aquesta seccion per las observacions quotidianas ; l'accion Exportar de la barra d'aisinas expòrta los resultats de l'iteracion.",
+  "scrum-daily-empty": "Cap d'observacion quotidiana es pas estada enregistrada per aquesta iteracion.",
+  "scrum-daily-truncated": "Sonque las 366 observacions mai recentas son afichadas.",
+  "scrum-observed-scope": "Perimètre observat",
+  "scrum-total": "__count__ cartas ; __estimate__ estimat ; __unknown__ desconegudas",
+  "scrum-daily-observations-export-help": "Primièra observacion enregistrada de cada jorn UTC ; los jorns absents son omeses. Las observacions enregistran pas cada cambiament ni los totals de fin de jorn. Las estimacions desconegudas son pas zèro.",
+  "scrum-partial-report": "Rapòrt parcial : sonque las cartas que vos son assignadas ara son inclusas."
 }

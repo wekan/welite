@@ -5,7 +5,7 @@ interface
 uses Classes, Types, fpjson;
 type
   TAttachmentPreview = function(Attachment: TJSONObject; Output: TStream; out Size: TPoint): Boolean is nested;
-procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil);
+procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray = nil; const ReportSheet: string = 'Time'; ReportHeading: Integer = 0; MassBoards:TJSONArray = nil; ReportNotes:TJSONArray = nil);
 procedure WriteMondayDocument(Output:TStream; Board:TJSONObject);
 procedure WriteBusinessmapDocument(Output:TStream; Board:TJSONObject);
 procedure WriteTeamworkDocument(Output:TStream; Board:TJSONObject);
@@ -530,7 +530,7 @@ begin
   TableRow(nil);
 end;
 
-procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray; const ReportSheet: string; ReportHeading: Integer; MassBoards:TJSONArray);
+procedure WriteBoardDocument(Output: TStream; Board: TJSONObject; const Fields: string; Scoped: Boolean; OtherCards: TJSONArray; const LaneId, ListId: string; Preview: TAttachmentPreview; SingleCard, AsPdf: Boolean; Report: TJSONArray; const ReportSheet: string; ReportHeading: Integer; MassBoards,ReportNotes:TJSONArray);
 var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Part, Section: string;
   I: Integer; Known, CardDetails, ActivitySheet, BoardHeader, WithChecklists, WithComments, WithAttachments, WithSubtasks, WithPoker, WithStickers, WithLocations, WithDependencies, WithBoardInfo: Boolean;
   Users: TJSONArray; User: TJSONObject;
@@ -551,20 +551,20 @@ var Zip: TZipper; Writer: TSheetWriter; Streams: TList; Sheet: TMemoryStream; Pa
     end;
   end;
 
-  procedure WriteReport;
+  procedure WriteReport(Rows:TJSONArray; Heading:Integer);
   var I, J: Integer; Entry: TJSONArray; Cells: TBoardRow;
   begin
     if not AsPdf then Writer.Line('<sheetData>');
-    for I := 0 to Report.Count - 1 do
+    for I := 0 to Rows.Count - 1 do
     begin
-      Entry := Report.Arrays[I];
+      Entry := Rows.Arrays[I];
       SetLength(Cells, Entry.Count);
       for J := 0 to Entry.Count - 1 do
       begin
         Cells[J].Text := Entry.Items[J].AsString;
         Cells[J].LiteralText := Entry.Items[J].JSONType = jtString;
       end;
-      Writer.TableRow(Cells, I = ReportHeading);
+      Writer.TableRow(Cells, I = Heading);
     end;
   end;
 
@@ -885,7 +885,8 @@ begin
     end
     else if Report <> nil then
     begin
-      WriteReport;
+      if AsPdf and (ReportNotes<>nil) then WriteReport(ReportNotes,-1);
+      WriteReport(Report,ReportHeading);
       CardDetails := False;
       BoardHeader := False;
       ActivitySheet := False;
@@ -963,6 +964,13 @@ begin
       Exit;
     end;
     if MassBoards=nil then EndSheet(CardDetails);
+    if ReportNotes<>nil then
+    begin
+      StartSheet('Notes');
+      Writer.Line('<cols><col min="1" max="1" width="100" customWidth="1"/></cols>');
+      WriteReport(ReportNotes,-1);
+      EndSheet;
+    end;
     if not CardDetails and not Scoped and BoardHeader then
     begin
       StartSheet('Board');

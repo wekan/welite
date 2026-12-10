@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Onderbreking toevoegen",
   "pomodoro-start": "Pomodoro starten",
   "pomodoro-work": "Werken",
-  "pomodoro-break": "Pauze"
+  "pomodoro-break": "Pauze",
+  "scrum-daily-observations-help": "Elke balk toont de eerste vastgelegde waarneming van een UTC-dag, op het weergegeven tijdstip. Ontbrekende dagen worden weggelaten. Deze waarnemingen leggen niet elke wijziging vast en tonen geen totalen aan het einde van de dag. Onbekende schattingen zijn niet nul. Gebruik Exporteren in dit onderdeel voor dagelijkse waarnemingen; Exporteren in de werkbalk exporteert sprintresultaten.",
+  "scrum-daily-empty": "Er zijn geen dagelijkse waarnemingen vastgelegd voor deze sprint.",
+  "scrum-daily-truncated": "Alleen de recentste 366 waarnemingen worden getoond.",
+  "scrum-observed-scope": "Waargenomen omvang",
+  "scrum-total": "__count__ kaarten; __estimate__ geschat; __unknown__ onbekend",
+  "scrum-daily-observations-export-help": "Eerste vastgelegde waarneming van elke UTC-dag; ontbrekende dagen worden weggelaten. Waarnemingen leggen niet elke wijziging of totalen aan het einde van de dag vast. Onbekende schattingen zijn niet nul.",
+  "scrum-partial-report": "Gedeeltelijk rapport: alleen kaarten die momenteel aan jou zijn toegewezen, zijn opgenomen."
 }

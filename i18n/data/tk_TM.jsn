@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Bökdençlik goşuň",
   "pomodoro-start": "Pomodory başlat",
   "pomodoro-work": "Iş",
-  "pomodoro-break": "Dynç"
+  "pomodoro-break": "Dynç",
+  "scrum-daily-observations-help": "Her sütün UTC gününiň ilkinji ýazga alnan gözegçiligini görkezilen wagt belliginde görkezýär. Maglumaty ýok günler goýberilýär. Bu gözegçilikler her üýtgeşmäni ýazga almaýar ýa-da günüň ahyryndaky jemi bahalary görkezmeýär. Näbelli çaklamalar nol däldir. Gündelik gözegçilikler üçin şu bölümiň Eksport hereketini ulan; gurallar paneliniň Eksport hereketi sprintiň netijelerini eksport edýär.",
+  "scrum-daily-empty": "Bu sprint üçin gündelik gözegçilikler ýazga alynmandyr.",
+  "scrum-daily-truncated": "Diňe iň soňky 366 gözegçilik görkezilýär.",
+  "scrum-observed-scope": "Gözegçilikde görülen iş çägi",
+  "scrum-total": "__count__ kartoçka; __estimate__ çaklanan; __unknown__ näbelli",
+  "scrum-daily-observations-export-help": "Her UTC gününiň ilkinji ýazga alnan gözegçiligi; maglumaty ýok günler goýberilýär. Gözegçilikler her üýtgeşmäni ýa-da günüň ahyryndaky jemi bahalary ýazga almaýar. Näbelli çaklamalar nol däldir.",
+  "scrum-partial-report": "Bölekleýin hasabat: diňe häzirki wagtda size bellenen kartoçkalar girizilýär."
 }

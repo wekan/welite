@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Kesinti Ekle",
   "pomodoro-start": "Pomodoro Başlat",
   "pomodoro-work": "Çalışma",
-  "pomodoro-break": "Mola"
+  "pomodoro-break": "Mola",
+  "scrum-daily-observations-help": "Her çubuk, gösterilen zaman damgasında bir UTC gününün ilk kaydedilen gözlemini gösterir. Eksik günler atlanır. Bu gözlemler her değişikliği kaydetmez ve gün sonu toplamlarını göstermez. Bilinmeyen tahminler sıfır değildir. Günlük gözlemler için bu bölümün Dışa aktar eylemini kullanın; araç çubuğundaki Dışa aktar eylemi sprint sonuçlarını dışa aktarır.",
+  "scrum-daily-empty": "Bu sprint için günlük gözlem kaydedilmemiş.",
+  "scrum-daily-truncated": "Yalnızca son 366 gözlem gösterilir.",
+  "scrum-observed-scope": "Gözlemlenen kapsam",
+  "scrum-total": "__count__ kart; tahmin __estimate__; bilinmeyen __unknown__",
+  "scrum-daily-observations-export-help": "Her UTC gününün ilk kaydedilen gözlemi; eksik günler atlanır. Gözlemler her değişikliği veya gün sonu toplamlarını kaydetmez. Bilinmeyen tahminler sıfır değildir.",
+  "scrum-partial-report": "Kısmi rapor: yalnızca şu anda size atanmış kartlar dahildir."
 }

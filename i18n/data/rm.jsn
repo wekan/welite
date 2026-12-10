@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Agiuntar Interrupziun",
   "pomodoro-start": "Cumenzar Pomodoro",
   "pomodoro-work": "Lavur",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Mintga trav mussa l’emprima observaziun registrada d’in di UTC, cun il temp inditgà. Dis mancants vegnan omess. Questas observaziuns na registreschan betg mintga midada e na mussan betg ils totals a la fin dal di. Stimaziuns nunenconuschentas n’èn betg zero. Utilisar l’acziun d’export da questa secziun per las observaziuns quotidianas; l’acziun d’export en la trav d’utensils exportescha ils resultats dal cicli da lavur.",
+  "scrum-daily-empty": "Naginas observaziuns quotidianas èn vegnidas registradas per quest cicli da lavur.",
+  "scrum-daily-truncated": "Mo las ultimas 366 observaziuns vegnan mussadas.",
+  "scrum-observed-scope": "Lavurs previsas observadas",
+  "scrum-total": "__count__ cartas; __estimate__ stimà; __unknown__ nunenconuschent",
+  "scrum-daily-observations-export-help": "Emprima observaziun registrada da mintga di UTC; dis mancants vegnan omess. Las observaziuns na registreschan betg mintga midada u ils totals a la fin dal di. Stimaziuns nunenconuschentas n’èn betg zero.",
+  "scrum-partial-report": "Rapport parzial: mo las cartas actualmain attribuidas a tai èn inclusas."
 }

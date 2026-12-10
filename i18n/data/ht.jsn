@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ajoute Entèripsyon",
   "pomodoro-start": "Kòmanse Pomodoro",
   "pomodoro-work": "Travay",
-  "pomodoro-break": "Repo"
+  "pomodoro-break": "Repo",
+  "scrum-daily-observations-help": "Chak ba montre premye obsèvasyon ki anrejistre nan yon jou UTC, nan dat ak lè ki parèt la. Jou ki manke yo pa parèt. Obsèvasyon sa yo pa anrejistre chak chanjman ni montre total nan fen jounen an. Estimasyon enkoni yo pa zewo. Sèvi ak aksyon Ekspòte nan seksyon sa a pou obsèvasyon chak jou yo; aksyon Ekspòte nan ba zouti a ekspòte rezilta sprint yo.",
+  "scrum-daily-empty": "Pa gen obsèvasyon chak jou ki anrejistre pou sprint sa a.",
+  "scrum-daily-truncated": "Se sèlman 366 obsèvasyon ki pi resan yo ki parèt.",
+  "scrum-observed-scope": "Travay prevwa ki obsève",
+  "scrum-total": "__count__ kat; __estimate__ estime; __unknown__ enkoni",
+  "scrum-daily-observations-export-help": "Premye obsèvasyon ki anrejistre nan chak jou UTC; jou ki manke yo pa parèt. Obsèvasyon yo pa anrejistre chak chanjman ni total nan fen jounen an. Estimasyon enkoni yo pa zewo.",
+  "scrum-partial-report": "Rapò pasyèl: se sèlman kat ki asiyen ba ou kounye a ki ladan."
 }

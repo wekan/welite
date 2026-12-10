@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Shto Ndërprerje",
   "pomodoro-start": "Fillo Pomodoro",
   "pomodoro-work": "Punë",
-  "pomodoro-break": "Pushim"
+  "pomodoro-break": "Pushim",
+  "scrum-daily-observations-help": "Çdo shtyllë tregon vëzhgimin e parë të regjistruar të një dite UTC, në kohën e shënuar. Ditët që mungojnë nuk përfshihen. Këto vëzhgime nuk regjistrojnë çdo ndryshim dhe nuk tregojnë totalet në fund të ditës. Vlerësimet e panjohura nuk janë zero. Përdor veprimin Eksporto të këtij seksioni për vëzhgimet ditore; veprimi Eksporto në shiritin e mjeteve eksporton rezultatet e sprintit.",
+  "scrum-daily-empty": "Nuk janë regjistruar vëzhgime ditore për këtë sprint.",
+  "scrum-daily-truncated": "Shfaqen vetëm 366 vëzhgimet më të fundit.",
+  "scrum-observed-scope": "Fushëveprimi i vëzhguar",
+  "scrum-total": "__count__ karta; __estimate__ të vlerësuara; __unknown__ të panjohura",
+  "scrum-daily-observations-export-help": "Vëzhgimi i parë i regjistruar i çdo dite UTC; ditët që mungojnë nuk përfshihen. Vëzhgimet nuk regjistrojnë çdo ndryshim ose totalet në fund të ditës. Vlerësimet e panjohura nuk janë zero.",
+  "scrum-partial-report": "Raport i pjesshëm: përfshihen vetëm kartat që të janë caktuar aktualisht."
 }

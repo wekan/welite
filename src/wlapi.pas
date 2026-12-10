@@ -4250,8 +4250,8 @@ procedure ApiScrumDailyReport(aRequest:TRequest; aResponse:TResponse);
 const Groups:array[0..2] of string=('scope','remaining','completed');
   GroupKeys:array[0..2] of string=('scrum-observed-scope','scrum-incomplete','scrum-completed');
 var T:TWLTenant; Session:TWLSession; Words:TWLTranslator; BoardId,UserId,SprintId,Key,Caption,Filename:string;
-  Reply,Item,Totals:TJSONObject; Report,Header,Row,Rows:TJSONArray; Output:TMemoryStream;
-  AsPdf,Partial:Boolean; Code,I,J:Integer;
+  Reply,Item,Totals:TJSONObject; Report,Notes,Header,Row,Rows,PdfRows:TJSONArray; Output:TMemoryStream;
+  AsPdf,Partial:Boolean; Code,I,J,K:Integer;
 begin
   if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
   SprintId:=aRequest.QueryFields.Values['sprintId'];
@@ -4266,19 +4266,21 @@ begin
   Session:=Default(TWLSession); Session.UserId:=UserId;
   Words:=TWLTranslator.Create(ViewerLanguage(T.Db,Session,aRequest));
   Report:=TJSONArray.Create;
+  Notes:=TJSONArray.Create;
   Output:=TMemoryStream.Create;
   try
     Rows:=Reply.Arrays['rows'];
     Partial:=Reply.Get('partial',False);
-    Report.Add(TJSONArray.Create([Words.Text('scrum-daily-observations-export-help','Daily observations')]));
-    if Partial then Report.Add(TJSONArray.Create([Words.Text('scrum-partial-report','Partial report')]));
+    Notes.Add(TJSONArray.Create([Words.Text('scrum-daily-observations-export-help','Daily observations')]));
+    if Partial then Notes.Add(TJSONArray.Create([Words.Text('scrum-partial-report','Partial report')]));
     for I:=0 to Rows.Count-1 do
       if Rows.Objects[I].Get('partial',False) then
-      begin Report.Add(TJSONArray.Create([Words.Text('scrum-partial-snapshot','Partial snapshot')])); Break; end;
+      begin Notes.Add(TJSONArray.Create([Words.Text('scrum-partial-snapshot','Partial snapshot')])); Break; end;
     if Reply.Get('truncated',False) then
-      Report.Add(TJSONArray.Create([Words.Text('scrum-daily-truncated','Older observations omitted')]));
+      Notes.Add(TJSONArray.Create([Words.Text('scrum-daily-truncated','Older observations omitted')]));
     Header:=TJSONArray.Create([Words.Text('scrum-sprint','Sprint'),Words.Text('date','Date'),
       'UTC',Words.Text('scrum-estimate-unit','Estimate unit')]);
+    Report.Add(TJSONArray.Create([Words.Text('scrum-daily-observations','Daily observations')]));
     Report.Add(Header);
     for J:=0 to High(Groups) do
     begin
@@ -4302,7 +4304,23 @@ begin
       end;
       for Key in ['estimateSource','estimateCustomFieldId','completionPolicy'] do Row.Add(Item.Get(Key,''));
     end;
-    try WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,AsPdf,Report);
+    try
+      if AsPdf then
+      begin
+        PdfRows:=TJSONArray.Create;
+        try
+          PdfRows.Add(Report.Items[0].Clone);
+          for I:=2 to Report.Count-1 do
+          begin
+            Row:=Report.Arrays[I];
+            for K:=0 to Header.Count-1 do
+              PdfRows.Add(TJSONArray.Create([Header.Items[K].AsString,Row.Items[K].AsString]));
+            PdfRows.Add(TJSONArray.Create);
+          end;
+          WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,True,PdfRows,'Daily observations',0,nil,Notes);
+        finally PdfRows.Free; end;
+      end
+      else WriteBoardDocument(Output,nil,'',True,nil,'','',nil,False,False,Report,'Daily observations',1,nil,Notes);
     except SendError(aResponse,409,'Could not export Scrum daily observations'); Exit; end;
     if AsPdf then begin Filename:='scrumDaily.pdf'; aResponse.ContentType:='application/pdf'; end
     else begin Filename:='scrumDaily.xlsx'; aResponse.ContentType:='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; end;
@@ -4312,7 +4330,7 @@ begin
     aResponse.SetCustomHeader('Referrer-Policy','no-referrer');
     Output.Position:=0; aResponse.ContentLength:=Output.Size; aResponse.ContentStream:=Output;
     try aResponse.SendContent; finally aResponse.ContentStream:=nil; end;
-  finally Output.Free; Report.Free; Words.Free; Reply.Free; end;
+  finally Output.Free; Notes.Free; Report.Free; Words.Free; Reply.Free; end;
 end;
 
 function ScrumWorkingDayCount(Sprint,CloseSnap:TJSONObject):TJSONData;

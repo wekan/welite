@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Oketsa Kgoreletso",
   "pomodoro-start": "Simolola Pomodoro",
   "pomodoro-work": "Tiro",
-  "pomodoro-break": "Boikhutso"
+  "pomodoro-break": "Boikhutso",
+  "scrum-daily-observations-help": "Bara nngwe le nngwe e bontsha tebo ya ntlha e e kwadilweng ya letsatsi la UTC, ka nako e e bontshitsweng. Malatsi a a seyong a tlogelwa. Ditebo tse ga di kwale phetogo nngwe le nngwe kgotsa ga di bontshe dipalo tsa bofelo jwa letsatsi. Dikakanyetso tse di sa itsiweng ga se lefela. Dirisa tiro ya Ntsha ya karolo e mo ditebong tsa letsatsi le letsatsi; tiro ya Ntsha ya bara ya didirisiwa e ntsha dipoelo tsa sprint.",
+  "scrum-daily-empty": "Ga go na ditebo tsa letsatsi le letsatsi tse di kwadilweng mo sprint e.",
+  "scrum-daily-truncated": "Ke ditebo di le 366 tsa bosheng fela tse di bontshiwang.",
+  "scrum-observed-scope": "Bophaphathi jo bo lebeletsweng",
+  "scrum-total": "dikarata di le __count__; __estimate__ e akanyeditswe; __unknown__ ga e itsiwe",
+  "scrum-daily-observations-export-help": "Tebo ya ntlha e e kwadilweng ya letsatsi lengwe le lengwe la UTC; malatsi a a seyong a tlogelwa. Ditebo ga di kwale phetogo nngwe le nngwe kgotsa dipalo tsa bofelo jwa letsatsi. Dikakanyetso tse di sa itsiweng ga se lefela.",
+  "scrum-partial-report": "Pego e e sa feleletsang: ke dikarata tse di abetsweng wena jaanong fela tse di akareditsweng."
 }

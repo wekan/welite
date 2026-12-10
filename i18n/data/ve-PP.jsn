@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ližada katkeduz",
   "pomodoro-start": "Augota Pomodoro",
   "pomodoro-work": "Rad",
-  "pomodoro-break": "Awela"
+  "pomodoro-break": "Awela",
+  "scrum-daily-observations-help": "Jogahine pacaz ozutab UTC-päivän ezmäišt kirjutadud homaičendad, ozutadud aigan mödhe. Puttujad päiväd ei ozutagoi. Nened homaičendad ei kirjutagoi jogahišt vajehtust i ei ozutagoi päivän lopun summid. Tundmatomad arvostused ei olgoi nollad. Kävutagat necen palan Export-tegendad päiviženke homaičendoiden täht; azegištpanelin Export-tegend eksportiruib sprintan satused.",
+  "scrum-daily-empty": "Necen sprintan täht ei ole kirjutadud päivižid homaičendoid.",
+  "scrum-daily-truncated": "Ozutadas vaiše 366 jäl'gmäšt homaičendad.",
+  "scrum-observed-scope": "Homaitud tegendoiden pird",
+  "scrum-total": "__count__ kartad; __estimate__ arvostadud; __unknown__ tundmatoi",
+  "scrum-daily-observations-export-help": "Jogahižen UTC-päivän ezmäine kirjutadud homaičend; puttujad päiväd ei ozutagoi. Homaičendad ei kirjutagoi jogahišt vajehtust i päivän lopun summid. Tundmatomad arvostused ei olgoi nollad.",
+  "scrum-partial-report": "Palaine raport: vaiše kartad, kudambad nügüd' om annetud teile, oma mülütadud."
 }

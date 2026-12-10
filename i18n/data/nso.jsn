@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Oketsa Kgakgabjo",
   "pomodoro-start": "Thoma Pomodoro",
   "pomodoro-work": "Mošomo",
-  "pomodoro-break": "Khutšo"
+  "pomodoro-break": "Khutšo",
+  "scrum-daily-observations-help": "Kholomo ye nngwe le ye nngwe e bontšha temogo ya mathomo ye e rekotilwego ya letšatši la UTC, ka nako ye e bontšhitšwego. Matšatši ao a sego gona a a tlogelwa. Ditemogo tše ga di rekote phetogo ye nngwe le ye nngwe goba go bontšha palomoka ya mafelelong a letšatši. Ditekanyetšo tše di sa tsebjego ga se lefela. Šomiša tiro ya Romela ya karolo ye bakeng sa ditemogo tša letšatši le letšatši; tiro ya Romela ya bara ya didirišwa e romela dipoelo tša potologo ya mošomo.",
+  "scrum-daily-empty": "Ga go na ditemogo tša letšatši le letšatši tše di rekotilwego bakeng sa potologo ye ya mošomo.",
+  "scrum-daily-truncated": "Go bontšhwa fela ditemogo tša moragonyana tše 366.",
+  "scrum-observed-scope": "Bogolo bja mošomo bjo bo lemogilwego",
+  "scrum-total": "Dikarata tše __count__; tekanyetšo __estimate__; tše di sa tsebjego __unknown__",
+  "scrum-daily-observations-export-help": "Temogo ya mathomo ye e rekotilwego ya letšatši le lengwe le le lengwe la UTC; matšatši ao a sego gona a a tlogelwa. Ditemogo ga di rekote phetogo ye nngwe le ye nngwe goba palomoka ya mafelelong a letšatši. Ditekanyetšo tše di sa tsebjego ga se lefela.",
+  "scrum-partial-report": "Pego ya karolo: go akaretšwa fela dikarata tše o di abetšwego gona bjale."
 }

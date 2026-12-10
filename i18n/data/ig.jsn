@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Tinye Nkwụsịtụ",
   "pomodoro-start": "Malite Pomodoro",
   "pomodoro-work": "Ọrụ",
-  "pomodoro-break": "Ezumike"
+  "pomodoro-break": "Ezumike",
+  "scrum-daily-observations-help": "Ogwe ọ bụla na-egosi ihe mbụ edekọtara nʼụbọchị UTC, nʼoge egosiri. A na-ahapụ ụbọchị ndị na-adịghị. Ihe ndị a hụrụ anaghị edekọ mgbanwe niile ma ọ bụ gosi ngụkọta na njedebe ụbọchị. Atụmatụ a na-amaghị abụghị efu. Jiri omume mbupụ nke ngalaba a maka ihe a hụrụ kwa ụbọchị; omume mbupụ nke ogwe ngwaọrụ na-ebupụ nsonaazụ oge ọrụ dị mkpirikpi.",
+  "scrum-daily-empty": "Enwebeghị ihe a hụrụ kwa ụbọchị edekọtara maka oge ọrụ dị mkpirikpi a.",
+  "scrum-daily-truncated": "A na-egosi naanị ihe 366 a hụrụ na nso nso a.",
+  "scrum-observed-scope": "Ọrụ e zubere dịka ihe a hụrụ si dị",
+  "scrum-total": "Kaadị __count__; atụmatụ __estimate__; a na-amaghị __unknown__",
+  "scrum-daily-observations-export-help": "Ihe mbụ edekọtara nʼụbọchị UTC ọ bụla; a na-ahapụ ụbọchị ndị na-adịghị. Ihe ndị a hụrụ anaghị edekọ mgbanwe niile ma ọ bụ ngụkọta na njedebe ụbọchị. Atụmatụ a na-amaghị abụghị efu.",
+  "scrum-partial-report": "Akụkọ akụkụ ụfọdụ: ọ gụnyere naanị kaadị e kenyere gị ugbu a."
 }

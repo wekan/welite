@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Unterbrechung hinzufügen",
   "pomodoro-start": "Pomodoro starten",
   "pomodoro-work": "Arbeit",
-  "pomodoro-break": "Pause"
+  "pomodoro-break": "Pause",
+  "scrum-daily-observations-help": "Jeder Balken zeigt die erste aufgezeichnete Beobachtung eines UTC-Tages zum angegebenen Zeitpunkt. Fehlende Tage werden ausgelassen. Diese Beobachtungen erfassen nicht jede Änderung und zeigen keine Tagesendwerte. Unbekannte Schätzungen sind nicht null. Für tägliche Beobachtungen die Exportaktion dieses Abschnitts verwenden; die Exportaktion der Werkzeugleiste exportiert Sprint-Ergebnisse.",
+  "scrum-daily-empty": "Für diesen Sprint wurden keine täglichen Beobachtungen aufgezeichnet.",
+  "scrum-daily-truncated": "Es werden nur die letzten 366 Beobachtungen angezeigt.",
+  "scrum-observed-scope": "Beobachteter Umfang",
+  "scrum-total": "__count__ Karten; Schätzung __estimate__; unbekannt __unknown__",
+  "scrum-daily-observations-export-help": "Erste aufgezeichnete Beobachtung jedes UTC-Tages; fehlende Tage werden ausgelassen. Beobachtungen erfassen nicht jede Änderung oder Tagesendwerte. Unbekannte Schätzungen sind nicht null.",
+  "scrum-partial-report": "Teilbericht: Enthält nur die dir derzeit zugewiesenen Karten."
 }

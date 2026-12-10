@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ku Dar Carqalad",
   "pomodoro-start": "Bilow Pomodoro",
   "pomodoro-work": "Shaqo",
-  "pomodoro-break": "Nasasho"
+  "pomodoro-break": "Nasasho",
+  "scrum-daily-observations-help": "Tiir kastaa wuxuu muujinayaa indha-indhayntii ugu horraysay ee la diiwaangeliyey maalinta UTC, waqtiga lagu muujiyey. Maalmaha maqan waa laga tagaa. Indha-indhayntani ma diiwaangeliso isbeddel kasta mana muujiso wadarta dhammaadka maalinta. Qiyaasaha aan la garanayn ma aha eber. Adeegso amarka Soo saar ee qaybtan si aad u dhoofiso indha-indhaynta maalinlaha ah; amarka Soo saar ee qaybta qalabku wuxuu dhoofiyaa natiijooyinka wareegga shaqada.",
+  "scrum-daily-empty": "Wax indha-indhayn maalinle ah looma diiwaangelin wareeggan shaqada.",
+  "scrum-daily-truncated": "Waxaa la muujinayaa keliya 366-ka indha-indhayn ee ugu dambeeyey.",
+  "scrum-observed-scope": "Baaxadda shaqada ee la arkay",
+  "scrum-total": "__count__ kaar; __estimate__ la qiyaasay; __unknown__ aan la garanayn",
+  "scrum-daily-observations-export-help": "Indha-indhayntii ugu horraysay ee la diiwaangeliyey maalin kasta oo UTC ah; maalmaha maqan waa laga tagaa. Indha-indhayntu ma diiwaangeliso isbeddel kasta ama wadarta dhammaadka maalinta. Qiyaasaha aan la garanayn ma aha eber.",
+  "scrum-partial-report": "Warbixin qayb ah: waxaa ku jira keliya kaararka hadda laguu qoondeeyey."
 }

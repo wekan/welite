@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Bæta við truflun",
   "pomodoro-start": "Byrja Pomodoro",
   "pomodoro-work": "Vinna",
-  "pomodoro-break": "Hlé"
+  "pomodoro-break": "Hlé",
+  "scrum-daily-observations-help": "Hver súla sýnir fyrstu skráðu athugun hvers UTC-dags á tilgreindum tíma. Dögum án athugana er sleppt. Þessar athuganir skrá ekki hverja breytingu eða sýna heildartölur í lok dags. Óþekkt mat er ekki núll. Notaðu útflutningsaðgerð þessa hluta fyrir daglegar athuganir; útflutningsaðgerðin á tækjastikunni flytur út niðurstöður sprettsins.",
+  "scrum-daily-empty": "Engar daglegar athuganir hafa verið skráðar fyrir þennan sprett.",
+  "scrum-daily-truncated": "Aðeins nýjustu 366 athuganirnar eru sýndar.",
+  "scrum-observed-scope": "Skráð umfang",
+  "scrum-total": "Spjöld: __count__; metið: __estimate__; óþekkt: __unknown__",
+  "scrum-daily-observations-export-help": "Fyrsta skráða athugun hvers UTC-dags; dögum án athugana er sleppt. Athuganir skrá ekki hverja breytingu eða heildartölur í lok dags. Óþekkt mat er ekki núll.",
+  "scrum-partial-report": "Hlutaskýrsla: aðeins spjöld sem þér eru nú úthlutuð eru tekin með."
 }

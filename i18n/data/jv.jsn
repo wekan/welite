@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Tambahake Gangguan",
   "pomodoro-start": "Wiwiti Pomodoro",
   "pomodoro-work": "Kerja",
-  "pomodoro-break": "Ngaso"
+  "pomodoro-break": "Ngaso",
+  "scrum-daily-observations-help": "Saben batang nuduhake pengamatan kapisan sing direkam ing sawijining dina UTC, ing wektu sing ditampilake. Dina tanpa rekaman ora ditampilake. Pengamatan iki ora ngrekam saben owah-owahan utawa nuduhake gunggung ing pungkasan dina. Prakiraan sing ora dingerteni dudu nol. Gunakake tumindak Ekspor ing bagean iki kanggo pengamatan saben dina; tumindak Ekspor ing bilah piranti ngekspor asil sprint.",
+  "scrum-daily-empty": "Durung ana pengamatan saben dina sing direkam kanggo sprint iki.",
+  "scrum-daily-truncated": "Mung 366 pengamatan paling anyar sing ditampilake.",
+  "scrum-observed-scope": "Cakupan sing diamati",
+  "scrum-total": "__count__ kertu; __estimate__ diprakirakake; __unknown__ ora dingerteni",
+  "scrum-daily-observations-export-help": "Pengamatan kapisan sing direkam saben dina UTC; dina tanpa rekaman ora ditampilake. Pengamatan ora ngrekam saben owah-owahan utawa gunggung ing pungkasan dina. Prakiraan sing ora dingerteni dudu nol.",
+  "scrum-partial-report": "Laporan sebagean: mung ngemot kertu sing saiki ditugasake marang sampeyan."
 }

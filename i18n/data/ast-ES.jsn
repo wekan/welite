@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Amestar Interrupción",
   "pomodoro-start": "Aniciar Pomodoro",
   "pomodoro-work": "Trabayu",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Cada barra amuesa la primer observación rexistrada d'un día UTC, cola marca de tiempu amosada. Los díes ausentes omítense. Estes observaciones nun rexistren cada cambéu nin amuesen totales de fin de día. Les estimaciones desconocíes nun son cero. Usa l'aición Esportar d'esta seición pa les observaciones diaries; l'aición Esportar de la barra de ferramientes esporta los resultaos de la iteración.",
+  "scrum-daily-empty": "Nun se rexistraron observaciones diaries pa esta iteración.",
+  "scrum-daily-truncated": "Namás s'amuesen les 366 observaciones más recientes.",
+  "scrum-observed-scope": "Algame observáu",
+  "scrum-total": "__count__ tarxetes; __estimate__ estimao; __unknown__ desconocíes",
+  "scrum-daily-observations-export-help": "Primer observación rexistrada de cada día UTC; los díes ausentes omítense. Les observaciones nun rexistren cada cambéu nin los totales de fin de día. Les estimaciones desconocíes nun son cero.",
+  "scrum-partial-report": "Informe parcial: namás s'incluyen les tarxetes que tienes asignaes agora."
 }

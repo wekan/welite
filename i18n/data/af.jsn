@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Voeg Onderbreking By",
   "pomodoro-start": "Begin Pomodoro",
   "pomodoro-work": "Werk",
-  "pomodoro-break": "Pouse"
+  "pomodoro-break": "Pouse",
+  "scrum-daily-observations-help": "Elke staaf toon die eerste aangetekende waarneming van 'n UTC-dag op die aangeduide tydstip. Dae sonder waarnemings word weggelaat. Hierdie waarnemings teken nie elke verandering aan of toon totale aan die einde van die dag nie. Onbekende ramings is nie nul nie. Gebruik hierdie afdeling se uitvoerhandeling vir daaglikse waarnemings; die nutsbalk se uitvoerhandeling voer naelloopresultate uit.",
+  "scrum-daily-empty": "Geen daaglikse waarnemings is vir hierdie naelloop aangeteken nie.",
+  "scrum-daily-truncated": "Slegs die jongste 366 waarnemings word gewys.",
+  "scrum-observed-scope": "Waargenome omvang",
+  "scrum-total": "__count__ kaarte; __estimate__ geraam; __unknown__ onbekend",
+  "scrum-daily-observations-export-help": "Eerste aangetekende waarneming van elke UTC-dag; dae sonder waarnemings word weggelaat. Waarnemings teken nie elke verandering of totale aan die einde van die dag aan nie. Onbekende ramings is nie nul nie.",
+  "scrum-partial-report": "Gedeeltelike verslag: slegs kaarte wat tans aan jou toegewys is, word ingesluit."
 }

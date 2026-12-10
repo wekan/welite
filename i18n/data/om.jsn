@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Rakkoo Dabali",
   "pomodoro-start": "Pomodoro jalqabi",
   "pomodoro-work": "Hojii",
-  "pomodoro-break": "Boqonnaa"
+  "pomodoro-break": "Boqonnaa",
+  "scrum-daily-observations-help": "Tuubni tokkoon tokkoon isaa hubannoo jalqabaa guyyaa UTC tokkoo galmaa'e, yeroo agarsiifame irratti agarsiisa. Guyyoonni hin jirre hin agarsiifaman. Hubannoowwan kunneen jijjiirama hunda hin galmeessan ykn ida'ama dhuma guyyaa hin agarsiisan. Tilmaamni hin beekamne zeeroo miti. Hubannoowwan guyyaa guyyaatiif tarkaanfii Baasi kutaa kanaa fayyadami; tarkaanfiin Baasi sarara meeshaa bu'aa sprint baasa.",
+  "scrum-daily-empty": "Sprint kanaaf hubannoon guyyaa guyyaa tokkollee hin galmoofne.",
+  "scrum-daily-truncated": "Hubannoowwan dhiyoo 366 qofatu agarsiifama.",
+  "scrum-observed-scope": "Daangaa hubatame",
+  "scrum-total": "kaardii __count__; __estimate__ tilmaamame; __unknown__ hin beekamne",
+  "scrum-daily-observations-export-help": "Hubannoo jalqabaa guyyaa UTC tokkoon tokkoon isaa galmaa'e; guyyoonni hin jirre hin agarsiifaman. Hubannoowwan jijjiirama hunda ykn ida'ama dhuma guyyaa hin galmeessan. Tilmaamni hin beekamne zeeroo miti.",
+  "scrum-partial-report": "Gabaasa walakkaa: kaardiiwwan amma siif ramadaman qofatu dabalame."
 }

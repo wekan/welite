@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Adicionar Interrupção",
   "pomodoro-start": "Iniciar Pomodoro",
   "pomodoro-work": "Trabalho",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Cada barra mostra a primeira observação registrada de um dia UTC, com a hora indicada. Os dias em falta são omitidos. Estas observações não registram todas as alterações nem mostram totais de fim do dia. As estimativas desconhecidas não são zero. Use a ação Exportar desta seção para as observações diárias; a ação Exportar da barra de ferramentas exporta os resultados do sprint.",
+  "scrum-daily-empty": "Não foram registradas observações diárias para este sprint.",
+  "scrum-daily-truncated": "São mostradas apenas as 366 observações mais recentes.",
+  "scrum-observed-scope": "Escopo observado",
+  "scrum-total": "__count__ cartões; estimativa: __estimate__; desconhecidas: __unknown__",
+  "scrum-daily-observations-export-help": "Primeira observação registrada de cada dia UTC; os dias em falta são omitidos. As observações não registram todas as alterações nem totais de fim do dia. As estimativas desconhecidas não são zero.",
+  "scrum-partial-report": "Relatório parcial: inclui apenas os cartões atualmente atribuídos a você."
 }

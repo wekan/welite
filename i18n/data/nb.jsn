@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Legg til avbrudd",
   "pomodoro-start": "Begynn Pomodoro",
   "pomodoro-work": "Arbeid",
-  "pomodoro-break": "Pause"
+  "pomodoro-break": "Pause",
+  "scrum-daily-observations-help": "Hver søyle viser den første registrerte observasjonen i et UTC-døgn, på det viste tidspunktet. Manglende dager utelates. Disse observasjonene registrerer ikke hver endring eller viser totaler ved dagens slutt. Ukjente estimater er ikke null. Bruk Eksporter i denne delen for daglige observasjoner; Eksporter på verktøylinjen eksporterer sprintresultater.",
+  "scrum-daily-empty": "Ingen daglige observasjoner er registrert for denne sprinten.",
+  "scrum-daily-truncated": "Bare de siste 366 observasjonene vises.",
+  "scrum-observed-scope": "Observert omfang",
+  "scrum-total": "__count__ kort; __estimate__ estimert; __unknown__ ukjente",
+  "scrum-daily-observations-export-help": "Første registrerte observasjon i hvert UTC-døgn; manglende dager utelates. Observasjonene registrerer ikke hver endring eller totaler ved dagens slutt. Ukjente estimater er ikke null.",
+  "scrum-partial-report": "Delvis rapport: Bare kort som for øyeblikket er tildelt deg, er tatt med."
 }

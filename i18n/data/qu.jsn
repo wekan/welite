@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Hark’ayta Yapay",
   "pomodoro-start": "Pomodoro qallariy",
   "pomodoro-work": "Llamkay",
-  "pomodoro-break": "Samay"
+  "pomodoro-break": "Samay",
+  "scrum-daily-observations-help": "Sapa siqiqa UTC p'unchawpa ñawpaq qillqasqa qhawayninta rikuchin, rikuchisqa pachapi. Mana kaq p'unchawkunaqa saqisqam. Kay qhawaykunaqa manam sapa tikrayta qillqankuchu nitaq p'unchaw tukukuypi yapasqakunata rikuchinkuchu. Mana riqsisqa chaninchaykunaqa manam ch'usaqchu. Sapa p'unchaw qhawaykunapaqqa kay rak'ip Hurquy rurayninta llamk'achiy; llamk'ana siqip Hurquy rurayninqa sprint lluqsiykunatam hurqun.",
+  "scrum-daily-empty": "Kay sprintpaqqa manam sapa p'unchaw qhawaykuna qillqasqachu.",
+  "scrum-daily-truncated": "Qhipa 366 qhawaykunallam rikuchikun.",
+  "scrum-observed-scope": "Qhawasqa aypay",
+  "scrum-total": "__count__ kartakuna; __estimate__ chaninchasqa; __unknown__ mana riqsisqa",
+  "scrum-daily-observations-export-help": "Sapa UTC p'unchawpa ñawpaq qillqasqa qhawaynin; mana kaq p'unchawkunaqa saqisqam. Qhawaykunaqa manam sapa tikrayta nitaq p'unchaw tukukuypi yapasqakunata qillqankuchu. Mana riqsisqa chaninchaykunaqa manam ch'usaqchu.",
+  "scrum-partial-report": "Rak'i willakuy: kunan qampaq churasqa kartakunallam kaypi kan."
 }

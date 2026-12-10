@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ajonté n’interuzion",
   "pomodoro-start": "Scumencé l Pomodoro",
   "pomodoro-work": "Lëur",
-  "pomodoro-break": "Pausa"
+  "pomodoro-break": "Pausa",
+  "scrum-daily-observations-help": "Uni bara mostra la prima osservazion registreda de n di UTC, al mumënt indiqué. I dis che manca vën lascés ora. Chëstes osservazions ne registrea nia uni mudaziun y ne mostra nia i totai ala fin dl di. Les stimes nia cunescides ne é nia zero. Dauré l azion Esporté de chësta sezion per les osservazions de uni di; l azion Esporté tla bara di strumënc esportëia i resultac dl sprint.",
+  "scrum-daily-empty": "Deguna osservazion de uni di é unida registreda per chësc sprint.",
+  "scrum-daily-truncated": "Al vën mostré demé les ultimes 366 osservazions.",
+  "scrum-observed-scope": "Laour preudù osservé",
+  "scrum-total": "__count__ ciartes; __estimate__ stimé; __unknown__ nia cunescù",
+  "scrum-daily-observations-export-help": "Prima osservazion registreda de uni di UTC; i dis che manca vën lascés ora. Les osservazions ne registrea nia uni mudaziun o i totai ala fin dl di. Les stimes nia cunescides ne é nia zero.",
+  "scrum-partial-report": "Relazion parziala: la conten demé les ciartes al mumënt assegnedes a vos."
 }

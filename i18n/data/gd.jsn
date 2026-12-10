@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Cuir Briseadh Ris",
   "pomodoro-start": "Tòisich Pomodoro",
   "pomodoro-work": "Obair",
-  "pomodoro-break": "Fois"
+  "pomodoro-break": "Fois",
+  "scrum-daily-observations-help": "Seallaidh gach bàr a' chiad bheachd clàraichte de latha UTC, aig an stampa-ama a chithear. Thèid làithean a tha a dhìth fhàgail às. Cha chlàraich na beachdan seo gach atharrachadh agus cha seall iad suimean iomlan deireadh an latha. Chan eil tuairmsean neo-aithnichte co-ionann ri neoni. Cleachd gnìomh Às-phortaich na h-earrainn seo airson nam beachdan làitheil; às-phortaichidh gnìomh Às-phortaich a' bhàr-inneal toraidhean an sprint.",
+  "scrum-daily-empty": "Cha deach beachdan làitheil a chlàradh airson an sprint seo.",
+  "scrum-daily-truncated": "Chan fhaic thu ach na 366 beachdan clàraichte as ùire.",
+  "scrum-observed-scope": "Raon obrach a chaidh fhaicinn",
+  "scrum-total": "__count__ cairt; __estimate__ air a thuairmse; __unknown__ neo-aithnichte",
+  "scrum-daily-observations-export-help": "A' chiad bheachd clàraichte de gach latha UTC; thèid làithean a tha a dhìth fhàgail às. Cha chlàraich na beachdan gach atharrachadh no suimean iomlan deireadh an latha. Chan eil tuairmsean neo-aithnichte co-ionann ri neoni.",
+  "scrum-partial-report": "Aithisg phàirteach: chan eil innte ach na cairtean a tha air an sònrachadh dhut an-dràsta."
 }

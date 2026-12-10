@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Underbrekking tafoegje",
   "pomodoro-start": "Begjin Pomodoro",
   "pomodoro-work": "Wurk",
-  "pomodoro-break": "Skoft"
+  "pomodoro-break": "Skoft",
+  "scrum-daily-observations-help": "Elke balke toant de earste fêstleine waarnimming fan in UTC-dei, op it toande tiidstip. Untbrekkende dagen wurde oerslein. Dizze waarnimmingen lizze net elke feroaring fêst en toane gjin totalen oan de ein fan de dei. Ûnbekende skattings binne net nul. Brûk de eksportaksje yn dizze seksje foar deistige waarnimmingen; de eksportaksje yn de arkbalke eksportearret de resultaten fan de wurkperioade.",
+  "scrum-daily-empty": "Der binne gjin deistige waarnimmingen fêstlein foar dizze wurkperioade.",
+  "scrum-daily-truncated": "Allinnich de lêste 366 waarnimmingen wurde toand.",
+  "scrum-observed-scope": "Waarnommen wurkomfang",
+  "scrum-total": "__count__ kaarten; __estimate__ rûsd; __unknown__ ûnbekend",
+  "scrum-daily-observations-export-help": "Earste fêstleine waarnimming fan elke UTC-dei; ûntbrekkende dagen wurde oerslein. Waarnimmingen lizze net elke feroaring of de totalen oan de ein fan de dei fêst. Ûnbekende skattings binne net nul.",
+  "scrum-partial-report": "Dielrapport: allinnich kaarten dy’t no oan dy tawiisd binne, binne opnommen."
 }

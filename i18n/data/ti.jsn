@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "መቐይሮ ወስኽ",
   "pomodoro-start": "ፖሞዶሮ ጀምር",
   "pomodoro-work": "ስራ",
-  "pomodoro-break": "ዕረፍቲ"
+  "pomodoro-break": "ዕረፍቲ",
+  "scrum-daily-observations-help": "ነፍሲ ወከፍ ዓንዲ ናይ መዓልቲ UTC ቀዳማይ ዝተመዝገበ ዕዝብቲ፡ ኣብቲ ዝተራእየ ግዜ የርኢ። ዝጎደሉ መዓልትታት ይግደፉ። እዞም ዕዝብታት ኩሉ ለውጢ ኣይምዝግቡን ወይ ድምር መወዳእታ መዓልቲ ኣየርእዩን። ዘይፍለጡ ግምታት ዜሮ ኣይኮኑን። ንመዓልታዊ ዕዝብታት ተግባር ምውጻእ ናይዚ ክፍሊ ተጠቐም፤ ተግባር ምውጻእ ናይ መሳርሒ መስመር ውጽኢታት ስፕሪንት የውጽእ።",
+  "scrum-daily-empty": "ነዚ ስፕሪንት ዝተመዝገበ መዓልታዊ ዕዝብቲ የለን።",
+  "scrum-daily-truncated": "ናይ ቀረባ 366 ዕዝብታት ጥራይ ይርኣዩ።",
+  "scrum-observed-scope": "ዝተዓዘበ ወሰን",
+  "scrum-total": "__count__ ካርድታት፤ __estimate__ ተገሚቱ፤ __unknown__ ዘይፍለጥ",
+  "scrum-daily-observations-export-help": "ቀዳማይ ዝተመዝገበ ዕዝብቲ ናይ ነፍሲ ወከፍ መዓልቲ UTC፤ ዝጎደሉ መዓልትታት ይግደፉ። ዕዝብታት ኩሉ ለውጢ ወይ ድምር መወዳእታ መዓልቲ ኣይምዝግቡን። ዘይፍለጡ ግምታት ዜሮ ኣይኮኑን።",
+  "scrum-partial-report": "ከፊላዊ ጸብጻብ፦ ሕጂ ናባኻ ዝተመደቡ ካርድታት ጥራይ ተኻቲቶም ኣለዉ።"
 }

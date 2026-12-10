@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Cuir Cur Isteach Leis",
   "pomodoro-start": "Tosaigh Pomodóró",
   "pomodoro-work": "Obair",
-  "pomodoro-break": "Sos"
+  "pomodoro-break": "Sos",
+  "scrum-daily-observations-help": "Taispeánann gach barra an chéad bhreathnú taifeadta de lá UTC, ag an stampa ama a thaispeántar. Fágtar laethanta atá ar iarraidh ar lár. Ní thaifeadann na breathnuithe seo gach athrú ná ní thaispeánann siad iomláin dheireadh an lae. Ní hionann meastacháin anaithnide agus nialas. Úsáid gníomh Easpórtáil na rannóige seo le haghaidh breathnuithe laethúla; easpórtálann gníomh Easpórtáil an bharra uirlisí torthaí ráibe.",
+  "scrum-daily-empty": "Níor taifeadadh aon bhreathnuithe laethúla don ráib seo.",
+  "scrum-daily-truncated": "Ní thaispeántar ach na 366 breathnú is déanaí.",
+  "scrum-observed-scope": "Scóip bhreathnaithe",
+  "scrum-total": "__count__ cárta; __estimate__ measta; __unknown__ anaithnid",
+  "scrum-daily-observations-export-help": "An chéad bhreathnú taifeadta de gach lá UTC; fágtar laethanta atá ar iarraidh ar lár. Ní thaifeadann breathnuithe gach athrú ná iomláin dheireadh an lae. Ní hionann meastacháin anaithnide agus nialas.",
+  "scrum-partial-report": "Tuairisc pháirteach: ní chuirtear san áireamh ach cártaí atá sannta duit faoi láthair."
 }

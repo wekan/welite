@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Dodaj prekinitev",
   "pomodoro-start": "Zaženi Pomodoro",
   "pomodoro-work": "Delo",
-  "pomodoro-break": "Odmor"
+  "pomodoro-break": "Odmor",
+  "scrum-daily-observations-help": "Vsak stolpec prikazuje prvo zabeleženo opažanje dneva po UTC ob prikazanem časovnem žigu. Manjkajoči dnevi so izpuščeni. Ta opažanja ne beležijo vsake spremembe in ne prikazujejo skupnih vrednosti ob koncu dneva. Neznane ocene niso ničelne. Za dnevna opažanja uporabite dejanje Izvozi v tem razdelku; dejanje Izvozi v orodni vrstici izvozi rezultate sprinta.",
+  "scrum-daily-empty": "Za ta sprint še ni zabeleženih dnevnih opažanj.",
+  "scrum-daily-truncated": "Prikazanih je le zadnjih 366 opažanj.",
+  "scrum-observed-scope": "Opaženi obseg",
+  "scrum-total": "__count__ kartic; ocenjeno: __estimate__; neznano: __unknown__",
+  "scrum-daily-observations-export-help": "Prvo zabeleženo opažanje vsakega dne po UTC; manjkajoči dnevi so izpuščeni. Opažanja ne beležijo vsake spremembe ali skupnih vrednosti ob koncu dneva. Neznane ocene niso ničelne.",
+  "scrum-partial-report": "Delno poročilo: vključene so le kartice, ki so vam trenutno dodeljene."
 }

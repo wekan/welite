@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Tambah Gangguan",
   "pomodoro-start": "Mulakan Pomodoro",
   "pomodoro-work": "Kerja",
-  "pomodoro-break": "Rehat"
+  "pomodoro-break": "Rehat",
+  "scrum-daily-observations-help": "Setiap bar menunjukkan pemerhatian pertama yang direkodkan pada hari UTC, pada cap masa yang dipaparkan. Hari tanpa data tidak disertakan. Pemerhatian ini tidak merekodkan setiap perubahan atau menunjukkan jumlah akhir hari. Anggaran yang tidak diketahui bukan sifar. Gunakan tindakan Eksport bahagian ini untuk pemerhatian harian; tindakan Eksport pada bar alat mengeksport hasil pecutan.",
+  "scrum-daily-empty": "Tiada pemerhatian harian direkodkan untuk pecutan ini.",
+  "scrum-daily-truncated": "Hanya 366 pemerhatian terkini ditunjukkan.",
+  "scrum-observed-scope": "Skop yang diperhatikan",
+  "scrum-total": "__count__ kad; anggaran __estimate__; tidak diketahui __unknown__",
+  "scrum-daily-observations-export-help": "Pemerhatian pertama yang direkodkan bagi setiap hari UTC; hari tanpa data tidak disertakan. Pemerhatian tidak merekodkan setiap perubahan atau jumlah akhir hari. Anggaran yang tidak diketahui bukan sifar.",
+  "scrum-partial-report": "Laporan separa: hanya kad yang kini ditugaskan kepada anda disertakan."
 }

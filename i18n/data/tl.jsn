@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Magdagdag ng Abala",
   "pomodoro-start": "Simulan ang Pomodoro",
   "pomodoro-work": "Trabaho",
-  "pomodoro-break": "Pahinga"
+  "pomodoro-break": "Pahinga",
+  "scrum-daily-observations-help": "Ipinapakita ng bawat bar ang unang naitalang obserbasyon sa isang araw ayon sa UTC, sa ipinapakitang oras. Nilalaktawan ang mga araw na walang tala. Hindi itinatala ng mga obserbasyong ito ang bawat pagbabago o ipinapakita ang mga kabuuan sa pagtatapos ng araw. Hindi sero ang mga hindi alam na pagtataya. Gamitin ang aksyong I-export sa seksyong ito para sa araw-araw na mga obserbasyon; ang aksyong I-export sa toolbar ay nag-e-export ng mga resulta ng sprint.",
+  "scrum-daily-empty": "Wala pang naitalang araw-araw na mga obserbasyon para sa sprint na ito.",
+  "scrum-daily-truncated": "Ang pinakabagong 366 na obserbasyon lamang ang ipinapakita.",
+  "scrum-observed-scope": "Naobserbahang saklaw",
+  "scrum-total": "__count__ kard; __estimate__ ang tinatayang halaga; __unknown__ ang hindi alam",
+  "scrum-daily-observations-export-help": "Unang naitalang obserbasyon ng bawat araw ayon sa UTC; nilalaktawan ang mga araw na walang tala. Hindi itinatala ng mga obserbasyon ang bawat pagbabago o ang mga kabuuan sa pagtatapos ng araw. Hindi sero ang mga hindi alam na pagtataya.",
+  "scrum-partial-report": "Bahagyang ulat: mga kard lamang na kasalukuyang nakatalaga sa iyo ang kasama."
 }

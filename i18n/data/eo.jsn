@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Aldoni Interrompon",
   "pomodoro-start": "Komenci Pomodoron",
   "pomodoro-work": "Laboro",
-  "pomodoro-break": "Paŭzo"
+  "pomodoro-break": "Paŭzo",
+  "scrum-daily-observations-help": "Ĉiu stango montras la unuan registritan observon de UTC-tago, je la montrita tempomarko. Mankantaj tagoj estas preterlasitaj. Ĉi tiuj observoj ne registras ĉiun ŝanĝon aŭ montras sumojn je la fino de la tago. Nekonataj taksoj ne estas nulaj. Uzu la agon Eksporti de ĉi tiu sekcio por ĉiutagaj observoj; la ago Eksporti en la ilobreto eksportas sprintajn rezultojn.",
+  "scrum-daily-empty": "Neniuj ĉiutagaj observoj estas registritaj por ĉi tiu sprinto.",
+  "scrum-daily-truncated": "Nur la plej lastaj 366 observoj estas montrataj.",
+  "scrum-observed-scope": "Observita amplekso",
+  "scrum-total": "__count__ kartoj; __estimate__ taksitaj; __unknown__ nekonataj",
+  "scrum-daily-observations-export-help": "Unua registrita observo de ĉiu UTC-tago; mankantaj tagoj estas preterlasitaj. Observoj ne registras ĉiun ŝanĝon aŭ sumojn je la fino de la tago. Nekonataj taksoj ne estas nulaj.",
+  "scrum-partial-report": "Parta raporto: nur kartoj nun asignitaj al vi estas inkluzivitaj."
 }

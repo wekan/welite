@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Mbyaha Mbojoapy",
   "pomodoro-start": "Pomodoro moñepyrũ",
   "pomodoro-work": "Tembiapo",
-  "pomodoro-break": "Pytuʼu"
+  "pomodoro-break": "Pytuʼu",
+  "scrum-daily-observations-help": "Peteĩteĩ barra ohechauka UTC ára jehecha peteĩha ojehaíva, aravo ojehechaukávape. Ára ndaipóriva noñehechaukái. Ko'ã jehecha ndohaíri opaite ñemoambue ni ohechaukái ára paha ñembojoapy. Ñembopapa ojekuaa'ỹva ndaha'éi cero. Eiporu ko vore Export jeporu ára ha ára jehechápe g̃uarã; tembiporu barra Export omosẽ sprint rembiapokue.",
+  "scrum-daily-empty": "Ndojehaíri gueteri jehecha ára ha ára ko sprint-pe g̃uarã.",
+  "scrum-daily-truncated": "Jehecha 366 ipyahuvéva añoite ojehechauka.",
+  "scrum-observed-scope": "Ñemboja'opa ojehecháva",
+  "scrum-total": "__count__ kuatia'i; __estimate__ oñembopapáva; __unknown__ ojekuaa'ỹva",
+  "scrum-daily-observations-export-help": "Peteĩteĩ UTC ára jehecha peteĩha ojehaíva; ára ndaipóriva noñehechaukái. Jehecha ndohaíri opaite ñemoambue ni ára paha ñembojoapy. Ñembopapa ojekuaa'ỹva ndaha'éi cero.",
+  "scrum-partial-report": "Momarandu vore: kuatia'i ko'ag̃aite ndéve oñeme'ẽva añoite oike."
 }

@@ -2191,6 +2191,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Explain missing days and unknown estimates in the daily Scrum report.
+  Download the selected sprint’s scoped Excel and PDF reports using the
+  signed-in browser session. Excel stores the scope notices on a Notes
+  sheet and PDF includes each observation’s exact UTC timestamp. The full
+  shared daily history spec passes in Chromium.
+
 - Run the full shared Scrum copy spec in Chromium. It verifies list
   categories, fresh copy revisions, and the planning references kept
   when a swimlane is copied within the same board.

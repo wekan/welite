@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Wedzera Kukanganisa",
   "pomodoro-start": "Tanga Pomodoro",
   "pomodoro-work": "Basa",
-  "pomodoro-break": "Zororo"
+  "pomodoro-break": "Zororo",
+  "scrum-daily-observations-help": "Bhawa rimwe nerimwe rinoratidza zvakatanga kunyorwa pazuva reUTC, panguva yakaratidzwa. Mazuva asina zvinyorwa haasanganisirwi. Zvakaonekwa izvi hazvinyori shanduko dzose kana kuratidza huwandu hwekupera kwezuva. Fungidziro dzisingazivikanwi hadzisi zero. Shandisa chiito chekuburitsa chechikamu chino pazvakaonekwa zuva nezuva; chiito chekuburitsa chiri pabhawa rezvishandiso chinoburitsa zvabuda munguva pfupi yebasa.",
+  "scrum-daily-empty": "Hapana zvakaonekwa zuva nezuva zvakanyorwa zvenguva pfupi yebasa iyi.",
+  "scrum-daily-truncated": "Zvakaonekwa 366 zvichangobva kunyorwa chete ndizvo zvinoratidzwa.",
+  "scrum-observed-scope": "Basa rakarongwa rakaonekwa",
+  "scrum-total": "Makadhi __count__; ane fungidziro __estimate__; asingazivikanwi __unknown__",
+  "scrum-daily-observations-export-help": "Zvakatanga kunyorwa pazuva rimwe nerimwe reUTC; mazuva asina zvinyorwa haasanganisirwi. Zvakaonekwa hazvinyori shanduko dzose kana huwandu hwekupera kwezuva. Fungidziro dzisingazivikanwi hadzisi zero.",
+  "scrum-partial-report": "Mushumo usina kuzara: unongosanganisira makadhi awakapiwa pari zvino chete."
 }

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Thêm Gián đoạn",
   "pomodoro-start": "Bắt đầu Pomodoro",
   "pomodoro-work": "Làm việc",
-  "pomodoro-break": "Nghỉ"
+  "pomodoro-break": "Nghỉ",
+  "scrum-daily-observations-help": "Mỗi cột hiển thị ghi nhận đầu tiên của một ngày theo UTC, tại thời điểm được hiển thị. Những ngày thiếu được bỏ qua. Các ghi nhận này không lưu mọi thay đổi hay thể hiện tổng cuối ngày. Ước lượng chưa biết không phải bằng không. Dùng thao tác Xuất của mục này để xuất ghi nhận hằng ngày; thao tác Xuất trên thanh công cụ xuất kết quả đợt phát triển.",
+  "scrum-daily-empty": "Chưa có ghi nhận hằng ngày cho đợt phát triển này.",
+  "scrum-daily-truncated": "Chỉ hiển thị 366 ghi nhận gần nhất.",
+  "scrum-observed-scope": "Phạm vi được ghi nhận",
+  "scrum-total": "__count__ thẻ; ước lượng __estimate__; chưa biết __unknown__",
+  "scrum-daily-observations-export-help": "Ghi nhận đầu tiên của mỗi ngày theo UTC; bỏ qua ngày thiếu. Các ghi nhận không lưu mọi thay đổi hay tổng cuối ngày. Ước lượng chưa biết không phải bằng không.",
+  "scrum-partial-report": "Báo cáo một phần: chỉ bao gồm các thẻ hiện được giao cho bạn."
 }

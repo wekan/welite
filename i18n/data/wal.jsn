@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Metotto Gujji",
   "pomodoro-start": "Pomodoro doomma",
   "pomodoro-work": "Oosho",
-  "pomodoro-break": "Shemppo"
+  "pomodoro-break": "Shemppo",
+  "scrum-daily-observations-help": "Xuuray ubbay UTC gallassaa koyro xaafettida xeelluwaa bessettida wodiyan bessees. Baynna gallassati bessettokkona. Ha xeelluwati laamettaa ubbaa xaafokkona woykko gallassaa wurssettaa qoodaa bessokkona. Erettibeenna qoodati zoppa gidokkona. Gallassaa xeelluwataas ha bagaa Export oosuwaa go'etta; toolbar-a Export oosoy sprint-a ayfiyaa kessees.",
+  "scrum-daily-empty": "Ha sprint-aas gallassaa xeelluway xaafettibeenna.",
+  "scrum-daily-truncated": "Ubbaappe ooratha xeelluwata 366 xalaala bessettoosona.",
+  "scrum-observed-scope": "Xeellettida oosuwaa gaggaa",
+  "scrum-total": "kaardiyata __count__; __estimate__ qoodettiis; __unknown__ erettibeenna",
+  "scrum-daily-observations-export-help": "UTC gallassaa ubbaa koyro xaafettida xeelluwaa; baynna gallassati bessettokkona. Xeelluwati laamettaa ubbaa woykko gallassaa wurssettaa qoodaa xaafokkona. Erettibeenna qoodati zoppa gidokkona.",
+  "scrum-partial-report": "Bagaa erissuwaa: ha'i neessi immettida kaardiyata xalaala gujjettidosona."
 }

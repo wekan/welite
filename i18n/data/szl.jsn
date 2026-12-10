@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Dodej Przerwã",
   "pomodoro-start": "Sztartnij Pomodoro",
   "pomodoro-work": "Robota",
-  "pomodoro-break": "Pauza"
+  "pomodoro-break": "Pauza",
+  "scrum-daily-observations-help": "Kożdy słupek pokŏzuje piyrszŏ zapisanŏ ôbserwacyjŏ dnia UTC, ze znacznikym czasu, kery je pokŏzany. Brakujōnce dni sōm pōmijane. Te ôbserwacyje niy zapisujōm kożdyj zmiany ani niy pokŏzujōm sum na kōniec dnia. Niyznane ôszacowania niy sōm zerym. Użyj akcyje Eksportuj w tyj sekcyji dlŏ dziynnych ôbserwacyji; akcyjŏ Eksportuj na pasku nŏczyniów eksportuje wyniki sprintu.",
+  "scrum-daily-empty": "Niy zapisano dziynnych ôbserwacyji dlŏ tego sprintu.",
+  "scrum-daily-truncated": "Pokŏzane je ino ôstatnie 366 ôbserwacyji.",
+  "scrum-observed-scope": "Ôbserwowany zakres",
+  "scrum-total": "__count__ kart; __estimate__ ôszacowane; __unknown__ niyznane",
+  "scrum-daily-observations-export-help": "Piyrszŏ zapisanŏ ôbserwacyjŏ kożdego dnia UTC; brakujōnce dni sōm pōmijane. Ôbserwacyje niy zapisujōm kożdyj zmiany ani sum na kōniec dnia. Niyznane ôszacowania niy sōm zerym.",
+  "scrum-partial-report": "Czyńściowy raport: zawiyrŏ ino karty teroz przipisane tobie."
 }

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Lisää keskeytys",
   "pomodoro-start": "Aloita Pomodoro",
   "pomodoro-work": "Työ",
-  "pomodoro-break": "Tauko"
+  "pomodoro-break": "Tauko",
+  "scrum-daily-observations-help": "Kukin pylväs esittää UTC-vuorokauden ensimmäisen tallennetun havainnon näytettynä ajankohtana. Puuttuvat päivät jätetään pois. Havainnot eivät tallenna jokaista muutosta eivätkä esitä päivän lopun yhteismääriä. Tuntemattomia arvioita ei käsitellä nollina. Vie päivittäiset havainnot tämän osion vientitoiminnolla; työkalurivin vientitoiminto vie sprintin tulokset.",
+  "scrum-daily-empty": "Tästä sprintistä ei ole tallennettu päivittäisiä havaintoja.",
+  "scrum-daily-truncated": "Näytetään vain 366 uusinta havaintoa.",
+  "scrum-observed-scope": "Havaittu työmäärä",
+  "scrum-total": "__count__ korttia; arvioitu __estimate__; tuntemattomia __unknown__",
+  "scrum-daily-observations-export-help": "Kunkin UTC-vuorokauden ensimmäinen tallennettu havainto; puuttuvat päivät jätetään pois. Havainnot eivät tallenna jokaista muutosta eivätkä päivän lopun yhteismääriä. Tuntemattomia arvioita ei käsitellä nollina.",
+  "scrum-partial-report": "Osittainen raportti: mukana ovat vain sinulle tällä hetkellä osoitetut kortit."
 }

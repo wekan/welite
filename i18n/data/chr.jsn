@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "ᏗᎦᏓᎳᏫᎩ ᎠᏆᏓᏙᎥᎯ",
   "pomodoro-start": "Pomodoro ᎠᏂᎩᏍᏗ",
   "pomodoro-work": "ᏗᎦᎸᏫᏍᏓᏁᏗ",
-  "pomodoro-break": "ᎠᏣᏪᏐᎸᏍᏙᏗ"
+  "pomodoro-break": "ᎠᏣᏪᏐᎸᏍᏙᏗ",
+  "scrum-daily-observations-help": "ᏂᎦᏛ ᎠᏍᏓᏯ ᎢᎬᏱ ᎪᏪᎳᏅ ᎠᎪᏩᏛᏗ UTC ᎢᎦ ᎤᏤᎵ ᎠᏄᎪᏫᏍᎪ, ᎠᏄᎪᏫᏒ ᎢᎪᎯᏛ ᎠᏂ. ᎠᏰᎲ ᏧᏒᎯᏛ Ꮭ ᏱᏓᏄᎪᏫᏍᎪ. ᎯᎠ ᏗᎪᏩᏛᏗ Ꮭ ᏂᎦᏛ ᏧᏓᏁᏟᏴᏒ ᏱᏓᏬᏪᎳᏁᎰ ᎠᎴᏉ ᎢᎦ ᎤᎵᏍᏆᏗᏍᏗ ᏚᏟᏌᏅ ᏱᏓᏄᎪᏫᏍᎪ. ᏄᏙᎴᎰᏒᎾ ᏗᏟᎶᏛ Ꮭ 0 ᏱᎩ. ᎯᎠ ᏗᏓᏓᎴᏗ ᎭᏓᏅᏍᏓ ᎯᏗ ᏂᎦᏛ ᎢᎦ ᏗᎪᏩᏛᏗ ᎤᏤᎵ; ᏗᏓᏁᎯ ᎠᏍᏓᏩᏛᏍᏙᏗ ᎭᏓᏅᏍᏓ ᎤᎵᏍᏗ ᎦᎸᏫᏍᏓᏁᏗ ᏄᎵᏍᏔᏅ ᏓᏓᏅᏍᎪ.",
+  "scrum-daily-empty": "Ꮭ ᏂᎦᏛ ᎢᎦ ᏗᎪᏩᏛᏗ ᏱᏕᎪᏪᎸ ᎯᎠ ᎤᎵᏍᏗ ᎦᎸᏫᏍᏓᏁᏗ ᎤᏤᎵ.",
+  "scrum-daily-truncated": "ᎪᎯ ᎤᎵᏍᏆᏛ 366 ᏗᎪᏩᏛᏗ ᎤᏅᏒ ᏓᏄᎪᏫᏍᎪ.",
+  "scrum-observed-scope": "ᎠᎪᏩᏛ ᎦᎸᏫᏍᏓᏁᏗ",
+  "scrum-total": "__count__ ᏗᎪᏪᎵ; __estimate__ ᎠᏟᎶᏛ; __unknown__ ᏄᏙᎴᎰᏒᎾ",
+  "scrum-daily-observations-export-help": "ᏂᎦᏛ UTC ᎢᎦ ᎢᎬᏱ ᎪᏪᎳᏅ ᎠᎪᏩᏛᏗ; ᎠᏰᎲ ᏧᏒᎯᏛ Ꮭ ᏱᏓᏄᎪᏫᏍᎪ. ᏗᎪᏩᏛᏗ Ꮭ ᏂᎦᏛ ᏧᏓᏁᏟᏴᏒ ᎠᎴᏉ ᎢᎦ ᎤᎵᏍᏆᏗᏍᏗ ᏚᏟᏌᏅ ᏱᏓᏬᏪᎳᏁᎰ. ᏄᏙᎴᎰᏒᎾ ᏗᏟᎶᏛ Ꮭ 0 ᏱᎩ.",
+  "scrum-partial-report": "ᎢᎦᏛ ᎧᏃᎮᏛ: ᎪᎯ ᏂᎯ ᏣᎦᏅᏅ ᏗᎪᏪᎵ ᎤᏅᏒ ᏓᏯᎢ."
 }

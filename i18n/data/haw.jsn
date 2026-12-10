@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Hoʻohui i ka Hoʻopau",
   "pomodoro-start": "Hoʻomaka Pomodoro",
   "pomodoro-work": "Hana",
-  "pomodoro-break": "Hoʻomaha"
+  "pomodoro-break": "Hoʻomaha",
+  "scrum-daily-observations-help": "Hōʻike kēlā me kēia ʻaukā i ka nānā mua i hoʻopaʻa ʻia o kekahi lā UTC, ma ka manawa i hōʻike ʻia. Waiho ʻia nā lā i loaʻa ʻole. ʻAʻole hoʻopaʻa kēia mau nānā i kēlā me kēia hoʻololi a ʻaʻole hōʻike i nā huina ma ka hopena o ka lā. ʻAʻole he 0 nā kuhi ʻike ʻole ʻia. Hoʻohana i ka hana Hoʻopuka o kēia māhele no nā nānā o kēlā me kēia lā; hoʻopuka ka hana Hoʻopuka o ka pā mea hana i nā hopena pōʻai hana.",
+  "scrum-daily-empty": "ʻAʻohe nānā o kēlā me kēia lā i hoʻopaʻa ʻia no kēia pōʻai hana.",
+  "scrum-daily-truncated": "Hōʻike ʻia nā nānā 366 hou loa wale nō.",
+  "scrum-observed-scope": "Laulā hana i nānā ʻia",
+  "scrum-total": "__count__ kāleka; __estimate__ i kuhi ʻia; __unknown__ ʻike ʻole ʻia",
+  "scrum-daily-observations-export-help": "Ka nānā mua i hoʻopaʻa ʻia o kēlā me kēia lā UTC; waiho ʻia nā lā i loaʻa ʻole. ʻAʻole hoʻopaʻa nā nānā i kēlā me kēia hoʻololi a i ʻole nā huina ma ka hopena o ka lā. ʻAʻole he 0 nā kuhi ʻike ʻole ʻia.",
+  "scrum-partial-report": "Hōʻike hapa: komo wale nō nā kāleka i hāʻawi ʻia iā ʻoe i kēia manawa."
 }

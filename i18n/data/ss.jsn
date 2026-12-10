@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ngeta Kuphazanyiswa",
   "pomodoro-start": "Cala iPomodoro",
   "pomodoro-work": "Umsebenti",
-  "pomodoro-break": "Ikhefu"
+  "pomodoro-break": "Ikhefu",
+  "scrum-daily-observations-help": "Libha ngalinye likhombisa lokubonakele kwekucala lokubhalwe kulilanga le-UTC, ngesikhatsi lesikhonjisiwe. Emalanga langekho ayayekelwa. Loku lokubonakele akubhali konkhe kushintja noma kukhombise emanani ekuphela kwelilanga. Kulinganisa lokungatiwa akusiko 0. Sebentisa sento sekuTfumela salesigaba kutfumela lokubonakele kwamalanga onkhe; sento sekuTfumela selibha lemathulusi sitfumela imiphumela ye-sprint.",
+  "scrum-daily-empty": "Kute lokubonakele kwamalanga onkhe lokubhaliwe kulena sprint.",
+  "scrum-daily-truncated": "Kukhonjiswa lokubonakele kwakamuva lokungu-366 kuphela.",
+  "scrum-observed-scope": "Bubanzi lobubonakele",
+  "scrum-total": "Emakhadi langu-__count__; langu-__estimate__ alinganisiwe; langu-__unknown__ akatiwa",
+  "scrum-daily-observations-export-help": "Lokubonakele kwekucala lokubhalwe kulilanga ngalinye le-UTC; emalanga langekho ayayekelwa. Lokubonakele akubhali konkhe kushintja noma emanani ekuphela kwelilanga. Kulinganisa lokungatiwa akusiko 0.",
+  "scrum-partial-report": "Umbiko lophelele kancane: kufakwe emakhadi lonikwe wona nyalo kuphela."
 }

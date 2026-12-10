@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "中断を追加",
   "pomodoro-start": "ポモドーロを開始",
   "pomodoro-work": "作業",
-  "pomodoro-break": "休憩"
+  "pomodoro-break": "休憩",
+  "scrum-daily-observations-help": "各棒は、UTC の各日で最初に記録された観測値を、表示された時刻の値として示します。データのない日は省略されます。これらの観測値はすべての変更を記録するものではなく、一日の終わりの合計も示しません。不明な見積もりはゼロではありません。日別の観測値にはこのセクションのエクスポートを使用してください。ツールバーのエクスポートはスプリントの結果を出力します。",
+  "scrum-daily-empty": "このスプリントには日別の観測値が記録されていません。",
+  "scrum-daily-truncated": "最新の366件の観測値のみを表示します。",
+  "scrum-observed-scope": "観測された範囲",
+  "scrum-total": "カード __count__ 件、見積もり __estimate__、不明 __unknown__",
+  "scrum-daily-observations-export-help": "UTC の各日で最初に記録された観測値です。データのない日は省略されます。観測値はすべての変更や一日の終わりの合計を記録しません。不明な見積もりはゼロではありません。",
+  "scrum-partial-report": "部分レポート: 現在自分に割り当てられているカードのみを含みます。"
 }

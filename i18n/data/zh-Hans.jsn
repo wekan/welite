@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "添加中断",
   "pomodoro-start": "开始番茄钟",
   "pomodoro-work": "工作",
-  "pomodoro-break": "休息"
+  "pomodoro-break": "休息",
+  "scrum-daily-observations-help": "每个柱形显示 UTC 当天在所示时间首次记录的观测值。没有数据的日期会省略。这些观测值不会记录每次变更，也不代表每日结束时的总计。未知估算不等于零。请使用本节的导出操作导出每日观测值；工具栏的导出操作会导出冲刺结果。",
+  "scrum-daily-empty": "此冲刺尚未记录每日观测值。",
+  "scrum-daily-truncated": "仅显示最近 366 条观测值。",
+  "scrum-observed-scope": "观测到的范围",
+  "scrum-total": "__count__ 张卡片；估算 __estimate__；未知 __unknown__",
+  "scrum-daily-observations-export-help": "每个 UTC 日期首次记录的观测值；没有数据的日期会省略。观测值不会记录每次变更或每日结束时的总计。未知估算不等于零。",
+  "scrum-partial-report": "部分报告：仅包含当前分配给您的卡片。"
 }

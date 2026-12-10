@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Lägg till avbrott",
   "pomodoro-start": "Starta Pomodoro",
   "pomodoro-work": "Arbete",
-  "pomodoro-break": "Paus"
+  "pomodoro-break": "Paus",
+  "scrum-daily-observations-help": "Varje stapel visar den första registrerade observationen under ett UTC-dygn, vid angiven tidpunkt. Saknade dagar utelämnas. Dessa observationer registrerar inte varje ändring och visar inte summor vid dagens slut. Okända uppskattningar är inte noll. Använd Exportera i detta avsnitt för dagliga observationer; Exportera i verktygsfältet exporterar sprintresultat.",
+  "scrum-daily-empty": "Inga dagliga observationer har registrerats för denna sprint.",
+  "scrum-daily-truncated": "Endast de senaste 366 observationerna visas.",
+  "scrum-observed-scope": "Observerad omfattning",
+  "scrum-total": "__count__ kort; __estimate__ uppskattat; __unknown__ okända",
+  "scrum-daily-observations-export-help": "Första registrerade observationen under varje UTC-dygn; saknade dagar utelämnas. Observationerna registrerar inte varje ändring eller summor vid dagens slut. Okända uppskattningar är inte noll.",
+  "scrum-partial-report": "Delrapport: endast kort som för närvarande är tilldelade dig ingår."
 }

@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Interruptionem Addere",
   "pomodoro-start": "Pomodorum Incipe",
   "pomodoro-work": "Opus",
-  "pomodoro-break": "Intermissio"
+  "pomodoro-break": "Intermissio",
+  "scrum-daily-observations-help": "Quaeque virga primam observationem diei UTC consignatam ostendit, tempore indicato. Dies deficientes omittuntur. Hae observationes non omnes mutationes consignant nec summas in fine diei ostendunt. Aestimationes ignotae non sunt nullius valoris. Actionem Exporta huius sectionis adhibe pro observationibus cotidianis; actio Exporta in fascia instrumentorum exitus cursuum brevium exportat.",
+  "scrum-daily-empty": "Nullae observationes cotidianae pro hoc cursu brevi consignatae sunt.",
+  "scrum-daily-truncated": "Solum 366 observationes recentissimae ostenduntur.",
+  "scrum-observed-scope": "Opera destinata observata",
+  "scrum-total": "__count__ chartae; __estimate__ aestimata; __unknown__ ignota",
+  "scrum-daily-observations-export-help": "Prima observatio cuiusque diei UTC consignata; dies deficientes omittuntur. Observationes non omnes mutationes nec summas in fine diei consignant. Aestimationes ignotae non sunt nullius valoris.",
+  "scrum-partial-report": "Relatio partialis: solum chartae nunc tibi assignatae includuntur."
 }

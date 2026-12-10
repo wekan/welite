@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Navberê Zêde Bike",
   "pomodoro-start": "Destpêkirina Pomodoro",
   "pomodoro-work": "Kar",
-  "pomodoro-break": "Rawestan"
+  "pomodoro-break": "Rawestan",
+  "scrum-daily-observations-help": "Her stûn yekem çavdêriya tomarkirî ya rojeke UTC li demnîşana nîşandayî nîşan dide. Rojên bê dane nayên nîşandan. Ev çavdêrî her guhertinê tomar nakin û komên dawiya rojê nîşan nadin. Texmînên nenas ne sifir in. Ji bo çavdêriyên rojane çalakiya derxistinê ya vê beşê bi kar bîne; çalakiya derxistinê ya darika amûran encamên sprintê derdixe.",
+  "scrum-daily-empty": "Ji bo vê sprintê tu çavdêriya rojane nehatiye tomarkirin.",
+  "scrum-daily-truncated": "Tenê 366 çavdêriyên herî dawî tên nîşandan.",
+  "scrum-observed-scope": "Çarçoveya hatî çavdêrîkirin",
+  "scrum-total": "__count__ kart; __estimate__ texmînkirî; __unknown__ nenas",
+  "scrum-daily-observations-export-help": "Yekem çavdêriya tomarkirî ya her roja UTC; rojên bê dane nayên nîşandan. Çavdêrî her guhertin an komên dawiya rojê tomar nakin. Texmînên nenas ne sifir in.",
+  "scrum-partial-report": "Rapora beşî: tenê kartên ku niha ji te re hatine diyarkirin tê de ne."
 }

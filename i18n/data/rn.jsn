@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ongeraho Ugutangaza",
   "pomodoro-start": "Tangura Pomodoro",
   "pomodoro-work": "Akazi",
-  "pomodoro-break": "Ikiruhuko"
+  "pomodoro-break": "Ikiruhuko",
+  "scrum-daily-observations-help": "Inkingi yose yerekana ivyabonywe vya mbere vyanditswe ku musi wa UTC, ku gihe kigaragara. Imisi ibuze ntiyerekanwa. Ivyo vyabonywe ntibyandika impinduka zose canke ngo vyerekane igiteranyo c'impera y'umusi. Ibigereranyo bitazwi si zero. Koresha igikorwa Export c'iki gice ku vyabonywe vya misi yose; igikorwa Export c'umurongo w'ibikoresho gisohora ivyavuye muri sprint.",
+  "scrum-daily-empty": "Nta vyabonywe vya misi yose vyanditswe kuri iyi sprint.",
+  "scrum-daily-truncated": "Ivyabonywe 366 vya vuba gusa ni vyo vyerekanwa.",
+  "scrum-observed-scope": "Ibigize akazi vyabonywe",
+  "scrum-total": "Amakarata __count__; __estimate__ yagereranijwe; __unknown__ atazwi",
+  "scrum-daily-observations-export-help": "Ivyabonywe vya mbere vyanditswe ku musi wose wa UTC; imisi ibuze ntiyerekanwa. Ivyabonywe ntibyandika impinduka zose canke igiteranyo c'impera y'umusi. Ibigereranyo bitazwi si zero.",
+  "scrum-partial-report": "Raporo y'igice: amakarata ushinzwe ubu gusa ni yo arimwo."
 }

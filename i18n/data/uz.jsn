@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Uzilish qo‘shish",
   "pomodoro-start": "Pomodoroni boshlash",
   "pomodoro-work": "Ish",
-  "pomodoro-break": "Tanaffus"
+  "pomodoro-break": "Tanaffus",
+  "scrum-daily-observations-help": "Har bir ustun UTC boʻyicha kunning birinchi qayd etilgan kuzatuvini koʻrsatilgan vaqtda aks ettiradi. Maʼlumot yoʻq kunlar tashlab ketiladi. Bu kuzatuvlar har bir oʻzgarishni qayd etmaydi va kun oxiridagi jami qiymatlarni koʻrsatmaydi. Nomaʼlum baholar nol emas. Kunlik kuzatuvlar uchun shu boʻlimdagi Eksport amalidan foydalaning; asboblar panelidagi Eksport amali sprint natijalarini eksport qiladi.",
+  "scrum-daily-empty": "Bu sprint uchun kunlik kuzatuvlar qayd etilmagan.",
+  "scrum-daily-truncated": "Faqat eng soʻnggi 366 ta kuzatuv koʻrsatilgan.",
+  "scrum-observed-scope": "Kuzatilgan ish hajmi",
+  "scrum-total": "__count__ ta karta; __estimate__ baholangan; __unknown__ nomaʼlum",
+  "scrum-daily-observations-export-help": "UTC boʻyicha har bir kunning birinchi qayd etilgan kuzatuvi; maʼlumot yoʻq kunlar tashlab ketiladi. Kuzatuvlar har bir oʻzgarishni yoki kun oxiridagi jami qiymatlarni qayd etmaydi. Nomaʼlum baholar nol emas.",
+  "scrum-partial-report": "Qisman hisobot: faqat hozir sizga biriktirilgan kartalar kiritilgan."
 }

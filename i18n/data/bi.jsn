@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Adem Samting we i Spolem Wok",
   "pomodoro-start": "Statem Pomodoro",
   "pomodoro-work": "Wok",
-  "pomodoro-break": "Brek"
+  "pomodoro-break": "Brek",
+  "scrum-daily-observations-help": "Wanwan ba i soem fas lukluk we oli rikodem long wan UTC dei, long taem we oli soem. Oli livimaot ol dei we oli no gat. Ol lukluk ia oli no rikodem evri jenis o soem ol total long en blong dei. Ol estimet we oli no save oli no ziro. Yusum aksen Eksport blong seksen ia blong ol lukluk blong evri dei; aksen Eksport long tulba i eksportem ol risal blong sprint.",
+  "scrum-daily-empty": "Oli no rekodem eni lukluk blong evri dei blong sprint ia yet.",
+  "scrum-daily-truncated": "Oli soem 366 niufala lukluk nomo.",
+  "scrum-observed-scope": "Skop we oli luk",
+  "scrum-total": "__count__ kad; __estimate__ estimet; __unknown__ we oli no save",
+  "scrum-daily-observations-export-help": "Fas lukluk we oli rikodem long wanwan UTC dei; oli livimaot ol dei we oli no gat. Ol lukluk oli no rikodem evri jenis o ol total long en blong dei. Ol estimet we oli no save oli no ziro.",
+  "scrum-partial-report": "Haf ripot: i gat ol kad nomo we oli givim long yu naoia."
 }

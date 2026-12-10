@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Tāpiri Whakararuraru",
   "pomodoro-start": "Tīmata Pomodoro",
   "pomodoro-work": "Mahi",
-  "pomodoro-break": "Okioki"
+  "pomodoro-break": "Okioki",
+  "scrum-daily-observations-help": "Ka whakaatu ia pae i te kitenga tuatahi i tuhia mō tētahi rā UTC, i te waitohu wā e whakaaturia ana. Ka waiho ngā rā kāore he kitenga. Kāore ēnei kitenga e tuhi i ia panonitanga, e whakaatu rānei i ngā tapeke o te mutunga o te rā. Ko ngā whakatau tata kāore e mōhiotia ehara i te kore. Whakamahia te mahi Kaweatu o tēnei wāhanga mō ngā kitenga o ia rā; ko te mahi Kaweatu o te paeutauta ka kawe atu i ngā hua o te wā mahi poto.",
+  "scrum-daily-empty": "Kāore anō kia tuhia he kitenga o ia rā mō tēnei wā mahi poto.",
+  "scrum-daily-truncated": "Ko ngā kitenga 366 hou rawa anake ka whakaaturia.",
+  "scrum-observed-scope": "Te whānuitanga i kitea",
+  "scrum-total": "__count__ kāri; __estimate__ te whakatau tata; __unknown__ kāore e mōhiotia",
+  "scrum-daily-observations-export-help": "Te kitenga tuatahi i tuhia mō ia rā UTC; ka waiho ngā rā kāore he kitenga. Kāore ngā kitenga e tuhi i ia panonitanga, i ngā tapeke rānei o te mutunga o te rā. Ko ngā whakatau tata kāore e mōhiotia ehara i te kore.",
+  "scrum-partial-report": "Pūrongo wāhanga: ko ngā kāri anake kua tohaina ki a koe i tēnei wā ka whakaurua."
 }

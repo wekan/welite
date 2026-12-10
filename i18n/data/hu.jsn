@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Megszakítás hozzáadása",
   "pomodoro-start": "Pomodoro indítása",
   "pomodoro-work": "Munka",
-  "pomodoro-break": "Szünet"
+  "pomodoro-break": "Szünet",
+  "scrum-daily-observations-help": "Minden oszlop az adott UTC-nap első rögzített megfigyelését mutatja a feltüntetett időpontban. A hiányzó napok kimaradnak. Ezek a megfigyelések nem rögzítenek minden változást, és nem mutatnak nap végi összesítést. Az ismeretlen becslések nem nullák. A napi megfigyelésekhez ennek a szakasznak az Exportálás műveletét használja; az eszköztár Exportálás művelete a sprint eredményeit exportálja.",
+  "scrum-daily-empty": "Ehhez a sprinthez nem rögzítettek napi megfigyelést.",
+  "scrum-daily-truncated": "Csak a legutóbbi 366 megfigyelés látható.",
+  "scrum-observed-scope": "Megfigyelt feladatmennyiség",
+  "scrum-total": "__count__ kártya; becsült: __estimate__; ismeretlen: __unknown__",
+  "scrum-daily-observations-export-help": "Minden UTC-nap első rögzített megfigyelése; a hiányzó napok kimaradnak. A megfigyelések nem rögzítenek minden változást vagy nap végi összesítést. Az ismeretlen becslések nem nullák.",
+  "scrum-partial-report": "Részleges jelentés: csak a jelenleg Önhöz rendelt kártyákat tartalmazza."
 }

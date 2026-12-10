@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Fasilə Əlavə Et",
   "pomodoro-start": "Pomodoronu Başlat",
   "pomodoro-work": "İş",
-  "pomodoro-break": "Fasilə"
+  "pomodoro-break": "Fasilə",
+  "scrum-daily-observations-help": "Hər sütun göstərilən vaxtda UTC gününün ilk qeydə alınmış müşahidəsini göstərir. Məlumat olmayan günlər buraxılır. Bu müşahidələr hər dəyişikliyi qeydə almır və günün sonundakı yekunları göstərmir. Naməlum qiymətləndirmələr sıfır deyil. Gündəlik müşahidələr üçün bu bölmənin İxrac əməliyyatından istifadə edin; alətlər panelindəki İxrac əməliyyatı sprint nəticələrini ixrac edir.",
+  "scrum-daily-empty": "Bu sprint üçün gündəlik müşahidələr qeydə alınmayıb.",
+  "scrum-daily-truncated": "Yalnız ən son 366 müşahidə göstərilir.",
+  "scrum-observed-scope": "Müşahidə edilmiş iş həcmi",
+  "scrum-total": "__count__ kart; __estimate__ qiymətləndirilmiş; __unknown__ naməlum",
+  "scrum-daily-observations-export-help": "Hər UTC gününün ilk qeydə alınmış müşahidəsi; məlumat olmayan günlər buraxılır. Müşahidələr hər dəyişikliyi və ya günün sonundakı yekunları qeydə almır. Naməlum qiymətləndirmələr sıfır deyil.",
+  "scrum-partial-report": "Qismən hesabat: yalnız hazırda sizə təyin edilmiş kartlar daxildir."
 }

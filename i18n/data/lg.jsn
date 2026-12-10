@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Gattako Okuziyizibwa",
   "pomodoro-start": "Tandika Pomodoro",
   "pomodoro-work": "Omulimu",
-  "pomodoro-break": "Okuwummula"
+  "pomodoro-break": "Okuwummula",
+  "scrum-daily-observations-help": "Buli kipande kiraga ekyetegerezeddwa ekisooka ekyawandiikibwa ku lunaku lwa UTC, ku kiseera ekiragiddwa. Ennaku ezibulawo zirekebwa. Ebyetegerezeddwa bino tebiwandiika buli nkyukakyuka wadde okulaga emigatte egy'enkomerero y'olunaku. Okubalirira okutamanyiddwa si zero. Kozesa ekikolwa kya Fulumya eky'ekitundu kino ku byetegerezeddwa bya buli lunaku; ekikolwa kya Fulumya eky'omu toolbar kifulumya ebivudde mu sprint.",
+  "scrum-daily-empty": "Tewali byetegerezeddwa bya buli lunaku ebiwandiikiddwa ku sprint eno.",
+  "scrum-daily-truncated": "Ebyetegerezeddwa 366 ebisembyeyo byokka bye biragiddwa.",
+  "scrum-observed-scope": "Obunene bw'omulimu obwetegerezeddwa",
+  "scrum-total": "Kaadi __count__; __estimate__ ezibaliriddwa; __unknown__ ezitamanyiddwa",
+  "scrum-daily-observations-export-help": "Ekyetegerezeddwa ekisooka ekyawandiikibwa ku buli lunaku lwa UTC; ennaku ezibulawo zirekebwa. Ebyetegerezeddwa tebiwandiika buli nkyukakyuka wadde emigatte egy'enkomerero y'olunaku. Okubalirira okutamanyiddwa si zero.",
+  "scrum-partial-report": "Alipoota ey'ekitundu: kaadi zokka eziweereddwa ggwe kati ze zitwaliddwamu."
 }

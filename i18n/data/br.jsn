@@ -2410,5 +2410,12 @@
   "flow-add-interruption": "Ouzhpennañ un Argaouiñ",
   "pomodoro-start": "Kregiñ Pomodoro",
   "pomodoro-work": "Labour",
-  "pomodoro-break": "Ehan"
+  "pomodoro-break": "Ehan",
+  "scrum-daily-observations-help": "Pep barrenn a ziskouez arselladenn enrollet kentañ un devezh UTC, d'ar merk-amzer diskouezet. Lezet a-gostez e vez an devezhioù a vank. Ne enroll ket an arselladennoù-mañ pep cheñchamant ha ne ziskouezont ket sammad diwezh an devezh. An istimadennoù dianav n'int ket zero. Implijit ober Ezporzhiañ ar rann-mañ evit an arselladennoù pemdeziek; ober Ezporzhiañ ar varrenn ostilhoù a ezporzh disoc'hoù ar sprint.",
+  "scrum-daily-empty": "N'eus arselladenn bemdeziek ebet enrollet evit ar sprint-mañ.",
+  "scrum-daily-truncated": "An 366 arselladenn nevesañ hepken zo diskouezet.",
+  "scrum-observed-scope": "Perimetr arsellet",
+  "scrum-total": "__count__ kartenn; __estimate__ istimet; __unknown__ dianav",
+  "scrum-daily-observations-export-help": "Arselladenn enrollet kentañ pep devezh UTC; lezet a-gostez e vez an devezhioù a vank. Ne enroll ket an arselladennoù pep cheñchamant na sammad diwezh an devezh. An istimadennoù dianav n'int ket zero.",
+  "scrum-partial-report": "Danevell darnel: ar c'hartennoù roet deoc'h bremañ hepken zo enni."
 }
