@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Authentication catalog reconciliation
+
+- Verified that 29 sign-in, registration and enrollment keys match WeKan's
+  canonical English catalog and that the Finnish and Arabic copies match for
+  those keys. Remaining locale coverage stays in the TODO.
+
 ## Portable String Templates
 
 - Fixed-width nested groups with exact counts can expand inside unbounded
