@@ -114,6 +114,13 @@ begin
   ExpectReplacement('cat scat catfish','cat\B','g','X','cat scat Xfish');
   ExpectReplacement('','\B','g','X','X');
   ExpectReplacement('cat'+#10+'cat','^\bcat\b$','gm','X','X'+#10+'X');
+  ExpectReplacement('cats dog CAT','cat|dog','gi','X','Xs X X');
+  ExpectReplacement('cats cat','cat|cats','g','<$&>','<cat>s <cat>');
+  ExpectReplacement('cats cat','cats|cat','g','<$&>','<cats> <cat>');
+  ExpectReplacement('猫犬猫','犬|猫','','X','X犬猫');
+  ExpectReplacement('a|b c','a\|b|c','g','X','X X');
+  ExpectReplacement('a|b c','\Qa|b\E|c','g','X','X X');
+  if ParamStr(1)='portable' then ExpectFallback('ca','^a|b$','','X');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));

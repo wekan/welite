@@ -221,6 +221,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage verifies the absolute anchors in both card views.
   Shared Chromium coverage verifies complete-line matching for repeated
   digit classes in minicards and open card details.
+  Unanchored literal alternatives such as `cat|dog` work without PCRE2.
+  When branches match at the same position, the first branch wins.
   Regex replacement tokens can insert the text before or after a match,
   including on hosts without PCRE2.
   Shared Chromium coverage verifies the rendered result in minicards and

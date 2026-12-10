@@ -32,7 +32,8 @@ var
 
   function ReplaceLiteralPattern:Boolean;
   type TClassRange=record First,Last:Integer; end;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Negated:Boolean;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of string;
+    AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -367,11 +368,26 @@ var
           else Exit;
         end;
       end
+      else if Ch='|' then
+      begin
+        if StartAnchor or (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
+        SetLength(Alternatives,Length(Alternatives)+1);
+        Alternatives[High(Alternatives)]:=Literal;
+        Literal:='';
+        Inc(PatternAt);
+        Continue;
+      end
       else if (Ch='$') and (PatternAt=Length(Pattern)) then
       begin EndAnchor:=True; Break; end
       else if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|'] then Exit;
       Literal:=Literal+Ch;
       Inc(PatternAt);
+    end;
+    if Length(Alternatives)>0 then
+    begin
+      if StartAnchor or EndAnchor or (StartWord<>#0) or (EndWord<>#0) or (Literal='') then Exit;
+      SetLength(Alternatives,Length(Alternatives)+1);
+      Alternatives[High(Alternatives)]:=Literal;
     end;
     Subject:=Value;
     Needle:=Literal;
@@ -382,6 +398,11 @@ var
       for Ch in Literal do if Ord(Ch)>127 then Exit;
       Subject:=LowerCase(Value);
       Needle:=LowerCase(Literal);
+      for AlternativeIndex:=0 to High(Alternatives) do
+      begin
+        for Ch in Alternatives[AlternativeIndex] do if Ord(Ch)>127 then Exit;
+        Alternatives[AlternativeIndex]:=LowerCase(Alternatives[AlternativeIndex]);
+      end;
     end;
     Cursor:=1; SearchAt:=1;
     while True do
@@ -435,6 +456,20 @@ var
           // The entire run is too short, so none of its suffixes can match.
           SearchAt:=Found+MatchSize;
           Continue;
+        end;
+      end
+      else if Length(Alternatives)>0 then
+      begin
+        Found:=0;
+        for AlternativeIndex:=0 to High(Alternatives) do
+        begin
+          Candidate:=PosEx(Alternatives[AlternativeIndex],Subject,SearchAt);
+          if (Candidate<>0) and ((Found=0) or (Candidate<Found)) then
+          begin
+            Found:=Candidate;
+            MatchSize:=Length(Alternatives[AlternativeIndex]);
+            if Found=SearchAt then Break;
+          end;
         end;
       end
       else if Needle='' then
