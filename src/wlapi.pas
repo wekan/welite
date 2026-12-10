@@ -12513,7 +12513,7 @@ const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers'
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
-  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; Session:TWLSession; Policy:TFieldPolicy;
+  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -12655,11 +12655,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     end;
   end;
   procedure MapTrelloPeople;
-  var People, Person, Selected:TJSONObject; OverrideName:TJSONData; K: Integer; Key, Id, Username, FullName, Condition, MappingText:string; Matches:TWLRows;
+  var People, Person, Selected:TJSONObject; OverrideName:TJSONData; K: Integer; Key, Id, Username, FullName, Condition, MappingText, Mode:string; Matches:TWLRows;
   begin
     if (SourceFormat<>'trello') or not (Body.Find('trelloPeople') is TJSONObject) then Exit;
     People:=Body.Objects['trelloPeople'];
-    MappingText:='';
+    MappingText:=''; Mode:=Body.Get('trelloMembersMode','map');
     if TrelloMultipart then MappingText:=aRequest.ContentFields.Values['membersMapping']
     else if TrelloHTTP then MappingText:=Body.Get('trelloHTTPMapping','');
     if Length(MappingText)>32*1024*1024 then raise EConvertError.Create('Invalid Trello member mapping');
@@ -12670,6 +12670,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         Key:=People.Names[K];
         if MemberMap.Find(Key)<>nil then Continue;
+        if Mode='me' then
+        begin MemberMap.Add(Key,Actor); Continue; end;
         Person:=People.Objects[Key];
         Username:=Person.Get('username','');
         OverrideName:=nil;
@@ -12683,7 +12685,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           end;
         end;
         Matches:=nil;
-        if Username<>'' then
+        if (Mode='map') and (Username<>'') then
           Matches:=T.Db.Query('SELECT id FROM users WHERE username='+QuotedStr(Username)+' AND COALESCE(loginDisabled,0)=0;');
         if Length(Matches)=1 then
         begin
@@ -12693,7 +12695,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           Guard:=Guard+' AND '+Condition;
         end else
         begin
-          if OverrideName<>nil then raise EConvertError.Create('Invalid mapped account');
+          if (Mode='map') and (OverrideName<>nil) then raise EConvertError.Create('Invalid mapped account');
           Id:=NewId;
           FullName:=Person.Get('fullName','');
           if FullName='' then FullName:=Username;
@@ -13704,6 +13706,12 @@ begin
                 if not (Value is TJSONObject) then raise EConvertError.Create('Invalid Trello request');
                 Body:=TrelloImport(TJSONObject(Value).Find('board'));
                 Input:=TJSONObject(Value);
+                TrelloMode:=Input.Get('membersMode','');
+                if TrelloMode<>'' then
+                begin
+                  if not MatchStr(TrelloMode,['map','me']) then TrelloMode:='placeholder';
+                  Body.Add('trelloMembersMode',TrelloMode);
+                end;
                 if Input.Find('membersMapping')<>nil then
                 begin
                   if not (Input.Find('membersMapping') is TJSONObject) then

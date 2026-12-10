@@ -792,6 +792,7 @@ import-people-modes.e2e.js: forgejo import maps an existing account and keeps an
 import-people-modes.e2e.js: Asana import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: OpenProject import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Kanboard import maps owners and preserves unmapped comment authors
+import-people-modes.e2e.js: Trello JSON API honors current-user and placeholder people modes
 import-people-modes.e2e.js: Zenkit flat JSON import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Zenkit API JSON import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Taiga import maps existing assignees and preserves unmapped people

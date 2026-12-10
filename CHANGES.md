@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- The Trello JSON import API honors current-user and placeholder people
+  modes, including when a source username matches an existing account.
+  The shared API case passed on Weddy and WeLite.
+
 - Kanboard imports map named owners to existing accounts and preserve
   unmapped comment authors as disabled placeholders. The shared macOS
   WebKit case passed on Weddy and WeLite.
