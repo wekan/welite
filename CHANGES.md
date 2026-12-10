@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Undo and redo handle Scrum transfer batches containing several sprints.
+  Five shared macOS WebKit cases passed, including mixed sprint states
+  with daily observations, incompatible redo rejection, and sprint close replay.
+
 - Shared macOS WebKit tests verify scoped Scrum snapshots in JSON and ZIP
   exports and stored snapshot rows in velocity and sprint report exports.
 
