@@ -24,6 +24,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared Chromium coverage verifies exact-one captures inside unbounded
+  String Template repeats in minicards and open card details.
 - Shared Chromium and macOS WebKit coverage verifies capture substitution after repeated
   zero-width word boundaries in minicards and open card details.
 - Shared Chromium and macOS WebKit coverage verifies named String Template replacement on
