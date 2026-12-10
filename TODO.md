@@ -226,7 +226,7 @@ so a WeKan link opens the same page in WeLite.
   pending checkpoint are recorded in CHANGES.md.
   Extend imported people choices to external formats still missing them.
   Extend anonymization to export formats beyond native JSON, ZIP, CSV, TSV,
-  Markdown, Excel, PDF, OPML, and Leo.
+  Markdown, Excel, PDF, OPML, Leo, Org mode, and Obsidian Kanban.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual
@@ -262,7 +262,9 @@ so a WeKan link opens the same page in WeLite.
 Found on the way, not part of this goal:
 
 - **Finish the CLI SQLite run of `tests/shrhttp.py` for the current HTML4
-  view.** Verify the full shared suite against the current FerretDB build.
+  view.** The macOS CLI run reached `cfpolicy.py` and failed the assertion
+  for the expected values in the 70-field batch. Diagnose that mismatch
+  and verify the full suite against the current FerretDB build.
 
 Design questions for the maintainer (work goes on with the stated default):
 

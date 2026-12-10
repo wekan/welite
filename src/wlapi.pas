@@ -3511,7 +3511,8 @@ procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream; Anonymize,SupportsAnonymization:Boolean;
 begin
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
-  SupportsAnonymization:=(Format='markdown') or (Format='opml') or (Format='leo');
+  SupportsAnonymization:=(Format='markdown') or (Format='opml') or (Format='leo') or
+    (Format='orgmode') or (Format='obsidian');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
   if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Org mode and Obsidian Kanban exports use the board anonymizer and are
+  available in the export menu. The linked SQLite HTTP suite verified
+  aliased card text in both formats.
+
 - OPML and Leo downloads apply user anonymization and appear in the export
   menu. The linked SQLite HTTP suite verified aliased mentions in both
   outline formats.
