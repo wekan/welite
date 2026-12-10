@@ -3,7 +3,7 @@ unit wlregex;
 interface
 function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
 implementation
-uses SysUtils,StrUtils,Dynlibs,Math;
+uses SysUtils,StrUtils,Dynlibs,Math,Character;
 
 type
   TOffsets=array[0..199] of SizeUInt;
@@ -959,6 +959,7 @@ var
       Kind:Char;
       ClassBytes,WhitespaceKinds:TClassBytes;
       ClassRanges:TClassRanges;
+      Categories:TUnicodeCategorySet;
       Negated,Quantified,Assertion:Boolean;
       Minimum,Maximum,GroupWidth:SizeInt;
       Lazy:Boolean;
@@ -1085,6 +1086,41 @@ var
       end;
     end;
 
+    function ScalarCategory(Scalar:SizeInt):TUnicodeCategory;
+    begin
+      if Scalar<=$FFFF then Exit(TCharacter.GetUnicodeCategory(UnicodeChar(Scalar)));
+      Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
+    end;
+
+    function ReadCategory(out Categories:TUnicodeCategorySet):Boolean;
+    const Names:array[TUnicodeCategory] of string[2]=(
+      'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
+      'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
+      'Zs','Zl','Zp','Cc','Cf','Cs','Co','Cn');
+    var Name:string; Category:TUnicodeCategory; Finish:SizeInt;
+    begin
+      Categories:=[];
+      if At>Length(Pattern) then Exit(False);
+      if Pattern[At]='{' then
+      begin
+        Finish:=PosEx('}',Pattern,At+1);
+        if Finish=0 then Exit(False);
+        Name:=Copy(Pattern,At+1,Finish-At-1);
+        At:=Finish+1;
+      end
+      else
+      begin
+        Name:=Pattern[At];
+        Inc(At);
+      end;
+      for Category:=Low(TUnicodeCategory) to High(TUnicodeCategory) do
+        if (Name=Names[Category]) or (Name=Copy(Names[Category],1,1)) then
+          Include(Categories,Category);
+      if (Name='L&') or (Name='Lc') or (Name='LC') then
+        Categories:=[TUnicodeCategory.ucUppercaseLetter,TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucTitlecaseLetter];
+      Result:=Categories<>[];
+    end;
+
     function ReadAtom:Boolean;
     var ByteValue:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
@@ -1142,6 +1178,11 @@ var
               Inc(At);
               case ByteValue of
                 'd','D','s','S','w','W','b','B','A','Z','z','h','H','v','V','R': Atom.Kind:=ByteValue;
+                'p','P':
+                  begin
+                    if not ReadCategory(Atom.Categories) then Exit;
+                    Atom.Kind:=ByteValue;
+                  end;
                 'N':
                   if Copy(Pattern,At,3)='{U+' then
                   begin
@@ -1245,6 +1286,8 @@ var
           end;
         '.': Result:=((Options and DotAll)<>0) or (Scalar<>10);
         'N': Result:=Scalar<>10;
+        'p','P': Result:=(ScalarCategory(Scalar) in
+          Atom.Categories)=(Atom.Kind='p');
         'h','H','v','V': Result:=MatchesWhitespace(Atom.Kind,Scalar);
         'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
         's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');

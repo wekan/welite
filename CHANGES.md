@@ -230,6 +230,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and lazy repeats choose a newline boundary that lets the suffix match.
   Portable sequences support horizontal and vertical Unicode whitespace
   atoms and their negations, including inside bracket classes.
+  Portable sequences support Unicode general-category atoms such as `\p{L}`
+  and `\P{Nd}`, including supplementary characters and repeated captures.
   Portable bracket expressions also support ASCII POSIX classes and their
   negations, including case-insensitive lower and upper classes.
   Shared Chromium coverage verifies POSIX class captures in both card views.

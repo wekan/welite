@@ -433,5 +433,10 @@ begin
   ExpectReplacement('😀xx😀','[^\N{U+1F600}]+','g','X','😀X😀');
   ExpectFallback('a','[\N]','','X');
   ExpectFallback('a','[\N{U+D800}]','','X');
+  ExpectReplacement('猫é𐐀١2!','(\p{L}+)(\p{Nd}+)','','<$2:$1>','<١2:猫é𐐀>!');
+  ExpectReplacement('猫a2!','\PL+','g','X','猫aX');
+  ExpectReplacement('aA猫','\p{Lu}+','','X','aX猫');
+  ExpectReplacement('aA猫','\p{L&}+','','X','X猫');
+  ExpectFallback('a','\p{UnknownCategory}','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
