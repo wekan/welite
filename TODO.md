@@ -221,6 +221,9 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Bring the remaining test cases into both manifests as their coverage is verified.
   Verify the upstream linked String Template client-store assertions.
+  Fix Scrum transfer History replay for a batch containing active, closed,
+  and cancelled sprints with daily observations. The shared WebKit case
+  imports the records successfully, then undo returns `undone: false`.
   Implement and verify shared Scrum undo-finalization checkpoints. WeLite
   commits the mutations, source row updates, and optional keyed receipt in
   one SQLite transaction. For compatibility with a pending operation written
