@@ -1550,7 +1550,9 @@ def http_checks(server, tmp, backend):
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'minicardFieldOrder': []}}])[0] == 200
         assert request('POST', dates + 'start', {'at': '', 'delete': '1'}, cookie=owner)[0] == 200
         worker_page = request('GET', route, cookie=worker)[2]
-        assert b'<span class="badge minicard-date minicard-date-due' in worker_page and b'js-due-date' not in worker_page
+        readonly_due = re.search(rb'<span class="([^"]*\bminicard-date-due\b[^"]*)"[^>]*>.*?</span>', worker_page, re.S)
+        assert readonly_due and b'2099-12-31' in readonly_due.group(0)
+        assert b'js-due-date' not in worker_page and b'js-edit-date' not in readonly_due.group(1)
         assert request('PUT', '/api/boards/%s/cardSettings' % board_id, {'allowsDueDateOnMinicard': False}, headers=auth,
                        as_json=True)[0] == 200
         assert b'minicard-date-due' not in request('GET', route, cookie=owner)[2], 'negative: not where the board hides it'

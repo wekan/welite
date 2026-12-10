@@ -98,6 +98,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Live board verification
 
+- The native HTTP regression verifies that a read-only Worker sees the
+  due date on the minicard without an edit control.
+
 - The native HTTP regression now checks both board and linked-context
   signatures. Either stale signature triggers an immediate refresh, and
   matching signatures produce no immediate change event.
