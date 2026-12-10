@@ -127,6 +127,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared macOS WebKit coverage verifies capture substitution for optional
+  variable-width groups, including capture retention across nested exact repeats.
+
 - Shared macOS WebKit coverage verifies that skipping a zero-count group
   preserves the numbering of subsequent captures in both card views.
 
