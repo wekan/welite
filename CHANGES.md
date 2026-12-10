@@ -77,6 +77,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared Chromium coverage verifies that finite repeats retain the last
+  successful inner capture of an optional fixed-width group.
 - Shared Chromium and macOS WebKit coverage verifies nested numbered and named captures
   in finite nullable repeat ranges in both card views.
 - Shared Chromium and macOS WebKit coverage verifies greedy and lazy finite repeat ranges
