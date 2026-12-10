@@ -72,10 +72,10 @@ var
       Literal:=Literal+Ch;
       Inc(PatternAt);
     end;
-    if Literal='' then Exit;
+    if (Literal='') and not (StartAnchor or EndAnchor) then Exit;
     Subject:=Value;
     Needle:=Literal;
-    if (Options and Caseless)<>0 then
+    if (Literal<>'') and ((Options and Caseless)<>0) then
     begin
       // Delegate Unicode folding to PCRE2. ASCII folding preserves byte offsets.
       for Ch in Value do if Ord(Ch)>127 then Exit;
@@ -86,7 +86,12 @@ var
     Cursor:=1; SearchAt:=1;
     while True do
     begin
-      Found:=PosEx(Needle,Subject,SearchAt);
+      if Needle='' then
+      begin
+        if SearchAt>Length(Subject)+1 then Break;
+        Found:=SearchAt;
+      end
+      else Found:=PosEx(Needle,Subject,SearchAt);
       if Found=0 then Break;
       if (StartAnchor and (Found<>1) and (not LineMode or (Subject[Found-1]<>#10))) or
         (EndAnchor and (Found+Length(Needle)<=Length(Subject)) and
@@ -100,6 +105,7 @@ var
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
       Cursor:=Found+Length(Literal);
       SearchAt:=Cursor;
+      if Literal='' then Inc(SearchAt);
       if not Global then Break;
     end;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
