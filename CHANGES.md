@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Seven shared Scrum copy and move cases passed in macOS WebKit on both
+  apps, covering board metadata remapping, card and subtask planning scope,
+  and Scrum categories on list and swimlane copies and moves.
+
 - Ten native Scrum transfer cases passed in macOS WebKit on both apps.
   They verify export access and field selection, round-trip snapshot
   outcomes with new IDs, and repeat-safe imports into existing boards
