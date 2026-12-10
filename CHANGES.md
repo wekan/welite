@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Weddy and WeLite acknowledge each other’s Scrum completion receipts on
+  the same SQLite store. The WebKit test covers a release and a dated review
+  event in both directions. WeLite also recognizes its earlier row hashes.
+
 - Scrum History stores nested creation and deletion timestamps as BSON
   dates, matching the protected row hash. The shared-store WebKit test
   verified that Weddy acknowledges a release redo completed by WeLite.

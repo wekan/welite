@@ -14,6 +14,8 @@ function CanonicalHistoryValue(Value:TJSONData):string;
 function ScrumCompletionPlanHash(const PendingDocument:string):string;
 function ScrumCompletionChecksum(Receipt:TJSONObject; CompletedAt:Int64):string;
 function HistoryRowHash(Row:TJSONObject):string;
+function ValidHistoryRowHash(Row:TJSONObject):Boolean;
+function ScrumHistoryDateField(const Key:string):Boolean;
 function ListReservationHash(Row:TJSONObject):string;
 procedure ReservationHashes(const Document:string;out RowHash,PendingHash:string;
   const LegacyHash:string='';const ExpectedPendingHash:string='');
@@ -108,7 +110,13 @@ begin
   if Neg then Result:='-'+Result;
 end;
 
-function LifecycleValue(Value:TJSONData;const Key:string):string;
+function ScrumHistoryDateField(const Key:string):Boolean;
+begin
+  Result:=MatchStr(Key,['createdAt','deletedAt','plannedStart','plannedEnd','releasedAt',
+    'startsAt','startedAt','cancelledAt','completedAt','sourceTimestamp','at']);
+end;
+
+function LifecycleValue(Value:TJSONData;const Key:string; ScrumDates:Boolean=False):string;
 var Keys:TStringList;I:Integer;Obj:TJSONObject;
 begin
   if Value=nil then Exit('{"$undefined":true}');
@@ -121,12 +129,13 @@ begin
       for I:=0 to Value.Count-1 do
       begin
         if I<>0 then Result:=Result+',';
-        Result:=Result+LifecycleValue(Value.Items[I],'');
+        Result:=Result+LifecycleValue(Value.Items[I],'',ScrumDates);
       end;
       Result:=Result+']';
     end;
     jtString:
-      if (Key='createdAt') or (Key='deletedAt') then
+      if ((Key='createdAt') or (Key='deletedAt') or (ScrumDates and ScrumHistoryDateField(Key))) and
+         (Length(Value.AsString)=24) and (Value.AsString[11]='T') and (Value.AsString[24]='Z') then
         Result:='{"$date":'+JsonString(Value.AsString)+'}'
       else Result:=JsonString(Value.AsString);
     jtObject:
@@ -140,7 +149,7 @@ begin
         for I:=0 to Keys.Count-1 do
         begin
           if I<>0 then Result:=Result+',';
-          Result:=Result+JsonString(Keys[I])+':'+LifecycleValue(Obj.Find(Keys[I]),Keys[I]);
+          Result:=Result+JsonString(Keys[I])+':'+LifecycleValue(Obj.Find(Keys[I]),Keys[I],ScrumDates);
         end;
         Result:=Result+'}';
       finally Keys.Free;end;
@@ -149,16 +158,21 @@ begin
   end;
 end;
 
-function ListLifecycleHash(Row:TJSONObject):string;
+function HashLifecycleRow(Row:TJSONObject; ScrumDates:Boolean):string;
 var I:Integer;Body:string;
 begin
   Body:='{';
   for I:=Low(ProtectedKeys) to High(ProtectedKeys) do
   begin
     if I<>Low(ProtectedKeys) then Body:=Body+',';
-    Body:=Body+JsonString(ProtectedKeys[I])+':'+LifecycleValue(Row.Find(ProtectedKeys[I]),ProtectedKeys[I]);
+    Body:=Body+JsonString(ProtectedKeys[I])+':'+LifecycleValue(Row.Find(ProtectedKeys[I]),ProtectedKeys[I],ScrumDates);
   end;
   Result:=Sha256Hex(Body+'}');
+end;
+
+function ListLifecycleHash(Row:TJSONObject):string;
+begin
+  Result:=HashLifecycleRow(Row,False);
 end;
 
 function CanonicalHistoryValue(Value:TJSONData):string;
@@ -168,7 +182,14 @@ end;
 
 function HistoryRowHash(Row:TJSONObject):string;
 begin
-  Result:=ListLifecycleHash(Row);
+  Result:=HashLifecycleRow(Row,Row.Get('entityType','')='scrum');
+end;
+
+function ValidHistoryRowHash(Row:TJSONObject):Boolean;
+var Stored:string;
+begin
+  Stored:=Row.Get('integrityHash','');
+  Result:=(Stored<>'') and ((Stored=HistoryRowHash(Row)) or (Stored=ListLifecycleHash(Row)));
 end;
 
 function ListReservationHash(Row:TJSONObject):string;

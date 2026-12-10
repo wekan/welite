@@ -4560,7 +4560,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     for I:=0 to Parts.Count-1 do
     begin
       Part:=Parts.Objects[I];
-      if HistoryRowHash(Part)<>Str(Part,'integrityHash') then Exit;
+      if not ValidHistoryRowHash(Part) then Exit;
       if Str(Part,'_id')=Str(Row,'_id') then
       begin
         if Str(Part,'integrityHash')<>Str(Row,'integrityHash') then Exit;
@@ -5510,7 +5510,7 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
     Result:=False;
     OperationId:=Str(Pending,'operationId');
     if (OperationId='') or (Pending.Find('worker')<>nil) or (Pending.Find('resolving')<>nil) or
-       (Str(Source,'integrityHash')='') or (HistoryRowHash(Source)<>Str(Source,'integrityHash')) or
+       not ValidHistoryRowHash(Source) or
        (Source.Get('undone',False)<>(Direction='undo')) then Exit;
     BeforeKey:='previousContent'; AfterKey:='newContent';
     if Direction='undo' then
@@ -5538,7 +5538,7 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
     Receipt:=nil; SavedReceipt:=nil;
     Timeline:=DocumentJson(Evidence[0][0]);
     try
-      if (Timeline=nil) or (HistoryRowHash(Timeline)<>Str(Timeline,'integrityHash')) or
+      if (Timeline=nil) or not ValidHistoryRowHash(Timeline) or
          not Timeline.Get('isCheckpoint',False) or (Str(Timeline,'changeType')<>'restored') or
          (Str(Timeline,'restoredFromId')<>Str(Source,'_id')) or (Str(Timeline,'restoredByUserId')<>UserId) or
          (Str(Timeline,'batchId')<>OperationId) or

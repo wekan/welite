@@ -99,7 +99,7 @@ begin
   Result:=Int64(Stamp.Date-Epoch.Date)*86400000+Stamp.Time;
 end;
 
-// The History hash treats createdAt and deletedAt as dates at any depth.
+// Encode Scrum snapshot dates with the BSON types used by the History hash.
 procedure EncodeHistoryContentDates(Value:TJSONData; Hints:TJSONData);
 var I:Integer; Name:string; Child,ChildHints:TJSONData; Parsed:TDateTime;
 begin
@@ -108,7 +108,7 @@ begin
     begin
       Name:=TJSONObject(Value).Names[I];
       Child:=Value.Items[I];
-      if ((Name='createdAt') or (Name='deletedAt')) and (Child is TJSONString) and
+      if ScrumHistoryDateField(Name) and (Child is TJSONString) and
          TryISO8601ToDate(Child.AsString,Parsed,True) then
       begin
         TJSONObject(Value).Items[I]:=TJSONInt64Number.Create(Milliseconds(Child.AsString));
