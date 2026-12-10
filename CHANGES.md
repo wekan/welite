@@ -29,6 +29,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Shared Chromium coverage verifies last-iteration captures from fixed-width
+  groups containing exact-count atoms in minicards and open card details.
 - Shared Chromium coverage verifies skipped zero-count captures inside
   unbounded String Template repeats in minicards and open card details.
 - Shared Chromium coverage verifies exact-one captures inside unbounded
