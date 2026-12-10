@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "পণ্যৰ বাকী কামৰ তালিকা",
   "scrum-backlog-help": "বাকী কামৰ অগ্ৰাধিকাৰ অনুসৰি কাম সজাওক। কাৰ্ডবোৰ পৰিকল্পিত বা সক্ৰিয় স্প্ৰিণ্টত নিযুক্ত কৰক।",
   "scrum-estimate": "অনুমান",
-  "scrum-show-more": "আৰু __count__ দেখুৱাওক"
+  "scrum-show-more": "আৰু __count__ দেখুৱাওক",
+  "scrum-import-preview": "পূৰ্বদৃশ্য",
+  "scrum-import-into-board-done": "Scrum পৰিকল্পনা আমদানি কৰা হ'ল আৰু ইতিহাসত লিপিবদ্ধ কৰা হ'ল।",
+  "scrum-import-choose-file": "প্ৰথমে এটা ফাইল বাছক।",
+  "scrum-import-invalid-file": "এই ফাইলটো বৈধ JSON নহয়।",
+  "scrum-import-preview-sprints": "স্প্ৰিণ্ট: __created__ টা নতুন, __matched__ টা এই ফলকত ইতিমধ্যে আছে, __skipped__ টা আমদানি কৰা নহ'ল",
+  "scrum-import-preview-releases": "ৰিলিজ: __created__ টা নতুন, __matched__ টা এই ফলকত ইতিমধ্যে আছে, __skipped__ টা আমদানি কৰা নহ'ল",
+  "scrum-import-preview-cards": "কাৰ্ড: __updated__ খন আপডেট কৰিবলগীয়া, __unchanged__ খন অপৰিৱৰ্তিত, __unmatched__ খন নিমিলা",
+  "scrum-import-preview-nothing": "সলনি কৰিবলৈ একো নাই: এই ফলকত ইতিমধ্যে এই পৰিকল্পনা আছে।",
+  "scrum-import-reference-omitted": "উৎসৰ এটা প্ৰসংগ পুনৰুদ্ধাৰ কৰিব পৰা নগ’ল: __reference__",
+  "scrum-import-card-not-matched": "এখন কাৰ্ড এই ফলকত পোৱা নগ'ল: __reference__",
+  "scrum-import-card-ambiguous": "এখন কাৰ্ড এই ফলকৰ এখনতকৈ অধিক কাৰ্ডৰ সৈতে মিলে: __reference__",
+  "scrum-import-card-on-another-board": "এখন কাৰ্ড আন এখন ফলকৰ আৰু অপৰিৱৰ্তিত ৰখা হ'ল: __reference__",
+  "scrum-import-record-ambiguous": "এটা স্প্ৰিণ্ট বা ৰিলিজ এই ফলকৰ এটাতকৈ অধিকৰ সৈতে মিলে: __reference__",
+  "scrum-import-record-not-imported": "এটা স্প্ৰিণ্ট, ৰিলিজ বা ঘটনা আমদানি কৰিব পৰা নগ'ল: __reference__",
+  "scrum-import-sprint-finished": "এখন কাৰ্ড সমাপ্ত স্প্ৰিণ্টলৈ নিয়া নহ'ল: __reference__",
+  "scrum-import-into-board-hint": "এটা WeKan ফলক ৰপ্তানি বা Scrum স্থানান্তৰ ফাইল বাছক। এই ফলকত ইতিমধ্যে থকা স্প্ৰিণ্ট আৰু ৰিলিজসমূহ সংযুক্ত কৰা হয়, কেতিয়াও দুগুণ কৰা নহয়। কাৰ্ডসমূহ ID, বা কাৰ্ড নম্বৰ আৰু শিৰোনামৰ দ্বাৰা মিলোৱা হয়; নিমিলা কাৰ্ডসমূহ তালিকাভুক্ত কৰা হয় আৰু অপৰিৱৰ্তিত ৰখা হয়। কি সলনি হ'ব চাবলৈ প্ৰথমে পূৰ্বদৰ্শন কৰক।"
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Produktwurklist",
   "scrum-backlog-help": "Oarderje it wurk neffens de rang yn de wurklist. Wiis kaarten ta oan in plande of aktive wurkperioade.",
   "scrum-estimate": "Skatting",
-  "scrum-show-more": "Noch __count__ sjen litte"
+  "scrum-show-more": "Noch __count__ sjen litte",
+  "scrum-import-preview": "Foarbyld",
+  "scrum-import-into-board-done": "De Scrum-planning is ymportearre en yn Skiednis fêstlein.",
+  "scrum-import-choose-file": "Kies earst in bestân.",
+  "scrum-import-invalid-file": "Dit bestân is gjin jildige JSON.",
+  "scrum-import-preview-sprints": "Sprints: __created__ nij, __matched__ al op dit boerd, __skipped__ net ymportearre",
+  "scrum-import-preview-releases": "Releases: __created__ nij, __matched__ al op dit boerd, __skipped__ net ymportearre",
+  "scrum-import-preview-cards": "Kaarten: __updated__ te bywurkjen, __unchanged__ net feroare, __unmatched__ net fûn",
+  "scrum-import-preview-nothing": "Neat te feroarjen: dit boerd hat dizze planning al.",
+  "scrum-import-reference-omitted": "In boarneferwizing koe net wersteld wurde: __reference__",
+  "scrum-import-card-not-matched": "In kaart waard net op dit boerd fûn: __reference__",
+  "scrum-import-card-ambiguous": "In kaart komt oerien mei mear as ien kaart op dit boerd: __reference__",
+  "scrum-import-card-on-another-board": "In kaart heart by in oar boerd en is net feroare: __reference__",
+  "scrum-import-record-ambiguous": "In sprint of release komt oerien mei mear as ien op dit boerd: __reference__",
+  "scrum-import-record-not-imported": "In sprint, release of barren koe net ymportearre wurde: __reference__",
+  "scrum-import-sprint-finished": "In kaart is net nei in ôfsletten sprint ferpleatst: __reference__",
+  "scrum-import-into-board-hint": "Kies in WeKan-boerdeksport of in Scrum-oerdrachtbestân. Sprints en releases dy't dit boerd al hat, wurde keppele, nea dûbele. Kaarten wurde fûn op ID, of op kaartnûmer en titel; kaarten dy't net oerienkomme wurde neamd en net feroare. Besjoch earst it foarbyld om te sjen wat der feroarje sil."
 }

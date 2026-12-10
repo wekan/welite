@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "لیستی کارە ماوەکانی بەرهەم",
   "scrum-backlog-help": "کارەکان بە ڕیزبەندی لیستی کارە ماوەکان ڕێک بخە. کارتەکان بۆ سپرینتێکی پلان بۆ دانراو یان چالاک دیاری بکە.",
   "scrum-estimate": "خەمڵاندن",
-  "scrum-show-more": "__count__ ی دیکە پیشان بدە"
+  "scrum-show-more": "__count__ ی دیکە پیشان بدە",
+  "scrum-import-preview": "پێشبینین",
+  "scrum-import-into-board-done": "پلاندانانی Scrum هاوردە کرا و لە مێژوودا تۆمار کرا.",
+  "scrum-import-choose-file": "سەرەتا فایلێک هەڵبژێرە.",
+  "scrum-import-invalid-file": "ئەم فایلە JSON ی دروست نییە.",
+  "scrum-import-preview-sprints": "سپرینتەکان: __created__ نوێ، __matched__ پێشتر لەم تەختەیەدا، __skipped__ هاوردە نەکران",
+  "scrum-import-preview-releases": "بڵاوکردنەوەکان: __created__ نوێ، __matched__ پێشتر لەم تەختەیەدا، __skipped__ هاوردە نەکران",
+  "scrum-import-preview-cards": "کارتەکان: __updated__ بۆ نوێکردنەوە، __unchanged__ نەگۆڕاو، __unmatched__ نەگونجاو",
+  "scrum-import-preview-nothing": "هیچ شتێک نییە بۆ گۆڕین: ئەم تەختەیە پێشتر ئەم پلاندانانەی هەیە.",
+  "scrum-import-reference-omitted": "نەتوانرا ئاماژەیەکی سەرچاوە بگەڕێندرێتەوە: __reference__",
+  "scrum-import-card-not-matched": "کارتێک لەم تەختەیەدا نەدۆزرایەوە: __reference__",
+  "scrum-import-card-ambiguous": "کارتێک لەگەڵ زیاتر لە یەک کارتی ئەم تەختەیە دەگونجێت: __reference__",
+  "scrum-import-card-on-another-board": "کارتێک سەر بە تەختەیەکی ترە و نەگۆڕاو هێڵرایەوە: __reference__",
+  "scrum-import-record-ambiguous": "سپرینت یان بڵاوکردنەوەیەک لەگەڵ زیاتر لە یەکێک لەم تەختەیەدا دەگونجێت: __reference__",
+  "scrum-import-record-not-imported": "سپرینت، بڵاوکردنەوە یان ڕووداوێک نەتوانرا هاوردە بکرێت: __reference__",
+  "scrum-import-sprint-finished": "کارتێک نەگوازرایەوە بۆ ناو سپرینتێکی تەواوبوو: __reference__",
+  "scrum-import-into-board-hint": "هەناردەیەکی تەختەی WeKan یان فایلێکی گواستنەوەی Scrum هەڵبژێرە. ئەو سپرینت و بڵاوکردنەوانەی ئەم تەختەیە پێشتر هەیەتی دەبەسترێنەوە، هەرگیز دووبارە ناکرێنەوە. کارتەکان بە ناسنامە، یان بە ژمارە و سەردێڕی کارت دەگونجێنرێن؛ ئەو کارتانەی ناگونجێن لیست دەکرێن و نەگۆڕاو دەمێننەوە. سەرەتا پێشبینین بکە بۆ ئەوەی ببینیت چی دەگۆڕێت."
 }

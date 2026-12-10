@@ -6519,7 +6519,8 @@ begin
         TransferAttribute('loss-record-ambiguous','scrum-import-record-ambiguous','A planning record matches more than one record: __reference__')+
         TransferAttribute('loss-record-not-imported','scrum-import-record-not-imported','A planning record could not be imported: __reference__')+
         TransferAttribute('loss-sprint-finished','scrum-import-sprint-finished','A card was not moved into a finished sprint: __reference__')+
-        '><summary>'+LabelText('scrum-import-preview','Preview')+' (Scrum)</summary><label>'+
+        '><summary>'+LabelText('scrum-import-preview','Preview')+' (Scrum)</summary><p>'+
+        LabelText('scrum-import-into-board-hint','Preview the transfer before importing.')+'</p><label>'+
         LabelText('scrum-import-choose-file','Choose a file first.')+
         '<input class="js-scrum-transfer-file" type="file" accept=".json,application/json"></label>'+
         '<button class="js-scrum-transfer-preview" type="button">'+LabelText('scrum-import-preview','Preview')+
@@ -11197,7 +11198,7 @@ var BoardId,SourceBoard,FormatName,Tbl,Col,Kind,Key,Collection,NativeTable,Write
               else
               begin
                 After.Add('releaseId',Releases.Strings[0]);
-                if Releases.Count>1 then After.Add('releaseIds',Releases.Clone);
+                After.Add('releaseIds',Releases.Clone);
               end;
             end;
           end;

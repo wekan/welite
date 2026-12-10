@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Ürün İş Listesi",
   "scrum-backlog-help": "İşleri iş listesindeki sırasına göre düzenleyin. Kartları planlanmış veya etkin bir sprinte atayın.",
   "scrum-estimate": "Tahmin",
-  "scrum-show-more": "__count__ tane daha göster"
+  "scrum-show-more": "__count__ tane daha göster",
+  "scrum-import-preview": "Önizleme",
+  "scrum-import-into-board-done": "Scrum planlaması içe aktarıldı ve geçmişe kaydedildi.",
+  "scrum-import-choose-file": "Önce bir dosya seçin.",
+  "scrum-import-invalid-file": "Bu dosya geçerli bir JSON dosyası değil.",
+  "scrum-import-preview-sprints": "Sprintler: __created__ yeni, __matched__ zaten bu panoda, __skipped__ içe aktarılmadı",
+  "scrum-import-preview-releases": "Sürümler: __created__ yeni, __matched__ zaten bu panoda, __skipped__ içe aktarılmadı",
+  "scrum-import-preview-cards": "Kartlar: __updated__ güncellenecek, __unchanged__ değişmedi, __unmatched__ eşleşmedi",
+  "scrum-import-preview-nothing": "Değiştirilecek bir şey yok: bu panoda bu planlama zaten var.",
+  "scrum-import-reference-omitted": "Bir kaynak başvurusu geri yüklenemedi: __reference__",
+  "scrum-import-card-not-matched": "Bu panoda bir kart bulunamadı: __reference__",
+  "scrum-import-card-ambiguous": "Bir kart bu panodaki birden fazla kartla eşleşiyor: __reference__",
+  "scrum-import-card-on-another-board": "Bir kart başka bir panoya ait olduğu için değiştirilmeden bırakıldı: __reference__",
+  "scrum-import-record-ambiguous": "Bir sprint veya sürüm bu panodaki birden fazla kayıtla eşleşiyor: __reference__",
+  "scrum-import-record-not-imported": "Bir sprint, sürüm veya etkinlik içe aktarılamadı: __reference__",
+  "scrum-import-sprint-finished": "Bir kart bitmiş bir sprinte taşınmadı: __reference__",
+  "scrum-import-into-board-hint": "Bir WeKan pano dışa aktarımı veya Scrum aktarım dosyası seçin. Bu panoda zaten bulunan sprintler ve sürümler bağlanır, asla çoğaltılmaz. Kartlar kimliklerine veya kart numarası ve başlığına göre eşleştirilir; eşleşmeyen kartlar listelenir ve değiştirilmeden bırakılır. Nelerin değişeceğini görmek için önce önizlemeyi açın."
 }

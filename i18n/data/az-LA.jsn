@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Məhsulun iş siyahısı",
   "scrum-backlog-help": "İşləri iş siyahısındakı sırasına görə düzün. Kartları planlaşdırılmış və ya aktiv sprintə təyin edin.",
   "scrum-estimate": "Qiymətləndirmə",
-  "scrum-show-more": "Daha __count__ göstər"
+  "scrum-show-more": "Daha __count__ göstər",
+  "scrum-import-preview": "Önizləmə",
+  "scrum-import-into-board-done": "Scrum planlaşdırması idxal edildi və Tarixçədə qeydə alındı.",
+  "scrum-import-choose-file": "Əvvəlcə fayl seçin.",
+  "scrum-import-invalid-file": "Bu fayl etibarlı JSON deyil.",
+  "scrum-import-preview-sprints": "Sprintlər: __created__ yeni, __matched__ artıq bu lövhədə mövcuddur, __skipped__ idxal edilməyib",
+  "scrum-import-preview-releases": "Buraxılışlar: __created__ yeni, __matched__ artıq bu lövhədə mövcuddur, __skipped__ idxal edilməyib",
+  "scrum-import-preview-cards": "Kartlar: __updated__ yenilənəcək, __unchanged__ dəyişməyəcək, __unmatched__ uyğun gəlməyib",
+  "scrum-import-preview-nothing": "Dəyişdiriləcək heç nə yoxdur: bu planlaşdırma artıq lövhədə mövcuddur.",
+  "scrum-import-reference-omitted": "Mənbə istinadını bərpa etmək mümkün olmadı: __reference__",
+  "scrum-import-card-not-matched": "Bu lövhədə kart tapılmadı: __reference__",
+  "scrum-import-card-ambiguous": "Kart bu lövhədə birdən çox karta uyğun gəlir: __reference__",
+  "scrum-import-card-on-another-board": "Kart başqa lövhəyə aiddir və dəyişməz saxlanılıb: __reference__",
+  "scrum-import-record-ambiguous": "Sprint və ya buraxılış bu lövhədə birdən çoxuna uyğun gəlir: __reference__",
+  "scrum-import-record-not-imported": "Sprint, buraxılış və ya hadisəni idxal etmək mümkün olmadı: __reference__",
+  "scrum-import-sprint-finished": "Kart bitmiş sprintə köçürülmədi: __reference__",
+  "scrum-import-into-board-hint": "WeKan lövhəsinin ixrac faylını və ya Scrum köçürmə faylını seçin. Bu lövhədə artıq mövcud olan sprintlər və buraxılışlarla əlaqə yaradılır, onlar təkrar yaradılmır. Kartlar identifikator və ya kart nömrəsi və başlığı üzrə uyğunlaşdırılır; uyğun gəlməyən kartlar siyahıya alınır və dəyişməz qalır. Nəyin dəyişəcəyini görmək üçün əvvəlcə önbaxışa baxın."
 }

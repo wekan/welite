@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Mahsulot vazifalari roʻyxati",
   "scrum-backlog-help": "Ishlarni vazifalar roʻyxatidagi oʻrniga qarab tartiblang. Kartalarni rejalashtirilgan yoki faol sprintga biriktiring.",
   "scrum-estimate": "Baho",
-  "scrum-show-more": "Yana __count__ ta ko‘rsatish"
+  "scrum-show-more": "Yana __count__ ta ko‘rsatish",
+  "scrum-import-preview": "Ko‘rib chiqish",
+  "scrum-import-into-board-done": "Scrum rejalashtirishi import qilindi va Tarixga yozildi.",
+  "scrum-import-choose-file": "Avval fayl tanlang.",
+  "scrum-import-invalid-file": "Bu fayl yaroqli JSON emas.",
+  "scrum-import-preview-sprints": "Sprintlar: __created__ ta yangi, __matched__ tasi bu taxtada mavjud, __skipped__ tasi import qilinmagan",
+  "scrum-import-preview-releases": "Relizlar: __created__ ta yangi, __matched__ tasi bu taxtada mavjud, __skipped__ tasi import qilinmagan",
+  "scrum-import-preview-cards": "Kartalar: __updated__ tasi yangilanadi, __unchanged__ tasi oʻzgarmaydi, __unmatched__ tasi mos kelmadi",
+  "scrum-import-preview-nothing": "Oʻzgartiriladigan hech narsa yoʻq: bu rejalashtirish taxtada allaqachon mavjud.",
+  "scrum-import-reference-omitted": "Manba havolasini tiklab boʻlmadi: __reference__",
+  "scrum-import-card-not-matched": "Bu taxtada karta topilmadi: __reference__",
+  "scrum-import-card-ambiguous": "Karta bu taxtadagi bir nechta kartaga mos keladi: __reference__",
+  "scrum-import-card-on-another-board": "Karta boshqa taxtaga tegishli va oʻzgartirilmagan: __reference__",
+  "scrum-import-record-ambiguous": "Sprint yoki reliz bu taxtadagi bir nechtasiga mos keladi: __reference__",
+  "scrum-import-record-not-imported": "Sprint, reliz yoki hodisani import qilib boʻlmadi: __reference__",
+  "scrum-import-sprint-finished": "Karta tugagan sprintga koʻchirilmadi: __reference__",
+  "scrum-import-into-board-hint": "WeKan taxta eksportini yoki Scrum koʻchirish faylini tanlang. Bu taxtada allaqachon mavjud sprint va relizlar bilan bogʻlanish yaratiladi, ular takroran yaratilmaydi. Kartalar identifikator yoki karta raqami va sarlavhasi boʻyicha moslanadi; mos kelmagan kartalar sanab oʻtiladi va oʻzgartirilmaydi. Nimalar oʻzgarishini koʻrish uchun avval oldindan koʻrishdan foydalaning."
 }

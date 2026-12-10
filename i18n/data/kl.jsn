@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Nioqqutissap suliassai utaqqisut",
   "scrum-backlog-help": "Suliassat suliassat utaqqisut inissisimaffiat malillugu tulleriiaarikkit. Kortsit sprintimut pilersaarutigineqartumut imaluunniit atuuttumut tunniukkit.",
   "scrum-estimate": "Angissuseq",
-  "scrum-show-more": "__count__ allat takukkit"
+  "scrum-show-more": "__count__ allat takukkit",
+  "scrum-import-preview": "Siumut takussutissaq",
+  "scrum-import-into-board-done": "Scrum-imik pilersaarusiaq eqqunneqarpoq Oqaluttuarisaanermilu allattorneqarluni.",
+  "scrum-import-choose-file": "Siullermik fiili toqqaruk.",
+  "scrum-import-invalid-file": "Fiili una JSON-itut atorsinnaanngilaq.",
+  "scrum-import-preview-sprints": "Sprintit: __created__ nutaat, __matched__ ilisarnaammi matumaniireersut, __skipped__ eqqunneqanngitsut",
+  "scrum-import-preview-releases": "Saqqummersitat: __created__ nutaat, __matched__ ilisarnaammi matumaniireersut, __skipped__ eqqunneqanngitsut",
+  "scrum-import-preview-cards": "Kortsit: __updated__ nutarterneqartussat, __unchanged__ allanngortinneqanngitsut, __unmatched__ naapertuunngitsut",
+  "scrum-import-preview-nothing": "Allanngortitassaqanngilaq: ilisarnaat una pilersaarusiamik matuminnga pigereerpoq.",
+  "scrum-import-reference-omitted": "Aallaavimmut innersuussut utertinneqarsinnaanngilaq: __reference__",
+  "scrum-import-card-not-matched": "Kortsi ilisarnaammi matumani nassaarineqanngilaq: __reference__",
+  "scrum-import-card-ambiguous": "Kortsi ilisarnaammi matumani kortsinut ataatsimit amerlanerusunut naapertuuppoq: __reference__",
+  "scrum-import-card-on-another-board": "Kortsi ilisarnaammut allamut atavoq allanngortinneqanngilarlu: __reference__",
+  "scrum-import-record-ambiguous": "Sprinti imaluunniit saqqummersitaq ilisarnaammi matumani ataatsimit amerlanerusunut naapertuuppoq: __reference__",
+  "scrum-import-record-not-imported": "Sprinti, saqqummersitaq imaluunniit pisoq eqqunneqarsinnaanngilaq: __reference__",
+  "scrum-import-sprint-finished": "Kortsi sprintimut naammassereersumut nuunneqanngilaq: __reference__",
+  "scrum-import-into-board-hint": "WeKan-ip ilisarnaataanik nuussineq imaluunniit Scrum-imik nuussinermi fiili toqqaruk. Sprintit saqqummersitallu ilisarnaatip matuma pigereersai atassuteqartinneqartarput, marloriaatinneqarneq ajorput. Kortsit ID-mikkut imaluunniit kortsip normuatigut qulequtaatigullu naapertuutsinneqartarput; kortsit naapertuunngitsut allattorneqartarput allanngortinneqaratik. Siullermik suut allanngussanersut takuniarlugit siumut takuuk."
 }

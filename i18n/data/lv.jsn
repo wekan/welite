@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Produkta darbu saraksts",
   "scrum-backlog-help": "Sakārtojiet darbus pēc to vietas darbu sarakstā. Piešķiriet kartiņas plānotam vai aktīvam sprintam.",
   "scrum-estimate": "Novērtējums",
-  "scrum-show-more": "Rādīt vēl __count__"
+  "scrum-show-more": "Rādīt vēl __count__",
+  "scrum-import-preview": "Priekšskatījums",
+  "scrum-import-into-board-done": "Scrum plānojums tika importēts un ierakstīts vēsturē.",
+  "scrum-import-choose-file": "Vispirms izvēlieties failu.",
+  "scrum-import-invalid-file": "Šis fails nav derīgs JSON.",
+  "scrum-import-preview-sprints": "Sprinti: __created__ jauni, __matched__ jau šajā dēlī, __skipped__ nav importēti",
+  "scrum-import-preview-releases": "Laidieni: __created__ jauni, __matched__ jau šajā dēlī, __skipped__ nav importēti",
+  "scrum-import-preview-cards": "Kartītes: __updated__ jāatjaunina, __unchanged__ nemainītas, __unmatched__ bez atbilstības",
+  "scrum-import-preview-nothing": "Nav ko mainīt: šis plānojums jau ir šajā dēlī.",
+  "scrum-import-reference-omitted": "Neizdevās atjaunot atsauci uz avotu: __reference__",
+  "scrum-import-card-not-matched": "Šajā dēlī netika atrasta kartīte: __reference__",
+  "scrum-import-card-ambiguous": "Kartīte atbilst vairāk nekā vienai šī dēļa kartītei: __reference__",
+  "scrum-import-card-on-another-board": "Kartīte pieder citam dēlim un tika atstāta nemainīta: __reference__",
+  "scrum-import-record-ambiguous": "Sprints vai laidiens atbilst vairāk nekā vienam šī dēļa ierakstam: __reference__",
+  "scrum-import-record-not-imported": "Neizdevās importēt sprintu, laidienu vai notikumu: __reference__",
+  "scrum-import-sprint-finished": "Kartīte netika pārvietota uz pabeigtu sprintu: __reference__",
+  "scrum-import-into-board-hint": "Izvēlieties WeKan dēļa eksportu vai Scrum pārsūtīšanas failu. Šajā dēlī jau esošie sprinti un laidieni tiek sasaistīti, nekad netiek dublēti. Kartītes tiek saskaņotas pēc ID vai kartītes numura un nosaukuma; neatbilstošās kartītes tiek uzskaitītas un atstātas nemainītas. Vispirms apskatiet priekšskatījumu, lai redzētu, kas mainīsies."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Umsebenzi wemveliso osalindileyo",
   "scrum-backlog-help": "Cwangcisa umsebenzi ngokwenqanaba lomsebenzi osalindileyo. Yabela amakhadi kwi-sprint ecwangcisiweyo okanye esebenzayo.",
   "scrum-estimate": "Uqikelelo",
-  "scrum-show-more": "Bonisa ezinye eziyi-__count__"
+  "scrum-show-more": "Bonisa ezinye eziyi-__count__",
+  "scrum-import-preview": "Jonga kuqala",
+  "scrum-import-into-board-done": "Ucwangciso lwe-Scrum lungenisiwe lwaza lwarekhodwa kwiMbali.",
+  "scrum-import-choose-file": "Khetha ifayile kuqala.",
+  "scrum-import-invalid-file": "Le fayile ayiyo i-JSON esebenzayo.",
+  "scrum-import-preview-sprints": "Ii-sprint: __created__ ezintsha, __matched__ esele zikule bhodi, __skipped__ ezingangeniswanga",
+  "scrum-import-preview-releases": "Ukukhutshwa: __created__ okutsha, __matched__ okusele kukule bhodi, __skipped__ okungangeniswanga",
+  "scrum-import-preview-cards": "Amakhadi: __updated__ aza kuhlaziywa, __unchanged__ angatshintshwanga, __unmatched__ angahambelaniyo",
+  "scrum-import-preview-nothing": "Akukho nto iza kutshintshwa: le bhodi sele inolu cwangciso.",
+  "scrum-import-reference-omitted": "Isalathiso somthombo asikwazanga ukubuyiselwa: __reference__",
+  "scrum-import-card-not-matched": "Ikhadi alifunyanwanga kule bhodi: __reference__",
+  "scrum-import-card-ambiguous": "Ikhadi lihambelana namakhadi angaphezu kwelinye kule bhodi: __reference__",
+  "scrum-import-card-on-another-board": "Ikhadi lelenye ibhodi kwaye lishiywe lingatshintshwanga: __reference__",
+  "scrum-import-record-ambiguous": "I-sprint okanye ukukhutshwa kuhambelana nokungaphezu kokunye kule bhodi: __reference__",
+  "scrum-import-record-not-imported": "I-sprint, ukukhutshwa okanye isiganeko asikwazanga ukungeniswa: __reference__",
+  "scrum-import-sprint-finished": "Ikhadi alihanjiswanga kwi-sprint egqityiweyo: __reference__",
+  "scrum-import-into-board-hint": "Khetha ifayile yebhodi ekhutshwe kwi-WeKan okanye ifayile yokudlulisa i-Scrum. Ii-sprint nokukhutshwa esele kukho kule bhodi kuyaqhagamshelwa, akuphindwa. Amakhadi athelekiswa nge-ID, okanye ngenombolo yekhadi nesihloko; amakhadi angahambelaniyo adweliswa aze ashiywe engatshintshwanga. Jonga kuqala ukuze ubone okuza kutshintsha."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Ibisigaye vy'igicuruzwa",
   "scrum-backlog-help": "Tondeka akazi ukurikije urwego mu bisigaye. Shira amakarata muri sprint yateguwe canke iriko irakora.",
   "scrum-estimate": "Ubunini",
-  "scrum-show-more": "Erekana ibindi __count__"
+  "scrum-show-more": "Erekana ibindi __count__",
+  "scrum-import-preview": "Raba imbere",
+  "scrum-import-into-board-done": "Ugutegura kwa Scrum kwinjijwe kandi kwanditswe muri Kahise.",
+  "scrum-import-choose-file": "Banza uhitemwo idosiye.",
+  "scrum-import-invalid-file": "Iyi dosiye si JSON yemewe.",
+  "scrum-import-preview-sprints": "Ama-sprint: __created__ mashasha, __matched__ asanzwe kuri iki capa, __skipped__ atinjijwe",
+  "scrum-import-preview-releases": "Amasohorwa: __created__ mashasha, __matched__ asanzwe kuri iki capa, __skipped__ atinjijwe",
+  "scrum-import-preview-cards": "Amakarata: __updated__ yo gushirwa ku gihe, __unchanged__ adahindutse, __unmatched__ adahuye",
+  "scrum-import-preview-nothing": "Nta co guhindura: iki capa gisanzwe gifise uku gutegura.",
+  "scrum-import-reference-omitted": "Icerekana inkomoko nticashoboye gusubizwaho: __reference__",
+  "scrum-import-card-not-matched": "Ikarata ntiyabonetse kuri iki capa: __reference__",
+  "scrum-import-card-ambiguous": "Ikarata ihuye n'amakarata arenze imwe kuri iki capa: __reference__",
+  "scrum-import-card-on-another-board": "Ikarata ni iy'ikindi capa kandi yasigaye uko iri: __reference__",
+  "scrum-import-record-ambiguous": "Sprint canke isohorwa bihuye n'ibirenze kimwe kuri iki capa: __reference__",
+  "scrum-import-record-not-imported": "Sprint, isohorwa canke ikibaye ntivyashoboye kwinjizwa: __reference__",
+  "scrum-import-sprint-finished": "Ikarata ntiyimuriwe muri sprint yarangiye: __reference__",
+  "scrum-import-into-board-hint": "Hitamwo idosiye y'icapa ca WeKan yasohowe canke idosiye yo kwimura Scrum. Ama-sprint n'amasohorwa iki capa gisanzwe gifise birahuzwa, ntibisubirwamwo. Amakarata ahuzwa na ID, canke n'inomero y'ikarata n'umutwe; amakarata adahuye arandikwa agasigara uko ari. Banza urabe imbere kugira umenye ivyo bizohinduka."
 }

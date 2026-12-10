@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Àkọjọ iṣẹ́ tó kù fún ọjà",
   "scrum-backlog-help": "Ṣètò iṣẹ́ gẹ́gẹ́ bí ipò rẹ̀ nínú àkọjọ iṣẹ́ tó kù. Yan àkókò iṣẹ́ kúkúrú tí a ti ṣètò tàbí tó ń lọ lọ́wọ́ fún àwọn káàdì.",
   "scrum-estimate": "Ìṣírò iye iṣẹ́",
-  "scrum-show-more": "Ṣàfihàn __count__ sí i"
+  "scrum-show-more": "Ṣàfihàn __count__ sí i",
+  "scrum-import-preview": "Awotẹlẹ",
+  "scrum-import-into-board-done": "A ti gbe eto Scrum wọle a si ti kọ ọ silẹ ninu Itan.",
+  "scrum-import-choose-file": "Yan faili ni akọkọ.",
+  "scrum-import-invalid-file": "Faili yii kii ṣe JSON to wulo.",
+  "scrum-import-preview-sprints": "Awọn sprint: __created__ tuntun, __matched__ ti wa lori pátákó yii tẹlẹ, __skipped__ ko gbe wọle",
+  "scrum-import-preview-releases": "Awọn itusilẹ: __created__ tuntun, __matched__ ti wa lori pátákó yii tẹlẹ, __skipped__ ko gbe wọle",
+  "scrum-import-preview-cards": "Awọn kaadi: __updated__ lati ṣe imudojuiwọn, __unchanged__ laiyipada, __unmatched__ ko baamu",
+  "scrum-import-preview-nothing": "Ko si nkan lati yipada: pátákó yii ti ni eto yii tẹlẹ.",
+  "scrum-import-reference-omitted": "A kò lè mú ìtọ́kasí orísun kan padà: __reference__",
+  "scrum-import-card-not-matched": "A ko ri kaadi kan lori pátákó yii: __reference__",
+  "scrum-import-card-ambiguous": "Kaadi kan baamu ju kaadi kan lọ lori pátákó yii: __reference__",
+  "scrum-import-card-on-another-board": "Kaadi kan jẹ ti pátákó miiran a si fi silẹ laiyipada: __reference__",
+  "scrum-import-record-ambiguous": "Sprint tabi itusilẹ kan baamu ju ọkan lọ lori pátákó yii: __reference__",
+  "scrum-import-record-not-imported": "A ko le gbe sprint, itusilẹ tabi iṣẹlẹ kan wọle: __reference__",
+  "scrum-import-sprint-finished": "A ko gbe kaadi kan sinu sprint ti o ti pari: __reference__",
+  "scrum-import-into-board-hint": "Yan gbigbe jade pátákó WeKan tabi faili gbigbe Scrum. Awọn sprint ati awọn itusilẹ ti pátákó yii ti ni tẹlẹ ni a so pọ, a ko ṣe ẹda wọn rara. A ba awọn kaadi mu nipasẹ ID, tabi nipasẹ nọmba kaadi ati akọle; awọn kaadi ti ko baamu ni a ṣe akojọ ati fi silẹ laiyipada. Wo awotẹlẹ ni akọkọ lati ri ohun ti yoo yipada."
 }

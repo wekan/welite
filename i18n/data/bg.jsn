@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Продуктов списък със задачи",
   "scrum-backlog-help": "Подредете работата по реда в списъка със задачи. Задайте на картите планиран или активен спринт.",
   "scrum-estimate": "Оценка",
-  "scrum-show-more": "Показване на още __count__"
+  "scrum-show-more": "Показване на още __count__",
+  "scrum-import-preview": "Предварителен преглед",
+  "scrum-import-into-board-done": "Scrum планирането е импортирано и записано в историята.",
+  "scrum-import-choose-file": "Първо изберете файл.",
+  "scrum-import-invalid-file": "Този файл не е валиден JSON.",
+  "scrum-import-preview-sprints": "Спринтове: __created__ нови, __matched__ вече в това табло, __skipped__ неимпортирани",
+  "scrum-import-preview-releases": "Издания: __created__ нови, __matched__ вече в това табло, __skipped__ неимпортирани",
+  "scrum-import-preview-cards": "Карти: __updated__ за обновяване, __unchanged__ непроменени, __unmatched__ без съответствие",
+  "scrum-import-preview-nothing": "Няма нищо за промяна: това табло вече съдържа това планиране.",
+  "scrum-import-reference-omitted": "Препратка към източника не можа да бъде възстановена: __reference__",
+  "scrum-import-card-not-matched": "Карта не е намерена в това табло: __reference__",
+  "scrum-import-card-ambiguous": "Една карта съответства на повече от една карта в това табло: __reference__",
+  "scrum-import-card-on-another-board": "Карта принадлежи на друго табло и е оставена непроменена: __reference__",
+  "scrum-import-record-ambiguous": "Спринт или издание съответства на повече от един запис в това табло: __reference__",
+  "scrum-import-record-not-imported": "Неуспешно импортиране на спринт, издание или събитие: __reference__",
+  "scrum-import-sprint-finished": "Карта не е преместена в завършен спринт: __reference__",
+  "scrum-import-into-board-hint": "Изберете експортирано табло на WeKan или файл за прехвърляне на Scrum. Спринтовете и изданията, които вече съществуват в това табло, се свързват и никога не се дублират. Картите се съпоставят по ID или по номер и заглавие; картите без съответствие се изброяват и остават непроменени. Първо прегледайте какво ще се промени."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Листа захтева производа",
   "scrum-backlog-help": "Поређајте посао према редоследу на листи захтева. Доделите картице планираном или активном спринту.",
   "scrum-estimate": "Процена",
-  "scrum-show-more": "Прикажи још __count__"
+  "scrum-show-more": "Прикажи још __count__",
+  "scrum-import-preview": "Преглед пре увоза",
+  "scrum-import-into-board-done": "Scrum планирање је увезено и забележено у историји.",
+  "scrum-import-choose-file": "Прво изаберите датотеку.",
+  "scrum-import-invalid-file": "Ова датотека није исправан JSON.",
+  "scrum-import-preview-sprints": "Спринтови: __created__ нових, __matched__ већ на овој табли, __skipped__ није увезено",
+  "scrum-import-preview-releases": "Издања: __created__ нових, __matched__ већ на овој табли, __skipped__ није увезено",
+  "scrum-import-preview-cards": "Картице: __updated__ за ажурирање, __unchanged__ непромењених, __unmatched__ неупарених",
+  "scrum-import-preview-nothing": "Нема промена: ова табла већ садржи ово планирање.",
+  "scrum-import-reference-omitted": "Изворна референца није могла да се врати: __reference__",
+  "scrum-import-card-not-matched": "Картица није пронађена на овој табли: __reference__",
+  "scrum-import-card-ambiguous": "Картица одговара већем броју картица на овој табли: __reference__",
+  "scrum-import-card-on-another-board": "Картица припада другој табли и остала је непромењена: __reference__",
+  "scrum-import-record-ambiguous": "Спринт или издање одговара већем броју ставки на овој табли: __reference__",
+  "scrum-import-record-not-imported": "Спринт, издање или догађај није могуће увести: __reference__",
+  "scrum-import-sprint-finished": "Картица није премештена у завршени спринт: __reference__",
+  "scrum-import-into-board-hint": "Изаберите извоз WeKan табле или датотеку за пренос Scrum-а. Спринтови и издања који већ постоје на овој табли повезују се, никада се не дуплирају. Картице се упарују према ID-ју или броју и наслову; неупарене картице приказују се и остају непромењене. Прво прегледајте промене."
 }

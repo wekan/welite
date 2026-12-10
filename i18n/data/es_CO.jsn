@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Lista de trabajo del producto",
   "scrum-backlog-help": "Ordena el trabajo por su posición en la lista de trabajo pendiente. Asigna tarjetas a una iteración planificada o activa.",
   "scrum-estimate": "Estimación",
-  "scrum-show-more": "Mostrar __count__ más"
+  "scrum-show-more": "Mostrar __count__ más",
+  "scrum-import-preview": "Vista previa",
+  "scrum-import-into-board-done": "La planificación Scrum se ha importado y registrado en el Historial.",
+  "scrum-import-choose-file": "Elige primero un archivo.",
+  "scrum-import-invalid-file": "Este archivo no contiene JSON válido.",
+  "scrum-import-preview-sprints": "Iteraciones: __created__ nuevas, __matched__ ya presentes en este tablero, __skipped__ no importadas",
+  "scrum-import-preview-releases": "Versiones: __created__ nuevas, __matched__ ya presentes en este tablero, __skipped__ no importadas",
+  "scrum-import-preview-cards": "Tarjetas: __updated__ por actualizar, __unchanged__ sin cambios, __unmatched__ sin coincidencia",
+  "scrum-import-preview-nothing": "Nada que cambiar: este tablero ya tiene esta planificación.",
+  "scrum-import-reference-omitted": "No se pudo restaurar una referencia del origen: __reference__",
+  "scrum-import-card-not-matched": "No se ha encontrado una tarjeta en este tablero: __reference__",
+  "scrum-import-card-ambiguous": "Una tarjeta coincide con varias tarjetas de este tablero: __reference__",
+  "scrum-import-card-on-another-board": "Una tarjeta pertenece a otro tablero y se ha dejado sin cambios: __reference__",
+  "scrum-import-record-ambiguous": "Una iteración o versión coincide con varias de este tablero: __reference__",
+  "scrum-import-record-not-imported": "No se ha podido importar una iteración, versión o evento: __reference__",
+  "scrum-import-sprint-finished": "No se ha movido una tarjeta a una iteración finalizada: __reference__",
+  "scrum-import-into-board-hint": "Elige una exportación de un tablero WeKan o un archivo de transferencia Scrum. Las iteraciones y versiones que ya existen en este tablero se vinculan, nunca se duplican. Las tarjetas se emparejan por ID o por número de tarjeta y título; las tarjetas sin coincidencia se enumeran y se dejan sin cambios. Consulta primero la vista previa para ver los cambios previstos."
 }

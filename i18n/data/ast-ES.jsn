@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Reserva de trabayu del productu",
   "scrum-backlog-help": "Ordena'l trabayu pola so posición na reserva. Asigna tarxetes a una iteración planificada o activa.",
   "scrum-estimate": "Estimación",
-  "scrum-show-more": "Amosar __count__ más"
+  "scrum-show-more": "Amosar __count__ más",
+  "scrum-import-preview": "Vista previa",
+  "scrum-import-into-board-done": "La planificación Scrum importóse y rexistróse nel Historial.",
+  "scrum-import-choose-file": "Escueyi primero un ficheru.",
+  "scrum-import-invalid-file": "Esti ficheru nun ye JSON válidu.",
+  "scrum-import-preview-sprints": "Iteraciones: __created__ nueves, __matched__ yá nesti tableru, __skipped__ non importaes",
+  "scrum-import-preview-releases": "Llanzamientos: __created__ nuevos, __matched__ yá nesti tableru, __skipped__ non importaos",
+  "scrum-import-preview-cards": "Tarxetes: __updated__ pa anovar, __unchanged__ ensin cambeos, __unmatched__ ensin coincidencia",
+  "scrum-import-preview-nothing": "Nun hai nada que camudar: esta planificación yá ta nel tableru.",
+  "scrum-import-reference-omitted": "Nun se pudo restaurar una referencia d'orixe: __reference__",
+  "scrum-import-card-not-matched": "Nun s'atopó una tarxeta nesti tableru: __reference__",
+  "scrum-import-card-ambiguous": "Una tarxeta coincide con más d'una tarxeta nesti tableru: __reference__",
+  "scrum-import-card-on-another-board": "Una tarxeta pertenez a otru tableru y dexóse ensin cambeos: __reference__",
+  "scrum-import-record-ambiguous": "Una iteración o un llanzamientu coincide con más d'un rexistru nesti tableru: __reference__",
+  "scrum-import-record-not-imported": "Nun se pudo importar una iteración, un llanzamientu o un eventu: __reference__",
+  "scrum-import-sprint-finished": "Nun se movió una tarxeta a una iteración acabada: __reference__",
+  "scrum-import-into-board-hint": "Escueyi un ficheru d'esportación d'un tableru WeKan o de tresferencia Scrum. Les iteraciones y los llanzamientos que yá tán nesti tableru enllácense, nunca se dupliquen. Les tarxetes emparéyense por ID, o por númberu y títulu de la tarxeta; les que nun coinciden amuésense nuna llista y déxense ensin cambeos. Mira primero la vista previa pa ver qué va camudar."
 }

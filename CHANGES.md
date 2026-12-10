@@ -2191,6 +2191,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Localize the Scrum import preview for an existing board and keep the
+  release list on cards assigned to a single release. The shared Chromium
+  spec checks preview, matching, unmatched cards and repeat imports in
+  seven languages.
+
 - Import Scrum planning with a native WeKan board export in the same
   transaction as the board. Remap sprint, release, card, list and estimate
   field references, preserve observation timestamps and zero estimates,

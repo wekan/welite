@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Nxaxamelo wa Ntirho wa Xiendliwa",
   "scrum-backlog-help": "Hlela ntirho hi xiyimo xa ntirho lowu salaka. Avela makhadi eka sprint leyi pulaniweke kumbe leyi tirhaka.",
   "scrum-estimate": "Ringanyeta",
-  "scrum-show-more": "Kombisa swin’wana swa __count__"
+  "scrum-show-more": "Kombisa swin’wana swa __count__",
+  "scrum-import-preview": "Languta ka ha ri nkarhi",
+  "scrum-import-into-board-done": "Ku pulana ka Scrum ku nghenisiwile naswona ku tsariwile eka Matimu.",
+  "scrum-import-choose-file": "Hlawula fayili ku sungula.",
+  "scrum-import-invalid-file": "Fayili leyi a hi JSON leyi tirhaka.",
+  "scrum-import-preview-sprints": "Ti-Sprint: __created__ letintshwa, __matched__ se ti ri eka bodo leyi, __skipped__ a ti nghenisiwanga",
+  "scrum-import-preview-releases": "Ku humesiwa: __created__ kuntshwa, __matched__ se ku ri eka bodo leyi, __skipped__ a ku nghenisiwanga",
+  "scrum-import-preview-cards": "Makhadi: __updated__ yo pfuxeta, __unchanged__ a ma cinciwanga, __unmatched__ a ma fambelananga",
+  "scrum-import-preview-nothing": "Ku hava swo cinca: bodo leyi se yi ni ku pulana loku.",
+  "scrum-import-reference-omitted": "Xikombo xa xihlovo a xi koteki ku vuyisiwa: __reference__",
+  "scrum-import-card-not-matched": "Khadi a ri kumekanga eka bodo leyi: __reference__",
+  "scrum-import-card-ambiguous": "Khadi ri fambelana na makhadi yo tlula rin'we eka bodo leyi: __reference__",
+  "scrum-import-card-on-another-board": "Khadi i ra bodo yin'wana naswona ri tshikiwile ri nga cinciwanga: __reference__",
+  "scrum-import-record-ambiguous": "Sprint kumbe ku humesiwa swi fambelana na swo tlula xin'we eka bodo leyi: __reference__",
+  "scrum-import-record-not-imported": "Sprint, ku humesiwa kumbe xiendlakalo a swi kotekanga ku nghenisiwa: __reference__",
+  "scrum-import-sprint-finished": "Khadi a ri rhurhiseriwanga eka sprint leyi heleke: __reference__",
+  "scrum-import-into-board-hint": "Hlawula fayili yo humesa bodo ya WeKan kumbe fayili yo rhurhisa ya Scrum. Ti-sprint na ku humesiwa leswi bodo leyi se yi nga na swona swa hlanganisiwa, a swi phindhiwi. Makhadi ma fambelanisiwa hi ID, kumbe hi nomboro ya khadi na nhloko-mhaka; makhadi lama nga fambelaniki ma kombisiwa naswona ma tshikiwa ma nga cinciwanga. Langutisisa ku sungula ku vona leswi nga ta cinca."
 }

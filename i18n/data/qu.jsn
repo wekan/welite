@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Producto ruranakuna (Backlog)",
   "scrum-backlog-help": "Llamk'ayta ruranakuna patanman hina siqichay. Kartakunata yuyaychasqa utaq kawsaq sprintman churay.",
   "scrum-estimate": "Chaninchay",
-  "scrum-show-more": "__count__ aswan rikuchiy"
+  "scrum-show-more": "__count__ aswan rikuchiy",
+  "scrum-import-preview": "Ñawpaqta qhaway",
+  "scrum-import-into-board-done": "Scrum yuyaychayqa yaykuchisqam Historiapitaq qillqasqam.",
+  "scrum-import-choose-file": "Ñawpaqta huk willañiqita akllay.",
+  "scrum-import-invalid-file": "Kay willañiqiqa manam allin JSONchu.",
+  "scrum-import-preview-sprints": "Sprintkuna: __created__ musuq, __matched__ ñam kay pirqapi, __skipped__ mana yaykuchisqa",
+  "scrum-import-preview-releases": "Lluqsiykuna: __created__ musuq, __matched__ ñam kay pirqapi, __skipped__ mana yaykuchisqa",
+  "scrum-import-preview-cards": "Kartakuna: __updated__ musuqyachinapaq, __unchanged__ mana tikrasqa, __unmatched__ mana tupaq",
+  "scrum-import-preview-nothing": "Manam imapas tikranapaq kanchu: kay pirqaqa ñam kay yuyaychayniyuq.",
+  "scrum-import-reference-omitted": "Huk pukyu riqsichiyqa manam kutichiyta atikurqachu: __reference__",
+  "scrum-import-card-not-matched": "Huk kartaqa manam kay pirqapi tarikurqachu: __reference__",
+  "scrum-import-card-ambiguous": "Huk kartaqa kay pirqapi hukmanta aswan kartakunawanmi tupan: __reference__",
+  "scrum-import-card-on-another-board": "Huk kartaqa huk pirqapam, mana tikrasqataq qhiparqa: __reference__",
+  "scrum-import-record-ambiguous": "Huk sprint utaq lluqsiyqa kay pirqapi hukmanta aswanwanmi tupan: __reference__",
+  "scrum-import-record-not-imported": "Huk sprint, lluqsiy utaq ruray manam yaykuchiyta atikurqachu: __reference__",
+  "scrum-import-sprint-finished": "Huk kartaqa manam tukusqa sprintman astakurqachu: __reference__",
+  "scrum-import-into-board-hint": "WeKan pirqa hurqusqata utaq Scrum apachiy willañiqita akllay. Kay pirqap ñam kapuqnin sprintkuna lluqsiykunapas t'inkisqam kanku, manam hayk'aqpas iskaychasqachu. Kartakunaqa IDnkuwanmi tupachikun, utaq karta yupayninwan sutinwan; mana tupaq kartakunaqa sutisuyusqam mana tikrasqataq qhipanku. Ñawpaqta ñawpaqmanta qhaway ima tikrakunanta rikunaykipaq."
 }

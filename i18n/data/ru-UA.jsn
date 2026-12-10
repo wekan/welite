@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Бэклог продукта",
   "scrum-backlog-help": "Упорядочьте работу по позиции в бэклоге. Назначьте карточки запланированному или активному спринту.",
   "scrum-estimate": "Оценка",
-  "scrum-show-more": "Показать ещё __count__"
+  "scrum-show-more": "Показать ещё __count__",
+  "scrum-import-preview": "Предварительный просмотр",
+  "scrum-import-into-board-done": "Планирование Scrum импортировано и записано в историю.",
+  "scrum-import-choose-file": "Сначала выберите файл.",
+  "scrum-import-invalid-file": "Этот файл не является корректным JSON.",
+  "scrum-import-preview-sprints": "Спринты: __created__ новых, __matched__ уже на этой доске, __skipped__ не импортировано",
+  "scrum-import-preview-releases": "Выпуски: __created__ новых, __matched__ уже на этой доске, __skipped__ не импортировано",
+  "scrum-import-preview-cards": "Карточки: __updated__ для обновления, __unchanged__ без изменений, __unmatched__ без соответствия",
+  "scrum-import-preview-nothing": "Нет изменений: на этой доске уже есть это планирование.",
+  "scrum-import-reference-omitted": "Не удалось восстановить ссылку на источник: __reference__",
+  "scrum-import-card-not-matched": "Карточка не найдена на этой доске: __reference__",
+  "scrum-import-card-ambiguous": "Карточке соответствует несколько карточек на этой доске: __reference__",
+  "scrum-import-card-on-another-board": "Карточка принадлежит другой доске и оставлена без изменений: __reference__",
+  "scrum-import-record-ambiguous": "Спринту или выпуску соответствует несколько элементов на этой доске: __reference__",
+  "scrum-import-record-not-imported": "Не удалось импортировать спринт, выпуск или событие: __reference__",
+  "scrum-import-sprint-finished": "Карточка не была перемещена в завершённый спринт: __reference__",
+  "scrum-import-into-board-hint": "Выберите экспорт доски WeKan или файл переноса Scrum. Уже существующие на доске спринты и выпуски связываются, а не дублируются. Карточки сопоставляются по ID или по номеру и названию карточки; карточки без соответствия выводятся в списке и остаются без изменений. Сначала просмотрите предварительный результат, чтобы увидеть будущие изменения."
 }

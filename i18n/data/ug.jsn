@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "مەھسۇلاتنىڭ كۈتۈۋاتقان ئىشلىرى",
   "scrum-backlog-help": "ئىشلارنى كۈتۈۋاتقان ئىشلار رەت نومۇرى بويىچە رەتلەڭ. كارتىلارنى پىلانلانغان ياكى ئاكتىپ سپرېنتقا تەقسىم قىلىڭ.",
   "scrum-estimate": "مۆلچەر",
-  "scrum-show-more": "يەنە __count__ نى كۆرسەت"
+  "scrum-show-more": "يەنە __count__ نى كۆرسەت",
+  "scrum-import-preview": "ئالدىن كۆرۈش",
+  "scrum-import-into-board-done": "Scrum پىلانى ئەكىرىلدى ۋە تارىختا خاتىرىلەندى.",
+  "scrum-import-choose-file": "ئالدى بىلەن ھۆججەت تاللاڭ.",
+  "scrum-import-invalid-file": "بۇ ھۆججەت ئىناۋەتلىك JSON ئەمەس.",
+  "scrum-import-preview-sprints": "سپرېنتلار: __created__ يېڭى، __matched__ بۇ تاختىدا بار، __skipped__ ئەكىرىلمىدى",
+  "scrum-import-preview-releases": "نەشرلەر: __created__ يېڭى، __matched__ بۇ تاختىدا بار، __skipped__ ئەكىرىلمىدى",
+  "scrum-import-preview-cards": "كارتىلار: __updated__ يېڭىلىنىدۇ، __unchanged__ ئۆزگەرمەيدۇ، __unmatched__ ماس كەلمىدى",
+  "scrum-import-preview-nothing": "ئۆزگەرتىدىغان نەرسە يوق: بۇ تاختىدا بۇ پىلان ئاللىبۇرۇن بار.",
+  "scrum-import-reference-omitted": "مەنبە پايدىلىنىشىنى ئەسلىگە كەلتۈرگىلى بولمىدى: __reference__",
+  "scrum-import-card-not-matched": "بۇ تاختىدا بىر كارتا تېپىلمىدى: __reference__",
+  "scrum-import-card-ambiguous": "بىر كارتا بۇ تاختىدىكى بىردىن كۆپ كارتىغا ماس كېلىدۇ: __reference__",
+  "scrum-import-card-on-another-board": "بىر كارتا باشقا تاختىغا تەۋە، ئۆز پېتى قالدى: __reference__",
+  "scrum-import-record-ambiguous": "بىر سپرېنت ياكى نەشر بۇ تاختىدىكى بىردىن كۆپىگە ماس كېلىدۇ: __reference__",
+  "scrum-import-record-not-imported": "بىر سپرېنت، نەشر ياكى ھادىسىنى ئەكىرگىلى بولمىدى: __reference__",
+  "scrum-import-sprint-finished": "بىر كارتا تاماملانغان سپرېنتقا يۆتكەلمىدى: __reference__",
+  "scrum-import-into-board-hint": "WeKan تاختا ئېكسپورتى ياكى Scrum يۆتكەش ھۆججىتىنى تاللاڭ. بۇ تاختىدا بار سپرېنت ۋە نەشرلەر ئۇلىنىدۇ، ھەرگىز تەكرارلانمايدۇ. كارتىلار ID، ياكى كارتا نومۇرى ۋە ماۋزۇسى بويىچە ماسلاشتۇرۇلىدۇ؛ ماس كەلمىگەن كارتىلار كۆرسىتىلىپ ئۆز پېتى قالىدۇ. نېمىنىڭ ئۆزگىرىدىغانلىقىنى كۆرۈش ئۈچۈن ئالدى بىلەن ئالدىن كۆرۈڭ."
 }

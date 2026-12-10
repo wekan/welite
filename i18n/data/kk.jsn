@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Өнімнің тапсырмалар тізімі",
   "scrum-backlog-help": "Жұмысты тапсырмалар тізіміндегі басымдығы бойынша реттеңіз. Карточкаларды жоспарланған немесе белсенді спринтке тағайындаңыз.",
   "scrum-estimate": "Бағалау",
-  "scrum-show-more": "Тағы __count__ көрсету"
+  "scrum-show-more": "Тағы __count__ көрсету",
+  "scrum-import-preview": "Алдын ала қарау",
+  "scrum-import-into-board-done": "Scrum жоспарлауы импортталды және Тарихқа жазылды.",
+  "scrum-import-choose-file": "Алдымен файлды таңдаңыз.",
+  "scrum-import-invalid-file": "Бұл файл жарамды JSON емес.",
+  "scrum-import-preview-sprints": "Спринттер: __created__ жаңа, __matched__ осы тақтада бар, __skipped__ импортталмады",
+  "scrum-import-preview-releases": "Релиздер: __created__ жаңа, __matched__ осы тақтада бар, __skipped__ импортталмады",
+  "scrum-import-preview-cards": "Карточкалар: __updated__ жаңартылады, __unchanged__ өзгеріссіз, __unmatched__ сәйкес келмеді",
+  "scrum-import-preview-nothing": "Өзгертетін ештеңе жоқ: бұл тақтада бұл жоспарлау бар.",
+  "scrum-import-reference-omitted": "Бастапқы сілтемені қалпына келтіру мүмкін болмады: __reference__",
+  "scrum-import-card-not-matched": "Карточка осы тақтадан табылмады: __reference__",
+  "scrum-import-card-ambiguous": "Карточка осы тақтадағы бірнеше карточкаға сәйкес келеді: __reference__",
+  "scrum-import-card-on-another-board": "Карточка басқа тақтаға тиесілі және өзгертілмеді: __reference__",
+  "scrum-import-record-ambiguous": "Спринт немесе релиз осы тақтадағы бірнешеуіне сәйкес келеді: __reference__",
+  "scrum-import-record-not-imported": "Спринтті, релизді немесе оқиғаны импорттау мүмкін болмады: __reference__",
+  "scrum-import-sprint-finished": "Карточка аяқталған спринтке жылжытылмады: __reference__",
+  "scrum-import-into-board-hint": "WeKan тақта экспортын немесе Scrum тасымалдау файлын таңдаңыз. Бұл тақтада бар спринттер мен релиздер байланыстырылады, ешқашан қайталанбайды. Карточкалар ID бойынша немесе карточка нөмірі мен тақырыбы бойынша сәйкестендіріледі; сәйкес келмегендері тізімделеді және өзгертілмейді. Не өзгеретінін көру үшін алдымен алдын ала қараңыз."
 }

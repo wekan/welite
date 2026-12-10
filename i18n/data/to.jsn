@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Lisi ngāue ʻo e koloa (Product Backlog)",
   "scrum-backlog-help": "Fakahokohoko ʻa e ngāue ʻaki ʻa e tuʻunga ʻi he lisi ngāue. Vahe ʻa e ngaahi kaati ki ha sprint kuo palani pe ʻoku lolotonga.",
   "scrum-estimate": "Fakafuofua",
-  "scrum-show-more": "Fakaʻaliʻali ha __count__ kehe"
+  "scrum-show-more": "Fakaʻaliʻali ha __count__ kehe",
+  "scrum-import-preview": "Vakai tomuʻa",
+  "scrum-import-into-board-done": "Kuo hū mai ʻa e palani Scrum pea lekooti ʻi he Hisitōlia.",
+  "scrum-import-choose-file": "Fili ʻuluaki ha faile.",
+  "scrum-import-invalid-file": "ʻOku ʻikai ko ha JSON totonu ʻa e faile ko ʻeni.",
+  "scrum-import-preview-sprints": "Ngaahi sprint: __created__ foʻou, __matched__ ʻoku ʻosi ʻi he papa ko ʻeni, __skipped__ ʻikai hū mai",
+  "scrum-import-preview-releases": "Ngaahi tukuange: __created__ foʻou, __matched__ ʻoku ʻosi ʻi he papa ko ʻeni, __skipped__ ʻikai hū mai",
+  "scrum-import-preview-cards": "Ngaahi kaati: __updated__ ke fakafoʻou, __unchanged__ taʻeliliu, __unmatched__ ʻikai tatau",
+  "scrum-import-preview-nothing": "ʻOku ʻikai ha meʻa ke liliu: kuo ʻosi maʻu ʻe he papa ko ʻeni ʻa e palani ko ʻeni.",
+  "scrum-import-reference-omitted": "Naʻe ʻikai lava ke fakafoki ha fakamatala maʻuʻanga: __reference__",
+  "scrum-import-card-not-matched": "Naʻe ʻikai maʻu ha kaati ʻi he papa ko ʻeni: __reference__",
+  "scrum-import-card-ambiguous": "ʻOku tatau ha kaati mo ha kaati ʻe lahi ange ʻi he taha ʻi he papa ko ʻeni: __reference__",
+  "scrum-import-card-on-another-board": "ʻOku ʻa ha papa kehe ha kaati pea naʻe tuku taʻeliliu: __reference__",
+  "scrum-import-record-ambiguous": "ʻOku tatau ha sprint pe tukuange mo ha meʻa ʻe lahi ange ʻi he taha ʻi he papa ko ʻeni: __reference__",
+  "scrum-import-record-not-imported": "Naʻe ʻikai lava ke hū mai ha sprint, tukuange pe meʻa: __reference__",
+  "scrum-import-sprint-finished": "Naʻe ʻikai hiki ha kaati ki ha sprint kuo ʻosi: __reference__",
+  "scrum-import-into-board-hint": "Fili ha ʻave ki tuʻa ʻo ha papa WeKan pe faile fetuku Scrum. Ko e ngaahi sprint mo e ngaahi tukuange ʻoku ʻosi maʻu ʻe he papa ko ʻeni ʻoku fakahokohoko, ʻikai toe faʻu tatau. ʻOku fakahoa ʻa e ngaahi kaati ʻaki ʻa e ID, pe ʻaki ʻa e fika mo e hingoa ʻo e kaati; ko e ngaahi kaati ʻoku ʻikai tatau ʻoku lisi pea tuku taʻeliliu. Vakai ʻuluaki ke sio ki he meʻa ʻe liliu."
 }

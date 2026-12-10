@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Mga nakabinbing gawain ng produkto",
   "scrum-backlog-help": "Ayusin ang mga gawain ayon sa ranggo sa mga nakabinbing gawain. Italaga ang mga kard sa nakaplano o aktibong sprint.",
   "scrum-estimate": "Pagtataya",
-  "scrum-show-more": "Ipakita ang __count__ pa"
+  "scrum-show-more": "Ipakita ang __count__ pa",
+  "scrum-import-preview": "Silipin",
+  "scrum-import-into-board-done": "Na-import ang Scrum na pagpaplano at naitala sa Kasaysayan.",
+  "scrum-import-choose-file": "Pumili muna ng file.",
+  "scrum-import-invalid-file": "Hindi wastong JSON ang file na ito.",
+  "scrum-import-preview-sprints": "Mga sprint: __created__ bago, __matched__ nasa pisarang ito na, __skipped__ hindi na-import",
+  "scrum-import-preview-releases": "Mga paglabas: __created__ bago, __matched__ nasa pisarang ito na, __skipped__ hindi na-import",
+  "scrum-import-preview-cards": "Mga kard: __updated__ ia-update, __unchanged__ walang pagbabago, __unmatched__ hindi tugma",
+  "scrum-import-preview-nothing": "Walang babaguhin: mayroon nang ganitong pagpaplano ang pisarang ito.",
+  "scrum-import-reference-omitted": "Hindi naibalik ang isang sanggunian mula sa pinagmulan: __reference__",
+  "scrum-import-card-not-matched": "May kard na hindi nakita sa pisarang ito: __reference__",
+  "scrum-import-card-ambiguous": "May kard na tumutugma sa higit sa isang kard sa pisarang ito: __reference__",
+  "scrum-import-card-on-another-board": "May kard na kabilang sa ibang pisara at hindi binago: __reference__",
+  "scrum-import-record-ambiguous": "May sprint o paglabas na tumutugma sa higit sa isa sa pisarang ito: __reference__",
+  "scrum-import-record-not-imported": "May sprint, paglabas o kaganapan na hindi ma-import: __reference__",
+  "scrum-import-sprint-finished": "May kard na hindi inilipat sa tapos nang sprint: __reference__",
+  "scrum-import-into-board-hint": "Pumili ng export ng pisara ng WeKan o Scrum transfer file. Iniuugnay ang mga sprint at paglabas na mayroon na ang pisarang ito, hindi kailanman dinodoble. Itinutugma ang mga kard ayon sa ID, o ayon sa numero at pamagat ng kard; ang mga kard na hindi tugma ay inililista at hindi binabago. Silipin muna para makita kung ano ang magbabago."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "لائحة الأشغال المنتظرة ديال المنتوج",
   "scrum-backlog-help": "رتّب الخدمة حسب الرتبة فلائحة الأشغال المنتظرة. عيّن البطاقات لسبرينت مخطّط ليه ولا جاري.",
   "scrum-estimate": "التقدير",
-  "scrum-show-more": "بيّن __count__ خرين"
+  "scrum-show-more": "بيّن __count__ خرين",
+  "scrum-import-preview": "معاينة",
+  "scrum-import-into-board-done": "التخطيط ديال Scrum تستورد وتسجل فالتاريخ.",
+  "scrum-import-choose-file": "ختار ملف قبل.",
+  "scrum-import-invalid-file": "هاد الملف ماشي JSON صحيح.",
+  "scrum-import-preview-sprints": "السبرينتات: __created__ جداد، __matched__ كاينين ديجا فهاد اللوحة، __skipped__ ما تستوردوش",
+  "scrum-import-preview-releases": "الإصدارات: __created__ جداد، __matched__ كاينين ديجا فهاد اللوحة، __skipped__ ما تستوردوش",
+  "scrum-import-preview-cards": "البطاقات: __updated__ غادي يتحدّثو، __unchanged__ بلا تبديل، __unmatched__ ما تطابقوش",
+  "scrum-import-preview-nothing": "والو باش يتبدل: هاد اللوحة عندها ديجا هاد التخطيط.",
+  "scrum-import-reference-omitted": "ما قدرناش نرجّعو مرجع من المصدر: __reference__",
+  "scrum-import-card-not-matched": "شي بطاقة ما تلقاتش فهاد اللوحة: __reference__",
+  "scrum-import-card-ambiguous": "شي بطاقة كتطابق أكثر من بطاقة وحدة فهاد اللوحة: __reference__",
+  "scrum-import-card-on-another-board": "شي بطاقة تابعة للوحة أخرى وبقات كيف ما هي: __reference__",
+  "scrum-import-record-ambiguous": "شي سبرينت ولا إصدار كيطابق أكثر من واحد فهاد اللوحة: __reference__",
+  "scrum-import-record-not-imported": "شي سبرينت ولا إصدار ولا حدث ما تقدرش يتستورد: __reference__",
+  "scrum-import-sprint-finished": "شي بطاقة ما تنقلاتش لسبرينت سالا: __reference__",
+  "scrum-import-into-board-hint": "ختار تصدير ديال لوحة WeKan ولا ملف نقل ديال Scrum. السبرينتات والإصدارات اللي كاينين ديجا فهاد اللوحة كيتربطو، عمرهم ما كيتعاودو. البطاقات كيتطابقو بالمعرّف، ولا بالرقم والعنوان ديال البطاقة؛ البطاقات اللي ما تطابقوش كيتكتبو وكيبقاو كيف ما هوما. شوف المعاينة قبل باش تعرف شنو غادي يتبدل."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Toote tööde loend",
   "scrum-backlog-help": "Järjesta tööd tööde loendi järjekorra järgi. Määra kaardid kavandatud või aktiivsesse sprinti.",
   "scrum-estimate": "Hinnang",
-  "scrum-show-more": "Näita veel __count__"
+  "scrum-show-more": "Näita veel __count__",
+  "scrum-import-preview": "Eelvaade",
+  "scrum-import-into-board-done": "Scrumi planeerimisandmed imporditi ja salvestati ajalukku.",
+  "scrum-import-choose-file": "Valige kõigepealt fail.",
+  "scrum-import-invalid-file": "See fail ei ole kehtiv JSON.",
+  "scrum-import-preview-sprints": "Sprindid: __created__ uut, __matched__ juba sellel tahvlil, __skipped__ importimata",
+  "scrum-import-preview-releases": "Väljalasked: __created__ uut, __matched__ juba sellel tahvlil, __skipped__ importimata",
+  "scrum-import-preview-cards": "Kaardid: __updated__ uuendatavat, __unchanged__ muutmata, __unmatched__ vasteta",
+  "scrum-import-preview-nothing": "Pole midagi muuta: need planeerimisandmed on sellel tahvlil juba olemas.",
+  "scrum-import-reference-omitted": "Allikaviidet ei saanud taastada: __reference__",
+  "scrum-import-card-not-matched": "Kaarti ei leitud sellelt tahvlilt: __reference__",
+  "scrum-import-card-ambiguous": "Kaardile vastab sellel tahvlil rohkem kui üks kaart: __reference__",
+  "scrum-import-card-on-another-board": "Kaart kuulub teisele tahvlile ja jäeti muutmata: __reference__",
+  "scrum-import-record-ambiguous": "Sprindile või väljalaskele vastab sellel tahvlil rohkem kui üks kirje: __reference__",
+  "scrum-import-record-not-imported": "Sprinti, väljalaset või sündmust ei saanud importida: __reference__",
+  "scrum-import-sprint-finished": "Kaarti ei viidud lõpetatud sprinti: __reference__",
+  "scrum-import-into-board-hint": "Valige WeKani tahvli eksport või Scrumi ülekandefail. Sellel tahvlil juba olevad sprindid ja väljalasked seotakse, neid ei dubleerita kunagi. Kaardid sobitatakse ID või kaardi numbri ja pealkirja järgi; vasteta kaardid loetletakse ja jäetakse muutmata. Vaadake esmalt eelvaadet, et näha, mis muutub."
 }

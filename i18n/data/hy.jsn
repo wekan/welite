@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Արտադրանքի աշխատանքների ցանկ",
   "scrum-backlog-help": "Աշխատանքը դասավորեք ըստ աշխատանքների ցանկում ունեցած հերթականության։ Քարտերը նշանակեք պլանավորված կամ ակտիվ սպրինտի։",
   "scrum-estimate": "Գնահատական",
-  "scrum-show-more": "Ցուցադրել ևս __count__"
+  "scrum-show-more": "Ցուցադրել ևս __count__",
+  "scrum-import-preview": "Նախադիտում",
+  "scrum-import-into-board-done": "Scrum պլանավորումը ներմուծվեց և գրանցվեց Պատմությունում։",
+  "scrum-import-choose-file": "Նախ ընտրեք ֆայլ։",
+  "scrum-import-invalid-file": "Այս ֆայլը վավեր JSON չէ։",
+  "scrum-import-preview-sprints": "Սպրինտներ՝ __created__ նոր, __matched__ արդեն այս տախտակում, __skipped__ չներմուծված",
+  "scrum-import-preview-releases": "Թողարկումներ՝ __created__ նոր, __matched__ արդեն այս տախտակում, __skipped__ չներմուծված",
+  "scrum-import-preview-cards": "Քարտեր՝ __updated__ թարմացվելիք, __unchanged__ անփոփոխ, __unmatched__ չհամապատասխանեցված",
+  "scrum-import-preview-nothing": "Փոխելու բան չկա. այս տախտակն արդեն ունի այս պլանավորումը։",
+  "scrum-import-reference-omitted": "Չհաջողվեց վերականգնել աղբյուրի հղումը՝ __reference__",
+  "scrum-import-card-not-matched": "Քարտը չի գտնվել այս տախտակում՝ __reference__",
+  "scrum-import-card-ambiguous": "Քարտը համապատասխանում է այս տախտակի մեկից ավելի քարտերի՝ __reference__",
+  "scrum-import-card-on-another-board": "Քարտը պատկանում է այլ տախտակի և մնացել է անփոփոխ՝ __reference__",
+  "scrum-import-record-ambiguous": "Սպրինտը կամ թողարկումը համապատասխանում է այս տախտակի մեկից ավելիին՝ __reference__",
+  "scrum-import-record-not-imported": "Սպրինտը, թողարկումը կամ իրադարձությունը հնարավոր չեղավ ներմուծել՝ __reference__",
+  "scrum-import-sprint-finished": "Քարտը չի տեղափոխվել ավարտված սպրինտ՝ __reference__",
+  "scrum-import-into-board-hint": "Ընտրեք WeKan տախտակի արտահանման կամ Scrum փոխանցման ֆայլ։ Այս տախտակում արդեն առկա սպրինտներն ու թողարկումները կապվում են, երբեք չեն կրկնօրինակվում։ Քարտերը համապատասխանեցվում են ID-ով կամ քարտի համարով և անվանումով. չհամապատասխանող քարտերը նշվում են և մնում անփոփոխ։ Նախ դիտեք նախադիտումը՝ տեսնելու, թե ինչ կփոխվի։"
 }

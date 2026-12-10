@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Riserva di travagghiu di lu prudottu",
   "scrum-backlog-help": "Òrdina lu travagghiu secunnu la pusizzioni nta la riserva. Assigna carti a n'iterazzioni pianificata o attiva.",
   "scrum-estimate": "Stima",
-  "scrum-show-more": "Ammustra àutri __count__"
+  "scrum-show-more": "Ammustra àutri __count__",
+  "scrum-import-preview": "Antiprima",
+  "scrum-import-into-board-done": "La pianificazzioni Scrum fu mpurtata e riggistrata nta Cronoluggìa.",
+  "scrum-import-choose-file": "Scegghi prima un schedariu.",
+  "scrum-import-invalid-file": "Stu schedariu nun è JSON vàlidu.",
+  "scrum-import-preview-sprints": "Iterazzioni: __created__ novi, __matched__ già nta sta tavula, __skipped__ nun mpurtati",
+  "scrum-import-preview-releases": "Virsioni: __created__ novi, __matched__ già nta sta tavula, __skipped__ nun mpurtati",
+  "scrum-import-preview-cards": "Carti: __updated__ d'aggiornari, __unchanged__ senza canciamenti, __unmatched__ senza currispunnenza",
+  "scrum-import-preview-nothing": "Nenti di canciari: sta pianificazzioni è già nta tavula.",
+  "scrum-import-reference-omitted": "Nun si potti ripristinari un rifirimentu d'origini: __reference__",
+  "scrum-import-card-not-matched": "Na carta nun fu truvata nta sta tavula: __reference__",
+  "scrum-import-card-ambiguous": "Na carta currispunni a cchiù di na carta nta sta tavula: __reference__",
+  "scrum-import-card-on-another-board": "Na carta apparteni a n'àutra tavula e fu lassata senza canciamenti: __reference__",
+  "scrum-import-record-ambiguous": "N'iterazzioni o na virsioni currispunni a cchiù di un riggistru nta sta tavula: __reference__",
+  "scrum-import-record-not-imported": "Nun si potti mpurtari n'iterazzioni, na virsioni o un eventu: __reference__",
+  "scrum-import-sprint-finished": "Na carta nun fu spustata nta n'iterazzioni finuta: __reference__",
+  "scrum-import-into-board-hint": "Scegghi un schedariu d'esportazzioni di na tavula WeKan o di trasfirimentu Scrum. Li iterazzioni e li virsioni chi sunnu già nta sta tavula vennu culligati, mai duplicati. Li carti vennu assuciati pi ID, o pi nùmmaru e tìtulu di la carta; li carti senza currispunnenza vennu elencati e lassati senza canciamenti. Talìa prima l'antiprima pi vidiri chi cosa cancia."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Popis zahtjeva proizvoda",
   "scrum-backlog-help": "Poredajte posao prema redoslijedu na popisu zahtjeva. Dodijelite kartice planiranom ili aktivnom sprintu.",
   "scrum-estimate": "Procjena",
-  "scrum-show-more": "Prikaži još __count__"
+  "scrum-show-more": "Prikaži još __count__",
+  "scrum-import-preview": "Pretpregled",
+  "scrum-import-into-board-done": "Scrum planiranje uvezeno je i zabilježeno u povijesti.",
+  "scrum-import-choose-file": "Najprije odaberite datoteku.",
+  "scrum-import-invalid-file": "Ova datoteka nije valjan JSON.",
+  "scrum-import-preview-sprints": "Sprintovi: __created__ novih, __matched__ već na ovoj ploči, __skipped__ nije uvezeno",
+  "scrum-import-preview-releases": "Izdanja: __created__ novih, __matched__ već na ovoj ploči, __skipped__ nije uvezeno",
+  "scrum-import-preview-cards": "Kartice: __updated__ za ažuriranje, __unchanged__ nepromijenjenih, __unmatched__ neuparenih",
+  "scrum-import-preview-nothing": "Nema promjena: ova ploča već sadrži ovo planiranje.",
+  "scrum-import-reference-omitted": "Izvorna referenca nije se mogla vratiti: __reference__",
+  "scrum-import-card-not-matched": "Kartica nije pronađena na ovoj ploči: __reference__",
+  "scrum-import-card-ambiguous": "Kartica odgovara većem broju kartica na ovoj ploči: __reference__",
+  "scrum-import-card-on-another-board": "Kartica pripada drugoj ploči i ostala je nepromijenjena: __reference__",
+  "scrum-import-record-ambiguous": "Sprint ili izdanje odgovara većem broju stavki na ovoj ploči: __reference__",
+  "scrum-import-record-not-imported": "Sprint, izdanje ili događaj nije moguće uvesti: __reference__",
+  "scrum-import-sprint-finished": "Kartica nije premještena u završeni sprint: __reference__",
+  "scrum-import-into-board-hint": "Odaberite izvoz ploče WeKan ili datoteku za prijenos Scruma. Sprintovi i izdanja koje ova ploča već ima povezuju se, nikada se ne udvostručuju. Kartice se uparuju prema ID-u ili broju i naslovu kartice; neuparene kartice navode se i ostaju nepromijenjene. Najprije pregledajte promjene."
 }

@@ -2408,5 +2408,21 @@
   "board-view-product-backlog": "ఉత్పత్తి పనుల జాబితా",
   "scrum-backlog-help": "పనులను జాబితా ప్రాధాన్య క్రమంలో అమర్చండి. కార్డులను ప్రణాళికలో ఉన్న లేదా కొనసాగుతున్న స్ప్రింట్‌కు కేటాయించండి.",
   "scrum-estimate": "అంచనా",
-  "scrum-show-more": "మరో __count__ చూపించు"
+  "scrum-show-more": "మరో __count__ చూపించు",
+  "scrum-import-preview": "ప్రివ్యూ",
+  "scrum-import-into-board-done": "Scrum ప్రణాళిక దిగుమతి అయింది మరియు చరిత్రలో నమోదు చేయబడింది.",
+  "scrum-import-choose-file": "ముందుగా ఒక ఫైల్‌ను ఎంచుకోండి.",
+  "scrum-import-invalid-file": "ఈ ఫైల్ చెల్లుబాటు అయ్యే JSON కాదు.",
+  "scrum-import-preview-sprints": "స్ప్రింట్‌లు: __created__ కొత్తవి, __matched__ ఇప్పటికే ఈ బోర్డులో, __skipped__ దిగుమతి కాలేదు",
+  "scrum-import-preview-releases": "విడుదలలు: __created__ కొత్తవి, __matched__ ఇప్పటికే ఈ బోర్డులో, __skipped__ దిగుమతి కాలేదు",
+  "scrum-import-preview-cards": "కార్డులు: __updated__ నవీకరించాలి, __unchanged__ మారలేదు, __unmatched__ సరిపోలలేదు",
+  "scrum-import-preview-nothing": "మార్చవలసినది ఏమీ లేదు: ఈ బోర్డులో ఇప్పటికే ఈ ప్రణాళిక ఉంది.",
+  "scrum-import-reference-omitted": "మూల సూచనను పునరుద్ధరించలేకపోయింది: __reference__",
+  "scrum-import-card-not-matched": "ఒక కార్డ్ ఈ బోర్డులో కనబడలేదు: __reference__",
+  "scrum-import-card-ambiguous": "ఒక కార్డ్ ఈ బోర్డులోని ఒకటి కంటే ఎక్కువ కార్డులతో సరిపోలుతుంది: __reference__",
+  "scrum-import-card-on-another-board": "ఒక కార్డ్ మరో బోర్డుకు చెందినది మరియు మార్చబడలేదు: __reference__",
+  "scrum-import-record-ambiguous": "ఒక స్ప్రింట్ లేదా విడుదల ఈ బోర్డులోని ఒకటి కంటే ఎక్కువ వాటితో సరిపోలుతుంది: __reference__",
+  "scrum-import-record-not-imported": "ఒక స్ప్రింట్, విడుదల లేదా ఈవెంట్‌ను దిగుమతి చేయలేకపోయాము: __reference__",
+  "scrum-import-sprint-finished": "ఒక కార్డ్ ముగిసిన స్ప్రింట్‌లోకి తరలించబడలేదు: __reference__",
+  "scrum-import-into-board-hint": "WeKan బోర్డు ఎగుమతి లేదా Scrum బదిలీ ఫైల్‌ను ఎంచుకోండి. ఈ బోర్డులో ఇప్పటికే ఉన్న స్ప్రింట్‌లు మరియు విడుదలలు లింక్ చేయబడతాయి, ఎప్పుడూ నకలు చేయబడవు. కార్డులు ID ద్వారా, లేదా కార్డ్ సంఖ్య మరియు శీర్షిక ద్వారా సరిపోల్చబడతాయి; సరిపోలని కార్డులు జాబితా చేయబడతాయి మరియు మారవు. ఏమి మారుతుందో చూడటానికి ముందుగా ప్రివ్యూ చూడండి."
 }

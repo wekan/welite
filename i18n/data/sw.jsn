@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Orodha ya Kazi za Bidhaa Zinazosubiri",
   "scrum-backlog-help": "Panga kazi kulingana na nafasi katika orodha ya kazi zinazosubiri. Weka kadi katika kipindi cha kazi kilichopangwa au kinachoendelea.",
   "scrum-estimate": "Makadirio",
-  "scrum-show-more": "Onyesha __count__ zaidi"
+  "scrum-show-more": "Onyesha __count__ zaidi",
+  "scrum-import-preview": "Hakiki",
+  "scrum-import-into-board-done": "Upangaji wa Scrum umeagizwa na kurekodiwa katika Historia.",
+  "scrum-import-choose-file": "Chagua faili kwanza.",
+  "scrum-import-invalid-file": "Faili hii si JSON halali.",
+  "scrum-import-preview-sprints": "Vipindi vya kazi: __created__ vipya, __matched__ tayari kwenye bodi hii, __skipped__ havikuagizwa",
+  "scrum-import-preview-releases": "Matoleo: __created__ mapya, __matched__ tayari kwenye bodi hii, __skipped__ hayakuagizwa",
+  "scrum-import-preview-cards": "Kadi: __updated__ zitasasishwa, __unchanged__ hazitabadilishwa, __unmatched__ hazikulingana",
+  "scrum-import-preview-nothing": "Hakuna cha kubadilisha: bodi hii tayari ina upangaji huu.",
+  "scrum-import-reference-omitted": "Rejeleo la chanzo halikuweza kurejeshwa: __reference__",
+  "scrum-import-card-not-matched": "Kadi haikupatikana kwenye bodi hii: __reference__",
+  "scrum-import-card-ambiguous": "Kadi inalingana na zaidi ya kadi moja kwenye bodi hii: __reference__",
+  "scrum-import-card-on-another-board": "Kadi ni ya bodi nyingine na imeachwa bila kubadilishwa: __reference__",
+  "scrum-import-record-ambiguous": "Kipindi cha kazi au toleo linalingana na zaidi ya kimoja kwenye bodi hii: __reference__",
+  "scrum-import-record-not-imported": "Kipindi cha kazi, toleo au tukio halikuweza kuagizwa: __reference__",
+  "scrum-import-sprint-finished": "Kadi haikuhamishwa kwenda kwenye kipindi cha kazi kilichokamilika: __reference__",
+  "scrum-import-into-board-hint": "Chagua faili iliyohamishwa ya bodi ya WeKan au faili ya uhamisho wa Scrum. Vipindi vya kazi na matoleo yaliyopo kwenye bodi hii huunganishwa, havinakiliwi kamwe. Kadi hulinganishwa kwa kitambulisho, au kwa namba na kichwa cha kadi; kadi zisizolingana huorodheshwa na kuachwa bila kubadilishwa. Hakiki kwanza ili kuona kitakachobadilika."
 }

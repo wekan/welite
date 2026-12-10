@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Produkt-Backlog",
   "scrum-backlog-help": "Uerdent d’Aarbecht no hirer Positioun am Backlog. Weist Kaarte engem geplangten oder aktive Sprint zou.",
   "scrum-estimate": "Schätzung",
-  "scrum-show-more": "__count__ méi weisen"
+  "scrum-show-more": "__count__ méi weisen",
+  "scrum-import-preview": "Virschau",
+  "scrum-import-into-board-done": "D'Scrum-Planung gouf importéiert an am Verlaf festgehalen.",
+  "scrum-import-choose-file": "Wielt fir d'éischt e Fichier.",
+  "scrum-import-invalid-file": "Dëse Fichier ass kee gültege JSON.",
+  "scrum-import-preview-sprints": "Sprints: __created__ nei, __matched__ schonn op dëser Tafel, __skipped__ net importéiert",
+  "scrum-import-preview-releases": "Versiounen: __created__ nei, __matched__ schonn op dëser Tafel, __skipped__ net importéiert",
+  "scrum-import-preview-cards": "Kaarten: __updated__ ze aktualiséieren, __unchanged__ onverännert, __unmatched__ net zougeuerdnet",
+  "scrum-import-preview-nothing": "Näischt z'änneren: dës Tafel huet schonn dës Planung.",
+  "scrum-import-reference-omitted": "Eng Quellreferenz konnt net restauréiert ginn: __reference__",
+  "scrum-import-card-not-matched": "Eng Kaart gouf net op dëser Tafel fonnt: __reference__",
+  "scrum-import-card-ambiguous": "Eng Kaart passt op méi wéi eng Kaart op dëser Tafel: __reference__",
+  "scrum-import-card-on-another-board": "Eng Kaart gehéiert zu enger anerer Tafel a gouf onverännert gelooss: __reference__",
+  "scrum-import-record-ambiguous": "E Sprint oder eng Versioun passt op méi wéi een op dëser Tafel: __reference__",
+  "scrum-import-record-not-imported": "E Sprint, eng Versioun oder en Event konnt net importéiert ginn: __reference__",
+  "scrum-import-sprint-finished": "Eng Kaart gouf net an e fäerdege Sprint geréckelt: __reference__",
+  "scrum-import-into-board-hint": "Wielt e WeKan-Tafelexport oder e Scrum-Transferfichier. Sprints a Versiounen, déi dës Tafel schonn huet, gi verlinkt, ni duebel. Kaarte gi no ID zougeuerdnet, oder no Kaartennummer an Titel; Kaarten, déi net passen, gi opgelëscht an onverännert gelooss. Kuckt fir d'éischt d'Virschau, fir ze gesinn, wat sech ännert."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Бэклог прадукту",
   "scrum-backlog-help": "Упарадкуйце працу паводле пазіцыі ў бэклогу. Прызначайце карткі запланаванаму або актыўнаму спрынту.",
   "scrum-estimate": "Ацэнка",
-  "scrum-show-more": "Паказаць яшчэ __count__"
+  "scrum-show-more": "Паказаць яшчэ __count__",
+  "scrum-import-preview": "Папярэдні прагляд",
+  "scrum-import-into-board-done": "Планаванне Scrum імпартавана і запісана ў гісторыі.",
+  "scrum-import-choose-file": "Спачатку выберыце файл.",
+  "scrum-import-invalid-file": "Гэты файл не з'яўляецца карэктным JSON.",
+  "scrum-import-preview-sprints": "Спрынты: __created__ новых, __matched__ ужо на гэтай дошцы, __skipped__ не імпартавана",
+  "scrum-import-preview-releases": "Выпускі: __created__ новых, __matched__ ужо на гэтай дошцы, __skipped__ не імпартавана",
+  "scrum-import-preview-cards": "Карткі: __updated__ для абнаўлення, __unchanged__ нязменных, __unmatched__ без супадзення",
+  "scrum-import-preview-nothing": "Няма змен: гэтая дошка ўжо мае гэтае планаванне.",
+  "scrum-import-reference-omitted": "Не ўдалося аднавіць спасылку на крыніцу: __reference__",
+  "scrum-import-card-not-matched": "Картка не знойдзена на гэтай дошцы: __reference__",
+  "scrum-import-card-ambiguous": "Картка адпавядае некалькім карткам на гэтай дошцы: __reference__",
+  "scrum-import-card-on-another-board": "Картка належыць іншай дошцы і засталася нязменнай: __reference__",
+  "scrum-import-record-ambiguous": "Спрынт або выпуск адпавядае некалькім элементам на гэтай дошцы: __reference__",
+  "scrum-import-record-not-imported": "Не ўдалося імпартаваць спрынт, выпуск або падзею: __reference__",
+  "scrum-import-sprint-finished": "Картка не была перамешчана ў завершаны спрынт: __reference__",
+  "scrum-import-into-board-hint": "Выберыце экспарт дошкі WeKan або файл пераносу Scrum. Спрынты і выпускі, якія ўжо ёсць на дошцы, звязваюцца і ніколі не дублююцца. Карткі супастаўляюцца паводле ID або нумара і назвы; карткі без супадзення паказваюцца ў спісе і застаюцца нязменнымі. Спачатку праглядзіце будучыя змены."
 }

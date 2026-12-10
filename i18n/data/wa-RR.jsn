@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Lista han buruhaton para ha produkto",
   "scrum-backlog-help": "Isunod an mga buruhaton sumala han ranggo ha lista han buruhaton. Itoka an mga kard ngadto ha ginplano o aktibo nga sprint.",
   "scrum-estimate": "Pagbanabana",
-  "scrum-show-more": "Ipakita an __count__ pa"
+  "scrum-show-more": "Ipakita an __count__ pa",
+  "scrum-import-preview": "Pauna nga pagtan-aw",
+  "scrum-import-into-board-done": "Gin-import an Scrum nga plano ngan ginrekord ha Kasaysayan.",
+  "scrum-import-choose-file": "Pili anay hin file.",
+  "scrum-import-invalid-file": "Ini nga file diri balido nga JSON.",
+  "scrum-import-preview-sprints": "Mga sprint: __created__ bag-o, __matched__ aada na hini nga pisara, __skipped__ diri gin-import",
+  "scrum-import-preview-releases": "Mga release: __created__ bag-o, __matched__ aada na hini nga pisara, __skipped__ diri gin-import",
+  "scrum-import-preview-cards": "Mga kard: __updated__ ig-uupdate, __unchanged__ diri binag-o, __unmatched__ diri parehas",
+  "scrum-import-preview-nothing": "Waray babag-ohon: aada na hini nga pisara ini nga plano.",
+  "scrum-import-reference-omitted": "Diri maibalik an reperensya ha gintikangan: __reference__",
+  "scrum-import-card-not-matched": "Waray nakit-i an usa nga kard hini nga pisara: __reference__",
+  "scrum-import-card-ambiguous": "An usa nga kard parehas ha labaw ha usa nga kard hini nga pisara: __reference__",
+  "scrum-import-card-on-another-board": "An usa nga kard iya han iba nga pisara ngan diri binag-o: __reference__",
+  "scrum-import-record-ambiguous": "An usa nga sprint o release parehas ha labaw ha usa hini nga pisara: __reference__",
+  "scrum-import-record-not-imported": "An usa nga sprint, release o hitabo diri na-import: __reference__",
+  "scrum-import-sprint-finished": "An usa nga kard diri iginbalhin ngadto ha natapos nga sprint: __reference__",
+  "scrum-import-into-board-hint": "Pili hin WeKan nga export han pisara o Scrum nga transfer file. An mga sprint ngan release nga aada na hini nga pisara in ginlilink, diri gindodoble. An mga kard ginpaparehas pinaagi han ID, o pinaagi han numero ngan titulo han kard; an mga kard nga diri parehas ginlilista ngan diri ginbabag-o. Kitaa anay an preview basi makita kon ano an mababag-o."
 }

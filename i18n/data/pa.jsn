@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "ਉਤਪਾਦ ਦੇ ਬਾਕੀ ਕੰਮ",
   "scrum-backlog-help": "ਬਾਕੀ ਕੰਮਾਂ ਨੂੰ ਉਨ੍ਹਾਂ ਦੀ ਤਰਜੀਹ ਦੇ ਕ੍ਰਮ ਵਿੱਚ ਰੱਖੋ। ਕਾਰਡਾਂ ਨੂੰ ਯੋਜਨਾਬੱਧ ਜਾਂ ਸਰਗਰਮ ਸਪ੍ਰਿੰਟ ਵਿੱਚ ਨਿਰਧਾਰਤ ਕਰੋ।",
   "scrum-estimate": "ਅਨੁਮਾਨ",
-  "scrum-show-more": "ਹੋਰ __count__ ਦਿਖਾਓ"
+  "scrum-show-more": "ਹੋਰ __count__ ਦਿਖਾਓ",
+  "scrum-import-preview": "ਝਲਕ",
+  "scrum-import-into-board-done": "Scrum ਯੋਜਨਾ ਆਯਾਤ ਕੀਤੀ ਗਈ ਅਤੇ ਇਤਿਹਾਸ ਵਿੱਚ ਦਰਜ ਕੀਤੀ ਗਈ।",
+  "scrum-import-choose-file": "ਪਹਿਲਾਂ ਇੱਕ ਫ਼ਾਈਲ ਚੁਣੋ।",
+  "scrum-import-invalid-file": "ਇਹ ਫ਼ਾਈਲ ਵੈਧ JSON ਨਹੀਂ ਹੈ।",
+  "scrum-import-preview-sprints": "ਸਪ੍ਰਿੰਟ: __created__ ਨਵੇਂ, __matched__ ਪਹਿਲਾਂ ਹੀ ਇਸ ਬੋਰਡ 'ਤੇ, __skipped__ ਆਯਾਤ ਨਹੀਂ ਹੋਏ",
+  "scrum-import-preview-releases": "ਰੀਲੀਜ਼ਾਂ: __created__ ਨਵੀਆਂ, __matched__ ਪਹਿਲਾਂ ਹੀ ਇਸ ਬੋਰਡ 'ਤੇ, __skipped__ ਆਯਾਤ ਨਹੀਂ ਹੋਈਆਂ",
+  "scrum-import-preview-cards": "ਕਾਰਡ: __updated__ ਅੱਪਡੇਟ ਕਰਨ ਲਈ, __unchanged__ ਬਿਨਾਂ ਬਦਲੇ, __unmatched__ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ",
+  "scrum-import-preview-nothing": "ਬਦਲਣ ਲਈ ਕੁਝ ਨਹੀਂ: ਇਸ ਬੋਰਡ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਇਹ ਯੋਜਨਾ ਹੈ।",
+  "scrum-import-reference-omitted": "ਸਰੋਤ ਦਾ ਇੱਕ ਹਵਾਲਾ ਮੁੜ ਬਹਾਲ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ: __reference__",
+  "scrum-import-card-not-matched": "ਇਸ ਬੋਰਡ 'ਤੇ ਇੱਕ ਕਾਰਡ ਨਹੀਂ ਮਿਲਿਆ: __reference__",
+  "scrum-import-card-ambiguous": "ਇੱਕ ਕਾਰਡ ਇਸ ਬੋਰਡ ਦੇ ਇੱਕ ਤੋਂ ਵੱਧ ਕਾਰਡਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਹੈ: __reference__",
+  "scrum-import-card-on-another-board": "ਇੱਕ ਕਾਰਡ ਕਿਸੇ ਹੋਰ ਬੋਰਡ ਦਾ ਹੈ ਅਤੇ ਬਿਨਾਂ ਬਦਲੇ ਛੱਡਿਆ ਗਿਆ: __reference__",
+  "scrum-import-record-ambiguous": "ਇੱਕ ਸਪ੍ਰਿੰਟ ਜਾਂ ਰੀਲੀਜ਼ ਇਸ ਬੋਰਡ 'ਤੇ ਇੱਕ ਤੋਂ ਵੱਧ ਨਾਲ ਮੇਲ ਖਾਂਦੀ ਹੈ: __reference__",
+  "scrum-import-record-not-imported": "ਇੱਕ ਸਪ੍ਰਿੰਟ, ਰੀਲੀਜ਼ ਜਾਂ ਘਟਨਾ ਆਯਾਤ ਨਹੀਂ ਹੋ ਸਕੀ: __reference__",
+  "scrum-import-sprint-finished": "ਇੱਕ ਕਾਰਡ ਨੂੰ ਪੂਰੇ ਹੋਏ ਸਪ੍ਰਿੰਟ ਵਿੱਚ ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ: __reference__",
+  "scrum-import-into-board-hint": "WeKan ਬੋਰਡ ਨਿਰਯਾਤ ਜਾਂ Scrum ਟ੍ਰਾਂਸਫਰ ਫ਼ਾਈਲ ਚੁਣੋ। ਇਸ ਬੋਰਡ ਵਿੱਚ ਪਹਿਲਾਂ ਮੌਜੂਦ ਸਪ੍ਰਿੰਟ ਅਤੇ ਰੀਲੀਜ਼ਾਂ ਲਿੰਕ ਹੁੰਦੀਆਂ ਹਨ, ਕਦੇ ਦੁਹਰਾਈਆਂ ਨਹੀਂ ਜਾਂਦੀਆਂ। ਕਾਰਡ ID ਨਾਲ, ਜਾਂ ਕਾਰਡ ਨੰਬਰ ਅਤੇ ਸਿਰਲੇਖ ਨਾਲ ਮਿਲਾਏ ਜਾਂਦੇ ਹਨ; ਜੋ ਕਾਰਡ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ ਉਹ ਸੂਚੀਬੱਧ ਹੁੰਦੇ ਹਨ ਅਤੇ ਬਿਨਾਂ ਬਦਲੇ ਰਹਿੰਦੇ ਹਨ। ਕੀ ਬਦਲੇਗਾ ਇਹ ਦੇਖਣ ਲਈ ਪਹਿਲਾਂ ਝਲਕ ਦੇਖੋ।"
 }

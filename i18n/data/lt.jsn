@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Produkto darbų sąrašas",
   "scrum-backlog-help": "Rikiuokite darbus pagal vietą darbų sąraše. Priskirkite korteles suplanuotam arba aktyviam sprintui.",
   "scrum-estimate": "Įvertis",
-  "scrum-show-more": "Rodyti dar __count__"
+  "scrum-show-more": "Rodyti dar __count__",
+  "scrum-import-preview": "Peržiūra",
+  "scrum-import-into-board-done": "Scrum planavimas importuotas ir įrašytas į istoriją.",
+  "scrum-import-choose-file": "Pirmiausia pasirinkite failą.",
+  "scrum-import-invalid-file": "Šis failas nėra tinkamas JSON.",
+  "scrum-import-preview-sprints": "Sprintai: __created__ naujų, __matched__ jau šioje lentoje, __skipped__ neimportuota",
+  "scrum-import-preview-releases": "Laidos: __created__ naujų, __matched__ jau šioje lentoje, __skipped__ neimportuota",
+  "scrum-import-preview-cards": "Kortelės: __updated__ atnaujinti, __unchanged__ nepakeista, __unmatched__ be atitikmens",
+  "scrum-import-preview-nothing": "Nėra ką keisti: šioje lentoje šis planavimas jau yra.",
+  "scrum-import-reference-omitted": "Nepavyko atkurti nuorodos į šaltinį: __reference__",
+  "scrum-import-card-not-matched": "Šioje lentoje kortelė nerasta: __reference__",
+  "scrum-import-card-ambiguous": "Kortelė atitinka daugiau nei vieną šios lentos kortelę: __reference__",
+  "scrum-import-card-on-another-board": "Kortelė priklauso kitai lentai ir buvo palikta nepakeista: __reference__",
+  "scrum-import-record-ambiguous": "Sprintas arba laida atitinka daugiau nei vieną šios lentos įrašą: __reference__",
+  "scrum-import-record-not-imported": "Nepavyko importuoti sprinto, laidos arba įvykio: __reference__",
+  "scrum-import-sprint-finished": "Kortelė nebuvo perkelta į užbaigtą sprintą: __reference__",
+  "scrum-import-into-board-hint": "Pasirinkite WeKan lentos eksportą arba Scrum perkėlimo failą. Šioje lentoje jau esantys sprintai ir laidos susiejami, niekada nedubliuojami. Kortelės susiejamos pagal ID arba kortelės numerį ir pavadinimą; neatitikusios kortelės išvardijamos ir paliekamos nepakeistos. Pirmiausia peržiūrėkite, kas bus pakeista."
 }

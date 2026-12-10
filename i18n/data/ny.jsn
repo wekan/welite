@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Ntchito Zodikira za Chinthu",
   "scrum-backlog-help": "Sanjani ntchito motsatira udindo mu ntchito zodikira. Patsani makhadi ku sprint yokonzedwa kapena yomwe ikuchitika.",
   "scrum-estimate": "Kukula",
-  "scrum-show-more": "Onetsani zina __count__"
+  "scrum-show-more": "Onetsani zina __count__",
+  "scrum-import-preview": "Onani chithunzithunzi",
+  "scrum-import-into-board-done": "Kukonzekera kwa Scrum kwalowetsedwa ndi kulembedwa mu Mbiri.",
+  "scrum-import-choose-file": "Sankhani kaye fayilo.",
+  "scrum-import-invalid-file": "Fayilo iyi si JSON yovomerezeka.",
+  "scrum-import-preview-sprints": "Ma Sprint: __created__ atsopano, __matched__ ali kale pa bolodi ili, __skipped__ sanalowetsedwe",
+  "scrum-import-preview-releases": "Zotulutsidwa: __created__ zatsopano, __matched__ zili kale pa bolodi ili, __skipped__ sizinalowetsedwe",
+  "scrum-import-preview-cards": "Makhadi: __updated__ oti asinthidwe, __unchanged__ osasinthidwa, __unmatched__ osafanana",
+  "scrum-import-preview-nothing": "Palibe choti musinthe: bolodi ili lili kale ndi kukonzekera uku.",
+  "scrum-import-reference-omitted": "Cholozera chochokera sichinathe kubwezeretsedwa: __reference__",
+  "scrum-import-card-not-matched": "Khadi silinapezeke pa bolodi ili: __reference__",
+  "scrum-import-card-ambiguous": "Khadi likufanana ndi makhadi oposa limodzi pa bolodi ili: __reference__",
+  "scrum-import-card-on-another-board": "Khadi ndi la bolodi lina ndipo lasiyidwa osasinthidwa: __reference__",
+  "scrum-import-record-ambiguous": "Sprint kapena chotulutsidwa chikufanana ndi zoposa chimodzi pa bolodi ili: __reference__",
+  "scrum-import-record-not-imported": "Sprint, chotulutsidwa kapena chochitika sichinathe kulowetsedwa: __reference__",
+  "scrum-import-sprint-finished": "Khadi silinasunthidwe kupita mu sprint yomwe yatha: __reference__",
+  "scrum-import-into-board-hint": "Sankhani fayilo yotulutsidwa ya bolodi la WeKan kapena fayilo yosamutsira Scrum. Ma sprint ndi zotulutsidwa zomwe bolodi ili lili nazo kale zimalumikizidwa, osabwerezedwa. Makhadi amafananitsidwa ndi ID, kapena ndi nambala ya khadi ndi mutu; makhadi osafanana amalembedwa ndi kusiyidwa osasinthidwa. Onani kaye kuti mudziwe zomwe zisinthe."
 }

@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Produktbacklogg",
   "scrum-backlog-help": "Ordna arbetet efter plats i backloggen. Tilldela kort till en planerad eller aktiv sprint.",
   "scrum-estimate": "Uppskattning",
-  "scrum-show-more": "Visa __count__ till"
+  "scrum-show-more": "Visa __count__ till",
+  "scrum-import-preview": "Förhandsgranska",
+  "scrum-import-into-board-done": "Scrum-planeringen har importerats och registrerats i historiken.",
+  "scrum-import-choose-file": "Välj först en fil.",
+  "scrum-import-invalid-file": "Den här filen innehåller inte giltig JSON.",
+  "scrum-import-preview-sprints": "Sprintar: __created__ nya, __matched__ finns redan på tavlan, __skipped__ inte importerade",
+  "scrum-import-preview-releases": "Utgåvor: __created__ nya, __matched__ finns redan på tavlan, __skipped__ inte importerade",
+  "scrum-import-preview-cards": "Kort: __updated__ att uppdatera, __unchanged__ oförändrade, __unmatched__ utan matchning",
+  "scrum-import-preview-nothing": "Inget att ändra: tavlan har redan den här planeringen.",
+  "scrum-import-reference-omitted": "En källreferens kunde inte återställas: __reference__",
+  "scrum-import-card-not-matched": "Ett kort hittades inte på den här tavlan: __reference__",
+  "scrum-import-card-ambiguous": "Ett kort matchar flera kort på den här tavlan: __reference__",
+  "scrum-import-card-on-another-board": "Ett kort tillhör en annan tavla och lämnades oförändrat: __reference__",
+  "scrum-import-record-ambiguous": "En sprint eller utgåva matchar flera poster på den här tavlan: __reference__",
+  "scrum-import-record-not-imported": "En sprint, utgåva eller händelse kunde inte importeras: __reference__",
+  "scrum-import-sprint-finished": "Ett kort flyttades inte till en avslutad sprint: __reference__",
+  "scrum-import-into-board-hint": "Välj en exporterad WeKan-tavla eller en Scrum-överföringsfil. Sprintar och utgåvor som redan finns på tavlan länkas och dupliceras aldrig. Kort matchas med ID eller kortnummer och titel; kort utan matchning listas och lämnas oförändrade. Förhandsgranska först för att se vad som ändras."
 }

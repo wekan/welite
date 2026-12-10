@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "නිෂ්පාදන වැඩ ලැයිස්තුව",
   "scrum-backlog-help": "වැඩ ලැයිස්තුවේ ප්‍රමුඛතා අනුපිළිවෙළට වැඩ සකසන්න. සැලසුම් කළ හෝ සක්‍රිය ස්ප්‍රින්ට් එකකට කාඩ්පත් පවරන්න.",
   "scrum-estimate": "ඇස්තමේන්තුව",
-  "scrum-show-more": "තවත් __count__ පෙන්වන්න"
+  "scrum-show-more": "තවත් __count__ පෙන්වන්න",
+  "scrum-import-preview": "පෙරදසුන",
+  "scrum-import-into-board-done": "Scrum සැලසුම ආයාත කර ඉතිහාසයේ සටහන් කරන ලදී.",
+  "scrum-import-choose-file": "පළමුව ගොනුවක් තෝරන්න.",
+  "scrum-import-invalid-file": "මෙම ගොනුව වලංගු JSON නොවේ.",
+  "scrum-import-preview-sprints": "Sprint: නව __created__, මෙම පුවරුවේ දැනටමත් __matched__, ආයාත නොකළ __skipped__",
+  "scrum-import-preview-releases": "නිකුතු: නව __created__, මෙම පුවරුවේ දැනටමත් __matched__, ආයාත නොකළ __skipped__",
+  "scrum-import-preview-cards": "කාඩ්පත්: යාවත්කාලීන කිරීමට __updated__, නොවෙනස් __unchanged__, නොගැළපුණු __unmatched__",
+  "scrum-import-preview-nothing": "වෙනස් කිරීමට කිසිවක් නැත: මෙම පුවරුවේ දැනටමත් මෙම සැලසුම ඇත.",
+  "scrum-import-reference-omitted": "මූලාශ්‍ර යොමුවක් ප්‍රතිස්ථාපනය කළ නොහැකි විය: __reference__",
+  "scrum-import-card-not-matched": "මෙම පුවරුවේ කාඩ්පතක් හමු නොවීය: __reference__",
+  "scrum-import-card-ambiguous": "කාඩ්පතක් මෙම පුවරුවේ කාඩ්පත් එකකට වඩා ගැළපේ: __reference__",
+  "scrum-import-card-on-another-board": "කාඩ්පතක් වෙනත් පුවරුවකට අයත් බැවින් නොවෙනස්ව තබන ලදී: __reference__",
+  "scrum-import-record-ambiguous": "Sprint එකක් හෝ නිකුතුවක් මෙම පුවරුවේ එකකට වඩා ගැළපේ: __reference__",
+  "scrum-import-record-not-imported": "Sprint එකක්, නිකුතුවක් හෝ සිදුවීමක් ආයාත කළ නොහැකි විය: __reference__",
+  "scrum-import-sprint-finished": "කාඩ්පතක් අවසන් වූ sprint එකකට ගෙන නොගියා: __reference__",
+  "scrum-import-into-board-hint": "WeKan පුවරු නිර්යාතයක් හෝ Scrum හුවමාරු ගොනුවක් තෝරන්න. මෙම පුවරුවේ දැනටමත් ඇති sprint සහ නිකුතු සම්බන්ධ වේ, කිසිවිටෙක අනුපිටපත් නොවේ. කාඩ්පත් ID අනුව, හෝ කාඩ්පත් අංකය සහ සිරැසිය අනුව ගළපයි; නොගැළපෙන කාඩ්පත් ලැයිස්තුගත කර නොවෙනස්ව තබයි. වෙනස් වන දේ බැලීමට පළමුව පෙරදසුන බලන්න."
 }

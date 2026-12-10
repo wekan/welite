@@ -2421,5 +2421,21 @@
   "board-view-product-backlog": "Miishsha attida oosuwaa",
   "scrum-backlog-help": "Oosuwaa backlog maaran wotta. Kaardiyata halchchettida woykko oottiya sprint-a imma.",
   "scrum-estimate": "Gidiyo keenaa qoodaa",
-  "scrum-show-more": "__count__ hara gujja bessa"
+  "scrum-show-more": "__count__ hara gujja bessa",
+  "scrum-import-preview": "Kasetidi xeella",
+  "scrum-import-into-board-done": "Scrum halchchuway gelettidi Taarikan xaafettiis.",
+  "scrum-import-choose-file": "Koyro fayliyaa doora.",
+  "scrum-import-invalid-file": "Ha fayliyay loohiya JSON gidenna.",
+  "scrum-import-preview-sprints": "Sprint-ta: __created__ ooratha, __matched__ ha bookkiyan kase de'iyaageeta, __skipped__ gelettibeennaageeta",
+  "scrum-import-preview-releases": "Kessuwata: __created__ ooratha, __matched__ ha bookkiyan kase de'iyaageeta, __skipped__ gelettibeennaageeta",
+  "scrum-import-preview-cards": "Kaardiyata: __updated__ ooraxettanaageeta, __unchanged__ laamettibeennaageeta, __unmatched__ gaittibeennaageeta",
+  "scrum-import-preview-nothing": "Laamettiyoobay baawa: ha bookkiyan ha halchchuway kase de'ees.",
+  "scrum-import-reference-omitted": "Yiyo sohuwaa malaatay zaarettana dandda'ibeenna: __reference__",
+  "scrum-import-card-not-matched": "Kaardiyay ha bookkiyan demettibeenna: __reference__",
+  "scrum-import-card-ambiguous": "Kaardiyay ha bookkiyan issuwaappe daro kaardiyataara gaittees: __reference__",
+  "scrum-import-card-on-another-board": "Kaardiyay hara bookkiyaagaa gidiyo gishshawu laamettibeenna: __reference__",
+  "scrum-import-record-ambiguous": "Sprint woykko kessuwaa ha bookkiyan issuwaappe darobaara gaittees: __reference__",
+  "scrum-import-record-not-imported": "Sprint, kessuwaa woykko hanotaa gelettana dandda'ibeenna: __reference__",
+  "scrum-import-sprint-finished": "Kaardiyay wurssettida sprint-a giddo sirssettibeenna: __reference__",
+  "scrum-import-into-board-hint": "WeKan bookkiyaa kessuwaa woykko Scrum sirssiyo fayliyaa doora. Ha bookkiyan kase de'iya sprint-tinne kessuwati gattettoosona, naa'u toho medhettokkona. Kaardiyati ID-n, woykko kaardiyaa qoodaaninne sunttan gaittettoosona; gaittonna kaardiyati xaafettidi laamettokkona. Aybee laamettiyaakko be'anaw koyro sinttan xeella."
 }
