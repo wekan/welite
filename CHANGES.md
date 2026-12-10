@@ -220,6 +220,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage verifies POSIX class captures in both card views.
   A closing bracket in the first member position is literal in positive
   and negated portable classes, including in captured repeats.
+  Shared Chromium coverage verifies the literal bracket in both card views.
   Standalone bracketed ASCII classes support ranges, negation, and
   case-insensitive matching without PCRE2.
   Bracketed classes can combine shorthand classes such as \d and \w
