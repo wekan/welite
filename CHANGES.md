@@ -160,6 +160,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   A start anchor skips runs that begin outside the permitted line starts.
   Absolute anchors \A and \z also work with repeated classes and dots
   when multiline matching is enabled.
+  Shared Chromium coverage verifies the absolute anchors in both card views.
   Shared Chromium coverage verifies complete-line matching for repeated
   digit classes in minicards and open card details.
   Regex replacement tokens can insert the text before or after a match,
