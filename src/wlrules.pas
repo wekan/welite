@@ -4198,7 +4198,7 @@ begin
   end;
 end;
 
-function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string; const ReceiptSql:string=''):Boolean;
+function ReplayScrumMetadata(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject; out Error:string; const ReceiptSql:string=''; Pending:TJSONObject=nil; const PendingRaw:string=''):Boolean;
 const PlanningHints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date",'+
   '"completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},'+
@@ -4496,7 +4496,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   function PrepareCloseCards:Boolean;
   var Index:Integer; OldMeta,NewMeta,StoredMeta,Extra,SprintTarget:TJSONObject;
     OldKind,NewKind,CardId,NewId,CardScope,SprintGuard:string; IsNull:Boolean; CardRows:TWLRows;
-    Seen:TStringList; Entry:TJSONData;
+    Seen:TStringList; Entry:TJSONData; Applied:Boolean; SavedRevision,LiveRevision:Int64;
   begin
     Result:=False;
     SprintTarget:=Put; SprintGuard:=Guard;
@@ -4525,7 +4525,18 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Entry:=Extra.Find('scrum');
           if not (Entry is TJSONObject) then Exit;
           StoredMeta:=TJSONObject(Entry);
-          if (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(OldMeta)) and
+          Applied:=False;
+          if Pending<>nil then
+          begin
+            Entry:=Pending.Arrays['revisions'].Items[Index];
+            if not (Entry is TJSONNumber) or not TryStrToInt64(Entry.AsJSON,SavedRevision) or
+              (SavedRevision<0) or (SavedRevision>=High(LongInt)) then Exit;
+            LiveRevision:=Extra.Get('scrumRevision',Int64(0));
+            Applied:=(LiveRevision=SavedRevision+1) and
+              (CanonicalHistoryValue(StoredMeta)=CanonicalHistoryValue(Put));
+            if not Applied and (LiveRevision<>SavedRevision) then Exit;
+          end;
+          if not Applied and (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(OldMeta)) and
             ((Direction<>'restore') or (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Put))) then Exit;
           LiveCards.Add(TJSONObject.Create(['type','card','id',CardId,'document',
             TJSONObject.Create(['_id',CardId,'boardId',BoardId,'scrum',StoredMeta.Clone])]));
@@ -4534,7 +4545,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           CardScope:=CardScope+' AND extra_json='+Q(CardRows[0][0]);
           CardChecks:=CardChecks+'SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
             ') THEN 1 ELSE json(''Scrum card changed'') END; ';
-          CardSql:=CardSql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+Q(Put.AsJSON)+
+          if not Applied then CardSql:=CardSql+'UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+Q(Put.AsJSON)+
             '),''$.scrumRevision'',COALESCE(json_extract(extra_json,''$.scrumRevision''),0)+1) WHERE '+CardScope+'; ';
         finally Extra.Free; end;
       end;
@@ -4918,6 +4929,15 @@ begin
       Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,SprintIndex);
     end;
   end;
+  if Pending<>nil then
+  begin
+    Value:=Pending.Find('revisions');
+    if not Closing or WholeBatch or (Direction<>'undo') or not (Value is TJSONArray) or
+      (Value.Count<>PriorRecords.Count) or
+      (CanonicalHistoryValue(Pending.Find('content'))<>CanonicalHistoryValue(Row.Find('previousContent'))) or
+      (CanonicalHistoryValue(Pending.Find('before'))<>CanonicalHistoryValue(Row.Find('newContent'))) then
+    begin Error:='history-conflict'; Exit; end;
+  end;
   if WholeBatch and (not Closing or not BatchComplete) then
   begin Error:='history-conflict'; Exit; end;
   if (PriorRecords.Count>1) and not (Closing or CardsOnly) then Exit;
@@ -5009,6 +5029,15 @@ begin
     if (Length(Rows)>1) or ((Direction<>'restore') and (Missing<>(Expected=nil))) then
     begin Error:='history-conflict'; Exit; end;
     if not Missing then Original:=Rows[0][0];
+    if Pending<>nil then
+    begin
+      Value:=Pending.Arrays['revisions'].Items[SprintIndex];
+      if not (Value is TJSONNumber) then begin Error:='history-conflict'; Exit; end;
+      Current:=ExactObject(PlainDocument(Original));
+      try
+        if Current.Get('revision',Int64(-1))<>Value.AsInt64 then begin Error:='history-conflict'; Exit; end;
+      finally Current.Free; end;
+    end;
     if Remove then
     begin
       // Compare the live record with the snapshot before deleting it.
@@ -5091,8 +5120,8 @@ begin
     for Key in ['scrumImportPending','scrumHistoryPending'] do
       if CollectionTable(Db,Key,RawTable,Condition) then
       begin
-        Condition:='NOT EXISTS(SELECT 1 FROM '+Condition+' WHERE '+DocField('_id')+'='+Q(BoardId)+')';
-        Guard:=Guard+' AND '+Condition;
+        if (Key<>'scrumHistoryPending') or (Pending=nil) then
+          Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+Condition+' WHERE '+DocField('_id')+'='+Q(BoardId)+')';
       end;
   // Replay writes Scrum metadata too, so it must honor the same sprint
   // rollover and import markers as the ordinary Scrum write methods.
@@ -5141,6 +5170,13 @@ begin
       for Index:=0 to Parts.Count-1 do
         Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Parts.Objects[Index],'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
     finally Flags.Free; end;
+  end;
+  if Pending<>nil then
+  begin
+    if not CollectionTable(Db,'scrumHistoryPending',RawTable,Condition) then Exit;
+    Sql:=Sql+'DELETE FROM '+Condition+' WHERE '+DocField('_id')+'='+Q(BoardId)+
+      ' AND json(_ferretdb_sjson)='+Q(PendingRaw)+
+      '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Scrum checkpoint changed'') END; ';
   end;
   Sql:=Sql+ReceiptSql+'COMMIT;';
   if not Db.Exec(Sql) then
@@ -5256,12 +5292,16 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
     end;
   end;
 
+  function ReplayAnswer(Row:TJSONObject; Applied:Boolean):string; forward;
+
   function PendingHistoryError:Integer;
-  var Pending,Source:TJSONObject;
+  var Pending,Source:TJSONObject; Raw,Tbl:string; Checkpoint:TWLRows;
   begin
     Result:=0;
-    Pending:=FindDoc(T.Db,'scrumHistoryPending',BoardId);
-    if Pending=nil then Exit;
+    if not CollectionTable(T.Db,'scrumHistoryPending',Raw,Tbl) then Exit;
+    Checkpoint:=T.Db.Query('SELECT json(_ferretdb_sjson) FROM '+Tbl+' WHERE '+DocField('_id')+'='+Q(BoardId));
+    if Length(Checkpoint)<>1 then Exit;
+    Pending:=DocumentJson(Checkpoint[0][0]);
     try
       Source:=FindDoc(T.Db,'changeHistory',Str(Pending,'rowId'));
       try
@@ -5273,6 +5313,13 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
             Exit(MethodError(409,'scrum-conflict','A newer change superseded this Scrum redo',Answer));
           if PendingCardRevisionConflict(Pending) then
             Exit(MethodError(409,'scrum-conflict','A Scrum card revision changed after the checkpoint',Answer));
+          if (Direction='undo') and not Source.Get('undone',False) and
+            (Str(Pending,'operationId')='') and (Pending.Find('worker')=nil) then
+          begin
+            Answer:=ReplayAnswer(Source,True);
+            if ReplayScrumMetadata(T.Db,UserId,Direction,Source,Error,MakeReceipt(200,Answer),Pending,Checkpoint[0][0]) then
+            begin AnnounceToAll; Exit(200); end;
+          end;
         end;
         Result:=MethodError(409,'scrum-history-pending','A Scrum History operation is pending',Answer);
       finally Source.Free; end;
