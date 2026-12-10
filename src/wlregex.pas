@@ -1881,6 +1881,7 @@ var
             Continue;
           end;
           if not ReadQuantifier then Exit;
+          if (Atom.Minimum=1) and (Atom.Maximum=1) then Continue;
           Atom.GroupWidth:=GroupWidth;
           Atoms[GroupStart]:=Atom;
           for MemberIndex:=GroupStart+1 to High(Atoms) do

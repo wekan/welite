@@ -290,6 +290,8 @@ begin
   ExpectReplacement('a12','a(^\d+)','','X','a12');
   ExpectReplacement('猫aaa12 34','((a)*\d+){1}','g','[$1:$2]','猫[aaa12:a] [34:]');
   ExpectReplacement('aaa12 34','((a+)?\d+){1,1}?','g','[$1:$2]','[aaa12:aaa] [34:]');
+  ExpectReplacement('abcabc abc','((ab){1}c)+','g','<$1:$2:$&>','<abc:ab:abcabc> <abc:ab:abc>');
+  ExpectReplacement('abcabc!','((ab){1,1}?c){1,}?!','','<$1:$2:$&>','<abc:ab:abcabc!>');
   ExpectReplacement('aa12','(((a)*){1}\d+){1}','','[$1:$2:$3]','[aa12:aa:a]');
   ExpectReplacement('猫aaa1234b5','((?:a+)?\d{2}){2}','g','<$1:$&>','猫<34:aaa1234>b5');
   ExpectReplacement('aaaa','((?:a+)??a){2}','','<$1:$&>','<a:aa>aa');
