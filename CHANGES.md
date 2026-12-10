@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card History verification
 
+- Eleven shared rules and checklist-text History cases passed in macOS
+  WebKit on both apps. The cases verify permission and conflict checks,
+  attributed compound operations, and replay without overwriting shared
+  rule components.
+
 - Six shared date and time History cases passed in macOS WebKit on both
   apps, covering BSON date restoration, fractional spent time, move
   reasons, and precise or retained activity records.
