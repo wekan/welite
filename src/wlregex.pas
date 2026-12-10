@@ -35,9 +35,16 @@ var
     TAlternative=record
       Text:string;
       StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd:Boolean;
+      StartWord,EndWord:Char;
     end;
   var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; ClassRanges:array of TClassRange; Alternatives:array of TAlternative;
     AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
+
+    function IsWordAt(Position:SizeInt):Boolean;
+    begin
+      Result:=(Position>=1) and (Position<=Length(Value)) and
+        (Value[Position] in ['a'..'z','A'..'Z','0'..'9','_']);
+    end;
 
     procedure SaveAlternative;
     begin
@@ -47,9 +54,12 @@ var
       Alternatives[High(Alternatives)].EndAnchor:=EndAnchor;
       Alternatives[High(Alternatives)].AbsoluteStart:=AbsoluteStart;
       Alternatives[High(Alternatives)].AbsoluteEnd:=AbsoluteEnd;
+      Alternatives[High(Alternatives)].StartWord:=StartWord;
+      Alternatives[High(Alternatives)].EndWord:=EndWord;
       Literal:='';
       StartAnchor:=False; EndAnchor:=False;
       AbsoluteStart:=False; AbsoluteEnd:=False;
+      StartWord:=#0; EndWord:=#0;
     end;
 
     function FindAlternative(const Branch:TAlternative):SizeInt;
@@ -63,7 +73,9 @@ var
         if (not Branch.StartAnchor or (Result=1) or
             (LineMode and not Branch.AbsoluteStart and (Subject[Result-1]=#10))) and
            (not Branch.EndAnchor or (Finish>Length(Subject)) or
-            (LineMode and not Branch.AbsoluteEnd and (Subject[Finish]=#10))) then Exit;
+            (LineMode and not Branch.AbsoluteEnd and (Subject[Finish]=#10))) and
+           ((Branch.StartWord=#0) or ((IsWordAt(Result-1)<>IsWordAt(Result))=(Branch.StartWord='b'))) and
+           ((Branch.EndWord=#0) or ((IsWordAt(Finish-1)<>IsWordAt(Finish))=(Branch.EndWord='b'))) then Exit;
         if Branch.AbsoluteStart or (Branch.StartAnchor and not LineMode) then Break;
         if Branch.Text='' then
         begin
@@ -73,12 +85,6 @@ var
         else Result:=PosEx(Branch.Text,Subject,Result+1);
       end;
       Result:=0;
-    end;
-
-    function IsWordAt(Position:SizeInt):Boolean;
-    begin
-      Result:=(Position>=1) and (Position<=Length(Value)) and
-        (Value[Position] in ['a'..'z','A'..'Z','0'..'9','_']);
     end;
 
     function ReadHexEscape(var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
@@ -391,6 +397,7 @@ var
         begin
           if (Literal='') and (StartWord=#0) then StartWord:=Ch
           else if (PatternAt=Length(Pattern)) or
+            ((PatternAt<Length(Pattern)) and (Pattern[PatternAt+1]='|')) or
             ((PatternAt=Length(Pattern)-1) and (Pattern[PatternAt+1]='$')) then EndWord:=Ch
           else Exit;
           Inc(PatternAt);
@@ -421,7 +428,6 @@ var
       end
       else if Ch='|' then
       begin
-        if (StartWord<>#0) or (EndWord<>#0) then Exit;
         SaveAlternative;
         Inc(PatternAt);
         Continue;
@@ -434,11 +440,7 @@ var
       Literal:=Literal+Ch;
       Inc(PatternAt);
     end;
-    if Length(Alternatives)>0 then
-    begin
-      if (StartWord<>#0) or (EndWord<>#0) then Exit;
-      SaveAlternative;
-    end;
+    if Length(Alternatives)>0 then SaveAlternative;
     Subject:=Value;
     Needle:=Literal;
     if ((Literal<>'') or (Length(Alternatives)>0)) and ((Options and Caseless)<>0) then
