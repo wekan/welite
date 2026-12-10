@@ -32,7 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage baseline
 
 - Linked String Templates retain unresolved list and swimlane placeholders
-  after live refresh when the source placement is missing.
+  after live refresh when the source placement is missing. The shared
+  Chromium case passes on both backends.
 - Readable linked-card title changes refresh minicards and open card details
   on another board. The Chromium case is registered on both backends. WeLite
   tracks source changes separately from local page writes so it can refresh
