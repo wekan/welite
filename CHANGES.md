@@ -98,7 +98,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
-- Shared Chromium coverage verifies greedy and lazy unbounded repeats
+- Shared Chromium and macOS WebKit coverage verifies greedy and lazy unbounded repeats
   of consuming variable-width groups in both card views.
 - Shared Chromium coverage verifies that finite repeats retain the last
   successful inner capture of an optional fixed-width group.
