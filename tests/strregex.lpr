@@ -168,6 +168,11 @@ begin
   ExpectReplacement('ab','((a)(b))','','<$1:$2:$3>','<ab:a:b>');
   ExpectReplacement('ab','(a)()(b)','','<$1:$2:$3>','<a::b>');
   ExpectReplacement('cat-dog'+#10+'cat-dogs','^(cat)-(dog)$','gm','$2/$1','dog/cat'+#10+'cat-dogs');
+  ExpectReplacement('a.b$','(a\.)(b\$)','','<$2:$1>','<b$:a.>');
+  ExpectReplacement('(a)|b','(\(a\))(\|b)','','<$1:$2>','<(a):|b>');
+  ExpectReplacement('a'+#9+'b','(a\t)(b)','','<$2:$1>','<b:a'+#9+'>');
+  ExpectReplacement('ab$ ab','(a)(b)\$','g','<$1:$2>','<a:b> ab');
+  ExpectReplacement('ab\','\A(a)(b)\\\z','','<$1:$2>','<a:b>');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));

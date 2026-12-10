@@ -248,6 +248,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   in `(pre(cat|dog)!)`.
   A sequence of fixed-text groups can substitute separate captures, as
   in `(cat)-(dog)`.
+  Fixed-text groups can include escaped punctuation and whitespace.
   Shared Chromium coverage verifies independent substitution in both card views.
   Shared Chromium coverage verifies both capture spans in both card views.
   Shared Chromium coverage verifies repeated digit captures in both card views.

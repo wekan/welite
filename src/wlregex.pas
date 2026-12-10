@@ -670,8 +670,8 @@ var
   end;
 
   function ReplaceFixedCaptureSequence:Boolean;
-  var Literal,LeadingAnchor,TrailingAnchor:string;
-    Index,GroupIndex,Depth,CaptureIndex,GroupCount:SizeInt;
+  var Encoded,LeadingAnchor,TrailingAnchor:string;
+    Index,GroupIndex,Depth,CaptureIndex,GroupCount,Last,BackslashAt,LiteralLength:SizeInt;
     Captures:array of TCaptureSpan;
     OpenGroups:array of SizeInt;
   begin
@@ -680,11 +680,15 @@ var
     LeadingAnchor:=''; TrailingAnchor:='';
     if Copy(Pattern,1,1)='^' then LeadingAnchor:='^'
     else if Copy(Pattern,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
-    if Copy(Pattern,Length(Pattern),1)='$' then TrailingAnchor:='$'
-    else if Copy(Pattern,Length(Pattern)-1,2)=#92+'z' then TrailingAnchor:=#92+'z';
+    Last:=Length(Pattern);
+    BackslashAt:=Last-1;
+    while (BackslashAt>=1) and (Pattern[BackslashAt]=#92) do Dec(BackslashAt);
+    if (Pattern[Last]='$') and not Odd(Last-1-BackslashAt) then TrailingAnchor:='$'
+    else if (Pattern[Last]='z') and Odd(Last-1-BackslashAt) then TrailingAnchor:=#92+'z';
+    Dec(Last,Length(TrailingAnchor));
     Index:=Length(LeadingAnchor)+1;
-    Literal:=''; Depth:=0; GroupCount:=0;
-    while Index<=Length(Pattern)-Length(TrailingAnchor) do
+    LiteralLength:=0; Encoded:=''; Depth:=0; GroupCount:=0;
+    while Index<=Last do
     begin
       case Pattern[Index] of
         '(':
@@ -697,7 +701,7 @@ var
             begin
               CaptureIndex:=Length(Captures);
               SetLength(Captures,CaptureIndex+1);
-              Captures[CaptureIndex].PrefixSize:=Length(Literal);
+              Captures[CaptureIndex].PrefixSize:=LiteralLength;
               OpenGroups[Depth]:=CaptureIndex;
             end;
             Inc(Depth);
@@ -707,17 +711,30 @@ var
             if Depth=0 then Exit;
             Dec(Depth);
             GroupIndex:=OpenGroups[Depth];
-            if GroupIndex>=0 then Captures[GroupIndex].SuffixSize:=Length(Literal);
+            if GroupIndex>=0 then Captures[GroupIndex].SuffixSize:=LiteralLength;
           end;
-        #92,'.','^','$','*','+','?','[',']','{','}','|': Exit;
-        else Literal:=Literal+Pattern[Index];
+        #92:
+          begin
+            Inc(Index);
+            if Index>Last then Exit;
+            if not (Pattern[Index] in ['t','n','v','f','r',
+              '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
+            Inc(LiteralLength);
+            Encoded:=Encoded+#92+Pattern[Index];
+          end;
+        '.','^','$','*','+','?','[',']','{','}','|': Exit;
+        else
+        begin
+          Inc(LiteralLength);
+          Encoded:=Encoded+Pattern[Index];
+        end;
       end;
       Inc(Index);
     end;
-    if (Depth<>0) or (GroupCount<2) or (Literal='') then Exit;
+    if (Depth<>0) or (GroupCount<2) or (LiteralLength=0) then Exit;
     for CaptureIndex:=0 to High(Captures) do
-      Captures[CaptureIndex].SuffixSize:=Length(Literal)-Captures[CaptureIndex].SuffixSize;
-    Result:=ReplaceLiteralPattern(LeadingAnchor+Literal+TrailingAnchor,Captures);
+      Captures[CaptureIndex].SuffixSize:=LiteralLength-Captures[CaptureIndex].SuffixSize;
+    Result:=ReplaceLiteralPattern(LeadingAnchor+Encoded+TrailingAnchor,Captures);
   end;
 
   procedure Append(const Text:string);
