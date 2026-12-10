@@ -244,6 +244,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The Xps and Xsp properties match horizontal and vertical Unicode whitespace.
   The `(*UCP)` prefix enables Unicode-aware digit, space and word atoms
   and word boundaries in portable sequences, including shorthand escapes\n  inside bracket classes.
+  The explicit UTF prefix works alone or with UCP in either order.
   With UCP, portable POSIX classes use Unicode-aware membership. The Pascal
   suite verifies graphic and printable characters, punctuation, and fullwidth
   hexadecimal digits alongside the category and whitespace classes.

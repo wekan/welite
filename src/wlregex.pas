@@ -1511,9 +1511,14 @@ var
 
   begin
     Result:=False;
-    UnicodeProperties:=Copy(Pattern,1,6)='(*UCP)';
+    UnicodeProperties:=False;
     At:=1;
-    if UnicodeProperties then Inc(At,6);
+    while (Copy(Pattern,At,6)='(*UTF)') or (Copy(Pattern,At,6)='(*UCP)') do
+    begin
+      if Pattern[At+3]='C' then UnicodeProperties:=True;
+      Inc(At,6);
+    end;
+    SpecialCount:=Ord(At>1);
     AbsoluteStart:=Copy(Pattern,At,2)=#92+'A';
     StartAnchor:=AbsoluteStart or (Copy(Pattern,At,1)='^');
     Inc(At,Ord(StartAnchor)+Ord(AbsoluteStart));
@@ -1521,7 +1526,6 @@ var
     AbsoluteEnd:=False;
     MultilineMode:=(Options and Multiline)<>0;
     CaselessMode:=(Options and Caseless)<>0;
-    SpecialCount:=Ord(UnicodeProperties);
     Depth:=0;
     QuoteEnd:=0;
     while At<=Length(Pattern) do
