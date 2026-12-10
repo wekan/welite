@@ -457,5 +457,9 @@ begin
   ExpectReplacement('猫١_‿́!','(\p{Xwd}+)','','<$1>','<猫١_‿́>!');
   ExpectReplacement('猫_!😀','[\P{Xwd}]+','g','X','猫_X');
   ExpectReplacement('猫‿_','\w+','g','X','猫‿X');
+  ExpectReplacement('a᠎　'+#10+'b','\p{Xps}+','g','X','aXb');
+  ExpectReplacement('a᠎　'+#10+'b','[\p{Xsp}]+','g','X','aXb');
+  ExpectReplacement('a　b','[\P{Xps}]+','g','X','X　X');
+  ExpectReplacement('a　b','\P{^Xsp}+','g','X','aXb');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

@@ -156,6 +156,7 @@ var
         (Scalar=$202F) or (Scalar=$205F) or (Scalar=$3000))=(Kind='h');
       'v','V': Result:=(((Scalar>=10) and (Scalar<=13)) or
         (Scalar=$85) or (Scalar=$2028) or (Scalar=$2029))=(Kind='v');
+      's','S': Result:=(MatchesWhitespace('h',Scalar) or MatchesWhitespace('v',Scalar))=(Kind='s');
       else Result:=False;
     end;
   end;
@@ -163,7 +164,7 @@ var
   function MatchesWhitespaceClass(const Kinds:TClassBytes; Scalar:Integer):Boolean;
   var Kind:Char;
   begin
-    for Kind in ['h','H','v','V'] do
+    for Kind in ['h','H','v','V','s','S'] do
       if (Kind in Kinds) and MatchesWhitespace(Kind,Scalar) then Exit(True);
     Result:=False;
   end;
@@ -174,7 +175,7 @@ var
     Result:=TCharacter.GetUnicodeCategory(UCS4Char(Scalar));
   end;
 
-  function ReadCategory(var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet):Boolean;
+  function ReadCategory(var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet; out SpaceKind:Char):Boolean;
   const Names:array[TUnicodeCategory] of string[2]=(
     'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
     'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
@@ -182,6 +183,7 @@ var
   var Name:string; Category:TUnicodeCategory; Finish:SizeInt; Negated:Boolean; ByteValue:Char; Normalized:string;
   begin
     Categories:=[];
+    SpaceKind:=#0;
     if At>Last then Exit(False);
     if Pattern[At]='{' then
     begin
@@ -202,6 +204,11 @@ var
       if not (ByteValue in [#9..#13,' ','-','_']) then
         Normalized:=Normalized+UpCase(ByteValue);
     Name:=Normalized;
+    if (Name='XPS') or (Name='XSP') then
+    begin
+      if Negated then SpaceKind:='S' else SpaceKind:='s';
+      Exit(True);
+    end;
     for Category:=Low(TUnicodeCategory) to High(TUnicodeCategory) do
       if (Name=UpperCase(Names[Category])) or (Name=Copy(Names[Category],1,1)) then
         Include(Categories,Category);
@@ -272,7 +279,7 @@ var
     end;
 
     function ReadMember(out Number:Integer; out SingleByte:Boolean):Boolean;
-    var ByteValue:AnsiChar; Categories:TUnicodeCategorySet;
+    var ByteValue,SpaceKind:AnsiChar; Categories:TUnicodeCategorySet;
     begin
       Result:=False;
       if Index>=AtomEnd then Exit;
@@ -305,7 +312,14 @@ var
           'W': Members:=Members+(AllBytes-WordBytes);
           'p','P':
             begin
-              if not ReadCategory(Index,AtomEnd-1,Categories) then Exit;
+              if not ReadCategory(Index,AtomEnd-1,Categories,SpaceKind) then Exit;
+              if SpaceKind<>#0 then
+              begin
+                if ByteValue='P' then SpaceKind:=Chr(Ord(SpaceKind) xor $20);
+                Include(WhitespaceKinds,SpaceKind);
+                Number:=0;
+                Exit(True);
+              end;
               if ByteValue='P' then
                 Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)]-Categories;
               ClassCategories:=ClassCategories+Categories;
@@ -1146,7 +1160,7 @@ var
     end;
 
     function ReadAtom:Boolean;
-    var ByteValue:Char; StartAt:SizeInt; HexScalar:Integer;
+    var ByteValue,SpaceKind:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
       Result:=False;
       Atom.Kind:='L';
@@ -1204,8 +1218,17 @@ var
                 'd','D','s','S','w','W','b','B','A','Z','z','h','H','v','V','R': Atom.Kind:=ByteValue;
                 'p','P':
                   begin
-                    if not ReadCategory(At,Length(Pattern),Atom.Categories) then Exit;
+                    if not ReadCategory(At,Length(Pattern),Atom.Categories,SpaceKind) then Exit;
                     Atom.Kind:=ByteValue;
+                    if SpaceKind<>#0 then
+                    begin
+                      Atom.Kind:='[';
+                      Atom.ClassBytes:=[];
+                      Atom.ClassCategories:=[];
+                      Atom.Negated:=False;
+                      if ByteValue='P' then SpaceKind:=Chr(Ord(SpaceKind) xor $20);
+                      Atom.WhitespaceKinds:=[SpaceKind];
+                    end;
                   end;
                 'N':
                   if Copy(Pattern,At,3)='{U+' then

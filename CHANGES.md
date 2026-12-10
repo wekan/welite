@@ -238,6 +238,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Category names accept mixed case, embedded separators and the Any property.
   The Xan property matches Unicode letters and numbers in atoms and bracket classes.
   The Xwd property also includes nonspacing marks and connector punctuation.
+  The Xps and Xsp properties match horizontal and vertical Unicode whitespace.
   Shared Chromium coverage verifies category captures in both card views.
   Portable bracket expressions also support ASCII POSIX classes and their
   negations, including case-insensitive lower and upper classes.
