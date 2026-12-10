@@ -226,7 +226,7 @@ so a WeKan link opens the same page in WeLite.
   pending checkpoint are recorded in CHANGES.md.
   Extend imported people choices to external formats still missing them.
   Extend anonymization to export formats beyond native JSON, ZIP, CSV, TSV,
-  Markdown, and Excel. Expose anonymized Excel downloads in the export menu.
+  Markdown, and Excel.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual
