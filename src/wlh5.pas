@@ -4026,12 +4026,15 @@ end;
 
 function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, FoldCardId: string;
   Writable, ShowTitle, ShowDue: Boolean): string;
-var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText: string; Folded, Finished: Boolean;
+var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText: string; Folded, Finished: Boolean; Done, Total, Percent: Int64; PercentText: string;
 begin
   Result := '';
   ChecklistId := '';
   Folded := False;
-  Rows := Db.Query('SELECT c.id,c.title,i.id,i.title,i.isFinished,c.dueAt FROM checklists c LEFT JOIN checklist_items i ' +
+  Rows := Db.Query('WITH progress AS (SELECT checklistId,COUNT(*) AS total,SUM(CASE WHEN isFinished=1 THEN 1 ELSE 0 END) AS done ' +
+    'FROM checklist_items WHERE cardId=' + QuotedStr(CardId) + ' GROUP BY checklistId) ' +
+    'SELECT c.id,c.title,i.id,i.title,i.isFinished,c.dueAt,COALESCE(p.done,0),COALESCE(p.total,0) FROM checklists c ' +
+    'LEFT JOIN progress p ON p.checklistId=c.id LEFT JOIN checklist_items i ' +
     'ON i.checklistId=c.id AND i.cardId=c.cardId AND COALESCE(c.hideAllChecklistItems,0)=0 ' +
     'AND (COALESCE(c.hideCheckedChecklistItems,0)=0 OR COALESCE(i.isFinished,0)=0) WHERE c.cardId=' + QuotedStr(CardId) +
     ' AND (c.boardId IS NULL OR c.boardId=' + QuotedStr(BoardId) + ') AND c.showChecklistAtMinicard=1 ORDER BY c.sort,c.id,i.sort,i.id;');
@@ -4058,6 +4061,20 @@ begin
         Result := Result + '<span class="minicard-checklist-due" title="' + HtmlAttr(Words.Text('card-due', 'Due')) +
           '"><i class="fa fa-clock-o"></i> ' + E(FormatShownDate(Row[5], ViewDateFormat)) + '</span>';
       Result := Result + '</div>';
+      Done := StrToInt64Def(Row[6], 0);
+      Total := StrToInt64Def(Row[7], 0);
+      if Total > 0 then
+      begin
+        Percent := (Done * 100 + Total div 2) div Total;
+        if Percent > 0 then
+        begin
+          PercentText := IntToStr(Percent);
+          Result := Result + '<div class="checklist-progress-bar-container"><div class="checklist-progress-text">' +
+            PercentText + '%</div><div class="checklist-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+            PercentText + '" aria-label="' + HtmlAttr(Row[1]) + '"><div class="checklist-progress" style="width:' +
+            PercentText + '%"></div></div></div>';
+        end;
+      end;
       if not Folded then Result := Result + '<div class="minicard-checklist-items js-checklist-items">';
     end;
     if Folded or (Row[2] = '') then Continue;
