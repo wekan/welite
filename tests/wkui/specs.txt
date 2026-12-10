@@ -457,6 +457,7 @@ scrum-snapshot-limits.e2e.js
 scrum-history.e2e.js: Scrum views open the existing board History filtered to Scrum changes
 scrum-history.e2e.js: Scrum changes use History and undo a sprint close with all card moves as one operation
 scrum-history.e2e.js: Scrum metadata history preserves unrelated card edits and rejects conflicting metadata
+scrum-history.e2e.js: Scrum settings undo and redo save completion receipts
 scrum-history.e2e.js: ordinary board writers cannot restore administrator sprint configuration
 scrum-history.e2e.js: planning record creation can be undone and redone without deleting referenced releases
 scrum-history.e2e.js: retry after Scrum undo finalization does not undo an older row or duplicate its timeline

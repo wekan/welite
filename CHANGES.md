@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Initial undo and redo of Scrum board settings, list metadata, and swimlane
+  metadata now save completion receipts in the same transaction. The shared
+  macOS WebKit case passed on both backends.
+
 - With shared storage, single-card Scrum metadata undo and redo write a
   completion receipt in the same transaction as the edit and timeline row.
   The shared regression passed on both apps in macOS WebKit.

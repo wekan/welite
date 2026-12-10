@@ -4214,26 +4214,30 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   SprintIndex,Index,PendingOffset,PendingCount:Integer;
   CompletedRecords,CompletedParts,OperationId:string;
 
-  function InitialCardCompletionSql:string;
-  var Plan,Receipt,Card:TJSONObject; Stamp:Int64;
+  function InitialMetadataCompletionSql:string;
+  var Plan,Receipt,Stored:TJSONObject; Stamp,Revision:Int64;
   begin
-    Card:=ExactObject(Original);
+    if Container then Revision:=ContainerRevision
+    else
+    begin
+      Stored:=ExactObject(Original);
+      try Revision:=Stored.Get('scrumRevision',Int64(0));
+      finally Stored.Free; end;
+    end;
+    Plan:=TJSONObject.Create(['_id',BoardId,'rowId',Str(Row,'_id'),'userId',UserId,
+      'direction',Direction,'operationId',OperationId,'before',Row.Find(IfThen(Direction='undo',
+      'newContent','previousContent')).Clone,'content',Row.Find(IfThen(Direction='undo',
+      'previousContent','newContent')).Clone,'revisions',TJSONArray.Create([Revision])]);
     try
-      Plan:=TJSONObject.Create(['_id',BoardId,'rowId',Str(Row,'_id'),'userId',UserId,
-        'direction',Direction,'operationId',OperationId,'before',Row.Find(IfThen(Direction='undo',
-        'newContent','previousContent')).Clone,'content',Row.Find(IfThen(Direction='undo',
-        'previousContent','newContent')).Clone,'revisions',TJSONArray.Create([Card.Get('scrumRevision',Int64(0))])]);
+      Stamp:=NowMs;
+      Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
+        'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
+        'planHash',ScrumCompletionPlanHash(TypedDocument(Plan.AsJSON,'','{}')),'completedAt',Stamp]);
       try
-        Stamp:=NowMs;
-        Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
-          'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
-          'planHash',ScrumCompletionPlanHash(TypedDocument(Plan.AsJSON,'','{}')),'completedAt',Stamp]);
-        try
-          Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
-          Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
-        finally Receipt.Free; end;
-      finally Plan.Free; end;
-    finally Card.Free; end;
+        Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
+        Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
+      finally Receipt.Free; end;
+    finally Plan.Free; end;
   end;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
@@ -5248,8 +5252,8 @@ begin
   else
   begin
     OperationId:=NewId;
-    if IsShared(Db) and (Pending=nil) and (Kind='card') and not CardsOnly then
-      Sql:=Sql+InitialCardCompletionSql;
+    if IsShared(Db) and (Pending=nil) and (Container or (Kind='card') or (Kind='board')) and not CardsOnly then
+      Sql:=Sql+InitialMetadataCompletionSql;
     SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,OperationId,Sql,Row);
   end;
   if not SprintApplied then
