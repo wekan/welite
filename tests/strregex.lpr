@@ -392,5 +392,9 @@ begin
   ExpectReplacement('猫]12','([]]+)(\d+)','','<$2:$1>','猫<12:]>');
   ExpectReplacement('ab]cd','[^]]+','g','X','X]X');
   ExpectFallback(']', '[]', '', 'X');
+  ExpectReplacement('a[b','[[]','','X','aXb');
+  ExpectReplacement('猫[]12','([][]+)(\d+)','','<$2:$1>','猫<12:[]>');
+  ExpectReplacement('a[2b','[[[:digit:]]+','g','X','aXb');
+  ExpectReplacement('a[b','[^[]+','g','X','X[X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

@@ -246,7 +246,7 @@ var
           else Exit;
         end;
       end
-      else if (ByteValue='[') or ((ByteValue=']') and (Index-1<>FirstMember)) then Exit;
+      else if (ByteValue=']') and (Index-1<>FirstMember) then Exit;
       Number:=Ord(ByteValue);
       Result:=True;
     end;
