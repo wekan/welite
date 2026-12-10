@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Drag popups by their title bar with a mouse or a finger. Member Settings
+  now has a title bar with a Close button.
 - Opened desktop cards use a dedicated window drag handle when the
   desktop drag-handles preference is enabled.
 - Move an opened desktop card by its header with a mouse or a finger.

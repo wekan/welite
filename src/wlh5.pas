@@ -1270,7 +1270,9 @@ begin
         '" aria-label="' + HtmlAttr(Words.Text('sidebar-open', 'Open Sidebar')) + '">&#9776;</a></div>', '') +
       // WeKan's memberMenuPopup: what the HTML5 view has of it.
       '<template class="js-pop-over-template" data-pop="member-menu" data-title="' +
-      HtmlAttr(Words.Text('memberMenuPopup-title', 'Member Settings')) + '"><div class="content"><ul class="pop-over-list">' +
+      HtmlAttr(Words.Text('memberMenuPopup-title', 'Member Settings')) + '"><div class="header"><span class="header-title">' +
+      E(Words.Text('memberMenuPopup-title', 'Member Settings')) + '</span><a class="close-btn js-close-pop-over" href="#" aria-label="' +
+      HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' +
       '<li><a href="/" up-follow><i class="fa fa-home"></i> ' + E(Words.Text('all-boards', 'All Boards')) + '</a></li><hr>' +
       '<li><a class="board-header-btn js-open-archived-board" href="/allboards/archive"><i class="fa fa-archive"></i> ' +
       E(Words.Text('archives', 'Archives')) + '</a></li>' +
