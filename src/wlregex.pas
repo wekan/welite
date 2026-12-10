@@ -1359,7 +1359,6 @@ var
                 'G':
                   begin
                     if Length(Atoms)<>0 then Exit;
-                    SearchAnchor:=True;
                     Atom.Kind:='G';
                   end;
                 'N':
@@ -1733,6 +1732,13 @@ var
             Atom.Minimum:=1;
             Atom.Maximum:=1;
             if not ReadQuantifier then Exit;
+            if Atom.Maximum=0 then
+            begin
+              SetLength(Atoms,GroupStart);
+              for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+                Captures[CaptureIndex].Skipped:=True;
+              Continue;
+            end;
             if GroupSearchAnchor and (Atom.Minimum=0) then Exit;
             if (Atom.Minimum=0) and (Atom.Maximum=1) and (GroupWidth>0) then
             begin
@@ -1871,6 +1877,8 @@ var
       Atoms[High(Atoms)]:=Atom;
     end;
     if (Depth<>0) or (SpecialCount=0) then Exit;
+    for AtomIndex:=0 to High(Atoms) do
+      if Atoms[AtomIndex].Kind='G' then SearchAnchor:=True;
 
     SetLength(Offsets,Length(Value)+2);
     SetLength(Scalars,Length(Value)+2);

@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Portable String Templates
+
+- A zero-count group can contain a search-start assertion. The portable
+  matcher skips its captures and searches the rest of the subject normally.
+
 ## Shared browser coverage baseline
 
 - Shared Chromium coverage verifies named String Template replacement on
