@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Board Markdown downloads apply user anonymization and are offered in
+  the export menu. The linked SQLite HTTP suite verified aliased mentions
+  in the Markdown response.
+
 - CSV and TSV apply the board export anonymizer. The linked SQLite HTTP
   suite verified that both delimiters return card text with user aliases.
   Both formats are available in the anonymized board menu, and the macOS

@@ -3508,10 +3508,12 @@ begin
 end;
 
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream;
+var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream; Anonymize:Boolean;
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, Format='markdown') then Exit;
+  Anonymize:=False;
+  if (Format='markdown') and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if not BoardTextExportType(Format,MediaType,Extension) then
   begin SendError(aResponse,404,'Unknown export format'); Exit; end;
   aResponse.ContentType:=MediaType;
@@ -3522,6 +3524,7 @@ begin
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
     if Payload = nil then begin SendError(aResponse, 403, 'Board export forbidden'); Exit; end;
     try
+      if Anonymize then AnonymizeBoardUsers(Payload);
       Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload);
     finally Payload.Free; end;
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;

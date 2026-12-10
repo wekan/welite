@@ -1062,6 +1062,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         status,headers,body=request('GET',export_path+'/csv?'+urlencode(dict(delimiter=delimiter)),token=token)
                         assert status==200 and headers['Content-Type'].startswith(media_type),(status,headers)
                         assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body
+                    status,headers,body=request('GET',export_path+'/markdown',token=token)
+                    assert status==200 and headers['Content-Type'].startswith('text/markdown'),(status,headers)
+                    assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})

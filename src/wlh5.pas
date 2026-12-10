@@ -3252,7 +3252,8 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/exportZip">WeKan ZIP</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/csv?delimiter=%2C">CSV (,)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/csv?delimiter=%3B">CSV (;)</a></li>'+
-      '<li><a class="js-export-fields" download href="'+Base+'/export/csv?delimiter=%09">TSV</a></li></ul></div></template>');
+      '<li><a class="js-export-fields" download href="'+Base+'/export/csv?delimiter=%09">TSV</a></li>' +
+      '<li><a class="js-export-fields" download href="'+Base+'/export/markdown?fields=">Markdown (.md)</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +
