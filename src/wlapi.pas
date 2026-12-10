@@ -8407,7 +8407,7 @@ begin
             if Name<>'' then Assignees.Add(ImportAuthorIdentity(Result.Objects['importedAuthors'],Name));
           end;
         end;
-        if FormatName='linear' then
+        if MeisterTask or (FormatName='linear') then
         begin
           Name:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Cell('Assignee'));
           if Name<>'' then Card.Add('assignees',TJSONArray.Create([Name]));
@@ -14468,16 +14468,17 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
-      if MatchStr(Args.Items[2].AsString,['clickup','linear']) then Doc:=TaskExportCsvImport(Args.Items[0],Args.Items[2].AsString)
+      if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask']) then Doc:=TaskExportCsvImport(Args.Items[0],Args.Items[2].AsString)
       else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0])
       else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0])
       else if Args.Items[2].AsString='jira' then Doc:=JiraImport(Args.Items[0])
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
+      else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
       else if Args.Items[2].AsString='deck' then
       begin
         if not (Args.Items[0] is TJSONObject) then raise EConvertError.Create('Invalid Deck board export');

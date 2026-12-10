@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Todoist and MeisterTask CSV imports map responsible people and
+  assignees to existing accounts or preserve them as disabled
+  placeholders. Both cases passed in macOS WebKit on Weddy and WeLite.
+
 - Linear CSV imports map the Assignee column to existing accounts or
   preserve unmapped names as disabled placeholders. The shared macOS
   WebKit case passed on Weddy and WeLite.
