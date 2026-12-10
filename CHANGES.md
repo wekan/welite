@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Name the checklist export popup for its scope and remove cleared item
+  assignees from shared Mongo documents. WebKit verifies scoped JSON, Excel
+  and PDF exports, renaming, editing, deletion, moving and copying checklists,
+  item assignment and deadlines.
+
 - The shared WebKit fixture verifies that a live board refresh preserves
   whether the Scrum metadata editor is open or closed on the current card.
 

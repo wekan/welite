@@ -3220,7 +3220,7 @@ begin
     Attributes := ' data-board="' + HtmlAttr(BoardId) + '" data-title-list="' +
       HtmlAttr(Words.Text('export-list', 'Export list')) + '" data-title-swimlane="' +
       HtmlAttr(Words.Text('export-swimlane', 'Export swimlane')) + '" data-title-checklist="' +
-      HtmlAttr(Words.Text('export', 'Export')) + '"';
+      HtmlAttr(Words.Text('exportChecklistPopup-title', 'Export checklist')) + '"';
   end;
   if CardId <> '' then
   begin
