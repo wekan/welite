@@ -207,6 +207,9 @@ var
         Include(Categories,Category);
     if (Name='L&') or (Name='LC') then
       Categories:=[TUnicodeCategory.ucUppercaseLetter,TUnicodeCategory.ucLowercaseLetter,TUnicodeCategory.ucTitlecaseLetter];
+    if Name='XAN' then
+      Categories:=[TUnicodeCategory.ucUppercaseLetter..TUnicodeCategory.ucOtherLetter,
+        TUnicodeCategory.ucDecimalNumber..TUnicodeCategory.ucOtherNumber];
     if Name='ANY' then Categories:=[Low(TUnicodeCategory)..High(TUnicodeCategory)];
     Result:=Categories<>[];
     if Result and Negated then

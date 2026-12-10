@@ -451,5 +451,8 @@ begin
   ExpectReplacement('😀'+#10,'\p{a-N_y}+','','X','X');
   ExpectReplacement('😀'+#10,'\P{Any}+','','X','😀'+#10);
   ExpectFallback('A','\p{Lowercase_Letter}','','X');
+  ExpectReplacement('猫١Ⅷ²_😀','(\p{Xan}+)','','<$1>','<猫١Ⅷ²>_😀');
+  ExpectReplacement('猫١_😀','[\P{Xan}]+','g','X','猫١X');
+  ExpectReplacement('a'+#$CC+#$81+'2','[\p{Xan}\p{Mn}]+','','X','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
