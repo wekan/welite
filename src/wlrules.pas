@@ -4212,6 +4212,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   NativeTable,Collection,Mutation,Predicate,CardSql,CardChecks,BatchId,BatchScope,HistoryChecks,DailySql:string;
   PriorRecords,NextRecords,LiveCards,TargetCards,Parts:TJSONArray;
   SprintIndex,Index,PendingOffset,PendingCount:Integer;
+  CompletedRecords,CompletedParts:string;
 
   function NormalizeDates(Doc:TJSONObject; const Keys:array of string):Boolean;
   var Field:string; Date:TJSONData; Stamp:TDateTime; Millis:Int64;
@@ -4435,7 +4436,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   end;
 
   function LoadParts:Boolean;
-  var Part:TJSONObject; PreviousSide,NextSide:TJSONArray; I,J:Integer; Selected:Boolean;
+  var Part:TJSONObject; PreviousSide,NextSide:TJSONArray; I,J:Integer; Selected,Completed:Boolean;
   begin
     Result:=False;
     if not WholeBatch then Parts.Add(Row.Clone)
@@ -4464,8 +4465,12 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
       if (PreviousSide=nil) or (NextSide=nil) or (PreviousSide.Count=0) or
         (PreviousSide.Count<>NextSide.Count) or (PreviousSide.Count>1000) then Exit;
       if Str(Part,'_id')=Str(Row,'_id') then PendingCount:=PreviousSide.Count;
+      Completed:=(Pending<>nil) and WholeBatch and (Str(Part,'_id')<>Str(Row,'_id')) and
+        (Part.Get('undone',False)=(Direction='undo'));
+      CompletedParts:=CompletedParts+IfThen(Completed,'1','0');
       for J:=0 to PreviousSide.Count-1 do
       begin
+        CompletedRecords:=CompletedRecords+IfThen(Completed,'1','0');
         PriorRecords.Add(PreviousSide.Items[J].Clone);
         NextRecords.Add(NextSide.Items[J].Clone);
       end;
@@ -4484,14 +4489,14 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     Result:=Count=PriorRecords.Count-1;
   end;
 
-  function PartGuard(Part:TJSONObject):string;
+  function PartGuard(Part:TJSONObject; Completed:Boolean=False):string;
   begin
     Result:='EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE json_extract('+HistoryColumn+
       ',''$._id'')='+Q(Str(Part,'_id'))+' AND json_extract('+HistoryColumn+',''$.boardId'')='+Q(BoardId)+
       ' AND json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Part,'integrityHash'));
     if BatchId<>'' then Result:=Result+' AND '+BatchScope;
     if Direction<>'restore' then
-      Result:=Result+' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Direction='undo','''false''','''true''')+
+      Result:=Result+' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen((Direction='redo')<>Completed,'''true''','''false''')+
         ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true''';
     Result:=Result+')';
   end;
@@ -4528,7 +4533,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Entry:=Extra.Find('scrum');
           if not (Entry is TJSONObject) then Exit;
           StoredMeta:=TJSONObject(Entry);
-          Applied:=False;
+          Applied:=CompletedRecords[Index+1]='1';
+          if Applied and (CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Put)) then Exit;
           if (Pending<>nil) and (Index>=PendingOffset) and (Index<PendingOffset+PendingCount) then
           begin
             Entry:=Pending.Arrays['revisions'].Items[Index-PendingOffset];
@@ -5054,6 +5060,16 @@ begin
         begin Error:='scrum-conflict'; Exit; end;
       finally Current.Free; end;
     end;
+    if Closing and (CompletedRecords[SprintIndex+1]='1') then
+    begin
+      Current:=ExactObject(PlainDocument(Original));
+      BeforeSide:=TJSONObject(Put.Clone);
+      try
+        SprintApplied:=NormalizePlanning(Current) and NormalizePlanning(BeforeSide) and
+          (CanonicalHistoryValue(Current)=CanonicalHistoryValue(BeforeSide));
+        if not SprintApplied then begin Error:='scrum-conflict'; Exit; end;
+      finally BeforeSide.Free; Current.Free; end;
+    end;
     if Remove then
     begin
       // Compare the live record with the snapshot before deleting it.
@@ -5169,7 +5185,7 @@ begin
     if WholeBatch then HistoryGuard:='(SELECT count(*) FROM '+HistoryTable+' WHERE '+BatchScope+')='+IntToStr(Parts.Count);
   end;
   for Index:=0 to Parts.Count-1 do
-    HistoryChecks:=HistoryChecks+'SELECT CASE WHEN '+PartGuard(Parts.Objects[Index])+
+    HistoryChecks:=HistoryChecks+'SELECT CASE WHEN '+PartGuard(Parts.Objects[Index],CompletedParts[Index+1]='1')+
       ' THEN 1 ELSE json(''Scrum History part changed'') END; ';
   if not (Planning or CardsOnly or Container) then
     Mutation:='json_set('+ColumnName+',''$.scrum'',json('+Q(Put.AsJSON)+'),''$.scrumRevision'',COALESCE(json_extract('+
@@ -5185,7 +5201,8 @@ begin
     try
       if Direction='undo' then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
       for Index:=0 to Parts.Count-1 do
-        Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Parts.Objects[Index],'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
+        if CompletedParts[Index+1]<>'1' then
+          Sql:=Sql+UpdateDocSql(Db,'changeHistory',Str(Parts.Objects[Index],'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
     finally Flags.Free; end;
   end;
   if Pending<>nil then
