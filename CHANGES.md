@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Pivotal Tracker, Redmine, and ClickUp CSV downloads apply user anonymization
+  and appear in the export menu. The linked FerretDB HTTP suite and the Weddy
+  board menu fixture in WebKit verify the anonymized downloads.
+
 - Linear and Quire CSV apply user anonymization and appear in the export
   menu. The linked SQLite HTTP suite verifies an aliased card mention in
   each response.
