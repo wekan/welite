@@ -558,7 +558,7 @@ var
   end;
 
   function ReplaceLiteralGroup:Boolean;
-  var Inner,Prefix,Suffix,Expanded:string; OpenAt,CloseAt,First,Index:SizeInt; Capturing:Boolean;
+  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor:string; OpenAt,CloseAt,First,Index:SizeInt; Capturing:Boolean;
     function IsLiteral(const Segment:string):Boolean;
     var C:Char;
     begin
@@ -573,13 +573,20 @@ var
     if (OpenAt=0) or (CloseAt<=OpenAt) then Exit;
     Prefix:=Copy(Pattern,1,OpenAt-1);
     Suffix:=Copy(Pattern,CloseAt+1,MaxInt);
+    LeadingAnchor:=''; TrailingAnchor:='';
+    if Copy(Prefix,1,1)='^' then LeadingAnchor:='^'
+    else if Copy(Prefix,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
+    if Copy(Suffix,Length(Suffix),1)='$' then TrailingAnchor:='$'
+    else if Copy(Suffix,Length(Suffix)-1,2)=#92+'z' then TrailingAnchor:=#92+'z';
+    Delete(Prefix,1,Length(LeadingAnchor));
+    SetLength(Suffix,Length(Suffix)-Length(TrailingAnchor));
     if not IsLiteral(Prefix) or not IsLiteral(Suffix) then Exit;
     Capturing:=Copy(Pattern,OpenAt,3)<>'(?:';
     First:=OpenAt+1;
     if not Capturing then Inc(First,2);
     Inner:=Copy(Pattern,First,CloseAt-First);
     if Inner='' then Exit;
-    if (Prefix='') and (Suffix='') then
+    if (Prefix='') and (Suffix='') and (LeadingAnchor='') and (TrailingAnchor='') then
     begin
       for Index:=1 to Length(Inner) do
         if Inner[Index] in [#92,'(',')','[',']','.','*','+','?','{','}'] then Exit;
@@ -591,7 +598,7 @@ var
       begin
         if (Index=First) or not IsLiteral(Copy(Inner,First,Index-First)) then Exit;
         if Expanded<>'' then Expanded:=Expanded+'|';
-        Expanded:=Expanded+Prefix+Copy(Inner,First,Index-First)+Suffix;
+        Expanded:=Expanded+LeadingAnchor+Prefix+Copy(Inner,First,Index-First)+Suffix+TrailingAnchor;
         First:=Index+1;
       end;
     Result:=ReplaceLiteralPattern(Expanded,Capturing,Length(Prefix),Length(Suffix));
