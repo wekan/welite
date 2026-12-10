@@ -116,7 +116,7 @@ const
 
 implementation
 
-uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
+uses wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
 
 threadvar
   ArmedRequest: TRequest;
@@ -5202,7 +5202,7 @@ begin
   if Remove then Mutation:='DELETE FROM '+TableName+' WHERE '+Scope+'; '
   else if SprintApplied then Mutation:=''
   else if not (Missing or CardsOnly or Container) then Mutation:='UPDATE '+TableName+' SET '+ColumnName+'='+Mutation+' WHERE '+Scope+'; ';
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+
+  Sql:='SELECT CASE WHEN '+Predicate+' AND '+HistoryGuard+
     ' THEN 1 ELSE json(''Scrum History changed'') END; '+HistoryChecks+CardChecks+IfThen(Remove,DailySql+Mutation,Mutation+DailySql)+CardSql;
   if Direction<>'restore' then
   begin
@@ -5221,8 +5221,10 @@ begin
       ' AND json(_ferretdb_sjson)='+Q(PendingRaw)+
       '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Scrum checkpoint changed'') END; ';
   end;
-  Sql:=Sql+ReceiptSql+'COMMIT;';
-  if not Db.Exec(Sql) then
+  Sql:=Sql+ReceiptSql;
+  if Direction='restore' then SprintApplied:=Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;')
+  else SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,NewId,Sql,Row);
+  if not SprintApplied then
   begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; Exit; end;
   if Direction='restore' then
   begin
@@ -5337,6 +5339,66 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
 
   function ReplayAnswer(Row:TJSONObject; Applied:Boolean):string; forward;
 
+  function AcknowledgeScrumCheckpoint(Pending,Source:TJSONObject; const TableName,PendingRaw:string):Boolean;
+  var Identity:TJSONArray; Timeline:TJSONObject; OperationId,TimelineId,BeforeKey,AfterKey,Field,RawHistory,HistoryTable:string;
+    Stamp:Int64; StampDate:TDateTime; Evidence:TWLRows; SavedSource:TJSONObject;
+    function SameValue(Left,Right:TJSONData):Boolean;
+    begin
+      Result:=CanonicalHistoryValue(Left)=CanonicalHistoryValue(Right);
+    end;
+  begin
+    Result:=False;
+    OperationId:=Str(Pending,'operationId');
+    if (OperationId='') or (Pending.Find('worker')<>nil) or (Pending.Find('resolving')<>nil) or
+       (Str(Source,'integrityHash')='') or (HistoryRowHash(Source)<>Str(Source,'integrityHash')) or
+       (Source.Get('undone',False)<>(Direction='undo')) then Exit;
+    BeforeKey:='previousContent'; AfterKey:='newContent';
+    if Direction='undo' then
+    begin
+      if not HistoryDateMillis(Source.Find('undoneAt'),Stamp) and
+         not TryISO8601ToDate(Str(Source,'undoneAt'),StampDate,True) then Exit;
+      BeforeKey:='newContent'; AfterKey:='previousContent';
+    end
+    else if (Source.Find('undoneAt')<>nil) and (Source.Find('undoneAt').JSONType<>jtNull) then Exit;
+    if not SameValue(Pending.Find('before'),Source.Find(BeforeKey)) or
+       not SameValue(Pending.Find('content'),Source.Find(AfterKey)) then Exit;
+    Identity:=TJSONArray.Create([BoardId,OperationId,UserId]);
+    try TimelineId:='scrum-restore-'+Sha256Hex(CanonicalHistoryValue(Identity));
+    finally Identity.Free; end;
+    if not CollectionTable(T.Db,'changeHistory',RawHistory,HistoryTable) then Exit;
+    Evidence:=T.Db.Query('SELECT t.doc,s.doc FROM (SELECT '+DocField('_id')+
+      ' AS id,json(_ferretdb_sjson) AS doc FROM '+HistoryTable+') t CROSS JOIN (SELECT '+
+      DocField('_id')+' AS id,json(_ferretdb_sjson) AS doc FROM '+HistoryTable+
+      ') s WHERE t.id='+Q(TimelineId)+' AND s.id='+Q(Str(Source,'_id')));
+    if Length(Evidence)<>1 then Exit;
+    SavedSource:=DocumentJson(Evidence[0][1]);
+    try
+      if not SameValue(SavedSource,Source) then Exit;
+    finally SavedSource.Free; end;
+    Timeline:=DocumentJson(Evidence[0][0]);
+    try
+      if (Timeline=nil) or (HistoryRowHash(Timeline)<>Str(Timeline,'integrityHash')) or
+         not Timeline.Get('isCheckpoint',False) or (Str(Timeline,'changeType')<>'restored') or
+         (Str(Timeline,'restoredFromId')<>Str(Source,'_id')) or (Str(Timeline,'restoredByUserId')<>UserId) or
+         (Str(Timeline,'batchId')<>OperationId) or
+         not SameValue(Timeline.Find('previousContent'),Pending.Find('before')) or
+         not SameValue(Timeline.Find('newContent'),Pending.Find('content')) then Exit;
+      for Field in ['boardId','entityId','entityType','group','userId','listId','swimlaneId','cardId'] do
+        if not SameValue(Timeline.Find(Field),Source.Find(Field)) then Exit;
+      // Guard the evidence and pending document against concurrent edits.
+      Answer:=ReplayAnswer(Source,True);
+      Result:=T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM '+HistoryTable+
+        ' WHERE '+DocField('_id')+'='+Q(TimelineId)+' AND json(_ferretdb_sjson)='+Q(Evidence[0][0])+
+        ') AND EXISTS(SELECT 1 FROM '+HistoryTable+' WHERE '+DocField('_id')+'='+Q(Str(Source,'_id'))+
+        ' AND json(_ferretdb_sjson)='+Q(Evidence[0][1])+
+        ') THEN 1 ELSE json(''Scrum History evidence changed'') END; DELETE FROM '+TableName+
+        ' WHERE '+DocField('_id')+'='+Q(BoardId)+' AND json(_ferretdb_sjson)='+Q(PendingRaw)+
+        '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Scrum checkpoint changed'') END; '+
+        MakeReceipt(200,Answer)+'COMMIT;');
+      if not Result then T.Db.Exec('ROLLBACK;');
+    finally Timeline.Free; end;
+  end;
+
   function PendingHistoryError:Integer;
   var Pending,Source:TJSONObject; Raw,Tbl:string; Checkpoint:TWLRows;
   begin
@@ -5352,6 +5414,7 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
            (Source<>nil) and (Str(Source,'boardId')=BoardId) and (Str(Source,'userId')=UserId) and
            (Str(Source,'entityType')='scrum') and (Str(Source,'group')='scrum') then
         begin
+          if AcknowledgeScrumCheckpoint(Pending,Source,Tbl,Checkpoint[0][0]) then Exit(200);
           if (Direction='redo') and Source.Get('superseded',False) then
             Exit(MethodError(409,'scrum-conflict','A newer change superseded this Scrum redo',Answer));
           if PendingCardRevisionConflict(Pending) then

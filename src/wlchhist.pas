@@ -13,6 +13,7 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string='';
   const MutationGuard:string='1';const MutationSql:string='';const ListId:string='';const LaneId:string=''):Boolean;
+function RecordScrumReplayCheckpoint(Db:TWLDb; const UserId,Direction,OperationId,MutationSql:string; Source:TJSONObject):Boolean;
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
   Previous,Next:TJSONObject; const BatchId:string=''):Boolean;
 procedure RecordScrumCloseHistory(Db:TWLDb; const UserId,BoardId,SprintId,BatchId:string;
@@ -37,7 +38,7 @@ function HistoryDateMillis(Value: TJSONData; out Millis: Int64): Boolean;
 function ListWipHistorySnapshot(Db:TWLDb;const BoardId,ListId:string):TJSONObject;
 
 implementation
-uses SysUtils,Math,DateUtils,jsonparser,wlchhash,wlsjson,wlferr;
+uses wlcrypt, SysUtils,Math,DateUtils,jsonparser,wlchhash,wlsjson,wlferr;
 
 function ListWipHistorySnapshot(Db:TWLDb;const BoardId,ListId:string):TJSONObject;
 var Rows:TWLRows;
@@ -101,7 +102,8 @@ end;
 procedure RecordLifecycleChange(Db:TWLDb;const UserId,BoardId,ListId,LaneId,BatchId,DeletedAt,
   EntityType,EntityId,CardId,Name:string;Restored:Boolean;const OwnGroup:string='';const OwnChange:string='';
   OwnPrevious:TJSONData=nil;OwnNext:TJSONData=nil;const RestoredFromId:string='';const RestoredByUserId:string='';
-  Written:PBoolean=nil;const MutationGuard:string='1';const MutationSql:string='');
+  Written:PBoolean=nil;const MutationGuard:string='1';const MutationSql:string='';
+  const FixedId:string='';Checkpoint:Boolean=False);
 const GateCollections:array[0..1] of string=('historyWriterGates','historyChainHeads');
   Schema='CREATE TABLE IF NOT EXISTS _wl_change_history('+
   'id TEXT PRIMARY KEY,boardId TEXT NOT NULL,userId TEXT NOT NULL,integrityHash TEXT NOT NULL,'+
@@ -391,7 +393,7 @@ begin
   if AlreadyRecorded<>'' then Guard:=Guard+' AND NOT EXISTS('+AlreadyRecorded+')';
   Rows:=Db.Query('SELECT lower(hex(randomblob(12)));');
   if Length(Rows)<>1 then Exit;
-  Id:=Rows[0][0];
+  if FixedId<>'' then Id:=FixedId else Id:=Rows[0][0];
   for Attempt:=1 to 5 do
   begin
     if (AlreadyRecorded<>'') and (Length(Db.Query(AlreadyRecorded+';'))>0) then Exit;
@@ -415,7 +417,7 @@ begin
           QuotedStr(EntityId)+' AND boardId='+QuotedStr(BoardId)+';');
       Row:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'swimlaneId',TJSONNull.Create,'listId',TJSONNull.Create,
         'entityType',EntityType,'entityId',EntityId,'group',OwnGroup,'changeType',ChangeType,
-        'userId',UserId,'createdAt',Stamp,'undone',False,'superseded',False,'isCheckpoint',False]);
+        'userId',UserId,'createdAt',Stamp,'undone',False,'superseded',False,'isCheckpoint',Checkpoint]);
       Hints:=TJSONObject.Create(['createdAt','date']);
       try
         Row.Add('cardId',TJSONNull.Create);
@@ -524,6 +526,26 @@ begin
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
   RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,'','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
     RestoredFromId,RestoredByUserId,@Result,MutationGuard,MutationSql);
+end;
+
+function RecordScrumReplayCheckpoint(Db:TWLDb; const UserId,Direction,OperationId,MutationSql:string; Source:TJSONObject):Boolean;
+var Identity:TJSONArray; Before,After:TJSONData; BoardId,RestoreId:string;
+begin
+  BoardId:=Source.Get('boardId','');
+  Identity:=TJSONArray.Create([BoardId,OperationId,UserId]);
+  try RestoreId:='scrum-restore-'+Sha256Hex(CanonicalHistoryValue(Identity));
+  finally Identity.Free; end;
+  Before:=Source.Find('previousContent');
+  After:=Source.Find('newContent');
+  if Direction='undo' then
+  begin
+    Before:=Source.Find('newContent');
+    After:=Source.Find('previousContent');
+  end;
+  Result:=False;
+  RecordLifecycleChange(Db,UserId,BoardId,Source.Get('listId',''),Source.Get('swimlaneId',''),OperationId,'',
+    'scrum',Source.Get('entityId',''),Source.Get('cardId',''),'',False,'scrum','restored',
+    Before,After,Source.Get('_id',''),UserId,@Result,'1',MutationSql,RestoreId,True);
 end;
 
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;

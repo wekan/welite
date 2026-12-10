@@ -459,6 +459,7 @@ scrum-history.e2e.js: Scrum changes use History and undo a sprint close with all
 scrum-history.e2e.js: Scrum metadata history preserves unrelated card edits and rejects conflicting metadata
 scrum-history.e2e.js: ordinary board writers cannot restore administrator sprint configuration
 scrum-history.e2e.js: planning record creation can be undone and redone without deleting referenced releases
+scrum-history.e2e.js: retry after Scrum undo finalization does not undo an older row or duplicate its timeline
 scrum-history.e2e.js: an interrupted compound Scrum undo resumes without repeating completed writes
 scrum-history.e2e.js: an interrupted compound Scrum redo resumes without repeating completed writes
 scrum-history.e2e.js: pending Scrum redo cannot revive a source invalidated by a newer ordinary edit

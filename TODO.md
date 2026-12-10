@@ -221,13 +221,9 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Bring the remaining test cases into both manifests as their coverage is verified.
   Verify the upstream linked String Template client-store assertions.
-  Implement and verify shared Scrum undo-finalization checkpoints. WeLite
-  commits the mutations, source row updates, and optional keyed receipt in
-  one SQLite transaction. For compatibility with a pending operation written
-  by another backend, persist and validate the deterministic restore row and
-  completion receipt, then acknowledge a finalized operation without
-  replaying its mutations. The upstream retry spec covers damaged timeline
-  evidence and a source row whose finalization timestamp was removed.
+  Persist and validate interoperable Scrum operation completion receipts.
+  Deterministic restore rows and recovery from a finalized undo with a
+  pending checkpoint are recorded in CHANGES.md.
   Remaining coverage includes field-group parity beyond the JSON and ZIP
   selections recorded in CHANGES.md and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

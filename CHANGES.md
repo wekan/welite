@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Scrum History
+
+- Scrum undo and redo write deterministic restore rows in the same SQLite
+  transaction as the mutations. The shared undo-finalization case passed in
+  macOS WebKit. It rejects a damaged timeline row or missing undo timestamp,
+  then acknowledges the repaired checkpoint without replaying the undo.
+
 ## Shared board transfer verification
 
 - All eight [registered GitLab Scrum transfer cases](https://github.com/wekan/welite/commit/8cda1a61b6dd17e780dca0f7f879f4509c5b4a03)
