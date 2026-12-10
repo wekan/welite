@@ -1226,10 +1226,10 @@ begin
     IfThen(BoardId='', '<p><a href="/import/kanboard">Kanboard JSON</a></p><p><a href="/import/deck">Nextcloud Deck JSON</a></p><p><a href="/import/github">GitHub JSON</a></p><p><a href="/import/gitlab">GitLab JSON</a></p><p><a href="/import/gitea">Gitea JSON</a></p><p><a href="/import/forgejo">Forgejo JSON</a></p><p><a href="/import/asana">Asana JSON</a></p><p><a href="/import/openproject">OpenProject JSON</a></p><p><a href="/import/zenkit">Zenkit JSON</a></p><p><a href="/import/jira">Jira JSON</a></p><p><a href="/import/kanri">Kanri JSON</a></p><p><a href="/import/markdown">Markdown</a></p><p><a href="/import/wekan">WeKan JSON</a></p><p><a href="/import/trello">Trello</a></p><p><a href="/import/pivotal">Pivotal Tracker CSV</a></p><p><a href="/import/redmine">Redmine CSV</a></p><p><a href="/import/tasksorg">Tasks.org JSON</a></p><p><a href="/import/superproductivity">Super Productivity JSON</a></p><p><a href="/import/clickup">ClickUp CSV</a></p><p><a href="/import/ticktick">TickTick CSV</a></p><p><a href="/import/linear">Linear CSV</a></p><p><a href="/import/quire">Quire CSV</a></p><p><a href="/import/obsidian">Obsidian Kanban</a></p><p><a href="/import/meistertask">MeisterTask CSV</a></p><p><a href="/import/nullboard">Nullboard NBX</a></p><p><a href="/import/monday">monday.com XLSX</a></p><p><a href="/import/wrike">Wrike XLSX</a></p><p><a href="/import/teamwork">Teamwork.com XLSX</a></p><p><a href="/import/businessmap">Businessmap XLSX</a></p><p><a href="/import/opml">OPML</a></p><p><a href="/import/leo">Leo</a></p><p><a href="/import/todotxt">todo.txt</a></p><p><a href="/import/taskwarrior">Taskwarrior JSON</a></p><p><a href="/import/orgmode">Org mode</a></p><p><a href="/import/focalboard">Focalboard JSONL</a></p><p><a href="/import/todoist">Todoist CSV</a></p><p><a href="/import/csv">CSV / TSV</a></p><p><a href="/import/excel">Excel XLSX</a></p><p><a href="/import/planner">Microsoft Planner XLSX</a></p><p><a href="/import/vikunja">Vikunja ZIP / JSON</a></p><p><a href="/import/notion">Notion ZIP / CSV</a></p><p><a href="/import/azuredevops">Azure DevOps Boards CSV</a></p><p><a href="/import/mslists">Microsoft Lists CSV</a></p><p><a href="/import/plane">Plane ZIP / JSON / CSV / XLSX</a></p><p><a href="/import/taiga">Taiga JSON</a></p>', '') + '</template>';
 end;
 
-function ProblemsQuickAccess(Words: TWLTranslator; const Caption: string): string;
+function AdminQuickAccess(Words: TWLTranslator; const Section, Caption: string): string;
 var Title: string;
 begin
-  Title := Words.Text('admin-panel', 'Admin Panel') + ' / ' + Words.Text('problems', 'Problems') + ' / ' + Caption;
+  Title := Words.Text('admin-panel', 'Admin Panel') + ' / ' + Section + ' / ' + Caption;
   Result := QuickAccessBar(Words, '<span class="header-page-title" role="heading" aria-level="1" title="' +
     HtmlAttr(Title) + '">' + E(Title) + '</span>', '');
 end;
@@ -16921,7 +16921,7 @@ begin
       else
         Send(200, Page(Request, Language, Words, S, Words.Text('password-length-report-title', 'Password length'), '',
           PasswordLengthContent(T.Db, Words, Language.Tag, Request.QueryFields),
-          ProblemsQuickAccess(Words, Words.Text('password-length-report-title', 'Password length'))));
+          AdminQuickAccess(Words, Words.Text('problems', 'Problems'), Words.Text('password-length-report-title', 'Password length'))));
       Exit;
     end;
     if Path='/admin/settings/security' then
@@ -16937,7 +16937,8 @@ begin
         Send(404, Page(Request, Language, Words, S, Words.Text('error-notAuthorized', 'You are not authorized to view this page.'), '',
           '<div class="big-message quiet"><h1>' + E(Words.Text('error-notAuthorized', 'You are not authorized to view this page.')) + '</h1></div>'))
       else
-        Send(200, Page(Request, Language, Words, S, Words.Text('layout', 'Layout'), '', AppearanceContent(T.Db, Words)));
+        Send(200, Page(Request, Language, Words, S, Words.Text('layout', 'Layout'), '', AppearanceContent(T.Db, Words),
+          AdminQuickAccess(Words, Words.Text('settings', 'Settings'), Words.Text('appearance', 'Appearance'))));
       Exit;
     end;
     if Path = '/profile/password' then
@@ -16951,7 +16952,7 @@ begin
     begin
       if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'', '', ''))
       else Send(200, Page(Request, Language, Words, S, Words.Text('recoveryReportTitle', 'Recovery'), '',
-        ImportRecoveryContent(T.Db, Words), ProblemsQuickAccess(Words, Words.Text('recoveryReportTitle', 'Recovery'))));
+        ImportRecoveryContent(T.Db, Words), AdminQuickAccess(Words, Words.Text('problems', 'Problems'), Words.Text('recoveryReportTitle', 'Recovery'))));
       Exit;
     end;
     if Path = '/admin/problems/security-report' then
@@ -16963,7 +16964,7 @@ begin
         Send(200, Page(Request, Language, Words, S, Words.Text('securityReportTitle', 'Security Report'), '',
           SecurityReportContent(T.Db, Words, Language.Tag, Request.QueryFields.Values['q'],
             StrToIntDef(Request.QueryFields.Values['page'], 1)),
-          ProblemsQuickAccess(Words, Words.Text('securityReportTitle', 'Security Report'))));
+          AdminQuickAccess(Words, Words.Text('problems', 'Problems'), Words.Text('securityReportTitle', 'Security Report'))));
       Exit;
     end;
     if (Path = '/people') or (Path = '/admin/people') then

@@ -103,7 +103,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   WebKit on both apps.
 
 - The shared date settings browser test verifies global, board, and
-  member overrides in macOS WebKit on both apps. The card closes before
+  member overrides in macOS WebKit on both apps. It also verifies the
+  Admin Panel / Settings / Appearance header. The card closes before
   opening the board sidebar and reopens for the final date heading check.
 
 - Render configured sign-in and board-header logos. The shared macOS
