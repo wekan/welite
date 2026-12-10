@@ -4104,22 +4104,6 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     return null;
   }
 
-  function sortOf(el) { return parseFloat(el.getAttribute('data-sort')) || 0; }
-
-  // The sorts of n cards placed between two neighbours.
-  function sorts(target, n) {
-    var lo = target.before ? sortOf(target.before) : null;
-    var hi = target.after ? sortOf(target.after) : null;
-    var out = [];
-    for (var i = 1; i <= n; i++) {
-      if (lo === null && hi === null) out.push(i - 1);
-      else if (lo === null) out.push(hi - (n + 1 - i));
-      else if (hi === null) out.push(lo + i);
-      else out.push(lo + (hi - lo) * i / (n + 1));
-    }
-    return out;
-  }
-
   function resetPosition(el) {
     el.style.transform = '';
     el.removeAttribute('data-x');
@@ -4136,28 +4120,26 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var target = dropTarget(event.client.x, event.client.y, moving);
     resetPosition(el);
     if (!target) return Promise.resolve(false);
-    var place = sorts(target, moving.length);
-    var moves = moving.map(function (card, i) {
-      return {
-        cardId: card.getAttribute('data-card'),
-        listId: target.body.getAttribute('data-list'),
-        swimlaneId: target.body.getAttribute('data-swimlane'),
-        sort: place[i],
-      };
+    var selection = moving.map(function (card) {
+      return { kind: 'card', id: card.dataset.card };
     });
-    // Shown at once where it was dropped; the server's answer redraws the board.
-    var anchor = target.after;
-    moving.forEach(function (card) {
-      card.classList.remove('is-selected');
-      delete multiSelection.cards[card.dataset.card];
-      target.body.insertBefore(card, anchor);
-    });
-    return fetch(wrapper.getAttribute('data-move'), {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ moves: moves }),
-    }).then(function (res) { return res.ok; }, function () { return false; });
+    var destination = {
+      boardId: wrapper.dataset.board,
+      listId: target.body.dataset.list,
+      swimlaneId: target.body.dataset.swimlane,
+    };
+    var neighbour = target.after || target.before;
+    if (neighbour) {
+      destination.cardId = neighbour.dataset.card;
+      destination.position = target.after ? 'before' : 'after';
+    }
+    return callAsync('moveBoardObjects', wrapper.dataset.board, selection, destination, { drag: true }).then(function () {
+      moving.forEach(function (card) {
+        card.classList.remove('is-selected');
+        delete multiSelection.cards[card.dataset.card];
+      });
+      return true;
+    }, function () { return false; });
   }
 
   if (window.interact) {
