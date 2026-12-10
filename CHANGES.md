@@ -2103,6 +2103,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Drag checklist items between minicards in different lists or swimlanes
+  on the same board. The drop saves the destination checklist and position.
 - Reorder items directly on a minicard checklist. Drag the item or its
   handle, according to the desktop drag-handle preference. The order
   is saved and remains after reloading the board.

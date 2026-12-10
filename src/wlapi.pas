@@ -17744,7 +17744,7 @@ end;
 
 function SortViewChecklistItems(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId: string;
   Fields: TStrings; out Error: string): Integer;
-var Order: TJSONArray; I: Integer; Id, Scope, Entries, Valid, Positions, FromId, MovedId, WriteScope, Destination, SourceScope, ExtraGuard: string;
+var Order: TJSONArray; I: Integer; Id, Scope, Entries, Valid, Positions, FromId, MovedId, SourceCardId, WriteScope, Destination, SourceScope, ExtraGuard: string;
 begin
   if ChecklistId = '' then begin Error := 'Checklist not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, '', Error);
@@ -17753,11 +17753,22 @@ begin
   begin Error := 'This board does not allow checklist item dragging'; Exit(403); end;
   FromId := Fields.Values['from'];
   MovedId := Fields.Values['moved'];
+  SourceCardId := Fields.Values['fromCard'];
+  if SourceCardId = '' then SourceCardId := CardId;
+  if SourceCardId <> CardId then
+  begin
+    if (FromId = '') or (MovedId = '') or (Pos(#0, SourceCardId) > 0) then
+    begin Error := 'Invalid checklist move'; Exit(400); end;
+    if Length(T.Db.Query('SELECT id FROM cards WHERE boardId=' + QuotedStr(BoardId) +
+      ' AND id IN (' + QuotedStr(SourceCardId) + ',' + QuotedStr(CardId) + ') AND archived=0 AND deletedAt IS NULL' +
+      ' AND type<>''cardType-linkedCard'';')) <> 2 then
+    begin Error := 'Not a movable source card on this board'; Exit(400); end;
+  end;
   if (FromId <> '') or (MovedId <> '') then
   begin
     if (FromId = '') or (MovedId = '') or (FromId = ChecklistId) or (Pos(#0,FromId+MovedId)>0) then
     begin Error := 'Invalid checklist move'; Exit(400); end;
-    Result := ViewChecklistScope(T,UserId,BoardId,CardId,FromId,MovedId,Error);
+    Result := ViewChecklistScope(T,UserId,BoardId,SourceCardId,FromId,MovedId,Error);
     if Result <> 200 then Exit;
   end;
   Order := TJSONArray.Create;
@@ -17778,11 +17789,11 @@ begin
   ExtraGuard:='';
   if MovedId<>'' then
   begin
-    SourceScope:='checklistId='+QuotedStr(FromId)+' AND cardId='+QuotedStr(CardId)+
+    SourceScope:='checklistId='+QuotedStr(FromId)+' AND cardId='+QuotedStr(SourceCardId)+
       ' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+') AND id='+QuotedStr(MovedId);
     WriteScope:='('+Scope+') OR ('+SourceScope+')';
-    Destination:='checklistId='+QuotedStr(ChecklistId)+',';
-    ExtraGuard:=' AND EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(FromId)+' AND cardId='+QuotedStr(CardId)+
+    Destination:='checklistId='+QuotedStr(ChecklistId)+',cardId='+QuotedStr(CardId)+',';
+    ExtraGuard:=' AND EXISTS(SELECT 1 FROM checklists WHERE id='+QuotedStr(FromId)+' AND cardId='+QuotedStr(SourceCardId)+
       ' AND (boardId IS NULL OR boardId='+QuotedStr(BoardId)+'))'+
       ' AND EXISTS(SELECT 1 FROM checklist_items WHERE '+SourceScope+')';
   end;
