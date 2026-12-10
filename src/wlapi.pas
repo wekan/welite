@@ -14660,7 +14660,28 @@ begin
         Exit;
       end;
     end;
-    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','csv',nil,nil,False,Reply);
+    try
+      if Args.Count=4 then
+      begin
+        if not (Args.Items[3] is TJSONObject) then
+        begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+        Options:=Args.Items[3];
+        Text:=TJSONObject(Options).Get('membersMode','');
+        if not MatchStr(Text,['me','placeholder','map']) then
+        begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+        if Text='map' then
+        begin
+          if TJSONObject(Options).Get('previewPeople',False) then
+          begin SendJson(aResponse,'{"result":{"people":'+Reply.Objects['importedAuthors'].AsJSON+'}}'); Exit; end;
+          Mapping:=TJSONObject(Options).Find('peopleMapping');
+          if not (Mapping is TJSONObject) then
+          begin SendError(aResponse,400,'Invalid member mapping'); Exit; end;
+          Reply.Add('importPeopleMapping',Mapping.Clone);
+        end;
+        Reply.Add('importPeopleAsActor',Text='me');
+        Reply.Add('importPeopleAsPlaceholders',Text<>'me');
+      end;
+      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','csv',nil,nil,False,Reply);
     finally Reply.Free; end;
     Exit;
   end;

@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Imported people
 
+- CSV column imports can map owners, members, and assignees to existing
+  accounts, use the importer’s account, or keep placeholder users. WebKit
+  verifies the mapping form and saved owner and assignee.
+
 - Focalboard archives accept the existing people mapping choices for card
   creators, comment authors, and person and multi-person properties. The
   WebKit fixture verifies preview and persistence to a mapped account.

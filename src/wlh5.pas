@@ -17192,6 +17192,12 @@ var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Ti
       E(Words.Text('csv-mapping-list-name','List for every card'))+'<input class="js-csv-map-list-name" maxlength="255" value="'+
       HtmlAttr(Words.Text('scrum-category-todo','To Do'))+'"></label></div>'+
       '<fieldset class="js-csv-extra-fields"><legend>'+E(Words.Text('csv-mapping-custom-fields','Other columns to import as text custom fields'))+'</legend></fieldset>'+
+      IfThen(Source='csv','<fieldset><select class="js-csv-people-mode" aria-label="'+
+        HtmlAttr(Words.Text('members','Members'))+'"><option value=""></option>'+
+        '<option value="map">'+E(Words.Text('import-members-mode-map','Choose an existing user for each of them'))+'</option>'+
+        '<option value="me">'+E(Words.Text('import-members-mode-me','Make them all me'))+'</option>'+
+        '<option value="placeholder">'+E(Words.Text('import-members-mode-placeholder','Keep them as placeholder users'))+
+        '</option></select><div class="js-csv-people-fields"></div></fieldset>','')+
       '<p class="js-csv-mapping-error warning" role="alert" data-title-required="'+
       HtmlAttr(Words.Text('csv-mapping-title-required','Choose the title column.'))+'" data-list-required="'+
       HtmlAttr(Words.Text('csv-mapping-list-required','Type the name of the list every card goes into, or choose the column that holds the list.'))+

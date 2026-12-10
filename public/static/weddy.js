@@ -925,8 +925,39 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       return Number(input.value);
     });
     submit.disabled = true;
-    callAsync('importBoard', form.importPayload, { csvMapping: { columns: columns, listName: listName, customFieldColumns: customFieldColumns } }, form.importSource)
-      .then(function (board) {
+    var args = ['importBoard', form.importPayload,
+      { csvMapping: { columns: columns, listName: listName, customFieldColumns: customFieldColumns } }, form.importSource];
+    var mode = form.querySelector('.js-csv-people-mode');
+    var peopleFields = form.querySelector('.js-csv-people-fields');
+    var selection = JSON.stringify(args[2]);
+    if (mode && mode.value) {
+      var options = { membersMode: mode.value };
+      if (mode.value === 'map') {
+        if (peopleFields.dataset.selection === selection) {
+          options.peopleMapping = Object.fromEntries(Array.from(peopleFields.querySelectorAll('input'), function (input) {
+            return [input.name, input.value];
+          }));
+        } else options.previewPeople = true;
+      }
+      args.push(options);
+    }
+    callAsync.apply(null, args).then(function (board) {
+        if (board && board.people) {
+          peopleFields.replaceChildren();
+          Object.entries(board.people).forEach(function (entry) {
+            var label = document.createElement('label');
+            label.textContent = entry[0] + ' ';
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.name = entry[1];
+            input.autocomplete = 'off';
+            label.append(input);
+            peopleFields.append(label);
+          });
+          peopleFields.dataset.selection = selection;
+          submit.disabled = false;
+          return;
+        }
         if (!board || !board._id) throw new Error('Missing board');
         window.location.assign('/b/' + encodeURIComponent(board._id) + '/board');
       }).catch(function () {
