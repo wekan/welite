@@ -785,16 +785,27 @@ var
   begin
     Result:=False;
     OpenAt:=Pos('{',Pattern);
-    if OpenAt<2 then Exit;
-    CloseAt:=PosEx('}',Pattern,OpenAt+1);
-    if CloseAt=0 then Exit;
-    CommaAt:=PosEx(',',Pattern,OpenAt+1);
-    if (CommaAt<=OpenAt+1) or (CommaAt>=CloseAt-1) then Exit;
-    for Index:=OpenAt+1 to CloseAt-1 do
-      if (Index<>CommaAt) and not (Pattern[Index] in ['0'..'9']) then Exit;
-    if not TryStrToInt(Copy(Pattern,OpenAt+1,CommaAt-OpenAt-1),Minimum) or
-      not TryStrToInt(Copy(Pattern,CommaAt+1,CloseAt-CommaAt-1),Maximum) or
-      (Maximum<Minimum) or (Maximum>1000) then Exit;
+    if OpenAt=0 then
+    begin
+      OpenAt:=Pos('?',Pattern);
+      if OpenAt<2 then Exit;
+      CloseAt:=OpenAt;
+      Minimum:=0;
+      Maximum:=1;
+    end
+    else
+    begin
+      if OpenAt<2 then Exit;
+      CloseAt:=PosEx('}',Pattern,OpenAt+1);
+      if CloseAt=0 then Exit;
+      CommaAt:=PosEx(',',Pattern,OpenAt+1);
+      if (CommaAt<=OpenAt+1) or (CommaAt>=CloseAt-1) then Exit;
+      for Index:=OpenAt+1 to CloseAt-1 do
+        if (Index<>CommaAt) and not (Pattern[Index] in ['0'..'9']) then Exit;
+      if not TryStrToInt(Copy(Pattern,OpenAt+1,CommaAt-OpenAt-1),Minimum) or
+        not TryStrToInt(Copy(Pattern,CommaAt+1,CloseAt-CommaAt-1),Maximum) or
+        (Maximum<Minimum) or (Maximum>1000) then Exit;
+    end;
 
     Repeated:=Pattern[OpenAt-1];
     if not (Repeated in [' '..'~']) then Exit;

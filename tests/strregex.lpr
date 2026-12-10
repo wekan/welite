@@ -198,6 +198,10 @@ begin
   ExpectReplacement('aaaaa','a{2,4}a','','<$&>','<aaaaa>');
   ExpectReplacement('aaaaa','a{2,4}?a','','<$&>','<aaa>aa');
   ExpectReplacement('猫b aab ab','a{0,2}b','gi','X','猫X X X');
+  ExpectReplacement('color colour colors','colou?r','g','X','X X Xs');
+  ExpectReplacement('aa','aa?','','<$&>','<aa>');
+  ExpectReplacement('aa','aa??','','<$&>','<a>a');
+  ExpectReplacement('猫AAB AB B','a?ab','gi','X','猫X X B');
   ExpectFallback('cat','cat','z','X');
   ExpectFallback('cat','[','','X');
   ExpectFallback(StringOfChar('a',10000),'a','g',StringOfChar('x',200));
