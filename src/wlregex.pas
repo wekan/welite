@@ -30,7 +30,10 @@ var
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
-  function ReplaceLiteralPattern(const Pattern:string; CaptureTotal:Integer=0; PrefixSize:SizeInt=0; SuffixSize:SizeInt=0):Boolean;
+  type TCaptureSpan=record PrefixSize,SuffixSize:SizeInt; end;
+  const NoCaptures:array of TCaptureSpan=();
+
+  function ReplaceLiteralPattern(const Pattern:string; const Captures:array of TCaptureSpan):Boolean;
   type TClassRange=record First,Last:Integer; end;
     TAlternative=record
       Text:string;
@@ -282,12 +285,13 @@ var
                 if (J+2<=Length(Replacement)) and (Replacement[J+2] in ['0'..'9']) then
                 begin
                   TwoDigits:=Number*10+Ord(Replacement[J+2])-Ord('0');
-                  if (TwoDigits>0) and (TwoDigits<=CaptureTotal) then
+                  if (TwoDigits>0) and (TwoDigits<=Length(Captures)) then
                   begin Number:=TwoDigits; Width:=2; end;
                 end;
-                if (Number>0) and (Number<=CaptureTotal) then
+                if (Number>0) and (Number<=Length(Captures)) then
                 begin
-                  Result:=Result+Copy(Value,Position+PrefixSize,MatchLength-PrefixSize-SuffixSize);
+                  Result:=Result+Copy(Value,Position+Captures[Number-1].PrefixSize,
+                    MatchLength-Captures[Number-1].PrefixSize-Captures[Number-1].SuffixSize);
                   Inc(J,Width+1); Continue;
                 end;
               end;
@@ -589,7 +593,10 @@ var
   end;
 
   function ReplaceLiteralGroup:Boolean;
-  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor:string; OpenAt,CloseAt,First,Index:SizeInt; CaptureTotal,Depth:Integer;
+  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText:string;
+    OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches:SizeInt;
+    Captures:array of TCaptureSpan;
+
     function IsLiteral(const Segment:string):Boolean;
     var C:Char;
     begin
@@ -599,50 +606,67 @@ var
     end;
   begin
     Result:=False;
-    OpenAt:=Pos('(',Pattern);
+    Inner:=Pattern;
+    Prefix:=''; Suffix:=''; LeadingAnchor:=''; TrailingAnchor:='';
+    if Copy(Inner,1,1)='^' then LeadingAnchor:='^'
+    else if Copy(Inner,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
+    if Copy(Inner,Length(Inner),1)='$' then TrailingAnchor:='$'
+    else if Copy(Inner,Length(Inner)-1,2)=#92+'z' then TrailingAnchor:=#92+'z';
+    Delete(Inner,1,Length(LeadingAnchor));
+    SetLength(Inner,Length(Inner)-Length(TrailingAnchor));
+    OpenAt:=Pos('(',Inner);
     if OpenAt=0 then Exit;
-    CaptureTotal:=0; Depth:=0; First:=OpenAt;
-    while (First<=Length(Pattern)) and (Pattern[First]='(') do
-    begin
-      Inc(Depth);
-      if Copy(Pattern,First,3)='(?:' then Inc(First,3)
+    repeat
+      LeftText:=Copy(Inner,1,OpenAt-1);
+      if not IsLiteral(LeftText) then Exit;
+      Depth:=1; CloseAt:=OpenAt+1;
+      while (CloseAt<=Length(Inner)) and (Depth>0) do
+      begin
+        case Inner[CloseAt] of
+          #92: Inc(CloseAt);
+          '(': Inc(Depth);
+          ')': Dec(Depth);
+        end;
+        Inc(CloseAt);
+      end;
+      if Depth<>0 then Exit;
+      RightText:=Copy(Inner,CloseAt,MaxInt);
+      if not IsLiteral(RightText) then Exit;
+      Prefix:=Prefix+LeftText;
+      Suffix:=RightText+Suffix;
+      First:=OpenAt+1;
+      if Copy(Inner,OpenAt,3)='(?:' then Inc(First,2)
       else
-      begin Inc(CaptureTotal); Inc(First); end;
-    end;
-    CloseAt:=PosEx(')',Pattern,First);
-    if (CloseAt<=First) or (Copy(Pattern,CloseAt,Depth)<>StringOfChar(')',Depth)) then Exit;
-    if (Depth>1) and (Pos('(',Copy(Pattern,First,CloseAt-First))>0) then Exit;
-    Prefix:=Copy(Pattern,1,OpenAt-1);
-    Suffix:=Copy(Pattern,CloseAt+Depth,MaxInt);
-    LeadingAnchor:=''; TrailingAnchor:='';
-    if Copy(Prefix,1,1)='^' then LeadingAnchor:='^'
-    else if Copy(Prefix,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
-    if Copy(Suffix,Length(Suffix),1)='$' then TrailingAnchor:='$'
-    else if Copy(Suffix,Length(Suffix)-1,2)=#92+'z' then TrailingAnchor:=#92+'z';
-    Delete(Prefix,1,Length(LeadingAnchor));
-    SetLength(Suffix,Length(Suffix)-Length(TrailingAnchor));
-    if not IsLiteral(Prefix) or not IsLiteral(Suffix) then Exit;
-    Inner:=Copy(Pattern,First,CloseAt-First);
+      begin
+        CaptureIndex:=Length(Captures);
+        SetLength(Captures,CaptureIndex+1);
+        Captures[CaptureIndex].PrefixSize:=Length(Prefix);
+        Captures[CaptureIndex].SuffixSize:=Length(Suffix);
+      end;
+      Inner:=Copy(Inner,First,CloseAt-First-1);
+      OpenAt:=Pos('(',Inner);
+    until OpenAt=0;
     if Inner='' then Exit;
     if (Prefix='') and (Suffix='') then
     begin
       if (LeadingAnchor='') and (TrailingAnchor='') then
-        Exit(ReplaceLiteralPattern(Inner,CaptureTotal));
+        Exit(ReplaceLiteralPattern(Inner,Captures));
       // Outer anchors apply to the entire group. A top-level alternative
       // needs the per-branch expansion below.
       if Pos('|',Inner)=0 then
-        Exit(ReplaceLiteralPattern(LeadingAnchor+Inner+TrailingAnchor,CaptureTotal));
+        Exit(ReplaceLiteralPattern(LeadingAnchor+Inner+TrailingAnchor,Captures));
     end;
-    Expanded:=''; First:=1;
+    Expanded:=''; First:=1; Branches:=0;
     for Index:=1 to Length(Inner)+1 do
       if (Index>Length(Inner)) or (Inner[Index]='|') then
       begin
         if not IsLiteral(Copy(Inner,First,Index-First)) then Exit;
-        if Expanded<>'' then Expanded:=Expanded+'|';
+        if Branches>0 then Expanded:=Expanded+'|';
+        Inc(Branches);
         Expanded:=Expanded+LeadingAnchor+Prefix+Copy(Inner,First,Index-First)+Suffix+TrailingAnchor;
         First:=Index+1;
       end;
-    Result:=ReplaceLiteralPattern(Expanded,CaptureTotal,Length(Prefix),Length(Suffix));
+    Result:=ReplaceLiteralPattern(Expanded,Captures);
   end;
 
   procedure Append(const Text:string);
@@ -665,7 +689,7 @@ begin
       'u': ;
       else Exit;
     end;
-  if ReplaceLiteralPattern(Pattern) or ReplaceLiteralGroup then Exit(True);
+  if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
