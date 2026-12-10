@@ -226,7 +226,7 @@ function CreateViewCards(const T:TWLTenant;const UserId,BoardId,ListId,Swimlane,
   Separate,BracketLabels:Boolean;out CardId,Error:string;const DueAt:string=''):Integer;
 function SubtaskParentSql(const ParentId,ColumnPrefix:string):string;
 function SetViewSubtaskDone(const T:TWLTenant;const UserId,ParentId,SubtaskId:string;Done:Boolean;out Error:string):Integer;
-function CreateViewSubtask(const T:TWLTenant;const UserId,BoardId,ParentId,Title:string;InheritLabels:Boolean;out Error:string):Integer;
+function CreateViewSubtask(const T:TWLTenant;const UserId,BoardId,ParentId,Title:string;InheritLabels:Boolean;out CardId,Error:string):Integer;
 function CreateViewCard(const T:TWLTenant;const UserId,BoardId,ListId,Swimlane,Title,Position:string;
   out CardId,Error:string;const DueAt:string=''):Integer;
 // A card's new title from a view (the HTML5 view's title editor), checked as
@@ -16861,10 +16861,10 @@ begin
   Error:='';Result:=200;
 end;
 
-function CreateViewSubtask(const T:TWLTenant;const UserId,BoardId,ParentId,Title:string;InheritLabels:Boolean;out Error:string):Integer;
+function CreateViewSubtask(const T:TWLTenant;const UserId,BoardId,ParentId,Title:string;InheritLabels:Boolean;out CardId,Error:string):Integer;
 var Rows:TWLRows; Target,ListId,Lane,Id,ParentScope,Landing,Guard,Sort,Sql,Fields,Labels:string; Policy:TFieldPolicy;
 begin
-  Error:='Invalid subtask';
+  CardId:=''; Error:='Invalid subtask';
   if (Trim(Title)='') or (Pos(#0,BoardId+ParentId+Title)>0) then Exit(400);
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Board access forbidden';Exit(403);end;
   if not BoardAllows(T.Db,BoardId,'allowsSubtasks') then begin Error:='Subtasks disabled';Exit(403);end;
@@ -16910,7 +16910,7 @@ begin
     CardCreateSql(T.Db,Target,ListId,Lane,Id,UserId,Trim(Title),'',QuotedStr(ParentId),Sort)+Fields+Labels+' COMMIT;';
   if not T.Db.Exec(Sql) then
   begin T.Db.Exec('ROLLBACK;');Error:='Could not create subtask';Exit(500);end;
-  Error:='';Result:=200;
+  CardId:=Id; Error:='';Result:=200;
 end;
 
 function CreateViewCard(const T:TWLTenant;const UserId,BoardId,ListId,Swimlane,Title,Position:string;

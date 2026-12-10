@@ -13548,6 +13548,34 @@ begin
     finally Args.Free; end;
     Exit;
   end;
+  if Name = 'addSubtaskCard' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or not (Args.Count in [2,3]) or
+        (Args.Items[0].JSONType<>jtString) or (Args.Items[1].JSONType<>jtString) or
+        ((Args.Count=3) and (Args.Items[2].JSONType<>jtBoolean)) then
+      begin SendJsonAnswer(Response,400,'{"error":400,"reason":"Match failed"}'); Exit; end;
+      if Trim(Args.Items[1].AsString)='' then
+      begin SendJsonAnswer(Response,200,'{}'); Exit; end;
+      if Pos(#0,Args.Items[0].AsString)>0 then
+      begin SendJsonAnswer(Response,400,'{"error":400,"reason":"Invalid subtask"}'); Exit; end;
+      R:=T.Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(Args.Items[0].AsString)+
+        ' AND archived=0 AND deletedAt IS NULL;');
+      if Length(R)<>1 then
+      begin SendJsonAnswer(Response,404,'{"error":"not-found","reason":"not-found"}'); Exit; end;
+      Code:=CreateViewSubtask(T,S.UserId,R[0][0],Args.Items[0].AsString,Args.Items[1].AsString,
+        (Args.Count=3) and Args.Items[2].AsBoolean,Id,Error);
+      if Code=200 then
+      begin
+        AnnounceToAll;
+        SendJsonAnswer(Response,200,'{"result":"'+StringToJSONString(Id)+'"}');
+      end
+      else SendJsonAnswer(Response,Code,'{"error":"'+StringToJSONString(Error)+'"}');
+    finally Args.Free; end;
+    Exit;
+  end;
   if Name = 'createCardWithDueDate' then
   begin
     Args := nil;
@@ -15893,7 +15921,7 @@ begin
       Request.ContentFields.Values['titleMode'] = 'separate', ProfileFlag(T.Db, S.UserId, 'titleBracketLabel'), NewId, Error)
   else if Action = 'add-subtask' then
     Code := CreateViewSubtask(T, S.UserId, BoardId, CardId, Title,
-      Request.ContentFields.Values['inheritLabels'] = 'on', Error)
+      Request.ContentFields.Values['inheritLabels'] = 'on', NewId, Error)
   else if Action = 'rename-card' then
     Code := RenameViewCard(T, S.UserId, BoardId, CardId, Title, Error)
   else if Action = 'set-pomodoro' then
