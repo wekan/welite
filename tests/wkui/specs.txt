@@ -709,7 +709,7 @@ weddy-specs/open-card-over-header.e2e.js
 string-template-context.e2e.js: String Template help preserves literal examples and is hidden for other field types
 string-template-context.e2e.js: linked String Templates clear source context when access is revoked
 string-template-context.e2e.js: linked String Templates keep unresolved source placement tokens after refresh
-string-template-context.e2e.js: linked String Templates refresh readable source formats across boards
+string-template-context.e2e.js: linked String Templates refresh readable source formats and values across boards
 string-template-context.e2e.js: linked String Templates refresh readable source titles across boards
 string-template-context.e2e.js: linked String Templates render readable source context in both card views
 string-template-context.e2e.js: String Template context updates on minicards and open details after titles, location and format change
