@@ -8712,9 +8712,9 @@ begin
   except Result.Free; raise; end;
 end;
 
-function MondayImport(const Source:TJSONData):TJSONObject;
-var Workbook, Sheet, Row, Header, Lists,Lanes,Cards,Labels,Comments,Tags:TJSONArray;
-  Board,Authors,Card,Candidate,Comment:TJSONObject; I,J,K:Integer; Title,Group,Stage,Name,Id,Person,Due,Text,Tag:string;
+function MondayImport(const Source:TJSONData; MapPeople:Boolean=False):TJSONObject;
+var Workbook, Sheet, Row, Header, Lists,Lanes,Cards,Labels,Comments,Tags,People:TJSONArray;
+  Board,Authors,Card,Candidate,Comment:TJSONObject; I,J,K:Integer; Title,Group,Stage,Name,Id,Person,Due,Text,Tag,PeopleText,Key:string;
   ReadingRows:Boolean; Day:TDateTime; Serial:Double;
   function Cell(const Key:string):string;
   var K:Integer;
@@ -8760,8 +8760,26 @@ begin
         Id:=Cell('Item ID'); if Id='' then Id:='row-'+IntToStr(I);
         Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',Stage,'swimlaneId',Group,'sort',I]);
         Cards.Add(Card);
-        Person:=ImportAuthorIdentity(Authors,Cell('Person'));
-        if Person<>'' then Card.Add('userId',Person);
+        if MapPeople then
+        begin
+          PeopleText:='';
+          for Key in ['Person','People','Owner','Owners','Assignee','Assignees'] do
+          begin
+            PeopleText:=Cell(Key);
+            if PeopleText<>'' then Break;
+          end;
+          People:=TJSONArray.Create; Card.Add('assignees',People);
+          for Text in PeopleText.Split([',']) do
+          begin
+            Person:=ImportAuthorIdentity(Authors,Trim(Text));
+            if Person<>'' then People.Add(Person);
+          end;
+        end
+        else
+        begin
+          Person:=ImportAuthorIdentity(Authors,Cell('Person'));
+          if Person<>'' then Card.Add('userId',Person);
+        end;
         Due:=Cell('Date');
         if TryStrToFloat(Due,Serial,DefaultFormatSettings) and (Serial>0) and (Serial<2958466) then
         begin Day:=EncodeDate(1899,12,30)+Serial; Due:=FormatDateTime('yyyy-mm-dd"T"hh:nn:ss"Z"',Day); end;
@@ -10770,9 +10788,9 @@ begin
 end;
 
 function TeamworkImport(const Source:TJSONData):TJSONObject;
-var Workbook,Sheet,Header,Row,Lists,Cards,Definitions,Fields,Labels,Tags:TJSONArray;
+var Workbook,Sheet,Header,Row,Lists,Cards,Definitions,Fields,Labels,Tags,People:TJSONArray;
   SheetNames:TStringList; Board,Card:TJSONObject; Ancestors:array of string;
-  I,Depth:Integer; Title,Lane,Name,Id,Status,Tag,Text:string; Hours:Double; Done:Boolean;
+  I,Depth:Integer; Title,Lane,Name,Id,Status,Tag,Text,Person:string; Hours:Double; Done:Boolean;
   function Cell(const Key:string):string;
   var C:Integer;
   begin
@@ -10859,6 +10877,12 @@ begin
           Card.Add('parentId',Ancestors[Depth-1]);
         SetLength(Ancestors,Depth+1); Ancestors[Depth]:=Id;
         AddDate('Start date','startAt'); AddDate('Due date','dueAt');
+        People:=TJSONArray.Create; Card.Add('assignees',People);
+        for Text in Cell('Assign to').Split([',']) do
+        begin
+          Person:=ImportAuthorIdentity(Result.Objects['importedAuthors'],Trim(Text));
+          if Person<>'' then People.Add(Person);
+        end;
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
         Text:=LowerCase(Cell('Priority'));
         if Text<>'' then AddField('priority','Priority','text',TJSONString.Create(UpCase(Text[1])+Copy(Text,2,MaxInt)));
@@ -14469,7 +14493,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14481,6 +14505,8 @@ begin
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
       else if Args.Items[2].AsString='planner' then Doc:=PlannerImport(Args.Items[0])
+      else if Args.Items[2].AsString='monday' then Doc:=MondayImport(Args.Items[0],True)
+      else if Args.Items[2].AsString='teamwork' then Doc:=TeamworkImport(Args.Items[0])
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then
