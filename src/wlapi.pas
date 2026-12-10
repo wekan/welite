@@ -3430,9 +3430,14 @@ begin
   end;
 end;
 
-function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject):string;
+function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False):string;
 var CreatedAt,ModifiedAt:string;
 begin
+  if Anonymize then
+  begin
+    if Format='gitlab' then LoadBoardExportPlanning(T.Db,BoardId,Payload);
+    AnonymizeBoardUsers(Payload);
+  end;
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
   CreatedAt := Payload.Get('createdAt', '');
   ModifiedAt := Payload.Get('modifiedAt', '');
@@ -3487,7 +3492,7 @@ begin
     'github','gitea','forgejo': Result := GitIssueExport(Payload,False);
     'gitlab':
       begin
-        LoadBoardExportPlanning(T.Db,BoardId,Payload);
+        if not Anonymize then LoadBoardExportPlanning(T.Db,BoardId,Payload);
         Result:=GitIssueExport(Payload,True);
       end;
     else Result := OutlineBoard(Payload, Format='opml');
@@ -3514,7 +3519,7 @@ begin
   SupportsAnonymization:=(Format='markdown') or (Format='opml') or (Format='leo') or
     (Format='orgmode') or (Format='obsidian') or (Format='todotxt') or (Format='taskwarrior') or (Format='todoist') or
     (Format='nullboard') or (Format='kanri') or (Format='kanboard') or (Format='trello') or (Format='deck') or (Format='focalboard') or
-    (Format='github') or (Format='gitea') or (Format='forgejo');
+    (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
   if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
@@ -3528,8 +3533,7 @@ begin
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
     if Payload = nil then begin SendError(aResponse, 403, 'Board export forbidden'); Exit; end;
     try
-      if Anonymize then AnonymizeBoardUsers(Payload);
-      Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload);
+      Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload,Anonymize);
     finally Payload.Free; end;
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
   aResponse.Code := 200;

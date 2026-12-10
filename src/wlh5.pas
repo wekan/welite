@@ -3273,7 +3273,8 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/export/focalboard?fields=">Focalboard (.boardarchive)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/github?fields=">GitHub (.json)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/gitea?fields=">Gitea (.json)</a></li>'+
-      '<li><a class="js-export-fields" download href="'+Base+'/export/forgejo?fields=">Forgejo (.json)</a></li></ul></div></template>');
+      '<li><a class="js-export-fields" download href="'+Base+'/export/forgejo?fields=">Forgejo (.json)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/gitlab?fields=">GitLab (.json)</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +

@@ -71,7 +71,7 @@ begin
   Rewrite(Transfer.Find('scrum'),['productGoal','definitionOfDone','definitionOfReady']);
   RewriteRows('cards','scrum',['issueType','acceptanceCriteria']);
   RewriteRows('swimlanes','scrum',['purpose']);
-  for Key in ['sprints','releases','events'] do
+  for Key in ['sprints','releases','events','scrumSprints','scrumReleases'] do
     RewriteRows(Key,'',['name','goal','notes','cancellationReason']);
 end;
 procedure AnonymizeBoardProse(Board,Aliases:TJSONObject);

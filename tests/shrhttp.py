@@ -1043,7 +1043,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 client.command({'insert':'settings','documents':[dict(_id='export-settings',anonymizeExportUsers=True)]})
                 original_card=client.find('cards',card['_id'])[0]
                 client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},
-                    u={'$set':{'title':'Scoped @user','dueAt':DateMs(1780876800000),'scrum':{'acceptanceCriteria':'Review @user'}}})]})
+                    u={'$set':{'title':'Scoped @user','dueAt':DateMs(1780876800000),'scrum':{'acceptanceCriteria':'Review @user','sprintId':'export-gitlab-sprint'}}})]})
                 try:
                     client.command({'insert':'customFields','documents':[dict(_id='export-person-field',
                         name='Jira assignee',type='text',boardIds=['b'])]})
@@ -1098,6 +1098,10 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     pdf_text=subprocess.check_output(['pdftotext','-','-'],input=body) if shutil.which('pdftotext') else None
                     if pdf_text is not None:
                         assert b'Scoped @user1' in pdf_text and not re.search(rb'Scoped @user(?![0-9])',pdf_text),pdf_text
+                    client.command({'insert':'scrumSprints','documents':[dict(_id='export-gitlab-sprint',boardId='b',
+                        name='Sprint @user',goal='Plan @user',state='planned')]})
+                    status,_,body=request('GET',export_path+'/gitlab',token=token)
+                    assert status==200 and b'Scoped @user1' in body and b'Plan @user1' in body,(status,body)
                     for format_name,extension in [('opml','opml'),('leo','leo'),('orgmode','org'),('obsidian','md'),
                                                   ('todotxt','txt'),('taskwarrior','json'),('todoist','csv'),
                                                   ('nullboard','nbx'),('kanri','json'),('kanboard','json'),('trello','json'),('deck','json'),('focalboard','boardarchive'),
@@ -1112,6 +1116,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
                     client.command({'delete':'card_comments','deletes':[dict(q={'_id':'export-subtask-comment'},limit=1)]})
+                    client.command({'delete':'scrumSprints','deletes':[dict(q={'_id':'export-gitlab-sprint'},limit=1)]})
                     client.command({'delete':'cards','deletes':[dict(q={'_id':'export-subtask'},limit=1)]})
                     client.command({'delete':'customFields','deletes':[dict(q={'_id':'export-person-field'},limit=1)]})
                     changes={'$set':{'title':original_card['title']}}
