@@ -16,6 +16,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The iCalendar endpoint anonymizes card titles and descriptions using the
   board export aliases. The full linked SQLite HTTP suite verified an
   aliased due-date event summary.
+  The macOS WebKit test downloads `board.ics` from the board menu with
+  anonymization enabled.
 
 - Org mode and Obsidian Kanban exports use the board anonymizer and are
   available in the export menu. The linked SQLite HTTP suite verified
