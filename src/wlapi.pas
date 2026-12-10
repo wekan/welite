@@ -6044,10 +6044,23 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
         Exit('');
       end;
       if (State<>'') and (State<>'1') and (State<>'2') and (State<>'upcoming') and
-        (State<>'opened') and (State<>'current') and (State<>'started') then Exit('');
-      if ((State='2') or (State='current') or (State='started')) and
-        (Index.Find(Result)=nil) and (Length(PlanningLosses)<12000) then
-        PlanningLosses:=PlanningLosses+'current iteration imported as planned because the export lacks a commitment snapshot'+LineEnding;
+        (State<>'opened') and (State<>'current') and (State<>'started') then
+      begin
+        if Index.Find(Result)=nil then
+        begin
+          Index.Add(Result,False);
+          if Length(PlanningLosses)<12000 then
+            PlanningLosses:=PlanningLosses+'unknown iteration state; iteration was not imported'+LineEnding;
+        end;
+        Exit('');
+      end;
+      if (Index.Find(Result)=nil) and (Length(PlanningLosses)<12000) then
+      begin
+        if (State='2') or (State='current') or (State='started') then
+          PlanningLosses:=PlanningLosses+'current iteration imported as planned because the export lacks a commitment snapshot'+LineEnding
+        else if State='' then
+          PlanningLosses:=PlanningLosses+'iteration has no state; imported as planned'+LineEnding;
+      end;
       TextKey:='goal';
       State:='planned';
     end
