@@ -6003,7 +6003,7 @@ end;
 
 function IssueImport(const Source: TJSONData; const FormatName: string; IncludeScrum:Boolean=True): TJSONObject;
 var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Issue, Card, Note: TJSONObject;
-  Data, Value: TJSONData; I,J,K: Integer; Id, Name, LabelId, Author, Due, Description, Url: string;
+  Data, Value: TJSONData; I,J,K: Integer; Id, Name, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
   Planning:TJSONObject;
   Sprints,Releases,PlanningCards:TJSONArray;
@@ -6085,6 +6085,16 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
     Result:='label-'+IntToStr(Labels.Count);
     Labels.Add(TJSONObject.Create(['_id',Result,'name',Name,'color','blue']));
   end;
+  procedure AddTag(const Caption:string);
+  var TagId:string; K:Integer;
+  begin
+    if Caption='' then Exit;
+    TagId:=LabelFor(Caption);
+    for K:=0 to Tags.Count-1 do
+      if Tags.Strings[K]=TagId then Exit;
+    Tags.Add(TagId);
+  end;
+
 begin
   Data:=Source;
   if Data is TJSONObject then Data:=TJSONObject(Data).Find('issues');
@@ -6169,7 +6179,7 @@ begin
         begin
           Value:=Issue.Find(Name);
           if (Value is TJSONObject) and (TJSONObject(Value).Get('title','')<>'') then
-            Tags.Add(LabelFor(Name+':'+TJSONObject(Value).Get('title','')));
+            AddTag(Name+':'+TJSONObject(Value).Get('title',''));
         end;
       end;
       Data:=Issue.Find('labels');
@@ -6178,9 +6188,7 @@ begin
         Value:=Data.Items[J];
         if Value is TJSONObject then Name:=TJSONObject(Value).Get('name','')
         else if Value is TJSONString then Name:=Value.AsString else Continue;
-        if Name='' then Continue;
-        LabelId:=LabelFor(Name);
-        Tags.Add(LabelId);
+        AddTag(Name);
       end;
       Data:=Issue.Find('notes');
       if not (Data is TJSONArray) then Data:=Issue.Find('comments_data');

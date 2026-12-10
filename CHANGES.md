@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- GitLab issue labels that match generated milestone or iteration labels
+  appear once on the imported card. The shared macOS WebKit import suite
+  passed on both apps.
+
 - Jira imports retain the reporter in Requested By, including reporters
   identified only by account ID. The importer remains the card author,
   matching WeKan. The three shared Jira cases passed in macOS WebKit.
