@@ -23,7 +23,7 @@ var Titles:TWLRows; Item:TJSONData; i, StartAt, EndAt, Cursor, TokenIndex:Intege
   begin
     if Loaded then Exit;
     Loaded:=True;
-    Titles:=Db.Query('SELECT c.title,b.title,COALESCE(l.title,''''),COALESCE(s.title,'''') FROM cards c'+
+    Titles:=Db.Query('SELECT c.title,b.title,COALESCE(l.title,''''),COALESCE(s.title,''''),l.id IS NOT NULL,s.id IS NOT NULL FROM cards c'+
       ' JOIN boards b ON b.id=c.boardId LEFT JOIN lists l ON l.id=c.listId AND l.boardId=b.id'+
       ' LEFT JOIN swimlanes s ON s.id=c.swimlaneId AND s.boardId=b.id WHERE c.id='+QuotedStr(CardId)+
       ' AND b.id='+QuotedStr(BoardId)+';');
@@ -115,7 +115,8 @@ begin
       else if TokenIndex<=High(Tokens) then
       begin
         LoadTitles;
-        if Length(Titles)=1 then Part:=Titles[0][TokenIndex-1]
+        if (Length(Titles)=1) and ((TokenIndex<3) or (Titles[0][TokenIndex+1]='1')) then
+          Part:=Titles[0][TokenIndex-1]
         else begin Part:=Token; Encoded:=False; end;
       end
       else begin Part:=Token; Encoded:=False; end;
