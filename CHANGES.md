@@ -143,6 +143,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   forms, also work without PCRE2.
   Standalone bracketed ASCII classes support ranges, negation, and
   case-insensitive matching without PCRE2.
+  A standalone class or dot can use greedy `+`, `*`, or `?` repetition
+  without PCRE2, including global replacement across UTF-8 input.
   Plain patterns also support ASCII word boundaries with `\b`, including
   whole-word replacement and insertion at word edges.
   Use `\B` to match positions that are not ASCII word boundaries.

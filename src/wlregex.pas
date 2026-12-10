@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -43,17 +43,17 @@ var
     var Index,Endpoint:SizeInt; LowByte,HighByte,Member:AnsiChar;
     begin
       Result:=False;
-      if (Length(Pattern)<3) or (Pattern[1]<>'[') or (Pattern[Length(Pattern)]<>']') then Exit;
+      if (AtomEnd<3) or (Pattern[1]<>'[') or (Pattern[AtomEnd]<>']') then Exit;
       Index:=2;
       Negated:=Pattern[Index]='^';
       if Negated then Inc(Index);
-      if Index>=Length(Pattern) then Exit;
+      if Index>=AtomEnd then Exit;
       ClassBytes:=[];
-      while Index<Length(Pattern) do
+      while Index<AtomEnd do
       begin
         LowByte:=Pattern[Index]; HighByte:=LowByte;
         if (Ord(LowByte)>127) or (LowByte in ['[',']',#92]) then Exit;
-        if (Index+2<Length(Pattern)) and (Pattern[Index+1]='-') then
+        if (Index+2<AtomEnd) and (Pattern[Index+1]='-') then
         begin
           HighByte:=Pattern[Index+2];
           if (Ord(HighByte)>127) or (HighByte in ['[',']',#92]) or (HighByte<LowByte) then Exit;
@@ -112,8 +112,15 @@ var
     Literal:=''; PatternAt:=1;
     if StartAnchor then Inc(PatternAt);
     CharacterClass:=#0;
-    if Pattern='.' then CharacterClass:='.'
-    else if (Length(Pattern)=2) and (Pattern[1]=#92) and
+    AtomEnd:=Length(Pattern);
+    Quantifier:=#0;
+    if (AtomEnd>1) and (Pattern[AtomEnd] in ['+','*','?']) then
+    begin
+      Quantifier:=Pattern[AtomEnd];
+      Dec(AtomEnd);
+    end;
+    if (AtomEnd=1) and (Pattern[1]='.') then CharacterClass:='.'
+    else if (AtomEnd=2) and (Pattern[1]=#92) and
       (Pattern[2] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[2]
     else if ParseBracketClass then CharacterClass:='[';
     AnyCharacter:=CharacterClass<>#0;
@@ -218,16 +225,24 @@ var
       MatchSize:=Length(Literal);
       if AnyCharacter then
       begin
-        while (SearchAt<=Length(Subject)) and not MatchesClass(SearchAt) do
-        begin
-          Inc(SearchAt);
-          while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
-        end;
-        if SearchAt>Length(Subject) then Break;
+        if Quantifier in [#0,'+'] then
+          while (SearchAt<=Length(Subject)) and not MatchesClass(SearchAt) do
+          begin
+            Inc(SearchAt);
+            while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
+          end;
+        if SearchAt>Length(Subject)+1 then Break;
+        if (SearchAt>Length(Subject)) and (Quantifier in [#0,'+']) then Break;
         Found:=SearchAt;
-        MatchSize:=1;
-        while (Found+MatchSize<=Length(Subject)) and
-          ((Ord(Subject[Found+MatchSize]) and $C0)=$80) do Inc(MatchSize);
+        MatchSize:=0;
+        while (Found+MatchSize<=Length(Subject)) and MatchesClass(Found+MatchSize) do
+        begin
+          AtomSize:=1;
+          while (Found+MatchSize+AtomSize<=Length(Subject)) and
+            ((Ord(Subject[Found+MatchSize+AtomSize]) and $C0)=$80) do Inc(AtomSize);
+          Inc(MatchSize,AtomSize);
+          if Quantifier in [#0,'?'] then Break;
+        end;
       end
       else if Needle='' then
       begin
@@ -244,6 +259,12 @@ var
           ((IsWordAt(Found+Length(Needle)-1)<>IsWordAt(Found+Length(Needle)))<>(EndWord='b'))) then
       begin
         SearchAt:=Found+1;
+        Continue;
+      end;
+      if AnyCharacter and (MatchSize=0) and (Found=Cursor) and (Cursor>1) then
+      begin
+        SearchAt:=Found+1;
+        while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
         Continue;
       end;
       Text:=ExpandReplacement(Copy(Value,Found,MatchSize));
