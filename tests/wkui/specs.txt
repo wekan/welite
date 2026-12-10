@@ -755,6 +755,7 @@ string-template-context.e2e.js: String Template regex captures escaped ASCII pun
 string-template-context.e2e.js: String Template regex preserves Kelvin sign and long s in caseless captures
 string-template-context.e2e.js: String Template regex preserves Unicode folds in caseless bracket ranges
 string-template-context.e2e.js: String Template regex captures Unicode categories in bracket classes
+string-template-context.e2e.js: String Template regex captures printable ASCII with a Unicode property
 string-template-context.e2e.js: String Template regex substitutes consecutive captures with hexadecimal escapes
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures

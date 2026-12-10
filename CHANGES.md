@@ -241,6 +241,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The Xps and Xsp properties match horizontal and vertical Unicode whitespace.
   The Xuc property matches characters permitted in universal character names.
   The ASCII property matches all 128 ASCII code points, including controls.
+  Shared Chromium coverage verifies printable ASCII captures beside Unicode letters.
   Shared Chromium coverage verifies category captures in both card views.
   Portable bracket expressions also support ASCII POSIX classes and their
   negations, including case-insensitive lower and upper classes.
