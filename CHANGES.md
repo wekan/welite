@@ -22,6 +22,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Org mode and Obsidian Kanban exports use the board anonymizer and are
   available in the export menu. The linked SQLite HTTP suite verified
   aliased card text in both formats.
+  The macOS WebKit test downloads `board.org` and the Obsidian `board.md`
+  directly from the anonymized board menu.
 
 - OPML and Leo downloads apply user anonymization and appear in the export
   menu. The linked SQLite HTTP suite verified aliased mentions in both
