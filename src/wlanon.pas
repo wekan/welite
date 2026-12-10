@@ -4,8 +4,11 @@ interface
 uses fpjson;
 
 procedure AnonymizeScrumProse(Transfer:TJSONObject; Aliases:TJSONObject);
+procedure AnonymizeBoardProse(Board,Aliases:TJSONObject);
+procedure AnonymizeBoardUsers(Board:TJSONObject);
 
 implementation
+uses Classes,SysUtils;
 
 function RewriteMentions(const Text:string; Aliases:TJSONObject):string;
 const WordChars=['a'..'z','A'..'Z','0'..'9','_'];
@@ -68,5 +71,70 @@ begin
   RewriteRows('swimlanes','scrum',['purpose']);
   for Key in ['sprints','releases','events'] do
     RewriteRows(Key,'',['name','goal','notes','cancellationReason']);
+end;
+procedure AnonymizeBoardProse(Board,Aliases:TJSONObject);
+const CardText:array[0..2] of string=('title','description','environment');
+  CardIdentities:array[0..1] of string=('requestedBy','assignedBy');
+var Rows,Value,Alias:TJSONData; Row:TJSONObject; Key:string; I:Integer;
+begin
+  Rows:=Board.Find('cards');
+  if Rows is TJSONArray then
+    for I:=0 to Rows.Count-1 do
+      if Rows.Items[I] is TJSONObject then
+      begin
+        Row:=TJSONObject(Rows.Items[I]);
+        for Key in CardText do
+        begin
+          Value:=Row.Find(Key);
+          if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
+        end;
+        for Key in CardIdentities do
+        begin
+          Value:=Row.Find(Key);
+          if not (Value is TJSONString) then Continue;
+          Alias:=Aliases.Find(Value.AsString);
+          if Alias is TJSONString then Value.AsString:=Alias.AsString;
+        end;
+      end;
+  Rows:=Board.Find('comments');
+  if Rows is TJSONArray then
+    for I:=0 to Rows.Count-1 do
+      if Rows.Items[I] is TJSONObject then
+      begin
+        Value:=TJSONObject(Rows.Items[I]).Find('text');
+        if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
+      end;
+  Value:=Board.Find('scrumTransfer');
+  if Value is TJSONObject then AnonymizeScrumProse(TJSONObject(Value),Aliases);
+end;
+procedure AnonymizeBoardUsers(Board:TJSONObject);
+var Users:TJSONData; User:TJSONObject; Ordered:TStringList; Aliases:TJSONObject;
+  I:Integer; Id,Name,LabelText:string;
+begin
+  Users:=Board.Find('users');
+  if not (Users is TJSONArray) then Exit;
+  Ordered:=TStringList.Create;
+  Aliases:=TJSONObject.Create;
+  try
+    Ordered.CaseSensitive:=True;
+    Ordered.Sorted:=True;
+    for I:=0 to Users.Count-1 do
+    begin
+      User:=TJSONArray(Users).Objects[I];
+      Id:=User.Get('_id','');
+      if Id='' then raise EConvertError.Create('Missing export user ID');
+      Ordered.AddObject(Id,User);
+    end;
+    for I:=0 to Ordered.Count-1 do
+    begin
+      User:=TJSONObject(Ordered.Objects[I]);
+      LabelText:='user'+IntToStr(I+1);
+      Name:=User.Get('username','');
+      if (Name<>'') and (Aliases.Find(Name)=nil) then Aliases.Add(Name,LabelText);
+      User.Delete('username');User.Add('username',LabelText);
+      User.Delete('profile');User.Add('profile',TJSONObject.Create(['fullname',LabelText,'initials','U'+IntToStr(I+1)]));
+    end;
+    AnonymizeBoardProse(Board,Aliases);
+  finally Aliases.Free;Ordered.Free;end;
 end;
 end.
