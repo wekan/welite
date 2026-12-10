@@ -3873,6 +3873,8 @@ def http_checks(server, tmp, backend):
         stranger2 = cookie_of('stranger')
         change = lambda old, new, again=None, who=stranger: request('POST', '/profile/password',
             {'oldPassword': old, 'newPassword': new, 'newPassword2': new if again is None else again}, cookie=who)[:2]
+        # Start this scenario with fresh counters in the test database.
+        card_db("DELETE FROM _wl_attempt")
         # Negative: the wrong password now, two that differ, one too short.
         for args, key in ((('wrong-password', 'Changed-pass-1'), 'login-refused-bad-password'),
                           (('test-password', 'Changed-pass-1', 'Changed-pass-2'), 'password-mismatch'),
