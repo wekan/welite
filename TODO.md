@@ -230,8 +230,9 @@ so a WeKan link opens the same page in WeLite.
   todo.txt, Taskwarrior, Todoist, Nullboard, Kanri, Kanboard, Trello JSON and
   ZIP, Nextcloud Deck, Focalboard, GitHub, Gitea, Forgejo, GitLab, Asana,
   Zenkit, Linear, Quire, Pivotal Tracker, Redmine, ClickUp, TickTick, Tasks.org,
-  OpenProject, Super Productivity, MeisterTask, Notion, Microsoft Lists, and
-  Azure DevOps Boards, Jira, and Taiga.
+  OpenProject, Super Productivity, MeisterTask, Notion, Microsoft Lists,
+  Azure DevOps Boards, Jira, Taiga, Microsoft Planner, Teamwork.com, Businessmap,
+  and monday.com.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

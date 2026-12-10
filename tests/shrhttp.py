@@ -1092,6 +1092,12 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     with zipfile.ZipFile(io.BytesIO(body)) as workbook:
                         workbook_xml=b''.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
                     assert b'Scoped @user1' in workbook_xml and not re.search(rb'Scoped @user(?![0-9])',workbook_xml)
+                    for workbook_format in ('planner','teamwork','businessmap','monday'):
+                        status,headers,body=request('GET',export_path+'/'+workbook_format+'?download=1',token=token)
+                        assert status==200 and workbook_format+'.xlsx' in headers['Content-Disposition'],(status,headers)
+                        with zipfile.ZipFile(io.BytesIO(body)) as workbook:
+                            xml=b' '.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
+                        assert b'Scoped @user1' in xml and not re.search(rb'Scoped @user(?![0-9])',xml),workbook_format
                     status,headers,body=request('GET',export_path+'PDF',token=token)
                     assert status==200 and headers['Content-Type']=='application/pdf',(status,headers)
                     assert body.startswith(b'%PDF-'),body[:300]

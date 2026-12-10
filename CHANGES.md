@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Microsoft Planner, Teamwork.com, Businessmap, and monday.com workbooks
+  apply user anonymization. Linked FerretDB HTTP coverage inspects the
+  workbook XML for aliased card mentions, and the Weddy fixture covers the
+  board menu downloads in WebKit.
+
 - Jira and Taiga JSON downloads anonymize card mentions and exported sprint
   text. The linked FerretDB HTTP suite checks aliases and omission of sprint
   data from title-only downloads. The Weddy fixture covers both menu links in

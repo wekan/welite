@@ -4790,7 +4790,7 @@ begin
   Format:=Copy(aRequest.PathInfo,RPos('/',aRequest.PathInfo)+1,MaxInt);
   ExternalWorkbook:=(Format='planner') or (Format='wrike') or (Format='teamwork') or
     (Format='businessmap') or (Format='monday');
-  NativeDocument:=not ExternalWorkbook;
+  NativeDocument:=Format<>'wrike';
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId, False, NativeDocument) then Exit;
   Anonymize:=False;
   if NativeDocument and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;

@@ -3291,7 +3291,11 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/export/mslists?fields=">Microsoft Lists (.csv)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/azuredevops?fields=">Azure DevOps Boards (.csv)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/jira?fields=">Jira (.json)</a></li>'+
-      '<li><a class="js-export-fields" download href="'+Base+'/export/taiga?fields=">Taiga (.json)</a></li></ul></div></template>');
+      '<li><a class="js-export-fields" download href="'+Base+'/export/taiga?fields=">Taiga (.json)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/planner?download=1&amp;fields=">Microsoft Planner (.xlsx)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/teamwork?download=1&amp;fields=">Teamwork.com (.xlsx)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/businessmap?download=1&amp;fields=">Businessmap (.xlsx)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/monday?download=1&amp;fields=">monday.com (.xlsx)</a></li></ul></div></template>');
   if (CardId = '') and not Scoped then Result := Result + '<li><a download href="' + Base +
     '/export?download=1">WeKan JSON</a></li><li><a download href="' + Base +
     '/export?download=1&amp;attachments=false">WeKan JSON (' +
