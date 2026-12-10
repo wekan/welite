@@ -671,7 +671,7 @@ var
 
   function ReplaceFixedCaptureSequence:Boolean;
   var Encoded,LeadingAnchor,TrailingAnchor:string;
-    Index,GroupIndex,Depth,CaptureIndex,GroupCount,Last,BackslashAt,LiteralLength,EscapeStart:SizeInt; Code:Integer;
+    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart:SizeInt; Code:Integer;
     Captures:array of TCaptureSpan;
     OpenGroups:array of SizeInt;
   begin
@@ -687,13 +687,12 @@ var
     else if (Pattern[Last]='z') and Odd(Last-1-BackslashAt) then TrailingAnchor:=#92+'z';
     Dec(Last,Length(TrailingAnchor));
     Index:=Length(LeadingAnchor)+1;
-    LiteralLength:=0; Encoded:=''; Depth:=0; GroupCount:=0;
+    LiteralLength:=0; Encoded:=''; Depth:=0;
     while Index<=Last do
     begin
       case Pattern[Index] of
         '(':
           begin
-            Inc(GroupCount);
             SetLength(OpenGroups,Depth+1);
             OpenGroups[Depth]:=-1;
             if Copy(Pattern,Index,3)='(?:' then Inc(Index,2)
@@ -743,7 +742,7 @@ var
       end;
       Inc(Index);
     end;
-    if (Depth<>0) or (GroupCount<2) or (LiteralLength=0) then Exit;
+    if Depth<>0 then Exit;
     for CaptureIndex:=0 to High(Captures) do
       Captures[CaptureIndex].SuffixSize:=LiteralLength-Captures[CaptureIndex].SuffixSize;
     Result:=ReplaceLiteralPattern(LeadingAnchor+Encoded+TrailingAnchor,Captures);
