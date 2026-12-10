@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Swedish and German History coverage
+
+- The shared macOS WebKit cases passed on WeLite and Weddy, covering time
+  corrections, move reasons, retained activity, and report authors.
+
 ## Browser defaults for HTML4 and HTML5
 
 - The view-selection test verifies the exact cutoffs for HTML5: Chromium 90,
