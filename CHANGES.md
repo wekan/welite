@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The shared WebKit gallery fixture uploads a PNG from the card, opens it
+  from its attachment tile and closes the image viewer.
+
 - Adding or moving a card from Table view returns to the current search,
   sort, grouping, and page. WebKit verifies those options after a move
   and shows the card under its new swimlane.
