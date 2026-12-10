@@ -305,12 +305,12 @@ Platform and browser claims require testing on those targets.
   Completed storage, Argon2 credential, OTP login and enrollment milestones are recorded in [CHANGES.md](CHANGES.md).
   Shared session handling, expiry maintenance and Unix shutdown verification are also recorded there. Other platform shutdown controls remain unverified.
   Custom-field value typing, atomic definition creation and the implemented
-  definition update/delete routes are recorded in [CHANGES.md](CHANGES.md).
+  definition update/delete routes and dropdown-array persistence are recorded
+  in [CHANGES.md](CHANGES.md).
   Remaining compatibility work includes explicit type changes, normalized
   typed migration and validation, full settings API mapping and validation,
   legacy-root normalization, full adminOnly/readOnly parity, and broader
   automatic-card policies.
-  Native dropdown-array presence now has a constrained bit and additive concurrent-safe tenant-open upgrade; definition reads preserve omitted versus empty arrays and ordered legacy items. Normal/checked linked/CLI tests cover upgrades, final-item deletion and invalid/shared/foreign refusal, alongside existing settings/policy upgrade regressions. API dropdown creation now validates exact string item shapes and case-sensitive identities, preserves omitted/empty/ordered arrays, and atomically writes native presence/items or shared canonical BSON arrays alongside definition/board/activity. Shared bindings and typed unambiguous parent checks guard creation. Parser/kernel and native/shared HTTP tests cover JSON/form, exact item shape/order, invalid input, rollback after the second item write and checked shared binding/duplicate-parent injection refusal. Automatic-card behavior and broader lifecycle parity remain open.
   Native custom-field readOnly/adminOnly flags now have constrained boolean storage,
   additive/concurrent upgrades and definition metadata reads. Shared SQL projects
   and writes them as BSON booleans without changing unrelated source data; old
