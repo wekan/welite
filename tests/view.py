@@ -894,15 +894,15 @@ def http_checks(server, tmp, backend):
         # The live board (weddy.js' EventSource): an event stream for a member,
         # announced in the board's data-live; a change to the board is an event.
         # Negative: a stranger gets no stream, and nothing about the board.
-        drawn = re.search(('data-live="/b/%s/live\\?v=1&amp;s=([0-9a-f]{64})"' % board_id).encode(),
+        drawn = re.search(('data-live="/b/%s/live\\?v=1&amp;s=([0-9a-f]{64})&amp;l=([0-9a-f]{64})"' % board_id).encode(),
                           request('GET', route, cookie=owner)[2])
         assert drawn, 'the page names the board as it drew it'
         # A change between the page and its connection (a REST write right
         # after the page loaded) is sent as soon as the connection opens; a
         # page that drew the board as it is gets nothing.
-        def first_event(seen_hash):
+        def first_event(seen_hash, linked_hash):
             c = http.client.HTTPConnection('127.0.0.1', listen, timeout=3)
-            c.request('GET', '/b/%s/live?v=1&p=pagestamp&s=%s' % (board_id, seen_hash), None,
+            c.request('GET', '/b/%s/live?v=1&p=pagestamp&s=%s&l=%s' % (board_id, seen_hash, linked_hash), None,
                       {'Host': 'localhost', 'User-Agent': CHROME, 'Cookie': owner})
             r = c.getresponse()
             got = b''
@@ -913,8 +913,10 @@ def http_checks(server, tmp, backend):
                 pass
             c.close()
             return b'event: board-changed' in got
-        assert first_event('0' * 64), 'a board changed since the page: sent at once'
-        assert not first_event(drawn.group(1).decode()), 'negative: the board as the page drew it'
+        seen, linked = (value.decode() for value in drawn.groups())
+        assert first_event('0' * 64, linked), 'a board changed since the page: sent at once'
+        assert first_event(seen, '0' * 64), 'a linked board changed since the page: sent at once'
+        assert not first_event(seen, linked), 'the board and linked context match the page'
         conn = http.client.HTTPConnection('127.0.0.1', listen, timeout=10)
         conn.request('GET', '/b/%s/live?v=1&p=pagetest' % board_id, None, {'Host': 'localhost', 'User-Agent': CHROME, 'Cookie': owner})
         live = conn.getresponse()

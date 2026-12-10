@@ -96,6 +96,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   macOS WebKit. It rejects a damaged timeline row or missing undo timestamp,
   then acknowledges the repaired checkpoint without replaying the undo.
 
+## Live board verification
+
+- The native HTTP regression now checks both board and linked-context
+  signatures. Either stale signature triggers an immediate refresh, and
+  matching signatures produce no immediate change event.
+
 ## Shared board transfer verification
 
 - Wrike workbooks export blocking relationships as finish-to-start
