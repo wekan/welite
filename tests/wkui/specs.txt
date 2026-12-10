@@ -729,6 +729,7 @@ string-template-context.e2e.js: String Template regex substitutes consecutive ca
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures
 string-template-context.e2e.js: String Template regex substitutes exact literal counts in alternatives
+string-template-context.e2e.js: String Template regex matches optional literals inside fixed text
 string-template-context.e2e.js: String Template regex anchors grouped alternatives to complete lines
 string-template-context.e2e.js: String Template regex distinguishes captures from the whole match with surrounding text
 string-template-context.e2e.js: String Template regex respects anchors on individual alternatives

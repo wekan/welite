@@ -217,6 +217,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   A bounded ASCII repeat can appear between fixed literal text, as in
   `prea{2,4}!`, within the portable pattern size limit.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.
+  Shared Chromium coverage verifies optional literals in both card views.
   Shared Chromium coverage verifies greedy and lazy repeats followed by
   a literal in both card views.
   Shared Chromium coverage verifies greedy and lazy literal ranges in both card views.
