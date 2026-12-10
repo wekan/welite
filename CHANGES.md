@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- On macOS, WebKit passes all eight shared String Template regex cases
+  on both backends in minicards and open card details.
 - On macOS, WebKit passes all 62 shared Scrum History checkpoint recovery
   cases on both backends, including all 15 language variants.
 - Shared Chromium coverage verifies that both backends refuse rollback of
