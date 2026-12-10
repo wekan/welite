@@ -75,9 +75,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
-- Shared Chromium coverage verifies nested numbered and named captures
+- Shared Chromium and macOS WebKit coverage verifies nested numbered and named captures
   in finite nullable repeat ranges in both card views.
-- Shared Chromium coverage verifies greedy and lazy finite repeat ranges
+- Shared Chromium and macOS WebKit coverage verifies greedy and lazy finite repeat ranges
   over single-atom nullable groups in both card views.
 - Both test manifests contain the same 75 String Template selections.
   The remaining upstream client-store assertion is tracked in the TODO.
