@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Card History verification
+
+- Ten cases passed in macOS WebKit on a fresh build. They cover attachment
+  restore, card label and member names, label and assignment restoration,
+  and checklist visibility restoration.
+
 ## Shared Scrum browser verification
 
 - Five shared Scrum reporting cases passed in macOS WebKit on both apps.

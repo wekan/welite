@@ -234,6 +234,9 @@ so a WeKan link opens the same page in WeLite.
   PAM), WBMP, QOI, farbfeld, uncompressed and RLE TGA (8/16-bit grayscale,
   15/16/24/32-bit truecolor and indexed), TIFF on Linux and macOS, PNG- or bitmap-backed
   ICO, and packed, indexed and planar RGB PCX decoders.
+  Investigate the reproducible server disconnect when loading card History
+  after toggling checklist item completion in the macOS WebKit suite.
+  The disconnect prevents later checklist and comment cases in that run.
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
