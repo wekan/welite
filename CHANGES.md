@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Live board verification
 
+- Linked String Template tests verify that board and card-detail HTML
+  omit private placement names and IDs while leaving the source tokens
+  unresolved after refresh. The case passed in macOS WebKit on both apps.
+
 - Shared Admin Panel settings updates use one guarded SQLite transaction
   and reject a stale snapshot. The transaction audit and the Trello
   import-switch browser test passed.

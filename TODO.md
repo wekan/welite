@@ -220,7 +220,8 @@ so a WeKan link opens the same page in WeLite.
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
   Bring the remaining test cases into both manifests as their coverage is verified.
-  Verify the upstream linked String Template client-store assertions.
+  Verify the upstream linked String Template assertions against Meteor’s
+  client collections. The shared HTML response checks are in CHANGES.md.
   Deterministic restore rows and recovery from a finalized undo with a
   pending checkpoint are recorded in CHANGES.md.
   Extend imported people choices to external formats still missing them.
