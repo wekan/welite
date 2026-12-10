@@ -543,7 +543,8 @@ begin
   ExpectReplacement('12-34','((\G)(\d+))+','g','<$1:$2:$3>','<12::12>-34');
   ExpectReplacement('12-34','(\G(\d)){1,4}?','g','<$1:$2>','<1:1><2:2>-34');
   ExpectReplacement('x12','(\G\d+){1,}','g','X','x12');
-  if ParamStr(1)='portable' then ExpectFallback('12','(\G\d){2}','','X');
+  ExpectReplacement('12','(\G\d){2}','','X','12');
+  ExpectReplacement('12-34','(?:(\G\d+){2,})?(\d+)','g','<$1:$2>','<:12>-<:34>');
   ExpectReplacement('猫١','(*NO_JIT)(*UCP)(*NO_START_OPT)(\d+)','g','<$1>','猫<١>');
   ExpectReplacement('aaa','(*NO_AUTO_POSSESS)(a+)(a)','','<$1:$2>','<aa:a>');
   ExpectReplacement('😀','(*NO_START_OPT)(*NO_AUTO_POSSESS)(*NO_JIT)^.$','','X','X');

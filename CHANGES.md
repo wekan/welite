@@ -13,6 +13,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Bounded and unbounded search-start groups that must consume text can
   repeat when their minimum is one. The assertion limits them to one match
   per search position while retaining the iteration’s captures.
+- A consuming search-start group with a minimum above one cannot match.
+  An enclosing optional group can skip it and leave its captures empty.
 
 ## Shared browser coverage baseline
 

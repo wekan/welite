@@ -1451,6 +1451,7 @@ var
         '$': Result:=(Position=LastPosition) or (MultilineMode and (NewlineWidth(Position)>0));
         'A': Result:=Position=1;
         'G': Result:=True; // The search loop restricts the match start.
+        '!': Result:=False; // A consuming search-start group cannot repeat.
         'Z': Result:=(Position=LastPosition) or
           ((NewlineWidth(Position)>0) and (Position+NewlineWidth(Position)=LastPosition));
         'z': Result:=Position=LastPosition;
@@ -1789,7 +1790,7 @@ var
               if RepeatMin>0 then Continue;
               RepeatMax:=0;
             end;
-            if RepeatMin<>RepeatMax then
+            if (RepeatMin<>RepeatMax) or GroupSearchAnchor then
             begin
               // A range may stop after any consuming iteration. Leave
               // nullable bodies to the engine that handles empty repetition.
@@ -1803,7 +1804,21 @@ var
               end;
               if BodyIndex=Length(Atoms) then Exit;
               // A consuming iteration cannot return to the search start.
-              if GroupSearchAnchor and (RepeatMin=1) then Continue;
+              if GroupSearchAnchor then
+              begin
+                if RepeatMin=1 then Continue;
+                SetLength(Atoms,GroupStart+1);
+                Atom.Kind:='!';
+                Atom.Assertion:=True;
+                Atom.GroupWidth:=1;
+                Atom.OptionalWidth:=0;
+                Atom.Minimum:=1;
+                Atom.Maximum:=1;
+                Atoms[GroupStart]:=Atom;
+                for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+                  Captures[CaptureIndex].Skipped:=True;
+                Continue;
+              end;
             end;
             if GroupSearchAnchor or (RepeatMax=MaxInt) then Exit;
             if RepeatMax=0 then
