@@ -6739,12 +6739,80 @@ begin
     QuotedStr(BoardId)+' AND '+ScrumCheckpointFailed(ColumnName)+' LIMIT 1');
 end;
 
+function PrepareCheckpointPlanningUpdate(Db:TWLDb; const BoardId,Kind,Id:string;
+  BeforeDoc,AfterDoc:TJSONObject; Revision:Int64; out Statement:string; out WasApplied:Boolean):Boolean;
+const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date",'+
+  '"releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date",'+
+  '"startSnapshot.at":"date","closeSnapshot.at":"date","provenance.sourceTimestamp":"date"}';
+var Collection,Tbl,Col,Scope,Snapshot,Literal,Field:string; Rows:TWLRows;
+  Live,Comparable,BeforeState,AfterState:TJSONObject; Value:TJSONData; Current:Int64;
+
+  procedure Normalize(Doc:TJSONObject);
+  var Name:string; Entry:TJSONData; Millis:Int64;
+    procedure ConvertDate(Obj:TJSONObject; const Key:string);
+    begin
+      Entry:=Obj.Find(Key);
+      if (Entry is TJSONString) and HistoryDateMillis(Entry,Millis) then
+      begin Obj.Delete(Key); Obj.Add(Key,Millis); end;
+    end;
+  begin
+    StripScrumPlanningRuntime(Doc);
+    for Name in ['createdAt','plannedStart','plannedEnd','releasedAt','startsAt','startedAt','cancelledAt','completedAt'] do
+      ConvertDate(Doc,Name);
+    for Name in ['startSnapshot','closeSnapshot'] do
+      if Doc.Find(Name) is TJSONObject then ConvertDate(Doc.Objects[Name],'at');
+    if Doc.Find('provenance') is TJSONObject then ConvertDate(Doc.Objects['provenance'],'sourceTimestamp');
+  end;
+
+begin
+  Result:=False; Statement:=''; WasApplied:=False;
+  case Kind of
+    'scrum-sprint': Collection:='scrumSprints';
+    'scrum-release': Collection:='scrumReleases';
+    'scrum-event': Collection:='scrumEvents';
+    else Exit;
+  end;
+  Tbl:=ScrumRecordTable(Db,Collection,'',Col);
+  if Tbl='' then Exit;
+  Scope:='json_extract('+Col+',''$._id'')='+QuotedStr(Id)+
+    ' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId);
+  Rows:=Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE '+Scope);
+  if Length(Rows)<>1 then Exit;
+  Snapshot:=Rows[0][0];
+  Live:=ExactObject(PlainDocument(Snapshot));
+  Comparable:=TJSONObject(Live.Clone);
+  BeforeState:=TJSONObject(BeforeDoc.Clone);
+  AfterState:=TJSONObject(AfterDoc.Clone);
+  try
+    Normalize(Comparable); Normalize(BeforeState); Normalize(AfterState);
+    Current:=Live.Get('revision',Int64(-1));
+    Scope:=Scope+' AND json('+Col+')='+QuotedStr(Snapshot);
+    Statement:='SELECT CASE WHEN EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Scope+
+      ') THEN 1 ELSE json(''Scrum planning record changed'') END; ';
+    if (Current=Revision) and (CanonicalHistoryValue(Comparable)=CanonicalHistoryValue(BeforeState)) then Exit(True);
+    if (Current<>Revision+1) or (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(AfterState)) then Exit;
+    for Field in ['createdAt','createdBy'] do
+      if CanonicalHistoryValue(BeforeState.Find(Field))<>CanonicalHistoryValue(AfterState.Find(Field)) then Exit;
+    for Field in ['updatedAt','updatedBy','incarnation','rolloverPending','rolloverTotal','rolloverDone','rolloverError','rolloverLease'] do
+    begin
+      Value:=Live.Find(Field);
+      if Value<>nil then BeforeState.Add(Field,Value.Clone);
+    end;
+    BeforeState.Add('revision',Revision);
+    Literal:=QuotedStr(TypedDocument(BeforeState.AsJSON,Snapshot,Hints));
+    Statement:=Statement+'UPDATE '+Tbl+' SET '+Col+'=CASE WHEN typeof('+Col+')=''blob'' THEN jsonb('+
+      Literal+') ELSE '+Literal+' END WHERE '+Scope+'; ';
+    WasApplied:=True;
+    Result:=True;
+  finally AfterState.Free; BeforeState.Free; Comparable.Free; Live.Free; end;
+end;
+
 function PrepareCheckpointMetadataRollback(Db:TWLDb; const BoardId,Raw:string;
   out Sql:string; out Applied,Total:Integer):Boolean;
 var Checkpoint,Live:TJSONData; BeforeRows,AfterRows,Revisions:TJSONArray;
   BeforeRow,AfterRow,BeforeDoc,AfterDoc:TJSONObject;
   I:Integer; Revision,Current:Int64; Id,Kind,Scope,BeforeMeta,AfterMeta,LiveMeta,Tbl,Col,Original,Guard,Mutation:string;
-  Rows:TWLRows; Seen:TStringList;
+  Rows:TWLRows; Seen:TStringList; WasApplied:Boolean;
 begin
   Result:=False; Sql:=''; Applied:=0; Total:=0;
   Checkpoint:=GetJSON(Raw);
@@ -6767,14 +6835,21 @@ begin
       BeforeRow:=BeforeRows.Objects[I]; AfterRow:=AfterRows.Objects[I];
       Id:=BeforeRow.Get('id',''); Kind:=BeforeRow.Get('type','');
       if (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Kind+':'+Id)>=0) or
-        (Id<>AfterRow.Get('id','')) or ((Kind<>'card') and (Kind<>'list') and (Kind<>'swimlane')) or
+        (Id<>AfterRow.Get('id','')) or
         (AfterRow.Get('type','')<>Kind) or not (BeforeRow.Find('document') is TJSONObject) or
         not (AfterRow.Find('document') is TJSONObject) then Exit;
       Seen.Add(Kind+':'+Id);
       BeforeDoc:=BeforeRow.Objects['document']; AfterDoc:=AfterRow.Objects['document'];
       if (BeforeDoc.Get('_id','')<>Id) or (AfterDoc.Get('_id','')<>Id) or
-        (BeforeDoc.Get('boardId','')<>BoardId) or (AfterDoc.Get('boardId','')<>BoardId) or
-        not (BeforeDoc.Find('scrum') is TJSONObject) or not (AfterDoc.Find('scrum') is TJSONObject) then Exit;
+        (BeforeDoc.Get('boardId','')<>BoardId) or (AfterDoc.Get('boardId','')<>BoardId) then Exit;
+      if (Kind<>'card') and (Kind<>'list') and (Kind<>'swimlane') then
+      begin
+        if not PrepareCheckpointPlanningUpdate(Db,BoardId,Kind,Id,BeforeDoc,AfterDoc,Revision,Mutation,WasApplied) then Exit;
+        if WasApplied then Inc(Applied);
+        Sql:=Sql+Mutation;
+        Continue;
+      end;
+      if not (BeforeDoc.Find('scrum') is TJSONObject) or not (AfterDoc.Find('scrum') is TJSONObject) then Exit;
       BeforeMeta:=CanonicalHistoryValue(BeforeDoc.Find('scrum'));
       AfterMeta:=CanonicalHistoryValue(AfterDoc.Find('scrum'));
       Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);
