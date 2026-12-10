@@ -285,3 +285,19 @@ body.has-hide-focus-outline :is(a, button, input, select, textarea, summary, [ta
 .minicard .minicard-custom-field-checkbox-false {
   color: #e74c3c;
 }
+
+
+.table-view-cell-card-title a {
+  display: block;
+  max-width: 32rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table-view-wrap-card-titles .table-view-cell-card-title a {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.table-view-swimlane-group th {
+  text-align: start;
+}

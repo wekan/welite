@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Table view can wrap card titles and group rows by swimlane. WebKit
+  verifies that wrapping survives reload and that grouping preserves search.
+
 - Table view supports sorting, search across card titles, lists, swimlanes
   and labels, and 25-card pagination. The WebKit fixture verifies both
   navigation directions, ascending and descending title order, and search.

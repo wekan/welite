@@ -7257,7 +7257,7 @@ function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:st
 const Keys:array[0..4] of string=('title','list','swimlane','card-start','card-due');
   Columns:array[0..4] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt');
   PageSize=25;
-var Rows:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria:string;
+var Rows:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey:string; Grouped:Boolean;
   I,J,Column,PageNumber:Integer;
   function Param(const Name:string):string;
   begin
@@ -7270,6 +7270,7 @@ var Rows:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria
       '&tablePage='+IntToStr(Number))+'">'+E(Caption)+'</a>';
   end;
 begin
+  Grouped:=Param('tableGroup')='1';
   Search:=Trim(Param('tableSearch'));
   Base:=Route+'?view=table';
   Hidden:='<input type="hidden" name="view" value="table">';
@@ -7279,11 +7280,17 @@ begin
       Base:=Base+'&'+Key+'='+HTTPEncode(Param(Key));
       Hidden:=Hidden+'<input type="hidden" name="'+Key+'" value="'+HtmlAttr(Param(Key))+'">';
     end;
+  if Grouped then
+  begin
+    Base:=Base+'&tableGroup=1';
+    Hidden:=Hidden+'<input type="hidden" name="tableGroup" value="1">';
+  end;
   Column:=StrToIntDef(Param('tableSort'),-1);
   Direction:='asc';
   if Param('tableDirection')='desc' then Direction:='desc';
   Order:='sw.sort,l.sort,c.sort,c.id';
   if (Column>=Low(Columns)) and (Column<=High(Columns)) then Order:=Columns[Column]+' '+Direction+','+Order;
+  if Grouped then Order:='sw.sort,sw.id,'+Order;
   PageNumber:=EnsureRange(StrToIntDef(Param('tablePage'),1),1,100000);
   Needle:='';
   if Search<>'' then
@@ -7294,7 +7301,7 @@ begin
       '))>0 OR instr(lower(sw.title),lower('+Needle+'))>0 OR EXISTS(SELECT 1 FROM card_labels cl JOIN board_labels label '+
       'ON label.id=cl.labelId AND label.boardId=c.boardId WHERE cl.cardId=c.id AND instr(lower(label.name),lower('+Needle+'))>0))';
   end;
-  Rows:=Db.Query('SELECT c.id,c.title,l.title,sw.title,COALESCE(c.startAt,''''),COALESCE(c.dueAt,'''') '+
+  Rows:=Db.Query('SELECT c.id,c.title,l.title,sw.title,COALESCE(c.startAt,''''),COALESCE(c.dueAt,''''),sw.id '+
     'FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
     'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
     ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND sw.archived=0'+
@@ -7305,6 +7312,12 @@ begin
     '<input type="hidden" name="tableDirection" value="'+Direction+'">'+
     '<label>'+E(Words.Text('search','Search'))+' <input type="search" name="tableSearch" value="'+HtmlAttr(Search)+'"></label> '+
     '<button type="submit">'+E(Words.Text('search','Search'))+'</button></form>'+
+    '<button type="button" class="js-table-view-toggle-card-title-wrap" aria-pressed="false">'+
+    E(Words.Text('board-table-card-title-wrap-off','Wrap card titles'))+'</button> '+
+    '<a class="js-table-view-toggle-swimlane-groups" href="'+HtmlAttr(
+      StringReplace(Base,'&tableGroup=1','',[rfReplaceAll])+'&tableGroup='+IfThen(Grouped,'0','1')+'&tableSort='+IntToStr(Column)+'&tableDirection='+Direction)+
+    '" aria-current="'+IfThen(Grouped,'true','false')+'">'+
+    E(Words.Text('board-table-group-by-swimlane-'+IfThen(Grouped,'on','off'),'Group by swimlane'))+'</a>'+
     '<table class="my-cards-board-table table-view-table"><thead><tr>';
   for I:=Low(Keys) to High(Keys) do
   begin
@@ -7315,11 +7328,18 @@ begin
       '">'+E(Words.Text(Keys[I],Keys[I]))+'</a></th>';
   end;
   Result:=Result+'</tr></thead><tbody>';
+  GroupKey:='';
   for I:=0 to Min(High(Rows),PageSize-1) do
   begin
     Row:=Rows[I];
-    Result:=Result+'<tr><td><a href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0])+'?view=table')+'">'+E(Row[1])+'</a></td>';
-    for J:=2 to High(Row) do Result:=Result+'<td>'+E(Row[J])+'</td>';
+    Lane:=Row[6];
+    if Grouped and (Lane<>GroupKey) then
+    begin
+      Result:=Result+'<tr class="table-view-swimlane-group"><th scope="rowgroup" colspan="5">'+E(Row[3])+'</th></tr>';
+      GroupKey:=Lane;
+    end;
+    Result:=Result+'<tr><td class="table-view-cell-card-title"><a href="'+HtmlAttr(Route+'/'+HTTPEncode(Row[0])+'?view=table')+'">'+E(Row[1])+'</a></td>';
+    for J:=2 to 5 do Result:=Result+'<td>'+E(Row[J])+'</td>';
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table>';
