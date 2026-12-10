@@ -4888,16 +4888,6 @@ begin
   TargetCards:=TJSONArray.Create;
   try
   if not LoadParts then begin Error:='history-conflict'; Exit; end;
-  if (BatchId='') and (Direction<>'restore') and
-    (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
-  begin
-    Value:=Row.Find('newContent');
-    if Value is TJSONObject then
-    begin
-      Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
-      if (Kind='card') or ((PriorRecords.Count>1) and BeforeNull) then Exit(ReplayImportedPlanningBatch);
-    end;
-  end;
   SprintIndex:=0;
   if (PriorRecords.Count>1) or (BatchId<>'') or
     ((Str(Row,'changeType')='restored') and (Str(Row,'entityId')=BoardId) and
@@ -4917,6 +4907,17 @@ begin
   Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,SprintIndex);
   After:=Metadata(NextRecords,OtherKind,OtherId,AfterNull,SprintIndex);
   Closing:=(Kind='scrum-sprint') and (Str(Before,'state')='active') and (Str(After,'state')='closed');
+  if not Closing and (BatchId='') and (Direction<>'restore') and
+    (Str(Row,'entityId')=BoardId) and (Str(Row,'changeType')='edited') then
+  begin
+    Value:=Row.Find('newContent');
+    if Value is TJSONObject then
+    begin
+      Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,0);
+      if (Kind='card') or ((PriorRecords.Count>1) and BeforeNull) then Exit(ReplayImportedPlanningBatch);
+      Before:=Metadata(PriorRecords,Kind,Id,BeforeNull,SprintIndex);
+    end;
+  end;
   if WholeBatch and (not Closing or not BatchComplete) then
   begin Error:='history-conflict'; Exit; end;
   if (PriorRecords.Count>1) and not (Closing or CardsOnly) then Exit;
@@ -5399,7 +5400,11 @@ begin
     end
     else if Str(Row, 'entityType') = 'rule' then Applied := ApplyRuleHistory(T.Db, UserId, Row, Direction, Error)
     else begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;
-    if Error = 'history-conflict' then Exit(MethodError(409, Error, 'It changed after this history entry', Answer));
+    if Error = 'history-conflict' then
+    begin
+      if Str(Row,'entityType')='scrum' then Error:='scrum-conflict';
+      Exit(MethodError(409, Error, 'It changed after this history entry', Answer));
+    end;
     if Error <> '' then Exit(MethodError(403, Error, Error, Answer));
     if Applied and not StackApplied and (Str(Row,'entityType')<>'scrum') then
     begin

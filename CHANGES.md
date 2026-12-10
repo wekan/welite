@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Undo and redo a Scrum sprint close and all of its card moves together.
+  The shared Chromium checks also cover conflicting metadata, planning
+  record creation, referenced releases and administrator-only restoration.
+
 - Open Scrum-filtered board History from the Scrum views. Board admins
   can select and restore Scrum entries in the popup. The shared Chromium
   test verifies that restoring a sprint entry records its source row.
