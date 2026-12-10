@@ -58,6 +58,15 @@ var
       (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
   end;
 
+  function ReadControlEscape(const Pattern:string; var Position:SizeInt;
+    Last:SizeInt; out Value:Char):Boolean;
+  begin
+    if (Position>Last) or not (Pattern[Position] in [' '..'~']) then Exit(False);
+    Value:=Chr(Ord(UpCase(Pattern[Position])) xor $40);
+    Inc(Position);
+    Result:=True;
+  end;
+
   function ReadScalar(const Input:string; var Position:SizeInt; Last:SizeInt):Integer;
   var Lead,Next,Remaining,Minimum:Integer;
   begin
@@ -125,6 +134,7 @@ var
             begin
               Exit(ReadHexEscape(Pattern,Index,AtomEnd-1,Number));
             end;
+          'c': if not ReadControlEscape(Pattern,Index,AtomEnd-1,ByteValue) then Exit;
           'b': ByteValue:=#8;
           'a': ByteValue:=#7;
           'e': ByteValue:=#27;
@@ -445,6 +455,13 @@ var
           Continue;
         end;
         case Ch of
+          'c':
+          begin
+            Inc(PatternAt);
+            if not ReadControlEscape(Pattern,PatternAt,Length(Pattern),Ch) then Exit;
+            Literal:=Literal+Ch;
+            Continue;
+          end;
           'a': Ch:=#7;
           'e': Ch:=#27;
           't': Ch:=#9;
@@ -708,7 +725,7 @@ var
 
   function ReplaceFixedCaptureSequence:Boolean;
   var Encoded,LeadingAnchor,TrailingAnchor:string;
-    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart:SizeInt; Code:Integer;
+    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart:SizeInt; Code:Integer; ControlValue:Char;
     Captures:array of TCaptureSpan;
     OpenGroups:array of SizeInt;
   begin
@@ -762,6 +779,15 @@ var
               else if Code<$800 then Inc(LiteralLength,2)
               else if Code<$10000 then Inc(LiteralLength,3)
               else Inc(LiteralLength,4);
+              Encoded:=Encoded+Copy(Pattern,EscapeStart,Index-EscapeStart);
+              Continue;
+            end;
+            if Pattern[Index]='c' then
+            begin
+              EscapeStart:=Index-1;
+              Inc(Index);
+              if not ReadControlEscape(Pattern,Index,Last,ControlValue) then Exit;
+              Inc(LiteralLength);
               Encoded:=Encoded+Copy(Pattern,EscapeStart,Index-EscapeStart);
               Continue;
             end;
@@ -937,7 +963,11 @@ var
             begin
               while (At<=Length(Pattern)) and (Pattern[At]<>']') do
               begin
-                if Pattern[At]=#92 then Inc(At);
+                if Pattern[At]=#92 then
+                begin
+                  Inc(At);
+                  if (At<=Length(Pattern)) and (Pattern[At]='c') then Inc(At);
+                end;
                 Inc(At);
               end;
               if (At>Length(Pattern)) or
@@ -954,6 +984,7 @@ var
               case ByteValue of
                 'd','D','s','S','w','W','b','B','A','Z','z': Atom.Kind:=ByteValue;
                 'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;
                 'e': ByteValue:=#27;
                 't': ByteValue:=#9;
