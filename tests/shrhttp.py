@@ -1047,6 +1047,13 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 try:
                     client.command({'insert':'cards','documents':[dict(_id='export-subtask',title='Child @user',
                         boardId='b',listId='l',swimlaneId='s',parentId=card['_id'])]})
+                    client.command({'insert':'card_comments','documents':[dict(_id='export-subtask-comment',
+                        boardId='b',cardId='export-subtask',userId='u',text='Child comment @user')]})
+                    status,_,body=request('GET',export_path+'?attachments=false',token=token)
+                    assert status==200,(status,body)
+                    comment=next(row for row in json.loads(body)['comments'] if row['_id']=='export-subtask-comment')
+                    assert comment['text']=='Child comment @user1' and comment['userId']=='u',comment
+                    assert client.find('card_comments','export-subtask-comment')[0]['text']=='Child comment @user'
                     scoped_url=export_path+'?'+urlencode(dict(cardId=card['_id'],fields='title,people,scrum,subtasks',attachments='false'))
                     status,_,body=request('GET',scoped_url,token=token)
                     assert status==200,(status,body)
@@ -1092,6 +1099,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
+                    client.command({'delete':'card_comments','deletes':[dict(q={'_id':'export-subtask-comment'},limit=1)]})
                     client.command({'delete':'cards','deletes':[dict(q={'_id':'export-subtask'},limit=1)]})
                     changes={'$set':{'title':original_card['title']}}
                     if 'scrum' in original_card:changes['$set']['scrum']=original_card['scrum']

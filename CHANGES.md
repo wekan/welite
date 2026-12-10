@@ -18,6 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the parent card ID.
   The live linked SQLite HTTP suite also verifies both fields in a scoped
   JSON download.
+  Whole-board JSON also aliases mentions in subtask comments while preserving
+  the author ID and leaving the stored comment unchanged.
 
 - todo.txt and Taskwarrior downloads apply the board anonymizer and appear
   in the export menu. The linked SQLite HTTP suite verified aliased card
