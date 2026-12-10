@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Shared board transfer verification
+
+- Four shared Trello and Taiga cases passed in macOS WebKit on both apps,
+  covering typed export fields, same-named attachments in distinct boards,
+  and valid and invalid Taiga imports.
+
 ## Card History verification
 
 - Shared WebKit runs passed the REST check for deadline and list History
