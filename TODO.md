@@ -315,67 +315,13 @@ Platform and browser claims require testing on those targets.
   enforcement in the API, selection exports and selection clones.
   Verified preservation of typed BSON in selection clones, export identity
   checks, and typed reference checks and cascades are recorded in the changelog.
-  Root selection scopes now validate canonical board/explicit root identities and
-  exact case, rejecting mixed invalid edit/save roots before rendering or mutation.
-  Owned cached predicates check BSON string board/lane/list/card/checklist links,
-  nested attachments and history with independent OR branches. Optional board IDs
-  on card/checklist-owned rows remain optional. Descriptor/mapping/version/settings
-  and view SQL are pinned into query and clone/export guards; ambiguous identities
-  and projection mismatches cannot borrow authority. Normal/checked linked/CLI
-  tests verify indexed probes and stale metadata; live tests cover lookalikes,
-  mixed admission, case-distinct IDs, preserved source BSON and attachment bytes.
-  Clone/export relation scopes now check canonical owned parents and embedded
-  string keys for labels, members/assignees, custom values/dependencies and field
-  board/dropdown links. Duplicate/mixed-type shadows deny collection; missing/null
-  dependency types keep their declared defaults. Descriptor shape, parent mapping,
-  model/version/settings and view SQL are pinned into private guards even for
-  empty sets; card relation queries also recheck canonical board ownership.
-  Numeric SQL root ID/link projections cannot inherit BSON string authority.
-  Normal/checked linked/CLI tests cover 282 TEXT/JSONB relation cases, indexed
-  probes and 44 root cases; live tests verify source/clone BSON, defaults,
-  duplicate refusal, relation epoch rollback and ordinary root-edit compatibility.
-  Clone/export graph collection now runs in one pinned read-only transaction,
-  including resolution, descriptors, projected rows and typed source/audit data.
-  Cached-handle gates prevent another request from sharing that snapshot; the CLI
-  uses a private persistent reader with bounded CSV frames and one secure nonce
-  per snapshot, preserving plain SQLite and portable entropy-stock support.
-  Normal/checked tests verify concurrent WAL data/schema writes, readonly/control
-  guards, thread gating, failure/reuse and cleanup. A live writer between board/
-  card reads proves export/clone use one version while retaining the live update.
-  Reads end before file preparation, current permission checks and clone writes.
-  Next: remaining legacy relation forms, noncopy relation surfaces, file-byte
-  stability and authorization/later mutation lifecycle consistency, metadata-aware
-  identifiers for other payloads, import permissions, generic HTML
-  data/query surfaces and other value-bearing paths. Automatic-card behavior
-  and full field-policy parity remain open.
-  Board export value authorization now uses one correlated statement with a
-  reused owned policy; both card and field identities remain checked. Normal/
-  checked linked/CLI tests cover later-card orphans, nulls and other-board
-  isolation; a process-count regression proves 130 values add no per-value CLI
-  subprocesses. Complete shared card-source validation now also uses one batch
-  with owned-table rechecks and exact per-card source cardinality; full typed
-  documents are checked even for absent/null values. Normal/checked TEXT/JSONB
-  linked/CLI tests cover corrupt/missing/duplicate sources, malformed rows and
-  native fallback; 70 additional cards add no per-card CLI subprocesses.
-  Before embedded-relation checks, expanded CLI scope exports measured about
-  2.5–2.9 seconds locally after batching (earlier about 13 seconds); linked was
-  about 0.07–0.08 seconds. Large embedded-array matching still needs profiling.
-  Board definition validation is now batched on both backends, with complete
-  shared BSON/cardinality/ownership checks and reused native settings validation.
-  Administration is checked once if any definition requires it. Stored Date/NaN
-  flags cannot become harmless JSON null; malformed native flags also deny.
-  Normal/checked TEXT/JSONB/native regressions and process counts verify that
-  adding 130 definitions adds no per-definition CLI database subprocesses.
-  Card/definition validators now consume one row at a time in the same SQL
-  statement, without buffering the whole source batch. Both backends validate
-  over 128 MiB of card sources/native settings under a 96 MiB Linux address-space
-  cap; late corruption still denies. Normal/checked linked/CLI tests cover CSV
-  chunk/UTF-8 boundaries, partial/failed queries, handler errors, pipe pressure
-  and scratch cleanup; process counts remain independent of card/definition count.
-  Remaining resource work includes SQLite work sets and collected selection/export
-  graphs; collection now has a read snapshot, while later lifecycle consistency
-  remains open. The heavy
-  fixture retains its targeted 30-second timeout; ordinary timeouts keep defaults.
+  The changelog records verified root and relation scope checks, snapshot
+  collection, and batched and streamed export validation. Remaining selection
+  work includes legacy relation forms, relation paths outside copy operations,
+  file-byte stability, authorization through later mutations, typed identifiers
+  in other payloads, import permissions, and generic HTML data/query and other
+  value-bearing paths. Profile large embedded-array matching and bound SQLite
+  work sets and collected selection/export graphs.
   Remaining: resume-policy parity, Mongo-managed sparse and nested multikey account
   index parity, existing-account migration, typed custom values and legacy
   relations, file-store compatibility, portable 8.3 verification, and full
