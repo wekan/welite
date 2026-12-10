@@ -227,6 +227,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   When branches match at the same position, the first branch wins.
   Empty branches match without consuming a character. Global replacement
   advances to the next UTF-8 character boundary after an empty match.
+  Shared Chromium coverage verifies this behavior in both card views.
   A single group around the whole pattern supports literal alternatives
   without PCRE2, including capturing with `$1`.
   A literal group can also have fixed text before or after it.
