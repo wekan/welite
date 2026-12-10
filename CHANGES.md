@@ -31,11 +31,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
-- Shared Chromium coverage verifies live removal of previously readable
+- Shared Chromium and macOS WebKit coverage verifies live removal of readable
   linked String Template context when source access is revoked.
 - Linked String Templates retain unresolved list and swimlane placeholders
   after live refresh when the source placement is missing. The shared
-  Chromium case passes on both backends.
+  case passes in Chromium and macOS WebKit on both backends.
 - Readable linked-card title changes refresh minicards and open card details
   on another board. The Chromium case is registered on both backends. WeLite
   tracks source changes separately from local page writes so it can refresh
