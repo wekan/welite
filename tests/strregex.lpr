@@ -238,7 +238,9 @@ begin
   ExpectReplacement('aaa12','((a+)(?:\d+))()','','<$03:$2:$1:$4>','<:aaa:aaa12:$4>');
   ExpectReplacement('aaaa','(a+?)(a+)','','<$1:$2>','<a:aaa>');
   ExpectReplacement('😀a','(a*)(b?)','g','<$1:$2>','<:>😀<a:><:>');
-  if ParamStr(1)='portable' then ExpectFallback('aaa12','(a+)+(\d+)','','X');
+  ExpectReplacement('aaa12','(a+)+(\d+)','','<$1:$2>','<aaa:12>');
+  if ParamStr(1)='portable' then
+    ExpectFallback(StringOfChar('a',160)+'1','(a+\d)+','','X');
   ExpectReplacement('猫AAA-12 a-5 a-b','(\x61+)-([0-9]{2})','gi','[$2:$1]','猫[12:AAA] a-5 a-b');
   ExpectReplacement('😀😀12 😀3','(\x{1F600}{2})(\d+)','g','<$2:$1>','<12:😀😀> 😀3');
   ExpectReplacement('é12 a1','\xE9\d+','g','X','X a1');
@@ -310,6 +312,9 @@ begin
   ExpectReplacement('a1234! !','(((a+)?\d{2}){2})?!','g','<$1:$2:$3>','<a1234:34:a> <::>');
   ExpectReplacement('a1234 5678 a12b34','(((a+)?\d){2}){2}','gi','<$1:$2:$3>','<34:4:a> <78:8:> a12b34');
   ExpectReplacement('a1AAA234','(((a+)?\d){2}){2}','i','<$1:$2:$3>','<34:4:AAA>');
+  ExpectReplacement('a1aa2aaa3 a4','(a+\d)+','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
+  ExpectReplacement('a1aa2aaa3','(a+\d){1,}?','','<$1:$&>','<a1:a1>aa2aaa3');
+  ExpectReplacement('!','((a+\d){2,})?!','','<$1:$2:$&>','<::!>');
   ExpectReplacement('a1aa2aaa3 a4','(a+\d){1,3}','g','<$1:$&>','<aaa3:a1aa2aaa3> <a4:a4>');
   ExpectReplacement('ab aab aaab b','(a?){1,3}b','g','<$1:$&>','<:ab> <:aab> <a:aaab> <:b>');
   ExpectReplacement('aaab','^(a*){0,3}b$','','<$1:$&>','<:aaab>');

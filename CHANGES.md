@@ -46,6 +46,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
+- Unbounded repeats of consuming variable-width groups can match when
+  the subject bounds the expansion within the existing atom budget. Checked
+  tests cover greedy and lazy captures, optional wrappers and fallback.
 - Greedy and lazy finite ranges can repeat a group with a single greedy
   nullable atom. Greedy ranges preserve the final empty capture when the
   last iteration consumes no text. Checked tests also cover nested numbered and named

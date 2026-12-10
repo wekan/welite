@@ -1150,7 +1150,7 @@ var
     Choices:array of array of Word;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
-    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax,MinWidth:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
@@ -1831,7 +1831,26 @@ var
                 Continue;
               end;
             end;
-            if RepeatMax=MaxInt then Exit;
+            if RepeatMax=MaxInt then
+            begin
+              // Bound expansion by the number of consuming iterations
+              // possible on this subject. Its byte length bounds its scalars.
+              MinWidth:=0;
+              BodyIndex:=GroupStart;
+              while BodyIndex<Length(Atoms) do
+              begin
+                if Atoms[BodyIndex].OptionalWidth>0 then
+                  Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth)
+                else
+                begin
+                  if not Atoms[BodyIndex].Assertion then
+                    Inc(MinWidth,Atoms[BodyIndex].Minimum*Atoms[BodyIndex].GroupWidth);
+                  Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
+                end;
+              end;
+              if MinWidth=0 then Exit;
+              RepeatMax:=Max(RepeatMin,Length(Value) div MinWidth);
+            end;
             if RepeatMax=0 then
             begin
               SetLength(Atoms,GroupStart);
