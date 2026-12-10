@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Roll back board Scrum settings in stopped History checkpoints. Shared
+  Chromium coverage verifies restoration of the product goal and revision
+  while preserving a later board title edit.
 - Keep claimed Scrum History checkpoints visible while hiding competing
   rollback and discard controls. Chromium verifies the notice, method
   responses, and preservation of the card and checkpoint.

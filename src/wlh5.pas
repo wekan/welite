@@ -6890,8 +6890,8 @@ function PrepareCheckpointMetadataRollback(Db:TWLDb; const BoardId,Raw:string;
   out Sql:string; out Applied,Total:Integer):Boolean;
 var Checkpoint,Live:TJSONData; BeforeRows,AfterRows,Revisions,Incarnations:TJSONArray;
   BeforeRow,AfterRow,BeforeDoc,AfterDoc:TJSONObject; BeforeIncarnation,AfterIncarnation:string;
-  I:Integer; Revision,Current:Int64; Id,Kind,Scope,BeforeMeta,AfterMeta,LiveMeta,Tbl,Col,Original,Guard,Mutation:string;
-  Rows:TWLRows; Seen:TStringList; WasApplied:Boolean;
+  I:Integer; Revision,Current:Int64; Id,Kind,Scope,BeforeMeta,AfterMeta,LiveMeta,Tbl,Col,Original,Guard,Mutation,SettingsField:string;
+  Rows:TWLRows; Seen:TStringList; WasApplied:Boolean; PlanChanged:Boolean;
 begin
   Result:=False; Sql:=''; Applied:=0; Total:=0;
   Checkpoint:=GetJSON(Raw);
@@ -6933,7 +6933,8 @@ begin
       if (BeforeDoc=nil) and (AfterDoc=nil) then Exit;
       if (BeforeDoc<>nil) and ((BeforeDoc.Get('_id','')<>Id) or (BeforeDoc.Get('boardId','')<>BoardId)) then Exit;
       if (AfterDoc<>nil) and ((AfterDoc.Get('_id','')<>Id) or (AfterDoc.Get('boardId','')<>BoardId)) then Exit;
-      if (Kind<>'card') and (Kind<>'list') and (Kind<>'swimlane') then
+      if (Kind='board') and (Id<>BoardId) then Exit;
+      if (Kind<>'card') and (Kind<>'list') and (Kind<>'swimlane') and (Kind<>'board') then
       begin
         BeforeIncarnation:=''; AfterIncarnation:='';
         if (Incarnations<>nil) and (I<Incarnations.Count) and (Incarnations.Items[I] is TJSONObject) then
@@ -6953,7 +6954,17 @@ begin
       Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);
       if Kind<>'swimlane' then Scope:=Scope+' AND deletedAt IS NULL';
       Guard:='EXISTS(SELECT 1 FROM '+Kind+'s WHERE '+Scope+')';
-      if Kind='card' then
+      if Kind='board' then
+      begin
+        Scope:='id='+QuotedStr(BoardId)+' AND COALESCE(archived,0)=0';
+        Rows:=Db.Query('SELECT settings_json FROM boards WHERE '+Scope);
+        if Length(Rows)<>1 then Exit;
+        Original:=Rows[0][0];
+        Live:=GetJSON(Original);
+        Scope:=Scope+' AND settings_json='+QuotedStr(Original);
+        Guard:='EXISTS(SELECT 1 FROM boards WHERE '+Scope+')';
+      end
+      else if Kind='card' then
       begin
         Rows:=Db.Query('SELECT extra_json FROM cards WHERE '+Scope);
         if Length(Rows)<>1 then Exit;
@@ -6967,7 +6978,7 @@ begin
         if not (Live is TJSONObject) then Exit;
         Current:=TJSONObject(Live).Get('scrumRevision',Int64(0));
         LiveMeta:=CanonicalHistoryValue(TJSONObject(Live).Find('scrum'));
-        if (Kind<>'card') then Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE json('+Col+')='+QuotedStr(Original)+')';
+        if (Kind='list') or (Kind='swimlane') then Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE json('+Col+')='+QuotedStr(Original)+')';
         Mutation:='';
         if (Current<>Revision) or (LiveMeta<>BeforeMeta) then
         begin
@@ -6976,6 +6987,23 @@ begin
           if Kind='card' then
             Mutation:='UPDATE cards SET extra_json=json_set(extra_json,''$.scrum'',json('+QuotedStr(BeforeMeta)+
               '),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+'; '
+          else if Kind='board' then
+          begin
+            PlanChanged:=False;
+            for SettingsField in ['estimateSource','estimateCustomFieldId','estimateUnit','completionPolicy'] do
+              if CanonicalHistoryValue(BeforeDoc.Objects['scrum'].Find(SettingsField))<>
+                CanonicalHistoryValue(AfterDoc.Objects['scrum'].Find(SettingsField)) then PlanChanged:=True;
+            if PlanChanged then
+            begin
+              Tbl:=ScrumRecordTable(Db,'scrumSprints','',Col);
+              if Tbl<>'' then
+                Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+',''$.boardId'')='+
+                  QuotedStr(BoardId)+' AND json_extract('+Col+',''$.state'')=''active'')';
+            end;
+            if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then Exit;
+            Mutation:='UPDATE boards SET settings_json=json_set(settings_json,''$.scrum'',json('+QuotedStr(BeforeMeta)+
+              '),''$.scrumRevision'','+IntToStr(Revision)+') WHERE '+Scope+'; ';
+          end
           else Mutation:=ScrumContainerStorageSql(Db,BoardId,Kind,Id,Tbl,Col,Original,
             TJSONObject(Live),BeforeDoc.Objects['scrum'],Revision,Guard);
         end;
