@@ -1781,8 +1781,9 @@ var
             BodyIndex:=GroupStart;
             while BodyIndex<Length(Atoms) do
             begin
-              if Atoms[BodyIndex].OptionalWidth>0 then Break;
-              if not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Maximum<>0) then Break;
+              // Visit optional bodies too. The wrapper itself consumes nothing.
+              if (Atoms[BodyIndex].OptionalWidth=0) and
+                 not Atoms[BodyIndex].Assertion and (Atoms[BodyIndex].Maximum<>0) then Break;
               Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
             end;
             if BodyIndex=Length(Atoms) then

@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Portable String Templates
 
+- Finite repeat ranges can contain nested optional assertions that only
+  match empty text. The surrounding match resumes at the same position.
 - A zero-count group can contain a search-start assertion. The portable
   matcher skips its captures and searches the rest of the subject normally.
 - A group repeated exactly once keeps its search-start assertion and any
