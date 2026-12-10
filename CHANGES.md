@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum History
 
+- Undo and redo for planning imported into an existing board write a
+  completion receipt and a deterministic history row in the same transaction
+  as the changes. All seven shared WebKit cases passed on both apps.
+
 - Sprint-close undo and redo save completion receipts with the revisions
   of the sprint and affected cards. The shared case passed on both apps,
   and all 14 registered Scrum History cases passed in WeLite.

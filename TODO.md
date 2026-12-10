@@ -221,8 +221,8 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Bring the remaining test cases into both manifests as their coverage is verified.
   Verify the upstream linked String Template client-store assertions.
-  Extend initial Scrum completion receipts to imported planning batches and
-  verify receipt exchange between backends, including dated planning records.
+  Verify Scrum completion receipt exchange between backends, including dated
+  planning records.
   Deterministic restore rows and recovery from a finalized undo with a
   pending checkpoint are recorded in CHANGES.md.
   Remaining coverage includes field-group parity beyond the JSON and ZIP

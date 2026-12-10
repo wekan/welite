@@ -4215,8 +4215,21 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   SprintIndex,Index,PendingOffset,PendingCount:Integer;
   CompletedRecords,CompletedParts,OperationId,NewIncarnation:string;
 
+  function CompletionSql(Plan:TJSONObject):string;
+  var Receipt:TJSONObject; Stamp:Int64;
+  begin
+    Stamp:=NowMs;
+    Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
+      'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
+      'planHash',ScrumCompletionPlanHash(TypedDocument(Plan.AsJSON,'','{}')),'completedAt',Stamp]);
+    try
+      Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
+      Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
+    finally Receipt.Free; end;
+  end;
+
   function InitialCompletionSql:string;
-  var Plan,Receipt,Stored:TJSONObject; Stamp:Int64; Revision,PriorIncarnation,NextIncarnation:TJSONData;
+  var Plan,Stored:TJSONObject; Revision,PriorIncarnation,NextIncarnation:TJSONData;
     Entry:TJSONObject; RecordIndex:Integer;
   begin
     PriorIncarnation:=TJSONNull.Create;
@@ -4266,14 +4279,7 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           end;
         end;
       end;
-      Stamp:=NowMs;
-      Receipt:=TJSONObject.Create(['_id',OperationId,'version',1,'boardId',BoardId,
-        'rowId',Str(Row,'_id'),'userId',UserId,'direction',Direction,'sourceHash',Str(Row,'integrityHash'),
-        'planHash',ScrumCompletionPlanHash(TypedDocument(Plan.AsJSON,'','{}')),'completedAt',Stamp]);
-      try
-        Receipt.Add('checksum',ScrumCompletionChecksum(Receipt,Stamp));
-        Result:=InsertDocSql(Db,'scrumHistoryCompletions',Receipt,'{"version":"int","completedAt":"date"}');
-      finally Receipt.Free; end;
+      Result:=CompletionSql(Plan);
     finally Plan.Free; PriorIncarnation.Free; Revision.Free; end;
   end;
 
@@ -4751,10 +4757,19 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
   function ReplayImportedPlanningBatch:Boolean;
   var Changed,Checks,Statements,Raw,LiveSql,EventIds,CardIds,SprintIds,SprintRef,RefTable,RefCol,RefRaw:string;
     J,K:Integer; Seen,AddedSprints,AddedReleases:TStringList; FollowUps,StoredMeta,Content,Observations,Observation:TJSONData;
-    BySprint:TJSONObject; DailyItems:TJSONArray;
+    BySprint,Plan,Stored:TJSONObject; DailyItems:TJSONArray;
+    PriorIncarnation,NextIncarnation,Revision:TJSONData;
+    Shared:Boolean;
+
+    procedure AddPlanRecord(Revision,PriorIncarnation,NextIncarnation:TJSONData);
+    begin
+      Plan.Arrays['revisions'].Add(Revision);
+      Plan.Arrays['incarnations'].Add(TJSONObject.Create(['before',PriorIncarnation,'after',NextIncarnation]));
+    end;
   begin
     Result:=False;
     Error:='history-conflict';
+    Shared:=IsShared(Db);
     Remove:=Direction='undo';
     ImportedCreation:=True; Closing:=False;
     DailySql:='';
@@ -4778,7 +4793,16 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
     EventIds:=''; CardIds:=''; SprintIds:='';
     Seen:=TStringList.Create;
     AddedSprints:=TStringList.Create; AddedReleases:=TStringList.Create; BySprint:=TJSONObject.Create;
+    Plan:=nil;
     try
+      if Shared and (Direction<>'restore') then
+      begin
+        OperationId:=NewId;
+        Plan:=TJSONObject.Create(['_id',BoardId,'rowId',Str(Row,'_id'),'userId',UserId,
+          'direction',Direction,'operationId',OperationId,'before',Row.Find(IfThen(Remove,'newContent','previousContent')).Clone,
+          'content',Row.Find(IfThen(Remove,'previousContent','newContent')).Clone,
+          'revisions',TJSONArray.Create,'incarnations',TJSONArray.Create]);
+      end;
       Seen.CaseSensitive:=True; Seen.Sorted:=True;
       AddedSprints.CaseSensitive:=True; AddedSprints.Sorted:=True;
       AddedReleases.CaseSensitive:=True; AddedReleases.Sorted:=True;
@@ -4854,6 +4878,8 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
                 Current.Add('scrum',StoredMeta);
               end;
             if CanonicalHistoryValue(StoredMeta)<>CanonicalHistoryValue(Expected) then Exit;
+            if Plan<>nil then AddPlanRecord(TJSONInt64Number.Create(Current.Get('scrumRevision',Int64(0))),
+              TJSONNull.Create,TJSONNull.Create);
           finally Current.Free; end;
           Changed:=Changed+'SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
             ' AND extra_json='+Q(Original)+') THEN 1 ELSE json(''Scrum import card changed'') END; ';
@@ -4893,6 +4919,16 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Original:=Rows[0][0];
           Expected:=After; Put:=After;
           if not PreparePlanningUpdate(Mutation) then Exit;
+          if Plan<>nil then
+          begin
+            Stored:=ExactObject(PlainDocument(Original));
+            try
+              Revision:=TJSONInt64Number.Create(Stored.Get('revision',Int64(0)));
+              if Str(Stored,'incarnation')='' then PriorIncarnation:=TJSONNull.Create
+              else PriorIncarnation:=Stored.Find('incarnation').Clone;
+              AddPlanRecord(Revision,PriorIncarnation,TJSONNull.Create);
+            finally Stored.Free; end;
+          end;
           GuardPlanningRemoval(EventIds,CardIds,SprintIds);
           Guard:=Guard+' AND EXISTS('+LiveSql+' AND json('+ColumnName+')='+Q(Original)+')';
           Statements:=Statements+DailySql+'DELETE FROM '+TableName+' WHERE '+Scope+'; ';
@@ -4937,7 +4973,13 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
           Current:=TJSONObject(After.Clone);
           try
             if not NormalizePlanning(Current) then Exit;
-            Current.Add('incarnation',NewId);
+            NewIncarnation:=NewId;
+            Current.Add('incarnation',NewIncarnation);
+            if Plan<>nil then
+            begin
+              NextIncarnation:=TJSONString.Create(NewIncarnation);
+              AddPlanRecord(TJSONNull.Create,TJSONNull.Create,NextIncarnation);
+            end;
             Current.Add('revision',1);
             Current.Add('updatedAt',NowMs);
             Current.Add('updatedBy',UserId);
@@ -4954,11 +4996,15 @@ var Before,After,Put,Expected,Current,Flags,BeforeSide,AfterSide:TJSONObject;
         if Remove then Flags.Add('undoneAt',NowMs) else Flags.Add('undoneAt',TJSONNull.Create);
         Statements:=Statements+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
       finally Flags.Free; end;
-      if not Db.Exec('BEGIN IMMEDIATE; '+Changed+Statements+ReceiptSql+'COMMIT;') then
+      if Plan<>nil then
+        SprintApplied:=RecordScrumReplayCheckpoint(Db,UserId,Direction,OperationId,
+          Changed+Statements+ReceiptSql+CompletionSql(Plan),Row)
+      else SprintApplied:=Db.Exec('BEGIN IMMEDIATE; '+Changed+Statements+ReceiptSql+'COMMIT;');
+      if not SprintApplied then
       begin Db.Exec('ROLLBACK;'); Exit; end;
       Error:='';
       Result:=True;
-    finally BySprint.Free; AddedReleases.Free; AddedSprints.Free; Seen.Free; end;
+    finally Plan.Free; BySprint.Free; AddedReleases.Free; AddedSprints.Free; Seen.Free; end;
   end;
 
 begin
