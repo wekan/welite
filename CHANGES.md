@@ -225,6 +225,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Individual branches can also use ^, $, \A, and \z without PCRE2.
   Shared Chromium coverage verifies multiline branch anchors in both card views.
   When branches match at the same position, the first branch wins.
+  A single group around the whole pattern supports literal alternatives
+  without PCRE2, including capturing with `$1`.
   Shared Chromium coverage verifies branch order in both card views.
   Regex replacement tokens can insert the text before or after a match,
   including on hosts without PCRE2.

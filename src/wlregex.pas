@@ -30,6 +30,38 @@ var
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
+  function ReplaceWholeGroup:Boolean;
+  var Inner, Expanded:string; J:SizeInt; Capturing:Boolean;
+  begin
+    Result:=False;
+    if (Length(Pattern)<3) or (Pattern[1]<>'(') or (Pattern[Length(Pattern)]<>')') then Exit;
+    Capturing:=Copy(Pattern,1,3)<>'(?:';
+    if Capturing then Inner:=Copy(Pattern,2,Length(Pattern)-2)
+    else Inner:=Copy(Pattern,4,Length(Pattern)-4);
+    // Keep nested groups, escaped closing delimiters and character classes
+    // in the regular parser. This path handles one group of literal branches.
+    if (Inner='') or (Pos('(',Inner)>0) or (Pos(')',Inner)>0) or
+      (Pos(#92,Inner)>0) or (Pos('[',Inner)>0) or (Pos('.',Inner)>0) or
+      (Pos('*',Inner)>0) or (Pos('+',Inner)>0) or (Pos('?',Inner)>0) or
+      (Pos('{',Inner)>0) or (Pos('}',Inner)>0) then Exit;
+    Expanded:=''; J:=1;
+    while J<=Length(Replacement) do
+    begin
+      if (Replacement[J]='$') and (J<Length(Replacement)) then
+      begin
+        if Replacement[J+1]='$' then
+        begin Expanded:=Expanded+'$$'; Inc(J,2); Continue; end;
+        if Capturing and (Replacement[J+1]='1') then
+        begin Expanded:=Expanded+'$&'; Inc(J,2); Continue; end;
+        if Capturing and (Copy(Replacement,J,3)='$01') then
+        begin Expanded:=Expanded+'$&'; Inc(J,3); Continue; end;
+      end;
+      Expanded:=Expanded+Replacement[J];
+      Inc(J);
+    end;
+    Result:=TemplateRegexReplace(Value,Inner,Flags,Expanded,Output);
+  end;
+
   function ReplaceLiteralPattern:Boolean;
   type TClassRange=record First,Last:Integer; end;
     TAlternative=record
@@ -567,7 +599,7 @@ begin
       'u': ;
       else Exit;
     end;
-  if ReplaceLiteralPattern then Exit(True);
+  if ReplaceLiteralPattern or ReplaceWholeGroup then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
