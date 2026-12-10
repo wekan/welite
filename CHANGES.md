@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Members with write access can add a card from Table view by choosing
+  its list and swimlane. WebKit verifies the saved destination and return
+  to Table view.
+
 - Opening and closing a card from Table view preserves table search, sort,
   page, swimlane grouping, and board filters. The focused WebKit case
   verifies that closing the card returns to the same Table results.

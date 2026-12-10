@@ -7253,11 +7253,11 @@ begin
   Result:=200;
 end;
 
-function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:string; Query:TStrings):string;
+function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:string; Query:TStrings; Writable:Boolean):string;
 const Keys:array[0..7] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels');
   Columns:array[0..7] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE');
   PageSize=25;
-var Rows:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey:string; Grouped:Boolean;
+var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey:string; Grouped:Boolean;
   I,J,Column,PageNumber:Integer;
   function Param(const Name:string):string;
   begin
@@ -7359,6 +7359,22 @@ begin
     if PageNumber>1 then Result:=Result+PageLink(PageNumber-1,Words.Text('previous','Previous'))+' ';
     if Length(Rows)>PageSize then Result:=Result+PageLink(PageNumber+1,Words.Text('next','Next'));
     Result:=Result+'</p>';
+  end;
+  if Writable then
+  begin
+    Lists:=Db.Query('SELECT id,title FROM lists WHERE boardId='+QuotedStr(BoardId)+
+      ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
+    Swimlanes:=Db.Query('SELECT id,title FROM swimlanes WHERE boardId='+QuotedStr(BoardId)+
+      ' AND archived=0 ORDER BY sort,id;');
+    if (Length(Lists)>0) and (Length(Swimlanes)>0) then
+      Result:=Result+'<form class="table-view-add-card js-table-view-add-card" method="post" action="/b/'+
+        HtmlAttr(HTTPEncode(BoardId))+'/cards">'+
+        '<input type="hidden" name="returnTable" value="1">'+
+        '<input type="hidden" name="position" value="bottom">'+
+        '<label>'+E(Words.Text('title','Title'))+' <input name="title" required></label> '+
+        '<label>'+E(Words.Text('list','List'))+' <select name="listId">'+PlaceOptions(Lists,'')+'</select></label> '+
+        '<label>'+E(Words.Text('swimlane','Swimlane'))+' <select name="swimlaneId">'+PlaceOptions(Swimlanes,'')+'</select></label> '+
+        '<button class="primary" type="submit">'+E(Words.Text('add-card','Add Card'))+'</button></form>';
   end;
   Result:=Result+'</section>';
 end;
@@ -7629,7 +7645,7 @@ begin
   begin SelectedRelease:=Query.Values['release']; SelectedEvent:=Query.Values['event']; end;
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
-  if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,Query)
+  if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,Query,Writable)
   else if CalendarView or MultiCalendar then
     Canvas := BoardCalendar(Db, Words, BoardId, B[0][2], S.UserId, FilterCond, Writable, MultiCalendar, Query)
   else if CalendarMode then Canvas := BoardCalendarMode(Db, Words, BoardId, B[0][2], FilterCond)
@@ -16351,6 +16367,13 @@ begin
     begin
       Response.Code := 303;
       Response.SetCustomHeader('Location', BoardRoute(BoardId, BoardSlug(T.Db, BoardId)));
+      SendResponse(Response);
+      Exit;
+    end;
+    if (Action='add-card') and (Request.ContentFields.Values['returnTable']='1') then
+    begin
+      Response.Code:=303;
+      Response.SetCustomHeader('Location',BoardRoute(BoardId,BoardSlug(T.Db,BoardId))+'?view=table');
       SendResponse(Response);
       Exit;
     end;
