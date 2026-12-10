@@ -335,6 +335,7 @@ admin-pane-titles-and-help.e2e.js: Problems / Security Report names itself in th
 admin-pane-titles-and-help.e2e.js: Problems / Recovery names itself in the title bar
 change-settings-popup-6835.e2e.js
 card-settings-sections-order.e2e.js: a default board: the opened card draws the Card pane's sections in its order, Labels first
+card-settings-sections-order.e2e.js: with every field allowed, the card draws exactly the Card pane's sections
 card-settings-sections-order.e2e.js: dragging a section in the Card pane reorders the card, not the minicard
 card-settings-sections-order.e2e.js: dragging Due above Received in the Card pane reorders them on the card, inside Date
 card-settings-sections-order.e2e.js: the minicard follows the Minicard pane: its section order and its rows, and not the card's
