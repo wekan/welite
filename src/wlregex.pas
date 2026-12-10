@@ -1129,6 +1129,7 @@ var
             // contributes only empty capture text.
             if GroupWidth=0 then Continue;
             if Atom.Minimum<>Atom.Maximum then Exit;
+            if Atom.Minimum=1 then Continue;
             if Atom.Minimum=0 then
             begin
               SetLength(Atoms,GroupStart);
