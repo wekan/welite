@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprinti imaluunniit saqqummersitaq ilisarnaammi matumani ataatsimit amerlanerusunut naapertuuppoq: __reference__",
   "scrum-import-record-not-imported": "Sprinti, saqqummersitaq imaluunniit pisoq eqqunneqarsinnaanngilaq: __reference__",
   "scrum-import-sprint-finished": "Kortsi sprintimut naammassereersumut nuunneqanngilaq: __reference__",
-  "scrum-import-into-board-hint": "WeKan-ip ilisarnaataanik nuussineq imaluunniit Scrum-imik nuussinermi fiili toqqaruk. Sprintit saqqummersitallu ilisarnaatip matuma pigereersai atassuteqartinneqartarput, marloriaatinneqarneq ajorput. Kortsit ID-mikkut imaluunniit kortsip normuatigut qulequtaatigullu naapertuutsinneqartarput; kortsit naapertuunngitsut allattorneqartarput allanngortinneqaratik. Siullermik suut allanngussanersut takuniarlugit siumut takuuk."
+  "scrum-import-into-board-hint": "WeKan-ip ilisarnaataanik nuussineq imaluunniit Scrum-imik nuussinermi fiili toqqaruk. Sprintit saqqummersitallu ilisarnaatip matuma pigereersai atassuteqartinneqartarput, marloriaatinneqarneq ajorput. Kortsit ID-mikkut imaluunniit kortsip normuatigut qulequtaatigullu naapertuutsinneqartarput; kortsit naapertuunngitsut allattorneqartarput allanngortinneqaratik. Siullermik suut allanngussanersut takuniarlugit siumut takuuk.",
+  "scrum-history-checkpoint-stuck": "Scrum-imi allannguutinik utertitsineq, iliuuseqqiineq imaluunniit utertitsineq akerleriissummi unippoq. Ilisarnaammi matumani Scrum-imi aaqqissuinerit aaqqinneqarnissaata tungaanut unitsinneqarput.",
+  "scrum-history-checkpoint-ask-admin": "Ilisarnaatip aqutsisuata utertissinnaavaa imaluunniit ilisarnaat taamaattoq toqqorsinnaavaa."
 }

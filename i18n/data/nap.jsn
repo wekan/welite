@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "N'iterazzione o na verzione currisponne a cchiù 'e nu record dint'a sta tavula: __reference__",
   "scrum-import-record-not-imported": "Nun s'è pututo mpurtà n'iterazzione, na verzione o n'evento: __reference__",
   "scrum-import-sprint-finished": "Na carta nun è stata spustata dint'a n'iterazzione fernuta: __reference__",
-  "scrum-import-into-board-hint": "Sceglie nu file 'e esportazzione 'e na tavula WeKan o 'e trasferimento Scrum. 'E iterazzione e 'e verzione ca stanno già dint'a sta tavula veneno cullegate, maje duplicate. 'E carte veneno assuciate pe ID, o pe nummero e titolo d'a carta; 'e carte senza currispunnenza veneno elencate e lassate senza cagnamiente. Vide primma l'anteprima pe sapé che se cagna."
+  "scrum-import-into-board-hint": "Sceglie nu file 'e esportazzione 'e na tavula WeKan o 'e trasferimento Scrum. 'E iterazzione e 'e verzione ca stanno già dint'a sta tavula veneno cullegate, maje duplicate. 'E carte veneno assuciate pe ID, o pe nummero e titolo d'a carta; 'e carte senza currispunnenza veneno elencate e lassate senza cagnamiente. Vide primma l'anteprima pe sapé che se cagna.",
+  "scrum-history-checkpoint-stuck": "N'annullamento, nu rifacimento o nu ripristino 'e cagnamiente Scrum s'è fermato pe nu cunflitto. 'E mudifiche Scrum dint'a sta tavula songo bluccate nfino a quanno se risolve.",
+  "scrum-history-checkpoint-ask-admin": "N'amministratore d'a tavula po' turnà arreto o tené 'a tavula comme sta."
 }

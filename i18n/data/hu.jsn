@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Egy sprintnek vagy kiadásnak több elem is megfelel ezen a táblán: __reference__",
   "scrum-import-record-not-imported": "Egy sprintet, kiadást vagy eseményt nem sikerült importálni: __reference__",
   "scrum-import-sprint-finished": "Egy kártya nem lett áthelyezve egy befejezett sprintbe: __reference__",
-  "scrum-import-into-board-hint": "Válasszon egy WeKan-táblaexportot vagy Scrum-átviteli fájlt. A táblán már meglévő sprintek és kiadások összekapcsolódnak, soha nem duplikálódnak. A kártyák azonosító alapján, vagy kártyaszám és cím alapján kerülnek megfeleltetésre; az egyezés nélküli kártyák listázva lesznek, és változatlanul maradnak. Először tekintse meg az előnézetet a várható változásokról."
+  "scrum-import-into-board-hint": "Válasszon egy WeKan-táblaexportot vagy Scrum-átviteli fájlt. A táblán már meglévő sprintek és kiadások összekapcsolódnak, soha nem duplikálódnak. A kártyák azonosító alapján, vagy kártyaszám és cím alapján kerülnek megfeleltetésre; az egyezés nélküli kártyák listázva lesznek, és változatlanul maradnak. Először tekintse meg az előnézetet a várható változásokról.",
+  "scrum-history-checkpoint-stuck": "A Scrum-módosítások visszavonása, ismétlése vagy visszaállítása ütközés miatt leállt. A tábla Scrum-adatainak szerkesztése az ütközés megoldásáig le van tiltva.",
+  "scrum-history-checkpoint-ask-admin": "A tábla rendszergazdája visszaállíthatja a korábbi állapotot, vagy megtarthatja a tábla jelenlegi állapotát."
 }

@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Ċiklu ta' xogħol jew verżjoni taqbel ma' aktar minn waħda fuq dan il-bord: __reference__",
   "scrum-import-record-not-imported": "Ċiklu ta' xogħol, verżjoni jew avveniment ma setax jiġi importat: __reference__",
   "scrum-import-sprint-finished": "Karta ma ġietx imċaqalqa għal ċiklu ta' xogħol li ntemm: __reference__",
-  "scrum-import-into-board-hint": "Agħżel esportazzjoni ta' bord WeKan jew fajl ta' trasferiment Scrum. Iċ-ċikli ta' xogħol u l-verżjonijiet li dan il-bord diġà għandu jintrabtu, qatt ma jiġu duplikati. Il-karti jitqabblu bl-ID, jew bin-numru u t-titlu tal-karta; il-karti li ma jaqblux jiġu elenkati u jitħallew mhux mibdula. Agħmel previżjoni l-ewwel biex tara x'se jinbidel."
+  "scrum-import-into-board-hint": "Agħżel esportazzjoni ta' bord WeKan jew fajl ta' trasferiment Scrum. Iċ-ċikli ta' xogħol u l-verżjonijiet li dan il-bord diġà għandu jintrabtu, qatt ma jiġu duplikati. Il-karti jitqabblu bl-ID, jew bin-numru u t-titlu tal-karta; il-karti li ma jaqblux jiġu elenkati u jitħallew mhux mibdula. Agħmel previżjoni l-ewwel biex tara x'se jinbidel.",
+  "scrum-history-checkpoint-stuck": "Operazzjoni biex jitneħħew, jerġgħu jsiru jew jiġu rrestawrati bidliet Scrum waqfet minħabba kunflitt. Il-modifiki Scrum fuq dan il-bord huma mblukkati sakemm jiġi solvut.",
+  "scrum-history-checkpoint-ask-admin": "Amministratur tal-bord jista' jreġġgħu għall-istat preċedenti jew iżomm il-bord kif inhu."
 }

@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Peteĩ sprint térã ñemosẽ ojojogua peteĩgui hetavépe ko peteĩchápe: __reference__",
   "scrum-import-record-not-imported": "Peteĩ sprint, ñemosẽ térã jehuvy ndaikatúi ojegueru: __reference__",
   "scrum-import-sprint-finished": "Peteĩ kuatia'i noñemongu'éi peteĩ sprint opámavape: __reference__",
-  "scrum-import-into-board-hint": "Eiporavo peteĩ WeKan peteĩcha mosẽ térã Scrum ñembohasa marandurenda. Sprint ha ñemosẽ ko peteĩcha oguerekómava ojejoaju, ndojejapói mokõijey. Kuatia'i ojejoja ID rupive, térã kuatia'i papapy ha héra rupive; kuatia'i ndojojoguáiva oñemohenda ha ojeheja ndoñemoambuéi. Ehecha raẽ mba'épa oñemoambuéta."
+  "scrum-import-into-board-hint": "Eiporavo peteĩ WeKan peteĩcha mosẽ térã Scrum ñembohasa marandurenda. Sprint ha ñemosẽ ko peteĩcha oguerekómava ojejoaju, ndojejapói mokõijey. Kuatia'i ojejoja ID rupive, térã kuatia'i papapy ha héra rupive; kuatia'i ndojojoguáiva oñemohenda ha ojeheja ndoñemoambuéi. Ehecha raẽ mba'épa oñemoambuéta.",
+  "scrum-history-checkpoint-stuck": "Peteĩ Scrum ñemoambue ñembojevy, ñembojevyjey térã ñemoĩjey opyta peteĩ joavýpe. Scrum ñembosako'i ko peteĩchápe ojejoko oñemoĩporã peve.",
+  "scrum-history-checkpoint-ask-admin": "Peteĩ peteĩcha sãmbyhyhára ikatu ombojevy térã oñongatu peteĩcha oĩháicha."
 }

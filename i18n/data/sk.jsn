@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint alebo vydanie zodpovedá viacerým položkám na tejto tabuli: __reference__",
   "scrum-import-record-not-imported": "Sprint, vydanie alebo udalosť sa nepodarilo importovať: __reference__",
   "scrum-import-sprint-finished": "Karta nebola presunutá do dokončeného sprintu: __reference__",
-  "scrum-import-into-board-hint": "Vyberte export tabule WeKan alebo súbor na prenos Scrumu. Sprinty a vydania, ktoré už na tabuli existujú, sa prepoja, nikdy sa neduplikujú. Karty sa priraďujú podľa ID alebo podľa čísla a názvu karty. Karty bez zhody sa vypíšu a zostanú bez zmeny. Najprv zobrazte náhľad zmien."
+  "scrum-import-into-board-hint": "Vyberte export tabule WeKan alebo súbor na prenos Scrumu. Sprinty a vydania, ktoré už na tabuli existujú, sa prepoja, nikdy sa neduplikujú. Karty sa priraďujú podľa ID alebo podľa čísla a názvu karty. Karty bez zhody sa vypíšu a zostanú bez zmeny. Najprv zobrazte náhľad zmien.",
+  "scrum-history-checkpoint-stuck": "Vrátenie, opakovanie alebo obnovenie zmien Scrumu sa zastavilo pre konflikt. Úpravy Scrumu na tejto tabuli sú zablokované, kým sa konflikt nevyrieši.",
+  "scrum-history-checkpoint-ask-admin": "Správca tabule môže zmeny vrátiť alebo ponechať tabuľu v súčasnom stave."
 }

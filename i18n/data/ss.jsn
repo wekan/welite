@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "I-sprint noma kukhishwa kufanana nalokungetulu kwalokunye kulelibhodi: __reference__",
   "scrum-import-record-not-imported": "I-sprint, kukhishwa noma umcimbi akukhonanga kungeniswa: __reference__",
   "scrum-import-sprint-finished": "Likhadi alikahanjiswa ku-sprint lephelile: __reference__",
-  "scrum-import-into-board-hint": "Khetsa kutfumela kwelibhodi la-WeKan noma lifayela lekudlulisa le-Scrum. Ema-sprint nekukhishwa lelibhodi lelinako kuyahlanganiswa, akuphindvwa. Emakhadi afaniswa nge-ID, noma ngenombolo yelikhadi nesihloko; emakhadi langafani ayabhalwa ashiywe angashintjwa. Buka kuqala kute ubone kutsi yini letawushintja."
+  "scrum-import-into-board-hint": "Khetsa kutfumela kwelibhodi la-WeKan noma lifayela lekudlulisa le-Scrum. Ema-sprint nekukhishwa lelibhodi lelinako kuyahlanganiswa, akuphindvwa. Emakhadi afaniswa nge-ID, noma ngenombolo yelikhadi nesihloko; emakhadi langafani ayabhalwa ashiywe angashintjwa. Buka kuqala kute ubone kutsi yini letawushintja.",
+  "scrum-history-checkpoint-stuck": "Kubuyisela emuva, kuphindza noma kubuyisela kwekushintja kwe-Scrum kwema ngenca yekungavumelani. Kuhlela kwe-Scrum kulelibhodi kuvinjelwe kuze kulungiswe.",
+  "scrum-history-checkpoint-ask-admin": "Umphatsi welibhodi angakubuyisela emuva noma agcine libhodi njengobe linjalo."
 }

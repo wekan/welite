@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "衝刺或發行版本與此看板上的多個項目相符：__reference__",
   "scrum-import-record-not-imported": "無法匯入衝刺、發行版本或事件：__reference__",
   "scrum-import-sprint-finished": "未將卡片移入已結束的衝刺：__reference__",
-  "scrum-import-into-board-hint": "選擇 WeKan 看板匯出檔案或 Scrum 傳輸檔案。此看板已有的衝刺和發行版本會被連結，絕不會重複建立。卡片依 ID 比對，或依卡片編號和標題比對；不相符的卡片會被列出並保持不變。請先預覽將發生的變更。"
+  "scrum-import-into-board-hint": "選擇 WeKan 看板匯出檔案或 Scrum 傳輸檔案。此看板已有的衝刺和發行版本會被連結，絕不會重複建立。卡片依 ID 比對，或依卡片編號和標題比對；不相符的卡片會被列出並保持不變。請先預覽將發生的變更。",
+  "scrum-history-checkpoint-stuck": "復原、重做或還原 Scrum 變更時因衝突而停止。在解決衝突前，此看板上的 Scrum 編輯將被阻止。",
+  "scrum-history-checkpoint-ask-admin": "看板管理員可以回復原狀，或保留看板現狀。"
 }

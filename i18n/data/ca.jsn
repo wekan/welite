@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Un esprint o llançament coincideix amb més d’un d’aquest tauler: __reference__",
   "scrum-import-record-not-imported": "No s’ha pogut importar un esprint, llançament o esdeveniment: __reference__",
   "scrum-import-sprint-finished": "No s’ha mogut una fitxa a un esprint finalitzat: __reference__",
-  "scrum-import-into-board-hint": "Trieu una exportació de tauler WeKan o un fitxer de transferència Scrum. Els esprints i llançaments que ja té aquest tauler es vinculen, mai no es dupliquen. Les fitxes es relacionen per ID o pel número i el títol de la fitxa; les fitxes sense coincidència es mostren en una llista i es deixen sense canvis. Feu primer una previsualització per veure què canviarà."
+  "scrum-import-into-board-hint": "Trieu una exportació de tauler WeKan o un fitxer de transferència Scrum. Els esprints i llançaments que ja té aquest tauler es vinculen, mai no es dupliquen. Les fitxes es relacionen per ID o pel número i el títol de la fitxa; les fitxes sense coincidència es mostren en una llista i es deixen sense canvis. Feu primer una previsualització per veure què canviarà.",
+  "scrum-history-checkpoint-stuck": "Una operació de desfer, refer o restaurar canvis Scrum s’ha aturat per un conflicte. L’edició de Scrum en aquest tauler està bloquejada fins que es resolgui.",
+  "scrum-history-checkpoint-ask-admin": "Un administrador del tauler pot revertir els canvis o conservar el tauler tal com està."
 }

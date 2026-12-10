@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprinta dahje almmuheapmi heive eanet go ovttain dán távvalis: __reference__",
   "scrum-import-record-not-imported": "Sprintta, almmuheami dahje dáhpáhusa ii sáhttán sisafievrridit: __reference__",
   "scrum-import-sprint-finished": "Goarta ii sirdojuvvon gárvvis sprintii: __reference__",
-  "scrum-import-into-board-hint": "Vállje WeKan-távvala olggosfievrrideami dahje Scrum-sirdinfiilla. Sprinttat ja almmuheamit mat dán távvalis juo leat čatnojuvvojit, eai goassege duplikáhtta. Goarttat ovttastuvvojit ID:a mielde, dahje goartanummira ja namahusa mielde; goarttat mat eai heive listejuvvojit ja bissot rievdatkeahttá. Geahča ovdagova vuos oaidnit mii rievdá."
+  "scrum-import-into-board-hint": "Vállje WeKan-távvala olggosfievrrideami dahje Scrum-sirdinfiilla. Sprinttat ja almmuheamit mat dán távvalis juo leat čatnojuvvojit, eai goassege duplikáhtta. Goarttat ovttastuvvojit ID:a mielde, dahje goartanummira ja namahusa mielde; goarttat mat eai heive listejuvvojit ja bissot rievdatkeahttá. Geahča ovdagova vuos oaidnit mii rievdá.",
+  "scrum-history-checkpoint-stuck": "Scrum-rievdadusaid máhcaheapmi, ođđasit dahkan dahje máhcaheapmi bisánii riidui. Scrum-rievdadusat dán távvalis leat hehttejuvvon dassážii go dat čovdojuvvo.",
+  "scrum-history-checkpoint-ask-admin": "Távvalhálddašeaddji sáhttá máhcahit dan dahje bisuhit távvala nu movt lea."
 }

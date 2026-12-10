@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "May sprint o paglabas na tumutugma sa higit sa isa sa pisarang ito: __reference__",
   "scrum-import-record-not-imported": "May sprint, paglabas o kaganapan na hindi ma-import: __reference__",
   "scrum-import-sprint-finished": "May kard na hindi inilipat sa tapos nang sprint: __reference__",
-  "scrum-import-into-board-hint": "Pumili ng export ng pisara ng WeKan o Scrum transfer file. Iniuugnay ang mga sprint at paglabas na mayroon na ang pisarang ito, hindi kailanman dinodoble. Itinutugma ang mga kard ayon sa ID, o ayon sa numero at pamagat ng kard; ang mga kard na hindi tugma ay inililista at hindi binabago. Silipin muna para makita kung ano ang magbabago."
+  "scrum-import-into-board-hint": "Pumili ng export ng pisara ng WeKan o Scrum transfer file. Iniuugnay ang mga sprint at paglabas na mayroon na ang pisarang ito, hindi kailanman dinodoble. Itinutugma ang mga kard ayon sa ID, o ayon sa numero at pamagat ng kard; ang mga kard na hindi tugma ay inililista at hindi binabago. Silipin muna para makita kung ano ang magbabago.",
+  "scrum-history-checkpoint-stuck": "Huminto dahil sa conflict ang pag-undo, pag-redo o pagbabalik ng mga pagbabago sa Scrum. Naka-block ang mga pag-edit ng Scrum sa pisarang ito hanggang malutas ito.",
+  "scrum-history-checkpoint-ask-admin": "Maaari itong i-rollback ng isang tagapangasiwa ng pisara o panatilihin ang pisara kung ano ito."
 }

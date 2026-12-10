@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint edo argitalpen bat arbel honetako batekin baino gehiagorekin bat dator: __reference__",
   "scrum-import-record-not-imported": "Ezin izan da sprint, argitalpen edo gertaera bat inportatu: __reference__",
   "scrum-import-sprint-finished": "Txartel bat ez da amaitutako sprint batera mugitu: __reference__",
-  "scrum-import-into-board-hint": "Hautatu WeKan arbel baten esportazioa edo Scrum transferentzia-fitxategi bat. Arbel honetan dagoeneko dauden sprintak eta argitalpenak lotu egiten dira, inoiz ez bikoiztu. Txartelak IDaren bidez edo txartelaren zenbakiaren eta izenburuaren bidez parekatzen dira; bat ez datozen txartelak zerrendatu eta aldatu gabe uzten dira. Ikusi aurrebista lehenik zer aldatuko den jakiteko."
+  "scrum-import-into-board-hint": "Hautatu WeKan arbel baten esportazioa edo Scrum transferentzia-fitxategi bat. Arbel honetan dagoeneko dauden sprintak eta argitalpenak lotu egiten dira, inoiz ez bikoiztu. Txartelak IDaren bidez edo txartelaren zenbakiaren eta izenburuaren bidez parekatzen dira; bat ez datozen txartelak zerrendatu eta aldatu gabe uzten dira. Ikusi aurrebista lehenik zer aldatuko den jakiteko.",
+  "scrum-history-checkpoint-stuck": "Scrum aldaketak desegitea, berregitea edo leheneratzea gelditu egin da gatazka batengatik. Arbel honetako Scrum aldaketak blokeatuta daude gatazka konpondu arte.",
+  "scrum-history-checkpoint-ask-admin": "Arbelaren administratzaile batek atzera egin dezake edo arbela dagoen bezala mantendu."
 }

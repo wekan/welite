@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint ýa-da wersiýa bu tagtadaky birden köpüsine gabat gelýär: __reference__",
   "scrum-import-record-not-imported": "Sprint, wersiýa ýa-da waka import edilip bilinmedi: __reference__",
   "scrum-import-sprint-finished": "Bir kart tamamlanan sprinte geçirilmedi: __reference__",
-  "scrum-import-into-board-hint": "WeKan tagta eksportyny ýa-da Scrum geçiriş faýlyny saýlaň. Bu tagtada eýýäm bar bolan sprintler we wersiýalar baglanyşdyrylýar, hiç haçan gaýtalanmaýar. Kartlar ID boýunça, ýa-da kart belgisi we ady boýunça gabat getirilýär; gabat gelmeýän kartlar sanalýar we üýtgedilmän galdyrylýar. Näme üýtgejekdigini görmek üçin ilki deslapky görnüşe serediň."
+  "scrum-import-into-board-hint": "WeKan tagta eksportyny ýa-da Scrum geçiriş faýlyny saýlaň. Bu tagtada eýýäm bar bolan sprintler we wersiýalar baglanyşdyrylýar, hiç haçan gaýtalanmaýar. Kartlar ID boýunça, ýa-da kart belgisi we ady boýunça gabat getirilýär; gabat gelmeýän kartlar sanalýar we üýtgedilmän galdyrylýar. Näme üýtgejekdigini görmek üçin ilki deslapky görnüşe serediň.",
+  "scrum-history-checkpoint-stuck": "Scrum üýtgeşmelerini yzyna gaýtarmak, gaýtalamak ýa-da dikeltmek gapma-garşylykda saklandy. Ol çözülýänçä bu tagtadaky Scrum üýtgetmeleri bökdelýär.",
+  "scrum-history-checkpoint-ask-admin": "Tagta dolandyryjysy ony yzyna gaýtaryp ýa-da tagtany şol durşuna saklap biler."
 }

@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Bir sprint veya sürüm bu panodaki birden fazla kayıtla eşleşiyor: __reference__",
   "scrum-import-record-not-imported": "Bir sprint, sürüm veya etkinlik içe aktarılamadı: __reference__",
   "scrum-import-sprint-finished": "Bir kart bitmiş bir sprinte taşınmadı: __reference__",
-  "scrum-import-into-board-hint": "Bir WeKan pano dışa aktarımı veya Scrum aktarım dosyası seçin. Bu panoda zaten bulunan sprintler ve sürümler bağlanır, asla çoğaltılmaz. Kartlar kimliklerine veya kart numarası ve başlığına göre eşleştirilir; eşleşmeyen kartlar listelenir ve değiştirilmeden bırakılır. Nelerin değişeceğini görmek için önce önizlemeyi açın."
+  "scrum-import-into-board-hint": "Bir WeKan pano dışa aktarımı veya Scrum aktarım dosyası seçin. Bu panoda zaten bulunan sprintler ve sürümler bağlanır, asla çoğaltılmaz. Kartlar kimliklerine veya kart numarası ve başlığına göre eşleştirilir; eşleşmeyen kartlar listelenir ve değiştirilmeden bırakılır. Nelerin değişeceğini görmek için önce önizlemeyi açın.",
+  "scrum-history-checkpoint-stuck": "Scrum değişikliklerini geri alma, yineleme veya geri yükleme işlemi bir çakışma nedeniyle durdu. Çakışma çözülene kadar bu panoda Scrum düzenlemeleri engellenir.",
+  "scrum-history-checkpoint-ask-admin": "Bir pano yöneticisi geri döndürebilir veya panoyu olduğu gibi koruyabilir."
 }

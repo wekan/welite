@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprints vai laidiens atbilst vairāk nekā vienam šī dēļa ierakstam: __reference__",
   "scrum-import-record-not-imported": "Neizdevās importēt sprintu, laidienu vai notikumu: __reference__",
   "scrum-import-sprint-finished": "Kartīte netika pārvietota uz pabeigtu sprintu: __reference__",
-  "scrum-import-into-board-hint": "Izvēlieties WeKan dēļa eksportu vai Scrum pārsūtīšanas failu. Šajā dēlī jau esošie sprinti un laidieni tiek sasaistīti, nekad netiek dublēti. Kartītes tiek saskaņotas pēc ID vai kartītes numura un nosaukuma; neatbilstošās kartītes tiek uzskaitītas un atstātas nemainītas. Vispirms apskatiet priekšskatījumu, lai redzētu, kas mainīsies."
+  "scrum-import-into-board-hint": "Izvēlieties WeKan dēļa eksportu vai Scrum pārsūtīšanas failu. Šajā dēlī jau esošie sprinti un laidieni tiek sasaistīti, nekad netiek dublēti. Kartītes tiek saskaņotas pēc ID vai kartītes numura un nosaukuma; neatbilstošās kartītes tiek uzskaitītas un atstātas nemainītas. Vispirms apskatiet priekšskatījumu, lai redzētu, kas mainīsies.",
+  "scrum-history-checkpoint-stuck": "Scrum izmaiņu atsaukšana, atkārtošana vai atjaunošana apstājās konflikta dēļ. Scrum rediģēšana šajā dēlī ir bloķēta, līdz konflikts ir atrisināts.",
+  "scrum-history-checkpoint-ask-admin": "Dēļa administrators var atcelt izmaiņas vai paturēt dēli tādu, kāds tas ir."
 }

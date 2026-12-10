@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint kana khanḓiso i elana na i fhiraho nthihi kha bodo iyi: __reference__",
   "scrum-import-record-not-imported": "Sprint, khanḓiso kana tshiitea a zwo ngo kona u dzheniswa: __reference__",
   "scrum-import-sprint-finished": "Khadi a yo ngo pfuluselwa kha sprint yo fhelaho: __reference__",
-  "scrum-import-into-board-hint": "Nangani faela ya u bvisela nnḓa bodo ya WeKan kana faela ya u pfukisa ya Scrum. Dzisprint na khanḓiso dzine bodo iyi ya vha nadzo dzi a ṱumanywa, a dzi dovhololwi. Khadi dzi elaniswa nga ID, kana nga nomboro ya khadi na ṱhoho; khadi dzi sa elani dzi a ṅwalwa dza siiwa dzi songo shandukiswa. Sedzani u thoma u vhona zwine zwa ḓo shanduka."
+  "scrum-import-into-board-hint": "Nangani faela ya u bvisela nnḓa bodo ya WeKan kana faela ya u pfukisa ya Scrum. Dzisprint na khanḓiso dzine bodo iyi ya vha nadzo dzi a ṱumanywa, a dzi dovhololwi. Khadi dzi elaniswa nga ID, kana nga nomboro ya khadi na ṱhoho; khadi dzi sa elani dzi a ṅwalwa dza siiwa dzi songo shandukiswa. Sedzani u thoma u vhona zwine zwa ḓo shanduka.",
+  "scrum-history-checkpoint-stuck": "U vhuisa, u ita hafhu kana u vhuedzedza tshanduko dza Scrum ho ima nga nṱha ha khanedzano. U lulamisa ha Scrum kha bodo iyi ho thivhelwa u swika zwi tshi tandululwa.",
+  "scrum-history-checkpoint-ask-admin": "Mulanguli wa bodo a nga i vhuisa murahu kana a vhulunga bodo nga he ya vha ngaho."
 }

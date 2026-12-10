@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint atau rilis cocok dengan lebih dari satu catatan di papan ini: __reference__",
   "scrum-import-record-not-imported": "Sprint, rilis, atau acara tidak dapat diimpor: __reference__",
   "scrum-import-sprint-finished": "Kartu tidak dipindahkan ke sprint yang telah selesai: __reference__",
-  "scrum-import-into-board-hint": "Pilih berkas ekspor papan WeKan atau berkas transfer Scrum. Sprint dan rilis yang sudah ada di papan ini akan ditautkan, tidak pernah diduplikasi. Kartu dicocokkan berdasarkan ID, atau nomor kartu dan judul; kartu yang tidak cocok akan dicantumkan dan dibiarkan tanpa perubahan. Lihat pratinjau terlebih dahulu untuk mengetahui perubahan yang akan dilakukan."
+  "scrum-import-into-board-hint": "Pilih berkas ekspor papan WeKan atau berkas transfer Scrum. Sprint dan rilis yang sudah ada di papan ini akan ditautkan, tidak pernah diduplikasi. Kartu dicocokkan berdasarkan ID, atau nomor kartu dan judul; kartu yang tidak cocok akan dicantumkan dan dibiarkan tanpa perubahan. Lihat pratinjau terlebih dahulu untuk mengetahui perubahan yang akan dilakukan.",
+  "scrum-history-checkpoint-stuck": "Operasi urungkan, ulangi, atau pemulihan perubahan Scrum terhenti karena konflik. Penyuntingan Scrum di papan ini diblokir hingga konflik diselesaikan.",
+  "scrum-history-checkpoint-ask-admin": "Administrator papan dapat mengembalikan perubahan atau mempertahankan papan apa adanya."
 }

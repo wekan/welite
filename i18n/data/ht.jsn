@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Yon sprint oswa yon vèsyon koresponn ak plis pase youn sou tablo sa a: __reference__",
   "scrum-import-record-not-imported": "Yon sprint, yon vèsyon oswa yon evènman pa t ka enpòte: __reference__",
   "scrum-import-sprint-finished": "Yon kat pa t deplase nan yon sprint ki fini: __reference__",
-  "scrum-import-into-board-hint": "Chwazi yon ekspòtasyon tablo WeKan oswa yon fichye transfè Scrum. Sprint ak vèsyon tablo sa a deja genyen yo lye, yo pa janm double. Kat yo koresponn dapre ID yo, oswa dapre nimewo ak tit kat la; kat ki pa koresponn yo parèt nan yon lis epi yo rete san chanjman. Gade apèsi a anvan pou wè sa ki pral chanje."
+  "scrum-import-into-board-hint": "Chwazi yon ekspòtasyon tablo WeKan oswa yon fichye transfè Scrum. Sprint ak vèsyon tablo sa a deja genyen yo lye, yo pa janm double. Kat yo koresponn dapre ID yo, oswa dapre nimewo ak tit kat la; kat ki pa koresponn yo parèt nan yon lis epi yo rete san chanjman. Gade apèsi a anvan pou wè sa ki pral chanje.",
+  "scrum-history-checkpoint-stuck": "Yon operasyon pou defè, refè oswa retabli chanjman Scrum te kanpe sou yon konfli. Modifikasyon Scrum sou tablo sa a bloke jiskaske konfli a rezoud.",
+  "scrum-history-checkpoint-ask-admin": "Yon administratè tablo a ka retounen dèyè oswa kenbe tablo a jan li ye a."
 }

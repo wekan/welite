@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Potoloho ya Scrum kapa ntsho e tsamaellana le tse fetang e le nngwe botong ena: __reference__",
   "scrum-import-record-not-imported": "Potoloho ya Scrum, ntsho kapa ketsahalo ha e a kgona ho kenngwa: __reference__",
   "scrum-import-sprint-finished": "Karete ha e a fallisetswa potolohong ya Scrum e phethilweng: __reference__",
-  "scrum-import-into-board-hint": "Kgetha faele ya boto e ntshitsweng ke WeKan kapa faele ya phetiso ya Scrum. Dipotoloho tsa Scrum le dintsho tseo boto ena e seng e na le tsona di a hokahanngwa, ha di etswe habeli. Dikarete di bapiswa ka ID, kapa ka nomoro le sehlooho sa karete; dikarete tse sa tsamaellaneng di thathamiswa mme ha di fetolwe. Sheba ponelopele pele ho bona se tla fetoha."
+  "scrum-import-into-board-hint": "Kgetha faele ya boto e ntshitsweng ke WeKan kapa faele ya phetiso ya Scrum. Dipotoloho tsa Scrum le dintsho tseo boto ena e seng e na le tsona di a hokahanngwa, ha di etswe habeli. Dikarete di bapiswa ka ID, kapa ka nomoro le sehlooho sa karete; dikarete tse sa tsamaellaneng di thathamiswa mme ha di fetolwe. Sheba ponelopele pele ho bona se tla fetoha.",
+  "scrum-history-checkpoint-stuck": "Ho etsolla, ho etsa hape kapa ho busetsa diphetoho tsa Scrum ho eme ka lebaka la kgohlano. Ho hlophisa Scrum botong ena ho thibetswe ho fihlela e rarollwa.",
+  "scrum-history-checkpoint-ask-admin": "Molaodi wa boto a ka e busetsa morao kapa a boloka boto kamoo e leng kateng."
 }

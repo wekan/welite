@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint tabi itusilẹ kan baamu ju ọkan lọ lori pátákó yii: __reference__",
   "scrum-import-record-not-imported": "A ko le gbe sprint, itusilẹ tabi iṣẹlẹ kan wọle: __reference__",
   "scrum-import-sprint-finished": "A ko gbe kaadi kan sinu sprint ti o ti pari: __reference__",
-  "scrum-import-into-board-hint": "Yan gbigbe jade pátákó WeKan tabi faili gbigbe Scrum. Awọn sprint ati awọn itusilẹ ti pátákó yii ti ni tẹlẹ ni a so pọ, a ko ṣe ẹda wọn rara. A ba awọn kaadi mu nipasẹ ID, tabi nipasẹ nọmba kaadi ati akọle; awọn kaadi ti ko baamu ni a ṣe akojọ ati fi silẹ laiyipada. Wo awotẹlẹ ni akọkọ lati ri ohun ti yoo yipada."
+  "scrum-import-into-board-hint": "Yan gbigbe jade pátákó WeKan tabi faili gbigbe Scrum. Awọn sprint ati awọn itusilẹ ti pátákó yii ti ni tẹlẹ ni a so pọ, a ko ṣe ẹda wọn rara. A ba awọn kaadi mu nipasẹ ID, tabi nipasẹ nọmba kaadi ati akọle; awọn kaadi ti ko baamu ni a ṣe akojọ ati fi silẹ laiyipada. Wo awotẹlẹ ni akọkọ lati ri ohun ti yoo yipada.",
+  "scrum-history-checkpoint-stuck": "Ifagile, atunṣe tabi imupadabọsipo awọn ayipada Scrum duro lori ija kan. Awọn atunṣe Scrum lori pátákó yii ni a dina titi a o fi yanju rẹ.",
+  "scrum-history-checkpoint-ask-admin": "Alakoso pátákó le yi i pada sẹhin tabi pa pátákó mọ bi o ti wa."
 }

@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprintek an weşanek bi ji yekê zêdetir li ser vê depoyê re li hev tê: __reference__",
   "scrum-import-record-not-imported": "Sprintek, weşanek an bûyerek nehat têxistin: __reference__",
   "scrum-import-sprint-finished": "Kartek nehat birin nav sprinteke qediyayî: __reference__",
-  "scrum-import-into-board-hint": "Derxistineke depoya WeKan an pelê veguhastina Scrum hilbijêre. Sprint û weşanên ku ev depo jixwe hene têne girêdan, qet nayên dubarekirin. Kart li gorî nasnameyê, an li gorî hejmar û sernavê kartê têne hevrêzkirin; kartên ku li hev nayên têne rêzkirin û wekî xwe têne hiştin. Pêşî pêşdîtinê bike da ku bibînî çi dê biguhere."
+  "scrum-import-into-board-hint": "Derxistineke depoya WeKan an pelê veguhastina Scrum hilbijêre. Sprint û weşanên ku ev depo jixwe hene têne girêdan, qet nayên dubarekirin. Kart li gorî nasnameyê, an li gorî hejmar û sernavê kartê têne hevrêzkirin; kartên ku li hev nayên têne rêzkirin û wekî xwe têne hiştin. Pêşî pêşdîtinê bike da ku bibînî çi dê biguhere.",
+  "scrum-history-checkpoint-stuck": "Paşvegerandin, dîsakirin an vegerandineke guhertinên Scrum li ser nakokiyekê rawestiya. Guhertinên Scrum li ser vê depoyê asteng in heta ku were çareserkirin.",
+  "scrum-history-checkpoint-ask-admin": "Rêveberekî depoyê dikare wê paşve bibe an depoyê wekî xwe bihêle."
 }

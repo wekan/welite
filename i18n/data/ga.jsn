@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Meaitseálann ráib nó eisiúint níos mó ná taifead amháin sa chlár seo: __reference__",
   "scrum-import-record-not-imported": "Níorbh fhéidir ráib, eisiúint nó imeacht a iompórtáil: __reference__",
   "scrum-import-sprint-finished": "Níor bogadh cárta isteach i ráib atá críochnaithe: __reference__",
-  "scrum-import-into-board-hint": "Roghnaigh comhad easpórtála cláir WeKan nó comhad aistrithe Scrum. Nasctar ráibeanna agus eisiúintí atá sa chlár seo cheana féin; ní chruthaítear dúblaigh díobh. Meaitseáiltear cártaí de réir ID, nó de réir uimhir agus teideal an chárta; liostaítear cártaí nach meaitseálann agus fágtar gan athrú iad. Féach ar an réamhamharc ar dtús chun a fheiceáil cad a athróidh."
+  "scrum-import-into-board-hint": "Roghnaigh comhad easpórtála cláir WeKan nó comhad aistrithe Scrum. Nasctar ráibeanna agus eisiúintí atá sa chlár seo cheana féin; ní chruthaítear dúblaigh díobh. Meaitseáiltear cártaí de réir ID, nó de réir uimhir agus teideal an chárta; liostaítear cártaí nach meaitseálann agus fágtar gan athrú iad. Féach ar an réamhamharc ar dtús chun a fheiceáil cad a athróidh.",
+  "scrum-history-checkpoint-stuck": "Stop cealú, athdhéanamh nó athchóiriú athruithe Scrum de bharr coinbhleachta. Tá cosc ar eagarthóireacht Scrum sa chlár seo go dtí go réiteofar í.",
+  "scrum-history-checkpoint-ask-admin": "Is féidir le riarthóir cláir na hathruithe a aisiompú nó an clár a choinneáil mar atá sé."
 }

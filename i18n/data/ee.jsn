@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint alo ɖeɖe aɖe sɔ kple wu ɖeka le kpekpeɖeŋu sia dzi: __reference__",
   "scrum-import-record-not-imported": "Womete ŋu tsɔ sprint, ɖeɖe alo nudzɔdzɔ aɖe va eme o: __reference__",
   "scrum-import-sprint-finished": "Wometsɔ kaɖi aɖe yi sprint si wowu nu me o: __reference__",
-  "scrum-import-into-board-hint": "Tia WeKan kpekpeɖeŋu ƒe ɖeɖe alo Scrum ƒe tsɔtsɔyi faɛl. Sprint kple ɖeɖe siwo le kpekpeɖeŋu sia si xoxo la, wodoa ka kpli wo, womegbugbɔa wɔa wo zi eve gbeɖe o. Wosɔa kaɖiwo kple wo nɔewo le ID nu, alo le kaɖi ƒe xexlẽme kple ŋkɔ nu; kaɖi siwo mesɔ o la, woŋlɔa wo ɖi eye womeka asi wo ŋu o. Kpɔe do ŋgɔ gbã be nànya nusi atrɔ."
+  "scrum-import-into-board-hint": "Tia WeKan kpekpeɖeŋu ƒe ɖeɖe alo Scrum ƒe tsɔtsɔyi faɛl. Sprint kple ɖeɖe siwo le kpekpeɖeŋu sia si xoxo la, wodoa ka kpli wo, womegbugbɔa wɔa wo zi eve gbeɖe o. Wosɔa kaɖiwo kple wo nɔewo le ID nu, alo le kaɖi ƒe xexlẽme kple ŋkɔ nu; kaɖi siwo mesɔ o la, woŋlɔa wo ɖi eye womeka asi wo ŋu o. Kpɔe do ŋgɔ gbã be nànya nusi atrɔ.",
+  "scrum-history-checkpoint-stuck": "Scrum tɔtrɔwo ƒe gbugbɔtsɔtsɔ, gbugbɔwɔwɔ alo gbugbɔɖoɖo aɖe tɔ te le masɔmasɔ aɖe ta. Woxe mɔ na Scrum tɔtrɔwo le kpekpeɖeŋu sia dzi va se ɖe esime woagbɔe.",
+  "scrum-history-checkpoint-ask-admin": "Kpekpeɖeŋu ƒe dziɖula ate ŋu agbugbɔe aɖo alo alé kpekpeɖeŋu la ɖe asi abe ale si wòle ene."
 }

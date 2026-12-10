@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Cikl sprintu abò wëdanié pasëje do wicy jak jednégò na ti tôfli: __reference__",
   "scrum-import-record-not-imported": "Nie mògło zaimpòrtowac ciklu sprintu, wëdaniô abò zdarzeniô: __reference__",
   "scrum-import-sprint-finished": "Kôrta nie òstała przeniesónô do skùńczonégò ciklu sprintu: __reference__",
-  "scrum-import-into-board-hint": "Wëbierzë ekspòrt tôflë WeKan abò lopk przenoszeniô Scrum. Cikle sprintu i wëdania, chtërné ju są na ti tôfli, są wiązóné, nigdë nie dublowóné. Kôrtë są dopasowiwóné wedle ID abò nùmeru i titla kôrtë; kôrtë bez dopasowaniô są wëpisóné i òstôwióné bez zmianë. Nôprzód òbezdrzë pòdzérk, żebë widzec, co sã zmieni."
+  "scrum-import-into-board-hint": "Wëbierzë ekspòrt tôflë WeKan abò lopk przenoszeniô Scrum. Cikle sprintu i wëdania, chtërné ju są na ti tôfli, są wiązóné, nigdë nie dublowóné. Kôrtë są dopasowiwóné wedle ID abò nùmeru i titla kôrtë; kôrtë bez dopasowaniô są wëpisóné i òstôwióné bez zmianë. Nôprzód òbezdrzë pòdzérk, żebë widzec, co sã zmieni.",
+  "scrum-history-checkpoint-stuck": "Copanié, pòwtôrzanié abò przëwrócenié zmianów Scrum zatrzimało sã przez kònflikt. Zmianë Scrum na ti tôfli są zablokòwóné, jaż kònflikt òstanie rozrzeszony.",
+  "scrum-history-checkpoint-ask-admin": "Administrator tôflë mòże copnąc zmianë abò zachòwac tôflã tak, jak je."
 }

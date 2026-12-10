@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint oba ekifulumizibwa kikwatagana n'ebisukka mu kimu ku lubaawo luno: __reference__",
   "scrum-import-record-not-imported": "Sprint, ekifulumizibwa oba omukolo tebyasobodde kuyingizibwa: __reference__",
   "scrum-import-sprint-finished": "Kaadi tetambuziddwa mu sprint ewedde: __reference__",
-  "scrum-import-into-board-hint": "Londa fayiro y'okufulumya olubaawo lwa WeKan oba fayiro y'okukyusa Scrum. Sprints n'ebifulumizibwa olubaawo luno bye lulina dda biyungibwa, tebiddiŋŋanwa. Kaadi zikwataganyizibwa ku ID, oba ku nnamba ya kaadi n'erinnya; kaadi ezitakwatagana ziwandiikibwa era zirekebwa nga bwe ziri. Sooka olabe ekyokulabirako okulaba ekigenda okukyuka."
+  "scrum-import-into-board-hint": "Londa fayiro y'okufulumya olubaawo lwa WeKan oba fayiro y'okukyusa Scrum. Sprints n'ebifulumizibwa olubaawo luno bye lulina dda biyungibwa, tebiddiŋŋanwa. Kaadi zikwataganyizibwa ku ID, oba ku nnamba ya kaadi n'erinnya; kaadi ezitakwatagana ziwandiikibwa era zirekebwa nga bwe ziri. Sooka olabe ekyokulabirako okulaba ekigenda okukyuka.",
+  "scrum-history-checkpoint-stuck": "Okuddayo, okuddamu oba okuzzaawo enkyukakyuka za Scrum kwayimiridde ku butakkaanya. Okukyusa Scrum ku lubaawo luno kuziyiziddwa okutuusa nga kugonjoddwa.",
+  "scrum-history-checkpoint-ask-admin": "Omuddukanya olubaawo asobola okukizza emabega oba okukuuma olubaawo nga bwe luli."
 }

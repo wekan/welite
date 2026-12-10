@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "I-sprint noma ukukhishwa kufana nokungaphezu kokukodwa kuleli bhodi: __reference__",
   "scrum-import-record-not-imported": "I-sprint, ukukhishwa noma umcimbi akukwazanga ukungeniswa: __reference__",
   "scrum-import-sprint-finished": "Ikhadi alihanjiswanga ku-sprint eqediwe: __reference__",
-  "scrum-import-into-board-hint": "Khetha ifayela lokukhishwa kwebhodi le-WeKan noma lokudlulisa i-Scrum. Ama-sprint nokukhishwa okuvele kukhona kuleli bhodi kuyaxhunywa, akuphindwa. Amakhadi afaniswa nge-ID, noma ngenombolo yekhadi nesihloko; amakhadi angafani afakwa ohlwini futhi ashiywa engashintshiwe. Buka kuqala ukuze ubone okuzoshintsha."
+  "scrum-import-into-board-hint": "Khetha ifayela lokukhishwa kwebhodi le-WeKan noma lokudlulisa i-Scrum. Ama-sprint nokukhishwa okuvele kukhona kuleli bhodi kuyaxhunywa, akuphindwa. Amakhadi afaniswa nge-ID, noma ngenombolo yekhadi nesihloko; amakhadi angafani afakwa ohlwini futhi ashiywa engashintshiwe. Buka kuqala ukuze ubone okuzoshintsha.",
+  "scrum-history-checkpoint-stuck": "Ukuhlehlisa, ukwenza futhi noma ukubuyisela izinguquko ze-Scrum kumiswe ukungqubuzana. Ukuhlela kwe-Scrum kuleli bhodi kuvinjiwe kuze kube kuxazululiwe.",
+  "scrum-history-checkpoint-ask-admin": "Umphathi webhodi angabuyisela emuva noma agcine ibhodi njengoba linjalo."
 }

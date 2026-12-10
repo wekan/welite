@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Un sprint ou une version correspond à plusieurs éléments de ce tableau : __reference__",
   "scrum-import-record-not-imported": "Un sprint, une version ou un événement n’a pas pu être importé : __reference__",
   "scrum-import-sprint-finished": "Une carte n’a pas été déplacée dans un sprint terminé : __reference__",
-  "scrum-import-into-board-hint": "Choisissez un export de tableau WeKan ou un fichier de transfert Scrum. Les sprints et versions déjà présents dans ce tableau sont liés, jamais dupliqués. Les cartes sont associées par identifiant, ou par numéro et titre ; les cartes sans correspondance sont listées et laissées inchangées. Consultez d’abord l’aperçu pour voir les changements prévus."
+  "scrum-import-into-board-hint": "Choisissez un export de tableau WeKan ou un fichier de transfert Scrum. Les sprints et versions déjà présents dans ce tableau sont liés, jamais dupliqués. Les cartes sont associées par identifiant, ou par numéro et titre ; les cartes sans correspondance sont listées et laissées inchangées. Consultez d’abord l’aperçu pour voir les changements prévus.",
+  "scrum-history-checkpoint-stuck": "Une opération d’annulation, de rétablissement ou de restauration de changements Scrum s’est arrêtée sur un conflit. Les modifications Scrum de ce tableau sont bloquées jusqu’à sa résolution.",
+  "scrum-history-checkpoint-ask-admin": "Un administrateur du tableau peut revenir à l’état précédent ou garder le tableau tel quel."
 }

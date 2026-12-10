@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Et sprint eller en udgivelse matcher flere poster på denne tavle: __reference__",
   "scrum-import-record-not-imported": "Et sprint, en udgivelse eller en begivenhed kunne ikke importeres: __reference__",
   "scrum-import-sprint-finished": "Et kort blev ikke flyttet til et afsluttet sprint: __reference__",
-  "scrum-import-into-board-hint": "Vælg en eksporteret WeKan-tavle eller en Scrum-overførselsfil. Sprints og udgivelser, som allerede findes på tavlen, tilknyttes og duplikeres aldrig. Kort matches efter ID eller kortnummer og titel; kort uden match vises på en liste og forbliver uændrede. Se først forhåndsvisningen for at se, hvad der ændres."
+  "scrum-import-into-board-hint": "Vælg en eksporteret WeKan-tavle eller en Scrum-overførselsfil. Sprints og udgivelser, som allerede findes på tavlen, tilknyttes og duplikeres aldrig. Kort matches efter ID eller kortnummer og titel; kort uden match vises på en liste og forbliver uændrede. Se først forhåndsvisningen for at se, hvad der ændres.",
+  "scrum-history-checkpoint-stuck": "En handling, der fortryder, gentager eller gendanner Scrum-ændringer, stoppede ved en konflikt. Scrum-redigeringer på tavlen er blokeret, indtil konflikten er løst.",
+  "scrum-history-checkpoint-ask-admin": "En tavleadministrator kan rulle ændringerne tilbage eller beholde tavlen, som den er."
 }

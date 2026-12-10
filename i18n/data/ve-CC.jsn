@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Un sprint o rilascio el corisponde a pì de uno so sto quadro: __reference__",
   "scrum-import-record-not-imported": "No se ga podesto inportar un sprint, rilascio o evento: __reference__",
   "scrum-import-sprint-finished": "Na scheda no ła ze stà spostà inte un sprint finìo: __reference__",
-  "scrum-import-into-board-hint": "Sielgi n'esportasion de quadro WeKan o un file de trasferimento Scrum. I sprint e i rilasci che sto quadro el ga za i vien łigà, mai dopià. Łe schede łe vien abinà par ID, o par nùmaro e tìtoło de ła scheda; łe schede che no łe corisponde łe vien elencà e łasà come che łe ze. Prima varda l'anteprima par védar cosa che canbiarà."
+  "scrum-import-into-board-hint": "Sielgi n'esportasion de quadro WeKan o un file de trasferimento Scrum. I sprint e i rilasci che sto quadro el ga za i vien łigà, mai dopià. Łe schede łe vien abinà par ID, o par nùmaro e tìtoło de ła scheda; łe schede che no łe corisponde łe vien elencà e łasà come che łe ze. Prima varda l'anteprima par védar cosa che canbiarà.",
+  "scrum-history-checkpoint-stuck": "Un desfà, rifà o ripristino dei canbiamenti Scrum el se ga fermà par un conflito. Łe modìfeghe Scrum so sto quadro łe ze blocà fin che no'l vien resolto.",
+  "scrum-history-checkpoint-ask-admin": "Un aministrador del quadro el pol tornar indrìo o tegnir el quadro come che el ze."
 }

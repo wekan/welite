@@ -7,8 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage baseline
 
 - Show a Scrum History recovery notice to board members when a checkpoint
-  stops. The English Chromium case verifies that ordinary members can
-  inspect its status and are denied recovery actions.
+  stops. Chromium verifies the translated notice and the member recovery
+  restrictions in all 15 shared language cases.
 - Chromium verifies that restoring a board History row cannot move a card
   from another board into the current board.
 - Verify greedy and lazy bounded String Template repetition in minicards

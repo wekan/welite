@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint cyangwa isohora bihuye n'ibirenze kimwe kuri iki kibaho: __reference__",
   "scrum-import-record-not-imported": "Sprint, isohora cyangwa igikorwa ntibyashoboye kwinjizwa: __reference__",
   "scrum-import-sprint-finished": "Ikarita ntiyimuriwe muri sprint yarangiye: __reference__",
-  "scrum-import-into-board-hint": "Hitamo isohora ry'ikibaho cya WeKan cyangwa dosiye yo kwimura Scrum. Sprints n'amasohora iki kibaho gisanzwe gifite birahuzwa, ntibikorerwa kopi. Amakarita ahuzwa hakurikijwe ID, cyangwa nimero y'ikarita n'umutwe; amakarita adahuye arandikwa kandi ntahindurwa. Banza urebe mbere kugira ngo umenye ibizahinduka."
+  "scrum-import-into-board-hint": "Hitamo isohora ry'ikibaho cya WeKan cyangwa dosiye yo kwimura Scrum. Sprints n'amasohora iki kibaho gisanzwe gifite birahuzwa, ntibikorerwa kopi. Amakarita ahuzwa hakurikijwe ID, cyangwa nimero y'ikarita n'umutwe; amakarita adahuye arandikwa kandi ntahindurwa. Banza urebe mbere kugira ngo umenye ibizahinduka.",
+  "scrum-history-checkpoint-stuck": "Gusiba, gusubiramo cyangwa kugarura impinduka za Scrum byahagaze kubera amakimbirane. Guhindura Scrum kuri iki kibaho birabujijwe kugeza bikemuwe.",
+  "scrum-history-checkpoint-ask-admin": "Umuyobozi w'ikibaho ashobora kubisubiza inyuma cyangwa kugumana ikibaho uko kiri."
 }

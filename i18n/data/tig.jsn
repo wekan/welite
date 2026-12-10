@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "ስፕሪንት ወይ ሕታም ምስ ካብ ሓደ ንላዕሊ ዲብ እሊ ምዱድ ይሰማማዕ፦ __reference__",
   "scrum-import-record-not-imported": "ስፕሪንት፣ ሕታም ወይ ፍጻመ ክኣቱ ኣይከኣለን፦ __reference__",
   "scrum-import-sprint-finished": "ወረቀት ካርድ ናብ ዝተወድአ ስፕሪንት ኣይተንቀሳቐሰትን፦ __reference__",
-  "scrum-import-into-board-hint": "export ምዱድ WeKan ወይ ፈይል ምስግጋር Scrum ምረጽ። እዚ ምዱድ ድሮ ዘለዉዎ ስፕሪንትታትን ሕታማትን ይዕቀዱ፣ ፈጺሞም ኣይድገሙን። ወረቀት ካርዳት ብ ID፣ ወይ ብ ቍጽሪ ወረቀት ካርድ ወ ኣርእስት ይሰማምዓ፤ ዘይሰማምዓ ወረቀት ካርዳት ይዝርዘራ ወ ከምዘለዋ ይጸንሓ። እንታይ ከምዝቕየር ንምርኣይ ቅድም ርእየት-ሰልፍ ግበር።"
+  "scrum-import-into-board-hint": "export ምዱድ WeKan ወይ ፈይል ምስግጋር Scrum ምረጽ። እዚ ምዱድ ድሮ ዘለዉዎ ስፕሪንትታትን ሕታማትን ይዕቀዱ፣ ፈጺሞም ኣይድገሙን። ወረቀት ካርዳት ብ ID፣ ወይ ብ ቍጽሪ ወረቀት ካርድ ወ ኣርእስት ይሰማምዓ፤ ዘይሰማምዓ ወረቀት ካርዳት ይዝርዘራ ወ ከምዘለዋ ይጸንሓ። እንታይ ከምዝቕየር ንምርኣይ ቅድም ርእየት-ሰልፍ ግበር።",
+  "scrum-history-checkpoint-stuck": "ምምላስ፣ ደጊምካ ምግባር ወይ ምምላስ ለውጥታት Scrum ብ ግጭት ደው ኢሉ። ክሳብ ዝፍታሕ ምእሳን Scrum ዲብ እሊ ምዱድ ተኸልኪሉ ኣሎ።",
+  "scrum-history-checkpoint-ask-admin": "ሓክም ምዱድ ንድሕሪት ክመልሶ ወይ ምዱድ ከምዘሎ ክዕቅቦ ይኽእል።"
 }

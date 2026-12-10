@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint kgotsa phatlalatso e tsamaisana le di feta nngwe mo botong e: __reference__",
   "scrum-import-record-not-imported": "Sprint, phatlalatso kgotsa tiragalo ga e a kgona go tsenngwa: __reference__",
   "scrum-import-sprint-finished": "Karata ga e a sutisediwa mo sprint e e feditsweng: __reference__",
-  "scrum-import-into-board-hint": "Tlhopha faele ya boto ya WeKan e e ntshitsweng kgotsa faele ya phetiso ya Scrum. Di-sprint le diphatlalatso tse boto e setseng e na le tsona di a golaganngwa, ga di ke di boeletswa. Dikarata di tsamaisanngwa ka ID, kgotsa ka nomoro ya karata le setlhogo; dikarata tse di sa tsamaisaneng di a kwalwa mme ga di fetolwe. Leba pele go bona se se tla fetogang."
+  "scrum-import-into-board-hint": "Tlhopha faele ya boto ya WeKan e e ntshitsweng kgotsa faele ya phetiso ya Scrum. Di-sprint le diphatlalatso tse boto e setseng e na le tsona di a golaganngwa, ga di ke di boeletswa. Dikarata di tsamaisanngwa ka ID, kgotsa ka nomoro ya karata le setlhogo; dikarata tse di sa tsamaisaneng di a kwalwa mme ga di fetolwe. Leba pele go bona se se tla fetogang.",
+  "scrum-history-checkpoint-stuck": "Go dirolola, go dira gape kgotsa go busetsa diphetogo tsa Scrum go emile ka ntlha ya kgotlhang. Diphetogo tsa Scrum mo botong e di thibetswe go fitlha e rarabololwa.",
+  "scrum-history-checkpoint-ask-admin": "Motsamaisi wa boto a ka e busetsa morago kgotsa a boloka boto jaaka e ntse."
 }

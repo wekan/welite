@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint walima bɔli dɔ bɛ bɛn kelen ni kɔ ma nin walan kan: __reference__",
   "scrum-import-record-not-imported": "Sprint, bɔli walima ko dɔ ma se ka don: __reference__",
   "scrum-import-sprint-finished": "Karti dɔ ma lataa ka don sprint bannen kɔnɔ: __reference__",
-  "scrum-import-into-board-hint": "WeKan walan labɔli walima Scrum taali fisiye sugandi. Sprint ni bɔli minnu bɛ nin walan kan kaban, olu bɛ siri, u tɛ dilan siɲɛ fila abada. Kartiw bɛ bɛn ID la, walima karti nimɔrɔ ni tɔgɔ la; karti minnu ma bɛn, olu bɛ sɛbɛn ka to u cogo la. A lajɛ fɔlɔ walasa ka a ye min bɛna yɛlɛma."
+  "scrum-import-into-board-hint": "WeKan walan labɔli walima Scrum taali fisiye sugandi. Sprint ni bɔli minnu bɛ nin walan kan kaban, olu bɛ siri, u tɛ dilan siɲɛ fila abada. Kartiw bɛ bɛn ID la, walima karti nimɔrɔ ni tɔgɔ la; karti minnu ma bɛn, olu bɛ sɛbɛn ka to u cogo la. A lajɛ fɔlɔ walasa ka a ye min bɛna yɛlɛma.",
+  "scrum-history-checkpoint-stuck": "Scrum yɛlɛmaw segin kɔ, u kɛ tugun walima u lasegin, o jɔra sɔsɔli dɔ kan. Scrum yɛlɛmaliw bilalen don nin walan kan fo a ka ɲɛnabɔ.",
+  "scrum-history-checkpoint-ask-admin": "Walan ɲɛmɔgɔ bɛ se k'a segin kɔ walima ka walan to a cogo la."
 }

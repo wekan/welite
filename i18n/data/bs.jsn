@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint ili izdanje odgovara većem broju stavki na ovoj tabli: __reference__",
   "scrum-import-record-not-imported": "Sprint, izdanje ili događaj nije moguće uvesti: __reference__",
   "scrum-import-sprint-finished": "Kartica nije premještena u završeni sprint: __reference__",
-  "scrum-import-into-board-hint": "Odaberite izvoz WeKan table ili datoteku za prijenos Scruma. Sprintovi i izdanja koje ova tabla već ima povezuju se, nikada se ne dupliraju. Kartice se uparuju prema ID-u ili broju i naslovu kartice; neuparene kartice prikazuju se i ostaju nepromijenjene. Prvo pregledajte promjene."
+  "scrum-import-into-board-hint": "Odaberite izvoz WeKan table ili datoteku za prijenos Scruma. Sprintovi i izdanja koje ova tabla već ima povezuju se, nikada se ne dupliraju. Kartice se uparuju prema ID-u ili broju i naslovu kartice; neuparene kartice prikazuju se i ostaju nepromijenjene. Prvo pregledajte promjene.",
+  "scrum-history-checkpoint-stuck": "Poništavanje, ponavljanje ili vraćanje Scrum promjena zaustavljeno je zbog sukoba. Scrum izmjene na ovoj tabli blokirane su dok se sukob ne riješi.",
+  "scrum-history-checkpoint-ask-admin": "Administrator table može vratiti prethodno stanje ili zadržati trenutno stanje table."
 }

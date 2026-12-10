@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Un sprint o une version e corispuint a plui di un su cheste taule: __reference__",
   "scrum-import-record-not-imported": "No si à podût impuartâ un sprint, une version o un event: __reference__",
   "scrum-import-sprint-finished": "Une cjarte no je stade movude intun sprint finît: __reference__",
-  "scrum-import-into-board-hint": "Sielç une esportazion di taule WeKan o un file di trasferiment Scrum. I sprint e lis versions che cheste taule e à za a vegnin colegâts, mai dopleâts. Lis cjartis a vegnin associadis par ID, o par numar e titul de cjarte; lis cjartis che no corispuindin a son listadis e lassadis come che a son. Prime cjale la anteprime par viodi ce che al cambiarà."
+  "scrum-import-into-board-hint": "Sielç une esportazion di taule WeKan o un file di trasferiment Scrum. I sprint e lis versions che cheste taule e à za a vegnin colegâts, mai dopleâts. Lis cjartis a vegnin associadis par ID, o par numar e titul de cjarte; lis cjartis che no corispuindin a son listadis e lassadis come che a son. Prime cjale la anteprime par viodi ce che al cambiarà.",
+  "scrum-history-checkpoint-stuck": "Un anulament, une ripetizion o un ripristin di cambiaments Scrum si è fermât suntun conflit. Lis modifichis Scrum su cheste taule a son blocadis fin che nol ven risolt.",
+  "scrum-history-checkpoint-ask-admin": "Un aministradôr de taule al pues tornâ indaûr o tignî la taule come che e je."
 }

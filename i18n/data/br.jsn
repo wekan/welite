@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Kenglotañ a ra ur prantad sprint pe ur stumm embannet gant meur a hini en daolenn-mañ: __reference__",
   "scrum-import-record-not-imported": "N’eus ket bet gallet enporzhiañ ur prantad sprint, ur stumm embannet pe un darvoud: __reference__",
   "scrum-import-sprint-finished": "N’eo ket bet dilec’hiet ur gartenn en ur prantad sprint echuet: __reference__",
-  "scrum-import-into-board-hint": "Dibabit un ezporzh taolenn WeKan pe ur restr treuzkas Scrum. Liamm zo graet gant ar prantadoù sprint hag ar stummoù embannet zo dija en daolenn-mañ; n’int ket eilet. Klasket e vez ar c’hartennoù dre o ID, pe dre niverenn ha titl ar gartenn; ar c’hartennoù hep kenglotañ a vez rollet ha lezet digemm. Sellit ouzh ar rakwel da gentañ evit gwelet ar c’hemmoù."
+  "scrum-import-into-board-hint": "Dibabit un ezporzh taolenn WeKan pe ur restr treuzkas Scrum. Liamm zo graet gant ar prantadoù sprint hag ar stummoù embannet zo dija en daolenn-mañ; n’int ket eilet. Klasket e vez ar c’hartennoù dre o ID, pe dre niverenn ha titl ar gartenn; ar c’hartennoù hep kenglotañ a vez rollet ha lezet digemm. Sellit ouzh ar rakwel da gentañ evit gwelet ar c’hemmoù.",
+  "scrum-history-checkpoint-stuck": "Paouezet eo bet dizober, adober pe adsevel kemmoù Scrum abalamour d’ur c’henniñv. Stanket eo ar c’hemmoù Scrum en daolenn-mañ betek ma vo diskoulmet.",
+  "scrum-history-checkpoint-ask-admin": "Ur merour taolenn a c’hall distreiñ d’ar stad a-raok pe mirout an daolenn evel m’emañ."
 }

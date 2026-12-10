@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Pecutan atau keluaran sepadan dengan lebih daripada satu rekod pada papan ini: __reference__",
   "scrum-import-record-not-imported": "Pecutan, keluaran atau acara tidak dapat diimport: __reference__",
   "scrum-import-sprint-finished": "Kad tidak dipindahkan ke pecutan yang telah selesai: __reference__",
-  "scrum-import-into-board-hint": "Pilih fail eksport papan WeKan atau fail pemindahan Scrum. Pecutan dan keluaran yang sudah ada pada papan ini akan dipautkan, bukan diduplikasi. Kad dipadankan mengikut ID, atau nombor kad dan tajuk; kad yang tidak sepadan akan disenaraikan dan dibiarkan tanpa perubahan. Lihat pratonton dahulu untuk mengetahui perkara yang akan berubah."
+  "scrum-import-into-board-hint": "Pilih fail eksport papan WeKan atau fail pemindahan Scrum. Pecutan dan keluaran yang sudah ada pada papan ini akan dipautkan, bukan diduplikasi. Kad dipadankan mengikut ID, atau nombor kad dan tajuk; kad yang tidak sepadan akan disenaraikan dan dibiarkan tanpa perubahan. Lihat pratonton dahulu untuk mengetahui perkara yang akan berubah.",
+  "scrum-history-checkpoint-stuck": "Operasi buat asal, buat semula atau pemulihan perubahan Scrum terhenti akibat konflik. Suntingan Scrum pada papan ini disekat sehingga konflik diselesaikan.",
+  "scrum-history-checkpoint-ask-admin": "Pentadbir papan boleh mengembalikan perubahan atau mengekalkan papan seadanya."
 }

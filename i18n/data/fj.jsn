@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "E dua na sprint se tabaki e veiraurau kei na sivia e dua ena vola oqo: __reference__",
   "scrum-import-record-not-imported": "E dua na sprint, tabaki se soqoni e sega ni rawa ni kauta mai: __reference__",
   "scrum-import-sprint-finished": "E dua na kadi e sega ni toso ki na dua na sprint sa oti: __reference__",
-  "scrum-import-into-board-hint": "Digitaka e dua na faile ni vakauta yani ni vola ni WeKan se faile ni veisau ni Scrum. Na sprint kei na tabaki sa tiko oti ena vola oqo e semati, ka sega ni vakaruataki. Na kadi e vakaraurautaki ena ID, se ena naba kei na ulutaga ni kadi; na kadi e sega ni veiraurau e lisitaki ka sega ni veisautaki. Raica taumada mo kila na ka ena veisau."
+  "scrum-import-into-board-hint": "Digitaka e dua na faile ni vakauta yani ni vola ni WeKan se faile ni veisau ni Scrum. Na sprint kei na tabaki sa tiko oti ena vola oqo e semati, ka sega ni vakaruataki. Na kadi e vakaraurautaki ena ID, se ena naba kei na ulutaga ni kadi; na kadi e sega ni veiraurau e lisitaki ka sega ni veisautaki. Raica taumada mo kila na ka ena veisau.",
+  "scrum-history-checkpoint-stuck": "E dua na vakasukai, cakava tale se vakalesui ni veisau ni Scrum e vakacegu ena dua na veisaqasaqa. Na veisautaki ni Scrum ena vola oqo e tarovi me yacova ni walia.",
+  "scrum-history-checkpoint-ask-admin": "E dua na dauniveiliutaki ni vola e rawa ni vakalesuya se maroroya na vola me vaka e tiko."
 }

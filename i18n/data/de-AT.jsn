@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Ein Sprint oder eine Veröffentlichung stimmt mit mehreren Einträgen auf dieser Arbeitstafel überein: __reference__",
   "scrum-import-record-not-imported": "Ein Sprint, eine Veröffentlichung oder ein Ereignis konnte nicht importiert werden: __reference__",
   "scrum-import-sprint-finished": "Eine Karte wurde nicht in einen abgeschlossenen Sprint verschoben: __reference__",
-  "scrum-import-into-board-hint": "Wählen Sie einen WeKan-Arbeitstafelexport oder eine Scrum-Übertragungsdatei. Bereits auf dieser Arbeitstafel vorhandene Sprints und Veröffentlichungen werden verknüpft, niemals dupliziert. Karten werden anhand ihrer ID oder ihrer Kartennummer und ihres Titels zugeordnet; Karten ohne Übereinstimmung werden aufgelistet und bleiben unverändert. Sehen Sie sich zunächst die Vorschau der geplanten Änderungen an."
+  "scrum-import-into-board-hint": "Wählen Sie einen WeKan-Arbeitstafelexport oder eine Scrum-Übertragungsdatei. Bereits auf dieser Arbeitstafel vorhandene Sprints und Veröffentlichungen werden verknüpft, niemals dupliziert. Karten werden anhand ihrer ID oder ihrer Kartennummer und ihres Titels zugeordnet; Karten ohne Übereinstimmung werden aufgelistet und bleiben unverändert. Sehen Sie sich zunächst die Vorschau der geplanten Änderungen an.",
+  "scrum-history-checkpoint-stuck": "Das Rückgängigmachen, Wiederholen oder Wiederherstellen von Scrum-Änderungen wurde wegen eines Konflikts angehalten. Scrum-Bearbeitungen auf dieser Arbeitstafel sind bis zur Lösung des Konflikts gesperrt.",
+  "scrum-history-checkpoint-ask-admin": "Ein Administrator der Arbeitstafel kann den Vorgang zurücksetzen oder die Arbeitstafel unverändert behalten."
 }

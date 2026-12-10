@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Una iteración u un lanzamiento coincide con más d'un rechistro en este tablero: __reference__",
   "scrum-import-record-not-imported": "No s'ha puesto importar una iteración, un lanzamiento u un evento: __reference__",
   "scrum-import-sprint-finished": "No s'ha moviu una tarcheta a una iteración rematada: __reference__",
-  "scrum-import-into-board-hint": "Triga un fichero d'exportación d'un tablero WeKan u de transferencia Scrum. As iteracions y os lanzamientos que ya son en este tablero se vinculan, nunca se duplican. As tarchetas se fan coincidir por ID, u por numero y titol d'a tarcheta; as que no coinciden s'amuestran en una lista y se deixan sin cambios. Mira primero a vista previa ta veyer qué cambiará."
+  "scrum-import-into-board-hint": "Triga un fichero d'exportación d'un tablero WeKan u de transferencia Scrum. As iteracions y os lanzamientos que ya son en este tablero se vinculan, nunca se duplican. As tarchetas se fan coincidir por ID, u por numero y titol d'a tarcheta; as que no coinciden s'amuestran en una lista y se deixan sin cambios. Mira primero a vista previa ta veyer qué cambiará.",
+  "scrum-history-checkpoint-stuck": "Una operación de desfer, refer u restaurar cambios Scrum s'ha aturau por un conflicto. As edicions Scrum en este tablero son blocadas dica que se resuelva.",
+  "scrum-history-checkpoint-ask-admin": "Un administrador d'o tablero puede revertir os cambios u conservar o tablero como ye."
 }

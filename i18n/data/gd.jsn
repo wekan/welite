@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Tha cuairt sprint no sgaoileadh a’ maidseadh barrachd air aon air a’ bhòrd seo: __reference__",
   "scrum-import-record-not-imported": "Cha b’ urrainn dhuinn cuairt sprint, sgaoileadh no tachartas ion-phortadh: __reference__",
   "scrum-import-sprint-finished": "Cha deach cairt a ghluasad gu cuairt sprint a tha deiseil: __reference__",
-  "scrum-import-into-board-hint": "Tagh às-phortadh bùird WeKan no faidhle gluasaid Scrum. Thèid cuairtean sprint is sgaoilidhean a tha air a’ bhòrd seo mu thràth a cheangal, cha tèid an dùblachadh idir. Thèid cairtean a mhaidseadh a rèir ID, no àireamh is tiotal na cairte; thèid cairtean gun mhaidse a liostadh is fhàgail gun atharrachadh. Seall an ro-shealladh an toiseach gus faicinn dè a dh’atharraicheas."
+  "scrum-import-into-board-hint": "Tagh às-phortadh bùird WeKan no faidhle gluasaid Scrum. Thèid cuairtean sprint is sgaoilidhean a tha air a’ bhòrd seo mu thràth a cheangal, cha tèid an dùblachadh idir. Thèid cairtean a mhaidseadh a rèir ID, no àireamh is tiotal na cairte; thèid cairtean gun mhaidse a liostadh is fhàgail gun atharrachadh. Seall an ro-shealladh an toiseach gus faicinn dè a dh’atharraicheas.",
+  "scrum-history-checkpoint-stuck": "Stad neo-dhèanamh, ath-dhèanamh no aisig atharraichean Scrum ri linn còmhstri. Tha atharraichean Scrum air a’ bhòrd seo air am bacadh gus an tèid a’ chòmhstri fhuasgladh.",
+  "scrum-history-checkpoint-ask-admin": "Faodaidh rianaire a’ bhùird tilleadh dhan staid roimhe no am bòrd a chumail mar a tha e."
 }

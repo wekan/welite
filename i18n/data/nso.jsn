@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Potologo ya mošomo goba tokollo e nyalana le tše fetago e tee mo potong ye: __reference__",
   "scrum-import-record-not-imported": "Potologo ya mošomo, tokollo goba tiragalo ga se ya kgona go tsenywa: __reference__",
   "scrum-import-sprint-finished": "Karata ga se ya šuthišetšwa potologong ya mošomo ye e feditšwego: __reference__",
-  "scrum-import-into-board-hint": "Kgetha faele ya poto ya WeKan ye e rometšwego ntle goba faele ya phetišetšo ya Scrum. Dipotologo tša mošomo le ditokollo tše di šetšego di le potong ye di a kgokaganywa, ga di dirwe dikopi. Dikarata di nyalantšhwa ka ID goba ka nomoro le sehlogo sa karata; dikarata tše di sa nyalanego di a lokeletšwa gomme di tlogelwa di sa fetolwa. Lebelela ponelopele pele go bona tše di tlago go fetoga."
+  "scrum-import-into-board-hint": "Kgetha faele ya poto ya WeKan ye e rometšwego ntle goba faele ya phetišetšo ya Scrum. Dipotologo tša mošomo le ditokollo tše di šetšego di le potong ye di a kgokaganywa, ga di dirwe dikopi. Dikarata di nyalantšhwa ka ID goba ka nomoro le sehlogo sa karata; dikarata tše di sa nyalanego di a lokeletšwa gomme di tlogelwa di sa fetolwa. Lebelela ponelopele pele go bona tše di tlago go fetoga.",
+  "scrum-history-checkpoint-stuck": "Go dirolla, go dira gape goba go bušetša diphetogo tša Scrum go emišitšwe ke thulano. Diphetogo tša Scrum mo potong ye di thibetšwe go fihlela thulano e rarollwa.",
+  "scrum-history-checkpoint-ask-admin": "Molaodi wa poto a ka bušetša morago goba a boloka poto e le ka fao e lego ka gona."
 }

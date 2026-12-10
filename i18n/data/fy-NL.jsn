@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "In sprint of release komt oerien mei mear as ien op dit boerd: __reference__",
   "scrum-import-record-not-imported": "In sprint, release of barren koe net ymportearre wurde: __reference__",
   "scrum-import-sprint-finished": "In kaart is net nei in ôfsletten sprint ferpleatst: __reference__",
-  "scrum-import-into-board-hint": "Kies in WeKan-boerdeksport of in Scrum-oerdrachtbestân. Sprints en releases dy't dit boerd al hat, wurde keppele, nea dûbele. Kaarten wurde fûn op ID, of op kaartnûmer en titel; kaarten dy't net oerienkomme wurde neamd en net feroare. Besjoch earst it foarbyld om te sjen wat der feroarje sil."
+  "scrum-import-into-board-hint": "Kies in WeKan-boerdeksport of in Scrum-oerdrachtbestân. Sprints en releases dy't dit boerd al hat, wurde keppele, nea dûbele. Kaarten wurde fûn op ID, of op kaartnûmer en titel; kaarten dy't net oerienkomme wurde neamd en net feroare. Besjoch earst it foarbyld om te sjen wat der feroarje sil.",
+  "scrum-history-checkpoint-stuck": "In ûngedien meitsjen, opnij dwaan of weromsetten fan Scrum-wizigingen is stoppe op in konflikt. Scrum-bewurkings op dit boerd binne blokkearre oant it oplost is.",
+  "scrum-history-checkpoint-ask-admin": "In boerdbehearder kin it weromdraaie of it boerd hâlde sa't it is."
 }

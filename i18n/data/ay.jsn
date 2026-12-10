@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Mä sprint jan ukax mistuwix aka pirqan maya sipan juk'ampimpiw kikipt'i: __reference__",
   "scrum-import-record-not-imported": "Mä sprint, mistuwi jan ukax jach'a urux janiw apanitäkaspati: __reference__",
   "scrum-import-sprint-finished": "Mä tarjetax janiw tukuyat sprint ukar unxtayatäkiti: __reference__",
-  "scrum-import-into-board-hint": "Mä WeKan pirqa mistuyäwi jan ukax Scrum apayañ qillqat ajlliña. Aka pirqan utjki uka sprints ukat mistuwinakax chinuntatawa, janiw pä kuti luratäkiti. Tarjetanakax ID ukampi, jan ukax tarjeta jakhumpi sutimpi kikipt'ayatawa; jan kikipki uka tarjetanakax qillqatawa ukat jan mayjt'ayatäkiwa. Kunas mayjt'ani uk uñjañatakix nayraqat uñakipaña."
+  "scrum-import-into-board-hint": "Mä WeKan pirqa mistuyäwi jan ukax Scrum apayañ qillqat ajlliña. Aka pirqan utjki uka sprints ukat mistuwinakax chinuntatawa, janiw pä kuti luratäkiti. Tarjetanakax ID ukampi, jan ukax tarjeta jakhumpi sutimpi kikipt'ayatawa; jan kikipki uka tarjetanakax qillqatawa ukat jan mayjt'ayatäkiwa. Kunas mayjt'ani uk uñjañatakix nayraqat uñakipaña.",
+  "scrum-history-checkpoint-stuck": "Scrum mayjt'awinakan mä jan luratäkaspas ukham luraña, wasitat luraña jan ukax kutt'ayañax mä ch'axwawin sayt'i. Aka pirqan Scrum askichawinakax askichatäñkamaw jark'ata.",
+  "scrum-history-checkpoint-ask-admin": "Mä pirqa apnaqiriw qhiparu kutt'ayaspa jan ukax pirqa kunjamäki ukham imaspa."
 }

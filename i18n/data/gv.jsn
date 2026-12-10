@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Ta sprint ny livrey cordail rish ny smoo na fer er y voayrd shoh: __reference__",
   "scrum-import-record-not-imported": "Cha dod sprint, livrey ny taghyrt ve currit stiagh: __reference__",
   "scrum-import-sprint-finished": "Cha row kaart scughit gys sprint jeant: __reference__",
-  "scrum-import-into-board-hint": "Reih cur magh boayrd WeKan ny coadan aa-chur Scrum. Ta sprintyn as livreeyn t'ec y voayrd shoh hannah kianglt, as cha nel ad doopleit dy bragh. Ta kaartyn cordit liorish ID, ny liorish earroo as ard-ennym y chaart; ta kaartyn nagh vel cordail ayns rolley as faagit gyn caghlaa. Jeeagh er hoshiaght dy akin cre vees caghlaait."
+  "scrum-import-into-board-hint": "Reih cur magh boayrd WeKan ny coadan aa-chur Scrum. Ta sprintyn as livreeyn t'ec y voayrd shoh hannah kianglt, as cha nel ad doopleit dy bragh. Ta kaartyn cordit liorish ID, ny liorish earroo as ard-ennym y chaart; ta kaartyn nagh vel cordail ayns rolley as faagit gyn caghlaa. Jeeagh er hoshiaght dy akin cre vees caghlaait.",
+  "scrum-history-checkpoint-stuck": "Ren gaase, aa-yannoo ny aa-hoie caghlaaghyn Scrum scuirr er streeu. Ta caghlaaghyn Scrum er y voayrd shoh lhiettit derrey t'eh reaghit.",
+  "scrum-history-checkpoint-ask-admin": "Foddee reireyder boayrd chyndaa eh erash ny freayll y boayrd myr t'eh."
 }

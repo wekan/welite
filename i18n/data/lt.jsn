@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprintas arba laida atitinka daugiau nei vieną šios lentos įrašą: __reference__",
   "scrum-import-record-not-imported": "Nepavyko importuoti sprinto, laidos arba įvykio: __reference__",
   "scrum-import-sprint-finished": "Kortelė nebuvo perkelta į užbaigtą sprintą: __reference__",
-  "scrum-import-into-board-hint": "Pasirinkite WeKan lentos eksportą arba Scrum perkėlimo failą. Šioje lentoje jau esantys sprintai ir laidos susiejami, niekada nedubliuojami. Kortelės susiejamos pagal ID arba kortelės numerį ir pavadinimą; neatitikusios kortelės išvardijamos ir paliekamos nepakeistos. Pirmiausia peržiūrėkite, kas bus pakeista."
+  "scrum-import-into-board-hint": "Pasirinkite WeKan lentos eksportą arba Scrum perkėlimo failą. Šioje lentoje jau esantys sprintai ir laidos susiejami, niekada nedubliuojami. Kortelės susiejamos pagal ID arba kortelės numerį ir pavadinimą; neatitikusios kortelės išvardijamos ir paliekamos nepakeistos. Pirmiausia peržiūrėkite, kas bus pakeista.",
+  "scrum-history-checkpoint-stuck": "Scrum pakeitimų atšaukimas, pakartojimas arba atkūrimas sustojo dėl konflikto. Scrum redagavimas šioje lentoje užblokuotas, kol konfliktas bus išspręstas.",
+  "scrum-history-checkpoint-ask-admin": "Lentos administratorius gali grąžinti pakeitimus arba palikti lentą tokią, kokia ji yra."
 }

@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Un'iteratzione o una versione currispondet a prus de unu registru in custa tàula: __reference__",
   "scrum-import-record-not-imported": "Non s'est pòdidu importare un'iteratzione, una versione o unu eventu: __reference__",
   "scrum-import-sprint-finished": "Una carta non est istada mòvida a un'iteratzione acabada: __reference__",
-  "scrum-import-into-board-hint": "Sèbera unu documentu de esportatzione de una tàula WeKan o de trasferimentu Scrum. Is iteratziones e versiones chi sunt giai in custa tàula sunt collegadas, mai duplicadas. Is cartas sunt assotziadas pro ID, o pro nùmeru e tìtulu de sa carta; is cartas chene currispondèntzia sunt elencadas e lassadas chene cambiamentos. Càstia prima s'anteprima pro bìdere ite at a cambiare."
+  "scrum-import-into-board-hint": "Sèbera unu documentu de esportatzione de una tàula WeKan o de trasferimentu Scrum. Is iteratziones e versiones chi sunt giai in custa tàula sunt collegadas, mai duplicadas. Is cartas sunt assotziadas pro ID, o pro nùmeru e tìtulu de sa carta; is cartas chene currispondèntzia sunt elencadas e lassadas chene cambiamentos. Càstia prima s'anteprima pro bìdere ite at a cambiare.",
+  "scrum-history-checkpoint-stuck": "Unu annullamentu, unu torramentu a fàghere o unu riprìstinu de cambiamentos Scrum s'est firmadu pro unu cunflitu. Is modìficas Scrum in custa tàula sunt blocadas fintzas a cando si risolvet.",
+  "scrum-history-checkpoint-ask-admin": "Unu amministradore de sa tàula podet torrare in segus o mantènnere sa tàula comente est."
 }

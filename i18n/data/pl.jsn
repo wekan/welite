@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint lub wydanie pasuje do kilku elementów na tej tablicy: __reference__",
   "scrum-import-record-not-imported": "Nie można zaimportować sprintu, wydania lub wydarzenia: __reference__",
   "scrum-import-sprint-finished": "Karta nie została przeniesiona do zakończonego sprintu: __reference__",
-  "scrum-import-into-board-hint": "Wybierz eksport tablicy WeKan lub plik przenoszenia Scrum. Sprinty i wydania już istniejące na tej tablicy są łączone, nigdy powielane. Karty są dopasowywane według ID albo numeru karty i tytułu; karty bez dopasowania są wyświetlane na liście i pozostawiane bez zmian. Najpierw sprawdź podgląd, aby zobaczyć planowane zmiany."
+  "scrum-import-into-board-hint": "Wybierz eksport tablicy WeKan lub plik przenoszenia Scrum. Sprinty i wydania już istniejące na tej tablicy są łączone, nigdy powielane. Karty są dopasowywane według ID albo numeru karty i tytułu; karty bez dopasowania są wyświetlane na liście i pozostawiane bez zmian. Najpierw sprawdź podgląd, aby zobaczyć planowane zmiany.",
+  "scrum-history-checkpoint-stuck": "Cofanie, ponawianie lub przywracanie zmian Scrum zatrzymało się z powodu konfliktu. Edycja Scrum na tej tablicy jest zablokowana do jego rozwiązania.",
+  "scrum-history-checkpoint-ask-admin": "Administrator tablicy może wycofać zmiany lub zachować tablicę bez zmian."
 }

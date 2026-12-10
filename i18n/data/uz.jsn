@@ -2437,5 +2437,7 @@
   "scrum-import-record-ambiguous": "Sprint yoki reliz bu taxtadagi bir nechtasiga mos keladi: __reference__",
   "scrum-import-record-not-imported": "Sprint, reliz yoki hodisani import qilib boʻlmadi: __reference__",
   "scrum-import-sprint-finished": "Karta tugagan sprintga koʻchirilmadi: __reference__",
-  "scrum-import-into-board-hint": "WeKan taxta eksportini yoki Scrum koʻchirish faylini tanlang. Bu taxtada allaqachon mavjud sprint va relizlar bilan bogʻlanish yaratiladi, ular takroran yaratilmaydi. Kartalar identifikator yoki karta raqami va sarlavhasi boʻyicha moslanadi; mos kelmagan kartalar sanab oʻtiladi va oʻzgartirilmaydi. Nimalar oʻzgarishini koʻrish uchun avval oldindan koʻrishdan foydalaning."
+  "scrum-import-into-board-hint": "WeKan taxta eksportini yoki Scrum koʻchirish faylini tanlang. Bu taxtada allaqachon mavjud sprint va relizlar bilan bogʻlanish yaratiladi, ular takroran yaratilmaydi. Kartalar identifikator yoki karta raqami va sarlavhasi boʻyicha moslanadi; mos kelmagan kartalar sanab oʻtiladi va oʻzgartirilmaydi. Nimalar oʻzgarishini koʻrish uchun avval oldindan koʻrishdan foydalaning.",
+  "scrum-history-checkpoint-stuck": "Scrum oʻzgarishlarini bekor qilish, qayta bajarish yoki tiklash ziddiyat tufayli toʻxtagan. Ziddiyat hal qilinmaguncha bu taxtada Scrum tahrirlari bloklangan.",
+  "scrum-history-checkpoint-ask-admin": "Taxta maʼmuri orqaga qaytarishi yoki taxtani shu holicha saqlashi mumkin."
 }
