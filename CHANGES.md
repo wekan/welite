@@ -2010,8 +2010,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Verify shared native People administration using the cookie-free sign-in
   response, which carries its session in the rendered form.
 
-- Verify that a list with a MongoDB ObjectId can be exported as a selected
-  root without including unrelated cards or attachments.
+- The shared HTML4 suite expects HTTP 200 for an explicitly selected list
+  with a MongoDB ObjectId and checks that the export contains that list
+  alone, with no cards or attachments. Mixed edit or save requests still
+  reject out-of-scope roots with HTTP 400. See [the updated fixture](https://github.com/wekan/welite/commit/03f705ca854d0aca044191e97290c6544d7171bc).
 
 - Verify REST list-scoped exports against shared storage, including empty
   results for a list ID absent from the board.
