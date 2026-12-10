@@ -78,6 +78,9 @@ begin
   ExpectReplacement('a]^-b','[\]\^\-]+','g','X','aXb');
   ExpectReplacement('a'+#8+#9+#10+'b','[\b\s]+','g','X','aXb');
   ExpectFallback('abc','[a-\d]','','X');
+  ExpectReplacement('猫ABCabc!','[\x41-\x{43}]','gi','X','猫XXXXXX!');
+  ExpectReplacement('a]-z','[\x5d\x2d]+','g','X','aXz');
+  if ParamStr(1)='portable' then ExpectFallback('a','[\xG0]','','X');
   ExpectFallback('abc','[z-a]','','X');
   ExpectReplacement('猫12'+#10+'123'+#10+'45','^\d{2}$','gm','X','猫12'+#10+'123'+#10+'X');
   ExpectReplacement('12'+#10+'3','^\d+?$','gm','X','X'+#10+'X');

@@ -31,12 +31,33 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
       Result:=(Position>=1) and (Position<=Length(Value)) and
         (Value[Position] in ['a'..'z','A'..'Z','0'..'9','_']);
+    end;
+
+    function ReadHexEscape(var Position:SizeInt; Last:SizeInt; out Number:Integer):Boolean;
+    var First,Finish,Index:SizeInt;
+    begin
+      Result:=False;
+      First:=Position;
+      Finish:=First+1;
+      if (First<=Last) and (Pattern[First]='{') then
+      begin
+        Inc(First);
+        Finish:=PosEx('}',Pattern,First)-1;
+        if Finish>=Last then Exit;
+        Position:=Finish+2;
+      end
+      else Position:=Finish+1;
+      if (Finish<First) or (Finish>Last) or (Finish-First>=6) then Exit;
+      for Index:=First to Finish do
+        if not (Pattern[Index] in ['0'..'9','a'..'f','A'..'F']) then Exit;
+      Result:=TryStrToInt('$'+Copy(Pattern,First,Finish-First+1),Number) and
+        (Number<=$10FFFF) and ((Number<$D800) or (Number>$DFFF));
     end;
 
     function ParseBracketClass:Boolean;
@@ -50,6 +71,7 @@ var
       Members:set of AnsiChar;
 
       function ReadMember(out ByteValue:AnsiChar; out SingleByte:Boolean):Boolean;
+      var Number:Integer;
       begin
         Result:=False;
         if Index>=AtomEnd then Exit;
@@ -69,6 +91,11 @@ var
             'S': Members:=Members+(AllBytes-SpaceBytes);
             'w': Members:=Members+WordBytes;
             'W': Members:=Members+(AllBytes-WordBytes);
+            'x':
+              begin
+                if not ReadHexEscape(Index,AtomEnd-1,Number) or (Number>127) then Exit;
+                ByteValue:=AnsiChar(Number);
+              end;
             'b': ByteValue:=#8;
             't': ByteValue:=#9;
             'n': ByteValue:=#10;
@@ -273,20 +300,8 @@ var
           'r': Ch:=#13;
           'x':
           begin
-            HexStart:=PatternAt+1;
-            HexEnd:=HexStart+1;
-            if (HexStart<=Length(Pattern)) and (Pattern[HexStart]='{') then
-            begin
-              Inc(HexStart);
-              HexEnd:=PosEx('}',Pattern,HexStart)-1;
-              PatternAt:=HexEnd+2;
-            end
-            else PatternAt:=HexEnd+1;
-            if (HexEnd<HexStart) or (HexEnd>Length(Pattern)) or (HexEnd-HexStart>=6) then Exit;
-            for Digit:=HexStart to HexEnd do
-              if not (Pattern[Digit] in ['0'..'9','a'..'f','A'..'F']) then Exit;
-            if not TryStrToInt('$'+Copy(Pattern,HexStart,HexEnd-HexStart+1),Code) or
-              (Code>$10FFFF) or ((Code>=$D800) and (Code<=$DFFF)) then Exit;
+            Inc(PatternAt);
+            if not ReadHexEscape(PatternAt,Length(Pattern),Code) then Exit;
             if Code<=$FFFF then Scalar:=WideChar(Code)
             else
             begin
