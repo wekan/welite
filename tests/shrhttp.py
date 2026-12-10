@@ -1045,13 +1045,17 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 client.command({'update':'cards','updates':[dict(q={'_id':card['_id']},
                     u={'$set':{'title':'Scoped @user','dueAt':DateMs(1780876800000),'scrum':{'acceptanceCriteria':'Review @user'}}})]})
                 try:
-                    scoped_url=export_path+'?'+urlencode(dict(cardId=card['_id'],fields='title,people,scrum',attachments='false'))
+                    client.command({'insert':'cards','documents':[dict(_id='export-subtask',title='Child @user',
+                        boardId='b',listId='l',swimlaneId='s',parentId=card['_id'])]})
+                    scoped_url=export_path+'?'+urlencode(dict(cardId=card['_id'],fields='title,people,scrum,subtasks',attachments='false'))
                     status,_,body=request('GET',scoped_url,token=token)
                     assert status==200,(status,body)
                     scoped=json.loads(body)
                     exported_card,=scoped['cards']
                     assert exported_card['_id']==card['_id'] and exported_card['title']=='Scoped @user1',scoped
                     assert exported_card['scrum']['acceptanceCriteria']=='Review @user1',scoped
+                    subtask,=scoped['subtaskItems']
+                    assert subtask['title']=='Child @user1' and subtask['parentId']==card['_id'],subtask
                     assert {row['username'] for row in scoped['users']}=={'user1'},scoped
                     status,_,body=request('GET',scoped_url.replace('/export?', '/exportZip?'),token=token)
                     assert status==200,status
@@ -1088,6 +1092,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
+                    client.command({'delete':'cards','deletes':[dict(q={'_id':'export-subtask'},limit=1)]})
                     changes={'$set':{'title':original_card['title']}}
                     if 'scrum' in original_card:changes['$set']['scrum']=original_card['scrum']
                     else:changes['$unset']={'scrum':''}

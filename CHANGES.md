@@ -16,6 +16,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The board anonymizer rewrites mentions in exported subtask titles and
   descriptions. The checked Pascal fixture verifies the alias and preserves
   the parent card ID.
+  The live linked SQLite HTTP suite also verifies both fields in a scoped
+  JSON download.
 
 - todo.txt and Taskwarrior downloads apply the board anonymizer and appear
   in the export menu. The linked SQLite HTTP suite verified aliased card
