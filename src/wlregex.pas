@@ -3,7 +3,7 @@ unit wlregex;
 interface
 function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
 implementation
-uses SysUtils,Dynlibs;
+uses SysUtils,StrUtils,Dynlibs;
 
 type
   TOffsets=array[0..199] of SizeUInt;
@@ -30,6 +30,37 @@ var
   ErrorAt,Start,Last,A,B:SizeUInt; Offsets:POffsets;
   Flag,Next:Char; Global:Boolean;
 
+  function ReplaceLiteralPattern:Boolean;
+  var Cursor,Found,J:SizeInt; Text:string; Ch:Char;
+  begin
+    Result:=False;
+    if (Pattern='') or ((Flags<>'') and (Flags<>'g')) then Exit;
+    for Ch in Pattern do
+      if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|',#92] then Exit;
+    Text:=''; J:=1;
+    while J<=Length(Replacement) do
+    begin
+      if (Replacement[J]='$') and (J<Length(Replacement)) then
+        case Replacement[J+1] of
+          '$': begin Text:=Text+'$'; Inc(J,2); Continue; end;
+          '&': begin Text:=Text+Pattern; Inc(J,2); Continue; end;
+        end;
+      Text:=Text+Replacement[J];
+      Inc(J);
+    end;
+    Cursor:=1;
+    repeat
+      Found:=PosEx(Pattern,Value,Cursor);
+      if Found=0 then Break;
+      if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
+      Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
+      Cursor:=Found+Length(Pattern);
+    until not Global;
+    if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
+    Output:=Output+Copy(Value,Cursor,MaxInt);
+    Result:=True;
+  end;
+
   procedure Append(const Text:string);
   begin
     if Length(Text)>OutputLimit-Length(Output) then raise ERangeError.Create('String Template output limit');
@@ -50,6 +81,8 @@ begin
       'u': ;
       else Exit;
     end;
+  if ReplaceLiteralPattern then Exit(True);
+  Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
   if Lib=NilHandle then Lib:=LoadLibrary('/opt/homebrew/opt/pcre2/lib/libpcre2-8.0.dylib');
