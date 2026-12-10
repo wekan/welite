@@ -50,7 +50,13 @@ var
       if Finish>=Last then Exit;
       Position:=Finish+2;
     end
-    else Position:=Finish+1;
+    else
+    begin
+      Finish:=First-1;
+      while (Finish<Last) and (Finish<First+1) and
+        (Pattern[Finish+1] in ['0'..'9','a'..'f','A'..'F']) do Inc(Finish);
+      Position:=Finish+1;
+    end;
     if (Finish<First) or (Finish>Last) or (Finish-First>=6) then Exit;
     for Index:=First to Finish do
       if not (Pattern[Index] in ['0'..'9','a'..'f','A'..'F']) then Exit;

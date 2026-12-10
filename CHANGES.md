@@ -259,6 +259,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Mixed sequences can quantify hexadecimal escapes for ASCII and
   supplementary Unicode characters. The forced-portable suite verifies
   capture substitution and rejects surrogate escapes.
+  Unbraced hexadecimal escapes accept one or two digits in literals, ranges
+  and quantified captures.
   Mixed sequences also accept `\Q…\E` quoted literals alongside repeats
   and captures, including Unicode and quotes that extend to the pattern end.
   Shared Chromium coverage verifies quoted captures in both card views.

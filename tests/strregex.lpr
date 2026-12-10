@@ -384,5 +384,9 @@ begin
   ExpectReplacement(#13+#10+#10+'b','(\R{1,2})','','<$1>','<'+#13+#10+#10+'>b');
   ExpectReplacement(#13+#10+#10+'b','(\R{1,2}?)','','<$1>','<'+#13+#10+'>'+#10+'b');
   ExpectReplacement(#13+#10+'b','^\R*\nb$','','X',#13+#10+'b');
+  ExpectReplacement(#10+#10+'12','(\xA+)(\d+)','','<$2:$1>','<12:'+#10+#10+'>');
+  ExpectReplacement(#9+#10+'x','[\x9-\xA]+','','X','Xx');
+  ExpectReplacement(#10+'Z','(\xA)(Z)','','<$2>','<Z>');
+  if ParamStr(1)='portable' then ExpectFallback('Z','\xZ','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
