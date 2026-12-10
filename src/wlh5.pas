@@ -4026,14 +4026,17 @@ end;
 
 function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, FoldCardId: string;
   Writable, ShowTitle, ShowDue: Boolean): string;
-var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText: string; Folded, Finished: Boolean; Done, Total, Percent: Int64; PercentText: string;
+var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText: string; Folded, Finished, DragEnabled, Sortable, Handles: Boolean; Done, Total, Percent: Int64; PercentText: string;
 begin
   Result := '';
   ChecklistId := '';
   Folded := False;
+  Sortable := False;
+  DragEnabled := Writable and BoardAllows(Db, BoardId, 'allowsChecklistItemDragging');
+  Handles := DragEnabled and ProfileFlag(Db, UserId, 'showDesktopDragHandles');
   Rows := Db.Query('WITH progress AS (SELECT checklistId,COUNT(*) AS total,SUM(CASE WHEN isFinished=1 THEN 1 ELSE 0 END) AS done ' +
     'FROM checklist_items WHERE cardId=' + QuotedStr(CardId) + ' GROUP BY checklistId) ' +
-    'SELECT c.id,c.title,i.id,i.title,i.isFinished,c.dueAt,COALESCE(p.done,0),COALESCE(p.total,0) FROM checklists c ' +
+    'SELECT c.id,c.title,i.id,i.title,i.isFinished,c.dueAt,COALESCE(p.done,0),COALESCE(p.total,0),COALESCE(c.hideAllChecklistItems,0),COALESCE(c.hideCheckedChecklistItems,0) FROM checklists c ' +
     'LEFT JOIN progress p ON p.checklistId=c.id LEFT JOIN checklist_items i ' +
     'ON i.checklistId=c.id AND i.cardId=c.cardId AND COALESCE(c.hideAllChecklistItems,0)=0 ' +
     'AND (COALESCE(c.hideCheckedChecklistItems,0)=0 OR COALESCE(i.isFinished,0)=0) WHERE c.cardId=' + QuotedStr(CardId) +
@@ -4075,14 +4078,23 @@ begin
             PercentText + '%"></div></div></div>';
         end;
       end;
-      if not Folded then Result := Result + '<div class="minicard-checklist-items js-checklist-items">';
+      Sortable := DragEnabled and (Row[8] <> '1') and (Row[9] <> '1');
+      if not Folded then
+      begin
+        Result := Result + '<div class="minicard-checklist-items js-checklist-items"';
+        if Sortable then Result := Result + ' data-sort-url="' +
+          HtmlAttr('/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/checklists/' + HTTPEncode(ChecklistId) + '/items/sort') +
+          '" data-handles="' + IfThen(Handles, 'true', 'false') + '"';
+        Result := Result + '>';
+      end;
     end;
     if Folded or (Row[2] = '') then Continue;
     Finished := Row[4] = '1';
     Result := Result + '<div class="minicard-checklist-item js-checklist-item' + IfThen(Finished, ' is-checked', '') +
       '" data-item="' + HtmlAttr(Row[2]) + '">' + IfThen(Writable, SelectionCheckbox(Words, 'item', Row[2], Row[3]), '') +
       '<span aria-hidden="true" class="materialCheckBox' + IfThen(Finished, ' is-checked', '') +
-      '"></span><span class="item-title">' + E(Row[3]) + '</span></div>';
+      '"></span>' + IfThen(Sortable and Handles, '<span class="fa fa-arrows checklistitem-handle" title="' +
+        HtmlAttr(Words.Text('move-scope', 'Move')) + '"></span>', '') + '<span class="item-title">' + E(Row[3]) + '</span></div>';
   end;
   if ChecklistId <> '' then Result := Result + IfThen(Folded, '</div>', '</div></div>');
 end;

@@ -2103,6 +2103,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Reorder items directly on a minicard checklist. Drag the item or its
+  handle, according to the desktop drag-handle preference. The order
+  is saved and remains after reloading the board.
 - Show checklist progress on minicards. Hidden items still count, and
   folding a checklist keeps its progress visible.
 - Show checklist previews and counts on linked minicards when the viewer
