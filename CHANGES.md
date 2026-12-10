@@ -11,6 +11,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   preserved and protected values masked.
   The full linked SQLite HTTP suite passed with the same batch size.
 
+## Shared browser coverage
+
+- The full rule trigger variable spec now uses the same manifest entry as
+  Weddy. All 69 cases passed against WeLite in macOS WebKit, covering trigger
+  matching, field help, and variable insertion in localized editors.
+
 ## Imported people
 
 - The full upstream Excel import and board PDF export spec is registered
