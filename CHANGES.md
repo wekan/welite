@@ -13,9 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
-- Opening a card from Table view preserves table search, sort, page,
-  swimlane grouping, and board filters in the card link. The focused
-  WebKit case verifies the Table state after opening a card.
+- Opening and closing a card from Table view preserves table search, sort,
+  page, swimlane grouping, and board filters. The focused WebKit case
+  verifies that closing the card returns to the same Table results.
 
 - Table view displays sortable member, assignee, and label columns.
   WebKit checks the three cells and verifies that a label search finds

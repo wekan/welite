@@ -7519,6 +7519,9 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
     if Query <> nil then
       for Key in Keys do
         if Query.Values[Key] <> '' then Result := Result + '&' + Key + '=' + HTTPEncode(Query.Values[Key]);
+    if (View='table') and (Query<>nil) then
+      for Key in ['tableSearch','tableSort','tableDirection','tablePage','tableGroup'] do
+        if Query.Values[Key]<>'' then Result:=Result+'&'+Key+'='+HTTPEncode(Query.Values[Key]);
     Result := HtmlAttr(Result);
   end;
   function OrderedViewLinks(const Links:array of string):string;
@@ -8038,7 +8041,7 @@ begin
         HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '" aria-label="' +
         HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '">&#9776;</a>';
     Details := Details +
-      '<a class="js-close-card-details" href="' + HtmlAttr(Route) + '" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) +
+      '<a class="js-close-card-details" href="' + IfThen(TableView,ViewLink('table'),HtmlAttr(Route)) + '" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) +
       '" up-follow up-target=".board-wrapper">&times;</a></div>';
     Details := Details + CardWatchLink(Db, Words, S, BoardId, CardId);
     if BoardSettingFlag(Db, BoardId, 'allowsCoverAttachmentOnCard', True) and
