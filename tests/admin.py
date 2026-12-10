@@ -118,6 +118,11 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 con.execute("INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,dateLastActivity,createdAt,modifiedAt) "
                             "VALUES('moving-card','lane-source','moving-lane','shared-list','Moving card',?,'now','now','now')",
                             (user_id,))
+                con.execute("INSERT INTO lists(id,boardId,swimlaneId,title,createdAt,scrum_category) VALUES "
+                            "('legacy-list','lane-source','','Legacy category','now','done')")
+                con.execute("INSERT INTO cards(id,boardId,swimlaneId,listId,title,userId,dateLastActivity,createdAt,modifiedAt) "
+                            "VALUES('legacy-card','lane-source','moving-lane','legacy-list','Legacy card',?,'now','now','now')",
+                            (user_id,))
                 con.execute("CREATE TABLE IF NOT EXISTS _wl_scrum_containers "
                             "(kind TEXT,id TEXT,boardId TEXT,document TEXT,PRIMARY KEY(kind,id,boardId))")
                 con.execute("INSERT INTO _wl_scrum_containers VALUES ('list','shared-list','lane-source',?)",
@@ -134,6 +139,11 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 assert con.execute("SELECT boardId FROM lists WHERE id='shared-list'").fetchone() == ('lane-source',)
                 metadata, = con.execute("SELECT document FROM _wl_scrum_containers WHERE kind='list' AND id=?", (list_id,)).fetchone()
                 assert json.loads(metadata) == {'_id':list_id,'boardId':'lane-target','scrumRevision':8,'scrum':{'category':'doing'}}
+                assert con.execute(
+                    "SELECT c.swimlaneId,l.swimlaneId,l.scrum_category FROM cards c JOIN lists l ON l.id=c.listId "
+                    "WHERE c.id='legacy-card' AND c.boardId='lane-target' AND l.boardId='lane-target'"
+                ).fetchone() == ('moving-lane', 'moving-lane', 'done')
+                assert con.execute("SELECT scrum_category FROM lists WHERE id='legacy-list' AND boardId='lane-source'").fetchone() == ('done',)
             print('PASS: native cross-board swimlane move preserves shared list placement and Scrum revision')
             with sqlite3.connect(db) as con:
                 passwords=[json.loads(row[0])['password'] for row in con.execute("SELECT services_json FROM users WHERE username IN ('administrator','member') ORDER BY username")]
