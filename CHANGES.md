@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Nullboard and Kanri downloads apply user anonymization and appear in
+  the board export menu. The linked SQLite HTTP suite verifies aliased
+  card text in both formats.
+
 - Anonymized exports remove OpenProject principal links from dropdown
   options and retain version links. The checked Pascal fixture verifies both.
 
