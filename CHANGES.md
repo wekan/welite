@@ -153,6 +153,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   patterns such as `\d+?` and `\d{2,4}?`.
   Regex replacement tokens can insert the text before or after a match,
   including on hosts without PCRE2.
+  Shared Chromium coverage verifies the rendered result in minicards and
+  open card details.
   Plain patterns also support ASCII word boundaries with `\b`, including
   whole-word replacement and insertion at word edges.
   Use `\B` to match positions that are not ASCII word boundaries.

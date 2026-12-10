@@ -710,3 +710,4 @@ string-template-context.e2e.js: String Template regex substitutes global matches
 string-template-context.e2e.js: String Template regex replaces only complete matching lines
 string-template-context.e2e.js: String Template regex replaces escaped Unicode code points
 string-template-context.e2e.js: String Template regex applies greedy and lazy bounded repetition
+string-template-context.e2e.js: String Template regex substitutes the text before and after each match
