@@ -165,6 +165,14 @@ var
     IsSingle,HighSingle:Boolean;
     Members:set of AnsiChar;
 
+    procedure AddClassRange(First,Last:Integer);
+    begin
+      Endpoint:=Length(ClassRanges);
+      SetLength(ClassRanges,Endpoint+1);
+      ClassRanges[Endpoint].First:=First;
+      ClassRanges[Endpoint].Last:=Last;
+    end;
+
     function ReadPosixClass:Boolean;
     const Letters=['a'..'z','A'..'Z'];
     var Finish:SizeInt; Name:string; Bytes:TClassBytes; Invert:Boolean;
@@ -281,15 +289,21 @@ var
           not HighSingle or (HighCode<LowCode) then Exit;
       end;
       if not IsSingle then Continue;
-      for Endpoint:=LowCode to Min(HighCode,127) do Include(Members,AnsiChar(Endpoint));
-      if HighCode>127 then
+      if (Options and Caseless)<>0 then
       begin
-        if (Options and Caseless)<>0 then Exit;
-        Endpoint:=Length(ClassRanges);
-        SetLength(ClassRanges,Endpoint+1);
-        ClassRanges[Endpoint].First:=Max(LowCode,128);
-        ClassRanges[Endpoint].Last:=HighCode;
+        if LowCode=HighCode then
+          case LowCode of
+            $212A: begin LowCode:=Ord('K'); HighCode:=LowCode; end;
+            $017F: begin LowCode:=Ord('S'); HighCode:=LowCode; end;
+          end;
+        if HighCode>127 then Exit;
+        if ((LowCode<=Ord('K')) and (HighCode>=Ord('K'))) or
+           ((LowCode<=Ord('k')) and (HighCode>=Ord('k'))) then AddClassRange($212A,$212A);
+        if ((LowCode<=Ord('S')) and (HighCode>=Ord('S'))) or
+           ((LowCode<=Ord('s')) and (HighCode>=Ord('s'))) then AddClassRange($017F,$017F);
       end;
+      for Endpoint:=LowCode to Min(HighCode,127) do Include(Members,AnsiChar(Endpoint));
+      if HighCode>127 then AddClassRange(Max(LowCode,128),HighCode);
     end;
     ClassBytes:=Members;
     if (Options and Caseless)<>0 then
@@ -1099,8 +1113,6 @@ var
               if (At>Length(Pattern)) or
                  not ParseBracketClass(Pattern,StartAt,At,Atom.ClassBytes,Atom.WhitespaceKinds,Atom.ClassRanges,Atom.Negated) then Exit;
               Inc(At);
-              if CaselessMode and ((Pos(#$E2#$84#$AA,Value)>0) or
-                (Pos(#$C5#$BF,Value)>0)) then Exit;
               Atom.Kind:='[';
             end;
           '.': Atom.Kind:='.';

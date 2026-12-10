@@ -412,5 +412,12 @@ begin
   ExpectReplacement('KK','K','gi','X','XX');
   ExpectReplacement('Ka12','(k)(a\d+)','i','<$2:$1>','<a12:K>');
   ExpectReplacement('Ka12','(k)(a\d+)','','X','Ka12');
+  ExpectReplacement('kKK sſS','([k]+)','gi','<$1>','<kKK> sſS');
+  ExpectReplacement('kKK sſS','([ſ]+)','gi','<$1>','kKK <sſS>');
+  ExpectReplacement('Kaſ','[^k-s]+','gi','X','KXſ');
+  ExpectReplacement('KſA','[\w]+','gi','X','KſX');
+  ExpectReplacement('KſA','[\W]+','gi','X','XA');
+  ExpectReplacement('KſA','[[:alpha:]]+','gi','X','KſX');
+  ExpectReplacement('Ka12','([k])([a-z]\d+)','i','<$2:$1>','<a12:K>');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
