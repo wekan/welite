@@ -1763,13 +1763,16 @@ var
             RepeatMin:=Atom.Minimum;
             RepeatMax:=Atom.Maximum;
             if (RepeatMin=1) and (RepeatMax=1) then Continue;
-            // Combine greedy noncapturing repeats when the iteration
-            // count is fixed or the inner atom can consume one character.
+            // Each iteration count covers an interval of widths. The
+            // intervals join when the first reaches the width just
+            // before the second starts. Later intervals only widen.
             if not Atom.Lazy and (GroupWidth=1) and
                (Length(Captures)=GroupCaptures[Depth]) and
                not Atoms[GroupStart].Lazy and not Atoms[GroupStart].Assertion and
                (Atoms[GroupStart].OptionalWidth=0) and (Atoms[GroupStart].Kind<>'R') and
-               ((RepeatMin=RepeatMax) or (Atoms[GroupStart].Minimum<=1)) and
+               ((RepeatMin=RepeatMax) or
+                (Int64(RepeatMin)*(Atoms[GroupStart].Maximum-Atoms[GroupStart].Minimum)+1>=
+                 Atoms[GroupStart].Minimum)) and
                (Atoms[GroupStart].Minimum<=MaxInt div Max(1,RepeatMin)) and
                ((RepeatMax<MaxInt) or (Atoms[GroupStart].Minimum>0)) then
             begin

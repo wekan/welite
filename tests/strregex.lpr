@@ -326,6 +326,11 @@ begin
   ExpectReplacement(StringOfChar('a',399),'^(?:a{2,3}){200}$','','X',StringOfChar('a',399));
   ExpectReplacement(StringOfChar('a',601),'^(?:a{2,3}){200}$','','X',StringOfChar('a',601));
   ExpectReplacement('aaa','^(?:a{2}){1,2}$','','X','aaa');
+  ExpectReplacement(StringOfChar('a',801),'^(?:a{2,3}){200,300}(a+)$','','<$1>','<a>');
+  ExpectReplacement(StringOfChar('a',901),'^(?:a{2,3}){200,300}$','','X',StringOfChar('a',901));
+  ExpectReplacement('aaaaaaa','^(?:a{3,4}){1,2}$','','X','X');
+  ExpectReplacement('aaaaa','^(?:a{3,4}){1,2}$','','X','aaaaa');
+
   ExpectReplacement(StringOfChar('a',300),'^(?:a?){200,300}a$','','X','X');
   ExpectReplacement(StringOfChar('a',301),'^(?:a?){200,300}$','','X',StringOfChar('a',301));
   ExpectReplacement('b','^(?:a?){200,300}b$','','X','X');
