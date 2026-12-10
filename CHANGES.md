@@ -680,6 +680,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   in chunks, and Sprints refreshes the progress while it runs.
   Alternate board views skip rendering the regular swimlane canvas. Shared
   Chromium coverage verifies a 10,001-card sprint close and its final report.
+  It also verifies that a metadata-heavy close spans several History rows
+  and one undo restores all 800 card assignments and the active sprint.
 
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies
