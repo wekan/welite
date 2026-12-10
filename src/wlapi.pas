@@ -6337,6 +6337,15 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Task.Get('name',''),
         'description',Task.Get('notes',''),'dueComplete',Task.Get('completed',False),'sort',I]);
       Cards.Add(Card);
+      Entry:=ChildObject(Task,'assignee');
+      if Entry<>nil then
+      begin
+        Name:=Entry.Get('email','');
+        if Name='' then Name:=Entry.Get('name','');
+        if Name='' then Name:=Entry.Get('gid','');
+        Name:=ImportAuthorIdentity(Authors,Name);
+        if Name<>'' then Card.Add('assignees',TJSONArray.Create([Name]));
+      end;
       if Task.Get('due_at','')<>'' then CopyDate(Task,Card,'due_at','dueAt') else CopyDate(Task,Card,'due_on','dueAt');
       if Task.Get('start_at','')<>'' then CopyDate(Task,Card,'start_at','startAt') else CopyDate(Task,Card,'start_on','startAt');
       CopyDate(Task,Card,'created_at','createdAt');
@@ -14434,11 +14443,12 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
       if Args.Items[2].AsString='clickup' then Doc:=TaskExportCsvImport(Args.Items[0],'clickup')
+      else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0])
       else Doc:=IssueImport(Args.Items[0],Args.Items[2].AsString,TJSONObject(Args.Items[3]).Get('scrum',True));
     except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
     try

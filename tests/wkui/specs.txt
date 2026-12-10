@@ -789,3 +789,4 @@ import-people-modes.e2e.js: GitLab import maps an existing account and keeps an 
 import-people-modes.e2e.js: github import maps an existing account and keeps an unmapped placeholder
 import-people-modes.e2e.js: gitea import maps an existing account and keeps an unmapped placeholder
 import-people-modes.e2e.js: forgejo import maps an existing account and keeps an unmapped placeholder
+import-people-modes.e2e.js: Asana import maps existing assignees and preserves unmapped people
