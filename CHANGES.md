@@ -2191,6 +2191,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Run the full shared native Scrum export spec in Chromium. It checks
+  the exported Scrum records, snapshot scope, selected fields, and the
+  refusal to export a private board to assigned-only members.
+
 - Fix HTML5 script initialization so the Board View menu and Scrum release
   and event editors respond to user actions. The shared Chromium test
   verifies edits, retained follow-up cards and undo.
