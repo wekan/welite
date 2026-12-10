@@ -114,7 +114,7 @@ const
 
 implementation
 
-uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt;
+uses Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
 
 threadvar
   ArmedRequest: TRequest;
@@ -3051,6 +3051,49 @@ begin
   Result:=1;
 end;
 
+function ReplayAttachmentName(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;Readable:THistoryScope):Integer;
+var BoardId,CardId,Id,Scope,Guard,Name,Current,Sql:string;
+    Target,Expected,Value:TJSONData; Rows:TWLRows; Before:TJSONObject;
+begin
+  BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row); Id:=Str(Row,'entityId');
+  if (CardId='') or (Id='') or (Pos(#0,BoardId+CardId+Id)>0) then Exit(0);
+  if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:rename-attachment')<>200) then Exit(-1);
+  Target:=Row.Find('newContent'); Expected:=Row.Find('previousContent');
+  if Direction='undo' then begin Target:=Expected; Expected:=Row.Find('newContent');end
+  else if (Direction='restore') and not (Target is TJSONObject) then Target:=Expected;
+  if not (Target is TJSONObject) or (Str(TJSONObject(Target),'field')<>'name') then Exit(0);
+  Value:=TJSONObject(Target).Find('value');
+  if not (Value is TJSONString) or not ValidAttachmentStem(Value.AsString) then Exit(0);
+  Name:=Value.AsString;
+  Scope:='id='+Q(Id)+' AND cardId='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND '+LiveAttachmentSQL(Db)+
+    ' AND EXISTS(SELECT 1 FROM cards c WHERE c.id='+Q(CardId)+' AND c.boardId='+Q(BoardId)+' AND c.archived=0 AND c.deletedAt IS NULL)';
+  Rows:=Db.Query('SELECT name FROM attachments WHERE '+Scope+';');
+  if Length(Rows)<>1 then Exit(0);
+  Current:=Rows[0][0];
+  if Direction<>'restore' then
+  begin
+    if not (Expected is TJSONObject) or (Str(TJSONObject(Expected),'field')<>'name') then Exit(0);
+    Value:=TJSONObject(Expected).Find('value');
+    if not (Value is TJSONString) then Exit(0);
+    if Value.AsString<>Current then Exit(-2);
+  end;
+  Scope:=Scope+' AND name='+Q(Current);
+  Guard:='(SELECT count(*) FROM attachments WHERE '+Scope+')=1';
+  Sql:='UPDATE attachments SET name='+Q(Name)+' WHERE '+Scope+';'+LineEnding;
+  if Direction='restore' then
+  begin
+    Before:=TJSONObject.Create(['field','name','value',Current]);
+    try
+      if not RecordHistoryRow(Db,UserId,BoardId,'attachment',Id,'attachments','restored',
+        Before,Target,Str(Row,'_id'),UserId,CardId,Guard,Sql) then Exit(-2);
+    finally Before.Free;end;
+  end
+  else if not Db.Exec('BEGIN IMMEDIATE;'+LineEnding+'SELECT CASE WHEN '+Guard+
+    ' THEN 1 ELSE json(''Attachment name changed'') END;'+LineEnding+Sql+'COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(-2);end;
+  Result:=1;
+end;
+
 function RestoreRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject):Integer;
 var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope:string;
 begin
@@ -5119,6 +5162,14 @@ begin
             if Applied then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
             Continue;
           end;
+          if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='attachments') then
+          begin
+            Done:=ReplayAttachmentName(T.Db,UserId,'restore',Row,Readable);
+            if Done=-2 then Exit(MethodError(409,'history-conflict','It changed after this history entry',Answer));
+            if Done=-1 then Exit(MethodError(403,'not-authorized','This history entry is outside your current access.',Answer));
+            if Done=1 then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
+            Continue;
+          end;
           if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
             (Str(Row,'changeType')='removed') then
           begin
@@ -5255,6 +5306,16 @@ begin
       finally
         Readable.Free;
       end;
+    end
+    else if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='attachments') then
+    begin
+      Readable:=THistoryScope.Create(T.Db,UserId);
+      try
+        Done:=ReplayAttachmentName(T.Db,UserId,Direction,Row,Readable);
+        Applied:=Done=1;
+        if Done=-2 then Error:='history-conflict';
+        if Done=-1 then Error:='not-authorized';
+      finally Readable.Free;end;
     end
     else if Str(Row, 'entityType') = 'rule' then Applied := ApplyRuleHistory(T.Db, UserId, Row, Direction, Error)
     else begin Answer := '{"result":{"' + Key + '":false}}'; Exit(200); end;

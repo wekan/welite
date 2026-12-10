@@ -2354,6 +2354,24 @@ def http_checks(server, tmp, backend):
         assert status == 200 and b'attachment-name">new &amp; name.png<' in page
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s?download=true' % att, cookie=owner)
         assert status == 200 and body == png and 'new & name.png' in unquote(headers['Content-Disposition'])
+        assert b'attachment-name">new &amp; name.png<' in opened()
+        history_status, _, history_html, _ = request('GET', '/b/%s/history?card=%s&group=attachments' % (board_id, card_id), cookie=owner)
+        assert history_status == 200 and b'new &amp; name.png' in history_html
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.undoLast', [board_id], cookie=owner, as_json=True)
+        assert status == 200 and json.loads(reply)['result']['undone'] is True, (status, reply)
+        assert b'attachment-name">dot.png<' in opened()
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.redoLast', [board_id], cookie=owner, as_json=True)
+        assert status == 200 and json.loads(reply)['result']['redone'] is True, (status, reply)
+        assert b'attachment-name">new &amp; name.png<' in opened()
+        with sqlite3.connect(data / 'local/files/db/wekan.db') as conn:
+            rename_row, = conn.execute(
+                "SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+                "AND json_extract(document,'$.newContent.field')='name'", (att,)).fetchone()
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.undoLast', [board_id], cookie=owner, as_json=True)
+        assert status == 200 and json.loads(reply)['result']['undone'] is True, (status, reply)
+        status, _, reply, _ = request('POST', '/_methods/changeHistory.restore', [rename_row], cookie=owner, as_json=True)
+        assert status == 200 and json.loads(reply)['result']['restored'] == 1, (status, reply)
+        assert b'attachment-name">new &amp; name.png<' in opened()
         notes = b'x' * 70000 + '\nIndexed résumé\tquartz'.encode()
         status, _, page, _ = upload('notes.csv', 'text/csv', notes, owner)
         assert status == 200

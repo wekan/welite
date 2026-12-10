@@ -14,12 +14,13 @@ procedure BoardCardEndpoint(aRequest:TRequest; aResponse:TResponse);
 procedure BoardAttachmentsEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentUploadEndpoint(aRequest:TRequest;aResponse:TResponse);
+function ValidAttachmentStem(const Name:string):Boolean;
 function RenameCardAttachment(Db:TWLDb; const UserId,Board,Card,Id,NewStem:string):Integer;
 procedure BoardAttachmentRenameEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardAttachmentDeleteEndpoint(aRequest:TRequest;aResponse:TResponse);
 procedure BoardDropdownEndpoint(aRequest:TRequest;aResponse:TResponse);
 implementation
-uses DateUtils,Math,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes;
+uses DateUtils,Math,wllocale,wladmin,wlcfpol,wlselscp,wlstore,wlferr,wlapi,wlcfjson,wlcfspec,wlroutes,wlchhist;
 // WeKan's card route /b/:boardId/:slug/:cardId (wlroutes), with the board's own slug.
 function CardUrl(Db:TWLDb;const BoardId,CardId:string;const S:TWLSession):string;
 begin
@@ -1033,7 +1034,7 @@ begin
 end;
 
 function RenameCardAttachment(Db:TWLDb; const UserId,Board,Card,Id,NewStem:string):Integer;
-var Name,Scope,CardScope,Guard,Sql:string; Rows:TWLRows; Selector:TSelectionScope; Policy:TFieldPolicy; I:Integer;
+var Name,Scope,CardScope,Guard,Sql:string; Before,After:TJSONObject; Rows:TWLRows; Selector:TSelectionScope; Policy:TFieldPolicy; I:Integer;
 begin
   Name:=Trim(NewStem);
   if (Board='') or (Card='') or (Id='') or (Pos(#0,Board+Card+Id)>0) or not ValidAttachmentStem(Name) then Exit(400);
@@ -1050,15 +1051,24 @@ begin
     Rows:=Db.Query('SELECT name FROM attachments WHERE '+Scope+';');
     if Length(Rows)<>1 then Exit(404);
     Name:=Name+ExtractFileExt(Rows[0][0]);
+    if Name=Rows[0][0] then Exit(200);
     Scope:=Scope+' AND name='+QuotedStr(Rows[0][0]);
     Guard:='';
     for I:=0 to Selector.Bindings.Count-1 do Guard:=Guard+Selector.Bindings[I];
-    Sql:='BEGIN IMMEDIATE; '+Guard+'SELECT CASE WHEN '+Policy.ScopeBoardExpression(True)+
+    Sql:='BEGIN IMMEDIATE;'+LineEnding+Guard+LineEnding+'SELECT CASE WHEN '+Policy.ScopeBoardExpression(True)+
       ' AND (SELECT count(*) FROM attachments WHERE '+Scope+')=1 THEN 1 '+
-      'ELSE json(''Attachment scope changed'') END; UPDATE attachments SET name='+QuotedStr(Name)+
-      ' WHERE '+Scope+'; COMMIT;';
+      'ELSE json(''Attachment scope changed'') END;'+LineEnding+'UPDATE attachments SET name='+QuotedStr(Name)+
+      ' WHERE '+Scope+';'+LineEnding+'COMMIT;';
     if not Db.Exec(Sql) then
     begin Db.Exec('ROLLBACK;');Exit(500);end;
+    Before:=TJSONObject.Create(['field','name','value',Rows[0][0]]);
+    After:=TJSONObject.Create(['field','name','value',Name]);
+    try
+      RecordHistoryRow(Db,UserId,Board,'attachment',Id,'attachments','edited',Before,After,'','',Card);
+    finally
+      After.Free;
+      Before.Free;
+    end;
   finally Policy.Free;Selector.Free;end;
   Result:=200;
 end;
