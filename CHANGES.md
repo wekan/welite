@@ -5,6 +5,8 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Opened desktop cards use a dedicated window drag handle when the
+  desktop drag-handles preference is enabled.
 - Move an opened desktop card by its header with a mouse or a finger.
   A tap on the caret still collapses the card, and the title still opens its editor.
 - Verify in Chromium that reopened lists accept and release cards
