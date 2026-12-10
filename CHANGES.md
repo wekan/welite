@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- The GitLab people mapping case passed in macOS WebKit on both apps. It
+  keeps the selected existing assignee and creates a disabled placeholder
+  for the unmapped assignee in the same issue.
+
 - GitLab assignees can be imported as the current user without creating
   placeholders. The shared regression passed on both apps in macOS WebKit.
 
