@@ -1024,7 +1024,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         })).then(function (input) { return callAsync('importBoard', { files: input }, {}, form.dataset.source); });
       }
       var text = form.querySelector('textarea').value;
-      if (form.dataset.source === 'clickup' && options.membersMode === 'map') {
+      if (options.membersMode === 'map') {
         var mappingSection = form.parentElement.querySelector('.map-members');
         if (form.dataset.peopleReady === 'true') {
           options.peopleMapping = Object.fromEntries(new FormData(mappingSection.querySelector('form')));
