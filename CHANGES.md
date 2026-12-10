@@ -2103,6 +2103,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Check and uncheck items on editable minicards with the keyboard or mouse.
+  Checklist progress updates on the board without opening the card.
 - Drag checklist items between minicards in different lists or swimlanes
   on the same board. The drop saves the destination checklist and position.
   The full upstream browser spec also covers creating and checking items

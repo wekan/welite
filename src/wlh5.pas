@@ -4026,7 +4026,7 @@ end;
 
 function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, FoldCardId: string;
   Writable, ShowTitle, ShowDue: Boolean): string;
-var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText: string; Folded, Finished, DragEnabled, Sortable, Handles: Boolean; Done, Total, Percent: Int64; PercentText: string;
+var Rows: TWLRows; Row: TWLRow; ChecklistId, LabelText, ItemUrl: string; Folded, Finished, DragEnabled, Sortable, Handles: Boolean; Done, Total, Percent: Int64; PercentText: string;
 begin
   Result := '';
   ChecklistId := '';
@@ -4091,10 +4091,21 @@ begin
     if Folded or (Row[2] = '') then Continue;
     Finished := Row[4] = '1';
     Result := Result + '<div class="minicard-checklist-item js-checklist-item' + IfThen(Finished, ' is-checked', '') +
-      '" data-item="' + HtmlAttr(Row[2]) + '">' + IfThen(Writable, SelectionCheckbox(Words, 'item', Row[2], Row[3]), '') +
-      '<span aria-hidden="true" class="materialCheckBox' + IfThen(Finished, ' is-checked', '') +
-      '"></span>' + IfThen(Sortable and Handles, '<span class="fa fa-arrows checklistitem-handle" title="' +
-        HtmlAttr(Words.Text('move-scope', 'Move')) + '"></span>', '') + '<span class="item-title">' + E(Row[3]) + '</span></div>';
+      '" data-item="' + HtmlAttr(Row[2]) + '">' +
+      IfThen(Writable, SelectionCheckbox(Words, 'item', Row[2], Row[3]), '');
+    if Writable then
+    begin
+      ItemUrl := '/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/checklists/' +
+        HTTPEncode(ChecklistId) + '/items/' + HTTPEncode(Row[2]) + '/toggle';
+      Result := Result + '<form class="check-box-container js-toggle-checklist-item" method="post" action="' +
+        HtmlAttr(ItemUrl) + '" up-submit up-target=".board-wrapper"><input type="hidden" name="returnBoard" value="1">' +
+        '<button class="check-box materialCheckBox' + IfThen(Finished, ' is-checked', '') +
+        '" type="submit" role="checkbox" aria-checked="' + IfThen(Finished, 'true', 'false') +
+        '" aria-label="' + HtmlAttr(Row[3]) + '"></button></form>';
+    end
+    else Result := Result + '<span aria-hidden="true" class="materialCheckBox' + IfThen(Finished, ' is-checked', '') + '"></span>';
+    Result := Result + IfThen(Sortable and Handles, '<span class="fa fa-arrows checklistitem-handle" title="' +
+      HtmlAttr(Words.Text('move-scope', 'Move')) + '"></span>', '') + '<span class="item-title">' + E(Row[3]) + '</span></div>';
   end;
   if ChecklistId <> '' then Result := Result + IfThen(Folded, '</div>', '</div></div>');
 end;
@@ -14728,7 +14739,8 @@ begin
       Exit;
     end;
     // boardChangeTitlePopup is a plain form: back to the board, renamed.
-    if (Action = 'rename-board') or (Action = 'visibility') then
+    if (Action = 'rename-board') or (Action = 'visibility') or
+      ((Action = 'toggle-item') and (Request.ContentFields.Values['returnBoard'] = '1')) then
     begin
       Response.Code := 303;
       Response.SetCustomHeader('Location', BoardRoute(BoardId, BoardSlug(T.Db, BoardId)));
