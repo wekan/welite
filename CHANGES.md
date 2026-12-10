@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Two shared WebKit cases passed for Jira issue field selection and GitLab
+  iteration and milestone export.
+
 - Four shared Trello and Taiga cases passed in macOS WebKit on both apps,
   covering typed export fields, same-named attachments in distinct boards,
   and valid and invalid Taiga imports.
