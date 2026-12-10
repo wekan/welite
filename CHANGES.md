@@ -101,7 +101,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Render configured sign-in and board-header logos. The shared macOS
   WebKit test verifies that custom raster logos appear without requesting
   the stock assets. The configured sign-in logo remains visible after a
-  failed login.
+  failed login. The same test verifies that saving Hide Logo hides and
+  restores the header image without changing its configured URL.
 
 - Linked String Template tests verify that board and card-detail HTML
   omit private placement names and IDs while leaving the source tokens

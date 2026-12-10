@@ -559,6 +559,7 @@
     event.preventDefault();
     var pane = el.closest('.admin-appearance');
     window.Meteor.callAsync('/settings/update', { _id: pane.dataset.setting }, { $set: {
+      hideLogo: pane.querySelector('#hide-logo').classList.contains('is-checked'),
       hideDateFormat: pane.querySelector('#global-date-format-enabled').classList.contains('is-checked'),
       globalDateFormat: pane.querySelector('#global-date-format').value,
     } }).catch(function () {});
