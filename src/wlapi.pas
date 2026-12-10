@@ -5809,6 +5809,12 @@ begin
       if Reference(Task,'id')<>'' then CardRefs.AddObject(Id,Card);
       Author:=ImportAuthorIdentity(Authors,Task.Get('creator_username',''));
       if Author<>'' then Card.Add('userId',Author);
+      Text:=Task.Get('owner_username','');
+      if Text='' then Text:=Task.Get('assignee_username','');
+      if Text='' then Text:=Task.Get('owner_name','');
+      if Text='' then Text:=Task.Get('assignee_name','');
+      Author:=ImportAuthorIdentity(Authors,Text);
+      if Author<>'' then Card.Add('assignees',TJSONArray.Create([Author]));
       Text:=MapImportColor('kanboard',Task.Get('color_id',''));
       if Task.Get('color_id','')='deep_orange' then Text:='crimson';
       if Text<>'' then Card.Add('color',Text);
@@ -5834,7 +5840,7 @@ begin
         Entry:=Children.Objects[J];
         Comment:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Entry.Get('comment','')]);
         Comments.Add(Comment);
-        Author:=ImportAuthorIdentity(Authors,Entry.Get('username',''));
+        Author:=ImportAuthorIdentity(Authors,Entry.Get('username',Entry.Get('name','')));
         if Author<>'' then Comment.Add('userId',Author);
       end;
       Children:=OptionalArray(Task,'subtasks');
@@ -14584,7 +14590,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14606,6 +14612,11 @@ begin
       else if Args.Items[2].AsString='redmine' then Doc:=RedmineImport(Args.Items[0])
       else if Args.Items[2].AsString='quire' then Doc:=QuireImport(Args.Items[0])
       else if Args.Items[2].AsString='zenkit' then Doc:=ZenkitImport(Args.Items[0])
+      else if Args.Items[2].AsString='kanboard' then
+      begin
+        if not (Args.Items[0] is TJSONObject) then raise EConvertError.Create('Invalid Kanboard export');
+        Doc:=KanboardImport(TJSONObject(Args.Items[0]));
+      end
       else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
         Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then
