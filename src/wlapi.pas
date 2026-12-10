@@ -14450,13 +14450,14 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana','deck','jira']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana','deck','jira','plane']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
       if Args.Items[2].AsString='clickup' then Doc:=TaskExportCsvImport(Args.Items[0],'clickup')
       else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0])
       else if Args.Items[2].AsString='jira' then Doc:=JiraImport(Args.Items[0])
+      else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
       else if Args.Items[2].AsString='deck' then
       begin
         if not (Args.Items[0] is TJSONObject) then raise EConvertError.Create('Invalid Deck board export');

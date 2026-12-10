@@ -792,3 +792,4 @@ import-people-modes.e2e.js: forgejo import maps an existing account and keeps an
 import-people-modes.e2e.js: Asana import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Deck import maps existing assignees and preserves unmapped people
 import-people-modes.e2e.js: Jira import maps existing assignees and preserves unmapped people
+import-people-modes.e2e.js: Plane import maps existing assignees and preserves unmapped people

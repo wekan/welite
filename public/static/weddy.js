@@ -977,6 +977,15 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       if (people && people.value) options.membersMode = people.value;
       var scrum = form.querySelector('.js-import-part-toggle[data-field="scrum"]');
       if (scrum) options.scrum = scrum.checked;
+      if (options.membersMode === 'map') {
+        var mappingSection = form.parentElement.querySelector('.map-members');
+        if (form.dataset.peopleReady === 'true') {
+          options.peopleMapping = Object.fromEntries(new FormData(mappingSection.querySelector('form')));
+          delete form.dataset.peopleReady;
+        } else {
+          options.previewPeople = true;
+        }
+      }
       if (zipFile) {
         return fetch(form.action, {
           method: 'POST',
@@ -992,7 +1001,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       if (workbook && workbook.files.length) {
         var file = workbook.files[0];
         if (form.dataset.source === 'plane' && /[.](csv|json)$/i.test(file.name)) {
-          return file.text().then(function (data) { return callAsync('importBoard', data, {}, 'plane'); });
+          return file.text().then(function (data) { return callAsync('importBoard', data, {}, 'plane', options); });
         }
         if ((form.dataset.source === 'notion' && /[.]csv$/i.test(file.name)) || ['mslists', 'azuredevops'].includes(form.dataset.source)) {
           return file.text().then(function (data) { return callAsync('importBoard', data, {}, form.dataset.source); });
@@ -1009,7 +1018,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
           var source = form.dataset.source;
           if (source === 'plane' && /[.]xlsx$/i.test(file.name)) data = { excelBase64: data };
           else if (['vikunja', 'notion', 'plane'].includes(source)) data = { zipBase64: data };
-          return callAsync('importBoard', data, {}, source);
+          return callAsync('importBoard', data, {}, source, options);
         });
       }
       var files = form.querySelector('.js-import-many-files');
@@ -1024,15 +1033,6 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         })).then(function (input) { return callAsync('importBoard', { files: input }, {}, form.dataset.source); });
       }
       var text = form.querySelector('textarea').value;
-      if (options.membersMode === 'map') {
-        var mappingSection = form.parentElement.querySelector('.map-members');
-        if (form.dataset.peopleReady === 'true') {
-          options.peopleMapping = Object.fromEntries(new FormData(mappingSection.querySelector('form')));
-          delete form.dataset.peopleReady;
-        } else {
-          options.previewPeople = true;
-        }
-      }
       return callAsync('importBoard', ['markdown', 'pivotal', 'redmine', 'clickup', 'ticktick', 'linear', 'quire', 'obsidian', 'meistertask', 'opml', 'leo', 'todotxt', 'taskwarrior', 'orgmode', 'focalboard', 'todoist', 'notion', 'mslists', 'azuredevops', 'plane'].includes(form.dataset.source) ? text : JSON.parse(text), {}, form.dataset.source, options);
     }).then(function (board) {
       if (board.people) {
