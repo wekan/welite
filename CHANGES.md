@@ -100,8 +100,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Shared Chromium and macOS WebKit coverage verifies greedy and lazy unbounded repeats
   of consuming variable-width groups in both card views.
-- Shared Chromium coverage verifies that finite repeats retain the last
-  successful inner capture of an optional fixed-width group.
+- Shared Chromium and macOS WebKit coverage verifies that finite repeats retain
+  the last successful inner capture of an optional fixed-width group. The same
+  browsers verify unbounded repeats containing zero-count, exact-one,
+  exact-count, and nested exact-count captures in both card views.
 - Shared Chromium and macOS WebKit coverage verifies nested numbered and named captures
   in finite nullable repeat ranges in both card views.
 - Shared Chromium and macOS WebKit coverage verifies greedy and lazy finite repeat ranges
