@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Kanboard JSON applies user anonymization and is offered in the board
+  export menu. The linked SQLite HTTP suite verifies an aliased card mention.
+
 - Nullboard and Kanri downloads apply user anonymization and appear in
   the board export menu. The linked SQLite HTTP suite verifies aliased
   card text in both formats.
