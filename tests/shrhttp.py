@@ -119,7 +119,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         time.sleep(.05)
                 mongo_log.seek(0)
                 raise AssertionError(f'FerretDB startup timed out:\n{mongo_log.read()}')
-            def request(method,path,body=None,token=None,timeout=10,content_type=None):
+            # CLI queries start a SQLite process for each call.
+            request_timeout = 60 if backend == 'cli' else 10
+            def request(method,path,body=None,token=None,timeout=request_timeout,content_type=None):
                 con=http.client.HTTPConnection('127.0.0.1',http_port,timeout=timeout)
                 headers={'Host':'localhost','User-Agent':'shared-http-test'}
                 if token:headers['Authorization']='Bearer '+token
