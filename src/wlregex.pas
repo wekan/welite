@@ -126,6 +126,8 @@ var
               Exit(ReadHexEscape(Pattern,Index,AtomEnd-1,Number));
             end;
           'b': ByteValue:=#8;
+          'a': ByteValue:=#7;
+          'e': ByteValue:=#27;
           't': ByteValue:=#9;
           'n': ByteValue:=#10;
           'v': ByteValue:=#11;
@@ -443,6 +445,8 @@ var
           Continue;
         end;
         case Ch of
+          'a': Ch:=#7;
+          'e': Ch:=#27;
           't': Ch:=#9;
           'n': Ch:=#10;
           'v': Ch:=#11;
@@ -761,7 +765,7 @@ var
               Encoded:=Encoded+Copy(Pattern,EscapeStart,Index-EscapeStart);
               Continue;
             end;
-            if not (Pattern[Index] in ['t','n','v','f','r',
+            if not (Pattern[Index] in ['a','e','t','n','v','f','r',
               '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
             Inc(LiteralLength);
             Encoded:=Encoded+#92+Pattern[Index];
@@ -950,6 +954,8 @@ var
               case ByteValue of
                 'd','D','s','S','w','W','b','B','A','Z','z': Atom.Kind:=ByteValue;
                 'x': if not ReadHexEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                'a': ByteValue:=#7;
+                'e': ByteValue:=#27;
                 't': ByteValue:=#9;
                 'n': ByteValue:=#10;
                 'v': ByteValue:=#11;

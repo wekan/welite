@@ -177,6 +177,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   literal dots, brackets and backslashes.
   Plain patterns also match escaped tabs, line feeds, carriage returns,
   vertical tabs and form feeds without PCRE2.
+  Bell and escape character escapes also work in literals, classes and captures.
   Two-digit hexadecimal escapes such as `\x2e` also work in plain
   patterns without PCRE2.
   Braced hexadecimal escapes such as `\x{1F600}` match Unicode scalar

@@ -328,5 +328,9 @@ begin
   ExpectReplacement('猫12'+#10,'(\d+\z)','','X','猫12'+#10);
   ExpectReplacement('12'+#13+#10,'\d+\Z','','X','12'+#13+#10);
   ExpectReplacement('猫'+#10,'\Z','g','X','猫X'+#10+'X');
+  ExpectReplacement('a'+#7+#27+'b','\a\e','','X','aXb');
+  ExpectReplacement(#7+#27+'12','(\a)(\e)(12)','','<$3:$2:$1>','<12:'+#27+':'+#7+'>');
+  ExpectReplacement('猫'+#7+#27+#7+'12','([\a\e]+)(\d+)','','<$2:$1>','猫<12:'+#7+#27+#7+'>');
+  ExpectReplacement(#27+#27+'12','(\e+)(\d+)','','<$2:$1>','<12:'+#27+#27+'>');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
