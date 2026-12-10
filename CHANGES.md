@@ -9,6 +9,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Board Markdown downloads apply user anonymization and are offered in
   the export menu. The linked SQLite HTTP suite verified aliased mentions
   in the Markdown response.
+  The macOS WebKit regression also downloads `board.md` from the board
+  menu with anonymization enabled.
 
 - CSV and TSV apply the board export anonymizer. The linked SQLite HTTP
   suite verified that both delimiters return card text with user aliases.
