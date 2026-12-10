@@ -906,6 +906,12 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   up.on('change', '.js-csv-mapping #csv-map-list', function (event, select) {
     select.form.querySelector('.js-csv-mapping-list-missing').hidden = select.value !== '';
   });
+  up.on('change', '.js-csv-mapping select', function (event, select) {
+    var peopleFields = select.form.querySelector('.js-csv-people-fields');
+    if (!peopleFields) return;
+    peopleFields.replaceChildren();
+    delete peopleFields.dataset.selection;
+  });
   up.on('submit', '.js-csv-mapping', function (event, form) {
     event.preventDefault();
     var submit = form.querySelector('.js-csv-mapping-import');
