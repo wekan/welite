@@ -134,7 +134,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Shared Chromium and macOS WebKit coverage verifies greedy and lazy finite repeat ranges
   over single-atom nullable groups in both card views.
 - Both test manifests contain the same 79 String Template selections. All 145
-  resulting browser cases passed in macOS WebKit on fresh builds of both apps.
+  resulting browser cases passed in macOS WebKit on fresh builds of both apps. A later
+  shared WebKit case verifies greedy and lazy range limits of 1,000 in both card views.
   The remaining upstream client-store assertion is tracked in the TODO.
 - Readable source String Template field renames refresh linked minicards
   and open card details across boards in Chromium and macOS WebKit on both backends.

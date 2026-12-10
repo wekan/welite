@@ -754,6 +754,7 @@ string-template-context.e2e.js: String Template regex retains inner captures fro
 string-template-context.e2e.js: String Template regex applies finite ranges to nullable atom groups
 string-template-context.e2e.js: String Template regex applies unbounded repeats to consuming variable-width groups
 string-template-context.e2e.js: String Template regex applies greedy and lazy ranges to variable-width groups
+string-template-context.e2e.js: String Template regex caps large finite repeats to the available text
 string-template-context.e2e.js: String Template regex preserves capture numbers after a zero-count group
 string-template-context.e2e.js: String Template regex substitutes captures from an optional variable-width group
 string-template-context.e2e.js: String Template regex preserves capture numbers after repeating an empty group
