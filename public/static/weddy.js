@@ -5346,6 +5346,10 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     return value === localDateTime(original) ? original : new Date(value).toISOString();
   }
   up.compiler('.js-scrum-local-time', function (el) { el.value = localDateTime(el.dataset.iso); });
+  up.on('click', '.js-scrum-resume-import', function (event) {
+    event.preventDefault();
+    scrumMutate('scrum.resumeImport');
+  });
   up.on('click', '.js-scrum-refresh', function (event) { event.preventDefault(); up.reload('.scrum-view', { cache: false }); });
   up.on('change', '.js-scrum-sprint', function (event, el) { scrumGo(scrumLink({ sprint: el.value, event: '', limit: '' })); });
   up.on('change', '.js-scrum-release-select', function (event, el) { scrumGo(scrumLink({ release: el.value })); });

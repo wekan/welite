@@ -2191,6 +2191,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared storage tests
 
+- Resume a staged Scrum import from the Sprints or Product Backlog view
+  as a board admin. Recovery checks the saved plan and current records,
+  finishes the remaining writes in one transaction, and clears the import
+  markers. A diverged target preserves the plan and all board data.
+
 - Explain why Scrum edits, History replay and report downloads are
   unavailable during an incomplete import. Refresh the Sprints view to
   restore its editing controls after the import marker is cleared. Both

@@ -113,7 +113,7 @@ implementation
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
-  wlcrypt, wlscrummerge, wlselect, wlcfspec;
+  wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
 
 const
   STATIC_HEAD =
@@ -6429,6 +6429,21 @@ begin
   finally Losses.Free; end;
 end;
 
+function ScrumImportNotice(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId:string):string;
+var TableName,ColumnName:string;
+begin
+  Result:='';
+  if not ScrumImportIncomplete(Db,BoardId) then Exit;
+  Result:='<p class="warning scrum-import-pending" role="alert">'+
+    E(Words.Text('scrum-import-pending','The Scrum import is incomplete.'))+'</p>';
+  if not BoardCanAdmin(Db,UserId,BoardId) then Exit;
+  TableName:=ScrumRecordTable(Db,'scrumImportPending','',ColumnName);
+  if (TableName<>'') and (Length(Db.Query('SELECT 1 FROM '+TableName+' WHERE json_extract('+
+    ColumnName+',''$._id'')='+QuotedStr(BoardId)))=1) then
+    Result:=Result+'<button type="button" class="js-scrum-resume-import">'+
+      E(Words.Text('scrum-import-resume','Resume Scrum import'))+'</button>';
+end;
+
 function BoardSprints(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId,Slug,Route,SelectedSprint,SelectedRelease,SelectedEvent,Limit:string):string;
 var Sprints,Rows:TWLRows; Row:TWLRow; Sprint:TJSONObject;
   Tbl,Col,Id,State,Revision,Link,Rollover,Capacity,Goal,Name,SettingsPanel,SettingsAttr:string;
@@ -6508,8 +6523,7 @@ begin
       '" data-confirm-cancel="'+HtmlAttr(Words.Text('scrum-confirm-cancel','Cancel this sprint?'))+
       '"'+SettingsAttr+'><h2>'+LabelText('board-view-sprints','Sprints')+'</h2><button class="js-scrum-refresh" type="button">'+
       LabelText('refresh','Refresh')+'</button>'+ScrumHistoryLink(Words,BoardId,UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>';
-    if Pending then Result:=Result+'<p class="warning scrum-import-pending" role="alert">'+
-      LabelText('scrum-import-pending','The Scrum import is incomplete.')+'</p>';
+    if Pending then Result:=Result+ScrumImportNotice(Db,Words,BoardId,UserId);
     if CanAdmin and not AssignedOnlyMember(Db,UserId,BoardId) and
       not SharedSettingOn(Db,'disableAllExport') and not SharedSettingOn(Db,'anonymizeExportUsers') then
       Result:=Result+'<p><a class="button js-scrum-transfer-export" download href="/api/boards/'+
@@ -6917,7 +6931,7 @@ begin
     HtmlAttr(Route+'?view=product-backlog')+'"'+SettingsAttr+'><h2>'+E(Words.Text('board-view-product-backlog','Product Backlog'))+
     '</h2><button class="js-scrum-refresh" type="button">'+E(Words.Text('refresh','Refresh'))+'</button>'+
     ScrumHistoryLink(Words,BoardId,S.UserId)+'<p class="warning js-scrum-error" role="alert" hidden></p>'+
-    SettingsPanel+'<p>'+E(Words.Text('scrum-backlog-help','Order work by backlog rank. Assign cards to a planned or active sprint.'))+'</p>'+
+    SettingsPanel+ScrumImportNotice(Db,Words,BoardId,S.UserId)+'<p>'+E(Words.Text('scrum-backlog-help','Order work by backlog rank. Assign cards to a planned or active sprint.'))+'</p>'+
     BoardScrumCards(Db,Words,BoardId,S.UserId,B[0][2],Route+'?view=product-backlog','',ScrumLimit)+'</section>'
   else if SprintPlanning then Canvas:=BoardSprints(Db,Words,BoardId,S.UserId,B[0][2],Route,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit);
   ShowNumericTotals := False;
@@ -11511,6 +11525,197 @@ begin
   finally StartSnapshots.Free; SprintSkipReasons.Free; ListGuards.Free; HistoryAfter.Free; HistoryBefore.Free; NewSprints.Free; CardMap.Free; ReleaseActions.Free; SprintActions.Free; SprintStates.Free; ReleaseMap.Free; SprintMap.Free; Ids.Free; Summary.Free; end;
 end;
 
+function ResumeScrumImport(Db:TWLDb; const UserId,BoardId:string; out Answer:string):Integer;
+const MetadataHints='{"scrumRevision":"int"}';
+var PendingTable,StepTable,LockTable,Col,WhereDoc,Operation,State,Sql,Guard,Scope,Kind,Collection,
+    TargetTable,TargetColumn,TargetId,Raw,Patch,Key,LeaseSql,StepScope:string;
+  Checkpoint,Current,Entry,Plan:TJSONObject;
+  Step,Before,After,Value:TJSONData;
+  PendingRows,Rows,TargetRows:TWLRows;
+  Seen:TStringList;
+  Policy:TFieldPolicy;
+  Total,Next,I,J,Revision,Previous:Int64;
+  Lease:TDateTime;
+  Metadata,WasApplied:Boolean;
+
+  procedure Require(Valid:Boolean);
+  begin
+    if not Valid then raise EConvertError.Create('The Scrum import checkpoint or a planned target changed.');
+  end;
+
+  function DocumentMatches(Actual,Expected,Fields:TJSONObject):Boolean;
+  var K:Integer; Name:string; A,B:TJSONData;
+  begin
+    for K:=0 to Fields.Count-1 do
+    begin
+      Name:=Fields.Names[K];
+      A:=Actual.Find(Name); B:=Expected.Find(Name);
+      if (A=nil)<>(B=nil) then Exit(False);
+      if (A<>nil) and (CanonicalHistoryValue(A)<>CanonicalHistoryValue(B)) then Exit(False);
+    end;
+    Result:=True;
+  end;
+
+begin
+  Result:=409;
+  Answer:='{"error":"scrum-import-recovery","reason":"The Scrum import checkpoint or a planned target changed."}';
+  if not IsShared(Db) then Exit;
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Guard:=Policy.ScopeAdminExpression(True); finally Policy.Free; end;
+  if Length(Db.Query('SELECT 1 WHERE '+Guard))<>1 then
+  begin Answer:='{"error":"not-authorized","reason":"Board administration required"}'; Exit(403); end;
+  PendingTable:=ScrumRecordTable(Db,'scrumImportPending','',Col);
+  if PendingTable='' then Exit;
+  LockTable:=ScrumRecordTable(Db,'scrumImportRecoveryLocks','',Col);
+  if LockTable<>'' then
+    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM '+LockTable+' WHERE json_extract('+Col+',''$._id'')='+QuotedStr(BoardId)+')';
+  WhereDoc:=' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(BoardId);
+  PendingRows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+PendingTable+WhereDoc);
+  if Length(PendingRows)<>1 then Exit;
+  Checkpoint:=ExactObject(PlainDocument(PendingRows[0][0]));
+  Seen:=TStringList.Create;
+  Seen.CaseSensitive:=True;
+  Seen.Sorted:=True;
+  try
+    try
+      State:=Checkpoint.Get('state','');
+      Operation:=Checkpoint.Get('operationId','');
+      Total:=Checkpoint.Get('total',Int64(-1)); Next:=Checkpoint.Get('next',Int64(-1));
+      Require((Operation<>'') and (Pos(#0,Operation)=0) and (Total>=1) and (Total<=70001) and
+        (Next>=0) and (Next<=Total) and ((State='applying') or (State='applied') or (State='preparing')) and
+        ((State<>'applied') or (Next=Total)) and ((State<>'preparing') or (Next=0)));
+      Value:=Checkpoint.Find('leaseUntil');
+      if Value<>nil then
+      begin
+        if Value is TJSONNumber then
+          Require(Value.AsInt64<DateTimeToUnix(Now,False)*1000)
+        else Require((Value is TJSONString) and TryISO8601ToDate(Value.AsString,Lease,True) and (Lease<LocalTimeToUniversal(Now)));
+      end;
+      LeaseSql:='json(_ferretdb_sjson)='+QuotedStr(PendingRows[0][0]);
+      Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+PendingTable+WhereDoc+' AND '+LeaseSql+')';
+      StepTable:=ScrumRecordTable(Db,'scrumImportSteps','',Col);
+      Require(StepTable<>'');
+      StepScope:=' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+        ' AND json_extract(_ferretdb_sjson,''$.operationId'')='+QuotedStr(Operation);
+      Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+StepTable+StepScope+
+        ' ORDER BY CAST(COALESCE(json_extract(_ferretdb_sjson,''$.index.$i''),json_extract(_ferretdb_sjson,''$.index'')) AS INTEGER) LIMIT 70002');
+      Require(Length(Rows)=Total);
+      Guard:=Guard+' AND (SELECT count(*) FROM '+StepTable+StepScope+')='+IntToStr(Total);
+      Sql:='';
+      for I:=0 to High(Rows) do
+      begin
+        Entry:=ExactObject(PlainDocument(Rows[I][0]));
+        try
+          Require((Entry.Get('_id','')=Operation+':'+IntToStr(I)) and (Entry.Get('index',Int64(-1))=I));
+          Sql:=Sql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM '+StepTable+StepScope+' AND json(_ferretdb_sjson)='+
+            QuotedStr(Rows[I][0])+') THEN 1 ELSE json(''Recovery plan changed'') END; ';
+          Step:=Entry.Find('step');
+          Require(Step is TJSONObject);
+          Plan:=TJSONObject(Step);
+          After:=Plan.Find('after');
+          Require(After is TJSONObject);
+          Kind:=Plan.Get('collection','');
+          Metadata:=(Kind='boards') or (Kind='cards') or (Kind='lists') or (Kind='swimlanes');
+          if Metadata then
+          begin
+            Collection:=Kind; TargetId:=Plan.Get('id',''); Before:=Plan.Find('before');
+            Require((Plan.Get('kind','')='update') and (Plan.Get('boardId','')=BoardId) and
+              (Before is TJSONObject) and ((Kind='boards')=(I=Total-1)));
+            if Kind='boards' then Require((TargetId=BoardId) and (After.Count=3) and
+              (TJSONObject(After).Find('scrumImportLosses') is TJSONArray))
+            else Require(After.Count=2);
+            Require((TJSONObject(After).Find('scrum') is TJSONObject) and
+              (TJSONObject(After).Find('scrumRevision') is TJSONNumber));
+            Revision:=TJSONObject(After).Get('scrumRevision',Int64(0));
+            Previous:=TJSONObject(Before).Get('scrumRevision',Int64(-1));
+            Require((Revision=1) or ((Revision>1) and (Previous=Revision-1)));
+            for J:=0 to Before.Count-1 do Require(TJSONObject(After).Find(TJSONObject(Before).Names[J])<>nil);
+          end
+          else
+          begin
+            case Kind of
+              'sprints': Collection:='scrumSprints';
+              'releases': Collection:='scrumReleases';
+              'events': Collection:='scrumEvents';
+              'dailyObservations': Collection:='scrumDailySnapshots';
+              'snapshotRows': Collection:='scrumSnapshotRows';
+              else Require(False);
+            end;
+            Require((I<Total-1) and (Plan.Get('kind','')='insert') and (TJSONObject(After).Get('boardId','')=BoardId));
+            if Kind='sprints' then Require(TJSONObject(After).Get('scrumImportPending',False));
+            TargetId:=TJSONObject(After).Get('_id','');
+          end;
+          Require((TargetId<>'') and (Pos(#0,TargetId)=0) and (Seen.IndexOf(Collection+':'+TargetId)<0));
+          Seen.Add(Collection+':'+TargetId);
+          if not Metadata then Require(EnsureSharedCollection(Db,Collection));
+          TargetTable:=ScrumRecordTable(Db,Collection,'',TargetColumn);
+          Require(TargetTable<>'');
+          Scope:=' WHERE json_extract('+TargetColumn+',''$._id'')='+QuotedStr(TargetId);
+          TargetRows:=Db.Query('SELECT json('+TargetColumn+') FROM '+TargetTable+Scope);
+          Require(Length(TargetRows)<=1);
+          Raw:='';
+          if Length(TargetRows)=1 then Raw:=TargetRows[0][0];
+          if Raw='' then
+          begin
+            Require(not Metadata and (I>=Next));
+            Sql:=Sql+'SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM '+TargetTable+Scope+
+              ') THEN 1 ELSE json(''Recovery target appeared'') END; '+
+              InsertDocSql(Db,Collection,TJSONObject(After),
+                '{"createdAt":"date","updatedAt":"date","startedAt":"date","completedAt":"date","releasedAt":"date",'+
+                '"cancelledAt":"date","plannedStart":"date","plannedEnd":"date","startsAt":"date","capturedAt":"date",'+
+                '"at":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"},"snapshot":{"at":"date"},'+
+                '"revision":"int","chunk":"int"}');
+          end
+          else
+          begin
+            Current:=ExactObject(PlainDocument(Raw));
+            try
+              Require((Kind='boards') or (Current.Get('boardId','')=BoardId));
+              if Metadata then
+              begin
+                WasApplied:=DocumentMatches(Current,TJSONObject(After),TJSONObject(After));
+                Require(WasApplied or ((I>=Next) and DocumentMatches(Current,TJSONObject(Before),TJSONObject(After))));
+                for J:=0 to After.Count-1 do
+                begin
+                  Key:=TJSONObject(After).Names[J];
+                  Current.Delete(Key); Current.Add(Key,After.Items[J].Clone);
+                end;
+              end
+              else
+              begin
+                if (State='applied') and (Kind='sprints') and (Current.Find('scrumImportPending')=nil) then
+                  TJSONObject(After).Delete('scrumImportPending');
+                Require(CanonicalHistoryValue(Current)=CanonicalHistoryValue(After));
+              end;
+              Sql:=Sql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM '+TargetTable+Scope+' AND json('+TargetColumn+')='+
+                QuotedStr(Raw)+') THEN 1 ELSE json(''Recovery target changed'') END; ';
+              if Metadata then
+              begin
+                Patch:=QuotedStr(TypedDocument(Current.AsJSON,Raw,MetadataHints));
+                Sql:=Sql+'UPDATE '+TargetTable+' SET '+TargetColumn+'=CASE WHEN typeof('+TargetColumn+
+                  ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END'+Scope+'; ';
+              end;
+            finally Current.Free; end;
+          end;
+          if Kind='sprints' then
+          begin
+            Patch:='wl_sjson(json_remove(wl_plain(json('+TargetColumn+')),''$.scrumImportPending''),json('+
+              TargetColumn+'),''{}'')';
+            Sql:=Sql+'UPDATE '+TargetTable+' SET '+TargetColumn+'=CASE WHEN typeof('+TargetColumn+
+              ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END'+Scope+'; ';
+          end;
+        finally Entry.Free; end;
+      end;
+      if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+        ' THEN 1 ELSE json(''Recovery checkpoint changed'') END; '+Sql+
+        'DELETE FROM '+StepTable+StepScope+'; DELETE FROM '+PendingTable+WhereDoc+'; COMMIT;') then
+      begin Db.Exec('ROLLBACK;'); Exit; end;
+      Answer:='{"result":{"changed":true,"scope":"scrum","state":"completed"}}';
+      Result:=200;
+    except on E:Exception do Db.Exec('ROLLBACK;'); end;
+  finally Seen.Free; Checkpoint.Free; end;
+end;
+
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc: TJSONObject;
     RulesWords: TWLTranslator; FieldValues: TStringList; T: TWLTenant; S: TWLSession; Args, CopyScrum: TJSONData; Selector: TJSONObject; Id, Error: string; R: TWLRows; Code, n: Integer; Lang: TWLLanguage; Ids: array of string; Enforce: Boolean;
@@ -12093,6 +12298,20 @@ begin
       if not (Args is TJSONArray) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error","reason":"Expected an argument array"}'); Exit; end;
       Code:=ImportScrumTransfer(T.Db,S.UserId,TJSONArray(Args),Error);
+      SendJsonAnswer(Response,Code,Error);
+    finally Args.Free; end;
+    Exit;
+  end;
+  if Name='scrum.resumeImport' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>1) or not (Args.Items[0] is TJSONString) or
+        (Args.Items[0].AsString='') or (Pos(#0,Args.Items[0].AsString)>0) then
+      begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+      Code:=ResumeScrumImport(T.Db,S.UserId,Args.Items[0].AsString,Error);
+      if Code=200 then AnnounceToAll;
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free; end;
     Exit;
