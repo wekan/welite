@@ -32,6 +32,7 @@ module.exports = {
   ...base,
   globalSetup: path.join(W, 'tests/playwright/global-setup.js'),
   testDir: W,
+  testIgnore: '**/overlay/**',
   testMatch: listed,
   ...(grep ? { grep } : {}),
   // One server, one database: the specs run one at a time.
