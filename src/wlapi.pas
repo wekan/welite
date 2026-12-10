@@ -12660,7 +12660,12 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     if (SourceFormat<>'trello') or not (Body.Find('trelloPeople') is TJSONObject) then Exit;
     People:=Body.Objects['trelloPeople'];
     MappingText:=''; Mode:=Body.Get('trelloMembersMode','map');
-    if TrelloMultipart then MappingText:=aRequest.ContentFields.Values['membersMapping']
+    if TrelloMultipart then
+    begin
+      MappingText:=aRequest.ContentFields.Values['membersMapping'];
+      if aRequest.ContentFields.Values['membersMode']<>'' then
+        Mode:=aRequest.ContentFields.Values['membersMode'];
+    end
     else if TrelloHTTP then MappingText:=Body.Get('trelloHTTPMapping','');
     if Length(MappingText)>32*1024*1024 then raise EConvertError.Create('Invalid Trello member mapping');
     Selected:=nil;

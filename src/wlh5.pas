@@ -17119,8 +17119,8 @@ begin
       '<main><h1>'+E(Title)+'</h1><form class="js-external-board-import" data-source="'+Source+'"'+IfThen(Source='trello',' data-trello-mapping="raw"','')+
       ' method="post" action="/api/boards/import?source='+Source+'">' +
       '<label for="import-textarea">' + E(Instruction) + '</label><textarea id="import-textarea"></textarea>' +
-      IfThen(MatchStr(Source,['clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<div class="import-members-mode">'+
-        '<input type="hidden" class="js-import-members-mode-value" value="">'+
+      IfThen(MatchStr(Source,['trello','clickup','linear','meistertask','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<div class="import-members-mode">'+
+        '<input type="hidden" class="js-import-members-mode-value" name="membersMode" value="">'+
         '<a href="#" class="js-import-members-mode" data-mode="map"><span class="materialCheckBox"></span> '+
         E(Words.Text('import-members-mode-map','Choose an existing user for each of them'))+'</a>'+
         '<a href="#" class="js-import-members-mode" data-mode="me"><span class="materialCheckBox"></span> '+
