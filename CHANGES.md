@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Native Excel download endpoints apply user anonymization. The linked
+  SQLite HTTP suite inspects the workbook XML and verifies aliased card
+  mentions.
+
 - Board Markdown downloads apply user anonymization and are offered in
   the export menu. The linked SQLite HTTP suite verified aliased mentions
   in the Markdown response.

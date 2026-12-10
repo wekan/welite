@@ -4768,7 +4768,7 @@ end;
 procedure ApiBoardDocument(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, CardId, ChecklistId, LaneId, ListId, RouteCardId, RouteListId, Filename: string;
   Payload, Card, Checklist: TJSONObject; Cards, Checklists, OtherCards: TJSONArray;
-  Output: TMemoryStream; I: Integer; Matches, Scoped, SingleCard, AsPdf, ExternalWorkbook: Boolean;
+  Output: TMemoryStream; I: Integer; Matches, Scoped, SingleCard, AsPdf, ExternalWorkbook, NativeExcel, Anonymize: Boolean;
   Format:string;
   function LoadPreview(Attachment: TJSONObject; Target: TStream; out Size: TPoint): Boolean;
   var Mime, Id, OutputType: string; Metadata: TWLRows;
@@ -4795,7 +4795,10 @@ begin
   Format:=Copy(aRequest.PathInfo,RPos('/',aRequest.PathInfo)+1,MaxInt);
   ExternalWorkbook:=(Format='planner') or (Format='wrike') or (Format='teamwork') or
     (Format='businessmap') or (Format='monday');
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId) then Exit;
+  NativeExcel:=not AsPdf and not ExternalWorkbook;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId, False, NativeExcel) then Exit;
+  Anonymize:=False;
+  if NativeExcel and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if SingleCard then
   begin
     CardId := RouteCardId;
@@ -4817,6 +4820,9 @@ begin
   Output := TMemoryStream.Create;
   OtherCards := nil;
   try
+    if Anonymize then
+      try AnonymizeBoardUsers(Payload);
+      except SendError(aResponse, 500, 'Could not anonymize board'); Exit; end;
     if Scoped then
     begin
       if (CardId = '') and (ChecklistId <> '') then

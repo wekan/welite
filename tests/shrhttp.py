@@ -1065,6 +1065,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     status,headers,body=request('GET',export_path+'/markdown',token=token)
                     assert status==200 and headers['Content-Type'].startswith('text/markdown'),(status,headers)
                     assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body
+                    status,headers,body=request('GET',export_path+'Excel',token=token)
+                    assert status==200 and '.xlsx' in headers['Content-Disposition'],(status,headers)
+                    with zipfile.ZipFile(io.BytesIO(body)) as workbook:
+                        workbook_xml=b''.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
+                    assert b'Scoped @user1' in workbook_xml and not re.search(rb'Scoped @user(?![0-9])',workbook_xml)
                     assert client.find('cards',card['_id'])[0]['title']=='Scoped @user'
                 finally:
                     client.command({'delete':'settings','deletes':[dict(q={'_id':'export-settings'},limit=1)]})
