@@ -6740,7 +6740,7 @@ begin
 end;
 
 function PrepareCheckpointPlanningUpdate(Db:TWLDb; const BoardId,Kind,Id:string;
-  BeforeDoc,AfterDoc:TJSONObject; Revision:Int64; out Statement:string; out WasApplied:Boolean):Boolean;
+  BeforeDoc,AfterDoc:TJSONObject; const BeforeIncarnation:string; Revision:Int64; out Statement:string; out WasApplied:Boolean):Boolean;
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date",'+
   '"releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date",'+
   '"startSnapshot.at":"date","closeSnapshot.at":"date","provenance.sourceTimestamp":"date"}';
@@ -6777,19 +6777,39 @@ begin
   Scope:='json_extract('+Col+',''$._id'')='+QuotedStr(Id)+
     ' AND json_extract('+Col+',''$.boardId'')='+QuotedStr(BoardId);
   Rows:=Db.Query('SELECT json('+Col+') FROM '+Tbl+' WHERE '+Scope);
+  if Length(Rows)=0 then
+  begin
+    if AfterDoc<>nil then Exit;
+    BeforeState:=TJSONObject(BeforeDoc.Clone);
+    try
+      Normalize(BeforeState);
+      BeforeState.Add('revision',Revision);
+      BeforeState.Add('updatedAt',DateTimeToUnix(Now,False)*1000+MilliSecondOf(Now));
+      if BeforeIncarnation<>'' then BeforeState.Add('incarnation',BeforeIncarnation);
+      Statement:='SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM '+Tbl+' WHERE json_extract('+Col+',''$._id'')='+
+        QuotedStr(Id)+') THEN 1 ELSE json(''Scrum planning record reappeared'') END; '+
+        InsertDocSql(Db,Collection,BeforeState,Hints);
+      WasApplied:=True;
+      Exit(True);
+    finally BeforeState.Free; end;
+  end;
   if Length(Rows)<>1 then Exit;
   Snapshot:=Rows[0][0];
   Live:=ExactObject(PlainDocument(Snapshot));
   Comparable:=TJSONObject(Live.Clone);
   BeforeState:=TJSONObject(BeforeDoc.Clone);
-  AfterState:=TJSONObject(AfterDoc.Clone);
+  AfterState:=nil;
+  if AfterDoc<>nil then AfterState:=TJSONObject(AfterDoc.Clone);
   try
-    Normalize(Comparable); Normalize(BeforeState); Normalize(AfterState);
+    Normalize(Comparable); Normalize(BeforeState);
+    if AfterState<>nil then Normalize(AfterState);
     Current:=Live.Get('revision',Int64(-1));
     Scope:=Scope+' AND json('+Col+')='+QuotedStr(Snapshot);
     Statement:='SELECT CASE WHEN EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+Scope+
       ') THEN 1 ELSE json(''Scrum planning record changed'') END; ';
-    if (Current=Revision) and (CanonicalHistoryValue(Comparable)=CanonicalHistoryValue(BeforeState)) then Exit(True);
+    if (Current=Revision) and (CanonicalHistoryValue(Comparable)=CanonicalHistoryValue(BeforeState)) then
+      Exit((BeforeIncarnation='') or (Live.Get('incarnation','')=BeforeIncarnation));
+    if AfterState=nil then Exit;
     if (Current<>Revision+1) or (CanonicalHistoryValue(Comparable)<>CanonicalHistoryValue(AfterState)) then Exit;
     for Field in ['createdAt','createdBy'] do
       if CanonicalHistoryValue(BeforeState.Find(Field))<>CanonicalHistoryValue(AfterState.Find(Field)) then Exit;
@@ -6809,8 +6829,8 @@ end;
 
 function PrepareCheckpointMetadataRollback(Db:TWLDb; const BoardId,Raw:string;
   out Sql:string; out Applied,Total:Integer):Boolean;
-var Checkpoint,Live:TJSONData; BeforeRows,AfterRows,Revisions:TJSONArray;
-  BeforeRow,AfterRow,BeforeDoc,AfterDoc:TJSONObject;
+var Checkpoint,Live:TJSONData; BeforeRows,AfterRows,Revisions,Incarnations:TJSONArray;
+  BeforeRow,AfterRow,BeforeDoc,AfterDoc:TJSONObject; BeforeIncarnation:string;
   I:Integer; Revision,Current:Int64; Id,Kind,Scope,BeforeMeta,AfterMeta,LiveMeta,Tbl,Col,Original,Guard,Mutation:string;
   Rows:TWLRows; Seen:TStringList; WasApplied:Boolean;
 begin
@@ -6825,6 +6845,9 @@ begin
     BeforeRows:=TJSONArray(Checkpoint.FindPath('before.records'));
     AfterRows:=TJSONArray(Checkpoint.FindPath('content.records'));
     Revisions:=TJSONArray(Checkpoint.FindPath('revisions'));
+    Incarnations:=nil;
+    if Checkpoint.FindPath('incarnations') is TJSONArray then
+      Incarnations:=TJSONArray(Checkpoint.FindPath('incarnations'));
     Total:=BeforeRows.Count;
     if (Total=0) or (Total<>AfterRows.Count) or (Total<>Revisions.Count) then Exit;
     for I:=0 to Total-1 do
@@ -6836,20 +6859,26 @@ begin
       Id:=BeforeRow.Get('id',''); Kind:=BeforeRow.Get('type','');
       if (Id='') or (Pos(#0,Id)>0) or (Seen.IndexOf(Kind+':'+Id)>=0) or
         (Id<>AfterRow.Get('id','')) or
-        (AfterRow.Get('type','')<>Kind) or not (BeforeRow.Find('document') is TJSONObject) or
-        not (AfterRow.Find('document') is TJSONObject) then Exit;
+        (AfterRow.Get('type','')<>Kind) or not (BeforeRow.Find('document') is TJSONObject) then Exit;
+      AfterDoc:=nil;
+      if AfterRow.Find('document') is TJSONObject then AfterDoc:=AfterRow.Objects['document']
+      else if not (AfterRow.Find('document') is TJSONNull) then Exit;
       Seen.Add(Kind+':'+Id);
-      BeforeDoc:=BeforeRow.Objects['document']; AfterDoc:=AfterRow.Objects['document'];
-      if (BeforeDoc.Get('_id','')<>Id) or (AfterDoc.Get('_id','')<>Id) or
-        (BeforeDoc.Get('boardId','')<>BoardId) or (AfterDoc.Get('boardId','')<>BoardId) then Exit;
+      BeforeDoc:=BeforeRow.Objects['document'];
+      if (BeforeDoc.Get('_id','')<>Id) or (BeforeDoc.Get('boardId','')<>BoardId) then Exit;
+      if (AfterDoc<>nil) and ((AfterDoc.Get('_id','')<>Id) or (AfterDoc.Get('boardId','')<>BoardId)) then Exit;
       if (Kind<>'card') and (Kind<>'list') and (Kind<>'swimlane') then
       begin
-        if not PrepareCheckpointPlanningUpdate(Db,BoardId,Kind,Id,BeforeDoc,AfterDoc,Revision,Mutation,WasApplied) then Exit;
+        BeforeIncarnation:='';
+        if (Incarnations<>nil) and (I<Incarnations.Count) and (Incarnations.Items[I] is TJSONObject) then
+          BeforeIncarnation:=Incarnations.Objects[I].Get('before','');
+        if not PrepareCheckpointPlanningUpdate(Db,BoardId,Kind,Id,BeforeDoc,AfterDoc,
+          BeforeIncarnation,Revision,Mutation,WasApplied) then Exit;
         if WasApplied then Inc(Applied);
         Sql:=Sql+Mutation;
         Continue;
       end;
-      if not (BeforeDoc.Find('scrum') is TJSONObject) or not (AfterDoc.Find('scrum') is TJSONObject) then Exit;
+      if (AfterDoc=nil) or not (BeforeDoc.Find('scrum') is TJSONObject) or not (AfterDoc.Find('scrum') is TJSONObject) then Exit;
       BeforeMeta:=CanonicalHistoryValue(BeforeDoc.Find('scrum'));
       AfterMeta:=CanonicalHistoryValue(AfterDoc.Find('scrum'));
       Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);

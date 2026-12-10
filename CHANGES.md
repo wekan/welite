@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- Rollback can recreate planning records deleted by a stopped Scrum
+  History operation in shared SQLite. Chromium verifies release recreation
+  with its original revision and BSON creation date on both backends.
 - Stopped Scrum History checkpoints can roll back edits to existing sprint,
   release, and event records in shared SQLite. Chromium verifies restored
   values and revisions for all three record types on both backends.
