@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,SearchAt,Found,PatternAt,MatchSize:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char;
+  var Cursor,SearchAt,Found,PatternAt,MatchSize:SizeInt; Code,Digit,HexStart,HexEnd,QuoteEnd:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter:Boolean; StartWord,EndWord:Char; ClassBytes:set of AnsiChar; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -39,11 +39,47 @@ var
         (Value[Position] in ['a'..'z','A'..'Z','0'..'9','_']);
     end;
 
+    function ParseBracketClass:Boolean;
+    var Index,Endpoint:SizeInt; LowByte,HighByte,Member:AnsiChar;
+    begin
+      Result:=False;
+      if (Length(Pattern)<3) or (Pattern[1]<>'[') or (Pattern[Length(Pattern)]<>']') then Exit;
+      Index:=2;
+      Negated:=Pattern[Index]='^';
+      if Negated then Inc(Index);
+      if Index>=Length(Pattern) then Exit;
+      ClassBytes:=[];
+      while Index<Length(Pattern) do
+      begin
+        LowByte:=Pattern[Index]; HighByte:=LowByte;
+        if (Ord(LowByte)>127) or (LowByte in ['[',']',#92]) then Exit;
+        if (Index+2<Length(Pattern)) and (Pattern[Index+1]='-') then
+        begin
+          HighByte:=Pattern[Index+2];
+          if (Ord(HighByte)>127) or (HighByte in ['[',']',#92]) or (HighByte<LowByte) then Exit;
+          Inc(Index,2);
+        end;
+        for Endpoint:=Ord(LowByte) to Ord(HighByte) do
+        begin
+          Member:=AnsiChar(Endpoint);
+          Include(ClassBytes,Member);
+          if (Options and Caseless)<>0 then
+          begin
+            if Member in ['a'..'z'] then Include(ClassBytes,UpCase(Member))
+            else if Member in ['A'..'Z'] then Include(ClassBytes,AnsiChar(Ord(Member)+32));
+          end;
+        end;
+        Inc(Index);
+      end;
+      Result:=True;
+    end;
+
     function MatchesClass(Position:SizeInt):Boolean;
     var ByteValue:Char;
     begin
       ByteValue:=Value[Position];
       case CharacterClass of
+        '[': Result:=(ByteValue in ClassBytes)<>Negated;
         '.': Result:=((Options and DotAll)<>0) or (ByteValue<>#10);
         'd','D': Result:=(ByteValue in ['0'..'9'])=(CharacterClass='d');
         's','S': Result:=(ByteValue in [#9,#10,#12,#13,' '])=(CharacterClass='s');
@@ -78,7 +114,8 @@ var
     CharacterClass:=#0;
     if Pattern='.' then CharacterClass:='.'
     else if (Length(Pattern)=2) and (Pattern[1]=#92) and
-      (Pattern[2] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[2];
+      (Pattern[2] in ['d','D','s','S','w','W']) then CharacterClass:=Pattern[2]
+    else if ParseBracketClass then CharacterClass:='[';
     AnyCharacter:=CharacterClass<>#0;
     if AnyCharacter then PatternAt:=Length(Pattern)+1;
     while PatternAt<=Length(Pattern) do

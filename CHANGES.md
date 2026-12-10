@@ -141,6 +141,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   dot-all flag controlling whether it also matches line feeds.
   Standalone ASCII classes `\d`, `\w`, and `\s`, and their negated
   forms, also work without PCRE2.
+  Standalone bracketed ASCII classes support ranges, negation, and
+  case-insensitive matching without PCRE2.
   Plain patterns also support ASCII word boundaries with `\b`, including
   whole-word replacement and insertion at word edges.
   Use `\B` to match positions that are not ASCII word boundaries.
