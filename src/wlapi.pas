@@ -3091,7 +3091,7 @@ end;
 
 function BoardDownloadAccess(aRequest: TRequest; aResponse: TResponse; out T: TWLTenant;
   out BoardId, UserId: string; PlainNotFound: Boolean = False;
-  const RouteCardId: string = ''; ScopedScrum: Boolean = False; NativeJSON: Boolean = False): Boolean; forward;
+  const RouteCardId: string = ''; ScopedScrum: Boolean = False): Boolean; forward;
 procedure ExcludeBoardArchive(Board: TJSONObject); forward;
 
 function DownloadScopeId(Request: TRequest; const Key: string): string; forward;
@@ -3260,7 +3260,7 @@ begin
   Html5Download := not Browser and (aRequest.QueryFields.Values['download'] = '1');
   if Html5Download then
   begin
-    if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, True) then Exit;
+    if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False) then Exit;
   end
   else if not ApiTenant(aRequest,aResponse,T) then Exit;
   if Browser then
@@ -3335,14 +3335,12 @@ end;
 
 function BoardDownloadAccess(aRequest: TRequest; aResponse: TResponse; out T: TWLTenant;
   out BoardId, UserId: string; PlainNotFound: Boolean;
-  const RouteCardId: string; ScopedScrum, NativeJSON: Boolean): Boolean;
+  const RouteCardId: string; ScopedScrum: Boolean): Boolean;
 var Board: TWLRows; Session: TWLSession;
 
 begin
   Result := False;
   if not ApiTenant(aRequest, aResponse, T) then Exit;
-  if not NativeJSON and (SharedSettingOn(T.Db, 'disableAllExport') or SharedSettingOn(T.Db, 'anonymizeExportUsers')) then
-  begin SendError(aResponse, 403, 'Board export restricted by instance settings'); Exit; end;
   BoardId := aRequest.RouteParams['boardId'];
   if (BoardId = '') or (Pos(#0, BoardId) > 0) then
   begin DownloadNotFound(aResponse, 'Board not found', PlainNotFound); Exit; end;
@@ -3509,20 +3507,11 @@ begin
 end;
 
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream; Anonymize,SupportsAnonymization:Boolean;
+var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream; Anonymize:Boolean;
 begin
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
-  SupportsAnonymization:=(Format='markdown') or (Format='opml') or (Format='leo') or
-    (Format='orgmode') or (Format='obsidian') or (Format='todotxt') or (Format='taskwarrior') or (Format='todoist') or
-    (Format='nullboard') or (Format='kanri') or (Format='kanboard') or (Format='trello') or (Format='deck') or (Format='focalboard') or
-    (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or
-    (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or
-    (Format='pivotal') or (Format='redmine') or (Format='clickup') or
-    (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='superproductivity') or
-    (Format='meistertask') or (Format='notion') or (Format='mslists') or (Format='azuredevops') or (Format='jira') or (Format='taiga') or (Format='wrikeworkflow');
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
-  Anonymize:=False;
-  if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
+  if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if not BoardTextExportType(Format,MediaType,Extension) then
   begin SendError(aResponse,404,'Unknown export format'); Exit; end;
   aResponse.ContentType:=MediaType;
@@ -3775,7 +3764,7 @@ end;
 procedure ApiBoardVikunja(aRequest: TRequest; aResponse: TResponse);
 var T:TWLTenant; BoardId,UserId:string; Payload:TJSONObject; Output:TMemoryStream; Anonymize:Boolean;
 begin
-  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,False,'',False,True) then Exit;
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,False,'',False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   try Payload:=ReadRestBoardExport(T,UserId,BoardId,False,True);
   except SendError(aResponse,500,'Could not export board'); Exit; end;
@@ -3801,7 +3790,7 @@ end;
 procedure ApiBoardCsv(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; BoardId, UserId, Separator: string; Payload: TJSONObject; Output: TMemoryStream; Anonymize:Boolean;
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, True) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   try
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
@@ -4317,7 +4306,7 @@ var T:TWLTenant; Session:TWLSession; Words:TWLTranslator; BoardId,UserId,SprintI
   Reply,Item,Totals,Aliases:TJSONObject; Report,Notes,Header,Row,Rows,PdfRows:TJSONArray; Output:TMemoryStream;
   AsPdf,Partial,Anonymize:Boolean; Code,I,J,K:Integer;
 begin
-  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True,True) then Exit;
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if ScrumImportIncomplete(T.Db,BoardId) then
   begin SendError(aResponse,409,'The Scrum import is incomplete. Report exports are unavailable.'); Exit; end;
@@ -4581,7 +4570,7 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     Report.Add(Row);
   end;
 begin
-  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True,True) then Exit;
+  if not BoardDownloadAccess(aRequest,aResponse,T,BoardId,UserId,True,'',True) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if ScrumImportIncomplete(T.Db,BoardId) then
   begin SendError(aResponse,409,'The Scrum import is incomplete. Report exports are unavailable.'); Exit; end;
@@ -4691,7 +4680,7 @@ procedure ApiBoardBurnReport(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Filename: string;
   AsPdf, Burnup, Anonymize: Boolean; Rows: TWLRows; Row: TWLRow; Report: TJSONArray; Output: TMemoryStream;
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False, True) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if AssignedOnlyMember(T.Db, UserId, BoardId) then
   begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
@@ -4755,7 +4744,7 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator;
   Breakdown, People, Mentions:TJSONObject; Section:TJSONArray; Key:string;
 const Sections:array[0..1] of string=('assignees','card');
 begin
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False, True) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if AssignedOnlyMember(T.Db, UserId, BoardId) then
   begin SendError(aResponse, 403, 'Board access forbidden'); Exit; end;
@@ -4868,7 +4857,7 @@ begin
   Format:=Copy(aRequest.PathInfo,RPos('/',aRequest.PathInfo)+1,MaxInt);
   ExternalWorkbook:=(Format='planner') or (Format='wrike') or (Format='teamwork') or
     (Format='businessmap') or (Format='monday');
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId, False, True) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, True, RouteCardId, False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if SingleCard then
   begin
@@ -5301,7 +5290,7 @@ var T: TWLTenant; BoardId, UserId, Id, Name, Candidate, Path, LaneId, ListId, Ca
 
 begin
   Trello := AnsiEndsStr('/trellozip', aRequest.PathInfo);
-  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, True) then Exit;
+  if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   try
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);

@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- The registered board text formats now use the same export policy directly.
+  This removes the separate format list from download authorization and
+  leaves the format registry as the source for supported text downloads.
+
 - Rules JSON and CSV downloads alias user selectors and rewrite mentions
   while retaining rule titles and action types. Anonymized exports omit
   structured extension fields and clear recipient fields. The linked
