@@ -6068,6 +6068,13 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
     else
     begin
       TextKey:='notes';
+      if (Index.Find(Result)=nil) and (Length(PlanningLosses)<12000) then
+      begin
+        if State='closed' then
+          PlanningLosses:=PlanningLosses+'closed milestone imported as released without a release date'+LineEnding
+        else if State<>'active' then
+          PlanningLosses:=PlanningLosses+'missing or unknown milestone state; imported as planned'+LineEnding;
+      end;
       State:=IfThen(State='closed','released','planned');
     end;
     if Index.Find(Result)<>nil then

@@ -673,6 +673,7 @@ gitlab-scrum-import.e2e.js: a closed GitLab iteration is reported on the import 
 gitlab-scrum-import.e2e.js: a current GitLab iteration without a snapshot imports as planned with a warning
 gitlab-scrum-import.e2e.js: GitLab import reports missing and unknown iteration states
 gitlab-scrum-import.e2e.js: GitLab import reports invalid and reversed planning dates
+gitlab-scrum-import.e2e.js: GitLab import reports milestones with incomplete release state information
 gitlab-scrum-import.e2e.js: without the Scrum settings part, a GitLab import makes no sprints or releases
 jira-scrum-import.e2e.js: invalid Jira issue types and conflicting categories fail before board creation
 jira-scrum-import.e2e.js: Jira status names that match object properties retain lists and Scrum categories

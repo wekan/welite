@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- Shared macOS WebKit coverage verifies GitLab milestone warnings. Closed
+  milestones become released without an invented release date, and milestones
+  with missing state become planned.
+
 - GitLab imports report invalid and reversed planning dates and preserve the
   affected records. A malformed milestone due date is omitted from the card
   as well. The shared regression passed in macOS WebKit on both apps.
