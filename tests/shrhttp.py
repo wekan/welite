@@ -1094,7 +1094,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     if pdf_text is not None:
                         assert b'Scoped @user1' in pdf_text and not re.search(rb'Scoped @user(?![0-9])',pdf_text),pdf_text
                     for format_name,extension in [('opml','opml'),('leo','leo'),('orgmode','org'),('obsidian','md'),
-                                                  ('todotxt','txt'),('taskwarrior','json')]:
+                                                  ('todotxt','txt'),('taskwarrior','json'),('todoist','csv')]:
                         status,headers,body=request('GET',export_path+'/'+format_name,token=token)
                         assert status==200 and f'board.{extension}' in headers['Content-Disposition'],(status,headers)
                         assert b'Scoped @user1' in body and not re.search(rb'Scoped @user(?![0-9])',body),body

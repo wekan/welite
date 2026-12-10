@@ -3512,7 +3512,7 @@ var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; P
 begin
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
   SupportsAnonymization:=(Format='markdown') or (Format='opml') or (Format='leo') or
-    (Format='orgmode') or (Format='obsidian') or (Format='todotxt') or (Format='taskwarrior');
+    (Format='orgmode') or (Format='obsidian') or (Format='todotxt') or (Format='taskwarrior') or (Format='todoist');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
   if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
