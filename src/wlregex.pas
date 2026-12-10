@@ -31,7 +31,7 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor:Boolean;
+  var Cursor,SearchAt,Found,PatternAt:SizeInt; Text,Subject,Needle,Literal:string; Ch:Char; StartAnchor,EndAnchor,LineMode:Boolean;
 
     function ExpandReplacement(const Matched:string):string;
     var J:SizeInt;
@@ -50,7 +50,8 @@ var
     end;
   begin
     Result:=False;
-    if (Pattern='') or ((Options and (Multiline or DotAll))<>0) then Exit;
+    if Pattern='' then Exit;
+    LineMode:=(Options and Multiline)<>0;
     StartAnchor:=Pattern[1]='^';
     EndAnchor:=False;
     Literal:=''; PatternAt:=1;
@@ -82,20 +83,25 @@ var
       Subject:=LowerCase(Value);
       Needle:=LowerCase(Literal);
     end;
-    Cursor:=1;
-    repeat
-      if EndAnchor then
+    Cursor:=1; SearchAt:=1;
+    while True do
+    begin
+      Found:=PosEx(Needle,Subject,SearchAt);
+      if Found=0 then Break;
+      if (StartAnchor and (Found<>1) and (not LineMode or (Subject[Found-1]<>#10))) or
+        (EndAnchor and (Found+Length(Needle)<=Length(Subject)) and
+          (not LineMode or (Subject[Found+Length(Needle)]<>#10))) then
       begin
-        Found:=Length(Subject)-Length(Needle)+1;
-        if (Found<Cursor) or (Copy(Subject,Found,Length(Needle))<>Needle) then Break;
-      end
-      else Found:=PosEx(Needle,Subject,Cursor);
-      if (Found=0) or (StartAnchor and (Found<>1)) then Break;
+        SearchAt:=Found+1;
+        Continue;
+      end;
       Text:=ExpandReplacement(Copy(Value,Found,Length(Literal)));
       if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
       Cursor:=Found+Length(Literal);
-    until (not Global) or StartAnchor or EndAnchor;
+      SearchAt:=Cursor;
+      if not Global then Break;
+    end;
     if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
     Output:=Output+Copy(Value,Cursor,MaxInt);
     Result:=True;
