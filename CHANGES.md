@@ -2181,6 +2181,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 card comments and checklists
 
+- Preserve checklist and item names in completion activity after checklist
+  deletion. Space toggles focused editable checklist items. The shared browser
+  suite checks retained activity and exact inline timestamps.
+
 - Render Markdown in card comments, checklist titles and checklist items
   with the same viewer and plain-text settings as card descriptions. The
   API continues to return the stored Markdown source.

@@ -3062,12 +3062,13 @@ begin
     'COALESCE((SELECT title FROM cards WHERE id=a.cardId),' + Data('cardTitle') + ',''''),' +
     'COALESCE((SELECT title FROM lists WHERE id=a.listId),' + Data('listName') + ',''''),' +
     'COALESCE((SELECT title FROM lists WHERE id=' + Data('oldListId') + '),' + Data('oldListName') + ',''''),' +
-    'COALESCE((SELECT title FROM checklists WHERE id=' + Data('checklistId') + '),''''),' +
+    'COALESCE(' + Data('checklistName') + ',(SELECT title FROM checklists WHERE id=' + Data('checklistId') + '),''''),' +
     'COALESCE(' + Person(Data('memberId')) + ',''''),COALESCE(' + Data('attachmentName') + ',''''),' +
     'COALESCE(' + Data('commentText') + ',''''),COALESCE(' + Data('title') + ',''''),' +
     'COALESCE((SELECT title FROM swimlanes WHERE id=a.swimlaneId),''''),' +
     'COALESCE(' + Data('customFieldName') + ',(SELECT name FROM custom_fields WHERE id=' + Data('customFieldId') + '),''''),' +
-    'COALESCE(' + Data('value') + ',''''),COALESCE(a.createdAt,''''),(SELECT title FROM boards WHERE id=a.boardId) ' +
+    'COALESCE(' + Data('value') + ',''''),COALESCE(a.createdAt,''''),(SELECT title FROM boards WHERE id=a.boardId),' +
+    'COALESCE(' + Data('checklistItemName') + ',(SELECT title FROM checklist_items WHERE id=' + Data('checklistItemId') + '),'''') ' +
     'FROM activities a WHERE a.boardId=' + QuotedStr(BoardId) + IfThen(CardId <> '', ' AND a.cardId=' + QuotedStr(CardId), '') +
     ' ORDER BY a.createdAt DESC LIMIT ' + IntToStr(Limit) + ';');
   for i := 0 to High(R) do
@@ -3086,6 +3087,12 @@ begin
       'addChecklist': Say('activity-checklist-added', 'added checklist to %s', [R[i][3]]);
       'removedChecklist': Say('activity-checklist-removed', 'removed a checklist from %s', [R[i][3]]);
       'addChecklistItem', 'addedChecklistItem': Say('activity-checklist-item-added', 'added checklist item to ''%s'' in %s', [R[i][6], R[i][3]]);
+      'checkedItem': Say('activity-checked-item', 'checked %s in checklist %s of %s',
+        [R[i][16], IfThen(R[i][6] <> '', R[i][6], Words.Text('checklist', 'Checklist')), R[i][3]]);
+      'uncheckedItem': Say('activity-unchecked-item', 'unchecked %s in checklist %s of %s',
+        [R[i][16], IfThen(R[i][6] <> '', R[i][6], Words.Text('checklist', 'Checklist')), R[i][3]]);
+      'completeChecklist': Say('activity-checklist-completed', 'completed checklist %s of %s', [R[i][6], R[i][3]]);
+      'uncompleteChecklist': Say('activity-checklist-uncompleted', 'uncompleted the checklist %s of %s', [R[i][6], R[i][3]]);
       'addComment': Say('activity-on', 'on %s', [R[i][3]]);
       'editComment': Say('activity-editComment', 'edited comment %s', [R[i][9]]);
       'deleteComment': Say('activity-deleteComment', 'deleted comment %s', [R[i][9]]);

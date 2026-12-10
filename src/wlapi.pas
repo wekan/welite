@@ -16880,7 +16880,8 @@ begin
   ChecklistActivity:='json_object(''checklistId'',entry.id,''checklistName'',entry.title)';
   BeforeChange:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'uncompleteChecklist','checklists',Finished,ChecklistActivity);
   AfterChange:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,IfThen(IsFinished,'checkedItem','uncheckedItem'),'checklist_items',ItemScope,
-    'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title)')+
+    'json_object(''checklistId'',entry.checklistId,''checklistItemId'',entry.id,''checklistItemName'',entry.title,' +
+    '''checklistName'',(SELECT title FROM checklists WHERE id=entry.checklistId AND cardId=entry.cardId))')+
     CardChildActivitySql(T.Db,UserId,BoardId,CardId,Stamp,'completeChecklist','checklists',Finished,ChecklistActivity);
 end;
 
