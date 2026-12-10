@@ -185,6 +185,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Zero-prefixed octal escapes work in the same contexts. Shared Chromium
   coverage verifies capture substitution from an octal bracket range.
   Inside bracket classes, octal escapes may also begin with a nonzero digit.
+  Shared Chromium coverage verifies captures from these ranges in both card views.
   Two-digit hexadecimal escapes such as `\x2e` also work in plain
   patterns without PCRE2.
   Braced hexadecimal escapes such as `\x{1F600}` match Unicode scalar
