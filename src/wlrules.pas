@@ -4932,10 +4932,12 @@ begin
   if Pending<>nil then
   begin
     Value:=Pending.Find('revisions');
-    if not Closing or WholeBatch or (Direction<>'undo') or not (Value is TJSONArray) or
+    if not Closing or WholeBatch or not (Value is TJSONArray) or
       (Value.Count<>PriorRecords.Count) or
-      (CanonicalHistoryValue(Pending.Find('content'))<>CanonicalHistoryValue(Row.Find('previousContent'))) or
-      (CanonicalHistoryValue(Pending.Find('before'))<>CanonicalHistoryValue(Row.Find('newContent'))) then
+      (CanonicalHistoryValue(Pending.Find('content'))<>
+        CanonicalHistoryValue(Row.Find(IfThen(Direction='undo','previousContent','newContent')))) or
+      (CanonicalHistoryValue(Pending.Find('before'))<>
+        CanonicalHistoryValue(Row.Find(IfThen(Direction='undo','newContent','previousContent')))) then
     begin Error:='history-conflict'; Exit; end;
   end;
   if WholeBatch and (not Closing or not BatchComplete) then
@@ -5313,7 +5315,7 @@ var BoardId, Direction, Key, Error, Sort, RequestId, ReceiptId, ReceiptSql: stri
             Exit(MethodError(409,'scrum-conflict','A newer change superseded this Scrum redo',Answer));
           if PendingCardRevisionConflict(Pending) then
             Exit(MethodError(409,'scrum-conflict','A Scrum card revision changed after the checkpoint',Answer));
-          if (Direction='undo') and not Source.Get('undone',False) and
+          if (Source.Get('undone',False)=(Direction='redo')) and
             (Str(Pending,'operationId')='') and (Pending.Find('worker')=nil) then
           begin
             Answer:=ReplayAnswer(Source,True);

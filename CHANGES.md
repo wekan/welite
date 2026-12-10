@@ -705,9 +705,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Sprints refreshes the progress of a running History job from a shared
   database and shows its saved error and retry instructions if it stops.
 
-- Resume an interrupted single-row sprint close undo from a legacy shared
-  History checkpoint. Preserve already-restored card revisions and retire
-  the checkpoint in the same transaction as the remaining undo.
+- Resume an interrupted single-row sprint close undo or redo from a legacy
+  shared History checkpoint. Preserve card revisions for moves already
+  applied and retire the checkpoint in the same transaction as the replay.
   Shared Chromium coverage verifies that a conflicting newer card edit
   leaves the card, closed sprint and checkpoint intact.
   Report a Scrum conflict when the sprint revision has advanced, preserving
