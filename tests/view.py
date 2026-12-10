@@ -116,7 +116,12 @@ def free_port():
 
 def pure_checks(tmp):
     src = tmp / 'vwcheck.lpr'
-    agents = [CHROME, HEADLESS, FIREFOX, SAFARI, IBROWSE, NETSURF, DILLO, OLD_CHROME, IE, 'Welite-test', '']
+    modern = [CHROME, HEADLESS, FIREFOX, SAFARI,
+              'Chrome/90.0', 'Firefox/90.0', 'Version/14.0 Safari/605.1.15']
+    retro = [IBROWSE, NETSURF, DILLO, OLD_CHROME, IE, 'Welite-test', '',
+             'Chrome/89.0 Safari/537.36', 'Firefox/89.0', 'Version/13.1 Safari/605.1.15',
+             'Firefox/140.0 Goanna/6.0 PaleMoon/33.0']
+    agents = modern + retro
     lines = ['program vwcheck;', '{$mode objfpc}{$H+}', 'uses SysUtils, wlview;', 'begin']
     for agent in agents:
         lines.append("  WriteLn(ViewName(DefaultView('%s')));" % agent.replace("'", "''"))
@@ -134,9 +139,7 @@ def pure_checks(tmp):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     assert result.returncode == 0, result.stdout
     out = subprocess.run([str(build / 'vwcheck')], capture_output=True, text=True, check=True).stdout.splitlines()
-    assert out[:len(agents)] == ['html5', 'html5', 'html5', 'html5',
-                                 # Negative: retro, old and unknown browsers get HTML4.
-                                 'html4', 'html4', 'html4', 'html4', 'html4', 'html4', 'html4'], out
+    assert out[:len(agents)] == ['html5'] * len(modern) + ['html4'] * len(retro), out
     assert out[len(agents):] == [
         '/b/x/y?view=all&ui=html5',
         '/b/x/y?a=1&ui=html5',            # one ui=, the new one
