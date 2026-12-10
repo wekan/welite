@@ -1004,7 +1004,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
           return file.text().then(function (data) { return callAsync('importBoard', data, {}, 'plane', options); });
         }
         if ((form.dataset.source === 'notion' && /[.]csv$/i.test(file.name)) || ['mslists', 'azuredevops'].includes(form.dataset.source)) {
-          return file.text().then(function (data) { return callAsync('importBoard', data, {}, form.dataset.source); });
+          return file.text().then(function (data) { return callAsync('importBoard', data, {}, form.dataset.source, options); });
         }
         if (form.dataset.source === 'vikunja' && /[.]json$/i.test(file.name)) {
           return file.text().then(function (data) { return callAsync('importBoard', JSON.parse(data), {}, 'vikunja'); });

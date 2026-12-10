@@ -9656,7 +9656,7 @@ begin
   finally RelationsSeen.Free; Losses.Free; Rows.Free; Issues.Free; Files.Free; end;
 end;
 
-function MicrosoftCSVImport(const Source:TJSONData; Azure:Boolean):TJSONObject;
+function MicrosoftCSVImport(const Source:TJSONData; Azure:Boolean; MapPeople:Boolean=False):TJSONObject;
 const
   DateKeys:array[0..5] of string=('createdAt','startAt','dueAt','endAt','dueAt','dueAt');
   AzureMetadata:array[0..10] of string=('Changed Date','Changed By','Rev','History','Board Column Done',
@@ -9914,7 +9914,8 @@ begin
           Name:=Trim(Part); if not LookupName(Name) then Continue;
           Person:=ImportAuthorIdentity(Authors,Name);
           if Person='' then Continue;
-          if Card.Find('userId')=nil then Card.Add('userId',Person) else Assignees.Add(Person);
+          if MapPeople or (Card.Find('userId')<>nil) then Assignees.Add(Person)
+          else Card.Add('userId',Person);
         end;
         Value:=StringReplace(Cell(AuthorCol,I),';#',';',[rfReplaceAll]);
         if Azure then Value:=PersonName(Cell(AuthorCol,I));
@@ -14468,7 +14469,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask','todoist','mslists','azuredevops','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14479,6 +14480,8 @@ begin
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
       else if Args.Items[2].AsString='todoist' then Doc:=TodoistImport(Args.Items[0])
+      else if MatchStr(Args.Items[2].AsString,['mslists','azuredevops']) then
+        Doc:=MicrosoftCSVImport(Args.Items[0],Args.Items[2].AsString='azuredevops',True)
       else if Args.Items[2].AsString='deck' then
       begin
         if not (Args.Items[0] is TJSONObject) then raise EConvertError.Create('Invalid Deck board export');
