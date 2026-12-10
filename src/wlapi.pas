@@ -14463,7 +14463,7 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
@@ -14472,6 +14472,7 @@ begin
       else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0])
       else if Args.Items[2].AsString='jira' then Doc:=JiraImport(Args.Items[0])
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
+      else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
       else if Args.Items[2].AsString='deck' then
       begin
         if not (Args.Items[0] is TJSONObject) then raise EConvertError.Create('Invalid Deck board export');
