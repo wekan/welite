@@ -712,6 +712,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   A checkpoint for one row of a sprint close can also resume the whole
   batch. The shared 800-card undo verifies that an already-restored card
   keeps its revision and all remaining cards regain their sprint assignment.
+  The same shared test verifies recovery of the multi-row redo, including
+  the unchanged revision of a card whose move was already applied.
   Retrying a recovered redo with the same request ID returns the saved
   result without advancing the sprint revision or writing another History row.
   Concurrent retries also read the saved result when another request
