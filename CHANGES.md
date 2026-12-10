@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Four shared macOS WebKit cases passed for Scrum planning menus,
+  closed snapshots, Excel and PDF reporting, independent field visibility,
+  and release and event editing.
+
 - Four shared Chromium cases passed for interrupted import recovery,
   pending checkpoint guards, and mixed-sprint replay with daily observations.
 
