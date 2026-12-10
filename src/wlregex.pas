@@ -797,17 +797,21 @@ var
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
       RepeatedAt:SizeInt;
-      Skipped,SkippedInMatch:Boolean;
+      Skipped:Boolean;
+      Earlier:SizeInt;
     end;
   var
     Atoms:array of TAtom;
     Atom:TAtom;
     Captures:array of TCapture;
+    EarlierCaptures:array of TCapture;
+    Capture:TCapture;
+    TakenOptions:TPositions;
     OpenGroups,GroupStarts,GroupCaptures,Boundaries,LastIterations:TPositions;
     Choices:array of array of Word;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
-    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset:SizeInt;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex:SizeInt;
@@ -980,7 +984,7 @@ var
     end;
 
     function ReplacementText(StartAt,EndAt:SizeInt):string;
-    var J,Number,Digits,TwoDigits,First,AfterLast,Position:SizeInt;
+    var J,Number,Digits,TwoDigits,First,AfterLast,Position,OptionIndex:SizeInt;
     begin
       Result:=''; J:=1;
       while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
@@ -1006,29 +1010,38 @@ var
                 end;
                 if (Number>0) and (Number<=Length(Captures)) then
                 begin
-                  if Captures[Number-1].Skipped or Captures[Number-1].SkippedInMatch then
+                  Capture:=Captures[Number-1];
+                  First:=1;
+                  AfterLast:=1;
+                  while not Capture.Skipped do
                   begin
-                    Inc(J,Digits+1);
-                    Continue;
-                  end;
-                  if Captures[Number-1].RepeatedAt>=0 then
-                  begin
-                    Position:=Captures[Number-1].RepeatedAt;
-                    if LastIterations[Position]=0 then
+                    OptionIndex:=Capture.FirstAtom-1;
+                    while OptionIndex>=0 do
                     begin
-                      First:=1;
-                      AfterLast:=1;
-                    end
-                    else
-                    begin
-                      First:=Offsets[LastIterations[Position]+Captures[Number-1].FirstAtom-Position];
-                      AfterLast:=Offsets[LastIterations[Position]+Captures[Number-1].AfterLastAtom-Position];
+                      if (Atoms[OptionIndex].OptionalWidth>0) and
+                         (OptionIndex+1+Atoms[OptionIndex].OptionalWidth>=Capture.AfterLastAtom) and
+                         (Number-1>=Atoms[OptionIndex].FirstCapture) and
+                         (Number-1<Atoms[OptionIndex].AfterLastCapture) and
+                         (TakenOptions[OptionIndex]=0) then Break;
+                      Dec(OptionIndex);
                     end;
-                  end
-                  else
-                  begin
-                    First:=Boundaries[Captures[Number-1].FirstAtom];
-                    AfterLast:=Boundaries[Captures[Number-1].AfterLastAtom];
+                    Position:=Capture.RepeatedAt;
+                    if (OptionIndex<0) and ((Position<0) or (LastIterations[Position]>0)) then
+                    begin
+                      if Position<0 then
+                      begin
+                        First:=Boundaries[Capture.FirstAtom];
+                        AfterLast:=Boundaries[Capture.AfterLastAtom];
+                      end
+                      else
+                      begin
+                        First:=Offsets[LastIterations[Position]+Capture.FirstAtom-Position];
+                        AfterLast:=Offsets[LastIterations[Position]+Capture.AfterLastAtom-Position];
+                      end;
+                      Break;
+                    end;
+                    if Capture.Earlier<0 then Break;
+                    Capture:=EarlierCaptures[Capture.Earlier];
                   end;
                   Result:=Result+Copy(Value,First,AfterLast-First);
                   Inc(J,Digits+1);
@@ -1074,6 +1087,7 @@ var
           SetLength(Captures,CaptureIndex+1);
           Captures[CaptureIndex].FirstAtom:=Length(Atoms);
           Captures[CaptureIndex].RepeatedAt:=-1;
+          Captures[CaptureIndex].Earlier:=-1;
           OpenGroups[Depth]:=CaptureIndex;
           Inc(At);
         end;
@@ -1118,6 +1132,15 @@ var
               Atoms[GroupStart]:=Atom;
               for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
               begin
+                CopyOffset:=Captures[CaptureIndex].Earlier;
+                while CopyOffset>=0 do
+                begin
+                  Inc(EarlierCaptures[CopyOffset].FirstAtom);
+                  Inc(EarlierCaptures[CopyOffset].AfterLastAtom);
+                  if EarlierCaptures[CopyOffset].RepeatedAt>=0 then
+                    Inc(EarlierCaptures[CopyOffset].RepeatedAt);
+                  CopyOffset:=EarlierCaptures[CopyOffset].Earlier;
+                end;
                 Inc(Captures[CaptureIndex].FirstAtom);
                 Inc(Captures[CaptureIndex].AfterLastAtom);
                 if Captures[CaptureIndex].RepeatedAt>=0 then
@@ -1138,13 +1161,7 @@ var
               Continue;
             end;
             for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
-              if not Captures[CaptureIndex].Skipped and
-                 (Captures[CaptureIndex].RepeatedAt>=0) and
-                 (Atoms[Captures[CaptureIndex].RepeatedAt].Minimum=0) then Exit;
-            // Copy branches whose skip decisions cannot change capture state.
-            for MemberIndex:=GroupStart to High(Atoms) do
-              if (Atoms[MemberIndex].OptionalWidth>0) and
-                 (Atoms[MemberIndex].FirstCapture<>Atoms[MemberIndex].AfterLastCapture) then Exit;
+              if not Captures[CaptureIndex].Skipped and (Captures[CaptureIndex].Earlier>=0) then Exit;
             ExtraAtoms:=(Atom.Minimum-1)*GroupWidth;
             if Length(Atoms)+ExtraAtoms>200 then Exit;
             SetLength(Atoms,Length(Atoms)+ExtraAtoms);
@@ -1152,10 +1169,19 @@ var
               Atoms[MemberIndex]:=Atoms[GroupStart+(MemberIndex-GroupStart) mod GroupWidth];
             for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
             begin
-              Inc(Captures[CaptureIndex].FirstAtom,ExtraAtoms);
-              Inc(Captures[CaptureIndex].AfterLastAtom,ExtraAtoms);
-              if Captures[CaptureIndex].RepeatedAt>=0 then
-                Inc(Captures[CaptureIndex].RepeatedAt,ExtraAtoms);
+              Capture:=Captures[CaptureIndex];
+              if Capture.Skipped then Continue;
+              CopyOffset:=0;
+              repeat
+                SetLength(EarlierCaptures,Length(EarlierCaptures)+1);
+                EarlierCaptures[High(EarlierCaptures)]:=Capture;
+                Capture.Earlier:=High(EarlierCaptures);
+                Inc(Capture.FirstAtom,GroupWidth);
+                Inc(Capture.AfterLastAtom,GroupWidth);
+                if Capture.RepeatedAt>=0 then Inc(Capture.RepeatedAt,GroupWidth);
+                Inc(CopyOffset,GroupWidth);
+              until CopyOffset=ExtraAtoms;
+              Captures[CaptureIndex]:=Capture;
             end;
             Continue;
           end;
@@ -1196,6 +1222,7 @@ var
       SetLength(Choices,Length(Atoms));
       SetLength(Boundaries,Length(Atoms)+1);
       SetLength(LastIterations,Length(Atoms));
+      SetLength(TakenOptions,Length(Atoms));
     end;
     for Index:=1 to LastPosition do
       if not EndAnchor or (Index=LastPosition) or
@@ -1322,7 +1349,11 @@ var
         MatchEnd:=Offsets[Finish];
         if Length(Captures)>0 then
         begin
-          for CaptureIndex:=0 to High(Captures) do Captures[CaptureIndex].SkippedInMatch:=False;
+          if Length(TakenOptions)>0 then
+            begin
+              FillChar(TakenOptions[0],Length(TakenOptions)*SizeOf(SizeInt),0);
+              FillChar(LastIterations[0],Length(LastIterations)*SizeOf(SizeInt),0);
+            end;
           Position:=Found;
           Boundaries[0]:=ByteAt;
           AtomIndex:=0;
@@ -1333,10 +1364,9 @@ var
             begin
               Inc(AtomIndex);
               Boundaries[AtomIndex]:=Offsets[Position];
-              if Choices[AtomIndex-1][Position]=0 then
+              TakenOptions[AtomIndex-1]:=Choices[AtomIndex-1][Position];
+              if TakenOptions[AtomIndex-1]=0 then
               begin
-                for CaptureIndex:=Atom.FirstCapture to Atom.AfterLastCapture-1 do
-                  Captures[CaptureIndex].SkippedInMatch:=True;
                 Inc(AtomIndex,Atom.OptionalWidth);
                 Boundaries[AtomIndex]:=Offsets[Position];
               end;

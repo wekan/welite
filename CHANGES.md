@@ -258,6 +258,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   captures are skipped on subsequent global matches.
   Exact repeats can also enclose greedy or lazy optional sections without
   captures of their own. An enclosing capture returns the last iteration.
+  Exact repeats also keep the last participating value of nested optional
+  captures when a later iteration skips them. Each global match starts
+  with fresh capture state.
   A zero-count quantifier skips a variable-width group and substitutes
   empty strings for its captures while preserving the original numbering.
   The Pascal suite covers nested skips and Unicode empty matches. Shared
