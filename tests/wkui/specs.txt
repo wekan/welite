@@ -735,6 +735,7 @@ string-template-context.e2e.js: String Template regex substitutes the last itera
 string-template-context.e2e.js: String Template regex repeats a group containing several atoms
 string-template-context.e2e.js: String Template regex applies word boundaries to mixed repeat sequences
 string-template-context.e2e.js: String Template regex repeats a variable-width group an exact number of times
+string-template-context.e2e.js: String Template regex preserves capture numbers after a zero-count group
 string-template-context.e2e.js: String Template regex substitutes consecutive captures with hexadecimal escapes
 string-template-context.e2e.js: String Template regex respects word boundaries on alternatives
 string-template-context.e2e.js: String Template regex substitutes repeated digit captures

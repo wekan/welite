@@ -251,6 +251,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Positive exact quantifiers can repeat variable-width groups within the
   200-atom expansion limit. Nested captures that participate in every
   iteration preserve their values from the last iteration.
+  A zero-count quantifier skips a variable-width group and substitutes
+  empty strings for its captures while preserving the original numbering.
+  The Pascal suite covers nested skips and Unicode empty matches. Shared
+  Chromium coverage verifies capture numbering in both card views.
   Shared Chromium coverage verifies anchored repeated sequences in both card views.
   Shared Chromium coverage verifies open-ended repeats in both card views.
   Optional literals also accept `?` and `??` in fixed text, as in `colou?r`.

@@ -796,6 +796,7 @@ var
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
       RepeatedAt:SizeInt;
+      Skipped:Boolean;
     end;
   var
     Atoms:array of TAtom;
@@ -989,6 +990,11 @@ var
                 end;
                 if (Number>0) and (Number<=Length(Captures)) then
                 begin
+                  if Captures[Number-1].Skipped then
+                  begin
+                    Inc(J,Digits+1);
+                    Continue;
+                  end;
                   if Captures[Number-1].RepeatedAt>=0 then
                   begin
                     Position:=Captures[Number-1].RepeatedAt;
@@ -1069,25 +1075,31 @@ var
         begin
           GroupStart:=GroupStarts[Depth];
           GroupWidth:=Length(Atoms)-GroupStart;
-          if GroupWidth=0 then Exit;
-          FixedWidth:=True;
+          FixedWidth:=GroupWidth>0;
           for MemberIndex:=GroupStart to High(Atoms) do
             if Atoms[MemberIndex].Quantified or Atoms[MemberIndex].Assertion then
               FixedWidth:=False;
-          Atom:=Atoms[GroupStart];
+          if GroupWidth>0 then Atom:=Atoms[GroupStart];
           if not FixedWidth then
           begin
-            // A positive exact count is a sequence of identical group bodies.
-            // Keep the existing atom budget and point captures at the last copy.
+            // Exact counts can remove the group or expand it into copies.
+            // Captures retain their original numbers in either case.
             Atom.Quantified:=False;
             Atom.Assertion:=False;
             Atom.Minimum:=1;
             Atom.Maximum:=1;
             if not ReadQuantifier then Exit;
-            if (Atom.Minimum<>Atom.Maximum) or
-               (Atom.Minimum=0) then Exit;
+            if Atom.Minimum<>Atom.Maximum then Exit;
+            if Atom.Minimum=0 then
+            begin
+              SetLength(Atoms,GroupStart);
+              for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+                Captures[CaptureIndex].Skipped:=True;
+              Continue;
+            end;
             for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
-              if (Captures[CaptureIndex].RepeatedAt>=0) and
+              if not Captures[CaptureIndex].Skipped and
+                 (Captures[CaptureIndex].RepeatedAt>=0) and
                  (Atoms[Captures[CaptureIndex].RepeatedAt].Minimum=0) then Exit;
             ExtraAtoms:=(Atom.Minimum-1)*GroupWidth;
             if Length(Atoms)+ExtraAtoms>200 then Exit;
@@ -1117,7 +1129,7 @@ var
       SetLength(Atoms,Length(Atoms)+1);
       Atoms[High(Atoms)]:=Atom;
     end;
-    if (Depth<>0) or (SpecialCount=0) or (Length(Atoms)=0) then Exit;
+    if (Depth<>0) or (SpecialCount=0) then Exit;
 
     SetLength(Offsets,Length(Value)+2);
     SetLength(Scalars,Length(Value)+2);
@@ -1239,7 +1251,7 @@ var
       begin
         ByteAt:=Offsets[Found];
         MatchEnd:=Offsets[Finish];
-        if Length(Choices)>0 then
+        if Length(Captures)>0 then
         begin
           Position:=Found;
           Boundaries[0]:=ByteAt;
