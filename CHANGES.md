@@ -10,8 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   operation in shared SQLite. WeLite checks their revisions and refuses
   removal when another record references them. Chromium verifies removal
   of unreferenced releases, sprints, and events on both backends.
-  A WeLite Chromium case also verifies that rollback leaves a referenced
-  release and its checkpoint intact.
+  Shared Chromium coverage verifies that rollback leaves a referenced
+  release and its checkpoint intact on both backends.
 - Rollback can recreate planning records deleted by a stopped Scrum
   History operation in shared SQLite. Chromium verifies recreation of
   releases, sprints, and events with their original revisions and BSON
