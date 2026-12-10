@@ -666,3 +666,4 @@ checklist-single-submit.e2e.js: #6700 one checklist persists after Enter
 latin-checklist-actions.e2e.js
 37-card-drag-sort.e2e.js: #3826 cards that have a parent can be reordered and the new order persists
 37-card-drag-sort.e2e.js: #5421 a fast touch drag moves the card without opening it
+weddy-specs/minicard-keyboard-move.e2e.js

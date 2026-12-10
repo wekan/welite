@@ -7018,6 +7018,9 @@ begin
           '>' + IfThen(Writable, SelectionCheckbox(Words, 'card', Cards[k][0], Cards[k][1]), '') +
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
           '<div class="minicard' + IfThen(MinicardFolded, ' minicard-collapsed', '') + IfThen(Shows.CardColor and ColorName(Cards[k][9]), ' minicard-' + Cards[k][9], '') + '">' +
+          IfThen(Writable, '<div class="minicard-move-buttons"><button type="button" class="js-card-move-up">' +
+            E(Words.Text('move-card-up', 'Move card up')) + '</button><button type="button" class="js-card-move-down">' +
+            E(Words.Text('move-card-down', 'Move card down')) + '</button></div>', '') +
           IfThen(Shows.Menu and Writable, '<a class="minicard-details-menu-with-handle js-open-minicard-details-menu" href="' +
             HtmlAttr(CardRoute(BoardId, B[0][2], Cards[k][0])) + '" title="' +
             HtmlAttr(Words.Text('cardDetailsActionsPopup-title', 'Card Actions')) + '" aria-label="' +

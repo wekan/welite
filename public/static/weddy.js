@@ -4120,6 +4120,10 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var target = dropTarget(event.client.x, event.client.y, moving);
     resetPosition(el);
     if (!target) return Promise.resolve(false);
+    return saveCardMove(wrapper, moving, target, true);
+  }
+
+  function saveCardMove(wrapper, moving, target, drag) {
     var selection = moving.map(function (card) {
       return { kind: 'card', id: card.dataset.card };
     });
@@ -4133,7 +4137,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       destination.cardId = neighbour.dataset.card;
       destination.position = target.after ? 'before' : 'after';
     }
-    return callAsync('moveBoardObjects', wrapper.dataset.board, selection, destination, { drag: true }).then(function () {
+    return callAsync('moveBoardObjects', wrapper.dataset.board, selection, destination, { drag: drag }).then(function () {
       moving.forEach(function (card) {
         card.classList.remove('is-selected');
         delete multiSelection.cards[card.dataset.card];
@@ -4141,6 +4145,33 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       return true;
     }, function () { return false; });
   }
+
+  up.on('click', '.js-card-move-up, .js-card-move-down', function (event, control) {
+    event.preventDefault();
+    event.stopPropagation();
+    var card = control.closest('.js-minicard[data-card]');
+    var body = card.closest('.list-body.js-minicards');
+    var wrapper = card.closest('.board-wrapper');
+    var cards = Array.prototype.slice.call(body.querySelectorAll('.js-minicard[data-card]'));
+    var upButton = control.classList.contains('js-card-move-up');
+    var index = cards.indexOf(card);
+    var sibling = cards[index + (upButton ? -1 : 1)];
+    if (!sibling || control.disabled) return;
+    control.disabled = true;
+    var id = card.dataset.card;
+    var target = upButton
+      ? { body: body, before: cards[index - 2] || null, after: sibling }
+      : { body: body, before: sibling, after: cards[index + 2] || null };
+    saveCardMove(wrapper, [card], target, false).then(function (saved) {
+      control.disabled = false;
+      if (!saved) { control.focus(); return; }
+      return up.reload('.board-wrapper').then(function () {
+        var current = document.querySelector('.js-minicard[data-card="' + CSS.escape(id) + '"]');
+        var button = current && current.querySelector(upButton ? '.js-card-move-up' : '.js-card-move-down');
+        if (button) button.focus();
+      });
+    }).catch(function () { control.disabled = false; });
+  });
 
   if (window.interact) {
     interact.maxInteractions(Infinity); // MultiDrag: one interaction per pointer
