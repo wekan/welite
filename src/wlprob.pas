@@ -176,8 +176,8 @@ end;
 // The document of the collection that Where (SQL over the document) finds:
 // Fields set on it - a null removes one - its other fields and types kept.
 // Insert, when there is none, makes it from Insert. True when written.
-function WriteDoc(Db: TWLDb; const Collection, Where: string; Fields: TJSONObject; Insert: TJSONObject; const Hints: string): Boolean;
-var Raw, Tbl, Previous, Name: string; R: TWLRows; Plain: TJSONObject; States: TJSONData; Target: TJSONObject; i: Integer;
+function WriteDoc(Db: TWLDb; const Collection, Where: string; Fields: TJSONObject; Insert: TJSONObject; const Hints: string; GuardSnapshot: Boolean=False): Boolean;
+var Raw, Tbl, Previous, Name, Scope, Statement: string; R: TWLRows; Plain: TJSONObject; States: TJSONData; Target: TJSONObject; i: Integer;
 begin
   Result := False;
   if not CollectionTable(Db, Collection, Raw, Tbl) then Exit;
@@ -210,8 +210,15 @@ begin
       Target.Delete(Name);
       if Fields.Items[i].JSONType <> jtNull then Target.Add(Name, Fields.Items[i].Clone);
     end;
-    Result := Db.Exec('UPDATE ' + Tbl + ' SET _ferretdb_sjson=' + Literal(Raw, TypedDocument(Plain.AsJSON, Previous, Hints)) +
-      ' WHERE json_extract(_ferretdb_sjson,''$._id'')=' + Q(R[0][1]) + ';');
+    Scope := 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(R[0][1]);
+    Statement := 'UPDATE ' + Tbl + ' SET _ferretdb_sjson=' + Literal(Raw, TypedDocument(Plain.AsJSON, Previous, Hints)) +
+      ' WHERE ' + Scope + ';';
+    if GuardSnapshot then
+      Statement := 'BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + Tbl +
+        ' WHERE ' + Scope + ' AND json(_ferretdb_sjson)=' + Q(Previous) +
+        ') THEN 1 ELSE json(''Settings changed'') END; ' + Statement + ' COMMIT;';
+    Result := Db.Exec(Statement);
+    if GuardSnapshot and not Result then Db.Exec('ROLLBACK;');
   finally
     Plain.Free;
   end;
@@ -474,12 +481,8 @@ end;
 function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;
 begin
   Result := False;
-  if (Id = '') or (Pos(#0, Id) <> 0) or not Db.Exec('BEGIN IMMEDIATE;') then Exit;
-  try
-    Result := WriteDoc(Db, 'settings', 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(Id), Fields, nil, '{}') and Db.Exec('COMMIT;');
-  finally
-    if not Result then Db.Exec('ROLLBACK;');
-  end;
+  if (Id = '') or (Pos(#0, Id) <> 0) then Exit;
+  Result := WriteDoc(Db, 'settings', 'json_extract(_ferretdb_sjson,''$._id'')=' + Q(Id), Fields, nil, '{}', True);
 end;
 
 end.

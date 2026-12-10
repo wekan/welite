@@ -98,6 +98,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Live board verification
 
+- Shared Admin Panel settings updates use one guarded SQLite transaction
+  and reject a stale snapshot. The transaction audit and the Trello
+  import-switch browser test passed.
+
 - The linked SQLite HTTP view checks cover String Template context, URL
   encoding, and Regex replacement in the rendered card views.
 
