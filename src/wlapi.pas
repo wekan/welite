@@ -7243,6 +7243,13 @@ begin
       end;
       AddDate(JiraFields,Card,'duedate','dueAt'); AddDate(JiraFields,Card,'created','createdAt');
       AddDate(JiraFields,Card,'updated','modifiedAt'); AddDate(JiraFields,Card,'resolutiondate','endAt');
+      Person:=Obj(JiraFields,'assignee');
+      Name:=Str(Person,'accountId');
+      if Name='' then Name:=Str(Person,'name');
+      if Name='' then Name:=Str(Person,'emailAddress');
+      if Name='' then Name:=Str(Person,'displayName');
+      Name:=ImportAuthorIdentity(Authors,Name);
+      if Name<>'' then Card.Add('assignees',TJSONArray.Create([Name]));
       Person:=Obj(JiraFields,'reporter');
       Name:=Str(Person,'displayName');
       if Name='' then Name:=Str(Person,'name');
@@ -14443,12 +14450,13 @@ begin
       end;
     end;
   end;
-  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana','deck']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['clickup','gitlab','github','gitea','forgejo','asana','deck','jira']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
       if Args.Items[2].AsString='clickup' then Doc:=TaskExportCsvImport(Args.Items[0],'clickup')
       else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0])
+      else if Args.Items[2].AsString='jira' then Doc:=JiraImport(Args.Items[0])
       else if Args.Items[2].AsString='deck' then
       begin
         if not (Args.Items[0] is TJSONObject) then raise EConvertError.Create('Invalid Deck board export');
@@ -14457,6 +14465,19 @@ begin
       else Doc:=IssueImport(Args.Items[0],Args.Items[2].AsString,TJSONObject(Args.Items[3]).Get('scrum',True));
     except on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end; end;
     try
+      if (Args.Items[2].AsString='jira') and not TJSONObject(Args.Items[3]).Get('scrum',True) then
+      begin
+        Part:=Doc.Objects['board'];
+        for Text in ['jiraSprints','jiraReleases','scrum','scrumRevision'] do Part.Delete(Text);
+        PlanningRows:=Part.Find('cards');
+        if PlanningRows is TJSONArray then
+          for I:=0 to PlanningRows.Count-1 do
+            for Text in ['jiraIssueType','jiraSprint','jiraBacklogRank','jiraReleaseIds'] do
+              TJSONArray(PlanningRows).Objects[I].Delete(Text);
+        PlanningRows:=Part.Find('lists');
+        if PlanningRows is TJSONArray then
+          for I:=0 to PlanningRows.Count-1 do TJSONArray(PlanningRows).Objects[I].Delete('jiraScrumCategory');
+      end;
       if TJSONObject(Args.Items[3]).Get('membersMode','')='map' then
       begin
         if TJSONObject(Args.Items[3]).Get('previewPeople',False) then
