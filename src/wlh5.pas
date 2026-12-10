@@ -48,6 +48,7 @@ function ScrumImportIncomplete(Db:TWLDb; const BoardId:string):Boolean;
 function ImportScrumTransfer(Db:TWLDb; const UserId:string; Args:TJSONArray; out Answer:string;
   NativeCards:TJSONObject=nil; NativeLists:TJSONObject=nil; NativeFields:TJSONObject=nil; NativeSql:PAnsiString=nil):Integer;
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);
+procedure ResumeScrumRollovers(Db:TWLDb);
 procedure CaptureActiveScrumDays(Db:TWLDb);
 
 const
@@ -113,7 +114,7 @@ implementation
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
   wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
-  wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
+  wlmaint, wlcrypt, wlchhash, wlscrummerge, wlselect, wlcfspec;
 
 const
   STATIC_HEAD =
@@ -6563,7 +6564,8 @@ begin
       if CanAdmin then
       begin
         if Sprint.Get('rolloverPending',False) and (Sprint.Get('rolloverTotal',Int64(0))>0) then
-          Result:=Result+'<p class="js-scrum-rollover-progress">'+E(StringReplace(StringReplace(
+          Result:=Result+'<p class="js-scrum-rollover-progress"'+
+            IfThen(Value('rolloverError')='',' data-rollover-running="true"','')+'>'+E(StringReplace(StringReplace(
             Words.Text('scrum-rollover-progress','Moving the sprint''s cards on: __done__ of __total__'),
             '__done__',IntToStr(Sprint.Get('rolloverDone',Int64(0))),[rfReplaceAll]),
             '__total__',IntToStr(Sprint.Get('rolloverTotal',Int64(0))),[rfReplaceAll]))+'</p>';
@@ -7861,9 +7863,9 @@ function SaveScrumRecord(Db:TWLDb; const UserId,Method:string; Args:TJSONArray; 
 const Hints='{"revision":"int","createdAt":"date","updatedAt":"date","plannedStart":"date",'+
   '"plannedEnd":"date","releasedAt":"date","startsAt":"date","startedAt":"date","cancelledAt":"date","completedAt":"date","startSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"closeSnapshot":{"at":"date","rowCount":"int","chunks":"int"},"provenance":{"sourceTimestamp":"date"}}';
 var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previous,Sql,Key,Text,Scope,SnapshotSql,Rollover,RolloverSql,Day,DailyId,DailyTable,DailyColumn,DailyScope,HistoryKind:string;
-  Doc,Changes,Provenance,Reply,HistoryBefore:TJSONObject; Data,Value:TJSONData; FollowUps,CloseBefore,CloseAfter:TJSONArray;
+  Doc,Changes,Provenance,Reply,HistoryBefore,BeforeSide,AfterSide:TJSONObject; Data,Value:TJSONData; FollowUps,CloseBefore,CloseAfter:TJSONArray;
   Policy:TFieldPolicy; Rows:TWLRows; Seen:TStringList; I,J:Integer;
-  Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose,RecordHistory:Boolean;
+  Revision,Expected,NowMs,Ms,EndMs,DailyStart:Int64; NewRecord,Shared,IsEvent,IsSprint,IsStart,IsCancel,IsClose,RecordHistory,BackgroundClose:Boolean;
 
   function Fail(Status:Integer; const Error,Reason:string):Integer;
   var Payload:TJSONObject;
@@ -8067,7 +8069,7 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
   var Setup,Settings,Snap,Chunk,Totals:TJSONObject; Cards,Parts,Days,Initial:TJSONArray;
     Input,Estimate,Field:TJSONData; R:TWLRows; Card:TJSONObject; Raw,Query,BoardQuery,Source,UnitName,
     Completion,FieldId,EstimateSql,Condition,MemberId,Kind,SnapshotKey,CardScope,DoneSql,ChunkTable,ChunkColumn,PreviousDate,PastSql,TargetSql:string;
-    HistoryRows,HistoryRow:TJSONData; UpdateExtra:string;
+    HistoryRows,HistoryRow:TJSONData; UpdateExtra:string; PlanBytes,PlanCost:Integer;
     Total,Number:Double; Missing,Index,Count,Chunks,J:Integer; Dot:TFormatSettings;
 
     function ActiveMember(Value:TJSONData):Boolean;
@@ -8260,7 +8262,8 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
           QuotedStr(Id)+') THEN '+PastSql+' ELSE json_insert('+PastSql+',''$[#]'','+QuotedStr(Id)+') END),'+
           '''$.scrumRevision'',COALESCE(json_extract(cards.extra_json,''$.scrumRevision''),0)+1)';
         RolloverSql:='UPDATE cards SET extra_json='+UpdateExtra+' WHERE '+CardScope+'; ';
-        Query:='SELECT json_group_array(json_array(id,json(prior),json(next))) FROM (SELECT cards.id,'+
+        Query:='SELECT json_group_array(json_array(id,json(prior),json(next),revision)) FROM (SELECT cards.id,'+
+          'COALESCE(json_extract(cards.extra_json,''$.scrumRevision''),0) AS revision,'+
           'json_extract(cards.extra_json,''$.scrum'') AS prior,json_extract('+UpdateExtra+
           ',''$.scrum'') AS next FROM cards WHERE '+CardScope+' ORDER BY cards.id)';
         R:=Db.Query(Query);
@@ -8271,7 +8274,39 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
           Guard:=Guard+' AND ('+Query+')='+QuotedStr(R[0][0]);
           CloseBefore:=TJSONArray.Create;
           CloseAfter:=TJSONArray.Create;
-          for J:=0 to HistoryRows.Count-1 do
+          BackgroundClose:=Shared and (Count>ChunkSize);
+          if BackgroundClose then
+          begin
+            RolloverSql:='';
+            Chunks:=0;
+            J:=0;
+            while J<Count do
+            begin
+              Parts:=TJSONArray.Create;
+              Chunk:=TJSONObject.Create(['_id',Id+':rollover:'+IntToStr(Chunks),'boardId',BoardId,
+                'sprintId',Id,'chunk',Chunks,'rows',Parts]);
+              try
+                PlanBytes:=0;
+                while (J<Count) and (Parts.Count<ChunkSize) do
+                begin
+                  HistoryRow:=HistoryRows.Items[J];
+                  PlanCost:=Length(HistoryRow.AsJSON);
+                  if (Parts.Count>0) and (PlanBytes+PlanCost>2*1024*1024) then Break;
+                  Parts.Add(TJSONObject.Create(['cardId',HistoryRow.Items[0].AsString,
+                    'before',HistoryRow.Items[1].Clone,'after',HistoryRow.Items[2].Clone,
+                    'revision',HistoryRow.Items[3].Clone]));
+                  Inc(PlanBytes,PlanCost);
+                  Inc(J);
+                end;
+                SnapshotSql:=SnapshotSql+InsertDocSql(Db,'scrumRolloverRows',Chunk,'{"chunk":"int","rows.*.revision":"int"}');
+              finally Chunk.Free; end;
+              Inc(Chunks);
+            end;
+            Doc.Add('rolloverPending',True);
+            Doc.Add('rolloverTotal',Count);
+            Doc.Add('rolloverDone',0);
+          end
+          else for J:=0 to HistoryRows.Count-1 do
           begin
             HistoryRow:=HistoryRows.Items[J];
             Raw:=HistoryRow.Items[0].AsString;
@@ -8326,6 +8361,7 @@ var BoardId,Id,Collection,NativeTable,TableName,ColumnName,Guard,Condition,Previ
 
 
 begin
+  BackgroundClose:=False;
   IsStart:=Method='scrum.startSprint';
   IsCancel:=Method='scrum.cancelSprint';
   IsClose:=Method='scrum.closeSprint';
@@ -8663,7 +8699,25 @@ begin
       else Text:=QuotedStr(Doc.AsJSON);
       Sql:='UPDATE '+TableName+' SET '+ColumnName+'='+Text+' WHERE '+Scope+'; ';
     end;
-    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+    if BackgroundClose then
+    begin
+      FormatRecordDates(HistoryBefore);
+      StripScrumPlanningRuntime(HistoryBefore);
+      Reply:=TJSONObject(Doc.Clone);
+      FormatRecordDates(Reply);
+      StripScrumPlanningRuntime(Reply);
+      BeforeSide:=TJSONObject.Create(['records',TJSONArray.Create([
+        TJSONObject.Create(['type','scrum-sprint','id',Id,'document',HistoryBefore.Clone])])]);
+      AfterSide:=TJSONObject.Create(['records',TJSONArray.Create([
+        TJSONObject.Create(['type','scrum-sprint','id',Id,'document',Reply])])]);
+      try
+        if not RecordScrumTransferHistory(Db,UserId,BoardId,Guard,SnapshotSql+Sql,BeforeSide,AfterSide,
+          'scrum-close-'+Id+'-'+IntToStr(Expected)) then Exit(Fail(409,'scrum-conflict','Scrum data changed'));
+      finally AfterSide.Free; BeforeSide.Free; end;
+      RecordHistory:=False;
+      WakeMaintenance;
+    end
+    else if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
       ' THEN 1 ELSE json(''Scrum data changed'') END; '+SnapshotSql+RolloverSql+Sql+'COMMIT;') then
     begin Db.Exec('ROLLBACK;'); Exit(Fail(409,'scrum-conflict','Scrum data changed')); end;
     FormatRecordDates(Doc);
@@ -8682,6 +8736,25 @@ begin
     try Answer:=Reply.AsJSON; finally Reply.Free; end;
     Result:=200;
   finally CloseAfter.Free; CloseBefore.Free; HistoryBefore.Free; Doc.Free; end;
+end;
+
+procedure ResumeScrumRollovers(Db:TWLDb);
+var TableName,ColumnName,Answer:string; Rows:TWLRows; Row:TWLRow; Args:TJSONArray;
+begin
+  TableName:=ScrumRecordTable(Db,'scrumSprints','',ColumnName);
+  if TableName='' then Exit;
+  Rows:=Db.Query('SELECT json_extract('+ColumnName+',''$.boardId''),json_extract('+ColumnName+
+    ',''$._id''),json_extract(wl_plain(json('+ColumnName+')),''$.closedFromRevision''),json_extract(wl_plain(json('+ColumnName+
+    ')),''$.rolloverSprintId''),json_extract('+ColumnName+',''$.updatedBy'') FROM '+TableName+
+    ' WHERE json_type('+ColumnName+',''$.rolloverPending'')=''true'' AND json_extract('+ColumnName+
+    ',''$.rolloverTotal'')>2000 AND COALESCE(length(json_extract('+ColumnName+',''$.rolloverError'')),0)=0');
+  for Row in Rows do
+  begin
+    Args:=TJSONArray.Create([Row[0],Row[1],StrToInt64Def(Row[2],-1)]);
+    if Row[3]='' then Args.Add(TJSONNull.Create) else Args.Add(Row[3]);
+    try SaveScrumRecord(Db,Row[4],'scrum.closeSprint',Args,Answer);
+    finally Args.Free; end;
+  end;
 end;
 
 procedure CaptureScrumDaily(Db:TWLDb; const BoardId,SprintId:string);

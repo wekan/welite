@@ -675,6 +675,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Each chunk commits with its card changes in the original close’s History batch.
   Sprints shows administrators how many cards were processed and displays
   the saved warning if recovery stops on a conflicting card.
+  Closing a sprint with more than 2,000 cards in a shared database saves
+  the rollover plan before returning. The maintenance worker moves the cards
+  in chunks, and Sprints refreshes the progress while it runs.
 
 - Block Scrum History undo, redo and restore while a sprint rollover or
   sprint-scoped Scrum import is pending. Shared Chromium coverage verifies

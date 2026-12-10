@@ -1130,6 +1130,7 @@ begin
   try
     // The scheduled rules of every shared store, from the maintenance pass.
     ScheduledHook:=@RunScheduledHook;
+    MaintenanceHook:=@ResumeScrumRollovers;
     StartMaintenance(DataDir);
     Application.Run;
   finally

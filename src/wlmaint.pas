@@ -23,6 +23,8 @@ type TWLMaintainer=class(TThread)
 // HTML5 view's scheduled rules (wlrules RunScheduledRules, set by wlhttp).
 type TWLScheduledHook=procedure(Db:TWLDb;const Path:string;Local,Utc:TDateTime);
 var ScheduledHook:TWLScheduledHook=nil;
+var MaintenanceHook:procedure(Db:TWLDb)=nil;
+procedure WakeMaintenance;
 procedure StartMaintenance(const DataRoot:string='');
 procedure StopMaintenance;
 procedure RegisterMaintenanceDb(Db:TWLDb);
@@ -62,6 +64,7 @@ begin
   try
     while not Terminated do
     begin
+      RTLEventResetEvent(FWake);
       if FDataRoot<>'' then
       begin
         if not DiscoverMaintenancePaths(FDataRoot,Paths) then InterlockedIncrement(FFailures);
@@ -101,6 +104,7 @@ begin
               end;
               LastMinute.Values[Paths[i]]:=IntToStr(Minute);
             end;
+            if Assigned(MaintenanceHook) then MaintenanceHook(Db);
             if not Succeeded then InterlockedIncrement(FFailures);
           except InterlockedIncrement(FFailures);end;
         finally Db.Free;end;
@@ -113,7 +117,6 @@ begin
         if Wait>FPollMs then Wait:=FPollMs;
       end;
       if not Terminated then RTLEventWaitFor(FWake,Wait);
-      RTLEventResetEvent(FWake);
     end;
   finally Paths.Free;LastMinute.Free;end;
 end;
@@ -130,6 +133,13 @@ begin
   try Previous:=Worker;Worker:=nil;finally LeaveCriticalSection(WorkerLock);end;
   Previous.Free;
 end;
+procedure WakeMaintenance;
+begin
+  EnterCriticalSection(WorkerLock);
+  try if Worker<>nil then RTLEventSetEvent(Worker.FWake);
+  finally LeaveCriticalSection(WorkerLock);end;
+end;
+
 procedure RegisterMaintenanceDb(Db:TWLDb);
 var Rows:TWLRows;
 begin

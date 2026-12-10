@@ -5779,8 +5779,12 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     scrumMutate(el.classList.contains('js-scrum-resume-import') ? 'scrum.resumeImport' : 'scrum.discardImport');
   });
 
-  // While a rollover or a large undo runs in the background, the Scrum view
-  // looks again every few seconds; nothing is polled otherwise.
+  up.compiler('.js-scrum-rollover-progress[data-rollover-running]', function (progress) {
+    var timer = setTimeout(function () {
+      if (progress.isConnected && !scrumBusy) up.reload('.scrum-view', { cache: false });
+    }, 2500);
+    return function () { clearTimeout(timer); };
+  });
   // Swimlane and list resizing, as WeKan's list.js and swimlanes.js: a list's
   // handle on its inline end - its left edge right-to-left, where dragging
   // left widens it (#6801) - and a swimlane's at its bottom. A list's width is
