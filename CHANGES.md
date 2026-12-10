@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Table pagination displays the current and total pages for the filtered
+  board. A page beyond the available results shows the last page. WebKit
+  verifies both page counts and the out-of-range behavior.
+
 - Table add and move forms offer lists compatible with the selected
   swimlane. WebKit verifies that changing lanes selects a valid list.
 

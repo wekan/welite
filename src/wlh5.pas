@@ -7257,8 +7257,8 @@ function BoardTable(Db:TWLDb; Words:TWLTranslator; const BoardId,Route,Filter:st
 const Keys:array[0..7] of string=('title','list','swimlane','card-start','card-due','members','assignees','labels');
   Columns:array[0..7] of string=('c.title COLLATE NOCASE','l.title COLLATE NOCASE','sw.title COLLATE NOCASE','c.startAt','c.dueAt','memberNames COLLATE NOCASE','assigneeNames COLLATE NOCASE','labelNames COLLATE NOCASE');
   PageSize=25;
-var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey:string; Grouped:Boolean;
-  I,J,Column,PageNumber:Integer;
+var Rows,Lists,Swimlanes:TWLRows; Row:TWLRow; Key,Search,Base,Hidden,Order,Needle,Direction,Aria,Lane,GroupKey,Scope:string; Grouped:Boolean;
+  I,J,Column,PageNumber,TotalPages:Integer;
   function Param(const Name:string):string;
   begin
     Result:='';
@@ -7300,7 +7300,6 @@ begin
   Order:='sw.sort,l.sort,c.sort,c.id';
   if (Column>=Low(Columns)) and (Column<=High(Columns)) then Order:=Columns[Column]+' '+Direction+','+Order;
   if Grouped then Order:='sw.sort,sw.id,'+Order;
-  PageNumber:=EnsureRange(StrToIntDef(Param('tablePage'),1),1,100000);
   Needle:='';
   if Search<>'' then
   begin
@@ -7310,6 +7309,13 @@ begin
       '))>0 OR instr(lower(sw.title),lower('+Needle+'))>0 OR EXISTS(SELECT 1 FROM card_labels cl JOIN board_labels label '+
       'ON label.id=cl.labelId AND label.boardId=c.boardId WHERE cl.cardId=c.id AND instr(lower(label.name),lower('+Needle+'))>0))';
   end;
+  Scope:='FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
+    'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
+    ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND sw.archived=0'+Filter+Needle;
+  Rows:=Db.Query('SELECT count(*) '+Scope+';');
+  TotalPages:=1;
+  if Length(Rows)=1 then TotalPages:=Max(1,(StrToIntDef(Rows[0][0],0)+PageSize-1) div PageSize);
+  PageNumber:=EnsureRange(StrToIntDef(Param('tablePage'),1),1,TotalPages);
   Rows:=Db.Query('SELECT c.id,c.title,l.title,sw.title,COALESCE(c.startAt,''''),COALESCE(c.dueAt,''''),'+
     'COALESCE((SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(u.username,''''),u.id) AS name '+
     'FROM card_members m JOIN users u ON u.id=m.userId WHERE m.cardId=c.id ORDER BY name,u.id)),'''') AS memberNames,'+
@@ -7318,10 +7324,7 @@ begin
     'COALESCE((SELECT group_concat(name,'', '') FROM (SELECT COALESCE(NULLIF(bl.name,''''),bl.color) AS name '+
     'FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId '+
     'WHERE cl.cardId=c.id ORDER BY name,bl.id)),'''') AS labelNames,sw.id,l.id '+
-    'FROM cards c JOIN lists l ON l.id=c.listId AND l.boardId=c.boardId '+
-    'JOIN swimlanes sw ON sw.id=c.swimlaneId AND sw.boardId=c.boardId WHERE c.boardId='+QuotedStr(BoardId)+
-    ' AND c.archived=0 AND c.deletedAt IS NULL AND l.archived=0 AND l.deletedAt IS NULL AND sw.archived=0'+
-    Filter+Needle+' ORDER BY '+Order+' LIMIT '+IntToStr(PageSize+1)+' OFFSET '+IntToStr((PageNumber-1)*PageSize)+';');
+    Scope+' ORDER BY '+Order+' LIMIT '+IntToStr(PageSize)+' OFFSET '+IntToStr((Int64(PageNumber)-1)*PageSize)+';');
   if Writable then
   begin
     Lists:=Db.Query('SELECT id,title,COALESCE(swimlaneId,'''') FROM lists WHERE boardId='+QuotedStr(BoardId)+
@@ -7378,12 +7381,14 @@ begin
     Result:=Result+'</tr>';
   end;
   Result:=Result+'</tbody></table>';
-  if (PageNumber>1) or (Length(Rows)>PageSize) then
+  if Length(Rows)=0 then Result:=Result+'<p>'+E(Words.Text('no-cards-found','No Cards Found'))+'</p>'
+  else
   begin
-    Result:=Result+'<p>';
+    Result:=Result+'<nav class="table-view-pagination" aria-label="'+HtmlAttr(Words.Text('page','Page'))+'">';
     if PageNumber>1 then Result:=Result+PageLink(PageNumber-1,Words.Text('previous','Previous'))+' ';
-    if Length(Rows)>PageSize then Result:=Result+PageLink(PageNumber+1,Words.Text('next','Next'));
-    Result:=Result+'</p>';
+    Result:=Result+'<span class="table-view-page-info">'+IntToStr(PageNumber)+' / '+IntToStr(TotalPages)+'</span>';
+    if PageNumber<TotalPages then Result:=Result+' '+PageLink(PageNumber+1,Words.Text('next','Next'));
+    Result:=Result+'</nav>';
   end;
   if Writable and (Length(Lists)>0) and (Length(Swimlanes)>0) then
       Result:=Result+'<form class="table-view-add-card js-table-view-add-card" method="post" action="/b/'+
