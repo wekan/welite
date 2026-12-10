@@ -31,6 +31,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
+- WeLite refreshes String Template context on minicards and open card
+  details after direct database edits to titles, card placement and template
+  format. The upstream live-update case passes in Chromium.
 - Shared Chromium coverage verifies nested exact-count group captures inside
   unbounded repeats in minicards and open card details.
 - Shared Chromium coverage verifies last-iteration captures from fixed-width

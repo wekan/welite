@@ -14432,9 +14432,20 @@ begin
     '(SELECT COALESCE(modifiedAt,'''')||length(settings_json)||settings_json FROM boards WHERE id=' + B + '),' +
     '(SELECT json_group_array(json_array(id,name,color)) FROM (SELECT id,name,color FROM board_labels WHERE boardId=' + B + ' ORDER BY id)),' +
     '(SELECT json_group_array(json_array(cardId,labelId)) FROM (SELECT cl.cardId,cl.labelId FROM card_labels cl ' +
-    'JOIN cards c ON c.id=cl.cardId WHERE c.boardId=' + B + ' AND c.deletedAt IS NULL ORDER BY cl.cardId,cl.labelId));');
+    'JOIN cards c ON c.id=cl.cardId WHERE c.boardId=' + B + ' AND c.deletedAt IS NULL ORDER BY cl.cardId,cl.labelId)),' +
+    // Direct database edits need not update modifiedAt.
+    '(SELECT json_group_array(json_array(id,title,listId,swimlaneId)) FROM ' +
+    '(SELECT id,title,listId,swimlaneId FROM cards WHERE boardId=' + B + ' AND deletedAt IS NULL ORDER BY id)),' +
+    '(SELECT json_group_array(json_array(id,title)) FROM (SELECT id,title FROM lists WHERE boardId=' + B + ' ORDER BY id)),' +
+    '(SELECT json_group_array(json_array(id,title)) FROM (SELECT id,title FROM swimlanes WHERE boardId=' + B + ' ORDER BY id)),' +
+    '(SELECT json_group_array(json_array(id,title)) FROM boards WHERE id=' + B + '),' +
+    '(SELECT json_group_array(json_array(id,stringtemplateFormat,stringtemplateSeparator)) FROM ' +
+    '(SELECT f.id,f.stringtemplateFormat,f.stringtemplateSeparator FROM custom_fields f ' +
+    'JOIN custom_field_boards b ON b.customFieldId=f.id WHERE b.boardId=' + B +
+    ' AND f.type=''stringtemplate'' ORDER BY f.id));');
   Result := '';
-  if Length(R) = 1 then Result := R[0][0] + '|' + R[0][1] + '|' + R[0][2] + '|' + R[0][3] + '|' + R[0][4] + '|' + R[0][5] + '|' + R[0][6];
+  if Length(R) = 1 then
+    for B in R[0] do Result := Result + '|' + B;
   // The announcement, read where it is kept (a shared store's board document).
   ReadBoardAnnouncement(Db, BoardId, AnnOn, AnnBody, AnnVersion);
   Result := Result + '|' + IfThen(AnnOn, '1', '0') + AnnVersion + ':' + AnnBody;
