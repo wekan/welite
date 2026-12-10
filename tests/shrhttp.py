@@ -1099,9 +1099,16 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     if pdf_text is not None:
                         assert b'Scoped @user1' in pdf_text and not re.search(rb'Scoped @user(?![0-9])',pdf_text),pdf_text
                     client.command({'insert':'scrumSprints','documents':[dict(_id='export-gitlab-sprint',boardId='b',
-                        name='Sprint @user',goal='Plan @user',state='planned')]})
+                        name='Sprint @user',goal='Plan @user',state='planned',
+                        plannedStart=DateMs(1780876800000),plannedEnd=DateMs(1781481600000))]})
                     status,_,body=request('GET',export_path+'/gitlab',token=token)
                     assert status==200 and b'Scoped @user1' in body and b'Plan @user1' in body,(status,body)
+                    for planning_format, expected in [('jira', b'Plan @user1'), ('taiga', b'Sprint @user1')]:
+                        status,_,body=request('GET',export_path+'/'+planning_format,token=token)
+                        assert status==200 and b'Scoped @user1' in body and expected in body,(planning_format,status,body)
+                        assert not re.search(rb'(?:Sprint|Plan|Scoped) @user(?![0-9])',body),body
+                        status,_,body=request('GET',export_path+'/'+planning_format+'?fields=title',token=token)
+                        assert status==200 and b'Sprint @user' not in body and b'Plan @user' not in body,(planning_format,status,body)
                     for format_name,extension in [('opml','opml'),('leo','leo'),('orgmode','org'),('obsidian','md'),
                                                   ('todotxt','txt'),('taskwarrior','json'),('todoist','csv'),
                                                   ('nullboard','nbx'),('kanri','json'),('kanboard','json'),('trello','json'),('deck','json'),('focalboard','boardarchive'),

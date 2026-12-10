@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Jira and Taiga JSON downloads anonymize card mentions and exported sprint
+  text. The linked FerretDB HTTP suite checks aliases and omission of sprint
+  data from title-only downloads. The Weddy fixture covers both menu links in
+  WebKit.
+
 - MeisterTask, Notion, Microsoft Lists, and Azure DevOps Boards CSV downloads
   apply user anonymization. Linked FerretDB HTTP coverage verifies aliased
   card mentions, and the Weddy fixture covers the board menu in WebKit.

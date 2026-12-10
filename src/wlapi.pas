@@ -3431,13 +3431,13 @@ begin
 end;
 
 function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False):string;
-var CreatedAt,ModifiedAt:string;
+var CreatedAt,ModifiedAt,SelectedFields:string; IncludeScrum:Boolean;
 begin
-  if Anonymize then
-  begin
-    if Format='gitlab' then LoadBoardExportPlanning(T.Db,BoardId,Payload);
-    AnonymizeBoardUsers(Payload);
-  end;
+  SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
+  IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
+  if (Format='gitlab') or (IncludeScrum and ((Format='jira') or (Format='taiga'))) then
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,Format='taiga',Format='jira');
+  if Anonymize then AnonymizeBoardUsers(Payload);
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
   CreatedAt := Payload.Get('createdAt', '');
   ModifiedAt := Payload.Get('modifiedAt', '');
@@ -3458,21 +3458,8 @@ begin
     'notion': Result := NotionBoard(Payload);
     'azuredevops': Result := AzureDevOpsBoard(Payload);
     'mslists': Result := MicrosoftListsBoard(Payload);
-    'taiga':
-      begin
-        if (Fields='') or
-          (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
-          LoadBoardExportPlanning(T.Db,BoardId,Payload,True);
-        Result:=TaigaBoard(Payload);
-      end;
-    'jira':
-      begin
-        if (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0) then
-          LoadBoardExportPlanning(T.Db,BoardId,Payload,False,True);
-        Result:=JiraExport(Payload,(Fields='') or
-          (Pos(',people,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0),
-          (Fields='') or (Pos(',scrum,',','+StringReplace(Fields,' ','',[rfReplaceAll])+',')>0));
-      end;
+    'taiga': Result := TaigaBoard(Payload);
+    'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum);
     'openproject': Result := OpenProjectExport(Payload);
     'focalboard': Result := FocalboardBoard(Payload);
     'tasksorg': Result := TasksOrgBoard(Payload);
@@ -3490,11 +3477,7 @@ begin
     'zenkit': Result := ZenkitExport(Payload);
     'kanboard': Result := KanboardExport(Payload);
     'github','gitea','forgejo': Result := GitIssueExport(Payload,False);
-    'gitlab':
-      begin
-        if not Anonymize then LoadBoardExportPlanning(T.Db,BoardId,Payload);
-        Result:=GitIssueExport(Payload,True);
-      end;
+    'gitlab': Result := GitIssueExport(Payload,True);
     else Result := OutlineBoard(Payload, Format='opml');
   end;
 end;
@@ -3523,7 +3506,7 @@ begin
     (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or
     (Format='pivotal') or (Format='redmine') or (Format='clickup') or
     (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='superproductivity') or
-    (Format='meistertask') or (Format='notion') or (Format='mslists') or (Format='azuredevops');
+    (Format='meistertask') or (Format='notion') or (Format='mslists') or (Format='azuredevops') or (Format='jira') or (Format='taiga');
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId, False, '', False, SupportsAnonymization) then Exit;
   Anonymize:=False;
   if SupportsAnonymization and not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
