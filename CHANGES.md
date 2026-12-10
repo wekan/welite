@@ -248,6 +248,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   in `(pre(cat|dog)!)`.
   Empty capture groups work alone or in fixed-text sequences, including
   zero-width global replacements on UTF-8 input.
+  Shared Chromium coverage verifies empty captures in both card views.
   A sequence of fixed-text groups can substitute separate captures, as
   in `(cat)-(dog)`.
   Fixed-text groups can include escaped punctuation and whitespace.
