@@ -708,3 +708,4 @@ string-template-context.e2e.js: String Template help preserves literal examples 
 string-template-context.e2e.js: String Template URLs encode parameters, retain regex formatting and leave unknown fields visible
 string-template-context.e2e.js: String Template regex substitutes global matches and optional capture groups
 string-template-context.e2e.js: String Template regex replaces only complete matching lines
+string-template-context.e2e.js: String Template regex replaces escaped Unicode code points
