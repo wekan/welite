@@ -242,7 +242,6 @@ so a WeKan link opens the same page in WeLite.
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
   regex rendering in string-template fields; the remaining minicard badges,
   PDF text extraction on platforms without `pdftotext`;
-  card-popup-over-header and card-over-header-ios-stacking for opened card windows;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   the Blocks and Bots views; the remaining History fields, restore
   types and row summaries described above;

@@ -674,3 +674,4 @@ weddy-specs/minicard-drop-pending.e2e.js
 weddy-specs/minicard-drag-scroll.e2e.js
 weddy-specs/minicard-drop-reopened-list.e2e.js
 weddy-specs/open-card-window-drag.e2e.js
+weddy-specs/open-card-over-header.e2e.js

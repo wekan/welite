@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Keep opened desktop cards above the board header, including when a card
+  opens from global search or the board creates its own stacking context.
+  Collapsing the card leaves its title bar above the header.
 - Show the card number in the opened card header when enabled on the board.
   The number also serves as a touch drag target in desktop mode when handles are off.
 - Drag popups by their title bar with a mouse or a finger. Member Settings
