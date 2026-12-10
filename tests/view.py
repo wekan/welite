@@ -1789,15 +1789,18 @@ def http_checks(server, tmp, backend):
         assert b'%25%7Bcard.title%7D:%{unknown}' in context_page
         assert method('/boards/update', allow_mini)[0] == 200
         mini_template = request('GET', route, cookie=owner)[2]
-        assert re.search(rb'minicard-custom-field">[^<]*' + re.escape(prefix) + rb'[^<]*a%20%2B%20%C3%A9', mini_template)
+        template_fields = re.findall(rb'<div class="minicard-custom-field">(.*?)</div>', mini_template, re.S)
+        assert any(prefix in field and b'a%20%2B%20%C3%A9:%{unknown}' in field and
+                   b'%25%7Bcard.title%7D:%{unknown}' in field for field in template_fields)
         assert method('/boards/update', [{'_id': board_id}, {'$set': {'allowsCustomFieldsOnMinicard': False}}])[0] == 200
-        literal_regex = '$' + json.dumps(dict(regex='a{1}', replace='%{value}"'), separators=(',', ':'))
-        alternate_format = '{%card.title}={%value|urlencode}{%unknown}' + literal_regex
+        regex_expression = '$' + json.dumps(dict(regex='a{1}', replace='%{value}"'), separators=(',', ':'))
+        alternate_format = '{%card.title}={%value|urlencode}{%unknown}' + regex_expression
         assert method('/customFields/update', [{'_id': template_id}, {'$set': {
             'settings.stringtemplateFormat': alternate_format}}])[0] == 200
         alternate_page = html.unescape(request('GET', '%s/%s' % (route, card_id), cookie=owner)[2].decode())
-        assert current_title + '=a%20%2B%20%C3%A9{%unknown}' + literal_regex in alternate_page
-        assert current_title + '=%25%7Bcard.title%7D{%unknown}' + literal_regex in alternate_page
+        assert current_title + '=a%20%2B%20%C3%A9{%unknown}%{value}" + é' in alternate_page
+        assert current_title + '=%25%7Bcard.title%7D{%unknown}%{c%{value}"rd.title}' in alternate_page
+        print('PASS: native String Template context, encoding and Regex replacement (%s SQLite)' % backend)
         assert request('POST', template_delete, {}, cookie=owner)[0] == 200
         assert request('POST', '/b/%s/custom-fields' % board_id,
                        {'name': 'Option check', 'type': 'dropdown', 'card': card_id}, cookie=owner)[0] == 200

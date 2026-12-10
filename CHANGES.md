@@ -98,6 +98,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Live board verification
 
+- The linked SQLite HTTP view checks cover String Template context, URL
+  encoding, and Regex replacement in the rendered card views.
+
 - The native HTTP regression verifies that a read-only Worker sees the
   due date on the minicard without an edit control.
 
