@@ -6005,6 +6005,7 @@ function IssueImport(const Source: TJSONData; const FormatName: string; IncludeS
 var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Issue, Card, Note: TJSONObject;
   Data, Value: TJSONData; I,J,K: Integer; Id, Name, Author, Due, Description, Url: string;
   GitLab, Closed: Boolean;
+  ParsedDue:TDateTime;
   Planning:TJSONObject;
   Sprints,Releases,PlanningCards:TJSONArray;
   SprintIndex,ReleaseIndex:TJSONObject;
@@ -6083,8 +6084,18 @@ var Issues, Lists, Cards, Labels, Comments, Tags: TJSONArray; Board, Authors, Is
     StartText:=Item.Get('start_date','');
     EndText:=Item.Get('due_date','');
     if ((StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True)) or
-       ((EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True)) then Exit;
-    if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then Exit;
+       ((EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True)) then
+    begin
+      if Length(PlanningLosses)<12000 then
+        PlanningLosses:=PlanningLosses+'/'+Key+'s/'+Result+' invalid planned dates were omitted'+LineEnding;
+      Exit;
+    end;
+    if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then
+    begin
+      if Length(PlanningLosses)<12000 then
+        PlanningLosses:=PlanningLosses+'/'+Key+'s/'+Result+' reversed planned dates were omitted'+LineEnding;
+      Exit;
+    end;
     if StartText<>'' then RecordData.Add('plannedStart',StartText);
     if EndText<>'' then RecordData.Add('plannedEnd',EndText);
   end;
@@ -6185,7 +6196,8 @@ begin
       Value:=Issue.Find('milestone');
       if (Due='') and (Value is TJSONObject) then
         Due:=TJSONObject(Value).Get('due_on',TJSONObject(Value).Get('due_date',''));
-      if Due<>'' then Card.Add('dueAt',Due);
+      if (Due<>'') and ((not GitLab) or TryISO8601ToDate(Due,ParsedDue,True)) then
+        Card.Add('dueAt',Due);
       if Issue.Get('created_at','')<>'' then Card.Add('createdAt',Issue.Get('created_at',''));
       if Closed and (Issue.Get('closed_at','')<>'') then Card.Add('endAt',Issue.Get('closed_at',''));
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- GitLab imports report invalid and reversed planning dates and preserve the
+  affected records. A malformed milestone due date is omitted from the card
+  as well. The shared regression passed in macOS WebKit on both apps.
+
 - GitLab imports report missing and unknown iteration states. An iteration
   with no state becomes planned, and an unrecognized state is skipped.
   The shared case passed in macOS WebKit on both apps.
