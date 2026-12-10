@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared Scrum browser verification
 
+- Three shared Scrum import recovery cases passed in macOS WebKit on both
+  apps. They cover resuming from the Scrum view and blocking Scrum writes,
+  History, and exports while a private checkpoint is pending.
+
 - Seven shared Scrum copy and move cases passed in macOS WebKit on both
   apps, covering board metadata remapping, card and subtask planning scope,
   and Scrum categories on list and swimlane copies and moves.
