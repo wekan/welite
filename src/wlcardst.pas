@@ -932,7 +932,8 @@ begin
       'startDate': Push(Result, 'start');
       'dueDate': Push(Result, 'due');
       'endDate': Push(Result, 'end');
-      'atRisk', 'forecast': if Side = 'minicard' then Push(Result, Fields[i]);
+      'atRisk': if Side = 'minicard' then Push(Result, Fields[i]);
+      'forecast': Push(Result, Fields[i]);
     end;
 end;
 
@@ -958,7 +959,7 @@ begin
   CardLayout.Tail := Strs(['attachmentCount', 'activities']);
   SetLength(CardLayout.Sections, 14);
   CardLayout.Sections[0] := Sec('labels', ['labels', 'stickers', 'location']);
-  CardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'endDate']);
+  CardLayout.Sections[1] := Sec('date', ['receivedDate', 'startDate', 'dueDate', 'forecast', 'endDate']);
   CardLayout.Sections[2] := Sec('members', ['members', 'assignee', 'creator', 'requestedBy', 'assignedBy']);
   CardLayout.Sections[3] := Sec('card', ['dependencies', 'cardSortingByNumber', 'showLists', 'cardButtons', 'similarCards']);
   CardLayout.Sections[4] := Sec('time', ['spentTime', 'flowtime', 'pomodoro']);

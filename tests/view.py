@@ -308,6 +308,14 @@ def http_checks(server, tmp, backend):
             conn.execute("UPDATE cards SET startAt=strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 hour') WHERE id=?", (card_id,))
         try:
             assert b'js-minicard-forecast' not in request('GET', route, cookie=owner)[2]
+            details = request('GET', route + '/' + card_id, cookie=owner)[2]
+            assert b'js-card-forecast' in details and b'card-details-forecast-text">50 % by ' in details
+            with sqlite3.connect(forecast_db) as conn:
+                conn.execute("UPDATE boards SET settings_json=json_set(COALESCE(settings_json,'{}'),"
+                             "'$.allowsForecastOnCard',json('false')) WHERE id=?", (board_id,))
+            assert b'js-card-forecast' not in request('GET', route + '/' + card_id, cookie=owner)[2]
+            with sqlite3.connect(forecast_db) as conn:
+                conn.execute("UPDATE boards SET settings_json=json_remove(settings_json,'$.allowsForecastOnCard') WHERE id=?", (board_id,))
             with sqlite3.connect(forecast_db) as conn:
                 conn.execute("UPDATE boards SET settings_json=json_set(COALESCE(settings_json,'{}'),"
                              "'$.allowsForecastOnMinicard',json('true')) WHERE id=?", (board_id,))
@@ -324,6 +332,8 @@ def http_checks(server, tmp, backend):
             with sqlite3.connect(forecast_db) as conn:
                 conn.execute("DELETE FROM cards WHERE id='forecastSample5'")
             assert b'js-minicard-forecast' not in request('GET', route, cookie=owner)[2]
+            details = request('GET', route + '/' + card_id, cookie=owner)[2]
+            assert b'js-card-forecast' in details and b'Not enough finished cards to forecast' in details
         finally:
             with sqlite3.connect(forecast_db) as conn:
                 if restricted_id is not None:

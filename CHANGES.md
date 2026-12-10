@@ -5,6 +5,9 @@ no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
 ## HTML5 mobile board navigation
+- Show Forecast beside the dates on opened HTML5 cards. The row gives
+  both percentile dates when enough eligible history exists and explains
+  when more completed cards are needed.
 - Show checked and unchecked custom fields as icons on HTML5 minicards,
   with localized Yes and No labels. Unset fields stay hidden. The HTML4
   view continues to display the checkbox value as text.

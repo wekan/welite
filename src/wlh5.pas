@@ -1797,7 +1797,7 @@ end;
 // _cardsec_date.pug: Received, Start, Due and End, as the board allows them -
 // a badge, or a "+" for whoever may set them, opening the date picker.
 function DatesSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; const Values: array of string;
-  CanSet: Boolean): string;
+  CanSet: Boolean; const ForecastMarkup: string): string;
 const
   Kinds: array[0..3] of string = ('received', 'start', 'due', 'end');
   Icons: array[0..3] of string = ('fa-sign-out', 'fa-hourglass-start', 'fa-clock-o', 'fa-hourglass-end');
@@ -1806,15 +1806,19 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var i, n, k: Integer; Field, Setting, Label_, Url, Common, Shown: string;
+var i, n: Integer; Field, Setting, Label_, Url, Common, Shown: string;
 begin
   Result := '';
   // In the Card pane's row order (wlcardst), WeKan's own without one.
-  for n := 0 to 3 do
+  for n := 0 to High(ViewCardDates) do
   begin
-    i := n;
-    if Length(ViewCardDates) = 4 then
-      for k := 0 to 3 do if Kinds[k] = ViewCardDates[n] then i := k;
+    if ViewCardDates[n] = 'forecast' then
+    begin
+      Result := Result + ForecastMarkup;
+      Continue;
+    end;
+    i := IndexStr(ViewCardDates[n], Kinds);
+    if i < 0 then Continue;
     ViewDateKindField(Kinds[i], Field, Setting);
     if not BoardAllows(Db, BoardId, Setting) then Continue;
     Label_ := Words.Text('card-' + Kinds[i], Captions[i]);
@@ -3760,7 +3764,7 @@ end;
 // and its members.
 type
   TMinicardShows = record
-    Flowtime, Pomodoro, AtRisk, Forecast: Boolean;
+    Flowtime, Pomodoro, AtRisk, Forecast, ForecastOnCard: Boolean;
     ForecastNow: TDateTime;
     ForecastHistory: array of record
       BoardId: string;
@@ -3833,6 +3837,7 @@ begin
     Result.ShowLists := Flag('allowsShowListsOnMinicard', False);
     Result.AllowIndividualList := True;
     Result.Forecast := Flag('allowsForecastOnMinicard', False);
+    Result.ForecastOnCard := Flag('allowsForecastOnCard', True);
     Result.ForecastNow := LocalTimeToUniversal(Now);
     Raw := SharedFirstDocument(Db, 'settings');
     if Raw <> '' then
@@ -3844,7 +3849,11 @@ begin
         Setting := Site.FindPath('cardFieldStates.listTitle');
         if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.AllowIndividualList := False;
         Setting := Site.FindPath('cardFieldStates.forecast');
-        if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Forecast := False;
+        if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then
+        begin
+          Result.Forecast := False;
+          Result.ForecastOnCard := False;
+        end;
         Setting := Site.FindPath('cardFieldStates.collapse');
         if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Collapse := False;
       finally
@@ -4382,24 +4391,16 @@ begin
       HtmlAttr(Caption) + '"><span class="badge-icon"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span></div>';
 end;
 
-function MinicardForecastBadge(Db: TWLDb; Words: TWLTranslator;
-  const UserId, BoardId, CardId, LinkedId: string; var Shows: TMinicardShows): string;
-var SourceBoard, SourceCard, P50, P85, Caption: string;
-    Rows: TWLRows;
-    Forecast: TCardForecast;
-    Card: TForecastCard;
-    i: Integer;
+function ViewForecast(Db: TWLDb; const UserId, BoardId, CardId: string; var Shows: TMinicardShows;
+  out Forecast: TCardForecast; out Enough: Boolean): Boolean;
+var SourceBoard, SourceCard: string; Rows: TWLRows;
+    Card: TForecastCard; i: Integer;
 begin
-  Result := '';
-  if UserId = '' then Exit;
-  SourceBoard := BoardId;
-  SourceCard := CardId;
-  if LinkedId <> '' then
-  begin
-    if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
-    if not (BoardCanRead(Db, UserId, SourceBoard) or
-      (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
-  end;
+  Result := False;
+  Enough := False;
+  if (UserId = '') or not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+  if not (BoardCanRead(Db, UserId, SourceBoard) or
+    (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
   Rows := Db.Query('SELECT c.startAt,c.createdAt FROM cards c WHERE c.id=' + QuotedStr(SourceCard) +
     ' AND c.boardId=' + QuotedStr(SourceBoard) + ' AND c.archived=0 AND c.deletedAt IS NULL ' +
     'AND COALESCE(c.dueComplete,0)=0 AND COALESCE(c.endAt,'''')='''';');
@@ -4416,15 +4417,46 @@ begin
     Shows.ForecastHistory[i].Samples := LoadForecastSamples(Db, SourceBoard, UserId,
       AssignedOnlyMember(Db, UserId, SourceBoard), Shows.ForecastNow);
   end;
-  if not ForecastForCard(Card, Shows.ForecastHistory[i].Samples, Shows.ForecastNow, Forecast) then Exit;
-  P50 := FormatShownDate(Copy(DateToISO8601(Forecast.P50, True), 1, 10), ViewDateFormat);
-  P85 := FormatShownDate(Copy(DateToISO8601(Forecast.P85, True), 1, 10), ViewDateFormat);
-  Caption := Words.Text('forecast-done', '50 % by __p50__, 85 % by __p85__');
-  Caption := StringReplace(Caption, '__p50__', P50, [rfReplaceAll]);
-  Caption := StringReplace(Caption, '__p85__', P85, [rfReplaceAll]);
-  Result := '<div class="badge minicard-forecast js-minicard-forecast" title="' + HtmlAttr(Caption) +
+  if (Card.Started = 0) and (Card.Created = 0) then Exit;
+  Enough := ForecastForCard(Card, Shows.ForecastHistory[i].Samples, Shows.ForecastNow, Forecast);
+  Result := True;
+end;
+
+function ForecastDateText(Value: TDateTime): string;
+begin
+  Result := FormatShownDate(Copy(DateToISO8601(Value, True), 1, 10), ViewDateFormat);
+end;
+
+function ForecastCaption(Words: TWLTranslator; const Forecast: TCardForecast): string;
+begin
+  Result := Words.Text('forecast-done', '50 % by __p50__, 85 % by __p85__');
+  Result := StringReplace(Result, '__p50__', ForecastDateText(Forecast.P50), [rfReplaceAll]);
+  Result := StringReplace(Result, '__p85__', ForecastDateText(Forecast.P85), [rfReplaceAll]);
+end;
+
+function MinicardForecastBadge(Db: TWLDb; Words: TWLTranslator;
+  const UserId, BoardId, CardId: string; var Shows: TMinicardShows): string;
+var Forecast: TCardForecast; Enough: Boolean;
+begin
+  Result := '';
+  if not ViewForecast(Db, UserId, BoardId, CardId, Shows, Forecast, Enough) or not Enough then Exit;
+  Result := '<div class="badge minicard-forecast js-minicard-forecast" title="' + HtmlAttr(ForecastCaption(Words, Forecast)) +
     '"><span class="badge-icon"><i class="fa fa-line-chart" aria-hidden="true"></i></span>' +
-    '<span class="badge-text">' + E(P85) + '</span></div>';
+    '<span class="badge-text">' + E(ForecastDateText(Forecast.P85)) + '</span></div>';
+end;
+
+function CardForecastRow(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string;
+  var Shows: TMinicardShows): string;
+var Forecast: TCardForecast; Enough: Boolean;
+begin
+  Result := '';
+  if not Shows.ForecastOnCard or not ViewForecast(Db, UserId, BoardId, CardId, Shows, Forecast, Enough) then Exit;
+  Result := '<div class="card-details-item card-details-forecast js-card-forecast"><h3 class="card-details-item-title">' +
+    '<i class="fa fa-line-chart" aria-hidden="true"></i> ' + E(Words.Text('forecast', 'Forecast')) + '</h3>';
+  if Enough then Result := Result + '<span class="card-details-forecast-text">' + E(ForecastCaption(Words, Forecast))
+  else Result := Result + '<span class="card-details-forecast-text quiet">' +
+    E(Words.Text('forecast-not-enough', 'Not enough finished cards to forecast'));
+  Result := Result + '</span></div>';
 end;
 
 function MinicardBadges(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string; Writable: Boolean; var Shows: TMinicardShows;
@@ -4488,7 +4520,7 @@ begin
     if (Shows.DateOrder[n] = 'atRisk') and Shows.AtRisk then
       Line := Line + MinicardRiskBadge(Db, Words, UserId, BoardId, CardId, LinkedId);
     if (Shows.DateOrder[n] = 'forecast') and Shows.Forecast then
-      Line := Line + MinicardForecastBadge(Db, Words, UserId, BoardId, CardId, LinkedId, Shows);
+      Line := Line + MinicardForecastBadge(Db, Words, UserId, BoardId, CardId, Shows);
     i := IndexStr(Shows.DateOrder[n], Kinds);
     if (i >= 0) and Shows.Dates[i] and (Dates[i] <> '') then
     begin
@@ -7135,7 +7167,8 @@ begin
     if BoardAllows(Db, BoardId, 'allowsMembers') then
       PutSection(Sections, 'members', MembersSection(Db, Words, CardId, Writable));
     PutSection(Sections, 'members', PeopleSection(Db, Words, S.UserId, BoardId, CardId, Card[0][2], Card[0][3], TextEditor));
-    PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor));
+    PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor,
+      CardForecastRow(Db, Words, S.UserId, BoardId, CardId, Shows)));
     PutSection(Sections, 'time', FlowtimeSection(Db, Words, BoardId, CardId, Writable) +
       PomodoroSection(Db, Words, BoardId, CardId, Writable));
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));
