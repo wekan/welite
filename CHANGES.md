@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- Focalboard downloads apply user anonymization and are offered in the
+  board export menu. The linked SQLite HTTP suite verifies an aliased card
+  mention in the `.boardarchive` response.
+
 - Nextcloud Deck JSON applies user anonymization and is offered in the board
   export menu. The linked SQLite HTTP suite verifies an aliased card mention.
   The macOS WebKit test downloads Deck JSON from the anonymized menu.
