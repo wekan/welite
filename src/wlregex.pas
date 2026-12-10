@@ -1074,7 +1074,7 @@ var
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
     Text:string;
-    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth:Boolean;
+    CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties:Boolean;
 
     function CopyCaptureHistory(const Original,Latest:TCapture; Width:SizeInt):TCapture;
     var Previous,PreviousLatest,CopyIndex:SizeInt;
@@ -1200,6 +1200,7 @@ var
             begin
               if (At<=Length(Pattern)) and (Pattern[At]='^') then Inc(At);
               if (At<=Length(Pattern)) and (Pattern[At]=']') then Inc(At);
+              if UnicodeProperties then Exit;
               while (At<=Length(Pattern)) and (Pattern[At]<>']') do
               begin
                 if Copy(Pattern,At,2)='[:' then
@@ -1304,6 +1305,11 @@ var
     begin
       if (Position<1) or (Position>=LastPosition) then Exit(False);
       Scalar:=Scalars[Position];
+      if UnicodeProperties then
+        Exit(ScalarCategory(Scalar) in
+          [TUnicodeCategory.ucUppercaseLetter..TUnicodeCategory.ucOtherLetter,
+           TUnicodeCategory.ucDecimalNumber..TUnicodeCategory.ucOtherNumber,
+           TUnicodeCategory.ucNonSpacingMark,TUnicodeCategory.ucConnectPunctuation]);
       Result:=(Scalar<=127) and (Char(Scalar) in ['a'..'z','A'..'Z','0'..'9','_']);
     end;
 
@@ -1350,8 +1356,13 @@ var
         'p','P': Result:=(ScalarCategory(Scalar) in
           Atom.Categories)=(Atom.Kind='p');
         'h','H','v','V': Result:=MatchesSpecialProperty(Atom.Kind,Scalar);
-        'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
-        's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
+        'd','D':
+          if UnicodeProperties then
+            Result:=(ScalarCategory(Scalar)=TUnicodeCategory.ucDecimalNumber)=(Atom.Kind='d')
+          else Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
+        's','S':
+          if UnicodeProperties then Result:=MatchesSpecialProperty(Atom.Kind,Scalar)
+          else Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
         'w','W': Result:=IsWordAt(Position)=(Atom.Kind='w');
         else Result:=False;
       end;
@@ -1430,14 +1441,17 @@ var
 
   begin
     Result:=False;
-    AbsoluteStart:=Copy(Pattern,1,2)=#92+'A';
-    StartAnchor:=AbsoluteStart or (Copy(Pattern,1,1)='^');
-    At:=1+Ord(StartAnchor)+Ord(AbsoluteStart);
+    UnicodeProperties:=Copy(Pattern,1,6)='(*UCP)';
+    At:=1;
+    if UnicodeProperties then Inc(At,6);
+    AbsoluteStart:=Copy(Pattern,At,2)=#92+'A';
+    StartAnchor:=AbsoluteStart or (Copy(Pattern,At,1)='^');
+    Inc(At,Ord(StartAnchor)+Ord(AbsoluteStart));
     EndAnchor:=False;
     AbsoluteEnd:=False;
     MultilineMode:=(Options and Multiline)<>0;
     CaselessMode:=(Options and Caseless)<>0;
-    SpecialCount:=0;
+    SpecialCount:=Ord(UnicodeProperties);
     Depth:=0;
     QuoteEnd:=0;
     while At<=Length(Pattern) do

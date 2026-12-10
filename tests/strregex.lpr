@@ -471,5 +471,10 @@ begin
   ExpectReplacement('A͸𐐀','\p{Cn}+','g','X','AX𐐀');
   ExpectReplacement('A͸𐐀','[\P{Cn}]+','g','X','X͸X');
   ExpectReplacement('A͸𐐀','[^\P{Cn}]+','g','X','AX𐐀');
+  ExpectReplacement('猫١ 12','(*UCP)(\d+)','g','<$1>','猫<١> <12>');
+  ExpectReplacement('猫‿a!','(*UCP)\b(\w+)\b','','<$1>','<猫‿a>!');
+  ExpectReplacement('猫　a','(*UCP)^\w+\s\w+$','','X','X');
+  ExpectReplacement('猫١','(*UCP)(\D)(\S)','','<$2:$1>','<١:猫>');
+  if ParamStr(1)='portable' then ExpectFallback('١','(*UCP)[\d]','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
