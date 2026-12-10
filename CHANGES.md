@@ -18,9 +18,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage baseline
 
-- Shared Chromium coverage verifies capture substitution after repeated
+- Shared Chromium and macOS WebKit coverage verifies capture substitution after repeated
   zero-width word boundaries in minicards and open card details.
-- Shared Chromium coverage verifies named String Template replacement on
+- Shared Chromium and macOS WebKit coverage verifies named String Template replacement on
   minicards and in open card details, including optional and unknown names.
 - Fresh Weddy and WeLite builds passed all 41 shared String Template regex
   cases in WebKit on macOS, covering minicards and open card details.
