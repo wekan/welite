@@ -1740,9 +1740,9 @@ var
                 Captures[CaptureIndex].Skipped:=True;
               Continue;
             end;
-            if GroupSearchAnchor and (Atom.Minimum=0) then Exit;
             if (Atom.Minimum=0) and (Atom.Maximum=1) and (GroupWidth>0) then
             begin
+              if GroupSearchAnchor then Exit;
               if Length(Atoms)>=MaxAtoms then Exit;
               SetLength(Atoms,Length(Atoms)+1);
               for MemberIndex:=High(Atoms) downto GroupStart+1 do
@@ -1791,7 +1791,7 @@ var
               if RepeatMin>0 then Continue;
               RepeatMax:=0;
             end;
-            if (RepeatMin<>RepeatMax) or GroupSearchAnchor then
+            if (RepeatMax>0) and ((RepeatMin<>RepeatMax) or GroupSearchAnchor) then
             begin
               // A range may stop after any consuming iteration. Leave
               // nullable bodies to the engine that handles empty repetition.
@@ -1807,6 +1807,7 @@ var
               // A consuming iteration cannot return to the search start.
               if GroupSearchAnchor then
               begin
+                if RepeatMin=0 then Exit;
                 if RepeatMin=1 then Continue;
                 SetLength(Atoms,GroupStart+1);
                 Atom.Kind:='!';
@@ -1821,7 +1822,7 @@ var
                 Continue;
               end;
             end;
-            if GroupSearchAnchor or (RepeatMax=MaxInt) then Exit;
+            if RepeatMax=MaxInt then Exit;
             if RepeatMax=0 then
             begin
               SetLength(Atoms,GroupStart);
