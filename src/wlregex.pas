@@ -499,7 +499,6 @@ var
           'e': Ch:=#27;
           't': Ch:=#9;
           'n': Ch:=#10;
-          'v': Ch:=#11;
           'f': Ch:=#12;
           'r': Ch:=#13;
           'x','o','0':
@@ -824,7 +823,7 @@ var
               Encoded:=Encoded+Copy(Pattern,EscapeStart,Index-EscapeStart);
               Continue;
             end;
-            if not (Pattern[Index] in ['a','e','t','n','v','f','r',
+            if not (Pattern[Index] in ['a','e','t','n','f','r',
               '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-']) then Exit;
             Inc(LiteralLength);
             Encoded:=Encoded+#92+Pattern[Index];
@@ -1015,14 +1014,13 @@ var
               ByteValue:=Pattern[At];
               Inc(At);
               case ByteValue of
-                'd','D','s','S','w','W','b','B','A','Z','z','N': Atom.Kind:=ByteValue;
+                'd','D','s','S','w','W','b','B','A','Z','z','N','h','H','v','V': Atom.Kind:=ByteValue;
                 'x','o','0': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
                 'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;
                 'e': ByteValue:=#27;
                 't': ByteValue:=#9;
                 'n': ByteValue:=#10;
-                'v': ByteValue:=#11;
                 'f': ByteValue:=#12;
                 'r': ByteValue:=#13;
                 '.','^','$','*','+','?','(',')','[',']','{','}','|',#92,'/','-': ;
@@ -1104,6 +1102,11 @@ var
           end;
         '.': Result:=((Options and DotAll)<>0) or (Scalar<>10);
         'N': Result:=Scalar<>10;
+        'h','H': Result:=((Scalar=9) or (Scalar=32) or (Scalar=$A0) or
+          (Scalar=$1680) or (Scalar=$180E) or ((Scalar>=$2000) and (Scalar<=$200A)) or
+          (Scalar=$202F) or (Scalar=$205F) or (Scalar=$3000))=(Atom.Kind='h');
+        'v','V': Result:=(((Scalar>=10) and (Scalar<=13)) or
+          (Scalar=$85) or (Scalar=$2028) or (Scalar=$2029))=(Atom.Kind='v');
         'd','D': Result:=((Scalar>=48) and (Scalar<=57))=(Atom.Kind='d');
         's','S': Result:=((Scalar<=127) and (Char(Scalar) in [#9,#10,#12,#13,' ']))=(Atom.Kind='s');
         'w','W': Result:=IsWordAt(Position)=(Atom.Kind='w');
