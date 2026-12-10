@@ -7165,8 +7165,11 @@ begin
       AddDate(JiraFields,Card,'duedate','dueAt'); AddDate(JiraFields,Card,'created','createdAt');
       AddDate(JiraFields,Card,'updated','modifiedAt'); AddDate(JiraFields,Card,'resolutiondate','endAt');
       Person:=Obj(JiraFields,'reporter');
-      Author:=ImportAuthorIdentity(Authors,Str(Person,'displayName'));
-      if Author<>'' then Card.Add('userId',Author);
+      Name:=Str(Person,'displayName');
+      if Name='' then Name:=Str(Person,'name');
+      if Name='' then Name:=Str(Person,'emailAddress');
+      if Name='' then Name:=Str(Person,'accountId');
+      if Name<>'' then Card.Add('requestedBy',Name);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       Data:=JiraFields.Find('labels');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
