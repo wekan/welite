@@ -4545,7 +4545,7 @@ begin
     begin
       Label_ := Words.Text('card-' + Kinds[i], Captions[i]);
       Shown := FormatShownDate(Dates[i], ViewDateFormat);
-      Cls := 'badge minicard-date minicard-date-' + Kinds[i] + ' date ' + Kinds[i] + '-date';
+      Cls := 'badge card-date minicard-date minicard-date-' + Kinds[i] + ' date ' + Kinds[i] + '-date';
       if Shows.SetDates then
         Line := Line + '<a class="' + Cls + ' js-edit-date js-' + Kinds[i] + '-date" href="#" title="' + HtmlAttr(Label_) +
           '" data-url="' + HtmlAttr('/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/dates/' + Kinds[i]) +

@@ -234,6 +234,8 @@ invite-member-email-case.e2e.js: negative: a similar but different address is no
 issue-6793-comments-follow-card-move.e2e.js
 keyboard-nonlatin-once.e2e.js: a shortcut runs once for the d key on a Latin, a Farsi and a Cyrillic layout
 minicard-comment-beside-assignees.e2e.js
+minicard-dates-width-6834.e2e.js
+minicard-filled-custom-fields-6811.e2e.js
 minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › negative: nothing picked and nothing typed draws no line
 minicard-requested-by-6872.e2e.js: #6872 Requested by / Assigned by on the minicard › Show on Minicard off hides a picked member
 minicard-rule-button-6836.e2e.js

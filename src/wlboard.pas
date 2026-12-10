@@ -169,8 +169,8 @@ begin
     if (Kind='dropdown') and (Value.JSONType=jtString) then Result:=OptionName(Result);
     if Kind='checkbox' then
     begin
-      if (Result='true') or (Result='1') then Result:=Words.Text('yes','Yes')
-      else if (Result='false') or (Result='0') then Result:=Words.Text('no','No')
+      if SameText(Result,'true') or (Result='1') then Result:=Words.Text('yes','Yes')
+      else if SameText(Result,'false') or (Result='0') then Result:=Words.Text('no','No')
       else Result:='';
     end;
   end;
@@ -243,7 +243,7 @@ begin
             Caption:=HtmlEncode(Definition.Get('name',''))+': ';
           if Html5Minicard and (Definition.Get('type','')='checkbox') then
           begin
-            if (Value.AsString='true') or (Value.AsString='1') then Icon:='fa-check-circle minicard-custom-field-checkbox-true'
+            if SameText(Value.AsString,'true') or (Value.AsString='1') then Icon:='fa-check-circle minicard-custom-field-checkbox-true'
             else Icon:='fa-times-circle minicard-custom-field-checkbox-false';
             Result:=Result+'<p class="minicard-custom-field">'+Caption+
               '<i class="fa minicard-custom-field-checkbox-icon '+Icon+'" role="img" aria-label="'+

@@ -2103,6 +2103,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML5 minicards
 
+- Apply the shared card-date styling to minicard dates. The Chromium suite
+  checks due-date badge width with English and Persian profile settings.
+- Render unchecked custom-field checkboxes on minicards. Chromium also
+  verifies that zero is visible and empty and whitespace-only fields are hidden.
 - Show picked requesters alongside the free-text requester on a minicard,
   in their saved order. Resolve active board members only and use initials
   when there is no local avatar.
