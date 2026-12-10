@@ -220,8 +220,7 @@ so a WeKan link opens the same page in WeLite.
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
   Bring the remaining test cases into both manifests as their coverage is verified.
-  Verify the remaining linked String Template case with out-of-board
-  placement references and the upstream client-store assertions.
+  Verify the upstream linked String Template client-store assertions.
   Remaining coverage includes field-group parity beyond the JSON and ZIP
   selections recorded in CHANGES.md and inline Excel previews for formats
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual

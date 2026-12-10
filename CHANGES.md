@@ -35,7 +35,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   linked String Template context when source access is revoked.
 - Linked String Templates retain unresolved list and swimlane placeholders
   after live refresh when the source placement is missing. The shared
-  case passes in Chromium and macOS WebKit on both backends.
+  case passes in Chromium and macOS WebKit on both backends. Chromium also
+  verifies placeholders when placement IDs belong to another board.
 - Readable linked-card title changes refresh minicards and open card details
   on another board. The Chromium case is registered on both backends. WeLite
   tracks source changes separately from local page writes so it can refresh
