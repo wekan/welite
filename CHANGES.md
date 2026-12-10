@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card History verification
 
+- Six shared date and time History cases passed in macOS WebKit on both
+  apps, covering BSON date restoration, fractional spent time, move
+  reasons, and precise or retained activity records.
+
 - Three shared archive History cases passed in macOS WebKit on both apps,
   including card archive restoration in either direction and replay of a
   template-list archive with all its cards as one operation.
