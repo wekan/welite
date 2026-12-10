@@ -5519,6 +5519,14 @@ begin
   if ScrumImportIncomplete(T.Db,BoardId) then
     Exit(MethodError(409,'scrum-import-pending','The Scrum import is incomplete.',Answer));
   ReceiptCode:=PendingHistoryError;
+  if ReceiptCode=200 then Exit(ReceiptCode);
+  // A concurrent retry may have finished while this request loaded the
+  // checkpoint or tried to commit its replay.
+  if ReceiptId<>'' then
+  begin
+    Done:=ReadReceipt;
+    if Done<>0 then Exit(Done);
+  end;
   if ReceiptCode<>0 then Exit(ReceiptCode);
   Rows := FindDocs(T.Db, 'changeHistory', DocField('boardId') + '=' + Q(BoardId) + ' AND ' + DocField('userId') + '=' + Q(UserId) +
     ' AND json_type(_ferretdb_sjson,''$.undone'')=' + IfThen(Direction = 'redo', '''true''', '''false''') +

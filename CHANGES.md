@@ -710,6 +710,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   applied and retire the checkpoint in the same transaction as the replay.
   Retrying a recovered redo with the same request ID returns the saved
   result without advancing the sprint revision or writing another History row.
+  Concurrent retries also read the saved result when another request
+  completes checkpoint recovery first.
   Shared Chromium coverage verifies that a conflicting newer card edit
   leaves the card, closed sprint and checkpoint intact.
   Report a Scrum conflict when the sprint revision has advanced, preserving
