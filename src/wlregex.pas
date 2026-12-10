@@ -31,27 +31,43 @@ var
   Flag,Next:Char; Global:Boolean;
 
   function ReplaceLiteralPattern:Boolean;
-  var Cursor,Found,J:SizeInt; Text:string; Ch:Char;
+  var Cursor,Found:SizeInt; Text,Subject,Needle:string; Ch:Char;
+
+    function ExpandReplacement(const Matched:string):string;
+    var J:SizeInt;
+    begin
+      Result:=''; J:=1;
+      while J<=Length(Replacement) do
+      begin
+        if (Replacement[J]='$') and (J<Length(Replacement)) then
+          case Replacement[J+1] of
+            '$': begin Result:=Result+'$'; Inc(J,2); Continue; end;
+            '&': begin Result:=Result+Matched; Inc(J,2); Continue; end;
+          end;
+        Result:=Result+Replacement[J];
+        Inc(J);
+      end;
+    end;
   begin
     Result:=False;
-    if (Pattern='') or ((Flags<>'') and (Flags<>'g')) then Exit;
+    if (Pattern='') or ((Options and (Multiline or DotAll))<>0) then Exit;
     for Ch in Pattern do
       if Ch in ['.','^','$','*','+','?','(',')','[',']','{','}','|',#92] then Exit;
-    Text:=''; J:=1;
-    while J<=Length(Replacement) do
+    Subject:=Value;
+    Needle:=Pattern;
+    if (Options and Caseless)<>0 then
     begin
-      if (Replacement[J]='$') and (J<Length(Replacement)) then
-        case Replacement[J+1] of
-          '$': begin Text:=Text+'$'; Inc(J,2); Continue; end;
-          '&': begin Text:=Text+Pattern; Inc(J,2); Continue; end;
-        end;
-      Text:=Text+Replacement[J];
-      Inc(J);
+      // Delegate Unicode folding to PCRE2. ASCII folding preserves byte offsets.
+      for Ch in Value do if Ord(Ch)>127 then Exit;
+      for Ch in Pattern do if Ord(Ch)>127 then Exit;
+      Subject:=LowerCase(Value);
+      Needle:=LowerCase(Pattern);
     end;
     Cursor:=1;
     repeat
-      Found:=PosEx(Pattern,Value,Cursor);
+      Found:=PosEx(Needle,Subject,Cursor);
       if Found=0 then Break;
+      Text:=ExpandReplacement(Copy(Value,Found,Length(Pattern)));
       if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
       Cursor:=Found+Length(Pattern);

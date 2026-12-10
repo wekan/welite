@@ -114,8 +114,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   links in HTML5 minicards and details. Chromium verifies this on macOS.
   Unmatched optional captures substitute an empty string. Shared Chromium
   coverage also checks global matches, whole-match substitution and literal dollars.
-  Plain case-sensitive patterns support first and global replacement without
-  PCRE2, including whole-match substitution and escaped dollar signs.
+  Plain patterns support first and global replacement without PCRE2,
+  including ASCII case-insensitive matches, original-case whole-match
+  substitution and escaped dollar signs.
 - Render card, board, list, and swimlane titles in string-template custom
   fields. Templates can URL-encode item values and titles, and render
   consistently in card details and minicards.
