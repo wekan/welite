@@ -731,6 +731,7 @@ string-template-context.e2e.js: String Template regex matches sequences with mul
 string-template-context.e2e.js: String Template regex combines character classes with literal repeats
 string-template-context.e2e.js: String Template regex substitutes captures from mixed repeat sequences
 string-template-context.e2e.js: String Template regex substitutes captures from quantified hexadecimal escapes
+string-template-context.e2e.js: String Template regex captures zero-padded hexadecimal escapes
 string-template-context.e2e.js: String Template regex substitutes the last iteration of a repeated capture
 string-template-context.e2e.js: String Template regex repeats a group containing several atoms
 string-template-context.e2e.js: String Template regex applies word boundaries to mixed repeat sequences
