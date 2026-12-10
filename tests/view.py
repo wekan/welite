@@ -444,8 +444,14 @@ def http_checks(server, tmp, backend):
         before_checklist = [(kept_id, 1, 0), (removed_id, 3, 0)]
         after_checklist = [(kept_id, 0, 1), (added_id, 2, 0)]
         try:
-            status, _, reply, _ = replay_checklist('restore', replay_id)
-            assert status == 200 and json.loads(reply)['result']['restored'] == 1, (status, reply)
+            history_path = '/b/%s/history' % board_id
+            status, _, history_page, _ = request('GET', history_path + '?card=' + card_id, cookie=owner)
+            assert status == 200 and re.search(
+                rb'data-id="bulkReplayHistory"><td class="history-select"><input class="js-history-select"[^>]+value="bulkReplayHistory"',
+                history_page), history_page[-2000:]
+            status, headers, reply, _ = request('POST', history_path + '/restore',
+                                          {'id': replay_id, 'card': card_id}, cookie=owner)
+            assert status == 303 and headers['Location'].startswith(history_path + '?card=' + card_id), (status, reply)
             assert checklist_state() == after_checklist
             with sqlite3.connect(replay_db) as conn:
                 due_at, = conn.execute('SELECT dueAt FROM checklist_items WHERE id=?', (added_id,)).fetchone()
@@ -551,6 +557,7 @@ def http_checks(server, tmp, backend):
         try:
             status, _, page, _ = request('GET', '/b/%s/history?card=%s' % (board_id, card_id), cookie=owner)
             assert status == 200 and b'[x] Checked &lt;item&gt;, [ ] Unchecked item, Added New item, Removed Gone item' in page, page[-2000:]
+            assert not re.search(rb'data-id="bulk-checklist-history"><td class="history-select"><input', page)
             status, _, page, _ = request('GET', '/b/%s/history?group=dependencies' % board_id, cookie=owner)
             assert status == 200 and b'Blocks: View Card; Is blocked by: missing-target; legacy-target' in page, page[-2000:]
             status, _, page, _ = request('GET', '/b/%s/history?group=customFields' % board_id, cookie=owner)

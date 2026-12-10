@@ -109,7 +109,7 @@ implementation
 
 uses wlboard, wlthumb, wlcolors, Math,
   StrUtils, wltenant, wlhtml, wllocale, wlaccess, wlroutes,
-  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore,
+  wlview, wlselscp, wlrevoke, wlapi, wlferr, wlstore, wlmd, wlshared, wlpasswd, wlattemp, DateUtils, wlflag, wladvf, wlsvg, wlrules, wlchhist, wlcfjson, wlsjson, fphttpserver, ssockets, wlcfpol, wlprob, wlavatar, wldatef, wlcardst, wlrisk, wlfore, wlchtxt,
   wlcrypt, wlscrummerge, wlselect, wlcfspec;
 
 const
@@ -15084,6 +15084,7 @@ end;
 function BoardHistoryContent(const T: TWLTenant; const S: TWLSession; Words: TWLTranslator;
   const BoardId: string; MemberView: Boolean; Query: TStrings; out Content: string): Integer;
 var Board: TWLRows; Args, Rows, Contributors: TJSONArray; Options, Data, Row, Values: TJSONObject;
+  ChecklistEntries: TChecklistTextEntries;
   Reply: TJSONData; Answer, Route, CardId, ListId, LaneId, ScopeKind, ScopeId, ScopeFields, Who, Search, Group, Label_, Summary, When_, Back, Name, DateFormat, GroupLabel, GroupOption, RowField, RowGroup, BackTitle: string;
   I, PageNumber, PageCount, Size: Integer;
   CanRestoreCard, CanRestoreRule, CanRestoreList, ShowRestore: Boolean;
@@ -15321,7 +15322,9 @@ begin
                 (CanRestoreRule or (Values.Objects['document'].Get('userId','')=S.UserId))))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklist') and
             (RowGroup = 'checklists') and
-            ((RowField = 'title') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems'))) or
+            ((RowField = 'title') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems') or
+             ((RowField = ChecklistTextHistoryField) and ReadChecklistTextEntries(Values, Row.Get('boardId', ''),
+               Row.Get('cardId', ''), Row.Get('entityId', ''), ChecklistEntries)))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklistItem') and
             (RowGroup = 'checklists') and ((RowField = 'title') or (RowField = 'isFinished'))) or
             (CanRestoreRule and (Row.Get('entityType', '') = 'rule')) or

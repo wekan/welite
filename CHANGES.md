@@ -20,6 +20,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   checkbox markers. Preview additions and removals before confirming.
   The save preserves metadata
   on matched items and records the edit in History for undo and redo.
+- Select saved bulk checklist edits in the History page to restore them.
 - Restore, undo, and redo saved bulk checklist edits from History,
   including item order, completion and additions or removals. The
   SQLite transaction refuses stale snapshots without applying any items.
