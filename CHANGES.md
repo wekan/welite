@@ -246,6 +246,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage verifies both captures in both card views.
   Nested captures can also include different amounts of fixed text, as
   in `(pre(cat|dog)!)`.
+  Shared Chromium coverage verifies both capture spans in both card views.
   Shared Chromium coverage verifies repeated digit captures in both card views.
   Shared Chromium coverage verifies complete-line captures in both card views.
   Shared Chromium coverage checks the captured branch and the whole match.
