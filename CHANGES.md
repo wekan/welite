@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   cases in WebKit on macOS, covering minicards and open card details.
   Both backends also passed four later cases covering nested exact captures,
   finite variable-width ranges, repeated empty groups and grouped line anchors.
+  Both backends passed six further macOS WebKit cases covering assertion
+  repeats, zero-count atoms, quoted text, empty quotes and octal ranges.
 - On macOS, WebKit passes all 62 shared Scrum History checkpoint recovery
   cases on both backends, including all 15 language variants.
 - Shared Chromium coverage verifies that both backends refuse rollback of
