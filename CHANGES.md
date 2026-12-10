@@ -675,6 +675,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Each chunk commits with its card changes in the original close’s History batch.
   Shared Chromium coverage verifies that recovery respects an active
   rollover lease from another server and can continue after it expires.
+  A process restart test verifies that startup resumes a pending rollover
+  from disk and records its card move in the original History batch.
   Sprints shows administrators how many cards were processed and displays
   the saved warning if recovery stops on a conflicting card.
   Closing a sprint with more than 2,000 cards in a shared database saves

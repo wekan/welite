@@ -2,6 +2,7 @@
 # Run WeKan's own browser tests against WeLite's HTML5 view - locally only.
 #
 #   bash tests/wkui/run.sh [playwright args...]
+#   bash tests/wkui/run.sh --rollover-restart
 #
 # Builds WeLite (linked SQLite), starts FerretDB on a fresh data directory -
 # the local tenant's files/db, where WeLite in shared mode reads the same
@@ -98,16 +99,28 @@ const { MongoClient } = require(process.argv[1]);
 export WELITE_DATA="$WORK/data" WELITE_SHARED=1 WELITE_PORT="$PORT" \
   WELITE_SCHEMA="$ROOT/src/schema.sql" WELITE_DESIGNER="$ROOT/src/designer.sql" \
   WELITE_PUBLIC="$ROOT/public" WELITE_I18N="$ROOT/i18n"
-( cd "$WORK" && exec "$WORK/build/wlhttp" ) > "$LOG_DIR/welite-server.log" 2>&1 &
-WPID=$!
-for _ in $(seq 1 100); do
-  curl -fsS -o /dev/null "http://127.0.0.1:$PORT/sign-in" 2>/dev/null && break
-  kill -0 "$WPID" 2>/dev/null || { echo "run.sh: WeLite exited:" >&2; tail -n 20 "$LOG_DIR/welite-server.log" >&2; exit 1; }
-  sleep 0.2
-done
+start_welite() {
+  ( cd "$WORK" && exec "$WORK/build/wlhttp" ) >> "$LOG_DIR/welite-server.log" 2>&1 &
+  WPID=$!
+  for _ in $(seq 1 100); do
+    curl -fsS -o /dev/null "http://127.0.0.1:$PORT/sign-in" 2>/dev/null && break
+    kill -0 "$WPID" 2>/dev/null || { echo "run.sh: WeLite exited:" >&2; tail -n 20 "$LOG_DIR/welite-server.log" >&2; exit 1; }
+    sleep 0.2
+  done
+}
+start_welite
 
 export WEKAN_BASE_URL="http://127.0.0.1:$PORT" WEKAN_MONGO_URL="mongodb://127.0.0.1:$DBPORT/wekan"
 export WELITE_TEST_RESULTS="$LOG_DIR/test-results"
+if [ "${1:-}" = --rollover-restart ]; then
+  kill "$WPID"
+  wait "$WPID" || true
+  WPID=
+  node "$ROOT/tests/wkui/rollover-restart.cjs" seed
+  start_welite
+  node "$ROOT/tests/wkui/rollover-restart.cjs" verify
+  exit
+fi
 cd "$WEDDY_WEKAN_TESTS"
 set +e
 npx playwright test -c "$ROOT/tests/wkui/pwconf.js" --project=chromium "$@" 2>&1 | tee "$LOG_DIR/welite-wkui-playwright.log"
