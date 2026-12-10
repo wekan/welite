@@ -16852,7 +16852,8 @@ end;
 
 function ServeHtml5(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator;
-  Path, Title, BoardTitle, Content, Section, Verified, LoginToken, HistoryBoard: string; Found, SignedIn: Boolean;
+  Path, Title, BoardTitle, Content, Section, Verified, LoginToken, HistoryBoard: string; Found, SignedIn, AnonymizeRules: Boolean;
+  RulesPayload, RulesWorkflow:TJSONObject;
   Parts: TStringArray; Code: Integer;
   procedure Send(Code: Integer; const Html: string);
   begin
@@ -17069,9 +17070,24 @@ begin
     // Wrike workflow (wlrules).
     if Path = '/board/rules/export' then
     begin
+      if not NativeExportPolicy(T.Db,Response,AnonymizeRules) then Exit;
       if RulesExport(T.Db, S.UserId, Request.QueryFields.Values['id'], Request.QueryFields.Values['format'],
         Request.QueryFields.Values['ids'], Content, Section, Title) then
       begin
+        if AnonymizeRules then
+        begin
+          if Request.QueryFields.Values['format']<>'wrike' then
+          begin Send(403,'Board export restricted by instance settings'); Exit; end;
+          RulesPayload:=ReadRestBoardExport(T,S.UserId,Request.QueryFields.Values['id'],False);
+          if RulesPayload=nil then begin Send(403,'Board export forbidden'); Exit; end;
+          try
+            RulesWorkflow:=TJSONObject(GetJSON(Content));
+            try
+              AnonymizeBoardUsers(RulesPayload,RulesWorkflow);
+              Content:=RulesWorkflow.FormatJSON([],2);
+            finally RulesWorkflow.Free; end;
+          finally RulesPayload.Free; end;
+        end;
         Response.Code := 200;
         Response.ContentType := Section;
         Response.SetCustomHeader('Content-Disposition', 'attachment; filename="' + Title + '"');

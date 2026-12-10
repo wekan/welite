@@ -232,8 +232,9 @@ so a WeKan link opens the same page in WeLite.
   Zenkit, Linear, Quire, Pivotal Tracker, Redmine, ClickUp, TickTick, Tasks.org,
   OpenProject, Super Productivity, MeisterTask, Notion, Microsoft Lists,
   Azure DevOps Boards, Jira, Taiga, Microsoft Planner, Teamwork.com, Businessmap,
-  monday.com, Vikunja ZIP, and the Wrike workbook and workflow from the board
-  export menu, the formats in Export all boards, and aggregate burnup and
+  monday.com, Vikunja ZIP, the Wrike workbook and workflow from the board
+  export menu, the Wrike workflow from the Rules page, the formats in Export
+  all boards, and aggregate burnup and
   burndown reports, time reports, and Scrum velocity, sprint, and daily reports.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats

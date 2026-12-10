@@ -124,10 +124,11 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 raise AssertionError(f'FerretDB startup timed out:\n{mongo_log.read()}')
             # CLI queries start a SQLite process for each call.
             request_timeout = 60 if backend == 'cli' else 10
-            def request(method,path,body=None,token=None,timeout=request_timeout,content_type=None):
+            def request(method,path,body=None,token=None,timeout=request_timeout,content_type=None,cookie=None):
                 con=http.client.HTTPConnection('127.0.0.1',http_port,timeout=timeout)
                 headers={'Host':'localhost','User-Agent':'shared-http-test'}
                 if token:headers['Authorization']='Bearer '+token
+                if cookie:headers['Cookie']=cookie
                 if body is not None:headers['Content-Type']='application/json' if isinstance(body,(dict,bytes)) else 'application/x-www-form-urlencoded'
                 if content_type:headers['Content-Type']=content_type
                 con.request(method,path,json.dumps(body) if isinstance(body,dict) else body,headers)
@@ -1436,6 +1437,22 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert client.command({'update':'cards','updates':[
                         dict(q={'_id':card['_id']},u=change)]})['n']==1
                 update_export_card({'$set':{'description':description}})
+                rules_path='/b/b/board/rules/export?ui=html5'
+                rules_cookie='meteor_login_token='+token
+                client.command({'insert':'settings','documents':[dict(_id='rules-export-policy',anonymizeExportUsers=True)]})
+                original_board=client.find('boards','b')[0]
+                try:
+                    client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':'Rules workflow @user'}})]})
+                    status,headers,body=request('GET',rules_path+'&format=wrike',cookie=rules_cookie)
+                    assert status==200 and 'wrike-workflow.json' in headers['Content-Disposition'],(status,body[:300])
+                    assert json.loads(body)['data'][0]['name']=='Rules workflow @user1'
+                    assert request('GET',rules_path+'&format=json',cookie=rules_cookie)[0]==403
+                    assert request('GET',rules_path+'&format=csv',cookie=rules_cookie)[0]==403
+                    client.command({'update':'settings','updates':[dict(q={'_id':'rules-export-policy'},u={'$set':{'disableAllExport':True}})]})
+                    assert request('GET',rules_path+'&format=wrike',cookie=rules_cookie)[0]==403
+                finally:
+                    client.command({'delete':'settings','deletes':[dict(q={'_id':'rules-export-policy'},limit=1)]})
+                    client.command({'update':'boards','updates':[dict(q={'_id':'b'},u={'$set':{'title':original_board['title']}})]})
                 download='/board/export?id=b&sessionId='+web_session
                 assert request('GET','/board/export?id=b')[0]==401
                 board_page=request('GET','/board?id=b&sessionId='+web_session)

@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native board export policy
 
+- The Rules-page Wrike workflow download applies the same aliases as the
+  board menu. The linked FerretDB HTTP suite checks workflow name aliases,
+  denials for Rules JSON and CSV under anonymization, and the global export
+  disable switch.
+
 - Scrum velocity, sprint, and daily reports apply user aliases to sprint
   name mentions. The linked FerretDB HTTP suite checks aliased Excel
   contents and verifies that all three PDF downloads succeed.

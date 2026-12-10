@@ -181,6 +181,7 @@ const
   (Key:'wrikeworkflow'; Caption:'Wrike workflow'; Extension:'json'; MediaType:'application/json'),
   (Key:'zenkit'; Caption:'Zenkit'; Extension:'json'; MediaType:'application/json'));
 
+function NativeExportPolicy(Db:TWLDb; Response:TResponse; out Anonymize:Boolean):Boolean;
 procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardVikunja(aRequest: TRequest; aResponse: TResponse);
