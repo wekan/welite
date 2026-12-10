@@ -88,16 +88,18 @@ var
       end;
     end;
 
-    function ExpandReplacement(const Matched:string):string;
+    function ExpandReplacement(Position,MatchLength:SizeInt):string;
     var J:SizeInt;
     begin
       Result:=''; J:=1;
-      while J<=Length(Replacement) do
+      while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
       begin
         if (Replacement[J]='$') and (J<Length(Replacement)) then
           case Replacement[J+1] of
             '$': begin Result:=Result+'$'; Inc(J,2); Continue; end;
-            '&': begin Result:=Result+Matched; Inc(J,2); Continue; end;
+            '&': begin Result:=Result+Copy(Value,Position,MatchLength); Inc(J,2); Continue; end;
+            #96: begin Result:=Result+Copy(Value,1,Position-1); Inc(J,2); Continue; end;
+            #39: begin Result:=Result+Copy(Value,Position+MatchLength,MaxInt); Inc(J,2); Continue; end;
           end;
         Result:=Result+Replacement[J];
         Inc(J);
@@ -301,7 +303,7 @@ var
         while (SearchAt<=Length(Subject)) and ((Ord(Subject[SearchAt]) and $C0)=$80) do Inc(SearchAt);
         Continue;
       end;
-      Text:=ExpandReplacement(Copy(Value,Found,MatchSize));
+      Text:=ExpandReplacement(Found,MatchSize);
       if (Found-Cursor)+Length(Text)>OutputLimit-Length(Output) then Exit;
       Output:=Output+Copy(Value,Cursor,Found-Cursor)+Text;
       Cursor:=Found+MatchSize;
@@ -394,6 +396,8 @@ begin
               Next:=Replacement[I+1];
               if Next='$' then begin Append('$'); Inc(I,2); Continue; end;
               if Next='&' then begin Append(Copy(Value,A+1,B-A)); Inc(I,2); Continue; end;
+              if Next=#96 then begin Append(Copy(Value,1,A)); Inc(I,2); Continue; end;
+              if Next=#39 then begin Append(Copy(Value,B+1,MaxInt)); Inc(I,2); Continue; end;
               if Next in ['0'..'9'] then
               begin
                 Group:=Ord(Next)-Ord('0'); Width:=1;

@@ -48,6 +48,9 @@ begin
   ExpectReplacement('','^$','g','X','X');
   ExpectReplacement('å猫','','g','X','XåX猫X');
   ExpectReplacement('å猫😀','.','g','[$&]','[å][猫][😀]');
+  ExpectReplacement('猫1a2','\d','g','$'+#96+'|$&|$'+#39,'猫猫|1|a2a猫1a|2|');
+  if ParamStr(1)<>'portable' then
+    ExpectReplacement('abc','(b)','','$'+#96+'|$1|$'+#39,'aa|b|cc');
   ExpectReplacement('猫1a2','\d','g','X','猫XaX');
   ExpectReplacement('猫123a45','\d+','g','X','猫XaX');
   ExpectReplacement('1 12345 67','\d{2,4}','g','X','1 X5 X');
