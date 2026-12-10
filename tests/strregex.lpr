@@ -319,5 +319,9 @@ begin
   ExpectReplacement('12😀+($','\d+\Q😀+($','','X','X');
   ExpectReplacement('aA12','\QaA\E\d+','i','X','X');
   ExpectReplacement('a12','a\Q\E\d+','','X','X');
+  ExpectReplacement('aaa12','(a\Q\E\Q\E+)(\d+)','','<$1:$2>','<aaa:12>');
+  ExpectReplacement('aaa12','(a)\Q\E+(\d+)','','<$1:$2>','<a:12>');
+  ExpectReplacement('aaaa','(a+\Q\E?)(a+)','','<$1:$2>','<a:aaa>');
+  ExpectReplacement('abcabc12','(abc)\Q\E{2}(\d+)','','<$1:$2>','<abc:12>');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

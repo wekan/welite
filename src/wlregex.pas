@@ -865,8 +865,14 @@ var
       Result:=True;
     end;
 
+    procedure SkipEmptyQuotes;
+    begin
+      while Copy(Pattern,At,4)=#92+'Q'+#92+'E' do Inc(At,4);
+    end;
+
     function ReadQuantifier:Boolean;
     begin
+      SkipEmptyQuotes;
       if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
       begin
         if Atom.Quantified or Atom.Assertion then Exit(False);
@@ -891,6 +897,7 @@ var
               Inc(At);
             end;
         end;
+        SkipEmptyQuotes;
         Atom.Lazy:=(At<=Length(Pattern)) and (Pattern[At]='?');
         if Atom.Lazy then Inc(At);
         Inc(SpecialCount);
@@ -1162,6 +1169,7 @@ var
         CaptureIndex:=OpenGroups[Depth];
         if CaptureIndex>=0 then Captures[CaptureIndex].AfterLastAtom:=Length(Atoms);
         Inc(At);
+        SkipEmptyQuotes;
         if (At<=Length(Pattern)) and (Pattern[At] in ['?','*','+','{']) then
         begin
           GroupStart:=GroupStarts[Depth];
