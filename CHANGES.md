@@ -15,6 +15,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Todoist CSV applies user anonymization and is offered in the board export
   menu. The linked SQLite HTTP suite verifies an aliased card mention.
+  The macOS WebKit test downloads Todoist CSV from the anonymized menu.
 
 - The board anonymizer rewrites mentions in exported subtask titles and
   descriptions. The checked Pascal fixture verifies the alias and preserves
