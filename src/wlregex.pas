@@ -782,6 +782,7 @@ var
   end;
 
   function ReplaceAtomSequence:Boolean;
+  const MaxAtoms=200;
   type
     TAtom=record
       Literal:Integer;
@@ -1153,7 +1154,7 @@ var
             if not ReadQuantifier then Exit;
             if (Atom.Minimum=0) and (Atom.Maximum=1) and (GroupWidth>0) then
             begin
-              if Length(Atoms)>=200 then Exit;
+              if Length(Atoms)>=MaxAtoms then Exit;
               SetLength(Atoms,Length(Atoms)+1);
               for MemberIndex:=High(Atoms) downto GroupStart+1 do
                 Atoms[MemberIndex]:=Atoms[MemberIndex-1];
@@ -1209,7 +1210,7 @@ var
               Continue;
             end;
             ExtraAtoms:=(RepeatMax-1)*GroupWidth+RepeatMax-RepeatMin;
-            if Length(Atoms)+ExtraAtoms>200 then Exit;
+            if Length(Atoms)+ExtraAtoms>MaxAtoms then Exit;
             SetLength(Atoms,Length(Atoms)+ExtraAtoms);
             // Work backwards so the source body remains intact until copied.
             BodyStart:=Length(Atoms);
@@ -1268,7 +1269,7 @@ var
         end;
         Continue;
       end;
-      if not ReadAtom then Exit;
+      if (Length(Atoms)>=MaxAtoms) or not ReadAtom then Exit;
       SetLength(Atoms,Length(Atoms)+1);
       Atoms[High(Atoms)]:=Atom;
     end;

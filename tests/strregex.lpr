@@ -307,5 +307,8 @@ begin
   ExpectReplacement('a12!34!','((((a+)?\d){1,2})!){1,2}','gi','<$1:$2:$3:$4>','<34!:34:4:a>');
   ExpectReplacement('a1234','^((((a+)?\d){0,2})-?){2}$','','<$1:$2:$3:$4>','<34:34:4:a>');
   ExpectReplacement('a12!34!','((((a+)?\d){1,2}?)!){1,2}?','','<$1:$2:$3:$4>','<a12!:a12:2:a>34!');
+  ExpectReplacement(StringOfChar('a',199)+'b','(?:a+){199}b','','X','X');
+  if ParamStr(1)='portable' then
+    ExpectFallback(StringOfChar('a',200)+'b','(?:a+){200}b','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

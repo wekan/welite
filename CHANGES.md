@@ -266,6 +266,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Consuming variable-width groups support finite greedy and lazy repeat
   ranges within the 200-atom expansion limit. The Pascal suite verifies
   zero-minimum ranges and captures retained across skipped iterations.
+  The portable expansion limit includes atoms that follow a repeated group.
   The suite also verifies nested ranges, including optional captures
   carried across copies and lazy outer ranges that leave a suffix intact.
   Shared Chromium coverage verifies greedy and lazy ranges in both card views.
