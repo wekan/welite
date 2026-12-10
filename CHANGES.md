@@ -98,8 +98,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Live board verification
 
-- The Password length report shows its Admin Panel / Problems path in
-  the header. The existing browser case passed in macOS WebKit on both apps.
+- Password length and Security Report show their Admin Panel / Problems
+  paths in the header. Both browser cases passed in macOS WebKit on both apps.
 
 - The shared date settings browser test verifies global, board, and
   member overrides in macOS WebKit on both apps. The card closes before
