@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared board transfer verification
 
+- The shared Jira download case passed in macOS WebKit. It verifies
+  that selecting Scrum includes mapped issue metadata and releases.
+
 - The shared Taiga export case passed in macOS WebKit on fresh builds.
   It verifies that typed custom attributes appear only when selected.
 
