@@ -4,6 +4,10 @@
 #   bash tests/wkui/run.sh [playwright args...]
 #   WEKAN_PLAYWRIGHT_PROJECT=webkit bash tests/wkui/run.sh [playwright args...]
 #   bash tests/wkui/run.sh --rollover-restart
+
+# Keep the default single worker for scrum-snapshot-limits.e2e.js. The
+# 10,001-card case timed out during initial navigation when run concurrently
+# with the other large fixtures, then passed with one worker.
 #
 # Builds WeLite (linked SQLite), starts FerretDB on a fresh data directory -
 # the local tenant's files/db, where WeLite in shared mode reads the same
