@@ -85,6 +85,87 @@ begin
     (MimeType = 'image/x-portable-graymap') or (MimeType = 'image/x-portable-pixmap');
 end;
 
+function IsXBM(const MimeType: string): Boolean;
+begin
+  Result := (MimeType = 'image/x-xbitmap') or (MimeType = 'image/x-xbm');
+end;
+
+function ReadXBM(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+var Input, Name, Token: RawByteString;
+  At, Width, Height, X, Y, Bits, Dest: Integer;
+  Value: Byte;
+
+  function NextToken: RawByteString;
+  var Start, Closing: Integer;
+  begin
+    Result := '';
+    while At <= Length(Input) do
+    begin
+      if Input[At] in [#9..#13, ' '] then Inc(At)
+      else if Copy(Input, At, 2) = '/*' then
+      begin
+        Closing := Pos('*/', Input, At + 2);
+        if Closing = 0 then begin At := Length(Input) + 1; Exit; end;
+        At := Closing + 2;
+      end
+      else Break;
+    end;
+    if At > Length(Input) then Exit;
+    Start := At;
+    if Input[At] in ['a'..'z', 'A'..'Z', '0'..'9', '_'] then
+      repeat Inc(At) until (At > Length(Input)) or
+        not (Input[At] in ['a'..'z', 'A'..'Z', '0'..'9', '_'])
+    else Inc(At);
+    Result := Copy(Input, Start, At - Start);
+  end;
+
+begin
+  Result := False;
+  SetLength(Input, Stream.Size);
+  Stream.ReadBuffer(Input[1], Length(Input));
+  At := 1;
+  Width := 0;
+  Height := 0;
+  Token := NextToken;
+  while Token = '#' do
+  begin
+    if NextToken <> 'define' then Exit;
+    Name := NextToken;
+    if not TryStrToInt(NextToken, Bits) then Exit;
+    if Copy(Name, Length(Name) - 5, 6) = '_width' then Width := Bits
+    else if Copy(Name, Length(Name) - 6, 7) = '_height' then Height := Bits;
+    Token := NextToken;
+  end;
+  Size := Point(Width, Height);
+  if not ValidSize(Size) or (Token <> 'static') then Exit;
+  Token := NextToken;
+  if Token = 'unsigned' then Token := NextToken;
+  if Token <> 'char' then Exit;
+  Name := NextToken;
+  if (Copy(Name, Length(Name) - 4, 5) <> '_bits') or
+    (NextToken <> '[') or (NextToken <> ']') or (NextToken <> '=') or (NextToken <> '{') then Exit;
+  SetLength(Pixels, Width * Height * 4);
+  Dest := 0;
+  for Y := 0 to Height - 1 do
+    for X := 0 to Width - 1 do
+    begin
+      if (X and 7) = 0 then
+      begin
+        Token := NextToken;
+        if Token = ',' then Token := NextToken;
+        if (Length(Token) < 3) or (Length(Token) > 4) or (LowerCase(Copy(Token, 1, 2)) <> '0x') or
+          not TryStrToInt('$' + Copy(Token, 3, 2), Bits) then Exit;
+      end;
+      Value := 255 * Ord((Bits and (1 shl (X and 7))) = 0);
+      FillByte(Pixels[Dest], 3, Value);
+      Pixels[Dest + 3] := 255;
+      Inc(Dest, 4);
+    end;
+  Token := NextToken;
+  if Token = ',' then Token := NextToken;
+  Result := (Token = '}') and (NextToken = ';');
+end;
+
 function IsWBMP(const MimeType: string): Boolean;
 begin
   Result := MimeType = 'image/vnd.wap.wbmp';
@@ -871,7 +952,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsFarbfeld(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
+    IsFarbfeld(MediaType) or IsXBM(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -1392,6 +1473,10 @@ begin
       else if IsFarbfeld(MediaType) then
       begin
         if not ReadFarbfeld(Input, Size, Source) then Exit;
+      end
+      else if IsXBM(MediaType) then
+      begin
+        if not ReadXBM(Input, Size, Pixels) then Exit;
       end
       else if IsWBMP(MediaType) then
       begin

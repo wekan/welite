@@ -954,12 +954,14 @@ def run(request,database,administrator,member,base):
     pcx_packed2 = pcx_legacy(2, 1, 2, (0x80, 0))
     pcx_packed4 = pcx_legacy(4, 1, 11, (0xb0, 0))
     pcx_planar = pcx_legacy(1, 4, 5, (0x80, 0, 0, 0, 0x80, 0, 0, 0))
+    xbm = (b'#define sample_width 1\n#define sample_height 1\n'
+           b'static unsigned char sample_bits[] = { /* pixel */ 0x01 };')
     opaque_rgb_samples = (tga_555, tga_indexed, bmp32, bmp16, bmp1, bmp4, bmp8, bmp565,
                           bmp32_masks, bmp_core24, bmp_core1, bmp_rle8, bmp_rle4, webp, pcx_rgb, pcx_indexed,
                           pcx_mono, pcx_packed2, pcx_packed4, pcx_planar)
     exact_samples = opaque_rgb_samples + (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle,
                                           tga_gray_alpha, tga_gray_alpha_rle, tga_555a_rle,
-                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi, icon, icon_bgra, icon_masked, icon_opaque)
+                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi, xbm, icon, icon_bgra, icon_masked, icon_opaque)
     digest = hashlib.sha256(identity.encode()).hexdigest()
     segments = [digest[i:i+8] for i in range(0, len(digest), 8)]
     stored = Path(database).parent.parent.joinpath('attachme', *segments[:-1], segments[-1] + '.bin')
@@ -998,6 +1000,10 @@ def run(request,database,administrator,member,base):
             ('image/tiff', tiff, tiff_preview),
             ('image/x-tiff', compressed_tiff, tiff_preview),
             ('image/tiff', tiff[:-1], 0),
+            ('image/x-xbitmap', xbm, 1),
+            ('image/x-xbm', xbm, 1),
+            ('image/x-xbitmap', xbm.replace(b'0x01', b''), 0),
+            ('image/x-xbitmap', xbm.replace(b'width 1', b'width 16000001'), 0),
             ('image/vnd.zbrush.pcx', pcx_rgb, 1),
             ('image/x-pcx', pcx_indexed, 1),
             ('image/x-pcx', pcx_mono, 1),
@@ -1081,6 +1087,8 @@ def run(request,database,administrator,member,base):
                                         4: (123, 255), 6: (123, 123, 123, 255)}[color_type]
                         elif contents in (tga_gray_alpha, tga_gray_alpha_rle):
                             expected = {4: (123, 96), 6: (123, 123, 123, 96)}[color_type]
+                        elif contents == xbm:
+                            expected = {0: (0,), 2: (0, 0, 0), 4: (0, 255), 6: (0, 0, 0, 255)}[color_type]
                         elif contents in opaque_rgb_samples:
                             rgb = (255, 134 if contents == bmp565 else 132, 0)
                             expected = {2: rgb, 6: (*rgb, 255)}[color_type]
