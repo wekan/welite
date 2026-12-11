@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Enable the shared card-drag panning regression. Chromium confirmed that
+  a drag away from the viewport edges leaves the scroll positions unchanged.
+
 - Verify card placement while a drag move is awaiting the server. Both
   Chromium cases passed, covering moves across lists and within a list.
 
