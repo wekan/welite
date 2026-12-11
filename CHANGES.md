@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show registered bots and their enabled state in Rules. The view displays
+  the bot host and keeps tokens and endpoint paths out of the browser.
+
 - Show active board cards in their list columns in the Rules Bots view.
   The shared Chromium case passed in both apps.
 

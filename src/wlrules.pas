@@ -116,7 +116,7 @@ const
 
 implementation
 
-uses wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
+uses URIParser, wlshared, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
 
 threadvar
   ArmedRequest: TRequest;
@@ -399,6 +399,39 @@ begin
     Labels.Add(WordKeys[i], Words.Text(WordKeys[i], ''));
 end;
 
+procedure AddBotIntegrations(Db: TWLDb; const BoardId: string; Data: TJSONObject);
+var Docs, Bots: TJSONArray; Rows: TWLRows; Doc: TJSONObject; i: Integer; Title, Host: string;
+begin
+  Bots := TJSONArray.Create;
+  Data.Add('Bots', Bots);
+  if IsShared(Db) then
+    Docs := FindDocs(Db, 'integrations', DocField('boardId') + '=' + Q(BoardId) +
+      ' AND ' + DocField('bot') + '=1', DocField('title') + ',' + DocField('_id'))
+  else
+  begin
+    Docs := TJSONArray.Create;
+    Rows := Db.Query('SELECT document FROM integrations WHERE boardId=' + Q(BoardId) +
+      ' AND json_type(document,''$.bot'')=''true'' ORDER BY json_extract(document,''$.title''),id;');
+    for i := 0 to High(Rows) do Docs.Add(GetJSON(Rows[i][0]));
+  end;
+  try
+    for i := 0 to Docs.Count - 1 do
+    begin
+      Doc := Docs.Objects[i];
+      if not Doc.Get('bot', False) then Continue;
+      Host := ParseURI(Str(Doc, 'url')).Host;
+      Title := Str(Doc, 'title');
+      if Title = '' then Title := Host;
+      // Only presentation fields reach the browser. Integration credentials
+      // and the URL's path and query remain in storage.
+      Bots.Add(TJSONObject.Create(['ID', Str(Doc, '_id'), 'Title', Title,
+        'Host', Host, 'Enabled', Doc.Get('enabled', True)]));
+    end;
+  finally
+    Docs.Free;
+  end;
+end;
+
 procedure AddBotColumns(Db: TWLDb; const BoardId: string; Data: TJSONObject);
 var Rows: TWLRows; Columns, Cards: TJSONArray; i: Integer; PreviousList: string;
 begin
@@ -438,6 +471,7 @@ begin
   BoardTitle := R[0][1];
   CanEdit := BoardCanAdmin(Db, UserId, BoardId);
   ShownView := View;
+  if (ShownView = 'bots') and SharedSettingOn(Db, 'webhooksDisabled') then ShownView := 'list';
   if not ((View = 'list') or (View = 'workflow') or (View = 'import') or (View = 'bots') or (View = 'blocks')) then ShownView := 'list';
   Data := TJSONObject.Create;
   BlockData := nil;
@@ -460,7 +494,11 @@ begin
     if CanEdit then
     begin
       if ShownView = 'blocks' then BlockData := BlocksPayload(Words, Lang);
-      if ShownView = 'bots' then AddBotColumns(Db, BoardId, Data);
+      if ShownView = 'bots' then
+      begin
+        AddBotColumns(Db, BoardId, Data);
+        AddBotIntegrations(Db, BoardId, Data);
+      end;
       Docs := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
       try
         for i := 0 to Docs.Count - 1 do

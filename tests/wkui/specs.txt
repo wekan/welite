@@ -1026,3 +1026,4 @@ archived-swimlane-cards-6927.e2e.js
 card-empty-sections.e2e.js
 
 weddy-specs/10-bots.e2e.js: Bots displays live board cards in their list columns
+weddy-specs/10-bots.e2e.js: Bots displays board integrations without exposing credentials
