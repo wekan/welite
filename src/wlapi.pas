@@ -329,7 +329,7 @@ function SetViewProfileValue(const T:TWLTenant;const UserId,Map,BoardId,Key,Json
 function BoardCanComment(Db:TWLDb;const UserId,BoardId:string):Boolean;
 // A comment on a card from a view (the HTML5 view's comment form), stored as
 // POST /api/boards/:boardId/cards/:cardId/comments stores one.
-function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author:string=''):Integer;
+function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author:string='';const Parent:string=''):Integer;
 // A card's checklists from a view (the HTML5 view's checklists section), with
 // the checks and writes of the REST API's checklist routes: board write
 // access, the card - and the checklist and the item - on that board, a title
@@ -525,6 +525,7 @@ procedure ApiCardChecklists(aRequest: TRequest; aResponse: TResponse); // GET li
 procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);      // GET one + items
 procedure ApiChecklistItems(aRequest: TRequest; aResponse: TResponse); // POST add item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);  // GET/PUT(toggle)/DELETE item
+procedure ApiBoardComments(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCardComments(aRequest: TRequest; aResponse: TResponse);   // GET list / POST add
 function DeleteViewComment(const T:TWLTenant;const UserId,BoardId,CardId,CommentId:string;out Error:string;
   AuthorOnly:Boolean):Integer;
@@ -17991,8 +17992,8 @@ begin
     NotificationsSql(Db,ActorId,BoardId,ListId,'','',ActivityId,ActivityType);
 end;
 
-function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author:string):Integer;
-var Stamp,ActivityId:string;Card:TWLRows;
+function AddViewComment(const T:TWLTenant;const UserId,BoardId,CardId,Text:string;out CommentId,Error:string;const Author,Parent:string):Integer;
+var Stamp,ActivityId,ParentGuard:string;Card:TWLRows;
 begin
   CommentId:='';Error:='';
   if (BoardId='') or (CardId='') or (Pos(#0,BoardId+CardId+Text)>0) then begin Error:='Card not found';Exit(404);end;
@@ -18003,10 +18004,14 @@ begin
   CommentId:=NewId;ActivityId:=NewId;Stamp:=QuotedStr(NowIso);
   Card:=T.Db.Query('SELECT COALESCE(listId,''''),COALESCE(swimlaneId,'''') FROM cards WHERE id='+QuotedStr(CardId)+';');
   if Length(Card)<>1 then begin Error:='Card not found';Exit(404);end;
+  ParentGuard:='';
+  if Parent<>'' then
+    ParentGuard:='SELECT CASE WHEN EXISTS(SELECT 1 FROM card_comments WHERE id='+QuotedStr(Parent)+
+      ' AND cardId='+QuotedStr(CardId)+' AND COALESCE(parentId,'''')='''') THEN 1 ELSE json(''Parent comment changed'') END; ';
   // WeKan's addComment activity, and the notifications it makes.
-  if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO card_comments(id,boardId,cardId,userId,text,createdAt,modifiedAt) VALUES('+
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+ParentGuard+'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
     QuotedStr(CommentId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(IfThen(Author='',UserId,Author))+','+QuotedStr(Text)+','+
-    Stamp+','+Stamp+'); INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) VALUES('+
+    QuotedStr(Parent)+','+Stamp+','+Stamp+'); INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) VALUES('+
     QuotedStr(ActivityId)+',''addComment'','+QuotedStr(UserId)+','+QuotedStr(BoardId)+','+QuotedStr(CardId)+','+QuotedStr(Card[0][0])+','+
     QuotedStr(Card[0][1])+','+Stamp+','+Stamp+',json_object(''commentId'','+QuotedStr(CommentId)+',''commentText'','+QuotedStr(Text)+')); '+
     NotificationsSql(T.Db,UserId,BoardId,Card[0][0],CardId,Text,ActivityId)+'COMMIT;') then
@@ -19835,40 +19840,96 @@ begin
 end;
 
 // GET comments of a card / POST add a comment
-procedure ApiCardComments(aRequest: TRequest; aResponse: TResponse);
-var
-  T: TWLTenant; UserId, BoardId, CardId, Author, Text1, Id, Error: string; Code: Integer;
-  R: TWLRows; A: TJSONArray; O: TJSONObject; i: Integer;
+procedure SendCommentList(Db:TWLDb; aResponse:TResponse; const Filter,OrderBy:string; IncludeCard:Boolean);
+var Rows:TWLRows;
 begin
-  if not ApiTenant(aRequest, aResponse, T) then Exit;
-  if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
-  if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  BoardId := aRequest.RouteParams['boardId'];
-  CardId  := aRequest.RouteParams['cardId'];
-  if aRequest.Method = 'POST' then
+  Rows:=Db.Query('SELECT json_group_array(json(payload)) FROM (SELECT json_object('+
+    '''_id'',m.id,''comment'',m.text,''authorId'',m.userId,''createdAt'',m.createdAt,''modifiedAt'',m.modifiedAt,'+
+    '''parentId'',COALESCE(m.parentId,'''')'+IfThen(IncludeCard,',''cardId'',m.cardId')+
+    ') AS payload FROM card_comments m JOIN cards c ON c.id=m.cardId WHERE '+Filter+' ORDER BY '+OrderBy+',m.id);');
+  if Length(Rows)=1 then SendJson(aResponse,Rows[0][0])
+  else SendError(aResponse,500,'Could not list comments');
+end;
+
+procedure ApiBoardComments(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId,BoardId,Filter,Since,Recent:string; Stamp:TDateTime; Index,Values:Integer;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  if not IsSiteAdmin(T.Db,UserId) and
+    (Length(T.Db.Query('SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+
+    ' AND userId='+QuotedStr(UserId)+' AND isActive=1 AND NOT ('+
+    'COALESCE(isNormalAssignedOnly,0) OR COALESCE(isNoComments,0) OR COALESCE(isCommentOnly,0) OR '+
+    'COALESCE(isCommentAssignedOnly,0) OR COALESCE(isWorker,0) OR COALESCE(isReadAssignedOnly,0));'))=0) then
+  begin SendError(aResponse,403,'Board access forbidden');Exit;end;
+  Filter:='c.boardId='+QuotedStr(BoardId)+' AND c.deletedAt IS NULL';
+  Values:=0;
+  for Index:=0 to aRequest.QueryFields.Count-1 do
+    if aRequest.QueryFields.Names[Index]='since' then Inc(Values);
+  if Values>0 then
   begin
-    Author := BodyField(aRequest, 'authorId'); if Author = '' then Author := UserId;
+    Since:=aRequest.QueryFields.Values['since'];
+    if (Values<>1) or
+      not ExecRegExpr('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,3})?(Z|[+-][0-9]{2}:[0-9]{2})$',Since) or
+      not TryISO8601ToDate(Since,Stamp,True) then
+    begin SendError(aResponse,400,'since must be an ISO timestamp with a time zone');Exit;end;
+    Recent:='>='+QuotedStr(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp));
+    Filter:=Filter+' AND (strftime(''%Y-%m-%dT%H:%M:%fZ'',m.createdAt)'+Recent+
+      ' OR strftime(''%Y-%m-%dT%H:%M:%fZ'',m.modifiedAt)'+Recent+')';
+  end;
+  SendCommentList(T.Db,aResponse,Filter,'m.modifiedAt',True);
+end;
+
+procedure ApiCardComments(aRequest: TRequest; aResponse: TResponse);
+var T:TWLTenant; UserId,BoardId,CardId,Author,Text1,Id,Error,Parent,Scope:string; Code:Integer;
+    R:TWLRows; Body:TJSONObject; Field:TJSONData;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  if not ApiBoardGuard(T,aRequest,aResponse,UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  CardId:=aRequest.RouteParams['cardId'];
+  if aRequest.Method='POST' then
+  begin
+    Author:=BodyField(aRequest,'authorId'); if Author='' then Author:=UserId;
     if not ValidAuthor(T.Db,BoardId,UserId,Author) then
-    begin SendError(aResponse,403,'Invalid author attribution'); Exit; end;
-    Text1  := BodyField(aRequest, 'comment');
-    Code:=AddViewComment(T,UserId,BoardId,CardId,Text1,Id,Error,Author);
+    begin SendError(aResponse,403,'Invalid author attribution');Exit;end;
+    Text1:=BodyField(aRequest,'comment');
+    Parent:=aRequest.ContentFields.Values['parentId'];
+    if Pos('application/json',LowerCase(aRequest.ContentType))=1 then
+    begin
+      try Body:=ExactObject(aRequest.Content);
+      except SendError(aResponse,400,'Expected a valid JSON object');Exit;end;
+      try
+        Field:=Body.Find('parentId');
+        if (Field<>nil) and not (Field is TJSONString) then
+        begin SendError(aResponse,400,'parentId must be a string');Exit;end;
+        if Field<>nil then Parent:=Field.AsString;
+      finally Body.Free;end;
+    end;
+    if Parent<>'' then
+    begin
+      if Pos(#0,Parent)>0 then begin SendError(aResponse,404,'Parent comment not found');Exit;end;
+      Scope:=' AND cardId='+QuotedStr(CardId);
+      R:=T.Db.Query('SELECT COALESCE(parentId,'''') FROM card_comments WHERE id='+QuotedStr(Parent)+Scope+';');
+      if Length(R)<>1 then begin SendError(aResponse,404,'Parent comment not found');Exit;end;
+      if R[0][0]<>'' then
+      begin
+        Parent:=R[0][0];
+        R:=T.Db.Query('SELECT 1 FROM card_comments WHERE id='+QuotedStr(Parent)+Scope+
+          ' AND COALESCE(parentId,'''')='''';');
+        if Length(R)<>1 then begin SendError(aResponse,404,'Parent comment not found');Exit;end;
+      end;
+    end;
+    Code:=AddViewComment(T,UserId,BoardId,CardId,Text1,Id,Error,Author,Parent);
     if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
-    SendJson(aResponse, Format('{"_id":%s}', [AnsiQuotedStr(Id, '"')]));
+    SendJson(aResponse,Format('{"_id":%s}',[AnsiQuotedStr(Id,'"')]));
     Exit;
   end;
-  R := T.Db.Query(Format(
-    'SELECT id,text FROM card_comments WHERE cardId=%s ORDER BY createdAt;', [QuotedStr(CardId)]));
-  A := TJSONArray.Create;
-  try
-    for i := 0 to High(R) do
-      if Length(R[i]) >= 2 then
-      begin
-        O := TJSONObject.Create;
-        O.Add('_id', R[i][0]); O.Add('comment', R[i][1]);
-        A.Add(O);
-      end;
-    SendJson(aResponse, A.AsJSON);
-  finally A.Free; end;
+  SendCommentList(T.Db,aResponse,'c.id='+QuotedStr(CardId)+' AND c.boardId='+QuotedStr(BoardId)+
+    ' AND c.deletedAt IS NULL','m.createdAt',False);
 end;
 
 // GET one comment / DELETE one comment

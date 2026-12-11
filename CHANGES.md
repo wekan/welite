@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST comment threads and board comment sync
+
+- Replies attach to the root comment. Board comment sync includes comments
+  created or edited since the requested timestamp and follows card ownership.
+
 ## Swimlane validation in REST bulk card creation
 
 - Cards inherit the request swimlane when needed. A missing or invalid
