@@ -2296,6 +2296,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Undo and redo shared-store attachment restorations from History.
+  The shared WebKit test verifies removal, restoration, undo and
+  byte-for-byte access after redo in Weddy and WeLite.
+
 - Undo and redo native attachment restorations from History. The native
   HTTP suite verifies that undo hides the attachment and redo restores
   byte-for-byte access to the same file.

@@ -2,15 +2,16 @@ unit wlattdel;
 {$mode objfpc}{$H+}
 interface
 uses wldb;
-function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:string;ClearCardCover:Boolean):string;
+function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:string;ClearCardCover:Boolean; RecordActivity:Boolean=True):string;
 procedure RecordSharedAttachmentRemovals(Db:TWLDb;const Actor,BoardId,BatchId:string);
 procedure RetrySharedAttachmentHistory(Db:TWLDb;const BoardId,AttachmentId:string);
+function SharedAttachmentRestoreSQL(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string):string;
 function RestoreSharedAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string;out Name:string):Boolean;
 function NativeAttachmentRemovalSQL(const Scope,BatchId:string):string;
 function NativeAttachmentRestoreSQL(const Scope:string):string;
 function RestoreNativeAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string;out Name:string):Boolean;
 implementation
-uses SysUtils,DateUtils,wlshared,wlferr,wlchhist;
+uses SysUtils,StrUtils,DateUtils,wlshared,wlferr,wlchhist;
 const
   NativeColumns='id,boardId,swimlaneId,listId,cardId,name,type,size,storageBackend,userId,createdAt';
 
@@ -45,7 +46,7 @@ begin
   if Result then Name:=Rows[0][0] else Db.Exec('ROLLBACK;');
 end;
 
-function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:string;ClearCardCover:Boolean):string;
+function SharedAttachmentRemovalSQL(Db:TWLDb;const Actor,BoardId,Scope,Claim:string;ClearCardCover,RecordActivity:Boolean):string;
 var Live,Registry,Files,Cards,Patch,ClearCover,Stamp:string;Rows:TWLRows;AtTime:TDateTime;
   function StoreExpression(const Physical,Expression:string):string;
   begin Result:='CASE WHEN wl_storage('+QuotedStr(Physical)+')=''blob'' THEN jsonb('+Expression+') ELSE '+Expression+' END';end;
@@ -77,10 +78,10 @@ begin
       '._ferretdb_sjson,''$._id'') AND id=json_extract('+PhysicalName(Cards)+'._ferretdb_sjson,''$.coverId'')); ';
   end;
   Result:='SELECT CASE WHEN '+Registry+' THEN 1 ELSE json(''Attachment collection changed'') END; '+
-    'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+    IfThen(RecordActivity,'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
     'SELECT '+Claim+'||'':''||id,''deleteAttachment'','+QuotedStr(Actor)+',boardId,cardId,listId,swimlaneId,'+
     Stamp+','+Stamp+',json_object(''attachmentId'',id,''attachmentName'',name,''type'',''card'') FROM attachments WHERE '+
-    Live+' AND COALESCE(cardId,'''')<>''''; '+Result+
+    Live+' AND COALESCE(cardId,'''')<>''''; ','')+Result+
     'UPDATE '+PhysicalName(Files)+' SET _ferretdb_sjson='+StoreExpression(Files,Patch)+
     ' WHERE json_extract(_ferretdb_sjson,''$._id'') IN (SELECT id FROM attachments WHERE '+Live+'); '+
     'SELECT CASE WHEN '+Registry+' AND NOT EXISTS(SELECT 1 FROM attachments WHERE '+Live+
@@ -95,16 +96,14 @@ begin
   if Length(Rows)=1 then Result:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
 end;
 
-function RestoreSharedAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string;out Name:string):Boolean;
-var Physical, Scope, Patch:string; Rows:TWLRows;
+function SharedAttachmentRestoreSQL(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string):string;
+var Physical, Scope, Patch:string;
 begin
-  Result:=False;Name:='';
+  Result:='';
   if not SharedStore(Db) then Exit;
   Physical:=AttachmentDocumentTable(Db);
   if Physical='' then Exit;
   Scope:='id='+QuotedStr(AttachmentId)+' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId);
-  Rows:=Db.Query('SELECT name FROM attachments WHERE '+Scope+' AND NOT ('+LiveAttachmentSQL(Db)+');');
-  if Length(Rows)<>1 then Exit;
   Scope:='json_extract(_ferretdb_sjson,''$._id'') IN (SELECT id FROM attachments WHERE '+Scope+')'+
     ' AND json_extract(_ferretdb_sjson,''$."$s".p.deletedAt.t'')=''date'''+
     ' AND EXISTS(SELECT 1 FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
@@ -112,10 +111,22 @@ begin
   if BatchId<>'' then Scope:=Scope+' AND json_extract(_ferretdb_sjson,''$.deleteBatchId'')='+QuotedStr(BatchId);
   Patch:='wl_sjson(json_remove(wl_plain(json(_ferretdb_sjson)),''$.deletedAt'',''$.deletedBy'',''$.deleteBatchId''),'+
     'json(_ferretdb_sjson),''{}'')';
-  Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM '+Physical+' WHERE '+Scope+
+  Result:='SELECT CASE WHEN (SELECT count(*) FROM '+Physical+' WHERE '+Scope+
     ')=1 THEN 1 ELSE json(''Attachment restore scope changed'') END; UPDATE '+Physical+
     ' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+
-    ' END WHERE '+Scope+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Attachment restore failed'') END; COMMIT;');
+    ' END WHERE '+Scope+'; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Attachment restore failed'') END; ';
+end;
+
+function RestoreSharedAttachment(Db:TWLDb;const BoardId,CardId,AttachmentId,BatchId:string;out Name:string):Boolean;
+var Rows:TWLRows; Mutation:string;
+begin
+  Result:=False; Name:='';
+  Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,AttachmentId,BatchId);
+  if Mutation='' then Exit;
+  Rows:=Db.Query('SELECT name FROM attachments WHERE id='+QuotedStr(AttachmentId)+
+    ' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+' AND NOT ('+LiveAttachmentSQL(Db)+');');
+  if Length(Rows)<>1 then Exit;
+  Result:=Db.Exec('BEGIN IMMEDIATE; '+Mutation+'COMMIT;');
   if Result then Name:=Rows[0][0] else Db.Exec('ROLLBACK;');
 end;
 

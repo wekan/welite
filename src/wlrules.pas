@@ -3193,7 +3193,7 @@ begin
   Result:=1;
 end;
 
-function ReplayNativeAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
+function ReplayAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
   Row:TJSONObject;Readable:THistoryScope;out Error:string):Boolean;
 var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields:TJSONObject;
 begin
@@ -3205,7 +3205,18 @@ begin
   begin Error:='not-authorized'; Exit; end;
   Scope:='id='+Q(Id)+' AND cardId='+Q(CardId)+' AND boardId='+Q(BoardId);
   BatchScope:=Scope+' AND batchId='+Q(RowId);
-  if Direction='undo' then
+  if IsShared(Db) then
+  begin
+    Guard:='1';
+    if Direction='undo' then
+    begin
+      Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND '+LiveAttachmentSQL(Db)+')';
+      Mutation:=SharedAttachmentRemovalSQL(Db,UserId,BoardId,Scope,Q(RowId),True,False);
+    end
+    else Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,Id,RowId);
+    if Mutation='' then Exit;
+  end
+  else if Direction='undo' then
   begin
     Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+')';
     Mutation:=NativeAttachmentRemovalSQL(Scope,RowId);
@@ -5981,12 +5992,12 @@ begin
         Readable.Free;
       end;
     end
-    else if not IsShared(T.Db) and (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
+    else if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
       (Str(Row,'changeType')='restored') then
     begin
       StackApplied:=True;
       Readable:=THistoryScope.Create(T.Db,UserId);
-      try Applied:=ReplayNativeAttachmentRestore(T.Db,UserId,Direction,Row,Readable,Error);
+      try Applied:=ReplayAttachmentRestore(T.Db,UserId,Direction,Row,Readable,Error);
       finally Readable.Free;end;
     end
     else if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='attachments') then
