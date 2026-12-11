@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Warda kada registro manera e ta awor, inklusivo e kambionan ku e operashon pará a skirbi kaba?",
   "scrum-history-checkpoint-counts": "__applied__ di __total__ kambio a wordu skirbí, __pending__ no, i __conflicted__ a wordu kambiá pa un otro hende despues.",
   "scrum-history-checkpoint-rollback": "Revertí",
-  "scrum-history-checkpoint-hint": "Revertí ta pone kada registro kambiá bèk manera e tabata promé; esaki ta wordu ofresé solamente si ningun otro hende a kambia e registronan ei despues. Warda e tabla manera e ta ta kita e operashon pará i no ta kambia ningun registro. Den tur dos kaso, esaki ta wordu registrá den Panel di administrador, Problemanan, Rekuperashon."
+  "scrum-history-checkpoint-hint": "Revertí ta pone kada registro kambiá bèk manera e tabata promé; esaki ta wordu ofresé solamente si ningun otro hende a kambia e registronan ei despues. Warda e tabla manera e ta ta kita e operashon pará i no ta kambia ningun registro. Den tur dos kaso, esaki ta wordu registrá den Panel di administrador, Problemanan, Rekuperashon.",
+  "daily-standup": "Reunion diario",
+  "dailyStandupPopup-title": "Reunion diario",
+  "standup-minutes": "Minüt pa persona",
+  "standup-shuffle": "Mesklá",
+  "standup-total": "Tur tempu: __time__",
+  "standup-done": "E reunion a dura __time__."
 }

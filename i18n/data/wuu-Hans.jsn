@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "要拿每条记录保持现在个样子，包括停牢个操作已经写进去个改动伐？",
   "scrum-history-checkpoint-counts": "__total__ 项改动里向，__applied__ 项写入好仔，__pending__ 项还朆写入，__conflicted__ 项后来畀别个人改过仔。",
   "scrum-history-checkpoint-rollback": "回滚",
-  "scrum-history-checkpoint-hint": "回滚会拿每条改过个记录恢复成原来个样子；只有后来呒没别个人改过搿些记录个辰光才好回滚。拿看板保持原样会移脱停牢个操作，勿改任何记录。不管选哪能做，侪会记勒管理面板、问题、恢复里向。"
+  "scrum-history-checkpoint-hint": "回滚会拿每条改过个记录恢复成原来个样子；只有后来呒没别个人改过搿些记录个辰光才好回滚。拿看板保持原样会移脱停牢个操作，勿改任何记录。不管选哪能做，侪会记勒管理面板、问题、恢复里向。",
+  "daily-standup": "每日站会",
+  "dailyStandupPopup-title": "每日站会",
+  "standup-minutes": "每人分钟数",
+  "standup-shuffle": "打乱",
+  "standup-total": "总共：__time__",
+  "standup-done": "站会用脱 __time__。"
 }

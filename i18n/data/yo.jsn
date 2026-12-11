@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Pa gbogbo igbasilẹ mọ bi o ti wa bayi, pẹlu awọn ayipada ti iṣẹ ti o duro ti kọ tẹlẹ?",
   "scrum-history-checkpoint-counts": "Awọn ayipada __applied__ ninu __total__ ni a kọ, __pending__ ko kọ, ati __conflicted__ ni ẹlomiran ti yipada lati igba naa.",
   "scrum-history-checkpoint-rollback": "Yi pada sẹhin",
-  "scrum-history-checkpoint-hint": "Yiyipada pada fi gbogbo igbasilẹ ti a yipada pada bi o ti wa tẹlẹ; a nfunni nikan nigbati ko si ẹlomiran ti o yi awọn igbasilẹ wọnyẹn pada lati igba naa. Pipa pátákó mọ bi o ti wa yọ iṣẹ ti o duro kuro ko si yi igbasilẹ kankan pada. Ọna yoowu, a kọ ọ silẹ ninu Igbimọ Alakoso, Àwọn ìṣòro, Imularada."
+  "scrum-history-checkpoint-hint": "Yiyipada pada fi gbogbo igbasilẹ ti a yipada pada bi o ti wa tẹlẹ; a nfunni nikan nigbati ko si ẹlomiran ti o yi awọn igbasilẹ wọnyẹn pada lati igba naa. Pipa pátákó mọ bi o ti wa yọ iṣẹ ti o duro kuro ko si yi igbasilẹ kankan pada. Ọna yoowu, a kọ ọ silẹ ninu Igbimọ Alakoso, Àwọn ìṣòro, Imularada.",
+  "daily-standup": "Ìpàdé ìdúró ojoojúmọ́",
+  "dailyStandupPopup-title": "Ìpàdé ìdúró ojoojúmọ́",
+  "standup-minutes": "Ìṣẹ́jú fún ẹnìkọ̀ọ̀kan",
+  "standup-shuffle": "Dàpọ̀",
+  "standup-total": "Àpapọ̀: __time__",
+  "standup-done": "Ìpàdé náà gba __time__."
 }

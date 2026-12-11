@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Behou elke rekord soos dit nou is, insluitend die veranderinge wat die gestopte bewerking reeds geskryf het?",
   "scrum-history-checkpoint-counts": "__applied__ van __total__ veranderinge is geskryf, __pending__ is nie geskryf nie, en __conflicted__ is sedertdien deur iemand anders verander.",
   "scrum-history-checkpoint-rollback": "Rol terug",
-  "scrum-history-checkpoint-hint": "Terugrol plaas elke veranderde rekord terug soos dit voorheen was; dit is slegs beskikbaar wanneer niemand anders daardie rekords sedertdien verander het nie. Om die raad te behou soos dit is, verwyder die gestopte bewerking en verander geen rekords nie. Albei keuses word onder Administrasiepaneel, Probleme, Herstel aangeteken."
+  "scrum-history-checkpoint-hint": "Terugrol plaas elke veranderde rekord terug soos dit voorheen was; dit is slegs beskikbaar wanneer niemand anders daardie rekords sedertdien verander het nie. Om die raad te behou soos dit is, verwyder die gestopte bewerking en verander geen rekords nie. Albei keuses word onder Administrasiepaneel, Probleme, Herstel aangeteken.",
+  "daily-standup": "Daaglikse staanvergadering",
+  "dailyStandupPopup-title": "Daaglikse staanvergadering",
+  "standup-minutes": "Minute per persoon",
+  "standup-shuffle": "Skommel",
+  "standup-total": "Totaal: __time__",
+  "standup-done": "Die staanvergadering het __time__ geduur."
 }

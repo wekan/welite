@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Elk record hâlde sa't it no is, ynklusyf de feroarings dy't de stoppe operaasje al skreaun hat?",
   "scrum-history-checkpoint-counts": "__applied__ fan __total__ feroarings binne skreaun, __pending__ net, en __conflicted__ binne sûnt troch in oar feroare.",
   "scrum-history-checkpoint-rollback": "Weromdraaie",
-  "scrum-history-checkpoint-hint": "Weromdraaie set elk feroare record werom sa't it earder wie; it wurdt allinnich oanbean as nimmen oars dy records sûnt feroare hat. It boerd hâlde sa't it is smyt de stoppe operaasje fuort en feroaret gjin records. Hoe dan ek, it wurdt fêstlein yn Adminpaniel, Problemen, Herstel."
+  "scrum-history-checkpoint-hint": "Weromdraaie set elk feroare record werom sa't it earder wie; it wurdt allinnich oanbean as nimmen oars dy records sûnt feroare hat. It boerd hâlde sa't it is smyt de stoppe operaasje fuort en feroaret gjin records. Hoe dan ek, it wurdt fêstlein yn Adminpaniel, Problemen, Herstel.",
+  "daily-standup": "Deistich oerlis",
+  "dailyStandupPopup-title": "Deistich oerlis",
+  "standup-minutes": "Minuten per persoan",
+  "standup-shuffle": "Skodzje",
+  "standup-total": "Totaal: __time__",
+  "standup-done": "It deistich oerlis duorre __time__."
 }

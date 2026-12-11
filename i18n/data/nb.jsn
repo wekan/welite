@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Beholde hver oppføring slik den er nå, inkludert endringene som den stoppede handlingen allerede har skrevet?",
   "scrum-history-checkpoint-counts": "__applied__ av __total__ endringer ble skrevet, __pending__ ble ikke skrevet, og __conflicted__ er siden endret av noen andre.",
   "scrum-history-checkpoint-rollback": "Rull tilbake",
-  "scrum-history-checkpoint-hint": "Tilbakerulling setter hver endret oppføring tilbake til sin tidligere tilstand; dette tilbys bare hvis ingen andre har endret oppføringene siden. Å beholde tavlen som den er fjerner den stoppede handlingen uten å endre noen oppføringer. Begge valgene registreres under Administrasjonspanel, Problemer, Gjenoppretting."
+  "scrum-history-checkpoint-hint": "Tilbakerulling setter hver endret oppføring tilbake til sin tidligere tilstand; dette tilbys bare hvis ingen andre har endret oppføringene siden. Å beholde tavlen som den er fjerner den stoppede handlingen uten å endre noen oppføringer. Begge valgene registreres under Administrasjonspanel, Problemer, Gjenoppretting.",
+  "daily-standup": "Daglig standup",
+  "dailyStandupPopup-title": "Daglig standup",
+  "standup-minutes": "Minutter per person",
+  "standup-shuffle": "Stokk om",
+  "standup-total": "Totalt: __time__",
+  "standup-done": "Standupen tok __time__."
 }

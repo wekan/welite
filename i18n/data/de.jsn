@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Alle Datensätze in ihrem jetzigen Zustand behalten, einschließlich der Änderungen, die der angehaltene Vorgang bereits geschrieben hat?",
   "scrum-history-checkpoint-counts": "__applied__ von __total__ Änderungen wurden geschrieben, __pending__ wurden nicht geschrieben und __conflicted__ wurden seitdem von jemand anderem verändert.",
   "scrum-history-checkpoint-rollback": "Zurücksetzen",
-  "scrum-history-checkpoint-hint": "Beim Zurücksetzen wird jeder geänderte Datensatz in seinen vorherigen Zustand versetzt. Dies wird nur angeboten, wenn niemand anderes diese Datensätze seitdem verändert hat. Wenn Sie die Arbeitstafel unverändert behalten, wird der angehaltene Vorgang entfernt, ohne Datensätze zu ändern. Beide Möglichkeiten werden unter Administration, Probleme, Wiederherstellung aufgezeichnet."
+  "scrum-history-checkpoint-hint": "Beim Zurücksetzen wird jeder geänderte Datensatz in seinen vorherigen Zustand versetzt. Dies wird nur angeboten, wenn niemand anderes diese Datensätze seitdem verändert hat. Wenn Sie die Arbeitstafel unverändert behalten, wird der angehaltene Vorgang entfernt, ohne Datensätze zu ändern. Beide Möglichkeiten werden unter Administration, Probleme, Wiederherstellung aufgezeichnet.",
+  "daily-standup": "Tägliches Standup",
+  "dailyStandupPopup-title": "Tägliches Standup",
+  "standup-minutes": "Minuten pro Person",
+  "standup-shuffle": "Mischen",
+  "standup-total": "Gesamt: __time__",
+  "standup-done": "Das Standup dauerte __time__."
 }

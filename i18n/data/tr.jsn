@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Durmuş işlemin zaten yazdığı değişiklikler de dahil olmak üzere, her kayıt şu anki haliyle korunsun mu?",
   "scrum-history-checkpoint-counts": "__total__ değişikliğin __applied__ tanesi yazıldı, __pending__ tanesi yazılmadı ve __conflicted__ tanesi o zamandan beri başka biri tarafından değiştirildi.",
   "scrum-history-checkpoint-rollback": "Geri döndür",
-  "scrum-history-checkpoint-hint": "Geri döndürme, değiştirilen her kaydı önceki durumuna getirir; bu seçenek yalnızca o zamandan beri bu kayıtları başka hiç kimse değiştirmemişse sunulur. Panoyu olduğu gibi korumak, durmuş işlemi kaldırır ve hiçbir kaydı değiştirmez. Her iki seçim de Yönetici Paneli, Sorunlar, Kurtarma bölümüne kaydedilir."
+  "scrum-history-checkpoint-hint": "Geri döndürme, değiştirilen her kaydı önceki durumuna getirir; bu seçenek yalnızca o zamandan beri bu kayıtları başka hiç kimse değiştirmemişse sunulur. Panoyu olduğu gibi korumak, durmuş işlemi kaldırır ve hiçbir kaydı değiştirmez. Her iki seçim de Yönetici Paneli, Sorunlar, Kurtarma bölümüne kaydedilir.",
+  "daily-standup": "Günlük ayakta toplantı",
+  "dailyStandupPopup-title": "Günlük ayakta toplantı",
+  "standup-minutes": "Kişi başına dakika",
+  "standup-shuffle": "Karıştır",
+  "standup-total": "Toplam: __time__",
+  "standup-done": "Toplantı __time__ sürdü."
 }

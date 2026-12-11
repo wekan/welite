@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Halda öllum færslum eins og þær eru núna, þar með talið breytingum sem stöðvaða aðgerðin hefur þegar skrifað?",
   "scrum-history-checkpoint-counts": "__applied__ af __total__ breytingum voru skrifaðar, __pending__ voru ekki skrifaðar og einhver annar hefur síðan breytt __conflicted__.",
   "scrum-history-checkpoint-rollback": "Færa til baka",
-  "scrum-history-checkpoint-hint": "Afturfærsla setur hverja breytta færslu aftur í fyrra horf; hún er aðeins í boði ef enginn annar hefur síðan breytt þeim færslum. Að halda töflunni eins og hún er fjarlægir stöðvuðu aðgerðina og breytir engum færslum. Báðir kostir eru skráðir undir Stjórnborð, Vandamál, Endurheimt."
+  "scrum-history-checkpoint-hint": "Afturfærsla setur hverja breytta færslu aftur í fyrra horf; hún er aðeins í boði ef enginn annar hefur síðan breytt þeim færslum. Að halda töflunni eins og hún er fjarlægir stöðvuðu aðgerðina og breytir engum færslum. Báðir kostir eru skráðir undir Stjórnborð, Vandamál, Endurheimt.",
+  "daily-standup": "Daglegur stöðufundur",
+  "dailyStandupPopup-title": "Daglegur stöðufundur",
+  "standup-minutes": "Mínútur á mann",
+  "standup-shuffle": "Stokka",
+  "standup-total": "Samtals: __time__",
+  "standup-done": "Stöðufundurinn tók __time__."
 }

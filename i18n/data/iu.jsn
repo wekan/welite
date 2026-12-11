@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "ᑎᑎᕋᖅᑕᐅᓯᒪᔪᓕᒫᑦ ᒫᓐᓇᑎᑐᑦ ᐱᑕᖃᖏᓐᓇᖅᑎᓪᓗᒋᑦ, ᓄᖅᑲᖅᓯᒪᔪᖅ ᐱᓕᕆᐊᖅ ᑎᑎᕋᖅᓯᒌᖅᑕᖏᑦ ᐊᓯᔾᔨᕈᑏᑦ ᐃᓚᐅᓪᓗᑎᒃ?",
   "scrum-history-checkpoint-counts": "__applied__ / __total__ ᐊᓯᔾᔨᕈᑏᑦ ᑎᑎᕋᖅᑕᐅᓚᐅᖅᑐᑦ, __pending__ ᑎᑎᕋᖅᑕᐅᖏᓚᐅᖅᑐᑦ, __conflicted__-ᓗ ᐊᓯᐊᓂᑦ ᐊᓯᔾᔨᖅᑕᐅᓯᒪᔪᑦ.",
   "scrum-history-checkpoint-rollback": "ᐅᑎᖅᑎᓪᓗᒍ",
-  "scrum-history-checkpoint-hint": "ᐅᑎᖅᑎᑦᓯᓂᖅ ᐊᓯᔾᔨᖅᓯᒪᔪᓕᒫᑦ ᑎᑎᕋᖅᑕᐅᓯᒪᔪᑦ ᓯᕗᓂᐊᓂ ᖃᓄᐃᓕᖓᓚᐅᖅᑕᖏᑎᑐᑦ ᐅᑎᖅᑎᑦᑕᖏᑦ; ᐊᓯᖓᓂᑦ ᐊᓯᔾᔨᖅᑕᐅᓯᒪᖏᑉᐸᑕ ᑭᓯᐊᓂ ᐊᑐᖅᑕᐅᔪᓐᓇᖅᑐᖅ. ᐊᓪᓚᕕᒃ ᐱᑕᖃᖏᓐᓇᖅᑎᓪᓗᒍ ᓄᖅᑲᖅᓯᒪᔪᖅ ᐱᓕᕆᐊᖅ ᐲᖅᑕᐅᔪᖅ ᑎᑎᕋᖅᑕᐅᓯᒪᔪᓪᓗ ᐊᓯᔾᔨᖅᑕᐅᖏᑦᑐᑦ. ᓇᓕᐊᑐᐃᓐᓇᖅ, Admin Panel, Problems, Recovery-ᒥ ᑎᑎᕋᖅᑕᐅᔪᖅ."
+  "scrum-history-checkpoint-hint": "ᐅᑎᖅᑎᑦᓯᓂᖅ ᐊᓯᔾᔨᖅᓯᒪᔪᓕᒫᑦ ᑎᑎᕋᖅᑕᐅᓯᒪᔪᑦ ᓯᕗᓂᐊᓂ ᖃᓄᐃᓕᖓᓚᐅᖅᑕᖏᑎᑐᑦ ᐅᑎᖅᑎᑦᑕᖏᑦ; ᐊᓯᖓᓂᑦ ᐊᓯᔾᔨᖅᑕᐅᓯᒪᖏᑉᐸᑕ ᑭᓯᐊᓂ ᐊᑐᖅᑕᐅᔪᓐᓇᖅᑐᖅ. ᐊᓪᓚᕕᒃ ᐱᑕᖃᖏᓐᓇᖅᑎᓪᓗᒍ ᓄᖅᑲᖅᓯᒪᔪᖅ ᐱᓕᕆᐊᖅ ᐲᖅᑕᐅᔪᖅ ᑎᑎᕋᖅᑕᐅᓯᒪᔪᓪᓗ ᐊᓯᔾᔨᖅᑕᐅᖏᑦᑐᑦ. ᓇᓕᐊᑐᐃᓐᓇᖅ, Admin Panel, Problems, Recovery-ᒥ ᑎᑎᕋᖅᑕᐅᔪᖅ.",
+  "daily-standup": "ᐅᓪᓗᑕᒫᖅ ᑲᑎᒪᓂᖅ",
+  "dailyStandupPopup-title": "ᐅᓪᓗᑕᒫᖅ ᑲᑎᒪᓂᖅ",
+  "standup-minutes": "ᒥᓂᑦᑕᐅᑦ ᐃᓄᒃᑕᒫᖅ",
+  "standup-shuffle": "ᑲᑎᑦᑎᓗᒍ",
+  "standup-total": "ᑲᑎᓪᓗᒋᑦ: __time__",
+  "standup-done": "ᑲᑎᒪᓂᖅ ᐊᑐᖅᐸᐅᔪᖅ __time__."
 }

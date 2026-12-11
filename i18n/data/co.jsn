@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Cunservà ogni registru cum'ellu hè avà, cumpresi i cambiamenti digià scritti da l'operazione firmata?",
   "scrum-history-checkpoint-counts": "__applied__ cambiamenti nant'à __total__ sò stati scritti, __pending__ ùn sò micca stati scritti, è __conflicted__ sò stati mudificati da qualchissia altru dapoi.",
   "scrum-history-checkpoint-rollback": "Vultà in daretu",
-  "scrum-history-checkpoint-hint": "Vultà in daretu rimette ogni registru mudificatu in u so statu precedente; sta scelta hè dispunibule solu s'è nimu altru hà mudificatu sti registri dapoi. Cunservà a tavula tale è quale caccia l'operazione firmata è ùn cambia nisun registru. In i dui casi, l'azzione hè arregistrata in Pannellu d'amministrazione, Prublemi, Ricuperazione."
+  "scrum-history-checkpoint-hint": "Vultà in daretu rimette ogni registru mudificatu in u so statu precedente; sta scelta hè dispunibule solu s'è nimu altru hà mudificatu sti registri dapoi. Cunservà a tavula tale è quale caccia l'operazione firmata è ùn cambia nisun registru. In i dui casi, l'azzione hè arregistrata in Pannellu d'amministrazione, Prublemi, Ricuperazione.",
+  "daily-standup": "Riunione cutidiana in piedi",
+  "dailyStandupPopup-title": "Riunione cutidiana in piedi",
+  "standup-minutes": "Minuti per persona",
+  "standup-shuffle": "Mischjà",
+  "standup-total": "Totale: __time__",
+  "standup-done": "A riunione hè durata __time__."
 }

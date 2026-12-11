@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Gcina onkhe emarekhodi njengobe anjalo nyalo, kufaka nekushintja lokusabhalwe ngumsebenti lowemile?",
   "scrum-history-checkpoint-counts": "Kushintja lokungu-__applied__ ku-__total__ kubhaliwe, lokungu-__pending__ akukabhalwa, kantsi lokungu-__conflicted__ kushintjwe ngulomunye selokhu.",
   "scrum-history-checkpoint-rollback": "Buyisela emuva",
-  "scrum-history-checkpoint-hint": "Kubuyisela emuva kubuyisela onkhe emarekhodi lashintjile njengobe abenjalo ngaphambili; kunikwa kuphela nangabe kute lomunye loshintje lawo marekhodi selokhu. Kugcina libhodi njengobe linjalo kususa umsebenti lowemile futsi akushintji marekhodi. Noma ngukuphi, kubhalwa ku-Iphaneli yemlawuli, Tinkinga, Kubuyisela."
+  "scrum-history-checkpoint-hint": "Kubuyisela emuva kubuyisela onkhe emarekhodi lashintjile njengobe abenjalo ngaphambili; kunikwa kuphela nangabe kute lomunye loshintje lawo marekhodi selokhu. Kugcina libhodi njengobe linjalo kususa umsebenti lowemile futsi akushintji marekhodi. Noma ngukuphi, kubhalwa ku-Iphaneli yemlawuli, Tinkinga, Kubuyisela.",
+  "daily-standup": "Umhlangano walamalanga onkhe",
+  "dailyStandupPopup-title": "Umhlangano walamalanga onkhe",
+  "standup-minutes": "Imizuzu ngamunye",
+  "standup-shuffle": "Hlanganisa",
+  "standup-total": "Kukonkhe: __time__",
+  "standup-done": "Umhlangano utsatse __time__."
 }

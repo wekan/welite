@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Conservar cada enregistrament tal coma es ara, amb los cambiaments que l'operacion arrestada a ja escriches?",
   "scrum-history-checkpoint-counts": "__applied__ cambiaments sus __total__ son estats escriches, __pending__ son pas estats escriches e __conflicted__ son estats modificats per qualqu'un mai dempuèi.",
   "scrum-history-checkpoint-rollback": "Tornatz en arrièr",
-  "scrum-history-checkpoint-hint": "Tornar en arrièr remèt cada enregistrament modificat dins son estat precedent; aquesta causida es disponibla sonque se degun mai a pas modificat aqueles enregistraments dempuèi. Conservar lo tablèu tal coma es suprimís l'operacion arrestada e càmbia pas cap d'enregistrament. Dins los dos cases, l'accion es enregistrada dins Panèl d'administracion, Problèmas, Recuperacion."
+  "scrum-history-checkpoint-hint": "Tornar en arrièr remèt cada enregistrament modificat dins son estat precedent; aquesta causida es disponibla sonque se degun mai a pas modificat aqueles enregistraments dempuèi. Conservar lo tablèu tal coma es suprimís l'operacion arrestada e càmbia pas cap d'enregistrament. Dins los dos cases, l'accion es enregistrada dins Panèl d'administracion, Problèmas, Recuperacion.",
+  "daily-standup": "Reünion quotidiana",
+  "dailyStandupPopup-title": "Reünion quotidiana",
+  "standup-minutes": "Minutas per persona",
+  "standup-shuffle": "Mesclar",
+  "standup-total": "En tot : __time__",
+  "standup-done": "La reünion durèt __time__."
 }

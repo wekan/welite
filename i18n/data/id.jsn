@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Pertahankan setiap catatan seperti sekarang, termasuk perubahan yang sudah ditulis oleh operasi yang terhenti?",
   "scrum-history-checkpoint-counts": "__applied__ dari __total__ perubahan telah ditulis, __pending__ belum ditulis, dan __conflicted__ telah diubah oleh orang lain sejak saat itu.",
   "scrum-history-checkpoint-rollback": "Kembalikan perubahan",
-  "scrum-history-checkpoint-hint": "Pengembalian memulihkan setiap catatan yang berubah ke keadaan sebelumnya; opsi ini hanya tersedia jika tidak ada orang lain yang mengubah catatan tersebut sejak saat itu. Mempertahankan papan apa adanya menghapus operasi yang terhenti tanpa mengubah catatan apa pun. Dalam kedua kasus, tindakan dicatat di Panel Admin, Masalah, Pemulihan."
+  "scrum-history-checkpoint-hint": "Pengembalian memulihkan setiap catatan yang berubah ke keadaan sebelumnya; opsi ini hanya tersedia jika tidak ada orang lain yang mengubah catatan tersebut sejak saat itu. Mempertahankan papan apa adanya menghapus operasi yang terhenti tanpa mengubah catatan apa pun. Dalam kedua kasus, tindakan dicatat di Panel Admin, Masalah, Pemulihan.",
+  "daily-standup": "Rapat harian",
+  "dailyStandupPopup-title": "Rapat harian",
+  "standup-minutes": "Menit per orang",
+  "standup-shuffle": "Acak",
+  "standup-total": "Jumlah: __time__",
+  "standup-done": "Rapat harian berlangsung __time__."
 }

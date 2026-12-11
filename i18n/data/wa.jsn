@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Wårder tos les eredjistraedjes come i sont asteure, avou les candjmints ki l' operåcion arestêye a ddja scrît?",
   "scrum-history-checkpoint-counts": "__applied__ so __total__ candjmints ont stî scrîts, __pending__ nén, eyet __conflicted__ ont stî candjîs pa ene ôte djin dispoy.",
   "scrum-history-checkpoint-rollback": "Rivni en erî",
-  "scrum-history-checkpoint-hint": "Rivni en erî rimet tos les eredjistraedjes candjîs come il estént divant; c' est seulmint propôzé cwand nouk d' ôte n' a candjî ces eredjistraedjes la dispoy. Wårder l' tåvlea come il est oistêye l' operåcion arestêye eyet n' candje nol eredjistraedje. Dins les deus cas, c' est eredjistré dins l' Påno d' manaedjmint, Problinmes, Rapexhaedje."
+  "scrum-history-checkpoint-hint": "Rivni en erî rimet tos les eredjistraedjes candjîs come il estént divant; c' est seulmint propôzé cwand nouk d' ôte n' a candjî ces eredjistraedjes la dispoy. Wårder l' tåvlea come il est oistêye l' operåcion arestêye eyet n' candje nol eredjistraedje. Dins les deus cas, c' est eredjistré dins l' Påno d' manaedjmint, Problinmes, Rapexhaedje.",
+  "daily-standup": "Assimblêye di tos les djoûs",
+  "dailyStandupPopup-title": "Assimblêye di tos les djoûs",
+  "standup-minutes": "Munutes pa djin",
+  "standup-shuffle": "Mak'ter",
+  "standup-total": "Totå: __time__",
+  "standup-done": "L' assimblêye a duré __time__."
 }

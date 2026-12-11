@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Jogit kala winndannde no woniri jooni, e bayle ɗe gollal dariingal ngal winndi tawo?",
   "scrum-history-checkpoint-counts": "Bayle __applied__ e __total__ mbinndaama, __pending__ mbinndaaka, tee __conflicted__ waylaama e neɗɗo goɗɗo gila ɗum.",
   "scrum-history-checkpoint-rollback": "Rutto caggal",
-  "scrum-history-checkpoint-hint": "Rutto caggal ina artira kala winndannde waylaande no wonnoo ko adii; ina hokkee tan so hay gooto waylaani winndanɗe ɗee gila ɗum. Jogitde alluwal ngal no wonirngal ina itta gollal dariingal tawa hay winndannde waylaaka. E laabi ɗiɗi ɗii fof, ɗum ina winndee e Panel Jiiloowo, Caɗeele, Artirgol."
+  "scrum-history-checkpoint-hint": "Rutto caggal ina artira kala winndannde waylaande no wonnoo ko adii; ina hokkee tan so hay gooto waylaani winndanɗe ɗee gila ɗum. Jogitde alluwal ngal no wonirngal ina itta gollal dariingal tawa hay winndannde waylaaka. E laabi ɗiɗi ɗii fof, ɗum ina winndee e Panel Jiiloowo, Caɗeele, Artirgol.",
+  "daily-standup": "Batu ñalnde",
+  "dailyStandupPopup-title": "Batu ñalnde",
+  "standup-minutes": "Majaango e neɗɗo kala",
+  "standup-shuffle": "Jillin",
+  "standup-total": "Fof: __time__",
+  "standup-done": "Batu ñalnde ngu juuti __time__."
 }

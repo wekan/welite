@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Eñongatu opaite jehaipyre oĩháicha ko'ág̃a, ñemoambue tembiapo opytáva ohaimava'ekue avei?",
   "scrum-history-checkpoint-counts": "__applied__ __total__ ñemoambuégui ojehai, __pending__ ndojehaíri, ha __conflicted__ ambue tapicha omoambue upe guive.",
   "scrum-history-checkpoint-rollback": "Embojevy",
-  "scrum-history-checkpoint-hint": "Ñembojevy omoĩjey opaite jehaipyre oñemoambuéva oĩhaguéicha; oñeme'ẽ ni máva ndomoambuéiramo umi jehaipyre upe guive añoite. Eñongatúvo peteĩcha oĩháicha ombogue tembiapo opytáva ha ndomoambuéi jehaipyre. Mokõivéicha, ojehai Sãmbyhyhára renda, Apañuãi, Ñemoĩjey-pe."
+  "scrum-history-checkpoint-hint": "Ñembojevy omoĩjey opaite jehaipyre oñemoambuéva oĩhaguéicha; oñeme'ẽ ni máva ndomoambuéiramo umi jehaipyre upe guive añoite. Eñongatúvo peteĩcha oĩháicha ombogue tembiapo opytáva ha ndomoambuéi jehaipyre. Mokõivéicha, ojehai Sãmbyhyhára renda, Apañuãi, Ñemoĩjey-pe.",
+  "daily-standup": "Aty ára ha ára",
+  "dailyStandupPopup-title": "Aty ára ha ára",
+  "standup-minutes": "Aravo'i peteĩ tapichápe",
+  "standup-shuffle": "Mbojeheje'a",
+  "standup-total": "Opaite: __time__",
+  "standup-done": "Aty ára ha ára ipukukue __time__."
 }

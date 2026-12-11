@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Tèniri ogni riggistru com'è ora, cumprisi li canciamenti chi l'operazzioni firmata scrissi già?",
   "scrum-history-checkpoint-counts": "__applied__ canciamenti di __total__ foru scritti, __pending__ nun foru scritti e __conflicted__ foru canciati di quarchidunu àutru doppu d'allura.",
   "scrum-history-checkpoint-rollback": "Turna nnarrè",
-  "scrum-history-checkpoint-hint": "Turnari nnarrè rimetti ogni riggistru canciatu comu era prima; sta scelta è dispunìbbili sulu si nuddu àutru canciau sti riggistri doppu d'allura. Tèniri la tavula com'è leva l'operazzioni firmata e nun cancia nuddu riggistru. Nta tutti e dui li casi, l'azzioni veni riggistrata nta Pannellu amministraturi, Prubblemi, Ricùperu."
+  "scrum-history-checkpoint-hint": "Turnari nnarrè rimetti ogni riggistru canciatu comu era prima; sta scelta è dispunìbbili sulu si nuddu àutru canciau sti riggistri doppu d'allura. Tèniri la tavula com'è leva l'operazzioni firmata e nun cancia nuddu riggistru. Nta tutti e dui li casi, l'azzioni veni riggistrata nta Pannellu amministraturi, Prubblemi, Ricùperu.",
+  "daily-standup": "Riunioni di ogni jornu",
+  "dailyStandupPopup-title": "Riunioni di ogni jornu",
+  "standup-minutes": "Minuti pi pirsuna",
+  "standup-shuffle": "Ammisca",
+  "standup-total": "Tutali: __time__",
+  "standup-done": "La riunioni durau __time__."
 }

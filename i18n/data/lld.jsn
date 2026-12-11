@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Tigní vigni registraziun coche ara é sëgn, ince les mudaziuns che l'operaziun fermada à bele scrit?",
   "scrum-history-checkpoint-counts": "__applied__ de __total__ mudaziuns é gnüdes scrites, __pending__ nia, y __conflicted__ é gnüdes mudades da n'ater da spo.",
   "scrum-history-checkpoint-rollback": "Jí zoruch",
-  "scrum-history-checkpoint-hint": "Jí zoruch mët vigni registraziun mudada coche ara ê denant; al vëgn ofert ma sce degügn atri à mudé chëres registraziuns da spo. Tigní le tofl coche al é tol demez l'operaziun fermada y ne müda degöna registraziun. Te vigni caje vëgnel registré te Panel d'aministrazion, Problemi, Recuperamënt."
+  "scrum-history-checkpoint-hint": "Jí zoruch mët vigni registraziun mudada coche ara ê denant; al vëgn ofert ma sce degügn atri à mudé chëres registraziuns da spo. Tigní le tofl coche al é tol demez l'operaziun fermada y ne müda degöna registraziun. Te vigni caje vëgnel registré te Panel d'aministrazion, Problemi, Recuperamënt.",
+  "daily-standup": "Scontra de uni di",
+  "dailyStandupPopup-title": "Scontra de uni di",
+  "standup-minutes": "Minuc per persona",
+  "standup-shuffle": "Mescedé",
+  "standup-total": "Dut adum: __time__",
+  "standup-done": "La scontra é dureda __time__."
 }

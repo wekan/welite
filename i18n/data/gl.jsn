@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Conservar todos os rexistros tal como están agora, incluídos os cambios que a operación detida xa escribiu?",
   "scrum-history-checkpoint-counts": "Escribíronse __applied__ de __total__ cambios, __pending__ non se escribiron e __conflicted__ foron modificados por outra persoa desde entón.",
   "scrum-history-checkpoint-rollback": "Reverter os cambios",
-  "scrum-history-checkpoint-hint": "Reverter os cambios devolve cada rexistro modificado ao seu estado anterior; só se ofrece cando ninguén máis modificou eses rexistros desde entón. Conservar o taboleiro tal como está elimina a operación detida e non modifica ningún rexistro. En ambos os casos, queda rexistrado no panel de administración, en Problemas, Recuperación."
+  "scrum-history-checkpoint-hint": "Reverter os cambios devolve cada rexistro modificado ao seu estado anterior; só se ofrece cando ninguén máis modificou eses rexistros desde entón. Conservar o taboleiro tal como está elimina a operación detida e non modifica ningún rexistro. En ambos os casos, queda rexistrado no panel de administración, en Problemas, Recuperación.",
+  "daily-standup": "Reunión diaria",
+  "dailyStandupPopup-title": "Reunión diaria",
+  "standup-minutes": "Minutos por persoa",
+  "standup-shuffle": "Mesturar",
+  "standup-total": "Tempo total: __time__",
+  "standup-done": "A reunión diaria durou __time__."
 }

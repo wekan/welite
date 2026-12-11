@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "An cumar gach clàr mar a tha e an-dràsta, a’ gabhail a-steach nan atharraichean a sgrìobh an gnìomh a stad mu thràth?",
   "scrum-history-checkpoint-counts": "Chaidh __applied__ à __total__ atharrachadh a sgrìobhadh, cha deach __pending__ a sgrìobhadh, agus dh’atharraich cuideigin eile __conflicted__ on uair sin.",
   "scrum-history-checkpoint-rollback": "Till dhan staid roimhe",
-  "scrum-history-checkpoint-hint": "Ma thilleas tu dhan staid roimhe, thèid gach clàr a chaidh atharrachadh a chur air ais mar a bha e; chan eil seo ri fhaighinn ach mur eil duine eile air na clàran sin atharrachadh on uair sin. Ma chumas tu am bòrd mar a tha e, thèid an gnìomh a stad a thoirt air falbh agus cha tèid clàr sam bith atharrachadh. Anns gach cùis, thèid seo a chlàradh ann am Panail rianachd, Duilgheadasan, Ath-bheothachadh."
+  "scrum-history-checkpoint-hint": "Ma thilleas tu dhan staid roimhe, thèid gach clàr a chaidh atharrachadh a chur air ais mar a bha e; chan eil seo ri fhaighinn ach mur eil duine eile air na clàran sin atharrachadh on uair sin. Ma chumas tu am bòrd mar a tha e, thèid an gnìomh a stad a thoirt air falbh agus cha tèid clàr sam bith atharrachadh. Anns gach cùis, thèid seo a chlàradh ann am Panail rianachd, Duilgheadasan, Ath-bheothachadh.",
+  "daily-standup": "Coinneamh làitheil",
+  "dailyStandupPopup-title": "Coinneamh làitheil",
+  "standup-minutes": "Mionaidean gach neach",
+  "standup-shuffle": "Measgaich",
+  "standup-total": "Iomlan: __time__",
+  "standup-done": "Mhair a' choinneamh làitheil __time__."
 }

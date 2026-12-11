@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "とまった しょりが すでに かきこんだ へんこうも ふくめ、すべての れこーどを いまの じょうたいで のこしますか？",
   "scrum-history-checkpoint-counts": "__total__ けんのうち __applied__ けんを かきこみずみ、__pending__ けんは みかきこみ、__conflicted__ けんは そのあと ほかの ひとが かえました。",
   "scrum-history-checkpoint-rollback": "ろーるばっく",
-  "scrum-history-checkpoint-hint": "ろーるばっくは、かえた すべての れこーどを もとの じょうたいに もどします。そのあと ほかの ひとが それらの れこーどを かえていない ばあいにだけ えらべます。ぼーどを そのまま のこすと、とまった しょりを けし、れこーどは かえません。どちらの ばあいも、かんりぱねるの「もんだい」「ふっきゅう」に きろくされます。"
+  "scrum-history-checkpoint-hint": "ろーるばっくは、かえた すべての れこーどを もとの じょうたいに もどします。そのあと ほかの ひとが それらの れこーどを かえていない ばあいにだけ えらべます。ぼーどを そのまま のこすと、とまった しょりを けし、れこーどは かえません。どちらの ばあいも、かんりぱねるの「もんだい」「ふっきゅう」に きろくされます。",
+  "daily-standup": "デイリースタンドアップ",
+  "dailyStandupPopup-title": "デイリースタンドアップ",
+  "standup-minutes": "1人あたりの分数",
+  "standup-shuffle": "シャッフル",
+  "standup-total": "合計: __time__",
+  "standup-done": "スタンドアップの所要時間は __time__ でした。"
 }

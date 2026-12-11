@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "ኩሉ መዝገብ ከምቲ ሕጂ ዘሎ ይዕቀብ፣ እቲ ደው ዝበለ ስርሓት ድሮ ዝጸሓፎ ለውጥታት ሓዊሱ?",
   "scrum-history-checkpoint-counts": "__applied__ ካብ __total__ ለውጥታት ተጻሒፎም፣ __pending__ ኣይተጻሕፉን፣ __conflicted__ ድማ ካብ ሽዑ ብ ካልእ ሰብ ተቐይሮም።",
   "scrum-history-checkpoint-rollback": "ንድሕሪት ምለስ",
-  "scrum-history-checkpoint-hint": "ንድሕሪት ምምላስ ኩሉ ዝተቐየረ መዝገብ ከምቲ ቀደም ዝነበሮ ይመልሶ፤ ካልእ ሰብ ካብ ሽዑ እዞም መዛግብቲ እንተዘይቀየረ ጥራይ ይቐርብ። ምዱድ ከምዘሎ ምዕቃብ ነቲ ደው ዝበለ ስርሓት የውጽእ ወ ዝኾነ መዝገብ ኣይቕይርን። ብዝኾነ፣ ዲብ ምዱድ ለሓክም፣ ጸገማት፣ ምምላስ ይምዝገብ።"
+  "scrum-history-checkpoint-hint": "ንድሕሪት ምምላስ ኩሉ ዝተቐየረ መዝገብ ከምቲ ቀደም ዝነበሮ ይመልሶ፤ ካልእ ሰብ ካብ ሽዑ እዞም መዛግብቲ እንተዘይቀየረ ጥራይ ይቐርብ። ምዱድ ከምዘሎ ምዕቃብ ነቲ ደው ዝበለ ስርሓት የውጽእ ወ ዝኾነ መዝገብ ኣይቕይርን። ብዝኾነ፣ ዲብ ምዱድ ለሓክም፣ ጸገማት፣ ምምላስ ይምዝገብ።",
+  "daily-standup": "ኣኼባ ናይ ኵል ምዕል",
+  "dailyStandupPopup-title": "ኣኼባ ናይ ኵል ምዕል",
+  "standup-minutes": "ደቂቅ ለኵሉ ሰብ",
+  "standup-shuffle": "ሐልጥ",
+  "standup-total": "ጅምላ: __time__",
+  "standup-done": "ኣኼባ __time__ ነሥአ።"
 }

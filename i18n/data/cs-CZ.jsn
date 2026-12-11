@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Ponechat všechny záznamy v současném stavu včetně změn, které již zastavená operace zapsala?",
   "scrum-history-checkpoint-counts": "Bylo zapsáno __applied__ z __total__ změn, __pending__ zapsáno nebylo a __conflicted__ mezitím změnil někdo jiný.",
   "scrum-history-checkpoint-rollback": "Vrátit změny",
-  "scrum-history-checkpoint-hint": "Vrácení obnoví původní stav každého změněného záznamu. Je dostupné pouze tehdy, pokud tyto záznamy mezitím nezměnil nikdo jiný. Ponechání tabla v současném stavu odstraní zastavenou operaci a nezmění žádné záznamy. Obě možnosti se zaznamenají v Panelu správce v části Problémy, Obnovení."
+  "scrum-history-checkpoint-hint": "Vrácení obnoví původní stav každého změněného záznamu. Je dostupné pouze tehdy, pokud tyto záznamy mezitím nezměnil nikdo jiný. Ponechání tabla v současném stavu odstraní zastavenou operaci a nezmění žádné záznamy. Obě možnosti se zaznamenají v Panelu správce v části Problémy, Obnovení.",
+  "daily-standup": "Denní stand-up",
+  "dailyStandupPopup-title": "Denní stand-up",
+  "standup-minutes": "Minut na osobu",
+  "standup-shuffle": "Zamíchat",
+  "standup-total": "Celkem: __time__",
+  "standup-done": "Stand-up trval __time__."
 }

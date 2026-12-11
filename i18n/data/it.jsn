@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Mantenere ogni elemento nello stato attuale, comprese le modifiche già scritte dall’operazione interrotta?",
   "scrum-history-checkpoint-counts": "Sono state scritte __applied__ modifiche su __total__, __pending__ non sono state scritte e __conflicted__ sono state modificate da qualcun altro nel frattempo.",
   "scrum-history-checkpoint-rollback": "Ripristina lo stato precedente",
-  "scrum-history-checkpoint-hint": "Il ripristino riporta ogni elemento modificato allo stato precedente; viene proposto solo se nessun altro ha modificato quegli elementi nel frattempo. Mantenere la bacheca così com’è rimuove l’operazione interrotta senza modificare alcun elemento. In entrambi i casi, l’azione viene registrata in Pannello di amministrazione, Problemi, Recupero."
+  "scrum-history-checkpoint-hint": "Il ripristino riporta ogni elemento modificato allo stato precedente; viene proposto solo se nessun altro ha modificato quegli elementi nel frattempo. Mantenere la bacheca così com’è rimuove l’operazione interrotta senza modificare alcun elemento. In entrambi i casi, l’azione viene registrata in Pannello di amministrazione, Problemi, Recupero.",
+  "daily-standup": "Stand-up giornaliero",
+  "dailyStandupPopup-title": "Stand-up giornaliero",
+  "standup-minutes": "Minuti a persona",
+  "standup-shuffle": "Mescola",
+  "standup-total": "Totale: __time__",
+  "standup-done": "Lo stand-up è durato __time__."
 }

@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Zachòwac kòżdi zapis tak, jak je terô, razã ze zmianama ju zapisonëma przez zatrzimóną òperacjã?",
   "scrum-history-checkpoint-counts": "Zapisóné òstało __applied__ z __total__ zmianów, __pending__ nie òstało zapisónëch, a __conflicted__ òstało òd tegò czasu zmienionëch przez kògòs jinszégò.",
   "scrum-history-checkpoint-rollback": "Copnij zmianë",
-  "scrum-history-checkpoint-hint": "Copniãcé doprowôdzô kòżdi zmieniony zapis do stónu sprzed zmianë; je mòżlëwé blós, czej nicht jinszi nie zmienił tëch zapisów òd tegò czasu. Zachòwanié tôflë tak, jak je, rëmô zatrzimóną òperacjã i nie zmieniô niżódnëch zapisów. W òbù przëpôdkach je to zapisóné w Panelu administratora, Problemë, Òdzëskiwanié."
+  "scrum-history-checkpoint-hint": "Copniãcé doprowôdzô kòżdi zmieniony zapis do stónu sprzed zmianë; je mòżlëwé blós, czej nicht jinszi nie zmienił tëch zapisów òd tegò czasu. Zachòwanié tôflë tak, jak je, rëmô zatrzimóną òperacjã i nie zmieniô niżódnëch zapisów. W òbù przëpôdkach je to zapisóné w Panelu administratora, Problemë, Òdzëskiwanié.",
+  "daily-standup": "Codniowé stojącé zéńdzenié",
+  "dailyStandupPopup-title": "Codniowé stojącé zéńdzenié",
+  "standup-minutes": "Minutë na òsobã",
+  "standup-shuffle": "Pòmieszôj",
+  "standup-total": "Razã: __time__",
+  "standup-done": "Zéńdzenié trwało __time__."
 }

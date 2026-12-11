@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Boloka rekoto ka nngwe kamoo e leng kateng hona jwale, ho kenyelletswa diphetoho tseo ketso e emeng e seng e di ngotse?",
   "scrum-history-checkpoint-counts": "Diphetoho tse __applied__ ho tse __total__ di ngotswe, tse __pending__ ha di a ngolwa, mme tse __conflicted__ di fetotswe ke motho e mong ho tloha ka nako eo.",
   "scrum-history-checkpoint-rollback": "Busetsa morao",
-  "scrum-history-checkpoint-hint": "Ho busetsa morao ho busetsa rekoto ka nngwe e fetotsweng kamoo e neng e le kateng; kgetho ena e fumaneha feela ha ho se motho e mong ya fetotseng direkoto tseo ho tloha ka nako eo. Ho boloka boto kamoo e leng kateng ho tlosa ketso e emeng mme ha ho fetole direkoto. Ka tsela efe kapa efe, ho rekotwa ho Phanele ya Molaodi, Mathata, Ho busetsa."
+  "scrum-history-checkpoint-hint": "Ho busetsa morao ho busetsa rekoto ka nngwe e fetotsweng kamoo e neng e le kateng; kgetho ena e fumaneha feela ha ho se motho e mong ya fetotseng direkoto tseo ho tloha ka nako eo. Ho boloka boto kamoo e leng kateng ho tlosa ketso e emeng mme ha ho fetole direkoto. Ka tsela efe kapa efe, ho rekotwa ho Phanele ya Molaodi, Mathata, Ho busetsa.",
+  "daily-standup": "Kopano ya letsatsi le letsatsi",
+  "dailyStandupPopup-title": "Kopano ya letsatsi le letsatsi",
+  "standup-minutes": "Metsotso ka motho",
+  "standup-shuffle": "Kopanya",
+  "standup-total": "Kakaretso: __time__",
+  "standup-done": "Kopano e nkile __time__."
 }

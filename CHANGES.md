@@ -2269,6 +2269,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- Run a daily standup from the HTML5 board menu. The browser shuffles active
+  members, shows each person's timebox and overtime, and reports total time.
+  The menu honors stored board and instance switches. The upstream timer
+  spec runs against both WeLite and Weddy.
+
 - Set or clear the swimlane color from the board menu and restore it from
   History. The header shows the current color. The native HTTP suite also
   verifies undo and redo for setting, clearing, and restoring a selected

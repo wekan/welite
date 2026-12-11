@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Hapụ ndekọ ọ bụla otu o dị ugbu a, gụnyere mgbanwe ọrụ kwụsịrị edelarị?",
   "scrum-history-checkpoint-counts": "E dere __applied__ nʼime mgbanwe __total__, edeghị __pending__, ma onye ọzọ gbanwere __conflicted__ kemgbe ahụ.",
   "scrum-history-checkpoint-rollback": "Laghachi azụ",
-  "scrum-history-checkpoint-hint": "Ịlaghachi azụ na-eweghachi ndekọ ọ bụla gbanwere otu o dị na mbụ; a na-enye ya naanị mgbe ọ dịghị onye ọzọ gbanwere ndekọ ndị ahụ kemgbe ahụ. Ịhapụ bọọdụ otu o dị na-ewepụ ọrụ kwụsịrị ma ọ naghị agbanwe ndekọ ọ bụla. Nʼụzọ ọ bụla, a na-edekọ ya na Ogwe nchịkwa, Nsogbu, Mgbake."
+  "scrum-history-checkpoint-hint": "Ịlaghachi azụ na-eweghachi ndekọ ọ bụla gbanwere otu o dị na mbụ; a na-enye ya naanị mgbe ọ dịghị onye ọzọ gbanwere ndekọ ndị ahụ kemgbe ahụ. Ịhapụ bọọdụ otu o dị na-ewepụ ọrụ kwụsịrị ma ọ naghị agbanwe ndekọ ọ bụla. Nʼụzọ ọ bụla, a na-edekọ ya na Ogwe nchịkwa, Nsogbu, Mgbake.",
+  "daily-standup": "Nzukọ kwa ụbọchị",
+  "dailyStandupPopup-title": "Nzukọ kwa ụbọchị",
+  "standup-minutes": "Nkeji maka onye ọ bụla",
+  "standup-shuffle": "Gwakọta",
+  "standup-total": "Ngụkọta: __time__",
+  "standup-done": "Nzukọ kwa ụbọchị were __time__."
 }

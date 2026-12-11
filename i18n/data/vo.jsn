@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Kipön penedi alik äsä binon anu, keninükamü votükams, kelis dunod pestopöl ya epenon?",
   "scrum-history-checkpoint-counts": "Votükams __applied__ se __total__ pepenons, __pending__ no pepenons, e __conflicted__ pevotükons fa ek votik sis tim et.",
   "scrum-history-checkpoint-rollback": "Gegolükön",
-  "scrum-history-checkpoint-hint": "Gegolükam pladon dönu penedi pevotüköl alik äsä äbinon büo; pabijonon te ven nek votik evotükon penedis at sis tim et. Kipam taba äsä binon moükon dunodi pestopöl e votükon penedis nonik. Ön mod alik, papenon in Admin Panel, Problems, Recovery."
+  "scrum-history-checkpoint-hint": "Gegolükam pladon dönu penedi pevotüköl alik äsä äbinon büo; pabijonon te ven nek votik evotükon penedis at sis tim et. Kipam taba äsä binon moükon dunodi pestopöl e votükon penedis nonik. Ön mod alik, papenon in Admin Panel, Problems, Recovery.",
+  "daily-standup": "Kobikam delik",
+  "dailyStandupPopup-title": "Kobikam delik",
+  "standup-minutes": "Minuts a pösod",
+  "standup-shuffle": "Migön",
+  "standup-total": "Valod: __time__",
+  "standup-done": "Kobikam äduron __time__."
 }

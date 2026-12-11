@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Saklanan amalyň eýýäm ýazan üýtgeşmelerini goşmak bilen, her ýazgyny häzirki durşuna saklamalymy?",
   "scrum-history-checkpoint-counts": "__total__ üýtgeşmeden __applied__ ýazyldy, __pending__ ýazylmady, __conflicted__ bolsa şondan bäri başga biri tarapyndan üýtgedildi.",
   "scrum-history-checkpoint-rollback": "Yzyna gaýtar",
-  "scrum-history-checkpoint-hint": "Yzyna gaýtarmak üýtgedilen her ýazgyny öňki ýagdaýyna getirýär; ol diňe şondan bäri başga hiç kim şol ýazgylary üýtgetmedik bolsa hödürlenýär. Tagtany şol durşuna saklamak saklanan amaly aýyrýar we hiç bir ýazgyny üýtgetmeýär. Haýsy bolsa-da, ol Dolandyryş paneli, Meseleler, Dikeldiş bölüminde ýazylýar."
+  "scrum-history-checkpoint-hint": "Yzyna gaýtarmak üýtgedilen her ýazgyny öňki ýagdaýyna getirýär; ol diňe şondan bäri başga hiç kim şol ýazgylary üýtgetmedik bolsa hödürlenýär. Tagtany şol durşuna saklamak saklanan amaly aýyrýar we hiç bir ýazgyny üýtgetmeýär. Haýsy bolsa-da, ol Dolandyryş paneli, Meseleler, Dikeldiş bölüminde ýazylýar.",
+  "daily-standup": "Gündelik ýygnak",
+  "dailyStandupPopup-title": "Gündelik ýygnak",
+  "standup-minutes": "Her adama minut",
+  "standup-shuffle": "Garyşdyr",
+  "standup-total": "Jemi: __time__",
+  "standup-done": "Ýygnak __time__ dowam etdi."
 }

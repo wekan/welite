@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Maroroya na ivolavola kece me vaka e tiko edaidai, okati kina na veisau sa vola oti na cakacaka a vakacegu?",
   "scrum-history-checkpoint-counts": "__applied__ mai na __total__ na veisau a volai, __pending__ a sega, ka __conflicted__ a veisautaka e dua tale mai na gauna oya.",
   "scrum-history-checkpoint-rollback": "Vakalesuya",
-  "scrum-history-checkpoint-hint": "Na vakalesui e biuta lesu na ivolavola kece sa veisau me vaka a tiko e liu; e soli ga ni sega ni dua tale e veisautaka na ivolavola oqori mai na gauna oya. Na maroroi ni vola me vaka e tiko e kauta tani na cakacaka a vakacegu ka sega ni veisautaka e dua na ivolavola. E rua ga, e volai ena Admin Panel, Problems, Recovery."
+  "scrum-history-checkpoint-hint": "Na vakalesui e biuta lesu na ivolavola kece sa veisau me vaka a tiko e liu; e soli ga ni sega ni dua tale e veisautaka na ivolavola oqori mai na gauna oya. Na maroroi ni vola me vaka e tiko e kauta tani na cakacaka a vakacegu ka sega ni veisautaka e dua na ivolavola. E rua ga, e volai ena Admin Panel, Problems, Recovery.",
+  "daily-standup": "Bose ni veisiga",
+  "dailyStandupPopup-title": "Bose ni veisiga",
+  "standup-minutes": "Miniti me dua na tamata",
+  "standup-shuffle": "Veisautaka na ituvatuva",
+  "standup-total": "Taucoko: __time__",
+  "standup-done": "A bose ni veisiga e taura e __time__."
 }

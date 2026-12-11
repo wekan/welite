@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Behålla varje post som den är nu, inklusive de ändringar som den stoppade åtgärden redan har skrivit?",
   "scrum-history-checkpoint-counts": "__applied__ av __total__ ändringar skrevs, __pending__ skrevs inte och __conflicted__ har ändrats av någon annan sedan dess.",
   "scrum-history-checkpoint-rollback": "Återställ",
-  "scrum-history-checkpoint-hint": "Återställning sätter varje ändrad post i sitt tidigare tillstånd; detta erbjuds bara om ingen annan har ändrat posterna sedan dess. Att behålla tavlan som den är tar bort den stoppade åtgärden utan att ändra några poster. Båda alternativen registreras under Administrationspanel, Problem, Återställning."
+  "scrum-history-checkpoint-hint": "Återställning sätter varje ändrad post i sitt tidigare tillstånd; detta erbjuds bara om ingen annan har ändrat posterna sedan dess. Att behålla tavlan som den är tar bort den stoppade åtgärden utan att ändra några poster. Båda alternativen registreras under Administrationspanel, Problem, Återställning.",
+  "daily-standup": "Daglig standup",
+  "dailyStandupPopup-title": "Daglig standup",
+  "standup-minutes": "Minuter per person",
+  "standup-shuffle": "Blanda",
+  "standup-total": "Totalt: __time__",
+  "standup-done": "Standupen tog __time__."
 }

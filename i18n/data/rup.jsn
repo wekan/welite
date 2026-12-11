@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Tsãni cafi registru ashi cum easti tora, cu alãxirili cari operatsia opritã li scrisi dza?",
   "scrum-history-checkpoint-counts": "S-scrisã __applied__ di __total__ alãxiri, __pending__ nu s-scrisã, sh-__conflicted__ furã alãxiti di altu dupã atsea.",
   "scrum-history-checkpoint-rollback": "Toarnã nãpoi",
-  "scrum-history-checkpoint-hint": "Turnarea nãpoi puni cafi registru alãxit ashi cum era ninti; easti datã mash cãnd nitsi un altu nu alãxi aesti registri dupã atsea. Tsãnirea a tabelãlji ashi cum easti scoati operatsia opritã sh-nu alãxeashti nitsi un registru. Tu amãndoauã cazuri, s-scrii tu Panou di administrator, Probleme, Recuperari."
+  "scrum-history-checkpoint-hint": "Turnarea nãpoi puni cafi registru alãxit ashi cum era ninti; easti datã mash cãnd nitsi un altu nu alãxi aesti registri dupã atsea. Tsãnirea a tabelãlji ashi cum easti scoati operatsia opritã sh-nu alãxeashti nitsi un registru. Tu amãndoauã cazuri, s-scrii tu Panou di administrator, Probleme, Recuperari.",
+  "daily-standup": "Adunari di cafi dzuã",
+  "dailyStandupPopup-title": "Adunari di cafi dzuã",
+  "standup-minutes": "Minuti di persoanã",
+  "standup-shuffle": "Amisticã",
+  "standup-total": "Tut: __time__",
+  "standup-done": "Adunarea ţãnu __time__."
 }

@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Kenbe chak dosye jan li ye kounye a, ansanm ak chanjman operasyon ki kanpe a deja ekri yo?",
   "scrum-history-checkpoint-counts": "__applied__ sou __total__ chanjman te ekri, __pending__ pa t ekri, epi yon lòt moun modifye __conflicted__ ladan yo depi lè sa a.",
   "scrum-history-checkpoint-rollback": "Retounen dèyè",
-  "scrum-history-checkpoint-hint": "Retounen dèyè remete chak dosye ki chanje jan li te ye anvan; opsyon sa a disponib sèlman si pa gen lòt moun ki modifye dosye sa yo depi lè sa a. Kenbe tablo a jan li ye a retire operasyon ki kanpe a san li pa chanje okenn dosye. Nan toude ka yo, desizyon an anrejistre nan Panno administrasyon, Pwoblèm, Rekiperasyon."
+  "scrum-history-checkpoint-hint": "Retounen dèyè remete chak dosye ki chanje jan li te ye anvan; opsyon sa a disponib sèlman si pa gen lòt moun ki modifye dosye sa yo depi lè sa a. Kenbe tablo a jan li ye a retire operasyon ki kanpe a san li pa chanje okenn dosye. Nan toude ka yo, desizyon an anrejistre nan Panno administrasyon, Pwoblèm, Rekiperasyon.",
+  "daily-standup": "Reyinyon chak jou",
+  "dailyStandupPopup-title": "Reyinyon chak jou",
+  "standup-minutes": "Minit pou chak moun",
+  "standup-shuffle": "Melanje",
+  "standup-total": "An tou: __time__",
+  "standup-done": "Reyinyon chak jou a te dire __time__."
 }

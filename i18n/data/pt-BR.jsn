@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Manter cada registro no estado atual, incluindo as alterações que a operação interrompida já escreveu?",
   "scrum-history-checkpoint-counts": "Foram escritas __applied__ de __total__ alterações, __pending__ não foram escritas e __conflicted__ foram modificadas por outra pessoa desde então.",
   "scrum-history-checkpoint-rollback": "Reverter",
-  "scrum-history-checkpoint-hint": "A reversão repõe cada registro alterado no seu estado anterior; só é proposta quando ninguém mais alterou esses registros desde então. Manter o quadro como está remove a operação interrompida sem alterar qualquer registro. Em ambos os casos, a ação é registrada em Painel de administração, Problemas, Recuperação."
+  "scrum-history-checkpoint-hint": "A reversão repõe cada registro alterado no seu estado anterior; só é proposta quando ninguém mais alterou esses registros desde então. Manter o quadro como está remove a operação interrompida sem alterar qualquer registro. Em ambos os casos, a ação é registrada em Painel de administração, Problemas, Recuperação.",
+  "daily-standup": "Reunião diária",
+  "dailyStandupPopup-title": "Reunião diária",
+  "standup-minutes": "Minutos por pessoa",
+  "standup-shuffle": "Embaralhar",
+  "standup-total": "No total: __time__",
+  "standup-done": "A reunião diária durou __time__."
 }

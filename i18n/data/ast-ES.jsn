@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "¿Caltener cada rexistru como ta agora, incluyíos los cambeos que la operación parada yá escribió?",
   "scrum-history-checkpoint-counts": "Escribiéronse __applied__ de __total__ cambeos, __pending__ nun s'escribieron y __conflicted__ camudáronse por otra persona dende entós.",
   "scrum-history-checkpoint-rollback": "Revierte los cambeos",
-  "scrum-history-checkpoint-hint": "Revertir torna cada rexistru camudáu al so estáu anterior; esta opción namás s'ufierta si naide más camudó esos rexistros dende entós. Caltener el tableru como ta quita la operación parada y nun camuda nengún rexistru. Nos dos casos, rexístrase en Panel d'alministración, Problemes, Recuperación."
+  "scrum-history-checkpoint-hint": "Revertir torna cada rexistru camudáu al so estáu anterior; esta opción namás s'ufierta si naide más camudó esos rexistros dende entós. Caltener el tableru como ta quita la operación parada y nun camuda nengún rexistru. Nos dos casos, rexístrase en Panel d'alministración, Problemes, Recuperación.",
+  "daily-standup": "Reunión diaria de pie",
+  "dailyStandupPopup-title": "Reunión diaria de pie",
+  "standup-minutes": "Minutos por persona",
+  "standup-shuffle": "Barayar",
+  "standup-total": "Tiempu total: __time__",
+  "standup-done": "La reunión diaria duró __time__."
 }

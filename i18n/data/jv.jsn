@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Simpen saben cathetan kaya saiki, kalebu owah-owahan sing wis ditulis operasi sing mandheg?",
   "scrum-history-checkpoint-counts": "__applied__ saka __total__ owah-owahan wis ditulis, __pending__ durung, lan __conflicted__ wis diowahi wong liya wiwit kuwi.",
   "scrum-history-checkpoint-rollback": "Balekake",
-  "scrum-history-checkpoint-hint": "Mbalekake ndadekake saben cathetan sing owah kaya sadurunge; iki mung ditawakake yen durung ana wong liya sing ngowahi cathetan kuwi. Nyimpen papan kaya saiki mbusak operasi sing mandheg lan ora ngowahi cathetan apa wae. Endi wae, iki dicathet ing Panel Admin, Problems, Recovery."
+  "scrum-history-checkpoint-hint": "Mbalekake ndadekake saben cathetan sing owah kaya sadurunge; iki mung ditawakake yen durung ana wong liya sing ngowahi cathetan kuwi. Nyimpen papan kaya saiki mbusak operasi sing mandheg lan ora ngowahi cathetan apa wae. Endi wae, iki dicathet ing Panel Admin, Problems, Recovery.",
+  "daily-standup": "Rapat saben dina",
+  "dailyStandupPopup-title": "Rapat saben dina",
+  "standup-minutes": "Menit saben wong",
+  "standup-shuffle": "Kocok",
+  "standup-total": "Gunggung: __time__",
+  "standup-done": "Rapat saben dina mlaku __time__."
 }

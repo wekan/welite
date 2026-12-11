@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Säilytetäänkö kaikki tietueet nykyisessä tilassaan, myös pysähtyneen toiminnon jo kirjoittamat muutokset?",
   "scrum-history-checkpoint-counts": "__applied__ / __total__ muutosta kirjoitettiin, __pending__ jäi kirjoittamatta ja __conflicted__ on sittemmin jonkun muun muuttamia.",
   "scrum-history-checkpoint-rollback": "Palauta aiempaan tilaan",
-  "scrum-history-checkpoint-hint": "Palautus aiempaan tilaan palauttaa jokaisen muutetun tietueen ennalleen; sitä tarjotaan vain, jos kukaan muu ei ole muuttanut näitä tietueita sen jälkeen. Taulun säilyttäminen ennallaan poistaa pysähtyneen toiminnon muuttamatta tietueita. Kumpikin valinta kirjataan kohtaan Hallintapaneeli, Ongelmat, Palautus."
+  "scrum-history-checkpoint-hint": "Palautus aiempaan tilaan palauttaa jokaisen muutetun tietueen ennalleen; sitä tarjotaan vain, jos kukaan muu ei ole muuttanut näitä tietueita sen jälkeen. Taulun säilyttäminen ennallaan poistaa pysähtyneen toiminnon muuttamatta tietueita. Kumpikin valinta kirjataan kohtaan Hallintapaneeli, Ongelmat, Palautus.",
+  "daily-standup": "Päivittäispalaveri",
+  "dailyStandupPopup-title": "Päivittäispalaveri",
+  "standup-minutes": "Minuuttia henkilöä kohden",
+  "standup-shuffle": "Sekoita",
+  "standup-total": "Yhteensä: __time__",
+  "standup-done": "Päivittäispalaveri kesti __time__."
 }

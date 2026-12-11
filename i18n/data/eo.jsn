@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Ĉu konservi ĉiun registron kiel ĝi nun estas, inkluzive de la ŝanĝoj jam skribitaj de la haltinta operacio?",
   "scrum-history-checkpoint-counts": "__applied__ el __total__ ŝanĝoj estis skribitaj, __pending__ ne estis, kaj __conflicted__ estis ŝanĝitaj de iu alia poste.",
   "scrum-history-checkpoint-rollback": "Reveni al la antaŭa stato",
-  "scrum-history-checkpoint-hint": "Reveno al la antaŭa stato restarigas ĉiun ŝanĝitan registron kiel ĝi estis antaŭe; ĝi estas proponata nur kiam neniu alia ŝanĝis tiujn registrojn poste. Konservi la tabulon kiel ĝi estas forigas la haltintan operacion kaj ŝanĝas neniujn registrojn. Ambaŭkaze tio estas registrita en Administra panelo, Problemoj, Reakiro."
+  "scrum-history-checkpoint-hint": "Reveno al la antaŭa stato restarigas ĉiun ŝanĝitan registron kiel ĝi estis antaŭe; ĝi estas proponata nur kiam neniu alia ŝanĝis tiujn registrojn poste. Konservi la tabulon kiel ĝi estas forigas la haltintan operacion kaj ŝanĝas neniujn registrojn. Ambaŭkaze tio estas registrita en Administra panelo, Problemoj, Reakiro.",
+  "daily-standup": "Ĉiutaga starkunveno",
+  "dailyStandupPopup-title": "Ĉiutaga starkunveno",
+  "standup-minutes": "Minutoj por persono",
+  "standup-shuffle": "Miksi",
+  "standup-total": "Sume: __time__",
+  "standup-done": "La starkunveno daŭris __time__."
 }

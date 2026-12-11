@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Servare quamque rem ut nunc est, etiam mutationes quas operatio interrupta iam scripsit?",
   "scrum-history-checkpoint-counts": "__applied__ ex __total__ mutationibus scriptae sunt, __pending__ scriptae non sunt, et __conflicted__ ab alio postea mutatae sunt.",
   "scrum-history-checkpoint-rollback": "Restitue statum priorem",
-  "scrum-history-checkpoint-hint": "Reversio quamque rem mutatam in statum priorem restituit; offertur tantum si nemo alius eas res postea mutavit. Tabulam ut est servare operationem interruptam removet et nullas res mutat. Utraque electio in Tabula administrationis, Problemata, Recuperatio memoratur."
+  "scrum-history-checkpoint-hint": "Reversio quamque rem mutatam in statum priorem restituit; offertur tantum si nemo alius eas res postea mutavit. Tabulam ut est servare operationem interruptam removet et nullas res mutat. Utraque electio in Tabula administrationis, Problemata, Recuperatio memoratur.",
+  "daily-standup": "Conventus cotidianus",
+  "dailyStandupPopup-title": "Conventus cotidianus",
+  "standup-minutes": "Minuta per personam",
+  "standup-shuffle": "Misce",
+  "standup-total": "Summa: __time__",
+  "standup-done": "Conventus cotidianus __time__ duravit."
 }

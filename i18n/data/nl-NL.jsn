@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Alle gegevens behouden zoals ze nu zijn, inclusief de wijzigingen die de gestopte bewerking al heeft geschreven?",
   "scrum-history-checkpoint-counts": "__applied__ van __total__ wijzigingen zijn geschreven, __pending__ zijn niet geschreven en __conflicted__ zijn sindsdien door iemand anders gewijzigd.",
   "scrum-history-checkpoint-rollback": "Terugdraaien",
-  "scrum-history-checkpoint-hint": "Terugdraaien zet elk gewijzigd gegeven terug naar de vorige toestand. Dit is alleen mogelijk als niemand anders die gegevens sindsdien heeft gewijzigd. Het bord behouden zoals het is verwijdert de gestopte bewerking zonder gegevens te wijzigen. Beide keuzes worden vastgelegd onder Beheerpaneel, Problemen, Herstel."
+  "scrum-history-checkpoint-hint": "Terugdraaien zet elk gewijzigd gegeven terug naar de vorige toestand. Dit is alleen mogelijk als niemand anders die gegevens sindsdien heeft gewijzigd. Het bord behouden zoals het is verwijdert de gestopte bewerking zonder gegevens te wijzigen. Beide keuzes worden vastgelegd onder Beheerpaneel, Problemen, Herstel.",
+  "daily-standup": "Dagelijkse stand-up",
+  "dailyStandupPopup-title": "Dagelijkse stand-up",
+  "standup-minutes": "Minuten per persoon",
+  "standup-shuffle": "Schudden",
+  "standup-total": "Totaal: __time__",
+  "standup-done": "De stand-up duurde __time__."
 }

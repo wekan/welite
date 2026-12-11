@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Gcina yonke imibhalo injalo khathesi, kuhlanganisa lezinguquko umsebenzi omileyo osuzibhalile?",
   "scrum-history-checkpoint-counts": "__applied__ ku-__total__ izinguquko zabhalwa, __pending__ kazibhalwanga, njalo __conflicted__ zatshintshwa ngomunye umuntu selokhu.",
   "scrum-history-checkpoint-rollback": "Buyisela emuva",
-  "scrum-history-checkpoint-hint": "Ukubuyisela emuva kubuyisela yonke imibhalo etshintshiweyo njengoba yayinjalo ngaphambili; kunikwa kuphela nxa kungekho omunye otshintshe leyo mibhalo selokhu. Ukugcina ibhodi linjalo kususa umsebenzi omileyo njalo kakutshintshi mibhalo. Kunoma yiyiphi indlela, kubhalwa ku-Admin Panel, Problems, Recovery."
+  "scrum-history-checkpoint-hint": "Ukubuyisela emuva kubuyisela yonke imibhalo etshintshiweyo njengoba yayinjalo ngaphambili; kunikwa kuphela nxa kungekho omunye otshintshe leyo mibhalo selokhu. Ukugcina ibhodi linjalo kususa umsebenzi omileyo njalo kakutshintshi mibhalo. Kunoma yiyiphi indlela, kubhalwa ku-Admin Panel, Problems, Recovery.",
+  "daily-standup": "Umhlangano wansuku zonke",
+  "dailyStandupPopup-title": "Umhlangano wansuku zonke",
+  "standup-minutes": "Imizuzu ngomuntu ngamunye",
+  "standup-shuffle": "Xuba",
+  "standup-total": "Isamba: __time__",
+  "standup-done": "Umhlangano uthathe __time__."
 }

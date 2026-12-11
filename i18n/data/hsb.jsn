@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Kóždy zapisk wobchować, kaž je nětko, inkluziwnje změnow, kotrež je zastajena operacija hižo zapisała?",
   "scrum-history-checkpoint-counts": "__applied__ z __total__ změnow bu zapisanych, __pending__ nic, a __conflicted__ je wot toho něchtó druhi změnił.",
   "scrum-history-checkpoint-rollback": "Wróćo stajić",
-  "scrum-history-checkpoint-hint": "Wróćostajenje staji kóždy změnjeny zapisk tak, kaž bě do toho; poskića so jenož, hdyž nichtó druhi tute zapiski wot toho změnił njeje. Hdyž taflu tak wobchowaće, kaž je, so zastajena operacija wotstroni a žane zapiski so njezměnja. W kóždym padźe so to w Administraciski panel, Problemy, Wobnowjenje zapisa."
+  "scrum-history-checkpoint-hint": "Wróćostajenje staji kóždy změnjeny zapisk tak, kaž bě do toho; poskića so jenož, hdyž nichtó druhi tute zapiski wot toho změnił njeje. Hdyž taflu tak wobchowaće, kaž je, so zastajena operacija wotstroni a žane zapiski so njezměnja. W kóždym padźe so to w Administraciski panel, Problemy, Wobnowjenje zapisa.",
+  "daily-standup": "Wšědna zhromadźizna",
+  "dailyStandupPopup-title": "Wšědna zhromadźizna",
+  "standup-minutes": "Mjeńšiny na wosobu",
+  "standup-shuffle": "Měšeć",
+  "standup-total": "Dohromady: __time__",
+  "standup-done": "Wšědna zhromadźizna traješe __time__."
 }

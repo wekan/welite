@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Iżżomm kull rekord kif inhu issa, inklużi l-bidliet li l-operazzjoni mwaqqfa diġà kitbet?",
   "scrum-history-checkpoint-counts": "Inkitbu __applied__ minn __total__ bidliet, __pending__ ma nkitbux, u __conflicted__ inbidlu minn xi ħadd ieħor minn dak iż-żmien.",
   "scrum-history-checkpoint-rollback": "Erġa' lura għall-istat preċedenti",
-  "scrum-history-checkpoint-hint": "Ir-ritorn għall-istat preċedenti jreġġa' kull rekord mibdul għal kif kien qabel; huwa disponibbli biss meta ħadd ieħor ma jkun bidel dawk ir-rekords minn dak iż-żmien. Jekk iżżomm il-bord kif inhu, titneħħa l-operazzjoni mwaqqfa u ma jinbidel ebda rekord. Fiż-żewġ każijiet, dan jiġi rreġistrat fil-Pannell tal-Amministrazzjoni, Problemi, Irkupru."
+  "scrum-history-checkpoint-hint": "Ir-ritorn għall-istat preċedenti jreġġa' kull rekord mibdul għal kif kien qabel; huwa disponibbli biss meta ħadd ieħor ma jkun bidel dawk ir-rekords minn dak iż-żmien. Jekk iżżomm il-bord kif inhu, titneħħa l-operazzjoni mwaqqfa u ma jinbidel ebda rekord. Fiż-żewġ każijiet, dan jiġi rreġistrat fil-Pannell tal-Amministrazzjoni, Problemi, Irkupru.",
+  "daily-standup": "Laqgħa ta' kuljum",
+  "dailyStandupPopup-title": "Laqgħa ta' kuljum",
+  "standup-minutes": "Minuti għal kull persuna",
+  "standup-shuffle": "Ħawwad",
+  "standup-total": "B'kollox: __time__",
+  "standup-done": "Il-laqgħa damet __time__."
 }

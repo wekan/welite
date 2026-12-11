@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Sɛbɛn bɛɛ to a cogo la sisan, ka fara yɛlɛmaw kan baara jɔlen ye minnu sɛbɛn kaban wa?",
   "scrum-history-checkpoint-counts": "Yɛlɛma __applied__ sɛbɛnna __total__ la, __pending__ ma sɛbɛn, ani __conflicted__ yɛlɛmana mɔgɔ wɛrɛ fɛ kabini.",
   "scrum-history-checkpoint-rollback": "A segin kɔ",
-  "scrum-history-checkpoint-hint": "Segin kɔ bɛ sɛbɛn yɛlɛmanen bɛɛ segin a cogo fɔlɔ la; a bɛ di dɔrɔn ni mɔgɔ wɛrɛ si ma o sɛbɛnw yɛlɛma kabini. Walan to a cogo la, o bɛ baara jɔlen bɔ, sɛbɛn si tɛ yɛlɛma. O cogo o cogo, a bɛ sɛbɛn Admin Panel, Problems, Recovery kɔnɔ."
+  "scrum-history-checkpoint-hint": "Segin kɔ bɛ sɛbɛn yɛlɛmanen bɛɛ segin a cogo fɔlɔ la; a bɛ di dɔrɔn ni mɔgɔ wɛrɛ si ma o sɛbɛnw yɛlɛma kabini. Walan to a cogo la, o bɛ baara jɔlen bɔ, sɛbɛn si tɛ yɛlɛma. O cogo o cogo, a bɛ sɛbɛn Admin Panel, Problems, Recovery kɔnɔ.",
+  "daily-standup": "Don o don jɔlen ɲɔgɔnye",
+  "dailyStandupPopup-title": "Don o don jɔlen ɲɔgɔnye",
+  "standup-minutes": "Miniti mɔgɔ kelen kelen ye",
+  "standup-shuffle": "Ka ɲagami",
+  "standup-total": "A bɛɛ lajɛlen: __time__",
+  "standup-done": "Ɲɔgɔnye in mɛnna __time__."
 }

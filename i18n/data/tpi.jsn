@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Holim olgeta rekot olsem ol i stap nau, wantaim ol senis wok i stop i raitim pinis?",
   "scrum-history-checkpoint-counts": "Ol i raitim __applied__ bilong __total__ senis, ol i no raitim __pending__, na narapela i senisim __conflicted__ bihain long dispela.",
   "scrum-history-checkpoint-rollback": "Bringim bek olsem bipo",
-  "scrum-history-checkpoint-hint": "Bringim bek i putim olgeta rekot i senis long pasin ol i bin stap bipo; dispela i stap tasol sapos narapela i no bin senisim ol dispela rekot bihain. Holim bot olsem em i stap i rausim wok i stop na i no senisim wanpela rekot. Long tupela rot, ol i raitim dispela long Panel bilong Admin, Ol hevi, Bringim bek."
+  "scrum-history-checkpoint-hint": "Bringim bek i putim olgeta rekot i senis long pasin ol i bin stap bipo; dispela i stap tasol sapos narapela i no bin senisim ol dispela rekot bihain. Holim bot olsem em i stap i rausim wok i stop na i no senisim wanpela rekot. Long tupela rot, ol i raitim dispela long Panel bilong Admin, Ol hevi, Bringim bek.",
+  "daily-standup": "Miting bilong olgeta de",
+  "dailyStandupPopup-title": "Miting bilong olgeta de",
+  "standup-minutes": "Minit long wanpela wanpela man",
+  "standup-shuffle": "Miksim",
+  "standup-total": "Olgeta: __time__",
+  "standup-done": "Miting i kisim __time__."
 }

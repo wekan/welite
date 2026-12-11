@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Behold hver post i dens nuværende tilstand, inklusive de ændringer, som den stoppede handling allerede har skrevet?",
   "scrum-history-checkpoint-counts": "__applied__ af __total__ ændringer blev skrevet, __pending__ blev ikke skrevet, og __conflicted__ er siden blevet ændret af en anden.",
   "scrum-history-checkpoint-rollback": "Rul tilbage",
-  "scrum-history-checkpoint-hint": "Tilbagerulning sætter hver ændret post tilbage til dens tidligere tilstand; dette tilbydes kun, hvis ingen andre har ændret posterne siden. At beholde tavlen, som den er, fjerner den stoppede handling uden at ændre nogen poster. Begge valg registreres under Administrationspanel, Problemer, Gendannelse."
+  "scrum-history-checkpoint-hint": "Tilbagerulning sætter hver ændret post tilbage til dens tidligere tilstand; dette tilbydes kun, hvis ingen andre har ændret posterne siden. At beholde tavlen, som den er, fjerner den stoppede handling uden at ændre nogen poster. Begge valg registreres under Administrationspanel, Problemer, Gendannelse.",
+  "daily-standup": "Dagligt standup-møde",
+  "dailyStandupPopup-title": "Dagligt standup-møde",
+  "standup-minutes": "Minutter pr. person",
+  "standup-shuffle": "Bland",
+  "standup-total": "I alt: __time__",
+  "standup-done": "Standup-mødet tog __time__."
 }

@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Galmee hunda akkuma amma jirutti eegi, jijjiiramoota hojiin dhaabbate duraanuu barreesse dabalatee?",
   "scrum-history-checkpoint-counts": "Jijjiirama __applied__ __total__ keessaa barreeffame, __pending__ hin barreeffamne, __conflicted__ immoo erga sanaa nama biraatiin jijjiirame.",
   "scrum-history-checkpoint-rollback": "Duubatti deebisi",
-  "scrum-history-checkpoint-hint": "Duubatti deebisuun galmee jijjiirame hunda akkuma duraan ture deebisa; kan dhiyaatu yeroo namni biraa erga sanaa galmeewwan sana hin jijjiirin qofa. Gabatee akkuma jirutti eeguun hojii dhaabbate haqa malee galmee tokkollee hin jijjiiru. Karaa kamiinuu, Paanela Bulchaa, Rakkoolee, Deebisuu keessatti galmaa'a."
+  "scrum-history-checkpoint-hint": "Duubatti deebisuun galmee jijjiirame hunda akkuma duraan ture deebisa; kan dhiyaatu yeroo namni biraa erga sanaa galmeewwan sana hin jijjiirin qofa. Gabatee akkuma jirutti eeguun hojii dhaabbate haqa malee galmee tokkollee hin jijjiiru. Karaa kamiinuu, Paanela Bulchaa, Rakkoolee, Deebisuu keessatti galmaa'a.",
+  "daily-standup": "Walgahii guyyaa guyyaa",
+  "dailyStandupPopup-title": "Walgahii guyyaa guyyaa",
+  "standup-minutes": "Daqiiqaa nama tokkoof",
+  "standup-shuffle": "Walmakaa",
+  "standup-total": "Waliigala: __time__",
+  "standup-done": "Walgahichi __time__ fudhate."
 }

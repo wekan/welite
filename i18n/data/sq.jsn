@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Të mbahen të gjitha regjistrimet siç janë tani, përfshirë ndryshimet që veprimi i ndalur ka shkruar tashmë?",
   "scrum-history-checkpoint-counts": "U shkruan __applied__ nga __total__ ndryshime, __pending__ nuk u shkruan dhe __conflicted__ janë ndryshuar ndërkohë nga dikush tjetër.",
   "scrum-history-checkpoint-rollback": "Kthe prapa",
-  "scrum-history-checkpoint-hint": "Kthimi prapa e kthen çdo regjistrim të ndryshuar në gjendjen e mëparshme; ofrohet vetëm kur askush tjetër nuk i ka ndryshuar këto regjistrime ndërkohë. Mbajtja e tabelës siç është heq veprimin e ndalur dhe nuk ndryshon asnjë regjistrim. Të dyja zgjedhjet regjistrohen te Paneli i administratorit, Problemet, Rikuperimi."
+  "scrum-history-checkpoint-hint": "Kthimi prapa e kthen çdo regjistrim të ndryshuar në gjendjen e mëparshme; ofrohet vetëm kur askush tjetër nuk i ka ndryshuar këto regjistrime ndërkohë. Mbajtja e tabelës siç është heq veprimin e ndalur dhe nuk ndryshon asnjë regjistrim. Të dyja zgjedhjet regjistrohen te Paneli i administratorit, Problemet, Rikuperimi.",
+  "daily-standup": "Takimi i përditshëm",
+  "dailyStandupPopup-title": "Takimi i përditshëm",
+  "standup-minutes": "Minuta për person",
+  "standup-shuffle": "Përziej",
+  "standup-total": "Gjithsej: __time__",
+  "standup-done": "Takimi zgjati __time__."
 }

@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Hlayisa rhekhodo yin'wana na yin'wana hilaha yi nga hakona sweswi, ku katsa na ku cinca loku ntirho lowu yimeke se wu ku tsaleke?",
   "scrum-history-checkpoint-counts": "__applied__ ka __total__ ka ku cinca ku tsariwile, __pending__ a ku tsariwanga, naswona __conflicted__ ku cinciwile hi un'wana ku sukela kwalaho.",
   "scrum-history-checkpoint-rollback": "Tlherisela endzhaku",
-  "scrum-history-checkpoint-hint": "Ku tlherisela endzhaku ku vuyisa rhekhodo yin'wana na yin'wana leyi cinciweke hilaha a yi ri hakona khale; swi nyikiwa ntsena loko ku ri hava un'wana loyi a cinceke tirhekhodo toleto ku sukela kwalaho. Ku hlayisa bodo hilaha yi nga hakona ku susa ntirho lowu yimeke naswona a ku cinci tirhekhodo. Hi ndlela yihi na yihi, swi tsariwa eka Phanele ya valawuri, Swiphiqo, Ku Vuyisela."
+  "scrum-history-checkpoint-hint": "Ku tlherisela endzhaku ku vuyisa rhekhodo yin'wana na yin'wana leyi cinciweke hilaha a yi ri hakona khale; swi nyikiwa ntsena loko ku ri hava un'wana loyi a cinceke tirhekhodo toleto ku sukela kwalaho. Ku hlayisa bodo hilaha yi nga hakona ku susa ntirho lowu yimeke naswona a ku cinci tirhekhodo. Hi ndlela yihi na yihi, swi tsariwa eka Phanele ya valawuri, Swiphiqo, Ku Vuyisela.",
+  "daily-standup": "Nhlengeletano ya siku na siku",
+  "dailyStandupPopup-title": "Nhlengeletano ya siku na siku",
+  "standup-minutes": "Timinete hi munhu",
+  "standup-shuffle": "Pfanganisa",
+  "standup-total": "Hinkwaswo: __time__",
+  "standup-done": "Nhlengeletano yi teke __time__."
 }

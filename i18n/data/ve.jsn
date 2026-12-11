@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Vhulunga rekhodo iṅwe na iṅwe nga he ya vha ngaho zwino, hu tshi katelwa tshanduko dze mushumo wo imaho wa dzi ṅwala?",
   "scrum-history-checkpoint-counts": "Tshanduko dza __applied__ kha __total__ dzo ṅwalwa, __pending__ a dzo ngo ṅwalwa, na __conflicted__ dzo shandukiswa nga muṅwe muthu u bva zwenezwo.",
   "scrum-history-checkpoint-rollback": "Vhuisa murahu",
-  "scrum-history-checkpoint-hint": "U vhuisa murahu hu vhuisa rekhodo iṅwe na iṅwe yo shandukaho nga he ya vha ngaho kale; hu ṋewa fhedzi musi hu si na muṅwe o shandukisaho rekhodo idzo u bva zwenezwo. U vhulunga bodo nga he ya vha ngaho hu bvisa mushumo wo imaho nahone a hu shandukisi rekhodo. Nga nḓila iṅwe na iṅwe, zwi rekhodiwa kha Phanele ya mulanguli, Thaidzo, U vhuedzedza."
+  "scrum-history-checkpoint-hint": "U vhuisa murahu hu vhuisa rekhodo iṅwe na iṅwe yo shandukaho nga he ya vha ngaho kale; hu ṋewa fhedzi musi hu si na muṅwe o shandukisaho rekhodo idzo u bva zwenezwo. U vhulunga bodo nga he ya vha ngaho hu bvisa mushumo wo imaho nahone a hu shandukisi rekhodo. Nga nḓila iṅwe na iṅwe, zwi rekhodiwa kha Phanele ya mulanguli, Thaidzo, U vhuedzedza.",
+  "daily-standup": "Muṱangano wa ḓuvha ḽiṅwe na ḽiṅwe",
+  "dailyStandupPopup-title": "Muṱangano wa ḓuvha ḽiṅwe na ḽiṅwe",
+  "standup-minutes": "Mimunithi nga muthu",
+  "standup-shuffle": "Ṱanganya",
+  "standup-total": "Zwoṱhe: __time__",
+  "standup-done": "Muṱangano wo dzhia __time__."
 }

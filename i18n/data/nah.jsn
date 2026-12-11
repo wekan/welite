@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "¿Xicpiya nochi tlahcuilolli quen ca axcan, ica tlapatlaliztli tlen tequitiliztli omoquetz ye oquintlahcuilo?",
   "scrum-history-checkpoint-counts": "__applied__ itech __total__ tlapatlaliztli otlahcuiloloqueh, __pending__ amo, ihuan __conflicted__ oquinpatla occe tlacatl satepan.",
   "scrum-history-checkpoint-rollback": "Xiccuepa",
-  "scrum-history-checkpoint-hint": "Tlacuepaliztli quicuepa nochi tlahcuilolli tlapatlalli quen catca achtopa; zan momaca ihcuac ayac occe oquinpatla inon tlahcuilolli satepan. Intla ticpiya huapalli quen ca moquixtia tequitiliztli tlen omoquetz ihuan amo mopatla tlahcuilolli. Quemeh ihuan quemeh, motlahcuiloa ipan Admin Panel, Problems, Recovery."
+  "scrum-history-checkpoint-hint": "Tlacuepaliztli quicuepa nochi tlahcuilolli tlapatlalli quen catca achtopa; zan momaca ihcuac ayac occe oquinpatla inon tlahcuilolli satepan. Intla ticpiya huapalli quen ca moquixtia tequitiliztli tlen omoquetz ihuan amo mopatla tlahcuilolli. Quemeh ihuan quemeh, motlahcuiloa ipan Admin Panel, Problems, Recovery.",
+  "daily-standup": "Sesen tonalli nechicoliztli",
+  "dailyStandupPopup-title": "Sesen tonalli nechicoliztli",
+  "standup-minutes": "Cahuitl ic cecen tlacatl",
+  "standup-shuffle": "Xiquinahuatequi",
+  "standup-total": "Mochi: __time__",
+  "standup-done": "In nechicoliztli oquiz __time__."
 }

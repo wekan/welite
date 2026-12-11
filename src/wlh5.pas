@@ -3811,6 +3811,41 @@ end;
 function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId: string; Writable: Boolean;
   const FilterView: string; PlainLinks, PlainSource: Boolean): string;
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
+  Standup: string;
+  function StandupPopup: string;
+  var Rows, People: TWLRows; Person: TWLRow; Minutes, Caption, Settings: string;
+  begin
+    Result := '';
+    if S.UserId='' then Exit;
+    Settings := SharedFirstDocument(Db,'settings');
+    if Settings='' then Settings:='{}';
+    Rows := Db.Query('SELECT COALESCE(json_extract(settings_json,''$.scrum.standupMinutes''),2) '+
+      'FROM boards WHERE id='+QuotedStr(BoardId)+
+      ' AND COALESCE(json_type(settings_json,''$.scrum.standupTimer''),'''')<>''false'''+
+      ' AND COALESCE(json_type('+QuotedStr(Settings)+',''$.featureStates.standup-timer''),'''')<>''false'';');
+    if Length(Rows)=0 then Exit;
+    Minutes := Rows[0][0];
+    People := Db.Query('SELECT COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,m.userId) '+
+      'FROM board_members m LEFT JOIN users u ON u.id=m.userId WHERE m.boardId='+QuotedStr(BoardId)+
+      ' AND m.isActive=1 ORDER BY m.userId;');
+    Caption := Words.Text('dailyStandupPopup-title','Daily standup');
+    Result := '<template class="js-pop-over-template" data-pop="daily-standup" data-popup="dailyStandupPopup" data-title="'+
+      HtmlAttr(Caption)+'"><div class="header"><span class="header-title">'+E(Caption)+
+      '</span><a class="close-btn js-close-pop-over" href="#" aria-label="'+HtmlAttr(Words.Text('close','Close'))+
+      '">&times;</a></div><div class="content"><div class="daily-standup js-daily-standup" data-minutes="'+HtmlAttr(Minutes)+
+      '" data-total="'+HtmlAttr(Words.Text('standup-total','Total: __time__'))+'" data-done="'+
+      HtmlAttr(Words.Text('standup-done','The standup took __time__.'))+
+      '"><div class="js-standup-setup"><ol class="daily-standup-order">';
+    for Person in People do Result := Result+'<li>'+E(Person[0])+'</li>';
+    Result := Result+'</ol><button type="button" class="js-standup-shuffle">'+E(Words.Text('standup-shuffle','Shuffle'))+
+      '</button><p class="quiet">'+E(Words.Text('standup-minutes','Minutes per person'))+
+      ': <span class="js-standup-minutes"></span></p><button type="button" class="primary js-standup-start">'+
+      E(Words.Text('start','Start'))+'</button></div><div class="js-standup-live" hidden>'+
+      '<p class="daily-standup-position"></p><h3 class="daily-standup-speaker"></h3><p class="daily-standup-clock"></p>'+
+      '<p class="quiet daily-standup-total"></p><button type="button" class="primary js-standup-next">'+E(Words.Text('next','Next'))+
+      '</button><button type="button" class="js-standup-reset">'+E(Words.Text('stop','Stop'))+
+      '</button></div><p class="daily-standup-done" hidden></p></div></div></template>';
+  end;
   function SelectionLabels: string;
   var Labels:TWLRows; Row:TWLRow;
   begin
@@ -4024,6 +4059,7 @@ begin
     Result := Result + '<a class="member add-member js-manage-board-members" href="#" title="' +
       HtmlAttr(Words.Text('add-members', 'Add Members')) + '" aria-label="' + HtmlAttr(Words.Text('add-members', 'Add Members')) +
       '"><i class="fa fa-plus"></i></a>';
+  Standup := StandupPopup;
   Result := Result + '</div></div><h3><a class="board-header-btn js-open-board-menu js-board-info-on-my-boards" href="#" title="' +
     HtmlAttr(Words.Text('boardMenuPopup-title', 'Board Settings')) + '">' + E(Words.Text('boardMenuPopup-title', 'Board Settings')) +
     '</a></h3>' +
@@ -4033,11 +4069,13 @@ begin
       E(Words.Text('activities', 'Activities')) + '</h3><div class="activities js-sidebar-activities is-hidden"><template class="js-stamp-on-open">' +
       ActivityRows(Db, Words, BoardId, '', 50, PlainLinks, PlainSource) + '</template></div>', '') +
     '</div></div>' +
+    Standup +
     '<template class="js-pop-over-template" data-pop="board-menu" data-popup="boardInfoOnMyBoardsPopup" data-title="' + HtmlAttr(Words.Text('boardMenuPopup-title', 'Board Settings')) +
     '"><div class="header"><span class="header-title">' + E(Words.Text('boardMenuPopup-title', 'Board Settings')) +
     '</span><a class="close-btn js-close-pop-over" href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div>' +
     '<div class="content"><ul class="pop-over-list"><li><a class="js-open-archives" href="#"><i class="fa fa-archive"></i> ' +
     E(Words.Text('archived-items', 'Archived Items')) + '</a></li>' +
+    IfThen(Standup<>'', '<li><a class="js-open-daily-standup" href="#">'+E(Words.Text('daily-standup','Daily standup'))+'</a></li>', '') +
     // WeKan's Board announcement (#1566), for a board admin.
     IfThen((S.UserId <> '') and BoardCanAdmin(Db, S.UserId, BoardId), '<li><a class="js-open-board-announcement" href="#" ' +
       'data-pop="board-announcement" title="' + HtmlAttr(Words.Text('board-announcement', 'Board announcement')) + '"><i class="fa fa-bullhorn"></i> ' +

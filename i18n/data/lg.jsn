@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Kuuma buli kiwandiiko nga bwe kiri kati, nga mw'otwalidde enkyukakyuka omulimu ogwayimiridde ze gwali guwandiise dda?",
   "scrum-history-checkpoint-counts": "Enkyukakyuka __applied__ ku __total__ zaawandiikibwa, __pending__ tezaawandiikibwa, ate __conflicted__ zaakyusibwa omuntu omulala okuva olwo.",
   "scrum-history-checkpoint-rollback": "Zza emabega",
-  "scrum-history-checkpoint-hint": "Okuzza emabega kuzzaawo buli kiwandiiko ekyakyusibwa nga bwe kyali edda; kuweebwa kyokka nga tewali muntu mulala eyakyusa ebiwandiiko ebyo okuva olwo. Okukuuma olubaawo nga bwe luli kuggyawo omulimu ogwayimiridde era tekukyusa biwandiiko. Mu ngeri zombi, kiwandiikibwa mu Ekifo ky'abaddukanya, Ebizibu, Okuzzaawo."
+  "scrum-history-checkpoint-hint": "Okuzza emabega kuzzaawo buli kiwandiiko ekyakyusibwa nga bwe kyali edda; kuweebwa kyokka nga tewali muntu mulala eyakyusa ebiwandiiko ebyo okuva olwo. Okukuuma olubaawo nga bwe luli kuggyawo omulimu ogwayimiridde era tekukyusa biwandiiko. Mu ngeri zombi, kiwandiikibwa mu Ekifo ky'abaddukanya, Ebizibu, Okuzzaawo.",
+  "daily-standup": "Olukung'aana lwa buli lunaku",
+  "dailyStandupPopup-title": "Olukung'aana lwa buli lunaku",
+  "standup-minutes": "Edakiika buli muntu",
+  "standup-shuffle": "Tabula",
+  "standup-total": "Awamu: __time__",
+  "standup-done": "Olukung'aana lwatwala __time__."
 }

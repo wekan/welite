@@ -2444,5 +2444,11 @@
   "scrum-history-checkpoint-discard-confirm": "Conservar cada rechistro como ye agora, incluyindo os cambios que a operación aturada ya ha escrito?",
   "scrum-history-checkpoint-counts": "S'han escrito __applied__ de __total__ cambios, __pending__ no s'han escrito y __conflicted__ han estau cambiaus por atra persona dende alavez.",
   "scrum-history-checkpoint-rollback": "Reverte os cambios",
-  "scrum-history-checkpoint-hint": "Revertir torna cada rechistro cambiau a lo suyo estau anterior; esta opción nomás s'ofreix si dengún atro ha cambiau ixos rechistros dende alavez. Conservar o tablero como ye elimina a operación aturada y no cambia garra rechistro. En os dos casos, se rechistra en Panel d'administración, Problemas, Recuperación."
+  "scrum-history-checkpoint-hint": "Revertir torna cada rechistro cambiau a lo suyo estau anterior; esta opción nomás s'ofreix si dengún atro ha cambiau ixos rechistros dende alavez. Conservar o tablero como ye elimina a operación aturada y no cambia garra rechistro. En os dos casos, se rechistra en Panel d'administración, Problemas, Recuperación.",
+  "daily-standup": "Reunión diaria de pie",
+  "dailyStandupPopup-title": "Reunión diaria de pie",
+  "standup-minutes": "Minutos per persona",
+  "standup-shuffle": "Barreyar",
+  "standup-total": "En total: __time__",
+  "standup-done": "A reunión diaria ha durau __time__."
 }
