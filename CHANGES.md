@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Honor the due-date shortcut while a card is opening.
+  Chromium and macOS WebKit verified that the editor opens for the requested
+  card after a delayed response and closes with the card details.
+
 - Edit due dates from hovered minicards with `d`.
   Chromium and macOS WebKit verified opening the picker, saving and
   reopening a date while keeping card details closed, and honoring the
