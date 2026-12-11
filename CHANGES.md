@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Choose fields when importing a WeKan export from a card, list, or
+  swimlane menu. WebKit verifies that deselecting Comments excludes
+  source comments from JSON and ZIP card imports.
+
 - Import WeKan JSON and ZIP exports from Card Actions. The shared WebKit
   fixture verifies that the imported card lands below the selected card
   in the same list and swimlane.

@@ -3211,8 +3211,7 @@ end;
 
 // board.pug's sidebar: the board's members, the board menu (boardMenuPopup,
 // its Archived Items) and the Archive (archivesSidebar) with its restore.
-function BoardExportPopup(Words: TWLTranslator; const BoardId: string; const CardId: string = '';
-  const ListId: string = ''; Scoped: Boolean = False; NativeOnly: Boolean = False): string;
+function TransferFieldOptions(Words: TWLTranslator; CardScope, Scoped: Boolean): string;
 const
   Parts: array[0..16] of string = ('description','board-info','people','labels','dates','voting','custom-fields','board-header','activities','checklists','comments','attachments','subtasks',
     'poker','stickers','locations','dependencies');
@@ -3221,7 +3220,23 @@ const
     'poker-question','stickers','location','card-dependencies');
   Captions: array[0..16] of string = ('Description','Board info','People','Labels','Dates','Voting','Custom Fields','Board','Activities','Checklists','Comments','Attachments','Subtasks',
     'Planning Poker','Stickers','Location','Dependencies');
-var I: Integer; Base, BoardBase, Popup, Caption, Attributes: string;
+var I: Integer;
+begin
+  Result := '';
+  for I := Low(Parts) to High(Parts) do
+  begin
+    if (CardScope or Scoped) and (Parts[I] = 'board-header') then Continue;
+    if CardScope and (Parts[I] = 'activities') then Continue;
+    Result := Result + '<li><a class="flex js-export-field-toggle" href="#" data-field="' + Parts[I] +
+      '"' + IfThen(I > 6, ' data-document-only="true"', '') +
+      ' role="checkbox" aria-checked="true"><span class="materialCheckBox is-checked"></span><span>' +
+      E(Words.Text(Keys[I], Captions[I])) + '</span></a></li>';
+  end;
+end;
+
+function BoardExportPopup(Words: TWLTranslator; const BoardId: string; const CardId: string = '';
+  const ListId: string = ''; Scoped: Boolean = False; NativeOnly: Boolean = False): string;
+var Base, BoardBase, Popup, Caption, Attributes: string;
 begin
   BoardBase := '/api/boards/' + HtmlAttr(HTTPEncode(BoardId));
   Base := BoardBase;
@@ -3250,15 +3265,7 @@ begin
     Result := Result + '<li><a class="flex js-export-card-details-toggle" href="#" role="checkbox" aria-checked="true">' +
       '<span class="materialCheckBox is-checked"></span><span>' +
       E(Words.Text('export-card-details', 'Card details')) + '</span></a></li>';
-  for I := Low(Parts) to High(Parts) do
-  begin
-    if ((CardId <> '') or Scoped) and (Parts[I] = 'board-header') then Continue;
-    if (CardId <> '') and (Parts[I] = 'activities') then Continue;
-    Result := Result + '<li><a class="flex js-export-field-toggle" href="#" data-field="' + Parts[I] +
-      '"' + IfThen(I > 6, ' data-document-only="true"', '') +
-      ' role="checkbox" aria-checked="true"><span class="materialCheckBox is-checked"></span><span>' +
-      E(Words.Text(Keys[I], Captions[I])) + '</span></a></li>';
-  end;
+  Result := Result + TransferFieldOptions(Words, CardId <> '', Scoped);
   Result := Result + '</ul><ul class="pop-over-list export-board-pane-formats">';
   if NativeOnly then
     Exit(Result+'<li><a class="js-export-fields" download href="'+Base+'/export?download=1">WeKan JSON</a></li>'+
@@ -8271,6 +8278,7 @@ begin
       '" data-failed="'+HtmlAttr(Words.Text('import-scoped-failed','Import failed'))+
       '" data-not-wekan="'+HtmlAttr(Words.Text('import-not-wekan-export','That file is not a WeKan export'))+
       '"><div class="header"><span class="header-title js-scope-title"></span></div><div class="content">'+
+      '<ul class="pop-over-list export-scope-select">'+TransferFieldOptions(Words,False,True)+'</ul>'+
       '<label>'+E(Words.Text('import','Import'))+' / JSON, ZIP <input class="js-scope-import-file" type="file" accept=".json,application/json,.zip,application/zip"></label>'+
       '<p class="js-scope-import-status" role="status"></p></div></template>';
   WipPopup := '';
