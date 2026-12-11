@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST list moves
+
+- Move lists through REST. Cross-board moves place cards in the destination
+  swimlane and reuse a visible matching list when available. Explicit
+  positions count visible lists only.
+
 ## REST swimlane moves
 
 - Move and reorder swimlanes through REST. Cross-board moves replace the

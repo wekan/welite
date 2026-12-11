@@ -1083,4 +1083,5 @@ rest-unattached-custom-field.e2e.js
 rest-bulk-card-placement.e2e.js
 rest-comment-threads.e2e.js
 rest-swimlane-move.e2e.js
+rest-list-move.e2e.js
 rest-card-list-fields.e2e.js

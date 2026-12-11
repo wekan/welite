@@ -215,6 +215,7 @@ function SaveCardFieldValue(Db:TWLDb;const CardId,FieldId,Value,GuardSql:string;
 procedure ApiCardCustomField(aRequest: TRequest; aResponse: TResponse);// POST set card value
 procedure ApiLists(aRequest: TRequest; aResponse: TResponse);          // GET list / POST create
 procedure ApiList(aRequest: TRequest; aResponse: TResponse);
+procedure ApiListMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiListEdit(aRequest:TRequest;aResponse:TResponse);
 procedure ApiListArchive(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCopyCard(aRequest:TRequest;aResponse:TResponse);
@@ -17038,6 +17039,48 @@ begin
     QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
   SendJson(aResponse,Rows[0][0]);
+end;
+
+procedure ApiListMove(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId,Source,Board,ListId,Lane,Answer:string;
+    Body:TJSONObject; Field:TJSONData; Position:Int64; Number:Double; Code:Integer; Fmt:TFormatSettings;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  Source:=aRequest.RouteParams['boardId'];
+  ListId:=aRequest.RouteParams['listId'];
+  if not ApiAuthBoard(T,aResponse,UserId,Source,True) then Exit;
+  if aRequest.Content='' then Body:=TJSONObject.Create
+  else
+    try Body:=ExactObject(aRequest.Content);
+    except SendError(aResponse,400,'Expected a valid JSON object');Exit;end;
+  try
+    Board:=Body.Get('toBoardId',''); if Board='' then Board:=Source;
+    Lane:=Body.Get('toSwimlaneId','');
+    if Pos(#0,Board+Source+Lane+ListId)>0 then begin SendError(aResponse,400,'Invalid list move');Exit;end;
+    if not ApiAuthBoard(T,aResponse,UserId,Board,True) then Exit;
+    if not IsSiteAdmin(T.Db,UserId) and
+      (AssignedOnlyMember(T.Db,UserId,Source) or AssignedOnlyMember(T.Db,UserId,Board)) then
+    begin SendError(aResponse,403,'Board access forbidden');Exit;end;
+    Position:=-1;
+    Field:=Body.Find('position');
+    if (Field<>nil) and (Field.JSONType<>jtNull) then
+    begin
+      Fmt:=DefaultFormatSettings;Fmt.DecimalSeparator:='.';Fmt.ThousandSeparator:=#0;
+      Number:=MaxInt;
+      if Field.JSONType=jtNumber then Number:=Field.AsFloat
+      else if Field is TJSONString then
+      begin
+        if Trim(Field.AsString)='' then Number:=0
+        else if not TryStrToFloat(Trim(Field.AsString),Number,Fmt) then Number:=MaxInt;
+      end;
+      if IsNan(Number) or IsInfinite(Number) then Number:=MaxInt;
+      Position:=Trunc(Max(0,Min(Double(MaxInt),Number)));
+    end;
+    Code:=MoveRESTList(T.Db,UserId,Source,Board,ListId,Lane,Position,Answer);
+    if Code=200 then SendJson(aResponse,'{"_id":"'+StringToJSONString(ListId)+'"}')
+    else SendJson(aResponse,Answer,Code);
+  finally Body.Free;end;
 end;
 
 procedure ApiListEdit(aRequest:TRequest;aResponse:TResponse);

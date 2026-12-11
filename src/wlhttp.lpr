@@ -1091,6 +1091,7 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes/:swimlaneId/cards', rmGet, @ApiSwimlaneCards);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists', rmGet, @ApiLists);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists', rmPost, @ApiLists);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/lists/:listId/move', rmPost, @ApiListMove);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists/:listId', rmGet, @ApiList);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists/:listId', rmPut, @ApiListEdit);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists/:listId', rmDelete, @ApiListDelete);
