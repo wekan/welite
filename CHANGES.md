@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Report untitled OpenProject sprint and version links in import recovery.
+  Shared Chromium coverage verified the version-link diagnostic and that
+  its work package still imports.
+
 - Resolve OpenProject import links with trailing slashes. Shared Chromium
   coverage verified parent, sprint and version assignments.
 

@@ -6732,10 +6732,15 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     Link:=Obj(Links,Kind);
     Result:=Reference(Link);
     Name:=Trim(Str(Link,'title'));
-    if (Result='') and (Name='') then Exit;
+    if (Result='') and (Name='') and (Str(Link,'href')='') then Exit;
     Resource:=Resources.Get(Result,TJSONObject(nil));
     if Str(Resource,'name')<>'' then Name:=Trim(Str(Resource,'name'));
-    if Name='' then Exit('');
+    if Name='' then
+    begin
+      Path:='/_embedded/elements/'+IntToStr(I)+'/_links/'+Kind;
+      Note('untitled '+Kind+' was not imported');
+      Exit('');
+    end;
     Name:=Copy(Name,1,200);
     if Result='' then Result:='title:'+Copy(Name,1,194);
     if (Length(Result)>200) or (Pos(#0,Result)>0) then Exit('');
