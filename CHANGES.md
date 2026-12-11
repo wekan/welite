@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Mirror board search step arrows on right-to-left pages. Chromium and
+  macOS WebKit verified arrow direction and next and previous result
+  navigation in Arabic and English.
+
 - Mirror the History back arrow on right-to-left pages. Chromium and
   macOS WebKit verified the arrow direction and return to the board in
   Arabic and English.
