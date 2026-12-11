@@ -233,6 +233,9 @@ so a WeKan link opens the same page in WeLite.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
+  make the upstream attachment thumbnail browser fixture seed WeLite's hashed
+  attachment store, then verify access and conditional responses. Both cases
+  currently return 404 on the fixtures before the cache assertions;
   remaining regex metacharacter and flag support in string-template fields on
   hosts without PCRE2, including variable-width unbounded repeats whose bodies can match empty text
   or whose expansion exceeds the subject-length and memory budget, lazy ranges with an inner minimum greater than one that exceed the bounded expansion budget, and other finite repeats beyond that budget; the remaining minicard badges,
