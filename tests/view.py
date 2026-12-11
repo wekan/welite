@@ -2337,6 +2337,9 @@ def http_checks(server, tmp, backend):
             (b'static char sample_bits[] = {0x01};', 200),
             (b'static short sample_bits[] = {0x0001,};', 200),
             (b'static char sample_bits[] = {,0x01};', 302),
+            (b'static char sample_bits[] = {0x01}; /* comment */', 200),
+            (b'static char sample_bits[] = {0x01}; extra', 302),
+            (b'static char sample_bits[] = {0x01}; /* incomplete', 302),
         ):
             payload = xbm_header + definition
             status, _, page, _ = upload('sample.xbm', 'image/x-xbitmap', payload, owner)

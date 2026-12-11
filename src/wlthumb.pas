@@ -107,7 +107,7 @@ var Input, Name, Token: RawByteString;
       else if Copy(Input, At, 2) = '/*' then
       begin
         Closing := Pos('*/', Input, At + 2);
-        if Closing = 0 then begin At := Length(Input) + 1; Exit; end;
+        if Closing = 0 then begin Result := '/'; At := Length(Input) + 1; Exit; end;
         At := Closing + 2;
       end
       else Break;
@@ -174,7 +174,7 @@ begin
     end;
   Token := NextToken;
   if Token = ',' then Token := NextToken;
-  Result := (Token = '}') and (NextToken = ';');
+  Result := (Token = '}') and (NextToken = ';') and (NextToken = '');
 end;
 
 function IsWBMP(const MimeType: string): Boolean;
