@@ -435,10 +435,27 @@ begin
   end;
 end;
 
+function BotThreadOrder(Left, Right: Pointer): Integer;
+begin
+  Result := CompareStr(Str(TJSONObject(Left), 'When'), Str(TJSONObject(Right), 'When'));
+end;
+
+procedure AddBotComments(Db: TWLDb; const BoardId, CardId: string; Thread: TJSONArray);
+var Rows: TWLRows; Row: TWLRow;
+begin
+  Rows := Db.Query('SELECT c.text,COALESCE(u.username,''''),COALESCE(c.createdAt,'''') ' +
+    'FROM card_comments c LEFT JOIN users u ON u.id=c.userId WHERE c.cardId=' + Q(CardId) +
+    ' AND (c.boardId IS NULL OR c.boardId=' + Q(BoardId) + ') ORDER BY c.createdAt,c.id;');
+  for Row in Rows do
+    Thread.Add(TJSONObject.Create(['Kind', 'comment', 'Who', Row[1],
+      'When', StringReplace(Copy(Row[2], 1, 16), 'T', ' ', []), 'Text', Row[0]]));
+end;
+
 procedure AddBotColumns(Db: TWLDb; const BoardId, SelectedCard: string; Data: TJSONObject; Words: TWLTranslator);
 var Rows: TWLRows; Columns, Cards, Runs, Live, Events, Thread: TJSONArray;
   Card, Run, View, Drawer, Entry: TJSONObject;
-  i, j, k, Running, Waiting: Integer; PreviousList, Status, Summary, Message, Tool: string;
+  i, j, k, Running, Waiting: Integer; PreviousList, Status, Summary, Message, Tool, WhenText: string;
+  EventAt: TJSONData;
 begin
   Columns := TJSONArray.Create;
   Data.Add('BotColumns', Columns);
@@ -473,6 +490,9 @@ begin
         Card.Add('Selected', True);
         Drawer := TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3]]);
         Data.Add('BotDrawer', Drawer);
+        Thread := TJSONArray.Create;
+        Drawer.Add('Thread', Thread);
+        AddBotComments(Db, BoardId, SelectedCard, Thread);
       end;
       for j := 0 to Runs.Count - 1 do
       begin
@@ -487,8 +507,6 @@ begin
           if Drawer <> nil then
           begin
             Drawer.Add('Run', View.Clone);
-            Thread := TJSONArray.Create;
-            Drawer.Add('Thread', Thread);
             if Run.Find('events') is TJSONArray then
             begin
               Events := Run.Arrays['events'];
@@ -499,8 +517,16 @@ begin
                 Message := Str(Entry, 'text');
                 Tool := Str(Entry, 'tool');
                 if Tool <> '' then Message := Trim(Tool + ' ' + Message);
+                EventAt := Entry.Find('at');
+                WhenText := '';
+                if EventAt <> nil then
+                  case EventAt.JSONType of
+                    jtNumber: if EventAt.AsInt64 > 0 then
+                      WhenText := FormatDateTime('yyyy-mm-dd hh:nn', UnixToDateTime(EventAt.AsInt64 div 1000));
+                    jtString: WhenText := StringReplace(Copy(EventAt.AsString, 1, 16), 'T', ' ', []);
+                  end;
                 Thread.Add(TJSONObject.Create(['Kind', 'event', 'IsEvent', True,
-                  'Who', Words.Text('bots', 'Bots'), 'Text', Message]));
+                  'Who', Words.Text('bots', 'Bots'), 'When', WhenText, 'Text', Message]));
               end;
             end;
           end;
@@ -515,6 +541,7 @@ begin
         end
         else View.Free;
       end;
+      if Drawer <> nil then Thread.Sort(@BotThreadOrder);
     end;
     Summary := Words.Text('bots-summary', '%s running, %s awaiting input');
     Summary := StringReplace(Summary, '%s', IntToStr(Running), []);

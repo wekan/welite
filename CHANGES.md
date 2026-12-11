@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show card comments alongside recorded bot events in the Bots drawer,
+  ordered by time. The shared Chromium case passed in both apps.
+
 - Open a card from the Bots sidebar to read the latest run’s recorded
   events. The shared Chromium case passed in both apps.
 
