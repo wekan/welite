@@ -41,8 +41,13 @@ def run(request,db,session):
     print('PASS: native attachment bytes and Unicode filename survive deletion and History restoration')
 
     card_url=f'/api/boards/protected/lists/{lid}/cards/card?token={session}'
+    def revision(url):
+        status, response_headers, body = request('GET', url)
+        assert status == 200 and response_headers.get('ETag'), (status, body)
+        return {'If-Match': response_headers['ETag']}
+
     def edit(field, value):
-        reply=request('PUT',card_url,json.dumps({field:value}).encode())
+        reply=request('PUT',card_url,json.dumps({field:value}).encode(),extra_headers=revision(card_url))
         assert reply[0]==200,reply
 
     def replay(method):
@@ -161,7 +166,7 @@ def run(request,db,session):
 
         previous=container_value()
         url=f'/api/boards/protected/{table}/{entity_id}?token={session}'
-        reply=request('PUT',url,json.dumps({field:changed}).encode())
+        reply=request('PUT',url,json.dumps({field:changed}).encode(),extra_headers=revision(url))
         assert reply[0]==200,reply
         assert container_value()==expected,(table,field,container_value())
         assert replay('undoLast')['undone'] and container_value()==previous,(table,field)
@@ -215,10 +220,12 @@ def run(request,db,session):
                 "SELECT value FROM card_custom_field_values WHERE cardId='card' AND customFieldId=?",
                 (field_id,)).fetchone()
 
-    assert custom_value() is None
+    with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO card_custom_field_values(cardId,customFieldId) VALUES('card',?)", (field_id,))
+    assert custom_value() == (None,)
     for text in ('First line\n日本語', 'Second value'):
         previous=custom_value()
-        reply=request('POST',field_url,json.dumps(dict(value=text)).encode())
+        reply=request('POST',field_url,json.dumps(dict(value=text)).encode(),extra_headers=revision(card_url))
         assert reply[0]==200,reply
         expected=custom_value()
         assert expected==(text,),expected
