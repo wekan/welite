@@ -109,6 +109,10 @@ begin
   Result:=nil;if not AuthSourceCurrent(Db) then Exit;
   Result:=Db.Query('SELECT id,COALESCE(json_extract(services_json,''$.password''),''''),COALESCE(loginDisabled,0),COALESCE(authenticationMethod,''password''),services_json,COALESCE(isAdmin,0),username '+
     'FROM users WHERE username='+QuotedStr(Username)+' COLLATE BINARY LIMIT 2;');
+  if (Length(Result)=0) and (Pos('@',Username)>0) then
+    Result:=Db.Query('SELECT id,COALESCE(json_extract(services_json,''$.password''),''''),COALESCE(loginDisabled,0),'+
+      'COALESCE(authenticationMethod,''password''),services_json,COALESCE(isAdmin,0),username FROM users u '+
+      'WHERE EXISTS(SELECT 1 FROM user_emails e WHERE e.userId=u.id AND lower(e.address)=lower('+QuotedStr(Username)+')) LIMIT 2;');
   if Length(Result)<>1 then begin Result:=nil;Exit;end;
   if Result[0][2]<>'0' then Result:=nil;
 end;
