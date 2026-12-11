@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Accept OpenProject imports with a top-level elements array. Shared Chromium
+  coverage verified that work packages survive when their completed sprint
+  is skipped because the export lacks Scrum snapshots.
+
 - Import OpenProject story points as numeric card fields. The shared
   Chromium round trip verified positive, zero and missing values.
 

@@ -6795,9 +6795,8 @@ begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
   begin
-    Embedded:=Obj(Source,'_embedded');
-    if Embedded=nil then raise EConvertError.Create('Invalid OpenProject collection');
-    Packages:=Embedded.Find('elements');
+    if RootEmbedded<>nil then Packages:=RootEmbedded.Find('elements');
+    if not (Packages is TJSONArray) then Packages:=TJSONObject(Source).Find('elements');
   end;
   if not (Packages is TJSONArray) then raise EConvertError.Create('Invalid OpenProject export');
   Result:=TJSONObject.Create;
