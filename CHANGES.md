@@ -2280,6 +2280,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Probe the OpenBSD ports and NetBSD pkgsrc WebP libraries in the HTTP test
   suite so those systems can exercise WebP decoding and encoding.
+- Let the Windows HTTP suite stage a supplied WebP DLL beside each test
+  executable and check thumbnail encoding and decoding.
 
 - Load an optional `libwebp.dll` beside the Windows executable for WebP
   thumbnail decoding and encoding. Native Windows verification is pending.

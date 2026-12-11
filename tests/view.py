@@ -41,7 +41,7 @@ OLD_CHROME = 'Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko
 IE = 'Mozilla/5.0 (Windows NT 6.1; Trident/7.0; rv:11.0) like Gecko'
 
 
-def load_test_webp():
+def load_test_webp(server=None):
     webp = None
     if sys.platform.startswith(('linux', 'freebsd')):
         webp_libraries = ('libwebp.so.7',)
@@ -52,6 +52,8 @@ def load_test_webp():
     elif sys.platform == 'darwin':
         webp_libraries = ('libwebp.7.dylib', '/opt/homebrew/opt/webp/lib/libwebp.7.dylib',
                           '/usr/local/opt/webp/lib/libwebp.7.dylib')
+    elif sys.platform == 'win32' and server is not None:
+        webp_libraries = (str(server.resolve().with_name('libwebp.dll')),)
     else:
         webp_libraries = ()
     for library in webp_libraries:
@@ -2104,7 +2106,9 @@ def http_checks(server, tmp, backend):
         status, headers, thumbnail, _ = request('GET', thumb_url, cookie=owner)
         assert status == 200
         assert headers['Cache-Control'] == 'private, no-store' and headers['X-Content-Type-Options'] == 'nosniff'
-        webp = load_test_webp()
+        webp = load_test_webp(server)
+        if sys.platform == 'win32' and server.with_name('libwebp.dll').is_file():
+            assert webp is not None, 'Could not load the staged libwebp.dll'
         if webp:
             webp.WebPGetInfo.argtypes = (ctypes.c_char_p, ctypes.c_size_t,
                                         ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int))
@@ -4266,7 +4270,10 @@ def main():
             result = subprocess.run([FPC, *flags, '-B', '-FU' + str(out), '-FE' + str(out), str(ROOT / 'src/wlhttp.lpr')],
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             assert result.returncode == 0, result.stdout
-            http_checks(out / 'wlhttp', tmp, backend)
+            server = out / ('wlhttp.exe' if sys.platform == 'win32' else 'wlhttp')
+            if sys.platform == 'win32' and os.environ.get('WELITE_TEST_WEBP_DLL'):
+                shutil.copyfile(os.environ['WELITE_TEST_WEBP_DLL'], server.with_name('libwebp.dll'))
+            http_checks(server, tmp, backend)
 
 
 if __name__ == '__main__':
