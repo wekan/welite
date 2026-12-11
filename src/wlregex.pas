@@ -1153,9 +1153,9 @@ var
     Choices:array of array of Word;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
-    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax,OptionalMinWidth:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
     MaxAtoms,ExpansionLimit:SizeInt;
-    MinWidth, CaptureRecords:Int64;
+    MinWidth, OptionalMinWidth, CaptureRecords:Int64;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
@@ -1753,7 +1753,7 @@ var
           if not ReadQuantifier then Exit;
           if ExpandExactCounts and (Depth>0) and
              (Atom.Minimum=Atom.Maximum) and (Atom.Minimum>1) and
-             (GroupWidth*Atom.Minimum<=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition))-GroupStart) then
+             (Int64(GroupWidth)*Atom.Minimum<=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition))-GroupStart) then
             FixedWidth:=False;
           if not FixedWidth then
           begin
@@ -1874,7 +1874,7 @@ var
                 else
                 begin
                   if not Atoms[BodyIndex].Assertion then
-                    Inc(OptionalMinWidth,Atoms[BodyIndex].Minimum*Atoms[BodyIndex].GroupWidth);
+                    Inc(OptionalMinWidth,Int64(Atoms[BodyIndex].Minimum)*Atoms[BodyIndex].GroupWidth);
                   Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
                 end;
               end;

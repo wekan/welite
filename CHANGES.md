@@ -20,7 +20,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Portable repeat expansion checks the total number of capture records
   before copying iteration histories. Over-budget patterns preserve the
-  original template token.
+  original template token. Width calculations use 64-bit arithmetic
+  before checking the expansion budget.
 
 ## Nullable String Template repeat coverage
 
