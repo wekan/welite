@@ -2275,6 +2275,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Shared Chromium coverage checks both captures in minicards and card details.
   The same budget handles long exact counts inside fixed-width repeated
   groups and preserves captures from their last iteration.
+  The shared Chromium case verifies this capture on minicards and in card details.
 
 - All 15 shared History cases for card and container fields, dependencies,
   voting, and planning poker passed in macOS WebKit on Weddy and WeLite.
