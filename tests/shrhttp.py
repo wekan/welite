@@ -69,6 +69,9 @@ custom_field_lifecycle = os.environ.get('WELITE_SHARED_CUSTOM_FIELD_LIFECYCLE') 
 graph_snapshot_only = os.environ.get('WELITE_SHARED_GRAPH_SNAPSHOT') == '1'
 relation_scope_only = os.environ.get('WELITE_SHARED_RELATION_SCOPE') == '1'
 definition_roundtrip = os.environ.get('WELITE_SHARED_DEFINITION_ROUNDTRIP') == '1'
+dropdown_editor_only = os.environ.get('WELITE_SHARED_DROPDOWN_EDITOR') == '1'
+if dropdown_editor_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only or definition_roundtrip):
+    raise SystemExit('Run the dropdown editor fixture on its own')
 if definition_roundtrip and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only):
     raise SystemExit('Run the definition round-trip fixture on its own')
 if relation_scope_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only):
@@ -252,7 +255,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         WEKAN_PLAYWRIGHT_ALL='0',WEKAN_PLAYWRIGHT_WORKERS='1'),
                         check=True)
                     continue
-                if custom_field_lifecycle or definition_roundtrip:
+                if custom_field_lifecycle or definition_roundtrip or dropdown_editor_only:
                     password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
                     client.command({'insert': 'users', 'documents': [
                         dict(_id='u', username='user', services=dict(password=password))]})
@@ -265,7 +268,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     status, _, body = request('POST', '/users/login', dict(username='user', password='test-password'))
                     assert status == 200, (backend, status, body)
                     token = json.loads(body)['token']
-                    if definition_roundtrip:
+                    if dropdown_editor_only:
+                        check_dropdown_editor(request, client, database, token)
+                    elif definition_roundtrip:
                         client.command({'insert': 'cards', 'documents': [
                             dict(_id='definition-card', boardId='b', listId='l', title='Definition fixture')]})
                         from defapi import run_shared as check_definitions
