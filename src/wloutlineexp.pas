@@ -2445,10 +2445,10 @@ var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
   Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate,CycleNumber,CycleName,CycleStart,CycleEnd,MilestoneId,MilestoneName:string;
   I,J:Integer; Number:Double; Decimal:TFormatSettings;
 
-  function DateText(const PropertyName:string; DayOnly:Boolean=False):string;
+  function DateText(const Value:string; DayOnly:Boolean=False):string;
   var At:TDateTime;
   begin
-    if not TryISO8601ToDate(Card.Get(PropertyName,''),At,True) then Exit('');
+    if not TryISO8601ToDate(Value,At,True) then Exit('');
     if DayOnly then Result:=FormatDateTime('yyyy-mm-dd',At)
     else Result:=FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss.zzz"Z"',At);
   end;
@@ -2513,7 +2513,7 @@ begin
         Estimate:=Fields.Get('Estimate','');
         if TryStrToFloat(Estimate,Number,Decimal) and not IsNan(Number) and not IsInfinite(Number) then
           Estimate:=FloatToStr(Number,Decimal) else Estimate:='';
-        Finished:=DateText('endAt'); CanceledAt:='';
+        Finished:=DateText(Card.Get('endAt','')); CanceledAt:='';
         if Fields.Get('Canceled','')='true' then begin CanceledAt:=Finished; Finished:=''; end;
         CycleName:=Fields.Get('Cycle','');
         CycleNumber:=''; CycleStart:=''; CycleEnd:=''; MilestoneId:=''; MilestoneName:='';
@@ -2542,8 +2542,8 @@ begin
             end;
         end;
         AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,Fields.Get('Project ID',''),
-          Fields.Get('Project',''),Creator,Owner,Tags,CycleNumber,CycleName,CycleStart,CycleEnd,DateText('createdAt'),'',
-          DateText('startAt'),'',Finished,CanceledAt,'',DateText('dueAt',True),Card.Get('parentId',''),'',MilestoneId,MilestoneName,''],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
+          Fields.Get('Project',''),Creator,Owner,Tags,CycleNumber,CycleName,CycleStart,CycleEnd,DateText(Card.Get('createdAt','')),'',
+          DateText(Card.Get('startAt','')),DateText(Fields.Get('Triaged','')),Finished,CanceledAt,'',DateText(Card.Get('dueAt',''),True),Card.Get('parentId',''),'',MilestoneId,MilestoneName,''],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;
