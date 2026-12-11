@@ -21,6 +21,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Greedy and lazy finite and open-ended repeats of optional fixed-width
   literals work with and without PCRE2. The portable engine bounds
   open-ended expansion by the subject length and its existing memory budget.
+  Finite repeats preserve the final capture of an optional long literal,
+  including an empty final iteration.
 
 ## Nested exact String Template repeats
 
