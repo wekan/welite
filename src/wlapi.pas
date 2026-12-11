@@ -17103,7 +17103,7 @@ end;
 
 procedure ApiBulkCards(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant;UserId,BoardId,ListId,Lane,DefaultLane,Parent,ParentSql,ParentGuard,CardId,Relations,Sql,Guard,WritePermission,LaneGuard:string;
-  Body,Entry,Item:TJSONObject;Input:TJSONData;Items,Reply:TJSONArray;Rows:TWLRows;I:Integer;
+  Body,Entry,Item:TJSONObject;Input,ParentField:TJSONData;Items,Reply:TJSONArray;Rows:TWLRows;I:Integer;
   function Permission(const Board:string;WriteAccess:Boolean):string;
   var Policy:TFieldPolicy;
   begin
@@ -17141,7 +17141,16 @@ begin
       LaneGuard:='';
       if Lane<>'' then LaneGuard:=' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+
         ' AND boardId='+QuotedStr(BoardId)+' AND archived=0)';
-      Parent:=Entry.Get('parentId','');ParentSql:='NULL';ParentGuard:='';
+      Parent:='';ParentSql:='NULL';ParentGuard:='';
+      ParentField:=Entry.Find('parentId');
+      if (ParentField<>nil) and (ParentField.JSONType<>jtNull) then
+      begin
+        if not (ParentField is TJSONString) then
+        begin Item.Add('error','Invalid parentId');Continue;end;
+        Parent:=ParentField.AsString;
+        if Pos(#0,Parent)>0 then
+        begin Item.Add('error','Invalid parentId');Continue;end;
+      end;
       if Parent<>'' then
       begin
         Rows:=T.Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(Parent)+' AND deletedAt IS NULL AND archived=0;');

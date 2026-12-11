@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST bulk card creation
+
+- Reject non-string parent IDs per entry and continue processing the batch.
+  All six shared card-parent cases passed in macOS WebKit on WeLite.
+
 ## Avatar and password submit browser coverage
 
 - Shared macOS WebKit tests verify that stored avatar URLs follow the
