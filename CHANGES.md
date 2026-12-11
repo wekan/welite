@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Let board admins mark an active bot run stopped from the card drawer.
+  Chromium verified the persisted status in both apps.
+
 - Show card comments alongside recorded bot events in the Bots drawer,
   ordered by time. The shared Chromium case passed in both apps.
 

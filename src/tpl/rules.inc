@@ -131,7 +131,7 @@ const TPL_RULES =
 '-thread">{{/* _, item */}}{{ range $.BotDrawer.Thread }}<li class="bots-thread-item is-{{.Kind}}"><di' +
 'v class="bots-thread-meta quiet">{{ if .IsEvent }}<i class="fa fa-cog"></i>{{ else }}<i class="fa fa-' +
 'comment-o"></i>{{ end }} {{.Who}} '#$c2#$b7' {{.When}}</div><div class="bots-thread-text">{{.Text}}</di' +
-'v></li>{{ end }}</ul>{{ if $.BotDrawer.Run }}{{ if $.BotDrawer.Run.Active }}<form class="bots-reply j' +
+'v></li>{{ end }}</ul>{{ if $.BotDrawer.Run }}{{ if $.BotDrawer.Run.CanReply }}<form class="bots-reply j' +
 's-bots-reply" data-run-id="{{$.BotDrawer.Run.ID}}"><textarea class="js-bots-reply-text" rows="3" plac' +
 'eholder="{{t $.L `bots-reply`}}" aria-label="{{t $.L `bots-reply`}}"></textarea><button class="primar' +
 'y" type="submit">{{t $.L "bots-send"}}</button></form>{{ end }}{{ end }}</aside>{{ end }}</div></temp' +

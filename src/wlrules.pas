@@ -29,6 +29,7 @@ uses SysUtils, Classes, fpjson, httpdefs, wldb, wltenant, wli18n;
 
 // The Rules page's content for a viewer who can see the board; '' when the
 // board is not there for them. BoardTitle is the board's title.
+function StopBotRun(const T: TWLTenant; const UserId: string; Args: TJSONArray; out Answer: string): Integer;
 function BotIntegrationMethod(const T: TWLTenant; const UserId, Name: string;
   Args: TJSONArray; out Answer: string): Integer;
 
@@ -507,6 +508,7 @@ begin
           if Drawer <> nil then
           begin
             Drawer.Add('Run', View.Clone);
+            Drawer.Objects['Run'].Add('Active', IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review']) >= 0);
             if Run.Find('events') is TJSONArray then
             begin
               Events := Run.Arrays['events'];
@@ -691,6 +693,52 @@ function MethodError(Code: Integer; const Error, Reason: string; out Answer: str
 begin
   Answer := '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Reason) + '"}';
   Result := Code;
+end;
+
+function StopBotRun(const T: TWLTenant; const UserId: string; Args: TJSONArray; out Answer: string): Integer;
+var Id, BoardId, Raw, Tbl, Scope, Guard, Status, Snapshot, Sql: string;
+  Rows: TWLRows; Run: TJSONObject; Policy: TFieldPolicy; Stamp: Int64;
+begin
+  if (Args.Count <> 1) or not (Args.Items[0] is TJSONString) then
+    Exit(MethodError(400, 'Match.Error', 'Expected a run ID', Answer));
+  Id := Args.Strings[0];
+  if (Id = '') or (Pos(#0, Id) > 0) or not CollectionTable(T.Db, 'botRuns', Raw, Tbl) then
+    Exit(MethodError(404, 'not-found', 'Bot run not found', Answer));
+  Scope := DocField('_id') + '=' + Q(Id) + ' AND ' + DocField('$s.p._id.t') + '=''string''';
+  Rows := T.Db.Query('SELECT json(_ferretdb_sjson) FROM ' + Tbl + ' WHERE ' + Scope + ';');
+  if Length(Rows) <> 1 then Exit(MethodError(404, 'not-found', 'Bot run not found', Answer));
+  Snapshot := Rows[0][0];
+  Run := ExactObject(PlainDocument(Snapshot));
+  try
+    BoardId := Str(Run, 'boardId');
+    if not BoardCanAdmin(T.Db, UserId, BoardId) then
+      Exit(MethodError(403, 'not-authorized', 'Board administration required', Answer));
+    Status := Str(Run, 'status');
+    if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review']) >= 0 then
+    begin
+      Stamp := NowMs;
+      Run.Delete('status'); Run.Add('status', 'stopped');
+      Run.Delete('updatedAt'); Run.Add('updatedAt', Stamp);
+      Run.Delete('finishedAt'); Run.Add('finishedAt', Stamp);
+      Policy := TFieldPolicy.Create(T.Db, UserId, BoardId, '');
+      try Guard := Policy.ScopeAdminExpression(True); finally Policy.Free; end;
+      Scope := Scope + ' AND json(_ferretdb_sjson)=' + Q(Snapshot);
+      Sql := 'BEGIN IMMEDIATE; SELECT CASE WHEN (' + Guard + ') AND (SELECT count(*) FROM ' +
+        Tbl + ' WHERE ' + Scope + ')=1 THEN 1 ELSE json(''Bot run changed'') END; UPDATE ' + Tbl +
+        ' SET _ferretdb_sjson=' + DocLiteral(Raw, TypedDocument(Run.AsJSON, Snapshot,
+        '{"updatedAt":"date","finishedAt":"date"}')) + ' WHERE ' + Scope + '; COMMIT;';
+      if not T.Db.Exec(Sql) then
+      begin
+        T.Db.Exec('ROLLBACK;');
+        Exit(MethodError(409, 'bot-run-conflict', 'Bot run changed', Answer));
+      end;
+      Status := 'stopped';
+    end;
+    Answer := '{"result":"' + StringToJSONString(Status) + '"}';
+    Result := 200;
+  finally
+    Run.Free;
+  end;
 end;
 
 function BotIntegrationMethod(const T: TWLTenant; const UserId, Name: string;
