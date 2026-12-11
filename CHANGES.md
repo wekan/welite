@@ -15,7 +15,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Record a History checkpoint when undoing or redoing list deletion.
   WebKit verifies that Ctrl+Z restores the list and adds a History row,
-  while Ctrl+Z in a text field leaves the board alone.
+  while Ctrl+Z in a text field leaves the board alone. Ctrl+Shift+Z deletes
+  the list again, and the next undo restores it with a new History row.
 
 - Choose fields when importing a WeKan export from a card, list, or
   swimlane menu. WebKit verifies that deselecting Comments excludes
