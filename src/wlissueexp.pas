@@ -513,8 +513,8 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject):string;
-var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions:TJSONObject;
-  Cards,Elements,Comments,Activities:TJSONArray;
+var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys:TJSONObject;
+  Cards,Elements,Comments,Activities,Definitions:TJSONArray;
   Values:TJSONData; Ranked:TStringList;
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
@@ -567,6 +567,27 @@ var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,V
     if Link<>nil then Links.Add(Relation,Link.Clone);
   end;
 
+  procedure AddCustomFields;
+  var Fields:TJSONObject; K:Integer; Name,ExportKey:string;
+  begin
+    if Definitions=nil then Exit;
+    Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
+    try
+      for K:=0 to Fields.Count-1 do
+      begin
+        Name:=Fields.Names[K];
+        ExportKey:=FieldKeys.Get(Name,'');
+        if ExportKey='' then
+        begin
+          ExportKey:='customField'+IntToStr(FieldKeys.Count+1);
+          FieldKeys.Add(Name,ExportKey);
+          Schema.Add(ExportKey,TJSONObject.Create(['name',Name]));
+        end;
+        Entry.Add(ExportKey,Fields.Items[K].Clone);
+      end;
+    finally Fields.Free; end;
+  end;
+
 begin
   Elements:=TJSONArray.Create;
   Embedded:=TJSONObject.Create(['elements',Elements]);
@@ -574,7 +595,9 @@ begin
   SprintLinks:=TJSONObject.Create; VersionLinks:=TJSONObject.Create;
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
   Ranked:=TStringList.Create; Positions:=TJSONObject.Create;
+  Schema:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
   try
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     AddPlanning('scrumSprints','sprints','Sprint','goal','finishDate',SprintLinks,True);
     AddPlanning('scrumReleases','versions','Version','notes','endDate',VersionLinks,False);
     IndexNames(Board.Arrays['lists'],'title',Lists);
@@ -596,6 +619,7 @@ begin
       Entry:=TJSONObject.Create(['id',Ids.Integers[CardId],'subject',Card.Get('title',''),
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
+      AddCustomFields;
       if Positions.Find(CardId)<>nil then Entry.Add('position',Positions.Integers[CardId]);
       Planning:=Card.Get('scrum',TJSONObject(nil));
       if Planning<>nil then
@@ -638,8 +662,9 @@ begin
       end;
       if Activities.Count=0 then Entry.Delete('_embedded');
     end;
+    if Schema.Count>0 then Embedded.Add('schemas',TJSONArray.Create([Schema.Clone]));
     Result:=Output.FormatJSON([],2);
-  finally Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
+  finally Schema.Free; FieldKeys.Free; Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
     Ids.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;

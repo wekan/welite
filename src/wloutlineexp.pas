@@ -8,7 +8,7 @@ uses fpjson;
 
 type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
 
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject;
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON; PreserveTypes:Boolean = False):TJSONObject;
 
 function PrimaryScrumReleaseId(Planning:TJSONObject):string;
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
@@ -1639,7 +1639,7 @@ begin
   finally Ids.Free; Labels.Free; ListNames.Free; Lines.Free; end;
 end;
 
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText):TJSONObject;
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText; PreserveTypes:Boolean):TJSONObject;
 var K,N,L:Integer; Source,Raw:TJSONData; Row,Definition,Settings:TJSONObject;
   Choices:TJSONArray; Field,Text:string;
 begin
@@ -1673,7 +1673,9 @@ begin
       else if (CheckboxText=ectYesNo) and (Raw.JSONType=jtBoolean) then Text:=IfThen(Raw.AsBoolean,'Yes','No')
       else if (CheckboxText=ectUppercase) and (Raw.JSONType=jtBoolean) then Text:=UpperCase(Raw.AsJSON)
       else Text:=ExportFieldValue(Raw,Choices);
-      Result.Add(Field,Text);
+      if PreserveTypes and (Raw.JSONType in [jtNumber,jtBoolean]) then
+        Result.Add(Field,Raw.Clone)
+      else Result.Add(Field,Text);
       Break;
     end;
   end;

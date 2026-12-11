@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Include selected custom fields in OpenProject work packages and embed the
+  field schema. Shared Chromium coverage verified text, numeric and checkbox
+  values and omission when custom fields are excluded.
+
 - Map Scrum backlog ranks to OpenProject work-package positions. Shared
   Chromium coverage verified rank order and omission when Scrum is excluded.
 
