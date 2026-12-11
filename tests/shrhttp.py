@@ -141,8 +141,14 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     try:
                         request('GET','/sign-in');return proc
                     except OSError:
-                        assert proc.poll() is None;time.sleep(.05)
-                proc.kill();proc.wait();raise AssertionError('HTTP startup timed out')
+                        if proc.poll() is not None:
+                            app_log.seek(0)
+                            raise AssertionError(f'WeLite exited with status {proc.returncode}:\n{app_log.read()}')
+                        time.sleep(.05)
+                proc.kill()
+                proc.wait()
+                app_log.seek(0)
+                raise AssertionError(f'WeLite HTTP startup timed out:\n{app_log.read()}')
             try:
                 wait_for_ferret()
                 if not strict_shared:
