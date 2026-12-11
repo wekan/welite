@@ -2283,6 +2283,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Let site admins switch the standup timer and retrospective board action
   on or off for the instance in Admin Panel / Settings / Features.
+  All five shared Scrum meeting cases passed in macOS WebKit, covering the
+  timer, retrospective board creation, visibility, and settings saves.
 
 - Let board admins configure the standup timer and retrospective action in
   HTML5 Scrum settings. The standup timebox accepts 1–15 minutes per person.
