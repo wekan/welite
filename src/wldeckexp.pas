@@ -10,9 +10,11 @@ function DeckExport(Board: TJSONObject): string;
 
 implementation
 
+uses wloutlineexp;
+
 function DeckExport(Board: TJSONObject): string;
 var Output, Stack, Card, Source, Row, People, Labels: TJSONObject;
-  Stacks, Lists, Cards, Users, Comments, LabelsSource, StackCards, CardLabels, Assigned, CardComments: TJSONArray;
+  Stacks, Lists, Cards, Users, Comments, LabelsSource, StackCards, CardLabels, Assigned, CardComments, Definitions: TJSONArray;
   Values: TJSONData;
   I, J, K, N: Integer;
   ListId, CardId, Name, Key: string;
@@ -23,6 +25,7 @@ begin
   People:=TJSONObject.Create;
   Labels:=TJSONObject.Create;
   try
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     Users:=Board.Arrays['users'];
     for I:=0 to Users.Count-1 do
     begin
@@ -50,7 +53,7 @@ begin
         Source:=Cards.Objects[J];
         if (Source.Get('listId','')<>ListId) or Source.Get('archived',False) then Continue;
         CardId:=Source.Get('_id','');
-        Card:=TJSONObject.Create(['title',Source.Get('title',''),'description',Source.Get('description','')]);
+        Card:=TJSONObject.Create(['title',Source.Get('title',''),'description',OutlineCardBody(Source,Definitions)]);
         StackCards.Add(Card);
         Name:=Source.Get('dueAt','');
         if Name<>'' then Card.Add('duedate',Name);

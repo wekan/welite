@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in Nextcloud Deck card descriptions. The
+  shared Chromium test verified independent selection of fields and descriptions.
+
 - Map selected Priority fields to todo.txt priority. The shared Chromium
   test verified active and completed priority syntax and label fallback.
 
