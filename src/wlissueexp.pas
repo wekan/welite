@@ -513,8 +513,8 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject):string;
-var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys:TJSONObject;
-  Cards,Elements,Comments,Activities,Definitions:TJSONArray;
+var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Blockers,Details:TJSONObject;
+  Cards,Elements,Comments,Activities,Definitions,Relations:TJSONArray;
   Values:TJSONData; Ranked:TStringList;
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
@@ -611,6 +611,49 @@ var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,V
     finally Fields.Free; end;
   end;
 
+  procedure AddBlocker(const Waiting,Blocking:string);
+  var Targets:TJSONArray; K,Number:Integer;
+  begin
+    if (Waiting=Blocking) or (Ids.Find(Waiting)=nil) or (Ids.Find(Blocking)=nil) then Exit;
+    Number:=Ids.Integers[Blocking];
+    Targets:=Blockers.Get(Waiting,TJSONArray(nil));
+    if Targets=nil then
+    begin
+      Targets:=TJSONArray.Create;
+      Blockers.Add(Waiting,Targets);
+    end;
+    for K:=0 to Targets.Count-1 do
+      if Targets.Integers[K]=Number then Exit;
+    Targets.Add(Number);
+  end;
+
+  procedure IndexBlockers;
+  var K,N:Integer; Source,Dependency:TJSONObject; Dependencies:TJSONArray; Origin,Target:string;
+  begin
+    for K:=0 to Cards.Count-1 do
+    begin
+      Source:=Cards.Objects[K];
+      if Source.Get('archived',False) then Continue;
+      Dependencies:=Source.Get('cardDependencies',TJSONArray(nil));
+      if Dependencies=nil then Continue;
+      Origin:=Source.Get('_id','');
+      for N:=0 to Dependencies.Count-1 do
+      begin
+        Dependency:=Dependencies.Objects[N];
+        Target:=Dependency.Get('cardId','');
+        case Dependency.Get('type','') of
+          'blocks': AddBlocker(Target,Origin);
+          'is-blocked-by': AddBlocker(Origin,Target);
+        end;
+      end;
+    end;
+  end;
+
+  function WorkPackageLink(Number:Integer):TJSONObject;
+  begin
+    Result:=TJSONObject.Create(['href','/api/v3/work_packages/'+IntToStr(Number)]);
+  end;
+
 begin
   Elements:=TJSONArray.Create;
   Embedded:=TJSONObject.Create(['elements',Elements]);
@@ -618,7 +661,7 @@ begin
   SprintLinks:=TJSONObject.Create; VersionLinks:=TJSONObject.Create;
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
   Ranked:=TStringList.Create; Positions:=TJSONObject.Create;
-  Schema:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
+  Schema:=TJSONObject.Create; FieldKeys:=TJSONObject.Create; Blockers:=TJSONObject.Create;
   try
     Definitions:=Board.Get('customFields',TJSONArray(nil));
     AddPlanning('scrumSprints','sprints','Sprint','goal','finishDate',SprintLinks,True);
@@ -634,6 +677,7 @@ begin
       Card:=Cards.Objects[I];
       if not Card.Get('archived',False) then Ids.Add(Card.Get('_id',''),Ids.Count+1);
     end;
+    IndexBlockers;
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I]; CardId:=Card.Get('_id','');
@@ -669,9 +713,10 @@ begin
       end;
       PersonLink('author',Card.Get('userId',''));
       ParentId:=Ids.Get(Card.Get('parentId',''),0);
-      if ParentId>0 then Links.Add('parent',TJSONObject.Create(['href','/api/v3/work_packages/'+IntToStr(ParentId)]));
+      if ParentId>0 then Links.Add('parent',WorkPackageLink(ParentId));
       Activities:=TJSONArray.Create;
-      Entry.Add('_embedded',TJSONObject.Create(['activities',Activities]));
+      Details:=TJSONObject.Create(['activities',Activities]);
+      Entry.Add('_embedded',Details);
       for J:=0 to Comments.Count-1 do
       begin
         Row:=Comments.Objects[J];
@@ -684,11 +729,22 @@ begin
         CopyDate(Row,Activity,'createdAt','createdAt');
         Activities.Add(Activity);
       end;
-      if Activities.Count=0 then Entry.Delete('_embedded');
+      if Activities.Count=0 then Details.Delete('activities');
+      Values:=Blockers.Find(CardId);
+      if Values is TJSONArray then
+      begin
+        Relations:=TJSONArray.Create;
+        Details.Add('relations',Relations);
+        for J:=0 to Values.Count-1 do
+          Relations.Add(TJSONObject.Create(['_type','Relation','type','blocked',
+            '_links',TJSONObject.Create(['from',WorkPackageLink(Ids.Integers[CardId]),
+              'to',WorkPackageLink(Values.Items[J].AsInteger)])]));
+      end;
+      if Details.Count=0 then Entry.Delete('_embedded');
     end;
     if Schema.Count>0 then Embedded.Add('schemas',TJSONArray.Create([Schema.Clone]));
     Result:=Output.FormatJSON([],2);
-  finally Schema.Free; FieldKeys.Free; Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
+  finally Blockers.Free; Schema.Free; FieldKeys.Free; Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
     Ids.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;

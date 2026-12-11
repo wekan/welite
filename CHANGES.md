@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export OpenProject blocking relations between selected work packages.
+  Shared Chromium coverage verified direction, deduplication and omission
+  when dependencies are excluded.
+
 - Export native OpenProject work-package estimate, progress, story points
   and spent time. Shared Chromium coverage verified their values and
   independent date and custom-field selection.
