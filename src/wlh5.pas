@@ -8277,7 +8277,9 @@ begin
       '" data-done="'+HtmlAttr(Words.Text('import-done','Imported:'))+
       '" data-failed="'+HtmlAttr(Words.Text('import-scoped-failed','Import failed'))+
       '" data-not-wekan="'+HtmlAttr(Words.Text('import-not-wekan-export','That file is not a WeKan export'))+
-      '"><div class="header"><span class="header-title js-scope-title"></span></div><div class="content">'+
+      '"><div class="header"><span class="header-title js-scope-title"></span>'+
+      '<a class="close-btn js-close-pop-over" href="#" aria-label="'+
+      HtmlAttr(Words.Text('close','Close'))+'">&times;</a></div><div class="content">'+
       '<ul class="pop-over-list export-scope-select">'+TransferFieldOptions(Words,False,True)+'</ul>'+
       '<label>'+E(Words.Text('import','Import'))+' / JSON, ZIP <input class="js-scope-import-file" type="file" accept=".json,application/json,.zip,application/zip"></label>'+
       '<p class="js-scope-import-status" role="status"></p></div></template>';

@@ -15,7 +15,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Choose fields when importing a WeKan export from a card, list, or
   swimlane menu. WebKit verifies that deselecting Comments excludes
-  source comments from JSON and ZIP card imports.
+  source comments from JSON and ZIP card imports, and that Close dismisses
+  the import popup without adding a card.
 
 - Import WeKan JSON and ZIP exports from Card Actions. The shared WebKit
   fixture verifies that the imported card lands below the selected card
