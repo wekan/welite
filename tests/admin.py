@@ -146,6 +146,20 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 ).fetchone() == ('moving-lane', 'moving-lane', 'done')
                 assert con.execute("SELECT scrum_category FROM lists WHERE id='legacy-list' AND boardId='lane-source'").fetchone() == ('done',)
             print('PASS: native cross-board swimlane move preserves shared list placement and Scrum revision')
+            with sqlite3.connect(db) as con:
+                member_id, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
+                con.execute('INSERT INTO user_emails(userId,address) VALUES(?,?)', (member_id,'Member@example.invalid'))
+            credentials = {'username':'MEMBER@example.invalid','password':'test-password'}
+            status, _, body = request('POST', '/sign-in', credentials)
+            assert status in (200, 303) and b'js-login-error' not in body, (status, body)
+            assert request('POST', '/users/login', credentials)[0] == 200
+            with sqlite3.connect(db) as con:
+                con.execute('INSERT INTO user_emails(userId,address) VALUES(?,?)', (user_id,'member@example.invalid'))
+            assert request('POST', '/users/login', credentials)[0] == 401
+            with sqlite3.connect(db) as con:
+                con.execute('DELETE FROM user_emails WHERE address IN (?,?)', ('Member@example.invalid','member@example.invalid'))
+            print('PASS: native email sign-in is case-insensitive and refuses ambiguous addresses')
+
             def site_delivery(session, change):
                 status, _, body = request('POST', '/_methods/setNotificationDelivery',
                                           json.dumps(['admin', None, 'tray', change]).encode(),

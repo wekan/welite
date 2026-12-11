@@ -15,7 +15,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Sign in with an email address through the existing password checks.
   WebKit also verifies username sign-in, logout, wrong-password refusal,
-  board creation and private board visibility.
+  board creation and private board visibility. Native HTTP tests verify
+  case-insensitive email lookup and reject addresses shared by two accounts.
 
 - Board admins can patch and reset integration webhook preferences
   through setNotificationDelivery. WebKit verifies those updates in
