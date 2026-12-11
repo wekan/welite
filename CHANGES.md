@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in Leo card bodies. Shared Chromium
+  coverage verified field selection and XML escaping for Leo and OPML.
+
 - Preserve selected custom fields in OPML notes. The shared Chromium test
   verified inclusion, omission and XML escaping.
 

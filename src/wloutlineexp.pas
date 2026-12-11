@@ -58,9 +58,24 @@ begin
   Result := StringReplace(Result, #9, '&#9;', [rfReplaceAll]);
 end;
 
+function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
+var Fields:TJSONObject; I:Integer;
+begin
+  Result:=Card.Get('description','');
+  if Definitions=nil then Exit;
+  Fields:=ExportCardFields(Card,Definitions);
+  try
+    for I:=0 to Fields.Count-1 do
+    begin
+      if Result<>'' then Result:=Result+#10;
+      Result:=Result+Fields.Names[I]+': '+Fields.Items[I].AsString;
+    end;
+  finally Fields.Free; end;
+end;
+
 function LeoBoard(Board:TJSONObject):string;
 var Lines,Bodies,Titles:TStringList; ListNames:TJSONObject;
-  Lists,Cards,Checks,Items:TJSONArray;
+  Lists,Cards,Checks,Items,Definitions:TJSONArray;
   Entry,Card,Check,Item:TJSONObject;
   ClosedList:TRegExpr;
   Sequence,I,J,K,N:Integer;
@@ -82,6 +97,7 @@ begin
   try
     Lines.LineBreak:=#10; Bodies.LineBreak:=#10; Titles.CaseSensitive:=True;
     Lists:=Board.Arrays['lists']; Cards:=Board.Arrays['cards'];
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     Checks:=Board.Arrays['checklists']; Items:=Board.Arrays['checklistItems'];
     for I:=0 to Lists.Count-1 do
     begin
@@ -107,7 +123,7 @@ begin
         CardId:=Card.Get('_id',''); Stamp:='1';
         if TryISO8601ToDate(Card.Get('createdAt',''),At,True) then Stamp:=FormatDateTime('yyyymmddhhnnss',At);
         NodeId:=OpenNode('  ',Card.Get('title',''),Stamp,ClosedList.Exec(Title));
-        Description:=Card.Get('description','');
+        Description:=OutlineCardBody(Card,Definitions);
         if Description<>'' then Bodies.Add('<t tx="'+NodeId+'">'+XmlText(Description,True)+'</t>');
         for K:=0 to Checks.Count-1 do
         begin
@@ -2782,7 +2798,7 @@ function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 var Lines, ListTitles, ListNames, LabelNames: TStringList;
   Spaces, TagSeparators, ChecklistText, ClosedList: TRegExpr;
   Lists, Cards, Labels, Checklists, Items, CardLabels, Definitions: TJSONArray;
-  Entry, Card, Checklist, Item, Fields: TJSONObject;
+  Entry, Card, Checklist, Item: TJSONObject;
   I, J, K, N, L, CardLine, CheckLine: Integer;
   Title, ListTitle, Task, Tag, Description, RawLine, DescriptionLine, Clock, Box, Category, Created, ListOfCard: string;
   Due: TDateTime;
@@ -2893,18 +2909,7 @@ begin
         if Opml then
         begin
           Task := '      <outline text="' + XmlText(Card.Get('title', '')) + '"';
-          Description := Card.Get('description', '');
-          if Definitions <> nil then
-          begin
-            Fields := ExportCardFields(Card, Definitions);
-            try
-              for J := 0 to Fields.Count - 1 do
-              begin
-                if Description <> '' then Description := Description + #10;
-                Description := Description + Fields.Names[J] + ': ' + Fields.Items[J].AsString;
-              end;
-            finally Fields.Free; end;
-          end;
+          Description := OutlineCardBody(Card, Definitions);
           if Description <> '' then Task := Task + ' _note="' + XmlText(Description) + '"';
           if Box = 'x' then Task := Task + ' _complete="true"';
           Created := RfcDate(Card.Get('createdAt', ''));
