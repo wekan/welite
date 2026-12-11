@@ -16,7 +16,7 @@ import subprocess
 import tempfile
 import time
 from urllib.parse import urlencode,urlsplit,parse_qs
-from wire import Client,DateMs,Long,Regex
+from wire import Client,DateMs,Long,Regex,encode
 from layout import Forms
 from signin import signed_in
 from custapi import run_shared as check_custom_api
@@ -82,6 +82,27 @@ if strict_shared and upstream:
 with sqlite3.connect(':memory:') as con:
     compiled_short = bool(con.execute("SELECT sqlite_compileoption_used('ENABLE_8_3_NAMES=2')").fetchone()[0])
     assert compiled_short == strict_shared, 'Python SQLite must use the selected sidecar mode'
+def check_dropdown_editor(request, client, token):
+    options = [
+        dict(_id='z', name='Mapped', openProjectHref='/api/v3/users/9', extra=Long(9007199254740993)),
+        dict(_id='a', name='Second'),
+    ]
+    doc = dict(_id='ordered-options', name='Ordered', type='dropdown', boardIds=['b'],
+               settings=dict(dropdownItems=options))
+    assert client.command({'insert': 'customFields', 'documents': [doc]})['n'] == 1
+    old = [dict(id=item['_id'], name=item['name']) for item in options]
+    def edit(previous, items):
+        return request('POST', '/_methods//customFields/update',
+                       json.dumps([{'_id': doc['_id']}, {'$set': {'settings.dropdownItems':
+                                   dict(previous=previous, items=items)}}]).encode(),
+                       cookie='meteor_login_token='+token)
+    status, _, body = edit(old, old[::-1])
+    assert status == 200, (status, body)
+    saved = client.find('customFields', doc['_id'])[0]['settings']['dropdownItems']
+    assert [encode(item) for item in saved] == [encode(item) for item in options[::-1]], saved
+    assert edit(old, old)[0] == 400
+    print('PASS: shared card dropdown reorder preserves BSON options and rejects stale order')
+
 def port():
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));return sock.getsockname()[1]
 with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as directory:
@@ -229,6 +250,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         from defapi import run_shared as check_definitions
                         check_definitions(lambda method, path, data: request(method, path, data, token),
                                           client, database, 'b', 'u', roundtrip=True)
+                        check_dropdown_editor(request, client, token)
+
                     else:
                         check_custom_api(request, client, database, token, lifecycle_only=True)
                     continue

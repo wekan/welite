@@ -11170,6 +11170,15 @@ function DropdownPickerSql(Db: TWLDb; const FieldId: string; Edit: TJSONData;
 var Previous, Items, Added: TJSONArray; Settings: TJSONObject; Row: TJSONData;
   Existing: TWLRows; Used: TStringList; i, j: Integer; Id, Name, Scope, Bindings: string; Guid: TGUID;
   NativeOptions: Boolean;
+  ParentTable, OptionArray, SchemaArray, OrderJson, Match, Reordered: string;
+
+  function OrderedArray(const Expr:string):string;
+  begin
+    Result:='(SELECT json_group_array(json(item)) FROM (SELECT json_extract('+Expr+', ''$[''||o.key||'']'') item '+
+      'FROM json_each('+OrderJson+') requested JOIN json_each('+OptionArray+') o '+
+      'ON json_extract(o.value,''$._id'')=requested.value ORDER BY requested.key))';
+  end;
+
 
   function OptionGuard(const OptionId, OptionName: string): string;
   begin
@@ -11190,7 +11199,19 @@ begin
   if Items.Count > 500 then Exit;
   Scope := ' FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(FieldId);
   NativeOptions := Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''custom_field_dropdown_items'' AND type=''table'';')) = 1;
-  Existing := Db.Query('SELECT id,name' + Scope + ' ORDER BY sort,id;');
+  if NativeOptions then Existing := Db.Query('SELECT id,name' + Scope + ' ORDER BY sort,id;')
+  else
+  begin
+    Existing := Db.Query('SELECT table_name FROM _wl_models WHERE name=''custom_fields'';');
+    if Length(Existing)<>1 then Exit;
+    ParentTable := '"' + StringReplace(Existing[0][0], '"', '""', [rfReplaceAll]) + '"';
+    OptionArray := 'json_extract(_ferretdb_sjson,''$.settings.dropdownItems'')';
+    SchemaArray := 'json_extract(_ferretdb_sjson,''$.$s.p.settings.$s.p.dropdownItems.i'')';
+    Match := 'json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(FieldId)+
+      ' AND json_extract(_ferretdb_sjson,''$.$s.p._id.t'')=''string''';
+    Existing := Db.Query('SELECT json_extract(o.value,''$._id''),json_extract(o.value,''$.name'') FROM '+
+      ParentTable+',json_each('+OptionArray+') o WHERE '+Match+' ORDER BY o.key;');
+  end;
   if Previous.Count <> Length(Existing) then Exit;
   BeforeGuard := ' AND (SELECT count(*)' + Scope + ')=' + IntToStr(Previous.Count);
   AfterGuard := '(SELECT count(*)' + Scope + ')=' + IntToStr(Items.Count);
@@ -11248,6 +11269,32 @@ begin
         AfterGuard := AfterGuard + ' AND EXISTS(SELECT 1' + Scope + ' AND id=' + QuotedStr(Used[i]) +
           ' AND sort=' + IntToStr(i) + ')';
       end;
+    if not NativeOptions and (Used.Count>0) then
+    begin
+      OrderJson := '[';
+      for i:=0 to Used.Count-1 do
+      begin
+        if i>0 then OrderJson:=OrderJson+',';
+        Row:=TJSONString.Create(Used[i]);
+        try OrderJson:=OrderJson+Row.AsJSON;finally Row.Free;end;
+      end;
+      OrderJson:=QuotedStr(OrderJson+']');
+      BeforeGuard:=BeforeGuard+' AND (SELECT count(*) FROM '+ParentTable+' WHERE '+Match+')=1';
+      for i:=0 to High(Existing) do
+        BeforeGuard:=BeforeGuard+' AND (SELECT json_extract('+OptionArray+','+
+          QuotedStr('$['+IntToStr(i)+']._id')+') FROM '+ParentTable+' WHERE '+Match+')='+QuotedStr(Existing[i][0]);
+      Mutation:=Mutation+'SELECT CASE WHEN (SELECT count(*) FROM '+ParentTable+
+        ' WHERE '+Match+' AND json_array_length('+OptionArray+')='+IntToStr(Used.Count)+
+        ' AND json_array_length('+SchemaArray+')='+IntToStr(Used.Count)+
+        ') = 1 THEN 1 ELSE json(''Dropdown order changed'') END; ';
+      Reordered:='json_set(_ferretdb_sjson,''$.settings.dropdownItems'',json('+OrderedArray(OptionArray)+
+        '),''$.$s.p.settings.$s.p.dropdownItems.i'',json('+OrderedArray(SchemaArray)+'))';
+      Mutation:=Mutation+'UPDATE '+ParentTable+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+
+        Reordered+') ELSE '+Reordered+' END WHERE '+Match+'; ';
+      for i:=0 to Used.Count-1 do
+        AfterGuard:=AfterGuard+' AND (SELECT json_extract('+OptionArray+','+
+          QuotedStr('$['+IntToStr(i)+']._id')+') FROM '+ParentTable+' WHERE '+Match+')='+QuotedStr(Used[i]);
+    end;
     Result := True;
   finally Used.Free; Settings.Free; end;
 end;
