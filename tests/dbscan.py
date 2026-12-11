@@ -9,7 +9,7 @@ import tempfile
 root=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='wldbscan-',dir=os.environ['TMPDIR']) as directory:
     tmp=Path(directory);db=tmp/'scan.db';scratch=tmp/'scratch'
-    values=['',None,'a,b','quote"x','CR\rLF\nCRLF\r\n','漢😀','x'*8190+'"z','a'*8191+'漢',"'; drop table sample; --"]
+    values=['',None,'a,b','quote"x','CR\rLF\nCRLF\r\n','漢😀','control\x02and literal ^B','x'*8190+'"z','a'*8191+'漢',"'; drop table sample; --"]
     values+=['header,"\r\n漢😀'+str(i)+'x'*16384 for i in range(20)]
     with sqlite3.connect(db) as con:
         con.execute('CREATE TABLE sample(id INTEGER PRIMARY KEY,value TEXT,tag TEXT)')

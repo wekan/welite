@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared CLI SQLite tests
 
+- Preserve control bytes in SQLite CLI CSV output so session identity and
+  streamed rows match linked SQLite. Session, scan and snapshot tests passed
+  with both backends.
+
 - Give the shared HTTP fixture enough browser-session idle time to reach
   the locale checks after the REST-only cases. Check the HTTP status before
   asserting Arabic direction and language. The linked SQLite suite passed.

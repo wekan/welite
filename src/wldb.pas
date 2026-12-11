@@ -272,6 +272,17 @@ begin
   finally Pieces.Free;end;
 end;
 
+var SqliteCsvMode: string = '.mode csv';
+
+procedure DetectSqliteEscapeOption;
+var Output: string;
+begin
+  // Newer SQLite shells escape control bytes by default, including in CSV.
+  if RunCommand('sqlite3',['-batch',':memory:','.mode csv --escape off','SELECT char(2);'],Output) and
+    (Pos(#2,Output)>0) then
+    SqliteCsvMode:='.mode csv --escape off';
+end;
+
 procedure WriteSqliteScript(const Sql,Extension:string;out Directory,Script:string);
 var InitSql,Text:string;Stream:TFileStream;
 begin
@@ -283,7 +294,7 @@ begin
     {$IFDEF UNIX}
     if fpChmod(PChar(Script),&600)<>0 then raise Exception.Create('Could not protect SQL scratch permissions');
     {$ENDIF}
-    Text:='.bail on'+#10+'.timeout 5000'+#10+'.mode csv'+#10+'.headers off'+#10+'PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA temp_store=MEMORY; '+ScriptSql(InitSql+Sql);
+    Text:='.bail on'+#10+'.timeout 5000'+#10+SqliteCsvMode+#10+'.headers off'+#10+'PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL; PRAGMA temp_store=MEMORY; '+ScriptSql(InitSql+Sql);
     if Text<>'' then Stream.WriteBuffer(Text[1],Length(Text));
   finally Stream.Free;end;
 end;
@@ -788,5 +799,9 @@ begin
     {$ENDIF}
   finally LeaveCriticalSection(FGate);if Held then LeaveCriticalSection(FGate);end;
 end;
+
+{$IFDEF WLDB_CLI}
+initialization DetectSqliteEscapeOption;
+{$ENDIF}
 
 end.
