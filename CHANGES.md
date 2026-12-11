@@ -2297,7 +2297,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   exact file bytes after restoration.
 
 - Show the filename and localized removal or restore state in attachment
-  History summaries. WebKit verifies the restored summary in both apps.
+  History summaries. WebKit verifies both removal and restore rows, including
+  removal rows that retain the filename only in the previous snapshot.
 
 - Undo and redo shared-store attachment restorations from History.
   The shared WebKit test verifies removal, restoration, undo and

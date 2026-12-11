@@ -17215,7 +17215,8 @@ begin
     Value := Values.Find('deleted');
     if (Value <> nil) and (Value.JSONType = jtBoolean) then
     begin
-      if Value.AsBoolean then Result := Words.Text('history-change-removed', 'Removed')
+      if Value.AsBoolean or ((Row.Get('changeType', '') = 'removed') and
+        not (Row.Find('newContent') is TJSONObject)) then Result := Words.Text('history-change-removed', 'Removed')
       else Result := Words.Text('history-change-restored', 'Restored');
       if Values.Get('name', '') <> '' then Result := Values.Get('name', '') + ' '#$E2#$80#$94' ' + Result;
       Exit;
