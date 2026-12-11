@@ -931,19 +931,34 @@ begin
     CompareMem(@Header[0], @Signature[0], SizeOf(Signature));
 end;
 
+function ReadIcon(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage;
+  out Pixels: TBytes): Boolean; forward;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
-var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes;
+var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage;
 begin
   Result := MimeType;
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') then Exit;
+    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.tga' then
+    if Ext = '.ico' then
+    begin
+      Icon := nil;
+      try
+        try
+          if (Input.Size >= 6) and (Input.Size <= MaxInputBytes) and ReadIcon(Input, Size, Icon, Pixels) then
+            Result := 'image/vnd.microsoft.icon';
+        except
+          // The file stays downloadable when its embedded image cannot be decoded.
+        end;
+      finally Icon.Free; end;
+    end
+    else if Ext = '.tga' then
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadTarga(Input, Size, Pixels) then
         Result := 'image/x-tga';

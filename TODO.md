@@ -235,7 +235,7 @@ so a WeKan link opens the same page in WeLite.
   beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual
   PAM), WBMP and QOI (including generic uploads), farbfeld, uncompressed and RLE TGA (8/16-bit grayscale,
   15/16/24/32-bit truecolor and indexed, including generic uploads), TIFF on Linux and macOS, PNG- or bitmap-backed
-  ICO, packed, indexed and planar RGB PCX (including generic uploads), and
+  ICO (including generic uploads), packed, indexed and planar RGB PCX (including generic uploads), and
   X10 and X11 XBM decoders.
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.

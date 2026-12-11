@@ -1175,6 +1175,9 @@ def run(request,database,administrator,member,base):
         ('truncated.tga', tga_555[:-1], 'application/octet-stream', None),
         ('fake.tga', b'not a Targa image', 'application/octet-stream', None),
         ('truncated-rle.tga', tga_rle[:-1], 'application/octet-stream', None),
+        ('valid.ICO', icon, 'image/vnd.microsoft.icon', (1, 1)),
+        ('truncated.ico', icon[:-1], 'application/octet-stream', None),
+        ('fake.ico', b'not an icon', 'application/octet-stream', None),
     ):
         status, _, page = request('GET', card_path+'&sessionId='+administrator)
         assert status == 200
