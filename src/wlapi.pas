@@ -8683,7 +8683,8 @@ begin
         begin
           Name:=CycleId;
           if (Name<>'') and (Cell(TitleColumn)<>'') and
-            not TryISO8601ToDate(Cell('Completed'),MsDate,True) and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
+            not TryISO8601ToDate(Cell('Completed'),MsDate,True) and
+            not TryISO8601ToDate(Cell('Canceled'),MsDate,True) and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
         end;
       end;
       BoardTitle:='';

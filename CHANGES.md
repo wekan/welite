@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Skip Linear cycles containing only completed or canceled issues because
+  the CSV lacks sprint snapshots. Shared Chromium coverage verified that
+  the issues are still imported without a sprint assignment.
+
 - Import Linear cycles and project milestones as Scrum sprints and
   releases. The shared Chromium round trip verified issue assignments,
   cycle dates and export field selection.
