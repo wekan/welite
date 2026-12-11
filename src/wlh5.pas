@@ -1653,7 +1653,7 @@ begin
   Header := '';
   if S.UserId <> '' then
   begin
-    Header := '<div id="header" class="header-bar">' +
+    Header := '<header id="header" class="header-bar">' +
       '<a class="header-all-boards js-all-boards" href="/" up-follow>' + E(Words.Text('all-boards', 'All Boards')) + '</a>';
     if ResolveTenant(Request, T) and TenantOpen(T) then
     begin
@@ -1736,7 +1736,7 @@ begin
       IfThen(SiteAdmin, '<li><a class="js-go-setting" href="/admin/people"><i class="fa fa-lock"></i> ' +
         E(Words.Text('admin-panel', 'Admin Panel')) + '</a></li>', '') + '</ul></div></template>' + ProfilePopup +
       '<form class="js-logout" method="post" action="/logout"><button class="js-logout-button" type="submit">' +
-      E(Words.Text('log-out', 'Log Out')) + '</button></form></div>';
+      E(Words.Text('log-out', 'Log Out')) + '</button></form></header>';
   end
   else
     Header := '<header id="header" class="header-bar">' +

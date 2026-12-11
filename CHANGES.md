@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Use a banner for the signed-in header, improve default board header
+  contrast, and enlarge the Home, collapse and swimlane History targets.
+  The shared WebKit axe check passes on the header controls.
+
 - Use a banner landmark for the signed-out header. The shared WebKit axe
   scan verifies the default sign-in and registration forms.
 
