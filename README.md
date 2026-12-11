@@ -59,7 +59,9 @@ available on PATH.
 Set `WELITE_TEST_REQUIRE_WEBP=1` when verifying a target with its WebP
 package installed. The HTTP test then requires WebP output instead of
 accepting the PNG fallback. Set `WELITE_VIEW_BACKEND` to `linked` or `cli`
-to run just that SQLite configuration.
+to run just that SQLite configuration. The default HTML5 browser suite
+includes the upstream WebP thumbnail case and requires a working WebP
+codec on the test host.
 For a focused codec check, compile `tests/wpthumb.lpr` with `fpc -Fusrc`
 and run it without arguments. The probe creates its own 1×1 WebP input
 and checks a thumbnail round trip. On Windows, place the DLL beside the
