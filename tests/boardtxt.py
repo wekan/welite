@@ -1161,6 +1161,9 @@ def run(request,database,administrator,member,base):
     pam = b'P7\nWIDTH 1\nHEIGHT 1\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n' + bytes((255, 0, 0, 128))
     for filename, payload, expected_type, dimensions in (
         ('valid.xbm', bitmap, 'image/x-xbitmap', (9, 2)),
+        ('valid-X10.XBM', xbm_x10, 'image/x-xbitmap', (17, 2)),
+        ('truncated-x10.xbm', xbm_x10.replace(b', 0x0001', b''), 'application/octet-stream', None),
+        ('out-of-range-x10.xbm', xbm_x10.replace(b'0xffff', b'0x10000'), 'application/octet-stream', None),
         ('truncated.xbm', bitmap.replace(b'0x00, 0x01', b'0x00'), 'application/octet-stream', None),
         ('fake.xbm', b'not a bitmap', 'application/octet-stream', None),
         ('valid.PCX', pcx_mono, 'image/vnd.zbrush.pcx', (1, 1)),

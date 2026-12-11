@@ -1617,7 +1617,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   uppercase extensions, truncated data, and byte-for-byte downloads.
 - Render X10 bitmap attachments in thumbnails and Excel exports. Workbook
   coverage checks 16-bit scanline padding, pixel order, and rejection of
-  truncated and out-of-range words.
+  truncated and out-of-range words. Generic .xbm upload tests cover uppercase
+  extensions, Excel preview dimensions, and original downloads for both valid
+  and invalid X10 bitmaps.
 - Render X11 bitmap (XBM) attachments as thumbnails and inline Excel
   previews. Recognize valid .xbm uploads sent as application/octet-stream.
   Native HTTP tests cover pixel output, truncated and oversized input,

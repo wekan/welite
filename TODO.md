@@ -219,15 +219,10 @@ so a WeKan link opens the same page in WeLite.
   same piece of work, so WeKan's own Web UI and REST API specs pass against
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
-  Bring the remaining test cases into both manifests as their coverage is verified. The full
-  Excel import, PDF export, rule trigger variable, and subtask landing-list
-  specs are recorded in CHANGES.md, along with the full settings reorder
-  spec, Table view layout controls, manual and automatic list width,
-  the Scrum metadata editor during live board refreshes, checklist menu workflows, and card custom-field editors.
+  Add remaining test cases to both manifests once verified. Completed
+  workflows and recovery cases are recorded in [CHANGES.md](CHANGES.md).
   Verify the upstream linked String Template assertions against Meteor’s
-  client collections. The shared HTML response checks are in CHANGES.md.
-  Deterministic restore rows and recovery from a finalized undo with a
-  pending checkpoint are recorded in CHANGES.md.
+  client collections.
   Extend imported people choices to external formats still missing them.
   Completed format mappings are recorded in CHANGES.md.
   Remaining coverage includes export field groups and formats beyond those
@@ -235,8 +230,7 @@ so a WeKan link opens the same page in WeLite.
   beyond the supported PNG, JPEG, BMP (including generic uploads), GIF on Linux and macOS, WebP, Netpbm (including visual
   PAM and generic PAM uploads), WBMP and QOI (including generic uploads), farbfeld (including validated generic uploads), uncompressed and RLE TGA (8/16-bit grayscale,
   15/16/24/32-bit truecolor and indexed, including generic uploads), TIFF on Linux and macOS, PNG- or bitmap-backed
-  ICO (including generic uploads), packed, indexed and planar RGB PCX (including generic uploads), and
-  X10 and X11 XBM decoders.
+  ICO (including generic uploads), and packed, indexed and planar RGB PCX (including generic uploads).
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
