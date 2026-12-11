@@ -3132,14 +3132,14 @@ begin
   try
     R := Db.Query('SELECT id,COALESCE(createdAt,''''),COALESCE(receivedAt,''''),COALESCE(startAt,''''),COALESCE(dueAt,''''),' +
       'COALESCE(endAt,''''),COALESCE(CASE WHEN json_valid(extra_json) THEN json_extract(extra_json,''$.listEnteredAt'') END,'''') ' +
-      'FROM cards WHERE boardId=' + QuotedStr(BoardId) + ' AND deletedAt IS NULL;');
+      ',COALESCE(modifiedAt,'''') FROM cards WHERE boardId=' + QuotedStr(BoardId) + ' AND deletedAt IS NULL;');
     V := Db.Query('SELECT v.cardId,v.customFieldId,COALESCE(CAST(v.value AS TEXT),''''),v.value IS NULL FROM card_custom_field_values v ' +
       'JOIN cards c ON c.id=v.cardId WHERE c.boardId=' + QuotedStr(BoardId) + ' AND c.deletedAt IS NULL ORDER BY v.cardId;');
     SetLength(Cards, 1);
     for i := 0 to High(R) do
     begin
       Cards[0] := Default(TAdvCard);
-      for j := 0 to 5 do Cards[0].Dates[j] := R[i][j + 1];
+      for j := Low(Cards[0].Dates) to High(Cards[0].Dates) do Cards[0].Dates[j] := R[i][j + 1];
       for j := 0 to High(V) do
         if V[j][0] = R[i][0] then
         begin

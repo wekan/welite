@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Compare card modification dates with `@modifiedAt` in Advanced Filter.
+  The shared Chromium case verified a two-bound query in both apps.
+
 - Anchor the desktop card panel beside its minicard before first paint.
   All four cases passed on Chromium and macOS WebKit for preferred and fallback sides in
   left-to-right and right-to-left layouts in both apps.

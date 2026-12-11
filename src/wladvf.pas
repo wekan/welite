@@ -40,7 +40,7 @@ type
   // dates as stored (ISO, UTC), '' for none.
   TAdvCard = record
     Values: array of TAdvValue;
-    Dates: array[0..5] of string;
+    Dates: array[0..6] of string;
   end;
 
   TAdvNode = class
@@ -60,8 +60,8 @@ type
 
 const
   // The card's dates by @name, lower case, as cardDateFields names them.
-  ADV_DATE_NAMES: array[0..5] of string = ('@createdat', '@receivedat', '@startat', '@dueat', '@endat', '@listenteredat');
-  ADV_DATE_COLUMNS: array[0..5] of string = ('createdAt', 'receivedAt', 'startAt', 'dueAt', 'endAt', 'listEnteredAt');
+  ADV_DATE_NAMES: array[0..6] of string = ('@createdat', '@receivedat', '@startat', '@dueat', '@endat', '@listenteredat', '@modifiedat');
+  ADV_DATE_COLUMNS: array[0..6] of string = ('createdAt', 'receivedAt', 'startAt', 'dueAt', 'endAt', 'listEnteredAt', 'modifiedAt');
 
 // The filter as a tree, or nil when it does not parse. DayFirst reads an
 // ambiguous a/b/yyyy as day/month (the member's date format starts with D).
