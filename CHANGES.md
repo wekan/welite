@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify that ordinary board members cannot stop a bot run. The shared
+  Chromium case confirms the server rejects the request and preserves the
+  running status in both apps.
+
 - Show recorded token totals and dollar costs in the Bots drawer. The
   shared Chromium case passed in both apps.
 
