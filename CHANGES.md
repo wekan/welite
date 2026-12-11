@@ -2274,7 +2274,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   verifies undo and redo for both setting and clearing the color.
 
 - Verify clearing a card color through REST and restoring the cleared state
-  from History in the shared Chromium suite.
+  from History in the shared Chromium suite and the native test suite. The
+  native suite also verifies undo and redo of the clear.
 
 - Share Chromium tests for REST list and swimlane renames and card and list color
   changes, including scoped History display and restoration.

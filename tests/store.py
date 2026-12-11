@@ -79,6 +79,25 @@ def run(request,db,session):
         edit(field,previous)
     print('PASS: native card title, description and color undo/redo, with superseded redo after new edits')
 
+    original_color = value('color')
+    edit('color', '#245789')
+    edit('color', '')
+    with sqlite3.connect(db) as con:
+        cleared, = con.execute(
+            "SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')='card' "
+            "AND json_extract(document,'$.newContent.field')='color' "
+            "AND json_extract(document,'$.newContent.value')='' ORDER BY rowid DESC LIMIT 1"
+        ).fetchone()
+    assert replay('undoLast')['undone'] and value('color') == '#245789'
+    assert replay('redoLast')['redone'] and value('color') == ''
+    edit('color', '#952341')
+    restored = request('POST', '/_methods/changeHistory.restore',
+                       json.dumps([[cleared]]).encode(), extra_headers=headers)
+    assert restored[0] == 200 and json.loads(restored[2])['result']['restored'] == 1, restored
+    assert value('color') == ''
+    edit('color', original_color)
+    print('PASS: native card color clearing can be undone, redone and restored')
+
     for field, column, changed in (
         ('dueAt', 'dueAt', '2027-01-02T15:04:05Z'),
         ('dueComplete', 'dueComplete', True),
