@@ -17,6 +17,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   WebKit verifies that Ctrl+Z restores the list and adds a History row,
   while Ctrl+Z in a text field leaves the board alone. Ctrl+Shift+Z deletes
   the list again, and the next undo restores it with a new History row.
+  The fixture checks that replay restores only cards from the list deletion batch.
 
 - Choose fields when importing a WeKan export from a card, list, or
   swimlane menu. WebKit verifies that deselecting Comments excludes
