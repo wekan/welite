@@ -16994,7 +16994,7 @@ begin
 end;
 
 procedure ApiLists(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, BoardId, Title, Id, BoardSql, Stamp, LaneId, LaneSql, Guard: string;Rows:TWLRows;
+var T: TWLTenant; UserId, BoardId, Title, Id, BoardSql, Stamp, LaneId, LaneSql, Guard: string;Rows:TWLRows; Body:TJSONObject; Field:TJSONData;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -17003,6 +17003,20 @@ begin
   if aRequest.Method = 'POST' then
   begin
     Title:=BodyField(aRequest,'title');LaneId:=BodyField(aRequest,'swimlaneId');
+    if Pos('application/json',LowerCase(aRequest.ContentType))=1 then
+    begin
+      try Body:=ExactObject(aRequest.Content);
+      except SendError(aResponse,400,'Invalid list');Exit;end;
+      try
+        Field:=Body.Find('swimlaneId');
+        LaneId:='';
+        if (Field<>nil) and (Field.JSONType<>jtNull) then
+        begin
+          if not (Field is TJSONString) then begin SendError(aResponse,400,'Invalid swimlane');Exit;end;
+          LaneId:=Field.AsString;
+        end;
+      finally Body.Free;end;
+    end;
     if (Trim(Title)='') or (Pos(#0,Title)>0) or (Pos(#0,LaneId)>0) then
     begin SendError(aResponse,400,'Invalid list title or swimlane');Exit;end;
     Guard:='';
@@ -17010,10 +17024,11 @@ begin
     begin
       LaneSql:=QuotedStr(LaneId);
       Guard:='SELECT CASE WHEN (SELECT count(*) FROM swimlanes WHERE id='+LaneSql+
-        ' AND boardId='+BoardSql+')=1 THEN 1 ELSE json(''List swimlane changed'') END; ';
-      Rows:=T.Db.Query('SELECT id FROM swimlanes WHERE id='+LaneSql+' AND boardId='+BoardSql+';');
+        ' AND boardId='+BoardSql+' AND archived=0)=1 THEN 1 ELSE json(''List swimlane changed'') END; ';
+      Rows:=T.Db.Query('SELECT id FROM swimlanes WHERE id='+LaneSql+' AND boardId='+BoardSql+' AND archived=0;');
       if Length(Rows)<>1 then begin SendError(aResponse,400,'Swimlane does not belong to this board');Exit;end;
-    end else
+    end else if BodyHasField(aRequest,'swimlaneId') then LaneSql:=QuotedStr('')
+    else
       LaneSql:='COALESCE((SELECT id FROM swimlanes WHERE boardId='+BoardSql+
         ' ORDER BY archived,sort,id LIMIT 1),'''')';
     Id:=NewId;Stamp:=QuotedStr(NowIso);
@@ -17101,7 +17116,7 @@ end;
 
 procedure ApiListEdit(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
-var T:TWLTenant;UserId,BoardId,ListId,Scope,Sets,Permission,Value,Sql,OldTitle,NewTitle,OldColor,NewColor:string;
+var T:TWLTenant;UserId,BoardId,ListId,Scope,Sets,Permission,Value,Sql,OldTitle,NewTitle,OldColor,NewColor,Lane,Placement,MoveCards:string;
   Body,Reply,Before,After:TJSONObject;Field,Wip:TJSONData;Rows:TWLRows;Policy:TFieldPolicy;
   Flag,i:Integer;Limit:Int64;OldLimit:Double;NumberFormat:TFormatSettings;Enabled,Soft,OldEnabled,OldSoft,HasWip,HasTitle:Boolean;Wide:UnicodeString;
   procedure SetColumn(const Column,Literal:string);
@@ -17120,7 +17135,7 @@ begin
   OldTitle:=Rows[0][0];NewTitle:=OldTitle;OldColor:=Rows[0][1];NewColor:=OldColor;
   NumberFormat:=DefaultFormatSettings;NumberFormat.DecimalSeparator:='.';NumberFormat.ThousandSeparator:=#0;
   OldLimit:=StrToFloatDef(Rows[0][2],1,NumberFormat);OldEnabled:=Rows[0][3]='1';OldSoft:=Rows[0][4]='1';
-  Body:=nil;Policy:=nil;Sets:='';Permission:='1';HasTitle:=False;
+  Body:=nil;Policy:=nil;Sets:='';Permission:='1';HasTitle:=False;Placement:='1';MoveCards:='';
   try
     try
       if Pos('application/json',LowerCase(aRequest.ContentType))=1 then Body:=ExactObject(aRequest.Content)
@@ -17129,6 +17144,27 @@ begin
         Body:=TJSONObject.Create;
         for i:=0 to aRequest.ContentFields.Count-1 do
           Body.Add(aRequest.ContentFields.Names[i],aRequest.ContentFields.ValueFromIndex[i]);
+      end;
+      Field:=Body.Find('swimlaneId');
+      if Field<>nil then
+      begin
+        Lane:='';
+        if Field.JSONType<>jtNull then
+        begin
+          if not (Field is TJSONString) then raise Exception.Create('Invalid swimlane');
+          Lane:=Field.AsString;
+        end;
+        if Pos(#0,Lane)>0 then raise Exception.Create('Invalid swimlane');
+        if Lane<>'' then
+        begin
+          Placement:='EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+
+            ' AND boardId='+QuotedStr(BoardId)+' AND archived=0)';
+          if Length(T.Db.Query('SELECT 1 WHERE '+Placement+';'))<>1 then
+          begin SendError(aResponse,400,'Invalid swimlane');Exit;end;
+          MoveCards:='UPDATE cards SET swimlaneId='+QuotedStr(Lane)+' WHERE boardId='+QuotedStr(BoardId)+
+            ' AND listId='+QuotedStr(ListId)+' AND swimlaneId IS NOT '+QuotedStr(Lane)+'; ';
+        end;
+        SetColumn('swimlaneId',QuotedStr(Lane));
       end;
       Field:=Body.Find('title');
       if (Field<>nil) and (Field.JSONType<>jtNull) and (Field.AsString<>'') then
@@ -17184,12 +17220,12 @@ begin
     Rows:=T.Db.Query('SELECT '+Permission+';');
     if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
     begin SendError(aResponse,403,'Board administration required');Exit;end;
-    Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM lists WHERE '+
+    Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+Placement+' AND (SELECT count(*) FROM lists WHERE '+
       Scope+')=1 THEN 1 ELSE json(''List edit scope changed'') END; ';
     if HasTitle then
       Sql:=Sql+ContainerTitleActivitySql(T.Db,UserId,BoardId,ListId,'list',Scope,NewTitle,QuotedStr(NowIso));
     Sql:=Sql+'UPDATE lists SET '+Sets+' WHERE '+Scope+
-      '; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM lists WHERE '+Scope+
+      '; '+MoveCards+'SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM lists WHERE '+Scope+
       ')=1 THEN 1 ELSE json(''List edit scope changed'') END; COMMIT;';
     if not T.Db.Exec(Sql) then
     begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not edit list');Exit;end;

@@ -1084,6 +1084,7 @@ rest-bulk-card-placement.e2e.js
 rest-comment-threads.e2e.js
 rest-swimlane-move.e2e.js
 rest-list-move.e2e.js
+rest-list-swimlane-binding.e2e.js
 rest-card-edits-http.e2e.js
 rest-board-domains-access.e2e.js
 rest-card-attachment-cascade-http.e2e.js

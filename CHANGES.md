@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST list swimlane binding and sharing
+
+- Create a list in the default or a selected swimlane, or explicitly
+  share it across swimlanes. Binding an existing list moves its cards.
+
 ## REST card deletion scope regression coverage
 
 - The shared HTTP case verifies that deleting through the wrong list
