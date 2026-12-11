@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Run all four shared card-clearing History cases. Chromium verified title
+  and description undo and redo, whitespace-only titles and repeated clears
+  in both apps.
+
 - Restore original Linear CSV text when an apostrophe was added for
   spreadsheet safety. Chromium verified that the exported quoted text
   reimports as the original card description.

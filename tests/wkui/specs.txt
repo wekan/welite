@@ -427,6 +427,7 @@ card-creation-activity.e2e.js
 07-attachments-links.e2e.js: card description can contain a link that renders as a clickable anchor
 board-invite-tray.e2e.js
 list-delete-undo.e2e.js
+card-clear-undo-redo.e2e.js
 password-change-other-sessions.e2e.js
 password-submit-event.e2e.js
 restore-wip-limit.e2e.js
