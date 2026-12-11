@@ -875,7 +875,7 @@ begin
     'attachments': Result := 'attachments';
     'creator': Result := 'creator';
     'dependencies': Result := 'dependencies';
-    'blocked': Result := 'blocked';
+    'blocked', 'classOfService', 'moscow', 'wsjf': Result := Field;
     'showLists': Result := 'showLists';
     'swimlaneName': Result := 'swimlaneName';
     'cardButtons': Result := 'cardButtons';
@@ -986,7 +986,7 @@ begin
   MinicardLayout.Sections[4] := Sec('customFields', ['customFields']);
   MinicardLayout.Sections[5] := Sec('members', ['assignee', 'members', 'creator', 'requestedBy', 'assignedBy']);
   MinicardLayout.Sections[6] := Sec('checklists', ['checklists', 'checklistCount']);
-  MinicardLayout.Sections[7] := Sec('card', ['dependencies', 'blocked', 'cardSortingByNumber', 'cardButtons', 'showLists', 'swimlaneName']);
+  MinicardLayout.Sections[7] := Sec('card', ['dependencies', 'blocked', 'classOfService', 'moscow', 'wsjf', 'cardSortingByNumber', 'cardButtons', 'showLists', 'swimlaneName']);
   MinicardLayout.Sections[8] := Sec('comments', ['commentCount', 'comments', 'activities']);
   MinicardLayout.Sections[9] := Sec('vote', ['vote']);
   MinicardLayout.Sections[10] := Sec('poker', ['poker']);

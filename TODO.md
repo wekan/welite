@@ -235,7 +235,7 @@ so a WeKan link opens the same page in WeLite.
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in string-template fields on
   hosts without PCRE2, including variable-width unbounded repeats whose bodies can match empty text
-  or whose expansion exceeds the subject-length and memory budget, lazy ranges with an inner minimum greater than one that exceed the bounded expansion budget, and other finite repeats beyond that budget; the remaining minicard badges including class of service, MoSCoW priority and WSJF,
+  or whose expansion exceeds the subject-length and memory budget, lazy ranges with an inner minimum greater than one that exceed the bounded expansion budget, and other finite repeats beyond that budget; the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   the Blocks and Bots views; the remaining History fields, restore

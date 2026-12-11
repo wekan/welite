@@ -2456,5 +2456,13 @@
   "retro-start": "କରିବା ଆରମ୍ଭ କରନ୍ତୁ",
   "retro-stop": "କରିବା ବନ୍ଦ କରନ୍ତୁ",
   "retro-continue": "କରିଚାଲନ୍ତୁ",
-  "features": "ବୈଶିଷ୍ଟ୍ୟସମୂହ"
+  "features": "ବୈଶିଷ୍ଟ୍ୟସମୂହ",
+  "class-of-service-expedite": "ଜରୁରୀ",
+  "class-of-service-fixed-date": "ନିର୍ଦ୍ଦିଷ୍ଟ ତାରିଖ",
+  "class-of-service-intangible": "ଅମୂର୍ତ୍ତ",
+  "class-of-service-standard": "ମାନକ",
+  "moscow-could": "ହୋଇପାରେ",
+  "moscow-must": "ନିଶ୍ଚିତ ଭାବେ ଆବଶ୍ୟକ",
+  "moscow-should": "ଆବଶ୍ୟକ",
+  "moscow-wont": "ରହିବ ନାହିଁ"
 }

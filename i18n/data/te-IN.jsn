@@ -2443,5 +2443,13 @@
   "retro-start": "చేయడం ప్రారంభించండి",
   "retro-stop": "చేయడం ఆపండి",
   "retro-continue": "చేస్తూ ఉండండి",
-  "features": "ఫీచర్లు"
+  "features": "ఫీచర్లు",
+  "class-of-service-expedite": "అత్యవసరం",
+  "class-of-service-fixed-date": "నిర్ణీత తేదీ",
+  "class-of-service-intangible": "అమూర్తం",
+  "class-of-service-standard": "ప్రామాణికం",
+  "moscow-could": "ఉండవచ్చు",
+  "moscow-must": "తప్పనిసరిగా ఉండాలి",
+  "moscow-should": "ఉండాలి",
+  "moscow-wont": "ఉండదు"
 }

@@ -4452,7 +4452,7 @@ type
       BoardId: string;
       Samples: TCycleTimes;
     end;
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies, Blocked: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies, Blocked, ClassOfService, Moscow, WSJF: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -4561,6 +4561,9 @@ begin
     Result.CommentCount := Flag('allowsCommentCountOnMinicard', True);
     Result.Comments := Flag('allowsCommentsOnMinicard', False);
     Result.Blocked := Flag('allowsBlockedOnMinicard', False);
+    Result.ClassOfService := Flag('allowsClassOfServiceOnMinicard', False);
+    Result.Moscow := Flag('allowsMoscowOnMinicard', False);
+    Result.WSJF := Flag('allowsWsjfOnMinicard', False);
     Result.Dependencies := Flag('allowsDependenciesOnMinicard', True);
     Result.Creator := Flag('allowsCreatorOnMinicard', False);
     Result.AttachmentCount := Flag('allowsBadgeAttachmentOnMinicard', False);
@@ -4860,24 +4863,81 @@ begin
         E(Row[0]) + '</div>';
 end;
 
-function MinicardBlocked(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string): string;
-var SourceBoard, SourceCard, Caption, Title: string; Rows: TWLRows;
+function MinicardFlow(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string;
+  const Shows: TMinicardShows): TSectionBodies;
+const WSJFParts: array[0..3] of string = ('businessValue', 'timeCriticality', 'riskReduction', 'jobSize');
+var SourceBoard, SourceCard, Caption, Title, Value, Score: string; Rows: TWLRows;
+  Data, Field, WSJF: TJSONData; Flow: TJSONObject;
+  Points: array[0..3] of Integer; Number: Double; Fmt: TFormatSettings; i, Size, Tenths: Integer;
+
+  function Badge(const Classes, Icon, Hint, Text: string): string;
+  begin
+    Result := '<div class="badge ' + Classes + '" title="' + HtmlAttr(Hint) + '">';
+    if Icon <> '' then Result := Result + '<span class="badge-icon"><i class="fa ' + Icon + '"></i></span>';
+    Result := Result + '<span class="badge-text">' + E(Text) + '</span></div>';
+  end;
+
 begin
-  Result := '';
+  Result := nil;
+  if not (Shows.Blocked or Shows.ClassOfService or Shows.Moscow or Shows.WSJF) then Exit;
   if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
   if not (BoardCanRead(Db, UserId, SourceBoard) or
     (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
-  Rows := Db.Query('SELECT CASE WHEN json_type(extra_json,''$.flow.blockedReason'')=''text'' ' +
-    'THEN json_extract(extra_json,''$.flow.blockedReason'') ELSE '''' END FROM cards WHERE id=' +
+  Rows := Db.Query('SELECT json_extract(extra_json,''$.flow'') FROM cards WHERE id=' +
     QuotedStr(SourceCard) + ' AND boardId=' + QuotedStr(SourceBoard) +
-    ' AND deletedAt IS NULL AND json_type(extra_json,''$.flow.blocked'')=''true'';');
+    ' AND deletedAt IS NULL AND json_type(extra_json,''$.flow'')=''object'';');
   if Length(Rows) <> 1 then Exit;
-  Caption := Words.Text('card-blocked', 'Blocked');
-  Title := Caption;
-  if Rows[0][0] <> '' then Title := Title + ': ' + Rows[0][0];
-  Result := '<div class="badge minicard-flow-blocked js-minicard-flow-blocked" title="' + HtmlAttr(Title) +
-    '"><span class="badge-icon"><i class="fa fa-ban"></i></span><span class="badge-text">' +
-    E(Caption) + '</span></div>';
+  Data := GetJSON(Rows[0][0]);
+  try
+    if not (Data is TJSONObject) then Exit;
+    Flow := TJSONObject(Data);
+    Field := Flow.Find('blocked');
+    if Shows.Blocked and (Field is TJSONBoolean) and Field.AsBoolean then
+    begin
+      Caption := Words.Text('card-blocked', 'Blocked');
+      Title := Caption;
+      Field := Flow.Find('blockedReason');
+      if (Field is TJSONString) and (Field.AsString <> '') then Title := Title + ': ' + Field.AsString;
+      PutSection(Result, 'blocked', Badge('minicard-flow-blocked js-minicard-flow-blocked', 'fa-ban', Title, Caption));
+    end;
+    Value := Flow.Get('classOfService', '');
+    if Shows.ClassOfService and ((Value = 'standard') or (Value = 'fixed-date') or
+       (Value = 'expedite') or (Value = 'intangible')) then
+    begin
+      Caption := Words.Text('class-of-service-' + Value, Value);
+      PutSection(Result, 'classOfService', Badge('minicard-flow-class flow-class-' + Value, 'fa-road',
+        Words.Text('class-of-service', 'Class of service') + ': ' + Caption, Caption));
+    end;
+    Value := Flow.Get('moscow', '');
+    if Shows.Moscow and ((Value = 'must') or (Value = 'should') or (Value = 'could') or (Value = 'wont')) then
+    begin
+      Caption := Words.Text('moscow-' + Value, Value);
+      PutSection(Result, 'moscow', Badge('minicard-flow-moscow flow-moscow-' + Value, '',
+        Words.Text('moscow-priority', 'MoSCoW priority') + ': ' + Caption, Caption));
+    end;
+    WSJF := Flow.Find('wsjf');
+    if not Shows.WSJF or not (WSJF is TJSONObject) then Exit;
+    Fmt := DefaultFormatSettings;
+    Fmt.DecimalSeparator := '.';
+    for i := 0 to High(WSJFParts) do
+    begin
+      Field := TJSONObject(WSJF).Find(WSJFParts[i]);
+      if Field = nil then Exit;
+      if Field is TJSONBoolean then Number := Ord(Field.AsBoolean)
+      else if not ((Field is TJSONNumber) or (Field is TJSONString)) or
+        not TryStrToFloat(Field.AsString, Number, Fmt) then Exit;
+      if (Number <> 1) and (Number <> 2) and (Number <> 3) and (Number <> 5) and
+         (Number <> 8) and (Number <> 13) and (Number <> 20) then Exit;
+      Points[i] := Trunc(Number);
+    end;
+    Size := Points[3];
+    Tenths := (20 * (Points[0] + Points[1] + Points[2]) + Size) div (2 * Size);
+    Score := FloatToStr(Tenths / 10, Fmt);
+    PutSection(Result, 'wsjf', Badge('minicard-flow-wsjf', 'fa-balance-scale',
+      Words.Text('wsjf-score', 'WSJF score'), Score));
+  finally
+    Data.Free;
+  end;
 end;
 
 function MinicardDependencies(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
@@ -5222,7 +5282,7 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var R, Source: TWLRows; i, n, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, ChecklistBoard, ChecklistCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces: TSectionBodies; Places: TStringArray; Vote: TCardVote; Poker: TCardPoker;
+var R, Source: TWLRows; i, n, Mark: Integer; Line, Shown, Label_, Cls, CommentBoard, CommentCard, ChecklistBoard, ChecklistCard, PeopleBoard, RequesterText, RequesterIDs, AssignerText, AssignerIDs, Hours, Overtime, CreatorID: string; Pieces, FlowPieces: TSectionBodies; Places: TStringArray; Vote: TCardVote; Poker: TCardPoker;
   // What was drawn since Mark is the piece Key: kept aside, put back in the
   // Minicard pane's order at the end.
   procedure Piece(const Key: string);
@@ -5240,8 +5300,11 @@ begin
   Piece('customFields');
   if Shows.Dependencies then Result := Result + MinicardDependencies(Db, Words, UserId, BoardId, CardId, LinkedId);
   Piece('dependencies');
-  if Shows.Blocked then Result := Result + MinicardBlocked(Db, Words, UserId, BoardId, CardId);
-  Piece('blocked');
+  FlowPieces := MinicardFlow(Db, Words, UserId, BoardId, CardId, Shows);
+  PutSection(Pieces, 'blocked', SectionOf(FlowPieces, 'blocked'));
+  PutSection(Pieces, 'classOfService', SectionOf(FlowPieces, 'classOfService'));
+  PutSection(Pieces, 'moscow', SectionOf(FlowPieces, 'moscow'));
+  PutSection(Pieces, 'wsjf', SectionOf(FlowPieces, 'wsjf'));
   if Shows.SortingNumber then
     Result := Result + '<div class="badge"><span class="badge-icon"><i class="fa fa-sort-numeric-asc"></i></span>' +
       '<span class="badge-text check-list-sort">' + E(SortNumber) + '</span></div>';
