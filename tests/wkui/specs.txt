@@ -1086,6 +1086,7 @@ rest-swimlane-move.e2e.js
 rest-list-move.e2e.js
 rest-card-edits-http.e2e.js
 rest-card-attachment-cascade-http.e2e.js
+rest-card-archive.e2e.js: returns JSON 404 for missing, incorrectly scoped and wrong-state cards without writes
 rest-custom-field-cascade-http.e2e.js
 rest-custom-field-delete.e2e.js: custom-field DELETE rejects missing and wrong-board IDs
 rest-custom-field-delete.e2e.js: custom-field DELETE keeps authorization checks
