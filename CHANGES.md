@@ -16,6 +16,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The dedicated custom-field endpoint requires the current card ETag.
   SQLite checks the revision before saving the field value.
 
+## Nested exact String Template repeats
+
+- Regression coverage verifies a 2,000-character nested exact literal
+  repeat and a one-character-short subject, with and without PCRE2.
+
 ## Atomic cross-board REST card moves
 
 - Cross-board moves check the card revision and commit accompanying

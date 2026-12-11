@@ -656,5 +656,7 @@ begin
     ExpectReplacement('ab','(?J)(?:(?<v>a)|(?<v>b))','g','<$<v>>','<a><b>');
     ExpectReplacement('a','(?=a)a','','$<name>','$<name>');
   end;
+  ExpectReplacement(StringOfChar('a',2000)+'!','(?:a{1000}){2}','','matched','matched!');
+  ExpectReplacement(StringOfChar('a',1999),'(?:a{1000}){2}','','matched',StringOfChar('a',1999));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
