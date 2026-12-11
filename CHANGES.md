@@ -23,7 +23,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   also verify the final iteration for numbered and named captures. Greedy, lazy, and
   zero-minimum finite ranges over exact literals are also covered. Regression
   tests also cover line and absolute anchors around these repeats. Greedy and lazy
-  open-ended repeats over exact literals preserve the final capture.
+  open-ended repeats over exact literals preserve the final capture. Tests
+  also verify exact outer counts over consuming variable-width groups.
 
 ## Atomic cross-board REST card moves
 
