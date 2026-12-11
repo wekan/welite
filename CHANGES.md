@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Add the localized Blockly Blocks view for board admins. It opens from
+  Rules, edits existing single-action rules, and saves new executable rules.
+  Compound rules keep their existing form editor.
+
 - Hide empty card detail sections and their separators. The shared case for
   #6696 verifies Date, Members, and Time in both apps on Chromium and macOS
   WebKit.

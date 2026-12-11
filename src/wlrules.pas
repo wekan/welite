@@ -353,12 +353,58 @@ begin
     for i := 0 to High(ActionKeys) do Add(ActionKeys[i], ActionDocs[i]);
 end;
 
+{$I tpl/blymsg.inc}
+
+function BlocksPalette(Words: TWLTranslator; Triggers: Boolean): TJSONArray;
+var Entries: TJSONArray; i: Integer;
+begin
+  Result := TJSONArray.Create;
+  Entries := Palette(Words, Triggers);
+  try
+    for i := 0 to Entries.Count - 1 do
+      Result.Add(TJSONObject.Create(['label', Entries.Objects[i].Strings['Label'],
+        'doc', GetJSON(Entries.Objects[i].Strings['Doc'])]));
+  finally
+    Entries.Free;
+  end;
+end;
+
+function BlocksPayload(Words: TWLTranslator; const Lang: string): TJSONObject;
+const
+  FieldNames: array[0..13] of string = ('listName', 'oldListName', 'swimlaneName', 'oldSwimlaneName',
+    'cardTitle', 'checklistName', 'itemName', 'username', 'atTime', 'text', 'comment',
+    'emailTo', 'emailSubject', 'emailMsg');
+  FieldKeys: array[0..13] of string = ('r-list-name', 'r-moved-from', 'r-swimlane-name', 'r-moved-from',
+    'title', 'r-checklist', 'r-item', 'username', 'time', 'text', 'comment',
+    'r-to', 'r-subject', 'r-d-send-email-message');
+  WordKeys: array[0..10] of string = ('r-when', 'r-action', 'r-trigger', 'r-edit-rule-trigger-action',
+    'r-blocks-discard', 'r-blocks-unavailable', 'r-blocks-invalid', 'r-blocks-conflict',
+    'r-rule-title-required', 'r-blocks-saved', 'r-blocks-unsaved');
+var Messages, Fields, Labels: TJSONObject; i: Integer;
+begin
+  Result := TJSONObject.Create(['rules', TJSONArray.Create, 'rtl', LanguageIsRtl(Lang)]);
+  Result.Add('triggers', BlocksPalette(Words, True));
+  Result.Add('actions', BlocksPalette(Words, False));
+  Messages := TJSONObject.Create;
+  Fields := TJSONObject.Create;
+  Labels := TJSONObject.Create;
+  Result.Add('messages', Messages);
+  Result.Add('fields', Fields);
+  Result.Add('words', Labels);
+  for i := Low(BlocklyMessages) to High(BlocklyMessages) do
+    Messages.Add(BlocklyMessages[i].Name, Words.Text(BlocklyMessages[i].Key, ''));
+  for i := Low(FieldNames) to High(FieldNames) do
+    Fields.Add(FieldNames[i], Words.Text(FieldKeys[i], FieldNames[i]));
+  for i := Low(WordKeys) to High(WordKeys) do
+    Labels.Add(WordKeys[i], Words.Text(WordKeys[i], ''));
+end;
+
 {$I tpl/rules.inc}
 
 function RulesPageContent(Db: TWLDb; const UserId, BoardId, View: string; Words: TWLTranslator;
   const Lang: string; out BoardTitle: string): string;
 var R, L: TWLRows; Data, Board, Row, Trig, Act, Copy_: TJSONObject; Rules, Acts, Labels, Boards, Copies, Lists, Lanes, Tokens: TJSONArray;
-  Docs: TJSONArray; i, k: Integer; CanEdit: Boolean; Ids: TStringArray; ShownView, Desc: string;
+  Docs: TJSONArray; i, k: Integer; CanEdit: Boolean; Ids: TStringArray; ShownView, Desc: string; BlockData, BlockRule: TJSONObject; BlockRules: TJSONArray;
 begin
   Result := ''; BoardTitle := '';
   if (BoardId = '') or (Pos(#0, BoardId) > 0) or not BoardCanRead(Db, UserId, BoardId) then Exit;
@@ -369,6 +415,7 @@ begin
   ShownView := View;
   if not ((View = 'list') or (View = 'workflow') or (View = 'import') or (View = 'bots') or (View = 'blocks')) then ShownView := 'list';
   Data := TJSONObject.Create;
+  BlockData := nil;
   try
     Board := TJSONObject.Create(['ID', R[0][0], 'Title', R[0][1], 'Slug', R[0][2], 'Color', R[0][3]]);
     Data.Add('Board', Board);
@@ -387,6 +434,7 @@ begin
     Data.Add('Rules', Rules);
     if CanEdit then
     begin
+      if ShownView = 'blocks' then BlockData := BlocksPayload(Words, Lang);
       Docs := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
       try
         for i := 0 to Docs.Count - 1 do
@@ -394,6 +442,12 @@ begin
           Row := TJSONObject.Create(['ID', Str(Docs.Objects[i], '_id'), 'Title', Str(Docs.Objects[i], 'title'),
             'Enabled', not ((Docs.Objects[i].Find('enabled') <> nil) and (Docs.Objects[i].Find('enabled').JSONType = jtBoolean) and
             not Docs.Objects[i].Booleans['enabled'])]);
+          BlockRule := nil;
+          if BlockData <> nil then
+          begin
+            BlockRule := TJSONObject.Create(['ID', Row.Strings['ID'], 'Title', Row.Strings['Title']]);
+            BlockData.Arrays['rules'].Add(BlockRule);
+          end;
           Trig := FindDoc(Db, 'triggers', Str(Docs.Objects[i], 'triggerId'));
           if Trig <> nil then
           try
@@ -402,6 +456,7 @@ begin
             Row.Add('Trigger', CapitalFirst(Desc));
             Copy_ := PortableDoc(Trig);
             Row.Add('TriggerDoc', Copy_.AsJSON);
+            if BlockRule <> nil then BlockRule.Add('Trigger', Copy_.Clone);
             Copy_.Free;
           finally
             Trig.Free;
@@ -421,12 +476,19 @@ begin
             Desc := Str(Act, 'desc');
             if Desc = '' then Desc := Str(Act, 'actionType');
             Acts.Add(CapitalFirst(Desc));
+            if (BlockRule <> nil) and (Length(Ids) = 1) then BlockRule.Add('Action', PortableDoc(Act));
             Act.Free;
           end;
           Rules.Add(Row);
         end;
       finally
         Docs.Free;
+      end;
+      if BlockData <> nil then
+      begin
+        BlockRules := BlockData.Arrays['rules'];
+        Data.Add('BlockRules', BlockRules.Clone);
+        Data.Add('BlocksData', BlockData.AsJSON);
       end;
       Labels := TJSONArray.Create;
       Data.Add('Labels', Labels);
@@ -458,6 +520,7 @@ begin
     end;
     Result := RenderTemplate(TPL_RULES, Data, Words, Lang);
   finally
+    BlockData.Free;
     Data.Free;
   end;
 end;

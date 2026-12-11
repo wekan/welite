@@ -4153,6 +4153,7 @@ begin
       RuleMenuLink('js-open-rules-view', '', 'fa-magic', 'rules', 'Rules') +
       RuleMenuLink('js-open-rules-list-view', '?view=list', 'fa-list', 'r-list-view', 'List view') +
       RuleMenuLink('js-open-rules-workflow-view', '?view=workflow', 'fa-sitemap', 'r-workflow-view', 'Workflow view') +
+      RuleMenuLink('js-open-rules-blocks-view', '?view=blocks', 'fa-puzzle-piece', 'r-blocks-view', 'Blocks') +
       '<li><a class="js-open-rules-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
       '/history?group=rules"><i class="fa fa-history"></i> ' + E(Words.Text('history', 'History')) + '</a></li>' +
       RuleMenuLink('js-open-rules-import-export', '?view=import', 'fa-exchange', 'rulesImportExportPopup-title', 'Import / Export'), '') +

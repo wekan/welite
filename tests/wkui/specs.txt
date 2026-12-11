@@ -294,6 +294,8 @@ corsican-rule-controls.e2e.js: Latin rule actions distinguish top and bottom of 
 haitian-rule-semantics.e2e.js
 rules-back-to-board-6852.e2e.js: #6852 Rules page Back to the board › Back on the Rules page opens the board
 rules-blocks.e2e.js: Blocks keeps rule writes restricted to board admins
+weddy-specs/12-rules-blocks.e2e.js
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: fi
 rule-copy-card.e2e.js
 rule-variables.e2e.js
 corsican-rule-controls.e2e.js: co workflow builder distinguishes triggers from actions
