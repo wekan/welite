@@ -207,10 +207,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Validate OpenProject dropdown-item labels, links, weights and flags.
   Native SQLite preserves this metadata through definition creation,
   reads and board export. Shared writes carry the metadata in the
-  embedded option. The native HTTP suite verified the create/read/export
-  round trip and rejection of malformed metadata without stored changes. Native and shared linked SQLite also passed an
-  export/reimport round trip that remaps the definition ID and preserves
-  the settings. Run the isolated shared check with
+  embedded option. The native HTTP suite and live FerretDB checks on linked
+  and CLI SQLite verified rejection of malformed metadata without changes
+  and a create, read, export and reimport round trip. The imported definition
+  receives a new ID and retains its settings. Run the isolated shared check with
   `WELITE_SHARED_DEFINITION_ROUNDTRIP=1 python3 tests/shrhttp.py`.
 
 - Add an optional metadata column to native dropdown items. Existing
