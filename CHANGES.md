@@ -2265,6 +2265,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   earlier member and assignee sets whose users are still active, including
   empty sets that clear the assignments.
 
+- Verify native History undo and redo for setting and clearing card
+  received, start and end dates through REST.
+
 - Set or clear the swimlane color from the board menu and restore it from
   History. The header shows the current color. The native HTTP suite also
   verifies undo and redo for both setting and clearing the color.

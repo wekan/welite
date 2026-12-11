@@ -85,6 +85,19 @@ def run(request,db,session):
         assert replay('undoLast')['undone'] and value(column)==previous,field
     print('PASS: native due date, completion, spent time and overtime undo and redo')
 
+    for field in ('receivedAt', 'startAt', 'endAt'):
+        previous = value(field)
+        edit(field, '2027-01-02T15:04:05Z')
+        recorded = value(field)
+        assert recorded and recorded != previous, field
+        edit(field, None)
+        assert value(field) == '', field
+        assert replay('undoLast')['undone'] and value(field) == recorded, field
+        assert replay('redoLast')['redone'] and value(field) == '', field
+        assert replay('undoLast')['undone'] and value(field) == recorded, field
+        assert replay('undoLast')['undone'] and value(field) == previous, field
+    print('PASS: native received, start and end date set and clear undo/redo')
+
     for table, entity_id, columns, field, changed, expected in (
         ('lists', lid, 'title', 'title', 'Native list title', ('Native list title',)),
         ('lists', lid, 'color', 'color', '#123456', ('#123456',)),
