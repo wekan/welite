@@ -101,6 +101,13 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   catalogs, translated sign-in, board and attachment pages, private SQL,
   and clean shutdown.
 
+## Shared custom field storage
+
+- Apple Silicon macOS passed typed custom-field projection tests against
+  177 Node.js date vectors and linked and CLI SQLite batch tests for FerretDB
+  TEXT and JSONB. The tests covered missing and null values, malformed metadata,
+  duplicate sources, and ownership in standard and runtime-checked builds.
+
 ## Native custom field storage
 
 - Apple Silicon macOS passed native dropdown storage and schema upgrades
