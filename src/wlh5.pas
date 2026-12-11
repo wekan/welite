@@ -17310,8 +17310,20 @@ begin
       case Values.Get('field', '') of
         'dueComplete', 'isOvertime', 'isFinished', 'hideCheckedChecklistItems', 'hideAllChecklistItems', 'archived':
           begin
-            if Value.AsBoolean then Exit(Words.Text('yes', 'Yes'));
-            Exit(Words.Text('no', 'No'));
+            if Value.AsBoolean then Result := Words.Text('yes', 'Yes')
+            else Result := Words.Text('no', 'No');
+            Document := Row.Find('previousContent');
+            if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
+            begin
+              Item := TJSONObject(Document).Find('value');
+              if (Item <> nil) and (Item.JSONType = jtBoolean) and (Item.AsBoolean <> Value.AsBoolean) then
+              begin
+                if Item.AsBoolean then Reason := Words.Text('yes', 'Yes')
+                else Reason := Words.Text('no', 'No');
+                Result := Reason + ' '#$E2#$86#$92' ' + Result;
+              end;
+            end;
+            Exit;
           end;
       end;
     if (Values.Get('field', '') = 'spentTime') and (Value.JSONType = jtNumber) then
