@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve additional selected fields in Kanboard task descriptions. The
+  shared Chromium test verified field selection and native reference.
+
 - Verify that Zenkit exports preserve selected multi-select option names as
   arrays, including option names with commas.
 

@@ -10,15 +10,15 @@ function KanboardExport(Board: TJSONObject): string;
 
 implementation
 
-uses SysUtils, Classes;
+uses SysUtils, Classes, wloutlineexp;
 
 function KanboardExport(Board: TJSONObject): string;
-var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task: TJSONObject;
-  Columns, Lanes, Tasks, Cards, Comments, Items, Checks, Tags, Subtasks, Notes: TJSONArray;
+var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields: TJSONObject;
+  Columns, Lanes, Tasks, Cards, Comments, Items, Checks, Tags, Subtasks, Notes, Definitions: TJSONArray;
   IDs, FieldValue: TJSONData;
   I,J,LinkID,Other: Integer;
   Seen: TStringList;
-  Key, Title, CardID, CheckID, Value: string;
+  Key, Title, CardID, CheckID, Value, Description: string;
 
   procedure ReadNames(const Collection, NameKey: string; Output: TJSONObject; Sink: TJSONArray; const ExportKey: string);
   var Entries:TJSONArray; Entry:TJSONObject; K:Integer; Name:string;
@@ -83,6 +83,7 @@ begin
     ReadNames('users','username',People,nil,'');
     ReadNames('labels','name',Labels,nil,'');
     ReadNames('customFields','name',Fields,nil,'');
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
     Items:=Board.Arrays['checklistItems']; Checks:=Board.Arrays['checklists'];
     for I:=0 to Cards.Count-1 do
@@ -178,6 +179,21 @@ begin
             if (FieldValue.JSONType in [jtString,jtNumber]) and (FieldValue.AsString<>'') and
               (Task.Find('reference')=nil) then Task.Add('reference',FieldValue.AsString);
         end;
+      end;
+      if Definitions<>nil then
+      begin
+        ExtraFields:=ExportCardFields(Source,Definitions);
+        try
+          Description:=Task.Get('description','');
+          for J:=0 to ExtraFields.Count-1 do
+          begin
+            Key:=ExtraFields.Names[J];
+            if (Key='Time estimate (hours)') or (Key='Score') or (Key='Reference') then Continue;
+            if Description<>'' then Description:=Description+#10;
+            Description:=Description+Key+': '+ExtraFields.Items[J].AsString;
+          end;
+          Task.Strings['description']:=Description;
+        finally ExtraFields.Free; end;
       end;
     end;
     LinkID:=0;
