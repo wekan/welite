@@ -222,7 +222,7 @@ so a WeKan link opens the same page in WeLite.
   Bring the remaining test cases into both manifests as their coverage is verified. The full
   Excel import, PDF export, rule trigger variable, and subtask landing-list
   specs are recorded in CHANGES.md, along with the full settings reorder
-  spec, Table view layout controls, Time view title rendering, manual and automatic list width,
+  spec, Table view layout controls, manual and automatic list width,
   the Scrum metadata editor during live board refreshes, checklist menu workflows, and card custom-field editors.
   Verify the upstream linked String Template assertions against Meteor’s
   client collections. The shared HTML response checks are in CHANGES.md.
