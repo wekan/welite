@@ -38,7 +38,14 @@ with tempfile.TemporaryDirectory(prefix='wldbscan-',dir=os.environ['TMPDIR']) as
                 row=run([dict(sql='SELECT 1')],dict(os.environ,PATH=str(empty)))[0]
                 assert not row['ok'] and row['rows'] is None,'Missing SQLite executable authorized a scan'
                 fake=out/'fake';fake.mkdir();exe=fake/'sqlite3'
-                exe.write_text('#!'+sys.executable+'\n'+'''import os,time
+                exe.write_text('#!'+sys.executable+'\n'+'''import os,sys,time
+from pathlib import Path
+
+if sys.argv[2] == ':memory:':
+    assert sys.argv[3] == '.mode csv --escape off'
+    raise SystemExit(1)
+init = Path(sys.argv[sys.argv.index('-init') + 1]).read_text()
+assert '.mode csv' in init.splitlines()
 payload=bytes.fromhex(os.environ['SCAN_DATA'])
 if os.environ.get('SCAN_NOISE'):
     for index in range(40):
@@ -50,7 +57,7 @@ raise SystemExit(int(os.environ.get('SCAN_EXIT','0')))
 ''');exe.chmod(0o700)
                 base=dict(os.environ,PATH=str(fake)+os.pathsep+os.environ['PATH'])
                 base.pop('WELITE_SQLITE_EXT',None)
-                for raw,wanted in [(b'""',[['']]),(b',\n',[['','']]),(b'a\r\nb\rc\n',[['a'],['b'],['c']]),(b'"'+b'x'*8190+b'""z"\r\n',[['x'*8190+'"z']]),(('a'*8191+'漢\n').encode(),[['a'*8191+'漢']])]:
+                for raw,wanted in [(b'control\x02and literal ^B\n',[['control\x02and literal ^B']]),(b'""',[['']]),(b',\n',[['','']]),(b'a\r\nb\rc\n',[['a'],['b'],['c']]),(b'"'+b'x'*8190+b'""z"\r\n',[['x'*8190+'"z']]),(('a'*8191+'漢\n').encode(),[['a'*8191+'漢']])]:
                     row=run([dict(sql='SELECT 1')],dict(base,SCAN_DATA=raw.hex()))[0]
                     assert row['ok'] and row['rows']==wanted,row
                 for raw in [b'"unclosed',b'bad"quote\n',b'"closed"garbage\n']:

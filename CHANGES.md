@@ -10,7 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   streamed rows match linked SQLite. Session, scan and snapshot tests passed
   with both backends, including control bytes within a read snapshot. The
   focused live FerretDB case also verified that concurrent writes leave
-  clone and export on one snapshot with CLI SQLite.
+  clone and export on one snapshot with CLI SQLite. The stream fixture also verified
+  standard CSV fallback when the shell rejects the newer escape option.
 
 - Give the shared HTTP fixture enough browser-session idle time to reach
   the locale checks after the REST-only cases. Check the HTTP status before
