@@ -16,6 +16,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The dedicated custom-field endpoint requires the current card ETag.
   SQLite checks the revision before saving the field value.
 
+## Nullable String Template repeat coverage
+
+- PCRE2 handles greedy and lazy finite repeats of optional long literals.
+  The portable regression verifies that the current unsupported pattern
+  leaves the template token visible.
+
 ## Nested exact String Template repeats
 
 - Regression coverage verifies a 2,000-character nested exact literal
