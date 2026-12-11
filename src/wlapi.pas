@@ -8992,6 +8992,9 @@ begin
           if Raw<>'' then Card.Add('startAt',Raw);
           Raw:=LinearTimestamp('Triaged');
           if Raw<>'' then AddTaskField('linear-triaged','Triaged','text',TJSONString.Create(Raw));
+          if Cell('Archived')<>'' then Card.Add('archived',True);
+          Raw:=LinearTimestamp('Archived');
+          if Raw<>'' then Card.Add('archivedAt',Raw);
           Ended:=LinearTimestamp('Completed'); Canceled:=LinearTimestamp('Canceled');
           if Ended='' then Ended:=Canceled;
           if Ended<>'' then Card.Add('endAt',Ended);

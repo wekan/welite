@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import archived Linear issues with their archive status and original
+  timestamp. Chromium verified that they stay out of active CSV exports.
+
 - The Wrike workbook round trip passed in macOS WebKit on both apps,
   preserving selected blocking dependencies and omitting excluded ones.
 
