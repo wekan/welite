@@ -2292,6 +2292,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   colors, reject invalid indices and malformed runs, and preserve original downloads.
   Reject compressed files that cannot contain the advertised pixel data
   before allocating the decoded image.
+  The CLI SQLite HTTP suite also verifies fallback for this case.
 
 - Generate attachment thumbnails and workbook previews for uncompressed
   24-bit and 32-bit Sun raster files, including generic uploads with .ras
