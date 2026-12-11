@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Hide unsupported calendar choices in Member Settings while preserving the
+  saved selection. All 33 shared calendar cases passed in macOS WebKit.
+  Chromium also passed the six localized Hijri settings cases.
+
 - The [shared RTL calendar test](https://github.com/wekan/wekan/commit/e56248136b)
   passed in macOS WebKit. It checks the bottom-left resize grip and drags
   the popup inward to verify physical pointer movement.
