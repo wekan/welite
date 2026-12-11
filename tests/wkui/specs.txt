@@ -1089,6 +1089,8 @@ rest-board-domains-access.e2e.js
 rest-card-attachment-cascade-http.e2e.js
 rest-write-routes-404.e2e.js: swimlane and list deletions: missing, foreign and repeated are 404
 rest-write-routes-404.e2e.js: board members: an unknown user or non-member is 404, the last admin is 409
+rest-write-routes-404.e2e.js: a dependency, a domain, a custom field and a dropdown item that are not there are 404
+rest-write-routes-404.e2e.js: token deletion for a user that does not exist is 404
 rest-card-archive.e2e.js: returns JSON 404 for missing, incorrectly scoped and wrong-state cards without writes
 rest-custom-field-cascade-http.e2e.js
 rest-custom-field-delete.e2e.js: custom-field DELETE rejects missing and wrong-board IDs
