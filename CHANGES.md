@@ -37,7 +37,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   badge color after enabling and disabling overtime through JSON and form
   updates. Live board refreshes bypass cached fragments and detect changes
   to spent time and overtime. The open-card case passed without retries
-  on CLI SQLite in about eight minutes.
+  on CLI SQLite in about eight minutes. After the live refresh change,
+  both overtime cases and the list-width case also passed with linked
+  SQLite in macOS WebKit.
 
 - Both shared cases passed in macOS WebKit, covering JSON and form edits,
   badge updates and rejected writes.
