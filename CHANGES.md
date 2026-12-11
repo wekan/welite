@@ -1641,6 +1641,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   remain downloadable with their original MIME type.
 - Recognize valid visual PAM uploads sent as application/octet-stream for
   thumbnails and Excel previews. Invalid uploads remain downloadable.
+- Recognize valid PBM, PGM, PPM and PNM attachments uploaded as
+  application/octet-stream. Native HTTP tests cover ASCII and binary
+  inputs, inline Excel previews, and original downloads for valid
+  files and rejected previews.
 - Preview visual Netpbm PAM attachments, including grayscale, RGB and alpha
   with 8- or 16-bit samples. Downloads retain the original PAM bytes.
 - Index uploaded PDFs for board search when `pdftotext` is available.

@@ -939,6 +939,43 @@ function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean; forward;
 function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
   IconWidth: Integer = 0; IconHeight: Integer = 0): Boolean; forward;
 
+function LoadNetpbm(Input: TStream; Image: TFPMemoryImage): TPoint;
+var Reader: TBoundedPNMReader;
+begin
+  Reader := TBoundedPNMReader.Create;
+  try
+    Image.LoadFromStream(Input, Reader);
+    Result := Point(Image.Width, Image.Height);
+  finally
+    Reader.Free;
+  end;
+end;
+
+function DetectNetpbm(Input: TStream; const Ext: string): string;
+const
+  Extensions: array[0..2] of string = ('.pbm', '.pgm', '.ppm');
+  MimeTypes: array[0..2] of string = ('image/x-portable-bitmap', 'image/x-portable-graymap', 'image/x-portable-pixmap');
+var Header: array[0..2] of Char; Kind: Integer; Image: TFPMemoryImage;
+begin
+  Result := '';
+  if (Input.Size > MaxInputBytes) or (Input.Read(Header, SizeOf(Header)) <> SizeOf(Header)) then Exit;
+  if (Header[0] <> 'P') or not (Header[1] in ['1'..'6']) or not (Header[2] in [#9..#13, ' ']) then Exit;
+  Kind := (Ord(Header[1]) - Ord('1')) mod 3;
+  if (Ext <> '.pnm') and (Ext <> Extensions[Kind]) then Exit;
+  Input.Position := 0;
+  Image := TBoundedPNMImage.Create(0, 0);
+  try
+    try
+      if ValidSize(LoadNetpbm(Input, Image)) then Result := MimeTypes[Kind];
+    except
+      on FPImageException do ; // Keep malformed uploads available as downloads.
+      on EReadError do ;
+    end;
+  finally
+    Image.Free;
+  end;
+end;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
 var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
@@ -947,11 +984,17 @@ begin
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') then Exit;
+    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
+    (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.webp' then
+    if (Ext = '.pbm') or (Ext = '.pgm') or (Ext = '.ppm') or (Ext = '.pnm') then
+    begin
+      MediaType := DetectNetpbm(Input, Ext);
+      if MediaType <> '' then Result := MediaType;
+    end
+    else if Ext = '.webp' then
     begin
       if (Input.Size = 0) or (Input.Size > MaxInputBytes) then Exit;
       Codec := LoadWebP;
@@ -1579,10 +1622,8 @@ begin
       end
       else if IsNetpbm(MediaType) then
       begin
-        Reader := TBoundedPNMReader.Create;
         Source := TBoundedPNMImage.Create(0, 0);
-        Source.LoadFromStream(Input, Reader);
-        Size := Point(Source.Width, Source.Height);
+        Size := LoadNetpbm(Input, Source);
         if not ValidSize(Size) then Exit;
       end
       else
