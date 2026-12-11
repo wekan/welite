@@ -1741,7 +1741,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   with 8- or 16-bit samples. Downloads retain the original PAM bytes.
 - Index uploaded PDFs for board search using `pdftotext` or `mutool`.
   Try `mutool` if `pdftotext` fails or returns no text, within the same
-  extraction deadline. Failed, oversized or timed-out extractions leave the
+  extraction deadline. On macOS, fall back to PDFKit in a bounded child
+  process when the command-line tools cannot extract text. Failed, oversized
+  or timed-out extractions leave the
   original upload available for download.
 - Index uploaded XLSX worksheets for board search, including referenced
   shared strings, inline cell text and cached formula results. Preserve

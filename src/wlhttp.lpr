@@ -33,6 +33,7 @@ uses
   {$IFDEF AMIGA} Sockets, {$ENDIF}
   SysUtils, Classes, DateUtils, wlattemp, wlenroll, wlpolicy, wlshared, wlmaint, wlstop, wli18n, wllocale, fphttpapp, httpdefs, httproute,
   wltenant, wlauth, wldb, wlhtml, wlbrowse, wldesign, wlmove, wlstatic, wlapi, wlpasswd, wladmin, wlaccess, wlboard,wlselect,wlentrop, wlwkweb, wlroutes, wlview, wlh5, wlrules, wlprob
+  {$IFDEF DARWIN}, wlpdfidx {$ENDIF}
   {$IFDEF WLEMBED}, wlassets {$ENDIF};   // wlassets registers the embedded-asset lookup
 
 type
@@ -776,9 +777,20 @@ end;
 
 var
   PortEnv, PublicDir, StaticUrl, I18nDir,DataDir: string;
+  {$IFDEF DARWIN}PdfLimit: Integer;{$ENDIF}
 begin
   // HTTP, SQLite text and JSON use UTF-8 even on hosts whose system codepage is unset.
   SetMultiByteConversionCodePage(CP_UTF8);
+  {$IFDEF DARWIN}
+  // Keep the native PDF parser in a child so the upload path can enforce a timeout.
+  if ParamStr(1) = '--extract-pdfkit' then
+  begin
+    PdfLimit := StrToIntDef(ParamStr(3), 0);
+    if (ParamCount <> 3) or (PdfLimit <= 0) or (PdfLimit > 2 * 1024 * 1024) then Halt(1);
+    Write(ExtractPdfWithPDFKit(ParamStr(2), PdfLimit));
+    Halt(0);
+  end;
+  {$ENDIF}
   Randomize;            // seed the RNG used by NewId (wlapi/wldesign) — else ids repeat per run
 
   if (ParamCount>=2) and (ParamStr(1)='entropy') then

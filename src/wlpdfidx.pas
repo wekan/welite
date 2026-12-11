@@ -1,21 +1,73 @@
 unit wlpdfidx;
 {$mode objfpc}{$H+}
+{$IFDEF DARWIN}{$modeswitch objectivec1}{$ENDIF}
 
 interface
 
 uses Classes;
+
+{$IFDEF DARWIN}
+function ExtractPdfWithPDFKit(const FileName: string; Limit: Integer): string;
+{$ENDIF}
 
 function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
 
 implementation
 
 {$IF DEFINED(UNIX) OR DEFINED(WINDOWS)}
-uses SysUtils, Process, Pipes, wltmp {$IFDEF UNIX}, BaseUnix{$ENDIF};
+uses SysUtils, Process, Pipes, wltmp {$IFDEF UNIX}, BaseUnix{$ENDIF}
+  {$IFDEF DARWIN}, CocoaAll, PDFKit{$ENDIF};
 
-function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
 const
   MaxInput = 64 * 1024 * 1024;
   MaxPages = 200;
+
+{$IFDEF DARWIN}
+function ExtractPdfWithPDFKit(const FileName: string; Limit: Integer): string;
+var Pool: NSAutoreleasePool; Data: NSData; Document: PDFDocument;
+  Page: PDFPage; Text, Name: NSString; Count, Index, Bytes: NSUInteger;
+  Utf8: PAnsiChar; Chunk: string;
+begin
+  Result := '';
+  Pool := NSAutoreleasePool.alloc.init;
+  try
+    Name := NSString(NSString.stringWithUTF8String(PChar(FileName)));
+    if Name = nil then Exit;
+    Data := NSData(NSData.dataWithContentsOfFile(Name));
+    if (Data = nil) or (Data.length > MaxInput) then Exit;
+    Document := PDFDocument.alloc.initWithData(Data);
+    if Document = nil then Exit;
+    try
+      if Document.isLocked then Exit;
+      Count := Document.pageCount;
+      if Count > MaxPages then Count := MaxPages;
+      Index := 0;
+      while Index < Count do
+      begin
+        Page := Document.pageAtIndex(Index);
+        Inc(Index);
+        if Page = nil then Continue;
+        Text := Page.string_;
+        if Text = nil then Continue;
+        Bytes := Text.lengthOfBytesUsingEncoding(NSUTF8StringEncoding);
+        if Bytes = 0 then Continue;
+        if Bytes >= NSUInteger(Limit - Length(Result)) then Exit('');
+        Utf8 := Text.UTF8String;
+        if Utf8 = nil then Exit('');
+        SetString(Chunk, Utf8, Bytes);
+        Result := Result + Chunk + #10;
+      end;
+    finally
+      Document.release;
+    end;
+  finally
+    Pool.drain;
+  end;
+end;
+{$ENDIF}
+
+function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
+const
   TimeoutMs = 10000;
 var Source: TPrivateTempStream;
   Path, Poppler, MuPDF: string; Started: QWord;
@@ -51,7 +103,7 @@ var Source: TPrivateTempStream;
     if Result > 0 then Result := Pipe.Read(Buffer, Result);
   end;
 
-  function Extract(const Executable: string; IsPoppler: Boolean): string;
+  function Extract(const Executable: string; const Engine: string): string;
   var Child: TProcess; Text: TMemoryStream;
     Active: Boolean; OutBytes, ErrBytes: Integer;
   begin
@@ -64,7 +116,7 @@ var Source: TPrivateTempStream;
         Child := TProcess.Create(nil);
         Child.Executable := Executable;
         Child.Options := [poUsePipes, poNoConsole];
-        if IsPoppler then
+        if Engine = 'poppler' then
         begin
           Child.Parameters.Add('-q');
           Child.Parameters.Add('-f');
@@ -77,7 +129,7 @@ var Source: TPrivateTempStream;
           Child.Parameters.Add(Path);
           Child.Parameters.Add('-');
         end
-        else
+        else if Engine = 'mutool' then
         begin
           Child.Parameters.Add('draw');
           Child.Parameters.Add('-q');
@@ -85,6 +137,12 @@ var Source: TPrivateTempStream;
           Child.Parameters.Add('txt');
           Child.Parameters.Add(Path);
           Child.Parameters.Add('1-' + IntToStr(MaxPages));
+        end
+        else
+        begin
+          Child.Parameters.Add('--extract-pdfkit');
+          Child.Parameters.Add(Path);
+          Child.Parameters.Add(IntToStr(Limit));
         end;
         Text := TMemoryStream.Create;
         Child.Execute;
@@ -126,7 +184,9 @@ begin
   if (Input.Size <= 0) or (Input.Size > MaxInput) or (Limit <= 0) then Exit;
   Poppler := FindExtractor('pdftotext');
   MuPDF := FindExtractor('mutool');
+  {$IFNDEF DARWIN}
   if (Poppler = '') and (MuPDF = '') then Exit;
+  {$ENDIF}
   Source := nil;
   Path := '';
   try
@@ -138,9 +198,13 @@ begin
       FreeAndNil(Source);
 
       Started := GetTickCount64;
-      Result := Extract(Poppler, True);
+      Result := Extract(Poppler, 'poppler');
       if (Result = '') and (GetTickCount64 - Started < TimeoutMs) then
-        Result := Extract(MuPDF, False);
+        Result := Extract(MuPDF, 'mutool');
+      {$IFDEF DARWIN}
+      if (Result = '') and (GetTickCount64 - Started < TimeoutMs) then
+        Result := Extract(ExpandFileName(ParamStr(0)), 'pdfkit')
+      {$ENDIF};
     except
       on E: Exception do Result := ''; // The original upload remains available.
     end;
