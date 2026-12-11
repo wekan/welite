@@ -976,6 +976,38 @@ begin
   end;
 end;
 
+function PNGSize(Stream: TStream): TPoint; forward;
+
+function ValidatePhoto(Input: TStream; const MediaType: string): Boolean;
+var Size: TPoint; Reader: TFPCustomImageReader; Image: TFPMemoryImage;
+begin
+  Result := False;
+  if (Input.Size < 8) or (Input.Size > MaxInputBytes) then Exit;
+  try
+    if MediaType = 'image/png' then Size := PNGSize(Input)
+    else Size := TFPReaderJPEG.ImageSize(Input);
+    if not ValidSize(Size) then Exit;
+    Input.Position := 0;
+    if MediaType = 'image/png' then Reader := TFPReaderPNG.Create
+    else Reader := TFPReaderJPEG.Create;
+    try
+      Image := TFPMemoryImage.Create(0, 0);
+      try
+        Image.LoadFromStream(Input, Reader);
+        Result := ((Image.Width = Size.X) and (Image.Height = Size.Y)) or
+          ((MediaType = 'image/jpeg') and (Image.Width = Size.Y) and (Image.Height = Size.X));
+      finally
+        Image.Free;
+      end;
+    finally
+      Reader.Free;
+    end;
+  except
+    on FPImageException do ;
+    on EReadError do ;
+  end;
+end;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
 var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
@@ -985,11 +1017,17 @@ begin
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
     (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
-    (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') then Exit;
+    (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
+    (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if (Ext = '.pbm') or (Ext = '.pgm') or (Ext = '.ppm') or (Ext = '.pnm') then
+    if (Ext = '.png') or (Ext = '.jpg') or (Ext = '.jpeg') then
+    begin
+      if Ext = '.png' then MediaType := 'image/png' else MediaType := 'image/jpeg';
+      if ValidatePhoto(Input, MediaType) then Result := MediaType;
+    end
+    else if (Ext = '.pbm') or (Ext = '.pgm') or (Ext = '.ppm') or (Ext = '.pnm') then
     begin
       MediaType := DetectNetpbm(Input, Ext);
       if MediaType <> '' then Result := MediaType;

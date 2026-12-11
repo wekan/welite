@@ -1,4 +1,5 @@
 """Native board links, titles and empty/not-found states over real HTTP."""
+import base64
 import html
 import hashlib
 import struct
@@ -935,6 +936,10 @@ def run(request,database,administrator,member,base):
                 + png_chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 6, 0, 0, 0))
                 + png_chunk(b'IDAT', zlib.compress(bytes((0, 255, 0, 0, 96))))
                 + png_chunk(b'IEND', b''))
+    jpeg = base64.b64decode(
+        '/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYxLjE5LjEwMQD/2wBDAAgEBAQEBAUFBQUFBQYGBgYGBgYGBgYGBgYHBwcICAgHBwcGBgcH'
+        'CAgICAkJCQgICAgJCQoKCgwMCwsODg4RERT/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAABQcQAQAAAAAAAAAAAAAAAAAA'
+        'AAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAEAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCOAL+Lf//Z')
     icon = struct.pack('<HHHBBBBHHII', 0, 1, 1, 1, 1, 0, 0, 1, 32, len(icon_png), 22) + icon_png
     def bitmap_icon(bits, bitmap, mask):
         dib = struct.pack('<IiiHHIIiiII', 40, 1, 2, 1, bits, 0, 0, 0, 0, 0, 0)
@@ -1211,6 +1216,10 @@ def run(request,database,administrator,member,base):
          (1, 1) if webp_preview else None),
         ('truncated.webp', webp[:26], 'application/octet-stream', None),
         ('fake.webp', b'not a WebP image', 'application/octet-stream', None),
+        ('valid.PNG', icon_png, 'image/png', (1, 1)),
+        ('truncated.png', icon_png[:-1], 'application/octet-stream', None),
+        ('valid.JPG', jpeg, 'image/jpeg', (8, 4)),
+        ('fake.jpeg', b'not a JPEG', 'application/octet-stream', None),
         ('valid.BMP', bmp, 'image/bmp', (1, 1)),
         ('truncated.bmp', bmp[:-1], 'application/octet-stream', None),
         ('truncated-header.bmp', bmp[:14], 'application/octet-stream', None),
