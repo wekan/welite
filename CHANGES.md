@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The Wrike workbook round trip passed in macOS WebKit on both apps,
+  preserving selected blocking dependencies and omitting excluded ones.
+
 - Import Linear Updated as the card modification timestamp and return it
   on CSV export. Chromium verified UTC conversion and date selection.
 
