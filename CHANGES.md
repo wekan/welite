@@ -108,6 +108,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared CLI SQLite tests
 
+- Apple Silicon macOS passed all 282 embedded selection relation cases in
+  each of four variants: linked and CLI SQLite, both with and without
+  runtime checks. The suite covers TEXT and JSONB, typed keys and owners,
+  duplicate shadows, and pinned relation descriptors and views.
+
 - The full shared HTTP suite (`tests/shrhttp.py`) passed on macOS with CLI
   SQLite and the companion FerretDB build. It verified HTML4 sessions,
   shared Mongo and HTTP writes, BSON preservation, restart and session revocation.
