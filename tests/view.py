@@ -144,7 +144,8 @@ def pure_checks(tmp):
     result = subprocess.run([FPC, '-B', '-Fu' + str(ROOT / 'src'), '-FU' + str(build), '-FE' + str(build), str(src)],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     assert result.returncode == 0, result.stdout
-    out = subprocess.run([str(build / 'vwcheck')], capture_output=True, text=True, check=True).stdout.splitlines()
+    checker = build / ('vwcheck.exe' if sys.platform == 'win32' else 'vwcheck')
+    out = subprocess.run([str(checker)], capture_output=True, text=True, check=True).stdout.splitlines()
     assert out[:len(agents)] == ['html5'] * len(modern) + ['html4'] * len(retro), out
     assert out[len(agents):] == [
         '/b/x/y?view=all&ui=html5',
