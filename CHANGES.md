@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verified checkbox custom-field toggling, editing and removal from a card
+  in Chromium on WeLite and Weddy.
+
 - Verified the card dependency REST suite in Chromium on WeLite and Weddy,
   including create, read, update, delete, type/color/icon validation and
   rejection of unauthenticated requests.
