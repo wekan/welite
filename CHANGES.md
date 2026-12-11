@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared CLI SQLite tests
 
+- The full shared HTTP suite (`tests/shrhttp.py`) passed on macOS with CLI
+  SQLite and the companion FerretDB build. It verified HTML4 sessions,
+  shared Mongo and HTTP writes, BSON preservation, restart and session revocation.
+
 - Preserve control bytes in SQLite CLI CSV output so session identity and
   streamed rows match linked SQLite. Session, scan and snapshot tests passed
   with both backends, including control bytes within a read snapshot. The

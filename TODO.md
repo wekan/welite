@@ -255,12 +255,6 @@ so a WeKan link opens the same page in WeLite.
   tests/wkui/run.sh` shows how far it is. Weddy's TEMPLATES.md and its
   `tests/wekan/wekan-specs.txt` list what Weddy has, in the order it was done.
 
-Found on the way, not part of this goal:
-
-- **Finish the CLI SQLite run of `tests/shrhttp.py` for the current HTML4
-  view.** The focused CLI field-policy regression now passes. Verify the
-  full suite against the current FerretDB build.
-
 Design questions for the maintainer (work goes on with the stated default):
 
 - **An email verification link and two-factor sign-in.** Meteor's
