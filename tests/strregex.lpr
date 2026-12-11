@@ -689,5 +689,7 @@ begin
   ExpectReplacement(StringOfChar('a',600)+'b',
     '(a{600,601}b){0,2}?','','[$1:$2]','[:$2]'+StringOfChar('a',600)+'b');
   ExpectReplacement('x','(a{600,601}b){0,2}','','[$1:$2]','[:$2]x');
+  ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('a',601)+'b'+StringOfChar('a',600)+'b',
+    '(a{600,601}b){2,}?','','[$1]','['+StringOfChar('a',601)+'b]'+StringOfChar('a',600)+'b');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
