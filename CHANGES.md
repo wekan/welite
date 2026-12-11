@@ -230,6 +230,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The shared FerretDB editor now saves the submitted array order as well,
   moving each option with its BSON type metadata. The live linked SQLite
   check verifies exact option preservation and stale-order rejection.
+  The same live check covers placing a newly added option first while
+  renaming a retained option and removing another, preserving the
+  retained option's embedded BSON metadata.
 
 - Add an optional metadata column to native dropdown items. Existing
   SQLite stores upgrade in place, and definition reads include stored

@@ -101,7 +101,13 @@ def check_dropdown_editor(request, client, token):
     saved = client.find('customFields', doc['_id'])[0]['settings']['dropdownItems']
     assert [encode(item) for item in saved] == [encode(item) for item in options[::-1]], saved
     assert edit(old, old)[0] == 400
-    print('PASS: shared card dropdown reorder preserves BSON options and rejects stale order')
+    status, _, body = edit(old[::-1], [dict(id='', name='New'), dict(id='z', name='Renamed')])
+    assert status == 200, (status, body)
+    saved = client.find('customFields', doc['_id'])[0]['settings']['dropdownItems']
+    assert len(saved) == 2 and saved[0]['name'] == 'New', saved
+    assert saved[0]['_id'] not in {item['_id'] for item in options}, saved
+    assert encode(saved[1]) == encode(dict(options[0], name='Renamed')), saved
+    print('PASS: shared card dropdown reorder and mixed edit preserve BSON options and reject stale order')
 
 def port():
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));return sock.getsockname()[1]
