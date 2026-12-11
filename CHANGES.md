@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- All 177 registered cases selected by the History spec filename pattern
+  passed in macOS WebKit on Weddy and WeLite. The run covered History
+  read scope, recovery notices, Scrum checkpoints and card and list replay.
+
 - Verify requester and assigner changes in Card History. Chromium and
   macOS WebKit passed recording, named summaries, undo, redo and restore.
   WeLite verifies the saved values directly after writing through SQLite views.
