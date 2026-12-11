@@ -1784,7 +1784,9 @@ begin
     '<title>' + E(Title) + ' - WeKan</title>' + STATIC_HEAD + '</head>' +
     // Member Settings / Change Settings / Submit editors with Enter, as
     // Weddy's body: weddy.js reads it for every editor of the page.
-    '<body data-submit-on-enter="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
+    '<body data-popup-close-label="' + HtmlAttr(Words.Text('close', 'Close')) + '" data-desktop-drag-handles="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
+      ProfileFlag(T.Db, S.UserId, 'showDesktopDragHandles'), 'true', 'false') + '"' +
+    ' data-submit-on-enter="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'submitOnEnter'), 'true', '') + '"' +
     IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'keepAddCardFormOpen'), ' data-keep-add-card-form-open="true"', '') +

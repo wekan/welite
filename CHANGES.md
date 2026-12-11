@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Honor the desktop drag handle preference in popups.
+  Chromium and macOS WebKit verified dragging Card Actions, the due-date
+  editor and the member menu with handles enabled and disabled.
+
 - Make the Board View Settings popup movable and resizable.
   Chromium and macOS WebKit verified dragging the title, resizing by
   pointer and keyboard, and keeping the popup within the viewport.

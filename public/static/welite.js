@@ -526,8 +526,11 @@
         });
       }
       if (method === 'toggleHideFocusOutline') document.body.classList.toggle('has-hide-focus-outline', !on);
-      // The drag handles are drawn on the board itself.
-      if (method === 'toggleDesktopDragHandles' && document.querySelector('.board-wrapper')) up.reload('.board-wrapper');
+      if (method === 'toggleDesktopDragHandles') {
+        document.body.dataset.desktopDragHandles = String(on);
+        document.dispatchEvent(new Event('welite:desktop-drag-handles'));
+        if (document.querySelector('.board-wrapper')) up.reload('.board-wrapper');
+      }
     });
   });
 })();
