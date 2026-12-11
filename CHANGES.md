@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Create and replace board presets in WeKan’s shared savedCardFilters
+  collection. Chromium and macOS WebKit verified the shared record ID,
+  replacement by name, reapplying after reload and owner isolation.
+
 - Delete owned WeKan saved filter presets.
   Chromium and macOS WebKit verified removal from savedCardFilters and
   rejection of attempts to delete another owner’s preset.

@@ -16703,8 +16703,88 @@ begin
   end;
 end;
 
+function SavedCardFilterState(Fields: TStringList): TJSONObject;
+const
+  SetFields: array[0..9] of string = ('labelIds', 'excludedLabelIds', 'members',
+    'assignees', 'userId', 'parentId', 'archive', 'hideEmpty', 'customFields', 'cardDependencies');
+  QueryFields: array[0..4] of string = ('labels', 'xlabels', 'member', 'assignee', 'creator');
+var Sets: TJSONObject; Values: TJSONArray; Seen: TStringList;
+    Field, Created, Modified, Due, LabelMode, DaysFrom, DaysTo, MovedFrom, MovedTo, Value, Item: string;
+    i: Integer; Parsed: TDateTime;
+  function Param(const Key: string): string;
+  begin Result := HTTPDecode(Fields.Values[Key]); end;
+  function ValidDay(const Day: string): Boolean;
+  begin
+    Result := (Day = '') or ((Length(Day) = 10) and (Day[5] = '-') and (Day[8] = '-') and
+      TryISO8601ToDate(Day, Parsed, True) and (Copy(DateToISO8601(Parsed, True), 1, 10) = Day));
+  end;
+begin
+  Result := nil;
+  Field := Param('dateField');
+  if Field = '' then Field := 'createdAt';
+  Created := Param('createdRecency');
+  Modified := Param('modifiedRecency');
+  Due := Param('duePreset');
+  DaysFrom := Param('dateFrom');
+  DaysTo := Param('dateTo');
+  MovedFrom := Param('movementFrom');
+  MovedTo := Param('movementTo');
+  if not MatchStr(Field, ['createdAt','modifiedAt','receivedAt','startAt','dueAt','endAt','listEnteredAt']) or
+     not MatchStr(Created, ['', 'day','week','month','older']) or
+     not MatchStr(Modified, ['', 'day','week','month','older']) or
+     not MatchStr(Due, ['', 'past','today','tomorrow','thisweek','nextweek','previousweek','nextmonth','noDate']) or
+     not (ValidDay(DaysFrom) and ValidDay(DaysTo) and ValidDay(MovedFrom) and ValidDay(MovedTo)) or
+     ((DaysTo <> '') and (DaysFrom > DaysTo)) or ((MovedTo <> '') and (MovedFrom > MovedTo)) or
+     (Length(UTF8Decode(Param('text'))) > 512) then Exit;
+  Sets := TJSONObject.Create;
+  Seen := TStringList.Create;
+  try
+    Seen.CaseSensitive := True;
+    for i := Low(SetFields) to High(SetFields) do
+    begin
+      Values := TJSONArray.Create;
+      Sets.Add(SetFields[i], Values);
+      if i > High(QueryFields) then Continue;
+      Seen.Clear;
+      Value := Param(QueryFields[i]);
+      for Item in Value.Split([',']) do
+      begin
+        if Item = '' then Continue;
+        if Seen.IndexOf(Item) >= 0 then Continue;
+        if (Length(UTF8Decode(Item)) > 256) or (Values.Count = 500) then Exit;
+        Seen.Add(Item);
+        if Item = '__none__' then Values.Add(TJSONNull.Create) else Values.Add(Item);
+      end;
+    end;
+    LabelMode := 'or';
+    if Param('labelMode') = 'and' then LabelMode := 'and';
+    Result := TJSONObject.Create(['version', 1, 'sets', Sets, 'texts',
+      TJSONObject.Create(['title', '', 'text', Param('text'), 'lists', '', 'advanced', Param('advanced')]),
+      'labelMode', LabelMode, 'dateRange',
+      TJSONObject.Create(['field', Field, 'from', DaysFrom, 'to', DaysTo, 'includeMissing', Param('dateMissing') = '1']),
+      'movementDate', TJSONObject.Create(['field', 'createdAt', 'from', MovedFrom, 'to', MovedTo, 'includeMissing', False]),
+      'dateRecency', TJSONObject.Create(['createdAt', Created, 'modifiedAt', Modified]),
+      'columnAge', TJSONObject.Create(['listId', '', 'days', 7])]);
+    Sets := nil;
+    if Due = '' then Result.Add('due', TJSONNull.Create) else Result.Add('due', Due);
+  finally
+    Seen.Free;
+    Sets.Free;
+  end;
+end;
+
+function SavedCardFilterID(const Owner, BoardId, Name: string): string;
+var Parts: TJSONArray;
+begin
+  Parts := TJSONArray.Create([Owner, BoardId, Name]);
+  try
+    Result := Sha256Hex('[' + Parts.Items[0].AsJSON + ',' + Parts.Items[1].AsJSON + ',' + Parts.Items[2].AsJSON + ']');
+  finally Parts.Free; end;
+end;
+
 function ServeFilterPresets(Request: TRequest; Response: TResponse): Boolean;
-var P: TStringArray; T: TWLTenant; S: TWLSession; Scope, Name, Query, Id, Advanced, TableName: string;
+var P: TStringArray; T: TWLTenant; S: TWLSession; Scope, Name, Query, Id, Advanced, TableName, Sql: string;
+    State, RecordDoc: TJSONObject;
     Rows: TWLRows; Row: TWLRow; Items: TJSONArray; Fields: TStringList; Matches: TStringArray; Doc: TJSONData;
   function WeKanTable: string;
   var Tables: TWLRows;
@@ -16791,15 +16871,41 @@ begin
     Query := Request.ContentFields.Values['query'];
     if (Name = '') or (Length(UTF8Decode(Name)) > 80) or (Pos(#0, Name + Query) > 0) or (Length(Query) > 16384) then
     begin SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
+    State := nil;
     Fields := TStringList.Create;
     try
       Fields.StrictDelimiter := True;
       Fields.Delimiter := '&';
       Fields.DelimitedText := Query;
       Advanced := HTTPDecode(Fields.Values['advanced']);
+      if SharedStore(T.Db) then State := SavedCardFilterState(Fields);
     finally Fields.Free; end;
     if (Advanced <> '') and ((Length(Advanced) > 2000) or not AdvancedFilterCards(T.Db, P[1], Advanced, Matches)) then
-    begin SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
+    begin State.Free; SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
+    if SharedStore(T.Db) then
+    begin
+      if State = nil then
+      begin SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
+      Id := SavedCardFilterID(S.UserId, P[1], Name);
+      RecordDoc := TJSONObject.Create(['_id', Id, 'ownerId', S.UserId, 'boardId', P[1],
+        'name', Name, 'state', State, 'updatedAt', DateTimeToUnix(LocalTimeToUniversal(Now), True) * Int64(1000)]);
+      try
+        try
+          Sql := Trim(InsertDocSql(T.Db, 'savedCardFilters', RecordDoc, '{"updatedAt":"date"}'));
+          Delete(Sql, Length(Sql), 1);
+          TableName := WeKanTable;
+          Sql := Sql + ' ON CONFLICT DO UPDATE SET _ferretdb_sjson=excluded._ferretdb_sjson' +
+            ' WHERE json_extract(' + TableName + '._ferretdb_sjson,''$.ownerId'')=' + QuotedStr(S.UserId) +
+            ' AND json_extract(' + TableName + '._ferretdb_sjson,''$.boardId'')=' + QuotedStr(P[1]);
+          if not T.Db.Exec(Sql) then raise Exception.Create('Preset write failed');
+        except
+          SendJsonAnswer(Response, 500, '{"error":"Could not save filter"}');
+          Exit;
+        end;
+      finally RecordDoc.Free; end;
+      SendJsonAnswer(Response, 200, '{}');
+      Exit;
+    end;
     Id := Sha256Hex(S.UserId + #0 + P[1] + #0 + Name);
     if not T.Db.Exec('INSERT INTO _wl_board_filter_presets(id,boardId,ownerId,name,query) VALUES (' +
       QuotedStr(Id) + ',' + QuotedStr(P[1]) + ',' + QuotedStr(S.UserId) + ',' + QuotedStr(Name) + ',' + QuotedStr(Query) +
