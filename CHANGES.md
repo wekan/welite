@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Seed the shared thumbnail browser fixtures in WeLite's hashed attachment
+  directory. Both cases now reach their cache policy assertions.
+
 - Hide unsupported calendar choices in Member Settings while preserving the
   saved selection. All 33 shared calendar cases passed in macOS WebKit.
   Chromium also passed the six localized Hijri settings cases.

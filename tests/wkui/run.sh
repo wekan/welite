@@ -117,6 +117,7 @@ start_welite() {
 start_welite
 
 export WEKAN_BASE_URL="http://127.0.0.1:$PORT" WEKAN_MONGO_URL="mongodb://127.0.0.1:$DBPORT/wekan"
+export WELITE_ATTACHMENT_FIXTURE_DIR="$WORK/data/local/files/attachme"
 export WELITE_TEST_RESULTS="$LOG_DIR/test-results"
 if [ -n "${WEDDY_RECEIPT_BINARY:-}" ]; then
   WEDDY_PORT="$(free_port)"
