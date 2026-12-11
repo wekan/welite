@@ -587,6 +587,29 @@ begin
   SendResponse(aResponse);
 end;
 
+procedure SendConditionalJson(aRequest: TRequest; aResponse: TResponse; const Json: string);
+var Tag, Tags, Candidate: string; Separator: Integer;
+begin
+  Tag := '"' + Sha256Hex(Json) + '"';
+  aResponse.ETag := Tag;
+  aResponse.CacheControl := 'private, no-cache';
+  Tags := aRequest.IfNoneMatch;
+  while Tags <> '' do
+  begin
+    Separator := Pos(',', Tags);
+    if Separator = 0 then Separator := Length(Tags) + 1;
+    Candidate := Trim(Copy(Tags, 1, Separator - 1));
+    Delete(Tags, 1, Separator);
+    if (Candidate = Tag) or (Candidate = 'W/' + Tag) or (Candidate = '*') then
+    begin
+      aResponse.Code := 304;
+      SendResponse(aResponse);
+      Exit;
+    end;
+  end;
+  SendJson(aResponse, Json);
+end;
+
 procedure SendError(aResponse: TResponse; Code: Integer; const Reason: string);
 begin
   SendJson(aResponse, Format('{"error":%d,"reason":%s}', [Code, AnsiQuotedStr(Reason, '"')]), Code);
@@ -16862,7 +16885,7 @@ begin
     '''cardsModifiedAt'',max(coalesce(d.edited,d.activity),coalesce(d.activity,d.edited))) payload '+
     'FROM lists l LEFT JOIN card_dates d ON d.listId=l.id WHERE l.boardId='+BoardSql+
     ' AND l.archived=0 AND l.deletedAt IS NULL ORDER BY l.sort,l.id);');
-  if Length(Rows)=1 then SendJson(aResponse,Rows[0][0])
+  if Length(Rows)=1 then SendConditionalJson(aRequest,aResponse,Rows[0][0])
   else SendError(aResponse,500,'Could not read lists');
 end;
 
@@ -19083,7 +19106,7 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  SendJson(aResponse,CardListWithCounts(T.Db,UserId,aRequest.RouteParams['boardId'],
+  SendConditionalJson(aRequest,aResponse,CardListWithCounts(T.Db,UserId,aRequest.RouteParams['boardId'],
     'listId',aRequest.RouteParams['listId']));
 end;
 
@@ -19121,7 +19144,7 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  SendJson(aResponse,CardListWithCounts(T.Db,UserId,aRequest.RouteParams['boardId'],
+  SendConditionalJson(aRequest,aResponse,CardListWithCounts(T.Db,UserId,aRequest.RouteParams['boardId'],
     'swimlaneId',aRequest.RouteParams['swimlaneId']));
 end;
 
