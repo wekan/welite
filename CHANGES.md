@@ -20,6 +20,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Bundle the pinned WeKan Office viewer and license notices in the default
+  embedded release build. Directory-free HTTP tests on linked and CLI SQLite
+  verified the DOCX, XLSX and PPTX module and WebAssembly bytes and MIME types.
+
 - Open Office previews when the viewer assets are staged. Chromium verified
   that uploaded DOCX, XLSX and PPTX files render fixture text and that
   closing the overlay removes the preview.

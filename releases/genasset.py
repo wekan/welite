@@ -3,9 +3,10 @@
 Generate the FPC resource script + index unit that embed the static asset trees into the
 wekan-lite binary, for the single-binary (-dWLEMBED) build. See docs/static.md.
 
-Two trees are embedded by default (run from the repo root):
+The public and translation trees are embedded by default (run from the repo root):
     public   -> served at '/'      (key prefix '')        e.g. js/interact.js
     i18n     -> served at '/i18n'   (key prefix 'i18n/')   e.g. i18n/data/en.jsn
+The default bundle also includes the pinned WeKan Office viewer at /static/office.
 The embedded lookup is keyed by the full URL-relative path (prefix + path within the tree),
 matching wlstatic.ServeStatic. Two private bootstrap SQL resources (schema.sql and
 designer.sql from src/) use wlseed.EmbeddedSeedLookup and never enter that URL index.
@@ -28,10 +29,56 @@ wlstatic.EmbeddedLookup and wlseed.EmbeddedSeedLookup. Static files and fresh
 database/Designer defaults can therefore load without source directories on disk.
 """
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 DEFAULT_ROOTS = ["public", "i18n:i18n"]
+OFFICE_REF = "14fd0a6f639ed31ebb3c7a55f05431d03b31c1ff"
+OFFICE_PACKAGE = "npm-packages/office-open-xml-viewer"
+OFFICE_CLIENT = "client/lib"
+
+
+def stage_office(destination: Path):
+    checkout = os.environ.get("WELITE_WEKAN_REPO")
+    repo = Path(checkout) if checkout else (Path(__file__).resolve().parents[1] / "../../..").resolve()
+    with tempfile.TemporaryDirectory(prefix="welite-office-", dir=destination.parent) as temp:
+        workspace = Path(temp)
+        if not checkout and subprocess.run(
+            ["git", "-C", repo, "cat-file", "-e", OFFICE_REF + "^{commit}"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        ).returncode:
+            repo = workspace / "wekan"
+            subprocess.run(["git", "init", "-q", repo], check=True)
+            subprocess.run(["git", "-C", repo, "fetch", "-q", "--depth=1",
+                            "https://github.com/wekan/wekan.git", OFFICE_REF], check=True)
+        archive = workspace / "office.tar"
+        with archive.open("wb") as stream:
+            subprocess.run([
+                "git", "-C", repo, "archive", OFFICE_REF, OFFICE_PACKAGE,
+                f"{OFFICE_CLIENT}/officeAttachmentViewer.js",
+                f"{OFFICE_CLIENT}/attachmentPreviewSource.js",
+            ], stdout=stream, check=True)
+        shutil.unpack_archive(archive, workspace)
+        package = workspace / OFFICE_PACKAGE
+        staged = workspace / "office"
+        shutil.copytree(package / "dist", staged)
+        for notice in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+            shutil.copyfile(package / notice, staged / notice)
+        client = workspace / OFFICE_CLIENT
+        shutil.copyfile(client / "attachmentPreviewSource.js", staged / "attachmentPreviewSource.js")
+        adapter = (client / "officeAttachmentViewer.js").read_text(encoding="utf-8")
+        for extension in ("docx", "xlsx", "pptx"):
+            for name in (f"{extension}.mjs", f"{extension}_parser_bg.wasm"):
+                if not (staged / name).stat().st_size:
+                    raise ValueError(f"Empty Office viewer asset: {name}")
+            adapter = adapter.replace(f"@wekan/office-open-xml-viewer/{extension}", f"./{extension}.mjs")
+        (staged / "officeAttachmentViewer.js").write_text(adapter, encoding="utf-8")
+        if destination.exists():
+            shutil.rmtree(destination)
+        staged.rename(destination)
 
 
 def pas_str(s: str) -> str:
@@ -40,21 +87,26 @@ def pas_str(s: str) -> str:
 
 def parse_root(spec: str):
     # DIR or DIR:URL_PREFIX  (prefix defaults to the dir's basename-less '' for served-at-root)
+    drive, spec = os.path.splitdrive(spec)
     if ":" in spec:
         d, prefix = spec.split(":", 1)
     else:
         d, prefix = spec, ""
     key_prefix = (prefix.strip("/") + "/") if prefix.strip("/") else ""
-    return d, key_prefix
+    return drive + d, key_prefix
 
 
 def main() -> int:
     args = sys.argv[1:]
     out_pas = args[0] if len(args) > 0 else os.path.join("src", "wlassets.pas")
     out_rc = args[1] if len(args) > 1 else os.path.join("src", "wlpublic.rc")
-    roots = args[2:] if len(args) > 2 else DEFAULT_ROOTS
+    roots = args[2:] or DEFAULT_ROOTS.copy()
 
     rc_dir = os.path.dirname(os.path.abspath(out_rc)) or "."
+    if not args[2:]:
+        office = Path(rc_dir) / (Path(out_rc).stem + "-office")
+        stage_office(office)
+        roots.append(f"{office}:static/office")
 
     # (url_key, rcdata_path) for every file across every root
     entries = []

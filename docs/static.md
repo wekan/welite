@@ -67,8 +67,13 @@ full current bundle and checks exact UTF-8/binary/alias resource bytes, includin
 a SQL-only bundle. The executable also carries private tenant/Designer SQL defaults
 through a separate lookup, excluded from public asset URLs.
 
-`genasset.py` embeds the `public/` and `i18n/` trees (overridable: `genasset.py OUT_PAS OUT_RC
-ROOT[:URL_PREFIX] …`). RCDATA paths are written relative to the `.rc` file's dir, so `fpcres`
+By default `genasset.py` includes the `public/` and `i18n/` trees and the pinned
+WeKan Office viewer, including its license notices. It uses the enclosing WeKan
+checkout or fetches the pinned commit. Set `WELITE_WEKAN_REPO` to use another
+local WeKan checkout. Keep the generated `wlpublic-office/` directory beside
+`wlpublic.rc` until `fpcres` finishes.
+Explicit roots (`genasset.py OUT_PAS OUT_RC ROOT[:URL_PREFIX] …`) select the
+exact trees to embed. RCDATA paths are written relative to the `.rc` file's dir, so `fpcres`
 runs from `src/`. Verified on FPC 3.2.3 (aarch64): with `public/` and `i18n/` deleted, the
 `-dWLEMBED` binary still serves `/robots.txt`, `/js/interact.js`, and `/i18n/langs.jsn`
 from the executable.

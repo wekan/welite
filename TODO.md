@@ -233,8 +233,6 @@ so a WeKan link opens the same page in WeLite.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
-  stage the shared Office viewer in release builds so DOCX, XLSX and PPTX
-  previews work out of the box;
   remaining regex metacharacter and flag support in string-template fields on
   hosts without PCRE2, including variable-width unbounded repeats whose bodies can match empty text
   or whose expansion exceeds the subject-length and memory budget, lazy ranges with an inner minimum greater than one that exceed the bounded expansion budget, and other finite repeats beyond that budget; the remaining minicard badges,

@@ -48,6 +48,7 @@ src/ppas*.sh
 src/wlassets.pas
 src/wlpublic.rc
 src/wlpublic.res
+src/wlpublic-office/
 # Helm chart
 # Chart dependencies
 /helm/wekan/**/*.tgz

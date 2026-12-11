@@ -56,6 +56,12 @@ end.
     run(['python3',str(root/'releases/genasset.py'),str(full/'wlassets.pas'),str(full/'wlpublic.rc')],cwd=root)
     index=(full/'wlassets.pas').read_text()
     assert 'i18n/locales.jsn' in index
+    for extension in ('docx', 'xlsx', 'pptx'):
+        assert f'static/office/{extension}.mjs' in index
+        assert f'static/office/{extension}_parser_bg.wasm' in index
+    assert 'static/office/THIRD_PARTY_NOTICES.md' in index
+    assert 'static/office/LICENSE' in index
+    assert 'static/office/' not in (empty/'wlassets.pas').read_text()
     for row in json.loads((root/'i18n/locales.jsn').read_text()):assert 'i18n/data/'+row['file'] in index
     for name in ['km-KH.jsn','pt-PT.jsn','ru-RU.jsn']:
         if not (root/'i18n/data'/name).is_file():assert 'i18n/data/'+name not in index
