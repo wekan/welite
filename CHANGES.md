@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify that disabling webhooks hides the Bots link and opens the Rules
+  list for direct Bots URLs. Blocks stays available.
+
 - Verify that a late Stop request preserves completed and failed runs,
   including their original timestamps and recorded events.
 
