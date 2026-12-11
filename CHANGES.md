@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Stream attachment byte ranges for seeks and resumed downloads. The shared
+  WebKit tests verify bounded and suffix ranges, unsatisfiable ranges, and
+  a full download when If-Range is stale.
+
 - Calendar selections from the Board View menu persist per user and per board.
   WebKit checks reopening the board, switching back to Swimlanes, isolation
   from a second board, and refusal of an unknown view.

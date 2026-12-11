@@ -995,3 +995,5 @@ scrum-export-anonymization.e2e.js
 welite-anon-menu.e2e.js
 subtask-landing-list.e2e.js
 settings-drag-reorder.e2e.js
+
+attachment-range-streaming.e2e.js

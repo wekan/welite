@@ -5,8 +5,8 @@ uses SysUtils,Classes,HTTPDefs,HTTPProtocol,wlcrypt,wlsvg;
 // Full SHA-256 IDs split into 8-character components: stable across platforms,
 // case-sensitive database IDs remain distinct on case-insensitive filesystems.
 function StoreFilePath(const FilesDir,Kind,Id:string):string;
-function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string=''):Boolean;
-procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
+function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string='';const RangeHeader:string=''):Boolean;
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string;const RangeHeader:string='');
 function RasterAttachment(const FileType:string):Boolean;
 // An SVG attachment as an image (server/lib/svgResponse.js): the whole file
 // sanitized on its way out, whatever is stored, under a policy that lets
@@ -68,24 +68,136 @@ begin
   Response.SendContent;
   Result:=True;
 end;
-function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType:string):Boolean;
+type
+  TDownloadSlice = class(TStream)
+  private
+    Source: TStream;
+    First, Count, Offset: Int64;
+  protected
+    function GetSize: Int64; override;
+  public
+    constructor Create(AStream: TStream; Start, Length: Int64);
+    destructor Destroy; override;
+    function Read(var Buffer; Bytes: LongInt): LongInt; override;
+    function Write(const Buffer; Bytes: LongInt): LongInt; override;
+    function Seek(const Displacement: Int64; Origin: TSeekOrigin): Int64; override;
+  end;
+
+constructor TDownloadSlice.Create(AStream: TStream; Start, Length: Int64);
+begin
+  inherited Create;
+  Source := AStream;
+  First := Start;
+  Count := Length;
+end;
+
+destructor TDownloadSlice.Destroy;
+begin
+  Source.Free;
+  inherited Destroy;
+end;
+
+function TDownloadSlice.GetSize: Int64;
+begin
+  Result := Count;
+end;
+
+function TDownloadSlice.Read(var Buffer; Bytes: LongInt): LongInt;
+begin
+  if (Offset >= Count) or (Bytes <= 0) then Exit(0);
+  if Bytes > Count - Offset then Bytes := Count - Offset;
+  Source.Position := First + Offset;
+  Result := Source.Read(Buffer, Bytes);
+  Inc(Offset, Result);
+end;
+
+function TDownloadSlice.Write(const Buffer; Bytes: LongInt): LongInt;
+begin
+  raise EStreamError.Create('Download stream is read only');
+end;
+
+function TDownloadSlice.Seek(const Displacement: Int64; Origin: TSeekOrigin): Int64;
+begin
+  case Origin of
+    soBeginning: Result := Displacement;
+    soCurrent: Result := Offset + Displacement;
+    soEnd: Result := Count + Displacement;
+  end;
+  if Result < 0 then raise EStreamError.Create('Negative download offset');
+  Offset := Result;
+end;
+
+// 200 for unrecognized or compound ranges, 416 for an empty selection.
+function DownloadRange(const Header: string; Size: Int64; out First, Last: Int64): Integer;
+var At: Integer; Spec, StartText, EndText: string;
+  function Decimal(const Value: string; out Number: Int64): Boolean;
+  var C: Char;
+  begin
+    for C in Value do if not (C in ['0'..'9']) then Exit(False);
+    Result := TryStrToInt64(Value, Number) and (Number <= 9007199254740991);
+  end;
+begin
+  Result := 200;
+  At := Pos('=', Header);
+  if (At = 0) or not SameText(Trim(Copy(Header, 1, At - 1)), 'bytes') then Exit;
+  Spec := Copy(Header, At + 1, MaxInt);
+  At := Pos('-', Spec);
+  if At = 0 then Exit;
+  StartText := Trim(Copy(Spec, 1, At - 1));
+  EndText := Trim(Copy(Spec, At + 1, MaxInt));
+  if StartText = '' then
+  begin
+    if not Decimal(EndText, First) then Exit;
+    if First >= Size then First := 0 else First := Size - First;
+    Last := Size - 1;
+  end
+  else
+  begin
+    if not Decimal(StartText, First) then Exit;
+    Last := Size - 1;
+    if EndText <> '' then
+    begin
+      if not Decimal(EndText, Last) or (Last < First) then Exit;
+      if Last >= Size then Last := Size - 1;
+    end;
+  end;
+  if (Size = 0) or (First >= Size) then Exit(416);
+  Result := 206;
+end;
+
+function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType,RangeHeader:string):Boolean;
 var Stream:TStream;
 begin
   try Stream:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
   except on EFOpenError do Exit(False);end;
-  SendStoredStream(Response,Stream,Name,PreviewType);
+  SendStoredStream(Response,Stream,Name,PreviewType,RangeHeader);
   Result:=True;
 end;
 
-procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
-var Header,Encoded:string;C:Char;
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType,RangeHeader:string);
+var Header: string; Size, First, Last: Int64;
 begin
+  Size := Stream.Size;
+  Response.Code := DownloadRange(RangeHeader, Size, First, Last);
+  if Response.Code = 416 then
+  begin
+    FreeAndNil(Stream);
+    Response.SetCustomHeader('Content-Range', 'bytes */' + IntToStr(Size));
+    Response.SetCustomHeader('Cache-Control', 'private, no-store');
+    Response.ContentLength := 0;
+    Response.SendContent;
+    Exit;
+  end;
+  if Response.Code = 206 then
+  begin
+    Stream := TDownloadSlice.Create(Stream, First, Last - First + 1);
+    Response.SetCustomHeader('Content-Range', 'bytes ' + IntToStr(First) + '-' + IntToStr(Last) + '/' + IntToStr(Size));
+  end;
   Response.FreeContentStream:=True;
   Response.ContentStream:=Stream;
   Stream:=nil;
   // FPC 3.2 stores the numeric ContentLength as an Integer.
   Response.SetHeader(hhContentLength,IntToStr(Response.ContentStream.Size));
-  Response.Code:=200;
   Response.ContentType:='application/octet-stream';
   Header:='attachment';
   if RasterAttachment(PreviewType) then
@@ -93,17 +205,7 @@ begin
     Response.ContentType:=PreviewType;
     Header:='inline';
   end;
-  if (Name<>'') and (Length(Name)<=255) then
-  begin
-    Encoded:='';
-    for C in Name do
-      case C of
-        'A'..'Z','a'..'z','0'..'9','-','.','_':Encoded:=Encoded+C;
-        #0..#31,#127,'/','\':Encoded:=Encoded+'_';
-      else Encoded:=Encoded+'%'+IntToHex(Ord(C),2);end;
-    Header:=Header+'; filename="attachment"; filename*=UTF-8'+Chr(39)+Chr(39)+Encoded;
-  end;
-  Response.SetCustomHeader('Content-Disposition',Header);
+  Response.SetCustomHeader('Content-Disposition',Header+DispositionName(Name));
   Response.SetCustomHeader('Cache-Control','private, no-store');
   Response.SetCustomHeader('X-Content-Type-Options','nosniff');
   Response.SendContent;
