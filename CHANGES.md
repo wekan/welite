@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Report untitled Linear CSV rows in import recovery. Chromium verified
+  the row number and that the titled issues still import.
+
 - Import Linear rows with blank issue IDs while preserving their parent
   links. The shared Chromium case includes an ID that would otherwise
   collide with a generated ID.

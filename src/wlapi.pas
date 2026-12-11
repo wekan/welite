@@ -8935,7 +8935,13 @@ begin
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell(TitleColumn);
-        if Title='' then Continue;
+        if Title='' then
+        begin
+          if (FormatName='linear') and (Length(PlanningLosses)<12000) then
+            PlanningLosses:=PlanningLosses+'/row/'+IntToStr(I+1)+
+              ': a Linear row without a title is not imported'+LineEnding;
+          Continue;
+        end;
         Id:=Cell(IdColumn);
         if (MeisterTask or (FormatName='clickup')) and (Id='') then Id:='task-'+IntToStr(I);
         if (FormatName='linear') and (Id='') then Id:=SyntheticIdPrefix+IntToStr(I);
