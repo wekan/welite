@@ -4089,7 +4089,7 @@ end;
 
 function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,Field,Group:string;
   Content:TJSONObject; Expected:TJSONArray):Integer;
-var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Guard, TableName, ColumnName, TargetScope, Mutation:string; Index:Integer; PeopleInExtra:Boolean;
+var Value, Item:TJSONData; Rows:TWLRows; Before:TJSONObject; Snapshot, Ids, Desired, Guard, TableName, ColumnName, TargetScope, Mutation:string; Index:Integer; PeopleInExtra:Boolean;
 begin
   Value:=Content.Find('value');
   if not (Value is TJSONArray) then Exit(0);
@@ -4116,8 +4116,8 @@ begin
   begin
     Snapshot:='(SELECT CASE WHEN json_type(extra_json,''$.'+Field+''')=''array'' THEN '+
       'json_extract(extra_json,''$.'+Field+''') ELSE ''[]'' END FROM cards WHERE '+CardScope+')';
-    Mutation:='UPDATE cards SET extra_json=json_set(extra_json,''$.'+Field+''',json((SELECT json_group_array(value) '+
-      'FROM (SELECT value FROM json_each('+Ids+') GROUP BY value ORDER BY min(key))))),modifiedAt='+Q(NowIso);
+    Desired:='(SELECT json_group_array(value) FROM (SELECT value FROM json_each('+Ids+') GROUP BY value ORDER BY min(key)))';
+    Mutation:='UPDATE cards SET extra_json=json_set(extra_json,''$.'+Field+''',json('+Desired+')),modifiedAt='+Q(NowIso);
   end
   else
   begin
@@ -4132,12 +4132,12 @@ begin
     ' AND NOT EXISTS(SELECT 1 FROM json_each('+Ids+') j WHERE NOT EXISTS('+TargetScope+'))';
   if Expected <> nil then
   begin
-    if PeopleInExtra then Guard:=Guard+' AND '+Snapshot+'=json('+Q(Expected.AsJSON)+')'
+    if PeopleInExtra then Guard:=Guard+' AND json('+Snapshot+')=json('+Q(Expected.AsJSON)+')'
     else Guard:=Guard+' AND '+Snapshot+'=(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each('+
       Q(Expected.AsJSON)+') ORDER BY value))';
   end;
   if PeopleInExtra then Mutation:=Mutation+' WHERE '+CardScope+' AND '+Guard+
-    '; SELECT CASE WHEN changes()=1 THEN 1 ELSE json(''Card people changed'') END;';
+    '; SELECT CASE WHEN json('+Snapshot+')='+Desired+' THEN 1 ELSE json(''Card people changed'') END;';
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+' THEN 1 ELSE json(''Card assignments changed'') END; '+
     Mutation+' COMMIT;') then
   begin
