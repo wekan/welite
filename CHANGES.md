@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show existing bot run status on its board card and list active runs in
+  the Bots sidebar. The shared Chromium case passed in both apps.
+
 - Open Bots directly from Board Settings. Both Rules menus hide the Bots
   link when webhooks are disabled. The board navigation passed in Chromium.
 

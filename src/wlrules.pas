@@ -435,8 +435,9 @@ begin
   end;
 end;
 
-procedure AddBotColumns(Db: TWLDb; const BoardId: string; Data: TJSONObject);
-var Rows: TWLRows; Columns, Cards: TJSONArray; i: Integer; PreviousList: string;
+procedure AddBotColumns(Db: TWLDb; const BoardId: string; Data: TJSONObject; Words: TWLTranslator);
+var Rows: TWLRows; Columns, Cards, Runs, Live: TJSONArray; Card, Run, View: TJSONObject;
+  i, j, Running, Waiting: Integer; PreviousList, Status, Summary: string;
 begin
   Columns := TJSONArray.Create;
   Data.Add('BotColumns', Columns);
@@ -444,19 +445,51 @@ begin
     'COALESCE(c.swimlaneId,''''),COALESCE(c.sort,0) FROM lists l LEFT JOIN cards c ON c.listId=l.id ' +
     'AND c.boardId=l.boardId AND c.archived=0 AND c.deletedAt IS NULL WHERE l.boardId=' +
     Q(BoardId) + ' AND l.archived=0 AND l.deletedAt IS NULL ORDER BY l.sort,l.id,c.sort,c.id;');
-  PreviousList := '';
-  Cards := nil;
-  for i := 0 to High(Rows) do
-  begin
-    if Rows[i][0] <> PreviousList then
+  Runs := FindDocs(Db, 'botRuns', DocField('boardId') + '=' + Q(BoardId),
+    DocField('updatedAt') + ' DESC,' + DocField('_id') + ' DESC LIMIT 300');
+  Live := TJSONArray.Create;
+  Data.Add('BotLive', Live);
+  Running := 0;
+  Waiting := 0;
+  try
+    PreviousList := '';
+    Cards := nil;
+    for i := 0 to High(Rows) do
     begin
-      PreviousList := Rows[i][0];
-      Cards := TJSONArray.Create;
-      Columns.Add(TJSONObject.Create(['ID', PreviousList, 'Title', Rows[i][1], 'Cards', Cards]));
+      if Rows[i][0] <> PreviousList then
+      begin
+        PreviousList := Rows[i][0];
+        Cards := TJSONArray.Create;
+        Columns.Add(TJSONObject.Create(['ID', PreviousList, 'Title', Rows[i][1], 'Cards', Cards]));
+      end;
+      if (Cards = nil) or (Rows[i][2] = '') then Continue;
+      Card := TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3],
+        'SwimlaneID', Rows[i][4], 'Sort', Rows[i][5]]);
+      Cards.Add(Card);
+      for j := 0 to Runs.Count - 1 do
+      begin
+        Run := Runs.Objects[j];
+        if Str(Run, 'cardId') <> Rows[i][2] then Continue;
+        Status := Str(Run, 'status');
+        if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review', 'done', 'failed', 'stopped']) < 0 then Continue;
+        View := TJSONObject.Create(['ID', Str(Run, '_id'), 'Status', Status, 'StatusKey', 'bots-status-' + Status]);
+        if Card.Find('Run') = nil then Card.Add('Run', View.Clone);
+        if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review']) >= 0 then
+        begin
+          View.Add('CardID', Rows[i][2]);
+          View.Add('CardTitle', Rows[i][3]);
+          Live.Add(View);
+          if Status = 'running' then Inc(Running);
+          if Status = 'awaiting_input' then Inc(Waiting);
+        end
+        else View.Free;
+      end;
     end;
-    if (Cards <> nil) and (Rows[i][2] <> '') then
-      Cards.Add(TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3],
-        'SwimlaneID', Rows[i][4], 'Sort', Rows[i][5]]));
+    Summary := Words.Text('bots-summary', '%s running, %s awaiting input');
+    Summary := StringReplace(Summary, '%s', IntToStr(Running), []);
+    Data.Add('BotSummary', StringReplace(Summary, '%s', IntToStr(Waiting), []));
+  finally
+    Runs.Free;
   end;
 end;
 
@@ -501,7 +534,7 @@ begin
       if ShownView = 'blocks' then BlockData := BlocksPayload(Words, Lang);
       if ShownView = 'bots' then
       begin
-        AddBotColumns(Db, BoardId, Data);
+        AddBotColumns(Db, BoardId, Data, Words);
         AddBotIntegrations(Db, BoardId, Data);
       end;
       Docs := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
