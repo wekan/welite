@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Card operations browser coverage
+
+- All 19 card operations cases selected by the shared manifests passed
+  in macOS WebKit on Weddy and WeLite. They cover archive and restore,
+  moves and copies, card placement and sorting, custom field controls,
+  bulk edits, linked-card snapshots, and the attachment viewer.
+
 ## Advanced date filter browser coverage
 
 - Both shared advanced date filter cases passed in macOS WebKit on Weddy
