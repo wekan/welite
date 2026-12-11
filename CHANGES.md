@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Keep the inline Add List form open after saving and move it after the
+  new list. Escape closes it before or after saving. The shared Chromium
+  case for #6865 passed in both apps.
+
 - Show a localized notice for an unanswered keyboard undo or redo on the
   board. Retry reuses the saved request ID and Forget clears it from the
   current tab. The shared Chromium spec covers recovery in 67 locales.

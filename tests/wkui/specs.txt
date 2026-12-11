@@ -1018,3 +1018,5 @@ attachment-range-streaming.e2e.js
 attachment-thumbnail.e2e.js
 
 board-drag-settings.e2e.js
+
+add-list-escape-6865.e2e.js
