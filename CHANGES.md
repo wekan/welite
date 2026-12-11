@@ -20,8 +20,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
-- Serve JavaScript modules and WebAssembly with their browser MIME types. The
-  linked SQLite embedded HTTP test verifies both headers and asset bytes.
+- Serve JavaScript modules and WebAssembly with their browser MIME types.
+  Embedded HTTP tests verify headers and asset bytes on both SQLite backends.
 
 - Accept weak, wildcard and list forms of If-None-Match on authorized
   attachment originals and thumbnails.
