@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve Linear completion and cancellation dates on CSV import. Shared
+  Chromium coverage verified that the two dates return to the correct
+  columns on export.
+
 - Report invalid and reversed Linear cycle dates separately during import.
   Shared Chromium coverage verified that the cycles survive and export
   with blank dates.

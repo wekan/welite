@@ -8762,9 +8762,9 @@ begin
 end;
 
 function TaskExportCsvImport(const Source:TJSONData; const FormatName:string):TJSONObject;
-var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,Sprints,Releases,PlanningCards:TJSONArray;
-  I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status:string; Ms:Int64; MeisterTask:Boolean;
-  MsDate:TDateTime; Unfinished,Cycles,Milestones:TStringList; PlanningLosses:string;
+var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,CardFields,Sprints,Releases,PlanningCards:TJSONArray;
+  I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask,PriorityDefined,CanceledDefined:Boolean;
+  Unfinished,Cycles,Milestones:TStringList; PlanningLosses:string;
   function Cell(const Header:string):string;
   var C:Integer;
   begin
@@ -8778,6 +8778,13 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
     for C:=0 to Rows.Count-1 do if Rows.Objects[C].Get('_id','')=Id then Exit;
     Rows.Add(TJSONObject.Create(['_id',Id,Key,Value,'sort',Rows.Count]));
   end;
+  function LinearTimestamp(const Column:string):string;
+  var At:TDateTime;
+  begin
+    Result:=Cell(Column);
+    if not TryISO8601ToDate(Result,At,True) then Result:='';
+  end;
+
   function CycleId:string;
   begin
     Result:=Cell('Cycle Number');
@@ -8894,11 +8901,10 @@ begin
         begin
           Name:=CycleId;
           if (Name<>'') and (Cell(TitleColumn)<>'') and
-            not TryISO8601ToDate(Cell('Completed'),MsDate,True) and
-            not TryISO8601ToDate(Cell('Canceled'),MsDate,True) and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
+            (LinearTimestamp('Completed')='') and (LinearTimestamp('Canceled')='') and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
         end;
       end;
-      BoardTitle:='';
+      BoardTitle:=''; PriorityDefined:=False; CanceledDefined:=False;
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell(TitleColumn);
@@ -8957,8 +8963,30 @@ begin
         end;
         if ((FormatName='linear') or (FormatName='clickup')) and (Priority<>'') and not SameText(Priority,'No priority') then
         begin
-          if Definitions.Count=0 then Definitions.Add(TJSONObject.Create(['_id','priority','name','Priority','type','text']));
+          if not PriorityDefined then Definitions.Add(TJSONObject.Create(['_id','priority','name','Priority','type','text']));
+          PriorityDefined:=True;
           Card.Add('customFields',TJSONArray.Create([TJSONObject.Create(['_id','priority','value',Priority])]));
+        end;
+        if FormatName='linear' then
+        begin
+          Ended:=LinearTimestamp('Completed'); Canceled:=LinearTimestamp('Canceled');
+          if Ended='' then Ended:=Canceled;
+          if Ended<>'' then Card.Add('endAt',Ended);
+          if Canceled<>'' then
+          begin
+            if not CanceledDefined then
+            begin
+              Definitions.Add(TJSONObject.Create(['_id','linear-canceled','name','Canceled','type','checkbox']));
+              CanceledDefined:=True;
+            end;
+            CardFields:=Card.Get('customFields',TJSONArray(nil));
+            if CardFields=nil then
+            begin
+              CardFields:=TJSONArray.Create;
+              Card.Add('customFields',CardFields);
+            end;
+            CardFields.Add(TJSONObject.Create(['_id','linear-canceled','value',True]));
+          end;
         end;
         Parent:=Cell(ParentColumn);
         if (Parent<>'') and (Parent<>Id) then Card.Add('parentId',Parent);
