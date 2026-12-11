@@ -87,6 +87,13 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   CLI SQLite, against live and stopped FerretDB. The suite also checked
   Sandstorm grain ZIP recovery and confirmed that no source file changed.
 
+## Embedded HTML4 server
+
+- Apple Silicon macOS passed directory-free startup and administration on
+  linked and CLI SQLite. The suite checked exact embedded assets and
+  catalogs, translated sign-in, board and attachment pages, private SQL,
+  and clean shutdown.
+
 ## HTML4 and HTML5 HTTP tests
 
 - Set the notification grouping explicitly when testing the ungrouped
