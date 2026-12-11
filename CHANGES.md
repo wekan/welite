@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Map selected Priority fields to todo.txt priority. The shared Chromium
+  test verified active and completed priority syntax and label fallback.
+
 - Preserve selected custom fields in Kanri card descriptions. The shared
   Chromium test verified independent selection of custom fields and descriptions.
 

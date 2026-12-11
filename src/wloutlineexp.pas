@@ -2990,10 +2990,10 @@ end;
 function TodoTxtBoard(Board: TJSONObject): string;
 var Lines, ListNames, LabelNames, Words, Tags: TStringList;
   Spaces, ClosedList: TRegExpr;
-  Cards, CardLabels: TJSONArray;
-  Card: TJSONObject;
+  Cards, CardLabels, Definitions: TJSONArray;
+  Card, Fields: TJSONObject;
   I, J: Integer;
-  ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority: string;
+  ListTitle, Title, Created, Finished, Due, StartDay, Tag, Priority, FieldPriority: string;
   Done: Boolean;
 
   function Day(const Key: string): string;
@@ -3021,6 +3021,7 @@ begin
     LabelNames.CaseSensitive := True;
     IndexNames(ListNames, Board.Arrays['lists'], 'title');
     IndexNames(LabelNames, Board.Get('labels', TJSONArray(nil)), 'name');
+    Definitions := Board.Get('customFields', TJSONArray(nil));
     Cards := Board.Arrays['cards'];
     for I := 0 to Cards.Count - 1 do
     begin
@@ -3043,6 +3044,15 @@ begin
           end else if Tag[1] = '@' then Tags.Add('@' + Respace(Copy(Tag, 2, Length(Tag))))
           else Tags.Add('+' + Respace(Tag));
         end;
+      if Definitions <> nil then
+      begin
+        Fields := ExportCardFields(Card, Definitions);
+        try
+          FieldPriority := UpperCase(Trim(Fields.Get('Priority', '')));
+          if (Length(FieldPriority) = 1) and (FieldPriority[1] in ['A'..'Z']) then
+            Priority := FieldPriority;
+        finally Fields.Free; end;
+      end;
       Created := Day('createdAt');
       Finished := Day('endAt');
       Due := Day('dueAt');
