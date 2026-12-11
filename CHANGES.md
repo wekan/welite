@@ -55,6 +55,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Read-only WeKan data folders
 
+- Verified GridFS downloads above 64 MiB on Apple Silicon macOS with
+  linked and CLI SQLite against live and stopped FerretDB. The read-only
+  suite confirmed that the source files were unchanged.
+
 - Verify that grain ZIPs with a SQLite super-journal reference are refused
   without changing the source files. The read-only suite passed with
   linked and CLI SQLite against live and stopped FerretDB.
