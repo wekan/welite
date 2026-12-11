@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Apply the requested offset after excluding unchanged values and
   cross-board position rows. The shared regression passes with linked
   and CLI SQLite.
+- Resume each batch from the previous batch’s final timestamp and row ID.
+  This keeps the intermediate sort bounded as the request advances.
 
 ## REST attachment cleanup with CLI SQLite
 

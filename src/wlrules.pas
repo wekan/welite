@@ -3397,7 +3397,7 @@ function CardFieldHistorySnapshot(Db: TWLDb; const UserId, BoardId, CardId, Fiel
   Limit, Offset: Integer; out Answer: string): Integer;
 const BatchSize = 128;
 var Reader: THistoryScope; ScopeRow, Row, Entry: TJSONObject; Page: TJSONArray; Rows: TWLRows;
-  Before, After, OldValue, NewValue, Value: TJSONData; Where, Group, Raw, Tbl, Sql: string; i: Integer; Scanned: Int64;
+  Before, After, OldValue, NewValue, Value: TJSONData; Where, Group, Raw, Tbl, Sql, SortKey, Bound, OrderLimit: string; i: Integer;
   function ForeignList(Content: TJSONData): Boolean;
   var SourceBoard: string;
   begin
@@ -3443,15 +3443,23 @@ begin
   if not IsShared(Db) then
     Tbl := '(SELECT document AS _ferretdb_sjson FROM _wl_change_history)'
   else if not CollectionTable(Db, 'changeHistory', Raw, Tbl) then Exit(200);
-  Sql := 'SELECT json(_ferretdb_sjson) FROM ' + Tbl + ' WHERE ' +
-    DocField('$s.p._id.t') + '=''string'' AND (' + Where + ') ORDER BY ' +
-    DocField('createdAt') + ' DESC,' + DocField('_id') + ' DESC LIMIT ' + IntToStr(BatchSize);
+  // Keep the date's SQLite type and sort missing dates last.
+  SortKey := '(' + DocField('createdAt') + ' IS NOT NULL,COALESCE(' +
+    DocField('createdAt') + ',0),' + DocField('_id') + ')';
+  Sql := 'SELECT json(_ferretdb_sjson),quote(' + DocField('createdAt') +
+    ' IS NOT NULL),quote(COALESCE(' + DocField('createdAt') + ',0)),quote(' +
+    DocField('_id') + ') FROM ' + Tbl + ' WHERE ' +
+    DocField('$s.p._id.t') + '=''string'' AND (' + Where + ')';
+  OrderLimit := ' ORDER BY (' + DocField('createdAt') + ' IS NOT NULL) DESC,COALESCE(' +
+    DocField('createdAt') + ',0) DESC,' + DocField('_id') + ' DESC LIMIT ' + IntToStr(BatchSize) + ';';
   Page := TJSONArray.Create;
   try
-    Scanned := 0;
+    Bound := '';
     repeat
-      Rows := Db.Query(Sql + ' OFFSET ' + IntToStr(Scanned) + ';');
-      Inc(Scanned, Length(Rows));
+      Rows := Db.Query(Sql + Bound + OrderLimit);
+      if Length(Rows) = 0 then Break;
+      i := High(Rows);
+      Bound := ' AND ' + SortKey + '<(' + Rows[i][1] + ',' + Rows[i][2] + ',' + Rows[i][3] + ')';
       for i := 0 to High(Rows) do
       begin
         try
