@@ -67,6 +67,9 @@ strict_shared = os.environ.get('WELITE_SHARED_SHORT_TEST') == '1'
 # Run null clearing and definition deletion on either or both SQLite backends.
 custom_field_lifecycle = os.environ.get('WELITE_SHARED_CUSTOM_FIELD_LIFECYCLE') == '1'
 graph_snapshot_only = os.environ.get('WELITE_SHARED_GRAPH_SNAPSHOT') == '1'
+relation_scope_only = os.environ.get('WELITE_SHARED_RELATION_SCOPE') == '1'
+if relation_scope_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only):
+    raise SystemExit('Run the embedded selection relation fixture on its own')
 if graph_snapshot_only and (selected_backend != 'cli' or upstream or strict_shared or custom_field_lifecycle):
     raise SystemExit('Run the graph snapshot fixture with WELITE_SHARED_BACKEND=cli on its own')
 if custom_field_lifecycle and (upstream or strict_shared):
@@ -171,13 +174,16 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 if not strict_shared:
                     for collection in ['boards','swimlanes','lists','cards','card_comments','checklists','checklistItems','customFields','users','activities','attachments']:
                         client.command({'create':collection})
-                if graph_snapshot_only:
+                if graph_snapshot_only or relation_scope_only:
                     password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
                     client.command({'insert': 'users', 'documents': [
                         dict(_id='u', username='user', services=dict(password=password))]})
                     app=start('1')
                     try:
-                        check_graph_snapshot(request,client,database,snapshot_control)
+                        if relation_scope_only:
+                            check_relation_scope(request, client, database)
+                        else:
+                            check_graph_snapshot(request,client,database,snapshot_control)
                     except AssertionError:
                         app_log.seek(0)
                         print(app_log.read())

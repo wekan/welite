@@ -108,6 +108,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared CLI SQLite tests
 
+- Run the live HTTP selection relation fixture independently with
+  `WELITE_SHARED_RELATION_SCOPE=1 python3 tests/shrhttp.py`. Both linked and
+  CLI SQLite passed on macOS with FerretDB. Export filters typed lookalikes
+  and rejects duplicate keys, and clone preserves BSON and rolls back if
+  the relation version changes during the transaction.
+
 - Apple Silicon macOS passed all 282 embedded selection relation cases in
   each of four variants: linked and CLI SQLite, both with and without
   runtime checks. The suite covers TEXT and JSONB, typed keys and owners,
