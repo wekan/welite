@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Resolve imported attachments by their card location and include legacy
   CollectionFS records in card-scoped results. Both shared WebKit tests
-  passed on macOS, including missing and mismatched locations.
+  passed on macOS with linked and CLI SQLite, including missing and
+  mismatched locations.
 
 ## Live board date settings
 
