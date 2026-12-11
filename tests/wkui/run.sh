@@ -4,6 +4,8 @@
 #   bash tests/wkui/run.sh [playwright args...]
 #   WEKAN_PLAYWRIGHT_PROJECT=webkit bash tests/wkui/run.sh [playwright args...]
 #   bash tests/wkui/run.sh --rollover-restart
+#   WELITE_TEST_EMBEDDED=1 bash tests/wkui/run.sh office-attachment.e2e.js
+#     Embedded builds also need fpcres (FPCRES).
 
 # Keep the default single worker for scrum-snapshot-limits.e2e.js. The
 # 10,001-card case timed out during initial navigation when run concurrently
@@ -67,7 +69,21 @@ if [ -z "${FPC:-}" ]; then
 fi
 command -v "$FPC" >/dev/null || { echo "run.sh: Free Pascal compiler not found: $FPC (FPC)" >&2; exit 1; }
 mkdir -p "$WORK/build"
-"$FPC" -B -FU"$WORK/build" -FE"$WORK/build" "$ROOT/src/wlhttp.lpr" > "$LOG_DIR/welite-build.log" 2>&1 || {
+source="$ROOT/src/wlhttp.lpr"
+flags=()
+if [ "${WELITE_TEST_EMBEDDED:-0}" = 1 ]; then
+  (
+    cd "$ROOT"
+    python3 releases/genasset.py "$WORK/build/wlassets.pas" "$WORK/build/wlpublic.rc"
+    cd "$WORK/build"
+    "${FPCRES:-fpcres}" wlpublic.rc -o wlpublic.res -of res
+    cp "$source" .
+  )
+  source="$WORK/build/wlhttp.lpr"
+  flags=(-dWLEMBED "-Fu$ROOT/src")
+  export WELITE_TEST_OFFICE=1
+fi
+"$FPC" -B ${flags[@]+"${flags[@]}"} -FU"$WORK/build" -FE"$WORK/build" "$source" > "$LOG_DIR/welite-build.log" 2>&1 || {
   tail -n 20 "$LOG_DIR/welite-build.log" >&2; exit 1; }
 
 free_port() { node -e 'const s=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})'; }
@@ -103,7 +119,9 @@ const { MongoClient } = require(process.argv[1]);
 ' "$WEDDY_WEKAN_TESTS/node_modules/mongodb" "mongodb://127.0.0.1:$DBPORT/wekan" >> "$LOG_DIR/ferretdb.log" 2>&1 || {
   echo "run.sh: FerretDB did not create the collections:" >&2; tail -n 20 "$LOG_DIR/ferretdb.log" >&2; exit 1; }
 PUBLIC_DIR="$ROOT/public"
-if [ -n "${WELITE_OFFICE_VIEWER_DIR:-}" ]; then
+if [ "${WELITE_TEST_EMBEDDED:-0}" = 1 ]; then
+  PUBLIC_DIR="$WORK/absent-public"
+elif [ -n "${WELITE_OFFICE_VIEWER_DIR:-}" ]; then
   PUBLIC_DIR="$WORK/public"
   mkdir -p "$PUBLIC_DIR"
   cp -R "$ROOT/public/." "$PUBLIC_DIR/"
