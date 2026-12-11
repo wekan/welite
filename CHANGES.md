@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Keep keyboard focus when cycling a label filter.
+  Chromium and macOS WebKit verified that repeated Space presses cycle
+  through include, exclude and clear without refocusing the control.
+
 - Filter board cards by member, assignee and creator.
   Chromium and macOS WebKit verified keyboard selection, combining roles,
   matching unassigned cards and keeping selections across a reload.
