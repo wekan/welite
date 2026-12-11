@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import Linear cycles and project milestones as Scrum sprints and
+  releases. The shared Chromium round trip verified issue assignments,
+  cycle dates and export field selection.
+
 - Import Pivotal Tracker iterations with unfinished stories as planned
   Scrum sprints. Preserve story assignments and dates and record why
   accepted-only iterations are skipped. The shared Chromium round trip passed.

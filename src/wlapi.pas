@@ -8555,8 +8555,9 @@ begin
 end;
 
 function TaskExportCsvImport(const Source:TJSONData; const FormatName:string):TJSONObject;
-var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees:TJSONArray;
+var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,Sprints,Releases,PlanningCards:TJSONArray;
   I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status:string; Ms:Int64; MeisterTask:Boolean;
+  MsDate:TDateTime; Unfinished,Cycles,Milestones:TStringList; PlanningLosses:string;
   function Cell(const Header:string):string;
   var C:Integer;
   begin
@@ -8570,6 +8571,68 @@ var Csv:TCSVDocument; Board,Card:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Defi
     for C:=0 to Rows.Count-1 do if Rows.Objects[C].Get('_id','')=Id then Exit;
     Rows.Add(TJSONObject.Create(['_id',Id,Key,Value,'sort',Rows.Count]));
   end;
+  function CycleId:string;
+  begin
+    Result:=Cell('Cycle Number');
+    if Result='' then Result:=Cell('Cycle Name');
+    if Result<>'' then Result:=Cell('Team')+'#'+Result;
+    if (Length(Result)>200) or (Pos(#0,Result)>0) then Result:='';
+  end;
+
+  procedure AddLinearPlanning;
+  var Cycle,Milestone,Title,StartText,EndText:string; StartDate,EndDate:TDateTime;
+    Item:TJSONObject;
+  begin
+    Cycle:=CycleId;
+    Milestone:=Copy(Cell('Project Milestone ID'),1,200);
+    Title:=Copy(Cell('Project Milestone'),1,200);
+    if Title='' then Milestone:=''
+    else if Milestone='' then Milestone:='name:'+Copy(Title,1,195);
+    if (Milestone<>'') and (Milestones.IndexOf(Milestone)<0) then
+    begin
+      Milestones.Add(Milestone);
+      Releases.Add(TJSONObject.Create(['_id',Milestone,'name',Title,'state','planned',
+        'provenance',TJSONObject.Create(['system','linear','recordId',Milestone])]));
+      if Length(PlanningLosses)<12000 then
+        PlanningLosses:=PlanningLosses+'/milestones/'+Milestone+': milestone has no dates or state and was imported as planned'+LineEnding;
+    end;
+    if Cycle<>'' then
+    begin
+      if Cycles.IndexOf(Cycle)<0 then
+      begin
+        Cycles.Add(Cycle);
+        if Unfinished.IndexOf(Cycle)>=0 then
+        begin
+          Title:=Copy(Cell('Cycle Name'),1,200);
+          if Title='' then Title:='Cycle '+Copy(Cycle,1,194);
+          Item:=TJSONObject.Create(['_id',Cycle,'name',Title,'state','planned',
+            'provenance',TJSONObject.Create(['system','linear','recordId',Cycle])]);
+          Sprints.Add(Item);
+          StartText:=Copy(Cell('Cycle Start'),1,10); EndText:=Copy(Cell('Cycle End'),1,10);
+          if ((StartText='') or TryISO8601ToDate(StartText,StartDate,True)) and
+            ((EndText='') or TryISO8601ToDate(EndText,EndDate,True)) and
+            ((StartText='') or (EndText='') or (StartDate<=EndDate)) then
+          begin
+            if StartText<>'' then Item.Add('plannedStart',StartText);
+            if EndText<>'' then Item.Add('plannedEnd',EndText);
+          end
+          else if Length(PlanningLosses)<12000 then
+            PlanningLosses:=PlanningLosses+'/cycles/'+Cycle+': invalid or reversed planned dates were omitted'+LineEnding;
+          if Length(PlanningLosses)<12000 then
+            PlanningLosses:=PlanningLosses+'/cycles/'+Cycle+': cycle has no state and was imported as planned'+LineEnding;
+        end
+        else if Length(PlanningLosses)<12000 then
+          PlanningLosses:=PlanningLosses+'/cycles/'+Cycle+': cycle contains only done issues and lacks snapshots'+LineEnding;
+      end;
+      if Unfinished.IndexOf(Cycle)<0 then Cycle:='';
+    end;
+    if (Cycle='') and (Milestone='') then Exit;
+    Planning:=TJSONObject.Create;
+    PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',Planning]));
+    if Cycle<>'' then Planning.Add('sprintId',Cycle);
+    if Milestone<>'' then Planning.Add('releaseId',Milestone);
+  end;
+
 begin
   MeisterTask:=FormatName='meistertask';
   StatusColumn:='Status'; DueColumn:='Due date'; ProjectColumn:='Space Name';
@@ -8593,6 +8656,8 @@ begin
   Raw:=Source.AsString;
   if Copy(Raw,1,3)=#$EF#$BB#$BF then Delete(Raw,1,3);
   Csv:=TCSVDocument.Create;
+  Unfinished:=TStringList.Create; Cycles:=TStringList.Create; Milestones:=TStringList.Create;
+  Unfinished.CaseSensitive:=True; Cycles.CaseSensitive:=True; Milestones.CaseSensitive:=True;
   Result:=TJSONObject.Create;
   try
     try
@@ -8607,6 +8672,20 @@ begin
       Cards:=TJSONArray.Create; Board.Add('cards',Cards);
       Labels:=TJSONArray.Create; Board.Add('labels',Labels);
       Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
+      if FormatName='linear' then
+      begin
+        PlanningLosses:='';
+        Sprints:=TJSONArray.Create; Releases:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
+        Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
+          'sprints',Sprints,'releases',Releases,'cards',PlanningCards]);
+        Board.Add('scrumTransfer',Transfer);
+        for I:=1 to Csv.RowCount-1 do
+        begin
+          Name:=CycleId;
+          if (Name<>'') and (Cell(TitleColumn)<>'') and
+            not TryISO8601ToDate(Cell('Completed'),MsDate,True) and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
+        end;
+      end;
       BoardTitle:='';
       for I:=1 to Csv.RowCount-1 do
       begin
@@ -8615,6 +8694,7 @@ begin
         Id:=Cell(IdColumn);
         if (MeisterTask or (FormatName='clickup')) and (Id='') then Id:='task-'+IntToStr(I);
         if Id='' then raise EConvertError.Create('Missing task ID');
+        if FormatName='linear' then AddLinearPlanning;
         if BoardTitle='' then BoardTitle:=Cell(ProjectColumn);
         Stage:=Cell(StatusColumn); if Stage='' then Stage:='Tasks';
         AddNamed(Lists,Stage,'title',Stage);
@@ -8684,10 +8764,15 @@ begin
           AddNamed(Labels,Name,'name',Name); Tags.Add(Name);
         end;
       end;
+      if FormatName='linear' then
+      begin
+        if PlanningCards.Count=0 then Board.Delete('scrumTransfer');
+        if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
+      end;
       if BoardTitle='' then BoardTitle:=Caption;
       Board.Add('title',BoardTitle);
     except Result.Free; raise; end;
-  finally Csv.Free; end;
+  finally Milestones.Free; Cycles.Free; Unfinished.Free; Csv.Free; end;
 end;
 
 function TickTickImport(const Source:TJSONData):TJSONObject;
