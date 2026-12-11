@@ -8334,7 +8334,7 @@ begin
     LaneColor := ResolveColor(Lanes[i][2]);
     Header := '<div class="swimlane-header js-swimlane-header" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +
       IfThen(LaneColor<>'', ' style="border-inline-start: 4px solid '+HtmlAttr(LaneColor)+'"', '') + '>';
-    if Writable and DesktopDragHandles then
+    if Writable and DesktopDragHandles and BoardAllows(Db, BoardId, 'allowsSwimlaneDragging') then
       Header := Header + '<span class="swimlane-header-handle handle nodragscroll js-swimlane-header-handle" title="' +
         HtmlAttr(Words.Text('moveSwimlanePopup-title', 'Move swimlane')) + '"><i class="fa fa-arrows" aria-hidden="true"></i></span>';
     if S.UserId <> '' then

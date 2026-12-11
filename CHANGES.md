@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Hide desktop swimlane drag handles while the board disables swimlane
+  dragging. Chromium verified that re-enabling it restores the handles.
+
 - Three History cases passed on WeLite and Weddy in macOS WebKit. They
   cover checklist edit previews and undo/redo, and restoration of BSON dates
   while retaining date-shaped text.
