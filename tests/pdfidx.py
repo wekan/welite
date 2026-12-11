@@ -71,6 +71,14 @@ printf 'preferred\n'
             result = subprocess.run([work / 'probe', '--extract-pdfkit', pdf, str(limit)],
                                     env=env, check=True, stdout=subprocess.PIPE)
             assert result.stdout == output, result.stdout
+        pages = [b'Page %03d' % number for number in range(1, 202)]
+        pdf.write_bytes(sample_pdf(*pages))
+        expected = b'\n'.join(pages[:200])
+        for limit, output in [(len(expected), expected), (len(expected) - 1, b'')]:
+            result = subprocess.run([work / 'probe', '--extract-pdfkit', pdf, str(limit)],
+                                    env=env, check=True, stdout=subprocess.PIPE)
+            assert result.stdout == output, result.stdout
+        print('PASS: PDFKit preserves page order and stops at 200 pages')
         print('PASS: PDFKit extracts text without command-line tools and honors the exact byte limit')
     extractor('mutool', "printf 'fallback\n'")
     decoy = work / 'pdftotext'

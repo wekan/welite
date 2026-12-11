@@ -1,24 +1,30 @@
-"""A one-page PDF with searchable text for attachment tests."""
+"""PDFs with searchable text for attachment tests."""
 
 
-def sample_pdf():
-    text = b'BT /F1 14 Tf 50 100 Td (PDF indexed quartz) Tj ET'
+def sample_pdf(*pages):
+    pages = pages or (b'PDF indexed quartz',)
+    kids = b' '.join(b'%d 0 R' % (4 + 2 * index) for index in range(len(pages)))
     objects = [
         b'<< /Type /Catalog /Pages 2 0 R >>',
-        b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-        b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] '
-        b'/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-        b'<< /Length %d >>\nstream\n' % len(text) + text + b'\nendstream',
+        b'<< /Type /Pages /Kids [%s] /Count %d >>' % (kids, len(pages)),
         b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
     ]
+    for page in pages:
+        content = len(objects) + 2
+        text = b'BT /F1 14 Tf 50 100 Td (%s) Tj ET' % page
+        objects.extend([
+            b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] '
+            b'/Resources << /Font << /F1 3 0 R >> >> /Contents %d 0 R >>' % content,
+            b'<< /Length %d >>\nstream\n' % len(text) + text + b'\nendstream',
+        ])
     pdf = bytearray(b'%PDF-1.4\n')
     offsets = []
     for number, body in enumerate(objects, 1):
         offsets.append(len(pdf))
         pdf.extend(b'%d 0 obj\n' % number + body + b'\nendobj\n')
     xref = len(pdf)
-    pdf.extend(b'xref\n0 6\n0000000000 65535 f \n')
+    pdf.extend(b'xref\n0 %d\n0000000000 65535 f \n' % (len(objects) + 1))
     for offset in offsets:
         pdf.extend(b'%010d 00000 n \n' % offset)
-    pdf.extend(b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n' % xref)
+    pdf.extend(b'trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n' % (len(objects) + 1, xref))
     return bytes(pdf)
