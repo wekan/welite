@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST card title and sort regression coverage
+
+- Shared HTTP tests cover clearing a title, setting sort to zero, and
+  rejecting invalid or out-of-scope edits.
+
 ## REST card membership and assignment scope
 
 - Archived cards return the same not-found response as other out-of-scope

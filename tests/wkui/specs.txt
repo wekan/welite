@@ -1084,6 +1084,10 @@ rest-bulk-card-placement.e2e.js
 rest-comment-threads.e2e.js
 rest-swimlane-move.e2e.js
 rest-list-move.e2e.js
+rest-card-edits-http.e2e.js
+rest-card-title.e2e.js: REST returns 404 without changing the title of an archived card
+rest-card-title.e2e.js: REST refuses an invalid title before saving other fields and preserves an omitted title
+rest-card-sort.e2e.js: sort zero rejects unauthenticated, unauthorized and incorrectly scoped edits without writes
 rest-card-member-removal.e2e.js: removing an unassigned or nonexistent user succeeds without membership activity
 rest-card-member-removal.e2e.js: removing a deleted user's stale assignment persists and records its ID
 rest-card-member-removal.e2e.js: member removal retains authentication, board access, card scope and assignment guards
