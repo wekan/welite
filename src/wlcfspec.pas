@@ -140,13 +140,65 @@ begin
     Inc(Result);Inc(i,N);
   end;
 end;
+function ValidOpenProjectLink(const Text:string; Parent:Boolean):Boolean;
+const Prefix='/api/v3/';
+var Tail,Resource,Id:string; Slash,I:Integer;
+begin
+  Result:=False;
+  if Copy(Text,1,Length(Prefix))<>Prefix then Exit;
+  Tail:=Copy(Text,Length(Prefix)+1,MaxInt);
+  Slash:=Pos('/',Tail);
+  if Slash=0 then Exit;
+  Resource:=Copy(Tail,1,Slash-1);
+  if Parent then
+  begin
+    if Resource<>'custom_field_items' then Exit;
+  end else if (Resource<>'users') and (Resource<>'groups') and
+    (Resource<>'placeholder_users') and (Resource<>'versions') and
+    (Resource<>'custom_options') and (Resource<>'custom_field_items') then Exit;
+  Id:=Copy(Tail,Slash+1,MaxInt);
+  if (Length(Id)<1) or (Length(Id)>16) then Exit;
+  if not (Id[1] in ['1'..'9']) then Exit;
+  for I:=2 to Length(Id) do if not (Id[I] in ['0'..'9']) then Exit;
+  Result:=True;
+end;
+function ValidOpenProjectWeight(const Text:string):Boolean;
+var I:Integer;
+  function AtChar(const Choices:TSysCharSet):Boolean;
+  begin
+    Result:=(I<=Length(Text)) and (Text[I] in Choices);
+  end;
+  function Digits(Limit:Integer):Boolean;
+  var Start:Integer;
+  begin
+    Start:=I;
+    while AtChar(['0'..'9']) do Inc(I);
+    Result:=(I>Start) and (I-Start<=Limit);
+  end;
+begin
+  Result:=False;I:=1;
+  if AtChar(['+','-']) then Inc(I);
+  if not Digits(40) then Exit;
+  if AtChar(['.']) then
+  begin
+    Inc(I);
+    if not Digits(40) then Exit;
+  end;
+  if AtChar(['e','E']) then
+  begin
+    Inc(I);
+    if AtChar(['+','-']) then Inc(I);
+    if not Digits(4) then Exit;
+  end;
+  Result:=I>Length(Text);
+end;
 function ValidDropdownMetadata(Item:TJSONObject):Boolean;
-var I:Integer; Key,Pattern,Output:string; Field:TJSONData;
+var I:Integer; Key:string; Field:TJSONData;
 begin
   Result:=False;
   for I:=0 to Item.Count-1 do
   begin
-    Key:=Item.Names[I];Field:=Item.Items[I];Pattern:='';
+    Key:=Item.Names[I];Field:=Item.Items[I];
     if (Key='_id') or (Key='name') then Continue;
     if Key='openProjectUnweighted' then
     begin
@@ -158,15 +210,11 @@ begin
     case Key of
       'openProjectLabel','openProjectShort':
         if Utf16Length(Field.AsString)>500 then Exit;
-      'openProjectParentHref':Pattern:='^/api/v3/custom_field_items/[1-9][0-9]{0,15}$';
-      'openProjectHref':Pattern:='^/api/v3/(users|groups|placeholder_users|versions|custom_options|custom_field_items)/[1-9][0-9]{0,15}$';
-      'openProjectWeight':Pattern:='^[+-]?[0-9]{1,40}(\.[0-9]{1,40})?([eE][+-]?[0-9]{1,4})?$';
+      'openProjectParentHref','openProjectHref':
+        if not ValidOpenProjectLink(Field.AsString,Key='openProjectParentHref') then Exit;
+      'openProjectWeight':
+        if not ValidOpenProjectWeight(Field.AsString) then Exit;
       else Exit;
-    end;
-    if Pattern<>'' then
-    begin
-      if Pos(#10,Field.AsString)>0 then Exit;
-      if not TemplateRegexReplace(Field.AsString,Pattern,'',#0,Output) or (Output<>#0) then Exit;
     end;
   end;
   Result:=True;

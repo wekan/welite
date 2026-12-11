@@ -30,6 +30,16 @@ invalid.extend([
     dict(openProjectCommentKey='customComment' + '1' * 17), dict(openProjectCommentKey='customComment1a'),
     dict(openProjectScalarType=None),
 ])
+def dropdown(**metadata):
+    return dict(dropdownItems=[dict(_id='option', name='Option', **metadata)])
+
+valid.append(dropdown(openProjectWeight='+'+'9'*40+'.'+'1'*40+'E-1234',
+                      openProjectHref='/api/v3/users/'+'9'*16,
+                      openProjectParentHref='/api/v3/custom_field_items/1'))
+invalid.extend(dropdown(openProjectWeight=value) for value in ('', '+', '1.', '.1', '1e-', '1e12345', '9'*41, '1\n'))
+invalid.extend([dropdown(openProjectHref='/api/v3/users/01'),
+                dropdown(openProjectParentHref='/api/v3/users/1'),
+                dropdown(openProjectHref='/api/v3/users/'+'9'*17)])
 cases=[({},dict(ok=True,settings={}))]
 cases += [(dict(settings=value),dict(ok=True,settings=value)) for value in valid]
 cases += [(dict(settings=value),dict(ok=False)) for value in invalid]
