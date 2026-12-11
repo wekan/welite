@@ -53,7 +53,9 @@ supported images when the library is unavailable.
 On NetBSD, WeLite can load libwebp from the pkgsrc library directory. On
 OpenBSD it also checks the ports WebP library in `/usr/local/lib`.
 On Windows, set `WELITE_TEST_WEBP_DLL` to the DLL path when running
-`python tests/view.py` to check thumbnail encoding and decoding over HTTP.
+`python tests/view.py` to check thumbnail encoding and decoding over HTTP. Use matching
+Python, FPC and WebP architectures and make `sqlite3.dll` and `sqlite3.exe`
+available on PATH.
 
 ### GIF and TIFF attachment previews
 

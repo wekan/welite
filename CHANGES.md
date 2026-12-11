@@ -2300,7 +2300,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   suite so those systems can exercise WebP decoding and encoding.
 - Let the Windows HTTP suite stage a supplied WebP DLL beside each test
   executable and check thumbnail encoding and decoding.
-  Launch the view checker using its Windows executable name.
+  Launch the view checker using its Windows executable name. Load the source
+  WebP DLL in Python so the server copies can be removed after shutdown.
 
 - Load an optional `libwebp.dll` beside the Windows executable for WebP
   thumbnail decoding and encoding. Native Windows verification is pending.

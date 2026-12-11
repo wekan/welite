@@ -53,7 +53,10 @@ def load_test_webp(server=None):
         webp_libraries = ('libwebp.7.dylib', '/opt/homebrew/opt/webp/lib/libwebp.7.dylib',
                           '/usr/local/opt/webp/lib/libwebp.7.dylib')
     elif sys.platform == 'win32' and server is not None:
-        webp_libraries = (str(server.resolve().with_name('libwebp.dll')),)
+        dll_source = os.environ.get('WELITE_TEST_WEBP_DLL')
+        # Load the source DLL in Python so Windows can delete the staged copy
+        # after the server exits.
+        webp_libraries = (str(Path(dll_source).resolve()),) if dll_source else ()
     else:
         webp_libraries = ()
     for library in webp_libraries:
