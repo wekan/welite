@@ -159,6 +159,28 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 assert json.loads(raw) == {'grouping':'board'}
             assert site_delivery(admin, None) == (200, {'result':None})
             print('PASS: native site notification defaults patch, persist and reset with admin authorization')
+            hook = {'_id':'native-delivery-hook','boardId':'lane-target','enabled':False,'title':'Native hook'}
+            with sqlite3.connect(db) as con:
+                con.execute('INSERT INTO integrations(id,boardId,document) VALUES(?,?,?)',
+                            (hook['_id'], hook['boardId'], json.dumps(hook)))
+            def integration_delivery(session, change, channel='webhook'):
+                status, _, body = request('POST', '/_methods/setNotificationDelivery',
+                                          json.dumps(['integration', hook['_id'], channel, change]).encode(),
+                                          extra_headers={'Cookie':'meteor_login_token='+session})
+                return status, json.loads(body)
+            assert integration_delivery(member, {'grouping':'card'})[0] == 403
+            assert integration_delivery(admin, {'grouping':'card'}, 'email')[0] == 400
+            assert integration_delivery(admin, {'grouping':'card','fields':['ids']}) == (200, {'result':{'grouping':'card','fields':['ids']}})
+            assert integration_delivery(admin, {'grouping':None}) == (200, {'result':{'fields':['ids']}})
+            with sqlite3.connect(db) as con:
+                document, = con.execute('SELECT document FROM integrations WHERE id=?', (hook['_id'],)).fetchone()
+                assert json.loads(document) == dict(hook, notificationDelivery={'webhook':{'fields':['ids']}})
+            assert integration_delivery(admin, None) == (200, {'result':None})
+            with sqlite3.connect(db) as con:
+                document, = con.execute('SELECT document FROM integrations WHERE id=?', (hook['_id'],)).fetchone()
+                assert json.loads(document).get('notificationDelivery', {}) == {}
+            print('PASS: native integration webhook settings patch, persist and reset with board authorization')
+
 
             with sqlite3.connect(db) as con:
                 passwords=[json.loads(row[0])['password'] for row in con.execute("SELECT services_json FROM users WHERE username IN ('administrator','member') ORDER BY username")]
