@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in OPML notes. The shared Chromium test
+  verified inclusion, omission and XML escaping.
+
 - Export selected custom fields to Taskwarrior. Map Priority and Project
   to Taskwarrior attributes and preserve extra values in the WeKan description.
   The shared Chromium case verified field selection and label fallbacks.
