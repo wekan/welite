@@ -8794,11 +8794,17 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
     CardFields.Add(TJSONObject.Create(['_id',Key,'value',Value]));
   end;
 
-  function LinearTimestamp(const Column:string):string;
+  function LinearTimestamp(const Column:string; ReportInvalid:Boolean=False):string;
   var At:TDateTime;
   begin
     Result:=Cell(Column);
-    if not TryISO8601ToDate(Result,At,True) then Result:='';
+    if (Result<>'') and not TryISO8601ToDate(Result,At,True) then
+    begin
+      if ReportInvalid and (Length(PlanningLosses)<12000) then
+        PlanningLosses:=PlanningLosses+'/rows/'+IntToStr(I)+'/'+Column+
+          ': Linear date "'+Result+'" is not an ISO 8601 date'+LineEnding;
+      Result:='';
+    end;
   end;
 
   function CycleId:string;
@@ -8984,18 +8990,18 @@ begin
         begin
           Raw:=Cell('Creator');
           if Raw<>'' then Card.Add('requestedBy',Raw);
-          Raw:=LinearTimestamp('Created');
+          Raw:=LinearTimestamp('Created',True);
           if Raw<>'' then Card.Add('createdAt',Raw);
-          Raw:=LinearTimestamp('Updated');
+          Raw:=LinearTimestamp('Updated',True);
           if Raw<>'' then Card.Add('modifiedAt',Raw);
-          Raw:=LinearTimestamp('Started');
+          Raw:=LinearTimestamp('Started',True);
           if Raw<>'' then Card.Add('startAt',Raw);
-          Raw:=LinearTimestamp('Triaged');
+          Raw:=LinearTimestamp('Triaged',True);
           if Raw<>'' then AddTaskField('linear-triaged','Triaged','text',TJSONString.Create(Raw));
           if Cell('Archived')<>'' then Card.Add('archived',True);
-          Raw:=LinearTimestamp('Archived');
+          Raw:=LinearTimestamp('Archived',True);
           if Raw<>'' then Card.Add('archivedAt',Raw);
-          Ended:=LinearTimestamp('Completed'); Canceled:=LinearTimestamp('Canceled');
+          Ended:=LinearTimestamp('Completed',True); Canceled:=LinearTimestamp('Canceled',True);
           if Ended='' then Ended:=Canceled;
           if Ended<>'' then Card.Add('endAt',Ended);
           if Canceled<>'' then AddTaskField('linear-canceled','Canceled','checkbox',TJSONBoolean.Create(True));

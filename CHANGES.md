@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Report malformed Linear CSV timestamps in import recovery. The shared
+  Chromium case verifies that an invalid Updated value is reported and
+  the issue still imports.
+
 - All three daily Scrum History cases passed in macOS WebKit on both apps.
   They cover measured estimates, assigned-card access, scoped exports,
   stale report responses and truncation of the recent history window.
