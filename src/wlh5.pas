@@ -8820,7 +8820,9 @@ begin
         // A title may be cleared, as in WeKan's card details (History keeps it).
         '<textarea class="js-edit-card-title" name="title" rows="2" dir="auto" aria-label="' + HtmlAttr(Words.Text('title', 'Title')) +
         '">' + E(Card[0][0]) + '</textarea><button class="primary" type="submit">' + E(Words.Text('save', 'Save')) +
-        '</button></form>';
+        '</button><button type="button" class="js-close-inlined-form">' +
+        E(Words.Text('cancel', 'Cancel')) + '</button></form>';
+    Details := Details + '<div class="card-window-drag-space" aria-hidden="true"></div>';
     // The user's own full-screen card (WeKan's toggleCardMaximized, /_methods/).
     if Maximized then
       Details := Details + '<a class="js-minimize-card-details" href="#" title="' +

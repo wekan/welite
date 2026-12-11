@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Give card titles a full-width editing area.
+  Chromium and macOS WebKit verified editing across the title, cancelling,
+  and dragging from the header row or dedicated handle according to preference.
+
 - Honor the desktop drag handle preference in popups.
   Chromium and macOS WebKit verified dragging Card Actions, the due-date
   editor and the member menu with handles enabled and disabled.
