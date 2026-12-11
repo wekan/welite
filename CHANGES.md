@@ -21,7 +21,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage
 
 - Open Office previews when the viewer assets are staged. Chromium verified
-  an uploaded DOCX renders a canvas and closing the overlay removes it.
+  that uploaded DOCX and XLSX files render a canvas and closing the overlay
+  removes it.
 
 - Allow the browser runner to stage Office viewer assets in a temporary
   public tree. The Chromium attachment suite passed with staging enabled.
