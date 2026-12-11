@@ -101,6 +101,13 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   catalogs, translated sign-in, board and attachment pages, private SQL,
   and clean shutdown.
 
+## Native custom field storage
+
+- Apple Silicon macOS passed native dropdown storage and schema upgrades
+  on linked and CLI SQLite, with both standard and runtime-checked builds.
+  The tests distinguished missing, empty, and ordered choices and verified
+  concurrent upgrades and refusal of incompatible or shared stores.
+
 ## HTML4 and HTML5 HTTP tests
 
 - Preserve notification arrays when marking all entries read or removing
