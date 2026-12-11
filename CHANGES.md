@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Scrum copy browser coverage
+
+- Both Scrum copy cases passed in macOS WebKit on Weddy and WeLite.
+  They verify board boundaries for card and subtask copies and preserve
+  Scrum categories and planning scope when copying lists and swimlanes.
+
 ## String Template browser coverage
 
 - All 82 shared String Template regex and linked-card cases selected by
