@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify that retrying Stop returns the stopped status and preserves the
+  original timeline entry without duplicating it.
+
 - Show a card label and its color in the Bots columns. The shared Chromium
   case passed in both apps.
 
