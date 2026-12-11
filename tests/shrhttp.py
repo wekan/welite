@@ -52,6 +52,17 @@ if selected_backend is not None:
     if selected_backend not in backends:
         raise SystemExit('WELITE_SHARED_BACKEND must be linked or cli')
     backends = {selected_backend: backends[selected_backend]}
+if 'cli' in backends:
+    sqlite_cli = shutil.which('sqlite3')
+    if sqlite_cli is None:
+        raise SystemExit('The shared CLI suite requires sqlite3 on PATH')
+    check = subprocess.run(
+        [sqlite_cli, '-batch', '-noheader', ':memory:',
+         "SELECT sqlite_compileoption_used('OMIT_LOAD_EXTENSION');"],
+        capture_output=True, text=True, check=True)
+    if check.stdout.strip() == '1':
+        raise SystemExit(f'{sqlite_cli} omits SQLite extension loading. '
+                         'Put a sqlite3 with extension support on PATH.')
 strict_shared = os.environ.get('WELITE_SHARED_SHORT_TEST') == '1'
 # Run null clearing and definition deletion on either or both SQLite backends.
 custom_field_lifecycle = os.environ.get('WELITE_SHARED_CUSTOM_FIELD_LIFECYCLE') == '1'
