@@ -93,6 +93,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- The native list relocation and boundary tests passed on Apple Silicon
+  macOS with linked and CLI SQLite.
+
 - Give the CLI SQLite admin test fixture a four-hour default idle window.
   The full macOS CLI admin and Chromium rerun passed with that default.
   The standalone idle-expiry test passed on linked and CLI SQLite.
