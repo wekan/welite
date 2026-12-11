@@ -20,6 +20,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Allow the browser runner to stage Office viewer assets in a temporary
+  public tree. The Chromium attachment suite passed with staging enabled.
+
 - Serve JavaScript modules and WebAssembly with their browser MIME types.
   Embedded HTTP tests verify headers and asset bytes on both SQLite backends.
   A local disk-serving HTTP check also verified both asset types.

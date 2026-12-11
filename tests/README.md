@@ -765,3 +765,7 @@ database parameters, attachments of another card or board, soft-deleted and
 GridFS attachments, and garbage, corrupt, non-FerretDB and missing databases.
 Every file in the data folders is hashed before and after: nothing may be
 created, changed or removed.
+
+Set `WELITE_OFFICE_VIEWER_DIR` to the local WeKan Office viewer package
+when testing its browser integration. The runner stages the assets in its
+temporary public directory.

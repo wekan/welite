@@ -102,9 +102,17 @@ const { MongoClient } = require(process.argv[1]);
 })().catch(e => { console.error(e.message); process.exit(1); });
 ' "$WEDDY_WEKAN_TESTS/node_modules/mongodb" "mongodb://127.0.0.1:$DBPORT/wekan" >> "$LOG_DIR/ferretdb.log" 2>&1 || {
   echo "run.sh: FerretDB did not create the collections:" >&2; tail -n 20 "$LOG_DIR/ferretdb.log" >&2; exit 1; }
+PUBLIC_DIR="$ROOT/public"
+if [ -n "${WELITE_OFFICE_VIEWER_DIR:-}" ]; then
+  PUBLIC_DIR="$WORK/public"
+  mkdir -p "$PUBLIC_DIR"
+  cp -R "$ROOT/public/." "$PUBLIC_DIR/"
+  bash "$WEDDY_WEKAN_TESTS/../../releases/stage-office.sh" "$WELITE_OFFICE_VIEWER_DIR" "$PUBLIC_DIR/static"
+fi
+
 export WELITE_DATA="$WORK/data" WELITE_SHARED=1 WELITE_PORT="$PORT" \
   WELITE_SCHEMA="$ROOT/src/schema.sql" WELITE_DESIGNER="$ROOT/src/designer.sql" \
-  WELITE_PUBLIC="$ROOT/public" WELITE_I18N="$ROOT/i18n"
+  WELITE_PUBLIC="$PUBLIC_DIR" WELITE_I18N="$ROOT/i18n"
 start_welite() {
   ( cd "$WORK" && exec "$WORK/build/wlhttp" ) >> "$LOG_DIR/welite-server.log" 2>&1 &
   WPID=$!
