@@ -2274,8 +2274,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   counts, and nested exact groups on minicards and in card details.
 
 - Generate thumbnails and workbook previews for indexed and byte-encoded
-  Sun raster attachments. Linked SQLite HTTP tests verify palette colors,
-  reject invalid indices and malformed runs, and preserve original downloads.
+  Sun raster attachments. Linked and CLI SQLite HTTP tests verify palette
+  colors, reject invalid indices and malformed runs, and preserve original downloads.
 
 - Generate attachment thumbnails and workbook previews for uncompressed
   24-bit and 32-bit Sun raster files, including generic uploads with .ras
