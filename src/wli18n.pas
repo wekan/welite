@@ -34,6 +34,7 @@ end;
 function Canonical(const Value:string):string;
 begin
   Result:=LowerCase(StringReplace(Trim(Value),'_','-',[rfReplaceAll]));
+  if Result='ca@valencia' then Result:='ca-valencia';
   if Result='iw' then Result:='he'
   else if Copy(Result,1,3)='iw-' then Result:='he-'+Copy(Result,4,Length(Result));
 end;

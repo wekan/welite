@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Resolve the legacy `ca@valencia` profile value to Valencian and use its
+  Blockly messages. All 102 localized Blocks cases passed in Chromium in
+  both apps.
+
 - Close the board sidebar when opening Rules Blocks so it cannot cover the
   workspace. Chromium verified Arabic and Central Kurdish in both apps.
 
