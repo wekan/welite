@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Site admins can update shared-store notification defaults through
+  setNotificationDelivery. WebKit checks partial updates, channel reset,
+  and refusal for ordinary members.
+
 - Board admins can update notification settings through setNotificationDelivery.
   WebKit checks partial webhook updates and resetting the channel.
 

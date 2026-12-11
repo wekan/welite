@@ -882,8 +882,8 @@ end;
 procedure SendJsonAnswer(Response: TResponse; Code: Integer; const Json: string); forward;
 
 procedure SaveDeliveryMethod(Db:TWLDb; const UserId:string; Args:TJSONData; Response:TResponse);
-var Channel, Key, Value, Path, Profile, Current, BoardId, Target, TableName, SettingsColumn, Allowed:string; Patch:TJSONObject; Item:TJSONData; I,J:Integer; Rows:TWLRows;
-  Valid:Boolean;
+var Channel, Key, Value, Path, Profile, Current, BoardId, Target, TableName, SettingsColumn, Allowed, Scope, Candidate:string; Patch:TJSONObject; Item:TJSONData; I,J:Integer; Rows:TWLRows;
+  Valid, Site:Boolean;
   procedure Invalid;
   begin SendJsonAnswer(Response,400,'{"error":"invalid-notification-delivery"}'); end;
 begin
@@ -891,23 +891,30 @@ begin
     not (Args.Items[1].JSONType in [jtString,jtNull]) or not (Args.Items[2] is TJSONString) or
     not (Args.Items[3].JSONType in [jtObject,jtNull]) then
   begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+  Scope:=Args.Items[0].AsString;
+  Site:=Scope='admin';
   BoardId:='';
   Target:='';
   if Args.Items[1] is TJSONString then Target:=Args.Items[1].AsString;
-  if Args.Items[0].AsString='board' then
+  if Site then
+  begin
+    if not IsSiteAdmin(Db,UserId) then
+    begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
+  end
+  else if Scope='board' then
   begin
     if (Target='') or not BoardCanAdmin(Db,UserId,Target) then
     begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
     BoardId:=Target;
   end
-  else if (Args.Items[0].AsString<>'member') or ((Target<>'') and (Target<>UserId)) then
+  else if (Scope<>'member') or ((Target<>'') and (Target<>UserId)) then
   begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
   Channel:=Args.Items[2].AsString;
   if not MatchStr(Channel,['email','tray','webhook']) then
   begin SendJsonAnswer(Response,400,'{"error":"invalid-channel"}'); Exit; end;
   Patch:=nil;
   if Args.Items[3] is TJSONObject then Patch:=TJSONObject(Args.Items[3]);
-  if (Channel='webhook') and (BoardId='') then
+  if (Channel='webhook') and (Scope='member') then
   begin
     Item:=nil;
     if Patch<>nil then
@@ -963,6 +970,34 @@ begin
       end;
       if not Valid then begin Invalid; Exit; end;
     end;
+  end;
+  Key:=QuotedStr('$.'+Path);
+  if Site then
+  begin
+    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''settings'';');
+    if Length(Rows)<>1 then
+    begin SendJsonAnswer(Response,404,'{"error":"settings-not-found"}'); Exit; end;
+    Target:=Rows[0][0];
+    TableName:='"'+StringReplace(Target,'"','""',[rfReplaceAll])+'"';
+    Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+TableName+' LIMIT 1;');
+    if Length(Rows)<>1 then
+    begin SendJsonAnswer(Response,404,'{"error":"settings-not-found"}'); Exit; end;
+    Profile:='wl_plain(json(_ferretdb_sjson))';
+    Current:='''{}''';
+    if Patch<>nil then
+      Current:='json_patch(COALESCE(json_extract('+Profile+','+Key+'),''{}''),'+QuotedStr(Patch.AsJSON)+')';
+    Candidate:='CASE WHEN '+Current+'=''{}'' THEN json_remove('+Profile+','+Key+
+      ') ELSE json_set('+Profile+','+Key+',json('+Current+')) END';
+    Candidate:='wl_sjson('+Candidate+',json(_ferretdb_sjson),''{}'')';
+    Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Rows[0][0]);
+    if not Db.Exec('UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Target)+
+      ')=''blob'' THEN jsonb('+Candidate+') ELSE '+Candidate+' END WHERE '+Scope+';') then
+    begin SendJsonAnswer(Response,500,'{"error":"Could not save"}'); Exit; end;
+    Rows:=Db.Query('SELECT json_extract('+Profile+','+Key+') FROM '+TableName+' WHERE '+Scope+';');
+    Current:='';
+    if Length(Rows)=1 then Current:=Rows[0][0];
+    SendJsonAnswer(Response,200,'{"result":'+IfThen(Current='','null',Current)+'}');
+    Exit;
   end;
   TableName:=IfThen(BoardId='','users','boards');
   SettingsColumn:=IfThen(BoardId='','profile_json','settings_json');
