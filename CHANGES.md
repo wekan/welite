@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The Pivotal Tracker stories CSV case passed in macOS WebKit on both apps,
+  covering states, labels, comments and tasks.
+
 - Report malformed Linear CSV timestamps in import recovery. The shared
   Chromium case verifies that an invalid Updated value is reported and
   the issue still imports.
