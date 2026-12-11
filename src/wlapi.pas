@@ -517,6 +517,7 @@ procedure ApiCardFieldHistory(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCardEdit(aRequest: TRequest; aResponse: TResponse);      // PUT card (title/desc/color/labels)
 procedure ApiListCards(aRequest: TRequest; aResponse: TResponse);     // GET cards in a list
 procedure ApiListCardsCount(aRequest: TRequest; aResponse: TResponse);
+procedure ApiBoardCards(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoardCardsCount(aRequest: TRequest; aResponse: TResponse);
 procedure ApiSwimlaneCards(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCardChecklists(aRequest: TRequest; aResponse: TResponse); // GET list / POST create
@@ -19060,9 +19061,18 @@ begin
   else SendCardById(aResponse,T.Db,CardId,UserId,False,BoardId);
 end;
 
-function CardListWithCounts(Db:TWLDb;const UserId,BoardId,Column,LocationId:string):string;
-var Rows:TWLRows; Row:TWLRow; Reply,Fields:TJSONArray; Card:TJSONObject; Policy:TFieldPolicy;
+function CardListWithCounts(Db:TWLDb;const UserId,BoardId,Column,LocationId:string; const Since:string = ''):string;
+var Rows:TWLRows; Row:TWLRow; Reply,Fields:TJSONArray; Card:TJSONObject; Policy:TFieldPolicy; Filter,Recent:string;
 begin
+  Filter:='';
+  if Column<>'' then Filter:=' AND c.'+Column+'='+QuotedStr(LocationId)
+  else if Since<>'' then
+  begin
+    Recent:='>='+QuotedStr(Since);
+    Filter:=' AND (strftime(''%Y-%m-%dT%H:%M:%fZ'',c.modifiedAt)'+Recent+
+      ' OR strftime(''%Y-%m-%dT%H:%M:%fZ'',c.dateLastActivity)'+Recent+
+      ' OR strftime(''%Y-%m-%dT%H:%M:%fZ'',c.createdAt)'+Recent+')';
+  end;
   Rows:=Db.Query('SELECT c.id,c.title,'+
     '(SELECT count(*) FROM card_comments m WHERE m.cardId=c.id AND m.boardId=c.boardId),'+
     '(SELECT max(m.createdAt) FROM card_comments m WHERE m.cardId=c.id AND m.boardId=c.boardId),'+
@@ -19071,9 +19081,11 @@ begin
     '(SELECT count(*) FROM attachments WHERE cardId=c.id AND boardId=c.boardId AND '+LiveAttachmentSQL(Db)+') '+
     ',c.modifiedAt,c.dateLastActivity,'+
     '(SELECT json_group_array(labelId) FROM card_labels WHERE cardId=c.id),'+
-    '(SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id) '+
-    'FROM cards c WHERE c.boardId='+QuotedStr(BoardId)+' AND c.'+Column+'='+QuotedStr(LocationId)+
-    ' AND c.archived=0 AND c.deletedAt IS NULL ORDER BY c.sort;');
+    '(SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id),'+
+    'c.listId,c.swimlaneId,c.createdAt,c.userId,c.description,c.receivedAt,c.startAt,c.dueAt,c.endAt,c.sort,'+
+    '(SELECT json_group_array(userId) FROM card_assignees WHERE cardId=c.id) '+
+    'FROM cards c WHERE c.boardId='+QuotedStr(BoardId)+Filter+
+    ' AND c.archived=0 AND c.deletedAt IS NULL ORDER BY c.sort,c.id;');
   Reply:=TJSONArray.Create;
   try
     for Row in Rows do
@@ -19082,6 +19094,17 @@ begin
         'commentsCount',StrToInt64Def(Row[2],0),'checklistItemsTotal',StrToInt64Def(Row[4],0),
         'checklistItemsFinished',StrToInt64Def(Row[5],0),'attachmentsCount',StrToInt64Def(Row[6],0)]);
       Reply.Add(Card);
+      if Column='' then
+      begin
+        Card.Add('boardId',BoardId); Card.Add('listId',Row[11]); Card.Add('swimlaneId',Row[12]);
+        Card.Add('createdAt',Row[13]); Card.Add('userId',Row[14]); Card.Add('description',Row[15]);
+        if Row[16]<>'' then Card.Add('receivedAt',Row[16]);
+        if Row[17]<>'' then Card.Add('startAt',Row[17]);
+        if Row[18]<>'' then Card.Add('dueAt',Row[18]);
+        if Row[19]<>'' then Card.Add('endAt',Row[19]);
+        Card.Add('sort',StrToFloatDef(Row[20],0,DefaultFormatSettings));
+        Card.Add('assignees',GetJSON(Row[21]));
+      end;
       if Row[3]='' then Card.Add('lastCommentAt',TJSONNull.Create)
       else Card.Add('lastCommentAt',Row[3]);
       Card.Add('modifiedAt',Row[7]); Card.Add('dateLastActivity',Row[8]);
@@ -19098,6 +19121,52 @@ begin
     end;
     Result:=Reply.AsJSON;
   finally Reply.Free;end;
+end;
+
+procedure ApiBoardCards(aRequest: TRequest; aResponse: TResponse);
+var T: TWLTenant; UserId,BoardId,Since,Recent,BoardSql,Items:string; Stamp:TDateTime;
+    Rows:TWLRows; Row:TWLRow; Removed:TJSONArray; Index,Values:Integer;
+begin
+  if not ApiTenant(aRequest, aResponse, T) then Exit;
+  if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
+  if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  Values:=0;
+  for Index:=0 to aRequest.QueryFields.Count-1 do
+    if aRequest.QueryFields.Names[Index]='modifiedSince' then Inc(Values);
+  if Values=0 then
+  begin
+    SendConditionalJson(aRequest,aResponse,CardListWithCounts(T.Db,UserId,BoardId,'',''));
+    Exit;
+  end;
+  Since:=aRequest.QueryFields.Values['modifiedSince'];
+  if (Values<>1) or
+    not ExecRegExpr('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,3})?(Z|[+-][0-9]{2}:[0-9]{2})$',Since) or
+    not TryISO8601ToDate(Since,Stamp,True) then
+  begin
+    SendError(aResponse,400,'modifiedSince must be an ISO timestamp with a time zone');
+    Exit;
+  end;
+  Since:=FormatDateTime('yyyy-mm-dd"T"hh:nn:ss.zzz"Z"',Stamp);
+  BoardSql:=QuotedStr(BoardId);
+  Recent:='>='+QuotedStr(Since);
+  Items:=CardListWithCounts(T.Db,UserId,BoardId,'','',Since);
+  Rows:=T.Db.Query('WITH departures(id) AS ('+
+    'SELECT id FROM cards WHERE boardId='+BoardSql+' AND (strftime(''%Y-%m-%dT%H:%M:%fZ'',deletedAt)'+Recent+
+    ' OR (archived=1 AND strftime(''%Y-%m-%dT%H:%M:%fZ'',archivedAt)'+Recent+')) UNION '+
+    'SELECT cardId FROM activities WHERE strftime(''%Y-%m-%dT%H:%M:%fZ'',createdAt)'+Recent+
+    ' AND ((boardId='+BoardSql+' AND activityType IN (''archivedCard'',''deleteCard''))'+
+    ' OR (json_extract(data_json,''$.oldBoardId'')='+BoardSql+' AND boardId<>'+BoardSql+
+    ' AND activityType IN (''moveCard'',''moveCardBoard'')))) '+
+    'SELECT id FROM departures d WHERE id IS NOT NULL AND id<>'''' AND NOT EXISTS '+
+    '(SELECT 1 FROM cards c WHERE c.id=d.id AND c.boardId='+BoardSql+' AND c.archived=0 AND c.deletedAt IS NULL) '+
+    'AND NOT EXISTS (SELECT 1 FROM json_each('+QuotedStr(Items)+') WHERE json_extract(value,''$._id'')=d.id) '+
+    'ORDER BY id;');
+  Removed:=TJSONArray.Create;
+  try
+    for Row in Rows do Removed.Add(Row[0]);
+    SendConditionalJson(aRequest,aResponse,'{"cards":'+Items+',"removedIds":'+Removed.AsJSON+'}');
+  finally Removed.Free;end;
 end;
 
 procedure ApiListCards(aRequest: TRequest; aResponse: TResponse);

@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Board-wide REST card sync and deltas
+
+- Get the board card list or changes since an ISO timestamp. The shared
+  WeKan regression passed with linked and CLI SQLite and covers conditional
+  reads, archives, deletions, cross-board moves, and restores.
+
 ## Conditional REST collection reads
 
 - Board lists and list and swimlane card responses return ETags and honor
