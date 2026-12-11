@@ -318,6 +318,7 @@ Platform and browser claims require testing on those targets.
   NetSurf cases recorded in [CHANGES.md](CHANGES.md).
 - [ ] Extend the read-only WeKan data folder pages.
   Support Sandstorm grain ZIP backups that require multi-database recovery.
+  The linked and CLI read-only data-folder suites passed on Apple Silicon macOS.
   Verify Windows runtime, other target builds, and retro browsers beyond the
   Linux Dillo and NetSurf cases documented in the changelog.
 - [ ] Verify embedded assets and supported cross-platform builds.

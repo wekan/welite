@@ -53,6 +53,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   registered WeKan tags. Disk and embedded catalog tests also passed for
   language direction, negotiation, aliases, fallback, and path validation.
 
+## Read-only WeKan data folders
+
+- Apple Silicon macOS passed the reader and HTTP suites with linked and
+  CLI SQLite, against live and stopped FerretDB. The suite also checked
+  Sandstorm grain ZIP recovery and confirmed that no source file changed.
+
 ## HTML4 and HTML5 HTTP tests
 
 - Match the exact date class in the denied date-write regression so

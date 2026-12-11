@@ -172,7 +172,7 @@ servers, Azurite for Azure Blob, and fake-gcs-server for Google Cloud Storage.
 ## Not done
 
 - Sandstorm grain backups that require a SQLite super-journal remain open.
-- Verified on native Linux aarch64 and emulated Linux x86-64. Windows x86
+- Verified on native Linux aarch64, emulated Linux x86-64, and Apple Silicon macOS. Windows x86
   and x86-64 builds pass. The database-to-attachment-preview path passes in
   Linux Dillo and NetSurf at 640×480 and 320×480. Windows runtime, other targets and
   other retro browsers still need acceptance.
