@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Open a card from the Bots sidebar to read the latest run’s recorded
+  events. The shared Chromium case passed in both apps.
+
 - Show existing bot run status on its board card and list active runs in
   the Bots sidebar. The shared Chromium case passed in both apps.
 

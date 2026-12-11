@@ -18347,8 +18347,8 @@ begin
       Content := '';
       if T.Db.BeginRead then
       try
-        Content := RulesPageContent(T.Db, S.UserId, Request.QueryFields.Values['id'], Request.QueryFields.Values['view'], Words,
-          Language.Tag, BoardTitle);
+        Content := RulesPageContent(T.Db, S.UserId, Request.QueryFields.Values['id'], Request.QueryFields.Values['view'],
+          Request.QueryFields.Values['card'], Words, Language.Tag, BoardTitle);
       finally
         T.Db.EndRead;
       end;

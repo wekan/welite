@@ -32,7 +32,7 @@ uses SysUtils, Classes, fpjson, httpdefs, wldb, wltenant, wli18n;
 function BotIntegrationMethod(const T: TWLTenant; const UserId, Name: string;
   Args: TJSONArray; out Answer: string): Integer;
 
-function RulesPageContent(Db: TWLDb; const UserId, BoardId, View: string; Words: TWLTranslator;
+function RulesPageContent(Db: TWLDb; const UserId, BoardId, View, SelectedCard: string; Words: TWLTranslator;
   const Lang: string; out BoardTitle: string): string;
 
 // A rules.* method (rules.createRule, rules.updateRule, rules.deleteRule,
@@ -435,9 +435,10 @@ begin
   end;
 end;
 
-procedure AddBotColumns(Db: TWLDb; const BoardId: string; Data: TJSONObject; Words: TWLTranslator);
-var Rows: TWLRows; Columns, Cards, Runs, Live: TJSONArray; Card, Run, View: TJSONObject;
-  i, j, Running, Waiting: Integer; PreviousList, Status, Summary: string;
+procedure AddBotColumns(Db: TWLDb; const BoardId, SelectedCard: string; Data: TJSONObject; Words: TWLTranslator);
+var Rows: TWLRows; Columns, Cards, Runs, Live, Events, Thread: TJSONArray;
+  Card, Run, View, Drawer, Entry: TJSONObject;
+  i, j, k, Running, Waiting: Integer; PreviousList, Status, Summary, Message, Tool: string;
 begin
   Columns := TJSONArray.Create;
   Data.Add('BotColumns', Columns);
@@ -466,6 +467,13 @@ begin
       Card := TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3],
         'SwimlaneID', Rows[i][4], 'Sort', Rows[i][5]]);
       Cards.Add(Card);
+      Drawer := nil;
+      if Rows[i][2] = SelectedCard then
+      begin
+        Card.Add('Selected', True);
+        Drawer := TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3]]);
+        Data.Add('BotDrawer', Drawer);
+      end;
       for j := 0 to Runs.Count - 1 do
       begin
         Run := Runs.Objects[j];
@@ -473,7 +481,30 @@ begin
         Status := Str(Run, 'status');
         if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review', 'done', 'failed', 'stopped']) < 0 then Continue;
         View := TJSONObject.Create(['ID', Str(Run, '_id'), 'Status', Status, 'StatusKey', 'bots-status-' + Status]);
-        if Card.Find('Run') = nil then Card.Add('Run', View.Clone);
+        if Card.Find('Run') = nil then
+        begin
+          Card.Add('Run', View.Clone);
+          if Drawer <> nil then
+          begin
+            Drawer.Add('Run', View.Clone);
+            Thread := TJSONArray.Create;
+            Drawer.Add('Thread', Thread);
+            if Run.Find('events') is TJSONArray then
+            begin
+              Events := Run.Arrays['events'];
+              for k := 0 to Events.Count - 1 do
+              begin
+                if not (Events.Items[k] is TJSONObject) then Continue;
+                Entry := Events.Objects[k];
+                Message := Str(Entry, 'text');
+                Tool := Str(Entry, 'tool');
+                if Tool <> '' then Message := Trim(Tool + ' ' + Message);
+                Thread.Add(TJSONObject.Create(['Kind', 'event', 'IsEvent', True,
+                  'Who', Words.Text('bots', 'Bots'), 'Text', Message]));
+              end;
+            end;
+          end;
+        end;
         if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review']) >= 0 then
         begin
           View.Add('CardID', Rows[i][2]);
@@ -495,7 +526,7 @@ end;
 
 {$I tpl/rules.inc}
 
-function RulesPageContent(Db: TWLDb; const UserId, BoardId, View: string; Words: TWLTranslator;
+function RulesPageContent(Db: TWLDb; const UserId, BoardId, View, SelectedCard: string; Words: TWLTranslator;
   const Lang: string; out BoardTitle: string): string;
 var R, L: TWLRows; Data, Board, Row, Trig, Act, Copy_: TJSONObject; Rules, Acts, Labels, Boards, Copies, Lists, Lanes, Tokens: TJSONArray;
   Docs: TJSONArray; i, k: Integer; CanEdit, WebhooksOff: Boolean; Ids: TStringArray; ShownView, Desc: string; BlockData, BlockRule: TJSONObject; BlockRules: TJSONArray;
@@ -534,7 +565,7 @@ begin
       if ShownView = 'blocks' then BlockData := BlocksPayload(Words, Lang);
       if ShownView = 'bots' then
       begin
-        AddBotColumns(Db, BoardId, Data, Words);
+        AddBotColumns(Db, BoardId, SelectedCard, Data, Words);
         AddBotIntegrations(Db, BoardId, Data);
       end;
       Docs := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
