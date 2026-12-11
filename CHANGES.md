@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Four card custom-field tests passed in macOS WebKit on WeLite and Weddy.
+  They cover checkbox edits and removal, currency saves, date tooltip labels
+  and layout persistence.
+
 - Five shared tests passed in macOS WebKit on WeLite and Weddy, covering
   avatar URLs under a mounted path, same-origin lazy loading, password
   submission by click and Enter, and session revocation after a password change.
