@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Follow the page direction for minicard completion spacing, comment and
+  activity author spacing, and cover menu labels. Chromium and macOS WebKit
+  verified minicard completion and comment author spacing in Arabic and English.
+
 - Align custom field settings, copy controls and picker text with the
   page direction. Chromium and macOS WebKit verified Arabic and English.
 
