@@ -15361,7 +15361,7 @@ begin
   end;
   Preview := '';
   if (Length(Rows) = 1) and (Request.QueryFields.Values['download'] = '') and not IsSvg(Rows[0][2], Rows[0][1]) then Preview := Rows[0][2];
-  if (Length(Rows) = 1) and SendStoredDownload(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][1], Preview, Request) then Exit;
+  if (Length(Rows) = 1) and SendStoredDownload(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][1], Preview, Request, True) then Exit;
   SendJsonAnswer(Response, 404, '{"error":"Attachment not found"}');
 end;
 

@@ -1,11 +1,11 @@
 unit wlstore;
 {$mode objfpc}{$H+}
 interface
-uses SysUtils,Classes,HTTPDefs,HTTPProtocol,wlcrypt,wlsvg;
+uses SysUtils,Classes,HTTPDefs,HTTPProtocol,fpsha256,wlcrypt,wlsvg;
 // Full SHA-256 IDs split into 8-character components: stable across platforms,
 // case-sensitive database IDs remain distinct on case-insensitive filesystems.
 function StoreFilePath(const FilesDir,Kind,Id:string):string;
-function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string='';Request:TRequest=nil):Boolean;
+function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string='';Request:TRequest=nil; Revalidate:Boolean=False):Boolean;
 procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
 function RasterAttachment(const FileType:string):Boolean;
 // An SVG attachment as an image (server/lib/svgResponse.js): the whole file
@@ -172,11 +172,39 @@ begin
   SendDownload(Response,Stream,Name,PreviewType,'');
 end;
 
-function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType:string;Request:TRequest):Boolean;
-var Stream:TStream; RangeHeader:string;
+function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType:string;Request:TRequest; Revalidate:Boolean):Boolean;
+var Stream:TStream; RangeHeader, Tag:string;
+  Hash:TSHA256; Buffer:array[0..16383] of Byte; Count:LongInt;
 begin
   try Stream:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
   except on EFOpenError do Exit(False);end;
+  if Revalidate and (Request<>nil) then
+  begin
+    try
+      Hash.Init;
+      repeat
+        Count:=Stream.Read(Buffer,SizeOf(Buffer));
+        if Count>0 then Hash.Update(@Buffer[0],Count);
+      until Count=0;
+      Hash.Final;
+      Hash.OutputHexa(Tag);
+      Tag:='"'+LowerCase(Tag)+'"';
+      Stream.Position:=0;
+      Response.SetCustomHeader('Cache-Control','private, no-cache');
+      Response.SetCustomHeader('Vary','Cookie, Authorization, X-Auth-Token');
+      Response.SetCustomHeader('ETag',Tag);
+      if Request.IfNoneMatch=Tag then
+      begin
+        Response.Code:=304;
+        Response.SendContent;
+        Stream.Free;
+        Exit(True);
+      end;
+    except
+      Stream.Free;
+      raise;
+    end;
+  end;
   RangeHeader:='';
   if Request<>nil then
   begin
@@ -219,7 +247,8 @@ begin
     Header:='inline';
   end;
   Response.SetCustomHeader('Content-Disposition',Header+DispositionName(Name));
-  Response.SetCustomHeader('Cache-Control','private, no-store');
+  if Response.CustomHeaders.Values['Cache-Control']='' then
+    Response.SetCustomHeader('Cache-Control','private, no-store');
   Response.SetCustomHeader('X-Content-Type-Options','nosniff');
   Response.SendContent;
 end;

@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Revalidate authorized HTML5 attachment downloads with a content ETag.
+  Linked SQLite HTTP tests verify 304 responses, private cache headers,
+  unchanged byte range responses, and refusal of unauthorized requests.
+
 - Revalidate authorized thumbnails with a content ETag and private cache
   policy. Linked SQLite HTTP tests verify a bodyless 304 and confirm that
   an unauthorized request with the same ETag is still refused.

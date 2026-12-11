@@ -2098,6 +2098,16 @@ def http_checks(server, tmp, backend):
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s/original/dot.png' % att, cookie=owner)
         assert status == 200 and body == dot_png and headers.get('Content-Type') == 'image/png', headers
         assert headers.get('Content-Disposition', '').startswith('inline') and headers.get('X-Content-Type-Options') == 'nosniff'
+        original_url = '/cdn/storage/attachments/%s/original/dot.png' % att
+        assert headers['Cache-Control'] == 'private, no-cache'
+        validator = {'If-None-Match': headers['ETag']}
+        status, cached_headers, cached_body, _ = request('GET', original_url, cookie=owner, headers=validator)
+        assert status == 304 and not cached_body and cached_headers['ETag'] == validator['If-None-Match']
+        assert cached_headers['Vary'] == 'Cookie, Authorization, X-Auth-Token'
+        assert request('GET', original_url, cookie=stranger, headers=validator)[0] == 404
+        status, range_headers, partial, _ = request('GET', original_url, cookie=owner, headers={'Range': 'bytes=0-7'})
+        assert status == 206 and partial == dot_png[:8]
+        assert range_headers['Cache-Control'] == 'private, no-cache'
         def png_chunk(kind, payload):
             return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', zlib.crc32(kind + payload))
         large_png = (b'\x89PNG\r\n\x1a\n' + png_chunk(b'IHDR', struct.pack('>IIBBBBB', 640, 320, 8, 2, 0, 0, 0))
