@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Keep the open card mounted and in position while saving or deleting
+  Received, Start, Due, or End dates. All four shared Chromium cases passed
+  in both apps.
+
 - Show a visible error when a Bots action fails. Chromium verified that a
   rejected card move stays in its original list and reports the failure. A
   successful retry from the same view saves the move and clears the alert.
