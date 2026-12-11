@@ -4680,6 +4680,17 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   function botsDone(promise, errorBox) {
     return promise.then(function () { location.reload(); }, function (e) {
       var box = errorBox && document.querySelector(errorBox);
+      if (!box) {
+        var header = document.querySelector('.bots-header');
+        if (!header) return;
+        box = header.querySelector('.js-bots-error');
+        if (!box) {
+          box = document.createElement('p');
+          box.className = 'warning js-bots-error';
+          box.setAttribute('role', 'alert');
+          header.appendChild(box);
+        }
+      }
       if (box) { box.textContent = (e && (e.reason || e.error)) || String(e); box.hidden = false; }
     });
   }

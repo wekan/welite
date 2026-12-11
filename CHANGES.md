@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show a visible error when a Bots action fails. Chromium verified that a
+  rejected card move stays in its original list and reports the failure.
+
 - Verify embedded Blockly assets on macOS with six Chromium cases covering
   real rule editing and execution, admin permissions, and interactions in
   Valencian, Finnish, and Arabic.
