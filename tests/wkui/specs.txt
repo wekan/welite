@@ -1034,3 +1034,4 @@ weddy-specs/10-bots.e2e.js: Bots restricts stopping runs to board admins
 weddy-specs/10-bots.e2e.js: Bots records one event for simultaneous stop requests
 weddy-specs/10-bots.e2e.js: Bots preserves completed and failed runs when Stop arrives late
 weddy-specs/10-bots.e2e.js: Bots navigation follows the instance webhook switch
+weddy-specs/10-bots.e2e.js: Bots moves a card between list columns

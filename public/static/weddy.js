@@ -4723,13 +4723,17 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     botsDragged = null;
     if (!card || card.closest('.js-bots-drop') === column) return;
     var view = column.closest('.bots-view');
-    var last = 0;
-    column.querySelectorAll('.js-bots-card').forEach(function (c) { last = Math.max(last, Number(c.getAttribute('data-sort')) || 0); });
-    fetch('/b/' + view.dataset.board + '/move', {
-      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ moves: [{ cardId: card.getAttribute('data-card-id'), listId: column.getAttribute('data-list-id'),
-        swimlaneId: card.getAttribute('data-swimlane-id'), sort: last + 1 }] }),
-    }).then(function () { location.reload(); });
+    var destination = { boardId: view.dataset.board, listId: column.dataset.listId,
+      swimlaneId: card.dataset.swimlaneId };
+    var neighbours = Array.prototype.filter.call(column.querySelectorAll('.js-bots-card'), function (candidate) {
+      return candidate.dataset.swimlaneId === destination.swimlaneId;
+    });
+    if (neighbours.length) {
+      destination.cardId = neighbours[neighbours.length - 1].dataset.cardId;
+      destination.position = 'after';
+    }
+    botsDone(Meteor.callAsync('moveBoardObjects', view.dataset.board,
+      [{ kind: 'card', id: card.dataset.cardId }], destination, { drag: true }));
   });
   // Export the ticked rules, or all of them.
   up.on('click', '.js-rules-export-json, .js-rules-export-csv', function (event, el) {
