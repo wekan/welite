@@ -55,6 +55,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Read-only WeKan data folders
 
+- Verified GridFS downloads above 2 GiB on Apple Silicon macOS. Linked
+  and CLI SQLite matched the expected HTTP Content-Length and SHA-256
+  digest against live and stopped FerretDB, with source files unchanged.
+
 - Verified GridFS downloads above 64 MiB on Apple Silicon macOS with
   linked and CLI SQLite against live and stopped FerretDB. The read-only
   suite confirmed that the source files were unchanged.
