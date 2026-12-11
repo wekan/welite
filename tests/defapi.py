@@ -149,10 +149,10 @@ def run_shared(call, client, db, board, uid, roundtrip=False):
         assert document['settings']==settings,(document,settings)
         assert all(key not in document for key in ['currencyCode','stringtemplateFormat','stringtemplateSeparator','settings_json']),document
     check_settings(call,board,snapshot,stored,fail,clear,roundtrip=roundtrip)
+    check_edit(call,board,snapshot,stored,fail,clear)
     if roundtrip:
         return
     check_append(call,board,snapshot,stored,fail,clear)
-    check_edit(call,board,snapshot,stored,fail,clear)
     from dropapi import run_shared as check_dropdown_guards
     check_dropdown_guards(call,db,snapshot,board)
     from optdel import run_shared as check_option_delete
