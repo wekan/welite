@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Offer multiline list creation from the list menu.
+  The shared Chromium and macOS WebKit test verified paste order and
+  omission of blank lines.
+
 - Create one multiline swimlane or one per nonblank line.
   Chromium and macOS WebKit verified preserving line breaks and inserting
   swimlanes in paste order above or below the selected swimlane.

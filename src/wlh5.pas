@@ -8961,6 +8961,7 @@ begin
   if Writable then
     Details := Details + '<template class="js-pop-over-template" data-pop="list-menu" data-title="' +
       HtmlAttr(Words.Text('listActionPopup-title', 'List Actions')) + '"><ul class="pop-over-list">' +
+      '<li><a class="js-add-list" href="#">' + E(Words.Text('add-list', 'Add list')) + '</a></li>' +
       '<li><a class="js-add-card list-header-plus-top" href="#">&uarr; ' +
       E(Words.Text('add-card-to-top-of-list', 'Add card to top of list')) + '</a></li>' +
       '<li><a class="js-add-card list-header-plus-bottom" href="#">&darr; ' +
