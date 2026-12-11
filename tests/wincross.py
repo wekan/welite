@@ -79,6 +79,16 @@ with tempfile.TemporaryDirectory(prefix='wlwincross-', dir=os.environ['TMPDIR'])
             print('Windows ' + label + ' webhook resolver probe passed')
         else:
             print('Windows ' + label + ' webhook resolver probe compiled')
+        webp_probe = probe / 'wpthumb.exe'
+        run([*flags, '-FU' + str(probe), '-o' + str(webp_probe),
+             root / 'tests/wpthumb.lpr'], probe)
+        assert webp_probe.read_bytes()[:2] == b'MZ'
+        if runner and os.environ.get('WELITE_TEST_WEBP_DLL'):
+            shutil.copyfile(os.environ['WELITE_TEST_WEBP_DLL'], probe / 'libwebp.dll')
+            run([*runner, webp_probe], probe)
+            print('Windows ' + label + ' WebP codec probe passed')
+        else:
+            print('Windows ' + label + ' WebP codec probe compiled')
         for backend in ('linked', 'cli'):
             harness = Path(temp) / (system + backend + '-wkdir')
             harness.mkdir()

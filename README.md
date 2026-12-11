@@ -62,7 +62,9 @@ accepting the PNG fallback.
 For a focused codec check, compile `tests/wpthumb.lpr` with `fpc -Fusrc`
 and run it without arguments. The probe creates its own 1×1 WebP input
 and checks a thumbnail round trip. On Windows, place the DLL beside the
-probe executable.
+probe executable. The Windows cross-build suite also compiles it. When using
+`WELITE_WIN_RUNNER`, select one target and set `WELITE_TEST_WEBP_DLL` to
+its matching DLL to run the probe.
 
 ### GIF and TIFF attachment previews
 

@@ -2306,7 +2306,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   macOS linked SQLite suite passed with this mode enabled, including a PNG to
   WebP thumbnail and a WebP thumbnail round trip. A standalone codec probe
   also passed recognition and a 1×1 WebP round trip on macOS. The probe now
-  carries its own fixture.
+  carries its own fixture. The Windows cross-build harness can compile and run
+  the probe with a supplied DLL and runner.
 
 - Load an optional `libwebp.dll` beside the Windows executable for WebP
   thumbnail decoding and encoding. Native Windows verification is pending.
