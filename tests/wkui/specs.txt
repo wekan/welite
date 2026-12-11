@@ -1018,5 +1018,4 @@ attachment-range-streaming.e2e.js
 45-axe-accessibility.e2e.js: Board View popup moves keyboard focus
 attachment-thumbnail.e2e.js
 
-board-drag-settings.e2e.js: deny foreign board settings and disabled mixed drag, retain explicit menu moves
-board-drag-settings.e2e.js: disabled checklist items stay put on minicards and opened cards
+board-drag-settings.e2e.js

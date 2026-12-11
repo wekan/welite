@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Enable the shared localized drag settings suite in Chromium. It checks
+  translated labels and independent persistence after reloading the board.
+
 - Suppress minicard pointer dragging when the board disables card dragging.
   Chromium verified a disabled pointer drag and a successful explicit move.
 
