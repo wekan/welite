@@ -22,7 +22,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   repeat and a one-character-short subject, with and without PCRE2. The tests
   also verify the final iteration for numbered and named captures. Greedy, lazy, and
   zero-minimum finite ranges over exact literals are also covered. Regression
-  tests also cover line and absolute anchors around these repeats.
+  tests also cover line and absolute anchors around these repeats. Greedy and lazy
+  open-ended repeats over exact literals preserve the final capture.
 
 ## Atomic cross-board REST card moves
 

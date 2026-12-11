@@ -672,5 +672,9 @@ begin
   ExpectReplacement(StringOfChar('a',2000)+'!','\A(?:a{1000}){2}\z','','X',StringOfChar('a',2000)+'!');
   ExpectReplacement('before'+#10+StringOfChar('a',2000)+#10+'after',
     '^(?:a{1000}){2}$','m','X','before'+#10+'X'+#10+'after');
+  ExpectReplacement(StringOfChar('a',600)+StringOfChar('A',600)+StringOfChar('a',600),
+    '(a{600}){2,}','i','[$1]','['+StringOfChar('a',600)+']');
+  ExpectReplacement(StringOfChar('a',600)+StringOfChar('A',600)+StringOfChar('a',600),
+    '(a{600}){2,}?','i','[$1]','['+StringOfChar('A',600)+']'+StringOfChar('a',600));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
