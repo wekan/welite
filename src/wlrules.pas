@@ -452,6 +452,23 @@ begin
       'When', StringReplace(Copy(Row[2], 1, 16), 'T', ' ', []), 'Text', Row[0]]));
 end;
 
+function BotRunTicker(Run: TJSONObject): string;
+var Events: TJSONArray; Event: TJSONObject; Tool: string;
+begin
+  Result := '';
+  if not (Run.Find('events') is TJSONArray) then Exit;
+  Events := Run.Arrays['events'];
+  if (Events.Count = 0) or not (Events.Items[Events.Count - 1] is TJSONObject) then Exit;
+  Event := Events.Objects[Events.Count - 1];
+  Result := Str(Event, 'text');
+  Tool := Str(Event, 'tool');
+  if Tool <> '' then
+  begin
+    if Result = '' then Result := Tool
+    else Result := Tool + ': ' + Result;
+  end;
+end;
+
 procedure AddBotColumns(Db: TWLDb; const BoardId, SelectedCard: string; Data: TJSONObject; Words: TWLTranslator);
 var Rows: TWLRows; Columns, Cards, Runs, Live, Events, Thread: TJSONArray;
   Card, Run, View, Drawer, Entry: TJSONObject;
@@ -502,6 +519,7 @@ begin
         Status := Str(Run, 'status');
         if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review', 'done', 'failed', 'stopped']) < 0 then Continue;
         View := TJSONObject.Create(['ID', Str(Run, '_id'), 'Status', Status, 'StatusKey', 'bots-status-' + Status]);
+        if Status = 'running' then View.Add('Ticker', BotRunTicker(Run));
         if Card.Find('Run') = nil then
         begin
           Card.Add('Run', View.Clone);
@@ -537,6 +555,7 @@ begin
         begin
           View.Add('CardID', Rows[i][2]);
           View.Add('CardTitle', Rows[i][3]);
+          if View.Find('Ticker') = nil then View.Add('Ticker', BotRunTicker(Run));
           Live.Add(View);
           if Status = 'running' then Inc(Running);
           if Status = 'awaiting_input' then Inc(Waiting);

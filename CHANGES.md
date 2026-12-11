@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show the latest recorded bot progress on the running card and in the Bots
+  sidebar. The shared Chromium case passed in both apps.
+
 - macOS WebKit passed all four shared Bots cases, covering board navigation,
   integration display and management, and stopping a run from its drawer.
 
