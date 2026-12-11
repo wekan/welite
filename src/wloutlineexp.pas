@@ -2470,7 +2470,7 @@ end;
 
 function MeisterTaskBoard(Board:TJSONObject):string;
 var Lines, ListNames, Labels, Tags:TStringList;
-  Cards:TJSONArray; Values:TJSONData; Card:TJSONObject;
+  Cards, Definitions:TJSONArray; Values:TJSONData; Card:TJSONObject;
   Project, Section, Title, Due, Status, Name, TagText:string; At:TDateTime; I,J:Integer;
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create;
@@ -2482,6 +2482,7 @@ begin
     Project:=Board.Get('title','');
     if Project='' then Project:='WeKan board';
     AddCsvRow(Lines,['project','section','name','notes','due_date','status','tags'],7);
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     Cards:=Board.Arrays['cards'];
     for I:=0 to Cards.Count-1 do
     begin
@@ -2508,7 +2509,7 @@ begin
         if J>0 then TagText:=TagText+'; ';
         TagText:=TagText+Tags[J];
       end;
-      AddCsvRow(Lines,[Project,Section,Title,Card.Get('description',''),Due,Status,TagText],7);
+      AddCsvRow(Lines,[Project,Section,Title,OutlineCardBody(Card,Definitions),Due,Status,TagText],7);
     end;
     Result:=Lines.Text;
   finally Tags.Free; Labels.Free; ListNames.Free; Lines.Free; end;

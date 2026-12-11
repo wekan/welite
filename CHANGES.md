@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in MeisterTask CSV notes. The shared
+  Chromium test verified independent selection of fields and descriptions.
+
 - Preserve selected custom fields in Todoist CSV descriptions. The shared
   Chromium test verified independent selection and multiline CSV quoting.
 
