@@ -31,7 +31,11 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
     for backend in backends:
         flags=['-dWLDB_CLI'] if backend=='cli' else []
         out=Path(directory)/backend;build=out/'build';build.mkdir(parents=True);work=out/'run';work.mkdir()
-        command(['python3',str(root/'releases/genasset.py'),str(build/'wlassets.pas'),str(build/'wlpublic.rc')],cwd=root)
+        fixtures=out/'fixtures';fixtures.mkdir()
+        (fixtures/'probe.mjs').write_bytes(b'export const answer = 42;')
+        (fixtures/'probe.wasm').write_bytes(b'\x00asm\x01\x00\x00\x00')
+        command(['python3',str(root/'releases/genasset.py'),str(build/'wlassets.pas'),str(build/'wlpublic.rc'),
+                 'public','i18n:i18n',str(fixtures)+':static'],cwd=root)
         command([resource,'wlpublic.rc','-o','wlpublic.res','-of','res'],cwd=build)
         shutil.copyfile(root/'src/wlhttp.lpr',build/'wlhttp.lpr')
         command([fpc,'-B','-dWLEMBED',*flags,'-Fu'+str(root/'src'),'-FU'+str(build),'-FE'+str(build),str(build/'wlhttp.lpr')])
@@ -74,6 +78,9 @@ with tempfile.TemporaryDirectory(prefix='wlembhttp-',dir=os.environ['TMPDIR']) a
                               for name in ('unpoly.js', 'unpoly.css', 'interact.js'))
                 for url,file in assets:
                     status,_,body=request('GET',url);assert status==200 and body==file.read_bytes(),url
+                for name, mime in [('probe.mjs', 'application/javascript'), ('probe.wasm', 'application/wasm')]:
+                    status, headers, body = request('GET', '/static/' + name)
+                    assert status == 200 and headers['Content-Type'] == mime and body == (fixtures/name).read_bytes(), name
                 for tag, direction in [('am','ltr'),('ckb','rtl'),('ur','rtl')]:
                     locale_file=root/f'i18n/data/{tag}.jsn'
                     status,_,body=request('GET',f'/i18n/data/{tag}.jsn')
