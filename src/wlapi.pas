@@ -21243,7 +21243,7 @@ begin
   begin SendJson(aResponse,'{"success":false,"message":"Attachment bytes not found"}',404);Exit;end;
   if aRequest.QueryFields.Values['raw']='1' then
   begin
-    if not SendStoredDownload(aResponse,Path) then SendError(aResponse,500,'Could not open attachment');
+    if not SendStoredDownload(aResponse,Path,'','',aRequest) then SendError(aResponse,500,'Could not open attachment');
     Exit;
   end;
   try Bytes:=ReadFileBytes(Path);

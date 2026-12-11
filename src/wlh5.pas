@@ -31,7 +31,7 @@ unit wlh5;
 interface
 
 uses
-  SysUtils, Classes, HTTPDefs, HTTPProtocol, fpjson, wldb, wlauth, wli18n;
+  SysUtils, Classes, HTTPDefs, fpjson, wldb, wlauth, wli18n;
 
 function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
   Reason: string; out Error: string): Integer;
@@ -15198,7 +15198,7 @@ end;
 // read. Only a raster image is shown inline (SendStoredDownload); ?download=
 // and every other file come as a download, with nosniff.
 function ServeAttachmentFile(Request: TRequest; Response: TResponse; const Path: string): Boolean;
-var T: TWLTenant; S: TWLSession; P: TStringArray; Rows: TWLRows; Preview, Removed, Token, RangeHeader: string; Changed, Signed: Boolean;
+var T: TWLTenant; S: TWLSession; P: TStringArray; Rows: TWLRows; Preview, Removed, Token: string; Changed, Signed: Boolean;
 begin
   Result := False;
   P := PathParts(Path);
@@ -15273,14 +15273,7 @@ begin
   end;
   Preview := '';
   if (Length(Rows) = 1) and (Request.QueryFields.Values['download'] = '') and not IsSvg(Rows[0][2], Rows[0][1]) then Preview := Rows[0][2];
-  RangeHeader := '';
-  if Request.GetHeader(hhIfRange) = '' then RangeHeader := Request.GetHeader(hhRange);
-  if Length(Rows) = 1 then
-  begin
-    Response.SetCustomHeader('Accept-Ranges', 'bytes');
-    if SendStoredDownload(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][1], Preview, RangeHeader) then Exit;
-    Response.SetCustomHeader('Accept-Ranges', '');
-  end;
+  if (Length(Rows) = 1) and SendStoredDownload(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][1], Preview, Request) then Exit;
   SendJsonAnswer(Response, 404, '{"error":"Attachment not found"}');
 end;
 

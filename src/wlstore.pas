@@ -5,8 +5,8 @@ uses SysUtils,Classes,HTTPDefs,HTTPProtocol,wlcrypt,wlsvg;
 // Full SHA-256 IDs split into 8-character components: stable across platforms,
 // case-sensitive database IDs remain distinct on case-insensitive filesystems.
 function StoreFilePath(const FilesDir,Kind,Id:string):string;
-function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string='';const RangeHeader:string=''):Boolean;
-procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string;const RangeHeader:string='');
+function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string='';Request:TRequest=nil):Boolean;
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
 function RasterAttachment(const FileType:string):Boolean;
 // An SVG attachment as an image (server/lib/svgResponse.js): the whole file
 // sanitized on its way out, whatever is stored, under a policy that lets
@@ -165,16 +165,29 @@ begin
   Result := 206;
 end;
 
-function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType,RangeHeader:string):Boolean;
-var Stream:TStream;
+procedure SendDownload(Response:TResponse;var Stream:TStream;const Name,PreviewType,RangeHeader:string); forward;
+
+procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
+begin
+  SendDownload(Response,Stream,Name,PreviewType,'');
+end;
+
+function SendStoredDownload(Response:TResponse;const Path,Name,PreviewType:string;Request:TRequest):Boolean;
+var Stream:TStream; RangeHeader:string;
 begin
   try Stream:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
   except on EFOpenError do Exit(False);end;
-  SendStoredStream(Response,Stream,Name,PreviewType,RangeHeader);
+  RangeHeader:='';
+  if Request<>nil then
+  begin
+    Response.SetCustomHeader('Accept-Ranges','bytes');
+    if Request.GetHeader(hhIfRange)='' then RangeHeader:=Request.GetHeader(hhRange);
+  end;
+  SendDownload(Response,Stream,Name,PreviewType,RangeHeader);
   Result:=True;
 end;
 
-procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType,RangeHeader:string);
+procedure SendDownload(Response:TResponse;var Stream:TStream;const Name,PreviewType,RangeHeader:string);
 var Header: string; Size, First, Last: Int64;
 begin
   Size := Stream.Size;

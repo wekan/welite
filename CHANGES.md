@@ -15,7 +15,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Stream attachment byte ranges for seeks and resumed downloads. The shared
   WebKit tests verify bounded and suffix ranges, unsatisfiable ranges, and
-  a full download when If-Range is stale.
+  a full download when If-Range is stale. Native HTTP tests verify byte
+  ranges and the same fallback on HTML4 and raw REST downloads.
 
 - Calendar selections from the Board View menu persist per user and per board.
   WebKit checks reopening the board, switching back to Swimlanes, isolation

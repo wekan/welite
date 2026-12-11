@@ -454,6 +454,18 @@ def run(request,database,administrator,member,base):
     download='/board/attachment?id=boardtxt&card=txtcard&file='+identity+'&sessionId='+administrator
     status,headers,downloaded=request('GET',download)
     assert status==200 and downloaded==data and 'Set-Cookie' not in headers
+    raw_download = '/api/attachment/download/' + identity + '?' + urlencode(dict(token=administrator, raw=1))
+    for url in (download, raw_download):
+        status, headers, partial = request('GET', url, extra_headers={'Range': 'bytes=1-3'})
+        assert status == 206 and partial == data[1:4], (url, status, partial)
+        assert headers['Content-Range'] == f'bytes 1-3/{len(data)}'
+        assert headers['Accept-Ranges'] == 'bytes'
+        status, headers, partial = request('GET', url, extra_headers={'Range': 'bytes=-0'})
+        assert status == 416 and not partial
+        assert headers['Content-Range'] == f'bytes */{len(data)}'
+        status, _, complete = request('GET', url, extra_headers={'Range': 'bytes=1-3', 'If-Range': '"stale"'})
+        assert status == 200 and complete == data
+    print('PASS: HTML4 and raw REST attachment downloads honor byte ranges')
     print('PASS: native multipart card upload scopes the action, rejects replay and downloads exact bytes')
     original_timestamp = '2023-03-01T01:02:03.000Z'
     with sqlite3.connect(database) as con:
