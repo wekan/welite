@@ -486,16 +486,28 @@ begin
   end;
 end;
 
+function BotCardAge(const Created: string; NowUtc: TDateTime): string;
+var At: TDateTime; Minutes: Int64;
+begin
+  Result := '';
+  if not TryISO8601ToDate(Created, At, True) then Exit;
+  Minutes := Max(Int64(0), Trunc((NowUtc - At) * MinsPerDay));
+  if Minutes < 60 then Result := IntToStr(Minutes) + ' min'
+  else if Minutes < 48 * 60 then Result := IntToStr((Minutes + 30) div 60) + ' h'
+  else Result := IntToStr((Minutes + 720) div 1440) + ' d';
+end;
+
 procedure AddBotColumns(Db: TWLDb; const BoardId, SelectedCard: string; Data: TJSONObject; Words: TWLTranslator);
 var Rows: TWLRows; Columns, Cards, Runs, Live, Events, Thread: TJSONArray;
   Card, Run, View, Drawer, Entry: TJSONObject;
   i, j, k, Running, Waiting: Integer; PreviousList, Status, Summary, Message, Tool, WhenText: string;
-  EventAt: TJSONData;
+  EventAt: TJSONData; NowUtc: TDateTime;
 begin
+  NowUtc := LocalTimeToUniversal(Now);
   Columns := TJSONArray.Create;
   Data.Add('BotColumns', Columns);
   Rows := Db.Query('SELECT l.id,l.title,COALESCE(c.id,''''),COALESCE(c.title,''''),' +
-    'COALESCE(c.swimlaneId,''''),COALESCE(c.sort,0) FROM lists l LEFT JOIN cards c ON c.listId=l.id ' +
+    'COALESCE(c.swimlaneId,''''),COALESCE(c.sort,0),COALESCE(c.cardNumber,0),c.createdAt FROM lists l LEFT JOIN cards c ON c.listId=l.id ' +
     'AND c.boardId=l.boardId AND c.archived=0 AND c.deletedAt IS NULL WHERE l.boardId=' +
     Q(BoardId) + ' AND l.archived=0 AND l.deletedAt IS NULL ORDER BY l.sort,l.id,c.sort,c.id;');
   Runs := FindDocs(Db, 'botRuns', DocField('boardId') + '=' + Q(BoardId),
@@ -517,7 +529,8 @@ begin
       end;
       if (Cards = nil) or (Rows[i][2] = '') then Continue;
       Card := TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3],
-        'SwimlaneID', Rows[i][4], 'Sort', Rows[i][5]]);
+        'SwimlaneID', Rows[i][4], 'Sort', Rows[i][5], 'Age', BotCardAge(Rows[i][7], NowUtc)]);
+      if StrToInt64Def(Rows[i][6], 0) > 0 then Card.Add('Number', '#' + Rows[i][6]);
       Cards.Add(Card);
       Drawer := nil;
       if Rows[i][2] = SelectedCard then

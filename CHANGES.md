@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show card numbers and ages in the Bots board columns. The shared
+  Chromium case passed in both apps.
+
 - Verify that ordinary board members cannot stop a bot run. The shared
   Chromium case confirms the server rejects the request and preserves the
   running status in both apps.
