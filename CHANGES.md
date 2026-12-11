@@ -43,12 +43,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage
 
 - Anchor the desktop card panel beside its minicard before first paint.
-  All four Chromium cases passed for preferred and fallback sides in
+  All four cases passed on Chromium and macOS WebKit for preferred and fallback sides in
   left-to-right and right-to-left layouts in both apps.
 
 - Keep the open card mounted and in position while saving or deleting
-  Received, Start, Due, or End dates. All four shared Chromium cases passed
-  in both apps.
+  Received, Start, Due, or End dates. All four shared cases passed on
+  Chromium and macOS WebKit in both apps.
 
 - Show a visible error when a Bots action fails. Chromium verified that a
   rejected card move stays in its original list and reports the failure. A
