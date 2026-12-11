@@ -33,7 +33,7 @@ begin
   if DateText<>'' then ToRow.Add(ToKey,DateText);
 end;
 
-function CompareExportJiraRank(List:TStringList; Left,Right:Integer):Integer;
+function CompareExportBacklogRank(List:TStringList; Left,Right:Integer):Integer;
 var LeftRank,RightRank:Double;
 begin
   LeftRank:=TJSONObject(List.Objects[Left]).Objects['scrum'].Floats['backlogRank'];
@@ -41,6 +41,22 @@ begin
   if LeftRank<RightRank then Exit(-1);
   if LeftRank>RightRank then Exit(1);
   Result:=StrToInt(List[Left])-StrToInt(List[Right]);
+end;
+
+procedure CollectRankedCards(Cards:TJSONArray; Ranked:TStringList);
+var K:Integer; Item,Meta:TJSONObject; Rank:TJSONData;
+begin
+  for K:=0 to Cards.Count-1 do
+  begin
+    Item:=Cards.Objects[K];
+    if Item.Get('archived',False) then Continue;
+    Meta:=Item.Get('scrum',TJSONObject(nil));
+    if Meta=nil then Continue;
+    Rank:=Meta.Find('backlogRank');
+    if (Rank is TJSONNumber) and (Rank.AsFloat>=0) and (Rank.AsFloat<=1e12) then
+      Ranked.AddObject(IntToStr(K),Item);
+  end;
+  Ranked.CustomSort(@CompareExportBacklogRank);
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
@@ -178,21 +194,11 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
 
   procedure IndexRanks;
   const Digits='0123456789abcdefghijklmnopqrstuvwxyz';
-  var Ranked:TStringList; Meta,Item:TJSONObject; Rank:TJSONData; K,N,Position:Integer; Token:string;
+  var Ranked:TStringList; K,N,Position:Integer; Token:string;
   begin
     Ranked:=TStringList.Create;
     try
-      for K:=0 to Cards.Count-1 do
-      begin
-        Item:=Cards.Objects[K];
-        if Item.Get('archived',False) then Continue;
-        Meta:=Item.Get('scrum',TJSONObject(nil));
-        if Meta=nil then Continue;
-        Rank:=Meta.Find('backlogRank');
-        if (Rank is TJSONNumber) and (Rank.AsFloat>=0) and (Rank.AsFloat<=1e12) then
-          Ranked.AddObject(IntToStr(K),Item);
-      end;
-      Ranked.CustomSort(@CompareExportJiraRank);
+      CollectRankedCards(Cards,Ranked);
       for K:=0 to Ranked.Count-1 do
       begin
         N:=K+1;
@@ -507,9 +513,9 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject):string;
-var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning:TJSONObject;
+var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions:TJSONObject;
   Cards,Elements,Comments,Activities:TJSONArray;
-  Values:TJSONData;
+  Values:TJSONData; Ranked:TStringList;
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
 
@@ -567,12 +573,16 @@ begin
   Output:=TJSONObject.Create(['_embedded',Embedded]);
   SprintLinks:=TJSONObject.Create; VersionLinks:=TJSONObject.Create;
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
+  Ranked:=TStringList.Create; Positions:=TJSONObject.Create;
   try
     AddPlanning('scrumSprints','sprints','Sprint','goal','finishDate',SprintLinks,True);
     AddPlanning('scrumReleases','versions','Version','notes','endDate',VersionLinks,False);
     IndexNames(Board.Arrays['lists'],'title',Lists);
     IndexNames(Board.Arrays['users'],'username',People);
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
+    CollectRankedCards(Cards,Ranked);
+    for I:=0 to Ranked.Count-1 do
+      Positions.Add(TJSONObject(Ranked.Objects[I]).Get('_id',''),I+1);
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
@@ -586,6 +596,7 @@ begin
       Entry:=TJSONObject.Create(['id',Ids.Integers[CardId],'subject',Card.Get('title',''),
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
+      if Positions.Find(CardId)<>nil then Entry.Add('position',Positions.Integers[CardId]);
       Planning:=Card.Get('scrum',TJSONObject(nil));
       if Planning<>nil then
       begin
@@ -628,7 +639,7 @@ begin
       if Activities.Count=0 then Entry.Delete('_embedded');
     end;
     Result:=Output.FormatJSON([],2);
-  finally SprintLinks.Free; VersionLinks.Free;
+  finally Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
     Ids.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;

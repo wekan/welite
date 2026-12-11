@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Map Scrum backlog ranks to OpenProject work-package positions. Shared
+  Chromium coverage verified rank order and omission when Scrum is excluded.
+
 - Use the first Scrum release assignment for Linear milestones and
   OpenProject versions, with support for legacy single-release cards.
   Shared Chromium coverage verified Linear, OpenProject and GitLab exports.
