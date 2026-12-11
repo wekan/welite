@@ -51,6 +51,15 @@ def run(request,db,session):
         assert reply[0]==200,reply
         return json.loads(reply[2])['result']
 
+    assert replay('undoLast')['undone']
+    assert request('GET', download_url)[0] == 404
+    assert path.read_bytes() == payload
+    assert replay('redoLast')['redone']
+    restored_download = request('GET', download_url)
+    assert restored_download[0] == 200
+    assert base64.b64decode(json.loads(restored_download[2])['base64Data']) == payload
+    print('PASS: native attachment History restore can be undone and redone without losing bytes')
+
     def value(field):
         with sqlite3.connect(db) as con:
             return con.execute("SELECT "+field+" FROM cards WHERE id='card'").fetchone()[0] or ''

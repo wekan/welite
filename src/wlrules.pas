@@ -3193,6 +3193,40 @@ begin
   Result:=1;
 end;
 
+function ReplayNativeAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
+  Row:TJSONObject;Readable:THistoryScope;out Error:string):Boolean;
+var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields:TJSONObject;
+begin
+  Result:=False;
+  BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row);
+  Id:=Str(Row,'entityId'); RowId:=Str(Row,'_id');
+  if (CardId='') or (Id='') or (RowId='') or (Pos(#0,BoardId+CardId+Id+RowId)>0) then Exit;
+  if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:restore-attachment')<>200) then
+  begin Error:='not-authorized'; Exit; end;
+  Scope:='id='+Q(Id)+' AND cardId='+Q(CardId)+' AND boardId='+Q(BoardId);
+  BatchScope:=Scope+' AND batchId='+Q(RowId);
+  if Direction='undo' then
+  begin
+    Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+')';
+    Mutation:=NativeAttachmentRemovalSQL(Scope,RowId);
+  end
+  else
+  begin
+    Guard:='EXISTS(SELECT 1 FROM _wl_removed_attachments WHERE '+BatchScope+')';
+    Mutation:=NativeAttachmentRestoreSQL(BatchScope);
+  end;
+  Guard:=Guard+' AND EXISTS(SELECT 1 FROM cards WHERE id='+Q(CardId)+' AND boardId='+Q(BoardId)+
+    ' AND archived=0 AND deletedAt IS NULL)';
+  Fields:=TJSONObject.Create(['undone',Direction='undo']);
+  try
+    if Direction='undo' then Fields.Add('undoneAt',NowMs);
+    Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+      ' THEN 1 ELSE json(''Attachment restore changed'') END; '+Mutation+
+      UpdateDocSql(Db,'changeHistory',RowId,Fields,'{"undoneAt":"date","createdAt":"date"}')+'COMMIT;');
+    if not Result then begin Db.Exec('ROLLBACK;'); Error:='history-conflict'; end;
+  finally Fields.Free;end;
+end;
+
 function ReplayAttachmentName(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;Readable:THistoryScope):Integer;
 var BoardId,CardId,Id,Scope,Guard,Name,Current,Sql:string;
     Target,Expected,Value:TJSONData; Rows:TWLRows; Before:TJSONObject;
@@ -5946,6 +5980,14 @@ begin
       finally
         Readable.Free;
       end;
+    end
+    else if not IsShared(T.Db) and (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
+      (Str(Row,'changeType')='restored') then
+    begin
+      StackApplied:=True;
+      Readable:=THistoryScope.Create(T.Db,UserId);
+      try Applied:=ReplayNativeAttachmentRestore(T.Db,UserId,Direction,Row,Readable,Error);
+      finally Readable.Free;end;
     end
     else if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='attachments') then
     begin

@@ -2296,6 +2296,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Undo and redo native attachment restorations from History. The native
+  HTTP suite verifies that undo hides the attachment and redo restores
+  byte-for-byte access to the same file.
+
 - Share Chromium coverage for uploading an attachment, removing it through
   REST, and showing its filename in card History. In shared stores, restore
   the attachment from History and download its original bytes.
