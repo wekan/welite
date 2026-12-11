@@ -662,5 +662,11 @@ begin
     '(a{1000}){2}','i','$1',StringOfChar('A',1000)+'!');
   ExpectReplacement(StringOfChar('a',1000)+StringOfChar('A',1000)+'!',
     '(?<last>a{1000}){2}','i','$<last>',StringOfChar('A',1000)+'!');
+  ExpectReplacement(StringOfChar('a',1000)+StringOfChar('A',1000),
+    '(a{1000}){1,2}','i','[$1]','['+StringOfChar('A',1000)+']');
+  ExpectReplacement(StringOfChar('a',1000)+StringOfChar('A',1000),
+    '(?<last>a{1000}){1,2}?','i','[$<last>]','['+StringOfChar('a',1000)+']'+StringOfChar('A',1000));
+  ExpectReplacement(StringOfChar('a',1000),
+    '(a{1000}){0,2}?','','[$1]','[]'+StringOfChar('a',1000));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
