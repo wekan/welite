@@ -51,6 +51,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card dependency REST coverage
 
+- Both dependency REST tests also passed in macOS WebKit with CLI SQLite.
+  The CLI run verified CRUD, input validation and authentication.
+
 - Both shared card dependency REST tests passed in macOS WebKit on
   WeLite and Weddy. They verify create, read, update and delete with
   type, color and icon, invalid input handling, and rejection of
