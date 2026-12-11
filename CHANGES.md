@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import OpenProject sprint and version links as Scrum assignments. The
+  shared Chromium round trip verified sprint dates, closed version state
+  and work-package links.
+
 - Export the selected Jira creator custom field as the native Jira issue
   creator. Shared Chromium coverage verified import, export and selection.
 

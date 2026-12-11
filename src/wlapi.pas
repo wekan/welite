@@ -6558,10 +6558,10 @@ begin
 end;
 
 function OpenProjectImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Package, Card, Links, Embedded, Schema, Definition, Comment, RelationLinks: TJSONObject;
-  Lists, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees: TJSONArray;
+var Board, Authors, Package, Card, Links, Embedded, Schema, Definition, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning: TJSONObject;
+  Lists, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, ProjectTitle, Name, Key, Kind, Text, Target: string;
-  Hours: Double;
+  Hours: Double; SprintId,VersionId,PlanningLosses:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var Field: TJSONData;
   begin
@@ -6630,8 +6630,90 @@ var Board, Authors, Package, Card, Links, Embedded, Schema, Definition, Comment,
     end;
     Result:=not IsInfinite(Total) and not IsNan(Total);
   end;
+  function ReadPlanning(const Kind,EndKey,TextKey:string; Records:TJSONArray; Index:TJSONObject):string;
+  var Link,Resource,Candidate,RecordData,Description:TJSONObject;
+    Rows,Identity,Raw:TJSONData; Name,State,Status,StartText,EndText,Path:string;
+    K:Integer; StartDate,EndDate:TDateTime;
+    procedure Note(const Reason:string);
+    begin
+      if Length(PlanningLosses)<12000 then PlanningLosses:=PlanningLosses+Path+': '+Reason+LineEnding;
+    end;
+  begin
+    Link:=Obj(Links,Kind);
+    Result:=Reference(Link);
+    Name:=Trim(Str(Link,'title'));
+    if (Result='') and (Name='') then Exit;
+    Resource:=Obj(Embedded,Kind);
+    Rows:=nil;
+    if RootEmbedded<>nil then
+    begin
+      Rows:=RootEmbedded.Find(Kind+'s');
+      if Rows is TJSONObject then Rows:=TJSONObject(Rows).Find('elements');
+    end;
+    if (Resource=nil) and (Result<>'') and (Rows is TJSONArray) then
+      for K:=0 to Rows.Count-1 do
+      begin
+        if not (Rows.Items[K] is TJSONObject) then Continue;
+        Candidate:=TJSONObject(Rows.Items[K]);
+        Identity:=Candidate.Find('id');
+        if (Identity<>nil) and (Identity.JSONType in [jtString,jtNumber]) and (Identity.AsString=Result) then
+        begin Resource:=Candidate; Break; end;
+      end;
+    if Str(Resource,'name')<>'' then Name:=Trim(Str(Resource,'name'));
+    if Name='' then Exit('');
+    Name:=Copy(Name,1,200);
+    if Result='' then Result:='title:'+Copy(Name,1,194);
+    if (Length(Result)>200) or (Pos(#0,Result)>0) then Exit('');
+    if Index.Find(Result)<>nil then
+    begin
+      if not Index.Get(Result,False) then Result:='';
+      Exit;
+    end;
+    Path:='/'+Kind+'s/'+Result;
+    State:='planned';
+    if Resource=nil then Note('only the title was exported; imported as planned')
+    else if Kind='sprint' then
+    begin
+      Status:=Str(Obj(Obj(Resource,'_links'),'status'),'href');
+      if Status='urn:openproject-org:api:v3:sprints:status:completed' then
+      begin
+        Index.Add(Result,False);
+        Note('completed sprint skipped because the export lacks commitment and close snapshots');
+        Exit('');
+      end;
+      if Status='urn:openproject-org:api:v3:sprints:status:active' then
+        Note('active sprint imported as planned because the export lacks a commitment snapshot')
+      else if Status<>'urn:openproject-org:api:v3:sprints:status:in_planning' then Note('unknown sprint status; imported as planned');
+    end
+    else if Str(Resource,'status')='closed' then
+    begin
+      State:='released';
+      Note('closed version imported as released without a release date');
+    end
+    else if (Str(Resource,'status')<>'open') and (Str(Resource,'status')<>'locked') then Note('unknown version status; imported as planned');
+    Description:=Obj(Resource,'description');
+    Status:=Str(Description,'raw');
+    if (Resource<>nil) and (Description=nil) then
+    begin
+      Raw:=Resource.Find('description');
+      if Raw is TJSONString then Status:=Raw.AsString;
+    end;
+    RecordData:=TJSONObject.Create(['_id',Result,'name',Name,'state',State,TextKey,Copy(Trim(Status),1,10000),
+      'provenance',TJSONObject.Create(['system','openproject','recordId',Result])]);
+    Records.Add(RecordData);
+    Index.Add(Result,True);
+    StartText:=Str(Resource,'startDate'); EndText:=Str(Resource,EndKey);
+    if ((StartText='') or TryISO8601ToDate(StartText,StartDate,True)) and
+      ((EndText='') or TryISO8601ToDate(EndText,EndDate,True)) and
+      ((StartText='') or (EndText='') or (StartDate<=EndDate)) then
+    begin
+      if StartText<>'' then RecordData.Add('plannedStart',StartText);
+      if EndText<>'' then RecordData.Add('plannedEnd',EndText);
+    end else Note('invalid or reversed planned dates were omitted');
+  end;
+
 begin
-  Packages:=Source;
+  Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
   begin
     Embedded:=Obj(Source,'_embedded');
@@ -6640,6 +6722,8 @@ begin
   end;
   if not (Packages is TJSONArray) then raise EConvertError.Create('Invalid OpenProject export');
   Result:=TJSONObject.Create;
+  SprintIndex:=TJSONObject.Create; VersionIndex:=TJSONObject.Create;
+  try
   try
     Board:=TJSONObject.Create; Result.Add('board',Board);
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
@@ -6648,6 +6732,11 @@ begin
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
     Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
+    PlanningLosses:='';
+    Sprints:=TJSONArray.Create; Versions:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
+    Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
+      'sprints',Sprints,'releases',Versions,'cards',PlanningCards]);
+    Board.Add('scrumTransfer',Transfer);
     ProjectTitle:='';
     for I:=0 to Packages.Count-1 do
     begin
@@ -6667,6 +6756,15 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Str(Package,'subject'),
         'description',Str(Obj(Package,'description'),'raw'),'sort',I]);
       Cards.Add(Card);
+      SprintId:=ReadPlanning('sprint','finishDate','goal',Sprints,SprintIndex);
+      VersionId:=ReadPlanning('version','endDate','notes',Versions,VersionIndex);
+      if (SprintId<>'') or (VersionId<>'') then
+      begin
+        Planning:=TJSONObject.Create;
+        PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',Planning]));
+        if SprintId<>'' then Planning.Add('sprintId',SprintId);
+        if VersionId<>'' then Planning.Add('releaseId',VersionId);
+      end;
       Name:=ImportAuthorIdentity(Authors,Str(Obj(Links,'author'),'title'));
       if Name<>'' then Card.Add('userId',Name);
       Assignees:=TJSONArray.Create; Card.Add('assignees',Assignees);
@@ -6758,7 +6856,10 @@ begin
     end;
     if ProjectTitle='' then ProjectTitle:='OpenProject work packages';
     Board.Add('title',ProjectTitle);
+    if PlanningCards.Count=0 then Board.Delete('scrumTransfer');
+    if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
   except Result.Free; raise; end;
+  finally SprintIndex.Free; VersionIndex.Free; end;
 end;
 
 function ZenkitImport(const Source: TJSONData): TJSONObject;
