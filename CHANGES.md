@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scrum copy browser coverage
 
+- Five shared Scrum board-copy and move cases passed in macOS WebKit on
+  both apps. They verify remapping or omitting Scrum planning during
+  board duplication and preserving the correct list category when a
+  cross-board list or swimlane move creates or reuses a list.
+
 - Both Scrum copy cases passed in macOS WebKit on Weddy and WeLite.
   They verify board boundaries for card and subtask copies and preserve
   Scrum categories and planning scope when copying lists and swimlanes.
