@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- WebKit verifies Rules trigger and action edits in place and the workflow
+  palette's drag-and-drop controls for building and editing rules.
+
 - WebKit verifies Rules CSV round trips, Trello Butler imports, and n8n
   and Node-RED workflow imports. The fixture checks unmapped steps and
   confirms invalid input creates no rules.
