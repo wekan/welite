@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST revisions for boards, lists and swimlanes
+
+- Resource reads expose an ETag and revision. Edits require a current
+  If-Match header, and stale writes return HTTP 412. The shared REST
+  regression passed with the linked and command-line SQLite backends.
+
 ## REST list swimlane binding and sharing
 
 - Create a list in the default or a selected swimlane, or explicitly

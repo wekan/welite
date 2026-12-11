@@ -269,7 +269,7 @@ procedure RecordAdminFieldAttempt(Db:TWLDb;const UserId,Source,Detail:string);
 function BoardAdminPermission(Db:TWLDb;const UserId,BoardId:string;out Permission:string):Boolean;
 function BoardCanAdmin(Db:TWLDb;const UserId,BoardId:string):Boolean;
 // The board's new title, as PUT /api/boards/:boardId/title renames it.
-function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string):Integer;
+function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string;const RevisionGuard:string='1'):Integer;
 // WeKan's toggleBoardStar: the board in the user's starredBoards, or out of it.
 function ToggleViewBoardStar(Db:TWLDb;const UserId,BoardId:string;out Error:string):Integer;
 // archivesSidebar's restore of an archived card, list or swimlane (Kind
@@ -613,6 +613,80 @@ begin
     end;
   end;
   SendJson(aResponse, Json);
+end;
+
+function RevisionDigest(const Snapshot:string):string;
+var Hash:string; I,J,N,Carry:Integer;
+begin
+  Hash:=Sha256Hex(Snapshot);
+  Result:='0';
+  for I:=1 to Length(Hash) do
+  begin
+    Carry:=StrToInt('$'+Hash[I]);
+    for J:=Length(Result) downto 1 do
+    begin
+      N:=(Ord(Result[J])-Ord('0'))*16+Carry;
+      Result[J]:=Chr(Ord('0')+N mod 10);
+      Carry:=N div 10;
+    end;
+    if Carry<>0 then Result:=IntToStr(Carry)+Result;
+  end;
+end;
+
+// Read the physical document in shared mode so fields outside the SQL
+// projection also take part in the revision and the transaction's guard.
+function ResourceRevision(Db:TWLDb;const TableName,Id:string;out Guard:string):string;
+var TableSql,SnapshotExpr,Selector,Snapshot:string; Rows:TWLRows; I:Integer;
+begin
+  Result:='';Guard:='0';
+  TableSql:=TableName;
+  Selector:='id='+QuotedStr(Id);
+  if SharedStore(Db) then
+  begin
+    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr(TableName)+';');
+    if Length(Rows)<>1 then Exit;
+    TableSql:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+    SnapshotExpr:='hex(_ferretdb_sjson)';
+    Selector:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Id);
+  end else
+  begin
+    SnapshotExpr:='json_array(';
+    Rows:=Db.Query('SELECT name FROM pragma_table_info('+QuotedStr(TableName)+') ORDER BY cid;');
+    for I:=0 to High(Rows) do
+      SnapshotExpr:=SnapshotExpr+'"'+StringReplace(Rows[I][0],'"','""',[rfReplaceAll])+'",';
+    if Length(Rows)=0 then Exit;
+    Delete(SnapshotExpr,Length(SnapshotExpr),1);
+    SnapshotExpr:=SnapshotExpr+')';
+  end;
+  Rows:=Db.Query('SELECT '+SnapshotExpr+' FROM '+TableSql+' WHERE '+Selector+';');
+  if Length(Rows)<>1 then Exit;
+  Snapshot:=Rows[0][0];
+  Guard:='EXISTS(SELECT 1 FROM '+TableSql+' WHERE '+Selector+' AND '+SnapshotExpr+'='+QuotedStr(Snapshot)+')';
+  Result:=RevisionDigest(Snapshot);
+end;
+
+function CheckResourceRevision(Request:TRequest;Response:TResponse;const Revision:string):Boolean;
+var Tag:string;
+begin
+  Tag:=Request.IfMatch;
+  Result:=False;
+  if Tag='' then SendJson(Response,'{"error":"Revision required","code":"revision-required"}',428)
+  else if not ExecRegExpr('^"[1-9][0-9]{0,77}"$',Tag) then
+    SendJson(Response,'{"error":"If-Match must contain a quoted revision","code":"invalid-revision"}',400)
+  else if Tag<>'"'+Revision+'"' then
+    SendJson(Response,'{"error":"Revision no longer matches","code":"revision-conflict"}',412)
+  else Result:=True;
+end;
+
+procedure SendResourceRevision(Response:TResponse;const Body,Revision:string);
+var Doc:TJSONObject;
+begin
+  Doc:=GetJSON(Body) as TJSONObject;
+  try
+    Doc.Add('revision',Revision);
+    Response.ETag:='"'+Revision+'"';
+    SendJson(Response,Doc.AsJSON);
+  finally Doc.Free;end;
 end;
 
 procedure SendError(aResponse: TResponse; Code: Integer; const Reason: string);
@@ -1849,6 +1923,7 @@ end;
 
 procedure ApiBoard(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId,Scope: string; R: TWLRows; O: TJSONObject; Selector:TSelectionScope;
+  Revision,RevisionGuard:string;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -1866,7 +1941,8 @@ begin
       try Scope:=Selector.StringField('board_domains','domain');finally Selector.Free;end;
       O.Add('domains',BoardDomains(T.Db,'boardId='+QuotedStr(R[0][0])+' AND '+Scope));
     end;
-    SendJson(aResponse, O.AsJSON);
+    Revision:=ResourceRevision(T.Db,'boards',R[0][0],RevisionGuard);
+    SendResourceRevision(aResponse,O.AsJSON,Revision);
   finally O.Free; end;
 end;
 
@@ -2237,7 +2313,7 @@ end;
 function ContainerActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Stamp,ActivityType:string; IsList:Boolean):string; forward;
 function ContainerTitleActivitySql(Db:TWLDb; const ActorId,BoardId,ContainerId,Entity,Scope,Title,Stamp:string):string; forward;
 
-function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string):Integer;
+function RenameBoard(const T:TWLTenant;const UserId,BoardId,Title:string;out Error:string;const RevisionGuard:string):Integer;
 var Scope,Permission,Stamp:string;
 begin
   Error:='';
@@ -2247,7 +2323,7 @@ begin
   if not BoardAdminPermission(T.Db,UserId,BoardId,Permission) then begin Error:='Board administration required';Exit(403);end;
   if Pos(#0,Title)>0 then begin Error:='Invalid board title';Exit(400);end;
   Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RevisionGuard+
     ' THEN 1 ELSE json(''Board permission changed'') END; '+
     ContainerTitleActivitySql(T.Db,UserId,BoardId,BoardId,'board',Scope,Title,Stamp)+
     'UPDATE boards SET title='+QuotedStr(Title)+', modifiedAt='+Stamp+' WHERE '+Scope+'; '+
@@ -2258,7 +2334,7 @@ begin
 end;
 
 procedure ApiBoardTitle(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;UserId,BoardId,Title,Error:string;Code:Integer;
+var T:TWLTenant;UserId,BoardId,Title,Error,Revision,RevisionGuard:string;Code:Integer;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -2266,8 +2342,12 @@ begin
   if Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+';'))=0 then
   begin SendError(aResponse,404,'Board not found');Exit;end;
   if not BoardCanAdmin(T.Db,UserId,BoardId) then begin SendError(aResponse,403,'Board administration required');Exit;end;
+  Revision:=ResourceRevision(T.Db,'boards',BoardId,RevisionGuard);
+  if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
   Title:=BodyField(aRequest,'title');
-  Code:=RenameBoard(T,UserId,BoardId,Title,Error);
+  Code:=RenameBoard(T,UserId,BoardId,Title,Error,RevisionGuard);
+  if (Code=500) and (ResourceRevision(T.Db,'boards',BoardId,RevisionGuard)<>Revision) then
+  begin SendError(aResponse,412,'Revision no longer matches');Exit;end;
   if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
   SendJson(aResponse,'{"_id":"'+StringToJSONString(BoardId)+'","title":"'+StringToJSONString(Title)+'"}');
 end;
@@ -16210,24 +16290,27 @@ procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"Swimlane not found"}';
 var T:TWLTenant;UserId,BoardId,LaneId,Scope,Title,OldTitle,Permission,Sql:string;
   Rows:TWLRows;Body:TJSONObject;Value:TJSONData;Policy:TFieldPolicy;
+  Revision,RevisionGuard:string;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
   BoardId:=aRequest.RouteParams['boardId'];LaneId:=aRequest.RouteParams['swimlaneId'];
   if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
   Scope:='id='+QuotedStr(LaneId)+' AND boardId='+QuotedStr(BoardId);
+  Revision:=ResourceRevision(T.Db,'swimlanes',LaneId,RevisionGuard);
   if aRequest.Method='GET' then
   begin
     Rows:=T.Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''title'',title,''type'',type,'+
       '''color'',color,''sort'',sort,''height'',height,''archived'',json(''false''),''createdAt'',createdAt,'+
       '''modifiedAt'',modifiedAt,''updatedAt'',updatedAt) FROM swimlanes WHERE '+Scope+' AND archived=0;');
     if Length(Rows)<>1 then SendJson(aResponse,NotFound,404)
-    else SendJson(aResponse,Rows[0][0]);
+    else SendResourceRevision(aResponse,Rows[0][0],Revision);
     Exit;
   end;
   Rows:=T.Db.Query('SELECT title FROM swimlanes WHERE '+Scope+';');
   if Length(Rows)<>1 then
   begin SendJson(aResponse,NotFound,404);Exit;end;
+  if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
   OldTitle:=Rows[0][0];
   Body:=nil;
   try
@@ -16245,14 +16328,20 @@ begin
   finally Body.Free;end;
   Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
   try Permission:=Policy.ScopeBoardExpression(True);finally Policy.Free;end;
-  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM swimlanes WHERE '+Scope+
+  Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RevisionGuard+' AND (SELECT count(*) FROM swimlanes WHERE '+Scope+
     ')=1 THEN 1 ELSE json(''Swimlane scope changed'') END; '+
     ContainerTitleActivitySql(T.Db,UserId,BoardId,LaneId,'swimlane',Scope,Title,QuotedStr(NowIso))+
     'UPDATE swimlanes SET title='+QuotedStr(Title)+
     ' WHERE '+Scope+'; SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE '+Scope+
     ' AND title='+QuotedStr(Title)+') THEN 1 ELSE json(''Swimlane update failed'') END; COMMIT;';
   if not T.Db.Exec(Sql) then
-  begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not edit swimlane');Exit;end;
+  begin
+    T.Db.Exec('ROLLBACK;');
+    if ResourceRevision(T.Db,'swimlanes',LaneId,RevisionGuard)<>Revision then
+      SendError(aResponse,412,'Revision no longer matches')
+    else SendError(aResponse,500,'Could not edit swimlane');
+    Exit;
+  end;
   RecordContainerText(T.Db,UserId,BoardId,'swimlane',LaneId,'title',OldTitle,Title);
   SendJson(aResponse,'{"_id":"'+StringToJSONString(LaneId)+'"}');
 end;
@@ -17056,6 +17145,7 @@ end;
 procedure ApiList(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
 var T:TWLTenant;UserId,BoardId,ListId:string;Rows:TWLRows;
+  Revision,RevisionGuard:string;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -17069,7 +17159,8 @@ begin
     '''soft'',json(CASE WHEN wip_soft=1 THEN ''true'' ELSE ''false'' END))) FROM lists WHERE id='+
     QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
-  SendJson(aResponse,Rows[0][0]);
+  Revision:=ResourceRevision(T.Db,'lists',ListId,RevisionGuard);
+  SendResourceRevision(aResponse,Rows[0][0],Revision);
 end;
 
 procedure ApiListMove(aRequest:TRequest;aResponse:TResponse);
@@ -17116,7 +17207,7 @@ end;
 
 procedure ApiListEdit(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
-var T:TWLTenant;UserId,BoardId,ListId,Scope,Sets,Permission,Value,Sql,OldTitle,NewTitle,OldColor,NewColor,Lane,Placement,MoveCards:string;
+var T:TWLTenant;UserId,BoardId,ListId,Scope,Sets,Permission,Value,Sql,OldTitle,NewTitle,OldColor,NewColor,Lane,Placement,MoveCards,Revision,RevisionGuard:string;
   Body,Reply,Before,After:TJSONObject;Field,Wip:TJSONData;Rows:TWLRows;Policy:TFieldPolicy;
   Flag,i:Integer;Limit:Int64;OldLimit:Double;NumberFormat:TFormatSettings;Enabled,Soft,OldEnabled,OldSoft,HasWip,HasTitle:Boolean;Wide:UnicodeString;
   procedure SetColumn(const Column,Literal:string);
@@ -17132,6 +17223,8 @@ begin
   Scope:='id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL';
   Rows:=T.Db.Query('SELECT title,COALESCE(color,''''),CASE WHEN typeof(wip_value)=''real'' THEN printf(''%!.26g'',wip_value) ELSE COALESCE(wip_value,1) END,COALESCE(wip_enabled,0),COALESCE(wip_soft,0) FROM lists WHERE '+Scope+';');
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
+  Revision:=ResourceRevision(T.Db,'lists',ListId,RevisionGuard);
+  if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
   OldTitle:=Rows[0][0];NewTitle:=OldTitle;OldColor:=Rows[0][1];NewColor:=OldColor;
   NumberFormat:=DefaultFormatSettings;NumberFormat.DecimalSeparator:='.';NumberFormat.ThousandSeparator:=#0;
   OldLimit:=StrToFloatDef(Rows[0][2],1,NumberFormat);OldEnabled:=Rows[0][3]='1';OldSoft:=Rows[0][4]='1';
@@ -17220,7 +17313,7 @@ begin
     Rows:=T.Db.Query('SELECT '+Permission+';');
     if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
     begin SendError(aResponse,403,'Board administration required');Exit;end;
-    Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+Placement+' AND (SELECT count(*) FROM lists WHERE '+
+    Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RevisionGuard+' AND '+Placement+' AND (SELECT count(*) FROM lists WHERE '+
       Scope+')=1 THEN 1 ELSE json(''List edit scope changed'') END; ';
     if HasTitle then
       Sql:=Sql+ContainerTitleActivitySql(T.Db,UserId,BoardId,ListId,'list',Scope,NewTitle,QuotedStr(NowIso));
@@ -17228,7 +17321,13 @@ begin
       '; '+MoveCards+'SELECT CASE WHEN '+Permission+' AND (SELECT count(*) FROM lists WHERE '+Scope+
       ')=1 THEN 1 ELSE json(''List edit scope changed'') END; COMMIT;';
     if not T.Db.Exec(Sql) then
-    begin T.Db.Exec('ROLLBACK;');SendError(aResponse,500,'Could not edit list');Exit;end;
+    begin
+      T.Db.Exec('ROLLBACK;');
+      if ResourceRevision(T.Db,'lists',ListId,RevisionGuard)<>Revision then
+        SendError(aResponse,412,'Revision no longer matches')
+      else SendError(aResponse,500,'Could not edit list');
+      Exit;
+    end;
     RecordContainerText(T.Db,UserId,BoardId,'list',ListId,'title',OldTitle,NewTitle);
     RecordContainerText(T.Db,UserId,BoardId,'list',ListId,'color',OldColor,NewColor);
     if HasWip and ((OldLimit<>Limit) or (OldEnabled<>Enabled) or (OldSoft<>Soft)) then

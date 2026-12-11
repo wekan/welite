@@ -1111,3 +1111,4 @@ rest-card-member-removal.e2e.js: removing an unassigned or nonexistent user succ
 rest-card-member-removal.e2e.js: removing a deleted user's stale assignment persists and records its ID
 rest-card-member-removal.e2e.js: member removal retains authentication, board access, card scope and assignment guards
 rest-card-list-fields.e2e.js
+rest-revision.e2e.js: board, list and swimlane REST writes require a current resource revision
