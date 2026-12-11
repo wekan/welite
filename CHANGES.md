@@ -2342,6 +2342,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The API scope suite checks the field-history handler's delegated guard
   and verifies that a cross-board request fails without changing storage.
+- The shared REST spec for #6971 passes with CLI SQLite on macOS. It
+  checks deadline and list history values, pagination, invalid fields,
+  and access checks for unsigned and non-member requests.
 
 ## Admin People error pages
 
