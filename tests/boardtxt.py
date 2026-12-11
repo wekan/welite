@@ -1185,6 +1185,9 @@ def run(request,database,administrator,member,base):
         ('valid.PAM', pam, 'image/x-portable-arbitrarymap', (1, 1)),
         ('truncated.pam', pam[:-1], 'application/octet-stream', None),
         ('oversized.pam', pam.replace(b'WIDTH 1', b'WIDTH 999999999'), 'application/octet-stream', None),
+        ('valid.BMP', bmp, 'image/bmp', (1, 1)),
+        ('truncated.bmp', bmp[:-1], 'application/octet-stream', None),
+        ('truncated-header.bmp', bmp[:14], 'application/octet-stream', None),
     ):
         status, _, page = request('GET', card_path+'&sessionId='+administrator)
         assert status == 200

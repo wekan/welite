@@ -1615,6 +1615,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   previews. Recognize valid .xbm uploads sent as application/octet-stream.
   Native HTTP tests cover pixel output, truncated and oversized input,
   embedded previews, and byte-for-byte original downloads.
+- Recognize valid BMP files uploaded as application/octet-stream for
+  thumbnails and Excel previews. Short headers and truncated pixels
+  remain downloadable with their original MIME type.
 - Recognize valid visual PAM uploads sent as application/octet-stream for
   thumbnails and Excel previews. Invalid uploads remain downloadable.
 - Preview visual Netpbm PAM attachments, including grayscale, RGB and alpha

@@ -936,6 +936,9 @@ function ReadIcon(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage;
 
 function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean; forward;
 
+function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
+  IconWidth: Integer = 0; IconHeight: Integer = 0): Boolean; forward;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
 var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage;
 begin
@@ -944,11 +947,20 @@ begin
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') then Exit;
+    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.pam' then
+    if Ext = '.bmp' then
+    begin
+      try
+        if (Input.Size <= MaxInputBytes) and ReadBMP(Input, Size, Pixels) then
+          Result := 'image/bmp';
+      except
+        on EReadError do ; // A truncated bitmap remains an ordinary download.
+      end;
+    end
+    else if Ext = '.pam' then
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPAM(Input, Size, Pixels) then
         Result := 'image/x-portable-arbitrarymap';
@@ -1087,9 +1099,6 @@ begin
     Stream.Seek(Int64(N) + 4, soCurrent);
   until Kind = 'IEND';
 end;
-
-function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
-  IconWidth: Integer = 0; IconHeight: Integer = 0): Boolean; forward;
 
 function ReadIcon(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage;
   out Pixels: TBytes): Boolean;

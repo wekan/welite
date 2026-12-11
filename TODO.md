@@ -232,7 +232,7 @@ so a WeKan link opens the same page in WeLite.
   Completed format mappings are recorded in CHANGES.md.
   Remaining coverage includes export field groups and formats beyond those
   verified in CHANGES.md, and inline Excel previews for formats
-  beyond the supported PNG, JPEG, BMP, GIF on Linux and macOS, WebP, Netpbm (including visual
+  beyond the supported PNG, JPEG, BMP (including generic uploads), GIF on Linux and macOS, WebP, Netpbm (including visual
   PAM and generic PAM uploads), WBMP and QOI (including generic uploads), farbfeld (including validated generic uploads), uncompressed and RLE TGA (8/16-bit grayscale,
   15/16/24/32-bit truecolor and indexed, including generic uploads), TIFF on Linux and macOS, PNG- or bitmap-backed
   ICO (including generic uploads), packed, indexed and planar RGB PCX (including generic uploads), and
