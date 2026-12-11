@@ -699,5 +699,7 @@ begin
     'x:'+StringOfChar('a',600)+':$3');
   ExpectReplacement('x'+StringOfChar('a',1200),'((?<prefix>x)?a{600}){1,2}?','','$<prefix>:$1:$3',
     'x:x'+StringOfChar('a',600)+':$3'+StringOfChar('a',600));
+  ExpectReplacement('x'+StringOfChar('a',600)+'y'+StringOfChar('a',1200),
+    '((?<prefix>[xy])?a{600}){2,}','','$<prefix>:$1:$3','y:'+StringOfChar('a',600)+':$3');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

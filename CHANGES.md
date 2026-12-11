@@ -31,7 +31,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   cover a lazy open-ended repeat over a consuming variable-width group. Coverage
   also verifies the final capture after 64 required iterations. Tests cover
   retention of optional nested captures across exact repeats. Greedy and lazy
-  finite ranges over those groups are also covered.
+  finite ranges over those groups are also covered. The tests verify an
+  optional nested capture in a greedy open-ended repeat as well.
 
 ## Atomic cross-board REST card moves
 
