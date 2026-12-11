@@ -8765,7 +8765,7 @@ function TaskExportCsvImport(const Source:TJSONData; const FormatName:string):TJ
 var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,CardFields,Sprints,Releases,PlanningCards:TJSONArray;
   I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask:Boolean;
   Estimate:Double; Decimal:TFormatSettings;
-  Unfinished,Cycles,Milestones:TStringList; PlanningLosses:string;
+  Unfinished,Cycles,Milestones:TStringList; PlanningLosses,SyntheticIdPrefix:string;
   function Cell(const Header:string):string;
   var C:Integer;
   begin
@@ -8915,12 +8915,16 @@ begin
       if FormatName='linear' then
       begin
         PlanningLosses:='';
+        SyntheticIdPrefix:='linear-row-';
         Sprints:=TJSONArray.Create; Releases:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
         Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
           'sprints',Sprints,'releases',Releases,'cards',PlanningCards]);
         Board.Add('scrumTransfer',Transfer);
         for I:=1 to Csv.RowCount-1 do
         begin
+          while (Pos(SyntheticIdPrefix,Cell(IdColumn))=1) or
+            (Pos(SyntheticIdPrefix,Cell(ParentColumn))=1) do
+            SyntheticIdPrefix:=SyntheticIdPrefix+'-';
           Name:=CycleId;
           if (Name<>'') and (Cell(TitleColumn)<>'') and
             (LinearTimestamp('Completed')='') and (LinearTimestamp('Canceled')='') and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
@@ -8934,6 +8938,7 @@ begin
         if Title='' then Continue;
         Id:=Cell(IdColumn);
         if (MeisterTask or (FormatName='clickup')) and (Id='') then Id:='task-'+IntToStr(I);
+        if (FormatName='linear') and (Id='') then Id:=SyntheticIdPrefix+IntToStr(I);
         if Id='' then raise EConvertError.Create('Missing task ID');
         if FormatName='linear' then AddLinearPlanning;
         if BoardTitle='' then BoardTitle:=Cell(ProjectColumn);

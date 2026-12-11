@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import Linear rows with blank issue IDs while preserving their parent
+  links. The shared Chromium case includes an ID that would otherwise
+  collide with a generated ID.
+
 - Import Linear issues with a blank status into the No status list. The
   shared Chromium case verifies that this status is also exported.
 
