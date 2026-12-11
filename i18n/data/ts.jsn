@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Lavisisa mabloko",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Thayipa ku lavisisa mabloko",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Mabloko lama fambelanaka: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bloko yin'we leyi fambelanaka"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bloko yin'we leyi fambelanaka",
+  "bots-summary": "%s ya tirha · %s yi ku rindzile",
+  "bots-status-queued": "Eka layini",
+  "bots-status-running": "Ya tirha",
+  "bots-status-awaiting_input": "Yi ku rindzile",
+  "bots-status-review": "Swi lunghekele ku kambisisiwa",
+  "bots-status-done": "Swi hetile",
+  "bots-status-failed": "Swi tsandzekile",
+  "bots-status-stopped": "Swi yimisiwile"
 }

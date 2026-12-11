@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Oza blokkaid",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Čális ohcat blokkaid",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 heivvolaš blokka",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 heivvolaš blokka"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 heivvolaš blokka",
+  "bots-summary": "%s doaibmá · %s vuordá du",
+  "bots-status-queued": "Vuordimin",
+  "bots-status-running": "Doaibmá",
+  "bots-status-awaiting_input": "Vuordá du",
+  "bots-status-review": "Gárvvis geahčadeapmái",
+  "bots-status-done": "Gárvvis",
+  "bots-status-failed": "Ii lihkostuvvan",
+  "bots-status-stopped": "Bissehuvvon"
 }

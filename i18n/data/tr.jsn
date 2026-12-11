@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Blok ara",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Blok aramak için yazın",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 eşleşen blok",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 eşleşen blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 eşleşen blok",
+  "bots-summary": "%s çalışıyor · %s sizi bekliyor",
+  "bots-status-queued": "Sırada",
+  "bots-status-running": "Çalışıyor",
+  "bots-status-awaiting_input": "Sizi bekliyor",
+  "bots-status-review": "İncelemeye hazır",
+  "bots-status-done": "Tamamlandı",
+  "bots-status-failed": "Başarısız",
+  "bots-status-stopped": "Durduruldu"
 }

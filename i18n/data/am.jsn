@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ብሎኮችን ፈልግ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ብሎኮችን ለመፈለግ ይተይቡ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 የሚዛመዱ ብሎኮች",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 የሚዛመድ ብሎክ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 የሚዛመድ ብሎክ",
+  "bots-summary": "%s በመሮጥ ላይ · %s እርስዎን በመጠበቅ ላይ",
+  "bots-status-queued": "በወረፋ ላይ",
+  "bots-status-running": "በመሮጥ ላይ",
+  "bots-status-awaiting_input": "እርስዎን በመጠበቅ ላይ",
+  "bots-status-review": "ለግምገማ ዝግጁ",
+  "bots-status-done": "ተጠናቋል",
+  "bots-status-failed": "አልተሳካም",
+  "bots-status-stopped": "ቆሟል"
 }

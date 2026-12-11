@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Cweri des blocs",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tapez po cweri des blocs",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blocs ki corespondèt",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc ki corespond"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc ki corespond",
+  "bots-summary": "%s en alaedje · %s vos ratindèt",
+  "bots-status-queued": "Al cawe",
+  "bots-status-running": "En alaedje",
+  "bots-status-awaiting_input": "Vos ratind",
+  "bots-status-review": "Presse po rwaitî",
+  "bots-status-done": "Fwait",
+  "bots-status-failed": "Mancî",
+  "bots-status-stopped": "Arestêye"
 }

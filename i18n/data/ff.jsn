@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Yiylo bulokuuji",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Winndu ngam yiylaade bulokuuji",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "bulokuuji jaaɓondirɗi %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "bulok jaaɓondirngol 1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "bulok jaaɓondirngol 1",
+  "bots-summary": "%s ina golla · %s ina njaaha ma",
+  "bots-status-queued": "E jokkondiral",
+  "bots-status-running": "Ina golla",
+  "bots-status-awaiting_input": "Ina sabbii ma",
+  "bots-status-review": "Heɓii ndaarte",
+  "bots-status-done": "Gasii",
+  "bots-status-failed": "Woorii",
+  "bots-status-stopped": "Daratiima"
 }

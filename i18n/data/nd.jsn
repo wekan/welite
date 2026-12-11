@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Dinga amabhuloki",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Bhala ukuze udinge amabhuloki",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Amabhuloki afanayo angu-%1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibhuloki efanayo engu-1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibhuloki efanayo engu-1",
+  "bots-summary": "%s kuyaqhubeka · %s kulindele wena",
+  "bots-status-queued": "Kulayini",
+  "bots-status-running": "Kuyaqhubeka",
+  "bots-status-awaiting_input": "Kulindele wena",
+  "bots-status-review": "Kulungele ukuhlolwa",
+  "bots-status-done": "Kuqedile",
+  "bots-status-failed": "Kwehlulekile",
+  "bots-status-stopped": "Kumisiwe"
 }

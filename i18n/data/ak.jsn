@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Hwehwɛ blɔk",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Kyerɛw na hwehwɛ blɔk",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Blɔk %1 a ɛne no hyia",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blɔk 1 a ɛne no hyia"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blɔk 1 a ɛne no hyia",
+  "bots-summary": "%s reyɛ adwuma · %s retwɛn wo",
+  "bots-status-queued": "Ɛwɔ santen mu",
+  "bots-status-running": "Ɛreyɛ adwuma",
+  "bots-status-awaiting_input": "Ɛretwɛn wo",
+  "bots-status-review": "Krado sɛ wɔbɛhwɛ",
+  "bots-status-done": "Ɛwie",
+  "bots-status-failed": "Ɛantumi",
+  "bots-status-stopped": "Wɔagyae"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Шукати блоки",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Почніть вводити, щоб шукати блоки",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Знайдено блоків: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Знайдено 1 блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Знайдено 1 блок",
+  "bots-summary": "%s виконуються · %s чекають на вас",
+  "bots-status-queued": "У черзі",
+  "bots-status-running": "Виконується",
+  "bots-status-awaiting_input": "Чекає на вас",
+  "bots-status-review": "Готово до перевірки",
+  "bots-status-done": "Виконано",
+  "bots-status-failed": "Помилка",
+  "bots-status-stopped": "Зупинено"
 }

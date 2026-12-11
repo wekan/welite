@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Lorg blocaichean",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Sgrìobh gus blocaichean a lorg",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Blocaichean co-fhreagarrach: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bhloca co-fhreagarrach"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bhloca co-fhreagarrach",
+  "bots-summary": "%s a' ruith · %s a' feitheamh ort",
+  "bots-status-queued": "Sa chiudha",
+  "bots-status-running": "A' ruith",
+  "bots-status-awaiting_input": "A' feitheamh ort",
+  "bots-status-review": "Deiseil airson lèirmheas",
+  "bots-status-done": "Deiseil",
+  "bots-status-failed": "Dh'fhàillig e",
+  "bots-status-stopped": "Air stad"
 }

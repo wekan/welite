@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "گەڕان بۆ بلۆکەکان",
   "blockly-TOOLBOX_SEARCH_PROMPT": "بنووسە بۆ گەڕان بەدوای بلۆکەکاندا",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 بلۆکی هاوتا",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 بلۆکی هاوتا"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 بلۆکی هاوتا",
+  "bots-summary": "%s کاردەکات · %s چاوەڕێی تۆیە",
+  "bots-status-queued": "لە ڕیزدایە",
+  "bots-status-running": "کاردەکات",
+  "bots-status-awaiting_input": "چاوەڕێی تۆیە",
+  "bots-status-review": "ئامادەیە بۆ پێداچوونەوە",
+  "bots-status-done": "تەواو",
+  "bots-status-failed": "سەرکەوتوو نەبوو",
+  "bots-status-stopped": "وەستێنرا"
 }

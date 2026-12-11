@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Chèche blòk",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tape pou chèche blòk",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blòk ki koresponn",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blòk ki koresponn"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blòk ki koresponn",
+  "bots-summary": "%s k ap mache · %s k ap tann ou",
+  "bots-status-queued": "Nan liy datant",
+  "bots-status-running": "K ap mache",
+  "bots-status-awaiting_input": "K ap tann ou",
+  "bots-status-review": "Pare pou revize",
+  "bots-status-done": "Fini",
+  "bots-status-failed": "Echwe",
+  "bots-status-stopped": "Kanpe"
 }

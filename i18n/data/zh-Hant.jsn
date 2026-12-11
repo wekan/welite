@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "搜尋區塊",
   "blockly-TOOLBOX_SEARCH_PROMPT": "輸入以搜尋區塊",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 個相符的區塊",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 個相符的區塊"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 個相符的區塊",
+  "bots-summary": "%s 執行中 · %s 等待您回覆",
+  "bots-status-queued": "排隊中",
+  "bots-status-running": "執行中",
+  "bots-status-awaiting_input": "等待您回覆",
+  "bots-status-review": "待審閱",
+  "bots-status-done": "完成",
+  "bots-status-failed": "失敗",
+  "bots-status-stopped": "已停止"
 }

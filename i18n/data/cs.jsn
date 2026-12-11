@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Hledat bloky",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Pište pro hledání bloků",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Počet odpovídajících bloků: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 odpovídající blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 odpovídající blok",
+  "bots-summary": "%s běží · %s čeká na vás",
+  "bots-status-queued": "Ve frontě",
+  "bots-status-running": "Běží",
+  "bots-status-awaiting_input": "Čeká na vás",
+  "bots-status-review": "Připraveno ke kontrole",
+  "bots-status-done": "Hotovo",
+  "bots-status-failed": "Selhalo",
+  "bots-status-stopped": "Zastaveno"
 }

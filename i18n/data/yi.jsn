@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "זוכן בלאָקן",
   "blockly-TOOLBOX_SEARCH_PROMPT": "טיפּט כּדי צו זוכן בלאָקן",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 פּאַסיקע בלאָקן",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 פּאַסיקער בלאָק"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 פּאַסיקער בלאָק",
+  "bots-summary": "%s לויפֿן · %s וואַרטן אויף אײַך",
+  "bots-status-queued": "אין דער ריי",
+  "bots-status-running": "לויפֿט",
+  "bots-status-awaiting_input": "וואַרט אויף אײַך",
+  "bots-status-review": "גרייט צו איבערקוקן",
+  "bots-status-done": "געטאן",
+  "bots-status-failed": "דורכגעפֿאַלן",
+  "bots-status-stopped": "אָפּגעשטעלט"
 }

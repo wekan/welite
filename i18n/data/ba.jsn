@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Блоктарҙы эҙләү",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Блоктарҙы эҙләү өсөн яҙығыҙ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 тап килгән блок",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 тап килгән блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 тап килгән блок",
+  "bots-summary": "%s эшләй · %s һеҙҙе көтә",
+  "bots-status-queued": "Сиратта",
+  "bots-status-running": "Эшләй",
+  "bots-status-awaiting_input": "Һеҙҙе көтә",
+  "bots-status-review": "Ҡарауға әҙер",
+  "bots-status-done": "Әҙер",
+  "bots-status-failed": "Уңышһыҙ",
+  "bots-status-stopped": "Туҡтатылған"
 }

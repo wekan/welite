@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Cercar de blòts",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Picatz per cercar de blòts",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blòts correspondents",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blòt correspondent"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blòt correspondent",
+  "bots-summary": "%s en cors · %s vos espèran",
+  "bots-status-queued": "En fila d'espèra",
+  "bots-status-running": "En cors",
+  "bots-status-awaiting_input": "Vos espèra",
+  "bots-status-review": "Prèst per relectura",
+  "bots-status-done": "Acabat",
+  "bots-status-failed": "Fracàs",
+  "bots-status-stopped": "Arrestat"
 }

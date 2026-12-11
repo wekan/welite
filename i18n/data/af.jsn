@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Soek blokke",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tik om blokke te soek",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 passende blokke",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 passende blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 passende blok",
+  "bots-summary": "%s besig · %s wag vir jou",
+  "bots-status-queued": "In tou",
+  "bots-status-running": "Besig",
+  "bots-status-awaiting_input": "Wag vir jou",
+  "bots-status-review": "Gereed vir hersiening",
+  "bots-status-done": "Klaar",
+  "bots-status-failed": "Misluk",
+  "bots-status-stopped": "Gestaak"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ବ୍ଲକ୍ ସନ୍ଧାନ କରନ୍ତୁ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ବ୍ଲକ୍ ସନ୍ଧାନ ପାଇଁ ଟାଇପ୍ କରନ୍ତୁ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1ଟି ମେଳ ଖାଉଥିବା ବ୍ଲକ୍",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1ଟି ମେଳ ଖାଉଥିବା ବ୍ଲକ୍"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1ଟି ମେଳ ଖାଉଥିବା ବ୍ଲକ୍",
+  "bots-summary": "%s ଚାଲୁଛି · %s ଆପଣଙ୍କ ପାଇଁ ଅପେକ୍ଷା କରୁଛି",
+  "bots-status-queued": "ଧାଡ଼ିରେ ଅଛି",
+  "bots-status-running": "ଚାଲୁଛି",
+  "bots-status-awaiting_input": "ଆପଣଙ୍କ ପାଇଁ ଅପେକ୍ଷା କରୁଛି",
+  "bots-status-review": "ସମୀକ୍ଷା ପାଇଁ ପ୍ରସ୍ତୁତ",
+  "bots-status-done": "ସମାପ୍ତ",
+  "bots-status-failed": "ବିଫଳ",
+  "bots-status-stopped": "ବନ୍ଦ ହୋଇଛି"
 }

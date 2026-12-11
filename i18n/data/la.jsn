@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Quaere blocca",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Scribe ut blocca quaeras",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blocca congruentia",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloccum congruens"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloccum congruens",
+  "bots-summary": "%s currunt · %s te exspectant",
+  "bots-status-queued": "In ordine",
+  "bots-status-running": "Currit",
+  "bots-status-awaiting_input": "Te exspectat",
+  "bots-status-review": "Paratum ad recensendum",
+  "bots-status-done": "Factum",
+  "bots-status-failed": "Defecit",
+  "bots-status-stopped": "Sistitum"
 }

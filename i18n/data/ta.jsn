@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "உறுப்புகளைத் தேடு",
   "blockly-TOOLBOX_SEARCH_PROMPT": "உறுப்புகளைத் தேட தட்டச்சு செய்யவும்",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 பொருந்தும் உறுப்புகள்",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 பொருந்தும் உறுப்பு"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 பொருந்தும் உறுப்பு",
+  "bots-summary": "%s இயங்குகிறது · %s உங்களுக்காகக் காத்திருக்கிறது",
+  "bots-status-queued": "வரிசையில்",
+  "bots-status-running": "இயங்குகிறது",
+  "bots-status-awaiting_input": "உங்களுக்காகக் காத்திருக்கிறது",
+  "bots-status-review": "மதிப்பாய்வுக்குத் தயார்",
+  "bots-status-done": "முடிந்தது",
+  "bots-status-failed": "தோல்வியடைந்தது",
+  "bots-status-stopped": "நிறுத்தப்பட்டது"
 }

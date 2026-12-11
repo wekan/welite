@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "බ්ලොක් සොයන්න",
   "blockly-TOOLBOX_SEARCH_PROMPT": "බ්ලොක් සෙවීමට ටයිප් කරන්න",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "ගැළපෙන බ්ලොක් %1 ක්",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "ගැළපෙන බ්ලොක් 1 ක්"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "ගැළපෙන බ්ලොක් 1 ක්",
+  "bots-summary": "%s ධාවනය වෙමින් · %s ඔබ එනතුරු",
+  "bots-status-queued": "පෝලිමේ",
+  "bots-status-running": "ධාවනය වෙමින්",
+  "bots-status-awaiting_input": "ඔබ එනතුරු රැඳී සිටී",
+  "bots-status-review": "සමාලෝචනයට සූදානම්",
+  "bots-status-done": "නිමයි",
+  "bots-status-failed": "අසාර්ථකයි",
+  "bots-status-stopped": "නැවැත්වුණි"
 }

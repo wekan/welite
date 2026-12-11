@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Li blokan bigere",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Ji bo lêgerîna blokan binivîse",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blokên lihevhatî",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blokê lihevhatî"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blokê lihevhatî",
+  "bots-summary": "%s dixebitin · %s li benda te ne",
+  "bots-status-queued": "Di rêzê de",
+  "bots-status-running": "Dixebite",
+  "bots-status-awaiting_input": "Li benda te ye",
+  "bots-status-review": "Ji bo nirxandinê amade ye",
+  "bots-status-done": "Qediya",
+  "bots-status-failed": "Bi ser neket",
+  "bots-status-stopped": "Rawestiya"
 }

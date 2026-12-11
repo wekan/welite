@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Otsi plokke",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Sisesta tekst plokkide otsimiseks",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 sobivat plokki",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 sobiv plokk"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 sobiv plokk",
+  "bots-summary": "%s töötab · %s ootab teid",
+  "bots-status-queued": "Järjekorras",
+  "bots-status-running": "Töötab",
+  "bots-status-awaiting_input": "Ootab teid",
+  "bots-status-review": "Valmis ülevaatuseks",
+  "bots-status-done": "Valmis",
+  "bots-status-failed": "Ebaõnnestus",
+  "bots-status-stopped": "Peatatud"
 }

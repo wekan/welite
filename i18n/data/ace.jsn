@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Mita blok",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tuléh keu mita blok",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blok nyang meupadan",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok nyang meupadan"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok nyang meupadan",
+  "bots-summary": "%s teungoh jak · %s preh droeneuh",
+  "bots-status-queued": "Lam antrian",
+  "bots-status-running": "Teungoh jak",
+  "bots-status-awaiting_input": "Preh droeneuh",
+  "bots-status-review": "Siap keu peureksa",
+  "bots-status-done": "Ka leusoe",
+  "bots-status-failed": "Gagai",
+  "bots-status-stopped": "Ka piyôh"
 }

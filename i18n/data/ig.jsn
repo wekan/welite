@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Chọọ ngọngọ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Pịnye ka ịchọọ ngọngọ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ngọngọ dabara adaba",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ngọngọ dabara adaba"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ngọngọ dabara adaba",
+  "bots-summary": "%s na-arụ ọrụ · %s na-echere gị",
+  "bots-status-queued": "Nọ n'ahịrị",
+  "bots-status-running": "Na-arụ ọrụ",
+  "bots-status-awaiting_input": "Na-echere gị",
+  "bots-status-review": "Dị njikere maka nyocha",
+  "bots-status-done": "Emechaala",
+  "bots-status-failed": "Dara",
+  "bots-status-stopped": "Akwụsịrị"
 }

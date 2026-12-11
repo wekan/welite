@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Wa awọn Bulọọku",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tẹ lati wa awọn Bulọọku",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bulọọku %1 to baamu",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulọọku 1 to baamu"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulọọku 1 to baamu",
+  "bots-summary": "%s ń ṣiṣẹ́ · %s ń dúró dè ọ́",
+  "bots-status-queued": "Nínú ìlà",
+  "bots-status-running": "Ń ṣiṣẹ́",
+  "bots-status-awaiting_input": "Ń dúró dè ọ́",
+  "bots-status-review": "Ṣetán fún àyẹ̀wò",
+  "bots-status-done": "Ti ṣe",
+  "bots-status-failed": "Kùnà",
+  "bots-status-stopped": "Ti dúró"
 }

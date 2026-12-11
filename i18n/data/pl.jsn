@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Szukaj bloków",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Zacznij pisać, aby wyszukać bloki",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 pasujących bloków",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 pasujący blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 pasujący blok",
+  "bots-summary": "Uruchomione: %s · czekające na Ciebie: %s",
+  "bots-status-queued": "W kolejce",
+  "bots-status-running": "Uruchomiony",
+  "bots-status-awaiting_input": "Czeka na Ciebie",
+  "bots-status-review": "Gotowe do przeglądu",
+  "bots-status-done": "Zakończone",
+  "bots-status-failed": "Nieudane",
+  "bots-status-stopped": "Zatrzymany"
 }

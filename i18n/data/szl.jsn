@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Szukej blokōw",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Pisz, coby szukać blokōw",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Pasujōnce bloki: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 pasujōncy blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 pasujōncy blok",
+  "bots-summary": "Robiōnce: %s · czekajōnce na ciebie: %s",
+  "bots-status-queued": "We kolejce",
+  "bots-status-running": "Robi",
+  "bots-status-awaiting_input": "Czeko na ciebie",
+  "bots-status-review": "Rychtig do przejrzyniŏ",
+  "bots-status-done": "Zrobiōne",
+  "bots-status-failed": "Niy podarziło sie",
+  "bots-status-stopped": "Zatrzymany"
 }

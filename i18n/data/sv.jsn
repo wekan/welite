@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Sök efter block",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Skriv för att söka efter block",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 matchande block",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 matchande block"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 matchande block",
+  "bots-summary": "%s körs · %s väntar på dig",
+  "bots-status-queued": "I kö",
+  "bots-status-running": "Körs",
+  "bots-status-awaiting_input": "Väntar på dig",
+  "bots-status-review": "Redo för granskning",
+  "bots-status-done": "Färdig",
+  "bots-status-failed": "Misslyckades",
+  "bots-status-stopped": "Stoppad"
 }

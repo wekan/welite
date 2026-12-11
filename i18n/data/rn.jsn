@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Rondera amabloke",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Andika kugira uronderere amabloke",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Amabloke %1 ahuye",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibloke 1 rihuye"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibloke 1 rihuye",
+  "bots-summary": "%s ziriko zirakora · %s zirakurindiriye",
+  "bots-status-queued": "Biri ku murongo",
+  "bots-status-running": "Biriko birakora",
+  "bots-status-awaiting_input": "Birakurindiriye",
+  "bots-status-review": "Biteguye gusuzumwa",
+  "bots-status-done": "Vyarangiye",
+  "bots-status-failed": "Vyanse",
+  "bots-status-stopped": "Vyahagaritswe"
 }

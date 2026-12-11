@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bloki pytać",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Pisajće, zo byšće bloki pytali",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Wotpowědne bloki: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 wotpowědny blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 wotpowědny blok",
+  "bots-summary": "%s běži · %s na was čaka",
+  "bots-status-queued": "W rynku",
+  "bots-status-running": "Běži",
+  "bots-status-awaiting_input": "Čaka na was",
+  "bots-status-review": "Hotowe za přepruwowanje",
+  "bots-status-done": "Hotowe",
+  "bots-status-failed": "Njeporadźiło so",
+  "bots-status-stopped": "Zastajene"
 }

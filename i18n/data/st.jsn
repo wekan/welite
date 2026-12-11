@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Batla diboloko",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Ngola ho batla diboloko",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Diboloko tse %1 tse tsamaellanang",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Boloko e 1 e tsamaellanang"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Boloko e 1 e tsamaellanang",
+  "bots-summary": "%s e a sebetsa · %s e o emetse",
+  "bots-status-queued": "Moleng",
+  "bots-status-running": "E a sebetsa",
+  "bots-status-awaiting_input": "E o emetse",
+  "bots-status-review": "E lokile bakeng sa tlhahlobo",
+  "bots-status-done": "Ho phethiloe",
+  "bots-status-failed": "E hlolehile",
+  "bots-status-stopped": "E emisitswe"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Eci blokoid",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Kirjutagat, miše eci blokoid",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ühtenzoittujad blokad",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ühtenzoittui blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ühtenzoittui blok",
+  "bots-summary": "%s radab · %s varastab teid",
+  "bots-status-queued": "Jonos",
+  "bots-status-running": "Radab",
+  "bots-status-awaiting_input": "Varastab teid",
+  "bots-status-review": "Om valmiž kodvindaha",
+  "bots-status-done": "Vaumiž",
+  "bots-status-failed": "Ei satusnu",
+  "bots-status-stopped": "Seištadud"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "بلاک ژھانڈیو",
   "blockly-TOOLBOX_SEARCH_PROMPT": "بلاک ژھانڈنہٕ خٲطرٕ لؠکھِو",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 مطابق بلاک",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 مطابق بلاک"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 مطابق بلاک",
+  "bots-summary": "%s چلان · %s تُہٕنٛدِ انتظارس منٛز",
+  "bots-status-queued": "قطارس منٛز",
+  "bots-status-running": "چلان",
+  "bots-status-awaiting_input": "تُہٕنٛدِ انتظارس منٛز",
+  "bots-status-review": "جائزٕ خٲطرٕ تیار",
+  "bots-status-done": "مکمل",
+  "bots-status-failed": "ناکام",
+  "bots-status-stopped": "روکنہٕ آمُت"
 }

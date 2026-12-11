@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ਬਲਾਕ ਖੋਜੋ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ਬਲਾਕ ਖੋਜਣ ਲਈ ਟਾਈਪ ਕਰੋ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ਮੇਲ ਖਾਂਦੇ ਬਲਾਕ",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ਮੇਲ ਖਾਂਦਾ ਬਲਾਕ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ਮੇਲ ਖਾਂਦਾ ਬਲਾਕ",
+  "bots-summary": "%s ਚੱਲ ਰਹੇ · %s ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ",
+  "bots-status-queued": "ਕਤਾਰ ਵਿੱਚ",
+  "bots-status-running": "ਚੱਲ ਰਿਹਾ",
+  "bots-status-awaiting_input": "ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ",
+  "bots-status-review": "ਸਮੀਖਿਆ ਲਈ ਤਿਆਰ",
+  "bots-status-done": "ਹੋ ਗਿਆ",
+  "bots-status-failed": "ਅਸਫਲ",
+  "bots-status-stopped": "ਰੋਕਿਆ ਗਿਆ"
 }

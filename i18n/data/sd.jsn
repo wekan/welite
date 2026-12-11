@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "بلاڪ ڳوليو",
   "blockly-TOOLBOX_SEARCH_PROMPT": "بلاڪ ڳولڻ لاءِ ٽائيپ ڪريو",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ملندڙ بلاڪ",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ملندڙ بلاڪ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ملندڙ بلاڪ",
+  "bots-summary": "%s هلي رهيا آهن · %s توهان جو انتظار ڪري رهيا آهن",
+  "bots-status-queued": "قطار ۾",
+  "bots-status-running": "هلي رهيو آهي",
+  "bots-status-awaiting_input": "توهان جو انتظار",
+  "bots-status-review": "جائزي لاءِ تيار",
+  "bots-status-done": "ٿي ويو",
+  "bots-status-failed": "ناڪام",
+  "bots-status-stopped": "روڪيل"
 }

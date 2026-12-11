@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Որոնել բլոկներ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Մուտքագրեք՝ բլոկներ որոնելու համար",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 համապատասխան բլոկ",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 համապատասխան բլոկ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 համապատասխան բլոկ",
+  "bots-summary": "%s աշխատում են · %s սպասում են ձեզ",
+  "bots-status-queued": "Հերթում",
+  "bots-status-running": "Աշխատում է",
+  "bots-status-awaiting_input": "Սպասում է ձեզ",
+  "bots-status-review": "Պատրաստ է վերանայման",
+  "bots-status-done": "Կատարված է",
+  "bots-status-failed": "Ձախողվեց",
+  "bots-status-stopped": "Դադարեցված"
 }

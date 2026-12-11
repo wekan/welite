@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Heka mbopehẽ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Ehai reheka hag̃ua mbopehẽ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 mbopehẽ ojojoguáva",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 mbopehẽ ojojoguáva"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 mbopehẽ ojojoguáva",
+  "bots-summary": "%s omba'apo · %s oha'arõ nderehe",
+  "bots-status-queued": "Oha'arõ jerovápe",
+  "bots-status-running": "Omba'apo",
+  "bots-status-awaiting_input": "Oha'arõ nderehe",
+  "bots-status-review": "Oĩma jehecha jeyrã",
+  "bots-status-done": "Opáma",
+  "bots-status-failed": "Ndoikói",
+  "bots-status-stopped": "Ojejoko"
 }

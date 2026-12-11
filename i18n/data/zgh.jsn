@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ⵔⵣⵓ ⵉⴱⵍⵓⴽⵏ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ⴰⵔⵓ ⴰⴷ ⵜⵔⵣⵓⴷ ⵉⴱⵍⵓⴽⵏ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ⵏ ⵉⴱⵍⵓⴽⵏ ⵉⵎⵙⴰⵙⴰⵏ",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ⵏ ⵓⴱⵍⵓⴽ ⵉⵎⵙⴰⵙⴰⵏ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ⵏ ⵓⴱⵍⵓⴽ ⵉⵎⵙⴰⵙⴰⵏ",
+  "bots-summary": "%s ⵜⵜⴷⴷⵓⵏ · %s ⵜⵜⵔⴰⵊⵓⵏ ⴽⵯⵏ",
+  "bots-status-queued": "ⴳ ⵓⵔⴰⵊⵓ",
+  "bots-status-running": "ⵉⵜⵜⴷⴷⵓ",
+  "bots-status-awaiting_input": "ⵉⵜⵜⵔⴰⵊⵓ ⴽⵯⵏ",
+  "bots-status-review": "ⵉⵀⵢⴰ ⵉ ⵓⵙⵙⵉⴼⵙ",
+  "bots-status-done": "ⵉⵎⵎⴷ",
+  "bots-status-failed": "ⵓⵔ ⵉⵍⵡⵉ",
+  "bots-status-stopped": "ⵉⴱⴷⴷ"
 }

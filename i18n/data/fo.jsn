@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Leita eftir kubbum",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Skriva fyri at leita eftir kubbum",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 hóskandi kubbar",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 hóskandi kubbi"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 hóskandi kubbi",
+  "bots-summary": "%s koyra · %s bíða eftir tær",
+  "bots-status-queued": "Í bíðirøð",
+  "bots-status-running": "Koyrir",
+  "bots-status-awaiting_input": "Bíðar eftir tær",
+  "bots-status-review": "Klárt at eftirkanna",
+  "bots-status-done": "Liðugt",
+  "bots-status-failed": "Miseydnaðist",
+  "bots-status-stopped": "Steðgað"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Блоктарды іздеу",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Блоктарды іздеу үшін теріңіз",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 сәйкес блок",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 сәйкес блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 сәйкес блок",
+  "bots-summary": "%s орындалуда · %s сізді күтуде",
+  "bots-status-queued": "Кезекте",
+  "bots-status-running": "Орындалуда",
+  "bots-status-awaiting_input": "Сізді күтуде",
+  "bots-status-review": "Тексеруге дайын",
+  "bots-status-done": "Дайын",
+  "bots-status-failed": "Сәтсіз",
+  "bots-status-stopped": "Тоқтатылды"
 }

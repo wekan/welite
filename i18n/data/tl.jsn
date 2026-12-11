@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Maghanap ng mga bloke",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Mag-type para maghanap ng mga bloke",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 tugmang bloke",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 tugmang bloke"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 tugmang bloke",
+  "bots-summary": "%s tumatakbo · %s naghihintay sa iyo",
+  "bots-status-queued": "Nakapila",
+  "bots-status-running": "Tumatakbo",
+  "bots-status-awaiting_input": "Naghihintay sa iyo",
+  "bots-status-review": "Handa nang suriin",
+  "bots-status-done": "Tapos",
+  "bots-status-failed": "Nabigo",
+  "bots-status-stopped": "Itinigil"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Ҷустуҷӯи блокҳо",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Барои ҷустуҷӯи блокҳо нависед",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Блокҳои мувофиқ: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 блоки мувофиқ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 блоки мувофиқ",
+  "bots-summary": "%s иҷро мешавад · %s шуморо интизоранд",
+  "bots-status-queued": "Дар навбат",
+  "bots-status-running": "Иҷро мешавад",
+  "bots-status-awaiting_input": "Шуморо интизор аст",
+  "bots-status-review": "Барои баррасӣ омода",
+  "bots-status-done": "Иҷро шуд",
+  "bots-status-failed": "Ноком шуд",
+  "bots-status-stopped": "Боздошта шуд"
 }

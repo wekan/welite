@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Пошук блокаў",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Пачніце ўводзіць, каб шукаць блокі",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Адпаведных блокаў: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 адпаведны блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 адпаведны блок",
+  "bots-summary": "%s выконваецца · %s чакае вас",
+  "bots-status-queued": "У чарзе",
+  "bots-status-running": "Выконваецца",
+  "bots-status-awaiting_input": "Чакае вас",
+  "bots-status-review": "Гатова да праверкі",
+  "bots-status-done": "Гатова",
+  "bots-status-failed": "Не атрымалася",
+  "bots-status-stopped": "Спынена"
 }

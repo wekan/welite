@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bloklary gözle",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Bloklary gözlemek üçin ýazyň",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 gabat gelýän blok",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 gabat gelýän blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 gabat gelýän blok",
+  "bots-summary": "%s işleýär · %s size garaşýar",
+  "bots-status-queued": "Nobatda",
+  "bots-status-running": "Işleýär",
+  "bots-status-awaiting_input": "Size garaşýar",
+  "bots-status-review": "Gözden geçirmäge taýýar",
+  "bots-status-done": "Boldy",
+  "bots-status-failed": "Şowsuz",
+  "bots-status-stopped": "Duruzyldy"
 }

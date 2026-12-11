@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Αναζήτηση μπλοκ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Πληκτρολογήστε για αναζήτηση μπλοκ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 αντίστοιχα μπλοκ",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 αντίστοιχο μπλοκ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 αντίστοιχο μπλοκ",
+  "bots-summary": "%s εκτελούνται · %s σας περιμένουν",
+  "bots-status-queued": "Σε αναμονή",
+  "bots-status-running": "Εκτελείται",
+  "bots-status-awaiting_input": "Σας περιμένει",
+  "bots-status-review": "Έτοιμο για έλεγχο",
+  "bots-status-done": "Ολοκληρώθηκε",
+  "bots-status-failed": "Απέτυχε",
+  "bots-status-stopped": "Διακόπηκε"
 }

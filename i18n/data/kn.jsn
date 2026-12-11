@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ಬ್ಲಾಕ್‌ಗಳನ್ನು ಹುಡುಕಿ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ಬ್ಲಾಕ್‌ಗಳನ್ನು ಹುಡುಕಲು ಟೈಪ್ ಮಾಡಿ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ಹೊಂದುವ ಬ್ಲಾಕ್‌ಗಳು",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ಹೊಂದುವ ಬ್ಲಾಕ್"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ಹೊಂದುವ ಬ್ಲಾಕ್",
+  "bots-summary": "%s ಚಾಲನೆಯಲ್ಲಿದೆ · %s ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
+  "bots-status-queued": "ಸರದಿಯಲ್ಲಿದೆ",
+  "bots-status-running": "ಚಾಲನೆಯಲ್ಲಿದೆ",
+  "bots-status-awaiting_input": "ನಿಮಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
+  "bots-status-review": "ಪರಿಶೀಲನೆಗೆ ಸಿದ್ಧ",
+  "bots-status-done": "ಮುಗಿದಿದೆ",
+  "bots-status-failed": "ವಿಫಲವಾಗಿದೆ",
+  "bots-status-stopped": "ನಿಲ್ಲಿಸಲಾಗಿದೆ"
 }

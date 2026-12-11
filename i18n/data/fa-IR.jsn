@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "جستجوی بلوک‌ها",
   "blockly-TOOLBOX_SEARCH_PROMPT": "برای جستجوی بلوک‌ها تایپ کنید",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 بلوک منطبق",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 بلوک منطبق"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 بلوک منطبق",
+  "bots-summary": "%s در حال اجرا · %s منتظر شما",
+  "bots-status-queued": "در صف",
+  "bots-status-running": "در حال اجرا",
+  "bots-status-awaiting_input": "منتظر شما",
+  "bots-status-review": "آماده بازبینی",
+  "bots-status-done": "انجام شده",
+  "bots-status-failed": "ناموفق",
+  "bots-status-stopped": "متوقف شده"
 }

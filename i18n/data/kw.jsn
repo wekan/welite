@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Hwilas blokow",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Skrifa rag hwilas blokow",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blok a dhesedh",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok a dhesedh"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok a dhesedh",
+  "bots-summary": "%s ow resek · %s ow kortos ragos",
+  "bots-status-queued": "Yn lost",
+  "bots-status-running": "Ow resek",
+  "bots-status-awaiting_input": "Ow kortos ragos",
+  "bots-status-review": "Parys dhe dhaskweles",
+  "bots-status-done": "Gwrys",
+  "bots-status-failed": "Fyllys",
+  "bots-status-stopped": "Hedhys"
 }

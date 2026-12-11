@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Tsvaga mabhuroko",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Nyora kuti utsvage mabhuroko",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Mabhuroko %1 anoenderana",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bhuroko 1 rinoenderana"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bhuroko 1 rinoenderana",
+  "bots-summary": "%s ari kushanda · %s akakumirira",
+  "bots-status-queued": "Mumutsara",
+  "bots-status-running": "Riri kushanda",
+  "bots-status-awaiting_input": "Rakakumirira",
+  "bots-status-review": "Rakagadzirira kuongororwa",
+  "bots-status-done": "Zvapera",
+  "bots-status-failed": "Zvakundikana",
+  "bots-status-stopped": "Zvamiswa"
 }

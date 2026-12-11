@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "البحث عن الكتل",
   "blockly-TOOLBOX_SEARCH_PROMPT": "اكتب للبحث عن الكتل",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 كتلة مطابقة",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "كتلة مطابقة واحدة"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "كتلة مطابقة واحدة",
+  "bots-summary": "%s قيد التشغيل · %s بانتظارك",
+  "bots-status-queued": "في قائمة الانتظار",
+  "bots-status-running": "قيد التشغيل",
+  "bots-status-awaiting_input": "بانتظارك",
+  "bots-status-review": "جاهز للمراجعة",
+  "bots-status-done": "تم",
+  "bots-status-failed": "فشل",
+  "bots-status-stopped": "متوقف"
 }

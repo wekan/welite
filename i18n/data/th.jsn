@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ค้นหาบล็อก",
   "blockly-TOOLBOX_SEARCH_PROMPT": "พิมพ์เพื่อค้นหาบล็อก",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "พบบล็อกที่ตรงกัน %1 บล็อก",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "พบบล็อกที่ตรงกัน 1 บล็อก"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "พบบล็อกที่ตรงกัน 1 บล็อก",
+  "bots-summary": "กำลังรัน %s · รอคุณ %s",
+  "bots-status-queued": "อยู่ในคิว",
+  "bots-status-running": "กำลังรัน",
+  "bots-status-awaiting_input": "รอคุณอยู่",
+  "bots-status-review": "พร้อมให้ตรวจทาน",
+  "bots-status-done": "เสร็จสิ้น",
+  "bots-status-failed": "ล้มเหลว",
+  "bots-status-stopped": "หยุดแล้ว"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Blokları axtar",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Blokları axtarmaq üçün yazın",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 uyğun blok",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 uyğun blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 uyğun blok",
+  "bots-summary": "%s işləyir · %s sizi gözləyir",
+  "bots-status-queued": "Növbədə",
+  "bots-status-running": "İşləyir",
+  "bots-status-awaiting_input": "Sizi gözləyir",
+  "bots-status-review": "Yoxlamaya hazırdır",
+  "bots-status-done": "Bitdi",
+  "bots-status-failed": "Uğursuz oldu",
+  "bots-status-stopped": "Dayandırıldı"
 }

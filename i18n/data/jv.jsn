@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Golek blok",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Ketik kanggo nggoleki blok",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blok sing cocog",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok sing cocog"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok sing cocog",
+  "bots-summary": "%s mlaku · %s ngenteni sampeyan",
+  "bots-status-queued": "Ing antrian",
+  "bots-status-running": "Mlaku",
+  "bots-status-awaiting_input": "Ngenteni sampeyan",
+  "bots-status-review": "Siap dipriksa",
+  "bots-status-done": "Rampung",
+  "bots-status-failed": "Gagal",
+  "bots-status-stopped": "Dimandhegake"
 }

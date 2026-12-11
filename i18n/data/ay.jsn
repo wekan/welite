@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bloquenak thaqhaña",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Bloquenak thaqhañatakix qillqt'am",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 bloquenak jikxatata",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloque jikxatata"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloque jikxatata",
+  "bots-summary": "%s irnaqaski · %s jumar suyaski",
+  "bots-status-queued": "Suyt'aski",
+  "bots-status-running": "Irnaqaski",
+  "bots-status-awaiting_input": "Jumar suyaski",
+  "bots-status-review": "Uñakipañatak wakicht'ata",
+  "bots-status-done": "Tukuyata",
+  "bots-status-failed": "Janiw wakiskiti",
+  "bots-status-stopped": "Sayt'ayata"
 }

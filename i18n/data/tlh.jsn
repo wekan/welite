@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ngoghmey yInej",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ngoghmey DanejmeH yIghItlh",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "ngogh rap %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "ngogh rap wa'"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "ngogh rap wa'",
+  "bots-summary": "%s ruchlI' · %s SoH loS",
+  "bots-status-queued": "raSDaq loS",
+  "bots-status-running": "ruchlI'",
+  "bots-status-awaiting_input": "SoH loS",
+  "bots-status-review": "nuDmeH ghuS",
+  "bots-status-done": "pItlh",
+  "bots-status-failed": "luj",
+  "bots-status-stopped": "mev"
 }

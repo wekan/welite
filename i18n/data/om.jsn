@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bulookiiwwan barbaadi",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Bulookiiwwan barbaaduuf barreessi",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bulookiiwwan walsimu %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulookii walsimu 1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulookii walsimu 1",
+  "bots-summary": "%s hojjechaa jira · %s isin eegaa jira",
+  "bots-status-queued": "Tarree keessa",
+  "bots-status-running": "Hojjechaa jira",
+  "bots-status-awaiting_input": "Isin eegaa jira",
+  "bots-status-review": "Sakatta'uuf qophaa'eera",
+  "bots-status-done": "Xumurameera",
+  "bots-status-failed": "Hin milkoofne",
+  "bots-status-stopped": "Dhaabbateera"
 }

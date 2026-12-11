@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Etsi lohkoja",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Kirjoita etsiäksesi lohkoja",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 vastaavaa lohkoa",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 vastaava lohko"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 vastaava lohko",
+  "bots-summary": "%s käynnissä · %s odottaa sinua",
+  "bots-status-queued": "Jonossa",
+  "bots-status-running": "Käynnissä",
+  "bots-status-awaiting_input": "Odottaa sinua",
+  "bots-status-review": "Valmis tarkistettavaksi",
+  "bots-status-done": "Valmis",
+  "bots-status-failed": "Epäonnistui",
+  "bots-status-stopped": "Pysäytetty"
 }

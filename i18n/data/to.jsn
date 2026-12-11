@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Kumi ha ngaahi poloka",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tohi ke kumi ha ngaahi poloka",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Poloka ʻe %1 ʻoku tatau",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Poloka ʻe 1 ʻoku tatau"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Poloka ʻe 1 ʻoku tatau",
+  "bots-summary": "%s ʻoku lele · %s ʻoku tatali kiate koe",
+  "bots-status-queued": "ʻI he laine",
+  "bots-status-running": "ʻOku lele",
+  "bots-status-awaiting_input": "ʻOku tatali kiate koe",
+  "bots-status-review": "Mateuteu ke vakaiʻi",
+  "bots-status-done": "Kuo ʻosi",
+  "bots-status-failed": "Kuo ʻikai lavameʻa",
+  "bots-status-stopped": "Kuo taʻofi"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "قلّب على البلوكات",
   "blockly-TOOLBOX_SEARCH_PROMPT": "كتب باش تقلّب على البلوكات",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 بلوكات كيتطابقو",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 بلوك كيتطابق"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 بلوك كيتطابق",
+  "bots-summary": "%s خدامين · %s كيتسناوك",
+  "bots-status-queued": "فالصف",
+  "bots-status-running": "خدام",
+  "bots-status-awaiting_input": "كيتسناك",
+  "bots-status-review": "واجد للمراجعة",
+  "bots-status-done": "سالا",
+  "bots-status-failed": "فشل",
+  "bots-status-stopped": "توقف"
 }

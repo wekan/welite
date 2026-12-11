@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Khangela iibhloko",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Chwetheza ukuze ukhangele iibhloko",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Iibhloko ezihambelanayo ezi-%1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibhloko e-1 ehambelanayo"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibhloko e-1 ehambelanayo",
+  "bots-summary": "%s ziyasebenza · %s zilinde wena",
+  "bots-status-queued": "Kumgca",
+  "bots-status-running": "Iyasebenza",
+  "bots-status-awaiting_input": "Ilinde wena",
+  "bots-status-review": "Ilungele ukuphononongwa",
+  "bots-status-done": "Ugqibile",
+  "bots-status-failed": "Ayiphumelelanga",
+  "bots-status-stopped": "Imisiwe"
 }

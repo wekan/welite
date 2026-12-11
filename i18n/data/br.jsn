@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Klask bloc'hoù",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Skrivit evit klask bloc'hoù",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 bloc'h a glot",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc'h a glot"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc'h a glot",
+  "bots-summary": "%s o treiñ · %s o c'hortoz ac'hanoc'h",
+  "bots-status-queued": "E lostennad",
+  "bots-status-running": "O treiñ",
+  "bots-status-awaiting_input": "O c'hortoz ac'hanoc'h",
+  "bots-status-review": "Prest da adlenn",
+  "bots-status-done": "Graet",
+  "bots-status-failed": "C'hwitet",
+  "bots-status-stopped": "Paouezet"
 }

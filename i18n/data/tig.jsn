@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ብሎካት ፈትሽ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ብሎካት እግል ትፈትሽ ጽሐፍ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ለተሳነው ብሎካት",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ለተሳነ ብሎክ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ለተሳነ ብሎክ",
+  "bots-summary": "%s ይሰርሑ ኣለዉ · %s ይጽበዩኻ ኣለዉ",
+  "bots-status-queued": "ኣብ መስርዕ",
+  "bots-status-running": "ይሰርሕ ኣሎ",
+  "bots-status-awaiting_input": "ይጽበየካ ኣሎ",
+  "bots-status-review": "ንምርኣይ ድሉው",
+  "bots-status-done": "ተወዲኡ",
+  "bots-status-failed": "ፈሺሉ",
+  "bots-status-stopped": "ደው ኢሉ"
 }

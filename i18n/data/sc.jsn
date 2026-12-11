@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Chirca blocos",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Iscrie pro chircare blocos",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blocos currispondentes",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blocu currispondente"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blocu currispondente",
+  "bots-summary": "%s in esecutzione · %s ti sunt isetende",
+  "bots-status-queued": "In fila",
+  "bots-status-running": "In esecutzione",
+  "bots-status-awaiting_input": "Ti est isetende",
+  "bots-status-review": "Prontu pro sa revisione",
+  "bots-status-done": "Fatu",
+  "bots-status-failed": "Faddidu",
+  "bots-status-stopped": "Firmadu"
 }

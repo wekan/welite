@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Блоксене шырас",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Блоксене шырама ҫырӑр",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 килӗшекен блок",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 килӗшекен блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 килӗшекен блок",
+  "bots-summary": "%s ӗҫлет · %s сире кӗтет",
+  "bots-status-queued": "Черетре",
+  "bots-status-running": "Ӗҫлет",
+  "bots-status-awaiting_input": "Сире кӗтет",
+  "bots-status-review": "Тӗрӗслеме хатӗр",
+  "bots-status-done": "Пулчӗ",
+  "bots-status-failed": "Пулмарӗ",
+  "bots-status-stopped": "Чарӑннӑ"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Nemi tubala",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Rubuta don neman tubala",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Tubala %1 da suka dace",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Tubali 1 da ya dace"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Tubali 1 da ya dace",
+  "bots-summary": "%s na gudana · %s na jiran ka",
+  "bots-status-queued": "A layi",
+  "bots-status-running": "Yana gudana",
+  "bots-status-awaiting_input": "Yana jiran ka",
+  "bots-status-review": "A shirye don dubawa",
+  "bots-status-done": "An gama",
+  "bots-status-failed": "Ya kasa",
+  "bots-status-stopped": "An tsayar"
 }

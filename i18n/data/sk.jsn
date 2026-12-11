@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Hľadať bloky",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Píšte pre hľadanie blokov",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Nájdené bloky: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 zodpovedajúci blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 zodpovedajúci blok",
+  "bots-summary": "Beží: %s · čaká na vás: %s",
+  "bots-status-queued": "V poradí",
+  "bots-status-running": "Beží",
+  "bots-status-awaiting_input": "Čaká na vás",
+  "bots-status-review": "Pripravené na kontrolu",
+  "bots-status-done": "Hotovo",
+  "bots-status-failed": "Zlyhalo",
+  "bots-status-stopped": "Zastavené"
 }

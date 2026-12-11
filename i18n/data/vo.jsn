@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Sukön blögis",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Klavolön ad sukön blögis",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Blögs leigik %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blög leigik 1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blög leigik 1",
+  "bots-summary": "%s dunons · %s valadons oli",
+  "bots-status-queued": "In lien",
+  "bots-status-running": "Dunon",
+  "bots-status-awaiting_input": "Valadon oli",
+  "bots-status-review": "Blümik pro logot",
+  "bots-status-done": "Pefinükon",
+  "bots-status-failed": "Doniton",
+  "bots-status-stopped": "Pestopon"
 }

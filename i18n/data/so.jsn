@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Raadi baloogyada",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Qor si aad u raadiso baloogyada",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 baloog oo u dhigma",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 baloog oo u dhigma"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 baloog oo u dhigma",
+  "bots-summary": "%s socda · %s adiga ku sugaya",
+  "bots-status-queued": "Safka ku jira",
+  "bots-status-running": "Socda",
+  "bots-status-awaiting_input": "Adiga ku sugaya",
+  "bots-status-review": "Diyaar u ah dib-u-eegis",
+  "bots-status-done": "La dhammeeyay",
+  "bots-status-failed": "Fashilmay",
+  "bots-status-stopped": "La joojiyay"
 }

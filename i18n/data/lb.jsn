@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "No Bléck sichen",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tipp fir no Bléck ze sichen",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 passend Bléck",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 passende Block"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 passende Block",
+  "bots-summary": "%s lafen · %s waarden op dech",
+  "bots-status-queued": "An der Schlaang",
+  "bots-status-running": "Leeft",
+  "bots-status-awaiting_input": "Waart op dech",
+  "bots-status-review": "Prett fir ze iwwerpréiwen",
+  "bots-status-done": "Fäerdeg",
+  "bots-status-failed": "Feelgeschloen",
+  "bots-status-stopped": "Gestoppt"
 }

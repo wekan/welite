@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Huli i nā palaka",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Kikokiko e huli i nā palaka",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 palaka kūlike",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 palaka kūlike"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 palaka kūlike",
+  "bots-summary": "%s e holo nei · %s e kali ana iā ʻoe",
+  "bots-status-queued": "Ma ka laina",
+  "bots-status-running": "E holo nei",
+  "bots-status-awaiting_input": "E kali ana iā ʻoe",
+  "bots-status-review": "Mākaukau no ka nānā ʻana",
+  "bots-status-done": "Ua pau",
+  "bots-status-failed": "Ua hāʻule",
+  "bots-status-stopped": "Ua hoʻōki ʻia"
 }

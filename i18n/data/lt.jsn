@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Ieškoti blokų",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Rašykite, kad ieškotumėte blokų",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Atitinkančių blokų: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 atitinkantis blokas"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 atitinkantis blokas",
+  "bots-summary": "%s vykdoma · %s laukia jūsų",
+  "bots-status-queued": "Eilėje",
+  "bots-status-running": "Vykdoma",
+  "bots-status-awaiting_input": "Laukia jūsų",
+  "bots-status-review": "Paruošta peržiūrai",
+  "bots-status-done": "Atlikta",
+  "bots-status-failed": "Nepavyko",
+  "bots-status-stopped": "Sustabdyta"
 }

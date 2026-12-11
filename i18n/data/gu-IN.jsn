@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "બ્લોક શોધો",
   "blockly-TOOLBOX_SEARCH_PROMPT": "બ્લોક શોધવા માટે લખો",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 મેળ ખાતા બ્લોક",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 મેળ ખાતો બ્લોક"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 મેળ ખાતો બ્લોક",
+  "bots-summary": "%s ચાલી રહ્યા છે · %s તમારી રાહ જુએ છે",
+  "bots-status-queued": "કતારમાં",
+  "bots-status-running": "ચાલી રહ્યું છે",
+  "bots-status-awaiting_input": "તમારી રાહ જુએ છે",
+  "bots-status-review": "સમીક્ષા માટે તૈયાર",
+  "bots-status-done": "થઈ ગયું",
+  "bots-status-failed": "નિષ્ફળ",
+  "bots-status-stopped": "અટકાવ્યું"
 }

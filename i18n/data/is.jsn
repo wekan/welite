@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Leita að kubbum",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Skrifaðu til að leita að kubbum",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 samsvarandi kubbar",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 samsvarandi kubbur"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 samsvarandi kubbur",
+  "bots-summary": "%s í keyrslu · %s bíða eftir þér",
+  "bots-status-queued": "Í biðröð",
+  "bots-status-running": "Í keyrslu",
+  "bots-status-awaiting_input": "Bíður eftir þér",
+  "bots-status-review": "Tilbúið til yfirferðar",
+  "bots-status-done": "Lokið",
+  "bots-status-failed": "Mistókst",
+  "bots-status-stopped": "Stöðvað"
 }

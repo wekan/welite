@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Di blɔkwo",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Ŋlɔ nu nàdi blɔkwo",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Blɔk %1 siwo sɔ",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blɔk 1 si sɔ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blɔk 1 si sɔ",
+  "bots-summary": "%s le dɔ wɔm · %s le lalam na wò",
+  "bots-status-queued": "Le fli me",
+  "bots-status-running": "Le dɔ wɔm",
+  "bots-status-awaiting_input": "Le lalam na wò",
+  "bots-status-review": "Klɔ na kpɔkpɔ",
+  "bots-status-done": "Ewu enu",
+  "bots-status-failed": "Medze edzi o",
+  "bots-status-stopped": "Wotɔe"
 }

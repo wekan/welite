@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ব্লক সন্ধান কৰক",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ব্লক সন্ধান কৰিবলৈ টাইপ কৰক",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 টা মিল থকা ব্লক",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 টা মিল থকা ব্লক"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 টা মিল থকা ব্লক",
+  "bots-summary": "%s চলি আছে · %s আপোনাৰ বাবে অপেক্ষাৰত",
+  "bots-status-queued": "শাৰীত আছে",
+  "bots-status-running": "চলি আছে",
+  "bots-status-awaiting_input": "আপোনাৰ বাবে অপেক্ষাৰত",
+  "bots-status-review": "পৰ্যালোচনাৰ বাবে সাজু",
+  "bots-status-done": "সম্পন্ন",
+  "bots-status-failed": "বিফল",
+  "bots-status-stopped": "বন্ধ কৰা হৈছে"
 }

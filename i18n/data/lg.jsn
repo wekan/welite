@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Noonya bulooka",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Wandiika okunoonya bulooka",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bulooka %1 ezikwatagana",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulooka 1 ekwatagana"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulooka 1 ekwatagana",
+  "bots-summary": "%s zikola · %s zikulinze",
+  "bots-status-queued": "Mu lunyiriri",
+  "bots-status-running": "Ekola",
+  "bots-status-awaiting_input": "Ekulinze",
+  "bots-status-review": "Etegefu okwekenneenyezebwa",
+  "bots-status-done": "Kiwedde",
+  "bots-status-failed": "Kigaanye",
+  "bots-status-stopped": "Kiyimiriziddwa"
 }

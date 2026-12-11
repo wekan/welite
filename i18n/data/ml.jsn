@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ബ്ലോക്കുകൾ തിരയുക",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ബ്ലോക്കുകൾ തിരയാൻ ടൈപ്പ് ചെയ്യുക",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "പൊരുത്തപ്പെടുന്ന %1 ബ്ലോക്കുകൾ",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "പൊരുത്തപ്പെടുന്ന 1 ബ്ലോക്ക്"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "പൊരുത്തപ്പെടുന്ന 1 ബ്ലോക്ക്",
+  "bots-summary": "%s പ്രവർത്തിക്കുന്നു · %s നിങ്ങൾക്കായി കാത്തിരിക്കുന്നു",
+  "bots-status-queued": "ക്യൂവിൽ",
+  "bots-status-running": "പ്രവർത്തിക്കുന്നു",
+  "bots-status-awaiting_input": "നിങ്ങൾക്കായി കാത്തിരിക്കുന്നു",
+  "bots-status-review": "അവലോകനത്തിന് തയ്യാർ",
+  "bots-status-done": "പൂർത്തിയായി",
+  "bots-status-failed": "പരാജയപ്പെട്ടു",
+  "bots-status-stopped": "നിർത്തി"
 }

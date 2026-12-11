@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Seet ay blok",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Bindal ngir seet ay blok",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blok yu ci dëppoo",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok bu ci dëppoo"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok bu ci dëppoo",
+  "bots-summary": "%s di dox · %s di la xaar",
+  "bots-status-queued": "Ci toftalin bi",
+  "bots-status-running": "Mungi dox",
+  "bots-status-awaiting_input": "Mungi la xaar",
+  "bots-status-review": "Pare ngir seet",
+  "bots-status-done": "Noppi",
+  "bots-status-failed": "Antuwul",
+  "bots-status-stopped": "Taxawal nañu ko"
 }

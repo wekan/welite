@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Caută blocuri",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tastează pentru a căuta blocuri",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blocuri potrivite",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc potrivit"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc potrivit",
+  "bots-summary": "%s rulează · %s vă așteaptă",
+  "bots-status-queued": "În coadă",
+  "bots-status-running": "Rulează",
+  "bots-status-awaiting_input": "Vă așteaptă",
+  "bots-status-review": "Gata de revizuire",
+  "bots-status-done": "Finalizat",
+  "bots-status-failed": "Eșuat",
+  "bots-status-stopped": "Oprit"
 }

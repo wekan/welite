@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Sesha amabhulokhi",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Thayipha ukuze usesha amabhulokhi",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Amabhulokhi afanayo angu-%1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibhulokhi elingu-1 elifanayo"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Ibhulokhi elingu-1 elifanayo",
+  "bots-summary": "%s kuyaqhubeka · %s kulinde wena",
+  "bots-status-queued": "Emugqeni",
+  "bots-status-running": "Kuyaqhubeka",
+  "bots-status-awaiting_input": "Kulinde wena",
+  "bots-status-review": "Kulungele ukubuyekezwa",
+  "bots-status-done": "Kwenziwe",
+  "bots-status-failed": "Kuhlulekile",
+  "bots-status-stopped": "Kumisiwe"
 }

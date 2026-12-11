@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Chwilio am flociau",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Teipiwch i chwilio am flociau",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 bloc cyfatebol",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc cyfatebol"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc cyfatebol",
+  "bots-summary": "%s yn rhedeg · %s yn aros amdanoch",
+  "bots-status-queued": "Mewn ciw",
+  "bots-status-running": "Yn rhedeg",
+  "bots-status-awaiting_input": "Yn aros amdanoch",
+  "bots-status-review": "Yn barod i'w adolygu",
+  "bots-status-done": "Wedi'i wneud",
+  "bots-status-failed": "Wedi methu",
+  "bots-status-stopped": "Wedi stopio"
 }

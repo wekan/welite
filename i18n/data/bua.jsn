@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Блокуудые бэдэрхэ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Блокуудые бэдэрхын тула бэшэгты",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 тааралдаха блок",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 тааралдаха блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 тааралдаха блок",
+  "bots-summary": "%s ажалладаг · %s таниие хүлеэжэ байна",
+  "bots-status-queued": "Ээлжэдэ",
+  "bots-status-running": "Ажалладаг",
+  "bots-status-awaiting_input": "Таниие хүлеэжэ байна",
+  "bots-status-review": "Шалгахада бэлэн",
+  "bots-status-done": "Дүүргэгдээ",
+  "bots-status-failed": "Бүтэлгүй",
+  "bots-status-stopped": "Зогсоогдоо"
 }

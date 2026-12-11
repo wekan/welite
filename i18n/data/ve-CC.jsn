@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Serca blochi",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Scrivi par sercar blochi",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blochi corispondenti",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloco corispondente"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloco corispondente",
+  "bots-summary": "%s in esecusion · %s te speta",
+  "bots-status-queued": "In coa",
+  "bots-status-running": "In esecusion",
+  "bots-status-awaiting_input": "Te speta",
+  "bots-status-review": "Pronto par ła revision",
+  "bots-status-done": "Fato",
+  "bots-status-failed": "Fałìo",
+  "bots-status-stopped": "Fermà"
 }

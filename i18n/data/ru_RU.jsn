@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Поиск блоков",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Начните вводить для поиска блоков",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Найдено блоков: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Найден 1 блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Найден 1 блок",
+  "bots-summary": "Выполняется: %s · ждут вас: %s",
+  "bots-status-queued": "В очереди",
+  "bots-status-running": "Выполняется",
+  "bots-status-awaiting_input": "Ждёт вас",
+  "bots-status-review": "Готово к проверке",
+  "bots-status-done": "Готово",
+  "bots-status-failed": "Ошибка",
+  "bots-status-stopped": "Остановлено"
 }

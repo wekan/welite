@@ -3143,5 +3143,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "బ్లాక్‌ల కోసం శోధించండి",
   "blockly-TOOLBOX_SEARCH_PROMPT": "బ్లాక్‌ల కోసం శోధించడానికి టైప్ చేయండి",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 సరిపోలే బ్లాక్‌లు",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 సరిపోలే బ్లాక్"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 సరిపోలే బ్లాక్",
+  "bots-summary": "%s నడుస్తున్నాయి · %s మీ కోసం వేచి ఉన్నాయి",
+  "bots-status-queued": "క్యూలో ఉంది",
+  "bots-status-running": "నడుస్తోంది",
+  "bots-status-awaiting_input": "మీ కోసం వేచి ఉంది",
+  "bots-status-review": "సమీక్షకు సిద్ధం",
+  "bots-status-done": "పూర్తయింది",
+  "bots-status-failed": "విఫలమైంది",
+  "bots-status-stopped": "ఆపివేయబడింది"
 }

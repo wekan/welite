@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Sesha emabhulokhi",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Bhala kute usesha emabhulokhi",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Emabhulokhi lafananako langu-%1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Libhulokhi linye lelifananako (1)"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Libhulokhi linye lelifananako (1)",
+  "bots-summary": "%s kuyagijima · %s kulindze wena",
+  "bots-status-queued": "Emugceni",
+  "bots-status-running": "Kuyagijima",
+  "bots-status-awaiting_input": "Kulindze wena",
+  "bots-status-review": "Kulungele kubuyeketwa",
+  "bots-status-done": "Kuphelile",
+  "bots-status-failed": "Kwehlulekile",
+  "bots-status-stopped": "Kumisiwe"
 }

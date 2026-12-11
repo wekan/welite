@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ស្វែងរកប្លុក",
   "blockly-TOOLBOX_SEARCH_PROMPT": "វាយបញ្ចូលដើម្បីស្វែងរកប្លុក",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ប្លុកដែលត្រូវគ្នា",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ប្លុកដែលត្រូវគ្នា"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ប្លុកដែលត្រូវគ្នា",
+  "bots-summary": "%s កំពុងដំណើរការ · %s កំពុងរង់ចាំអ្នក",
+  "bots-status-queued": "ក្នុងជួរ",
+  "bots-status-running": "កំពុងដំណើរការ",
+  "bots-status-awaiting_input": "កំពុងរង់ចាំអ្នក",
+  "bots-status-review": "រួចរាល់សម្រាប់ពិនិត្យ",
+  "bots-status-done": "រួចរាល់",
+  "bots-status-failed": "បរាជ័យ",
+  "bots-status-stopped": "បានឈប់"
 }

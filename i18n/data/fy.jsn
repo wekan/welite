@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Blokken sykje",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Typ om blokken te sykjen",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 oerienkommende blokken",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 oerienkommend blok"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 oerienkommend blok",
+  "bots-summary": "%s rint · %s wachtet op jo",
+  "bots-status-queued": "Yn de wachtrige",
+  "bots-status-running": "Rint",
+  "bots-status-awaiting_input": "Wachtet op jo",
+  "bots-status-review": "Klear foar beoardieling",
+  "bots-status-done": "Dien",
+  "bots-status-failed": "Mislearre",
+  "bots-status-stopped": "Stoppe"
 }

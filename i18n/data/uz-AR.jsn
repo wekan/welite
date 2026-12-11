@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "بلاکلرنی قیدیریش",
   "blockly-TOOLBOX_SEARCH_PROMPT": "بلاکلرنی قیدیریش اوچون یازینگ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 تا موس بلاک",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 تا موس بلاک"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 تا موس بلاک",
+  "bots-summary": "%s ایشله‌یاپتی · %s سیزنی کوتیاپتی",
+  "bots-status-queued": "نوبتده",
+  "bots-status-running": "ایشله‌یاپتی",
+  "bots-status-awaiting_input": "سیزنی کوتیاپتی",
+  "bots-status-review": "کۉریب چیقیشگه تیار",
+  "bots-status-done": "بجریلدی",
+  "bots-status-failed": "مووفقیتسیز",
+  "bots-status-stopped": "تۉختتیلدی"
 }

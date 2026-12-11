@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Rapu poraka",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Patohia hei rapu poraka",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ngā poraka ōrite",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 te poraka ōrite"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 te poraka ōrite",
+  "bots-summary": "%s e mahi ana · %s e tatari ana ki a koe",
+  "bots-status-queued": "Kei te rārangi",
+  "bots-status-running": "E mahi ana",
+  "bots-status-awaiting_input": "E tatari ana ki a koe",
+  "bots-status-review": "Kua rite mō te arotake",
+  "bots-status-done": "Kua oti",
+  "bots-status-failed": "I rahua",
+  "bots-status-stopped": "Kua whakamutua"
 }

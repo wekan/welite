@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Fittex blokki",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Ikteb biex tfittex blokki",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blokki li jaqblu",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blokka 1 li taqbel"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Blokka 1 li taqbel",
+  "bots-summary": "%s għaddejjin · %s qed jistennewk",
+  "bots-status-queued": "Fil-kju",
+  "bots-status-running": "Għaddej",
+  "bots-status-awaiting_input": "Qed jistennik",
+  "bots-status-review": "Lest għar-reviżjoni",
+  "bots-status-done": "Lest",
+  "bots-status-failed": "Falla",
+  "bots-status-stopped": "Imwaqqaf"
 }

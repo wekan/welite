@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ब्लॉक शोधा",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ब्लॉक शोधण्यासाठी टाइप करा",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 जुळणारे ब्लॉक",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 जुळणारा ब्लॉक"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 जुळणारा ब्लॉक",
+  "bots-summary": "%s चालू · %s तुमची वाट पाहत आहेत",
+  "bots-status-queued": "रांगेत",
+  "bots-status-running": "चालू आहे",
+  "bots-status-awaiting_input": "तुमची वाट पाहत आहे",
+  "bots-status-review": "पुनरावलोकनासाठी तयार",
+  "bots-status-done": "पूर्ण",
+  "bots-status-failed": "अयशस्वी",
+  "bots-status-stopped": "थांबवले"
 }

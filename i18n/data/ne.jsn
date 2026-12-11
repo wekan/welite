@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ब्लकहरू खोज्नुहोस्",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ब्लकहरू खोज्न टाइप गर्नुहोस्",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 मिल्दा ब्लकहरू",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 मिल्दो ब्लक"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 मिल्दो ब्लक",
+  "bots-summary": "%s चलिरहेको · %s तपाईंलाई पर्खिरहेको",
+  "bots-status-queued": "लाममा",
+  "bots-status-running": "चलिरहेको",
+  "bots-status-awaiting_input": "तपाईंलाई पर्खिरहेको",
+  "bots-status-review": "समीक्षाका लागि तयार",
+  "bots-status-done": "सम्पन्न",
+  "bots-status-failed": "असफल",
+  "bots-status-stopped": "रोकिएको"
 }

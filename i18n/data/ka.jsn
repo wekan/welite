@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ბლოკების ძებნა",
   "blockly-TOOLBOX_SEARCH_PROMPT": "აკრიფეთ ბლოკების მოსაძებნად",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 შესაბამისი ბლოკი",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 შესაბამისი ბლოკი"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 შესაბამისი ბლოკი",
+  "bots-summary": "%s მუშაობს · %s გელოდებათ",
+  "bots-status-queued": "რიგშია",
+  "bots-status-running": "მუშაობს",
+  "bots-status-awaiting_input": "გელოდებათ",
+  "bots-status-review": "მზადაა განსახილველად",
+  "bots-status-done": "დასრულებული",
+  "bots-status-failed": "ვერ შესრულდა",
+  "bots-status-stopped": "შეჩერებული"
 }

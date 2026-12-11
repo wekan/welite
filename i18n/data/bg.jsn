@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Търсене на блокове",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Пишете, за да търсите блокове",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 съвпадащи блока",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 съвпадащ блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 съвпадащ блок",
+  "bots-summary": "%s се изпълняват · %s чакат вас",
+  "bots-status-queued": "В опашка",
+  "bots-status-running": "Изпълнява се",
+  "bots-status-awaiting_input": "Чака вас",
+  "bots-status-review": "Готово за преглед",
+  "bots-status-done": "Готово",
+  "bots-status-failed": "Неуспешно",
+  "bots-status-stopped": "Спряно"
 }

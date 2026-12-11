@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "搜索积木块",
   "blockly-TOOLBOX_SEARCH_PROMPT": "打字搜索积木块",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 块相配个积木",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 块相配个积木"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 块相配个积木",
+  "bots-summary": "%s 只运行中 · %s 只等侬",
+  "bots-status-queued": "排队中",
+  "bots-status-running": "运行中",
+  "bots-status-awaiting_input": "等侬",
+  "bots-status-review": "等审核",
+  "bots-status-done": "完毕",
+  "bots-status-failed": "失败",
+  "bots-status-stopped": "停脱了"
 }

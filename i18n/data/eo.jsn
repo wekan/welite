@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Serĉi blokojn",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tajpu por serĉi blokojn",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 kongruaj blokoj",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 kongrua bloko"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 kongrua bloko",
+  "bots-summary": "%s plenumiĝas · %s atendas vin",
+  "bots-status-queued": "En vico",
+  "bots-status-running": "Plenumiĝas",
+  "bots-status-awaiting_input": "Atendas vin",
+  "bots-status-review": "Preta por revizio",
+  "bots-status-done": "Farite",
+  "bots-status-failed": "Malsukcesis",
+  "bots-status-stopped": "Haltigita"
 }

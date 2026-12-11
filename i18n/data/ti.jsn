@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ሳንዱቓት ድለ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ሳንዱቓት ንምድላይ ጽሓፍ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ዝሰማምዑ ሳንዱቓት",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ዝሰማማዕ ሳንዱቕ"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ዝሰማማዕ ሳንዱቕ",
+  "bots-summary": "%s ይሰርሑ ኣለው · %s ይጽበዩኻ ኣለው",
+  "bots-status-queued": "ኣብ መስርዕ",
+  "bots-status-running": "ይሰርሕ ኣሎ",
+  "bots-status-awaiting_input": "ይጽበየካ ኣሎ",
+  "bots-status-review": "ንምግምጋም ድሉው",
+  "bots-status-done": "ተዛዚሙ",
+  "bots-status-failed": "ኣይተዓወተን",
+  "bots-status-stopped": "ተቋሪጹ"
 }

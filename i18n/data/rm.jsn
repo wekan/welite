@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Tschertgar blocs",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tippar per tschertgar blocs",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blocs correspundents",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc correspundent"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc correspundent",
+  "bots-summary": "%s en curs · %s spetgan sin tai",
+  "bots-status-queued": "En la colonna d'spetga",
+  "bots-status-running": "En curs",
+  "bots-status-awaiting_input": "Spetga sin tai",
+  "bots-status-review": "Pront per la revisiun",
+  "bots-status-done": "Fatg",
+  "bots-status-failed": "Betg reussì",
+  "bots-status-stopped": "Fermà"
 }

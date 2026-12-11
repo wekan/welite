@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "K'utukunata maskay",
   "blockly-TOOLBOX_SEARCH_PROMPT": "K'utukunata maskanapaq qillqay",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 tupaq k'utukuna",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 tupaq k'utu"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 tupaq k'utu",
+  "bots-summary": "%s llamk'achkan · %s qamta suyachkan",
+  "bots-status-queued": "Siqipi",
+  "bots-status-running": "Llamk'achkan",
+  "bots-status-awaiting_input": "Qamta suyachkan",
+  "bots-status-review": "Qhawarinapaq listo",
+  "bots-status-done": "Tukusqa",
+  "bots-status-failed": "Mana atisqachu",
+  "bots-status-stopped": "Sayachisqa"
 }

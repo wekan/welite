@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Cerca blocs",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Escriviu per cercar blocs",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blocs coincidents",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc coincident"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc coincident",
+  "bots-summary": "%s en execució · %s esperant-vos",
+  "bots-status-queued": "A la cua",
+  "bots-status-running": "En execució",
+  "bots-status-awaiting_input": "Esperant-vos",
+  "bots-status-review": "A punt per revisar",
+  "bots-status-done": "Fet",
+  "bots-status-failed": "Ha fallat",
+  "bots-status-stopped": "Aturat"
 }

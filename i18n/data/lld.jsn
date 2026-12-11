@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Crì bloches",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Scrì per crì bloches",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 bloches che corespuend",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloch che corespuend"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloch che corespuend",
+  "bots-summary": "%s en cors · %s ti aspieta",
+  "bots-status-queued": "En coda",
+  "bots-status-running": "En cors",
+  "bots-status-awaiting_input": "Ti aspieta",
+  "bots-status-review": "Pront da revijioné",
+  "bots-status-done": "Fat",
+  "bots-status-failed": "Falì",
+  "bots-status-stopped": "Fermé"
 }

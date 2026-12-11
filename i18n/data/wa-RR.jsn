@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bilnga an mga bloke",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Mag-type para bumiling hin mga bloke",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 nga nahiuyon nga bloke",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 nga nahiuyon nga bloke"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 nga nahiuyon nga bloke",
+  "bots-summary": "%s nadalagan · %s naghuhulat ha imo",
+  "bots-status-queued": "Nakapila",
+  "bots-status-running": "Nadalagan",
+  "bots-status-awaiting_input": "Naghuhulat ha imo",
+  "bots-status-review": "Andam na para susihon",
+  "bots-status-done": "Tapos",
+  "bots-status-failed": "Napakyas",
+  "bots-status-stopped": "Ginpahunong"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ဘလောက်များ ရှာဖွေရန်",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ဘလောက်များ ရှာဖွေရန် ရိုက်ထည့်ပါ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "ကိုက်ညီသော ဘလောက် %1 ခု",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "ကိုက်ညီသော ဘလောက် 1 ခု"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "ကိုက်ညီသော ဘလောက် 1 ခု",
+  "bots-summary": "%s လုပ်ဆောင်နေသည် · %s သင့်ကို စောင့်နေသည်",
+  "bots-status-queued": "တန်းစီထားသည်",
+  "bots-status-running": "လုပ်ဆောင်နေသည်",
+  "bots-status-awaiting_input": "သင့်ကို စောင့်နေသည်",
+  "bots-status-review": "စစ်ဆေးရန် အသင့်",
+  "bots-status-done": "ပြီးပါပြီ",
+  "bots-status-failed": "မအောင်မြင်ပါ",
+  "bots-status-stopped": "ရပ်ထားသည်"
 }

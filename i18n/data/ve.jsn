@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Ṱoḓa bulogo",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Thaiphani u ṱoḓa bulogo",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bulogo dzi tshimbilelanaho: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulogo nthihi i tshimbilelanaho"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulogo nthihi i tshimbilelanaho",
+  "bots-summary": "%s zwi khou shuma · %s zwi khou ni lindela",
+  "bots-status-queued": "Kha mutevhe",
+  "bots-status-running": "Zwi khou shuma",
+  "bots-status-awaiting_input": "Zwi khou ni lindela",
+  "bots-status-review": "Zwo lugela u sedzuluswa",
+  "bots-status-done": "Zwo itwa",
+  "bots-status-failed": "Zwo kundelwa",
+  "bots-status-stopped": "Zwo imiswa"
 }

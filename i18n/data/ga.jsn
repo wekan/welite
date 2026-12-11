@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Cuardaigh bloic",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Clóscríobh chun bloic a chuardach",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bloic chomhoiriúnacha: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bhloc comhoiriúnach"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bhloc comhoiriúnach",
+  "bots-summary": "%s ag rith · %s ag fanacht leat",
+  "bots-status-queued": "Sa scuaine",
+  "bots-status-running": "Ag rith",
+  "bots-status-awaiting_input": "Ag fanacht leat",
+  "bots-status-review": "Réidh le hathbhreithniú",
+  "bots-status-done": "Déanta",
+  "bots-status-failed": "Theip air",
+  "bots-status-stopped": "Stoptha"
 }

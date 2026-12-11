@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "블록 검색",
   "blockly-TOOLBOX_SEARCH_PROMPT": "블록을 검색하려면 입력하세요",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "일치하는 블록 %1개",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "일치하는 블록 1개"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "일치하는 블록 1개",
+  "bots-summary": "%s개 실행 중 · %s개 응답 대기",
+  "bots-status-queued": "대기열",
+  "bots-status-running": "실행 중",
+  "bots-status-awaiting_input": "응답 대기 중",
+  "bots-status-review": "검토 준비됨",
+  "bots-status-done": "완료",
+  "bots-status-failed": "실패",
+  "bots-status-stopped": "중지됨"
 }

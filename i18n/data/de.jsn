@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Nach Blöcken suchen",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Tippen, um nach Blöcken zu suchen",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 passende Blöcke",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 passender Block"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 passender Block",
+  "bots-summary": "%s laufen · %s warten auf Sie",
+  "bots-status-queued": "In Warteschlange",
+  "bots-status-running": "Läuft",
+  "bots-status-awaiting_input": "Wartet auf Sie",
+  "bots-status-review": "Bereit zur Prüfung",
+  "bots-status-done": "Erledigt",
+  "bots-status-failed": "Fehlgeschlagen",
+  "bots-status-stopped": "Gestoppt"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Tafuta bloku",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Andika ili kutafuta bloku",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bloku %1 zinazolingana",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bloku 1 inayolingana"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bloku 1 inayolingana",
+  "bots-summary": "%s zinaendelea · %s zinakusubiri",
+  "bots-status-queued": "Kwenye foleni",
+  "bots-status-running": "Inaendelea",
+  "bots-status-awaiting_input": "Inakusubiri",
+  "bots-status-review": "Tayari kukaguliwa",
+  "bots-status-done": "Imekamilika",
+  "bots-status-failed": "Imeshindwa",
+  "bots-status-stopped": "Imesimamishwa"
 }

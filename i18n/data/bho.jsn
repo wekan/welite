@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ब्लॉक खोजीं",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ब्लॉक खोजे खातिर टाइप करीं",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 गो मिलत-जुलत ब्लॉक",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 गो मिलत-जुलत ब्लॉक"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 गो मिलत-जुलत ब्लॉक",
+  "bots-summary": "%s चल रहल बा · %s रउरा इंतजार में",
+  "bots-status-queued": "कतार में",
+  "bots-status-running": "चल रहल बा",
+  "bots-status-awaiting_input": "रउरा इंतजार में",
+  "bots-status-review": "समीक्षा खातिर तइयार",
+  "bots-status-done": "हो गइल",
+  "bots-status-failed": "फेल हो गइल",
+  "bots-status-stopped": "रोकल गइल"
 }

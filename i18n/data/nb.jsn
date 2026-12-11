@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Søk etter blokker",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Skriv for å søke etter blokker",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 samsvarende blokker",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 samsvarende blokk"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 samsvarende blokk",
+  "bots-summary": "%s kjører · %s venter på deg",
+  "bots-status-queued": "I kø",
+  "bots-status-running": "Kjører",
+  "bots-status-awaiting_input": "Venter på deg",
+  "bots-status-review": "Klar for gjennomgang",
+  "bots-status-done": "Utført",
+  "bots-status-failed": "Mislyktes",
+  "bots-status-stopped": "Stoppet"
 }

@@ -520,6 +520,7 @@ begin
         if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review', 'done', 'failed', 'stopped']) < 0 then Continue;
         View := TJSONObject.Create(['ID', Str(Run, '_id'), 'Status', Status, 'StatusKey', 'bots-status-' + Status]);
         if Status = 'running' then View.Add('Ticker', BotRunTicker(Run));
+        if Status = 'awaiting_input' then View.Add('Question', Str(Run, 'question'));
         if Card.Find('Run') = nil then
         begin
           Card.Add('Run', View.Clone);

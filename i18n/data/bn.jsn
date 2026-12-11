@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "ব্লক অনুসন্ধান করুন",
   "blockly-TOOLBOX_SEARCH_PROMPT": "ব্লক অনুসন্ধান করতে টাইপ করুন",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1টি মিলে যাওয়া ব্লক",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1টি মিলে যাওয়া ব্লক"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1টি মিলে যাওয়া ব্লক",
+  "bots-summary": "%s চলছে · %s আপনার অপেক্ষায়",
+  "bots-status-queued": "সারিতে আছে",
+  "bots-status-running": "চলছে",
+  "bots-status-awaiting_input": "আপনার অপেক্ষায়",
+  "bots-status-review": "পর্যালোচনার জন্য প্রস্তুত",
+  "bots-status-done": "সম্পন্ন",
+  "bots-status-failed": "ব্যর্থ",
+  "bots-status-stopped": "থামানো হয়েছে"
 }

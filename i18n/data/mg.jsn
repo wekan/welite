@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Hikaroka bilaoky",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Manorata mba hikaroka bilaoky",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bilaoky mifanaraka %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bilaoky mifanaraka 1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bilaoky mifanaraka 1",
+  "bots-summary": "%s mandeha · %s miandry anao",
+  "bots-status-queued": "Miandry anjara",
+  "bots-status-running": "Mandeha",
+  "bots-status-awaiting_input": "Miandry anao",
+  "bots-status-review": "Vonona hojerena",
+  "bots-status-done": "Vita",
+  "bots-status-failed": "Tsy nahomby",
+  "bots-status-stopped": "Najanona"
 }

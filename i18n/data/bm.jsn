@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bulɔkiw ɲini",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Sɛbɛnni kɛ walasa ka bulɔkiw ɲini",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bulɔki %1 minnu bɛ bɛn a ma",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulɔki 1 min bɛ bɛn a ma"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bulɔki 1 min bɛ bɛn a ma",
+  "bots-summary": "%s bɛ baara la · %s bɛ i makɔnɔ",
+  "bots-status-queued": "Jɛrɛ la",
+  "bots-status-running": "A bɛ baara la",
+  "bots-status-awaiting_input": "A bɛ i makɔnɔ",
+  "bots-status-review": "A labɛnnen don ka lajɛ",
+  "bots-status-done": "A banna",
+  "bots-status-failed": "A ma se",
+  "bots-status-stopped": "A jɔlen don"
 }

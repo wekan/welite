@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Saili poloka",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Lolomi e saili ai poloka",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 poloka e tutusa",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 poloka e tutusa"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 poloka e tutusa",
+  "bots-summary": "%s o loʻo faia · %s o loʻo faatali mo oe",
+  "bots-status-queued": "I le laina",
+  "bots-status-running": "O loʻo faia",
+  "bots-status-awaiting_input": "O loʻo faatali mo oe",
+  "bots-status-review": "Ua sauni mo le iloiloga",
+  "bots-status-done": "Ua maea",
+  "bots-status-failed": "Ua le manuia",
+  "bots-status-stopped": "Ua taofi"
 }

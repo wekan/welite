@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Meklēt blokus",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Rakstiet, lai meklētu blokus",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Atbilstošo bloku skaits: %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 atbilstošs bloks"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 atbilstošs bloks",
+  "bots-summary": "%s darbojas · %s gaida jūs",
+  "bots-status-queued": "Rindā",
+  "bots-status-running": "Darbojas",
+  "bots-status-awaiting_input": "Gaida jūs",
+  "bots-status-review": "Gatavs pārskatīšanai",
+  "bots-status-done": "Darīts",
+  "bots-status-failed": "Neizdevās",
+  "bots-status-stopped": "Apturēts"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Shakisha ibice",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Andika kugira ngo ushakishe ibice",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Ibice %1 bihuye",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Igice 1 gihuye"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Igice 1 gihuye",
+  "bots-summary": "%s biri gukora · %s birakwategereje",
+  "bots-status-queued": "Biri ku murongo",
+  "bots-status-running": "Biri gukora",
+  "bots-status-awaiting_input": "Birakwategereje",
+  "bots-status-review": "Byiteguye gusuzumwa",
+  "bots-status-done": "Byarangiye",
+  "bots-status-failed": "Byanze",
+  "bots-status-stopped": "Byahagaritswe"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Nyaka diboloko",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Ngwala go nyaka diboloko",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Diboloko tše %1 tše di swanago",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Boloko e 1 ye e swanago"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Boloko e 1 ye e swanago",
+  "bots-summary": "%s di a šoma · %s di go letile",
+  "bots-status-queued": "Molokolokong",
+  "bots-status-running": "E a šoma",
+  "bots-status-awaiting_input": "E go letile",
+  "bots-status-review": "E loketše go lekolwa",
+  "bots-status-done": "Go fedile",
+  "bots-status-failed": "E paletšwe",
+  "bots-status-stopped": "E emišitšwe"
 }

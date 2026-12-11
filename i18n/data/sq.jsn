@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Kërko blloqe",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Shkruaj për të kërkuar blloqe",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blloqe që përputhen",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bllok që përputhet"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bllok që përputhet",
+  "bots-summary": "%s në punë · %s ju presin",
+  "bots-status-queued": "Në radhë",
+  "bots-status-running": "Në punë",
+  "bots-status-awaiting_input": "Ju pret",
+  "bots-status-review": "Gati për rishikim",
+  "bots-status-done": "U krye",
+  "bots-status-failed": "Dështoi",
+  "bots-status-stopped": "U ndal"
 }

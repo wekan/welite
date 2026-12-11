@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Tìm kiếm mảnh",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Nhập để tìm kiếm mảnh",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 mảnh phù hợp",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 mảnh phù hợp"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 mảnh phù hợp",
+  "bots-summary": "%s đang chạy · %s đang chờ bạn",
+  "bots-status-queued": "Đang xếp hàng",
+  "bots-status-running": "Đang chạy",
+  "bots-status-awaiting_input": "Đang chờ bạn",
+  "bots-status-review": "Sẵn sàng để xem xét",
+  "bots-status-done": "Hoàn tất",
+  "bots-status-failed": "Thất bại",
+  "bots-status-stopped": "Đã dừng"
 }

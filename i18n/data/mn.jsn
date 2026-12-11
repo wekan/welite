@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Блок хайх",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Блок хайхын тулд бичнэ үү",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Тохирох %1 блок",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Тохирох 1 блок"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Тохирох 1 блок",
+  "bots-summary": "%s ажиллаж байна · %s таныг хүлээж байна",
+  "bots-status-queued": "Дараалалд",
+  "bots-status-running": "Ажиллаж байна",
+  "bots-status-awaiting_input": "Таныг хүлээж байна",
+  "bots-status-review": "Хянахад бэлэн",
+  "bots-status-done": "Дууссан",
+  "bots-status-failed": "Амжилтгүй",
+  "bots-status-stopped": "Зогсоосон"
 }

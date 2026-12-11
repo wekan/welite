@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Lukaotem ol blok",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Raetem samting blong lukaotem ol blok",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blok we i fitim",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok we i fitim"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok we i fitim",
+  "bots-summary": "%s i stap ran · %s i stap wet long yu",
+  "bots-status-queued": "I stap long laen",
+  "bots-status-running": "I stap ran",
+  "bots-status-awaiting_input": "I stap wet long yu",
+  "bots-status-review": "I redi blong jekem",
+  "bots-status-done": "I finis",
+  "bots-status-failed": "I no wok",
+  "bots-status-stopped": "I stop"
 }

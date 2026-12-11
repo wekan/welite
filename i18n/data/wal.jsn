@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bulookiyaa koyya",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Bulookiyaa koyanawu xaafa",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Gidhiya bulookiyaa %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Gidhiya bulookiyaa 1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Gidhiya bulookiyaa 1",
+  "bots-summary": "%s oottees · %s nena naagees",
+  "bots-status-queued": "Gaxaa naagiyaagaa",
+  "bots-status-running": "Oottees",
+  "bots-status-awaiting_input": "Nena naagees",
+  "bots-status-review": "Pilggana giigiis",
+  "bots-status-done": "Polettiis",
+  "bots-status-failed": "Xoonettibeenna",
+  "bots-status-stopped": "Eqqiis"
 }

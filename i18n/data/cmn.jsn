@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "搜索块",
   "blockly-TOOLBOX_SEARCH_PROMPT": "输入以搜索块",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 个匹配的块",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 个匹配的块"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 个匹配的块",
+  "bots-summary": "%s 个运行中 · %s 个等待你",
+  "bots-status-queued": "排队中",
+  "bots-status-running": "运行中",
+  "bots-status-awaiting_input": "等待你",
+  "bots-status-review": "待审核",
+  "bots-status-done": "完毕",
+  "bots-status-failed": "失败",
+  "bots-status-stopped": "已停止"
 }

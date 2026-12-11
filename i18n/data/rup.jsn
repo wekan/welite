@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Caftu blocuri",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Scrie ti s-caftsã blocuri",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blocuri tsi s-alichescu",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc tsi s-alicheashti"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 bloc tsi s-alicheashti",
+  "bots-summary": "%s lucreadzã · %s ti ashteaptã",
+  "bots-status-queued": "Tu coadã",
+  "bots-status-running": "Lucreadzã",
+  "bots-status-awaiting_input": "Ti ashteaptã",
+  "bots-status-review": "Etim tra revizuiri",
+  "bots-status-done": "Bitisit",
+  "bots-status-failed": "Nu s-feați",
+  "bots-status-stopped": "Astãmãtsit"
 }

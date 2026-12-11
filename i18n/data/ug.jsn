@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "بۆلەك ئىزدەش",
   "blockly-TOOLBOX_SEARCH_PROMPT": "بۆلەك ئىزدەش ئۈچۈن كىرگۈزۈڭ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ماس كېلىدىغان بۆلەك",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ماس كېلىدىغان بۆلەك"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ماس كېلىدىغان بۆلەك",
+  "bots-summary": "%s ئىجرا بولۇۋاتىدۇ · %s سىزنى كۈتۈۋاتىدۇ",
+  "bots-status-queued": "ئۆچىرەتتە",
+  "bots-status-running": "ئىجرا بولۇۋاتىدۇ",
+  "bots-status-awaiting_input": "سىزنى كۈتۈۋاتىدۇ",
+  "bots-status-review": "تەكشۈرۈشكە تەييار",
+  "bots-status-done": "تامام",
+  "bots-status-failed": "مەغلۇپ بولدى",
+  "bots-status-stopped": "توختىتىلدى"
 }

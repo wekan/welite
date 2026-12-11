@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Bilatu blokeak",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Idatzi blokeak bilatzeko",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Bat datozen %1 bloke",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bat datorren bloke 1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Bat datorren bloke 1",
+  "bots-summary": "%s exekutatzen · %s zure zain",
+  "bots-status-queued": "Ilaran",
+  "bots-status-running": "Exekutatzen",
+  "bots-status-awaiting_input": "Zure zain",
+  "bots-status-review": "Berrikusteko prest",
+  "bots-status-done": "Egina",
+  "bots-status-failed": "Huts egin du",
+  "bots-status-stopped": "Geldituta"
 }

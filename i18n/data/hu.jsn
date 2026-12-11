@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Blokkok keresése",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Gépelj a blokkok kereséséhez",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 megfelelő blokk",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 megfelelő blokk"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 megfelelő blokk",
+  "bots-summary": "%s fut · %s rád vár",
+  "bots-status-queued": "Sorban áll",
+  "bots-status-running": "Fut",
+  "bots-status-awaiting_input": "Rád vár",
+  "bots-status-review": "Ellenőrzésre kész",
+  "bots-status-done": "Kész",
+  "bots-status-failed": "Sikertelen",
+  "bots-status-stopped": "Leállítva"
 }

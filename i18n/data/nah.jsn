@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Xiquintemo tetl",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Xitlahcuilo ic xiquintemoz tetl",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 tetl tlen monamiqui",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 tetl tlen monamiqui"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 tetl tlen monamiqui",
+  "bots-summary": "%s tequiti · %s mitzchia",
+  "bots-status-queued": "Mochia",
+  "bots-status-running": "Tequiti",
+  "bots-status-awaiting_input": "Mitzchia",
+  "bots-status-review": "Ye ihqui ic motlachiyaz",
+  "bots-status-done": "Otlan",
+  "bots-status-failed": "Ahmo ohuel",
+  "bots-status-stopped": "Omocauh"
 }

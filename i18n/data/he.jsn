@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "חיפוש קוביות",
   "blockly-TOOLBOX_SEARCH_PROMPT": "יש להקליד כדי לחפש קוביות",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 קוביות תואמות",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 קובייה תואמת"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 קובייה תואמת",
+  "bots-summary": "%s רצים · %s ממתינים לך",
+  "bots-status-queued": "בתור",
+  "bots-status-running": "רץ",
+  "bots-status-awaiting_input": "ממתין לך",
+  "bots-status-review": "מוכן לסקירה",
+  "bots-status-done": "בוצע",
+  "bots-status-failed": "נכשל",
+  "bots-status-stopped": "נעצר"
 }

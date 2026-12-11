@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Painim ol blok",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Raitim long painim ol blok",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blok i stret",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok i stret"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok i stret",
+  "bots-summary": "%s i ran · %s i wetim yu",
+  "bots-status-queued": "Long lain",
+  "bots-status-running": "I ran",
+  "bots-status-awaiting_input": "I wetim yu",
+  "bots-status-review": "Redi long lukluk",
+  "bots-status-done": "Pinis",
+  "bots-status-failed": "I no wok",
+  "bots-status-stopped": "Em i stop"
 }

@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Fufuzani zipika",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Lembani kuti mufufuze zipika",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "Zipika zofanana %1",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Chipika chofanana 1"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "Chipika chofanana 1",
+  "bots-summary": "%s akugwira ntchito · %s akukudikirani",
+  "bots-status-queued": "Pamzere",
+  "bots-status-running": "Likugwira ntchito",
+  "bots-status-awaiting_input": "Likukudikirani",
+  "bots-status-review": "Lakonzeka kuwunikiridwa",
+  "bots-status-done": "Zatha",
+  "bots-status-failed": "Zalephera",
+  "bots-status-stopped": "Layimitsidwa"
 }

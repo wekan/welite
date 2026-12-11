@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "Cari blok",
   "blockly-TOOLBOX_SEARCH_PROMPT": "Taip untuk mencari blok",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 blok sepadan",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok sepadan"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 blok sepadan",
+  "bots-summary": "%s sedang berjalan · %s menunggu anda",
+  "bots-status-queued": "Dalam giliran",
+  "bots-status-running": "Sedang berjalan",
+  "bots-status-awaiting_input": "Menunggu anda",
+  "bots-status-review": "Sedia untuk disemak",
+  "bots-status-done": "Selesai",
+  "bots-status-failed": "Gagal",
+  "bots-status-stopped": "Dihentikan"
 }

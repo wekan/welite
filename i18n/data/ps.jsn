@@ -3156,5 +3156,13 @@
   "blockly-TOOLBOX_SEARCH_PLACEHOLDER": "بلاکونه ولټوئ",
   "blockly-TOOLBOX_SEARCH_PROMPT": "د بلاکونو د لټولو لپاره ولیکئ",
   "blockly-TOOLBOX_SEARCH_RESULT_COUNT": "%1 ورته بلاکونه",
-  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ورته بلاک"
+  "blockly-TOOLBOX_SEARCH_RESULT_COUNT_ONE": "1 ورته بلاک",
+  "bots-summary": "%s روان · %s ستاسو په تمه",
+  "bots-status-queued": "په کتار کې",
+  "bots-status-running": "روان",
+  "bots-status-awaiting_input": "ستاسو په تمه",
+  "bots-status-review": "د بیاکتنې لپاره چمتو",
+  "bots-status-done": "بشپړ شو",
+  "bots-status-failed": "ناکام شو",
+  "bots-status-stopped": "ودرول شو"
 }
