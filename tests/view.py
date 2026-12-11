@@ -2332,6 +2332,40 @@ def http_checks(server, tmp, backend):
             assert request('GET', ff_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, ff_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: farbfeld thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
+        raster_header = (0x59a66a95, 1, 1, 24, 4, 1, 0, 0)
+        raster = struct.pack('>8I', *raster_header) + bytes((0, 0, 255, 0))
+        rgb = struct.pack('>8I', 0x59a66a95, 1, 1, 32, 4, 3, 0, 0) + bytes((0, 255, 0, 0))
+        for mime, payload, expected in (
+            ('image/x-sun-raster', raster, 200),
+            ('application/octet-stream', rgb, 200),
+            ('image/x-sun-rasterfile', raster[:-1], 302),
+            ('image/x-sun-raster', raster + b'extra', 302),
+        ):
+            status, _, page, _ = upload('sample.ras', mime, payload, owner)
+            assert status == 200
+            raster_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            raster_url = '/cdn/storage/attachments/' + raster_id.decode()
+            status, _, _, _ = request('GET', raster_url + '/thumbnail', cookie=owner)
+            assert status == expected, (status, expected)
+            images = new_workbook_previews()
+            assert len(images) == int(expected == 200)
+            for png in images:
+                assert struct.unpack('>II', png[16:24]) == (1, 1)
+                chunks, offset = [], 8
+                while offset < len(png):
+                    length, chunk_kind = struct.unpack_from('>I4s', png, offset)
+                    if chunk_kind == b'IDAT':
+                        chunks.append(png[offset + 8:offset + 8 + length])
+                    offset += 12 + length
+                depth, kind = png[24:26]
+                assert depth in (8, 16) and kind in (2, 6), (depth, kind)
+                pixel = [255, 0, 0] + ([255] if kind == 6 else [])
+                expected_pixel = bytes(pixel) if depth == 8 else struct.pack('>' + 'H' * len(pixel), *(v * 257 for v in pixel))
+                actual_pixel = zlib.decompress(b''.join(chunks))[1:]
+                assert actual_pixel == expected_pixel, (depth, kind, actual_pixel)
+            assert request('GET', raster_url, cookie=owner)[2] == payload
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, raster_id.decode()), {}, cookie=owner)[0] == 200
+        print('PASS: Sun raster thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         qoi = struct.pack('>4sIIBB', b'qoif', 1, 1, 4, 0) + bytes((255, 255, 0, 0, 96)) + bytes(7) + b'\x01'
         status, _, page, _ = upload('small.qoi', 'image/qoi', qoi, owner)
         assert status == 200

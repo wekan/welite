@@ -2273,6 +2273,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and WeLite. They cover captures in long finite lazy ranges, long exact
   counts, and nested exact groups on minicards and in card details.
 
+- Generate attachment thumbnails and workbook previews for uncompressed
+  24-bit and 32-bit Sun raster files, including generic uploads with .ras
+  or .sun names. The linked SQLite HTTP suite verifies colors, fallback for
+  invalid files, and unchanged original downloads.
+
 - Show the minicard description badge for a nonempty stored description,
   including whitespace-only text, when the board enables the badge and
   hides the description text. Verified in shared Chromium coverage.

@@ -935,6 +935,7 @@ function ReadIcon(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage;
   out Pixels: TBytes): Boolean; forward;
 
 function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean; forward;
+function ReadSunRasterSize(Stream: TStream; out Size: TPoint; out Stride, Depth, Format: Cardinal): Boolean; forward;
 
 function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
   IconWidth: Integer = 0; IconHeight: Integer = 0): Boolean; forward;
@@ -1009,13 +1010,13 @@ begin
 end;
 
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType, StoredPath: string): string;
-var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
+var MediaType, Ext: string; Position: Int64; Stride, Depth, Format: Cardinal; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
   Result := MimeType;
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
-  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
+  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.ras') and (Ext <> '.sun') and (Ext <> '.xbm') and (Ext <> '.pcx') and
     (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.cur') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
     (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
     (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg')
@@ -1114,6 +1115,10 @@ begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPCX(Input, Size, Pixels) then
         Result := 'image/vnd.zbrush.pcx';
     end
+    else if (Ext = '.ras') or (Ext = '.sun') then
+    begin
+      if ReadSunRasterSize(Input, Size, Stride, Depth, Format) then Result := 'image/x-sun-raster';
+    end
     else if Ext = '.xbm' then
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadXBM(Input, Size, Pixels) then
@@ -1128,13 +1133,18 @@ begin
   Result := (MimeType = 'image/farbfeld') or (MimeType = 'image/x-farbfeld');
 end;
 
+function IsSunRaster(const MimeType: string): Boolean;
+begin
+  Result := (MimeType = 'image/x-sun-raster') or (MimeType = 'image/x-sun-rasterfile');
+end;
+
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
 var MediaType: string;
 begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsFarbfeld(MediaType) or IsXBM(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
+    IsSunRaster(MediaType) or IsFarbfeld(MediaType) or IsXBM(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -1143,6 +1153,64 @@ var B: array[0..3] of Byte;
 begin
   Stream.ReadBuffer(B, SizeOf(B));
   Result := (Cardinal(B[0]) shl 24) or (Cardinal(B[1]) shl 16) or (Cardinal(B[2]) shl 8) or B[3];
+end;
+
+function ReadSunRasterSize(Stream: TStream; out Size: TPoint; out Stride, Depth, Format: Cardinal): Boolean;
+var W, H, DataLength, MapType, MapLength: Cardinal; RowBytes: Int64;
+begin
+  Result := False;
+  if (Stream.Size < 32) or (Stream.Size > MaxInputBytes) then Exit;
+  if ReadBE32(Stream) <> $59A66A95 then Exit;
+  W := ReadBE32(Stream);
+  H := ReadBE32(Stream);
+  Depth := ReadBE32(Stream);
+  DataLength := ReadBE32(Stream);
+  Format := ReadBE32(Stream);
+  MapType := ReadBE32(Stream);
+  MapLength := ReadBE32(Stream);
+  if (W > MaxPixels) or (H > MaxPixels) then Exit;
+  Size := Point(W, H);
+  if not ValidSize(Size) or not (Depth in [24, 32]) or not (Format in [0, 1, 3]) or
+    (MapType <> 0) or (MapLength <> 0) then Exit;
+  // Rasterfile scanlines are padded to a 16-bit boundary.
+  RowBytes := ((Int64(W) * Depth + 15) div 16) * 2;
+  if (RowBytes * H <> Stream.Size - Stream.Position) or
+    ((DataLength <> 0) and (DataLength <> RowBytes * H)) then Exit;
+  Stride := RowBytes;
+  Result := True;
+end;
+
+function ReadSunRaster(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
+var Row: TBytes; Stride, Depth, Format: Cardinal; X, Y, Source, Target: Integer;
+begin
+  Result := False;
+  if not ReadSunRasterSize(Stream, Size, Stride, Depth, Format) then Exit;
+  SetLength(Row, Stride);
+  SetLength(Pixels, Size.X * Size.Y * 4);
+  Target := 0;
+  for Y := 0 to Size.Y - 1 do
+  begin
+    Stream.ReadBuffer(Row[0], Length(Row));
+    for X := 0 to Size.X - 1 do
+    begin
+      // The leading byte of a 32-bit pixel is padding.
+      Source := X * (Depth div 8) + Ord(Depth = 32);
+      if Format = 3 then
+      begin
+        Pixels[Target] := Row[Source];
+        Pixels[Target + 2] := Row[Source + 2];
+      end
+      else
+      begin
+        Pixels[Target] := Row[Source + 2];
+        Pixels[Target + 2] := Row[Source];
+      end;
+      Pixels[Target + 1] := Row[Source + 1];
+      Pixels[Target + 3] := 255;
+      Inc(Target, 4);
+    end;
+  end;
+  Result := True;
 end;
 
 function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean;
@@ -1655,6 +1723,10 @@ begin
       else if IsIcon(MediaType) then
       begin
         if not ReadIcon(Input, Size, Source, Pixels) then Exit;
+      end
+      else if IsSunRaster(MediaType) then
+      begin
+        if not ReadSunRaster(Input, Size, Pixels) then Exit;
       end
       else if IsFarbfeld(MediaType) then
       begin
