@@ -5,6 +5,8 @@ import subprocess
 import sys
 import tempfile
 
+from pdffixture import sample_pdf
+
 root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix='pdfidx-', dir=os.environ['TMPDIR']) as directory:
     work = Path(directory)
@@ -61,30 +63,10 @@ printf 'preferred\n'
     (second / 'mutool').unlink()
     subprocess.run([work / 'probe', ''], env=env, check=True)
     if sys.platform == 'darwin':
-        def sample_pdf():
-            text = b'BT /F1 14 Tf 50 100 Td (PDF indexed quartz) Tj ET'
-            objects = [
-                b'<< /Type /Catalog /Pages 2 0 R >>',
-                b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-                b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] '
-                b'/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-                b'<< /Length %d >>\nstream\n' % len(text) + text + b'\nendstream',
-                b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-            ]
-            pdf = bytearray(b'%PDF-1.4\n')
-            offsets = []
-            for number, body in enumerate(objects, 1):
-                offsets.append(len(pdf))
-                pdf.extend(b'%d 0 obj\n' % number + body + b'\nendobj\n')
-            xref = len(pdf)
-            pdf.extend(b'xref\n0 6\n0000000000 65535 f \n')
-            for offset in offsets:
-                pdf.extend(b'%010d 00000 n \n' % offset)
-            pdf.extend(b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n' % xref)
-            return bytes(pdf)
         pdf = work / 'text.pdf'
         pdf.write_bytes(sample_pdf())
         subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True)
+        print('PASS: PDFKit extracts text with neither command-line tool on PATH')
     extractor('mutool', "printf 'fallback\n'")
     decoy = work / 'pdftotext'
     decoy.write_text("#!/bin/sh\nprintf 'wrong extractor\n'\n")

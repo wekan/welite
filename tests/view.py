@@ -27,6 +27,8 @@ from contextlib import closing
 from pathlib import Path
 from urllib.parse import unquote, urlencode
 
+from pdffixture import sample_pdf
+
 ROOT = Path(__file__).resolve().parents[1]
 FPC = os.environ.get('FPC', 'fpc')
 
@@ -2631,28 +2633,6 @@ def http_checks(server, tmp, backend):
             assert request('GET', '/cdn/storage/attachments/' + workbook_id.decode(), cookie=owner)[2] == workbook
             assert request('POST', '%s/attachments/%s/delete' % (card_path, workbook_id.decode()), {}, cookie=owner)[0] == 200
             assert search_cards(term) == (200, [])
-        def sample_pdf():
-            text = b'BT /F1 14 Tf 50 100 Td (PDF indexed quartz) Tj ET'
-            objects = [
-                b'<< /Type /Catalog /Pages 2 0 R >>',
-                b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-                b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] '
-                b'/Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-                b'<< /Length %d >>\nstream\n' % len(text) + text + b'\nendstream',
-                b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-            ]
-            pdf = bytearray(b'%PDF-1.4\n')
-            offsets = []
-            for number, body in enumerate(objects, 1):
-                offsets.append(len(pdf))
-                pdf.extend(b'%d 0 obj\n' % number + body + b'\nendobj\n')
-            xref = len(pdf)
-            pdf.extend(b'xref\n0 6\n0000000000 65535 f \n')
-            for offset in offsets:
-                pdf.extend(b'%010d 00000 n \n' % offset)
-            pdf.extend(b'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n' % xref)
-            return bytes(pdf)
-
         pdf_bytes = sample_pdf()
         pdf_matches = [card_id] if sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
         for mime, payload, expected in [
