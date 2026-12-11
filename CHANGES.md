@@ -20,6 +20,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Five linked String Template cases passed in macOS WebKit. They cover
+  source context in both card views, cross-board refresh of titles, formats
+  and values, unresolved placement tokens, and clearing source context
+  after access is revoked.
+
 - Bundle the pinned WeKan Office viewer and license notices in the default
   embedded release build. Directory-free HTTP tests on linked and CLI SQLite
   verified the DOCX, XLSX and PPTX module and WebAssembly bytes and MIME types.
