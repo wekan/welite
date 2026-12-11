@@ -3874,13 +3874,17 @@ def http_checks(server, tmp, backend):
         body, rows = drawer()
         assert '<li class="notification-group" data-key="board:%s">' % board_id in body and '>&#9656; 3 ' in body, body
         assert [r[0] for r in rows] == ['', ' is-read is-group-rest', ' is-group-rest'], rows
-        card_db("UPDATE users SET profile_json=json_remove(profile_json,'$.notificationDelivery') WHERE id=?", login['id'])
+        # Pin the ungrouped display for the read-state assertion even when
+        # this backend inherits a board or site delivery default.
+        card_db("UPDATE users SET profile_json=json_set(profile_json,'$.notificationDelivery.tray.grouping','none') WHERE id=?",
+                login['id'])
         # The menu: all read, then none; nobody signed in changes nothing.
         assert request('POST', '/notifications/read-all', {})[0] in (302, 303, 401, 403, 404)
         assert notes(login['id'])[0]['read'] is None, 'nobody signed in marks nothing read'
         assert request('POST', '/notifications/read-all', {}, cookie=owner)[0] == 200
         assert all(n['read'] for n in notes(login['id'])), notes(login['id'])
-        assert [r[0] for r in drawer()[1]] == [' is-read'] * 3
+        _, read_rows = drawer()
+        assert read_rows == [(' is-read', activity) for activity in ('drawer-a5', 'drawer-a2', 'drawer-a1')], read_rows
         assert request('POST', '/notifications/delete-all', {}, cookie=worker)[0] == 200
         assert len(notes(login['id'])) == 6, "one user's menu leaves another's notifications"
         assert request('POST', '/notifications/delete-all', {}, cookie=owner)[0] == 200

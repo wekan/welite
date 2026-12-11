@@ -83,6 +83,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 and HTML5 HTTP tests
 
+- Set the notification grouping explicitly when testing the ungrouped
+  read state. Keep the grouped display check and assert the identity and
+  read state of each rendered row. The linked SQLite view suite passed.
+
 - Match the exact date class in the denied date-write regression so
   similarly named filter controls cannot trip the assertion. The full
   linked SQLite view suite passed over HTTP on Apple Silicon macOS.
