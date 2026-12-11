@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Related counts in REST card lists
+
+- List and swimlane responses include comment counts, latest comment time,
+  checklist totals and completion, and live attachment counts. The shared
+  HTTP regression passed, including counts after creation and deletion.
+
 ## REST attachment lists
 
 - Resolve imported attachments by their card location and include legacy

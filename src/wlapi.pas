@@ -19037,15 +19037,40 @@ begin
   else SendCardById(aResponse,T.Db,CardId,UserId,False,BoardId);
 end;
 
+function CardListWithCounts(Db:TWLDb;const BoardId,Column,LocationId:string):string;
+var Rows:TWLRows; Row:TWLRow; Reply:TJSONArray; Card:TJSONObject;
+begin
+  Rows:=Db.Query('SELECT c.id,c.title,'+
+    '(SELECT count(*) FROM card_comments m WHERE m.cardId=c.id AND m.boardId=c.boardId),'+
+    '(SELECT max(m.createdAt) FROM card_comments m WHERE m.cardId=c.id AND m.boardId=c.boardId),'+
+    '(SELECT count(*) FROM checklist_items i WHERE i.cardId=c.id),'+
+    '(SELECT count(*) FROM checklist_items i WHERE i.cardId=c.id AND i.isFinished=1),'+
+    '(SELECT count(*) FROM attachments WHERE cardId=c.id AND boardId=c.boardId AND '+LiveAttachmentSQL(Db)+') '+
+    'FROM cards c WHERE c.boardId='+QuotedStr(BoardId)+' AND c.'+Column+'='+QuotedStr(LocationId)+
+    ' AND c.archived=0 AND c.deletedAt IS NULL ORDER BY c.sort;');
+  Reply:=TJSONArray.Create;
+  try
+    for Row in Rows do
+    begin
+      Card:=TJSONObject.Create(['_id',Row[0],'title',Row[1],
+        'commentsCount',StrToInt64Def(Row[2],0),'checklistItemsTotal',StrToInt64Def(Row[4],0),
+        'checklistItemsFinished',StrToInt64Def(Row[5],0),'attachmentsCount',StrToInt64Def(Row[6],0)]);
+      Reply.Add(Card);
+      if Row[3]='' then Card.Add('lastCommentAt',TJSONNull.Create)
+      else Card.Add('lastCommentAt',Row[3]);
+    end;
+    Result:=Reply.AsJSON;
+  finally Reply.Free;end;
+end;
+
 procedure ApiListCards(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId: string;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  SendJson(aResponse, RowsAsIdTitle(T.Db.Query(Format(
-    'SELECT id,title FROM cards WHERE listId=%s AND boardId=%s AND archived=0 AND deletedAt IS NULL ORDER BY sort;',
-    [QuotedStr(aRequest.RouteParams['listId']),QuotedStr(aRequest.RouteParams['boardId'])]))));
+  SendJson(aResponse,CardListWithCounts(T.Db,aRequest.RouteParams['boardId'],
+    'listId',aRequest.RouteParams['listId']));
 end;
 
 function CountOf(Db: TWLDb; const WhereCol, Id, BoardId: string): Integer;
@@ -19082,9 +19107,8 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  SendJson(aResponse, RowsAsIdTitle(T.Db.Query(Format(
-    'SELECT id,title FROM cards WHERE swimlaneId=%s AND boardId=%s AND archived=0 AND deletedAt IS NULL ORDER BY sort;',
-    [QuotedStr(aRequest.RouteParams['swimlaneId']),QuotedStr(aRequest.RouteParams['boardId'])]))));
+  SendJson(aResponse,CardListWithCounts(T.Db,aRequest.RouteParams['boardId'],
+    'swimlaneId',aRequest.RouteParams['swimlaneId']));
 end;
 
 function ChecklistDeadlineSql(Value:TJSONData;out Literal:string):Boolean;
