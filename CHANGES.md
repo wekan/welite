@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Chromium verified that a client collection write can clear a card title
+  and that History can undo and redo the edit in both apps.
+
 - Six card-clearing and list-deletion History cases passed in macOS WebKit
   on WeLite and Weddy, including restoring a deleted list and its cards.
 
