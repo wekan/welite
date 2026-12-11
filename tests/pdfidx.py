@@ -48,4 +48,10 @@ printf 'preferred\n'
     (second / 'pdftotext').unlink()
     (second / 'mutool').unlink()
     subprocess.run([work / 'probe', ''], env=env, check=True)
+    extractor('mutool', "printf 'fallback\n'")
+    decoy = work / 'pdftotext'
+    decoy.write_text("#!/bin/sh\nprintf 'wrong extractor\n'\n")
+    decoy.chmod(0o700)
+    subprocess.run([work / 'probe', 'fallback'], cwd=work,
+                   env=dict(env, PATH=os.pathsep + env['PATH']), check=True)
     print('PASS: Unix PDF extractor selection, output limit and failure handling')
