@@ -3765,6 +3765,8 @@ begin
     '/export/pivotal?fields=">Pivotal Tracker (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/quire?fields=">Quire (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/linear?fields=">Linear (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/linear?archived=true&amp;fields=">Linear (.csv) + ' + E(Words.Text('archived-items', 'Archive')) +
+    '</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/meistertask?fields=">MeisterTask (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/todoist?fields=">Todoist (.csv)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/todotxt?fields=">todo.txt (.txt)</a></li><li><a class="js-export-fields" download href="' + Base +
