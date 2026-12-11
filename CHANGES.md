@@ -23,7 +23,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   open-ended expansion by the subject length and its existing memory budget.
   Finite and open-ended repeats preserve the final capture of an optional
   fixed-width literal, including a greedy empty final iteration. Optional inner
-  captures retain the last value they matched.
+  captures retain the last value they matched. The portable engine also
+  handles an optional atom with a finite range of consuming widths.
 
 ## Nested exact String Template repeats
 

@@ -718,5 +718,9 @@ begin
   ExpectReplacement(StringOfChar('a',1800),'(?:(a{600})?){2,}','','[$1]',
     '['+StringOfChar('a',600)+']');
   ExpectReplacement('!','((?<inner>a{600})?){2,}','','[$1:$<inner>]','[:]!');
+  ExpectReplacement(StringOfChar('a',1201),'((?<inner>a{600,601})?){2,}','','[$1:$<inner>]',
+    '[:'+StringOfChar('a',600)+']');
+  ExpectReplacement(StringOfChar('a',1201),'((?<inner>a{600,601})?){2,}?','','[$1:$<inner>]',
+    '['+StringOfChar('a',600)+':'+StringOfChar('a',600)+']');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

@@ -230,7 +230,8 @@ so a WeKan link opens the same page in WeLite.
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
   hosts without PCRE2. Extend unbounded repeats to nullable bodies with
-  more complex capture layouts or variable consuming widths, and extend repeat coverage beyond the current
+  more complex capture layouts or sequences of variable-width atoms. Extend
+  repeat coverage beyond the current
   subject-length and memory budgets. This includes lazy ranges with an inner
   minimum greater than one and more complex nullable bodies
   when they exceed the bounded expansion budget;
