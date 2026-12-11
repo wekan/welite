@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import Linear issues with a blank status into the No status list. The
+  shared Chromium case verifies that this status is also exported.
+
 - Include the invalid Linear estimate in import recovery. Chromium verified
   that the issue still imports and exports with a blank estimate.
 

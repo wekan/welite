@@ -8937,7 +8937,8 @@ begin
         if Id='' then raise EConvertError.Create('Missing task ID');
         if FormatName='linear' then AddLinearPlanning;
         if BoardTitle='' then BoardTitle:=Cell(ProjectColumn);
-        Stage:=Cell(StatusColumn); if Stage='' then Stage:='Tasks';
+        Stage:=Cell(StatusColumn);
+        if Stage='' then Stage:=IfThen(FormatName='linear','No status','Tasks');
         AddNamed(Lists,Stage,'title',Stage);
         Lane:=Cell(LaneColumn); if Lane='' then Lane:='Default';
         AddNamed(Lanes,Lane,'title',Lane);
