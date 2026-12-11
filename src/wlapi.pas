@@ -1923,27 +1923,34 @@ end;
 
 procedure ApiBoard(aRequest: TRequest; aResponse: TResponse);
 var T: TWLTenant; UserId,Scope: string; R: TWLRows; O: TJSONObject; Selector:TSelectionScope;
-  Revision,RevisionGuard:string;
+  Revision,RevisionGuard,Body:string; ReadOk:Boolean;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  R := T.Db.Query(Format('SELECT id,title,slug,permission,color FROM boards WHERE id=%s LIMIT 1;',
-    [QuotedStr(aRequest.RouteParams['boardId'])]));
-  if Length(R) = 0 then begin SendError(aResponse, 404, 'Board not found'); Exit; end;
-  O := TJSONObject.Create;
+  if not T.Db.BeginRead then
+  begin SendError(aResponse,500,'Could not read board'); Exit; end;
   try
-    O.Add('_id', R[0][0]); O.Add('title', R[0][1]); O.Add('slug', R[0][2]);
-    O.Add('permission', R[0][3]); O.Add('color', R[0][4]);
-    if IsSiteAdmin(T.Db,UserId) or BoardHasMember(T.Db,UserId,R[0][0]) then
-    begin
-      Selector:=TSelectionScope.Create(T.Db);
-      try Scope:=Selector.StringField('board_domains','domain');finally Selector.Free;end;
-      O.Add('domains',BoardDomains(T.Db,'boardId='+QuotedStr(R[0][0])+' AND '+Scope));
-    end;
-    Revision:=ResourceRevision(T.Db,'boards',R[0][0],RevisionGuard);
-    SendResourceRevision(aResponse,O.AsJSON,Revision);
-  finally O.Free; end;
+    R := T.Db.Query(Format('SELECT id,title,slug,permission,color FROM boards WHERE id=%s LIMIT 1;',
+    [QuotedStr(aRequest.RouteParams['boardId'])]));
+    if Length(R) = 0 then begin SendError(aResponse, 404, 'Board not found'); Exit; end;
+    O := TJSONObject.Create;
+    try
+      O.Add('_id', R[0][0]); O.Add('title', R[0][1]); O.Add('slug', R[0][2]);
+      O.Add('permission', R[0][3]); O.Add('color', R[0][4]);
+      if IsSiteAdmin(T.Db,UserId) or BoardHasMember(T.Db,UserId,R[0][0]) then
+      begin
+        Selector:=TSelectionScope.Create(T.Db);
+        try Scope:=Selector.StringField('board_domains','domain');finally Selector.Free;end;
+        O.Add('domains',BoardDomains(T.Db,'boardId='+QuotedStr(R[0][0])+' AND '+Scope));
+      end;
+      Revision:=ResourceRevision(T.Db,'boards',R[0][0],RevisionGuard);
+      Body:=O.AsJSON;
+    finally O.Free; end;
+  finally ReadOk:=T.Db.EndRead; end;
+  if not ReadOk then
+  begin SendError(aResponse,500,'Could not read board'); Exit; end;
+  SendResourceRevision(aResponse,Body,Revision);
 end;
 
 function NotificationsSql(Db:TWLDb;const ActorId,BoardId,ListId,CardId,CommentText,ActivityId:string;
@@ -16305,23 +16312,30 @@ procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"Swimlane not found"}';
 var T:TWLTenant;UserId,BoardId,LaneId,Scope,Title,OldTitle,Permission,Sql:string;
   Rows:TWLRows;Body:TJSONObject;Value:TJSONData;Policy:TFieldPolicy;
-  Revision,RevisionGuard:string;
+  Revision,RevisionGuard:string; ReadOk:Boolean;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
   BoardId:=aRequest.RouteParams['boardId'];LaneId:=aRequest.RouteParams['swimlaneId'];
   if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
   Scope:='id='+QuotedStr(LaneId)+' AND boardId='+QuotedStr(BoardId);
-  Revision:=ResourceRevision(T.Db,'swimlanes',LaneId,RevisionGuard);
   if aRequest.Method='GET' then
   begin
-    Rows:=T.Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''title'',title,''type'',type,'+
+    if not T.Db.BeginRead then
+    begin SendError(aResponse,500,'Could not read swimlane'); Exit; end;
+    try
+      Rows:=T.Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''title'',title,''type'',type,'+
       '''color'',color,''sort'',sort,''height'',height,''archived'',json(''false''),''createdAt'',createdAt,'+
       '''modifiedAt'',modifiedAt,''updatedAt'',updatedAt) FROM swimlanes WHERE '+Scope+' AND archived=0;');
+      Revision:=ResourceRevision(T.Db,'swimlanes',LaneId,RevisionGuard);
+    finally ReadOk:=T.Db.EndRead; end;
+    if not ReadOk then
+    begin SendError(aResponse,500,'Could not read swimlane'); Exit; end;
     if Length(Rows)<>1 then SendJson(aResponse,NotFound,404)
     else SendResourceRevision(aResponse,Rows[0][0],Revision);
     Exit;
   end;
+  Revision:=ResourceRevision(T.Db,'swimlanes',LaneId,RevisionGuard);
   Rows:=T.Db.Query('SELECT title FROM swimlanes WHERE '+Scope+';');
   if Length(Rows)<>1 then
   begin SendJson(aResponse,NotFound,404);Exit;end;
@@ -17160,21 +17174,27 @@ end;
 procedure ApiList(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
 var T:TWLTenant;UserId,BoardId,ListId:string;Rows:TWLRows;
-  Revision,RevisionGuard:string;
+  Revision,RevisionGuard:string; ReadOk:Boolean;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
   if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
   BoardId:=aRequest.RouteParams['boardId'];ListId:=aRequest.RouteParams['listId'];
-  Rows:=T.Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''swimlaneId'',swimlaneId,'+
-    '''title'',title,''type'',type,''color'',color,''sort'',sort,''width'',width,'+
-    '''starred'',json(CASE WHEN starred=1 THEN ''true'' ELSE ''false'' END),''archived'',json(''false''),'+
-    '''archivedAt'',archivedAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt,''updatedAt'',updatedAt,'+
-    '''wipLimit'',json_object(''value'',wip_value,''enabled'',json(CASE WHEN wip_enabled=1 THEN ''true'' ELSE ''false'' END),'+
-    '''soft'',json(CASE WHEN wip_soft=1 THEN ''true'' ELSE ''false'' END))) FROM lists WHERE id='+
-    QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
+  if not T.Db.BeginRead then
+  begin SendError(aResponse,500,'Could not read list'); Exit; end;
+  try
+    Rows:=T.Db.Query('SELECT json_object(''_id'',id,''boardId'',boardId,''swimlaneId'',swimlaneId,'+
+      '''title'',title,''type'',type,''color'',color,''sort'',sort,''width'',width,'+
+      '''starred'',json(CASE WHEN starred=1 THEN ''true'' ELSE ''false'' END),''archived'',json(''false''),'+
+      '''archivedAt'',archivedAt,''createdAt'',createdAt,''modifiedAt'',modifiedAt,''updatedAt'',updatedAt,'+
+      '''wipLimit'',json_object(''value'',wip_value,''enabled'',json(CASE WHEN wip_enabled=1 THEN ''true'' ELSE ''false'' END),'+
+      '''soft'',json(CASE WHEN wip_soft=1 THEN ''true'' ELSE ''false'' END))) FROM lists WHERE id='+
+      QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
+    Revision:=ResourceRevision(T.Db,'lists',ListId,RevisionGuard);
+  finally ReadOk:=T.Db.EndRead; end;
+  if not ReadOk then
+  begin SendError(aResponse,500,'Could not read list'); Exit; end;
   if Length(Rows)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
-  Revision:=ResourceRevision(T.Db,'lists',ListId,RevisionGuard);
   SendResourceRevision(aResponse,Rows[0][0],Revision);
 end;
 
