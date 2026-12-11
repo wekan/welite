@@ -228,9 +228,12 @@ so a WeKan link opens the same page in WeLite.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
-  remaining regex metacharacter and flag support in string-template fields on
-  hosts without PCRE2, including variable-width unbounded repeats whose bodies can match empty text
-  or whose expansion exceeds the subject-length and memory budget, lazy ranges with an inner minimum greater than one that exceed the bounded expansion budget, and other finite repeats beyond that budget; the remaining minicard badges,
+  remaining regex metacharacter and flag support in String Template fields on
+  hosts without PCRE2. Verify variable-width unbounded repeats with nullable
+  bodies, and extend finite and unbounded repeat coverage beyond the current
+  subject-length and memory budgets. This includes lazy ranges with an inner
+  minimum greater than one when they exceed the bounded expansion budget;
+  the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore
