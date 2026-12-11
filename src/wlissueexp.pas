@@ -6,6 +6,7 @@ interface
 
 uses fpjson;
 
+function ValidJiraCreator(const Value:string):Boolean;
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
 function OpenProjectExport(Board:TJSONObject):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
@@ -13,6 +14,15 @@ function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 implementation
 
 uses Classes, Math, RegExpr, StrUtils, SysUtils, wloutlineexp;
+
+function ValidJiraCreator(const Value:string):Boolean;
+var C:Char;
+begin
+  Result:=False;
+  if (Value='') or (Value<>Trim(Value)) or (Length(UTF8Decode(Value))>255) then Exit;
+  for C in Value do if C in [#0..#31,#127] then Exit;
+  Result:=True;
+end;
 
 procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
 var K:Integer; Row:TJSONObject;
@@ -258,6 +268,12 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
       if (Definition=nil) or (Data=nil) or (Data.JSONType in [jtNull,jtObject]) then Continue;
       Name:=Definition.Get('name','');
       if Name='' then Continue;
+      if (Name='Jira creator') and (Data is TJSONString) and ValidJiraCreator(Data.AsString) then
+      begin
+        Fields.Delete('creator');
+        Fields.Add('creator',TJSONObject.Create(['displayName',Data.AsString]));
+        Continue;
+      end;
       ExportKey:=FieldKeys.Get(Name,'');
       if ExportKey='' then
       begin

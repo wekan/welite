@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export the selected Jira creator custom field as the native Jira issue
+  creator. Shared Chromium coverage verified import, export and selection.
+
 - Preserve valid Jira creator display names in the Jira creator custom
   field on JSON import. The shared Chromium case verified the stored value.
 
