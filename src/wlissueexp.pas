@@ -507,7 +507,7 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject):string;
-var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity:TJSONObject;
+var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning:TJSONObject;
   Cards,Elements,Comments,Activities:TJSONArray;
   Values:TJSONData;
   I,J,ParentId,PeopleCount:Integer;
@@ -520,11 +520,56 @@ var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity:TJSONObject;
     if UserName<>'' then Links.Add(Relation,TJSONObject.Create(['title',UserName]));
   end;
 
+  procedure AddPlanning(const SourceKey,Collection,Kind,DescriptionKey,EndKey:string;
+    Index:TJSONObject; IsSprint:Boolean);
+  var Source,Records:TJSONArray; RecordRow,Item,Link:TJSONObject;
+    K,Number:Integer; State,Title,Status:string;
+  begin
+    Source:=Board.Get(SourceKey,TJSONArray(nil));
+    if (Source=nil) or (Source.Count=0) then Exit;
+    Records:=TJSONArray.Create; Embedded.Add(Collection,Records);
+    for K:=0 to Source.Count-1 do
+    begin
+      RecordRow:=Source.Objects[K];
+      Number:=Records.Count+1; State:=RecordRow.Get('state','');
+      Title:=RecordRow.Get('name','');
+      Item:=TJSONObject.Create(['_type',Kind,'id',Number,'name',Title]);
+      Records.Add(Item);
+      if RecordRow.Get(DescriptionKey,'')<>'' then
+        Item.Add('description',TJSONObject.Create(['raw',RecordRow.Get(DescriptionKey,'')]));
+      if RecordRow.Get('plannedStart','')<>'' then Item.Add('startDate',Copy(RecordRow.Get('plannedStart',''),1,10));
+      if RecordRow.Get('plannedEnd','')<>'' then Item.Add(EndKey,Copy(RecordRow.Get('plannedEnd',''),1,10));
+      Link:=TJSONObject.Create(['href','/api/v3/'+Collection+'/'+IntToStr(Number),'title',Title]);
+      Index.Add(RecordRow.Get('_id',''),Link);
+      if IsSprint then
+      begin
+        Status:='in_planning'; Title:='In planning';
+        case State of
+          'active':begin Status:='active'; Title:='Active'; end;
+          'closed':begin Status:='completed'; Title:='Completed'; end;
+        end;
+        Item.Add('_links',TJSONObject.Create(['self',Link.Clone,'status',TJSONObject.Create([
+          'href','urn:openproject-org:api:v3:sprints:status:'+Status,'title',Title])]));
+      end else Item.Add('status',IfThen(State='released','closed','open'));
+    end;
+  end;
+
+  procedure PlanningLink(const Field,Relation:string; Index:TJSONObject);
+  var Link:TJSONData;
+  begin
+    Link:=Index.Find(Planning.Get(Field,''));
+    if Link<>nil then Links.Add(Relation,Link.Clone);
+  end;
+
 begin
   Elements:=TJSONArray.Create;
-  Output:=TJSONObject.Create(['_embedded',TJSONObject.Create(['elements',Elements])]);
+  Embedded:=TJSONObject.Create(['elements',Elements]);
+  Output:=TJSONObject.Create(['_embedded',Embedded]);
+  SprintLinks:=TJSONObject.Create; VersionLinks:=TJSONObject.Create;
   Lists:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
   try
+    AddPlanning('scrumSprints','sprints','Sprint','goal','finishDate',SprintLinks,True);
+    AddPlanning('scrumReleases','versions','Version','notes','endDate',VersionLinks,False);
     IndexNames(Board.Arrays['lists'],'title',Lists);
     IndexNames(Board.Arrays['users'],'username',People);
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
@@ -541,6 +586,12 @@ begin
       Entry:=TJSONObject.Create(['id',Ids.Integers[CardId],'subject',Card.Get('title',''),
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
+      Planning:=Card.Get('scrum',TJSONObject(nil));
+      if Planning<>nil then
+      begin
+        PlanningLink('sprintId','sprint',SprintLinks);
+        PlanningLink('releaseId','version',VersionLinks);
+      end;
       CopyDate(Card,Entry,'dueAt','dueDate');
       CopyDate(Card,Entry,'startAt','startDate');
       CopyDate(Card,Entry,'createdAt','createdAt');
@@ -577,7 +628,7 @@ begin
       if Activities.Count=0 then Entry.Delete('_embedded');
     end;
     Result:=Output.FormatJSON([],2);
-  finally
+  finally SprintLinks.Free; VersionLinks.Free;
     Ids.Free; People.Free; Lists.Free; Output.Free;
   end;
 end;

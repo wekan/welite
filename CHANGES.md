@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export selected Scrum sprints and releases as OpenProject sprints and
+  versions. Shared Chromium coverage verified dates, work-package links,
+  and omission when Scrum is excluded.
+
 - Export selected Scrum sprints and releases as Linear cycles and project
   milestones. Shared Chromium coverage verified cycle numbering and dates,
   milestone references, and omission when Scrum is excluded.
