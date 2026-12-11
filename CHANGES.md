@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- Verify localized board controls through HTML4 forms. Chromium checked
+  Finnish, Arabic and Hebrew navigation, minimap position, list expansion,
+  subtask state, and a 320-pixel viewport without JavaScript or cookies.
+
 - Verify published board-list navigation through its HTML4 form. Chromium
   checked locale retention, private-board visibility, and signed widget
   form state with JavaScript and cookies disabled.
