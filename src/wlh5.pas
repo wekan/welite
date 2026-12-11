@@ -17222,6 +17222,18 @@ begin
       Exit;
     end;
   end;
+  if (Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name') then
+  begin
+    Document := Row.Find('previousContent');
+    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'name') then
+    begin
+      Value := TJSONObject(Document).Find('value');
+      Item := Values.Find('value');
+      if (Value is TJSONString) and (Item is TJSONString) and
+        (Value.AsString <> '') and (Item.AsString <> '') and (Value.AsString <> Item.AsString) then
+        Exit(Value.AsString + ' '#$E2#$86#$92' ' + Item.AsString);
+    end;
+  end;
   Value := Values.Find('value');
   if Row.Get('entityType', '') = 'card' then
     case Values.Get('field', '') of

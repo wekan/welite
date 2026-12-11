@@ -2296,6 +2296,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Show the previous and new filenames in attachment rename History.
+  The shared WebKit fixture verifies both names after renaming an attachment.
+
 - Show the filename and localized removal or restore state in attachment
   History summaries. WebKit verifies both removal and restore rows, including
   removal rows that retain the filename only in the previous snapshot.
