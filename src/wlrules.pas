@@ -497,10 +497,15 @@ begin
   else Result := IntToStr((Minutes + 720) div 1440) + ' d';
 end;
 
+function BotActivityOrder(Left, Right: Pointer): Integer;
+begin
+  Result := BotThreadOrder(Right, Left);
+end;
+
 procedure AddBotColumns(Db: TWLDb; const BoardId, SelectedCard: string; Data: TJSONObject; Words: TWLTranslator);
-var Rows: TWLRows; Columns, Cards, Runs, Live, Events, Thread: TJSONArray;
+var Rows: TWLRows; Columns, Cards, Runs, Live, Events, Thread, Activity, Bots: TJSONArray;
   Card, Run, View, Drawer, Entry: TJSONObject;
-  i, j, k, Running, Waiting: Integer; PreviousList, Status, Summary, Message, Tool, WhenText: string;
+  i, j, k, BotIndex, Running, Waiting: Integer; PreviousList, Status, Summary, Message, Tool, WhenText, BotTitle: string;
   EventAt: TJSONData; NowUtc: TDateTime;
 begin
   NowUtc := LocalTimeToUniversal(Now);
@@ -519,6 +524,9 @@ begin
     DocField('updatedAt') + ' DESC,' + DocField('_id') + ' DESC LIMIT 300');
   Live := TJSONArray.Create;
   Data.Add('BotLive', Live);
+  Activity := TJSONArray.Create;
+  Data.Add('BotActivity', Activity);
+  Bots := Data.Arrays['Bots'];
   Running := 0;
   Waiting := 0;
   try
@@ -560,6 +568,38 @@ begin
         if IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review', 'done', 'failed', 'stopped']) < 0 then Continue;
         View := TJSONObject.Create(['ID', Str(Run, '_id'), 'Status', Status, 'StatusKey', 'bots-status-' + Status]);
         if Status = 'running' then View.Add('Ticker', BotRunTicker(Run));
+        if j < 20 then
+        begin
+          BotTitle := Words.Text('bots', 'Bots');
+          for BotIndex := 0 to Bots.Count - 1 do
+            if Str(Bots.Objects[BotIndex], 'ID') = Str(Run, 'integrationId') then
+            begin
+              BotTitle := Str(Bots.Objects[BotIndex], 'Title');
+              Break;
+            end;
+          if Run.Find('events') is TJSONArray then
+          begin
+            Events := Run.Arrays['events'];
+            for k := 0 to Events.Count - 1 do
+            begin
+              if not (Events.Items[k] is TJSONObject) then Continue;
+              Entry := Events.Objects[k];
+              Message := Str(Entry, 'text');
+              Tool := Str(Entry, 'tool');
+              if Tool <> '' then
+                if Message = '' then Message := Tool else Message := Tool + ': ' + Message;
+              EventAt := Entry.Find('at');
+              WhenText := '';
+              if EventAt <> nil then
+                case EventAt.JSONType of
+                  jtNumber: WhenText := FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz',
+                    UnixToDateTime(EventAt.AsInt64 div 1000) + (EventAt.AsInt64 mod 1000) / MSecsPerDay);
+                  jtString: WhenText := StringReplace(Copy(EventAt.AsString, 1, 23), 'T', ' ', []);
+                end;
+              Activity.Add(TJSONObject.Create(['BotTitle', BotTitle, 'Text', Message, 'When', WhenText]));
+            end;
+          end;
+        end;
         if Status = 'awaiting_input' then View.Add('Question', Str(Run, 'question'));
         if Card.Find('Run') = nil then
         begin
@@ -606,6 +646,8 @@ begin
       end;
       if Drawer <> nil then Thread.Sort(@BotThreadOrder);
     end;
+    Activity.Sort(@BotActivityOrder);
+    while Activity.Count > 30 do Activity.Delete(Activity.Count - 1);
     Summary := Words.Text('bots-summary', '%s running, %s awaiting input');
     Summary := StringReplace(Summary, '%s', IntToStr(Running), []);
     Data.Add('BotSummary', StringReplace(Summary, '%s', IntToStr(Waiting), []));
@@ -655,8 +697,8 @@ begin
       if ShownView = 'blocks' then BlockData := BlocksPayload(Words, Lang);
       if ShownView = 'bots' then
       begin
-        AddBotColumns(Db, BoardId, SelectedCard, Data, Words);
         AddBotIntegrations(Db, BoardId, Data);
+        AddBotColumns(Db, BoardId, SelectedCard, Data, Words);
       end;
       Docs := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
       try

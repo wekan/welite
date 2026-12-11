@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show recent events from visible bot runs in the Activity sidebar.
+  Chromium verified the event text in both apps.
+
 - Verify that runs on cards in archived swimlanes stay out of the Bots
   sidebar and summary, and that direct links do not open those drawers.
 
