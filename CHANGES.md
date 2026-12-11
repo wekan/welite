@@ -6,7 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared CLI SQLite tests
 
-- Allow the view HTTP suite to run one SQLite backend at a time.
+- Allow the view HTTP suite to run one SQLite backend at a time. The full
+  `tests/view.py` suite passed on macOS with linked and CLI SQLite, covering
+  both HTML views, attachment handling and watcher notifications.
 
 - Check SQLite extension support before starting the shared HTTP suite and
   include WeLite's exit status and server log if startup fails.
