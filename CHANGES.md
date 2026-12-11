@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export selected Scrum sprints as Pivotal Tracker iterations with start
+  and end dates. The shared Chromium test verified numbering, unassigned
+  stories, and omission when Scrum is excluded.
+
 - Preserve additional selected fields in Kanboard task descriptions. The
   shared Chromium test verified field selection and native reference.
 

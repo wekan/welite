@@ -3436,8 +3436,8 @@ var CreatedAt,ModifiedAt,SelectedFields:string; IncludeScrum:Boolean; Workflow:T
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
-  if (Format='gitlab') or (IncludeScrum and ((Format='jira') or (Format='taiga'))) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,Format='taiga',Format='jira');
+  if (Format='gitlab') or (IncludeScrum and ((Format='jira') or (Format='taiga') or (Format='pivotal'))) then
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,(Format='taiga') or (Format='pivotal'),Format='jira');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);

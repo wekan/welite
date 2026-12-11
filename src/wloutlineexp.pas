@@ -2162,11 +2162,11 @@ end;
 function PivotalBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
 var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
-  Cards,Comments,Items,Definitions:TJSONArray; Card,Entry,Fields:TJSONObject; Values:TJSONData;
+  Cards,Comments,Items,Definitions,Sprints:TJSONArray; Card,Entry,Fields,IterationNumbers:TJSONObject; Values:TJSONData;
   Rows:array of TJSONObject; Cells:TStringArray;
-  I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset:Integer;
+  I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset,OwnerOffset,Iteration:Integer;
   Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Accepted,Deadline:string;
-  PriorityPattern,Commas:TRegExpr; Decimal:TFormatSettings; Number:Double;
+  HasIterations:Boolean; PriorityPattern,Commas:TRegExpr; Decimal:TFormatSettings; Number:Double;
 
   function DateText(const Value:string):string;
   var At:TDateTime; Year,Month,Day:Word;
@@ -2206,11 +2206,20 @@ var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
     end;
   end;
 
+  function IterationIndex(Story:TJSONObject):Integer;
+  var Planning:TJSONObject;
+  begin
+    Planning:=Story.Get('scrum',TJSONObject(nil));
+    if Planning=nil then Exit(0);
+    Result:=IterationNumbers.Get(Planning.Get('sprintId',''),0);
+  end;
+
 begin
   Lines:=TStringList.Create; ListNames:=TStringList.Create; UserNames:=TStringList.Create; LabelNames:=TStringList.Create;
   Owners:=TStringList.Create; Notes:=TStringList.Create; Steps:=TStringList.Create;
   PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
   Commas:=TRegExpr.Create('\s*,\s*');
+  IterationNumbers:=TJSONObject.Create;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
@@ -2221,24 +2230,35 @@ begin
     Definitions:=Board.Arrays['customFields'];
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+    Sprints:=Board.Get('scrumSprints',TJSONArray(nil));
+    if Sprints<>nil then
+      for I:=0 to Sprints.Count-1 do IterationNumbers.Add(Sprints.Objects[I].Get('_id',''),I+1);
+    HasIterations:=False;
     SetLength(Rows,Cards.Count); Count:=0; MaxOwners:=1; MaxNotes:=0; MaxSteps:=0;
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
       if Card.Get('archived',False) then Continue;
       Rows[Count]:=Card; Inc(Count); Id:=Card.Get('_id','');
+      HasIterations:=HasIterations or (IterationIndex(Card)>0);
       ReadDetails;
       if Owners.Count>MaxOwners then MaxOwners:=Owners.Count;
       if Notes.Count>MaxNotes then MaxNotes:=Notes.Count;
       if Steps.Count>MaxSteps then MaxSteps:=Steps.Count;
     end;
-    Width:=11+MaxOwners+MaxNotes+MaxSteps; SetLength(Cells,Width);
+    OwnerOffset:=11;
+    if HasIterations then Inc(OwnerOffset,3);
+    Width:=OwnerOffset+MaxOwners+MaxNotes+MaxSteps; SetLength(Cells,Width);
     Cells[0]:='Title'; Cells[1]:='Labels'; Cells[2]:='Type'; Cells[3]:='Estimate'; Cells[4]:='Priority';
     Cells[5]:='Current State'; Cells[6]:='Created at'; Cells[7]:='Accepted at'; Cells[8]:='Deadline';
     Cells[9]:='Requested By'; Cells[10]:='Description';
-    for I:=11 to 10+MaxOwners do Cells[I]:='Owned By';
-    for I:=11+MaxOwners to 10+MaxOwners+MaxNotes do Cells[I]:='Comment';
-    Offset:=11+MaxOwners+MaxNotes;
+    if HasIterations then
+    begin
+      Cells[11]:='Iteration'; Cells[12]:='Iteration Start'; Cells[13]:='Iteration End';
+    end;
+    for I:=OwnerOffset to OwnerOffset+MaxOwners-1 do Cells[I]:='Owned By';
+    for I:=OwnerOffset+MaxOwners to OwnerOffset+MaxOwners+MaxNotes-1 do Cells[I]:='Comment';
+    Offset:=OwnerOffset+MaxOwners+MaxNotes;
     for I:=0 to MaxSteps-1 do Cells[Offset+I]:=IfThen(Odd(I),'Task Status','Task');
     AddCsvRow(Lines,Cells,Width,'=');
     for I:=0 to Count-1 do
@@ -2277,14 +2297,26 @@ begin
       Cells[0]:=Title; Cells[1]:=Labels; Cells[2]:=Kind; Cells[3]:=Points; Cells[4]:=Priority; Cells[5]:=State;
       Cells[6]:=DateText(Card.Get('createdAt','')); Cells[7]:=Accepted; Cells[8]:=Deadline;
       Cells[9]:=Creator; Cells[10]:=Card.Get('description','');
+      if HasIterations then
+      begin
+        Cells[11]:=''; Cells[12]:=''; Cells[13]:='';
+        Iteration:=IterationIndex(Card);
+        if Iteration>0 then
+        begin
+          Entry:=Sprints.Objects[Iteration-1];
+          Cells[11]:=IntToStr(Iteration);
+          Cells[12]:=DateText(Entry.Get('plannedStart',''));
+          Cells[13]:=DateText(Entry.Get('plannedEnd',''));
+        end;
+      end;
       ReadDetails;
-      for J:=0 to MaxOwners-1 do if J<Owners.Count then Cells[11+J]:=Owners[J] else Cells[11+J]:='';
-      for J:=0 to MaxNotes-1 do if J<Notes.Count then Cells[11+MaxOwners+J]:=Notes[J] else Cells[11+MaxOwners+J]:='';
+      for J:=0 to MaxOwners-1 do if J<Owners.Count then Cells[OwnerOffset+J]:=Owners[J] else Cells[OwnerOffset+J]:='';
+      for J:=0 to MaxNotes-1 do if J<Notes.Count then Cells[OwnerOffset+MaxOwners+J]:=Notes[J] else Cells[OwnerOffset+MaxOwners+J]:='';
       for J:=0 to MaxSteps-1 do if J<Steps.Count then Cells[Offset+J]:=Steps[J] else Cells[Offset+J]:='';
       AddCsvRow(Lines,Cells,Width,'=');
     end;
     Result:=Lines.Text;
-  finally Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free;
+  finally IterationNumbers.Free; Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free;
     LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free;
   end;
 end;
