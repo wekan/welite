@@ -43,12 +43,13 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage
 
 - Keep the inline Add List form open after saving and move it after the
-  new list. Escape closes it before or after saving. The shared Chromium
-  case for #6865 passed in both apps.
+  new list. Escape closes it before or after saving. The shared
+  case for #6865 passed in both apps on Chromium and macOS WebKit.
 
 - Show a localized notice for an unanswered keyboard undo or redo on the
   board. Retry reuses the saved request ID and Forget clears it from the
-  current tab. The shared Chromium spec covers recovery in 67 locales.
+  current tab. The shared spec passed in 67 locales in both apps on
+  Chromium and macOS WebKit.
 
 - Chromium verified that a client collection write can clear a card title
   and that History can undo and redo the edit in both apps.
