@@ -278,7 +278,7 @@ end;
 // The caller supplies all key columns; unknown object fields remain in place.
 function RelationDocument(const Previous,Command,Model:string):string;
 var Doc,Cmd,Spec,Old,Values,Row,Field,Seen,Typed,Hints:TJSONObject;Fields,Keys,Rows:TJSONArray;
-  Item,Value,Converted,Container,Schema:TJSONData;Path,Op,Name,Signature:string;
+  Item,Value,Converted,Container,Schema,Metadata:TJSONData;Path,Op,Name,Signature:string;
   i,j,Found,DateRow:Integer;Scalar,Match,AppendMode,ForceName,LegacyDependency:Boolean;
   function KeyValue(Entry:TJSONData;const Key:string):TJSONData;
   var n:Integer;
@@ -324,7 +324,15 @@ begin
     // their existing default/null projection semantics.
     ForceName:=(Op='update') and (Spec.Get('table','')='custom_field_dropdown_items') and (Values.Find('name') is TJSONString);
     AppendMode:=Op='append';
-    if AppendMode then begin if (Cmd.Count<>3) or (Old.Count<>0) then Invalid;Op:='insert';end;
+    Metadata:=Cmd.Find('metadata');
+    if AppendMode then
+    begin
+      if Old.Count<>0 then Invalid;
+      if Metadata=nil then begin if Cmd.Count<>3 then Invalid;end
+      else if (Cmd.Count<>4) or (Spec.Get('table','')<>'custom_field_dropdown_items') or
+        not (Metadata is TJSONObject) then Invalid;
+      Op:='insert';
+    end else if Metadata<>nil then Invalid;
     // Initialization cannot reset an existing array or replace a null/scalar.
     if Op='init' then
     begin
@@ -410,6 +418,13 @@ begin
           PutPath(Row,Field.Get('path',Name),Converted);Converted:=nil;
         finally Converted.Free;end;
       end;
+      if Metadata<>nil then
+        for i:=0 to Metadata.Count-1 do
+        begin
+          Name:=TJSONObject(Metadata).Names[i];
+          if (Name='_id') or (Name='name') then Invalid;
+          Row.Add(Name,Metadata.Items[i].Clone);
+        end;
       if Scalar then
       begin
         Value:=Row.Find(Keys.Strings[0]);if Value=nil then Invalid;Item:=Value.Clone;

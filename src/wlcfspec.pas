@@ -140,6 +140,43 @@ begin
     Inc(Result);Inc(i,N);
   end;
 end;
+function ValidDropdownMetadata(Item:TJSONObject):Boolean;
+var I:Integer; Key,Pattern,Output:string; Field:TJSONData;
+begin
+  Result:=False;
+  for I:=0 to Item.Count-1 do
+  begin
+    Key:=Item.Names[I];Field:=Item.Items[I];Pattern:='';
+    if (Key='_id') or (Key='name') then Continue;
+    if Key='openProjectUnweighted' then
+    begin
+      if Field.JSONType<>jtBoolean then Exit;
+      Continue;
+    end;
+    if Field.JSONType<>jtString then Exit;
+    if Pos(#0,Field.AsString)>0 then Exit;
+    case Key of
+      'openProjectLabel','openProjectShort':
+        if Utf16Length(Field.AsString)>500 then Exit;
+      'openProjectParentHref':Pattern:='^/api/v3/custom_field_items/[1-9][0-9]{0,15}$';
+      'openProjectHref':Pattern:='^/api/v3/(users|groups|placeholder_users|versions|custom_options|custom_field_items)/[1-9][0-9]{0,15}$';
+      'openProjectWeight':Pattern:='^[+-]?[0-9]{1,40}(\.[0-9]{1,40})?([eE][+-]?[0-9]{1,4})?$';
+      else Exit;
+    end;
+    if Pattern<>'' then
+    begin
+      if Pos(#10,Field.AsString)>0 then Exit;
+      if not TemplateRegexReplace(Field.AsString,Pattern,'',#0,Output) or (Output<>#0) then Exit;
+    end;
+  end;
+  Result:=True;
+end;
+function DropdownMetadata(Item:TJSONObject):TJSONObject;
+begin
+  Result:=TJSONObject(Item.Clone);
+  Result.Delete('_id');Result.Delete('name');
+end;
+
 function SettingsInput(Value:TJSONData;out Settings:TJSONObject):Boolean;
 const Strings:array[0..9] of string=('currencyCode','stringtemplateFormat','stringtemplateSeparator',
   'jiraTimeField','jiraEstimateFieldId','jiraEstimateUnit','openProjectChoiceBinding',
@@ -167,7 +204,7 @@ begin
           for i:=0 to Data.Count-1 do
           begin
             Item:=Data.Items[i];
-            if not (Item is TJSONObject) or (Item.Count<>2) then Exit;
+            if not (Item is TJSONObject) or not ValidDropdownMetadata(TJSONObject(Item)) then Exit;
             if not (TJSONObject(Item).Find('_id') is TJSONString) or
               not (TJSONObject(Item).Find('name') is TJSONString) then Exit;
             Text:=TJSONObject(Item).Get('_id','');
@@ -236,7 +273,7 @@ begin
 end;
 function DropdownScript(Db:TWLDb;const Identity:string;Settings:TJSONObject;out Guards:string;AppendExisting:Boolean):string;
 var Items:TJSONData;Rows:TWLRows;Scope:TSelectionScope;Specs:TJSONArray;Spec:TJSONObject;
-  TableName,Doc,Match,Expression,SpecText:string;i:Integer;Shared:Boolean;Command:TJSONObject;
+  TableName,Doc,Match,Expression,SpecText:string;i:Integer;Shared:Boolean;Command,Metadata:TJSONObject;
   function Q(const Text:string):string;
   begin Result:=QuotedStr(Text);end;
 begin
@@ -272,7 +309,11 @@ begin
     begin
       Command:=TJSONObject.Create(['op','append','old',TJSONObject.Create,'values',
         TJSONObject.Create(['id',TJSONObject(Items.Items[i]).Get('_id',''),'name',TJSONObject(Items.Items[i]).Get('name','')])]);
-      try Expression:='wl_relation(json('+Doc+'),'+Q(Command.AsJSON)+','+Q(SpecText)+')';finally Command.Free;end;
+      try
+        Metadata:=DropdownMetadata(TJSONObject(Items.Items[i]));
+        if Metadata.Count=0 then Metadata.Free else Command.Add('metadata',Metadata);
+        Expression:='wl_relation(json('+Doc+'),'+Q(Command.AsJSON)+','+Q(SpecText)+')';
+      finally Command.Free;end;
       Result:=Result+'UPDATE '+TableName+' SET '+Doc+'=CASE WHEN wl_storage('+Q(Rows[0][0])+')=''blob'' '+
         'THEN jsonb('+Expression+') ELSE '+Expression+' END WHERE '+Match+'; ';
     end
@@ -280,8 +321,11 @@ begin
     begin
       Expression:=IntToStr(i);
       if AppendExisting then Expression:='(SELECT COALESCE(MAX(sort),-1)+1 FROM custom_field_dropdown_items WHERE customFieldId='+Q(Identity)+')';
-      Result:=Result+'INSERT INTO custom_field_dropdown_items(customFieldId,id,name,sort) VALUES('+
-        Q(Identity)+','+Q(TJSONObject(Items.Items[i]).Get('_id',''))+','+Q(TJSONObject(Items.Items[i]).Get('name',''))+','+Expression+'); ';
+      Metadata:=DropdownMetadata(TJSONObject(Items.Items[i]));
+      try
+        Result:=Result+'INSERT INTO custom_field_dropdown_items(customFieldId,id,name,sort,metadata_json) VALUES('+
+          Q(Identity)+','+Q(TJSONObject(Items.Items[i]).Get('_id',''))+','+Q(TJSONObject(Items.Items[i]).Get('name',''))+','+Expression+','+Q(Metadata.AsJSON)+'); ';
+      finally Metadata.Free;end;
     end;
 end;
 function InitializeCardFields(Db:TWLDb;const BoardId,CardId:string):string;

@@ -457,7 +457,7 @@ const Roots:array[0..8] of string=('swimlanes','lists','cards','card_comments','
   CardUserFields:array[0..3] of string=('members','assignees','requesters','assigners');
   WorkflowFields:array[0..2] of string=('rules','triggers','actions');
 var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Files,Attachment:TJSONObject;Source,Target:TJSONArray;
-  I,J,Index:Integer;Relation,Options:TJSONArray;OptionRow,Settings:TJSONObject;FieldValue:TJSONData;Name,FileData,Key:string;Value:TJSONData;Rows:TWLRows;
+  I,J,Index:Integer;Relation,Options:TJSONArray;OptionRow,Option,Settings:TJSONObject;FieldValue:TJSONData;Name,FileData,Key:string;Value:TJSONData;Rows:TWLRows;
   function ExportRow(const TableName:string;Index:Integer):TJSONObject;
   var Original:TJSONObject;Typed,FieldName:string;Id,Extra,Field:TJSONData;RelationIndex,K:Integer; Relations:TJSONObject;
   begin
@@ -667,7 +667,12 @@ begin
             begin
               OptionRow:=Options.Objects[Index];
               if OptionRow.Get('customFieldId','')=Row.Get('_id','') then
-                Relation.Add(TJSONObject.Create(['_id',OptionRow.Get('id',''),'name',OptionRow.Get('name','')]));
+              begin
+                Option:=ExactObject(OptionRow.Get('metadata_json','{}'));
+                Relation.Add(Option);
+                Option.Delete('_id');Option.Delete('name');
+                Option.Add('_id',OptionRow.Get('id',''));Option.Add('name',OptionRow.Get('name',''));
+              end;
             end;
             if (Relation.Count=0) and (Row.Get('dropdownItemsPresent',0)=0) then Settings.Delete('dropdownItems');
             Row.Delete('dropdownItemsPresent');

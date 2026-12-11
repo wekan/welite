@@ -83,9 +83,10 @@ def run_native(request, db):
             if kind != 'foreign':
                 con.execute("INSERT INTO custom_field_boards(customFieldId,boardId) VALUES(?,'cust-board')", ('cust-' + kind,))
     def call(method, path, data):
+        path += ('&' if '?' in path else '?') + 'token=' + login['token']
         if isinstance(data, str):
-            return request(method, path + '?token=' + login['token'], data.encode(), content_type='application/x-www-form-urlencoded')
-        return request(method, path + '?token=' + login['token'], json.dumps(data).encode() if isinstance(data, dict) else data)
+            return request(method, path, data.encode(), content_type='application/x-www-form-urlencoded')
+        return request(method, path, json.dumps(data).encode() if isinstance(data, dict) else data)
     def snapshot():
         with sqlite3.connect(db) as con:
             return con.execute("SELECT * FROM card_custom_field_values WHERE cardId=? ORDER BY customFieldId", ('cust-"漢',)).fetchall()

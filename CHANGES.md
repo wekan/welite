@@ -204,6 +204,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native custom field storage
 
+- Validate OpenProject dropdown-item labels, links, weights and flags.
+  Native SQLite preserves this metadata through definition creation,
+  reads and board export. Shared writes carry the metadata in the
+  embedded option. The native HTTP suite verified the create/read/export
+  round trip and rejection of malformed metadata without stored changes.
+
 - Add an optional metadata column to native dropdown items. Existing
   SQLite stores upgrade in place, and definition reads include stored
   option metadata. Normal and runtime-checked builds passed on linked
