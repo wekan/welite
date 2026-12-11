@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared CLI SQLite tests
 
+- Give the shared HTTP fixture enough browser-session idle time to reach
+  the locale checks after the REST-only cases. Check the HTTP status before
+  asserting Arabic direction and language. The linked SQLite suite passed.
+
 - Run the graph snapshot fixture's independent writer through the SQLite
   CLI so it works with macOS Python builds that lack extension loading.
   The focused run verified that concurrent writes leave clone and export

@@ -113,6 +113,9 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
         print(f'RUN: shared HTTP with {backend} SQLite', flush=True)
         out=tmp/backend;out.mkdir();build(root/'src/wlhttp.lpr',out/'build',flags)
         env=dict(os.environ,WELITE_DATA=str(out/'data'),WELITE_SCHEMA=str(root/'src/schema.sql'),WELITE_DESIGNER=str(root/'src/designer.sql'),WELITE_PUBLIC=str(root/'public'),WELITE_I18N=str(root/'i18n'),WELITE_SHARED='1')
+        # REST-only fixture groups can take longer than the default browser idle timeout on CLI SQLite.
+        # tests/session.py exercises expiration with a short timeout.
+        env['WELITE_SESSION_IDLE']='14400'
         for key in ['WELITE_SHORT_NAMES','WELITE_SQLITE_EXT','WELITE_ENTROPY_FILE','WELITE_ARGON_SECRET_FILE','REQUIRE_2FA','LDAP_ENABLE','LDAP_LOGIN_FALLBACK','LDAP_MIGRATION_ALLOW_PASSWORD_LOGIN','PASSWORD_LOGIN_ENABLED','ACCOUNTS_COMMON_LOGIN_EXPIRATION_IN_DAYS']:env.pop(key,None)
         if backend=='cli':
             build(root/'src/wlfunc.lpr',out/'ext',['-Cg','-dWLSQLEXT'],'wlfunc.so');env['WELITE_SQLITE_EXT']=str(out/'ext/wlfunc.so')
@@ -1803,7 +1806,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     client.command({'delete':'lists','deletes':[dict(q={'_id':'brow-list'},limit=1)]})
 
                 profile_response=request('GET',board_url)
-                assert b'dir="rtl"' in profile_response[2] and b'lang="ar"' in profile_response[2]
+                assert profile_response[0]==200, (profile_response[0], profile_response[1].get('Content-Language'))
+                assert b'dir="rtl"' in profile_response[2] and b'lang="ar"' in profile_response[2], profile_response[1].get('Content-Language')
                 assert profile_response[1]['Content-Language']=='ar'
                 assert b'dir="rtl"' not in request('GET',board_url+'&lang=fi')[2]
                 client.command({'update':'users','updates':[dict(q=dict(_id='u'),u={'$set':{'profile.language':'fi'}})]})
