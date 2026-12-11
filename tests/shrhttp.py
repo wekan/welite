@@ -82,7 +82,7 @@ if strict_shared and upstream:
 with sqlite3.connect(':memory:') as con:
     compiled_short = bool(con.execute("SELECT sqlite_compileoption_used('ENABLE_8_3_NAMES=2')").fetchone()[0])
     assert compiled_short == strict_shared, 'Python SQLite must use the selected sidecar mode'
-def check_dropdown_editor(request, client, token):
+def check_dropdown_editor(request, client, database, token):
     options = [
         dict(_id='z', name='Mapped', openProjectHref='/api/v3/users/9', extra=Long(9007199254740993)),
         dict(_id='a', name='Second'),
@@ -107,7 +107,22 @@ def check_dropdown_editor(request, client, token):
     assert len(saved) == 2 and saved[0]['name'] == 'New', saved
     assert saved[0]['_id'] not in {item['_id'] for item in options}, saved
     assert encode(saved[1]) == encode(dict(options[0], name='Renamed')), saved
-    print('PASS: shared card dropdown reorder and mixed edit preserve BSON options and reject stale order')
+    current = [dict(id=item['_id'], name=item['name']) for item in saved]
+    with sqlite3.connect(database) as con:
+        physical = con.execute("SELECT table_name FROM _ferretdb_collections WHERE name='customFields'").fetchone()[0]
+        table = '"' + physical.replace('"', '""') + '"'
+        con.execute(f'''CREATE TRIGGER test_dropdown_reorder BEFORE UPDATE ON {table}
+            WHEN json_extract(NEW._ferretdb_sjson,'$._id')='ordered-options'
+             AND json_extract(NEW._ferretdb_sjson,'$.settings.dropdownItems[0]._id')='z'
+            BEGIN SELECT RAISE(FAIL,'test reorder write failure'); END''')
+    try:
+        assert edit(current, [dict(current[1], name='Rollback rename'), current[0]])[0] == 500
+        unchanged = client.find('customFields', doc['_id'])[0]['settings']['dropdownItems']
+        assert [encode(item) for item in unchanged] == [encode(item) for item in saved], unchanged
+    finally:
+        with sqlite3.connect(database) as con:
+            con.execute('DROP TRIGGER test_dropdown_reorder')
+    print('PASS: shared card dropdown reorder and mixed edit preserve BSON, reject stale order and roll back')
 
 def port():
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));return sock.getsockname()[1]
@@ -256,7 +271,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         from defapi import run_shared as check_definitions
                         check_definitions(lambda method, path, data: request(method, path, data, token),
                                           client, database, 'b', 'u', roundtrip=True)
-                        check_dropdown_editor(request, client, token)
+                        check_dropdown_editor(request, client, database, token)
 
                     else:
                         check_custom_api(request, client, database, token, lifecycle_only=True)

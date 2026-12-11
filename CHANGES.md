@@ -237,6 +237,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The same live check covers placing a newly added option first while
   renaming a retained option and removing another, preserving the
   retained option's embedded BSON metadata.
+  The shared linked SQLite test also injects a reorder write failure after
+  a rename and verifies restoration of the previous option order and BSON.
 
 - Add an optional metadata column to native dropdown items. Existing
   SQLite stores upgrade in place, and definition reads include stored
