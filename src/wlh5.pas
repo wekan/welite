@@ -11221,6 +11221,9 @@ begin
     if not (Row is TJSONObject) or (TJSONObject(Row).Get('id', '') <> Existing[i][0]) or
       (TJSONObject(Row).Get('name', '') <> Existing[i][1]) then Exit;
     BeforeGuard := BeforeGuard + OptionGuard(Existing[i][0], Existing[i][1]);
+    if NativeOptions then
+      BeforeGuard := BeforeGuard + ' AND (SELECT id' + Scope +
+        ' ORDER BY sort,id LIMIT 1 OFFSET ' + IntToStr(i) + ')=' + QuotedStr(Existing[i][0]);
   end;
   Settings := TJSONObject.Create;
   Used := TStringList.Create;
