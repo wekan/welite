@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Read OpenProject collection-level custom-field schemas on import and
+  preserve numeric and checkbox values. Shared Chromium coverage verified
+  the imported field names and types.
+
 - Import OpenProject work-package positions as Scrum backlog ranks.
   The shared Chromium round trip verified rank order and unranked cards.
 

@@ -6568,10 +6568,11 @@ begin
 end;
 
 function OpenProjectImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Package, Card, Links, Embedded, Schema, Definition, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning: TJSONObject;
+var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema: TJSONObject;
   Lists, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, ProjectTitle, Name, Key, Kind, Text, Target: string;
   Ranked:TStringList; PlanningByCard:TFPList;
+  CustomFieldPattern:TRegExpr;
   Hours: Double; SprintId,VersionId,PlanningLosses:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var Field: TJSONData;
@@ -6612,6 +6613,55 @@ var Board, Authors, Package, Card, Links, Embedded, Schema, Definition, Comment,
     AddNamed(Definitions,Key,'name',Name,Kind);
     Field:=TJSONObject.Create(['_id',Key]); Fields.Add(Field); Field.Add('value',Value.Clone);
   end;
+  procedure MergeSchema(SchemaRow:TJSONObject);
+  var K:Integer; FieldKey:string; Spec:TJSONObject;
+  begin
+    if SchemaRow=nil then Exit;
+    for K:=0 to SchemaRow.Count-1 do
+    begin
+      FieldKey:=SchemaRow.Names[K];
+      Spec:=Obj(SchemaRow,FieldKey);
+      if not CustomFieldPattern.Exec(FieldKey) or (Str(Spec,'name')='') then Continue;
+      FieldSchema.Delete(FieldKey);
+      FieldSchema.Add(FieldKey,Spec.Clone);
+    end;
+  end;
+
+  procedure ReadCustomFields;
+  var K:Integer; FieldKey,FieldName,FieldKind,LinkTitle:string; FieldValue:TJSONData;
+  begin
+    for K:=0 to Package.Count-1 do
+    begin
+      FieldKey:=Package.Names[K];
+      if not CustomFieldPattern.Exec(FieldKey) then Continue;
+      if Str(Obj(Links,FieldKey),'title')<>'' then Continue;
+      FieldValue:=Package.Items[K];
+      if FieldValue is TJSONObject then FieldValue:=TJSONObject(FieldValue).Find('raw');
+      if (FieldValue=nil) or not (FieldValue.JSONType in [jtString,jtNumber,jtBoolean]) or
+        ((FieldValue is TJSONString) and (FieldValue.AsString='')) then Continue;
+      FieldName:=Str(Obj(FieldSchema,FieldKey),'name');
+      if FieldName='' then FieldName:=FieldKey;
+      case FieldValue.JSONType of
+        jtNumber: FieldKind:='number';
+        jtBoolean: FieldKind:='checkbox';
+        else FieldKind:='text';
+      end;
+      AddField(FieldKey,FieldName,FieldKind,FieldValue);
+    end;
+    if Links=nil then Exit;
+    for K:=0 to Links.Count-1 do
+    begin
+      FieldKey:=Links.Names[K];
+      if not CustomFieldPattern.Exec(FieldKey) then Continue;
+      LinkTitle:=Str(Obj(Links,FieldKey),'title');
+      if LinkTitle='' then Continue;
+      FieldName:=Str(Obj(FieldSchema,FieldKey),'name');
+      if FieldName='' then FieldName:=FieldKey;
+      FieldValue:=TJSONString.Create(LinkTitle);
+      try AddField(FieldKey,FieldName,'text',FieldValue); finally FieldValue.Free; end;
+    end;
+  end;
+
   procedure AddDate(FromRow, ToRow: TJSONObject; const SourceKey, TargetKey: string);
   begin
     if Str(FromRow,SourceKey)<>'' then ToRow.Add(TargetKey,Str(FromRow,SourceKey));
@@ -6753,6 +6803,7 @@ begin
   Result:=TJSONObject.Create;
   SprintIndex:=TJSONObject.Create; VersionIndex:=TJSONObject.Create;
   Ranked:=TStringList.Create; PlanningByCard:=TFPList.Create;
+  FieldSchema:=TJSONObject.Create; CustomFieldPattern:=TRegExpr.Create('^customField[0-9]+$');
   try
   try
     Board:=TJSONObject.Create; Result.Add('board',Board);
@@ -6767,6 +6818,15 @@ begin
     Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
       'sprints',Sprints,'releases',Versions,'cards',PlanningCards]);
     Board.Add('scrumTransfer',Transfer);
+    if RootEmbedded<>nil then
+    begin
+      Data:=RootEmbedded.Find('schemas');
+      if Data is TJSONObject then Data:=TJSONObject(Data).Find('elements');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+          if Data.Items[I] is TJSONObject then MergeSchema(TJSONObject(Data.Items[I]));
+    end;
+    for I:=0 to Packages.Count-1 do MergeSchema(Obj(Obj(Packages.Items[I],'_embedded'),'schema'));
     ProjectTitle:='';
     for I:=0 to Packages.Count-1 do
     begin
@@ -6776,7 +6836,7 @@ begin
       if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) or (Trim(Str(Package,'subject'))='') then
         raise EConvertError.Create('Invalid work package identity');
       Id:=Value.AsString;
-      Links:=Obj(Package,'_links'); Embedded:=Obj(Package,'_embedded'); Schema:=Obj(Embedded,'schema');
+      Links:=Obj(Package,'_links'); Embedded:=Obj(Package,'_embedded');
       if ProjectTitle='' then ProjectTitle:=Str(Obj(Links,'project'),'title');
       Name:=Str(Obj(Links,'status'),'title');
       if Name='' then Name:='Work packages';
@@ -6827,26 +6887,7 @@ begin
         try AddField('estimatedTime','Estimated time (hours)','number',Value); finally Value.Free; end;
       end;
       AddField('percentageDone','Progress (%)','number',Package.Find('percentageDone'));
-      if Schema<>nil then for J:=0 to Schema.Count-1 do
-      begin
-        Key:=Schema.Names[J];
-        if not AnsiStartsStr('customField',Key) then Continue;
-        Definition:=Obj(Schema,Key); Name:=Str(Definition,'name');
-        Kind:='text'; Value:=Package.Find(Key);
-        if Str(Definition,'type')='CustomOption' then
-        begin
-          Text:=Str(Obj(Links,Key),'title');
-          if Text<>'' then
-          begin
-            Value:=TJSONString.Create(Text);
-            try AddField(Key,Name,Kind,Value); finally Value.Free; end;
-          end;
-          Continue;
-        end;
-        if Str(Definition,'type')='Integer' then Kind:='number'
-        else if Str(Definition,'type')='Float' then Kind:='number';
-        AddField(Key,Name,Kind,Value);
-      end;
+      ReadCustomFields;
       Target:=Reference(Obj(Links,'parent'));
       if (Target<>'') and (Target<>Id) then Card.Add('parentId',Target);
       Data:=Obj(Embedded,'relations');
@@ -6895,7 +6936,7 @@ begin
     if PlanningCards.Count=0 then Board.Delete('scrumTransfer');
     if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
   except Result.Free; raise; end;
-  finally PlanningByCard.Free; Ranked.Free; SprintIndex.Free; VersionIndex.Free; end;
+  finally CustomFieldPattern.Free; FieldSchema.Free; PlanningByCard.Free; Ranked.Free; SprintIndex.Free; VersionIndex.Free; end;
 end;
 
 function ZenkitImport(const Source: TJSONData): TJSONObject;
