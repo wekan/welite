@@ -55,6 +55,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Read-only WeKan data folders
 
+- Verified WebDAV attachment and avatar downloads through rclone on Apple
+  Silicon macOS. Linked and CLI SQLite passed with live and stopped
+  FerretDB, and the fixture confirmed that remote contents stayed unchanged.
+
 - Verified GridFS downloads above 2 GiB on Apple Silicon macOS. Linked
   and CLI SQLite matched the expected HTTP Content-Length and SHA-256
   digest against live and stopped FerretDB, with source files unchanged.
