@@ -248,7 +248,7 @@ so a WeKan link opens the same page in WeLite.
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   the Blocks and Bots views; the remaining History fields, restore
   types and row summaries described above;
-  non-member notification delivery method scopes;
+  site and integration notification delivery method scopes;
   notifications for the remaining activity types beyond HTML5 and REST changes to card dates, titles and descriptions, board import and ZIP import into an existing board, HTML5 and REST custom field creation, REST deletion, and REST and HTML5 value changes and clearing, REST and HTML5 multi-selection card moves within and across boards, card creation, archive and restore, REST card deletion for list and card watchers, attachment uploads and deletion, HTML5 and REST comment creation, edits and deletion, REST and HTML5 checklist and item creation, completion and removal, REST card assignment, HTML5 card member and label changes, board creation and membership changes, container creation, renaming, archive changes and deletion of lists and swimlanes, remaining board views beyond those documented in CHANGES.md, the rest of the Admin Panel (Organizations, Teams, the rest of Settings - Appearance's date format, Hide Logo and configured logo rendering are in; and of Problems the Recovery - the Security Report and Password length are in).
   Two that wait on something WeLite does not have yet: instance-board-visibility's
   last three tests subscribe to the board with `Meteor.subscribe` and read
