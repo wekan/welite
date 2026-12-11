@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify that runs on cards in archived swimlanes stay out of the Bots
+  sidebar and summary, and that direct links do not open those drawers.
+
 - Keep cards in archived swimlanes out of Bots columns, including cards
   whose own archive flag is unset in older boards. Chromium verified the
   behavior in both apps.
