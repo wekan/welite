@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Use a banner landmark for the signed-out header. The shared WebKit axe
+  scan verifies the default sign-in and registration forms.
+
 - WebKit verifies that Haitian Creole checklist rule labels describe
   unchecking an item or all items and that the bulk uncheck option can
   be selected.

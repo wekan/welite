@@ -997,3 +997,4 @@ subtask-landing-list.e2e.js
 settings-drag-reorder.e2e.js
 
 attachment-range-streaming.e2e.js
+45-axe-accessibility.e2e.js: the signed-out pages: sign in and register

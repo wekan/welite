@@ -1739,8 +1739,8 @@ begin
       E(Words.Text('log-out', 'Log Out')) + '</button></form></div>';
   end
   else
-    Header := '<div id="header" class="header-bar">' +
-      Html5ViewToggle(PathAndQuery(Request), Words.Text('html4-html5-toggle', 'Toggle between HTML4 and HTML5 view')) + '</div>';
+    Header := '<header id="header" class="header-bar">' +
+      Html5ViewToggle(PathAndQuery(Request), Words.Text('html4-html5-toggle', 'Toggle between HTML4 and HTML5 view')) + '</header>';
   Result := '<!DOCTYPE html>' + LineEnding +
     '<html lang="' + HtmlAttr(StringReplace(Language.Tag, '_', '-', [rfReplaceAll])) + '" dir="' + Dir + '"' + DateAttributes +
     // No language chosen: welite.js tells the server the browser's own.
