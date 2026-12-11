@@ -3962,7 +3962,12 @@ var Order:TStringList; Key,Hint:string;
 begin
   Hint:=HtmlAttr(Words.Text('drag-to-reorder','Drag to reorder'));
   Result:='<template class="js-pop-over-template" data-pop="board-view-settings" data-popup="boardViewSettingsPopup" data-title="'+
-    HtmlAttr(Words.Text('board-view','Board View'))+'"><div class="board-view-settings" data-board="'+HtmlAttr(BoardId)+
+    HtmlAttr(Words.Text('board-view','Board View'))+'"><div class="header"><span class="header-title">'+
+    E(Words.Text('board-view','Board View'))+'</span><a class="close-btn js-close-pop-over" href="#" aria-label="'+
+    HtmlAttr(Words.Text('close','Close'))+'">&times;</a></div>'+
+    '<button class="js-date-popup-resize" type="button" aria-label="'+HtmlAttr(Words.Text('size','Size'))+
+    '" title="'+HtmlAttr(Words.Text('size','Size'))+'"><span aria-hidden="true">&#9698;</span></button>'+
+    '<div class="content"><div class="board-view-settings" data-board="'+HtmlAttr(BoardId)+
     '"><div class="board-view-settings-rows js-board-view-sortable">';
   Order:=BoardViewOrder(Db,BoardId);
   try
@@ -3972,7 +3977,7 @@ begin
           Hint+'"><i class="fa fa-arrows"></i></a> <span>','<span class="board-view-drag-label js-board-view-order-handle" tabindex="0" title="'+Hint+'">')+
         E(Words.Text(Key,IfThen(Key='board-view-swimlanes','Swimlanes',Key)))+'</span></div>';
   finally Order.Free; end;
-  Result:=Result+'</div></div></template>';
+  Result:=Result+'</div></div></div></template>';
 end;
 
 function MeetingEnabled(Db:TWLDb;const BoardId,BoardFlag,SiteFlag:string):Boolean;

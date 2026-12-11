@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Make the Board View Settings popup movable and resizable.
+  Chromium and macOS WebKit verified dragging the title, resizing by
+  pointer and keyboard, and keeping the popup within the viewport.
+
 - Rename lists with multiline titles.
   Chromium and macOS WebKit verified that list headings preserve line
   breaks and the editor saves the updated multiline title.
