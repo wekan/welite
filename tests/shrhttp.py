@@ -66,6 +66,9 @@ if 'cli' in backends:
 strict_shared = os.environ.get('WELITE_SHARED_SHORT_TEST') == '1'
 # Run null clearing and definition deletion on either or both SQLite backends.
 custom_field_lifecycle = os.environ.get('WELITE_SHARED_CUSTOM_FIELD_LIFECYCLE') == '1'
+graph_snapshot_only = os.environ.get('WELITE_SHARED_GRAPH_SNAPSHOT') == '1'
+if graph_snapshot_only and (selected_backend != 'cli' or upstream or strict_shared or custom_field_lifecycle):
+    raise SystemExit('Run the graph snapshot fixture with WELITE_SHARED_BACKEND=cli on its own')
 if custom_field_lifecycle and (upstream or strict_shared):
     raise SystemExit('Run the custom-field lifecycle fixture separately from upstream or short-name tests')
 if strict_shared and upstream:
@@ -165,6 +168,18 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                 if not strict_shared:
                     for collection in ['boards','swimlanes','lists','cards','card_comments','checklists','checklistItems','customFields','users','activities','attachments']:
                         client.command({'create':collection})
+                if graph_snapshot_only:
+                    password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
+                    client.command({'insert': 'users', 'documents': [
+                        dict(_id='u', username='user', services=dict(password=password))]})
+                    app=start('1')
+                    try:
+                        check_graph_snapshot(request,client,database,snapshot_control)
+                    except AssertionError:
+                        app_log.seek(0)
+                        print(app_log.read())
+                        raise
+                    continue
                 if upstream:
                     for collection in ['rules','triggers','actions','integrations','eventlog','savedCardFilters','scrumSnapshotRows','org','team']:
                         client.command({'create':collection})

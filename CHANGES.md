@@ -6,6 +6,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared CLI SQLite tests
 
+- Run the graph snapshot fixture's independent writer through the SQLite
+  CLI so it works with macOS Python builds that lack extension loading.
+  The focused run verified that concurrent writes leave clone and export
+  pinned to one snapshot while updating the live source.
+
 - Allow the view HTTP suite to run one SQLite backend at a time. The full
   `tests/view.py` suite passed on macOS with linked and CLI SQLite, covering
   both HTML views, attachment handling and watcher notifications.

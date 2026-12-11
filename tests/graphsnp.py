@@ -40,16 +40,28 @@ def proxy():
             if line.startswith(b'.read '):
                 script=Path(json.loads(line[6:].decode().strip()));sql=script.read_text()
                 if seen_board and not Path(settings['done']).exists():
-                    con=sqlite3.connect(settings['database'],timeout=10)
+                    done=Path(settings['done'])
                     try:
-                        con.enable_load_extension(True);con.load_extension(os.environ['WELITE_SQLITE_EXT'])
-                        with con:
-                            for model,identity in [('boards',settings['board']),('cards',settings['card'])]:
-                                table=con.execute('SELECT table_name FROM _wl_models WHERE name=?',(model,)).fetchone()[0]
-                                quoted='"'+table.replace('"','""')+'"'
-                                con.execute('UPDATE '+quoted+" SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)='blob' THEN jsonb(json_set(_ferretdb_sjson,'$.title',?)) ELSE json_set(_ferretdb_sjson,'$.title',?) END WHERE json_extract(_ferretdb_sjson,'$._id')=?",('new','new',identity))
-                        Path(settings['done']).write_text('committed')
-                    finally:con.close()
+                        with sqlite3.connect(settings['database'],timeout=10) as con:
+                            tables=[con.execute('SELECT table_name FROM _wl_models WHERE name=?',(model,)).fetchone()[0]
+                                    for model in ('boards','cards')]
+                        statements=['BEGIN IMMEDIATE;']
+                        for table,key in zip(tables, ('board','card')):
+                            quoted='"'+table.replace('"','""')+'"'
+                            identity="'"+settings[key].replace("'","''")+"'"
+                            statements.append('UPDATE '+quoted+
+                                " SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)='blob' THEN "
+                                "jsonb(json_set(_ferretdb_sjson,'$.title','new')) ELSE "
+                                "json_set(_ferretdb_sjson,'$.title','new') END WHERE json_extract(_ferretdb_sjson,'$._id')="+identity+';')
+                        statements.append('COMMIT;')
+                        result=subprocess.run([real,'-batch','-bail','-cmd','.timeout 10000',
+                            '-cmd','.load '+json.dumps(os.environ['WELITE_SQLITE_EXT']),settings['database']],
+                            input='\n'.join(statements),text=True,capture_output=True,timeout=12)
+                        assert result.returncode==0,result.stderr
+                        done.write_text('committed')
+                    except Exception as error:
+                        done.write_text(repr(error))
+                        raise
                 if 'AS row_json FROM boards WHERE' in sql and settings['board'] in sql:seen_board=True
             child.stdin.write(line);child.stdin.flush()
     finally:
@@ -76,7 +88,8 @@ def run_shared(request,client,db,control):
             control.write_text(json.dumps(dict(active=True,database=str(db),done=str(done),board=board,card=card)))
             status,headers,body=request('POST','/board/move',urlencode(dict(form,action=action,sel_card=card)),timeout=30)
             control.write_text('{}')
-            assert done.read_text()=='committed','Independent writer did not run between board/card reads'
+            assert done.is_file() and done.read_text()=='committed', (
+                'Independent writer did not run between board/card reads', action, status, body[:1000], done.read_text() if done.exists() else '')
             assert client.find('boards',board)[0]['title']=='new' and client.find('cards',card)[0]['title']=='new'
             if action=='export':
                 assert status==200,(status,body)
