@@ -2338,18 +2338,22 @@ def http_checks(server, tmp, backend):
         palette = bytes((0, 255, 0, 0, 0, 0))
         indexed = struct.pack('>8I', 0x59a66a95, 1, 1, 4, 2, 1, 1, len(palette)) + palette
         encoded = struct.pack('>8I', 0x59a66a95, 1, 1, 8, 3, 2, 1, len(palette)) + palette
-        for mime, payload, expected in (
-            ('image/x-sun-raster', indexed + b'\x10\0', 200),
-            ('image/x-sun-raster', encoded + b'\x80\x01\x01', 200),
-            ('image/x-sun-raster', indexed + b'\x20\0', 302),
-            ('image/x-sun-raster', encoded + b'\x80\x02\x01', 302),
-            ('image/x-sun-raster', encoded + b'\x01\0\x80', 302),
-            ('image/x-sun-raster', raster, 200),
-            ('application/octet-stream', rgb, 200),
-            ('image/x-sun-rasterfile', raster[:-1], 302),
-            ('image/x-sun-raster', raster + b'extra', 302),
+        for name, mime, payload, expected in (
+            ('sample.sunras', 'application/octet-stream', indexed + b'\x10\0', 200),
+            ('sample.im1', 'application/octet-stream', raster, 200),
+            ('sample.im8', 'application/octet-stream', raster, 200),
+            ('sample.im24', 'application/octet-stream', raster, 200),
+            ('sample.ras', 'image/x-ora-rasf', raster, 200),
+            ('sample.ras', 'image/x-sun-raster', encoded + b'\x80\x01\x01', 200),
+            ('sample.ras', 'image/x-sun-raster', indexed + b'\x20\0', 302),
+            ('sample.ras', 'image/x-sun-raster', encoded + b'\x80\x02\x01', 302),
+            ('sample.ras', 'image/x-sun-raster', encoded + b'\x01\0\x80', 302),
+            ('sample.ras', 'image/x-sun-raster', raster, 200),
+            ('sample.ras', 'application/octet-stream', rgb, 200),
+            ('sample.ras', 'image/x-sun-rasterfile', raster[:-1], 302),
+            ('sample.ras', 'image/x-sun-raster', raster + b'extra', 302),
         ):
-            status, _, page, _ = upload('sample.ras', mime, payload, owner)
+            status, _, page, _ = upload(name, mime, payload, owner)
             assert status == 200
             raster_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
             raster_url = '/cdn/storage/attachments/' + raster_id.decode()

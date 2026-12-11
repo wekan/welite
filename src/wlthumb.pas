@@ -1009,6 +1009,12 @@ begin
   end;
 end;
 
+function IsSunRasterExtension(const Ext: string): Boolean;
+begin
+  Result := (Ext = '.ras') or (Ext = '.sun') or (Ext = '.sunras') or
+    (Ext = '.im1') or (Ext = '.im8') or (Ext = '.im24');
+end;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType, StoredPath: string): string;
 var MediaType, Ext: string; Position: Int64; Stride, Depth, Format, MapLength: Cardinal; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
@@ -1016,7 +1022,7 @@ begin
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
-  if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.ras') and (Ext <> '.sun') and (Ext <> '.xbm') and (Ext <> '.pcx') and
+  if not IsSunRasterExtension(Ext) and (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
     (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.cur') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
     (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
     (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg')
@@ -1115,7 +1121,7 @@ begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPCX(Input, Size, Pixels) then
         Result := 'image/vnd.zbrush.pcx';
     end
-    else if (Ext = '.ras') or (Ext = '.sun') then
+    else if IsSunRasterExtension(Ext) then
     begin
       if ReadSunRasterSize(Input, Size, Stride, Depth, Format, MapLength) then Result := 'image/x-sun-raster';
     end
@@ -1135,7 +1141,8 @@ end;
 
 function IsSunRaster(const MimeType: string): Boolean;
 begin
-  Result := (MimeType = 'image/x-sun-raster') or (MimeType = 'image/x-sun-rasterfile');
+  Result := (MimeType = 'image/x-sun-raster') or (MimeType = 'image/x-sun-rasterfile') or
+    (MimeType = 'image/x-ora-rasf');
 end;
 
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
