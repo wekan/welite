@@ -237,6 +237,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The same live check covers placing a newly added option first while
   renaming a retained option and removing another, preserving the
   retained option's embedded BSON metadata.
+  The live linked SQLite case verifies that board JSON export keeps
+  the edited dropdown order and option metadata.
   The live linked and CLI SQLite tests inject a reorder write failure after
   a rename and verify restoration of the previous option order and BSON.
   Both backends also verify that the card editor can create the first

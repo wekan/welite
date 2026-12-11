@@ -110,6 +110,11 @@ def check_dropdown_editor(request, client, database, token):
     assert len(saved) == 2 and saved[0]['name'] == 'New', saved
     assert saved[0]['_id'] not in {item['_id'] for item in options}, saved
     assert encode(saved[1]) == encode(dict(options[0], name='Renamed')), saved
+    status, _, body = request('GET', '/api/boards/b/export?attachments=false', token=token)
+    assert status == 200, (status, body)
+    exported = next(field for field in json.loads(body)['customFields'] if field['_id'] == doc['_id'])
+    assert exported['settings']['dropdownItems'] == saved, exported
+    print('PASS: shared board export preserves the edited dropdown order and metadata')
     current = [dict(id=item['_id'], name=item['name']) for item in saved]
     with sqlite3.connect(database) as con:
         physical = con.execute("SELECT table_name FROM _ferretdb_collections WHERE name='customFields'").fetchone()[0]
