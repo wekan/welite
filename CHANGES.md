@@ -25,7 +25,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   fixed-width literal, including a greedy empty final iteration. Optional inner
   captures retain the last value they matched. The portable engine also
   handles an optional atom with a finite range of consuming widths. Optional
-  sequences use the minimum width of their required consuming atoms.
+  sequences use the minimum width of their required consuming atoms. The tests
+  verify greedy and lazy optional alternatives with different widths in PCRE2
+  and preservation of the unchanged template token in portable mode.
 
 ## Nested exact String Template repeats
 

@@ -727,5 +727,16 @@ begin
   ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('a',601)+'b',
     '((?<inner>a{600,601}b)?){1,}?','','[$1:$<inner>]',
     '['+StringOfChar('a',600)+'b:'+StringOfChar('a',600)+'b]'+StringOfChar('a',601)+'b');
+  if ParamStr(1)='portable' then
+    ExpectFallback(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d',
+      '((?<inner>a{600}b|c{601}d)?){1,}','','[$1:$<inner>]')
+  else
+  begin
+    ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d',
+      '((?<inner>a{600}b|c{601}d)?){1,}','','[$1:$<inner>]','[:'+StringOfChar('c',601)+'d]');
+    ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d'+StringOfChar('a',600)+'b',
+      '((?<inner>a{600}b|c{601}d)?){2,}?','','[$1:$<inner>]',
+      '['+StringOfChar('c',601)+'d:'+StringOfChar('c',601)+'d]'+StringOfChar('a',600)+'b');
+  end;
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
