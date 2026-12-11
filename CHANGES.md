@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verified the card dependency REST suite in Chromium on WeLite and Weddy,
+  including create, read, update, delete, type/color/icon validation and
+  rejection of unauthenticated requests.
+
 - The shared Linear and ClickUp CSV cases passed in macOS WebKit, covering
   imported task details and the selected fields returned on export.
 
