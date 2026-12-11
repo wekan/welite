@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import OpenProject story points as numeric card fields. The shared
+  Chromium round trip verified positive, zero and missing values.
+
 - Import OpenProject relations from both arrays and HAL collections. Shared
   Chromium coverage verified blocking direction and deduplicated export.
 

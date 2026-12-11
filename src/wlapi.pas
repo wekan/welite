@@ -6887,6 +6887,9 @@ begin
         try AddField('estimatedTime','Estimated time (hours)','number',Value); finally Value.Free; end;
       end;
       AddField('percentageDone','Progress (%)','number',Package.Find('percentageDone'));
+      Value:=Package.Find('storyPoints');
+      if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) and
+        (Value.AsFloat>=0) then AddField('storyPoints','Story points','number',Value);
       ReadCustomFields;
       Target:=Reference(Obj(Links,'parent'));
       if (Target<>'') and (Target<>Id) then Card.Add('parentId',Target);
