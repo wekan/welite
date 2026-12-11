@@ -55,6 +55,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Read-only WeKan data folders
 
+- Verify that grain ZIPs with a SQLite super-journal reference are refused
+  without changing the source files. The read-only suite passed with
+  linked and CLI SQLite against live and stopped FerretDB.
+
 - Apple Silicon macOS passed the reader and HTTP suites with linked and
   CLI SQLite, against live and stopped FerretDB. The suite also checked
   Sandstorm grain ZIP recovery and confirmed that no source file changed.
