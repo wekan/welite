@@ -231,7 +231,9 @@ begin
   if Request<>nil then
   begin
     Response.SetCustomHeader('Accept-Ranges','bytes');
-    if Request.GetHeader(hhIfRange)='' then RangeHeader:=Request.GetHeader(hhRange);
+    if (Request.GetHeader(hhIfRange)='') or
+       (Revalidate and (Request.GetHeader(hhIfRange)=Tag)) then
+      RangeHeader:=Request.GetHeader(hhRange);
   end;
   SendDownload(Response,Stream,Name,PreviewType,RangeHeader);
   Result:=True;
