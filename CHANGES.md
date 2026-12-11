@@ -78,9 +78,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Show the latest recorded bot progress on the running card and in the Bots
   sidebar. The shared Chromium case passed in both apps.
 
-- macOS WebKit passed all six shared Bots cases, covering card columns,
-  integration management, run history, pending questions and authorization
-  for stopping runs.
+- macOS WebKit passed all ten shared Bots cases, including card moves,
+  integration management, run history, pending questions, stop handling,
+  and the instance webhook switch.
 
 - Record a timestamped stop event in the Bots drawer and retain the latest
   50 run events. Chromium verified the stop event in both apps.
