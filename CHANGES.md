@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- macOS WebKit passed the shared custom date-range and recency preset
+  cases, including inline validation and clearing the filters.
+
 - Choose an inclusive date range for any of seven card date fields. The
   shared Chromium case verifies one-sided ranges, optional missing dates,
   reversed-bound validation, retained selections, and clearing.
