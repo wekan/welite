@@ -287,6 +287,44 @@ def http_checks(server, tmp, backend):
         assert token and any('HttpOnly' in c for c in cookies), cookies
         owner = 'meteor_login_token=' + token
 
+        card_path = '/b/%s/cards/%s' % (board_id, card_id)
+
+        def search_cards(term, cookie=owner):
+            url = '/b/%s/search/matches?%s' % (board_id, urlencode({'q': term}))
+            status, _, body, _ = request('GET', url, cookie=cookie)
+            return status, json.loads(body)
+
+        def upload(name, mime, content, cookie):
+            boundary = 'welitetestboundary'
+            body = ('--%s\r\nContent-Disposition: form-data; name="file"; filename="%s"\r\nContent-Type: %s\r\n\r\n'
+                    % (boundary, name, mime)).encode() + content + ('\r\n--%s--\r\n' % boundary).encode()
+            return request('POST', card_path + '/attachments', body, cookie=cookie,
+                           headers={'Content-Type': 'multipart/form-data; boundary=' + boundary})
+
+        def check_pdf_search():
+            previous = set(re.findall(rb'data-attachment="([^"]+)"',
+                                      request('GET', route + '/' + card_id, cookie=owner)[2]))
+            pdf_bytes = sample_pdf()
+            pdf_matches = [card_id] if sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
+            for mime, payload, expected in [
+                ('application/pdf', pdf_bytes, pdf_matches),
+                ('application/octet-stream', pdf_bytes, pdf_matches),
+                ('application/pdf', b'%PDF-1.4\nPDF indexed quartz', []),
+            ]:
+                status, _, page, _ = upload('document.pdf', mime, payload, owner)
+                assert status == 200
+                pdf_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - previous
+                term = 'pdf indexed quartz'
+                assert [match['id'] for match in search_cards(term)[1]] == expected
+                assert request('GET', '/cdn/storage/attachments/' + pdf_id.decode(), cookie=owner)[2] == payload
+                assert request('POST', '%s/attachments/%s/delete' % (card_path, pdf_id.decode()), {}, cookie=owner)[0] == 200
+                assert search_cards(term) == (200, [])
+            print(f'PASS: PDF search indexing, original download, and deletion ({backend} SQLite)')
+
+        if os.environ.get('WELITE_VIEW_PDF_ONLY') == '1':
+            check_pdf_search()
+            return
+
         risk_db = data / 'local/files/db/wekan.db'
         with sqlite3.connect(risk_db) as conn:
             dates = conn.execute('SELECT dueAt,dueComplete FROM cards WHERE id=?', (card_id,)).fetchone()
@@ -1398,10 +1436,6 @@ def http_checks(server, tmp, backend):
         cl = [c for c in checklists() if c['_id'] == cl['_id']][0]
         assert [i['title'] for i in cl['items']] == ['**First**', 'Second'], cl
         assert b'<strong>First</strong>' in opened()
-        def search_cards(term, cookie=owner):
-            url = '/b/%s/search/matches?%s' % (board_id, urlencode({'q': term}))
-            status, _, body, _ = request('GET', url, cookie=cookie)
-            return status, json.loads(body)
         assert [match['id'] for match in search_cards('**first**')[1]] == [card_id]
         assert [match['id'] for match in search_cards('**steps**')[1]] == [card_id]
         first = cl['items'][0]['_id']
@@ -2055,12 +2089,6 @@ def http_checks(server, tmp, backend):
         # Attachments (_cardsec_attachments.pug): a file uploaded onto the card,
         # served by WeKan's file route - a raster image inline, anything else
         # as a download with nosniff - and deleted.
-        def upload(name, mime, content, cookie):
-            boundary = 'welitetestboundary'
-            body = ('--%s\r\nContent-Disposition: form-data; name="file"; filename="%s"\r\nContent-Type: %s\r\n\r\n'
-                    % (boundary, name, mime)).encode() + content + ('\r\n--%s--\r\n' % boundary).encode()
-            return request('POST', card_path + '/attachments', body, cookie=cookie,
-                           headers={'Content-Type': 'multipart/form-data; boundary=' + boundary})
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'js-add-attachment' in page and b'data-pop="card-attachments"' in page and b'id="pdf-viewer"' in page
         dot_png = bytes.fromhex('89504e470d0a1a0a0000000d4948445200000001000000010806000000'
@@ -2633,22 +2661,7 @@ def http_checks(server, tmp, backend):
             assert request('GET', '/cdn/storage/attachments/' + workbook_id.decode(), cookie=owner)[2] == workbook
             assert request('POST', '%s/attachments/%s/delete' % (card_path, workbook_id.decode()), {}, cookie=owner)[0] == 200
             assert search_cards(term) == (200, [])
-        pdf_bytes = sample_pdf()
-        pdf_matches = [card_id] if sys.platform == 'darwin' or shutil.which('pdftotext') or shutil.which('mutool') else []
-        for mime, payload, expected in [
-            ('application/pdf', pdf_bytes, pdf_matches),
-            ('application/octet-stream', pdf_bytes, pdf_matches),
-            ('application/pdf', b'%PDF-1.4\nPDF indexed quartz', []),
-        ]:
-            status, _, page, _ = upload('document.pdf', mime, payload, owner)
-            assert status == 200
-            pdf_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
-            term = 'pdf indexed quartz'
-            assert [match['id'] for match in search_cards(term)[1]] == expected
-            assert request('GET', '/cdn/storage/attachments/' + pdf_id.decode(), cookie=owner)[2] == payload
-            assert request('POST', '%s/attachments/%s/delete' % (card_path, pdf_id.decode()), {}, cookie=owner)[0] == 200
-            assert search_cards(term) == (200, [])
-        print(f'PASS: PDF search indexing, original download, and deletion ({backend} SQLite)')
+        check_pdf_search()
         status, _, page, _ = upload('page.html', 'text/html', b'<script>alert(1)</script>', owner)
         html_att = [a for a in re.findall(rb'data-attachment="([^"]+)"', page) if a.decode() != att][0].decode()
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s' % html_att, cookie=owner)

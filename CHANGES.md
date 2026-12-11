@@ -1744,8 +1744,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   extraction deadline. On macOS, fall back to PDFKit in a bounded child
   process when the command-line tools cannot extract text. Failed, oversized
   or timed-out extractions leave the original upload available for download.
-  The linked SQLite HTTP suite verified indexing, download and deletion on
-  macOS with neither command-line extractor installed.
+  HTTP tests verified indexing, download and deletion on macOS with
+  neither command-line extractor installed, using linked and CLI SQLite.
 - Index uploaded XLSX worksheets for board search, including referenced
   shared strings, inline cell text and cached formula results. Preserve
   the original workbook for download.
