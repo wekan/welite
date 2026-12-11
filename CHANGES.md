@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Refresh active movement filters when history changes.
+  Chromium and macOS WebKit verified that adding, deleting or redating a
+  movement event updates the filtered board without a manual reload.
+
 - Use local midnight for recorded movement filters.
   Chromium and macOS WebKit verified both midnight boundaries across a
   daylight-saving transition and preserved the range on reload.

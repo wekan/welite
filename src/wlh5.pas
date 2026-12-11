@@ -1590,6 +1590,7 @@ function ProfileFlag(Db: TWLDb; const UserId, Name: string): Boolean; forward;
 // What the board is now (below, with the live board).
 function BoardSignature(Db: TWLDb; const BoardId: string): string; forward;
 function LinkedContextSignature(Db: TWLDb; const BoardId, UserId: string): string; forward;
+function MovementHistorySignature(Db: TWLDb; const BoardId: string): string; forward;
 
 // WeKan's changeAvatarPopup (below, with the avatar upload).
 function ChangeAvatarPopup(Db: TWLDb; Words: TWLTranslator; const UserId, Error: string): string; forward;
@@ -8244,7 +8245,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
   DesktopDragHandles: Boolean;
-  Shows: TMinicardShows; DueDateEnabled: Boolean; MiniRuleButtons, Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
+  Shows: TMinicardShows; DueDateEnabled: Boolean; MiniRuleButtons, Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge, MovementLive: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
@@ -8445,6 +8446,8 @@ begin
   PlainSource := SharedSettingOn(Db, 'alwaysShowCodeAsText');
   Filter := ParseBoardFilter(Db, BoardId, Query);
   FilterCond := BoardFilterSql(Db, Filter);
+  MovementLive := '';
+  if (Filter.MovementFrom <> '') or (Filter.MovementTo <> '') then MovementLive := '&amp;m=' + MovementHistorySignature(Db, BoardId);
   AssignedCond := '';
   if ViewAssignedOnly <> '' then
     AssignedCond := ' AND EXISTS(SELECT 1 FROM card_assignees ao WHERE ao.cardId=c.id AND ao.userId=' + QuotedStr(ViewAssignedOnly) + ')';
@@ -9129,7 +9132,8 @@ begin
     IfThen(AutoWidth, ' data-auto-width="true"', '') + ' data-live="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/live?v=1&amp;s=' +
     // The board as this page drew it: a change made before its live
     // connection opens is sent as soon as it does, not missed.
-    Sha256Hex(BoardSignature(Db, BoardId)) + '&amp;l=' + Sha256Hex(LinkedContextSignature(Db, BoardId, S.UserId)) + '">' +
+    Sha256Hex(BoardSignature(Db, BoardId)) + '&amp;l=' + Sha256Hex(LinkedContextSignature(Db, BoardId, S.UserId)) +
+    MovementLive + '">' +
     '<template class="js-history-recovery-template" data-writable="' + IfThen(Writable,'true','') + '">' +
     '<div class="history-recovery-notice js-history-recovery-notice" role="status" aria-live="polite">' +
     '<p class="js-history-recovery-message" data-undo="' +
@@ -15794,6 +15798,15 @@ begin
     end;
 end;
 
+function MovementHistorySignature(Db: TWLDb; const BoardId: string): string;
+var R: TWLRows;
+begin
+  R := Db.Query('SELECT json_group_array(json_array(id,cardId,createdAt)) FROM (' +
+    'SELECT id,cardId,createdAt FROM activities WHERE boardId=' + QuotedStr(BoardId) +
+    ' AND activityType IN (''moveCard'',''moveCardBoard'') ORDER BY id)');
+  if Length(R) = 1 then Result := Sha256Hex(R[0][0]) else Result := '';
+end;
+
 function BoardSignature(Db: TWLDb; const BoardId: string): string;
 var R: TWLRows; B, AnnBody, AnnVersion, SiteRaw, Column: string; AnnOn: Boolean; Site, Fields: TJSONData;
 begin
@@ -15844,8 +15857,8 @@ end;
 // "board-changed <page that changed it>" whenever the board changes, so every
 // open page of the board draws it again - another user's change, or a rule's.
 // The stream ends after five minutes; EventSource opens it again.
-procedure ServeLiveBoard(const T: TWLTenant; Response: TResponse; const BoardId, UserId: string; const Drawn, DrawnLinked: string);
-var Last, Now_, LastLinked, NowLinked: string; i: Integer; Line: string; Socket: TSocketStream; Waits: Boolean; B: Byte;
+procedure ServeLiveBoard(const T: TWLTenant; Response: TResponse; const BoardId, UserId: string; const Drawn, DrawnLinked, DrawnMovement: string);
+var Last, Now_, LastLinked, NowLinked, LastMovement, NowMovement: string; i: Integer; Line: string; Socket: TSocketStream; Waits: Boolean; B: Byte;
 begin
   Response.Code := 200;
   Response.ContentType := 'text/event-stream';
@@ -15857,6 +15870,8 @@ begin
   Socket := TLiveResponse(Response).Connection.Socket;
   Last := BoardSignature(T.Db, BoardId);
   LastLinked := LinkedContextSignature(T.Db, BoardId, UserId);
+  LastMovement := '';
+  if DrawnMovement <> '' then LastMovement := MovementHistorySignature(T.Db, BoardId);
   // The second between two looks is a read with a one-second timeout: an
   // EventSource sends nothing after its request, so the read ends at the
   // timeout, or at once with 0 when the page has closed the stream - which
@@ -15873,7 +15888,8 @@ begin
     // The page drew another board than this: it changed between the page
     // and its connection - a REST write right after the page loaded - and
     // the page draws it again now.
-    if (Length(DrawnLinked) = 64) and (Sha256Hex(LastLinked) <> LowerCase(DrawnLinked)) then
+    if ((Length(DrawnLinked) = 64) and (Sha256Hex(LastLinked) <> LowerCase(DrawnLinked))) or
+       ((DrawnMovement <> '') and (DrawnMovement <> LastMovement)) then
       Line := Line + 'event: board-changed'#10'data: board-changed'#10#10
     else if (Length(Drawn) = 64) and (Sha256Hex(Last) <> LowerCase(Drawn)) then
       Line := Line + 'event: board-changed'#10'data: board-changed ' + RecentWriterPage + #10#10;
@@ -15884,9 +15900,12 @@ begin
       else if Socket.Read(B, 1) = 0 then Break;
       Now_ := BoardSignature(T.Db, BoardId);
       NowLinked := LinkedContextSignature(T.Db, BoardId, UserId);
-      if NowLinked <> LastLinked then
+      NowMovement := '';
+      if DrawnMovement <> '' then NowMovement := MovementHistorySignature(T.Db, BoardId);
+      if (NowLinked <> LastLinked) or (NowMovement <> LastMovement) then
       begin
         LastLinked := NowLinked;
+        LastMovement := NowMovement;
         Last := Now_;
         Line := 'event: board-changed'#10'data: board-changed'#10#10;
         Socket.WriteBuffer(Line[1], Length(Line));
@@ -16745,7 +16764,7 @@ begin
     if (Length(P) = 3) and (P[2] = 'live') and ResolveTenant(Request, T) and TenantOpen(T) and BoardCanRead(T.Db, '', P[1]) then
     begin
       Result := True;
-      ServeLiveBoard(T, Response, P[1], '', Request.QueryFields.Values['s'], Request.QueryFields.Values['l']);
+      ServeLiveBoard(T, Response, P[1], '', Request.QueryFields.Values['s'], Request.QueryFields.Values['l'], Request.QueryFields.Values['m']);
       Exit;
     end;
   end;
@@ -16756,7 +16775,7 @@ begin
     if (Length(P) = 3) and (P[2] = 'live') and ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) then
     begin
       Result := True;
-      if BoardCanRead(T.Db, S.UserId, P[1]) then ServeLiveBoard(T, Response, P[1], S.UserId, Request.QueryFields.Values['s'], Request.QueryFields.Values['l'])
+      if BoardCanRead(T.Db, S.UserId, P[1]) then ServeLiveBoard(T, Response, P[1], S.UserId, Request.QueryFields.Values['s'], Request.QueryFields.Values['l'], Request.QueryFields.Values['m'])
       else SendJsonAnswer(Response, 404, '{"error":"not found"}');
       Exit;
     end;
