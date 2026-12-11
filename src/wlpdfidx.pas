@@ -72,6 +72,9 @@ begin
 end;
 {$ENDIF}
 
+type
+  TPdfExtractor = (pePoppler, peMuPDF, pePDFKit);
+
 function ReadPdfSearchText(Input: TStream; Limit: Integer): string;
 const
   TimeoutMs = 10000;
@@ -109,7 +112,7 @@ var Source: TPrivateTempStream;
     if Result > 0 then Result := Pipe.Read(Buffer, Result);
   end;
 
-  function Extract(const Executable: string; const Engine: string): string;
+  function Extract(const Executable: string; Engine: TPdfExtractor): string;
   var Child: TProcess; Text: TMemoryStream;
     Active: Boolean; OutBytes, ErrBytes: Integer;
   begin
@@ -122,7 +125,7 @@ var Source: TPrivateTempStream;
         Child := TProcess.Create(nil);
         Child.Executable := Executable;
         Child.Options := [poUsePipes, poNoConsole];
-        if Engine = 'poppler' then
+        if Engine = pePoppler then
         begin
           Child.Parameters.Add('-q');
           Child.Parameters.Add('-f');
@@ -135,7 +138,7 @@ var Source: TPrivateTempStream;
           Child.Parameters.Add(Path);
           Child.Parameters.Add('-');
         end
-        else if Engine = 'mutool' then
+        else if Engine = peMuPDF then
         begin
           Child.Parameters.Add('draw');
           Child.Parameters.Add('-q');
@@ -204,12 +207,12 @@ begin
       FreeAndNil(Source);
 
       Started := GetTickCount64;
-      Result := Extract(Poppler, 'poppler');
+      Result := Extract(Poppler, pePoppler);
       if (Result = '') and (GetTickCount64 - Started < TimeoutMs) then
-        Result := Extract(MuPDF, 'mutool');
+        Result := Extract(MuPDF, peMuPDF);
       {$IFDEF DARWIN}
       if (Result = '') and (GetTickCount64 - Started < TimeoutMs) then
-        Result := Extract(ExpandFileName(ParamStr(0)), 'pdfkit')
+        Result := Extract(ExpandFileName(ParamStr(0)), pePDFKit)
       {$ENDIF};
     except
       on E: Exception do Result := ''; // The original upload remains available.
