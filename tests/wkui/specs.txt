@@ -235,7 +235,7 @@ minicard-comment-beside-assignees.e2e.js
 minicard-dates-width-6834.e2e.js
 minicard-filled-custom-fields-6811.e2e.js
 weddy-specs/minicard-checklist-fold.e2e.js
-weddy-specs/minicard-blocked.e2e.js
+weddy-specs/minicard-flow.e2e.js
 minicard-checklist-reorder.e2e.js
 minicard-requested-by-6872.e2e.js
 minicard-spacing-6943.e2e.js
