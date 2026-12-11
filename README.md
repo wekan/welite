@@ -50,6 +50,7 @@ SQLite requirements.
 On Windows, place an architecture-matched `libwebp.dll` beside the WeLite
 executable to enable WebP thumbnails. WeLite falls back to PNG for other
 supported images when the library is unavailable.
+On NetBSD, WeLite can load libwebp from the pkgsrc library directory.
 
 ### GIF and TIFF attachment previews
 
