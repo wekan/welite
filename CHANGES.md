@@ -204,6 +204,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native custom field storage
 
+- Validate Jira and OpenProject Boolean custom-field settings against
+  WeKan's schema on import and definition create and update. The normal
+  and runtime-checked settings tests accept both Boolean values and reject
+  numeric, string and null substitutes.
+
 - Apple Silicon macOS passed native dropdown storage and schema upgrades
   on linked and CLI SQLite, with both standard and runtime-checked builds.
   The tests distinguished missing, empty, and ordered choices and verified

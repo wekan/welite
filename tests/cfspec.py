@@ -12,6 +12,12 @@ valid=[{},dict(dropdownItems=[]),dict(dropdownItems=[dict(_id='One',name='漢'),
 invalid=[None,[],False,'bad',dict(currencyCode=7),dict(currencyCode='\0'),dict(stringtemplateSeparator=None),
          dict(jiraTimeField='bad'),dict(jiraEstimateFieldId='customfield_'),dict(jiraEstimateFieldId='customfield_'+'1'*21),
          dict(jiraEstimateUnit='x'*79+'😀'),dict(dropdownItems=None),dict(dropdownItems=[dict(_id='one')]),dict(dropdownItems=[dict(_id='one',name='One'),dict(_id='one',name='Again')])]
+boolean_settings = (
+    'jiraDateOnly', 'jiraDateTime', 'openProjectDateOnly',
+    'openProjectDerivedDate', 'openProjectLink', 'openProjectFormattable',
+)
+valid.extend(dict.fromkeys(boolean_settings, value) for value in (True, False))
+invalid.extend({key: value} for key in boolean_settings for value in (0, 1, 'true', None))
 cases=[({},dict(ok=True,settings={}))]
 cases += [(dict(settings=value),dict(ok=True,settings=value)) for value in valid]
 cases += [(dict(settings=value),dict(ok=False)) for value in invalid]

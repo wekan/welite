@@ -143,6 +143,8 @@ end;
 function SettingsInput(Value:TJSONData;out Settings:TJSONObject):Boolean;
 const Strings:array[0..5] of string=('currencyCode','stringtemplateFormat','stringtemplateSeparator',
   'jiraTimeField','jiraEstimateFieldId','jiraEstimateUnit');
+const Booleans:array[0..5] of string=('jiraDateOnly','jiraDateTime','openProjectDateOnly',
+  'openProjectDerivedDate','openProjectLink','openProjectFormattable');
 var Data,Item:TJSONData;Text:string;i,j:Integer;Seen:TStringList;
 begin
   Result:=False;Settings:=nil;
@@ -173,6 +175,11 @@ begin
             if (Trim(Text)='') or (Pos(#0,Text)>0) then Exit;
           end;
         finally Seen.Free;end;
+      end;
+      for i:=0 to High(Booleans) do
+      begin
+        Data:=Settings.Find(Booleans[i]);
+        if (Data<>nil) and (Data.JSONType<>jtBoolean) then Exit;
       end;
       for i:=0 to High(Strings) do
       begin
