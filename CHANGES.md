@@ -239,6 +239,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   retained option's embedded BSON metadata.
   The live linked and CLI SQLite tests inject a reorder write failure after
   a rename and verify restoration of the previous option order and BSON.
+  Both backends also verify that the card editor can create the first
+  option on an older field with absent settings while retaining unrelated
+  typed BSON on the definition.
   Run just the shared editor cases with
   `WELITE_SHARED_DROPDOWN_EDITOR=1 python3 tests/shrhttp.py`.
 

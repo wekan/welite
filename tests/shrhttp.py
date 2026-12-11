@@ -94,9 +94,9 @@ def check_dropdown_editor(request, client, database, token):
                settings=dict(dropdownItems=options))
     assert client.command({'insert': 'customFields', 'documents': [doc]})['n'] == 1
     old = [dict(id=item['_id'], name=item['name']) for item in options]
-    def edit(previous, items):
+    def edit(previous, items, field_id=doc['_id']):
         return request('POST', '/_methods//customFields/update',
-                       json.dumps([{'_id': doc['_id']}, {'$set': {'settings.dropdownItems':
+                       json.dumps([{'_id': field_id}, {'$set': {'settings.dropdownItems':
                                    dict(previous=previous, items=items)}}]).encode(),
                        cookie='meteor_login_token='+token)
     status, _, body = edit(old, old[::-1])
@@ -125,6 +125,16 @@ def check_dropdown_editor(request, client, database, token):
     finally:
         with sqlite3.connect(database) as con:
             con.execute('DROP TRIGGER test_dropdown_reorder')
+    legacy = dict(_id='legacy-options', name='Legacy', type='dropdown', boardIds=['b'],
+                  extra=Long(9007199254740993))
+    assert client.command({'insert': 'customFields', 'documents': [legacy]})['n'] == 1
+    status, _, body = edit([], [dict(id='', name='First')], legacy['_id'])
+    assert status == 200, (status, body)
+    initialized = client.find('customFields', legacy['_id'])[0]
+    first, = initialized['settings']['dropdownItems']
+    assert first['name'] == 'First' and first['_id']
+    assert encode(dict(extra=initialized['extra'])) == encode(dict(extra=legacy['extra']))
+    print('PASS: shared card dropdown editor initializes legacy fields with absent settings')
     print('PASS: shared card dropdown reorder and mixed edit preserve BSON, reject stale order and roll back')
 
 def port():
