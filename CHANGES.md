@@ -2296,6 +2296,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Show the previous and new card descriptions in History. Shared WebKit
+  coverage verifies both values after REST edits and restores the earlier one.
+
 - Show the previous and new card titles in History. The shared WebKit
   fixture verifies REST edits, literal angle brackets and restoration.
 

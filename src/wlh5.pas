@@ -17223,6 +17223,7 @@ begin
     end;
   end;
   if ((Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name')) or
+    ((Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description')) or
     (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem', 'list', 'swimlane', 'card']) and (Values.Get('field', '') = 'title')) then
   begin
     Document := Row.Find('previousContent');
