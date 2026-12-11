@@ -214,6 +214,7 @@ board-view-titles.e2e.js: opened card List dropdown title honors plain-links
 board-view-titles.e2e.js: opened card List dropdown title honors plain-source
 calendar-today-marker.e2e.js
 card-copy-boundary.e2e.js: the copy dialog still creates a renamed card
+card-copy-destination.e2e.js: cross-board copies accept real destination containers, including board-wide lists
 checklist-single-submit.e2e.js: #6700 one checklist persists after click
 checklist-single-submit.e2e.js: #6700 one checklist persists after Control+Enter
 default-avatar.e2e.js: the default avatar route redirects to an http(s) address or answers 404

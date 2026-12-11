@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Chromium verified that cross-board card copies can use a board-wide list
+  or a list in the selected destination swimlane.
+
 - All 13 external-export cases passed in macOS WebKit on Weddy and WeLite,
   covering Kanboard and Asana comments and checklists, CSV field selection,
   and Azure DevOps Boards and Microsoft Lists downloads from the board menu.
