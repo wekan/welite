@@ -920,7 +920,7 @@ end;
 
 function IsIcon(const MimeType: string): Boolean;
 begin
-  Result := (MimeType = 'image/x-icon') or (MimeType = 'image/vnd.microsoft.icon');
+  Result := (MimeType = 'image/x-icon') or (MimeType = 'image/vnd.microsoft.icon') or (MimeType = 'image/x-win-bitmap');
 end;
 
 function HasFarbfeldHeader(Input: TStream): Boolean;
@@ -1016,7 +1016,7 @@ begin
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
+    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.cur') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
     (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
     (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg')
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} and (Ext <> '.gif') and (Ext <> '.tif') and (Ext <> '.tiff') {$ENDIF} then Exit;
@@ -1075,13 +1075,21 @@ begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPAM(Input, Size, Pixels) then
         Result := 'image/x-portable-arbitrarymap';
     end
-    else if Ext = '.ico' then
+    else if (Ext = '.ico') or (Ext = '.cur') then
     begin
       Icon := nil;
       try
         try
           if (Input.Size >= 6) and (Input.Size <= MaxInputBytes) and ReadIcon(Input, Size, Icon, Pixels) then
-            Result := 'image/vnd.microsoft.icon';
+          begin
+            Input.Position := 2;
+            if (Input.ReadByte = 2) and (Ext = '.cur') then Result := 'image/x-win-bitmap'
+            else if (Ext = '.ico') then
+            begin
+              Input.Position := 2;
+              if Input.ReadByte = 1 then Result := 'image/vnd.microsoft.icon';
+            end;
+          end;
         except
           // The file stays downloadable when its embedded image cannot be decoded.
         end;
@@ -1226,7 +1234,7 @@ var Header: array[0..5] of Byte; Entry: array[0..15] of Byte;
 begin
   Result := False;
   Input.ReadBuffer(Header, SizeOf(Header));
-  if (Header[0] <> 0) or (Header[1] <> 0) or (Header[2] <> 1) or (Header[3] <> 0) then Exit;
+  if (Header[0] <> 0) or (Header[1] <> 0) or not (Header[2] in [1, 2]) or (Header[3] <> 0) then Exit;
   Count := Header[4] + 256 * Header[5];
   if SizeOf(Header) + Count * SizeOf(Entry) > Input.Size then Exit;
   BestArea := 0;

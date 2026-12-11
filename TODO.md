@@ -229,7 +229,7 @@ so a WeKan link opens the same page in WeLite.
   verified in CHANGES.md, and inline Excel previews for formats
   beyond the supported PNG, JPEG and BMP (including generic uploads), GIF on Linux and macOS (including generic uploads), WebP (including generic uploads), Netpbm (including generic PBM, PGM, PPM, PNM and visual PAM uploads), WBMP and QOI (including generic uploads), farbfeld (including validated generic uploads), uncompressed and RLE TGA (8/16-bit grayscale,
   15/16/24/32-bit truecolor and indexed, including generic uploads), TIFF on Linux and macOS (including generic uploads), PNG- or bitmap-backed
-  ICO (including generic uploads), and packed, indexed and planar RGB PCX (including generic uploads).
+  ICO and CUR (including generic uploads), and packed, indexed and planar RGB PCX (including generic uploads).
   Also left are additional History restore types, row summaries, and
   native undo/redo coverage for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:

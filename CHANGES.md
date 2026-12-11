@@ -1651,6 +1651,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   previews. Recognize valid .xbm uploads sent as application/octet-stream.
   Native HTTP tests cover pixel output, truncated and oversized input,
   embedded previews, and byte-for-byte original downloads.
+- Preview Windows cursor (.cur) attachments and embed them in Excel using
+  the existing PNG and bitmap icon decoders. Native HTTP tests cover
+  generic uploads, truncated payloads and mismatched icon headers.
 - Recognize GIF and TIFF attachments uploaded as application/octet-stream
   when their Linux or macOS decoders are available. Native HTTP tests
   cover inline Excel previews and original downloads of valid and
