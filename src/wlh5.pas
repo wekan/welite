@@ -722,7 +722,7 @@ end;
 function ProfileField(Db: TWLDb; const UserId, Key: string): string;
 var R: TWLRows;
 begin
-  R := Db.Query('SELECT COALESCE(CASE WHEN json_valid(profile_json) THEN json_extract(profile_json,''$.' + Key + ''') END,'''') ' +
+  R := Db.Query('SELECT COALESCE(CASE WHEN json_valid(profile_json) THEN json_extract(profile_json,' + QuotedStr('$.' + Key) + ') END,'''') ' +
     'FROM users WHERE id=' + QuotedStr(UserId) + ' LIMIT 1;');
   if Length(R) = 1 then Result := R[0][0] else Result := '';
 end;
@@ -1097,8 +1097,18 @@ end;
 
 // The member's date and display preferences, as WeKan's server/models/users.js
 // and boards.js answer them: 200, or a Meteor error's code and reason.
+const BoardViewKeys:array[0..9] of string=('board-view-swimlanes','board-view-table','board-view-cal','board-view-calendar-mode',
+  'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
+  'board-view-velocity','board-view-multiboard-cal');
+
+function BoardViewProfileKey(const BoardId: string): string;
+begin
+  if BoardId = '' then Exit('boardView');
+  Result := 'boardViews."' + BoardId + '"';
+end;
+
 function PreferenceMethod(const T: TWLTenant; const UserId, Name: string; Args: TJSONArray; out Error: string): Integer;
-var i: Integer; Flag: Boolean; R: TWLRows;
+var i: Integer; Flag: Boolean; R: TWLRows; BoardId: string;
   function Str(k: Integer): Boolean;
   begin Result := (Args.Count > k) and (Args.Items[k].JSONType = jtString); end;
   function Bool(k: Integer): Boolean;
@@ -1106,6 +1116,23 @@ var i: Integer; Flag: Boolean; R: TWLRows;
 begin
   Error := 'Match failed';
   Result := 400;
+  if Name = 'setBoardView' then
+  begin
+    if not Str(0) or (Args.Count > 2) then Exit;
+    BoardId := '';
+    if (Args.Count = 2) and (Args.Items[1].JSONType <> jtNull) then
+    begin
+      if not Str(1) then Exit;
+      BoardId := Args.Strings[1];
+    end;
+    if not MatchStr(Args.Strings[0], BoardViewKeys) then begin Error := 'invalid-board-view'; Exit; end;
+    if (Length(BoardId) > 256) or (Pos('.', BoardId) > 0) or (Pos('"', BoardId) > 0) or
+      (Pos(#39, BoardId) > 0) or (Pos(#0, BoardId) > 0) or (Copy(BoardId, 1, 1) = '$') or
+      MatchStr(BoardId, ['__proto__', 'prototype', 'constructor']) then begin Error := 'invalid-map-key'; Exit; end;
+    if not SetProfileField(T.Db, UserId, BoardViewProfileKey(BoardId), '"' + Args.Strings[0] + '"') then
+    begin Error := 'Could not save'; Exit(500); end;
+  end
+  else
   if Name = 'changeDateFormat' then
   begin
     // [format, override = true]: one of WeKan's six formats.
@@ -1198,7 +1225,7 @@ function IsPreferenceMethod(const Name: string): Boolean;
 var i: Integer;
 begin
   for i := 0 to High(SETTING_TOGGLES) do if SETTING_TOGGLES[i][0] = Name then Exit(True);
-  Result := (Name = 'changeDateFormat') or (Name = 'changeStartDayOfWeek') or (Name = 'changeCalendarSystem') or
+  Result := (Name = 'setBoardView') or (Name = 'changeDateFormat') or (Name = 'changeStartDayOfWeek') or (Name = 'changeCalendarSystem') or
     (Name = 'setBoardDateFormat') or (Name = 'toggleDesktopDragHandles') or (Name = 'toggleUnreadChanges') or
     (Name = 'setCardCollapsed');
 end;
@@ -3747,9 +3774,7 @@ begin
   Result := Result + '</ul></div></template>';
 end;
 
-const BoardViewKeys:array[0..9] of string=('board-view-swimlanes','board-view-table','board-view-cal','board-view-calendar-mode',
-  'board-view-time','board-view-product-backlog','board-view-sprints','board-view-sprint-report',
-  'board-view-velocity','board-view-multiboard-cal');
+
 
 function BoardViewOrder(Db:TWLDb; const BoardId:string):TStringList;
 var Rows:TWLRows; Row:TWLRow; Key:string;
@@ -8031,12 +8056,18 @@ begin
   SelectedView := '';
   if Query <> nil then SelectedView := Query.Values['view'];
   if SelectedView = '' then
-    case ProfileField(Db, S.UserId, 'boardView') of
+  begin
+    SelectedView := ProfileField(Db, S.UserId, BoardViewProfileKey(BoardId));
+    if not MatchStr(SelectedView, BoardViewKeys) then
+      SelectedView := ProfileField(Db, S.UserId, 'boardView');
+    case SelectedView of
       'board-view-table': SelectedView := 'table';
       'board-view-cal': SelectedView := 'calendar';
       'board-view-calendar-mode': SelectedView := 'calendar-mode';
       'board-view-multiboard-cal': SelectedView := 'multiboard-calendar';
+      else SelectedView := Copy(SelectedView, Length('board-view-') + 1, MaxInt);
     end;
+  end;
   TableView := SelectedView = 'table';
   CalendarMode := SelectedView = 'calendar-mode';
   MultiCalendar := (S.UserId <> '') and (SelectedView = 'multiboard-calendar');

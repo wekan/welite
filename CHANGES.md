@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Calendar selections from the Board View menu persist per user and per board.
+  WebKit checks reopening the board, switching back to Swimlanes, isolation
+  from a second board, and refusal of an unknown view.
+
 - The Time report fills the board content area at 1440 px and 375 px in
   WebKit on WeLite and Weddy.
 
