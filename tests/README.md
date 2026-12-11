@@ -24,7 +24,9 @@ and removes its own temporary directory.
   paths. `PLAYWRIGHT_BROWSERS_PATH` selects an existing browser installation.
 
 `WELITE_DB_CLI=1` selects the CLI SQLite server for `tests/admin.py`; combine it
-with `WELITE_UI=1` to repeat the browser workflows against that backend.
+with `WELITE_UI=1` to repeat the browser workflows against that backend. The CLI
+fixture defaults to a four-hour session idle window for the long run.
+`tests/session.py` checks idle expiration separately on both backends.
 
 Server processes and test databases are removed on success or failure. Browser tests
 assert the cookie store remains empty. The board test uses an isolated temporary

@@ -49,6 +49,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- Give the CLI SQLite admin test fixture a four-hour default idle window.
+  The standalone idle-expiry test passed on linked and CLI SQLite.
+
 - The full SQLite CLI admin and Chromium suite passed on macOS with a
   longer session idle window for the slower backend. It verified Arabic
   board and Designer navigation, RTL widgets and tables, cookie-free

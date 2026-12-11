@@ -45,6 +45,10 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
         port = sock.getsockname()[1]
     env = dict(os.environ, WELITE_DATA=str(tmp/'data'),WELITE_SHARED='0',WELITE_PORT=str(port), WELITE_SCHEMA=str(ROOT/'src/schema.sql'), WELITE_DESIGNER=str(ROOT/'src/designer.sql'),WELITE_I18N=str(ROOT/'i18n'))
     for variable in ['WELITE_ARGON_MEMORY_KIB','WELITE_ARGON_PASSES','WELITE_ARGON_LANES','REQUIRE_2FA','LDAP_ENABLE','LDAP_LOGIN_FALLBACK','LDAP_MIGRATION_ALLOW_PASSWORD_LOGIN','WELITE_ARGON_KEY_BYTES','WELITE_ARGON_SECRET_FILE']:env.pop(variable,None)
+    # CLI reads launch SQLite processes. Keep the fixture login valid across
+    # the full sequence; session.py tests idle expiration independently.
+    if env.get('WELITE_DB_CLI') == '1':
+        env.setdefault('WELITE_SESSION_IDLE', '14400')
     env.pop('WELITE_ENTROPY_FILE',None)  # Never consume an operator's stock in tests.
     if os.environ.get('WELITE_NO_OS_RNG')=='1':
         import secrets
