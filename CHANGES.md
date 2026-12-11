@@ -2269,6 +2269,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- Show the previous and new dependency relationships in card History.
+  Shared Chromium coverage verifies REST additions, edits and removals.
+
 - Let site admins switch the standup timer and retrospective board action
   on or off for the instance in Admin Panel / Settings / Features.
 

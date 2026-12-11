@@ -435,6 +435,7 @@ history-read-scope.e2e.js
 history-nested-dates.e2e.js
 rest-card-field-history-6971.e2e.js
 checklist-text-history.e2e.js
+weddy-specs/history-dependencies.e2e.js
 weddy-specs/history-card-names.e2e.js
 weddy-specs/history-card-archive.e2e.js
 weddy-specs/history-checklist-summary.e2e.js

@@ -17531,7 +17531,21 @@ begin
       if Values.Get('field', '') = 'checklistItemsAsText' then
         Exit(HistoryChecklistTextSummary(TJSONArray(Value), Words));
       if Values.Get('field', '') = 'cardDependencies' then
-        Exit(HistoryDependencySummary(Db, TJSONArray(Value), Words, UserId, Row.Get('boardId', '')));
+      begin
+        SourceBoard := Row.Get('boardId', '');
+        Result := HistoryDependencySummary(Db, TJSONArray(Value), Words, UserId, SourceBoard);
+        Document := Row.Find('previousContent');
+        if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'cardDependencies') then
+        begin
+          Item := TJSONObject(Document).Find('value');
+          if Item is TJSONArray then
+          begin
+            Reason := HistoryDependencySummary(Db, TJSONArray(Item), Words, UserId, SourceBoard);
+            if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+          end;
+        end;
+        Exit;
+      end;
       ListId := Values.Get('field', '');
       SourceBoard := Row.Get('boardId', '');
       Result := NamedValuesSummary(TJSONArray(Value), ListId, SourceBoard);
