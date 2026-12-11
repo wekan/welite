@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Resolve OpenProject sprint and version links using records embedded
+  anywhere in the work-package collection. Shared Chromium coverage verified
+  a sprint record embedded in a different package from the one linking to it.
+
 - Accept OpenProject imports with a top-level elements array. Shared Chromium
   coverage verified that work packages survive when their completed sprint
   is skipped because the export lacks Scrum snapshots.

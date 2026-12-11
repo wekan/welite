@@ -6568,7 +6568,7 @@ begin
 end;
 
 function OpenProjectImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema: TJSONObject;
+var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema, SprintResources, VersionResources: TJSONObject;
   Lists, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, ProjectTitle, Name, Key, Kind, Text, Target: string;
   Ranked:TStringList; PlanningByCard:TFPList;
@@ -6691,10 +6691,38 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
     Result:=not IsInfinite(Total) and not IsNan(Total);
   end;
-  function ReadPlanning(const Kind,EndKey,TextKey:string; Records:TJSONArray; Index:TJSONObject):string;
-  var Link,Resource,Candidate,RecordData,Description:TJSONObject;
-    Rows,Identity,Raw:TJSONData; Name,State,Status,StartText,EndText,Path:string;
-    K:Integer; StartDate,EndDate:TDateTime;
+  procedure IndexPlanningResources(const Kind:string; Resources:TJSONObject);
+  var Rows,Identity:TJSONData; Resource:TJSONObject; K:Integer; RecordId:string;
+    procedure Keep(Row:TJSONObject);
+    begin
+      if Row=nil then Exit;
+      Identity:=Row.Find('id');
+      if (Identity=nil) or not (Identity.JSONType in [jtString,jtNumber]) then Exit;
+      RecordId:=Identity.AsString;
+      Resources.Delete(RecordId);
+      Resources.Add(RecordId,Row.Clone);
+    end;
+  begin
+    Rows:=nil;
+    if RootEmbedded<>nil then
+    begin
+      Rows:=RootEmbedded.Find(Kind+'s');
+      if Rows is TJSONObject then Rows:=TJSONObject(Rows).Find('elements');
+    end;
+    if Rows is TJSONArray then
+      for K:=0 to Rows.Count-1 do
+        if Rows.Items[K] is TJSONObject then Keep(TJSONObject(Rows.Items[K]));
+    for K:=0 to Packages.Count-1 do
+    begin
+      Resource:=Obj(Obj(Packages.Items[K],'_embedded'),Kind);
+      Keep(Resource);
+    end;
+  end;
+
+  function ReadPlanning(const Kind,EndKey,TextKey:string; Records:TJSONArray; Index,Resources:TJSONObject):string;
+  var Link,Resource,RecordData,Description:TJSONObject;
+    Raw:TJSONData; Name,State,Status,StartText,EndText,Path:string;
+    StartDate,EndDate:TDateTime;
     procedure Note(const Reason:string);
     begin
       if Length(PlanningLosses)<12000 then PlanningLosses:=PlanningLosses+Path+': '+Reason+LineEnding;
@@ -6704,22 +6732,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     Result:=Reference(Link);
     Name:=Trim(Str(Link,'title'));
     if (Result='') and (Name='') then Exit;
-    Resource:=Obj(Embedded,Kind);
-    Rows:=nil;
-    if RootEmbedded<>nil then
-    begin
-      Rows:=RootEmbedded.Find(Kind+'s');
-      if Rows is TJSONObject then Rows:=TJSONObject(Rows).Find('elements');
-    end;
-    if (Resource=nil) and (Result<>'') and (Rows is TJSONArray) then
-      for K:=0 to Rows.Count-1 do
-      begin
-        if not (Rows.Items[K] is TJSONObject) then Continue;
-        Candidate:=TJSONObject(Rows.Items[K]);
-        Identity:=Candidate.Find('id');
-        if (Identity<>nil) and (Identity.JSONType in [jtString,jtNumber]) and (Identity.AsString=Result) then
-        begin Resource:=Candidate; Break; end;
-      end;
+    Resource:=Resources.Get(Result,TJSONObject(nil));
     if Str(Resource,'name')<>'' then Name:=Trim(Str(Resource,'name'));
     if Name='' then Exit('');
     Name:=Copy(Name,1,200);
@@ -6802,6 +6815,7 @@ begin
   Result:=TJSONObject.Create;
   SprintIndex:=TJSONObject.Create; VersionIndex:=TJSONObject.Create;
   Ranked:=TStringList.Create; PlanningByCard:=TFPList.Create;
+  SprintResources:=TJSONObject.Create; VersionResources:=TJSONObject.Create;
   FieldSchema:=TJSONObject.Create; CustomFieldPattern:=TRegExpr.Create('^customField[0-9]+$');
   try
   try
@@ -6826,6 +6840,8 @@ begin
           if Data.Items[I] is TJSONObject then MergeSchema(TJSONObject(Data.Items[I]));
     end;
     for I:=0 to Packages.Count-1 do MergeSchema(Obj(Obj(Packages.Items[I],'_embedded'),'schema'));
+    IndexPlanningResources('sprint',SprintResources);
+    IndexPlanningResources('version',VersionResources);
     ProjectTitle:='';
     for I:=0 to Packages.Count-1 do
     begin
@@ -6846,8 +6862,8 @@ begin
         'description',Str(Obj(Package,'description'),'raw'),'sort',I]);
       Cards.Add(Card);
       Planning:=nil;
-      SprintId:=ReadPlanning('sprint','finishDate','goal',Sprints,SprintIndex);
-      VersionId:=ReadPlanning('version','endDate','notes',Versions,VersionIndex);
+      SprintId:=ReadPlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
+      VersionId:=ReadPlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
       if (SprintId<>'') or (VersionId<>'') then
       begin
         Planning:=TJSONObject.Create;
@@ -6937,7 +6953,7 @@ begin
     if PlanningCards.Count=0 then Board.Delete('scrumTransfer');
     if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
   except Result.Free; raise; end;
-  finally CustomFieldPattern.Free; FieldSchema.Free; PlanningByCard.Free; Ranked.Free; SprintIndex.Free; VersionIndex.Free; end;
+  finally SprintResources.Free; VersionResources.Free; CustomFieldPattern.Free; FieldSchema.Free; PlanningByCard.Free; Ranked.Free; SprintIndex.Free; VersionIndex.Free; end;
 end;
 
 function ZenkitImport(const Source: TJSONData): TJSONObject;
