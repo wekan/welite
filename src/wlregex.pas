@@ -1121,6 +1121,7 @@ var
   const DefaultMaxAtoms=200;
     MaxExpandedAtoms=1000;
     MaxExpandedCells=1000000;
+    MaxExpandedCaptureRecords=8192;
   type
     TAtom=record
       Literal:Integer;
@@ -1154,7 +1155,7 @@ var
     Repeats:TPositions;
     Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax,OptionalMinWidth:SizeInt;
     MaxAtoms,ExpansionLimit:SizeInt;
-    MinWidth:Int64;
+    MinWidth, CaptureRecords:Int64;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
@@ -1953,6 +1954,22 @@ var
             if RepeatMax>ExpansionLimit then Exit;
             ExtraAtoms:=(RepeatMax-1)*GroupWidth+RepeatMax-RepeatMin;
             if Length(Atoms)+ExtraAtoms>ExpansionLimit then Exit;
+            // Each copied iteration duplicates the previous capture chain.
+            // Count those records before allocating the expanded atoms.
+            CaptureRecords:=0;
+            if RepeatMax>1 then
+              for CaptureIndex:=GroupCaptures[Depth] to High(Captures) do
+              begin
+                if Captures[CaptureIndex].Skipped then Continue;
+                Inc(CaptureRecords);
+                CopyOffset:=Captures[CaptureIndex].Earlier;
+                while CopyOffset>=0 do
+                begin
+                  Inc(CaptureRecords);
+                  CopyOffset:=EarlierCaptures[CopyOffset].Earlier;
+                end;
+              end;
+            if Length(EarlierCaptures)+CaptureRecords*(RepeatMax-1)>MaxExpandedCaptureRecords then Exit;
             MaxAtoms:=ExpansionLimit;
             SetLength(Atoms,Length(Atoms)+ExtraAtoms);
             // Work backwards so the source body remains intact until copied.

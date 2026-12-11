@@ -16,6 +16,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The dedicated custom-field endpoint requires the current card ETag.
   SQLite checks the revision before saving the field value.
 
+## Portable String Template capture allocation
+
+- Portable repeat expansion checks the total number of capture records
+  before copying iteration histories. Over-budget patterns preserve the
+  original template token.
+
 ## Nullable String Template repeat coverage
 
 - Greedy and lazy finite and open-ended repeats of optional fixed-width

@@ -742,5 +742,7 @@ begin
     '[:'+StringOfChar('a',600)+']');
   ExpectReplacement(StringOfChar('a',1800),'((?<inner>a{600})?){2,1000}?','','[$1:$<inner>]',
     '['+StringOfChar('a',600)+':'+StringOfChar('a',600)+']'+StringOfChar('a',600));
+  if ParamStr(1)='portable' then
+    ExpectFallback('a','('+StringOfChar('(',20)+'a?'+StringOfChar(')',20)+'){500}','','X');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
