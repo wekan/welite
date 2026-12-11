@@ -26,6 +26,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   open-ended repeats over exact literals preserve the final capture. Tests
   also verify exact outer counts over consuming variable-width groups. Tests
   also cover greedy and lazy bounded non-capturing ranges over these groups.
+  Bounded ranges also preserve the final numbered or named capture.
 
 ## Atomic cross-board REST card moves
 
