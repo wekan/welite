@@ -146,6 +146,20 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 ).fetchone() == ('moving-lane', 'moving-lane', 'done')
                 assert con.execute("SELECT scrum_category FROM lists WHERE id='legacy-list' AND boardId='lane-source'").fetchone() == ('done',)
             print('PASS: native cross-board swimlane move preserves shared list placement and Scrum revision')
+            def site_delivery(session, change):
+                status, _, body = request('POST', '/_methods/setNotificationDelivery',
+                                          json.dumps(['admin', None, 'tray', change]).encode(),
+                                          extra_headers={'Cookie':'meteor_login_token='+session})
+                return status, json.loads(body)
+            assert site_delivery(member, {'grouping':'board'})[0] == 403
+            assert site_delivery(admin, {'grouping':'board','parts':['card']}) == (200, {'result':{'grouping':'board','parts':['card']}})
+            assert site_delivery(admin, {'parts':None}) == (200, {'result':{'grouping':'board'}})
+            with sqlite3.connect(db) as con:
+                raw, = con.execute("SELECT value FROM _wl_delivery_defaults WHERE channel='tray'").fetchone()
+                assert json.loads(raw) == {'grouping':'board'}
+            assert site_delivery(admin, None) == (200, {'result':None})
+            print('PASS: native site notification defaults patch, persist and reset with admin authorization')
+
             with sqlite3.connect(db) as con:
                 passwords=[json.loads(row[0])['password'] for row in con.execute("SELECT services_json FROM users WHERE username IN ('administrator','member') ORDER BY username")]
             with sqlite3.connect(tmp/'data/admin/files/db/wekan.db') as con:

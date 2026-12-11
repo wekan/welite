@@ -506,6 +506,11 @@ begin
     if (Length(R) = 1) and Valid(R[0][0]) then Exit(R[0][0]);
   end;
   Result := SharedSettingText(Db, 'notificationDelivery.tray.grouping');
+  if not SharedStore(Db) and (Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''_wl_delivery_defaults'';'))=1) then
+  begin
+    R:=Db.Query('SELECT json_extract(value,''$.grouping'') FROM _wl_delivery_defaults WHERE channel=''tray'';');
+    if Length(R)=1 then Result:=R[0][0];
+  end;
   if not Valid(Result) then Result := 'none';
 end;
 
@@ -972,6 +977,23 @@ begin
     end;
   end;
   Key:=QuotedStr('$.'+Path);
+  if Site and not SharedStore(Db) then
+  begin
+    Target:=QuotedStr(Channel);
+    Candidate:='DELETE FROM _wl_delivery_defaults WHERE channel='+Target+';';
+    if Patch<>nil then
+      Candidate:='INSERT INTO _wl_delivery_defaults(channel,value) VALUES('+Target+
+        ',json_patch(''{}'','+QuotedStr(Patch.AsJSON)+')) ON CONFLICT(channel) DO UPDATE SET value=json_patch(value,'+
+        QuotedStr(Patch.AsJSON)+'); DELETE FROM _wl_delivery_defaults WHERE channel='+Target+' AND value=''{}'';';
+    if not Db.Exec('BEGIN IMMEDIATE; CREATE TABLE IF NOT EXISTS _wl_delivery_defaults('+
+      'channel TEXT PRIMARY KEY,value TEXT NOT NULL CHECK(json_valid(value))); '+Candidate+' COMMIT;') then
+    begin Db.Exec('ROLLBACK;'); SendJsonAnswer(Response,500,'{"error":"Could not save"}'); Exit; end;
+    Rows:=Db.Query('SELECT value FROM _wl_delivery_defaults WHERE channel='+Target+';');
+    Current:='';
+    if Length(Rows)=1 then Current:=Rows[0][0];
+    SendJsonAnswer(Response,200,'{"result":'+IfThen(Current='','null',Current)+'}');
+    Exit;
+  end;
   if Site then
   begin
     Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''settings'';');

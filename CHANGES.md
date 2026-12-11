@@ -15,7 +15,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Site admins can update shared-store notification defaults through
   setNotificationDelivery. WebKit checks partial updates, channel reset,
-  and refusal for ordinary members.
+  and refusal for ordinary members. Native SQLite also persists and resets site
+  defaults and uses the saved tray grouping when no override applies.
 
 - Board admins can update notification settings through setNotificationDelivery.
   WebKit checks partial webhook updates and resetting the channel.
