@@ -8848,6 +8848,7 @@ begin
   Result := '<div class="board-wrapper board-color-' + HtmlAttr(B[0][1]) + '"' + BackgroundStyle(Db, BoardId, B[0][3]) +
     ' data-board="' + HtmlAttr(BoardId) + '"' +
     ' data-submit-on-enter="' + IfThen((S.UserId <> '') and ProfileFlag(Db, S.UserId, 'submitOnEnter'), 'true', '') + '"' +
+    IfThen(not BoardAllows(Db, BoardId, 'allowsCardDragging'), ' data-card-drag="off"', '') +
     IfThen(SharedWidth > 0, ' data-same-width="true"', '') +
     IfThen(FixedWidth, ' data-fixed-width="true"', '') +
     IfThen(PersonalWidth, ' data-personal-width="true"', '') +

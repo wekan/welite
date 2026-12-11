@@ -4580,7 +4580,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
 
   if (window.interact) {
     interact.maxInteractions(Infinity); // MultiDrag: one interaction per pointer
-    interact('.js-minicard:not(.js-board-search-card)').draggable({
+    interact('.board-wrapper:not([data-card-drag="off"]) .js-minicard:not(.js-board-search-card)').draggable({
       allowFrom: '.js-minicard:not(.card-handle-mode), .js-card-drag-handle',
       ignoreFrom: 'button, a, input, select, textarea, .minicard-checklist-items[data-sort-url]:not([data-sort-url=""]) .js-checklist-item',
       inertia: false,

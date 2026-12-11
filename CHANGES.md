@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Suppress minicard pointer dragging when the board disables card dragging.
+  Chromium verified a disabled pointer drag and a successful explicit move.
+
 - Verified in Chromium that disabling checklist item dragging keeps items
   in place on minicards and open cards, with and without desktop handles.
   Re-enabling dragging restores reordering.
