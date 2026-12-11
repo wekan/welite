@@ -798,15 +798,22 @@ begin
   end;
 end;
 
+type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
+
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject; forward;
+
 function SuperProductivityBoard(Board:TJSONObject):string;
 var Backup,Data,Projects,Tasks,Tags,Notes,Boards,Project,Task,Panel,
-  Config,Row,Parent,DayTimes,Archive,Theme,Advanced:TJSONObject;
+  Config,Row,Parent,DayTimes,Archive,Theme,Advanced,Fields:TJSONObject;
   TasksIds,Panels,PanelIds,ProjectTaskIds,Selected,Checks,Items,
-  Cards,Lists,Lanes,Labels,Ids:TJSONArray;
+  Cards,Lists,Lanes,Labels,Ids,Definitions:TJSONArray;
   ListNames,LaneNames,LabelNames,ProjectKeys,TagNames,CardKeys,UsedLanes,Seen:TStringList;
   I,J,K,Root,Number,DoneState,BacklogState:Integer;
   Id,ProjectId,ParentId,Title,BoardTitle,LaneId,ListTitle,Kind,Text,CardId,CheckId,Key:string;
-  NowMs,Created,Ended,Due,Spent:Int64;
+  NowMs,Created,Ended,Due,Spent,Estimate:Int64;
+  Hours:Double;
+  Priority:Integer;
+  Fmt:TFormatSettings;
   Done,HasBacklog:Boolean;
 
   function State(const Name:string; Container:TJSONObject):TJSONObject;
@@ -912,6 +919,8 @@ begin
     if BoardTitle='' then BoardTitle:='WeKan board';
     Config:=TJSONObject.Create(['id','wekan-board','title',BoardTitle,'panels',Panels]);
     Boards.Arrays['boardCfgs'].Add(Config);
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
+    Fmt:=DefaultFormatSettings; Fmt.DecimalSeparator:='.';
     Lists:=Board.Arrays['lists']; Lanes:=Board.Arrays['swimlanes']; Cards:=Board.Arrays['cards'];
     Labels:=Board.Get('labels',TJSONArray(nil));
     Checks:=Board.Arrays['checklists']; Items:=Board.Arrays['checklistItems'];
@@ -981,6 +990,28 @@ begin
         if Text<>'' then Text:=Text+#10#10;
         Text:=Text+'### '+Checks.Objects[J].Get('title','Checklist')+Key;
       end;
+      Estimate:=0; Priority:=0;
+      if Definitions<>nil then
+      begin
+        Fields:=ExportCardFields(Row,Definitions);
+        try
+          case LowerCase(Trim(Fields.Get('Priority',''))) of
+            'low','1': Priority:=1;
+            'medium','2': Priority:=2;
+            'high','3': Priority:=3;
+          end;
+          Hours:=StrToFloatDef(Fields.Get('Time estimate (hours)',''),0,Fmt);
+          if (Hours>0) and (Hours<High(Int64)/3600000) then
+            Estimate:=Trunc(Hours*3600000+0.5);
+          for J:=0 to Fields.Count-1 do
+          begin
+            Key:=Fields.Names[J];
+            if (Key='Priority') or (Key='Time estimate (hours)') then Continue;
+            if Text<>'' then Text:=Text+#10#10;
+            Text:=Text+Key+': '+Fields.Items[J].AsString;
+          end;
+        finally Fields.Free; end;
+      end;
       Spent:=Round(Max(0,Row.Get('spentTime',0.0))*3600000);
       DayTimes:=TJSONObject.Create;
       if Spent>0 then
@@ -992,7 +1023,8 @@ begin
       Selected:=TJSONArray.Create;
       Task:=TJSONObject.Create(['id',CardId,'title',Title,'projectId',ProjectId,'notes',Text,
         'isDone',Done,'created',Created,'subTaskIds',TJSONArray.Create,'tagIds',Selected,
-        'timeSpent',Spent,'timeSpentOnDay',DayTimes,'timeEstimate',0,'attachments',TJSONArray.Create]);
+        'timeSpent',Spent,'timeSpentOnDay',DayTimes,'timeEstimate',Estimate,'attachments',TJSONArray.Create]);
+      if Priority<>0 then Task.Add('priority',Priority);
       AddEntity(Tasks,CardId,Task);
       if Done then
       begin
@@ -1078,10 +1110,6 @@ begin
     LabelNames.Free; LaneNames.Free; ListNames.Free; Advanced.Free; Theme.Free; Backup.Free;
   end;
 end;
-
-type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
-
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject; forward;
 
 function TasksOrgBoard(Board:TJSONObject):string;
 var Backup,Data,Task,Card,Entry,Parent,Tag,Fields:TJSONObject;

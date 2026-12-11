@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected fields in Super Productivity exports. Priority and
+  Time estimate (hours) use native fields, and other values go in notes.
+  The shared Chromium test verified inclusion and omission.
+
 - Preserve selected custom fields in Tasks.org exports. Export Priority and
   Estimate (hours) to native task fields and other selected values to notes.
   The shared Chromium case verified inclusion and omission.
