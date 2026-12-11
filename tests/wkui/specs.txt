@@ -296,6 +296,14 @@ rules-back-to-board-6852.e2e.js: #6852 Rules page Back to the board › Back on 
 rules-blocks.e2e.js: Blocks keeps rule writes restricted to board admins
 weddy-specs/12-rules-blocks.e2e.js
 rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: fi
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: az
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: bo
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: chr
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: ka
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: km
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: sv
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: tlh
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: uz
 rule-copy-card.e2e.js
 rule-variables.e2e.js
 corsican-rule-controls.e2e.js: co workflow builder distinguishes triggers from actions
