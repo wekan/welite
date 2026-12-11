@@ -229,14 +229,21 @@ def run(request, db, token):
     print('PASS: archive and unarchive change state once and reject repeated requests without writes')
     print('PASS: global card GET includes archived cards and checklists and requires authentication')
 
+    def current_revision(path):
+        status, headers, body = request('GET', path)
+        assert status == 200 and headers.get('ETag'), (path, status, body)
+        return {'If-Match': headers['ETag']}
+
     wrong_list_path='/api/boards/protected/lists/'+other_list+'/cards/card?token='+token
     for archived in [True,False]:
-        status, _, body = request('PUT',wrong_list_path,json.dumps(dict(archive=archived)).encode())
+        status, _, body = request('PUT',wrong_list_path,json.dumps(dict(archive=archived)).encode(),
+                                  extra_headers=current_revision('/api/cards/card?token='+token))
         assert status == 200, (status,body)
         with sqlite3.connect(db) as con:
             assert con.execute("SELECT archived FROM cards WHERE id='card'").fetchone() == (int(archived),)
             before = '\n'.join(con.iterdump())
-        assert request('PUT',wrong_list_path,json.dumps(dict(archive=archived)).encode())[0] == 200
+        assert request('PUT',wrong_list_path,json.dumps(dict(archive=archived)).encode(),
+                                  extra_headers=current_revision('/api/cards/card?token='+token))[0] == 200
         with sqlite3.connect(db) as con:
             assert '\n'.join(con.iterdump()) == before
     assert request('PUT',wrong_list_path,json.dumps(dict(archive=True,title='Rejected')).encode())[0] == 404
@@ -263,7 +270,8 @@ def run(request, db, token):
     print('PASS: list archive and restore reject repeated writes and cascade for template lists')
 
     def edit_list(data):
-        return request('PUT',list_path+'?token='+token,json.dumps(data).encode())
+        url = list_path+'?token='+token
+        return request('PUT', url, json.dumps(data).encode(), extra_headers=current_revision(url))
     with sqlite3.connect(db) as con:
         before=con.execute('SELECT title,color,starred FROM lists WHERE id=?',(current_list,)).fetchone()
     assert edit_list(dict(title='Rejected',color='#abc'))[0] == 400
