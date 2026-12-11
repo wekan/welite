@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify overtime changes in Card History. Chromium and macOS WebKit
+  passed REST changes in both directions, the displayed Yes/No transitions,
+  and restoration of both saved values.
+
 - All 177 registered cases selected by the History spec filename pattern
   passed in macOS WebKit on Weddy and WeLite. The run covered History
   read scope, recovery notices, Scrum checkpoints and card and list replay.
