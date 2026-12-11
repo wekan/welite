@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import OpenProject work-package positions as Scrum backlog ranks.
+  The shared Chromium round trip verified rank order and unranked cards.
+
 - Import OpenProject sprint and version links as Scrum assignments. The
   shared Chromium round trip verified sprint dates, closed version state
   and work-package links.

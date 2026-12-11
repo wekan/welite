@@ -6557,10 +6557,21 @@ begin
   except Result.Free; raise; end;
 end;
 
+function CompareOpenProjectPosition(List:TStringList; Left,Right:Integer):Integer;
+var A,B:Double;
+begin
+  A:=TJSONObject(List.Objects[Left]).Floats['position'];
+  B:=TJSONObject(List.Objects[Right]).Floats['position'];
+  if A<B then Exit(-1);
+  if A>B then Exit(1);
+  Result:=StrToInt(List[Left])-StrToInt(List[Right]);
+end;
+
 function OpenProjectImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Package, Card, Links, Embedded, Schema, Definition, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning: TJSONObject;
   Lists, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, ProjectTitle, Name, Key, Kind, Text, Target: string;
+  Ranked:TStringList; PlanningByCard:TFPList;
   Hours: Double; SprintId,VersionId,PlanningLosses:string;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var Field: TJSONData;
@@ -6712,6 +6723,24 @@ var Board, Authors, Package, Card, Links, Embedded, Schema, Definition, Comment,
     end else Note('invalid or reversed planned dates were omitted');
   end;
 
+  procedure ImportBacklogRanks;
+  var K,CardIndex:Integer; Row,Meta:TJSONObject;
+  begin
+    Ranked.CustomSort(@CompareOpenProjectPosition);
+    for K:=0 to Ranked.Count-1 do
+    begin
+      CardIndex:=StrToInt(Ranked[K]);
+      Row:=Cards.Objects[CardIndex];
+      Meta:=TJSONObject(PlanningByCard[CardIndex]);
+      if Meta=nil then
+      begin
+        Meta:=TJSONObject.Create;
+        PlanningCards.Add(TJSONObject.Create(['_id',Row.Get('_id',''),'scrum',Meta]));
+      end;
+      Meta.Add('backlogRank',K+1);
+    end;
+  end;
+
 begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
@@ -6723,6 +6752,7 @@ begin
   if not (Packages is TJSONArray) then raise EConvertError.Create('Invalid OpenProject export');
   Result:=TJSONObject.Create;
   SprintIndex:=TJSONObject.Create; VersionIndex:=TJSONObject.Create;
+  Ranked:=TStringList.Create; PlanningByCard:=TFPList.Create;
   try
   try
     Board:=TJSONObject.Create; Result.Add('board',Board);
@@ -6756,6 +6786,7 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Str(Package,'subject'),
         'description',Str(Obj(Package,'description'),'raw'),'sort',I]);
       Cards.Add(Card);
+      Planning:=nil;
       SprintId:=ReadPlanning('sprint','finishDate','goal',Sprints,SprintIndex);
       VersionId:=ReadPlanning('version','endDate','notes',Versions,VersionIndex);
       if (SprintId<>'') or (VersionId<>'') then
@@ -6765,6 +6796,10 @@ begin
         if SprintId<>'' then Planning.Add('sprintId',SprintId);
         if VersionId<>'' then Planning.Add('releaseId',VersionId);
       end;
+      PlanningByCard.Add(Planning);
+      Value:=Package.Find('position');
+      if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
+        Ranked.AddObject(IntToStr(Cards.Count-1),Package);
       Name:=ImportAuthorIdentity(Authors,Str(Obj(Links,'author'),'title'));
       if Name<>'' then Card.Add('userId',Name);
       Assignees:=TJSONArray.Create; Card.Add('assignees',Assignees);
@@ -6856,10 +6891,11 @@ begin
     end;
     if ProjectTitle='' then ProjectTitle:='OpenProject work packages';
     Board.Add('title',ProjectTitle);
+    ImportBacklogRanks;
     if PlanningCards.Count=0 then Board.Delete('scrumTransfer');
     if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
   except Result.Free; raise; end;
-  finally SprintIndex.Free; VersionIndex.Free; end;
+  finally PlanningByCard.Free; Ranked.Free; SprintIndex.Free; VersionIndex.Free; end;
 end;
 
 function ZenkitImport(const Source: TJSONData): TJSONObject;
