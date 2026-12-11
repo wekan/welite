@@ -2292,6 +2292,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Linked SQLite HTTP tests also verify fallback for extra tokens, unfinished
   comments, and inputs too short for their declared dimensions. Complete
   trailing comments remain supported.
+  The HTTP suite verifies detection of generic uppercase .XBM uploads
+  and the dimensions of workbook previews.
 
 - Recognize .sunras, .im1, .im8 and .im24 uploads and the image/x-ora-rasf
   media type for Sun raster thumbnails and workbook previews.
@@ -2303,7 +2305,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Reject compressed files that cannot contain the advertised pixel data
   before allocating the decoded image.
   The CLI SQLite HTTP suite also verifies fallback for this case.
-  Linked SQLite coverage also checks monochrome pixels and an escaped
+  Linked and CLI SQLite coverage also checks monochrome pixels and an escaped
   grayscale byte in workbook previews.
 
 - Generate attachment thumbnails and workbook previews for uncompressed

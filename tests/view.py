@@ -2333,21 +2333,24 @@ def http_checks(server, tmp, backend):
             assert request('POST', '%s/attachments/%s/delete' % (card_path, ff_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: farbfeld thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         xbm_header = b'#define sample_width 2\n#define sample_height 1\n'
-        for definition, expected in (
-            (b'static char sample_bits[] = {0x01};', 200),
-            (b'static short sample_bits[] = {0x0001,};', 200),
-            (b'static char sample_bits[] = {,0x01};', 302),
-            (b'static char sample_bits[] = {0x01}; /* comment */', 200),
-            (b'static char sample_bits[] = {0x01}; extra', 302),
-            (b'static char sample_bits[] = {0x01}; /* incomplete', 302),
+        for mime, definition, expected in (
+            ('image/x-xbitmap', b'static char sample_bits[] = {0x01};', 200),
+            ('application/octet-stream', b'static short sample_bits[] = {0x0001,};', 200),
+            ('image/x-xbitmap', b'static char sample_bits[] = {,0x01};', 302),
+            ('image/x-xbitmap', b'static char sample_bits[] = {0x01}; /* comment */', 200),
+            ('image/x-xbitmap', b'static char sample_bits[] = {0x01}; extra', 302),
+            ('image/x-xbitmap', b'static char sample_bits[] = {0x01}; /* incomplete', 302),
         ):
             payload = xbm_header + definition
-            status, _, page, _ = upload('sample.xbm', 'image/x-xbitmap', payload, owner)
+            status, _, page, _ = upload('sample.XBM', mime, payload, owner)
             assert status == 200
             xbm_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
             xbm_url = '/cdn/storage/attachments/' + xbm_id.decode()
             assert request('GET', xbm_url + '/thumbnail', cookie=owner)[0] == expected
-            assert len(new_workbook_previews()) == int(expected == 200)
+            previews = new_workbook_previews()
+            assert len(previews) == int(expected == 200)
+            for png in previews:
+                assert struct.unpack('>II', png[16:24]) == (2, 1)
             assert request('GET', xbm_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, xbm_id.decode()), {}, cookie=owner)[0] == 200
         oversized_xbm = b'#define sample_width 4096\n#define sample_height 2048\nstatic char sample_bits[] = {0x01};'
