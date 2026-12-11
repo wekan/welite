@@ -28,7 +28,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   also cover greedy and lazy bounded non-capturing ranges over these groups.
   Bounded ranges also preserve the final numbered or named capture. Tests
   verify that skipping a group leaves its capture unset. The tests also
-  cover a lazy open-ended repeat over a consuming variable-width group.
+  cover a lazy open-ended repeat over a consuming variable-width group. Coverage
+  also verifies the final capture after 64 required iterations.
 
 ## Atomic cross-board REST card moves
 
