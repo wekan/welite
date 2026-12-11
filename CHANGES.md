@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The shared Linear and ClickUp CSV cases passed in macOS WebKit, covering
+  imported task details and the selected fields returned on export.
+
 - Preserve Linear creator names on CSV import and export. Chromium verified
   the original name and a blank Creator column when people are excluded.
 
