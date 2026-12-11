@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve Linear project IDs as text on CSV import and export. Chromium
+  verified leading zeros and omission when custom fields are excluded.
+
 - Four card custom-field tests passed in macOS WebKit on WeLite and Weddy.
   They cover checkbox edits and removal, currency saves, date tooltip labels
   and layout persistence.
