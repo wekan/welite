@@ -8771,7 +8771,14 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
   begin
     Result:='';
     for C:=0 to Csv.ColCount[0]-1 do
-      if SameText(Trim(Csv.Cells[C,0]),Header) then Exit(Trim(Csv.Cells[C,I]));
+      if SameText(Trim(Csv.Cells[C,0]),Header) then
+      begin
+        Result:=Trim(Csv.Cells[C,I]);
+        if (FormatName='linear') and (I>0) and (Length(Result)>1) and (Result[1]='''') and
+          (Pos(UTF8Encode(Copy(UTF8Decode(Result),2,1)),'+-=@∑√∏<>＜＞≤≥＝≠±÷×')>0) then
+          Delete(Result,1,1);
+        Exit;
+      end;
   end;
   procedure AddNamed(Rows:TJSONArray;const Id,Key,Value:string);
   var C:Integer;

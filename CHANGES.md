@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Restore original Linear CSV text when an apostrophe was added for
+  spreadsheet safety. Chromium verified that the exported quoted text
+  reimports as the original card description.
+
 - Name unsupported Linear CSV columns in import recovery. The shared
   Chromium case verifies that recognized fields still import.
 
