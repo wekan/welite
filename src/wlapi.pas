@@ -9016,7 +9016,7 @@ begin
             if TryStrToFloat(Raw,Estimate,Decimal) and not IsNan(Estimate) and not IsInfinite(Estimate) then
               AddTaskField('linear-estimate','Estimate','number',TJSONFloatNumber.Create(Estimate))
             else if Length(PlanningLosses)<12000 then
-              PlanningLosses:=PlanningLosses+'/rows/'+IntToStr(I)+'/Estimate: Linear estimate is not a number'+LineEnding;
+              PlanningLosses:=PlanningLosses+'/rows/'+IntToStr(I)+'/Estimate: Linear estimate "'+Raw+'" is not a number'+LineEnding;
           end;
           Raw:=Cell('Project');
           if Raw<>'' then AddTaskField('linear-project','Project','text',TJSONString.Create(Raw));

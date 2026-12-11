@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Include the invalid Linear estimate in import recovery. Chromium verified
+  that the issue still imports and exports with a blank estimate.
+
 - Report unsupported Linear CSV priorities without storing them on the
   imported card. The shared Linear and ClickUp Chromium cases passed.
 
