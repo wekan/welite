@@ -2278,7 +2278,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Use MuPDF’s `mutool` for PDF attachment indexing when `pdftotext` is
   unavailable, with the same page, input, output and timeout limits.
-  The linked SQLite HTTP suite passed with MuPDF 1.28.7 and no `pdftotext`,
+  Linked and CLI SQLite HTTP suites passed with MuPDF 1.28.7 and no `pdftotext`,
   verifying search after upload and removal of indexed text after deletion.
   On Unix, skip non-executable files on PATH so they cannot mask a usable
   extractor later on PATH or prevent the MuPDF fallback.
