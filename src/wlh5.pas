@@ -722,6 +722,127 @@ begin
   if Length(R) = 1 then Result := R[0][0] else Result := '';
 end;
 
+const DeliveryParts = 'board,actor,card,list,swimlane,details,dates,link';
+  DeliveryIntervals = '5,10,15,30,60,120,240,480,720,1440';
+
+function DeliveryGroups(const Channel:string):string;
+begin
+  Result:='none,card,board';
+  if Channel='email' then Result:=Result+',all';
+end;
+
+function MemberDeliveryContent(Db:TWLDb; Words:TWLTranslator; const UserId:string; Saved:Boolean):string;
+var Channel, Part, Prefix, Current:string; Parts:TJSONData; I:Integer;
+  function SelectField(const Key, Name, Options, LabelKey:string):string;
+  var Option:string;
+  begin
+    Result:='<label>'+E(Words.Text(LabelKey,Name))+'<select class="js-delivery-'+Key+'" name="'+Name+'">'+
+      '<option value="">'+E(Words.Text('default','Default'))+'</option>';
+    for Option in Options.Split([',']) do
+      Result:=Result+'<option value="'+Option+'"'+IfThen(Current=Option,' selected','')+'>'+
+        E(Words.Text(LabelKey+'-'+Option,Option))+'</option>';
+    Result:=Result+'</select></label>';
+  end;
+begin
+  Result:='<h2 id="notification-settings">'+E(Words.Text('notifications','Notifications'))+'</h2>';
+  if Saved then Result:=Result+'<p class="js-profile-saved" role="status">'+E(Words.Text('saved','Saved'))+'</p>';
+  for Channel in ['email','tray'] do
+  begin
+    Prefix:='notificationDelivery.'+Channel+'.';
+    Result:=Result+'<form class="js-delivery-form js-member-delivery" method="post" action="/profile/notifications" data-channel="'+Channel+'">'+
+      '<input type="hidden" name="channel" value="'+Channel+'"><input class="js-browser-timezone" type="hidden" name="browserTimezone">'+
+      '<h3>'+E(Words.Text(IfThen(Channel='email','email','notification-settings-tray'),Channel))+'</h3>';
+    Current:=ProfileField(Db,UserId,Prefix+'grouping');
+    Result:=Result+SelectField('grouping','grouping',DeliveryGroups(Channel),'notification-delivery-grouping');
+    Current:=ProfileField(Db,UserId,Prefix+'schedule');
+    Result:=Result+SelectField('schedule','schedule','immediate,interval,daily','notification-delivery-schedule');
+    Current:=ProfileField(Db,UserId,Prefix+'intervalMinutes');
+    Result:=Result+SelectField('interval','intervalMinutes',DeliveryIntervals,'notification-delivery-interval');
+    Current:=ProfileField(Db,UserId,Prefix+'layout');
+    Result:=Result+SelectField('layout','layout','classic,clear','notification-delivery-layout');
+    for Part in ['dailyTime','quietStart','quietEnd'] do
+      Result:=Result+'<label>'+E(Words.Text('notification-delivery-'+
+        IfThen(Part='dailyTime','daily-time',IfThen(Part='quietStart','quiet-from','quiet-to')),Part))+
+        '<input type="time" name="'+Part+'" value="'+HtmlAttr(ProfileField(Db,UserId,Prefix+Part))+'"></label>';
+    Parts:=nil;
+    Current:=ProfileField(Db,UserId,Prefix+'parts');
+    if Current<>'' then try Parts:=GetJSON(Current); except end;
+    try
+      Result:=Result+'<fieldset><legend>'+E(Words.Text('notification-delivery-parts','Parts'))+'</legend>'+
+        '<label><input class="js-delivery-parts-default" type="checkbox" name="partsDefault" value="true"'+
+        IfThen(Parts=nil,' checked','')+'>'+E(Words.Text('default','Default'))+'</label>';
+      for Part in DeliveryParts.Split([',']) do
+      begin
+        Current:='';
+        if Parts is TJSONArray then
+          for I:=0 to Parts.Count-1 do if Parts.Items[I].AsString=Part then Current:=' checked';
+        Result:=Result+'<label><input class="js-delivery-part" type="checkbox" name="parts" value="'+Part+'"'+Current+'>'+
+          E(Words.Text('notification-delivery-part-'+Part,Part))+'</label>';
+      end;
+    finally Parts.Free; end;
+    Result:=Result+'</fieldset><button class="js-delivery-save primary" type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
+  end;
+  Result:=Result+'<form class="js-member-webhook" method="post" action="/profile/notifications">'+
+    '<input type="hidden" name="channel" value="webhook"><h3>'+E(Words.Text('outgoing-webhooks','Outgoing webhooks'))+'</h3>'+
+    '<label><input type="checkbox" name="hideIdentity" value="true"'+
+    IfThen(ProfileField(Db,UserId,'webhookHideIdentity')='1',' checked','')+'>'+
+    E(Words.Text('webhook-hide-identity','Hide my identity'))+'</label><button class="js-webhook-hide-save primary" type="submit">'+
+    E(Words.Text('save','Save'))+'</button></form>';
+end;
+
+function SaveMemberDelivery(Db:TWLDb; const UserId:string; Form:TStrings):Boolean;
+var Channel, Key, Value, Zone:string; Data:TJSONObject; Parts:TJSONArray; I:Integer;
+begin
+  Channel:=Form.Values['channel'];
+  if Channel='webhook' then
+    Exit(SetProfileField(Db,UserId,'webhookHideIdentity',IfThen(Form.Values['hideIdentity']='true','true','false')));
+  Result:=False;
+  if not MatchStr(Channel,['email','tray']) then Exit;
+  Data:=TJSONObject.Create;
+  try
+    for Key in ['grouping','schedule','intervalMinutes','layout','dailyTime','quietStart','quietEnd'] do
+    begin
+      Value:=Form.Values[Key];
+      if Value='' then Continue;
+      case Key of
+        'grouping': if not MatchStr(Value,DeliveryGroups(Channel).Split([','])) then Exit;
+        'schedule': if not MatchStr(Value,['immediate','interval','daily']) then Exit;
+        'intervalMinutes': if not MatchStr(Value,DeliveryIntervals.Split([','])) then Exit;
+        'layout': if not MatchStr(Value,['classic','clear']) then Exit;
+        else if (Length(Value)<>5) or (Value[3]<>':') or
+          not (Value[1] in ['0'..'2']) or not (Value[2] in ['0'..'9']) or
+          (Copy(Value,1,2)>'23') or not (Value[4] in ['0'..'5']) or not (Value[5] in ['0'..'9']) then Exit;
+      end;
+      if Key='intervalMinutes' then Data.Add(Key,StrToInt(Value)) else Data.Add(Key,Value);
+    end;
+    if Form.Values['partsDefault']<>'true' then
+    begin
+      Parts:=TJSONArray.Create;
+      Data.Add('parts',Parts);
+      for I:=0 to Form.Count-1 do if Form.Names[I]='parts' then
+      begin
+        Value:=Form.ValueFromIndex[I];
+        if not MatchStr(Value,DeliveryParts.Split([','])) then Exit;
+        Parts.Add(Value);
+      end;
+    end;
+    Zone:=ProfileField(Db,UserId,'notificationDelivery.'+Channel+'.timezone');
+    if (Zone='') and ((Data.Find('schedule')<>nil) or (Data.Find('quietStart')<>nil)) then
+    begin
+      Value:=Form.Values['browserTimezone'];
+      if (Value<>'') and (Length(Value)<=128) then
+      begin
+        for I:=1 to Length(Value) do
+          if not (Value[I] in ['a'..'z','A'..'Z','0'..'9','/','_','+','-']) then Exit;
+        Zone:=Value;
+      end;
+    end;
+    if Zone<>'' then Data.Add('timezone',Zone);
+    Result:=SetProfileField(Db,UserId,'notificationDelivery.'+Channel,Data.AsJSON);
+  finally Data.Free; end;
+end;
+
+
 const
   // dateFormatSettings.js weekDays: Sunday first, as profile.startDayOfWeek counts.
   WEEKDAY_KEYS: array[0..6] of string = ('sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday');
@@ -1343,6 +1464,7 @@ begin
       '<li><a class="board-header-btn js-open-archived-board" href="/allboards/archive"><i class="fa fa-archive"></i> ' +
       E(Words.Text('archives', 'Archives')) + '</a></li>' +
       '<li><a class="js-edit-profile" href="#"><i class="fa fa-user"></i> ' + E(Words.Text('edit-profile', 'Edit Profile')) + '</a></li>' +
+      '<li><a href="/profile#notification-settings">'+E(Words.Text('notifications','Notifications'))+'</a></li>' +
       '<li><a href="/profile/history"><i class="fa fa-history"></i> ' + E(Words.Text('history', 'History')) + '</a></li>' +
       '<li><a class="js-change-password" href="/profile/password"><i class="fa fa-key"></i> ' +
       E(Words.Text('changePasswordPopup-title', 'Change Password')) + '</a></li>' +
@@ -14342,6 +14464,11 @@ begin
     SendJsonAnswer(Response, 200, '{"result":null}');
     Exit;
   end;
+  if Name = 'setNotificationDelivery' then
+  begin
+    SendJsonAnswer(Response,400,'{"error":"invalid-notification-delivery"}');
+    Exit;
+  end;
   if Name = 'setLanguage' then
   begin
     // server/models/users.js: [language], a supported one, as profile.language.
@@ -16045,6 +16172,17 @@ begin
   end;
   // editProfilePopup's form: the user's own name and initials, and the
   // username and address where they may be changed; back where it was sent from.
+  if Path = '/profile/notifications' then
+  begin
+    if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
+    if not Html5User(T.Db,Request,S) then Exit;
+    if SaveMemberDelivery(T.Db,S.UserId,Request.ContentFields) then Back:='/profile?saved=notifications#notification-settings'
+    else Back:='/profile?error=notification-delivery-invalid';
+    Response.Code:=303;
+    Response.SetCustomHeader('Location',Back);
+    SendResponse(Response);
+    Exit(True);
+  end;
   if Path = '/profile' then
   begin
     if not (ResolveTenant(Request, T) and TenantOpen(T)) then Exit;
@@ -17284,7 +17422,7 @@ begin
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
     (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/security') or
-    (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
+    (Path = '/profile') or (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
   // A session in the URL is the HTML4 view's: that page keeps its own view.
   if Request.QueryFields.Values['sessionId'] <> '' then Exit;
   if not (ResolveTenant(Request, T) and TenantOpen(T)) then Exit;
@@ -17379,6 +17517,12 @@ begin
       else
         Send(200, Page(Request, Language, Words, S, Words.Text('layout', 'Layout'), '', AppearanceContent(T.Db, Words),
           AdminQuickAccess(Words, Words.Text('settings', 'Settings'), Words.Text('appearance', 'Appearance'))));
+      Exit;
+    end;
+    if Path = '/profile' then
+    begin
+      Send(200,Page(Request,Language,Words,S,Words.Text('notifications','Notifications'),'',
+        MemberDeliveryContent(T.Db,Words,S.UserId,Request.QueryFields.Values['saved']='notifications')));
       Exit;
     end;
     if Path = '/profile/password' then

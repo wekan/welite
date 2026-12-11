@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Edit member notification preferences and webhook identity visibility on
+  the profile page. WebKit verifies saving an email schedule, restoring
+  inherited defaults, and hiding the member's identity from webhook settings.
+
 - Run the shared REST fixture for login, board and card reads, card
   creation, editing and deletion, and access checks.
 
