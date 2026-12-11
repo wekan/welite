@@ -8085,10 +8085,10 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
   end;
 
 function PivotalImport(const Source: TJSONData): TJSONObject;
-var Csv: TCSVDocument; Board, Authors, Card, Comment: TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People: TJSONArray;
-  I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId: string;
-  Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
+var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer: TJSONObject;
+  Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards: TJSONArray;
+  I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
+  Unfinished,Seen:TStringList; Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
   function Cell(const Header: string): string;
   var C: Integer;
   begin
@@ -8119,6 +8119,8 @@ begin
   Csv:=TCSVDocument.Create;
   Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
   PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
+  Unfinished:=TStringList.Create; Seen:=TStringList.Create;
+  Unfinished.CaseSensitive:=True; Seen.CaseSensitive:=True;
   Result:=TJSONObject.Create;
   try
     try
@@ -8138,6 +8140,18 @@ begin
       Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
       for I:=1 to Csv.RowCount-1 do
       begin
+        IterationId:=Cell('Iteration');
+        if (Cell('Title')<>'') and (IterationId<>'') and (Length(IterationId)<=200) and
+          (Pos(#0,IterationId)=0) and not SameText(Cell('Current State'),'accepted') and
+          (Unfinished.IndexOf(IterationId)<0) then Unfinished.Add(IterationId);
+      end;
+      Sprints:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
+      Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
+        'sprints',Sprints,'releases',TJSONArray.Create,'cards',PlanningCards]);
+      Board.Add('scrumTransfer',Transfer);
+      PlanningLosses:='';
+      for I:=1 to Csv.RowCount-1 do
+      begin
         Title:=Cell('Title');
         if Title='' then Continue;
         Id:=Cell('Id'); if Id='' then Id:='row-'+IntToStr(I);
@@ -8147,6 +8161,36 @@ begin
         Card:=TJSONObject.Create(['_id',Id,'listId',Stage,'title',Title,'description',Cell('Description'),
           'requestedBy',Cell('Requested By'),'sort',I,'dueComplete',SameText(Stage,'Accepted')]);
         Cards.Add(Card);
+        IterationId:=Cell('Iteration');
+        if (IterationId<>'') and (Length(IterationId)<=200) and (Pos(#0,IterationId)=0) then
+        begin
+          if Seen.IndexOf(IterationId)<0 then
+          begin
+            Seen.Add(IterationId);
+            if Unfinished.IndexOf(IterationId)>=0 then
+            begin
+              Sprint:=TJSONObject.Create(['_id',IterationId,'name',Copy('Iteration '+IterationId,1,200),
+                'state','planned','provenance',TJSONObject.Create(['system','pivotal','recordId',IterationId])]);
+              Sprints.Add(Sprint);
+              ImportEnglishDate(Sprint,'plannedStart',Cell('Iteration Start'));
+              ImportEnglishDate(Sprint,'plannedEnd',Cell('Iteration End'));
+              if (Sprint.Get('plannedEnd','')<>'') and
+                (Sprint.Get('plannedStart','')>Sprint.Get('plannedEnd','')) then
+              begin
+                Sprint.Delete('plannedStart'); Sprint.Delete('plannedEnd');
+                if Length(PlanningLosses)<12000 then
+                  PlanningLosses:=PlanningLosses+'/iterations/'+IterationId+': reversed planned dates were omitted'+LineEnding;
+              end;
+              if Length(PlanningLosses)<12000 then
+                PlanningLosses:=PlanningLosses+'/iterations/'+IterationId+': iteration has no state and was imported as planned'+LineEnding;
+            end
+            else if Length(PlanningLosses)<12000 then
+              PlanningLosses:=PlanningLosses+'/iterations/'+IterationId+
+                ': iteration contains only accepted stories and was skipped because the export lacks snapshots'+LineEnding;
+          end;
+          if Unfinished.IndexOf(IterationId)>=0 then
+            PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',TJSONObject.Create(['sprintId',IterationId])]));
+        end;
         People:=TJSONArray.Create; Card.Add('assignees',People);
         for J:=0 to Csv.ColCount[0]-1 do
           if SameText(Trim(Csv.Cells[J,0]),'Owned By') then
@@ -8201,8 +8245,10 @@ begin
           end;
         end;
       end;
+      if Sprints.Count=0 then Board.Delete('scrumTransfer');
+      if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
     except Result.Free; raise; end;
-  finally PriorityPattern.Free; Csv.Free; end;
+  finally Seen.Free; Unfinished.Free; PriorityPattern.Free; Csv.Free; end;
 end;
 
 function RedmineImport(const Source: TJSONData): TJSONObject;

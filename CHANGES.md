@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import Pivotal Tracker iterations with unfinished stories as planned
+  Scrum sprints. Preserve story assignments and dates and record why
+  accepted-only iterations are skipped. The shared Chromium round trip passed.
+
 - Export OpenProject blocking relations between selected work packages.
   Shared Chromium coverage verified direction, deduplication and omission
   when dependencies are excluded.
