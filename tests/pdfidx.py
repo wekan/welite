@@ -66,7 +66,12 @@ printf 'preferred\n'
         pdf = work / 'text.pdf'
         pdf.write_bytes(sample_pdf())
         subprocess.run([work / 'probe', 'PDF indexed quartz', pdf], env=env, check=True)
-        print('PASS: PDFKit extracts text with neither command-line tool on PATH')
+        expected = b'PDF indexed quartz'
+        for limit, output in [(len(expected), expected), (len(expected) - 1, b'')]:
+            result = subprocess.run([work / 'probe', '--extract-pdfkit', pdf, str(limit)],
+                                    env=env, check=True, stdout=subprocess.PIPE)
+            assert result.stdout == output, result.stdout
+        print('PASS: PDFKit extracts text without command-line tools and honors the exact byte limit')
     extractor('mutool', "printf 'fallback\n'")
     decoy = work / 'pdftotext'
     decoy.write_text("#!/bin/sh\nprintf 'wrong extractor\n'\n")

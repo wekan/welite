@@ -29,6 +29,7 @@ var Pool: NSAutoreleasePool; Data: NSData; Document: PDFDocument;
   Utf8: PAnsiChar; Chunk: string;
 begin
   Result := '';
+  if Limit <= 0 then Exit;
   Pool := NSAutoreleasePool.alloc.init;
   try
     Name := NSString(NSString.stringWithUTF8String(PChar(FileName)));
@@ -51,11 +52,16 @@ begin
         if Text = nil then Continue;
         Bytes := Text.lengthOfBytesUsingEncoding(NSUTF8StringEncoding);
         if Bytes = 0 then Continue;
-        if Bytes >= NSUInteger(Limit - Length(Result)) then Exit('');
+        if Result <> '' then
+        begin
+          if Length(Result) = Limit then Exit('');
+          Result := Result + #10;
+        end;
+        if Bytes > NSUInteger(Limit - Length(Result)) then Exit('');
         Utf8 := Text.UTF8String;
         if Utf8 = nil then Exit('');
         SetString(Chunk, Utf8, Bytes);
-        Result := Result + Chunk + #10;
+        Result := Result + Chunk;
       end;
     finally
       Document.release;
