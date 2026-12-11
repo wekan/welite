@@ -658,5 +658,9 @@ begin
   end;
   ExpectReplacement(StringOfChar('a',2000)+'!','(?:a{1000}){2}','','matched','matched!');
   ExpectReplacement(StringOfChar('a',1999),'(?:a{1000}){2}','','matched',StringOfChar('a',1999));
+  ExpectReplacement(StringOfChar('a',1000)+StringOfChar('A',1000)+'!',
+    '(a{1000}){2}','i','$1',StringOfChar('A',1000)+'!');
+  ExpectReplacement(StringOfChar('a',1000)+StringOfChar('A',1000)+'!',
+    '(?<last>a{1000}){2}','i','$<last>',StringOfChar('A',1000)+'!');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

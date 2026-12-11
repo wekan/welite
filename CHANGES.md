@@ -19,7 +19,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Nested exact String Template repeats
 
 - Regression coverage verifies a 2,000-character nested exact literal
-  repeat and a one-character-short subject, with and without PCRE2.
+  repeat and a one-character-short subject, with and without PCRE2. The tests
+  also verify the final iteration for numbered and named captures.
 
 ## Atomic cross-board REST card moves
 
