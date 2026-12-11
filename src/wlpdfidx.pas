@@ -17,8 +17,8 @@ const
   MaxInput = 64 * 1024 * 1024;
   MaxPages = 200;
   TimeoutMs = 10000;
-var Child: TProcess; Source: TPrivateTempStream; Text: TMemoryStream;
-  Path: string; Started: QWord; Active: Boolean; OutBytes, ErrBytes: Integer;
+var Source: TPrivateTempStream;
+  Path, Poppler, MuPDF: string; Started: QWord;
   Buffer: array[0..8191] of Byte;
 
   function FindExtractor(const Name: string): string;
@@ -51,12 +51,83 @@ var Child: TProcess; Source: TPrivateTempStream; Text: TMemoryStream;
     if Result > 0 then Result := Pipe.Read(Buffer, Result);
   end;
 
+  function Extract(const Executable: string; IsPoppler: Boolean): string;
+  var Child: TProcess; Text: TMemoryStream;
+    Active: Boolean; OutBytes, ErrBytes: Integer;
+  begin
+    Result := '';
+    if Executable = '' then Exit;
+    Child := nil;
+    Text := nil;
+    try
+      try
+        Child := TProcess.Create(nil);
+        Child.Executable := Executable;
+        Child.Options := [poUsePipes, poNoConsole];
+        if IsPoppler then
+        begin
+          Child.Parameters.Add('-q');
+          Child.Parameters.Add('-f');
+          Child.Parameters.Add('1');
+          Child.Parameters.Add('-l');
+          Child.Parameters.Add(IntToStr(MaxPages));
+          Child.Parameters.Add('-enc');
+          Child.Parameters.Add('UTF-8');
+          Child.Parameters.Add('-nopgbrk');
+          Child.Parameters.Add(Path);
+          Child.Parameters.Add('-');
+        end
+        else
+        begin
+          Child.Parameters.Add('draw');
+          Child.Parameters.Add('-q');
+          Child.Parameters.Add('-F');
+          Child.Parameters.Add('txt');
+          Child.Parameters.Add(Path);
+          Child.Parameters.Add('1-' + IntToStr(MaxPages));
+        end;
+        Text := TMemoryStream.Create;
+        Child.Execute;
+        repeat
+          if GetTickCount64 - Started >= TimeoutMs then Exit;
+          Active := Child.Running;
+          OutBytes := ReadAvailable(Child.Output);
+          if OutBytes > Limit - Text.Size then Exit;
+          if OutBytes > 0 then Text.WriteBuffer(Buffer, OutBytes);
+          ErrBytes := ReadAvailable(Child.Stderr);
+          if (OutBytes <= 0) and (ErrBytes <= 0) then
+          begin
+            if not Active then Break;
+            Sleep(5);
+          end;
+        until False;
+        if (Child.ExitStatus = 0) and (Text.Size > 0) then
+          SetString(Result, PChar(Text.Memory), Text.Size);
+      except
+        on E: Exception do Result := '';
+      end;
+    finally
+      if (Child <> nil) and Child.Running then
+      begin
+        {$IFDEF UNIX}
+        fpKill(Child.ProcessID, SIGKILL);
+        {$ELSE}
+        Child.Terminate(1);
+        {$ENDIF}
+        Child.WaitOnExit;
+      end;
+      Child.Free;
+      Text.Free;
+    end;
+  end;
+
 begin
   Result := '';
   if (Input.Size <= 0) or (Input.Size > MaxInput) or (Limit <= 0) then Exit;
+  Poppler := FindExtractor('pdftotext');
+  MuPDF := FindExtractor('mutool');
+  if (Poppler = '') and (MuPDF = '') then Exit;
   Source := nil;
-  Child := nil;
-  Text := nil;
   Path := '';
   try
     try
@@ -66,66 +137,14 @@ begin
       Path := Source.ReleaseFile;
       FreeAndNil(Source);
 
-      Child := TProcess.Create(nil);
-      Child.Executable := FindExtractor('pdftotext');
-      Child.Options := [poUsePipes, poNoConsole];
-      if Child.Executable <> '' then
-      begin
-        Child.Parameters.Add('-q');
-        Child.Parameters.Add('-f');
-        Child.Parameters.Add('1');
-        Child.Parameters.Add('-l');
-        Child.Parameters.Add(IntToStr(MaxPages));
-        Child.Parameters.Add('-enc');
-        Child.Parameters.Add('UTF-8');
-        Child.Parameters.Add('-nopgbrk');
-        Child.Parameters.Add(Path);
-        Child.Parameters.Add('-');
-      end
-      else
-      begin
-        Child.Executable := FindExtractor('mutool');
-        if Child.Executable = '' then Exit;
-        Child.Parameters.Add('draw');
-        Child.Parameters.Add('-q');
-        Child.Parameters.Add('-F');
-        Child.Parameters.Add('txt');
-        Child.Parameters.Add(Path);
-        Child.Parameters.Add('1-' + IntToStr(MaxPages));
-      end;
-      Text := TMemoryStream.Create;
       Started := GetTickCount64;
-      Child.Execute;
-      repeat
-        if GetTickCount64 - Started >= TimeoutMs then Exit;
-        Active := Child.Running;
-        OutBytes := ReadAvailable(Child.Output);
-        if OutBytes > Limit - Text.Size then Exit;
-        if OutBytes > 0 then Text.WriteBuffer(Buffer, OutBytes);
-        ErrBytes := ReadAvailable(Child.Stderr);
-        if (OutBytes <= 0) and (ErrBytes <= 0) then
-        begin
-          if not Active then Break;
-          Sleep(5);
-        end;
-      until False;
-      if (Child.ExitStatus = 0) and (Text.Size > 0) then
-        SetString(Result, PChar(Text.Memory), Text.Size);
+      Result := Extract(Poppler, True);
+      if (Result = '') and (GetTickCount64 - Started < TimeoutMs) then
+        Result := Extract(MuPDF, False);
     except
       on E: Exception do Result := ''; // The original upload remains available.
     end;
   finally
-    if (Child <> nil) and Child.Running then
-    begin
-      {$IFDEF UNIX}
-      fpKill(Child.ProcessID, SIGKILL);
-      {$ELSE}
-      Child.Terminate(1);
-      {$ENDIF}
-      Child.WaitOnExit;
-    end;
-    Child.Free;
-    Text.Free;
     Source.Free;
     if Path <> '' then
     begin

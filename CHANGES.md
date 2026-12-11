@@ -1739,9 +1739,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   files and rejected previews.
 - Preview visual Netpbm PAM attachments, including grayscale, RGB and alpha
   with 8- or 16-bit samples. Downloads retain the original PAM bytes.
-- Index uploaded PDFs for board search when `pdftotext` is available.
-  Failed, oversized or timed-out extractions leave the original upload
-  available for download.
+- Index uploaded PDFs for board search using `pdftotext` or `mutool`.
+  Try `mutool` if `pdftotext` fails or returns no text, within the same
+  extraction deadline. Failed, oversized or timed-out extractions leave the
+  original upload available for download.
 - Index uploaded XLSX worksheets for board search, including referenced
   shared strings, inline cell text and cached formula results. Preserve
   the original workbook for download.
