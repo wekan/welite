@@ -1085,6 +1085,10 @@ rest-comment-threads.e2e.js
 rest-swimlane-move.e2e.js
 rest-list-move.e2e.js
 rest-card-edits-http.e2e.js
+rest-custom-field-cascade-http.e2e.js
+rest-custom-field-delete.e2e.js: custom-field DELETE rejects missing and wrong-board IDs
+rest-custom-field-delete.e2e.js: custom-field DELETE keeps authorization checks
+rest-custom-field-update.e2e.js: custom-field updates preserve authorization
 rest-dropdown-item-delete.e2e.js: dropdown deletion returns JSON 404
 rest-dropdown-item-delete.e2e.js: dropdown deletion preserves authorization
 rest-dropdown-item-update.e2e.js: renaming dropdown options persists
