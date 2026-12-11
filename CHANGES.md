@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - List and swimlane responses include comment counts, latest comment time,
   checklist totals and completion, and live attachment counts. The shared
-  HTTP regression passed, including counts after creation and deletion.
+  HTTP regression passed on linked and CLI SQLite, including counts after
+  creation and deletion.
 
 ## REST attachment lists
 
