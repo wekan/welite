@@ -510,6 +510,7 @@ begin
     'COALESCE(c.swimlaneId,''''),COALESCE(c.sort,0),COALESCE(c.cardNumber,0),c.createdAt,' +
     'COALESCE(label.name,''''),COALESCE(label.color,'''') FROM lists l LEFT JOIN cards c ON c.listId=l.id ' +
     'AND c.boardId=l.boardId AND c.archived=0 AND c.deletedAt IS NULL ' +
+    'AND NOT EXISTS (SELECT 1 FROM swimlanes sw WHERE sw.id=c.swimlaneId AND sw.boardId=c.boardId AND sw.archived=1) ' +
     'LEFT JOIN board_labels label ON label.boardId=c.boardId AND label.id=(' +
     'SELECT bl.id FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId ' +
     'WHERE cl.cardId=c.id ORDER BY bl.id LIMIT 1) WHERE l.boardId=' +

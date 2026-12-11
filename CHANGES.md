@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Keep cards in archived swimlanes out of Bots columns, including cards
+  whose own archive flag is unset in older boards. Chromium verified the
+  behavior in both apps.
+
 - Drag cards between lists in the Bots view using the board’s existing
   move method. Chromium verified the saved destination, preserved swimlane,
   and position after existing destination cards in both apps.
