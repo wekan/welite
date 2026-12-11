@@ -1017,3 +1017,5 @@ attachment-range-streaming.e2e.js
 45-axe-accessibility.e2e.js: keyboard focus is never hidden
 45-axe-accessibility.e2e.js: Board View popup moves keyboard focus
 attachment-thumbnail.e2e.js
+
+board-drag-settings.e2e.js: deny foreign board settings and disabled mixed drag, retain explicit menu moves

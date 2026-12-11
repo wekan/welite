@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Run the shared board drag settings test. Chromium verified that a board
+  with card dragging disabled still accepts explicit menu moves.
+
 - Preserve Linear triage timestamps through CSV import and export. Chromium
   verified UTC normalization and omission when custom fields are excluded.
 
