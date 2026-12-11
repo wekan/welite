@@ -9,6 +9,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Security, Features, and Recovery return a localized 404 title and
   heading for ordinary members. HTTP checks verify Arabic and Finnish
   text, language headers, and the document direction.
+- The native admin HTTP suite sends the current board revision for rename
+  and rollback checks, reaching the transactional mutation in both cases.
 
 ## Bounded REST card field history reads
 

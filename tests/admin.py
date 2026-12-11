@@ -330,14 +330,19 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 assert con.execute("SELECT title FROM boards WHERE id='protected'").fetchone()==('Private title',)
                 con.execute("UPDATE board_members SET isAdmin=1 WHERE boardId='protected'")
             title='Updated "board"'
-            status,_,body=request('PUT',rename,{'title':title})
+            def board_revision():
+                status, headers, _ = request('GET', '/api/boards/protected?token=' + member)
+                assert status == 200 and headers.get('ETag'), (status, headers.keys())
+                return {'If-Match': headers['ETag']}
+
+            status,_,body=request('PUT',rename,{'title':title},extra_headers=board_revision())
             assert status==200 and json.loads(body)=={'_id':'protected','title':title}
             with sqlite3.connect(db) as con:
                 assert con.execute("SELECT title FROM boards WHERE id='protected'").fetchone()==(title,)
                 con.execute("CREATE TRIGGER revoke_rename AFTER UPDATE OF title ON boards "
                             "WHEN NEW.id='protected' BEGIN UPDATE board_members SET isAdmin=0 "
                             "WHERE boardId=NEW.id; END")
-            assert request('PUT',rename,{'title':'Rolled back'})[0]==500
+            assert request('PUT',rename,{'title':'Rolled back'},extra_headers=board_revision())[0]==500
             with sqlite3.connect(db) as con:
                 assert con.execute("SELECT title FROM boards WHERE id='protected'").fetchone()==(title,)
                 assert con.execute("SELECT isAdmin FROM board_members WHERE boardId='protected'").fetchone()==(1,)
