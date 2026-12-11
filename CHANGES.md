@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve valid Jira creator display names in the Jira creator custom
+  field on JSON import. The shared Chromium case verified the stored value.
+
 - Skip Linear cycles containing only completed or canceled issues because
   the CSV lacks sprint snapshots. Shared Chromium coverage verified that
   the issues are still imported without a sprint assignment.

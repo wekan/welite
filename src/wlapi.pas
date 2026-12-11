@@ -6980,6 +6980,13 @@ end;
 
 type EJiraScrumImport=class(EConvertError);
 
+function ContainsJiraCreatorControl(const Value:string):Boolean;
+var C:Char;
+begin
+  for C in Value do if C in [#0..#31,#127] then Exit(True);
+  Result:=False;
+end;
+
 function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
@@ -7479,6 +7486,13 @@ begin
         end;
       end;
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
+      Name:=Str(Obj(JiraFields,'creator'),'displayName');
+      if (Name<>'') and (Name=Trim(Name)) and (Length(UTF8Decode(Name))<=255) and
+        not ContainsJiraCreatorControl(Name) then
+      begin
+        AddNamed(Definitions,'jira-creator','name','Jira creator','text');
+        Fields.Add(TJSONObject.Create(['_id','jira-creator','value',Name]));
+      end;
       AddTimeEstimate('original','Jira original estimate (hours)','originalEstimateSeconds','timeoriginalestimate',OriginalTimeDefined);
       AddTimeEstimate('remaining','Jira remaining estimate (hours)','remainingEstimateSeconds','timeestimate',RemainingTimeDefined);
       for J:=0 to JiraFields.Count-1 do
