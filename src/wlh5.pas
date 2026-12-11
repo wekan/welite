@@ -8943,6 +8943,10 @@ begin
       '<input class="js-swimlane-after" type="hidden" name="after"><textarea class="swimlane-name-input full-line" name="title" rows="2" ' +
       'dir="auto" placeholder="' + HtmlAttr(Words.Text('add-swimlane', 'Add Swimlane')) + '" aria-label="' +
       HtmlAttr(Words.Text('add-swimlane', 'Add Swimlane')) + '" autocomplete="off" required></textarea>' +
+      '<fieldset class="multiline-title-choice"><legend>' + E(Words.Text('add-many-lines-as', 'Add many lines as')) + '</legend>' +
+      '<label><input class="js-multiline-title-mode" type="radio" name="titleMode" value="one" checked> 1 ' +
+      E(Words.Text('swimlane', 'Swimlane')) + '</label><label><input class="js-multiline-title-mode" type="radio" name="titleMode" value="separate"> ' +
+      E(StringReplace(Words.Text('many-items', '__items__'), '__items__', Words.Text('swimlanes', 'Swimlanes'), [rfReplaceAll])) + '</label></fieldset>' +
       '<label class="swimlane-placement-option"><input class="js-swimlane-placement" type="radio" name="placement" value="below" checked>' +
       '<span dir="auto">' + E(Words.Text('below-selected-swimlane', 'Below selected swimlane')) + '</span></label>' +
       '<label class="swimlane-placement-option"><input class="js-swimlane-placement" type="radio" name="placement" value="above">' +
@@ -17160,7 +17164,7 @@ begin
   end
   else if Action = 'add-swimlane' then
     Code := CreateViewSwimlane(T, S.UserId, BoardId, Request.ContentFields.Values['after'],
-      Request.ContentFields.Values['placement'] = 'above', Title, NewId, Error)
+      Request.ContentFields.Values['placement'] = 'above', Title, Request.ContentFields.Values['titleMode'] = 'separate', NewId, Error)
   else if Action = 'add-label' then
   begin
     Code := CreateViewLabel(T, S.UserId, BoardId, Request.ContentFields.Values['name'],

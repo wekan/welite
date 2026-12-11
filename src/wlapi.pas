@@ -288,7 +288,7 @@ function RestoreAllViewCards(const T:TWLTenant;const UserId,BoardId:string;out S
 // A swimlane added from a view (WeKan's swimlaneAddPopup): with board write
 // access, below - or above - AfterId, between it and its neighbour, or last
 // without one; a template-swimlane on a templates board.
-function CreateViewSwimlane(const T:TWLTenant;const UserId,BoardId,AfterId:string;Above:Boolean;const Title:string;
+function CreateViewSwimlane(const T:TWLTenant;const UserId,BoardId,AfterId:string;Above:Boolean;const Title:string;Separate:Boolean;
   out LaneId,Error:string):Integer;
 // A fold the user keeps in their profile, Map[BoardId][Key] (WeKan's
 // collapsedSwimlanes, collapsedLists...): ids only (assertSafeMapKey), on a
@@ -17917,13 +17917,28 @@ begin
   Result:=200;
 end;
 
-function CreateViewSwimlane(const T:TWLTenant;const UserId,BoardId,AfterId:string;Above:Boolean;const Title:string;
+function CreateViewSwimlane(const T:TWLTenant;const UserId,BoardId,AfterId:string;Above:Boolean;const Title:string;Separate:Boolean;
   out LaneId,Error:string):Integer;
-var Lanes:TWLRows;Fmt:TFormatSettings;i,At:Integer;Sort,Stamp:string;Prev,Next:Double;HasPrev,HasNext:Boolean;
+var Lanes:TWLRows;Fmt:TFormatSettings;i,At:Integer;Sql,Stamp,Line,Normalized:string;Titles:TStringArray;Prev,Next,First,Step:Double;HasPrev,HasNext:Boolean;
 begin
   LaneId:='';Error:='';
   if (BoardId='') or (Trim(Title)='') or (Pos(#0,BoardId+AfterId+Title)>0) then begin Error:='Invalid swimlane';Exit(400);end;
   if not BoardCanWrite(T.Db,UserId,BoardId) then begin Error:='Access denied';Exit(403);end;
+  Normalized:=StringReplace(StringReplace(Title,#13#10,#10,[rfReplaceAll]),#13,#10,[rfReplaceAll]);
+  Titles:=nil;
+  if Separate then
+  begin
+    for Line in Normalized.Split([#10]) do
+      if Trim(Line)<>'' then
+      begin
+        SetLength(Titles,Length(Titles)+1);
+        Titles[High(Titles)]:=Trim(Line);
+      end;
+  end
+  else Titles:=[Trim(Normalized)];
+  if (Length(Titles)=0) or (Length(Titles)>100) then begin Error:='Invalid swimlane titles';Exit(400);end;
+  for Line in Titles do
+    if Length(Line)>1000 then begin Error:='Invalid swimlane title';Exit(400);end;
   Fmt:=DefaultFormatSettings;Fmt.DecimalSeparator:='.';Fmt.ThousandSeparator:=#0;
   // swimlaneHeader.js swimlaneAddPopup: below (or above) the chosen swimlane,
   // between it and its neighbour (titleSortIndexes); last without one.
@@ -17936,15 +17951,25 @@ begin
   HasPrev:=At>0;HasNext:=At<Length(Lanes);
   if HasPrev then Prev:=StrToFloatDef(Lanes[At-1][1],0,Fmt);
   if HasNext then Next:=StrToFloatDef(Lanes[At][1],0,Fmt);
-  if HasPrev and HasNext then Sort:=FloatToStr(Prev+(Next-Prev)/2,Fmt)
-  else if HasPrev then Sort:=FloatToStr(Prev+1,Fmt)
-  else if HasNext then Sort:=FloatToStr(Next-1,Fmt)
-  else Sort:='0';
-  LaneId:=NewId;Stamp:=QuotedStr(NowIso);
-  if not T.Db.Exec('BEGIN IMMEDIATE; INSERT INTO swimlanes(id,boardId,title,type,sort,createdAt,modifiedAt) SELECT '+
-    QuotedStr(LaneId)+','+QuotedStr(BoardId)+','+QuotedStr(Title)+',CASE WHEN type=''template-container'' THEN '+
-    '''template-swimlane'' ELSE ''swimlane'' END,'+Sort+','+Stamp+','+Stamp+' FROM boards WHERE id='+QuotedStr(BoardId)+'; '+
-    ContainerActivitySql(T.Db,UserId,BoardId,LaneId,Stamp,'createSwimlane',False)+'COMMIT;') then
+  Step:=1;First:=0;
+  if HasPrev and HasNext then
+  begin
+    Step:=(Next-Prev)/(Length(Titles)+1);
+    First:=Prev+Step;
+  end
+  else if HasPrev then First:=Prev+1
+  else if HasNext then First:=Next-Length(Titles);
+  Stamp:=QuotedStr(NowIso);Sql:='BEGIN IMMEDIATE; ';
+  for i:=0 to High(Titles) do
+  begin
+    LaneId:=NewId;
+    Sql:=Sql+'INSERT INTO swimlanes(id,boardId,title,type,sort,createdAt,modifiedAt) SELECT '+
+      QuotedStr(LaneId)+','+QuotedStr(BoardId)+','+QuotedStr(Titles[i])+',CASE WHEN type=''template-container'' THEN '+
+      '''template-swimlane'' ELSE ''swimlane'' END,'+FloatToStr(First+i*Step,Fmt)+','+Stamp+','+Stamp+
+      ' FROM boards WHERE id='+QuotedStr(BoardId)+'; '+
+      ContainerActivitySql(T.Db,UserId,BoardId,LaneId,Stamp,'createSwimlane',False);
+  end;
+  if not T.Db.Exec(Sql+'COMMIT;') then
   begin T.Db.Exec('ROLLBACK;');LaneId:='';Error:='Could not create swimlane';Exit(500);end;
   Result:=200;
 end;

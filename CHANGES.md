@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Create one multiline swimlane or one per nonblank line.
+  Chromium and macOS WebKit verified preserving line breaks and inserting
+  swimlanes in paste order above or below the selected swimlane.
+
 - Preserve line breaks when renaming swimlanes.
   Chromium and macOS WebKit verified the display, saved value, and
   reopening the multiline editor.
