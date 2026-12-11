@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- WebKit verifies Rules CSV round trips, Trello Butler imports, and n8n
+  and Node-RED workflow imports. The fixture checks unmapped steps and
+  confirms invalid input creates no rules.
+
 - WebKit verifies single and multi-card drags between lists, drops outside
   valid targets, and live card updates in another board tab.
 

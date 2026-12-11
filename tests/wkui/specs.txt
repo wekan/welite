@@ -508,6 +508,7 @@ weddy-specs/27-multiboard-calendar.e2e.js
 weddy-specs/26-auto-list-width.e2e.js
 weddy-specs/24-history.e2e.js
 weddy-specs/03-multidrag-and-live.e2e.js
+weddy-specs/07-rules-import.e2e.js
 weddy-specs/25-live-keeps-details.e2e.js
 
 
