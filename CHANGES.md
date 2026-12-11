@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Card drag and archive browser coverage
+
+- Nine card drag and layout cases and the archived subtask helper board
+  case passed in macOS WebKit on both apps. The drag cases cover list
+  scrolling, cross-list drops, reordering and repeated list collapse.
+  The fast touch-drag test requires Chromium CDP and was skipped.
+
 ## Board filter browser coverage
 
 - Four shared board filter cases passed in macOS WebKit on both apps.
