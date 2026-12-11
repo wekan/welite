@@ -1084,4 +1084,7 @@ rest-bulk-card-placement.e2e.js
 rest-comment-threads.e2e.js
 rest-swimlane-move.e2e.js
 rest-list-move.e2e.js
+rest-card-member-removal.e2e.js: removing an unassigned or nonexistent user succeeds without membership activity
+rest-card-member-removal.e2e.js: removing a deleted user's stale assignment persists and records its ID
+rest-card-member-removal.e2e.js: member removal retains authentication, board access, card scope and assignment guards
 rest-card-list-fields.e2e.js

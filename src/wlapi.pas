@@ -20198,7 +20198,9 @@ begin
   CardId:=aRequest.RouteParams['cardId'];BoardId:=aRequest.RouteParams['boardId'];
   ListId:=aRequest.RouteParams['listId'];TargetId:=aRequest.RouteParams[RouteKey];
   Scope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
-    ' AND listId='+QuotedStr(ListId)+' AND deletedAt IS NULL';
+    ' AND listId='+QuotedStr(ListId)+' AND archived=0 AND deletedAt IS NULL';
+  if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
+  begin SendJson(aResponse,CardNotFound,404);Exit;end;
   Remove:=aRequest.Method='DELETE';
   if not Remove and not EnabledBoardMember(T.Db,BoardId,TargetId) then
   begin SendJson(aResponse,'{"error":"userId is not an active member of this board"}',400);Exit;end;

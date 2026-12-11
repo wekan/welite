@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST card membership and assignment scope
+
+- Archived cards return the same not-found response as other out-of-scope
+  cards. The shared HTTP checks cover stale assignments and repeat removals
+  on linked and CLI SQLite.
+
 ## REST list moves
 
 - Move lists through REST. Cross-board moves place cards in the destination
