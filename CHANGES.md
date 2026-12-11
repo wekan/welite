@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST list and swimlane move scope checks
+
+- The native HTTP suite verifies that move handlers check both board scopes
+  and reject lists and swimlanes outside the source board without writes.
+
 ## Localized HTML5 administrator error pages
 
 - Security, Features, and Recovery return a localized 404 title and

@@ -32,6 +32,8 @@ def run(request, db, token):
         ('GET','/lists/foreignlist/cards_count'),
         ('GET','/swimlanes/foreignlane/cards'),
         ('DELETE','/swimlanes/foreignlane'),
+        ('POST','/swimlanes/foreignlane/move'),
+        ('POST','/lists/foreignlist/move'),
         ('GET','/cards/foreigncard/dependencies'),
         ('GET','/cards/foreigncard/history'),
         ('POST','/cards/foreigncard/dependencies'),
@@ -71,6 +73,15 @@ def run(request, db, token):
             assert "CardFieldHistory(T.Db, UserId, aRequest.RouteParams['boardId'], aRequest.RouteParams['cardId']" in handler
             checked += 1
             continue  # The read helper checks board/card scope before reading history.
+        if name.group(1) in {'ApiSwimlaneMove', 'ApiListMove'}:
+            for board in ('Source', 'Board'):
+                assert f'if not ApiAuthBoard(T,aResponse,UserId,{board},True)' in handler, name.group(1)
+            if name.group(1) == 'ApiSwimlaneMove':
+                assert "' AND boardId='+QuotedStr(Source)" in handler
+            else:
+                assert 'MoveRESTList(T.Db,UserId,Source,Board,ListId,' in handler
+            checked += 1
+            continue
         if name.group(1) == 'ApiBulkCards':
             assert 'if not ApiAuthBoard(' in handler and "FROM lists WHERE '+Guard" in handler
             continue  # The static bulk route has no card ID and checks the list directly.
@@ -83,6 +94,9 @@ def run(request, db, token):
         before = '\n'.join(con.iterdump())
     for method, suffix in cases:
         data = {'title':'attack','text':'attack','value':'attack'} if method in ['POST','PUT'] else None
+        if suffix.endswith('/move'):
+            data = b'{}'
+
         status, _, body = request(method, '/api/boards/protected'+suffix+'?token='+token, data)
         assert status == 404, (method, suffix, status, body)
     assert request('POST', '/api/boards/protected/lists/todo/cards?token='+token, {'title':'attack','swimlaneId':'foreignlane'})[0] == 400
@@ -95,7 +109,7 @@ def run(request, db, token):
     with sqlite3.connect(db) as con:
         current_list = con.execute("SELECT listId FROM cards WHERE id='card'").fetchone()[0]
     assert request('GET', '/api/boards/protected/lists/'+current_list+'/cards/card?token='+token)[0] == 200
-    print('PASS: 30 API cross-board/parent attempts rejected without database changes; valid card still readable')
+    print(f'PASS: {len(cases)} API cross-board/parent attempts rejected without database changes; valid card still readable')
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO checklist_items(id,checklistId,cardId,boardId,title,sort,modifiedAt) VALUES('deleteitem','check','card','protected','Item',0,'now')")
         con.execute("CREATE TRIGGER reject_check_delete AFTER DELETE ON checklists BEGIN SELECT RAISE(FAIL,'test'); END")
