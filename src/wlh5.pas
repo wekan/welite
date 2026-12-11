@@ -4153,6 +4153,8 @@ begin
       RuleMenuLink('js-open-rules-view', '', 'fa-magic', 'rules', 'Rules') +
       RuleMenuLink('js-open-rules-list-view', '?view=list', 'fa-list', 'r-list-view', 'List view') +
       RuleMenuLink('js-open-rules-workflow-view', '?view=workflow', 'fa-sitemap', 'r-workflow-view', 'Workflow view') +
+      IfThen(not SharedSettingOn(Db, 'webhooksDisabled'),
+        RuleMenuLink('js-open-rules-bots-view', '?view=bots', 'fa-android', 'bots', 'Bots'), '') +
       RuleMenuLink('js-open-rules-blocks-view', '?view=blocks', 'fa-puzzle-piece', 'r-blocks-view', 'Blocks') +
       '<li><a class="js-open-rules-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
       '/history?group=rules"><i class="fa fa-history"></i> ' + E(Words.Text('history', 'History')) + '</a></li>' +

@@ -4668,8 +4668,8 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   up.on('click', '.js-open-rules-view, .js-open-rules-list-view', rulesMenuEntry('list'));
   up.on('click', '.js-open-rules-workflow-view', rulesMenuEntry('workflow'));
   up.on('click', '.js-open-rules-import-export', rulesMenuEntry('import'));
-  up.on('click', '.js-open-rules-blocks-view', function () {
-    // Blocks loads its editor on the destination page. Do not carry the
+  up.on('click', '.js-open-rules-blocks-view, .js-open-rules-bots-view', function () {
+    // These views load on the destination page. Do not carry the
     // sidebar over, where it could cover the workspace.
     var close = document.querySelector('.board-sidebar.is-open .js-close-sidebar');
     if (close) close.click();

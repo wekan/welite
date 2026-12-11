@@ -465,7 +465,7 @@ end;
 function RulesPageContent(Db: TWLDb; const UserId, BoardId, View: string; Words: TWLTranslator;
   const Lang: string; out BoardTitle: string): string;
 var R, L: TWLRows; Data, Board, Row, Trig, Act, Copy_: TJSONObject; Rules, Acts, Labels, Boards, Copies, Lists, Lanes, Tokens: TJSONArray;
-  Docs: TJSONArray; i, k: Integer; CanEdit: Boolean; Ids: TStringArray; ShownView, Desc: string; BlockData, BlockRule: TJSONObject; BlockRules: TJSONArray;
+  Docs: TJSONArray; i, k: Integer; CanEdit, WebhooksOff: Boolean; Ids: TStringArray; ShownView, Desc: string; BlockData, BlockRule: TJSONObject; BlockRules: TJSONArray;
 begin
   Result := ''; BoardTitle := '';
   if (BoardId = '') or (Pos(#0, BoardId) > 0) or not BoardCanRead(Db, UserId, BoardId) then Exit;
@@ -474,7 +474,8 @@ begin
   BoardTitle := R[0][1];
   CanEdit := BoardCanAdmin(Db, UserId, BoardId);
   ShownView := View;
-  if (ShownView = 'bots') and SharedSettingOn(Db, 'webhooksDisabled') then ShownView := 'list';
+  WebhooksOff := SharedSettingOn(Db, 'webhooksDisabled');
+  if (ShownView = 'bots') and WebhooksOff then ShownView := 'list';
   if not ((View = 'list') or (View = 'workflow') or (View = 'import') or (View = 'bots') or (View = 'blocks')) then ShownView := 'list';
   Data := TJSONObject.Create;
   BlockData := nil;
@@ -484,6 +485,7 @@ begin
     Data.Add('L', Lang);
     Data.Add('View', ShownView);
     Data.Add('CanEdit', CanEdit);
+    Data.Add('WebhooksOff', WebhooksOff);
     Data.Add('TriggerPalette', Palette(Words, True));
     Data.Add('ActionPalette', Palette(Words, False));
     Tokens := TJSONArray.Create(['{creator}', '{assignees}', '{members}', '{card}', '{list}', '{board}']);

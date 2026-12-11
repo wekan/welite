@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Open Bots directly from Board Settings. Both Rules menus hide the Bots
+  link when webhooks are disabled. The board navigation passed in Chromium.
+
 - Let board admins add and remove bot integrations in Rules. The shared
   Chromium flow passed in both apps.
 
