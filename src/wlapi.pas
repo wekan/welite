@@ -6890,29 +6890,28 @@ begin
       ReadCustomFields;
       Target:=Reference(Obj(Links,'parent'));
       if (Target<>'') and (Target<>Id) then Card.Add('parentId',Target);
-      Data:=Obj(Embedded,'relations');
-      if Data<>nil then
+      Relations:=nil;
+      if Embedded<>nil then Relations:=Embedded.Find('relations');
+      if Relations is TJSONObject then Relations:=TJSONObject(Relations).Find('elements');
+      if Relations is TJSONArray then
       begin
-        Relations:=TJSONObject(Data).Find('elements');
-        if Relations is TJSONArray then
+        Dependencies:=TJSONArray.Create; Card.Add('cardDependencies',Dependencies);
+        for J:=0 to Relations.Count-1 do
         begin
-          Dependencies:=TJSONArray.Create; Card.Add('cardDependencies',Dependencies);
-          for J:=0 to Relations.Count-1 do
-          begin
-            Data:=Relations.Items[J];
-            RelationLinks:=Obj(Data,'_links');
-            if Reference(Obj(RelationLinks,'from'))<>Id then Continue;
-            Target:=Reference(Obj(RelationLinks,'to'));
-            if (Target='') or (Target=Id) then Continue;
-            case Str(TJSONObject(Data),'type') of
-              'blocks': Kind:='blocks';
-              'blocked': Kind:='is-blocked-by';
-              'duplicates': Kind:='duplicates';
-              'duplicated': Kind:='is-duplicated-by';
-              else Kind:='related-to';
-            end;
-            Dependencies.Add(TJSONObject.Create(['cardId',Target,'type',Kind]));
+          Data:=Relations.Items[J];
+          if not (Data is TJSONObject) then Continue;
+          RelationLinks:=Obj(Data,'_links');
+          if Reference(Obj(RelationLinks,'from'))<>Id then Continue;
+          Target:=Reference(Obj(RelationLinks,'to'));
+          if (Target='') or (Target=Id) then Continue;
+          case Str(TJSONObject(Data),'type') of
+            'blocks': Kind:='blocks';
+            'blocked': Kind:='is-blocked-by';
+            'duplicates': Kind:='duplicates';
+            'duplicated': Kind:='is-duplicated-by';
+            else Kind:='related-to';
           end;
+          Dependencies.Add(TJSONObject.Create(['cardId',Target,'type',Kind]));
         end;
       end;
       Activities:=nil;

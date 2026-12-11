@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import OpenProject relations from both arrays and HAL collections. Shared
+  Chromium coverage verified blocking direction and deduplicated export.
+
 - Read OpenProject collection-level custom-field schemas on import and
   preserve numeric and checkbox values. Shared Chromium coverage verified
   the imported field names and types.
