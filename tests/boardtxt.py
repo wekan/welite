@@ -1158,6 +1158,7 @@ def run(request,database,administrator,member,base):
 
     bitmap = (b'#define sample_width 9\n#define sample_height 2\n'
               b'static char sample_bits[] = { 0x01, 0x01, 0x00, 0x01 };')
+    pam = b'P7\nWIDTH 1\nHEIGHT 1\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n' + bytes((255, 0, 0, 128))
     for filename, payload, expected_type, dimensions in (
         ('valid.xbm', bitmap, 'image/x-xbitmap', (9, 2)),
         ('truncated.xbm', bitmap.replace(b'0x00, 0x01', b'0x00'), 'application/octet-stream', None),
@@ -1181,6 +1182,9 @@ def run(request,database,administrator,member,base):
         ('valid.ff', b'farbfeld' + struct.pack('>II4H', 1, 1, 65535, 0, 0, 32768), 'image/farbfeld', (1, 1)),
         ('truncated.farbfeld', b'farbfeld' + struct.pack('>II', 1, 1), 'application/octet-stream', None),
         ('oversized.ff', b'farbfeld' + struct.pack('>II', 0xffffffff, 1), 'application/octet-stream', None),
+        ('valid.PAM', pam, 'image/x-portable-arbitrarymap', (1, 1)),
+        ('truncated.pam', pam[:-1], 'application/octet-stream', None),
+        ('oversized.pam', pam.replace(b'WIDTH 1', b'WIDTH 999999999'), 'application/octet-stream', None),
     ):
         status, _, page = request('GET', card_path+'&sessionId='+administrator)
         assert status == 200

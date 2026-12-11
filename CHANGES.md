@@ -1615,6 +1615,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   previews. Recognize valid .xbm uploads sent as application/octet-stream.
   Native HTTP tests cover pixel output, truncated and oversized input,
   embedded previews, and byte-for-byte original downloads.
+- Recognize valid visual PAM uploads sent as application/octet-stream for
+  thumbnails and Excel previews. Invalid uploads remain downloadable.
 - Preview visual Netpbm PAM attachments, including grayscale, RGB and alpha
   with 8- or 16-bit samples. Downloads retain the original PAM bytes.
 - Index uploaded PDFs for board search when `pdftotext` is available.

@@ -944,11 +944,16 @@ begin
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') then Exit;
+    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.ico' then
+    if Ext = '.pam' then
+    begin
+      if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadPAM(Input, Size, Pixels) then
+        Result := 'image/x-portable-arbitrarymap';
+    end
+    else if Ext = '.ico' then
     begin
       Icon := nil;
       try
