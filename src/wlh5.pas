@@ -5417,7 +5417,7 @@ begin
   Rows := Db.Query('SELECT c.title FROM card_dependencies d JOIN cards c ON c.id=d.targetCardId ' +
     'WHERE d.cardId=' + QuotedStr(SourceCard) + ' AND d.type=''is-blocked-by'' AND c.boardId=' +
     QuotedStr(SourceBoard) + ' AND c.deletedAt IS NULL AND c.archived=0 AND COALESCE(c.dueComplete,0)=0 ' +
-    'AND COALESCE(c.endAt,'''')=''''' + Visible + ' ORDER BY d.rowid;');
+    'AND COALESCE(c.endAt,'''')=''''' + Visible + ' ORDER BY d.targetCardId;');
   Input.OpenBlockerCount := Length(Rows);
   for i := 0 to High(Rows) do
   begin
