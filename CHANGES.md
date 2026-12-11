@@ -18,9 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Nullable String Template repeat coverage
 
-- PCRE2 handles greedy and lazy finite repeats of optional long literals.
-  The portable regression verifies that the current unsupported pattern
-  leaves the template token visible.
+- Greedy and lazy finite repeats of optional long literals work with and
+  without PCRE2. The portable engine uses its existing expansion budget.
 
 ## Nested exact String Template repeats
 

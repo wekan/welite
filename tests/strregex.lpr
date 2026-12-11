@@ -701,12 +701,7 @@ begin
     'x:x'+StringOfChar('a',600)+':$3'+StringOfChar('a',600));
   ExpectReplacement('x'+StringOfChar('a',600)+'y'+StringOfChar('a',1200),
     '((?<prefix>[xy])?a{600}){2,}','','$<prefix>:$1:$3','y:'+StringOfChar('a',600)+':$3');
-  if ParamStr(1)='portable' then
-    ExpectFallback(StringOfChar('a',1200),'(?:(?:a{600})?){1,2}','','X')
-  else
-  begin
-    ExpectReplacement(StringOfChar('a',1200),'(?:(?:a{600})?){1,2}','','X','X');
-    ExpectReplacement(StringOfChar('a',1200),'(?:(?:a{600})?){1,2}?','','X','X'+StringOfChar('a',600));
-  end;
+  ExpectReplacement(StringOfChar('a',1200),'(?:(?:a{600})?){1,2}','','X','X');
+  ExpectReplacement(StringOfChar('a',1200),'(?:(?:a{600})?){1,2}?','','X','X'+StringOfChar('a',600));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

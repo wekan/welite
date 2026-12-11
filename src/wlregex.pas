@@ -1874,7 +1874,14 @@ var
               // empty. It may span several atoms for a fixed-width group.
               if (BodyIndex=Length(Atoms)) and (GroupSearchAnchor or
                  (GroupWidth<>Atoms[GroupStart].GroupWidth) or Atoms[GroupStart].Lazy or Atoms[GroupStart].Assertion or
-                 (Atoms[GroupStart].Kind='R') or (Atoms[GroupStart].OptionalWidth<>0)) then Exit;
+                 (Atoms[GroupStart].Kind='R') or (Atoms[GroupStart].OptionalWidth<>0)) and
+                 not ((RepeatMax<MaxInt) and not GroupSearchAnchor and
+                   (Length(Captures)=GroupCaptures[Depth]) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
+                   (GroupWidth>1) and not Atoms[GroupStart].Lazy and
+                   (Atoms[GroupStart+1].GroupWidth=GroupWidth-1) and
+                   (Atoms[GroupStart+1].Minimum>0) and
+                   (Atoms[GroupStart+1].Minimum=Atoms[GroupStart+1].Maximum) and
+                   not Atoms[GroupStart+1].Assertion and (Atoms[GroupStart+1].Kind<>'R')) then Exit;
               // A consuming iteration cannot return to the search start.
               if GroupSearchAnchor then
               begin

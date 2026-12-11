@@ -232,7 +232,7 @@ so a WeKan link opens the same page in WeLite.
   hosts without PCRE2. Verify variable-width unbounded repeats with nullable
   bodies, and extend finite and unbounded repeat coverage beyond the current
   subject-length and memory budgets. This includes lazy ranges with an inner
-  minimum greater than one and finite repeats of optional long literals
+  minimum greater than one and more complex nullable bodies
   when they exceed the bounded expansion budget;
   the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
