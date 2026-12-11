@@ -15337,7 +15337,7 @@ begin
   begin
     if (Length(Rows) <> 1) or (not RasterAttachment(Rows[0][2]) and not SupportsAttachmentThumbnail(Rows[0][2])) then
       SendJsonAnswer(Response, 404, '{"error":"No thumbnail for this attachment"}')
-    else if not SendAttachmentThumbnail(Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][2]) then
+    else if not SendAttachmentThumbnail(Request, Response, StoreFilePath(T.FilesDir, 'attachme', P[3]), Rows[0][2]) then
     begin
       Response.Code := 302;
       Response.SetCustomHeader('Cache-Control', 'private, no-store');

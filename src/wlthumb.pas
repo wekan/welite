@@ -8,11 +8,11 @@ function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType,
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
 function RenderAttachmentThumbnail(Output: TStream; const Path, MimeType: string;
   PreferWebP: Boolean; out Size: TPoint; out OutputType: string): Boolean;
-function SendAttachmentThumbnail(Response: TResponse; const Path, MimeType: string): Boolean;
+function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const Path, MimeType: string): Boolean;
 
 implementation
 
-uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes;
+uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;
@@ -1948,8 +1948,8 @@ begin
   end;
 end;
 
-function SendAttachmentThumbnail(Response: TResponse; const Path, MimeType: string): Boolean;
-var Output: TMemoryStream; Size: TPoint; OutputType: string;
+function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const Path, MimeType: string): Boolean;
+var Output: TMemoryStream; Size: TPoint; OutputType, Tag: string; Bytes: RawByteString;
 begin
   Output := TMemoryStream.Create;
   try
@@ -1957,9 +1957,19 @@ begin
     Output.Position := 0;
     Response.ContentType := OutputType;
     Response.Code := 200;
-    Response.SetCustomHeader('Cache-Control', 'private, no-store');
+    SetString(Bytes, PAnsiChar(Output.Memory), Output.Size);
+    Tag := '"' + Sha256Hex(Bytes) + '"';
+    Response.SetCustomHeader('Cache-Control', 'private, no-cache');
+    Response.SetCustomHeader('Vary', 'Cookie, Authorization, X-Auth-Token');
+    Response.SetCustomHeader('ETag', Tag);
     Response.SetCustomHeader('X-Content-Type-Options', 'nosniff');
     Response.SetCustomHeader('Content-Security-Policy', 'default-src ''none''; sandbox');
+    if Request.IfNoneMatch = Tag then
+    begin
+      Response.Code := 304;
+      Response.SendContent;
+      Exit(True);
+    end;
     Response.FreeContentStream := True;
     Response.ContentStream := Output;
     Output := nil;

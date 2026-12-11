@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Revalidate authorized thumbnails with a content ETag and private cache
+  policy. Linked SQLite HTTP tests verify a bodyless 304 and confirm that
+  an unauthorized request with the same ETag is still refused.
+
 - Seed the shared thumbnail browser fixtures in WeLite's hashed attachment
   directory. Both cases now reach their cache policy assertions.
 

@@ -2109,7 +2109,13 @@ def http_checks(server, tmp, backend):
         thumb_url = '/cdn/storage/attachments/%s/thumbnail' % wide.decode()
         status, headers, thumbnail, _ = request('GET', thumb_url, cookie=owner)
         assert status == 200
-        assert headers['Cache-Control'] == 'private, no-store' and headers['X-Content-Type-Options'] == 'nosniff'
+        assert headers['Cache-Control'] == 'private, no-cache' and headers['X-Content-Type-Options'] == 'nosniff'
+        assert headers['Vary'] == 'Cookie, Authorization, X-Auth-Token'
+        validator = {'If-None-Match': headers['ETag']}
+        status, cached_headers, cached_body, _ = request('GET', thumb_url, cookie=owner, headers=validator)
+        assert status == 304 and not cached_body and cached_headers['ETag'] == validator['If-None-Match']
+        assert cached_headers['Cache-Control'] == 'private, no-cache'
+        assert request('GET', thumb_url, cookie=stranger, headers=validator)[0] == 404
         webp = load_test_webp(server)
         if os.environ.get('WELITE_TEST_REQUIRE_WEBP') == '1' or (
                 sys.platform == 'win32' and server.with_name('libwebp.dll').is_file()):
