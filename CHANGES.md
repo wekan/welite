@@ -186,8 +186,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Read-only WeKan data folders
 
 - Compute snapshot SHA-256 digests in bounded chunks so the read-only
-  data-folder tests also run on Python 3.9. A multi-chunk fixture matched
-  the expected digest on macOS.
+  data-folder tests also run on Python 3.9. On macOS, the full suite
+  passed with linked and CLI SQLite against live and stopped FerretDB.
+  It verified unchanged source files, grain ZIP recovery with WAL and
+  single-database rollback journals, and rejection of invalid sidecars.
 
 - Verified WebDAV attachment and avatar downloads through rclone on Apple
   Silicon macOS. Linked and CLI SQLite passed with live and stopped
