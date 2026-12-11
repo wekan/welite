@@ -279,7 +279,7 @@ Platform and browser claims require testing on those targets.
 
 - [ ] Implement and verify FerretDB SQLite interoperability from the actual storage format.
   Completed storage, Argon2 credential, OTP login and enrollment milestones are recorded in [CHANGES.md](CHANGES.md).
-  Shared session handling, expiry maintenance and Unix shutdown verification are also recorded there. Native macOS shutdown passed on both SQLite backends. Other platform shutdown controls remain unverified.
+  Verify shutdown controls on the remaining platforms.
   Custom-field value typing, atomic definition creation and the implemented
   definition update/delete routes, dropdown editing and ordering, and
   validated Jira and OpenProject settings are recorded in [CHANGES.md](CHANGES.md).
