@@ -1916,6 +1916,13 @@ def http_checks(server, tmp, backend):
         print('PASS: card dropdown reorder preserves metadata and rolls back a changed final order (%s SQLite)' % backend)
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'>Azure<' in page and b'data-option-id="' + blue['id'].encode() + b'" value="Azure"' in page
+        assert set_options(current, []) == 200
+        cleared = json.loads(request('GET', options_api, headers=auth)[2])['settings']
+        assert cleared.get('dropdownItems') == [], cleared
+        assert set_options([], [dict(id='', name='After clear')]) == 200
+        rebuilt = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
+        assert [item['name'] for item in rebuilt] == ['After clear'], rebuilt
+        print('PASS: native dropdown can add choices again after clearing (%s SQLite)' % backend)
         assert request('POST', option_delete, {}, cookie=owner)[0] == 200
         timer_flags = [{'_id': board_id}, {'$set': {'allowsFlowtimeOnMinicard': True, 'allowsPomodoroOnMinicard': True}}]
         for db_path in data.glob('**/files/db/wekan.db'):
