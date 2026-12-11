@@ -1860,7 +1860,6 @@ var
             end;
             OptionalFixedWidth:=0;
             if not GroupSearchAnchor and
-               (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (GroupWidth>1) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
                not Atoms[GroupStart].Lazy and (Atoms[GroupStart+1].GroupWidth=GroupWidth-1) and
                (Atoms[GroupStart+1].Minimum>0) and
