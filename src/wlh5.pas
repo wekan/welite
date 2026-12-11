@@ -17222,10 +17222,11 @@ begin
       Exit;
     end;
   end;
-  if (Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name') then
+  if ((Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name')) or
+    (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem']) and (Values.Get('field', '') = 'title')) then
   begin
     Document := Row.Find('previousContent');
-    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'name') then
+    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
     begin
       Value := TJSONObject(Document).Find('value');
       Item := Values.Find('value');
