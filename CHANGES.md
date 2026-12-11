@@ -2296,6 +2296,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Show the source and destination list names and the move reason in card
+  History. WebKit verifies the same-board summary, undo and redo.
+
 - Show previous and new received, start, due and end dates in card History.
   WebKit checks the summary when each of the four dates is set, changed or cleared.
 

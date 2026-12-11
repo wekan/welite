@@ -17405,6 +17405,20 @@ begin
       if Length(Lists) = 1 then Result := Lists[0][0];
     end;
     if Result = '' then Result := ListId;
+    Document := Row.Find('previousContent');
+    if (Document is TJSONObject) and (Result <> '') and
+      (TJSONObject(Document).Get('listId', '') <> ListId) then
+    begin
+      ListId := TJSONObject(Document).Get('listId', '');
+      if (ListId <> '') and (SourceBoard <> '') and
+        (TJSONObject(Document).Get('boardId', SourceBoard) = SourceBoard) and (Pos(#0, ListId + SourceBoard) = 0) then
+      begin
+        Lists := Db.Query('SELECT title FROM lists WHERE id=' + QuotedStr(ListId) +
+          ' AND boardId=' + QuotedStr(SourceBoard) + ';');
+        if (Length(Lists) = 1) and (Lists[0][0] <> '') then ListId := Lists[0][0];
+      end;
+      if ListId <> '' then Result := ListId + ' '#$E2#$86#$92' ' + Result;
+    end;
     if Reason <> '' then
     begin
       if Result <> '' then Result := Result + ' '#$E2#$80#$94' ';
