@@ -3882,6 +3882,7 @@ def http_checks(server, tmp, backend):
         assert request('POST', '/notifications/read-all', {})[0] in (302, 303, 401, 403, 404)
         assert notes(login['id'])[0]['read'] is None, 'nobody signed in marks nothing read'
         assert request('POST', '/notifications/read-all', {}, cookie=owner)[0] == 200
+        assert card_db("SELECT json_type(profile_json,'$.notifications') FROM users WHERE id=?", login['id']) == ('array',)
         assert all(n['read'] for n in notes(login['id'])), notes(login['id'])
         _, read_rows = drawer()
         assert read_rows == [(' is-read', activity) for activity in ('drawer-a5', 'drawer-a2', 'drawer-a1')], read_rows

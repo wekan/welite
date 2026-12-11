@@ -21928,9 +21928,9 @@ end;
 
 function MarkAllNotificationsRead(Db: TWLDb; const UserId: string): Boolean;
 begin
-  Result := Db.Exec('UPDATE users SET profile_json=json_set(profile_json,''$.notifications'',(SELECT json_group_array(json(v)) FROM (SELECT ' +
+  Result := Db.Exec('UPDATE users SET profile_json=json_set(profile_json,''$.notifications'',json((SELECT json_group_array(json(v)) FROM (SELECT ' +
     'CASE WHEN json_extract(n.value,''$.read'') IS NULL THEN json_set(n.value,''$.read'',strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) ' +
-    'ELSE n.value END AS v FROM json_each(json_extract(profile_json,''$.notifications'')) n ORDER BY n.key))) WHERE id=' + QuotedStr(UserId) +
+    'ELSE n.value END AS v FROM json_each(json_extract(profile_json,''$.notifications'')) n ORDER BY n.key)))) WHERE id=' + QuotedStr(UserId) +
     ' AND json_valid(profile_json) AND json_type(profile_json,''$.notifications'')=''array'';');
 end;
 
@@ -22001,9 +22001,9 @@ begin
         end
         else if (Op='$pull') and (Path='profile.notifications') and (Value is TJSONObject) and (TJSONObject(Value).Count=1) and
           (TJSONObject(Value).Find('activity')<>nil) and (TJSONObject(Value).Find('activity').JSONType=jtString) then
-          Sql:=Sql+'UPDATE users SET profile_json=json_set('+Profile+',''$.notifications'',(SELECT json_group_array(json(v)) FROM '+
+          Sql:=Sql+'UPDATE users SET profile_json=json_set('+Profile+',''$.notifications'',json((SELECT json_group_array(json(v)) FROM '+
             '(SELECT n.value AS v FROM json_each('+Profile+',''$.notifications'') n WHERE COALESCE(json_extract(n.value,''$.activity''),'''')<>'+
-            QuotedStr(TJSONObject(Value).Find('activity').AsString)+' ORDER BY n.key))) WHERE id='+QuotedStr(UserId)+
+            QuotedStr(TJSONObject(Value).Find('activity').AsString)+' ORDER BY n.key)))) WHERE id='+QuotedStr(UserId)+
             ' AND json_type('+Profile+',''$.notifications'')=''array''; '
         else Tray:=True;
       end;

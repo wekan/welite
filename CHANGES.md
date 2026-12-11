@@ -103,6 +103,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 and HTML5 HTTP tests
 
+- Preserve notification arrays when marking all entries read or removing
+  an entry. SQLite builds that drop the JSON subtype across a subquery now
+  store an array instead of a string. The CLI SQL probe and linked HTTP
+  suite passed.
+
 - Set the notification grouping explicitly when testing the ungrouped
   read state. Keep the grouped display check and assert the identity and
   read state of each rendered row. The linked SQLite view suite passed.
