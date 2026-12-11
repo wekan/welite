@@ -1861,10 +1861,23 @@ var
             OptionalMinWidth:=0;
             if not GroupSearchAnchor and
                (GroupWidth>1) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
-               not Atoms[GroupStart].Lazy and (Atoms[GroupStart+1].GroupWidth=GroupWidth-1) and
-               (Atoms[GroupStart+1].Minimum>0) and
-               not Atoms[GroupStart+1].Assertion and (Atoms[GroupStart+1].Kind<>'R') then
-              OptionalMinWidth:=Atoms[GroupStart+1].Minimum*(GroupWidth-1);
+               not Atoms[GroupStart].Lazy then
+            begin
+              // The optional wrapper covers the entire iteration. Use
+              // the minimum width of its required consuming atoms.
+              BodyIndex:=GroupStart+1;
+              while BodyIndex<Length(Atoms) do
+              begin
+                if Atoms[BodyIndex].OptionalWidth>0 then
+                  Inc(BodyIndex,1+Atoms[BodyIndex].OptionalWidth)
+                else
+                begin
+                  if not Atoms[BodyIndex].Assertion then
+                    Inc(OptionalMinWidth,Atoms[BodyIndex].Minimum*Atoms[BodyIndex].GroupWidth);
+                  Inc(BodyIndex,Atoms[BodyIndex].GroupWidth);
+                end;
+              end;
+            end;
             if (RepeatMax>0) and ((RepeatMin<>RepeatMax) or GroupSearchAnchor) then
             begin
               // Look for a required consuming atom. Other bodies need

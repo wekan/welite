@@ -24,7 +24,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Finite and open-ended repeats preserve the final capture of an optional
   fixed-width literal, including a greedy empty final iteration. Optional inner
   captures retain the last value they matched. The portable engine also
-  handles an optional atom with a finite range of consuming widths.
+  handles an optional atom with a finite range of consuming widths. Optional
+  sequences use the minimum width of their required consuming atoms.
 
 ## Nested exact String Template repeats
 
