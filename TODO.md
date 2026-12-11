@@ -219,7 +219,7 @@ so a WeKan link opens the same page in WeLite.
   same piece of work, so WeKan's own Web UI and REST API specs pass against
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
-  Add Scrum settings and Admin Panel editing controls for the meeting switches.
+  Add Admin Panel editing controls for the instance-wide meeting switches.
   Add remaining test cases to both manifests once verified. Completed
   workflows and recovery cases are recorded in [CHANGES.md](CHANGES.md).
   Verify the upstream linked String Template assertions against Meteor’s

@@ -6532,7 +6532,7 @@ end;
 
 const ScrumSettingsDefaults='{"enabled":false,"productGoal":"","definitionOfDone":"","definitionOfReady":"","estimateSource":"poker",'+
   '"estimateCustomFieldId":null,"estimateUnit":"points","completionPolicy":"dueComplete",'+
-  '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"visibility":{}}';
+  '"productOwnerId":null,"scrumMasterId":null,"developerIds":[],"workingDays":[1,2,3,4,5],"standupTimer":true,"standupMinutes":2,"retrospectiveBoard":true,"visibility":{}}';
 
 function ScrumSettingsPanel(Db:TWLDb; Words:TWLTranslator; const BoardId,UserId:string; out RevisionAttr:string):string;
 const Days:array[1..7] of string=('monday','tuesday','wednesday','thursday','friday','saturday','sunday');
@@ -6593,7 +6593,14 @@ begin
       IfThen(Settings.Get('enabled',False),' checked','')+'>'+LabelText('scrum-enabled','Enable Scrum')+'</label>'+
       Area('productGoal',LabelText('scrum-product-goal','Product goal'),False)+
       Area('definitionOfDone',LabelText('scrum-definition-of-done','Definition of Done'),False)+
-      Area('definitionOfReady',LabelText('scrum-definition-of-ready','Definition of Ready'),False);
+      Area('definitionOfReady',LabelText('scrum-definition-of-ready','Definition of Ready'),False)+
+      '<label><input type="checkbox" name="standupTimer"'+IfThen(Settings.Get('standupTimer',True),' checked','')+
+      '>'+LabelText('daily-standup','Daily standup')+'</label>'+
+      '<label>'+LabelText('standup-minutes','Minutes per person')+
+      '<input type="number" name="standupMinutes" min="1" max="15" required value="'+
+      IntToStr(Settings.Get('standupMinutes',2))+'"></label>'+
+      '<label><input type="checkbox" name="retrospectiveBoard"'+IfThen(Settings.Get('retrospectiveBoard',True),' checked','')+
+      '>'+LabelText('retrospective-board','Retrospective board')+'</label>';
     for Key in ['productOwnerId','scrumMasterId','developerIds'] do
     begin
       if Key='productOwnerId' then Caption:=LabelText('scrum-product-owner','Product Owner')
@@ -10615,6 +10622,11 @@ begin
             Continue;
           end;
         'enabled': if not (Value is TJSONBoolean) then Exit(Invalid('Invalid enabled flag'));
+        'standupTimer','retrospectiveBoard':
+          if not (Value is TJSONBoolean) then Exit(Invalid('Invalid meeting flag'));
+        'standupMinutes':
+          if not (Value is TJSONNumber) or (Value.AsFloat<1) or (Value.AsFloat>15) or
+            (Value.AsFloat<>Trunc(Value.AsFloat)) then Exit(Invalid('Invalid standup minutes'));
         'productGoal','definitionOfDone','definitionOfReady','estimateUnit':
           begin
             if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) or
