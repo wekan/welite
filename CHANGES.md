@@ -874,7 +874,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Trello imports retain card membership for mapped people. Chromium and
   macOS WebKit verified the ZIP importer-account option and ZIP and JSON
-  mappings that preserve card membership without granting board access.
+  mappings that preserve card membership without granting board access. When
+  two source people map to the importer, the card lists that account once.
 
 - The full upstream Excel import and board PDF export spec is registered
   in both manifests. Both cases passed against WeLite in macOS WebKit.
