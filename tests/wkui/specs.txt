@@ -296,6 +296,8 @@ rules-back-to-board-6852.e2e.js: #6852 Rules page Back to the board › Back on 
 rules-blocks.e2e.js: Blocks keeps rule writes restricted to board admins
 weddy-specs/12-rules-blocks.e2e.js
 rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: fi
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: ar
+rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: ckb
 rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: az
 rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: bo
 rules-blocks.e2e.js: Blocks supports localized drag, field editing and context menus: chr

@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Close the board sidebar when opening Rules Blocks so it cannot cover the
+  workspace. Chromium verified Arabic and Central Kurdish in both apps.
+
 - Add the localized Blockly Blocks view for board admins. It opens from
   Rules, edits existing single-action rules, and saves new executable rules.
   Compound rules keep their existing form editor. Chromium also verified
