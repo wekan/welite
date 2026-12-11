@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Position import and export checkmarks according to the page direction.
+  Chromium and macOS WebKit verified the checked Trello people option in
+  Arabic and English.
+
 - Follow the page direction for minicard completion spacing, comment and
   activity author spacing, and cover menu labels. Chromium and macOS WebKit
   verified minicard completion and comment author spacing in Arabic and English.
