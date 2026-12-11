@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Undo and restore reinsert a REST-deleted board label in its original
   position and restore its card assignments. Redo removes it again.
-  SQLite commits the replay and its History entry together.
+  SQLite commits the replay and its History entry together. The History page
+  displays the label, author, and source.
 
 ## Conditional REST board label deletion
 

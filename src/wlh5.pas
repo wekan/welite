@@ -18452,12 +18452,12 @@ end;
 
 function BoardHistoryContent(const T: TWLTenant; const S: TWLSession; Words: TWLTranslator;
   const BoardId: string; MemberView: Boolean; Query: TStrings; out Content: string): Integer;
-var Board: TWLRows; Args, Rows, Contributors: TJSONArray; Options, Data, Row, Values: TJSONObject;
+var Board, AuthorRows: TWLRows; Args, Rows, Contributors: TJSONArray; Options, Data, Row, Values: TJSONObject;
   ChecklistEntries: TChecklistTextEntries;
   Reply: TJSONData; Answer, Route, CardId, ListId, LaneId, ScopeKind, ScopeId, ScopeFields, Who, Search, Group, Label_, Summary, When_, Back, Name, DateFormat, GroupLabel, GroupOption, RowField, RowGroup, BackTitle: string;
   I, PageNumber, PageCount, Size: Integer;
   CanRestoreCard, CanRestoreRule, CanRestoreList, ShowRestore: Boolean;
-  RowBoard: string;
+  RowBoard, Author, SourceLabel, AuthorId: string;
   procedure RestorePermissions(const Id: string);
   begin
     CanRestoreList := BoardCanWrite(T.Db, S.UserId, Id);
@@ -18609,6 +18609,21 @@ begin
         else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat, S.UserId);
         end;
         RowGroup := Row.Get('group', '');
+        if (Row.Get('entityType','')='board') and (RowGroup='labels') and
+          (Values<>nil) and (Values.Find('label') is TJSONObject) then
+          Summary:=Values.Objects['label'].Get('name',Values.Objects['label'].Get('color',''));
+        SourceLabel:='';
+        case Row.Get('source','') of
+          'rest': SourceLabel:='REST API';
+          'web': SourceLabel:='Web / DDP';
+        end;
+        Author:='';
+        AuthorId:=Row.Get('userId','');
+        if (SourceLabel<>'') and (AuthorId<>'') and (Pos(#0,AuthorId)=0) then
+        begin
+          AuthorRows:=T.Db.Query('SELECT username FROM users WHERE id='+QuotedStr(AuthorId)+';');
+          if Length(AuthorRows)=1 then Author:=AuthorRows[0][0];
+        end;
         RowField := '';
         if Values <> nil then RowField := Values.Get('field', '');
         GroupLabel := HistoryGroupLabel(Words, RowGroup);
@@ -18693,6 +18708,8 @@ begin
             (RowGroup = 'checklists') and ((RowField = 'title') or (RowField = 'isFinished'))) or
             (CanRestoreRule and (Row.Get('entityType', '') = 'scrum') and (RowGroup = 'scrum')) or
             (CanRestoreRule and (Row.Get('entityType', '') = 'rule')) or
+            (CanRestoreRule and (Row.Get('entityType','')='board') and (RowGroup='labels') and
+              (Row.Get('changeType','')='removed')) or
             (CanRestoreList and ((Row.Get('entityType','')='list') or (Row.Get('entityType','')='swimlane')) and
               (RowGroup='lifecycle') and (RowField='archived')) or
             (CanRestoreList and (Row.Get('entityType', '') = 'swimlane') and
@@ -18724,7 +18741,10 @@ begin
         end;
         Content := Content + '<td class="history-change-type">' + E(Label_) +
           IfThen(GroupLabel <> '', ' <span class="history-group quiet">' + E(GroupLabel) + '</span>') +
-          '</td><td class="history-content">' + E(Summary) + '</td><td class="history-when">' + E(When_) +
+          '</td><td class="history-content">' + E(Summary) +
+          IfThen(Author<>'',' <span class="quiet history-author">'+E(Author)+'</span>') +
+          IfThen(SourceLabel<>'',' <span class="quiet history-source">'+E(SourceLabel)+'</span>') +
+          '</td><td class="history-when">' + E(When_) +
           '</td></tr>';
       end;
       Content := Content + '</tbody></table></div>';
