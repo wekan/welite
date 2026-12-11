@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- All six selected-column CSV and TSV export cases passed in macOS WebKit
+  on Weddy and WeLite. They cover default columns, board access and the
+  export menu's column checkboxes.
+
 - macOS WebKit verified board exports without archived items and the
   export popup's JSON option on Weddy and WeLite.
 
