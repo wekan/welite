@@ -49,6 +49,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- Verify HTML4 selection edit and save through the returned board form.
+  Chromium passed Finnish, Arabic and Hebrew captions and preservation
+  of UTF-8 titles and descriptions with JavaScript and cookies disabled.
+  The same macOS run passed physical RTL board-widget and table cases.
+
 - Verify localized board controls through HTML4 forms. Chromium checked
   Finnish, Arabic and Hebrew navigation, minimap position, list expansion,
   subtask state, and a 320-pixel viewport without JavaScript or cookies.

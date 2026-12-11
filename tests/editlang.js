@@ -21,8 +21,9 @@ const words=tag=>JSON.parse(fs.readFileSync(path.join(__dirname,'../i18n/data',t
       assert.equal(await page.locator('input[name^=title_card_]').inputValue(),'Card <user> & 漢字');
       assert.equal(await page.locator('input[name=action_save]').inputValue(),local.save);
       await page.getByRole('button',{name:local.save,exact:true}).click();
-      assert.equal(new URL(page.url()).searchParams.get('id'),'editlang');
-      assert.equal(new URL(page.url()).searchParams.get('lang'),tag);
+      assert.equal(await page.locator('h1').innerText(),'Edit <user>');
+      assert.equal(await page.locator('html').getAttribute('lang'),tag);
+      assert.equal(await page.locator('form[action="/board/move"] input[name=boardId]').inputValue(),'editlang');
       assert.equal(await page.getByText('Card <user> & 漢字',{exact:true}).count(),1);
     }
     assert.equal((await context.cookies()).length,0);
