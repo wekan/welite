@@ -565,7 +565,7 @@ procedure ApiBoardDelete(aRequest: TRequest; aResponse: TResponse);    // DELETE
 procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE swimlane (+ its cards)
 
 // A list soft-deleted with its cards in one batch (lists.softRemove).
-function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string):Integer;
+function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean=False):Integer;
 implementation
 uses wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
@@ -21809,14 +21809,18 @@ end;
 // A list soft-deleted with its live cards in one batch (WeKan's
 // softRemoveList): marked, not destroyed, and recorded in History, so undo
 // restores it whole. 200 also for a list already deleted; 404 for none.
-function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string):Integer;
+function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean):Integer;
 var Scope,CardScope,Markers,Batch,BatchId,Sql,Stamp:string;Position:TWLRows;
 begin
   Error:='';
   if (BoardId='') or (ListId='') or (Pos(#0,BoardId+ListId)>0) then begin Error:='List not found';Exit(404);end;
   Scope:='id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId);
   if Length(T.Db.Query('SELECT 1 FROM lists WHERE '+Scope+';'))<>1 then begin Error:='List not found';Exit(404);end;
-  if Length(T.Db.Query('SELECT 1 FROM lists WHERE '+Scope+' AND deletedAt IS NOT NULL;'))=1 then Exit(200);
+  if Length(T.Db.Query('SELECT 1 FROM lists WHERE '+Scope+' AND deletedAt IS NOT NULL;'))=1 then
+  begin
+    if RequireLive then begin Error:='List not found';Exit(404);end;
+    Exit(200);
+  end;
   BatchId:=NewId;Batch:=QuotedStr(BatchId);Stamp:=NowIso;
   Markers:='deletedAt='+QuotedStr(Stamp)+',deletedBy='+QuotedStr(UserId)+',deleteBatchId='+Batch;
   Position:=T.Db.Query('SELECT swimlaneId,sort FROM lists WHERE '+Scope+' AND deletedAt IS NULL;');
@@ -21829,7 +21833,12 @@ begin
     ') THEN 1 ELSE json(''Could not mark list and cards deleted'') END; '+
     ContainerActivitySql(T.Db,UserId,BoardId,ListId,QuotedStr(Stamp),'removeList',True)+'COMMIT;';
   if not T.Db.Exec(Sql) then
-  begin T.Db.Exec('ROLLBACK;');Error:='Could not delete list';Exit(500);end;
+  begin
+    T.Db.Exec('ROLLBACK;');
+    if RequireLive and (Length(T.Db.Query('SELECT 1 FROM lists WHERE '+Scope+' AND deletedAt IS NULL;'))=0) then
+    begin Error:='List not found';Exit(404);end;
+    Error:='Could not delete list';Exit(500);
+  end;
   if Length(Position)=1 then
     try RecordListPosition(T.Db,UserId,BoardId,ListId,BatchId,Stamp,Position[0],False);except end;
   Result:=200;
@@ -21838,17 +21847,15 @@ end;
 // DELETE list — its cards have no FK on listId, so remove them first (their children cascade).
 procedure ApiListDelete(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"List not found"}';
-var T:TWLTenant;UserId,ListId,BoardId,Scope,CardScope,Markers,Batch,BatchId,Sql,Stamp:string;Reply:TJSONObject;Position:TWLRows;
+var T:TWLTenant;UserId,ListId,BoardId,Error:string;Reply:TJSONObject;Code:Integer;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
   if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
   ListId:=aRequest.RouteParams['listId'];BoardId:=aRequest.RouteParams['boardId'];
-  // A list already deleted is not found here, as before.
-  if Length(T.Db.Query('SELECT 1 FROM lists WHERE id='+QuotedStr(ListId)+' AND boardId='+QuotedStr(BoardId)+
-    ' AND deletedAt IS NULL;'))<>1 then begin SendError(aResponse,500,'Could not delete list');Exit;end;
-  if SoftRemoveViewList(T,UserId,BoardId,ListId,Sql)<>200 then
-  begin SendError(aResponse,500,'Could not delete list');Exit;end;
+  Code:=SoftRemoveViewList(T,UserId,BoardId,ListId,Error,True);
+  if Code=404 then begin SendJson(aResponse,NotFound,404);Exit;end;
+  if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
   Reply:=TJSONObject.Create(['_id',ListId]);
   try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
 end;
