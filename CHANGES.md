@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Move keyboard focus to the first Board View option when its popup opens.
+  WebKit checks that the option is unobscured and Escape restores focus
+  to the opener.
+
 - WebKit tabs through the default board and checks that focused controls
   are unobscured at their center.
 
