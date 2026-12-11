@@ -1653,7 +1653,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   embedded previews, and byte-for-byte original downloads.
 - Preview Windows cursor (.cur) attachments and embed them in Excel using
   the existing PNG and bitmap icon decoders. Native HTTP tests cover
-  generic uploads, truncated payloads and mismatched icon headers.
+  generic uploads, truncated payloads and mismatched icon headers. The
+  bitmap-backed cursor fixture also verifies exact RGBA values in Excel.
 - Recognize GIF and TIFF attachments uploaded as application/octet-stream
   when their Linux or macOS decoders are available. Native HTTP tests
   cover inline Excel previews and original downloads of valid and

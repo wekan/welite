@@ -1080,15 +1080,14 @@ begin
       Icon := nil;
       try
         try
-          if (Input.Size >= 6) and (Input.Size <= MaxInputBytes) and ReadIcon(Input, Size, Icon, Pixels) then
+          if (Input.Size < 6) or (Input.Size > MaxInputBytes) then Exit;
+          Input.Position := 2;
+          if Input.ReadByte <> 1 + Ord(Ext = '.cur') then Exit;
+          Input.Position := 0;
+          if ReadIcon(Input, Size, Icon, Pixels) then
           begin
-            Input.Position := 2;
-            if (Input.ReadByte = 2) and (Ext = '.cur') then Result := 'image/x-win-bitmap'
-            else if (Ext = '.ico') then
-            begin
-              Input.Position := 2;
-              if Input.ReadByte = 1 then Result := 'image/vnd.microsoft.icon';
-            end;
+            if Ext = '.cur' then Result := 'image/x-win-bitmap'
+            else Result := 'image/vnd.microsoft.icon';
           end;
         except
           // The file stays downloadable when its embedded image cannot be decoded.

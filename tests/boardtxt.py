@@ -952,6 +952,7 @@ def run(request,database,administrator,member,base):
     icon_bgra = bitmap_icon(32, bytes((0, 0, 255, 96)), bytes(4))
     icon_masked = bitmap_icon(24, bytes((0, 0, 255, 0)), bytes((128, 0, 0, 0)))
     icon_opaque = bitmap_icon(32, bytes((0, 0, 255, 0)), bytes(4))
+    cursor_bgra = icon_bgra[:2] + b'\x02' + icon_bgra[3:10] + bytes(4) + icon_bgra[14:]
     icon_no_mask = bitmap_icon(24, bytes((0, 0, 255, 0)), b'')
     def pcx_header(planes, encoding, height=1, stride=2, bits=8):
         header = bytearray(128)
@@ -983,7 +984,7 @@ def run(request,database,administrator,member,base):
                           pcx_mono, pcx_packed2, pcx_packed4, pcx_planar)
     exact_samples = opaque_rgb_samples + (tga_alpha, tga_alpha_rle, tga_gray, tga_gray_rle,
                                           tga_gray_alpha, tga_gray_alpha_rle, tga_555a_rle,
-                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi, xbm, icon, icon_bgra, icon_masked, icon_opaque)
+                                          tga_indexed_rle, bmp_v4, bmp_v5, qoi, xbm, icon, icon_bgra, cursor_bgra, icon_masked, icon_opaque)
     digest = hashlib.sha256(identity.encode()).hexdigest()
     segments = [digest[i:i+8] for i in range(0, len(digest), 8)]
     stored = Path(database).parent.parent.joinpath('attachme', *segments[:-1], segments[-1] + '.bin')
@@ -1042,6 +1043,7 @@ def run(request,database,administrator,member,base):
             ('image/x-pcx', pcx_header(3, 1, height=32768, stride=65534) + b'\x00', 0),
             ('image/webp', webp, webp_preview),
             ('image/webp', webp[:-1], 0),
+            ('image/x-win-bitmap', cursor_bgra, 1),
             ('image/vnd.microsoft.icon', icon, 1),
             ('image/x-icon', icon[:-1], 0),
             ('image/x-icon', icon_bgra, 1),
@@ -1199,6 +1201,7 @@ def run(request,database,administrator,member,base):
         ('truncated.tga', tga_555[:-1], 'application/octet-stream', None),
         ('fake.tga', b'not a Targa image', 'application/octet-stream', None),
         ('truncated-rle.tga', tga_rle[:-1], 'application/octet-stream', None),
+        ('bitmap.cur', cursor_bgra, 'image/x-win-bitmap', (1, 1)),
         ('valid.CUR', icon[:2] + b'\x02' + icon[3:], 'image/x-win-bitmap', (1, 1)),
         ('truncated.cur', icon[:2] + b'\x02' + icon[3:-1], 'application/octet-stream', None),
         ('mislabeled.cur', icon, 'application/octet-stream', None),
