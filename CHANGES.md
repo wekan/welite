@@ -43,7 +43,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Shared browser coverage
 
 - Drag cards between lists in the Bots view using the board’s existing
-  move method. Chromium verified the saved destination in both apps.
+  move method. Chromium verified the saved destination, preserved swimlane,
+  and position after existing destination cards in both apps.
 
 - Verify that disabling webhooks hides the Bots link and opens the Rules
   list for direct Bots URLs. Blocks stays available.
