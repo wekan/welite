@@ -1752,7 +1752,8 @@ var
           if not ReadQuantifier then Exit;
           if ExpandExactCounts and (Depth>0) and
              (Atom.Minimum=Atom.Maximum) and (Atom.Minimum>1) and
-             (GroupWidth*Atom.Minimum<=MaxAtoms-GroupStart) then FixedWidth:=False;
+             (GroupWidth*Atom.Minimum<=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition))-GroupStart) then
+            FixedWidth:=False;
           if not FixedWidth then
           begin
             // Exact counts can remove the group or expand it into copies.
