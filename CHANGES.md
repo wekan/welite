@@ -20,6 +20,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Serve JavaScript modules and WebAssembly with their browser MIME types.
+
 - Accept weak, wildcard and list forms of If-None-Match on authorized
   attachment originals and thumbnails.
 

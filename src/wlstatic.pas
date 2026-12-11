@@ -100,7 +100,8 @@ begin
   case LowerCase(ExtractFileExt(Name)) of
     '.html', '.htm':  Result := 'text/html; charset=utf-8';
     '.css':           Result := 'text/css';
-    '.js':            Result := 'application/javascript';
+    '.js', '.mjs':    Result := 'application/javascript';
+    '.wasm':          Result := 'application/wasm';
     '.json', '.jsn':  Result := 'application/json';
     '.txt':           Result := 'text/plain; charset=utf-8';
     '.xml', '.yml', '.yaml': Result := 'text/plain; charset=utf-8';
