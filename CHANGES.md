@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Rename lists with multiline titles.
+  Chromium and macOS WebKit verified that list headings preserve line
+  breaks and the editor saves the updated multiline title.
+
 - Offer multiline list creation from the list menu.
   The shared Chromium and macOS WebKit test verified paste order and
   omission of blank lines.

@@ -8593,8 +8593,15 @@ begin
           HtmlAttr(IfThen(ListFolded, Words.Text('uncollapse', 'Uncollapse'), Words.Text('collapse', 'Collapse'))) + '"><i class="fa ' +
           IfThen(ListFolded, 'fa-caret-right', 'fa-caret-down') + '"></i></a>', '') +
         IfThen(Writable and (ViewAssignedOnly = ''), SelectionCheckbox(Words, 'list', Lists[j][0], Lists[j][1]), '') +
-        NumericBadge + '<span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') + '">' +
-        E(Lists[j][1]) + '</span>' + WipBadges + Composer + '</div>' +
+        NumericBadge + IfThen(Writable, '<details class="list-rename"><summary title="' +
+          HtmlAttr(Words.Text('rename', 'Rename')) + '">', '') +
+        '<span class="list-header-name' + IfThen(WipExceeded, ' highlight wip-group-exceeded', '') + '">' +
+        E(Lists[j][1]) + '</span>' +
+        IfThen(Writable, '</summary><form method="post" action="/b/' + HTTPEncode(BoardId) +
+          '/lists/title" up-submit up-target=".board-wrapper"><input type="hidden" name="list" value="' +
+          HtmlAttr(Lists[j][0]) + '"><textarea class="list-name-input" name="title" rows="2" dir="auto" required aria-label="' +
+          HtmlAttr(Words.Text('rename', 'Rename')) + '">' + E(Lists[j][1]) + '</textarea>' +
+          '<button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>', '') + WipBadges + Composer + '</div>' +
         '<div class="list-body js-minicards" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '">';
       Cards := Db.Query('SELECT c.id,c.title,c.sort,COALESCE(c.receivedAt,''''),COALESCE(c.startAt,''''),' +
         'COALESCE(c.dueAt,''''),COALESCE(c.endAt,''''),COALESCE(attachments.id,''''),COALESCE(c.dueComplete,0),COALESCE(c.color,''''),' +
@@ -16999,10 +17006,11 @@ begin
   P := PathParts(Path);
   n := Length(P);
   if (n < 3) or (P[0] <> 'b') or (P[1] = '') or
-    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
+    not ((P[2] = 'cards') or ((n = 4) and (P[2] = 'lists') and (P[3] = 'title')) or ((n = 4) and (P[2] = 'swimlanes') and ((P[3] = 'archive') or (P[3] = 'color') or (P[3] = 'title'))) or ((P[2] = 'archive') and (n = 4) and ((P[3] = 'restore') or (P[3] = 'restore-all-cards'))) or (((P[2] = 'announcement') or (P[2] = 'auto-archive')) and (n = 3)) or ((P[2] = 'title') and (n = 3)) or ((P[2] = 'watch') and (n = 3)) or ((P[2] = 'visibility') and (n = 3)) or ((P[2] = 'members') and ((n = 3) or ((n = 5) and (P[4] = 'remove')))) or (((P[2] = 'lists') or (P[2] = 'labels') or (P[2] = 'swimlanes') or (P[2] = 'custom-fields')) and (n = 3))) then Exit;
   BoardId := P[1]; CardId := ''; ChecklistId := ''; ItemId := '';
   Title := Request.ContentFields.Values['title'];
   if (n = 3) and (P[2] = 'lists') then Action := 'add-list'
+  else if (n = 4) and (P[2] = 'lists') then Action := 'title-list'
   else if (n = 3) and (P[2] = 'labels') then Action := 'add-label'
   else if (n = 3) and (P[2] = 'title') then Action := 'rename-board'
   else if (n = 3) and (P[2] = 'auto-archive') then Action := 'auto-archive'
@@ -17145,6 +17153,8 @@ begin
     begin Code := 200; AnnounceToAll; end
     else begin Code := 500; Error := 'Could not save'; end;
   end
+  else if Action = 'title-list' then
+    Code := SetViewListTitle(T, S.UserId, BoardId, Request.ContentFields.Values['list'], Title, Error)
   else if Action = 'title-swimlane' then
     Code := SetViewSwimlaneTitle(T, S.UserId, BoardId, Request.ContentFields.Values['lane'], StringReplace(StringReplace(Title, #13#10, #10, [rfReplaceAll]), #13, #10, [rfReplaceAll]), Error)
   else if Action = 'color-swimlane' then

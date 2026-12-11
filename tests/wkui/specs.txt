@@ -1060,3 +1060,4 @@ weddy-specs/multiline-inline-list.e2e.js
 weddy-specs/multiline-swimlane-rename.e2e.js
 weddy-specs/multiline-swimlane-create.e2e.js
 multiline-titles.e2e.js: list popup offers the same bulk choice without creating blank lists
+weddy-specs/multiline-list-rename.e2e.js
