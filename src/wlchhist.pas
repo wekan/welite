@@ -13,7 +13,7 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string='';
   const MutationGuard:string='1';const MutationSql:string='';const ListId:string='';const LaneId:string='';
-  Checkpoint:Boolean=False):Boolean;
+  Checkpoint:Boolean=False; const Origin:string=''):Boolean;
 function RecordScrumReplayCheckpoint(Db:TWLDb; const UserId,Direction,OperationId,MutationSql:string; Source:TJSONObject):Boolean;
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
   Previous,Next:TJSONObject; const BatchId:string=''):Boolean;
@@ -136,7 +136,7 @@ procedure RecordLifecycleChange(Db:TWLDb;const UserId,BoardId,ListId,LaneId,Batc
   EntityType,EntityId,CardId,Name:string;Restored:Boolean;const OwnGroup:string='';const OwnChange:string='';
   OwnPrevious:TJSONData=nil;OwnNext:TJSONData=nil;const RestoredFromId:string='';const RestoredByUserId:string='';
   Written:PBoolean=nil;const MutationGuard:string='1';const MutationSql:string='';
-  const FixedId:string='';Checkpoint:Boolean=False);
+  const FixedId:string='';Checkpoint:Boolean=False;const Origin:string='');
 const GateCollections:array[0..1] of string=('historyWriterGates','historyChainHeads');
   Schema='CREATE TABLE IF NOT EXISTS _wl_change_history('+
   'id TEXT PRIMARY KEY,boardId TEXT NOT NULL,userId TEXT NOT NULL,integrityHash TEXT NOT NULL,'+
@@ -476,6 +476,7 @@ begin
         if Previous='' then Row.Add('previousHash',TJSONNull.Create) else Row.Add('previousHash',Previous);
         if OwnPrevious=nil then Row.Add('previousContent',TJSONNull.Create) else Row.Add('previousContent',OwnPrevious.Clone);
         if OwnNext=nil then Row.Add('newContent',TJSONNull.Create) else Row.Add('newContent',OwnNext.Clone);
+        if Origin<>'' then Row.Add('source',Origin);
         Hash:=HistoryRowHash(Row);
         Row.Add('integrityHash',Hash);
         Row.Delete('createdAt');Row.Add('createdAt',Milliseconds(Stamp));
@@ -561,12 +562,12 @@ begin
 end;
 
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
-  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId,CardId,MutationGuard,MutationSql,ListId,LaneId:string; Checkpoint:Boolean):Boolean;
+  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId,CardId,MutationGuard,MutationSql,ListId,LaneId:string; Checkpoint:Boolean;const Origin:string):Boolean;
 begin
   Result:=False;
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
   RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,'','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
-    RestoredFromId,RestoredByUserId,@Result,MutationGuard,MutationSql,'',Checkpoint);
+    RestoredFromId,RestoredByUserId,@Result,MutationGuard,MutationSql,'',Checkpoint,Origin);
 end;
 
 function RecordScrumReplayCheckpoint(Db:TWLDb; const UserId,Direction,OperationId,MutationSql:string; Source:TJSONObject):Boolean;

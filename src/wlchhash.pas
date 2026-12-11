@@ -165,6 +165,8 @@ begin
   for I:=Low(ProtectedKeys) to High(ProtectedKeys) do
   begin
     if I<>Low(ProtectedKeys) then Body:=Body+',';
+    if (ProtectedKeys[I]='swimlaneId') and (Row.Find('source')<>nil) then
+      Body:=Body+'"source":'+LifecycleValue(Row.Find('source'),'source')+',';
     Body:=Body+JsonString(ProtectedKeys[I])+':'+LifecycleValue(Row.Find(ProtectedKeys[I]),ProtectedKeys[I],ScrumDates);
   end;
   Result:=Sha256Hex(Body+'}');
@@ -633,6 +635,8 @@ var Row,Props:TJSONObject;Value,BeforeValue,AfterValue:TJSONData;
     for J:=Low(ProtectedKeys) to High(ProtectedKeys) do
     begin
       if J<>Low(ProtectedKeys) then Body:=Body+',';
+      if (ProtectedKeys[J]='swimlaneId') and (Row.Find('source')<>nil) then
+        Body:=Body+'"source":'+ReservationValue(Row.Find('source'),Props.Find('source'))+',';
       Body:=Body+JsonString(ProtectedKeys[J])+':';
       if (Mask and CleanedBits[J])<>0 then Body:=Body+'""'
       else if LegacyContent then Body:=Body+LegacyParts[J]

@@ -1114,3 +1114,4 @@ rest-card-list-fields.e2e.js
 rest-revision.e2e.js: board, list and swimlane REST writes require a current resource revision
 weddy-specs/board-view-width-revision.e2e.js
 rest-revision.e2e.js: revision-protected settings and label deletion update only the expected board
+weddy-specs/label-history-origin.e2e.js

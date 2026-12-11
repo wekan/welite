@@ -16525,7 +16525,7 @@ begin
     Mutation:='DELETE FROM card_labels WHERE '+Assignments+'; DELETE FROM board_labels WHERE boardId='+Board+
       ' AND id='+LabelKey+';';
     if not RecordHistoryRow(T.Db,UserId,BoardId,'board',LabelId,'labels','removed',Previous,nil,
-      '','','',Guard,Mutation) then
+      '','','',Guard,Mutation,'','',False,'rest') then
     begin
       if ResourceRevision(T.Db,'boards',BoardId,RevisionGuard)<>Revision then
         SendError(aResponse,412,'Revision no longer matches')

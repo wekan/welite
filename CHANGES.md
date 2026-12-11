@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Board admins can delete a label using the current board ETag. The
   deletion removes its assignments on that board and records a history
-  row in the same SQLite transaction.
+  row in the same SQLite transaction. The row records the REST source and
+  its checksum verifies against WeKan’s history integrity checker.
 
 ## Consistent REST resource revisions
 
