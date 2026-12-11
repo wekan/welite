@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Six shared macOS WebKit cases passed for global search. They cover localized
+  description and exact card-number matching, combined board, list and
+  swimlane filters, keeping the query after a card move, and help examples
+  in Latin, Corsican and Southern Sotho.
+
 - macOS WebKit passed seven upstream profile and language cases in the HTML5
   view. They cover saving a first email address, permitted username changes,
   language preference, flags in left-to-right and right-to-left layouts,
