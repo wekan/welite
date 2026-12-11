@@ -219,15 +219,12 @@ so a WeKan link opens the same page in WeLite.
   same piece of work, so WeKan's own Web UI and REST API specs pass against
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
-  Add remaining test cases to both manifests once verified. Completed
-  workflows and recovery cases are recorded in [CHANGES.md](CHANGES.md).
+  Add remaining test cases to both manifests once verified.
   Extend imported people choices to external formats still missing them.
-  Completed format mappings are recorded in CHANGES.md.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
   Extend History with additional restore types, row summaries and native
-  undo/redo for additional fields and entities. Completed History work, including keyboard recovery, is recorded in
-  [CHANGES.md](CHANGES.md).
+  undo/redo for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
