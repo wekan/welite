@@ -17197,7 +17197,7 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
     end;
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
   end;
-  function PeopleSummary(Entries: TJSONArray; const Field, BoardId: string): string;
+  function NamedValuesSummary(Entries: TJSONArray; const Field, BoardId: string): string;
   var Index: Integer;
   begin
     Result := '';
@@ -17396,8 +17396,8 @@ begin
         Exit(HistoryDependencySummary(Db, TJSONArray(Value), Words, UserId, Row.Get('boardId', '')));
       ListId := Values.Get('field', '');
       SourceBoard := Row.Get('boardId', '');
-      Result := PeopleSummary(TJSONArray(Value), ListId, SourceBoard);
-      if (Row.Get('entityType', '') = 'card') and MatchStr(ListId, ['members', 'assignees', 'requesters', 'assigners']) then
+      Result := NamedValuesSummary(TJSONArray(Value), ListId, SourceBoard);
+      if (Row.Get('entityType', '') = 'card') and MatchStr(ListId, ['labelIds', 'members', 'assignees', 'requesters', 'assigners']) then
       begin
         Document := Row.Find('previousContent');
         if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = ListId) then
@@ -17405,7 +17405,7 @@ begin
           Item := TJSONObject(Document).Find('value');
           if Item is TJSONArray then
           begin
-            Reason := PeopleSummary(TJSONArray(Item), ListId, SourceBoard);
+            Reason := NamedValuesSummary(TJSONArray(Item), ListId, SourceBoard);
             if Reason <> Result then
               Result := IfThen(Reason = '', #$E2#$80#$94, Reason) + ' '#$E2#$86#$92' ' +
                 IfThen(Result = '', #$E2#$80#$94, Result);
