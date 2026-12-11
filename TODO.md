@@ -275,23 +275,14 @@ The design above remains the acceptance criteria. Move verified items to [CHANGE
 Platform and browser claims require testing on those targets.
 
 - [ ] Implement and verify FerretDB SQLite interoperability from the actual storage format.
-  Completed storage, Argon2 credential, OTP login and enrollment milestones are recorded in [CHANGES.md](CHANGES.md).
   Verify shutdown controls on the remaining platforms.
   Verify the remaining shared HTML5 browser cases with CLI SQLite.
-  Custom-field value typing, atomic definition creation and the implemented
-  definition update/delete routes, dropdown editing and ordering, and
-  validated Jira and OpenProject settings are recorded in [CHANGES.md](CHANGES.md).
   Remaining compatibility work includes explicit type changes, normalized
   typed migration and validation, and settings API parity beyond the
   supported settings and OpenProject dropdown metadata,
   legacy-root normalization, full adminOnly/readOnly parity, and broader
   automatic-card policies.
-  The changelog also records verified custom-field permission storage and
-  enforcement in the API, selection exports and selection clones.
-  Verified preservation of typed BSON in selection clones, export identity
-  checks, and typed reference checks and cascades are recorded in the changelog.
-  The changelog records verified root and relation scope checks, snapshot
-  collection, and batched and streamed export validation. Remaining selection
+  Remaining selection
   work includes legacy relation forms, relation paths outside copy operations,
   file-byte stability, authorization through later mutations, typed identifiers
   in other payloads, import permissions, and generic HTML data/query and other
@@ -302,15 +293,10 @@ Platform and browser claims require testing on those targets.
   relations, file-store compatibility, strict 8.3 verification beyond Linux and macOS, and full
   Meteor application workflows. See [the remaining interoperability work](docs/ferret.md#verified-workflows-and-remaining-interoperability-work).
 - [ ] Complete language selection, translation rendering and RTL behavior.
-  Catalog generation, locale negotiation and regional translation fallback are recorded in [CHANGES.md](CHANGES.md).
-  Verified navigation and locale retention, localized board and selection
-  controls, and viewer metadata on error pages are recorded in the changelog.
   Translate remaining validation and error prose, longer instructions, and
   application labels and messages.
-  The changelog records verified RTL layout and navigation, regional catalog
-  assets, and placeholder and wrong-language repairs. Review the nine
-  low-confidence Acehnese compatibility phrases and verify RTL behavior on
-  retro browsers.
+  Review the nine low-confidence Acehnese compatibility phrases and verify
+  RTL behavior on retro browsers.
   Remaining: Review other wrong/mixed-language data and untranslated entries beyond the Arabic batch recorded in CHANGES.md, translate remaining pages/errors, verify other error-route coverage and audit remaining physical RTL controls with responsive/retro acceptance.
 - [ ] Verify responsive HTML4 colors and workflows on retro browser targets.
   Extend responsive color and workflow acceptance beyond the Linux Dillo and
