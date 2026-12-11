@@ -38,6 +38,7 @@ if [ -z "${FERRETDB:-}" ]; then
   done
 fi
 [ -x "$FERRETDB" ] || { echo "run.sh: no FerretDB at $FERRETDB (FERRETDB)" >&2; exit 1; }
+export WEKAN_PLAYWRIGHT_TARGET=welite-html5
 export WEKAN_EXPECT_CANONICAL_PRESETS=1
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$TOOLS/ms-playwright}"
 

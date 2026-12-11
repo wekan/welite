@@ -1072,3 +1072,4 @@ weddy-specs/label-filter-keyboard.e2e.js
 weddy-specs/card-movement-filter.e2e.js
 weddy-specs/board-filter-presets.e2e.js
 rest-card-parent.e2e.js
+rest-card-overtime.e2e.js
