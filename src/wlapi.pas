@@ -19330,16 +19330,20 @@ begin
   finally Input.Free; end;
 end;
 
+function PlanCardMove(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Reason:string;
+  out Error,Sql:string;out Card:TWLRows):Integer; forward;
+procedure RecordCardMove(Db:TWLDb;const UserId,BoardId,CardId:string;const Card:TWLRows); forward;
+
 procedure ApiCardEdit(aRequest:TRequest; aResponse:TResponse);
 const DateFields:array[0..3] of string=('receivedAt','startAt','dueAt','endAt');
-var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TextActivities:string;
+var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TextActivities,MoveSql:string;
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
   RelationSnapshot, RelationGuard, RelationColumn, Revision, RevisionGuard: string; RelationRows:TWLRows;
   RequestedSets, OldSets, NewSets:TCardRelationSets; RelationIndex:Integer;
   BeforeSet,AfterSet:TJSONObject;
-  BeforeTime,AfterTime:TJSONObject; TimeRows,OldDates,ArchiveRows:TWLRows; DateIndex:Integer; DateWrites:array[0..3] of string;
+  BeforeTime,AfterTime:TJSONObject; TimeRows,OldDates,ArchiveRows,MoveBefore:TWLRows; DateIndex:Integer; DateWrites:array[0..3] of string;
 begin
   HasCompletion:=False;OldDone:=False;Done:=False;OldOvertime:=False;Overtime:=False;
   HasDescription:=False;NewTitle:='';NewDescription:='';OldTitle:='';OldDescription:='';
@@ -19571,8 +19575,18 @@ begin
       if DateWrites[DateIndex]<>'' then
         TextActivities:=TextActivities+CardDateActivitySql(T.Db,UserId,BoardId,OldDates[0][4],CardId,Scope,
           DateFields[DateIndex],DateWrites[DateIndex],Stamp);
+  MoveSql:='';
+  if ((NewBoardId='') or (NewBoardId=BoardId)) and
+    (BodyHasField(aRequest,'listId') or BodyHasField(aRequest,'swimlaneId')) then
+  begin
+    Value:=BodyField(aRequest,'listId');
+    if Value='' then Value:=aRequest.RouteParams['listId'];
+    Code:=PlanCardMove(T,UserId,BoardId,CardId,BodyField(aRequest,'boardId'),BodyField(aRequest,'swimlaneId'),
+      Value,RestMoveReason,MoveError,MoveSql,MoveBefore);
+    if Code<>200 then begin SendError(aResponse,Code,MoveError);Exit;end;
+  end;
   if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+' AND '+RevisionGuard+
-    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TextActivities+Sets+ArchiveSql+Relations+' COMMIT;') then
+    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TextActivities+Sets+ArchiveSql+Relations+MoveSql+' COMMIT;') then
   begin
     T.Db.Exec('ROLLBACK;');
     if ResourceRevision(T.Db,'cards',CardId,RevisionGuard)<>Revision then
@@ -19630,15 +19644,7 @@ begin
     SendJson(aResponse,'{"_id":"'+StringToJSONString(CardId)+'"}');
     Exit;
   end;
-  // #6423: a listId or swimlaneId in the body moves the card there, within
-  // its board, with WeKan's moveCard activity (MoveViewCard's checks).
-  if BodyHasField(aRequest,'listId') or BodyHasField(aRequest,'swimlaneId') then
-  begin
-    Value:=BodyField(aRequest,'listId');
-    if Value='' then Value:=aRequest.RouteParams['listId'];
-    Code:=MoveViewCard(T,UserId,BoardId,CardId,BodyField(aRequest,'boardId'),BodyField(aRequest,'swimlaneId'),Value,MoveError,RestMoveReason);
-    if Code<>200 then begin SendError(aResponse,Code,MoveError);Exit;end;
-  end;
+  if MoveSql<>'' then RecordCardMove(T.Db,UserId,BoardId,CardId,MoveBefore);
   if HasSort or HasOvertime or HasTitle then SendJson(aResponse,'{"_id":"'+StringToJSONString(CardId)+'"}')
   else SendCardById(aResponse,T.Db,CardId,UserId,False,BoardId);
 end;
@@ -21825,14 +21831,12 @@ begin
     NotificationsSql(Db,UserId,BoardId,ListId,CardId,'',ActivityId,'moveCard');
 end;
 
-function MoveViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList:string;out Error:string;const Reason:string):Integer;
-var Card,Current:TWLRows;Scope,Stamp,Sort,ActivityId,MoveReason,CardScope:string;Before,After:TJSONObject;
-  function Snapshot(const Row:TWLRow):TJSONObject;
-  begin
-    Result:=TJSONObject.Create(['boardId',BoardId,'swimlaneId',Row[0],'listId',Row[1],
-      'sort',GetJSON(Row[2]),'lastMoveReason',Row[3]]);
-  end;
+function PlanCardMove(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Reason:string;
+  out Error,Sql:string;out Card:TWLRows):Integer;
+var Scope,Stamp,Sort,ActivityId,MoveReason,CardScope,Destination:string;
+
 begin
+  Sql:='';
   Result:=ViewCardScope(T,UserId,BoardId,CardId,Error);
   if Result<>200 then Exit;
   if (DestBoard<>'') and (DestBoard<>BoardId) then
@@ -21846,9 +21850,10 @@ begin
   // The card keeps its swimlane unless another is chosen; the list is one of
   // the board's, of every swimlane or of that one.
   Scope:=DestLane;if Scope='' then Scope:=Card[0][0];
-  if not ApiChildrenBelong(T.Db,BoardId,Scope,DestList,'','','','','') or
-    (Length(T.Db.Query('SELECT 1 FROM lists WHERE id='+QuotedStr(DestList)+' AND boardId='+QuotedStr(BoardId)+
-      ' AND archived=0 AND deletedAt IS NULL AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+QuotedStr(Scope)+');'))<>1) then
+  Destination:='EXISTS(SELECT 1 FROM lists WHERE id='+QuotedStr(DestList)+' AND boardId='+QuotedStr(BoardId)+
+    ' AND archived=0 AND deletedAt IS NULL AND (COALESCE(swimlaneId,'''')='''' OR swimlaneId='+QuotedStr(Scope)+'))'+
+    ' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Scope)+' AND boardId='+QuotedStr(BoardId)+')';
+  if Length(T.Db.Query('SELECT 1 WHERE '+Destination+';'))<>1 then
   begin Error:='Invalid card move destination';Exit(400);end;
   if (Scope=Card[0][0]) and (DestList=Card[0][1]) then Exit(200);
   Stamp:=QuotedStr(NowIso);
@@ -21859,8 +21864,8 @@ begin
   ActivityId:=NewId;
   CardScope:='id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL'+
     ' AND listId='+QuotedStr(Card[0][1])+' AND COALESCE(swimlaneId,'''')='+QuotedStr(Card[0][0]);
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
-    ') THEN 1 ELSE json(''Card move scope changed'') END; INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+  Sql:='SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+CardScope+
+    ') AND '+Destination+' THEN 1 ELSE json(''Card move scope changed'') END; INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
     'SELECT '+QuotedStr(ActivityId)+',''moveCard'','+QuotedStr(UserId)+',boardId,id,'+QuotedStr(DestList)+','+QuotedStr(Scope)+','+Stamp+','+Stamp+
     ',json_object(''cardTitle'',title,''oldListId'',listId,''oldSwimlaneId'',swimlaneId,'+
     '''listName'',(SELECT title FROM lists WHERE id='+QuotedStr(DestList)+'),''oldListName'',(SELECT title FROM lists WHERE id=cards.listId),'+
@@ -21868,21 +21873,40 @@ begin
     ') FROM cards WHERE '+CardScope+'; '+
     'UPDATE cards SET swimlaneId='+QuotedStr(Scope)+',listId='+QuotedStr(DestList)+',sort='+Sort+',modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+',extra_json=json_set(extra_json,''$.lastMoveReason'','+QuotedStr(MoveReason)+') WHERE '+CardScope+'; '+
-    NotificationsSql(T.Db,UserId,BoardId,DestList,CardId,'',ActivityId,'moveCard')+'COMMIT;') then
-  begin T.Db.Exec('ROLLBACK;');Error:='Could not move card';Exit(500);end;
-  Current:=T.Db.Query('SELECT swimlaneId,listId,json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''') FROM cards WHERE id='+
+    NotificationsSql(T.Db,UserId,BoardId,DestList,CardId,'',ActivityId,'moveCard');
+  Result:=200;
+end;
+
+procedure RecordCardMove(Db:TWLDb;const UserId,BoardId,CardId:string;const Card:TWLRows);
+var Current:TWLRows;Before,After:TJSONObject;
+  function Snapshot(const Row:TWLRow):TJSONObject;
+  begin
+    Result:=TJSONObject.Create(['boardId',BoardId,'swimlaneId',Row[0],'listId',Row[1],
+      'sort',GetJSON(Row[2]),'lastMoveReason',Row[3]]);
+  end;
+begin
+  Current:=Db.Query('SELECT swimlaneId,listId,json_quote(sort),COALESCE(json_extract(extra_json,''$.lastMoveReason''),'''') FROM cards WHERE id='+
     QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+';');
   if Length(Current)=1 then
   begin
     Before:=Snapshot(Card[0]);After:=Snapshot(Current[0]);
     try
-      try RecordHistoryRow(T.Db,UserId,BoardId,'card',CardId,'position','moved',Before,After);
+      try RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'position','moved',Before,After);
       except
         // History never fails the move it records.
       end;
     finally Before.Free;After.Free;end;
   end;
-  Result:=200;
+end;
+
+function MoveViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList:string;out Error:string;const Reason:string):Integer;
+var Sql:string; Card:TWLRows;
+begin
+  Result:=PlanCardMove(T,UserId,BoardId,CardId,DestBoard,DestLane,DestList,Reason,Error,Sql,Card);
+  if (Result<>200) or (Sql='') then Exit;
+  if not T.Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then
+  begin T.Db.Exec('ROLLBACK;');Error:='Could not move card';Exit(500);end;
+  RecordCardMove(T.Db,UserId,BoardId,CardId,Card);
 end;
 
 function CopyViewCard(const T:TWLTenant;const UserId,BoardId,CardId,DestBoard,DestLane,DestList,Title:string;

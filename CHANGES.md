@@ -16,6 +16,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The dedicated custom-field endpoint requires the current card ETag.
   SQLite checks the revision before saving the field value.
 
+## Atomic same-board REST card moves
+
+- A card’s same-board move and accompanying field edits commit in one
+  SQLite transaction. A rejected destination leaves the card unchanged.
+
 ## Conditional REST card field updates
 
 - Card field updates require a current If-Match header. SQLite checks the
