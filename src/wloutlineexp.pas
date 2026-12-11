@@ -1509,11 +1509,11 @@ end;
 
 function TickTickBoard(Board:TJSONObject):string;
 var Lines,ListNames,Labels:TStringList;
-  Cards,Items,Definitions,Choices:TJSONArray; Rows:array of TJSONObject;
-  Card,Entry,Ids,Definition,Settings:TJSONObject; Values,Value:TJSONData;
-  I,J,K,Count,ColumnOrder:Integer;
+  Cards,Items,Definitions:TJSONArray; Rows:array of TJSONObject;
+  Card,Entry,Ids,Fields:TJSONObject; Values:TJSONData;
+  I,J,Count,ColumnOrder:Integer;
   Name,Id,Title,ColumnTitle,Content,Kind,Check,Tags,Tag,State,StartAt,DueAt,Completed,AllDay,
-    RepeatRule,Priority,Folder,Text:string;
+    RepeatRule,Priority,Folder:string;
 
   procedure Row(const Cells:array of string);
   var Text:string; K:Integer;
@@ -1566,6 +1566,23 @@ begin
       if ColumnOrder<0 then ColumnOrder:=0;
       if ColumnTitle='' then ColumnTitle:='Tasks';
       Content:=Card.Get('description',''); Kind:='TEXT'; Check:='N';
+      Priority:='0'; Folder:='';
+      Fields:=ExportCardFields(Card,Definitions);
+      try
+        Folder:=Fields.Get('Folder','');
+        case Fields.Get('Priority','') of
+          'Low':Priority:='1';
+          'Medium':Priority:='3';
+          'High':Priority:='5';
+        end;
+        for J:=0 to Fields.Count-1 do
+        begin
+          Name:=Fields.Names[J];
+          if (Name='Folder') or (Name='Priority') then Continue;
+          if Content<>'' then Content:=Content+#10;
+          Content:=Content+Name+': '+Fields.Items[J].AsString;
+        end;
+      finally Fields.Free; end;
       for J:=0 to Items.Count-1 do
       begin
         Entry:=Items.Objects[J];
@@ -1589,27 +1606,6 @@ begin
         begin
           if Tags<>'' then Tags:=Tags+', ';
           Tags:=Tags+Tag;
-        end;
-      end;
-      Priority:='0'; Folder:='';
-      Values:=Card.Find('customFields');
-      if Values is TJSONArray then for J:=0 to Values.Count-1 do
-      begin
-        Entry:=TJSONArray(Values).Objects[J]; Value:=Entry.Find('value');
-        if not (Value is TJSONString) then Continue;
-        for K:=0 to Definitions.Count-1 do
-        begin
-          Definition:=Definitions.Objects[K];
-          if Definition.Get('_id','')<>Entry.Get('_id','') then Continue;
-          Settings:=Definition.Get('settings',TJSONObject(nil));
-          Choices:=nil;
-          if Settings<>nil then Choices:=Settings.Get('dropdownItems',TJSONArray(nil));
-          Text:=ExportFieldValue(Value,Choices);
-          case Definition.Get('name','') of
-            'Folder':Folder:=Text;
-            'Priority':case Text of 'Low':Priority:='1'; 'Medium':Priority:='3'; 'High':Priority:='5'; end;
-          end;
-          Break;
         end;
       end;
       RepeatRule:='';

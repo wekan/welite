@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve additional selected fields in TickTick task content. The shared
+  Chromium test verified field selection and native folder and priority.
+
 - Preserve selected custom fields in MeisterTask CSV notes. The shared
   Chromium test verified independent selection of fields and descriptions.
 
