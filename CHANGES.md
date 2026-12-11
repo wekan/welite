@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The Sprint Report History replay passed in macOS WebKit on both apps,
+  including the notice shown when the available history is incomplete.
+
 - The interrupted Scrum import recovery test passed in macOS WebKit on
   both apps. It verifies refusal after a newer card edit and successful
   recovery once the conflict is cleared.
