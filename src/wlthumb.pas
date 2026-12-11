@@ -739,7 +739,7 @@ var Header: array[0..17] of Byte; Sample: array[0..3] of Byte;
 
 begin
   Result := False;
-  Stream.ReadBuffer(Header, SizeOf(Header));
+  if Stream.Read(Header, SizeOf(Header)) <> SizeOf(Header) then Exit;
   ColorBits := Header[16];
   InputDepth := (ColorBits + 7) div 8;
   Indexed := Header[2] in [1, 9];
@@ -782,7 +782,7 @@ begin
     RepeatPixel := False;
     if Compressed then
     begin
-      Stream.ReadBuffer(Packet, SizeOf(Packet));
+      if Stream.Read(Packet, SizeOf(Packet)) <> SizeOf(Packet) then Exit;
       Count := (Packet and $7F) + 1;
       RepeatPixel := (Packet and $80) <> 0;
     end
@@ -794,12 +794,12 @@ begin
       begin
         if Indexed then
         begin
-          Stream.ReadBuffer(SampleIndex, InputDepth);
+          if Stream.Read(SampleIndex, InputDepth) <> InputDepth then Exit;
           PaletteIndex := SampleIndex[0] - PaletteStart;
           if InputDepth = 2 then Inc(PaletteIndex, 256 * SampleIndex[1]);
           if (PaletteIndex < 0) or (PaletteIndex >= PaletteCount) then Exit;
           Move(Palette[PaletteIndex * Depth], Sample[0], Depth);
-        end else Stream.ReadBuffer(Sample, Depth);
+        end else if Stream.Read(Sample, Depth) <> Depth then Exit;
       end;
       X := Index mod Size.X;
       Y := Index div Size.X;
@@ -939,11 +939,16 @@ begin
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') and (Ext <> '.wbmp') then Exit;
+    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.wbmp' then
+    if Ext = '.tga' then
+    begin
+      if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadTarga(Input, Size, Pixels) then
+        Result := 'image/x-tga';
+    end
+    else if Ext = '.wbmp' then
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadWBMP(Input, Size, Pixels) then
         Result := 'image/vnd.wap.wbmp';

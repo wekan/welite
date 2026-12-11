@@ -1171,6 +1171,10 @@ def run(request,database,administrator,member,base):
         ('valid.WBMP', bytes((0, 0, 9, 1, 0x80, 0x80)), 'image/vnd.wap.wbmp', (9, 1)),
         ('truncated.wbmp', bytes((0, 0, 9, 1, 0x80)), 'application/octet-stream', None),
         ('fake.wbmp', b'not a wireless bitmap', 'application/octet-stream', None),
+        ('valid.TGA', tga_555, 'image/x-tga', (1, 1)),
+        ('truncated.tga', tga_555[:-1], 'application/octet-stream', None),
+        ('fake.tga', b'not a Targa image', 'application/octet-stream', None),
+        ('truncated-rle.tga', tga_rle[:-1], 'application/octet-stream', None),
     ):
         status, _, page = request('GET', card_path+'&sessionId='+administrator)
         assert status == 200
