@@ -2269,6 +2269,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- All 15 shared History cases for card and container fields, dependencies,
+  voting, and planning poker passed in macOS WebKit on Weddy and WeLite.
+
 - Verify password changes revoke both browser sessions and only the new
   password can sign in. The upstream test passed in macOS Chromium and WebKit.
 
