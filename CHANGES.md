@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- All three daily Scrum History cases passed in macOS WebKit on both apps.
+  They cover measured estimates, assigned-card access, scoped exports,
+  stale report responses and truncation of the recent history window.
+
 - Verified in macOS WebKit that reimporting a Linear CSV downloaded with
   the Archive option restores the archived issue and its original timestamp.
 
