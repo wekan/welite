@@ -49,6 +49,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- The full SQLite CLI admin and Chromium suite passed on macOS with a
+  longer session idle window for the slower backend. It verified Arabic
+  board and Designer navigation, RTL widgets and tables, cookie-free
+  selection editing and deletion, and History restoration.
+
 - The macOS SQLite CLI run passed Chromium checks for home and published
   board language, the 320-pixel board viewport, minimap navigation, and
   localized selection editing without JavaScript or cookies.
