@@ -33,7 +33,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## REST bulk card creation
 
 - Reject non-string parent IDs per entry and continue processing the batch.
-  All six shared card-parent cases passed in macOS WebKit on WeLite.
+  All six shared card-parent cases passed in macOS WebKit on WeLite with
+  linked and CLI SQLite.
 
 ## Avatar and password submit browser coverage
 
