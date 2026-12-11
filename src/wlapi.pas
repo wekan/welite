@@ -8206,6 +8206,7 @@ begin
             RememberPerson(Id,'',Id);
             Assignees.Add(Id);
           end;
+        Card.Add('members',Assignees.Clone);
       end;
       Data:=Entry.Find('customFieldItems');
       if Data is TJSONArray then
