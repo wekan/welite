@@ -65,6 +65,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Language selection
 
+- Sync six Colombian Spanish Blockly and Bots strings from the canonical
+  WeKan catalog. The catalog comparison passed for all 773,170 texts.
+
 - The Apple Silicon macOS tests verified flags and labels for all 255
   registered WeKan tags. Disk and embedded catalog tests also passed for
   language direction, negotiation, aliases, fallback, and path validation.
