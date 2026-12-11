@@ -940,18 +940,28 @@ function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
   IconWidth: Integer = 0; IconHeight: Integer = 0): Boolean; forward;
 
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
-var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage;
+var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
   Result := MimeType;
   MediaType := ThumbnailMediaType(MimeType);
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') then Exit;
+    (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.bmp' then
+    if Ext = '.webp' then
+    begin
+      if (Input.Size = 0) or (Input.Size > MaxInputBytes) then Exit;
+      Codec := LoadWebP;
+      try
+        if ReadWebP(Codec, Input, Size, Pixels) then Result := 'image/webp';
+      finally
+        if Codec.Lib <> NilHandle then UnloadLibrary(Codec.Lib);
+      end;
+    end
+    else if Ext = '.bmp' then
     begin
       try
         if (Input.Size <= MaxInputBytes) and ReadBMP(Input, Size, Pixels) then

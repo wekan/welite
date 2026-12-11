@@ -1633,6 +1633,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   previews. Recognize valid .xbm uploads sent as application/octet-stream.
   Native HTTP tests cover pixel output, truncated and oversized input,
   embedded previews, and byte-for-byte original downloads.
+- Recognize valid WebP files uploaded as application/octet-stream when
+  libwebp is available. The native HTTP tests verify the Excel preview
+  and byte-for-byte downloads of valid, truncated, and invalid uploads.
 - Recognize valid BMP files uploaded as application/octet-stream for
   thumbnails and Excel previews. Short headers and truncated pixels
   remain downloadable with their original MIME type.
