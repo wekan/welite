@@ -1103,6 +1103,7 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/cards', rmGet, @ApiBoardCards);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/cards_count', rmGet, @ApiBoardCardsCount);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/cards/bulk', rmDelete, @ApiBulkCardDelete);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/cards/bulk', rmPut, @ApiBulkCardEdit);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/cards/labels', rmPost, @ApiBulkCardLabels);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/lists/:listId/cards/:cardId', rmGet, @ApiCard);
   HTTPRouter.RegisterRoute('/api/cards/:cardId', rmGet, @ApiCard);

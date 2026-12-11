@@ -518,6 +518,7 @@ function QuitViewBoard(const T:TWLTenant;const UserId,BoardId:string;out Error:s
 function ToggleViewCardLabel(const T:TWLTenant;const UserId,BoardId,CardId,LabelId:string;out Error:string):Integer;
 procedure ApiCard(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCardFieldHistory(aRequest: TRequest; aResponse: TResponse);
+procedure ApiBulkCardEdit(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCardEdit(aRequest: TRequest; aResponse: TResponse);      // PUT card (title/desc/color/labels)
 procedure ApiListCards(aRequest: TRequest; aResponse: TResponse);     // GET cards in a list
 procedure ApiListCardsCount(aRequest: TRequest; aResponse: TResponse);
@@ -19203,6 +19204,130 @@ begin
       // History never fails the edit it records.
     end;
   finally Previous.Free;Next.Free;end;
+end;
+
+procedure ApiBulkCardEdit(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId,BoardId:string; Input,Entries,Entry,Value:TJSONData;
+    Results:TJSONArray; Reply:TJSONObject; Seen:TStringList; I,Code:Integer;
+    CardId,Reason:string;
+
+  function EditOne(Item:TJSONObject;const Id:string;out Error:string):Integer;
+  var Fields,Updates,Field,Previous,Next,Value:TJSONData; Policy:TFieldPolicy;
+      Before,After:TJSONObject; Guard,Revision,Expected,Scope,Sql,Literal,Key,Text,Stamp,ActivityId:string;
+      Rows:TWLRows; J:Integer; FieldIds:TStringList;
+  begin
+    Error:='Invalid card update';
+    Fields:=Item.Find('fields'); Updates:=Item.Find('customFields');
+    if ((Fields<>nil) and not (Fields is TJSONObject)) or
+       ((Updates<>nil) and not (Updates is TJSONArray)) then Exit(400);
+    Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId)+' AND deletedAt IS NULL AND archived=0';
+    if Length(T.Db.Query('SELECT 1 FROM cards WHERE '+Scope+';'))<>1 then
+    begin Error:='Card not found'; Exit(404); end;
+    Expected:=''; Value:=Item.Find('revision');
+    if (Value=nil) or (Value.JSONType=jtNull) then begin Error:='Revision required'; Exit(428); end;
+    if Value.JSONType=jtString then Expected:=Value.AsString;
+    if not ExecRegExpr('^[1-9][0-9]{0,77}$',Expected) then Exit(400);
+    Revision:=ResourceRevision(T.Db,'cards',Id,Guard);
+    if Expected<>Revision then begin Error:='Revision no longer matches'; Exit(412); end;
+    Stamp:=QuotedStr(NowIso);
+    Sql:='UPDATE cards SET modifiedAt='+Stamp+',dateLastActivity='+Stamp;
+    if Fields<>nil then
+      for J:=0 to Fields.Count-1 do
+      begin
+        Key:=TJSONObject(Fields).Names[J]; Value:=Fields.Items[J];
+        case Key of
+          'title','description':
+            begin
+              if Value.JSONType<>jtString then Exit(400);
+              Text:=Value.AsString;
+              if (Pos(#0,Text)>0) or ((Key='title') and (Length(Trim(Text))>1000)) then Exit(400);
+              Literal:=QuotedStr(Text);
+            end;
+          'receivedAt','startAt','dueAt','endAt':
+            begin if not ChecklistDeadlineSql(Value,Literal) then Exit(400); end;
+        else Exit(400);
+        end;
+        Sql:=Sql+','+Key+'='+Literal;
+      end;
+    Sql:=Sql+' WHERE '+Scope+'; ';
+    Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,Id);
+    FieldIds:=TStringList.Create;
+    Before:=nil; After:=nil;
+    try
+      if (Updates<>nil) and (Updates.Count>0) then
+      begin
+        Before:=CustomFieldHistorySnapshot(T.Db,Id);
+        for J:=0 to Updates.Count-1 do
+        begin
+          Field:=Updates.Items[J];
+          if not (Field is TJSONObject) then Exit(400);
+          Previous:=TJSONObject(Field).Find('_id'); Next:=TJSONObject(Field).Find('value');
+          if (Previous=nil) or (Previous.JSONType<>jtString) or (Next=nil) then Exit(400);
+          Key:=Previous.AsString;
+          if (Key='') or (Pos(#0,Key)>0) or (FieldIds.IndexOf(Key)>=0) or
+            not CustomValueLiteral(Next,Literal) then Exit(400);
+          FieldIds.Add(Key);
+          if not Policy.Allowed(Key,True) then begin Error:='Custom-field write forbidden'; Exit(403); end;
+          Text:='cardId='+QuotedStr(Id)+' AND customFieldId='+QuotedStr(Key);
+          Rows:=T.Db.Query('SELECT 1 FROM card_custom_field_values WHERE '+Text+';');
+          if Length(Rows)<>1 then begin Error:='Custom field is not attached to this card'; Exit(409); end;
+          Sql:=Sql+Policy.Guard(Key)+'UPDATE card_custom_field_values SET value='+Literal+' WHERE '+Text+'; ';
+        end;
+      end;
+      ActivityId:=QuotedStr(NewId);
+      Sql:=Sql+'INSERT INTO activities(id,activityType,userId,boardId,cardId,listId,swimlaneId,createdAt,modifiedAt,data_json) '+
+        'SELECT '+ActivityId+',''editCard'','+QuotedStr(UserId)+',boardId,id,listId,swimlaneId,'+Stamp+','+Stamp+
+        ',''{}'' FROM cards WHERE '+Scope+'; ';
+      if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+        ' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+') THEN 1 ELSE json(''Card revision changed'') END; '+Sql+'COMMIT;') then
+      begin
+        T.Db.Exec('ROLLBACK;');
+        if ResourceRevision(T.Db,'cards',Id,Guard)<>Revision then
+        begin Error:='Revision no longer matches'; Exit(412); end;
+        Error:='Could not edit card'; Exit(500);
+      end;
+      if Before<>nil then
+        try
+          After:=CustomFieldHistorySnapshot(T.Db,Id);
+          if Before.AsJSON<>After.AsJSON then
+            RecordHistoryRow(T.Db,UserId,BoardId,'card',Id,'customFields','edited',Before,After,
+              '','','','1','','','',False,'rest');
+        except
+          // History never fails the edit it records.
+        end;
+      Result:=200;
+    finally Before.Free; After.Free; FieldIds.Free; Policy.Free; end;
+  end;
+
+begin
+  if not ApiTenant(aRequest,aResponse,T) or not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  if not ApiAuthBoard(T,aResponse,UserId,BoardId,True) then Exit;
+  try Input:=GetJSON(aRequest.Content);
+  except SendError(aResponse,400,'Invalid card updates'); Exit; end;
+  try
+    Entries:=Input;
+    if Input is TJSONObject then Entries:=TJSONObject(Input).Find('cards');
+    if not (Entries is TJSONArray) or (Entries.Count<1) or (Entries.Count>500) then
+    begin SendError(aResponse,400,'Provide 1 to 500 card updates'); Exit; end;
+    Results:=TJSONArray.Create; Reply:=TJSONObject.Create(['results',Results]); Seen:=TStringList.Create;
+    try
+      Seen.CaseSensitive:=True;
+      for I:=0 to Entries.Count-1 do
+      begin
+        Entry:=Entries.Items[I]; CardId:=''; Value:=nil;
+        if Entry is TJSONObject then Value:=TJSONObject(Entry).Find('cardId');
+        if (Value<>nil) and (Value.JSONType=jtString) then CardId:=Value.AsString;
+        Reason:='Invalid card ID or duplicate card ID'; Code:=400;
+        if (CardId<>'') and (Pos(#0,CardId)=0) and (Seen.IndexOf(CardId)<0) then
+        begin Seen.Add(CardId); Code:=EditOne(TJSONObject(Entry),CardId,Reason); end;
+        Results.Add(TJSONObject.Create(['cardId',CardId,'status',Code,'updated',Code=200]));
+        if Code<>200 then Results.Objects[I].Add('reason',Reason);
+        if Code=412 then Results.Objects[I].Add('code','revision-conflict');
+      end;
+      SendJson(aResponse,Reply.AsJSON);
+    finally Seen.Free; Reply.Free; end;
+  finally Input.Free; end;
 end;
 
 procedure ApiCardEdit(aRequest:TRequest; aResponse:TResponse);
