@@ -2423,8 +2423,8 @@ end;
 
 function LinearBoard(Board:TJSONObject):string;
 var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
-  Cards,Definitions:TJSONArray; Card, Fields:TJSONObject; Values:TJSONData;
-  Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate:string;
+  Cards,Definitions,Sprints,Releases:TJSONArray; Card,Fields,Planning,Sprint,Milestone:TJSONObject; Values:TJSONData;
+  Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate,CycleNumber,CycleName,CycleStart,CycleEnd,MilestoneId,MilestoneName:string;
   I,J:Integer; Number:Double; Decimal:TFormatSettings;
 
   function DateText(const PropertyName:string; DayOnly:Boolean=False):string;
@@ -2433,6 +2433,13 @@ var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
     if not TryISO8601ToDate(Card.Get(PropertyName,''),At,True) then Exit('');
     if DayOnly then Result:=FormatDateTime('yyyy-mm-dd',At)
     else Result:=FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss.zzz"Z"',At);
+  end;
+
+  function PlanningDay(Row:TJSONObject; const Key:string):string;
+  var At:TDateTime;
+  begin
+    if TryISO8601ToDate(Row.Get(Key,''),At,True) then Result:=FormatDateTime('yyyy-mm-dd',At)
+    else Result:='';
   end;
 
 begin
@@ -2449,6 +2456,8 @@ begin
       'Assignee','Labels','Cycle Number','Cycle Name','Cycle Start','Cycle End','Created','Updated','Started','Triaged',
       'Completed','Canceled','Archived','Due Date','Parent issue','Initiatives','Project Milestone ID','Project Milestone','SLA Status'],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+    Sprints:=Board.Get('scrumSprints',TJSONArray(nil));
+    Releases:=Board.Get('scrumReleases',TJSONArray(nil));
     Cards:=Board.Arrays['cards'];
     for I:=0 to Cards.Count-1 do
     begin
@@ -2487,9 +2496,35 @@ begin
         if not TryStrToFloat(Estimate,Number,Decimal) then Estimate:='';
         Finished:=DateText('endAt'); CanceledAt:='';
         if Fields.Get('Canceled','')='true' then begin CanceledAt:=Finished; Finished:=''; end;
+        CycleName:=Fields.Get('Cycle','');
+        CycleNumber:=''; CycleStart:=''; CycleEnd:=''; MilestoneId:=''; MilestoneName:='';
+        Planning:=Card.Get('scrum',TJSONObject(nil));
+        if Planning<>nil then
+        begin
+          Key:=Planning.Get('sprintId','');
+          if (Key<>'') and (Sprints<>nil) then
+            for J:=0 to Sprints.Count-1 do
+            begin
+              Sprint:=Sprints.Objects[J];
+              if Sprint.Get('_id','')<>Key then Continue;
+              CycleNumber:=IntToStr(J+1); CycleName:=Sprint.Get('name','');
+              CycleStart:=PlanningDay(Sprint,'plannedStart'); CycleEnd:=PlanningDay(Sprint,'plannedEnd');
+              Break;
+            end;
+          Key:=Planning.Get('releaseId','');
+          if (Key<>'') and (Releases<>nil) then
+            for J:=0 to Releases.Count-1 do
+            begin
+              Milestone:=Releases.Objects[J];
+              if Milestone.Get('_id','')<>Key then Continue;
+              MilestoneName:=Milestone.Get('name','');
+              if MilestoneName<>'' then MilestoneId:=Key;
+              Break;
+            end;
+        end;
         AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,'',
-          Fields.Get('Project',''),Creator,Owner,Tags,'',Fields.Get('Cycle',''),'','',DateText('createdAt'),'',
-          DateText('startAt'),'',Finished,CanceledAt,'',DateText('dueAt',True),Card.Get('parentId',''),'','','',''],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
+          Fields.Get('Project',''),Creator,Owner,Tags,CycleNumber,CycleName,CycleStart,CycleEnd,DateText('createdAt'),'',
+          DateText('startAt'),'',Finished,CanceledAt,'',DateText('dueAt',True),Card.Get('parentId',''),'',MilestoneId,MilestoneName,''],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;

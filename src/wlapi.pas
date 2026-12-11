@@ -3367,7 +3367,7 @@ begin
   Result := True;
 end;
 
-procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False);
+procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False; Linear:Boolean=False);
 var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField, LifecycleField, DocumentColumn:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
@@ -3387,7 +3387,7 @@ begin
   if IsShared(Db) then DocumentColumn:='_ferretdb_sjson'
   else
   begin
-    if not (SprintsOnly or Jira) then Exit;
+    if not (SprintsOnly or Jira or Linear) then Exit;
     DocumentColumn:='document';
   end;
   for CollectionName in ['scrumSprints','scrumReleases'] do
@@ -3436,8 +3436,8 @@ var CreatedAt,ModifiedAt,SelectedFields:string; IncludeScrum:Boolean; Workflow:T
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
-  if (Format='gitlab') or (IncludeScrum and ((Format='jira') or (Format='taiga') or (Format='pivotal'))) then
-    LoadBoardExportPlanning(T.Db,BoardId,Payload,(Format='taiga') or (Format='pivotal'),Format='jira');
+  if (Format='gitlab') or (IncludeScrum and ((Format='jira') or (Format='taiga') or (Format='pivotal') or (Format='linear'))) then
+    LoadBoardExportPlanning(T.Db,BoardId,Payload,(Format='taiga') or (Format='pivotal'),Format='jira',Format='linear');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);

@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export selected Scrum sprints and releases as Linear cycles and project
+  milestones. Shared Chromium coverage verified cycle numbering and dates,
+  milestone references, and omission when Scrum is excluded.
+
 - Export selected Scrum sprints as Pivotal Tracker iterations with start
   and end dates. The shared Chromium test verified numbering, unassigned
   stories, and omission when Scrum is excluded.
