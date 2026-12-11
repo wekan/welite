@@ -1596,6 +1596,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Preview type 0 Wireless Bitmap (WBMP) attachments while preserving the original file.
   Valid .wbmp uploads sent as application/octet-stream also get previews.
   Native HTTP tests cover Excel embedding, truncated input, and exact downloads.
+- Verify dimensions and payload length before recognizing generic
+  farbfeld uploads. Truncated and oversized files remain downloadable
+  with their original MIME type.
 - Recognize valid ICO uploads sent as application/octet-stream for thumbnails
   and Excel previews. Invalid or truncated icons remain downloadable.
 - Recognize valid TGA uploads sent as application/octet-stream for thumbnails

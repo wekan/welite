@@ -934,6 +934,8 @@ end;
 function ReadIcon(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage;
   out Pixels: TBytes): Boolean; forward;
 
+function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean; forward;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
 var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage;
 begin
@@ -983,7 +985,7 @@ begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadXBM(Input, Size, Pixels) then
         Result := 'image/x-xbitmap';
     end
-    else if HasFarbfeldHeader(Input) then Result := 'image/farbfeld';
+    else if (Input.Size <= MaxInputBytes) and ReadFarbfeldSize(Input, Size) then Result := 'image/farbfeld';
   finally Input.Position := Position; end;
 end;
 
@@ -1009,8 +1011,20 @@ begin
   Result := (Cardinal(B[0]) shl 24) or (Cardinal(B[1]) shl 16) or (Cardinal(B[2]) shl 8) or B[3];
 end;
 
+function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean;
+var W, H: Cardinal;
+begin
+  Result := False;
+  if (Stream.Size < 16) or not HasFarbfeldHeader(Stream) then Exit;
+  W := ReadBE32(Stream);
+  H := ReadBE32(Stream);
+  if (W > MaxPixels) or (H > MaxPixels) then Exit;
+  Size := Point(W, H);
+  Result := ValidSize(Size) and (Stream.Size - Stream.Position = Int64(W) * H * 8);
+end;
+
 function ReadFarbfeld(Stream: TStream; out Size: TPoint; out Source: TFPMemoryImage): Boolean;
-var W, H: Cardinal; X, Y, Offset: Integer;
+var X, Y, Offset: Integer;
   Row: TBytes; Color: TFPColor;
 
   function Sample(Index: Integer): Word;
@@ -1020,12 +1034,7 @@ var W, H: Cardinal; X, Y, Offset: Integer;
 
 begin
   Result := False;
-  if (Stream.Size < 16) or not HasFarbfeldHeader(Stream) then Exit;
-  W := ReadBE32(Stream);
-  H := ReadBE32(Stream);
-  if (W > MaxPixels) or (H > MaxPixels) then Exit;
-  Size := Point(W, H);
-  if not ValidSize(Size) or (Stream.Size - Stream.Position <> Int64(W) * H * 8) then Exit;
+  if not ReadFarbfeldSize(Stream, Size) then Exit;
   Source := TFPMemoryImage.Create(Size.X, Size.Y);
   SetLength(Row, Size.X * 8);
   for Y := 0 to Size.Y - 1 do

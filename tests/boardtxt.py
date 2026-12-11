@@ -1178,6 +1178,9 @@ def run(request,database,administrator,member,base):
         ('valid.ICO', icon, 'image/vnd.microsoft.icon', (1, 1)),
         ('truncated.ico', icon[:-1], 'application/octet-stream', None),
         ('fake.ico', b'not an icon', 'application/octet-stream', None),
+        ('valid.ff', b'farbfeld' + struct.pack('>II4H', 1, 1, 65535, 0, 0, 32768), 'image/farbfeld', (1, 1)),
+        ('truncated.farbfeld', b'farbfeld' + struct.pack('>II', 1, 1), 'application/octet-stream', None),
+        ('oversized.ff', b'farbfeld' + struct.pack('>II', 0xffffffff, 1), 'application/octet-stream', None),
     ):
         status, _, page = request('GET', card_path+'&sessionId='+administrator)
         assert status == 200
