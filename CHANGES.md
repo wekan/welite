@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify card placement while a drag move is awaiting the server. Both
+  Chromium cases passed, covering moves across lists and within a list.
+
 - Enable the shared drag regression for lists that have been collapsed and
   expanded. Chromium verified moves into and out of the list before and
   after reloading the board.
