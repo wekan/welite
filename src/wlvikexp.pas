@@ -4,7 +4,7 @@ interface
 uses Classes, fpjson;
 procedure WriteVikunjaArchive(Output:TStream; Board:TJSONObject);
 implementation
-uses SysUtils, DateUtils, StrUtils, Math, Contnrs, zipper, wlhtml;
+uses SysUtils, DateUtils, StrUtils, Math, Contnrs, zipper, wlhtml, wloutlineexp;
 
 const PositionStep=65536;
   EmptyDate='0001-01-01T00:00:00Z';
@@ -50,9 +50,43 @@ var Projects,Lists,Lanes,Cards,Views,Buckets,Tasks,Labels,People,Comments:TJSONA
   Project,Task,Card,View,Entry,Other:TJSONObject;
   Stamp,BoardTitle,Id,LaneId,ListId,Name,Creator,Description,DoneAt:string;
   I,J,K,ParentId,ProjectId,ViewId,BucketId,NextBucket,DefaultBucket,DoneBucket,Position,Limit,
-    CommentId:Integer;
+    CommentId,Priority:Integer;
+  Progress:Double;
   Several,Done:Boolean;
   Serialized:string;
+
+  procedure TaskFields(Card:TJSONObject; var Text:string; var Done:Boolean;
+    out Priority:Integer; out Progress:Double);
+  const Priorities:array[1..5] of string=('low','medium','high','urgent','do now');
+  var Definitions:TJSONArray; Fields:TJSONObject; Value:string; N:Integer;
+    NumberFormat:TFormatSettings;
+  begin
+    Priority:=0;
+    Progress:=0;
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
+    if Definitions=nil then Exit;
+    Fields:=ExportCardFields(Card,Definitions);
+    try
+      Done:=Done or (Fields.Get('Done','')='true');
+      Value:=LowerCase(Trim(Fields.Get('Priority','')));
+      if Value='important' then Priority:=3;
+      for N:=Low(Priorities) to High(Priorities) do
+        if (Value=Priorities[N]) or (Value=IntToStr(N)) then Priority:=N;
+      NumberFormat:=DefaultFormatSettings;
+      NumberFormat.DecimalSeparator:='.';
+      if TryStrToFloat(Fields.Get('Percent Done',''),Progress,NumberFormat) and
+        not IsNan(Progress) and not IsInfinite(Progress) then
+        Progress:=EnsureRange(Progress,0,100)/100
+      else Progress:=0;
+      for N:=0 to Fields.Count-1 do
+      begin
+        Value:=Fields.Names[N];
+        if (Value='Done') or (Value='Priority') or (Value='Percent Done') then Continue;
+        if Text<>'' then Text:=Text+LineEnding;
+        Text:=Text+Value+': '+Fields.Items[N].AsString;
+      end;
+    finally Fields.Free; end;
+  end;
 
   function Active(Entry:TJSONObject):Boolean;
   begin
@@ -305,14 +339,16 @@ begin
           Id:=Card.Get('_id','');
           BucketId:=FindBucket(Buckets,ListTitle(Card));
           Done:=(BucketId<>0) and (BucketId=DoneBucket);
+          Description:=Card.Get('description','');
+          TaskFields(Card,Description,Done,Priority,Progress);
           DoneAt:=EmptyDate;
           if Done then DoneAt:=ExportTime(Card.Get('endAt',''),Stamp);
           Position:=(Tasks.Count+1)*PositionStep;
           Task:=TJSONObject.Create(['id',J+1,'title',TitleOf(Card.Get('title',''),'Untitled'),
-            'description',TaskHtml(Card.Get('description',''),Id),'done',Done,'done_at',DoneAt,
+            'description',TaskHtml(Description,Id),'done',Done,'done_at',DoneAt,
             'due_date',ExportTime(Card.Get('dueAt',''),EmptyDate),'start_date',ExportTime(Card.Get('startAt',''),EmptyDate),
-            'end_date',ExportTime(Card.Get('endAt',''),EmptyDate),'repeat_after',0,'repeat_mode',0,'priority',0,
-            'hex_color','','percent_done',0,'identifier','','index',Tasks.Count+1,'project_id',ProjectId,
+            'end_date',ExportTime(Card.Get('endAt',''),EmptyDate),'repeat_after',0,'repeat_mode',0,'priority',Priority,
+            'hex_color','','percent_done',Progress,'identifier','','index',Tasks.Count+1,'project_id',ProjectId,
             'cover_image_attachment_id',0,'is_favorite',False,'bucket_id',BucketId,'position',Position,
             'created',ExportTime(Card.Get('createdAt',''),Stamp),'updated',Stamp]);
           Tasks.Add(Task); TaskMap.Add(Id,Task);

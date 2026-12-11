@@ -6,6 +6,10 @@ interface
 
 uses fpjson;
 
+type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
+
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject;
+
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
 function LeoBoard(Board:TJSONObject):string;
@@ -797,10 +801,6 @@ begin
     ListNames.Free; LabelNames.Free; UserNames.Free; LabelOptions.Free; Statuses.Free; Output.Free;
   end;
 end;
-
-type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
-
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject; forward;
 
 function SuperProductivityBoard(Board:TJSONObject):string;
 var Backup,Data,Projects,Tasks,Tags,Notes,Boards,Project,Task,Panel,

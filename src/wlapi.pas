@@ -3775,6 +3775,8 @@ begin
   try
     try
       if Anonymize then AnonymizeBoardUsers(Payload);
+      if Payload.Find('subtaskItems')=nil then Payload.Add('subtaskItems',TJSONArray.Create);
+      FilterBoardExportFields(Payload,aRequest.QueryFields.Values['fields'],True,False,True);
       WriteVikunjaArchive(Output,Payload);
     except SendError(aResponse,500,'Could not export board'); Exit; end;
     aResponse.Code:=200;

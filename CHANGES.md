@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in Vikunja exports. Map Done, Priority
+  and Percent Done to native task fields and keep other selected values in
+  task descriptions. The shared Chromium case verified field selection.
+
 - Preserve selected fields in Super Productivity exports. Priority and
   Time estimate (hours) use native fields, and other values go in notes.
   The shared Chromium test verified inclusion and omission.
