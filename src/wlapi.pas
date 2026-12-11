@@ -21954,17 +21954,14 @@ end;
 
 // GET /api/attachment/list/:boardId/:swimlaneId/:listId/:cardId — a card's attachments
 procedure ApiCardAttachmentsList(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;UserId,Board,Lane,List,Card,Scope:string;Rows:TWLRows;Row:TWLRow;
-  Attachments:TJSONArray;Reply:TJSONObject;Selector:TSelectionScope;
+var T:TWLTenant;UserId,Board,Lane,List,Card,Scope,CardLocation,WithoutCard,LegacyTable:string;Rows,LegacyRows:TWLRows;Row:TWLRow;
+  Attachments:TJSONArray;Reply:TJSONObject;Selector:TSelectionScope; Seen:TStringList;
   function OptionalRouteId(const Key:string):string;
   begin
     Result:=aRequest.RouteParams[Key];
     if Result='null' then Result:='';
   end;
-  procedure AddScope(const Field,Value:string);
-  begin
-    if Value<>'' then Scope:=Scope+' AND '+Field+'='+QuotedStr(Value)+' AND '+Selector.StringField('attachments',Field);
-  end;
+
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -21973,30 +21970,81 @@ begin
   // board.hasMember: an assigned-only member too, of their own cards only.
   if not (BoardCanRead(T.Db,UserId,Board) or BoardHasMember(T.Db,UserId,Board)) then
   begin SendError(aResponse,403,'You do not have permission to access this board');Exit;end;
-  if not ApiChildrenBelong(T.Db,Board,Lane,List,Card,'','','','') then
-  begin SendJson(aResponse,'{"success":false,"message":"Attachment scope not found"}',404);Exit;end;
+  CardLocation:='boardId='+QuotedStr(Board);
+  WithoutCard:='COALESCE(cardId,'+QuotedStr('')+')='+QuotedStr('');
+  if Lane<>'' then
+  begin
+    CardLocation:=CardLocation+' AND swimlaneId='+QuotedStr(Lane);
+    WithoutCard:=WithoutCard+' AND swimlaneId='+QuotedStr(Lane);
+  end;
+  if List<>'' then
+  begin
+    CardLocation:=CardLocation+' AND listId='+QuotedStr(List);
+    WithoutCard:=WithoutCard+' AND listId='+QuotedStr(List);
+  end;
+  if Card<>'' then
+  begin
+    Rows:=T.Db.Query('SELECT id FROM cards WHERE boardId='+QuotedStr(Board)+' AND id='+QuotedStr(Card)+';');
+    if Length(Rows)<>1 then
+    begin SendJson(aResponse,'{"success":false,"message":"Card not found"}',404);Exit;end;
+  end;
   Selector:=TSelectionScope.Create(T.Db);
   try
+    if Lane<>'' then WithoutCard:=WithoutCard+' AND '+Selector.StringField('attachments','swimlaneId');
+    if List<>'' then WithoutCard:=WithoutCard+' AND '+Selector.StringField('attachments','listId');
     Scope:='boardId='+QuotedStr(Board)+' AND '+Selector.StringField('attachments','boardId')+
       ' AND '+Selector.StringField('attachments','id')+' AND '+LiveAttachmentSQL(T.Db);
-    AddScope('swimlaneId',Lane);AddScope('listId',List);AddScope('cardId',Card);
+    if Card<>'' then
+      Scope:=Scope+' AND cardId='+QuotedStr(Card)+' AND '+Selector.StringField('attachments','cardId')+
+        ' AND cardId IN (SELECT id FROM cards WHERE '+CardLocation+')'
+    else if (Lane<>'') or (List<>'') then
+      Scope:=Scope+' AND ((cardId IN (SELECT id FROM cards WHERE '+CardLocation+') AND '+
+        Selector.StringField('attachments','cardId')+') OR ('+WithoutCard+'))';
     if AssignedOnlyMember(T.Db,UserId,Board) then
       Scope:=Scope+' AND cardId IN (SELECT a.cardId FROM card_assignees a WHERE a.userId='+QuotedStr(UserId)+')';
     Rows:=T.Db.Query('SELECT id,name,type,size,createdAt,storageBackend,boardId,swimlaneId,listId,cardId '+
       'FROM attachments WHERE '+Scope+' ORDER BY createdAt,id;');
   finally Selector.Free;end;
+  LegacyRows:=nil;
+  if (Card<>'') and SharedStore(T.Db) and
+    (not AssignedOnlyMember(T.Db,UserId,Board) or CardAssignedTo(T.Db,UserId,Board,Card)) then
+  begin
+    LegacyRows:=T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+QuotedStr('cfs.attachments.filerecord')+';');
+    if Length(LegacyRows)=1 then
+    begin
+      LegacyTable:='"'+StringReplace(LegacyRows[0][0],'"','""',[rfReplaceAll])+'"';
+      LegacyRows:=T.Db.Query('SELECT json_extract(d._ferretdb_sjson,''$._id''),'+
+        'json_extract(d._ferretdb_sjson,''$.original.name''),json_extract(d._ferretdb_sjson,''$.original.type''),'+
+        'json_extract(d._ferretdb_sjson,''$.original.size''),c.swimlaneId,c.listId FROM '+LegacyTable+' d '+
+        'JOIN (SELECT id,swimlaneId,listId FROM cards WHERE '+CardLocation+' AND id='+QuotedStr(Card)+
+        ') c ON c.id=json_extract(d._ferretdb_sjson,''$.cardId'') WHERE '+
+        'json_extract(d._ferretdb_sjson,''$.boardId'')='+QuotedStr(Board)+
+        ' AND json_type(d._ferretdb_sjson,''$._id'')=''text'''+
+        ' AND json_extract(d._ferretdb_sjson,''$.deletedAt'') IS NULL ORDER BY 1;');
+    end else LegacyRows:=nil;
+  end;
+  Seen:=TStringList.Create;
+  Seen.CaseSensitive:=True;
   Reply:=TJSONObject.Create;
   try
     Attachments:=TJSONArray.Create;
     Reply.Add('attachments',Attachments);
     for Row in Rows do
+    begin
+      Seen.Add(Row[0]);
       Attachments.Add(TJSONObject.Create(['attachmentId',Row[0],'fileName',Row[1],'fileType',Row[2],
         'fileSize',StrToInt64Def(Row[3],0),'createdAt',Row[4],'storageBackend',Row[5],
         'boardId',Row[6],'swimlaneId',Row[7],'listId',Row[8],'cardId',Row[9],'isImage',Copy(Row[2],1,6)='image/']));
+    end;
+    for Row in LegacyRows do
+      if Seen.IndexOf(Row[0])<0 then
+        Attachments.Add(TJSONObject.Create(['attachmentId',Row[0],'fileName',Row[1],'fileType',Row[2],
+          'fileSize',StrToInt64Def(Row[3],0),'storageBackend','gridfs','boardId',Board,
+          'swimlaneId',Row[4],'listId',Row[5],'cardId',Card,'isImage',Copy(Row[2],1,6)='image/']));
     Reply.Add('success',True);
     Reply.Add('count',Attachments.Count);
     SendJson(aResponse,Reply.AsJSON);
-  finally Reply.Free;end;
+  finally Reply.Free;Seen.Free;end;
 end;
 
 

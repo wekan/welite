@@ -1074,3 +1074,4 @@ weddy-specs/board-filter-presets.e2e.js
 rest-card-parent.e2e.js
 rest-card-overtime.e2e.js
 rest-list-width-6972.e2e.js
+rest-attachment-list.e2e.js
