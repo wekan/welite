@@ -3081,6 +3081,7 @@ type
     Labels, Excluded: TStringArray;
     DateField, DateFrom, DateTo, DuePreset, DueFrom, DueUntil: string;
     MovementFrom, MovementTo: string;
+    MovementStartOffset, MovementEndOffset: Integer;
     DateMissing, HasDateRange: Boolean;
     DateIds: TStringArray;
     NoLabel, AndMode: Boolean;
@@ -3214,6 +3215,11 @@ end;
 
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
 var Known: TWLRows; Unused: Boolean; Wide: UnicodeString; Candidate: string; k: Integer; DueStart, DueEnd: TDateTime;
+  function MovementOffset(const Key: string): Integer;
+  begin
+    Result := StrToIntDef(Query.Values[Key], 0);
+    if Abs(Int64(Result)) > 14 * 60 then Result := 0;
+  end;
 begin
   Result := Default(TBoardFilter);
   if Query = nil then Exit;
@@ -3229,6 +3235,8 @@ begin
     Result.MovementFrom := '';
     Result.MovementTo := '';
   end;
+  Result.MovementStartOffset := MovementOffset('movementStartOffset');
+  Result.MovementEndOffset := MovementOffset('movementEndOffset');
   Candidate := Query.Values['duePreset'];
   if (Candidate = 'noDate') or (Candidate = 'past') then Result.DuePreset := Candidate
   else if (IndexStr(Candidate, ['today', 'tomorrow', 'previousweek', 'thisweek', 'nextweek', 'nextmonth']) >= 0) and
@@ -3373,8 +3381,8 @@ begin
     Result := Result + ' AND EXISTS(SELECT 1 FROM activities movement WHERE movement.boardId=c.boardId ' +
       'AND movement.cardId=c.id AND movement.activityType IN (''moveCard'',''moveCardBoard'')' +
       ' AND julianday(movement.createdAt) IS NOT NULL';
-    if F.MovementFrom <> '' then Result := Result + ' AND julianday(movement.createdAt)>=julianday(' + QuotedStr(F.MovementFrom) + ')';
-    if F.MovementTo <> '' then Result := Result + ' AND julianday(movement.createdAt)<julianday(' + QuotedStr(F.MovementTo) + ',''+1 day'')';
+    if F.MovementFrom <> '' then Result := Result + ' AND julianday(movement.createdAt)>=julianday(' + QuotedStr(F.MovementFrom) + ',' + QuotedStr(IntToStr(F.MovementStartOffset) + ' minutes') + ')';
+    if F.MovementTo <> '' then Result := Result + ' AND julianday(movement.createdAt)<julianday(' + QuotedStr(F.MovementTo) + ',''+1 day'',' + QuotedStr(IntToStr(F.MovementEndOffset) + ' minutes') + ')';
     Result := Result + ')';
   end;
   Result := Result + PeopleSql('card_members', F.Members, F.NoMember) +
@@ -17433,7 +17441,7 @@ begin
       Back := BoardRoute(BoardId, BoardSlug(T.Db, BoardId));
       for Path in ['view','text','labels','xlabels','labelMode','advanced','last','sort',
         'dateField','dateFrom','dateTo','dateMissing','createdRecency','modifiedRecency',
-        'duePreset','dueFrom','dueUntil'] do
+        'duePreset','dueFrom','dueUntil','movementFrom','movementTo','movementStartOffset','movementEndOffset'] do
         if Request.QueryFields.Values[Path] <> '' then
         begin
           Back := Back + IfThen(Pos('?', Back) = 0, '?', '&') + Path + '=' +

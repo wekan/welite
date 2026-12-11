@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Use local midnight for recorded movement filters.
+  Chromium and macOS WebKit verified both midnight boundaries across a
+  daylight-saving transition and preserved the range on reload.
+
 - Filter cards by recorded movement dates.
   Chromium and macOS WebKit verified earlier moves, board scope, inclusive
   UTC dates, reversed-bound validation and clearing the filter.
