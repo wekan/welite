@@ -3808,21 +3808,27 @@ begin
   Result:=Result+'</div></div></template>';
 end;
 
+function MeetingEnabled(Db:TWLDb;const BoardId,BoardFlag,SiteFlag:string):Boolean;
+var Settings:string;
+begin
+  Settings:=SharedFirstDocument(Db,'settings');
+  if Settings='' then Settings:='{}';
+  Result:=Length(Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+' AND archived=0'+
+    ' AND COALESCE(json_type(settings_json,'+QuotedStr('$.scrum.'+BoardFlag)+'),'''')<>''false'''+
+    ' AND COALESCE(json_type('+QuotedStr(Settings)+','+QuotedStr('$.featureStates.'+SiteFlag)+'),'''')<>''false'';'))=1;
+end;
+
 function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; const BoardId: string; Writable: Boolean;
   const FilterView: string; PlainLinks, PlainSource: Boolean): string;
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
   Standup: string;
   function StandupPopup: string;
-  var Rows, People: TWLRows; Person: TWLRow; Minutes, Caption, Settings: string;
+  var Rows, People: TWLRows; Person: TWLRow; Minutes, Caption: string;
   begin
     Result := '';
     if S.UserId='' then Exit;
-    Settings := SharedFirstDocument(Db,'settings');
-    if Settings='' then Settings:='{}';
     Rows := Db.Query('SELECT COALESCE(json_extract(settings_json,''$.scrum.standupMinutes''),2) '+
-      'FROM boards WHERE id='+QuotedStr(BoardId)+
-      ' AND COALESCE(json_type(settings_json,''$.scrum.standupTimer''),'''')<>''false'''+
-      ' AND COALESCE(json_type('+QuotedStr(Settings)+',''$.featureStates.standup-timer''),'''')<>''false'';');
+      'FROM boards WHERE id='+QuotedStr(BoardId)+';');
     if Length(Rows)=0 then Exit;
     Minutes := Rows[0][0];
     People := Db.Query('SELECT COALESCE(NULLIF(json_extract(u.profile_json,''$.fullname''),''''),u.username,m.userId) '+
@@ -4070,12 +4076,16 @@ begin
       ActivityRows(Db, Words, BoardId, '', 50, PlainLinks, PlainSource) + '</template></div>', '') +
     '</div></div>' +
     Standup +
-    '<template class="js-pop-over-template" data-pop="board-menu" data-popup="boardInfoOnMyBoardsPopup" data-title="' + HtmlAttr(Words.Text('boardMenuPopup-title', 'Board Settings')) +
+    '<template class="js-pop-over-template" data-pop="board-menu" data-meetings="/b/'+HtmlAttr(HTTPEncode(BoardId))+'/meeting-features" data-popup="boardInfoOnMyBoardsPopup" data-title="' + HtmlAttr(Words.Text('boardMenuPopup-title', 'Board Settings')) +
     '"><div class="header"><span class="header-title">' + E(Words.Text('boardMenuPopup-title', 'Board Settings')) +
     '</span><a class="close-btn js-close-pop-over" href="#" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div>' +
     '<div class="content"><ul class="pop-over-list"><li><a class="js-open-archives" href="#"><i class="fa fa-archive"></i> ' +
     E(Words.Text('archived-items', 'Archived Items')) + '</a></li>' +
-    IfThen(Standup<>'', '<li><a class="js-open-daily-standup" href="#">'+E(Words.Text('daily-standup','Daily standup'))+'</a></li>', '') +
+    IfThen(Standup<>'', '<li data-meeting="standup"><a class="js-open-daily-standup" href="#">'+E(Words.Text('daily-standup','Daily standup'))+'</a></li>', '') +
+    IfThen(S.UserId<>'',
+      '<li data-meeting="retrospective"><form method="post" action="/b/'+HtmlAttr(HTTPEncode(BoardId))+'/retrospective">'+
+      '<button class="js-create-retrospective-board" type="submit">'+E(Words.Text('retrospective-board','Retrospective board'))+
+      '</button></form></li>', '') +
     // WeKan's Board announcement (#1566), for a board admin.
     IfThen((S.UserId <> '') and BoardCanAdmin(Db, S.UserId, BoardId), '<li><a class="js-open-board-announcement" href="#" ' +
       'data-pop="board-announcement" title="' + HtmlAttr(Words.Text('board-announcement', 'Board announcement')) + '"><i class="fa fa-bullhorn"></i> ' +
@@ -16232,6 +16242,21 @@ begin
   ReadBoardView(Request);
   if ServeChecklistTextPage(Request, Response) then Exit(True);
   Result := False;
+  if Request.Method='GET' then
+  begin
+    P:=PathParts(Request.PathInfo);
+    if (Length(P)=3) and (P[0]='b') and (P[2]='meeting-features') then
+    begin
+      if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
+      if not Html5User(T.Db,Request,S) then Exit;
+      if not BoardCanRead(T.Db,S.UserId,P[1]) then
+      begin SendJsonAnswer(Response,404,'{"error":"Board not found"}'); Exit(True); end;
+      Response.SetCustomHeader('Cache-Control','no-store');
+      SendJsonAnswer(Response,200,'{"standup":'+IfThen(MeetingEnabled(T.Db,P[1],'standupTimer','standup-timer'),'true','false')+
+        ',"retrospective":'+IfThen(MeetingEnabled(T.Db,P[1],'retrospectiveBoard','retrospective-board'),'true','false')+'}');
+      Exit(True);
+    end;
+  end;
   if (Request.Method = 'GET') and (Copy(Request.PathInfo, 1, 3) = '/b/') then
   begin
     P := PathParts(Request.PathInfo);
@@ -16573,6 +16598,41 @@ begin
         SendJsonAnswer(Response, 415, '{"error":"Expected application/json"}')
       else
         BulkCardSelectionForUser(T,Request,Response,S.UserId,P[1],True,P[3]='members');
+      Exit(True);
+    end;
+  end;
+  if Request.Method='POST' then
+  begin
+    P:=PathParts(Path);
+    if (Length(P)=3) and (P[0]='b') and (P[2]='retrospective') then
+    begin
+      if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
+      if not Html5User(T.Db,Request,S) then Exit;
+      BoardId:=P[1];
+      if not BoardCanRead(T.Db,S.UserId,BoardId) then
+      begin SendJsonAnswer(Response,404,'{"error":"Board not found"}'); Exit(True); end;
+      if not MeetingEnabled(T.Db,BoardId,'retrospectiveBoard','retrospective-board') then
+      begin SendJsonAnswer(Response,403,'{"error":"Retrospective boards are disabled"}'); Exit(True); end;
+      Language:=ViewerLanguage(T.Db,S,Request);
+      Words:=TWLTranslator.Create(Language);
+      try
+        Title:=StringReplace(Words.Text('retrospective-board-title','__board__ - retrospective __date__'),
+          '__date__',FormatDateTime('yyyy-mm-dd',LocalTimeToUniversal(Now)),[rfReplaceAll]);
+        Title:=StringReplace(Title,'__board__',T.Db.Query('SELECT title FROM boards WHERE id='+QuotedStr(BoardId)+';')[0][0],[rfReplaceAll]);
+        Title:=UTF8Encode(Copy(UTF8Decode(Title),1,250));
+        Code:=CreateViewBoardWithLists(T,S.UserId,Title,Words.Text('default','Default'),
+          [Words.Text('retro-start','Start doing'),Words.Text('retro-stop','Stop doing'),
+           Words.Text('retro-continue','Keep doing'),Words.Text('action-items','Action items')],NewId,Error);
+        if Code=200 then
+        begin
+          AnnounceToAll;
+          Response.Code:=303;
+          Response.SetCustomHeader('Location',BoardRoute(NewId,BoardSlug(T.Db,NewId)));
+          SendResponse(Response);
+        end
+        else
+          SendPage(Response,Code,Page(Request,Language,Words,S,Error,'','<h1>'+E(Error)+'</h1>'));
+      finally Words.Free;end;
       Exit(True);
     end;
   end;

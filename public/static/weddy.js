@@ -895,7 +895,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   function openPopOver(name) {
     closePopOvers();
     var t = document.querySelector('template.js-pop-over-template[data-pop="' + name + '"]');
-    if (!t) return;
+    if (t) openPopOverTemplate(t);
+  }
+  function openPopOverTemplate(t) {
     var p = document.createElement('div');
     p.className = 'pop-over js-pop-over';
     p.setAttribute('role', 'dialog');
@@ -2057,9 +2059,27 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       reloadBoard(true);
     }, function (err) { window.alert((err && (err.reason || err.message)) || String(err)); });
   });
-  up.on('click', '.js-open-board-menu', function (event) {
+  up.on('click', '.js-open-board-menu', async function (event, opener) {
     event.preventDefault();
-    openPopOver('board-menu');
+    var template = document.querySelector('template[data-pop="board-menu"]');
+    if (!template || !template.dataset.meetings || !template.content.querySelector('[data-meeting]')) {
+      openPopOver('board-menu');
+      return;
+    }
+    var flags = {};
+    try {
+      var response = await fetch(template.dataset.meetings, { cache: 'no-store' });
+      if (response.ok) flags = await response.json() || {};
+    } catch (error) {
+      // The rest of the board menu is still available.
+    }
+    if (!opener.isConnected) return;
+    var menu = template.cloneNode(true);
+    menu.content.querySelectorAll('[data-meeting]').forEach(function (item) {
+      if (flags[item.dataset.meeting] !== true) item.remove();
+    });
+    closePopOvers();
+    openPopOverTemplate(menu);
   });
   // The Export pop-over's "what to include" (WeKan's exportScope.js): one
   // selection for the page, kept as the pop-over is closed and reopened, and

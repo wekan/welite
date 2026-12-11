@@ -2450,5 +2450,10 @@
   "standup-minutes": "Minučių vienam asmeniui",
   "standup-shuffle": "Sumaišyti",
   "standup-total": "Iš viso: __time__",
-  "standup-done": "Susitikimas truko __time__."
+  "standup-done": "Susitikimas truko __time__.",
+  "retrospective-board": "Retrospektyvos lenta",
+  "retrospective-board-title": "__board__ - retrospektyva __date__",
+  "retro-start": "Pradėti daryti",
+  "retro-stop": "Nustoti daryti",
+  "retro-continue": "Toliau daryti"
 }

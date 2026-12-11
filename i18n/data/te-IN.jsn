@@ -2437,5 +2437,10 @@
   "standup-minutes": "ఒక్కొక్కరికి నిమిషాలు",
   "standup-shuffle": "కలుపు",
   "standup-total": "మొత్తం: __time__",
-  "standup-done": "స్టాండప్‌కు __time__ పట్టింది."
+  "standup-done": "స్టాండప్‌కు __time__ పట్టింది.",
+  "retrospective-board": "పునరాలోచన బోర్డు",
+  "retrospective-board-title": "__board__ - పునరాలోచన __date__",
+  "retro-start": "చేయడం ప్రారంభించండి",
+  "retro-stop": "చేయడం ఆపండి",
+  "retro-continue": "చేస్తూ ఉండండి"
 }

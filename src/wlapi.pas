@@ -494,6 +494,7 @@ function CreateBoardFromViewCard(const T:TWLTenant;const UserId,CardId,Title,Def
 // swimlane, unless Admin Panel lets only admins make boards; MayCreateBoard
 // answers whether they may, for the header's Create Board.
 function CreateViewBoard(const T:TWLTenant;const UserId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
+function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string):Integer;
 function MayCreateBoard(Db:TWLDb;const UserId:string):Boolean;
 // boardChangeVisibilityPopup: a board admin makes the board private, visible
 // to the instance's signed-in users (#3249) or public.
@@ -5684,7 +5685,12 @@ begin
 end;
 
 function CreateViewBoard(const T:TWLTenant;const UserId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
-var BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission:string;
+begin
+  Result:=CreateViewBoardWithLists(T,UserId,Title,DefaultLane,[],BoardId,Error);
+end;
+
+function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string):Integer;
+var BoardTitle,Board,Lane,Stamp,Sql,AdminOnly,PrivateOnly,RegistryGuard,Actor,Permission,ListSql:string; I:Integer;
 begin
   Error:='';BoardId:='';
   BoardTitle:=Trim(Title);
@@ -5696,13 +5702,17 @@ begin
   Permission:='EXISTS(SELECT 1 FROM users WHERE id='+Actor+' AND COALESCE(loginDisabled,0)=0 AND (isAdmin=1 OR NOT '+AdminOnly+'))';
   if T.Db.Query('SELECT '+Permission+';')[0][0]<>'1' then begin Error:='Board creation is restricted to admins';Exit(403);end;
   BoardId:=NewId;Board:=QuotedStr(BoardId);Lane:=QuotedStr(NewId);Stamp:=QuotedStr(NowIso);
+  ListSql:='';
+  for I:=0 to High(ListTitles) do
+    ListSql:=ListSql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt) VALUES('+
+      QuotedStr(NewId)+','+Board+','''','+QuotedStr(ListTitles[I])+','+IntToStr(I)+','+Stamp+','+Stamp+'); ';
   Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN '+RegistryGuard+' AND '+Permission+' THEN 1 ELSE json(''Board creation policy changed'') END; '+
     'INSERT INTO boards(id,title,slug,permission,color,createdAt,modifiedAt) VALUES('+Board+','+QuotedStr(BoardTitle)+','+
     QuotedStr(Slugify(BoardTitle))+',''private'',''belize'','+Stamp+','+Stamp+'); '+
     'INSERT INTO board_members(boardId,userId,isAdmin,isActive,isNoComments,isCommentOnly,isWorker) VALUES('+Board+','+Actor+',1,1,0,0,0); '+
     'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+Lane+','+Board+','+QuotedStr(DefaultLane)+',0,'+Stamp+'); '+
     'SELECT CASE WHEN EXISTS(SELECT 1 FROM swimlanes WHERE id='+Lane+') THEN 1 ELSE json(''Board creation incomplete'') END; '+
-    BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
+    ListSql+BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
   if not T.Db.Exec(Sql) then begin T.Db.Exec('ROLLBACK;');BoardId:='';Error:='Could not create board';Exit(500);end;
   Result:=200;
 end;

@@ -2450,5 +2450,10 @@
   "standup-minutes": "Menit per orang",
   "standup-shuffle": "Acak",
   "standup-total": "Jumlah: __time__",
-  "standup-done": "Rapat harian berlangsung __time__."
+  "standup-done": "Rapat harian berlangsung __time__.",
+  "retrospective-board": "Papan retrospektif",
+  "retrospective-board-title": "__board__ - retrospektif __date__",
+  "retro-start": "Mulai lakukan",
+  "retro-stop": "Berhenti lakukan",
+  "retro-continue": "Tetap lakukan"
 }

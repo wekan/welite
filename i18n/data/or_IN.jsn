@@ -2450,5 +2450,10 @@
   "standup-minutes": "ବ୍ୟକ୍ତି ପିଛା ମିନିଟ୍",
   "standup-shuffle": "ମିଶାନ୍ତୁ",
   "standup-total": "ମୋଟ: __time__",
-  "standup-done": "ଷ୍ଟାଣ୍ଡଅପ୍‌ରେ __time__ ଲାଗିଲା।"
+  "standup-done": "ଷ୍ଟାଣ୍ଡଅପ୍‌ରେ __time__ ଲାଗିଲା।",
+  "retrospective-board": "ପଶ୍ଚାତ୍ ସମୀକ୍ଷା ବୋର୍ଡ",
+  "retrospective-board-title": "__board__ - ପଶ୍ଚାତ୍ ସମୀକ୍ଷା __date__",
+  "retro-start": "କରିବା ଆରମ୍ଭ କରନ୍ତୁ",
+  "retro-stop": "କରିବା ବନ୍ଦ କରନ୍ତୁ",
+  "retro-continue": "କରିଚାଲନ୍ତୁ"
 }

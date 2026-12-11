@@ -2269,6 +2269,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- Create a private Scrum retrospective board from the HTML5 board menu with
+  four localized lists in one transaction. Both meeting actions use current
+  board and instance settings. All three upstream Chromium meeting cases pass.
+
 - Run a daily standup from the HTML5 board menu. The browser shuffles active
   members, shows each person's timebox and overtime, and reports total time.
   The menu honors stored board and instance switches. The upstream timer
