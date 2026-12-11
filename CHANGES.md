@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Shared browser runner on CLI SQLite
+
+- Select the CLI backend with `WELITE_WKUI_BACKEND=cli`. The runner checks
+  SQLite extension support, builds the extension and server, and launches
+  the browser against a fresh shared FerretDB store.
+
 ## Shared HTML5 forecast on CLI SQLite
 
 - Order forecast blockers by target card ID so the query works with

@@ -3,6 +3,7 @@
 #
 #   bash tests/wkui/run.sh [playwright args...]
 #   WEKAN_PLAYWRIGHT_PROJECT=webkit bash tests/wkui/run.sh [playwright args...]
+#   WELITE_WKUI_BACKEND=cli bash tests/wkui/run.sh [playwright args...]
 #   bash tests/wkui/run.sh --rollover-restart
 #   WELITE_TEST_EMBEDDED=1 bash tests/wkui/run.sh office-attachment.e2e.js
 #     Embedded builds also need fpcres (FPCRES).
@@ -11,7 +12,7 @@
 # 10,001-card case timed out during initial navigation when run concurrently
 # with the other large fixtures, then passed with one worker.
 #
-# Builds WeLite (linked SQLite), starts FerretDB on a fresh data directory -
+# Builds WeLite (linked SQLite by default), starts FerretDB on a fresh data directory -
 # the local tenant's files/db, where WeLite in shared mode reads the same
 # SQLite store - and runs Playwright with tests/wkui/pwconf.js. WeKan's
 # helpers/db.js seeds users and boards through FerretDB, and Weddy's
@@ -70,6 +71,11 @@ if [ -z "${FPC:-}" ]; then
   fi
 fi
 command -v "$FPC" >/dev/null || { echo "run.sh: Free Pascal compiler not found: $FPC (FPC)" >&2; exit 1; }
+backend="${WELITE_WKUI_BACKEND:-linked}"
+case "$backend" in
+  linked|cli) ;;
+  *) echo "run.sh: WELITE_WKUI_BACKEND must be linked or cli" >&2; exit 1 ;;
+esac
 mkdir -p "$WORK/build"
 source="$ROOT/src/wlhttp.lpr"
 flags=()
@@ -84,6 +90,17 @@ if [ "${WELITE_TEST_EMBEDDED:-0}" = 1 ]; then
   source="$WORK/build/wlhttp.lpr"
   flags=(-dWLEMBED "-Fu$ROOT/src")
   export WELITE_TEST_OFFICE=1
+fi
+if [ "$backend" = cli ]; then
+  if ! sqlite3 -batch -noheader :memory: "SELECT sqlite_compileoption_used('OMIT_LOAD_EXTENSION');" | grep -qx 0; then
+    echo "run.sh: CLI mode requires sqlite3 with extension loading on PATH" >&2
+    exit 1
+  fi
+  mkdir "$WORK/ext"
+  "$FPC" -B -Cg -dWLSQLEXT "-Fu$ROOT/src" "-FU$WORK/ext" "-o$WORK/ext/wlfunc.so" "$ROOT/src/wlfunc.lpr" > "$LOG_DIR/welite-extension.log" 2>&1 || {
+    tail -n 20 "$LOG_DIR/welite-extension.log" >&2; exit 1; }
+  export WELITE_SQLITE_EXT="$WORK/ext/wlfunc.so"
+  flags+=(-dWLDB_CLI)
 fi
 "$FPC" -B ${flags[@]+"${flags[@]}"} -FU"$WORK/build" -FE"$WORK/build" "$source" > "$LOG_DIR/welite-build.log" 2>&1 || {
   tail -n 20 "$LOG_DIR/welite-build.log" >&2; exit 1; }
