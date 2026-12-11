@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## String Template browser coverage
+
+- Four shared String Template cases passed in macOS WebKit on WeLite and
+  Weddy. They verify supplementary Unicode ranges, complete-line anchors
+  on repeated classes and literal sequences, and absolute value anchors
+  in minicards and card details.
+
 ## Server shutdown
 
 - The HTTP/1.1 connection suite passed on Apple Silicon macOS with linked
