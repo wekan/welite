@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify legacy archived swimlanes (#6927) in Chromium. A card whose swimlane
+  was archived stays out of the first active swimlane before, during and
+  after opening the archive sidebar.
+
 - Keep the inline Add List form open after saving and move it after the
   new list. Escape closes it before or after saving. The shared
   case for #6865 passed in both apps on Chromium and macOS WebKit.
