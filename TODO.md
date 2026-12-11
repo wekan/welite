@@ -313,13 +313,12 @@ Platform and browser claims require testing on those targets.
   assets, and placeholder and wrong-language repairs. Review the nine
   low-confidence Acehnese compatibility phrases and verify RTL behavior on
   retro browsers.
-  Remaining: Review other wrong/mixed-language data and untranslated entries beyond the Arabic batch recorded in CHANGES.md, translate remaining pages/errors, verify other error-route coverage and audit remaining physical RTL controls with responsive/retro acceptance. The macOS Chromium HTML4 board and Designer navigation cases passed on both SQLite backends and are recorded in the changelog.
+  Remaining: Review other wrong/mixed-language data and untranslated entries beyond the Arabic batch recorded in CHANGES.md, translate remaining pages/errors, verify other error-route coverage and audit remaining physical RTL controls with responsive/retro acceptance.
 - [ ] Verify responsive HTML4 colors and workflows on retro browser targets.
   Extend responsive color and workflow acceptance beyond the Linux Dillo and
   NetSurf cases recorded in [CHANGES.md](CHANGES.md).
 - [ ] Extend the read-only WeKan data folder pages.
   Support Sandstorm grain ZIP backups that require multi-database recovery.
-  The linked and CLI read-only data-folder suites passed on Apple Silicon macOS.
   Verify Windows runtime, other target builds, and retro browsers beyond the
   Linux Dillo and NetSurf cases documented in the changelog.
 - [ ] Verify embedded assets and supported cross-platform builds.
