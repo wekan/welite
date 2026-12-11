@@ -11169,6 +11169,7 @@ function DropdownPickerSql(Db: TWLDb; const FieldId: string; Edit: TJSONData;
   out BeforeGuard, Mutation, AfterGuard: string): Boolean;
 var Previous, Items, Added: TJSONArray; Settings: TJSONObject; Row: TJSONData;
   Existing: TWLRows; Used: TStringList; i, j: Integer; Id, Name, Scope, Bindings: string; Guid: TGUID;
+  NativeOptions: Boolean;
 
   function OptionGuard(const OptionId, OptionName: string): string;
   begin
@@ -11188,6 +11189,7 @@ begin
   Items := TJSONArray(Row);
   if Items.Count > 500 then Exit;
   Scope := ' FROM custom_field_dropdown_items WHERE customFieldId=' + QuotedStr(FieldId);
+  NativeOptions := Length(Db.Query('SELECT 1 FROM sqlite_master WHERE name=''custom_field_dropdown_items'' AND type=''table'';')) = 1;
   Existing := Db.Query('SELECT id,name' + Scope + ' ORDER BY sort,id;');
   if Previous.Count <> Length(Existing) then Exit;
   BeforeGuard := ' AND (SELECT count(*)' + Scope + ')=' + IntToStr(Previous.Count);
@@ -11237,6 +11239,15 @@ begin
       Mutation := Mutation + DropdownScript(Db, FieldId, Settings, Bindings, Length(Existing) > 0);
       Mutation := Bindings + Mutation;
     end;
+    if NativeOptions then
+      for i := 0 to Used.Count - 1 do
+      begin
+        Mutation := Mutation + 'UPDATE custom_field_dropdown_items SET sort=' + IntToStr(i) +
+          ' WHERE customFieldId=' + QuotedStr(FieldId) + ' AND id=' + QuotedStr(Used[i]) +
+          ' AND sort IS NOT ' + IntToStr(i) + '; ';
+        AfterGuard := AfterGuard + ' AND EXISTS(SELECT 1' + Scope + ' AND id=' + QuotedStr(Used[i]) +
+          ' AND sort=' + IntToStr(i) + ')';
+      end;
     Result := True;
   finally Used.Free; Settings.Free; end;
 end;

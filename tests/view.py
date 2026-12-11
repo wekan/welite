@@ -1894,7 +1894,12 @@ def http_checks(server, tmp, backend):
         assert [item['name'] for item in options] == ['Azure', 'Green']
         assert options[0] == dict(_id=blue['id'], name='Azure', **metadata), options[0]
         assert set(options[1]) == {'_id', 'name'}, options[1]
-        print('PASS: card dropdown editor preserves imported option metadata (%s SQLite)' % backend)
+        previous = [dict(id=item['_id'], name=item['name']) for item in options]
+        assert set_options(previous, previous[::-1]) == 200
+        reordered = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
+        assert reordered == options[::-1], reordered
+        assert set_options(previous, previous) == 400
+        print('PASS: card dropdown editor reorders options and preserves imported metadata (%s SQLite)' % backend)
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'>Azure<' in page and b'data-option-id="' + blue['id'].encode() + b'" value="Azure"' in page
         assert request('POST', option_delete, {}, cookie=owner)[0] == 200

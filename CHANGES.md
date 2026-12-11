@@ -225,6 +225,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The full native linked SQLite view suite verifies that a card-editor
   rename also preserves the imported link and weight when other options
   are added and removed in the same edit.
+  The native editor also saves the submitted option order, preserves
+  metadata during reorder, and refuses edits based on the old order.
 
 - Add an optional metadata column to native dropdown items. Existing
   SQLite stores upgrade in place, and definition reads include stored
