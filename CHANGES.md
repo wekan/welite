@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve Linear creation and start timestamps on CSV import. Shared
+  Chromium coverage verified the round trip and omission when dates are excluded.
+
 - Preserve Linear completion and cancellation dates on CSV import. Shared
   Chromium coverage verified that the two dates return to the correct
   columns on export.

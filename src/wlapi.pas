@@ -8969,6 +8969,10 @@ begin
         end;
         if FormatName='linear' then
         begin
+          Raw:=LinearTimestamp('Created');
+          if Raw<>'' then Card.Add('createdAt',Raw);
+          Raw:=LinearTimestamp('Started');
+          if Raw<>'' then Card.Add('startAt',Raw);
           Ended:=LinearTimestamp('Completed'); Canceled:=LinearTimestamp('Canceled');
           if Ended='' then Ended:=Canceled;
           if Ended<>'' then Card.Add('endAt',Ended);
