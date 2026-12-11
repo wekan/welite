@@ -47,6 +47,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   preserved and protected values masked.
   The full linked SQLite HTTP suite passed with the same batch size.
 
+## Language selection
+
+- The Apple Silicon macOS tests verified flags and labels for all 255
+  registered WeKan tags. Disk and embedded catalog tests also passed for
+  language direction, negotiation, aliases, fallback, and path validation.
+
 ## HTML4 browser tests
 
 - Give the CLI SQLite admin test fixture a four-hour default idle window.
