@@ -1190,6 +1190,8 @@ begin
   if Format = 2 then
   begin
     if DataLength <> Stream.Size - Stream.Position - MapLength then Exit;
+    // A three-byte run expands to at most 256 bytes.
+    if RowBytes * H > (Int64(DataLength) div 3) * 256 + DataLength mod 3 then Exit;
   end
   else if (RowBytes * H <> Stream.Size - Stream.Position - MapLength) or
     ((DataLength <> 0) and (DataLength <> RowBytes * H)) then Exit;

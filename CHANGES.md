@@ -2279,6 +2279,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Generate thumbnails and workbook previews for indexed and byte-encoded
   Sun raster attachments. Linked and CLI SQLite HTTP tests verify palette
   colors, reject invalid indices and malformed runs, and preserve original downloads.
+  Reject compressed files that cannot contain the advertised pixel data
+  before allocating the decoded image.
 
 - Generate attachment thumbnails and workbook previews for uncompressed
   24-bit and 32-bit Sun raster files, including generic uploads with .ras

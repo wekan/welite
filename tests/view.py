@@ -2347,6 +2347,8 @@ def http_checks(server, tmp, backend):
             ('sample.ras', 'image/x-sun-raster', encoded + b'\x80\x01\x01', 200),
             ('sample.ras', 'image/x-sun-raster', indexed + b'\x20\0', 302),
             ('sample.ras', 'image/x-sun-raster', encoded + b'\x80\x02\x01', 302),
+            ('sample.ras', 'image/x-sun-raster',
+             struct.pack('>8I', 0x59a66a95, 4096, 2048, 8, 3, 2, 0, 0) + b'\x80\xff\x01', 302),
             ('sample.ras', 'image/x-sun-raster', encoded + b'\x01\0\x80', 302),
             ('sample.ras', 'image/x-sun-raster', raster, 200),
             ('sample.ras', 'application/octet-stream', rgb, 200),
