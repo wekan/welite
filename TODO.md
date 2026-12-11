@@ -323,9 +323,7 @@ Platform and browser claims require testing on those targets.
   Verify Windows runtime, other target builds, and retro browsers beyond the
   Linux Dillo and NetSurf cases documented in the changelog.
 - [ ] Verify embedded assets and supported cross-platform builds.
-  Verified embedded HTML4 startup and assets, Blockly, and Office viewer
-  assets on macOS are recorded in the changelog. Verify
-  ARM runtime and ELF metadata (FPC 40374 and Debian 1114725), Windows
+  Verify ARM runtime and ELF metadata (FPC 40374 and Debian 1114725), Windows
   runtime/DLL/entropy/shutdown, physical amd64 hardware, Amiga-family SQLite
   linkage or CLI transport and runtime, and AROS SDK builds on supported CPUs.
   Track AROS ARM64/m68k/PowerPC compiler support and verify other cross-target
