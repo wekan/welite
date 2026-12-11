@@ -42,6 +42,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verified the upstream linked String Template spec against Meteor in
+  Chromium. The linked card refreshed its source title, left inaccessible
+  placement tokens unresolved, and kept the private list and swimlane out
+  of the client collections.
+
 - Cover date-recency restoration from a WeKan filter preset. Chromium and
   macOS WebKit verified both recency controls and that an unavailable
   provider leaves the active filters intact.

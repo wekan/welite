@@ -221,8 +221,6 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified. Completed
   workflows and recovery cases are recorded in [CHANGES.md](CHANGES.md).
-  Verify the upstream linked String Template assertions against Meteor’s
-  client collections.
   Extend imported people choices to external formats still missing them.
   Completed format mappings are recorded in CHANGES.md.
   Extend export field groups and inline Excel previews to formats beyond
