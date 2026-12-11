@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The Time report fills the board content area at 1440 px and 375 px in
+  WebKit on WeLite and Weddy.
+
 - Sign in with an email address through the existing password checks.
   WebKit also verifies username sign-in, logout, wrong-password refusal,
   board creation and private board visibility. Native HTTP tests verify

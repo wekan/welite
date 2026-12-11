@@ -504,6 +504,7 @@ subtask-done-4693.e2e.js
 
 calendar-mode.e2e.js
 time-view-title.e2e.js
+board-view-full-width.e2e.js: = time content spans the board at desktop and mobile widths
 weddy-specs/27-multiboard-calendar.e2e.js
 weddy-specs/26-auto-list-width.e2e.js
 weddy-specs/24-history.e2e.js
