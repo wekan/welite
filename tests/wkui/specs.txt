@@ -1085,6 +1085,12 @@ rest-comment-threads.e2e.js
 rest-swimlane-move.e2e.js
 rest-list-move.e2e.js
 rest-card-edits-http.e2e.js
+rest-dropdown-item-delete.e2e.js: dropdown deletion returns JSON 404
+rest-dropdown-item-delete.e2e.js: dropdown deletion preserves authorization
+rest-dropdown-item-update.e2e.js: renaming dropdown options persists
+rest-dropdown-item-update.e2e.js: missing options, missing fields and wrong boards
+rest-dropdown-item-update.e2e.js: dropdown renaming preserves write authorization
+rest-dropdown-item-update.e2e.js: URL-encoded option IDs
 rest-card-title.e2e.js: REST returns 404 without changing the title of an archived card
 rest-card-title.e2e.js: REST refuses an invalid title before saving other fields and preserves an omitted title
 rest-card-sort.e2e.js: sort zero rejects unauthenticated, unauthorized and incorrectly scoped edits without writes
