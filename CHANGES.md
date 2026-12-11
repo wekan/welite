@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show spent time as a duration on open cards.
+  The shared spent-time test passed in Chromium and macOS WebKit,
+  displaying a fractional-hour value as `2m5s`.
+
 - List the due-date key in keyboard shortcut help.
   Chromium and macOS WebKit verified opening the help from the header
   or pressing `?` with keyboard shortcuts enabled.

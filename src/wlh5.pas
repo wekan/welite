@@ -8762,7 +8762,7 @@ begin
     try
       Card := Db.Query('SELECT title,description,COALESCE(requestedBy,''''),COALESCE(assignedBy,''''),COALESCE(receivedAt,''''),' +
         'COALESCE(startAt,''''),COALESCE(dueAt,''''),COALESCE(endAt,''''),swimlaneId,listId,COALESCE(color,''''),'+
-        'CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrum''),''{}'') ELSE ''{}'' END, CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrumRevision''),0) ELSE 0 END, COALESCE(cardNumber,''''), type FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
+        'CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrum''),''{}'') ELSE ''{}'' END, CASE WHEN json_valid(extra_json) THEN COALESCE(json_extract(extra_json,''$.scrumRevision''),0) ELSE 0 END, COALESCE(cardNumber,''''), type,COALESCE(spentTime,''''),COALESCE(isOvertime,0) FROM cards WHERE id=' + QuotedStr(CardId) + ' AND boardId=' +
         QuotedStr(BoardId) + ' AND archived=0 AND deletedAt IS NULL AND ' + Selector.StringField('cards', 'id') +
         ' AND ' + Selector.StringField('cards', 'boardId') + ';');
     finally
@@ -8861,6 +8861,15 @@ begin
     PutSection(Sections, 'date', DatesSection(Db, Words, BoardId, CardId, [Card[0][4], Card[0][5], Card[0][6], Card[0][7]], TextEditor,
       CardForecastRow(Db, Words, S.UserId, BoardId, CardId, Shows),
       CardRiskMarkup(Db, Words, S.UserId, BoardId, CardId, True)));
+    if BoardAllows(Db, BoardId, 'allowsSpentTime') then
+    begin
+      NumericBadge := MinicardDuration(Card[0][15]);
+      if NumericBadge <> '' then
+        PutSection(Sections, 'time', '<div class="card-details-item"><span class="card-time ' +
+          IfThen(Card[0][16] = '1', 'card-label-red', 'card-label-green') + '" title="' +
+          HtmlAttr(Words.Text('time', 'Time')) + '"><i class="fa fa-clock-o" aria-hidden="true"></i> ' +
+          E(NumericBadge) + '</span></div>');
+    end;
     PutSection(Sections, 'time', FlowtimeSection(Db, Words, BoardId, CardId, Writable) +
       PomodoroSection(Db, Words, BoardId, CardId, Writable));
     PutSection(Sections, 'description', DescriptionSection(Db, Words, BoardId, CardId, Card[0][1], TextEditor));
