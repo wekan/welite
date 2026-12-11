@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show a localized notice for an unanswered keyboard undo or redo on the
+  board. Retry reuses the saved request ID and Forget clears it from the
+  current tab. The shared Chromium spec covers recovery in 67 locales.
+
 - Chromium verified that a client collection write can clear a card title
   and that History can undo and redo the edit in both apps.
 

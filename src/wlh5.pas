@@ -8858,6 +8858,15 @@ begin
     // The board as this page drew it: a change made before its live
     // connection opens is sent as soon as it does, not missed.
     Sha256Hex(BoardSignature(Db, BoardId)) + '&amp;l=' + Sha256Hex(LinkedContextSignature(Db, BoardId, S.UserId)) + '">' +
+    '<template class="js-history-recovery-template" data-writable="' + IfThen(Writable,'true','') + '">' +
+    '<div class="history-recovery-notice js-history-recovery-notice" role="status" aria-live="polite">' +
+    '<p class="js-history-recovery-message" data-undo="' +
+      HtmlAttr(Words.Text('history-request-pending-undo','Undo is waiting for a response.')) + '" data-redo="' +
+      HtmlAttr(Words.Text('history-request-pending-redo','Redo is waiting for a response.')) + '"></p>' +
+    '<p class="quiet">' + E(Words.Text('history-request-hint','')) + '</p>' +
+    '<button type="button" class="primary js-history-retry">' + E(Words.Text('history-request-retry','Retry')) + '</button>' +
+    '<button type="button" class="js-history-forget">' + E(Words.Text('history-request-forget','Forget')) + '</button>' +
+    '</div></template>' +
     '<div class="board-header"><h1 class="header-board-name js-board-title">' + E(BoardTitle) + '</h1>' +
     BoardStarButton(Db, Words, S, BoardId) + BoardWatchButton(Db, Words, S, BoardId) +
     // WeKan's boardButtons: the board's button rules, for whoever may change it.
