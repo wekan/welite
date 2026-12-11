@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Render the Blocked minicard badge when enabled in Card Settings. Chromium
+  verified regular and readable linked cards, hidden sources, and clearing
+  the status against the shared Weddy fixture.
+
 - Five linked String Template cases passed in macOS WebKit. They cover
   source context in both card views, cross-board refresh of titles, formats
   and values, unresolved placement tokens, and clearing source context

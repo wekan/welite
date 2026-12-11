@@ -4452,7 +4452,7 @@ type
       BoardId: string;
       Samples: TCycleTimes;
     end;
-    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies: Boolean;
+    Labels, LabelsAbove, LabelText, Cover, Collapse, LinkedCard, Menu, CustomFields, Vote, Poker, Stickers, Subtasks, ChecklistTitle, ChecklistDue, ShowLists, AllowIndividualList, Members, Assignees, Comments, CommentCount, Complete, ChecklistCount, CardNumber, SortingNumber, Attachments, AttachmentCount, Creator, Dependencies, Blocked: Boolean;
     // Card Settings' minicard sides (wlcardst's table, each with its default).
     RequestedBy, AssignedBy, SpentTime, SwimlaneName, Location, LastActivity, DescriptionBadge, DescriptionText, DescriptionTitle, CardColor: Boolean;
     Dates: array[0..3] of Boolean;
@@ -4560,6 +4560,7 @@ begin
     // Off unless the board turns them on.
     Result.CommentCount := Flag('allowsCommentCountOnMinicard', True);
     Result.Comments := Flag('allowsCommentsOnMinicard', False);
+    Result.Blocked := Flag('allowsBlockedOnMinicard', False);
     Result.Dependencies := Flag('allowsDependenciesOnMinicard', True);
     Result.Creator := Flag('allowsCreatorOnMinicard', False);
     Result.AttachmentCount := Flag('allowsBadgeAttachmentOnMinicard', False);
@@ -4857,6 +4858,26 @@ begin
     if Row[0] <> '' then
       Result := Result + '<div class="minicard-attachment-name"><i class="fa fa-paperclip" aria-hidden="true"></i> ' +
         E(Row[0]) + '</div>';
+end;
+
+function MinicardBlocked(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string): string;
+var SourceBoard, SourceCard, Caption, Title: string; Rows: TWLRows;
+begin
+  Result := '';
+  if not ViewCardSource(Db, BoardId, CardId, SourceBoard, SourceCard) then Exit;
+  if not (BoardCanRead(Db, UserId, SourceBoard) or
+    (AssignedOnlyMember(Db, UserId, SourceBoard) and CardAssignedTo(Db, UserId, SourceBoard, SourceCard))) then Exit;
+  Rows := Db.Query('SELECT CASE WHEN json_type(extra_json,''$.flow.blockedReason'')=''text'' ' +
+    'THEN json_extract(extra_json,''$.flow.blockedReason'') ELSE '''' END FROM cards WHERE id=' +
+    QuotedStr(SourceCard) + ' AND boardId=' + QuotedStr(SourceBoard) +
+    ' AND deletedAt IS NULL AND json_type(extra_json,''$.flow.blocked'')=''true'';');
+  if Length(Rows) <> 1 then Exit;
+  Caption := Words.Text('card-blocked', 'Blocked');
+  Title := Caption;
+  if Rows[0][0] <> '' then Title := Title + ': ' + Rows[0][0];
+  Result := '<div class="badge minicard-flow-blocked js-minicard-flow-blocked" title="' + HtmlAttr(Title) +
+    '"><span class="badge-icon"><i class="fa fa-ban"></i></span><span class="badge-text">' +
+    E(Caption) + '</span></div>';
 end;
 
 function MinicardDependencies(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, LinkedId: string): string;
@@ -5219,6 +5240,8 @@ begin
   Piece('customFields');
   if Shows.Dependencies then Result := Result + MinicardDependencies(Db, Words, UserId, BoardId, CardId, LinkedId);
   Piece('dependencies');
+  if Shows.Blocked then Result := Result + MinicardBlocked(Db, Words, UserId, BoardId, CardId);
+  Piece('blocked');
   if Shows.SortingNumber then
     Result := Result + '<div class="badge"><span class="badge-icon"><i class="fa fa-sort-numeric-asc"></i></span>' +
       '<span class="badge-text check-list-sort">' + E(SortNumber) + '</span></div>';
