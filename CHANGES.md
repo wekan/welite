@@ -13,7 +13,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
-- Import a WeKan JSON export from the list menu. WebKit verifies that
+- Import a WeKan JSON or ZIP export from the list menu. WebKit verifies that
   the new list is inserted immediately after the selected list with its
   exported cards, and that malformed JSON leaves the board unchanged.
 

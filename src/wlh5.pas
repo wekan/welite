@@ -8265,7 +8265,7 @@ begin
       '" data-failed="'+HtmlAttr(Words.Text('import-scoped-failed','Import failed'))+
       '" data-not-wekan="'+HtmlAttr(Words.Text('import-not-wekan-export','That file is not a WeKan export'))+
       '"><div class="header"><span class="header-title js-scope-title"></span></div><div class="content">'+
-      '<label>'+E(Words.Text('import','Import'))+' / JSON <input class="js-scope-import-file" type="file" accept=".json,application/json"></label>'+
+      '<label>'+E(Words.Text('import','Import'))+' / JSON, ZIP <input class="js-scope-import-file" type="file" accept=".json,application/json,.zip,application/zip"></label>'+
       '<p class="js-scope-import-status" role="status"></p></div></template>';
   WipPopup := '';
   if BoardCanAdmin(Db, S.UserId, BoardId) then WipPopup := WipGroupsPopup(Db, Words, BoardId);

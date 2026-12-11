@@ -2912,7 +2912,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     if (/\.zip$/i.test(file.name)) {
       var q = new URLSearchParams(target);
       q.set('fields', fields.join(','));
-      fetch('/api/import/zip?' + q.toString(), { method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file, credentials: 'same-origin' })
+      fetch('/api/import/zip?' + q.toString(), { method: 'POST', headers: { 'Content-Type': 'application/zip', 'X-Requested-With': 'XMLHttpRequest' }, body: file, credentials: 'same-origin' })
         .then(function (r) { return r.json().then(function (a) { return { ok: r.ok, a: a }; }); })
         .then(function (x) { if (x.ok && x.a.ok) done(x.a.counts); else failed(x.a.error === 'import-not-wekan-export'); })
         .catch(function () { failed(false); });
