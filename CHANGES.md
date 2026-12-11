@@ -2269,6 +2269,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- Three shared String Template regex cases passed in macOS WebKit on Weddy
+  and WeLite. They cover captures in long finite lazy ranges, long exact
+  counts, and nested exact groups on minicards and in card details.
+
 - Expand longer finite regex repeats in the portable String Template matcher
   on short inputs. Tests verify nested lazy ranges with an inner minimum
   greater than one, including suffix and iteration captures.
