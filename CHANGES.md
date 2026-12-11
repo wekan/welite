@@ -130,8 +130,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve notification arrays when marking all entries read or removing
   an entry. SQLite builds that drop the JSON subtype across a subquery now
-  store an array instead of a string. The CLI SQL probe and linked HTTP
-  suite passed.
+  store an array instead of a string. The CLI SQL probe and the full
+  HTML4 and HTML5 HTTP suite passed on macOS with linked and CLI SQLite.
 
 - Set the notification grouping explicitly when testing the ungrouped
   read state. Keep the grouped display check and assert the identity and
