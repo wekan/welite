@@ -842,6 +842,91 @@ begin
   finally Data.Free; end;
 end;
 
+procedure SendJsonAnswer(Response: TResponse; Code: Integer; const Json: string); forward;
+
+procedure SaveMemberDeliveryMethod(Db:TWLDb; const UserId:string; Args:TJSONData; Response:TResponse);
+var Channel, Key, Value, Path, Profile, Current:string; Patch:TJSONObject; Item:TJSONData; I,J:Integer;
+  Valid:Boolean;
+  procedure Invalid;
+  begin SendJsonAnswer(Response,400,'{"error":"invalid-notification-delivery"}'); end;
+begin
+  if not (Args is TJSONArray) or (Args.Count<>4) or not (Args.Items[0] is TJSONString) or
+    not (Args.Items[1].JSONType in [jtString,jtNull]) or not (Args.Items[2] is TJSONString) or
+    not (Args.Items[3].JSONType in [jtObject,jtNull]) then
+  begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+  if (Args.Items[0].AsString<>'member') or
+    ((Args.Items[1] is TJSONString) and (Args.Items[1].AsString<>'') and (Args.Items[1].AsString<>UserId)) then
+  begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
+  Channel:=Args.Items[2].AsString;
+  if not MatchStr(Channel,['email','tray','webhook']) then
+  begin SendJsonAnswer(Response,400,'{"error":"invalid-channel"}'); Exit; end;
+  Patch:=nil;
+  if Args.Items[3] is TJSONObject then Patch:=TJSONObject(Args.Items[3]);
+  if Channel='webhook' then
+  begin
+    Item:=nil;
+    if Patch<>nil then
+    begin
+      Item:=Patch.Find('hideIdentity');
+      if (Patch.Count>0) and ((Patch.Count<>1) or (Item=nil) or not (Item.JSONType in [jtNull,jtBoolean])) then
+      begin Invalid; Exit; end;
+    end;
+    Valid:=(Item<>nil) and (Item.JSONType=jtBoolean) and Item.AsBoolean;
+    if SetProfileField(Db,UserId,'webhookHideIdentity',IfThen(Valid,'true','')) then
+      SendJsonAnswer(Response,200,'{"result":{"hideIdentity":'+IfThen(Valid,'true','false')+'}}')
+    else SendJsonAnswer(Response,500,'{"error":"Could not save"}');
+    Exit;
+  end;
+  Path:='notificationDelivery.'+Channel;
+  if Patch=nil then Valid:=SetProfileField(Db,UserId,Path,'')
+  else
+  begin
+    for I:=0 to Patch.Count-1 do
+    begin
+      Key:=Patch.Names[I];
+      Item:=Patch.Items[I];
+      if not MatchStr(Key,['grouping','schedule','intervalMinutes','layout','dailyTime','quietStart','quietEnd','timezone','parts']) then
+      begin Invalid; Exit; end;
+      if Item.JSONType=jtNull then Continue;
+      Valid:=Item is TJSONString;
+      if Valid then Value:=Item.AsString else Value:='';
+      case Key of
+        'grouping': Valid:=Valid and MatchStr(Value,DeliveryGroups(Channel).Split([',']));
+        'schedule': Valid:=Valid and MatchStr(Value,['immediate','interval','daily']);
+        'layout': Valid:=Valid and MatchStr(Value,['classic','clear']);
+        'intervalMinutes': Valid:=(Item.JSONType=jtNumber) and MatchStr(Item.AsJSON,DeliveryIntervals.Split([',']));
+        'parts':
+          begin
+            Valid:=Item is TJSONArray;
+            if Valid then
+              for J:=0 to Item.Count-1 do
+                if not (Item.Items[J] is TJSONString) or not MatchStr(Item.Items[J].AsString,DeliveryParts.Split([','])) then
+                  Valid:=False;
+          end;
+        'timezone':
+          begin
+            Valid:=Valid and (Value<>'') and (Length(Value)<=128);
+            for J:=1 to Length(Value) do
+              if not (Value[J] in ['a'..'z','A'..'Z','0'..'9','/','_','+','-']) then Valid:=False;
+          end;
+        else Valid:=Valid and (Length(Value)=5) and (Value[3]=':') and
+          (Value[1] in ['0'..'2']) and (Value[2] in ['0'..'9']) and (Copy(Value,1,2)<='23') and
+          (Value[4] in ['0'..'5']) and (Value[5] in ['0'..'9']);
+      end;
+      if not Valid then begin Invalid; Exit; end;
+    end;
+    Profile:='CASE WHEN json_valid(profile_json) THEN profile_json ELSE ''{}'' END';
+    Key:=QuotedStr('$.'+Path);
+    Current:='json_patch(COALESCE(json_extract('+Profile+','+Key+'),''{}''),'+QuotedStr(Patch.AsJSON)+')';
+    Valid:=Db.Exec('UPDATE users SET profile_json=CASE WHEN '+Current+'=''{}'' THEN json_remove('+Profile+','+Key+
+      ') ELSE json_set('+Profile+','+Key+',json('+Current+')) END WHERE id='+QuotedStr(UserId)+';');
+  end;
+  if not Valid then begin SendJsonAnswer(Response,500,'{"error":"Could not save"}'); Exit; end;
+  Current:=ProfileField(Db,UserId,Path);
+  SendJsonAnswer(Response,200,'{"result":'+IfThen(Current='','null',Current)+'}');
+end;
+
+
 
 const
   // dateFormatSettings.js weekDays: Sunday first, as profile.startDayOfWeek counts.
@@ -14466,7 +14551,11 @@ begin
   end;
   if Name = 'setNotificationDelivery' then
   begin
-    SendJsonAnswer(Response,400,'{"error":"invalid-notification-delivery"}');
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      SaveMemberDeliveryMethod(T.Db,S.UserId,Args,Response);
+    finally Args.Free; end;
     Exit;
   end;
   if Name = 'setLanguage' then
