@@ -3164,5 +3164,10 @@
   "bots-status-review": "Барои баррасӣ омода",
   "bots-status-done": "Иҷро шуд",
   "bots-status-failed": "Ноком шуд",
-  "bots-status-stopped": "Боздошта шуд"
+  "bots-status-stopped": "Боздошта шуд",
+  "filter-recency-any": "Ҳар вақт",
+  "filter-recency-day": "Дар давоми 24 соати охир",
+  "filter-recency-week": "Дар давоми 7 рӯзи охир",
+  "filter-recency-month": "Дар давоми 30 рӯзи охир",
+  "filter-recency-older": "Зиёда аз 30 рӯз пеш"
 }

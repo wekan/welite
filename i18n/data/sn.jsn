@@ -3164,5 +3164,10 @@
   "bots-status-review": "Rakagadzirira kuongororwa",
   "bots-status-done": "Zvapera",
   "bots-status-failed": "Zvakundikana",
-  "bots-status-stopped": "Zvamiswa"
+  "bots-status-stopped": "Zvamiswa",
+  "filter-recency-any": "Chero nguva",
+  "filter-recency-day": "Mumaawa 24 apfuura",
+  "filter-recency-week": "Mumazuva 7 apfuura",
+  "filter-recency-month": "Mumazuva 30 apfuura",
+  "filter-recency-older": "Kupfuura mazuva 30 apfuura"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Paratum ad recensendum",
   "bots-status-done": "Factum",
   "bots-status-failed": "Defecit",
-  "bots-status-stopped": "Sistitum"
+  "bots-status-stopped": "Sistitum",
+  "filter-recency-any": "Quovis tempore",
+  "filter-recency-day": "Intra ultimas 24 horas",
+  "filter-recency-week": "Intra ultimos 7 dies",
+  "filter-recency-month": "Intra ultimos 30 dies",
+  "filter-recency-older": "Ante plus quam 30 dies"
 }

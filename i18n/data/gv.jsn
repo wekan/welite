@@ -3164,5 +3164,10 @@
   "bots-status-review": "Aarloo dy lhaih",
   "bots-status-done": "Jeant",
   "bots-status-failed": "Dobbyr",
-  "bots-status-stopped": "Stoit"
+  "bots-status-stopped": "Stoit",
+  "filter-recency-any": "Ec traa erbee",
+  "filter-recency-day": "Ayns ny 24 oor jerrinagh",
+  "filter-recency-week": "Ayns ny 7 laghyn jerrinagh",
+  "filter-recency-month": "Ayns ny 30 laa jerrinagh",
+  "filter-recency-older": "Ny smoo na 30 laa er dy henney"
 }

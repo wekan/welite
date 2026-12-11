@@ -3164,5 +3164,10 @@
   "bots-status-review": "พร้อมให้ตรวจทาน",
   "bots-status-done": "เสร็จสิ้น",
   "bots-status-failed": "ล้มเหลว",
-  "bots-status-stopped": "หยุดแล้ว"
+  "bots-status-stopped": "หยุดแล้ว",
+  "filter-recency-any": "เวลาใดก็ได้",
+  "filter-recency-day": "ภายใน 24 ชั่วโมงที่ผ่านมา",
+  "filter-recency-week": "ภายใน 7 วันที่ผ่านมา",
+  "filter-recency-month": "ภายใน 30 วันที่ผ่านมา",
+  "filter-recency-older": "นานกว่า 30 วันที่แล้ว"
 }

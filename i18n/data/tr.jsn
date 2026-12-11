@@ -3164,5 +3164,10 @@
   "bots-status-review": "İncelemeye hazır",
   "bots-status-done": "Tamamlandı",
   "bots-status-failed": "Başarısız",
-  "bots-status-stopped": "Durduruldu"
+  "bots-status-stopped": "Durduruldu",
+  "filter-recency-any": "Herhangi bir zaman",
+  "filter-recency-day": "Son 24 saat içinde",
+  "filter-recency-week": "Son 7 gün içinde",
+  "filter-recency-month": "Son 30 gün içinde",
+  "filter-recency-older": "30 günden daha önce"
 }

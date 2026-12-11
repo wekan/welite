@@ -3164,5 +3164,10 @@
   "bots-status-review": "Paruošta peržiūrai",
   "bots-status-done": "Atlikta",
   "bots-status-failed": "Nepavyko",
-  "bots-status-stopped": "Sustabdyta"
+  "bots-status-stopped": "Sustabdyta",
+  "filter-recency-any": "Bet kada",
+  "filter-recency-day": "Per paskutines 24 valandas",
+  "filter-recency-week": "Per paskutines 7 dienas",
+  "filter-recency-month": "Per paskutines 30 dienų",
+  "filter-recency-older": "Daugiau nei prieš 30 dienų"
 }

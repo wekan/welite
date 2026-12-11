@@ -3164,5 +3164,10 @@
   "bots-status-review": "Klárt at eftirkanna",
   "bots-status-done": "Liðugt",
   "bots-status-failed": "Miseydnaðist",
-  "bots-status-stopped": "Steðgað"
+  "bots-status-stopped": "Steðgað",
+  "filter-recency-any": "Nær sum helst",
+  "filter-recency-day": "Seinastu 24 tímarnar",
+  "filter-recency-week": "Seinastu 7 dagarnar",
+  "filter-recency-month": "Seinastu 30 dagarnar",
+  "filter-recency-older": "Fyri meira enn 30 døgum síðani"
 }

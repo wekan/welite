@@ -3164,5 +3164,10 @@
   "bots-status-review": "等审核",
   "bots-status-done": "完毕",
   "bots-status-failed": "失败",
-  "bots-status-stopped": "停脱了"
+  "bots-status-stopped": "停脱了",
+  "filter-recency-any": "啥辰光侪好",
+  "filter-recency-day": "最近 24 个钟头里向",
+  "filter-recency-week": "最近 7 天里向",
+  "filter-recency-month": "最近 30 天里向",
+  "filter-recency-older": "超过 30 天以前"
 }

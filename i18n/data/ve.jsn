@@ -3164,5 +3164,10 @@
   "bots-status-review": "Zwo lugela u sedzuluswa",
   "bots-status-done": "Zwo itwa",
   "bots-status-failed": "Zwo kundelwa",
-  "bots-status-stopped": "Zwo imiswa"
+  "bots-status-stopped": "Zwo imiswa",
+  "filter-recency-any": "Tshifhinga tshiṅwe na tshiṅwe",
+  "filter-recency-day": "Kha awara dza 24 dzo fhiraho",
+  "filter-recency-week": "Kha maḓuvha a 7 o fhiraho",
+  "filter-recency-month": "Kha maḓuvha a 30 o fhiraho",
+  "filter-recency-older": "Maḓuvha a fhiraho 30 o no fhela"
 }

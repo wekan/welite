@@ -3164,5 +3164,10 @@
   "bots-status-review": "পৰ্যালোচনাৰ বাবে সাজু",
   "bots-status-done": "সম্পন্ন",
   "bots-status-failed": "বিফল",
-  "bots-status-stopped": "বন্ধ কৰা হৈছে"
+  "bots-status-stopped": "বন্ধ কৰা হৈছে",
+  "filter-recency-any": "যিকোনো সময়",
+  "filter-recency-day": "যোৱা ২৪ ঘণ্টাৰ ভিতৰত",
+  "filter-recency-week": "যোৱা ৭ দিনৰ ভিতৰত",
+  "filter-recency-month": "যোৱা ৩০ দিনৰ ভিতৰত",
+  "filter-recency-older": "৩০ দিনতকৈ আগতে"
 }

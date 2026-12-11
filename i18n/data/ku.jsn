@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ji bo nirxandinê amade ye",
   "bots-status-done": "Qediya",
   "bots-status-failed": "Bi ser neket",
-  "bots-status-stopped": "Rawestiya"
+  "bots-status-stopped": "Rawestiya",
+  "filter-recency-any": "Her dem",
+  "filter-recency-day": "Di 24 saetên dawî de",
+  "filter-recency-week": "Di 7 rojên dawî de",
+  "filter-recency-month": "Di 30 rojên dawî de",
+  "filter-recency-older": "Zêdetirî 30 rojan berê"
 }

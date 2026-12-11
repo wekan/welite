@@ -3164,5 +3164,10 @@
   "bots-status-review": "واجد للمراجعة",
   "bots-status-done": "سالا",
   "bots-status-failed": "فشل",
-  "bots-status-stopped": "توقف"
+  "bots-status-stopped": "توقف",
+  "filter-recency-any": "أي وقت",
+  "filter-recency-day": "فآخر 24 ساعة",
+  "filter-recency-week": "فآخر 7 أيام",
+  "filter-recency-month": "فآخر 30 يوم",
+  "filter-recency-older": "من كثر من 30 يوم"
 }

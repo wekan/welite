@@ -3164,5 +3164,10 @@
   "bots-status-review": "समीक्षा खातिर तइयार",
   "bots-status-done": "हो गइल",
   "bots-status-failed": "फेल हो गइल",
-  "bots-status-stopped": "रोकल गइल"
+  "bots-status-stopped": "रोकल गइल",
+  "filter-recency-any": "कबो भी",
+  "filter-recency-day": "पिछला 24 घंटा के भीतर",
+  "filter-recency-week": "पिछला 7 दिन के भीतर",
+  "filter-recency-month": "पिछला 30 दिन के भीतर",
+  "filter-recency-older": "30 दिन से अधिका पहिले"
 }

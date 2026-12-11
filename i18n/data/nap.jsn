@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pronto pe' 'a revisione",
   "bots-status-done": "Fatto",
   "bots-status-failed": "Fallito",
-  "bots-status-stopped": "Fermato"
+  "bots-status-stopped": "Fermato",
+  "filter-recency-any": "A qualunque mumento",
+  "filter-recency-day": "Dint'ê ùrdeme 24 ore",
+  "filter-recency-week": "Dint'ê ùrdeme 7 juorne",
+  "filter-recency-month": "Dint'ê ùrdeme 30 juorne",
+  "filter-recency-older": "Cchiù 'e 30 juorne fa"
 }

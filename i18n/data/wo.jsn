@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pare ngir seet",
   "bots-status-done": "Noppi",
   "bots-status-failed": "Antuwul",
-  "bots-status-stopped": "Taxawal nañu ko"
+  "bots-status-stopped": "Taxawal nañu ko",
+  "filter-recency-any": "Ci waxtu wu nekk",
+  "filter-recency-day": "Ci 24 waxtu yi mujj",
+  "filter-recency-week": "Ci 7 fan yi mujj",
+  "filter-recency-month": "Ci 30 fan yi mujj",
+  "filter-recency-older": "Lu ëpp 30 fan la am"
 }

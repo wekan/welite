@@ -3618,8 +3618,13 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     closePopOvers();
     var sb = document.querySelector('.board-sidebar');
     if (!sb) return;
-    sb.classList.add('is-open');
     var view = sb.querySelector('.js-filter-view');
+    if (view && sb.classList.contains('is-open') && !view.classList.contains('is-hidden')) {
+      view.classList.add('is-hidden');
+      sidebarState('filter', false);
+      return;
+    }
+    sb.classList.add('is-open');
     if (view) view.classList.remove('is-hidden');
     sidebarState('open', true);
     sidebarState('filter', true);
@@ -3635,7 +3640,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     if (!pendingFilter) {
       var q = new URL(window.location.href).searchParams;
       pendingFilter = {};
-      ['advanced', 'last', 'text', 'labels', 'xlabels', 'labelMode', 'sort'].forEach(function (k) { pendingFilter[k] = q.get(k) || ''; });
+      ['advanced', 'last', 'text', 'labels', 'xlabels', 'labelMode', 'sort', 'createdRecency', 'modifiedRecency'].forEach(function (k) { pendingFilter[k] = q.get(k) || ''; });
     }
     return pendingFilter;
   }
@@ -3668,9 +3673,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     setBoardFilterParams({ labels: chosen.join(','), xlabels: excluded.join(',') });
   });
   up.compiler('.js-label-filters input[data-indeterminate="true"]', function (input) { input.indeterminate = true; });
-  up.on('click', '.js-filter-reset', function (event) {
+  up.on('click', '.js-filter-reset, .js-filter-view .js-clear-all', function (event) {
     event.preventDefault();
-    setBoardFilterParams({ advanced: '', last: '', text: '', labels: '', xlabels: '', labelMode: '' });
+    setBoardFilterParams({ advanced: '', last: '', text: '', labels: '', xlabels: '', labelMode: '', createdRecency: '', modifiedRecency: '' });
   });
   // WeKan's Sort Cards (cardsSortPopup): the board drawn in the order chosen,
   // kept in the URL beside the filter, and off again by its reset.
@@ -3686,6 +3691,11 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   up.on('click', '.js-sort-reset', function (event) {
     event.preventDefault();
     setBoardFilterParams({ sort: '' });
+  });
+  up.on('change', '.js-card-date-recency', function (event, input) {
+    var change = {};
+    change[input.dataset.field === 'createdAt' ? 'createdRecency' : 'modifiedRecency'] = input.value;
+    setBoardFilterParams(change);
   });
   up.on('change', '.js-field-advanced-filter', function (event, el) {
     applyBoardFilter(el.value.trim());

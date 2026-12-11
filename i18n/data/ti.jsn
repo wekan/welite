@@ -3164,5 +3164,10 @@
   "bots-status-review": "ንምግምጋም ድሉው",
   "bots-status-done": "ተዛዚሙ",
   "bots-status-failed": "ኣይተዓወተን",
-  "bots-status-stopped": "ተቋሪጹ"
+  "bots-status-stopped": "ተቋሪጹ",
+  "filter-recency-any": "ኣብ ዝኾነ እዋን",
+  "filter-recency-day": "ኣብ ዝሓለፉ 24 ሰዓታት",
+  "filter-recency-week": "ኣብ ዝሓለፉ 7 መዓልታት",
+  "filter-recency-month": "ኣብ ዝሓለፉ 30 መዓልታት",
+  "filter-recency-older": "ቅድሚ ልዕሊ 30 መዓልታት"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ellenőrzésre kész",
   "bots-status-done": "Kész",
   "bots-status-failed": "Sikertelen",
-  "bots-status-stopped": "Leállítva"
+  "bots-status-stopped": "Leállítva",
+  "filter-recency-any": "Bármikor",
+  "filter-recency-day": "Az elmúlt 24 órában",
+  "filter-recency-week": "Az elmúlt 7 napban",
+  "filter-recency-month": "Az elmúlt 30 napban",
+  "filter-recency-older": "Több mint 30 napja"
 }

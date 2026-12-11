@@ -3164,5 +3164,10 @@
   "bots-status-review": "검토 준비됨",
   "bots-status-done": "완료",
   "bots-status-failed": "실패",
-  "bots-status-stopped": "중지됨"
+  "bots-status-stopped": "중지됨",
+  "filter-recency-any": "언제든지",
+  "filter-recency-day": "최근 24시간 이내",
+  "filter-recency-week": "최근 7일 이내",
+  "filter-recency-month": "최근 30일 이내",
+  "filter-recency-older": "30일 이전"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Rychtig do przejrzyniŏ",
   "bots-status-done": "Zrobiōne",
   "bots-status-failed": "Niy podarziło sie",
-  "bots-status-stopped": "Zatrzymany"
+  "bots-status-stopped": "Zatrzymany",
+  "filter-recency-any": "Dowolny czas",
+  "filter-recency-day": "We ôstatnich 24 godzinach",
+  "filter-recency-week": "We ôstatnich 7 dniach",
+  "filter-recency-month": "We ôstatnich 30 dniach",
+  "filter-recency-older": "Wiyncyj jak 30 dni tymu"
 }

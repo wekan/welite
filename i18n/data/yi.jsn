@@ -3164,5 +3164,10 @@
   "bots-status-review": "גרייט צו איבערקוקן",
   "bots-status-done": "געטאן",
   "bots-status-failed": "דורכגעפֿאַלן",
-  "bots-status-stopped": "אָפּגעשטעלט"
+  "bots-status-stopped": "אָפּגעשטעלט",
+  "filter-recency-any": "יעדער צײַט",
+  "filter-recency-day": "אין די לעצטע 24 שעה",
+  "filter-recency-week": "אין די לעצטע 7 טעג",
+  "filter-recency-month": "אין די לעצטע 30 טעג",
+  "filter-recency-older": "מער ווי 30 טעג צוריק"
 }

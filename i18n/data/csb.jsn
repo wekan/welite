@@ -3164,5 +3164,10 @@
   "bots-status-review": "Rëchtowóné do przezdrzeniô",
   "bots-status-done": "Zrobioné",
   "bots-status-failed": "Nie darzëło sã",
-  "bots-status-stopped": "Zatrzimóné"
+  "bots-status-stopped": "Zatrzimóné",
+  "filter-recency-any": "Kòżdi czas",
+  "filter-recency-day": "W slédnëch 24 gòdzënach",
+  "filter-recency-week": "W slédnëch 7 dniach",
+  "filter-recency-month": "W slédnëch 30 dniach",
+  "filter-recency-older": "Wicy jak 30 dni temù"
 }

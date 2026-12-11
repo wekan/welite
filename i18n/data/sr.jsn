@@ -3164,5 +3164,10 @@
   "bots-status-review": "Спремно за преглед",
   "bots-status-done": "Завршено",
   "bots-status-failed": "Неуспешно",
-  "bots-status-stopped": "Заустављено"
+  "bots-status-stopped": "Заустављено",
+  "filter-recency-any": "Било када",
+  "filter-recency-day": "У последња 24 сата",
+  "filter-recency-week": "У последњих 7 дана",
+  "filter-recency-month": "У последњих 30 дана",
+  "filter-recency-older": "Пре више од 30 дана"
 }

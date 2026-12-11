@@ -3164,5 +3164,10 @@
   "bots-status-review": "Byiteguye gusuzumwa",
   "bots-status-done": "Byarangiye",
   "bots-status-failed": "Byanze",
-  "bots-status-stopped": "Byahagaritswe"
+  "bots-status-stopped": "Byahagaritswe",
+  "filter-recency-any": "Igihe icyo ari cyo cyose",
+  "filter-recency-day": "Mu masaha 24 ashize",
+  "filter-recency-week": "Mu minsi 7 ishize",
+  "filter-recency-month": "Mu minsi 30 ishize",
+  "filter-recency-older": "Hashize iminsi irenga 30"
 }

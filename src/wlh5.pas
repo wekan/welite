@@ -3067,7 +3067,7 @@ const
   NO_LABEL = '__none__';
 type
   TBoardFilter = record
-    Text: string;
+    Text, CreatedRecency, ModifiedRecency: string;
     Labels, Excluded: TStringArray;
     NoLabel, AndMode: Boolean;
     // The Advanced Filter: as typed, the one applied (typed, else the last
@@ -3158,12 +3158,24 @@ begin
   Result := True;
 end;
 
+function RecencyDays(const Preset: string): Integer;
+begin
+  case Preset of
+    'day': Result := 1;
+    'week': Result := 7;
+    'month', 'older': Result := 30;
+  else Result := 0;
+  end;
+end;
+
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
 var Known: TWLRows; Unused: Boolean; Wide: UnicodeString; Candidate: string; k: Integer;
 begin
   Result := Default(TBoardFilter);
   if Query = nil then Exit;
   Result.Text := Trim(Query.Values['text']);
+  if RecencyDays(Query.Values['createdRecency']) > 0 then Result.CreatedRecency := Query.Values['createdRecency'];
+  if RecencyDays(Query.Values['modifiedRecency']) > 0 then Result.ModifiedRecency := Query.Values['modifiedRecency'];
   Wide := UTF8Decode(Result.Text);
   if Length(Wide) > MAX_FILTER_TEXT then Result.Text := UTF8Encode(Copy(Wide, 1, MAX_FILTER_TEXT));
   if Pos(#0, Result.Text) > 0 then Result.Text := '';
@@ -3189,7 +3201,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3226,6 +3238,18 @@ end;
 // ' AND ...' on cards c: the cards the filter matches; '' for no filter.
 function BoardFilterSql(Db: TWLDb; const F: TBoardFilter): string;
 var Alts, Has: string;
+  function RecencySql(const Field, Preset: string): string;
+  var Days: Integer; DateExpr, Cutoff: string;
+  begin
+    Result := '';
+    Days := RecencyDays(Preset);
+    if Days = 0 then Exit;
+    DateExpr := 'julianday(c.' + Field + ')';
+    Cutoff := 'julianday(''now'')-' + IntToStr(Days);
+    Result := ' AND instr(c.' + Field + ',''T'')>0 AND ';
+    if Preset = 'older' then Result := Result + DateExpr + '<' + Cutoff
+    else Result := Result + DateExpr + ' BETWEEN ' + Cutoff + ' AND julianday(''now'')';
+  end;
 begin
   Result := '';
   Alts := '';
@@ -3248,6 +3272,7 @@ begin
     if Length(F.AdvancedIds) = 0 then Result := Result + ' AND 0'
     else Result := Result + ' AND c.id IN (' + SqlList(F.AdvancedIds) + ')';
   end;
+  Result := Result + RecencySql('createdAt', F.CreatedRecency) + RecencySql('modifiedAt', F.ModifiedRecency);
   if F.Text <> '' then Result := Result + ' AND (' + BoardTextMatchSql(F.Text) + IndexedAttachmentMatchSql(Db, F.Text) + ')';
 end;
 
@@ -3269,6 +3294,18 @@ end;
 
 function FilterSidebar(Db: TWLDb; Words: TWLTranslator; const BoardId: string; const F: TBoardFilter): string;
 var R: TWLRows; i: Integer; Chosen, Excluded: Boolean;
+  function RecencyGroup(const Field, Selected: string): string;
+  const Presets: array[0..4] of string = ('', 'day', 'week', 'month', 'older');
+    Keys: array[0..4] of string = ('any', 'day', 'week', 'month', 'older');
+  var n: Integer;
+  begin
+    Result := '<fieldset class="filter-native-group"><legend>' + E(Words.Text(Field, Field)) + '</legend>';
+    for n := Low(Presets) to High(Presets) do
+      Result := Result + '<label class="filter-native-choice"><input class="js-card-date-recency" type="radio" name="filter-recency-' +
+        Field + '" data-field="' + Field + '" value="' + Presets[n] + '"' + IfThen(Presets[n] = Selected, ' checked', '') +
+        '><span>' + E(Words.Text('filter-recency-' + Keys[n], Keys[n])) + '</span></label>';
+    Result := Result + '</fieldset>';
+  end;
 begin
   Result := '<div class="filter-sidebar js-filter-view is-hidden" data-applied="' + E(F.Applied) + '"><h3><i class="fa fa-list"></i> ' +
     E(Words.Text('filter-card-text-label', 'Filter by card text')) + '</h3>' +
@@ -3295,7 +3332,9 @@ begin
       E(R[i][1]) + '</span></label></li>';
   end;
   // filterSidebar's Advanced Filter, with WeKan's help and the card dates hint.
-  Result := Result + '</ul><hr><h3>' + E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '</h3>' +
+  Result := Result + '</ul><hr>' + RecencyGroup('createdAt', F.CreatedRecency) +
+    RecencyGroup('modifiedAt', F.ModifiedRecency) + '<button class="js-clear-all" type="button">' +
+    E(Words.Text('filter-clear', 'Clear filter')) + '</button><h3>' + E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '</h3>' +
     '<input class="js-field-advanced-filter" type="text" value="' + E(F.Advanced) + '" aria-label="' +
     E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '"><span>' + E(Words.Text('advanced-filter-description', '')) +
     '</span><p class="quiet">' + E(Words.Text('advanced-filter-card-dates-hint', '')) + '</p></div>';

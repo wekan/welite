@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ilungele ukuphononongwa",
   "bots-status-done": "Ugqibile",
   "bots-status-failed": "Ayiphumelelanga",
-  "bots-status-stopped": "Imisiwe"
+  "bots-status-stopped": "Imisiwe",
+  "filter-recency-any": "Nanini na",
+  "filter-recency-day": "Kwiiyure ezingama-24 ezidlulileyo",
+  "filter-recency-week": "Kwiintsuku ezisi-7 ezidlulileyo",
+  "filter-recency-month": "Kwiintsuku ezingama-30 ezidlulileyo",
+  "filter-recency-older": "Ngaphezu kweentsuku ezingama-30 ezidlulileyo"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "מוכן לסקירה",
   "bots-status-done": "בוצע",
   "bots-status-failed": "נכשל",
-  "bots-status-stopped": "נעצר"
+  "bots-status-stopped": "נעצר",
+  "filter-recency-any": "בכל זמן",
+  "filter-recency-day": "ב־24 השעות האחרונות",
+  "filter-recency-week": "ב־7 הימים האחרונים",
+  "filter-recency-month": "ב־30 הימים האחרונים",
+  "filter-recency-older": "לפני יותר מ־30 יום"
 }

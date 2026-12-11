@@ -3164,5 +3164,10 @@
   "bots-status-review": "nuDmeH ghuS",
   "bots-status-done": "pItlh",
   "bots-status-failed": "luj",
-  "bots-status-stopped": "mev"
+  "bots-status-stopped": "mev",
+  "filter-recency-any": "Hoch poH",
+  "filter-recency-day": "qaStaHvIS 24 rep rInpu'bogh",
+  "filter-recency-week": "qaStaHvIS 7 jaj rInpu'bogh",
+  "filter-recency-month": "qaStaHvIS 30 jaj rInpu'bogh",
+  "filter-recency-older": "30 jaj ret poH nungbogh poH"
 }

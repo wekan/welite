@@ -3164,5 +3164,10 @@
   "bots-status-review": "Έτοιμο για έλεγχο",
   "bots-status-done": "Ολοκληρώθηκε",
   "bots-status-failed": "Απέτυχε",
-  "bots-status-stopped": "Διακόπηκε"
+  "bots-status-stopped": "Διακόπηκε",
+  "filter-recency-any": "Οποιαδήποτε στιγμή",
+  "filter-recency-day": "Τις τελευταίες 24 ώρες",
+  "filter-recency-week": "Τις τελευταίες 7 ημέρες",
+  "filter-recency-month": "Τις τελευταίες 30 ημέρες",
+  "filter-recency-older": "Πριν από περισσότερες από 30 ημέρες"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Qhawarinapaq listo",
   "bots-status-done": "Tukusqa",
   "bots-status-failed": "Mana atisqachu",
-  "bots-status-stopped": "Sayachisqa"
+  "bots-status-stopped": "Sayachisqa",
+  "filter-recency-any": "Ima pachapas",
+  "filter-recency-day": "Qhipa 24 ura ukhupi",
+  "filter-recency-week": "Qhipa 7 p'unchaw ukhupi",
+  "filter-recency-month": "Qhipa 30 p'unchaw ukhupi",
+  "filter-recency-older": "30 p'unchawmanta aswan ñawpaqta"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "تەكشۈرۈشكە تەييار",
   "bots-status-done": "تامام",
   "bots-status-failed": "مەغلۇپ بولدى",
-  "bots-status-stopped": "توختىتىلدى"
+  "bots-status-stopped": "توختىتىلدى",
+  "filter-recency-any": "ھەر قانداق ۋاقىت",
+  "filter-recency-day": "ئاخىرقى 24 سائەت ئىچىدە",
+  "filter-recency-week": "ئاخىرقى 7 كۈن ئىچىدە",
+  "filter-recency-month": "ئاخىرقى 30 كۈن ئىچىدە",
+  "filter-recency-older": "30 كۈندىن بۇرۇن"
 }

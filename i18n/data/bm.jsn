@@ -3164,5 +3164,10 @@
   "bots-status-review": "A labɛnnen don ka lajɛ",
   "bots-status-done": "A banna",
   "bots-status-failed": "A ma se",
-  "bots-status-stopped": "A jɔlen don"
+  "bots-status-stopped": "A jɔlen don",
+  "filter-recency-any": "Tuma o tuma",
+  "filter-recency-day": "Lɛrɛ 24 laban tɛmɛnen kɔnɔ",
+  "filter-recency-week": "Don 7 laban tɛmɛnen kɔnɔ",
+  "filter-recency-month": "Don 30 laban tɛmɛnen kɔnɔ",
+  "filter-recency-older": "Don 30 ni kɔ ye"
 }

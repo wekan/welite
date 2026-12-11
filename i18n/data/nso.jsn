@@ -3164,5 +3164,10 @@
   "bots-status-review": "E loketše go lekolwa",
   "bots-status-done": "Go fedile",
   "bots-status-failed": "E paletšwe",
-  "bots-status-stopped": "E emišitšwe"
+  "bots-status-stopped": "E emišitšwe",
+  "filter-recency-any": "Nako efe goba efe",
+  "filter-recency-day": "Diri tše 24 tše di fetilego",
+  "filter-recency-week": "Matšatšing a 7 a a fetilego",
+  "filter-recency-month": "Matšatšing a 30 a a fetilego",
+  "filter-recency-older": "Matšatši a go feta 30 a a fetilego"
 }

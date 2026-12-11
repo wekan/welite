@@ -3164,5 +3164,10 @@
   "bots-status-review": "Om valmiž kodvindaha",
   "bots-status-done": "Vaumiž",
   "bots-status-failed": "Ei satusnu",
-  "bots-status-stopped": "Seištadud"
+  "bots-status-stopped": "Seištadud",
+  "filter-recency-any": "Mitte aigal tahes",
+  "filter-recency-day": "Jäl'gmäižiden 24 časan aigan",
+  "filter-recency-week": "Jäl'gmäižiden 7 päivän aigan",
+  "filter-recency-month": "Jäl'gmäižiden 30 päivän aigan",
+  "filter-recency-older": "Enamb ku 30 päiväd tagaši"
 }

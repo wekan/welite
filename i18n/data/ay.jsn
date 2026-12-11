@@ -3164,5 +3164,10 @@
   "bots-status-review": "Uñakipañatak wakicht'ata",
   "bots-status-done": "Tukuyata",
   "bots-status-failed": "Janiw wakiskiti",
-  "bots-status-stopped": "Sayt'ayata"
+  "bots-status-stopped": "Sayt'ayata",
+  "filter-recency-any": "Kawkïri pachasa",
+  "filter-recency-day": "Qhipa 24 urasanakana",
+  "filter-recency-week": "Qhipa 7 urunakana",
+  "filter-recency-month": "Qhipa 30 urunakana",
+  "filter-recency-older": "30 urunakat sipansa nayrampi"
 }

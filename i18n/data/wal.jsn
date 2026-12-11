@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pilggana giigiis",
   "bots-status-done": "Polettiis",
   "bots-status-failed": "Xoonettibeenna",
-  "bots-status-stopped": "Eqqiis"
+  "bots-status-stopped": "Eqqiis",
+  "filter-recency-any": "Ay wodekka",
+  "filter-recency-day": "Aadhdhida 24 saatiyatu giddon",
+  "filter-recency-week": "Aadhdhida 7 gallassatu giddon",
+  "filter-recency-month": "Aadhdhida 30 gallassatu giddon",
+  "filter-recency-older": "30 gallassatuppe dariya wode kase"
 }

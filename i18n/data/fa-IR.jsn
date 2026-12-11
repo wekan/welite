@@ -3164,5 +3164,10 @@
   "bots-status-review": "آماده بازبینی",
   "bots-status-done": "انجام شده",
   "bots-status-failed": "ناموفق",
-  "bots-status-stopped": "متوقف شده"
+  "bots-status-stopped": "متوقف شده",
+  "filter-recency-any": "هر زمان",
+  "filter-recency-day": "در ۲۴ ساعت گذشته",
+  "filter-recency-week": "در ۷ روز گذشته",
+  "filter-recency-month": "در ۳۰ روز گذشته",
+  "filter-recency-older": "بیش از ۳۰ روز پیش"
 }

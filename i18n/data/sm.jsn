@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ua sauni mo le iloiloga",
   "bots-status-done": "Ua maea",
   "bots-status-failed": "Ua le manuia",
-  "bots-status-stopped": "Ua taofi"
+  "bots-status-stopped": "Ua taofi",
+  "filter-recency-any": "Soo se taimi",
+  "filter-recency-day": "I totonu o itula e 24 ua mavae",
+  "filter-recency-week": "I totonu o aso e 7 ua mavae",
+  "filter-recency-month": "I totonu o aso e 30 ua mavae",
+  "filter-recency-older": "Sili atu i le 30 aso ua mavae"
 }

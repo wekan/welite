@@ -3164,5 +3164,10 @@
   "bots-status-review": "Berrikusteko prest",
   "bots-status-done": "Egina",
   "bots-status-failed": "Huts egin du",
-  "bots-status-stopped": "Geldituta"
+  "bots-status-stopped": "Geldituta",
+  "filter-recency-any": "Edozein unetan",
+  "filter-recency-day": "Azken 24 orduetan",
+  "filter-recency-week": "Azken 7 egunetan",
+  "filter-recency-month": "Azken 30 egunetan",
+  "filter-recency-older": "Duela 30 egun baino gehiago"
 }

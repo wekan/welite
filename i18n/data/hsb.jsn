@@ -3164,5 +3164,10 @@
   "bots-status-review": "Hotowe za přepruwowanje",
   "bots-status-done": "Hotowe",
   "bots-status-failed": "Njeporadźiło so",
-  "bots-status-stopped": "Zastajene"
+  "bots-status-stopped": "Zastajene",
+  "filter-recency-any": "Kóždy čas",
+  "filter-recency-day": "W běhu poslednich 24 hodźin",
+  "filter-recency-week": "W běhu poslednich 7 dnjow",
+  "filter-recency-month": "W běhu poslednich 30 dnjow",
+  "filter-recency-older": "Před wjace hač 30 dnjemi"
 }

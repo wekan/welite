@@ -3164,5 +3164,10 @@
   "bots-status-review": "Sẵn sàng để xem xét",
   "bots-status-done": "Hoàn tất",
   "bots-status-failed": "Thất bại",
-  "bots-status-stopped": "Đã dừng"
+  "bots-status-stopped": "Đã dừng",
+  "filter-recency-any": "Bất kỳ lúc nào",
+  "filter-recency-day": "Trong 24 giờ qua",
+  "filter-recency-week": "Trong 7 ngày qua",
+  "filter-recency-month": "Trong 30 ngày qua",
+  "filter-recency-older": "Hơn 30 ngày trước"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Yoxlamaya hazırdır",
   "bots-status-done": "Bitdi",
   "bots-status-failed": "Uğursuz oldu",
-  "bots-status-stopped": "Dayandırıldı"
+  "bots-status-stopped": "Dayandırıldı",
+  "filter-recency-any": "İstənilən vaxt",
+  "filter-recency-day": "Son 24 saat ərzində",
+  "filter-recency-week": "Son 7 gün ərzində",
+  "filter-recency-month": "Son 30 gün ərzində",
+  "filter-recency-older": "30 gündən daha əvvəl"
 }

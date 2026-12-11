@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ready to review",
   "bots-status-done": "Done",
   "bots-status-failed": "Failed",
-  "bots-status-stopped": "Stopped"
+  "bots-status-stopped": "Stopped",
+  "filter-recency-any": "Any time",
+  "filter-recency-day": "Within the last 24 hours",
+  "filter-recency-week": "Within the last 7 days",
+  "filter-recency-month": "Within the last 30 days",
+  "filter-recency-older": "More than 30 days ago"
 }

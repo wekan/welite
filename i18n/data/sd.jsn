@@ -3164,5 +3164,10 @@
   "bots-status-review": "جائزي لاءِ تيار",
   "bots-status-done": "ٿي ويو",
   "bots-status-failed": "ناڪام",
-  "bots-status-stopped": "روڪيل"
+  "bots-status-stopped": "روڪيل",
+  "filter-recency-any": "ڪنهن به وقت",
+  "filter-recency-day": "گذريل 24 ڪلاڪن اندر",
+  "filter-recency-week": "گذريل 7 ڏينهن اندر",
+  "filter-recency-month": "گذريل 30 ڏينهن اندر",
+  "filter-recency-older": "30 ڏينهن کان وڌيڪ اڳ"
 }

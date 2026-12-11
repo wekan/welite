@@ -3164,5 +3164,10 @@
   "bots-status-review": "Yn barod i'w adolygu",
   "bots-status-done": "Wedi'i wneud",
   "bots-status-failed": "Wedi methu",
-  "bots-status-stopped": "Wedi stopio"
+  "bots-status-stopped": "Wedi stopio",
+  "filter-recency-any": "Unrhyw bryd",
+  "filter-recency-day": "O fewn y 24 awr diwethaf",
+  "filter-recency-week": "O fewn y 7 diwrnod diwethaf",
+  "filter-recency-month": "O fewn y 30 diwrnod diwethaf",
+  "filter-recency-older": "Dros 30 diwrnod yn ôl"
 }

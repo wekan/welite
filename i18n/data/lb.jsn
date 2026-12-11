@@ -3164,5 +3164,10 @@
   "bots-status-review": "Prett fir ze iwwerpréiwen",
   "bots-status-done": "Fäerdeg",
   "bots-status-failed": "Feelgeschloen",
-  "bots-status-stopped": "Gestoppt"
+  "bots-status-stopped": "Gestoppt",
+  "filter-recency-any": "Zu all Zäit",
+  "filter-recency-day": "An de leschte 24 Stonnen",
+  "filter-recency-week": "An de leschte 7 Deeg",
+  "filter-recency-month": "An de leschten 30 Deeg",
+  "filter-recency-older": "Viru méi wéi 30 Deeg"
 }

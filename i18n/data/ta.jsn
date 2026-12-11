@@ -3164,5 +3164,10 @@
   "bots-status-review": "மதிப்பாய்வுக்குத் தயார்",
   "bots-status-done": "முடிந்தது",
   "bots-status-failed": "தோல்வியடைந்தது",
-  "bots-status-stopped": "நிறுத்தப்பட்டது"
+  "bots-status-stopped": "நிறுத்தப்பட்டது",
+  "filter-recency-any": "எந்த நேரமும்",
+  "filter-recency-day": "கடந்த 24 மணிநேரத்திற்குள்",
+  "filter-recency-week": "கடந்த 7 நாட்களுக்குள்",
+  "filter-recency-month": "கடந்த 30 நாட்களுக்குள்",
+  "filter-recency-older": "30 நாட்களுக்கு முன்பு"
 }

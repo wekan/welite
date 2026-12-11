@@ -3164,5 +3164,10 @@
   "bots-status-review": "کۉریب چیقیشگه تیار",
   "bots-status-done": "بجریلدی",
   "bots-status-failed": "مووفقیتسیز",
-  "bots-status-stopped": "تۉختتیلدی"
+  "bots-status-stopped": "تۉختتیلدی",
+  "filter-recency-any": "ایستلگن وقت",
+  "filter-recency-day": "آخرگی 24 ساعت ایچیده",
+  "filter-recency-week": "آخرگی 7 کون ایچیده",
+  "filter-recency-month": "آخرگی 30 کون ایچیده",
+  "filter-recency-older": "30 کوندن آلدین"
 }

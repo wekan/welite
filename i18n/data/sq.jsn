@@ -3164,5 +3164,10 @@
   "bots-status-review": "Gati për rishikim",
   "bots-status-done": "U krye",
   "bots-status-failed": "Dështoi",
-  "bots-status-stopped": "U ndal"
+  "bots-status-stopped": "U ndal",
+  "filter-recency-any": "Në çdo kohë",
+  "filter-recency-day": "Brenda 24 orëve të fundit",
+  "filter-recency-week": "Brenda 7 ditëve të fundit",
+  "filter-recency-month": "Brenda 30 ditëve të fundit",
+  "filter-recency-older": "Më shumë se 30 ditë më parë"
 }

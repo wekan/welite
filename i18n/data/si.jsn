@@ -3164,5 +3164,10 @@
   "bots-status-review": "සමාලෝචනයට සූදානම්",
   "bots-status-done": "නිමයි",
   "bots-status-failed": "අසාර්ථකයි",
-  "bots-status-stopped": "නැවැත්වුණි"
+  "bots-status-stopped": "නැවැත්වුණි",
+  "filter-recency-any": "ඕනෑම වේලාවක",
+  "filter-recency-day": "පසුගිය පැය 24 තුළ",
+  "filter-recency-week": "පසුගිය දින 7 තුළ",
+  "filter-recency-month": "පසුගිය දින 30 තුළ",
+  "filter-recency-older": "දින 30කට පෙර"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pront per la revisiun",
   "bots-status-done": "Fatg",
   "bots-status-failed": "Betg reussì",
-  "bots-status-stopped": "Fermà"
+  "bots-status-stopped": "Fermà",
+  "filter-recency-any": "Da tut temp",
+  "filter-recency-day": "Entaifer las ultimas 24 uras",
+  "filter-recency-week": "Entaifer ils ultims 7 dis",
+  "filter-recency-month": "Entaifer ils ultims 30 dis",
+  "filter-recency-older": "Avant dapli che 30 dis"
 }

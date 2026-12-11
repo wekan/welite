@@ -3164,5 +3164,10 @@
   "bots-status-review": "Réidh le hathbhreithniú",
   "bots-status-done": "Déanta",
   "bots-status-failed": "Theip air",
-  "bots-status-stopped": "Stoptha"
+  "bots-status-stopped": "Stoptha",
+  "filter-recency-any": "Am ar bith",
+  "filter-recency-day": "Le 24 uair an chloig anuas",
+  "filter-recency-week": "Le 7 lá anuas",
+  "filter-recency-month": "Le 30 lá anuas",
+  "filter-recency-older": "Níos mó ná 30 lá ó shin"
 }

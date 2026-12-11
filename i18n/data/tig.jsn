@@ -3164,5 +3164,10 @@
   "bots-status-review": "ንምርኣይ ድሉው",
   "bots-status-done": "ተወዲኡ",
   "bots-status-failed": "ፈሺሉ",
-  "bots-status-stopped": "ደው ኢሉ"
+  "bots-status-stopped": "ደው ኢሉ",
+  "filter-recency-any": "አዪ ወቅት",
+  "filter-recency-day": "እት ለሐልፈው 24 ሰዓታት",
+  "filter-recency-week": "እት ለሐልፈው 7 አምዕል",
+  "filter-recency-month": "እት ለሐልፈው 30 አምዕል",
+  "filter-recency-older": "ምን 30 አምዕል ለበዝሕ ቀደም"
 }

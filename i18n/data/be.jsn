@@ -3164,5 +3164,10 @@
   "bots-status-review": "Гатова да праверкі",
   "bots-status-done": "Гатова",
   "bots-status-failed": "Не атрымалася",
-  "bots-status-stopped": "Спынена"
+  "bots-status-stopped": "Спынена",
+  "filter-recency-any": "У любы час",
+  "filter-recency-day": "За апошнія 24 гадзіны",
+  "filter-recency-week": "За апошнія 7 дзён",
+  "filter-recency-month": "За апошнія 30 дзён",
+  "filter-recency-older": "Больш за 30 дзён таму"
 }

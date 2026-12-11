@@ -3164,5 +3164,10 @@
   "bots-status-review": "Gatavs pārskatīšanai",
   "bots-status-done": "Darīts",
   "bots-status-failed": "Neizdevās",
-  "bots-status-stopped": "Apturēts"
+  "bots-status-stopped": "Apturēts",
+  "filter-recency-any": "Jebkurā laikā",
+  "filter-recency-day": "Pēdējo 24 stundu laikā",
+  "filter-recency-week": "Pēdējo 7 dienu laikā",
+  "filter-recency-month": "Pēdējo 30 dienu laikā",
+  "filter-recency-older": "Vairāk nekā pirms 30 dienām"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Prontu pro sa revisione",
   "bots-status-done": "Fatu",
   "bots-status-failed": "Faddidu",
-  "bots-status-stopped": "Firmadu"
+  "bots-status-stopped": "Firmadu",
+  "filter-recency-any": "In cale si siat mamentu",
+  "filter-recency-day": "In is ùrtimas 24 oras",
+  "filter-recency-week": "In is ùrtimos 7 dies",
+  "filter-recency-month": "In is ùrtimos 30 dies",
+  "filter-recency-older": "Prus de 30 dies a como"
 }

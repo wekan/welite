@@ -3164,5 +3164,10 @@
   "bots-status-review": "A shirye don dubawa",
   "bots-status-done": "An gama",
   "bots-status-failed": "Ya kasa",
-  "bots-status-stopped": "An tsayar"
+  "bots-status-stopped": "An tsayar",
+  "filter-recency-any": "Kowane lokaci",
+  "filter-recency-day": "Cikin awanni 24 da suka gabata",
+  "filter-recency-week": "Cikin kwanaki 7 da suka gabata",
+  "filter-recency-month": "Cikin kwanaki 30 da suka gabata",
+  "filter-recency-older": "Fiye da kwanaki 30 da suka gabata"
 }

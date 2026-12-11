@@ -3151,5 +3151,10 @@
   "bots-status-review": "సమీక్షకు సిద్ధం",
   "bots-status-done": "పూర్తయింది",
   "bots-status-failed": "విఫలమైంది",
-  "bots-status-stopped": "ఆపివేయబడింది"
+  "bots-status-stopped": "ఆపివేయబడింది",
+  "filter-recency-any": "ఎప్పుడైనా",
+  "filter-recency-day": "గత 24 గంటల్లో",
+  "filter-recency-week": "గత 7 రోజుల్లో",
+  "filter-recency-month": "గత 30 రోజుల్లో",
+  "filter-recency-older": "30 రోజుల కంటే ముందు"
 }

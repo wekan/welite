@@ -3164,5 +3164,10 @@
   "bots-status-review": "Готово до перевірки",
   "bots-status-done": "Виконано",
   "bots-status-failed": "Помилка",
-  "bots-status-stopped": "Зупинено"
+  "bots-status-stopped": "Зупинено",
+  "filter-recency-any": "Будь-коли",
+  "filter-recency-day": "За останні 24 години",
+  "filter-recency-week": "За останні 7 днів",
+  "filter-recency-month": "За останні 30 днів",
+  "filter-recency-older": "Понад 30 днів тому"
 }

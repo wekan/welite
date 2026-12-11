@@ -3164,5 +3164,10 @@
   "bots-status-review": "ለግምገማ ዝግጁ",
   "bots-status-done": "ተጠናቋል",
   "bots-status-failed": "አልተሳካም",
-  "bots-status-stopped": "ቆሟል"
+  "bots-status-stopped": "ቆሟል",
+  "filter-recency-any": "በማንኛውም ጊዜ",
+  "filter-recency-day": "ባለፉት 24 ሰዓታት ውስጥ",
+  "filter-recency-week": "ባለፉት 7 ቀናት ውስጥ",
+  "filter-recency-month": "ባለፉት 30 ቀናት ውስጥ",
+  "filter-recency-older": "ከ30 ቀናት በፊት"
 }

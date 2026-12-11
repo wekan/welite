@@ -3164,5 +3164,10 @@
   "bots-status-review": "Текшерүүгө даяр",
   "bots-status-done": "Даяр",
   "bots-status-failed": "Ийгиликсиз",
-  "bots-status-stopped": "Токтотулду"
+  "bots-status-stopped": "Токтотулду",
+  "filter-recency-any": "Каалаган убакта",
+  "filter-recency-day": "Акыркы 24 саат ичинде",
+  "filter-recency-week": "Акыркы 7 күн ичинде",
+  "filter-recency-month": "Акыркы 30 күн ичинде",
+  "filter-recency-older": "30 күндөн ашык убакыт мурун"
 }

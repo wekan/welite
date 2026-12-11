@@ -3164,5 +3164,10 @@
   "bots-status-review": "I redi blong jekem",
   "bots-status-done": "I finis",
   "bots-status-failed": "I no wok",
-  "bots-status-stopped": "I stop"
+  "bots-status-stopped": "I stop",
+  "filter-recency-any": "Eni taem",
+  "filter-recency-day": "Insaed long las 24 aoa",
+  "filter-recency-week": "Insaed long las 7 dei",
+  "filter-recency-month": "Insaed long las 30 dei",
+  "filter-recency-older": "Moa long 30 dei i pas"
 }

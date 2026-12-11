@@ -3164,5 +3164,10 @@
   "bots-status-review": "Valmis tarkistettavaksi",
   "bots-status-done": "Valmis",
   "bots-status-failed": "Epäonnistui",
-  "bots-status-stopped": "Pysäytetty"
+  "bots-status-stopped": "Pysäytetty",
+  "filter-recency-any": "Milloin tahansa",
+  "filter-recency-day": "Viimeisten 24 tunnin aikana",
+  "filter-recency-week": "Viimeisten 7 päivän aikana",
+  "filter-recency-month": "Viimeisten 30 päivän aikana",
+  "filter-recency-older": "Yli 30 päivää sitten"
 }

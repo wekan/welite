@@ -3164,5 +3164,10 @@
   "bots-status-review": "পর্যালোচনার জন্য প্রস্তুত",
   "bots-status-done": "সম্পন্ন",
   "bots-status-failed": "ব্যর্থ",
-  "bots-status-stopped": "থামানো হয়েছে"
+  "bots-status-stopped": "থামানো হয়েছে",
+  "filter-recency-any": "যেকোনো সময়",
+  "filter-recency-day": "গত 24 ঘণ্টার মধ্যে",
+  "filter-recency-week": "গত 7 দিনের মধ্যে",
+  "filter-recency-month": "গত 30 দিনের মধ্যে",
+  "filter-recency-older": "30 দিনেরও বেশি আগে"
 }

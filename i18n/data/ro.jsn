@@ -3164,5 +3164,10 @@
   "bots-status-review": "Gata de revizuire",
   "bots-status-done": "Gata",
   "bots-status-failed": "Eșuat",
-  "bots-status-stopped": "Oprit"
+  "bots-status-stopped": "Oprit",
+  "filter-recency-any": "Oricând",
+  "filter-recency-day": "În ultimele 24 de ore",
+  "filter-recency-week": "În ultimele 7 zile",
+  "filter-recency-month": "În ultimele 30 de zile",
+  "filter-recency-older": "Acum mai mult de 30 de zile"
 }

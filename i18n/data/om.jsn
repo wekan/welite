@@ -3164,5 +3164,10 @@
   "bots-status-review": "Sakatta'uuf qophaa'eera",
   "bots-status-done": "Xumurameera",
   "bots-status-failed": "Hin milkoofne",
-  "bots-status-stopped": "Dhaabbateera"
+  "bots-status-stopped": "Dhaabbateera",
+  "filter-recency-any": "Yeroo kamiyyuu",
+  "filter-recency-day": "Sa'aatii 24 darban keessatti",
+  "filter-recency-week": "Guyyaa 7 darban keessatti",
+  "filter-recency-month": "Guyyaa 30 darban keessatti",
+  "filter-recency-older": "Guyyaa 30 ol dura"
 }

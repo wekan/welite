@@ -3164,5 +3164,10 @@
   "bots-status-review": "Шалгахада бэлэн",
   "bots-status-done": "Дүүргэгдээ",
   "bots-status-failed": "Бүтэлгүй",
-  "bots-status-stopped": "Зогсоогдоо"
+  "bots-status-stopped": "Зогсоогдоо",
+  "filter-recency-any": "Ямаршье үедэ",
+  "filter-recency-day": "Һүүлшын 24 часай туршада",
+  "filter-recency-week": "Һүүлшын 7 үдэрэй туршада",
+  "filter-recency-month": "Һүүлшын 30 үдэрэй туршада",
+  "filter-recency-older": "30 үдэрһөө урда"
 }

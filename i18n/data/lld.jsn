@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pront da revijioné",
   "bots-status-done": "Fat",
   "bots-status-failed": "Falì",
-  "bots-status-stopped": "Fermé"
+  "bots-status-stopped": "Fermé",
+  "filter-recency-any": "Te uni mumënt",
+  "filter-recency-day": "Tla ultimes 24 ëures",
+  "filter-recency-week": "Ti ultimi 7 dis",
+  "filter-recency-month": "Ti ultimi 30 dis",
+  "filter-recency-older": "Plu de 30 dis dant"
 }

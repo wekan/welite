@@ -3164,5 +3164,10 @@
   "bots-status-review": "Siap dipriksa",
   "bots-status-done": "Rampung",
   "bots-status-failed": "Gagal",
-  "bots-status-stopped": "Dimandhegake"
+  "bots-status-stopped": "Dimandhegake",
+  "filter-recency-any": "Kapan wae",
+  "filter-recency-day": "Sajrone 24 jam pungkasan",
+  "filter-recency-week": "Sajrone 7 dina pungkasan",
+  "filter-recency-month": "Sajrone 30 dina pungkasan",
+  "filter-recency-older": "Luwih saka 30 dina kepungkur"
 }

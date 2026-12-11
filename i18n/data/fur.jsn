@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pront pe revision",
   "bots-status-done": "Fat",
   "bots-status-failed": "Falît",
-  "bots-status-stopped": "Fermât"
+  "bots-status-stopped": "Fermât",
+  "filter-recency-any": "In cualsisei moment",
+  "filter-recency-day": "Intes ultimis 24 oris",
+  "filter-recency-week": "Tai ultims 7 dîs",
+  "filter-recency-month": "Tai ultims 30 dîs",
+  "filter-recency-older": "Plui di 30 dîs indaûr"
 }

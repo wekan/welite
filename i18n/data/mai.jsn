@@ -3164,5 +3164,10 @@
   "bots-status-review": "समीक्षा लेल तैयार",
   "bots-status-done": "भऽ गेल",
   "bots-status-failed": "असफल",
-  "bots-status-stopped": "रोकल गेल"
+  "bots-status-stopped": "रोकल गेल",
+  "filter-recency-any": "कोनो समय",
+  "filter-recency-day": "पछिला 24 घंटाक भीतर",
+  "filter-recency-week": "पछिला 7 दिनक भीतर",
+  "filter-recency-month": "पछिला 30 दिनक भीतर",
+  "filter-recency-older": "30 दिन सँ बेसी पहिने"
 }

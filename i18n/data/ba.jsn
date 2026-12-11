@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ҡарауға әҙер",
   "bots-status-done": "Әҙер",
   "bots-status-failed": "Уңышһыҙ",
-  "bots-status-stopped": "Туҡтатылған"
+  "bots-status-stopped": "Туҡтатылған",
+  "filter-recency-any": "Теләһә ниндәй ваҡытта",
+  "filter-recency-day": "Һуңғы 24 сәғәт эсендә",
+  "filter-recency-week": "Һуңғы 7 көн эсендә",
+  "filter-recency-month": "Һуңғы 30 көн эсендә",
+  "filter-recency-older": "30 көндән ашыу элек"
 }

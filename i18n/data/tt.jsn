@@ -3164,5 +3164,10 @@
   "bots-status-review": "Тикшерүгә әзер",
   "bots-status-done": "Әзер",
   "bots-status-failed": "Уңышсыз",
-  "bots-status-stopped": "Туктатылды"
+  "bots-status-stopped": "Туктатылды",
+  "filter-recency-any": "Теләсә кайсы вакытта",
+  "filter-recency-day": "Соңгы 24 сәгать эчендә",
+  "filter-recency-week": "Соңгы 7 көн эчендә",
+  "filter-recency-month": "Соңгы 30 көн эчендә",
+  "filter-recency-older": "30 көннән артык элек"
 }

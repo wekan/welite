@@ -3164,5 +3164,10 @@
   "bots-status-review": "ସମୀକ୍ଷା ପାଇଁ ପ୍ରସ୍ତୁତ",
   "bots-status-done": "ସମାପ୍ତ",
   "bots-status-failed": "ବିଫଳ",
-  "bots-status-stopped": "ବନ୍ଦ ହୋଇଛି"
+  "bots-status-stopped": "ବନ୍ଦ ହୋଇଛି",
+  "filter-recency-any": "ଯେକୌଣସି ସମୟ",
+  "filter-recency-day": "ଗତ 24 ଘଣ୍ଟା ମଧ୍ୟରେ",
+  "filter-recency-week": "ଗତ 7 ଦିନ ମଧ୍ୟରେ",
+  "filter-recency-month": "ଗତ 30 ଦିନ ମଧ୍ୟରେ",
+  "filter-recency-older": "30 ଦିନରୁ ଅଧିକ ପୂର୍ବରୁ"
 }

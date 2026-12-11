@@ -3164,5 +3164,10 @@
   "bots-status-review": "待审阅",
   "bots-status-done": "完成",
   "bots-status-failed": "失败",
-  "bots-status-stopped": "已停止"
+  "bots-status-stopped": "已停止",
+  "filter-recency-any": "不限时间",
+  "filter-recency-day": "过去 24 小时内",
+  "filter-recency-week": "过去 7 天内",
+  "filter-recency-month": "过去 30 天内",
+  "filter-recency-older": "超过 30 天前"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ṣetán fún àyẹ̀wò",
   "bots-status-done": "Ti ṣe",
   "bots-status-failed": "Kùnà",
-  "bots-status-stopped": "Ti dúró"
+  "bots-status-stopped": "Ti dúró",
+  "filter-recency-any": "Nígbàkigbà",
+  "filter-recency-day": "Láàárín wákàtí 24 tó kọjá",
+  "filter-recency-week": "Láàárín ọjọ́ 7 tó kọjá",
+  "filter-recency-month": "Láàárín ọjọ́ 30 tó kọjá",
+  "filter-recency-older": "Ó ti lé ní ọjọ́ 30 sẹ́yìn"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Presse po rwaitî",
   "bots-status-done": "Fwait",
   "bots-status-failed": "Mancî",
-  "bots-status-stopped": "Arestêye"
+  "bots-status-stopped": "Arestêye",
+  "filter-recency-any": "A tot moumint",
+  "filter-recency-day": "Ès 24 dierinnes eures",
+  "filter-recency-week": "Ès 7 dierins djoûs",
+  "filter-recency-month": "Ès 30 dierins djoûs",
+  "filter-recency-older": "I gn a pus d’ 30 djoûs"
 }

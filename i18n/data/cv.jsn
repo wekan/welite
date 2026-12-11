@@ -3164,5 +3164,10 @@
   "bots-status-review": "Тӗрӗслеме хатӗр",
   "bots-status-done": "Пулчӗ",
   "bots-status-failed": "Пулмарӗ",
-  "bots-status-stopped": "Чарӑннӑ"
+  "bots-status-stopped": "Чарӑннӑ",
+  "filter-recency-any": "Хӑҫан та пулин",
+  "filter-recency-day": "Юлашки 24 сехет хушшинче",
+  "filter-recency-week": "Юлашки 7 кун хушшинче",
+  "filter-recency-month": "Юлашки 30 кун хушшинче",
+  "filter-recency-older": "30 кун ытла каялла"
 }

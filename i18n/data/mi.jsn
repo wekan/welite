@@ -3164,5 +3164,10 @@
   "bots-status-review": "Kua rite mō te arotake",
   "bots-status-done": "Kua oti",
   "bots-status-failed": "I rahua",
-  "bots-status-stopped": "Kua whakamutua"
+  "bots-status-stopped": "Kua whakamutua",
+  "filter-recency-any": "Ahakoa te wā",
+  "filter-recency-day": "I ngā hāora 24 kua pahure",
+  "filter-recency-week": "I ngā rā 7 kua pahure",
+  "filter-recency-month": "I ngā rā 30 kua pahure",
+  "filter-recency-older": "Neke atu i te 30 rā ki muri"
 }

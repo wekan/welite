@@ -3164,5 +3164,10 @@
   "bots-status-review": "Klear foar beoardieling",
   "bots-status-done": "Dien",
   "bots-status-failed": "Mislearre",
-  "bots-status-stopped": "Stoppe"
+  "bots-status-stopped": "Stoppe",
+  "filter-recency-any": "Elk momint",
+  "filter-recency-day": "Yn de ôfrûne 24 oeren",
+  "filter-recency-week": "Yn de ôfrûne 7 dagen",
+  "filter-recency-month": "Yn de ôfrûne 30 dagen",
+  "filter-recency-older": "Mear as 30 dagen lyn"
 }

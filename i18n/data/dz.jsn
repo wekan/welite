@@ -3164,5 +3164,10 @@
   "bots-status-review": "བསྐྱར་ཞིབ་ལུ་གྲ་སྒྲིག",
   "bots-status-done": "མཇུག་བསྡུ་ཡི།",
   "bots-status-failed": "འཐུས་ཤོར།",
-  "bots-status-stopped": "བཀག་ཡི།"
+  "bots-status-stopped": "བཀག་ཡི།",
+  "filter-recency-any": "དུས་ཚོད་ག་ཅི་ར་ཨིན་རུང་།",
+  "filter-recency-day": "འདས་པའི་ཆུ་ཚོད་ 24 གི་ནང་འཁོད།",
+  "filter-recency-week": "འདས་པའི་ཉིནམ་ 7 གྱི་ནང་འཁོད།",
+  "filter-recency-month": "འདས་པའི་ཉིནམ་ 30 གི་ནང་འཁོད།",
+  "filter-recency-older": "ད་ལས་ཉིནམ་ 30 ལས་ལྷག་པའི་ཧེ་མ།"
 }

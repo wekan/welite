@@ -1040,3 +1040,4 @@ weddy-specs/10-bots.e2e.js: Bots reports a card move rejected by the server
 card-date-position.e2e.js
 card-first-position.e2e.js
 advanced-filter-card-dates.e2e.js: advanced filters compare the card modification date
+card-recency-filter.e2e.js

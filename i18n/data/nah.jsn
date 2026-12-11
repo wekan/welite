@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ye ihqui ic motlachiyaz",
   "bots-status-done": "Otlan",
   "bots-status-failed": "Ahmo ohuel",
-  "bots-status-stopped": "Omocauh"
+  "bots-status-stopped": "Omocauh",
+  "filter-recency-any": "Zazo catli cahuitl",
+  "filter-recency-day": "Ipan 24 horas tlen opanohqueh",
+  "filter-recency-week": "Ipan 7 tonaltin tlen opanohqueh",
+  "filter-recency-month": "Ipan 30 tonaltin tlen opanohqueh",
+  "filter-recency-older": "Ocachi 30 tonaltin achto"
 }

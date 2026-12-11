@@ -3164,5 +3164,10 @@
   "bots-status-review": "Tayari kukaguliwa",
   "bots-status-done": "Imekamilika",
   "bots-status-failed": "Imeshindwa",
-  "bots-status-stopped": "Imesimamishwa"
+  "bots-status-stopped": "Imesimamishwa",
+  "filter-recency-any": "Wakati wowote",
+  "filter-recency-day": "Ndani ya saa 24 zilizopita",
+  "filter-recency-week": "Ndani ya siku 7 zilizopita",
+  "filter-recency-month": "Ndani ya siku 30 zilizopita",
+  "filter-recency-older": "Zaidi ya siku 30 zilizopita"
 }

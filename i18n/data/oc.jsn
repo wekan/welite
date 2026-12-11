@@ -3164,5 +3164,10 @@
   "bots-status-review": "Prèst per relectura",
   "bots-status-done": "Acabat",
   "bots-status-failed": "Fracàs",
-  "bots-status-stopped": "Arrestat"
+  "bots-status-stopped": "Arrestat",
+  "filter-recency-any": "A quin moment que siá",
+  "filter-recency-day": "Dins las darrièras 24 oras",
+  "filter-recency-week": "Dins los darrièrs 7 jorns",
+  "filter-recency-month": "Dins los darrièrs 30 jorns",
+  "filter-recency-older": "Fa mai de 30 jorns"
 }

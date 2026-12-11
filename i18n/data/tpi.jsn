@@ -3164,5 +3164,10 @@
   "bots-status-review": "Redi long lukluk",
   "bots-status-done": "Pinis",
   "bots-status-failed": "I no wok",
-  "bots-status-stopped": "Em i stop"
+  "bots-status-stopped": "Em i stop",
+  "filter-recency-any": "Long wanem taim tu",
+  "filter-recency-day": "Insait long 24 aua i go pinis",
+  "filter-recency-week": "Insait long 7 de i go pinis",
+  "filter-recency-month": "Insait long 30 de i go pinis",
+  "filter-recency-older": "Winim 30 de i go pinis"
 }

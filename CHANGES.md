@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Filter cards with creation and modification recency presets. Chromium
+  verified combined filters, retained selections, and clearing in both apps.
+
 - Compare card modification dates with `@modifiedAt` in Advanced Filter.
   The shared Chromium case verified a two-bound query in both apps.
 

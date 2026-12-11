@@ -3164,5 +3164,10 @@
   "bots-status-review": "Gözden geçirmäge taýýar",
   "bots-status-done": "Boldy",
   "bots-status-failed": "Şowsuz",
-  "bots-status-stopped": "Duruzyldy"
+  "bots-status-stopped": "Duruzyldy",
+  "filter-recency-any": "Islendik wagt",
+  "filter-recency-day": "Soňky 24 sagadyň dowamynda",
+  "filter-recency-week": "Soňky 7 günüň dowamynda",
+  "filter-recency-month": "Soňky 30 günüň dowamynda",
+  "filter-recency-older": "30 günden köp wagt öň"
 }

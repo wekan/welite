@@ -3164,5 +3164,10 @@
   "bots-status-review": "Biteguye gusuzumwa",
   "bots-status-done": "Vyarangiye",
   "bots-status-failed": "Vyanse",
-  "bots-status-stopped": "Vyahagaritswe"
+  "bots-status-stopped": "Vyahagaritswe",
+  "filter-recency-any": "Igihe ico ari co cose",
+  "filter-recency-day": "Mu masaha 24 aheze",
+  "filter-recency-week": "Mu misi 7 iheze",
+  "filter-recency-month": "Mu misi 30 iheze",
+  "filter-recency-older": "Haheze imisi irenga 30"
 }

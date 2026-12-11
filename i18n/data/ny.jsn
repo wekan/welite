@@ -3164,5 +3164,10 @@
   "bots-status-review": "Lakonzeka kuwunikiridwa",
   "bots-status-done": "Zatha",
   "bots-status-failed": "Zalephera",
-  "bots-status-stopped": "Layimitsidwa"
+  "bots-status-stopped": "Layimitsidwa",
+  "filter-recency-any": "Nthawi iliyonse",
+  "filter-recency-day": "M'maola 24 apitawa",
+  "filter-recency-week": "M'masiku 7 apitawa",
+  "filter-recency-month": "M'masiku 30 apitawa",
+  "filter-recency-older": "Kuposa masiku 30 apitawo"
 }

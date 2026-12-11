@@ -3164,5 +3164,10 @@
   "bots-status-review": "جائزٕ خٲطرٕ تیار",
   "bots-status-done": "مکمل",
   "bots-status-failed": "ناکام",
-  "bots-status-stopped": "روکنہٕ آمُت"
+  "bots-status-stopped": "روکنہٕ آمُت",
+  "filter-recency-any": "کانٛہہ تہِ وقت",
+  "filter-recency-day": "پتِمَن 24 گھنٹن منٛز",
+  "filter-recency-week": "پتِمَن 7 دۄہن منٛز",
+  "filter-recency-month": "پتِمَن 30 دۄہن منٛز",
+  "filter-recency-older": "30 دۄہن کھۄتہٕ زیٛادٕ برونٛہہ"
 }

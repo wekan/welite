@@ -3164,5 +3164,10 @@
   "bots-status-review": "तपासणेक तयार",
   "bots-status-done": "जालें",
   "bots-status-failed": "अपेस",
-  "bots-status-stopped": "थांबयलें"
+  "bots-status-stopped": "थांबयलें",
+  "filter-recency-any": "खंयच्याय वेळार",
+  "filter-recency-day": "निमाण्या 24 वरांभितर",
+  "filter-recency-week": "निमाण्या 7 दिसांभितर",
+  "filter-recency-month": "निमाण्या 30 दिसांभितर",
+  "filter-recency-older": "30 दिसांपरस आदीं"
 }

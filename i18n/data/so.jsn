@@ -3164,5 +3164,10 @@
   "bots-status-review": "Diyaar u ah dib-u-eegis",
   "bots-status-done": "La dhammeeyay",
   "bots-status-failed": "Fashilmay",
-  "bots-status-stopped": "La joojiyay"
+  "bots-status-stopped": "La joojiyay",
+  "filter-recency-any": "Waqti kasta",
+  "filter-recency-day": "24-kii saacadood ee u dambeeyay",
+  "filter-recency-week": "7-dii maalmood ee u dambeeyay",
+  "filter-recency-month": "30-kii maalmood ee u dambeeyay",
+  "filter-recency-older": "In ka badan 30 maalmood ka hor"
 }

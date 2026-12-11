@@ -3164,5 +3164,10 @@
   "bots-status-review": "पुनरावलोकनासाठी तयार",
   "bots-status-done": "पूर्ण",
   "bots-status-failed": "अयशस्वी",
-  "bots-status-stopped": "थांबवले"
+  "bots-status-stopped": "थांबवले",
+  "filter-recency-any": "कधीही",
+  "filter-recency-day": "मागील २४ तासांत",
+  "filter-recency-week": "मागील ७ दिवसांत",
+  "filter-recency-month": "मागील ३० दिवसांत",
+  "filter-recency-older": "३० दिवसांपेक्षा पूर्वी"
 }

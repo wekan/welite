@@ -3164,5 +3164,10 @@
   "bots-status-review": "Готово к проверке",
   "bots-status-done": "Готово",
   "bots-status-failed": "Ошибка",
-  "bots-status-stopped": "Остановлен"
+  "bots-status-stopped": "Остановлен",
+  "filter-recency-any": "В любое время",
+  "filter-recency-day": "За последние 24 часа",
+  "filter-recency-week": "За последние 7 дней",
+  "filter-recency-month": "За последние 30 дней",
+  "filter-recency-older": "Более 30 дней назад"
 }

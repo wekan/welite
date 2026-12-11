@@ -3164,5 +3164,10 @@
   "bots-status-review": "Preta por revizio",
   "bots-status-done": "Farite",
   "bots-status-failed": "Malsukcesis",
-  "bots-status-stopped": "Haltigita"
+  "bots-status-stopped": "Haltigita",
+  "filter-recency-any": "Iam ajn",
+  "filter-recency-day": "Dum la lastaj 24 horoj",
+  "filter-recency-week": "Dum la lastaj 7 tagoj",
+  "filter-recency-month": "Dum la lastaj 30 tagoj",
+  "filter-recency-older": "Antaŭ pli ol 30 tagoj"
 }

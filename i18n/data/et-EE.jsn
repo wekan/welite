@@ -3164,5 +3164,10 @@
   "bots-status-review": "Valmis ülevaatuseks",
   "bots-status-done": "Valmis",
   "bots-status-failed": "Ebaõnnestus",
-  "bots-status-stopped": "Peatatud"
+  "bots-status-stopped": "Peatatud",
+  "filter-recency-any": "Mis tahes ajal",
+  "filter-recency-day": "Viimase 24 tunni jooksul",
+  "filter-recency-week": "Viimase 7 päeva jooksul",
+  "filter-recency-month": "Viimase 30 päeva jooksul",
+  "filter-recency-older": "Rohkem kui 30 päeva tagasi"
 }

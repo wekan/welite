@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pronto par ła revision",
   "bots-status-done": "Fato",
   "bots-status-failed": "Fałìo",
-  "bots-status-stopped": "Fermà"
+  "bots-status-stopped": "Fermà",
+  "filter-recency-any": "In qualsiasi momento",
+  "filter-recency-day": "Inte łe ultime 24 ore",
+  "filter-recency-week": "Inte i ultimi 7 dì",
+  "filter-recency-month": "Inte i ultimi 30 dì",
+  "filter-recency-older": "Pì de 30 dì fa"
 }

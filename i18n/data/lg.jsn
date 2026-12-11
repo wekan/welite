@@ -3164,5 +3164,10 @@
   "bots-status-review": "Etegefu okwekenneenyezebwa",
   "bots-status-done": "Kiwedde",
   "bots-status-failed": "Kigaanye",
-  "bots-status-stopped": "Kiyimiriziddwa"
+  "bots-status-stopped": "Kiyimiriziddwa",
+  "filter-recency-any": "Ekiseera kyonna",
+  "filter-recency-day": "Mu ssaawa 24 eziyise",
+  "filter-recency-week": "Mu nnaku 7 eziyise",
+  "filter-recency-month": "Mu nnaku 30 eziyise",
+  "filter-recency-older": "Emabega w’ennaku ezisukka mu 30"
 }

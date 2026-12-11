@@ -3164,5 +3164,10 @@
   "bots-status-review": "Vonona hojerena",
   "bots-status-done": "Vita",
   "bots-status-failed": "Tsy nahomby",
-  "bots-status-stopped": "Najanona"
+  "bots-status-stopped": "Najanona",
+  "filter-recency-any": "Na oviana na oviana",
+  "filter-recency-day": "Tao anatin'ny 24 ora farany",
+  "filter-recency-week": "Tao anatin'ny 7 andro farany",
+  "filter-recency-month": "Tao anatin'ny 30 andro farany",
+  "filter-recency-older": "Maherin'ny 30 andro lasa izay"
 }

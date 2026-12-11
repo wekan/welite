@@ -3164,5 +3164,10 @@
   "bots-status-review": "მზადაა განსახილველად",
   "bots-status-done": "დასრულებული",
   "bots-status-failed": "ვერ შესრულდა",
-  "bots-status-stopped": "შეჩერებული"
+  "bots-status-stopped": "შეჩერებული",
+  "filter-recency-any": "ნებისმიერ დროს",
+  "filter-recency-day": "ბოლო 24 საათის განმავლობაში",
+  "filter-recency-week": "ბოლო 7 დღის განმავლობაში",
+  "filter-recency-month": "ბოლო 30 დღის განმავლობაში",
+  "filter-recency-older": "30 დღეზე მეტი ხნის წინ"
 }

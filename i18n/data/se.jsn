@@ -3164,5 +3164,10 @@
   "bots-status-review": "Gárvvis geahčadeapmái",
   "bots-status-done": "Gárvvis",
   "bots-status-failed": "Ii lihkostuvvan",
-  "bots-status-stopped": "Bissehuvvon"
+  "bots-status-stopped": "Bissehuvvon",
+  "filter-recency-any": "Vaikko goas",
+  "filter-recency-day": "Maŋimuš 24 diimmu siste",
+  "filter-recency-week": "Maŋimuš 7 beaivvi siste",
+  "filter-recency-month": "Maŋimuš 30 beaivvi siste",
+  "filter-recency-older": "Eanet go 30 beaivvi dás ovdal"
 }

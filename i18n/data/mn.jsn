@@ -3164,5 +3164,10 @@
   "bots-status-review": "Хянахад бэлэн",
   "bots-status-done": "Дууссан",
   "bots-status-failed": "Амжилтгүй",
-  "bots-status-stopped": "Зогсоосон"
+  "bots-status-stopped": "Зогсоосон",
+  "filter-recency-any": "Аль ч үед",
+  "filter-recency-day": "Сүүлийн 24 цагийн дотор",
+  "filter-recency-week": "Сүүлийн 7 хоногийн дотор",
+  "filter-recency-month": "Сүүлийн 30 хоногийн дотор",
+  "filter-recency-older": "30-аас дээш хоногийн өмнө"
 }

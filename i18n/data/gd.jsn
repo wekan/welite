@@ -3164,5 +3164,10 @@
   "bots-status-review": "Deiseil airson lèirmheas",
   "bots-status-done": "Deiseil",
   "bots-status-failed": "Dh'fhàillig e",
-  "bots-status-stopped": "Air stad"
+  "bots-status-stopped": "Air stad",
+  "filter-recency-any": "Uair sam bith",
+  "filter-recency-day": "Taobh a-staigh nan 24 uairean a thìde mu dheireadh",
+  "filter-recency-week": "Taobh a-staigh nan 7 làithean mu dheireadh",
+  "filter-recency-month": "Taobh a-staigh nan 30 làithean mu dheireadh",
+  "filter-recency-older": "Còrr is 30 latha air ais"
 }

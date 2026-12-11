@@ -3164,5 +3164,10 @@
   "bots-status-review": "រួចរាល់សម្រាប់ពិនិត្យ",
   "bots-status-done": "រួចរាល់",
   "bots-status-failed": "បរាជ័យ",
-  "bots-status-stopped": "បានបញ្ឈប់"
+  "bots-status-stopped": "បានបញ្ឈប់",
+  "filter-recency-any": "ពេលណាក៏បាន",
+  "filter-recency-day": "ក្នុងរយៈពេល 24 ម៉ោងចុងក្រោយ",
+  "filter-recency-week": "ក្នុងរយៈពេល 7 ថ្ងៃចុងក្រោយ",
+  "filter-recency-month": "ក្នុងរយៈពេល 30 ថ្ងៃចុងក្រោយ",
+  "filter-recency-older": "លើសពី 30 ថ្ងៃមុន"
 }

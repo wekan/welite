@@ -3164,5 +3164,10 @@
   "bots-status-review": "Vakarau me dikevi",
   "bots-status-done": "Sa oti",
   "bots-status-failed": "Sa druka",
-  "bots-status-stopped": "Sa tarovi"
+  "bots-status-stopped": "Sa tarovi",
+  "filter-recency-any": "Na gauna cava ga",
+  "filter-recency-day": "Ena loma ni 24 na auwa sa oti",
+  "filter-recency-week": "Ena loma ni 7 na siga sa oti",
+  "filter-recency-month": "Ena loma ni 30 na siga sa oti",
+  "filter-recency-older": "Sivia na 30 na siga sa oti"
 }

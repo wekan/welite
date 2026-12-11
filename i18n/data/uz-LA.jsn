@@ -3164,5 +3164,10 @@
   "bots-status-review": "Ko'rib chiqishga tayyor",
   "bots-status-done": "Bajarildi",
   "bots-status-failed": "Muvaffaqiyatsiz",
-  "bots-status-stopped": "To'xtatildi"
+  "bots-status-stopped": "To'xtatildi",
+  "filter-recency-any": "Istalgan vaqt",
+  "filter-recency-day": "Oxirgi 24 soat ichida",
+  "filter-recency-week": "Oxirgi 7 kun ichida",
+  "filter-recency-month": "Oxirgi 30 kun ichida",
+  "filter-recency-older": "30 kundan oldin"
 }

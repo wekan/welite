@@ -3164,5 +3164,10 @@
   "bots-status-review": "Mākaukau no ka nānā ʻana",
   "bots-status-done": "Ua pau",
   "bots-status-failed": "Ua hāʻule",
-  "bots-status-stopped": "Ua hoʻōki ʻia"
+  "bots-status-stopped": "Ua hoʻōki ʻia",
+  "filter-recency-any": "I nā manawa a pau",
+  "filter-recency-day": "I loko o nā hola 24 i hala",
+  "filter-recency-week": "I loko o nā lā 7 i hala",
+  "filter-recency-month": "I loko o nā lā 30 i hala",
+  "filter-recency-older": "ʻOi aku ma mua o 30 lā i hala"
 }

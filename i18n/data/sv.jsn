@@ -3164,5 +3164,10 @@
   "bots-status-review": "Redo för granskning",
   "bots-status-done": "Färdig",
   "bots-status-failed": "Misslyckades",
-  "bots-status-stopped": "Stoppad"
+  "bots-status-stopped": "Stoppad",
+  "filter-recency-any": "När som helst",
+  "filter-recency-day": "Under de senaste 24 timmarna",
+  "filter-recency-week": "Under de senaste 7 dagarna",
+  "filter-recency-month": "Under de senaste 30 dagarna",
+  "filter-recency-older": "För mer än 30 dagar sedan"
 }

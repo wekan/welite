@@ -3164,5 +3164,10 @@
   "bots-status-review": "Krado sɛ wɔbɛhwɛ",
   "bots-status-done": "Ɛwie",
   "bots-status-failed": "Ɛantumi",
-  "bots-status-stopped": "Wɔagyae"
+  "bots-status-stopped": "Wɔagyae",
+  "filter-recency-any": "Bere biara",
+  "filter-recency-day": "Nnɔnhwere 24 a atwam no mu",
+  "filter-recency-week": "Nna 7 a atwam no mu",
+  "filter-recency-month": "Nna 30 a atwam no mu",
+  "filter-recency-older": "Bɛboro nna 30 a atwam"
 }

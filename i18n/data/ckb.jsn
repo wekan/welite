@@ -3164,5 +3164,10 @@
   "bots-status-review": "ئامادەیە بۆ پێداچوونەوە",
   "bots-status-done": "تەواو",
   "bots-status-failed": "سەرکەوتوو نەبوو",
-  "bots-status-stopped": "وەستێنرا"
+  "bots-status-stopped": "وەستێنرا",
+  "filter-recency-any": "هەر کاتێک",
+  "filter-recency-day": "لە ماوەی 24 کاتژمێری ڕابردوودا",
+  "filter-recency-week": "لە ماوەی 7 ڕۆژی ڕابردوودا",
+  "filter-recency-month": "لە ماوەی 30 ڕۆژی ڕابردوودا",
+  "filter-recency-older": "زیاتر لە 30 ڕۆژ لەمەوبەر"
 }

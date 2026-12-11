@@ -3164,5 +3164,10 @@
   "bots-status-review": "Gereed vir hersiening",
   "bots-status-done": "Klaar",
   "bots-status-failed": "Misluk",
-  "bots-status-stopped": "Gestaak"
+  "bots-status-stopped": "Gestaak",
+  "filter-recency-any": "Enige tyd",
+  "filter-recency-day": "Binne die afgelope 24 uur",
+  "filter-recency-week": "Binne die afgelope 7 dae",
+  "filter-recency-month": "Binne die afgelope 30 dae",
+  "filter-recency-older": "Meer as 30 dae gelede"
 }

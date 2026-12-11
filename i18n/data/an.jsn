@@ -3164,5 +3164,10 @@
   "bots-status-review": "Listo pa revisar",
   "bots-status-done": "Feito",
   "bots-status-failed": "Ha fallau",
-  "bots-status-stopped": "Aturau"
+  "bots-status-stopped": "Aturau",
+  "filter-recency-any": "En cualsiquier momento",
+  "filter-recency-day": "En as zagueras 24 horas",
+  "filter-recency-week": "En os zagueros 7 días",
+  "filter-recency-month": "En os zagueros 30 días",
+  "filter-recency-older": "Fa más de 30 días"
 }

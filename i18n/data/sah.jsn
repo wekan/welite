@@ -3164,5 +3164,10 @@
   "bots-status-review": "Көрүүгэ бэлэм",
   "bots-status-done": "Бүттэ",
   "bots-status-failed": "Табыллыбата",
-  "bots-status-stopped": "Тохтоото"
+  "bots-status-stopped": "Тохтоото",
+  "filter-recency-any": "Ханнык баҕарар кэм",
+  "filter-recency-day": "Ааспыт 24 чаас иһигэр",
+  "filter-recency-week": "Ааспыт 7 хонук иһигэр",
+  "filter-recency-month": "Ааспыт 30 хонук иһигэр",
+  "filter-recency-older": "30 хонуктан ордук ынараа өттүгэр"
 }

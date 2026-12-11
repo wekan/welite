@@ -3164,5 +3164,10 @@
   "bots-status-review": "Kulungele kubuyeketwa",
   "bots-status-done": "Kuphelile",
   "bots-status-failed": "Kwehlulekile",
-  "bots-status-stopped": "Kumisiwe"
+  "bots-status-stopped": "Kumisiwe",
+  "filter-recency-any": "Nobe kunini",
+  "filter-recency-day": "Emahoreni langu-24 lendlulile",
+  "filter-recency-week": "Emalangeni langu-7 lendlulile",
+  "filter-recency-month": "Emalangeni langu-30 lendlulile",
+  "filter-recency-older": "Sekuphele emalanga langetulu kwa-30"
 }

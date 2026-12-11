@@ -3164,5 +3164,10 @@
   "bots-status-review": "Kulungele ukuhlolwa",
   "bots-status-done": "Kuqedile",
   "bots-status-failed": "Kwehlulekile",
-  "bots-status-stopped": "Kumisiwe"
+  "bots-status-stopped": "Kumisiwe",
+  "filter-recency-any": "Loba nini",
+  "filter-recency-day": "Emaholeni angu-24 adlulileyo",
+  "filter-recency-week": "Ensukwini ezingu-7 ezidlulileyo",
+  "filter-recency-month": "Ensukwini ezingu-30 ezidlulileyo",
+  "filter-recency-older": "Kudlule insuku ezedlula 30"
 }

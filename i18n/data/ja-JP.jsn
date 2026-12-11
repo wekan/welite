@@ -3164,5 +3164,10 @@
   "bots-status-review": "レビュー待ち",
   "bots-status-done": "完了",
   "bots-status-failed": "失敗",
-  "bots-status-stopped": "停止済み"
+  "bots-status-stopped": "停止済み",
+  "filter-recency-any": "期間を指定しない",
+  "filter-recency-day": "過去24時間以内",
+  "filter-recency-week": "過去7日以内",
+  "filter-recency-month": "過去30日以内",
+  "filter-recency-older": "30日より前"
 }

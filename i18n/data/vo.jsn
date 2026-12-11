@@ -3164,5 +3164,10 @@
   "bots-status-review": "Blümik pro logot",
   "bots-status-done": "Pefinükon",
   "bots-status-failed": "Doniton",
-  "bots-status-stopped": "Pestopon"
+  "bots-status-stopped": "Pestopon",
+  "filter-recency-any": "Üp alik",
+  "filter-recency-day": "Du düps 24 pasetik",
+  "filter-recency-week": "Du dels 7 pasetik",
+  "filter-recency-month": "Du dels 30 pasetik",
+  "filter-recency-older": "Bü plu ka dels 30"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "അവലോകനത്തിന് തയ്യാർ",
   "bots-status-done": "പൂർത്തിയായി",
   "bots-status-failed": "പരാജയപ്പെട്ടു",
-  "bots-status-stopped": "നിർത്തി"
+  "bots-status-stopped": "നിർത്തി",
+  "filter-recency-any": "ഏതു സമയത്തും",
+  "filter-recency-day": "കഴിഞ്ഞ 24 മണിക്കൂറിനുള്ളിൽ",
+  "filter-recency-week": "കഴിഞ്ഞ 7 ദിവസത്തിനുള്ളിൽ",
+  "filter-recency-month": "കഴിഞ്ഞ 30 ദിവസത്തിനുള്ളിൽ",
+  "filter-recency-older": "30 ദിവസത്തിലധികം മുമ്പ്"
 }

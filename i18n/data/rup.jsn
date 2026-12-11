@@ -3164,5 +3164,10 @@
   "bots-status-review": "Etim tra revizuiri",
   "bots-status-done": "Bitisit",
   "bots-status-failed": "Nu s-feați",
-  "bots-status-stopped": "Astãmãtsit"
+  "bots-status-stopped": "Astãmãtsit",
+  "filter-recency-any": "Tu cafi chiro",
+  "filter-recency-day": "Tu 24 di ori di ma nãpoi",
+  "filter-recency-week": "Tu 7 di dzãli di ma nãpoi",
+  "filter-recency-month": "Tu 30 di dzãli di ma nãpoi",
+  "filter-recency-older": "Ma multu di 30 di dzãli nãinti"
 }

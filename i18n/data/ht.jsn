@@ -3164,5 +3164,10 @@
   "bots-status-review": "Pare pou revize",
   "bots-status-done": "Fini",
   "bots-status-failed": "Echwe",
-  "bots-status-stopped": "Kanpe"
+  "bots-status-stopped": "Kanpe",
+  "filter-recency-any": "Nenpòt lè",
+  "filter-recency-day": "Nan dènye 24 èdtan yo",
+  "filter-recency-week": "Nan dènye 7 jou yo",
+  "filter-recency-month": "Nan dènye 30 jou yo",
+  "filter-recency-older": "Sa fè plis pase 30 jou"
 }

@@ -3164,5 +3164,10 @@
   "bots-status-review": "Misissorneqarsinnaalerpoq",
   "bots-status-done": "Naammassivoq",
   "bots-status-failed": "Iluatsinngilaq",
-  "bots-status-stopped": "Unitsinneqarpoq"
+  "bots-status-stopped": "Unitsinneqarpoq",
+  "filter-recency-any": "Piffissaq sunaluunnii",
+  "filter-recency-day": "Nalunaaquttap akunnerini 24-ni kingullerni",
+  "filter-recency-week": "Ulluni 7-ini kingullerni",
+  "filter-recency-month": "Ulluni 30-ni kingullerni",
+  "filter-recency-older": "Ullut 30-t sinnerlugit matuma siorna"
 }

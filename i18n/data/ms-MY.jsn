@@ -3164,5 +3164,10 @@
   "bots-status-review": "Sedia untuk disemak",
   "bots-status-done": "Selesai",
   "bots-status-failed": "Gagal",
-  "bots-status-stopped": "Dihentikan"
+  "bots-status-stopped": "Dihentikan",
+  "filter-recency-any": "Bila-bila masa",
+  "filter-recency-day": "Dalam 24 jam terakhir",
+  "filter-recency-week": "Dalam 7 hari terakhir",
+  "filter-recency-month": "Dalam 30 hari terakhir",
+  "filter-recency-older": "Lebih daripada 30 hari lalu"
 }

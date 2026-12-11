@@ -3164,5 +3164,10 @@
   "bots-status-review": "Klar til gennemsyn",
   "bots-status-done": "Færdig",
   "bots-status-failed": "Mislykkedes",
-  "bots-status-stopped": "Stoppet"
+  "bots-status-stopped": "Stoppet",
+  "filter-recency-any": "Når som helst",
+  "filter-recency-day": "Inden for de seneste 24 timer",
+  "filter-recency-week": "Inden for de seneste 7 dage",
+  "filter-recency-month": "Inden for de seneste 30 dage",
+  "filter-recency-older": "For mere end 30 dage siden"
 }

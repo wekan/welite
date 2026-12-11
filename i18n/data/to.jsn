@@ -3164,5 +3164,10 @@
   "bots-status-review": "Mateuteu ke vakaiʻi",
   "bots-status-done": "Kuo ʻosi",
   "bots-status-failed": "Kuo ʻikai lavameʻa",
-  "bots-status-stopped": "Kuo taʻofi"
+  "bots-status-stopped": "Kuo taʻofi",
+  "filter-recency-any": "Ha taimi pē",
+  "filter-recency-day": "ʻI loto ʻi he houa ʻe 24 kuo maliu atu",
+  "filter-recency-week": "ʻI loto ʻi he ʻaho ʻe 7 kuo maliu atu",
+  "filter-recency-month": "ʻI loto ʻi he ʻaho ʻe 30 kuo maliu atu",
+  "filter-recency-older": "Laka hake ʻi he ʻaho ʻe 30 kuo maliu atu"
 }

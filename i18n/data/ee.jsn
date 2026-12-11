@@ -3164,5 +3164,10 @@
   "bots-status-review": "Klɔ na kpɔkpɔ",
   "bots-status-done": "Ewu enu",
   "bots-status-failed": "Medze edzi o",
-  "bots-status-stopped": "Wotɔe"
+  "bots-status-stopped": "Wotɔe",
+  "filter-recency-any": "Ɣeyiɣi ɖe sia ɖe",
+  "filter-recency-day": "Le gaƒoƒo 24 mamlɛawo me",
+  "filter-recency-week": "Le ŋkeke 7 mamlɛawo me",
+  "filter-recency-month": "Le ŋkeke 30 mamlɛawo me",
+  "filter-recency-older": "Ɣeyiɣi si va yi ŋkeke 30 kple edzivɔe nye esi"
 }
