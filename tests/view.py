@@ -1878,6 +1878,10 @@ def http_checks(server, tmp, backend):
         options_api = '/api/boards/%s/custom-fields/%s' % (board_id, option_id)
         options = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
         blue, red = ({'id': item['_id'], 'name': item['name']} for item in options)
+        metadata = dict(openProjectHref='/api/v3/users/9', openProjectWeight='1.25')
+        options[0].update(metadata)
+        assert request('PUT', options_api, dict(settings=dict(dropdownItems=options)),
+                       headers=auth, as_json=True)[0] == 200
         option_path = card_path + '/custom-fields/' + option_id
         assert request('POST', option_path + '/toggle', {}, cookie=owner)[0] == 200
         assert request('POST', option_path, {'value': blue['id']}, cookie=owner)[0] == 200
@@ -1888,6 +1892,9 @@ def http_checks(server, tmp, backend):
         options = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
         assert [(item['_id'], item['name']) for item in options[:1]] == [(blue['id'], 'Azure')]
         assert [item['name'] for item in options] == ['Azure', 'Green']
+        assert options[0] == dict(_id=blue['id'], name='Azure', **metadata), options[0]
+        assert set(options[1]) == {'_id', 'name'}, options[1]
+        print('PASS: card dropdown editor preserves imported option metadata (%s SQLite)' % backend)
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'>Azure<' in page and b'data-option-id="' + blue['id'].encode() + b'" value="Azure"' in page
         assert request('POST', option_delete, {}, cookie=owner)[0] == 200

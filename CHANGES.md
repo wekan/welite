@@ -222,6 +222,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Normal and runtime-checked fixtures verify limits and malformed values.
   The native and shared linked SQLite HTTP checks verify that option
   renames preserve the OpenProject link, label, weight and weighting flag.
+  The full native linked SQLite view suite verifies that a card-editor
+  rename also preserves the imported link and weight when other options
+  are added and removed in the same edit.
 
 - Add an optional metadata column to native dropdown items. Existing
   SQLite stores upgrade in place, and definition reads include stored
