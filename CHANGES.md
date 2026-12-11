@@ -27,8 +27,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
-- Show class of service, MoSCoW priority and WSJF on minicards. The shared
-  Chromium fixture verified the badges on regular and readable linked cards.
+- Show class of service, MoSCoW priority and WSJF on minicards. Chromium
+  and macOS WebKit verified the badges on regular and readable linked cards.
 
 - Render the Blocked minicard badge when enabled in Card Settings. Chromium
   verified regular and readable linked cards, hidden sources, and clearing
