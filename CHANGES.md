@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- WebKit verifies that Haitian Creole checklist rule labels describe
+  unchecking an item or all items and that the bulk uncheck option can
+  be selected.
+
 - Stream attachment byte ranges for seeks and resumed downloads. The shared
   WebKit tests verify bounded and suffix ranges, unsatisfiable ranges, and
   a full download when If-Range is stale. Native HTTP tests verify byte
