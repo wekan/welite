@@ -3393,10 +3393,11 @@ begin
   Result := (CardId <> '') and (Length(Db.Query('SELECT 1 FROM card_assignees WHERE cardId=' + Q(CardId) + ' AND userId=' + Q(UserId) + ';')) = 1);
 end;
 
-function CardFieldHistory(Db: TWLDb; const UserId, BoardId, CardId, Field: string;
+function CardFieldHistorySnapshot(Db: TWLDb; const UserId, BoardId, CardId, Field: string;
   Limit, Offset: Integer; out Answer: string): Integer;
-var Reader: THistoryScope; ScopeRow, Row, Entry: TJSONObject; Page, Rows: TJSONArray;
-  Before, After, OldValue, NewValue, Value: TJSONData; Where, Group: string; i: Integer;
+const BatchSize = 128;
+var Reader: THistoryScope; ScopeRow, Row, Entry: TJSONObject; Page: TJSONArray; Rows: TWLRows;
+  Before, After, OldValue, NewValue, Value: TJSONData; Where, Group, Raw, Tbl, Sql: string; i: Integer; Scanned: Int64;
   function ForeignList(Content: TJSONData): Boolean;
   var SourceBoard: string;
   begin
@@ -3439,32 +3440,60 @@ begin
     DocField('entityId') + '=' + Q(CardId) + ' AND ' + DocField('group') + '=' + Q(Group);
   if Field <> 'listId' then Where := Where + ' AND (' + DocField('previousContent.field') + '=' + Q(Field) +
     ' OR ' + DocField('newContent.field') + '=' + Q(Field) + ')';
-  Rows := FindDocs(Db, 'changeHistory', Where, DocField('createdAt') + ' DESC,' + DocField('_id') + ' DESC');
+  if not IsShared(Db) then
+    Tbl := '(SELECT document AS _ferretdb_sjson FROM _wl_change_history)'
+  else if not CollectionTable(Db, 'changeHistory', Raw, Tbl) then Exit(200);
+  Sql := 'SELECT json(_ferretdb_sjson) FROM ' + Tbl + ' WHERE ' +
+    DocField('$s.p._id.t') + '=''string'' AND (' + Where + ') ORDER BY ' +
+    DocField('createdAt') + ' DESC,' + DocField('_id') + ' DESC LIMIT ' + IntToStr(BatchSize);
   Page := TJSONArray.Create;
   try
-    for i := 0 to Rows.Count - 1 do
-    begin
-      Row := Rows.Objects[i];
-      Before := Row.Find('previousContent'); After := Row.Find('newContent');
-      if (Field = 'listId') and (ForeignList(Before) or ForeignList(After)) then Continue;
-      OldValue := Serialized(Before); NewValue := Serialized(After);
-      try
-        if OldValue.AsJSON = NewValue.AsJSON then Continue;
-        if Offset > 0 then begin Dec(Offset); Continue; end;
-        Entry := TJSONObject.Create;
-        Page.Add(Entry);
-        Value := Row.Find('createdAt');
-        if Value = nil then Entry.Add('date', TJSONNull.Create) else Entry.Add('date', Value.Clone);
-        Value := Row.Find('userId');
-        if Value = nil then Entry.Add('userId', TJSONNull.Create) else Entry.Add('userId', Value.Clone);
-        Entry.Add('oldValue', OldValue.Clone);
-        Entry.Add('newValue', NewValue.Clone);
-      finally OldValue.Free; NewValue.Free; end;
-      if Page.Count = Limit then Break;
-    end;
+    Scanned := 0;
+    repeat
+      Rows := Db.Query(Sql + ' OFFSET ' + IntToStr(Scanned) + ';');
+      Inc(Scanned, Length(Rows));
+      for i := 0 to High(Rows) do
+      begin
+        try
+          Row := DocumentJson(Rows[i][0]);
+        except
+          Continue;
+        end;
+        try
+          Before := Row.Find('previousContent'); After := Row.Find('newContent');
+          if (Field = 'listId') and (ForeignList(Before) or ForeignList(After)) then Continue;
+          OldValue := Serialized(Before); NewValue := Serialized(After);
+          try
+            if OldValue.AsJSON = NewValue.AsJSON then Continue;
+            if Offset > 0 then begin Dec(Offset); Continue; end;
+            Entry := TJSONObject.Create;
+            Page.Add(Entry);
+            Value := Row.Find('createdAt');
+            if Value = nil then Entry.Add('date', TJSONNull.Create) else Entry.Add('date', Value.Clone);
+            Value := Row.Find('userId');
+            if Value = nil then Entry.Add('userId', TJSONNull.Create) else Entry.Add('userId', Value.Clone);
+            Entry.Add('oldValue', OldValue.Clone);
+            Entry.Add('newValue', NewValue.Clone);
+          finally OldValue.Free; NewValue.Free; end;
+        finally Row.Free; end;
+        if Page.Count = Limit then Break;
+      end;
+    until (Page.Count = Limit) or (Length(Rows) < BatchSize);
     Answer := Page.AsJSON;
     Result := 200;
-  finally Page.Free; Rows.Free; end;
+  finally Page.Free; end;
+end;
+
+function CardFieldHistory(Db: TWLDb; const UserId, BoardId, CardId, Field: string;
+  Limit, Offset: Integer; out Answer: string): Integer;
+begin
+  Answer := '[]';
+  if not Db.BeginRead then Exit(500);
+  try
+    Result := CardFieldHistorySnapshot(Db, UserId, BoardId, CardId, Field, Limit, Offset, Answer);
+  finally
+    if not Db.EndRead then Result := 500;
+  end;
 end;
 
 // models/lib/changeHistoryQuery.js matchesSearch: the change type, group,

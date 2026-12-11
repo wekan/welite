@@ -19025,6 +19025,7 @@ begin
     200: SendJson(aResponse, Answer, 200);
     403: SendError(aResponse, 403, 'Card history is outside your access');
     404: SendError(aResponse, 404, 'Card not found');
+    500: SendError(aResponse, 500, 'Could not read card history');
   else SendError(aResponse, 400, 'Invalid history field, limit or offset');
   end;
 end;

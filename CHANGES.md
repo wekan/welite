@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Bounded REST card field history reads
+
+- Read candidate rows in batches of 128 from a single SQLite snapshot.
+  Apply the requested offset after excluding unchanged values and
+  cross-board position rows. The shared regression passes with linked
+  and CLI SQLite.
+
 ## REST attachment cleanup with CLI SQLite
 
 - The shared single and bulk card deletion tests pass with CLI SQLite on
