@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Report unsupported Linear CSV priorities without storing them on the
+  imported card. The shared Linear and ClickUp Chromium cases passed.
+
 - Validate Linear CSV due dates during import. Chromium verified that a
   malformed Due Date is reported and exports as a blank cell.
 

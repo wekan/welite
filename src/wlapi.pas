@@ -8984,10 +8984,15 @@ begin
           end;
           if TryStrToInt64(Cell('Time Spent'),Ms) and (Ms>0) then Card.Add('spentTime',Ms/3600000);
         end;
-        if ((FormatName='linear') or (FormatName='clickup')) and (Priority<>'') and not SameText(Priority,'No priority') then
+        if (FormatName='clickup') and (Priority<>'') then
           AddTaskField('priority','Priority','text',TJSONString.Create(Priority));
         if FormatName='linear' then
         begin
+          if MatchStr(Priority,['Urgent','High','Medium','Low']) then
+            AddTaskField('priority','Priority','text',TJSONString.Create(Priority))
+          else if (Priority<>'') and (Priority<>'No priority') and (Length(PlanningLosses)<12000) then
+            PlanningLosses:=PlanningLosses+'/rows/'+IntToStr(I)+'/Priority: Linear priority "'+
+              Priority+'" is not one of Urgent, High, Medium, Low'+LineEnding;
           Raw:=Cell('Creator');
           if Raw<>'' then Card.Add('requestedBy',Raw);
           Raw:=LinearTimestamp('Created',True);
