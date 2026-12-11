@@ -17345,6 +17345,26 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
       Result := Result + ArrayItemText(Entries.Items[Index], Field, BoardId);
     end;
   end;
+  function VotingValue(Snapshot: TJSONObject; const Field: string): string;
+  var Settings, Entry: TJSONData; Format: TFormatSettings;
+  begin
+    Result := #$E2#$80#$94;
+    Settings := Snapshot.Find('value');
+    if not (Settings is TJSONObject) then Exit;
+    if Field = 'vote' then
+    begin
+      Entry := TJSONObject(Settings).Find('question');
+      if (Entry is TJSONString) and (Entry.AsString <> '') then Result := Entry.AsString;
+    end
+    else
+    begin
+      Entry := TJSONObject(Settings).Find('estimation');
+      if (Entry = nil) or (Entry.JSONType <> jtNumber) then Exit;
+      Format := DefaultFormatSettings;
+      Format.DecimalSeparator := '.';
+      Result := FloatToStr(Entry.AsFloat, Format);
+    end;
+  end;
   function DateSnapshot(Key: string): string;
   var Snapshot: TJSONData;
   begin
@@ -17445,32 +17465,18 @@ begin
     Exit;
   end;
   Value := Values.Find('value');
-  if Row.Get('entityType', '') = 'card' then
-    case Values.Get('field', '') of
-      'vote':
-        begin
-          if Value is TJSONObject then
-          begin
-            Item := TJSONObject(Value).Find('question');
-            if (Item is TJSONString) and (Item.AsString <> '') then Exit(Item.AsString);
-          end;
-          Exit('—');
-        end;
-      'poker':
-        begin
-          if Value is TJSONObject then
-          begin
-            Item := TJSONObject(Value).Find('estimation');
-            if (Item <> nil) and (Item.JSONType = jtNumber) then
-            begin
-              NumberFormat := DefaultFormatSettings;
-              NumberFormat.DecimalSeparator := '.';
-              Exit(FloatToStr(Item.AsFloat, NumberFormat));
-            end;
-          end;
-          Exit('—');
-        end;
+  ListId := Values.Get('field', '');
+  if (Row.Get('entityType', '') = 'card') and MatchStr(ListId, ['vote', 'poker']) then
+  begin
+    Result := VotingValue(Values, ListId);
+    Document := Row.Find('previousContent');
+    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = ListId) then
+    begin
+      Reason := VotingValue(TJSONObject(Document), ListId);
+      if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
     end;
+    Exit;
+  end;
   if Value <> nil then
   begin
     if Value.JSONType = jtNull then Exit('—');
