@@ -8789,6 +8789,10 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
   procedure AddLinearPlanning;
   var Cycle,Milestone,Title,StartText,EndText:string; StartDate,EndDate:TDateTime;
     Item:TJSONObject;
+    procedure CycleLoss(const Reason:string);
+    begin
+      if Length(PlanningLosses)<12000 then PlanningLosses:=PlanningLosses+'/cycles/'+Cycle+': '+Reason+LineEnding;
+    end;
   begin
     Cycle:=CycleId;
     Milestone:=Copy(Cell('Project Milestone ID'),1,200);
@@ -8816,17 +8820,17 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
             'provenance',TJSONObject.Create(['system','linear','recordId',Cycle])]);
           Sprints.Add(Item);
           StartText:=Copy(Cell('Cycle Start'),1,10); EndText:=Copy(Cell('Cycle End'),1,10);
-          if ((StartText='') or TryISO8601ToDate(StartText,StartDate,True)) and
-            ((EndText='') or TryISO8601ToDate(EndText,EndDate,True)) and
-            ((StartText='') or (EndText='') or (StartDate<=EndDate)) then
+          if ((StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True)) or
+            ((EndText<>'') and not TryISO8601ToDate(EndText,EndDate,True)) then
+            CycleLoss('invalid planned dates were omitted')
+          else if (StartText<>'') and (EndText<>'') and (StartDate>EndDate) then
+            CycleLoss('reversed planned dates were omitted')
+          else
           begin
             if StartText<>'' then Item.Add('plannedStart',StartText);
             if EndText<>'' then Item.Add('plannedEnd',EndText);
-          end
-          else if Length(PlanningLosses)<12000 then
-            PlanningLosses:=PlanningLosses+'/cycles/'+Cycle+': invalid or reversed planned dates were omitted'+LineEnding;
-          if Length(PlanningLosses)<12000 then
-            PlanningLosses:=PlanningLosses+'/cycles/'+Cycle+': cycle has no state and was imported as planned'+LineEnding;
+          end;
+          CycleLoss('cycle has no state in the export and was imported as planned');
         end
         else if Length(PlanningLosses)<12000 then
           PlanningLosses:=PlanningLosses+'/cycles/'+Cycle+': cycle contains only done issues and lacks snapshots'+LineEnding;
