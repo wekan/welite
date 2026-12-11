@@ -939,11 +939,16 @@ begin
   if (MediaType <> '') and (MediaType <> 'application/octet-stream') then Exit;
   Ext := LowerCase(ExtractFileExt(FileName));
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
-    (Ext <> '.qoi') then Exit;
+    (Ext <> '.qoi') and (Ext <> '.wbmp') then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
-    if Ext = '.qoi' then
+    if Ext = '.wbmp' then
+    begin
+      if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadWBMP(Input, Size, Pixels) then
+        Result := 'image/vnd.wap.wbmp';
+    end
+    else if Ext = '.qoi' then
     begin
       if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadQOI(Input, Size, Pixels) then
         Result := 'image/qoi';

@@ -1168,6 +1168,9 @@ def run(request,database,administrator,member,base):
         ('valid.QOI', qoi, 'image/qoi', (1, 1)),
         ('truncated.qoi', qoi[:-1], 'application/octet-stream', None),
         ('fake.qoi', b'not a QOI image', 'application/octet-stream', None),
+        ('valid.WBMP', bytes((0, 0, 9, 1, 0x80, 0x80)), 'image/vnd.wap.wbmp', (9, 1)),
+        ('truncated.wbmp', bytes((0, 0, 9, 1, 0x80)), 'application/octet-stream', None),
+        ('fake.wbmp', b'not a wireless bitmap', 'application/octet-stream', None),
     ):
         status, _, page = request('GET', card_path+'&sessionId='+administrator)
         assert status == 200
@@ -1198,7 +1201,7 @@ def run(request,database,administrator,member,base):
                 assert struct.unpack_from('>II', bundle.read(image), 16) == dimensions
         with sqlite3.connect(database) as con:
             con.execute('DELETE FROM attachments WHERE id=?', (bitmap_id,))
-    print('PASS: generic XBM, PCX and QOI uploads preserve downloads and embed valid Excel previews')
+    print('PASS: generic legacy image uploads preserve downloads and embed valid Excel previews')
 
     minicard='/board?id=boardtxt&expand=txtlist'
     def card_page(session):

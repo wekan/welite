@@ -1546,6 +1546,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Preview TIFF attachments in the gallery and Excel exports on macOS when
   libtiff provides both allocation limits. Original downloads remain available.
 - Preview type 0 Wireless Bitmap (WBMP) attachments while preserving the original file.
+  Valid .wbmp uploads sent as application/octet-stream also get previews.
+  Native HTTP tests cover Excel embedding, truncated input, and exact downloads.
 - Recognize valid QOI uploads sent as application/octet-stream for thumbnails
   and Excel previews. Invalid uploads keep their original MIME type and bytes.
 - Recognize valid PCX attachments uploaded as application/octet-stream so
