@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Run the shared REST fixture for login, board and card reads, card
+  creation, editing and deletion, and access checks.
+
 - WebKit verifies Rules trigger and action edits in place and the workflow
   palette's drag-and-drop controls for building and editing rules.
 
