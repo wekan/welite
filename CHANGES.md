@@ -2266,7 +2266,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   empty sets that clear the assignments.
 
 - Verify native History undo and redo for setting and clearing card
-  received, start and end dates through REST.
+  received, start and end dates through REST. Restore a selected date
+  after a later edit and undo or redo that restore.
 
 - Set or clear the swimlane color from the board menu and restore it from
   History. The header shows the current color. The native HTTP suite also

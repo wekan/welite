@@ -98,6 +98,28 @@ def run(request,db,session):
         assert replay('undoLast')['undone'] and value(field) == previous, field
     print('PASS: native received, start and end date set and clear undo/redo')
 
+    for field in ('receivedAt', 'startAt', 'endAt'):
+        previous = value(field)
+        edit(field, '2027-02-03T15:04:05Z')
+        selected = value(field)
+        with sqlite3.connect(db) as con:
+            row_id, = con.execute(
+                "SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')='card' "
+                "AND json_extract(document,'$.group')='dates' "
+                "AND json_extract(document,'$.newContent.field')=? ORDER BY rowid DESC LIMIT 1",
+                (field,)).fetchone()
+        edit(field, '2027-03-04T15:04:05Z')
+        later = value(field)
+        assert later != selected, field
+        restored = request('POST', '/_methods/changeHistory.restore',
+                           json.dumps([[row_id]]).encode(), extra_headers=headers)
+        assert restored[0] == 200 and json.loads(restored[2])['result']['restored'] == 1, restored
+        assert value(field) == selected, field
+        assert replay('undoLast')['undone'] and value(field) == later, field
+        assert replay('redoLast')['redone'] and value(field) == selected, field
+        edit(field, previous or None)
+    print('PASS: native History restores selected card dates after later edits')
+
     for table, entity_id, columns, field, changed, expected in (
         ('lists', lid, 'title', 'title', 'Native list title', ('Native list title',)),
         ('lists', lid, 'color', 'color', '#123456', ('#123456',)),
