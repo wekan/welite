@@ -1,0 +1,46 @@
+"""Check Unix PDF extractor selection and the output limit."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+with tempfile.TemporaryDirectory(prefix='pdfidx-', dir=os.environ['TMPDIR']) as directory:
+    work = Path(directory)
+    source = work / 'probe.lpr'
+    source.write_text("""program probe;
+{$mode objfpc}{$H+}
+uses Classes, SysUtils, wlpdfidx;
+var Input: TStringStream;
+begin
+  Input := TStringStream.Create('%PDF-1.4' + LineEnding);
+  try
+    if Trim(ReadPdfSearchText(Input, 1024)) <> ParamStr(1) then Halt(1);
+    if ReadPdfSearchText(Input, 3) <> '' then Halt(2);
+  finally Input.Free;end;
+end.
+""")
+    subprocess.run([os.environ.get('FPC', 'fpc'), '-B', '-Fu' + str(root / 'src'),
+                    '-FU' + str(work), '-FE' + str(work), str(source)], check=True)
+    first, second = work / 'first', work / 'second'
+    first.mkdir()
+    second.mkdir()
+    (first / 'pdftotext').write_text('not executable')
+
+    def extractor(name, script):
+        path = second / name
+        path.write_text('#!/bin/sh\n' + script)
+        path.chmod(0o700)
+
+    extractor('mutool', """[ "$#" = 6 ] && [ "$1 $2 $3 $4" = 'draw -q -F txt' ] && [ "$6" = 1-200 ] || exit 1
+IFS= read -r line < "$5" || exit 2
+[ "$line" = '%PDF-1.4' ] || exit 3
+printf 'fallback\n'
+""")
+    env = dict(os.environ, PATH=os.pathsep.join(map(str, (first, second))))
+    subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
+    extractor('pdftotext', """[ "$1" = -q ] || exit 1
+printf 'preferred\n'
+""")
+    subprocess.run([work / 'probe', 'preferred'], env=env, check=True)
+    print('PASS: Unix PDF extractor precedence, fallback, input and output limits')

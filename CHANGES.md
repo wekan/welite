@@ -2282,6 +2282,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   verifying search after upload and removal of indexed text after deletion.
   On Unix, skip non-executable files on PATH so they cannot mask a usable
   extractor later on PATH or prevent the MuPDF fallback.
+  A standalone test checks the fallback arguments, backend precedence,
+  the PDF passed to the extractor, and the maximum output size.
 
 - Recognize .sunras, .im1, .im8 and .im24 uploads and the image/x-ora-rasf
   media type for Sun raster thumbnails and workbook previews.
