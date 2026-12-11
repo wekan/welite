@@ -1904,6 +1904,18 @@ def http_checks(server, tmp, backend):
         exported_field = next(field for field in json.loads(export_body)['customFields']
                               if field['_id'] == option_id)
         assert exported_field['settings']['dropdownItems'] == reordered, exported_field
+        import_status, _, import_body, _ = request(
+            'POST', '/api/boards/import',
+            {'board': {'title': 'Edited dropdown native round trip', 'customFields': [exported_field]}},
+            headers=auth, as_json=True)
+        assert import_status == 200, (import_status, import_body)
+        imported_board = json.loads(import_body)['_id']
+        import_status, _, import_body, _ = request(
+            'GET', '/api/boards/%s/export?attachments=false' % imported_board, headers=auth)
+        assert import_status == 200, (import_status, import_body)
+        imported_field, = json.loads(import_body)['customFields']
+        assert imported_field['_id'] != option_id, imported_field
+        assert imported_field['settings']['dropdownItems'] == reordered, imported_field
         assert set_options(previous, previous) == 400
         current = previous[::-1]
         dropdown_db = data / 'local/files/db/wekan.db'

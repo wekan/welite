@@ -239,8 +239,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   retained option's embedded BSON metadata.
   The native linked SQLite view suite and live shared linked and CLI SQLite
   tests verify that board JSON export retains the edited order and option
-  metadata. Both shared backends also verify that reimport preserves the
-  edited option order and OpenProject metadata under a new definition ID.
+  metadata. The native linked SQLite suite and both shared backends verify
+  that reimport preserves the edited option order and OpenProject metadata
+  under a new definition ID.
   The live linked and CLI SQLite tests inject a reorder write failure after
   a rename and verify restoration of the previous option order and BSON.
   Both backends also verify that the card editor can create the first
