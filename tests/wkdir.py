@@ -60,8 +60,11 @@ def snapshot(*folders):
                 if path.name.endswith(('-shm', '.shm')):
                     digest = 'shm'
                 else:
+                    checksum = hashlib.sha256()
                     with path.open('rb') as source:
-                        digest = hashlib.file_digest(source, 'sha256').hexdigest()
+                        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+                            checksum.update(chunk)
+                    digest = checksum.hexdigest()
                 state[str(path)] = (path.stat().st_size if digest != 'shm' else 0, digest)
             else:
                 state[str(path)] = ('dir',)
