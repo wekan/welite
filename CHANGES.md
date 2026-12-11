@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Board filter browser coverage
+
+- Four shared board filter cases passed in macOS WebKit on both apps.
+  They verify keyboard selection for people and labels, date validation
+  and clearing for historical card moves, and local midnight boundaries
+  across daylight saving changes.
+
 ## Search browser coverage
 
 - All ten shared board and global search cases passed in macOS WebKit
