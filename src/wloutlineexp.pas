@@ -3302,7 +3302,7 @@ end;
 
 function NullboardExport(Board: TJSONObject; const CreatedAt: string): string;
 var Output, List, Card, Check, Item: TJSONObject;
-  Lists, Cards, Labels, Checklists, Items, Notes, OutputLists, CardLabels, Fallback: TJSONArray;
+  Lists, Cards, Labels, Checklists, Items, Notes, OutputLists, CardLabels, Fallback, Definitions: TJSONArray;
   ListNotes, LabelNames: TStringList;
   FoldLines, TrimEdges, TrimEnd: TRegExpr;
   At: TDateTime;
@@ -3341,6 +3341,7 @@ begin
     Lists := Board.Arrays['lists'];
     Cards := Board.Arrays['cards'];
     Labels := Board.Get('labels', TJSONArray(nil));
+    Definitions := Board.Get('customFields', TJSONArray(nil));
     Checklists := Board.Arrays['checklists'];
     Items := Board.Arrays['checklistItems'];
     IndexNames(LabelNames, Labels, 'name');
@@ -3364,7 +3365,7 @@ begin
       end;
       Title := TrimEdges.Replace(FoldLines.Replace(Card.Get('title', ''), ' '), '');
       if Title = '' then Title := 'Untitled';
-      Description := TrimEnd.Replace(Card.Get('description', ''), '');
+      Description := TrimEnd.Replace(OutlineCardBody(Card, Definitions), '');
       Text := Title;
       if Description <> '' then Text := Text + #10 + Description;
       for J := 0 to Checklists.Count - 1 do
