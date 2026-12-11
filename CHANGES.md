@@ -2271,7 +2271,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Set or clear the swimlane color from the board menu and restore it from
   History. The header shows the current color. The native HTTP suite also
-  verifies undo and redo for both setting and clearing the color.
+  verifies undo and redo for setting, clearing, and restoring a selected
+  cleared color after a later edit.
 
 - Verify clearing a card color through REST and restoring the cleared state
   from History in the shared Chromium suite and the native test suite. The

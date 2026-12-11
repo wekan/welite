@@ -173,19 +173,34 @@ def run(request,db,session):
         with sqlite3.connect(db) as con:
             return con.execute("SELECT COALESCE(color,'') FROM swimlanes WHERE id=?", (lane,)).fetchone()[0]
 
-    original = swimlane_color()
-    for fields, expected in ((dict(color='#245789'), '#245789'), (dict(clear='1'), '')):
-        previous = swimlane_color()
+    def set_swimlane_color(**fields):
         result = request('POST', '/b/protected/swimlanes/color',
                          urlencode(dict(lane=lane, **fields)).encode(),
                          content_type='application/x-www-form-urlencoded', extra_headers=headers)
         assert result[0] in (200, 303), result
+
+    original = swimlane_color()
+    for fields, expected in ((dict(color='#245789'), '#245789'), (dict(clear='1'), '')):
+        previous = swimlane_color()
+        set_swimlane_color(**fields)
         assert swimlane_color() == expected
         assert replay('undoLast')['undone'] and swimlane_color() == previous
         assert replay('redoLast')['redone'] and swimlane_color() == expected
-    assert replay('undoLast')['undone'] and swimlane_color() == '#245789'
-    assert replay('undoLast')['undone'] and swimlane_color() == original
-    print('PASS: native swimlane color set and clear undo/redo')
+    with sqlite3.connect(db) as con:
+        cleared_lane, = con.execute(
+            "SELECT id FROM _wl_change_history WHERE json_extract(document,'$.entityId')=? "
+            "AND json_extract(document,'$.newContent.field')='color' ORDER BY rowid DESC LIMIT 1",
+            (lane,)).fetchone()
+    set_swimlane_color(color='#952341')
+    restored = request('POST', '/_methods/changeHistory.restore',
+                       json.dumps([[cleared_lane]]).encode(), extra_headers=headers)
+    assert restored[0] == 200 and json.loads(restored[2])['result']['restored'] == 1, restored
+    assert swimlane_color() == ''
+    assert replay('undoLast')['undone'] and swimlane_color() == '#952341'
+    assert replay('redoLast')['redone'] and swimlane_color() == ''
+    if original:
+        set_swimlane_color(color=original)
+    print('PASS: native swimlane color set, clear and selected restore with undo/redo')
 
     board_url='/api/boards/protected'
     reply=request('POST',f'{board_url}/custom-fields?token={session}',
