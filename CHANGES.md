@@ -42,6 +42,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show a single visible comment as plain text in the minicard badge tooltip,
+  or a localized count for multiple comments. Shared Chromium and macOS
+  WebKit cases passed for administrators and read-only members and verified
+  that a foreign board comment does not contribute to the badge.
+
 - macOS WebKit passed the shared custom date-range and recency preset
   cases, including inline validation and clearing the filters.
 

@@ -5648,12 +5648,17 @@ begin
     if (LinkedId = '') or (ViewCardSource(Db, BoardId, CardId, CommentBoard, CommentCard) and
       (BoardCanRead(Db, UserId, CommentBoard) or
         (AssignedOnlyMember(Db, UserId, CommentBoard) and CardAssignedTo(Db, UserId, CommentBoard, CommentCard)))) then
-      R := Db.Query('SELECT COUNT(*) FROM card_comments WHERE boardId=' + QuotedStr(CommentBoard) +
+      R := Db.Query('SELECT COUNT(*), CASE WHEN COUNT(*)=1 THEN MAX(text) ELSE NULL END FROM card_comments WHERE boardId=' + QuotedStr(CommentBoard) +
         ' AND cardId=' + QuotedStr(CommentCard) + ';');
     if (Length(R) > 0) and (R[0][0] <> '0') then
+    begin
+      Shown := R[0][1];
+      if Trim(Shown) = '' then
+        Shown := StringReplace(Words.Text('card-comments-title', 'This card has %s comment.'), '%s', R[0][0], []);
       Result := Result + '<div class="badge minicard-comment-count" title="' +
-        HtmlAttr(Words.Text('comments', 'Comments')) + '"><span class="badge-icon badge-comment badge-text">' +
+        HtmlAttr(Shown) + '"><span class="badge-icon badge-comment badge-text">' +
         '<i class="fa fa-comment-o"></i> ' + E(R[0][0]) + '</span></div>';
+    end;
   end;
   Piece('commentCount');
   if Shows.Vote and (UserId <> '') then
