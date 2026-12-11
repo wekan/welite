@@ -17178,7 +17178,7 @@ end;
 
 function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator;
   const DateFormat, UserId: string): string;
-var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; I: Integer; Lists: TWLRows; ListId, Reason, SourceBoard: string;
+var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLRows; ListId, Reason, SourceBoard: string;
   function ArrayItemText(Entry:TJSONData;const Field,BoardId:string):string;
   var Id,Scope:string; Names:TWLRows;
   begin
@@ -17196,6 +17196,16 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; I: Integer;
     else Exit;
     end;
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
+  end;
+  function PeopleSummary(Entries: TJSONArray; const Field, BoardId: string): string;
+  var Index: Integer;
+  begin
+    Result := '';
+    for Index := 0 to Entries.Count - 1 do
+    begin
+      if Index > 0 then Result := Result + ', ';
+      Result := Result + ArrayItemText(Entries.Items[Index], Field, BoardId);
+    end;
   end;
   function DateSnapshot(Key: string): string;
   var Snapshot: TJSONData;
@@ -17384,11 +17394,23 @@ begin
         Exit(HistoryChecklistTextSummary(TJSONArray(Value), Words));
       if Values.Get('field', '') = 'cardDependencies' then
         Exit(HistoryDependencySummary(Db, TJSONArray(Value), Words, UserId, Row.Get('boardId', '')));
-      for I := 0 to TJSONArray(Value).Count - 1 do
+      ListId := Values.Get('field', '');
+      SourceBoard := Row.Get('boardId', '');
+      Result := PeopleSummary(TJSONArray(Value), ListId, SourceBoard);
+      if (Row.Get('entityType', '') = 'card') and MatchStr(ListId, ['members', 'assignees', 'requesters', 'assigners']) then
       begin
-        if I > 0 then Result := Result + ', ';
-        Item := TJSONArray(Value).Items[I];
-        Result := Result + ArrayItemText(Item,Values.Get('field',''),Row.Get('boardId',''));
+        Document := Row.Find('previousContent');
+        if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = ListId) then
+        begin
+          Item := TJSONObject(Document).Find('value');
+          if Item is TJSONArray then
+          begin
+            Reason := PeopleSummary(TJSONArray(Item), ListId, SourceBoard);
+            if Reason <> Result then
+              Result := IfThen(Reason = '', #$E2#$80#$94, Reason) + ' '#$E2#$86#$92' ' +
+                IfThen(Result = '', #$E2#$80#$94, Result);
+          end;
+        end;
       end;
       Exit;
     end;
