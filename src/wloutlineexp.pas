@@ -2542,7 +2542,7 @@ begin
             end;
         end;
         AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,Fields.Get('Project ID',''),
-          Fields.Get('Project',''),Creator,Owner,Tags,CycleNumber,CycleName,CycleStart,CycleEnd,DateText(Card.Get('createdAt','')),'',
+          Fields.Get('Project',''),Creator,Owner,Tags,CycleNumber,CycleName,CycleStart,CycleEnd,DateText(Card.Get('createdAt','')),DateText(Card.Get('modifiedAt','')),
           DateText(Card.Get('startAt','')),DateText(Fields.Get('Triaged','')),Finished,CanceledAt,'',DateText(Card.Get('dueAt',''),True),Card.Get('parentId',''),Fields.Get('Initiatives',''),MilestoneId,MilestoneName,Fields.Get('SLA Status','')],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
       finally Fields.Free; end;
     end;

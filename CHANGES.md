@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import Linear Updated as the card modification timestamp and return it
+  on CSV export. Chromium verified UTC conversion and date selection.
+
 - Preserve Linear SLA status as text through CSV import and export. Chromium
   verified the round trip and omission when custom fields are excluded.
 

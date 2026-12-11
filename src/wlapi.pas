@@ -8986,6 +8986,8 @@ begin
           if Raw<>'' then Card.Add('requestedBy',Raw);
           Raw:=LinearTimestamp('Created');
           if Raw<>'' then Card.Add('createdAt',Raw);
+          Raw:=LinearTimestamp('Updated');
+          if Raw<>'' then Card.Add('modifiedAt',Raw);
           Raw:=LinearTimestamp('Started');
           if Raw<>'' then Card.Add('startAt',Raw);
           Raw:=LinearTimestamp('Triaged');
