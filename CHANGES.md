@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Board label deletion History replay
+
+- Undo and restore reinsert a REST-deleted board label in its original
+  position and restore its card assignments. Redo removes it again.
+  SQLite commits the replay and its History entry together.
+
 ## Conditional REST board label deletion
 
 - Board admins can delete a label using the current board ETag. The

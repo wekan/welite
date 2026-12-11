@@ -3679,6 +3679,116 @@ begin
   Result:=1;
 end;
 
+function ReplayBoardLabel(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject;out Error:string):Boolean;
+var BoardId,LabelId,RowId,Board,LabelKey,Permission,Guard,Mutation,Raw,Tbl,Scope,
+    Assignments,CardIds,LabelsQuery,HistoryColumn,HistoryScope,Patch:string;
+    Previous,LabelDoc,Fields,Existing,Next,Before:TJSONObject;
+    Labels,Ids:TJSONArray; Rows:TWLRows; Policy:TFieldPolicy;
+    Value:TJSONData; Position,Index,I:Integer; Redo:Boolean; WantedIndex:Int64;
+begin
+  Result:=False; Error:='';
+  BoardId:=Str(Row,'boardId'); LabelId:=Str(Row,'entityId'); RowId:=Str(Row,'_id');
+  if (BoardId='') or (LabelId='') or (RowId='') or (Pos(#0,BoardId+LabelId+RowId)>0) or
+     (Str(Row,'changeType')<>'removed') or not ValidHistoryRowHash(Row) then Exit;
+  Policy:=TFieldPolicy.Create(Db,UserId,BoardId,'');
+  try Permission:=Policy.ScopeAdminExpression(True); finally Policy.Free; end;
+  if Length(Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
+  begin Error:='not-authorized'; Exit; end;
+  if not (Row.Find('previousContent') is TJSONObject) then Exit;
+  Previous:=Row.Objects['previousContent'];
+  if not (Previous.Find('label') is TJSONObject) or not (Previous.Find('cardIds') is TJSONArray) then Exit;
+  LabelDoc:=Previous.Objects['label']; Ids:=Previous.Arrays['cardIds'];
+  Value:=Previous.Find('index');
+  if (Str(LabelDoc,'_id')<>LabelId) or (Value=nil) or (Value.JSONType<>jtNumber) or
+     not TryStrToInt64(Value.AsJSON,WantedIndex) or (WantedIndex<0) then Exit;
+  for I:=0 to Ids.Count-1 do
+    if (Ids.Items[I].JSONType<>jtString) or (Ids.Strings[I]='') or (Pos(#0,Ids.Strings[I])>0) then Exit;
+  Board:=Q(BoardId); LabelKey:=Q(LabelId); Redo:=Direction='redo';
+  Assignments:='labelId='+LabelKey+' AND cardId IN (SELECT id FROM cards WHERE boardId='+Board+')';
+  CardIds:='(SELECT json_group_array(cardId) FROM (SELECT cardId FROM card_labels WHERE '+Assignments+' ORDER BY cardId))';
+  if IsShared(Db) then
+  begin
+    if not CollectionTable(Db,'boards',Raw,Tbl) then Exit;
+    LabelsQuery:='SELECT COALESCE(json_extract(wl_plain(json(_ferretdb_sjson)),''$.labels''),''[]'') FROM '+
+      Tbl+' WHERE '+DocField('_id')+'='+Board;
+  end else
+    LabelsQuery:='SELECT json_group_array(json_object(''_id'',id,''name'',name,''color'',color)) '+
+      'FROM (SELECT id,name,color FROM board_labels WHERE boardId='+Board+' ORDER BY rowid)';
+  Rows:=Db.Query('SELECT ('+LabelsQuery+'),'+CardIds+';');
+  if Length(Rows)<>1 then Exit;
+  Labels:=nil; Before:=nil; Next:=nil; Fields:=nil;
+  try
+    Value:=GetJSON(Rows[0][0]);
+    if not (Value is TJSONArray) then begin Value.Free; Exit; end;
+    Labels:=TJSONArray(Value);
+    Index:=-1;
+    for I:=0 to Labels.Count-1 do
+      if (Labels.Items[I] is TJSONObject) and (Str(Labels.Objects[I],'_id')=LabelId) then
+      begin Index:=I; Break; end;
+    if Index>=0 then
+    begin
+      Existing:=Labels.Objects[Index];
+      if CanonicalHistoryValue(Existing)<>CanonicalHistoryValue(LabelDoc) then
+      begin Error:='history-conflict'; Exit; end;
+      Before:=TJSONObject.Create(['label',Existing.Clone,'index',Index,'cardIds',GetJSON(Rows[0][1])]);
+    end;
+    Guard:=Permission+' AND ('+LabelsQuery+')='+Q(Rows[0][0])+' AND '+CardIds+'='+Q(Rows[0][1]);
+    Mutation:='';
+    if Redo then
+    begin
+      Mutation:='DELETE FROM card_labels WHERE '+Assignments+'; ';
+      if Index>=0 then Labels.Delete(Index);
+    end else
+    begin
+      if Index<0 then
+      begin
+        Position:=Labels.Count;
+        if WantedIndex<Position then Position:=Integer(WantedIndex);
+        Labels.Insert(Position,LabelDoc.Clone);
+      end else Position:=Index;
+      Mutation:='INSERT INTO card_labels(cardId,labelId) SELECT c.id,'+LabelKey+
+        ' FROM cards c WHERE c.boardId='+Board+' AND c.id IN (SELECT value FROM json_each('+Q(Ids.AsJSON)+'))'+
+        ' AND NOT EXISTS(SELECT 1 FROM card_labels WHERE cardId=c.id AND labelId='+LabelKey+'); ';
+      Next:=TJSONObject.Create(['label',LabelDoc.Clone,'index',Position,'cardIds',Ids.Clone]);
+    end;
+    if (Redo and (Index>=0)) or (not Redo and (Index<0)) then
+    begin
+      if IsShared(Db) then
+      begin
+        Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.labels'',json('+Q(Labels.AsJSON)+
+          ')),json(_ferretdb_sjson),''{}'')';
+        Mutation:='UPDATE '+Tbl+' SET _ferretdb_sjson=CASE WHEN wl_storage('+Q(Raw)+
+          ')=''blob'' THEN jsonb('+Patch+') ELSE '+Patch+' END WHERE '+DocField('_id')+'='+Board+'; '+Mutation;
+      end else
+        Mutation:='DELETE FROM board_labels WHERE boardId='+Board+'; '+
+          'INSERT INTO board_labels(boardId,id,name,color) SELECT '+Board+
+          ',json_extract(value,''$._id''),json_extract(value,''$.name''),json_extract(value,''$.color'') FROM json_each('+
+          Q(Labels.AsJSON)+') ORDER BY key; '+Mutation;
+    end;
+    if Direction<>'restore' then
+    begin
+      if IsShared(Db) then
+      begin
+        if not CollectionTable(Db,'changeHistory',Raw,Tbl) then Exit;
+        HistoryColumn:='_ferretdb_sjson'; HistoryScope:=DocField('_id')+'='+Q(RowId);
+      end else
+      begin
+        Tbl:='_wl_change_history'; HistoryColumn:='document'; HistoryScope:='id='+Q(RowId);
+      end;
+      Scope:='json_extract('+HistoryColumn+',''$.integrityHash'')='+Q(Str(Row,'integrityHash'));
+      Guard:=Guard+' AND EXISTS(SELECT 1 FROM '+Tbl+' WHERE '+HistoryScope+' AND '+Scope+
+        ' AND json_type('+HistoryColumn+',''$.undone'')='+IfThen(Redo,'''true''','''false''')+
+        ' AND COALESCE(json_type('+HistoryColumn+',''$.superseded''),'''')<>''true'')';
+      Fields:=TJSONObject.Create(['undone',not Redo]);
+      if Redo then Fields.Add('undoneAt',TJSONNull.Create) else Fields.Add('undoneAt',NowMs);
+      Mutation:=Mutation+UpdateDocSql(Db,'changeHistory',RowId,Fields,'{"undoneAt":"date","createdAt":"date"}');
+    end;
+    Result:=RecordHistoryRow(Db,UserId,BoardId,'board',LabelId,'labels','restored',Before,Next,
+      RowId,UserId,'',Guard,Mutation,'','',Direction<>'restore','web');
+    if not Result then Error:='history-conflict';
+  finally Fields.Free; Next.Free; Before.Free; Labels.Free; end;
+end;
+
 function ReplayAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
   Row:TJSONObject;Readable:THistoryScope;out Error:string):Boolean;
 var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields:TJSONObject;
@@ -6270,6 +6380,14 @@ begin
         if Row = nil then begin Inc(Skipped); Continue; end;
         Before := nil; After := nil;
         try
+          if (Str(Row,'entityType')='board') and (Str(Row,'group')='labels') then
+          begin
+            Applied:=ReplayBoardLabel(T.Db,UserId,'restore',Row,Error);
+            if Error='history-conflict' then Exit(MethodError(409,Error,'It changed after this history entry',Answer));
+            if Error<>'' then Exit(MethodError(403,Error,Error,Answer));
+            if Applied then begin Inc(Restored); AnnounceToAll; end else Inc(Skipped);
+            Continue;
+          end;
           if (Str(Row,'entityType')='scrum') and (Str(Row,'group')='scrum') then
           begin
             if not Readable.Readable(Row) then
@@ -6450,6 +6568,11 @@ begin
     begin
       MethodError(409,'scrum-history-request-unsupported','Selected History entry is not Scrum',Answer);
       Exit(SaveReceipt(409));
+    end
+    else if (Str(Row,'entityType')='board') and (Str(Row,'group')='labels') then
+    begin
+      StackApplied:=True;
+      Applied:=ReplayBoardLabel(T.Db,UserId,Direction,Row,Error);
     end
     else if Str(Row, 'entityType') = 'card' then Applied := ApplyCardHistory(T.Db, UserId, Row, Direction, Error)
     else if ((Str(Row,'entityType')='list') or (Str(Row,'entityType')='swimlane')) and ContainerArchiveHistory(Row) then
