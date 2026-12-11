@@ -21104,7 +21104,7 @@ end;
 
 function StoreAttachment(const T:TWLTenant;const UserId,BoardId,Sw,Lst,Crd,FileName,FileType:string; Content:TStream;
   out Id:string;RequireLiveCard:Boolean):Boolean;
-var Path,Sql,Guard,SearchText,MediaType:string;Policy:TFieldPolicy;OwnsPath:Boolean;FileSize:Int64;Destination:TFileStream;
+var Path,Sql,Guard,SearchText,MediaType:string;Policy:TFieldPolicy;OwnsPath:Boolean;FileSize,OriginalPosition:Int64;Destination:TFileStream;
   Preview:TJSONObject;Stamp:TDateTime;
 begin
   Id:=NewId;
@@ -21124,16 +21124,28 @@ begin
   Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
   try Guard:=Guard+' AND ('+Policy.ScopeBoardExpression(True)+' OR '+AssignedWriterSql(UserId,BoardId,Crd)+')';finally Policy.Free;end;
   FileSize:=Content.Size;
-  MediaType:=AttachmentThumbnailUploadType(Content,FileName,FileType);
-  Sql:=Format('INSERT INTO attachments(id,boardId,swimlaneId,listId,cardId,name,type,size,'+
-    'storageBackend,userId,createdAt) VALUES(%s,%s,%s,%s,%s,%s,%s,%d,''filesystem'',%s,%s);',
-    [QuotedStr(Id),QuotedStr(BoardId),QuotedStr(Sw),QuotedStr(Lst),QuotedStr(Crd),
-     QuotedStr(FileName),QuotedStr(MediaType),FileSize,QuotedStr(UserId),QuotedStr(NowIso)]);
-  if Crd<>'' then
-    Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,Crd,QuotedStr(NowIso),'addAttachment','attachments',
-      'entry.id='+QuotedStr(Id),'json_object(''attachmentId'',entry.id,''attachmentName'',entry.name)');
   OwnsPath:=False;
   try
+    if FileExists(Path) then raise EInOutError.Create('Attachment path already exists');
+    if not ForceDirectories(ExtractFileDir(Path)) then raise EInOutError.Create('Attachment directory unavailable');
+    OwnsPath:=True;
+    OriginalPosition:=Content.Position;
+    Destination:=TFileStream.Create(Path,fmCreate);
+    try
+      Content.Position:=0;
+      if FileSize>0 then Destination.CopyFrom(Content,FileSize);
+    finally
+      Destination.Free;
+      Content.Position:=OriginalPosition;
+    end;
+    MediaType:=AttachmentThumbnailUploadType(Content,FileName,FileType,Path);
+    Sql:=Format('INSERT INTO attachments(id,boardId,swimlaneId,listId,cardId,name,type,size,'+
+      'storageBackend,userId,createdAt) VALUES(%s,%s,%s,%s,%s,%s,%s,%d,''filesystem'',%s,%s);',
+      [QuotedStr(Id),QuotedStr(BoardId),QuotedStr(Sw),QuotedStr(Lst),QuotedStr(Crd),
+       QuotedStr(FileName),QuotedStr(MediaType),FileSize,QuotedStr(UserId),QuotedStr(NowIso)]);
+    if Crd<>'' then
+      Sql:=Sql+CardChildActivitySql(T.Db,UserId,BoardId,Crd,QuotedStr(NowIso),'addAttachment','attachments',
+        'entry.id='+QuotedStr(Id),'json_object(''attachmentId'',entry.id,''attachmentName'',entry.name)');
     if Crd<>'' then SearchText:=AttachmentSearchText(Content,FileName,MediaType);
     if SearchText<>'' then
     begin
@@ -21150,14 +21162,6 @@ begin
           'REFERENCES attachments(id) ON DELETE CASCADE, searchText TEXT NOT NULL); '+
           'INSERT INTO attachment_search_text(attachmentId,searchText) VALUES('+QuotedStr(Id)+','+QuotedStr(SearchText)+'); ';
     end;
-    if FileExists(Path) then raise EInOutError.Create('Attachment path already exists');
-    if not ForceDirectories(ExtractFileDir(Path)) then raise EInOutError.Create('Attachment directory unavailable');
-    OwnsPath:=True;
-    Destination:=TFileStream.Create(Path,fmCreate);
-    try
-      Content.Position:=0;
-      if FileSize>0 then Destination.CopyFrom(Content,FileSize);
-    finally Destination.Free;end;
     if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
       ' THEN 1 ELSE json(''Attachment scope changed'') END; '+Sql+
       'SELECT CASE WHEN '+Guard+' AND EXISTS(SELECT 1 FROM attachments WHERE id='+QuotedStr(Id)+

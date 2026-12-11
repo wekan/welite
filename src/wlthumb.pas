@@ -4,7 +4,7 @@ interface
 
 uses HTTPDefs, Classes, Types;
 
-function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
+function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType, StoredPath: string): string;
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
 function RenderAttachmentThumbnail(Output: TStream; const Path, MimeType: string;
   PreferWebP: Boolean; out Size: TPoint; out OutputType: string): Boolean;
@@ -1008,7 +1008,7 @@ begin
   end;
 end;
 
-function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType: string): string;
+function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType, StoredPath: string): string;
 var MediaType, Ext: string; Position: Int64; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
   Result := MimeType;
@@ -1018,10 +1018,29 @@ begin
   if (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
     (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
     (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
-    (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg') then Exit;
+    (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg')
+    {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} and (Ext <> '.gif') and (Ext <> '.tif') and (Ext <> '.tiff') {$ENDIF} then Exit;
   Position := Input.Position;
   try
     Input.Position := 0;
+    {$IF DEFINED(LINUX) OR DEFINED(DARWIN)}
+    if Ext = '.gif' then
+    begin
+      if (Input.Size = 0) or (Input.Size > MaxInputBytes) then Exit;
+      Icon := nil;
+      try
+        if ReadGif(StoredPath, Size, Icon) then Result := 'image/gif';
+      finally
+        Icon.Free;
+      end;
+    end
+    else if (Ext = '.tif') or (Ext = '.tiff') then
+    begin
+      if (Input.Size > 0) and (Input.Size <= MaxInputBytes) and ReadTIFF(StoredPath, Size, Pixels) then
+        Result := 'image/tiff';
+    end
+    else
+    {$ENDIF}
     if (Ext = '.png') or (Ext = '.jpg') or (Ext = '.jpeg') then
     begin
       if Ext = '.png' then MediaType := 'image/png' else MediaType := 'image/jpeg';

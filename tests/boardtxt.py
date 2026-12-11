@@ -918,10 +918,13 @@ def run(request,database,administrator,member,base):
     tga_indexed = tga_indexed_header + bytes((0, 132, 255, 17))
     tga_indexed_rle_header = struct.pack('<BBBHHBHHHHBB', 0, 1, 9, 300, 1, 32, 0, 0, 1, 1, 16, 32)
     tga_indexed_rle = tga_indexed_rle_header + bytes((0, 0, 255, 96, 0x80)) + struct.pack('<H', 300)
-    from view import has_test_tiff, load_test_webp, make_tiff
+    from view import has_test_gif, has_test_tiff, load_test_webp, make_tiff
     tiff = make_tiff(bytes((128,)), 1)
     compressed_tiff = make_tiff(zlib.compress(bytes((128,))), 8)
     tiff_preview = int(has_test_tiff())
+    gif_preview = has_test_gif()
+    gif = bytes.fromhex('47494638396102000100800000ff000000ff00'
+                        '21f90401000001002c0000000002000100000202440a003b')
     webp_preview = int(load_test_webp() is not None)
     webp = bytes.fromhex('524946461c000000574542505650384c100000002f000000000750c2fe47ff0311d1ff00')
     qoi_end = bytes(7) + b'\x01'
@@ -1216,6 +1219,12 @@ def run(request,database,administrator,member,base):
          (1, 1) if webp_preview else None),
         ('truncated.webp', webp[:26], 'application/octet-stream', None),
         ('fake.webp', b'not a WebP image', 'application/octet-stream', None),
+        ('valid.GIF', gif, 'image/gif' if gif_preview else 'application/octet-stream',
+         (2, 1) if gif_preview else None),
+        ('truncated.gif', gif[:30], 'application/octet-stream', None),
+        ('valid.TIF', tiff, 'image/tiff' if tiff_preview else 'application/octet-stream',
+         (1, 1) if tiff_preview else None),
+        ('truncated.tiff', tiff[:-1], 'application/octet-stream', None),
         ('valid.PNG', icon_png, 'image/png', (1, 1)),
         ('truncated.png', icon_png[:-1], 'application/octet-stream', None),
         ('valid.JPG', jpeg, 'image/jpeg', (8, 4)),

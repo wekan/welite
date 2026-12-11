@@ -1633,6 +1633,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   previews. Recognize valid .xbm uploads sent as application/octet-stream.
   Native HTTP tests cover pixel output, truncated and oversized input,
   embedded previews, and byte-for-byte original downloads.
+- Recognize GIF and TIFF attachments uploaded as application/octet-stream
+  when their Linux or macOS decoders are available. Native HTTP tests
+  cover inline Excel previews and original downloads of valid and
+  truncated files.
 - Recognize valid PNG and JPEG attachments uploaded as
   application/octet-stream. Native HTTP tests cover uppercase extensions,
   inline Excel previews, and byte-for-byte original downloads.
