@@ -1,4 +1,5 @@
 {
+  "shortcut-edit-due-date": "Edita la data de venciment de la fitxa oberta",
   "filter-due-any": "Qualsevol venciment (inclòs sense venciment)",
   "filter-due-previous-week": "Venciment la setmana anterior",
   "filter-due-next-month": "Venciment el mes vinent",

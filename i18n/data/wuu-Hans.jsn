@@ -1,4 +1,5 @@
 {
+  "shortcut-edit-due-date": "修改打开个卡片个截止日期",
   "filter-due-any": "随便啥到期日期（呒没日期也算）",
   "filter-due-previous-week": "上个礼拜到期",
   "filter-due-next-month": "下个月到期",

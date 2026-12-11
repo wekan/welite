@@ -1,4 +1,5 @@
 {
+  "shortcut-edit-due-date": "გახსნილი ბარათის ვადის შეცვლა",
   "filter-due-any": "ნებისმიერი ვადა (ვადის არმქონეთა ჩათვლით)",
   "filter-due-previous-week": "ვადა გასულ კვირაში",
   "filter-due-next-month": "ვადა მომავალ თვეში",

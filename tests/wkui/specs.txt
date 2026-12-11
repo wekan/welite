@@ -1048,3 +1048,4 @@ weddy-specs/due-date-shortcuts.e2e.js
 weddy-specs/due-date-open-card.e2e.js
 weddy-specs/due-date-hover.e2e.js
 weddy-specs/due-date-pending.e2e.js
+weddy-specs/due-date-shortcut-help.e2e.js

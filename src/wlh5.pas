@@ -1691,6 +1691,9 @@ begin
     Header := Header + '<button class="board-header-btn js-toggle-fullscreen" type="button" hidden data-enter-label="' +
       HtmlAttr(Words.Text('maximize-window', 'Maximize')) + '" data-exit-label="' +
       HtmlAttr(Words.Text('minimize-window', 'Minimize')) + '"><i class="fa fa-expand" aria-hidden="true"></i></button>';
+    Header := Header + '<a class="js-shortcuts" href="/shortcuts" title="' +
+      HtmlAttr(Words.Text('keyboard-shortcuts', 'Keyboard shortcuts')) + '" aria-label="' +
+      HtmlAttr(Words.Text('keyboard-shortcuts', 'Keyboard shortcuts')) + '">?</a>';
     Header := Header + '<a class="board-header-btn js-global-search" href="/global-search" title="' +
       HtmlAttr(Words.Text('globalSearch-title', 'Search All Boards')) + '" aria-label="' +
       HtmlAttr(Words.Text('globalSearch-title', 'Search All Boards')) + '"><i class="fa fa-search"></i></a>';
@@ -18280,7 +18283,7 @@ begin
   Parts := PathParts(Path);
   if (Length(Parts) = 3) and (Parts[0] = 'b') and (Parts[2] = 'history') then HistoryBoard := Parts[1];
   if not (((Length(Parts)=4) and (Parts[0]='b') and (Parts[3]='notifications')) or (HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
-    (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/people') or (Path = '/admin/people') or
+    (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/shortcuts') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
     (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
     (Path = '/profile') or (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
@@ -18292,6 +18295,17 @@ begin
   Language := ViewerLanguage(T.Db, S, Request);
   Words := TWLTranslator.Create(Language);
   try
+    if SignedIn and (Path = '/shortcuts') then
+    begin
+      Title := Words.Text('keyboard-shortcuts', 'Keyboard shortcuts');
+      Content := '<section class="setting-content"><h1>' + E(Title) + '</h1><ul>' +
+        '<li class="shortcuts-list-item"><kbd>d</kbd> ' +
+        E(Words.Text('shortcut-edit-due-date', 'Edit the due date of the opened card')) + '</li>' +
+        '<li class="shortcuts-list-item"><kbd>?</kbd> ' +
+        E(Words.Text('shortcut-show-shortcuts', 'Bring up this shortcuts list')) + '</li></ul></section>';
+      Send(200, Page(Request, Language, Words, S, Title, '', Content));
+      Exit;
+    end;
     if Path = '/sign-in' then
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',

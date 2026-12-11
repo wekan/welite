@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- List the due-date key in keyboard shortcut help.
+  Chromium and macOS WebKit verified opening the help from the header
+  or pressing `?` with keyboard shortcuts enabled.
+
 - Honor the due-date shortcut while a card is opening.
   Chromium and macOS WebKit verified that the editor opens for the requested
   card after a delayed response and closes with the card details.

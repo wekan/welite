@@ -1,4 +1,5 @@
 {
+  "shortcut-edit-due-date": "A megnyitott kártya határidejének szerkesztése",
   "filter-due-any": "Bármilyen határidő (a hiányzót is beleértve)",
   "filter-due-previous-week": "Határidő az előző héten",
   "filter-due-next-month": "Határidő a következő hónapban",

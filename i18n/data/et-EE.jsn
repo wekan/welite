@@ -1,4 +1,5 @@
 {
+  "shortcut-edit-due-date": "Muuda avatud kaardi tähtpäeva",
   "filter-due-any": "Mis tahes tähtaeg (ka puuduv)",
   "filter-due-previous-week": "Tähtaeg eelmisel nädalal",
   "filter-due-next-month": "Tähtaeg järgmisel kuul",
