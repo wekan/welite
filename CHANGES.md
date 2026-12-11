@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve Linear creator names on CSV import and export. Chromium verified
+  the original name and a blank Creator column when people are excluded.
+
 - Preserve Linear project names, cycle names and numeric estimates in CSV
   round trips, including cycle names on issues without a Scrum assignment.
   The shared Linear and ClickUp Chromium cases passed.

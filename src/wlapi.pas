@@ -3459,7 +3459,7 @@ begin
   FilterBoardExportFields(Payload, Fields,
     (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
-    (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'));
+    (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'));
   case Format of
     'todotxt': Result := TodoTxtBoard(Payload);
     'todoist': Result := TodoistBoard(Payload);
@@ -8982,6 +8982,8 @@ begin
           AddTaskField('priority','Priority','text',TJSONString.Create(Priority));
         if FormatName='linear' then
         begin
+          Raw:=Cell('Creator');
+          if Raw<>'' then Card.Add('requestedBy',Raw);
           Raw:=LinearTimestamp('Created');
           if Raw<>'' then Card.Add('createdAt',Raw);
           Raw:=LinearTimestamp('Started');

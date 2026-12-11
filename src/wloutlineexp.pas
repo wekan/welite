@@ -2484,7 +2484,7 @@ begin
       Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
       Status:=ListNames.Values[Card.Get('listId','')]; if Status='' then Status:='No status';
       Team:=LaneNames.Values[Card.Get('swimlaneId','')]; if Team='Default' then Team:='';
-      Creator:=UserNames.Values[Card.Get('userId','')]; if Creator='' then Creator:=Card.Get('requestedBy','');
+      Creator:=Card.Get('requestedBy',''); if Creator='' then Creator:=UserNames.Values[Card.Get('userId','')];
       Owner:='';
       for Key in ['assignees','members'] do
       begin
