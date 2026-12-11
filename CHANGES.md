@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- Update the Chromium home-language test for form-based navigation.
+  Arabic, Finnish, and Hebrew cases passed with JavaScript and cookies
+  disabled, including private-board visibility and translated sign-in.
+
 - Update the Chromium board test for form-based navigation and the current
   minimap. On macOS, with JavaScript and cookies disabled, the test passed
   both JSON downloads, card movement, viewport navigation, and restoration
