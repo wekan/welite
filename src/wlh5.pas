@@ -17197,15 +17197,29 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; I: Integer;
     end;
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
   end;
-  procedure AppendWipFlag(const Field, Key, Fallback: string);
-  var Flag: TJSONData;
+  function WipSummary(Limit: TJSONObject): string;
+  var Count: TJSONData; Format: TFormatSettings;
+    procedure AppendFlag(const Field, Key, Fallback: string);
+    var Flag: TJSONData;
+    begin
+      Flag := Limit.Find(Field);
+      if (Flag = nil) or (Flag.JSONType <> jtBoolean) then Exit;
+      if Result <> '' then Result := Result + ' '#$C2#$B7' ';
+      Result := Result + Words.Text(Key, Fallback) + ': ';
+      if Flag.AsBoolean then Result := Result + Words.Text('yes', 'Yes')
+      else Result := Result + Words.Text('no', 'No');
+    end;
   begin
-    Flag := TJSONObject(Value).Find(Field);
-    if (Flag = nil) or (Flag.JSONType <> jtBoolean) then Exit;
-    if Result <> '' then Result := Result + ' '#$C2#$B7' ';
-    Result := Result + Words.Text(Key, Fallback) + ': ';
-    if Flag.AsBoolean then Result := Result + Words.Text('yes', 'Yes')
-    else Result := Result + Words.Text('no', 'No');
+    Result := '';
+    Count := Limit.Find('value');
+    if (Count <> nil) and (Count.JSONType = jtNumber) then
+    begin
+      Format := DefaultFormatSettings;
+      Format.DecimalSeparator := '.';
+      Result := FloatToStr(Count.AsFloat, Format);
+    end;
+    AppendFlag('enabled', 'enable-wip-limit', 'Enable WIP Limit');
+    AppendFlag('soft', 'soft-wip-limit', 'Soft WIP Limit');
   end;
 begin
   Result := '';
@@ -17308,15 +17322,17 @@ begin
     end;
     if (Values.Get('field', '') = 'wipLimit') and (Value is TJSONObject) then
     begin
-      Document := TJSONObject(Value).Find('value');
-      if (Document <> nil) and (Document.JSONType = jtNumber) then
+      Result := WipSummary(TJSONObject(Value));
+      Document := Row.Find('previousContent');
+      if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'wipLimit') then
       begin
-        NumberFormat := DefaultFormatSettings;
-        NumberFormat.DecimalSeparator := '.';
-        Result := FloatToStr(Document.AsFloat, NumberFormat);
+        Item := TJSONObject(Document).Find('value');
+        if Item is TJSONObject then
+        begin
+          Reason := WipSummary(TJSONObject(Item));
+          if (Reason <> '') and (Reason <> Result) then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+        end;
       end;
-      AppendWipFlag('enabled', 'enable-wip-limit', 'Enable WIP Limit');
-      AppendWipFlag('soft', 'soft-wip-limit', 'Soft WIP Limit');
       Exit;
     end;
     if Value.JSONType = jtString then

@@ -2296,6 +2296,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Show previous and new WIP limits in list History, including the limit
+  count and the enabled and soft-limit settings. WebKit verifies the
+  summary and restoration after REST and board-method edits.
+
 - Show previous and new colors in card, list and swimlane History, using
   a dash for an unset color. WebKit verifies setting, clearing and restoring.
 
