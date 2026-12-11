@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Record a timestamped stop event in the Bots drawer and retain the latest
+  50 run events. Chromium verified the stop event in both apps.
+
 - Let board admins mark an active bot run stopped from the card drawer.
   Chromium verified the persisted status in both apps.
 

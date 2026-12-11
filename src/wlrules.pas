@@ -697,7 +697,8 @@ end;
 
 function StopBotRun(const T: TWLTenant; const UserId: string; Args: TJSONArray; out Answer: string): Integer;
 var Id, BoardId, Raw, Tbl, Scope, Guard, Status, Snapshot, Sql: string;
-  Rows: TWLRows; Run: TJSONObject; Policy: TFieldPolicy; Stamp: Int64;
+  Rows: TWLRows; Run, Hints: TJSONObject; Events, EventHints: TJSONArray;
+  EventAt: TJSONData; Policy: TFieldPolicy; Stamp: Int64; i: Integer;
 begin
   if (Args.Count <> 1) or not (Args.Items[0] is TJSONString) then
     Exit(MethodError(400, 'Match.Error', 'Expected a run ID', Answer));
@@ -720,13 +721,35 @@ begin
       Run.Delete('status'); Run.Add('status', 'stopped');
       Run.Delete('updatedAt'); Run.Add('updatedAt', Stamp);
       Run.Delete('finishedAt'); Run.Add('finishedAt', Stamp);
+      if not (Run.Find('events') is TJSONArray) then
+      begin
+        Run.Delete('events');
+        Run.Add('events', TJSONArray.Create);
+      end;
+      Events := Run.Arrays['events'];
+      while Events.Count >= 50 do Events.Delete(0);
+      Events.Add(TJSONObject.Create(['text', 'stopped', 'status', 'stopped', 'at', Stamp]));
       Policy := TFieldPolicy.Create(T.Db, UserId, BoardId, '');
       try Guard := Policy.ScopeAdminExpression(True); finally Policy.Free; end;
       Scope := Scope + ' AND json(_ferretdb_sjson)=' + Q(Snapshot);
-      Sql := 'BEGIN IMMEDIATE; SELECT CASE WHEN (' + Guard + ') AND (SELECT count(*) FROM ' +
-        Tbl + ' WHERE ' + Scope + ')=1 THEN 1 ELSE json(''Bot run changed'') END; UPDATE ' + Tbl +
-        ' SET _ferretdb_sjson=' + DocLiteral(Raw, TypedDocument(Run.AsJSON, Snapshot,
-        '{"updatedAt":"date","finishedAt":"date"}')) + ' WHERE ' + Scope + '; COMMIT;';
+      EventHints := TJSONArray.Create;
+      Hints := TJSONObject.Create(['updatedAt', 'date', 'finishedAt', 'date', 'events', EventHints]);
+      try
+        for i := 0 to Events.Count - 1 do
+        begin
+          EventAt := nil;
+          if Events.Items[i] is TJSONObject then EventAt := Events.Objects[i].Find('at');
+          if (EventAt <> nil) and (EventAt.JSONType = jtNumber) then
+            EventHints.Add(TJSONObject.Create(['at', 'date']))
+          else EventHints.Add(TJSONObject.Create);
+        end;
+        Sql := 'BEGIN IMMEDIATE; SELECT CASE WHEN (' + Guard + ') AND (SELECT count(*) FROM ' +
+          Tbl + ' WHERE ' + Scope + ')=1 THEN 1 ELSE json(''Bot run changed'') END; UPDATE ' + Tbl +
+          ' SET _ferretdb_sjson=' + DocLiteral(Raw, TypedDocument(Run.AsJSON, Snapshot, Hints.AsJSON)) +
+          ' WHERE ' + Scope + '; COMMIT;';
+      finally
+        Hints.Free;
+      end;
       if not T.Db.Exec(Sql) then
       begin
         T.Db.Exec('ROLLBACK;');
