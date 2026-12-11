@@ -255,7 +255,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   last option. Linked and CLI SQLite tests verify that clearing leaves an
   explicit empty array and preserves unrelated typed settings.
   The full native linked SQLite view suite verifies the same clear-and-add
-  workflow.
+  workflow. The native CLI SQLite run also passed the dropdown editor
+  checks for reordering, export and reimport, rollback and clearing.
   Run just the shared editor cases with
   `WELITE_SHARED_DROPDOWN_EDITOR=1 python3 tests/shrhttp.py`.
 
