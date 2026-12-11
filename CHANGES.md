@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in Tasks.org exports. Export Priority and
+  Estimate (hours) to native task fields and other selected values to notes.
+  The shared Chromium case verified inclusion and omission.
+
 - All six selected-column CSV and TSV export cases passed in macOS WebKit
   on Weddy and WeLite. They cover default columns, board access and the
   export menu's column checkboxes.

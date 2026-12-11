@@ -1079,12 +1079,17 @@ begin
   end;
 end;
 
+type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
+
+function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject; forward;
+
 function TasksOrgBoard(Board:TJSONObject):string;
-var Backup,Data,Task,Card,Entry,Parent,Tag:TJSONObject;
-  Tasks,Calendars,Tags,Cards,Comments,Items,Rows,Ids,Values:TJSONArray;
+var Backup,Data,Task,Card,Entry,Parent,Tag,Fields:TJSONObject;
+  Tasks,Calendars,Tags,Cards,Comments,Items,Rows,Ids,Values,Definitions:TJSONArray;
   Lists,Labels,CardLists,TagNames:TStringList;
   Account,CardId,ListId,Calendar,RemoteId,ParentId,Name,Text:string;
   I,J:Integer;
+  Fmt:TFormatSettings;
   NowMs,Created,Completed:Int64;
 
   function ExportId(const Kind,Value:string):string;
@@ -1154,6 +1159,8 @@ begin
     for I:=0 to Lists.Count-1 do
       Calendars.Add(TJSONObject.Create(['account',Account,'uuid',ExportId('list',Lists.Names[I]),
         'name',Lists.ValueFromIndex[I],'order',I]));
+    Fmt:=DefaultFormatSettings; Fmt.DecimalSeparator:='.';
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments']; Items:=Board.Arrays['checklistItems'];
     for I:=0 to Cards.Count-1 do
     begin
@@ -1179,6 +1186,27 @@ begin
       AddDate('dueAt','dueDate',True);
       AddDate('startAt','hideUntil',True);
       Text:=Card.Get('description','');
+      if Definitions<>nil then
+      begin
+        Fields:=ExportCardFields(Card,Definitions);
+        try
+          case Fields.Get('Priority','') of
+            'High': Task.Add('priority',0);
+            'Medium': Task.Add('priority',1);
+            'Low': Task.Add('priority',2);
+          end;
+          Timing:=StrToFloatDef(Fields.Get('Estimate (hours)',''),0,Fmt);
+          if (Timing>0) and (Timing<High(Int64)/3600) then
+            Task.Add('estimatedSeconds',Trunc(Timing*3600+0.5));
+          for J:=0 to Fields.Count-1 do
+          begin
+            Name:=Fields.Names[J];
+            if (Name='Priority') or (Name='Estimate (hours)') then Continue;
+            if Text<>'' then Text:=Text+#10#10;
+            Text:=Text+Name+': '+Fields.Items[J].AsString;
+          end;
+        finally Fields.Free; end;
+      end;
       if Text<>'' then Task.Add('notes',Text);
       Timing:=Card.Get('spentTime',0.0);
       if Timing>0 then Task.Add('elapsedSeconds',Round(Timing*3600));
@@ -1311,10 +1339,6 @@ begin
     Space.Free; Names.Free; Body.Free; Lines.Free;
   end;
 end;
-
-type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
-
-function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject; forward;
 
 function NotionBoard(Board:TJSONObject):string;
 var Lines,ListNames,LaneNames,UserNames,LabelNames,Columns,Reserved,Lanes,People,Tags:TStringList;
