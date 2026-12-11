@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Cover date-recency restoration from a WeKan filter preset. Chromium and
+  macOS WebKit verified both recency controls and that an unavailable
+  provider leaves the active filters intact.
+
 - Create and replace board presets in WeKan’s shared savedCardFilters
   collection. Chromium and macOS WebKit verified the shared record ID,
   replacement by name, reapplying after reload and owner isolation.
