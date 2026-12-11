@@ -3045,6 +3045,8 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var section = el.nextElementSibling;
     if (!section) return;
     var open = section.classList.toggle('is-hidden') === false;
+    var toggle = el.querySelector('.card-details-section-toggle');
+    if (toggle) toggle.setAttribute('aria-expanded', String(open));
     // What the heading shows only while its section is open (the layout
     // toggle) leaves with the fold and comes back with it.
     if (!open) {
@@ -3071,7 +3073,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   up.on('click', '.js-toggle-card-section, .js-toggle-show-activities', function (event, el) {
     // A link or button in the heading does its own thing, not the fold.
     var control = event.target.closest && event.target.closest('a, button');
-    if (control && control !== el && el.contains(control)) return;
+    if (control && control !== el && el.contains(control) && !control.classList.contains('card-details-section-toggle')) return;
     event.preventDefault();
     toggleSection(el);
   });

@@ -2139,8 +2139,8 @@ end;
 function CommentsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId, UserId: string; Writable, CanComment, PlainLinks, PlainSource: Boolean): string;
 var R: TWLRows; i: Integer; Shown: string;
 begin
-  Result := '<h3 class="card-details-item-title js-toggle-card-section" data-section="comments" role="button" tabindex="0">' +
-    '<i class="fa fa-comment-o" aria-hidden="true"></i> ' + E(Words.Text('comments', 'Comments')) + '</h3><div class="comments">';
+  Result := '<h3 class="card-details-item-title js-toggle-card-section" data-section="comments"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
+    '<i class="fa fa-comment-o" aria-hidden="true"></i> ' + E(Words.Text('comments', 'Comments')) + '</button></h3><div class="comments">';
   if CanComment then
     Result := Result + '<div class="new-comment js-new-comment"><form class="js-new-comment-form" method="post" action="/b/' +
       HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/comments" up-submit up-target=".board-wrapper">' +
@@ -2365,9 +2365,9 @@ begin
     QuotedStr(BoardId) + ' WHERE v.cardId=' + QuotedStr(CardId) + ' AND ' +
     FieldCardKindExpression('f.id', 'v.cardId') + IfThen(LinkedTemplateView, ' AND f.type=''stringtemplate''', '') + ' ORDER BY f.sort IS NOT NULL,f.sort,f.createdAt,f.id;');
   Result := '<div class="card-details-group card-details-group-custom-fields">' +
-    '<h3 class="card-details-item-title js-toggle-card-section" data-section="customFields" role="button" tabindex="0">' +
+    '<h3 class="card-details-item-title js-toggle-card-section" data-section="customFields"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-caret-down"></i><i class="fa fa-list-alt"></i> ' + E(Words.Text('custom-fields', 'Custom Fields')) +
-    IfThen(not LinkedTemplateView, '<a class="card-details-section-menu js-open-custom-fields-settings" href="#" title="' +
+    '</button>' + IfThen(not LinkedTemplateView, '<a class="card-details-section-menu js-open-custom-fields-settings" href="#" title="' +
     HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) + '" aria-label="' + HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) +
     '"><i class="fa fa-navicon"></i></a><button class="custom-fields-layout-toggle js-section-open-only" id="toggleCustomFieldsGridButton" ' +
     'type="button" title="' + HtmlAttr(Words.Text('change', 'Change') + ' ' + Words.Text('custom-fields', 'Custom Fields') + ' ' +
@@ -2690,8 +2690,8 @@ begin
     Count := ' <span class="card-details-item-count card-attachment-count">(' +
       IntToStr(Length(R)) + ')</span>';
   Result := '<div class="card-checklist-attachmentGallery card-attachmentGallery">' +
-    '<h3 class="card-details-item-title js-toggle-card-section" data-section="attachments" role="button" tabindex="0">' +
-    '<i class="fa fa-caret-down"></i><i class="fa fa-paperclip"></i> ' + E(Words.Text('attachments', 'Attachments')) + Count + '</h3>' +
+    '<h3 class="card-details-item-title js-toggle-card-section" data-section="attachments"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
+    '<i class="fa fa-caret-down"></i><i class="fa fa-paperclip"></i> ' + E(Words.Text('attachments', 'Attachments')) + Count + '</button></h3>' +
     '<div class="attachment-gallery attachments js-attachments">';
   if Writable then
     Result := Result + '<a class="card-label add-label add-attachment js-add-attachment" href="#" title="' +
@@ -4275,8 +4275,8 @@ begin
   if not V.Present then Exit;
   if V.IsPublic then Tag := 'a' else Tag := 'div';
   Result := '<div class="card-details-group card-details-group-vote">' +
-    '<h3 class="card-details-item-title js-toggle-card-section" data-section="vote" role="button" tabindex="0">' +
-    '<i class="fa fa-caret-down"></i> ' + E(Words.Text('vote-question', 'Voting question')) + '</h3>' +
+    '<h3 class="card-details-item-title js-toggle-card-section" data-section="vote"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
+    '<i class="fa fa-caret-down"></i> ' + E(Words.Text('vote-question', 'Voting question')) + '</button></h3>' +
     '<div class="card-details-section" data-section="vote"><div class="vote-result">' +
     '<' + Tag + ' class="card-label card-label-green' + IfThen(V.IsPublic, ' js-show-positive-votes', '') + '">' +
     IntToStr(V.Positive) + '</' + Tag + '>' +
@@ -4305,8 +4305,8 @@ begin
   P := ReadCardPoker(Db, UserId, BoardId, CardId);
   if not P.Present then Exit;
   Result := '<div class="card-details-group card-details-group-poker">' +
-    '<h3 class="card-details-item-title js-toggle-card-section" data-section="poker" role="button" tabindex="0">' +
-    '<i class="fa fa-caret-down"></i> ' + E(Words.Text('poker-question', 'Planning Poker')) + '</h3>' +
+    '<h3 class="card-details-item-title js-toggle-card-section" data-section="poker"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
+    '<i class="fa fa-caret-down"></i> ' + E(Words.Text('poker-question', 'Planning Poker')) + '</button></h3>' +
     '<div class="card-details-section" data-section="poker"><div class="viewer">' + E(P.Question) + '</div>';
   if P.CanVote then
   begin
@@ -5623,8 +5623,8 @@ begin
         Result := Result + '<div class="card-details-section card-details-section-' + Order[i] + '" data-card-section="' + Order[i] + '">';
         if CARD_SECTIONS[k].Header then
           Result := Result + '<h3 class="card-details-item-title js-toggle-card-section" data-section="' + Order[i] +
-            '" role="button" tabindex="0"><i class="fa ' + CARD_SECTIONS[k].Icon + '" aria-hidden="true"></i> ' +
-            E(Words.Text(CARD_SECTIONS[k].Key, CARD_SECTIONS[k].Fallback)) + '</h3>';
+            '"><button type="button" class="card-details-section-toggle" aria-expanded="true"><i class="fa ' + CARD_SECTIONS[k].Icon + '" aria-hidden="true"></i> ' +
+            E(Words.Text(CARD_SECTIONS[k].Key, CARD_SECTIONS[k].Fallback)) + '</button></h3>';
         Result := Result + '<div class="card-details-section-body">' + Body + '</div></div>';
       end;
   end;
@@ -8570,8 +8570,8 @@ begin
     Details := Details + CardSectionsHtml(Db, Words, BoardId, Sections);
     Details := Details +
       // The card's activities, opened by their heading.
-      '<h3 class="card-details-item-title js-toggle-card-section" data-section="activities" role="button" tabindex="0">' +
-      '<i class="fa fa-caret-right"></i> ' + E(Words.Text('activities', 'Activities')) + '</h3>' +
+      '<h3 class="card-details-item-title js-toggle-card-section" data-section="activities"><button type="button" class="card-details-section-toggle" aria-expanded="false">' +
+      '<i class="fa fa-caret-right"></i> ' + E(Words.Text('activities', 'Activities')) + '</button></h3>' +
       '<div class="card-details-section js-card-section is-hidden" data-section="activities"><div class="activities js-card-activities">' +
       ActivityRows(Db, Words, BoardId, CardId, 100, PlainLinks, PlainSource) + '</div></div></div>';
     if Writable then Details := Details + ChecklistPopups(Db, Words, S.UserId, BoardId, CardId, Card[0][8], Card[0][9], CanExport) + ChecklistAssigneePopup(Db, Words, BoardId) + MembersPopup(Db, Words, BoardId, CardId) +
