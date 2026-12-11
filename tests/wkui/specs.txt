@@ -1027,3 +1027,4 @@ card-empty-sections.e2e.js
 
 weddy-specs/10-bots.e2e.js: Bots displays live board cards in their list columns
 weddy-specs/10-bots.e2e.js: Bots displays board integrations without exposing credentials
+weddy-specs/10-bots.e2e.js: Bots lets a board admin add and remove a bot

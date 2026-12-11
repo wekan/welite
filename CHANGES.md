@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Let board admins add and remove bot integrations in Rules. The shared
+  Chromium flow passed in both apps.
+
 - Show registered bots and their enabled state in Rules. The view displays
   the bot host and keeps tokens and endpoint paths out of the browser.
 

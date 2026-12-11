@@ -4694,7 +4694,7 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   });
   up.on('click', '.js-bots-remove', function (event, el) {
     event.preventDefault();
-    botsDone(Meteor.callAsync('/integrations/remove', { _id: el.getAttribute('data-id') }));
+    botsDone(Meteor.callAsync('/integrations/remove', { _id: el.dataset.id, boardId: el.closest('.bots-view').dataset.board }));
   });
   up.on('click', '.js-bots-dispatch', function (event, el) {
     var choose = el.closest('.bots-drawer').querySelector('.js-bots-choose');

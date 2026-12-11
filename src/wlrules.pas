@@ -29,6 +29,9 @@ uses SysUtils, Classes, fpjson, httpdefs, wldb, wltenant, wli18n;
 
 // The Rules page's content for a viewer who can see the board; '' when the
 // board is not there for them. BoardTitle is the board's title.
+function BotIntegrationMethod(const T: TWLTenant; const UserId, Name: string;
+  Args: TJSONArray; out Answer: string): Integer;
+
 function RulesPageContent(Db: TWLDb; const UserId, BoardId, View: string; Words: TWLTranslator;
   const Lang: string; out BoardTitle: string): string;
 
@@ -116,7 +119,7 @@ const
 
 implementation
 
-uses URIParser, wlshared, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
+uses URIParser, wlwhurl, wlshared, wlanon, wlcrypt, Math, StrUtils, DateUtils, jsonparser, wlsjson, wlcfjson, wlferr, wlapi, wlaccess, wlcfpol, wltpl, wlcase, wlwrike, wlh5, wlchhist, wlchhash, wlsched, wlattdel, wlselscp, wlchtxt, wlboard;
 
 threadvar
   ArmedRequest: TRequest;
@@ -595,6 +598,85 @@ function MethodError(Code: Integer; const Error, Reason: string; out Answer: str
 begin
   Answer := '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Reason) + '"}';
   Result := Code;
+end;
+
+function BotIntegrationMethod(const T: TWLTenant; const UserId, Name: string;
+  Args: TJSONArray; out Answer: string): Integer;
+var Input, Doc: TJSONObject; BoardId, Id, Url, Title, Token, Raw, Tbl, Sql, Scope, Guard: string;
+  Policy: TFieldPolicy; Rows: TWLRows; Stamp: Int64; Creating, Shared: Boolean;
+begin
+  if (Args.Count <> 1) or not (Args.Items[0] is TJSONObject) then
+    Exit(MethodError(400, 'Match.Error', 'Expected an integration object', Answer));
+  Input := Args.Objects[0];
+  BoardId := Str(Input, 'boardId');
+  Id := Str(Input, '_id');
+  Creating := Name = '/integrations/insert';
+  if not BoardCanAdmin(T.Db, UserId, BoardId) then
+    Exit(MethodError(403, 'not-authorized', 'Board administration required', Answer));
+  Policy := TFieldPolicy.Create(T.Db, UserId, BoardId, '');
+  try Guard := Policy.ScopeAdminExpression(True); finally Policy.Free; end;
+  Shared := IsShared(T.Db);
+  try
+    if Creating then
+    begin
+      if SharedSettingOn(T.Db, 'webhooksDisabled') then
+        Exit(MethodError(403, 'webhooks-disabled', 'Webhooks are turned off', Answer));
+      if not Input.Get('bot', False) then
+        Exit(MethodError(400, 'Match.Error', 'Expected a bot integration', Answer));
+      Url := Trim(Str(Input, 'url'));
+      Title := Trim(Str(Input, 'title'));
+      Token := Str(Input, 'token');
+      if not PublicWebhookUrl(Url) then
+        Exit(MethodError(400, 'invalid-webhook-url', 'Invalid webhook URL', Answer));
+      if (Title = '') or (Pos(#0, Title) > 0) or (Pos(#0, Token) > 0) then
+        Exit(MethodError(400, 'Match.Error', 'Invalid bot settings', Answer));
+      Id := NewId;
+      Stamp := NowMs;
+      Doc := TJSONObject.Create(['_id', Id, 'boardId', BoardId, 'userId', UserId, 'title', Title,
+        'url', Url, 'enabled', True, 'type', 'outgoing-webhooks', 'bot', True,
+        'activities', TJSONArray.Create(['bot-dispatch']), 'createdAt', Stamp, 'modifiedAt', Stamp]);
+      try
+        if Token <> '' then Doc.Add('token', Token);
+        if Shared then
+          Sql := InsertDocSql(T.Db, 'integrations', Doc, '{"createdAt":"date","modifiedAt":"date"}')
+        else Sql := 'INSERT INTO integrations(id,boardId,document) VALUES(' +
+          Q(Id) + ',' + Q(BoardId) + ',' + Q(Doc.AsJSON) + '); ';
+      finally
+        Doc.Free;
+      end;
+    end
+    else
+    begin
+      if (Id = '') or (Pos(#0, Id) > 0) then
+        Exit(MethodError(404, 'not-found', 'Bot not found', Answer));
+      if Shared then
+      begin
+        if not CollectionTable(T.Db, 'integrations', Raw, Tbl) then
+          Exit(MethodError(404, 'not-found', 'Bot not found', Answer));
+        Scope := DocField('_id') + '=' + Q(Id) + ' AND ' + DocField('boardId') + '=' + Q(BoardId) +
+          ' AND ' + DocField('$s.p.bot.t') + '=''bool'' AND ' + DocField('bot') + '=1';
+      end
+      else
+      begin
+        Tbl := 'integrations';
+        Scope := 'id=' + Q(Id) + ' AND boardId=' + Q(BoardId) + ' AND json_type(document,''$.bot'')=''true''';
+      end;
+      Rows := T.Db.Query('SELECT 1 FROM ' + Tbl + ' WHERE ' + Scope + ';');
+      if Length(Rows) <> 1 then Exit(MethodError(404, 'not-found', 'Bot not found', Answer));
+      Guard := '(' + Guard + ') AND (SELECT count(*) FROM ' + Tbl + ' WHERE ' + Scope + ')=1';
+      Sql := 'DELETE FROM ' + Tbl + ' WHERE ' + Scope + '; ';
+    end;
+    if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN ' + Guard +
+      ' THEN 1 ELSE json(''Bot integration scope changed'') END; ' + Sql + 'COMMIT;') then
+    begin
+      T.Db.Exec('ROLLBACK;');
+      Exit(MethodError(409, 'integration-conflict', 'Could not change the bot integration', Answer));
+    end;
+    Answer := '{"result":{"_id":"' + StringToJSONString(Id) + '"}}';
+    Result := 200;
+  except
+    Result := MethodError(500, 'internal-error', 'Could not change the bot integration', Answer);
+  end;
 end;
 
 function ValidFieldName(const S: string): Boolean;

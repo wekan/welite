@@ -13703,6 +13703,20 @@ begin
     if Code <> 0 then
     begin SendJsonAnswer(Response, Code, Error); Exit; end;
   end;
+  if (Name = '/integrations/insert') or (Name = '/integrations/remove') then
+  begin
+    Args := nil;
+    try
+      try Args := GetJSON(Request.Content); except Args := nil; end;
+      if not (Args is TJSONArray) then
+      begin SendJsonAnswer(Response, 400, '{"error":400,"reason":"Match failed"}'); Exit; end;
+      Code := BotIntegrationMethod(T, S.UserId, Name, TJSONArray(Args), Error);
+      SendJsonAnswer(Response, Code, Error);
+    finally
+      Args.Free;
+    end;
+    Exit;
+  end;
   // WeKan's rules.* methods (wlrules).
   if Copy(Name, 1, 6) = 'rules.' then
   begin
