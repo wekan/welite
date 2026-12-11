@@ -1898,6 +1898,12 @@ def http_checks(server, tmp, backend):
         assert set_options(previous, previous[::-1]) == 200
         reordered = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
         assert reordered == options[::-1], reordered
+        export_status, _, export_body, _ = request(
+            'GET', '/api/boards/%s/export?attachments=false' % board_id, headers=auth)
+        assert export_status == 200, (export_status, export_body)
+        exported_field = next(field for field in json.loads(export_body)['customFields']
+                              if field['_id'] == option_id)
+        assert exported_field['settings']['dropdownItems'] == reordered, exported_field
         assert set_options(previous, previous) == 400
         current = previous[::-1]
         dropdown_db = data / 'local/files/db/wekan.db'
