@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Board Excel export coverage
+
+- All four shared board Excel export cases passed in macOS WebKit on
+  both apps. They verify the board-menu download, both public workbook
+  layouts, access checks for private boards, and HTTP 404 for missing
+  or deleted boards.
+
 ## Card drag and archive browser coverage
 
 - Nine card drag and layout cases and the archived subtask helper board
