@@ -5875,7 +5875,7 @@ end;
 // The width a list is drawn at for the user, in Weddy's (WeKan's) order: the
 // user's own same width for the board while it is on (220 without one), the
 // user's personal width while the board allows them; 0 for the stylesheet's.
-function ListWidthOf(Db: TWLDb; const UserId, BoardId, ListId, OwnWidth: string; SharedWidth: Integer; AutoWidth: Boolean): Integer;
+function ListWidthOf(Db: TWLDb; const UserId, BoardId, ListId, OwnWidth: string; SharedWidth: Integer; DefaultWidth: Int64; AutoWidth: Boolean): Int64;
 var R: TWLRows; W: Double;
   function Valid(const V: string; out N: Double): Boolean;
   begin
@@ -5886,7 +5886,8 @@ begin
   Result := 0;
   if AutoWidth then Exit;
   if SharedWidth > 0 then Exit(SharedWidth);
-  if Valid(OwnWidth, W) then Result := Round(W);
+  Result := DefaultWidth;
+  if Valid(OwnWidth, W) and (W <> 220) then Result := Round(W);
   if (UserId = '') or (Pos('"', BoardId + ListId) > 0) or (Pos(#0, BoardId + ListId) > 0) then Exit;
   R := Db.Query('SELECT json_extract(profile_json,''$.fixedListWidthBoards."' + BoardId + '"''),' +
     'json_extract(profile_json,''$.fixedListWidths."' + BoardId + '"''),json_extract(profile_json,''$.listWidths."' + BoardId + '"."' + ListId + '"'') ' +
@@ -8256,7 +8257,8 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
-  Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
+  Width, DefaultWidth: Int64;
+  SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
   DesktopDragHandles: Boolean;
   Shows: TMinicardShows; DueDateEnabled: Boolean; MiniRuleButtons, Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge, MovementLive: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
@@ -8561,6 +8563,11 @@ begin
   LaneHeightLocked := BoardSettingFlag(Db, BoardId, 'swimlaneHeightResizeLocked', False);
   PersonalWidth := (S.UserId <> '') and BoardSettingFlag(Db, BoardId, 'allowsPersonalListWidth', False);
   AutoWidth := BoardSettingFlag(Db, BoardId, 'autoWidth', False);
+  DefaultWidth := 220;
+  R := Db.Query('SELECT json_extract(settings_json,''$.defaultListWidth'') FROM boards WHERE id='+
+    QuotedStr(BoardId)+' AND json_valid(settings_json);');
+  if (Length(R)=1) and (not TryStrToInt64(R[0][0],DefaultWidth) or (DefaultWidth<200)) then
+    DefaultWidth:=220;
   FixedWidth := False;
   if S.UserId <> '' then
   begin
@@ -8699,7 +8706,7 @@ begin
       // listHeader.jade's caret: per user, per list in this swimlane (#6712).
       ListFolded := ((Lists[j][0] <> RevealList) or (Lanes[i][0] <> RevealLane)) and (ProfileFold(Db, S.UserId, 'collapsedLists', BoardId, Lists[j][0] + ':' + Lanes[i][0]) or
         ProfileFold(Db, S.UserId, 'collapsedLists', BoardId, Lists[j][0]));
-      Width := ListWidthOf(Db, S.UserId, BoardId, Lists[j][0], Lists[j][4], SharedWidth, AutoWidth);
+      Width := ListWidthOf(Db, S.UserId, BoardId, Lists[j][0], Lists[j][4], SharedWidth, DefaultWidth, AutoWidth);
       Canvas := Canvas + '<div class="list js-list' + IfThen(ListFolded, ' list-collapsed', '') + IfThen(BoardMobile, ' mobile-view', '') + IfThen(AutoWidth, ' list-auto-width', '') +
         '" id="js-list-' + HtmlAttr(Lists[j][0]) +
         '" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '"' +

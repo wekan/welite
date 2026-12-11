@@ -102,6 +102,7 @@ const
     '"allowsCommentCountOnCard":null,"allowsActivitiesOnMinicard":null,"cardAgingDays1":7,'+
     '"cardAgingDays2":14,"cardAgingDays3":28}';
 
+procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardCardSettings(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardTitle(aRequest: TRequest; aResponse: TResponse);    // PUT board title
 procedure ApiDeleteRule(aRequest:TRequest;aResponse:TResponse);
@@ -1960,6 +1961,70 @@ begin ApiBoardMembership(aRequest,aResponse,True);end;
 
 procedure ApiRemoveBoardMember(aRequest:TRequest;aResponse:TResponse);
 begin ApiBoardMembership(aRequest,aResponse,False);end;
+
+procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw:string;
+  Body,Patch,Reply:TJSONObject; Field:TJSONData; Policy:TFieldPolicy;
+  Rows:TWLRows; Width:Int64; Ch:Char;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  Scope:='id='+QuotedStr(BoardId);
+  if not ApiAuthBoard(T,aResponse,UserId,BoardId,False) then Exit;
+  if aRequest.Method='PUT' then
+  begin
+    Policy:=TFieldPolicy.Create(T.Db,UserId,BoardId,'');
+    try Permission:=Policy.ScopeAdminExpression(True); finally Policy.Free; end;
+    Rows:=T.Db.Query('SELECT '+Permission+';');
+    if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
+    begin SendError(aResponse,403,'Board administration required'); Exit; end;
+    Body:=nil;
+    Patch:=TJSONObject.Create;
+    try
+      try Body:=ExactObject(aRequest.Content);
+      except SendError(aResponse,400,'Expected a valid JSON object'); Exit; end;
+      Field:=Body.Find('autoWidth');
+      if Field<>nil then
+      begin
+        Raw:='';
+        if Field.JSONType in [jtBoolean,jtString] then Raw:=Field.AsString;
+        if (Raw<>'true') and (Raw<>'false') then
+        begin SendError(aResponse,400,'autoWidth must be a boolean'); Exit; end;
+        Patch.Add('autoWidth',Raw='true');
+      end;
+      Field:=Body.Find('defaultListWidth');
+      if Field<>nil then
+      begin
+        Raw:='';
+        if Field.JSONType in [jtNumber,jtString] then Raw:=Trim(Field.AsString);
+        for Ch in Raw do
+          if not (Ch in ['0'..'9']) then
+          begin SendError(aResponse,400,'Invalid defaultListWidth'); Exit; end;
+        if not TryStrToInt64(Raw,Width) or (Width<200) or (Width>9007199254740991) then
+        begin SendError(aResponse,400,'Invalid defaultListWidth'); Exit; end;
+        Patch.Add('defaultListWidth',Width);
+      end;
+      if Patch.Count=0 then
+      begin SendError(aResponse,400,'No recognized board view settings in body'); Exit; end;
+      if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+
+        ' THEN 1 ELSE json(''Board settings permission changed'') END; UPDATE boards SET settings_json='+
+        'json_patch(settings_json,'+QuotedStr(Patch.AsJSON)+') WHERE '+Scope+'; COMMIT;') then
+      begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not write board view settings'); Exit; end;
+    finally Body.Free; Patch.Free; end;
+  end;
+  Rows:=T.Db.Query('SELECT json_type(settings_json,''$.autoWidth''),'+
+    'json_extract(settings_json,''$.defaultListWidth'') FROM boards WHERE '+Scope+';');
+  if Length(Rows)<>1 then
+  begin SendError(aResponse,404,'Board not found'); Exit; end;
+  if not TryStrToInt64(Rows[0][1],Width) or (Width<200) then Width:=220;
+  Reply:=TJSONObject.Create;
+  try
+    Reply.Add('autoWidth',Rows[0][0]='true');
+    Reply.Add('defaultListWidth',Width);
+    SendJson(aResponse,Reply.AsJSON);
+  finally Reply.Free; end;
+end;
 
 procedure ApiBoardCardSettings(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"Board not found"}';
