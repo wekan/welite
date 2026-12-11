@@ -935,7 +935,7 @@ function ReadIcon(Input: TStream; out Size: TPoint; out Image: TFPMemoryImage;
   out Pixels: TBytes): Boolean; forward;
 
 function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean; forward;
-function ReadSunRasterSize(Stream: TStream; out Size: TPoint; out Stride, Depth, Format: Cardinal): Boolean; forward;
+function ReadSunRasterSize(Stream: TStream; out Size: TPoint; out Stride, Depth, Format, MapLength: Cardinal): Boolean; forward;
 
 function ReadBMP(Stream: TStream; out Size: TPoint; out Pixels: TBytes;
   IconWidth: Integer = 0; IconHeight: Integer = 0): Boolean; forward;
@@ -1010,7 +1010,7 @@ begin
 end;
 
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType, StoredPath: string): string;
-var MediaType, Ext: string; Position: Int64; Stride, Depth, Format: Cardinal; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
+var MediaType, Ext: string; Position: Int64; Stride, Depth, Format, MapLength: Cardinal; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
   Result := MimeType;
   MediaType := ThumbnailMediaType(MimeType);
@@ -1117,7 +1117,7 @@ begin
     end
     else if (Ext = '.ras') or (Ext = '.sun') then
     begin
-      if ReadSunRasterSize(Input, Size, Stride, Depth, Format) then Result := 'image/x-sun-raster';
+      if ReadSunRasterSize(Input, Size, Stride, Depth, Format, MapLength) then Result := 'image/x-sun-raster';
     end
     else if Ext = '.xbm' then
     begin
@@ -1155,8 +1155,8 @@ begin
   Result := (Cardinal(B[0]) shl 24) or (Cardinal(B[1]) shl 16) or (Cardinal(B[2]) shl 8) or B[3];
 end;
 
-function ReadSunRasterSize(Stream: TStream; out Size: TPoint; out Stride, Depth, Format: Cardinal): Boolean;
-var W, H, DataLength, MapType, MapLength: Cardinal; RowBytes: Int64;
+function ReadSunRasterSize(Stream: TStream; out Size: TPoint; out Stride, Depth, Format, MapLength: Cardinal): Boolean;
+var W, H, DataLength, MapType: Cardinal; RowBytes: Int64;
 begin
   Result := False;
   if (Stream.Size < 32) or (Stream.Size > MaxInputBytes) then Exit;
@@ -1170,47 +1170,118 @@ begin
   MapLength := ReadBE32(Stream);
   if (W > MaxPixels) or (H > MaxPixels) then Exit;
   Size := Point(W, H);
-  if not ValidSize(Size) or not (Depth in [24, 32]) or not (Format in [0, 1, 3]) or
-    (MapType <> 0) or (MapLength <> 0) then Exit;
+  if not ValidSize(Size) or not (Depth in [1, 4, 8, 24, 32]) or (Format > 3) then Exit;
+  if MapType = 0 then
+  begin
+    if (MapLength <> 0) or (Depth = 4) then Exit;
+  end
+  else if (MapType <> 1) or (Depth > 8) or (MapLength = 0) or
+    (MapLength mod 3 <> 0) or (MapLength div 3 > Cardinal(1 shl Depth)) then Exit;
+  if Int64(MapLength) >= Stream.Size - Stream.Position then Exit;
   // Rasterfile scanlines are padded to a 16-bit boundary.
   RowBytes := ((Int64(W) * Depth + 15) div 16) * 2;
-  if (RowBytes * H <> Stream.Size - Stream.Position) or
+  if Format = 2 then
+  begin
+    if DataLength <> Stream.Size - Stream.Position - MapLength then Exit;
+  end
+  else if (RowBytes * H <> Stream.Size - Stream.Position - MapLength) or
     ((DataLength <> 0) and (DataLength <> RowBytes * H)) then Exit;
   Stride := RowBytes;
   Result := True;
 end;
 
 function ReadSunRaster(Stream: TStream; out Size: TPoint; out Pixels: TBytes): Boolean;
-var Row: TBytes; Stride, Depth, Format: Cardinal; X, Y, Source, Target: Integer;
+var Row, Palette: TBytes; Stride, Depth, Format, MapLength: Cardinal;
+  X, Y, Source, Target, Index, Colors, Run, Sample: Integer;
+  function ReadRow: Boolean;
+  var I: Integer;
+  begin
+    if Format <> 2 then
+    begin
+      Stream.ReadBuffer(Row[0], Length(Row));
+      Exit(True);
+    end;
+    for I := 0 to High(Row) do
+    begin
+      if Run = 0 then
+      begin
+        if Stream.Position >= Stream.Size then Exit(False);
+        Sample := Stream.ReadByte;
+        Run := 1;
+        if Sample = $80 then
+        begin
+          if Stream.Position >= Stream.Size then Exit(False);
+          Run := Stream.ReadByte + 1;
+          if Run > 1 then
+          begin
+            if Stream.Position >= Stream.Size then Exit(False);
+            Sample := Stream.ReadByte;
+          end;
+        end;
+      end;
+      Row[I] := Sample;
+      Dec(Run);
+    end;
+    Result := True;
+  end;
 begin
   Result := False;
-  if not ReadSunRasterSize(Stream, Size, Stride, Depth, Format) then Exit;
+  if not ReadSunRasterSize(Stream, Size, Stride, Depth, Format, MapLength) then Exit;
+  SetLength(Palette, MapLength);
+  if MapLength > 0 then Stream.ReadBuffer(Palette[0], MapLength);
+  Colors := MapLength div 3;
+  Run := 0;
   SetLength(Row, Stride);
   SetLength(Pixels, Size.X * Size.Y * 4);
   Target := 0;
   for Y := 0 to Size.Y - 1 do
   begin
-    Stream.ReadBuffer(Row[0], Length(Row));
+    if not ReadRow then Exit;
     for X := 0 to Size.X - 1 do
     begin
-      // The leading byte of a 32-bit pixel is padding.
-      Source := X * (Depth div 8) + Ord(Depth = 32);
-      if Format = 3 then
+      if Depth <= 8 then
       begin
-        Pixels[Target] := Row[Source];
-        Pixels[Target + 2] := Row[Source + 2];
+        case Depth of
+          1: Index := (Row[X div 8] shr (7 - X mod 8)) and 1;
+          4: Index := (Row[X div 2] shr (4 * (1 - X mod 2))) and 15;
+        else Index := Row[X];
+        end;
+        if Colors > 0 then
+        begin
+          if Index >= Colors then Exit;
+          Pixels[Target] := Palette[Index];
+          Pixels[Target + 1] := Palette[Colors + Index];
+          Pixels[Target + 2] := Palette[2 * Colors + Index];
+        end
+        else
+        begin
+          if Depth = 1 then Index := 255 * (1 - Index);
+          Pixels[Target] := Index;
+          Pixels[Target + 1] := Index;
+          Pixels[Target + 2] := Index;
+        end;
       end
       else
       begin
-        Pixels[Target] := Row[Source + 2];
-        Pixels[Target + 2] := Row[Source];
+        // The leading byte of a 32-bit pixel is padding.
+        Source := X * (Depth div 8) + Ord(Depth = 32);
+        if Format = 3 then
+        begin
+          Pixels[Target] := Row[Source];
+          Pixels[Target + 2] := Row[Source + 2];
+        end
+        else
+        begin
+          Pixels[Target] := Row[Source + 2];
+          Pixels[Target + 2] := Row[Source];
+        end;
+        Pixels[Target + 1] := Row[Source + 1];
       end;
-      Pixels[Target + 1] := Row[Source + 1];
       Pixels[Target + 3] := 255;
       Inc(Target, 4);
     end;
   end;
-  Result := True;
+  Result := (Run = 0) and (Stream.Position = Stream.Size);
 end;
 
 function ReadFarbfeldSize(Stream: TStream; out Size: TPoint): Boolean;

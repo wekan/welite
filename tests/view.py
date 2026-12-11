@@ -2335,7 +2335,15 @@ def http_checks(server, tmp, backend):
         raster_header = (0x59a66a95, 1, 1, 24, 4, 1, 0, 0)
         raster = struct.pack('>8I', *raster_header) + bytes((0, 0, 255, 0))
         rgb = struct.pack('>8I', 0x59a66a95, 1, 1, 32, 4, 3, 0, 0) + bytes((0, 255, 0, 0))
+        palette = bytes((0, 255, 0, 0, 0, 0))
+        indexed = struct.pack('>8I', 0x59a66a95, 1, 1, 4, 2, 1, 1, len(palette)) + palette
+        encoded = struct.pack('>8I', 0x59a66a95, 1, 1, 8, 3, 2, 1, len(palette)) + palette
         for mime, payload, expected in (
+            ('image/x-sun-raster', indexed + b'\x10\0', 200),
+            ('image/x-sun-raster', encoded + b'\x80\x01\x01', 200),
+            ('image/x-sun-raster', indexed + b'\x20\0', 302),
+            ('image/x-sun-raster', encoded + b'\x80\x02\x01', 302),
+            ('image/x-sun-raster', encoded + b'\x01\0\x80', 302),
             ('image/x-sun-raster', raster, 200),
             ('application/octet-stream', rgb, 200),
             ('image/x-sun-rasterfile', raster[:-1], 302),

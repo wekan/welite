@@ -2273,6 +2273,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and WeLite. They cover captures in long finite lazy ranges, long exact
   counts, and nested exact groups on minicards and in card details.
 
+- Generate thumbnails and workbook previews for indexed and byte-encoded
+  Sun raster attachments. Linked SQLite HTTP tests verify palette colors,
+  reject invalid indices and malformed runs, and preserve original downloads.
+
 - Generate attachment thumbnails and workbook previews for uncompressed
   24-bit and 32-bit Sun raster files, including generic uploads with .ras
   or .sun names. The linked and CLI SQLite HTTP suites verify colors,
