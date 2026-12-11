@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Choose an inclusive date range for any of seven card date fields. The
+  shared Chromium case verifies one-sided ranges, optional missing dates,
+  reversed-bound validation, retained selections, and clearing.
+
 - Filter cards with creation and modification recency presets. Chromium
   verified combined filters, retained selections, and clearing in both apps.
 

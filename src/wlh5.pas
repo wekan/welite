@@ -3069,6 +3069,9 @@ type
   TBoardFilter = record
     Text, CreatedRecency, ModifiedRecency: string;
     Labels, Excluded: TStringArray;
+    DateField, DateFrom, DateTo: string;
+    DateMissing, HasDateRange: Boolean;
+    DateIds: TStringArray;
     NoLabel, AndMode: Boolean;
     // The Advanced Filter: as typed, the one applied (typed, else the last
     // that parsed), and the cards it shows.
@@ -3168,11 +3171,42 @@ begin
   end;
 end;
 
+const
+  BOARD_DATE_FIELDS: array[0..6] of string = ('createdAt', 'modifiedAt', 'receivedAt', 'startAt', 'dueAt', 'endAt', 'listEnteredAt');
+  BOARD_DATE_LABELS: array[0..6] of string = ('createdAt', 'modifiedAt', 'card-received', 'card-start', 'card-due', 'card-end', 'filter-date-range-list-entry');
+
+procedure ParseBoardDateRange(Db: TWLDb; const BoardId: string; Query: TStrings; var Filter: TBoardFilter);
+var Field, FromDate, ToDate, Expr: string; Parsed: TDateTime;
+begin
+  Field := Query.Values['dateField'];
+  if IndexStr(Field, BOARD_DATE_FIELDS) < 0 then Exit;
+  FromDate := Query.Values['dateFrom'];
+  ToDate := Query.Values['dateTo'];
+  if (FromDate <> '') and ((Length(FromDate) <> 10) or not TryISO8601ToDate(FromDate, Parsed, True)) then Exit;
+  if (ToDate <> '') and ((Length(ToDate) <> 10) or not TryISO8601ToDate(ToDate, Parsed, True)) then Exit;
+  if (FromDate <> '') and (ToDate <> '') and (FromDate > ToDate) then Exit;
+  Filter.DateField := Field;
+  Filter.DateFrom := FromDate;
+  Filter.DateTo := ToDate;
+  Filter.DateMissing := Query.Values['dateMissing'] = '1';
+  Expr := '';
+  if FromDate <> '' then Expr := '@' + Field + ' >= ' + QuotedStr(FromDate);
+  if ToDate <> '' then
+  begin
+    if Expr <> '' then Expr := Expr + ' and ';
+    Expr := Expr + '@' + Field + ' <= ' + QuotedStr(ToDate);
+  end;
+  if Expr = '' then Exit;
+  if Filter.DateMissing then Expr := '(' + Expr + ') or @' + Field + ' = none';
+  Filter.HasDateRange := AdvancedFilterCards(Db, BoardId, Expr, Filter.DateIds);
+end;
+
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
 var Known: TWLRows; Unused: Boolean; Wide: UnicodeString; Candidate: string; k: Integer;
 begin
   Result := Default(TBoardFilter);
   if Query = nil then Exit;
+  ParseBoardDateRange(Db, BoardId, Query, Result);
   Result.Text := Trim(Query.Values['text']);
   if RecencyDays(Query.Values['createdRecency']) > 0 then Result.CreatedRecency := Query.Values['createdRecency'];
   if RecencyDays(Query.Values['modifiedRecency']) > 0 then Result.ModifiedRecency := Query.Values['modifiedRecency'];
@@ -3201,7 +3235,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3272,6 +3306,11 @@ begin
     if Length(F.AdvancedIds) = 0 then Result := Result + ' AND 0'
     else Result := Result + ' AND c.id IN (' + SqlList(F.AdvancedIds) + ')';
   end;
+  if F.HasDateRange then
+  begin
+    if Length(F.DateIds) = 0 then Result := Result + ' AND 0'
+    else Result := Result + ' AND c.id IN (' + SqlList(F.DateIds) + ')';
+  end;
   Result := Result + RecencySql('createdAt', F.CreatedRecency) + RecencySql('modifiedAt', F.ModifiedRecency);
   if F.Text <> '' then Result := Result + ' AND (' + BoardTextMatchSql(F.Text) + IndexedAttachmentMatchSql(Db, F.Text) + ')';
 end;
@@ -3294,6 +3333,25 @@ end;
 
 function FilterSidebar(Db: TWLDb; Words: TWLTranslator; const BoardId: string; const F: TBoardFilter): string;
 var R: TWLRows; i: Integer; Chosen, Excluded: Boolean;
+  function DateRangeForm: string;
+  var n: Integer;
+  begin
+    Result := '<form class="js-card-date-range" data-invalid="' +
+      HtmlAttr(Words.Text('filter-date-range-invalid', 'Choose valid dates, with the end on or after the start.')) +
+      '"><label>' + E(Words.Text('filter-date-range-field', 'Date field')) + '<select>';
+    for n := Low(BOARD_DATE_FIELDS) to High(BOARD_DATE_FIELDS) do
+      Result := Result + '<option value="' + BOARD_DATE_FIELDS[n] + '"' +
+        IfThen(F.DateField = BOARD_DATE_FIELDS[n], ' selected', '') + '>' +
+        E(Words.Text(BOARD_DATE_LABELS[n], BOARD_DATE_FIELDS[n])) + '</option>';
+    Result := Result + '</select></label><label>' + E(Words.Text('filter-date-range-from', 'From')) +
+      '<input class="js-card-date-from" type="date" value="' + HtmlAttr(F.DateFrom) +
+      '"></label><label>' + E(Words.Text('filter-date-range-to', 'Through')) +
+      '<input class="js-card-date-to" type="date" value="' + HtmlAttr(F.DateTo) +
+      '"></label><label><input class="js-card-date-missing" type="checkbox"' +
+      IfThen(F.DateMissing, ' checked', '') + '>' + E(Words.Text('filter-date-range-missing', 'Include cards without this date')) +
+      '</label><button type="submit">' + E(Words.Text('apply', 'Apply')) +
+      '</button><button type="button" class="js-clear-date-range">' + E(Words.Text('filter-clear', 'Clear filter')) + '</button></form>';
+  end;
   function RecencyGroup(const Field, Selected: string): string;
   const Presets: array[0..4] of string = ('', 'day', 'week', 'month', 'older');
     Keys: array[0..4] of string = ('any', 'day', 'week', 'month', 'older');
@@ -3333,7 +3391,7 @@ begin
   end;
   // filterSidebar's Advanced Filter, with WeKan's help and the card dates hint.
   Result := Result + '</ul><hr>' + RecencyGroup('createdAt', F.CreatedRecency) +
-    RecencyGroup('modifiedAt', F.ModifiedRecency) + '<button class="js-clear-all" type="button">' +
+    RecencyGroup('modifiedAt', F.ModifiedRecency) + DateRangeForm + '<button class="js-clear-all" type="button">' +
     E(Words.Text('filter-clear', 'Clear filter')) + '</button><h3>' + E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '</h3>' +
     '<input class="js-field-advanced-filter" type="text" value="' + E(F.Advanced) + '" aria-label="' +
     E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '"><span>' + E(Words.Text('advanced-filter-description', '')) +
