@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve Linear initiatives as text through CSV import and export. Chromium
+  verified comma-containing values and custom-field selection.
+
 - All ten card drag-sort cases passed together in Chromium through the
   normal test manifest. All nine applicable cases also passed in macOS
   WebKit. The raw-touch case requires Chromium CDP.

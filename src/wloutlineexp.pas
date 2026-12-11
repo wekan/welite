@@ -2543,7 +2543,7 @@ begin
         end;
         AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,Fields.Get('Project ID',''),
           Fields.Get('Project',''),Creator,Owner,Tags,CycleNumber,CycleName,CycleStart,CycleEnd,DateText(Card.Get('createdAt','')),'',
-          DateText(Card.Get('startAt','')),DateText(Fields.Get('Triaged','')),Finished,CanceledAt,'',DateText(Card.Get('dueAt',''),True),Card.Get('parentId',''),'',MilestoneId,MilestoneName,''],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
+          DateText(Card.Get('startAt','')),DateText(Fields.Get('Triaged','')),Finished,CanceledAt,'',DateText(Card.Get('dueAt',''),True),Card.Get('parentId',''),Fields.Get('Initiatives',''),MilestoneId,MilestoneName,''],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;

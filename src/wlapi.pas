@@ -9006,6 +9006,8 @@ begin
           if Raw<>'' then AddTaskField('linear-project','Project','text',TJSONString.Create(Raw));
           Raw:=Cell('Project ID');
           if Raw<>'' then AddTaskField('linear-project-id','Project ID','text',TJSONString.Create(Raw));
+          Raw:=Cell('Initiatives');
+          if Raw<>'' then AddTaskField('linear-initiatives','Initiatives','text',TJSONString.Create(Raw));
           Raw:=Cell('Cycle Name');
           if (Raw='') and (Cell('Cycle Number')<>'') then Raw:='Cycle '+Cell('Cycle Number');
           if Raw<>'' then AddTaskField('linear-cycle','Cycle','text',TJSONString.Create(Raw));
