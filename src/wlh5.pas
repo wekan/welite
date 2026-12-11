@@ -1447,6 +1447,7 @@ begin
   if not ValidDateFormat(Format) then Format := DATE_FORMATS[0];
   Result := '<div class="setting-content admin-appearance" data-setting="' + HtmlAttr(Id) + '"><h1>' +
     E(Words.Text('admin-panel', 'Admin Panel')) + ': ' + E(Words.Text('layout', 'Layout')) + '</h1><ul class="admin-pane-list">' +
+    '<li><a href="/admin/settings/features">'+E(Words.Text('features','Features'))+'</a></li>' +
     '<li><a href="/admin/settings/security">'+E(Words.Text('disable-all-import','Disable all import'))+'</a></li>' +
     '<li class="tableVisibilityMode-form"><a class="flex js-toggle-hide-logo" href="#"><div class="materialCheckBox' +
     IfThen(Logo, ' is-checked', '') + '" id="hide-logo"></div><span>' + E(Words.Text('hide-logo', 'Hide Logo')) + '</span></a></li>' +
@@ -1465,6 +1466,32 @@ begin
     MinicardSwitch('listTitle', Words.Text('list', 'List') + ' ' + Words.Text('title', 'Title'), ListTitle) +
     MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
+end;
+
+function MeetingFeaturesContent(Db:TWLDb; Words:TWLTranslator):string;
+var Doc:TJSONData; V:TJSONData; Id:string;
+  function Checkbox(const Name, Key, Caption, Flag:string):string;
+  begin
+    V:=Doc.FindPath('featureStates.'+Flag);
+    Result:='<label><input type="checkbox" name="'+Name+'"'+
+      IfThen((V=nil) or (V.JSONType<>jtBoolean) or V.AsBoolean,' checked','')+'>'+
+      E(Words.Text(Key,Caption))+'</label>';
+  end;
+begin
+  Result:='';
+  Doc:=nil;
+  try
+    Doc:=GetJSON(SharedFirstDocument(Db,'settings'));
+    if not (Doc is TJSONObject) then Exit;
+    Id:=TJSONObject(Doc).Get('_id','');
+    Result:='<main class="setting-content"><a href="/admin/settings/appearance">'+E(Words.Text('settings','Settings'))+
+      '</a><h1>'+E(Words.Text('features','Features'))+'</h1><form class="js-admin-meeting-features" data-setting="'+HtmlAttr(Id)+
+      '" data-error="'+HtmlAttr(Words.Text('server-error','Server error'))+'">'+
+      Checkbox('standup','daily-standup','Daily standup','standup-timer')+
+      Checkbox('retrospective','retrospective-board','Retrospective board','retrospective-board')+
+      '<button class="primary" type="submit">'+E(Words.Text('save','Save'))+
+      '</button><p class="js-meeting-feature-status" role="status"></p></form></main>';
+  finally Doc.Free;end;
 end;
 
 function ImportSecurityContent(Db:TWLDb; Words:TWLTranslator):string;
@@ -1532,7 +1559,8 @@ begin
         Name := TJSONObject(Part).Names[k];
         if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') and
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
-          (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') then
+          (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
+          (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
         else if Name = 'globalDateFormat' then
@@ -17944,7 +17972,7 @@ begin
   if not (((Length(Parts)=4) and (Parts[0]='b') and (Parts[3]='notifications')) or (HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
-    (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/security') or
+    (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/features') or (Path = '/admin/settings/security') or
     (Path = '/profile') or (Path = '/profile/password') or (Path = '/language/popup')) then Exit;
   // A session in the URL is the HTML4 view's: that page keeps its own view.
   if Request.QueryFields.Values['sessionId'] <> '' then Exit;
@@ -18029,6 +18057,13 @@ begin
       else Send(200, Page(Request, Language, Words, S, Words.Text('disable-all-import', 'Disable all import'), '',
         ImportSecurityContent(T.Db, Words), AdminQuickAccess(Words, Words.Text('settings', 'Settings'),
           Words.Text('features-security', 'Security'))));
+      Exit;
+    end;
+    if Path='/admin/settings/features' then
+    begin
+      if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'','',''))
+      else Send(200,Page(Request,Language,Words,S,Words.Text('features','Features'),'',
+        MeetingFeaturesContent(T.Db,Words)));
       Exit;
     end;
     // Admin Panel / Settings / Appearance, a site admin's.

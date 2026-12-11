@@ -2455,5 +2455,6 @@
   "retrospective-board-title": "__board__ - რეტროსპექტივა __date__",
   "retro-start": "დავიწყოთ კეთება",
   "retro-stop": "შევწყვიტოთ კეთება",
-  "retro-continue": "გავაგრძელოთ კეთება"
+  "retro-continue": "გავაგრძელოთ კეთება",
+  "features": "შესაძლებლობები"
 }

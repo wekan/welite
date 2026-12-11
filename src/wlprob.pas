@@ -177,7 +177,7 @@ end;
 // Fields set on it - a null removes one - its other fields and types kept.
 // Insert, when there is none, makes it from Insert. True when written.
 function WriteDoc(Db: TWLDb; const Collection, Where: string; Fields: TJSONObject; Insert: TJSONObject; const Hints: string; GuardSnapshot: Boolean=False): Boolean;
-var Raw, Tbl, Previous, Name, Scope, Statement: string; R: TWLRows; Plain: TJSONObject; States: TJSONData; Target: TJSONObject; i: Integer;
+var Raw, Tbl, Previous, Name, Root, Scope, Statement: string; R: TWLRows; Plain: TJSONObject; States: TJSONData; Target: TJSONObject; i: Integer;
 begin
   Result := False;
   if not CollectionTable(Db, Collection, Raw, Tbl) then Exit;
@@ -195,17 +195,23 @@ begin
     begin
       Name := Fields.Names[i];
       Target := Plain;
-      if (Collection = 'settings') and StartsStr('cardFieldStates.', Name) then
+      Root := '';
+      if Collection = 'settings' then
       begin
-        States := Plain.Find('cardFieldStates');
+        if StartsStr('cardFieldStates.', Name) then Root := 'cardFieldStates'
+        else if StartsStr('featureStates.', Name) then Root := 'featureStates';
+      end;
+      if Root <> '' then
+      begin
+        States := Plain.Find(Root);
         if States = nil then
         begin
           States := TJSONObject.Create;
-          Plain.Add('cardFieldStates', States);
+          Plain.Add(Root, States);
         end;
         if not (States is TJSONObject) then Exit;
         Target := TJSONObject(States);
-        Delete(Name, 1, Length('cardFieldStates.'));
+        Delete(Name, 1, Length(Root) + 1);
       end;
       Target.Delete(Name);
       if Fields.Items[i].JSONType <> jtNull then Target.Add(Name, Fields.Items[i].Clone);

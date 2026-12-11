@@ -2455,5 +2455,6 @@
   "retrospective-board-title": "__board__ - retrospektif __date__",
   "retro-start": "Mula lakukan",
   "retro-stop": "Berhenti lakukan",
-  "retro-continue": "Teruskan lakukan"
+  "retro-continue": "Teruskan lakukan",
+  "features": "Ciri"
 }

@@ -2455,5 +2455,6 @@
   "retrospective-board-title": "__board__ - retrospetiva __date__",
   "retro-start": "Comintza a fàghere",
   "retro-stop": "Lassa de fàghere",
-  "retro-continue": "Sighi a fàghere"
+  "retro-continue": "Sighi a fàghere",
+  "features": "Funtzionalidades"
 }

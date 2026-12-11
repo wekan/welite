@@ -2269,6 +2269,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- Let site admins switch the standup timer and retrospective board action
+  on or off for the instance in Admin Panel / Settings / Features.
+
 - Let board admins configure the standup timer and retrospective action in
   HTML5 Scrum settings. The standup timebox accepts 1–15 minutes per person.
 

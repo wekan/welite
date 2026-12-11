@@ -2455,5 +2455,6 @@
   "retrospective-board-title": "__board__ - retrospektiivi __date__",
   "retro-start": "Aloitetaan",
   "retro-stop": "Lopetetaan",
-  "retro-continue": "Jatketaan"
+  "retro-continue": "Jatketaan",
+  "features": "Ominaisuudet"
 }

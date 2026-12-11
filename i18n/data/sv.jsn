@@ -2455,5 +2455,6 @@
   "retrospective-board-title": "__board__ - retrospektiv __date__",
   "retro-start": "Börja göra",
   "retro-stop": "Sluta göra",
-  "retro-continue": "Fortsätt göra"
+  "retro-continue": "Fortsätt göra",
+  "features": "Funktioner"
 }
