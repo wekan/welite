@@ -16892,7 +16892,7 @@ begin
 end;
 
 procedure ApiCardCustomField(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, CardId, CfId, Value,GuardSql: string;Reply,Previous,Next:TJSONObject;Policy:TFieldPolicy;
+var T: TWLTenant; UserId, CardId, CfId, Value,GuardSql,AttachedSql: string;Reply,Previous,Next:TJSONObject;Policy:TFieldPolicy;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -16909,9 +16909,19 @@ begin
       begin SendError(aResponse,403,'Custom-field write forbidden');Exit;end;
       GuardSql:=Policy.Guard(CfId);
     except SendError(aResponse,403,'Custom-field write forbidden');Exit;end;
+    AttachedSql:='SELECT 1 FROM card_custom_field_values WHERE cardId='+QuotedStr(CardId)+
+      ' AND customFieldId='+QuotedStr(CfId);
+    if Length(T.Db.Query(AttachedSql+';'))=0 then
+    begin SendError(aResponse,409,'Custom field is not attached to this card');Exit;end;
+    GuardSql:=GuardSql+'SELECT CASE WHEN EXISTS('+AttachedSql+
+      ') THEN 1 ELSE json(''Custom field detached'') END; ';
     try Previous:=CustomFieldHistorySnapshot(T.Db,CardId); except end;
     if not SaveCardFieldValue(T.Db,CardId,CfId,Value,GuardSql,UserId,aRequest.RouteParams['boardId']) then
-    begin SendError(aResponse,500,'Could not save custom-field value');Exit;end;
+    begin
+      if Length(T.Db.Query(AttachedSql+';'))=0 then SendError(aResponse,409,'Custom field is not attached to this card')
+      else SendError(aResponse,500,'Could not save custom-field value');
+      Exit;
+    end;
     if Previous<>nil then
       try
         Next:=CustomFieldHistorySnapshot(T.Db,CardId);

@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST edits to unattached custom fields
+
+- Saving an unattached custom field returns HTTP 409 and leaves the card
+  unchanged. The shared regression passed with linked and CLI SQLite.
+
 ## REST board member directory
 
 - The board member directory returns names and roles and omits email
