@@ -8885,7 +8885,7 @@ begin
   else if FormatName='linear' then
   begin
     Caption:='Linear issues'; IdColumn:='ID'; TitleColumn:='Title'; DescriptionColumn:='Description';
-    LaneColumn:='Team'; ParentColumn:='Parent issue'; TagColumn:='Labels';
+    LaneColumn:='Team'; ParentColumn:='Parent issue'; TagColumn:='Labels'; DueColumn:='Due Date';
   end
   else
   begin
@@ -9027,9 +9027,17 @@ begin
         end;
         Parent:=Cell(ParentColumn);
         if (Parent<>'') and (Parent<>Id) then Card.Add('parentId',Parent);
-        Due:=Cell(DueColumn);
-        if TryStrToInt64(Due,Ms) then begin if Ms>0 then Card.Add('dueAt',Ms); end
-        else if Due<>'' then Card.Add('dueAt',Due);
+        if FormatName='linear' then
+        begin
+          Due:=LinearTimestamp(DueColumn,True);
+          if Due<>'' then Card.Add('dueAt',Due);
+        end
+        else
+        begin
+          Due:=Cell(DueColumn);
+          if TryStrToInt64(Due,Ms) then begin if Ms>0 then Card.Add('dueAt',Ms); end
+          else if Due<>'' then Card.Add('dueAt',Due);
+        end;
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         Raw:=Cell(TagColumn);
         if (Length(Raw)>=2) and (Raw[1]='[') and (Raw[Length(Raw)]=']') then Raw:=Copy(Raw,2,Length(Raw)-2);

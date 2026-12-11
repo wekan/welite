@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Validate Linear CSV due dates during import. Chromium verified that a
+  malformed Due Date is reported and exports as a blank cell.
+
 - The Sprint Report History replay passed in macOS WebKit on both apps,
   including the notice shown when the available history is incomplete.
 
