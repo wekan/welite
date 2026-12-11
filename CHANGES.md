@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- WebKit verifies scoped list and swimlane exports from their menus,
+  including the list's field selection and JSON, Excel, and PDF links.
+
 - Render editable text fields with the Markdown viewer, preserve shared
   dropdown option order, and save String Template editor values as arrays,
   including edits to values previously stored as JSON strings.

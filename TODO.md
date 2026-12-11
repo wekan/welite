@@ -228,6 +228,7 @@ so a WeKan link opens the same page in WeLite.
   client collections. The shared HTML response checks are in CHANGES.md.
   Deterministic restore rows and recovery from a finalized undo with a
   pending checkpoint are recorded in CHANGES.md.
+  Implement Import from the list menu for a scoped WeKan export.
   Extend imported people choices to external formats still missing them.
   Completed format mappings are recorded in CHANGES.md.
   Remaining coverage includes export field groups and formats beyond those

@@ -673,6 +673,8 @@ time-history.e2e.js: = REST time corrections, move reasons, retained activity an
 time-history.e2e.js: = REST time corrections, move reasons, retained activity and report authors in kok
 time-history.e2e.js: activity timestamps are exact inline text (#1673)
 time-history.e2e.js: checklist completion activity survives deleting its checklist (#1598)
+weddy-specs/18-scoped-export-import.e2e.js: a list export includes only the selected list
+weddy-specs/18-scoped-export-import.e2e.js: a swimlane's menu offers its Export, scoped to the swimlane
 weddy-specs/20-checklist-export.e2e.js
 weddy-specs/21-card-custom-fields.e2e.js
 weddy-specs/29-checklist-item-cross-drag.e2e.js
