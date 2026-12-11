@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Strict SQLite filenames
+
+- Apple Silicon macOS passed the linked and CLI short-filename and shared
+  FerretDB HTTP suites with SQLite 3.54.1. The tests verified live short
+  sidecars, restart persistence, offline migration, discovery of a newly
+  provisioned shared database, and preservation of existing native storage.
+
 ## Shared CLI SQLite tests
 
 - The full shared HTTP suite (`tests/shrhttp.py`) passed on macOS with CLI

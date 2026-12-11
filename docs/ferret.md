@@ -1796,7 +1796,8 @@ in the short filename. Resolve ambiguous files and recovery state offline first.
 shared `wekan.db` using a linked SQLite library or CLI built with
 `SQLITE_ENABLE_8_3_NAMES=2`. FerretDB uses `dbext=db&shortnames=1` and the optional
 CGo driver (commit `9bcda076` or later). A running FerretDB discovers the new
-file. Both clients use the same short sidecars. Non-Linux targets remain to be
+file. Both clients use the same short sidecars. The linked and CLI shared
+workflows passed on Linux and Apple Silicon macOS. Other targets remain to be
 verified. Do not
 rename or alias an open database to work around these checks. Full Meteor application
 observer/index/cache and file-byte compatibility remain separate acceptance gates.

@@ -300,7 +300,7 @@ Platform and browser claims require testing on those targets.
   work sets and collected selection/export graphs.
   Remaining: resume-policy parity, Mongo-managed sparse and nested multikey account
   index parity, existing-account migration, typed custom values and legacy
-  relations, file-store compatibility, portable 8.3 verification, and full
+  relations, file-store compatibility, strict 8.3 verification beyond Linux and macOS, and full
   Meteor application workflows. See [the remaining interoperability work](docs/ferret.md#verified-workflows-and-remaining-interoperability-work).
 - [ ] Complete language selection, translation rendering and RTL behavior.
   Catalog generation, locale negotiation and regional translation fallback are recorded in [CHANGES.md](CHANGES.md).

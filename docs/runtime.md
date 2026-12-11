@@ -75,8 +75,9 @@ Use that library via the loader's library path and that CLI first on `PATH` for
 all test clients. `tests/short.py` checks live short WAL/SHM and rollback-journal
 paths and reopens data after a process restart. Set `WELITE_SHORT_BACKEND=linked`
 or `cli` to test one build. `admin.py` in strict mode scans generated components
-while the server runs. Verified on native Linux with SQLite 3.54.1;
-actual DOS/Amiga filesystems remain in the cross-platform verification checklist.
+while the server runs. The linked and CLI short-filename suites passed on
+native Linux and Apple Silicon macOS with SQLite 3.54.1. Actual DOS/Amiga
+filesystems remain in the cross-platform verification checklist.
 
 ## Offline migration from the previous layout
 
