@@ -91,7 +91,7 @@ def check_dropdown_editor(request, client, database, token):
         dict(_id='a', name='Second'),
     ]
     doc = dict(_id='ordered-options', name='Ordered', type='dropdown', boardIds=['b'],
-               settings=dict(dropdownItems=options))
+               settings=dict(dropdownItems=options, future=dict(value=Long(9007199254740993))))
     assert client.command({'insert': 'customFields', 'documents': [doc]})['n'] == 1
     old = [dict(id=item['_id'], name=item['name']) for item in options]
     def edit(previous, items, field_id=doc['_id']):
@@ -125,6 +125,15 @@ def check_dropdown_editor(request, client, database, token):
     finally:
         with sqlite3.connect(database) as con:
             con.execute('DROP TRIGGER test_dropdown_reorder')
+    status, _, body = edit(current, [])
+    assert status == 200, (status, body)
+    cleared = client.find('customFields', doc['_id'])[0]
+    assert encode(cleared['settings']) == encode(dict(dropdownItems=[], future=doc['settings']['future'])), cleared
+    assert edit([], [dict(id='', name='After clear')])[0] == 200
+    rebuilt = client.find('customFields', doc['_id'])[0]['settings']
+    assert [item['name'] for item in rebuilt['dropdownItems']] == ['After clear'], rebuilt
+    assert encode(rebuilt['future']) == encode(doc['settings']['future'])
+    print('PASS: shared card dropdown clear retains explicit emptiness and typed sibling settings')
     legacy = dict(_id='legacy-options', name='Legacy', type='dropdown', boardIds=['b'],
                   extra=Long(9007199254740993))
     assert client.command({'insert': 'customFields', 'documents': [legacy]})['n'] == 1

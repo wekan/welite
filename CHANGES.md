@@ -242,6 +242,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Both backends also verify that the card editor can create the first
   option on an older field with absent settings while retaining unrelated
   typed BSON on the definition.
+  The shared editor now lets users add a choice again after clearing the
+  last option. Linked and CLI SQLite tests verify that clearing leaves an
+  explicit empty array and preserves unrelated typed settings.
   Run just the shared editor cases with
   `WELITE_SHARED_DROPDOWN_EDITOR=1 python3 tests/shrhttp.py`.
 

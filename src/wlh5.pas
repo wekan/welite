@@ -11260,7 +11260,10 @@ begin
         Mutation := Mutation + 'DELETE' + Scope + ' AND id=' + QuotedStr(Existing[i][0]) + '; ';
     if Added.Count > 0 then
     begin
-      Mutation := Mutation + DropdownScript(Db, FieldId, Settings, Bindings, Length(Existing) > 0);
+      // A shared append initializes a missing array and also accepts an
+      // existing empty array after the last choice has been removed.
+      Mutation := Mutation + DropdownScript(Db, FieldId, Settings, Bindings,
+        not NativeOptions or (Length(Existing) > 0));
       Mutation := Bindings + Mutation;
     end;
     if NativeOptions then
