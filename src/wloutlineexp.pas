@@ -2516,7 +2516,7 @@ end;
 
 function TodoistBoard(Board:TJSONObject):string;
 var Lines, Sections, ListNames, Labels, Users:TStringList;
-  Cards, Items, Comments:TJSONArray;
+  Cards, Items, Comments, Definitions:TJSONArray;
   Card, Entry:TJSONObject;
   Spaces:TRegExpr; Values:TJSONData;
   Section, CardId, Key, Content, Priority, Owner, Name, StartDate, DueDate, DateLang, Zone, Deadline, DeadlineLang:string;
@@ -2550,6 +2550,7 @@ begin
     IndexNames(ListNames,Board.Arrays['lists'],'title');
     IndexNames(Labels,Board.Get('labels',TJSONArray(nil)),'name');
     IndexNames(Users,Board.Arrays['users'],'username');
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     Cards:=Board.Arrays['cards']; Items:=Board.Arrays['checklistItems']; Comments:=Board.Arrays['comments'];
     Row(['TYPE','CONTENT','DESCRIPTION','PRIORITY','INDENT','AUTHOR','RESPONSIBLE','DATE','DATE_LANG',
       'TIMEZONE','DURATION','DURATION_UNIT','DEADLINE','DEADLINE_LANG']);
@@ -2601,7 +2602,7 @@ begin
           if StartDate='' then StartDate:=DueDate
           else begin Deadline:=DueDate; DeadlineLang:='en'; end;
         end;
-        Row(['task',Content,Card.Get('description',''),Priority,'1','',Owner,StartDate,DateLang,Zone,'','',Deadline,DeadlineLang]);
+        Row(['task',Content,OutlineCardBody(Card,Definitions),Priority,'1','',Owner,StartDate,DateLang,Zone,'','',Deadline,DeadlineLang]);
         for J:=0 to Items.Count-1 do
         begin
           Entry:=Items.Objects[J];
