@@ -567,12 +567,35 @@ var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,V
     if Link<>nil then Links.Add(Relation,Link.Clone);
   end;
 
+  procedure AddDuration(const Key:string; Value:TJSONData; AllowZero:Boolean);
+  var Hours:Double; Decimal:TFormatSettings;
+  begin
+    if not (Value is TJSONNumber) then Exit;
+    Hours:=Value.AsFloat;
+    if IsNan(Hours) or IsInfinite(Hours) or (Hours<0) or (Hours>MaxDouble/100) or
+      ((Hours=0) and not AllowZero) then Exit;
+    Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+    Entry.Add(Key,'PT'+FormatFloat('0.##',Hours,Decimal)+'H');
+  end;
+
+  procedure AddNumericField(Fields:TJSONObject; const Name,Key:string; Maximum:Double);
+  var Value:TJSONData; Number:Double;
+  begin
+    Value:=Fields.Find(Name);
+    if not (Value is TJSONNumber) then Exit;
+    Number:=Value.AsFloat;
+    if not IsNan(Number) and (Number>=0) and (Number<=Maximum) then Entry.Add(Key,Value.Clone);
+  end;
+
   procedure AddCustomFields;
   var Fields:TJSONObject; K:Integer; Name,ExportKey:string;
   begin
     if Definitions=nil then Exit;
     Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
     try
+      AddDuration('estimatedTime',Fields.Find('Estimated time (hours)'),True);
+      AddNumericField(Fields,'Progress (%)','percentageDone',100);
+      AddNumericField(Fields,'Story points','storyPoints',MaxDouble);
       for K:=0 to Fields.Count-1 do
       begin
         Name:=Fields.Names[K];
@@ -620,6 +643,7 @@ begin
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
       AddCustomFields;
+      AddDuration('spentTime',Card.Find('spentTime'),False);
       if Positions.Find(CardId)<>nil then Entry.Add('position',Positions.Integers[CardId]);
       Planning:=Card.Get('scrum',TJSONObject(nil));
       if Planning<>nil then

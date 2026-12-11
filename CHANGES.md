@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export native OpenProject work-package estimate, progress, story points
+  and spent time. Shared Chromium coverage verified their values and
+  independent date and custom-field selection.
+
 - Include selected custom fields in OpenProject work packages and embed the
   field schema. Shared Chromium coverage verified text, numeric and checkbox
   values and omission when custom fields are excluded.
