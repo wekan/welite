@@ -203,6 +203,7 @@ function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Inclu
 procedure ApiSwimlaneMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlanes(aRequest: TRequest; aResponse: TResponse);
+procedure ApiDeleteLabel(aRequest:TRequest;aResponse:TResponse);
 procedure ApiCreateLabel(aRequest: TRequest; aResponse: TResponse);    // PUT board label
 procedure ApiCustomFields(aRequest: TRequest; aResponse: TResponse);   // GET list / POST create
 procedure ApiCustomField(aRequest: TRequest; aResponse: TResponse);    // GET one
@@ -656,6 +657,9 @@ begin
       SnapshotExpr:=SnapshotExpr+'"'+StringReplace(Rows[I][0],'"','""',[rfReplaceAll])+'",';
     if Length(Rows)=0 then Exit;
     Delete(SnapshotExpr,Length(SnapshotExpr),1);
+    if TableName='boards' then
+      SnapshotExpr:=SnapshotExpr+', (SELECT json_group_array(json_array(id,name,color)) FROM '+
+        '(SELECT id,name,color FROM board_labels WHERE boardId=boards.id ORDER BY rowid))';
     SnapshotExpr:=SnapshotExpr+')';
   end;
   Rows:=Db.Query('SELECT '+SnapshotExpr+' FROM '+TableSql+' WHERE '+Selector+';');
@@ -16485,6 +16489,51 @@ begin
   Code:=WriteBoardLabel(T,BoardId,Permission,Name,Color,Id,Error);
   if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
   SendJson(aResponse,'"'+StringToJSONString(Id)+'"');
+end;
+
+procedure ApiDeleteLabel(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId,BoardId,LabelId,Board,LabelKey,Permission,Error,Revision,
+    RevisionGuard,Labels,Assignments,CardIds,Mutation,Guard:string;
+    Rows:TWLRows; Previous,LabelDoc:TJSONObject; Code:Integer;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  LabelId:=aRequest.RouteParams['labelId'];
+  Code:=BoardLabelPermission(T.Db,UserId,BoardId,Permission,Error);
+  if Code<>200 then begin SendError(aResponse,Code,Error);Exit;end;
+  if (LabelId='') or (Pos(#0,LabelId)>0) then
+  begin SendError(aResponse,400,'Invalid label');Exit;end;
+  Revision:=ResourceRevision(T.Db,'boards',BoardId,RevisionGuard);
+  if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
+  Board:=QuotedStr(BoardId);
+  LabelKey:=QuotedStr(LabelId);
+  if SharedStore(T.Db) then
+    Labels:='SELECT id,name,color,row_number() OVER ()-1 AS position FROM board_labels WHERE boardId='+Board
+  else
+    Labels:='SELECT id,name,color,row_number() OVER (ORDER BY rowid)-1 AS position FROM board_labels WHERE boardId='+Board;
+  Assignments:='labelId='+LabelKey+' AND cardId IN (SELECT id FROM cards WHERE boardId='+Board+')';
+  CardIds:='(SELECT json_group_array(cardId) FROM (SELECT cardId FROM card_labels WHERE '+Assignments+' ORDER BY cardId))';
+  Rows:=T.Db.Query('SELECT name,color,position,'+CardIds+' FROM ('+Labels+') WHERE id='+LabelKey+';');
+  if Length(Rows)<>1 then begin SendError(aResponse,404,'Label not found on this board');Exit;end;
+  LabelDoc:=TJSONObject.Create(['_id',LabelId,'name',Rows[0][0],'color',Rows[0][1]]);
+  Previous:=TJSONObject.Create(['label',LabelDoc,'index',StrToInt(Rows[0][2]),'cardIds',GetJSON(Rows[0][3])]);
+  try
+    Guard:=Permission+' AND '+RevisionGuard+' AND '+CardIds+'='+QuotedStr(Rows[0][3])+
+      ' AND EXISTS(SELECT 1 FROM ('+Labels+') WHERE id='+LabelKey+' AND COALESCE(name,'''')='+
+      QuotedStr(Rows[0][0])+' AND color='+QuotedStr(Rows[0][1])+' AND position='+Rows[0][2]+')';
+    Mutation:='DELETE FROM card_labels WHERE '+Assignments+'; DELETE FROM board_labels WHERE boardId='+Board+
+      ' AND id='+LabelKey+';';
+    if not RecordHistoryRow(T.Db,UserId,BoardId,'board',LabelId,'labels','removed',Previous,nil,
+      '','','',Guard,Mutation) then
+    begin
+      if ResourceRevision(T.Db,'boards',BoardId,RevisionGuard)<>Revision then
+        SendError(aResponse,412,'Revision no longer matches')
+      else SendError(aResponse,409,'Could not delete label');
+      Exit;
+    end;
+  finally Previous.Free;end;
+  SendJson(aResponse,'{"_id":"'+StringToJSONString(LabelId)+'"}');
 end;
 
 function CreateViewLabel(const T:TWLTenant;const UserId,BoardId,Name,Color:string;out LabelId,Error:string):Integer;
