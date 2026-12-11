@@ -49,6 +49,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- Restore Arabic navigation coverage for the native board and Designer
+  forms. The full linked SQLite admin suite passed on macOS, including
+  Chromium without JavaScript or cookies, physical RTL board and minimap
+  navigation, selection moves, and locale retention through Designer save.
+
 - Verify HTML4 selection edit and save through the returned board form.
   Chromium passed Finnish, Arabic and Hebrew captions and preservation
   of UTF-8 titles and descriptions with JavaScript and cookies disabled.
