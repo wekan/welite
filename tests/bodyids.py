@@ -17,7 +17,13 @@ def run(request,db,admin,writer):
         con.execute("INSERT INTO board_labels(boardId,id,name,color) VALUES('otherboard','foreignlabel','Foreign','blue')")
     base='/api/boards/bodies/lists/blist/cards'
     def post(path,data,token=writer,method='POST'):
-        return request(method,path+'?token='+token,json.dumps(data).encode())
+        url = path + '?token=' + token
+        headers = None
+        if method == 'PUT':
+            status, response_headers, body = request('GET', url)
+            assert status == 200 and response_headers.get('ETag'), (status, body)
+            headers = {'If-Match': response_headers['ETag']}
+        return request(method, url, json.dumps(data).encode(), extra_headers=headers)
     def snapshot():
         with sqlite3.connect(db) as con:return '\n'.join(con.iterdump())
     status,_,body=post(base,dict(title='Card 日本語',description='Original',swimlaneId='blane',labelIds=['good'],members=['btarget'],assignees=['btarget']))
@@ -41,7 +47,7 @@ def run(request,db,admin,writer):
     with sqlite3.connect(db) as con:
         assert con.execute('SELECT COUNT(*) FROM card_labels WHERE cardId=?',(cid,)).fetchone()[0]==2
         assert con.execute('SELECT COUNT(*) FROM card_members WHERE cardId=?',(cid,)).fetchone()[0]==0
-    assert request('PUT',card+'?token='+writer,dict(labelIds='',description=''))[0]==200
+    assert post(card,dict(labelIds='',description=''),method='PUT')[0]==200
     with sqlite3.connect(db) as con:
         assert con.execute('SELECT description FROM cards WHERE id=?',(cid,)).fetchone()[0]==''
         assert con.execute('SELECT COUNT(*) FROM card_labels WHERE cardId=?',(cid,)).fetchone()[0]==0

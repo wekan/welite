@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Revision-aware card relation checks
+
+- Native card edit tests send current revisions when checking label, member
+  and assignee validation. Invalid relations leave the card unchanged, and
+  a failed label write rolls back the full edit.
+
 ## Native custom-field write verification
 
 - HTTP fixtures attach fields before editing values and send the current
