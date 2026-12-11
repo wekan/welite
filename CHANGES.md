@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Six card-clearing and list-deletion History cases passed in macOS WebKit
+  on WeLite and Weddy, including restoring a deleted list and its cards.
+
 - Run all four shared card-clearing History cases. Chromium verified title
   and description undo and redo, whitespace-only titles and repeated clears
   in both apps.
