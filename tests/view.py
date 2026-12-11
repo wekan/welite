@@ -1899,7 +1899,21 @@ def http_checks(server, tmp, backend):
         reordered = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
         assert reordered == options[::-1], reordered
         assert set_options(previous, previous) == 400
-        print('PASS: card dropdown editor reorders options and preserves imported metadata (%s SQLite)' % backend)
+        current = previous[::-1]
+        dropdown_db = data / 'local/files/db/wekan.db'
+        with sqlite3.connect(dropdown_db) as con:
+            con.execute('CREATE TRIGGER test_dropdown_reorder AFTER UPDATE OF sort '
+                        'ON custom_field_dropdown_items BEGIN '
+                        'UPDATE custom_field_dropdown_items SET sort=NEW.sort+10 '
+                        'WHERE customFieldId=NEW.customFieldId AND id=NEW.id; END')
+        try:
+            assert set_options(current, previous) == 500
+            unchanged = json.loads(request('GET', options_api, headers=auth)[2])['settings']['dropdownItems']
+            assert unchanged == reordered, unchanged
+        finally:
+            with sqlite3.connect(dropdown_db) as con:
+                con.execute('DROP TRIGGER test_dropdown_reorder')
+        print('PASS: card dropdown reorder preserves metadata and rolls back a changed final order (%s SQLite)' % backend)
         page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert b'>Azure<' in page and b'data-option-id="' + blue['id'].encode() + b'" value="Azure"' in page
         assert request('POST', option_delete, {}, cookie=owner)[0] == 200

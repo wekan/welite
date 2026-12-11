@@ -229,6 +229,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   metadata during reorder, and refuses edits based on the old order.
   The native save also rechecks the previous order inside its write
   transaction so a concurrent reorder cannot be silently overwritten.
+  The linked SQLite view suite injects a change to the final order and
+  verifies that the editor rejects the save and rolls back every option.
   The shared FerretDB editor now saves the submitted array order as well,
   moving each option with its BSON type metadata. The live linked SQLite
   check verifies exact option preservation and stale-order rejection.
