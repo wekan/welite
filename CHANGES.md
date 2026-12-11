@@ -2276,6 +2276,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Expand more unbounded String Template repeats on short inputs when each
   iteration must consume text. The portable matcher preserves captures and
   greedy or lazy order within the subject-length and memory bounds.
+  Shared Chromium coverage checks both matching orders on minicards and
+  in card details past the previous expansion limit.
 
 - Expand longer finite regex repeats in the portable String Template matcher
   on short inputs. Tests verify nested lazy ranges with an inner minimum
