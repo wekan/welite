@@ -2688,6 +2688,12 @@ begin
   // An SVG is an image again: sanitized, and served under a script-free sandbox.
   if RasterAttachment(MimeType) or SupportsAttachmentThumbnail(MimeType) or (MimeType = 'image/svg+xml') then
     Result := 'image'
+  else if MimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' then
+    Result := 'docx'
+  else if MimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' then
+    Result := 'xlsx'
+  else if MimeType = 'application/vnd.openxmlformats-officedocument.presentationml.presentation' then
+    Result := 'pptx'
   else Result := 'none';
 end;
 
