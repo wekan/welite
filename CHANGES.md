@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify embedded Blockly assets on macOS with six Chromium cases covering
+  real rule editing and execution, admin permissions, and interactions in
+  Valencian, Finnish, and Arabic.
+
 - Show recent events from visible bot runs in the Activity sidebar.
   Chromium verified the event text in both apps.
 
