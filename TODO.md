@@ -221,6 +221,7 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified. Completed
   workflows and recovery cases are recorded in [CHANGES.md](CHANGES.md).
+  Multiline list renaming, the list menu composer, and multiline swimlane creation and editing still need shared coverage.
   Verify the upstream linked String Template assertions against Meteor’s
   client collections.
   Extend imported people choices to external formats still missing them.

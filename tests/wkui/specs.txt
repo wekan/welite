@@ -1050,3 +1050,10 @@ weddy-specs/due-date-hover.e2e.js
 weddy-specs/due-date-pending.e2e.js
 weddy-specs/due-date-shortcut-help.e2e.js
 spent-time-format.e2e.js
+multiline-titles.e2e.js: creation choices render translated labels in fi
+multiline-titles.e2e.js: creation choices render translated labels in fr
+multiline-titles.e2e.js: creation choices render translated labels in ja
+multiline-titles.e2e.js: creation choices render translated labels in he
+multiline-titles.e2e.js: cards offer one multiline title or separate cards in paste order
+multiline-titles.e2e.js: boards always show the choice and create one or many from the title
+weddy-specs/multiline-inline-list.e2e.js

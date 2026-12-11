@@ -8743,7 +8743,12 @@ begin
       Canvas := Canvas + '<template class="js-add-list-inline-template"><div class="list list-composer js-list-composer js-add-list-inline">' +
         '<div class="list-header-add"><form class="js-add-list-inline-form"><textarea class="list-name-input full-line" rows="2" dir="auto" placeholder="' +
         HtmlAttr(Words.Text('add-list', 'Add list')) + '" aria-label="' + HtmlAttr(Words.Text('add-list', 'Add list')) +
-        '" autocomplete="off" required></textarea><div class="edit-controls clearfix"><button class="primary confirm" type="submit">' +
+        '" autocomplete="off" required></textarea>' +
+        '<fieldset class="multiline-title-choice"><legend>' + E(Words.Text('add-many-lines-as', 'Add many lines as')) + '</legend>' +
+        '<label><input class="js-multiline-title-mode" type="radio" name="title-mode" value="one" checked> 1 ' +
+        E(Words.Text('list', 'List')) + '</label><label><input class="js-multiline-title-mode" type="radio" name="title-mode" value="separate"> ' +
+        E(StringReplace(Words.Text('many-items', '__items__'), '__items__', Words.Text('lists', 'Lists'), [rfReplaceAll])) +
+        '</label></fieldset><div class="edit-controls clearfix"><button class="primary confirm" type="submit">' +
         E(Words.Text('save', 'Save')) + '</button><a class="js-close-add-list-inline" href="#" title="' + HtmlAttr(Words.Text('close', 'Close')) +
         '" aria-label="' + HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div></form></div></div></template>' +
         '<div class="list js-list-composer"><form class="js-inlined-form js-list-form" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
