@@ -1860,9 +1860,12 @@ begin
   try
     O.Add('_id', R[0][0]); O.Add('title', R[0][1]); O.Add('slug', R[0][2]);
     O.Add('permission', R[0][3]); O.Add('color', R[0][4]);
-    Selector:=TSelectionScope.Create(T.Db);
-    try Scope:=Selector.StringField('board_domains','domain');finally Selector.Free;end;
-    O.Add('domains',BoardDomains(T.Db,'boardId='+QuotedStr(R[0][0])+' AND '+Scope));
+    if IsSiteAdmin(T.Db,UserId) or BoardHasMember(T.Db,UserId,R[0][0]) then
+    begin
+      Selector:=TSelectionScope.Create(T.Db);
+      try Scope:=Selector.StringField('board_domains','domain');finally Selector.Free;end;
+      O.Add('domains',BoardDomains(T.Db,'boardId='+QuotedStr(R[0][0])+' AND '+Scope));
+    end;
     SendJson(aResponse, O.AsJSON);
   finally O.Free; end;
 end;
