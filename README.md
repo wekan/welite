@@ -56,6 +56,9 @@ On Windows, set `WELITE_TEST_WEBP_DLL` to the DLL path when running
 `python tests/view.py` to check thumbnail encoding and decoding over HTTP. Use matching
 Python, FPC and WebP architectures and make `sqlite3.dll` and `sqlite3.exe`
 available on PATH.
+Set `WELITE_TEST_REQUIRE_WEBP=1` when verifying a target with its WebP
+package installed. The HTTP test then requires WebP output instead of
+accepting the PNG fallback.
 
 ### GIF and TIFF attachment previews
 

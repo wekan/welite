@@ -2111,8 +2111,9 @@ def http_checks(server, tmp, backend):
         assert status == 200
         assert headers['Cache-Control'] == 'private, no-store' and headers['X-Content-Type-Options'] == 'nosniff'
         webp = load_test_webp(server)
-        if sys.platform == 'win32' and server.with_name('libwebp.dll').is_file():
-            assert webp is not None, 'Could not load the staged libwebp.dll'
+        if os.environ.get('WELITE_TEST_REQUIRE_WEBP') == '1' or (
+                sys.platform == 'win32' and server.with_name('libwebp.dll').is_file()):
+            assert webp is not None, 'Could not load the required WebP codec'
         if webp:
             webp.WebPGetInfo.argtypes = (ctypes.c_char_p, ctypes.c_size_t,
                                         ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int))
