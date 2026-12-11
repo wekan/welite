@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Enable the shared Mobile Mode alignment case. It passed in macOS WebKit
+  on WeLite and Weddy, alongside both desktop card-drag cases.
+
 - Hide desktop swimlane drag handles while the board disables swimlane
   dragging. Chromium verified that re-enabling it restores the handles.
 
