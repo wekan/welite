@@ -215,6 +215,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The native and shared linked SQLite HTTP checks also verify metadata
   replacement and clearing, rejection of malformed metadata, and rollback
   to the original option metadata after an injected write failure.
+  The native test checks the stored option rows directly as well as the
+  HTTP response, including after a failed replacement.
   OpenProject link and weight validation uses Pascal string checks so it
   has the same behavior on platforms without a system regex library.
   Normal and runtime-checked fixtures verify limits and malformed values.

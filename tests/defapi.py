@@ -79,7 +79,7 @@ def exercise(call, board, uid, snapshot, verify, fail, clear):
 def run_native(call, db, board, uid):
     def snapshot():
         with sqlite3.connect(db) as con:
-            return [con.execute('SELECT * FROM '+name+' ORDER BY 1,2').fetchall() for name in ['custom_fields','custom_field_boards','activities']]
+            return [con.execute('SELECT * FROM '+name+' ORDER BY 1,2').fetchall() for name in ['custom_fields','custom_field_boards','custom_field_dropdown_items','activities']]
     def verify(identity,name,kind,flags,actor):
         with sqlite3.connect(db) as con:
             row=con.execute('SELECT name,type,showOnCard,automaticallyOnCard,showLabelOnMiniCard,showSumAtTopOfList,readOnly,adminOnly FROM custom_fields WHERE id=?',(identity,)).fetchone()
@@ -103,7 +103,9 @@ def run_native(call, db, board, uid):
             keys=['currencyCode','stringtemplateFormat','stringtemplateSeparator']
             assert row[:3]==tuple(settings.get(key) for key in keys),row
             assert json.loads(row[3])=={key:value for key,value in settings.items() if key not in keys+['dropdownItems']},row
-            assert con.execute('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId=? ORDER BY sort,id',(identity,)).fetchall()==[(item['_id'],item['name']) for item in settings.get('dropdownItems',[])]
+            options=con.execute('SELECT id,name,metadata_json FROM custom_field_dropdown_items WHERE customFieldId=? ORDER BY sort,id',(identity,)).fetchall()
+            assert [dict(json.loads(metadata or '{}'),_id=item_id,name=name)
+                    for item_id,name,metadata in options]==settings.get('dropdownItems',[]),options
             assert con.execute('SELECT dropdownItemsPresent FROM custom_fields WHERE id=?',(identity,)).fetchone()==(int('dropdownItems' in settings),)
     check_settings(call,board,snapshot,stored,fail,clear)
     check_append(call,board,snapshot,stored,fail,clear)
