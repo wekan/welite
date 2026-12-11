@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verify that Zenkit exports preserve selected multi-select option names as
+  arrays, including option names with commas.
+
 - Preserve additional selected fields in TickTick task content. The shared
   Chromium test verified field selection and native folder and priority.
 
