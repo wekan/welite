@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Delete owned WeKan saved filter presets.
+  Chromium and macOS WebKit verified removal from savedCardFilters and
+  rejection of attempts to delete another owner’s preset.
+
 - Restore supported saved filter presets from WeKan.
   Chromium and macOS WebKit verified applying a savedCardFilters record,
   owner isolation, and rejecting an unsupported version.

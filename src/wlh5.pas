@@ -16706,6 +16706,15 @@ end;
 function ServeFilterPresets(Request: TRequest; Response: TResponse): Boolean;
 var P: TStringArray; T: TWLTenant; S: TWLSession; Scope, Name, Query, Id, Advanced, TableName: string;
     Rows: TWLRows; Row: TWLRow; Items: TJSONArray; Fields: TStringList; Matches: TStringArray; Doc: TJSONData;
+  function WeKanTable: string;
+  var Tables: TWLRows;
+  begin
+    Result := '';
+    if not SharedStore(T.Db) then Exit;
+    Tables := T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''savedCardFilters''');
+    if Length(Tables) = 1 then
+      Result := '"' + StringReplace(Tables[0][0], '"', '""', [rfReplaceAll]) + '"';
+  end;
 begin
   Result := False;
   P := PathParts(Request.PathInfo);
@@ -16724,11 +16733,9 @@ begin
     try
       Rows := T.Db.Query('SELECT id,name,query FROM _wl_board_filter_presets WHERE ' + Scope + ' ORDER BY name');
       for Row in Rows do Items.Add(TJSONObject.Create(['id', Row[0], 'name', Row[1], 'query', Row[2]]));
-      Rows := nil;
-      if SharedStore(T.Db) then Rows := T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''savedCardFilters''');
-      if Length(Rows) = 1 then
+      TableName := WeKanTable;
+      if TableName <> '' then
       begin
-        TableName := '"' + StringReplace(Rows[0][0], '"', '""', [rfReplaceAll]) + '"';
         Rows := T.Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id''),json_extract(_ferretdb_sjson,''$.name''),' +
           'json_extract(_ferretdb_sjson,''$.state'') FROM ' + TableName +
           ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')=' + QuotedStr(P[1]) +
@@ -16756,10 +16763,26 @@ begin
   begin SendJsonAnswer(Response, 405, '{"error":"Method not allowed"}'); Exit; end;
   if Request.ContentFields.Values['operation'] = 'delete' then
   begin
-    Scope := Scope + ' AND id=' + QuotedStr(Request.ContentFields.Values['id']);
-    if Length(T.Db.Query('SELECT id FROM _wl_board_filter_presets WHERE ' + Scope)) = 0 then
+    Id := Request.ContentFields.Values['id'];
+    if Pos(#0, Id) > 0 then
     begin SendJsonAnswer(Response, 404, '{"error":"Not found"}'); Exit; end;
-    if not T.Db.Exec('DELETE FROM _wl_board_filter_presets WHERE ' + Scope) then
+    if StartsStr('wekan:', Id) then
+    begin
+      TableName := WeKanTable;
+      if TableName = '' then
+      begin SendJsonAnswer(Response, 404, '{"error":"Not found"}'); Exit; end;
+      Scope := 'json_extract(_ferretdb_sjson,''$._id'')=' + QuotedStr(Copy(Id, 7, MaxInt)) +
+        ' AND json_extract(_ferretdb_sjson,''$.boardId'')=' + QuotedStr(P[1]) +
+        ' AND json_extract(_ferretdb_sjson,''$.ownerId'')=' + QuotedStr(S.UserId);
+    end
+    else
+    begin
+      TableName := '_wl_board_filter_presets';
+      Scope := Scope + ' AND id=' + QuotedStr(Id);
+    end;
+    if Length(T.Db.Query('SELECT 1 FROM ' + TableName + ' WHERE ' + Scope)) = 0 then
+    begin SendJsonAnswer(Response, 404, '{"error":"Not found"}'); Exit; end;
+    if not T.Db.Exec('DELETE FROM ' + TableName + ' WHERE ' + Scope) then
     begin SendJsonAnswer(Response, 500, '{"error":"Could not delete filter"}'); Exit; end;
   end
   else
