@@ -660,6 +660,13 @@ begin
     if TableName='boards' then
       SnapshotExpr:=SnapshotExpr+', (SELECT json_group_array(json_array(id,name,color)) FROM '+
         '(SELECT id,name,color FROM board_labels WHERE boardId=boards.id ORDER BY rowid))';
+    if TableName='cards' then
+      SnapshotExpr:=SnapshotExpr+
+        ', (SELECT json_group_array(labelId) FROM (SELECT labelId FROM card_labels WHERE cardId=cards.id ORDER BY labelId))'+
+        ', (SELECT json_group_array(userId) FROM (SELECT userId FROM card_members WHERE cardId=cards.id ORDER BY userId))'+
+        ', (SELECT json_group_array(userId) FROM (SELECT userId FROM card_assignees WHERE cardId=cards.id ORDER BY userId))'+
+        ', (SELECT json_group_array(json_array(customFieldId,value)) FROM (SELECT customFieldId,value '+
+        'FROM card_custom_field_values WHERE cardId=cards.id ORDER BY customFieldId))';
     SnapshotExpr:=SnapshotExpr+')';
   end;
   Rows:=Db.Query('SELECT '+SnapshotExpr+' FROM '+TableSql+' WHERE '+Selector+';');
@@ -18888,62 +18895,73 @@ end;
 
 const CardNotFound = '{"error":"Card not found"}';
 
-function SendCardById(aResponse: TResponse; Db: TWLDb; const CardId,UserId: string; IncludeChecklists:Boolean=False; const RequiredBoardId:string=''; const ActiveListId:string=''): Boolean;
-var ReadSql,ParentId:string; R, L: TWLRows; O: TJSONObject; A: TJSONArray; i: Integer;Policy:TFieldPolicy;
+function SendCardById(aResponse: TResponse; Db: TWLDb; const CardId,UserId: string; IncludeChecklists:Boolean=False; const RequiredBoardId:string=''; const ActiveListId:string=''; WithRevision:Boolean=False): Boolean;
+var ReadSql,ParentId,Revision,RevisionGuard,Payload:string; R, L: TWLRows; O: TJSONObject; A: TJSONArray; i: Integer;Policy:TFieldPolicy; ReadOk:Boolean;
 begin
   Result := False;
-  ReadSql:='SELECT id,title,description,listId,swimlaneId,boardId,color,isOvertime,json_quote(sort),parentId FROM cards WHERE deletedAt IS NULL AND id='+QuotedStr(CardId);
-  if RequiredBoardId<>'' then ReadSql:=ReadSql+' AND boardId='+QuotedStr(RequiredBoardId);
-  if ActiveListId<>'' then ReadSql:=ReadSql+' AND listId='+QuotedStr(ActiveListId)+' AND archived=0';
-  R:=Db.Query(ReadSql+' LIMIT 1;');
-  if Length(R)=0 then begin SendJson(aResponse,CardNotFound,404);Exit;end;
-  O := TJSONObject.Create;
+  if WithRevision and not Db.BeginRead then
+  begin SendError(aResponse,500,'Could not read card'); Exit; end;
   try
-    O.Add('_id', R[0][0]); O.Add('title', R[0][1]); O.Add('description', R[0][2]);
-    O.Add('listId', R[0][3]); O.Add('swimlaneId', R[0][4]); O.Add('boardId', R[0][5]);
-    O.Add('color', R[0][6]); O.Add('isOvertime', R[0][7]='1'); O.Add('sort',GetJSON(R[0][8]));
-    ParentId:=R[0][9];
-    if (ParentId<>'') and (Pos(#0,ParentId)=0) then
-    begin
-      L:=Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(ParentId)+' AND deletedAt IS NULL;');
-      if (Length(L)=1) and BoardCanRead(Db,UserId,L[0][0]) then O.Add('parentId',ParentId);
-    end;
-    A := TJSONArray.Create;
-    L := Db.Query(Format('SELECT labelId FROM card_labels WHERE cardId=%s;', [QuotedStr(CardId)]));
-    for i := 0 to High(L) do if Length(L[i]) > 0 then A.Add(L[i][0]);
-    O.Add('labelIds', A);
-    A := TJSONArray.Create;
-    L := Db.Query(Format('SELECT userId FROM card_members WHERE cardId=%s;', [QuotedStr(CardId)]));
-    for i := 0 to High(L) do if Length(L[i]) > 0 then A.Add(L[i][0]);
-    O.Add('members', A);
-    A := TJSONArray.Create;
-    L := Db.Query(Format('SELECT userId FROM card_assignees WHERE cardId=%s;', [QuotedStr(CardId)]));
-    for i := 0 to High(L) do if Length(L[i]) > 0 then A.Add(L[i][0]);
-    O.Add('assignees', A);
-    try A:=ReadCustomFields(Db,CardId);
-    except
-      SendError(aResponse,500,'Could not read custom-field values');Exit;
-    end;
-    Policy:=nil;
+    ReadSql:='SELECT id,title,description,listId,swimlaneId,boardId,color,isOvertime,json_quote(sort),parentId FROM cards WHERE deletedAt IS NULL AND id='+QuotedStr(CardId);
+    if RequiredBoardId<>'' then ReadSql:=ReadSql+' AND boardId='+QuotedStr(RequiredBoardId);
+    if ActiveListId<>'' then ReadSql:=ReadSql+' AND listId='+QuotedStr(ActiveListId)+' AND archived=0';
+    R:=Db.Query(ReadSql+' LIMIT 1;');
+    if Length(R)=0 then begin SendJson(aResponse,CardNotFound,404);Exit;end;
+    O := TJSONObject.Create;
     try
-      try
-        Policy:=TFieldPolicy.Create(Db,UserId,R[0][5],CardId);Policy.Redact(A);
-      except
-        // Failure to resolve policy never returns the unredacted array.
-        for i:=0 to A.Count-1 do if TJSONObject(A.Items[i]).Find('value')<>nil then
-        begin TJSONObject(A.Items[i]).Delete('value');TJSONObject(A.Items[i]).Add('value',TJSONNull.Create);end;
+      O.Add('_id', R[0][0]); O.Add('title', R[0][1]); O.Add('description', R[0][2]);
+      O.Add('listId', R[0][3]); O.Add('swimlaneId', R[0][4]); O.Add('boardId', R[0][5]);
+      O.Add('color', R[0][6]); O.Add('isOvertime', R[0][7]='1'); O.Add('sort',GetJSON(R[0][8]));
+      ParentId:=R[0][9];
+      if (ParentId<>'') and (Pos(#0,ParentId)=0) then
+      begin
+        L:=Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(ParentId)+' AND deletedAt IS NULL;');
+        if (Length(L)=1) and BoardCanRead(Db,UserId,L[0][0]) then O.Add('parentId',ParentId);
       end;
-    finally Policy.Free;end;
-    O.Add('customFields', A);
-    if IncludeChecklists then
-    begin
-      L:=Db.Query(ChecklistCollectionSql(R[0][5],CardId));
-      if Length(L)<>1 then begin SendError(aResponse,500,'Could not read card checklists');Exit;end;
-      O.Add('checklists',GetJSON(L[0][0]));
-    end;
-    SendJson(aResponse, O.AsJSON);
-    Result := True;
-  finally O.Free; end;
+      A := TJSONArray.Create;
+      L := Db.Query(Format('SELECT labelId FROM card_labels WHERE cardId=%s;', [QuotedStr(CardId)]));
+      for i := 0 to High(L) do if Length(L[i]) > 0 then A.Add(L[i][0]);
+      O.Add('labelIds', A);
+      A := TJSONArray.Create;
+      L := Db.Query(Format('SELECT userId FROM card_members WHERE cardId=%s;', [QuotedStr(CardId)]));
+      for i := 0 to High(L) do if Length(L[i]) > 0 then A.Add(L[i][0]);
+      O.Add('members', A);
+      A := TJSONArray.Create;
+      L := Db.Query(Format('SELECT userId FROM card_assignees WHERE cardId=%s;', [QuotedStr(CardId)]));
+      for i := 0 to High(L) do if Length(L[i]) > 0 then A.Add(L[i][0]);
+      O.Add('assignees', A);
+      try A:=ReadCustomFields(Db,CardId);
+      except
+        SendError(aResponse,500,'Could not read custom-field values');Exit;
+      end;
+      Policy:=nil;
+      try
+        try
+          Policy:=TFieldPolicy.Create(Db,UserId,R[0][5],CardId);Policy.Redact(A);
+        except
+          // Failure to resolve policy never returns the unredacted array.
+          for i:=0 to A.Count-1 do if TJSONObject(A.Items[i]).Find('value')<>nil then
+          begin TJSONObject(A.Items[i]).Delete('value');TJSONObject(A.Items[i]).Add('value',TJSONNull.Create);end;
+        end;
+      finally Policy.Free;end;
+      O.Add('customFields', A);
+      if IncludeChecklists then
+      begin
+        L:=Db.Query(ChecklistCollectionSql(R[0][5],CardId));
+        if Length(L)<>1 then begin SendError(aResponse,500,'Could not read card checklists');Exit;end;
+        O.Add('checklists',GetJSON(L[0][0]));
+      end;
+      Payload:=O.AsJSON;
+      if WithRevision then Revision:=ResourceRevision(Db,'cards',CardId,RevisionGuard);
+    finally O.Free; end;
+  finally
+    ReadOk:=True;
+    if WithRevision then ReadOk:=Db.EndRead;
+  end;
+  if not ReadOk then begin SendError(aResponse,500,'Could not read card'); Exit; end;
+  if WithRevision then SendResourceRevision(aResponse,Payload,Revision)
+  else SendJson(aResponse,Payload);
+  Result:=True;
 end;
 
 procedure ApiCard(aRequest: TRequest; aResponse: TResponse);
@@ -18964,7 +18982,7 @@ begin
     BoardId:=Rows[0][0];
     if not ApiAuthBoard(T,aResponse,UserId,BoardId,False) then Exit;
   end;
-  SendCardById(aResponse,T.Db,CardId,UserId,True,BoardId,ListId);
+  SendCardById(aResponse,T.Db,CardId,UserId,True,BoardId,ListId,True);
 end;
 
 procedure ApiCardFieldHistory(aRequest: TRequest; aResponse: TResponse);
