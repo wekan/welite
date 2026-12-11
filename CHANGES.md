@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- All ten card drag-sort cases passed together in Chromium through the
+  normal test manifest. The manifest now runs the entire spec.
+
 - Enable the shared long-list drag test. Chromium verified that dragging
   a card near the bottom scrolls the board and saves the reordered card.
 

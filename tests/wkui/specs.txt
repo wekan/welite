@@ -863,16 +863,7 @@ external-export-extras.e2e.js
 latin-card-archive.e2e.js: Latin card export popup has the translated action title
 checklist-single-submit.e2e.js: #6700 one checklist persists after Enter
 latin-checklist-actions.e2e.js
-37-card-drag-sort.e2e.js: #3826 cards that have a parent can be reordered and the new order persists
-37-card-drag-sort.e2e.js: #5421 a fast touch drag moves the card without opening it
-37-card-drag-sort.e2e.js: without drag handles, dragging from the title reorders the card
-37-card-drag-sort.e2e.js: with drag handles, dragging from the handle reorders the card
-37-card-drag-sort.e2e.js: Mobile Mode aligns card controls and keeps the desktop swimlane handle position
-37-card-drag-sort.e2e.js: #6705 expanded lists accept and release cards after repeated collapse and reload
-37-card-drag-sort.e2e.js: #6430 a cross-list drop never leaves its target visually empty
-37-card-drag-sort.e2e.js: #6430 a reorder within a list shows the card only in its new place
-37-card-drag-sort.e2e.js: #6558 dragging a card does not pan the lane or the board
-37-card-drag-sort.e2e.js: #761 dragging toward the bottom scrolls the long list and accepts the drop
+37-card-drag-sort.e2e.js
 weddy-specs/minicard-keyboard-move.e2e.js
 weddy-specs/minicard-drag-handles.e2e.js
 weddy-specs/minicard-drop-pending.e2e.js
