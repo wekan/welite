@@ -461,7 +461,7 @@ begin
 end;
 function ReadDefinition(Db:TWLDb;const Identity:string):TJSONObject;
 const Flags:array[0..6] of string=('showOnCard','automaticallyOnCard','alwaysOnCard','showLabelOnMiniCard','showSumAtTopOfList','readOnly','adminOnly');
-var Rows,Children:TWLRows;Settings:TJSONObject;Boards,Items:TJSONArray;TypeName:string;i:Integer;
+var Option:TJSONObject;Rows,Children:TWLRows;Settings:TJSONObject;Boards,Items:TJSONArray;TypeName:string;i:Integer;
 begin
   Result:=nil;Settings:=nil;Boards:=nil;Items:=nil;
   Rows:=Db.Query('SELECT type FROM sqlite_master WHERE name=''custom_fields'';');
@@ -478,12 +478,18 @@ begin
     try
       Settings:=DefinitionSettings(Rows[0][15],[Rows[0][12],Rows[0][13],Rows[0][14]],
         [Rows[0][16],Rows[0][17],Rows[0][18]]);
-      Children:=Db.Query('SELECT id,name FROM custom_field_dropdown_items WHERE customFieldId='+QuotedStr(Identity)+' ORDER BY sort,id;');
+      Children:=Db.Query('SELECT id,name,COALESCE(metadata_json,''{}'') FROM custom_field_dropdown_items WHERE customFieldId='+QuotedStr(Identity)+' ORDER BY sort,id;');
       if (Rows[0][20]<>'integer') or ((Rows[0][19]<>'0') and (Rows[0][19]<>'1')) then raise Exception.Create('Invalid dropdown presence');
       if (Length(Children)>0) or (Rows[0][19]='1') then
       begin
         Items:=TJSONArray.Create;
-        for i:=0 to High(Children) do Items.Add(TJSONObject.Create(['_id',Children[i][0],'name',Children[i][1]]));
+        for i:=0 to High(Children) do
+        begin
+          Option:=ExactObject(Children[i][2]);
+          Items.Add(Option);
+          Option.Delete('_id');Option.Delete('name');
+          Option.Add('_id',Children[i][0]);Option.Add('name',Children[i][1]);
+        end;
         Settings.Add('dropdownItems',Items);Items:=nil;
       end;
       Result:=TJSONObject.Create(['_id',Rows[0][0],'name',Rows[0][1],'type',Rows[0][2]]);

@@ -287,6 +287,7 @@ CREATE TABLE custom_field_dropdown_items (
   id            TEXT NOT NULL,
   name          TEXT NOT NULL,
   sort          REAL,
+  metadata_json TEXT,
   PRIMARY KEY (customFieldId, id)
 );
 

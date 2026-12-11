@@ -204,6 +204,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native custom field storage
 
+- Add an optional metadata column to native dropdown items. Existing
+  SQLite stores upgrade in place, and definition reads include stored
+  option metadata. Normal and runtime-checked builds passed on linked
+  and CLI SQLite, including repeated upgrades and reads of older options.
+
 - Validate OpenProject choice bindings, empty-choice resources, comment
   keys, and scalar types when importing, creating, or updating custom-field
   definitions. The normal and runtime-checked settings tests cover valid

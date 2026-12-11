@@ -7,6 +7,8 @@ begin
   try
     if ParamStr(2)='upgrade' then
     begin if EnsureDropdownColumn(Db) then Writeln('yes') else Writeln('no');end
+    else if ParamStr(2)='upgrade-metadata' then
+    begin if EnsureDropdownMetadataColumn(Db) then Writeln('yes') else Writeln('no');end
     else begin
       Doc:=ReadDefinition(Db,ParamStr(2));
       try if Doc=nil then Writeln('null') else Writeln(Doc.AsJSON);finally Doc.Free;end;

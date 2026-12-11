@@ -62,8 +62,8 @@ def run(request,database,administrator,member,base):
         con.execute("INSERT INTO custom_fields(id,name,type,modifiedAt,dropdownItemsPresent) "
                     "VALUES('unused-field','Unused field','dropdown','now',1)")
         con.execute("INSERT INTO custom_field_boards VALUES('port-field','boardtxt'),('unused-field','boardtxt')")
-        con.execute("INSERT INTO custom_field_dropdown_items VALUES('unused-field','unassigned','Unassigned',0)")
-        con.execute("INSERT INTO custom_field_dropdown_items VALUES('port-field','pier','Pier',0)")
+        con.execute("INSERT INTO custom_field_dropdown_items(customFieldId,id,name,sort) VALUES('unused-field','unassigned','Unassigned',0)")
+        con.execute("INSERT INTO custom_field_dropdown_items(customFieldId,id,name,sort) VALUES('port-field','pier','Pier',0)")
         con.execute("INSERT INTO card_custom_field_values VALUES('txtcard','port-field',?)",
                     (json.dumps(['pier']),))
         con.execute("UPDATE cards SET createdAt=?, modifiedAt=?, dateLastActivity=? WHERE boardId='boardtxt'",

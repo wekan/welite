@@ -30,16 +30,26 @@ with tempfile.TemporaryDirectory(prefix='wlcfpres-',dir=os.environ['TMPDIR']) as
             def sql(text):
                 with connect(db) as con:con.executescript(text)
             sql((root/'src/schema.sql').read_text())
-            sql("INSERT INTO custom_fields(id,name,type,modifiedAt) VALUES('missing','Missing','dropdown','now'),('empty','Empty','dropdown','now'),('items','Items','dropdown','now'); UPDATE custom_fields SET dropdownItemsPresent=1 WHERE id='empty'; INSERT INTO custom_field_dropdown_items VALUES('items','z','First',0),('items','a','Second',1);")
+            sql("INSERT INTO custom_fields(id,name,type,modifiedAt) VALUES('missing','Missing','dropdown','now'),('empty','Empty','dropdown','now'),('items','Items','dropdown','now'); UPDATE custom_fields SET dropdownItemsPresent=1 WHERE id='empty'; INSERT INTO custom_field_dropdown_items(customFieldId,id,name,sort) VALUES('items','z','First',0),('items','a','Second',1);")
             assert run('upgrade')=='yes'
             assert json.loads(run('missing'))['settings']=={}
             assert json.loads(run('empty'))['settings']==dict(dropdownItems=[])
             expected=[dict(_id='z',name='First'),dict(_id='a',name='Second')]
             assert json.loads(run('items'))['settings']==dict(dropdownItems=expected)
+            sql('ALTER TABLE custom_field_dropdown_items DROP COLUMN metadata_json;')
+            assert run('upgrade-metadata')=='yes'
+            assert run('upgrade-metadata')=='yes'
+            assert json.loads(run('items'))['settings']==dict(dropdownItems=expected)
+            with connect(db) as con:
+                con.execute('UPDATE custom_field_dropdown_items SET metadata_json=? WHERE id=?',
+                            (json.dumps(dict(openProjectLabel='Imported option')), 'z'))
+            expected[0]['openProjectLabel']='Imported option'
+            assert json.loads(run('items'))['settings']==dict(dropdownItems=expected)
+
             sql("UPDATE custom_fields SET dropdownItemsPresent=1 WHERE id='items'; DELETE FROM custom_field_dropdown_items WHERE customFieldId='items';")
             assert json.loads(run('items'))['settings']==dict(dropdownItems=[])
             # A legacy nonempty array needs no synthetic marker; old missing values stay absent.
-            sql("ALTER TABLE custom_fields DROP COLUMN dropdownItemsPresent; INSERT INTO custom_field_dropdown_items VALUES('items','one','Kept',0);")
+            sql("ALTER TABLE custom_fields DROP COLUMN dropdownItemsPresent; INSERT INTO custom_field_dropdown_items(customFieldId,id,name,sort) VALUES('items','one','Kept',0);")
             workers=[subprocess.Popen([str(out/'cfpres'),str(db),'upgrade'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) for _ in range(2)]
             for proc in workers:
                 stdout,stderr=proc.communicate(timeout=20);assert proc.returncode==0 and stdout.strip()=='yes',(stdout,stderr)

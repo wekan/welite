@@ -6,6 +6,7 @@ function EnsureCustomFieldKinds(Db:TWLDb):Boolean;
 function EnsureSettingsColumn(Db:TWLDb):Boolean;
 function EnsureFieldPolicyColumns(Db:TWLDb):Boolean;
 function EnsureDropdownColumn(Db:TWLDb):Boolean;
+function EnsureDropdownMetadataColumn(Db:TWLDb):Boolean;
 function EnsureCustomFieldSortColumn(Db: TWLDb): Boolean;
 function EnsureListScrumCategoryColumn(Db:TWLDb):Boolean;
 function EnsureChecklistDeadlineColumns(Db:TWLDb):Boolean;
@@ -146,6 +147,11 @@ begin
   if not Db.Exec('BEGIN IMMEDIATE; '+Sql+'COMMIT;') then Db.Exec('ROLLBACK;');
   Result:=Inspect(Sql) and (Sql='');
 end;
+function EnsureDropdownMetadataColumn(Db:TWLDb):Boolean;
+begin
+  Result:=EnsureNullableColumns(Db,['custom_field_dropdown_items'],['metadata_json']);
+end;
+
 function EnsureCustomFieldSortColumn(Db: TWLDb): Boolean;
 begin
   Result := EnsureNullableColumns(Db, ['custom_fields'], ['sort'], 'REAL');
