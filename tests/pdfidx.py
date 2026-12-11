@@ -43,4 +43,9 @@ printf 'fallback\n'
 printf 'preferred\n'
 """)
     subprocess.run([work / 'probe', 'preferred'], env=env, check=True)
-    print('PASS: Unix PDF extractor precedence, fallback, input and output limits')
+    extractor('pdftotext', "printf 'partial text\n'\nexit 1\n")
+    subprocess.run([work / 'probe', ''], env=env, check=True)
+    (second / 'pdftotext').unlink()
+    (second / 'mutool').unlink()
+    subprocess.run([work / 'probe', ''], env=env, check=True)
+    print('PASS: Unix PDF extractor selection, output limit and failure handling')
