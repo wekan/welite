@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Restore supported saved filter presets from WeKan.
+  Chromium and macOS WebKit verified applying a savedCardFilters record,
+  owner isolation, and rejecting an unsupported version.
+
 - Save private board filter presets.
   Chromium and macOS WebKit verified saving, reapplying after reload,
   replacing by name, deleting, and keeping presets private to their owner.

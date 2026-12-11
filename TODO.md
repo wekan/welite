@@ -221,7 +221,7 @@ so a WeKan link opens the same page in WeLite.
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified. Completed
   workflows and recovery cases are recorded in [CHANGES.md](CHANGES.md).
-  Saved board filter presets still need interoperability with WeKan’s savedCardFilters format and coverage for additional filter providers.
+  Saved board filter presets still need write interoperability with WeKan’s savedCardFilters format and coverage for additional filter providers.
   Verify the upstream linked String Template assertions against Meteor’s
   client collections.
   Extend imported people choices to external formats still missing them.

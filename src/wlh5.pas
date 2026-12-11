@@ -16704,8 +16704,8 @@ begin
 end;
 
 function ServeFilterPresets(Request: TRequest; Response: TResponse): Boolean;
-var P: TStringArray; T: TWLTenant; S: TWLSession; Scope, Name, Query, Id, Advanced: string;
-    Rows: TWLRows; Row: TWLRow; Items: TJSONArray; Fields: TStringList; Matches: TStringArray;
+var P: TStringArray; T: TWLTenant; S: TWLSession; Scope, Name, Query, Id, Advanced, TableName: string;
+    Rows: TWLRows; Row: TWLRow; Items: TJSONArray; Fields: TStringList; Matches: TStringArray; Doc: TJSONData;
 begin
   Result := False;
   P := PathParts(Request.PathInfo);
@@ -16724,6 +16724,30 @@ begin
     try
       Rows := T.Db.Query('SELECT id,name,query FROM _wl_board_filter_presets WHERE ' + Scope + ' ORDER BY name');
       for Row in Rows do Items.Add(TJSONObject.Create(['id', Row[0], 'name', Row[1], 'query', Row[2]]));
+      Rows := nil;
+      if SharedStore(T.Db) then Rows := T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''savedCardFilters''');
+      if Length(Rows) = 1 then
+      begin
+        TableName := '"' + StringReplace(Rows[0][0], '"', '""', [rfReplaceAll]) + '"';
+        Rows := T.Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id''),json_extract(_ferretdb_sjson,''$.name''),' +
+          'json_extract(_ferretdb_sjson,''$.state'') FROM ' + TableName +
+          ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')=' + QuotedStr(P[1]) +
+          ' AND json_extract(_ferretdb_sjson,''$.ownerId'')=' + QuotedStr(S.UserId) +
+          ' ORDER BY json_extract(_ferretdb_sjson,''$.name'')');
+        for Row in Rows do
+        begin
+          Doc := nil;
+          try
+            try Doc := GetJSON(Row[2]); except end;
+            if not (Doc is TJSONObject) then FreeAndNil(Doc);
+            if Doc <> nil then
+            begin
+              Items.Add(TJSONObject.Create(['id', 'wekan:' + Row[0], 'name', Row[1], 'state', Doc]));
+              Doc := nil;
+            end;
+          finally Doc.Free; end;
+        end;
+      end;
       SendJsonAnswer(Response, 200, Items.AsJSON);
     finally Items.Free; end;
     Exit;
