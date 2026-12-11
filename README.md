@@ -81,12 +81,14 @@ remains downloadable if the library is unavailable or decoding fails.
 
 ### PDF attachment indexing
 
-On Unix and Windows builds, put the `pdftotext` command from Poppler or
-Xpdf on the server’s `PATH` to make PDF text searchable after upload.
-WeLite uses MuPDF’s `mutool` when `pdftotext` is unavailable.
+WeLite uses `pdftotext` from Poppler or Xpdf to make uploaded PDF text
+searchable on Unix and Windows. It tries MuPDF’s `mutool` if `pdftotext`
+is unavailable, fails, or returns no text. On macOS, the built-in PDFKit
+fallback can index PDFs without either command on the server’s `PATH`.
+
 Extraction reads up to 200 pages, with a 64 MiB input limit, a 2 MiB text
-limit, and a 10-second timeout. The PDF stays downloadable if extraction
-fails or the command is unavailable.
+limit, and a 10-second timeout shared across extractors. The original
+PDF stays downloadable if extraction fails.
 
 ## Import a board ZIP
 

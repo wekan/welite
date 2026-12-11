@@ -319,6 +319,10 @@ retention, optional table absence, ignored deletes and checkpoint seed/update ro
 concurrent due calls, backwards clocks, incompatible/mixed layout refusal and actual
 idle worker cleanup. No shared/history tables or missing optional auth tables are created.
 
+Run `WELITE_VIEW_PDF_ONLY=1 python3 tests/view.py` to verify PDF upload,
+search, download, and deletion over HTTP on both SQLite backends. Set
+`WELITE_VIEW_BACKEND` to `linked` or `cli` to run a single backend.
+
 Set `WELITE_SHARED_BACKEND=linked` or `WELITE_SHARED_BACKEND=cli` to run one
 shared HTTP backend. With the variable unset, the suite runs both and prints
 the backend name when each pass starts.
