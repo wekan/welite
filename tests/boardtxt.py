@@ -705,6 +705,17 @@ def run(request,database,administrator,member,base):
     dump = json.loads(body)
     assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
     assert next(row for row in dump['user_stories'] if row['subject'] == 'Last')['milestone'] == 'Active, sprint'
+    for fields in ('scrum', 'description'):
+        status, _, body = request('GET', '/api/boards/' + imported + '/export/gitlab?' +
+                                  urlencode(dict(token=administrator, fields=fields)))
+        assert status == 200, body
+        issue = next(row for row in json.loads(body) if row['title'] == 'Last')
+        if fields == 'scrum':
+            assert issue['iteration']['title'] == 'Active, sprint'
+            assert issue['iteration']['start_date'] == '2026-10-10'
+        else:
+            assert 'iteration' not in issue
+
     def jira_export(board, fields):
         status, _, body = request('GET', '/api/boards/' + board + '/export/jira?' +
                                   urlencode(dict(token=administrator, fields=fields)))

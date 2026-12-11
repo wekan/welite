@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export GitLab iterations from native SQLite boards and load planning only
+  when Scrum is selected. Shared Chromium and native HTTP checks verified
+  that the export includes selected planning and omits it otherwise.
+
 - Export selected Scrum sprints and releases as OpenProject sprints and
   versions. Shared Chromium coverage verified dates, work-package links,
   and omission when Scrum is excluded.
