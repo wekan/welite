@@ -242,8 +242,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   metadata. The native linked SQLite suite and both shared backends verify
   that reimport preserves the edited option order and OpenProject metadata
   under a new definition ID.
-  The native suite also verifies that the imported card's remapped field
-  still selects the same option ID after reordering and reimport.
+  The native and shared suites also verify that the imported card's remapped
+  field still selects the same option ID after reordering and reimport.
   The live linked and CLI SQLite tests inject a reorder write failure after
   a rename and verify restoration of the previous option order and BSON.
   Both backends also verify that the card editor can create the first

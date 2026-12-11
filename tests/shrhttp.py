@@ -93,6 +93,9 @@ def check_dropdown_editor(request, client, database, token):
     doc = dict(_id='ordered-options', name='Ordered', type='dropdown', boardIds=['b'],
                settings=dict(dropdownItems=options, future=dict(value=Long(9007199254740993))))
     assert client.command({'insert': 'customFields', 'documents': [doc]})['n'] == 1
+    card = dict(_id='ordered-card', boardId='b', listId='l', title='Ordered card',
+                customFields=[dict(_id=doc['_id'], value='z')])
+    assert client.command({'insert': 'cards', 'documents': [card]})['n'] == 1
     old = [dict(id=item['_id'], name=item['name']) for item in options]
     def edit(previous, items, field_id=doc['_id']):
         return request('POST', '/_methods//customFields/update',
@@ -112,20 +115,27 @@ def check_dropdown_editor(request, client, database, token):
     assert encode(saved[1]) == encode(dict(options[0], name='Renamed')), saved
     status, _, body = request('GET', '/api/boards/b/export?attachments=false', token=token)
     assert status == 200, (status, body)
-    exported = next(field for field in json.loads(body)['customFields'] if field['_id'] == doc['_id'])
+    exported_board = json.loads(body)
+    exported = next(field for field in exported_board['customFields'] if field['_id'] == doc['_id'])
     assert exported['settings']['dropdownItems'] == saved, exported
     # Board JSON carries the OpenProject metadata; arbitrary BSON types
     # are verified separately against the original shared definition.
     imported_options = [{key: value for key, value in item.items() if key != 'extra'}
                         for item in exported['settings']['dropdownItems']]
     transfer = dict(exported, settings=dict(dropdownItems=imported_options))
-    status, _, body = request('POST', '/api/boards/import',
-                              {'board': {'title': 'Edited dropdown round trip', 'customFields': [transfer]}},
-                              token=token)
+    exported_card = next(item for item in exported_board['cards'] if item['_id'] == card['_id'])
+    assert exported_card['customFields'] == card['customFields'], exported_card
+    board_transfer = dict(title='Edited dropdown round trip', customFields=[transfer],
+                          cards=[exported_card], lists=exported_board['lists'],
+                          swimlanes=exported_board['swimlanes'])
+    status, _, body = request('POST', '/api/boards/import', {'board': board_transfer}, token=token)
     assert status == 200, (status, body)
     imported_board = json.loads(body)['_id']
     imported, = client.command({'find': 'customFields', 'filter': {'boardIds': imported_board}})['cursor']['firstBatch']
     assert imported['_id'] != doc['_id'] and imported['settings']['dropdownItems'] == imported_options, imported
+    imported_card, = client.command({'find': 'cards', 'filter': {'boardId': imported_board}})['cursor']['firstBatch']
+    assert imported_card['_id'] != card['_id'], imported_card
+    assert imported_card['customFields'] == [dict(_id=imported['_id'], value='z')], imported_card
     print('PASS: shared board export and reimport preserve the edited dropdown order and OpenProject metadata')
     current = [dict(id=item['_id'], name=item['name']) for item in saved]
     with sqlite3.connect(database) as con:
