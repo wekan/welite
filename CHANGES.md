@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST organization and team feature flags
+
+- Six shared WeKan REST cases verify per-record updates, empty updates,
+  missing records, and administrator access for organizations and teams.
+
 ## REST board ownership transfer
 
 - An administrator taking ownership from their own account receives an empty
