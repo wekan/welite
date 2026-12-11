@@ -150,6 +150,8 @@ begin
   Name := NextToken;
   if (Copy(Name, Length(Name) - 4, 5) <> '_bits') or
     (NextToken <> '[') or (NextToken <> ']') or (NextToken <> '=') or (NextToken <> '{') then Exit;
+  // Each padded row needs at least one hexadecimal token per storage unit.
+  if Int64((Width + UnitBits - 1) div UnitBits) * Height * 3 > Length(Input) - At + 1 then Exit;
   SetLength(Pixels, Width * Height * 4);
   Dest := 0;
   for Y := 0 to Height - 1 do

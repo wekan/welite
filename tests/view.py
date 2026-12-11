@@ -2350,6 +2350,15 @@ def http_checks(server, tmp, backend):
             assert len(new_workbook_previews()) == int(expected == 200)
             assert request('GET', xbm_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, xbm_id.decode()), {}, cookie=owner)[0] == 200
+        oversized_xbm = b'#define sample_width 4096\n#define sample_height 2048\nstatic char sample_bits[] = {0x01};'
+        status, _, page, _ = upload('sparse.xbm', 'image/x-xbitmap', oversized_xbm, owner)
+        assert status == 200
+        sparse_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+        sparse_url = '/cdn/storage/attachments/' + sparse_id.decode()
+        assert request('GET', sparse_url + '/thumbnail', cookie=owner)[0] == 302
+        assert new_workbook_previews() == []
+        assert request('GET', sparse_url, cookie=owner)[2] == oversized_xbm
+        assert request('POST', '%s/attachments/%s/delete' % (card_path, sparse_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: XBM thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         raster_header = (0x59a66a95, 1, 1, 24, 4, 1, 0, 0)
         raster = struct.pack('>8I', *raster_header) + bytes((0, 0, 255, 0))

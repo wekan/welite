@@ -2291,6 +2291,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   byte and short bitmap previews, malformed input, and original downloads.
   A renderer probe also verifies that trailing comments are accepted and
   extra tokens or unfinished comments are rejected.
+  Reject XBM inputs too short for the declared dimensions before
+  allocating the decoded pixels.
 
 - Recognize .sunras, .im1, .im8 and .im24 uploads and the image/x-ora-rasf
   media type for Sun raster thumbnails and workbook previews.
