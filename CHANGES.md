@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve Linear SLA status as text through CSV import and export. Chromium
+  verified the round trip and omission when custom fields are excluded.
+
 - Preserve Linear initiatives as text through CSV import and export. Chromium
   verified comma-containing values and custom-field selection.
 
