@@ -7,8 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Sync fields in REST card lists
 
 - List and swimlane results include timestamps, labels, members and
-  custom fields. The shared HTTP regression confirms admin-only values
-  remain concealed from regular members.
+  custom fields. The shared HTTP regression passed on linked and CLI SQLite
+  and confirms admin-only values remain concealed from regular members.
 
 ## Related counts in REST card lists
 
