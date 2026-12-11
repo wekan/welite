@@ -2925,7 +2925,7 @@ begin
             if Clock <> '00:00' then Task := Task + ' @@{' + Clock + '}';
           end;
           Lines.Add(Task);
-          Description := Card.Get('description', '');
+          Description := OutlineCardBody(Card, Definitions);
           for RawLine in Description.Split([#10]) do
             if RawLine <> '' then
             begin

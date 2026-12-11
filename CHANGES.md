@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in Markdown exports. Shared Chromium
+  coverage verified independent field selection and escaping of checklist
+  syntax in multiline values.
+
 - Preserve selected custom fields in Leo card bodies. Shared Chromium
   coverage verified field selection and XML escaping for Leo and OPML.
 
