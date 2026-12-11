@@ -281,7 +281,7 @@ Platform and browser claims require testing on those targets.
 
 - [ ] Implement and verify FerretDB SQLite interoperability from the actual storage format.
   Verify shutdown controls on the remaining platforms.
-  Verify the remaining shared HTML5 browser cases with CLI SQLite.
+  Verify the remaining page-driven HTML5 cases with CLI SQLite.
   Remaining compatibility work includes explicit type changes, normalized
   typed migration and validation, and settings API parity beyond the
   supported settings and OpenProject dropdown metadata,
