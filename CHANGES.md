@@ -53,6 +53,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   registered WeKan tags. Disk and embedded catalog tests also passed for
   language direction, negotiation, aliases, fallback, and path validation.
 
+## HTML4 and HTML5 HTTP tests
+
+- Match the exact date class in the denied date-write regression so
+  similarly named filter controls cannot trip the assertion. The full
+  linked SQLite view suite passed over HTTP on Apple Silicon macOS.
+
 ## HTML4 browser tests
 
 - Give the CLI SQLite admin test fixture a four-hour default idle window.

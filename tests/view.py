@@ -1638,7 +1638,8 @@ def http_checks(server, tmp, backend):
         assert b'card-details-item-end' not in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
         assert request('PUT', '/api/boards/%s/cardSettings' % board_id, {'allowsEndDate': True}, headers=auth,
                        as_json=True)[0] == 200
-        assert b'card-date' not in request('GET', '%s/%s' % (route, card_id), cookie=owner)[2], 'no date was set'
+        page = request('GET', '%s/%s' % (route, card_id), cookie=owner)[2]
+        assert not re.search(rb'class="(?:[^" ]+ )*card-date(?: |")', page), 'no date was set'
 
         # Swimlanes (swimlaneHeader.jade): the "+" opens swimlaneAddPopup, a
         # swimlane below or above the chosen one, and the caret folds one for
