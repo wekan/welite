@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Attachment and link browser coverage
+
+- Seven shared attachment and link cases passed in macOS WebKit on
+  both apps. They cover attachment controls and existing files, native
+  PDF and isolated Office previews, clickable description links, image
+  paste handler setup, and copying a card link.
+
 ## Label and due-date browser coverage
 
 - All ten shared label and due-date cases passed in macOS WebKit on
