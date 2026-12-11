@@ -6,15 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template browser coverage
 
-- Four shared String Template replacement cases passed in macOS WebKit on
-  Weddy and WeLite. They verify optional literals, grouped and individually
-  anchored alternatives, and replacement tokens for captures and the whole
-  match in minicards and card details.
-
-- Four shared String Template cases passed in macOS WebKit on WeLite and
-  Weddy. They verify supplementary Unicode ranges, complete-line anchors
-  on repeated classes and literal sequences, and absolute value anchors
-  in minicards and card details.
+- All 82 shared String Template regex and linked-card cases selected by
+  `tests/wkui/specs.txt` passed in macOS WebKit on WeLite's HTML5 view.
+  The cases cover replacement tokens, Unicode, repetition and anchors,
+  and refresh of linked-card context and access in minicards and card details.
 
 ## Server shutdown
 
