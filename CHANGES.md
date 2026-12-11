@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Add Today, Tomorrow, This week and Next week due-date presets.
+  Chromium and macOS WebKit verified local day and week boundaries across
+  a daylight-saving transition and a Saturday week start.
+
 - Add No due date and Overdue board filters.
   Chromium and macOS WebKit verified keyboard selection, clearing the
   filter and excluding cards without due dates from Overdue.

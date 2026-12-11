@@ -3217,7 +3217,7 @@ begin
   ParseBoardDateRange(Db, BoardId, Query, Result);
   Candidate := Query.Values['duePreset'];
   if (Candidate = 'noDate') or (Candidate = 'past') then Result.DuePreset := Candidate
-  else if ((Candidate = 'previousweek') or (Candidate = 'nextmonth')) and
+  else if (IndexStr(Candidate, ['today', 'tomorrow', 'previousweek', 'thisweek', 'nextweek', 'nextmonth']) >= 0) and
     TryISO8601ToDate(Query.Values['dueFrom'], DueStart, True) and
     TryISO8601ToDate(Query.Values['dueUntil'], DueEnd, True) and (DueStart < DueEnd) then
   begin
@@ -3428,7 +3428,11 @@ begin
     DueChoice('', 'js-due-unrestricted', 'filter-due-any', 'Any due date (including none)') +
     DueChoice('noDate', 'js-toggle-no-due-date-filter', 'filter-no-due-date', 'No due date') +
     DueChoice('past', 'js-toggle-overdue-filter', 'filter-overdue', 'Overdue') +
+    DueChoice('today', 'js-toggle-due-today-filter', 'filter-due-today', 'Due today') +
+    DueChoice('tomorrow', 'js-toggle-due-tomorrow-filter', 'filter-due-tomorrow', 'Due tomorrow') +
     DueChoice('previousweek', 'js-toggle-due-previous-week-filter', 'filter-due-previous-week', 'Due in the previous week') +
+    DueChoice('thisweek', 'js-toggle-due-this-week-filter', 'filter-due-this-week', 'Due this week') +
+    DueChoice('nextweek', 'js-toggle-due-next-week-filter', 'filter-due-next-week', 'Due next week') +
     DueChoice('nextmonth', 'js-toggle-due-next-month-filter', 'filter-due-next-month', 'Due next month') +
     '</fieldset>' + DateRangeForm + '<button class="js-clear-all" type="button">' +
     E(Words.Text('filter-clear', 'Clear filter')) + '</button><h3>' + E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '</h3>' +
