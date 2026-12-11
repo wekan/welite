@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Align checklist assignee controls with the page direction. Chromium and
+  macOS WebKit verified the control at the end of the item row and menu
+  text aligned to the start in Arabic and English.
+
 - Verified the embedded Office viewer in Chromium and macOS WebKit on
   Apple Silicon. Uploaded DOCX, XLSX, and PPTX files opened in the Office
   overlay with the external public directory absent.
