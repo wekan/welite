@@ -3904,6 +3904,7 @@ def http_checks(server, tmp, backend):
         assert tray({'$unset': {'profile.notifications.1.read': 1}}) == 200 and 'read' not in notes(login['id'])[1]
         assert tray({'$pull': {'profile.notifications': {'activity': 'own-1'}}}) == 200
         assert [n['activity'] for n in notes(login['id'])] == ['own-2']
+        assert card_db("SELECT json_type(profile_json,'$.notifications') FROM users WHERE id=?", login['id']) == ('array',)
         # Negative: no entry added, rewritten or given another activity, no
         # text as a date, no other user's tray, nothing beside it.
         for mod in ({'$push': {'profile.notifications': {'activity': 'foreign'}}},
