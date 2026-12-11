@@ -17236,6 +17236,27 @@ begin
         Exit(Value.AsString + ' '#$E2#$86#$92' ' + Item.AsString);
     end;
   end;
+  if (Values.Get('field', '') = 'color') and MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane']) then
+  begin
+    Document := Row.Find('previousContent');
+    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'color') then
+    begin
+      Value := TJSONObject(Document).Find('value');
+      Item := Values.Find('value');
+      if (Value <> nil) and (Item <> nil) and
+        (Value.JSONType in [jtString, jtNull]) and (Item.JSONType in [jtString, jtNull]) then
+      begin
+        ListId := TJSONObject(Document).Get('value', '');
+        Reason := Values.Get('value', '');
+        if ListId <> Reason then
+        begin
+          if ListId = '' then ListId := #$E2#$80#$94 else ListId := Words.Text('color-' + ListId, ListId);
+          if Reason = '' then Reason := #$E2#$80#$94 else Reason := Words.Text('color-' + Reason, Reason);
+          Exit(ListId + ' '#$E2#$86#$92' ' + Reason);
+        end;
+      end;
+    end;
+  end;
   Value := Values.Find('value');
   if Row.Get('entityType', '') = 'card' then
     case Values.Get('field', '') of

@@ -2296,6 +2296,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Show previous and new colors in card, list and swimlane History, using
+  a dash for an unset color. WebKit verifies setting, clearing and restoring.
+
 - Show the previous and new card descriptions in History. Shared WebKit
   coverage verifies both values after REST edits and restores the earlier one.
 
