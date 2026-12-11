@@ -2579,7 +2579,7 @@ def http_checks(server, tmp, backend):
             return bytes(pdf)
 
         pdf_bytes = sample_pdf()
-        pdf_matches = [card_id] if shutil.which('pdftotext') else []
+        pdf_matches = [card_id] if shutil.which('pdftotext') or shutil.which('mutool') else []
         for mime, payload, expected in [
             ('application/pdf', pdf_bytes, pdf_matches),
             ('application/octet-stream', pdf_bytes, pdf_matches),

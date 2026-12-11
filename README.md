@@ -59,6 +59,7 @@ remains downloadable if the library is unavailable or decoding fails.
 
 On Unix and Windows builds, put the `pdftotext` command from Poppler or
 Xpdf on the server’s `PATH` to make PDF text searchable after upload.
+WeLite uses MuPDF’s `mutool` when `pdftotext` is unavailable.
 Extraction reads up to 200 pages, with a 64 MiB input limit, a 2 MiB text
 limit, and a 10-second timeout. The PDF stays downloadable if extraction
 fails or the command is unavailable.

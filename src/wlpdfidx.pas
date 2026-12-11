@@ -21,6 +21,12 @@ var Child: TProcess; Source: TPrivateTempStream; Text: TMemoryStream;
   Path: string; Started: QWord; Active: Boolean; OutBytes, ErrBytes: Integer;
   Buffer: array[0..8191] of Byte;
 
+  function FindExtractor(const Name: string): string;
+  begin
+    Result := FileSearch(Name + {$IFDEF WINDOWS}'.exe'{$ELSE}''{$ENDIF},
+      GetEnvironmentVariable('PATH'), False);
+  end;
+
   function ReadAvailable(Pipe: TInputPipeStream): Integer;
   begin
     Result := Pipe.NumBytesAvailable;
@@ -44,18 +50,32 @@ begin
       FreeAndNil(Source);
 
       Child := TProcess.Create(nil);
-      Child.Executable := 'pdftotext';
+      Child.Executable := FindExtractor('pdftotext');
       Child.Options := [poUsePipes, poNoConsole];
-      Child.Parameters.Add('-q');
-      Child.Parameters.Add('-f');
-      Child.Parameters.Add('1');
-      Child.Parameters.Add('-l');
-      Child.Parameters.Add(IntToStr(MaxPages));
-      Child.Parameters.Add('-enc');
-      Child.Parameters.Add('UTF-8');
-      Child.Parameters.Add('-nopgbrk');
-      Child.Parameters.Add(Path);
-      Child.Parameters.Add('-');
+      if Child.Executable <> '' then
+      begin
+        Child.Parameters.Add('-q');
+        Child.Parameters.Add('-f');
+        Child.Parameters.Add('1');
+        Child.Parameters.Add('-l');
+        Child.Parameters.Add(IntToStr(MaxPages));
+        Child.Parameters.Add('-enc');
+        Child.Parameters.Add('UTF-8');
+        Child.Parameters.Add('-nopgbrk');
+        Child.Parameters.Add(Path);
+        Child.Parameters.Add('-');
+      end
+      else
+      begin
+        Child.Executable := FindExtractor('mutool');
+        if Child.Executable = '' then Exit;
+        Child.Parameters.Add('draw');
+        Child.Parameters.Add('-q');
+        Child.Parameters.Add('-F');
+        Child.Parameters.Add('txt');
+        Child.Parameters.Add(Path);
+        Child.Parameters.Add('1-' + IntToStr(MaxPages));
+      end;
       Text := TMemoryStream.Create;
       Started := GetTickCount64;
       Child.Execute;

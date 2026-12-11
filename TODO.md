@@ -236,7 +236,7 @@ so a WeKan link opens the same page in WeLite.
   remaining regex metacharacter and flag support in string-template fields on
   hosts without PCRE2, including variable-width unbounded repeats whose bodies can match empty text
   or whose expansion exceeds the subject-length and memory budget, lazy ranges with an inner minimum greater than one that exceed the bounded expansion budget, and other finite repeats beyond that budget; the remaining minicard badges,
-  PDF text extraction on platforms without `pdftotext`;
+  PDF text extraction on platforms without `pdftotext` or `mutool`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   the Blocks and Bots views; the remaining History fields, restore
   types and row summaries described above;
