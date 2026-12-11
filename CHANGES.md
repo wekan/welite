@@ -2303,8 +2303,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Launch the view checker using its Windows executable name. Load the source
   WebP DLL in Python so the server copies can be removed after shutdown.
 - Add a strict WebP HTTP test mode for verifying installed native codecs. The full
-  macOS linked SQLite suite passed with this mode enabled, including a PNG to
-  WebP thumbnail and a WebP thumbnail round trip. A standalone codec probe
+  macOS linked SQLite suite and the CLI SQLite WebP checks passed with strict
+  mode enabled. Both verified PNG-to-WebP conversion and a WebP round trip. A standalone codec probe
   also passed recognition and a 1×1 WebP round trip on macOS. The probe now
   carries its own fixture. The Windows cross-build harness can compile and run
   the probe with a supplied DLL and runner.
