@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import WeKan JSON and ZIP exports from Card Actions. The shared WebKit
+  fixture verifies that the imported card lands below the selected card
+  in the same list and swimlane.
+
 - Import WeKan JSON and ZIP exports from the swimlane menu. The shared
   WebKit fixture verifies that the new swimlane and its cards land after
   the selected swimlane.

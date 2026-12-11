@@ -2518,6 +2518,8 @@ begin
     E(Words.Text('copy-card-link-to-clipboard', 'Copy card link to clipboard')) + '</a></li>' +
     PrefItem + KindItem + '<li><a class="js-move-card" href="#"><i class="fa fa-arrow-right"></i> ' + E(Words.Text('moveCardPopup-title', 'Move Card')) + '</a></li>' +
     '<li><a class="js-copy-card" href="#"><i class="fa fa-copy"></i> ' + E(Words.Text('copyCardPopup-title', 'Copy Card')) + '</a></li>' +
+    IfThen(not SharedSettingOn(Db,'disableAllImport'), '<li><a class="js-import-card" href="#" data-card="' +
+      HtmlAttr(CardId)+'">'+E(Words.Text('importCardPopup-title','Import card'))+'</a></li>', '') +
     IfThen(CanExport, '<li><a class="js-open-card-export js-export-card" href="#"><i class="fa fa-download"></i> ' +
       E(Words.Text('export-card', 'Export card')) + '</a></li>', '') +
     IfThen(S.UserId<>'', '<li><a class="js-open-card-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
@@ -8263,6 +8265,7 @@ begin
     Details:=Details+'<template class="js-pop-over-template" data-pop="import-scope" data-board="'+HtmlAttr(BoardId)+
       '" data-title-list="'+HtmlAttr(Words.Text('importListPopup-title','Import list'))+
       '" data-title-swimlane="'+HtmlAttr(Words.Text('importSwimlanePopup-title','Import swimlane'))+
+      '" data-title-card="'+HtmlAttr(Words.Text('importCardPopup-title','Import card'))+
       '" data-importing="'+HtmlAttr(Words.Text('importing','Importing...'))+
       '" data-done="'+HtmlAttr(Words.Text('import-done','Imported:'))+
       '" data-failed="'+HtmlAttr(Words.Text('import-scoped-failed','Import failed'))+
