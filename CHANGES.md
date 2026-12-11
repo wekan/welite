@@ -16,6 +16,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - The dedicated custom-field endpoint requires the current card ETag.
   SQLite checks the revision before saving the field value.
 
+## Atomic cross-board REST card moves
+
+- Cross-board moves check the card revision and commit accompanying
+  field edits in the same SQLite transaction as the move.
+
 ## Atomic same-board REST card moves
 
 - A card’s same-board move and accompanying field edits commit in one

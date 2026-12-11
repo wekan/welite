@@ -19336,8 +19336,8 @@ procedure RecordCardMove(Db:TWLDb;const UserId,BoardId,CardId:string;const Card:
 
 procedure ApiCardEdit(aRequest:TRequest; aResponse:TResponse);
 const DateFields:array[0..3] of string=('receivedAt','startAt','dueAt','endAt');
-var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TextActivities,MoveSql:string;
-  HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
+var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGuard,ArchiveAt,Stamp,Value,RestMoveReason,NewBoardId,NewListId,NewLaneId,TextActivities,MoveSql,EditSql:string;
+  HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle,CrossBoardMove:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
   RelationSnapshot, RelationGuard, RelationColumn, Revision, RevisionGuard: string; RelationRows:TWLRows;
@@ -19585,12 +19585,22 @@ begin
       Value,RestMoveReason,MoveError,MoveSql,MoveBefore);
     if Code<>200 then begin SendError(aResponse,Code,MoveError);Exit;end;
   end;
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+' AND '+RevisionGuard+
-    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TextActivities+Sets+ArchiveSql+Relations+MoveSql+' COMMIT;') then
+  EditSql:='SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+' AND '+RevisionGuard+
+    ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TextActivities+Sets+ArchiveSql+Relations;
+  CrossBoardMove:=(NewBoardId<>'') and (NewBoardId<>BoardId);
+  if CrossBoardMove then
+    Code:=MoveCardToAnotherBoard(T.Db,UserId,BoardId,CardId,NewBoardId,NewLaneId,NewListId,RestMoveReason,MoveError,EditSql)
+  else if T.Db.Exec('BEGIN IMMEDIATE; '+EditSql+MoveSql+' COMMIT;') then Code:=200
+  else
   begin
     T.Db.Exec('ROLLBACK;');
+    Code:=500;
+  end;
+  if Code<>200 then
+  begin
     if ResourceRevision(T.Db,'cards',CardId,RevisionGuard)<>Revision then
       SendError(aResponse,412,'Revision no longer matches')
+    else if CrossBoardMove then SendError(aResponse,Code,MoveError)
     else if HasTitle and (Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1) then
       SendJson(aResponse,CardNotFound,404)
     else SendError(aResponse,500,'Could not edit card');
@@ -19637,10 +19647,8 @@ begin
   if HasOvertime and (Sets<>'') then RecordCardBooleanHistory(T.Db,UserId,BoardId,CardId,'isOvertime',OldOvertime,Overtime);
   if HasCompletion then RecordCardCompletionHistory(T.Db,UserId,BoardId,CardId,OldDone,Done);
   if HasColor then RecordCardTextHistory(T.Db,UserId,BoardId,CardId,'color',OldColor,NewColor);
-  if (NewBoardId<>'') and (NewBoardId<>BoardId) then
+  if CrossBoardMove then
   begin
-    Code:=MoveCardToAnotherBoard(T.Db,UserId,BoardId,CardId,NewBoardId,NewLaneId,NewListId,RestMoveReason,MoveError);
-    if Code<>200 then begin SendError(aResponse,Code,MoveError);Exit;end;
     SendJson(aResponse,'{"_id":"'+StringToJSONString(CardId)+'"}');
     Exit;
   end;

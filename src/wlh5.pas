@@ -34,7 +34,7 @@ uses
   SysUtils, Classes, HTTPDefs, fpjson, wldb, wlauth, wli18n;
 
 function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
-  Reason: string; out Error: string): Integer;
+  Reason: string; out Error: string; const BeforeMove:string=''): Integer;
 function CrossBoardCardScrumSql(Db:TWLDb; const Source,Destination:string;
   const CardSelection:string='SELECT id FROM structural_moving_cards'):string;
 function RemapSwimlaneScrumSql(Db:TWLDb; const Source,Destination,LaneSelection:string;
@@ -12015,7 +12015,7 @@ begin
 end;
 
 function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
-  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''; ReorderTitledLane:Boolean=False; RESTListPosition:Int64=-2; RESTKeepListLane:Boolean=False): Integer;
+  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''; ReorderTitledLane:Boolean=False; RESTListPosition:Int64=-2; RESTKeepListLane:Boolean=False; const BeforeMove:string=''): Integer;
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
@@ -12340,7 +12340,7 @@ begin
       ActivitiesSql := ActivitiesSql + SelectedCardMoveActivitySql(Db, UserId, Source, Target.Get('boardId', ''), Rows[I][0],
         Target.Get('listId', ''), Target.Get('swimlaneId', ''), ReasonValue);
   end;
-  Sql := 'BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
+  Sql := 'BEGIN IMMEDIATE; ' + BeforeMove + 'SELECT CASE WHEN (SELECT count(*) FROM cards WHERE ' + CardScope + ' AND id IN (' + Ids +
     '))=' + IntToStr(Count) + ' AND ' + Capacity +
     IfThen(Anchor <> '', ' AND EXISTS(SELECT 1 FROM cards WHERE ' + Destination + ' AND id=' + Anchor + ')', '') +
     ' AND (SELECT count(*) FROM (' + ListSelection + '))=' + IntToStr(ListCount) +
@@ -12382,7 +12382,7 @@ end;
 
 
 function MoveCardToAnotherBoard(Db: TWLDb; const UserId, Source, CardId, Destination, LaneId, ListId,
-  Reason: string; out Error: string): Integer;
+  Reason: string; out Error: string; const BeforeMove:string): Integer;
 var Args: TJSONArray; Reply: TJSONData; MoveReason: string;
 begin
   MoveReason := Trim(Reason);
@@ -12393,7 +12393,7 @@ begin
     Args.Add(Source);
     Args.Add(TJSONArray.Create([TJSONObject.Create(['kind', 'card', 'id', CardId])]));
     Args.Add(TJSONObject.Create(['boardId', Destination, 'swimlaneId', LaneId, 'listId', ListId]));
-    Result := MoveSelectedBoardCards(Db, UserId, Args, Error, '', @MoveReason);
+    Result := MoveSelectedBoardCards(Db, UserId, Args, Error, '', @MoveReason, '', False, -2, False, BeforeMove);
     if Result <> 200 then
     begin
       Reply := GetJSON(Error);
