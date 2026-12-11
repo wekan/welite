@@ -2273,7 +2273,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and WeLite. They cover captures in long finite lazy ranges, long exact
   counts, and nested exact groups on minicards and in card details.
 
-- Look for the ports WebP library on OpenBSD. Native verification is pending.
+- Look for the ports WebP library on OpenBSD and let the system loader select
+  the installed version. Native verification is pending.
 
 - Look for the pkgsrc WebP library on NetBSD. Native verification is pending.
 

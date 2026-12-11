@@ -45,7 +45,7 @@ begin
   {$ELSEIF DEFINED(OPENBSD)}
   Result.Lib := LoadLibrary('libwebp.so');
   if Result.Lib = NilHandle then
-    Result.Lib := LoadLibrary('/usr/local/lib/libwebp.so.4.4');
+    Result.Lib := LoadLibrary('/usr/local/lib/libwebp.so');
   {$ELSEIF DEFINED(NETBSD)}
   Result.Lib := LoadLibrary('libwebp.so.7');
   if Result.Lib = NilHandle then
