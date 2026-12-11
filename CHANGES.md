@@ -2273,6 +2273,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and WeLite. They cover captures in long finite lazy ranges, long exact
   counts, and nested exact groups on minicards and in card details.
 
+- Show the minicard description badge for a nonempty stored description,
+  including whitespace-only text, when the board enables the badge and
+  hides the description text. Verified in shared Chromium coverage.
+
 - Expand more unbounded String Template repeats on short inputs when each
   iteration must consume text. The portable matcher preserves captures and
   greedy or lazy order within the subject-length and memory bounds.

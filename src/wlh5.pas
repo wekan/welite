@@ -5409,7 +5409,7 @@ begin
       Result := Result + '<div class="minicard-last-activity" title="' + HtmlAttr(Words.Text('activities', 'Activities')) +
         '"><i class="fa fa-history"></i>' + E(FormatShownDate(R[0][2], ViewDateFormat)) + '</div>';
     Piece('activities');
-    if Trim(R[0][1]) <> '' then
+    if R[0][1] <> '' then
       if Shows.DescriptionText then
       begin
         if Shows.DescriptionTitle then
