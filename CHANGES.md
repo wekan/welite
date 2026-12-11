@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Return the saved final status if a concurrent request finishes a bot run
+  during Stop. The shared Chromium case confirms eight simultaneous Stop
+  requests return stopped and record one event in both apps.
+
 - Verify that retrying Stop returns the stopped status and preserves the
   original timeline entry without duplicating it.
 

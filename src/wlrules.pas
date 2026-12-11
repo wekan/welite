@@ -757,7 +757,7 @@ end;
 
 function StopBotRun(const T: TWLTenant; const UserId: string; Args: TJSONArray; out Answer: string): Integer;
 var Id, BoardId, Raw, Tbl, Scope, Guard, Status, Snapshot, Sql: string;
-  Rows: TWLRows; Run, Hints: TJSONObject; Events, EventHints: TJSONArray;
+  Rows: TWLRows; Run, Hints, Latest: TJSONObject; Events, EventHints: TJSONArray;
   EventAt: TJSONData; Policy: TFieldPolicy; Stamp: Int64; i: Integer;
 begin
   if (Args.Count <> 1) or not (Args.Items[0] is TJSONString) then
@@ -813,9 +813,19 @@ begin
       if not T.Db.Exec(Sql) then
       begin
         T.Db.Exec('ROLLBACK;');
-        Exit(MethodError(409, 'bot-run-conflict', 'Bot run changed', Answer));
-      end;
-      Status := 'stopped';
+        Latest := FindDoc(T.Db, 'botRuns', Id);
+        try
+          if (Latest = nil) or (Str(Latest, 'boardId') <> BoardId) or
+            not BoardCanAdmin(T.Db, UserId, BoardId) then
+            Exit(MethodError(409, 'bot-run-conflict', 'Bot run changed', Answer));
+          Status := Str(Latest, 'status');
+          if IndexStr(Status, ['stopped', 'done', 'failed']) < 0 then
+            Exit(MethodError(409, 'bot-run-conflict', 'Bot run changed', Answer));
+        finally
+          Latest.Free;
+        end;
+      end
+      else Status := 'stopped';
     end;
     Answer := '{"result":"' + StringToJSONString(Status) + '"}';
     Result := 200;
