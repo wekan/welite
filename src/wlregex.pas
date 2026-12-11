@@ -1860,7 +1860,7 @@ var
             end;
             OptionalFixedWidth:=0;
             if not GroupSearchAnchor and
-               (Length(Captures)=GroupCaptures[Depth]+Ord((CaptureIndex>=0) and (RepeatMax<MaxInt))) and
+               (Length(Captures)=GroupCaptures[Depth]+Ord(CaptureIndex>=0)) and
                (GroupWidth>1) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
                not Atoms[GroupStart].Lazy and (Atoms[GroupStart+1].GroupWidth=GroupWidth-1) and
                (Atoms[GroupStart+1].Minimum>0) and
@@ -1913,7 +1913,8 @@ var
             else if RepeatMax=MaxInt then
             begin
               if OptionalFixedWidth=0 then Exit;
-              RepeatMax:=Max(RepeatMin,(LastPosition-1) div OptionalFixedWidth);
+              // A greedy final empty iteration is observable in the outer capture.
+              RepeatMax:=Max(RepeatMin,(LastPosition-1) div OptionalFixedWidth+Ord(CaptureIndex>=0));
             end;
             if RepeatMax<RepeatMin then
             begin

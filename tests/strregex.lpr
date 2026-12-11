@@ -707,5 +707,9 @@ begin
   ExpectReplacement(StringOfChar('a',1800),'(?:(?:a{600})?){2,}?','','X','X'+StringOfChar('a',600));
   ExpectReplacement(StringOfChar('a',600),'((?:a{600})?){1,2}','','[$1]','[]');
   ExpectReplacement(StringOfChar('a',600),'((?:a{600})?){1,2}?','','[$1]','['+StringOfChar('a',600)+']');
+  ExpectReplacement(StringOfChar('a',1800),'((?:a{600})?){2,}','','[$1]','[]');
+  ExpectReplacement(StringOfChar('a',1800),'((?:a{600})?){2,}?','','[$1]',
+    '['+StringOfChar('a',600)+']'+StringOfChar('a',600));
+  ExpectReplacement('!','((?:a{600})?){2,}','','[$1]','[]!');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
