@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Open the due-date editor on an open card with `d`.
+  Chromium and macOS WebKit verified adding and reopening a due date,
+  respecting the keyboard preference, and typing in an editor.
+
 - Filter cards due in the previous week or next month.
   Chromium and macOS WebKit verified local calendar boundaries, two
   start-of-week settings, switching presets and clearing the due filter.

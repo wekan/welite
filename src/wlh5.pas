@@ -8985,6 +8985,7 @@ begin
   if BoardCanAdmin(Db, S.UserId, BoardId) then WipPopup := WipGroupsPopup(Db, Words, BoardId);
   Result := '<div class="board-wrapper board-color-' + HtmlAttr(B[0][1]) + '"' + BackgroundStyle(Db, BoardId, B[0][3]) +
     ' data-board="' + HtmlAttr(BoardId) + '"' +
+    ' data-keyboard-shortcuts="' + IfThen((S.UserId <> '') and (ProfileField(Db, S.UserId, 'keyboardShortcuts') <> '0'), 'true', 'false') + '"' +
     ' data-submit-on-enter="' + IfThen((S.UserId <> '') and ProfileFlag(Db, S.UserId, 'submitOnEnter'), 'true', '') + '"' +
     IfThen(not BoardAllows(Db, BoardId, 'allowsCardDragging'), ' data-card-drag="off"', '') +
     IfThen(SharedWidth > 0, ' data-same-width="true"', '') +
