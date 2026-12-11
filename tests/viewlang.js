@@ -16,7 +16,7 @@ const words=tag=>JSON.parse(fs.readFileSync(path.join(__dirname,'../i18n/data',t
       assert.equal(response.status(),200);assert.equal(response.headers()['content-language'],tag);
       assert.equal(await page.locator('h2').innerText(),words(tag).boards);
       assert.equal(await page.locator('html').getAttribute('lang'),tag);
-      const boards=page.locator('a[href*="/board?id=viewlang"]');
+      const boards=page.locator('form[action*="viewlang"]:has(input[name=nav_view]):has(input[type=submit][value="View <private>"])');
       assert.equal(await boards.count(),session?1:0);
       const link=new URL(await page.getByRole('link',{name:'State link',exact:true}).getAttribute('href'),process.argv[2]);
       assert.equal(link.searchParams.get('lang'),tag);assert.equal(link.hash,'#spot');
@@ -26,8 +26,9 @@ const words=tag=>JSON.parse(fs.readFileSync(path.join(__dirname,'../i18n/data',t
         assert.equal(await form.locator('input[name=lang]').inputValue(),tag);
         assert.equal(await form.locator('input[name=sessionId]').inputValue(),session);
         assert.equal(await form.locator('input[name=auth_action]').inputValue(),'widget:viewbutton');
-        await boards.click();
-        assert.equal(new URL(page.url()).searchParams.get('lang'),tag);
+        assert.equal(await boards.locator('input[name=lang]').inputValue(),tag);
+        await boards.locator('input[type=submit]').click();
+        assert.equal(await page.locator('html').getAttribute('lang'),tag);
         assert.equal(await page.locator('h1').innerText(),'View <private>');
       }
     }

@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- Verify published board-list navigation through its HTML4 form. Chromium
+  checked locale retention, private-board visibility, and signed widget
+  form state with JavaScript and cookies disabled.
+
 - Update the Chromium home-language test for form-based navigation.
   Arabic, Finnish, and Hebrew cases passed with JavaScript and cookies
   disabled, including private-board visibility and translated sign-in.
