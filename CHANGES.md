@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Name unsupported Linear CSV columns in import recovery. The shared
+  Chromium case verifies that recognized fields still import.
+
 - Report untitled Linear CSV rows in import recovery. Chromium verified
   the row number and that the titled issues still import.
 

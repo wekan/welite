@@ -8763,7 +8763,7 @@ end;
 
 function TaskExportCsvImport(const Source:TJSONData; const FormatName:string):TJSONObject;
 var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,CardFields,Sprints,Releases,PlanningCards:TJSONArray;
-  I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask:Boolean;
+  I,Column:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask:Boolean;
   Estimate:Double; Decimal:TFormatSettings;
   Unfinished,Cycles,Milestones:TStringList; PlanningLosses,SyntheticIdPrefix:string;
   function Cell(const Header:string):string;
@@ -8916,6 +8916,17 @@ begin
       begin
         PlanningLosses:='';
         SyntheticIdPrefix:='linear-row-';
+        for Column:=0 to Csv.ColCount[0]-1 do
+        begin
+          Name:=Trim(Csv.Cells[Column,0]);
+          if (Name<>'') and not MatchText(Name,['ID','Team','Title','Description','Status','Estimate',
+            'Priority','Project ID','Project','Creator','Assignee','Labels','Cycle Number','Cycle Name',
+            'Created','Updated','Started','Triaged','Completed','Canceled','Archived','Due Date',
+            'Parent issue','Cycle Start','Cycle End','Project Milestone ID','Project Milestone',
+            'Initiatives','SLA Status']) and (Length(PlanningLosses)<12000) then
+            PlanningLosses:=PlanningLosses+'/columns/'+Name+': Linear column "'+Name+
+              '" has no WeKan place and is not imported'+LineEnding;
+        end;
         Sprints:=TJSONArray.Create; Releases:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
         Transfer:=TJSONObject.Create(['format','wekan-scrum-2','settings',TJSONObject.Create(['enabled',True]),
           'sprints',Sprints,'releases',Releases,'cards',PlanningCards]);
