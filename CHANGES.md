@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- macOS WebKit verified board exports without archived items and the
+  export popup's JSON option on Weddy and WeLite.
+
 - Chromium verified that cross-board card copies can use a board-wide list
   or a list in the selected destination swimlane.
 
