@@ -868,6 +868,7 @@ latin-checklist-actions.e2e.js
 37-card-drag-sort.e2e.js: without drag handles, dragging from the title reorders the card
 37-card-drag-sort.e2e.js: with drag handles, dragging from the handle reorders the card
 37-card-drag-sort.e2e.js: Mobile Mode aligns card controls and keeps the desktop swimlane handle position
+37-card-drag-sort.e2e.js: #6705 expanded lists accept and release cards after repeated collapse and reload
 weddy-specs/minicard-keyboard-move.e2e.js
 weddy-specs/minicard-drag-handles.e2e.js
 weddy-specs/minicard-drop-pending.e2e.js

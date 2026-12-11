@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Enable the shared drag regression for lists that have been collapsed and
+  expanded. Chromium verified moves into and out of the list before and
+  after reloading the board.
+
 - Enable the shared Mobile Mode alignment case. It passed in macOS WebKit
   on WeLite and Weddy, alongside both desktop card-drag cases.
 
