@@ -17402,6 +17402,14 @@ begin
     begin
       Value := TJSONObject(Document).Find('value');
       Item := Values.Find('value');
+      if (Row.Get('entityType', '') = 'card') and (Values.Get('field', '') = 'description') then
+      begin
+        ListId := TJSONObject(Document).Get('value', '');
+        Reason := Values.Get('value', '');
+        if ListId <> Reason then
+          Exit(IfThen(ListId='', #$E2#$80#$94, ListId) + ' '#$E2#$86#$92' ' +
+            IfThen(Reason='', #$E2#$80#$94, Reason));
+      end;
       if (Value is TJSONString) and (Item is TJSONString) and
         (Value.AsString <> '') and (Item.AsString <> '') and (Value.AsString <> Item.AsString) then
         Exit(Value.AsString + ' '#$E2#$86#$92' ' + Item.AsString);

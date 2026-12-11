@@ -2269,6 +2269,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- Show the previous description when it is cleared. Shared Chromium coverage
+  checks the transition and restoration of the cleared value.
+
 - Show the previous and new dependency relationships in card History.
   Shared Chromium coverage verifies REST additions, edits and removals.
 
