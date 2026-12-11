@@ -2281,15 +2281,17 @@ const
     'editCardDueDatePopup-title', 'editCardEndDatePopup-title');
   TitleCaptions: array[0..3] of string = ('Change received date', 'Change start date', 'Change due date', 'Change end date');
   Defaults: array[0..3] of string = ('now', 'now', '17:00', 'now');
-var i, n: Integer; Field, Setting, Label_, Url, Common, Shown: string;
+var i, n: Integer; Field, Setting, Label_, Url, Common, Shown: string; HasDate: Boolean;
 begin
   Result := '';
+  HasDate := False;
   // In the Card pane's row order (wlcardst), WeKan's own without one.
   for n := 0 to High(ViewCardDates) do
   begin
     if ViewCardDates[n] = 'atRisk' then
     begin
       Result := Result + RiskMarkup;
+      HasDate := HasDate or (RiskMarkup <> '');
       Continue;
     end;
     if ViewCardDates[n] = 'forecast' then
@@ -2301,6 +2303,7 @@ begin
     if i < 0 then Continue;
     ViewDateKindField(Kinds[i], Field, Setting);
     if not BoardAllows(Db, BoardId, Setting) then Continue;
+    HasDate := True;
     Label_ := Words.Text('card-' + Kinds[i], Captions[i]);
     Url := '/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/dates/' + Kinds[i];
     Common := ' title="' + HtmlAttr(Label_) + '" data-url="' + HtmlAttr(Url) + '" data-default-time="' + Defaults[i] +
@@ -2323,6 +2326,7 @@ begin
         '><i class="fa fa-plus"></i></a>';
     Result := Result + '</div>';
   end;
+  if not HasDate then Result := '';
 end;
 
 // board.pug's date picker (WeKan's editCard*DatePopup and calendarDateInput):
@@ -5790,7 +5794,7 @@ begin
     for k := 0 to High(CARD_SECTIONS) do
       if CARD_SECTIONS[k].Id = Order[i] then
       begin
-        Result := Result + '<div class="card-details-section card-details-section-' + Order[i] + '" data-card-section="' + Order[i] + '">';
+        Result := Result + '<div class="card-details-section card-details-section-' + Order[i] + '" data-card-section="' + Order[i] + '"><hr class="card-details-section-rule">';
         if CARD_SECTIONS[k].Header then
           Result := Result + '<h3 class="card-details-item-title js-toggle-card-section" data-section="' + Order[i] +
             '"><button type="button" class="card-details-section-toggle" aria-expanded="true"><i class="fa ' + CARD_SECTIONS[k].Icon + '" aria-hidden="true"></i> ' +

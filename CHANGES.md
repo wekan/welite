@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Hide empty card detail sections and their separators. The shared Chromium
+  case for #6696 verifies Date, Members, and Time in both apps.
+
 - Verify legacy archived swimlanes (#6927) in Chromium. A card whose swimlane
   was archived stays out of the first active swimlane before, during and
   after opening the archive sidebar.

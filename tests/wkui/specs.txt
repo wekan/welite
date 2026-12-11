@@ -1021,3 +1021,4 @@ board-drag-settings.e2e.js
 
 add-list-escape-6865.e2e.js
 archived-swimlane-cards-6927.e2e.js
+card-empty-sections.e2e.js
