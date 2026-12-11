@@ -1057,3 +1057,4 @@ multiline-titles.e2e.js: creation choices render translated labels in he
 multiline-titles.e2e.js: cards offer one multiline title or separate cards in paste order
 multiline-titles.e2e.js: boards always show the choice and create one or many from the title
 weddy-specs/multiline-inline-list.e2e.js
+weddy-specs/multiline-swimlane-rename.e2e.js

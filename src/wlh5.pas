@@ -8496,9 +8496,8 @@ begin
         HtmlAttr(Words.Text('rename', 'Rename')) + '"><span class="swimlane-header-name title">' + E(Lanes[i][1]) +
         '</span></summary><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
         '/swimlanes/title" up-submit up-target=".board-wrapper"><input type="hidden" name="lane" value="' +
-        HtmlAttr(Lanes[i][0]) + '"><input type="text" name="title" value="' + HtmlAttr(Lanes[i][1]) +
-        '" required aria-label="' + HtmlAttr(Words.Text('rename', 'Rename')) +
-        '"><button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>'
+        HtmlAttr(Lanes[i][0]) + '"><textarea class="swimlane-name-input" name="title" rows="2" dir="auto" required aria-label="' +
+        HtmlAttr(Words.Text('rename', 'Rename')) + '">' + E(Lanes[i][1]) + '</textarea><button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>'
     else
       Header := Header + '<span class="swimlane-header-name title">' + E(Lanes[i][1]) + '</span>';
     if CanExport or Writable then
@@ -17142,7 +17141,7 @@ begin
     else begin Code := 500; Error := 'Could not save'; end;
   end
   else if Action = 'title-swimlane' then
-    Code := SetViewSwimlaneTitle(T, S.UserId, BoardId, Request.ContentFields.Values['lane'], Title, Error)
+    Code := SetViewSwimlaneTitle(T, S.UserId, BoardId, Request.ContentFields.Values['lane'], StringReplace(StringReplace(Title, #13#10, #10, [rfReplaceAll]), #13, #10, [rfReplaceAll]), Error)
   else if Action = 'color-swimlane' then
     Code:=SetViewSwimlaneColor(T,S.UserId,BoardId,Request.ContentFields.Values['lane'],
       Request.ContentFields.Values['color'],Request.ContentFields.Values['clear']='1',Error)

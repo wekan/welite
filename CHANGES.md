@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve line breaks when renaming swimlanes.
+  Chromium and macOS WebKit verified the display, saved value, and
+  reopening the multiline editor.
+
 - Offer one multiline title or one list per nonblank line in the inline
   list composer. Both apps passed seven shared Chromium and macOS WebKit
   cases covering inline lists, cards, boards, and localized card controls.
