@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- WebKit tabs through the default board and checks that focused controls
+  are unobscured at their center.
+
 - Improve Add Card contrast, use native card section buttons and enlarge
   the custom-fields layout control. The shared WebKit axe scan checks
   the default board and opened card, and Enter and Space toggle Activities.

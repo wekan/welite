@@ -1000,3 +1000,4 @@ attachment-range-streaming.e2e.js
 45-axe-accessibility.e2e.js: the signed-out pages: sign in and register
 45-axe-accessibility.e2e.js: the board header controls have accessible landmarks, contrast and targets
 45-axe-accessibility.e2e.js: a board, and a card opened on it
+45-axe-accessibility.e2e.js: keyboard focus is never hidden
