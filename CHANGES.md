@@ -13,6 +13,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- macOS WebKit passed seven upstream profile and language cases in the HTML5
+  view. They cover saving a first email address, permitted username changes,
+  language preference, flags in left-to-right and right-to-left layouts,
+  and Venda and Central Atlas Tamazight board labels.
+
 - Move keyboard focus to the first Board View option when its popup opens.
   WebKit checks that the option is unobscured and Escape restores focus
   to the opener.
