@@ -52,6 +52,7 @@ with tempfile.TemporaryDirectory(prefix='wldbsnap-',dir=os.environ['TMPDIR']) as
                 assert command()['rows']==[['old']],'Handler failure cannot lose the transaction'
                 assert command(sql="/* prefix */ SELECT ';--not a command' AS value; -- tail")['rows']==[[';--not a command']]
                 assert command(sql="WITH a AS (SELECT 'quoted\"\r\n漢' value) SELECT value FROM a")['rows']==[['quoted"\r\n漢']]
+                assert command(sql="SELECT char(2) || '日本語 ^B'")['rows']==[['\x02日本語 ^B']]
                 assert command(sql='PRAGMA table_info(t)')['rows'][0][1]=='x'
                 assert command('writer-start')==dict(ok=True)
                 deadline=time.monotonic()+3

@@ -8,7 +8,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve control bytes in SQLite CLI CSV output so session identity and
   streamed rows match linked SQLite. Session, scan and snapshot tests passed
-  with both backends.
+  with both backends, including control bytes within a read snapshot. The
+  focused live FerretDB case also verified that concurrent writes leave
+  clone and export on one snapshot with CLI SQLite.
 
 - Give the shared HTTP fixture enough browser-session idle time to reach
   the locale checks after the REST-only cases. Check the HTTP status before
