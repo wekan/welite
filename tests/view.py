@@ -4291,11 +4291,17 @@ def http_checks(server, tmp, backend):
 
 
 def main():
+    backends = {'linked': [], 'cli': ['-dWLDB_CLI']}
+    selected = os.environ.get('WELITE_VIEW_BACKEND')
+    if selected is not None:
+        if selected not in backends:
+            raise SystemExit('WELITE_VIEW_BACKEND must be linked or cli')
+        backends = {selected: backends[selected]}
     base = Path(os.environ.get('TMPDIR') or tempfile.gettempdir())
     with tempfile.TemporaryDirectory(prefix='view.', dir=base) as name:
         tmp = Path(name)
         pure_checks(tmp)
-        for backend, flags in [('linked', []), ('cli', ['-dWLDB_CLI'])]:
+        for backend, flags in backends.items():
             out = tmp / ('build-' + backend)
             out.mkdir(parents=True, exist_ok=True)
             result = subprocess.run([FPC, *flags, '-B', '-FU' + str(out), '-FE' + str(out), str(ROOT / 'src/wlhttp.lpr')],
