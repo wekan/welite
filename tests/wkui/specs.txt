@@ -1019,3 +1019,4 @@ attachment-range-streaming.e2e.js
 attachment-thumbnail.e2e.js
 
 board-drag-settings.e2e.js: deny foreign board settings and disabled mixed drag, retain explicit menu moves
+board-drag-settings.e2e.js: disabled checklist items stay put on minicards and opened cards

@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verified in Chromium that disabling checklist item dragging keeps items
+  in place on minicards and open cards, with and without desktop handles.
+  Re-enabling dragging restores reordering.
+
 - Run the shared board drag settings test. Chromium verified that a board
   with card dragging disabled still accepts explicit menu moves.
 
