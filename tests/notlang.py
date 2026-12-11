@@ -40,3 +40,21 @@ def run(request,data,session):
     assert status==404 and headers['Content-Type'].startswith('application/json')
     assert isinstance(json.loads(body),dict)
     print('PASS: unknown UI tenant/route and inaccessible-board 404 metadata, query/posted/header language, no tenant creation or private content and JSON API errors')
+
+
+def check_admin_pages(request, session):
+    for path in ['/admin/settings/security', '/admin/settings/features', '/admin/problems/recovery']:
+        for tag in ['ar', 'fi']:
+            catalog = Path(__file__).resolve().parents[1] / 'i18n' / 'data' / f'{tag}.jsn'
+            title = html.escape(json.loads(catalog.read_text())["page-not-found"], quote=False).encode()
+            status, headers, body = request('GET', path + "?ui=html5&lang=" + tag, extra_headers={"Cookie": "meteor_login_token=" + session})
+            assert status == 404, (path, status)
+            assert headers['Content-Language'] == tag
+            assert 'Accept-Language' in headers['Vary']
+            doc = Document()
+            doc.feed(body.decode())
+            assert doc.html['lang'] == tag
+            assert (doc.html.get('dir') == 'rtl') == (tag == 'ar')
+            assert b'<h1>' + title + b'</h1>' in body
+            assert b'<title>' + title in body
+    print('PASS: localized Security, Features and Recovery 404 pages')

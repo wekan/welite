@@ -18922,7 +18922,13 @@ begin
     end;
     if Path='/admin/settings/security' then
     begin
-      if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'','',''))
+      if not IsSiteAdmin(T.Db, S.UserId) then
+      begin
+        Title := Words.Text('page-not-found', 'Page not found.');
+        LanguageHeaders(Response, Language);
+        Send(404, Page(Request, Language, Words, S, Title, '',
+          '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
+      end
       else Send(200, Page(Request, Language, Words, S, Words.Text('disable-all-import', 'Disable all import'), '',
         ImportSecurityContent(T.Db, Words), AdminQuickAccess(Words, Words.Text('settings', 'Settings'),
           Words.Text('features-security', 'Security'))));
@@ -18930,7 +18936,13 @@ begin
     end;
     if Path='/admin/settings/features' then
     begin
-      if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'','',''))
+      if not IsSiteAdmin(T.Db, S.UserId) then
+      begin
+        Title := Words.Text('page-not-found', 'Page not found.');
+        LanguageHeaders(Response, Language);
+        Send(404, Page(Request, Language, Words, S, Title, '',
+          '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
+      end
       else Send(200,Page(Request,Language,Words,S,Words.Text('features','Features'),'',
         MeetingFeaturesContent(T.Db,Words)));
       Exit;
@@ -18969,7 +18981,13 @@ begin
     // Admin Panel / Problems / Security Report (wlprob), a site admin's.
     if Path = '/admin/problems/recovery' then
     begin
-      if not IsSiteAdmin(T.Db,S.UserId) then Send(404,Page(Request,Language,Words,S,'', '', ''))
+      if not IsSiteAdmin(T.Db, S.UserId) then
+      begin
+        Title := Words.Text('page-not-found', 'Page not found.');
+        LanguageHeaders(Response, Language);
+        Send(404, Page(Request, Language, Words, S, Title, '',
+          '<div class="big-message quiet"><h1>' + E(Title) + '</h1></div>'));
+      end
       else Send(200, Page(Request, Language, Words, S, Words.Text('recoveryReportTitle', 'Recovery'), '',
         ImportRecoveryContent(T.Db, Words), AdminQuickAccess(Words, Words.Text('problems', 'Problems'), Words.Text('recoveryReportTitle', 'Recovery'))));
       Exit;

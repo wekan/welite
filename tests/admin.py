@@ -106,6 +106,8 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 return found.group(1).decode()
             admin = register('administrator')
             member = register('member')
+            from notlang import check_admin_pages
+            check_admin_pages(request, member)
             check_admin_tiers(request,tmp,admin)
             db = tmp/'data/local/files/db/wekan.db'
             with sqlite3.connect(db) as con:
