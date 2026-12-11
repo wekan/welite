@@ -27,7 +27,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Greedy and lazy finite and open-ended repeats of optional fixed-width
   literals work with and without PCRE2. The portable engine bounds
   expansion by the subject length and its existing memory budget for both
-  finite and open-ended counts.
+  finite and open-ended counts. Finite ranges can also repeat a lazy optional
+  sequence while preserving the capture required by a trailing anchor.
   Finite and open-ended repeats preserve the final capture of an optional
   fixed-width literal, including a greedy empty final iteration. Optional inner
   captures retain the last value they matched. The portable engine also

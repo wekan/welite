@@ -1862,7 +1862,7 @@ var
             OptionalMinWidth:=0;
             if not GroupSearchAnchor and
                (GroupWidth>1) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
-               not Atoms[GroupStart].Lazy then
+               ((RepeatMax<MaxInt) or not Atoms[GroupStart].Lazy) then
             begin
               // The optional wrapper covers the entire iteration. Use
               // the minimum width of its required consuming atoms.
