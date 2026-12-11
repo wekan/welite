@@ -21,7 +21,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Regression coverage verifies a 2,000-character nested exact literal
   repeat and a one-character-short subject, with and without PCRE2. The tests
   also verify the final iteration for numbered and named captures. Greedy, lazy, and
-  zero-minimum finite ranges over exact literals are also covered.
+  zero-minimum finite ranges over exact literals are also covered. Regression
+  tests also cover line and absolute anchors around these repeats.
 
 ## Atomic cross-board REST card moves
 

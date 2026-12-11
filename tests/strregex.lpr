@@ -668,5 +668,9 @@ begin
     '(?<last>a{1000}){1,2}?','i','[$<last>]','['+StringOfChar('a',1000)+']'+StringOfChar('A',1000));
   ExpectReplacement(StringOfChar('a',1000),
     '(a{1000}){0,2}?','','[$1]','[]'+StringOfChar('a',1000));
+  ExpectReplacement(StringOfChar('a',2000),'\A(?:a{1000}){2}\z','','X','X');
+  ExpectReplacement(StringOfChar('a',2000)+'!','\A(?:a{1000}){2}\z','','X',StringOfChar('a',2000)+'!');
+  ExpectReplacement('before'+#10+StringOfChar('a',2000)+#10+'after',
+    '^(?:a{1000}){2}$','m','X','before'+#10+'X'+#10+'after');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
