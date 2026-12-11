@@ -68,6 +68,9 @@ strict_shared = os.environ.get('WELITE_SHARED_SHORT_TEST') == '1'
 custom_field_lifecycle = os.environ.get('WELITE_SHARED_CUSTOM_FIELD_LIFECYCLE') == '1'
 graph_snapshot_only = os.environ.get('WELITE_SHARED_GRAPH_SNAPSHOT') == '1'
 relation_scope_only = os.environ.get('WELITE_SHARED_RELATION_SCOPE') == '1'
+definition_roundtrip = os.environ.get('WELITE_SHARED_DEFINITION_ROUNDTRIP') == '1'
+if definition_roundtrip and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only or relation_scope_only):
+    raise SystemExit('Run the definition round-trip fixture on its own')
 if relation_scope_only and (upstream or strict_shared or custom_field_lifecycle or graph_snapshot_only):
     raise SystemExit('Run the embedded selection relation fixture on its own')
 if graph_snapshot_only and (selected_backend != 'cli' or upstream or strict_shared or custom_field_lifecycle):
@@ -207,7 +210,7 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                         WEKAN_PLAYWRIGHT_ALL='0',WEKAN_PLAYWRIGHT_WORKERS='1'),
                         check=True)
                     continue
-                if custom_field_lifecycle:
+                if custom_field_lifecycle or definition_roundtrip:
                     password = {'bcrypt': '$2b$04$......................b8CYpLYfgS/XMWDCU3/.oCRJREnOf3y'}
                     client.command({'insert': 'users', 'documents': [
                         dict(_id='u', username='user', services=dict(password=password))]})
@@ -219,7 +222,13 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     app = start('')
                     status, _, body = request('POST', '/users/login', dict(username='user', password='test-password'))
                     assert status == 200, (backend, status, body)
-                    check_custom_api(request, client, database, json.loads(body)['token'], lifecycle_only=True)
+                    token = json.loads(body)['token']
+                    if definition_roundtrip:
+                        from defapi import run_shared as check_definitions
+                        check_definitions(lambda method, path, data: request(method, path, data, token),
+                                          client, database, 'b', 'u', roundtrip=True)
+                    else:
+                        check_custom_api(request, client, database, token, lifecycle_only=True)
                     continue
                 for extension in (('db',) if strict_shared else ('sqlite','db')):
                     fresh=out/('fresh-'+extension)

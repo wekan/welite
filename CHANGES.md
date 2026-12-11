@@ -208,7 +208,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Native SQLite preserves this metadata through definition creation,
   reads and board export. Shared writes carry the metadata in the
   embedded option. The native HTTP suite verified the create/read/export
-  round trip and rejection of malformed metadata without stored changes.
+  round trip and rejection of malformed metadata without stored changes. Native and shared linked SQLite also passed an
+  export/reimport round trip that remaps the definition ID and preserves
+  the settings. Run the isolated shared check with
+  `WELITE_SHARED_DEFINITION_ROUNDTRIP=1 python3 tests/shrhttp.py`.
 
 - Add an optional metadata column to native dropdown items. Existing
   SQLite stores upgrade in place, and definition reads include stored

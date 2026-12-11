@@ -3,7 +3,7 @@ import json
 from urllib.parse import quote, urlencode
 
 
-def exercise(call,board,snapshot,stored,fail,clear):
+def exercise(call,board,snapshot,stored,fail,clear,roundtrip=True):
     path='/api/boards/'+quote(board,safe='')+'/custom-fields'
     cases=[{},dict(currencyCode='EUR'),
            dict(stringtemplateFormat='__card__ + "漢"\n\'literal\'',stringtemplateSeparator=''),
@@ -25,12 +25,22 @@ def exercise(call,board,snapshot,stored,fail,clear):
         assert status==200,(status,body)
         result=json.loads(body)
         assert result.get('settings')==settings,(result,settings)
-        if any('openProjectHref' in item for item in settings.get('dropdownItems', [])):
+        if roundtrip and any('openProjectHref' in item for item in settings.get('dropdownItems', [])):
             export_path='/api/boards/'+quote(board,safe='')+'/export?attachments=false'
             status,_,body=call('GET',export_path,None)
             assert status==200,(status,body)
             exported=next(field for field in json.loads(body)['customFields'] if field['_id']==identity)
             assert exported['settings']==settings,exported
+            import_body={'board': {'title': 'Dropdown metadata round trip',
+                                   'customFields': [exported]}}
+            status,_,body=call('POST','/api/boards/import',import_body)
+            assert status==200,(status,body)
+            imported_id=json.loads(body)['_id']
+            status,_,body=call('GET','/api/boards/'+quote(imported_id,safe='')+'/export?attachments=false',None)
+            assert status==200,(status,body)
+            imported,=json.loads(body)['customFields']
+            assert imported['_id']!=identity and imported['settings']==settings,imported
+
 
         assert result['boardIds']==[board] and result['showOnCard'] is True,result
         assert isinstance(result['createdAt'],str) and result['createdAt'].endswith('Z'),result

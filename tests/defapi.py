@@ -117,7 +117,7 @@ def run_native(call, db, board, uid):
 
 
 
-def run_shared(call, client, db, board, uid):
+def run_shared(call, client, db, board, uid, roundtrip=False):
     def snapshot():
         with sqlite3.connect(db) as con:
             names=con.execute("SELECT table_name FROM _ferretdb_collections WHERE name IN ('customFields','activities','cards') ORDER BY name").fetchall()
@@ -142,12 +142,15 @@ def run_shared(call, client, db, board, uid):
             con.execute('CREATE TRIGGER def_fail AFTER '+event+' ON "'+name.replace('"','""')+'"'+(" WHEN json_array_length(NEW._ferretdb_sjson,'$.settings.dropdownItems')=2" if stage in ['dropdown','edit'] else '')+' BEGIN SELECT RAISE(FAIL,\'test definition failure\'); END')
     def clear():
         with sqlite3.connect(db) as con:con.execute('DROP TRIGGER def_fail')
-    exercise(call,board,uid,snapshot,verify,fail,clear)
+    if not roundtrip:
+        exercise(call,board,uid,snapshot,verify,fail,clear)
     def stored(identity,settings):
         document=client.find('customFields',identity)[0]
         assert document['settings']==settings,(document,settings)
         assert all(key not in document for key in ['currencyCode','stringtemplateFormat','stringtemplateSeparator','settings_json']),document
-    check_settings(call,board,snapshot,stored,fail,clear)
+    check_settings(call,board,snapshot,stored,fail,clear,roundtrip=roundtrip)
+    if roundtrip:
+        return
     check_append(call,board,snapshot,stored,fail,clear)
     check_edit(call,board,snapshot,stored,fail,clear)
     from dropapi import run_shared as check_dropdown_guards
