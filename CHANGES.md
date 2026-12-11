@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verified in macOS WebKit that reimporting a Linear CSV downloaded with
+  the Archive option restores the archived issue and its original timestamp.
+
 - Offer Linear CSV with archived issues in the board export menu. Chromium
   verified that the menu link downloads the archived issue and timestamp.
 
