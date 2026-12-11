@@ -1119,3 +1119,5 @@ weddy-specs/card-read-revision.e2e.js
 rest-revision.e2e.js: card REST edits apply all supplied fields under one revision
 rest-revision.e2e.js: #6970: bulk updates apply each card revision and merge supplied custom fields independently
 weddy-specs/cross-board-revision.e2e.js
+rest-ownership-selection.e2e.js: taking ownership from yourself preserves board membership
+rest-ownership-selection.e2e.js: ordinary users cannot request ownership transfer

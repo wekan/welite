@@ -1820,13 +1820,12 @@ begin
         ' AND (SELECT count(*) FROM board_members WHERE '+ActorScope+')<=1'+
         ' AND NOT EXISTS(SELECT 1 FROM board_members WHERE '+ActorScope+' AND NOT '+MemberKey+
         ') THEN 1 ELSE json(''Ownership membership changed'') END; ';
-      if Actor<>Target then
-        Sql:=Sql+'DELETE FROM board_members WHERE '+ActorScope+'; '+
-          'UPDATE board_members SET userId='+QuotedStr(Actor)+' WHERE '+Scope+'; '+
-          'SELECT CASE WHEN '+Authorization+' AND NOT EXISTS(SELECT 1 FROM board_members WHERE '+Scope+
-          ') AND (SELECT count(*) FROM board_members WHERE '+ActorScope+')=1'+
-          ' AND EXISTS(SELECT 1 FROM board_members WHERE '+ActorScope+' AND isAdmin=1 AND '+MemberKey+
-          ') THEN 1 ELSE json(''Ownership transfer failed'') END; ';
+      Sql:=Sql+'DELETE FROM board_members WHERE '+ActorScope+'; '+
+        'UPDATE board_members SET userId='+QuotedStr(Actor)+' WHERE '+Scope+'; '+
+        'SELECT CASE WHEN '+Authorization+' AND NOT EXISTS(SELECT 1 FROM board_members WHERE '+Scope+
+        ') AND (SELECT count(*) FROM board_members WHERE '+ActorScope+')=1'+
+        ' AND EXISTS(SELECT 1 FROM board_members WHERE '+ActorScope+' AND isAdmin=1 AND '+MemberKey+
+        ') THEN 1 ELSE json(''Ownership transfer failed'') END; ';
     end;
     if not Db.Exec(Sql+'COMMIT;') then raise Exception.Create('Ownership transfer failed');
     SendJson(Response,RowsAsIdTitle(Rows));
@@ -1867,6 +1866,7 @@ begin
       else if Action='enableLogin' then Flag:='0'
       else if Action='takeOwnership' then
       begin
+        if Target=Actor then begin SendJson(aResponse,'[]');Exit;end;
         TransferAdministeredBoards(T.Db,aResponse,Actor,Target,
           AuthSourceCondition(T.Db)+' AND '+Admin+
           ' AND (SELECT count(*) FROM users WHERE '+Scope+')=1');
