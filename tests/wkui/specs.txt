@@ -1046,3 +1046,4 @@ weddy-specs/comment-badge-tooltip.e2e.js
 weddy-specs/header-fullscreen.e2e.js
 weddy-specs/due-date-shortcuts.e2e.js
 weddy-specs/due-date-open-card.e2e.js
+weddy-specs/due-date-hover.e2e.js

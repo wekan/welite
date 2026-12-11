@@ -42,6 +42,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Edit due dates from hovered minicards with `d`.
+  Chromium and macOS WebKit verified opening the picker, saving and
+  reopening a date while keeping card details closed, and honoring the
+  keyboard preference.
+
 - Open the due-date editor on an open card with `d`.
   Chromium and macOS WebKit verified adding and reopening a due date,
   respecting the keyboard preference, and typing in an editor.

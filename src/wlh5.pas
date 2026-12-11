@@ -8141,7 +8141,7 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   Width, SharedWidth, LaneHeight: Integer; PlainLinks, PlainSource, LaneHasCurrent, WidthLocked, FixedWidth, PersonalWidth, AutoWidth, LaneHeightLocked: Boolean;
   HeightValue: Double;
   DesktopDragHandles: Boolean;
-  Shows: TMinicardShows; MiniRuleButtons, Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
+  Shows: TMinicardShows; DueDateEnabled: Boolean; MiniRuleButtons, Header, LaneColor, FilterCond, CardSort, SortSql, SelectedView, WipPopup, WipBadges, SummaryFieldScope, NumericBadge: string; Filter: TBoardFilter; Sections: TSectionBodies; CardCollapse, CardCollapsed, MinicardFolded, WipExceeded: Boolean;
   ScrumVisibility,ScrumValues,IssueBadge,CardKey,LabelMarkup,SourceLink,ParentPath,CoverPath,MiniListTitle,FieldMarkup,FieldBoard,FieldCard,SelectedSprint,SelectedRelease,SelectedEvent,ScrumLimit,SettingsPanel,SettingsAttr:string;
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
@@ -8333,6 +8333,7 @@ begin
   BoardDates := Writable and BoardCanEditCardText(Db, S.UserId, BoardId);
   DesktopDragHandles := (S.UserId <> '') and ProfileFlag(Db, S.UserId, 'showDesktopDragHandles');
   Shows := MinicardShows(Db, BoardId, S.UserId, BoardDates);
+  DueDateEnabled := Shows.SetDates and BoardAllows(Db, BoardId, 'allowsDueDate');
   MiniRuleButtons := '';
   if Writable and BoardSettingFlag(Db, BoardId, 'allowsCardButtonsOnMinicard', False) then
     MiniRuleButtons := RuleButtonsHtml(Db, BoardId, 'card', Words, True);
@@ -8659,7 +8660,11 @@ begin
         // A block that opens the card, as Weddy's and WeKan's minicard.
         Canvas := Canvas + '<div class="minicard-wrapper js-minicard" up-href="' +
           HtmlAttr(CardRoute(BoardId, B[0][2], Cards[k][0])) + '" up-follow up-clickable up-target=".board-wrapper" data-card="' +
-          HtmlAttr(Cards[k][0]) + '" data-card-id="' + HtmlAttr(Cards[k][0]) + '" data-sort="' + HtmlAttr(Cards[k][2]) +
+          HtmlAttr(Cards[k][0]) + '" data-card-id="' + HtmlAttr(Cards[k][0]) + '"' +
+          IfThen(DueDateEnabled,
+            ' data-url="/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(Cards[k][0]) + '/dates/due" data-date="' +
+            HtmlAttr(Cards[k][5]) + '" data-title="' + HtmlAttr(Words.Text('editCardDueDatePopup-title', 'Change due date')) + '"', '') +
+          ' data-sort="' + HtmlAttr(Cards[k][2]) +
           '"' + IfThen(Writable, ' data-selection-labels="'+HtmlAttr(Cards[k][29])+'" data-selection-members="'+HtmlAttr(Cards[k][30])+'"', '') +
           '>' + IfThen(Writable, SelectionCheckbox(Words, 'card', Cards[k][0], Cards[k][1]), '') +
           // Card colour, Show on Minicard (WeKan's minicard-<color>).
@@ -17295,6 +17300,22 @@ begin
     begin
       Response.Code := 303;
       Response.SetCustomHeader('Location', BoardRoute(BoardId, BoardSlug(T.Db, BoardId)));
+      SendResponse(Response);
+      Exit;
+    end;
+    if (Action = 'set-date') and (Request.QueryFields.Values['returnBoard'] = '1') then
+    begin
+      Back := BoardRoute(BoardId, BoardSlug(T.Db, BoardId));
+      for Path in ['view','text','labels','xlabels','labelMode','advanced','last','sort',
+        'dateField','dateFrom','dateTo','dateMissing','createdRecency','modifiedRecency',
+        'duePreset','dueFrom','dueUntil'] do
+        if Request.QueryFields.Values[Path] <> '' then
+        begin
+          Back := Back + IfThen(Pos('?', Back) = 0, '?', '&') + Path + '=' +
+            HTTPEncode(Request.QueryFields.Values[Path]);
+        end;
+      Response.Code := 303;
+      Response.SetCustomHeader('Location', Back);
       SendResponse(Response);
       Exit;
     end;
