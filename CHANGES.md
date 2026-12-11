@@ -2304,7 +2304,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   WebP DLL in Python so the server copies can be removed after shutdown.
 - Add a strict WebP HTTP test mode for verifying installed native codecs. The full
   macOS linked SQLite suite passed with this mode enabled, including a PNG to
-  WebP thumbnail and a WebP thumbnail round trip.
+  WebP thumbnail and a WebP thumbnail round trip. A standalone codec probe
+  also passed recognition and a 1×1 WebP round trip on macOS.
 
 - Load an optional `libwebp.dll` beside the Windows executable for WebP
   thumbnail decoding and encoding. Native Windows verification is pending.

@@ -59,6 +59,9 @@ available on PATH.
 Set `WELITE_TEST_REQUIRE_WEBP=1` when verifying a target with its WebP
 package installed. The HTTP test then requires WebP output instead of
 accepting the PNG fallback.
+For a focused codec check, compile `tests/wpthumb.lpr` with `fpc -Fusrc`
+and run it with a valid 1×1 WebP input and an output path. On Windows,
+place the DLL beside the probe executable.
 
 ### GIF and TIFF attachment previews
 
