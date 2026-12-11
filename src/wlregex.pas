@@ -1118,7 +1118,9 @@ var
   end;
 
   function ReplaceAtomSequence(ExpandExactCounts:Boolean):Boolean;
-  const MaxAtoms=200;
+  const DefaultMaxAtoms=200;
+    MaxExpandedAtoms=1000;
+    MaxExpandedCells=1000000;
   type
     TAtom=record
       Literal:Integer;
@@ -1151,6 +1153,7 @@ var
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
     Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
+    MaxAtoms,ExpansionLimit:SizeInt;
     MinWidth:Int64;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
     At,Index,AtomIndex,LastPosition,SpecialCount,LowFinish,HighFinish,
@@ -1658,6 +1661,9 @@ var
     while ByteAt<=Length(Value) do
     begin
       Offsets[LastPosition]:=ByteAt;
+    // Allow longer expansions on short inputs while bounding the extra
+    // suffix and capture table space. Keep the existing limit on long inputs.
+    MaxAtoms:=DefaultMaxAtoms;
       Scalars[LastPosition]:=ReadScalar(Value,ByteAt,Length(Value));
       if Scalars[LastPosition]<0 then Exit;
       Inc(LastPosition);
@@ -1915,8 +1921,13 @@ var
                 Captures[CaptureIndex].Skipped:=True;
               Continue;
             end;
+            ExpansionLimit:=MaxAtoms;
+            if Atom.Maximum<>MaxInt then
+              ExpansionLimit:=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition));
+            if RepeatMax>ExpansionLimit then Exit;
             ExtraAtoms:=(RepeatMax-1)*GroupWidth+RepeatMax-RepeatMin;
-            if Length(Atoms)+ExtraAtoms>MaxAtoms then Exit;
+            if Length(Atoms)+ExtraAtoms>ExpansionLimit then Exit;
+            MaxAtoms:=ExpansionLimit;
             SetLength(Atoms,Length(Atoms)+ExtraAtoms);
             // Work backwards so the source body remains intact until copied.
             BodyStart:=Length(Atoms);

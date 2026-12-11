@@ -356,6 +356,9 @@ begin
   ExpectReplacement(StringOfChar('a',300),'^(?<run>a+){0,1000}a$','','<$<run>>','<'+StringOfChar('a',299)+'>');
   ExpectReplacement('b','^(a+){0,1000}b$','','<$1>','<>');
   ExpectReplacement(StringOfChar('a',801),'^(?:a{2,3}){200,300}(a+)$','','<$1>','<a>');
+  ExpectReplacement(StringOfChar('a',801),'^(?:a{2,3}?){200,300}?(a+)$','','<$1>',
+    '<'+StringOfChar('a',401)+'>');
+  ExpectReplacement(StringOfChar('a',250)+'!','^(a{2,3}?){120,140}?!$','','<$1>','<aa>');
   ExpectReplacement(StringOfChar('a',901),'^(?:a{2,3}){200,300}$','','X',StringOfChar('a',901));
   ExpectReplacement('aaaaaaa','^(?:a{3,4}){1,2}$','','X','X');
   ExpectReplacement('aaaaa','^(?:a{3,4}){1,2}$','','X','aaaaa');

@@ -2269,6 +2269,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   received, start and end dates through REST. Restore a selected date
   after a later edit and undo or redo that restore.
 
+- Expand longer finite regex repeats in the portable String Template matcher
+  on short inputs. Tests verify nested lazy ranges with an inner minimum
+  greater than one, including suffix and iteration captures.
+
 - All 15 shared History cases for card and container fields, dependencies,
   voting, and planning poker passed in macOS WebKit on Weddy and WeLite.
 
