@@ -70,6 +70,8 @@ def run_native(call, db, uid):
             con.execute('INSERT INTO cards(id,title,listId,boardId,userId,createdAt,modifiedAt,dateLastActivity) VALUES(?,?,?,?,?,?,?,?)',(cid,cid,lid,bid,uid,'now','now','now'))
         con.execute('INSERT INTO custom_fields(id,name,type,modifiedAt) VALUES(?,?,?,?)',(FIELD,FIELD,'text','now'))
         con.execute('INSERT INTO custom_field_boards(customFieldId,boardId) VALUES(?,?)',(FIELD,BOARD))
+        con.executemany('INSERT INTO card_custom_field_values(cardId,customFieldId) VALUES(?,?)',
+                        [(cid, FIELD) for cid in IDS])
     def snapshot():
         with sqlite3.connect(db) as con:
             return tuple(con.execute('SELECT * FROM '+name+' ORDER BY 1,2').fetchall() for name in ['cards','card_custom_field_values','card_members','card_assignees'])

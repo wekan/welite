@@ -54,7 +54,12 @@ def exercise(call, base, snapshot, check, fail, un_fail, typed):
             assert post(kind, value)[0] == 500, (kind, value)
             assert snapshot() == before
     # An AFTER-write FAIL leaves a changed row until the transaction rolls back.
-    for operation in ['update', 'insert']:
+    operations = ['update', 'insert'] if typed else ['update']
+    if not typed:
+        before = snapshot()
+        assert post('failure', 'unattached')[0] == 409
+        assert snapshot() == before
+    for operation in operations:
         fail(operation)
         try:
             before = snapshot()
@@ -82,11 +87,23 @@ def run_native(request, db):
             con.execute('INSERT INTO custom_fields(id,name,type,modifiedAt) VALUES(?,?,?,?)', ('cust-' + kind, kind, typ,'now'))
             if kind != 'foreign':
                 con.execute("INSERT INTO custom_field_boards(customFieldId,boardId) VALUES(?,'cust-board')", ('cust-' + kind,))
+            if kind not in {'foreign', 'failure'}:
+                con.execute('INSERT INTO card_custom_field_values(cardId,customFieldId) VALUES(?,?)',
+                            ('cust-"漢', 'cust-' + kind))
     def call(method, path, data):
+        headers = None
+        if '/cards/' in path and (method == 'PUT' or (method == 'POST' and '/customFields/' in path)):
+            card_path = path.split('/customFields/', 1)[0]
+            status, revision_headers, body = call('GET', card_path, None)
+            if status == 200:
+                assert revision_headers.get('ETag'), (status, body)
+                headers = {'If-Match': revision_headers['ETag']}
         path += ('&' if '?' in path else '?') + 'token=' + login['token']
         if isinstance(data, str):
-            return request(method, path, data.encode(), content_type='application/x-www-form-urlencoded')
-        return request(method, path, json.dumps(data).encode() if isinstance(data, dict) else data)
+            return request(method, path, data.encode(), content_type='application/x-www-form-urlencoded',
+                           extra_headers=headers)
+        return request(method, path, json.dumps(data).encode() if isinstance(data, dict) else data,
+                       extra_headers=headers)
     def snapshot():
         with sqlite3.connect(db) as con:
             return con.execute("SELECT * FROM card_custom_field_values WHERE cardId=? ORDER BY customFieldId", ('cust-"漢',)).fetchall()
