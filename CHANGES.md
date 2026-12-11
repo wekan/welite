@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Three History cases passed on WeLite and Weddy in macOS WebKit. They
+  cover checklist edit previews and undo/redo, and restoration of BSON dates
+  while retaining date-shaped text.
+
 - The shared board drag settings suite passed all 70 Chromium cases through
   the normal WeLite manifest, including translated labels and independent
   settings persistence after reloading the board in 67 locales.
