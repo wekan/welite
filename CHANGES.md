@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Minicard and Rule browser coverage
+
+- Six shared tests passed in macOS WebKit on Weddy and WeLite. They
+  cover compact minicard layout with the caret and menu shown or hidden,
+  drag handle placement, Admin Panel updates on open boards, and a rule
+  that colors a card when it moves to a later list.
+
 ## Card dependency REST coverage
 
 - Both shared card dependency REST tests passed in macOS WebKit on
