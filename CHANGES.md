@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Live board date settings
+
+- Read both date-display settings from one shared settings snapshot during
+  live polling. The global, board and member date settings test passed in
+  macOS WebKit with linked SQLite.
+
 ## Shared browser runner on CLI SQLite
 
 - Select the CLI backend with `WELITE_WKUI_BACKEND=cli`. The runner checks

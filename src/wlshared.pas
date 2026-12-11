@@ -17,6 +17,7 @@ procedure PasswordPolicy(Db:TWLDb;out MinLength:Integer;out Enforce:Boolean);
 function SharedSettingOn(Db:TWLDb;const Key:string):Boolean;
 // A text of a shared store's site settings by its dotted path
 // (notificationDelivery.tray.grouping); '' without one.
+procedure SharedDateDisplaySettings(Db:TWLDb;out DateFormat:string;out Hidden:Boolean);
 function SharedSettingText(Db:TWLDb;const Path:string):string;
 // A shared store's document of Collection by its _id, as plain JSON; '' when
 // the store has no such collection or document (and in a WeLite store).
@@ -120,6 +121,22 @@ begin
     if Doc=nil then Exit;
     Value:=Doc.FindPath(Path);
     if (Value<>nil) and (Value.JSONType=jtString) then Result:=Value.AsString;
+  finally Doc.Free;end;
+end;
+
+procedure SharedDateDisplaySettings(Db:TWLDb;out DateFormat:string;out Hidden:Boolean);
+var Doc:TJSONObject;Snapshot:string;Value:TJSONData;
+begin
+  DateFormat:='';Hidden:=False;Doc:=nil;
+  try
+    try
+      if SharedStore(Db) then Doc:=ReadSettings(Db,Snapshot);
+    except Doc:=nil;end;
+    if Doc=nil then Exit;
+    Value:=Doc.Find('globalDateFormat');
+    if (Value<>nil) and (Value.JSONType=jtString) then DateFormat:=Value.AsString;
+    Value:=Doc.Find('hideDateFormat');
+    Hidden:=(Value<>nil) and (Value.JSONType=jtBoolean) and Value.AsBoolean;
   finally Doc.Free;end;
 end;
 

@@ -15893,7 +15893,7 @@ begin
 end;
 
 function BoardSignature(Db: TWLDb; const BoardId: string): string;
-var R: TWLRows; B, AnnBody, AnnVersion, SiteRaw, Column: string; AnnOn: Boolean; Site, Fields: TJSONData;
+var R: TWLRows; B, AnnBody, AnnVersion, SiteRaw, Column, DateFormat: string; AnnOn, HideDateFormat: Boolean; Site, Fields: TJSONData;
 begin
   B := QuotedStr(BoardId);
   // A soft delete and its undo change neither modifiedAt nor archived: the
@@ -15924,9 +15924,10 @@ begin
   // The announcement, read where it is kept (a shared store's board document).
   ReadBoardAnnouncement(Db, BoardId, AnnOn, AnnBody, AnnVersion);
   Result := Result + '|' + IfThen(AnnOn, '1', '0') + AnnVersion + ':' + AnnBody;
+  // Read both date-display settings from a single settings snapshot.
+  SharedDateDisplaySettings(Db, DateFormat, HideDateFormat);
   Result := Result + '|' + RulesSignature(Db, BoardId) +
-    // Admin Panel's date format draws every board's dates (wldatef).
-    '|' + SharedSettingText(Db, 'globalDateFormat') + IfThen(SharedSettingOn(Db, 'hideDateFormat'), '+', '-');
+    '|' + DateFormat + IfThen(HideDateFormat, '+', '-');
   SiteRaw := SharedFirstDocument(Db, 'settings');
   if SiteRaw <> '' then
   begin
