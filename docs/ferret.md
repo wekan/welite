@@ -1151,8 +1151,9 @@ All eight Windows x86/x64 linked/CLI disk/embedded cross-build variants also pas
 compilation and PE header/import inspection; platform runtime acceptance remains
 a separate gate.
 
-Explicit type changes, normalized-store typed migration/validation and selection
-clone/export compatibility still need a coordinated contract. A shared INSERT
+Explicit type changes and normalized-store typed migration and validation still
+need a coordinated contract. Later sections document typed selection export and
+clone coverage. A shared INSERT
 requires a usable definition; the independent normalized table still stores TEXT
 and its GET responses retain the existing text contract pending typed migration.
 The pinned FPC router copies raw captured route values into `Request.RouteParams`.
@@ -1190,9 +1191,10 @@ returns the maintained `_id`, `name`, `type` summary shape.
 `tests/defapi.py`, invoked by the native and real shared HTTP suites, covers every
 supported type, JSON/form/canonical/legacy options, authenticated attribution,
 malformed inputs and injected AFTER-write failures at all three stages. These
-checks concern the currently supported metadata. Definition settings/full payloads,
-edit/delete lifecycle and automatic-card policies still need source reconciliation;
-typed migration/explicit type changes and selection clone/export remain open too.
+checks concern the currently supported metadata. Later sections describe the
+implemented definition settings, update and deletion routes, and typed selection
+clone and export checks. Explicit type changes and broader automatic-card
+policies remain open.
 
 ## Nested custom-field setting columns
 

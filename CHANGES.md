@@ -103,6 +103,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared custom field storage
 
+- The live FerretDB HTTP lifecycle suite passed on macOS with linked and
+  CLI SQLite. It verified BSON null clearing, definition deletion with
+  rollback on failure, and multi-board authorization and card updates.
+
 - Apple Silicon macOS passed typed custom-field projection tests against
   177 Node.js date vectors and linked and CLI SQLite batch tests for FerretDB
   TEXT and JSONB. The tests covered missing and null values, malformed metadata,
