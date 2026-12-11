@@ -2668,6 +2668,7 @@ def http_checks(server, tmp, backend):
             assert request('GET', '/cdn/storage/attachments/' + pdf_id.decode(), cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, pdf_id.decode()), {}, cookie=owner)[0] == 200
             assert search_cards(term) == (200, [])
+        print(f'PASS: PDF search indexing, original download, and deletion ({backend} SQLite)')
         status, _, page, _ = upload('page.html', 'text/html', b'<script>alert(1)</script>', owner)
         html_att = [a for a in re.findall(rb'data-attachment="([^"]+)"', page) if a.decode() != att][0].decode()
         status, headers, body, _ = request('GET', '/cdn/storage/attachments/%s' % html_att, cookie=owner)
