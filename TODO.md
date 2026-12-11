@@ -233,7 +233,7 @@ so a WeKan link opens the same page in WeLite.
   more complex capture layouts or alternatives with different consuming widths. Extend
   repeat coverage beyond the current
   subject-length and memory budgets. This includes lazy ranges with an inner
-  minimum greater than one and more complex nullable bodies
+  minimum greater than one and nullable bodies beyond optional sequences
   when they exceed the bounded expansion budget;
   the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;

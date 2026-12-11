@@ -738,5 +738,9 @@ begin
       '((?<inner>a{600}b|c{601}d)?){2,}?','','[$1:$<inner>]',
       '['+StringOfChar('c',601)+'d:'+StringOfChar('c',601)+'d]'+StringOfChar('a',600)+'b');
   end;
+  ExpectReplacement(StringOfChar('a',1800),'((?<inner>a{600})?){2,1000}','','[$1:$<inner>]',
+    '[:'+StringOfChar('a',600)+']');
+  ExpectReplacement(StringOfChar('a',1800),'((?<inner>a{600})?){2,1000}?','','[$1:$<inner>]',
+    '['+StringOfChar('a',600)+':'+StringOfChar('a',600)+']'+StringOfChar('a',600));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.

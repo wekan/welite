@@ -1921,12 +1921,11 @@ var
             end;
             if MinWidth>0 then
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
-            else if RepeatMax=MaxInt then
-            begin
-              if OptionalMinWidth=0 then Exit;
-              // A greedy final empty iteration is observable in the outer capture.
-              RepeatMax:=Max(RepeatMin,(LastPosition-1) div OptionalMinWidth+Ord(CaptureIndex>=0));
-            end;
+            else if OptionalMinWidth>0 then
+              // The remaining iterations can only be empty. Keep one
+              // extra iteration to preserve a greedy final empty capture.
+              RepeatMax:=Min(RepeatMax,Max(RepeatMin,(LastPosition-1) div OptionalMinWidth+Ord(CaptureIndex>=0)))
+            else if RepeatMax=MaxInt then Exit;
             if RepeatMax<RepeatMin then
             begin
               SetLength(Atoms,GroupStart+1);
