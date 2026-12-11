@@ -2280,6 +2280,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   unavailable, with the same page, input, output and timeout limits.
   The linked SQLite HTTP suite passed with MuPDF 1.28.7 and no `pdftotext`,
   verifying search after upload and removal of indexed text after deletion.
+  On Unix, skip non-executable files on PATH so they cannot mask a usable
+  extractor later on PATH or prevent the MuPDF fallback.
 
 - Recognize .sunras, .im1, .im8 and .im24 uploads and the image/x-ora-rasf
   media type for Sun raster thumbnails and workbook previews.

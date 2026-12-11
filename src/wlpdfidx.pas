@@ -22,9 +22,26 @@ var Child: TProcess; Source: TPrivateTempStream; Text: TMemoryStream;
   Buffer: array[0..8191] of Byte;
 
   function FindExtractor(const Name: string): string;
+  {$IFDEF UNIX}
+  var Paths, Directory, Candidate: string; Separator: SizeInt;
+  {$ENDIF}
   begin
-    Result := FileSearch(Name + {$IFDEF WINDOWS}'.exe'{$ELSE}''{$ENDIF},
-      GetEnvironmentVariable('PATH'), False);
+    {$IFDEF UNIX}
+    Result := '';
+    Paths := GetEnvironmentVariable('PATH');
+    while Paths <> '' do
+    begin
+      Separator := Pos(':', Paths);
+      if Separator = 0 then Separator := Length(Paths) + 1;
+      Directory := Copy(Paths, 1, Separator - 1);
+      Delete(Paths, 1, Separator);
+      if Directory = '' then Continue;
+      Candidate := ExpandFileName(IncludeTrailingPathDelimiter(Directory) + Name);
+      if FileExists(Candidate) and (fpAccess(PChar(Candidate), X_OK) = 0) then Exit(Candidate);
+    end;
+    {$ELSE}
+    Result := FileSearch(Name + '.exe', GetEnvironmentVariable('PATH'), False);
+    {$ENDIF}
   end;
 
   function ReadAvailable(Pipe: TInputPipeStream): Integer;
