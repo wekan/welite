@@ -322,6 +322,11 @@ idle worker cleanup. No shared/history tables or missing optional auth tables ar
 Set `WELITE_SHARED_BACKEND=linked` or `WELITE_SHARED_BACKEND=cli` to run one
 shared HTTP backend. With the variable unset, the suite runs both and prints
 the backend name when each pass starts.
+The shared CLI suite builds and loads the WeLite SQLite extension. Use a
+`sqlite3` on PATH that supports extension loading. On macOS, the bundled
+`/usr/bin/sqlite3` may report `OMIT_LOAD_EXTENSION` in
+`PRAGMA compile_options`. The Homebrew SQLite CLI worked for the suite's
+startup and shared-store checks.
 
 `python3 tests/shrhttp.py` requires `FERRETDB` pointing to the maintained live
 FerretDB binary with live SQLite database and collection discovery
