@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Record a History checkpoint when undoing or redoing list deletion.
+  WebKit verifies that Ctrl+Z restores the list and adds a History row,
+  while Ctrl+Z in a text field leaves the board alone.
+
 - Choose fields when importing a WeKan export from a card, list, or
   swimlane menu. WebKit verifies that deselecting Comments excludes
   source comments from JSON and ZIP card imports, and that Close dismisses

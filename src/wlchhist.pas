@@ -12,7 +12,8 @@ procedure RecordAttachmentRemoval(Db:TWLDb;const UserId,BoardId,LaneId,ListId,Ca
 // restore. Appended to the board's hash chain as every row is. True when written.
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
   Previous,Next:TJSONData;const RestoredFromId:string='';const RestoredByUserId:string='';const CardId:string='';
-  const MutationGuard:string='1';const MutationSql:string='';const ListId:string='';const LaneId:string=''):Boolean;
+  const MutationGuard:string='1';const MutationSql:string='';const ListId:string='';const LaneId:string='';
+  Checkpoint:Boolean=False):Boolean;
 function RecordScrumReplayCheckpoint(Db:TWLDb; const UserId,Direction,OperationId,MutationSql:string; Source:TJSONObject):Boolean;
 function RecordScrumTransferHistory(Db:TWLDb; const UserId,BoardId,MutationGuard,MutationSql:string;
   Previous,Next:TJSONObject; const BatchId:string=''):Boolean;
@@ -560,12 +561,12 @@ begin
 end;
 
 function RecordHistoryRow(Db:TWLDb;const UserId,BoardId,EntityType,EntityId,Group,ChangeType:string;
-  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId,CardId,MutationGuard,MutationSql,ListId,LaneId:string):Boolean;
+  Previous,Next:TJSONData;const RestoredFromId:string;const RestoredByUserId,CardId,MutationGuard,MutationSql,ListId,LaneId:string; Checkpoint:Boolean):Boolean;
 begin
   Result:=False;
   if (UserId='') or (BoardId='') or (EntityId='') or (Group='') or (ChangeType='') then Exit;
   RecordLifecycleChange(Db,UserId,BoardId,ListId,LaneId,'','',EntityType,EntityId,CardId,'',False,Group,ChangeType,Previous,Next,
-    RestoredFromId,RestoredByUserId,@Result,MutationGuard,MutationSql);
+    RestoredFromId,RestoredByUserId,@Result,MutationGuard,MutationSql,'',Checkpoint);
 end;
 
 function RecordScrumReplayCheckpoint(Db:TWLDb; const UserId,Direction,OperationId,MutationSql:string; Source:TJSONObject):Boolean;

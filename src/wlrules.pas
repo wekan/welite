@@ -2795,8 +2795,9 @@ begin
   end;
 end;
 
-function ApplyListHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
-var ListId, BoardId, Batch, Markers, ListScope: string;
+function ApplyListHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string; Checkpoint:Boolean=False): Boolean;
+var ListId, BoardId, Batch, Markers, ListScope, Guard, Mutation: string;
+  Before, After, Flags: TJSONObject; PutBack:Boolean;
 begin
   Result := False; Error := '';
   if Str(Row, 'group') = 'title' then Exit(ApplyListFieldHistory(Db, UserId, Row, Direction, Error));
@@ -2805,25 +2806,41 @@ begin
   if (ListId = '') or (Batch = '') then Exit;
   ListScope := 'id=' + Q(ListId) + ' AND boardId=' + Q(BoardId);
   // A removal undone and a restore redone put it back; the other two delete it.
-  if (Direction = 'undo') = (Str(Row, 'changeType') = 'removed') then
+  PutBack := (Direction = 'undo') = (Str(Row, 'changeType') = 'removed');
+  if PutBack then
   begin
-    if Length(Db.Query('SELECT 1 FROM lists WHERE id=' + Q(ListId) + ' AND boardId=' + Q(BoardId) + ' AND deleteBatchId=' + Q(Batch) + ';')) <> 1 then
-    begin Error := 'history-conflict'; Exit; end;
-    Result := Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM lists WHERE ' +
-      ListScope + ' AND deleteBatchId=' + Q(Batch) + ') THEN 1 ELSE json(''List deletion changed'') END; ' +
-      'UPDATE cards SET deletedAt=NULL,deletedBy=NULL,deleteBatchId=NULL WHERE listId=' + Q(ListId) +
-      ' AND boardId=' + Q(BoardId) + ' AND deleteBatchId=' + Q(Batch) + '; UPDATE lists SET deletedAt=NULL,deletedBy=NULL,deleteBatchId=NULL ' +
-      'WHERE ' + ListScope + ' AND deleteBatchId=' + Q(Batch) + '; COMMIT;');
+    Guard := 'EXISTS(SELECT 1 FROM lists WHERE ' + ListScope + ' AND deleteBatchId=' + Q(Batch) + ')';
+    Markers := 'deletedAt=NULL,deletedBy=NULL,deleteBatchId=NULL';
+    ListScope := ListScope + ' AND deleteBatchId=' + Q(Batch);
   end
   else
   begin
-    if Length(Db.Query('SELECT 1 FROM lists WHERE id=' + Q(ListId) + ' AND boardId=' + Q(BoardId) + ' AND deletedAt IS NULL;')) <> 1 then
-    begin Error := 'history-conflict'; Exit; end;
+    Guard := 'EXISTS(SELECT 1 FROM lists WHERE ' + ListScope + ' AND deletedAt IS NULL)';
     Markers := 'deletedAt=' + Q(NowIso) + ',deletedBy=' + Q(UserId) + ',deleteBatchId=' + Q(Batch);
-    Result := Db.Exec('BEGIN IMMEDIATE; UPDATE cards SET ' + Markers + ' WHERE listId=' + Q(ListId) + ' AND boardId=' + Q(BoardId) +
-      ' AND deletedAt IS NULL; UPDATE lists SET ' + Markers + ' WHERE ' + ListScope + ' AND deletedAt IS NULL; COMMIT;');
+    ListScope := ListScope + ' AND deletedAt IS NULL';
   end;
-  if not Result then Db.Exec('ROLLBACK;');
+  Mutation := 'UPDATE cards SET ' + Markers + ' WHERE listId=' + Q(ListId) + ' AND boardId=' + Q(BoardId) +
+    IfThen(PutBack,' AND deleteBatchId='+Q(Batch),' AND deletedAt IS NULL') +
+    '; UPDATE lists SET ' + Markers + ' WHERE ' + ListScope + '; ';
+  if Checkpoint then
+  begin
+    Before:=TJSONObject.Create(['deleted',PutBack]);
+    After:=TJSONObject.Create(['deleted',not PutBack]);
+    Flags:=TJSONObject.Create(['undone',Direction='undo']);
+    try
+      if Direction='undo' then Flags.Add('undoneAt',NowMs);
+      Mutation:=Mutation+UpdateDocSql(Db,'changeHistory',Str(Row,'_id'),Flags,'{"undoneAt":"date","createdAt":"date"}');
+      Result:=RecordHistoryRow(Db,UserId,BoardId,'list',ListId,'lifecycle','restored',
+        Before,After,Str(Row,'_id'),UserId,'',Guard,Mutation,ListId,Str(Row,'swimlaneId'),True);
+    finally Flags.Free;After.Free;Before.Free;end;
+  end
+  else
+  begin
+    Result:=Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+      ' THEN 1 ELSE json(''List deletion changed'') END; '+Mutation+'COMMIT;');
+    if not Result then Db.Exec('ROLLBACK;');
+  end;
+  if not Result then Error:='history-conflict';
 end;
 
 // WeKan's server/lib/historyReadScope.js, for one caller: a row is readable
@@ -5908,7 +5925,11 @@ begin
       Applied:=ApplyContainerArchiveHistory(T.Db,UserId,Row,Direction,Error)
     else if (Str(Row, 'entityType') = 'swimlane') and (Str(Row, 'group') = 'title') then
       Applied := ApplyContainerTextHistory(T.Db, UserId, Row, Direction, Error)
-    else if Str(Row, 'entityType') = 'list' then Applied := ApplyListHistory(T.Db, UserId, Row, Direction, Error)
+    else if Str(Row, 'entityType') = 'list' then
+    begin
+      StackApplied:=Str(Row,'group')='lifecycle';
+      Applied:=ApplyListHistory(T.Db, UserId, Row, Direction, Error, StackApplied);
+    end
     else if (((Str(Row, 'entityType') = 'checklistItem') or (Str(Row, 'entityType') = 'checklist')) and
       (Str(Row, 'group') = 'checklists')) or
       ((Str(Row, 'entityType') = 'comment') and (Str(Row, 'group') = 'comments')) then

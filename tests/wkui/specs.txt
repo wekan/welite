@@ -506,6 +506,7 @@ calendar-mode.e2e.js
 time-view-title.e2e.js
 weddy-specs/27-multiboard-calendar.e2e.js
 weddy-specs/26-auto-list-width.e2e.js
+weddy-specs/24-history.e2e.js
 weddy-specs/25-live-keeps-details.e2e.js
 
 
