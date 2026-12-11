@@ -8,6 +8,7 @@ function StoreFilePath(const FilesDir,Kind,Id:string):string;
 function SendStoredDownload(Response:TResponse;const Path:string;const Name:string='';const PreviewType:string='';Request:TRequest=nil; Revalidate:Boolean=False):Boolean;
 procedure SendStoredStream(Response:TResponse;var Stream:TStream;const Name,PreviewType:string);
 function RasterAttachment(const FileType:string):Boolean;
+function AttachmentTagMatches(const Header,Tag:string):Boolean;
 // An SVG attachment as an image (server/lib/svgResponse.js): the whole file
 // sanitized on its way out, whatever is stored, under a policy that lets
 // nothing run or load, inline unless Download - a download is sanitized too.
@@ -15,6 +16,27 @@ function RasterAttachment(const FileType:string):Boolean;
 // there. Changed and Removed say whether the stored file had active content.
 function SendSvgImage(Response:TResponse;const Path,Name:string;Download:Boolean;out Changed:Boolean;out Removed:string):Boolean;
 implementation
+function AttachmentTagMatches(const Header,Tag:string):Boolean;
+var I, Start:Integer; Quoted:Boolean; Candidate:string;
+begin
+  if Trim(Header)='*' then Exit(True);
+  Start:=1;
+  Quoted:=False;
+  for I:=1 to Length(Header)+1 do
+  begin
+    if I<=Length(Header) then
+    begin
+      if Header[I]='"' then Quoted:=not Quoted;
+      if (Header[I]<>',') or Quoted then Continue;
+    end;
+    Candidate:=Trim(Copy(Header,Start,I-Start));
+    if Copy(Candidate,1,2)='W/' then Delete(Candidate,1,2);
+    if Candidate=Tag then Exit(True);
+    Start:=I+1;
+  end;
+  Result:=False;
+end;
+
 function RasterAttachment(const FileType:string):Boolean;
 begin
   Result:=(FileType='image/png') or (FileType='image/jpeg') or (FileType='image/pjpeg') or
@@ -193,7 +215,7 @@ begin
       Response.SetCustomHeader('Cache-Control','private, no-cache');
       Response.SetCustomHeader('Vary','Cookie, Authorization, X-Auth-Token');
       Response.SetCustomHeader('ETag',Tag);
-      if Request.IfNoneMatch=Tag then
+      if AttachmentTagMatches(Request.IfNoneMatch,Tag) then
       begin
         Response.Code:=304;
         Response.SendContent;

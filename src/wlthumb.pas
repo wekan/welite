@@ -12,7 +12,7 @@ function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const P
 
 implementation
 
-uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt;
+uses SysUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;
@@ -1964,7 +1964,7 @@ begin
     Response.SetCustomHeader('ETag', Tag);
     Response.SetCustomHeader('X-Content-Type-Options', 'nosniff');
     Response.SetCustomHeader('Content-Security-Policy', 'default-src ''none''; sandbox');
-    if Request.IfNoneMatch = Tag then
+    if AttachmentTagMatches(Request.IfNoneMatch, Tag) then
     begin
       Response.Code := 304;
       Response.SendContent;

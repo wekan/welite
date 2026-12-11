@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Accept weak, wildcard and list forms of If-None-Match on authorized
+  attachment originals and thumbnails.
+
 - Match the signed-out attachment response expected by the upstream
   thumbnail spec. Both cases passed in macOS WebKit, covering WebP output,
   access rules, private cache headers and conditional responses.
