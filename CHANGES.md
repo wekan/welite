@@ -2278,6 +2278,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Look for the pkgsrc WebP library on NetBSD. Native verification is pending.
 
+- Probe the OpenBSD ports and NetBSD pkgsrc WebP libraries in the HTTP test
+  suite so those systems can exercise WebP decoding and encoding.
+
 - Load an optional `libwebp.dll` beside the Windows executable for WebP
   thumbnail decoding and encoding. Native Windows verification is pending.
 

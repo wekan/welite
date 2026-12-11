@@ -45,6 +45,10 @@ def load_test_webp():
     webp = None
     if sys.platform.startswith(('linux', 'freebsd')):
         webp_libraries = ('libwebp.so.7',)
+    elif sys.platform.startswith('openbsd'):
+        webp_libraries = ('libwebp.so', '/usr/local/lib/libwebp.so')
+    elif sys.platform.startswith('netbsd'):
+        webp_libraries = ('libwebp.so.7', '/usr/pkg/lib/libwebp.so.7')
     elif sys.platform == 'darwin':
         webp_libraries = ('libwebp.7.dylib', '/opt/homebrew/opt/webp/lib/libwebp.7.dylib',
                           '/usr/local/opt/webp/lib/libwebp.7.dylib')
