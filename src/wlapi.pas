@@ -6595,6 +6595,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     if Delimiter>0 then SetLength(Path,Delimiter-1);
     Delimiter:=Pos('#',Path);
     if Delimiter>0 then SetLength(Path,Delimiter-1);
+    if (Path<>'') and (Path[Length(Path)]='/') then SetLength(Path,Length(Path)-1);
     Slash:=LastDelimiter('/',Path);
     Result:=Copy(Path,Slash+1,MaxInt);
   end;

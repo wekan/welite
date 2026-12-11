@@ -38,6 +38,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Resolve OpenProject import links with trailing slashes. Shared Chromium
+  coverage verified parent, sprint and version assignments.
+
 - Resolve OpenProject sprint and version links using records embedded
   anywhere in the work-package collection. Shared Chromium coverage verified
   a sprint record embedded in a different package from the one linking to it.
