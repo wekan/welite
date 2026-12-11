@@ -19037,8 +19037,8 @@ begin
   else SendCardById(aResponse,T.Db,CardId,UserId,False,BoardId);
 end;
 
-function CardListWithCounts(Db:TWLDb;const BoardId,Column,LocationId:string):string;
-var Rows:TWLRows; Row:TWLRow; Reply:TJSONArray; Card:TJSONObject;
+function CardListWithCounts(Db:TWLDb;const UserId,BoardId,Column,LocationId:string):string;
+var Rows:TWLRows; Row:TWLRow; Reply,Fields:TJSONArray; Card:TJSONObject; Policy:TFieldPolicy;
 begin
   Rows:=Db.Query('SELECT c.id,c.title,'+
     '(SELECT count(*) FROM card_comments m WHERE m.cardId=c.id AND m.boardId=c.boardId),'+
@@ -19046,6 +19046,9 @@ begin
     '(SELECT count(*) FROM checklist_items i WHERE i.cardId=c.id),'+
     '(SELECT count(*) FROM checklist_items i WHERE i.cardId=c.id AND i.isFinished=1),'+
     '(SELECT count(*) FROM attachments WHERE cardId=c.id AND boardId=c.boardId AND '+LiveAttachmentSQL(Db)+') '+
+    ',c.modifiedAt,c.dateLastActivity,'+
+    '(SELECT json_group_array(labelId) FROM card_labels WHERE cardId=c.id),'+
+    '(SELECT json_group_array(userId) FROM card_members WHERE cardId=c.id) '+
     'FROM cards c WHERE c.boardId='+QuotedStr(BoardId)+' AND c.'+Column+'='+QuotedStr(LocationId)+
     ' AND c.archived=0 AND c.deletedAt IS NULL ORDER BY c.sort;');
   Reply:=TJSONArray.Create;
@@ -19058,6 +19061,17 @@ begin
       Reply.Add(Card);
       if Row[3]='' then Card.Add('lastCommentAt',TJSONNull.Create)
       else Card.Add('lastCommentAt',Row[3]);
+      Card.Add('modifiedAt',Row[7]); Card.Add('dateLastActivity',Row[8]);
+      Card.Add('labelIds',GetJSON(Row[9])); Card.Add('members',GetJSON(Row[10]));
+      Policy:=TFieldPolicy.Create(Db,UserId,BoardId,Row[0]);
+      try
+        Fields:=ReadCustomFields(Db,Row[0]);
+        try
+          Policy.Redact(Fields);
+          Card.Add('customFields',Fields);
+          Fields:=nil;
+        finally Fields.Free;end;
+      finally Policy.Free;end;
     end;
     Result:=Reply.AsJSON;
   finally Reply.Free;end;
@@ -19069,7 +19083,7 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  SendJson(aResponse,CardListWithCounts(T.Db,aRequest.RouteParams['boardId'],
+  SendJson(aResponse,CardListWithCounts(T.Db,UserId,aRequest.RouteParams['boardId'],
     'listId',aRequest.RouteParams['listId']));
 end;
 
@@ -19107,7 +19121,7 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
-  SendJson(aResponse,CardListWithCounts(T.Db,aRequest.RouteParams['boardId'],
+  SendJson(aResponse,CardListWithCounts(T.Db,UserId,aRequest.RouteParams['boardId'],
     'swimlaneId',aRequest.RouteParams['swimlaneId']));
 end;
 
