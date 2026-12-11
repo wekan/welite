@@ -18902,7 +18902,7 @@ begin
   if WithRevision and not Db.BeginRead then
   begin SendError(aResponse,500,'Could not read card'); Exit; end;
   try
-    ReadSql:='SELECT id,title,description,listId,swimlaneId,boardId,color,isOvertime,json_quote(sort),parentId FROM cards WHERE deletedAt IS NULL AND id='+QuotedStr(CardId);
+    ReadSql:='SELECT id,title,description,listId,swimlaneId,boardId,color,isOvertime,json_quote(sort),parentId,dueAt FROM cards WHERE deletedAt IS NULL AND id='+QuotedStr(CardId);
     if RequiredBoardId<>'' then ReadSql:=ReadSql+' AND boardId='+QuotedStr(RequiredBoardId);
     if ActiveListId<>'' then ReadSql:=ReadSql+' AND listId='+QuotedStr(ActiveListId)+' AND archived=0';
     R:=Db.Query(ReadSql+' LIMIT 1;');
@@ -18912,7 +18912,8 @@ begin
       O.Add('_id', R[0][0]); O.Add('title', R[0][1]); O.Add('description', R[0][2]);
       O.Add('listId', R[0][3]); O.Add('swimlaneId', R[0][4]); O.Add('boardId', R[0][5]);
       O.Add('color', R[0][6]); O.Add('isOvertime', R[0][7]='1'); O.Add('sort',GetJSON(R[0][8]));
-      ParentId:=R[0][9];
+      if WithRevision and (R[0][10]<>'') then O.Add('dueAt',R[0][10]);
+    ParentId:=R[0][9];
       if (ParentId<>'') and (Pos(#0,ParentId)=0) then
       begin
         L:=Db.Query('SELECT boardId FROM cards WHERE id='+QuotedStr(ParentId)+' AND deletedAt IS NULL;');
@@ -19200,7 +19201,7 @@ var T:TWLTenant; UserId,CardId,BoardId,Sets,Relations,Scope,ArchiveSql,ArchiveGu
   HasArchive,Archive,WasArchived,HasEdits,HasOvertime,HasSort,HasTitle:Boolean;Body,Decorations:TJSONObject;Input:TJSONData;
   FieldName,FieldSets,Literal:string;HasDate:Boolean;SortNumber,SpentHours:Double;NumberFormat:TFormatSettings;
   Code:Integer;MoveError:string;HasDescription,HasColor,HasCompletion,OldDone,Done,OldOvertime,Overtime,HasSpentTime:Boolean;NewTitle,NewDescription,OldTitle,OldDescription,NewColor,OldColor,OldSpentTime,NewSpentTime:string;
-  RelationSnapshot, RelationGuard, RelationColumn: string; RelationRows:TWLRows;
+  RelationSnapshot, RelationGuard, RelationColumn, Revision, RevisionGuard: string; RelationRows:TWLRows;
   RequestedSets, OldSets, NewSets:TCardRelationSets; RelationIndex:Integer;
   BeforeSet,AfterSet:TJSONObject;
   BeforeTime,AfterTime:TJSONObject; TimeRows,OldDates,ArchiveRows:TWLRows; DateIndex:Integer; DateWrites:array[0..3] of string;
@@ -19331,6 +19332,10 @@ begin
     if not ApiBoardGuard(T,aRequest,aResponse,UserId,CardNotFound) then Exit;
     Scope:=Scope+' AND listId='+QuotedStr(aRequest.RouteParams['listId']);
   end;
+  if Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1 then
+  begin SendJson(aResponse,CardNotFound,404);Exit;end;
+  Revision:=ResourceRevision(T.Db,'cards',CardId,RevisionGuard);
+  if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
   NewBoardId:=BodyField(aRequest,'newBoardId');
   NewListId:=BodyField(aRequest,'newListId');
   NewLaneId:=BodyField(aRequest,'newSwimlaneId');
@@ -19431,11 +19436,13 @@ begin
       if DateWrites[DateIndex]<>'' then
         TextActivities:=TextActivities+CardDateActivitySql(T.Db,UserId,BoardId,OldDates[0][4],CardId,Scope,
           DateFields[DateIndex],DateWrites[DateIndex],Stamp);
-  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+
+  if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM cards WHERE '+Scope+ArchiveGuard+' AND '+RevisionGuard+
     ')=1 THEN 1 ELSE json(''Card edit scope changed'') END; '+RelationGuard+TextActivities+Sets+ArchiveSql+Relations+' COMMIT;') then
   begin
     T.Db.Exec('ROLLBACK;');
-    if HasTitle and (Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1) then
+    if ResourceRevision(T.Db,'cards',CardId,RevisionGuard)<>Revision then
+      SendError(aResponse,412,'Revision no longer matches')
+    else if HasTitle and (Length(T.Db.Query('SELECT id FROM cards WHERE '+Scope+';'))<>1) then
       SendJson(aResponse,CardNotFound,404)
     else SendError(aResponse,500,'Could not edit card');
     Exit;

@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Conditional REST card field updates
+
+- Card field updates require a current If-Match header. SQLite checks the
+  revision in the same transaction that writes the fields, and stale
+  requests return HTTP 412.
+
 ## REST card read revisions
 
 - Direct and list-scoped card reads return the same revision and ETag

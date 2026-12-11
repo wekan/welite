@@ -1116,3 +1116,4 @@ weddy-specs/board-view-width-revision.e2e.js
 rest-revision.e2e.js: revision-protected settings and label deletion update only the expected board
 weddy-specs/label-history-origin.e2e.js
 weddy-specs/card-read-revision.e2e.js
+weddy-specs/card-write-revision.e2e.js
