@@ -28,7 +28,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Revalidate authorized HTML5 attachment downloads with a content ETag.
   Linked and CLI SQLite HTTP tests verify 304 responses, private cache
   headers, byte range responses, and refusal of unauthorized requests. A
-  matching strong If-Range validator also allows a partial download.
+  matching strong If-Range validator also allows a partial download. The
+  linked SQLite HTTP suite verifies matching, weak and stale validators
+  and the 403 response for missing or invalid credentials.
 
 - Revalidate authorized thumbnails with a content ETag and private cache
   policy. Linked and CLI SQLite HTTP tests verify a bodyless 304 and confirm

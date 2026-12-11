@@ -2108,6 +2108,16 @@ def http_checks(server, tmp, backend):
         status, range_headers, partial, _ = request('GET', original_url, cookie=owner, headers={'Range': 'bytes=0-7'})
         assert status == 206 and partial == dot_png[:8]
         assert range_headers['Cache-Control'] == 'private, no-cache'
+        etag = headers['ETag']
+        for if_range, expected, expected_body in (
+            (etag, 206, dot_png[:8]),
+            ('W/' + etag, 200, dot_png),
+            ('"stale"', 200, dot_png),
+        ):
+            status, _, attachment_bytes, _ = request(
+                'GET', original_url, cookie=owner, headers={'Range': 'bytes=0-7', 'If-Range': if_range})
+            assert (status, attachment_bytes) == (expected, expected_body)
+        print('PASS: attachment If-Range validators (%s SQLite)' % backend)
         def png_chunk(kind, payload):
             return struct.pack('>I', len(payload)) + kind + payload + struct.pack('>I', zlib.crc32(kind + payload))
         large_png = (b'\x89PNG\r\n\x1a\n' + png_chunk(b'IHDR', struct.pack('>IIBBBBB', 640, 320, 8, 2, 0, 0, 0))
@@ -2694,7 +2704,7 @@ def http_checks(server, tmp, backend):
         # Negative: no file to a non-member, nor without the cookie; no upload by
         # Comment only or a non-member; no delete by a non-member.
         assert request('GET', '/cdn/storage/attachments/%s' % att, cookie=stranger)[0] == 404
-        assert request('GET', '/cdn/storage/attachments/%s' % att)[0] == 404
+        assert request('GET', '/cdn/storage/attachments/%s' % att)[0] == 403
         assert upload('x.txt', 'text/plain', b'x', commenter)[0] == 403
         assert upload('x.txt', 'text/plain', b'x', stranger)[0] == 403
         assert request('POST', card_path + '/attachments', {'file': 'x'}, cookie=owner)[0] == 400, 'no file, no upload'
@@ -3038,7 +3048,7 @@ def http_checks(server, tmp, backend):
             status, _, body, _ = request('GET', route_ % mine_att, headers=worker_auth)
             assert status == 200 and body == b'synthetic file', (route_, status)
         assert request('GET', '/cdn/storage/attachments/%s' % hidden_att, headers=auth)[0] == 200, 'negative: the owner reads it'
-        assert request('GET', '/cdn/storage/attachments/%s' % hidden_att, headers={'Authorization': 'Bearer nonsense'})[0] == 404
+        assert request('GET', '/cdn/storage/attachments/%s' % hidden_att, headers={'Authorization': 'Bearer nonsense'})[0] == 403
         # searchAttachmentDocumentText: a member's search (no extracted text in
         # a store of WeLite's own), a stranger's refused, a short one empty.
         doc_search = lambda args, who=owner: request('POST', '/_methods/searchAttachmentDocumentText', args, cookie=who, as_json=True)
