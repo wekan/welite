@@ -2273,6 +2273,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   on short inputs. Tests verify nested lazy ranges with an inner minimum
   greater than one, including suffix and iteration captures.
   Shared Chromium coverage checks both captures in minicards and card details.
+  The same budget handles long exact counts inside fixed-width repeated
+  groups and preserves captures from their last iteration.
 
 - All 15 shared History cases for card and container fields, dependencies,
   voting, and planning poker passed in macOS WebKit on Weddy and WeLite.

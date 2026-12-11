@@ -1999,10 +1999,12 @@ var
       // fixed-width matcher. Keep the compact atom if expansion would exceed
       // the atom budget.
       BodyStart:=Length(Atoms);
+      ExpansionLimit:=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition));
       if ExpandExactCounts and (Depth>0) and not Atom.Assertion and (Atom.Kind<>'R') and
          (Atom.Minimum=Atom.Maximum) and (Atom.Minimum>1) and
-         (BodyStart+Atom.Minimum<=MaxAtoms) then
+         (BodyStart+Atom.Minimum<=ExpansionLimit) then
       begin
+        MaxAtoms:=ExpansionLimit;
         SetLength(Atoms,BodyStart+Atom.Minimum);
         Atom.Minimum:=1;
         Atom.Maximum:=1;
