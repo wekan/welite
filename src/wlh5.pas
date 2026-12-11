@@ -15305,7 +15305,12 @@ begin
     S := Default(TWLSession);
     Signed := (Copy(Token, 1, 7) = 'Bearer ') and ValidateLoginToken(T.Db, Request, Trim(Copy(Token, 8, MaxInt)), S.UserId);
   end;
-  if Signed and (Pos(#0, P[3]) = 0) then
+  if not Signed then
+  begin
+    SendJsonAnswer(Response, 403, '{"error":"Forbidden"}');
+    Exit;
+  end;
+  if Pos(#0, P[3]) = 0 then
   begin
     // Unaliased: LiveAttachmentSQL names attachments itself.
     Rows := T.Db.Query('SELECT attachments.boardId,COALESCE(attachments.name,''''),COALESCE(attachments.type,''''),attachments.cardId FROM attachments ' +

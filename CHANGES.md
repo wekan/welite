@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Match the signed-out attachment response expected by the upstream
+  thumbnail spec. Both cases passed in macOS WebKit, covering WebP output,
+  access rules, private cache headers and conditional responses.
+
 - Revalidate authorized HTML5 attachment downloads with a content ETag.
   Linked SQLite HTTP tests verify 304 responses, private cache headers,
   unchanged byte range responses, and refusal of unauthorized requests.
