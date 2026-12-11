@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Add No due date and Overdue board filters.
+  Chromium and macOS WebKit verified keyboard selection, clearing the
+  filter and excluding cards without due dates from Overdue.
+
 - Give card titles a full-width editing area.
   Chromium and macOS WebKit verified editing across the title, cancelling,
   and dragging from the header row or dedicated handle according to preference.

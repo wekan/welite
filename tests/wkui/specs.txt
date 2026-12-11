@@ -1064,3 +1064,4 @@ weddy-specs/multiline-list-rename.e2e.js
 weddy-specs/board-view-settings-popup.e2e.js
 weddy-specs/popup-drag-handles.e2e.js
 weddy-specs/card-window-title-drag.e2e.js
+weddy-specs/due-date-native-filters.e2e.js

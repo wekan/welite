@@ -3216,7 +3216,8 @@ begin
   if Query = nil then Exit;
   ParseBoardDateRange(Db, BoardId, Query, Result);
   Candidate := Query.Values['duePreset'];
-  if ((Candidate = 'previousweek') or (Candidate = 'nextmonth')) and
+  if (Candidate = 'noDate') or (Candidate = 'past') then Result.DuePreset := Candidate
+  else if ((Candidate = 'previousweek') or (Candidate = 'nextmonth')) and
     TryISO8601ToDate(Query.Values['dueFrom'], DueStart, True) and
     TryISO8601ToDate(Query.Values['dueUntil'], DueEnd, True) and (DueStart < DueEnd) then
   begin
@@ -3328,7 +3329,11 @@ begin
     if Length(F.DateIds) = 0 then Result := Result + ' AND 0'
     else Result := Result + ' AND c.id IN (' + SqlList(F.DateIds) + ')';
   end;
-  if F.DuePreset <> '' then
+  if F.DuePreset = 'noDate' then
+    Result := Result + ' AND (c.dueAt IS NULL OR c.dueAt='''')'
+  else if F.DuePreset = 'past' then
+    Result := Result + ' AND julianday(c.dueAt) <= julianday(''now'')'
+  else if F.DuePreset <> '' then
     Result := Result + ' AND julianday(c.dueAt) >= julianday(' + QuotedStr(F.DueFrom) +
       ') AND julianday(c.dueAt) < julianday(' + QuotedStr(F.DueUntil) + ')';
   Result := Result + RecencySql('createdAt', F.CreatedRecency) + RecencySql('modifiedAt', F.ModifiedRecency);
@@ -3421,6 +3426,8 @@ begin
     RecencyGroup('modifiedAt', F.ModifiedRecency) +
     '<fieldset class="filter-native-group"><legend>' + E(Words.Text('due-date', 'Due date')) + '</legend>' +
     DueChoice('', 'js-due-unrestricted', 'filter-due-any', 'Any due date (including none)') +
+    DueChoice('noDate', 'js-toggle-no-due-date-filter', 'filter-no-due-date', 'No due date') +
+    DueChoice('past', 'js-toggle-overdue-filter', 'filter-overdue', 'Overdue') +
     DueChoice('previousweek', 'js-toggle-due-previous-week-filter', 'filter-due-previous-week', 'Due in the previous week') +
     DueChoice('nextmonth', 'js-toggle-due-next-month-filter', 'filter-due-next-month', 'Due next month') +
     '</fieldset>' + DateRangeForm + '<button class="js-clear-all" type="button">' +
