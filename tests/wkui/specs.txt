@@ -1078,4 +1078,5 @@ rest-attachment-list.e2e.js
 rest-card-related-counts.e2e.js
 rest-list-etags.e2e.js
 rest-board-card-deltas.e2e.js
+rest-board-members-6977.e2e.js
 rest-card-list-fields.e2e.js

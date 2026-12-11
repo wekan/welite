@@ -54,6 +54,7 @@ procedure ApiUsers(aRequest: TRequest; aResponse: TResponse);
 procedure ApiPublicBoards(aRequest: TRequest; aResponse: TResponse);
 procedure ApiUserBoards(aRequest: TRequest; aResponse: TResponse);
 procedure ApiBoard(aRequest: TRequest; aResponse: TResponse);
+procedure ApiBoardMembers(aRequest:TRequest;aResponse:TResponse);
 procedure ApiAddBoardMember(aRequest:TRequest;aResponse:TResponse);
 procedure ApiRemoveBoardMember(aRequest:TRequest;aResponse:TResponse);
 const
@@ -1915,6 +1916,85 @@ begin
   Result:=200;
 end;
 
+
+procedure ApiBoardMembers(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId,BoardId,BoardSql,BoardJson,Members,Role,CustomRole,RoleJson:string;
+    Rows:TWLRows; Row:TWLRow; Results:TJSONArray; Entry:TJSONObject; Allowed:Boolean;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  BoardId:=aRequest.RouteParams['boardId'];
+  if Pos(#0,BoardId)>0 then begin SendError(aResponse,404,'Board not found');Exit;end;
+  BoardSql:=QuotedStr(BoardId);
+  Rows:=T.Db.Query('SELECT id FROM boards WHERE id='+BoardSql+';');
+  if Length(Rows)=0 then begin SendError(aResponse,404,'Board not found');Exit;end;
+  // FerretDB stores members in array order. Standalone boards use insertion order.
+  if SharedStore(T.Db) then
+  begin
+    BoardJson:=SharedDocument(T.Db,'boards',BoardId);
+    if BoardJson='' then BoardJson:='{}';
+    Members:='SELECT key AS position,value AS member FROM json_each('+QuotedStr(BoardJson)+
+      ',''$.members'') WHERE type=''object''';
+  end else
+    Members:='SELECT rowid AS position,json_object(''userId'',userId,''isActive'',isActive,''isAdmin'',isAdmin,'+
+      '''isNormalAssignedOnly'',isNormalAssignedOnly,''isNoComments'',isNoComments,''isCommentOnly'',isCommentOnly,'+
+      '''isCommentAssignedOnly'',isCommentAssignedOnly,''isWorker'',isWorker,''isReadOnly'',isReadOnly,'+
+      '''isReadAssignedOnly'',isReadAssignedOnly) AS member FROM board_members WHERE boardId='+BoardSql;
+  if not IsSiteAdmin(T.Db,UserId) then
+  begin
+    Rows:=T.Db.Query('WITH members AS ('+Members+') SELECT '+
+      'CASE WHEN json_extract(member,''$.isNormalAssignedOnly'') OR json_extract(member,''$.isNoComments'')'+
+      ' OR json_extract(member,''$.isCommentOnly'') OR json_extract(member,''$.isCommentAssignedOnly'')'+
+      ' OR json_extract(member,''$.isWorker'') OR json_extract(member,''$.isReadAssignedOnly'') THEN 0 ELSE 1 END,'+
+      'CASE WHEN NOT coalesce(json_extract(member,''$.isAdmin''),0) THEN json_extract(member,''$.customRoleId'') END '+
+      'FROM members WHERE json_extract(member,''$.userId'')='+QuotedStr(UserId)+
+      ' AND json_extract(member,''$.isActive'')=1;');
+    Allowed:=False;
+    for Row in Rows do
+    begin
+      RoleJson:='';
+      if Row[1]<>'' then RoleJson:=SharedDocument(T.Db,'customBoardRoles',Row[1]);
+      if RoleJson='' then Allowed:=Row[0]='1'
+      else Allowed:=Length(T.Db.Query('SELECT 1 WHERE json_type('+QuotedStr(RoleJson)+
+        ',''$.capabilities.seesAllCards'')=''true'';'))=1;
+      if Allowed then Break;
+    end;
+    if not Allowed then begin SendError(aResponse,403,'Board access forbidden');Exit;end;
+  end;
+  Rows:=T.Db.Query('WITH members AS ('+Members+') SELECT json_object('+
+    '''userId'',json_extract(member,''$.userId''),''username'',u.username,'+
+    '''fullname'',json_extract(u.profile_json,''$.fullname''),''initials'',json_extract(u.profile_json,''$.initials'')),'+
+    'CASE WHEN json_extract(member,''$.isActive'')=1 THEN 1 ELSE 0 END,'+
+    'CASE WHEN json_extract(member,''$.isAdmin'') THEN ''board-admin'' '+
+    'WHEN json_extract(member,''$.isNormalAssignedOnly'') THEN ''normal-assigned-only'' '+
+    'WHEN json_extract(member,''$.isNoComments'') THEN ''no-comments'' '+
+    'WHEN json_extract(member,''$.isCommentOnly'') THEN ''comment-only'' '+
+    'WHEN json_extract(member,''$.isCommentAssignedOnly'') THEN ''comment-assigned-only'' '+
+    'WHEN json_extract(member,''$.isWorker'') THEN ''worker'' '+
+    'WHEN json_extract(member,''$.isReadOnly'') THEN ''read-only'' '+
+    'WHEN json_extract(member,''$.isReadAssignedOnly'') THEN ''read-assigned-only'' ELSE ''normal'' END,'+
+    'json_extract(member,''$.customRoleId'') FROM members LEFT JOIN users u ON u.id=json_extract(member,''$.userId'') '+
+    'ORDER BY position;');
+  Results:=TJSONArray.Create;
+  try
+    for Row in Rows do
+    begin
+      Entry:=GetJSON(Row[0]) as TJSONObject;
+      Results.Add(Entry);
+      Entry.Add('isActive',Row[1]='1');
+      Role:=Row[2]; CustomRole:=Row[3];
+      if Row[1]<>'1' then Entry.Add('role',TJSONNull.Create)
+      else
+      begin
+        if (Role<>'board-admin') and (CustomRole<>'') and
+          (SharedDocument(T.Db,'customBoardRoles',CustomRole)<>'') then Role:='custom:'+CustomRole;
+        Entry.Add('role',Role);
+      end;
+    end;
+    aResponse.CacheControl:='private, no-store';
+    SendJson(aResponse,Results.AsJSON);
+  finally Results.Free;end;
+end;
 
 procedure ApiBoardMembership(aRequest:TRequest;aResponse:TResponse;Add:Boolean);
 const Flags:array[0..7] of string=('isAdmin','isNoComments','isCommentOnly','isWorker',
