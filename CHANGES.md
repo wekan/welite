@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## HTML4 browser tests
 
+- The macOS SQLite CLI run passed Chromium checks for home and published
+  board language, the 320-pixel board viewport, minimap navigation, and
+  localized selection editing without JavaScript or cookies.
+
 - Restore Arabic navigation coverage for the native board and Designer
   forms. The full linked SQLite admin suite passed on macOS, including
   Chromium without JavaScript or cookies, physical RTL board and minimap
