@@ -18,7 +18,7 @@ function LeoBoard(Board:TJSONObject):string;
 function TaskwarriorBoard(Board:TJSONObject):string;
 function TodoistBoard(Board:TJSONObject):string;
 function MeisterTaskBoard(Board:TJSONObject):string;
-function LinearBoard(Board:TJSONObject):string;
+function LinearBoard(Board:TJSONObject; IncludeArchived:Boolean=False; IncludeDates:Boolean=True):string;
 function QuireBoard(Board:TJSONObject):string;
 function PivotalBoard(Board:TJSONObject):string;
 function RedmineBoard(Board:TJSONObject):string;
@@ -2439,7 +2439,7 @@ begin
   finally Numbers.Free; Tags.Free; Who.Free; LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free; end;
 end;
 
-function LinearBoard(Board:TJSONObject):string;
+function LinearBoard(Board:TJSONObject; IncludeArchived,IncludeDates:Boolean):string;
 var Lines, ListNames, LaneNames, LabelNames, UserNames:TStringList;
   Cards,Definitions,Sprints,Releases:TJSONArray; Card,Fields,Planning,Sprint,Milestone:TJSONObject; Values:TJSONData;
   Title, Team, Status, Owner, Creator, Tags, Key, Name, Finished, CanceledAt, Priority, Estimate,CycleNumber,CycleName,CycleStart,CycleEnd,MilestoneId,MilestoneName:string;
@@ -2480,7 +2480,7 @@ begin
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
-      if Card.Get('archived',False) then Continue;
+      if Card.Get('archived',False) and not IncludeArchived then Continue;
       Title:=Trim(Card.Get('title','')); if Title='' then Title:='Untitled';
       Status:=ListNames.Values[Card.Get('listId','')]; if Status='' then Status:='No status';
       Team:=LaneNames.Values[Card.Get('swimlaneId','')]; if Team='Default' then Team:='';
@@ -2543,7 +2543,7 @@ begin
         end;
         AddCsvRow(Lines,[Card.Get('_id',''),Team,Title,Card.Get('description',''),Status,Estimate,Priority,Fields.Get('Project ID',''),
           Fields.Get('Project',''),Creator,Owner,Tags,CycleNumber,CycleName,CycleStart,CycleEnd,DateText(Card.Get('createdAt','')),DateText(Card.Get('modifiedAt','')),
-          DateText(Card.Get('startAt','')),DateText(Fields.Get('Triaged','')),Finished,CanceledAt,'',DateText(Card.Get('dueAt',''),True),Card.Get('parentId',''),Fields.Get('Initiatives',''),MilestoneId,MilestoneName,Fields.Get('SLA Status','')],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
+          DateText(Card.Get('startAt','')),DateText(Fields.Get('Triaged','')),Finished,CanceledAt,IfThen(IncludeDates and Card.Get('archived',False),DateText(Card.Get('archivedAt','')),''),DateText(Card.Get('dueAt',''),True),Card.Get('parentId',''),Fields.Get('Initiatives',''),MilestoneId,MilestoneName,Fields.Get('SLA Status','')],29,'+-=@∑√∏<>＜＞≤≥＝≠±÷×');
       finally Fields.Free; end;
     end;
     Result:=Lines.Text;

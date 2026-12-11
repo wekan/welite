@@ -3431,7 +3431,7 @@ begin
   end;
 end;
 
-function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False):string;
+function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False; IncludeArchived:Boolean=False):string;
 var CreatedAt,ModifiedAt,SelectedFields:string; IncludeScrum:Boolean; Workflow:TJSONObject;
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
@@ -3464,7 +3464,7 @@ begin
     'todotxt': Result := TodoTxtBoard(Payload);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);
-    'linear': Result := LinearBoard(Payload);
+    'linear': Result := LinearBoard(Payload,IncludeArchived,(Fields='') or (Pos(',dates,',SelectedFields)>0));
     'quire': Result := QuireBoard(Payload);
     'pivotal': Result := PivotalBoard(Payload);
     'redmine': Result := RedmineBoard(Payload);
@@ -3525,7 +3525,7 @@ begin
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
     if Payload = nil then begin SendError(aResponse, 403, 'Board export forbidden'); Exit; end;
     try
-      Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload,Anonymize);
+      Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload,Anonymize,aRequest.QueryFields.Values['archived']='true');
     finally Payload.Free; end;
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
   aResponse.Code := 200;

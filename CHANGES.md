@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Support `archived=true` on Linear CSV downloads. Chromium verified that
+  the default exports active issues and that archive timestamps follow
+  date selection.
+
 - Import archived Linear issues with their archive status and original
   timestamp. Chromium verified that they stay out of active CSV exports.
 
