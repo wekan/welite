@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Use the first Scrum release assignment for Linear milestones and
+  OpenProject versions, with support for legacy single-release cards.
+  Shared Chromium coverage verified Linear, OpenProject and GitLab exports.
+
 - Export GitLab iterations from native SQLite boards and load planning only
   when Scrum is selected. Shared Chromium and native HTTP checks verified
   that the export includes selected planning and omits it otherwise.

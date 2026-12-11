@@ -10,6 +10,7 @@ type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
 
 function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject;
 
+function PrimaryScrumReleaseId(Planning:TJSONObject):string;
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
@@ -57,6 +58,21 @@ begin
   end;
   Result := StringReplace(Result, #10, '&#10;', [rfReplaceAll]);
   Result := StringReplace(Result, #9, '&#9;', [rfReplaceAll]);
+end;
+
+function PrimaryScrumReleaseId(Planning:TJSONObject):string;
+var Value:TJSONData; Values:TJSONArray; I:Integer;
+begin
+  Result:='';
+  Value:=Planning.Find('releaseId');
+  if (Value is TJSONString) and (Value.AsString<>'') then Exit(Value.AsString);
+  Values:=Planning.Get('releaseIds',TJSONArray(nil));
+  if Values=nil then Exit;
+  for I:=0 to Values.Count-1 do
+  begin
+    Value:=Values.Items[I];
+    if (Value is TJSONString) and (Value.AsString<>'') then Exit(Value.AsString);
+  end;
 end;
 
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
@@ -2511,7 +2527,7 @@ begin
               CycleStart:=PlanningDay(Sprint,'plannedStart'); CycleEnd:=PlanningDay(Sprint,'plannedEnd');
               Break;
             end;
-          Key:=Planning.Get('releaseId','');
+          Key:=PrimaryScrumReleaseId(Planning);
           if (Key<>'') and (Releases<>nil) then
             for J:=0 to Releases.Count-1 do
             begin

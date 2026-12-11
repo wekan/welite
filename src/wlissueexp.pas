@@ -12,7 +12,7 @@ function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
 
-uses Classes, Math, RegExpr, StrUtils, SysUtils;
+uses Classes, Math, RegExpr, StrUtils, SysUtils, wloutlineexp;
 
 procedure IndexNames(Source:TJSONArray; const Field:string; Target:TJSONObject);
 var K:Integer; Row:TJSONObject;
@@ -557,7 +557,7 @@ var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,V
   procedure PlanningLink(const Field,Relation:string; Index:TJSONObject);
   var Link:TJSONData;
   begin
-    Link:=Index.Find(Planning.Get(Field,''));
+    Link:=Index.Find(Field);
     if Link<>nil then Links.Add(Relation,Link.Clone);
   end;
 
@@ -589,8 +589,8 @@ begin
       Planning:=Card.Get('scrum',TJSONObject(nil));
       if Planning<>nil then
       begin
-        PlanningLink('sprintId','sprint',SprintLinks);
-        PlanningLink('releaseId','version',VersionLinks);
+        PlanningLink(Planning.Get('sprintId',''),'sprint',SprintLinks);
+        PlanningLink(PrimaryScrumReleaseId(Planning),'version',VersionLinks);
       end;
       CopyDate(Card,Entry,'dueAt','dueDate');
       CopyDate(Card,Entry,'startAt','startDate');
@@ -774,12 +774,7 @@ begin
       if GitLab and (Meta<>nil) then
       begin
         AddPlanning('scrumSprints',Meta.Get('sprintId',''),'iteration',True);
-        ReleaseID:=Meta.Get('releaseId','');
-        Values:=Meta.Find('releaseIds');
-        if (ReleaseID='') and (Values is TJSONArray) then
-          for J:=0 to Values.Count-1 do
-            if (Values.Items[J].JSONType=jtString) and (Values.Items[J].AsString<>'') then
-            begin ReleaseID:=Values.Items[J].AsString; Break; end;
+        ReleaseID:=PrimaryScrumReleaseId(Meta);
         AddPlanning('scrumReleases',ReleaseID,'milestone',False);
       end;
     end;
