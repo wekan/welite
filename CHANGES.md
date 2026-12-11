@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Five shared tests passed in macOS WebKit on WeLite and Weddy, covering
+  avatar URLs under a mounted path, same-origin lazy loading, password
+  submission by click and Enter, and session revocation after a password change.
+
 - Verified checkbox custom-field toggling, editing and removal from a card
   in Chromium on WeLite and Weddy.
 
