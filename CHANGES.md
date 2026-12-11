@@ -4,6 +4,13 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Avatar and password submit browser coverage
+
+- Shared macOS WebKit tests verify that stored avatar URLs follow the
+  active base path and lazy scripts load from the page origin. Two
+  browser fixtures also verify the shared password submit handler
+  receives one submission after either a click or Enter.
+
 ## Minicard and Rule browser coverage
 
 - Six shared tests passed in macOS WebKit on Weddy and WeLite. They
