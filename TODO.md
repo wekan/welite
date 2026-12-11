@@ -225,13 +225,11 @@ so a WeKan link opens the same page in WeLite.
   client collections.
   Extend imported people choices to external formats still missing them.
   Completed format mappings are recorded in CHANGES.md.
-  Remaining coverage includes export field groups and formats beyond those
-  verified in CHANGES.md, and inline Excel previews for formats
-  beyond the supported PNG, JPEG and BMP (including generic uploads), GIF on Linux and macOS (including generic uploads), WebP (including generic uploads), Netpbm (including generic PBM, PGM, PPM, PNM and visual PAM uploads), WBMP and QOI (including generic uploads), farbfeld (including validated generic uploads), uncompressed and RLE TGA (8/16-bit grayscale,
-  15/16/24/32-bit truecolor and indexed, including generic uploads), TIFF on Linux and macOS (including generic uploads), PNG- or bitmap-backed
-  ICO and CUR (including generic uploads), and packed, indexed and planar RGB PCX (including generic uploads).
-  Also left are additional History restore types, row summaries, and
-  native undo/redo coverage for additional fields and entities.
+  Extend export field groups and inline Excel previews to formats beyond
+  the verified coverage in [CHANGES.md](CHANGES.md).
+  Extend History with additional restore types, row summaries and native
+  undo/redo for additional fields and entities. Completed History work is
+  recorded in [CHANGES.md](CHANGES.md).
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   additional thumbnail decoders, WebP support on platforms beyond Linux,
   FreeBSD and macOS, and native verification of the FreeBSD WebP loader;
