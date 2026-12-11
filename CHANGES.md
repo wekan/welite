@@ -204,6 +204,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Native custom field storage
 
+- Validate OpenProject choice bindings, empty-choice resources, comment
+  keys, and scalar types when importing, creating, or updating custom-field
+  definitions. The normal and runtime-checked settings tests cover valid
+  values and malformed identifiers or unsupported types.
+
 - Validate Jira and OpenProject Boolean custom-field settings against
   WeKan's schema on import and definition create and update. The normal
   and runtime-checked settings tests accept both Boolean values and reject

@@ -141,11 +141,12 @@ begin
   end;
 end;
 function SettingsInput(Value:TJSONData;out Settings:TJSONObject):Boolean;
-const Strings:array[0..5] of string=('currencyCode','stringtemplateFormat','stringtemplateSeparator',
-  'jiraTimeField','jiraEstimateFieldId','jiraEstimateUnit');
+const Strings:array[0..9] of string=('currencyCode','stringtemplateFormat','stringtemplateSeparator',
+  'jiraTimeField','jiraEstimateFieldId','jiraEstimateUnit','openProjectChoiceBinding',
+  'openProjectEmptyChoiceResource','openProjectCommentKey','openProjectScalarType');
 const Booleans:array[0..5] of string=('jiraDateOnly','jiraDateTime','openProjectDateOnly',
   'openProjectDerivedDate','openProjectLink','openProjectFormattable');
-var Data,Item:TJSONData;Text:string;i,j:Integer;Seen:TStringList;
+var Data,Item:TJSONData;Text,Number:string;i,j:Integer;Seen:TStringList;
 begin
   Result:=False;Settings:=nil;
   try
@@ -194,6 +195,26 @@ begin
           for j:=13 to Length(Text) do if not (Text[j] in ['0'..'9']) then Exit;
         end;
         if (Strings[i]='jiraEstimateUnit') and (Utf16Length(Text)>80) then Exit;
+        if Strings[i]='openProjectChoiceBinding' then
+        begin
+          if Length(Text)<>64 then Exit;
+          for j:=1 to Length(Text) do if not (Text[j] in ['a'..'f','0'..'9']) then Exit;
+        end;
+        if Strings[i]='openProjectEmptyChoiceResource' then
+          if (Text<>'principals') and (Text<>'versions') and
+            (Text<>'custom_field_items') and (Text<>'custom_options') then Exit;
+        if Strings[i]='openProjectScalarType' then
+          if (Text<>'Integer') and (Text<>'Float') and (Text<>'Boolean') and
+            (Text<>'String') and (Text<>'DateTime') then Exit;
+        if Strings[i]='openProjectCommentKey' then
+        begin
+          if Copy(Text,1,11)='customField' then Number:=Copy(Text,12,MaxInt)
+          else if Copy(Text,1,13)='customComment' then Number:=Copy(Text,14,MaxInt)
+          else Exit;
+          if (Length(Number)<1) or (Length(Number)>16) then Exit;
+          if not (Number[1] in ['1'..'9']) then Exit;
+          for j:=2 to Length(Number) do if not (Number[j] in ['0'..'9']) then Exit;
+        end;
       end;
       Result:=True;
     except Result:=False;end;

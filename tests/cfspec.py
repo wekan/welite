@@ -18,6 +18,18 @@ boolean_settings = (
 )
 valid.extend(dict.fromkeys(boolean_settings, value) for value in (True, False))
 invalid.extend({key: value} for key in boolean_settings for value in (0, 1, 'true', None))
+valid.extend([
+    dict(openProjectChoiceBinding='a0' * 32, openProjectEmptyChoiceResource='custom_options',
+         openProjectCommentKey='customField1', openProjectScalarType='DateTime'),
+    dict(openProjectCommentKey='customComment' + '9' * 16),
+])
+invalid.extend([
+    dict(openProjectChoiceBinding='a' * 63), dict(openProjectChoiceBinding='A' * 64),
+    dict(openProjectEmptyChoiceResource='users'), dict(openProjectScalarType='datetime'),
+    dict(openProjectCommentKey='customField01'), dict(openProjectCommentKey='customField'),
+    dict(openProjectCommentKey='customComment' + '1' * 17), dict(openProjectCommentKey='customComment1a'),
+    dict(openProjectScalarType=None),
+])
 cases=[({},dict(ok=True,settings={}))]
 cases += [(dict(settings=value),dict(ok=True,settings=value)) for value in valid]
 cases += [(dict(settings=value),dict(ok=False)) for value in invalid]
