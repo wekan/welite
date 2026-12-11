@@ -17210,6 +17210,17 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; I: Integer;
 begin
   Result := '';
   if Values = nil then Exit;
+  if (Row.Get('entityType', '') = 'attachment') and (Row.Get('group', '') = 'lifecycle') then
+  begin
+    Value := Values.Find('deleted');
+    if (Value <> nil) and (Value.JSONType = jtBoolean) then
+    begin
+      if Value.AsBoolean then Result := Words.Text('history-change-removed', 'Removed')
+      else Result := Words.Text('history-change-restored', 'Restored');
+      if Values.Get('name', '') <> '' then Result := Values.Get('name', '') + ' '#$E2#$80#$94' ' + Result;
+      Exit;
+    end;
+  end;
   Value := Values.Find('value');
   if Row.Get('entityType', '') = 'card' then
     case Values.Get('field', '') of
