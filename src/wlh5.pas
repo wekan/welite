@@ -8194,6 +8194,8 @@ begin
       HtmlAttr(Words.Text('swimlane', 'Swimlane')) + '"><ul class="pop-over-list">' +
       IfThen(CanExport, '<li><a class="js-export-swimlane" href="#">' +
         E(Words.Text('export-swimlane', 'Export swimlane')) + '</a></li>', '') +
+      IfThen(Writable and not SharedSettingOn(Db,'disableAllImport'), '<li><a class="js-import-swimlane" href="#">' +
+        E(Words.Text('importSwimlanePopup-title','Import swimlane'))+'</a></li>', '') +
       IfThen(Writable, '<li><form class="js-swimlane-color-form" method="post" action="/b/' +
         HtmlAttr(HTTPEncode(BoardId)) + '/swimlanes/color" up-submit up-target=".board-wrapper">' +
         '<input type="hidden" name="lane"><label>' + E(Words.Text('setSwimlaneColorPopup-title','Choose a color')) +
@@ -8260,6 +8262,7 @@ begin
   if Writable and not SharedSettingOn(Db,'disableAllImport') then
     Details:=Details+'<template class="js-pop-over-template" data-pop="import-scope" data-board="'+HtmlAttr(BoardId)+
       '" data-title-list="'+HtmlAttr(Words.Text('importListPopup-title','Import list'))+
+      '" data-title-swimlane="'+HtmlAttr(Words.Text('importSwimlanePopup-title','Import swimlane'))+
       '" data-importing="'+HtmlAttr(Words.Text('importing','Importing...'))+
       '" data-done="'+HtmlAttr(Words.Text('import-done','Imported:'))+
       '" data-failed="'+HtmlAttr(Words.Text('import-scoped-failed','Import failed'))+
