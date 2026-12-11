@@ -887,8 +887,8 @@ end;
 procedure SendJsonAnswer(Response: TResponse; Code: Integer; const Json: string); forward;
 
 procedure SaveDeliveryMethod(Db:TWLDb; const UserId:string; Args:TJSONData; Response:TResponse);
-var Channel, Key, Value, Path, Profile, Current, BoardId, Target, TableName, SettingsColumn, Allowed, Scope, Candidate:string; Patch:TJSONObject; Item:TJSONData; I,J:Integer; Rows:TWLRows;
-  Valid, Site:Boolean;
+var Channel, Key, Value, Path, Profile, Current, BoardId, Target, TableName, SettingsColumn, Allowed, Scope, Candidate, IntegrationId:string; Patch:TJSONObject; Item:TJSONData; I,J:Integer; Rows:TWLRows;
+  Valid, Site, Integration, Shared:Boolean;
   procedure Invalid;
   begin SendJsonAnswer(Response,400,'{"error":"invalid-notification-delivery"}'); end;
 begin
@@ -898,6 +898,8 @@ begin
   begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
   Scope:=Args.Items[0].AsString;
   Site:=Scope='admin';
+  Integration:=Scope='integration';
+  Shared:=SharedStore(Db);
   BoardId:='';
   Target:='';
   if Args.Items[1] is TJSONString then Target:=Args.Items[1].AsString;
@@ -912,10 +914,29 @@ begin
     begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
     BoardId:=Target;
   end
+  else if Integration then
+  begin
+    IntegrationId:=Target;
+    if Shared then Value:=SharedDocument(Db,'integrations',Target)
+    else
+    begin
+      Rows:=Db.Query('SELECT document FROM integrations WHERE id='+QuotedStr(Target)+';');
+      Value:='';
+      if Length(Rows)=1 then Value:=Rows[0][0];
+    end;
+    if Value<>'' then
+    begin
+      Rows:=Db.Query('SELECT json_extract('+QuotedStr(Value)+',''$.boardId'');');
+      if Length(Rows)=1 then BoardId:=Rows[0][0];
+    end;
+    if (BoardId='') or ((BoardId='_global') and not IsSiteAdmin(Db,UserId)) or
+      ((BoardId<>'_global') and not BoardCanAdmin(Db,UserId,BoardId)) then
+    begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
+  end
   else if (Scope<>'member') or ((Target<>'') and (Target<>UserId)) then
   begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
   Channel:=Args.Items[2].AsString;
-  if not MatchStr(Channel,['email','tray','webhook']) then
+  if not MatchStr(Channel,['email','tray','webhook']) or (Integration and (Channel<>'webhook')) then
   begin SendJsonAnswer(Response,400,'{"error":"invalid-channel"}'); Exit; end;
   Patch:=nil;
   if Args.Items[3] is TJSONObject then Patch:=TJSONObject(Args.Items[3]);
@@ -977,7 +998,7 @@ begin
     end;
   end;
   Key:=QuotedStr('$.'+Path);
-  if Site and not SharedStore(Db) then
+  if Site and not Shared then
   begin
     Target:=QuotedStr(Channel);
     Candidate:='DELETE FROM _wl_delivery_defaults WHERE channel='+Target+';';
@@ -994,14 +1015,18 @@ begin
     SendJsonAnswer(Response,200,'{"result":'+IfThen(Current='','null',Current)+'}');
     Exit;
   end;
-  if Site then
+  if Shared and (Site or Integration) then
   begin
-    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''settings'';');
+    Rows:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name='+
+      QuotedStr(IfThen(Site,'settings','integrations'))+';');
     if Length(Rows)<>1 then
     begin SendJsonAnswer(Response,404,'{"error":"settings-not-found"}'); Exit; end;
     Target:=Rows[0][0];
     TableName:='"'+StringReplace(Target,'"','""',[rfReplaceAll])+'"';
-    Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+TableName+' LIMIT 1;');
+    Scope:='';
+    if Integration then Scope:=' WHERE json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(IntegrationId)+
+      ' AND json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId);
+    Rows:=Db.Query('SELECT json_extract(_ferretdb_sjson,''$._id'') FROM '+TableName+Scope+' LIMIT 1;');
     if Length(Rows)<>1 then
     begin SendJsonAnswer(Response,404,'{"error":"settings-not-found"}'); Exit; end;
     Profile:='wl_plain(json(_ferretdb_sjson))';
@@ -1011,7 +1036,8 @@ begin
     Candidate:='CASE WHEN '+Current+'=''{}'' THEN json_remove('+Profile+','+Key+
       ') ELSE json_set('+Profile+','+Key+',json('+Current+')) END';
     Candidate:='wl_sjson('+Candidate+',json(_ferretdb_sjson),''{}'')';
-    Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Rows[0][0]);
+    if Integration then Delete(Scope,1,7)
+    else Scope:='json_extract(_ferretdb_sjson,''$._id'')='+QuotedStr(Rows[0][0]);
     if not Db.Exec('UPDATE '+TableName+' SET _ferretdb_sjson=CASE WHEN wl_storage('+QuotedStr(Target)+
       ')=''blob'' THEN jsonb('+Candidate+') ELSE '+Candidate+' END WHERE '+Scope+';') then
     begin SendJsonAnswer(Response,500,'{"error":"Could not save"}'); Exit; end;
@@ -1023,16 +1049,22 @@ begin
   end;
   TableName:=IfThen(BoardId='','users','boards');
   SettingsColumn:=IfThen(BoardId='','profile_json','settings_json');
-  Target:=QuotedStr(IfThen(BoardId='',UserId,BoardId));
+  Target:='id='+QuotedStr(IfThen(BoardId='',UserId,BoardId));
+  if Integration then
+  begin
+    TableName:='integrations';
+    SettingsColumn:='document';
+    Target:='id='+QuotedStr(IntegrationId)+' AND boardId='+QuotedStr(BoardId);
+  end;
   Profile:='CASE WHEN json_valid('+SettingsColumn+') THEN '+SettingsColumn+' ELSE ''{}'' END';
   Key:=QuotedStr('$.'+Path);
   Current:='''{}''';
   if Patch<>nil then
     Current:='json_patch(COALESCE(json_extract('+Profile+','+Key+'),''{}''),'+QuotedStr(Patch.AsJSON)+')';
   Valid:=Db.Exec('UPDATE '+TableName+' SET '+SettingsColumn+'=CASE WHEN '+Current+'=''{}'' THEN json_remove('+
-    Profile+','+Key+') ELSE json_set('+Profile+','+Key+',json('+Current+')) END WHERE id='+Target+';');
+    Profile+','+Key+') ELSE json_set('+Profile+','+Key+',json('+Current+')) END WHERE '+Target+';');
   if not Valid then begin SendJsonAnswer(Response,500,'{"error":"Could not save"}'); Exit; end;
-  Rows:=Db.Query('SELECT json_extract('+SettingsColumn+','+Key+') FROM '+TableName+' WHERE id='+Target+';');
+  Rows:=Db.Query('SELECT json_extract('+SettingsColumn+','+Key+') FROM '+TableName+' WHERE '+Target+';');
   Current:='';
   if Length(Rows)=1 then Current:=Rows[0][0];
   SendJsonAnswer(Response,200,'{"result":'+IfThen(Current='','null',Current)+'}');

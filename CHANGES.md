@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Board admins can patch and reset integration webhook preferences
+  through setNotificationDelivery. WebKit verifies those updates in
+  the shared store and rejects setting an email channel on an integration.
+
 - Site admins can update shared-store notification defaults through
   setNotificationDelivery. WebKit checks partial updates, channel reset,
   and refusal for ordinary members. Native SQLite also persists and resets site
