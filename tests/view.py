@@ -1901,21 +1901,29 @@ def http_checks(server, tmp, backend):
         export_status, _, export_body, _ = request(
             'GET', '/api/boards/%s/export?attachments=false' % board_id, headers=auth)
         assert export_status == 200, (export_status, export_body)
-        exported_field = next(field for field in json.loads(export_body)['customFields']
+        exported_board = json.loads(export_body)
+        exported_field = next(field for field in exported_board['customFields']
                               if field['_id'] == option_id)
         assert exported_field['settings']['dropdownItems'] == reordered, exported_field
         import_status, _, import_body, _ = request(
             'POST', '/api/boards/import',
-            {'board': {'title': 'Edited dropdown native round trip', 'customFields': [exported_field]}},
+            {'board': exported_board},
             headers=auth, as_json=True)
         assert import_status == 200, (import_status, import_body)
         imported_board = json.loads(import_body)['_id']
         import_status, _, import_body, _ = request(
             'GET', '/api/boards/%s/export?attachments=false' % imported_board, headers=auth)
         assert import_status == 200, (import_status, import_body)
-        imported_field, = json.loads(import_body)['customFields']
+        imported_export = json.loads(import_body)
+        imported_field = next(field for field in imported_export['customFields']
+                              if field['name'] == exported_field['name'])
         assert imported_field['_id'] != option_id, imported_field
         assert imported_field['settings']['dropdownItems'] == reordered, imported_field
+        assignments = [(card['_id'], field['value']) for card in imported_export['cards']
+                       for field in card.get('customFields', []) if field['_id'] == imported_field['_id']
+                       and field['value'] is not None]
+        assert len(assignments) == 1 and assignments[0][0] != card_id, assignments
+        assert assignments[0][1] == blue['id'], assignments
         assert set_options(previous, previous) == 400
         current = previous[::-1]
         dropdown_db = data / 'local/files/db/wekan.db'
