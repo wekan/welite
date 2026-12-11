@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- The interrupted Scrum import recovery test passed in macOS WebKit on
+  both apps. It verifies refusal after a newer card edit and successful
+  recovery once the conflict is cleared.
+
 - The Pivotal Tracker stories CSV case passed in macOS WebKit on both apps,
   covering states, labels, comments and tasks.
 
