@@ -1205,7 +1205,7 @@ end;
 procedure ApiBoardDomains(aRequest:TRequest;aResponse:TResponse);
 const NotFound='{"error":"Board not found"}';
   Forbidden='{"error":"Only a board admin can change board domains"}';
-var T:TWLTenant;Actor,BoardId,Board,Domain,Scope,KeyScope,Permission,Bindings,Mutation,Guard,Method,AfterWrite:string;
+var T:TWLTenant;Actor,BoardId,Board,Domain,Scope,KeyScope,Permission,Bindings,Mutation,Guard,Method,AfterWrite,Normalize,Storage,Patch:string;
   Policy:TFieldPolicy;Selector:TSelectionScope;Rows:TWLRows;I:Integer;
   Reply:TJSONArray;Input:TJSONObject;Value:TJSONData;
 begin
@@ -1254,6 +1254,19 @@ begin
       begin SendError(aResponse,409,'Ambiguous domain');Exit;end;
       if (Method='DELETE') and (Length(Rows)=0) then
       begin SendJson(aResponse,'{"error":"Domain not found"}',404);Exit;end;
+      Normalize:='';
+      if (Method='POST') and (Length(Rows)=0) and SharedStore(T.Db) then
+      begin
+        Rows:=T.Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''boards'';');
+        if Length(Rows)<>1 then begin SendError(aResponse,500,'Could not locate board storage');Exit;end;
+        Storage:='"'+StringReplace(Rows[0][0],'"','""',[rfReplaceAll])+'"';
+        Patch:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.domains'',json(''[]'')),'+
+          'json(_ferretdb_sjson),''{}'')';
+        Normalize:='UPDATE '+Storage+' SET _ferretdb_sjson=CASE WHEN typeof(_ferretdb_sjson)=''blob'' THEN jsonb('+
+          Patch+') ELSE '+Patch+' END WHERE json_extract(_ferretdb_sjson,''$._id'')='+Board+
+          ' AND COALESCE(json_type(_ferretdb_sjson,''$.domains''),''null'')=''null''; ';
+        SetLength(Rows,0);
+      end;
       Bindings:='';for I:=0 to Selector.Bindings.Count-1 do Bindings:=Bindings+Selector.Bindings[I];
       if Method='DELETE' then
       begin
@@ -1269,7 +1282,7 @@ begin
       if not T.Db.Exec('BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+
         ' AND (SELECT count(*) FROM board_domains WHERE '+Guard+')='+IntToStr(Length(Rows))+
         ' AND (SELECT count(*) FROM board_domains WHERE '+KeyScope+' AND domain='+QuotedStr(Domain)+')='+IntToStr(Length(Rows))+
-        ' THEN 1 ELSE json(''Domain scope changed'') END; '+Mutation+Bindings+
+        ' THEN 1 ELSE json(''Domain scope changed'') END; '+Normalize+Mutation+Bindings+
         'SELECT CASE WHEN '+Permission+' AND '+AfterWrite+' THEN 1 ELSE json(''Domain write changed scope'') END; COMMIT;') then
       begin T.Db.Exec('ROLLBACK;');SendError(aResponse,409,'Could not save domains');Exit;end;
     end;

@@ -1085,6 +1085,8 @@ rest-comment-threads.e2e.js
 rest-swimlane-move.e2e.js
 rest-list-move.e2e.js
 rest-card-edits-http.e2e.js
+rest-board-domains-access.e2e.js: a board admin can add
+rest-board-domains-access.e2e.js: a site admin can remove
 rest-card-attachment-cascade-http.e2e.js
 rest-write-routes-404.e2e.js: swimlane and list deletions: missing, foreign and repeated are 404
 rest-card-archive.e2e.js: returns JSON 404 for missing, incorrectly scoped and wrong-state cards without writes

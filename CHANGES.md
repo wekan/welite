@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST board domain writes
+
+- Initialize missing or null domain lists in older board documents when
+  adding the first domain. Shared tests cover normalized names and
+  repeated deletion.
+
 ## REST list and swimlane deletion responses
 
 - Missing, foreign, and already-deleted containers return JSON 404.
