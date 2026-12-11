@@ -748,5 +748,10 @@ begin
     '['+StringOfChar('a',600)+':'+StringOfChar('a',600)+']');
   ExpectReplacement(StringOfChar('a',600),'^((?<inner>a{600})??){1,2}$','','[$1:$<inner>]',
     '['+StringOfChar('a',600)+':'+StringOfChar('a',600)+']');
+  // The maximum parseable counts must not corrupt the width bound or
+  // displace a suffix when the consuming iteration cannot fit.
+  ExpectReplacement('!','^((?:a{1000}b{1000})?){1,1000}!$','','[$1]','[]');
+  ExpectReplacement(StringOfChar('a',1000)+'!', '^((?:a{1000}b{1000})?){1,1000}!$','','X',
+    StringOfChar('a',1000)+'!');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
