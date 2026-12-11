@@ -8,6 +8,10 @@ def exercise(call,board,snapshot,stored,fail,clear):
     cases=[{},dict(currencyCode='EUR'),
            dict(stringtemplateFormat='__card__ + "漢"\n\'literal\'',stringtemplateSeparator=''),
            dict(dropdownItems=[]),dict(dropdownItems=[dict(_id='z',name='First 漢'),dict(_id='A',name='Second'),dict(_id='a',name='Case distinct')]),
+           dict(jiraDateOnly=True,jiraDateTime=False,openProjectDateOnly=True,
+                openProjectDerivedDate=False,openProjectLink=True,openProjectFormattable=False,
+                openProjectChoiceBinding='a0'*32,openProjectEmptyChoiceResource='versions',
+                openProjectCommentKey='customComment12',openProjectScalarType='Integer'),
            dict(jiraTimeField='remaining',jiraEstimateFieldId='customfield_12345678901234567890',jiraEstimateUnit='x'*78+'😀',future=dict(enabled=True,values=[None,'漢',3.5]))]
     for index,settings in enumerate(cases):
         data=dict(name='Settings '+str(index),type='currency',settings=settings,showOnCard=True)
@@ -32,6 +36,11 @@ def exercise(call,board,snapshot,stored,fail,clear):
              dict(jiraTimeField='estimate'),dict(jiraEstimateFieldId='customfield_'),
              dict(jiraEstimateFieldId='customfield_１２'),dict(jiraEstimateFieldId='customfield_'+'1'*21),
              dict(jiraEstimateUnit='x'*79+'😀')]
+    invalid.extend([
+        dict(jiraDateOnly='true'), dict(openProjectLink=1), dict(openProjectDateOnly=None),
+        dict(openProjectChoiceBinding='A'*64), dict(openProjectEmptyChoiceResource='users'),
+        dict(openProjectCommentKey='customField01'), dict(openProjectScalarType='integer'),
+    ])
     invalid += [dict(dropdownItems=value) for value in [None,{},False,'bad',[None],
         [dict(_id='one')],[dict(_id='',name='One')],[dict(_id='one',name=' ')],
         [dict(_id=1,name='One')],[dict(_id='one',name=1)],

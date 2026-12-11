@@ -208,6 +208,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   keys, and scalar types when importing, creating, or updating custom-field
   definitions. The normal and runtime-checked settings tests cover valid
   values and malformed identifiers or unsupported types.
+  The native HTTP suite also verifies a create/read round trip for these
+  settings and the Jira and OpenProject Boolean settings, and confirms
+  invalid requests leave stored records unchanged.
 
 - Validate Jira and OpenProject Boolean custom-field settings against
   WeKan's schema on import and definition create and update. The normal
