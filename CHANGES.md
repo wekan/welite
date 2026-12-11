@@ -38,6 +38,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve Linear project names, cycle names and numeric estimates in CSV
+  round trips, including cycle names on issues without a Scrum assignment.
+  The shared Linear and ClickUp Chromium cases passed.
+
 - Preserve Linear creation and start timestamps on CSV import. Shared
   Chromium coverage verified the round trip and omission when dates are excluded.
 

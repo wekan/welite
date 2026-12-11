@@ -8763,7 +8763,8 @@ end;
 
 function TaskExportCsvImport(const Source:TJSONData; const FormatName:string):TJSONObject;
 var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,CardFields,Sprints,Releases,PlanningCards:TJSONArray;
-  I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask,PriorityDefined,CanceledDefined:Boolean;
+  I:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask:Boolean;
+  Estimate:Double; Decimal:TFormatSettings;
   Unfinished,Cycles,Milestones:TStringList; PlanningLosses:string;
   function Cell(const Header:string):string;
   var C:Integer;
@@ -8778,6 +8779,21 @@ var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Card
     for C:=0 to Rows.Count-1 do if Rows.Objects[C].Get('_id','')=Id then Exit;
     Rows.Add(TJSONObject.Create(['_id',Id,Key,Value,'sort',Rows.Count]));
   end;
+  procedure AddTaskField(const Key,Name,Kind:string; Value:TJSONData);
+  var K:Integer;
+  begin
+    K:=0;
+    while (K<Definitions.Count) and (Definitions.Objects[K].Get('_id','')<>Key) do Inc(K);
+    if K=Definitions.Count then Definitions.Add(TJSONObject.Create(['_id',Key,'name',Name,'type',Kind]));
+    CardFields:=Card.Get('customFields',TJSONArray(nil));
+    if CardFields=nil then
+    begin
+      CardFields:=TJSONArray.Create;
+      Card.Add('customFields',CardFields);
+    end;
+    CardFields.Add(TJSONObject.Create(['_id',Key,'value',Value]));
+  end;
+
   function LinearTimestamp(const Column:string):string;
   var At:TDateTime;
   begin
@@ -8904,7 +8920,8 @@ begin
             (LinearTimestamp('Completed')='') and (LinearTimestamp('Canceled')='') and (Unfinished.IndexOf(Name)<0) then Unfinished.Add(Name);
         end;
       end;
-      BoardTitle:=''; PriorityDefined:=False; CanceledDefined:=False;
+      BoardTitle:='';
+      Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell(TitleColumn);
@@ -8962,11 +8979,7 @@ begin
           if TryStrToInt64(Cell('Time Spent'),Ms) and (Ms>0) then Card.Add('spentTime',Ms/3600000);
         end;
         if ((FormatName='linear') or (FormatName='clickup')) and (Priority<>'') and not SameText(Priority,'No priority') then
-        begin
-          if not PriorityDefined then Definitions.Add(TJSONObject.Create(['_id','priority','name','Priority','type','text']));
-          PriorityDefined:=True;
-          Card.Add('customFields',TJSONArray.Create([TJSONObject.Create(['_id','priority','value',Priority])]));
-        end;
+          AddTaskField('priority','Priority','text',TJSONString.Create(Priority));
         if FormatName='linear' then
         begin
           Raw:=LinearTimestamp('Created');
@@ -8976,21 +8989,20 @@ begin
           Ended:=LinearTimestamp('Completed'); Canceled:=LinearTimestamp('Canceled');
           if Ended='' then Ended:=Canceled;
           if Ended<>'' then Card.Add('endAt',Ended);
-          if Canceled<>'' then
+          if Canceled<>'' then AddTaskField('linear-canceled','Canceled','checkbox',TJSONBoolean.Create(True));
+          Raw:=Cell('Estimate');
+          if Raw<>'' then
           begin
-            if not CanceledDefined then
-            begin
-              Definitions.Add(TJSONObject.Create(['_id','linear-canceled','name','Canceled','type','checkbox']));
-              CanceledDefined:=True;
-            end;
-            CardFields:=Card.Get('customFields',TJSONArray(nil));
-            if CardFields=nil then
-            begin
-              CardFields:=TJSONArray.Create;
-              Card.Add('customFields',CardFields);
-            end;
-            CardFields.Add(TJSONObject.Create(['_id','linear-canceled','value',True]));
+            if TryStrToFloat(Raw,Estimate,Decimal) and not IsNan(Estimate) and not IsInfinite(Estimate) then
+              AddTaskField('linear-estimate','Estimate','number',TJSONFloatNumber.Create(Estimate))
+            else if Length(PlanningLosses)<12000 then
+              PlanningLosses:=PlanningLosses+'/rows/'+IntToStr(I)+'/Estimate: Linear estimate is not a number'+LineEnding;
           end;
+          Raw:=Cell('Project');
+          if Raw<>'' then AddTaskField('linear-project','Project','text',TJSONString.Create(Raw));
+          Raw:=Cell('Cycle Name');
+          if (Raw='') and (Cell('Cycle Number')<>'') then Raw:='Cycle '+Cell('Cycle Number');
+          if Raw<>'' then AddTaskField('linear-cycle','Cycle','text',TJSONString.Create(Raw));
         end;
         Parent:=Cell(ParentColumn);
         if (Parent<>'') and (Parent<>Id) then Card.Add('parentId',Parent);

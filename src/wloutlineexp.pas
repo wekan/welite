@@ -2511,7 +2511,8 @@ begin
         if (Priority<>'Urgent') and (Priority<>'High') and (Priority<>'Medium') and (Priority<>'Low') then
           Priority:='No priority';
         Estimate:=Fields.Get('Estimate','');
-        if not TryStrToFloat(Estimate,Number,Decimal) then Estimate:='';
+        if TryStrToFloat(Estimate,Number,Decimal) and not IsNan(Number) and not IsInfinite(Number) then
+          Estimate:=FloatToStr(Number,Decimal) else Estimate:='';
         Finished:=DateText('endAt'); CanceledAt:='';
         if Fields.Get('Canceled','')='true' then begin CanceledAt:=Finished; Finished:=''; end;
         CycleName:=Fields.Get('Cycle','');
