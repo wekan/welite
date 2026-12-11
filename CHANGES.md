@@ -21,8 +21,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   access rules, private cache headers and conditional responses.
 
 - Revalidate authorized HTML5 attachment downloads with a content ETag.
-  Linked SQLite HTTP tests verify 304 responses, private cache headers,
-  unchanged byte range responses, and refusal of unauthorized requests.
+  Linked and CLI SQLite HTTP tests verify 304 responses, private cache
+  headers, byte range responses, and refusal of unauthorized requests.
 
 - Revalidate authorized thumbnails with a content ETag and private cache
   policy. Linked and CLI SQLite HTTP tests verify a bodyless 304 and confirm
