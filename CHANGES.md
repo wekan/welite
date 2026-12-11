@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Save private board filter presets.
+  Chromium and macOS WebKit verified saving, reapplying after reload,
+  replacing by name, deleting, and keeping presets private to their owner.
+
 - Refresh active movement filters when history changes.
   Chromium and macOS WebKit verified that adding, deleting or redating a
   movement event updates the filtered board without a manual reload.

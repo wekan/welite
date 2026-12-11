@@ -3491,8 +3491,22 @@ begin
       '><span class="card-label square card-label-' + HtmlAttr(R[i][2]) + '"></span><span class="sidebar-list-item-description">' +
       E(R[i][1]) + '</span></label></li>';
   end;
+  Result := Result + '</ul><fieldset class="js-board-filter-presets" data-url="/b/' + HTTPEncode(BoardId) +
+    '/filter-presets" data-saved="' + HtmlAttr(Words.Text('filter-preset-saved', 'Filters saved.')) +
+    '" data-applied="' + HtmlAttr(Words.Text('filter-preset-applied', 'Saved filters applied.')) +
+    '" data-deleted="' + HtmlAttr(Words.Text('filter-preset-deleted', 'Saved filters deleted.')) +
+    '" data-error="' + HtmlAttr(Words.Text('filter-preset-error', 'Could not save or apply these filters.')) +
+    '"><legend>' + E(Words.Text('filter-preset-choose', 'Choose saved filters')) + '</legend>' +
+    '<form class="js-save-filter-preset"><label>' + E(Words.Text('filter-preset-name', 'Filter name')) +
+    '<input class="js-filter-preset-name" required maxlength="80"></label><p>' +
+    E(Words.Text('filter-preset-replace-hint', 'Private to you on this board. Saving the same name replaces it.')) +
+    '</p><button type="submit">' + E(Words.Text('filter-preset-save', 'Save current filters')) + '</button></form>' +
+    '<select class="js-filter-preset-select" aria-label="' + HtmlAttr(Words.Text('filter-preset-choose', 'Choose saved filters')) + '"></select>' +
+    '<button class="js-apply-filter-preset" type="button">' + E(Words.Text('apply', 'Apply')) + '</button>' +
+    '<button class="js-remove-filter-preset" type="button">' + E(Words.Text('delete', 'Delete')) + '</button>' +
+    '<p class="js-filter-preset-message" role="status"></p></fieldset>';
   // filterSidebar's Advanced Filter, with WeKan's help and the card dates hint.
-  Result := Result + '</ul><hr>' +
+  Result := Result + '<hr>' +
     PeopleGroup('member', Words.Text('filter-member-label', 'Filter by member'), Words.Text('filter-no-member', 'No member'), F.Members, F.NoMember) +
     PeopleGroup('assignee', Words.Text('filter-assignee-label', 'Filter by assignee'), Words.Text('filter-no-assignee', 'No assignee'), F.Assignees, F.NoAssignee) +
     PeopleGroup('creator', Words.Text('filter-creator-label', 'Filter by creator'), '', F.Creators, False) +
@@ -16689,12 +16703,72 @@ begin
   end;
 end;
 
+function ServeFilterPresets(Request: TRequest; Response: TResponse): Boolean;
+var P: TStringArray; T: TWLTenant; S: TWLSession; Scope, Name, Query, Id, Advanced: string;
+    Rows: TWLRows; Row: TWLRow; Items: TJSONArray; Fields: TStringList; Matches: TStringArray;
+begin
+  Result := False;
+  P := PathParts(Request.PathInfo);
+  if (Length(P) <> 3) or (P[0] <> 'b') or (P[2] <> 'filter-presets') then Exit;
+  Result := True;
+  Response.SetCustomHeader('Cache-Control', 'no-store');
+  if not (ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) and
+      BoardCanRead(T.Db, S.UserId, P[1])) then
+  begin SendJsonAnswer(Response, 404, '{"error":"Not found"}'); Exit; end;
+  if not T.Db.Exec('CREATE TABLE IF NOT EXISTS _wl_board_filter_presets (id TEXT PRIMARY KEY, boardId TEXT NOT NULL, ownerId TEXT NOT NULL, name TEXT NOT NULL, query TEXT NOT NULL)') then
+  begin SendJsonAnswer(Response, 500, '{"error":"Preset storage unavailable"}'); Exit; end;
+  Scope := 'boardId=' + QuotedStr(P[1]) + ' AND ownerId=' + QuotedStr(S.UserId);
+  if Request.Method = 'GET' then
+  begin
+    Items := TJSONArray.Create;
+    try
+      Rows := T.Db.Query('SELECT id,name,query FROM _wl_board_filter_presets WHERE ' + Scope + ' ORDER BY name');
+      for Row in Rows do Items.Add(TJSONObject.Create(['id', Row[0], 'name', Row[1], 'query', Row[2]]));
+      SendJsonAnswer(Response, 200, Items.AsJSON);
+    finally Items.Free; end;
+    Exit;
+  end;
+  if Request.Method <> 'POST' then
+  begin SendJsonAnswer(Response, 405, '{"error":"Method not allowed"}'); Exit; end;
+  if Request.ContentFields.Values['operation'] = 'delete' then
+  begin
+    Scope := Scope + ' AND id=' + QuotedStr(Request.ContentFields.Values['id']);
+    if Length(T.Db.Query('SELECT id FROM _wl_board_filter_presets WHERE ' + Scope)) = 0 then
+    begin SendJsonAnswer(Response, 404, '{"error":"Not found"}'); Exit; end;
+    if not T.Db.Exec('DELETE FROM _wl_board_filter_presets WHERE ' + Scope) then
+    begin SendJsonAnswer(Response, 500, '{"error":"Could not delete filter"}'); Exit; end;
+  end
+  else
+  begin
+    Name := Trim(Request.ContentFields.Values['name']);
+    Query := Request.ContentFields.Values['query'];
+    if (Name = '') or (Length(UTF8Decode(Name)) > 80) or (Pos(#0, Name + Query) > 0) or (Length(Query) > 16384) then
+    begin SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
+    Fields := TStringList.Create;
+    try
+      Fields.StrictDelimiter := True;
+      Fields.Delimiter := '&';
+      Fields.DelimitedText := Query;
+      Advanced := HTTPDecode(Fields.Values['advanced']);
+    finally Fields.Free; end;
+    if (Advanced <> '') and ((Length(Advanced) > 2000) or not AdvancedFilterCards(T.Db, P[1], Advanced, Matches)) then
+    begin SendJsonAnswer(Response, 400, '{"error":"Invalid preset"}'); Exit; end;
+    Id := Sha256Hex(S.UserId + #0 + P[1] + #0 + Name);
+    if not T.Db.Exec('INSERT INTO _wl_board_filter_presets(id,boardId,ownerId,name,query) VALUES (' +
+      QuotedStr(Id) + ',' + QuotedStr(P[1]) + ',' + QuotedStr(S.UserId) + ',' + QuotedStr(Name) + ',' + QuotedStr(Query) +
+      ') ON CONFLICT(id) DO UPDATE SET query=excluded.query') then
+    begin SendJsonAnswer(Response, 500, '{"error":"Could not save filter"}'); Exit; end;
+  end;
+  SendJsonAnswer(Response, 200, '{}');
+end;
+
 function ServeHtml5Action(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Lines: TStringList;
   Path, BoardId, CardId, ChecklistId, ItemId, NewId, Action, Error, Content, BoardTitle, Title, Back, Columns, Values, Sets, DestinationBoard: string;
   P: TStringArray; Code, n: Integer; Found: Boolean; Proof: TWLLoginProof;
 begin
   ReadBoardView(Request);
+  if ServeFilterPresets(Request, Response) then Exit(True);
   if ServeChecklistTextPage(Request, Response) then Exit(True);
   Result := False;
   if Request.Method='GET' then
