@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- All 13 external-export cases passed in macOS WebKit on Weddy and WeLite,
+  covering Kanboard and Asana comments and checklists, CSV field selection,
+  and Azure DevOps Boards and Microsoft Lists downloads from the board menu.
+
 - Show class of service, MoSCoW priority and WSJF on minicards. Chromium
   and macOS WebKit verified the badges on regular and readable linked cards.
 
