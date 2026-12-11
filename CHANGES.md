@@ -49,6 +49,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Verified the embedded Office viewer in Chromium and macOS WebKit on
+  Apple Silicon. Uploaded DOCX, XLSX, and PPTX files opened in the Office
+  overlay with the external public directory absent.
+
 - Verify overtime and due-completion changes in Card History. Chromium and
   macOS WebKit passed REST changes in both directions, the displayed Yes/No transitions,
   and restoration of both saved values.
