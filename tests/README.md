@@ -332,6 +332,12 @@ The shared CLI suite builds and loads the WeLite SQLite extension. Use a
 `PRAGMA compile_options`. The Homebrew SQLite CLI worked for the suite's
 startup and shared-store checks.
 
+To run just the concurrent writer regression against live FerretDB, use
+`WELITE_SHARED_BACKEND=cli WELITE_SHARED_GRAPH_SNAPSHOT=1 python3 tests/shrhttp.py`
+with the same `FERRETDB` and compiler settings. The fixture uses a second SQLite
+CLI process to commit between graph reads and checks that clone and export each
+see a consistent snapshot.
+
 `python3 tests/shrhttp.py` requires `FERRETDB` pointing to the maintained live
 FerretDB binary with live SQLite database and collection discovery
 (commit `41ff16c4` or later) and normal SQLite filename mode. It verifies new
