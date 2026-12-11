@@ -21,7 +21,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Read and update board-wide default and automatic list widths. The shared
   macOS WebKit test verifies rendered widths, validation and admin access.
   A custom list width survives default changes, and invalid combined
-  updates preserve automatic sizing.
+  updates preserve automatic sizing. The full case also passed in macOS
+  WebKit with CLI SQLite. The CLI runner allows more time for requests
+  and live redraws, and the case took about three minutes on this host.
 
 ## REST overtime coverage
 

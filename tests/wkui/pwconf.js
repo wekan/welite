@@ -37,6 +37,13 @@ module.exports = {
   ...(grep ? { grep } : {}),
   // One server, one database: the specs run one at a time.
   workers: 1,
+  // The CLI backend starts a SQLite process for each query outside a snapshot.
+  // Live board reloads keep their assertions, with time for the CLI round trips.
+  ...(process.env.WELITE_WKUI_BACKEND === 'cli' ? {
+    timeout: 240_000,
+    expect: { ...base.expect, timeout: 60_000 },
+    use: { ...base.use, actionTimeout: 60_000 },
+  } : {}),
   outputDir: process.env.WELITE_TEST_RESULTS || path.join(process.env.TMPDIR || '/tmp', 'welite-wkui-results'),
   reporter: [['list']],
 };
