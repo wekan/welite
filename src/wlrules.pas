@@ -399,6 +399,31 @@ begin
     Labels.Add(WordKeys[i], Words.Text(WordKeys[i], ''));
 end;
 
+procedure AddBotColumns(Db: TWLDb; const BoardId: string; Data: TJSONObject);
+var Rows: TWLRows; Columns, Cards: TJSONArray; i: Integer; PreviousList: string;
+begin
+  Columns := TJSONArray.Create;
+  Data.Add('BotColumns', Columns);
+  Rows := Db.Query('SELECT l.id,l.title,COALESCE(c.id,''''),COALESCE(c.title,''''),' +
+    'COALESCE(c.swimlaneId,''''),COALESCE(c.sort,0) FROM lists l LEFT JOIN cards c ON c.listId=l.id ' +
+    'AND c.boardId=l.boardId AND c.archived=0 AND c.deletedAt IS NULL WHERE l.boardId=' +
+    Q(BoardId) + ' AND l.archived=0 AND l.deletedAt IS NULL ORDER BY l.sort,l.id,c.sort,c.id;');
+  PreviousList := '';
+  Cards := nil;
+  for i := 0 to High(Rows) do
+  begin
+    if Rows[i][0] <> PreviousList then
+    begin
+      PreviousList := Rows[i][0];
+      Cards := TJSONArray.Create;
+      Columns.Add(TJSONObject.Create(['ID', PreviousList, 'Title', Rows[i][1], 'Cards', Cards]));
+    end;
+    if (Cards <> nil) and (Rows[i][2] <> '') then
+      Cards.Add(TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3],
+        'SwimlaneID', Rows[i][4], 'Sort', Rows[i][5]]));
+  end;
+end;
+
 {$I tpl/rules.inc}
 
 function RulesPageContent(Db: TWLDb; const UserId, BoardId, View: string; Words: TWLTranslator;
@@ -435,6 +460,7 @@ begin
     if CanEdit then
     begin
       if ShownView = 'blocks' then BlockData := BlocksPayload(Words, Lang);
+      if ShownView = 'bots' then AddBotColumns(Db, BoardId, Data);
       Docs := FindDocs(Db, 'rules', DocField('boardId') + '=' + Q(BoardId), DocField('createdAt') + ',' + DocField('_id'));
       try
         for i := 0 to Docs.Count - 1 do

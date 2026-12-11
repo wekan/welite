@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show active board cards in their list columns in the Rules Bots view.
+  The shared Chromium case passed in both apps.
+
 - Resolve the legacy `ca@valencia` profile value to Valencian and use its
   Blockly messages. All 102 localized Blocks cases passed in Chromium in
   both apps. macOS WebKit also passed the Valencian, Finnish, Arabic and
