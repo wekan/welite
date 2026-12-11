@@ -469,6 +469,23 @@ begin
   end;
 end;
 
+function BotRunCost(Run: TJSONObject): string;
+var Tokens, Cost: TJSONData; FormatSettings: TFormatSettings;
+begin
+  Result := '';
+  Tokens := Run.Find('tokens');
+  if (Tokens <> nil) and (Tokens.JSONType = jtNumber) and (Tokens.AsInt64 > 0) then
+    Result := IntToStr(Tokens.AsInt64) + ' tokens';
+  Cost := Run.Find('costUsd');
+  if (Cost <> nil) and (Cost.JSONType = jtNumber) then
+  begin
+    FormatSettings := DefaultFormatSettings;
+    FormatSettings.DecimalSeparator := '.';
+    if Result <> '' then Result := Result + ' '#$C2#$B7' ';
+    Result := Result + '$' + FormatFloat('0.00', Cost.AsFloat, FormatSettings);
+  end;
+end;
+
 procedure AddBotColumns(Db: TWLDb; const BoardId, SelectedCard: string; Data: TJSONObject; Words: TWLTranslator);
 var Rows: TWLRows; Columns, Cards, Runs, Live, Events, Thread: TJSONArray;
   Card, Run, View, Drawer, Entry: TJSONObject;
@@ -527,6 +544,7 @@ begin
           if Drawer <> nil then
           begin
             Drawer.Add('Run', View.Clone);
+            Drawer.Objects['Run'].Add('CostText', BotRunCost(Run));
             Drawer.Objects['Run'].Add('Active', IndexStr(Status, ['queued', 'running', 'awaiting_input', 'review']) >= 0);
             if Run.Find('events') is TJSONArray then
             begin

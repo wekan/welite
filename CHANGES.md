@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show recorded token totals and dollar costs in the Bots drawer. The
+  shared Chromium case passed in both apps.
+
 - Show a pending bot question on its card and use WeKan’s translations for
   the run status and sidebar summary.
 
