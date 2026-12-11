@@ -2289,10 +2289,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Validate separators in XBM bitmap arrays. Linked SQLite HTTP tests check
   byte and short bitmap previews, malformed input, and original downloads.
-  A renderer probe also verifies that trailing comments are accepted and
-  extra tokens or unfinished comments are rejected.
-  Reject XBM inputs too short for the declared dimensions before
-  allocating the decoded pixels.
+  Linked SQLite HTTP tests also verify fallback for extra tokens, unfinished
+  comments, and inputs too short for their declared dimensions. Complete
+  trailing comments remain supported.
 
 - Recognize .sunras, .im1, .im8 and .im24 uploads and the image/x-ora-rasf
   media type for Sun raster thumbnails and workbook previews.
