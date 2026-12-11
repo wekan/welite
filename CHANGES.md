@@ -2283,6 +2283,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Recognize .sunras, .im1, .im8 and .im24 uploads and the image/x-ora-rasf
   media type for Sun raster thumbnails and workbook previews.
+  Linked and CLI SQLite HTTP tests verify previews and byte-for-byte downloads.
 
 - Generate thumbnails and workbook previews for indexed and byte-encoded
   Sun raster attachments. Linked and CLI SQLite HTTP tests verify palette
