@@ -24,7 +24,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   zero-minimum finite ranges over exact literals are also covered. Regression
   tests also cover line and absolute anchors around these repeats. Greedy and lazy
   open-ended repeats over exact literals preserve the final capture. Tests
-  also verify exact outer counts over consuming variable-width groups.
+  also verify exact outer counts over consuming variable-width groups. Tests
+  also cover greedy and lazy bounded non-capturing ranges over these groups.
 
 ## Atomic cross-board REST card moves
 
