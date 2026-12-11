@@ -507,8 +507,12 @@ begin
   Columns := TJSONArray.Create;
   Data.Add('BotColumns', Columns);
   Rows := Db.Query('SELECT l.id,l.title,COALESCE(c.id,''''),COALESCE(c.title,''''),' +
-    'COALESCE(c.swimlaneId,''''),COALESCE(c.sort,0),COALESCE(c.cardNumber,0),c.createdAt FROM lists l LEFT JOIN cards c ON c.listId=l.id ' +
-    'AND c.boardId=l.boardId AND c.archived=0 AND c.deletedAt IS NULL WHERE l.boardId=' +
+    'COALESCE(c.swimlaneId,''''),COALESCE(c.sort,0),COALESCE(c.cardNumber,0),c.createdAt,' +
+    'COALESCE(label.name,''''),COALESCE(label.color,'''') FROM lists l LEFT JOIN cards c ON c.listId=l.id ' +
+    'AND c.boardId=l.boardId AND c.archived=0 AND c.deletedAt IS NULL ' +
+    'LEFT JOIN board_labels label ON label.boardId=c.boardId AND label.id=(' +
+    'SELECT bl.id FROM card_labels cl JOIN board_labels bl ON bl.id=cl.labelId AND bl.boardId=c.boardId ' +
+    'WHERE cl.cardId=c.id ORDER BY bl.id LIMIT 1) WHERE l.boardId=' +
     Q(BoardId) + ' AND l.archived=0 AND l.deletedAt IS NULL ORDER BY l.sort,l.id,c.sort,c.id;');
   Runs := FindDocs(Db, 'botRuns', DocField('boardId') + '=' + Q(BoardId),
     DocField('updatedAt') + ' DESC,' + DocField('_id') + ' DESC LIMIT 300');
@@ -531,6 +535,11 @@ begin
       Card := TJSONObject.Create(['ID', Rows[i][2], 'Title', Rows[i][3],
         'SwimlaneID', Rows[i][4], 'Sort', Rows[i][5], 'Age', BotCardAge(Rows[i][7], NowUtc)]);
       if StrToInt64Def(Rows[i][6], 0) > 0 then Card.Add('Number', '#' + Rows[i][6]);
+      if Rows[i][8] <> '' then
+      begin
+        Card.Add('TagName', Rows[i][8]);
+        Card.Add('TagColor', Rows[i][9]);
+      end;
       Cards.Add(Card);
       Drawer := nil;
       if Rows[i][2] = SelectedCard then

@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Show a card label and its color in the Bots columns. The shared Chromium
+  case passed in both apps.
+
 - Show card numbers and ages in the Bots board columns. The shared
   Chromium case passed in both apps.
 
