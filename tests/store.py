@@ -4,6 +4,7 @@ import io
 import json
 import sqlite3
 import zipfile
+from urllib.parse import urlencode
 from paths import stored
 
 def run(request,db,session):
@@ -104,6 +105,24 @@ def run(request,db,session):
         assert replay('redoLast')['redone'] and container_value()==expected,(table,field)
         assert replay('undoLast')['undone'] and container_value()==previous,(table,field)
     print('PASS: native list title, color, WIP limit and swimlane title undo and redo')
+
+    def swimlane_color():
+        with sqlite3.connect(db) as con:
+            return con.execute("SELECT COALESCE(color,'') FROM swimlanes WHERE id=?", (lane,)).fetchone()[0]
+
+    original = swimlane_color()
+    for fields, expected in ((dict(color='#245789'), '#245789'), (dict(clear='1'), '')):
+        previous = swimlane_color()
+        result = request('POST', '/b/protected/swimlanes/color',
+                         urlencode(dict(lane=lane, **fields)).encode(),
+                         content_type='application/x-www-form-urlencoded', extra_headers=headers)
+        assert result[0] in (200, 303), result
+        assert swimlane_color() == expected
+        assert replay('undoLast')['undone'] and swimlane_color() == previous
+        assert replay('redoLast')['redone'] and swimlane_color() == expected
+    assert replay('undoLast')['undone'] and swimlane_color() == '#245789'
+    assert replay('undoLast')['undone'] and swimlane_color() == original
+    print('PASS: native swimlane color set and clear undo/redo')
 
     board_url='/api/boards/protected'
     reply=request('POST',f'{board_url}/custom-fields?token={session}',
