@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Board admins can save notification preferences from the board menu.
+  WebKit checks webhook text, payload fields, grouping, and email grouping.
+
 - Support member updates through setNotificationDelivery. WebKit verifies
   partial updates, clearing individual fields, and resetting a channel.
 

@@ -513,6 +513,7 @@ weddy-specs/05-rule-edit.e2e.js
 weddy-specs/06-rules-workflow.e2e.js
 weddy-specs/07-rules-import.e2e.js
 weddy-specs/13-member-notifications.e2e.js
+weddy-specs/14-board-notifications.e2e.js
 weddy-specs/25-live-keeps-details.e2e.js
 
 

@@ -728,11 +728,20 @@ const DeliveryParts = 'board,actor,card,list,swimlane,details,dates,link';
 function DeliveryGroups(const Channel:string):string;
 begin
   Result:='none,card,board';
-  if Channel='email' then Result:=Result+',all';
+  if (Channel='email') or (Channel='webhook') then Result:=Result+',all';
 end;
 
-function MemberDeliveryContent(Db:TWLDb; Words:TWLTranslator; const UserId:string; Saved:Boolean):string;
-var Channel, Part, Prefix, Current:string; Parts:TJSONData; I:Integer;
+function MemberDeliveryContent(Db:TWLDb; Words:TWLTranslator; const UserId:string; Saved:Boolean; const BoardId:string=''; const Action:string='/profile/notifications'):string;
+var Channel, Part, Prefix, Current, Scope, Channels:string; Parts:TJSONData; I:Integer;
+  function ReadValue(const Key:string):string;
+  var Rows:TWLRows;
+  begin
+    if BoardId='' then Exit(ProfileField(Db,UserId,Key));
+    Rows:=Db.Query('SELECT json_extract(settings_json,'+QuotedStr('$.'+Key)+
+      ') FROM boards WHERE id='+QuotedStr(BoardId)+' AND json_valid(settings_json);');
+    Result:='';
+    if Length(Rows)=1 then Result:=Rows[0][0];
+  end;
   function SelectField(const Key, Name, Options, LabelKey:string):string;
   var Option:string;
   begin
@@ -745,43 +754,59 @@ var Channel, Part, Prefix, Current:string; Parts:TJSONData; I:Integer;
   end;
 begin
   Result:='<h2 id="notification-settings">'+E(Words.Text('notifications','Notifications'))+'</h2>';
-  if Saved then Result:=Result+'<p class="js-profile-saved" role="status">'+E(Words.Text('saved','Saved'))+'</p>';
-  for Channel in ['email','tray'] do
+  Scope:='member';
+  Channels:='email,tray';
+  if BoardId<>'' then
+  begin Scope:='board'; Channels:=Channels+',webhook'; end;
+  if Saved then Result:=Result+'<p class="js-profile-saved js-delivery-saved" role="status">'+E(Words.Text('saved','Saved'))+'</p>';
+  for Channel in Channels.Split([',']) do
   begin
     Prefix:='notificationDelivery.'+Channel+'.';
-    Result:=Result+'<form class="js-delivery-form js-member-delivery" method="post" action="/profile/notifications" data-channel="'+Channel+'">'+
+    Result:=Result+'<form class="js-delivery-form js-'+Scope+'-delivery" method="post" action="'+HtmlAttr(Action)+'" data-channel="'+Channel+'">'+
       '<input type="hidden" name="channel" value="'+Channel+'"><input class="js-browser-timezone" type="hidden" name="browserTimezone">'+
       '<h3>'+E(Words.Text(IfThen(Channel='email','email','notification-settings-tray'),Channel))+'</h3>';
-    Current:=ProfileField(Db,UserId,Prefix+'grouping');
+    Current:=ReadValue(Prefix+'grouping');
     Result:=Result+SelectField('grouping','grouping',DeliveryGroups(Channel),'notification-delivery-grouping');
-    Current:=ProfileField(Db,UserId,Prefix+'schedule');
+    Current:=ReadValue(Prefix+'schedule');
     Result:=Result+SelectField('schedule','schedule','immediate,interval,daily','notification-delivery-schedule');
-    Current:=ProfileField(Db,UserId,Prefix+'intervalMinutes');
+    Current:=ReadValue(Prefix+'intervalMinutes');
     Result:=Result+SelectField('interval','intervalMinutes',DeliveryIntervals,'notification-delivery-interval');
-    Current:=ProfileField(Db,UserId,Prefix+'layout');
+    if Channel='webhook' then
+    begin
+      Current:=ReadValue(Prefix+'text');
+      if Current='0' then Current:='false' else if Current='1' then Current:='true';
+      Result:=Result+SelectField('text','text','true,false','webhook-payload-text');
+    end
+    else
+    begin
+    Current:=ReadValue(Prefix+'layout');
     Result:=Result+SelectField('layout','layout','classic,clear','notification-delivery-layout');
     for Part in ['dailyTime','quietStart','quietEnd'] do
       Result:=Result+'<label>'+E(Words.Text('notification-delivery-'+
         IfThen(Part='dailyTime','daily-time',IfThen(Part='quietStart','quiet-from','quiet-to')),Part))+
-        '<input type="time" name="'+Part+'" value="'+HtmlAttr(ProfileField(Db,UserId,Prefix+Part))+'"></label>';
+        '<input type="time" name="'+Part+'" value="'+HtmlAttr(ReadValue(Prefix+Part))+'"></label>';
+    end;
     Parts:=nil;
-    Current:=ProfileField(Db,UserId,Prefix+'parts');
+    if Channel='webhook' then Current:=ReadValue(Prefix+'fields')
+    else Current:=ReadValue(Prefix+'parts');
     if Current<>'' then try Parts:=GetJSON(Current); except end;
     try
+      if Channel='webhook' then Part:='fields' else Part:='parts';
       Result:=Result+'<fieldset><legend>'+E(Words.Text('notification-delivery-parts','Parts'))+'</legend>'+
-        '<label><input class="js-delivery-parts-default" type="checkbox" name="partsDefault" value="true"'+
+        '<label><input class="js-delivery-'+Part+'-default" type="checkbox" name="'+Part+'Default" value="true"'+
         IfThen(Parts=nil,' checked','')+'>'+E(Words.Text('default','Default'))+'</label>';
-      for Part in DeliveryParts.Split([',']) do
+      for Part in IfThen(Channel='webhook','standard,ids,names,links,actor,people,details',DeliveryParts).Split([',']) do
       begin
         Current:='';
         if Parts is TJSONArray then
           for I:=0 to Parts.Count-1 do if Parts.Items[I].AsString=Part then Current:=' checked';
-        Result:=Result+'<label><input class="js-delivery-part" type="checkbox" name="parts" value="'+Part+'"'+Current+'>'+
+        Result:=Result+'<label><input class="js-delivery-'+IfThen(Channel='webhook','field','part')+'" type="checkbox" name="'+IfThen(Channel='webhook','fields','parts')+'" value="'+Part+'"'+Current+'>'+
           E(Words.Text('notification-delivery-part-'+Part,Part))+'</label>';
       end;
     finally Parts.Free; end;
     Result:=Result+'</fieldset><button class="js-delivery-save primary" type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   end;
+  if BoardId<>'' then Exit;
   Result:=Result+'<form class="js-member-webhook" method="post" action="/profile/notifications">'+
     '<input type="hidden" name="channel" value="webhook"><h3>'+E(Words.Text('outgoing-webhooks','Outgoing webhooks'))+'</h3>'+
     '<label><input type="checkbox" name="hideIdentity" value="true"'+
@@ -790,14 +815,14 @@ begin
     E(Words.Text('save','Save'))+'</button></form>';
 end;
 
-function SaveMemberDelivery(Db:TWLDb; const UserId:string; Form:TStrings):Boolean;
-var Channel, Key, Value, Zone:string; Data:TJSONObject; Parts:TJSONArray; I:Integer;
+function SaveMemberDelivery(Db:TWLDb; const UserId:string; Form:TStrings; const BoardId:string=''):Boolean;
+var Channel, Key, Value, Zone, Selection, Allowed:string; Data:TJSONObject; Parts:TJSONArray; I:Integer;
 begin
   Channel:=Form.Values['channel'];
-  if Channel='webhook' then
+  if (Channel='webhook') and (BoardId='') then
     Exit(SetProfileField(Db,UserId,'webhookHideIdentity',IfThen(Form.Values['hideIdentity']='true','true','false')));
   Result:=False;
-  if not MatchStr(Channel,['email','tray']) then Exit;
+  if not MatchStr(Channel,['email','tray','webhook']) then Exit;
   Data:=TJSONObject.Create;
   try
     for Key in ['grouping','schedule','intervalMinutes','layout','dailyTime','quietStart','quietEnd'] do
@@ -815,18 +840,27 @@ begin
       end;
       if Key='intervalMinutes' then Data.Add(Key,StrToInt(Value)) else Data.Add(Key,Value);
     end;
-    if Form.Values['partsDefault']<>'true' then
+    Selection:='parts'; Allowed:=DeliveryParts;
+    if Channel='webhook' then
+    begin
+      Selection:='fields'; Allowed:='standard,ids,names,links,actor,people,details';
+      Value:=Form.Values['text'];
+      if (Value<>'') and not MatchStr(Value,['true','false']) then Exit;
+      if Value<>'' then Data.Add('text',Value='true');
+    end;
+    if Form.Values[Selection+'Default']<>'true' then
     begin
       Parts:=TJSONArray.Create;
-      Data.Add('parts',Parts);
-      for I:=0 to Form.Count-1 do if Form.Names[I]='parts' then
+      Data.Add(Selection,Parts);
+      for I:=0 to Form.Count-1 do if Form.Names[I]=Selection then
       begin
         Value:=Form.ValueFromIndex[I];
-        if not MatchStr(Value,DeliveryParts.Split([','])) then Exit;
+        if not MatchStr(Value,Allowed.Split([','])) then Exit;
         Parts.Add(Value);
       end;
     end;
-    Zone:=ProfileField(Db,UserId,'notificationDelivery.'+Channel+'.timezone');
+    Zone:='';
+    if BoardId='' then Zone:=ProfileField(Db,UserId,'notificationDelivery.'+Channel+'.timezone');
     if (Zone='') and ((Data.Find('schedule')<>nil) or (Data.Find('quietStart')<>nil)) then
     begin
       Value:=Form.Values['browserTimezone'];
@@ -838,7 +872,10 @@ begin
       end;
     end;
     if Zone<>'' then Data.Add('timezone',Zone);
-    Result:=SetProfileField(Db,UserId,'notificationDelivery.'+Channel,Data.AsJSON);
+    if BoardId='' then Result:=SetProfileField(Db,UserId,'notificationDelivery.'+Channel,Data.AsJSON)
+    else Result:=Db.Exec('UPDATE boards SET settings_json=json_set(CASE WHEN json_valid(settings_json) '+
+      'THEN settings_json ELSE ''{}'' END,'+QuotedStr('$.notificationDelivery.'+Channel)+
+      ',json('+QuotedStr(Data.AsJSON)+')) WHERE id='+QuotedStr(BoardId)+';');
   finally Data.Free; end;
 end;
 
@@ -854,6 +891,9 @@ begin
     not (Args.Items[1].JSONType in [jtString,jtNull]) or not (Args.Items[2] is TJSONString) or
     not (Args.Items[3].JSONType in [jtObject,jtNull]) then
   begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}'); Exit; end;
+  if (Args.Items[0].AsString='board') and (Args.Items[1] is TJSONString) and
+    BoardCanAdmin(Db,UserId,Args.Items[1].AsString) then
+  begin Invalid; Exit; end;
   if (Args.Items[0].AsString<>'member') or
     ((Args.Items[1] is TJSONString) and (Args.Items[1].AsString<>'') and (Args.Items[1].AsString<>UserId)) then
   begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit; end;
@@ -3885,6 +3925,9 @@ begin
     IfThen(S.UserId <> '', '<li><a class="js-open-board-card-settings" href="#" title="' + HtmlAttr(Words.Text('card-settings', 'Card Settings')) +
       '"><i class="fa fa-id-card-o"></i> ' + E(Words.Text('card-settings', 'Card Settings')) + '</a></li>', '') +
     // Board Settings / Date (sidebar.jade boardMenuPopup).
+    IfThen(BoardCanAdmin(Db,S.UserId,BoardId),'<li><a class="js-open-board-notifications" href="'+
+      HtmlAttr(BoardRoute(BoardId,BoardSlug(Db,BoardId))+'/notifications')+'">'+
+      E(Words.Text('notifications','Notifications'))+'</a></li>','')+
     IfThen(S.UserId <> '', '<li><a class="js-open-board-date-settings" href="#" title="' + HtmlAttr(Words.Text('date', 'Date')) +
       '"><i class="fa fa-calendar"></i> ' + E(Words.Text('date', 'Date')) + '</a></li>', '') +
     // Board Settings / Rules, for a board admin: the Rules page and its views
@@ -16261,6 +16304,21 @@ begin
   end;
   // editProfilePopup's form: the user's own name and initials, and the
   // username and address where they may be changed; back where it was sent from.
+  P:=PathParts(Path);
+  if (Length(P)=4) and (P[0]='b') and (P[3]='notifications') then
+  begin
+    if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
+    if not Html5User(T.Db,Request,S) then Exit;
+    if not BoardCanAdmin(T.Db,S.UserId,P[1]) then
+    begin SendJsonAnswer(Response,403,'{"error":"not-authorized"}'); Exit(True); end;
+    Back:=Path;
+    if SaveMemberDelivery(T.Db,S.UserId,Request.ContentFields,P[1]) then Back:=Back+'?saved=notifications'
+    else Back:=Back+'?error=notification-delivery-invalid';
+    Response.Code:=303;
+    Response.SetCustomHeader('Location',Back);
+    SendResponse(Response);
+    Exit(True);
+  end;
   if Path = '/profile/notifications' then
   begin
     if not (ResolveTenant(Request,T) and TenantOpen(T)) then Exit;
@@ -17507,7 +17565,7 @@ begin
   HistoryBoard := '';
   Parts := PathParts(Path);
   if (Length(Parts) = 3) and (Parts[0] = 'b') and (Parts[2] = 'history') then HistoryBoard := Parts[1];
-  if not ((HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
+  if not (((Length(Parts)=4) and (Parts[0]='b') and (Parts[3]='notifications')) or (HistoryBoard <> '') or (Path = '/profile/history') or (Path = '/') or (Path = '/sign-in') or (Path = '/register') or (Path = '/board') or (Path = '/board/card') or
     (Path = '/allboards') or (Copy(Path, 1, 11) = '/allboards/') or (Path = '/global-search') or (Path = '/people') or (Path = '/admin/people') or
     (Path = '/board/rules') or (Path = '/board/rules/export') or (Path = '/admin/problems/security-report') or (Path = '/admin/problems/recovery') or
     (Path = '/admin/problems/password-length') or (Path = '/admin/settings/appearance') or (Path = '/admin/settings/visibility') or (Path = '/admin/settings/security') or
@@ -17606,6 +17664,14 @@ begin
       else
         Send(200, Page(Request, Language, Words, S, Words.Text('layout', 'Layout'), '', AppearanceContent(T.Db, Words),
           AdminQuickAccess(Words, Words.Text('settings', 'Settings'), Words.Text('appearance', 'Appearance'))));
+      Exit;
+    end;
+    if (Length(Parts)=4) and (Parts[0]='b') and (Parts[3]='notifications') then
+    begin
+      if BoardCanAdmin(T.Db,S.UserId,Parts[1]) then
+        Send(200,Page(Request,Language,Words,S,Words.Text('notifications','Notifications'),'',
+          MemberDeliveryContent(T.Db,Words,S.UserId,Request.QueryFields.Values['saved']='notifications',Parts[1],Path)))
+      else Send(404,Page(Request,Language,Words,S,'','',NotFoundContent(Words)));
       Exit;
     end;
     if Path = '/profile' then
