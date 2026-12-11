@@ -1923,7 +1923,7 @@ var
               Continue;
             end;
             ExpansionLimit:=MaxAtoms;
-            if Atom.Maximum<>MaxInt then
+            if (Atom.Maximum<>MaxInt) or (MinWidth>0) then
               ExpansionLimit:=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition));
             if RepeatMax>ExpansionLimit then Exit;
             ExtraAtoms:=(RepeatMax-1)*GroupWidth+RepeatMax-RepeatMin;

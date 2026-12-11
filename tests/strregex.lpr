@@ -239,8 +239,11 @@ begin
   ExpectReplacement('aaaa','(a+?)(a+)','','<$1:$2>','<a:aaa>');
   ExpectReplacement('😀a','(a*)(b?)','g','<$1:$2>','<:>😀<a:><:>');
   ExpectReplacement('aaa12','(a+)+(\d+)','','<$1:$2>','<aaa:12>');
-  if ParamStr(1)='portable' then
-    ExpectFallback(StringOfChar('a',160)+'1','(a+\d)+','','X');
+  ExpectReplacement(StringOfChar('a',160)+'1','(a+\d)+','','X','X');
+  ExpectReplacement(StringOfChar('a',160)+'1aa2','^(a+?\d)+$','','<$1>','<aa2>');
+  ExpectReplacement(StringOfChar('a',160)+'1aa2','^(a+\d)+?(a+\d)$','','<$1:$2>',
+    '<'+StringOfChar('a',160)+'1:aa2>');
+  ExpectReplacement(StringOfChar('a',160)+'1aa','^(a+\d)+$','','X',StringOfChar('a',160)+'1aa');
   ExpectReplacement('猫AAA-12 a-5 a-b','(\x61+)-([0-9]{2})','gi','[$2:$1]','猫[12:AAA] a-5 a-b');
   ExpectReplacement('😀😀12 😀3','(\x{1F600}{2})(\d+)','g','<$2:$1>','<12:😀😀> 😀3');
   ExpectReplacement('é12 a1','\xE9\d+','g','X','X a1');

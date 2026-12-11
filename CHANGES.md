@@ -2273,6 +2273,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and WeLite. They cover captures in long finite lazy ranges, long exact
   counts, and nested exact groups on minicards and in card details.
 
+- Expand more unbounded String Template repeats on short inputs when each
+  iteration must consume text. The portable matcher preserves captures and
+  greedy or lazy order within the subject-length and memory bounds.
+
 - Expand longer finite regex repeats in the portable String Template matcher
   on short inputs. Tests verify nested lazy ranges with an inner minimum
   greater than one, including suffix and iteration captures.
