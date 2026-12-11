@@ -2162,9 +2162,9 @@ procedure ApiRemoveBoardMember(aRequest:TRequest;aResponse:TResponse);
 begin ApiBoardMembership(aRequest,aResponse,False);end;
 
 procedure ApiBoardViewWidths(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw:string;
+var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard:string;
   Body,Patch,Reply:TJSONObject; Field:TJSONData; Policy:TFieldPolicy;
-  Rows:TWLRows; Width:Int64; Ch:Char;
+  Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -2178,6 +2178,8 @@ begin
     Rows:=T.Db.Query('SELECT '+Permission+';');
     if (Length(Rows)<>1) or (Rows[0][0]<>'1') then
     begin SendError(aResponse,403,'Board administration required'); Exit; end;
+    Revision:=ResourceRevision(T.Db,'boards',BoardId,RevisionGuard);
+    if not CheckResourceRevision(aRequest,aResponse,Revision) then Exit;
     Body:=nil;
     Patch:=TJSONObject.Create;
     try
@@ -2206,14 +2208,27 @@ begin
       end;
       if Patch.Count=0 then
       begin SendError(aResponse,400,'No recognized board view settings in body'); Exit; end;
-      if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+
+      if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RevisionGuard+
         ' THEN 1 ELSE json(''Board settings permission changed'') END; UPDATE boards SET settings_json='+
         'json_patch(settings_json,'+QuotedStr(Patch.AsJSON)+') WHERE '+Scope+'; COMMIT;') then
-      begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not write board view settings'); Exit; end;
+      begin
+        T.Db.Exec('ROLLBACK;');
+        if ResourceRevision(T.Db,'boards',BoardId,RevisionGuard)<>Revision then
+          SendError(aResponse,412,'Revision no longer matches')
+        else SendError(aResponse,500,'Could not write board view settings');
+        Exit;
+      end;
     finally Body.Free; Patch.Free; end;
   end;
-  Rows:=T.Db.Query('SELECT json_type(settings_json,''$.autoWidth''),'+
-    'json_extract(settings_json,''$.defaultListWidth'') FROM boards WHERE '+Scope+';');
+  if not T.Db.BeginRead then
+  begin SendError(aResponse,500,'Could not read board view settings'); Exit; end;
+  try
+    Rows:=T.Db.Query('SELECT json_type(settings_json,''$.autoWidth''),'+
+      'json_extract(settings_json,''$.defaultListWidth'') FROM boards WHERE '+Scope+';');
+    Revision:=ResourceRevision(T.Db,'boards',BoardId,RevisionGuard);
+  finally ReadOk:=T.Db.EndRead; end;
+  if not ReadOk then
+  begin SendError(aResponse,500,'Could not read board view settings'); Exit; end;
   if Length(Rows)<>1 then
   begin SendError(aResponse,404,'Board not found'); Exit; end;
   if not TryStrToInt64(Rows[0][1],Width) or (Width<200) then Width:=220;
@@ -2221,7 +2236,7 @@ begin
   try
     Reply.Add('autoWidth',Rows[0][0]='true');
     Reply.Add('defaultListWidth',Width);
-    SendJson(aResponse,Reply.AsJSON);
+    SendResourceRevision(aResponse,Reply.AsJSON,Revision);
   finally Reply.Free; end;
 end;
 
