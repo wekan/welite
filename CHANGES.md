@@ -27,6 +27,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Preserve selected custom fields in Kanri card descriptions. The shared
+  Chromium test verified independent selection of custom fields and descriptions.
+
 - Preserve selected custom fields in Nullboard notes. The shared Chromium
   test verified independent selection of custom fields and descriptions.
 

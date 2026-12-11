@@ -10,7 +10,7 @@ function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string): s
 
 implementation
 
-uses Classes, SysUtils, DateUtils, Math, wlcolors;
+uses Classes, SysUtils, DateUtils, Math, wlcolors, wloutlineexp;
 
 function KanriHex(const Raw: string): string;
 var Color: TNamedColor;
@@ -74,7 +74,7 @@ end;
 
 function KanriExport(Board: TJSONObject; const CreatedAt, ModifiedAt: string): string;
 var Output, Entry, Card, Checklist, Item, Definition, Tag, Column: TJSONObject;
-  Columns, Cards, Lists, Checklists, Items, Labels, CardLabels, ColumnCards, Tasks, Tags, GlobalTags: TJSONArray;
+  Columns, Cards, Lists, Checklists, Items, Labels, CardLabels, ColumnCards, Tasks, Tags, GlobalTags, Definitions: TJSONArray;
   ListIndex, LabelIndex, Used: TStringList;
   CardId, ListId, Name, Hex, Due, Edited, Created: string;
   I, J, K, N, Index: Integer;
@@ -106,6 +106,7 @@ begin
     ListIndex.CaseSensitive := True;
     LabelIndex.CaseSensitive := True;
     Used.CaseSensitive := True;
+    Definitions := Board.Get('customFields', TJSONArray(nil));
     Lists := Board.Arrays['lists'];
     for I := 0 to Lists.Count - 1 do
     begin
@@ -138,7 +139,7 @@ begin
       Due := ExportDate(Card.Get('dueAt',''));
       Tasks := TJSONArray.Create;
       Tags := TJSONArray.Create;
-      Entry := TJSONObject.Create(['id', CardId, 'name', Name, 'description', Card.Get('description',''),
+      Entry := TJSONObject.Create(['id', CardId, 'name', Name, 'description', OutlineCardBody(Card, Definitions),
         'color', CardColor(Card.Get('color',''))]);
       ColumnCards.Add(Entry);
       if Due = '' then Entry.Add('dueDate', TJSONNull.Create) else Entry.Add('dueDate', Due);

@@ -10,6 +10,7 @@ type TExportCheckboxText = (ectJSON, ectYesNo, ectUppercase);
 
 function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText:TExportCheckboxText = ectJSON):TJSONObject;
 
+function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
 function LeoBoard(Board:TJSONObject):string;
