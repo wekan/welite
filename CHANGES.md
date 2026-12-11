@@ -47,6 +47,13 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   preserved and protected values masked.
   The full linked SQLite HTTP suite passed with the same batch size.
 
+## HTML4 browser tests
+
+- Update the Chromium board test for form-based navigation and the current
+  minimap. On macOS, with JavaScript and cookies disabled, the test passed
+  both JSON downloads, card movement, viewport navigation, and restoration
+  of a deleted list and its cards.
+
 ## Shared browser coverage
 
 - Mirror board search step arrows on right-to-left pages. Chromium and
