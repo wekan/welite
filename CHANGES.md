@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST board membership regression coverage
+
+- The shared case checks missing users, missing memberships, and refusal
+  to remove the last board administrator on both SQLite backends.
+
 ## REST board domain reads
 
 - The board response includes domains for active members and site
