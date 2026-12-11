@@ -42,6 +42,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- macOS WebKit passed all four shared Bots cases, covering board navigation,
+  integration display and management, and stopping a run from its drawer.
+
 - Record a timestamped stop event in the Bots drawer and retain the latest
   50 run events. Chromium verified the stop event in both apps.
 
