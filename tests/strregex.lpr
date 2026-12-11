@@ -695,5 +695,9 @@ begin
     '(a{16,17}b){64,65}','','[$1]','['+StringOfChar('a',17)+'b]');
   ExpectReplacement('x'+StringOfChar('a',1200),'((?<prefix>x)?a{600}){2}','','$<prefix>:$1:$3',
     'x:'+StringOfChar('a',600)+':$3');
+  ExpectReplacement('x'+StringOfChar('a',1200),'((?<prefix>x)?a{600}){1,2}','','$<prefix>:$1:$3',
+    'x:'+StringOfChar('a',600)+':$3');
+  ExpectReplacement('x'+StringOfChar('a',1200),'((?<prefix>x)?a{600}){1,2}?','','$<prefix>:$1:$3',
+    'x:x'+StringOfChar('a',600)+':$3'+StringOfChar('a',600));
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
