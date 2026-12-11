@@ -2623,10 +2623,10 @@ end;
 
 function TaskwarriorBoard(Board:TJSONObject):string;
 var ListNames,LabelNames,People:TStringList;
-  Offsets,Card,Task,Item,Annotation:TJSONObject;
-  Cards,Tasks,Comments,Tags,Annotations,Dependencies:TJSONArray;
+  Offsets,Card,Task,Item,Annotation,Fields:TJSONObject;
+  Cards,Tasks,Comments,Tags,Annotations,Dependencies,Definitions:TJSONArray;
   Values:TJSONData; Spaces,ClosedList:TRegExpr;
-  I,J,Offset:Integer; Id,Title,ListTitle,Name,Key,Text,DateValue:string; Done:Boolean;
+  I,J,Offset:Integer; Id,Title,ListTitle,Name,Key,Text,DateValue,FieldValue,Priority:string; Done:Boolean;
 
   function CompactDate(const Value:string):string;
   var At:TDateTime;
@@ -2670,6 +2670,7 @@ begin
     IndexNames(LabelNames,Board.Get('labels',TJSONArray(nil)),'name');
     IndexNames(People,Board.Arrays['users'],'username');
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
@@ -2723,6 +2724,37 @@ begin
       if Annotations.Count>0 then Task.Add('annotations',Annotations) else Annotations.Free;
       if ListTitle<>'' then Task.Add('wekanlist',ListTitle);
       Text:=Card.Get('description','');
+      if Definitions<>nil then
+      begin
+        Fields:=ExportCardFields(Card,Definitions);
+        try
+          for J:=0 to Fields.Count-1 do
+          begin
+            Name:=Fields.Names[J]; FieldValue:=Fields.Items[J].AsString;
+            if Name='Priority' then
+            begin
+              Priority:=UpperCase(Trim(FieldValue));
+              case Priority of
+                'HIGH': Priority:='H';
+                'MEDIUM': Priority:='M';
+                'LOW': Priority:='L';
+              end;
+              if (Priority='H') or (Priority='M') or (Priority='L') then
+              begin
+                Task.Strings['priority']:=Priority;
+                Continue;
+              end;
+            end;
+            if (Name='Project') and (Trim(FieldValue)<>'') then
+            begin
+              Task.Strings['project']:=Trim(FieldValue);
+              Continue;
+            end;
+            if Text<>'' then Text:=Text+#10;
+            Text:=Text+Name+': '+FieldValue;
+          end;
+        finally Fields.Free; end;
+      end;
       if Text<>'' then Task.Add('wekandescription',Text);
     end;
     for I:=0 to Cards.Count-1 do

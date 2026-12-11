@@ -27,6 +27,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Export selected custom fields to Taskwarrior. Map Priority and Project
+  to Taskwarrior attributes and preserve extra values in the WeKan description.
+  The shared Chromium case verified field selection and label fallbacks.
+
 - Preserve selected custom fields in Vikunja exports. Map Done, Priority
   and Percent Done to native task fields and keep other selected values in
   task descriptions. The shared Chromium case verified field selection.
