@@ -2278,6 +2278,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   The shared Chromium case verifies this capture on minicards and in card details.
   The portable matcher also applies that budget to exact counts of nested
   groups and preserves their numbered captures.
+  The shared Chromium case verifies both captures in minicards and card details.
 
 - All 15 shared History cases for card and container fields, dependencies,
   voting, and planning poker passed in macOS WebKit on Weddy and WeLite.

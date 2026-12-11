@@ -919,6 +919,7 @@ string-template-context.e2e.js: String Template regex applies greedy and lazy ra
 string-template-context.e2e.js: String Template regex caps large finite repeats to the available text
 string-template-context.e2e.js: String Template regex retains suffix and iteration captures in long finite lazy ranges
 string-template-context.e2e.js: String Template regex retains the last capture after a long exact count inside a repeated group
+string-template-context.e2e.js: String Template regex retains numbered captures across nested exact groups
 string-template-context.e2e.js: String Template regex preserves captures in long nested repeats
 string-template-context.e2e.js: String Template regex retains captures across skipped greedy repeats
 string-template-context.e2e.js: String Template regex preserves capture numbers after a zero-count group
