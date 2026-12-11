@@ -17197,6 +17197,14 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; I: Integer;
     end;
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
   end;
+  function DateSnapshot(Key: string): string;
+  var Snapshot: TJSONData;
+  begin
+    Result := '';
+    Snapshot := Row.Find(Key);
+    if Snapshot is TJSONObject then Result := HistoryDate(TJSONObject(Snapshot).Find('value'), DateFormat);
+    if Result = '' then Result := #$E2#$80#$94;
+  end;
   function WipSummary(Limit: TJSONObject): string;
   var Count: TJSONData; Format: TFormatSettings;
     procedure AppendFlag(const Field, Key, Fallback: string);
@@ -17270,6 +17278,14 @@ begin
         end;
       end;
     end;
+  end;
+  if (Row.Get('entityType', '') = 'card') and (Row.Get('group', '') = 'dates') and
+    MatchStr(Values.Get('field', ''), ['receivedAt', 'startAt', 'dueAt', 'endAt']) then
+  begin
+    Result := DateSnapshot('newContent');
+    Reason := DateSnapshot('previousContent');
+    if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+    Exit;
   end;
   Value := Values.Find('value');
   if Row.Get('entityType', '') = 'card' then
@@ -17582,11 +17598,6 @@ begin
         RowGroup := Row.Get('group', '');
         RowField := '';
         if Values <> nil then RowField := Values.Get('field', '');
-        if (RowGroup = 'dates') and (Row.Get('changeType', '') = 'removed') and
-          not (Row.Find('newContent') is TJSONObject) then
-          case RowField of
-            'receivedAt', 'startAt', 'dueAt', 'endAt': Summary := #$E2#$80#$94;
-          end;
         GroupLabel := HistoryGroupLabel(Words, RowGroup);
         if Values <> nil then
           case RowField of

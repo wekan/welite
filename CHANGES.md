@@ -2296,6 +2296,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   History. The native HTTP suite checks the original Unicode filename and
   exact file bytes after restoration.
 
+- Show previous and new received, start, due and end dates in card History.
+  WebKit checks the summary when a due date is set, changed or cleared.
+
 - Show previous and new spent hours in History. The shared WebKit test
   checks a fractional value corrected to zero and verifies undo and redo.
 
