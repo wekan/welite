@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Shu davrda koʻchirilgan (qayd etilgan tarix)",
   "filter-creator-label": "Belgilangan shaxs bo'yicha Yaratuvchi",
   "shortcut-edit-due-date": "Ochiq kartaning tugash sanasini tahrirlash",
   "filter-due-any": "Istalgan muddat (muddatsizlar ham)",

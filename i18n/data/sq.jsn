@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Zhvendosur gjatë (historikut të regjistruar)",
   "filter-creator-label": "Filtro sipas të Krijuesi",
   "shortcut-edit-due-date": "Ndrysho afatin e kartës së hapur",
   "filter-due-any": "Çdo afat (përfshirë kartat pa afat)",

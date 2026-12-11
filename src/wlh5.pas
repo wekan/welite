@@ -3080,6 +3080,7 @@ type
     NoMember, NoAssignee: Boolean;
     Labels, Excluded: TStringArray;
     DateField, DateFrom, DateTo, DuePreset, DueFrom, DueUntil: string;
+    MovementFrom, MovementTo: string;
     DateMissing, HasDateRange: Boolean;
     DateIds: TStringArray;
     NoLabel, AndMode: Boolean;
@@ -3217,6 +3218,17 @@ begin
   Result := Default(TBoardFilter);
   if Query = nil then Exit;
   ParseBoardDateRange(Db, BoardId, Query, Result);
+  Result.MovementFrom := Query.Values['movementFrom'];
+  Result.MovementTo := Query.Values['movementTo'];
+  if ((Result.MovementFrom <> '') and ((Length(Result.MovementFrom) <> 10) or
+      not TryISO8601ToDate(Result.MovementFrom, DueStart, True))) or
+     ((Result.MovementTo <> '') and ((Length(Result.MovementTo) <> 10) or
+      not TryISO8601ToDate(Result.MovementTo, DueEnd, True))) or
+     ((Result.MovementFrom <> '') and (Result.MovementTo <> '') and (DueStart > DueEnd)) then
+  begin
+    Result.MovementFrom := '';
+    Result.MovementTo := '';
+  end;
   Candidate := Query.Values['duePreset'];
   if (Candidate = 'noDate') or (Candidate = 'past') then Result.DuePreset := Candidate
   else if (IndexStr(Candidate, ['today', 'tomorrow', 'previousweek', 'thisweek', 'nextweek', 'nextmonth']) >= 0) and
@@ -3259,7 +3271,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := (F.MovementFrom <> '') or (F.MovementTo <> '') or F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3356,6 +3368,15 @@ begin
   else if F.DuePreset <> '' then
     Result := Result + ' AND julianday(c.dueAt) >= julianday(' + QuotedStr(F.DueFrom) +
       ') AND julianday(c.dueAt) < julianday(' + QuotedStr(F.DueUntil) + ')';
+  if (F.MovementFrom <> '') or (F.MovementTo <> '') then
+  begin
+    Result := Result + ' AND EXISTS(SELECT 1 FROM activities movement WHERE movement.boardId=c.boardId ' +
+      'AND movement.cardId=c.id AND movement.activityType IN (''moveCard'',''moveCardBoard'')' +
+      ' AND julianday(movement.createdAt) IS NOT NULL';
+    if F.MovementFrom <> '' then Result := Result + ' AND julianday(movement.createdAt)>=julianday(' + QuotedStr(F.MovementFrom) + ')';
+    if F.MovementTo <> '' then Result := Result + ' AND julianday(movement.createdAt)<julianday(' + QuotedStr(F.MovementTo) + ',''+1 day'')';
+    Result := Result + ')';
+  end;
   Result := Result + PeopleSql('card_members', F.Members, F.NoMember) +
     PeopleSql('card_assignees', F.Assignees, F.NoAssignee);
   if Length(F.Creators) > 0 then Result := Result + ' AND c.userId IN (' + SqlList(F.Creators) + ')';
@@ -3478,7 +3499,16 @@ begin
     DueChoice('thisweek', 'js-toggle-due-this-week-filter', 'filter-due-this-week', 'Due this week') +
     DueChoice('nextweek', 'js-toggle-due-next-week-filter', 'filter-due-next-week', 'Due next week') +
     DueChoice('nextmonth', 'js-toggle-due-next-month-filter', 'filter-due-next-month', 'Due next month') +
-    '</fieldset>' + DateRangeForm + '<button class="js-clear-all" type="button">' +
+    '</fieldset>' + DateRangeForm +
+    '<form class="js-card-movement-range" data-invalid="' +
+    HtmlAttr(Words.Text('filter-date-range-invalid', 'Choose valid dates, with the end on or after the start.')) +
+    '"><fieldset class="filter-native-group"><legend>' + E(Words.Text('filter-movement-range', 'Moved during (recorded history)')) +
+    '</legend><label>' + E(Words.Text('filter-date-range-from', 'From')) +
+    '<input class="js-card-movement-from" type="date" value="' + HtmlAttr(F.MovementFrom) + '"></label><label>' +
+    E(Words.Text('filter-date-range-to', 'Through')) + '<input class="js-card-movement-to" type="date" value="' +
+    HtmlAttr(F.MovementTo) + '"></label><button class="primary" type="submit">' + E(Words.Text('apply', 'Apply')) +
+    '</button><button type="button" class="js-clear-movement-range">' + E(Words.Text('filter-clear', 'Clear filter')) +
+    '</button></fieldset></form>' + '<button class="js-clear-all" type="button">' +
     E(Words.Text('filter-clear', 'Clear filter')) + '</button><h3>' + E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '</h3>' +
     '<input class="js-field-advanced-filter" type="text" value="' + E(F.Advanced) + '" aria-label="' +
     E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '"><span>' + E(Words.Text('advanced-filter-description', '')) +

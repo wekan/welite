@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Spostate nel periodo (cronologia registrata)",
   "filter-creator-label": "Filtra secondo Creatore",
   "shortcut-edit-due-date": "Modifica la data di scadenza della scheda aperta",
   "filter-due-any": "Qualsiasi scadenza (anche nessuna)",

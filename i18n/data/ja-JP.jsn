@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "この期間に移動（記録された履歴）",
   "filter-creator-label": "担当書によるフィルタ (作成者)",
   "shortcut-edit-due-date": "開いているカードの期限を編集",
   "filter-due-any": "すべての期限（期限なしを含む）",

@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Déplacées pendant la période (historique enregistré)",
   "filter-creator-label": "Filtrer par personne Créateur",
   "shortcut-edit-due-date": "Modifier la date d’échéance de la carte ouverte",
   "filter-due-any": "Toute échéance (y compris aucune)",

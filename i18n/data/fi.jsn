@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Siirretty ajanjaksolla (tallennettu historia)",
   "filter-creator-label": "Suodata Luoja",
   "shortcut-edit-due-date": "Muokkaa avoimen kortin eräpäivää",
   "filter-due-any": "Mikä tahansa eräpäivä (myös puuttuva)",

@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Premješteno tokom (zabilježena historija)",
   "filter-creator-label": "Filtriraj po kreatoru",
   "shortcut-edit-due-date": "Uredi datum dospijeća otvorene kartice",
   "filter-due-any": "Bilo koji rok (uključujući bez roka)",

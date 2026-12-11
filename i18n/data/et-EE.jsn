@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Teisaldatud ajavahemikus (salvestatud ajalugu)",
   "filter-creator-label": "Filtreeri saaja Looja",
   "shortcut-edit-due-date": "Muuda avatud kaardi tähtpäeva",
   "filter-due-any": "Mis tahes tähtaeg (ka puuduv)",

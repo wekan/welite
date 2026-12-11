@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Premaknjeno v obdobju (zabeležena zgodovina)",
   "filter-creator-label": "Filtriraj po ustvarjalcu",
   "shortcut-edit-due-date": "Uredi datum zapadlosti odprte kartice",
   "filter-due-any": "Kateri koli rok (tudi brez roka)",

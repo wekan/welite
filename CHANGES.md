@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Filter cards by recorded movement dates.
+  Chromium and macOS WebKit verified earlier moves, board scope, inclusive
+  UTC dates, reversed-bound validation and clearing the filter.
+
 - Keep keyboard focus when cycling a label filter.
   Chromium and macOS WebKit verified that repeated Space presses cycle
   through include, exclude and clear without refocusing the control.

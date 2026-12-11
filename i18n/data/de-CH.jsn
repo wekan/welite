@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "In diesem Zeitraum verschoben (aufgezeichneter Verlauf)",
   "filter-creator-label": "Nach Zuordnung Ersteller",
   "shortcut-edit-due-date": "Fälligkeitsdatum der geöffneten Karte bearbeiten",
   "filter-due-any": "Beliebiges Fälligkeitsdatum (auch keines)",

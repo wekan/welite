@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Verplaatst in de periode (vastgelegde geschiedenis)",
   "filter-creator-label": "Filter op toegewezen Gemaakt door",
   "shortcut-edit-due-date": "De vervaldatum van de geopende kaart wijzigen",
   "filter-due-any": "Elke vervaldatum (ook geen)",

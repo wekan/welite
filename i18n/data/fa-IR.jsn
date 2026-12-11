@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "جابه‌جاشده در بازهٔ زمانی (تاریخچهٔ ثبت‌شده)",
   "filter-creator-label": "فیلتر کردن با سازنده",
   "shortcut-edit-due-date": "ویرایش تاریخ پایان کارت بازشده",
   "filter-due-any": "هر سررسیدی (شامل بدون سررسید)",

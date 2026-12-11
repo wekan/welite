@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Dipindahkan selama (riwayat tercatat)",
   "filter-creator-label": "Saring berdasarkan pembuat",
   "shortcut-edit-due-date": "Ubah tanggal jatuh tempo kartu yang terbuka",
   "filter-due-any": "Tanggal jatuh tempo apa pun (termasuk tanpa tanggal)",

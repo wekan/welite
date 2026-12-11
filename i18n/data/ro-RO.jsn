@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Mutat în intervalul (istoric înregistrat)",
   "filter-creator-label": "Filtrează după creator",
   "shortcut-edit-due-date": "Editează data scadentă a cardului deschis",
   "filter-due-any": "Orice termen-limită (inclusiv fără termen)",

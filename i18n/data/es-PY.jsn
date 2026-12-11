@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Movidas durante el período (historial registrado)",
   "filter-creator-label": "Filtrar por Creador",
   "shortcut-edit-due-date": "Editar la fecha de vencimiento de la tarjeta abierta",
   "filter-due-any": "Cualquier vencimiento (incluidas las tarjetas sin fecha)",

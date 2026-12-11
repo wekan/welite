@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "在此期間移動（已記錄的歷史）",
   "filter-creator-label": "按承辦人篩選 (建立者)",
   "shortcut-edit-due-date": "編輯已開啟卡片的到期日期",
   "filter-due-any": "任何到期日（含未設定）",

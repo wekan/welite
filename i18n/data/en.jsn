@@ -1,4 +1,5 @@
 {
+  "filter-movement-range": "Moved during (recorded history)",
   "filter-creator-label": "Filter by creator",
   "shortcut-edit-due-date": "Edit the due date of the opened card",
   "filter-due-any": "Any due date (including none)",
