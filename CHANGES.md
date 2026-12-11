@@ -212,7 +212,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and a create, read, export and reimport round trip. The imported definition
   receives a new ID and retains its settings. Run the isolated shared check with
   `WELITE_SHARED_DEFINITION_ROUNDTRIP=1 python3 tests/shrhttp.py`.
-  The native and shared linked SQLite HTTP checks also verify metadata
+  The native and shared linked and CLI SQLite HTTP checks also verify metadata
   replacement and clearing, rejection of malformed metadata, and rollback
   to the original option metadata after an injected write failure.
   The native test checks the stored option rows directly as well as the
