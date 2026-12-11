@@ -2338,8 +2338,12 @@ def http_checks(server, tmp, backend):
         palette = bytes((0, 255, 0, 0, 0, 0))
         indexed = struct.pack('>8I', 0x59a66a95, 1, 1, 4, 2, 1, 1, len(palette)) + palette
         encoded = struct.pack('>8I', 0x59a66a95, 1, 1, 8, 3, 2, 1, len(palette)) + palette
+        mono = struct.pack('>8I', 0x59a66a95, 1, 1, 1, 2, 0, 0, 0) + b'\x80\0'
+        gray = struct.pack('>8I', 0x59a66a95, 1, 1, 8, 3, 2, 0, 0) + b'\x80\0\0'
         for name, mime, payload, expected in (
             ('sample.sunras', 'application/octet-stream', indexed + b'\x10\0', 200),
+            ('mono.im1', 'application/octet-stream', mono, 200),
+            ('gray.im8', 'application/octet-stream', gray, 200),
             ('sample.im1', 'application/octet-stream', raster, 200),
             ('sample.im8', 'application/octet-stream', raster, 200),
             ('sample.im24', 'application/octet-stream', raster, 200),
@@ -2373,7 +2377,8 @@ def http_checks(server, tmp, backend):
                     offset += 12 + length
                 depth, kind = png[24:26]
                 assert depth in (8, 16) and kind in (2, 6), (depth, kind)
-                pixel = [255, 0, 0] + ([255] if kind == 6 else [])
+                rgb_pixel = {'mono.im1': [0, 0, 0], 'gray.im8': [128, 128, 128]}.get(name, [255, 0, 0])
+                pixel = rgb_pixel + ([255] if kind == 6 else [])
                 expected_pixel = bytes(pixel) if depth == 8 else struct.pack('>' + 'H' * len(pixel), *(v * 257 for v in pixel))
                 actual_pixel = zlib.decompress(b''.join(chunks))[1:]
                 assert actual_pixel == expected_pixel, (depth, kind, actual_pixel)
