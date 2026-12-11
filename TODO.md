@@ -280,7 +280,9 @@ Platform and browser claims require testing on those targets.
 - [ ] Implement and verify FerretDB SQLite interoperability from the actual storage format.
   Completed storage, Argon2 credential, OTP login and enrollment milestones are recorded in [CHANGES.md](CHANGES.md).
   Verify shutdown controls on the remaining platforms.
-  Verify the remaining shared HTML5 browser cases with CLI SQLite.
+  Verify the remaining shared HTML5 browser cases with CLI SQLite. The
+  REST overtime case saves the flag, but the open card can retain the
+  spent-time badge color. Verify live refresh and direct card navigation.
   Custom-field value typing, atomic definition creation and the implemented
   definition update/delete routes, dropdown editing and ordering, and
   validated Jira and OpenProject settings are recorded in [CHANGES.md](CHANGES.md).
