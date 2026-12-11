@@ -15909,8 +15909,8 @@ begin
     '(SELECT json_group_array(json_array(cardId,labelId)) FROM (SELECT cl.cardId,cl.labelId FROM card_labels cl ' +
     'JOIN cards c ON c.id=cl.cardId WHERE c.boardId=' + B + ' AND c.deletedAt IS NULL ORDER BY cl.cardId,cl.labelId)),' +
     // Direct database edits need not update modifiedAt.
-    '(SELECT json_group_array(json_array(id,title,listId,swimlaneId)) FROM ' +
-    '(SELECT id,title,listId,swimlaneId FROM cards WHERE boardId=' + B + ' AND deletedAt IS NULL ORDER BY id)),' +
+    '(SELECT json_group_array(json_array(id,title,listId,swimlaneId,spentTime,isOvertime)) FROM ' +
+    '(SELECT id,title,listId,swimlaneId,spentTime,isOvertime FROM cards WHERE boardId=' + B + ' AND deletedAt IS NULL ORDER BY id)),' +
     '(SELECT json_group_array(json_array(id,title)) FROM (SELECT id,title FROM lists WHERE boardId=' + B + ' ORDER BY id)),' +
     '(SELECT json_group_array(json_array(id,title)) FROM (SELECT id,title FROM swimlanes WHERE boardId=' + B + ' ORDER BY id)),' +
     '(SELECT json_group_array(json_array(id,title)) FROM boards WHERE id=' + B + '),' +

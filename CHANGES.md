@@ -35,7 +35,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Fresh card requests in macOS WebKit with CLI SQLite showed the expected
   badge color after enabling and disabling overtime through JSON and form
-  updates. The live refresh of an already-open card remains under test.
+  updates. Live board refreshes bypass cached fragments and detect changes
+  to spent time and overtime. The open-card case passed without retries
+  on CLI SQLite in about eight minutes.
 
 - Both shared cases passed in macOS WebKit, covering JSON and form edits,
   badge updates and rejected writes.

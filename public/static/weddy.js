@@ -109,7 +109,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
     var cardID = card && card.dataset.card;
     var open = openCardDetails();
     var focus = cardMoveFocusSelector(document.activeElement);
-    var p = up.reload('.board-wrapper', focus ? { focus: focus } : {});
+    var options = { cache: false };
+    if (focus) options.focus = focus;
+    var p = up.reload('.board-wrapper', options);
     if (p && p.then) p.then(refreshCardSettings, function () {});
     if (p && p.then) p.then(function () {
       var now = document.querySelector('.board-wrapper .js-card-details');
