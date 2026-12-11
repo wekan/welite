@@ -13,6 +13,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Import a WeKan JSON export from the list menu. WebKit verifies that
+  the new list is inserted immediately after the selected list with its
+  exported cards, and that malformed JSON leaves the board unchanged.
+
 - WebKit verifies scoped list and swimlane exports from their menus,
   including the list's field selection and JSON, Excel, and PDF links.
 

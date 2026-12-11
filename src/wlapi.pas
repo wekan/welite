@@ -191,6 +191,7 @@ procedure BrowserBoardExport(aRequest:TRequest;aResponse:TResponse);
 function ImportRecoveryRows(Db: TWLDb; const UserId, BoardId: string): TJSONArray;
 procedure ApiImportBoard(aRequest:TRequest;aResponse:TResponse);
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
+procedure ImportScopedMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
 function CsvImportPreview(const Text:string):TJSONObject;
 function ExcelImportPreview(const Encoded:string):TJSONObject;
 procedure ApiCreateBoard(aRequest:TRequest;aResponse:TResponse);
@@ -12649,7 +12650,7 @@ end;
 
 function CsvMappedBoard(Rows,RawMapping:TJSONData; const BoardTitle:string=''; ExcelDates:Boolean=False; Date1904:Boolean=False):TJSONObject; forward;
 
-procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil);
+procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedFields: string = '');
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
@@ -13785,6 +13786,13 @@ begin
   TargetLane := '';
   TargetList := '';
   TargetCard := '';
+  if ScopedBoard<>'' then
+  begin
+    TargetBoard:=ScopedBoard;
+    TargetList:=ScopedList;
+    if not BoardCanWrite(T.Db, Actor, TargetBoard) then
+    begin SendError(aResponse,403,'Board import is restricted'); Exit; end;
+  end;
   if ZipRoute then
   begin
     if not IsZip then begin SendError(aResponse, 400, 'Expected a board ZIP'); Exit; end;
@@ -13923,13 +13931,13 @@ begin
         Input.Delete('triggers');
         Input.Delete('actions');
       end;
-      if ZipRoute then
+      if ZipRoute or (ScopedBoard<>'') then
       begin
         if Input.Find('cards') = nil then Input.Add('cards', TJSONArray.Create);
         if Input.Find('subtaskItems') = nil then Input.Add('subtaskItems', TJSONArray.Create);
         for Name in ['activities','attachments','comments','checklists','checklistItems','customFields','lists','swimlanes'] do
           if Input.Find(Name) = nil then Input.Add(Name, TJSONArray.Create);
-        FilterBoardExportFields(Input, aRequest.QueryFields.Values['fields'], True, False, True, True);
+        FilterBoardExportFields(Input, IfThen(ScopedBoard<>'',ScopedFields,aRequest.QueryFields.Values['fields']), True, False, True, True);
       end;
       MergeSubtasks;
       for I:=0 to High(Maps) do
@@ -14221,6 +14229,16 @@ begin
         Exit;
       end;
       on E:Exception do begin T.Db.Exec('ROLLBACK;'); if not Quiet then SendError(aResponse,500,'Could not import board'); Exit;end;
+    end;
+    if ScopedBoard<>'' then
+    begin
+      Reply:=TJSONObject.Create;
+      try
+        for I in [0,1,2,6,7,8,9] do
+          if Arrays[I]<>nil then Reply.Add(Collections[I],Arrays[I].Count);
+        SendJson(aResponse,'{"result":'+Reply.AsJSON+'}');
+      finally Reply.Free; end;
+      Exit;
     end;
     if MethodActor<>'' then
     begin
@@ -14581,6 +14599,36 @@ begin
       end;
     except Result.Free; raise; end;
   finally ParentTitles.Free; Columns.Free; end;
+end;
+
+procedure ImportScopedMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
+var Target,Prepared:TJSONObject; BoardId,ListId,Fields:string; I:Integer;
+begin
+  if not (Args is TJSONArray) or (Args.Count<>3) or not (Args.Items[0] is TJSONObject) or
+    not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONArray) then
+  begin SendError(aResponse,400,'Invalid scoped import'); Exit; end;
+  Target:=TJSONObject(Args.Items[0]);
+  if (Target.Count<>2) or not (Target.Find('boardId') is TJSONString) or
+    not (Target.Find('listId') is TJSONString) then
+  begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
+  BoardId:=Target.Strings['boardId'];
+  ListId:=Target.Strings['listId'];
+  if (BoardId='') or (ListId='') or (Pos(#0,BoardId)>0) or (Pos(#0,ListId)>0) then
+  begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
+  if SharedSettingOn(Tenant.Db,'disableAllImport') then
+  begin SendError(aResponse,403,'Import is disabled'); Exit; end;
+  Fields:='';
+  for I:=0 to Args.Items[2].Count-1 do
+  begin
+    if not (Args.Items[2].Items[I] is TJSONString) or (Pos(',',Args.Items[2].Items[I].AsString)>0) then
+    begin SendError(aResponse,400,'Invalid scoped import fields'); Exit; end;
+    Fields:=Fields+IfThen(Fields<>'',',','')+Args.Items[2].Items[I].AsString;
+  end;
+  Prepared:=TJSONObject.Create;
+  try
+    Prepared.Add('board',Args.Items[1].Clone);
+    ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','',nil,nil,False,Prepared,nil,BoardId,ListId,Fields);
+  finally Prepared.Free; end;
 end;
 
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);

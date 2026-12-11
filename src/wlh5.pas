@@ -8233,6 +8233,8 @@ begin
       E(Words.Text('add-card-to-bottom-of-list', 'Add card to bottom of list')) + '</a></li>' +
       '<li><a class="js-set-list-width" href="#">' + E(Words.Text('set-list-width','Set width')) + '</a></li>' +
       '<li><a class="js-select-cards" href="#">' + E(Words.Text('list-select-cards', 'Select all cards in this list')) + '</a></li>' +
+      IfThen(not SharedSettingOn(Db,'disableAllImport'), '<li><a class="js-import-list" href="#">' +
+        E(Words.Text('importListPopup-title','Import list')) + '</a></li>', '') +
       IfThen(CanExport, '<li><a class="js-export-list" href="#">' + E(Words.Text('export-list', 'Export list')) +
         '</a></li>', '') +
       IfThen(S.UserId<>'', '<li><a class="js-open-list-history" href="/b/' + HtmlAttr(HTTPEncode(BoardId)) +
@@ -8255,6 +8257,16 @@ begin
       '<p class="list-width-scope-note" data-fixed="' + HtmlAttr(Words.Text('fixed-list-width-note','')) +
       '" data-personal="' + HtmlAttr(Words.Text('list-width-personal-note','')) +
       '" data-shared="' + HtmlAttr(Words.Text('list-width-shared-note','')) + '"></p></div></template>';
+  if Writable and not SharedSettingOn(Db,'disableAllImport') then
+    Details:=Details+'<template class="js-pop-over-template" data-pop="import-scope" data-board="'+HtmlAttr(BoardId)+
+      '" data-title-list="'+HtmlAttr(Words.Text('importListPopup-title','Import list'))+
+      '" data-importing="'+HtmlAttr(Words.Text('importing','Importing...'))+
+      '" data-done="'+HtmlAttr(Words.Text('import-done','Imported:'))+
+      '" data-failed="'+HtmlAttr(Words.Text('import-scoped-failed','Import failed'))+
+      '" data-not-wekan="'+HtmlAttr(Words.Text('import-not-wekan-export','That file is not a WeKan export'))+
+      '"><div class="header"><span class="header-title js-scope-title"></span></div><div class="content">'+
+      '<label>'+E(Words.Text('import','Import'))+' / JSON <input class="js-scope-import-file" type="file" accept=".json,application/json"></label>'+
+      '<p class="js-scope-import-status" role="status"></p></div></template>';
   WipPopup := '';
   if BoardCanAdmin(Db, S.UserId, BoardId) then WipPopup := WipGroupsPopup(Db, Words, BoardId);
   Result := '<div class="board-wrapper board-color-' + HtmlAttr(B[0][1]) + '"' + BackgroundStyle(Db, BoardId, B[0][3]) +
@@ -12931,12 +12943,13 @@ begin
     finally Args.Free; end;
     Exit;
   end;
-  if Name='importBoard' then
+  if (Name='importBoard') or (Name='importScoped') then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except end;
-      ImportBoardMethod(Request,Response,T,S.UserId,Args);
+      if Name='importScoped' then ImportScopedMethod(Request,Response,T,S.UserId,Args)
+      else ImportBoardMethod(Request,Response,T,S.UserId,Args);
     finally Args.Free; end;
     Exit;
   end;
