@@ -1,4 +1,6 @@
 {
+  "maximize-window": "הגדלה",
+  "minimize-window": "מזעור",
   "at-risk-reason-sent-back": "הוחזר אחורה __count__ פעמים",
   "forecast-not-enough": "אין מספיק כרטיסים שהושלמו לתחזית",
   "edit-checklist-items-as-text": "ערוך כטקסט",

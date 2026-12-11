@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Развернуть",
+  "minimize-window": "Свернуть",
   "at-risk-reason-sent-back": "возвращалась назад __count__ раз",
   "forecast-not-enough": "Недостаточно завершённых карточек для прогноза",
   "edit-checklist-items-as-text": "Редактировать как текст",

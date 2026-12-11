@@ -1688,6 +1688,9 @@ begin
       Logo := SiteLogo(T.Db, 'customTopLeftCornerLogoImageUrl');
       if Logo <> '' then Header := Header + '<img class="header-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan" height="27">';
     end;
+    Header := Header + '<button class="board-header-btn js-toggle-fullscreen" type="button" hidden data-enter-label="' +
+      HtmlAttr(Words.Text('maximize-window', 'Maximize')) + '" data-exit-label="' +
+      HtmlAttr(Words.Text('minimize-window', 'Minimize')) + '"><i class="fa fa-expand" aria-hidden="true"></i></button>';
     Header := Header + '<a class="board-header-btn js-global-search" href="/global-search" title="' +
       HtmlAttr(Words.Text('globalSearch-title', 'Search All Boards')) + '" aria-label="' +
       HtmlAttr(Words.Text('globalSearch-title', 'Search All Boards')) + '"><i class="fa fa-search"></i></a>';

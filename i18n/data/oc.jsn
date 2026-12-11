@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maximizar",
+  "minimize-window": "Minimizar",
   "at-risk-reason-sent-back": "tornada en arrièr __count__ còps",
   "forecast-not-enough": "Pas pro de cartas acabadas per preveire",
   "edit-checklist-items-as-text": "Modificar coma tèxte",

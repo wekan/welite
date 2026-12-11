@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Hámarka",
+  "minimize-window": "Lágmarka",
   "at-risk-reason-sent-back": "fært til baka __count__ sinnum",
   "forecast-not-enough": "Ekki nógu mörg kláruð spjöld fyrir spá",
   "edit-checklist-items-as-text": "Breyta sem texta",

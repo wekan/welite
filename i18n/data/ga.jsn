@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Uasmhéadaigh",
+  "minimize-window": "Íosmhéadaigh",
   "at-risk-reason-sent-back": "bogtha siar __count__ uair",
   "forecast-not-enough": "Níl go leor cártaí críochnaithe le réamhaisnéis a dhéanamh",
   "edit-checklist-items-as-text": "Cuir in eagar mar théacs",

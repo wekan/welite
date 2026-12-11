@@ -1,4 +1,6 @@
 {
+  "maximize-window": "さいだいか",
+  "minimize-window": "さいしょうか",
   "at-risk-reason-sent-back": "__count__ 回戻されました",
   "forecast-not-enough": "予測に十分な完了カードがありません",
   "edit-checklist-items-as-text": "テキストとして編集",

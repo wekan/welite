@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Suurenna",
+  "minimize-window": "Pienennä",
   "at-risk-reason-sent-back": "siirretty taaksepäin __count__ kertaa",
   "forecast-not-enough": "Ennusteeseen ei ole tarpeeksi valmiita kortteja",
   "edit-checklist-items-as-text": "Muokkaa tekstinä",

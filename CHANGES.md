@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Add a full-screen control beside the header logo.
+  Chromium and macOS WebKit verified entering and leaving full screen,
+  reflecting browser exits, and hiding the control when the API is disabled.
+
 - Show a single visible comment as plain text in the minicard badge tooltip,
   or a localized count for multiple comments. Shared Chromium and macOS
   WebKit cases passed for administrators and read-only members and verified

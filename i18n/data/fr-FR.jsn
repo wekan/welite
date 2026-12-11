@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maximiser",
+  "minimize-window": "Minimiser",
   "at-risk-reason-sent-back": "renvoyée en arrière __count__ fois",
   "forecast-not-enough": "Pas assez de cartes terminées pour prévoir",
   "edit-checklist-items-as-text": "Modifier en texte",

@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Meudaich",
+  "minimize-window": "Lùghdaich",
   "at-risk-reason-sent-back": "air a ghluasad air ais __count__ tursan",
   "forecast-not-enough": "Chan eil cairtean deiseil gu leòr airson ro-aithris",
   "edit-checklist-items-as-text": "Deasaich mar theacsa",

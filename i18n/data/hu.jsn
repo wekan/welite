@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Teljes méret",
+  "minimize-window": "Kis méret",
   "at-risk-reason-sent-back": "__count__ alkalommal visszahelyezve",
   "forecast-not-enough": "Nincs elég befejezett kártya az előrejelzéshez",
   "edit-checklist-items-as-text": "Szerkesztés szövegként",

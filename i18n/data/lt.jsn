@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Padidinti",
+  "minimize-window": "Sumažinti",
   "at-risk-reason-sent-back": "grąžinta atgal __count__ kartus",
   "forecast-not-enough": "Nepakanka užbaigtų kortelių prognozei",
   "edit-checklist-items-as-text": "Redaguoti kaip tekstą",

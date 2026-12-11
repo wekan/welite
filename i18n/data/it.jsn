@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Massimizza",
+  "minimize-window": "Minimizza",
   "at-risk-reason-sent-back": "riportata indietro __count__ volte",
   "forecast-not-enough": "Non ci sono abbastanza schede completate per una previsione",
   "edit-checklist-items-as-text": "Modifica come testo",

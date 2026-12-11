@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maximar",
+  "minimize-window": "Minimar",
   "at-risk-reason-sent-back": "spustada enavos __count__ giadas",
   "forecast-not-enough": "Betg avunda cartas terminadas per ina prognosa",
   "edit-checklist-items-as-text": "Modifitgar sco text",

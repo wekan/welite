@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Besarkan",
+  "minimize-window": "Kecilkan",
   "at-risk-reason-sent-back": "dialihkan ke belakang __count__ kali",
   "forecast-not-enough": "Tidak cukup kad selesai untuk ramalan",
   "edit-checklist-items-as-text": "Edit sebagai teks",

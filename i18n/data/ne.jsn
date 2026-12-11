@@ -1,4 +1,6 @@
 {
+  "maximize-window": "ठूलो पार्नुहोस्",
+  "minimize-window": "सानो पार्नुहोस्",
   "at-risk-reason-sent-back": "__count__ पटक पछाडि सारिएको",
   "forecast-not-enough": "पूर्वानुमानका लागि पर्याप्त पूरा कार्ड छैनन्",
   "edit-checklist-items-as-text": "पाठको रूपमा सम्पादन गर्नुहोस्",

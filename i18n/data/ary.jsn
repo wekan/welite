@@ -1,4 +1,6 @@
 {
+  "maximize-window": "كبّر",
+  "minimize-window": "صغّر",
   "at-risk-reason-sent-back": "رجعات للور __count__ مرات",
   "forecast-not-enough": "ما كايناش بطاقات مكمّلة كافية للتوقع",
   "edit-checklist-items-as-text": "تحرير كنص",

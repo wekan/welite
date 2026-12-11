@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maximalizovať",
+  "minimize-window": "Minimalizovať",
   "at-risk-reason-sent-back": "vrátená späť __count__-krát",
   "forecast-not-enough": "Na predpoveď nie je dosť dokončených kariet",
   "edit-checklist-items-as-text": "Upraviť ako text",

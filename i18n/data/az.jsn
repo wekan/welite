@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maksimuma çatdır",
+  "minimize-window": "Minimuma endir",
   "at-risk-reason-sent-back": "__count__ dəfə geri qaytarılıb",
   "forecast-not-enough": "Proqnoz üçün kifayət qədər bitmiş kart yoxdur",
   "edit-checklist-items-as-text": "Mətn kimi redaktə et",

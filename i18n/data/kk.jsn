@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Үлкейту",
+  "minimize-window": "Кішірейту",
   "at-risk-reason-sent-back": "__count__ рет кері жылжытылған",
   "forecast-not-enough": "Болжам үшін аяқталған карталар жеткіліксіз",
   "edit-checklist-items-as-text": "Мәтін ретінде өңдеу",

@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Suurenda",
+  "minimize-window": "Pičenda",
   "at-risk-reason-sent-back": "sirtud tagaze __count__ kerdad",
   "forecast-not-enough": "Ei ole kül'l'aks lopnuzid kartočkoid",
   "edit-checklist-items-as-text": "Vajehta tekstan formas",

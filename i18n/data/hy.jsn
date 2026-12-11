@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Առավելագույնի հասցնել",
+  "minimize-window": "Նվազագույնի հասցնել",
   "at-risk-reason-sent-back": "__count__ անգամ հետ է տեղափոխվել",
   "forecast-not-enough": "Կանխատեսման համար բավարար ավարտված քարտեր չկան",
   "edit-checklist-items-as-text": "Խմբագրել որպես տեքստ",

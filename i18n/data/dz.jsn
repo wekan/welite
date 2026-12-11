@@ -1,4 +1,6 @@
 {
+  "maximize-window": "ཆེ་ཤོས་བཟོ།",
+  "minimize-window": "ཆུང་ཤོས་བཟོ།",
   "at-risk-reason-sent-back": "ཚར་ __count__ རྒྱབ་ཁར་སྤོ་ཡོདཔ།",
   "forecast-not-enough": "སྔོན་བརྡ་གི་དོན་ལུ་ཚར་བའི་ཤོག་བྱང་མ་ལང་།",
   "edit-checklist-items-as-text": "ཚིག་ཡིག་བཟུམ་སྦེ་ཞུན་དག",

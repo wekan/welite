@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Увећај",
+  "minimize-window": "Умањи",
   "at-risk-reason-sent-back": "враћена уназад __count__ пута",
   "forecast-not-enough": "Нема довољно завршених картица за прогнозу",
   "edit-checklist-items-as-text": "Уреди као текст",

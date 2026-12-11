@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Povečaj",
+  "minimize-window": "Pomanjšaj",
   "at-risk-reason-sent-back": "premaknjena nazaj __count__-krat",
   "forecast-not-enough": "Ni dovolj dokončanih kartic za napoved",
   "edit-checklist-items-as-text": "Uredi kot besedilo",

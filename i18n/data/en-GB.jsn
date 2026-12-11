@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maximize",
+  "minimize-window": "Minimize",
   "at-risk-reason-sent-back": "moved back __count__ times",
   "forecast-not-enough": "Not enough finished cards to forecast",
   "edit-checklist-items-as-text": "Edit as text",

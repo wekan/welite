@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maximitzar",
+  "minimize-window": "Minimitzar",
   "at-risk-reason-sent-back": "tornada enrere __count__ vegades",
   "forecast-not-enough": "No hi ha prou targetes acabades per preveure",
   "edit-checklist-items-as-text": "Edita com a text",

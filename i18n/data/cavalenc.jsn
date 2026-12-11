@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maximitzar",
+  "minimize-window": "Minimitzar",
   "accept": "Acceptar",
   "activity-changedTitle": "ha canviat el títol a %s de %s",
   "act-deleteCard": "ha esborrat la fitxa __card__ de la llista __list__ al carril __swimlane__ al tauler __board__",

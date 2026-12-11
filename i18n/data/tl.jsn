@@ -1,4 +1,6 @@
 {
+  "maximize-window": "I-maximize",
+  "minimize-window": "I-minimize",
   "at-risk-reason-sent-back": "ibinalik paatras nang __count__ beses",
   "forecast-not-enough": "Walang sapat na tapos na card para magtaya",
   "edit-checklist-items-as-text": "I-edit bilang teksto",

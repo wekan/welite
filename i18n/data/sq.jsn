@@ -1,4 +1,6 @@
 {
+  "maximize-window": "Maksimizo",
+  "minimize-window": "Minimizo",
   "at-risk-reason-sent-back": "kthyer prapa __count__ herë",
   "forecast-not-enough": "Nuk ka mjaft karta të përfunduara për parashikim",
   "edit-checklist-items-as-text": "Redakto si tekst",

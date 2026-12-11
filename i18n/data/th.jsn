@@ -1,4 +1,6 @@
 {
+  "maximize-window": "ขยายใหญ่สุด",
+  "minimize-window": "ย่อเล็กสุด",
   "at-risk-reason-sent-back": "ถูกย้ายกลับ __count__ ครั้ง",
   "forecast-not-enough": "มีการ์ดที่เสร็จแล้วไม่พอสำหรับการคาดการณ์",
   "edit-checklist-items-as-text": "แก้ไขเป็นข้อความ",
