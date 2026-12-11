@@ -18,8 +18,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Nullable String Template repeat coverage
 
-- Greedy and lazy finite repeats of optional long literals work with and
-  without PCRE2. The portable engine uses its existing expansion budget.
+- Greedy and lazy finite and open-ended repeats of optional fixed-width
+  literals work with and without PCRE2. The portable engine bounds
+  open-ended expansion by the subject length and its existing memory budget.
 
 ## Nested exact String Template repeats
 

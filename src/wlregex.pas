@@ -1152,7 +1152,7 @@ var
     Choices:array of array of Word;
     OptionalSuffixes:array of TPositions;
     Repeats:TPositions;
-    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax:SizeInt;
+    Depth,CaptureIndex,Position,StartPosition,GroupStart,GroupWidth,MemberIndex,ExtraAtoms,CopyOffset,Iteration,BodyStart,BodyIndex,RepeatMin,RepeatMax,OptionalFixedWidth:SizeInt;
     MaxAtoms,ExpansionLimit:SizeInt;
     MinWidth:Int64;
     Ends,FollowingEnds,Nearest,Swap,Offsets,Scalars:TPositions;
@@ -1858,6 +1858,14 @@ var
               end;
               Continue;
             end;
+            OptionalFixedWidth:=0;
+            if not GroupSearchAnchor and (Length(Captures)=GroupCaptures[Depth]) and
+               (GroupWidth>1) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
+               not Atoms[GroupStart].Lazy and (Atoms[GroupStart+1].GroupWidth=GroupWidth-1) and
+               (Atoms[GroupStart+1].Minimum>0) and
+               (Atoms[GroupStart+1].Minimum=Atoms[GroupStart+1].Maximum) and
+               not Atoms[GroupStart+1].Assertion and (Atoms[GroupStart+1].Kind<>'R') then
+              OptionalFixedWidth:=Atoms[GroupStart+1].Minimum*(GroupWidth-1);
             if (RepeatMax>0) and ((RepeatMin<>RepeatMax) or GroupSearchAnchor) then
             begin
               // Look for a required consuming atom. Other bodies need
@@ -1875,13 +1883,7 @@ var
               if (BodyIndex=Length(Atoms)) and (GroupSearchAnchor or
                  (GroupWidth<>Atoms[GroupStart].GroupWidth) or Atoms[GroupStart].Lazy or Atoms[GroupStart].Assertion or
                  (Atoms[GroupStart].Kind='R') or (Atoms[GroupStart].OptionalWidth<>0)) and
-                 not ((RepeatMax<MaxInt) and not GroupSearchAnchor and
-                   (Length(Captures)=GroupCaptures[Depth]) and (Atoms[GroupStart].OptionalWidth=GroupWidth-1) and
-                   (GroupWidth>1) and not Atoms[GroupStart].Lazy and
-                   (Atoms[GroupStart+1].GroupWidth=GroupWidth-1) and
-                   (Atoms[GroupStart+1].Minimum>0) and
-                   (Atoms[GroupStart+1].Minimum=Atoms[GroupStart+1].Maximum) and
-                   not Atoms[GroupStart+1].Assertion and (Atoms[GroupStart+1].Kind<>'R')) then Exit;
+                 (OptionalFixedWidth=0) then Exit;
               // A consuming iteration cannot return to the search start.
               if GroupSearchAnchor then
               begin
@@ -1907,7 +1909,11 @@ var
             end;
             if MinWidth>0 then
               RepeatMax:=Min(RepeatMax,(LastPosition-1) div MinWidth)
-            else if RepeatMax=MaxInt then Exit;
+            else if RepeatMax=MaxInt then
+            begin
+              if OptionalFixedWidth=0 then Exit;
+              RepeatMax:=Max(RepeatMin,(LastPosition-1) div OptionalFixedWidth);
+            end;
             if RepeatMax<RepeatMin then
             begin
               SetLength(Atoms,GroupStart+1);
@@ -1930,7 +1936,7 @@ var
               Continue;
             end;
             ExpansionLimit:=MaxAtoms;
-            if (Atom.Maximum<>MaxInt) or (MinWidth>0) then
+            if (Atom.Maximum<>MaxInt) or (MinWidth>0) or (OptionalFixedWidth>0) then
               ExpansionLimit:=Max(MaxAtoms,Min(MaxExpandedAtoms,MaxExpandedCells div LastPosition));
             if RepeatMax>ExpansionLimit then Exit;
             ExtraAtoms:=(RepeatMax-1)*GroupWidth+RepeatMax-RepeatMin;
