@@ -17223,7 +17223,7 @@ begin
     end;
   end;
   if ((Row.Get('entityType', '') = 'attachment') and (Values.Get('field', '') = 'name')) or
-    (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem', 'list', 'swimlane']) and (Values.Get('field', '') = 'title')) then
+    (MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem', 'list', 'swimlane', 'card']) and (Values.Get('field', '') = 'title')) then
   begin
     Document := Row.Find('previousContent');
     if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = Values.Get('field', '')) then
