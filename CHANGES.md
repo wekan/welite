@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Portable entropy
+
+- Verified native and portable entropy on Apple Silicon macOS with linked
+  and CLI SQLite. The suite passed concurrent single-use stock consumption
+  and refusal when the stock was unavailable or invalid.
+
 ## Strict SQLite filenames
 
 - Apple Silicon macOS passed the linked and CLI short-filename and shared
