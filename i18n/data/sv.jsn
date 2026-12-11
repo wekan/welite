@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Filtrera på tilldelad Skapare",
   "shortcut-edit-due-date": "Ändra förfallodatum för det öppna kortet",
   "filter-due-any": "Alla förfallodatum (även utan datum)",
   "filter-due-previous-week": "Förföll förra veckan",

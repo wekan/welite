@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Lọc theo người được Người tạo",
   "shortcut-edit-due-date": "Chỉnh sửa ngày đến hạn của thẻ đang mở",
   "filter-due-any": "Bất kỳ hạn chót nào (kể cả chưa có)",
   "filter-due-previous-week": "Đến hạn trong tuần trước",

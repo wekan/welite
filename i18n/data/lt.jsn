@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Filtruoti pagal Kūrėjas",
   "shortcut-edit-due-date": "Redaguoti atvertos kortelės terminą",
   "filter-due-any": "Bet koks terminas (įskaitant korteles be termino)",
   "filter-due-previous-week": "Terminas praėjusią savaitę",

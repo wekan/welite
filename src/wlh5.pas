@@ -3076,6 +3076,8 @@ const
 type
   TBoardFilter = record
     Text, CreatedRecency, ModifiedRecency: string;
+    Members, Assignees, Creators: TStringArray;
+    NoMember, NoAssignee: Boolean;
     Labels, Excluded: TStringArray;
     DateField, DateFrom, DateTo, DuePreset, DueFrom, DueUntil: string;
     DateMissing, HasDateRange: Boolean;
@@ -3235,6 +3237,10 @@ begin
   Known := Db.Query('SELECT id FROM board_labels WHERE boardId=' + QuotedStr(BoardId) + ';');
   Result.Labels := FilterLabelIds(Known, Query.Values['labels'], Result.NoLabel);
   Result.Excluded := FilterLabelIds(Known, Query.Values['xlabels'], Unused);
+  Known := Db.Query('SELECT userId FROM board_members WHERE isActive=1 AND boardId=' + QuotedStr(BoardId));
+  Result.Members := FilterLabelIds(Known, Query.Values['member'], Result.NoMember);
+  Result.Assignees := FilterLabelIds(Known, Query.Values['assignee'], Result.NoAssignee);
+  Result.Creators := FilterLabelIds(Known, Query.Values['creator'], Unused);
   // The Advanced Filter typed when it parses, else the last that did
   // (?last=), as WeKan's sidebar keeps its last selector.
   Result.Advanced := Copy(Trim(Query.Values['advanced']), 1, 2000);
@@ -3253,7 +3259,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3290,6 +3296,20 @@ end;
 // ' AND ...' on cards c: the cards the filter matches; '' for no filter.
 function BoardFilterSql(Db: TWLDb; const F: TBoardFilter): string;
 var Alts, Has: string;
+  function PeopleSql(const TableName: string; const Ids: TStringArray; Empty: Boolean): string;
+  var Relation, Choices: string;
+  begin
+    Result := '';
+    Choices := '';
+    Relation := 'SELECT 1 FROM ' + TableName + ' p WHERE p.cardId=c.id';
+    if Length(Ids) > 0 then Choices := 'EXISTS(' + Relation + ' AND p.userId IN (' + SqlList(Ids) + '))';
+    if Empty then
+    begin
+      if Choices <> '' then Choices := Choices + ' OR ';
+      Choices := Choices + 'NOT EXISTS(' + Relation + ')';
+    end;
+    if Choices <> '' then Result := ' AND (' + Choices + ')';
+  end;
   function RecencySql(const Field, Preset: string): string;
   var Days: Integer; DateExpr, Cutoff: string;
   begin
@@ -3336,6 +3356,9 @@ begin
   else if F.DuePreset <> '' then
     Result := Result + ' AND julianday(c.dueAt) >= julianday(' + QuotedStr(F.DueFrom) +
       ') AND julianday(c.dueAt) < julianday(' + QuotedStr(F.DueUntil) + ')';
+  Result := Result + PeopleSql('card_members', F.Members, F.NoMember) +
+    PeopleSql('card_assignees', F.Assignees, F.NoAssignee);
+  if Length(F.Creators) > 0 then Result := Result + ' AND c.userId IN (' + SqlList(F.Creators) + ')';
   Result := Result + RecencySql('createdAt', F.CreatedRecency) + RecencySql('modifiedAt', F.ModifiedRecency);
   if F.Text <> '' then Result := Result + ' AND (' + BoardTextMatchSql(F.Text) + IndexedAttachmentMatchSql(Db, F.Text) + ')';
 end;
@@ -3358,6 +3381,23 @@ end;
 
 function FilterSidebar(Db: TWLDb; Words: TWLTranslator; const BoardId: string; const F: TBoardFilter): string;
 var R: TWLRows; i: Integer; Chosen, Excluded: Boolean;
+  function PeopleGroup(const Kind, Caption, EmptyCaption: string; const Ids: TStringArray; Empty: Boolean): string;
+  var People: TWLRows; Row: TWLRow;
+    function Choice(const Id, Name: string; Checked: Boolean): string;
+    begin
+      Result := '<label class="filter-native-choice js-people-filter js-toggle-' + Kind +
+        '-filter" data-kind="' + Kind + '" data-filter-id="' + HtmlAttr(Id) + '"><input type="checkbox"' +
+        IfThen(Checked, ' checked', '') + '><span>' + E(Name) + '</span></label>';
+    end;
+  begin
+    Result := '<fieldset class="filter-native-group"><legend>' + E(Caption) + '</legend>';
+    if EmptyCaption <> '' then Result := Result + Choice(NO_LABEL, EmptyCaption, Empty);
+    People := Db.Query('SELECT u.id,u.username FROM board_members m JOIN users u ON u.id=m.userId ' +
+      'WHERE m.isActive=1 AND m.boardId=' + QuotedStr(BoardId) + ' ORDER BY u.username');
+    for Row in People do Result := Result + Choice(Row[0], Row[1], HasString(Ids, Row[0]));
+    Result := Result + '</fieldset>';
+  end;
+
   function DueChoice(const Value, CssClass, Key, Fallback: string): string;
   begin
     Result := '<label class="filter-native-choice"><input class="js-due-preset ' + CssClass +
@@ -3422,7 +3462,11 @@ begin
       E(R[i][1]) + '</span></label></li>';
   end;
   // filterSidebar's Advanced Filter, with WeKan's help and the card dates hint.
-  Result := Result + '</ul><hr>' + RecencyGroup('createdAt', F.CreatedRecency) +
+  Result := Result + '</ul><hr>' +
+    PeopleGroup('member', Words.Text('filter-member-label', 'Filter by member'), Words.Text('filter-no-member', 'No member'), F.Members, F.NoMember) +
+    PeopleGroup('assignee', Words.Text('filter-assignee-label', 'Filter by assignee'), Words.Text('filter-no-assignee', 'No assignee'), F.Assignees, F.NoAssignee) +
+    PeopleGroup('creator', Words.Text('filter-creator-label', 'Filter by creator'), '', F.Creators, False) +
+    RecencyGroup('createdAt', F.CreatedRecency) +
     RecencyGroup('modifiedAt', F.ModifiedRecency) +
     '<fieldset class="filter-native-group"><legend>' + E(Words.Text('due-date', 'Due date')) + '</legend>' +
     DueChoice('', 'js-due-unrestricted', 'filter-due-any', 'Any due date (including none)') +

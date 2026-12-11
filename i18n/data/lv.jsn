@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Filtrēt pēc izveidotāja",
   "shortcut-edit-due-date": "Rediģēt atvērtās kartiņas termiņu",
   "filter-due-any": "Jebkurš termiņš (arī bez termiņa)",
   "filter-due-previous-week": "Termiņš iepriekšējā nedēļā",

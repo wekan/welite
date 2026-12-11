@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "التصفية حسب المنشئ",
   "shortcut-edit-due-date": "تعديل تاريخ استحقاق البطاقة المفتوحة",
   "filter-due-any": "أي تاريخ استحقاق (بما في ذلك عدم وجود تاريخ)",
   "filter-due-previous-week": "مستحقة في الأسبوع السابق",

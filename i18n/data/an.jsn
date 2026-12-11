@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Filtrar por Creador",
   "shortcut-edit-due-date": "Cambiar la calendata de vencimiento d’a tarcheta ubierta",
   "filter-due-any": "Cualsiquier vencimiento (tamién sin data)",
   "filter-due-previous-week": "Vencimiento en a semana anterior",

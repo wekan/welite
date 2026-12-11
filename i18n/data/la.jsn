@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Filtra secundum creatorem",
   "shortcut-edit-due-date": "Muta diem debitum chartae apertae",
   "filter-due-any": "Quilibet dies debitus (etiam nullus)",
   "filter-due-previous-week": "Debitae hebdomade superiore",

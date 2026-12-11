@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Фільтр за Автор",
   "shortcut-edit-due-date": "Змінити кінцеву дату відкритої картки",
   "filter-due-any": "Будь-який термін (зокрема відсутній)",
   "filter-due-previous-week": "Термін минулого тижня",

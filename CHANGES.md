@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Filter board cards by member, assignee and creator.
+  Chromium and macOS WebKit verified keyboard selection, combining roles,
+  matching unassigned cards and keeping selections across a reload.
+
 - Add Today, Tomorrow, This week and Next week due-date presets.
   Chromium and macOS WebKit verified local day and week boundaries across
   a daylight-saving transition and a Saturday week start.

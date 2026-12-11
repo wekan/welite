@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "확인자로 생성자",
   "shortcut-edit-due-date": "열려 있는 카드의 마감일 수정",
   "filter-due-any": "모든 마감일 (마감일 없음 포함)",
   "filter-due-previous-week": "지난주 마감",

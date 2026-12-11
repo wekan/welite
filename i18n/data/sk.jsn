@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Filtrovať podľa tvorcu",
   "shortcut-edit-due-date": "Upraviť termín dokončenia otvorenej karty",
   "filter-due-any": "Ľubovoľný termín (vrátane žiadneho)",
   "filter-due-previous-week": "Termín v predchádzajúcom týždni",

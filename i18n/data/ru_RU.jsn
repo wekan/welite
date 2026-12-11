@@ -1,4 +1,5 @@
 {
+  "filter-creator-label": "Фильтр по Автор",
   "shortcut-edit-due-date": "Изменить срок выполнения открытой карточки",
   "filter-due-any": "Любой срок (включая отсутствие срока)",
   "filter-due-previous-week": "Срок на прошлой неделе",
