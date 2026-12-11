@@ -114,7 +114,19 @@ def check_dropdown_editor(request, client, database, token):
     assert status == 200, (status, body)
     exported = next(field for field in json.loads(body)['customFields'] if field['_id'] == doc['_id'])
     assert exported['settings']['dropdownItems'] == saved, exported
-    print('PASS: shared board export preserves the edited dropdown order and metadata')
+    # Board JSON carries the OpenProject metadata; arbitrary BSON types
+    # are verified separately against the original shared definition.
+    imported_options = [{key: value for key, value in item.items() if key != 'extra'}
+                        for item in exported['settings']['dropdownItems']]
+    transfer = dict(exported, settings=dict(dropdownItems=imported_options))
+    status, _, body = request('POST', '/api/boards/import',
+                              {'board': {'title': 'Edited dropdown round trip', 'customFields': [transfer]}},
+                              token=token)
+    assert status == 200, (status, body)
+    imported_board = json.loads(body)['_id']
+    imported, = client.command({'find': 'customFields', 'filter': {'boardIds': imported_board}})['cursor']['firstBatch']
+    assert imported['_id'] != doc['_id'] and imported['settings']['dropdownItems'] == imported_options, imported
+    print('PASS: shared board export and reimport preserve the edited dropdown order and OpenProject metadata')
     current = [dict(id=item['_id'], name=item['name']) for item in saved]
     with sqlite3.connect(database) as con:
         physical = con.execute("SELECT table_name FROM _ferretdb_collections WHERE name='customFields'").fetchone()[0]
