@@ -218,6 +218,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   OpenProject link and weight validation uses Pascal string checks so it
   has the same behavior on platforms without a system regex library.
   Normal and runtime-checked fixtures verify limits and malformed values.
+  The native and shared linked SQLite HTTP checks verify that option
+  renames preserve the OpenProject link, label, weight and weighting flag.
 
 - Add an optional metadata column to native dropdown items. Existing
   SQLite stores upgrade in place, and definition reads include stored

@@ -224,6 +224,8 @@ with tempfile.TemporaryDirectory(prefix='wshared-',dir=os.environ['TMPDIR']) as 
                     assert status == 200, (backend, status, body)
                     token = json.loads(body)['token']
                     if definition_roundtrip:
+                        client.command({'insert': 'cards', 'documents': [
+                            dict(_id='definition-card', boardId='b', listId='l', title='Definition fixture')]})
                         from defapi import run_shared as check_definitions
                         check_definitions(lambda method, path, data: request(method, path, data, token),
                                           client, database, 'b', 'u', roundtrip=True)

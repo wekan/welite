@@ -5,7 +5,12 @@ from optdel import run_native as fixture_native,run_shared as fixture_shared
 
 def exercise(call,board,snapshot,stored,assign,install,clear,extra_kinds=()):
     base='/api/boards/'+quote(board,safe='')+'/custom-fields'
-    options=[dict(_id="first '漢+%2F",name='First'),dict(_id='second',name='Second'),dict(_id='last',name='Last')]
+    options=[
+        dict(_id="first '漢+%2F",name='First',openProjectHref='/api/v3/users/9',
+             openProjectLabel='Imported first',openProjectWeight='1.25',openProjectUnweighted=False),
+        dict(_id='second',name='Second'),
+        dict(_id='last',name='Last'),
+    ]
     status,_,body=call('POST',base,dict(name='Rename options',type='dropdown',settings=dict(dropdownItems=options,future=dict(keep=True))))
     assert status==200,(status,body)
     identity=json.loads(body)['_id'];assign(identity)
@@ -30,6 +35,10 @@ def exercise(call,board,snapshot,stored,assign,install,clear,extra_kinds=()):
         assert json.loads(body)==dict(_id=options[0]['_id'])
         options[0]['name']='First' if isinstance(value,dict) else 'Renamed 漢 "quoted"\nline'
         stored(identity,options)
+        status,_,body=call('GET',base+'/'+quote(identity,safe=''),None)
+        assert status==200,(status,body)
+        first=json.loads(body)['settings']['dropdownItems'][0]
+        assert first==options[0],(first,options[0])
     for kind in ['fail','revoke']+list(extra_kinds):
         install(identity,kind)
         try:
