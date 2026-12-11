@@ -159,7 +159,11 @@ begin
       if BitIndex = 0 then
       begin
         Token := NextToken;
-        if Token = ',' then Token := NextToken;
+        if (X <> 0) or (Y <> 0) then
+        begin
+          if Token <> ',' then Exit;
+          Token := NextToken;
+        end;
         if (Length(Token) < 3) or (Length(Token) > 2 + UnitBits div 4) or (LowerCase(Copy(Token, 1, 2)) <> '0x') or
           not TryStrToInt('$' + Copy(Token, 3, UnitBits div 4), Bits) then Exit;
       end;

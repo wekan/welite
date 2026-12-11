@@ -2332,6 +2332,22 @@ def http_checks(server, tmp, backend):
             assert request('GET', ff_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, ff_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: farbfeld thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
+        xbm_header = b'#define sample_width 2\n#define sample_height 1\n'
+        for definition, expected in (
+            (b'static char sample_bits[] = {0x01};', 200),
+            (b'static short sample_bits[] = {0x0001,};', 200),
+            (b'static char sample_bits[] = {,0x01};', 302),
+        ):
+            payload = xbm_header + definition
+            status, _, page, _ = upload('sample.xbm', 'image/x-xbitmap', payload, owner)
+            assert status == 200
+            xbm_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            xbm_url = '/cdn/storage/attachments/' + xbm_id.decode()
+            assert request('GET', xbm_url + '/thumbnail', cookie=owner)[0] == expected
+            assert len(new_workbook_previews()) == int(expected == 200)
+            assert request('GET', xbm_url, cookie=owner)[2] == payload
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, xbm_id.decode()), {}, cookie=owner)[0] == 200
+        print('PASS: XBM thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         raster_header = (0x59a66a95, 1, 1, 24, 4, 1, 0, 0)
         raster = struct.pack('>8I', *raster_header) + bytes((0, 0, 255, 0))
         rgb = struct.pack('>8I', 0x59a66a95, 1, 1, 32, 4, 3, 0, 0) + bytes((0, 255, 0, 0))

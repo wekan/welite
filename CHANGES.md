@@ -2287,6 +2287,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   It also verifies that a failed extractor’s partial output is discarded
   and that missing tools produce no indexed text.
 
+- Validate separators in XBM bitmap arrays. Linked SQLite HTTP tests check
+  byte and short bitmap previews, malformed input, and original downloads.
+
 - Recognize .sunras, .im1, .im8 and .im24 uploads and the image/x-ora-rasf
   media type for Sun raster thumbnails and workbook previews.
   Linked and CLI SQLite HTTP tests verify previews and byte-for-byte downloads.
