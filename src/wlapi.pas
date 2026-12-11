@@ -200,6 +200,7 @@ procedure ApiCreateBoard(aRequest:TRequest;aResponse:TResponse);
 procedure ApiBoardCopy(aRequest: TRequest; aResponse: TResponse);     // POST copy board
 function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; IncludeCards,IncludeScrum:Boolean;
   out NewBoard,Error:string):Integer;
+procedure ApiSwimlaneMove(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);
 procedure ApiSwimlanes(aRequest: TRequest; aResponse: TResponse);
 procedure ApiCreateLabel(aRequest: TRequest; aResponse: TResponse);    // PUT board label
@@ -16147,6 +16148,45 @@ begin
   begin T.Db.Exec('ROLLBACK;');Error:='Could not update swimlane color';Exit(500);end;
   RecordContainerText(T.Db,UserId,BoardId,'swimlane',LaneId,'color',OldColor,NewColor);
   Result:=200;
+end;
+
+procedure ApiSwimlaneMove(aRequest:TRequest;aResponse:TResponse);
+var T:TWLTenant; UserId,Source,Board,Lane,Title,Answer:string;
+    Body:TJSONObject; Field:TJSONData; Position:Double; HasPosition:Boolean; Code:Integer;
+begin
+  if not ApiTenant(aRequest,aResponse,T) then Exit;
+  if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
+  Source:=aRequest.RouteParams['boardId'];
+  Lane:=aRequest.RouteParams['swimlaneId'];
+  if not ApiAuthBoard(T,aResponse,UserId,Source,True) then Exit;
+  if AssignedOnlyMember(T.Db,UserId,Source) and not IsSiteAdmin(T.Db,UserId) then
+  begin SendError(aResponse,403,'Board access forbidden');Exit;end;
+  Body:=nil;
+  try
+    if aRequest.Content='' then Body:=TJSONObject.Create
+    else
+      try Body:=ExactObject(aRequest.Content);
+      except SendError(aResponse,400,'Expected a valid JSON object');Exit;end;
+    Board:=Body.Get('toBoardId',''); if Board='' then Board:=Source;
+    Title:=Trim(Body.Get('title',''));
+    if (Pos(#0,Board+Source+Lane+Title)>0) or (Length(Title)>1000) then
+    begin SendError(aResponse,400,'Invalid swimlane move');Exit;end;
+    if not ApiAuthBoard(T,aResponse,UserId,Board,True) then Exit;
+    if Length(T.Db.Query('SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+
+      ' AND boardId='+QuotedStr(Source)+' AND archived=0;'))<>1 then
+    begin SendError(aResponse,404,'Swimlane not found');Exit;end;
+    Field:=Body.Find('position');
+    HasPosition:=(Field<>nil) and (Field.JSONType<>jtNull);
+    Position:=0;
+    if HasPosition then
+    begin
+      if Field.JSONType<>jtNumber then begin SendError(aResponse,400,'Position must be a number');Exit;end;
+      Position:=Field.AsFloat;
+    end;
+    Code:=MoveRESTSwimlane(T.Db,UserId,Source,Board,Lane,Title,HasPosition,Position,Answer);
+    if Code=200 then SendJson(aResponse,'{"_id":"'+StringToJSONString(Lane)+'"}')
+    else SendJson(aResponse,Answer,Code);
+  finally Body.Free;end;
 end;
 
 procedure ApiSwimlane(aRequest:TRequest;aResponse:TResponse);

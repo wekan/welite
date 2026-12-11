@@ -110,6 +110,9 @@ procedure ResetViewState;
 function TimeBreakdown(Db:TWLDb; Words:TWLTranslator; const BoardId,Filter:string;
   People:TJSONObject=nil; Mentions:TJSONObject=nil):TJSONObject;
 
+function MoveRESTSwimlane(Db:TWLDb; const UserId,Source,Board,Lane,Title:string; HasPosition:Boolean;
+  Position:Double; out Answer:string):Integer;
+
 implementation
 
 uses wlboard, wlthumb, wlcolors, wlanon, Math,
@@ -12009,7 +12012,7 @@ begin
 end;
 
 function MoveSelectedBoardCards(Db: TWLDb; const UserId: string; Args: TJSONData; out Answer: string;
-  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''): Integer;
+  const SwimlaneTitle:string=''; MoveReason:PAnsiString=nil; const StandaloneListTitle:string=''; ReorderTitledLane:Boolean=False): Integer;
 const OpenCard = 'archived=0 AND deletedAt IS NULL';
 var Selection, Entry, Target, Options: TJSONObject; Selected: TJSONArray; Value: TJSONData;
   Source, Board, Lane, ListId, Anchor, Position, Id, CardScope, Destination, Ids, SortKey, ListScope, Capacity, Sql, Moved, CrossBoardSql, ChecklistSql, ChecklistCard, ListIds, ListSelection, ListSql, ListSort, ListDestination, ChildIds, RootIds, LaneIds, LaneSelection, LaneSql, LaneSort, LaneMapSql, LaneMoveSql, Stamp: string;
@@ -12211,7 +12214,7 @@ begin
       ',sort,id)-1 AS position FROM swimlanes WHERE (boardId=' + Board + ' AND archived=0) OR id IN (' + LaneIds + '); ' +
       'UPDATE swimlanes SET sort=(SELECT position FROM structural_lane_order WHERE id=swimlanes.id) ' +
       'WHERE id IN (SELECT id FROM structural_lane_order); DROP TABLE structural_lane_order; ';
-    if (SwimlaneTitle<>'') and not CrossBoard then LaneSql:='';
+    if (SwimlaneTitle<>'') and not CrossBoard and not ReorderTitledLane then LaneSql:='';
     if SwimlaneTitle<>'' then LaneSql:=LaneSql+'UPDATE swimlanes SET title='+QuotedStr(SwimlaneTitle)+
       ' WHERE boardId='+QuotedStr(Source)+' AND id IN ('+LaneIds+'); ';
     if CrossBoard then
@@ -12262,9 +12265,12 @@ begin
         'AND laneId=cards.swimlaneId),listId),swimlaneId=COALESCE((SELECT d.swimlaneId FROM structural_lane_lists m '+
         'JOIN lists d ON d.id=m.newId WHERE m.oldId=cards.listId AND m.laneId=cards.swimlaneId AND NOT m.created '+
         'AND d.swimlaneId<>''''),swimlaneId) WHERE id IN (SELECT id FROM structural_lane_cards); ' +
-        'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) SELECT ' + QuotedStr(NewId) + ',' + QuotedStr(Source) +
-        ',''Default'',0,' + Stamp + ' WHERE NOT EXISTS(SELECT 1 FROM swimlanes WHERE boardId=' + QuotedStr(Source) +
-        ' AND archived=0); DROP TABLE structural_lane_lists; ';
+        'WITH RECURSIVE defaults(n,id) AS (SELECT 0,'+QuotedStr(Source+'-default')+
+        ' UNION ALL SELECT n+1,'+QuotedStr(Source+'-default-')+'||(n+1) FROM defaults '+
+        'WHERE EXISTS(SELECT 1 FROM swimlanes WHERE swimlanes.id=defaults.id)) '+
+        'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) SELECT id,' + QuotedStr(Source) +
+        ',''Default'',0,'+Stamp+' FROM defaults WHERE NOT EXISTS(SELECT 1 FROM swimlanes WHERE boardId='+
+        QuotedStr(Source)+' AND archived=0) AND NOT EXISTS(SELECT 1 FROM swimlanes WHERE swimlanes.id=defaults.id) LIMIT 1; DROP TABLE structural_lane_lists; ';
     end;
   end;
   ContainerMoveSql:='';
@@ -12415,6 +12421,33 @@ begin
     TJSONObject.Create(['boardId',TargetBoard,'swimlaneId',Lane,'listId',Neighbor,'position',Position])]);
   try Result:=MoveSelectedBoardCards(Db,UserId,Selection,Answer,'',nil,Title);
   finally Selection.Free; end;
+end;
+
+function MoveRESTSwimlane(Db:TWLDb; const UserId,Source,Board,Lane,Title:string; HasPosition:Boolean;
+  Position:Double; out Answer:string):Integer;
+var Selection:TJSONArray; Target:TJSONObject; Rows:TWLRows; Index:Integer;
+begin
+  if (Source=Board) and not HasPosition and (Title='') then
+  begin Answer:='{"result":true}';Exit(200);end;
+  Target:=TJSONObject.Create(['boardId',Board]);
+  Selection:=TJSONArray.Create([Source,TJSONArray.Create([TJSONObject.Create(['kind','swimlane','id',Lane])]),Target]);
+  try
+    if HasPosition then
+    begin
+      Rows:=Db.Query('SELECT id FROM swimlanes WHERE boardId='+QuotedStr(Board)+
+        ' AND archived=0 AND id<>'+QuotedStr(Lane)+' ORDER BY COALESCE(sort,0),id;');
+      if Length(Rows)>0 then
+      begin
+        if Position<0 then Index:=0
+        else if Position>=Length(Rows) then Index:=Length(Rows)
+        else Index:=Trunc(Position);
+        if Index=Length(Rows) then
+        begin Target.Add('swimlaneId',Rows[Index-1][0]);Target.Add('position','after');end
+        else begin Target.Add('swimlaneId',Rows[Index][0]);Target.Add('position','before');end;
+      end;
+    end;
+    Result:=MoveSelectedBoardCards(Db,UserId,Selection,Answer,Title,nil,'',HasPosition);
+  finally Selection.Free;end;
 end;
 
 function MoveStandaloneSwimlane(Db:TWLDb; const UserId:string; Args:TJSONData; out Answer:string):Integer;

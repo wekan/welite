@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## REST swimlane moves
+
+- Move and reorder swimlanes through REST. Cross-board moves replace the
+  last active source lane and preserve archived and legacy lanes.
+
 ## REST comment threads and board comment sync
 
 - Replies attach to the root comment. Board comment sync includes comments
