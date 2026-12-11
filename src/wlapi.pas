@@ -17281,8 +17281,8 @@ begin
 end;
 
 procedure ApiBulkCards(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant;UserId,BoardId,ListId,Lane,DefaultLane,Parent,ParentSql,ParentGuard,CardId,Relations,Sql,Guard,WritePermission,LaneGuard:string;
-  Body,Entry,Item:TJSONObject;Input,ParentField:TJSONData;Items,Reply:TJSONArray;Rows:TWLRows;I:Integer;
+var T:TWLTenant;UserId,BoardId,ListId,Lane,Parent,ParentSql,ParentGuard,CardId,Relations,Sql,Guard,WritePermission,LaneGuard:string;
+  Body,Entry,Item:TJSONObject;Input,ParentField,LaneValue,DefaultLane:TJSONData;Items,Reply:TJSONArray;Rows:TWLRows;I:Integer;
   function Permission(const Board:string;WriteAccess:Boolean):string;
   var Policy:TFieldPolicy;
   begin
@@ -17305,18 +17305,27 @@ begin
     Input:=Body.Find('cards');
     if not (Input is TJSONArray) or (Input.Count=0) or (Input.Count>500) then
     begin SendError(aResponse,400,'cards must contain between 1 and 500 entries');Exit;end;
-    Items:=TJSONArray(Input);DefaultLane:=Body.Get('swimlaneId','');
+    Items:=TJSONArray(Input);DefaultLane:=Body.Find('swimlaneId');
     for I:=0 to Items.Count-1 do
     begin
       Item:=TJSONObject.Create(['index',I]);Reply.Add(Item);
       if not (Items.Items[I] is TJSONObject) then
-      begin Item.Add('error','Invalid card');Continue;end;
-      Entry:=Items.Objects[I];Lane:=Entry.Get('swimlaneId',DefaultLane);
-      if Lane='' then Lane:=DefaultLane;
+      begin Item.Add('error','card must be an object');Continue;end;
+      Entry:=Items.Objects[I];LaneValue:=Entry.Find('swimlaneId');
+      if (LaneValue=nil) or (LaneValue.JSONType=jtNull) or
+        ((LaneValue.JSONType=jtString) and (LaneValue.AsString='')) or
+        ((LaneValue.JSONType=jtBoolean) and not LaneValue.AsBoolean) or
+        ((LaneValue.JSONType=jtNumber) and (LaneValue.AsFloat=0)) then LaneValue:=DefaultLane;
+      if (LaneValue=nil) or (LaneValue.JSONType=jtNull) or
+        ((LaneValue.JSONType=jtString) and (LaneValue.AsString='')) then
+      begin Item.Add('error','swimlaneId is required');Continue;end;
+      if LaneValue.JSONType<>jtString then
+      begin Item.Add('error','swimlaneId does not belong to this board.');Continue;end;
+      Lane:=LaneValue.AsString;
       if not ApiChildrenBelong(T.Db,BoardId,Lane,ListId,'','','','','') or
         ((Lane<>'') and (Length(T.Db.Query('SELECT id FROM lists WHERE '+Guard+
           ' AND (swimlaneId='''' OR swimlaneId='+QuotedStr(Lane)+');'))<>1)) then
-      begin Item.Add('error','Invalid card placement');Continue;end;
+      begin Item.Add('error','swimlaneId does not belong to this board.');Continue;end;
       LaneGuard:='';
       if Lane<>'' then LaneGuard:=' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+QuotedStr(Lane)+
         ' AND boardId='+QuotedStr(BoardId)+' AND archived=0)';
