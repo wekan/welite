@@ -36,6 +36,9 @@ def dropdown(**metadata):
 valid.append(dropdown(openProjectWeight='+'+'9'*40+'.'+'1'*40+'E-1234',
                       openProjectHref='/api/v3/users/'+'9'*16,
                       openProjectParentHref='/api/v3/custom_field_items/1'))
+for key in ('openProjectLabel', 'openProjectShort'):
+    valid.append(dropdown(**{key: 'x' * 498 + '😀'}))
+    invalid.append(dropdown(**{key: 'x' * 499 + '😀'}))
 invalid.extend(dropdown(openProjectWeight=value) for value in ('', '+', '1.', '.1', '1e-', '1e12345', '9'*41, '1\n'))
 invalid.extend([dropdown(openProjectHref='/api/v3/users/01'),
                 dropdown(openProjectParentHref='/api/v3/users/1'),

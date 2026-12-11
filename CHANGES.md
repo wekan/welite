@@ -220,6 +220,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   OpenProject link and weight validation uses Pascal string checks so it
   has the same behavior on platforms without a system regex library.
   Normal and runtime-checked fixtures verify limits and malformed values.
+  They also verify that OpenProject labels and short labels ending in an
+  emoji are accepted at 500 UTF-16 units and rejected at 501.
   The native and shared linked SQLite HTTP checks verify that option
   renames preserve the OpenProject link, label, weight and weighting flag.
   The full native linked SQLite view suite verifies that a card-editor
