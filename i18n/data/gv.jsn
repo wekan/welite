@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Dait jerrinagh erbee (goaill stiagh gyn dait)",
+  "filter-due-previous-week": "Ry ve jeant 'sy çhiaghtin shoh chaie",
+  "filter-due-next-month": "Ry ve jeant 'sy vee shoh çheet",
   "maximize-window": "Mooadaghey",
   "minimize-window": "Begganaghey",
   "at-risk-reason-sent-back": "er ny ghleashaghey back __count__ keayrtyn",

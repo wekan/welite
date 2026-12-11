@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Kawkïri tukuyañ urusa (jan uruninakampi)",
+  "filter-due-previous-week": "Nayra simanana tukuyaña",
+  "filter-due-next-month": "Jutiri phaxsina tukuyaña",
   "maximize-window": "Jach'aptayaña",
   "minimize-window": "Jisk'aptayaña",
   "at-risk-reason-sent-back": "__count__ kuti qhipar kutt'ayata",

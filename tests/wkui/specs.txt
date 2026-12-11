@@ -1044,3 +1044,4 @@ card-recency-filter.e2e.js
 card-date-range.e2e.js
 weddy-specs/comment-badge-tooltip.e2e.js
 weddy-specs/header-fullscreen.e2e.js
+weddy-specs/due-date-shortcuts.e2e.js

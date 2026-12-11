@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Qualquer prazo (incluindo sem prazo)",
+  "filter-due-previous-week": "Com prazo na semana anterior",
+  "filter-due-next-month": "Com prazo no próximo mês",
   "maximize-window": "Maximizar",
   "minimize-window": "Minimizar",
   "at-risk-reason-sent-back": "voltou para trás __count__ vezes",

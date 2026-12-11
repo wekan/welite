@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Alle forfaldsdatoer (også ingen)",
+  "filter-due-previous-week": "Forfaldt i sidste uge",
+  "filter-due-next-month": "Forfalder næste måned",
   "maximize-window": "Maksimér",
   "minimize-window": "Minimér",
   "at-risk-reason-sent-back": "flyttet tilbage __count__ gange",

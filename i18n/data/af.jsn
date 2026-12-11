@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Enige sperdatum (ook geen)",
+  "filter-due-previous-week": "Sperdatum in die vorige week",
+  "filter-due-next-month": "Sperdatum volgende maand",
   "maximize-window": "Maksimeer",
   "minimize-window": "Minimaliseer",
   "at-risk-reason-sent-back": "__count__ keer teruggeskuif",

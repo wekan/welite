@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Dät alik fina (ko nen dät)",
+  "filter-due-previous-week": "Finükön pö vig pasetik",
+  "filter-due-next-month": "Finükön pö mul fütürik",
   "maximize-window": "Gretükön",
   "minimize-window": "Smalükön",
   "at-risk-reason-sent-back": "petopätükon ge __count__ naedis",

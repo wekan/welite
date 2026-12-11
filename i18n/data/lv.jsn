@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Jebkurš termiņš (arī bez termiņa)",
+  "filter-due-previous-week": "Termiņš iepriekšējā nedēļā",
+  "filter-due-next-month": "Termiņš nākamajā mēnesī",
   "maximize-window": "Maksimizēt",
   "minimize-window": "Minimizēt",
   "at-risk-reason-sent-back": "pārvietota atpakaļ __count__ reizes",

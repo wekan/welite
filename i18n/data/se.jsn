@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Vaikko makkár mearreáigi (maiddái mearreáiggi haga)",
+  "filter-due-previous-week": "Mearreáigi ovddit vahkus",
+  "filter-due-next-month": "Mearreáigi boahtte mánus",
   "maximize-window": "Stuorit",
   "minimize-window": "Unnit",
   "at-risk-reason-sent-back": "sirdojuvvon ruovttoluotta __count__ geardde",

@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Cafi termen (shi fãrã termen)",
+  "filter-due-previous-week": "Termen tu sãptãmãna tricutã",
+  "filter-due-next-month": "Termen tu meslu tsi yini",
   "maximize-window": "Mãreashte",
   "minimize-window": "Njicureadzã",
   "at-risk-reason-sent-back": "turnatã ãnapoi di __count__ ori",

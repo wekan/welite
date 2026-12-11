@@ -3072,7 +3072,7 @@ type
   TBoardFilter = record
     Text, CreatedRecency, ModifiedRecency: string;
     Labels, Excluded: TStringArray;
-    DateField, DateFrom, DateTo: string;
+    DateField, DateFrom, DateTo, DuePreset, DueFrom, DueUntil: string;
     DateMissing, HasDateRange: Boolean;
     DateIds: TStringArray;
     NoLabel, AndMode: Boolean;
@@ -3205,11 +3205,20 @@ begin
 end;
 
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
-var Known: TWLRows; Unused: Boolean; Wide: UnicodeString; Candidate: string; k: Integer;
+var Known: TWLRows; Unused: Boolean; Wide: UnicodeString; Candidate: string; k: Integer; DueStart, DueEnd: TDateTime;
 begin
   Result := Default(TBoardFilter);
   if Query = nil then Exit;
   ParseBoardDateRange(Db, BoardId, Query, Result);
+  Candidate := Query.Values['duePreset'];
+  if ((Candidate = 'previousweek') or (Candidate = 'nextmonth')) and
+    TryISO8601ToDate(Query.Values['dueFrom'], DueStart, True) and
+    TryISO8601ToDate(Query.Values['dueUntil'], DueEnd, True) and (DueStart < DueEnd) then
+  begin
+    Result.DuePreset := Candidate;
+    Result.DueFrom := DateToISO8601(DueStart, True);
+    Result.DueUntil := DateToISO8601(DueEnd, True);
+  end;
   Result.Text := Trim(Query.Values['text']);
   if RecencyDays(Query.Values['createdRecency']) > 0 then Result.CreatedRecency := Query.Values['createdRecency'];
   if RecencyDays(Query.Values['modifiedRecency']) > 0 then Result.ModifiedRecency := Query.Values['modifiedRecency'];
@@ -3238,7 +3247,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3314,6 +3323,9 @@ begin
     if Length(F.DateIds) = 0 then Result := Result + ' AND 0'
     else Result := Result + ' AND c.id IN (' + SqlList(F.DateIds) + ')';
   end;
+  if F.DuePreset <> '' then
+    Result := Result + ' AND julianday(c.dueAt) >= julianday(' + QuotedStr(F.DueFrom) +
+      ') AND julianday(c.dueAt) < julianday(' + QuotedStr(F.DueUntil) + ')';
   Result := Result + RecencySql('createdAt', F.CreatedRecency) + RecencySql('modifiedAt', F.ModifiedRecency);
   if F.Text <> '' then Result := Result + ' AND (' + BoardTextMatchSql(F.Text) + IndexedAttachmentMatchSql(Db, F.Text) + ')';
 end;
@@ -3336,6 +3348,13 @@ end;
 
 function FilterSidebar(Db: TWLDb; Words: TWLTranslator; const BoardId: string; const F: TBoardFilter): string;
 var R: TWLRows; i: Integer; Chosen, Excluded: Boolean;
+  function DueChoice(const Value, CssClass, Key, Fallback: string): string;
+  begin
+    Result := '<label class="filter-native-choice"><input class="js-due-preset ' + CssClass +
+      '" type="radio" name="filter-due" value="' + Value + '"' + IfThen(F.DuePreset = Value, ' checked', '') +
+      '><span>' + E(Words.Text(Key, Fallback)) + '</span></label>';
+  end;
+
   function DateRangeForm: string;
   var n: Integer;
   begin
@@ -3394,7 +3413,12 @@ begin
   end;
   // filterSidebar's Advanced Filter, with WeKan's help and the card dates hint.
   Result := Result + '</ul><hr>' + RecencyGroup('createdAt', F.CreatedRecency) +
-    RecencyGroup('modifiedAt', F.ModifiedRecency) + DateRangeForm + '<button class="js-clear-all" type="button">' +
+    RecencyGroup('modifiedAt', F.ModifiedRecency) +
+    '<fieldset class="filter-native-group"><legend>' + E(Words.Text('due-date', 'Due date')) + '</legend>' +
+    DueChoice('', 'js-due-unrestricted', 'filter-due-any', 'Any due date (including none)') +
+    DueChoice('previousweek', 'js-toggle-due-previous-week-filter', 'filter-due-previous-week', 'Due in the previous week') +
+    DueChoice('nextmonth', 'js-toggle-due-next-month-filter', 'filter-due-next-month', 'Due next month') +
+    '</fieldset>' + DateRangeForm + '<button class="js-clear-all" type="button">' +
     E(Words.Text('filter-clear', 'Clear filter')) + '</button><h3>' + E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '</h3>' +
     '<input class="js-field-advanced-filter" type="text" value="' + E(F.Advanced) + '" aria-label="' +
     E(Words.Text('advanced-filter-label', 'Advanced Filter')) + '"><span>' + E(Words.Text('advanced-filter-description', '')) +

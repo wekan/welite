@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Ямаршье дүүргэхэ үдэр (үдэрыень заагаагүйшье һаа)",
+  "filter-due-previous-week": "Урдахи долоон хоногто дүүргэхэ",
+  "filter-due-next-month": "Ерэхэ һарада дүүргэхэ",
   "maximize-window": "Томодхохо",
   "minimize-window": "Жэжэрүүлхэ",
   "at-risk-reason-sent-back": "__count__ дахин хойшоо шэлжүүлэгдэһэн",

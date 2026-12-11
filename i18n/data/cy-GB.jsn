@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Unrhyw ddyddiad cau (gan gynnwys dim)",
+  "filter-due-previous-week": "Yn ddyledus yn yr wythnos flaenorol",
+  "filter-due-next-month": "Yn ddyledus y mis nesaf",
   "maximize-window": "Mwyhau",
   "minimize-window": "Lleihau",
   "at-risk-reason-sent-back": "wedi'i symud yn ôl __count__ gwaith",

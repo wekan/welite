@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Ҳар муҳлат (аз ҷумла бе муҳлат)",
+  "filter-due-previous-week": "Муҳлаташ дар ҳафтаи гузашта",
+  "filter-due-next-month": "Муҳлаташ дар моҳи оянда",
   "maximize-window": "Калон кардан",
   "minimize-window": "Хурд кардан",
   "at-risk-reason-sent-back": "__count__ маротиба ба қафо гардонида шуд",

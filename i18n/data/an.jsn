@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Cualsiquier vencimiento (tamién sin data)",
+  "filter-due-previous-week": "Vencimiento en a semana anterior",
+  "filter-due-next-month": "Vencimiento o mes que viene",
   "maximize-window": "Maximizar",
   "minimize-window": "Minimizar",
   "at-risk-reason-sent-back": "tornada enta zaga __count__ vegadas",

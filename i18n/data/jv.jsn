@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Tenggat kapan wae (kalebu tanpa tenggat)",
+  "filter-due-previous-week": "Tenggate minggu kepungkur",
+  "filter-due-next-month": "Tenggate wulan ngarep",
   "maximize-window": "Gedhekake",
   "minimize-window": "Cilikake",
   "at-risk-reason-sent-back": "dipindhah mundur __count__ kali",

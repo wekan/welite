@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Будь-який термін (зокрема відсутній)",
+  "filter-due-previous-week": "Термін минулого тижня",
+  "filter-due-next-month": "Термін наступного місяця",
   "maximize-window": "Розгорнути",
   "minimize-window": "Згорнути",
   "at-risk-reason-sent-back": "поверталася назад __count__ разів",

@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Ima tukukuy p'unchawpas (mana kaqkunatapas churaspa)",
+  "filter-due-previous-week": "Qayna simanapi tukunan",
+  "filter-due-next-month": "Hamuq killapi tukunan",
   "maximize-window": "Hatunyachiy",
   "minimize-window": "Huch'uyachiy",
   "at-risk-reason-sent-back": "__count__ kutita qhipaman kutichisqa",

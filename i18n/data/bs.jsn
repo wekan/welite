@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Bilo koji rok (uključujući bez roka)",
+  "filter-due-previous-week": "Rok u prethodnoj sedmici",
+  "filter-due-next-month": "Rok sljedećeg mjeseca",
   "maximize-window": "Uvećaj",
   "minimize-window": "Smanji",
   "at-risk-reason-sent-back": "vraćena unazad __count__ puta",

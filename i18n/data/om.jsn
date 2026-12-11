@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Guyyaa xumuraa kamiyyuu (kan hin qabnes dabalatee)",
+  "filter-due-previous-week": "Torban darbe xumuramuu qabu",
+  "filter-due-next-month": "Ji'a dhufu xumuramuu qabu",
   "maximize-window": "Guddisi",
   "minimize-window": "Xiqqeessi",
   "at-risk-reason-sent-back": "yeroo __count__ gara duubaatti deebi'e",

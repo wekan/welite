@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Qualunque scadenza (pure senza)",
+  "filter-due-previous-week": "Scadenza dint'â semmana passata",
+  "filter-due-next-month": "Scadenza 'o mese ca vene",
   "maximize-window": "Massimizza",
   "minimize-window": "Minimizza",
   "at-risk-reason-sent-back": "purtata arreto __count__ vote",

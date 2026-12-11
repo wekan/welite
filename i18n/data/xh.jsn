@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Nawuphi na umhla wokugqibela (kuquka angenawo)",
+  "filter-due-previous-week": "Umhla wokugqibela kwiveki ephelileyo",
+  "filter-due-next-month": "Umhla wokugqibela kwinyanga ezayo",
   "maximize-window": "Yandisa",
   "minimize-window": "Nciphisa",
   "at-risk-reason-sent-back": "ibuyiselwe umva amaxesha angama __count__",

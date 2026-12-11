@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Orice termen-limită (inclusiv fără termen)",
+  "filter-due-previous-week": "Cu termenul în săptămâna trecută",
+  "filter-due-next-month": "Cu termenul luna viitoare",
   "maximize-window": "Maximizează",
   "minimize-window": "Minimizează",
   "at-risk-reason-sent-back": "mutat înapoi de __count__ ori",

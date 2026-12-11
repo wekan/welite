@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "כל תאריך יעד (כולל ללא תאריך)",
+  "filter-due-previous-week": "מועד היעד בשבוע שעבר",
+  "filter-due-next-month": "מועד היעד בחודש הבא",
   "maximize-window": "הגדלה",
   "minimize-window": "מזעור",
   "at-risk-reason-sent-back": "הוחזר אחורה __count__ פעמים",

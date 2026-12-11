@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "모든 마감일 (마감일 없음 포함)",
+  "filter-due-previous-week": "지난주 마감",
+  "filter-due-next-month": "다음 달 마감",
   "maximize-window": "최대화",
   "minimize-window": "최소화",
   "at-risk-reason-sent-back": "__count__번 뒤로 이동됨",

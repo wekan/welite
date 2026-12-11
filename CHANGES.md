@@ -42,6 +42,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- Filter cards due in the previous week or next month.
+  Chromium and macOS WebKit verified local calendar boundaries, two
+  start-of-week settings, switching presets and clearing the due filter.
+
 - Add a full-screen control beside the header logo.
   Chromium and macOS WebKit verified entering and leaving full screen,
   reflecting browser exits, and hiding the control when the API is disabled.

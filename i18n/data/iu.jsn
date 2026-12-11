@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "ᓇᓪᓕᐊᑐᐃᓐᓇᖅ ᐱᔭᕇᕐᕕᒃ (ᐅᓪᓗᖃᙱᑦᑐᑦ ᐃᓚᐅᑎᓪᓗᒋᑦ)",
+  "filter-due-previous-week": "ᐱᓇᓱᐊᕈᓯᕐᒥ ᐊᓂᒍᖅᑐᒥ ᐱᔭᕇᕆᐊᓕᒃ",
+  "filter-due-next-month": "ᑕᖅᑭᕐᒥ ᐊᒡᒋᖅᑐᒥ ᐱᔭᕇᕆᐊᓕᒃ",
   "maximize-window": "ᐊᖏᓂᖅᐹᙳᖅᑎᓪᓗᒍ",
   "minimize-window": "ᒥᑭᓂᖅᐹᙳᖅᑎᓪᓗᒍ",
   "at-risk-reason-sent-back": "__count__ ᑐᑭᓕᐅᖅᑕᐅᓯᒪᔪᖅ",

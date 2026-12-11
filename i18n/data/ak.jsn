@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Awiei da biara (nea enni da nso ka ho)",
+  "filter-due-previous-week": "Ɛsɛ sɛ ɛba awiei nnawɔtwe a etwaam no",
+  "filter-due-next-month": "Ɛsɛ sɛ ɛba awiei bosome a edi hɔ no",
   "maximize-window": "Ma ɛnyɛ kɛse",
   "minimize-window": "Ma ɛnyɛ ketewa",
   "at-risk-reason-sent-back": "wɔsan de kɔɔ akyiri mpɛn __count__",

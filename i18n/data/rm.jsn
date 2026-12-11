@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Mintga data da scadenza (era nagina)",
+  "filter-due-previous-week": "Scadì l'emna passada",
+  "filter-due-next-month": "Scada il proxim mais",
   "maximize-window": "Maximar",
   "minimize-window": "Minimar",
   "at-risk-reason-sent-back": "spustada enavos __count__ giadas",

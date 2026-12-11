@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Ogni data di scadenza (ancu senza data)",
+  "filter-due-previous-week": "Scadenza a settimana precedente",
+  "filter-due-next-month": "Scadenza u mese prossimu",
   "maximize-window": "Ingrandà",
   "minimize-window": "Riduce",
   "at-risk-reason-sent-back": "rimessa in daretu __count__ volte",

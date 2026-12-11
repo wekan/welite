@@ -1,4 +1,7 @@
 {
+  "filter-due-any": "Edozein epemuga (epemugarik gabeak barne)",
+  "filter-due-previous-week": "Aurreko astean epemuga zutenak",
+  "filter-due-next-month": "Datorren hilean epemuga dutenak",
   "maximize-window": "Maximizatu",
   "minimize-window": "Minimizatu",
   "at-risk-reason-sent-back": "__count__ aldiz atzera eramana",
