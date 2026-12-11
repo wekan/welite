@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Server shutdown
 
+- The HTTP/1.1 connection suite passed on Apple Silicon macOS with linked
+  and CLI SQLite. It verified advertised connection closure, actual EOF,
+  and successful pooled GET and POST reconnections without resets.
+
 - Apple Silicon macOS passed SIGTERM and SIGINT shutdown checks on linked
   and CLI SQLite with idle, busy, and partially received connections.
   Both backends exited cleanly, restarted immediately, and passed SQLite integrity checks.
