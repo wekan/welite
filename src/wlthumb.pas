@@ -42,6 +42,8 @@ begin
   Result := Default(TWebPCodec);
   {$IF DEFINED(LINUX) OR DEFINED(FREEBSD)}
   Result.Lib := LoadLibrary('libwebp.so.7');
+  {$ELSEIF DEFINED(WINDOWS)}
+  Result.Lib := LoadLibrary(ExtractFilePath(ExpandFileName(ParamStr(0))) + 'libwebp.dll');
   {$ELSEIF DEFINED(DARWIN)}
   Result.Lib := LoadLibrary('libwebp.7.dylib');
   if Result.Lib = NilHandle then

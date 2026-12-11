@@ -2273,6 +2273,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and WeLite. They cover captures in long finite lazy ranges, long exact
   counts, and nested exact groups on minicards and in card details.
 
+- Load an optional `libwebp.dll` beside the Windows executable for WebP
+  thumbnail decoding and encoding. Native Windows verification is pending.
+
 - Use MuPDF’s `mutool` for PDF attachment indexing when `pdftotext` is
   unavailable, with the same page, input, output and timeout limits.
   The linked SQLite HTTP suite passed with MuPDF 1.28.7 and no `pdftotext`,

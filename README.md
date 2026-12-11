@@ -45,6 +45,12 @@ so it can load the SQL, assets, and catalogs. Plain HTTP is the default.
 The [cross-build record](docs/cross.md) gives target-specific compiler and
 SQLite requirements.
 
+### WebP attachment thumbnails
+
+On Windows, place an architecture-matched `libwebp.dll` beside the WeLite
+executable to enable WebP thumbnails. WeLite falls back to PNG for other
+supported images when the library is unavailable.
+
 ### GIF and TIFF attachment previews
 
 Linux and macOS use giflib 7 to create static first-frame GIF thumbnails and
