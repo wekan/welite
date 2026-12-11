@@ -18395,7 +18395,7 @@ begin
     Label_ := Words.Text('history', 'History');
     Content := '<div class="history-table" data-error="' + HtmlAttr(Words.Text('error', 'Error')) +
       '"><div class="history-header"><a class="js-history-back" href="' +
-      HtmlAttr(Back) + '">&larr; ' + E(BackTitle) + '</a><h2>' + E(Label_) + '</h2></div>';
+      HtmlAttr(Back) + '"><span class="history-back-arrow" aria-hidden="true">&larr;</span> ' + E(BackTitle) + '</a><h2>' + E(Label_) + '</h2></div>';
     if not MemberView then
     begin
       Content := Content + '<nav class="history-nav"><a class="history-nav-item js-history-all' +
