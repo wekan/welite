@@ -13,6 +13,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared browser coverage
 
+- WebKit verifies single and multi-card drags between lists, drops outside
+  valid targets, and live card updates in another board tab.
+
 - Record a History checkpoint when undoing or redoing list deletion.
   WebKit verifies that Ctrl+Z restores the list and adds a History row,
   while Ctrl+Z in a text field leaves the board alone. Ctrl+Shift+Z deletes
