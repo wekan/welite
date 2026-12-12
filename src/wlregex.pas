@@ -504,16 +504,26 @@ var
     Result:=True;
   end;
 
+  function FoldScalar(CodePoint:Integer):Integer;
+  begin
+    case CodePoint of
+      0..127: Result:=Ord(UpCase(Char(CodePoint)));
+      $212A: Result:=Ord('K');
+      $017F: Result:=Ord('S');
+      else Result:=CodePoint;
+    end;
+  end;
+
   function ReplaceLiteralPattern(const Pattern:string; const Captures:array of TCaptureSpan; BranchSpans:TBranchSpans=nil;
     CaptureNames:TStringArray=nil; UnicodeBoundaries:Boolean=False):Boolean;
   type TAlternative=record
       Text:string;
       StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd:Boolean;
       StartWord,EndWord:Char;
-      NextMatch:SizeInt;
+      NextMatch,MatchEnd:SizeInt;
     end;
   var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes,PropertyKinds:TClassBytes; ClassRanges:TClassRanges; ClassCategories:TUnicodeCategorySet; Alternatives:array of TAlternative;
-    AlternativeIndex,Candidate,WinningBranch:SizeInt; Negated:Boolean;
+    AlternativeIndex,Candidate,WinningBranch:SizeInt; Negated,ScalarAlternatives:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     var CodePoint:Integer;
@@ -545,22 +555,40 @@ var
       StartWord:=#0; EndWord:=#0;
     end;
 
-    function FindAlternative(const Branch:TAlternative):SizeInt;
+    function MatchLiteral(const Text:string; Position:SizeInt):SizeInt;
+    var At:SizeInt; Expected,Actual:Integer;
+    begin
+      At:=1;
+      while At<=Length(Text) do
+      begin
+        Expected:=ReadScalar(Text,At,Length(Text));
+        Actual:=ReadScalar(Value,Position,Length(Value));
+        if (Actual<0) or (FoldScalar(Expected)<>FoldScalar(Actual)) then Exit(0);
+      end;
+      Result:=Position;
+    end;
+
+    function FindAlternative(var Branch:TAlternative):SizeInt;
     var Finish:SizeInt;
     begin
-      if Branch.Text='' then Result:=SearchAt
+      if ScalarAlternatives or (Branch.Text='') then Result:=SearchAt
       else Result:=PosEx(Branch.Text,Subject,SearchAt);
       while (Result>0) and (Result<=Length(Subject)+1) do
       begin
         Finish:=Result+Length(Branch.Text);
-        if (not Branch.StartAnchor or (Result=1) or
+        if ScalarAlternatives then Finish:=MatchLiteral(Branch.Text,Result);
+        if (Finish>0) and (not Branch.StartAnchor or (Result=1) or
             (LineMode and not Branch.AbsoluteStart and (Subject[Result-1]=#10))) and
            (not Branch.EndAnchor or (Finish>Length(Subject)) or
             (LineMode and not Branch.AbsoluteEnd and (Subject[Finish]=#10))) and
            ((Branch.StartWord=#0) or ((IsWordAt(Result-1)<>IsWordAt(Result))=(Branch.StartWord='b'))) and
-           ((Branch.EndWord=#0) or ((IsWordAt(Finish-1)<>IsWordAt(Finish))=(Branch.EndWord='b'))) then Exit;
+           ((Branch.EndWord=#0) or ((IsWordAt(Finish-1)<>IsWordAt(Finish))=(Branch.EndWord='b'))) then
+        begin
+          Branch.MatchEnd:=Finish;
+          Exit;
+        end;
         if Branch.AbsoluteStart or (Branch.StartAnchor and not LineMode) then Break;
-        if Branch.Text='' then
+        if ScalarAlternatives or (Branch.Text='') then
         begin
           Inc(Result);
           while (Result<=Length(Subject)) and ((Ord(Subject[Result]) and $C0)=$80) do Inc(Result);
@@ -611,11 +639,29 @@ var
     var J,Closing:SizeInt; Number,TwoDigits,Width:Integer; Name:string;
 
       function Captured(Index:Integer):string;
-      var Span:TCaptureSpan;
+      var Span:TCaptureSpan; At,StartAt,EndAt,SubjectAt:SizeInt; BranchText:string;
       begin
         if BranchSpans=nil then Span:=Captures[Index]
         else Span:=BranchSpans[WinningBranch][Index];
         if Span.PrefixSize<0 then Exit('');
+        if ScalarAlternatives then
+        begin
+          BranchText:=Alternatives[WinningBranch].Text;
+          At:=1; SubjectAt:=Position;
+          while At<=Span.PrefixSize do
+          begin
+            ReadScalar(BranchText,At,Length(BranchText));
+            ReadScalar(Value,SubjectAt,Length(Value));
+          end;
+          StartAt:=SubjectAt;
+          EndAt:=Length(BranchText)-Span.SuffixSize;
+          while At<=EndAt do
+          begin
+            ReadScalar(BranchText,At,Length(BranchText));
+            ReadScalar(Value,SubjectAt,Length(Value));
+          end;
+          Exit(Copy(Value,StartAt,SubjectAt-StartAt));
+        end;
         Result:=Copy(Value,Position+Span.PrefixSize,MatchLength-Span.PrefixSize-Span.SuffixSize);
       end;
     begin
@@ -865,7 +911,23 @@ var
     if (BranchSpans<>nil) and (Length(BranchSpans)<>Length(Alternatives)) then Exit;
     Subject:=Value;
     Needle:=Literal;
-    if ((Literal<>'') or (Length(Alternatives)>0)) and ((Options and Caseless)<>0) then
+    ScalarAlternatives:=False;
+    if (BranchSpans<>nil) and ((Options and Caseless)<>0) then
+    begin
+      ScalarAlternatives:=(Pos(#$E2#$84#$AA,Value)>0) or (Pos(#$C5#$BF,Value)>0);
+      for AlternativeIndex:=0 to High(Alternatives) do
+      begin
+        Text:=Alternatives[AlternativeIndex].Text;
+        PatternAt:=1;
+        while PatternAt<=Length(Text) do
+        begin
+          Code:=ReadScalar(Text,PatternAt,Length(Text));
+          if (Code<0) or ((Code>127) and (Code<>$212A) and (Code<>$017F)) then Exit;
+          if Code>127 then ScalarAlternatives:=True;
+        end;
+      end;
+    end;
+    if not ScalarAlternatives and ((Literal<>'') or (Length(Alternatives)>0)) and ((Options and Caseless)<>0) then
     begin
       // Kelvin sign and long s can match ASCII under Unicode case folding.
       // Delegate those values and non-ASCII patterns to PCRE2.
@@ -948,7 +1010,7 @@ var
           if (Candidate<>0) and ((Found=0) or (Candidate<Found)) then
           begin
             Found:=Candidate;
-            MatchSize:=Length(Alternatives[AlternativeIndex].Text);
+            MatchSize:=Alternatives[AlternativeIndex].MatchEnd-Found;
             WinningBranch:=AlternativeIndex;
             if Found=SearchAt then Break;
           end;
@@ -1746,16 +1808,6 @@ var
       Result:=True;
     end;
 
-    function FoldLiteral(Scalar:Integer):Integer;
-    begin
-      case Scalar of
-        0..127: Result:=Ord(UpCase(Char(Scalar)));
-        $212A: Result:=Ord('K');
-        $017F: Result:=Ord('S');
-        else Result:=Scalar;
-      end;
-    end;
-
     function ReadAtom:Boolean;
     var ByteValue,PropertyKind:Char; StartAt:SizeInt; HexScalar:Integer;
     begin
@@ -1880,7 +1932,7 @@ var
       end;
       if CaselessMode and (Atom.Kind='L') then
       begin
-        Atom.Literal:=FoldLiteral(Atom.Literal);
+        Atom.Literal:=FoldScalar(Atom.Literal);
         if Atom.Literal>127 then Exit;
         Inc(SpecialCount);
       end;
@@ -1947,7 +1999,7 @@ var
       case Atom.Kind of
         'L':
           begin
-            if CaselessMode then Scalar:=FoldLiteral(Scalar);
+            if CaselessMode then Scalar:=FoldScalar(Scalar);
             Result:=Scalar=Atom.Literal;
           end;
         '[':

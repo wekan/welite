@@ -78,6 +78,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   `(*UCP)`, those assertions use Unicode word categories on both sides. A pipe
   used as a control-escape operand stays inside its literal branch. Literal
   branches also accept Unicode code point escapes, including exact repeats.
+  Caseless literal branches match Kelvin sign and long s and retain original
+  UTF-8 bytes in replacements and captures.
 
 ## Closed sprint history in Jira imports
 
