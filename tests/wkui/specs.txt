@@ -929,6 +929,7 @@ string-template-context.e2e.js: String Template regex preserves captures in case
 string-template-context.e2e.js: String Template regex preserves captures in line-anchored bracket alternatives
 string-template-context.e2e.js: String Template regex preserves captures in lazy line-end alternatives
 string-template-context.e2e.js: String Template regex preserves captures in unanchored variable-width alternatives
+string-template-context.e2e.js: String Template regex preserves captures in unanchored before-match alternatives
 string-template-context.e2e.js: String Template regex preserves captures in CRLF line alternatives
 string-template-context.e2e.js: String Template regex preserves captures in nullable line-end alternatives
 string-template-context.e2e.js: String Template regex preserves captures in cross-line suffix alternatives
