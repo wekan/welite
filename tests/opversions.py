@@ -905,6 +905,9 @@ def run(request, token, db):
     assert len(imported_lists) == 2, imported_lists
     for row in imported_lists:
         assert (row['width'], row['collapsed']) == (384, 1), row
+    archived_export = next(row for row in imported_lists if row['archived'])
+    assert archived_export['scrum']['category'] == 'doing', archived_export
+    assert all(not row.get('scrum', {}).get('category') for row in imported_lists if not row['archived'])
     exported_list = next(row for row in imported_lists if not row['archived'])
     exported_list['title'] = 'Reimported WIP list'
     status, _, body = request('POST', '/_methods/importScoped',
