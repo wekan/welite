@@ -6996,7 +6996,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     Result:=not IsInfinite(Total) and not IsNan(Total);
   end;
   procedure IndexPlanningResources(const Kind:string; Resources:TJSONObject);
-  var Rows,Identity:TJSONData; Resource:TJSONObject; K:Integer; RecordId:string;
+  var Identity:TJSONData; EmbeddedRow:TJSONObject; K:Integer; RecordId:string;
     procedure Keep(Row:TJSONObject);
     begin
       if Row=nil then Exit;
@@ -7006,20 +7006,22 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
       Resources.Delete(RecordId);
       Resources.Add(RecordId,Row.Clone);
     end;
-  begin
-    Rows:=nil;
-    if RootEmbedded<>nil then
+    procedure KeepRows(Collection:TJSONData);
+    var N:Integer;
     begin
-      Rows:=RootEmbedded.Find(Kind+'s');
-      if Rows is TJSONObject then Rows:=TJSONObject(Rows).Find('elements');
+      if Collection is TJSONObject then Collection:=TJSONObject(Collection).Find('elements');
+      if Collection is TJSONArray then
+        for N:=0 to Collection.Count-1 do
+          if Collection.Items[N] is TJSONObject then Keep(TJSONObject(Collection.Items[N]));
     end;
-    if Rows is TJSONArray then
-      for K:=0 to Rows.Count-1 do
-        if Rows.Items[K] is TJSONObject then Keep(TJSONObject(Rows.Items[K]));
+  begin
+    if RootEmbedded<>nil then KeepRows(RootEmbedded.Find(Kind+'s'));
     for K:=0 to Packages.Count-1 do
     begin
-      Resource:=Obj(Obj(Packages.Items[K],'_embedded'),Kind);
-      Keep(Resource);
+      EmbeddedRow:=Obj(Packages.Items[K],'_embedded');
+      if EmbeddedRow=nil then Continue;
+      Keep(Obj(EmbeddedRow,Kind));
+      if Kind='version' then KeepRows(EmbeddedRow.Find('targetVersions'));
     end;
   end;
 

@@ -11,6 +11,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Import preserves the ordered target version list, including an explicit
   empty list, and accepts legacy single-version links. Verified by native
   HTTP import, export, and reimport.
+- Version records embedded in individual work packages also supply the
+  release names and metadata for target-version links.
 
 ## Native History verification with conditional writes
 

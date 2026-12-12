@@ -10,11 +10,11 @@ def run(request, token):
     payload = {'_embedded': {
         'versions': [
             dict(id=1, name='First', status='open'),
-            dict(id=2, name='Second', status='open'),
             dict(id=3, name='Ignored', status='open'),
         ],
         'elements': [
-            dict(id=1, subject='Multiple', description={'raw': ''}, _links={
+            dict(id=1, subject='Multiple', description={'raw': ''},
+                 _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='open')]}}, _links={
                 'version': version_link(3),
                 'targetVersions': [version_link(number) for number in [2, 1, 2]],
             }),
