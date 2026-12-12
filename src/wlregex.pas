@@ -1180,6 +1180,14 @@ var
         begin
           if I<Length(Pattern) then
           begin
+            if not InClass and (Pattern[I+1]='Q') then
+            begin
+              SkipThrough:=PosEx(#92+'E',Pattern,I+2);
+              if SkipThrough=0 then Exit;
+              BranchHasAtom:=BranchHasAtom or (SkipThrough>I+2);
+              Inc(SkipThrough);
+              Continue;
+            end;
             if not InClass and (Pattern[I+1]='c') then
             begin
               EscapeAt:=I+2;

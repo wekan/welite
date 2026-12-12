@@ -96,6 +96,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   line matcher accepts numeric escapes that decode to characters other than LF.
   Control escapes are classified by their decoded character as well. A
   control escape for LF can match across lines in first-match replacement.
+  Quoted pipes and parentheses stay literal beside variable-width atoms in
+  line-anchored captured alternatives.
 
 ## Closed sprint history in Jira imports
 
