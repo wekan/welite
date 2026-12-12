@@ -301,6 +301,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Revision-aware native REST checks
 
+- The linked SQLite view suite passed with revision-aware board renames and
+  card moves. It checks missing and stale rename revisions and keeps the
+  cross-board move refusals covered.
+
 - Card archive-only and list edit checks use current resource revisions.
   This covers repeat archive requests, list validation, and WIP permissions
   through the conditional write routes.

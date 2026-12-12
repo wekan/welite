@@ -2869,7 +2869,13 @@ def http_checks(server, tmp, backend):
         assert json.loads(request('GET', '/api/boards/%s' % board_id, headers=auth)[2])['title'] == 'Renamed <Board>'
         assert request('POST', '/b/%s/title' % board_id, {'title': 'W'}, cookie=worker)[0] == 403
         assert request('POST', '/b/%s/title' % board_id, {'title': 'S'}, cookie=stranger)[0] == 403
-        assert request('PUT', '/api/boards/%s/title' % board_id, {'title': 'View Board'}, headers=auth, as_json=True)[0] == 200
+        title_api = '/api/boards/%s/title' % board_id
+        title_update = {'title': 'View Board'}
+        assert request('PUT', title_api, title_update, headers=auth, as_json=True)[0] == 428
+        _, board_headers, _, _ = request('GET', '/api/boards/%s' % board_id, headers=auth)
+        title_headers = dict(auth, **{'If-Match': board_headers['ETag']})
+        assert request('PUT', title_api, title_update, headers=title_headers, as_json=True)[0] == 200
+        assert request('PUT', title_api, title_update, headers=title_headers, as_json=True)[0] == 412
         assert json.loads(request('GET', '/api/boards/%s' % board_id, headers=auth)[2])['title'] == 'View Board'
         status, _, body, _ = request('POST', '/_methods/toggleBoardStar', [board_id], cookie=owner, as_json=True)
         assert status == 200 and b'js-star-board is-active' in request('GET', route, cookie=owner)[2]
@@ -3404,21 +3410,28 @@ def http_checks(server, tmp, backend):
         # #6423: PUT .../cards/:id with a listId moves the card within its board,
         # with WeKan's moveCard activity.
         moved = sorted_ids['Cherry']
+
+        def move_headers(source_list):
+            card_api = '/api/boards/%s/lists/%s/cards/%s' % (board_id, source_list, moved)
+            status, headers, body, _ = request('GET', card_api, headers=auth)
+            assert status == 200, body
+            return dict(auth, **{'If-Match': headers['ETag']})
+
         status, _, body, _ = request('PUT', '/api/boards/%s/lists/%s/cards/%s' % (board_id, sort_list, moved),
-                                     {'listId': list_id}, headers=auth, as_json=True)
+                                     {'listId': list_id}, headers=move_headers(sort_list), as_json=True)
         assert status == 200, body
         assert card_db('SELECT listId FROM cards WHERE id=?', moved)[0] == list_id
         assert card_db("SELECT count(*) FROM activities WHERE cardId=? AND activityType='moveCard'", moved)[0] == 1
         status, _, body, _ = request('PUT', '/api/boards/%s/lists/%s/cards/%s' % (board_id, list_id, moved),
-                                     {'listId': sort_list}, headers=auth, as_json=True)
+                                     {'listId': sort_list}, headers=move_headers(list_id), as_json=True)
         assert status == 200 and card_db('SELECT listId FROM cards WHERE id=?', moved)[0] == sort_list, body
         # Negative: no list of another board, no other board, and no non-member.
         other = json.loads(request('POST', '/api/boards', {'title': 'Elsewhere', 'owner': login['id']}, headers=auth, as_json=True)[2])['_id']
         other_list = json.loads(request('POST', '/api/boards/%s/lists' % other, {'title': 'There'}, headers=auth, as_json=True)[2])['_id']
         assert request('PUT', '/api/boards/%s/lists/%s/cards/%s' % (board_id, sort_list, moved), {'listId': other_list},
-                       headers=auth, as_json=True)[0] == 400
+                       headers=move_headers(sort_list), as_json=True)[0] == 400
         assert request('PUT', '/api/boards/%s/lists/%s/cards/%s' % (board_id, sort_list, moved), {'listId': other_list, 'boardId': other},
-                       headers=auth, as_json=True)[0] == 400
+                       headers=move_headers(sort_list), as_json=True)[0] == 400
         stranger_login = json.loads(request('POST', '/users/login', {'username': 'stranger', 'password': 'test-password'})[2])
         assert request('PUT', '/api/boards/%s/lists/%s/cards/%s' % (board_id, sort_list, moved), {'listId': list_id},
                        headers={'Authorization': 'Bearer ' + stranger_login['token']}, as_json=True)[0] in (401, 403, 404)
