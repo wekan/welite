@@ -382,4 +382,4 @@ def run(request, token, db):
         assert item.get('assignee') == expected, item
         watchers = card.get('_embedded', {}).get('watchers')
         assert watchers == ({'elements': [{'login': expected}]} if expected else None), card
-    print('PASS: OpenProject checklist item assignees follow member mapping and export field selection')
+    print('PASS: OpenProject checklist assignees and watchers follow member mapping and export field selection')

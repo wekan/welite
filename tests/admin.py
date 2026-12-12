@@ -112,6 +112,8 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
             db = tmp/'data/local/files/db/wekan.db'
             from opversions import run as check_openproject_versions
             check_openproject_versions(request, admin, db)
+            if os.environ.get('WELITE_ADMIN_OPENPROJECT_ONLY') == '1':
+                raise SystemExit(0)
             with sqlite3.connect(db) as con:
                 user_id, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
                 con.executemany("INSERT INTO boards(id,title,slug,createdAt) VALUES(?,?,?,'now')",
