@@ -33,7 +33,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Include the board title in the export's project self link and preserve
   the board description when Description is selected. HTTP tests with linked and CLI SQLite
-  verify that selecting only Board Header omits the description.
+  verify that selecting only Board Header omits the description. The linked SQLite
+  HTTP test verifies that importing raw project text restores it on the board.
 
 ## OpenProject elapsed time
 

@@ -19,7 +19,7 @@ def run(request, token, db):
     checklist = dict(title='Review', items=[dict(title='Done', done=True, due='2026-12-10T12:00:00.000Z'), dict(title='Pending', done=False)])
     empty_checklist = dict(title='Empty checklist', items=[])
     limit = dict(title='Empty list', value=7, enabled=False, soft=True)
-    payload = {'wekanBoardLabels': [dict(name='Unused', color='#012345')],
+    payload = {'description': {'raw': 'Project overview'}, 'wekanBoardLabels': [dict(name='Unused', color='#012345')],
                'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
                'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
                'wekanSwimlaneColors': [dict(title='Empty lane', color='#245789')], '_embedded': {
@@ -62,8 +62,9 @@ def run(request, token, db):
         assert payload['wekanSwimlaneColors'] == [dict(title='Empty lane', color='#245789')], payload
         if attempt == 0:
             with sqlite3.connect(db) as con:
-                con.execute('UPDATE boards SET description=? WHERE id=?', ('Plan & review', board))
-            for fields, expected in [('description', {'raw': 'Plan & review'}), ('board-header', None)]:
+                description, = con.execute('SELECT description FROM boards WHERE id=?', (board,)).fetchone()
+            assert description == 'Project overview', description
+            for fields, expected in [('description', {'raw': 'Project overview'}), ('board-header', None)]:
                 selection = urlencode(dict(token=token, fields=fields))
                 result, _, exported = request('GET', f'/api/boards/{board}/export/openproject?' + selection)
                 assert result == 200 and json.loads(exported).get('description') == expected, (fields, result, exported)

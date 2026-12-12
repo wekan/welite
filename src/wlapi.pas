@@ -7563,6 +7563,11 @@ begin
     end;
     if ProjectTitle='' then ProjectTitle:='OpenProject work packages';
     Board.Add('title',ProjectTitle);
+    if Source is TJSONObject then
+    begin
+      Value:=TJSONObject(Source).FindPath('description.raw');
+      if Value is TJSONString then Board.Add('description',Value.Clone);
+    end;
     ImportBacklogRanks;
     ApplyColors('wekanSwimlaneColors',Lanes);
     ApplyColors('wekanListColors',Lists);
