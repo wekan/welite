@@ -93,6 +93,8 @@ var
   var Digit:Integer;
   begin
     if Pattern[Position-1]='x' then Exit(ReadHexEscape(Pattern,Position,Last,Number));
+    if Pattern[Position-1]='N' then
+      Exit((Copy(Pattern,Position,3)='{U+') and ReadHexEscape(Pattern,Position,Last,Number));
     Result:=False;
     if Pattern[Position-1] in ['0'..'7'] then
     begin
@@ -815,7 +817,7 @@ var
           'n': Ch:=#10;
           'f': Ch:=#12;
           'r': Ch:=#13;
-          'x','o','0':
+          'x','o','0','N':
           begin
             Inc(PatternAt);
             if not ReadNumericEscape(Pattern,PatternAt,Length(Pattern),Code) then Exit;
@@ -1395,7 +1397,7 @@ var
             end;
             AtomStart:=Length(Encoded)+1;
             AtomWidth:=1;
-            if Pattern[Index] in ['x','o','0'] then
+            if Pattern[Index] in ['x','o','0','N'] then
             begin
               EscapeStart:=Index-1;
               Inc(Index);

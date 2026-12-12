@@ -76,7 +76,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   ranges such as `{2,2}` use the same fixed-count match. Captured literal
   branches also preserve leading and trailing word-boundary assertions. With
   `(*UCP)`, those assertions use Unicode word categories on both sides. A pipe
-  used as a control-escape operand stays inside its literal branch.
+  used as a control-escape operand stays inside its literal branch. Literal
+  branches also accept Unicode code point escapes, including exact repeats.
 
 ## Closed sprint history in Jira imports
 
