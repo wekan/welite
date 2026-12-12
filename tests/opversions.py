@@ -100,9 +100,11 @@ def run(request, token, db):
                     assert rows['Multiple']['wekanDueComplete'] is True, rows
                     assert rows['Cleared']['wekanDueComplete'] is False, rows
                     assert rows['Multiple']['wekanRecurrence'] == 'weekly', rows
+                    assert rows['Multiple']['wekanReminderAt'] == '2026-12-02T08:00:00.000Z', rows
                     assert 'wekanRecurrence' not in rows['Cleared'], rows
                 else:
                     assert all('wekanDueComplete' not in row and 'wekanRecurrence' not in row
+                               and 'wekanReminderAt' not in row
                                for row in rows.values()), rows
             print('PASS: OpenProject Dates preserves completion and supported recurrence only when selected')
         versions = payload['_embedded']['versions']
