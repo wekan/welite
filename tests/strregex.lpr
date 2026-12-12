@@ -713,6 +713,8 @@ begin
     '[$<word>:$1:$<missing>]','[left:left:]');
   ExpectReplacement('a猫猫left !right','\Qa猫\E{2}(left)|\Q!|\E{0}(right)','gu',
     '[$1:$2]','[left:] [:right]');
+  ExpectReplacement('a猫猫left !!right','\Qa猫\E\Q\E{2}(left)|!\Q\E\Q\E{2}(right)','gu',
+    '[$1:$2]','[left:] [:right]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

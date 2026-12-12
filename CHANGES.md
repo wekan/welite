@@ -70,7 +70,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Use the fixed-literal matcher for named captures in sequences, including
   wide escaped repeats and repeated UTF-8 literals.
   Support fixed repeats on the last character of a quoted literal in
-  captured alternatives, including zero repeats and UTF-8 characters.
+  captured alternatives, including zero repeats and UTF-8 characters. Empty quoted
+  segments preserve the preceding atom when a fixed repeat follows.
 
 ## Closed sprint history in Jira imports
 

@@ -1294,6 +1294,11 @@ var
     LiteralLength:=0; Encoded:=''; Depth:=0; AtomStart:=0; AtomWidth:=0;
     while Index<=Last do
     begin
+      if Copy(Pattern,Index,4)=#92+'Q'+#92+'E' then
+      begin
+        Inc(Index,4);
+        Continue;
+      end;
       if Pattern[Index]<>'{' then
       begin
         AtomStart:=0;
@@ -1344,7 +1349,8 @@ var
               Closing:=PosEx(#92+'E',Pattern,Index+1);
               if (Closing=0) or (Closing+1>Last) then Exit;
               Inc(LiteralLength,Closing-Index-1);
-              if (Closing+2<=Last) and (Pattern[Closing+2]='{') and (Closing>Index+1) then
+              if (Copy(Pattern,Closing+2,1)='{') or
+                (Copy(Pattern,Closing+2,4)=#92+'Q'+#92+'E') then
               begin
                 EscapeStart:=Closing-1;
                 while (EscapeStart>Index+1) and ((Ord(Pattern[EscapeStart]) and $C0)=$80) do Dec(EscapeStart);
