@@ -66,6 +66,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject work package labels
+
+- Export distinct OpenProject label names in the work package label collection.
+
 ## OpenProject category links
 
 - Export distinct category labels as work package category links. Include

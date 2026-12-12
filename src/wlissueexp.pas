@@ -570,8 +570,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
       end;
       if Selected<>'' then Links.Add(Key,TJSONObject.Create(['title',Selected]));
     end;
-    procedure AddCategoryLinks;
-    const Prefix='OpenProject category: ';
+    procedure AddCollectionLinks(const Key,Prefix,Legacy:string);
     var Index:Integer; Title:string; Seen:TStringList; Categories:TJSONArray;
     begin
       Seen:=TStringList.Create;
@@ -588,8 +587,8 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
           Categories.Add(TJSONObject.Create(['title',Title]));
         end;
         if Categories.Count=0 then Exit;
-        if Categories.Count=1 then Links.Add('category',Categories.Items[0].Clone);
-        Links.Add('categories',Categories);
+        if (Categories.Count=1) and (Legacy<>'') then Links.Add(Legacy,Categories.Items[0].Clone);
+        Links.Add(Key,Categories);
         Categories:=nil;
       finally
         Categories.Free;
@@ -622,7 +621,8 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     end;
     AddSingleLink('projectPhase','OpenProject phase: ');
     AddSingleLink('priority','priority:');
-    AddCategoryLinks;
+    AddCollectionLinks('labels','OpenProject label: ','');
+    AddCollectionLinks('categories','OpenProject category: ','category');
     if Names.Count>0 then Entry.Add('wekanLabels',Names) else Names.Free;
     if Colors.Count>0 then Entry.Add('wekanLabelColors',Colors) else Colors.Free;
   end;
