@@ -299,6 +299,7 @@ def run(request, token, db):
         jira['issues'].insert(0, dict(id='999999', wekanChecklists=[None, {'title': 'Missing items'}], fields={
             'subtasks': [dict(fields=dict(summary='Review', status=dict(statusCategory=dict(key='done'))))],
             'summary': 'Status reference',
+            'parent': dict(key=jira_issue['key']),
             'status': dict(name='Closed in Jira', statusCategory=dict(key='done')),
             sprint_key: [dict(id=issue[sprint_key][0]['id'], name='Previous sprint', state='closed')],
         }, changelog=dict(histories=[
@@ -348,6 +349,7 @@ def run(request, token, db):
         assert restored_card['color'] == '#245789', restored_card
         assert restored_card['flow'] == dict(blocked=True, blockedReason='Waiting for review'), restored_card
         fallback = next(row for row in native['cards'] if row['title'] == 'Status reference')
+        assert fallback['parentId'] == restored_card['_id'], fallback
         check, = [row for row in native['checklists'] if row['cardId'] == fallback['_id']]
         item, = [row for row in native['checklistItems'] if row['checklistId'] == check['_id']]
         assert item['title'] == 'Review' and item['isFinished'], item

@@ -75,6 +75,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Jira export text format
 
 - Mark exported Jira JSON as WeKan Markdown so compatible importers preserve original card titles and portable metadata.
+  HTTP round-trip coverage verifies parent links that reference generated issue keys.
 
 ## Jira list placement
 
