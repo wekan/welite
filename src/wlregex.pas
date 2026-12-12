@@ -1135,13 +1135,14 @@ var
   end;
 
   function ReplaceAlternatives(const SourcePattern:string):Boolean;
+  const NewlineScalars:array[0..6] of Integer=(10,11,12,13,$85,$2028,$2029);
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine:Integer;
     Pattern,Directive,Separator:string;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult:string;
     Marker,ControlValue,PropertyKind,LineBreak:Char;
     EscapeAt,DecodedEnd:SizeInt;
-    CodePoint:Integer;
+    CodePoint,NewlineScalar:Integer;
     ClassBytes,PropertyKinds:TClassBytes;
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
@@ -1149,6 +1150,12 @@ var
     Negated,ContainsLineBreak,ConsumingMatch:Boolean;
     Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
+    function IsSeparator(Scalar:Integer):Boolean;
+    begin
+      Result:=(Scalar=Ord(LineBreak)) or ((Length(Separator)>1) and (Scalar=10)) or
+        (AnyNewlineMode and MatchesSpecialProperty('v',Scalar));
+    end;
+
   begin
     Result:=False;
     Pattern:=SourcePattern;
@@ -1268,12 +1275,13 @@ var
               if not ReadCategory(Pattern,EscapeAt,Length(Pattern),ClassCategories,PropertyKind) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
-              ContainsLineBreak:=MatchesSpecialProperty(PropertyKind,Ord(LineBreak)) or (ScalarCategory(Ord(LineBreak)) in ClassCategories);
-              if Length(Separator)>1 then
-                BranchLineSafe:=BranchLineSafe and
-                  ((MatchesSpecialProperty(PropertyKind,10) or (ScalarCategory(10) in ClassCategories))=
-                    (Pattern[I+1]='P'));
-              BranchLineSafe:=BranchLineSafe and not AnyNewlineMode and (ContainsLineBreak=(Pattern[I+1]='P'));
+              for NewlineScalar in NewlineScalars do
+                if IsSeparator(NewlineScalar) then
+                begin
+                  ContainsLineBreak:=MatchesSpecialProperty(PropertyKind,NewlineScalar) or
+                    (ScalarCategory(NewlineScalar) in ClassCategories);
+                  BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=(Pattern[I+1]='P'));
+                end;
               Continue;
             end;
             if not InClass and (Pattern[I+1] in ['x','o','0','N']) then
@@ -1322,19 +1330,16 @@ var
             if not ParseBracketClass(Pattern,ClassStart,I,Pos('(*UCP)',Directive)>0,ClassBytes,PropertyKinds,
               ClassRanges,ClassCategories,Negated) then Exit;
             // Keep the line split only when the class excludes the separator.
-            ContainsLineBreak:=(LineBreak in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,Ord(LineBreak)) or
-              (ScalarCategory(Ord(LineBreak)) in ClassCategories);
-            for Range in ClassRanges do
-              if (Range.First<=Ord(LineBreak)) and (Range.Last>=Ord(LineBreak)) then ContainsLineBreak:=True;
-            BranchLineSafe:=BranchLineSafe and not AnyNewlineMode and (ContainsLineBreak=Negated);
-            if Length(Separator)>1 then
-            begin
-              ContainsLineBreak:=(#10 in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,10) or
-                (ScalarCategory(10) in ClassCategories);
-              for Range in ClassRanges do
-                if (Range.First<=10) and (Range.Last>=10) then ContainsLineBreak:=True;
-              BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=Negated);
-            end;
+            for NewlineScalar in NewlineScalars do
+              if IsSeparator(NewlineScalar) then
+              begin
+                ContainsLineBreak:=((NewlineScalar<=255) and (Char(NewlineScalar) in ClassBytes)) or
+                  MatchesSpecialPropertyClass(PropertyKinds,NewlineScalar) or
+                  (ScalarCategory(NewlineScalar) in ClassCategories);
+                for Range in ClassRanges do
+                  if (Range.First<=NewlineScalar) and (Range.Last>=NewlineScalar) then ContainsLineBreak:=True;
+                BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=Negated);
+              end;
           end;
           Continue;
         end;
