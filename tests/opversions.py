@@ -303,6 +303,7 @@ def run(request, token, db):
                 dict(fields=dict(summary='Review', status=dict(statusCategory=dict(key='done')))),
             ],
             'summary': 'Status reference',
+            'parent': {},
             'status': dict(name='Closed in Jira', statusCategory=dict(key='done')),
             sprint_key: [dict(id=issue[sprint_key][0]['id'], name='Previous sprint', state='closed')],
         }, changelog=dict(histories=[

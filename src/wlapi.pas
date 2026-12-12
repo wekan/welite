@@ -8661,7 +8661,7 @@ begin
       Part:=JiraFields;
       ReadIssueLinks(Card,Part,I);
       Entry:=Obj(Part,'parent');
-      Name:='';
+      Name:=''; Key:='';
       if Entry<>nil then
       begin
         Text:='parent';
@@ -8670,14 +8670,12 @@ begin
         Value:=Entry.Find('id');
         if (Value<>nil) and (Value.JSONType in [jtString,jtNumber]) then
         begin
-          Id:=Value.AsString;
-          if CardIds.Find(Id)<>nil then Name:=Id;
-          if Key='' then Key:=Id;
+          if CardIds.Find(Value.AsString)<>nil then Name:=Value.AsString;
+          if Key='' then Key:=Value.AsString;
         end;
         if Name='' then Name:=IssueKeys.Get(Key,'');
-        if Key='' then Continue;
-      end
-      else
+      end;
+      if Key='' then
       begin
         Value:=nil;
         if EpicFieldId<>'' then Value:=Part.Find(EpicFieldId);
