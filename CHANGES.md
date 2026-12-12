@@ -6,7 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject project title
 
-- Include the board title in the export's project self link.
+- Include the board title in the export's project self link and preserve
+  the board description when Description is selected.
 
 ## OpenProject elapsed time
 

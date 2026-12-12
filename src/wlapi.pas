@@ -3743,7 +3743,7 @@ begin
 end;
 
 function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False; IncludeArchived:Boolean=False):string;
-var CreatedAt,ModifiedAt,SelectedFields:string; IncludeScrum:Boolean; Workflow:TJSONObject;
+var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:Boolean; Workflow:TJSONObject;
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
@@ -3764,6 +3764,8 @@ begin
     Exit;
   end;
   if Anonymize then AnonymizeBoardUsers(Payload);
+  if (Format='openproject') and ((Fields='') or (Pos(',description,',SelectedFields)>0)) then
+    ProjectDescription:=Payload.Get('description','');
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
   CreatedAt := Payload.Get('createdAt', '');
   ModifiedAt := Payload.Get('modifiedAt', '');
@@ -3786,7 +3788,12 @@ begin
     'mslists': Result := MicrosoftListsBoard(Payload);
     'taiga': Result := TaigaBoard(Payload);
     'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum);
-    'openproject': Result := OpenProjectExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0));
+    'openproject':
+      begin
+        Payload.Delete('description');
+        if ProjectDescription<>'' then Payload.Add('description',ProjectDescription);
+        Result:=OpenProjectExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0));
+      end;
     'focalboard': Result := FocalboardBoard(Payload);
     'tasksorg': Result := TasksOrgBoard(Payload);
     'superproductivity': Result := SuperProductivityBoard(Payload);

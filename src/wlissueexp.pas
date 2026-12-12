@@ -816,6 +816,8 @@ begin
   Output:=TJSONObject.Create(['_embedded',Embedded]);
   if Board.Get('title','')<>'' then
     Output.Add('_links',TJSONObject.Create(['self',TJSONObject.Create(['title',Board.Strings['title']])]));
+  if Board.Get('description','')<>'' then
+    Output.Add('description',TJSONObject.Create(['raw',Board.Strings['description']]));
   SprintLinks:=TJSONObject.Create; VersionLinks:=TJSONObject.Create;
   Lists:=TJSONObject.Create; Lanes:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
   Ranked:=TStringList.Create; Positions:=TJSONObject.Create;

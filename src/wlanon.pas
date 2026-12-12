@@ -81,6 +81,8 @@ const CardText:array[0..2] of string=('title','description','environment');
   CardIdentities:array[0..1] of string=('requestedBy','assignedBy');
 var Rows,Value,Alias:TJSONData; Row:TJSONObject; Key,Collection:string; I:Integer;
 begin
+  Value:=Board.Find('description');
+  if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
   for Collection in ['cards','subtaskItems'] do
   begin
     Rows:=Board.Find(Collection);
