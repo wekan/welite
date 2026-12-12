@@ -16,7 +16,7 @@ def run(request, token):
             dict(id=1, subject='Multiple', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='open')]}}, _links={
                 'version': version_link(3),
-                'targetVersions': [version_link(number) for number in [2, 1, 2]],
+                'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
             }),
             dict(id=2, subject='Cleared', description={'raw': ''}, _links={
                 'version': version_link(3), 'targetVersions': [],

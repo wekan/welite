@@ -13,6 +13,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   HTTP import, export, and reimport.
 - Version records embedded in individual work packages also supply the
   release names and metadata for target-version links.
+- Title-only planning links use the metadata of a uniquely named resource.
 
 ## Native History verification with conditional writes
 

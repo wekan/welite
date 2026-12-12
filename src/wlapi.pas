@@ -7028,7 +7028,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
   function ReadPlanning(const Kind,EndKey,TextKey:string; Records:TJSONArray; Index,Resources:TJSONObject; Link:TJSONObject):string;
   var Resource,RecordData,Description:TJSONObject;
     Raw:TJSONData; Name,State,Status,StartText,EndText,Path:string;
-    StartDate,EndDate:TDateTime;
+    StartDate,EndDate:TDateTime; K:Integer; MatchId:string;
     procedure Note(const Reason:string);
     begin
       if Length(PlanningLosses)<12000 then PlanningLosses:=PlanningLosses+Path+': '+Reason+LineEnding;
@@ -7037,6 +7037,21 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     Result:=Reference(Link);
     Name:=Trim(Str(Link,'title'));
     if (Result='') and (Name='') and (Str(Link,'href')='') then Exit;
+    if (Link<>nil) and (Link.Find('href')=nil) and (Name<>'') then
+    begin
+      MatchId:='';
+      for K:=0 to Resources.Count-1 do
+        if SameText(Trim(Str(Obj(Resources,Resources.Names[K]),'name')),Name) then
+        begin
+          if MatchId<>'' then
+          begin
+            MatchId:='';
+            Break;
+          end;
+          MatchId:=Resources.Names[K];
+        end;
+      Result:=MatchId;
+    end;
     Resource:=Resources.Get(Result,TJSONObject(nil));
     if Str(Resource,'name')<>'' then Name:=Trim(Str(Resource,'name'));
     if Name='' then
