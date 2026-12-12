@@ -5326,6 +5326,11 @@ begin
     for Key in ['activities','attachments','comments','checklists'] do
       if Selected.IndexOf(Key) < 0 then CheckedArray(Key).Clear;
     if Selected.IndexOf('checklists') < 0 then CheckedArray('checklistItems').Clear;
+    if Selected.IndexOf('dates')<0 then
+    begin
+      Rows:=CheckedArray('checklistItems');
+      for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('dueAt');
+    end;
     if Selected.IndexOf('custom-fields') < 0 then CheckedArray('customFields').Clear;
     if Selected.IndexOf('labels') < 0 then Board.Delete('labels');
     if Selected.IndexOf('subtasks') < 0 then CheckedArray('subtaskItems').Clear;

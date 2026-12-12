@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Checklist dates in existing-board imports
+
+- Preserve checklist item due dates when Dates is selected and omit them when Dates is excluded.
+
 ## OpenProject checklist due dates
 
 - Include checklist item due dates in OpenProject exports only when Dates is selected.
