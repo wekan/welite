@@ -1124,7 +1124,8 @@ var
     begin
       BranchReplacement:=Marker;
       J:=1;
-      while J<=Length(Replacement) do
+      // Later branches still need validation, but their output is unused.
+      while not Matched and (J<=Length(Replacement)) do
       begin
         if (Replacement[J]='$') and (J<Length(Replacement)) then
         begin

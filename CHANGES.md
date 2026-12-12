@@ -39,6 +39,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   dollar remains literal when checking branch anchors. Accept absolute start
   and end anchors in wide captured alternatives. Preserve named captures
   across branches and substitute empty text for names absent from the match.
+  Validate later branches without expanding their unused replacement text.
 
 ## Closed sprint history in Jira imports
 
