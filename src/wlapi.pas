@@ -7345,6 +7345,31 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
+  procedure ReadCategoryLinks;
+  var Rows:TJSONData; K,N:Integer;
+
+    procedure AddCategory(Link:TJSONObject);
+    var LabelName:string;
+    begin
+      LabelName:=Trim(Str(Link,'title'));
+      if LabelName='' then Exit;
+      LabelName:='OpenProject category: '+LabelName;
+      N:=0;
+      while (N<Tags.Count) and (Tags.Strings[N]<>LabelName) do Inc(N);
+      if N<Tags.Count then Exit;
+      AddNamed(Labels,LabelName,'name',LabelName,'');
+      Tags.Add(LabelName);
+    end;
+
+  begin
+    if Links=nil then Exit;
+    Rows:=Links.Find('categories');
+    if Rows=nil then AddCategory(Obj(Links,'category'))
+    else if Rows is TJSONArray then
+      for K:=0 to Rows.Count-1 do
+        if Rows.Items[K] is TJSONObject then AddCategory(TJSONObject(Rows.Items[K]));
+  end;
+
 begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
@@ -7486,6 +7511,7 @@ begin
       if Duration(Str(Package,'spentTime'),Hours) then Card.Add('spentTime',Hours);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       ReadPortableLabels;
+      ReadCategoryLinks;
       for Key in ['type','priority','projectPhase'] do
       begin
         Name:=Str(Obj(Links,Key),'title');

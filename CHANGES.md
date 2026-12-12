@@ -69,7 +69,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject category links
 
 - Export distinct category labels as work package category links. Include
-  the legacy singular link when exactly one category is present.
+  the legacy singular link when exactly one category is present. The linked SQLite
+  HTTP test verifies native category import and reimport without duplicates.
 
 ## OpenProject project phase links
 
