@@ -1170,6 +1170,7 @@ var
     if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
     AllStartAnchored:=True;
     LineStartAnchored:=True;
+    MultilineLines:=Pos('m',Flags)>0;
     LineEndAnchored:=True;
     MixedLineEnds:=True;
     BranchEndAnchored:=False;
@@ -1350,9 +1351,9 @@ var
         ((Candidate[1]='^') or (Copy(Candidate,1,2)=#92+'A'));
       // An empty suffix can match again at the end of a consuming match.
       // Restrict this single-match-per-line path to consuming suffixes.
-      LineEndAnchored:=LineEndAnchored and BranchLineSafe and BranchEndAnchored and
+      LineEndAnchored:=LineEndAnchored and (BranchLineSafe or not MultilineLines) and BranchEndAnchored and
         BranchHasAtom and not BranchCanBeEmpty;
-      MixedLineEnds:=MixedLineEnds and BranchLineSafe and BranchEndAnchored;
+      MixedLineEnds:=MixedLineEnds and (BranchLineSafe or not MultilineLines) and BranchEndAnchored;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       SetLength(AbsoluteEnds,Length(Parts));
@@ -1372,7 +1373,6 @@ var
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      MultilineLines:=Pos('m',Flags)>0;
       if not (LineEndAnchored or MixedLineEnds or (MultilineLines and LineStartAnchored)) then Exit;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';

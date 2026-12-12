@@ -117,7 +117,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   branch can supply both matches when its suffix is nullable. Shared Chromium
   coverage verifies the second capture in minicards and card details. Without
   multiline mode, suffix alternatives use the full input and match only at
-  its end. A leading `\A`
+  its end, including when a branch consumes a line break. A leading `\A`
   keeps its branch on the first line when mixed with line-start branches. A
   trailing `\z` keeps its branch on the final line when mixed with line-end
   branches. Capture numbering stays consistent across lines. A trailing
