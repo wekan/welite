@@ -589,6 +589,18 @@ def run(request, token, db):
                                 (board,)).fetchone()
     assert placement == (target_list, active_lane), placement
 
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'swimlaneId': 'scoped-archived-lane'}, {
+                                  'title': 'Archived swimlane destination',
+                                  'lists': [{'_id': 'unplaced', 'title': 'Unplaced archived-swimlane list'}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 404 and b'Destination swimlane not found' in body, (status, body)
+    with sqlite3.connect(db) as con:
+        count, = con.execute("SELECT COUNT(*) FROM lists WHERE boardId=? AND title='Unplaced archived-swimlane list'",
+                             (board,)).fetchone()
+    assert count == 0, count
+
     list_title = 'Imported WIP list'
     for fields, category in [(['board-header', 'scrum'], 'doing'), (['board-header'], None)]:
         status, _, body = request('POST', '/_methods/importScoped',
