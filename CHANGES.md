@@ -7,8 +7,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Closed sprint history in Jira imports
 
 - Retain dated closed sprints and their card assignments on Jira reimport.
-  Replay Jira sprint membership changes for the partial start and close
-  snapshots. Use the issue resolution date for completion when available.
+  Replay Jira sprint membership and known status changes for the partial
+  start and close snapshots. Use the issue resolution date when the historical
+  status category is unavailable.
 
 ## Actual sprint start dates in Jira exports
 

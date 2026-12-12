@@ -14102,15 +14102,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
-  var Records,Histories,Items,Past,Rows:TJSONArray; RecordRow,History,Change:TJSONObject;
-    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous:string;
-    Boundary,ChangedAt,Earliest,ResolvedAt:TDateTime; Member,Done,HasResolution:Boolean;
+  var Records,Histories,Items,Past,Rows,SourceLists:TJSONArray; RecordRow,History,Change:TJSONObject;
+    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category:string;
+    Boundary,ChangedAt,Earliest,EarliestStatus,ResolvedAt,BoundaryMillis:TDateTime; Member,Done,HasResolution:Boolean; SnapshotMillis:Int64;
   begin
     Histories:=Card.Get('jiraSprintHistory',TJSONArray(nil));
     Past:=Card.Get('jiraPastSprints',TJSONArray(nil));
     if (Histories=nil) and (Past=nil) then Exit;
     Records:=Input.Get('jiraSprints',TJSONArray(nil));
     if Records=nil then Exit;
+    SourceLists:=Arrays[1];
     HasResolution:=TryISO8601ToDate(Text(Card,'endAt'),ResolvedAt,True);
     for I:=0 to Records.Count-1 do
     begin
@@ -14121,31 +14122,42 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if SprintId='' then Continue;
       for SnapshotKey in ['startSnapshot','closeSnapshot'] do
       begin
-        Boundary:=UnixToDateTime(RecordRow.Int64s[
-          IfThen(SnapshotKey='startSnapshot','startedAt','completedAt')] div 1000,True);
+        SnapshotMillis:=RecordRow.Int64s[IfThen(SnapshotKey='startSnapshot','startedAt','completedAt')];
+        Boundary:=UnixToDateTime(SnapshotMillis div 1000,True);
+        BoundaryMillis:=(SnapshotMillis mod 1000)/MSecsPerDay;
+        Boundary:=Boundary+BoundaryMillis;
         Member:=False;
         if Past<>nil then
           for J:=0 to Past.Count-1 do
             if Past.Strings[J]=RecordId then Member:=True;
         Earliest:=0;
         Previous:='';
+        EarliestStatus:=0;
+        PreviousStatus:='';
         if Histories<>nil then
           for J:=0 to Histories.Count-1 do
           begin
             if not (Histories.Items[J] is TJSONObject) then Continue;
             History:=Histories.Objects[J];
             if not TryISO8601ToDate(Text(History,'created'),ChangedAt,True) or
-              (ChangedAt<=Boundary) or ((Earliest<>0) and (ChangedAt>=Earliest)) then Continue;
+              (ChangedAt<=Boundary) then Continue;
             Items:=History.Get('items',TJSONArray(nil));
             if Items=nil then Continue;
             for K:=0 to Items.Count-1 do
             begin
               if not (Items.Items[K] is TJSONObject) then Continue;
               Change:=Items.Objects[K];
-              if not SameText(Text(Change,'field'),'sprint') then Continue;
-              Earliest:=ChangedAt;
-              Previous:=Text(Change,'from');
-              Break;
+              if SameText(Text(Change,'field'),'sprint') and ((Earliest=0) or (ChangedAt<Earliest)) then
+              begin
+                Earliest:=ChangedAt;
+                Previous:=Text(Change,'from');
+              end;
+              if SameText(Text(Change,'field'),'status') and
+                ((EarliestStatus=0) or (ChangedAt<EarliestStatus)) then
+              begin
+                EarliestStatus:=ChangedAt;
+                PreviousStatus:=Text(Change,'fromString');
+              end;
             end;
           end;
         if Earliest<>0 then
@@ -14156,13 +14168,31 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         end;
         if not Member then Continue;
         Done:=HasResolution and (ResolvedAt<=Boundary);
+        SnapshotList:=ListId;
+        if Histories<>nil then
+        begin
+          Status:=Text(Card,'listId');
+          if EarliestStatus<>0 then Status:=PreviousStatus;
+          if SourceLists<>nil then
+            for J:=0 to SourceLists.Count-1 do
+            begin
+              if Text(SourceLists.Objects[J],'_id')<>Status then Continue;
+              Category:=Text(SourceLists.Objects[J],'jiraScrumCategory');
+              if Category<>'' then
+              begin
+                Done:=Category='done';
+                if Maps[1].Get(Status,'')<>'' then SnapshotList:=Maps[1].Strings[Status];
+              end;
+              Break;
+            end;
+        end;
         Rows:=JiraSnapshotRows.Get(SprintId+':'+SnapshotKey,TJSONArray(nil));
         if Rows=nil then
         begin
           Rows:=TJSONArray.Create;
           JiraSnapshotRows.Add(SprintId+':'+SnapshotKey,Rows);
         end;
-        Rows.Add(TJSONObject.Create(['cardId',CardId,'listId',ListId,'estimate',TJSONNull.Create,
+        Rows.Add(TJSONObject.Create(['cardId',CardId,'listId',SnapshotList,'estimate',TJSONNull.Create,
           'done',Done,'archived',Card.Get('archived',False)]));
       end;
     end;
