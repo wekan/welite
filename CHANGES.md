@@ -72,6 +72,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve blocked status and reason when importing cards into an existing board.
 
+## Card members and assignees in existing-board imports
+
+- Preserve card members and assignees who are active destination board members when People is selected.
+
 ## Card appearance in existing-board imports
 
 - HTTP tests verify that card color, Story kind and split completion survive import into an existing board.

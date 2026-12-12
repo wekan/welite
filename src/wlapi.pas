@@ -14295,7 +14295,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         begin
           if not (Source.Items[K] is TJSONString) then raise EConvertError.Create('Invalid card participant');
           LocalId:=MemberMap.Get(Source.Items[K].AsString,'');
-          if (LocalId='') and (Field='watchers') and (ScopedBoard<>'') then
+          if (LocalId='') and (ScopedBoard<>'') and MatchStr(Field,['members','assignees','watchers']) then
             LocalId:=Source.Items[K].AsString;
           if Pos(#0,LocalId)>0 then Continue;
           if (LocalId<>'') and (Selected.IndexOf(LocalId)<0) then Selected.Add(LocalId);
@@ -14304,7 +14304,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         begin
           if Field='members' then Column:='card_members' else Column:='card_assignees';
           for K:=0 to Selected.Count-1 do
-            Sql:=Sql+'INSERT INTO '+Column+'(cardId,userId) VALUES('+QuotedStr(Id)+','+QuotedStr(Selected[K])+'); ';
+            if ScopedBoard<>'' then
+              Sql:=Sql+'INSERT INTO '+Column+'(cardId,userId) SELECT '+QuotedStr(Id)+',userId FROM board_members'+
+                ' WHERE boardId='+Board+' AND isActive=1 AND userId='+QuotedStr(Selected[K])+'; '
+            else
+              Sql:=Sql+'INSERT INTO '+Column+'(cardId,userId) VALUES('+QuotedStr(Id)+','+QuotedStr(Selected[K])+'); ';
         end else
         begin
           Items:=TJSONArray.Create;Extra.Add(Field,Items);
