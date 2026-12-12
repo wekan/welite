@@ -1065,10 +1065,20 @@ var
     HasNames,Escaped:Boolean;
 
     function ExpandedBranch(const Branch:string):string;
+    var N,PrefixSize,SuffixSize:SizeInt;
     begin
-      if (Length(Captures)>0) and ((Prefix<>'') or (Suffix<>'')) then
-        Exit(LeadingAnchor+Prefix+'('+Branch+')'+Suffix+TrailingAnchor);
-      Result:=LeadingAnchor+Prefix+Branch+Suffix+TrailingAnchor;
+      Result:=Branch;
+      PrefixSize:=Length(Prefix);
+      SuffixSize:=Length(Suffix);
+      for N:=High(Captures) downto 0 do
+      begin
+        Result:='('+Copy(Prefix,Captures[N].PrefixSize+1,PrefixSize-Captures[N].PrefixSize)+
+          Result+Copy(Suffix,Length(Suffix)-SuffixSize+1,SuffixSize-Captures[N].SuffixSize)+')';
+        PrefixSize:=Captures[N].PrefixSize;
+        SuffixSize:=Captures[N].SuffixSize;
+      end;
+      Result:=LeadingAnchor+Copy(Prefix,1,PrefixSize)+Result+
+        Copy(Suffix,Length(Suffix)-SuffixSize+1,MaxInt)+TrailingAnchor;
     end;
 
     function IsFixedBranch(const Segment:string; out Normalized:string):Boolean;
@@ -1199,17 +1209,9 @@ var
                 end;
             end;
         end;
-        if (Expanded<>'') and ((Prefix<>'') or (Suffix<>'')) then
-          for CaptureIndex:=0 to High(Captures) do
-            if (Captures[CaptureIndex].PrefixSize<>Length(Prefix)) or
-              (Captures[CaptureIndex].SuffixSize<>Length(Suffix)) then
-            begin
-              Expanded:='';
-              Break;
-            end;
         if Expanded<>'' then
           Exit(ReplaceFrom(Value,Expanded+ExpandedBranch(Copy(BranchText,BranchStart,MaxInt)),
-            Flags,Replacement,Output,SearchByte,Names,(Length(Captures)>0) and ((Prefix<>'') or (Suffix<>''))));
+            Flags,Replacement,Output,SearchByte,Names,Length(Captures)>0));
       end;
       Inner:=Copy(Inner,First,CloseAt-First-1);
       if (Prefix='') and (Suffix='') and (Pos('|',Inner)>0) and
@@ -1316,7 +1318,7 @@ var
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine,Cursor,MatchEnd,SearchBytes,BranchCaptureShift:Integer;
     Pattern,Directive,Separator,BSRDirective:string;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,Name,OuterReference,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult,MatchedText:string;
+    Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult,MatchedText:string;
     Marker,ControlValue,PropertyKind,LineBreak:Char;
     EscapeAt,DecodedEnd:SizeInt;
     CodePoint,NewlineScalar:Integer;
@@ -1429,7 +1431,8 @@ var
     BranchLineSafe:=True;
     Start:=1;
     Depth:=0;
-    BranchCaptureShift:=Ord(OuterCaptureInBranch);
+    BranchCaptureShift:=0;
+    if OuterCaptureInBranch then BranchCaptureShift:=Length(OuterNames);
     Names:=Copy(OuterNames);
     Total:=Length(OuterNames);
     HasNames:=False;
@@ -1582,7 +1585,7 @@ var
               if Copy(Pattern,I,3)='(?:' then SkipThrough:=I+2
               else
               begin
-                if not (OuterCaptureInBranch and (Depth=1)) then
+                if not (OuterCaptureInBranch and (Depth<=BranchCaptureShift)) then
                 begin
                   Inc(Total);
                   SetLength(Names,Total);
@@ -1819,7 +1822,6 @@ var
     Branch:=FirstBranch;
     Offset:=FirstOffset;
     BranchReplacement:='';
-    if OuterCaptureInBranch then OuterReference:='$01' else OuterReference:='$&';
     J:=1;
     while J<=Length(Replacement) do
     begin
@@ -1836,7 +1838,12 @@ var
               begin
                 if Names[Number]=Name then
                 begin
-                  if Number<Length(OuterNames) then BranchReplacement:=BranchReplacement+OuterReference
+                  if Number<Length(OuterNames) then
+                  begin
+                    if OuterCaptureInBranch then
+                      BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number+1])
+                    else BranchReplacement:=BranchReplacement+'$&';
+                  end
                   else if (Number>=Offset) and (Number<Counts[Branch]) then
                     BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+1+BranchCaptureShift]);
                 end;
@@ -1858,7 +1865,12 @@ var
           end;
           if (Number>0) and (Number<=Total) then
           begin
-            if Number<=Length(OuterNames) then BranchReplacement:=BranchReplacement+OuterReference
+            if Number<=Length(OuterNames) then
+            begin
+              if OuterCaptureInBranch then
+                BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number])
+              else BranchReplacement:=BranchReplacement+'$&';
+            end
             else if (Number>Offset) and (Number<=Counts[Branch]) then
               BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+BranchCaptureShift]);
             Inc(J,Digits+1);
