@@ -8324,6 +8324,7 @@ begin
           end
           else if Value.JSONType<>jtNull then raise EConvertError.Create('Invalid Jira estimate value');
           Fields.Add(TJSONObject.Create(['_id',Key,'value',Value.Clone]));
+          if Value is TJSONNumber then Card.Add('jiraSnapshotEstimate',Value.Clone);
           Continue;
         end;
         if (Key=RankId) or (Key=SprintId) or (Key=EpicFieldId) then Continue;
@@ -13993,7 +13994,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     finally Extra.Free;Selected.Free;end;
   end;
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
-  var Source,DateValue:TJSONData; Entry,Doc:TJSONObject; Rows:TJSONArray; Closed:Boolean; K:Integer; Name,Id,Key,RecordId,SourceId:string; At:TDateTime;
+  var Source,DateValue,Estimate:TJSONData; Entry,Doc:TJSONObject; Rows:TJSONArray; Closed:Boolean; K,N,Missing:Integer; Total:Double; Name,Id,Key,RecordId,SourceId:string; At:TDateTime;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
@@ -14040,9 +14041,17 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               Rows:=TJSONArray.Create;
               JiraSnapshotRows.Add(Id+':'+Key,Rows);
             end;
+            Total:=0;
+            Missing:=0;
+            for N:=0 to Rows.Count-1 do
+            begin
+              Estimate:=Rows.Objects[N].Find('estimate');
+              if Estimate is TJSONNumber then Total:=Total+Estimate.AsFloat
+              else Inc(Missing);
+            end;
             Doc.Add(Key,TJSONObject.Create(['at',Entry.Find(
               IfThen(Key='startSnapshot','startedAt','completedAt')).Clone,
-              'partial',True,'cards',Rows.Clone,'totalEstimate',0,'missingEstimates',Rows.Count]));
+              'partial',True,'cards',Rows.Clone,'totalEstimate',Total,'missingEstimates',Missing]));
           end;
         end;
         for Key in ['plannedStart','plannedEnd'] do
@@ -14102,10 +14111,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
-  var Records,Histories,Items,Past,Rows,SourceLists:TJSONArray; RecordRow,History,Change:TJSONObject;
+  var Estimate,RowEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists:TJSONArray; RecordRow,History,Change:TJSONObject;
     I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category:string;
     Boundary,ChangedAt,Earliest,EarliestStatus,ResolvedAt,BoundaryMillis:TDateTime; Member,Done,HasResolution:Boolean; SnapshotMillis:Int64;
   begin
+    Estimate:=Card.Find('jiraSnapshotEstimate');
     Histories:=Card.Get('jiraSprintHistory',TJSONArray(nil));
     Past:=Card.Get('jiraPastSprints',TJSONArray(nil));
     if (Histories=nil) and (Past=nil) then Exit;
@@ -14192,7 +14202,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           Rows:=TJSONArray.Create;
           JiraSnapshotRows.Add(SprintId+':'+SnapshotKey,Rows);
         end;
-        Rows.Add(TJSONObject.Create(['cardId',CardId,'listId',SnapshotList,'estimate',TJSONNull.Create,
+        if Estimate is TJSONNumber then RowEstimate:=Estimate.Clone else RowEstimate:=TJSONNull.Create;
+        Rows.Add(TJSONObject.Create(['cardId',CardId,'listId',SnapshotList,'estimate',RowEstimate,
           'done',Done,'archived',Card.Get('archived',False)]));
       end;
     end;
@@ -16138,7 +16149,7 @@ begin
         PlanningRows:=Part.Find('cards');
         if PlanningRows is TJSONArray then
           for I:=0 to PlanningRows.Count-1 do
-            for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraSprintHistory','jiraBacklogRank','jiraReleaseIds'] do
+            for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraSprintHistory','jiraSnapshotEstimate','jiraBacklogRank','jiraReleaseIds'] do
               TJSONArray(PlanningRows).Objects[I].Delete(Text);
         PlanningRows:=Part.Find('lists');
         if PlanningRows is TJSONArray then
@@ -16177,7 +16188,7 @@ begin
           PlanningRows:=Part.Find('cards');
           if PlanningRows is TJSONArray then
             for I:=0 to PlanningRows.Count-1 do
-              for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraSprintHistory','jiraBacklogRank','jiraReleaseIds'] do
+              for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraSprintHistory','jiraSnapshotEstimate','jiraBacklogRank','jiraReleaseIds'] do
                 TJSONArray(PlanningRows).Objects[I].Delete(Text);
           PlanningRows:=Part.Find('lists');
           if PlanningRows is TJSONArray then

@@ -167,6 +167,10 @@ def run(request, token, db):
             ('Previous sprint', 'closed'), ('Unassigned sprint', 'future')], issue
 
         jira_issue = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
+        jira['wekanScrumMapping'] = dict(estimateFieldId='customfield_90099', estimateUnit='hours')
+        jira['names']['customfield_90099'] = 'Sprint estimate'
+        jira['schema']['customfield_90099'] = dict(type='number')
+        jira_issue['fields']['customfield_90099'] = 2.5
         jira_issue['changelog'] = dict(histories=[
             dict(created='2026-11-20T08:00:00.000Z', items=[dict(field='Sprint', **{'from': ''})]),
             dict(created='2026-11-26T08:00:00.000Z', items=[dict(field='status', fromString='Closed in Jira')]),
@@ -190,9 +194,9 @@ def run(request, token, db):
         start = sprint['startSnapshot']
         assert start['partial'] and start['missingEstimates'] == 0 and start['cards'] == [], start
         close = sprint['closeSnapshot']
-        assert close['partial'] and close['missingEstimates'] == 1, close
+        assert close['partial'] and close['missingEstimates'] == 0 and close['totalEstimate'] == 2.5, close
         assert close['cards'] == [
-            dict(cardId=card_id, listId=closed_list_id, estimate=None, done=True, archived=False)], close
+            dict(cardId=card_id, listId=closed_list_id, estimate=2.5, done=True, archived=False)], close
 
         status, _, body = request('GET', f'/api/boards/{restored_id}/export/jira?' + query)
         assert status == 200, (status, body)
