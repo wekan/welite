@@ -7994,21 +7994,24 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     DateText:=NormalizeJiraTimestamp(Str(FromRow,SourceKey));
     if DateText<>'' then ToRow.Add(TargetKey,DateText);
   end;
-  procedure ReadChecklists;
+  function ReadChecklists:Boolean;
   var SourceChecks, SourceItems, Check, Item, Done:TJSONData; K,N:Integer; CheckId,Title:string;
   begin
+    Result:=False;
     SourceChecks:=Issue.Find('wekanChecklists');
     if not (SourceChecks is TJSONArray) then Exit;
     for K:=0 to SourceChecks.Count-1 do
     begin
       Check:=SourceChecks.Items[K];
       if not (Check is TJSONObject) then Continue;
+      if not (TJSONObject(Check).Find('title') is TJSONString) then Continue;
+      SourceItems:=TJSONObject(Check).Find('items');
+      if not (SourceItems is TJSONArray) then Continue;
+      Result:=True;
       Title:=Trim(Str(TJSONObject(Check),'title'));
       if Title='' then Title:='Checklist';
       CheckId:=Id+':check:'+IntToStr(K);
       Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title',Title,'sort',K]));
-      SourceItems:=TJSONObject(Check).Find('items');
-      if not (SourceItems is TJSONArray) then Continue;
       for N:=0 to SourceItems.Count-1 do
       begin
         Item:=SourceItems.Items[N];
@@ -8586,9 +8589,7 @@ begin
         if Author<>'' then Part.Add('userId',Author);
         Comments.Add(Part); AddDate(Entry,Part,'created','createdAt');
       end;
-      Data:=Issue.Find('wekanChecklists');
-      if (Data is TJSONArray) and (Data.Count>0) then ReadChecklists
-      else
+      if not ReadChecklists then
       begin
         Data:=JiraFields.Find('subtasks');
         if (Data is TJSONArray) and (Data.Count>0) then
