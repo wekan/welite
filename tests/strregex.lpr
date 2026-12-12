@@ -701,6 +701,8 @@ begin
   ExpectReplacement('pre '+StringOfChar('a',1300)+' tail',
     '(a{1300})|(a{1200})','','[$1:$2]','pre ['+StringOfChar('a',1300)+':] tail');
   ExpectReplacement('bcd','(a)|()','g','[$1:$2]','[:]b[:]c[:]d[:]');
+  ExpectReplacement('é𐐀猫','(猫)|','gu','[$1]','[]é[]𐐀[猫][]');
+  ExpectReplacement('é𐐀猫','|(猫)','gu','[$1]','[]é[]𐐀[]猫[]');
   ExpectReplacement(StringOfChar('a',1200)+'z','(a{1200})|','g','X','XXzX');
   ExpectReplacement('ab','|(a)','g','[$1]','[]a[]b[]');
   ExpectReplacement('left right','(a{0}left)|(b{0}right)','g','[$1:$2]','[left:] [:right]');
