@@ -1358,6 +1358,7 @@ def run(request,database,administrator,member,base):
     for pattern, flags, capture, value, expected in [
         ('^(?<last>a{2}){1200}!$', 'i', 'last', 'a' * 2398 + 'AA!', 'AA'),
         ('^(?:(?<inner>a{600})?){1,10000}!$', '', 'inner', 'a' * 600 + '!', 'a' * 600),
+        (r'^始(?<run>\.{2}){600}終$', '', 'run', '始' + '.' * 1200 + '終', '..'),
     ]:
         template = '$' + json.dumps(dict(regex=pattern, flags=flags, replace='Matched [$<' + capture + '>]'))
         with sqlite3.connect(database) as con:
