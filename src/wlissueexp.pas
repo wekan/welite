@@ -583,6 +583,35 @@ var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,V
     if Link<>nil then Links.Add(Relation,Link.Clone);
   end;
 
+  procedure AddTargetVersions;
+  var Assigned, Targets:TJSONArray; Seen:TStringList; K:Integer;
+    procedure AddVersion(Value:TJSONData);
+    var Id:string; Link:TJSONData;
+    begin
+      if not (Value is TJSONString) then Exit;
+      Id:=Value.AsString;
+      if (Id='') or (Seen.IndexOf(Id)>=0) then Exit;
+      Seen.Add(Id);
+      Link:=VersionLinks.Find(Id);
+      if Link<>nil then Targets.Add(Link.Clone);
+    end;
+  begin
+    Targets:=TJSONArray.Create;
+    Seen:=TStringList.Create;
+    try
+      Seen.CaseSensitive:=True;
+      AddVersion(Planning.Find('releaseId'));
+      Assigned:=Planning.Get('releaseIds',TJSONArray(nil));
+      if Assigned<>nil then
+        for K:=0 to Assigned.Count-1 do AddVersion(Assigned.Items[K]);
+      if Seen.Count>0 then
+      begin
+        Links.Add('targetVersions',Targets);
+        Targets:=nil;
+      end;
+    finally Seen.Free; Targets.Free; end;
+  end;
+
   procedure AddDuration(const Key:string; Value:TJSONData; AllowZero:Boolean);
   var Hours:Double; Decimal:TFormatSettings;
   begin
@@ -710,6 +739,7 @@ begin
       begin
         PlanningLink(Planning.Get('sprintId',''),'sprint',SprintLinks);
         PlanningLink(PrimaryScrumReleaseId(Planning),'version',VersionLinks);
+        AddTargetVersions;
       end;
       CopyDate(Card,Entry,'dueAt','dueDate');
       CopyDate(Card,Entry,'startAt','startDate');
