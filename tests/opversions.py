@@ -170,6 +170,19 @@ def run(request, token, db):
                                   json.dumps(jira).encode())
         assert status == 200, (status, body)
         restored_id = json.loads(body)['_id']
+
+        with sqlite3.connect(db) as con:
+            document, card_id, list_id = con.execute(
+                "SELECT s.document,c.id,c.listId FROM _wl_scrum_sprints s JOIN cards c ON c.boardId=s.boardId "
+                "WHERE s.boardId=? AND json_extract(s.document,'$.name')='Previous sprint' AND c.title='Multiple'",
+                (restored_id,)).fetchone()
+        sprint = json.loads(document)
+        for key in ('startSnapshot', 'closeSnapshot'):
+            snapshot = sprint[key]
+            assert snapshot['partial'] and snapshot['missingEstimates'] == 1, snapshot
+            assert snapshot['cards'] == [
+                dict(cardId=card_id, listId=list_id, estimate=None, done=False, archived=False)], snapshot
+
         status, _, body = request('GET', f'/api/boards/{restored_id}/export/jira?' + query)
         assert status == 200, (status, body)
         restored = json.loads(body)

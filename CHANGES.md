@@ -7,8 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Closed sprint history in Jira imports
 
 - Retain dated closed sprints and their card assignments on Jira reimport.
-  Mark the imported snapshots partial. Historical snapshot card rows are
-  still pending.
+  Include the imported card assignments in both partial snapshots. Jira
+  changelog replay for historical membership and status is still pending.
 
 ## Actual sprint start dates in Jira exports
 

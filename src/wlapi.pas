@@ -13735,7 +13735,7 @@ procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
-  Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
+  Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
@@ -13986,8 +13986,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           ') WHERE id='+QuotedStr(Id)+' AND boardId='+Board+'; ';
     finally Extra.Free;Selected.Free;end;
   end;
-  procedure ImportExternalSprints;
-  var Source,DateValue:TJSONData; Entry,Doc:TJSONObject; K:Integer; Name,Id,Key,RecordId,SourceId:string; At:TDateTime;
+  procedure ImportExternalSprints(StoreClosed:Boolean=False);
+  var Source,DateValue:TJSONData; Entry,Doc:TJSONObject; Rows:TJSONArray; Closed:Boolean; K:Integer; Name,Id,Key,RecordId,SourceId:string; At:TDateTime;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
@@ -14001,23 +14001,41 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Name:=Text(Entry,'name');
       RecordId:=Text(Entry,'recordId');
       SourceId:=IfThen(SourceFormat='jira',RecordId,Name);
-      if (Name='') or (SourceId='') or (ImportedSprints.Find(SourceId)<>nil) then Continue;
-      Id:=NewId; ImportedSprints.Add(SourceId,Id);
+      if (Name='') or (SourceId='') then Continue;
+      Closed:=(SourceFormat='jira') and Entry.Get('closed',False);
+      if StoreClosed then
+      begin
+        if not Closed then Continue;
+        Id:=ImportedSprints.Get(SourceId,'');
+        if Id='' then Continue;
+      end else
+      begin
+        if ImportedSprints.Find(SourceId)<>nil then Continue;
+        Id:=NewId;
+        ImportedSprints.Add(SourceId,Id);
+        if Closed then Continue;
+      end;
       Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'name',Name,'state','planned','revision',1,
         'incarnation',NewId,'createdBy',Actor,'updatedBy',Actor,'createdAt',DateTimeToUnix(Now,False)*1000,
         'updatedAt',DateTimeToUnix(Now,False)*1000]);
       try
         if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system',SourceFormat,'recordId',RecordId]));
         if SourceFormat='jira' then Doc.Add('goal',Text(Entry,'goal'));
-        if (SourceFormat='jira') and Entry.Get('closed',False) then
+        if Closed then
         begin
           Doc.Strings['state']:='closed';
           Doc.Add('startedAt',Entry.Find('startedAt').Clone);
           Doc.Add('completedAt',Entry.Find('completedAt').Clone);
+          Rows:=JiraSnapshotRows.Get(Id,TJSONArray(nil));
+          if Rows=nil then
+          begin
+            Rows:=TJSONArray.Create;
+            JiraSnapshotRows.Add(Id,Rows);
+          end;
           Doc.Add('startSnapshot',TJSONObject.Create(['at',Entry.Find('startedAt').Clone,
-            'partial',True,'cards',TJSONArray.Create,'totalEstimate',0,'missingEstimates',0]));
+            'partial',True,'cards',Rows.Clone,'totalEstimate',0,'missingEstimates',Rows.Count]));
           Doc.Add('closeSnapshot',TJSONObject.Create(['at',Entry.Find('completedAt').Clone,
-            'partial',True,'cards',TJSONArray.Create,'totalEstimate',0,'missingEstimates',0]));
+            'partial',True,'cards',Rows.Clone,'totalEstimate',0,'missingEstimates',Rows.Count]));
         end;
         for Key in ['plannedStart','plannedEnd'] do
         begin
@@ -14032,7 +14050,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
     end;
-    if (SourceFormat='jira') and (TargetBoard='') then
+    if not StoreClosed and (SourceFormat='jira') and (TargetBoard='') then
       Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.enabled'',json(''true'')) '+
         'WHERE id='+Board+'; ';
   end;
@@ -14075,9 +14093,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         'WHERE id='+Board+'; ';
   end;
 
-  procedure ImportCardPlanning(Entry:TJSONObject; const Id:string);
+  procedure ImportCardPlanning(Entry:TJSONObject; const Id,PlacementListId:string);
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
-    ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
+    ReleaseIds,Rows:TJSONArray; Seen:TStringList; K:Integer;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Delta:=TJSONObject.Create;
@@ -14096,7 +14114,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           for K:=0 to Field.Count-1 do
           begin
             Sprint:=ImportedSprints.Get(Field.Items[K].AsString,'');
-            if Sprint<>'' then ReleaseIds.Add(Sprint);
+            if Sprint='' then Continue;
+            ReleaseIds.Add(Sprint);
+            Rows:=JiraSnapshotRows.Get(Sprint,TJSONArray(nil));
+            if Rows=nil then
+            begin
+              Rows:=TJSONArray.Create;
+              JiraSnapshotRows.Add(Sprint,Rows);
+            end;
+            Rows.Add(TJSONObject.Create(['cardId',Id,'listId',PlacementListId,
+              'estimate',TJSONNull.Create,'done',False,'archived',Entry.Get('archived',False)]));
           end;
         end;
         Field:=Entry.Find('jiraIssueType');
@@ -14930,7 +14957,7 @@ begin
     Exit;
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
-  ImportedSprints:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
+  ImportedSprints:=TJSONObject.Create;JiraSnapshotRows:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
     try
@@ -15257,13 +15284,14 @@ begin
         ImportParentLinks(Row,CardId);
         ImportCardPeople(Row,CardId);
         ImportCardDecorations(Row,CardId);
-        ImportCardPlanning(Row,CardId);
+        ImportCardPlanning(Row,CardId,ListId);
         ImportCardVoting(Row,CardId);
         ImportCardFields(Row,CardId);
         ImportCardLabels(Row,CardId);
         ImportCardDependencies(Row,CardId);
         ImportAttachedCards(Row,CardId);
       end;
+      if SourceFormat='jira' then ImportExternalSprints(True);
       ImportCardChildren;
       if (TargetBoard='') and (Input.Find('scrumTransfer')<>nil) then
       begin
@@ -15365,7 +15393,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    ImportedMembers.Free;JiraReleases.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;
