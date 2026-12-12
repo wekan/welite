@@ -1059,10 +1059,10 @@ var
 
   function ReplaceLiteralGroup:Boolean;
   var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText,Name,BranchText,ExpandedValue:string;
-    OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches,NameEnd,J,MatchEnd:SizeInt;
+    OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches,NameEnd,J,MatchEnd,BranchStart,BranchDepth:SizeInt;
     Captures:array of TCaptureSpan;
     Names:TStringArray;
-    HasNames:Boolean;
+    HasNames,Escaped:Boolean;
 
     function IsFixedBranch(const Segment:string; out Normalized:string):Boolean;
     var Position,Closing,CountStart,Comma:SizeInt; Lower,Upper:Integer;
@@ -1168,6 +1168,34 @@ var
       if (Prefix='') and (Suffix='') and (Length(Captures)=0) and
         (LeadingAnchor='') and (TrailingAnchor='') then
         Exit(ReplaceFrom(Value,Copy(Inner,First,CloseAt-First-1),Flags,Replacement,Output,SearchByte));
+      if (Prefix='') and (Suffix='') and (Length(Captures)=0) then
+      begin
+        BranchText:=Copy(Inner,First,CloseAt-First-1);
+        if (Pos('[',BranchText)>0) or (Pos(#92+'Q',BranchText)>0) or
+          (Pos(#92+'c',BranchText)>0) then Exit;
+        Expanded:='';
+        BranchStart:=1;
+        BranchDepth:=0;
+        Escaped:=False;
+        for Index:=1 to Length(BranchText) do
+        begin
+          if Escaped then Escaped:=False
+          else if BranchText[Index]=#92 then Escaped:=True
+          else
+            case BranchText[Index] of
+              '(': Inc(BranchDepth);
+              ')': Dec(BranchDepth);
+              '|': if BranchDepth=0 then
+                begin
+                  Expanded:=Expanded+LeadingAnchor+Copy(BranchText,BranchStart,Index-BranchStart)+TrailingAnchor+'|';
+                  BranchStart:=Index+1;
+                end;
+            end;
+        end;
+        if Expanded<>'' then
+          Exit(ReplaceFrom(Value,Expanded+LeadingAnchor+Copy(BranchText,BranchStart,MaxInt)+TrailingAnchor,
+            Flags,Replacement,Output,SearchByte));
+      end;
       Inner:=Copy(Inner,First,CloseAt-First-1);
       OpenAt:=Pos('(',Inner);
     until OpenAt=0;

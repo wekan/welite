@@ -858,6 +858,9 @@ begin
     '[12:12:12:] [cat:cat:cat:] [003:003:003:]');
   ExpectReplacement('12 cat 003','(?:(?<number>\d+)|(cat))','g','[$<number>:$1:$2]',
     '[12:12:] [::cat] [003:003:]');
+  ExpectReplacement('12'+#10+'cat'+#10+'x12',
+    '^(?:(?<number>\d+)|(cat))$','gm','[$<number>:$1:$2]',
+    '[12:12:]'+#10+'[::cat]'+#10+'x12');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
