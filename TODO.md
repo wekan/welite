@@ -230,8 +230,8 @@ so a WeKan link opens the same page in WeLite.
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
   hosts without PCRE2. Extend global captured alternatives to nested
-  variable-width branches that combine enclosing captures with branch-local
-  captures, and patterns beyond
+  variable-width branches that combine enclosing and branch-local captures
+  under surrounding anchors or literals, and patterns beyond
   the current search budget.
   Extend cross-line multiline alternatives to nested variable-width branches.
   Extend unbounded repeats to nullable bodies with

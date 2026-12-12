@@ -156,7 +156,7 @@ begin
   ExpectReplacement('外前犬尾終','外(前(犬|猫)尾)終','g','$1/$2/$&','前犬尾/犬/外前犬尾終');
   ExpectReplacement('abc','((a)b)c','','<$1:$2:$&>','<ab:a:abc>');
   ExpectReplacement('cat','((cat))','','<$02:$10>','<cat:cat0>');
-  if ParamStr(1)='portable' then ExpectFallback('cats','((cat)|dog)','','X');
+  ExpectReplacement('cats','((cat)|dog)','','[$1/$2]','[cat/cat]s');
   ExpectReplacement('a猫','a|','g','X','XX猫X');
   ExpectReplacement('猫a','|a','g','X','X猫XaX');
   ExpectReplacement('ab','(^|$)','g','<$1>','<>ab<>');
@@ -861,6 +861,8 @@ begin
   ExpectReplacement('12'+#10+'cat'+#10+'x12',
     '^(?:(?<number>\d+)|(cat))$','gm','[$<number>:$1:$2]',
     '[12:12:]'+#10+'[::cat]'+#10+'x12');
+  ExpectReplacement('12 cat 003','(?<whole>(?<number>\d+)|(cat))','g',
+    '[$<whole>/$<number>/$1/$2/$3]','[12/12/12/12/] [cat//cat//cat] [003/003/003/003/]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
