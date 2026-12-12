@@ -41,6 +41,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   across branches and substitute empty text for names absent from the match.
   Validate later branches without expanding their unused replacement text.
   Support alternatives anchored only at the start and preserve trailing text.
+  For a single unanchored replacement, choose the earliest matching branch.
 
 ## Closed sprint history in Jira imports
 

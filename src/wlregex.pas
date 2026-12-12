@@ -1030,19 +1030,21 @@ var
     Result:=ReplaceLiteralPattern(Expanded,Captures);
   end;
 
-  function ReplaceAnchoredAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing:Integer;
+  function ReplaceAlternatives:Boolean;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,MatchAt,FirstAt:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,FirstMatch,Name:string;
     Marker:Char;
-    Escaped,InClass,Matched,HasNames:Boolean;
+    Escaped,InClass,Matched,HasNames,AllStartAnchored:Boolean;
   begin
     Result:=False;
     if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) then Exit;
     Escaped:=False;
     InClass:=False;
     Marker:=#1;
-    if (Value<>'') and (Value[1]=Marker) then Marker:=#2;
+    while (Marker<#31) and ((Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0)) do Inc(Marker);
+    if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
+    AllStartAnchored:=True;
     Start:=1;
     Depth:=0;
     Total:=0;
@@ -1104,8 +1106,9 @@ var
       end;
       if (Depth<>0) or InClass or Escaped then Exit;
       Candidate:=Copy(Pattern,Start,I-Start);
-      if (Length(Candidate)<2) or
-        ((Candidate[1]<>'^') and (Copy(Candidate,1,2)<>#92+'A')) then Exit;
+      if Candidate='' then Exit;
+      AllStartAnchored:=AllStartAnchored and
+        ((Candidate[1]='^') or (Copy(Candidate,1,2)=#92+'A'));
         SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
@@ -1113,14 +1116,16 @@ var
       Start:=I+1;
     end;
     if (Length(Parts)<2) or (Total>99) then Exit;
+    if Global and not AllStartAnchored then Exit;
     Offset:=0;
+    FirstAt:=MaxInt;
     Matched:=False;
     for Branch:=0 to High(Parts) do
     begin
       BranchReplacement:=Marker;
       J:=1;
       // Later branches still need validation, but their output is unused.
-      while not Matched and (J<=Length(Replacement)) do
+      while (not Matched or not AllStartAnchored) and (J<=Length(Replacement)) do
       begin
         if (Replacement[J]='$') and (J<Length(Replacement)) then
         begin
@@ -1169,9 +1174,12 @@ var
       end;
       // The marker distinguishes a match from an unchanged subject.
       if not TemplateRegexReplace(Value,Parts[Branch],Flags,BranchReplacement,Candidate) then Exit;
-      if not Matched and (Candidate<>Value) then
+      MatchAt:=Pos(Marker,Candidate);
+      if (MatchAt>0) and (MatchAt<FirstAt) then
       begin
-        FirstMatch:=Copy(Candidate,2,MaxInt);
+        FirstAt:=MatchAt;
+        Delete(Candidate,MatchAt,1);
+        FirstMatch:=Candidate;
         Matched:=True;
       end;
       Offset:=Counts[Branch];
@@ -2486,7 +2494,7 @@ begin
       else Exit;
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
-    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceAnchoredAlternatives then Exit(True);
+    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceAlternatives then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');

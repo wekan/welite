@@ -706,6 +706,8 @@ begin
   ExpectReplacement(StringOfChar('b',1300)+'right','\Aa{1200}(left)\z|\Ab{1300}(right)\z','','$1:$2',':right');
   ExpectReplacement(StringOfChar('a',1200)+'$','^(a{1200})\$$|^(b{1300})$','','matched','matched');
   ExpectReplacement(StringOfChar('a',1200)+'$tail','^(a{1200})\$|^(b{1300})$','','matched','matchedtail');
+  ExpectReplacement('pre '+StringOfChar('b',1300)+'right '+StringOfChar('a',1200)+'left',
+    'a{1200}(left)|b{1300}(right)','','$1:$2','pre :right '+StringOfChar('a',1200)+'left');
   ExpectReplacement(StringOfChar('b',1300)+'right tail','^a{1200}(left)|^b{1300}(right)','','$1:$2',':right tail');
   ExpectReplacement(StringOfChar('a',1200)+'.','^(?<run>a{1200})(?<delimiter>\.)$','','[$<delimiter>]','[.]');
   ExpectReplacement('start'+StringOfChar('a',1200)+'end','^(start)(a{1200})(end)$','','$3:$1','end:start');
