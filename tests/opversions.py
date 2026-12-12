@@ -671,6 +671,18 @@ def run(request, token, db):
             "WHERE c.boardId=? AND c.title='Scoped selected card'", (board,)).fetchone()
     assert placement == ('scoped-selected-lane', 'scoped-selected-lane', 'Scoped selected list'), placement
 
+    for expected in [1, 0]:
+        status, _, body = request('POST', '/_methods/importScoped',
+                                  json.dumps([{'boardId': board, 'swimlaneId': 'scoped-selected-lane'}, {
+                                      'lists': [{'_id': 'untitled-list', 'title': ''}],
+                                  }, ['board-header']]).encode(),
+                                  extra_headers={'Cookie': 'meteor_login_token=' + token})
+        assert status == 200 and json.loads(body)['result']['lists'] == expected, (status, body)
+    with sqlite3.connect(db) as con:
+        count, = con.execute("SELECT COUNT(*) FROM lists WHERE boardId=? AND swimlaneId=? AND title='List'",
+                             (board, 'scoped-selected-lane')).fetchone()
+    assert count == 1, count
+
     status, _, body = request('POST', '/_methods/importScoped',
                               json.dumps([{'boardId': board, 'swimlaneId': 'scoped-selected-lane'}, {
                                   'title': 'List reuse',
