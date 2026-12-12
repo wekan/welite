@@ -697,6 +697,9 @@ begin
   ExpectReplacement(StringOfChar('b',1300)+'right','^(?:a{1200})(left)$|^(?:b{1300})(right)$','','$1:$2',':right');
   ExpectReplacement(StringOfChar('|',1200)+'left','^\|{1200}(left)$|^[b|]{1300}(right)$','','$1:$2','left:');
   ExpectReplacement(StringOfChar('b',1299)+'|right','^\|{1200}(left)$|^[b|]{1300}(right)$','','$1:$2',':right');
+  ExpectReplacement(StringOfChar('a',1200)+'$','^(a{1200})\$$|^(b{1300})$','','matched','matched');
+  if ParamStr(1)='portable' then
+    ExpectFallback(StringOfChar('a',1200)+'$tail','^(a{1200})\$|^(b{1300})$','','matched');
   ExpectReplacement('start'+StringOfChar('a',1200)+'end','^(start)(a{1200})(end)$','','$3:$1','end:start');
   ExpectReplacement(StringOfChar('a',1200)+':'+StringOfChar('b',1300),
     '^(?<left>a{1200}):(?<right>b{1300})$','','[$<right>:$<left>]',

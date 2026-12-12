@@ -1035,12 +1035,13 @@ var
     Parts:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,FirstMatch:string;
     Marker:Char;
-    Escaped,InClass,Matched:Boolean;
+    Escaped,InClass,Matched,EndAnchored:Boolean;
   begin
     Result:=False;
     if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) then Exit;
     Escaped:=False;
     InClass:=False;
+    EndAnchored:=False;
     Marker:=#1;
     if (Value<>'') and (Value[1]=Marker) then Marker:=#2;
     Start:=1;
@@ -1050,6 +1051,7 @@ var
     begin
       if I<=Length(Pattern) then
       begin
+        if Pattern[I]<>'|' then EndAnchored:=False;
         if Escaped then
         begin
           Escaped:=False;
@@ -1083,14 +1085,15 @@ var
               end;
             end;
           ')': Dec(Depth);
+          '$': EndAnchored:=Depth=0;
         end;
         if (Pattern[I]<>'|') then Continue;
         if Depth<>0 then Exit;
       end;
       if (Depth<>0) or InClass or Escaped then Exit;
       Candidate:=Copy(Pattern,Start,I-Start);
-      if (Length(Candidate)<2) or (Candidate[1]<>'^') or
-        (Candidate[Length(Candidate)]<>'$') then Exit;
+      if (Length(Candidate)<2) or (Candidate[1]<>'^') or not EndAnchored then Exit;
+      EndAnchored:=False;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
