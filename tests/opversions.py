@@ -1,6 +1,8 @@
 """OpenProject target-version assignments through native HTTP import and export."""
 import csv
 import io
+from html import unescape
+import re
 import json
 import sqlite3
 import zipfile
@@ -393,9 +395,16 @@ def run(request, token, db):
 
         with sqlite3.connect(db) as con:
             con.execute("UPDATE cards SET archived=1 WHERE boardId=? AND title='Status reference'", (restored_id,))
+        session = {'Cookie': 'meteor_login_token=' + token}
+        status, _, page = request('GET', f'/b/{restored_id}/jira-issues?ui=html5', extra_headers=session)
+        assert status == 200, (status, page[:200])
+        archive_link = re.search(rb'href="([^"]*/export/jira\?archived=true&amp;fields=[^"]*)"', page)
+        assert archive_link, page[:300]
+        archive_url = unescape(archive_link.group(1).decode())
         for include in ('false', 'true'):
-            status, _, body = request('GET', f'/api/boards/{restored_id}/export/jira?' +
-                                      urlencode(dict(token=token, archived=include)))
+            url = archive_url if include == 'true' else (f'/api/boards/{restored_id}/export/jira?' +
+                                                          urlencode(dict(token=token, archived=include)))
+            status, _, body = request('GET', url, extra_headers=session)
             assert status == 200, (status, body)
             archive_transfer = json.loads(body)
             cards = [row for row in archive_transfer['issues'] if row['fields']['summary'] == 'Status reference']
