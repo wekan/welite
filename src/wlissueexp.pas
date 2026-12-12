@@ -774,6 +774,32 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     Result:=TJSONObject.Create(['href','/api/v3/work_packages/'+IntToStr(Number)]);
   end;
 
+  procedure AddWatchers;
+  var Source,Rows:TJSONArray; Seen:TStringList; K:Integer; Login:string;
+  begin
+    if not IncludePeople then Exit;
+    Source:=Card.Get('watchers',TJSONArray(nil));
+    if Source=nil then Exit;
+    Seen:=TStringList.Create;
+    try
+      Seen.CaseSensitive:=True;
+      Rows:=nil;
+      for K:=0 to Source.Count-1 do
+      begin
+        if not (Source.Items[K] is TJSONString) then Continue;
+        Login:=People.Get(Source.Strings[K],'');
+        if (Login='') or (Seen.IndexOf(Login)>=0) then Continue;
+        Seen.Add(Login);
+        if Rows=nil then
+        begin
+          Rows:=TJSONArray.Create;
+          Details.Add('watchers',TJSONObject.Create(['elements',Rows]));
+        end;
+        Rows.Add(TJSONObject.Create(['login',Login]));
+      end;
+    finally Seen.Free; end;
+  end;
+
   procedure AddRelations;
   var Dependencies,Rows:TJSONArray; Dependency:TJSONObject;
     K,Origin,Target,First,Last:Integer; Kind,Identity,RelationKey:string;
@@ -958,6 +984,7 @@ begin
         Activities.Add(Activity);
       end;
       if Activities.Count=0 then Details.Delete('activities');
+      AddWatchers;
       AddRelations;
       if Details.Count=0 then Entry.Delete('_embedded');
     end;

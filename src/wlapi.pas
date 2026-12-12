@@ -5342,7 +5342,7 @@ begin
         for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('userId');
       end;
     end;
-    RemoveCardFields('people', ['members','assignees','requesters','assigners','requestedBy','assignedBy']);
+    RemoveCardFields('people', ['members','assignees','requesters','assigners','requestedBy','assignedBy','watchers']);
     if FilterCreationDate then RemoveCardFields('dates', ['createdAt']);
     if FilterCreationDate and (Selected.IndexOf('dates')<0) then
       for Key in ['checklists','checklistItems'] do

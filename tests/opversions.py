@@ -69,6 +69,17 @@ def run(request, token, db):
                 assert result == 200 and json.loads(exported).get('description') == expected, (fields, result, exported)
             print('PASS: OpenProject board descriptions follow HTTP field selection')
             with sqlite3.connect(db) as con:
+                watcher, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
+                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.watchers',json(?)) "
+                            "WHERE boardId=? AND title='Multiple'", (json.dumps([watcher, watcher]), board))
+            for fields, expected in [('people', {'elements': [{'login': 'administrator'}]}), ('description', None)]:
+                selection = urlencode(dict(token=token, fields=fields))
+                result, _, exported = request('GET', f'/api/boards/{board}/export/openproject?' + selection)
+                assert result == 200, (fields, result, exported)
+                card = next(row for row in json.loads(exported)['_embedded']['elements'] if row['subject'] == 'Multiple')
+                assert card.get('_embedded', {}).get('watchers') == expected, (fields, card)
+            print('PASS: OpenProject watcher exports follow People selection')
+            with sqlite3.connect(db) as con:
                 con.execute("UPDATE cards SET dueComplete=0 WHERE boardId=? AND title='Cleared'", (board,))
             for fields in ('dates', 'description'):
                 selection = urlencode(dict(token=token, fields=fields))
