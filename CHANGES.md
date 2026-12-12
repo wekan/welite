@@ -109,7 +109,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   multiline Unicode letter captures in minicards and card details. Variable-width
   line alternatives retain word-boundary assertions in ASCII and UCP modes.
   First-match alternatives support `\Z`, including a match before the final LF.
-  They also recognize `\G` at the initial search position.
+  They also recognize `\G` at the initial search position. Global
+  line-end alternatives can replace zero-width matches when every branch
+  is zero-width, including at the end of an empty line.
 
 ## Closed sprint history in Jira imports
 

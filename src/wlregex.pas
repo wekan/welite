@@ -1146,7 +1146,7 @@ var
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLF:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,EmptyLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom:Boolean;
   begin
     Result:=False;
     if Pos('|',Pattern)=0 then Exit;
@@ -1159,6 +1159,7 @@ var
     AllStartAnchored:=True;
     LineStartAnchored:=True;
     LineEndAnchored:=True;
+    EmptyLineEnds:=True;
     BranchEndAnchored:=False;
     BranchCanBeEmpty:=False;
     BranchHasAtom:=False;
@@ -1328,6 +1329,7 @@ var
       // Restrict this single-match-per-line path to consuming suffixes.
       LineEndAnchored:=LineEndAnchored and BranchLineSafe and BranchEndAnchored and
         BranchHasAtom and not BranchCanBeEmpty;
+      EmptyLineEnds:=EmptyLineEnds and BranchLineSafe and BranchEndAnchored and not BranchHasAtom;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Directive+Candidate;
@@ -1341,7 +1343,7 @@ var
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      if not (LineStartAnchored or LineEndAnchored) or (Pos('m',Flags)=0) then Exit;
+      if not (LineStartAnchored or LineEndAnchored or EmptyLineEnds) or (Pos('m',Flags)=0) then Exit;
       LinePattern:=Directive+Pattern;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
