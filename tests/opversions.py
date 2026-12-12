@@ -40,7 +40,7 @@ def run(request, token, db):
                 'sprint': {'href': '/api/v3/sprints/1'},
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
             }),
-            dict(id=2, subject='Cleared', description={'raw': ''}, _links={
+            dict(id=2, subject='Cleared', wekanRecurrence='yearly', description={'raw': ''}, _links={
                 'version': version_link(3), 'targetVersions': [],
             }),
             dict(id=3, subject='Legacy', description={'raw': ''}, _links={'version': version_link(1)}),
@@ -78,9 +78,12 @@ def run(request, token, db):
                 if fields == 'dates':
                     assert rows['Multiple']['wekanDueComplete'] is True, rows
                     assert rows['Cleared']['wekanDueComplete'] is False, rows
+                    assert rows['Multiple']['wekanRecurrence'] == 'weekly', rows
+                    assert 'wekanRecurrence' not in rows['Cleared'], rows
                 else:
-                    assert all('wekanDueComplete' not in row for row in rows.values()), rows
-            print('PASS: OpenProject completion preserves both Boolean values only with Dates')
+                    assert all('wekanDueComplete' not in row and 'wekanRecurrence' not in row
+                               for row in rows.values()), rows
+            print('PASS: OpenProject Dates preserves completion and supported recurrence only when selected')
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
         assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
