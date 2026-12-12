@@ -14,7 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   iteration maximum and an inner named capture. Verify both wide repeat cases
   in native card and minicard HTML. Verify a lazy optional inner group with a lazy
   outer range and a required suffix. Verify a standalone named capture with
-  a 10,000-character exact literal repeat.
+  a 10,000-character exact literal repeat. Verify standalone lazy bounded
+  and open ranges with minimum counts above 1,000.
 
 ## Closed sprint history in Jira imports
 
