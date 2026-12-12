@@ -1135,7 +1135,7 @@ var
   end;
 
   function ReplaceAlternatives(const SourcePattern:string):Boolean;
-  const NewlineScalars:array[0..6] of Integer=(10,11,12,13,$85,$2028,$2029);
+  const NewlineScalars:array[0..7] of Integer=(0,10,11,12,13,$85,$2028,$2029);
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine:Integer;
     Pattern,Directive,Separator:string;
     Parts,Names:TStringArray; Counts:array of Integer;
@@ -1165,7 +1165,15 @@ var
     AnyCRLFMode:=False;
     AnyNewlineMode:=False;
     while True do
-      if Copy(Pattern,1,6)='(*ANY)' then
+      if Copy(Pattern,1,6)='(*NUL)' then
+      begin
+        LineBreak:=#0;
+        Separator:=#0;
+        AnyCRLFMode:=False;
+        AnyNewlineMode:=False;
+        Delete(Pattern,1,6);
+      end
+      else if Copy(Pattern,1,6)='(*ANY)' then
       begin
         LineBreak:=#13;
         Separator:=#13#10;
@@ -1212,7 +1220,8 @@ var
       end
       else Break;
     if Pos('|',Pattern)=0 then Exit;
-    if AnyNewlineMode then Directive:='(*ANY)'+Directive
+    if LineBreak=#0 then Directive:='(*NUL)'+Directive
+    else if AnyNewlineMode then Directive:='(*ANY)'+Directive
     else if AnyCRLFMode then Directive:='(*ANYCRLF)'+Directive
     else if Separator=#13#10 then Directive:='(*CRLF)'+Directive
     else if LineBreak=#13 then Directive:='(*CR)'+Directive;
