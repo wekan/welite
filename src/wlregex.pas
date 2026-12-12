@@ -1248,7 +1248,7 @@ var
         (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
       // Only split patterns whose branches cannot consume a line break.
       LineAnchored:=LineAnchored and (Length(Candidate)>=2) and
-        (Candidate[1]='^') and (Candidate[Length(Candidate)]='$') and
+        (Candidate[1]='^') and
         BranchLineSafe and (Pos(#10,Candidate)=0);
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
@@ -1281,7 +1281,7 @@ var
               case Replacement[J+1] of
                 #96: BranchReplacement:=BranchReplacement+
                   StringReplace(Copy(Value,1,LineStart-1),'$','$$',[rfReplaceAll]);
-                #39: BranchReplacement:=BranchReplacement+
+                #39: BranchReplacement:=BranchReplacement+'$'+#39+
                   StringReplace(Copy(Value,LineEnd,MaxInt),'$','$$',[rfReplaceAll]);
                 else BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
               end;
