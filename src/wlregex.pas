@@ -1135,10 +1135,14 @@ var
   end;
 
   function ReplaceAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker:Char;
+    ClassBytes,PropertyKinds:TClassBytes;
+    ClassRanges:TClassRanges;
+    ClassCategories:TUnicodeCategorySet;
+    Negated:Boolean;
     Escaped,InClass,HasNames,AllStartAnchored,LineAnchored,BranchLineSafe:Boolean;
   begin
     Result:=False;
@@ -1170,23 +1174,35 @@ var
           begin
             if not InClass and
               not (Pattern[I+1] in (LiteralEscapeBytes+['A','z','d','D','w','W','s','S','n','r','t'])) then Exit;
-            BranchLineSafe:=BranchLineSafe and (Pattern[I+1] in ['d','w','S','t']);
+            if not InClass then
+              BranchLineSafe:=BranchLineSafe and
+                (Pattern[I+1] in ((LiteralEscapeBytes-[#10])+['d','w','S','t']));
           end;
           Escaped:=True;
           Continue;
         end;
         if InClass then
         begin
-          if Pattern[I]=']' then InClass:=False;
+          if Pattern[I]=']' then
+          begin
+            InClass:=False;
+            if not ParseBracketClass(Pattern,ClassStart,I,False,ClassBytes,PropertyKinds,
+              ClassRanges,ClassCategories,Negated) then Exit;
+            // Keep the line split only when the class cannot match LF.
+            BranchLineSafe:=BranchLineSafe and (PropertyKinds=[]) and (ClassCategories=[]) and
+              ((#10 in ClassBytes)=Negated);
+          end;
           Continue;
         end;
         if Pattern[I]='[' then
         begin
           if (I=Length(Pattern)) or (Pattern[I+1] in [']','^','[']) then Exit;
           InClass:=True;
+          ClassStart:=I;
           Continue;
         end;
         case Pattern[I] of
+          '.': BranchLineSafe:=BranchLineSafe and ((Options and DotAll)=0);
           '(':
             begin
               Inc(Depth);
@@ -1222,8 +1238,7 @@ var
       // Only split patterns whose branches cannot consume a line break.
       LineAnchored:=LineAnchored and (Length(Candidate)>=2) and
         (Candidate[1]='^') and (Candidate[Length(Candidate)]='$') and
-        BranchLineSafe and (Pos('[',Candidate)=0) and
-        (Pos('.',Candidate)=0) and (Pos(#10,Candidate)=0) and (Pos(#13,Candidate)=0);
+        BranchLineSafe and (Pos(#10,Candidate)=0);
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;

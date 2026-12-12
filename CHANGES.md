@@ -83,7 +83,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the rendered result in minicards and card details.
   Captured alternatives accept variable-width shorthand atoms in first-match
   replacement and in global line-anchored replacement when the atoms cannot
-  consume line breaks.
+  consume line breaks. The same line-anchored replacement handles bracket
+  classes that exclude LF, escaped punctuation and dot without dot-all.
 
 ## Closed sprint history in Jira imports
 
