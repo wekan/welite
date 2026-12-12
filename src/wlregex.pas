@@ -1031,11 +1031,11 @@ var
   end;
 
   function ReplaceAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,MatchAt,FirstAt:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,MatchAt,FirstAt,FirstBranch,FirstOffset:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,FirstMatch,Name:string;
+    Candidate,BranchReplacement,Name:string;
     Marker:Char;
-    Escaped,InClass,Matched,HasNames,AllStartAnchored:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored:Boolean;
   begin
     Result:=False;
     if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) then Exit;
@@ -1119,73 +1119,78 @@ var
     if Global and not AllStartAnchored then Exit;
     Offset:=0;
     FirstAt:=MaxInt;
-    Matched:=False;
+    FirstBranch:=-1;
+    FirstOffset:=0;
     for Branch:=0 to High(Parts) do
     begin
-      BranchReplacement:=Marker;
-      J:=1;
-      // Later branches still need validation, but their output is unused.
-      while (not Matched or not AllStartAnchored) and (J<=Length(Replacement)) do
-      begin
-        if (Replacement[J]='$') and (J<Length(Replacement)) then
-        begin
-          if (Replacement[J+1]='<') and HasNames then
-          begin
-            Closing:=PosEx('>',Replacement,J+2);
-            if Closing>0 then
-            begin
-              Name:=Copy(Replacement,J+2,Closing-J-2);
-              for Number:=0 to High(Names) do
-                if Names[Number]<>'' then
-                begin
-                  if (Number>=Offset) and (Number<Counts[Branch]) and (Names[Number]=Name) then
-                    BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+1]);
-                end;
-              J:=Closing+1;
-              Continue;
-            end;
-          end;
-          if Replacement[J+1] in ['0'..'9'] then
-          begin
-            Number:=Ord(Replacement[J+1])-Ord('0');
-            Digits:=1;
-            if (J+2<=Length(Replacement)) and (Replacement[J+2] in ['0'..'9']) and
-              (Number*10+Ord(Replacement[J+2])-Ord('0') in [1..99]) and
-              (Number*10+Ord(Replacement[J+2])-Ord('0')<=Total) then
-            begin
-              Number:=Number*10+Ord(Replacement[J+2])-Ord('0');
-              Digits:=2;
-            end;
-            if (Number>0) and (Number<=Total) then
-            begin
-              if (Number>Offset) and (Number<=Counts[Branch]) then
-                BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset]);
-              Inc(J,Digits+1);
-              Continue;
-            end;
-          end;
-          BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
-          Inc(J,2);
-        end else
-        begin
-          BranchReplacement:=BranchReplacement+Replacement[J];
-          Inc(J);
-        end;
-      end;
-      // The marker distinguishes a match from an unchanged subject.
-      if not TemplateRegexReplace(Value,Parts[Branch],Flags,BranchReplacement,Candidate) then Exit;
+      // Find and validate each branch before expanding the winning replacement.
+      if not TemplateRegexReplace(Value,Parts[Branch],Flags,Marker,Candidate) then Exit;
       MatchAt:=Pos(Marker,Candidate);
       if (MatchAt>0) and (MatchAt<FirstAt) then
       begin
         FirstAt:=MatchAt;
-        Delete(Candidate,MatchAt,1);
-        FirstMatch:=Candidate;
-        Matched:=True;
+        FirstBranch:=Branch;
+        FirstOffset:=Offset;
       end;
       Offset:=Counts[Branch];
     end;
-    if Matched then Output:=FirstMatch else Output:=Value;
-    Result:=True;
+    if FirstBranch<0 then
+    begin
+      Output:=Value;
+      Exit(True);
+    end;
+    Branch:=FirstBranch;
+    Offset:=FirstOffset;
+    BranchReplacement:='';
+    J:=1;
+    while J<=Length(Replacement) do
+    begin
+      if (Replacement[J]='$') and (J<Length(Replacement)) then
+      begin
+        if (Replacement[J+1]='<') and HasNames then
+        begin
+          Closing:=PosEx('>',Replacement,J+2);
+          if Closing>0 then
+          begin
+            Name:=Copy(Replacement,J+2,Closing-J-2);
+            for Number:=0 to High(Names) do
+              if Names[Number]<>'' then
+              begin
+                if (Number>=Offset) and (Number<Counts[Branch]) and (Names[Number]=Name) then
+                  BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+1]);
+              end;
+            J:=Closing+1;
+            Continue;
+          end;
+        end;
+        if Replacement[J+1] in ['0'..'9'] then
+        begin
+          Number:=Ord(Replacement[J+1])-Ord('0');
+          Digits:=1;
+          if (J+2<=Length(Replacement)) and (Replacement[J+2] in ['0'..'9']) and
+            (Number*10+Ord(Replacement[J+2])-Ord('0') in [1..99]) and
+            (Number*10+Ord(Replacement[J+2])-Ord('0')<=Total) then
+          begin
+            Number:=Number*10+Ord(Replacement[J+2])-Ord('0');
+            Digits:=2;
+          end;
+          if (Number>0) and (Number<=Total) then
+          begin
+            if (Number>Offset) and (Number<=Counts[Branch]) then
+              BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset]);
+            Inc(J,Digits+1);
+            Continue;
+          end;
+        end;
+        BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
+        Inc(J,2);
+      end else
+      begin
+        BranchReplacement:=BranchReplacement+Replacement[J];
+        Inc(J);
+      end;
+    end;
+    Result:=TemplateRegexReplace(Value,Parts[Branch],Flags,BranchReplacement,Output);
   end;
 
   function ReplaceFixedCaptureSequence:Boolean;
