@@ -74,6 +74,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card placement in existing-board imports
 
+- Scoped imports accept a destination card together with its list and swimlane. Conflicting destination IDs are rejected before any cards are written.
+
 - Existing-board imports without a destination card append imported cards after the existing cards in each destination list and swimlane.
 
 - HTTP tests verify that importing a list and its cards into a selected active swimlane places both in that swimlane.

@@ -16266,16 +16266,17 @@ begin
     not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONArray) then
   begin SendError(aResponse,400,'Invalid scoped import'); Exit; end;
   Target:=TJSONObject(Args.Items[0]);
-  if not (Target.Find('boardId') is TJSONString) or (Target.Count>2) or
-    ((Target.Count=2) and not ((Target.Find('listId') is TJSONString) or
-      (Target.Find('swimlaneId') is TJSONString) or (Target.Find('cardId') is TJSONString))) then
-  begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
-  BoardId:=Target.Strings['boardId'];
+  for I:=0 to Target.Count-1 do
+    if not (Target.Items[I] is TJSONString) or
+      ((Target.Names[I]<>'boardId') and (Target.Names[I]<>'listId') and
+       (Target.Names[I]<>'swimlaneId') and (Target.Names[I]<>'cardId')) or
+      (Target.Items[I].AsString='') or (Pos(#0,Target.Items[I].AsString)>0) then
+    begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
+  BoardId:=Target.Get('boardId','');
   ListId:=Target.Get('listId','');
   LaneId:=Target.Get('swimlaneId','');
   CardId:=Target.Get('cardId','');
-  if (BoardId='') or ((Target.Count=2) and (ListId='') and (LaneId='') and (CardId='')) or (Pos(#0,BoardId)>0) or
-    (Pos(#0,ListId)>0) or (Pos(#0,LaneId)>0) or (Pos(#0,CardId)>0) then
+  if BoardId='' then
   begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
   if SharedSettingOn(Tenant.Db,'disableAllImport') then
   begin SendError(aResponse,403,'Import is disabled'); Exit; end;
