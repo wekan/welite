@@ -3714,7 +3714,7 @@ begin
     Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
       Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field(LifecycleField)+','+
       Field('provenance.system')+','+Field('provenance.recordId')+','+
-      Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+' FROM '+TableName+
+      Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+','+Field('startedAt')+' FROM '+TableName+
       ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+
       IfThen(Jira and (CollectionName='scrumReleases'),'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
@@ -3734,6 +3734,7 @@ begin
       if Jira then
       begin
         Document.Add(LifecycleField,PlanningDate(Row[6]));
+        if CollectionName='scrumSprints' then Document.Add('startedAt',PlanningDate(Row[11]));
         if Row[7]='jira' then Document.Add('jiraId',Row[8]);
       end;
       Data.Add(Document);

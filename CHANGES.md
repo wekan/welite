@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Actual sprint start dates in Jira exports
+
+- Use the actual start timestamp for closed sprints when available, matching
+  Weddy. Keep the planned start as the fallback.
+
 ## Cancelled Scrum planning in external exports
 
 - Exclude cancelled sprints from external planning downloads and omit their

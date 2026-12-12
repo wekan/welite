@@ -130,6 +130,27 @@ def run(request, token, db):
     print('PASS: planning exports omit cancelled sprints')
 
     with sqlite3.connect(db) as con:
+        con.execute("UPDATE _wl_scrum_sprints SET document=json_set(document,'$.state','closed',"
+                    "'$.startedAt','2026-12-03T08:30:00.000Z') "
+                    "WHERE boardId=? AND json_extract(document,'$.name')='Unassigned sprint'", (board,))
+    try:
+        status, _, body = request('GET', f'/api/boards/{board}/export/jira?' + query)
+        assert status == 200, (status, body)
+        jira = json.loads(body)
+        sprint_key, = [key for key, name in jira['names'].items() if name == 'Sprint']
+        issue = next(row['fields'] for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
+        assigned, = issue[sprint_key]
+        assert assigned['state'] == 'closed', assigned
+        assert assigned['startDate'] == '2026-12-03T08:30:00.000Z', assigned
+        assert assigned['endDate'].startswith('2026-12-10'), assigned
+    finally:
+        with sqlite3.connect(db) as con:
+            con.execute("UPDATE _wl_scrum_sprints SET document=json_remove(json_set(document,'$.state','planned'),'$.startedAt') "
+                        "WHERE boardId=? AND json_extract(document,'$.name')='Unassigned sprint'", (board,))
+    print('PASS: Jira exports the actual start date of closed sprints')
+
+
+    with sqlite3.connect(db) as con:
         release_state, = con.execute(
             "SELECT json_extract(document,'$.state') FROM _wl_scrum_releases "
             "WHERE boardId=? AND json_extract(document,'$.name')='Second'", (board,)).fetchone()

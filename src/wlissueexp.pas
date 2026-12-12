@@ -185,7 +185,9 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
           Exported.Add('id',RecordId);
           Used.Add(RecordId);
         end;
-        CopyDate(Sprint,Exported,'plannedStart','startDate');
+        if (State='closed') and (Sprint.Get('startedAt','')<>'') then
+          CopyDate(Sprint,Exported,'startedAt','startDate')
+        else CopyDate(Sprint,Exported,'plannedStart','startDate');
         CopyDate(Sprint,Exported,'plannedEnd','endDate');
         CopyDate(Sprint,Exported,'completedAt','completeDate');
         if Sprint.Get('goal','')<>'' then Exported.Add('goal',Sprint.Get('goal',''));
