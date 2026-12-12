@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Admin HTTP tests
+
+- Normalize the test database path before checking tenant-bound token hashes so the suite also passes when the temporary-directory path contains parent segments.
+
 ## OpenProject reminder dates
 
 - Preserve reminder timestamps on import and export with Dates selected.

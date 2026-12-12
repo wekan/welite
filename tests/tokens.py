@@ -18,13 +18,14 @@ def run(request,db,admin):
     assert request('GET','/api/user?token='+web,agent='Different client')[0]==401
     assert request('GET','/api/user?token='+web,extra_headers={'X-Forwarded-For':'203.0.113.50'})[0]==200
     assert request('GET','/api/user?token='+api,agent='API client')[0]==200
+    database_path = str(db.resolve())
     with sqlite3.connect(db) as con:
-        token=con.execute('SELECT * FROM login_tokens WHERE hashedToken=?',(hashlib.sha256(b'welite-token-v2\0'+str(db).encode()+b'\0'+api.encode()).hexdigest(),)).fetchone()
+        token=con.execute('SELECT * FROM login_tokens WHERE hashedToken=?',(hashlib.sha256(b'welite-token-v2\0'+database_path.encode()+b'\0'+api.encode()).hexdigest(),)).fetchone()
         assert token is not None and len(token[0])==64 and token[0]!=api
         meta=con.execute('SELECT * FROM authmeta WHERE hashedToken=?',(token[0],)).fetchone()
         user=con.execute('SELECT id,username,createdAt,modifiedAt,services_json FROM users WHERE id=?',(uid,)).fetchone()
         services=user[4]
-        assert meta[1]==hashlib.sha256(str(db).encode()).hexdigest()
+        assert meta[1]==hashlib.sha256(database_path.encode()).hexdigest()
         credential=json.loads(services)['password']
         if isinstance(credential,dict):credential=json.dumps(credential,ensure_ascii=False,separators=(',',':'))
         assert meta[2]==hashlib.sha256(credential.encode()).hexdigest() and meta[3]=='api'
