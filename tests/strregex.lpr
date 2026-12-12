@@ -837,6 +837,8 @@ begin
     '['+StringOfChar('b',1300)+']');
   ExpectReplacement('pre'+StringOfChar('b',1300)+'end','^pre(?<outer>(?<run>a{1200}|b{1300}))end$','',
     '[$<run>:$<missing>:$1]','['+StringOfChar('b',1300)+'::'+StringOfChar('b',1300)+']');
+  ExpectReplacement('pre'+StringOfChar('b',1300)+'end','^pre(?<run>a{1200,1200}|b{1300,1300}?)end$','',
+    '[$<run>]','['+StringOfChar('b',1300)+']');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

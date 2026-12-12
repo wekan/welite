@@ -1058,15 +1058,16 @@ var
   end;
 
   function ReplaceLiteralGroup:Boolean;
-  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText,Name:string;
+  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText,Name,BranchText:string;
     OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches,NameEnd:SizeInt;
     Captures:array of TCaptureSpan;
     Names:TStringArray;
     HasNames:Boolean;
 
-    function IsFixedBranch(const Segment:string):Boolean;
-    var Position,Closing:SizeInt;
+    function IsFixedBranch(const Segment:string; out Normalized:string):Boolean;
+    var Position,Closing,CountStart,Comma:SizeInt; Lower,Upper:Integer;
     begin
+      Normalized:='';
       Position:=1;
       while Position<=Length(Segment) do
       begin
@@ -1075,14 +1076,27 @@ var
           if Position=1 then Exit(False);
           Closing:=PosEx('}',Segment,Position+1);
           if Closing<=Position+1 then Exit(False);
-          Inc(Position);
-          while Position<Closing do
+          CountStart:=Position+1;
+          Comma:=CountStart;
+          while (Comma<Closing) and (Segment[Comma] in ['0'..'9']) do Inc(Comma);
+          if not TryStrToInt(Copy(Segment,CountStart,Comma-CountStart),Lower) then Exit(False);
+          if Comma<Closing then
           begin
-            if not (Segment[Position] in ['0'..'9']) then Exit(False);
-            Inc(Position);
+            if Segment[Comma]<>',' then Exit(False);
+            for Position:=Comma+1 to Closing-1 do
+              if not (Segment[Position] in ['0'..'9']) then Exit(False);
+            if not TryStrToInt(Copy(Segment,Comma+1,Closing-Comma-1),Upper) or
+              (Upper<>Lower) then Exit(False);
           end;
+          Normalized:=Normalized+'{'+IntToStr(Lower)+'}';
+          Position:=Closing;
+          if Copy(Segment,Position+1,1)='?' then Inc(Position);
         end
-        else if Segment[Position] in [#92,'.','^','$','*','+','?','(',')','[',']','}','|'] then Exit(False);
+        else
+        begin
+          if Segment[Position] in [#92,'.','^','$','*','+','?','(',')','[',']','}','|'] then Exit(False);
+          Normalized:=Normalized+Segment[Position];
+        end;
         Inc(Position);
       end;
       Result:=True;
@@ -1169,10 +1183,10 @@ var
     for Index:=1 to Length(Inner)+1 do
       if (Index>Length(Inner)) or (Inner[Index]='|') then
       begin
-        if not IsFixedBranch(Copy(Inner,First,Index-First)) then Exit;
+        if not IsFixedBranch(Copy(Inner,First,Index-First),BranchText) then Exit;
         if Branches>0 then Expanded:=Expanded+'|';
         Inc(Branches);
-        Expanded:=Expanded+LeadingAnchor+Prefix+Copy(Inner,First,Index-First)+Suffix+TrailingAnchor;
+        Expanded:=Expanded+LeadingAnchor+Prefix+BranchText+Suffix+TrailingAnchor;
         First:=Index+1;
       end;
     Result:=ReplaceLiteralPattern(Expanded,Captures,nil,Names);
