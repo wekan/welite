@@ -695,6 +695,11 @@ begin
   ExpectReplacement(StringOfChar('b',1300)+'right','^a{1200}(?<left>left)$|^b{1300}(?<right>right)$',
     '','$<left>:$<right>:$<missing>',':right:');
   ExpectReplacement(StringOfChar('a',1200)+'left','^a{1200}(left)$|^b{1300}(right)$','','$1:$2','left:');
+  ExpectReplacement('pre '+StringOfChar('a',1300)+' tail',
+    '(a{1200})|(a{1300})','','[$1:$2]',
+    'pre ['+StringOfChar('a',1200)+':]'+StringOfChar('a',100)+' tail');
+  ExpectReplacement('pre '+StringOfChar('a',1300)+' tail',
+    '(a{1300})|(a{1200})','','[$1:$2]','pre ['+StringOfChar('a',1300)+':] tail');
   ExpectReplacement('pre '+StringOfChar('b',1300)+' / '+StringOfChar('a',1200)+' end',
     'a{1200}|b{1300}','g','X','pre X / X end');
   ExpectFallback(StringOfChar('a',1200)+'left','^a{1200}(left)$|^b{1300}**(right)$','','$1:$2');
