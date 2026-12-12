@@ -660,21 +660,20 @@ def run(request, token, db):
                              (board,)).fetchone()
     assert count == 0, count
 
-    with sqlite3.connect(db) as con:
-        con.execute("UPDATE cards SET archived=1 WHERE boardId=? AND title='Active fallback card'", (board,))
-        archived_card, = con.execute("SELECT id FROM cards WHERE boardId=? AND title='Active fallback card'",
-                                     (board,)).fetchone()
-    status, _, body = request('POST', '/_methods/importScoped',
-                              json.dumps([{'boardId': board, 'cardId': archived_card}, {
-                                  'title': 'Archived card destination',
-                                  'cards': [{'_id': 'unplaced', 'title': 'Unplaced archived-card import'}],
-                              }, ['board-header']]).encode(),
-                              extra_headers={'Cookie': 'meteor_login_token=' + token})
-    assert status == 404 and b'Destination card not found' in body, (status, body)
-    with sqlite3.connect(db) as con:
-        count, = con.execute("SELECT COUNT(*) FROM cards WHERE boardId=? AND title='Unplaced archived-card import'",
-                             (board,)).fetchone()
-    assert count == 0, count
+    for state in ["archived=1", "archived=0,deletedAt='2026-12-01'"]:
+        with sqlite3.connect(db) as con:
+            con.execute(f"UPDATE cards SET {state} WHERE id=?", (fallback_card,))
+        status, _, body = request('POST', '/_methods/importScoped',
+                                  json.dumps([{'boardId': board, 'cardId': fallback_card}, {
+                                      'title': 'Inactive card destination',
+                                      'cards': [{'_id': 'unplaced', 'title': 'Unplaced inactive-card import'}],
+                                  }, ['board-header']]).encode(),
+                                  extra_headers={'Cookie': 'meteor_login_token=' + token})
+        assert status == 404 and b'Destination card not found' in body, (state, status, body)
+        with sqlite3.connect(db) as con:
+            count, = con.execute("SELECT COUNT(*) FROM cards WHERE boardId=? AND title='Unplaced inactive-card import'",
+                                 (board,)).fetchone()
+        assert count == 0, (state, count)
 
     for fields, expected in [(['people', 'dates', 'checklists', 'subtasks', 'dependencies'], [watcher]), (['description', 'checklists'], None)]:
         title = 'Scoped watcher ' + fields[0]
