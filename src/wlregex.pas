@@ -1218,8 +1218,8 @@ var
               Continue;
             end;
             if not InClass and
-              not (Pattern[I+1] in (LiteralEscapeBytes+['A','Z','z','b','B','d','D','w','W','s','S','n','r','t','h','H','v','V','R'])) then Exit;
-            if not InClass and not (Pattern[I+1] in ['A','Z','z','b','B']) then BranchHasAtom:=True;
+              not (Pattern[I+1] in (LiteralEscapeBytes+['A','G','Z','z','b','B','d','D','w','W','s','S','n','r','t','h','H','v','V','R'])) then Exit;
+            if not InClass and not (Pattern[I+1] in ['A','G','Z','z','b','B']) then BranchHasAtom:=True;
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
                 (Pattern[I+1] in ((LiteralEscapeBytes-[#10])+['b','B','d','w','S','t','h','V']));

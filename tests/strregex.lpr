@@ -788,6 +788,8 @@ begin
     '^(\d+)\B|^(cat)\b','gm','[$1/$2]','[123/]x'+#10+'[/cat]');
   ExpectReplacement('x123'+#10,'(\d+)\Z|(cat)','', '[$1/$2]', 'x[123/]'+#10);
   ExpectReplacement('x123'+#10+'cat','(\d+)\Z|(cat)','', '[$1/$2]', 'x123'+#10+'[/cat]');
+  ExpectReplacement('12 cat','\G(\d+)|(cat)','','[$1/$2]','[12/] cat');
+  ExpectReplacement('x12 cat','\G(\d+)|(cat)','','[$1/$2]','x12 [/cat]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
