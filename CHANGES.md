@@ -96,7 +96,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## WIP limits in existing-board imports
 
-- HTTP tests verify that lists created by a scoped import preserve their width, collapsed state, WIP limit value, enabled state and soft-limit setting. These settings also survive a native export followed by a scoped reimport. They also verify that Scrum categories follow the Scrum field selection. An archived list with the same title stays archived when the import creates a new list.
+- HTTP tests verify that lists created by a scoped import preserve their width, collapsed state, WIP limit value, enabled state and soft-limit setting. These settings, including fractional WIP limits, survive a native export followed by a scoped reimport. They also verify that Scrum categories follow the Scrum field selection. An archived list with the same title stays archived when the import creates a new list.
 
 ## Card links in existing-board imports
 

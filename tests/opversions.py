@@ -882,7 +882,7 @@ def run(request, token, db):
                                       'title': 'WIP import',
                                       'lists': [{'_id': 'wip-list', 'title': list_title, 'scrum': {'category': 'doing'},
                                                  'width': 384, 'collapsed': True,
-                                                 'wipLimit': {'value': 7, 'enabled': False, 'soft': True}}],
+                                                 'wipLimit': {'value': 7.5, 'enabled': False, 'soft': True}}],
                                   }, fields]).encode(),
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
@@ -896,7 +896,7 @@ def run(request, token, db):
                 archived, = con.execute('SELECT COUNT(*) FROM lists WHERE boardId=? AND title=? AND archived=1',
                                         (board, list_title)).fetchone()
                 assert archived == 1, archived
-        assert (value, enabled, soft, stored_category or None) == (7, 0, 1, category)
+        assert (value, enabled, soft, stored_category or None) == (7.5, 0, 1, category)
         assert (width, collapsed) == (384, 1), (width, collapsed)
 
     status, _, body = request('GET', f'/api/boards/{board}/export?' + urlencode(dict(token=token)))
@@ -916,7 +916,7 @@ def run(request, token, db):
         settings = con.execute(
             "SELECT width,collapsed,wip_value,wip_enabled,wip_soft FROM lists WHERE boardId=? AND title='Reimported WIP list'",
             (board,)).fetchone()
-    assert settings == (384, 1, 7, 0, 1), settings
+    assert settings == (384, 1, 7.5, 0, 1), settings
 
     with sqlite3.connect(db) as con:
         archived_list, = con.execute('SELECT id FROM lists WHERE boardId=? AND title=? AND archived=1',

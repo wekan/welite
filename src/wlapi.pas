@@ -15042,6 +15042,15 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     if ResolveColor(Color)='' then Exit('NULL');
     Result:=QuotedStr(Color);
   end;
+  function ImportedWipLimit(Entry:TJSONObject;const Key:string):string;
+  var Field:TJSONData; Limit:Double;
+  begin
+    Result:='1';
+    Field:=Entry.Find(Key);
+    if (Field=nil) or (Field.JSONType<>jtNumber) then Exit;
+    Limit:=Field.AsFloat;
+    if not IsNan(Limit) and not IsInfinite(Limit) and (Limit>=1) then Result:=Field.AsJSON;
+  end;
   function ImportedListWidth(Entry:TJSONObject):string;
   var Field:TJSONData;Width:Double;
   begin
@@ -15781,9 +15790,9 @@ begin
           SortSql := '(SELECT COALESCE(MAX(sort),-1)+1 FROM lists WHERE boardId='+Board+')';
         Value:=Row.Find('wipLimit');
         if Value is TJSONObject then
-          ListWipSql:=IntToStr(Max(1,TJSONObject(Value).Get('value',1)))+','+
+          ListWipSql:=ImportedWipLimit(TJSONObject(Value),'value')+','+
             BooleanValue(TJSONObject(Value),'enabled')+','+BooleanValue(TJSONObject(Value),'soft')
-        else ListWipSql:=IntToStr(Max(1,Row.Get('wip_value',1)))+','+
+        else ListWipSql:=ImportedWipLimit(Row,'wip_value')+','+
           BooleanValue(Row,'wip_enabled')+','+BooleanValue(Row,'wip_soft');
         Name:='';
         if SourceFormat='jira' then Name:=Text(Row,'jiraScrumCategory');
