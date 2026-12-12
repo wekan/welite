@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The native admin HTTP suite sends current revisions for card, list,
   swimlane and custom-field edits before testing History. The full suite
-  passes with linked SQLite, including undo, redo and selected restore.
+  passes with linked and CLI SQLite on macOS, including undo, redo and
+  selected restore.
 
 ## Revision-aware card relation checks
 
