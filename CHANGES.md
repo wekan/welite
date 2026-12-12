@@ -31,7 +31,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   text delimiters. Verify its capture in card and minicard HTML. Verify two
   wide repeats with distinct named captures in one pattern. Verify a wide
   nested repeat alongside a standalone repeat. Verify numbered captures before
-  and after a wide repeat. Preserve numbered captures across wide, fully anchored
+  and after a wide repeat. Verify a named escaped delimiter after a wide repeat. Preserve numbered captures across wide, fully anchored
   alternatives with the portable matcher as well as PCRE2. Noncapturing
   groups inside branches preserve the numbered capture positions. Escaped pipes
   and pipes in simple character classes stay within their branch. Invalid later
