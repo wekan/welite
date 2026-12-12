@@ -12,6 +12,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Restore imported OpenProject watchers through the selected people mapping,
   retaining users who belong to the destination board. HTTP tests with
   linked and CLI SQLite verify reimport with the current-user mapping.
+- Existing-board imports preserve destination-board watchers when People
+  is selected. Linked SQLite HTTP tests verify deduplication and exclusion
+  of users outside the destination board.
 
 ## OpenProject recurrence
 

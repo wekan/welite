@@ -14018,6 +14018,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         begin
           if not (Source.Items[K] is TJSONString) then raise EConvertError.Create('Invalid card participant');
           LocalId:=MemberMap.Get(Source.Items[K].AsString,'');
+          if (LocalId='') and (Field='watchers') and (ScopedBoard<>'') then
+            LocalId:=Source.Items[K].AsString;
+          if Pos(#0,LocalId)>0 then Continue;
           if (LocalId<>'') and (Selected.IndexOf(LocalId)<0) then Selected.Add(LocalId);
         end;
         if (Field='members') or (Field='assignees') then

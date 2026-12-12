@@ -383,3 +383,20 @@ def run(request, token, db):
         watchers = card.get('_embedded', {}).get('watchers')
         assert watchers == ({'elements': [{'login': expected}]} if expected else None), card
     print('PASS: OpenProject checklist assignees and watchers follow member mapping and export field selection')
+
+    with sqlite3.connect(db) as con:
+        target, = con.execute("SELECT id FROM cards WHERE boardId=? AND title='Multiple'", (board,)).fetchone()
+        watcher, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
+        outsider, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
+    for fields, expected in [(['people'], [watcher]), (['description'], None)]:
+        title = 'Scoped watcher ' + fields[0]
+        source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,
+                                                      'watchers': [watcher, watcher, outsider]}]}
+        status, _, body = request('POST', '/_methods/importScoped',
+                                  json.dumps([{'boardId': board, 'cardId': target}, source, fields]).encode(),
+                                  extra_headers={'Cookie': 'meteor_login_token=' + token})
+        assert status == 200 and 'result' in json.loads(body), (status, body)
+        with sqlite3.connect(db) as con:
+            extra, = con.execute('SELECT extra_json FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
+        assert json.loads(extra).get('watchers') == expected, extra
+    print('PASS: existing-board imports retain only destination watchers when People is selected')
