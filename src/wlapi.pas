@@ -7547,6 +7547,9 @@ begin
         if Name='' then Continue;
         if Key='priority' then Name:='priority:'+Name;
         if Key='projectPhase' then Name:='OpenProject phase: '+Name;
+        J:=0;
+        while (J<Tags.Count) and (Tags.Strings[J]<>Name) do Inc(J);
+        if J<Tags.Count then Continue;
         AddNamed(Labels,Name,'name',Name,''); Tags.Add(Name);
       end;
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
