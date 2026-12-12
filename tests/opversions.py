@@ -881,13 +881,14 @@ def run(request, token, db):
                                   json.dumps([{'boardId': board, 'listId': target_list}, {
                                       'title': 'WIP import',
                                       'lists': [{'_id': 'wip-list', 'title': list_title, 'scrum': {'category': 'doing'},
+                                                 'width': 384, 'collapsed': True,
                                                  'wipLimit': {'value': 7, 'enabled': False, 'soft': True}}],
                                   }, fields]).encode(),
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
-            value, enabled, soft, stored_category = con.execute(
-                'SELECT wip_value,wip_enabled,wip_soft,scrum_category FROM lists WHERE boardId=? AND title=? AND archived=0',
+            value, enabled, soft, stored_category, width, collapsed = con.execute(
+                'SELECT wip_value,wip_enabled,wip_soft,scrum_category,width,collapsed FROM lists WHERE boardId=? AND title=? AND archived=0',
                 (board, list_title)).fetchone()
             if category:
                 con.execute('UPDATE lists SET archived=1 WHERE boardId=? AND title=? AND archived=0', (board, list_title))
@@ -896,6 +897,7 @@ def run(request, token, db):
                                         (board, list_title)).fetchone()
                 assert archived == 1, archived
         assert (value, enabled, soft, stored_category or None) == (7, 0, 1, category)
+        assert (width, collapsed) == (384, 1), (width, collapsed)
 
     with sqlite3.connect(db) as con:
         archived_list, = con.execute('SELECT id FROM lists WHERE boardId=? AND title=? AND archived=1',
