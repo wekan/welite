@@ -28,7 +28,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   with escaped newline and tab characters. Verify a wide lazy escaped
   literal repeat between a text prefix and suffix. Verify a nested fixed repeat
   between the same delimiters. Verify a nested fixed repeat between Unicode
-  text delimiters. Verify its capture in card and minicard HTML.
+  text delimiters. Verify its capture in card and minicard HTML. Verify two
+  wide repeats with distinct named captures in one pattern.
 
 ## Closed sprint history in Jira imports
 
