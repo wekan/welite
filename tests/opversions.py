@@ -104,11 +104,30 @@ def run(request, token, db):
         assert status == 200, (status, body)
         rows = csv.DictReader(io.StringIO(body.decode('utf-8-sig')))
         assert 'Iteration' not in rows.fieldnames, rows.fieldnames
+
+        status, _, body = request('GET', f'/api/boards/{board}/export/gitlab?' + query)
+        assert status == 200, (status, body)
+        issue = next(row for row in json.loads(body) if row['title'] == 'Multiple')
+        assert not issue.get('iteration'), issue
+        assert issue['milestone']['title'] == 'Second', issue
+
+        status, _, body = request('GET', f'/api/boards/{board}/export/linear?' + query)
+        assert status == 200, (status, body)
+        issue = next(row for row in csv.DictReader(io.StringIO(body.decode('utf-8-sig'))) if row['Title'] == 'Multiple')
+        assert not issue.get('Cycle Name'), issue
+        assert issue['Project Milestone'] == 'Second', issue
+
+        status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
+        assert status == 200, (status, body)
+        embedded = json.loads(body)['_embedded']
+        assert all(row['name'] != 'Unassigned sprint' for row in embedded.get('sprints', [])), embedded
+        package = next(row for row in embedded['elements'] if row['subject'] == 'Multiple')
+        assert 'sprint' not in package['_links'], package
     finally:
         with sqlite3.connect(db) as con:
             con.execute("UPDATE _wl_scrum_sprints SET document=json_set(document,'$.state','planned') "
                         "WHERE boardId=? AND json_extract(document,'$.name')='Unassigned sprint'", (board,))
-    print('PASS: Pivotal Tracker export omits cancelled sprints')
+    print('PASS: planning exports omit cancelled sprints')
 
     with sqlite3.connect(db) as con:
         con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum') WHERE boardId=?", (board,))

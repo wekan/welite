@@ -3715,7 +3715,8 @@ begin
       Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field(LifecycleField)+','+
       Field('provenance.system')+','+Field('provenance.recordId')+','+
       Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+' FROM '+TableName+
-      ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+IfThen(Jira,'',' AND '+Field('state')+' IS NOT ''cancelled''')+
+      ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+
+      IfThen(Jira and (CollectionName='scrumReleases'),'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
     Data:=TJSONArray.Create;
     Payload.Add(CollectionName,Data);
