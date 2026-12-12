@@ -1165,6 +1165,9 @@ var
         Captures[CaptureIndex].PrefixSize:=Length(Prefix);
         Captures[CaptureIndex].SuffixSize:=Length(Suffix);
       end;
+      if (Prefix='') and (Suffix='') and (Length(Captures)=0) and
+        (LeadingAnchor='') and (TrailingAnchor='') then
+        Exit(ReplaceFrom(Value,Copy(Inner,First,CloseAt-First-1),Flags,Replacement,Output,SearchByte));
       Inner:=Copy(Inner,First,CloseAt-First-1);
       OpenAt:=Pos('(',Inner);
     until OpenAt=0;

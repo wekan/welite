@@ -11,7 +11,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   before-match and after-match replacement tokens across successive matches.
   Shared Chromium coverage verifies capture numbering and before-match
   substitutions in both card views. Nested groups enclosing the whole
-  alternative preserve both named and numbered captures. Shared Chromium
+  alternative preserve both named and numbered captures. A noncapturing
+  wrapper also preserves the named and numbered captures inside each branch. Shared Chromium
   coverage verifies both kinds of capture in minicards and card details. The portable matcher also evaluates word
   boundaries against the original text at each successive search offset. The same
   search verifies global multiline alternatives that consume LF and CRLF,
