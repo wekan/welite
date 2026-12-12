@@ -78,7 +78,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card placement in existing-board imports
 
-- Existing-board imports accept partial exports without a source board title. HTTP coverage verifies that a title-free import submitted to create a board is rejected without creating one.
+- Existing-board imports accept partial exports without a source board title. HTTP coverage verifies that imports with omitted or blank titles are rejected when submitted to create a board.
 
 - Board- and swimlane-scoped imports reuse an active list with the same title and swimlane assignment, and place the imported cards in that list. HTTP coverage verifies that archived matches and matches in another swimlane are skipped. Reused lists are excluded from the scoped import response’s count of newly imported lists. The response includes any newly created fallback list or swimlane in its respective count.
 

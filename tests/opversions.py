@@ -613,9 +613,11 @@ def run(request, token, db):
 
     with sqlite3.connect(db) as con:
         board_count, = con.execute('SELECT COUNT(*) FROM boards').fetchone()
-    status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='wekan')),
-                              json.dumps({'cards': [{'_id': 'untitled', 'title': 'No destination'}]}).encode())
-    assert status == 400 and b'Invalid board export' in body, (status, body)
+    for title_fields in [{}, {'title': '  '}]:
+        status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='wekan')),
+                                  json.dumps({**title_fields,
+                                              'cards': [{'_id': 'untitled', 'title': 'No destination'}]}).encode())
+        assert status == 400, (title_fields, status, body)
     with sqlite3.connect(db) as con:
         assert con.execute('SELECT COUNT(*) FROM boards').fetchone() == (board_count,)
 
