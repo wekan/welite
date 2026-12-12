@@ -48,7 +48,7 @@ def run(request, token, db):
                 'category': {'title': 'Ignored alias'},
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
             }),
-            dict(id=2, subject='Cleared', wekanRecurrence='yearly', description={'raw': ''}, _links={
+            dict(id=2, subject='Cleared', spentTime='PT1M2H', wekanRecurrence='yearly', description={'raw': ''}, _links={
                 'version': version_link(3), 'targetVersions': [],
                 'parent': {'href': '/api/v3/work_packages/1'},
             }),
@@ -128,6 +128,7 @@ def run(request, token, db):
         assert multiple['spentTime'] == 'PT1.5001H', multiple
         relations = multiple['_embedded']['relations']
         cleared = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Cleared')
+        assert 'spentTime' not in cleared, cleared
         assert cleared['wekanSourceParent'] is None, cleared
         assert cleared['_links']['parent'] == {'href': f"/api/v3/work_packages/{multiple['id']}"}, cleared
         assert relations == [{'_type': 'Relation', 'type': 'duplicates', '_links': {

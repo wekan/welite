@@ -46,7 +46,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Export positive elapsed hours to four decimal places in OpenProject work
   package durations. HTTP tests with linked and CLI SQLite verify that
-  fractional seconds survive import, export, and reimport.
+  fractional seconds survive import, export, and reimport. Skip durations
+  with repeated or out-of-order units and reject overflow before conversion.
 
 ## OpenProject parent links
 

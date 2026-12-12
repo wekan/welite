@@ -7003,12 +7003,12 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     if Str(FromRow,SourceKey)<>'' then ToRow.Add(TargetKey,Str(FromRow,SourceKey));
   end;
   function Duration(const Value: string; out Total: Double): Boolean;
-  var K, Start: Integer; Number, Factor: Double; InTime: Boolean; Decimal: TFormatSettings;
+  var K, Start, LastUnit, UnitOrder: Integer; Number, Factor: Double; InTime: Boolean; Decimal: TFormatSettings;
   begin
     Total:=0; Result:=False;
     if (Length(Value)<2) or (Value[1]<>'P') then Exit;
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
-    K:=2; InTime:=False;
+    K:=2; InTime:=False; LastUnit:=0;
     while K<=Length(Value) do
     begin
       if (Value[K]='T') and not InTime then begin InTime:=True; Inc(K); end;
@@ -7016,12 +7016,15 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
       while (K<=Length(Value)) and (Value[K] in ['0'..'9','.']) do Inc(K);
       if (K>Length(Value)) or (K=Start) or not TryStrToFloat(Copy(Value,Start,K-Start),Number,Decimal) then Exit(False);
       case Value[K] of
-        'D': if InTime then Exit(False) else Factor:=24;
-        'H': if not InTime then Exit(False) else Factor:=1;
-        'M': if not InTime then Exit(False) else Factor:=1/60;
-        'S': if not InTime then Exit(False) else Factor:=1/3600;
+        'D': begin if InTime then Exit(False); Factor:=24; UnitOrder:=1; end;
+        'H': begin if not InTime then Exit(False); Factor:=1; UnitOrder:=2; end;
+        'M': begin if not InTime then Exit(False); Factor:=1/60; UnitOrder:=3; end;
+        'S': begin if not InTime then Exit(False); Factor:=1/3600; UnitOrder:=4; end;
         else Exit(False);
       end;
+      if (UnitOrder<=LastUnit) or IsNan(Number) or IsInfinite(Number) then Exit;
+      LastUnit:=UnitOrder;
+      if Number>(MaxDouble/10000-Total)/Factor then Exit;
       Total:=Total+Number*Factor;
       Inc(K);
     end;
