@@ -230,7 +230,9 @@ def run(request, token, db):
         assert status == 200, (status, body)
         jira = json.loads(body)
         sprint_key, = [key for key, name in jira['names'].items() if name == 'Sprint']
-        issue = next(row['fields'] for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
+        row = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
+        assert row['wekanCardKind'] == 'story' and row['wekanSplitDone'] is True, row
+        issue = row['fields']
         assigned, = issue[sprint_key]
         assert assigned['state'] == 'closed', assigned
         assert assigned['startDate'] == '2026-12-03T08:30:00.000Z', assigned
@@ -304,7 +306,10 @@ def run(request, token, db):
 
         status, _, body = request('GET', f'/api/boards/{restored_id}/export?' + urlencode(dict(token=token)))
         assert status == 200, (status, body)
-        transfer = json.loads(body)['scrumTransfer']
+        native = json.loads(body)
+        restored_card = next(row for row in native['cards'] if row['title'] == 'Multiple')
+        assert restored_card['cardKind'] == 'story' and restored_card['splitDone'] is True, restored_card
+        transfer = native['scrumTransfer']
         exported = next(row for row in transfer['sprints'] if row['name'] == 'Previous sprint')
         for key in ('startSnapshot', 'closeSnapshot'):
             assert exported[key]['workingDays'] == [1, 2, 3, 4, 5], exported[key]

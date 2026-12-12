@@ -8342,6 +8342,10 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      Key:=Str(Issue,'wekanCardKind');
+      if MatchStr(Key,['story','task']) then Card.Add('cardKind',Key);
+      Value:=Issue.Find('wekanSplitDone');
+      if (Value is TJSONBoolean) and Value.AsBoolean then Card.Add('splitDone',True);
       Value:=ReadTime('timeSpentSeconds','timespent');
       if Value<>nil then Card.Add('spentTime',Value);
       Key:=Issue.Get('key','');
@@ -14462,10 +14466,10 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if MatchStr(Key,['story','task']) then Extra.Add('cardKind',Key);
       Key:=Text(Entry,'recurrenceInterval');
       if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
+      Field:=Entry.Find('splitDone');
+      if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);
       if SourceFormat='openproject' then
       begin
-        Field:=Entry.Find('splitDone');
-        if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);
         Field:=Entry.Find('openProjectFlow');
         if Field is TJSONObject then Extra.Add('flow',Field.Clone);
       end;

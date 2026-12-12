@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Jira card kinds and split completion
+
+- Preserve Story and Task card kinds and the split completion marker across Jira JSON import and export.
+
 ## OpenProject backlog ranks
 
 - Preserve original Scrum backlog ranks when OpenProject export renumbers work package positions.

@@ -70,7 +70,7 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
-var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
+var Output,Lists,People,Labels,Keys,Card,Fields,Row,Issue,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
@@ -467,7 +467,12 @@ begin
       Names:=TJSONArray.Create;
       Fields:=TJSONObject.Create(['summary',Card.Get('title',''),'description',Card.Get('description',''),
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
-      Issues.Add(TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]));
+      Issue:=TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]);
+      Issues.Add(Issue);
+      Name:=Card.Get('cardKind','');
+      if (Name='story') or (Name='task') then Issue.Add('wekanCardKind',Name);
+      Value:=Card.Find('splitDone');
+      if (Value is TJSONBoolean) and Value.AsBoolean then Issue.Add('wekanSplitDone',True);
       Values:=Card.Get('labelIds',TJSONArray(nil));
       if Values<>nil then for J:=0 to Values.Count-1 do
       begin
