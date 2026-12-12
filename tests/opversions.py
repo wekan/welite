@@ -581,8 +581,9 @@ def run(request, token, db):
     status, _, body = request('POST', '/_methods/importScoped',
                               json.dumps([{'boardId': board, 'listId': target_list}, {
                                   'title': 'Fallback placement',
-                                  'cards': [{'_id': 'fallback', 'title': 'Active fallback card'}],
-                              }, ['board-header']]).encode(),
+                                  'cards': [{'_id': 'later', 'title': 'Later fallback card', 'sort': 20},
+                                            {'_id': 'fallback', 'title': 'Active fallback card', 'sort': 10}],
+                              }, ['board-header', 'sort']]).encode(),
                               extra_headers={'Cookie': 'meteor_login_token=' + token})
     assert status == 200 and 'result' in json.loads(body), (status, body)
     with sqlite3.connect(db) as con:
@@ -592,9 +593,9 @@ def run(request, token, db):
     with sqlite3.connect(db) as con:
         positions = con.execute(
             "SELECT title,sort FROM cards WHERE boardId=? AND listId=? AND swimlaneId=? "
-            "AND (id=? OR title='Active fallback card') ORDER BY sort",
+            "AND (id=? OR title IN ('Active fallback card','Later fallback card')) ORDER BY sort",
             (board, target_list, active_lane, target)).fetchall()
-    assert positions == [('Multiple', 1000), ('Active fallback card', 1001)], positions
+    assert positions == [('Multiple', 1000), ('Active fallback card', 1001), ('Later fallback card', 1002)], positions
 
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "

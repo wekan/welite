@@ -14058,12 +14058,29 @@ end;
 
 function CsvMappedBoard(Rows,RawMapping:TJSONData; const BoardTitle:string=''; ExcelDates:Boolean=False; Date1904:Boolean=False):TJSONObject; forward;
 
+function CompareImportedCardSort(List:TStringList;Left,Right:Integer):Integer;
+var A,B:Double;
+  function Position(Index:Integer):Double;
+  var Field:TJSONData;
+  begin
+    Result:=StrToInt(List[Index]);
+    Field:=TJSONObject(List.Objects[Index]).Find('sort');
+    if (Field<>nil) and (Field.JSONType=jtNumber) and not IsNan(Field.AsFloat) and
+      not IsInfinite(Field.AsFloat) then Result:=Field.AsFloat;
+  end;
+begin
+  A:=Position(Left); B:=Position(Right);
+  if A<B then Exit(-1);
+  if A>B then Exit(1);
+  Result:=StrToInt(List[Left])-StrToInt(List[Right]);
+end;
+
 procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = '');
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
-  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
+  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers,CardOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -15449,6 +15466,7 @@ begin
     Exit;
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
+  CardOrder:=TStringList.Create;
   ImportedSprints:=TJSONObject.Create;JiraSnapshotRows:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
@@ -15794,9 +15812,14 @@ begin
         Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES('+QuotedStr(DefaultList)+
           ','+Board+','+QuotedStr(IfThen(TargetBoard<>'',DefaultLane,TargetLane))+',''Default'','+SortSql+','+Stamp+'); ';
       end;
-      if Arrays[2]<>nil then for J:=0 to Arrays[2].Count-1 do
+      if Arrays[2]<>nil then
       begin
-        Row:=Arrays[2].Objects[J];CardId:=Mapped(2,Text(Row,'_id'),True);
+        for J:=0 to Arrays[2].Count-1 do CardOrder.AddObject(IntToStr(J),Arrays[2].Objects[J]);
+        if TargetBoard<>'' then CardOrder.CustomSort(@CompareImportedCardSort);
+      end;
+      for J:=0 to CardOrder.Count-1 do
+      begin
+        Row:=TJSONObject(CardOrder.Objects[J]);CardId:=Mapped(2,Text(Row,'_id'),True);
         CardCreation(Row,CardId,CardAuthor,CardCreated);
         CardPlacement(Row,ListId,LaneId);
         Name:=Mapped(2,Text(Row,'parentId'));
@@ -15934,7 +15957,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    CardOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;
