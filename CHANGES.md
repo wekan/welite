@@ -12,7 +12,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   bounded and open ranges with the same block. Verify named captures at
   the 10,000-character subject limit. Verify a nullable range with a 10,000
   iteration maximum and an inner named capture. Verify both wide repeat cases
-  in native card and minicard HTML.
+  in native card and minicard HTML. Verify a lazy optional inner group with a lazy
+  outer range and a required suffix.
 
 ## Closed sprint history in Jira imports
 
