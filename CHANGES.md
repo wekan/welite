@@ -9,6 +9,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Include each resolved card watcher once when People is selected. OpenProject
   HTTP tests pass with linked and CLI SQLite. The linked SQLite test also
   verifies that native exports retain each selected watcher's user record.
+- Restore imported OpenProject watchers through the selected people mapping,
+  retaining users who belong to the destination board. The linked SQLite
+  HTTP test verifies reimport with the current-user mapping.
 
 ## OpenProject recurrence
 

@@ -367,6 +367,7 @@ def run(request, token, db):
 
     card = next(row for row in restored['elements'] if row['subject'] == 'Multiple')
     card['wekanChecklists'][0]['items'][0]['assignee'] = 'Checklist reviewer'
+    card.setdefault('_embedded', {})['watchers'] = {'elements': [{'login': 'Imported watcher'}]}
     status, _, body = request('POST', '/_methods/importBoard',
                               json.dumps([{'_embedded': restored}, {}, 'openproject', {'membersMode': 'me'}]).encode(),
                               extra_headers={'Cookie': 'meteor_login_token=' + token})
@@ -379,4 +380,6 @@ def run(request, token, db):
         card = next(row for row in json.loads(body)['_embedded']['elements'] if row['subject'] == 'Multiple')
         item = card['wekanChecklists'][0]['items'][0]
         assert item.get('assignee') == expected, item
+        watchers = card.get('_embedded', {}).get('watchers')
+        assert watchers == ({'elements': [{'login': expected}]} if expected else None), card
     print('PASS: OpenProject checklist item assignees follow member mapping and export field selection')

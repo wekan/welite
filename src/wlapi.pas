@@ -7530,6 +7530,23 @@ begin
         end;
       end;
       Activities:=nil;
+      if Embedded<>nil then Activities:=Embedded.Find('watchers');
+      if Activities is TJSONObject then Activities:=TJSONObject(Activities).Find('elements');
+      if Activities is TJSONArray then
+      begin
+        Assignees:=TJSONArray.Create;
+        Card.Add('watchers',Assignees);
+        for J:=0 to Activities.Count-1 do
+        begin
+          Data:=Activities.Items[J];
+          if not (Data is TJSONObject) then Continue;
+          Name:=Str(TJSONObject(Data),'name');
+          if Name='' then Name:=Str(TJSONObject(Data),'login');
+          Name:=ImportAuthorIdentity(Authors,Name);
+          if Name<>'' then Assignees.Add(Name);
+        end;
+      end;
+      Activities:=nil;
       if Embedded<>nil then Activities:=Embedded.Find('activities');
       if Activities is TJSONObject then Activities:=TJSONObject(Activities).Find('elements');
       if Activities is TJSONArray then for J:=0 to Activities.Count-1 do
@@ -13992,7 +14009,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Selected:=TStringList.Create;Selected.CaseSensitive:=True;Extra:=TJSONObject.Create;
     try
       Sql:=Sql+InitializeSharedAssignments(T.Db,BoardId,Id,True,True);
-      for Field in ['members','assignees','requesters','assigners'] do
+      for Field in ['members','assignees','requesters','assigners','watchers'] do
       begin
         Selected.Clear;Source:=Entry.Find(Field);
         if (Source=nil) or (Source.JSONType=jtNull) then Continue;
@@ -14013,6 +14030,15 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           Items:=TJSONArray.Create;Extra.Add(Field,Items);
           for K:=0 to Selected.Count-1 do Items.Add(Selected[K]);
         end;
+      end;
+      Items:=Extra.Get('watchers',TJSONArray(nil));
+      if Items<>nil then
+      begin
+        Sql:=Sql+'UPDATE cards SET extra_json=json_set(extra_json,''$.watchers'',json(('+
+          'SELECT json_group_array(w.value) FROM json_each('+QuotedStr(Items.AsJSON)+') w '+
+          'WHERE EXISTS(SELECT 1 FROM board_members bm WHERE bm.boardId='+Board+
+          ' AND bm.userId=w.value)))) WHERE id='+QuotedStr(Id)+' AND boardId='+Board+'; ';
+        Extra.Delete('watchers');
       end;
       if Extra.Count>0 then
         Sql:=Sql+'UPDATE cards SET extra_json=json_patch(extra_json,'+QuotedStr(Extra.AsJSON)+
