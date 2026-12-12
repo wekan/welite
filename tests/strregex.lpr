@@ -671,6 +671,8 @@ begin
     '['+StringOfChar('a',9999)+'A]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>[0-9]{2}){600}!$','','[$<last>]','[89]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>\d{2}){600}!$','','[$<last>]','[89]');
+  ExpectReplacement(StringOfChar('a',1200),'^\141{1200}$','','matched','matched');
+  ExpectReplacement(StringOfChar('a',1200),'^[\141b]{1200}$','','matched','matched');
   ExpectReplacement(RepeatUTF8(#$E7+#$8C+#$AB,1200),'^\x{732B}{1200}$','','matched','matched');
   ExpectReplacement(RepeatUTF8(#$E7+#$8C+#$AB,1200),'^\x{00000000732B}{1200}$','','matched','matched');
   ExpectReplacement(RepeatUTF8(#$E7+#$8C+#$AB,1200),'^[\x{732B}a]{1200}$','','matched','matched');

@@ -1374,6 +1374,14 @@ var
                   end
                   else Atom.Kind:='N';
                 'x','o','0': if not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                '1'..'7':
+                  begin
+                    // A nonzero escape needs three octal digits to be
+                    // unambiguous in the portable matcher.
+                    if (At+1>Length(Pattern)) or not (Pattern[At] in ['0'..'7']) or
+                      not (Pattern[At+1] in ['0'..'7']) or
+                      not ReadNumericEscape(Pattern,At,Length(Pattern),HexScalar) then Exit;
+                  end;
                 'c': if not ReadControlEscape(Pattern,At,Length(Pattern),ByteValue) then Exit;
                 'a': ByteValue:=#7;
                 'e': ByteValue:=#27;
