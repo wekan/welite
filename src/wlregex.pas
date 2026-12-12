@@ -1147,7 +1147,7 @@ var
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLineBreak,ConsumingMatch:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
   begin
     Result:=False;
@@ -1155,23 +1155,34 @@ var
     Directive:='';
     LineBreak:=#10;
     Separator:=#10;
+    AnyCRLFMode:=False;
     while True do
-      if Copy(Pattern,1,7)='(*CRLF)' then
+      if Copy(Pattern,1,10)='(*ANYCRLF)' then
       begin
         LineBreak:=#13;
         Separator:=#13#10;
+        AnyCRLFMode:=True;
+        Delete(Pattern,1,10);
+      end
+      else if Copy(Pattern,1,7)='(*CRLF)' then
+      begin
+        LineBreak:=#13;
+        Separator:=#13#10;
+        AnyCRLFMode:=False;
         Delete(Pattern,1,7);
       end
       else if Copy(Pattern,1,5)='(*LF)' then
       begin
         LineBreak:=#10;
         Separator:=#10;
+        AnyCRLFMode:=False;
         Delete(Pattern,1,5);
       end
       else if Copy(Pattern,1,5)='(*CR)' then
       begin
         LineBreak:=#13;
         Separator:=#13;
+        AnyCRLFMode:=False;
         Delete(Pattern,1,5);
       end
       else if Copy(Pattern,1,6)='(*UCP)' then
@@ -1181,7 +1192,8 @@ var
       end
       else Break;
     if Pos('|',Pattern)=0 then Exit;
-    if Separator=#13#10 then Directive:='(*CRLF)'+Directive
+    if AnyCRLFMode then Directive:='(*ANYCRLF)'+Directive
+    else if Separator=#13#10 then Directive:='(*CRLF)'+Directive
     else if LineBreak=#13 then Directive:='(*CR)'+Directive;
     Escaped:=False;
     InClass:=False;
@@ -1413,7 +1425,19 @@ var
       Output:='';
       LineStart:=1;
       repeat
-        if MultilineLines then LineEnd:=PosEx(Separator,Value,LineStart) else LineEnd:=0;
+        LineEnd:=0;
+        if MultilineLines then
+          if AnyCRLFMode then
+          begin
+            LineEnd:=LineStart;
+            while (LineEnd<=Length(Value)) and not (Value[LineEnd] in [#10,#13]) do Inc(LineEnd);
+            if LineEnd<=Length(Value) then
+            begin
+              Separator:=Value[LineEnd];
+              if (Separator=#13) and (Copy(Value,LineEnd+1,1)=#10) then Separator:=#13#10;
+            end;
+          end
+          else LineEnd:=PosEx(Separator,Value,LineStart);
         if LineEnd=0 then LineEnd:=Length(Value)+1;
         AfterLine:=Min(LineEnd+Length(Separator),Length(Value)+1);
         LinePattern:=Directive;
