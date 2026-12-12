@@ -754,6 +754,7 @@ begin
       CopyDate(Card,Entry,'createdAt','createdAt');
       CopyDate(Card,Entry,'modifiedAt','updatedAt');
       CopyDate(Card,Entry,'endAt','wekanEndAt');
+      if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
       Values:=Card.Find('dueComplete');
       if Values is TJSONBoolean then Entry.Add('wekanDueComplete',Values.AsBoolean)      else if Values is TJSONNumber then Entry.Add('wekanDueComplete',Values.AsInteger=1);
       PeopleCount:=0;

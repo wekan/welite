@@ -7305,6 +7305,8 @@ begin
       AddDate(Package,Card,'dueDate','dueAt'); AddDate(Package,Card,'startDate','startAt');
       AddDate(Package,Card,'createdAt','createdAt'); AddDate(Package,Card,'updatedAt','modifiedAt');
       AddDate(Package,Card,'wekanEndAt','endAt');
+      Value:=Package.Find('wekanCardColor');
+      if Value is TJSONString then Card.Add('color',Value.Clone);
       Value:=Package.Find('wekanDueComplete');
       if Value is TJSONBoolean then Card.Add('dueComplete',Value.Clone);
       if Duration(Str(Package,'spentTime'),Hours) then Card.Add('spentTime',Hours);
