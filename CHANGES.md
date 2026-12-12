@@ -11,7 +11,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   1,200 iterations of a short literal block in both regex engines. Verify lazy
   bounded and open ranges with the same block. Verify named captures at
   the 10,000-character subject limit. Verify a nullable range with a 10,000
-  iteration maximum and an inner named capture.
+  iteration maximum and an inner named capture. Verify both wide repeat cases
+  in native card and minicard HTML.
 
 ## Closed sprint history in Jira imports
 

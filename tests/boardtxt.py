@@ -1354,6 +1354,31 @@ def run(request,database,administrator,member,base):
         con.execute("DELETE FROM board_members WHERE boardId='boardtxt' AND userId=?",(author,))
         con.execute("UPDATE boards SET settings_json='{}' WHERE id='boardtxt'")
     print('PASS: native minicard shows the renamed field and escapes values while hiding admin-only data')
+
+    for pattern, flags, capture, value, expected in [
+        ('^(?<last>a{2}){1200}!$', 'i', 'last', 'a' * 2398 + 'AA!', 'AA'),
+        ('^(?:(?<inner>a{600})?){1,10000}!$', '', 'inner', 'a' * 600 + '!', 'a' * 600),
+    ]:
+        template = '$' + json.dumps(dict(regex=pattern, flags=flags, replace='Matched [$<' + capture + '>]'))
+        with sqlite3.connect(database) as con:
+            con.execute("UPDATE boards SET settings_json=? WHERE id='boardtxt'",
+                        (json.dumps(dict(allowsCustomFieldsOnMinicard=True)),))
+            con.execute("INSERT INTO custom_fields(id,name,type,showOnCard,showLabelOnMiniCard,stringtemplateFormat,modifiedAt) "
+                        "VALUES('wide-template','Wide template','stringtemplate',1,1,?,'now')", (template,))
+            con.execute("INSERT INTO custom_field_boards VALUES('wide-template','boardtxt')")
+            con.execute("INSERT INTO card_custom_field_values VALUES('txtcard','wide-template',?)", (json.dumps([value]),))
+        try:
+            assert ('Matched [' + expected + ']').encode() in card_page(administrator)
+            status, _, detail = request('GET', card_path + '&sessionId=' + administrator)
+            assert status == 200 and ('Matched [' + expected + ']').encode() in detail, detail
+        finally:
+            with sqlite3.connect(database) as con:
+                con.execute("DELETE FROM card_custom_field_values WHERE customFieldId='wide-template'")
+                con.execute("DELETE FROM custom_field_boards WHERE customFieldId='wide-template'")
+                con.execute("DELETE FROM custom_fields WHERE id='wide-template'")
+                con.execute("UPDATE boards SET settings_json='{}' WHERE id='boardtxt'")
+    print('PASS: native card and minicard HTML render wide String Template captures')
+
     def content_state():
         with sqlite3.connect(database) as con:
             return [con.execute('SELECT * FROM '+table+' WHERE '+condition+' ORDER BY id').fetchall()
