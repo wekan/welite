@@ -13,7 +13,7 @@ def run(request, token, db):
                     startDate='2026-12-01', finishDate='2026-12-10',
                     _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
 
-    checklist = dict(title='Review', items=[dict(title='Done', done=True), dict(title='Pending', done=False)])
+    checklist = dict(title='Review', items=[dict(title='Done', done=True, due='2026-12-10T12:00:00.000Z'), dict(title='Pending', done=False)])
     limit = dict(title='Empty list', value=7, enabled=False, soft=True)
     payload = {'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
                'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],

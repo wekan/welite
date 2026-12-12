@@ -7280,6 +7280,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
         Done:=TJSONObject(Item).Find('done');
         Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(N),'checklistId',CheckId,
           'cardId',Id,'title',Title,'sort',N,'isFinished',(Done is TJSONBoolean) and Done.AsBoolean]));
+        AddDate(TJSONObject(Item),Items.Objects[Items.Count-1],'due','dueAt');
       end;
     end;
   end;

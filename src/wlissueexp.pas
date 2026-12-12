@@ -559,6 +559,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
         OutItems.Add(TJSONObject.Create(['title',Item.Get('title',''),'done',
           ((Finished is TJSONBoolean) and Finished.AsBoolean) or
           ((Finished is TJSONNumber) and (Finished.AsInteger=1))]));
+        CopyDate(Item,OutItems.Objects[OutItems.Count-1],'dueAt','due');
       end;
     end;
     if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;

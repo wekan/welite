@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject card checklists
 
-- Preserve checklist titles, item order and completion through HTTP import,
+- Preserve checklist titles, item order, completion, and deadlines through HTTP import,
   export and reimport.
 
 ## OpenProject card received timestamps
