@@ -849,6 +849,11 @@ begin
     '[12/][/-cat][34/] gap56');
   ExpectReplacement('a'+#13+#10+'b12','(*CRLF)(\d+)|(\b)','g','[$1/$2]',
     '[/]a[/]'+#13+#10+'[/]b[12/][/]');
+  ExpectReplacement('start'+#10+'12'+#10+'cat'+#10+'start'+#10+'345',
+    '^start\n(\d+)$|^(cat)$','gm','[$1/$2]','[12/]'+#10+'[/cat]'+#10+'[345/]');
+  ExpectReplacement('x:start'+#13+#10+'12'+#13+#10+'cat'+#13+#10+'start'+#13+#10+'345',
+    '(*CRLF)start\R(\d{2,3})$|^(cat)$','gm','[$1/$2]',
+    'x:[12/]'+#13+#10+'[/cat]'+#13+#10+'[345/]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
