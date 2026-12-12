@@ -503,7 +503,7 @@ var
   end;
 
   function ReplaceLiteralPattern(const Pattern:string; const Captures:array of TCaptureSpan; BranchSpans:TBranchSpans=nil;
-    CaptureNames:TStringArray=nil):Boolean;
+    CaptureNames:TStringArray=nil; UnicodeBoundaries:Boolean=False):Boolean;
   type TAlternative=record
       Text:string;
       StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd:Boolean;
@@ -514,9 +514,16 @@ var
     AlternativeIndex,Candidate,WinningBranch:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
+    var CodePoint:Integer;
     begin
-      Result:=(Position>=1) and (Position<=Length(Value)) and
-        (Value[Position] in ['a'..'z','A'..'Z','0'..'9','_']);
+      if (Position<1) or (Position>Length(Value)) then Exit(False);
+      if UnicodeBoundaries then
+      begin
+        while (Position>1) and ((Ord(Value[Position]) and $C0)=$80) do Dec(Position);
+        CodePoint:=ReadScalar(Value,Position,Length(Value));
+        Exit((CodePoint>=0) and (ScalarCategory(CodePoint) in WordCategories));
+      end;
+      Result:=Value[Position] in ['a'..'z','A'..'Z','0'..'9','_'];
     end;
 
     procedure SaveAlternative;
@@ -1472,7 +1479,7 @@ var
     Result:=True;
   end;
 
-  function ReplaceCapturedLiteralAlternatives:Boolean;
+  function ReplaceCapturedLiteralAlternatives(const Pattern:string; UnicodeBoundaries:Boolean=False):Boolean;
   var I,Start,Branch,Index,Total,N,QuoteEnd:Integer; BranchPattern,Candidate,Encoded:string;
     Spans:TCaptureSpans; BranchSpans:TBranchSpans; Names,BranchNames:TStringArray;
     HasNames,Escaped:Boolean;
@@ -1551,7 +1558,7 @@ var
       end;
     end;
     if not HasNames then Names:=nil;
-    Result:=ReplaceLiteralPattern(Encoded,Spans,BranchSpans,Names);
+    Result:=ReplaceLiteralPattern(Encoded,Spans,BranchSpans,Names,UnicodeBoundaries);
   end;
 
   function ReplaceFixedCaptureSequence:Boolean;
@@ -2788,7 +2795,8 @@ begin
       else Exit;
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
-    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceCapturedLiteralAlternatives or ReplaceAlternatives then Exit(True);
+    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceCapturedLiteralAlternatives(Pattern) or
+    ((Copy(Pattern,1,6)='(*UCP)') and ReplaceCapturedLiteralAlternatives(Copy(Pattern,7,MaxInt),True)) or ReplaceAlternatives then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
