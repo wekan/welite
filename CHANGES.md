@@ -16,8 +16,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Recognize grayscale and RGB PFM attachments and render bounded PNG
   previews. Verify endianness, scaling, bottom-up rows, and rejection of
-  truncated raster data and non-finite samples. The linked SQLite HTTP checks
-  verify thumbnails, Excel previews, and byte-for-byte original downloads.
+  truncated raster data and non-finite samples. HTTP tests pass with linked
+  and CLI SQLite for thumbnails, Excel previews, and byte-for-byte original
+  downloads.
 
 ## Wider String Template repeats
 
