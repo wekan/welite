@@ -966,6 +966,12 @@ begin
       Planning:=Card.Get('scrum',TJSONObject(nil));
       if Planning<>nil then
       begin
+        if Positions.Find(CardId)<>nil then
+        begin
+          Values:=Planning.Find('backlogRank');
+          if (Values is TJSONNumber) and (Values.AsFloat<>Positions.Integers[CardId]) then
+            Entry.Add('wekanSourceBacklogPosition',Values.Clone);
+        end;
         PlanningLink(Planning.Get('sprintId',''),'sprint',SprintLinks);
         PlanningLink(PrimaryScrumReleaseId(Planning),'version',VersionLinks);
         AddTargetVersions;

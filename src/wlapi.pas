@@ -7180,7 +7180,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
   end;
 
   procedure ImportBacklogRanks;
-  var K,CardIndex:Integer; Row,Meta:TJSONObject;
+  var K,CardIndex:Integer; Row,Meta:TJSONObject; SourceRank:TJSONData;
   begin
     Ranked.CustomSort(@CompareOpenProjectPosition);
     for K:=0 to Ranked.Count-1 do
@@ -7193,7 +7193,10 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
         Meta:=TJSONObject.Create;
         PlanningCards.Add(TJSONObject.Create(['_id',Row.Get('_id',''),'scrum',Meta]));
       end;
-      Meta.Add('backlogRank',K+1);
+      SourceRank:=TJSONObject(Ranked.Objects[K]).Find('wekanSourceBacklogPosition');
+      if (SourceRank is TJSONNumber) and (SourceRank.AsFloat>=0) and (SourceRank.AsFloat<=1e12) then
+        Meta.Add('backlogRank',SourceRank.Clone)
+      else Meta.Add('backlogRank',K+1);
     end;
   end;
 

@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject backlog ranks
+
+- Preserve original Scrum backlog ranks when OpenProject export renumbers work package positions.
+
 ## OpenProject split completion
 
 - Preserve the completion marker for split cards across OpenProject import and export.
