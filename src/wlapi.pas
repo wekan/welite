@@ -15115,7 +15115,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if Text(Entry,'cardId',CardKey)<>CardKey then raise EConvertError.Create('Invalid checklist item card');
       CardKey:=QuotedStr(Mapped(2,CardKey,True));
       Assignee:=Text(Entry,'assigneeId');
-      if Assignee<>Actor then Assignee:=MemberMap.Get(Assignee,'');
+      if Assignee<>Actor then Assignee:=MemberMap.Get(Assignee,IfThen(ScopedBoard<>'',Assignee,''));
       AssigneeSql:='NULL';
       if Assignee<>'' then
         AssigneeSql:='(SELECT userId FROM board_members WHERE boardId='+Board+

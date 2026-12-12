@@ -577,16 +577,17 @@ def run(request, token, db):
                                                       'reminderAt': '2026-12-02T09:00:00+01:00'}],
                   'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review'}],
                   'checklistItems': [{'_id': 'item', 'checklistId': 'check', 'cardId': 'source',
-                                      'title': 'Approve', 'dueAt': '2026-12-10T12:00:00.000Z'}]}
+                                      'title': 'Approve', 'assigneeId': watcher, 'dueAt': '2026-12-10T12:00:00.000Z'}]}
         status, _, body = request('POST', '/_methods/importScoped',
                                   json.dumps([{'boardId': board, 'cardId': target}, source, fields]).encode(),
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
             extra, = con.execute('SELECT extra_json FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
-            due, = con.execute("SELECT i.dueAt FROM checklist_items i JOIN cards c ON c.id=i.cardId "
+            due, assignee = con.execute("SELECT i.dueAt,i.assigneeId FROM checklist_items i JOIN cards c ON c.id=i.cardId "
                                "WHERE c.boardId=? AND c.title=? AND i.title='Approve'", (board, title)).fetchone()
         assert due == ('2026-12-10T12:00:00.000Z' if 'dates' in fields else None), due
+        assert assignee == (watcher if 'people' in fields else None), assignee
         stored = json.loads(extra)
         assert stored.get('watchers') == expected, stored
         assert stored.get('reminderAt') == ('2026-12-02T08:00:00.000Z' if 'dates' in fields else None), stored
