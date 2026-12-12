@@ -7909,7 +7909,7 @@ end;
 type EJiraScrumImport=class(EConvertError);
 
 function JiraImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
+var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
@@ -8325,6 +8325,7 @@ begin
     SprintLookup:=TJSONObject.Create;
     IssueKeys:=TJSONObject.Create;
     CardIds:=TJSONObject.Create;
+    SubtaskParents:=TJSONObject.Create;
     Losses:=TStringList.Create;
     Ranked:=TStringList.Create;
     SeenLinks:=TStringList.Create;
@@ -8597,6 +8598,27 @@ begin
     end;
     for I:=0 to Cards.Count-1 do
     begin
+      Id:=Cards.Objects[I].Get('_id','');
+      JiraFields:=Obj(Issues.Items[I],'fields');
+      Data:=JiraFields.Find('subtasks');
+      if not (Data is TJSONArray) then Continue;
+      for J:=0 to Data.Count-1 do
+      begin
+        if not (Data.Items[J] is TJSONObject) then Continue;
+        Entry:=TJSONObject(Data.Items[J]);
+        Value:=Entry.Find('id');
+        Name:='';
+        if (Value<>nil) and (Value.JSONType in [jtString,jtNumber]) and
+          (CardIds.Find(Value.AsString)<>nil) then Name:=Value.AsString;
+        if Name='' then Name:=IssueKeys.Get(Str(Entry,'key'),'');
+        if (Name='') or (Name=Id) then Continue;
+        Value:=SubtaskParents.Find(Name);
+        if Value=nil then SubtaskParents.Add(Name,Id)
+        else if Value.AsString<>Id then SubtaskParents.Strings[Name]:='';
+      end;
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
       Card:=Cards.Objects[I];
       Issue:=TJSONObject(Issues.Items[I]);
       JiraFields:=Obj(Issue,'fields');
@@ -8651,13 +8673,28 @@ begin
       end
       else
       begin
-        if EpicFieldId='' then Continue;
-        Text:=EpicFieldId;
-        Kind:='epic';
-        Value:=Part.Find(EpicFieldId);
-        if not (Value is TJSONString) or (Value.AsString='') then Continue;
-        Key:=Value.AsString;
-        Name:=IssueKeys.Get(Key,'');
+        Value:=nil;
+        if EpicFieldId<>'' then Value:=Part.Find(EpicFieldId);
+        if (Value is TJSONString) and (Value.AsString<>'') then
+        begin
+          Text:=EpicFieldId;
+          Kind:='epic';
+          Key:=Value.AsString;
+          Name:=IssueKeys.Get(Key,'');
+        end
+        else
+        begin
+          Text:='fields/parent';
+          Kind:='parent';
+          Value:=SubtaskParents.Find(Id);
+          if Value=nil then Continue;
+          Name:=Value.AsString;
+          if Name='' then
+          begin
+            Losses.Add('/issues/'+IntToStr(I)+'/'+Text+': multiple Jira issues list this subtask; no parent was inferred');
+            Continue;
+          end;
+        end;
       end;
       if Name='' then
       begin
@@ -8687,7 +8724,7 @@ begin
     Board.Add('title',Title);
     if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
     finally
-      SeenLinks.Free; Ranked.Free; Losses.Free; CardIds.Free; IssueKeys.Free; SprintLookup.Free; ReleaseLookup.Free;
+      SeenLinks.Free; Ranked.Free; Losses.Free; SubtaskParents.Free; CardIds.Free; IssueKeys.Free; SprintLookup.Free; ReleaseLookup.Free;
     end;
   except Result.Free; raise; end;
 end;
