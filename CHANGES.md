@@ -56,7 +56,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject relations and CLI view verification
 
 - Preserve the direction of blocking, duplicate, and related work package
-  links, folding reciprocal records and ignoring links outside the export.
+  links, folding reciprocal records and ignoring links outside the export. The
+  linked SQLite HTTP test verifies duplicate-link direction after reimport.
 - The full HTML4 and HTML5 HTTP view suite passed on macOS with CLI SQLite,
   including dropdown rollback, attachment previews and original downloads,
   import recovery, and watcher notifications. The suite also passed with

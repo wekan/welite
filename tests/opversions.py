@@ -18,6 +18,8 @@ def run(request, token, db):
 
     checklist = dict(title='Review', items=[dict(title='Done', done=True, due='2026-12-10T12:00:00.000Z'), dict(title='Pending', done=False)])
     empty_checklist = dict(title='Empty checklist', items=[])
+    relation = {'_type': 'Relation', 'type': 'duplicates', '_links': {
+        'from': {'href': '/api/v3/work_packages/1'}, 'to': {'href': '/api/v3/work_packages/2'}}}
     limit = dict(title='Empty list', value=7, enabled=False, soft=True)
     payload = {'description': {'raw': 'Project overview'}, 'wekanBoardLabels': [dict(name='Unused', color='#012345')],
                'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
@@ -35,7 +37,7 @@ def run(request, token, db):
         'elements': [
             dict(id=1, subject='Multiple', spentTime='PT1H30M0.36S', wekanLabels=['Ready'], wekanLabelColors=[dict(name='Ready', color='#994466')], wekanChecklists=[checklist, empty_checklist], wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanRecurrence='weekly', wekanSwimlane='Delivery', wekanCardColor='#245789',
                  wekanEndAt='2026-12-02T10:00:00Z', wekanReceivedAt='2026-12-01T10:00:00Z', wekanReminderAt='2026-12-02T09:00:00+01:00', description={'raw': ''},
-                 _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
+                 _embedded={'relations': [relation], 'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
                 'sprint': {'href': '/api/v3/sprints/1'},
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
@@ -51,7 +53,7 @@ def run(request, token, db):
         status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(payload).encode())
         assert status == 200, (attempt, status, body)
         board = json.loads(body)['_id']
-        query = urlencode(dict(token=token, fields='scrum,dates,checklists,labels'))
+        query = urlencode(dict(token=token, fields='scrum,dates,checklists,labels,dependencies'))
         status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
@@ -116,6 +118,11 @@ def run(request, token, db):
         assert multiple['wekanRecurrence'] == 'weekly', multiple
         assert multiple['wekanReminderAt'] == '2026-12-02T08:00:00.000Z', multiple
         assert multiple['spentTime'] == 'PT1.5001H', multiple
+        relations = multiple['_embedded']['relations']
+        cleared = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Cleared')
+        assert relations == [{'_type': 'Relation', 'type': 'duplicates', '_links': {
+            'from': {'href': f"/api/v3/work_packages/{multiple['id']}"},
+            'to': {'href': f"/api/v3/work_packages/{cleared['id']}"}}}], relations
         assert multiple['wekanCardColor'] == '#245789', multiple
         assert multiple['wekanChecklists'] == [checklist, empty_checklist], multiple
         assert multiple['wekanLabels'] == ['Ready'], multiple
