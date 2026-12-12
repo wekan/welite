@@ -393,15 +393,18 @@ def run(request, token, db):
         target, = con.execute("SELECT id FROM cards WHERE boardId=? AND title='Multiple'", (board,)).fetchone()
         watcher, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
         outsider, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
-    for fields, expected in [(['people'], [watcher]), (['description'], None)]:
+    for fields, expected in [(['people', 'dates'], [watcher]), (['description'], None)]:
         title = 'Scoped watcher ' + fields[0]
         source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,
-                                                      'watchers': [watcher, watcher, outsider]}]}
+                                                      'watchers': [watcher, watcher, outsider],
+                                                      'reminderAt': '2026-12-02T09:00:00+01:00'}]}
         status, _, body = request('POST', '/_methods/importScoped',
                                   json.dumps([{'boardId': board, 'cardId': target}, source, fields]).encode(),
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
             extra, = con.execute('SELECT extra_json FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
-        assert json.loads(extra).get('watchers') == expected, extra
-    print('PASS: existing-board imports retain only destination watchers when People is selected')
+        stored = json.loads(extra)
+        assert stored.get('watchers') == expected, stored
+        assert stored.get('reminderAt') == ('2026-12-02T08:00:00.000Z' if 'dates' in fields else None), stored
+    print('PASS: existing-board imports preserve destination watchers and reminder dates by field selection')
