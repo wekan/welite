@@ -15707,8 +15707,11 @@ begin
       if DefaultLane='' then
       begin
         DefaultLane:=NewId;
+        SortSql:='0';
+        if TargetBoard<>'' then
+          SortSql:='(SELECT COALESCE(MAX(sort),-1)+1 FROM swimlanes WHERE boardId='+Board+')';
         Sql:=Sql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+QuotedStr(DefaultLane)+
-          ','+Board+',''Default'',0,'+Stamp+'); ';
+          ','+Board+',''Default'','+SortSql+','+Stamp+'); ';
       end;
       if Arrays[1]<>nil then for J:=0 to Arrays[1].Count-1 do
       begin
