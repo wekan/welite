@@ -7208,6 +7208,29 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     finally Assigned.Free; end;
   end;
 
+  procedure ReadStandalonePlanning(const Kind,EndKey,TextKey:string;
+    Records:TJSONArray; Index,Resources:TJSONObject);
+  var Collection, ResourceRow:TJSONData; K:Integer; Link:TJSONObject; RecordId:string;
+  begin
+    if RootEmbedded=nil then Exit;
+    Collection:=RootEmbedded.Find(Kind+'s');
+    if Collection is TJSONObject then Collection:=TJSONObject(Collection).Find('elements');
+    if not (Collection is TJSONArray) then Exit;
+    for K:=0 to Collection.Count-1 do
+    begin
+      ResourceRow:=TJSONArray(Collection).Items[K];
+      if not (ResourceRow is TJSONObject) then Continue;
+      ResourceRow:=TJSONObject(ResourceRow).Find('id');
+      if (ResourceRow=nil) or not (ResourceRow.JSONType in [jtString,jtNumber]) then Continue;
+      RecordId:=ResourceRow.AsString;
+      if (RecordId='') or (Index.Find(RecordId)<>nil) then Continue;
+      Link:=TJSONObject.Create(['href','/api/v3/'+Kind+'s/'+RecordId]);
+      try
+        ReadPlanning(Kind,EndKey,TextKey,Records,Index,Resources,Link);
+      finally Link.Free; end;
+    end;
+  end;
+
 begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
@@ -7345,7 +7368,9 @@ begin
     if ProjectTitle='' then ProjectTitle:='OpenProject work packages';
     Board.Add('title',ProjectTitle);
     ImportBacklogRanks;
-    if PlanningCards.Count=0 then Board.Delete('scrumTransfer');
+    ReadStandalonePlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
+    ReadStandalonePlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
+    if (PlanningCards.Count=0) and (Versions.Count=0) and (Sprints.Count=0) then Board.Delete('scrumTransfer');
     if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
   except Result.Free; raise; end;
   finally SprintResources.Free; VersionResources.Free; CustomFieldPattern.Free; FieldSchema.Free; PlanningByCard.Free; Ranked.Free; SprintIndex.Free; VersionIndex.Free; end;

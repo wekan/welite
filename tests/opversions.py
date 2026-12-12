@@ -36,7 +36,7 @@ def run(request, token, db):
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
         versions = payload['_embedded']['versions']
-        assert [(row['status'], row.get('sharing')) for row in versions if row['name'] == 'Second'] == [('locked', 'tree')], versions
+        assert { (row['status'], row.get('sharing')) for row in versions if row['name'] == 'Second'} == {('locked', 'tree'), ('closed', None)}, versions
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}
         assert [version['title'] for version in links['Multiple']['targetVersions']] == ['Second', 'First'], links
         assert links['Multiple']['version']['title'] == 'Second', links
@@ -48,6 +48,17 @@ def run(request, token, db):
     status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
     assert status == 200, (status, body)
     export = json.loads(body)['_embedded']
-    assert {version['name'] for version in export['versions']} == {'First', 'Second'}, export
+    assert {version['name'] for version in export['versions']} == {'First', 'Second', 'Ignored'}, export
     assert all('version' not in row['_links'] for row in export['elements']), export
-    print('PASS: OpenProject board export preserves unassigned versions')
+    import_query = urlencode(dict(token=token, source='openproject'))
+    status, _, body = request('POST', '/api/boards/import?' + import_query,
+                              json.dumps({'_embedded': export}).encode())
+    assert status == 200, (status, body)
+    board = json.loads(body)['_id']
+    status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
+    assert status == 200, (status, body)
+    restored = json.loads(body)['_embedded']
+    assert sorted((row['name'], row['status']) for row in restored['versions']) == sorted(
+        (row['name'], row['status']) for row in export['versions'])
+    assert all('version' not in row['_links'] for row in restored['elements']), restored
+    print('PASS: unassigned OpenProject versions survive native HTTP export and reimport')
