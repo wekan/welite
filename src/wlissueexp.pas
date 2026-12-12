@@ -529,7 +529,7 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject):string;
-var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Blockers,Details:TJSONObject;
+var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Blockers,Details:TJSONObject;
   Cards,Elements,Comments,Activities,Definitions,Relations:TJSONArray;
   Values:TJSONData; Ranked:TStringList;
   I,J,ParentId,PeopleCount:Integer;
@@ -712,7 +712,7 @@ begin
   Embedded:=TJSONObject.Create(['elements',Elements]);
   Output:=TJSONObject.Create(['_embedded',Embedded]);
   SprintLinks:=TJSONObject.Create; VersionLinks:=TJSONObject.Create;
-  Lists:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
+  Lists:=TJSONObject.Create; Lanes:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
   Ranked:=TStringList.Create; Positions:=TJSONObject.Create;
   Schema:=TJSONObject.Create; FieldKeys:=TJSONObject.Create; Blockers:=TJSONObject.Create;
   try
@@ -720,6 +720,7 @@ begin
     AddPlanning('scrumSprints','sprints','Sprint','goal','finishDate',SprintLinks,True);
     AddPlanning('scrumReleases','versions','Version','notes','endDate',VersionLinks,False);
     IndexNames(Board.Arrays['lists'],'title',Lists);
+    IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
     IndexNames(Board.Arrays['users'],'username',People);
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
     CollectRankedCards(Cards,Ranked);
@@ -740,6 +741,8 @@ begin
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
       AddCustomFields;
+      Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
+      if Name<>'' then Entry.Add('wekanSwimlane',Name);
       AddDuration('spentTime',Card.Find('spentTime'),False);
       if Positions.Find(CardId)<>nil then Entry.Add('position',Positions.Integers[CardId]);
       Planning:=Card.Get('scrum',TJSONObject(nil));
@@ -804,7 +807,7 @@ begin
     if Schema.Count>0 then Embedded.Add('schemas',TJSONArray.Create([Schema.Clone]));
     Result:=Output.FormatJSON([],2);
   finally Blockers.Free; Schema.Free; FieldKeys.Free; Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
-    Ids.Free; People.Free; Lists.Free; Output.Free;
+    Ids.Free; People.Free; Lists.Free; Lanes.Free; Output.Free;
   end;
 end;
 

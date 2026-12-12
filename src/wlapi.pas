@@ -6878,8 +6878,8 @@ end;
 
 function OpenProjectImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema, SprintResources, VersionResources: TJSONObject;
-  Lists, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
-  Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, ProjectTitle, Name, Key, Kind, Text, Target: string;
+  Lists, Lanes, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
+  Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, LaneName, ProjectTitle, Name, Key, Kind, Text, Target: string;
   Ranked:TStringList; PlanningByCard:TFPList;
   CustomFieldPattern:TRegExpr;
   Hours: Double; SprintId,VersionId,PlanningLosses:string;
@@ -7249,6 +7249,7 @@ begin
     Board:=TJSONObject.Create; Result.Add('board',Board);
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
+    Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
@@ -7285,7 +7286,10 @@ begin
       ListId:=Str(Obj(Links,'status'),'href');
       if ListId='' then ListId:=Name;
       AddNamed(Lists,ListId,'title',Name,'');
-      Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Str(Package,'subject'),
+      LaneName:=Str(Package,'wekanSwimlane');
+      if Trim(LaneName)='' then LaneName:='Default';
+      AddNamed(Lanes,LaneName,'title',LaneName,'');
+      Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'swimlaneId',LaneName,'title',Str(Package,'subject'),
         'description',Str(Obj(Package,'description'),'raw'),'sort',I]);
       Cards.Add(Card);
       ReadPackagePlanning;
