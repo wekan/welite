@@ -2,6 +2,13 @@ program strregex;
 {$mode objfpc}{$H+}{$CODEPAGE UTF8}
 uses SysUtils, wlregex;
 
+function RepeatUTF8(const Atom:string; Count:Integer):string;
+var Index:Integer;
+begin
+  Result:='';
+  for Index:=1 to Count do Result:=Result+Atom;
+end;
+
 procedure ExpectReplacement(const Input, Pattern, Flags, Replacement, Expected: string);
 var Output: string;
 begin
@@ -664,6 +671,8 @@ begin
     '['+StringOfChar('a',9999)+'A]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>[0-9]{2}){600}!$','','[$<last>]','[89]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>\d{2}){600}!$','','[$<last>]','[89]');
+  ExpectReplacement(RepeatUTF8(#$E7+#$8C+#$AB,1200),'^\x{732B}{1200}$','','matched','matched');
+  ExpectReplacement(RepeatUTF8(#$E7+#$8C+#$AB,1200),'^[\x{732B}a]{1200}$','','matched','matched');
   // Keep the entire fixture UTF-8 when concatenating it with StringOfChar.
   ExpectReplacement(StringOfChar('a',1198)+#$C3+#$A9+#$F0+#$90+#$90+#$80+'!',
     '^(?<last>\p{L}{2}){600}!$','','[$<last>]','['+#$C3+#$A9+#$F0+#$90+#$90+#$80+']');
