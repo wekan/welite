@@ -6885,6 +6885,15 @@ begin
   Result:=StrToInt(List[Left])-StrToInt(List[Right]);
 end;
 
+function NormalizeJiraTimestamp(const Value:string):string;
+var Offset:Integer;
+begin
+  Result:=Trim(Value);
+  Offset:=Length(Result)-4;
+  if (Offset>10) and (Result[Offset] in ['+','-']) and
+    (Pos(':',Copy(Result,Offset,MaxInt))=0) then Insert(':',Result,Offset+3);
+end;
+
 function OpenProjectImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema, SprintResources, VersionResources: TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
@@ -7861,14 +7870,10 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
     Tags.Add(Name);
   end;
   procedure AddDate(FromRow, ToRow: TJSONObject; const SourceKey, TargetKey: string);
-  var DateText: string; Offset: Integer;
+  var DateText:string;
   begin
-    DateText:=Str(FromRow,SourceKey);
-    if DateText='' then Exit;
-    Offset:=Length(DateText)-4;
-    if (Offset>10) and (DateText[Offset] in ['+','-']) and (Pos(':',Copy(DateText,Offset,MaxInt))=0) then
-      Insert(':',DateText,Offset+3);
-    ToRow.Add(TargetKey,DateText);
+    DateText:=NormalizeJiraTimestamp(Str(FromRow,SourceKey));
+    if DateText<>'' then ToRow.Add(TargetKey,DateText);
   end;
   function ReadTime(const NestedKey,FlatKey:string):TJSONData;
   var Tracking:TJSONObject; Value:TJSONData; Seconds:Double;
@@ -7944,8 +7949,8 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
         begin
           Finish:=Str(Raw,'completeDate');
           if (Finish='') or (Finish='<null>') then Finish:=Str(Raw,'endDate');
-          if not TryISO8601ToDate(Str(Raw,'startDate'),Started,True) or
-            not TryISO8601ToDate(Finish,Completed,True) or (Completed<Started) then
+          if not TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'startDate')),Started,True) or
+            not TryISO8601ToDate(NormalizeJiraTimestamp(Finish),Completed,True) or (Completed<Started) then
           begin
             if SprintLookup.Find(RecordId)=nil then SprintLookup.Add(RecordId,False);
             Exit('closed:'+RecordId);
@@ -14176,7 +14181,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           begin
             if not (Histories.Items[J] is TJSONObject) then Continue;
             History:=Histories.Objects[J];
-            if not TryISO8601ToDate(Text(History,'created'),ChangedAt,True) or
+            if not TryISO8601ToDate(NormalizeJiraTimestamp(Text(History,'created')),ChangedAt,True) or
               (ChangedAt<=Boundary) then Continue;
             Items:=History.Get('items',TJSONArray(nil));
             if Items=nil then Continue;

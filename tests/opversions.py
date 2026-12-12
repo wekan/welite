@@ -172,8 +172,11 @@ def run(request, token, db):
         jira['names']['customfield_90099'] = 'Sprint estimate'
         jira['schema']['customfield_90099'] = dict(type='number')
         jira_issue['fields']['customfield_90099'] = 2.5
+        jira_issue['fields'][sprint_key][0].update(
+            startDate='2026-11-15T02:00:00.000+0200', completeDate='2026-11-25T02:00:00.000+0200')
+
         jira_issue['changelog'] = dict(histories=[
-            dict(created='2026-11-20T08:00:00.000Z', items=[dict(field='Sprint', **{'from': ''})]),
+            dict(created='2026-11-20T10:00:00.000+0200', items=[dict(field='Sprint', **{'from': ''})]),
             dict(created='2026-11-26T08:00:00.000Z', items=[dict(field='status', fromString='Closed in Jira')]),
         ])
         jira['issues'].insert(0, dict(id='999999', fields={
@@ -237,7 +240,7 @@ def run(request, token, db):
         restored_issue = next(row['fields'] for row in restored['issues'] if row['fields']['summary'] == 'Multiple')
         assert [(row['name'], row['state']) for row in restored_issue[restored_key]] == [
             ('Previous sprint', 'closed'), ('Unassigned sprint', 'future')], restored_issue
-        assert restored_issue[restored_key][0]['completeDate'].startswith('2026-11-25'), restored_issue
+        assert restored_issue[restored_key][0]['completeDate'] == '2026-11-25T00:00:00.000Z', restored_issue
 
         reference = next(row['fields'] for row in restored['issues'] if row['fields']['summary'] == 'Status reference')
         assert [row['name'] for row in reference[restored_key]] == ['Previous sprint'], reference
