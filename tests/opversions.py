@@ -610,6 +610,29 @@ def run(request, token, db):
     assert placement == (fallback_list, active_lane) and count == list_count, (placement, count)
 
     with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "
+                    "VALUES('scoped-other-lane',?,'Other active lane',100,0,'2026-12-01')", (board,))
+        original_lists = con.execute('SELECT id,swimlaneId FROM lists WHERE boardId=?', (board,)).fetchall()
+        con.execute("UPDATE lists SET swimlaneId='scoped-other-lane' WHERE boardId=?", (board,))
+    try:
+        status, _, body = request('POST', '/_methods/importScoped',
+                                  json.dumps([{'boardId': board}, {
+                                      'title': 'Other lane placement',
+                                      'cards': [{'_id': 'fallback', 'title': 'Other lane fallback card'}],
+                                  }, ['board-header']]).encode(),
+                                  extra_headers={'Cookie': 'meteor_login_token=' + token})
+        assert status == 200 and 'result' in json.loads(body), (status, body)
+        with sqlite3.connect(db) as con:
+            placement = con.execute("SELECT listId,swimlaneId FROM cards WHERE boardId=? AND title='Other lane fallback card'",
+                                    (board,)).fetchone()
+            count, = con.execute('SELECT COUNT(*) FROM lists WHERE boardId=?', (board,)).fetchone()
+        assert placement == (fallback_list, 'scoped-other-lane') and count == list_count, (placement, count)
+    finally:
+        with sqlite3.connect(db) as con:
+            con.executemany('UPDATE lists SET swimlaneId=? WHERE id=?',
+                            [(lane, list_id) for list_id, lane in original_lists])
+
+    with sqlite3.connect(db) as con:
         fallback_card, = con.execute(
             "SELECT id FROM cards WHERE boardId=? AND title='Active fallback card'", (board,)).fetchone()
     for table, parent in [('lists', target_list), ('swimlanes', active_lane)]:

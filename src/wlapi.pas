@@ -15753,6 +15753,19 @@ begin
           DefaultList:=Rows[0][0];
           Guard:=Guard+' AND EXISTS(SELECT 1'+ListPosition+' AND id='+QuotedStr(DefaultList)+')';
         end;
+        if (DefaultList='') and (TargetLane='') and ((Arrays[0]=nil) or (Arrays[0].Count=0)) then
+        begin
+          ListPosition:=' FROM lists l JOIN swimlanes s ON s.id=l.swimlaneId AND s.boardId=l.boardId'+
+            ' WHERE l.boardId='+Board+' AND l.archived=0 AND l.deletedAt IS NULL AND s.archived=0';
+          Rows:=T.Db.Query('SELECT l.id,s.id'+ListPosition+' ORDER BY s.sort,s.id,l.sort,l.id LIMIT 1;');
+          if Length(Rows)=1 then
+          begin
+            DefaultList:=Rows[0][0];
+            DefaultLane:=Rows[0][1];
+            Guard:=Guard+' AND EXISTS(SELECT 1'+ListPosition+' AND l.id='+QuotedStr(DefaultList)+
+              ' AND s.id='+QuotedStr(DefaultLane)+')';
+          end;
+        end;
       end;
       if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
