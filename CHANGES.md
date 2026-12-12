@@ -72,6 +72,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve blocked status and reason when importing cards into an existing board.
 
+## Card links in existing-board imports
+
+- Restore parent and dependency links between imported cards when selected. Skip self-dependencies and references to cards outside the import.
+
 ## Card members and assignees in existing-board imports
 
 - Preserve card members, assignees, requesters, assigners and watchers who are active destination board members when People is selected.

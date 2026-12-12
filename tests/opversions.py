@@ -570,7 +570,7 @@ def run(request, token, db):
         target, = con.execute("SELECT id FROM cards WHERE boardId=? AND title='Multiple'", (board,)).fetchone()
         watcher, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
         outsider, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
-    for fields, expected in [(['people', 'dates', 'checklists'], [watcher]), (['description', 'checklists'], None)]:
+    for fields, expected in [(['people', 'dates', 'checklists', 'subtasks', 'dependencies'], [watcher]), (['description', 'checklists'], None)]:
         title = 'Scoped watcher ' + fields[0]
         source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,
                                                       'watchers': [watcher, watcher, outsider],
@@ -580,7 +580,12 @@ def run(request, token, db):
                                                       'assigners': [watcher, outsider],
                                                       'color': '#245789', 'cardKind': 'story', 'splitDone': True,
                                                       'flow': {'blocked': True, 'blockedReason': 'Waiting for review'},
-                                                      'reminderAt': '2026-12-02T09:00:00+01:00', 'dueAt': '2026-12-10', 'dueComplete': True}],
+                                                      'reminderAt': '2026-12-02T09:00:00+01:00', 'dueAt': '2026-12-10', 'dueComplete': True,
+                                                      'parentId': 'linked',
+                                                      'cardDependencies': [{'cardId': 'linked', 'type': 'blocks'},
+                                                                           {'cardId': 'source', 'type': 'blocks'},
+                                                                           {'cardId': target, 'type': 'blocks'}]},
+                                                     {'_id': 'linked', 'title': 'Linked ' + title}],
                   'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review',
                                   'hideCheckedChecklistItems': 'dates' in fields,
                                   'hideAllChecklistItems': 'dates' not in fields,
@@ -594,7 +599,7 @@ def run(request, token, db):
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
-            card_id, extra, completed, color, card_due = con.execute('SELECT id,extra_json,dueComplete,color,dueAt FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
+            card_id, extra, completed, color, card_due, parent = con.execute('SELECT id,extra_json,dueComplete,color,dueAt,parentId FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
             due, assignee = con.execute("SELECT i.dueAt,i.assigneeId FROM checklist_items i JOIN cards c ON c.id=i.cardId "
                                "WHERE c.boardId=? AND c.title=? AND i.title='Approve'", (board, title)).fetchone()
             hidden_checked, hidden_all, checklist_due, checklist_finished = con.execute(
@@ -607,6 +612,12 @@ def run(request, token, db):
         ), (checklist_due, checklist_finished)
         assert due == ('2026-12-10T12:00:00.000Z' if 'dates' in fields else None), due
         assert assignee == (watcher if 'people' in fields else None), assignee
+        with sqlite3.connect(db) as con:
+            linked, = con.execute('SELECT id FROM cards WHERE boardId=? AND title=?',
+                                  (board, 'Linked ' + title)).fetchone()
+            deps = con.execute('SELECT targetCardId,type FROM card_dependencies WHERE cardId=?', (card_id,)).fetchall()
+        assert (parent or None) == (linked if 'subtasks' in fields else None), parent
+        assert deps == ([(linked, 'blocks')] if 'dependencies' in fields else []), deps
         with sqlite3.connect(db) as con:
             for table in ('card_members', 'card_assignees'):
                 people = con.execute(f'SELECT userId FROM {table} WHERE cardId=?', (card_id,)).fetchall()
