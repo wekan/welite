@@ -230,11 +230,11 @@ so a WeKan link opens the same page in WeLite.
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
   hosts without PCRE2. Extend unbounded repeats to nullable bodies with
-  more complex capture layouts or alternatives with different consuming widths. Extend
-  repeat coverage beyond the current
-  subject-length and memory budgets. This includes lazy ranges with an inner
-  minimum greater than one and nullable bodies beyond optional sequences
-  when they exceed the bounded expansion budget;
+  more complex capture layouts or alternatives with different consuming widths.
+  Add shared browser checks for wide fixed-width and nullable repeats. Extend
+  repeat coverage beyond the current subject-length and memory budgets,
+  including complex lazy ranges with an inner minimum greater than one and
+  nullable bodies beyond optional sequences;
   the remaining minicard badges,
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
