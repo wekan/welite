@@ -1391,39 +1391,54 @@ var
   function ReplaceCapturedLiteralAlternatives:Boolean;
   var I,Start,Branch,Index,Total,N:Integer; Candidate,Encoded:string;
     Spans:TCaptureSpans; BranchSpans:TBranchSpans; Names,BranchNames:TStringArray;
-    HasNames:Boolean;
+    HasNames,Escaped:Boolean;
   begin
     Result:=False;
-    if (Pos('|',Pattern)=0) or (Pos('(',Pattern)=0) or (Pos(#92,Pattern)>0) then Exit;
+    if (Pos('|',Pattern)=0) or (Pos('(',Pattern)=0) then Exit;
     Start:=1;
     Total:=0;
     Encoded:='';
     HasNames:=False;
+    Escaped:=False;
     for I:=1 to Length(Pattern)+1 do
-      if (I>Length(Pattern)) or (Pattern[I]='|') then
+    begin
+      if I<=Length(Pattern) then
       begin
-        if not ParseFixedCaptureSequence(Copy(Pattern,Start,I-Start),Candidate,Spans,BranchNames) then Exit;
-        if Total+Length(Spans)>99 then Exit;
-        Branch:=Length(BranchSpans);
-        SetLength(BranchSpans,Branch+1);
-        SetLength(BranchSpans[Branch],Total+Length(Spans));
-        for Index:=0 to Total-1 do BranchSpans[Branch][Index].PrefixSize:=-1;
-        for Index:=0 to High(Spans) do
+        if Escaped then
         begin
-          if BranchNames[Index]<>'' then
-          begin
-            for N:=0 to High(Names) do if Names[N]=BranchNames[Index] then Exit;
-            HasNames:=True;
-          end;
-          BranchSpans[Branch][Total+Index]:=Spans[Index];
-          SetLength(Names,Length(Names)+1);
-          Names[High(Names)]:=BranchNames[Index];
+          Escaped:=False;
+          Continue;
         end;
-        Inc(Total,Length(Spans));
-        if Branch>0 then Encoded:=Encoded+'|';
-        Encoded:=Encoded+Candidate;
-        Start:=I+1;
+        if Pattern[I]=#92 then
+        begin
+          Escaped:=True;
+          Continue;
+        end;
+        if Pattern[I]<>'|' then Continue;
       end;
+      if Escaped then Exit;
+      if not ParseFixedCaptureSequence(Copy(Pattern,Start,I-Start),Candidate,Spans,BranchNames) then Exit;
+      if Total+Length(Spans)>99 then Exit;
+      Branch:=Length(BranchSpans);
+      SetLength(BranchSpans,Branch+1);
+      SetLength(BranchSpans[Branch],Total+Length(Spans));
+      for Index:=0 to Total-1 do BranchSpans[Branch][Index].PrefixSize:=-1;
+      for Index:=0 to High(Spans) do
+      begin
+        if BranchNames[Index]<>'' then
+        begin
+          for N:=0 to High(Names) do if Names[N]=BranchNames[Index] then Exit;
+          HasNames:=True;
+        end;
+        BranchSpans[Branch][Total+Index]:=Spans[Index];
+        SetLength(Names,Length(Names)+1);
+        Names[High(Names)]:=BranchNames[Index];
+      end;
+      Inc(Total,Length(Spans));
+      if Branch>0 then Encoded:=Encoded+'|';
+      Encoded:=Encoded+Candidate;
+      Start:=I+1;
+    end;
     SetLength(Spans,Total);
     for Branch:=0 to High(BranchSpans) do
     begin

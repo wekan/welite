@@ -53,6 +53,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Support global replacements across wide literal alternatives. Preserve numbered
   and named captures for each matching branch, including unanchored patterns.
   Verify two-digit replacement references and trailing literal digits.
+  Preserve escaped pipes inside captures across global literal alternatives.
 
 ## Closed sprint history in Jira imports
 
