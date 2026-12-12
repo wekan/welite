@@ -47,7 +47,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Replace matching lines globally for fully anchored alternatives whose
   branches cannot span lines. Preserve carriage returns in CRLF input under
   the default LF anchor rules. Before-match and after-match replacement tokens
-  use the full input, subject to the replacement size limit.
+  use the full input, subject to the replacement size limit. Skip expansion
+  on unmatched lines so they cannot exhaust that limit.
   Support global replacements across wide literal alternatives.
 
 ## Closed sprint history in Jira imports

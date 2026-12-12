@@ -1033,7 +1033,7 @@ var
   function ReplaceAlternatives:Boolean;
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,Name,LinePattern,LineFlags:string;
+    Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker:Char;
     Escaped,InClass,HasNames,AllStartAnchored,LineAnchored:Boolean;
   begin
@@ -1132,29 +1132,33 @@ var
       repeat
         LineEnd:=PosEx(#10,Value,LineStart);
         if LineEnd=0 then LineEnd:=Length(Value)+1;
-        BranchReplacement:='';
-        J:=1;
-        while J<=Length(Replacement) do
+        Line:=Copy(Value,LineStart,LineEnd-LineStart);
+        if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker,Candidate) then Exit;
+        if Pos(Marker,Candidate)>0 then
         begin
-          if (Replacement[J]='$') and (J<Length(Replacement)) then
+          BranchReplacement:='';
+          J:=1;
+          while J<=Length(Replacement) do
           begin
-            case Replacement[J+1] of
-              #96: BranchReplacement:=BranchReplacement+
-                StringReplace(Copy(Value,1,LineStart-1),'$','$$',[rfReplaceAll]);
-              #39: BranchReplacement:=BranchReplacement+
-                StringReplace(Copy(Value,LineEnd,MaxInt),'$','$$',[rfReplaceAll]);
-              else BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
+            if (Replacement[J]='$') and (J<Length(Replacement)) then
+            begin
+              case Replacement[J+1] of
+                #96: BranchReplacement:=BranchReplacement+
+                  StringReplace(Copy(Value,1,LineStart-1),'$','$$',[rfReplaceAll]);
+                #39: BranchReplacement:=BranchReplacement+
+                  StringReplace(Copy(Value,LineEnd,MaxInt),'$','$$',[rfReplaceAll]);
+                else BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
+              end;
+              Inc(J,2);
+            end else
+            begin
+              BranchReplacement:=BranchReplacement+Replacement[J];
+              Inc(J);
             end;
-            Inc(J,2);
-          end else
-          begin
-            BranchReplacement:=BranchReplacement+Replacement[J];
-            Inc(J);
+            if Length(BranchReplacement)>8192 then Exit;
           end;
-          if Length(BranchReplacement)>8192 then Exit;
+          if not TemplateRegexReplace(Line,LinePattern,LineFlags,BranchReplacement,Candidate) then Exit;
         end;
-        if not TemplateRegexReplace(Copy(Value,LineStart,LineEnd-LineStart),
-          LinePattern,LineFlags,BranchReplacement,Candidate) then Exit;
         if Length(Output)+Length(Candidate)+Ord(LineEnd<=Length(Value))>OutputLimit then Exit;
         Output:=Output+Candidate;
         if LineEnd>Length(Value) then Break;

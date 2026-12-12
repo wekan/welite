@@ -714,6 +714,9 @@ begin
     '^a{1200}(left)$|^b{1300}(right)$','m','$1:$2','header'+#10+':right'+#10+StringOfChar('a',1200)+'left');
   ExpectReplacement('header'+#10+StringOfChar('b',1300)+'right'+#10+StringOfChar('a',1200)+'left'+#10,
     '^a{1200}(left)$|^b{1300}(right)$','gm','$1:$2','header'+#10+':right'+#10+'left:'+#10);
+  ExpectReplacement(StringOfChar('x',5000)+#10+StringOfChar('y',4500),
+    '^a{1200}(left)$|^b{1300}(right)$','gm','$'+#96+'$'+#96+'$'+#39+'$'+#39,
+    StringOfChar('x',5000)+#10+StringOfChar('y',4500));
   ExpectReplacement('$1 header'+#10+StringOfChar('a',1200)+'left'+#10+'$2 footer',
     '^a{1200}(left)$|^b{1300}(right)$','gm','$'+#96+'[$1]$'+#39,
     '$1 header'+#10+'$1 header'+#10+'[left]'+#10+'$2 footer'+#10+'$2 footer');
