@@ -577,7 +577,9 @@ def run(request, token, db):
                                                       'color': '#245789', 'cardKind': 'story', 'splitDone': True,
                                                       'flow': {'blocked': True, 'blockedReason': 'Waiting for review'},
                                                       'reminderAt': '2026-12-02T09:00:00+01:00', 'dueComplete': True}],
-                  'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review'}],
+                  'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review',
+                                  'hideCheckedChecklistItems': 'dates' in fields,
+                                  'hideAllChecklistItems': 'dates' not in fields}],
                   'checklistItems': [{'_id': 'item', 'checklistId': 'check', 'cardId': 'source',
                                       'title': 'Approve', 'assigneeId': watcher, 'dueAt': '2026-12-10T12:00:00.000Z'},
                                      {'_id': 'outside', 'checklistId': 'check', 'cardId': 'source',
@@ -590,6 +592,11 @@ def run(request, token, db):
             extra, completed, color = con.execute('SELECT extra_json,dueComplete,color FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
             due, assignee = con.execute("SELECT i.dueAt,i.assigneeId FROM checklist_items i JOIN cards c ON c.id=i.cardId "
                                "WHERE c.boardId=? AND c.title=? AND i.title='Approve'", (board, title)).fetchone()
+            hidden_checked, hidden_all = con.execute(
+                "SELECT cl.hideCheckedChecklistItems,cl.hideAllChecklistItems FROM checklists cl "
+                "JOIN cards c ON c.id=cl.cardId WHERE c.boardId=? AND c.title=? AND cl.title='Review'",
+                (board, title)).fetchone()
+        assert (bool(hidden_checked), bool(hidden_all)) == ('dates' in fields, 'dates' not in fields)
         assert due == ('2026-12-10T12:00:00.000Z' if 'dates' in fields else None), due
         assert assignee == (watcher if 'people' in fields else None), assignee
         with sqlite3.connect(db) as con:
