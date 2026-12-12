@@ -1194,10 +1194,10 @@ var
 
   function ReplaceAlternatives(const SourcePattern:string):Boolean;
   const NewlineScalars:array[0..7] of Integer=(0,10,11,12,13,$85,$2028,$2029);
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine,Cursor,MatchEnd,SearchBytes:Integer;
     Pattern,Directive,Separator,BSRDirective:string;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult:string;
+    Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult,MatchedText:string;
     Marker,ControlValue,PropertyKind,LineBreak:Char;
     EscapeAt,DecodedEnd:SizeInt;
     CodePoint,NewlineScalar:Integer;
@@ -1206,7 +1206,7 @@ var
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLineBreak,ConsumingMatch:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode,CanSlice:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
     function IsSeparator(Scalar:Integer):Boolean;
     begin
@@ -1312,6 +1312,7 @@ var
     Depth:=0;
     Total:=0;
     HasNames:=False;
+    CanSlice:=True;
     for I:=1 to Length(Pattern)+1 do
     begin
       if I<=Length(Pattern) then
@@ -1379,6 +1380,7 @@ var
               BeforeFinalLF:=Pattern[I+1]='Z';
               BranchEndAnchored:=True;
             end;
+            if not InClass and (Pattern[I+1] in ['A','G','Z','z','b','B']) then CanSlice:=False;
             if not InClass and not (Pattern[I+1] in ['A','G','Z','z','b','B']) then BranchHasAtom:=True;
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
@@ -1430,6 +1432,7 @@ var
           Continue;
         end;
         case Pattern[I] of
+          '^': CanSlice:=False;
           '$': BranchEndAnchored:=(Depth=0) and ((I=Length(Pattern)) or (Pattern[I+1]='|'));
           '.':
             begin
@@ -1479,7 +1482,7 @@ var
               end;
             end;
           ')': Dec(Depth);
-          '^','}',',','|': ;
+          '}',',','|': ;
           else BranchHasAtom:=True;
         end;
         if (Pattern[I]<>'|') then Continue;
@@ -1526,7 +1529,51 @@ var
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      if not (LineEndAnchored or MixedLineEnds or (MultilineLines and LineStartAnchored)) then Exit;
+      if not (LineEndAnchored or MixedLineEnds or (MultilineLines and LineStartAnchored)) then
+      begin
+        // Search successive suffixes only when no assertion observes the
+        // discarded prefix. Keep the original suffix intact for end anchors.
+        if not CanSlice or (Pos('$'+#96,Replacement)>0) then Exit;
+        LineFlags:=StringReplace(Flags,'g','',[rfReplaceAll]);
+        LinePattern:=Directive+Pattern;
+        Output:='';
+        Cursor:=1;
+        SearchBytes:=0;
+        Start:=1;
+        repeat
+          Line:=Copy(Value,Start,MaxInt);
+          Inc(SearchBytes,Length(Line));
+          if SearchBytes>OutputLimit then Exit;
+          if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker+'$&'+Marker,Candidate) then Exit;
+          MatchAt:=Pos(Marker,Candidate);
+          if MatchAt=0 then
+          begin
+            if Candidate<>Line then Exit;
+            Break;
+          end;
+          MatchEnd:=PosEx(Marker,Candidate,MatchAt+1);
+          if MatchEnd=0 then Exit;
+          Inc(MatchAt,Start-1);
+          MatchEnd:=MatchEnd+Start-2;
+          if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker+Replacement+Marker,Candidate) then Exit;
+          J:=Pos(Marker,Candidate);
+          Closing:=PosEx(Marker,Candidate,J+1);
+          if (J=0) or (Closing=0) then Exit;
+          MatchedText:=Copy(Candidate,J+1,Closing-J-1);
+          if (MatchAt-Cursor)+Length(MatchedText)>OutputLimit-Length(Output) then Exit;
+          Output:=Output+Copy(Value,Cursor,MatchAt-Cursor)+MatchedText;
+          Cursor:=MatchEnd;
+          Start:=Cursor;
+          if MatchAt=MatchEnd then
+          begin
+            Inc(Start);
+            while (Start<=Length(Value)) and ((Ord(Value[Start]) and $C0)=$80) do Inc(Start);
+          end;
+        until Start>Length(Value)+1;
+        if Length(Value)-Cursor+1>OutputLimit-Length(Output) then Exit;
+        Output:=Output+Copy(Value,Cursor,MaxInt);
+        Exit(True);
+      end;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
       LineStart:=1;

@@ -6,6 +6,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Wider String Template repeats
 
+- Global captured alternatives support variable-width branches that match
+  independently of preceding text. Tests verify capture numbering and
+  after-match replacement tokens across successive matches.
+
 - Shared Chromium tests verify named captures from wide fixed-width and
   nullable repeats on minicards and in card details.
 
