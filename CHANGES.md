@@ -94,6 +94,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Jira checklists
 
 - Preserve named and empty checklists across Jira JSON import and export.
+  Export completed SQLite checklist items as Done in native Jira subtasks.
   Jira subtasks already imported as cards are omitted from the fallback checklist.
   Restore a parent link when exactly one imported Jira issue lists the child as a subtask and the child supplies no explicit parent or epic link.
   Handle numeric Jira issue IDs and retain explicit parent links when subtask lists disagree.

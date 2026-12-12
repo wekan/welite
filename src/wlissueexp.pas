@@ -611,7 +611,9 @@ begin
       begin
         Row:=Items.Objects[J];
         if Row.Get('cardId','')<>Id then Continue;
-        Key:=IfThen(Row.Get('isFinished',False),'done','new');
+        Value:=Row.Find('isFinished');
+        Key:=IfThen(((Value is TJSONBoolean) and Value.AsBoolean) or
+          ((Value is TJSONNumber) and (Value.AsInteger=1)),'done','new');
         Subtasks.Add(TJSONObject.Create(['fields',TJSONObject.Create(['summary',Row.Get('title',''),
           'status',TJSONObject.Create(['statusCategory',TJSONObject.Create(['key',Key])])])]));
       end;

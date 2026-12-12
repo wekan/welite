@@ -255,6 +255,8 @@ def run(request, token, db):
         assert row['wekanCardDates']['recurrence'] == 'weekly', row
         assert row['wekanCardColor'] == '#245789' and row['wekanSwimlane'] == 'Delivery', row
         issue = row['fields']
+        assert {item['fields']['summary']: item['fields']['status']['statusCategory']['key']
+                for item in issue['subtasks']} == {'Done': 'done', 'Pending': 'new'}, issue
         assigned, = issue[sprint_key]
         assert assigned['state'] == 'closed', assigned
         assert assigned['startDate'] == '2026-12-03T08:30:00.000Z', assigned
