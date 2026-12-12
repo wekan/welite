@@ -74,10 +74,16 @@ def run(request, token, db):
             with sqlite3.connect(db) as con:
                 description, = con.execute('SELECT description FROM boards WHERE id=?', (board,)).fetchone()
             assert description == 'Project overview', description
+            with sqlite3.connect(db) as con:
+                flow = json.dumps({'blocked': True, 'blockedReason': 'Waiting for review'})
+                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.flow',json(?)) "
+                            "WHERE boardId=? AND title='Multiple'", (flow, board))
             for fields, expected in [('description', {'raw': 'Project overview'}), ('board-header', None)]:
                 selection = urlencode(dict(token=token, fields=fields))
                 result, _, exported = request('GET', f'/api/boards/{board}/export/openproject?' + selection)
                 assert result == 200 and json.loads(exported).get('description') == expected, (fields, result, exported)
+                card = next(row for row in json.loads(exported)['_embedded']['elements'] if row['subject'] == 'Multiple')
+                assert card['wekanBlocked'] is True and card['wekanBlockedReason'] == 'Waiting for review', card
             print('PASS: OpenProject board descriptions follow HTTP field selection')
             with sqlite3.connect(db) as con:
                 watcher, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()

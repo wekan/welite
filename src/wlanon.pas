@@ -91,6 +91,8 @@ begin
         if Rows.Items[I] is TJSONObject then
         begin
           Row:=TJSONObject(Rows.Items[I]);
+          Value:=Row.FindPath('flow.blockedReason');
+          if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
           for Key in CardText do
           begin
             Value:=Row.Find(Key);

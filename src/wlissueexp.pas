@@ -546,7 +546,7 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject; IncludePeople,IncludeDates:Boolean):string;
-var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Details:TJSONObject;
+var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Details,Flow:TJSONObject;
   Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits:TJSONArray;
   Values:TJSONData; Ranked,SeenRelations:TStringList;
   I,J,ParentId,PeopleCount:Integer;
@@ -977,6 +977,13 @@ begin
       CopyDate(Card,Entry,'endAt','wekanEndAt');
       CopyDate(Card,Entry,'receivedAt','wekanReceivedAt');
       if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
+      Flow:=Card.Get('flow',TJSONObject(nil));
+      if (Flow<>nil) and Flow.Get('blocked',False) then
+      begin
+        Entry.Add('wekanBlocked',True);
+        Name:=Flow.Get('blockedReason','');
+        if Name<>'' then Entry.Add('wekanBlockedReason',Name);
+      end;
       if IncludeDates then
       begin
         CopyDate(Card,Entry,'reminderAt','wekanReminderAt');

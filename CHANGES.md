@@ -68,6 +68,12 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject blocked status
+
+- Include blocked status and reason in OpenProject exports. Export
+  anonymization rewrites mentions in the reason. Linked SQLite HTTP tests
+  verify the blocked metadata.
+
 ## OpenProject target version labels
 
 - Export target version labels when a card has no release assignments.
