@@ -115,7 +115,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   is zero-width, including at the end of an empty line. A consuming suffix
   can also be followed by a zero-width branch on the same line. The same
   branch can supply both matches when its suffix is nullable. Shared Chromium
-  coverage verifies the second capture in minicards and card details. A leading `\A`
+  coverage verifies the second capture in minicards and card details. Without
+  multiline mode, suffix alternatives use the full input and match only at
+  its end. A leading `\A`
   keeps its branch on the first line when mixed with line-start branches. A
   trailing `\z` keeps its branch on the final line when mixed with line-end
   branches. Capture numbering stays consistent across lines. A trailing

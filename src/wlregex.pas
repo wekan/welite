@@ -1147,7 +1147,7 @@ var
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLF,ConsumingMatch:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
   begin
     Result:=False;
@@ -1372,12 +1372,13 @@ var
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      if not (LineStartAnchored or LineEndAnchored or MixedLineEnds) or (Pos('m',Flags)=0) then Exit;
+      MultilineLines:=Pos('m',Flags)>0;
+      if not (LineEndAnchored or MixedLineEnds or (MultilineLines and LineStartAnchored)) then Exit;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
       LineStart:=1;
       repeat
-        LineEnd:=PosEx(#10,Value,LineStart);
+        if MultilineLines then LineEnd:=PosEx(#10,Value,LineStart) else LineEnd:=0;
         if LineEnd=0 then LineEnd:=Length(Value)+1;
         LinePattern:=Directive;
         EmptyEndPattern:=Directive;
@@ -1401,7 +1402,7 @@ var
             Candidate:=Candidate+#92+'z';
           end;
           LinePattern:=LinePattern+Candidate;
-          if MixedLineEnds and not LineEndAnchored and not LineStartAnchored then
+          if MixedLineEnds and not LineEndAnchored and not (MultilineLines and LineStartAnchored) then
           begin
             EmptyEndPattern:=EmptyEndPattern+#92+'z'+Candidate;
           end;
@@ -1434,7 +1435,7 @@ var
             if Length(BranchReplacement)>8192 then Exit;
           end;
           if not TemplateRegexReplace(Line,LinePattern,LineFlags,BranchReplacement,Candidate) then Exit;
-          if ConsumingMatch and MixedLineEnds and not LineEndAnchored and not LineStartAnchored then
+          if ConsumingMatch and MixedLineEnds and not LineEndAnchored and not (MultilineLines and LineStartAnchored) then
           begin
             if not TemplateRegexReplace(Line,EmptyEndPattern,LineFlags,BranchReplacement,EmptyResult) then Exit;
             Candidate:=Candidate+Copy(EmptyResult,Length(Line)+1,MaxInt);
