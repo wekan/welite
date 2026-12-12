@@ -15789,7 +15789,10 @@ begin
         if TargetBoard = '' then NumberSql := IntToStr(CardNumbers[J])
         else NumberSql := '(SELECT COALESCE(MAX(cardNumber),0)+1 FROM cards WHERE boardId='+Board+')';
         SortSql := SortValue(Row,IntToStr(J));
-        if TargetCard <> '' then SortSql := CardPosition+'+'+IntToStr(J+1);
+        if TargetCard <> '' then SortSql := CardPosition+'+'+IntToStr(J+1)
+        else if TargetBoard <> '' then
+          SortSql := '(SELECT COALESCE(MAX(sort),-1)+1 FROM cards WHERE boardId='+Board+
+            ' AND listId='+QuotedStr(ListId)+' AND swimlaneId='+QuotedStr(LaneId)+')';
         Sql:=Sql+'INSERT INTO cards(id,boardId,listId,swimlaneId,parentId,title,description,userId,sort,cardNumber,'+
           'createdAt,modifiedAt,dateLastActivity,receivedAt,startAt,dueAt,endAt,spentTime,isOvertime,requestedBy,assignedBy,archived,color,dueComplete,archivedAt) VALUES('+
           QuotedStr(CardId)+','+Board+','+

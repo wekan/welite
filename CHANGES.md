@@ -74,6 +74,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card placement in existing-board imports
 
+- Existing-board imports without a destination card append imported cards after the existing cards in each destination list and swimlane.
+
 - HTTP tests verify that importing a list and its cards into a selected active swimlane places both in that swimlane.
 
 - Scoped imports accept an existing board as the destination. Card-only imports reuse an active unassigned list or a list in the fallback swimlane when available. Board-only imports also reuse an active list in another active swimlane when the first swimlane has no compatible list. If no active list can be reused, the new default list belongs to the same swimlane as the imported cards and sorts after the existing lists. If all swimlanes are archived, the import appends a new active swimlane.

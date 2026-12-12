@@ -572,6 +572,7 @@ def run(request, token, db):
         outsider, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
     with sqlite3.connect(db) as con:
         target_list, = con.execute('SELECT listId FROM cards WHERE id=?', (target,)).fetchone()
+        con.execute('UPDATE cards SET sort=1000 WHERE id=?', (target,))
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "
                     "VALUES('scoped-archived-lane',?,'Archived first',-100,1,'2026-12-01')", (board,))
@@ -588,6 +589,12 @@ def run(request, token, db):
         placement = con.execute("SELECT listId,swimlaneId FROM cards WHERE boardId=? AND title='Active fallback card'",
                                 (board,)).fetchone()
     assert placement == (target_list, active_lane), placement
+    with sqlite3.connect(db) as con:
+        positions = con.execute(
+            "SELECT title,sort FROM cards WHERE boardId=? AND listId=? AND swimlaneId=? "
+            "AND (id=? OR title='Active fallback card') ORDER BY sort",
+            (board, target_list, active_lane, target)).fetchall()
+    assert positions == [('Multiple', 1000), ('Active fallback card', 1001)], positions
 
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "
