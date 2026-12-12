@@ -535,6 +535,21 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
 
+  procedure AddContainerColors(const Collection, OutputKey:string);
+  var Rows, Colors:TJSONArray; Row:TJSONObject; K:Integer;
+  begin
+    Rows:=Board.Get(Collection,TJSONArray(nil));
+    if Rows=nil then Exit;
+    Colors:=TJSONArray.Create;
+    for K:=0 to Rows.Count-1 do
+    begin
+      Row:=Rows.Objects[K];
+      if not Row.Get('archived',False) and (Row.Get('color','')<>'') then
+        Colors.Add(TJSONObject.Create(['title',Row.Get('title',''),'color',Row.Get('color','')]));
+    end;
+    if Colors.Count>0 then Output.Add(OutputKey,Colors) else Colors.Free;
+  end;
+
   procedure PersonLink(const Relation,UserId:string);
   var UserName:string;
   begin
@@ -726,20 +741,9 @@ begin
       Output.Add('wekanLists',ListTitles);
       for I:=0 to Lists.Count-1 do ListTitles.Add(Lists.Items[I].AsString);
     end;
-    LaneRows:=Board.Get('swimlanes',TJSONArray(nil));
-    IndexNames(LaneRows,'title',Lanes);
-    if LaneRows<>nil then
-    begin
-      LaneColors:=TJSONArray.Create;
-      for I:=0 to LaneRows.Count-1 do
-      begin
-        Row:=LaneRows.Objects[I];
-        if not Row.Get('archived',False) and (Row.Get('color','')<>'') then
-          LaneColors.Add(TJSONObject.Create(['title',Row.Get('title',''),'color',Row.Get('color','')]));
-      end;
-      if LaneColors.Count>0 then Output.Add('wekanSwimlaneColors',LaneColors)
-      else LaneColors.Free;
-    end;
+    IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
+    AddContainerColors('lists','wekanListColors');
+    AddContainerColors('swimlanes','wekanSwimlaneColors');
     if Lanes.Count>0 then
     begin
       LaneTitles:=TJSONArray.Create;

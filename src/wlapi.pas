@@ -7231,6 +7231,31 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
+  procedure ApplyColors(const Field:string; Containers:TJSONArray);
+  var Data,Value:TJSONData; Name,Text:string; I,J:Integer;
+  begin
+    if Source is TJSONObject then
+    begin
+      Data:=TJSONObject(Source).Find(Field);
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          Value:=Data.Items[I];
+          if not (Value is TJSONObject) then Continue;
+          Name:=Str(TJSONObject(Value),'title');
+          Text:=Str(TJSONObject(Value),'color');
+          if ResolveColor(Text)='' then Continue;
+          for J:=0 to Containers.Count-1 do
+            if Containers.Objects[J].Get('title','')=Name then
+            begin
+              Containers.Objects[J].Delete('color');
+              Containers.Objects[J].Add('color',Text);
+              Break;
+            end;
+        end;
+    end;
+  end;
+
 begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
@@ -7412,26 +7437,8 @@ begin
     if ProjectTitle='' then ProjectTitle:='OpenProject work packages';
     Board.Add('title',ProjectTitle);
     ImportBacklogRanks;
-    if Source is TJSONObject then
-    begin
-      Data:=TJSONObject(Source).Find('wekanSwimlaneColors');
-      if Data is TJSONArray then
-        for I:=0 to Data.Count-1 do
-        begin
-          Value:=Data.Items[I];
-          if not (Value is TJSONObject) then Continue;
-          Name:=Str(TJSONObject(Value),'title');
-          Text:=Str(TJSONObject(Value),'color');
-          if ResolveColor(Text)='' then Continue;
-          for J:=0 to Lanes.Count-1 do
-            if Lanes.Objects[J].Get('title','')=Name then
-            begin
-              Lanes.Objects[J].Delete('color');
-              Lanes.Objects[J].Add('color',Text);
-              Break;
-            end;
-        end;
-    end;
+    ApplyColors('wekanSwimlaneColors',Lanes);
+    ApplyColors('wekanListColors',Lists);
     ReadStandalonePlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
     ReadStandalonePlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
     if (PlanningCards.Count=0) and (Versions.Count=0) and (Sprints.Count=0) then Board.Delete('scrumTransfer');

@@ -13,7 +13,8 @@ def run(request, token, db):
                     startDate='2026-12-01', finishDate='2026-12-10',
                     _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
 
-    payload = {'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
+    payload = {'wekanListColors': [dict(title='Empty list', color='#994466')],
+               'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
                'wekanSwimlaneColors': [dict(title='Empty lane', color='#245789')], '_embedded': {
         'sprints': {'elements': [
             sprint(1, 'Unassigned sprint', 'in_planning'),
@@ -48,6 +49,7 @@ def run(request, token, db):
         payload = json.loads(body)
         assert payload['wekanSwimlanes'] == ['Empty lane', 'Delivery', 'Default'], payload
         assert payload['wekanLists'] == ['Empty list', 'Review', 'Work packages'], payload
+        assert payload['wekanListColors'] == [dict(title='Empty list', color='#994466')], payload
         assert payload['wekanSwimlaneColors'] == [dict(title='Empty lane', color='#245789')], payload
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
