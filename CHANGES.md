@@ -105,7 +105,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   same check applies to standalone Unicode property escapes. Explicit
   `(*LF)` keeps carriage returns within lines during global replacement. The
   line matcher preserves `(*UCP)` across branches and recognizes Unicode
-  digits and letters in captured alternatives.
+  digits and letters in captured alternatives. Chromium also verifies
+  multiline Unicode letter captures in minicards and card details.
 
 ## Closed sprint history in Jira imports
 

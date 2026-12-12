@@ -928,6 +928,7 @@ string-template-context.e2e.js: String Template regex preserves captures in case
 string-template-context.e2e.js: String Template regex preserves captures in line-anchored bracket alternatives
 string-template-context.e2e.js: String Template regex preserves captures in lazy line-end alternatives
 string-template-context.e2e.js: String Template regex preserves captures in line-prefix alternatives
+string-template-context.e2e.js: String Template regex preserves captures in Unicode property line alternatives
 string-template-context.e2e.js: String Template regex applies unbounded repeats to consuming variable-width groups
 string-template-context.e2e.js: String Template regex applies greedy and lazy ranges to variable-width groups
 string-template-context.e2e.js: String Template regex caps large finite repeats to the available text
