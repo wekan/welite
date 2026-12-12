@@ -37,7 +37,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and pipes in simple character classes stay within their branch. Invalid later
   branches reject the pattern even if an earlier branch matches. An escaped
   dollar remains literal when checking branch anchors. Accept absolute start
-  and end anchors in wide captured alternatives.
+  and end anchors in wide captured alternatives. Preserve named captures
+  across branches and substitute empty text for names absent from the match.
 
 ## Closed sprint history in Jira imports
 

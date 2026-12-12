@@ -1031,11 +1031,11 @@ var
   end;
 
   function ReplaceAnchoredAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits:Integer;
-    Parts:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,FirstMatch:string;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing:Integer;
+    Parts,Names:TStringArray; Counts:array of Integer;
+    Candidate,BranchReplacement,FirstMatch,Name:string;
     Marker:Char;
-    Escaped,InClass,Matched,EndAnchored:Boolean;
+    Escaped,InClass,Matched,EndAnchored,HasNames:Boolean;
   begin
     Result:=False;
     if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) then Exit;
@@ -1047,6 +1047,7 @@ var
     Start:=1;
     Depth:=0;
     Total:=0;
+    HasNames:=False;
     for I:=1 to Length(Pattern)+1 do
     begin
       if I<=Length(Pattern) then
@@ -1082,8 +1083,21 @@ var
               Inc(Depth);
               if Copy(Pattern,I,3)<>'(?:' then
               begin
-                if Copy(Pattern,I,2)='(?' then Exit;
                 Inc(Total);
+                SetLength(Names,Total);
+                if Copy(Pattern,I,2)='(?' then
+                begin
+                  if Copy(Pattern,I,3)<>'(?<' then Exit;
+                  Closing:=PosEx('>',Pattern,I+3);
+                  if Closing<=I+3 then Exit;
+                  Name:=Copy(Pattern,I+3,Closing-I-3);
+                  if not (Name[1] in ['a'..'z','A'..'Z','_']) or (Length(Name)>32) then Exit;
+                  for J:=1 to Length(Name) do
+                    if not (Name[J] in ['a'..'z','A'..'Z','0'..'9','_']) then Exit;
+                  for J:=0 to Total-2 do if Names[J]=Name then Exit;
+                  Names[Total-1]:=Name;
+                  HasNames:=True;
+                end;
               end;
             end;
           ')': Dec(Depth);
@@ -1114,6 +1128,22 @@ var
       begin
         if (Replacement[J]='$') and (J<Length(Replacement)) then
         begin
+          if (Replacement[J+1]='<') and HasNames then
+          begin
+            Closing:=PosEx('>',Replacement,J+2);
+            if Closing>0 then
+            begin
+              Name:=Copy(Replacement,J+2,Closing-J-2);
+              for Number:=0 to High(Names) do
+                if Names[Number]<>'' then
+                begin
+                  if (Number>=Offset) and (Number<Counts[Branch]) and (Names[Number]=Name) then
+                    BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+1]);
+                end;
+              J:=Closing+1;
+              Continue;
+            end;
+          end;
           if Replacement[J+1] in ['0'..'9'] then
           begin
             Number:=Ord(Replacement[J+1])-Ord('0');
