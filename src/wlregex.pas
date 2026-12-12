@@ -1124,7 +1124,7 @@ var
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      if not LineAnchored or (Pos('m',Flags)=0) or (Pos(#13,Value)>0) or
+      if not LineAnchored or (Pos('m',Flags)=0) or
         (Pos('$'+#39,Replacement)>0) or (Pos('$'+#96,Replacement)>0) then Exit;
       LinePattern:=Pattern;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);

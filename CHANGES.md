@@ -45,7 +45,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Expand only its replacement so other matches cannot exhaust the output limit.
   Apply the same earliest-match rule to alternatives with multiline anchors.
   Replace matching lines globally for fully anchored alternatives whose
-  branches cannot span lines.
+  branches cannot span lines. Preserve carriage returns in CRLF input under
+  the default LF anchor rules.
 
 ## Closed sprint history in Jira imports
 
