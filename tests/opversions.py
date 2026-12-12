@@ -14,6 +14,7 @@ def run(request, token, db):
                     _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
 
     checklist = dict(title='Review', items=[dict(title='Done', done=True, due='2026-12-10T12:00:00.000Z'), dict(title='Pending', done=False)])
+    empty_checklist = dict(title='Empty checklist', items=[])
     limit = dict(title='Empty list', value=7, enabled=False, soft=True)
     payload = {'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
                'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
@@ -28,7 +29,7 @@ def run(request, token, db):
             dict(id=4, name='Second', status='closed'),
         ],
         'elements': [
-            dict(id=1, subject='Multiple', wekanChecklists=[checklist], wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanSwimlane='Delivery', wekanCardColor='#245789',
+            dict(id=1, subject='Multiple', wekanChecklists=[checklist, empty_checklist], wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanSwimlane='Delivery', wekanCardColor='#245789',
                  wekanEndAt='2026-12-02T10:00:00Z', wekanReceivedAt='2026-12-01T10:00:00Z', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
@@ -61,7 +62,7 @@ def run(request, token, db):
         assert multiple['wekanReceivedAt'] == '2026-12-01T10:00:00.000Z', multiple
         assert multiple['wekanDueComplete'] is True, multiple
         assert multiple['wekanCardColor'] == '#245789', multiple
-        assert multiple['wekanChecklists'] == [checklist], multiple
+        assert multiple['wekanChecklists'] == [checklist, empty_checklist], multiple
         assert multiple['wekanSwimlane'] == 'Delivery', multiple
         assert { (row['status'], row.get('sharing')) for row in versions if row['name'] == 'Second'} == {('locked', 'tree'), ('closed', None)}, versions
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}

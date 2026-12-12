@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   export and reimport.
 - Map checklist item assignees through the import’s member selection and
   include assignee names when people are selected for export.
+- Verify that empty checklists retain their title and position through the
+  HTTP round trip.
 
 ## OpenProject card received timestamps
 
