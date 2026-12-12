@@ -572,6 +572,23 @@ def run(request, token, db):
         outsider, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
     with sqlite3.connect(db) as con:
         target_list, = con.execute('SELECT listId FROM cards WHERE id=?', (target,)).fetchone()
+    with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "
+                    "VALUES('scoped-archived-lane',?,'Archived first',-100,1,'2026-12-01')", (board,))
+        active_lane, = con.execute('SELECT id FROM swimlanes WHERE boardId=? AND archived=0 '
+                                   'ORDER BY sort,id LIMIT 1', (board,)).fetchone()
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'listId': target_list}, {
+                                  'title': 'Fallback placement',
+                                  'cards': [{'_id': 'fallback', 'title': 'Active fallback card'}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        placement = con.execute("SELECT listId,swimlaneId FROM cards WHERE boardId=? AND title='Active fallback card'",
+                                (board,)).fetchone()
+    assert placement == (target_list, active_lane), placement
+
     list_title = 'Imported WIP list'
     for fields, category in [(['board-header', 'scrum'], 'doing'), (['board-header'], None)]:
         status, _, body = request('POST', '/_methods/importScoped',

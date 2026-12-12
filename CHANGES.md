@@ -72,6 +72,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve blocked status and reason when importing cards into an existing board.
 
+## Card placement in existing-board imports
+
+- HTTP tests verify that fallback card placement skips archived swimlanes.
+
 ## WIP limits in existing-board imports
 
 - HTTP tests verify that lists created by a scoped import preserve their WIP limit value, enabled state and soft-limit setting. They also verify that Scrum categories follow the Scrum field selection. An archived list with the same title stays archived when the import creates a new list.
