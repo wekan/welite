@@ -27,7 +27,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   repeats across a newline with and without dot-all mode. Verify a wide repeat
   with escaped newline and tab characters. Verify a wide lazy escaped
   literal repeat between a text prefix and suffix. Verify a nested fixed repeat
-  between the same delimiters.
+  between the same delimiters. Verify a nested fixed repeat between Unicode
+  text delimiters.
 
 ## Closed sprint history in Jira imports
 

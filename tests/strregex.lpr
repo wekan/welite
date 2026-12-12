@@ -688,6 +688,8 @@ begin
   ExpectReplacement(StringOfChar('1',1198)+'A]!','^(?<last>[\dA-Z\]]{2}){600}!$','','[$<last>]','[A]]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<run>[0-9]{1001,1200})!$','','[$<run>]',
     '['+StringOfChar('1',1198)+'89]');
+  ExpectReplacement(#$E5+#$A7+#$8B+StringOfChar('.',1200)+#$E7+#$B5+#$82,
+    '^'+#$E5+#$A7+#$8B+'(?<run>\.{2}){600}'+#$E7+#$B5+#$82+'$','','[$<run>]','[..]');
   ExpectReplacement('START'+StringOfChar('.',1200)+'END','^START(?<run>\.{2}){600}END$','','[$<run>]','[..]');
   ExpectReplacement('START'+StringOfChar('.',1200)+'END','^START(?<run>\.{1001,1200}?)END$','','[$<run>]',
     '['+StringOfChar('.',1200)+']');
