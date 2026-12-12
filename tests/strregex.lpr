@@ -739,6 +739,8 @@ begin
   ExpectReplacement('a.b'+#10+'12','^(a\.b)$|^([0-9]+)$','gm','[$1/$2]','[a.b/]'+#10+'[/12]');
   ExpectReplacement('one!'+#10+'123'+#10+']]]',
     '^([^\n!]+!)$|^([]0-9]+)$','gm','[$1/$2]','[one!/]'+#10+'[/123]'+#10+'[/]]]]');
+  ExpectReplacement('ABC'+#10+'123'+#10+'A|Z',
+    '^([[:alpha:]|]+)$|^([[:digit:]]+)$','gm','[$1/$2]','[ABC/]'+#10+'[/123]'+#10+'[A|Z/]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

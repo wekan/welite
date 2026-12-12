@@ -1135,7 +1135,7 @@ var
   end;
 
   function ReplaceAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,PosixEnd,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker:Char;
@@ -1149,6 +1149,7 @@ var
     if Pos('|',Pattern)=0 then Exit;
     Escaped:=False;
     InClass:=False;
+    PosixEnd:=0;
     Marker:=#1;
     while (Marker<#31) and ((Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0)) do Inc(Marker);
     if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
@@ -1163,6 +1164,7 @@ var
     begin
       if I<=Length(Pattern) then
       begin
+        if I<=PosixEnd then Continue;
         if Escaped then
         begin
           Escaped:=False;
@@ -1183,6 +1185,13 @@ var
         end;
         if InClass then
         begin
+          if Copy(Pattern,I,2)='[:' then
+          begin
+            PosixEnd:=PosEx(':]',Pattern,I+2);
+            if PosixEnd=0 then Exit;
+            Inc(PosixEnd);
+            Continue;
+          end;
           if (Pattern[I]=']') and (I>ClassFirstMember) then
           begin
             InClass:=False;
@@ -1199,7 +1208,7 @@ var
           ClassStart:=I;
           ClassFirstMember:=I+1;
           if Copy(Pattern,ClassFirstMember,1)='^' then Inc(ClassFirstMember);
-          if (ClassFirstMember>Length(Pattern)) or (Pattern[ClassFirstMember]='[') then Exit;
+          if ClassFirstMember>Length(Pattern) then Exit;
           InClass:=True;
           Continue;
         end;

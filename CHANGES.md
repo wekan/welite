@@ -87,6 +87,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   classes that exclude LF, escaped punctuation and dot without dot-all. This
   includes negated classes and classes beginning with a literal `]`. Shared
   Chromium coverage checks multiline bracket alternatives in both card views.
+  POSIX bracket members also work in line-anchored captured alternatives.
 
 ## Closed sprint history in Jira imports
 
