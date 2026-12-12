@@ -24,7 +24,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   zero-padded Unicode escapes with wide repeats. Accept three-digit octal
   escapes in the portable matcher and verify wide repeats. Verify a wide
   repeat with a POSIX digit class and a named final capture. Verify wide wildcard
-  repeats across a newline with and without dot-all mode.
+  repeats across a newline with and without dot-all mode. Verify a wide repeat
+  with escaped newline and tab characters.
 
 ## Closed sprint history in Jira imports
 

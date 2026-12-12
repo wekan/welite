@@ -672,6 +672,7 @@ begin
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>[0-9]{2}){600}!$','','[$<last>]','[89]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>[[:digit:]]{2}){600}!$','','[$<last>]','[89]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>\d{2}){600}!$','','[$<last>]','[89]');
+  ExpectReplacement(StringOfChar(#9,1198)+#10+#9+'!','^(?<last>[\n\t]{2}){600}!$','','[$<last>]','['+#10+#9+']');
   ExpectReplacement(StringOfChar('a',1198)+'b'+#10+'!','^(?<last>.{2}){600}!$','','[$<last>]',
     StringOfChar('a',1198)+'b'+#10+'!');
   ExpectReplacement(StringOfChar('a',1198)+'b'+#10+'!','^(?<last>.{2}){600}!$','s','[$<last>]','[b'+#10+']');
