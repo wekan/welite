@@ -18,13 +18,14 @@ begin
     if Transfer.Arrays['releases'].Objects[0].Get('name','')<>'Release @user1' then Halt(6);
     if Transfer.Arrays['releases'].Objects[0].Get('updatedBy','')<>'alice' then Halt(7);
   finally Aliases.Free;Transfer.Free;end;
-  Board:=TJSONObject(GetJSON('{"cards":[{"title":"Ask @alice","requestedBy":"alice","assignedBy":"unknown","userId":"alice"}],'+
+  Board:=TJSONObject(GetJSON('{"cards":[{"title":"Ask @alice","flow":{"blocked":true,"blockedReason":"Waiting for @alice"},"requestedBy":"alice","assignedBy":"unknown","userId":"alice"}],'+
     '"subtaskItems":[{"title":"Ask @alice","parentId":"card-id"}],'+
     '"comments":[{"text":"Ask @alice"}],"scrumTransfer":{"settings":{"definitionOfReady":"Ask @alice"}}}'));
   Aliases:=TJSONObject.Create(['alice','user1']);
   try
     AnonymizeBoardProse(Board,Aliases);
     if Board.Arrays['cards'].Objects[0].Get('title','')<>'Ask @user1' then Halt(8);
+    if Board.Arrays['cards'].Objects[0].FindPath('flow.blockedReason').AsString<>'Waiting for @user1' then Halt(19);
     if Board.Arrays['cards'].Objects[0].Get('requestedBy','')<>'user1' then Halt(9);
     if Board.Arrays['cards'].Objects[0].Get('assignedBy','')<>'unknown' then Halt(10);
     if Board.Arrays['cards'].Objects[0].Get('userId','')<>'alice' then Halt(11);
