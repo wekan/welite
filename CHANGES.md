@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Card completion in existing-board imports
+
+- HTTP tests verify that card completion follows the Dates selection on import.
+
 ## Checklist dates in existing-board imports
 
 - Preserve checklist item due dates when Dates is selected and omit them when Dates is excluded. Preserve assignees who are active destination board members when People is selected. HTTP coverage verifies that assignees outside the destination board are omitted.

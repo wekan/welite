@@ -574,7 +574,7 @@ def run(request, token, db):
         title = 'Scoped watcher ' + fields[0]
         source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,
                                                       'watchers': [watcher, watcher, outsider],
-                                                      'reminderAt': '2026-12-02T09:00:00+01:00'}],
+                                                      'reminderAt': '2026-12-02T09:00:00+01:00', 'dueComplete': True}],
                   'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review'}],
                   'checklistItems': [{'_id': 'item', 'checklistId': 'check', 'cardId': 'source',
                                       'title': 'Approve', 'assigneeId': watcher, 'dueAt': '2026-12-10T12:00:00.000Z'},
@@ -585,7 +585,7 @@ def run(request, token, db):
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
-            extra, = con.execute('SELECT extra_json FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
+            extra, completed = con.execute('SELECT extra_json,dueComplete FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
             due, assignee = con.execute("SELECT i.dueAt,i.assigneeId FROM checklist_items i JOIN cards c ON c.id=i.cardId "
                                "WHERE c.boardId=? AND c.title=? AND i.title='Approve'", (board, title)).fetchone()
         assert due == ('2026-12-10T12:00:00.000Z' if 'dates' in fields else None), due
@@ -595,6 +595,7 @@ def run(request, token, db):
                 "SELECT i.assigneeId FROM checklist_items i JOIN cards c ON c.id=i.cardId "
                 "WHERE c.boardId=? AND c.title=? AND i.title='Outside assignee'", (board, title)).fetchone()
         assert outside_assignee is None, outside_assignee
+        assert bool(completed) == ('dates' in fields), completed
         stored = json.loads(extra)
         assert stored.get('watchers') == expected, stored
         assert stored.get('reminderAt') == ('2026-12-02T08:00:00.000Z' if 'dates' in fields else None), stored
