@@ -690,6 +690,7 @@ begin
     '['+StringOfChar('1',1198)+'89]');
   ExpectReplacement(#$E5+#$A7+#$8B+StringOfChar('.',1200)+#$E7+#$B5+#$82,
     '^'+#$E5+#$A7+#$8B+'(?<run>\.{2}){600}'+#$E7+#$B5+#$82+'$','','[$<run>]','[..]');
+  ExpectReplacement('start'+StringOfChar('a',1200)+'end','^(start)(a{1200})(end)$','','$3:$1','end:start');
   ExpectReplacement(StringOfChar('a',1200)+':'+StringOfChar('b',1300),
     '^(?<left>a{1200}):(?<right>b{1300})$','','[$<right>:$<left>]',
     '['+StringOfChar('b',1300)+':'+StringOfChar('a',1200)+']');

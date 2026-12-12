@@ -30,7 +30,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   between the same delimiters. Verify a nested fixed repeat between Unicode
   text delimiters. Verify its capture in card and minicard HTML. Verify two
   wide repeats with distinct named captures in one pattern. Verify a wide
-  nested repeat alongside a standalone repeat.
+  nested repeat alongside a standalone repeat. Verify numbered captures before
+  and after a wide repeat.
 
 ## Closed sprint history in Jira imports
 
