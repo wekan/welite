@@ -67,6 +67,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   raw UTF-8 literals, with coverage for BMP and supplementary characters.
   Verify multiline branches containing literal line breaks and accept fixed
   repeats of unescaped punctuation and line breaks in captured alternatives.
+  Use the fixed-literal matcher for named captures in sequences, including
+  wide escaped repeats and repeated UTF-8 literals.
 
 ## Closed sprint history in Jira imports
 

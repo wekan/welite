@@ -1507,11 +1507,18 @@ var
   end;
 
   function ReplaceFixedCaptureSequence:Boolean;
-  var Encoded,Name:string; Captures:TCaptureSpans; Names:TStringArray;
+  var Encoded,Name:string; Captures:TCaptureSpans; Names:TStringArray; HasNames:Boolean;
   begin
     if (Pos('(',Pattern)=0) or not ParseFixedCaptureSequence(Pattern,Encoded,Captures,Names) then Exit(False);
-    for Name in Names do if Name<>'' then Exit(False);
-    Result:=ReplaceLiteralPattern(Encoded,Captures);
+    HasNames:=False;
+    for Name in Names do
+      if Name<>'' then
+      begin
+        HasNames:=True;
+        Break;
+      end;
+    if not HasNames then Names:=nil;
+    Result:=ReplaceLiteralPattern(Encoded,Captures,nil,Names);
   end;
 
   function ReplaceAtomSequence(ExpandExactCounts:Boolean):Boolean;
