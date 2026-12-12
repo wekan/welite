@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Card appearance in existing-board imports
+
+- HTTP tests verify that card color and Story kind survive import into an existing board.
+
 ## Card completion in existing-board imports
 
 - HTTP tests verify that card completion follows the Dates selection on import.

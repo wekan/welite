@@ -574,6 +574,7 @@ def run(request, token, db):
         title = 'Scoped watcher ' + fields[0]
         source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,
                                                       'watchers': [watcher, watcher, outsider],
+                                                      'color': '#245789', 'cardKind': 'story',
                                                       'reminderAt': '2026-12-02T09:00:00+01:00', 'dueComplete': True}],
                   'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review'}],
                   'checklistItems': [{'_id': 'item', 'checklistId': 'check', 'cardId': 'source',
@@ -585,7 +586,7 @@ def run(request, token, db):
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
-            extra, completed = con.execute('SELECT extra_json,dueComplete FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
+            extra, completed, color = con.execute('SELECT extra_json,dueComplete,color FROM cards WHERE boardId=? AND title=?', (board, title)).fetchone()
             due, assignee = con.execute("SELECT i.dueAt,i.assigneeId FROM checklist_items i JOIN cards c ON c.id=i.cardId "
                                "WHERE c.boardId=? AND c.title=? AND i.title='Approve'", (board, title)).fetchone()
         assert due == ('2026-12-10T12:00:00.000Z' if 'dates' in fields else None), due
@@ -597,6 +598,7 @@ def run(request, token, db):
         assert outside_assignee is None, outside_assignee
         assert bool(completed) == ('dates' in fields), completed
         stored = json.loads(extra)
+        assert color == '#245789' and stored.get('cardKind') == 'story', (color, stored)
         assert stored.get('watchers') == expected, stored
         assert stored.get('reminderAt') == ('2026-12-02T08:00:00.000Z' if 'dates' in fields else None), stored
     print('PASS: existing-board imports preserve destination watchers and reminder dates by field selection')
