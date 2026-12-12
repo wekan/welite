@@ -15817,6 +15817,7 @@ begin
       if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
         DefaultList:=NewId;
+        Inc(CreatedLists);
         SortSql:='0';
         if TargetBoard<>'' then
           SortSql:='(SELECT COALESCE(MAX(sort),-1)+1 FROM lists WHERE boardId='+Board+')';

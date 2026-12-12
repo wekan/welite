@@ -770,7 +770,7 @@ def run(request, token, db):
                                       'cards': [{'_id': 'fallback', 'title': 'New default list card'}],
                                   }, ['board-header']]).encode(),
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
-        assert status == 200 and 'result' in json.loads(body), (status, body)
+        assert status == 200 and json.loads(body)['result']['lists'] == 1, (status, body)
         with sqlite3.connect(db) as con:
             placement = con.execute(
                 "SELECT l.swimlaneId,c.swimlaneId,l.sort FROM cards c JOIN lists l ON l.id=c.listId "
