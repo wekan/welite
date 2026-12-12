@@ -35,7 +35,7 @@ def run(request, token, db):
             dict(id=4, name='Second', status='closed'),
         ],
         'elements': [
-            dict(id=1, subject='Multiple', spentTime='PT1H30M0.36S', wekanLabels=['Ready', 'priority:High'], wekanLabelColors=[dict(name='Ready', color='#994466')], wekanChecklists=[checklist, empty_checklist], wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanRecurrence='weekly', wekanSwimlane='Delivery', wekanCardColor='#245789',
+            dict(id=1, subject='Multiple', wekanBlocked=True, wekanBlockedReason='Waiting for review', spentTime='PT1H30M0.36S', wekanLabels=['Ready', 'priority:High'], wekanLabelColors=[dict(name='Ready', color='#994466')], wekanChecklists=[checklist, empty_checklist], wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanRecurrence='weekly', wekanSwimlane='Delivery', wekanCardColor='#245789',
                  wekanEndAt='2026-12-02T10:00:00Z', wekanReceivedAt='2026-12-01T10:00:00Z', wekanReminderAt='2026-12-02T09:00:00+01:00', description={'raw': ''},
                  _embedded={'relations': [relation], 'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
@@ -74,10 +74,6 @@ def run(request, token, db):
             with sqlite3.connect(db) as con:
                 description, = con.execute('SELECT description FROM boards WHERE id=?', (board,)).fetchone()
             assert description == 'Project overview', description
-            with sqlite3.connect(db) as con:
-                flow = json.dumps({'blocked': True, 'blockedReason': 'Waiting for review'})
-                con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.flow',json(?)) "
-                            "WHERE boardId=? AND title='Multiple'", (flow, board))
             for fields, expected in [('description', {'raw': 'Project overview'}), ('board-header', None)]:
                 selection = urlencode(dict(token=token, fields=fields))
                 result, _, exported = request('GET', f'/api/boards/{board}/export/openproject?' + selection)
@@ -132,6 +128,7 @@ def run(request, token, db):
         assert multiple['wekanRecurrence'] == 'weekly', multiple
         assert multiple['wekanReminderAt'] == '2026-12-02T08:00:00.000Z', multiple
         assert multiple['spentTime'] == 'PT1.5001H', multiple
+        assert multiple['wekanBlocked'] is True and multiple['wekanBlockedReason'] == 'Waiting for review', multiple
         relations = multiple['_embedded']['relations']
         cleared = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Cleared')
         assert 'spentTime' not in cleared, cleared

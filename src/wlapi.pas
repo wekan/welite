@@ -7534,6 +7534,9 @@ begin
       AddDate(Package,Card,'wekanReminderAt','reminderAt');
       Value:=Package.Find('wekanCardColor');
       if Value is TJSONString then Card.Add('color',Value.Clone);
+      Value:=Package.Find('wekanBlocked');
+      if (Value is TJSONBoolean) and Value.AsBoolean then
+        Card.Add('openProjectFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Package,'wekanBlockedReason')]));
       Value:=Package.Find('wekanDueComplete');
       if Value is TJSONBoolean then Card.Add('dueComplete',Value.Clone);
       Name:=Str(Package,'wekanRecurrence');
@@ -14438,6 +14441,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       end;
       Key:=Text(Entry,'recurrenceInterval');
       if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
+      if SourceFormat='openproject' then
+      begin
+        Field:=Entry.Find('openProjectFlow');
+        if Field is TJSONObject then Extra.Add('flow',Field.Clone);
+      end;
       Field:=Entry.Find('reminderAt');
       if (Field is TJSONString) and CardDateSql(Field,Key) and (Key<>'NULL') then
         Extra.Add('reminderAt',Copy(Key,2,Length(Key)-2));
