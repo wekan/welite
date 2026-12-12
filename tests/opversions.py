@@ -153,6 +153,12 @@ def run(request, token, db):
         assert links['Multiple']['version']['title'] == 'Second', links
         assert links['Multiple']['status']['title'] == 'Review', links
         assert 'version' not in links['Cleared'] and 'targetVersions' not in links['Cleared'], links
+        status, _, native_body = request('GET', f'/api/boards/{board}/export?' + urlencode(dict(token=token)))
+        assert status == 200, (status, native_body)
+        native = json.loads(native_body)
+        cleared_card = next(row for row in native['cards'] if row['title'] == 'Cleared')
+        cleared_scrum = cleared_card.get('scrum', {})
+        assert not cleared_scrum.get('releaseId') and not cleared_scrum.get('releaseIds'), cleared_card
         assert links['Legacy']['version']['title'] == 'First', links
     print('PASS: OpenProject target versions survive native HTTP import, export and reimport')
     status, _, body = request('GET', f'/api/boards/{board}/export/gitlab?' + query)

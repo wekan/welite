@@ -70,7 +70,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Export target version labels when a card has no release assignments.
   HTTP tests with linked and CLI SQLite verify that reimport resolves the
-  title to a release.
+  title to a release. Both backends verify that an explicit empty target list
+  suppresses the legacy version link and leaves the card unassigned.
 
 ## OpenProject observed versions
 
