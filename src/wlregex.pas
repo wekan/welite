@@ -1062,6 +1062,30 @@ var
     OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches:SizeInt;
     Captures:array of TCaptureSpan;
 
+    function IsFixedBranch(const Segment:string):Boolean;
+    var Position,Closing:SizeInt;
+    begin
+      Position:=1;
+      while Position<=Length(Segment) do
+      begin
+        if Segment[Position]='{' then
+        begin
+          if Position=1 then Exit(False);
+          Closing:=PosEx('}',Segment,Position+1);
+          if Closing<=Position+1 then Exit(False);
+          Inc(Position);
+          while Position<Closing do
+          begin
+            if not (Segment[Position] in ['0'..'9']) then Exit(False);
+            Inc(Position);
+          end;
+        end
+        else if Segment[Position] in [#92,'.','^','$','*','+','?','(',')','[',']','}','|'] then Exit(False);
+        Inc(Position);
+      end;
+      Result:=True;
+    end;
+
     function IsLiteral(const Segment:string):Boolean;
     var C:Char;
     begin
@@ -1125,7 +1149,7 @@ var
     for Index:=1 to Length(Inner)+1 do
       if (Index>Length(Inner)) or (Inner[Index]='|') then
       begin
-        if not IsLiteral(Copy(Inner,First,Index-First)) then Exit;
+        if not IsFixedBranch(Copy(Inner,First,Index-First)) then Exit;
         if Branches>0 then Expanded:=Expanded+'|';
         Inc(Branches);
         Expanded:=Expanded+LeadingAnchor+Prefix+Copy(Inner,First,Index-First)+Suffix+TrailingAnchor;
