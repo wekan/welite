@@ -7369,6 +7369,7 @@ begin
       AddDate(Package,Card,'dueDate','dueAt'); AddDate(Package,Card,'startDate','startAt');
       AddDate(Package,Card,'createdAt','createdAt'); AddDate(Package,Card,'updatedAt','modifiedAt');
       AddDate(Package,Card,'wekanEndAt','endAt');
+      AddDate(Package,Card,'wekanReceivedAt','receivedAt');
       Value:=Package.Find('wekanCardColor');
       if Value is TJSONString then Card.Add('color',Value.Clone);
       Value:=Package.Find('wekanDueComplete');

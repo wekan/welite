@@ -28,7 +28,7 @@ def run(request, token, db):
         ],
         'elements': [
             dict(id=1, subject='Multiple', wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanSwimlane='Delivery', wekanCardColor='#245789',
-                 wekanEndAt='2026-12-02T10:00:00Z', description={'raw': ''},
+                 wekanEndAt='2026-12-02T10:00:00Z', wekanReceivedAt='2026-12-01T10:00:00Z', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
@@ -57,6 +57,7 @@ def run(request, token, db):
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
         assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
         assert multiple['wekanEndAt'] == '2026-12-02T10:00:00.000Z', multiple
+        assert multiple['wekanReceivedAt'] == '2026-12-01T10:00:00.000Z', multiple
         assert multiple['wekanDueComplete'] is True, multiple
         assert multiple['wekanCardColor'] == '#245789', multiple
         assert multiple['wekanSwimlane'] == 'Delivery', multiple

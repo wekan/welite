@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## OpenProject card received timestamps
+
+- Preserve the card received timestamp through HTTP import, export and reimport.
+
 ## OpenProject board lists
 
 - Preserve empty lists and board list order through HTTP import, export and
