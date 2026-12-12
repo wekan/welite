@@ -1054,12 +1054,14 @@ var
         if Pattern[I]<>'|' then EndAnchored:=False;
         if Escaped then
         begin
+          if not InClass and (Pattern[I]='z') and (Depth=0) then EndAnchored:=True;
           Escaped:=False;
           Continue;
         end;
         if Pattern[I]=#92 then
         begin
-          if not InClass and (I<Length(Pattern)) and not (Pattern[I+1] in LiteralEscapeBytes) then Exit;
+          if not InClass and (I<Length(Pattern)) and
+            not (Pattern[I+1] in (LiteralEscapeBytes+['A','z'])) then Exit;
           Escaped:=True;
           Continue;
         end;
@@ -1092,7 +1094,8 @@ var
       end;
       if (Depth<>0) or InClass or Escaped then Exit;
       Candidate:=Copy(Pattern,Start,I-Start);
-      if (Length(Candidate)<2) or (Candidate[1]<>'^') or not EndAnchored then Exit;
+      if (Length(Candidate)<2) or not EndAnchored or
+        ((Candidate[1]<>'^') and (Copy(Candidate,1,2)<>#92+'A')) then Exit;
       EndAnchored:=False;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));

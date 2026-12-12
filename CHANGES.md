@@ -36,7 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   groups inside branches preserve the numbered capture positions. Escaped pipes
   and pipes in simple character classes stay within their branch. Invalid later
   branches reject the pattern even if an earlier branch matches. An escaped
-  dollar remains literal when checking branch anchors.
+  dollar remains literal when checking branch anchors. Accept absolute start
+  and end anchors in wide captured alternatives.
 
 ## Closed sprint history in Jira imports
 
