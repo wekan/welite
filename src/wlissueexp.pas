@@ -752,6 +752,7 @@ begin
       CopyDate(Card,Entry,'dueAt','dueDate');
       CopyDate(Card,Entry,'startAt','startDate');
       CopyDate(Card,Entry,'createdAt','createdAt');
+      CopyDate(Card,Entry,'modifiedAt','updatedAt');
       PeopleCount:=0;
       for Key in ['assignees','members'] do
       begin

@@ -24,7 +24,7 @@ def run(request, token, db):
             dict(id=4, name='Second', status='closed'),
         ],
         'elements': [
-            dict(id=1, subject='Multiple', description={'raw': ''},
+            dict(id=1, subject='Multiple', updatedAt='2026-12-01T10:00:00.000Z', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
@@ -40,7 +40,7 @@ def run(request, token, db):
         status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(payload).encode())
         assert status == 200, (attempt, status, body)
         board = json.loads(body)['_id']
-        query = urlencode(dict(token=token, fields='scrum'))
+        query = urlencode(dict(token=token, fields='scrum,dates'))
         status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
@@ -53,12 +53,18 @@ def run(request, token, db):
         assert links['Legacy']['version']['title'] == 'First', links
     print('PASS: OpenProject target versions survive native HTTP import, export and reimport')
     with sqlite3.connect(db) as con:
+        con.execute("UPDATE cards SET modifiedAt=? WHERE boardId=? AND title='Multiple'",
+                    ('2026-12-01T10:00:00.000Z', board))
+
+    with sqlite3.connect(db) as con:
         con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum') WHERE boardId=?", (board,))
     status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
     assert status == 200, (status, body)
     export = json.loads(body)['_embedded']
     assert {version['name'] for version in export['versions']} == {'First', 'Second', 'Ignored'}, export
     assert all('version' not in row['_links'] for row in export['elements']), export
+    multiple = next(row for row in export['elements'] if row['subject'] == 'Multiple')
+    assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
     import_query = urlencode(dict(token=token, source='openproject'))
     status, _, body = request('POST', '/api/boards/import?' + import_query,
                               json.dumps({'_embedded': export}).encode())
