@@ -116,7 +116,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   keeps its branch on the first line when mixed with line-start branches. A
   trailing `\z` keeps its branch on the final line when mixed with line-end
   branches. Capture numbering stays consistent across lines. A trailing
-  `\Z` can also match immediately before the final LF.
+  `\Z` can also match immediately before the final LF. Shared Chromium
+  coverage checks absolute-end and ordinary line-end captures in both card views.
 
 ## Closed sprint history in Jira imports
 
