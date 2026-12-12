@@ -10,6 +10,7 @@ def run(request, token, db):
 
     def sprint(number, name, status):
         return dict(id=number, name=name, description={'raw': 'Sprint goal'},
+                    startDate='2026-12-01', finishDate='2026-12-10',
                     _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
 
     payload = {'_embedded': {
@@ -18,7 +19,7 @@ def run(request, token, db):
             sprint(2, 'Completed without snapshots', 'completed'),
         ]},
         'versions': [
-            dict(id=1, name='First', status='open'),
+            dict(id=1, name='First', status='open', startDate='2026-12-01', endDate='2026-12-31'),
             dict(id=3, name='Ignored', status='open'),
             dict(id=4, name='Second', status='closed'),
         ],
@@ -73,4 +74,8 @@ def run(request, token, db):
         ('Unassigned sprint', 'Sprint goal'),
     ], restored
     assert all('sprint' not in row['_links'] for row in restored['elements']), restored
+    planned = restored['sprints'][0]
+    assert (planned['startDate'], planned['finishDate']) == ('2026-12-01', '2026-12-10'), planned
+    first = next(row for row in restored['versions'] if row['name'] == 'First')
+    assert (first['startDate'], first['endDate']) == ('2026-12-01', '2026-12-31'), first
     print('PASS: unassigned OpenProject versions and sprints survive native HTTP export and reimport')

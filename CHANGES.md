@@ -8,7 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - OpenProject board exports and reimports retain standalone planning records
   even when no card has an assignment. The HTTP regression covers versions
-  and planned sprints, and verifies that completed sprints without snapshots
+  and planned sprints, including their start and end dates, and verifies
+  that completed sprints without snapshots
   are skipped.
 
 - Preserve locked version status and sharing through HTTP import, export,
