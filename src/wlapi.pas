@@ -7439,6 +7439,29 @@ begin
     ImportBacklogRanks;
     ApplyColors('wekanSwimlaneColors',Lanes);
     ApplyColors('wekanListColors',Lists);
+    if Source is TJSONObject then
+    begin
+      Data:=TJSONObject(Source).Find('wekanListLimits');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          Value:=Data.Items[I];
+          if not (Value is TJSONObject) then Continue;
+          Name:=Str(TJSONObject(Value),'title');
+          Relations:=TJSONObject(Value).Find('value');
+          if not (Relations is TJSONNumber) then Continue;
+          Hours:=Relations.AsFloat;
+          if IsNan(Hours) or (Hours<=0) or (Hours>MaxInt) or (Hours<>Trunc(Hours)) then Continue;
+          for J:=0 to Lists.Count-1 do
+            if Lists.Objects[J].Get('title','')=Name then
+            begin
+              Lists.Objects[J].Delete('wipLimit');
+              Lists.Objects[J].Add('wipLimit',TJSONObject.Create(['value',Trunc(Hours),
+                'enabled',TJSONObject(Value).Get('enabled',False),'soft',TJSONObject(Value).Get('soft',False)]));
+              Break;
+            end;
+        end;
+    end;
     ReadStandalonePlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
     ReadStandalonePlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
     if (PlanningCards.Count=0) and (Versions.Count=0) and (Sprints.Count=0) then Board.Delete('scrumTransfer');

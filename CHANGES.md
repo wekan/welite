@@ -9,6 +9,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Preserve empty lists and board list order through HTTP import, export and
   reimport. A work package can name its WeKan list separately from its status.
 - Preserve list colors, including those on empty lists, in the same round trip.
+- Preserve work-in-progress limit values and their enabled and soft flags.
 
 ## OpenProject card swimlanes
 

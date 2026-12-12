@@ -13,7 +13,8 @@ def run(request, token, db):
                     startDate='2026-12-01', finishDate='2026-12-10',
                     _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
 
-    payload = {'wekanListColors': [dict(title='Empty list', color='#994466')],
+    limit = dict(title='Empty list', value=7, enabled=False, soft=True)
+    payload = {'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
                'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
                'wekanSwimlaneColors': [dict(title='Empty lane', color='#245789')], '_embedded': {
         'sprints': {'elements': [
@@ -50,6 +51,7 @@ def run(request, token, db):
         assert payload['wekanSwimlanes'] == ['Empty lane', 'Delivery', 'Default'], payload
         assert payload['wekanLists'] == ['Empty list', 'Review', 'Work packages'], payload
         assert payload['wekanListColors'] == [dict(title='Empty list', color='#994466')], payload
+        assert limit in payload['wekanListLimits'], payload
         assert payload['wekanSwimlaneColors'] == [dict(title='Empty lane', color='#245789')], payload
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')

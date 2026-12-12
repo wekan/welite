@@ -530,7 +530,7 @@ end;
 
 function OpenProjectExport(Board:TJSONObject):string;
 var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Blockers,Details:TJSONObject;
-  Cards,Elements,Comments,Activities,Definitions,Relations,LaneTitles,LaneRows,LaneColors,ListTitles:TJSONArray;
+  Cards,Elements,Comments,Activities,Definitions,Relations,LaneTitles,ListTitles,ListRows,ListLimits:TJSONArray;
   Values:TJSONData; Ranked:TStringList;
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
@@ -743,6 +743,27 @@ begin
     end;
     IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
     AddContainerColors('lists','wekanListColors');
+    ListRows:=Board.Arrays['lists'];
+    ListLimits:=TJSONArray.Create;
+    for I:=0 to ListRows.Count-1 do
+    begin
+      Row:=ListRows.Objects[I];
+      Values:=Row.Find('wipLimit');
+      if Row.Get('archived',False) then Continue;
+      if Values is TJSONObject then
+      begin
+        J:=TJSONObject(Values).Get('value',0);
+        if J>0 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',J,
+          'enabled',TJSONObject(Values).Get('enabled',False),'soft',TJSONObject(Values).Get('soft',False)]));
+      end
+      else
+      begin
+        J:=Row.Get('wip_value',0);
+        if J>0 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',J,
+          'enabled',Row.Get('wip_enabled',0)=1,'soft',Row.Get('wip_soft',0)=1]));
+      end;
+    end;
+    if ListLimits.Count>0 then Output.Add('wekanListLimits',ListLimits) else ListLimits.Free;
     AddContainerColors('swimlanes','wekanSwimlaneColors');
     if Lanes.Count>0 then
     begin
