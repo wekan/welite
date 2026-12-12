@@ -1144,7 +1144,8 @@ var
     ClassBytes,PropertyKinds:TClassBytes;
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
-    Negated:Boolean;
+    Range:TClassRange;
+    Negated,ContainsLF:Boolean;
     Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom:Boolean;
   begin
     Result:=False;
@@ -1232,8 +1233,11 @@ var
             if not ParseBracketClass(Pattern,ClassStart,I,False,ClassBytes,PropertyKinds,
               ClassRanges,ClassCategories,Negated) then Exit;
             // Keep the line split only when the class cannot match LF.
-            BranchLineSafe:=BranchLineSafe and (PropertyKinds=[]) and (ClassCategories=[]) and
-              ((#10 in ClassBytes)=Negated);
+            ContainsLF:=(#10 in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,10) or
+              (ScalarCategory(10) in ClassCategories);
+            for Range in ClassRanges do
+              if (Range.First<=10) and (Range.Last>=10) then ContainsLF:=True;
+            BranchLineSafe:=BranchLineSafe and (ContainsLF=Negated);
           end;
           Continue;
         end;

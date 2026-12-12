@@ -100,7 +100,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Quoted pipes and parentheses stay literal beside variable-width atoms in
   line-anchored captured alternatives. Horizontal whitespace and non-vertical
   whitespace are eligible for line splitting. First-match alternatives also
-  accept newline escapes such as `\R`.
+  accept newline escapes such as `\R`. Bracket classes with whitespace
+  properties can use line splitting when the complete class excludes LF.
 
 ## Closed sprint history in Jira imports
 

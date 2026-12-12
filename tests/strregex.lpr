@@ -769,6 +769,10 @@ begin
     '[$1/$2]','[a '+#9+'b/]'+#10+'[/123]');
   ExpectReplacement('first'+#13+#10+'second','^(first)\R(second)|(else)','m',
     '[$1/$2/$3]','[first/second/]');
+  ExpectReplacement('a '+#9+'b'+#10+'123','^(a[\h]+b)$|^(\d+)$','gm',
+    '[$1/$2]','[a '+#9+'b/]'+#10+'[/123]');
+  ExpectReplacement('a bb'+#10+'123','^(a[^\v]+)$|^(\d+)$','gm',
+    '[$1/$2]','[a bb/]'+#10+'[/123]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
