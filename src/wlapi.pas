@@ -7993,6 +7993,37 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     DateText:=NormalizeJiraTimestamp(Str(FromRow,SourceKey));
     if DateText<>'' then ToRow.Add(TargetKey,DateText);
   end;
+  procedure ReadChecklists;
+  var SourceChecks, SourceItems, Check, Item, Done:TJSONData; K,N:Integer; CheckId,Title:string;
+  begin
+    SourceChecks:=Issue.Find('wekanChecklists');
+    if not (SourceChecks is TJSONArray) then Exit;
+    for K:=0 to SourceChecks.Count-1 do
+    begin
+      Check:=SourceChecks.Items[K];
+      if not (Check is TJSONObject) then Continue;
+      Title:=Trim(Str(TJSONObject(Check),'title'));
+      if Title='' then Title:='Checklist';
+      CheckId:=Id+':check:'+IntToStr(K);
+      Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title',Title,'sort',K]));
+      SourceItems:=TJSONObject(Check).Find('items');
+      if not (SourceItems is TJSONArray) then Continue;
+      for N:=0 to SourceItems.Count-1 do
+      begin
+        Item:=SourceItems.Items[N];
+        if not (Item is TJSONObject) then Continue;
+        Title:=Trim(Str(TJSONObject(Item),'title'));
+        if Title='' then Continue;
+        Done:=TJSONObject(Item).Find('done');
+        Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(N),'checklistId',CheckId,
+          'cardId',Id,'title',Title,'sort',N,'isFinished',(Done is TJSONBoolean) and Done.AsBoolean]));
+        AddDate(TJSONObject(Item),Items.Objects[Items.Count-1],'due','dueAt');
+        Title:=ImportAuthorIdentity(Authors,Trim(Str(TJSONObject(Item),'assignee')));
+        if Title<>'' then Items.Objects[Items.Count-1].Add('assigneeId',Title);
+      end;
+    end;
+  end;
+
   function ReadTime(const NestedKey,FlatKey:string):TJSONData;
   var Tracking:TJSONObject; Value:TJSONData; Seconds:Double;
   begin
@@ -8542,19 +8573,24 @@ begin
         if Author<>'' then Part.Add('userId',Author);
         Comments.Add(Part); AddDate(Entry,Part,'created','createdAt');
       end;
-      Data:=JiraFields.Find('subtasks');
-      if (Data is TJSONArray) and (Data.Count>0) then
+      Data:=Issue.Find('wekanChecklists');
+      if (Data is TJSONArray) and (Data.Count>0) then ReadChecklists
+      else
       begin
-        CheckId:=Id+':subtasks';
-        Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title','Subtasks','sort',0]));
-        for J:=0 to Data.Count-1 do
+        Data:=JiraFields.Find('subtasks');
+        if (Data is TJSONArray) and (Data.Count>0) then
         begin
-          if not (Data.Items[J] is TJSONObject) then Continue;
-          Entry:=TJSONObject(Data.Items[J]); Part:=Obj(Entry,'fields');
-          SubtaskTitle:=Str(Part,'summary'); Name:=Entry.Get('key','');
-          if Name<>'' then SubtaskTitle:='['+Name+'] '+SubtaskTitle;
-          Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(J),'checklistId',CheckId,'title',SubtaskTitle,
-            'sort',J,'isFinished',Str(Obj(Obj(Part,'status'),'statusCategory'),'key')='done']));
+          CheckId:=Id+':subtasks';
+          Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title','Subtasks','sort',0]));
+          for J:=0 to Data.Count-1 do
+          begin
+            if not (Data.Items[J] is TJSONObject) then Continue;
+            Entry:=TJSONObject(Data.Items[J]); Part:=Obj(Entry,'fields');
+            SubtaskTitle:=Str(Part,'summary'); Name:=Entry.Get('key','');
+            if Name<>'' then SubtaskTitle:='['+Name+'] '+SubtaskTitle;
+            Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(J),'checklistId',CheckId,'title',SubtaskTitle,
+              'sort',J,'isFinished',Str(Obj(Obj(Part,'status'),'statusCategory'),'key')='done']));
+          end;
         end;
       end;
     end;

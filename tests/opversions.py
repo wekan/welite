@@ -240,6 +240,7 @@ def run(request, token, db):
         row = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
         assert row['wekanCardKind'] == 'story' and row['wekanSplitDone'] is True, row
         assert row['wekanBlocked'] is True and row['wekanBlockedReason'] == 'Waiting for review', row
+        assert {check['title'] for check in row['wekanChecklists']} == {'Review', 'Empty checklist'}, row
         assert row['wekanDueComplete'] is True, row
         assert row['wekanCardDates']['reminderAt'] == '2026-12-02T08:00:00.000Z', row
         assert row['wekanCardDates']['recurrence'] == 'weekly', row
@@ -324,6 +325,7 @@ def run(request, token, db):
         assert restored_card['cardKind'] == 'story' and restored_card['splitDone'] is True, restored_card
         assert any(lane['_id'] == restored_card['swimlaneId'] and lane['title'] == 'Delivery'
                    for lane in native['swimlanes']), restored_card
+        assert {check['title'] for check in native['checklists'] if check['cardId'] == restored_card['_id']} == {'Review', 'Empty checklist'}, native['checklists']
         assert not restored_card['dueComplete'], restored_card
         assert restored_card['reminderAt'] == '2026-12-02T08:00:00.000Z', restored_card
         assert restored_card['recurrenceInterval'] == 'weekly', restored_card

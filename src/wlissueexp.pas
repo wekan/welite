@@ -69,6 +69,38 @@ begin
   Ranked.CustomSort(@CompareExportBacklogRank);
 end;
 
+procedure AddPortableChecklists(Board,Entry,People:TJSONObject; const CardId:string; IncludePeople,IncludeDates:Boolean);
+  var Checks, Items, OutChecks, OutItems:TJSONArray; Check, Item:TJSONObject;
+    K,N:Integer; CheckId,Assignee:string; Finished:TJSONData;
+  begin
+    Checks:=Board.Get('checklists',TJSONArray(nil));
+    Items:=Board.Get('checklistItems',TJSONArray(nil));
+    if Checks=nil then Exit;
+    OutChecks:=TJSONArray.Create;
+    for K:=0 to Checks.Count-1 do
+    begin
+      Check:=Checks.Objects[K];
+      if Check.Get('cardId','')<>CardId then Continue;
+      CheckId:=Check.Get('_id','');
+      OutItems:=TJSONArray.Create;
+      OutChecks.Add(TJSONObject.Create(['title',Check.Get('title',''),'items',OutItems]));
+      if Items=nil then Continue;
+      for N:=0 to Items.Count-1 do
+      begin
+        Item:=Items.Objects[N];
+        if Item.Get('checklistId','')<>CheckId then Continue;
+        Finished:=Item.Find('isFinished');
+        OutItems.Add(TJSONObject.Create(['title',Item.Get('title',''),'done',
+          ((Finished is TJSONBoolean) and Finished.AsBoolean) or
+          ((Finished is TJSONNumber) and (Finished.AsInteger=1))]));
+        if IncludeDates then CopyDate(Item,OutItems.Objects[OutItems.Count-1],'dueAt','due');
+        Assignee:=People.Get(Item.Get('assigneeId',''),'');
+        if IncludePeople and (Assignee<>'') then OutItems.Objects[OutItems.Count-1].Add('assignee',Assignee);
+      end;
+    end;
+    if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
+  end;
+
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers:TJSONArray;
@@ -470,6 +502,7 @@ begin
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
       Issue:=TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]);
       Issues.Add(Issue);
+      AddPortableChecklists(Board,Issue,People,Id,IncludePeople,IncludeDates);
       if IncludeDates then
       begin
         Dates:=TJSONObject.Create;
@@ -667,38 +700,6 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     AddCollectionLinks('categories','OpenProject category: ','category');
     if Names.Count>0 then Entry.Add('wekanLabels',Names) else Names.Free;
     if Colors.Count>0 then Entry.Add('wekanLabelColors',Colors) else Colors.Free;
-  end;
-
-  procedure AddChecklists;
-  var Checks, Items, OutChecks, OutItems:TJSONArray; Check, Item:TJSONObject;
-    K,N:Integer; CheckId,Assignee:string; Finished:TJSONData;
-  begin
-    Checks:=Board.Get('checklists',TJSONArray(nil));
-    Items:=Board.Get('checklistItems',TJSONArray(nil));
-    if Checks=nil then Exit;
-    OutChecks:=TJSONArray.Create;
-    for K:=0 to Checks.Count-1 do
-    begin
-      Check:=Checks.Objects[K];
-      if Check.Get('cardId','')<>CardId then Continue;
-      CheckId:=Check.Get('_id','');
-      OutItems:=TJSONArray.Create;
-      OutChecks.Add(TJSONObject.Create(['title',Check.Get('title',''),'items',OutItems]));
-      if Items=nil then Continue;
-      for N:=0 to Items.Count-1 do
-      begin
-        Item:=Items.Objects[N];
-        if Item.Get('checklistId','')<>CheckId then Continue;
-        Finished:=Item.Find('isFinished');
-        OutItems.Add(TJSONObject.Create(['title',Item.Get('title',''),'done',
-          ((Finished is TJSONBoolean) and Finished.AsBoolean) or
-          ((Finished is TJSONNumber) and (Finished.AsInteger=1))]));
-        CopyDate(Item,OutItems.Objects[OutItems.Count-1],'dueAt','due');
-        Assignee:=People.Get(Item.Get('assigneeId',''),'');
-        if IncludePeople and (Assignee<>'') then OutItems.Objects[OutItems.Count-1].Add('assignee',Assignee);
-      end;
-    end;
-    if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
   end;
 
   procedure AddContainerColors(const Collection, OutputKey:string);
@@ -997,7 +998,7 @@ begin
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
       AddCustomFields;
-      AddChecklists;
+      AddPortableChecklists(Board,Entry,People,CardId,IncludePeople,True);
       AddLabels;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Entry.Add('wekanSwimlane',Name);
