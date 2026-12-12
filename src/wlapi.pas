@@ -14078,7 +14078,7 @@ end;
 procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = '');
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
-var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId,ListTitle:string;
+var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId,ListTitle,LaneTitle:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J,CreatedLists,CreatedSwimlanes:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
@@ -15711,6 +15711,12 @@ begin
       for J:=0 to RowOrder.Count-1 do
       begin
         Row:=TJSONObject(RowOrder.Objects[J]);LaneId:=Mapped(0,Text(Row,'_id'),True);
+        if TargetBoard='' then LaneTitle:=Text(Row,'title','Default')
+        else
+        begin
+          LaneTitle:=Text(Row,'title');
+          if LaneTitle='' then LaneTitle:='Swimlane';
+        end;
         if DefaultLane='' then DefaultLane:=LaneId;
         Inc(CreatedSwimlanes);
         SortSql := SortValue(Row,IntToStr(J));
@@ -15718,7 +15724,7 @@ begin
         else if TargetBoard <> '' then
           SortSql := '(SELECT COALESCE(MAX(sort),-1)+1 FROM swimlanes WHERE boardId='+Board+')';
         Sql:=Sql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt,modifiedAt,color,archived,archivedAt,updatedAt) VALUES('+QuotedStr(LaneId)+
-          ','+Board+','+QuotedStr(Text(Row,'title','Default'))+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
+          ','+Board+','+QuotedStr(LaneTitle)+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
           ImportedDate(Row,'modifiedAt','NULL',True)+','+
           ImportedColor(Row)+','+BooleanValue(Row,'archived')+','+
           ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+'); ';

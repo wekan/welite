@@ -78,7 +78,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card placement in existing-board imports
 
-- Scoped imports use the title `List` for untitled lists, including when looking for an active list to reuse.
+- Scoped imports use the title `List` for untitled lists, including when looking for an active list to reuse. Untitled swimlanes use `Swimlane`.
 
 - Existing-board imports accept partial exports without a source board title. HTTP coverage verifies that imports with omitted or blank titles are rejected when submitted to create a board.
 

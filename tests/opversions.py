@@ -684,6 +684,17 @@ def run(request, token, db):
     assert count == 1, count
 
     status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board}, {
+                                  'swimlanes': [{'_id': 'missing-title'}, {'_id': 'empty-title', 'title': ''}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and json.loads(body)['result']['swimlanes'] == 2, (status, body)
+    with sqlite3.connect(db) as con:
+        count, = con.execute("SELECT COUNT(*) FROM swimlanes WHERE boardId=? AND title='Swimlane'",
+                             (board,)).fetchone()
+    assert count == 2, count
+
+    status, _, body = request('POST', '/_methods/importScoped',
                               json.dumps([{'boardId': board, 'swimlaneId': 'scoped-selected-lane'}, {
                                   'title': 'List reuse',
                                   'lists': [{'_id': 'reuse-list', 'title': 'Scoped selected list'}],
