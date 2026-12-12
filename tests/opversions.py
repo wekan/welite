@@ -590,6 +590,24 @@ def run(request, token, db):
     assert placement == (target_list, active_lane), placement
 
     with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "
+                    "VALUES('scoped-selected-lane',?,'Selected lane',1000,0,'2026-12-01')", (board,))
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'swimlaneId': 'scoped-selected-lane'}, {
+                                  'title': 'Swimlane placement',
+                                  'lists': [{'_id': 'local-list', 'title': 'Scoped selected list'}],
+                                  'cards': [{'_id': 'local-card', 'listId': 'local-list',
+                                             'title': 'Scoped selected card'}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        placement = con.execute(
+            "SELECT l.swimlaneId,c.swimlaneId,l.title FROM cards c JOIN lists l ON l.id=c.listId "
+            "WHERE c.boardId=? AND c.title='Scoped selected card'", (board,)).fetchone()
+    assert placement == ('scoped-selected-lane', 'scoped-selected-lane', 'Scoped selected list'), placement
+
+    with sqlite3.connect(db) as con:
         con.execute("INSERT INTO lists(id,boardId,swimlaneId,title,sort,archived,createdAt) "
                     "VALUES('scoped-old-list',?,?,'Archived first',-100,1,'2026-12-01')", (board, active_lane))
         fallback_list, = con.execute(
