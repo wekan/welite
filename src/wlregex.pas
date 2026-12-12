@@ -9,7 +9,7 @@ type
   TOffsets=array[0..199] of SizeUInt;
   POffsets=^TOffsets;
 
-function ReplaceFrom(const Value,Pattern,Flags,Replacement:string;out Output:string; SearchByte:SizeInt; OuterNames:TStringArray=nil):Boolean;
+function ReplaceFrom(const Value,Pattern,Flags,Replacement:string;out Output:string; SearchByte:SizeInt; OuterNames:TStringArray=nil; OuterCaptureInBranch:Boolean=False):Boolean;
 const
   Caseless=$00000008; DollarEndOnly=$00000010; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
   NoMatch=-1; OutputLimit=1024*1024;
@@ -1064,6 +1064,13 @@ var
     Names:TStringArray;
     HasNames,Escaped:Boolean;
 
+    function ExpandedBranch(const Branch:string):string;
+    begin
+      if (Length(Captures)>0) and ((Prefix<>'') or (Suffix<>'')) then
+        Exit(LeadingAnchor+Prefix+'('+Branch+')'+Suffix+TrailingAnchor);
+      Result:=LeadingAnchor+Prefix+Branch+Suffix+TrailingAnchor;
+    end;
+
     function IsFixedBranch(const Segment:string; out Normalized:string):Boolean;
     var Position,Closing,CountStart,Comma:SizeInt; Lower,Upper:Integer;
     begin
@@ -1168,8 +1175,7 @@ var
       if (Prefix='') and (Suffix='') and (Length(Captures)=0) and
         (LeadingAnchor='') and (TrailingAnchor='') then
         Exit(ReplaceFrom(Value,Copy(Inner,First,CloseAt-First-1),Flags,Replacement,Output,SearchByte));
-      if ((Length(Captures)=0) and ((Prefix<>'') or (Suffix<>''))) or
-        ((Prefix='') and (Suffix='') and ((LeadingAnchor<>'') or (TrailingAnchor<>''))) then
+      if (Prefix<>'') or (Suffix<>'') or (LeadingAnchor<>'') or (TrailingAnchor<>'') then
       begin
         BranchText:=Copy(Inner,First,CloseAt-First-1);
         if (Pos('[',BranchText)>0) or (Pos(#92+'Q',BranchText)>0) or
@@ -1188,14 +1194,22 @@ var
               ')': Dec(BranchDepth);
               '|': if BranchDepth=0 then
                 begin
-                  Expanded:=Expanded+LeadingAnchor+Prefix+Copy(BranchText,BranchStart,Index-BranchStart)+Suffix+TrailingAnchor+'|';
+                  Expanded:=Expanded+ExpandedBranch(Copy(BranchText,BranchStart,Index-BranchStart))+'|';
                   BranchStart:=Index+1;
                 end;
             end;
         end;
+        if (Expanded<>'') and ((Prefix<>'') or (Suffix<>'')) then
+          for CaptureIndex:=0 to High(Captures) do
+            if (Captures[CaptureIndex].PrefixSize<>Length(Prefix)) or
+              (Captures[CaptureIndex].SuffixSize<>Length(Suffix)) then
+            begin
+              Expanded:='';
+              Break;
+            end;
         if Expanded<>'' then
-          Exit(ReplaceFrom(Value,Expanded+LeadingAnchor+Prefix+Copy(BranchText,BranchStart,MaxInt)+Suffix+TrailingAnchor,
-            Flags,Replacement,Output,SearchByte,Names));
+          Exit(ReplaceFrom(Value,Expanded+ExpandedBranch(Copy(BranchText,BranchStart,MaxInt)),
+            Flags,Replacement,Output,SearchByte,Names,(Length(Captures)>0) and ((Prefix<>'') or (Suffix<>''))));
       end;
       Inner:=Copy(Inner,First,CloseAt-First-1);
       if (Prefix='') and (Suffix='') and (Pos('|',Inner)>0) and
@@ -1299,10 +1313,10 @@ var
 
   function ReplaceAlternatives(const SourcePattern:string):Boolean;
   const NewlineScalars:array[0..7] of Integer=(0,10,11,12,13,$85,$2028,$2029);
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine,Cursor,MatchEnd,SearchBytes:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine,Cursor,MatchEnd,SearchBytes,BranchCaptureShift:Integer;
     Pattern,Directive,Separator,BSRDirective:string;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult,MatchedText:string;
+    Candidate,BranchReplacement,Name,OuterReference,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult,MatchedText:string;
     Marker,ControlValue,PropertyKind,LineBreak:Char;
     EscapeAt,DecodedEnd:SizeInt;
     CodePoint,NewlineScalar:Integer;
@@ -1415,6 +1429,7 @@ var
     BranchLineSafe:=True;
     Start:=1;
     Depth:=0;
+    BranchCaptureShift:=Ord(OuterCaptureInBranch);
     Names:=Copy(OuterNames);
     Total:=Length(OuterNames);
     HasNames:=False;
@@ -1567,8 +1582,11 @@ var
               if Copy(Pattern,I,3)='(?:' then SkipThrough:=I+2
               else
               begin
-                Inc(Total);
-                SetLength(Names,Total);
+                if not (OuterCaptureInBranch and (Depth=1)) then
+                begin
+                  Inc(Total);
+                  SetLength(Names,Total);
+                end;
                 if Copy(Pattern,I,2)='(?' then
                 begin
                   if Copy(Pattern,I,3)<>'(?<' then Exit;
@@ -1644,7 +1662,7 @@ var
         repeat
           Inc(SearchBytes,Length(Value));
           if SearchBytes>OutputLimit then Exit;
-          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+'$&'+Marker,Candidate,Start,OuterNames) then Exit;
+          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+'$&'+Marker,Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
           MatchAt:=Pos(Marker,Candidate);
           if MatchAt=0 then
           begin
@@ -1653,7 +1671,7 @@ var
           end;
           MatchEnd:=PosEx(Marker,Candidate,MatchAt+1)-1;
           if MatchEnd<MatchAt then Exit;
-          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+Replacement+Marker,Candidate,Start,OuterNames) then Exit;
+          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+Replacement+Marker,Candidate,Start,OuterNames,OuterCaptureInBranch) then Exit;
           J:=Pos(Marker,Candidate);
           Closing:=PosEx(Marker,Candidate,J+1);
           if (J=0) or (Closing=0) then Exit;
@@ -1801,6 +1819,7 @@ var
     Branch:=FirstBranch;
     Offset:=FirstOffset;
     BranchReplacement:='';
+    if OuterCaptureInBranch then OuterReference:='$01' else OuterReference:='$&';
     J:=1;
     while J<=Length(Replacement) do
     begin
@@ -1817,9 +1836,9 @@ var
               begin
                 if Names[Number]=Name then
                 begin
-                  if Number<Length(OuterNames) then BranchReplacement:=BranchReplacement+'$&'
+                  if Number<Length(OuterNames) then BranchReplacement:=BranchReplacement+OuterReference
                   else if (Number>=Offset) and (Number<Counts[Branch]) then
-                    BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+1]);
+                    BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+1+BranchCaptureShift]);
                 end;
               end;
             J:=Closing+1;
@@ -1839,9 +1858,9 @@ var
           end;
           if (Number>0) and (Number<=Total) then
           begin
-            if Number<=Length(OuterNames) then BranchReplacement:=BranchReplacement+'$&'
+            if Number<=Length(OuterNames) then BranchReplacement:=BranchReplacement+OuterReference
             else if (Number>Offset) and (Number<=Counts[Branch]) then
-              BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset]);
+              BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset+BranchCaptureShift]);
             Inc(J,Digits+1);
             Continue;
           end;

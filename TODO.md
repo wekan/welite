@@ -231,7 +231,7 @@ so a WeKan link opens the same page in WeLite.
   remaining regex metacharacter and flag support in String Template fields on
   hosts without PCRE2. Extend global captured alternatives to nested
   variable-width branches that combine enclosing and branch-local captures
-  under surrounding literals, and patterns beyond
+  with different spans under surrounding literals, and patterns beyond
   the current search budget.
   Extend cross-line multiline alternatives to nested variable-width branches.
   Extend unbounded repeats to nullable bodies with
