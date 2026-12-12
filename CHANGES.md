@@ -7,8 +7,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject recurrence
 
 - Include the card recurrence interval when Dates is selected for an
-  OpenProject export. Native HTTP tests verify that weekly recurrence
-  survives import, export and reimport.
+  OpenProject export. HTTP tests with linked and CLI SQLite verify that
+  weekly recurrence survives import, export and reimport, unsupported
+  yearly recurrence is ignored, and excluding Dates omits recurrence.
 
 ## OpenProject completion selection
 
