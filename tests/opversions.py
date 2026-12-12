@@ -149,6 +149,29 @@ def run(request, token, db):
                         "WHERE boardId=? AND json_extract(document,'$.name')='Unassigned sprint'", (board,))
     print('PASS: Jira exports the actual start date of closed sprints')
 
+    with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO _wl_scrum_sprints(id,boardId,document) VALUES(?,?,?)",
+                    ('jira-history-fixture', board, json.dumps(dict(
+                        _id='jira-history-fixture', name='Previous sprint', state='closed'))))
+        con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.scrum.pastSprintIds',json(?)) "
+                    "WHERE boardId=? AND title='Multiple'",
+                    (json.dumps(['jira-history-fixture', 'missing', 'jira-history-fixture']), board))
+    try:
+        status, _, body = request('GET', f'/api/boards/{board}/export/jira?' + query)
+        assert status == 200, (status, body)
+        jira = json.loads(body)
+        sprint_key, = [key for key, name in jira['names'].items() if name == 'Sprint']
+        issue = next(row['fields'] for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
+        assert [(row['name'], row['state']) for row in issue[sprint_key]] == [
+            ('Previous sprint', 'closed'), ('Unassigned sprint', 'future')], issue
+    finally:
+        with sqlite3.connect(db) as con:
+            con.execute("DELETE FROM _wl_scrum_sprints WHERE id='jira-history-fixture' AND boardId=?", (board,))
+            con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum.pastSprintIds') "
+                        "WHERE boardId=? AND title='Multiple'", (board,))
+    print('PASS: Jira exports closed sprint history before the current assignment')
+
+
 
     with sqlite3.connect(db) as con:
         release_state, = con.execute(

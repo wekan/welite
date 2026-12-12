@@ -314,8 +314,8 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
   end;
 
   procedure AddPlanning;
-  var Meta,Release,Version,Sprint:TJSONObject; Versions,Ids,Assigned:TJSONArray;
-    K:Integer; Key,DateText,Name,ReleaseId:string;
+  var Meta,Release,Version,Sprint:TJSONObject; Versions,Ids,Assigned:TJSONArray; SprintRows:TFPList;
+    K:Integer; Key,DateText,Name,ReleaseId,CurrentSprintId:string;
     procedure AddVersion(const Id:string);
     var N:Integer;
     begin
@@ -340,20 +340,35 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Comment,Tracking,Definitions
     if Key<>'' then Fields.Objects['status'].Add('statusCategory',TJSONObject.Create(['key',Key]));
     Meta:=Card.Get('scrum',TJSONObject(nil));
     if Meta=nil then Exit;
-    Sprint:=Sprints.Get(Meta.Get('sprintId',''),TJSONObject(nil));
-    if Sprint<>nil then
-    begin
-      if SprintKey='' then
+    CurrentSprintId:=Meta.Get('sprintId','');
+    SprintRows:=TFPList.Create;
+    try
+      Ids:=Meta.Get('pastSprintIds',TJSONArray(nil));
+      if Ids<>nil then
+        for K:=0 to Ids.Count-1 do
+        begin
+          if not (Ids.Items[K] is TJSONString) then Continue;
+          Sprint:=Sprints.Get(Ids.Strings[K],TJSONObject(nil));
+          if (Sprint=nil) or (Sprint.Get('state','')<>'closed') then Continue;
+          if SprintRows.IndexOf(Sprint)>=0 then Continue;
+          SprintRows.Add(Sprint);
+        end;
+      Sprint:=Sprints.Get(CurrentSprintId,TJSONObject(nil));
+      if (Sprint<>nil) and (SprintRows.IndexOf(Sprint)<0) then SprintRows.Add(Sprint);
+      if SprintRows.Count>0 then
       begin
-        SprintKey:=NextCustomField;
-        FieldNames.Add(SprintKey,'Sprint');
-        Schema.Add(SprintKey,TJSONObject.Create(['type','array','items','json',
-          'custom','com.pyxis.greenhopper.jira:gh-sprint']));
+        if SprintKey='' then
+        begin
+          SprintKey:=NextCustomField;
+          FieldNames.Add(SprintKey,'Sprint');
+          Schema.Add(SprintKey,TJSONObject.Create(['type','array','items','json',
+            'custom','com.pyxis.greenhopper.jira:gh-sprint']));
+        end;
+        Assigned:=TJSONArray.Create;
+        for K:=0 to SprintRows.Count-1 do Assigned.Add(TJSONObject(SprintRows[K]).Clone);
+        Fields.Add(SprintKey,Assigned);
       end;
-      Assigned:=TJSONArray.Create;
-      Assigned.Add(Sprint.Clone);
-      Fields.Add(SprintKey,Assigned);
-    end;
+    finally SprintRows.Free; end;
     Key:=Ranks.Get(Card.Get('_id',''),'');
     if Key<>'' then
     begin

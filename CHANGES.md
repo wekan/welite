@@ -8,6 +8,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Use the actual start timestamp for closed sprints when available, matching
   Weddy. Keep the planned start as the fallback.
+- Include each closed past sprint once, followed by the current assignment.
 
 ## Cancelled Scrum planning in external exports
 
