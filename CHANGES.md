@@ -69,7 +69,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject work package labels
 
 - Export distinct OpenProject label names in the work package label collection.
-  Import each native label once. Linked SQLite HTTP tests verify the round trip.
+  Import each native label once. HTTP tests with linked and CLI SQLite verify
+  the round trip.
 
 ## OpenProject category links
 
