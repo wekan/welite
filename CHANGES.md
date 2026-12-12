@@ -65,6 +65,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Support fixed repeats of escaped literals in those alternatives, including
   zero-count escapes and multibyte capture offsets. Fixed repeats also accept
   raw UTF-8 literals, with coverage for BMP and supplementary characters.
+  Verify multiline branches containing literal line breaks and accept fixed
+  repeats of unescaped punctuation and line breaks in captured alternatives.
 
 ## Closed sprint history in Jira imports
 

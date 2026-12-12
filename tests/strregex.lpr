@@ -705,6 +705,11 @@ begin
   ExpectReplacement('é𐐀猫','|(猫)','gu','[$1]','[]é[]𐐀[]猫[]');
   ExpectReplacement(StringOfChar('a',1200)+'z','(a{1200})|','g','X','XXzX');
   ExpectReplacement('ab','|(a)','g','[$1]','[]a[]b[]');
+  ExpectReplacement('skip'+#10+'head'+#10+'left'+#10+'right'+#10+'tail',
+    '^head\n(left)$|^(right)\ntail$','gm','[$1:$2]','skip'+#10+'[left:]'+#10+'[:right]');
+  ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
+  ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
+    '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
   ExpectReplacement('猫猫left 𐐀𐐀right','猫{2}(left)|(𐐀{2})right','gu','[$1:$2]','[left:] [:𐐀𐐀]');
   ExpectReplacement('left right','(猫{0}left)|(𐐀{0}right)','gu','[$1:$2]','[left:] [:right]');
   ExpectReplacement('猫猫left ..right','\x{732b}{2}(left)|\.{2}(right)','g','[$1:$2]','[left:] [:right]');

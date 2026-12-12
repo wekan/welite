@@ -1409,11 +1409,8 @@ var
             Encoded:=Encoded+Copy(Pattern,EscapeStart,AtomWidth);
             Continue;
           end;
-          if Pattern[Index] in ['a'..'z','A'..'Z','0'..'9','_'] then
-          begin
-            AtomStart:=Length(Encoded)+1;
-            AtomWidth:=1;
-          end;
+          AtomStart:=Length(Encoded)+1;
+          AtomWidth:=1;
           Inc(LiteralLength);
           Encoded:=Encoded+Pattern[Index];
         end;
