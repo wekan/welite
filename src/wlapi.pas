@@ -3443,7 +3443,7 @@ begin
         if Collection = 'checklistItems' then Remember(Row.Find('assigneeId'));
         if (Collection = 'cards') or (Collection = 'subtaskItems') then
         begin
-          for Key in ['members','assignees','requesters','assigners'] do Remember(Row.Find(Key));
+          for Key in ['members','assignees','requesters','assigners','watchers'] do Remember(Row.Find(Key));
           Remember(Row.FindPath('vote.positive'));
           Remember(Row.FindPath('vote.negative'));
         end;

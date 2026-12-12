@@ -78,6 +78,15 @@ def run(request, token, db):
                 assert result == 200, (fields, result, exported)
                 card = next(row for row in json.loads(exported)['_embedded']['elements'] if row['subject'] == 'Multiple')
                 assert card.get('_embedded', {}).get('watchers') == expected, (fields, card)
+                result, _, exported = request('GET', f'/api/boards/{board}/export?' + selection)
+                assert result == 200, (fields, result, exported)
+                native = json.loads(exported)
+                card = next(row for row in native['cards'] if row['title'] == 'Multiple')
+                if expected is None:
+                    assert 'watchers' not in card, card
+                else:
+                    assert card['watchers'] == [watcher, watcher], card
+                    assert watcher in {user['_id'] for user in native['users']}, native['users']
             print('PASS: OpenProject watcher exports follow People selection')
             with sqlite3.connect(db) as con:
                 con.execute("UPDATE cards SET dueComplete=0 WHERE boardId=? AND title='Cleared'", (board,))

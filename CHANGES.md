@@ -6,8 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject watcher exports
 
-- Include each resolved card watcher once when People is selected. Verify
-  watcher selection over HTTP with linked SQLite.
+- Include each resolved card watcher once when People is selected. OpenProject
+  HTTP tests pass with linked and CLI SQLite. The linked SQLite test also
+  verifies that native exports retain each selected watcher's user record.
 
 ## OpenProject recurrence
 
