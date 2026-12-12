@@ -14080,7 +14080,7 @@ const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers'
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
-  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J,CreatedLists:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
+  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J,CreatedLists,CreatedSwimlanes:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -15474,7 +15474,7 @@ begin
     Exit;
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
-  RowOrder:=TStringList.Create; CreatedLists:=0;
+  RowOrder:=TStringList.Create; CreatedLists:=0; CreatedSwimlanes:=0;
   ImportedSprints:=TJSONObject.Create;JiraSnapshotRows:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
@@ -15712,6 +15712,7 @@ begin
       begin
         Row:=TJSONObject(RowOrder.Objects[J]);LaneId:=Mapped(0,Text(Row,'_id'),True);
         if DefaultLane='' then DefaultLane:=LaneId;
+        Inc(CreatedSwimlanes);
         SortSql := SortValue(Row,IntToStr(J));
         if TargetLane <> '' then SortSql := LanePosition+'+'+IntToStr(J+1)
         else if TargetBoard <> '' then
@@ -15734,6 +15735,7 @@ begin
       if (DefaultLane='') and ((TargetBoard='') or ((Arrays[2]<>nil) and (Arrays[2].Count>0))) then
       begin
         DefaultLane:=NewId;
+        Inc(CreatedSwimlanes);
         SortSql:='0';
         if TargetBoard<>'' then
           SortSql:='(SELECT COALESCE(MAX(sort),-1)+1 FROM swimlanes WHERE boardId='+Board+')';
@@ -15941,7 +15943,8 @@ begin
         for I in [0,1,2,6,7,8,9] do
           if Arrays[I]<>nil then
           begin
-            if I=1 then Reply.Add(Collections[I],CreatedLists)
+            if I=0 then Reply.Add(Collections[I],CreatedSwimlanes)
+            else if I=1 then Reply.Add(Collections[I],CreatedLists)
             else Reply.Add(Collections[I],Arrays[I].Count);
           end;
         SendJson(aResponse,'{"result":'+Reply.AsJSON+'}');
