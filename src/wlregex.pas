@@ -1035,10 +1035,12 @@ var
     Parts:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement:string;
     Marker:Char;
+    Escaped,InClass:Boolean;
   begin
     Result:=False;
-    if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) or (Pos(#92,Pattern)>0) or
-      (Pos('[',Pattern)>0) then Exit;
+    if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) then Exit;
+    Escaped:=False;
+    InClass:=False;
     Marker:=#1;
     if (Value<>'') and (Value[1]=Marker) then Marker:=#2;
     Start:=1;
@@ -1048,6 +1050,28 @@ var
     begin
       if I<=Length(Pattern) then
       begin
+        if Escaped then
+        begin
+          Escaped:=False;
+          Continue;
+        end;
+        if Pattern[I]=#92 then
+        begin
+          if not InClass and (I<Length(Pattern)) and not (Pattern[I+1] in LiteralEscapeBytes) then Exit;
+          Escaped:=True;
+          Continue;
+        end;
+        if InClass then
+        begin
+          if Pattern[I]=']' then InClass:=False;
+          Continue;
+        end;
+        if Pattern[I]='[' then
+        begin
+          if (I=Length(Pattern)) or (Pattern[I+1] in [']','^','[']) then Exit;
+          InClass:=True;
+          Continue;
+        end;
         case Pattern[I] of
           '(':
             begin
@@ -1060,12 +1084,13 @@ var
             end;
           ')': Dec(Depth);
         end;
-        if (Pattern[I]<>'|') or (Depth<>0) then Continue;
+        if (Pattern[I]<>'|') then Continue;
+        if Depth<>0 then Exit;
       end;
-      if Depth<>0 then Exit;
+      if (Depth<>0) or InClass or Escaped then Exit;
       Candidate:=Copy(Pattern,Start,I-Start);
       if (Length(Candidate)<2) or (Candidate[1]<>'^') or
-        (Candidate[Length(Candidate)]<>'$') or (Pos('|',Candidate)>0) then Exit;
+        (Candidate[Length(Candidate)]<>'$') then Exit;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
