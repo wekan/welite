@@ -1030,6 +1030,90 @@ var
     Result:=ReplaceLiteralPattern(Expanded,Captures);
   end;
 
+  function ReplaceAnchoredAlternatives:Boolean;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits:Integer;
+    Parts:TStringArray; Counts:array of Integer;
+    Candidate,BranchReplacement:string;
+    Marker:Char;
+  begin
+    Result:=False;
+    if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) or (Pos(#92,Pattern)>0) or
+      (Pos('[',Pattern)>0) or (Pos('(?',Pattern)>0) then Exit;
+    Marker:=#1;
+    if (Value<>'') and (Value[1]=Marker) then Marker:=#2;
+    Start:=1;
+    Depth:=0;
+    Total:=0;
+    for I:=1 to Length(Pattern)+1 do
+    begin
+      if I<=Length(Pattern) then
+      begin
+        case Pattern[I] of
+          '(': begin Inc(Depth); Inc(Total); end;
+          ')': Dec(Depth);
+        end;
+        if (Pattern[I]<>'|') or (Depth<>0) then Continue;
+      end;
+      if Depth<>0 then Exit;
+      Candidate:=Copy(Pattern,Start,I-Start);
+      if (Length(Candidate)<2) or (Candidate[1]<>'^') or
+        (Candidate[Length(Candidate)]<>'$') or (Pos('|',Candidate)>0) then Exit;
+      SetLength(Parts,Length(Parts)+1);
+      SetLength(Counts,Length(Parts));
+      Parts[High(Parts)]:=Candidate;
+      Counts[High(Counts)]:=Total;
+      Start:=I+1;
+    end;
+    if (Length(Parts)<2) or (Total>99) then Exit;
+    Offset:=0;
+    for Branch:=0 to High(Parts) do
+    begin
+      BranchReplacement:=Marker;
+      J:=1;
+      while J<=Length(Replacement) do
+      begin
+        if (Replacement[J]='$') and (J<Length(Replacement)) then
+        begin
+          if Replacement[J+1] in ['0'..'9'] then
+          begin
+            Number:=Ord(Replacement[J+1])-Ord('0');
+            Digits:=1;
+            if (J+2<=Length(Replacement)) and (Replacement[J+2] in ['0'..'9']) and
+              (Number*10+Ord(Replacement[J+2])-Ord('0') in [1..99]) and
+              (Number*10+Ord(Replacement[J+2])-Ord('0')<=Total) then
+            begin
+              Number:=Number*10+Ord(Replacement[J+2])-Ord('0');
+              Digits:=2;
+            end;
+            if (Number>0) and (Number<=Total) then
+            begin
+              if (Number>Offset) and (Number<=Counts[Branch]) then
+                BranchReplacement:=BranchReplacement+'$'+Format('%.2d',[Number-Offset]);
+              Inc(J,Digits+1);
+              Continue;
+            end;
+          end;
+          BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
+          Inc(J,2);
+        end else
+        begin
+          BranchReplacement:=BranchReplacement+Replacement[J];
+          Inc(J);
+        end;
+      end;
+      // The marker distinguishes a match from an unchanged subject.
+      if not TemplateRegexReplace(Value,Parts[Branch],Flags,BranchReplacement,Candidate) then Exit;
+      if Candidate<>Value then
+      begin
+        Output:=Copy(Candidate,2,MaxInt);
+        Exit(True);
+      end;
+      Offset:=Counts[Branch];
+    end;
+    Output:=Value;
+    Result:=True;
+  end;
+
   function ReplaceFixedCaptureSequence:Boolean;
   var Encoded,LeadingAnchor,TrailingAnchor:string;
     Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart:SizeInt; Code:Integer; ControlValue:Char;
@@ -2336,7 +2420,7 @@ begin
       else Exit;
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
-    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) then Exit(True);
+    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceAnchoredAlternatives then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
