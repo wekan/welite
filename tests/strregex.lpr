@@ -704,6 +704,8 @@ begin
     'a{1200}(?<left>left)|b{1300}(?<right>right)','g','[$<left>:$<right>]','pre [:right] / [left:] end');
   ExpectReplacement(StringOfChar('a',1200)+'left / '+StringOfChar('b',1300)+'right',
     'a{1200}(left)|b{1300}(right)','g','[$1:$2]','[left:] / [:right]');
+  ExpectReplacement(StringOfChar('a',1200)+'left / '+StringOfChar('b',1300)+'right',
+    'a{1200}(left)|b{1300}(right)','g','[$12:$21:$02]','[left2:1:] / [2:right1:right]');
   ExpectReplacement('pre '+StringOfChar('b',1300)+' / '+StringOfChar('a',1200)+' end',
     'a{1200}|b{1300}','g','X','pre X / X end');
   ExpectFallback(StringOfChar('a',1200)+'left','^a{1200}(left)$|^b{1300}**(right)$','','$1:$2');
