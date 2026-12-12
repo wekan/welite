@@ -12,7 +12,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   status category is unavailable. Include configured Jira estimates in snapshot
   rows and totals, and count missing estimates separately. Retain the estimate
   unit and the imported field reference in each snapshot. Include the default
-  working days so sprint reports can calculate their schedule.
+  working days so sprint reports can calculate their schedule. Label partial
+  snapshots in sprint and velocity report downloads.
 
 ## Actual sprint start dates in Jira exports
 

@@ -4837,6 +4837,12 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
     StartSnap:=Sprint.Find('startSnapshot');
     if StartSnap is TJSONObject then Result:=TJSONObject(StartSnap).Get(Field,'');
   end;
+  function IsPartialSnapshot(const Key:string):Boolean;
+  var Data:TJSONData;
+  begin
+    Data:=Sprint.Find(Key);
+    Result:=(Data is TJSONObject) and TJSONObject(Data).Get('partial',False);
+  end;
   procedure AddSprint;
   var J:Integer; Days:TJSONData;
   begin
@@ -4849,7 +4855,8 @@ var T: TWLTenant; Session: TWLSession; Words: TWLTranslator; BoardId, UserId, Sp
       raise Exception.Create('Sprint estimate field is inaccessible');
     Name:=Sprint.Get('name','');
     if Aliases<>nil then Name:=RewriteMentions(Name,Aliases);
-    if Restricted then Name:=Name+' — '+Words.Text('scrum-partial-snapshot','This sprint contains only part of the original snapshot.');
+    if Restricted or IsPartialSnapshot('startSnapshot') or IsPartialSnapshot('closeSnapshot') then
+       Name:=Name+' — '+Words.Text('scrum-partial-snapshot','This sprint contains only part of the original snapshot.');
     if AsPdf then
     begin
       Report.Add(TJSONArray.Create([Name,SnapshotField('unit')]));

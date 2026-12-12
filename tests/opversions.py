@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import sqlite3
+import zipfile
 from urllib.parse import urlencode
 
 
@@ -209,6 +210,15 @@ def run(request, token, db):
             assert exported[key]['workingDays'] == [1, 2, 3, 4, 5], exported[key]
             assert exported[key]['partial'] and exported[key]['unit'] == 'hours', exported[key]
         assert exported['closeSnapshot']['cards'] == close['cards'], exported
+
+        report_query = urlencode(dict(token=token, sprintId=exported['_id']))
+        status, _, body = request('GET', f'/api/boards/{restored_id}/charts/scrumSprint/exportExcel?' + report_query)
+        assert status == 200, (status, body)
+        with zipfile.ZipFile(io.BytesIO(body)) as workbook:
+            xml = b' '.join(workbook.read(name) for name in workbook.namelist() if name.endswith('.xml'))
+        assert b'Previous sprint' in xml and b'hours' in xml and b'2.5' in xml, xml
+        assert b'partial' in xml.lower() or b'part of the original snapshot' in xml.lower(), xml
+
 
 
         assert close['partial'] and close['missingEstimates'] == 0 and close['totalEstimate'] == 2.5, close
