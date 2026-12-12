@@ -173,7 +173,8 @@ def run(request, token, db):
         jira['schema']['customfield_90099'] = dict(type='number')
         jira_issue['fields']['customfield_90099'] = 2.5
         jira_issue['fields'][sprint_key][0].update(
-            startDate='2026-11-15T02:00:00.000+0200', completeDate='2026-11-25T02:00:00.000+0200')
+            startDate='2026-11-15T02:00:00.000+0200', endDate='2026-11-25T02:00:00.000+0200',
+            completeDate='unavailable')
 
         jira_issue['changelog'] = dict(histories=[
             dict(created='2026-11-20T10:00:00.000+0200', items=[dict(field='Sprint', **{'from': ''})]),

@@ -9,6 +9,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Retain dated closed sprints and their card assignments on Jira reimport. Sprint
   dates can come from a later issue that references the same sprint. Accept
   Jira timestamps with compact timezone offsets in sprint dates and histories.
+  Use the planned end when Jira supplies no usable completion timestamp.
   Replay Jira sprint membership and known status changes for the partial
   start and close snapshots. Use the issue resolution date when the historical
   status category is unavailable. Include configured Jira estimates in snapshot

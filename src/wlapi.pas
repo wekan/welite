@@ -7906,8 +7906,8 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
 
   function ReadSprint(Value:TJSONData; const Path:string):string;
   var Raw,Legacy,Sprint:TJSONObject; Parts:TStringList; Separator:TRegExpr;
-    Item,Body,RecordId,SprintName,State,Goal,Finish:string; StartBracket,Equals:Integer;
-    Started,Completed:TDateTime;
+    Item,Body,RecordId,SprintName,State,Goal:string; StartBracket,Equals:Integer;
+    Started,Completed:TDateTime; HasCompletion:Boolean;
     procedure ReportInvalid;
     begin
       Losses.Add(Path+': unrecognized Jira sprint skipped');
@@ -7947,10 +7947,11 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
       begin
         if State='closed' then
         begin
-          Finish:=Str(Raw,'completeDate');
-          if (Finish='') or (Finish='<null>') then Finish:=Str(Raw,'endDate');
+          HasCompletion:=TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'completeDate')),Completed,True);
+          if not HasCompletion then
+            HasCompletion:=TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'endDate')),Completed,True);
           if not TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'startDate')),Started,True) or
-            not TryISO8601ToDate(NormalizeJiraTimestamp(Finish),Completed,True) or (Completed<Started) then
+            not HasCompletion or (Completed<Started) then
           begin
             if SprintLookup.Find(RecordId)=nil then SprintLookup.Add(RecordId,False);
             Exit('closed:'+RecordId);
