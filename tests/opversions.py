@@ -572,8 +572,8 @@ def run(request, token, db):
         outsider, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
     with sqlite3.connect(db) as con:
         target_list, = con.execute('SELECT listId FROM cards WHERE id=?', (target,)).fetchone()
+    list_title = 'Imported WIP list'
     for fields, category in [(['board-header', 'scrum'], 'doing'), (['board-header'], None)]:
-        list_title = 'Imported WIP list ' + str(category)
         status, _, body = request('POST', '/_methods/importScoped',
                                   json.dumps([{'boardId': board, 'listId': target_list}, {
                                       'title': 'WIP import',
@@ -584,8 +584,14 @@ def run(request, token, db):
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
             value, enabled, soft, stored_category = con.execute(
-                'SELECT wip_value,wip_enabled,wip_soft,scrum_category FROM lists WHERE boardId=? AND title=?',
+                'SELECT wip_value,wip_enabled,wip_soft,scrum_category FROM lists WHERE boardId=? AND title=? AND archived=0',
                 (board, list_title)).fetchone()
+            if category:
+                con.execute('UPDATE lists SET archived=1 WHERE boardId=? AND title=? AND archived=0', (board, list_title))
+            else:
+                archived, = con.execute('SELECT COUNT(*) FROM lists WHERE boardId=? AND title=? AND archived=1',
+                                        (board, list_title)).fetchone()
+                assert archived == 1, archived
         assert (value, enabled, soft, stored_category or None) == (7, 0, 1, category)
 
     for fields, expected in [(['people', 'dates', 'checklists', 'subtasks', 'dependencies'], [watcher]), (['description', 'checklists'], None)]:
