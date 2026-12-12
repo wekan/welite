@@ -71,6 +71,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject backlog ranks
 
 - Preserve original Scrum backlog ranks when OpenProject export renumbers work package positions.
+  Import accepts source ranks without positions and respects explicit unranked markers.
 
 ## OpenProject split completion
 

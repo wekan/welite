@@ -7181,22 +7181,31 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
 
   procedure ImportBacklogRanks;
   var K,CardIndex:Integer; Row,Meta:TJSONObject; SourceRank:TJSONData;
+    procedure SetRank(Index:Integer; Rank:TJSONData);
+    begin
+      Row:=Cards.Objects[Index];
+      Meta:=TJSONObject(PlanningByCard[Index]);
+      if Meta=nil then
+      begin
+        Meta:=TJSONObject.Create;
+        PlanningByCard[Index]:=Meta;
+        PlanningCards.Add(TJSONObject.Create(['_id',Row.Get('_id',''),'scrum',Meta]));
+      end;
+      Meta.Add('backlogRank',Rank);
+    end;
   begin
     Ranked.CustomSort(@CompareOpenProjectPosition);
     for K:=0 to Ranked.Count-1 do
     begin
-      CardIndex:=StrToInt(Ranked[K]);
-      Row:=Cards.Objects[CardIndex];
-      Meta:=TJSONObject(PlanningByCard[CardIndex]);
-      if Meta=nil then
-      begin
-        Meta:=TJSONObject.Create;
-        PlanningCards.Add(TJSONObject.Create(['_id',Row.Get('_id',''),'scrum',Meta]));
-      end;
       SourceRank:=TJSONObject(Ranked.Objects[K]).Find('wekanSourceBacklogPosition');
-      if (SourceRank is TJSONNumber) and (SourceRank.AsFloat>=0) and (SourceRank.AsFloat<=1e12) then
-        Meta.Add('backlogRank',SourceRank.Clone)
-      else Meta.Add('backlogRank',K+1);
+      if (SourceRank is TJSONNull) or ((SourceRank is TJSONNumber) and
+        (SourceRank.AsFloat>=0) and (SourceRank.AsFloat<=1e12)) then Continue;
+      SetRank(StrToInt(Ranked[K]),TJSONIntegerNumber.Create(K+1));
+    end;
+    for CardIndex:=0 to Cards.Count-1 do
+    begin
+      SourceRank:=Cards.Objects[CardIndex].Extract('openProjectSourceRank');
+      if SourceRank<>nil then SetRank(CardIndex,SourceRank);
     end;
   end;
 
@@ -7518,6 +7527,9 @@ begin
       ReadChecklists;
       ReadPackagePlanning;
       PlanningByCard.Add(Planning);
+      Value:=Package.Find('wekanSourceBacklogPosition');
+      if (Value is TJSONNumber) and (Value.AsFloat>=0) and (Value.AsFloat<=1e12) then
+        Card.Add('openProjectSourceRank',Value.Clone);
       Value:=Package.Find('position');
       if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
         Ranked.AddObject(IntToStr(Cards.Count-1),Package);
