@@ -26,7 +26,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   repeat with a POSIX digit class and a named final capture. Verify wide wildcard
   repeats across a newline with and without dot-all mode. Verify a wide repeat
   with escaped newline and tab characters. Verify a wide lazy escaped
-  literal repeat between a text prefix and suffix.
+  literal repeat between a text prefix and suffix. Verify a nested fixed repeat
+  between the same delimiters.
 
 ## Closed sprint history in Jira imports
 
