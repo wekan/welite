@@ -942,6 +942,7 @@ begin
       if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
       if IncludeDates then
       begin
+        CopyDate(Card,Entry,'reminderAt','wekanReminderAt');
         if Card.Get('recurrenceInterval','')<>'' then
           Entry.Add('wekanRecurrence',Card.Strings['recurrenceInterval']);
         Values:=Card.Find('dueComplete');

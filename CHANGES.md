@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## OpenProject reminder dates
+
+- Preserve reminder timestamps on import and export with Dates selected.
+  The linked SQLite HTTP test verifies timezone normalization and reimport.
+
 ## OpenProject watcher exports
 
 - Include each resolved card watcher once when People is selected. OpenProject

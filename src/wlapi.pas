@@ -5375,7 +5375,7 @@ begin
       if Selected.IndexOf('dates') < 0 then Board.Delete('archivedAt');
     end;
     RemoveCardFields('dates', ['modifiedAt','dateLastActivity','receivedAt','startAt','dueAt','endAt',
-      'dueComplete','spentTime','isOvertime','isOverTime','recurrenceInterval']);
+      'dueComplete','spentTime','isOvertime','isOverTime','recurrenceInterval','reminderAt']);
     RemoveCardFields('voting', ['vote']);
     RemoveCardFields('poker', ['poker']);
     RemoveCardFields('stickers', ['stickers']);
@@ -7476,6 +7476,7 @@ begin
       AddDate(Package,Card,'createdAt','createdAt'); AddDate(Package,Card,'updatedAt','modifiedAt');
       AddDate(Package,Card,'wekanEndAt','endAt');
       AddDate(Package,Card,'wekanReceivedAt','receivedAt');
+      AddDate(Package,Card,'wekanReminderAt','reminderAt');
       Value:=Package.Find('wekanCardColor');
       if Value is TJSONString then Card.Add('color',Value.Clone);
       Value:=Package.Find('wekanDueComplete');
@@ -14375,6 +14376,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       end;
       Key:=Text(Entry,'recurrenceInterval');
       if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
+      Field:=Entry.Find('reminderAt');
+      if (Field is TJSONString) and CardDateSql(Field,Key) and (Key<>'NULL') then
+        Extra.Add('reminderAt',Copy(Key,2,Length(Key)-2));
       if Extra.Count>0 then Sets:=',extra_json=json_patch(extra_json,'+QuotedStr(Extra.AsJSON)+')';
       for Key in ['locationName','locationAddress','locationLatitude','locationLongitude'] do
       begin
