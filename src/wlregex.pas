@@ -1134,7 +1134,7 @@ var
     Result:=ReplaceLiteralPattern(Expanded,Captures);
   end;
 
-  function ReplaceAlternatives:Boolean;
+  function ReplaceAlternatives(const Pattern:string):Boolean;
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
@@ -2967,7 +2967,9 @@ begin
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
     ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceCapturedLiteralAlternatives(Pattern) or
-    ((Copy(Pattern,1,6)='(*UCP)') and ReplaceCapturedLiteralAlternatives(Copy(Pattern,7,MaxInt),True)) or ReplaceAlternatives then Exit(True);
+    ((Copy(Pattern,1,6)='(*UCP)') and ReplaceCapturedLiteralAlternatives(Copy(Pattern,7,MaxInt),True)) or
+    ReplaceAlternatives(Pattern) or
+    ((Copy(Pattern,1,5)='(*LF)') and ReplaceAlternatives(Copy(Pattern,6,MaxInt))) then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
