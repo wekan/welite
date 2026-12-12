@@ -7912,6 +7912,9 @@ function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
+  ParentWalk:array of Integer;
+  ParentPath:array of Integer;
+  Walk,Depth,Index:Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen,OriginalTimeDefined,RemainingTimeDefined:Boolean;
   Ranked,Losses,SeenLinks:TStringList;
@@ -8704,16 +8707,31 @@ begin
         Losses.Add('/issues/'+IntToStr(I)+'/'+Text+': '+Kind+' "'+Key+'" is not part of this import');
         Continue;
       end;
-      Id:=Card.Get('_id','');
-      Key:=Name;
-      while (Key<>'') and (Key<>Id) do
-        Key:=Cards.Objects[CardIds.Integers[Key]].Get('parentId','');
-      if Key=Id then
-      begin
-        Losses.Add('/issues/'+IntToStr(I)+'/'+Text+': circular Jira '+Kind+' link skipped');
-        Continue;
-      end;
       Card.Add('parentId',Name);
+    end;
+    SetLength(ParentWalk,Cards.Count);
+    SetLength(ParentPath,Cards.Count);
+    for I:=0 to Cards.Count-1 do
+    begin
+      if ParentWalk[I]<>0 then Continue;
+      Walk:=I+1;
+      Depth:=0;
+      Index:=I;
+      while (Index>=0) and (ParentWalk[Index]=0) do
+      begin
+        ParentWalk[Index]:=Walk;
+        ParentPath[Depth]:=Index;
+        Inc(Depth);
+        Name:=Cards.Objects[Index].Get('parentId','');
+        Index:=CardIds.Get(Name,-1);
+      end;
+      if (Index<0) or (ParentWalk[Index]<>Walk) then Continue;
+      repeat
+        Dec(Depth);
+        J:=ParentPath[Depth];
+        Cards.Objects[J].Delete('parentId');
+        Losses.Add('/issues/'+IntToStr(J)+'/fields/parent: circular Jira parent link skipped');
+      until J=Index;
     end;
     for I:=0 to SprintLookup.Count-1 do
       if not SprintLookup.Items[I].AsBoolean then

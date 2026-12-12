@@ -395,6 +395,9 @@ def run(request, token, db):
             dict(id=101, key='DEMO-2', fields=dict(summary='Second parent', subtasks=[dict(id=102), dict(id=103)])),
             dict(id=102, fields=dict(summary='Ambiguous child')),
             dict(id=103, fields=dict(summary='Explicit child', parent=dict(id=101))),
+            dict(id=104, fields=dict(summary='Cycle first', parent=dict(id=105))),
+            dict(id=105, fields=dict(summary='Cycle second', parent=dict(id=104))),
+            dict(id=106, fields=dict(summary='Outside cycle', parent=dict(id=104))),
         ]}
         status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='jira')),
                                   json.dumps(ambiguous).encode())
@@ -405,6 +408,8 @@ def run(request, token, db):
         rows = {card['title']: card for card in json.loads(body)['cards']}
         assert not rows['Ambiguous child'].get('parentId'), rows
         assert rows['Explicit child']['parentId'] == rows['Second parent']['_id'], rows
+        assert not rows['Cycle first'].get('parentId') and not rows['Cycle second'].get('parentId'), rows
+        assert rows['Outside cycle']['parentId'] == rows['Cycle first']['_id'], rows
 
     finally:
         with sqlite3.connect(db) as con:
