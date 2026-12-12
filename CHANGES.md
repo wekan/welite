@@ -13,7 +13,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   substitutions in both card views. The portable matcher also evaluates word
   boundaries against the original text at each successive search offset. The same
   search verifies global multiline alternatives that consume LF and CRLF,
-  with both cross-line and single-line captures in one replacement.
+  with both cross-line and single-line captures in one replacement. Chromium
+  verifies their rendered order in both card views.
   Shared Chromium coverage verifies those boundaries in both card views. Regression
   coverage includes successive `\G` matches and empty matches in CRLF mode.
 

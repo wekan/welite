@@ -934,6 +934,7 @@ string-template-context.e2e.js: String Template regex preserves captures in unan
 string-template-context.e2e.js: String Template regex preserves captures in CRLF line alternatives
 string-template-context.e2e.js: String Template regex preserves captures in nullable line-end alternatives
 string-template-context.e2e.js: String Template regex preserves captures in cross-line suffix alternatives
+string-template-context.e2e.js: String Template regex preserves captures in cross-line multiline alternatives
 string-template-context.e2e.js: String Template regex preserves captures in absolute line-end alternatives
 string-template-context.e2e.js: String Template regex preserves captures in line-prefix alternatives
 string-template-context.e2e.js: String Template regex preserves captures in Unicode property line alternatives
