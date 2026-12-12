@@ -2181,8 +2181,8 @@ function PivotalBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
 var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
   Cards,Comments,Items,Definitions,Sprints:TJSONArray; Card,Entry,Fields,IterationNumbers:TJSONObject; Values:TJSONData;
-  Rows:array of TJSONObject; Cells:TStringArray;
-  I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset,OwnerOffset,Iteration:Integer;
+  Rows,Iterations:array of TJSONObject; Cells:TStringArray;
+  I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset,OwnerOffset,Iteration,IterationCount:Integer;
   Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Accepted,Deadline:string;
   HasIterations:Boolean; PriorityPattern,Commas:TRegExpr; Decimal:TFormatSettings; Number:Double;
 
@@ -2250,7 +2250,18 @@ begin
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
     Sprints:=Board.Get('scrumSprints',TJSONArray(nil));
     if Sprints<>nil then
-      for I:=0 to Sprints.Count-1 do IterationNumbers.Add(Sprints.Objects[I].Get('_id',''),I+1);
+    begin
+      SetLength(Iterations,Sprints.Count);
+      IterationCount:=0;
+      for I:=0 to Sprints.Count-1 do
+      begin
+        Entry:=Sprints.Objects[I];
+        if Entry.Get('state','')='cancelled' then Continue;
+        Iterations[IterationCount]:=Entry;
+        Inc(IterationCount);
+        IterationNumbers.Add(Entry.Get('_id',''),IterationCount);
+      end;
+    end;
     HasIterations:=False;
     SetLength(Rows,Cards.Count); Count:=0; MaxOwners:=1; MaxNotes:=0; MaxSteps:=0;
     for I:=0 to Cards.Count-1 do
@@ -2321,7 +2332,7 @@ begin
         Iteration:=IterationIndex(Card);
         if Iteration>0 then
         begin
-          Entry:=Sprints.Objects[Iteration-1];
+          Entry:=Iterations[Iteration-1];
           Cells[11]:=IntToStr(Iteration);
           Cells[12]:=DateText(Entry.Get('plannedStart',''));
           Cells[13]:=DateText(Entry.Get('plannedEnd',''));

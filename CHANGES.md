@@ -8,6 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Native HTTP coverage verifies that a sprint imported from OpenProject
   appears as a numbered Pivotal Tracker iteration with its original dates.
+- Omit cancelled sprints from Pivotal Tracker CSV and number the remaining
+  iterations consecutively, matching Weddy.
 
 ## GitLab and Linear export of OpenProject planning assignments
 

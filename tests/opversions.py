@@ -96,6 +96,19 @@ def run(request, token, db):
     assert story['Iteration'].isdigit() and int(story['Iteration']) > 0, story
     assert (story['Iteration Start'], story['Iteration End']) == ('Dec 1, 2026', 'Dec 10, 2026'), story
     print('PASS: imported OpenProject planning exports to GitLab, Linear and Pivotal Tracker')
+    with sqlite3.connect(db) as con:
+        con.execute("UPDATE _wl_scrum_sprints SET document=json_set(document,'$.state','cancelled') "
+                    "WHERE boardId=? AND json_extract(document,'$.name')='Unassigned sprint'", (board,))
+    try:
+        status, _, body = request('GET', f'/api/boards/{board}/export/pivotal?' + query)
+        assert status == 200, (status, body)
+        rows = csv.DictReader(io.StringIO(body.decode('utf-8-sig')))
+        assert 'Iteration' not in rows.fieldnames, rows.fieldnames
+    finally:
+        with sqlite3.connect(db) as con:
+            con.execute("UPDATE _wl_scrum_sprints SET document=json_set(document,'$.state','planned') "
+                        "WHERE boardId=? AND json_extract(document,'$.name')='Unassigned sprint'", (board,))
+    print('PASS: Pivotal Tracker export omits cancelled sprints')
 
     with sqlite3.connect(db) as con:
         con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum') WHERE boardId=?", (board,))
