@@ -1139,7 +1139,7 @@ var
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker:Char;
-    Escaped,InClass,HasNames,AllStartAnchored,LineAnchored:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineAnchored,BranchLineSafe:Boolean;
   begin
     Result:=False;
     if Pos('|',Pattern)=0 then Exit;
@@ -1150,6 +1150,7 @@ var
     if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
     AllStartAnchored:=True;
     LineAnchored:=True;
+    BranchLineSafe:=True;
     Start:=1;
     Depth:=0;
     Total:=0;
@@ -1165,8 +1166,12 @@ var
         end;
         if Pattern[I]=#92 then
         begin
-          if not InClass and (I<Length(Pattern)) and
-            not (Pattern[I+1] in (LiteralEscapeBytes+['A','z'])) then Exit;
+          if I<Length(Pattern) then
+          begin
+            if not InClass and
+              not (Pattern[I+1] in (LiteralEscapeBytes+['A','z','d','D','w','W','s','S','n','r','t'])) then Exit;
+            BranchLineSafe:=BranchLineSafe and (Pattern[I+1] in ['d','w','S','t']);
+          end;
           Escaped:=True;
           Continue;
         end;
@@ -1217,13 +1222,14 @@ var
       // Only split patterns whose branches cannot consume a line break.
       LineAnchored:=LineAnchored and (Length(Candidate)>=2) and
         (Candidate[1]='^') and (Candidate[Length(Candidate)]='$') and
-        (Pos(#92,Candidate)=0) and (Pos('[',Candidate)=0) and
+        BranchLineSafe and (Pos('[',Candidate)=0) and
         (Pos('.',Candidate)=0) and (Pos(#10,Candidate)=0) and (Pos(#13,Candidate)=0);
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
       Counts[High(Counts)]:=Total;
       Start:=I+1;
+      BranchLineSafe:=True;
     end;
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then

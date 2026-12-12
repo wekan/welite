@@ -81,6 +81,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Caseless literal branches match Kelvin sign and long s and retain original
   UTF-8 bytes in replacements and captures. Shared Chromium coverage checks
   the rendered result in minicards and card details.
+  Captured alternatives accept variable-width shorthand atoms in first-match
+  replacement and in global line-anchored replacement when the atoms cannot
+  consume line breaks.
 
 ## Closed sprint history in Jira imports
 

@@ -730,6 +730,10 @@ begin
     '[$1:$2]','[left:] [:𐐀]');
   ExpectReplacement('Ka ſb ka Sb','k(a)|ſ(b)','giu','[$&:$1:$2]','[Ka:a:] [ſb::b] [ka:a:] [Sb::b]');
   ExpectReplacement('Kſ! KS!','(?<word>ks)!|(else)','giu','[$<word>]','[Kſ] [KS]');
+  ExpectReplacement('x12 cat','(\d+)|(cat)','','[$1:$2]','x[12:] cat');
+  ExpectReplacement('12'+#10+'cat'+#10+'x12'+#10+'004',
+    '^(\d+)$|^(cat)$','gm','[$1:$2]','[12:]'+#10+'[:cat]'+#10+'x12'+#10+'[004:]');
+  ExpectReplacement('head'+#10+'12 cat','^head\n(\d+)|(cat)','m','[$1:$2]','[12:] cat');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
