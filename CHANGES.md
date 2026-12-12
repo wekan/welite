@@ -22,7 +22,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   repeats with a supplementary character in the final capture. Verify wide repeats
   of hexadecimal Unicode escapes inside and outside character classes. Verify
   zero-padded Unicode escapes with wide repeats. Accept three-digit octal
-  escapes in the portable matcher and verify wide repeats.
+  escapes in the portable matcher and verify wide repeats. Verify a wide
+  repeat with a POSIX digit class and a named final capture.
 
 ## Closed sprint history in Jira imports
 
