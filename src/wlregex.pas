@@ -814,7 +814,7 @@ var
         for Digit:=LimitStart to Separator-1 do
           if not (Pattern[Digit] in ['0'..'9']) then Exit;
         if not TryStrToInt(Copy(Pattern,LimitStart,Separator-LimitStart),MinCount) or
-          (MinCount>1000) or (Length(Literal)+MinCount>10000) then Exit;
+          (MinCount>10000) or (Length(Literal)+MinCount>10000) then Exit;
         Literal:=Literal+StringOfChar(Ch,MinCount);
         PatternAt:=Separator+1;
         if (PatternAt<=Length(Pattern)) and (Pattern[PatternAt]='?') then Inc(PatternAt);

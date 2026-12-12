@@ -48,6 +48,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   branches cannot span lines. Preserve carriage returns in CRLF input under
   the default LF anchor rules. Before-match and after-match replacement tokens
   use the full input, subject to the replacement size limit.
+  Support global replacements across wide literal alternatives.
 
 ## Closed sprint history in Jira imports
 
