@@ -631,6 +631,27 @@ def run(request, token, db):
     assert len(placements) == 1 and placements[0][1] == 'scoped-selected-lane' and counts == (1,), (placements, counts)
 
     with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO lists(id,boardId,swimlaneId,title,sort,archived,createdAt) "
+                    "VALUES('scoped-old-match',?,?,'Scoped selected list',-100,1,'2026-12-01')", (board, active_lane))
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'swimlaneId': active_lane}, {
+                                  'title': 'List reuse boundaries',
+                                  'lists': [{'_id': 'reuse-list', 'title': 'Scoped selected list'}],
+                                  'cards': [{'_id': 'reuse-card', 'listId': 'reuse-list',
+                                             'title': 'Card in newly scoped list'}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        placement = con.execute(
+            "SELECT l.id,l.swimlaneId,l.archived,c.swimlaneId FROM cards c JOIN lists l ON l.id=c.listId "
+            "WHERE c.boardId=? AND c.title='Card in newly scoped list'", (board,)).fetchone()
+        assert placement is not None, body
+        assert placement[0] not in (placements[0][0], 'scoped-old-match'), placement
+        assert placement[1:] == (active_lane, 0, active_lane), placement
+        con.execute('UPDATE lists SET archived=1 WHERE id=?', (placement[0],))
+
+    with sqlite3.connect(db) as con:
         selected_list, selected_card = con.execute(
             "SELECT listId,id FROM cards WHERE boardId=? AND title='Scoped selected card'", (board,)).fetchone()
     for lane, expected in [('scoped-selected-lane', 200), (active_lane, 404)]:

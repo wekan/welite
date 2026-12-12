@@ -74,7 +74,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card placement in existing-board imports
 
-- Board- and swimlane-scoped imports reuse an active list with the same title and swimlane assignment, and place the imported cards in that list.
+- Board- and swimlane-scoped imports reuse an active list with the same title and swimlane assignment, and place the imported cards in that list. HTTP coverage verifies that archived matches and matches in another swimlane are skipped.
 
 - Scoped imports accept a destination card together with its list and swimlane. Conflicting destination IDs are rejected before any cards are written.
 
