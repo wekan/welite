@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Version records embedded in individual work packages also supply the
   release names and metadata for target-version links.
 - Title-only planning links use the metadata of a uniquely named resource.
+  A unique match embedded in the work package takes precedence over
+  other resources with the same name elsewhere in the export.
 
 ## Native History verification with conditional writes
 

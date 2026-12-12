@@ -7028,7 +7028,15 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
   function ReadPlanning(const Kind,EndKey,TextKey:string; Records:TJSONArray; Index,Resources:TJSONObject; Link:TJSONObject):string;
   var Resource,RecordData,Description:TJSONObject;
     Raw:TJSONData; Name,State,Status,StartText,EndText,Path:string;
-    StartDate,EndDate:TDateTime; K:Integer; MatchId:string;
+    StartDate,EndDate:TDateTime; K:Integer; MatchId:string; LocalMatches:TStringList; LocalRows:TJSONData; HasLocalMatches:Boolean;
+    procedure MatchLocal(Row:TJSONObject);
+    var IdValue:TJSONData;
+    begin
+      if (Row=nil) or not SameText(Trim(Str(Row,'name')),Name) then Exit;
+      IdValue:=Row.Find('id');
+      if (IdValue<>nil) and (IdValue.JSONType in [jtString,jtNumber]) and
+        (LocalMatches.IndexOf(IdValue.AsString)<0) then LocalMatches.Add(IdValue.AsString);
+    end;
     procedure Note(const Reason:string);
     begin
       if Length(PlanningLosses)<12000 then PlanningLosses:=PlanningLosses+Path+': '+Reason+LineEnding;
@@ -7039,18 +7047,36 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     if (Result='') and (Name='') and (Str(Link,'href')='') then Exit;
     if (Link<>nil) and (Link.Find('href')=nil) and (Name<>'') then
     begin
-      MatchId:='';
-      for K:=0 to Resources.Count-1 do
-        if SameText(Trim(Str(Obj(Resources,Resources.Names[K]),'name')),Name) then
+      LocalMatches:=TStringList.Create;
+      try
+        LocalMatches.CaseSensitive:=True;
+        MatchLocal(Obj(Embedded,Kind));
+        if (Kind='version') and (Embedded<>nil) then
         begin
-          if MatchId<>'' then
-          begin
-            MatchId:='';
-            Break;
-          end;
-          MatchId:=Resources.Names[K];
+          LocalRows:=Embedded.Find('targetVersions');
+          if LocalRows is TJSONObject then LocalRows:=TJSONObject(LocalRows).Find('elements');
+          if LocalRows is TJSONArray then
+            for K:=0 to LocalRows.Count-1 do
+              if LocalRows.Items[K] is TJSONObject then MatchLocal(TJSONObject(LocalRows.Items[K]));
         end;
-      Result:=MatchId;
+        if LocalMatches.Count=1 then Result:=LocalMatches[0];
+        HasLocalMatches:=LocalMatches.Count>0;
+      finally LocalMatches.Free; end;
+      if not HasLocalMatches then
+      begin
+        MatchId:='';
+        for K:=0 to Resources.Count-1 do
+          if SameText(Trim(Str(Obj(Resources,Resources.Names[K]),'name')),Name) then
+          begin
+            if MatchId<>'' then
+            begin
+              MatchId:='';
+              Break;
+            end;
+            MatchId:=Resources.Names[K];
+          end;
+        Result:=MatchId;
+      end;
     end;
     Resource:=Resources.Get(Result,TJSONObject(nil));
     if Str(Resource,'name')<>'' then Name:=Trim(Str(Resource,'name'));

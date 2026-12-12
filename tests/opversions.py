@@ -11,6 +11,7 @@ def run(request, token):
         'versions': [
             dict(id=1, name='First', status='open'),
             dict(id=3, name='Ignored', status='open'),
+            dict(id=4, name='Second', status='closed'),
         ],
         'elements': [
             dict(id=1, subject='Multiple', description={'raw': ''},
@@ -33,6 +34,8 @@ def run(request, token):
         status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
+        versions = payload['_embedded']['versions']
+        assert [(row['name'], row['status']) for row in versions if row['name'] == 'Second'] == [('Second', 'open')], versions
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}
         assert [version['title'] for version in links['Multiple']['targetVersions']] == ['Second', 'First'], links
         assert links['Multiple']['version']['title'] == 'Second', links
