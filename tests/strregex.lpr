@@ -657,6 +657,9 @@ begin
     ExpectReplacement('a','(?=a)a','','$<name>','$<name>');
   end;
   ExpectReplacement(StringOfChar('a',2000)+'!','(?:a{1000}){2}','','matched','matched!');
+  ExpectReplacement(StringOfChar('a',9999)+'A','^(?<last>a{1}){10000}$','i','[$<last>]','[A]');
+  ExpectReplacement(StringOfChar('a',9999)+'A','^(?<last>a{10000}){1}$','i','[$<last>]',
+    '['+StringOfChar('a',9999)+'A]');
   ExpectReplacement(StringOfChar('a',2398)+'AA!','^(?:a{2}){1200}!$','i','matched','matched');
   ExpectReplacement(StringOfChar('a',2398)+'AA!','^(?<last>a{2}){1200}!$','i','[$<last>]','[AA]');
   ExpectReplacement(StringOfChar('a',2398)+'AA!','^(?<last>a{2}){1,1200}?!$','i','[$<last>]','[AA]');
