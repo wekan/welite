@@ -1225,7 +1225,11 @@ var
               BranchHasAtom:=True;
               BranchLineSafe:=BranchLineSafe and ((Options and DotAll)=0);
             end;
-          '*','?': BranchCanBeEmpty:=True;
+          '*','+','?':
+            begin
+              if Pattern[I]<>'+' then BranchCanBeEmpty:=True;
+              if Copy(Pattern,I+1,1)='?' then SkipThrough:=I+1;
+            end;
           '{':
             begin
               SkipThrough:=PosEx('}',Pattern,I+1);
@@ -1236,6 +1240,7 @@ var
               while (CountAt<=Length(Pattern)) and (Pattern[CountAt]='0') do Inc(CountAt);
               if (CountAt>Length(Pattern)) or not (Pattern[CountAt] in ['1'..'9']) then
                 BranchCanBeEmpty:=True;
+              if Copy(Pattern,SkipThrough+1,1)='?' then Inc(SkipThrough);
             end;
           '(':
             begin
@@ -1262,7 +1267,7 @@ var
               end;
             end;
           ')': Dec(Depth);
-          '^','+','}',',','|': ;
+          '^','}',',','|': ;
           else BranchHasAtom:=True;
         end;
         if (Pattern[I]<>'|') then Continue;
