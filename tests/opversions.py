@@ -599,7 +599,6 @@ def run(request, token, db):
 
     status, _, body = request('POST', '/_methods/importScoped',
                               json.dumps([{'boardId': board, 'listId': target_list}, {
-                                  'title': 'File order placement',
                                   'cards': [{'_id': 'first', 'title': 'First in file', 'sort': 20},
                                             {'_id': 'second', 'title': 'Second in file', 'sort': 10}],
                               }, ['board-header']]).encode(),

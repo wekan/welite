@@ -15573,7 +15573,7 @@ begin
       Name:=Text(Input,'_format');
       if (Name<>'') and (Name<>'wekan-board-1.0.0') then raise EConvertError.Create('Invalid board export format');
       Title:=Text(Input,'title');
-      if Trim(Title)='' then raise EConvertError.Create('Missing board title');
+      if (TargetBoard='') and (Trim(Title)='') then raise EConvertError.Create('Missing board title');
       if TargetBoard <> '' then
       begin
         Input.Delete('rules');
