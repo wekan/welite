@@ -68,6 +68,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject card kinds
+
+- Include Story and Task card kinds in OpenProject exports. The linked
+  SQLite HTTP test verifies the Story value.
+
 ## OpenProject blocked status
 
 - Include blocked status and reason in OpenProject exports. Export

@@ -977,6 +977,8 @@ begin
       CopyDate(Card,Entry,'endAt','wekanEndAt');
       CopyDate(Card,Entry,'receivedAt','wekanReceivedAt');
       if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
+      Name:=Card.Get('cardKind','');
+      if (Name='story') or (Name='task') then Entry.Add('wekanCardKind',Name);
       Flow:=Card.Get('flow',TJSONObject(nil));
       if (Flow<>nil) and Flow.Get('blocked',False) then
       begin
