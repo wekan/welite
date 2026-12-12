@@ -7,7 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject card swimlanes
 
 - Preserve card swimlane names through HTTP import, export and reimport.
-- Retain empty swimlanes and board swimlane order through the same HTTP round trip.
+- Retain empty swimlanes, their colors, and board swimlane order through the
+  same HTTP round trip.
 
 ## OpenProject card colors
 

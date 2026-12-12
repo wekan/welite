@@ -7386,6 +7386,26 @@ begin
     if ProjectTitle='' then ProjectTitle:='OpenProject work packages';
     Board.Add('title',ProjectTitle);
     ImportBacklogRanks;
+    if Source is TJSONObject then
+    begin
+      Data:=TJSONObject(Source).Find('wekanSwimlaneColors');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          Value:=Data.Items[I];
+          if not (Value is TJSONObject) then Continue;
+          Name:=Str(TJSONObject(Value),'title');
+          Text:=Str(TJSONObject(Value),'color');
+          if ResolveColor(Text)='' then Continue;
+          for J:=0 to Lanes.Count-1 do
+            if Lanes.Objects[J].Get('title','')=Name then
+            begin
+              Lanes.Objects[J].Delete('color');
+              Lanes.Objects[J].Add('color',Text);
+              Break;
+            end;
+        end;
+    end;
     ReadStandalonePlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
     ReadStandalonePlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
     if (PlanningCards.Count=0) and (Versions.Count=0) and (Sprints.Count=0) then Board.Delete('scrumTransfer');

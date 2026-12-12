@@ -13,7 +13,8 @@ def run(request, token, db):
                     startDate='2026-12-01', finishDate='2026-12-10',
                     _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
 
-    payload = {'wekanSwimlanes': ['Empty lane', 'Delivery'], '_embedded': {
+    payload = {'wekanSwimlanes': ['Empty lane', 'Delivery'],
+               'wekanSwimlaneColors': [dict(title='Empty lane', color='#245789')], '_embedded': {
         'sprints': {'elements': [
             sprint(1, 'Unassigned sprint', 'in_planning'),
             sprint(2, 'Completed without snapshots', 'completed'),
@@ -46,6 +47,7 @@ def run(request, token, db):
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
         assert payload['wekanSwimlanes'] == ['Empty lane', 'Delivery', 'Default'], payload
+        assert payload['wekanSwimlaneColors'] == [dict(title='Empty lane', color='#245789')], payload
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
         assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple

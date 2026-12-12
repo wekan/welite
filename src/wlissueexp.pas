@@ -530,7 +530,7 @@ end;
 
 function OpenProjectExport(Board:TJSONObject):string;
 var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Blockers,Details:TJSONObject;
-  Cards,Elements,Comments,Activities,Definitions,Relations,LaneTitles:TJSONArray;
+  Cards,Elements,Comments,Activities,Definitions,Relations,LaneTitles,LaneRows,LaneColors:TJSONArray;
   Values:TJSONData; Ranked:TStringList;
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
@@ -720,7 +720,20 @@ begin
     AddPlanning('scrumSprints','sprints','Sprint','goal','finishDate',SprintLinks,True);
     AddPlanning('scrumReleases','versions','Version','notes','endDate',VersionLinks,False);
     IndexNames(Board.Arrays['lists'],'title',Lists);
-    IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
+    LaneRows:=Board.Get('swimlanes',TJSONArray(nil));
+    IndexNames(LaneRows,'title',Lanes);
+    if LaneRows<>nil then
+    begin
+      LaneColors:=TJSONArray.Create;
+      for I:=0 to LaneRows.Count-1 do
+      begin
+        Row:=LaneRows.Objects[I];
+        if not Row.Get('archived',False) and (Row.Get('color','')<>'') then
+          LaneColors.Add(TJSONObject.Create(['title',Row.Get('title',''),'color',Row.Get('color','')]));
+      end;
+      if LaneColors.Count>0 then Output.Add('wekanSwimlaneColors',LaneColors)
+      else LaneColors.Free;
+    end;
     if Lanes.Count>0 then
     begin
       LaneTitles:=TJSONArray.Create;
