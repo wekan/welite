@@ -1135,7 +1135,7 @@ var
   end;
 
   function ReplaceAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,PosixEnd,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker:Char;
@@ -1143,13 +1143,13 @@ var
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
     Negated:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,BranchLineSafe,BranchEndAnchored:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom:Boolean;
   begin
     Result:=False;
     if Pos('|',Pattern)=0 then Exit;
     Escaped:=False;
     InClass:=False;
-    PosixEnd:=0;
+    SkipThrough:=0;
     Marker:=#1;
     while (Marker<#31) and ((Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0)) do Inc(Marker);
     if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
@@ -1157,6 +1157,8 @@ var
     LineStartAnchored:=True;
     LineEndAnchored:=True;
     BranchEndAnchored:=False;
+    BranchCanBeEmpty:=False;
+    BranchHasAtom:=False;
     BranchLineSafe:=True;
     Start:=1;
     Depth:=0;
@@ -1166,7 +1168,7 @@ var
     begin
       if I<=Length(Pattern) then
       begin
-        if I<=PosixEnd then Continue;
+        if I<=SkipThrough then Continue;
         if Escaped then
         begin
           Escaped:=False;
@@ -1178,6 +1180,7 @@ var
           begin
             if not InClass and
               not (Pattern[I+1] in (LiteralEscapeBytes+['A','z','d','D','w','W','s','S','n','r','t'])) then Exit;
+            if not InClass and not (Pattern[I+1] in ['A','z']) then BranchHasAtom:=True;
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
                 (Pattern[I+1] in ((LiteralEscapeBytes-[#10])+['d','w','S','t']));
@@ -1189,14 +1192,15 @@ var
         begin
           if Copy(Pattern,I,2)='[:' then
           begin
-            PosixEnd:=PosEx(':]',Pattern,I+2);
-            if PosixEnd=0 then Exit;
-            Inc(PosixEnd);
+            SkipThrough:=PosEx(':]',Pattern,I+2);
+            if SkipThrough=0 then Exit;
+            Inc(SkipThrough);
             Continue;
           end;
           if (Pattern[I]=']') and (I>ClassFirstMember) then
           begin
             InClass:=False;
+            BranchHasAtom:=True;
             if not ParseBracketClass(Pattern,ClassStart,I,False,ClassBytes,PropertyKinds,
               ClassRanges,ClassCategories,Negated) then Exit;
             // Keep the line split only when the class cannot match LF.
@@ -1216,11 +1220,28 @@ var
         end;
         case Pattern[I] of
           '$': BranchEndAnchored:=(Depth=0) and ((I=Length(Pattern)) or (Pattern[I+1]='|'));
-          '.': BranchLineSafe:=BranchLineSafe and ((Options and DotAll)=0);
+          '.':
+            begin
+              BranchHasAtom:=True;
+              BranchLineSafe:=BranchLineSafe and ((Options and DotAll)=0);
+            end;
+          '*','?': BranchCanBeEmpty:=True;
+          '{':
+            begin
+              SkipThrough:=PosEx('}',Pattern,I+1);
+              if SkipThrough=0 then Exit;
+              for CountAt:=I+1 to SkipThrough-1 do
+                if not (Pattern[CountAt] in ['0'..'9',',']) then Exit;
+              CountAt:=I+1;
+              while (CountAt<=Length(Pattern)) and (Pattern[CountAt]='0') do Inc(CountAt);
+              if (CountAt>Length(Pattern)) or not (Pattern[CountAt] in ['1'..'9']) then
+                BranchCanBeEmpty:=True;
+            end;
           '(':
             begin
               Inc(Depth);
-              if Copy(Pattern,I,3)<>'(?:' then
+              if Copy(Pattern,I,3)='(?:' then SkipThrough:=I+2
+              else
               begin
                 Inc(Total);
                 SetLength(Names,Total);
@@ -1236,10 +1257,13 @@ var
                   for J:=0 to Total-2 do if Names[J]=Name then Exit;
                   Names[Total-1]:=Name;
                   HasNames:=True;
+                  SkipThrough:=Closing;
                 end;
               end;
             end;
           ')': Dec(Depth);
+          '^','+','}',',','|': ;
+          else BranchHasAtom:=True;
         end;
         if (Pattern[I]<>'|') then Continue;
         if Depth<>0 then Exit;
@@ -1255,14 +1279,15 @@ var
       // An empty suffix can match again at the end of a consuming match.
       // Restrict this single-match-per-line path to consuming suffixes.
       LineEndAnchored:=LineEndAnchored and BranchLineSafe and BranchEndAnchored and
-        (Pos('*',Candidate)=0) and (Pos('?',Candidate)=0) and (Pos('{',Candidate)=0) and
-        (Pos('()',Candidate)=0) and ((Candidate[1]<>'^') or (Length(Candidate)>2)) and (Length(Candidate)>1);
+        BranchHasAtom and not BranchCanBeEmpty;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
       Counts[High(Counts)]:=Total;
       Start:=I+1;
       BranchEndAnchored:=False;
+      BranchCanBeEmpty:=False;
+      BranchHasAtom:=False;
       BranchLineSafe:=True;
     end;
     if (Length(Parts)<2) or (Total>99) then Exit;

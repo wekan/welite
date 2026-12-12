@@ -90,7 +90,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   POSIX bracket members also work in line-anchored captured alternatives.
   Line-start alternatives can match a prefix and preserve the rest of the
   line in both the output and the after-match replacement token. Consuming
-  line-end alternatives preserve the line prefix in before-match tokens.
+  line-end alternatives preserve the line prefix in before-match tokens. They
+  also accept repeats with a positive lower bound.
 
 ## Closed sprint history in Jira imports
 
