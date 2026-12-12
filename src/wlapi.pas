@@ -7908,7 +7908,7 @@ type EJiraScrumImport=class(EConvertError);
 
 function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
+  Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen,OriginalTimeDefined,RemainingTimeDefined:Boolean;
@@ -8296,6 +8296,7 @@ begin
     try
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
+    Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
@@ -8342,6 +8343,10 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      Name:=Str(Issue,'wekanSwimlane');
+      if Trim(Name)='' then Name:='Default';
+      AddNamed(Lanes,Name,'title',Name,'');
+      Card.Add('swimlaneId',Name);
       Value:=Issue.Find('wekanCardColor');
       if Value is TJSONString then Card.Add('color',Value.Clone);
       Key:=Str(Issue,'wekanCardKind');

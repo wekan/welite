@@ -70,7 +70,7 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
-var Output,Lists,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
+var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
@@ -394,7 +394,7 @@ var Output,Lists,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Comment,Tracking,
 begin
   Issues:=TJSONArray.Create;
   Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),'issues',Issues]);
-  Lists:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
+  Lists:=TJSONObject.Create; Lanes:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
   Categories:=TJSONObject.Create; Releases:=TJSONObject.Create; DisplayNames:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
   Sprints:=TJSONObject.Create; Ranks:=TJSONObject.Create;
@@ -405,6 +405,7 @@ begin
   InvalidEstimateMapping:=False;
   NextField:=90001;
   try
+    IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
     Values:=Board.Arrays['lists'];
     IndexNames(Values,'title',Lists);
     for I:=0 to Values.Count-1 do
@@ -469,6 +470,8 @@ begin
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
       Issue:=TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]);
       Issues.Add(Issue);
+      Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
+      if Name<>'' then Issue.Add('wekanSwimlane',Name);
       Name:=Card.Get('color','');
       if Name<>'' then Issue.Add('wekanCardColor',Name);
       Name:=Card.Get('cardKind','');
@@ -555,7 +558,7 @@ begin
     if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
   finally
-    Ranks.Free; Sprints.Free; DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lists.Free; Output.Free;
+    Ranks.Free; Sprints.Free; DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lanes.Free; Lists.Free; Output.Free;
   end;
 end;
 

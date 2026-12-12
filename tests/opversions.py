@@ -233,7 +233,7 @@ def run(request, token, db):
         row = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
         assert row['wekanCardKind'] == 'story' and row['wekanSplitDone'] is True, row
         assert row['wekanBlocked'] is True and row['wekanBlockedReason'] == 'Waiting for review', row
-        assert row['wekanCardColor'] == '#245789', row
+        assert row['wekanCardColor'] == '#245789' and row['wekanSwimlane'] == 'Delivery', row
         issue = row['fields']
         assigned, = issue[sprint_key]
         assert assigned['state'] == 'closed', assigned
@@ -311,6 +311,8 @@ def run(request, token, db):
         native = json.loads(body)
         restored_card = next(row for row in native['cards'] if row['title'] == 'Multiple')
         assert restored_card['cardKind'] == 'story' and restored_card['splitDone'] is True, restored_card
+        assert any(lane['_id'] == restored_card['swimlaneId'] and lane['title'] == 'Delivery'
+                   for lane in native['swimlanes']), restored_card
         assert restored_card['color'] == '#245789', restored_card
         assert restored_card['flow'] == dict(blocked=True, blockedReason='Waiting for review'), restored_card
         transfer = native['scrumTransfer']
