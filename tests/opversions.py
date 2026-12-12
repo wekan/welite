@@ -16,7 +16,8 @@ def run(request, token, db):
     checklist = dict(title='Review', items=[dict(title='Done', done=True, due='2026-12-10T12:00:00.000Z'), dict(title='Pending', done=False)])
     empty_checklist = dict(title='Empty checklist', items=[])
     limit = dict(title='Empty list', value=7, enabled=False, soft=True)
-    payload = {'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
+    payload = {'wekanBoardLabels': [dict(name='Unused', color='#012345')],
+               'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
                'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
                'wekanSwimlaneColors': [dict(title='Empty lane', color='#245789')], '_embedded': {
         'sprints': {'elements': [
@@ -65,6 +66,7 @@ def run(request, token, db):
         assert multiple['wekanChecklists'] == [checklist, empty_checklist], multiple
         assert multiple['wekanLabels'] == ['Ready'], multiple
         assert multiple['wekanLabelColors'] == [dict(name='Ready', color='#994466')], multiple
+        assert dict(name='Unused', color='#012345') in payload['wekanBoardLabels'], payload
         assert multiple['wekanSwimlane'] == 'Delivery', multiple
         assert { (row['status'], row.get('sharing')) for row in versions if row['name'] == 'Second'} == {('locked', 'tree'), ('closed', None)}, versions
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}

@@ -8,6 +8,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve ordinary card label names and colors through HTTP import, export
   and reimport.
+- Keep board label definitions and colors even when no card uses them.
 
 ## OpenProject card checklists
 

@@ -7358,6 +7358,20 @@ begin
       end;
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
+    Data:=nil;
+    if Source is TJSONObject then Data:=TJSONObject(Source).Find('wekanBoardLabels');
+    if Data is TJSONArray then
+      for I:=0 to Data.Count-1 do
+      begin
+        Value:=Data.Items[I];
+        if not (Value is TJSONObject) then Continue;
+        Name:=Str(TJSONObject(Value),'name');
+        if Trim(Name)='' then Continue;
+        J:=Labels.Count;
+        AddNamed(Labels,Name,'name',Name,'');
+        Text:=Str(TJSONObject(Value),'color');
+        if (Labels.Count>J) and (ResolveColor(Text)<>'') then Labels.Objects[J].Add('color',Text);
+      end;
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
     Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
     Items:=TJSONArray.Create; Board.Add('checklistItems',Items);

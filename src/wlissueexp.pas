@@ -803,6 +803,18 @@ begin
       for I:=0 to Lists.Count-1 do ListTitles.Add(Lists.Items[I].AsString);
     end;
     IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
+    Values:=Board.Find('labels');
+    if Values is TJSONArray then
+    begin
+      ListTitles:=TJSONArray.Create;
+      for I:=0 to Values.Count-1 do
+      begin
+        Row:=TJSONArray(Values).Objects[I];
+        Name:=Row.Get('name','');
+        if Name<>'' then ListTitles.Add(TJSONObject.Create(['name',Name,'color',Row.Get('color','')]));
+      end;
+      if ListTitles.Count>0 then Output.Add('wekanBoardLabels',ListTitles) else ListTitles.Free;
+    end;
     AddContainerColors('lists','wekanListColors');
     ListRows:=Board.Arrays['lists'];
     ListLimits:=TJSONArray.Create;
