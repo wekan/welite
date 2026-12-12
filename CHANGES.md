@@ -13,8 +13,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   retaining users who belong to the destination board. HTTP tests with
   linked and CLI SQLite verify reimport with the current-user mapping.
 - Existing-board imports preserve destination-board watchers when People
-  is selected. Linked SQLite HTTP tests verify deduplication and exclusion
-  of users outside the destination board.
+  is selected. HTTP tests with linked and CLI SQLite verify deduplication
+  and exclusion of users outside the destination board.
 
 ## OpenProject recurrence
 
