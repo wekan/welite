@@ -7555,7 +7555,7 @@ begin
       if (Value is TJSONBoolean) and Value.AsBoolean then Card.Add('splitDone',True);
       Value:=Package.Find('wekanBlocked');
       if (Value is TJSONBoolean) and Value.AsBoolean then
-        Card.Add('openProjectFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Package,'wekanBlockedReason')]));
+        Card.Add('portableIssueFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Package,'wekanBlockedReason')]));
       Value:=Package.Find('wekanDueComplete');
       if Value is TJSONBoolean then Card.Add('dueComplete',Value.Clone);
       Name:=Str(Package,'wekanRecurrence');
@@ -8346,6 +8346,9 @@ begin
       if MatchStr(Key,['story','task']) then Card.Add('cardKind',Key);
       Value:=Issue.Find('wekanSplitDone');
       if (Value is TJSONBoolean) and Value.AsBoolean then Card.Add('splitDone',True);
+      Value:=Issue.Find('wekanBlocked');
+      if (Value is TJSONBoolean) and Value.AsBoolean then
+        Card.Add('portableIssueFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Issue,'wekanBlockedReason')]));
       Value:=ReadTime('timeSpentSeconds','timespent');
       if Value<>nil then Card.Add('spentTime',Value);
       Key:=Issue.Get('key','');
@@ -14468,9 +14471,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
       Field:=Entry.Find('splitDone');
       if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);
-      if SourceFormat='openproject' then
+      if MatchStr(SourceFormat,['openproject','jira']) then
       begin
-        Field:=Entry.Find('openProjectFlow');
+        Field:=Entry.Find('portableIssueFlow');
         if Field is TJSONObject then Extra.Add('flow',Field.Clone);
       end;
       Field:=Entry.Find('reminderAt');

@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Jira blocked status
+
+- Preserve blocked status and reason across Jira JSON import and export.
+
 ## Jira card kinds and split completion
 
 - Preserve Story and Task card kinds and the split completion marker across Jira JSON import and export.
