@@ -1139,6 +1139,8 @@ var
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker:Char;
+    EscapeAt:SizeInt;
+    CodePoint:Integer;
     ClassBytes,PropertyKinds:TClassBytes;
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
@@ -1178,6 +1180,15 @@ var
         begin
           if I<Length(Pattern) then
           begin
+            if not InClass and (Pattern[I+1] in ['x','o','0','N']) then
+            begin
+              EscapeAt:=I+2;
+              if not ReadNumericEscape(Pattern,EscapeAt,Length(Pattern),CodePoint) then Exit;
+              SkipThrough:=EscapeAt-1;
+              BranchHasAtom:=True;
+              BranchLineSafe:=BranchLineSafe and (CodePoint<>10);
+              Continue;
+            end;
             if not InClass and
               not (Pattern[I+1] in (LiteralEscapeBytes+['A','z','d','D','w','W','s','S','n','r','t'])) then Exit;
             if not InClass and not (Pattern[I+1] in ['A','z']) then BranchHasAtom:=True;

@@ -755,6 +755,10 @@ begin
     '[$1/$2]','x[123/]'+#10+'bob[/cat]'+#10+'no');
   ExpectReplacement('x123'+#10+'bobcat','(\d+?)$|(cat)$','gm',
     '[$1/$2]','x[123/]'+#10+'bob[/cat]');
+  ExpectReplacement('猫猫'+#10+'123','^(\x{732b}+)$|^(\d+)$','gmu',
+    '[$1/$2]','[猫猫/]'+#10+'[/123]');
+  ExpectReplacement('x123'+#10+'猫猫','(\d{2})$|(\N{U+732B}+)$','gmu',
+    '[$1/$2]','x1[23/]'+#10+'[/猫猫]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

@@ -92,7 +92,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   line in both the output and the after-match replacement token. Consuming
   line-end alternatives preserve the line prefix in before-match tokens. They
   also accept greedy and lazy repeats with a positive lower bound. Shared
-  Chromium coverage verifies lazy line-end captures in both card views.
+  Chromium coverage verifies lazy line-end captures in both card views. The
+  line matcher accepts numeric escapes that decode to characters other than LF.
 
 ## Closed sprint history in Jira imports
 
