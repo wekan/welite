@@ -391,6 +391,25 @@ def run(request, token, db):
         assert [row['name'] for row in reference[restored_key]] == ['Previous sprint'], reference
 
 
+        with sqlite3.connect(db) as con:
+            con.execute("UPDATE cards SET archived=1 WHERE boardId=? AND title='Status reference'", (restored_id,))
+        for include in ('false', 'true'):
+            status, _, body = request('GET', f'/api/boards/{restored_id}/export/jira?' +
+                                      urlencode(dict(token=token, archived=include)))
+            assert status == 200, (status, body)
+            archive_transfer = json.loads(body)
+            cards = [row for row in archive_transfer['issues'] if row['fields']['summary'] == 'Status reference']
+            assert len(cards) == (include == 'true'), archive_transfer
+            if cards:
+                assert cards[0]['wekanArchived'] is True, cards[0]
+                status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='jira')),
+                                          json.dumps(archive_transfer).encode())
+                assert status == 200, (status, body)
+                with sqlite3.connect(db) as con:
+                    archived, = con.execute("SELECT archived FROM cards WHERE boardId=? AND title='Status reference'",
+                                            (json.loads(body)['_id'],)).fetchone()
+                assert archived == 1, archived
+
         ambiguous = {'issues': [
             dict(id=100, key='DEMO-1', fields=dict(summary='First parent', subtasks=[dict(id=102), dict(id=103)])),
             dict(id=101, key='DEMO-2', fields=dict(summary='Second parent', subtasks=[dict(id=102), dict(id=103)])),

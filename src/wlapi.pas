@@ -3789,7 +3789,7 @@ begin
     'taiga': Result := TaigaBoard(Payload);
     'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum,
       (Fields='') or (Pos(',dates,',SelectedFields)>0),
-      (Fields='') or (Pos(',labels,',SelectedFields)>0));
+      (Fields='') or (Pos(',labels,',SelectedFields)>0),IncludeArchived);
     'openproject':
       begin
         Payload.Delete('description');
@@ -8428,6 +8428,9 @@ begin
           if Name<>'' then Watchers.Add(Name);
         end;
       end;
+      Value:=Issue.Find('wekanArchived');
+      if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and
+        (Value is TJSONBoolean) and Value.AsBoolean then Card.Add('archived',True);
       Value:=Issue.Find('wekanDueComplete');
       if Value is TJSONBoolean then Card.Booleans['dueComplete']:=Value.AsBoolean;
       Name:=Str(Issue,'wekanSwimlane');

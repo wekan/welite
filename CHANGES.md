@@ -72,6 +72,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Include checklist item due dates in OpenProject exports only when Dates is selected.
 
+## Jira archived cards
+
+- Preserve archived cards and restore their archive state through Jira JSON when exported with `archived=true`.
+
 ## Jira export text format
 
 - Mark exported Jira JSON as WeKan Markdown so compatible importers preserve original card titles and portable metadata.

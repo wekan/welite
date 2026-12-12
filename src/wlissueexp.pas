@@ -7,7 +7,7 @@ interface
 uses fpjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True; IncludeLabels:Boolean=True):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True; IncludeLabels:Boolean=True; IncludeArchived:Boolean=False):string;
 function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean; IncludeDates:Boolean=True):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
@@ -101,7 +101,7 @@ procedure AddPortableChecklists(Board,Entry,People:TJSONObject; const CardId:str
     if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
   end;
 
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels:Boolean):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
@@ -111,6 +111,14 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   TimeFieldCounts:array[0..1] of Integer;
   TimeFieldIds:array[0..1] of string;
   Value:TJSONData;
+
+  function IsArchived(Row:TJSONObject):Boolean;
+  var Flag:TJSONData;
+  begin
+    Flag:=Row.Find('archived');
+    Result:=((Flag is TJSONBoolean) and Flag.AsBoolean) or
+      ((Flag is TJSONNumber) and (Flag.AsInteger=1));
+  end;
 
   function Assignee:string;
   var Field:string; Ids:TJSONArray; K:Integer;
@@ -504,18 +512,19 @@ begin
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
-      if not Card.Get('archived',False) then
+      if IncludeArchived or not IsArchived(Card) then
         Keys.Add(Card.Get('_id',''),'WEKAN-'+IntToStr(Keys.Count+1));
     end;
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
-      if Card.Get('archived',False) then Continue;
+      if IsArchived(Card) and not IncludeArchived then Continue;
       Names:=TJSONArray.Create;
       Fields:=TJSONObject.Create(['summary',Card.Get('title',''),'description',Card.Get('description',''),
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
       Issue:=TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]);
       Issues.Add(Issue);
+      if IsArchived(Card) then Issue.Add('wekanArchived',True);
       AddPortableChecklists(Board,Issue,People,Id,IncludePeople,IncludeDates);
       if IncludeDates then
       begin
