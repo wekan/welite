@@ -1138,7 +1138,7 @@ var
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Pattern,Directive:string;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
+    Candidate,BranchReplacement,Name,LinePattern,LaterLinePattern,LineFlags,Line:string;
     Marker,ControlValue,PropertyKind:Char;
     EscapeAt:SizeInt;
     CodePoint:Integer;
@@ -1234,7 +1234,8 @@ var
             if not InClass and not (Pattern[I+1] in ['A','G','Z','z','b','B']) then BranchHasAtom:=True;
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
-                (Pattern[I+1] in ((LiteralEscapeBytes-[#10])+['b','B','d','w','S','t','h','V']));
+                ((Pattern[I+1] in ((LiteralEscapeBytes-[#10])+['b','B','d','w','S','t','h','V'])) or
+                 ((I=Start) and (Pattern[I+1]='A')));
           end;
           Escaped:=True;
           Continue;
@@ -1335,7 +1336,8 @@ var
         (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
       // Only split patterns whose branches cannot consume a line break.
       BranchLineSafe:=BranchLineSafe and (Pos(#10,Candidate)=0);
-      LineStartAnchored:=LineStartAnchored and BranchLineSafe and (Candidate[1]='^');
+      LineStartAnchored:=LineStartAnchored and BranchLineSafe and
+        ((Candidate[1]='^') or (Copy(Candidate,1,2)=#92+'A'));
       // An empty suffix can match again at the end of a consuming match.
       // Restrict this single-match-per-line path to consuming suffixes.
       LineEndAnchored:=LineEndAnchored and BranchLineSafe and BranchEndAnchored and
@@ -1356,10 +1358,21 @@ var
     begin
       if not (LineStartAnchored or LineEndAnchored or EmptyLineEnds) or (Pos('m',Flags)=0) then Exit;
       LinePattern:=Directive+Pattern;
+      LaterLinePattern:=Directive;
+      for Branch:=0 to High(Parts) do
+      begin
+        if Branch>0 then LaterLinePattern:=LaterLinePattern+'|';
+        Candidate:=Copy(Parts[Branch],Length(Directive)+1,MaxInt);
+        // Keep capture numbers while disabling absolute-start branches after line one.
+        if Copy(Candidate,1,2)=#92+'A' then
+          Candidate:=#92+'A'+'[^'+#92+'d'+#92+'D]'+Copy(Candidate,3,MaxInt);
+        LaterLinePattern:=LaterLinePattern+Candidate;
+      end;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
       LineStart:=1;
       repeat
+        if LineStart>1 then LinePattern:=LaterLinePattern;
         LineEnd:=PosEx(#10,Value,LineStart);
         if LineEnd=0 then LineEnd:=Length(Value)+1;
         Line:=Copy(Value,LineStart,LineEnd-LineStart);

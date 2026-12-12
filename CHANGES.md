@@ -112,7 +112,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   First-match alternatives support `\Z`, including a match before the final LF.
   They also recognize `\G` at the initial search position. Global
   line-end alternatives can replace zero-width matches when every branch
-  is zero-width, including at the end of an empty line.
+  is zero-width, including at the end of an empty line. A leading `\A`
+  keeps its branch on the first line when mixed with line-start branches.
 
 ## Closed sprint history in Jira imports
 
