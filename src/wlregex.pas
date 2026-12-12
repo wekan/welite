@@ -1138,7 +1138,7 @@ var
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Pattern,Directive:string;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
+    Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult:string;
     Marker,ControlValue,PropertyKind:Char;
     EscapeAt:SizeInt;
     CodePoint:Integer;
@@ -1146,9 +1146,9 @@ var
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
-    Negated,ContainsLF:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,EmptyLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF:Boolean;
-    AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
+    Negated,ContainsLF,ConsumingMatch:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF:Boolean;
+    AbsoluteEnds,BeforeFinalLFEnds,ConsumingBranches:array of Boolean;
   begin
     Result:=False;
     Pattern:=SourcePattern;
@@ -1171,7 +1171,7 @@ var
     AllStartAnchored:=True;
     LineStartAnchored:=True;
     LineEndAnchored:=True;
-    EmptyLineEnds:=True;
+    MixedLineEnds:=True;
     BranchEndAnchored:=False;
     AbsoluteEnd:=False;
     BeforeFinalLF:=False;
@@ -1352,7 +1352,10 @@ var
       // Restrict this single-match-per-line path to consuming suffixes.
       LineEndAnchored:=LineEndAnchored and BranchLineSafe and BranchEndAnchored and
         BranchHasAtom and not BranchCanBeEmpty;
-      EmptyLineEnds:=EmptyLineEnds and BranchLineSafe and BranchEndAnchored and not BranchHasAtom;
+      MixedLineEnds:=MixedLineEnds and BranchLineSafe and BranchEndAnchored and
+        (not BranchHasAtom or not BranchCanBeEmpty);
+      SetLength(ConsumingBranches,Length(Parts)+1);
+      ConsumingBranches[High(ConsumingBranches)]:=BranchHasAtom;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       SetLength(AbsoluteEnds,Length(Parts));
@@ -1372,7 +1375,7 @@ var
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      if not (LineStartAnchored or LineEndAnchored or EmptyLineEnds) or (Pos('m',Flags)=0) then Exit;
+      if not (LineStartAnchored or LineEndAnchored or MixedLineEnds) or (Pos('m',Flags)=0) then Exit;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
       LineStart:=1;
@@ -1380,9 +1383,14 @@ var
         LineEnd:=PosEx(#10,Value,LineStart);
         if LineEnd=0 then LineEnd:=Length(Value)+1;
         LinePattern:=Directive;
+        EmptyEndPattern:=Directive;
         for Branch:=0 to High(Parts) do
         begin
-          if Branch>0 then LinePattern:=LinePattern+'|';
+          if Branch>0 then
+          begin
+            LinePattern:=LinePattern+'|';
+            EmptyEndPattern:=EmptyEndPattern+'|';
+          end;
           Candidate:=Copy(Parts[Branch],Length(Directive)+1,MaxInt);
           // Disable absolute anchors on other lines without removing their captures.
           if (LineStart>1) and (Copy(Candidate,1,2)=#92+'A') then
@@ -1396,11 +1404,18 @@ var
             Candidate:=Candidate+#92+'z';
           end;
           LinePattern:=LinePattern+Candidate;
+          if MixedLineEnds and not LineEndAnchored and not LineStartAnchored then
+          begin
+            if ConsumingBranches[Branch] then Candidate:='[^'+#92+'d'+#92+'D]'+Candidate;
+            EmptyEndPattern:=EmptyEndPattern+Candidate;
+          end;
         end;
         Line:=Copy(Value,LineStart,LineEnd-LineStart);
         if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker,Candidate) then Exit;
-        if Pos(Marker,Candidate)>0 then
+        MatchAt:=Pos(Marker,Candidate);
+        if MatchAt>0 then
         begin
+          ConsumingMatch:=MatchAt<=Length(Line);
           BranchReplacement:='';
           J:=1;
           while J<=Length(Replacement) do
@@ -1423,6 +1438,11 @@ var
             if Length(BranchReplacement)>8192 then Exit;
           end;
           if not TemplateRegexReplace(Line,LinePattern,LineFlags,BranchReplacement,Candidate) then Exit;
+          if ConsumingMatch and MixedLineEnds and not LineEndAnchored and not LineStartAnchored then
+          begin
+            if not TemplateRegexReplace(Line,EmptyEndPattern,LineFlags,BranchReplacement,EmptyResult) then Exit;
+            Candidate:=Candidate+Copy(EmptyResult,Length(Line)+1,MaxInt);
+          end;
         end;
         if Length(Output)+Length(Candidate)+Ord(LineEnd<=Length(Value))>OutputLimit then Exit;
         Output:=Output+Candidate;
