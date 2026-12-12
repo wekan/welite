@@ -1389,7 +1389,7 @@ var
   end;
 
   function ReplaceCapturedLiteralAlternatives:Boolean;
-  var I,Start,Branch,Index,Total,N:Integer; Candidate,Encoded:string;
+  var I,Start,Branch,Index,Total,N:Integer; BranchPattern,Candidate,Encoded:string;
     Spans:TCaptureSpans; BranchSpans:TBranchSpans; Names,BranchNames:TStringArray;
     HasNames,Escaped:Boolean;
   begin
@@ -1417,7 +1417,14 @@ var
         if Pattern[I]<>'|' then Continue;
       end;
       if Escaped then Exit;
-      if not ParseFixedCaptureSequence(Copy(Pattern,Start,I-Start),Candidate,Spans,BranchNames) then Exit;
+      BranchPattern:=Copy(Pattern,Start,I-Start);
+      if BranchPattern='' then
+      begin
+        Candidate:='';
+        Spans:=nil;
+        BranchNames:=nil;
+      end
+      else if not ParseFixedCaptureSequence(BranchPattern,Candidate,Spans,BranchNames) then Exit;
       if Total+Length(Spans)>99 then Exit;
       Branch:=Length(BranchSpans);
       SetLength(BranchSpans,Branch+1);
