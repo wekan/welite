@@ -50,7 +50,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   the default LF anchor rules. Before-match and after-match replacement tokens
   use the full input, subject to the replacement size limit. Skip expansion
   on unmatched lines so they cannot exhaust that limit.
-  Support global replacements across wide literal alternatives.
+  Support global replacements across wide literal alternatives. Preserve numbered
+  and named captures for each matching branch, including unanchored patterns.
 
 ## Closed sprint history in Jira imports
 

@@ -38,6 +38,8 @@ var
 
   type
     TCaptureSpan=record PrefixSize,SuffixSize:SizeInt; end;
+    TCaptureSpans=array of TCaptureSpan;
+    TBranchSpans=array of TCaptureSpans;
     TClassRange=record First,Last:Integer; end;
     TClassRanges=array of TClassRange;
     TClassBytes=set of AnsiChar;
@@ -500,7 +502,8 @@ var
     Result:=True;
   end;
 
-  function ReplaceLiteralPattern(const Pattern:string; const Captures:array of TCaptureSpan):Boolean;
+  function ReplaceLiteralPattern(const Pattern:string; const Captures:array of TCaptureSpan; BranchSpans:TBranchSpans=nil;
+    CaptureNames:TStringArray=nil):Boolean;
   type TAlternative=record
       Text:string;
       StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd:Boolean;
@@ -508,7 +511,7 @@ var
       NextMatch:SizeInt;
     end;
   var Cursor,SearchAt,Found,PatternAt,MatchSize,AtomSize,AtomEnd,LiteralStart:SizeInt; Code,Digit,QuoteEnd:Integer; LimitStart,Separator,MinCount,MaxCount,MatchedCount:Integer; Scalar:UnicodeString; Text,Subject,Needle,Literal:string; Ch,CharacterClass,Quantifier,ClassEndAnchor,RepeatedLiteral:Char; StartAnchor,EndAnchor,LineMode,AbsoluteStart,AbsoluteEnd,AnyCharacter,Lazy:Boolean; StartWord,EndWord:Char; ClassBytes,PropertyKinds:TClassBytes; ClassRanges:TClassRanges; ClassCategories:TUnicodeCategorySet; Alternatives:array of TAlternative;
-    AlternativeIndex,Candidate:SizeInt; Negated:Boolean;
+    AlternativeIndex,Candidate,WinningBranch:SizeInt; Negated:Boolean;
 
     function IsWordAt(Position:SizeInt):Boolean;
     begin
@@ -596,7 +599,16 @@ var
     end;
 
     function ExpandReplacement(Position,MatchLength:SizeInt):string;
-    var J:SizeInt; Number,TwoDigits,Width:Integer;
+    var J,Closing:SizeInt; Number,TwoDigits,Width:Integer; Name:string;
+
+      function Captured(Index:Integer):string;
+      var Span:TCaptureSpan;
+      begin
+        if BranchSpans=nil then Span:=Captures[Index]
+        else Span:=BranchSpans[WinningBranch][Index];
+        if Span.PrefixSize<0 then Exit('');
+        Result:=Copy(Value,Position+Span.PrefixSize,MatchLength-Span.PrefixSize-Span.SuffixSize);
+      end;
     begin
       Result:=''; J:=1;
       while (J<=Length(Replacement)) and (Length(Result)<=OutputLimit) do
@@ -617,9 +629,25 @@ var
                 end;
                 if (Number>0) and (Number<=Length(Captures)) then
                 begin
-                  Result:=Result+Copy(Value,Position+Captures[Number-1].PrefixSize,
-                    MatchLength-Captures[Number-1].PrefixSize-Captures[Number-1].SuffixSize);
+                  Result:=Result+Captured(Number-1);
                   Inc(J,Width+1); Continue;
+                end;
+              end;
+            '<':
+              if CaptureNames<>nil then
+              begin
+                Closing:=PosEx('>',Replacement,J+2);
+                if Closing>0 then
+                begin
+                  Name:=Copy(Replacement,J+2,Closing-J-2);
+                  for Number:=0 to High(CaptureNames) do
+                    if (Name<>'') and (CaptureNames[Number]=Name) then
+                    begin
+                      Result:=Result+Captured(Number);
+                      Break;
+                    end;
+                  J:=Closing+1;
+                  Continue;
                 end;
               end;
             #96: begin Result:=Result+Copy(Value,1,Position-1); Inc(J,2); Continue; end;
@@ -822,6 +850,7 @@ var
       else Literal:=Literal+Ch;
     end;
     if Length(Alternatives)>0 then SaveAlternative;
+    if (BranchSpans<>nil) and (Length(BranchSpans)<>Length(Alternatives)) then Exit;
     Subject:=Value;
     Needle:=Literal;
     if ((Literal<>'') or (Length(Alternatives)>0)) and ((Options and Caseless)<>0) then
@@ -908,6 +937,7 @@ var
           begin
             Found:=Candidate;
             MatchSize:=Length(Alternatives[AlternativeIndex].Text);
+            WinningBranch:=AlternativeIndex;
             if Found=SearchAt then Break;
           end;
         end;
@@ -1243,14 +1273,14 @@ var
     Result:=TemplateRegexReplace(Value,Parts[Branch],Flags,BranchReplacement,Output);
   end;
 
-  function ReplaceFixedCaptureSequence:Boolean;
-  var Encoded,LeadingAnchor,TrailingAnchor:string;
-    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart:SizeInt; Code:Integer; ControlValue:Char;
-    Captures:array of TCaptureSpan;
+  function ParseFixedCaptureSequence(const Pattern:string; out Encoded:string;
+    out Captures:TCaptureSpans; out Names:TStringArray):Boolean;
+  var LeadingAnchor,TrailingAnchor,Name:string;
+    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart,Closing,N:SizeInt; Code:Integer; ControlValue:Char;
     OpenGroups:array of SizeInt;
   begin
     Result:=False;
-    if Pos('(',Pattern)=0 then Exit;
+    if Pattern='' then Exit;
     LeadingAnchor:=''; TrailingAnchor:='';
     if Copy(Pattern,1,1)='^' then LeadingAnchor:='^'
     else if Copy(Pattern,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
@@ -1274,6 +1304,20 @@ var
             begin
               CaptureIndex:=Length(Captures);
               SetLength(Captures,CaptureIndex+1);
+              SetLength(Names,CaptureIndex+1);
+              if Copy(Pattern,Index,2)='(?' then
+              begin
+                if Copy(Pattern,Index,3)<>'(?<' then Exit;
+                Closing:=PosEx('>',Pattern,Index+3);
+                if Closing<=Index+3 then Exit;
+                Name:=Copy(Pattern,Index+3,Closing-Index-3);
+                if not (Name[1] in ['a'..'z','A'..'Z','_']) or (Length(Name)>32) then Exit;
+                for N:=1 to Length(Name) do
+                  if not (Name[N] in ['a'..'z','A'..'Z','0'..'9','_']) then Exit;
+                for N:=0 to CaptureIndex-1 do if Names[N]=Name then Exit;
+                Names[CaptureIndex]:=Name;
+                Index:=Closing;
+              end;
               Captures[CaptureIndex].PrefixSize:=LiteralLength;
               OpenGroups[Depth]:=CaptureIndex;
             end;
@@ -1315,7 +1359,20 @@ var
             Inc(LiteralLength);
             Encoded:=Encoded+#92+Pattern[Index];
           end;
-        '.','^','$','*','+','?','[',']','{','}','|': Exit;
+        '{':
+          begin
+            if (Index<=1) or not (Pattern[Index-1] in ['a'..'z','A'..'Z','0'..'9','_']) then Exit;
+            Closing:=PosEx('}',Pattern,Index+1);
+            if (Closing<=Index+1) or (Closing>Last) then Exit;
+            for N:=Index+1 to Closing-1 do
+              if not (Pattern[N] in ['0'..'9']) then Exit;
+            if not TryStrToInt(Copy(Pattern,Index+1,Closing-Index-1),Code) or
+              (Code<1) or (Code>10000) or (LiteralLength+Code-1>10000) then Exit;
+            Inc(LiteralLength,Code-1);
+            Encoded:=Encoded+Copy(Pattern,Index,Closing-Index+1);
+            Index:=Closing;
+          end;
+        '.','^','$','*','+','?','[',']','}','|': Exit;
         else
         begin
           Inc(LiteralLength);
@@ -1327,7 +1384,67 @@ var
     if Depth<>0 then Exit;
     for CaptureIndex:=0 to High(Captures) do
       Captures[CaptureIndex].SuffixSize:=LiteralLength-Captures[CaptureIndex].SuffixSize;
-    Result:=ReplaceLiteralPattern(LeadingAnchor+Encoded+TrailingAnchor,Captures);
+    Encoded:=LeadingAnchor+Encoded+TrailingAnchor;
+    Result:=True;
+  end;
+
+  function ReplaceCapturedLiteralAlternatives:Boolean;
+  var I,Start,Branch,Index,Total,N:Integer; Candidate,Encoded:string;
+    Spans:TCaptureSpans; BranchSpans:TBranchSpans; Names,BranchNames:TStringArray;
+    HasNames:Boolean;
+  begin
+    Result:=False;
+    if (Pos('|',Pattern)=0) or (Pos('(',Pattern)=0) or (Pos(#92,Pattern)>0) then Exit;
+    Start:=1;
+    Total:=0;
+    Encoded:='';
+    HasNames:=False;
+    for I:=1 to Length(Pattern)+1 do
+      if (I>Length(Pattern)) or (Pattern[I]='|') then
+      begin
+        if not ParseFixedCaptureSequence(Copy(Pattern,Start,I-Start),Candidate,Spans,BranchNames) then Exit;
+        if Total+Length(Spans)>99 then Exit;
+        Branch:=Length(BranchSpans);
+        SetLength(BranchSpans,Branch+1);
+        SetLength(BranchSpans[Branch],Total+Length(Spans));
+        for Index:=0 to Total-1 do BranchSpans[Branch][Index].PrefixSize:=-1;
+        for Index:=0 to High(Spans) do
+        begin
+          if BranchNames[Index]<>'' then
+          begin
+            for N:=0 to High(Names) do if Names[N]=BranchNames[Index] then Exit;
+            HasNames:=True;
+          end;
+          BranchSpans[Branch][Total+Index]:=Spans[Index];
+          SetLength(Names,Length(Names)+1);
+          Names[High(Names)]:=BranchNames[Index];
+        end;
+        Inc(Total,Length(Spans));
+        if Branch>0 then Encoded:=Encoded+'|';
+        Encoded:=Encoded+Candidate;
+        Start:=I+1;
+      end;
+    SetLength(Spans,Total);
+    for Branch:=0 to High(BranchSpans) do
+    begin
+      Index:=Length(BranchSpans[Branch]);
+      SetLength(BranchSpans[Branch],Total);
+      while Index<Total do
+      begin
+        BranchSpans[Branch][Index].PrefixSize:=-1;
+        Inc(Index);
+      end;
+    end;
+    if not HasNames then Names:=nil;
+    Result:=ReplaceLiteralPattern(Encoded,Spans,BranchSpans,Names);
+  end;
+
+  function ReplaceFixedCaptureSequence:Boolean;
+  var Encoded,Name:string; Captures:TCaptureSpans; Names:TStringArray;
+  begin
+    if (Pos('(',Pattern)=0) or not ParseFixedCaptureSequence(Pattern,Encoded,Captures,Names) then Exit(False);
+    for Name in Names do if Name<>'' then Exit(False);
+    Result:=ReplaceLiteralPattern(Encoded,Captures);
   end;
 
   function ReplaceAtomSequence(ExpandExactCounts:Boolean):Boolean;
@@ -2549,7 +2666,7 @@ begin
       else Exit;
     end;
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
-    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceAlternatives then Exit(True);
+    ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceCapturedLiteralAlternatives or ReplaceAlternatives then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
