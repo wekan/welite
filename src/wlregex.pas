@@ -1334,6 +1334,15 @@ var
           begin
             Inc(Index);
             if Index>Last then Exit;
+            if Pattern[Index]='Q' then
+            begin
+              Closing:=PosEx(#92+'E',Pattern,Index+1);
+              if (Closing=0) or (Closing+1>Last) then Exit;
+              Inc(LiteralLength,Closing-Index-1);
+              Encoded:=Encoded+Copy(Pattern,Index-1,Closing-Index+3);
+              Index:=Closing+2;
+              Continue;
+            end;
             if Pattern[Index] in ['x','o','0'] then
             begin
               EscapeStart:=Index-1;
@@ -1389,7 +1398,7 @@ var
   end;
 
   function ReplaceCapturedLiteralAlternatives:Boolean;
-  var I,Start,Branch,Index,Total,N:Integer; BranchPattern,Candidate,Encoded:string;
+  var I,Start,Branch,Index,Total,N,QuoteEnd:Integer; BranchPattern,Candidate,Encoded:string;
     Spans:TCaptureSpans; BranchSpans:TBranchSpans; Names,BranchNames:TStringArray;
     HasNames,Escaped:Boolean;
   begin
@@ -1400,10 +1409,12 @@ var
     Encoded:='';
     HasNames:=False;
     Escaped:=False;
+    QuoteEnd:=0;
     for I:=1 to Length(Pattern)+1 do
     begin
       if I<=Length(Pattern) then
       begin
+        if I<=QuoteEnd then Continue;
         if Escaped then
         begin
           Escaped:=False;
@@ -1411,6 +1422,13 @@ var
         end;
         if Pattern[I]=#92 then
         begin
+          if Copy(Pattern,I,2)=#92+'Q' then
+          begin
+            QuoteEnd:=PosEx(#92+'E',Pattern,I+2);
+            if QuoteEnd=0 then Exit;
+            Inc(QuoteEnd);
+            Continue;
+          end;
           Escaped:=True;
           Continue;
         end;

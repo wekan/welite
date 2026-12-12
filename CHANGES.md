@@ -57,7 +57,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Verify empty captured branches at character boundaries in global replacements.
   Support zero-count atoms inside captured literal alternatives. Accept bare
   empty branches while preserving capture numbering and branch priority. Verify
-  that empty matches advance over whole UTF-8 characters.
+  that empty matches advance over whole UTF-8 characters. Preserve quoted
+  pipes and parentheses inside captures in global literal alternatives.
 
 ## Closed sprint history in Jira imports
 
