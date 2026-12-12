@@ -586,7 +586,7 @@ def run(request, token, db):
                                                                             'color': '#245789', 'icon': 'flag'},
                                                                            {'cardId': 'source', 'type': 'blocks'},
                                                                            {'cardId': target, 'type': 'blocks'}]},
-                                                     {'_id': 'linked', 'title': 'Linked ' + title}],
+                                                     {'_id': 'linked', 'title': 'Linked ' + title, 'cardDependencies': ['source']}],
                   'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review',
                                   'hideCheckedChecklistItems': 'dates' in fields,
                                   'hideAllChecklistItems': 'dates' not in fields,
@@ -617,6 +617,8 @@ def run(request, token, db):
             linked, = con.execute('SELECT id FROM cards WHERE boardId=? AND title=?',
                                   (board, 'Linked ' + title)).fetchone()
             deps = con.execute('SELECT targetCardId,type,color,icon FROM card_dependencies WHERE cardId=?', (card_id,)).fetchall()
+            legacy_deps = con.execute('SELECT targetCardId,type FROM card_dependencies WHERE cardId=?', (linked,)).fetchall()
+        assert legacy_deps == ([(card_id, 'related-to')] if 'dependencies' in fields else []), legacy_deps
         assert (parent or None) == (linked if 'subtasks' in fields else None), parent
         assert deps == ([(linked, 'related-to', '#245789', 'flag')] if 'dependencies' in fields else []), deps
         with sqlite3.connect(db) as con:

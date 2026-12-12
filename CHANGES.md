@@ -74,7 +74,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card links in existing-board imports
 
-- Restore parent and dependency links between imported cards when selected. Skip self-dependencies and references to cards outside the import. Import unknown dependency types as Related to. HTTP tests verify that dependency colors and icons survive import.
+- Restore parent and dependency links between imported cards when selected. Skip self-dependencies and references to cards outside the import. Import unknown dependency types as Related to. HTTP tests verify that dependency colors and icons survive import. They also verify that legacy card-ID dependencies are restored as Related to links.
 
 ## Card members and assignees in existing-board imports
 
