@@ -535,6 +535,35 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
 
+  procedure AddChecklists;
+  var Checks, Items, OutChecks, OutItems:TJSONArray; Check, Item:TJSONObject;
+    K,N:Integer; CheckId:string; Finished:TJSONData;
+  begin
+    Checks:=Board.Get('checklists',TJSONArray(nil));
+    Items:=Board.Get('checklistItems',TJSONArray(nil));
+    if Checks=nil then Exit;
+    OutChecks:=TJSONArray.Create;
+    for K:=0 to Checks.Count-1 do
+    begin
+      Check:=Checks.Objects[K];
+      if Check.Get('cardId','')<>CardId then Continue;
+      CheckId:=Check.Get('_id','');
+      OutItems:=TJSONArray.Create;
+      OutChecks.Add(TJSONObject.Create(['title',Check.Get('title',''),'items',OutItems]));
+      if Items=nil then Continue;
+      for N:=0 to Items.Count-1 do
+      begin
+        Item:=Items.Objects[N];
+        if Item.Get('checklistId','')<>CheckId then Continue;
+        Finished:=Item.Find('isFinished');
+        OutItems.Add(TJSONObject.Create(['title',Item.Get('title',''),'done',
+          ((Finished is TJSONBoolean) and Finished.AsBoolean) or
+          ((Finished is TJSONNumber) and (Finished.AsInteger=1))]));
+      end;
+    end;
+    if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
+  end;
+
   procedure AddContainerColors(const Collection, OutputKey:string);
   var Rows, Colors:TJSONArray; Row:TJSONObject; K:Integer;
   begin
@@ -791,6 +820,7 @@ begin
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
       AddCustomFields;
+      AddChecklists;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Entry.Add('wekanSwimlane',Name);
       AddDuration('spentTime',Card.Find('spentTime'),False);

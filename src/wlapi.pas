@@ -6878,7 +6878,7 @@ end;
 
 function OpenProjectImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema, SprintResources, VersionResources: TJSONObject;
-  Lists, Lanes, Cards, Labels, Comments, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
+  Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, LaneName, ProjectTitle, Name, Key, Kind, Text, Target: string;
   Ranked:TStringList; PlanningByCard:TFPList;
   CustomFieldPattern:TRegExpr;
@@ -7256,6 +7256,34 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
+  procedure ReadChecklists;
+  var SourceChecks, SourceItems, Check, Item, Done:TJSONData; K,N:Integer; CheckId,Title:string;
+  begin
+    SourceChecks:=Package.Find('wekanChecklists');
+    if not (SourceChecks is TJSONArray) then Exit;
+    for K:=0 to SourceChecks.Count-1 do
+    begin
+      Check:=SourceChecks.Items[K];
+      if not (Check is TJSONObject) then Continue;
+      Title:=Trim(Str(TJSONObject(Check),'title'));
+      if Title='' then Title:='Checklist';
+      CheckId:=Id+':check:'+IntToStr(K);
+      Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title',Title,'sort',K]));
+      SourceItems:=TJSONObject(Check).Find('items');
+      if not (SourceItems is TJSONArray) then Continue;
+      for N:=0 to SourceItems.Count-1 do
+      begin
+        Item:=SourceItems.Items[N];
+        if not (Item is TJSONObject) then Continue;
+        Title:=Trim(Str(TJSONObject(Item),'title'));
+        if Title='' then Continue;
+        Done:=TJSONObject(Item).Find('done');
+        Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(N),'checklistId',CheckId,
+          'cardId',Id,'title',Title,'sort',N,'isFinished',(Done is TJSONBoolean) and Done.AsBoolean]));
+      end;
+    end;
+  end;
+
 begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
@@ -7296,6 +7324,8 @@ begin
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
+    Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
+    Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
     Definitions:=TJSONArray.Create; Board.Add('customFields',Definitions);
     PlanningLosses:='';
     Sprints:=TJSONArray.Create; Versions:=TJSONArray.Create; PlanningCards:=TJSONArray.Create;
@@ -7352,6 +7382,7 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'swimlaneId',LaneName,'title',Str(Package,'subject'),
         'description',Str(Obj(Package,'description'),'raw'),'sort',I]);
       Cards.Add(Card);
+      ReadChecklists;
       ReadPackagePlanning;
       PlanningByCard.Add(Planning);
       Value:=Package.Find('position');
