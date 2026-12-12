@@ -1135,8 +1135,8 @@ var
   end;
 
   function ReplaceAlternatives(const SourcePattern:string):Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
-    Pattern,Directive:string;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine:Integer;
+    Pattern,Directive,Separator:string;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult:string;
     Marker,ControlValue,PropertyKind,LineBreak:Char;
@@ -1154,15 +1154,24 @@ var
     Pattern:=SourcePattern;
     Directive:='';
     LineBreak:=#10;
+    Separator:=#10;
     while True do
-      if Copy(Pattern,1,5)='(*LF)' then
+      if Copy(Pattern,1,7)='(*CRLF)' then
+      begin
+        LineBreak:=#13;
+        Separator:=#13#10;
+        Delete(Pattern,1,7);
+      end
+      else if Copy(Pattern,1,5)='(*LF)' then
       begin
         LineBreak:=#10;
+        Separator:=#10;
         Delete(Pattern,1,5);
       end
       else if Copy(Pattern,1,5)='(*CR)' then
       begin
         LineBreak:=#13;
+        Separator:=#13;
         Delete(Pattern,1,5);
       end
       else if Copy(Pattern,1,6)='(*UCP)' then
@@ -1172,7 +1181,8 @@ var
       end
       else Break;
     if Pos('|',Pattern)=0 then Exit;
-    if LineBreak=#13 then Directive:='(*CR)'+Directive;
+    if Separator=#13#10 then Directive:='(*CRLF)'+Directive
+    else if LineBreak=#13 then Directive:='(*CR)'+Directive;
     Escaped:=False;
     InClass:=False;
     SkipThrough:=0;
@@ -1222,7 +1232,7 @@ var
               if not ReadControlEscape(Pattern,EscapeAt,Length(Pattern),ControlValue) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
-              BranchLineSafe:=BranchLineSafe and (ControlValue<>LineBreak);
+              BranchLineSafe:=BranchLineSafe and (Pos(ControlValue,Separator)=0);
               Continue;
             end;
             if not InClass and (Pattern[I+1] in ['p','P']) then
@@ -1232,6 +1242,10 @@ var
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
               ContainsLineBreak:=MatchesSpecialProperty(PropertyKind,Ord(LineBreak)) or (ScalarCategory(Ord(LineBreak)) in ClassCategories);
+              if Length(Separator)>1 then
+                BranchLineSafe:=BranchLineSafe and
+                  ((MatchesSpecialProperty(PropertyKind,10) or (ScalarCategory(10) in ClassCategories))=
+                    (Pattern[I+1]='P'));
               BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=(Pattern[I+1]='P'));
               Continue;
             end;
@@ -1241,7 +1255,8 @@ var
               if not ReadNumericEscape(Pattern,EscapeAt,Length(Pattern),CodePoint) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
-              BranchLineSafe:=BranchLineSafe and (CodePoint<>Ord(LineBreak));
+              BranchLineSafe:=BranchLineSafe and (CodePoint<>Ord(LineBreak)) and
+                ((Length(Separator)=1) or (CodePoint<>10));
               Continue;
             end;
             if not InClass and
@@ -1256,7 +1271,7 @@ var
             if not InClass and not (Pattern[I+1] in ['A','G','Z','z','b','B']) then BranchHasAtom:=True;
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
-                ((Pattern[I+1] in ((LiteralEscapeBytes-[LineBreak])+['b','B','d','w','S','t','h','V'])) or
+                ((Pattern[I+1] in ((LiteralEscapeBytes-[LineBreak,#10])+['b','B','d','w','S','t','h','V'])) or
                  ((I=Start) and (Pattern[I+1]='A')) or AbsoluteEnd);
           end;
           Escaped:=True;
@@ -1283,6 +1298,14 @@ var
             for Range in ClassRanges do
               if (Range.First<=Ord(LineBreak)) and (Range.Last>=Ord(LineBreak)) then ContainsLineBreak:=True;
             BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=Negated);
+            if Length(Separator)>1 then
+            begin
+              ContainsLineBreak:=(#10 in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,10) or
+                (ScalarCategory(10) in ClassCategories);
+              for Range in ClassRanges do
+                if (Range.First<=10) and (Range.Last>=10) then ContainsLineBreak:=True;
+              BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=Negated);
+            end;
           end;
           Continue;
         end;
@@ -1357,7 +1380,8 @@ var
       AllStartAnchored:=AllStartAnchored and
         (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
       // Only split patterns whose branches cannot consume a line break.
-      BranchLineSafe:=BranchLineSafe and (Pos(LineBreak,Candidate)=0);
+      BranchLineSafe:=BranchLineSafe and (Pos(LineBreak,Candidate)=0) and
+        ((Length(Separator)=1) or (Pos(#10,Candidate)=0));
       LineStartAnchored:=LineStartAnchored and BranchLineSafe and
         ((Candidate[1]='^') or (Copy(Candidate,1,2)=#92+'A'));
       // An empty suffix can match again at the end of a consuming match.
@@ -1389,8 +1413,9 @@ var
       Output:='';
       LineStart:=1;
       repeat
-        if MultilineLines then LineEnd:=PosEx(LineBreak,Value,LineStart) else LineEnd:=0;
+        if MultilineLines then LineEnd:=PosEx(Separator,Value,LineStart) else LineEnd:=0;
         if LineEnd=0 then LineEnd:=Length(Value)+1;
+        AfterLine:=Min(LineEnd+Length(Separator),Length(Value)+1);
         LinePattern:=Directive;
         EmptyEndPattern:=Directive;
         for Branch:=0 to High(Parts) do
@@ -1407,8 +1432,8 @@ var
           if AbsoluteEnds[Branch] then
           begin
             Candidate:=Copy(Candidate,1,Length(Candidate)-2);
-            if (LineEnd<Length(Value)) or
-              ((LineEnd=Length(Value)) and not BeforeFinalLFEnds[Branch]) then
+            if (AfterLine<=Length(Value)) or
+              ((LineEnd<=Length(Value)) and not BeforeFinalLFEnds[Branch]) then
               Candidate:=Candidate+'[^'+#92+'d'+#92+'D]';
             Candidate:=Candidate+#92+'z';
           end;
@@ -1452,11 +1477,11 @@ var
             Candidate:=Candidate+Copy(EmptyResult,Length(Line)+1,MaxInt);
           end;
         end;
-        if Length(Output)+Length(Candidate)+Ord(LineEnd<=Length(Value))>OutputLimit then Exit;
+        if Length(Output)+Length(Candidate)+(AfterLine-LineEnd)>OutputLimit then Exit;
         Output:=Output+Candidate;
         if LineEnd>Length(Value) then Break;
-        Output:=Output+LineBreak;
-        LineStart:=LineEnd+1;
+        Output:=Output+Separator;
+        LineStart:=AfterLine;
       until False;
       Exit(True);
     end;
