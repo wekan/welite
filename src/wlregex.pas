@@ -1031,11 +1031,11 @@ var
   end;
 
   function ReplaceAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,MatchAt,FirstAt,FirstBranch,FirstOffset:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement,Name:string;
+    Candidate,BranchReplacement,Name,LinePattern,LineFlags:string;
     Marker:Char;
-    Escaped,InClass,HasNames,AllStartAnchored:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineAnchored:Boolean;
   begin
     Result:=False;
     if Pos('|',Pattern)=0 then Exit;
@@ -1045,6 +1045,7 @@ var
     while (Marker<#31) and ((Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0)) do Inc(Marker);
     if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
     AllStartAnchored:=True;
+    LineAnchored:=True;
     Start:=1;
     Depth:=0;
     Total:=0;
@@ -1109,14 +1110,39 @@ var
       if Candidate='' then Exit;
       AllStartAnchored:=AllStartAnchored and
         (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
-        SetLength(Parts,Length(Parts)+1);
+      // Only split patterns whose branches cannot consume a line break.
+      LineAnchored:=LineAnchored and (Length(Candidate)>=2) and
+        (Candidate[1]='^') and (Candidate[Length(Candidate)]='$') and
+        (Pos(#92,Candidate)=0) and (Pos('[',Candidate)=0) and
+        (Pos('.',Candidate)=0) and (Pos(#10,Candidate)=0) and (Pos(#13,Candidate)=0);
+      SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
       Counts[High(Counts)]:=Total;
       Start:=I+1;
     end;
     if (Length(Parts)<2) or (Total>99) then Exit;
-    if Global and not AllStartAnchored then Exit;
+    if Global and not AllStartAnchored then
+    begin
+      if not LineAnchored or (Pos('m',Flags)=0) or (Pos(#13,Value)>0) or
+        (Pos('$'+#39,Replacement)>0) or (Pos('$'+#96,Replacement)>0) then Exit;
+      LinePattern:=Pattern;
+      LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
+      Output:='';
+      LineStart:=1;
+      repeat
+        LineEnd:=PosEx(#10,Value,LineStart);
+        if LineEnd=0 then LineEnd:=Length(Value)+1;
+        if not TemplateRegexReplace(Copy(Value,LineStart,LineEnd-LineStart),
+          LinePattern,LineFlags,Replacement,Candidate) then Exit;
+        if Length(Output)+Length(Candidate)+Ord(LineEnd<=Length(Value))>OutputLimit then Exit;
+        Output:=Output+Candidate;
+        if LineEnd>Length(Value) then Break;
+        Output:=Output+#10;
+        LineStart:=LineEnd+1;
+      until False;
+      Exit(True);
+    end;
     Offset:=0;
     FirstAt:=MaxInt;
     FirstBranch:=-1;

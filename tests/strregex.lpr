@@ -710,6 +710,8 @@ begin
   ExpectReplacement(StringOfChar('a',1200)+'$tail','^(a{1200})\$|^(b{1300})$','','matched','matchedtail');
   ExpectReplacement('header'+#10+StringOfChar('b',1300)+'right'+#10+StringOfChar('a',1200)+'left',
     '^a{1200}(left)$|^b{1300}(right)$','m','$1:$2','header'+#10+':right'+#10+StringOfChar('a',1200)+'left');
+  ExpectReplacement('header'+#10+StringOfChar('b',1300)+'right'+#10+StringOfChar('a',1200)+'left'+#10,
+    '^a{1200}(left)$|^b{1300}(right)$','gm','$1:$2','header'+#10+':right'+#10+'left:'+#10);
   ExpectReplacement('pre '+StringOfChar('b',1300)+'right '+StringOfChar('a',1200)+'left',
     'a{1200}(left)|b{1300}(right)','','$1:$2','pre :right '+StringOfChar('a',1200)+'left');
   ExpectReplacement(StringOfChar('b',1300)+'right tail','^a{1200}(left)|^b{1300}(right)','','$1:$2',':right tail');

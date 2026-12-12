@@ -44,6 +44,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   For a single unanchored replacement, choose the earliest matching branch.
   Expand only its replacement so other matches cannot exhaust the output limit.
   Apply the same earliest-match rule to alternatives with multiline anchors.
+  Replace matching lines globally for fully anchored alternatives whose
+  branches cannot span lines.
 
 ## Closed sprint history in Jira imports
 

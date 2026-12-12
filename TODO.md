@@ -229,7 +229,8 @@ so a WeKan link opens the same page in WeLite.
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
-  hosts without PCRE2. Support global replacements across unanchored captured alternatives. Extend unbounded repeats to nullable bodies with
+  hosts without PCRE2. Support global replacements across unanchored captured alternatives and
+  multiline alternatives that can span line breaks. Extend unbounded repeats to nullable bodies with
   more complex capture layouts or alternatives with different consuming widths.
   Add shared browser checks for wide fixed-width and nullable repeats. Extend
   repeat coverage beyond the current subject-length and memory budgets,
