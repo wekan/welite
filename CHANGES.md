@@ -79,7 +79,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   used as a control-escape operand stays inside its literal branch. Literal
   branches also accept Unicode code point escapes, including exact repeats.
   Caseless literal branches match Kelvin sign and long s and retain original
-  UTF-8 bytes in replacements and captures.
+  UTF-8 bytes in replacements and captures. Shared Chromium coverage checks
+  the rendered result in minicards and card details.
 
 ## Closed sprint history in Jira imports
 
