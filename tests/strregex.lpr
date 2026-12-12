@@ -705,6 +705,8 @@ begin
   ExpectReplacement('é𐐀猫','|(猫)','gu','[$1]','[]é[]𐐀[]猫[]');
   ExpectReplacement(StringOfChar('a',1200)+'z','(a{1200})|','g','X','XXzX');
   ExpectReplacement('ab','|(a)','g','[$1]','[]a[]b[]');
+  ExpectReplacement('猫猫left ..right','\x{732b}{2}(left)|\.{2}(right)','g','[$1:$2]','[left:] [:right]');
+  ExpectReplacement('left right','(\n{0}left)|(\cA{0}right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('left right','(a{0}left)|(b{0}right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('left right','(a{0})left|(b{0})right','g','[$1:$2]','[:] [:]');
   ExpectReplacement(StringOfChar('a',1200)+'z','(a{1200})|()','g','X','XXzX');

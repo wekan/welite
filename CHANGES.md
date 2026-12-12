@@ -59,6 +59,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   empty branches while preserving capture numbering and branch priority. Verify
   that empty matches advance over whole UTF-8 characters. Preserve quoted
   pipes and parentheses inside captures in global literal alternatives.
+  Support fixed repeats of escaped literals in those alternatives, including
+  zero-count escapes and multibyte capture offsets.
 
 ## Closed sprint history in Jira imports
 

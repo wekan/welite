@@ -1275,8 +1275,8 @@ var
 
   function ParseFixedCaptureSequence(const Pattern:string; out Encoded:string;
     out Captures:TCaptureSpans; out Names:TStringArray):Boolean;
-  var LeadingAnchor,TrailingAnchor,Name:string;
-    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart,Closing,N:SizeInt; Code:Integer; ControlValue:Char;
+  var LeadingAnchor,TrailingAnchor,Name,EscapedAtom:string;
+    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart,Closing,N,AtomStart,AtomWidth:SizeInt; Code:Integer; ControlValue:Char;
     OpenGroups:array of SizeInt;
   begin
     Result:=False;
@@ -1291,9 +1291,14 @@ var
     else if (Pattern[Last]='z') and Odd(Last-1-BackslashAt) then TrailingAnchor:=#92+'z';
     Dec(Last,Length(TrailingAnchor));
     Index:=Length(LeadingAnchor)+1;
-    LiteralLength:=0; Encoded:=''; Depth:=0;
+    LiteralLength:=0; Encoded:=''; Depth:=0; AtomStart:=0; AtomWidth:=0;
     while Index<=Last do
     begin
+      if Pattern[Index]<>'{' then
+      begin
+        AtomStart:=0;
+        AtomWidth:=0;
+      end;
       case Pattern[Index] of
         '(':
           begin
@@ -1343,15 +1348,17 @@ var
               Index:=Closing+2;
               Continue;
             end;
+            AtomStart:=Length(Encoded)+1;
+            AtomWidth:=1;
             if Pattern[Index] in ['x','o','0'] then
             begin
               EscapeStart:=Index-1;
               Inc(Index);
               if not ReadNumericEscape(Pattern,Index,Last,Code) then Exit;
-              if Code<$80 then Inc(LiteralLength)
-              else if Code<$800 then Inc(LiteralLength,2)
-              else if Code<$10000 then Inc(LiteralLength,3)
-              else Inc(LiteralLength,4);
+              if Code>=$10000 then AtomWidth:=4
+              else if Code>=$800 then AtomWidth:=3
+              else if Code>=$80 then AtomWidth:=2;
+              Inc(LiteralLength,AtomWidth);
               Encoded:=Encoded+Copy(Pattern,EscapeStart,Index-EscapeStart);
               Continue;
             end;
@@ -1370,20 +1377,32 @@ var
           end;
         '{':
           begin
-            if (Index<=1) or not (Pattern[Index-1] in ['a'..'z','A'..'Z','0'..'9','_']) then Exit;
+            if AtomStart=0 then Exit;
             Closing:=PosEx('}',Pattern,Index+1);
             if (Closing<=Index+1) or (Closing>Last) then Exit;
             for N:=Index+1 to Closing-1 do
               if not (Pattern[N] in ['0'..'9']) then Exit;
             if not TryStrToInt(Copy(Pattern,Index+1,Closing-Index-1),Code) or
-              (Code<0) or (Code>10000) or (LiteralLength+Code-1>10000) then Exit;
-            Inc(LiteralLength,Code-1);
-            Encoded:=Encoded+Copy(Pattern,Index,Closing-Index+1);
+              (Code<0) or (Code>10000) or (LiteralLength+AtomWidth*(Code-1)>10000) then Exit;
+            Inc(LiteralLength,AtomWidth*(Code-1));
+            if Encoded[AtomStart]=#92 then
+            begin
+              EscapedAtom:=Copy(Encoded,AtomStart,MaxInt);
+              SetLength(Encoded,AtomStart-1);
+              Encoded:=Encoded+DupeString(EscapedAtom,Code);
+            end
+            else Encoded:=Encoded+Copy(Pattern,Index,Closing-Index+1);
+            AtomStart:=0;
             Index:=Closing;
           end;
         '.','^','$','*','+','?','[',']','}','|': Exit;
         else
         begin
+          if Pattern[Index] in ['a'..'z','A'..'Z','0'..'9','_'] then
+          begin
+            AtomStart:=Length(Encoded)+1;
+            AtomWidth:=1;
+          end;
           Inc(LiteralLength);
           Encoded:=Encoded+Pattern[Index];
         end;
