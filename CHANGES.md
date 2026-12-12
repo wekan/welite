@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Blocked cards in existing-board imports
+
+- Preserve blocked status and reason when importing cards into an existing board.
+
 ## Card appearance in existing-board imports
 
 - HTTP tests verify that card color, Story kind and split completion survive import into an existing board.

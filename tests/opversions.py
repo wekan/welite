@@ -575,6 +575,7 @@ def run(request, token, db):
         source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,
                                                       'watchers': [watcher, watcher, outsider],
                                                       'color': '#245789', 'cardKind': 'story', 'splitDone': True,
+                                                      'flow': {'blocked': True, 'blockedReason': 'Waiting for review'},
                                                       'reminderAt': '2026-12-02T09:00:00+01:00', 'dueComplete': True}],
                   'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review'}],
                   'checklistItems': [{'_id': 'item', 'checklistId': 'check', 'cardId': 'source',
@@ -600,6 +601,7 @@ def run(request, token, db):
         stored = json.loads(extra)
         assert color == '#245789' and stored.get('cardKind') == 'story', (color, stored)
         assert stored.get('splitDone') is True, stored
+        assert stored.get('flow') == dict(blocked=True, blockedReason='Waiting for review'), stored
         assert stored.get('watchers') == expected, stored
         assert stored.get('reminderAt') == ('2026-12-02T08:00:00.000Z' if 'dates' in fields else None), stored
     print('PASS: existing-board imports preserve destination watchers and reminder dates by field selection')

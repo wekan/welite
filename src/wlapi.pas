@@ -14624,7 +14624,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure ImportCardDecorations(Entry:TJSONObject;const Id:string);
-  var Extra:TJSONObject; Field:TJSONData; Key,Sets:string;
+  var Extra:TJSONObject; Field,Value:TJSONData; Key,Sets:string;
   begin
     Extra:=TJSONObject.Create;
     try
@@ -14649,6 +14649,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       begin
         Field:=Entry.Find('portableIssueFlow');
         if Field is TJSONObject then Extra.Add('flow',Field.Clone);
+      end
+      else if ScopedBoard<>'' then
+      begin
+        Field:=Entry.Find('flow');
+        if Field is TJSONObject then
+        begin
+          Value:=TJSONObject(Field).Find('blocked');
+          if (Value is TJSONBoolean) and Value.AsBoolean then
+            Extra.Add('flow',TJSONObject.Create(['blocked',True,'blockedReason',Text(TJSONObject(Field),'blockedReason')]));
+        end;
       end;
       Field:=Entry.Find('reminderAt');
       if (Field is TJSONString) and CardDateSql(Field,Key) and (Key<>'NULL') then
