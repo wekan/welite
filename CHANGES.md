@@ -75,6 +75,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and CLI SQLite verify blocked metadata, and the anonymization test verifies
   that mentions in the blocked reason are rewritten. HTTP tests on both
   SQLite backends also verify that blocked status and reason survive reimport.
+  A blocked card without a reason retains its flag and exports no reason field.
 
 ## OpenProject target version labels
 
