@@ -664,6 +664,10 @@ begin
     '['+StringOfChar('a',9999)+'A]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>[0-9]{2}){600}!$','','[$<last>]','[89]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<last>\d{2}){600}!$','','[$<last>]','[89]');
+  // Keep the entire fixture UTF-8 when concatenating it with StringOfChar.
+  ExpectReplacement(StringOfChar('a',1198)+#$C3+#$A9+#$F0+#$90+#$90+#$80+'!',
+    '^(?<last>\p{L}{2}){600}!$','','[$<last>]','['+#$C3+#$A9+#$F0+#$90+#$90+#$80+']');
+  ExpectReplacement(StringOfChar('a',1198)+#$C3+#$A9+#$F0+#$90+#$90+#$80+'!','^(?<last>[\p{L}0-9]{2}){600}!$','','[$<last>]','['+#$C3+#$A9+#$F0+#$90+#$90+#$80+']');
   ExpectReplacement(StringOfChar('1',1198)+'A]!','^(?<last>[\dA-Z\]]{2}){600}!$','','[$<last>]','[A]]');
   ExpectReplacement(StringOfChar('1',1198)+'89!','^(?<run>[0-9]{1001,1200})!$','','[$<run>]',
     '['+StringOfChar('1',1198)+'89]');

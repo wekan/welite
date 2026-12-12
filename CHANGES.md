@@ -18,7 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and open ranges with minimum counts above 1,000. Verify nested and standalone
   wide repeats of escaped punctuation. Verify wide repeats of digit classes
   and the digit shorthand. Verify a wide repeated class mixing a shorthand,
-  a literal range and an escaped closing bracket.
+  a literal range and an escaped closing bracket. Verify wide Unicode property
+  repeats with a supplementary character in the final capture.
 
 ## Closed sprint history in Jira imports
 
