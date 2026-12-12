@@ -15,7 +15,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   in native card and minicard HTML. Verify a lazy optional inner group with a lazy
   outer range and a required suffix. Verify a standalone named capture with
   a 10,000-character exact literal repeat. Verify standalone lazy bounded
-  and open ranges with minimum counts above 1,000.
+  and open ranges with minimum counts above 1,000. Verify nested and standalone
+  wide repeats of escaped punctuation.
 
 ## Closed sprint history in Jira imports
 
