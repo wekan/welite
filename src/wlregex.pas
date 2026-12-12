@@ -1168,7 +1168,7 @@ var
       if (Prefix='') and (Suffix='') and (Length(Captures)=0) and
         (LeadingAnchor='') and (TrailingAnchor='') then
         Exit(ReplaceFrom(Value,Copy(Inner,First,CloseAt-First-1),Flags,Replacement,Output,SearchByte));
-      if (Prefix='') and (Suffix='') and (Length(Captures)=0) then
+      if (Prefix='') and (Suffix='') and ((LeadingAnchor<>'') or (TrailingAnchor<>'')) then
       begin
         BranchText:=Copy(Inner,First,CloseAt-First-1);
         if (Pos('[',BranchText)>0) or (Pos(#92+'Q',BranchText)>0) or
@@ -1194,7 +1194,7 @@ var
         end;
         if Expanded<>'' then
           Exit(ReplaceFrom(Value,Expanded+LeadingAnchor+Copy(BranchText,BranchStart,MaxInt)+TrailingAnchor,
-            Flags,Replacement,Output,SearchByte));
+            Flags,Replacement,Output,SearchByte,Names));
       end;
       Inner:=Copy(Inner,First,CloseAt-First-1);
       if (Prefix='') and (Suffix='') and (Pos('|',Inner)>0) and

@@ -14,7 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   alternative preserve both named and numbered captures. A noncapturing
   wrapper also preserves the named and numbered captures inside each branch.
   Unanchored alternatives can combine an enclosing capture with named and
-  numbered captures that belong to individual branches.
+  numbered captures that belong to individual branches. Surrounding line
+  anchors also preserve both kinds of capture.
   Line anchors around the wrapper apply to every branch. Shared Chromium
   coverage verifies the branch-local captures in both card views. Shared Chromium
   coverage verifies both kinds of capture in minicards and card details. The portable matcher also evaluates word
