@@ -7023,8 +7023,8 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
-  function ReadPlanning(const Kind,EndKey,TextKey:string; Records:TJSONArray; Index,Resources:TJSONObject):string;
-  var Link,Resource,RecordData,Description:TJSONObject;
+  function ReadPlanning(const Kind,EndKey,TextKey:string; Records:TJSONArray; Index,Resources:TJSONObject; Link:TJSONObject):string;
+  var Resource,RecordData,Description:TJSONObject;
     Raw:TJSONData; Name,State,Status,StartText,EndText,Path:string;
     StartDate,EndDate:TDateTime;
     procedure Note(const Reason:string);
@@ -7032,7 +7032,6 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
       if Length(PlanningLosses)<12000 then PlanningLosses:=PlanningLosses+Path+': '+Reason+LineEnding;
     end;
   begin
-    Link:=Obj(Links,Kind);
     Result:=Reference(Link);
     Name:=Trim(Str(Link,'title'));
     if (Result='') and (Name='') and (Str(Link,'href')='') then Exit;
@@ -7113,6 +7112,46 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
+  procedure ReadPackagePlanning;
+  var Assigned:TJSONArray; Candidate, TargetLinks:TJSONData; K,N,Count:Integer;
+  begin
+    Planning:=nil;
+    SprintId:=ReadPlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources,Obj(Links,'sprint'));
+    Assigned:=TJSONArray.Create;
+    try
+      TargetLinks:=nil;
+      if Links<>nil then TargetLinks:=Links.Find('targetVersions');
+      Count:=0;
+      if TargetLinks is TJSONArray then Count:=TargetLinks.Count
+      else if TargetLinks=nil then Count:=1;
+      for K:=0 to Count-1 do
+      begin
+        if TargetLinks=nil then Candidate:=Obj(Links,'version')
+        else Candidate:=TargetLinks.Items[K];
+        if not (Candidate is TJSONObject) then Continue;
+        VersionId:=ReadPlanning('version','endDate','notes',Versions,VersionIndex,VersionResources,TJSONObject(Candidate));
+        if VersionId='' then Continue;
+        N:=0;
+        while (N<Assigned.Count) and (Assigned.Strings[N]<>VersionId) do Inc(N);
+        if N<Assigned.Count then Continue;
+        if Assigned.Count<100 then Assigned.Add(VersionId)
+        else if Length(PlanningLosses)<12000 then
+          PlanningLosses:=PlanningLosses+'/_embedded/elements/'+IntToStr(I)+
+            '/_links/targetVersions: version exceeds the card release limit'+LineEnding;
+      end;
+      if (SprintId='') and (Assigned.Count=0) then Exit;
+      Planning:=TJSONObject.Create;
+      PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',Planning]));
+      if SprintId<>'' then Planning.Add('sprintId',SprintId);
+      if Assigned.Count>0 then Planning.Add('releaseId',Assigned.Strings[0]);
+      if Assigned.Count>1 then
+      begin
+        Planning.Add('releaseIds',Assigned);
+        Assigned:=nil;
+      end;
+    finally Assigned.Free; end;
+  end;
+
 begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
@@ -7170,16 +7209,7 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Str(Package,'subject'),
         'description',Str(Obj(Package,'description'),'raw'),'sort',I]);
       Cards.Add(Card);
-      Planning:=nil;
-      SprintId:=ReadPlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
-      VersionId:=ReadPlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
-      if (SprintId<>'') or (VersionId<>'') then
-      begin
-        Planning:=TJSONObject.Create;
-        PlanningCards.Add(TJSONObject.Create(['_id',Id,'scrum',Planning]));
-        if SprintId<>'' then Planning.Add('sprintId',SprintId);
-        if VersionId<>'' then Planning.Add('releaseId',VersionId);
-      end;
+      ReadPackagePlanning;
       PlanningByCard.Add(Planning);
       Value:=Package.Find('position');
       if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then

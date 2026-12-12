@@ -1,0 +1,41 @@
+"""OpenProject target-version assignments through native HTTP import and export."""
+import json
+from urllib.parse import urlencode
+
+
+def run(request, token):
+    def version_link(number):
+        return {'href': f'/api/v3/versions/{number}'}
+
+    payload = {'_embedded': {
+        'versions': [
+            dict(id=1, name='First', status='open'),
+            dict(id=2, name='Second', status='open'),
+            dict(id=3, name='Ignored', status='open'),
+        ],
+        'elements': [
+            dict(id=1, subject='Multiple', description={'raw': ''}, _links={
+                'version': version_link(3),
+                'targetVersions': [version_link(number) for number in [2, 1, 2]],
+            }),
+            dict(id=2, subject='Cleared', description={'raw': ''}, _links={
+                'version': version_link(3), 'targetVersions': [],
+            }),
+            dict(id=3, subject='Legacy', description={'raw': ''}, _links={'version': version_link(1)}),
+        ],
+    }}
+    for attempt in range(2):
+        query = urlencode(dict(token=token, source='openproject'))
+        status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(payload).encode())
+        assert status == 200, (attempt, status, body)
+        board = json.loads(body)['_id']
+        query = urlencode(dict(token=token, fields='scrum'))
+        status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
+        assert status == 200, (attempt, status, body)
+        payload = json.loads(body)
+        links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}
+        assert [version['title'] for version in links['Multiple']['targetVersions']] == ['Second', 'First'], links
+        assert links['Multiple']['version']['title'] == 'Second', links
+        assert 'version' not in links['Cleared'] and 'targetVersions' not in links['Cleared'], links
+        assert links['Legacy']['version']['title'] == 'First', links
+    print('PASS: OpenProject target versions survive native HTTP import, export and reimport')

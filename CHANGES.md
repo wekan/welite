@@ -8,6 +8,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Work packages export all mapped release assignments in order and preserve
   the primary version link. Duplicate and unavailable releases are skipped.
+- Import preserves the ordered target version list, including an explicit
+  empty list, and accepts legacy single-version links. Verified by native
+  HTTP import, export, and reimport.
 
 ## Native History verification with conditional writes
 
