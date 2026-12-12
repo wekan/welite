@@ -152,7 +152,8 @@ def run(request, token, db):
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO _wl_scrum_sprints(id,boardId,document) VALUES(?,?,?)",
                     ('jira-history-fixture', board, json.dumps(dict(
-                        _id='jira-history-fixture', name='Previous sprint', state='closed'))))
+                        _id='jira-history-fixture', name='Previous sprint', state='closed',
+                        startedAt='2026-11-15T00:00:00.000Z', completedAt='2026-11-25T00:00:00.000Z'))))
         con.execute("UPDATE cards SET extra_json=json_set(extra_json,'$.scrum.pastSprintIds',json(?)) "
                     "WHERE boardId=? AND title='Multiple'",
                     (json.dumps(['jira-history-fixture', 'missing', 'jira-history-fixture']), board))
@@ -164,6 +165,20 @@ def run(request, token, db):
         issue = next(row['fields'] for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
         assert [(row['name'], row['state']) for row in issue[sprint_key]] == [
             ('Previous sprint', 'closed'), ('Unassigned sprint', 'future')], issue
+
+        status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='jira')),
+                                  json.dumps(jira).encode())
+        assert status == 200, (status, body)
+        restored_id = json.loads(body)['_id']
+        status, _, body = request('GET', f'/api/boards/{restored_id}/export/jira?' + query)
+        assert status == 200, (status, body)
+        restored = json.loads(body)
+        restored_key, = [key for key, name in restored['names'].items() if name == 'Sprint']
+        restored_issue = next(row['fields'] for row in restored['issues'] if row['fields']['summary'] == 'Multiple')
+        assert [(row['name'], row['state']) for row in restored_issue[restored_key]] == [
+            ('Previous sprint', 'closed'), ('Unassigned sprint', 'future')], restored_issue
+        assert restored_issue[restored_key][0]['completeDate'].startswith('2026-11-25'), restored_issue
+
     finally:
         with sqlite3.connect(db) as con:
             con.execute("DELETE FROM _wl_scrum_sprints WHERE id='jira-history-fixture' AND boardId=?", (board,))

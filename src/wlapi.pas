@@ -7894,7 +7894,8 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
 
   function ReadSprint(Value:TJSONData; const Path:string):string;
   var Raw,Legacy,Sprint:TJSONObject; Parts:TStringList; Separator:TRegExpr;
-    Item,Body,RecordId,SprintName,State,Goal:string; StartBracket,Equals:Integer;
+    Item,Body,RecordId,SprintName,State,Goal,Finish:string; StartBracket,Equals:Integer;
+    Started,Completed:TDateTime;
     procedure ReportInvalid;
     begin
       Losses.Add(Path+': unrecognized Jira sprint skipped');
@@ -7930,17 +7931,20 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
       State:=LowerCase(Str(Raw,'state'));
       if not ExecRegExpr('^[0-9]+$',RecordId) or (SprintName='') or
         ((State<>'future') and (State<>'active') and (State<>'closed')) then begin ReportInvalid; Exit; end;
-      if State='closed' then
-      begin
-        if SprintLookup.Find(RecordId)=nil then
-        begin
-          SprintLookup.Add(RecordId,False);
-          Losses.Add(Path+': closed Jira sprint "'+SprintName+'" skipped because no close snapshot is available');
-        end;
-        Exit;
-      end;
       if SprintLookup.Find(RecordId)=nil then
       begin
+        if State='closed' then
+        begin
+          Finish:=Str(Raw,'completeDate');
+          if (Finish='') or (Finish='<null>') then Finish:=Str(Raw,'endDate');
+          if not TryISO8601ToDate(Str(Raw,'startDate'),Started,True) or
+            not TryISO8601ToDate(Finish,Completed,True) or (Completed<Started) then
+          begin
+            SprintLookup.Add(RecordId,False);
+            Losses.Add(Path+': closed Jira sprint "'+SprintName+'" skipped because its dates are unavailable or reversed');
+            Exit;
+          end;
+        end;
         SprintLookup.Add(RecordId,True);
         Goal:=Str(Raw,'goal');
         if Goal='<null>' then Goal:='';
@@ -7948,29 +7952,49 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
         Sprints.Add(Sprint);
         AddDate(Raw,Sprint,'startDate','plannedStart');
         AddDate(Raw,Sprint,'endDate','plannedEnd');
+        if State='closed' then
+        begin
+          Sprint.Add('closed',True);
+          Sprint.Add('startedAt',DateTimeToUnix(Started,True)*1000+MilliSecondOf(Started));
+          Sprint.Add('completedAt',DateTimeToUnix(Completed,True)*1000+MilliSecondOf(Completed));
+          Losses.Add(Path+': closed Jira sprint "'+SprintName+'" imported with partial snapshots');
+        end;
         if State='active' then Losses.Add(Path+': active Jira sprint "'+SprintName+'" imported as planned');
       end;
-      if SprintLookup.Get(RecordId,False) then Result:=RecordId;
+      if SprintLookup.Get(RecordId,False) then
+        if State='closed' then Result:='closed:'+RecordId else Result:=RecordId;
     finally Legacy.Free; end;
   end;
 
   procedure ReadCardSprint(Card:TJSONObject; Data:TJSONData; const Path:string);
-  var K:Integer; Match,Selected:string; First:string; Multiple:Boolean;
+  var K:Integer; Selected,First:string; Multiple:Boolean; Past:TJSONArray;
+    procedure AddSprint(Value:TJSONData);
+    var Match:string; N:Integer;
+    begin
+      Match:=ReadSprint(Value,Path);
+      if Match='' then Exit;
+      if StartsStr('closed:',Match) then
+      begin
+        Match:=Copy(Match,8,MaxInt);
+        for N:=0 to Past.Count-1 do if Past.Strings[N]=Match then Exit;
+        Past.Add(Match);
+        Exit;
+      end;
+      if First='' then First:=Match;
+      if Match<>First then Multiple:=True;
+      Selected:=Match;
+    end;
   begin
     if (Data=nil) or (Data.JSONType=jtNull) then Exit;
     Selected:='';
     First:='';
     Multiple:=False;
+    Past:=TJSONArray.Create;
+    Card.Add('jiraPastSprints',Past);
     if Data is TJSONArray then
-      for K:=0 to Data.Count-1 do
-      begin
-        Match:=ReadSprint(Data.Items[K],Path);
-        if Match='' then Continue;
-        if First='' then First:=Match;
-        if Match<>First then Multiple:=True;
-        Selected:=Match;
-      end
-    else Selected:=ReadSprint(Data,Path);
+      for K:=0 to Data.Count-1 do AddSprint(Data.Items[K])
+    else AddSprint(Data);
+    if Past.Count=0 then Card.Delete('jiraPastSprints');
     if Multiple then Losses.Add(Path+': multiple Jira sprint assignments; kept sprint '+Selected);
     if Selected<>'' then Card.Add('jiraSprint',Selected);
   end;
@@ -13985,6 +14009,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       try
         if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system',SourceFormat,'recordId',RecordId]));
         if SourceFormat='jira' then Doc.Add('goal',Text(Entry,'goal'));
+        if (SourceFormat='jira') and Entry.Get('closed',False) then
+        begin
+          Doc.Strings['state']:='closed';
+          Doc.Add('startedAt',Entry.Find('startedAt').Clone);
+          Doc.Add('completedAt',Entry.Find('completedAt').Clone);
+          Doc.Add('startSnapshot',TJSONObject.Create(['at',Entry.Find('startedAt').Clone,
+            'partial',True,'cards',TJSONArray.Create,'totalEstimate',0,'missingEstimates',0]));
+          Doc.Add('closeSnapshot',TJSONObject.Create(['at',Entry.Find('completedAt').Clone,
+            'partial',True,'cards',TJSONArray.Create,'totalEstimate',0,'missingEstimates',0]));
+        end;
         for Key in ['plannedStart','plannedEnd'] do
         begin
           DateValue:=Entry.Find(Key);
@@ -13993,7 +14027,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         end;
         if IsShared(T.Db) then
           Sql:=Sql+InsertDocSql(T.Db,'scrumSprints',Doc,
-            '{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int"}')
+            '{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","revision":"int","startedAt":"date","completedAt":"date","startSnapshot":{"at":"date"},"closeSnapshot":{"at":"date"}}')
         else Sql:=Sql+'INSERT INTO _wl_scrum_sprints(id,boardId,document) VALUES('+
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
@@ -14054,6 +14088,17 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Delta.Add('scrum',Planning);
         Sprint:=ImportedSprints.Get(Text(Entry,'jiraSprint'),'');
         if Sprint<>'' then Planning.Add('sprintId',Sprint);
+        Field:=Entry.Find('jiraPastSprints');
+        if Field is TJSONArray then
+        begin
+          ReleaseIds:=TJSONArray.Create;
+          Planning.Add('pastSprintIds',ReleaseIds);
+          for K:=0 to Field.Count-1 do
+          begin
+            Sprint:=ImportedSprints.Get(Field.Items[K].AsString,'');
+            if Sprint<>'' then ReleaseIds.Add(Sprint);
+          end;
+        end;
         Field:=Entry.Find('jiraIssueType');
         if Field is TJSONString then Planning.Add('issueType',Field.AsString);
         Field:=Entry.Find('jiraBacklogRank');
@@ -15966,7 +16011,7 @@ begin
         PlanningRows:=Part.Find('cards');
         if PlanningRows is TJSONArray then
           for I:=0 to PlanningRows.Count-1 do
-            for Text in ['jiraIssueType','jiraSprint','jiraBacklogRank','jiraReleaseIds'] do
+            for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraBacklogRank','jiraReleaseIds'] do
               TJSONArray(PlanningRows).Objects[I].Delete(Text);
         PlanningRows:=Part.Find('lists');
         if PlanningRows is TJSONArray then
@@ -16005,7 +16050,7 @@ begin
           PlanningRows:=Part.Find('cards');
           if PlanningRows is TJSONArray then
             for I:=0 to PlanningRows.Count-1 do
-              for Text in ['jiraIssueType','jiraSprint','jiraBacklogRank','jiraReleaseIds'] do
+              for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraBacklogRank','jiraReleaseIds'] do
                 TJSONArray(PlanningRows).Objects[I].Delete(Text);
           PlanningRows:=Part.Find('lists');
           if PlanningRows is TJSONArray then
