@@ -621,6 +621,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     end;
     AddSingleLink('projectPhase','OpenProject phase: ');
     AddSingleLink('priority','priority:');
+    AddCollectionLinks('observedInVersions','observed-in:','');
     AddCollectionLinks('labels','OpenProject label: ','');
     AddCollectionLinks('categories','OpenProject category: ','category');
     if Names.Count>0 then Entry.Add('wekanLabels',Names) else Names.Free;

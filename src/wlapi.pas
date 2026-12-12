@@ -7511,6 +7511,7 @@ begin
       if Duration(Str(Package,'spentTime'),Hours) then Card.Add('spentTime',Hours);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       ReadPortableLabels;
+      ReadLabelLinks('observedInVersions','observed-in:','');
       ReadLabelLinks('labels','OpenProject label: ','');
       ReadLabelLinks('categories','OpenProject category: ','category');
       for Key in ['type','priority','projectPhase'] do

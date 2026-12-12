@@ -66,6 +66,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject observed versions
+
+- Round-trip titled observed-version links through card labels. Linked
+  SQLite HTTP tests verify that duplicate names produce one link.
+
 ## OpenProject work package labels
 
 - Export distinct OpenProject label names in the work package label collection.
