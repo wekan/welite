@@ -1138,7 +1138,7 @@ var
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
-    Marker,ControlValue:Char;
+    Marker,ControlValue,PropertyKind:Char;
     EscapeAt:SizeInt;
     CodePoint:Integer;
     ClassBytes,PropertyKinds:TClassBytes;
@@ -1196,6 +1196,16 @@ var
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
               BranchLineSafe:=BranchLineSafe and (ControlValue<>#10);
+              Continue;
+            end;
+            if not InClass and (Pattern[I+1] in ['p','P']) then
+            begin
+              EscapeAt:=I+2;
+              if not ReadCategory(EscapeAt,Length(Pattern),ClassCategories,PropertyKind) then Exit;
+              SkipThrough:=EscapeAt-1;
+              BranchHasAtom:=True;
+              ContainsLF:=MatchesSpecialProperty(PropertyKind,10) or (ScalarCategory(10) in ClassCategories);
+              BranchLineSafe:=BranchLineSafe and (ContainsLF=(Pattern[I+1]='P'));
               Continue;
             end;
             if not InClass and (Pattern[I+1] in ['x','o','0','N']) then
