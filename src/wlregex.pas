@@ -1143,7 +1143,7 @@ var
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
     Negated:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineAnchored,BranchLineSafe:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,BranchLineSafe,BranchEndAnchored:Boolean;
   begin
     Result:=False;
     if Pos('|',Pattern)=0 then Exit;
@@ -1154,7 +1154,9 @@ var
     while (Marker<#31) and ((Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0)) do Inc(Marker);
     if (Pos(Marker,Value)>0) or (Pos(Marker,Replacement)>0) then Exit;
     AllStartAnchored:=True;
-    LineAnchored:=True;
+    LineStartAnchored:=True;
+    LineEndAnchored:=True;
+    BranchEndAnchored:=False;
     BranchLineSafe:=True;
     Start:=1;
     Depth:=0;
@@ -1213,6 +1215,7 @@ var
           Continue;
         end;
         case Pattern[I] of
+          '$': BranchEndAnchored:=(Depth=0) and ((I=Length(Pattern)) or (Pattern[I+1]='|'));
           '.': BranchLineSafe:=BranchLineSafe and ((Options and DotAll)=0);
           '(':
             begin
@@ -1247,20 +1250,25 @@ var
       AllStartAnchored:=AllStartAnchored and
         (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
       // Only split patterns whose branches cannot consume a line break.
-      LineAnchored:=LineAnchored and (Length(Candidate)>=2) and
-        (Candidate[1]='^') and
-        BranchLineSafe and (Pos(#10,Candidate)=0);
+      BranchLineSafe:=BranchLineSafe and (Pos(#10,Candidate)=0);
+      LineStartAnchored:=LineStartAnchored and BranchLineSafe and (Candidate[1]='^');
+      // An empty suffix can match again at the end of a consuming match.
+      // Restrict this single-match-per-line path to consuming suffixes.
+      LineEndAnchored:=LineEndAnchored and BranchLineSafe and BranchEndAnchored and
+        (Pos('*',Candidate)=0) and (Pos('?',Candidate)=0) and (Pos('{',Candidate)=0) and
+        (Pos('()',Candidate)=0) and ((Candidate[1]<>'^') or (Length(Candidate)>2)) and (Length(Candidate)>1);
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
       Counts[High(Counts)]:=Total;
       Start:=I+1;
+      BranchEndAnchored:=False;
       BranchLineSafe:=True;
     end;
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      if not LineAnchored or (Pos('m',Flags)=0) then Exit;
+      if not (LineStartAnchored or LineEndAnchored) or (Pos('m',Flags)=0) then Exit;
       LinePattern:=Pattern;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
@@ -1280,7 +1288,7 @@ var
             begin
               case Replacement[J+1] of
                 #96: BranchReplacement:=BranchReplacement+
-                  StringReplace(Copy(Value,1,LineStart-1),'$','$$',[rfReplaceAll]);
+                  StringReplace(Copy(Value,1,LineStart-1),'$','$$',[rfReplaceAll])+'$'+#96;
                 #39: BranchReplacement:=BranchReplacement+'$'+#39+
                   StringReplace(Copy(Value,LineEnd,MaxInt),'$','$$',[rfReplaceAll]);
                 else BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);

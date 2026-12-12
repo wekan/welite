@@ -745,6 +745,10 @@ begin
     '^(\d+)|^(cat)','gm','[$1/$2]','[12/] tail'+#10+'[/cat]apult'+#10+'no');
   ExpectReplacement('12 tail'+#10+'none','^(\d+)|^(cat)','gm',
     '$'+#39,' tail'+#10+'none tail'+#10+'none');
+  ExpectReplacement('x123'+#10+'bobcat'+#10+'no','(\d+)$|(cat)$','gm',
+    '[$1/$2]','x[123/]'+#10+'bob[/cat]'+#10+'no');
+  ExpectReplacement('x123'+#10+'bobcat','(\d+)$|(cat)$','gm',
+    '$'+#96,'xx'+#10+'bobx123'+#10+'bob');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

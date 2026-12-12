@@ -89,7 +89,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Chromium coverage checks multiline bracket alternatives in both card views.
   POSIX bracket members also work in line-anchored captured alternatives.
   Line-start alternatives can match a prefix and preserve the rest of the
-  line in both the output and the after-match replacement token.
+  line in both the output and the after-match replacement token. Consuming
+  line-end alternatives preserve the line prefix in before-match tokens.
 
 ## Closed sprint history in Jira imports
 
