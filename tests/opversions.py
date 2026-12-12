@@ -241,6 +241,10 @@ def run(request, token, db):
         assert row['wekanCardKind'] == 'story' and row['wekanSplitDone'] is True, row
         assert row['wekanBlocked'] is True and row['wekanBlockedReason'] == 'Waiting for review', row
         assert {'name': 'Ready', 'color': '#994466'} in jira['wekanLabelColors'], jira
+        assert {'name': 'Unused', 'color': '#012345'} in jira['wekanLabelColors'], jira
+        status, _, excluded = request('GET', f'/api/boards/{board}/export/jira?' +
+                                      urlencode(dict(token=token, fields='description')))
+        assert status == 200 and 'wekanLabelColors' not in json.loads(excluded), excluded
         assert {check['title'] for check in row['wekanChecklists']} == {'Review', 'Empty checklist'}, row
         assert row['wekanDueComplete'] is True, row
         assert row['wekanCardDates']['reminderAt'] == '2026-12-02T08:00:00.000Z', row
@@ -323,6 +327,8 @@ def run(request, token, db):
         assert status == 200, (status, body)
         native = json.loads(body)
         restored_card = next(row for row in native['cards'] if row['title'] == 'Multiple')
+        assert any(label['name'] == 'Unused' and label['color'] == '#012345'
+                   and label['_id'] not in restored_card['labelIds'] for label in native['labels']), native['labels']
         assert any(label['name'] == 'Ready' and label['color'] == '#994466'
                    and label['_id'] in restored_card['labelIds'] for label in native['labels']), native['labels']
         assert restored_card['cardKind'] == 'story' and restored_card['splitDone'] is True, restored_card

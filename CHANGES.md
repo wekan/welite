@@ -71,6 +71,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Jira label colors
 
 - Preserve label colors across Jira JSON import and export.
+  HTTP tests verify unused board labels and omission of the catalog when Labels is excluded.
 
 ## Jira checklists
 
