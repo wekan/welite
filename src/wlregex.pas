@@ -1058,8 +1058,8 @@ var
   end;
 
   function ReplaceLiteralGroup:Boolean;
-  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText,Name,BranchText:string;
-    OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches,NameEnd:SizeInt;
+  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText,Name,BranchText,ExpandedValue:string;
+    OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches,NameEnd,J,MatchEnd:SizeInt;
     Captures:array of TCaptureSpan;
     Names:TStringArray;
     HasNames:Boolean;
@@ -1170,6 +1170,60 @@ var
     until OpenAt=0;
     if Inner='' then Exit;
     if not HasNames then Names:=nil;
+    if (Prefix='') and (Suffix='') and (Length(Captures)>0) and
+      (LeadingAnchor='') and (TrailingAnchor='') and (Pos('|',Inner)>0) and (Pos('(',Inner)=0) then
+    begin
+      ExpandedValue:='';
+      J:=1;
+      while J<=Length(Replacement) do
+      begin
+        if (Replacement[J]='$') and (J<Length(Replacement)) then
+        begin
+          if Replacement[J+1] in ['0'..'9'] then
+          begin
+            CaptureIndex:=Ord(Replacement[J+1])-Ord('0');
+            MatchEnd:=J+1;
+            if (J+2<=Length(Replacement)) and (Replacement[J+2] in ['0'..'9']) then
+            begin
+              NameEnd:=CaptureIndex*10+Ord(Replacement[J+2])-Ord('0');
+              if (NameEnd>0) and (NameEnd<=Length(Captures)) then
+              begin
+                CaptureIndex:=NameEnd;
+                Inc(MatchEnd);
+              end;
+            end;
+            if (CaptureIndex>0) and (CaptureIndex<=Length(Captures)) then
+            begin
+              ExpandedValue:=ExpandedValue+'$&';
+              J:=MatchEnd+1;
+              Continue;
+            end;
+          end
+          else if HasNames and (Replacement[J+1]='<') then
+          begin
+            NameEnd:=PosEx('>',Replacement,J+2);
+            if NameEnd>0 then
+            begin
+              Name:=Copy(Replacement,J+2,NameEnd-J-2);
+              for BranchText in Names do
+                if (BranchText<>'') and (BranchText=Name) then
+                begin
+                  ExpandedValue:=ExpandedValue+'$&';
+                  Break;
+                end;
+              J:=NameEnd+1;
+              Continue;
+            end;
+          end;
+          ExpandedValue:=ExpandedValue+Copy(Replacement,J,2);
+          Inc(J,2);
+          Continue;
+        end;
+        ExpandedValue:=ExpandedValue+Replacement[J];
+        Inc(J);
+      end;
+      Exit(ReplaceFrom(Value,Inner,Flags,ExpandedValue,Output,SearchByte));
+    end;
     if (Prefix='') and (Suffix='') then
     begin
       if (LeadingAnchor='') and (TrailingAnchor='') then
