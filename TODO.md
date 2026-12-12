@@ -231,7 +231,8 @@ so a WeKan link opens the same page in WeLite.
   remaining regex metacharacter and flag support in String Template fields on
   hosts without PCRE2. Extend unbounded repeats to nullable bodies with
   more complex capture layouts or alternatives with different consuming widths.
-  Add shared browser checks for wide fixed-width and nullable repeats. Extend
+  Support wide nested Unicode property repeats, and add shared browser
+  checks for wide fixed-width and nullable repeats. Extend
   repeat coverage beyond the current subject-length and memory budgets,
   including complex lazy ranges with an inner minimum greater than one and
   nullable bodies beyond optional sequences;
