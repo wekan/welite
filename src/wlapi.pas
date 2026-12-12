@@ -7249,6 +7249,15 @@ begin
     Board:=TJSONObject.Create; Result.Add('board',Board);
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
+    Data:=nil;
+    if Source is TJSONObject then Data:=TJSONObject(Source).Find('wekanLists');
+    if Data is TJSONArray then
+      for I:=0 to Data.Count-1 do
+      begin
+        Value:=Data.Items[I];
+        if (Value is TJSONString) and (Trim(Value.AsString)<>'') then
+          AddNamed(Lists,Value.AsString,'title',Value.AsString,'');
+      end;
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
     Data:=nil;
     if Source is TJSONObject then Data:=TJSONObject(Source).Find('wekanSwimlanes');
@@ -7294,6 +7303,23 @@ begin
       if Name='' then Name:='Work packages';
       ListId:=Str(Obj(Links,'status'),'href');
       if ListId='' then ListId:=Name;
+      Text:=Str(Package,'wekanListName');
+      if Trim(Text)<>'' then
+      begin
+        Name:=Text;
+        ListId:=Text;
+      end
+      else if Source is TJSONObject then
+      begin
+        Data:=TJSONObject(Source).Find('wekanLists');
+        if Data is TJSONArray then
+          for J:=0 to Lists.Count-1 do
+            if Lists.Objects[J].Get('title','')=Name then
+            begin
+              ListId:=Lists.Objects[J].Get('_id','');
+              Break;
+            end;
+      end;
       AddNamed(Lists,ListId,'title',Name,'');
       LaneName:=Str(Package,'wekanSwimlane');
       if Trim(LaneName)='' then LaneName:='Default';

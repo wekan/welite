@@ -13,7 +13,7 @@ def run(request, token, db):
                     startDate='2026-12-01', finishDate='2026-12-10',
                     _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
 
-    payload = {'wekanSwimlanes': ['Empty lane', 'Delivery'],
+    payload = {'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
                'wekanSwimlaneColors': [dict(title='Empty lane', color='#245789')], '_embedded': {
         'sprints': {'elements': [
             sprint(1, 'Unassigned sprint', 'in_planning'),
@@ -25,7 +25,7 @@ def run(request, token, db):
             dict(id=4, name='Second', status='closed'),
         ],
         'elements': [
-            dict(id=1, subject='Multiple', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanSwimlane='Delivery', wekanCardColor='#245789',
+            dict(id=1, subject='Multiple', wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanSwimlane='Delivery', wekanCardColor='#245789',
                  wekanEndAt='2026-12-02T10:00:00Z', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
@@ -47,6 +47,7 @@ def run(request, token, db):
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
         assert payload['wekanSwimlanes'] == ['Empty lane', 'Delivery', 'Default'], payload
+        assert payload['wekanLists'] == ['Empty list', 'Review', 'Work packages'], payload
         assert payload['wekanSwimlaneColors'] == [dict(title='Empty lane', color='#245789')], payload
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
@@ -59,6 +60,7 @@ def run(request, token, db):
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}
         assert [version['title'] for version in links['Multiple']['targetVersions']] == ['Second', 'First'], links
         assert links['Multiple']['version']['title'] == 'Second', links
+        assert links['Multiple']['status']['title'] == 'Review', links
         assert 'version' not in links['Cleared'] and 'targetVersions' not in links['Cleared'], links
         assert links['Legacy']['version']['title'] == 'First', links
     print('PASS: OpenProject target versions survive native HTTP import, export and reimport')
