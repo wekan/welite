@@ -597,6 +597,21 @@ def run(request, token, db):
             (board, target_list, active_lane, target)).fetchall()
     assert positions == [('Multiple', 1000), ('Active fallback card', 1001), ('Later fallback card', 1002)], positions
 
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'listId': target_list}, {
+                                  'title': 'File order placement',
+                                  'cards': [{'_id': 'first', 'title': 'First in file', 'sort': 20},
+                                            {'_id': 'second', 'title': 'Second in file', 'sort': 10}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        positions = con.execute(
+            "SELECT title,sort FROM cards WHERE boardId=? AND listId=? AND swimlaneId=? "
+            "AND title IN ('First in file','Second in file') ORDER BY sort",
+            (board, target_list, active_lane)).fetchall()
+    assert positions == [('First in file', 1003), ('Second in file', 1004)], positions
+
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "
                     "VALUES('scoped-selected-lane',?,'Selected lane',1000,0,'2026-12-01')", (board,))
