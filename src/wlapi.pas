@@ -15719,6 +15719,21 @@ begin
         if TargetList<>'' then LaneId:=TargetLane
         else LaneId:=Mapped(0,Text(Row,'swimlaneId'));
         if (LaneId='') and (DefaultLane=TargetLane) then LaneId:=TargetLane;
+        if (TargetBoard<>'') and (TargetList='') and (BooleanValue(Row,'archived')='0') then
+        begin
+          ListPosition:=' FROM lists WHERE boardId='+Board+' AND archived=0 AND deletedAt IS NULL'+
+            ' AND title='+QuotedStr(Text(Row,'title'))+' AND COALESCE(swimlaneId,'''')='+QuotedStr(LaneId);
+          Rows:=T.Db.Query('SELECT id'+ListPosition+' ORDER BY sort,id LIMIT 1;');
+          if Length(Rows)=1 then
+          begin
+            ListId:=Rows[0][0];
+            Maps[1].Strings[Text(Row,'_id')]:=ListId;
+            Guard:=Guard+' AND EXISTS(SELECT 1'+ListPosition+' AND id='+QuotedStr(ListId)+')';
+            if DefaultList='' then DefaultList:=ListId;
+            if ImportedListLanes.Find(ListId)=nil then ImportedListLanes.Add(ListId,LaneId);
+            Continue;
+          end;
+        end;
         if DefaultList='' then DefaultList:=ListId;
         ImportedListLanes.Add(ListId,LaneId);
         SortSql := SortValue(Row,IntToStr(J));

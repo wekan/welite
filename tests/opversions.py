@@ -614,6 +614,22 @@ def run(request, token, db):
             "WHERE c.boardId=? AND c.title='Scoped selected card'", (board,)).fetchone()
     assert placement == ('scoped-selected-lane', 'scoped-selected-lane', 'Scoped selected list'), placement
 
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'swimlaneId': 'scoped-selected-lane'}, {
+                                  'title': 'List reuse',
+                                  'lists': [{'_id': 'reuse-list', 'title': 'Scoped selected list'}],
+                                  'cards': [{'_id': 'reuse-card', 'listId': 'reuse-list', 'title': 'Card in reused list'}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        placements = con.execute(
+            "SELECT DISTINCT listId,swimlaneId FROM cards WHERE boardId=? "
+            "AND title IN ('Scoped selected card','Card in reused list')", (board,)).fetchall()
+        counts = con.execute("SELECT COUNT(*) FROM lists WHERE boardId=? AND title='Scoped selected list'",
+                             (board,)).fetchone()
+    assert len(placements) == 1 and placements[0][1] == 'scoped-selected-lane' and counts == (1,), (placements, counts)
+
     with sqlite3.connect(db) as con:
         selected_list, selected_card = con.execute(
             "SELECT listId,id FROM cards WHERE boardId=? AND title='Scoped selected card'", (board,)).fetchone()
