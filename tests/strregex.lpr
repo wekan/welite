@@ -866,6 +866,9 @@ begin
   ExpectReplacement('12'+#10+'cat'+#10+'x12',
     '^(?<whole>(?<number>\d+)|(cat))$','gm','[$<whole>/$<number>/$3]',
     '[12/12/]'+#10+'[cat//cat]'+#10+'x12');
+  ExpectReplacement('pre12end precatend prexend',
+    'pre(?:(?<number>\d+)|(cat))end','g','[$&/$<number>/$2]',
+    '[pre12end/12/] [precatend//cat] prexend');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
