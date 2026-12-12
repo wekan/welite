@@ -201,6 +201,16 @@ def run(request, token, db):
                 "WHERE b.boardId=? AND f.name='Sprint estimate'", (restored_id,)).fetchone()
         assert start['estimateCustomFieldId'] == close['estimateCustomFieldId'] == field_id, sprint
 
+        status, _, body = request('GET', f'/api/boards/{restored_id}/export?' + urlencode(dict(token=token)))
+        assert status == 200, (status, body)
+        transfer = json.loads(body)['scrumTransfer']
+        exported = next(row for row in transfer['sprints'] if row['name'] == 'Previous sprint')
+        for key in ('startSnapshot', 'closeSnapshot'):
+            assert exported[key]['workingDays'] == [1, 2, 3, 4, 5], exported[key]
+            assert exported[key]['partial'] and exported[key]['unit'] == 'hours', exported[key]
+        assert exported['closeSnapshot']['cards'] == close['cards'], exported
+
+
         assert close['partial'] and close['missingEstimates'] == 0 and close['totalEstimate'] == 2.5, close
         assert close['cards'] == [
             dict(cardId=card_id, listId=closed_list_id, estimate=2.5, done=True, archived=False)], close

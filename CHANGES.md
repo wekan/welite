@@ -11,7 +11,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   start and close snapshots. Use the issue resolution date when the historical
   status category is unavailable. Include configured Jira estimates in snapshot
   rows and totals, and count missing estimates separately. Retain the estimate
-  unit and the imported field reference in each snapshot.
+  unit and the imported field reference in each snapshot. Include the default
+  working days so sprint reports can calculate their schedule.
 
 ## Actual sprint start dates in Jira exports
 

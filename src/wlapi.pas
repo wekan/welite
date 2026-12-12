@@ -14065,7 +14065,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               IfThen(Key='startSnapshot','startedAt','completedAt')).Clone,
               'partial',True,'cards',Rows.Clone,'totalEstimate',Total,'missingEstimates',Missing,
               'unit',EstimateUnit,'estimateSource',IfThen(EstimateFieldId='','poker','customField'),
-              'completionPolicy','dueComplete']);
+              'completionPolicy','dueComplete','workingDays',TJSONArray.Create([1,2,3,4,5])]);
             Doc.Add(Key,Snapshot);
             if EstimateFieldId='' then Snapshot.Add('estimateCustomFieldId',TJSONNull.Create)
             else Snapshot.Add('estimateCustomFieldId',EstimateFieldId);
