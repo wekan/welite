@@ -11,7 +11,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   before-match and after-match replacement tokens across successive matches.
   Shared Chromium coverage verifies capture numbering and before-match
   substitutions in both card views. The portable matcher also evaluates word
-  boundaries against the original text at each successive search offset.
+  boundaries against the original text at each successive search offset. Regression
+  coverage includes successive `\G` matches and empty matches in CRLF mode.
 
 - Shared Chromium tests verify named captures from wide fixed-width and
   nullable repeats on minicards and in card details.

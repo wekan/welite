@@ -845,6 +845,10 @@ begin
     '猫$[猫$/12/] [猫$12 //cat]');
   ExpectReplacement('猫12cat cat 003','(\d+)|\b(cat)','gu','[$1/$2]','猫[12/]cat [/cat] [003/]');
   ExpectReplacement('12cat 34cat','(\d+)|\B(cat)','g','[$1/$2]','[12/][/cat] [34/][/cat]');
+  ExpectReplacement('12-cat34 gap56','\G(\d+)|(-cat)','g','[$1/$2]',
+    '[12/][/-cat][34/] gap56');
+  ExpectReplacement('a'+#13+#10+'b12','(*CRLF)(\d+)|(\b)','g','[$1/$2]',
+    '[/]a[/]'+#13+#10+'[/]b[12/][/]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

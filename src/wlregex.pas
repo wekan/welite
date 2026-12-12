@@ -1557,7 +1557,8 @@ var
           Start:=Cursor;
           if MatchAt=MatchEnd then
           begin
-            Inc(Start);
+            if (Length(Separator)=2) and (Copy(Value,Start,2)=#13#10) then Inc(Start,2)
+            else Inc(Start);
             while (Start<=Length(Value)) and ((Ord(Value[Start]) and $C0)=$80) do Inc(Start);
           end;
         until Start>Length(Value)+1;
