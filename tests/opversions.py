@@ -22,7 +22,7 @@ def run(request, token, db):
     empty_checklist = dict(title='Empty checklist', items=[])
     relation = {'_type': 'Relation', 'type': 'duplicates', '_links': {
         'from': {'href': '/api/v3/work_packages/1'}, 'to': {'href': '/api/v3/work_packages/2'}}}
-    limit = dict(title='Empty list', value=7, enabled=False, soft=True)
+    limit = dict(title='Empty list', value=7.5, enabled=False, soft=True)
     payload = {'description': {'raw': 'Project overview'}, 'wekanBoardLabels': [dict(name='Unused', color='#012345')],
                'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
                'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],

@@ -649,6 +649,7 @@ end;
 function OpenProjectExport(Board:TJSONObject; IncludePeople,IncludeDates:Boolean):string;
 var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Details,Flow:TJSONObject;
   Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits:TJSONArray;
+  Limit:Double;
   Values:TJSONData; Ranked,SeenRelations:TStringList;
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
@@ -988,14 +989,14 @@ begin
       if Row.Get('archived',False) then Continue;
       if Values is TJSONObject then
       begin
-        J:=TJSONObject(Values).Get('value',0);
-        if J>0 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',J,
+        Limit:=TJSONObject(Values).Get('value',0.0);
+        if Limit>=1 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',Limit,
           'enabled',TJSONObject(Values).Get('enabled',False),'soft',TJSONObject(Values).Get('soft',False)]));
       end
       else
       begin
-        J:=Row.Get('wip_value',0);
-        if J>0 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',J,
+        Limit:=Row.Get('wip_value',0.0);
+        if Limit>=1 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',Limit,
           'enabled',Row.Get('wip_enabled',0)=1,'soft',Row.Get('wip_soft',0)=1]));
       end;
     end;

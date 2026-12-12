@@ -7681,12 +7681,12 @@ begin
           Relations:=TJSONObject(Value).Find('value');
           if not (Relations is TJSONNumber) then Continue;
           Hours:=Relations.AsFloat;
-          if IsNan(Hours) or (Hours<=0) or (Hours>MaxInt) or (Hours<>Trunc(Hours)) then Continue;
+          if IsNan(Hours) or IsInfinite(Hours) or (Hours<1) then Continue;
           for J:=0 to Lists.Count-1 do
             if Lists.Objects[J].Get('title','')=Name then
             begin
               Lists.Objects[J].Delete('wipLimit');
-              Lists.Objects[J].Add('wipLimit',TJSONObject.Create(['value',Trunc(Hours),
+              Lists.Objects[J].Add('wipLimit',TJSONObject.Create(['value',Hours,
                 'enabled',TJSONObject(Value).Get('enabled',False),'soft',TJSONObject(Value).Get('soft',False)]));
               Break;
             end;
