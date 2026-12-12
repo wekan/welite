@@ -611,6 +611,21 @@ def run(request, token, db):
                 assert archived == 1, archived
         assert (value, enabled, soft, stored_category or None) == (7, 0, 1, category)
 
+    with sqlite3.connect(db) as con:
+        archived_list, = con.execute('SELECT id FROM lists WHERE boardId=? AND title=? AND archived=1',
+                                     (board, list_title)).fetchone()
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'listId': archived_list}, {
+                                  'title': 'Archived destination',
+                                  'cards': [{'_id': 'unplaced', 'title': 'Unplaced archived-list card'}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 404 and b'Destination list not found' in body, (status, body)
+    with sqlite3.connect(db) as con:
+        count, = con.execute("SELECT COUNT(*) FROM cards WHERE boardId=? AND title='Unplaced archived-list card'",
+                             (board,)).fetchone()
+    assert count == 0, count
+
     for fields, expected in [(['people', 'dates', 'checklists', 'subtasks', 'dependencies'], [watcher]), (['description', 'checklists'], None)]:
         title = 'Scoped watcher ' + fields[0]
         source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,

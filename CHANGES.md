@@ -74,7 +74,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card placement in existing-board imports
 
-- HTTP tests verify that fallback card placement skips archived swimlanes.
+- HTTP tests verify that fallback card placement skips archived swimlanes. An explicitly selected archived list is refused before any cards are written.
 
 ## WIP limits in existing-board imports
 
