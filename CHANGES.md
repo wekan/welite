@@ -31,7 +31,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   text delimiters. Verify its capture in card and minicard HTML. Verify two
   wide repeats with distinct named captures in one pattern. Verify a wide
   nested repeat alongside a standalone repeat. Verify numbered captures before
-  and after a wide repeat.
+  and after a wide repeat. Verify numbered captures across wide alternatives
+  with PCRE2.
 
 ## Closed sprint history in Jira imports
 
