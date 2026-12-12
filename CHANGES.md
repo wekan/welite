@@ -108,6 +108,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   digits and letters in captured alternatives. Chromium also verifies
   multiline Unicode letter captures in minicards and card details. Variable-width
   line alternatives retain word-boundary assertions in ASCII and UCP modes.
+  First-match alternatives support `\Z`, including a match before the final LF.
 
 ## Closed sprint history in Jira imports
 
