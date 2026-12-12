@@ -1533,7 +1533,7 @@ var
       begin
         // Search successive suffixes only when no assertion observes the
         // discarded prefix. Keep the original suffix intact for end anchors.
-        if not CanSlice or (Pos('$'+#96,Replacement)>0) then Exit;
+        if not CanSlice then Exit;
         LineFlags:=StringReplace(Flags,'g','',[rfReplaceAll]);
         LinePattern:=Directive+Pattern;
         Output:='';
@@ -1555,7 +1555,25 @@ var
           if MatchEnd=0 then Exit;
           Inc(MatchAt,Start-1);
           MatchEnd:=MatchEnd+Start-2;
-          if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker+Replacement+Marker,Candidate) then Exit;
+          BranchReplacement:='';
+          J:=1;
+          while J<=Length(Replacement) do
+          begin
+            if (Replacement[J]='$') and (J<Length(Replacement)) then
+            begin
+              if Replacement[J+1]=#96 then
+                BranchReplacement:=BranchReplacement+
+                  StringReplace(Copy(Value,1,Start-1),'$','$$',[rfReplaceAll]);
+              BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
+              Inc(J,2);
+            end else
+            begin
+              BranchReplacement:=BranchReplacement+Replacement[J];
+              Inc(J);
+            end;
+            if Length(BranchReplacement)>8190 then Exit;
+          end;
+          if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker+BranchReplacement+Marker,Candidate) then Exit;
           J:=Pos(Marker,Candidate);
           Closing:=PosEx(Marker,Candidate,J+1);
           if (J=0) or (Closing=0) then Exit;

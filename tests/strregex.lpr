@@ -841,6 +841,8 @@ begin
     '[$<run>]','['+StringOfChar('b',1300)+']');
   ExpectReplacement('猫12 cat 003','(\d+)|(cat)','gu','[$1/$2]','猫[12/] [/cat] [003/]');
   ExpectReplacement('猫12 cat','(\d+)|(cat)','gu','$&/$'+#39,'猫12/ cat cat/');
+  ExpectReplacement('猫$12 cat','(\d+)|(cat)','gu','[$'+#96+'/$1/$2]',
+    '猫$[猫$/12/] [猫$12 //cat]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
