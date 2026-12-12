@@ -535,6 +535,35 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
 
+  procedure AddLabels;
+  var Rows, LabelIds, Names, Colors:TJSONArray; LabelRow:TJSONObject; K,N:Integer; Id,Title,Color:string;
+  begin
+    Rows:=Board.Get('labels',TJSONArray(nil));
+    LabelIds:=Card.Get('labelIds',TJSONArray(nil));
+    if (Rows=nil) or (LabelIds=nil) then Exit;
+    Names:=TJSONArray.Create;
+    Colors:=TJSONArray.Create;
+    for K:=0 to LabelIds.Count-1 do
+    begin
+      Id:=LabelIds.Items[K].AsString;
+      for N:=0 to Rows.Count-1 do
+      begin
+        LabelRow:=Rows.Objects[N];
+        if LabelRow.Get('_id','')<>Id then Continue;
+        Title:=LabelRow.Get('name','');
+        Color:=LabelRow.Get('color','');
+        if Title<>'' then
+        begin
+          Names.Add(Title);
+          if Color<>'' then Colors.Add(TJSONObject.Create(['name',Title,'color',Color]));
+        end;
+        Break;
+      end;
+    end;
+    if Names.Count>0 then Entry.Add('wekanLabels',Names) else Names.Free;
+    if Colors.Count>0 then Entry.Add('wekanLabelColors',Colors) else Colors.Free;
+  end;
+
   procedure AddChecklists;
   var Checks, Items, OutChecks, OutItems:TJSONArray; Check, Item:TJSONObject;
     K,N:Integer; CheckId,Assignee:string; Finished:TJSONData;
@@ -824,6 +853,7 @@ begin
       Elements.Add(Entry);
       AddCustomFields;
       AddChecklists;
+      AddLabels;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Entry.Add('wekanSwimlane',Name);
       AddDuration('spentTime',Card.Find('spentTime'),False);

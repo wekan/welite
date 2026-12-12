@@ -7287,6 +7287,38 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
+  procedure ReadPortableLabels;
+  var Rows, LabelData:TJSONData; K,N:Integer; LabelName,Color:string;
+  begin
+    for Color in ['wekanLabelColors','wekanLabels'] do
+    begin
+      Rows:=Package.Find(Color);
+      if not (Rows is TJSONArray) then Continue;
+      for K:=0 to Rows.Count-1 do
+      begin
+        LabelData:=Rows.Items[K];
+        LabelName:='';
+        if LabelData is TJSONObject then LabelName:=Str(TJSONObject(LabelData),'name')
+        else if LabelData is TJSONString then LabelName:=LabelData.AsString;
+        if Trim(LabelName)='' then Continue;
+        N:=0;
+        while (N<Tags.Count) and (Tags.Strings[N]<>LabelName) do Inc(N);
+        if N<Tags.Count then Continue;
+        AddNamed(Labels,LabelName,'name',LabelName,'');
+        Tags.Add(LabelName);
+        if not (LabelData is TJSONObject) then Continue;
+        Text:=Str(TJSONObject(LabelData),'color');
+        if ResolveColor(Text)='' then Continue;
+        for N:=0 to Labels.Count-1 do
+          if Labels.Objects[N].Get('_id','')=LabelName then
+          begin
+            if Labels.Objects[N].Find('color')=nil then Labels.Objects[N].Add('color',Text);
+            Break;
+          end;
+      end;
+    end;
+  end;
+
 begin
   Packages:=Source; RootEmbedded:=Obj(Source,'_embedded');
   if Source is TJSONObject then
@@ -7410,6 +7442,7 @@ begin
       if Value is TJSONBoolean then Card.Add('dueComplete',Value.Clone);
       if Duration(Str(Package,'spentTime'),Hours) then Card.Add('spentTime',Hours);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
+      ReadPortableLabels;
       for Key in ['type','priority'] do
       begin
         Name:=Str(Obj(Links,Key),'title');

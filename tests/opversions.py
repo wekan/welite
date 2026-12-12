@@ -29,7 +29,7 @@ def run(request, token, db):
             dict(id=4, name='Second', status='closed'),
         ],
         'elements': [
-            dict(id=1, subject='Multiple', wekanChecklists=[checklist, empty_checklist], wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanSwimlane='Delivery', wekanCardColor='#245789',
+            dict(id=1, subject='Multiple', wekanLabels=['Ready'], wekanLabelColors=[dict(name='Ready', color='#994466')], wekanChecklists=[checklist, empty_checklist], wekanListName='Review', updatedAt='2026-12-01T11:00:00+01:00', dueDate='2026-12-10', wekanDueComplete=True, wekanSwimlane='Delivery', wekanCardColor='#245789',
                  wekanEndAt='2026-12-02T10:00:00Z', wekanReceivedAt='2026-12-01T10:00:00Z', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
@@ -46,7 +46,7 @@ def run(request, token, db):
         status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(payload).encode())
         assert status == 200, (attempt, status, body)
         board = json.loads(body)['_id']
-        query = urlencode(dict(token=token, fields='scrum,dates,checklists'))
+        query = urlencode(dict(token=token, fields='scrum,dates,checklists,labels'))
         status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
@@ -63,6 +63,8 @@ def run(request, token, db):
         assert multiple['wekanDueComplete'] is True, multiple
         assert multiple['wekanCardColor'] == '#245789', multiple
         assert multiple['wekanChecklists'] == [checklist, empty_checklist], multiple
+        assert multiple['wekanLabels'] == ['Ready'], multiple
+        assert multiple['wekanLabelColors'] == [dict(name='Ready', color='#994466')], multiple
         assert multiple['wekanSwimlane'] == 'Delivery', multiple
         assert { (row['status'], row.get('sharing')) for row in versions if row['name'] == 'Second'} == {('locked', 'tree'), ('closed', None)}, versions
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}
