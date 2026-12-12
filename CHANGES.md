@@ -29,12 +29,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   selected and omit completion when Dates is excluded. Verified over HTTP
   with linked and CLI SQLite.
 
-## OpenProject project title
+## OpenProject project title and description
 
-- Include the board title in the export's project self link and preserve
-  the board description when Description is selected. HTTP tests with linked and CLI SQLite
-  verify that selecting only Board Header omits the description. The linked SQLite
-  HTTP test verifies that importing raw project text restores it on the board.
+- Include the board title in the project self link. Preserve the raw project
+  description on import and include it on export when Description is selected.
+  HTTP tests with linked and CLI SQLite verify the import and export behavior.
 
 ## OpenProject elapsed time
 
