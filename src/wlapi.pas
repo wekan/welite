@@ -7480,6 +7480,8 @@ begin
       if Value is TJSONString then Card.Add('color',Value.Clone);
       Value:=Package.Find('wekanDueComplete');
       if Value is TJSONBoolean then Card.Add('dueComplete',Value.Clone);
+      Name:=Str(Package,'wekanRecurrence');
+      if MatchStr(Name,['daily','weekly','monthly']) then Card.Add('recurrenceInterval',Name);
       if Duration(Str(Package,'spentTime'),Hours) then Card.Add('spentTime',Hours);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       ReadPortableLabels;
@@ -14337,6 +14339,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           on E:Exception do raise EConvertError.Create('Invalid imported card decoration');
         end;
       end;
+      Key:=Text(Entry,'recurrenceInterval');
+      if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
       if Extra.Count>0 then Sets:=',extra_json=json_patch(extra_json,'+QuotedStr(Extra.AsJSON)+')';
       for Key in ['locationName','locationAddress','locationLatitude','locationLongitude'] do
       begin
