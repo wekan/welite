@@ -916,6 +916,8 @@ begin
       if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
       if IncludeDates then
       begin
+        if Card.Get('recurrenceInterval','')<>'' then
+          Entry.Add('wekanRecurrence',Card.Strings['recurrenceInterval']);
         Values:=Card.Find('dueComplete');
         if Values is TJSONBoolean then Entry.Add('wekanDueComplete',Values.AsBoolean)
         else if Values is TJSONNumber then Entry.Add('wekanDueComplete',Values.AsInteger=1);
