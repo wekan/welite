@@ -887,6 +887,8 @@ def run(request, token, db):
                                       'lists': [{'_id': 'wip-list', 'title': list_title, 'scrum': {'category': 'doing'},
                                                  'width': 384, 'collapsed': True,
                                                  'wipLimit': {'value': 7.5, 'enabled': False, 'soft': True}}],
+                                      'cards': [{'_id': 'wip-card', 'listId': 'wip-list',
+                                                 'title': 'WIP list card ' + ('archived parent' if category else 'active parent')}],
                                   }, fields]).encode(),
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
         assert status == 200 and 'result' in json.loads(body), (status, body)
@@ -917,6 +919,9 @@ def run(request, token, db):
     assert status == 200, (status, body)
     active_exports = [row for row in json.loads(body)['lists'] if row['title'] == list_title]
     assert len(active_exports) == 1 and not active_exports[0]['archived'], active_exports
+    active_titles = {row['title'] for row in json.loads(body)['cards']}
+    assert 'WIP list card active parent' in active_titles
+    assert 'WIP list card archived parent' not in active_titles
 
     status, _, body = request('GET', f'/api/boards/{board}/export?' +
                               urlencode(dict(token=token, fields='board-header')))
