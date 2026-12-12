@@ -106,7 +106,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira watchers
 
-- Include card watchers when People is selected in Jira export and resolve Jira watchers through the existing import member mapping. Export each watcher once even if the stored card lists the same watcher repeatedly.
+- Include card watchers when People is selected in Jira export and resolve Jira watchers through the existing import member mapping. Export each watcher once even if the stored card lists the same watcher repeatedly. HTTP coverage verifies that repeated Jira watcher identities mapped to the same board member also produce a single watcher on import.
 
 ## Jira card dates and recurrence
 

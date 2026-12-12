@@ -547,6 +547,9 @@ def run(request, token, db):
         item = issue['wekanChecklists'][0]['items'][0]
         assert item.get('assignee') == expected_assignee and item.get('due') == expected_due, item
         if expected_assignee:
+            issue['watchers'] = {'watchers': [
+                {'name': 'administrator'}, {'name': 'administrator'}, {'accountId': 'jira-reviewer'},
+            ]}
             status, _, body = request('POST', '/_methods/importBoard',
                                       json.dumps([jira, {}, 'jira', {'membersMode': 'me'}]).encode(),
                                       extra_headers={'Cookie': 'meteor_login_token=' + token})
@@ -557,6 +560,10 @@ def run(request, token, db):
                     "SELECT dueAt,assigneeId FROM checklist_items WHERE boardId=? AND title='Done'",
                     (imported_board,)).fetchone()
             assert due == expected_due and assignee == watcher, (due, assignee)
+            status, _, body = request('GET', f'/api/boards/{imported_board}/export?' + urlencode(dict(token=token)))
+            assert status == 200, (status, body)
+            imported_card = next(row for row in json.loads(body)['cards'] if row['title'] == 'Multiple')
+            assert imported_card['watchers'] == [watcher], imported_card
     print('PASS: OpenProject checklist assignees and watchers follow member mapping and export field selection')
 
     with sqlite3.connect(db) as con:
