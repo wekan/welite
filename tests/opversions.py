@@ -582,7 +582,7 @@ def run(request, token, db):
                                                       'flow': {'blocked': True, 'blockedReason': 'Waiting for review'},
                                                       'reminderAt': '2026-12-02T09:00:00+01:00', 'dueAt': '2026-12-10', 'dueComplete': True,
                                                       'parentId': 'linked',
-                                                      'cardDependencies': [{'cardId': 'linked', 'type': 'blocks'},
+                                                      'cardDependencies': [{'cardId': 'linked', 'type': 'custom relationship'},
                                                                            {'cardId': 'source', 'type': 'blocks'},
                                                                            {'cardId': target, 'type': 'blocks'}]},
                                                      {'_id': 'linked', 'title': 'Linked ' + title}],
@@ -617,7 +617,7 @@ def run(request, token, db):
                                   (board, 'Linked ' + title)).fetchone()
             deps = con.execute('SELECT targetCardId,type FROM card_dependencies WHERE cardId=?', (card_id,)).fetchall()
         assert (parent or None) == (linked if 'subtasks' in fields else None), parent
-        assert deps == ([(linked, 'blocks')] if 'dependencies' in fields else []), deps
+        assert deps == ([(linked, 'related-to')] if 'dependencies' in fields else []), deps
         with sqlite3.connect(db) as con:
             for table in ('card_members', 'card_assignees'):
                 people = con.execute(f'SELECT userId FROM {table} WHERE cardId=?', (card_id,)).fetchall()

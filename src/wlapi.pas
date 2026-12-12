@@ -14828,6 +14828,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Kind:=Text(Link,'type',Kind);Color:=Text(Link,'color',Color);Icon:=Text(Link,'icon',Icon);
       end else raise EConvertError.Create('Invalid imported card dependency');
       if (Target='') or (Target=CardKey) then Continue;
+      if not MatchStr(Kind,['related-to','blocks','is-blocked-by','fixes','is-fixed-by','duplicates','is-duplicated-by']) then
+        Kind:='related-to';
       Target:=QuotedStr(Target);Kind:=QuotedStr(Kind);
       Sql:=Sql+'INSERT INTO card_dependencies(cardId,targetCardId,type,color,icon) SELECT '+
         Source+','+Target+','+Kind+','+QuotedStr(Color)+','+QuotedStr(Icon)+
