@@ -457,6 +457,28 @@ def run(request, token, db):
         assert item.get('assignee') == expected, item
         watchers = card.get('_embedded', {}).get('watchers')
         assert watchers == ({'elements': [{'login': expected}]} if expected else None), card
+    for fields, expected_assignee, expected_due in [
+        ('checklists,people,dates', 'administrator', '2026-12-10T12:00:00.000Z'),
+        ('checklists', None, None),
+    ]:
+        query = urlencode(dict(token=token, fields=fields))
+        status, _, body = request('GET', f'/api/boards/{board}/export/jira?' + query)
+        assert status == 200, (status, body)
+        jira = json.loads(body)
+        issue = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
+        item = issue['wekanChecklists'][0]['items'][0]
+        assert item.get('assignee') == expected_assignee and item.get('due') == expected_due, item
+        if expected_assignee:
+            status, _, body = request('POST', '/_methods/importBoard',
+                                      json.dumps([jira, {}, 'jira', {'membersMode': 'me'}]).encode(),
+                                      extra_headers={'Cookie': 'meteor_login_token=' + token})
+            assert status == 200 and 'result' in json.loads(body), (status, body)
+            imported_board = json.loads(body)['result']['_id']
+            with sqlite3.connect(db) as con:
+                due, assignee = con.execute(
+                    "SELECT dueAt,assigneeId FROM checklist_items WHERE boardId=? AND title='Done'",
+                    (imported_board,)).fetchone()
+            assert due == expected_due and assignee == watcher, (due, assignee)
     print('PASS: OpenProject checklist assignees and watchers follow member mapping and export field selection')
 
     with sqlite3.connect(db) as con:

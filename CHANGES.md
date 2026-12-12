@@ -71,6 +71,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Jira checklists
 
 - Preserve named and empty checklists across Jira JSON import and export.
+  HTTP coverage verifies item due dates and assignees with Dates and People selected and checks their omission when those fields are excluded.
 
 ## Jira watchers
 
