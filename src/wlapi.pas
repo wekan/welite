@@ -7345,13 +7345,40 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
+  function VersionName(Link:TJSONObject):string;
+  var Id,Collection:string; Catalog,Item:TJSONData; Index:Integer;
+  begin
+    Result:='';
+    Id:=Reference(Link);
+    if Id='' then Exit;
+    for Collection in ['observedInVersions','targetVersions','versions'] do
+    begin
+      if Collection='versions' then Item:=RootEmbedded else Item:=Embedded;
+      Catalog:=nil;
+      if Item is TJSONObject then Catalog:=TJSONObject(Item).Find(Collection);
+      if Catalog is TJSONObject then Catalog:=TJSONObject(Catalog).Find('elements');
+      if not (Catalog is TJSONArray) then Continue;
+      for Index:=0 to Catalog.Count-1 do
+      begin
+        Item:=Catalog.Items[Index];
+        if (Item is TJSONObject) and (TJSONObject(Item).Find('id')<>nil) and
+          (TJSONObject(Item).Find('id').AsString=Id) then
+        begin
+          Result:=Trim(Str(TJSONObject(Item),'name'));
+          if Result<>'' then Exit;
+        end;
+      end;
+    end;
+  end;
+
   procedure ReadLabelLinks(const Key,Prefix,Legacy:string);
   var Rows:TJSONData; K,N:Integer;
 
-    procedure AddLabel(Link:TJSONObject);
+    procedure AddLabel(Link:TJSONObject; ResolveVersion:Boolean);
     var LabelName:string;
     begin
       LabelName:=Trim(Str(Link,'title'));
+      if (LabelName='') and ResolveVersion then LabelName:=VersionName(Link);
       if LabelName='' then Exit;
       LabelName:=Prefix+LabelName;
       N:=0;
@@ -7364,10 +7391,10 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
   begin
     if Links=nil then Exit;
     Rows:=Links.Find(Key);
-    if (Rows=nil) and (Legacy<>'') then AddLabel(Obj(Links,Legacy))
+    if (Rows=nil) and (Legacy<>'') then AddLabel(Obj(Links,Legacy),False)
     else if Rows is TJSONArray then
       for K:=0 to Rows.Count-1 do
-        if Rows.Items[K] is TJSONObject then AddLabel(TJSONObject(Rows.Items[K]));
+        if Rows.Items[K] is TJSONObject then AddLabel(TJSONObject(Rows.Items[K]),Key='observedInVersions');
   end;
 
 begin

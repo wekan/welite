@@ -68,8 +68,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject observed versions
 
-- Round-trip titled observed-version links through card labels. Linked
-  SQLite HTTP tests verify that duplicate names produce one link.
+- Round-trip observed-version links through card labels. Resolve links by
+  ID using embedded version catalogs. Linked SQLite HTTP tests verify that
+  a link resolved by ID survives export and reimport.
 
 ## OpenProject work package labels
 

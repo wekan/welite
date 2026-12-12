@@ -41,7 +41,7 @@ def run(request, token, db):
                 'version': version_link(3),
                 'sprint': {'href': '/api/v3/sprints/1'},
                 'projectPhase': {'title': 'Delivery'},
-                'observedInVersions': [{'title': '2.0'}, {'title': '2.0'}],
+                'observedInVersions': [version_link(3)],
                 'labels': [{'title': 'Release'}, {'title': 'Release'}],
                 'categories': [{'title': 'Platform'}, {'title': 'Platform'}],
                 'category': {'title': 'Ignored alias'},
@@ -133,12 +133,12 @@ def run(request, token, db):
             'to': {'href': f"/api/v3/work_packages/{cleared['id']}"}}}], relations
         assert multiple['wekanCardColor'] == '#245789', multiple
         assert multiple['wekanChecklists'] == [checklist, empty_checklist], multiple
-        assert sorted(multiple['wekanLabels']) == ['OpenProject category: Platform', 'OpenProject label: Release', 'OpenProject phase: Delivery', 'Ready', 'observed-in:2.0'], multiple
+        assert sorted(multiple['wekanLabels']) == ['OpenProject category: Platform', 'OpenProject label: Release', 'OpenProject phase: Delivery', 'Ready', 'observed-in:Ignored'], multiple
         assert multiple['_links']['projectPhase'] == {'title': 'Delivery'}, multiple
         assert multiple['_links']['categories'] == [{'title': 'Platform'}], multiple
         assert multiple['_links']['category'] == {'title': 'Platform'}, multiple
         assert multiple['_links']['labels'] == [{'title': 'Release'}], multiple
-        assert multiple['_links']['observedInVersions'] == [{'title': '2.0'}], multiple
+        assert multiple['_links']['observedInVersions'] == [{'title': 'Ignored'}], multiple
         assert dict(name='Ready', color='#994466') in multiple['wekanLabelColors'], multiple
         assert dict(name='Unused', color='#012345') in payload['wekanBoardLabels'], payload
         assert multiple['wekanSwimlane'] == 'Delivery', multiple
