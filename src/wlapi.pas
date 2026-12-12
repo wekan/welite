@@ -13994,11 +13994,23 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     finally Extra.Free;Selected.Free;end;
   end;
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
-  var Source,DateValue,Estimate:TJSONData; Entry,Doc:TJSONObject; Rows:TJSONArray; Closed:Boolean; K,N,Missing:Integer; Total:Double; Name,Id,Key,RecordId,SourceId:string; At:TDateTime;
+  var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot:TJSONObject; Rows:TJSONArray; Closed:Boolean; K,N,Missing:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
     if not (Source is TJSONArray) or (Source.Count=0) then Exit;
+    EstimateUnit:='points';
+    EstimateFieldId:='';
+    if StoreClosed and (Arrays[10]<>nil) then
+      for N:=0 to Arrays[10].Count-1 do
+      begin
+        Definition:=Arrays[10].Objects[N];
+        Settings:=Definition.Get('settings',TJSONObject(nil));
+        if (Settings=nil) or (Settings.Get('jiraEstimateFieldId','')='') then Continue;
+        EstimateUnit:=Settings.Get('jiraEstimateUnit','points');
+        EstimateFieldId:=Maps[10].Get(Text(Definition,'_id'),'');
+        Break;
+      end;
     if not IsShared(T.Db) then
       Sql:=Sql+'CREATE TABLE IF NOT EXISTS _wl_scrum_sprints('+
         'id TEXT PRIMARY KEY,boardId TEXT NOT NULL,document TEXT NOT NULL CHECK(json_valid(document))); ';
@@ -14049,9 +14061,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               if Estimate is TJSONNumber then Total:=Total+Estimate.AsFloat
               else Inc(Missing);
             end;
-            Doc.Add(Key,TJSONObject.Create(['at',Entry.Find(
+            Snapshot:=TJSONObject.Create(['at',Entry.Find(
               IfThen(Key='startSnapshot','startedAt','completedAt')).Clone,
-              'partial',True,'cards',Rows.Clone,'totalEstimate',Total,'missingEstimates',Missing]));
+              'partial',True,'cards',Rows.Clone,'totalEstimate',Total,'missingEstimates',Missing,
+              'unit',EstimateUnit,'estimateSource',IfThen(EstimateFieldId='','poker','customField'),
+              'completionPolicy','dueComplete']);
+            Doc.Add(Key,Snapshot);
+            if EstimateFieldId='' then Snapshot.Add('estimateCustomFieldId',TJSONNull.Create)
+            else Snapshot.Add('estimateCustomFieldId',EstimateFieldId);
           end;
         end;
         for Key in ['plannedStart','plannedEnd'] do

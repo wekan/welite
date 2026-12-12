@@ -194,6 +194,13 @@ def run(request, token, db):
         start = sprint['startSnapshot']
         assert start['partial'] and start['missingEstimates'] == 0 and start['cards'] == [], start
         close = sprint['closeSnapshot']
+        assert close['unit'] == 'hours' and close['estimateSource'] == 'customField', close
+        with sqlite3.connect(db) as con:
+            field_id, = con.execute(
+                "SELECT f.id FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id "
+                "WHERE b.boardId=? AND f.name='Sprint estimate'", (restored_id,)).fetchone()
+        assert start['estimateCustomFieldId'] == close['estimateCustomFieldId'] == field_id, sprint
+
         assert close['partial'] and close['missingEstimates'] == 0 and close['totalEstimate'] == 2.5, close
         assert close['cards'] == [
             dict(cardId=card_id, listId=closed_list_id, estimate=2.5, done=True, archived=False)], close
