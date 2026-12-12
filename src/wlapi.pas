@@ -7486,11 +7486,12 @@ begin
       if Duration(Str(Package,'spentTime'),Hours) then Card.Add('spentTime',Hours);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       ReadPortableLabels;
-      for Key in ['type','priority'] do
+      for Key in ['type','priority','projectPhase'] do
       begin
         Name:=Str(Obj(Links,Key),'title');
         if Name='' then Continue;
         if Key='priority' then Name:='priority:'+Name;
+        if Key='projectPhase' then Name:='OpenProject phase: '+Name;
         AddNamed(Labels,Name,'name',Name,''); Tags.Add(Name);
       end;
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
