@@ -1276,7 +1276,7 @@ var
   function ParseFixedCaptureSequence(const Pattern:string; out Encoded:string;
     out Captures:TCaptureSpans; out Names:TStringArray):Boolean;
   var LeadingAnchor,TrailingAnchor,Name,EncodedAtom:string;
-    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart,Closing,N,AtomStart,AtomWidth:SizeInt; Code:Integer; ControlValue:Char;
+    Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart,Closing,N,AtomStart,AtomWidth,CountEnd:SizeInt; Code,UpperCount:Integer; ControlValue:Char;
     OpenGroups:array of SizeInt;
   begin
     Result:=False;
@@ -1399,10 +1399,18 @@ var
             if AtomStart=0 then Exit;
             Closing:=PosEx('}',Pattern,Index+1);
             if (Closing<=Index+1) or (Closing>Last) then Exit;
-            for N:=Index+1 to Closing-1 do
-              if not (Pattern[N] in ['0'..'9']) then Exit;
-            if not TryStrToInt(Copy(Pattern,Index+1,Closing-Index-1),Code) or
+            CountEnd:=Index+1;
+            while (CountEnd<Closing) and (Pattern[CountEnd] in ['0'..'9']) do Inc(CountEnd);
+            if not TryStrToInt(Copy(Pattern,Index+1,CountEnd-Index-1),Code) or
               (Code<0) or (Code>10000) or (LiteralLength+AtomWidth*(Code-1)>10000) then Exit;
+            if CountEnd<Closing then
+            begin
+              if Pattern[CountEnd]<>',' then Exit;
+              for N:=CountEnd+1 to Closing-1 do
+                if not (Pattern[N] in ['0'..'9']) then Exit;
+              if not TryStrToInt(Copy(Pattern,CountEnd+1,Closing-CountEnd-1),UpperCount) or
+                (UpperCount<>Code) then Exit;
+            end;
             Inc(LiteralLength,AtomWidth*(Code-1));
             if (Encoded[AtomStart]=#92) or (AtomWidth>1) then
             begin
@@ -1410,7 +1418,7 @@ var
               SetLength(Encoded,AtomStart-1);
               Encoded:=Encoded+DupeString(EncodedAtom,Code);
             end
-            else Encoded:=Encoded+Copy(Pattern,Index,Closing-Index+1);
+            else Encoded:=Encoded+'{'+IntToStr(Code)+'}';
             AtomStart:=0;
             Index:=Closing;
             // Exact counts have no greedy or lazy choice.
