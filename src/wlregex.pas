@@ -9,7 +9,7 @@ type
   TOffsets=array[0..199] of SizeUInt;
   POffsets=^TOffsets;
 
-function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
+function ReplaceFrom(const Value,Pattern,Flags,Replacement:string;out Output:string; SearchByte:SizeInt):Boolean;
 const
   Caseless=$00000008; DollarEndOnly=$00000010; DotAll=$00000020; Multiline=$00000400; Utf=$00080000;
   NoMatch=-1; OutputLimit=1024*1024;
@@ -941,7 +941,7 @@ var
         Alternatives[AlternativeIndex].Text:=FoldAscii(Alternatives[AlternativeIndex].Text);
       end;
     end;
-    Cursor:=1; SearchAt:=1;
+    Cursor:=1; SearchAt:=SearchByte;
     while True do
     begin
       MatchSize:=Length(Literal);
@@ -1206,7 +1206,7 @@ var
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLineBreak,ConsumingMatch:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode,CanSlice:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
     function IsSeparator(Scalar:Integer):Boolean;
     begin
@@ -1312,7 +1312,6 @@ var
     Depth:=0;
     Total:=0;
     HasNames:=False;
-    CanSlice:=True;
     for I:=1 to Length(Pattern)+1 do
     begin
       if I<=Length(Pattern) then
@@ -1380,7 +1379,6 @@ var
               BeforeFinalLF:=Pattern[I+1]='Z';
               BranchEndAnchored:=True;
             end;
-            if not InClass and (Pattern[I+1] in ['A','G','Z','z','b','B']) then CanSlice:=False;
             if not InClass and not (Pattern[I+1] in ['A','G','Z','z','b','B']) then BranchHasAtom:=True;
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
@@ -1432,7 +1430,6 @@ var
           Continue;
         end;
         case Pattern[I] of
-          '^': CanSlice:=False;
           '$': BranchEndAnchored:=(Depth=0) and ((I=Length(Pattern)) or (Pattern[I+1]='|'));
           '.':
             begin
@@ -1482,7 +1479,7 @@ var
               end;
             end;
           ')': Dec(Depth);
-          '}',',','|': ;
+          '^','}',',','|': ;
           else BranchHasAtom:=True;
         end;
         if (Pattern[I]<>'|') then Continue;
@@ -1527,53 +1524,29 @@ var
       BranchLineSafe:=True;
     end;
     if (Length(Parts)<2) or (Total>99) then Exit;
-    if Global and not AllStartAnchored then
+    if Global and ((SearchByte>1) or not AllStartAnchored) then
     begin
-      if not (LineEndAnchored or MixedLineEnds or (MultilineLines and LineStartAnchored)) then
+      if (SearchByte>1) or not (LineEndAnchored or MixedLineEnds or (MultilineLines and LineStartAnchored)) then
       begin
-        // Search successive suffixes only when no assertion observes the
-        // discarded prefix. Keep the original suffix intact for end anchors.
-        if not CanSlice then Exit;
         LineFlags:=StringReplace(Flags,'g','',[rfReplaceAll]);
         LinePattern:=Directive+Pattern;
         Output:='';
         Cursor:=1;
         SearchBytes:=0;
-        Start:=1;
+        Start:=SearchByte;
         repeat
-          Line:=Copy(Value,Start,MaxInt);
-          Inc(SearchBytes,Length(Line));
+          Inc(SearchBytes,Length(Value));
           if SearchBytes>OutputLimit then Exit;
-          if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker+'$&'+Marker,Candidate) then Exit;
+          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+'$&'+Marker,Candidate,Start) then Exit;
           MatchAt:=Pos(Marker,Candidate);
           if MatchAt=0 then
           begin
-            if Candidate<>Line then Exit;
+            if Candidate<>Value then Exit;
             Break;
           end;
-          MatchEnd:=PosEx(Marker,Candidate,MatchAt+1);
-          if MatchEnd=0 then Exit;
-          Inc(MatchAt,Start-1);
-          MatchEnd:=MatchEnd+Start-2;
-          BranchReplacement:='';
-          J:=1;
-          while J<=Length(Replacement) do
-          begin
-            if (Replacement[J]='$') and (J<Length(Replacement)) then
-            begin
-              if Replacement[J+1]=#96 then
-                BranchReplacement:=BranchReplacement+
-                  StringReplace(Copy(Value,1,Start-1),'$','$$',[rfReplaceAll]);
-              BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
-              Inc(J,2);
-            end else
-            begin
-              BranchReplacement:=BranchReplacement+Replacement[J];
-              Inc(J);
-            end;
-            if Length(BranchReplacement)>8190 then Exit;
-          end;
-          if not TemplateRegexReplace(Line,LinePattern,LineFlags,Marker+BranchReplacement+Marker,Candidate) then Exit;
+          MatchEnd:=PosEx(Marker,Candidate,MatchAt+1)-1;
+          if MatchEnd<MatchAt then Exit;
+          if not ReplaceFrom(Value,LinePattern,LineFlags,Marker+Replacement+Marker,Candidate,Start) then Exit;
           J:=Pos(Marker,Candidate);
           Closing:=PosEx(Marker,Candidate,J+1);
           if (J=0) or (Closing=0) then Exit;
@@ -1702,7 +1675,7 @@ var
     for Branch:=0 to High(Parts) do
     begin
       // Find and validate each branch before expanding the winning replacement.
-      if not TemplateRegexReplace(Value,Parts[Branch],Flags,Marker,Candidate) then Exit;
+      if not ReplaceFrom(Value,Parts[Branch],Flags,Marker,Candidate,SearchByte) then Exit;
       MatchAt:=Pos(Marker,Candidate);
       if (MatchAt>0) and (MatchAt<FirstAt) then
       begin
@@ -1768,7 +1741,7 @@ var
         Inc(J);
       end;
     end;
-    Result:=TemplateRegexReplace(Value,Parts[Branch],Flags,BranchReplacement,Output);
+    Result:=ReplaceFrom(Value,Parts[Branch],Flags,BranchReplacement,Output,SearchByte);
   end;
 
   function ParseFixedCaptureSequence(const Pattern:string; out Encoded:string;
@@ -3191,6 +3164,7 @@ var
     Output:='';
     Cursor:=1;
     SearchAt:=1;
+    while (SearchAt<LastPosition) and (Offsets[SearchAt]<SearchByte) do Inc(SearchAt);
     while SearchAt<=LastPosition do
     begin
       Found:=SearchAt;
@@ -3323,7 +3297,7 @@ begin
       Data:=CreateData(Code,nil);
       Context:=CreateContext(nil);
       if (Data=nil) or (Context=nil) or (SetLimit(Context,10000)<>0) or (SetDepth(Context,100)<>0) then Exit;
-      Last:=0; Start:=0;
+      Last:=0; Start:=SearchByte-1;
       try
         while Start<=SizeUInt(Length(Value)) do
         begin
@@ -3408,5 +3382,9 @@ begin
       FreeCode(Code);
     end;
   finally UnloadLibrary(Lib); end;
+end;
+function TemplateRegexReplace(const Value,Pattern,Flags,Replacement:string;out Output:string):Boolean;
+begin
+  Result:=ReplaceFrom(Value,Pattern,Flags,Replacement,Output,1);
 end;
 end.
