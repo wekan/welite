@@ -1124,8 +1124,7 @@ var
     if (Length(Parts)<2) or (Total>99) then Exit;
     if Global and not AllStartAnchored then
     begin
-      if not LineAnchored or (Pos('m',Flags)=0) or
-        (Pos('$'+#39,Replacement)>0) or (Pos('$'+#96,Replacement)>0) then Exit;
+      if not LineAnchored or (Pos('m',Flags)=0) then Exit;
       LinePattern:=Pattern;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
@@ -1133,8 +1132,29 @@ var
       repeat
         LineEnd:=PosEx(#10,Value,LineStart);
         if LineEnd=0 then LineEnd:=Length(Value)+1;
+        BranchReplacement:='';
+        J:=1;
+        while J<=Length(Replacement) do
+        begin
+          if (Replacement[J]='$') and (J<Length(Replacement)) then
+          begin
+            case Replacement[J+1] of
+              #96: BranchReplacement:=BranchReplacement+
+                StringReplace(Copy(Value,1,LineStart-1),'$','$$',[rfReplaceAll]);
+              #39: BranchReplacement:=BranchReplacement+
+                StringReplace(Copy(Value,LineEnd,MaxInt),'$','$$',[rfReplaceAll]);
+              else BranchReplacement:=BranchReplacement+Copy(Replacement,J,2);
+            end;
+            Inc(J,2);
+          end else
+          begin
+            BranchReplacement:=BranchReplacement+Replacement[J];
+            Inc(J);
+          end;
+          if Length(BranchReplacement)>8192 then Exit;
+        end;
         if not TemplateRegexReplace(Copy(Value,LineStart,LineEnd-LineStart),
-          LinePattern,LineFlags,Replacement,Candidate) then Exit;
+          LinePattern,LineFlags,BranchReplacement,Candidate) then Exit;
         if Length(Output)+Length(Candidate)+Ord(LineEnd<=Length(Value))>OutputLimit then Exit;
         Output:=Output+Candidate;
         if LineEnd>Length(Value) then Break;

@@ -712,6 +712,9 @@ begin
     '^a{1200}(left)$|^b{1300}(right)$','m','$1:$2','header'+#10+':right'+#10+StringOfChar('a',1200)+'left');
   ExpectReplacement('header'+#10+StringOfChar('b',1300)+'right'+#10+StringOfChar('a',1200)+'left'+#10,
     '^a{1200}(left)$|^b{1300}(right)$','gm','$1:$2','header'+#10+':right'+#10+'left:'+#10);
+  ExpectReplacement('$1 header'+#10+StringOfChar('a',1200)+'left'+#10+'$2 footer',
+    '^a{1200}(left)$|^b{1300}(right)$','gm','$'+#96+'[$1]$'+#39,
+    '$1 header'+#10+'$1 header'+#10+'[left]'+#10+'$2 footer'+#10+'$2 footer');
   ExpectReplacement(StringOfChar('b',1300)+'right'+#13+#10+StringOfChar('a',1200)+'left',
     '^a{1200}(left)$|^b{1300}(right)$','gm','$1:$2',StringOfChar('b',1300)+'right'+#13+#10+'left:');
   ExpectReplacement('pre '+StringOfChar('b',1300)+'right '+StringOfChar('a',1200)+'left',
