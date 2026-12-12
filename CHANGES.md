@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Wider String Template repeats
 
+- Shared Chromium tests verify named captures from wide fixed-width and
+  nullable repeats on minicards and in card details.
+
 - Accept repeat counts above 1,000 in the portable matcher, including
   the named capture in a repeated 1,200-character literal block. Verify
   1,200 iterations of a short literal block in both regex engines. Verify lazy

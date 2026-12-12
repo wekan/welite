@@ -232,8 +232,7 @@ so a WeKan link opens the same page in WeLite.
   hosts without PCRE2. Extend global captured alternatives beyond fixed literal branches.
   Support multiline alternatives that can span line breaks. Extend unbounded repeats to nullable bodies with
   more complex capture layouts or alternatives with different consuming widths.
-  Add shared browser checks for wide fixed-width and nullable repeats. Extend
-  repeat coverage beyond the current subject-length and memory budgets,
+  Extend repeat coverage beyond the current subject-length and memory budgets,
   including complex lazy ranges with an inner minimum greater than one and
   nullable bodies beyond optional sequences;
   the remaining minicard badges,
