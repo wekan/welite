@@ -792,6 +792,10 @@ begin
   ExpectReplacement('x12 cat','\G(\d+)|(cat)','','[$1/$2]','x12 [/cat]');
   ExpectReplacement('cat'+#10+'!'+#10,'(\b)$|(\B)$','gm',
     '[$1/$2]','cat[/]'+#10+'![/]'+#10+'[/]');
+  ExpectReplacement('١٢'+#10+'猫'+#13+'é',
+    '(*LF)(*UCP)^(\d+)$|^(.+é)$','gmu','[$1/$2]','[١٢/]'+#10+'[/猫'+#13+'é]');
+  ExpectReplacement('١٢'+#10+'猫'+#13+'é',
+    '(*UCP)(*LF)^(\d+)$|^(.+é)$','gmu','[$1/$2]','[١٢/]'+#10+'[/猫'+#13+'é]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

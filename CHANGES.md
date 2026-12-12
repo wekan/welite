@@ -104,7 +104,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   properties can use line splitting when the complete class excludes LF. The
   same check applies to standalone Unicode property escapes. Explicit
   `(*LF)` keeps carriage returns within lines during global replacement. The
-  line matcher preserves `(*UCP)` across branches and recognizes Unicode
+  line matcher preserves `(*UCP)` across branches, including when combined
+  with `(*LF)` in either order. It recognizes Unicode
   digits and letters in captured alternatives. Chromium also verifies
   multiline Unicode letter captures in minicards and card details. Variable-width
   line alternatives retain word-boundary assertions in ASCII and UCP modes.

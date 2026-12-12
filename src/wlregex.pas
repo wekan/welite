@@ -1134,8 +1134,9 @@ var
     Result:=ReplaceLiteralPattern(Expanded,Captures);
   end;
 
-  function ReplaceAlternatives(const Pattern:string; const Directive:string=''):Boolean;
+  function ReplaceAlternatives(const SourcePattern:string):Boolean;
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
+    Pattern,Directive:string;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker,ControlValue,PropertyKind:Char;
@@ -1149,6 +1150,16 @@ var
     Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,EmptyLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom:Boolean;
   begin
     Result:=False;
+    Pattern:=SourcePattern;
+    Directive:='';
+    while True do
+      if Copy(Pattern,1,5)='(*LF)' then Delete(Pattern,1,5)
+      else if Copy(Pattern,1,6)='(*UCP)' then
+      begin
+        Directive:='(*UCP)';
+        Delete(Pattern,1,6);
+      end
+      else Break;
     if Pos('|',Pattern)=0 then Exit;
     Escaped:=False;
     InClass:=False;
@@ -2971,9 +2982,7 @@ begin
   if ReplaceLiteralPattern(Pattern,NoCaptures) or ReplaceLiteralGroup or ReplaceFixedCaptureSequence or
     ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceCapturedLiteralAlternatives(Pattern) or
     ((Copy(Pattern,1,6)='(*UCP)') and ReplaceCapturedLiteralAlternatives(Copy(Pattern,7,MaxInt),True)) or
-    ReplaceAlternatives(Pattern) or
-    ((Copy(Pattern,1,6)='(*UCP)') and ReplaceAlternatives(Copy(Pattern,7,MaxInt),'(*UCP)')) or
-    ((Copy(Pattern,1,5)='(*LF)') and ReplaceAlternatives(Copy(Pattern,6,MaxInt))) then Exit(True);
+    ReplaceAlternatives(Pattern) then Exit(True);
   Output:='';
   {$IFDEF DARWIN}
   Lib:=LoadLibrary('libpcre2-8.0.dylib');
