@@ -76,7 +76,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   ranges such as `{2,2}` use the same fixed-count match. Grouped literal
   alternatives with surrounding text also accept wide fixed repeats. Nested
   groups retain both their capture names and numbers. Equal bounds and lazy
-  suffixes are accepted in these grouped fixed repeats. Captured literal
+  suffixes are accepted in these grouped fixed repeats. Shared Chromium
+  coverage verifies a 1,300-character named capture in both card views. Captured literal
   branches also preserve leading and trailing word-boundary assertions. With
   `(*UCP)`, those assertions use Unicode word categories on both sides. A pipe
   used as a control-escape operand stays inside its literal branch. Literal

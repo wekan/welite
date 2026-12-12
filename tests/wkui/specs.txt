@@ -923,6 +923,7 @@ string-template-context.e2e.js: String Template regex preserves nested named cap
 string-template-context.e2e.js: String Template regex retains inner captures from optional fixed-width groups
 string-template-context.e2e.js: String Template regex applies finite ranges to nullable atom groups
 string-template-context.e2e.js: String Template regex preserves captures in wide fixed-width groups
+string-template-context.e2e.js: String Template regex preserves captures in wide grouped alternatives
 string-template-context.e2e.js: String Template regex preserves captures in wide nullable groups
 string-template-context.e2e.js: String Template regex preserves captures in caseless Unicode alternatives
 string-template-context.e2e.js: String Template regex preserves captures in line-anchored bracket alternatives
