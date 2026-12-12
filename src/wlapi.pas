@@ -15783,7 +15783,8 @@ begin
         if Value is TJSONObject then
           ListWipSql:=IntToStr(Max(1,TJSONObject(Value).Get('value',1)))+','+
             BooleanValue(TJSONObject(Value),'enabled')+','+BooleanValue(TJSONObject(Value),'soft')
-        else ListWipSql:='1,0,0';
+        else ListWipSql:=IntToStr(Max(1,Row.Get('wip_value',1)))+','+
+          BooleanValue(Row,'wip_enabled')+','+BooleanValue(Row,'wip_soft');
         Name:='';
         if SourceFormat='jira' then Name:=Text(Row,'jiraScrumCategory');
         if (SourceFormat='wekan') or (SourceFormat='') then

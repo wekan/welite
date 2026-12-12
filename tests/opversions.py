@@ -899,6 +899,25 @@ def run(request, token, db):
         assert (value, enabled, soft, stored_category or None) == (7, 0, 1, category)
         assert (width, collapsed) == (384, 1), (width, collapsed)
 
+    status, _, body = request('GET', f'/api/boards/{board}/export?' + urlencode(dict(token=token)))
+    assert status == 200, (status, body)
+    imported_lists = [row for row in json.loads(body)['lists'] if row['title'] == list_title]
+    assert len(imported_lists) == 2, imported_lists
+    for row in imported_lists:
+        assert (row['width'], row['collapsed']) == (384, 1), row
+    exported_list = next(row for row in imported_lists if not row['archived'])
+    exported_list['title'] = 'Reimported WIP list'
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'listId': target_list},
+                                          {'lists': [exported_list]}, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and json.loads(body)['result']['lists'] == 1, (status, body)
+    with sqlite3.connect(db) as con:
+        settings = con.execute(
+            "SELECT width,collapsed,wip_value,wip_enabled,wip_soft FROM lists WHERE boardId=? AND title='Reimported WIP list'",
+            (board,)).fetchone()
+    assert settings == (384, 1, 7, 0, 1), settings
+
     with sqlite3.connect(db) as con:
         archived_list, = con.execute('SELECT id FROM lists WHERE boardId=? AND title=? AND archived=1',
                                      (board, list_title)).fetchone()
