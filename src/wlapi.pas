@@ -7908,7 +7908,7 @@ end;
 type EJiraScrumImport=class(EConvertError);
 
 function JiraImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
+var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
@@ -8391,7 +8391,13 @@ begin
         end;
       end;
       AddDate(JiraFields,Card,'duedate','dueAt'); AddDate(JiraFields,Card,'created','createdAt');
-      AddDate(JiraFields,Card,'updated','modifiedAt'); AddDate(JiraFields,Card,'resolutiondate','endAt');
+      AddDate(JiraFields,Card,'updated','modifiedAt');
+      PortableDates:=Obj(Issue,'wekanCardDates');
+      for Key in ['startAt','receivedAt','reminderAt'] do AddDate(PortableDates,Card,Key,Key);
+      AddDate(PortableDates,Card,'endAt','endAt');
+      if Card.Find('endAt')=nil then AddDate(JiraFields,Card,'resolutiondate','endAt');
+      Name:=Str(PortableDates,'recurrence');
+      if MatchStr(Name,['daily','weekly','monthly']) then Card.Add('recurrenceInterval',Name);
       Person:=Obj(JiraFields,'assignee');
       Name:=Str(Person,'accountId');
       if Name='' then Name:=Str(Person,'name');

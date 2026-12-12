@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Jira card dates and recurrence
+
+- Preserve start, received, end and reminder dates and supported recurrence across Jira JSON import and export.
+
 ## Jira due-date completion
 
 - Preserve explicit due-date completion across Jira JSON import and export, even when it differs from Jira status.

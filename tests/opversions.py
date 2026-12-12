@@ -234,6 +234,8 @@ def run(request, token, db):
         assert row['wekanCardKind'] == 'story' and row['wekanSplitDone'] is True, row
         assert row['wekanBlocked'] is True and row['wekanBlockedReason'] == 'Waiting for review', row
         assert row['wekanDueComplete'] is True, row
+        assert row['wekanCardDates']['reminderAt'] == '2026-12-02T08:00:00.000Z', row
+        assert row['wekanCardDates']['recurrence'] == 'weekly', row
         assert row['wekanCardColor'] == '#245789' and row['wekanSwimlane'] == 'Delivery', row
         issue = row['fields']
         assigned, = issue[sprint_key]
@@ -316,6 +318,8 @@ def run(request, token, db):
         assert any(lane['_id'] == restored_card['swimlaneId'] and lane['title'] == 'Delivery'
                    for lane in native['swimlanes']), restored_card
         assert not restored_card['dueComplete'], restored_card
+        assert restored_card['reminderAt'] == '2026-12-02T08:00:00.000Z', restored_card
+        assert restored_card['recurrenceInterval'] == 'weekly', restored_card
         assert restored_card['color'] == '#245789', restored_card
         assert restored_card['flow'] == dict(blocked=True, blockedReason='Waiting for review'), restored_card
         transfer = native['scrumTransfer']

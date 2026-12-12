@@ -70,7 +70,7 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates:Boolean):string;
-var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
+var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
@@ -472,6 +472,11 @@ begin
       Issues.Add(Issue);
       if IncludeDates then
       begin
+        Dates:=TJSONObject.Create;
+        for Key in ['startAt','receivedAt','endAt','reminderAt'] do CopyDate(Card,Dates,Key,Key);
+        Name:=Card.Get('recurrenceInterval','');
+        if (Name='daily') or (Name='weekly') or (Name='monthly') then Dates.Add('recurrence',Name);
+        if Dates.Count>0 then Issue.Add('wekanCardDates',Dates) else Dates.Free;
         Value:=Card.Find('dueComplete');
         if Value is TJSONBoolean then Issue.Add('wekanDueComplete',Value.AsBoolean)
         else if Value is TJSONNumber then Issue.Add('wekanDueComplete',Value.AsInteger=1);
