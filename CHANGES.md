@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject target versions
 
+- Board exports retain planning records even when no card has an assignment.
+  The HTTP regression checks unassigned OpenProject versions.
+
 - Preserve locked version status and sharing through HTTP import, export,
   and reimport.
 

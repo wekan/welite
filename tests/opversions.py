@@ -1,9 +1,10 @@
 """OpenProject target-version assignments through native HTTP import and export."""
 import json
+import sqlite3
 from urllib.parse import urlencode
 
 
-def run(request, token):
+def run(request, token, db):
     def version_link(number):
         return {'href': f'/api/v3/versions/{number}'}
 
@@ -42,3 +43,11 @@ def run(request, token):
         assert 'version' not in links['Cleared'] and 'targetVersions' not in links['Cleared'], links
         assert links['Legacy']['version']['title'] == 'First', links
     print('PASS: OpenProject target versions survive native HTTP import, export and reimport')
+    with sqlite3.connect(db) as con:
+        con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum') WHERE boardId=?", (board,))
+    status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
+    assert status == 200, (status, body)
+    export = json.loads(body)['_embedded']
+    assert {version['name'] for version in export['versions']} == {'First', 'Second'}, export
+    assert all('version' not in row['_links'] for row in export['elements']), export
+    print('PASS: OpenProject board export preserves unassigned versions')

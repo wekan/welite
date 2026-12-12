@@ -106,12 +106,12 @@ with tempfile.TemporaryDirectory(prefix='wladmin-', dir=os.environ['TMPDIR']) as
                 return found.group(1).decode()
             admin = register('administrator')
             member = register('member')
-            from opversions import run as check_openproject_versions
-            check_openproject_versions(request, admin)
             from notlang import check_admin_pages
             check_admin_pages(request, member)
             check_admin_tiers(request,tmp,admin)
             db = tmp/'data/local/files/db/wekan.db'
+            from opversions import run as check_openproject_versions
+            check_openproject_versions(request, admin, db)
             with sqlite3.connect(db) as con:
                 user_id, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
                 con.executemany("INSERT INTO boards(id,title,slug,createdAt) VALUES(?,?,?,'now')",

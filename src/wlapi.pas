@@ -3686,7 +3686,7 @@ begin
   HasPlanning:=False;
   for I:=0 to Cards.Count-1 do
     if Cards.Objects[I].Find('scrum') is TJSONObject then begin HasPlanning:=True; Break; end;
-  if not HasPlanning and not SprintsOnly then Exit;
+  if not (HasPlanning or SprintsOnly or NativePlanning) then Exit;
   if IsShared(Db) then DocumentColumn:='_ferretdb_sjson'
   else
   begin
