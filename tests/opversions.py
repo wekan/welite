@@ -176,8 +176,13 @@ def run(request, token, db):
             dict(created='2026-11-20T08:00:00.000Z', items=[dict(field='Sprint', **{'from': ''})]),
             dict(created='2026-11-26T08:00:00.000Z', items=[dict(field='status', fromString='Closed in Jira')]),
         ])
-        jira['issues'].append(dict(id='999999', fields=dict(
-            summary='Status reference', status=dict(name='Closed in Jira', statusCategory=dict(key='done')))))
+        jira['issues'].insert(0, dict(id='999999', fields={
+            'summary': 'Status reference',
+            'status': dict(name='Closed in Jira', statusCategory=dict(key='done')),
+            sprint_key: [dict(id=issue[sprint_key][0]['id'], name='Previous sprint', state='closed')],
+        }, changelog=dict(histories=[
+            dict(created='2026-11-26T09:00:00.000Z', items=[dict(field='Sprint', **{'from': ''})]),
+        ])))
         status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='jira')),
                                   json.dumps(jira).encode())
         assert status == 200, (status, body)
@@ -233,6 +238,10 @@ def run(request, token, db):
         assert [(row['name'], row['state']) for row in restored_issue[restored_key]] == [
             ('Previous sprint', 'closed'), ('Unassigned sprint', 'future')], restored_issue
         assert restored_issue[restored_key][0]['completeDate'].startswith('2026-11-25'), restored_issue
+
+        reference = next(row['fields'] for row in restored['issues'] if row['fields']['summary'] == 'Status reference')
+        assert [row['name'] for row in reference[restored_key]] == ['Previous sprint'], reference
+
 
     finally:
         with sqlite3.connect(db) as con:

@@ -7938,7 +7938,7 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
       State:=LowerCase(Str(Raw,'state'));
       if not ExecRegExpr('^[0-9]+$',RecordId) or (SprintName='') or
         ((State<>'future') and (State<>'active') and (State<>'closed')) then begin ReportInvalid; Exit; end;
-      if SprintLookup.Find(RecordId)=nil then
+      if not SprintLookup.Get(RecordId,False) then
       begin
         if State='closed' then
         begin
@@ -7947,12 +7947,12 @@ var Board, Authors, Issue, JiraFields, Card, Names, Entry, Person, Part, Field, 
           if not TryISO8601ToDate(Str(Raw,'startDate'),Started,True) or
             not TryISO8601ToDate(Finish,Completed,True) or (Completed<Started) then
           begin
-            SprintLookup.Add(RecordId,False);
-            Losses.Add(Path+': closed Jira sprint "'+SprintName+'" skipped because its dates are unavailable or reversed');
-            Exit;
+            if SprintLookup.Find(RecordId)=nil then SprintLookup.Add(RecordId,False);
+            Exit('closed:'+RecordId);
           end;
         end;
-        SprintLookup.Add(RecordId,True);
+        if SprintLookup.Find(RecordId)=nil then SprintLookup.Add(RecordId,True)
+        else SprintLookup.Booleans[RecordId]:=True;
         Goal:=Str(Raw,'goal');
         if Goal='<null>' then Goal:='';
         Sprint:=TJSONObject.Create(['recordId',RecordId,'name',SprintName,'goal',Goal]);
@@ -8435,6 +8435,9 @@ begin
       end;
       Card.Add('parentId',Name);
     end;
+    for I:=0 to SprintLookup.Count-1 do
+      if not SprintLookup.Items[I].AsBoolean then
+        Losses.Add('/sprints/'+SprintLookup.Names[I]+': closed Jira sprint skipped because its dates are unavailable or reversed');
     Ranked.CustomSort(@CompareJiraBacklog);
     for I:=0 to Ranked.Count-1 do
       TJSONObject(Ranked.Objects[I]).Add('jiraBacklogRank',I+1);
@@ -14258,6 +14261,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             ReleaseIds.Add(Sprint);
 
           end;
+          if ReleaseIds.Count=0 then Planning.Delete('pastSprintIds');
         end;
         Field:=Entry.Find('jiraIssueType');
         if Field is TJSONString then Planning.Add('issueType',Field.AsString);
