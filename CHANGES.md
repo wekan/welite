@@ -74,7 +74,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   segments preserve the preceding atom when a fixed repeat follows. Fixed
   counts in captured alternatives also accept the lazy suffix. Equal-bound
   ranges such as `{2,2}` use the same fixed-count match. Grouped literal
-  alternatives with surrounding text also accept wide fixed repeats. Captured literal
+  alternatives with surrounding text also accept wide fixed repeats. Nested
+  groups retain both their capture names and numbers. Captured literal
   branches also preserve leading and trailing word-boundary assertions. With
   `(*UCP)`, those assertions use Unicode word categories on both sides. A pipe
   used as a control-escape operand stays inside its literal branch. Literal

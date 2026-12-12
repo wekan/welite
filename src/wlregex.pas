@@ -1058,9 +1058,11 @@ var
   end;
 
   function ReplaceLiteralGroup:Boolean;
-  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText:string;
-    OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches:SizeInt;
+  var Inner,Prefix,Suffix,Expanded,LeadingAnchor,TrailingAnchor,LeftText,RightText,Name:string;
+    OpenAt,CloseAt,First,Index,Depth,CaptureIndex,Branches,NameEnd:SizeInt;
     Captures:array of TCaptureSpan;
+    Names:TStringArray;
+    HasNames:Boolean;
 
     function IsFixedBranch(const Segment:string):Boolean;
     var Position,Closing:SizeInt;
@@ -1096,6 +1098,7 @@ var
   begin
     Result:=False;
     Inner:=Pattern;
+    HasNames:=False;
     Prefix:=''; Suffix:=''; LeadingAnchor:=''; TrailingAnchor:='';
     if Copy(Inner,1,1)='^' then LeadingAnchor:='^'
     else if Copy(Inner,1,2)=#92+'A' then LeadingAnchor:=#92+'A';
@@ -1127,7 +1130,23 @@ var
       if Copy(Inner,OpenAt,3)='(?:' then Inc(First,2)
       else
       begin
+        Name:='';
+        if Copy(Inner,OpenAt,2)='(?' then
+        begin
+          if Copy(Inner,OpenAt,3)<>'(?<' then Exit;
+          NameEnd:=PosEx('>',Inner,OpenAt+3);
+          if (NameEnd<=OpenAt+3) or (NameEnd>=CloseAt-1) then Exit;
+          Name:=Copy(Inner,OpenAt+3,NameEnd-OpenAt-3);
+          if (Length(Name)>32) or not (Name[1] in ['a'..'z','A'..'Z','_']) then Exit;
+          for Index:=1 to Length(Name) do
+            if not (Name[Index] in ['a'..'z','A'..'Z','0'..'9','_']) then Exit;
+          for Index:=0 to High(Names) do if Names[Index]=Name then Exit;
+          First:=NameEnd+1;
+          HasNames:=True;
+        end;
         CaptureIndex:=Length(Captures);
+        SetLength(Names,CaptureIndex+1);
+        Names[CaptureIndex]:=Name;
         SetLength(Captures,CaptureIndex+1);
         Captures[CaptureIndex].PrefixSize:=Length(Prefix);
         Captures[CaptureIndex].SuffixSize:=Length(Suffix);
@@ -1136,14 +1155,15 @@ var
       OpenAt:=Pos('(',Inner);
     until OpenAt=0;
     if Inner='' then Exit;
+    if not HasNames then Names:=nil;
     if (Prefix='') and (Suffix='') then
     begin
       if (LeadingAnchor='') and (TrailingAnchor='') then
-        Exit(ReplaceLiteralPattern(Inner,Captures));
+        Exit(ReplaceLiteralPattern(Inner,Captures,nil,Names));
       // Outer anchors apply to the entire group. A top-level alternative
       // needs the per-branch expansion below.
       if Pos('|',Inner)=0 then
-        Exit(ReplaceLiteralPattern(LeadingAnchor+Inner+TrailingAnchor,Captures));
+        Exit(ReplaceLiteralPattern(LeadingAnchor+Inner+TrailingAnchor,Captures,nil,Names));
     end;
     Expanded:=''; First:=1; Branches:=0;
     for Index:=1 to Length(Inner)+1 do
@@ -1155,7 +1175,7 @@ var
         Expanded:=Expanded+LeadingAnchor+Prefix+Copy(Inner,First,Index-First)+Suffix+TrailingAnchor;
         First:=Index+1;
       end;
-    Result:=ReplaceLiteralPattern(Expanded,Captures);
+    Result:=ReplaceLiteralPattern(Expanded,Captures,nil,Names);
   end;
 
   function ReplaceAlternatives(const SourcePattern:string):Boolean;

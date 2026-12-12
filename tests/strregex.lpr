@@ -835,6 +835,8 @@ begin
     '(*BSR_UNICODE)(a\R\d+)|(cat)','','[$1/$2]','[a'+#$C2#$85+'12/] cat');
   ExpectReplacement('pre'+StringOfChar('b',1300)+'end','^pre(a{1200}|b{1300})end$','','[$1]',
     '['+StringOfChar('b',1300)+']');
+  ExpectReplacement('pre'+StringOfChar('b',1300)+'end','^pre(?<outer>(?<run>a{1200}|b{1300}))end$','',
+    '[$<run>:$<missing>:$1]','['+StringOfChar('b',1300)+'::'+StringOfChar('b',1300)+']');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
