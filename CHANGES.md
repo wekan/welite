@@ -8,6 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve checklist titles, item order, completion, and deadlines through HTTP import,
   export and reimport.
+- Map checklist item assignees through the import’s member selection and
+  include assignee names when people are selected for export.
 
 ## OpenProject card received timestamps
 

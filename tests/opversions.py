@@ -100,3 +100,19 @@ def run(request, token, db):
     first = next(row for row in restored['versions'] if row['name'] == 'First')
     assert (first['startDate'], first['endDate']) == ('2026-12-01', '2026-12-31'), first
     print('PASS: unassigned OpenProject versions and sprints survive native HTTP export and reimport')
+
+    card = next(row for row in restored['elements'] if row['subject'] == 'Multiple')
+    card['wekanChecklists'][0]['items'][0]['assignee'] = 'Checklist reviewer'
+    status, _, body = request('POST', '/_methods/importBoard',
+                              json.dumps([{'_embedded': restored}, {}, 'openproject', {'membersMode': 'me'}]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    board = json.loads(body)['result']['_id']
+    for fields, expected in [('checklists,people', 'administrator'), ('checklists', None)]:
+        query = urlencode(dict(token=token, fields=fields))
+        status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
+        assert status == 200, (status, body)
+        card = next(row for row in json.loads(body)['_embedded']['elements'] if row['subject'] == 'Multiple')
+        item = card['wekanChecklists'][0]['items'][0]
+        assert item.get('assignee') == expected, item
+    print('PASS: OpenProject checklist item assignees follow member mapping and export field selection')

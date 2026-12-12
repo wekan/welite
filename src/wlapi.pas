@@ -3784,7 +3784,7 @@ begin
     'mslists': Result := MicrosoftListsBoard(Payload);
     'taiga': Result := TaigaBoard(Payload);
     'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum);
-    'openproject': Result := OpenProjectExport(Payload);
+    'openproject': Result := OpenProjectExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0));
     'focalboard': Result := FocalboardBoard(Payload);
     'tasksorg': Result := TasksOrgBoard(Payload);
     'superproductivity': Result := SuperProductivityBoard(Payload);
@@ -7281,6 +7281,8 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
         Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(N),'checklistId',CheckId,
           'cardId',Id,'title',Title,'sort',N,'isFinished',(Done is TJSONBoolean) and Done.AsBoolean]));
         AddDate(TJSONObject(Item),Items.Objects[Items.Count-1],'due','dueAt');
+        Title:=ImportAuthorIdentity(Authors,Trim(Str(TJSONObject(Item),'assignee')));
+        if Title<>'' then Items.Objects[Items.Count-1].Add('assigneeId',Title);
       end;
     end;
   end;

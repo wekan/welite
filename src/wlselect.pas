@@ -693,6 +693,7 @@ begin
             Target.Delete(Target.Count-1);Target.Add(Attachment);Row:=Attachment;
           end;
           if Name<>'attachments' then Remember(Row.Find('userId'));
+          if Name='checklist_items' then Remember(Row.Find('assigneeId'));
           if Name='cards' then
             for FileData in CardUserFields do Remember(Row.Find(FileData));
           if Name='cards' then

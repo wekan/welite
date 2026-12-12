@@ -8,7 +8,7 @@ uses fpjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
-function OpenProjectExport(Board:TJSONObject):string;
+function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
@@ -528,7 +528,7 @@ begin
   end;
 end;
 
-function OpenProjectExport(Board:TJSONObject):string;
+function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean):string;
 var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Blockers,Details:TJSONObject;
   Cards,Elements,Comments,Activities,Definitions,Relations,LaneTitles,ListTitles,ListRows,ListLimits:TJSONArray;
   Values:TJSONData; Ranked:TStringList;
@@ -537,7 +537,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
 
   procedure AddChecklists;
   var Checks, Items, OutChecks, OutItems:TJSONArray; Check, Item:TJSONObject;
-    K,N:Integer; CheckId:string; Finished:TJSONData;
+    K,N:Integer; CheckId,Assignee:string; Finished:TJSONData;
   begin
     Checks:=Board.Get('checklists',TJSONArray(nil));
     Items:=Board.Get('checklistItems',TJSONArray(nil));
@@ -560,6 +560,8 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
           ((Finished is TJSONBoolean) and Finished.AsBoolean) or
           ((Finished is TJSONNumber) and (Finished.AsInteger=1))]));
         CopyDate(Item,OutItems.Objects[OutItems.Count-1],'dueAt','due');
+        Assignee:=People.Get(Item.Get('assigneeId',''),'');
+        if IncludePeople and (Assignee<>'') then OutItems.Objects[OutItems.Count-1].Add('assignee',Assignee);
       end;
     end;
     if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
