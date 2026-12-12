@@ -105,7 +105,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   same check applies to standalone Unicode property escapes. Explicit
   `(*LF)` keeps carriage returns within lines during global replacement. Explicit
   `(*CR)` splits on carriage returns and keeps line feeds inside captures.
-  `(*CRLF)` keeps each two-byte separator intact during replacement.
+  `(*CRLF)` keeps each two-byte separator intact during replacement. Shared
+  Chromium coverage also verifies captures from CRLF input with optional
+  carriage returns in the pattern and default LF mode.
   `(*ANYCRLF)` preserves mixed CR, LF and CRLF separators. The same matcher
   handles `(*ANY)` and preserves Unicode line separators and NEL. Bracket
   classes and Unicode properties can use that mode when they exclude every

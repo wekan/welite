@@ -1308,6 +1308,8 @@ var
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
                 ((Pattern[I+1] in ((LiteralEscapeBytes-[LineBreak,#10])+['b','B','d','w','S','t','h','V'])) or
+                 ((Pattern[I+1]='r') and not IsSeparator(13)) or
+                 ((Pattern[I+1]='n') and not IsSeparator(10)) or
                  ((I=Start) and (Pattern[I+1]='A')) or AbsoluteEnd) and
                 (not AnyNewlineMode or not (Pattern[I+1] in [#11,#12]));
           end;
