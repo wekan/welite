@@ -51,7 +51,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject parent links
 
 - Mark parent links that use export-local work package IDs so importers can
-  distinguish them from source OpenProject references.
+  distinguish them from source OpenProject references. The linked SQLite
+  HTTP test verifies that the parent resolves to the correct card after reimport.
 
 ## OpenProject relations and CLI view verification
 

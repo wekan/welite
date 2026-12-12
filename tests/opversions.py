@@ -44,6 +44,7 @@ def run(request, token, db):
             }),
             dict(id=2, subject='Cleared', wekanRecurrence='yearly', description={'raw': ''}, _links={
                 'version': version_link(3), 'targetVersions': [],
+                'parent': {'href': '/api/v3/work_packages/1'},
             }),
             dict(id=3, subject='Legacy', description={'raw': ''}, _links={'version': version_link(1)}),
         ],
@@ -53,7 +54,7 @@ def run(request, token, db):
         status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(payload).encode())
         assert status == 200, (attempt, status, body)
         board = json.loads(body)['_id']
-        query = urlencode(dict(token=token, fields='scrum,dates,checklists,labels,dependencies'))
+        query = urlencode(dict(token=token, fields='scrum,dates,checklists,labels,dependencies,subtasks'))
         status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
@@ -120,6 +121,8 @@ def run(request, token, db):
         assert multiple['spentTime'] == 'PT1.5001H', multiple
         relations = multiple['_embedded']['relations']
         cleared = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Cleared')
+        assert cleared['wekanSourceParent'] is None, cleared
+        assert cleared['_links']['parent'] == {'href': f"/api/v3/work_packages/{multiple['id']}"}, cleared
         assert relations == [{'_type': 'Relation', 'type': 'duplicates', '_links': {
             'from': {'href': f"/api/v3/work_packages/{multiple['id']}"},
             'to': {'href': f"/api/v3/work_packages/{cleared['id']}"}}}], relations
