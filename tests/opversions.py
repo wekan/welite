@@ -468,13 +468,14 @@ def run(request, token, db):
                               extra_headers={'Cookie': 'meteor_login_token=' + token})
     assert status == 200 and 'result' in json.loads(body), (status, body)
     board = json.loads(body)['result']['_id']
-    for fields, expected in [('checklists,people', 'administrator'), ('checklists', None)]:
+    for fields, expected in [('checklists,people,dates', 'administrator'), ('checklists', None)]:
         query = urlencode(dict(token=token, fields=fields))
         status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
         assert status == 200, (status, body)
         card = next(row for row in json.loads(body)['_embedded']['elements'] if row['subject'] == 'Multiple')
         item = card['wekanChecklists'][0]['items'][0]
         assert item.get('assignee') == expected, item
+        assert item.get('due') == ('2026-12-10T12:00:00.000Z' if expected else None), item
         watchers = card.get('_embedded', {}).get('watchers')
         assert watchers == ({'elements': [{'login': expected}]} if expected else None), card
     for fields, expected_assignee, expected_due in [

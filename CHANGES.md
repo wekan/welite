@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject checklist due dates
+
+- Include checklist item due dates in OpenProject exports only when Dates is selected.
+
 ## Jira export text format
 
 - Mark exported Jira JSON as WeKan Markdown so compatible importers preserve original card titles and portable metadata.

@@ -1012,7 +1012,7 @@ begin
         'description',TJSONObject.Create(['raw',Card.Get('description','')]),'_links',Links]);
       Elements.Add(Entry);
       AddCustomFields;
-      AddPortableChecklists(Board,Entry,People,CardId,IncludePeople,True);
+      AddPortableChecklists(Board,Entry,People,CardId,IncludePeople,IncludeDates);
       AddLabels;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Entry.Add('wekanSwimlane',Name);
