@@ -577,7 +577,9 @@ def run(request, token, db):
                                                       'reminderAt': '2026-12-02T09:00:00+01:00'}],
                   'checklists': [{'_id': 'check', 'cardId': 'source', 'title': 'Review'}],
                   'checklistItems': [{'_id': 'item', 'checklistId': 'check', 'cardId': 'source',
-                                      'title': 'Approve', 'assigneeId': watcher, 'dueAt': '2026-12-10T12:00:00.000Z'}]}
+                                      'title': 'Approve', 'assigneeId': watcher, 'dueAt': '2026-12-10T12:00:00.000Z'},
+                                     {'_id': 'outside', 'checklistId': 'check', 'cardId': 'source',
+                                      'title': 'Outside assignee', 'assigneeId': outsider}]}
         status, _, body = request('POST', '/_methods/importScoped',
                                   json.dumps([{'boardId': board, 'cardId': target}, source, fields]).encode(),
                                   extra_headers={'Cookie': 'meteor_login_token=' + token})
@@ -588,6 +590,11 @@ def run(request, token, db):
                                "WHERE c.boardId=? AND c.title=? AND i.title='Approve'", (board, title)).fetchone()
         assert due == ('2026-12-10T12:00:00.000Z' if 'dates' in fields else None), due
         assert assignee == (watcher if 'people' in fields else None), assignee
+        with sqlite3.connect(db) as con:
+            outside_assignee, = con.execute(
+                "SELECT i.assigneeId FROM checklist_items i JOIN cards c ON c.id=i.cardId "
+                "WHERE c.boardId=? AND c.title=? AND i.title='Outside assignee'", (board, title)).fetchone()
+        assert outside_assignee is None, outside_assignee
         stored = json.loads(extra)
         assert stored.get('watchers') == expected, stored
         assert stored.get('reminderAt') == ('2026-12-02T08:00:00.000Z' if 'dates' in fields else None), stored
