@@ -1298,7 +1298,6 @@ var
       begin
         AtomStart:=0;
         AtomWidth:=0;
-
       end;
       case Pattern[Index] of
         '(':
@@ -1345,7 +1344,20 @@ var
               Closing:=PosEx(#92+'E',Pattern,Index+1);
               if (Closing=0) or (Closing+1>Last) then Exit;
               Inc(LiteralLength,Closing-Index-1);
-              Encoded:=Encoded+Copy(Pattern,Index-1,Closing-Index+3);
+              if (Closing+2<=Last) and (Pattern[Closing+2]='{') and (Closing>Index+1) then
+              begin
+                EscapeStart:=Closing-1;
+                while (EscapeStart>Index+1) and ((Ord(Pattern[EscapeStart]) and $C0)=$80) do Dec(EscapeStart);
+                N:=EscapeStart;
+                Code:=ReadScalar(Pattern,N,Closing-1);
+                if (Code<0) or (N<>Closing) then Exit;
+                if EscapeStart>Index+1 then
+                  Encoded:=Encoded+#92+'Q'+Copy(Pattern,Index+1,EscapeStart-Index-1)+#92+'E';
+                AtomStart:=Length(Encoded)+1;
+                AtomWidth:=Closing-EscapeStart;
+                Encoded:=Encoded+#92+'x{'+IntToHex(Code,1)+'}';
+              end
+              else Encoded:=Encoded+Copy(Pattern,Index-1,Closing-Index+3);
               Index:=Closing+2;
               Continue;
             end;
