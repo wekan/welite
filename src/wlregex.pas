@@ -1275,7 +1275,7 @@ var
 
   function ParseFixedCaptureSequence(const Pattern:string; out Encoded:string;
     out Captures:TCaptureSpans; out Names:TStringArray):Boolean;
-  var LeadingAnchor,TrailingAnchor,Name,EscapedAtom:string;
+  var LeadingAnchor,TrailingAnchor,Name,EncodedAtom:string;
     Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart,Closing,N,AtomStart,AtomWidth:SizeInt; Code:Integer; ControlValue:Char;
     OpenGroups:array of SizeInt;
   begin
@@ -1298,6 +1298,7 @@ var
       begin
         AtomStart:=0;
         AtomWidth:=0;
+
       end;
       case Pattern[Index] of
         '(':
@@ -1385,11 +1386,11 @@ var
             if not TryStrToInt(Copy(Pattern,Index+1,Closing-Index-1),Code) or
               (Code<0) or (Code>10000) or (LiteralLength+AtomWidth*(Code-1)>10000) then Exit;
             Inc(LiteralLength,AtomWidth*(Code-1));
-            if Encoded[AtomStart]=#92 then
+            if (Encoded[AtomStart]=#92) or (AtomWidth>1) then
             begin
-              EscapedAtom:=Copy(Encoded,AtomStart,MaxInt);
+              EncodedAtom:=Copy(Encoded,AtomStart,MaxInt);
               SetLength(Encoded,AtomStart-1);
-              Encoded:=Encoded+DupeString(EscapedAtom,Code);
+              Encoded:=Encoded+DupeString(EncodedAtom,Code);
             end
             else Encoded:=Encoded+Copy(Pattern,Index,Closing-Index+1);
             AtomStart:=0;
@@ -1398,6 +1399,16 @@ var
         '.','^','$','*','+','?','[',']','}','|': Exit;
         else
         begin
+          if Ord(Pattern[Index])>127 then
+          begin
+            EscapeStart:=Index;
+            if ReadScalar(Pattern,Index,Last)<0 then Exit;
+            AtomStart:=Length(Encoded)+1;
+            AtomWidth:=Index-EscapeStart;
+            Inc(LiteralLength,AtomWidth);
+            Encoded:=Encoded+Copy(Pattern,EscapeStart,AtomWidth);
+            Continue;
+          end;
           if Pattern[Index] in ['a'..'z','A'..'Z','0'..'9','_'] then
           begin
             AtomStart:=Length(Encoded)+1;

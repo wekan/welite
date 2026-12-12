@@ -60,7 +60,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   that empty matches advance over whole UTF-8 characters. Preserve quoted
   pipes and parentheses inside captures in global literal alternatives.
   Support fixed repeats of escaped literals in those alternatives, including
-  zero-count escapes and multibyte capture offsets.
+  zero-count escapes and multibyte capture offsets. Fixed repeats also accept
+  raw UTF-8 literals, with coverage for BMP and supplementary characters.
 
 ## Closed sprint history in Jira imports
 
