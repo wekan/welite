@@ -1367,7 +1367,7 @@ var
             for N:=Index+1 to Closing-1 do
               if not (Pattern[N] in ['0'..'9']) then Exit;
             if not TryStrToInt(Copy(Pattern,Index+1,Closing-Index-1),Code) or
-              (Code<1) or (Code>10000) or (LiteralLength+Code-1>10000) then Exit;
+              (Code<0) or (Code>10000) or (LiteralLength+Code-1>10000) then Exit;
             Inc(LiteralLength,Code-1);
             Encoded:=Encoded+Copy(Pattern,Index,Closing-Index+1);
             Index:=Closing;
