@@ -669,7 +669,7 @@ def run(request, token, db):
                                   'cards': [{'_id': 'reuse-card', 'listId': 'reuse-list', 'title': 'Card in reused list'}],
                               }, ['board-header']]).encode(),
                               extra_headers={'Cookie': 'meteor_login_token=' + token})
-    assert status == 200 and 'result' in json.loads(body), (status, body)
+    assert status == 200 and json.loads(body)['result']['lists'] == 0, (status, body)
     with sqlite3.connect(db) as con:
         placements = con.execute(
             "SELECT DISTINCT listId,swimlaneId FROM cards WHERE boardId=? "
