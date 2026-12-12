@@ -15722,7 +15722,7 @@ begin
           ImportedColor(Row)+','+BooleanValue(Row,'archived')+','+
           ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+'); ';
       end;
-      if (DefaultLane='') and (TargetBoard<>'') then
+      if (DefaultLane='') and (TargetBoard<>'') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
         Rows:=T.Db.Query('SELECT id FROM swimlanes WHERE boardId='+Board+' AND archived=0 ORDER BY sort,id LIMIT 1;');
         if Length(Rows)=1 then
@@ -15731,7 +15731,7 @@ begin
           Guard:=Guard+' AND EXISTS(SELECT 1 FROM swimlanes WHERE boardId='+Board+' AND archived=0 AND id='+QuotedStr(DefaultLane)+')';
         end;
       end;
-      if DefaultLane='' then
+      if (DefaultLane='') and ((TargetBoard='') or ((Arrays[2]<>nil) and (Arrays[2].Count>0))) then
       begin
         DefaultLane:=NewId;
         SortSql:='0';

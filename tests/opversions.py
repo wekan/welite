@@ -786,6 +786,14 @@ def run(request, token, db):
         last_sort, = con.execute('SELECT MAX(sort) FROM swimlanes WHERE boardId=?', (board,)).fetchone()
     try:
         status, _, body = request('POST', '/_methods/importScoped',
+                                  json.dumps([{'boardId': board}, {'title': 'No containers'},
+                                              ['board-header']]).encode(),
+                                  extra_headers={'Cookie': 'meteor_login_token=' + token})
+        assert status == 200 and 'result' in json.loads(body), (status, body)
+        with sqlite3.connect(db) as con:
+            count, = con.execute('SELECT COUNT(*) FROM swimlanes WHERE boardId=? AND archived=0', (board,)).fetchone()
+        assert count == 0, count
+        status, _, body = request('POST', '/_methods/importScoped',
                                   json.dumps([{'boardId': board}, {
                                       'title': 'Missing active swimlane',
                                       'cards': [{'_id': 'fallback', 'title': 'New default swimlane card'}],
