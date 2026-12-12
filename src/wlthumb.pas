@@ -1031,6 +1031,8 @@ begin
     (Ext = '.im1') or (Ext = '.im8') or (Ext = '.im24');
 end;
 
+function ReadPFM(Stream: TStream; out Size: TPoint; out Image: TFPMemoryImage): Boolean; forward;
+
 function AttachmentThumbnailUploadType(Input: TStream; const FileName, MimeType, StoredPath: string): string;
 var MediaType, Ext: string; Position: Int64; Stride, Depth, Format, MapLength: Cardinal; Size:TPoint; Pixels:TBytes; Icon:TFPMemoryImage; Codec:TWebPCodec;
 begin
@@ -1041,7 +1043,7 @@ begin
   if not IsSunRasterExtension(Ext) and (Ext <> '.ff') and (Ext <> '.farbfeld') and (Ext <> '.xbm') and (Ext <> '.pcx') and
     (Ext <> '.qoi') and (Ext <> '.wbmp') and (Ext <> '.tga') and (Ext <> '.ico') and (Ext <> '.cur') and (Ext <> '.pam') and (Ext <> '.bmp') and (Ext <> '.webp') and
     (Ext <> '.pbm') and (Ext <> '.pgm') and (Ext <> '.ppm') and (Ext <> '.pnm') and
-    (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg')
+    (Ext <> '.pfm') and (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg')
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} and (Ext <> '.gif') and (Ext <> '.tif') and (Ext <> '.tiff') {$ENDIF} then Exit;
   Position := Input.Position;
   try
@@ -1073,6 +1075,15 @@ begin
     begin
       MediaType := DetectNetpbm(Input, Ext);
       if MediaType <> '' then Result := MediaType;
+    end
+    else if Ext = '.pfm' then
+    begin
+      Icon := nil;
+      try
+        if ReadPFM(Input, Size, Icon) then Result := 'image/x-portable-floatmap';
+      finally
+        Icon.Free;
+      end;
     end
     else if Ext = '.webp' then
     begin
@@ -1161,13 +1172,107 @@ begin
     (MimeType = 'image/x-ora-rasf');
 end;
 
+function IsPFM(const MimeType: string): Boolean;
+begin
+  Result := MimeType = 'image/x-portable-floatmap';
+end;
+
+function ReadPFM(Stream: TStream; out Size: TPoint; out Image: TFPMemoryImage): Boolean;
+var
+  Kind, WidthText, HeightText, ScaleText: string;
+  W, H, Channels, X, Y, C, Offset: Integer;
+  Scale: Double;
+  Bits: Cardinal;
+  FloatSample: Single;
+  Format: TFormatSettings;
+  Row: TBytes;
+  Color: TFPColor;
+  Samples: array[0..2] of Word;
+  LittleEndian: Boolean;
+
+  function HeaderToken: string;
+  var B: Byte;
+  begin
+    Result := '';
+    repeat
+      if (Stream.Position >= 1024) or (Stream.Read(B, 1) <> 1) then Exit;
+    until not (B in [9, 10, 13, 32]);
+    repeat
+      Result := Result + Char(B);
+      if (Length(Result) > 64) or (Stream.Read(B, 1) <> 1) then Exit('');
+    until B in [9, 10, 13, 32];
+    if B = 13 then
+    begin
+      if Stream.Read(B, 1) <> 1 then Exit('');
+      if B <> 10 then Stream.Seek(-1, soCurrent);
+    end;
+  end;
+
+begin
+  Result := False;
+  Image := nil;
+  if (Stream.Size < 12) or (Stream.Size > MaxInputBytes) then Exit;
+  Kind := HeaderToken;
+  if Kind = 'PF' then Channels := 3
+  else if Kind = 'Pf' then Channels := 1
+  else Exit;
+  WidthText := HeaderToken;
+  HeightText := HeaderToken;
+  ScaleText := HeaderToken;
+  Format := DefaultFormatSettings;
+  Format.DecimalSeparator := '.';
+  if not TryStrToInt(WidthText, W) or not TryStrToInt(HeightText, H) or
+    not TryStrToFloat(ScaleText, Scale, Format) then Exit;
+  if IsNan(Scale) or IsInfinite(Scale) or (Scale = 0) then Exit;
+  Size := Point(W, H);
+  if not ValidSize(Size) or (Stream.Size - Stream.Position <> Int64(W) * H * Channels * 4) then Exit;
+  LittleEndian := Scale < 0;
+  Scale := Abs(Scale);
+  Image := TFPMemoryImage.Create(W, H);
+  SetLength(Row, W * Channels * 4);
+  // Netpbm PFM stores the bottom row first.
+  for Y := H - 1 downto 0 do
+  begin
+    Stream.ReadBuffer(Row[0], Length(Row));
+    for X := 0 to W - 1 do
+    begin
+      for C := 0 to Channels - 1 do
+      begin
+        Offset := (X * Channels + C) * 4;
+        if LittleEndian then
+          Bits := Cardinal(Row[Offset+3]) shl 24 or Cardinal(Row[Offset+2]) shl 16 or
+            Cardinal(Row[Offset+1]) shl 8 or Row[Offset]
+        else
+          Bits := Cardinal(Row[Offset]) shl 24 or Cardinal(Row[Offset+1]) shl 16 or
+            Cardinal(Row[Offset+2]) shl 8 or Row[Offset+3];
+        if (Bits and $7F800000) = $7F800000 then Exit;
+        Move(Bits, FloatSample, SizeOf(FloatSample));
+        if FloatSample <= 0 then Samples[C] := 0
+        else if (Scale >= 1) and (FloatSample >= 1 / Scale) then Samples[C] := 65535
+        else Samples[C] := Round(Min(1, FloatSample * Scale) * 65535);
+      end;
+      if Channels = 1 then
+      begin
+        Samples[1] := Samples[0];
+        Samples[2] := Samples[0];
+      end;
+      Color.Red := Samples[0];
+      Color.Green := Samples[1];
+      Color.Blue := Samples[2];
+      Color.Alpha := 65535;
+      Image.Colors[X, Y] := Color;
+    end;
+  end;
+  Result := True;
+end;
+
 function SupportsAttachmentThumbnail(const MimeType: string): Boolean;
 var MediaType: string;
 begin
   MediaType := ThumbnailMediaType(MimeType);
   Result := (MediaType = 'image/png') or (MediaType = 'image/jpeg') or (MediaType = 'image/pjpeg') or
     (MediaType = 'image/webp') or (MediaType = 'image/bmp') or (MediaType = 'image/x-ms-bmp') or
-    IsSunRaster(MediaType) or IsFarbfeld(MediaType) or IsXBM(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
+    IsSunRaster(MediaType) or IsFarbfeld(MediaType) or IsXBM(MediaType) or IsWBMP(MediaType) or IsPAM(MediaType) or IsPFM(MediaType) or IsNetpbm(MediaType) or IsTarga(MediaType) or IsQOI(MediaType) or IsIcon(MediaType) or IsPCX(MediaType)
     {$IF DEFINED(LINUX) OR DEFINED(DARWIN)} or (MediaType = 'image/gif') or IsTIFF(MediaType) {$ENDIF};
 end;
 
@@ -1851,6 +1956,10 @@ begin
       else if IsTarga(MediaType) then
       begin
         if not ReadTarga(Input, Size, Pixels) then Exit;
+      end
+      else if IsPFM(MediaType) then
+      begin
+        if not ReadPFM(Input, Size, Source) then Exit;
       end
       else if IsNetpbm(MediaType) then
       begin

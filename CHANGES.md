@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Portable Float Map attachment previews
+
+- Recognize grayscale and RGB PFM attachments and render bounded PNG
+  previews. Verify endianness, scaling, bottom-up rows, and rejection of
+  truncated raster data and non-finite samples.
+
 ## Wider String Template repeats
 
 - Global captured alternatives support variable-width branches that match
