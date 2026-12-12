@@ -2343,6 +2343,22 @@ def http_checks(server, tmp, backend):
             assert request('GET', pam_url, cookie=owner)[2] == payload
             assert request('POST', '%s/attachments/%s/delete' % (card_path, pam_id.decode()), {}, cookie=owner)[0] == 200
         print('PASS: PAM thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
+        pfm = b'PF\n1 2\n1.0\n' + struct.pack('>6f', 0, 1, 0, 1, 0, 0)
+        for payload, expected in ((pfm, 200), (pfm[:-1], 404)):
+            status, _, page, _ = upload('sample.pfm', 'application/octet-stream', payload, owner)
+            assert status == 200
+            pfm_id, = set(re.findall(rb'data-attachment="([^"]+)"', page)) - {att.encode()}
+            pfm_url = '/cdn/storage/attachments/' + pfm_id.decode()
+            status, headers, thumbnail, _ = request('GET', pfm_url + '/thumbnail', cookie=owner)
+            assert status == expected, (status, expected, headers)
+            if expected == 200:
+                assert (webp_size(thumbnail) if webp else struct.unpack('>II', thumbnail[16:24])) == (1, 2)
+                assert (pfm_url + '/thumbnail').encode() in page
+            assert [struct.unpack('>II', png[16:24]) for png in new_workbook_previews()] == (
+                [(1, 2)] if expected == 200 else [])
+            assert request('GET', pfm_url, cookie=owner)[2] == payload
+            assert request('POST', '%s/attachments/%s/delete' % (card_path, pfm_id.decode()), {}, cookie=owner)[0] == 200
+        print('PASS: PFM thumbnails, workbook previews and original downloads (%s SQLite)' % backend)
         wbmp = b'\x00\x00\x81\x01\x02' + (b'\x80' + bytes(15) + b'\x80') * 2
         for payload, expected in ((wbmp, 200), (wbmp[:-1], 302), (b'\x01' + wbmp[1:], 302)):
             status, _, page, _ = upload('sample.wbmp', 'image/vnd.wap.wbmp', payload, owner)
