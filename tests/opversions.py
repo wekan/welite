@@ -53,7 +53,7 @@ def run(request, token, db):
                 'parent': {'href': '/api/v3/work_packages/1'},
             }),
             dict(id=3, subject='Legacy', spentTime='P' + '1' + '0' * 305 + 'D', description={'raw': ''}, _links={'version': version_link(1)}),
-            dict(id=4, subject='Label target', wekanLabels=['version:First']),
+            dict(id=4, subject='Label target', wekanLabels=['version:First'], wekanBlocked=True),
         ],
     }}
     for attempt in range(2):
@@ -149,6 +149,7 @@ def run(request, token, db):
         assert multiple['_links']['labels'] == [{'title': 'Release'}], multiple
         label_target = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Label target')
         assert label_target['_links']['targetVersions'][0]['title'] == 'First', label_target
+        assert label_target['wekanBlocked'] is True and 'wekanBlockedReason' not in label_target, label_target
         assert multiple['_links']['observedInVersions'] == [{'title': 'Ignored'}], multiple
         assert dict(name='Ready', color='#994466') in multiple['wekanLabelColors'], multiple
         assert dict(name='Unused', color='#012345') in payload['wekanBoardLabels'], payload
