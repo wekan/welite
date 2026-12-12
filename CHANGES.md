@@ -92,7 +92,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   line in both the output and the after-match replacement token. Consuming
   line-end alternatives preserve the line prefix in before-match tokens. They
   also accept greedy and lazy repeats with a positive lower bound. Shared
-  Chromium coverage verifies lazy line-end captures in both card views. The
+  Chromium coverage verifies lazy line-end captures in both card views. It also
+  checks that line-prefix captures leave unmatched suffixes visible. The
   line matcher accepts numeric escapes that decode to characters other than LF.
   Control escapes are classified by their decoded character as well. A
   control escape for LF can match across lines in first-match replacement.
