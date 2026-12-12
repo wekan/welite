@@ -73,7 +73,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   captured alternatives, including zero repeats and UTF-8 characters. Empty quoted
   segments preserve the preceding atom when a fixed repeat follows. Fixed
   counts in captured alternatives also accept the lazy suffix. Equal-bound
-  ranges such as `{2,2}` use the same fixed-count match.
+  ranges such as `{2,2}` use the same fixed-count match. Captured literal
+  branches also preserve leading and trailing word-boundary assertions.
 
 ## Closed sprint history in Jira imports
 

@@ -786,7 +786,10 @@ var
           if (Literal='') and (StartWord=#0) then StartWord:=Ch
           else if (PatternAt=Length(Pattern)) or
             ((PatternAt<Length(Pattern)) and (Pattern[PatternAt+1]='|')) or
-            ((PatternAt=Length(Pattern)-1) and (Pattern[PatternAt+1]='$')) then EndWord:=Ch
+            ((Copy(Pattern,PatternAt+1,1)='$') and
+              ((PatternAt+1=Length(Pattern)) or (Copy(Pattern,PatternAt+2,1)='|'))) or
+            ((Copy(Pattern,PatternAt+1,2)=#92+'z') and
+              ((PatternAt+2=Length(Pattern)) or (Copy(Pattern,PatternAt+3,1)='|'))) then EndWord:=Ch
           else Exit;
           Inc(PatternAt);
           Continue;
@@ -1275,7 +1278,7 @@ var
 
   function ParseFixedCaptureSequence(const Pattern:string; out Encoded:string;
     out Captures:TCaptureSpans; out Names:TStringArray):Boolean;
-  var LeadingAnchor,TrailingAnchor,Name,EncodedAtom:string;
+  var LeadingAnchor,TrailingAnchor,Name,EncodedAtom,LeadingBoundary,TrailingBoundary:string;
     Index,GroupIndex,Depth,CaptureIndex,Last,BackslashAt,LiteralLength,EscapeStart,Closing,N,AtomStart,AtomWidth,CountEnd:SizeInt; Code,UpperCount:Integer; ControlValue:Char;
     OpenGroups:array of SizeInt;
   begin
@@ -1291,6 +1294,22 @@ var
     else if (Pattern[Last]='z') and Odd(Last-1-BackslashAt) then TrailingAnchor:=#92+'z';
     Dec(Last,Length(TrailingAnchor));
     Index:=Length(LeadingAnchor)+1;
+    LeadingBoundary:=''; TrailingBoundary:='';
+    if (Index<Last) and (Pattern[Index]=#92) and (Pattern[Index+1] in ['b','B']) then
+    begin
+      LeadingBoundary:=Copy(Pattern,Index,2);
+      Inc(Index,2);
+    end;
+    if (Last>Index) and (Pattern[Last] in ['b','B']) then
+    begin
+      BackslashAt:=Last-1;
+      while (BackslashAt>=Index) and (Pattern[BackslashAt]=#92) do Dec(BackslashAt);
+      if Odd(Last-1-BackslashAt) then
+      begin
+        TrailingBoundary:=Copy(Pattern,Last-1,2);
+        Dec(Last,2);
+      end;
+    end;
     LiteralLength:=0; Encoded:=''; Depth:=0; AtomStart:=0; AtomWidth:=0;
     while Index<=Last do
     begin
@@ -1448,7 +1467,8 @@ var
     if Depth<>0 then Exit;
     for CaptureIndex:=0 to High(Captures) do
       Captures[CaptureIndex].SuffixSize:=LiteralLength-Captures[CaptureIndex].SuffixSize;
-    Encoded:=LeadingAnchor+Encoded+TrailingAnchor;
+    if (LiteralLength=0) and (TrailingBoundary<>'') then Exit;
+    Encoded:=LeadingAnchor+LeadingBoundary+Encoded+TrailingBoundary+TrailingAnchor;
     Result:=True;
   end;
 
