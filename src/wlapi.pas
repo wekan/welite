@@ -5330,6 +5330,12 @@ begin
     begin
       Rows:=CheckedArray('checklistItems');
       for I:=0 to Rows.Count-1 do Rows.Objects[I].Delete('dueAt');
+      Rows:=CheckedArray('checklists');
+      for I:=0 to Rows.Count-1 do
+      begin
+        Rows.Objects[I].Delete('dueAt');
+        Rows.Objects[I].Delete('finishedAt');
+      end;
     end;
     if Selected.IndexOf('custom-fields') < 0 then CheckedArray('customFields').Clear;
     if Selected.IndexOf('labels') < 0 then Board.Delete('labels');

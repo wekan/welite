@@ -86,7 +86,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist dates in existing-board imports
 
-- Preserve checklist item due dates when Dates is selected and omit them when Dates is excluded. Preserve assignees who are active destination board members when People is selected. HTTP coverage verifies that assignees outside the destination board are omitted.
+- Preserve checklist due and completion dates and checklist item due dates when Dates is selected, and omit them when Dates is excluded. Preserve assignees who are active destination board members when People is selected. HTTP coverage verifies that assignees outside the destination board are omitted.
 
 ## OpenProject checklist due dates
 
