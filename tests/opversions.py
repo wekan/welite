@@ -90,7 +90,12 @@ def run(request, token, db):
     issue = next(row for row in csv.DictReader(io.StringIO(body.decode('utf-8-sig'))) if row['Title'] == 'Multiple')
     assert issue['Cycle Name'] == 'Unassigned sprint', issue
     assert issue['Project Milestone'] == 'Second', issue
-    print('PASS: imported OpenProject sprint and release assignments export to GitLab and Linear')
+    status, _, body = request('GET', f'/api/boards/{board}/export/pivotal?' + query)
+    assert status == 200, (status, body)
+    story = next(row for row in csv.DictReader(io.StringIO(body.decode('utf-8-sig'))) if row['Title'] == 'Multiple')
+    assert story['Iteration'].isdigit() and int(story['Iteration']) > 0, story
+    assert (story['Iteration Start'], story['Iteration End']) == ('Dec 1, 2026', 'Dec 10, 2026'), story
+    print('PASS: imported OpenProject planning exports to GitLab, Linear and Pivotal Tracker')
 
     with sqlite3.connect(db) as con:
         con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum') WHERE boardId=?", (board,))
