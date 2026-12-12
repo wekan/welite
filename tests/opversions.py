@@ -611,6 +611,14 @@ def run(request, token, db):
             (board, target_list, active_lane)).fetchall()
     assert positions == [('First in file', 1003), ('Second in file', 1004)], positions
 
+    with sqlite3.connect(db) as con:
+        board_count, = con.execute('SELECT COUNT(*) FROM boards').fetchone()
+    status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='wekan')),
+                              json.dumps({'cards': [{'_id': 'untitled', 'title': 'No destination'}]}).encode())
+    assert status == 400 and b'Invalid board export' in body, (status, body)
+    with sqlite3.connect(db) as con:
+        assert con.execute('SELECT COUNT(*) FROM boards').fetchone() == (board_count,)
+
     status, _, body = request('POST', '/_methods/importScoped',
                               json.dumps([{'boardId': board}, {
                                   'title': 'Sorted containers',
