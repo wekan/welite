@@ -585,7 +585,7 @@ def run(request, token, db):
                                   'hideCheckedChecklistItems': 'dates' in fields,
                                   'hideAllChecklistItems': 'dates' not in fields,
                                   'dueAt': '2026-12-10', 'finishedAt': '2026-12-09'}],
-                  'checklistItems': [{'_id': 'item', 'checklistId': 'check', 'cardId': 'source',
+                  'checklistItems': [{'_id': 'item', 'checklistId': 'check',
                                       'title': 'Approve', 'assigneeId': watcher, 'dueAt': '2026-12-10T12:00:00.000Z'},
                                      {'_id': 'outside', 'checklistId': 'check', 'cardId': 'source',
                                       'title': 'Outside assignee', 'assigneeId': outsider}]}

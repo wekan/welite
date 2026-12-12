@@ -86,7 +86,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist settings in existing-board imports
 
-- HTTP tests verify that both checklist visibility settings survive import into an existing board.
+- HTTP tests verify that both checklist visibility settings survive import into an existing board. They also verify that items can derive their card from the checklist when the item omits its card ID.
 
 ## Checklist dates in existing-board imports
 
