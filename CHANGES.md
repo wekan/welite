@@ -8,8 +8,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve reminder timestamps on import and export with Dates selected.
   HTTP tests with linked and CLI SQLite verify timezone normalization and
-  reimport. The CLI test also verifies omission when Dates is excluded. The
-  linked SQLite test also verifies the Dates selection on existing-board imports.
+  reimport, including field selection when importing into an existing board.
+  The CLI test also verifies omission on exports when Dates is excluded.
 
 ## OpenProject watcher exports
 
