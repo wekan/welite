@@ -1413,6 +1413,8 @@ var
             else Encoded:=Encoded+Copy(Pattern,Index,Closing-Index+1);
             AtomStart:=0;
             Index:=Closing;
+            // Exact counts have no greedy or lazy choice.
+            if (Index<Last) and (Pattern[Index+1]='?') then Inc(Index);
           end;
         '.','^','$','*','+','?','[',']','}','|': Exit;
         else

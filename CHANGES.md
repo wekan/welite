@@ -71,7 +71,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   wide escaped repeats and repeated UTF-8 literals.
   Support fixed repeats on the last character of a quoted literal in
   captured alternatives, including zero repeats and UTF-8 characters. Empty quoted
-  segments preserve the preceding atom when a fixed repeat follows.
+  segments preserve the preceding atom when a fixed repeat follows. Fixed
+  counts in captured alternatives also accept the lazy suffix.
 
 ## Closed sprint history in Jira imports
 
