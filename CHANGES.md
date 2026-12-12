@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Jira card colors
+
+- Preserve card colors across Jira JSON import and export.
+
 ## Jira blocked status
 
 - Preserve blocked status and reason across Jira JSON import and export.

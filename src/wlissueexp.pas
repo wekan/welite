@@ -469,6 +469,8 @@ begin
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
       Issue:=TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]);
       Issues.Add(Issue);
+      Name:=Card.Get('color','');
+      if Name<>'' then Issue.Add('wekanCardColor',Name);
       Name:=Card.Get('cardKind','');
       if (Name='story') or (Name='task') then Issue.Add('wekanCardKind',Name);
       Value:=Card.Find('splitDone');

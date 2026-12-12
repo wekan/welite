@@ -8342,6 +8342,8 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      Value:=Issue.Find('wekanCardColor');
+      if Value is TJSONString then Card.Add('color',Value.Clone);
       Key:=Str(Issue,'wekanCardKind');
       if MatchStr(Key,['story','task']) then Card.Add('cardKind',Key);
       Value:=Issue.Find('wekanSplitDone');
