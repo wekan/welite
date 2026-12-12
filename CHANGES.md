@@ -20,7 +20,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and the digit shorthand. Verify a wide repeated class mixing a shorthand,
   a literal range and an escaped closing bracket. Verify wide Unicode property
   repeats with a supplementary character in the final capture. Verify wide repeats
-  of hexadecimal Unicode escapes inside and outside character classes.
+  of hexadecimal Unicode escapes inside and outside character classes. Verify
+  zero-padded Unicode escapes with wide repeats.
 
 ## Closed sprint history in Jira imports
 
