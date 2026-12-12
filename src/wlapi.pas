@@ -3792,7 +3792,8 @@ begin
       begin
         Payload.Delete('description');
         if ProjectDescription<>'' then Payload.Add('description',ProjectDescription);
-        Result:=OpenProjectExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0));
+        Result:=OpenProjectExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),
+          (Fields='') or (Pos(',dates,',SelectedFields)>0));
       end;
     'focalboard': Result := FocalboardBoard(Payload);
     'tasksorg': Result := TasksOrgBoard(Payload);

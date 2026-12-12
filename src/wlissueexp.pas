@@ -8,7 +8,7 @@ uses fpjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
-function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean):string;
+function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean; IncludeDates:Boolean=True):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
@@ -545,7 +545,7 @@ begin
   end;
 end;
 
-function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean):string;
+function OpenProjectExport(Board:TJSONObject; IncludePeople,IncludeDates:Boolean):string;
 var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Details:TJSONObject;
   Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits:TJSONArray;
   Values:TJSONData; Ranked,SeenRelations:TStringList;
@@ -914,8 +914,12 @@ begin
       CopyDate(Card,Entry,'endAt','wekanEndAt');
       CopyDate(Card,Entry,'receivedAt','wekanReceivedAt');
       if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
-      Values:=Card.Find('dueComplete');
-      if Values is TJSONBoolean then Entry.Add('wekanDueComplete',Values.AsBoolean)      else if Values is TJSONNumber then Entry.Add('wekanDueComplete',Values.AsInteger=1);
+      if IncludeDates then
+      begin
+        Values:=Card.Find('dueComplete');
+        if Values is TJSONBoolean then Entry.Add('wekanDueComplete',Values.AsBoolean)
+        else if Values is TJSONNumber then Entry.Add('wekanDueComplete',Values.AsInteger=1);
+      end;
       PeopleCount:=0;
       for Key in ['assignees','members'] do
       begin

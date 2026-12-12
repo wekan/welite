@@ -68,6 +68,19 @@ def run(request, token, db):
                 result, _, exported = request('GET', f'/api/boards/{board}/export/openproject?' + selection)
                 assert result == 200 and json.loads(exported).get('description') == expected, (fields, result, exported)
             print('PASS: OpenProject board descriptions follow HTTP field selection')
+            with sqlite3.connect(db) as con:
+                con.execute("UPDATE cards SET dueComplete=0 WHERE boardId=? AND title='Cleared'", (board,))
+            for fields in ('dates', 'description'):
+                selection = urlencode(dict(token=token, fields=fields))
+                result, _, exported = request('GET', f'/api/boards/{board}/export/openproject?' + selection)
+                assert result == 200, (fields, result, exported)
+                rows = {row['subject']: row for row in json.loads(exported)['_embedded']['elements']}
+                if fields == 'dates':
+                    assert rows['Multiple']['wekanDueComplete'] is True, rows
+                    assert rows['Cleared']['wekanDueComplete'] is False, rows
+                else:
+                    assert all('wekanDueComplete' not in row for row in rows.values()), rows
+            print('PASS: OpenProject completion preserves both Boolean values only with Dates')
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
         assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
