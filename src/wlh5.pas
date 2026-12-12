@@ -3972,6 +3972,8 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/export/mslists?fields=">Microsoft Lists (.csv)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/azuredevops?fields=">Azure DevOps Boards (.csv)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/jira?fields=">Jira (.json)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/jira?archived=true&amp;fields=">Jira (.json) + '+
+      E(Words.Text('archived-items','Archive'))+'</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/taiga?fields=">Taiga (.json)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/planner?download=1&amp;fields=">Microsoft Planner (.xlsx)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/teamwork?download=1&amp;fields=">Teamwork.com (.xlsx)</a></li>'+
@@ -4000,6 +4002,8 @@ begin
     '/export/superproductivity?fields=">Super Productivity (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/focalboard?fields=">Focalboard (.boardarchive)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/jira?fields=">Jira (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/jira?archived=true&amp;fields=">Jira (.json) + ' + E(Words.Text('archived-items', 'Archive')) +
+    '</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/taiga?fields=">Taiga (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/openproject?fields=">OpenProject (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/tasksorg?fields=">Tasks.org (.json)</a></li><li><a class="js-export-fields" download href="' + Base +

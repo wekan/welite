@@ -75,6 +75,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Jira archived cards
 
 - Preserve archived cards and restore their archive state through Jira JSON when exported with `archived=true`.
+  The board export menu offers Jira export with archived items.
 
 ## Jira export text format
 
