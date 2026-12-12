@@ -7534,6 +7534,8 @@ begin
       AddDate(Package,Card,'wekanReminderAt','reminderAt');
       Value:=Package.Find('wekanCardColor');
       if Value is TJSONString then Card.Add('color',Value.Clone);
+      Name:=Str(Package,'wekanCardKind');
+      if MatchStr(Name,['story','task']) then Card.Add('cardKind',Name);
       Value:=Package.Find('wekanBlocked');
       if (Value is TJSONBoolean) and Value.AsBoolean then
         Card.Add('openProjectFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Package,'wekanBlockedReason')]));
@@ -14439,6 +14441,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           on E:Exception do raise EConvertError.Create('Invalid imported card decoration');
         end;
       end;
+      Key:=Text(Entry,'cardKind');
+      if MatchStr(Key,['story','task']) then Extra.Add('cardKind',Key);
       Key:=Text(Entry,'recurrenceInterval');
       if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
       if SourceFormat='openproject' then

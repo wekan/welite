@@ -70,8 +70,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject card kinds
 
-- Include Story and Task card kinds in OpenProject exports. The linked
-  SQLite HTTP test verifies the Story value.
+- Preserve Story and Task card kinds on OpenProject import and export. The
+  linked SQLite HTTP test verifies the Story round trip.
 
 ## OpenProject blocked status
 
