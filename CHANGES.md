@@ -85,7 +85,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   replacement and in global line-anchored replacement when the atoms cannot
   consume line breaks. The same line-anchored replacement handles bracket
   classes that exclude LF, escaped punctuation and dot without dot-all. This
-  includes negated classes and classes beginning with a literal `]`.
+  includes negated classes and classes beginning with a literal `]`. Shared
+  Chromium coverage checks multiline bracket alternatives in both card views.
 
 ## Closed sprint history in Jira imports
 
