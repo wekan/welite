@@ -635,6 +635,7 @@ def run(request, token, db):
     with sqlite3.connect(db) as con:
         active_lists = con.execute('SELECT id FROM lists WHERE boardId=? AND archived=0', (board,)).fetchall()
         con.executemany('UPDATE lists SET archived=1 WHERE id=?', active_lists)
+        last_sort, = con.execute('SELECT MAX(sort) FROM lists WHERE boardId=?', (board,)).fetchone()
     try:
         status, _, body = request('POST', '/_methods/importScoped',
                                   json.dumps([{'boardId': board}, {
@@ -645,9 +646,9 @@ def run(request, token, db):
         assert status == 200 and 'result' in json.loads(body), (status, body)
         with sqlite3.connect(db) as con:
             placement = con.execute(
-                "SELECT l.swimlaneId,c.swimlaneId FROM cards c JOIN lists l ON l.id=c.listId "
+                "SELECT l.swimlaneId,c.swimlaneId,l.sort FROM cards c JOIN lists l ON l.id=c.listId "
                 "WHERE c.boardId=? AND c.title='New default list card' AND l.archived=0", (board,)).fetchone()
-        assert placement == (active_lane, active_lane), placement
+        assert placement == (active_lane, active_lane, last_sort + 1), placement
     finally:
         with sqlite3.connect(db) as con:
             con.executemany('UPDATE lists SET archived=0 WHERE id=?', active_lists)

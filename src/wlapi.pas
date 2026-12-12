@@ -15770,8 +15770,11 @@ begin
       if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
         DefaultList:=NewId;
+        SortSql:='0';
+        if TargetBoard<>'' then
+          SortSql:='(SELECT COALESCE(MAX(sort),-1)+1 FROM lists WHERE boardId='+Board+')';
         Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES('+QuotedStr(DefaultList)+
-          ','+Board+','+QuotedStr(IfThen(TargetBoard<>'',DefaultLane,TargetLane))+',''Default'',0,'+Stamp+'); ';
+          ','+Board+','+QuotedStr(IfThen(TargetBoard<>'',DefaultLane,TargetLane))+',''Default'','+SortSql+','+Stamp+'); ';
       end;
       if Arrays[2]<>nil then for J:=0 to Arrays[2].Count-1 do
       begin
