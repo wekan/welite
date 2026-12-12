@@ -93,6 +93,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Restore a parent link when exactly one imported Jira issue lists the child as a subtask and the child supplies no explicit parent or epic link.
   Handle numeric Jira issue IDs and retain explicit parent links when subtask lists disagree.
   Drop every link in a circular Jira parent chain while preserving links outside the cycle.
+  The HTTP tests for checklist and parent-link transfers pass with both linked and CLI SQLite.
   Fall back to Jira subtasks when portable checklists are invalid.
   HTTP coverage verifies item due dates and assignees with Dates and People selected and checks their omission when those fields are excluded.
 
