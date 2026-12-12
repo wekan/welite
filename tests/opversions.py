@@ -612,6 +612,22 @@ def run(request, token, db):
             (board, target_list, active_lane)).fetchall()
     assert positions == [('First in file', 1003), ('Second in file', 1004)], positions
 
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board}, {
+                                  'title': 'Sorted containers',
+                                  'swimlanes': [{'_id': 'later-lane', 'title': 'Sorted later lane', 'sort': 20},
+                                                {'_id': 'first-lane', 'title': 'Sorted first lane', 'sort': 10}],
+                                  'lists': [{'_id': 'later-list', 'title': 'Sorted later list', 'sort': 20},
+                                            {'_id': 'first-list', 'title': 'Sorted first list', 'sort': 10}],
+                              }, ['board-header', 'sort']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        for table, noun in [('lists', 'list'), ('swimlanes', 'lane')]:
+            titles = con.execute(f"SELECT title FROM {table} WHERE boardId=? AND title LIKE 'Sorted %' ORDER BY sort",
+                                 (board,)).fetchall()
+            assert titles == [(f'Sorted first {noun}',), (f'Sorted later {noun}',)], (table, titles)
+
     with sqlite3.connect(db) as con:
         con.execute("INSERT INTO swimlanes(id,boardId,title,sort,archived,createdAt) "
                     "VALUES('scoped-selected-lane',?,'Selected lane',1000,0,'2026-12-01')", (board,))

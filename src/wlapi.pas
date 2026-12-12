@@ -14058,7 +14058,7 @@ end;
 
 function CsvMappedBoard(Rows,RawMapping:TJSONData; const BoardTitle:string=''; ExcelDates:Boolean=False; Date1904:Boolean=False):TJSONObject; forward;
 
-function CompareImportedCardSort(List:TStringList;Left,Right:Integer):Integer;
+function CompareImportedRowSort(List:TStringList;Left,Right:Integer):Integer;
 var A,B:Double;
   function Position(Index:Integer):Double;
   var Field:TJSONData;
@@ -14080,7 +14080,7 @@ const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers'
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
-  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers,CardOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
+  Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -14945,6 +14945,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       '(SELECT position FROM destination) THEN '+IntToStr(Count)+' ELSE 0 END FROM ordered '+
       'WHERE ordered.id='+TableName+'.id) WHERE '+Scope+'; ';
   end;
+  procedure OrderRows(Index:Integer);
+  var K:Integer;
+  begin
+    RowOrder.Clear;
+    if Arrays[Index]=nil then Exit;
+    for K:=0 to Arrays[Index].Count-1 do RowOrder.AddObject(IntToStr(K),Arrays[Index].Objects[K]);
+    if TargetBoard<>'' then RowOrder.CustomSort(@CompareImportedRowSort);
+  end;
   procedure CardPlacement(Obj:TJSONObject;out ListKey,LaneKey:string);
   begin
     ListKey:='';
@@ -15466,7 +15474,7 @@ begin
     Exit;
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
-  CardOrder:=TStringList.Create;
+  RowOrder:=TStringList.Create;
   ImportedSprints:=TJSONObject.Create;JiraSnapshotRows:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
@@ -15699,9 +15707,10 @@ begin
           Sql := Sql+ReserveSortSlots('swimlanes','boardId='+Board,TargetLane,Arrays[0].Count)
         else DefaultLane := TargetLane;
       end;
-      if Arrays[0]<>nil then for J:=0 to Arrays[0].Count-1 do
+      OrderRows(0);
+      for J:=0 to RowOrder.Count-1 do
       begin
-        Row:=Arrays[0].Objects[J];LaneId:=Mapped(0,Text(Row,'_id'),True);
+        Row:=TJSONObject(RowOrder.Objects[J]);LaneId:=Mapped(0,Text(Row,'_id'),True);
         if DefaultLane='' then DefaultLane:=LaneId;
         SortSql := SortValue(Row,IntToStr(J));
         if TargetLane <> '' then SortSql := LanePosition+'+'+IntToStr(J+1)
@@ -15731,9 +15740,10 @@ begin
         Sql:=Sql+'INSERT INTO swimlanes(id,boardId,title,sort,createdAt) VALUES('+QuotedStr(DefaultLane)+
           ','+Board+',''Default'','+SortSql+','+Stamp+'); ';
       end;
-      if Arrays[1]<>nil then for J:=0 to Arrays[1].Count-1 do
+      OrderRows(1);
+      for J:=0 to RowOrder.Count-1 do
       begin
-        Row:=Arrays[1].Objects[J];ListId:=Mapped(1,Text(Row,'_id'),True);
+        Row:=TJSONObject(RowOrder.Objects[J]);ListId:=Mapped(1,Text(Row,'_id'),True);
         if TargetList<>'' then LaneId:=TargetLane
         else LaneId:=Mapped(0,Text(Row,'swimlaneId'));
         if (LaneId='') and (DefaultLane=TargetLane) then LaneId:=TargetLane;
@@ -15812,14 +15822,10 @@ begin
         Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES('+QuotedStr(DefaultList)+
           ','+Board+','+QuotedStr(IfThen(TargetBoard<>'',DefaultLane,TargetLane))+',''Default'','+SortSql+','+Stamp+'); ';
       end;
-      if Arrays[2]<>nil then
+      OrderRows(2);
+      for J:=0 to RowOrder.Count-1 do
       begin
-        for J:=0 to Arrays[2].Count-1 do CardOrder.AddObject(IntToStr(J),Arrays[2].Objects[J]);
-        if TargetBoard<>'' then CardOrder.CustomSort(@CompareImportedCardSort);
-      end;
-      for J:=0 to CardOrder.Count-1 do
-      begin
-        Row:=TJSONObject(CardOrder.Objects[J]);CardId:=Mapped(2,Text(Row,'_id'),True);
+        Row:=TJSONObject(RowOrder.Objects[J]);CardId:=Mapped(2,Text(Row,'_id'),True);
         CardCreation(Row,CardId,CardAuthor,CardCreated);
         CardPlacement(Row,ListId,LaneId);
         Name:=Mapped(2,Text(Row,'parentId'));
@@ -15957,7 +15963,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    CardOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    RowOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;
