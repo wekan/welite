@@ -553,12 +553,27 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   CardId,Key,Name:string;
 
   procedure AddLabels;
-  var Rows, LabelIds, Names, Colors:TJSONArray; LabelRow:TJSONObject; K,N:Integer; Id,Title,Color,Priority,Candidate:string; Ambiguous:Boolean;
+  var Rows, LabelIds, Names, Colors:TJSONArray; LabelRow:TJSONObject; K,N:Integer; Id,Title,Color:string;
+
+    procedure AddSingleLink(const Key,Prefix:string);
+    var Index:Integer; Title,Selected:string;
+    begin
+      Selected:='';
+      for Index:=0 to Names.Count-1 do
+      begin
+        Title:=Names.Strings[Index];
+        if Pos(Prefix,Title)<>1 then Continue;
+        Title:=Trim(Copy(Title,Length(Prefix)+1,MaxInt));
+        if Title='' then Continue;
+        if (Selected<>'') and (Selected<>Title) then Exit;
+        Selected:=Title;
+      end;
+      if Selected<>'' then Links.Add(Key,TJSONObject.Create(['title',Selected]));
+    end;
   begin
     Rows:=Board.Get('labels',TJSONArray(nil));
     LabelIds:=Card.Get('labelIds',TJSONArray(nil));
     if (Rows=nil) or (LabelIds=nil) then Exit;
-    Priority:=''; Ambiguous:=False;
     Names:=TJSONArray.Create;
     Colors:=TJSONArray.Create;
     for K:=0 to LabelIds.Count-1 do
@@ -573,23 +588,14 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
         if Title<>'' then
         begin
           Names.Add(Title);
-          if Pos('priority:',Title)=1 then
-          begin
-            Candidate:=Trim(Copy(Title,Length('priority:')+1,MaxInt));
-            if Candidate<>'' then
-            begin
-              if Priority='' then Priority:=Candidate
-              else if Priority<>Candidate then Ambiguous:=True;
-            end;
-          end;
           if Color<>'' then Colors.Add(TJSONObject.Create(['name',Title,'color',Color]));
         end;
         Break;
       end;
     end;
+    AddSingleLink('projectPhase','OpenProject phase: ');
+    AddSingleLink('priority','priority:');
     if Names.Count>0 then Entry.Add('wekanLabels',Names) else Names.Free;
-    if (Priority<>'') and not Ambiguous then
-      Links.Add('priority',TJSONObject.Create(['title',Priority]));
     if Colors.Count>0 then Entry.Add('wekanLabelColors',Colors) else Colors.Free;
   end;
 

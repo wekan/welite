@@ -66,6 +66,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject project phase links
+
+- Export an unambiguous project phase label as a work package phase link.
+  The linked SQLite HTTP test verifies that the link survives reimport.
+
 ## OpenProject priority links
 
 - Expose a single distinct `priority:` label as the native work package
