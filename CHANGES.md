@@ -69,7 +69,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject target version labels
 
 - Export target version labels when a card has no release assignments.
-  Linked SQLite HTTP tests verify that reimport resolves the title to a release.
+  HTTP tests with linked and CLI SQLite verify that reimport resolves the
+  title to a release.
 
 ## OpenProject observed versions
 
