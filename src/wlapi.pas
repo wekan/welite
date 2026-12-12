@@ -3787,7 +3787,8 @@ begin
     'azuredevops': Result := AzureDevOpsBoard(Payload);
     'mslists': Result := MicrosoftListsBoard(Payload);
     'taiga': Result := TaigaBoard(Payload);
-    'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum);
+    'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum,
+      (Fields='') or (Pos(',dates,',SelectedFields)>0));
     'openproject':
       begin
         Payload.Delete('description');
@@ -8343,6 +8344,8 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      Value:=Issue.Find('wekanDueComplete');
+      if Value is TJSONBoolean then Card.Booleans['dueComplete']:=Value.AsBoolean;
       Name:=Str(Issue,'wekanSwimlane');
       if Trim(Name)='' then Name:='Default';
       AddNamed(Lanes,Name,'title',Name,'');

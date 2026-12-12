@@ -233,6 +233,7 @@ def run(request, token, db):
         row = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
         assert row['wekanCardKind'] == 'story' and row['wekanSplitDone'] is True, row
         assert row['wekanBlocked'] is True and row['wekanBlockedReason'] == 'Waiting for review', row
+        assert row['wekanDueComplete'] is True, row
         assert row['wekanCardColor'] == '#245789' and row['wekanSwimlane'] == 'Delivery', row
         issue = row['fields']
         assigned, = issue[sprint_key]
@@ -271,6 +272,7 @@ def run(request, token, db):
             startDate='2026-11-15T02:00:00.000+0200', endDate='2026-11-25T02:00:00.000+0200',
             completeDate='unavailable')
 
+        jira_issue['wekanDueComplete'] = False
         jira_issue['changelog'] = dict(histories=[
             dict(created='2026-11-20T10:00:00.000+0200', items=[dict(field='Sprint', **{'from': ''})]),
             dict(created='2026-11-26T08:00:00.000Z', items=[dict(field='status', fromString='Closed in Jira')]),
@@ -313,6 +315,7 @@ def run(request, token, db):
         assert restored_card['cardKind'] == 'story' and restored_card['splitDone'] is True, restored_card
         assert any(lane['_id'] == restored_card['swimlaneId'] and lane['title'] == 'Delivery'
                    for lane in native['swimlanes']), restored_card
+        assert not restored_card['dueComplete'], restored_card
         assert restored_card['color'] == '#245789', restored_card
         assert restored_card['flow'] == dict(blocked=True, blockedReason='Waiting for review'), restored_card
         transfer = native['scrumTransfer']

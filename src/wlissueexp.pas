@@ -7,7 +7,7 @@ interface
 uses fpjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True):string;
 function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean; IncludeDates:Boolean=True):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
@@ -69,7 +69,7 @@ begin
   Ranked.CustomSort(@CompareExportBacklogRank);
 end;
 
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
@@ -470,6 +470,12 @@ begin
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
       Issue:=TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]);
       Issues.Add(Issue);
+      if IncludeDates then
+      begin
+        Value:=Card.Find('dueComplete');
+        if Value is TJSONBoolean then Issue.Add('wekanDueComplete',Value.AsBoolean)
+        else if Value is TJSONNumber then Issue.Add('wekanDueComplete',Value.AsInteger=1);
+      end;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Issue.Add('wekanSwimlane',Name);
       Name:=Card.Get('color','');
