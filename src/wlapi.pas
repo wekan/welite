@@ -8221,6 +8221,12 @@ begin
       CardIds.Add(Id,I);
       if SprintId<>'' then
         ReadCardSprint(Card,JiraFields.Find(SprintId),'/issues/'+IntToStr(I)+'/'+SprintId);
+      Part:=Obj(Issue,'changelog');
+      if Part<>nil then
+      begin
+        Value:=Part.Find('histories');
+        if Value is TJSONArray then Card.Add('jiraSprintHistory',Value.Clone);
+      end;
       if RankId<>'' then
       begin
         Value:=JiraFields.Find(RankId);
@@ -14026,16 +14032,18 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           Doc.Strings['state']:='closed';
           Doc.Add('startedAt',Entry.Find('startedAt').Clone);
           Doc.Add('completedAt',Entry.Find('completedAt').Clone);
-          Rows:=JiraSnapshotRows.Get(Id,TJSONArray(nil));
-          if Rows=nil then
+          for Key in ['startSnapshot','closeSnapshot'] do
           begin
-            Rows:=TJSONArray.Create;
-            JiraSnapshotRows.Add(Id,Rows);
+            Rows:=JiraSnapshotRows.Get(Id+':'+Key,TJSONArray(nil));
+            if Rows=nil then
+            begin
+              Rows:=TJSONArray.Create;
+              JiraSnapshotRows.Add(Id+':'+Key,Rows);
+            end;
+            Doc.Add(Key,TJSONObject.Create(['at',Entry.Find(
+              IfThen(Key='startSnapshot','startedAt','completedAt')).Clone,
+              'partial',True,'cards',Rows.Clone,'totalEstimate',0,'missingEstimates',Rows.Count]));
           end;
-          Doc.Add('startSnapshot',TJSONObject.Create(['at',Entry.Find('startedAt').Clone,
-            'partial',True,'cards',Rows.Clone,'totalEstimate',0,'missingEstimates',Rows.Count]));
-          Doc.Add('closeSnapshot',TJSONObject.Create(['at',Entry.Find('completedAt').Clone,
-            'partial',True,'cards',Rows.Clone,'totalEstimate',0,'missingEstimates',Rows.Count]));
         end;
         for Key in ['plannedStart','plannedEnd'] do
         begin
@@ -14093,9 +14101,76 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         'WHERE id='+Board+'; ';
   end;
 
-  procedure ImportCardPlanning(Entry:TJSONObject; const Id,PlacementListId:string);
+  procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
+  var Records,Histories,Items,Past,Rows:TJSONArray; RecordRow,History,Change:TJSONObject;
+    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous:string;
+    Boundary,ChangedAt,Earliest,ResolvedAt:TDateTime; Member,Done,HasResolution:Boolean;
+  begin
+    Histories:=Card.Get('jiraSprintHistory',TJSONArray(nil));
+    Past:=Card.Get('jiraPastSprints',TJSONArray(nil));
+    if (Histories=nil) and (Past=nil) then Exit;
+    Records:=Input.Get('jiraSprints',TJSONArray(nil));
+    if Records=nil then Exit;
+    HasResolution:=TryISO8601ToDate(Text(Card,'endAt'),ResolvedAt,True);
+    for I:=0 to Records.Count-1 do
+    begin
+      RecordRow:=Records.Objects[I];
+      if not RecordRow.Get('closed',False) then Continue;
+      RecordId:=Text(RecordRow,'recordId');
+      SprintId:=ImportedSprints.Get(RecordId,'');
+      if SprintId='' then Continue;
+      for SnapshotKey in ['startSnapshot','closeSnapshot'] do
+      begin
+        Boundary:=UnixToDateTime(RecordRow.Int64s[
+          IfThen(SnapshotKey='startSnapshot','startedAt','completedAt')] div 1000,True);
+        Member:=False;
+        if Past<>nil then
+          for J:=0 to Past.Count-1 do
+            if Past.Strings[J]=RecordId then Member:=True;
+        Earliest:=0;
+        Previous:='';
+        if Histories<>nil then
+          for J:=0 to Histories.Count-1 do
+          begin
+            if not (Histories.Items[J] is TJSONObject) then Continue;
+            History:=Histories.Objects[J];
+            if not TryISO8601ToDate(Text(History,'created'),ChangedAt,True) or
+              (ChangedAt<=Boundary) or ((Earliest<>0) and (ChangedAt>=Earliest)) then Continue;
+            Items:=History.Get('items',TJSONArray(nil));
+            if Items=nil then Continue;
+            for K:=0 to Items.Count-1 do
+            begin
+              if not (Items.Items[K] is TJSONObject) then Continue;
+              Change:=Items.Objects[K];
+              if not SameText(Text(Change,'field'),'sprint') then Continue;
+              Earliest:=ChangedAt;
+              Previous:=Text(Change,'from');
+              Break;
+            end;
+          end;
+        if Earliest<>0 then
+        begin
+          Member:=False;
+          for Membership in SplitString(Previous,',') do
+            if Trim(Membership)=RecordId then Member:=True;
+        end;
+        if not Member then Continue;
+        Done:=HasResolution and (ResolvedAt<=Boundary);
+        Rows:=JiraSnapshotRows.Get(SprintId+':'+SnapshotKey,TJSONArray(nil));
+        if Rows=nil then
+        begin
+          Rows:=TJSONArray.Create;
+          JiraSnapshotRows.Add(SprintId+':'+SnapshotKey,Rows);
+        end;
+        Rows.Add(TJSONObject.Create(['cardId',CardId,'listId',ListId,'estimate',TJSONNull.Create,
+          'done',Done,'archived',Card.Get('archived',False)]));
+      end;
+    end;
+  end;
+
+  procedure ImportCardPlanning(Entry:TJSONObject; const Id:string);
   var Delta,Planning:TJSONObject; Field:TJSONData; Sprint,ReleaseId:string;
-    ReleaseIds,Rows:TJSONArray; Seen:TStringList; K:Integer;
+    ReleaseIds:TJSONArray; Seen:TStringList; K:Integer;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Delta:=TJSONObject.Create;
@@ -14116,14 +14191,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             Sprint:=ImportedSprints.Get(Field.Items[K].AsString,'');
             if Sprint='' then Continue;
             ReleaseIds.Add(Sprint);
-            Rows:=JiraSnapshotRows.Get(Sprint,TJSONArray(nil));
-            if Rows=nil then
-            begin
-              Rows:=TJSONArray.Create;
-              JiraSnapshotRows.Add(Sprint,Rows);
-            end;
-            Rows.Add(TJSONObject.Create(['cardId',Id,'listId',PlacementListId,
-              'estimate',TJSONNull.Create,'done',False,'archived',Entry.Get('archived',False)]));
+
           end;
         end;
         Field:=Entry.Find('jiraIssueType');
@@ -15284,7 +15352,8 @@ begin
         ImportParentLinks(Row,CardId);
         ImportCardPeople(Row,CardId);
         ImportCardDecorations(Row,CardId);
-        ImportCardPlanning(Row,CardId,ListId);
+        ImportCardPlanning(Row,CardId);
+        if SourceFormat='jira' then CollectJiraSnapshotRows(Row,CardId,ListId);
         ImportCardVoting(Row,CardId);
         ImportCardFields(Row,CardId);
         ImportCardLabels(Row,CardId);
@@ -16039,7 +16108,7 @@ begin
         PlanningRows:=Part.Find('cards');
         if PlanningRows is TJSONArray then
           for I:=0 to PlanningRows.Count-1 do
-            for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraBacklogRank','jiraReleaseIds'] do
+            for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraSprintHistory','jiraBacklogRank','jiraReleaseIds'] do
               TJSONArray(PlanningRows).Objects[I].Delete(Text);
         PlanningRows:=Part.Find('lists');
         if PlanningRows is TJSONArray then
@@ -16078,7 +16147,7 @@ begin
           PlanningRows:=Part.Find('cards');
           if PlanningRows is TJSONArray then
             for I:=0 to PlanningRows.Count-1 do
-              for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraBacklogRank','jiraReleaseIds'] do
+              for Text in ['jiraIssueType','jiraSprint','jiraPastSprints','jiraSprintHistory','jiraBacklogRank','jiraReleaseIds'] do
                 TJSONArray(PlanningRows).Objects[I].Delete(Text);
           PlanningRows:=Part.Find('lists');
           if PlanningRows is TJSONArray then

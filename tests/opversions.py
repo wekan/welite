@@ -166,6 +166,10 @@ def run(request, token, db):
         assert [(row['name'], row['state']) for row in issue[sprint_key]] == [
             ('Previous sprint', 'closed'), ('Unassigned sprint', 'future')], issue
 
+        jira_issue = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
+        jira_issue['changelog'] = dict(histories=[
+            dict(created='2026-11-20T08:00:00.000Z', items=[dict(field='Sprint', **{'from': ''})]),
+        ])
         status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='jira')),
                                   json.dumps(jira).encode())
         assert status == 200, (status, body)
@@ -177,11 +181,12 @@ def run(request, token, db):
                 "WHERE s.boardId=? AND json_extract(s.document,'$.name')='Previous sprint' AND c.title='Multiple'",
                 (restored_id,)).fetchone()
         sprint = json.loads(document)
-        for key in ('startSnapshot', 'closeSnapshot'):
-            snapshot = sprint[key]
-            assert snapshot['partial'] and snapshot['missingEstimates'] == 1, snapshot
-            assert snapshot['cards'] == [
-                dict(cardId=card_id, listId=list_id, estimate=None, done=False, archived=False)], snapshot
+        start = sprint['startSnapshot']
+        assert start['partial'] and start['missingEstimates'] == 0 and start['cards'] == [], start
+        close = sprint['closeSnapshot']
+        assert close['partial'] and close['missingEstimates'] == 1, close
+        assert close['cards'] == [
+            dict(cardId=card_id, listId=list_id, estimate=None, done=False, archived=False)], close
 
         status, _, body = request('GET', f'/api/boards/{restored_id}/export/jira?' + query)
         assert status == 200, (status, body)
