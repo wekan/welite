@@ -66,6 +66,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject category links
+
+- Export distinct category labels as work package category links. Include
+  the legacy singular link when exactly one category is present.
+
 ## OpenProject project phase links
 
 - Export an unambiguous project phase label as a work package phase link.

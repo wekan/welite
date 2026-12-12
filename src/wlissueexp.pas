@@ -570,6 +570,33 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
       end;
       if Selected<>'' then Links.Add(Key,TJSONObject.Create(['title',Selected]));
     end;
+    procedure AddCategoryLinks;
+    const Prefix='OpenProject category: ';
+    var Index:Integer; Title:string; Seen:TStringList; Categories:TJSONArray;
+    begin
+      Seen:=TStringList.Create;
+      Seen.CaseSensitive:=True;
+      Categories:=TJSONArray.Create;
+      try
+        for Index:=0 to Names.Count-1 do
+        begin
+          Title:=Names.Strings[Index];
+          if Pos(Prefix,Title)<>1 then Continue;
+          Title:=Trim(Copy(Title,Length(Prefix)+1,MaxInt));
+          if (Title='') or (Seen.IndexOf(Title)>=0) then Continue;
+          Seen.Add(Title);
+          Categories.Add(TJSONObject.Create(['title',Title]));
+        end;
+        if Categories.Count=0 then Exit;
+        if Categories.Count=1 then Links.Add('category',Categories.Items[0].Clone);
+        Links.Add('categories',Categories);
+        Categories:=nil;
+      finally
+        Categories.Free;
+        Seen.Free;
+      end;
+    end;
+
   begin
     Rows:=Board.Get('labels',TJSONArray(nil));
     LabelIds:=Card.Get('labelIds',TJSONArray(nil));
@@ -595,6 +622,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     end;
     AddSingleLink('projectPhase','OpenProject phase: ');
     AddSingleLink('priority','priority:');
+    AddCategoryLinks;
     if Names.Count>0 then Entry.Add('wekanLabels',Names) else Names.Free;
     if Colors.Count>0 then Entry.Add('wekanLabelColors',Colors) else Colors.Free;
   end;
