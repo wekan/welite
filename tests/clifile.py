@@ -42,6 +42,13 @@ os.execv(os.environ['WLCLI_REAL'],[os.environ['WLCLI_REAL'],*sys.argv[1:]])
     result=subprocess.run([str(build/'sjsql'),str(database),'exec'],input=forbidden,env=env,capture_output=True,text=True,cwd=tmp)
     assert result.returncode==0 and result.stdout.strip()=='error' and not marker.exists()
     assert not list(scratch.rglob('query.sql')) and not list(scratch.rglob('t???????'))
+    # A failed statement must prevent a later COMMIT on the same input line.
+    sql = "CREATE TABLE rollback_probe(v); INSERT INTO rollback_probe VALUES(1);"
+    subprocess.run([real, str(database), sql], check=True)
+    failed = "BEGIN IMMEDIATE; UPDATE rollback_probe SET v=2; SELECT json('invalid'); COMMIT;"
+    result=subprocess.run([str(build/'sjsql'),str(database),'exec'],input=failed,env=env,capture_output=True,text=True,cwd=tmp)
+    assert result.returncode==0 and result.stdout.strip()=='error', (result.stdout,result.stderr)
+    assert subprocess.check_output([real,str(database),'SELECT v FROM rollback_probe;'],text=True).strip()=='1'
     # Failure to spawn the configured CLI must also remove the prepared SQL file.
     missing=dict(env,PATH=str(tmp/'missing'))
     result=subprocess.run([str(build/'sjsql'),str(tmp/'failed.db'),'exec'],input='SELECT 1;',env=missing,capture_output=True,text=True,cwd=tmp)

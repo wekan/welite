@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## CLI SQLite transaction rollback
+
+- Write SQL statements on separate script lines so SQLite shell bail stops
+  before a later COMMIT when a transaction guard fails. A regression test
+  verifies that the preceding update rolls back.
+
 ## Portable Float Map attachment previews
 
 - Recognize grayscale and RGB PFM attachments and render bounded PNG

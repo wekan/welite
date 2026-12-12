@@ -250,6 +250,9 @@ begin
       if (State in [identifier,backtick,bracket]) and (C in [#0,#10,#13]) then
         raise Exception.Create('Multiline SQL identifiers are not supported by the CLI script reader');
       Add(C);
+      // The shell can continue executing statements on the failing line
+      // before honoring .bail. Put subsequent statements on a new line.
+      if (State=normal) and (C=';') then Add(#10+' ');
       case State of
         normal:case C of
           '''':State:=quoted;'"':State:=identifier;'`':State:=backtick;'[':State:=bracket;
