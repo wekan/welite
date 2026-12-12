@@ -20,7 +20,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   outside a capturing wrapper also stays outside the enclosing capture,
   while branch-local names and numbers are retained. Shared Chromium
   coverage verifies the capture boundaries in both card views. Nested enclosing
-  captures keep distinct spans when a literal belongs to only one group.
+  captures keep distinct spans when a literal belongs to only one group. The
+  shared Chromium test verifies those distinct spans in both card views.
   Line anchors around the wrapper apply to every branch. Shared Chromium
   coverage verifies the branch-local captures in both card views. Shared Chromium
   coverage verifies both kinds of capture in minicards and card details. The portable matcher also evaluates word

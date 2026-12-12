@@ -934,6 +934,7 @@ string-template-context.e2e.js: String Template regex preserves captures in unan
 string-template-context.e2e.js: String Template regex preserves captures in nested variable-width alternatives
 string-template-context.e2e.js: String Template regex preserves captures in anchored branch-local alternatives
 string-template-context.e2e.js: String Template regex preserves captures in literal-wrapped branch alternatives
+string-template-context.e2e.js: String Template regex preserves captures in distinct enclosing capture spans
 string-template-context.e2e.js: String Template regex preserves captures in CRLF line alternatives
 string-template-context.e2e.js: String Template regex preserves captures in nullable line-end alternatives
 string-template-context.e2e.js: String Template regex preserves captures in cross-line suffix alternatives
