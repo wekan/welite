@@ -113,7 +113,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   They also recognize `\G` at the initial search position. Global
   line-end alternatives can replace zero-width matches when every branch
   is zero-width, including at the end of an empty line. A consuming suffix
-  can also be followed by a zero-width branch on the same line. A leading `\A`
+  can also be followed by a zero-width branch on the same line. The same
+  branch can supply both matches when its suffix is nullable. A leading `\A`
   keeps its branch on the first line when mixed with line-start branches. A
   trailing `\z` keeps its branch on the final line when mixed with line-end
   branches. Capture numbering stays consistent across lines. A trailing

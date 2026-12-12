@@ -1148,7 +1148,7 @@ var
     Range:TClassRange;
     Negated,ContainsLF,ConsumingMatch:Boolean;
     Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF:Boolean;
-    AbsoluteEnds,BeforeFinalLFEnds,ConsumingBranches:array of Boolean;
+    AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
   begin
     Result:=False;
     Pattern:=SourcePattern;
@@ -1352,10 +1352,7 @@ var
       // Restrict this single-match-per-line path to consuming suffixes.
       LineEndAnchored:=LineEndAnchored and BranchLineSafe and BranchEndAnchored and
         BranchHasAtom and not BranchCanBeEmpty;
-      MixedLineEnds:=MixedLineEnds and BranchLineSafe and BranchEndAnchored and
-        (not BranchHasAtom or not BranchCanBeEmpty);
-      SetLength(ConsumingBranches,Length(Parts)+1);
-      ConsumingBranches[High(ConsumingBranches)]:=BranchHasAtom;
+      MixedLineEnds:=MixedLineEnds and BranchLineSafe and BranchEndAnchored;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       SetLength(AbsoluteEnds,Length(Parts));
@@ -1406,8 +1403,7 @@ var
           LinePattern:=LinePattern+Candidate;
           if MixedLineEnds and not LineEndAnchored and not LineStartAnchored then
           begin
-            if ConsumingBranches[Branch] then Candidate:='[^'+#92+'d'+#92+'D]'+Candidate;
-            EmptyEndPattern:=EmptyEndPattern+Candidate;
+            EmptyEndPattern:=EmptyEndPattern+#92+'z'+Candidate;
           end;
         end;
         Line:=Copy(Value,LineStart,LineEnd-LineStart);
