@@ -15049,7 +15049,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Field:=Entry.Find(Key);
     if (Field=nil) or (Field.JSONType<>jtNumber) then Exit;
     Limit:=Field.AsFloat;
-    if not IsNan(Limit) and not IsInfinite(Limit) and (Limit>=1) then Result:=Field.AsJSON;
+    if (Limit>=1) and (Limit<=9007199254740991) then Result:=Field.AsJSON;
   end;
   function ImportedListWidth(Entry:TJSONObject):string;
   var Field:TJSONData;Width:Double;

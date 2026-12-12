@@ -931,6 +931,18 @@ def run(request, token, db):
             (board,)).fetchone()
     assert settings == (384, 1, 7.5, 0, 1), settings
 
+    exported_list['title'] = 'Out-of-range WIP list'
+    exported_list['wip_value'] = 1e20
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'listId': target_list},
+                                          {'lists': [exported_list]}, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and json.loads(body)['result']['lists'] == 1, (status, body)
+    with sqlite3.connect(db) as con:
+        value, = con.execute("SELECT wip_value FROM lists WHERE boardId=? AND title='Out-of-range WIP list'",
+                             (board,)).fetchone()
+    assert value == 1, value
+
     with sqlite3.connect(db) as con:
         archived_list, = con.execute('SELECT id FROM lists WHERE boardId=? AND title=? AND archived=1',
                                      (board, list_title)).fetchone()
