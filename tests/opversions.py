@@ -8,7 +8,15 @@ def run(request, token, db):
     def version_link(number):
         return {'href': f'/api/v3/versions/{number}'}
 
+    def sprint(number, name, status):
+        return dict(id=number, name=name, description={'raw': 'Sprint goal'},
+                    _links={'status': {'href': 'urn:openproject-org:api:v3:sprints:status:' + status}})
+
     payload = {'_embedded': {
+        'sprints': {'elements': [
+            sprint(1, 'Unassigned sprint', 'in_planning'),
+            sprint(2, 'Completed without snapshots', 'completed'),
+        ]},
         'versions': [
             dict(id=1, name='First', status='open'),
             dict(id=3, name='Ignored', status='open'),
@@ -61,4 +69,8 @@ def run(request, token, db):
     assert sorted((row['name'], row['status']) for row in restored['versions']) == sorted(
         (row['name'], row['status']) for row in export['versions'])
     assert all('version' not in row['_links'] for row in restored['elements']), restored
-    print('PASS: unassigned OpenProject versions survive native HTTP export and reimport')
+    assert [(row['name'], row['description']['raw']) for row in restored['sprints']] == [
+        ('Unassigned sprint', 'Sprint goal'),
+    ], restored
+    assert all('sprint' not in row['_links'] for row in restored['elements']), restored
+    print('PASS: unassigned OpenProject versions and sprints survive native HTTP export and reimport')
