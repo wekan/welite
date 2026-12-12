@@ -1234,7 +1234,7 @@ var
       while (At<=Length(Pattern)) and (Pattern[At] in ['0'..'9']) do
       begin
         Number:=Number*10+Ord(Pattern[At])-Ord('0');
-        if Number>1000 then Exit;
+        if Number>10000 then Exit;
         Inc(At);
       end;
       Result:=True;

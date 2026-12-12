@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Wider String Template repeats
+
+- Accept repeat counts above 1,000 in the portable matcher, including
+  the named capture in a repeated 1,200-character literal block.
+
 ## Closed sprint history in Jira imports
 
 - Retain dated closed sprints and their card assignments on Jira reimport. Sprint
