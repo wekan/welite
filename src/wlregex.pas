@@ -1033,9 +1033,9 @@ var
   function ReplaceAnchoredAlternatives:Boolean;
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits:Integer;
     Parts:TStringArray; Counts:array of Integer;
-    Candidate,BranchReplacement:string;
+    Candidate,BranchReplacement,FirstMatch:string;
     Marker:Char;
-    Escaped,InClass:Boolean;
+    Escaped,InClass,Matched:Boolean;
   begin
     Result:=False;
     if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) then Exit;
@@ -1099,6 +1099,7 @@ var
     end;
     if (Length(Parts)<2) or (Total>99) then Exit;
     Offset:=0;
+    Matched:=False;
     for Branch:=0 to High(Parts) do
     begin
       BranchReplacement:=Marker;
@@ -1136,14 +1137,14 @@ var
       end;
       // The marker distinguishes a match from an unchanged subject.
       if not TemplateRegexReplace(Value,Parts[Branch],Flags,BranchReplacement,Candidate) then Exit;
-      if Candidate<>Value then
+      if not Matched and (Candidate<>Value) then
       begin
-        Output:=Copy(Candidate,2,MaxInt);
-        Exit(True);
+        FirstMatch:=Copy(Candidate,2,MaxInt);
+        Matched:=True;
       end;
       Offset:=Counts[Branch];
     end;
-    Output:=Value;
+    if Matched then Output:=FirstMatch else Output:=Value;
     Result:=True;
   end;
 

@@ -691,6 +691,7 @@ begin
   ExpectReplacement(#$E5+#$A7+#$8B+StringOfChar('.',1200)+#$E7+#$B5+#$82,
     '^'+#$E5+#$A7+#$8B+'(?<run>\.{2}){600}'+#$E7+#$B5+#$82+'$','','[$<run>]','[..]');
   ExpectReplacement(StringOfChar('a',1200)+'left','^a{1200}(left)$|^b{1300}(right)$','','$1:$2','left:');
+  ExpectFallback(StringOfChar('a',1200)+'left','^a{1200}(left)$|^b{1300}**(right)$','','$1:$2');
   ExpectReplacement(StringOfChar('b',1300)+'right','^a{1200}(left)$|^b{1300}(right)$','','$1:$2',':right');
   ExpectReplacement(StringOfChar('a',1200)+'left','^(?:a{1200})(left)$|^(?:b{1300})(right)$','','$1:$2','left:');
   ExpectReplacement(StringOfChar('b',1300)+'right','^(?:a{1200})(left)$|^(?:b{1300})(right)$','','$1:$2',':right');

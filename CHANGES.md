@@ -34,7 +34,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and after a wide repeat. Preserve numbered captures across wide, fully anchored
   alternatives with the portable matcher as well as PCRE2. Noncapturing
   groups inside branches preserve the numbered capture positions. Escaped pipes
-  and pipes in simple character classes stay within their branch.
+  and pipes in simple character classes stay within their branch. Invalid later
+  branches reject the pattern even if an earlier branch matches.
 
 ## Closed sprint history in Jira imports
 
