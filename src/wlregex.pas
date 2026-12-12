@@ -1147,8 +1147,8 @@ var
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLF:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,EmptyLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd:Boolean;
-    AbsoluteEnds:array of Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,EmptyLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF:Boolean;
+    AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
   begin
     Result:=False;
     Pattern:=SourcePattern;
@@ -1174,6 +1174,7 @@ var
     EmptyLineEnds:=True;
     BranchEndAnchored:=False;
     AbsoluteEnd:=False;
+    BeforeFinalLF:=False;
     BranchCanBeEmpty:=False;
     BranchHasAtom:=False;
     BranchLineSafe:=True;
@@ -1233,10 +1234,11 @@ var
             end;
             if not InClass and
               not (Pattern[I+1] in (LiteralEscapeBytes+['A','G','Z','z','b','B','d','D','w','W','s','S','n','r','t','h','H','v','V','R'])) then Exit;
-            if not InClass and (Depth=0) and (Pattern[I+1]='z') and
+            if not InClass and (Depth=0) and (Pattern[I+1] in ['z','Z']) and
               ((I+1=Length(Pattern)) or (Copy(Pattern,I+2,1)='|')) then
             begin
               AbsoluteEnd:=True;
+              BeforeFinalLF:=Pattern[I+1]='Z';
               BranchEndAnchored:=True;
             end;
             if not InClass and not (Pattern[I+1] in ['A','G','Z','z','b','B']) then BranchHasAtom:=True;
@@ -1355,9 +1357,12 @@ var
       SetLength(Counts,Length(Parts));
       SetLength(AbsoluteEnds,Length(Parts));
       AbsoluteEnds[High(AbsoluteEnds)]:=AbsoluteEnd;
+      SetLength(BeforeFinalLFEnds,Length(Parts));
+      BeforeFinalLFEnds[High(BeforeFinalLFEnds)]:=BeforeFinalLF;
       Parts[High(Parts)]:=Directive+Candidate;
       Counts[High(Counts)]:=Total;
       Start:=I+1;
+      BeforeFinalLF:=False;
       AbsoluteEnd:=False;
       BranchEndAnchored:=False;
       BranchCanBeEmpty:=False;
@@ -1382,8 +1387,14 @@ var
           // Disable absolute anchors on other lines without removing their captures.
           if (LineStart>1) and (Copy(Candidate,1,2)=#92+'A') then
             Candidate:=#92+'A'+'[^'+#92+'d'+#92+'D]'+Copy(Candidate,3,MaxInt);
-          if (LineEnd<=Length(Value)) and AbsoluteEnds[Branch] then
-            Candidate:=Copy(Candidate,1,Length(Candidate)-2)+'[^'+#92+'d'+#92+'D]'+#92+'z';
+          if AbsoluteEnds[Branch] then
+          begin
+            Candidate:=Copy(Candidate,1,Length(Candidate)-2);
+            if (LineEnd<Length(Value)) or
+              ((LineEnd=Length(Value)) and not BeforeFinalLFEnds[Branch]) then
+              Candidate:=Candidate+'[^'+#92+'d'+#92+'D]';
+            Candidate:=Candidate+#92+'z';
+          end;
           LinePattern:=LinePattern+Candidate;
         end;
         Line:=Copy(Value,LineStart,LineEnd-LineStart);

@@ -115,7 +115,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   is zero-width, including at the end of an empty line. A leading `\A`
   keeps its branch on the first line when mixed with line-start branches. A
   trailing `\z` keeps its branch on the final line when mixed with line-end
-  branches. Capture numbering stays consistent across lines.
+  branches. Capture numbering stays consistent across lines. A trailing
+  `\Z` can also match immediately before the final LF.
 
 ## Closed sprint history in Jira imports
 
