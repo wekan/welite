@@ -69,8 +69,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject project phase links
 
 - Export an unambiguous project phase label as a work package phase link.
-  Import the native link as a phase label. The linked SQLite HTTP test
-  verifies native link import, export, and reimport.
+  Import the native link as a phase label. HTTP tests with linked and
+  CLI SQLite verify native link import, export, and reimport.
 
 ## OpenProject priority links
 
