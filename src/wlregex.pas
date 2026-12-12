@@ -218,7 +218,7 @@ var
       [TUnicodeCategory.ucNonSpacingMark,TUnicodeCategory.ucConnectPunctuation];
     AllCategories=[Low(TUnicodeCategory)..High(TUnicodeCategory)];
 
-  function ReadCategory(var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet; out PropertyKind:Char):Boolean;
+  function ReadCategory(const Pattern:string; var At:SizeInt; Last:SizeInt; out Categories:TUnicodeCategorySet; out PropertyKind:Char):Boolean;
   const Names:array[TUnicodeCategory] of string[2]=(
     'Lu','Ll','Lt','Lm','Lo','Mn','Mc','Me','Nd','Nl','No',
     'Pc','Pd','Ps','Pe','Pi','Pf','Po','Sm','Sc','Sk','So',
@@ -409,7 +409,7 @@ var
           'W': Members:=Members+(AllBytes-WordBytes);
           'p','P':
             begin
-              if not ReadCategory(Index,AtomEnd-1,Categories,PropertyKind) then Exit;
+              if not ReadCategory(Pattern,Index,AtomEnd-1,Categories,PropertyKind) then Exit;
               if PropertyKind<>#0 then
               begin
                 if ByteValue='P' then PropertyKind:=Chr(Ord(PropertyKind) xor $20);
@@ -1134,7 +1134,7 @@ var
     Result:=ReplaceLiteralPattern(Expanded,Captures);
   end;
 
-  function ReplaceAlternatives(const Pattern:string):Boolean;
+  function ReplaceAlternatives(const Pattern:string; const Directive:string=''):Boolean;
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
@@ -1201,7 +1201,7 @@ var
             if not InClass and (Pattern[I+1] in ['p','P']) then
             begin
               EscapeAt:=I+2;
-              if not ReadCategory(EscapeAt,Length(Pattern),ClassCategories,PropertyKind) then Exit;
+              if not ReadCategory(Pattern,EscapeAt,Length(Pattern),ClassCategories,PropertyKind) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
               ContainsLF:=MatchesSpecialProperty(PropertyKind,10) or (ScalarCategory(10) in ClassCategories);
@@ -1240,7 +1240,7 @@ var
           begin
             InClass:=False;
             BranchHasAtom:=True;
-            if not ParseBracketClass(Pattern,ClassStart,I,False,ClassBytes,PropertyKinds,
+            if not ParseBracketClass(Pattern,ClassStart,I,Directive<>'',ClassBytes,PropertyKinds,
               ClassRanges,ClassCategories,Negated) then Exit;
             // Keep the line split only when the class cannot match LF.
             ContainsLF:=(#10 in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,10) or
@@ -1286,6 +1286,7 @@ var
             end;
           '(':
             begin
+              if Copy(Pattern,I,2)='(*' then Exit;
               Inc(Depth);
               if Copy(Pattern,I,3)='(?:' then SkipThrough:=I+2
               else
@@ -1329,7 +1330,7 @@ var
         BranchHasAtom and not BranchCanBeEmpty;
       SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
-      Parts[High(Parts)]:=Candidate;
+      Parts[High(Parts)]:=Directive+Candidate;
       Counts[High(Counts)]:=Total;
       Start:=I+1;
       BranchEndAnchored:=False;
@@ -1341,7 +1342,7 @@ var
     if Global and not AllStartAnchored then
     begin
       if not (LineStartAnchored or LineEndAnchored) or (Pos('m',Flags)=0) then Exit;
-      LinePattern:=Pattern;
+      LinePattern:=Directive+Pattern;
       LineFlags:=StringReplace(StringReplace(Flags,'g','',[rfReplaceAll]),'m','',[rfReplaceAll]);
       Output:='';
       LineStart:=1;
@@ -1979,7 +1980,7 @@ var
                 'd','D','s','S','w','W','b','B','A','Z','z','h','H','v','V','R': Atom.Kind:=ByteValue;
                 'p','P':
                   begin
-                    if not ReadCategory(At,Length(Pattern),Atom.Categories,PropertyKind) then Exit;
+                    if not ReadCategory(Pattern,At,Length(Pattern),Atom.Categories,PropertyKind) then Exit;
                     Atom.Kind:=ByteValue;
                     if PropertyKind<>#0 then
                     begin
@@ -2969,6 +2970,7 @@ begin
     ReplaceAtomSequence(False) or ReplaceAtomSequence(True) or ReplaceCapturedLiteralAlternatives(Pattern) or
     ((Copy(Pattern,1,6)='(*UCP)') and ReplaceCapturedLiteralAlternatives(Copy(Pattern,7,MaxInt),True)) or
     ReplaceAlternatives(Pattern) or
+    ((Copy(Pattern,1,6)='(*UCP)') and ReplaceAlternatives(Copy(Pattern,7,MaxInt),'(*UCP)')) or
     ((Copy(Pattern,1,5)='(*LF)') and ReplaceAlternatives(Copy(Pattern,6,MaxInt))) then Exit(True);
   Output:='';
   {$IFDEF DARWIN}

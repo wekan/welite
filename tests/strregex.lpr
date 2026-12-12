@@ -779,6 +779,8 @@ begin
     '[$1/$2]','[/abc]'+#10+'[123/]');
   ExpectReplacement('12'+#10+'cat'+#13+'dog'+#10+'34',
     '(*LF)^(\d+)$|^(.+g)$','gm','[$1/$2]','[12/]'+#10+'[/cat'+#13+'dog]'+#10+'[34/]');
+  ExpectReplacement('猫'+#10+'١٢'+#10+'é',
+    '(*UCP)^(\d+)$|^([\p{L}]+)$','gmu','[$1/$2]','[/猫]'+#10+'[١٢/]'+#10+'[/é]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

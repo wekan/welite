@@ -103,7 +103,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   accept newline escapes such as `\R`. Bracket classes with whitespace
   properties can use line splitting when the complete class excludes LF. The
   same check applies to standalone Unicode property escapes. Explicit
-  `(*LF)` keeps carriage returns within lines during global replacement.
+  `(*LF)` keeps carriage returns within lines during global replacement. The
+  line matcher preserves `(*UCP)` across branches and recognizes Unicode
+  digits and letters in captured alternatives.
 
 ## Closed sprint history in Jira imports
 
