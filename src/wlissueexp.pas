@@ -927,7 +927,11 @@ begin
       end;
       PersonLink('author',Card.Get('userId',''));
       ParentId:=Ids.Get(Card.Get('parentId',''),0);
-      if ParentId>0 then Links.Add('parent',WorkPackageLink(ParentId));
+      if ParentId>0 then
+      begin
+        Entry.Add('wekanSourceParent',TJSONNull.Create);
+        Links.Add('parent',WorkPackageLink(ParentId));
+      end;
       Activities:=TJSONArray.Create;
       Details:=TJSONObject.Create(['activities',Activities]);
       Entry.Add('_embedded',Details);
