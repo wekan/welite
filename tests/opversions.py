@@ -913,6 +913,12 @@ def run(request, token, db):
     assert archived_export['scrum']['category'] == 'doing', archived_export
 
     status, _, body = request('GET', f'/api/boards/{board}/export?' +
+                              urlencode(dict(token=token, archived='false')))
+    assert status == 200, (status, body)
+    active_exports = [row for row in json.loads(body)['lists'] if row['title'] == list_title]
+    assert len(active_exports) == 1 and not active_exports[0]['archived'], active_exports
+
+    status, _, body = request('GET', f'/api/boards/{board}/export?' +
                               urlencode(dict(token=token, fields='board-header')))
     assert status == 200, (status, body)
     without_scrum = next(row for row in json.loads(body)['lists'] if row['_id'] == archived_export['_id'])
