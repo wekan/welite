@@ -4,6 +4,15 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## OpenProject relations and CLI view verification
+
+- Preserve the direction of blocking, duplicate, and related work package
+  links, folding reciprocal records and ignoring links outside the export.
+- The full HTML4 and HTML5 HTTP view suite passed on macOS with CLI SQLite,
+  including dropdown rollback, attachment previews and original downloads,
+  import recovery, and watcher notifications. The suite also passed with
+  linked SQLite.
+
 ## OpenProject priority links
 
 - Expose a single distinct `priority:` label as the native work package
