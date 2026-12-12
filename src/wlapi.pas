@@ -8594,29 +8594,43 @@ begin
         if Author<>'' then Part.Add('userId',Author);
         Comments.Add(Part); AddDate(Entry,Part,'created','createdAt');
       end;
+    end;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[I];
+      Issue:=TJSONObject(Issues.Items[I]);
+      JiraFields:=Obj(Issue,'fields');
+      Id:=Card.Get('_id','');
       if not ReadChecklists then
       begin
         Data:=JiraFields.Find('subtasks');
-        if (Data is TJSONArray) and (Data.Count>0) then
+        if Data is TJSONArray then
         begin
-          CheckId:=Id+':subtasks';
-          Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title','Subtasks','sort',0]));
+          CheckId:='';
           for J:=0 to Data.Count-1 do
           begin
             if not (Data.Items[J] is TJSONObject) then Continue;
-            Entry:=TJSONObject(Data.Items[J]); Part:=Obj(Entry,'fields');
-            SubtaskTitle:=Str(Part,'summary'); Name:=Entry.Get('key','');
-            if Name<>'' then SubtaskTitle:='['+Name+'] '+SubtaskTitle;
+            Entry:=TJSONObject(Data.Items[J]);
+            Name:=Str(Entry,'key');
+            Value:=Entry.Find('id');
+            if (Name<>'') and (IssueKeys.Find(Name)<>nil) then Continue;
+            if (Value<>nil) and (Value.JSONType in [jtString,jtNumber]) and
+              (CardIds.Find(Value.AsString)<>nil) then Continue;
+            Part:=Obj(Entry,'fields');
+            SubtaskTitle:=Str(Part,'summary');
+            if Name<>'' then SubtaskTitle:=Trim('['+Name+'] '+SubtaskTitle);
+            if Trim(SubtaskTitle)='' then Continue;
+            if CheckId='' then
+            begin
+              CheckId:=Id+':subtasks';
+              Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title','Subtasks','sort',0]));
+            end;
             Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(J),'checklistId',CheckId,'title',SubtaskTitle,
               'sort',J,'isFinished',Str(Obj(Obj(Part,'status'),'statusCategory'),'key')='done']));
           end;
         end;
       end;
-    end;
-    for I:=0 to Cards.Count-1 do
-    begin
-      Card:=Cards.Objects[I];
-      Part:=Obj(Issues.Items[I],'fields');
+      Part:=JiraFields;
       ReadIssueLinks(Card,Part,I);
       Entry:=Obj(Part,'parent');
       Name:='';

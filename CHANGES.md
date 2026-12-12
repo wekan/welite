@@ -89,6 +89,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Jira checklists
 
 - Preserve named and empty checklists across Jira JSON import and export.
+  Jira subtasks already imported as cards are omitted from the fallback checklist.
   Fall back to Jira subtasks when portable checklists are invalid.
   HTTP coverage verifies item due dates and assignees with Dates and People selected and checks their omission when those fields are excluded.
 

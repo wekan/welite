@@ -297,7 +297,10 @@ def run(request, token, db):
             dict(created='2026-11-26T08:00:00.000Z', items=[dict(field='status', fromString='Closed in Jira')]),
         ])
         jira['issues'].insert(0, dict(id='999999', wekanChecklists=[None, {'title': 'Missing items'}], fields={
-            'subtasks': [dict(fields=dict(summary='Review', status=dict(statusCategory=dict(key='done'))))],
+            'subtasks': [
+                dict(key=jira_issue['key'], fields=dict(summary='Already imported')),
+                dict(fields=dict(summary='Review', status=dict(statusCategory=dict(key='done')))),
+            ],
             'summary': 'Status reference',
             'parent': dict(key=jira_issue['key']),
             'status': dict(name='Closed in Jira', statusCategory=dict(key='done')),
