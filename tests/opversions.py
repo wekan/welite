@@ -53,6 +53,7 @@ def run(request, token, db):
                 'parent': {'href': '/api/v3/work_packages/1'},
             }),
             dict(id=3, subject='Legacy', description={'raw': ''}, _links={'version': version_link(1)}),
+            dict(id=4, subject='Label target', wekanLabels=['version:First']),
         ],
     }}
     for attempt in range(2):
@@ -140,6 +141,8 @@ def run(request, token, db):
         assert multiple['_links']['categories'] == [{'title': 'Platform'}], multiple
         assert multiple['_links']['category'] == {'title': 'Platform'}, multiple
         assert multiple['_links']['labels'] == [{'title': 'Release'}], multiple
+        label_target = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Label target')
+        assert label_target['_links']['targetVersions'][0]['title'] == 'First', label_target
         assert multiple['_links']['observedInVersions'] == [{'title': 'Ignored'}], multiple
         assert dict(name='Ready', color='#994466') in multiple['wekanLabelColors'], multiple
         assert dict(name='Unused', color='#012345') in payload['wekanBoardLabels'], payload
@@ -381,7 +384,9 @@ def run(request, token, db):
     restored = json.loads(body)['_embedded']
     assert sorted((row['name'], row['status']) for row in restored['versions']) == sorted(
         (row['name'], row['status']) for row in export['versions'])
-    assert all('version' not in row['_links'] for row in restored['elements']), restored
+    assigned = [row for row in restored['elements'] if 'version' in row['_links']]
+    assert [(row['subject'], row['_links']['version']['title']) for row in assigned] == [
+        ('Label target', 'First')], restored
     assert [(row['name'], row['description']['raw']) for row in restored['sprints']] == [
         ('Unassigned sprint', 'Sprint goal'),
     ], restored

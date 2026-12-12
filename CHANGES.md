@@ -66,6 +66,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject target version labels
+
+- Export target version labels when a card has no release assignments.
+  Linked SQLite HTTP tests verify that reimport resolves the title to a release.
+
 ## OpenProject observed versions
 
 - Round-trip observed-version links through card labels. Resolve links by

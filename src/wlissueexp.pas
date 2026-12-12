@@ -621,6 +621,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     end;
     AddSingleLink('projectPhase','OpenProject phase: ');
     AddSingleLink('priority','priority:');
+    AddCollectionLinks('targetVersions','version:','');
     AddCollectionLinks('observedInVersions','observed-in:','');
     AddCollectionLinks('labels','OpenProject label: ','');
     AddCollectionLinks('categories','OpenProject category: ','category');
@@ -754,6 +755,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
         for K:=0 to Assigned.Count-1 do AddVersion(Assigned.Items[K]);
       if Seen.Count>0 then
       begin
+        Links.Delete('targetVersions');
         Links.Add('targetVersions',Targets);
         Targets:=nil;
       end;
