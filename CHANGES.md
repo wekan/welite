@@ -72,6 +72,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve blocked status and reason when importing cards into an existing board.
 
+## WIP limits in existing-board imports
+
+- HTTP tests verify that lists created by a scoped import preserve their WIP limit value, enabled state and soft-limit setting.
+
 ## Card links in existing-board imports
 
 - Restore parent and dependency links between imported cards when selected. Skip self-dependencies and references to cards outside the import. Import unknown dependency types as Related to. HTTP tests verify that dependency colors and icons survive import. They also verify that legacy card-ID dependencies are restored as Related to links.

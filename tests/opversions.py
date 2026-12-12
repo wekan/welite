@@ -570,6 +570,21 @@ def run(request, token, db):
         target, = con.execute("SELECT id FROM cards WHERE boardId=? AND title='Multiple'", (board,)).fetchone()
         watcher, = con.execute("SELECT id FROM users WHERE username='administrator'").fetchone()
         outsider, = con.execute("SELECT id FROM users WHERE username='member'").fetchone()
+    with sqlite3.connect(db) as con:
+        target_list, = con.execute('SELECT listId FROM cards WHERE id=?', (target,)).fetchone()
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board, 'listId': target_list}, {
+                                  'title': 'WIP import',
+                                  'lists': [{'_id': 'wip-list', 'title': 'Imported WIP list',
+                                             'wipLimit': {'value': 7, 'enabled': False, 'soft': True}}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        limit = con.execute('SELECT wip_value,wip_enabled,wip_soft FROM lists WHERE boardId=? AND title=?',
+                            (board, 'Imported WIP list')).fetchone()
+    assert limit == (7, 0, 1), limit
+
     for fields, expected in [(['people', 'dates', 'checklists', 'subtasks', 'dependencies'], [watcher]), (['description', 'checklists'], None)]:
         title = 'Scoped watcher ' + fields[0]
         source = {'title': 'Scoped import', 'cards': [{'_id': 'source', 'title': title,
