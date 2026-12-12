@@ -753,6 +753,9 @@ begin
       CopyDate(Card,Entry,'startAt','startDate');
       CopyDate(Card,Entry,'createdAt','createdAt');
       CopyDate(Card,Entry,'modifiedAt','updatedAt');
+      CopyDate(Card,Entry,'endAt','wekanEndAt');
+      Values:=Card.Find('dueComplete');
+      if Values is TJSONBoolean then Entry.Add('wekanDueComplete',Values.AsBoolean)      else if Values is TJSONNumber then Entry.Add('wekanDueComplete',Values.AsInteger=1);
       PeopleCount:=0;
       for Key in ['assignees','members'] do
       begin

@@ -7304,6 +7304,9 @@ begin
       end;
       AddDate(Package,Card,'dueDate','dueAt'); AddDate(Package,Card,'startDate','startAt');
       AddDate(Package,Card,'createdAt','createdAt'); AddDate(Package,Card,'updatedAt','modifiedAt');
+      AddDate(Package,Card,'wekanEndAt','endAt');
+      Value:=Package.Find('wekanDueComplete');
+      if Value is TJSONBoolean then Card.Add('dueComplete',Value.Clone);
       if Duration(Str(Package,'spentTime'),Hours) then Card.Add('spentTime',Hours);
       Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
       for Key in ['type','priority'] do
