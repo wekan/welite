@@ -60,6 +60,14 @@ def run(request, token, db):
         assert payload['wekanListColors'] == [dict(title='Empty list', color='#994466')], payload
         assert limit in payload['wekanListLimits'], payload
         assert payload['wekanSwimlaneColors'] == [dict(title='Empty lane', color='#245789')], payload
+        if attempt == 0:
+            with sqlite3.connect(db) as con:
+                con.execute('UPDATE boards SET description=? WHERE id=?', ('Plan & review', board))
+            for fields, expected in [('description', {'raw': 'Plan & review'}), ('board-header', None)]:
+                selection = urlencode(dict(token=token, fields=fields))
+                result, _, exported = request('GET', f'/api/boards/{board}/export/openproject?' + selection)
+                assert result == 200 and json.loads(exported).get('description') == expected, (fields, result, exported)
+            print('PASS: OpenProject board descriptions follow HTTP field selection')
         versions = payload['_embedded']['versions']
         multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
         assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
