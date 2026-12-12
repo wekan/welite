@@ -78,7 +78,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card completion in existing-board imports
 
-- HTTP tests verify that card completion follows the Dates selection on import.
+- HTTP tests verify that card completion and date-only due dates follow the Dates selection on import.
 
 ## Checklist settings in existing-board imports
 
