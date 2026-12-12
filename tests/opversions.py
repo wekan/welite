@@ -15,7 +15,7 @@ def run(request, token):
         ],
         'elements': [
             dict(id=1, subject='Multiple', description={'raw': ''},
-                 _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='open')]}}, _links={
+                 _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
             }),
@@ -35,7 +35,7 @@ def run(request, token):
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
         versions = payload['_embedded']['versions']
-        assert [(row['name'], row['status']) for row in versions if row['name'] == 'Second'] == [('Second', 'open')], versions
+        assert [(row['status'], row.get('sharing')) for row in versions if row['name'] == 'Second'] == [('locked', 'tree')], versions
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}
         assert [version['title'] for version in links['Multiple']['targetVersions']] == ['Second', 'First'], links
         assert links['Multiple']['version']['title'] == 'Second', links

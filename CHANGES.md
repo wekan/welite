@@ -6,6 +6,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject target versions
 
+- Preserve locked version status and sharing through HTTP import, export,
+  and reimport.
+
 - Work packages export all mapped release assignments in order and preserve
   the primary version link. Duplicate and unavailable releases are skipped.
 - Import preserves the ordered target version list, including an explicit

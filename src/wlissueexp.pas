@@ -572,7 +572,15 @@ var Output,Lists,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,V
         end;
         Item.Add('_links',TJSONObject.Create(['self',Link.Clone,'status',TJSONObject.Create([
           'href','urn:openproject-org:api:v3:sprints:status:'+Status,'title',Title])]));
-      end else Item.Add('status',IfThen(State='released','closed','open'));
+      end else
+      begin
+        Status:='open';
+        if State='released' then Status:='closed'
+        else if RecordRow.Get('openProjectVersionLocked',False) then Status:='locked';
+        Item.Add('status',Status);
+        if RecordRow.Get('openProjectVersionSharing','')<>'' then
+          Item.Add('sharing',RecordRow.Strings['openProjectVersionSharing']);
+      end;
     end;
   end;
 

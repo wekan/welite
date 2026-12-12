@@ -3713,7 +3713,8 @@ begin
     LifecycleField:=IfThen(CollectionName='scrumSprints','completedAt','releasedAt');
     Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
       Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field(LifecycleField)+','+
-      Field('provenance.system')+','+Field('provenance.recordId')+' FROM '+TableName+
+      Field('provenance.system')+','+Field('provenance.recordId')+','+
+      Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+' FROM '+TableName+
       ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+IfThen(Jira,'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
     Data:=TJSONArray.Create;
@@ -3723,6 +3724,11 @@ begin
       Document:=TJSONObject.Create(['_id',Row[0],'name',Row[1],'state',Row[2],DescriptionField,Row[3]]);
       Document.Add('plannedStart',PlanningDate(Row[4]));
       Document.Add('plannedEnd',PlanningDate(Row[5]));
+      if (CollectionName='scrumReleases') and (Row[7]='openproject') then
+      begin
+        Document.Add('openProjectVersionLocked',Row[9]='1');
+        if Row[10]<>'' then Document.Add('openProjectVersionSharing',Row[10]);
+      end;
       if SprintsOnly and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
       if Jira then
       begin
@@ -7125,6 +7131,13 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
     RecordData:=TJSONObject.Create(['_id',Result,'name',Name,'state',State,TextKey,Copy(Trim(Status),1,10000),
       'provenance',TJSONObject.Create(['system','openproject','recordId',Result])]);
+    if (Kind='version') and (Resource<>nil) then
+    begin
+      RecordData.Objects['provenance'].Add('openProjectVersionLocked',Str(Resource,'status')='locked');
+      Status:=Str(Resource,'sharing');
+      if MatchStr(Status,['none','descendants','hierarchy','tree','system']) then
+        RecordData.Objects['provenance'].Add('openProjectVersionSharing',Status);
+    end;
     Records.Add(RecordData);
     Index.Add(Result,True);
     StartText:=Str(Resource,'startDate'); EndText:=Str(Resource,EndKey);
