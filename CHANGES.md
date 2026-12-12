@@ -112,7 +112,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   handles `(*ANY)` and preserves Unicode line separators and NEL. Bracket
   classes and Unicode properties can use that mode when they exclude every
   recognized newline. The line matcher also honors `(*NUL)` and preserves
-  the NUL separators. The
+  the NUL separators. First-match alternatives preserve the selected
+  `(*BSR_ANYCRLF)` or `(*BSR_UNICODE)` interpretation of `\R`. The
   line matcher preserves `(*UCP)` across branches, including when combined
   with `(*LF)` in either order. It recognizes Unicode
   digits and letters in captured alternatives. Chromium also verifies

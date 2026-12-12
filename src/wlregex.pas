@@ -1137,7 +1137,7 @@ var
   function ReplaceAlternatives(const SourcePattern:string):Boolean;
   const NewlineScalars:array[0..7] of Integer=(0,10,11,12,13,$85,$2028,$2029);
   var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,SkipThrough,CountAt,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd,AfterLine:Integer;
-    Pattern,Directive,Separator:string;
+    Pattern,Directive,Separator,BSRDirective:string;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult:string;
     Marker,ControlValue,PropertyKind,LineBreak:Char;
@@ -1160,6 +1160,7 @@ var
     Result:=False;
     Pattern:=SourcePattern;
     Directive:='';
+    BSRDirective:='';
     LineBreak:=#10;
     Separator:=#10;
     AnyCRLFMode:=False;
@@ -1213,6 +1214,12 @@ var
         AnyNewlineMode:=False;
         Delete(Pattern,1,5);
       end
+      else if (Copy(Pattern,1,14)='(*BSR_ANYCRLF)') or
+        (Copy(Pattern,1,14)='(*BSR_UNICODE)') then
+      begin
+        BSRDirective:=Copy(Pattern,1,14);
+        Delete(Pattern,1,14);
+      end
       else if Copy(Pattern,1,6)='(*UCP)' then
       begin
         Directive:='(*UCP)';
@@ -1220,6 +1227,7 @@ var
       end
       else Break;
     if Pos('|',Pattern)=0 then Exit;
+    Directive:=BSRDirective+Directive;
     if LineBreak=#0 then Directive:='(*NUL)'+Directive
     else if AnyNewlineMode then Directive:='(*ANY)'+Directive
     else if AnyCRLFMode then Directive:='(*ANYCRLF)'+Directive

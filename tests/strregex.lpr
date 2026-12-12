@@ -829,6 +829,10 @@ begin
     '^(\d+)\r?$|^(cat)\r?$','gm','[$1/$2]','[12/]'+#10+'[/cat]'+#10+'[34/]');
   ExpectReplacement('12'+#0+'cat'+#0+'34',
     '(*NUL)^(\d+)$|^([a-z]+)$','gm','[$1/$2]','[12/]'+#0+'[/cat]'+#0+'[34/]');
+  ExpectReplacement('a'+#$C2#$85+'12 cat',
+    '(*BSR_ANYCRLF)(a\R\d+)|(cat)','','[$1/$2]','a'+#$C2#$85+'12 [/cat]');
+  ExpectReplacement('a'+#$C2#$85+'12 cat',
+    '(*BSR_UNICODE)(a\R\d+)|(cat)','','[$1/$2]','[a'+#$C2#$85+'12/] cat');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
