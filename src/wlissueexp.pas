@@ -530,7 +530,7 @@ end;
 
 function OpenProjectExport(Board:TJSONObject):string;
 var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Blockers,Details:TJSONObject;
-  Cards,Elements,Comments,Activities,Definitions,Relations:TJSONArray;
+  Cards,Elements,Comments,Activities,Definitions,Relations,LaneTitles:TJSONArray;
   Values:TJSONData; Ranked:TStringList;
   I,J,ParentId,PeopleCount:Integer;
   CardId,Key,Name:string;
@@ -721,6 +721,12 @@ begin
     AddPlanning('scrumReleases','versions','Version','notes','endDate',VersionLinks,False);
     IndexNames(Board.Arrays['lists'],'title',Lists);
     IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
+    if Lanes.Count>0 then
+    begin
+      LaneTitles:=TJSONArray.Create;
+      Output.Add('wekanSwimlanes',LaneTitles);
+      for I:=0 to Lanes.Count-1 do LaneTitles.Add(Lanes.Items[I].AsString);
+    end;
     IndexNames(Board.Arrays['users'],'username',People);
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
     CollectRankedCards(Cards,Ranked);

@@ -7250,6 +7250,15 @@ begin
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
+    Data:=nil;
+    if Source is TJSONObject then Data:=TJSONObject(Source).Find('wekanSwimlanes');
+    if Data is TJSONArray then
+      for I:=0 to Data.Count-1 do
+      begin
+        Value:=Data.Items[I];
+        if (Value is TJSONString) and (Trim(Value.AsString)<>'') then
+          AddNamed(Lanes,Value.AsString,'title',Value.AsString,'');
+      end;
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
