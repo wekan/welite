@@ -40,6 +40,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   and end anchors in wide captured alternatives. Preserve named captures
   across branches and substitute empty text for names absent from the match.
   Validate later branches without expanding their unused replacement text.
+  Support alternatives anchored only at the start and preserve trailing text.
 
 ## Closed sprint history in Jira imports
 
