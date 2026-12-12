@@ -8,7 +8,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Preserve explicit true and false work package completion when Dates is
   selected and omit completion when Dates is excluded. Verified over HTTP
-  with linked SQLite.
+  with linked and CLI SQLite.
 
 ## OpenProject project title
 
