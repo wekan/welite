@@ -765,6 +765,10 @@ begin
     '[$1/$2/$3]','[12/cat/]');
   ExpectReplacement('(|)12'+#10+'cat',
     '^(\Q(|)\E\d+)$|^(cat)$','gm','[$1/$2]','[(|)12/]'+#10+'[/cat]');
+  ExpectReplacement('a '+#9+'b'+#10+'123','^(a\h+b)$|^(\d+)$','gm',
+    '[$1/$2]','[a '+#9+'b/]'+#10+'[/123]');
+  ExpectReplacement('first'+#13+#10+'second','^(first)\R(second)|(else)','m',
+    '[$1/$2/$3]','[first/second/]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

@@ -98,7 +98,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Control escapes are classified by their decoded character as well. A
   control escape for LF can match across lines in first-match replacement.
   Quoted pipes and parentheses stay literal beside variable-width atoms in
-  line-anchored captured alternatives.
+  line-anchored captured alternatives. Horizontal whitespace and non-vertical
+  whitespace are eligible for line splitting. First-match alternatives also
+  accept newline escapes such as `\R`.
 
 ## Closed sprint history in Jira imports
 
