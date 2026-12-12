@@ -4,6 +4,12 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## GitLab and Linear export of OpenProject planning assignments
+
+- Native HTTP coverage verifies that a sprint and primary release imported
+  from OpenProject appear as a GitLab iteration and milestone and a Linear
+  cycle and project milestone.
+
 ## OpenProject card labels
 
 - Preserve ordinary card label names and colors through HTTP import, export

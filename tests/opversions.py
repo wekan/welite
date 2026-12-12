@@ -1,4 +1,6 @@
 """OpenProject target-version assignments through native HTTP import and export."""
+import csv
+import io
 import json
 import sqlite3
 from urllib.parse import urlencode
@@ -34,6 +36,7 @@ def run(request, token, db):
                  wekanEndAt='2026-12-02T10:00:00Z', wekanReceivedAt='2026-12-01T10:00:00Z', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
+                'sprint': {'href': '/api/v3/sprints/1'},
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
             }),
             dict(id=2, subject='Cleared', description={'raw': ''}, _links={
@@ -76,6 +79,19 @@ def run(request, token, db):
         assert 'version' not in links['Cleared'] and 'targetVersions' not in links['Cleared'], links
         assert links['Legacy']['version']['title'] == 'First', links
     print('PASS: OpenProject target versions survive native HTTP import, export and reimport')
+    status, _, body = request('GET', f'/api/boards/{board}/export/gitlab?' + query)
+    assert status == 200, (status, body)
+    issue = next(row for row in json.loads(body) if row['title'] == 'Multiple')
+    assert issue['iteration']['title'] == 'Unassigned sprint', issue
+    assert issue['milestone']['title'] == 'Second', issue
+
+    status, _, body = request('GET', f'/api/boards/{board}/export/linear?' + query)
+    assert status == 200, (status, body)
+    issue = next(row for row in csv.DictReader(io.StringIO(body.decode('utf-8-sig'))) if row['Title'] == 'Multiple')
+    assert issue['Cycle Name'] == 'Unassigned sprint', issue
+    assert issue['Project Milestone'] == 'Second', issue
+    print('PASS: imported OpenProject sprint and release assignments export to GitLab and Linear')
+
     with sqlite3.connect(db) as con:
         con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum') WHERE boardId=?", (board,))
     status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
