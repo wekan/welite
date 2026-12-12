@@ -91,7 +91,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Line-start alternatives can match a prefix and preserve the rest of the
   line in both the output and the after-match replacement token. Consuming
   line-end alternatives preserve the line prefix in before-match tokens. They
-  also accept greedy and lazy repeats with a positive lower bound.
+  also accept greedy and lazy repeats with a positive lower bound. Shared
+  Chromium coverage verifies lazy line-end captures in both card views.
 
 ## Closed sprint history in Jira imports
 
