@@ -100,7 +100,7 @@ def run(request, token, db):
                 if expected is None:
                     assert 'watchers' not in issue, issue
                 else:
-                    assert {row['name'] for row in issue['watchers']['watchers']} == {'administrator'}, issue
+                    assert issue['watchers']['watchers'] == [{'name': 'administrator'}], issue
                 result, _, exported = request('GET', f'/api/boards/{board}/export?' + selection)
                 assert result == 200, (fields, result, exported)
                 native = json.loads(exported)

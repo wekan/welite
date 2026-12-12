@@ -106,7 +106,7 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
-  I,J,EstimateMappings,NextField:Integer;
+  I,J,K,EstimateMappings,NextField:Integer;
   InvalidEstimateMapping:Boolean;
   TimeFieldCounts:array[0..1] of Integer;
   TimeFieldIds:array[0..1] of string;
@@ -544,7 +544,10 @@ begin
         if Values<>nil then for J:=0 to Values.Count-1 do
         begin
           Name:=People.Get(Values.Strings[J],'');
-          if Name<>'' then Watchers.Add(TJSONObject.Create(['name',Name]));
+          if Name='' then Continue;
+          K:=0;
+          while (K<Watchers.Count) and (Watchers.Objects[K].Get('name','')<>Name) do Inc(K);
+          if K=Watchers.Count then Watchers.Add(TJSONObject.Create(['name',Name]));
         end;
         if Watchers.Count>0 then Issue.Add('watchers',TJSONObject.Create(['watchers',Watchers]))
         else Watchers.Free;
