@@ -130,6 +130,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira list placement
 
+- The HTTP recovery test checks the circular Jira parent-link diagnostic and verifies both missing issue keys independently.
+
 - Restore original board lists from WeKan Jira JSON exports when a list name differs from the Jira status.
 
 ## Jira label colors

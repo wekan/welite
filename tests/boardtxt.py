@@ -799,7 +799,9 @@ def run(request,database,administrator,member,base):
     with sqlite3.connect(database) as con:
         report, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?',
                               (reply['_id'],)).fetchone()
-        assert 'RANK-99' in report and 'circular Jira epic link' in report and 'RANK-999' in report
+        assert '"RANK-99"' in report, report
+        assert 'circular Jira parent link' in report, report
+        assert '"RANK-999"' in report, report
         cards = {title: (identity, parent) for identity, title, parent in
                  con.execute('SELECT id,title,parentId FROM cards WHERE boardId=?', (reply['_id'],))}
     assert cards['Last'][1] == cards['First'][0]
