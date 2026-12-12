@@ -725,6 +725,7 @@ begin
     '[$1:$2]','x[left:] rightx y[:right]');
   ExpectReplacement('猫left left猫 猫 left','(*UCP)\b(left)\b|\b(猫)\b','gu',
     '[$1:$2]','猫left left猫 [:猫] [left:]');
+  ExpectReplacement('<left right','(\c|left)|(right)','g','[$1:$2]','[<left:] [:right]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');

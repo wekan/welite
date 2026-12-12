@@ -75,7 +75,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   counts in captured alternatives also accept the lazy suffix. Equal-bound
   ranges such as `{2,2}` use the same fixed-count match. Captured literal
   branches also preserve leading and trailing word-boundary assertions. With
-  `(*UCP)`, those assertions use Unicode word categories on both sides.
+  `(*UCP)`, those assertions use Unicode word categories on both sides. A pipe
+  used as a control-escape operand stays inside its literal branch.
 
 ## Closed sprint history in Jira imports
 

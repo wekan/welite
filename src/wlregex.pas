@@ -1480,7 +1480,7 @@ var
   end;
 
   function ReplaceCapturedLiteralAlternatives(const Pattern:string; UnicodeBoundaries:Boolean=False):Boolean;
-  var I,Start,Branch,Index,Total,N,QuoteEnd:Integer; BranchPattern,Candidate,Encoded:string;
+  var I,Start,Branch,Index,Total,N,LiteralEnd:Integer; BranchPattern,Candidate,Encoded:string;
     Spans:TCaptureSpans; BranchSpans:TBranchSpans; Names,BranchNames:TStringArray;
     HasNames,Escaped:Boolean;
   begin
@@ -1491,12 +1491,12 @@ var
     Encoded:='';
     HasNames:=False;
     Escaped:=False;
-    QuoteEnd:=0;
+    LiteralEnd:=0;
     for I:=1 to Length(Pattern)+1 do
     begin
       if I<=Length(Pattern) then
       begin
-        if I<=QuoteEnd then Continue;
+        if I<=LiteralEnd then Continue;
         if Escaped then
         begin
           Escaped:=False;
@@ -1506,9 +1506,14 @@ var
         begin
           if Copy(Pattern,I,2)=#92+'Q' then
           begin
-            QuoteEnd:=PosEx(#92+'E',Pattern,I+2);
-            if QuoteEnd=0 then Exit;
-            Inc(QuoteEnd);
+            LiteralEnd:=PosEx(#92+'E',Pattern,I+2);
+            if LiteralEnd=0 then Exit;
+            Inc(LiteralEnd);
+            Continue;
+          end;
+          if (Copy(Pattern,I,2)=#92+'c') and (I+2<=Length(Pattern)) then
+          begin
+            LiteralEnd:=I+2;
             Continue;
           end;
           Escaped:=True;
