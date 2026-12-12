@@ -1038,7 +1038,7 @@ var
   begin
     Result:=False;
     if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) or (Pos(#92,Pattern)>0) or
-      (Pos('[',Pattern)>0) or (Pos('(?',Pattern)>0) then Exit;
+      (Pos('[',Pattern)>0) then Exit;
     Marker:=#1;
     if (Value<>'') and (Value[1]=Marker) then Marker:=#2;
     Start:=1;
@@ -1049,7 +1049,15 @@ var
       if I<=Length(Pattern) then
       begin
         case Pattern[I] of
-          '(': begin Inc(Depth); Inc(Total); end;
+          '(':
+            begin
+              Inc(Depth);
+              if Copy(Pattern,I,3)<>'(?:' then
+              begin
+                if Copy(Pattern,I,2)='(?' then Exit;
+                Inc(Total);
+              end;
+            end;
           ')': Dec(Depth);
         end;
         if (Pattern[I]<>'|') or (Depth<>0) then Continue;

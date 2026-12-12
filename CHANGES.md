@@ -32,7 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   wide repeats with distinct named captures in one pattern. Verify a wide
   nested repeat alongside a standalone repeat. Verify numbered captures before
   and after a wide repeat. Preserve numbered captures across wide, fully anchored
-  alternatives with the portable matcher as well as PCRE2.
+  alternatives with the portable matcher as well as PCRE2. Noncapturing
+  groups inside branches preserve the numbered capture positions.
 
 ## Closed sprint history in Jira imports
 
