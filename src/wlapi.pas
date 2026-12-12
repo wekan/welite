@@ -8367,6 +8367,11 @@ begin
       if (Id='') or (Trim(Str(JiraFields,'summary'))='') then raise EConvertError.Create('Invalid Jira issue identity');
       if Title='' then Title:=Str(Obj(JiraFields,'project'),'name');
       Name:=Str(Obj(JiraFields,'status'),'name');
+      if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
+      begin
+        Value:=Issue.Find('wekanListName');
+        if (Value is TJSONString) and (Trim(Value.AsString)<>'') then Name:=Value.AsString;
+      end;
       if Name='' then Name:='Issues';
       ListId:=Name; AddNamed(Lists,ListId,'title',Name,'');
       Key:=Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key');

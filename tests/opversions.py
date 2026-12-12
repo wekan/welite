@@ -290,6 +290,8 @@ def run(request, token, db):
             completeDate='unavailable')
 
         jira_issue['wekanDueComplete'] = False
+        jira['wekanTextFormat'] = 'markdown'
+        jira_issue['wekanListName'] = 'Original list'
         jira_issue['changelog'] = dict(histories=[
             dict(created='2026-11-20T10:00:00.000+0200', items=[dict(field='Sprint', **{'from': ''})]),
             dict(created='2026-11-26T08:00:00.000Z', items=[dict(field='status', fromString='Closed in Jira')]),
@@ -314,7 +316,9 @@ def run(request, token, db):
                 (restored_id,)).fetchone()
             closed_list_id, = con.execute(
                 "SELECT id FROM lists WHERE boardId=? AND title='Closed in Jira'", (restored_id,)).fetchone()
-        assert closed_list_id != list_id
+            original_list_id, = con.execute(
+                "SELECT id FROM lists WHERE boardId=? AND title='Original list'", (restored_id,)).fetchone()
+        assert closed_list_id != list_id and original_list_id == list_id
         sprint = json.loads(document)
         start = sprint['startSnapshot']
         assert start['partial'] and start['missingEstimates'] == 0 and start['cards'] == [], start
