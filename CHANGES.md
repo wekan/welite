@@ -106,7 +106,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   `(*LF)` keeps carriage returns within lines during global replacement. Explicit
   `(*CR)` splits on carriage returns and keeps line feeds inside captures.
   `(*CRLF)` keeps each two-byte separator intact during replacement.
-  `(*ANYCRLF)` preserves mixed CR, LF and CRLF separators. The
+  `(*ANYCRLF)` preserves mixed CR, LF and CRLF separators. The same matcher
+  handles `(*ANY)` and preserves Unicode line separators and NEL. The
   line matcher preserves `(*UCP)` across branches, including when combined
   with `(*LF)` in either order. It recognizes Unicode
   digits and letters in captured alternatives. Chromium also verifies

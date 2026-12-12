@@ -1140,14 +1140,14 @@ var
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult:string;
     Marker,ControlValue,PropertyKind,LineBreak:Char;
-    EscapeAt:SizeInt;
+    EscapeAt,DecodedEnd:SizeInt;
     CodePoint:Integer;
     ClassBytes,PropertyKinds:TClassBytes;
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
     Negated,ContainsLineBreak,ConsumingMatch:Boolean;
-    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode:Boolean;
+    Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines,AnyCRLFMode,AnyNewlineMode:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
   begin
     Result:=False;
@@ -1156,12 +1156,22 @@ var
     LineBreak:=#10;
     Separator:=#10;
     AnyCRLFMode:=False;
+    AnyNewlineMode:=False;
     while True do
-      if Copy(Pattern,1,10)='(*ANYCRLF)' then
+      if Copy(Pattern,1,6)='(*ANY)' then
       begin
         LineBreak:=#13;
         Separator:=#13#10;
         AnyCRLFMode:=True;
+        AnyNewlineMode:=True;
+        Delete(Pattern,1,6);
+      end
+      else if Copy(Pattern,1,10)='(*ANYCRLF)' then
+      begin
+        LineBreak:=#13;
+        Separator:=#13#10;
+        AnyCRLFMode:=True;
+        AnyNewlineMode:=False;
         Delete(Pattern,1,10);
       end
       else if Copy(Pattern,1,7)='(*CRLF)' then
@@ -1169,6 +1179,7 @@ var
         LineBreak:=#13;
         Separator:=#13#10;
         AnyCRLFMode:=False;
+        AnyNewlineMode:=False;
         Delete(Pattern,1,7);
       end
       else if Copy(Pattern,1,5)='(*LF)' then
@@ -1176,6 +1187,7 @@ var
         LineBreak:=#10;
         Separator:=#10;
         AnyCRLFMode:=False;
+        AnyNewlineMode:=False;
         Delete(Pattern,1,5);
       end
       else if Copy(Pattern,1,5)='(*CR)' then
@@ -1183,6 +1195,7 @@ var
         LineBreak:=#13;
         Separator:=#13;
         AnyCRLFMode:=False;
+        AnyNewlineMode:=False;
         Delete(Pattern,1,5);
       end
       else if Copy(Pattern,1,6)='(*UCP)' then
@@ -1192,7 +1205,8 @@ var
       end
       else Break;
     if Pos('|',Pattern)=0 then Exit;
-    if AnyCRLFMode then Directive:='(*ANYCRLF)'+Directive
+    if AnyNewlineMode then Directive:='(*ANY)'+Directive
+    else if AnyCRLFMode then Directive:='(*ANYCRLF)'+Directive
     else if Separator=#13#10 then Directive:='(*CRLF)'+Directive
     else if LineBreak=#13 then Directive:='(*CR)'+Directive;
     Escaped:=False;
@@ -1244,7 +1258,8 @@ var
               if not ReadControlEscape(Pattern,EscapeAt,Length(Pattern),ControlValue) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
-              BranchLineSafe:=BranchLineSafe and (Pos(ControlValue,Separator)=0);
+              BranchLineSafe:=BranchLineSafe and (Pos(ControlValue,Separator)=0) and
+                (not AnyNewlineMode or not MatchesSpecialProperty('v',Ord(ControlValue)));
               Continue;
             end;
             if not InClass and (Pattern[I+1] in ['p','P']) then
@@ -1258,7 +1273,7 @@ var
                 BranchLineSafe:=BranchLineSafe and
                   ((MatchesSpecialProperty(PropertyKind,10) or (ScalarCategory(10) in ClassCategories))=
                     (Pattern[I+1]='P'));
-              BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=(Pattern[I+1]='P'));
+              BranchLineSafe:=BranchLineSafe and not AnyNewlineMode and (ContainsLineBreak=(Pattern[I+1]='P'));
               Continue;
             end;
             if not InClass and (Pattern[I+1] in ['x','o','0','N']) then
@@ -1268,7 +1283,8 @@ var
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
               BranchLineSafe:=BranchLineSafe and (CodePoint<>Ord(LineBreak)) and
-                ((Length(Separator)=1) or (CodePoint<>10));
+                ((Length(Separator)=1) or (CodePoint<>10)) and
+                (not AnyNewlineMode or not MatchesSpecialProperty('v',CodePoint));
               Continue;
             end;
             if not InClass and
@@ -1284,7 +1300,8 @@ var
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
                 ((Pattern[I+1] in ((LiteralEscapeBytes-[LineBreak,#10])+['b','B','d','w','S','t','h','V'])) or
-                 ((I=Start) and (Pattern[I+1]='A')) or AbsoluteEnd);
+                 ((I=Start) and (Pattern[I+1]='A')) or AbsoluteEnd) and
+                (not AnyNewlineMode or not (Pattern[I+1] in [#11,#12]));
           end;
           Escaped:=True;
           Continue;
@@ -1309,7 +1326,7 @@ var
               (ScalarCategory(Ord(LineBreak)) in ClassCategories);
             for Range in ClassRanges do
               if (Range.First<=Ord(LineBreak)) and (Range.Last>=Ord(LineBreak)) then ContainsLineBreak:=True;
-            BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=Negated);
+            BranchLineSafe:=BranchLineSafe and not AnyNewlineMode and (ContainsLineBreak=Negated);
             if Length(Separator)>1 then
             begin
               ContainsLineBreak:=(#10 in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,10) or
@@ -1392,6 +1409,13 @@ var
       AllStartAnchored:=AllStartAnchored and
         (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
       // Only split patterns whose branches cannot consume a line break.
+      if AnyNewlineMode then
+      begin
+        EscapeAt:=1;
+        while EscapeAt<=Length(Candidate) do
+          if MatchesSpecialProperty('v',ReadScalar(Candidate,EscapeAt,Length(Candidate))) then
+            BranchLineSafe:=False;
+      end;
       BranchLineSafe:=BranchLineSafe and (Pos(LineBreak,Candidate)=0) and
         ((Length(Separator)=1) or (Pos(#10,Candidate)=0));
       LineStartAnchored:=LineStartAnchored and BranchLineSafe and
@@ -1427,7 +1451,22 @@ var
       repeat
         LineEnd:=0;
         if MultilineLines then
-          if AnyCRLFMode then
+          if AnyNewlineMode then
+          begin
+            DecodedEnd:=LineStart;
+            repeat
+              LineEnd:=DecodedEnd;
+              if LineEnd>Length(Value) then Break;
+              CodePoint:=ReadScalar(Value,DecodedEnd,Length(Value));
+              if MatchesSpecialProperty('v',CodePoint) then
+              begin
+                Separator:=Copy(Value,LineEnd,DecodedEnd-LineEnd);
+                if (CodePoint=13) and (Copy(Value,DecodedEnd,1)=#10) then Separator:=#13#10;
+                Break;
+              end;
+            until False;
+          end
+          else if AnyCRLFMode then
           begin
             LineEnd:=LineStart;
             while (LineEnd<=Length(Value)) and not (Value[LineEnd] in [#10,#13]) do Inc(LineEnd);

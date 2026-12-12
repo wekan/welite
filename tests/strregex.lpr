@@ -819,6 +819,9 @@ begin
   ExpectReplacement('12'+#13+'cat'+#13+#10+'34'+#10+'cat',
     '(*ANYCRLF)^(\d+)$|^(cat)$','gm','[$1/$2]',
     '[12/]'+#13+'[/cat]'+#13+#10+'[34/]'+#10+'[/cat]');
+  ExpectReplacement('12'+#$E2#$80#$A8+'cat'+#13+#10+'34'+#$C2#$85+'cat',
+    '(*ANY)^(\d+)$|^(cat)$','gm','[$1/$2]',
+    '[12/]'+#$E2#$80#$A8+'[/cat]'+#13+#10+'[34/]'+#$C2#$85+'[/cat]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
