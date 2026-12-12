@@ -1139,22 +1139,32 @@ var
     Pattern,Directive:string;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,EmptyEndPattern,LineFlags,Line,EmptyResult:string;
-    Marker,ControlValue,PropertyKind:Char;
+    Marker,ControlValue,PropertyKind,LineBreak:Char;
     EscapeAt:SizeInt;
     CodePoint:Integer;
     ClassBytes,PropertyKinds:TClassBytes;
     ClassRanges:TClassRanges;
     ClassCategories:TUnicodeCategorySet;
     Range:TClassRange;
-    Negated,ContainsLF,ConsumingMatch:Boolean;
+    Negated,ContainsLineBreak,ConsumingMatch:Boolean;
     Escaped,InClass,HasNames,AllStartAnchored,LineStartAnchored,LineEndAnchored,MixedLineEnds,BranchLineSafe,BranchEndAnchored,BranchCanBeEmpty,BranchHasAtom,AbsoluteEnd,BeforeFinalLF,MultilineLines:Boolean;
     AbsoluteEnds,BeforeFinalLFEnds:array of Boolean;
   begin
     Result:=False;
     Pattern:=SourcePattern;
     Directive:='';
+    LineBreak:=#10;
     while True do
-      if Copy(Pattern,1,5)='(*LF)' then Delete(Pattern,1,5)
+      if Copy(Pattern,1,5)='(*LF)' then
+      begin
+        LineBreak:=#10;
+        Delete(Pattern,1,5);
+      end
+      else if Copy(Pattern,1,5)='(*CR)' then
+      begin
+        LineBreak:=#13;
+        Delete(Pattern,1,5);
+      end
       else if Copy(Pattern,1,6)='(*UCP)' then
       begin
         Directive:='(*UCP)';
@@ -1162,6 +1172,7 @@ var
       end
       else Break;
     if Pos('|',Pattern)=0 then Exit;
+    if LineBreak=#13 then Directive:='(*CR)'+Directive;
     Escaped:=False;
     InClass:=False;
     SkipThrough:=0;
@@ -1211,7 +1222,7 @@ var
               if not ReadControlEscape(Pattern,EscapeAt,Length(Pattern),ControlValue) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
-              BranchLineSafe:=BranchLineSafe and (ControlValue<>#10);
+              BranchLineSafe:=BranchLineSafe and (ControlValue<>LineBreak);
               Continue;
             end;
             if not InClass and (Pattern[I+1] in ['p','P']) then
@@ -1220,8 +1231,8 @@ var
               if not ReadCategory(Pattern,EscapeAt,Length(Pattern),ClassCategories,PropertyKind) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
-              ContainsLF:=MatchesSpecialProperty(PropertyKind,10) or (ScalarCategory(10) in ClassCategories);
-              BranchLineSafe:=BranchLineSafe and (ContainsLF=(Pattern[I+1]='P'));
+              ContainsLineBreak:=MatchesSpecialProperty(PropertyKind,Ord(LineBreak)) or (ScalarCategory(Ord(LineBreak)) in ClassCategories);
+              BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=(Pattern[I+1]='P'));
               Continue;
             end;
             if not InClass and (Pattern[I+1] in ['x','o','0','N']) then
@@ -1230,7 +1241,7 @@ var
               if not ReadNumericEscape(Pattern,EscapeAt,Length(Pattern),CodePoint) then Exit;
               SkipThrough:=EscapeAt-1;
               BranchHasAtom:=True;
-              BranchLineSafe:=BranchLineSafe and (CodePoint<>10);
+              BranchLineSafe:=BranchLineSafe and (CodePoint<>Ord(LineBreak));
               Continue;
             end;
             if not InClass and
@@ -1245,7 +1256,7 @@ var
             if not InClass and not (Pattern[I+1] in ['A','G','Z','z','b','B']) then BranchHasAtom:=True;
             if not InClass then
               BranchLineSafe:=BranchLineSafe and
-                ((Pattern[I+1] in ((LiteralEscapeBytes-[#10])+['b','B','d','w','S','t','h','V'])) or
+                ((Pattern[I+1] in ((LiteralEscapeBytes-[LineBreak])+['b','B','d','w','S','t','h','V'])) or
                  ((I=Start) and (Pattern[I+1]='A')) or AbsoluteEnd);
           end;
           Escaped:=True;
@@ -1264,14 +1275,14 @@ var
           begin
             InClass:=False;
             BranchHasAtom:=True;
-            if not ParseBracketClass(Pattern,ClassStart,I,Directive<>'',ClassBytes,PropertyKinds,
+            if not ParseBracketClass(Pattern,ClassStart,I,Pos('(*UCP)',Directive)>0,ClassBytes,PropertyKinds,
               ClassRanges,ClassCategories,Negated) then Exit;
-            // Keep the line split only when the class cannot match LF.
-            ContainsLF:=(#10 in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,10) or
-              (ScalarCategory(10) in ClassCategories);
+            // Keep the line split only when the class excludes the separator.
+            ContainsLineBreak:=(LineBreak in ClassBytes) or MatchesSpecialPropertyClass(PropertyKinds,Ord(LineBreak)) or
+              (ScalarCategory(Ord(LineBreak)) in ClassCategories);
             for Range in ClassRanges do
-              if (Range.First<=10) and (Range.Last>=10) then ContainsLF:=True;
-            BranchLineSafe:=BranchLineSafe and (ContainsLF=Negated);
+              if (Range.First<=Ord(LineBreak)) and (Range.Last>=Ord(LineBreak)) then ContainsLineBreak:=True;
+            BranchLineSafe:=BranchLineSafe and (ContainsLineBreak=Negated);
           end;
           Continue;
         end;
@@ -1346,7 +1357,7 @@ var
       AllStartAnchored:=AllStartAnchored and
         (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
       // Only split patterns whose branches cannot consume a line break.
-      BranchLineSafe:=BranchLineSafe and (Pos(#10,Candidate)=0);
+      BranchLineSafe:=BranchLineSafe and (Pos(LineBreak,Candidate)=0);
       LineStartAnchored:=LineStartAnchored and BranchLineSafe and
         ((Candidate[1]='^') or (Copy(Candidate,1,2)=#92+'A'));
       // An empty suffix can match again at the end of a consuming match.
@@ -1378,7 +1389,7 @@ var
       Output:='';
       LineStart:=1;
       repeat
-        if MultilineLines then LineEnd:=PosEx(#10,Value,LineStart) else LineEnd:=0;
+        if MultilineLines then LineEnd:=PosEx(LineBreak,Value,LineStart) else LineEnd:=0;
         if LineEnd=0 then LineEnd:=Length(Value)+1;
         LinePattern:=Directive;
         EmptyEndPattern:=Directive;
@@ -1444,7 +1455,7 @@ var
         if Length(Output)+Length(Candidate)+Ord(LineEnd<=Length(Value))>OutputLimit then Exit;
         Output:=Output+Candidate;
         if LineEnd>Length(Value) then Break;
-        Output:=Output+#10;
+        Output:=Output+LineBreak;
         LineStart:=LineEnd+1;
       until False;
       Exit(True);

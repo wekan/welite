@@ -812,6 +812,8 @@ begin
     '(start\n\d+)$|(cat)$','g','[$1/$2]','prefix'+#10+'[start'+#10+'456/]');
   ExpectReplacement('prefix:'+ #10 +'456',
     '(:.*)$|(cat)$','gs','[$1/$2]','prefix[:'+#10+'456/]');
+  ExpectReplacement('12'+#13+'a'+#10+'b'+#13+'34',
+    '(*CR)^(\d+)$|^(.+b)$','gm','[$1/$2]','[12/]'+#13+'[/a'+#10+'b]'+#13+'[34/]');
   ExpectReplacement('---left !!!right','-{3}(left)|!{3}(right)','g','[$1:$2]','[left:] [:right]');
   ExpectReplacement('head'+#10+#10+'left'+#10+'---right',
     '^head'+#10+'{2}(left)$|^-{3}(right)$','gm','[$1:$2]','[left:]'+#10+'[:right]');
