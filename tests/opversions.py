@@ -52,7 +52,7 @@ def run(request, token, db):
                 'version': version_link(3), 'targetVersions': [],
                 'parent': {'href': '/api/v3/work_packages/1'},
             }),
-            dict(id=3, subject='Legacy', description={'raw': ''}, _links={'version': version_link(1)}),
+            dict(id=3, subject='Legacy', spentTime='P' + '1' + '0' * 305 + 'D', description={'raw': ''}, _links={'version': version_link(1)}),
             dict(id=4, subject='Label target', wekanLabels=['version:First']),
         ],
     }}
@@ -129,6 +129,8 @@ def run(request, token, db):
         relations = multiple['_embedded']['relations']
         cleared = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Cleared')
         assert 'spentTime' not in cleared, cleared
+        legacy = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Legacy')
+        assert 'spentTime' not in legacy, legacy
         assert cleared['wekanSourceParent'] is None, cleared
         assert cleared['_links']['parent'] == {'href': f"/api/v3/work_packages/{multiple['id']}"}, cleared
         assert relations == [{'_type': 'Relation', 'type': 'duplicates', '_links': {
