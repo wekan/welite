@@ -84,7 +84,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Captured alternatives accept variable-width shorthand atoms in first-match
   replacement and in global line-anchored replacement when the atoms cannot
   consume line breaks. The same line-anchored replacement handles bracket
-  classes that exclude LF, escaped punctuation and dot without dot-all.
+  classes that exclude LF, escaped punctuation and dot without dot-all. This
+  includes negated classes and classes beginning with a literal `]`.
 
 ## Closed sprint history in Jira imports
 

@@ -1135,7 +1135,7 @@ var
   end;
 
   function ReplaceAlternatives:Boolean;
-  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
+  var I,Start,Depth,Total,Branch,Offset,J,Number,Digits,Closing,ClassStart,ClassFirstMember,MatchAt,FirstAt,FirstBranch,FirstOffset,LineStart,LineEnd:Integer;
     Parts,Names:TStringArray; Counts:array of Integer;
     Candidate,BranchReplacement,Name,LinePattern,LineFlags,Line:string;
     Marker:Char;
@@ -1183,7 +1183,7 @@ var
         end;
         if InClass then
         begin
-          if Pattern[I]=']' then
+          if (Pattern[I]=']') and (I>ClassFirstMember) then
           begin
             InClass:=False;
             if not ParseBracketClass(Pattern,ClassStart,I,False,ClassBytes,PropertyKinds,
@@ -1196,9 +1196,11 @@ var
         end;
         if Pattern[I]='[' then
         begin
-          if (I=Length(Pattern)) or (Pattern[I+1] in [']','^','[']) then Exit;
-          InClass:=True;
           ClassStart:=I;
+          ClassFirstMember:=I+1;
+          if Copy(Pattern,ClassFirstMember,1)='^' then Inc(ClassFirstMember);
+          if (ClassFirstMember>Length(Pattern)) or (Pattern[ClassFirstMember]='[') then Exit;
+          InClass:=True;
           Continue;
         end;
         case Pattern[I] of
