@@ -15743,6 +15743,17 @@ begin
           ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+'); ';
         if Input.Find('scrumTransfer')<>nil then Sql:=Sql+ImportedListCredential(ListId);
       end;
+      if (DefaultList='') and (TargetBoard<>'') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
+      begin
+        ListPosition:=' FROM lists WHERE boardId='+Board+' AND archived=0 AND deletedAt IS NULL'+
+          ' AND COALESCE(swimlaneId,'''') IN ('''','+QuotedStr(DefaultLane)+')';
+        Rows:=T.Db.Query('SELECT id'+ListPosition+' ORDER BY sort,id LIMIT 1;');
+        if Length(Rows)=1 then
+        begin
+          DefaultList:=Rows[0][0];
+          Guard:=Guard+' AND EXISTS(SELECT 1'+ListPosition+' AND id='+QuotedStr(DefaultList)+')';
+        end;
+      end;
       if (DefaultList='') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
       begin
         DefaultList:=NewId;
@@ -16233,15 +16244,15 @@ begin
     not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONArray) then
   begin SendError(aResponse,400,'Invalid scoped import'); Exit; end;
   Target:=TJSONObject(Args.Items[0]);
-  if (Target.Count<>2) or not (Target.Find('boardId') is TJSONString) or
-    not ((Target.Find('listId') is TJSONString) or (Target.Find('swimlaneId') is TJSONString) or
-      (Target.Find('cardId') is TJSONString)) then
+  if not (Target.Find('boardId') is TJSONString) or (Target.Count>2) or
+    ((Target.Count=2) and not ((Target.Find('listId') is TJSONString) or
+      (Target.Find('swimlaneId') is TJSONString) or (Target.Find('cardId') is TJSONString))) then
   begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
   BoardId:=Target.Strings['boardId'];
   ListId:=Target.Get('listId','');
   LaneId:=Target.Get('swimlaneId','');
   CardId:=Target.Get('cardId','');
-  if (BoardId='') or ((ListId='') and (LaneId='') and (CardId='')) or (Pos(#0,BoardId)>0) or
+  if (BoardId='') or ((Target.Count=2) and (ListId='') and (LaneId='') and (CardId='')) or (Pos(#0,BoardId)>0) or
     (Pos(#0,ListId)>0) or (Pos(#0,LaneId)>0) or (Pos(#0,CardId)>0) then
   begin SendError(aResponse,400,'Invalid scoped import destination'); Exit; end;
   if SharedSettingOn(Tenant.Db,'disableAllImport') then

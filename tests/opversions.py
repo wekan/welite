@@ -590,6 +590,26 @@ def run(request, token, db):
     assert placement == (target_list, active_lane), placement
 
     with sqlite3.connect(db) as con:
+        con.execute("INSERT INTO lists(id,boardId,swimlaneId,title,sort,archived,createdAt) "
+                    "VALUES('scoped-old-list',?,?,'Archived first',-100,1,'2026-12-01')", (board, active_lane))
+        fallback_list, = con.execute(
+            "SELECT id FROM lists WHERE boardId=? AND archived=0 AND deletedAt IS NULL "
+            "AND COALESCE(swimlaneId,'') IN ('',?) ORDER BY sort,id LIMIT 1", (board, active_lane)).fetchone()
+        list_count, = con.execute('SELECT COUNT(*) FROM lists WHERE boardId=?', (board,)).fetchone()
+    status, _, body = request('POST', '/_methods/importScoped',
+                              json.dumps([{'boardId': board}, {
+                                  'title': 'Board placement',
+                                  'cards': [{'_id': 'fallback', 'title': 'Board fallback card'}],
+                              }, ['board-header']]).encode(),
+                              extra_headers={'Cookie': 'meteor_login_token=' + token})
+    assert status == 200 and 'result' in json.loads(body), (status, body)
+    with sqlite3.connect(db) as con:
+        placement = con.execute("SELECT listId,swimlaneId FROM cards WHERE boardId=? AND title='Board fallback card'",
+                                (board,)).fetchone()
+        count, = con.execute('SELECT COUNT(*) FROM lists WHERE boardId=?', (board,)).fetchone()
+    assert placement == (fallback_list, active_lane) and count == list_count, (placement, count)
+
+    with sqlite3.connect(db) as con:
         fallback_card, = con.execute(
             "SELECT id FROM cards WHERE boardId=? AND title='Active fallback card'", (board,)).fetchone()
     for table, parent in [('lists', target_list), ('swimlanes', active_lane)]:
