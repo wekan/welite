@@ -589,6 +589,28 @@ def run(request, token, db):
                                 (board,)).fetchone()
     assert placement == (target_list, active_lane), placement
 
+    with sqlite3.connect(db) as con:
+        fallback_card, = con.execute(
+            "SELECT id FROM cards WHERE boardId=? AND title='Active fallback card'", (board,)).fetchone()
+    for table, parent in [('lists', target_list), ('swimlanes', active_lane)]:
+        with sqlite3.connect(db) as con:
+            con.execute(f'UPDATE {table} SET archived=1 WHERE id=?', (parent,))
+        try:
+            status, _, body = request('POST', '/_methods/importScoped',
+                                      json.dumps([{'boardId': board, 'cardId': fallback_card}, {
+                                          'title': 'Archived parent destination',
+                                          'cards': [{'_id': 'unplaced', 'title': 'Unplaced archived-parent card'}],
+                                      }, ['board-header']]).encode(),
+                                      extra_headers={'Cookie': 'meteor_login_token=' + token})
+            assert status == 404, (table, status, body)
+            with sqlite3.connect(db) as con:
+                count, = con.execute("SELECT COUNT(*) FROM cards WHERE boardId=? AND title='Unplaced archived-parent card'",
+                                     (board,)).fetchone()
+            assert count == 0, (table, count)
+        finally:
+            with sqlite3.connect(db) as con:
+                con.execute(f'UPDATE {table} SET archived=0 WHERE id=?', (parent,))
+
     status, _, body = request('POST', '/_methods/importScoped',
                               json.dumps([{'boardId': board, 'swimlaneId': 'scoped-archived-lane'}, {
                                   'title': 'Archived swimlane destination',
