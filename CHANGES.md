@@ -8,7 +8,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Write SQL statements on separate script lines so SQLite shell bail stops
   before a later COMMIT when a transaction guard fails. A regression test
-  verifies that the preceding update rolls back.
+  verifies that the preceding update rolls back. The CLI script test also
+  compiles a multi-statement trigger containing a quoted semicolon. Read
+  snapshot tests pass with linked and CLI SQLite.
 
 ## Portable Float Map attachment previews
 

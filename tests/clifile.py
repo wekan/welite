@@ -49,6 +49,14 @@ os.execv(os.environ['WLCLI_REAL'],[os.environ['WLCLI_REAL'],*sys.argv[1:]])
     result=subprocess.run([str(build/'sjsql'),str(database),'exec'],input=failed,env=env,capture_output=True,text=True,cwd=tmp)
     assert result.returncode==0 and result.stdout.strip()=='error', (result.stdout,result.stderr)
     assert subprocess.check_output([real,str(database),'SELECT v FROM rollback_probe;'],text=True).strip()=='1'
+    trigger = ("CREATE TRIGGER rollback_probe_update AFTER UPDATE ON rollback_probe BEGIN "
+               "SELECT 'semicolon; in a string'; SELECT NEW.v; END;")
+    result = subprocess.run([str(build/'sjsql'), str(database), 'exec'], input=trigger,
+                            env=env, capture_output=True, text=True, cwd=tmp)
+    assert result.returncode == 0 and result.stdout.strip() == 'ok', (result.stdout, result.stderr)
+    assert subprocess.check_output([real, str(database),
+                                    "SELECT count(*) FROM sqlite_master WHERE name='rollback_probe_update';"],
+                                   text=True).strip() == '1'
     # Failure to spawn the configured CLI must also remove the prepared SQL file.
     missing=dict(env,PATH=str(tmp/'missing'))
     result=subprocess.run([str(build/'sjsql'),str(tmp/'failed.db'),'exec'],input='SELECT 1;',env=missing,capture_output=True,text=True,cwd=tmp)
