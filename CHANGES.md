@@ -7,7 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## Wider String Template repeats
 
 - Accept repeat counts above 1,000 in the portable matcher, including
-  the named capture in a repeated 1,200-character literal block.
+  the named capture in a repeated 1,200-character literal block. Verify
+  1,200 iterations of a short literal block in both regex engines.
 
 ## Closed sprint history in Jira imports
 
