@@ -7,6 +7,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 ## OpenProject card update timestamps
 
 - Include the card modification timestamp as `updatedAt` when exporting dates.
+  Verify that an imported offset timestamp survives HTTP export and reimport
+  as the equivalent UTC instant.
 
 ## OpenProject target versions
 

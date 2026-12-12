@@ -24,7 +24,7 @@ def run(request, token, db):
             dict(id=4, name='Second', status='closed'),
         ],
         'elements': [
-            dict(id=1, subject='Multiple', updatedAt='2026-12-01T10:00:00.000Z', description={'raw': ''},
+            dict(id=1, subject='Multiple', updatedAt='2026-12-01T11:00:00+01:00', description={'raw': ''},
                  _embedded={'targetVersions': {'elements': [dict(id=2, name='Second', status='locked', sharing='tree')]}}, _links={
                 'version': version_link(3),
                 'targetVersions': [{'title': 'Second'}, version_link(1), version_link(2)],
@@ -45,6 +45,8 @@ def run(request, token, db):
         assert status == 200, (attempt, status, body)
         payload = json.loads(body)
         versions = payload['_embedded']['versions']
+        multiple = next(row for row in payload['_embedded']['elements'] if row['subject'] == 'Multiple')
+        assert multiple['updatedAt'] == '2026-12-01T10:00:00.000Z', multiple
         assert { (row['status'], row.get('sharing')) for row in versions if row['name'] == 'Second'} == {('locked', 'tree'), ('closed', None)}, versions
         links = {row['subject']: row['_links'] for row in payload['_embedded']['elements']}
         assert [version['title'] for version in links['Multiple']['targetVersions']] == ['Second', 'First'], links
@@ -52,10 +54,6 @@ def run(request, token, db):
         assert 'version' not in links['Cleared'] and 'targetVersions' not in links['Cleared'], links
         assert links['Legacy']['version']['title'] == 'First', links
     print('PASS: OpenProject target versions survive native HTTP import, export and reimport')
-    with sqlite3.connect(db) as con:
-        con.execute("UPDATE cards SET modifiedAt=? WHERE boardId=? AND title='Multiple'",
-                    ('2026-12-01T10:00:00.000Z', board))
-
     with sqlite3.connect(db) as con:
         con.execute("UPDATE cards SET extra_json=json_remove(extra_json,'$.scrum') WHERE boardId=?", (board,))
     status, _, body = request('GET', f'/api/boards/{board}/export/openproject?' + query)
