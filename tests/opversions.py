@@ -390,6 +390,22 @@ def run(request, token, db):
         assert [row['name'] for row in reference[restored_key]] == ['Previous sprint'], reference
 
 
+        ambiguous = {'issues': [
+            dict(id=100, key='DEMO-1', fields=dict(summary='First parent', subtasks=[dict(id=102), dict(id=103)])),
+            dict(id=101, key='DEMO-2', fields=dict(summary='Second parent', subtasks=[dict(id=102), dict(id=103)])),
+            dict(id=102, fields=dict(summary='Ambiguous child')),
+            dict(id=103, fields=dict(summary='Explicit child', parent=dict(id=101))),
+        ]}
+        status, _, body = request('POST', '/api/boards/import?' + urlencode(dict(token=token, source='jira')),
+                                  json.dumps(ambiguous).encode())
+        assert status == 200, (status, body)
+        ambiguous_id = json.loads(body)['_id']
+        status, _, body = request('GET', f'/api/boards/{ambiguous_id}/export?' + urlencode(dict(token=token)))
+        assert status == 200, (status, body)
+        rows = {card['title']: card for card in json.loads(body)['cards']}
+        assert not rows['Ambiguous child'].get('parentId'), rows
+        assert rows['Explicit child']['parentId'] == rows['Second parent']['_id'], rows
+
     finally:
         with sqlite3.connect(db) as con:
             con.execute("DELETE FROM _wl_scrum_sprints WHERE id='jira-history-fixture' AND boardId=?", (board,))

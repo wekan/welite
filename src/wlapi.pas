@@ -8364,7 +8364,10 @@ begin
     begin
       if not (Issues.Items[I] is TJSONObject) then raise EConvertError.Create('Invalid Jira issue');
       Issue:=TJSONObject(Issues.Items[I]); JiraFields:=Obj(Issue,'fields');
-      Id:=Issue.Get('id',Issue.Get('key',''));
+      Id:=Str(Issue,'key');
+      Value:=Issue.Find('id');
+      if (Value<>nil) and (Value.JSONType in [jtString,jtNumber]) and (Value.AsString<>'') then
+        Id:=Value.AsString;
       if (Id='') or (Trim(Str(JiraFields,'summary'))='') then raise EConvertError.Create('Invalid Jira issue identity');
       if Title='' then Title:=Str(Obj(JiraFields,'project'),'name');
       Name:=Str(Obj(JiraFields,'status'),'name');
