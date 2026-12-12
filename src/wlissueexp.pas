@@ -725,7 +725,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     finally Seen.Free; Targets.Free; end;
   end;
 
-  procedure AddDuration(const Key:string; Value:TJSONData; AllowZero:Boolean);
+  procedure AddDuration(const Key,Pattern:string; Value:TJSONData; AllowZero:Boolean);
   var Hours:Double; Decimal:TFormatSettings;
   begin
     if not (Value is TJSONNumber) then Exit;
@@ -733,7 +733,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     if IsNan(Hours) or IsInfinite(Hours) or (Hours<0) or (Hours>MaxDouble/100) or
       ((Hours=0) and not AllowZero) then Exit;
     Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
-    Entry.Add(Key,'PT'+FormatFloat('0.##',Hours,Decimal)+'H');
+    Entry.Add(Key,'PT'+FormatFloat(Pattern,Hours,Decimal)+'H');
   end;
 
   procedure AddNumericField(Fields:TJSONObject; const Name,Key:string; Maximum:Double);
@@ -751,7 +751,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     if Definitions=nil then Exit;
     Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
     try
-      AddDuration('estimatedTime',Fields.Find('Estimated time (hours)'),True);
+      AddDuration('estimatedTime','0.##',Fields.Find('Estimated time (hours)'),True);
       AddNumericField(Fields,'Progress (%)','percentageDone',100);
       AddNumericField(Fields,'Story points','storyPoints',MaxDouble);
       for K:=0 to Fields.Count-1 do
@@ -894,7 +894,7 @@ begin
       AddLabels;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Entry.Add('wekanSwimlane',Name);
-      AddDuration('spentTime',Card.Find('spentTime'),False);
+      AddDuration('spentTime','0.####',Card.Find('spentTime'),False);
       if Positions.Find(CardId)<>nil then Entry.Add('position',Positions.Integers[CardId]);
       Planning:=Card.Get('scrum',TJSONObject(nil));
       if Planning<>nil then

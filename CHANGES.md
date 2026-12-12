@@ -4,6 +4,11 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## OpenProject elapsed time
+
+- Export positive elapsed hours to four decimal places in OpenProject work
+  package durations.
+
 ## OpenProject parent links
 
 - Mark parent links that use export-local work package IDs so importers can
