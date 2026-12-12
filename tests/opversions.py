@@ -240,6 +240,7 @@ def run(request, token, db):
         row = next(row for row in jira['issues'] if row['fields']['summary'] == 'Multiple')
         assert row['wekanCardKind'] == 'story' and row['wekanSplitDone'] is True, row
         assert row['wekanBlocked'] is True and row['wekanBlockedReason'] == 'Waiting for review', row
+        assert {'name': 'Ready', 'color': '#994466'} in jira['wekanLabelColors'], jira
         assert {check['title'] for check in row['wekanChecklists']} == {'Review', 'Empty checklist'}, row
         assert row['wekanDueComplete'] is True, row
         assert row['wekanCardDates']['reminderAt'] == '2026-12-02T08:00:00.000Z', row
@@ -322,6 +323,8 @@ def run(request, token, db):
         assert status == 200, (status, body)
         native = json.loads(body)
         restored_card = next(row for row in native['cards'] if row['title'] == 'Multiple')
+        assert any(label['name'] == 'Ready' and label['color'] == '#994466'
+                   and label['_id'] in restored_card['labelIds'] for label in native['labels']), native['labels']
         assert restored_card['cardKind'] == 'story' and restored_card['splitDone'] is True, restored_card
         assert any(lane['_id'] == restored_card['swimlaneId'] and lane['title'] == 'Delivery'
                    for lane in native['swimlanes']), restored_card

@@ -3788,7 +3788,8 @@ begin
     'mslists': Result := MicrosoftListsBoard(Payload);
     'taiga': Result := TaigaBoard(Payload);
     'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum,
-      (Fields='') or (Pos(',dates,',SelectedFields)>0));
+      (Fields='') or (Pos(',dates,',SelectedFields)>0),
+      (Fields='') or (Pos(',labels,',SelectedFields)>0));
     'openproject':
       begin
         Payload.Delete('description');
@@ -8331,6 +8332,18 @@ begin
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
+    Data:=nil;
+    if Source is TJSONObject then Data:=TJSONObject(Source).Find('wekanLabelColors');
+    if Data is TJSONArray then for J:=0 to Data.Count-1 do
+    begin
+      if not (Data.Items[J] is TJSONObject) then Continue;
+      Entry:=TJSONObject(Data.Items[J]);
+      Name:=Str(Entry,'name'); Text:=Str(Entry,'color');
+      if (Trim(Name)='') or (ResolveColor(Text)='') then Continue;
+      I:=Labels.Count;
+      AddNamed(Labels,Name,'name',Name,'');
+      if Labels.Count>I then Labels.Objects[I].Add('color',Text);
+    end;
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
     Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
     Items:=TJSONArray.Create; Board.Add('checklistItems',Items);

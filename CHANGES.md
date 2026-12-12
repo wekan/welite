@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Jira label colors
+
+- Preserve label colors across Jira JSON import and export.
+
 ## Jira checklists
 
 - Preserve named and empty checklists across Jira JSON import and export.

@@ -7,7 +7,7 @@ interface
 uses fpjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True; IncludeLabels:Boolean=True):string;
 function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean; IncludeDates:Boolean=True):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
@@ -101,9 +101,9 @@ procedure AddPortableChecklists(Board,Entry,People:TJSONObject; const CardId:str
     if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
   end;
 
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates:Boolean):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
-  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers:TJSONArray;
+  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
   I,J,EstimateMappings,NextField:Integer;
@@ -470,6 +470,19 @@ begin
       end;
     end;
     IndexNames(Board.Get('labels',TJSONArray(nil)),'name',Labels);
+    if IncludeLabels then
+    begin
+      Values:=Board.Get('labels',TJSONArray(nil));
+      LabelColors:=TJSONArray.Create;
+      if Values<>nil then for I:=0 to Values.Count-1 do
+      begin
+        Row:=Values.Objects[I];
+        Name:=Row.Get('name','');
+        if (Name<>'') and (Row.Get('color','')<>'') then
+          LabelColors.Add(TJSONObject.Create(['name',Name,'color',Row.Get('color','')]));
+      end;
+      if LabelColors.Count>0 then Output.Add('wekanLabelColors',LabelColors) else LabelColors.Free;
+    end;
     Values:=Board.Arrays['customFields'];
     for I:=0 to Values.Count-1 do
     begin
