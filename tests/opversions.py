@@ -576,6 +576,8 @@ def run(request, token, db):
                                                       'watchers': [watcher, watcher, outsider],
                                                       'members': [watcher, watcher, outsider],
                                                       'assignees': [watcher, outsider],
+                                                      'requesters': [watcher, watcher, outsider],
+                                                      'assigners': [watcher, outsider],
                                                       'color': '#245789', 'cardKind': 'story', 'splitDone': True,
                                                       'flow': {'blocked': True, 'blockedReason': 'Waiting for review'},
                                                       'reminderAt': '2026-12-02T09:00:00+01:00', 'dueAt': '2026-12-10', 'dueComplete': True}],
@@ -620,6 +622,7 @@ def run(request, token, db):
         assert color == '#245789' and stored.get('cardKind') == 'story', (color, stored)
         assert stored.get('splitDone') is True, stored
         assert stored.get('flow') == dict(blocked=True, blockedReason='Waiting for review'), stored
-        assert stored.get('watchers') == expected, stored
+        for field in ('watchers', 'requesters', 'assigners'):
+            assert stored.get(field) == expected, (field, stored)
         assert stored.get('reminderAt') == ('2026-12-02T08:00:00.000Z' if 'dates' in fields else None), stored
     print('PASS: existing-board imports preserve destination watchers and reminder dates by field selection')

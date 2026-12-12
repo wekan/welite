@@ -74,7 +74,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card members and assignees in existing-board imports
 
-- Preserve card members and assignees who are active destination board members when People is selected.
+- Preserve card members, assignees, requesters, assigners and watchers who are active destination board members when People is selected.
 
 ## Card appearance in existing-board imports
 

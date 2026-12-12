@@ -14295,7 +14295,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         begin
           if not (Source.Items[K] is TJSONString) then raise EConvertError.Create('Invalid card participant');
           LocalId:=MemberMap.Get(Source.Items[K].AsString,'');
-          if (LocalId='') and (ScopedBoard<>'') and MatchStr(Field,['members','assignees','watchers']) then
+          if (LocalId='') and (ScopedBoard<>'') then
             LocalId:=Source.Items[K].AsString;
           if Pos(#0,LocalId)>0 then Continue;
           if (LocalId<>'') and (Selected.IndexOf(LocalId)<0) then Selected.Add(LocalId);
@@ -14315,14 +14315,17 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           for K:=0 to Selected.Count-1 do Items.Add(Selected[K]);
         end;
       end;
-      Items:=Extra.Get('watchers',TJSONArray(nil));
-      if Items<>nil then
+      for Field in ['watchers','requesters','assigners'] do
       begin
-        Sql:=Sql+'UPDATE cards SET extra_json=json_set(extra_json,''$.watchers'',json(('+
+        if (Field<>'watchers') and (ScopedBoard='') then Continue;
+        Items:=Extra.Get(Field,TJSONArray(nil));
+        if Items=nil then Continue;
+        Sql:=Sql+'UPDATE cards SET extra_json=json_set(extra_json,'+QuotedStr('$.'+Field)+',json(('+
           'SELECT json_group_array(w.value) FROM json_each('+QuotedStr(Items.AsJSON)+') w '+
           'WHERE EXISTS(SELECT 1 FROM board_members bm WHERE bm.boardId='+Board+
-          ' AND bm.userId=w.value)))) WHERE id='+QuotedStr(Id)+' AND boardId='+Board+'; ';
-        Extra.Delete('watchers');
+          ' AND bm.userId=w.value'+IfThen(ScopedBoard<>'',' AND bm.isActive=1','')+')))) WHERE id='+
+          QuotedStr(Id)+' AND boardId='+Board+'; ';
+        Extra.Delete(Field);
       end;
       if Extra.Count>0 then
         Sql:=Sql+'UPDATE cards SET extra_json=json_patch(extra_json,'+QuotedStr(Extra.AsJSON)+
