@@ -73,8 +73,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 - Include blocked status and reason in OpenProject exports. Export
   anonymization rewrites mentions in the reason. HTTP tests with linked
   and CLI SQLite verify blocked metadata, and the anonymization test verifies
-  that mentions in the blocked reason are rewritten. The linked SQLite HTTP
-  test also verifies that blocked status and reason survive reimport.
+  that mentions in the blocked reason are rewritten. HTTP tests on both
+  SQLite backends also verify that blocked status and reason survive reimport.
 
 ## OpenProject target version labels
 
