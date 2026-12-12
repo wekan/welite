@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## OpenProject split completion
+
+- Preserve the completion marker for split cards across OpenProject import and export.
+
 ## OpenProject card kinds
 
 - Preserve Story and Task card kinds on OpenProject import and export. The

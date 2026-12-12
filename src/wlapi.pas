@@ -7536,6 +7536,8 @@ begin
       if Value is TJSONString then Card.Add('color',Value.Clone);
       Name:=Str(Package,'wekanCardKind');
       if MatchStr(Name,['story','task']) then Card.Add('cardKind',Name);
+      Value:=Package.Find('wekanSplitDone');
+      if (Value is TJSONBoolean) and Value.AsBoolean then Card.Add('splitDone',True);
       Value:=Package.Find('wekanBlocked');
       if (Value is TJSONBoolean) and Value.AsBoolean then
         Card.Add('openProjectFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Package,'wekanBlockedReason')]));
@@ -14447,6 +14449,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if MatchStr(Key,['daily','weekly','monthly']) then Extra.Add('recurrenceInterval',Key);
       if SourceFormat='openproject' then
       begin
+        Field:=Entry.Find('splitDone');
+        if (Field is TJSONBoolean) and Field.AsBoolean then Extra.Add('splitDone',True);
         Field:=Entry.Find('openProjectFlow');
         if Field is TJSONObject then Extra.Add('flow',Field.Clone);
       end;

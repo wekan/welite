@@ -979,6 +979,8 @@ begin
       if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
       Name:=Card.Get('cardKind','');
       if (Name='story') or (Name='task') then Entry.Add('wekanCardKind',Name);
+      Values:=Card.Find('splitDone');
+      if (Values is TJSONBoolean) and Values.AsBoolean then Entry.Add('wekanSplitDone',True);
       Flow:=Card.Get('flow',TJSONObject(nil));
       if (Flow<>nil) and Flow.Get('blocked',False) then
       begin

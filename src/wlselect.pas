@@ -450,8 +450,8 @@ const Roots:array[0..8] of string=('swimlanes','lists','cards','card_comments','
   ExportKeys:array[0..8] of string=('swimlanes','lists','cards','comments','checklists','checklistItems','customFields','attachments','activities');
   // Inline array constructors can truncate later strings to the first literal's width.
   CardPeople:array[0..1] of string=('members','assignees');
-  CardExtraFields:array[0..16] of string=('vote','poker','stickers','locations','parentIds','attachedCardIds','scrum',
-    'requesters','assigners','targetId_gantt','linkType_gantt','linkId_gantt','recurrenceInterval','watchers','reminderAt','flow','cardKind');
+  CardExtraFields:array[0..17] of string=('vote','poker','stickers','locations','parentIds','attachedCardIds','scrum',
+    'requesters','assigners','targetId_gantt','linkType_gantt','linkId_gantt','recurrenceInterval','watchers','reminderAt','flow','cardKind','splitDone');
   FieldSettings:array[0..2] of string=('currencyCode','stringtemplateFormat','stringtemplateSeparator');
   AttachmentFields:array[0..4] of string=('size','uploadedAt','uploadedAtOstrio','createdAt','userId');
   CardUserFields:array[0..4] of string=('members','assignees','requesters','assigners','watchers');
