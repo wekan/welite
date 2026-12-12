@@ -425,7 +425,8 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
 
 begin
   Issues:=TJSONArray.Create;
-  Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),'issues',Issues]);
+  Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),
+    'wekanTextFormat','markdown','issues',Issues]);
   Lists:=TJSONObject.Create; Lanes:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
   Categories:=TJSONObject.Create; Releases:=TJSONObject.Create; DisplayNames:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;

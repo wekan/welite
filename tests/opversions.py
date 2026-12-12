@@ -290,7 +290,7 @@ def run(request, token, db):
             completeDate='unavailable')
 
         jira_issue['wekanDueComplete'] = False
-        jira['wekanTextFormat'] = 'markdown'
+        assert jira['wekanTextFormat'] == 'markdown'
         jira_issue['wekanListName'] = 'Original list'
         jira_issue['changelog'] = dict(histories=[
             dict(created='2026-11-20T10:00:00.000+0200', items=[dict(field='Sprint', **{'from': ''})]),

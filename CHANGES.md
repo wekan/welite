@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Jira export text format
+
+- Mark exported Jira JSON as WeKan Markdown so compatible importers preserve original card titles and portable metadata.
+
 ## Jira list placement
 
 - Restore original board lists from WeKan Jira JSON exports when a list name differs from the Jira status.
