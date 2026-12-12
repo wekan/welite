@@ -24,7 +24,7 @@ def run(request, token, db):
         'from': {'href': '/api/v3/work_packages/1'}, 'to': {'href': '/api/v3/work_packages/2'}}}
     limit = dict(title='Empty list', value=7.5, enabled=False, soft=True)
     payload = {'description': {'raw': 'Project overview'}, 'wekanBoardLabels': [dict(name='Unused', color='#012345')],
-               'wekanListLimits': [limit], 'wekanListColors': [dict(title='Empty list', color='#994466')],
+               'wekanListLimits': [limit, dict(title='Review', value=1e20, enabled=True, soft=True)], 'wekanListColors': [dict(title='Empty list', color='#994466')],
                'wekanLists': ['Empty list', 'Review'], 'wekanSwimlanes': ['Empty lane', 'Delivery'],
                'wekanSwimlaneColors': [dict(title='Empty lane', color='#245789')], '_embedded': {
         'sprints': {'elements': [
@@ -75,6 +75,10 @@ def run(request, token, db):
         if attempt == 0:
             with sqlite3.connect(db) as con:
                 description, = con.execute('SELECT description FROM boards WHERE id=?', (board,)).fetchone()
+                review_limit = con.execute(
+                    "SELECT wip_value,wip_enabled,wip_soft FROM lists WHERE boardId=? AND title='Review'",
+                    (board,)).fetchone()
+                assert review_limit == (1, 0, 0), review_limit
             assert description == 'Project overview', description
             for fields, expected in [('description', {'raw': 'Project overview'}), ('board-header', None)]:
                 selection = urlencode(dict(token=token, fields=fields))

@@ -7681,7 +7681,7 @@ begin
           Relations:=TJSONObject(Value).Find('value');
           if not (Relations is TJSONNumber) then Continue;
           Hours:=Relations.AsFloat;
-          if IsNan(Hours) or IsInfinite(Hours) or (Hours<1) then Continue;
+          if IsNan(Hours) or (Hours<1) or (Hours>9007199254740991) then Continue;
           for J:=0 to Lists.Count-1 do
             if Lists.Objects[J].Get('title','')=Name then
             begin

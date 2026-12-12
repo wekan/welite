@@ -990,13 +990,13 @@ begin
       if Values is TJSONObject then
       begin
         Limit:=TJSONObject(Values).Get('value',0.0);
-        if Limit>=1 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',Limit,
+        if (Limit>=1) and (Limit<=9007199254740991) then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',Limit,
           'enabled',TJSONObject(Values).Get('enabled',False),'soft',TJSONObject(Values).Get('soft',False)]));
       end
       else
       begin
         Limit:=Row.Get('wip_value',0.0);
-        if Limit>=1 then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',Limit,
+        if (Limit>=1) and (Limit<=9007199254740991) then ListLimits.Add(TJSONObject.Create(['title',Row.Get('title',''),'value',Limit,
           'enabled',Row.Get('wip_enabled',0)=1,'soft',Row.Get('wip_soft',0)=1]));
       end;
     end;

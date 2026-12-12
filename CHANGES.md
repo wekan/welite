@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject list limits
 
-- Preserve fractional WIP limits in OpenProject transfer metadata across import, export and reimport.
+- Preserve fractional WIP limits in OpenProject transfer metadata across import, export and reimport. Values outside 1 through 9,007,199,254,740,991 are ignored, matching Weddy’s supported range.
 
 ## Admin HTTP tests
 
