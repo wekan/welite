@@ -43,6 +43,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   Support alternatives anchored only at the start and preserve trailing text.
   For a single unanchored replacement, choose the earliest matching branch.
   Expand only its replacement so other matches cannot exhaust the output limit.
+  Apply the same earliest-match rule to alternatives with multiline anchors.
 
 ## Closed sprint history in Jira imports
 

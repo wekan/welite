@@ -1038,7 +1038,7 @@ var
     Escaped,InClass,HasNames,AllStartAnchored:Boolean;
   begin
     Result:=False;
-    if (Pos('|',Pattern)=0) or (Pos('m',Flags)>0) then Exit;
+    if Pos('|',Pattern)=0 then Exit;
     Escaped:=False;
     InClass:=False;
     Marker:=#1;
@@ -1108,7 +1108,7 @@ var
       Candidate:=Copy(Pattern,Start,I-Start);
       if Candidate='' then Exit;
       AllStartAnchored:=AllStartAnchored and
-        ((Candidate[1]='^') or (Copy(Candidate,1,2)=#92+'A'));
+        (((Candidate[1]='^') and (Pos('m',Flags)=0)) or (Copy(Candidate,1,2)=#92+'A'));
         SetLength(Parts,Length(Parts)+1);
       SetLength(Counts,Length(Parts));
       Parts[High(Parts)]:=Candidate;
