@@ -907,6 +907,12 @@ def run(request, token, db):
         assert (row['width'], row['collapsed']) == (384, 1), row
     archived_export = next(row for row in imported_lists if row['archived'])
     assert archived_export['scrum']['category'] == 'doing', archived_export
+
+    status, _, body = request('GET', f'/api/boards/{board}/export?' +
+                              urlencode(dict(token=token, fields='board-header')))
+    assert status == 200, (status, body)
+    without_scrum = next(row for row in json.loads(body)['lists'] if row['_id'] == archived_export['_id'])
+    assert 'scrum' not in without_scrum and 'scrumTransfer' not in json.loads(body), without_scrum
     assert all(not row.get('scrum', {}).get('category') for row in imported_lists if not row['archived'])
     exported_list = next(row for row in imported_lists if not row['archived'])
     exported_list['title'] = 'Reimported WIP list'
