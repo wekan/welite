@@ -16,7 +16,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   outer range and a required suffix. Verify a standalone named capture with
   a 10,000-character exact literal repeat. Verify standalone lazy bounded
   and open ranges with minimum counts above 1,000. Verify nested and standalone
-  wide repeats of escaped punctuation.
+  wide repeats of escaped punctuation. Verify wide repeats of digit classes
+  and the digit shorthand.
 
 ## Closed sprint history in Jira imports
 
