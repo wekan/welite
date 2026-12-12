@@ -7909,7 +7909,7 @@ type EJiraScrumImport=class(EConvertError);
 
 function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds:TJSONObject;
-  Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints:TJSONArray;
+  Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   Id, ListId, Name, Title, Key, Kind, Text, Author, CheckId, SubtaskTitle, EstimateId, EstimateUnit:string;
   EstimateSeen,OriginalTimeDefined,RemainingTimeDefined:Boolean;
@@ -8344,6 +8344,31 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      Data:=Issue.Find('watchers');
+      if Data is TJSONObject then Data:=TJSONObject(Data).Find('watchers');
+      if not (Data is TJSONArray) then
+      begin
+        Part:=Obj(JiraFields,'watches');
+        if Part<>nil then Data:=Part.Find('watchers');
+      end;
+      if Data is TJSONArray then
+      begin
+        Watchers:=TJSONArray.Create;
+        Card.Add('watchers',Watchers);
+        for J:=0 to TJSONArray(Data).Count-1 do
+        begin
+          Value:=TJSONArray(Data).Items[J];
+          if not (Value is TJSONObject) then Continue;
+          Person:=TJSONObject(Value);
+          for Key in ['accountId','name','key','emailAddress','displayName'] do
+          begin
+            Name:=Str(Person,Key);
+            if Name<>'' then Break;
+          end;
+          Name:=ImportAuthorIdentity(Authors,Name);
+          if Name<>'' then Watchers.Add(Name);
+        end;
+      end;
       Value:=Issue.Find('wekanDueComplete');
       if Value is TJSONBoolean then Card.Booleans['dueComplete']:=Value.AsBoolean;
       Name:=Str(Issue,'wekanSwimlane');

@@ -71,7 +71,7 @@ end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
-  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links:TJSONArray;
+  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
   I,J,EstimateMappings,NextField:Integer;
@@ -480,6 +480,18 @@ begin
         Value:=Card.Find('dueComplete');
         if Value is TJSONBoolean then Issue.Add('wekanDueComplete',Value.AsBoolean)
         else if Value is TJSONNumber then Issue.Add('wekanDueComplete',Value.AsInteger=1);
+      end;
+      if IncludePeople then
+      begin
+        Values:=Card.Get('watchers',TJSONArray(nil));
+        Watchers:=TJSONArray.Create;
+        if Values<>nil then for J:=0 to Values.Count-1 do
+        begin
+          Name:=People.Get(Values.Strings[J],'');
+          if Name<>'' then Watchers.Add(TJSONObject.Create(['name',Name]));
+        end;
+        if Watchers.Count>0 then Issue.Add('watchers',TJSONObject.Create(['watchers',Watchers]))
+        else Watchers.Free;
       end;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Issue.Add('wekanSwimlane',Name);

@@ -68,6 +68,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
   import recovery, and watcher notifications. The suite also passed with
   linked SQLite.
 
+## Jira watchers
+
+- Include card watchers when People is selected in Jira export and resolve Jira watchers through the existing import member mapping.
+
 ## Jira card dates and recurrence
 
 - Preserve start, received, end and reminder dates and supported recurrence across Jira JSON import and export.

@@ -92,6 +92,13 @@ def run(request, token, db):
                 assert result == 200, (fields, result, exported)
                 card = next(row for row in json.loads(exported)['_embedded']['elements'] if row['subject'] == 'Multiple')
                 assert card.get('_embedded', {}).get('watchers') == expected, (fields, card)
+                result, _, exported = request('GET', f'/api/boards/{board}/export/jira?' + selection)
+                assert result == 200, (fields, result, exported)
+                issue = next(row for row in json.loads(exported)['issues'] if row['fields']['summary'] == 'Multiple')
+                if expected is None:
+                    assert 'watchers' not in issue, issue
+                else:
+                    assert {row['name'] for row in issue['watchers']['watchers']} == {'administrator'}, issue
                 result, _, exported = request('GET', f'/api/boards/{board}/export?' + selection)
                 assert result == 200, (fields, result, exported)
                 native = json.loads(exported)
