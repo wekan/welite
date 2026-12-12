@@ -633,6 +633,26 @@ def run(request, token, db):
                             [(lane, list_id) for list_id, lane in original_lists])
 
     with sqlite3.connect(db) as con:
+        active_lists = con.execute('SELECT id FROM lists WHERE boardId=? AND archived=0', (board,)).fetchall()
+        con.executemany('UPDATE lists SET archived=1 WHERE id=?', active_lists)
+    try:
+        status, _, body = request('POST', '/_methods/importScoped',
+                                  json.dumps([{'boardId': board}, {
+                                      'title': 'Missing active list',
+                                      'cards': [{'_id': 'fallback', 'title': 'New default list card'}],
+                                  }, ['board-header']]).encode(),
+                                  extra_headers={'Cookie': 'meteor_login_token=' + token})
+        assert status == 200 and 'result' in json.loads(body), (status, body)
+        with sqlite3.connect(db) as con:
+            placement = con.execute(
+                "SELECT l.swimlaneId,c.swimlaneId FROM cards c JOIN lists l ON l.id=c.listId "
+                "WHERE c.boardId=? AND c.title='New default list card' AND l.archived=0", (board,)).fetchone()
+        assert placement == (active_lane, active_lane), placement
+    finally:
+        with sqlite3.connect(db) as con:
+            con.executemany('UPDATE lists SET archived=0 WHERE id=?', active_lists)
+
+    with sqlite3.connect(db) as con:
         fallback_card, = con.execute(
             "SELECT id FROM cards WHERE boardId=? AND title='Active fallback card'", (board,)).fetchone()
     for table, parent in [('lists', target_list), ('swimlanes', active_lane)]:

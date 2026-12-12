@@ -15771,7 +15771,7 @@ begin
       begin
         DefaultList:=NewId;
         Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES('+QuotedStr(DefaultList)+
-          ','+Board+','+QuotedStr(TargetLane)+',''Default'',0,'+Stamp+'); ';
+          ','+Board+','+QuotedStr(IfThen(TargetBoard<>'',DefaultLane,TargetLane))+',''Default'',0,'+Stamp+'); ';
       end;
       if Arrays[2]<>nil then for J:=0 to Arrays[2].Count-1 do
       begin
