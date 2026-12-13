@@ -7,13 +7,13 @@ interface
 uses fpjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True; IncludeLabels:Boolean=True; IncludeArchived:Boolean=False; Anonymized:Boolean=False):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True; IncludeLabels:Boolean=True; IncludeArchived:Boolean=False; Anonymized:Boolean=False; IncludeDescription:Boolean=True):string;
 function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean; IncludeDates:Boolean=True):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
 implementation
 
-uses Classes, Math, RegExpr, StrUtils, SysUtils, wloutlineexp;
+uses Classes, Math, RegExpr, StrUtils, SysUtils, wloutlineexp, wlsjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
 var C:Char;
@@ -143,7 +143,7 @@ begin
   end;
 end;
 
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived,Anonymized:Boolean):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived,Anonymized,IncludeDescription:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   PortableDropdowns:TJSONArray;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors,AffectedVersions:TJSONArray;
@@ -598,6 +598,57 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     if Limits.Count>0 then Output.Add('wekanListLimits',Limits) else Limits.Free;
   end;
 
+  procedure AddPortableBoardSettings;
+  var Stored,Theme,Container:TJSONObject; Data,Rows:TJSONData;
+    Color,Commitment,Title:string; N,Matches,Limit:Integer;
+    function Setting(const Name:string):TJSONData;
+    begin
+      Result:=Board.Find(Name);
+      if Result=nil then Result:=Stored.Find(Name);
+    end;
+  begin
+    Stored:=ExactObject(Board.Get('settings_json','{}'));
+    try
+      Color:=Board.Get('color','');
+      if Color<>'' then
+      begin
+        Theme:=TJSONObject.Create(['color',Color]);
+        Output.Add('wekanBoardTheme',Theme);
+        Data:=Setting('customThemeColors');
+        if (Data is TJSONArray) and (Data.Count>0) then Theme.Add('customColors',Data.Clone);
+      end;
+      Data:=Setting('announcement');
+      if IncludeDescription and (Data is TJSONObject) then Output.Add('wekanAnnouncement',Data.Clone);
+      Data:=Setting('personWipLimit');
+      if (Data is TJSONNumber) and TryStrToInt(Data.AsString,Limit) and (Limit>=1) and (Limit<=99) then
+        Output.Add('wekanPersonWipLimit',Limit);
+      Data:=Setting('allowsListPolicies');
+      if Data is TJSONBoolean then Output.Add('wekanAllowsListPolicies',Data.Clone);
+      Data:=Setting('allowsSplitLists');
+      if Data is TJSONBoolean then Output.Add('wekanAllowsSplitLists',Data.Clone);
+      Data:=Setting('commitmentListId');
+      if not (Data is TJSONString) or (Data.AsString='') then Exit;
+      Commitment:=Data.AsString;
+      Rows:=Board.Find('lists');
+      if not (Rows is TJSONArray) then Exit;
+      Title:='';
+      for N:=0 to Rows.Count-1 do
+      begin
+        Container:=TJSONArray(Rows).Objects[N];
+        if (Container.Get('_id','')=Commitment) and not Container.Get('archived',False) then
+        begin Title:=Container.Get('title',''); Break; end;
+      end;
+      if Title='' then Exit;
+      Matches:=0;
+      for N:=0 to Rows.Count-1 do
+      begin
+        Container:=TJSONArray(Rows).Objects[N];
+        if (Container.Get('title','')=Title) and not Container.Get('archived',False) then Inc(Matches);
+      end;
+      if Matches=1 then Output.Add('wekanCommitmentList',Title);
+    finally Stored.Free; end;
+  end;
+
 begin
   Issues:=TJSONArray.Create;
   PortableDropdowns:=TJSONArray.Create;
@@ -614,6 +665,7 @@ begin
   InvalidEstimateMapping:=False;
   NextField:=90001;
   try
+    if not Board.Get('_jiraScoped',False) then AddPortableBoardSettings;
     AddPortableContainers('lists','wekanLists');
     AddPortableContainers('swimlanes','wekanSwimlanes');
     IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);

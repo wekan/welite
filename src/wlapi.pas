@@ -4018,7 +4018,8 @@ begin
     'taiga': Result := TaigaBoard(Payload);
     'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum,
       (Fields='') or (Pos(',dates,',SelectedFields)>0),
-      (Fields='') or (Pos(',labels,',SelectedFields)>0),IncludeArchived,Anonymize);
+      (Fields='') or (Pos(',labels,',SelectedFields)>0),IncludeArchived,Anonymize,
+      (Fields='') or (Pos(',description,',SelectedFields)>0));
     'openproject':
       begin
         Payload.Delete('description');
@@ -4087,6 +4088,7 @@ begin
       if (LaneId<>'') or (ListId<>'') or (CardId<>'') then
       begin
         ScopeBoardExport(Payload,LaneId,ListId,CardId,'',True);
+        if Format='jira' then Payload.Add('_jiraScoped',True);
         if Format='openproject' then PruneOpenProjectScopedLabels(Payload);
         PruneExportCardLinks(Payload);
       end;
@@ -8543,6 +8545,67 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     Result:='';
     if Data<>nil then Result:=Data.Get(Key,'');
   end;
+  procedure ReadPortableBoard;
+  const Flat='|belize|nephritis|pomegranate|pumpkin|wisteria|moderatepink|strongcyan|limegreen|natural|';
+    Clear='|clearblue|cleargreen|clearorange|clearpink|clearpurple|clearred|';
+    Fixed='|midnight|dark|moderndark|exodark|cleandark|relax|corteza|appleglasspastel|modern|cleanlight|';
+  var Root,Theme,Announcement,Settings,Notice:TJSONObject; Raw,Colors:TJSONData;
+    Color,Body,Updated,Key:string; Count,K,Limit:Integer; At:TDateTime;
+    Valid:Boolean;
+  begin
+    Root:=TJSONObject(Source);
+    Settings:=TJSONObject.Create;
+    Board.Add('jiraBoardSettings',Settings);
+    Theme:=Obj(Root,'wekanBoardTheme');
+    Color:=Str(Theme,'color');
+    if (Color<>'') and (Pos('|',Color)=0) and (Pos('|'+Color+'|',Flat+Clear+Fixed)>0) then
+    begin
+      Board.Strings['color']:=Color;
+      Count:=0;
+      if Pos('|'+Color+'|',Flat)>0 then Count:=1;
+      if Pos('|'+Color+'|',Clear)>0 then Count:=2;
+      Colors:=Theme.Find('customColors');
+      if (Count>0) and (Colors is TJSONArray) and (Colors.Count=Count) then
+      begin
+        Valid:=True;
+        for K:=0 to Colors.Count-1 do
+          if not (Colors.Items[K] is TJSONString) or
+            not ExecRegExpr('^#[0-9a-fA-F]{6}$',Colors.Items[K].AsString) then Valid:=False;
+        if Valid then Settings.Add('customThemeColors',Colors.Clone);
+      end;
+    end;
+    Announcement:=Obj(Root,'wekanAnnouncement');
+    if Announcement<>nil then
+    begin
+      Raw:=Announcement.Find('body');
+      if Raw is TJSONString then
+      begin
+        Body:=Trim(Raw.AsString);
+        if Length(UTF8Decode(Body))<=2000 then
+        begin
+          Raw:=Announcement.Find('enabled');
+          Notice:=TJSONObject.Create(['body',Body,'enabled',(Body<>'') and (Raw is TJSONBoolean) and Raw.AsBoolean]);
+          Updated:=Str(Announcement,'updatedAt');
+          if TryISO8601ToDate(Updated,At,True) then Notice.Add('updatedAt',DateToISO8601(At,True));
+          Settings.Add('announcement',Notice);
+        end;
+      end;
+    end;
+    Raw:=Root.Find('wekanPersonWipLimit');
+    if (Raw is TJSONNumber) and TryStrToInt(Raw.AsString,Limit) and (Limit>=1) and (Limit<=99) then
+      Settings.Add('personWipLimit',Limit);
+    Key:='allowsListPolicies';
+    Raw:=Root.Find('wekanAllowsListPolicies');
+    if Raw is TJSONBoolean then Settings.Add(Key,Raw.Clone);
+    Key:='allowsSplitLists';
+    Raw:=Root.Find('wekanAllowsSplitLists');
+    if Raw is TJSONBoolean then Settings.Add(Key,Raw.Clone);
+    Key:=Str(Root,'wekanCommitmentList');
+    if Key<>'' then
+      for K:=0 to Lists.Count-1 do
+        if Str(Lists.Objects[K],'title')=Key then
+        begin Board.Add('jiraCommitmentList',Key); Break; end;
+  end;
   function ReadPortableDropdown(const FieldKey,FieldName:string; Raw:TJSONData):Boolean;
   var Catalogs,Rows,OptionValue:TJSONData; Catalog,Definition,Settings:TJSONObject;
     OptionRows,Selected:TJSONArray; Kind,Title,OptionId:string; N,M:Integer;
@@ -9087,6 +9150,7 @@ begin
     end;
     if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
     begin
+      ReadPortableBoard;
       Data:=TJSONObject(Source).Find('wekanListCategories');
       if Data is TJSONArray then
         for I:=0 to Data.Count-1 do
@@ -14977,6 +15041,13 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             Settings.Add(Key,Days);
         end else if Field.JSONType=jtBoolean then Settings.Add(Key,Field.AsBoolean);
       end;
+      if SourceFormat='jira' then
+      begin
+        Nested:=Input.Find('jiraBoardSettings');
+        if Nested is TJSONObject then
+          for K:=0 to Nested.Count-1 do
+            Settings.Add(TJSONObject(Nested).Names[K],Nested.Items[K].Clone);
+      end;
       Result:=Settings.AsJSON;
     finally
       NestedObject.Free;
@@ -16895,6 +16966,10 @@ begin
           ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+','+
           BooleanValue(Row,'cardsUseListColor','NULL')+','+Optional(Text(Row,'policy'))+','+
           BooleanValue(Row,'split','NULL')+'); ';
+        if (TargetBoard='') and (SourceFormat='jira') and (ListTitle<>'') and
+          (ListTitle=Text(Input,'jiraCommitmentList')) then
+          Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.commitmentListId'','+
+            QuotedStr(ListId)+') WHERE id='+Board+'; ';
         if Input.Find('scrumTransfer')<>nil then Sql:=Sql+ImportedListCredential(ListId);
       end;
       if (DefaultList='') and (TargetBoard<>'') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
