@@ -8605,8 +8605,61 @@ begin
   if Result.Count=0 then FreeAndNil(Result);
 end;
 
+function JiraProjectCatalog(Value:TJSONData; const Kind:string):TJSONArray;
+var Entry,Row:TJSONObject; Field:TJSONData; Id,Name,Text,Key:string; I,J:Integer; Seen:Boolean;
+begin
+  Result:=nil;
+  if not (Value is TJSONArray) or (Value.Count>1000) then Exit;
+  Result:=TJSONArray.Create;
+  for I:=0 to Value.Count-1 do
+  begin
+    if not (Value.Items[I] is TJSONObject) then
+    begin
+      if Kind='priorities' then begin FreeAndNil(Result); Exit; end;
+      Continue;
+    end;
+    Row:=TJSONArray(Value).Objects[I];
+    Field:=Row.Find('id');
+    Id:='';
+    if (Field<>nil) and (Field.JSONType in [jtString,jtNumber]) then Id:=Field.AsString;
+    Name:=Trim(Row.Get('name',''));
+    if (Length(UTF8Decode(Name))>256) or (Pos(#0,Name)>0) or (Pos(#13,Name)>0) or (Pos(#10,Name)>0) then Name:='';
+    Seen:=False;
+    for J:=0 to Result.Count-1 do if Result.Objects[J].Get('id','')=Id then Seen:=True;
+    if not ExecRegExpr('^[1-9][0-9]{0,15}$',Id) or Seen or ((Kind='roles') and (Name='')) then
+    begin
+      if Kind='priorities' then begin FreeAndNil(Result); Exit; end;
+      Continue;
+    end;
+    Entry:=TJSONObject.Create(['id',Id]);
+    Result.Add(Entry);
+    if Name<>'' then Entry.Add('name',Name);
+    Text:=Row.Get('description','');
+    if (Text<>'') and (Length(UTF8Decode(Text))<=4000) and (Pos(#0,Text)=0) then Entry.Add('description',Text);
+    if Kind='priorities' then
+    begin
+      Text:=Row.Get('statusColor','');
+      if ExecRegExpr('^#[0-9A-Fa-f]{6}$',Text) then Entry.Add('statusColor',Text);
+      Field:=Row.Find('isDefault');
+      if Field is TJSONBoolean then Entry.Add('isDefault',Field.Clone);
+    end else
+    begin
+      Text:=Trim(Row.Get('translatedName',''));
+      if (Text<>'') and (Length(UTF8Decode(Text))<=256) and (Pos(#0,Text)=0) and
+        (Pos(#13,Text)=0) and (Pos(#10,Text)=0) then Entry.Add('translatedName',Text);
+      Text:=Row.Get('type','');
+      if ExecRegExpr('^[A-Z][A-Z0-9_]{0,31}$',Text) then Entry.Add('type',Text);
+      for Key in ['admin','default','roleConfigurable'] do
+      begin
+        Field:=Row.Find(Key);
+        if Field is TJSONBoolean then Entry.Add(Key,Field.Clone);
+      end;
+    end;
+  end;
+end;
+
 function JiraProjectDisplayMetadata(Value:TJSONData; Identity:Boolean):TJSONObject;
-var Source,Lead:TJSONObject; Field,Keys:TJSONData; Previous:TJSONArray; Key,Text,Name:string; I,J:Integer; Found:Boolean;
+var Source,Lead,Insight:TJSONObject; Field,Keys:TJSONData; Previous:TJSONArray; Key,Text,Name:string; I,J:Integer; Found:Boolean; Count:Int64; At:TDateTime;
 begin
   Result:=nil;
   if not (Value is TJSONObject) then Exit;
@@ -8660,6 +8713,31 @@ begin
         for J:=0 to Previous.Count-1 do if Previous.Strings[J]=Text then Found:=True;
         if not Found then Previous.Add(Text);
       end;
+  end;
+  Text:=Source.Get('url','');
+  if (Length(Text)<=2048) and ExecRegExpr('(?i)^https?://[^/@?#\s\\]+(?:[/?#][^\s\\]*)?$',Text) and
+    (Pos(#0,Text)=0) then Result.Add('url',Text);
+  Lead:=Source.Get('insight',TJSONObject(nil));
+  if Lead<>nil then
+  begin
+    Insight:=TJSONObject.Create;
+    Field:=Lead.Find('totalIssueCount');
+    if (Field is TJSONNumber) and TryStrToInt64(Field.AsString,Count) and
+      (Count>=0) and (Count<=9007199254740991) then Insight.Add('totalIssueCount',Count);
+    Text:=Lead.Get('lastIssueUpdateTime','');
+    if ExecRegExpr('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?(Z|[+-][0-9]{2}:?[0-9]{2})$',Text) and
+      TryISO8601ToDate(NormalizeJiraTimestamp(Text),At,True) then Insight.Add('lastIssueUpdateTime',Text);
+    if Insight.Count>0 then Result.Add('insight',Insight) else Insight.Free;
+  end;
+  Text:=Source.Get('prioritySchemeId','');
+  if ExecRegExpr('^[1-9][0-9]{0,15}$',Text) then Result.Add('prioritySchemeId',Text);
+  Text:=Trim(Source.Get('priorityCatalogName',''));
+  if (Text<>'') and (Length(UTF8Decode(Text))<=256) and (Pos(#0,Text)=0) and
+    (Pos(#13,Text)=0) and (Pos(#10,Text)=0) then Result.Add('priorityCatalogName',Text);
+  for Name in ['priorities','roles'] do
+  begin
+    Field:=JiraProjectCatalog(Source.Find(Name),Name);
+    if Field<>nil then Result.Add(Name,Field);
   end;
 end;
 

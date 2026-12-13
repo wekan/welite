@@ -4139,7 +4139,7 @@ function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; cons
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
   Standup: string;
   function JiraProjectSummary:string;
-  var Rows:TWLRows; Settings,Identity,Category:TJSONObject; Keys:TJSONArray; Id,Lead,Name,Description,Previous:string; I:Integer;
+  var Rows:TWLRows; Settings,Identity,Category,Entry:TJSONObject; Keys:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I:Integer;
   begin
     Result:='';
     Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId)+';');
@@ -4162,6 +4162,34 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
         if Id<>'' then Result:=Result+'<p class="jira-project-identity">Jira &#183; '+E(Id)+'</p>';
         Lead:=Identity.Get('leadDisplayName','');
         if Lead<>'' then Result:=Result+'<p class="jira-project-lead">'+E(Lead)+'</p>';
+        Text:=Identity.Get('url','');
+        if Text<>'' then Result:=Result+'<a class="jira-project-homepage" href="'+HtmlAttr(Text)+'">'+E(Text)+'</a>';
+        Entry:=Identity.Get('insight',TJSONObject(nil));
+        if Entry<>nil then
+        begin
+          Count:=Entry.Find('totalIssueCount');
+          if Count is TJSONNumber then Result:=Result+'<p class="jira-project-issue-count">'+
+            E(Words.Text('vcs-issues','Issues'))+' &#183; '+E(Count.AsString)+'</p>';
+          Text:=Entry.Get('lastIssueUpdateTime','');
+          if Text<>'' then Result:=Result+'<p class="jira-project-last-issue-update">'+
+            E(Words.Text('last-modified','Last Modified'))+' &#183; <time datetime="'+HtmlAttr(Text)+'">'+E(Text)+'</time></p>';
+        end;
+        for Kind in ['priorities','roles'] do
+        begin
+          Keys:=Identity.Get(Kind,TJSONArray(nil));
+          if (Keys=nil) or (Keys.Count=0) then Continue;
+          if Kind='roles' then Caption:=Words.Text('roles','Roles')
+          else Caption:=Identity.Get('priorityCatalogName','Jira');
+          Result:=Result+'<details class="jira-project-'+Kind+'"><summary>'+E(Caption)+'</summary><ul>';
+          for I:=0 to Keys.Count-1 do
+          begin
+            Entry:=Keys.Objects[I];
+            Name:=Entry.Get('name',Entry.Get('id',''));
+            if Entry.Get('isDefault',False) then Name:=Name+' ('+Words.Text('default','Default')+')';
+            Result:=Result+'<li title="'+HtmlAttr(Entry.Get('description',''))+'">'+E(Name)+'</li>';
+          end;
+          Result:=Result+'</ul></details>';
+        end;
       end;
       Category:=Settings.Get('jiraProjectCategory',TJSONObject(nil));
       if Category<>nil then
