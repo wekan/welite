@@ -18546,7 +18546,11 @@ begin
       if Value.AsBoolean or ((Row.Get('changeType', '') = 'removed') and
         not (Row.Find('newContent') is TJSONObject)) then Result := Words.Text('history-change-removed', 'Removed')
       else Result := Words.Text('history-change-restored', 'Restored');
-      if Values.Get('name', '') <> '' then Result := Values.Get('name', '') + ' '#$E2#$80#$94' ' + Result;
+      ListId := Values.Get('name', '');
+      Document := Values.Find('document');
+      if (ListId = '') and (Document is TJSONObject) then
+        ListId := TJSONObject(Document).Get('name', '');
+      if ListId <> '' then Result := ListId + ' '#$E2#$80#$94' ' + Result;
       Exit;
     end;
   end;

@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Attachment History
+
+- HTML5 Card History shows filenames stored inside legacy attachment snapshots. The shared macOS WebKit spec verified the removal label and also passed the existing attachment restoration and byte checks.
+
 ## Checklist text layout
 
 - HTML5 checklist text uses the available card width and wraps long words. The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.
