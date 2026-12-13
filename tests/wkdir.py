@@ -225,6 +225,11 @@ def make_tree(tmp, ferret):
             archive.writestr('data/files/db/wekan.sqlite-journal', journal + trailer)
             archive.writestr('data/files/db/other-db-mj003',
                              b'/data/files/db/wekan.sqlite-journal\0/data/files/db/other-db-journal\0')
+        with zipfile.ZipFile(weddy / 'grain-unrelated-super-journal.zip', 'w') as archive:
+            archive.write(database, 'data/files/db/wekan.sqlite')
+            archive.writestr('data/files/db/wekan.sqlite-journal', journal + trailer)
+            archive.writestr('data/files/db/other-db-mj003', b'/other/files/db/wekan.sqlite-journal\0')
+
 
     finally:
         connection.close()
@@ -435,6 +440,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
             assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-bad-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-super-journal.zip'))[0] == 404
+        assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-unrelated-super-journal.zip'))[0] == 404
         status, _, recovered = request('GET', bad_grain.replace('grain-wal.zip', 'grain-linked-super-journal.zip'))
         assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered
 

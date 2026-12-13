@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Sandstorm backup recovery
 
-- The read-only viewer recovers the WeKan database from grain ZIPs with a rollback journal and its matching, archived SQLite super-journal. The macOS HTTP suite passed with linked and CLI SQLite and verified that an absent super-journal is refused and source files stay unchanged.
+- The read-only viewer recovers the WeKan database from grain ZIPs with a rollback journal and its matching, archived SQLite super-journal. The macOS HTTP suite passed with linked and CLI SQLite and verified that missing super-journals and entries for a same-named rollback journal in another directory are refused and source files stay unchanged.
 
 ## Read-only object downloads
 

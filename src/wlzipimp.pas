@@ -800,7 +800,7 @@ end;
 procedure PrepareGrainRollback(Archive: TUnZipper; Reader: TArchiveZipReader;
   Sidecar: TFullZipFileEntry; const SidecarPath: string);
 const Magic = #$D9#$D5#$05#$F9#$20#$A1#$63#$D7;
-var Journal, SuperData: TStream; Trailer, SuperName, Target, Entry, Entries: RawByteString;
+var Journal, SuperData: TStream; Trailer, SuperName, Target, Entry, Entries, Expected: RawByteString;
   NameLength, Checksum, Actual: Cardinal; I, Start, Stop: Integer;
   SuperEntry, Item: TFullZipFileEntry; Linked: Boolean;
   function WordAt(const Data: RawByteString; Offset: Integer): Cardinal;
@@ -826,7 +826,10 @@ begin
     for I := 1 to Length(SuperName) do Inc(Actual, Ord(SuperName[I]));
     if (Actual <> Checksum) or (Pos(#0, SuperName) > 0) then
       raise Exception.Create('Invalid super-journal checksum');
-    Target := ExtractFileName(StringReplace(SuperName, '\', '/', [rfReplaceAll]));
+    SuperName := StringReplace(SuperName, '\', '/', [rfReplaceAll]);
+    Target := ExtractFileName(SuperName);
+    Expected := ExtractFilePath(SuperName) + ExtractFileName(Sidecar.ArchiveFileName);
+    if ExtractFilePath(SuperName) = '' then Expected := '/' + Sidecar.ArchiveFileName;
     if (Pos('-mj', Target) < 2) or (Pos(':', Target) > 0) then
       raise Exception.Create('Invalid super-journal name');
     SuperEntry := nil;
@@ -849,9 +852,9 @@ begin
     for Stop := 1 to Length(Entries) do
       if Entries[Stop] = #0 then
       begin
-        Entry := Copy(Entries, Start, Stop - Start);
-        if ExtractFileName(StringReplace(Entry, '\', '/', [rfReplaceAll])) =
-          ExtractFileName(Sidecar.ArchiveFileName) then Linked := True;
+        Entry := StringReplace(Copy(Entries, Start, Stop - Start), '\', '/', [rfReplaceAll]);
+        if (Entry = Expected) or ((ExtractFilePath(SuperName) = '') and
+          (Entry = Sidecar.ArchiveFileName)) then Linked := True;
         Start := Stop + 1;
       end;
     if not Linked or (Start <> Length(Entries) + 1) then
