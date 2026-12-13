@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Checklist text layout
+
+- HTML5 checklist text uses the available card width and wraps long words. The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.
+
 ## Scoped external exports
 
 - Mailbox and Evernote downloads are available for boards and scoped selections. Mailbox export uses a synthetic sender and includes card comments as replies. Evernote export includes descriptions, checklist items, comments, tags and reminders. All nine shared external-export cases passed on macOS WebKit.
