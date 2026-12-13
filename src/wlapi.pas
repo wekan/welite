@@ -9232,6 +9232,15 @@ begin
         for I:=0 to Data.Count-1 do
           if Data.Items[I] is TJSONObject then AddJiraRelease(TJSONArray(Data).Objects[I]);
     end;
+    if Source is TJSONObject then
+    begin
+      Data:=TJSONObject(Source).Find('jiraProjectSprints');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+          if (Data.Items[I] is TJSONObject) and
+            (LowerCase(Str(TJSONArray(Data).Objects[I],'state'))='future') then
+            ReadSprint(Data.Items[I],'/jiraProjectSprints/'+IntToStr(I));
+    end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);

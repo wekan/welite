@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira board transfers retain future sprints with no issue assignments. A macOS WebKit round trip verified duplicate source IDs and omission when Scrum is excluded.
+
 - Preserve the source board name when importing Jira JSON. The shared macOS WebKit test verified the board name and omission of Scrum metadata when the import toggle is cleared.
 
 - Jira board transfers retain unassigned releases, source provenance, and precise local release timestamps. The shared macOS WebKit test also verified omission when Scrum is excluded.

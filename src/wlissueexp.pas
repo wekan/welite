@@ -722,7 +722,17 @@ begin
       end;
       if Key<>'' then Categories.Add(Row.Get('_id',''),Key);
     end;
-    if IncludeScrum then IndexSprints;
+    if IncludeScrum then
+    begin
+      IndexSprints;
+      if not Board.Get('_jiraScoped',False) then
+      begin
+        Values:=TJSONArray.Create;
+        for I:=0 to Sprints.Count-1 do
+          if TJSONObject(Sprints.Items[I]).Get('state','')='future' then Values.Add(Sprints.Items[I].Clone);
+        if Values.Count>0 then Output.Add('jiraProjectSprints',Values) else Values.Free;
+      end;
+    end;
     Values:=Board.Get('scrumReleases',TJSONArray(nil));
     if Values<>nil then for I:=0 to Values.Count-1 do
       Releases.Add(Values.Objects[I].Get('_id',''),Values.Objects[I].Clone);
