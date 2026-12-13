@@ -980,6 +980,7 @@ begin
   HTTPRouter.RegisterRoute('/import/kanboard', rmGet, @Html5ExternalImport);
   HTTPRouter.RegisterRoute('/import-trello', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/boards/import', rmPost, @ApiImportBoard);
+  HTTPRouter.RegisterRoute('/api/boards/import/openproject', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/import/zip', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/users/:userId/boards', rmGet, @ApiUserBoards);
   HTTPRouter.RegisterRoute('/api/boards/:boardId', rmGet, @ApiBoard);

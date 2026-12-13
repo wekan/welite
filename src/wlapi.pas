@@ -15673,6 +15673,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
 begin
   TrelloHTTP:=aRequest.PathInfo='/import-trello';
   SourceFormat := aRequest.QueryFields.Values['source'];
+  if aRequest.PathInfo='/api/boards/import/openproject' then SourceFormat:='openproject';
   if MethodActor<>'' then T:=Tenant
   else if not ApiTenant(aRequest,aResponse,T,TrelloHTTP or (SourceFormat<>''),
     (SourceFormat='azuredevops') or (SourceFormat='mslists')) then Exit;
@@ -15774,7 +15775,21 @@ begin
               Body:=KanboardImport(TJSONObject(Value));
             end
             else if SourceFormat='asana' then Body:=AsanaImport(Value)
-            else if SourceFormat='openproject' then Body:=OpenProjectImport(Value)
+            else if SourceFormat='openproject' then
+            begin
+              if aRequest.PathInfo='/api/boards/import/openproject' then
+              begin
+                if not (Value is TJSONObject) then raise EConvertError.Create('Missing OpenProject request');
+                Input:=TJSONObject(Value);
+                Body:=OpenProjectImport(Input.Find('board'));
+                Name:=Input.Get('membersMode','');
+                Body.Add('importPeopleAsActor',Name='me');
+                Body.Add('importPeopleAsPlaceholders',Name<>'me');
+                if Input.Find('membersMapping') is TJSONObject then
+                  Body.Add('importPeopleMapping',Input.Find('membersMapping').Clone);
+              end
+              else Body:=OpenProjectImport(Value);
+            end
             else if SourceFormat='zenkit' then Body:=ZenkitImport(Value)
             else if SourceFormat='jira' then Body:=JiraImport(Value)
             else if SourceFormat='kanri' then Body:=KanriProjectImport(Value)

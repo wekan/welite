@@ -30,6 +30,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Both shared Trello round-trip cases passed on macOS WebKit. JSON preserves checklists, comments, archived cards and numeric custom fields. ZIP preserves exact attachment bytes.
 
+## OpenProject REST import
+
+- The board import REST API accepts OpenProject JSON. The shared relation round-trip case verified relation types and direction on macOS WebKit.
+
 ## Scoped external exports
 
 - Jira imports and exports preserve numeric votes and affected versions in their native JSON fields. Direct Jira imports return the board ID, and the shared round-trip case passed on macOS WebKit.
