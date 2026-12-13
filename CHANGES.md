@@ -8,11 +8,11 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Member search counts Unicode characters when matching prefixes and enforcing the minimum query length. The native HTTP suite passed with a multibyte name prefix on linked SQLite.
 
-- Board administrators can call the HTML5 searchUsers method to find enabled accounts by username, name or email. The shared WebKit case verifies that disabled accounts are filtered before the five-result limit.
+- Board administrators can call the HTML5 searchUsers method to find enabled accounts by username, name or email. The shared case passed on macOS WebKit and Chromium and verifies that disabled accounts are filtered before the five-result limit.
 
 ## Card copy destination validation
 
-- Card copy refuses deleted swimlanes in shared stores, and the HTML5 method returns the standard invalid-copy-destination error for invalid containers. Both shared browser cases passed on macOS WebKit, including valid cross-board copies into board-wide lists.
+- Card copy refuses deleted swimlanes in shared stores, and the HTML5 method returns the standard invalid-copy-destination error for invalid containers. Both shared browser cases passed on macOS WebKit and Chromium, including valid cross-board copies into board-wide lists.
 
 ## Attachment uploads
 
@@ -20,9 +20,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist REST list locks
 
-- Refused checklist item collection updates record cross-board move attempts when the caller cannot write to the destination. Same-board reorder requests leave no cross-board audit event. The shared regression passed on macOS WebKit.
+- Refused checklist item collection updates record cross-board move attempts when the caller cannot write to the destination. Same-board reorder requests leave no cross-board audit event. The shared regression passed on macOS WebKit and Chromium.
 
-- In shared stores, checklist and checklist-item REST writes honor list-level role refusals and record the blocked actor in the security event log. The shared regression passed on macOS WebKit.
+- In shared stores, checklist and checklist-item REST writes honor list-level role refusals and record the blocked actor in the security event log. The shared regression passed on macOS WebKit and Chromium.
 
 ## OpenProject list limits
 
