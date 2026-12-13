@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Spent time History
 
-- Card History displays full-precision spent-time values using the same number formatting as History snapshots. Four shared macOS WebKit tests passed, including undo and redo between fractional hours and zero, corrections and move reasons, and report exports in English, Arabic, and Japanese Hiragana.
+- Card History displays full-precision spent-time values using the same number formatting as History snapshots. All 147 shared macOS WebKit cases passed, covering undo and redo between fractional hours and zero, move reasons, retained activity, exact timestamps, and time reports and their exports across 143 locale cases.
 
 ## Template-list archive History
 
