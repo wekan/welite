@@ -12,7 +12,9 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The card custom field editor opens by field ID through the Popup API. A macOS WebKit check verified that renaming an imported Jira estimate preserves its estimate metadata.
 
-## Jira worklog export
+## Jira worklogs
+
+- Jira imports retain manual worklogs in shared SQLite and keep any remaining spent time as a separate legacy entry. Import, export and reimport passed on macOS WebKit, along with the shared timing-selection regression.
 
 - Jira exports include manual worklogs from shared SQLite when Dates is selected. People and Comments control authors and notes. A macOS WebKit HTTP check verified card scope, field selection and omission of worklogs whose sum exceeds the card’s spent time.
 

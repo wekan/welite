@@ -8192,6 +8192,63 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     Result:=TJSONFloatNumber.Create(Seconds/3600);
   end;
 
+  procedure ReadWorklogs;
+  var Page, Entry, Log, Person:TJSONObject; Rows, Logs:TJSONArray; Seconds:TJSONData;
+    J,Y,M,D:Integer; Hours,Total:Double; Day,Name,Note:string; DateValue:TDateTime;
+  begin
+    Page:=Obj(JiraFields,'worklog');
+    if Page=nil then Exit;
+    Rows:=Page.Get('worklogs',TJSONArray(nil));
+    Logs:=TJSONArray.Create; Card.Add('jiraWorklogs',Logs);
+    Total:=0;
+    if Rows<>nil then for J:=0 to Rows.Count-1 do
+    begin
+      if not (Rows.Items[J] is TJSONObject) then Continue;
+      Entry:=Rows.Objects[J];
+      Seconds:=Entry.Find('timeSpentSeconds');
+      if not (Seconds is TJSONNumber) or not (Seconds.AsFloat>0) or
+        (Seconds.AsFloat>3600000) or (Frac(Seconds.AsFloat)<>0) then Continue;
+      Hours:=Trunc(Seconds.AsFloat/3600*10000+0.5)/10000;
+      Total:=Total+Hours;
+      Log:=TJSONObject.Create(['hours',Hours,'date',TJSONNull.Create,'source','manual']);
+      Logs.Add(Log);
+      Day:=Copy(Str(Entry,'started'),1,10);
+      if ExecRegExpr('^[0-9]{4}-[0-9]{2}-[0-9]{2}$',Day) then
+      begin
+        Y:=StrToInt(Copy(Day,1,4)); M:=StrToInt(Copy(Day,6,2)); D:=StrToInt(Copy(Day,9,2));
+        if TryEncodeDate(Y,M,D,DateValue) then
+        begin
+          Log.Delete('date'); Log.Add('date',Day);
+        end;
+      end;
+      Person:=Obj(Entry,'author');
+      Name:=Str(Person,'displayName');
+      if Name='' then Name:=Str(Person,'name');
+      if Name='' then Name:=Str(Person,'accountId');
+      if Name='' then Name:=Str(Person,'emailAddress');
+      if Name<>'' then
+      begin
+        Log.Add('authorName',Name);
+        Log.Add('userId',ImportAuthorIdentity(Authors,Name));
+      end;
+      Note:=RichText(Entry.Find('comment'),0);
+      if Note<>'' then Log.Add('note',Note);
+    end;
+    if Page.Get('total',0)>Logs.Count then
+      Losses.Add('/issues/'+IntToStr(I)+'/fields/worklog: some worklogs are absent or unusable');
+    if Logs.Count=0 then
+    begin
+      Card.Delete('jiraWorklogs');
+      Exit;
+    end;
+    if Card.Find('spentTime')=nil then Card.Add('spentTime',Total)
+    else
+    begin
+      Hours:=Trunc((Card.Get('spentTime',0.0)-Total)*10000+0.5)/10000;
+      if Hours>0.0001 then Logs.Add(TJSONObject.Create(['hours',Hours,'date',TJSONNull.Create,'source','legacy']));
+    end;
+  end;
+
   procedure AddTimeEstimate(const Kind,FieldName,NestedKey,FlatKey:string; var Defined:Boolean);
   var Value:TJSONData; FieldId:string;
   begin
@@ -8598,6 +8655,7 @@ begin
         Card.Add('portableIssueFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Issue,'wekanBlockedReason')]));
       Value:=ReadTime('timeSpentSeconds','timespent');
       if Value<>nil then Card.Add('spentTime',Value);
+      ReadWorklogs;
       Key:=Issue.Get('key','');
       if (Key<>'') and (IssueKeys.Find(Key)<>nil) then raise EConvertError.Create('Duplicate Jira issue key');
       if Key<>'' then IssueKeys.Add(Key,Id);
@@ -15062,6 +15120,39 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       finally Settings.Free;end;
     end;
   end;
+  procedure ImportJiraWorklogs(Card:TJSONObject; const Id:string);
+  var Logs:TJSONArray; Log:TJSONObject; N:Integer; Source,Physical,Payload,LocalId,Note,Name:string;
+  begin
+    Logs:=Card.Get('jiraWorklogs',TJSONArray(nil));
+    if (Logs=nil) or (Logs.Count=0) or not IsShared(T.Db) then Exit;
+    if not EnsureSharedCollection(T.Db,'timeEntries') then raise EConvertError.Create('Missing worklog collection');
+    Source:=GroupStorage(T.Db,'timeEntries');
+    if Source='' then raise EConvertError.Create('Missing worklog storage');
+    Physical:='"'+StringReplace(Source,'"','""',[rfReplaceAll])+'"';
+    for N:=0 to Logs.Count-1 do
+    begin
+      Log:=TJSONObject(Logs.Objects[N].Clone);
+      try
+        Log.Add('_id',NewId);
+        Log.Add('boardId',BoardId);
+        Log.Add('cardId',Id);
+        LocalId:=MemberMap.Get(Log.Get('userId',''),'');
+        Log.Delete('userId');
+        Note:=Log.Get('note','');
+        Name:=Log.Get('authorName','');
+        Log.Delete('authorName');
+        if LocalId<>'' then Log.Add('userId',LocalId)
+        else if Name<>'' then Note:=Name+': '+Note;
+        Note:=Trim(UTF8Encode(Copy(UTF8Decode(Note),1,500)));
+        Log.Delete('note');
+        if Note<>'' then Log.Add('note',Note);
+        Payload:=QuotedStr(TypedDocument(Log.AsJSON,'','{}'));
+        Sql:=Sql+'INSERT INTO '+Physical+'(_ferretdb_sjson) VALUES(CASE WHEN wl_storage('+QuotedStr(Source)+
+          ')=''blob'' THEN jsonb('+Payload+') ELSE '+Payload+' END); ';
+      finally Log.Free; end;
+    end;
+  end;
+
   procedure InitializeJiraCardFields(const Id:string);
   var Models:TWLRows; Relations:TJSONArray; Relation:TJSONObject; N:Integer;
     Physical,Document,Match,Applied:string;
@@ -16051,7 +16142,11 @@ begin
         ImportCardPeople(Row,CardId);
         ImportCardDecorations(Row,CardId);
         ImportCardPlanning(Row,CardId);
-        if SourceFormat='jira' then CollectJiraSnapshotRows(Row,CardId,ListId);
+        if SourceFormat='jira' then
+        begin
+          CollectJiraSnapshotRows(Row,CardId,ListId);
+          ImportJiraWorklogs(Row,CardId);
+        end;
         ImportCardVoting(Row,CardId);
         ImportCardFields(Row,CardId);
         ImportCardLabels(Row,CardId);
@@ -16564,6 +16659,7 @@ var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapp
       if not Choice.Get('jiraDates',True) then
       begin
         Card.Delete('spentTime');
+        Card.Delete('jiraWorklogs');
         Card.Delete('createdAt');
         Card.Delete('modifiedAt');
         Card.Delete('startAt');
