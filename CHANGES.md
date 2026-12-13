@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira sprint imports reconstruct archived lists from historical status names and issue-type-specific status IDs. A focused macOS WebKit import verified that snapshot rows point to the restored lists and retain completion.
+
 - When Jira changelogs are unavailable, partial sprint snapshots use issues whose update timestamps precede the boundary and whose status is visible. The shared macOS WebKit regression verified snapshot membership and completion.
 
 - Closed Jira sprint snapshots can use a Done category change date when resolution is unavailable. The shared macOS WebKit regression verified completion before and after the sprint boundary.

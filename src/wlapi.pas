@@ -9305,6 +9305,11 @@ begin
           if not StartOnly then AddDate(Entry,Part,'completeDate','completedAt');
         end;
     end;
+    if Source is TJSONObject then
+    begin
+      Value:=TJSONObject(Source).Find('jiraProjectStatuses');
+      if Value is TJSONArray then Board.Add('jiraProjectStatuses',Value.Clone);
+    end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
@@ -9586,6 +9591,12 @@ begin
         AddDate(JiraFields,Card,'statuscategorychangedate','jiraCategoryCompletedAt');
       Name:=Str(PortableDates,'recurrence');
       if MatchStr(Name,['daily','weekly','monthly']) then Card.Add('recurrenceInterval',Name);
+      Person:=Obj(JiraFields,'issuetype');
+      if Person<>nil then
+      begin
+        Card.Add('jiraObservedIssueTypeId',Str(Person,'id'));
+        Card.Add('jiraObservedIssueTypeName',Str(Person,'name'));
+      end;
       Person:=Obj(JiraFields,'assignee');
       Name:=Str(Person,'accountId');
       if Name='' then Name:=Str(Person,'name');
@@ -15619,9 +15630,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
-  var Estimate,RowEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists:TJSONArray; RecordRow,History,Change:TJSONObject;
-    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category:string;
-    Boundary,ChangedAt,Earliest,EarliestStatus,ResolvedAt,BoundaryMillis,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation:Boolean; SnapshotMillis:Int64;
+  var Estimate,RowEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists,StatusCatalog:TJSONArray; RecordRow,History,Change,CatalogRow:TJSONObject;
+    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category,StatusId,TypeId,TypeName,ScopeId,ScopeName:string;
+    Boundary,ChangedAt,Earliest,EarliestStatus,EarliestType,ResolvedAt,BoundaryMillis,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation:Boolean; SnapshotMillis:Int64;
   begin
     HistoryUnavailable:=Card.Get('jiraHistoryUnavailable',False);
     HasObservation:=HistoryUnavailable and
@@ -15634,6 +15645,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Records:=Input.Get('jiraSprints',TJSONArray(nil));
     if Records=nil then Exit;
     SourceLists:=Arrays[1];
+    StatusCatalog:=Input.Get('jiraProjectStatuses',TJSONArray(nil));
     HasResolution:=TryISO8601ToDate(Text(Card,'endAt'),ResolvedAt,True);
     if not HasResolution then
     begin
@@ -15662,7 +15674,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Earliest:=0;
         Previous:='';
         EarliestStatus:=0;
-        PreviousStatus:='';
+        PreviousStatus:=''; StatusId:=''; EarliestType:=0;
+        TypeId:=Text(Card,'jiraObservedIssueTypeId');
+        TypeName:=Text(Card,'jiraObservedIssueTypeName');
         if Histories<>nil then
           for J:=0 to Histories.Count-1 do
           begin
@@ -15686,6 +15700,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               begin
                 EarliestStatus:=ChangedAt;
                 PreviousStatus:=Text(Change,'fromString');
+                StatusId:=Text(Change,'from');
+              end;
+              if (SameText(Text(Change,'fieldId'),'issuetype') or SameText(Text(Change,'field'),'issue type')) and
+                ((EarliestType=0) or (ChangedAt<EarliestType)) then
+              begin
+                EarliestType:=ChangedAt;
+                TypeId:=Text(Change,'from');
+                TypeName:=Text(Change,'fromString');
               end;
             end;
           end;
@@ -15702,6 +15724,32 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         begin
           Status:=Text(Card,'listId');
           if EarliestStatus<>0 then Status:=PreviousStatus;
+          if (StatusId<>'') and (StatusCatalog<>nil) then
+            for J:=0 to StatusCatalog.Count-1 do
+            begin
+              if not (StatusCatalog.Items[J] is TJSONObject) then Continue;
+              CatalogRow:=StatusCatalog.Objects[J];
+              if CatalogRow.Get('id','')<>StatusId then Continue;
+              ScopeId:=CatalogRow.Get('issueTypeId','');
+              ScopeName:=CatalogRow.Get('issueTypeName','');
+              if ((ScopeId<>'') or (ScopeName<>'')) and
+                ((ScopeId='') or (ScopeId<>TypeId)) and ((ScopeName='') or (ScopeName<>TypeName)) then Continue;
+              Status:=Trim(CatalogRow.Get('name',''));
+              Category:=CatalogRow.Get('category','');
+              if Category<>'' then Done:=Category='done';
+              Break;
+            end;
+          if (EarliestStatus<>0) and (Status<>'') and (Pos(#0,Status)=0) then
+          begin
+            SnapshotList:=Maps[1].Get(Status,'');
+            if SnapshotList='' then
+            begin
+              SnapshotList:=NewId;
+              Maps[1].Add(Status,SnapshotList);
+              Sql:=Sql+'INSERT INTO lists(id,boardId,title,sort,createdAt,archived,archivedAt) VALUES('+
+                QuotedStr(SnapshotList)+','+Board+','+QuotedStr(Status)+',0,'+Stamp+',1,'+Stamp+'); ';
+            end;
+          end;
           if SourceLists<>nil then
             for J:=0 to SourceLists.Count-1 do
             begin
