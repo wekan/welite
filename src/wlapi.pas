@@ -3752,6 +3752,30 @@ var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField,
     if TryStrToInt64(Value,Milliseconds) then Exit(JsonDate(Milliseconds));
     Result:=TJSONString.Create(Value);
   end;
+  procedure LoadJiraBoundary(Sprint:TJSONObject; const Key,Kind,Raw:string);
+  var Snapshot:TJSONObject; SnapshotCards:TJSONArray; ChunkTable,Timestamp:string; At:TJSONData;
+  begin
+    if Raw='' then Exit;
+    Snapshot:=ExactObject(Raw);
+    try
+      At:=Snapshot.Find('at');
+      if At=nil then Exit;
+      Timestamp:=At.AsString;
+      ChunkTable:='';
+      if (Snapshot.Get('stored','')='rows') and IsShared(Db) then
+      begin
+        Names:=Db.Query('SELECT table_name FROM _ferretdb_collections WHERE name=''scrumSnapshotRows'';');
+        if Length(Names)=1 then ChunkTable:='"'+StringReplace(Names[0][0],'"','""',[rfReplaceAll])+'"';
+      end;
+      SnapshotCards:=ReadScrumSnapshotCards(Db,Snapshot,BoardId,Sprint.Get('_id',''),Kind,ChunkTable,Timestamp);
+      Snapshot.Delete('cards');
+      Snapshot.Add('cards',SnapshotCards);
+      Snapshot.Delete('at');
+      Snapshot.Add('at',PlanningDate(Timestamp));
+      Sprint.Add(Key,Snapshot);
+      Snapshot:=nil;
+    finally Snapshot.Free; end;
+  end;
 begin
   Cards:=Payload.Arrays['cards'];
   HasPlanning:=False;
@@ -3812,6 +3836,11 @@ begin
           begin
             Document.Add('metadataOnly',(Row[12]='') and (Row[13]=''));
             Document.Add('startOnly',(Row[12]<>'') and (Row[13]=''));
+          end;
+          if (CollectionName='scrumSprints') and (Payload.Get('_jiraScoped',False)=False) then
+          begin
+            LoadJiraBoundary(Document,'startSnapshot','start',Row[12]);
+            LoadJiraBoundary(Document,'closeSnapshot','close',Row[13]);
           end;
         end;
         if Row[7]='jira' then Document.Add('jiraId',Row[8]);
@@ -3971,6 +4000,16 @@ begin
   end;
 end;
 
+procedure LoadJiraHistoricalLists(Db:TWLDb; const BoardId:string; Payload:TJSONObject);
+var Rows:TWLRows; Row:TWLRow; Names:TJSONObject;
+begin
+  Rows:=Db.Query('SELECT id,title FROM lists WHERE boardId='+QuotedStr(BoardId)+' AND archived=1 AND deletedAt IS NULL ORDER BY id;');
+  if Length(Rows)=0 then Exit;
+  Names:=TJSONObject.Create;
+  Payload.Add('_jiraHistoricalLists',Names);
+  for Row in Rows do Names.Add(Row[0],Row[1]);
+end;
+
 function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False; IncludeArchived:Boolean=False):string;
 var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:Boolean; Workflow:TJSONObject;
 begin
@@ -3996,6 +4035,9 @@ begin
     LoadJiraWorklogs(T.Db,BoardId,Payload,(Fields='') or (Pos(',people,',SelectedFields)>0) or Anonymize,
       (Fields='') or (Pos(',comments,',SelectedFields)>0));
   if Anonymize then AnonymizeBoardUsers(Payload);
+  if (Format='jira') and not Payload.Get('_jiraScoped',False) and
+    ((Fields='') or (Pos(',scrum,',SelectedFields)>0)) then
+    LoadJiraHistoricalLists(T.Db,BoardId,Payload);
   if (Format='openproject') and ((Fields='') or (Pos(',description,',SelectedFields)>0)) then
     ProjectDescription:=Payload.Get('description','');
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
@@ -9310,6 +9352,13 @@ begin
       Value:=TJSONObject(Source).Find('jiraProjectStatuses');
       if Value is TJSONArray then Board.Add('jiraProjectStatuses',Value.Clone);
     end;
+    if Source is TJSONObject then
+    begin
+      Value:=TJSONObject(Source).Find('wekanSprintSnapshots');
+      if Value is TJSONArray then Board.Add('jiraPortableSnapshots',Value.Clone);
+      Value:=TJSONObject(Source).Find('wekanArchivedSprintSnapshotLists');
+      if Value is TJSONArray then Board.Add('jiraPortableArchivedLists',Value.Clone);
+    end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
@@ -9481,6 +9530,7 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',ListId,'sort',I,
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
+      Card.Add('jiraPortableIssueKey',Key);
       Cards.Add(Card);
       if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and
         (Trim(Str(Issue,'wekanListName'))<>'') then
@@ -15239,6 +15289,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       end;
       if SourceFormat='jira' then
       begin
+        Field:=Input.Find('jiraProjectStatuses');
+        if Field is TJSONArray then Settings.Add('jiraProjectStatuses',Field.Clone);
         Nested:=Input.Find('jiraBoardSettings');
         if Nested is TJSONObject then
           for K:=0 to Nested.Count-1 do
@@ -15467,6 +15519,75 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           ') WHERE id='+QuotedStr(Id)+' AND boardId='+Board+'; ';
     finally Extra.Free;Selected.Free;end;
   end;
+  procedure RestoreJiraPortableSnapshots;
+  var Source,Allowed,Cards,Snapshot,Value:TJSONData; RecordRow,Row,Imported:TJSONObject; Selected:TJSONArray;
+    N,M,C:Integer; Id,Key,ListName,ListKey,CardKey,IssueKey:string; At:TDateTime; Boundary:TJSONData;
+  begin
+    Source:=Input.Find('jiraPortableSnapshots');
+    Allowed:=Input.Find('jiraPortableArchivedLists');
+    if not (Source is TJSONArray) or (Arrays[2]=nil) then Exit;
+    for N:=0 to Source.Count-1 do
+    begin
+      if not (Source.Items[N] is TJSONObject) then Continue;
+      RecordRow:=TJSONArray(Source).Objects[N];
+      Id:=ImportedSprints.Get(Text(RecordRow,'id'),'');
+      if Id='' then Continue;
+      for Key in ['startSnapshot','closeSnapshot'] do
+      begin
+        Snapshot:=RecordRow.Find(Key);
+        if not (Snapshot is TJSONObject) or not TryISO8601ToDate(Text(TJSONObject(Snapshot),'at'),At,True) then Continue;
+        Cards:=TJSONObject(Snapshot).Find('cards');
+        if not (Cards is TJSONArray) then Continue;
+        Boundary:=Input.Find('jiraSprints');
+        if not (Boundary is TJSONArray) then Continue;
+        for M:=0 to Boundary.Count-1 do
+        begin
+          Imported:=TJSONArray(Boundary).Objects[M];
+          if Text(Imported,'recordId')<>Text(RecordRow,'id') then Continue;
+          Value:=Imported.Find(IfThen(Key='startSnapshot','startedAt','completedAt'));
+          if (Value=nil) or ((Value is TJSONNumber) and
+            (Value.AsInt64<>DateTimeToUnix(At,True)*1000+MilliSecondOf(At))) then Cards:=nil;
+          Break;
+        end;
+        if Cards=nil then Continue;
+        Selected:=TJSONArray.Create;
+        for M:=0 to Cards.Count-1 do
+        begin
+          if not (Cards.Items[M] is TJSONObject) then Break;
+          Row:=TJSONArray(Cards).Objects[M];
+          IssueKey:=Text(Row,'cardId');
+          CardKey:='';
+          for C:=0 to Arrays[2].Count-1 do
+            if (IssueKey<>'') and (Text(Arrays[2].Objects[C],'jiraPortableIssueKey')=IssueKey) then
+            begin CardKey:=Maps[2].Get(Text(Arrays[2].Objects[C],'_id'),''); Break; end;
+          if CardKey='' then Break;
+          ListName:=Text(Row,'listId');
+          ListKey:=Maps[1].Get(ListName,'');
+          if (ListKey='') and (Allowed is TJSONArray) and (ListName<>'') then
+            for C:=0 to Allowed.Count-1 do
+              if (Allowed.Items[C] is TJSONString) and (Allowed.Items[C].AsString=ListName) then
+              begin
+                ListKey:=NewId;
+                Maps[1].Add(ListName,ListKey);
+                Sql:=Sql+'INSERT INTO lists(id,boardId,title,sort,createdAt,archived,archivedAt) VALUES('+
+                  QuotedStr(ListKey)+','+Board+','+QuotedStr(ListName)+',0,'+Stamp+',1,'+Stamp+'); ';
+                Break;
+              end;
+          if ListKey='' then Break;
+          Value:=Row.Find('estimate');
+          if Value is TJSONNumber then Value:=Value.Clone else Value:=TJSONNull.Create;
+          Selected.Add(TJSONObject.Create(['cardId',CardKey,'listId',ListKey,'estimate',Value,
+            'done',Row.Get('done',False),'archived',False]));
+        end;
+        if Selected.Count=Cards.Count then
+        begin
+          JiraSnapshotRows.Delete(Id+':'+Key);
+          JiraSnapshotRows.Add(Id+':'+Key,Selected);
+        end else Selected.Free;
+      end;
+    end;
+  end;
+
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
   var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
@@ -17429,7 +17550,8 @@ begin
         ImportCardDependencies(Row,CardId);
         ImportAttachedCards(Row,CardId);
       end;
-      if SourceFormat='jira' then ImportExternalSprints(True);
+      if SourceFormat='jira' then
+      begin RestoreJiraPortableSnapshots; ImportExternalSprints(True); end;
       ImportCardChildren;
       if (TargetBoard='') and (Input.Find('scrumTransfer')<>nil) then
       begin

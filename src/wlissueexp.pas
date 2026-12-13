@@ -599,12 +599,19 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   end;
 
   procedure AddJiraSprintCatalog;
-  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported:TJSONObject; N:Integer; Key:string; Ordered:TStringList;
+  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported,Portable,Boundary,Card,Historical:TJSONObject;
+    N,J:Integer; Key,ListName,IssueKey:string; Ordered,Archived:TStringList; Values,Rows:TJSONArray; Statuses:TJSONData;
   begin
     Source:=Board.Get('scrumSprints',TJSONArray(nil));
     if Source=nil then Exit;
     Catalog:=TJSONArray.Create;
     Snapshots:=TJSONArray.Create;
+    Historical:=Board.Get('_jiraHistoricalLists',TJSONObject(nil));
+    Statuses:=Board.Find('jiraProjectStatuses');
+    if Statuses is TJSONArray then Output.Add('jiraProjectStatuses',Statuses.Clone);
+    Archived:=TStringList.Create;
+    Archived.Sorted:=True;
+    Archived.Duplicates:=dupIgnore;
     Ordered:=TStringList.Create;
     try
     Ordered.CaseSensitive:=True;
@@ -634,13 +641,46 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
         Exported.Delete('startDate');
         CopyDate(Sprint,Exported,'plannedStart','startDate');
         Catalog.Add(Exported);
-        if Sprint.Get('metadataOnly',False) then
-          Snapshots.Add(TJSONObject.Create(['id',Row.Get('id',''),'metadataOnly',True]))
-        else if Sprint.Get('startOnly',False) then
-          Snapshots.Add(TJSONObject.Create(['id',Row.Get('id',''),'startSnapshot',TJSONObject.Create(['partial',True])]));
+        Portable:=TJSONObject.Create(['id',Row.Get('id','')]);
+        for Key in ['startSnapshot','closeSnapshot'] do
+        begin
+          Boundary:=Sprint.Get(Key,TJSONObject(nil));
+          if Boundary=nil then Continue;
+          Rows:=Boundary.Get('cards',TJSONArray(nil));
+          if Rows=nil then Continue;
+          Values:=TJSONArray.Create;
+          Portable.Add(Key,TJSONObject.Create(['at',Boundary.Get('at',''),'partial',True,'cards',Values]));
+          for J:=0 to Rows.Count-1 do
+          begin
+            Card:=TJSONObject(Rows.Objects[J].Clone);
+            IssueKey:=Keys.Get(Card.Get('cardId',''),'');
+            ListName:=Lists.Get(Card.Get('listId',''),'');
+            if (ListName='') and (Historical<>nil) then
+            begin
+              ListName:=Historical.Get(Card.Get('listId',''),'');
+              if (IssueKey<>'') and (ListName<>'') then Archived.Add(ListName);
+            end;
+            if (IssueKey='') or (ListName='') then begin Card.Free; Continue; end;
+            Card.Strings['cardId']:=IssueKey;
+            Card.Strings['listId']:=ListName;
+            Values.Add(Card);
+          end;
+        end;
+        if Portable.Count=1 then
+        begin
+          if Sprint.Get('metadataOnly',False) then Portable.Add('metadataOnly',True)
+          else if Sprint.Get('startOnly',False) then Portable.Add('startSnapshot',TJSONObject.Create(['partial',True]));
+        end;
+        if Portable.Count>1 then Snapshots.Add(Portable) else Portable.Free;
       end;
     end;
-    finally Ordered.Free; end;
+      if Archived.Count>0 then
+      begin
+        Values:=TJSONArray.Create;
+        for N:=0 to Archived.Count-1 do Values.Add(Archived[N]);
+        Output.Add('wekanArchivedSprintSnapshotLists',Values);
+      end;
+    finally Ordered.Free; Archived.Free; end;
     if Catalog.Count>0 then Output.Add('jiraProjectSprints',Catalog) else Catalog.Free;
     if Snapshots.Count>0 then Output.Add('wekanSprintSnapshots',Snapshots) else Snapshots.Free;
   end;
@@ -772,7 +812,7 @@ begin
     if IncludeScrum then
     begin
       IndexSprints;
-      if not Board.Get('_jiraScoped',False) then AddJiraSprintCatalog;
+
     end;
     Values:=Board.Get('scrumReleases',TJSONArray(nil));
     if Values<>nil then for I:=0 to Values.Count-1 do
@@ -826,6 +866,7 @@ begin
       if IncludeArchived or not IsArchived(Card) then
         Keys.Add(Card.Get('_id',''),'WEKAN-'+IntToStr(Keys.Count+1));
     end;
+    if IncludeScrum and not Board.Get('_jiraScoped',False) then AddJiraSprintCatalog;
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I]; Id:=Card.Get('_id','');

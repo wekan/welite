@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira board transfers preserve the historical status catalog and archived lists referenced by sprint snapshots. The shared macOS WebKit round trip verified that restored rows refer to local archived lists and retain completion.
+
 - Jira sprint imports reconstruct archived lists from historical status names and issue-type-specific status IDs. A focused macOS WebKit import verified that snapshot rows point to the restored lists and retain completion.
 
 - When Jira changelogs are unavailable, partial sprint snapshots use issues whose update timestamps precede the boundary and whose status is visible. The shared macOS WebKit regression verified snapshot membership and completion.
