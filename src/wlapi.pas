@@ -7111,7 +7111,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
   end;
 
   procedure ReadCustomFields;
-  var K:Integer; FieldKey,FieldName,FieldKind,LinkTitle:string; FieldValue:TJSONData;
+  var K:Integer; FieldKey,FieldName,FieldKind,LinkTitle,ScalarType:string; FieldValue:TJSONData; Settings,Definition:TJSONObject; N:Integer;
   begin
     for K:=0 to Package.Count-1 do
     begin
@@ -7120,16 +7120,46 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
       if Str(Obj(Links,FieldKey),'title')<>'' then Continue;
       FieldValue:=Package.Items[K];
       if FieldValue is TJSONObject then FieldValue:=TJSONObject(FieldValue).Find('raw');
-      if (FieldValue=nil) or not (FieldValue.JSONType in [jtString,jtNumber,jtBoolean]) or
-        ((FieldValue is TJSONString) and (FieldValue.AsString='')) then Continue;
+      if FieldValue=nil then Continue;
       FieldName:=Str(Obj(FieldSchema,FieldKey),'name');
       if FieldName='' then FieldName:=FieldKey;
-      case FieldValue.JSONType of
-        jtNumber: FieldKind:='number';
-        jtBoolean: FieldKind:='checkbox';
-        else FieldKind:='text';
+      ScalarType:=Str(Obj(FieldSchema,FieldKey),'type');
+      case ScalarType of
+        'Integer','Float': FieldKind:='number';
+        'Boolean': FieldKind:='checkbox';
+        'Date','DateTime': FieldKind:='date';
+        'String','Link','Formattable': FieldKind:='text';
+        else
+        begin
+          if not (FieldValue.JSONType in [jtString,jtNumber,jtBoolean]) or
+            ((FieldValue is TJSONString) and (FieldValue.AsString='')) then Continue;
+          case FieldValue.JSONType of
+            jtNumber: FieldKind:='number';
+            jtBoolean: FieldKind:='checkbox';
+            else FieldKind:='text';
+          end;
+          ScalarType:='';
+        end;
       end;
       AddField(FieldKey,FieldName,FieldKind,FieldValue);
+      if ScalarType<>'' then
+        for N:=0 to Definitions.Count-1 do
+        begin
+          Definition:=Definitions.Objects[N];
+          if Definition.Get('_id','')<>FieldKey then Continue;
+          if Definition.Find('settings')=nil then
+          begin
+            Settings:=TJSONObject.Create;
+            Definition.Add('settings',Settings);
+            case ScalarType of
+              'Date': Settings.Add('openProjectDateOnly',True);
+              'Link': Settings.Add('openProjectLink',True);
+              'Formattable': Settings.Add('openProjectFormattable',True);
+              else Settings.Add('openProjectScalarType',ScalarType);
+            end;
+          end;
+          Break;
+        end;
     end;
     if Links=nil then Exit;
     for K:=0 to Links.Count-1 do

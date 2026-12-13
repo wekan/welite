@@ -960,7 +960,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   end;
 
   procedure AddCustomFields;
-  var Fields:TJSONObject; K,N:Integer; Name,ExportKey:string; Assignments:TJSONArray; Assignment:TJSONObject;
+  var Fields:TJSONObject; K,N:Integer; Name,ExportKey,ScalarType:string; Assignments:TJSONArray; Assignment,Definition,Settings,Spec:TJSONObject; Raw:TJSONData;
   begin
     if Definitions=nil then Exit;
     Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
@@ -992,6 +992,39 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
         Entry.Add('wekanSourceParent',Name);
         Fields.Delete('OpenProject source parent path');
       end;
+      if Assignments<>nil then
+        for K:=0 to Assignments.Count-1 do
+        begin
+          Assignment:=Assignments.Objects[K];
+          Raw:=Assignment.Find('value');
+          if Raw=nil then Continue;
+          for N:=0 to Definitions.Count-1 do
+          begin
+            Definition:=Definitions.Objects[N];
+            if Definition.Get('_id','')<>Assignment.Get('_id','') then Continue;
+            Settings:=Definition.Get('settings',TJSONObject(nil));
+            if Settings=nil then Break;
+            ScalarType:=Settings.Get('openProjectScalarType','');
+            if Settings.Get('openProjectDateOnly',False) then ScalarType:='Date'
+            else if Settings.Get('openProjectLink',False) then ScalarType:='Link'
+            else if Settings.Get('openProjectFormattable',False) then ScalarType:='Formattable';
+            if ScalarType='' then Break;
+            Name:=Definition.Get('name','');
+            ExportKey:=FieldKeys.Get(Name,'');
+            if ExportKey='' then
+            begin
+              ExportKey:='customField'+IntToStr(FieldKeys.Count+1);
+              FieldKeys.Add(Name,ExportKey);
+              Spec:=TJSONObject.Create(['name',Name,'type',ScalarType]);
+              Schema.Add(ExportKey,Spec);
+            end;
+            if Raw is TJSONNull then Entry.Add(ExportKey,TJSONNull.Create)
+            else if ScalarType='Date' then Entry.Add(ExportKey,Copy(Raw.AsString,1,10))
+            else Entry.Add(ExportKey,Raw.Clone);
+            Fields.Delete(Name);
+            Break;
+          end;
+        end;
       if Fields.Get('OpenProject milestone',False) then
       begin
         Fields.Delete('OpenProject milestone');
