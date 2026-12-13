@@ -16685,7 +16685,7 @@ begin
 end;
 
 procedure ImportScopedMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
-var Target,Prepared:TJSONObject; BoardId,ListId,LaneId,CardId,Fields:string; I:Integer;
+var Target,Prepared,Document:TJSONObject; SourceDocument:TJSONData; Source:string; BoardId,ListId,LaneId,CardId,Fields:string; I:Integer;
 begin
   if not (Args is TJSONArray) or (Args.Count<>3) or not (Args.Items[0] is TJSONObject) or
     not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONArray) then
@@ -16712,10 +16712,31 @@ begin
     begin SendError(aResponse,400,'Invalid scoped import fields'); Exit; end;
     Fields:=Fields+IfThen(Fields<>'',',','')+Args.Items[2].Items[I].AsString;
   end;
-  Prepared:=TJSONObject.Create;
+  Document:=TJSONObject(Args.Items[1]);
+  Source:='';
+  Prepared:=nil;
   try
-    Prepared.Add('board',Args.Items[1].Clone);
-    ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','',nil,nil,False,Prepared,nil,BoardId,ListId,LaneId,CardId,Fields);
+    try
+      SourceDocument:=Document.Find('scopedApiDocument');
+      if Document.Find('scopedApiSource')<>nil then
+      begin
+        if (Document.Get('scopedApiSource','')<>'openproject') or not (SourceDocument is TJSONObject) then
+          raise EConvertError.Create('Invalid scoped API source');
+        Source:='openproject';
+        Prepared:=OpenProjectImport(SourceDocument);
+      end
+      else if (Document.FindPath('_embedded.elements') is TJSONArray) or
+        (Document.Find('elements') is TJSONArray) then
+      begin
+        Source:='openproject';
+        Prepared:=OpenProjectImport(Document);
+      end
+      else
+        Prepared:=TJSONObject.Create(['board',Document.Clone]);
+    except
+      on E:EConvertError do begin SendError(aResponse,400,'Invalid scoped import document'); Exit; end;
+    end;
+    ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Source,nil,nil,False,Prepared,nil,BoardId,ListId,LaneId,CardId,Fields);
   finally Prepared.Free; end;
 end;
 

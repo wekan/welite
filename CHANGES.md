@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- Scoped OpenProject imports accept JSON and API snapshots and preserve undated completion when Dates is selected. The unchanged shared case passed in WeLite on macOS WebKit.
+
 - OpenProject JSON preserves scalar schema types, explicitly cleared custom fields and midnight timestamps. The full shared cleared-scalar case passed on macOS WebKit.
 
 - OpenProject JSON preserves cleared estimates, remaining time and progress. A focused import, export and reimport check also verified nonzero remaining duration on macOS WebKit.
