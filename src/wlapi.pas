@@ -8537,6 +8537,7 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
   Ranked,Losses,SeenLinks:TStringList;
   RankId,SprintId,EpicFieldId:string;
   StatusIds:TJSONObject;
+  CatalogOnly,Undated:Boolean;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -9253,23 +9254,29 @@ begin
           Key:=Value.AsString;
           Name:=Trim(Str(Entry,'name'));
           if (Name='') or not ExecRegExpr('^[0-9]+$',Key) or (SprintLookup.Find(Key)<>nil) then Continue;
+          CatalogOnly:=False;
           Value:=TJSONObject(Source).Find('wekanSprintSnapshots');
-          if not (Value is TJSONArray) then Continue;
-          for J:=0 to Value.Count-1 do
-          begin
-            if not (Value.Items[J] is TJSONObject) then Continue;
-            Part:=TJSONArray(Value).Objects[J];
-            if (Str(Part,'id')<>Key) or not Part.Get('metadataOnly',False) then Continue;
-            SprintLookup.Add(Key,True);
-            Part:=TJSONObject.Create(['recordId',Key,'name',Name,'goal',Str(Entry,'goal'),'closed',True,'metadataOnly',True]);
-            Sprints.Add(Part);
-            AddDate(Entry,Part,'startDate','plannedStart');
-            AddDate(Entry,Part,'endDate','plannedEnd');
-            AddDate(Entry,Part,'activatedDate','startedAt');
-            if Part.Find('startedAt')=nil then AddDate(Entry,Part,'startDate','startedAt');
-            AddDate(Entry,Part,'completeDate','completedAt');
-            Break;
-          end;
+          if Value is TJSONArray then
+            for J:=0 to Value.Count-1 do
+            begin
+              if not (Value.Items[J] is TJSONObject) then Continue;
+              Part:=TJSONArray(Value).Objects[J];
+              if (Str(Part,'id')=Key) and Part.Get('metadataOnly',False) then
+              begin CatalogOnly:=True; Break; end;
+            end;
+          Undated:=(Str(Entry,'startDate')='') and (Str(Entry,'endDate')='') and
+            (Str(Entry,'activatedDate')='') and (Str(Entry,'completeDate')='');
+          if not (CatalogOnly or Undated) then Continue;
+          if Undated and not CatalogOnly then
+            Losses.Add('/sprints/'+Key+': closed Jira sprint is imported without snapshots because its lifecycle dates are unavailable');
+          SprintLookup.Add(Key,True);
+          Part:=TJSONObject.Create(['recordId',Key,'name',Name,'goal',Str(Entry,'goal'),'closed',True,'metadataOnly',True]);
+          Sprints.Add(Part);
+          AddDate(Entry,Part,'startDate','plannedStart');
+          AddDate(Entry,Part,'endDate','plannedEnd');
+          AddDate(Entry,Part,'activatedDate','startedAt');
+          if Part.Find('startedAt')=nil then AddDate(Entry,Part,'startDate','startedAt');
+          AddDate(Entry,Part,'completeDate','completedAt');
         end;
     end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
