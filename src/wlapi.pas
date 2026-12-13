@@ -8920,7 +8920,7 @@ end;
 
 type TJiraScreenNormalizer = function(Value:TJSONData):TJSONObject is nested;
 
-function JiraScreenRecords(Value:TJSONData; Normalize:TJiraScreenNormalizer):TJSONArray;
+function JiraScreenRecords(Value:TJSONData; Normalize:TJiraScreenNormalizer; References:TStringList=nil):TJSONArray;
 var Entry:TJSONObject; Seen:TStringList; Id:string; I:Integer;
 begin
   Result:=nil;
@@ -8933,11 +8933,17 @@ begin
     begin
       Entry:=Normalize(Value.Items[I]);
       if Entry=nil then begin FreeAndNil(Result); Exit; end;
-      Result.Add(Entry);
       Id:=Entry.Get('id','');
+      if (References<>nil) and (References.IndexOf(Id)<0) then
+      begin
+        Entry.Free;
+        Continue;
+      end;
+      Result.Add(Entry);
       if Seen.IndexOf(Id)>=0 then begin FreeAndNil(Result); Exit; end;
       Seen.Add(Id);
     end;
+    if (References<>nil) and (Value.Count>0) and (Result.Count=0) then FreeAndNil(Result);
   finally Seen.Free; end;
 end;
 
@@ -8984,7 +8990,6 @@ var Scheme:TJSONObject; Mappings,ScreenSchemes,Screens:TJSONArray; References,Sc
   begin
     Result:=ScreenRecord(Value);
     if Result=nil then Exit;
-    if References.IndexOf(Result.Get('id',''))<0 then begin FreeAndNil(Result); Exit; end;
     Operations:=TJSONObject(Value).Get('screens',TJSONObject(nil));
     if Operations=nil then begin FreeAndNil(Result); Exit; end;
     Links:=TJSONObject.Create;
@@ -9021,7 +9026,6 @@ var Scheme:TJSONObject; Mappings,ScreenSchemes,Screens:TJSONArray; References,Sc
   begin
     Result:=ScreenRecord(Value);
     if Result=nil then Exit;
-    if ScreenIds.IndexOf(Result.Get('id',''))<0 then begin FreeAndNil(Result); Exit; end;
     Tabs:=JiraScreenRecords(TJSONObject(Value).Find('tabs'),@TabOf);
     if Tabs<>nil then Result.Add('tabs',Tabs);
   end;
@@ -9037,7 +9041,7 @@ begin
     if Mappings=nil then Exit;
     for I:=0 to Mappings.Count-1 do Mappings.Objects[I].Delete('id');
     Result.Add('issueTypeMappings',Mappings);
-    ScreenSchemes:=JiraScreenRecords(Scheme.Find('screenSchemes'),@ScreenScheme);
+    ScreenSchemes:=JiraScreenRecords(Scheme.Find('screenSchemes'),@ScreenScheme,References);
     if ScreenSchemes<>nil then
     begin
       Result.Add('screenSchemes',ScreenSchemes);
@@ -9047,7 +9051,7 @@ begin
         for J:=0 to Links.Count-1 do ScreenIds.Add(Links.Items[J].AsString);
       end;
     end;
-    Screens:=JiraScreenRecords(Scheme.Find('screens'),@Screen);
+    Screens:=JiraScreenRecords(Scheme.Find('screens'),@Screen,ScreenIds);
     if Screens<>nil then Result.Add('screens',Screens);
   finally ScreenIds.Free; References.Free; end;
 end;

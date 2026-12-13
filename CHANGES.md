@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira imports retain referenced screen schemes and screens when their catalogs also contain unreferenced entries.
+
 - Jira and native JSON transfers preserve issue type screen schemes, including default and issue type mappings, operation screens, tabs, and fields. The sidebar displays the imported scheme and screen details. The shared macOS WebKit round trip also verified omission of unreferenced screen definitions.
 
 - Jira and native JSON transfers preserve field schemes, including allowed operations, issue type restrictions, field parameters, and per-issue-type overrides. The sidebar displays these details. The shared macOS WebKit round trip also verified that incomplete field lists are omitted while their scheme metadata is retained.
