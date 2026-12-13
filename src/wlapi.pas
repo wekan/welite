@@ -1048,12 +1048,12 @@ begin
     except Result:=False; end;
   finally D.Free; end;
 end;
-function InitializeSharedAssignments(Db:TWLDb;const BoardId,CardId:string;Members,Assignees:Boolean):string;
+function InitializeSharedAssignments(Db:TWLDb;const BoardId,CardId:string;Members,Assignees:Boolean; Labels:Boolean=False):string;
 const Doc='_ferretdb_sjson';
 var Rows:TWLRows;Scope:TSelectionScope;I:Integer;Name,TableName,Match,Path,Value:string;
 begin
   Result:='';
-  if not (Members or Assignees) then Exit;
+  if not (Members or Assignees or Labels) then Exit;
   Rows:=Db.Query('SELECT type FROM sqlite_master WHERE name=''cards'';');
   if Length(Rows)<>1 then raise Exception.Create('Missing card source');
   if Rows[0][0]='table' then Exit;
@@ -1069,9 +1069,9 @@ begin
   Match:='json_extract('+Doc+',''$._id'')='+QuotedStr(CardId)+
     ' AND json_extract('+Doc+',''$.boardId'')='+QuotedStr(BoardId)+
     ' AND json_extract('+Doc+',''$.$s.p._id.t'')=''string'' AND json_extract('+Doc+',''$.$s.p.boardId.t'')=''string''';
-  for Name in ['members','assignees'] do
+  for Name in ['members','assignees','labelIds'] do
   begin
-    if ((Name='members') and not Members) or ((Name='assignees') and not Assignees) then Continue;
+    if ((Name='members') and not Members) or ((Name='assignees') and not Assignees) or ((Name='labelIds') and not Labels) then Continue;
     Path:=QuotedStr('$.'+Name);
     Value:='wl_sjson(json_set(wl_plain(json('+Doc+')),'+Path+',json(''[]'')),json('+Doc+'),''{}'')';
     Result:=Result+'UPDATE '+TableName+' SET '+Doc+'=CASE WHEN wl_storage('+QuotedStr(Rows[0][0])+')=''blob'' '+
@@ -7333,6 +7333,49 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
     end;
     Result:=not IsInfinite(Total) and not IsNan(Total);
   end;
+  procedure AddSourceText(const Key,Name,Value:string);
+  var TextValue:TJSONString;
+  begin
+    if Trim(Value)='' then Exit;
+    TextValue:=TJSONString.Create(Value);
+    try AddField(Key,Name,'text',TextValue); finally TextValue.Free; end;
+  end;
+
+  procedure AddSourceFields;
+  var FieldKey,Raw:string; Data,Item:TJSONData; WorkHours:Double;
+  begin
+    AddSourceText('displayId','OpenProject work package identifier',Str(Package,'displayId'));
+    AddSourceText('originSource','OpenProject origin source',Str(Package,'originSource'));
+    AddSourceText('originId','OpenProject origin identifier',Str(Package,'originId'));
+    AddSourceText('derivedStartDate','Derived start date',Str(Package,'derivedStartDate'));
+    AddSourceText('derivedDueDate','Derived due date',Str(Package,'derivedDueDate'));
+    Raw:=Str(Package,'parentDisplayId');
+    if Raw='' then Raw:=Str(Obj(Links,'parent'),'displayId');
+    AddSourceText('parentDisplayId','OpenProject source parent identifier',Raw);
+    AddSourceText('sourceType','OpenProject work package type',Str(Obj(Links,'type'),'title'));
+    AddSourceText('budget','OpenProject budget name',Str(Obj(Links,'budget'),'title'));
+    AddSourceText('projectPhaseDefinition','OpenProject phase definition name',Str(Obj(Links,'projectPhaseDefinition'),'title'));
+    AddSourceText('sourceAuthor','OpenProject author name',Str(Obj(Links,'author'),'title'));
+    for FieldKey in ['assignee','responsible'] do
+    begin
+      Raw:=Str(Obj(Links,FieldKey),'href');
+      if ExecRegExpr('^/api/v3/(users|groups|placeholder_users)/[1-9][0-9]{0,15}$',Raw) then
+        AddSourceText('source'+FieldKey,'OpenProject '+FieldKey+' reference',Raw);
+    end;
+    Raw:=Str(Package,'duration');
+    if Duration(Raw,WorkHours) then AddSourceText('duration','OpenProject scheduled duration',Raw);
+    if Duration(Str(Package,'derivedEstimatedTime'),WorkHours) then
+    begin
+      Item:=TJSONFloatNumber.Create(WorkHours);
+      try AddField('derivedEstimatedTime','Total estimated time (hours)','number',Item); finally Item.Free; end;
+    end;
+    Data:=Package.Find('readonly');
+    if Data is TJSONBoolean then AddField('readonly','OpenProject read-only status','checkbox',Data);
+    Data:=Package.Find('position');
+    if (Data is TJSONNumber) and (Data.AsFloat>=0) and (Data.AsFloat<=1e12) and (Frac(Data.AsFloat)=0) then
+      AddField('sourceBacklogPosition','OpenProject backlog position','number',Data);
+  end;
+
   procedure IndexPlanningResources(const Kind:string; Resources:TJSONObject);
   var Identity:TJSONData; EmbeddedRow:TJSONObject; K:Integer; RecordId:string;
     procedure Keep(Row:TJSONObject);
@@ -7836,7 +7879,9 @@ begin
       Value:=Package.Find('position');
       if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) then
         Ranked.AddObject(IntToStr(Cards.Count-1),Package);
-      Name:=ImportAuthorIdentity(Authors,Str(Obj(Links,'author'),'title'));
+      Name:=Str(Obj(Links,'author'),'title');
+      if Name<>'' then Card.Add('requestedBy',Name);
+      Name:=ImportAuthorIdentity(Authors,Name);
       if Name<>'' then Card.Add('userId',Name);
       Assignees:=TJSONArray.Create; Card.Add('assignees',Assignees);
       for Key in ['assignee','responsible'] do
@@ -7923,6 +7968,7 @@ begin
       if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) and
         (Value.AsFloat>=0) then AddField('storyPoints','Story points','number',Value);
       ReadCustomFields;
+      AddSourceFields;
       Value:=Package.Find('wekanSourceParent');
       if Value=nil then
       begin
@@ -14726,7 +14772,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   begin
     Selected:=TStringList.Create;Selected.CaseSensitive:=True;Extra:=TJSONObject.Create;
     try
-      Sql:=Sql+InitializeSharedAssignments(T.Db,BoardId,Id,True,True);
+      Sql:=Sql+InitializeSharedAssignments(T.Db,BoardId,Id,True,True,SourceFormat='openproject');
       for Field in ['members','assignees','requesters','assigners','watchers'] do
       begin
         Selected.Clear;Source:=Entry.Find(Field);
@@ -16981,19 +17027,60 @@ begin
   finally Prepared.Free; end;
 end;
 
+function OpenProjectFieldSelected(Fields:TJSONData; const Group:string):Boolean;
+var N:Integer;
+begin
+  if not (Fields is TJSONArray) or (Fields.Count=0) then Exit(True);
+  for N:=0 to Fields.Count-1 do
+    if (Fields.Items[N] is TJSONString) and (Fields.Items[N].AsString=Group) then Exit(True);
+  Result:=False;
+end;
+
+procedure FilterOpenProjectBoard(Document:TJSONObject; Fields:TJSONData);
+var Board,Card:TJSONObject; Definitions,Cards,Values:TJSONArray; Blocked:TStringList;
+  Groups,Group,Name:string; N,M:Integer; PeopleField:Boolean;
+begin
+  if not (Fields is TJSONArray) or (Fields.Count=0) then Exit;
+  Board:=Document.Objects['board'];
+  Groups:='';
+  for N:=0 to Fields.Count-1 do
+    if Fields.Items[N] is TJSONString then Groups:=Groups+','+Fields.Items[N].AsString;
+  if OpenProjectFieldSelected(Fields,'people') then Groups:=Groups+',custom-fields';
+  for Name in ['activities','attachments','subtaskItems'] do
+    if Board.Find(Name)=nil then Board.Add(Name,TJSONArray.Create);
+  FilterBoardExportFields(Board,Groups,True,False,True);
+  Cards:=Board.Arrays['cards'];
+  Definitions:=Board.Arrays['customFields'];
+  Blocked:=TStringList.Create;
+  try
+    Blocked.CaseSensitive:=True;
+    for N:=Definitions.Count-1 downto 0 do
+    begin
+      Name:=Definitions.Objects[N].Get('_id','');
+      PeopleField:=MatchStr(Name,['sourceassignee','sourceresponsible','sourceAuthor']);
+      if PeopleField then Group:='people' else Group:='custom-fields';
+      if OpenProjectFieldSelected(Fields,Group) then Continue;
+      Blocked.Add(Name);
+      Definitions.Delete(N);
+    end;
+    for N:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[N];
+      if not OpenProjectFieldSelected(Fields,'people') then Card.Delete('userId');
+      if not OpenProjectFieldSelected(Fields,'dates') then Card.Delete('openProjectOriginalUpdated');
+      Values:=Card.Get('customFields',TJSONArray(nil));
+      if Values=nil then Continue;
+      for M:=Values.Count-1 downto 0 do
+        if Blocked.IndexOf(Values.Objects[M].Get('_id',''))>=0 then Values.Delete(M);
+    end;
+  finally Blocked.Free; end;
+  if not OpenProjectFieldSelected(Fields,'people') then
+    if Document.Find('importedAuthors') is TJSONObject then Document.Objects['importedAuthors'].Clear;
+end;
+
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
 var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapping,WorkbookPeople,SheetPeople,SelectedPeople:TJSONObject; EffectiveMapping:TJSONData; BatchSql: TStringList; Ids: TJSONArray; Reply: TJSONObject; I,J: Integer;
   Files, Members, Results: TJSONArray; PlanningRows:TJSONData; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded, PeopleMode, Identity: string; PreviewPeople:Boolean;
-  function IncludeOpenProjectPlanning:Boolean;
-  var Fields:TJSONData; N:Integer;
-  begin
-    Fields:=TJSONObject(Args.Items[1]).Find('importFields');
-    if not (Fields is TJSONArray) then Exit(True);
-    for N:=0 to Fields.Count-1 do
-      if (Fields.Items[N] is TJSONString) and (Fields.Items[N].AsString='scrum') then Exit(True);
-    Result:=False;
-  end;
-
   function ReadJira: TJSONObject;
   var Board, Card, Choice:TJSONObject; Cards:TJSONArray; N:Integer;
   begin
@@ -17172,7 +17259,9 @@ begin
     Doc:=nil;
     try
       try
-        Doc:=OpenProjectImport(Args.Items[0],IncludeOpenProjectPlanning);
+        Options:=TJSONObject(Args.Items[1]).Find('importFields');
+        Doc:=OpenProjectImport(Args.Items[0],OpenProjectFieldSelected(Options,'scrum'));
+        FilterOpenProjectBoard(Doc,Options);
       except
         on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
       end;
