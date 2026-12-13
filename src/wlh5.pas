@@ -4457,13 +4457,13 @@ end;
 function LabelsSection(Db: TWLDb; Words: TWLTranslator; const BoardId, CardId: string; Writable: Boolean): string;
 var R: TWLRows; i: Integer;
 begin
-  R := Db.Query('SELECT l.id,COALESCE(l.name,''''),l.color FROM card_labels c JOIN board_labels l ON l.id=c.labelId AND ' +
+  R := Db.Query('SELECT l.id,COALESCE(l.name,''''),l.color,COALESCE(json_extract(l.jira_component_json,''$.description''),'''') FROM card_labels c JOIN board_labels l ON l.id=c.labelId AND ' +
     'l.boardId=' + QuotedStr(BoardId) + ' WHERE c.cardId=' + QuotedStr(CardId) + ';');
   Result := '<div class="card-details-item card-details-item-labels"><h3 class="card-details-item-title">' +
     E(Words.Text('labels', 'Labels')) + '</h3>';
   for i := 0 to High(R) do
     Result := Result + '<span class="card-label card-label-' + HtmlAttr(R[i][2]) + '" data-label="' + HtmlAttr(R[i][0]) +
-      '">' + E(R[i][1]) + '</span>';
+      '" title="' + HtmlAttr(R[i][1])+IfThen(R[i][3]<>'',' &#8212; '+HtmlAttr(R[i][3]),'') + '">' + E(R[i][1]) + '</span>';
   if Writable then
     Result := Result + '<a class="card-details-item-add-button js-add-labels" href="#" title="' +
       HtmlAttr(Words.Text('cardLabelsPopup-title', 'Labels')) + '" aria-label="' +

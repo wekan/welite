@@ -8605,7 +8605,7 @@ begin
   if Result.Count=0 then FreeAndNil(Result);
 end;
 
-function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil): TJSONObject;
+function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil; Scoped:Boolean=False): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
@@ -9665,6 +9665,18 @@ begin
       AddNamed(Labels,Name,'name',Name,'');
       if Labels.Count>I then Labels.Objects[I].Add('color',Text);
     end;
+    Part:=Obj(Source,'board');
+    if Part<>nil then
+    begin
+      Value:=Part.Find('labels');
+      if Value is TJSONArray then
+        for J:=0 to Value.Count-1 do
+          if Value.Items[J] is TJSONString then
+          begin
+            Name:=Trim(Value.Items[J].AsString);
+            if Name<>'' then AddNamed(Labels,Name,'name',Name,'');
+          end;
+    end;
     AddComponentLabels;
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
     Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
@@ -9738,8 +9750,7 @@ begin
       Name:=Str(JiraFields,'summary');
       Key:=Str(Issue,'key');
       if (Key<>'') and not ((Source is TJSONObject) and
-        (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and ExecRegExpr('^WEKAN-[1-9][0-9]*$',Key) and
-        (ComponentMapping=nil)) then
+        (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and ExecRegExpr('^WEKAN-[1-9][0-9]*$',Key) and not Scoped) then
         Name:='['+Key+'] '+Name;
       Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',ListId,'sort',I,
         'description',RichText(JiraFields.Find('description'),0),
@@ -9895,6 +9906,8 @@ begin
           if (Name<>'') and (Key='fixVersions') then Name:='version:'+Name;
           if (Trim(Name)<>'') and (Key='versions') then Name:='affects:'+Trim(Name);
           AddTag(Name);
+          if (Key='components') and (Name<>'') and (Source is TJSONObject) and
+            (TJSONObject(Source).Find('jiraProjectComponents') is TJSONArray) then AddTag('component:'+Name);
         end;
       end;
       Data:=JiraFields.Find('fixVersions');
@@ -16606,11 +16619,18 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Metadata:='NULL';
         if Component<>nil then
         begin
-          if SourceFormat='jira' then
+          if MatchStr(SourceFormat,['jira','wekan']) then
             for Role in ['leadUserId','assigneeUserId','realAssigneeUserId'] do
             begin
               Account:=Entry.Objects['jiraComponent'].Get(Role,'');
-              if (Account<>'') and EnabledBoardMember(T.Db,BoardId,Account) then
+              if (SourceFormat='wekan') then Account:=MemberMap.Get(Account,'');
+              if Account='' then Continue;
+              if TargetBoard='' then
+              begin
+                if (Account=Actor) or (Length(T.Db.Query('SELECT 1 FROM users WHERE id='+QuotedStr(Account)+
+                  ' AND COALESCE(loginDisabled,0)=0;'))=1) then Component.Add(Role,Account);
+              end
+              else if EnabledBoardMember(T.Db,BoardId,Account) then
               begin
                 Component.Add(Role,Account);
                 Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members WHERE boardId='+Board+
@@ -18610,7 +18630,7 @@ begin
           finally People.Free; end;
           Exit;
         end;
-        Prepared:=JiraImport(Document,Mapping);
+        Prepared:=JiraImport(Document,Mapping,True);
       end
       else
         Prepared:=TJSONObject.Create(['board',Document.Clone]);
@@ -18856,7 +18876,10 @@ begin
     try
       try
         Options:=TJSONObject(Args.Items[1]).Find('importFields');
-        Doc:=JiraImport(Args.Items[0]);
+        Mapping:=TJSONObject(Args.Items[1]).Find('membersMapping');
+        if (TJSONObject(Args.Items[1]).Get('membersMode','')='map') and (Mapping is TJSONObject) and
+          OpenProjectFieldSelected(Options,'people') then Doc:=JiraImport(Args.Items[0],TJSONObject(Mapping))
+        else Doc:=JiraImport(Args.Items[0]);
         Part:=Doc.Objects['board'];
         Mapping:=TJSONObject(Args.Items[1]).Find('attachmentAuth');
         if Mapping is TJSONObject then
@@ -18957,6 +18980,15 @@ begin
         if (PeopleMode='map') and (Mapping is TJSONObject) then Doc.Add('importPeopleMapping',Mapping.Clone);
       end;
       ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','openproject',nil,nil,False,Doc,nil,'','','','','',True);
+    finally Doc.Free; end;
+    Exit;
+  end;
+  if (Args.Items[2].AsString='wekan') and (Args.Count=3) and
+    (TJSONObject(Args.Items[1]).Get('membersMode','')='map') and
+    (TJSONObject(Args.Items[1]).Find('membersMapping') is TJSONObject) and (Args.Items[0] is TJSONObject) then
+  begin
+    Doc:=TJSONObject.Create(['board',Args.Items[0].Clone,'membersMapping',TJSONObject(Args.Items[1]).Find('membersMapping').Clone]);
+    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','wekan',nil,nil,False,Doc);
     finally Doc.Free; end;
     Exit;
   end;

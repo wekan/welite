@@ -945,7 +945,16 @@ begin
         end;
       end;
       if LabelColors.Count>0 then Output.Add('wekanLabelColors',LabelColors) else LabelColors.Free;
-      if Components.Count>0 then Output.Add('jiraProjectComponents',Components) else Components.Free;
+      if Components.Count>0 then
+      begin
+        Output.Add('jiraProjectComponents',Components);
+        if not Board.Get('_jiraScoped',False) then
+        begin
+          Names:=TJSONArray.Create;
+          for I:=0 to Values.Count-1 do Names.Add(Values.Objects[I].Get('name',''));
+          Output.Objects['board'].Add('labels',Names);
+        end;
+      end else Components.Free;
     end;
     Values:=Board.Arrays['customFields'];
     for I:=0 to Values.Count-1 do
