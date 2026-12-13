@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira board JSON preserves list categories, policy text, split settings, WIP limits, and list and swimlane colors. The shared macOS WebKit round trip verified these fields and the restored local split completion list.
+
 - Jira board JSON preserves source status and priority independently of local list names. A focused macOS WebKit round trip also verified completion on cards without a due date.
 
 - Jira board JSON preserves dropdown option order, unused options, and single- and multi-select assignments. A focused import, export and reimport check passed on macOS WebKit.

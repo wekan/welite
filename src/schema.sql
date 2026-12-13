@@ -112,6 +112,8 @@ CREATE TABLE lists (
   type        TEXT NOT NULL DEFAULT 'list',
   color       TEXT,
   cardsUseListColor INTEGER,
+  policy TEXT,
+  split INTEGER,
   sort        REAL,
   width       INTEGER DEFAULT 272,
   starred     INTEGER DEFAULT 0,

@@ -9085,6 +9085,90 @@ begin
           if (Data.Items[J] is TJSONString) and (Trim(Data.Items[J].AsString)<>'') then
             AddNamed(Lanes,Data.Items[J].AsString,'title',Data.Items[J].AsString,'');
     end;
+    if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
+    begin
+      Data:=TJSONObject(Source).Find('wekanListCategories');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[I] is TJSONObject) then Continue;
+          Entry:=TJSONObject(Data.Items[I]);
+          Name:=Str(Entry,'title');
+          Kind:=Str(Entry,'category');
+          if not MatchStr(Kind,['todo','doing','done']) then Continue;
+          for J:=0 to Lists.Count-1 do
+            if Str(Lists.Objects[J],'title')=Name then Lists.Objects[J].Strings['jiraScrumCategory']:=Kind;
+        end;
+      Data:=TJSONObject(Source).Find('wekanListFlow');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[I] is TJSONObject) then Continue;
+          Entry:=TJSONObject(Data.Items[I]);
+          Name:=Str(Entry,'title');
+          for J:=0 to Lists.Count-1 do
+          begin
+            Part:=Lists.Objects[J];
+            if Str(Part,'title')<>Name then Continue;
+            Text:=Trim(Str(Entry,'policy'));
+            if (Text<>'') and (Length(Text)<=10000) and (Pos(#0,Text)=0) then Part.Strings['policy']:=Text;
+            Value:=Entry.Find('split');
+            if Value is TJSONBoolean then Part.Booleans['split']:=Value.AsBoolean;
+            Break;
+          end;
+        end;
+    end;
+    if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
+    begin
+      Data:=TJSONObject(Source).Find('wekanListColors');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[I] is TJSONObject) then Continue;
+          Entry:=TJSONObject(Data.Items[I]);
+          Name:=Str(Entry,'title'); Text:=Str(Entry,'color');
+          if ResolveColor(Text)='' then Continue;
+          for J:=0 to Lists.Count-1 do
+          begin
+            Part:=Lists.Objects[J];
+            if Str(Part,'title')<>Name then Continue;
+            Part.Strings['color']:=Text;
+            Value:=Entry.Find('cardsUseListColor');
+            if Value is TJSONBoolean then Part.Booleans['cardsUseListColor']:=Value.AsBoolean;
+            Break;
+          end;
+        end;
+      Data:=TJSONObject(Source).Find('wekanSwimlaneColors');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[I] is TJSONObject) then Continue;
+          Entry:=TJSONObject(Data.Items[I]);
+          Name:=Str(Entry,'title'); Text:=Str(Entry,'color');
+          if ResolveColor(Text)='' then Continue;
+          for J:=0 to Lanes.Count-1 do
+            if Str(Lanes.Objects[J],'title')=Name then Lanes.Objects[J].Strings['color']:=Text;
+        end;
+      Data:=TJSONObject(Source).Find('wekanListLimits');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[I] is TJSONObject) then Continue;
+          Entry:=TJSONObject(Data.Items[I]);
+          Name:=Str(Entry,'title');
+          Value:=Entry.Find('value');
+          if not (Value is TJSONNumber) or (Value.AsFloat<1) or (Value.AsFloat>9007199254740991) or
+            not (Entry.Find('enabled') is TJSONBoolean) or not (Entry.Find('soft') is TJSONBoolean) then Continue;
+          for J:=0 to Lists.Count-1 do
+          begin
+            Part:=Lists.Objects[J];
+            if Str(Part,'title')<>Name then Continue;
+            Part.Delete('wipLimit');
+            Part.Add('wipLimit',TJSONObject.Create(['value',Value.Clone,'enabled',Entry.Get('enabled',False),'soft',Entry.Get('soft',False)]));
+            Break;
+          end;
+        end;
+    end;
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Data:=nil;
@@ -15420,7 +15504,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     finally Delta.Free; end;
   end;
 
-  procedure ImportCardDecorations(Entry:TJSONObject;const Id:string);
+  procedure ImportCardDecorations(Entry:TJSONObject;const Id,ListId:string);
   var Extra:TJSONObject; Field,Value:TJSONData; Key,Sets:string;
   begin
     Extra:=TJSONObject.Create;
@@ -15463,6 +15547,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           if (Value is TJSONBoolean) and Value.AsBoolean then
             Extra.Add('flow',TJSONObject.Create(['blocked',True,'blockedReason',Text(TJSONObject(Field),'blockedReason')]));
         end;
+      end;
+      if (SourceFormat='jira') and Extra.Get('splitDone',False) then
+      begin
+        Field:=Extra.Find('flow');
+        if Field=nil then
+        begin
+          Field:=TJSONObject.Create;
+          Extra.Add('flow',Field);
+        end;
+        TJSONObject(Field).Strings['splitDoneListId']:=ListId;
       end;
       Field:=Entry.Find('reminderAt');
       if (Field is TJSONString) and CardDateSql(Field,Key) and (Key<>'NULL') then
@@ -16793,13 +16887,14 @@ begin
           if (Value is TJSONString) and
             ((Value.AsString='todo') or (Value.AsString='doing') or (Value.AsString='done')) then Name:=Value.AsString;
         end;
-        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category,archivedAt,updatedAt,cardsUseListColor) VALUES('+
+        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category,archivedAt,updatedAt,cardsUseListColor,policy,split) VALUES('+
           QuotedStr(ListId)+','+Board+','+QuotedStr(LaneId)+','+
           QuotedStr(ListTitle)+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
           ImportedDate(Row,'modifiedAt','NULL',True)+','+ImportedColor(Row)+','+
           ImportedListWidth(Row)+','+BooleanValue(Row,'archived')+','+BooleanValue(Row,'collapsed','NULL')+','+ListWipSql+','+Optional(Name)+','+
           ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+','+
-          BooleanValue(Row,'cardsUseListColor','NULL')+'); ';
+          BooleanValue(Row,'cardsUseListColor','NULL')+','+Optional(Text(Row,'policy'))+','+
+          BooleanValue(Row,'split','NULL')+'); ';
         if Input.Find('scrumTransfer')<>nil then Sql:=Sql+ImportedListCredential(ListId);
       end;
       if (DefaultList='') and (TargetBoard<>'') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
@@ -16866,7 +16961,7 @@ begin
           ImportedDate(Row,'archivedAt','NULL',True)+'); ';
         ImportParentLinks(Row,CardId);
         ImportCardPeople(Row,CardId);
-        ImportCardDecorations(Row,CardId);
+        ImportCardDecorations(Row,CardId,ListId);
         ImportCardPlanning(Row,CardId);
         if SourceFormat='jira' then
         begin

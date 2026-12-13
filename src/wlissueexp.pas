@@ -540,19 +540,62 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   end;
 
   procedure AddPortableContainers(const Collection,OutputKey:string);
-  var SourceRows,Names:TJSONArray; Container:TJSONObject; N:Integer; Title:string;
+  var SourceRows,Names,Categories,FlowRows,Colors,Limits:TJSONArray; Container,Row,Limit:TJSONObject; N:Integer; Title,Category,Policy,Color:string; Flag:TJSONData;
   begin
     SourceRows:=Board.Get(Collection,TJSONArray(nil));
     if SourceRows=nil then Exit;
     Names:=TJSONArray.Create;
+    Categories:=TJSONArray.Create;
+    FlowRows:=TJSONArray.Create;
+    Colors:=TJSONArray.Create;
+    Limits:=TJSONArray.Create;
     for N:=0 to SourceRows.Count-1 do
     begin
       Container:=SourceRows.Objects[N];
       if Container.Get('archived',False) then Continue;
       Title:=Container.Get('title','');
-      if Title<>'' then Names.Add(Title);
+      if Title='' then Continue;
+      Names.Add(Title);
+      Color:=Container.Get('color','');
+      if Color<>'' then
+      begin
+        Row:=TJSONObject.Create(['title',Title,'color',Color]);
+        Flag:=Container.Find('cardsUseListColor');
+        if (Collection='lists') and (Flag is TJSONBoolean) then Row.Add('cardsUseListColor',Flag.Clone);
+        Colors.Add(Row);
+      end;
+      if Collection<>'lists' then Continue;
+      Limit:=Container.Get('wipLimit',TJSONObject(nil));
+      if (Limit<>nil) and (Limit.Find('value') is TJSONNumber) then
+      begin
+        Flag:=Limit.Find('value');
+        if (Flag.AsFloat>=1) and (Flag.AsFloat<=9007199254740991) then
+          Limits.Add(TJSONObject.Create(['title',Title,'value',Flag.Clone,
+            'enabled',Limit.Get('enabled',False),'soft',Limit.Get('soft',False)]));
+      end;
+      Category:='';
+      if Container.FindPath('scrum.category') is TJSONString then Category:=Container.FindPath('scrum.category').AsString;
+      if IncludeScrum and MatchStr(Category,['todo','doing','done']) then
+        Categories.Add(TJSONObject.Create(['title',Title,'category',Category]));
+      Policy:=Container.Get('policy','');
+      Flag:=Container.Find('split');
+      if (Policy<>'') or (Flag is TJSONBoolean) then
+      begin
+        Row:=TJSONObject.Create(['title',Title]);
+        if Policy<>'' then Row.Add('policy',Policy);
+        if Flag is TJSONBoolean then Row.Add('split',Flag.Clone);
+        FlowRows.Add(Row);
+      end;
     end;
     if Names.Count>0 then Output.Add(OutputKey,Names) else Names.Free;
+    if Categories.Count>0 then Output.Add('wekanListCategories',Categories) else Categories.Free;
+    if FlowRows.Count>0 then Output.Add('wekanListFlow',FlowRows) else FlowRows.Free;
+    if Colors.Count>0 then
+    begin
+      if Collection='lists' then Output.Add('wekanListColors',Colors)
+      else Output.Add('wekanSwimlaneColors',Colors);
+    end else Colors.Free;
+    if Limits.Count>0 then Output.Add('wekanListLimits',Limits) else Limits.Free;
   end;
 
 begin
