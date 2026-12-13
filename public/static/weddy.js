@@ -1209,6 +1209,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         submit.disabled = false;
       });
   });
+  up.on('change', '.js-import-part-toggle input[type="checkbox"]', function (event, input) {
+    input.parentElement.querySelector('.materialCheckBox').classList.toggle('is-checked', input.checked);
+  });
   up.on('submit', '.js-external-board-import', function (event, form) {
     event.preventDefault();
     var submit = form.querySelector('[type="submit"]');
@@ -1249,8 +1252,12 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       var options = split && split.value ? { splitBy: split.value } : {};
       var people = form.querySelector('.js-import-members-mode-value');
       if (people && people.value) options.membersMode = people.value;
-      var scrum = form.querySelector('.js-import-part-toggle[data-field="scrum"]');
+      var scrum = form.querySelector('.js-import-part-toggle[data-field="scrum"] input');
       if (scrum) options.scrum = scrum.checked;
+      if (form.dataset.source === 'jira') {
+        options.jiraDates = form.querySelector('[data-field="dates"] input').checked;
+        options.jiraCustomFields = form.querySelector('[data-field="custom-fields"] input').checked;
+      }
       if (options.membersMode === 'map') {
         var mappingSection = form.parentElement.querySelector('.map-members');
         if (form.dataset.peopleReady === 'true') {
@@ -1354,8 +1361,9 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         results.hidden = false;
         return;
       }
-      if (typeof board._id !== 'string' || !board._id) throw new Error('Missing board ID');
-      var href = '/b/' + encodeURIComponent(typeof board === 'string' ? board : board._id) + '/board';
+      var boardId = typeof board === 'string' ? board : board._id;
+      if (typeof boardId !== 'string' || !boardId) throw new Error('Missing board ID');
+      var href = '/b/' + encodeURIComponent(boardId) + '/board';
       if (!zipFile && (!board.importLosses || !board.importLosses.length)) {
         window.location.assign(href);
         return;

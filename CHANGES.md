@@ -8,6 +8,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - HTML5 checklist text uses the available card width and wraps long words. The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.
 
+## Jira import field selection
+
+- Jira imports can select Dates and Custom Fields independently. A macOS WebKit check verified that Dates retains spent time and Custom Fields retains estimates. The check accepted the absent array SQLite returns when a card has no custom field values.
+
 ## Scoped external exports
 
 - Jira imports and exports preserve numeric votes and affected versions in their native JSON fields. Direct Jira imports return the board ID, and the shared round-trip case passed on macOS WebKit.

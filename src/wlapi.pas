@@ -16476,6 +16476,35 @@ end;
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
 var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapping,WorkbookPeople,SheetPeople,SelectedPeople:TJSONObject; EffectiveMapping:TJSONData; BatchSql: TStringList; Ids: TJSONArray; Reply: TJSONObject; I,J: Integer;
   Files, Members, Results: TJSONArray; PlanningRows:TJSONData; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded, PeopleMode, Identity: string; PreviewPeople:Boolean;
+  function ReadJira: TJSONObject;
+  var Board, Card, Choice:TJSONObject; Cards:TJSONArray; N:Integer;
+  begin
+    Result:=JiraImport(Args.Items[0]);
+    if (Args.Count<>4) or not (Args.Items[3] is TJSONObject) then Exit;
+    Choice:=TJSONObject(Args.Items[3]);
+    Board:=Result.Objects['board'];
+    Cards:=Board.Arrays['cards'];
+    if not Choice.Get('jiraCustomFields',True) then Board.Arrays['customFields'].Clear;
+    for N:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[N];
+      if not Choice.Get('jiraCustomFields',True) then Card.Arrays['customFields'].Clear;
+      if not Choice.Get('jiraDates',True) then
+      begin
+        Card.Delete('spentTime');
+        Card.Delete('createdAt');
+        Card.Delete('modifiedAt');
+        Card.Delete('startAt');
+        Card.Delete('receivedAt');
+        Card.Delete('dueAt');
+        Card.Delete('endAt');
+        Card.Delete('reminderAt');
+        Card.Delete('dueComplete');
+        Card.Delete('recurrenceInterval');
+      end;
+    end;
+  end;
+
   procedure ImportOne(const Name, Content: string);
   var Payload: TJSONString;
   begin
@@ -16704,7 +16733,7 @@ begin
       if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask']) then Doc:=TaskExportCsvImport(Args.Items[0],Args.Items[2].AsString)
       else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0])
       else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0])
-      else if Args.Items[2].AsString='jira' then Doc:=JiraImport(Args.Items[0])
+      else if Args.Items[2].AsString='jira' then Doc:=ReadJira
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
       else if Args.Items[2].AsString='focalboard' then Doc:=FocalboardImport(Args.Items[0])
@@ -16778,7 +16807,7 @@ begin
         if Args.Items[2].AsString='gitlab' then Doc:=IssueImport(Args.Items[0],'gitlab',False)
         else
         begin
-          Doc:=JiraImport(Args.Items[0]);
+          Doc:=ReadJira;
           Part:=Doc.Objects['board'];
           for Text in ['jiraSprints','jiraReleases','scrum','scrumRevision'] do Part.Delete(Text);
           PlanningRows:=Part.Find('cards');
@@ -16794,6 +16823,15 @@ begin
         on E:EConvertError do begin SendJson(aResponse,'{"error":"invalid-import-format"}',400); Exit; end;
       end;
       ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Args.Items[2].AsString,nil,nil,False,Doc);
+    finally Doc.Free; end;
+    Exit;
+  end;
+  if (Args.Items[2].AsString='jira') and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+    (not TJSONObject(Args.Items[3]).Get('jiraDates',True) or not TJSONObject(Args.Items[3]).Get('jiraCustomFields',True)) then
+  begin
+    try Doc:=ReadJira;
+    except on E:EConvertError do begin SendJson(aResponse,'{"error":"invalid-import-format"}',400); Exit; end; end;
+    try ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','jira',nil,nil,False,Doc);
     finally Doc.Free; end;
     Exit;
   end;
