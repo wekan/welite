@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Template-list archive History
+
+- The shared macOS WebKit regression verified that one undo or redo replays a template list and both of its cards, leaves another list’s card untouched, and records both archive transitions for each affected card.
+
 ## Scrum History reports and checkpoint recovery
 
 - Four shared daily and sprint scope cases and all 45 checkpoint recovery cases passed on macOS WebKit. Daily Excel and PDF checks authenticate as the assigned-only board member. Checkpoint coverage includes rollback, conflict handling and member access in 15 locales.
