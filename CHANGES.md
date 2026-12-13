@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scoped external exports
 
+- Jira exports preserve public voters represented by imported board accounts and write imported numeric vote totals to Jira’s native votes field. A macOS WebKit HTTP check passed with and without People selected.
+
 - Jira and OpenProject export active card watchers when People is selected. Jira also includes active members who voted publicly, with voter names omitted in anonymized exports. The shared regression passed on macOS WebKit.
 
 - The card export popup opens through the WeKan Popup API with its card scope. The shared Jira, OpenProject, Deck and Kanboard scope regression passed on macOS WebKit.

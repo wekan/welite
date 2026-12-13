@@ -3924,7 +3924,7 @@ begin
     not BoardFieldExportAllowed(T.Db,UserId,BoardId,True)) then
   begin SendError(aResponse,403,'Board export forbidden'); Exit; end;
   try
-    Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
+    Payload := ReadRestBoardExport(T, UserId, BoardId, False, True, False, Format='jira');
     if Payload = nil then begin SendError(aResponse, 403, 'Board export forbidden'); Exit; end;
     try
       if (LaneId<>'') or (ListId<>'') or (CardId<>'') then
@@ -4059,7 +4059,7 @@ begin
       try
         Payload:=nil;
         if BoardHasMember(T.Db,UserId,BoardId) and not AssignedOnlyMember(T.Db,UserId,BoardId) then
-          Payload:=ReadRestBoardExport(T,UserId,BoardId,IncludeFiles and (Fields=''),False,Format='excel');
+          Payload:=ReadRestBoardExport(T,UserId,BoardId,IncludeFiles and (Fields=''),False,Format='excel',Format='jira');
         if Payload=nil then
         begin
           AddSkipped(Row[1],BoardId,'Board export forbidden');

@@ -101,7 +101,7 @@ procedure AddPortableChecklists(Board,Entry,People:TJSONObject; const CardId:str
     if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
   end;
 
-function ActiveExportMember(Board:TJSONObject; const Id:string):Boolean;
+function ExportMember(Board:TJSONObject; const Id:string; AllowInactive:Boolean):Boolean;
 var Members:TJSONArray; Member:TJSONObject; Active:TJSONData; I:Integer;
 begin
   Members:=Board.Get('members',TJSONArray(nil));
@@ -110,6 +110,7 @@ begin
   begin
     Member:=Members.Objects[I];
     if Member.Get('userId','')<>Id then Continue;
+    if AllowInactive then Exit(True);
     Active:=Member.Find('isActive');
     if ((Active is TJSONBoolean) and Active.AsBoolean) or
       ((Active is TJSONNumber) and (Active.AsInteger=1)) then Exit(True);
@@ -117,16 +118,23 @@ begin
   Result:=False;
 end;
 
-function ExportPeople(Board, People:TJSONObject; Source:TJSONArray; const NameKey:string):TJSONArray;
-var I,J:Integer; Id,Name:string;
+function ExportPeople(Board, People:TJSONObject; Source:TJSONArray; const NameKey:string; IncludeImported:Boolean=False):TJSONArray;
+var I,J:Integer; Id,Name:string; Users:TJSONArray;
 begin
   Result:=TJSONArray.Create;
   if Source=nil then Exit;
+  Users:=Board.Arrays['users'];
   for I:=0 to Source.Count-1 do
   begin
     if not (Source.Items[I] is TJSONString) then Continue;
     Id:=Source.Strings[I];
-    if not ActiveExportMember(Board,Id) then Continue;
+    if not ExportMember(Board,Id,False) then
+    begin
+      if not IncludeImported or not ExportMember(Board,Id,True) then Continue;
+      J:=0;
+      while (J<Users.Count) and (Users.Objects[J].Get('_id','')<>Id) do Inc(J);
+      if (J=Users.Count) or (Users.Objects[J].Get('authenticationMethod','')<>'imported') then Continue;
+    end;
     Name:=People.Get(Id,'');
     if Name='' then Continue;
     J:=0;
@@ -349,6 +357,17 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
         Fields.Delete('creator');
         Fields.Add('creator',TJSONObject.Create(['displayName',Data.AsString]));
         Continue;
+      end;
+      if (Name='Jira votes') and (Data is TJSONNumber) then
+      begin
+        NumericEstimate:=Data.AsFloat;
+        if (NumericEstimate>0) and (NumericEstimate<=9007199254740991.0) and
+          (Trunc(NumericEstimate)=NumericEstimate) then
+        begin
+          Fields.Delete('votes');
+          Fields.Add('votes',TJSONObject.Create(['votes',Trunc(NumericEstimate)]));
+          Continue;
+        end;
       end;
       ExportKey:=FieldKeys.Get(Name,'');
       if ExportKey='' then
@@ -666,7 +685,7 @@ begin
         Row:=Card.Get('vote',TJSONObject(nil));
         if (Row<>nil) and Row.Get('public',False) then
         begin
-          Watchers:=ExportPeople(Board,People,Row.Get('positive',TJSONArray(nil)),'name');
+          Watchers:=ExportPeople(Board,People,Row.Get('positive',TJSONArray(nil)),'name',True);
           if Watchers.Count>0 then
           begin
             Row:=Fields.Get('votes',TJSONObject(nil));
@@ -675,7 +694,7 @@ begin
               Row:=TJSONObject.Create(['votes',Watchers.Count]);
               Fields.Add('votes',Row);
             end
-            else if Row.Get('votes',0)<Watchers.Count then Row.Integers['votes']:=Watchers.Count;
+            else if Row.Get('votes',Int64(0))<Watchers.Count then Row.Integers['votes']:=Watchers.Count;
             Row.Add('voters',Watchers);
           end
           else Watchers.Free;

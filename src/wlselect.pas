@@ -7,7 +7,7 @@ uses SysUtils,Classes,HTTPDefs,fpjson,jsonparser,base64,wldb,wltenant,wlauth,wlh
 // Returns true when it sent the action response; false for an ordinary arrow move.
 function HandleSelection(const T:TWLTenant; const S:TWLSession;
   Request:TRequest; Response:TResponse):Boolean;
-function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;IncludeFiles:Boolean;AllowPublicGuest:Boolean=False; ExcelMetadata:Boolean=False):TJSONObject;
+function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;IncludeFiles:Boolean;AllowPublicGuest:Boolean=False; ExcelMetadata:Boolean=False; IssuePeople:Boolean=False):TJSONObject;
 function ExportPlainDescription(const Text:string):string;
 procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
@@ -15,7 +15,7 @@ function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestB
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
   out CopyId:string):Boolean;
 implementation
-uses wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi;
+uses StrUtils,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi;
 type EInvalidSelection=class(Exception);
 function q(const V:string):string;
 begin Result:=QuotedStr(V); end;
@@ -445,7 +445,7 @@ begin
   end;
 end;
 
-function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;IncludeFiles,AllowPublicGuest,ExcelMetadata:Boolean):TJSONObject;
+function ReadRestBoardExport(const T:TWLTenant;const UserId,BoardId:string;IncludeFiles,AllowPublicGuest,ExcelMetadata,IssuePeople:Boolean):TJSONObject;
 const Roots:array[0..8] of string=('swimlanes','lists','cards','card_comments','checklists','checklist_items','custom_fields','attachments','activities');
   ExportKeys:array[0..8] of string=('swimlanes','lists','cards','comments','checklists','checklistItems','customFields','attachments','activities');
   // Inline array constructors can truncate later strings to the first literal's width.
@@ -727,7 +727,8 @@ begin
       Result.Delete('users');Target:=TJSONArray.Create;Result.Add('users',Target);
       if UserIds.Count>0 then
       begin
-        Rows:=T.Db.Query('SELECT json_object(''_id'',id,''username'',username,''profile'',json_patch(''{}'',json_object('+
+        Rows:=T.Db.Query('SELECT json_object(''_id'',id,''username'',username,'+
+          IfThen(IssuePeople,'''authenticationMethod'',authenticationMethod,','')+'''profile'',json_patch(''{}'',json_object('+
           '''fullname'',CASE WHEN json_type(profile_json,''$.fullname'')=''text'' THEN json_extract(profile_json,''$.fullname'') END,'+
           '''initials'',CASE WHEN json_type(profile_json,''$.initials'')=''text'' THEN json_extract(profile_json,''$.initials'') END))) '+
           'FROM users WHERE id IN ('+IdSet(UserIds)+') ORDER BY id;');
