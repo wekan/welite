@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- OpenProject JSON preserves cleared estimates, remaining time and progress. A focused import, export and reimport check also verified nonzero remaining duration on macOS WebKit.
+
 - OpenProject JSON preserves the source parent path separately from the local parent link. Both shared parent and relation round-trip cases passed on macOS WebKit.
 
 - OpenProject JSON round-trips scheduled and unscheduled milestones, completion and linked versions. The shared milestone and target-version case passed on macOS WebKit.

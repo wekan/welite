@@ -7092,7 +7092,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
   procedure AddField(const Key, Name, Kind: string; Value: TJSONData);
   var Field: TJSONObject;
   begin
-    if (Name='') or (Value=nil) or (Value.JSONType=jtNull) then Exit;
+    if (Name='') or (Value=nil) then Exit;
     AddNamed(Definitions,Key,'name',Name,Kind);
     Field:=TJSONObject.Create(['_id',Key]); Fields.Add(Field); Field.Add('value',Value.Clone);
   end;
@@ -7733,12 +7733,19 @@ begin
         Value:=TJSONBoolean.Create(True);
         try AddField('openProjectMilestone','OpenProject milestone','checkbox',Value); finally Value.Free; end;
       end;
-      if Duration(Str(Package,'estimatedTime'),Hours) then
+      for Key in ['estimatedTime','remainingTime'] do
       begin
-        Value:=TJSONFloatNumber.Create(Hours);
-        try AddField('estimatedTime','Estimated time (hours)','number',Value); finally Value.Free; end;
+        Name:=IfThen(Key='estimatedTime','Estimated time (hours)','Remaining time (hours)');
+        Value:=Package.Find(Key);
+        if Value is TJSONNull then AddField(Key,Name,'number',Value)
+        else if Duration(Str(Package,Key),Hours) then
+        begin
+          Value:=TJSONFloatNumber.Create(Hours);
+          try AddField(Key,Name,'number',Value); finally Value.Free; end;
+        end;
       end;
-      AddField('percentageDone','Progress (%)','number',Package.Find('percentageDone'));
+      Value:=Package.Find('percentageDone');
+      if (Value is TJSONNumber) or (Value is TJSONNull) then AddField('percentageDone','Progress (%)','number',Value);
       Value:=Package.Find('storyPoints');
       if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) and
         (Value.AsFloat>=0) then AddField('storyPoints','Story points','number',Value);

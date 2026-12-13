@@ -960,12 +960,30 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   end;
 
   procedure AddCustomFields;
-  var Fields:TJSONObject; K:Integer; Name,ExportKey:string;
+  var Fields:TJSONObject; K,N:Integer; Name,ExportKey:string; Assignments:TJSONArray; Assignment:TJSONObject;
   begin
     if Definitions=nil then Exit;
     Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
     try
       AddDuration('estimatedTime','0.##',Fields.Find('Estimated time (hours)'),True);
+      AddDuration('remainingTime','0.##',Fields.Find('Remaining time (hours)'),True);
+      Assignments:=Card.Get('customFields',TJSONArray(nil));
+      if Assignments<>nil then
+        for K:=0 to Assignments.Count-1 do
+        begin
+          Assignment:=Assignments.Objects[K];
+          if not (Assignment.Find('value') is TJSONNull) then Continue;
+          for N:=0 to Definitions.Count-1 do
+          begin
+            if Definitions.Objects[N].Get('_id','')<>Assignment.Get('_id','') then Continue;
+            Name:=Definitions.Objects[N].Get('name','');
+            if Name='Estimated time (hours)' then Entry.Add('estimatedTime',TJSONNull.Create)
+            else if Name='Remaining time (hours)' then Entry.Add('remainingTime',TJSONNull.Create)
+            else if Name='Progress (%)' then Entry.Add('percentageDone',TJSONNull.Create);
+            Break;
+          end;
+        end;
+
       AddNumericField(Fields,'Progress (%)','percentageDone',100);
       AddNumericField(Fields,'Story points','storyPoints',MaxDouble);
       Name:=Fields.Get('OpenProject source parent path','');
