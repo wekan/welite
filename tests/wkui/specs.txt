@@ -1144,3 +1144,4 @@ rest-ownership-selection.e2e.js: ordinary users cannot request ownership transfe
 rest-people-features.e2e.js: missing records return JSON 404 without changing other records
 rest-people-features.e2e.js: existing records still set and clear each feature and accept empty bodies
 rest-people-features.e2e.js: non-admin and unauthenticated callers cannot probe or update records
+list-lock-checklists.e2e.js

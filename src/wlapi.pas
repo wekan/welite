@@ -883,6 +883,34 @@ begin
   Result:=True;
 end;
 
+function ChecklistListAllowsWrite(Db:TWLDb; Response:TResponse;
+  const UserId,BoardId,CardId,Source:string):Boolean;
+var Rows:TWLRows; Doc, Rule:TJSONData; Raw:string;
+begin
+  Result:=True;
+  if not SharedStore(Db) then Exit;
+  Rows:=Db.Query('SELECT c.listId,CASE WHEN m.isAdmin=1 THEN ''board-admin'' '+
+    'WHEN m.isNormalAssignedOnly=1 THEN ''normal-assigned-only'' WHEN m.isNoComments=1 THEN ''no-comments'' '+
+    'WHEN m.isCommentOnly=1 THEN ''comment-only'' WHEN m.isCommentAssignedOnly=1 THEN ''comment-assigned-only'' '+
+    'WHEN m.isWorker=1 THEN ''worker'' WHEN m.isReadOnly=1 THEN ''read-only'' '+
+    'WHEN m.isReadAssignedOnly=1 THEN ''read-assigned-only'' ELSE ''normal'' END '+
+    'FROM cards c JOIN board_members m ON m.boardId=c.boardId AND m.isActive=1 '+
+    'WHERE c.boardId='+QuotedStr(BoardId)+' AND c.id='+QuotedStr(CardId)+' AND m.userId='+QuotedStr(UserId)+';');
+  if (Length(Rows)<>1) or (Rows[0][1]='board-admin') then Exit;
+  Raw:=SharedDocument(Db,'lists',Rows[0][0]);
+  if Raw='' then Exit;
+  Doc:=GetJSON(Raw);
+  try
+    if not (Doc is TJSONObject) or (TJSONObject(Doc).Get('boardId','')<>BoardId) then Exit;
+    Rule:=Doc.FindPath('roleExceptions.'+Rows[0][1]+'.write');
+    Result:=not ((Rule is TJSONBoolean) and not Rule.AsBoolean);
+  finally Doc.Free; end;
+  if Result then Exit;
+  RecordSecurityEvent(Db,UserId,'ListLockBleed',Source,'authz','medium','CWE-863','blocked',
+    'The list refuses checklist writes for the caller''s board role.');
+  SendError(Response,403,'List write forbidden');
+end;
+
 function ApiBoardGuard(const T: TWLTenant; aRequest: TRequest; aResponse: TResponse;
   const UserId: string; const ScopeErrorJson: string = ''): Boolean;
 begin
@@ -18492,7 +18520,7 @@ end;
 // that counts them, never a row per attempt.
 procedure RecordSecurityEvent(Db:TWLDb;const UserId,Bleed,Source,Category,Severity,Cwe,Action,Detail:string);
 const Hints='{"at":"date","firstAt":"date"}';
-var Rows:TWLRows;Event:TJSONObject;TableName,Physical,AtSql,Payload,Updated,Sql,Identity,Username:string;
+var Rows:TWLRows;Event:TJSONObject;TableName,Physical,AtSql,Payload,Updated,Sql,Identity,Username,ActorPath,ActorSql,ActorHints:string;
   Stamp:TDateTime;AtMs:Int64;
   function Stored(const Data:string):string;
   begin
@@ -18519,10 +18547,23 @@ begin
     Event:=TJSONObject.Create(['_id',NewId,'stream','security','at',AtMs,'firstAt',AtMs,
       'severity',Severity,'category',Category,'bleed',Bleed,'action',Action,'source',Source,
       'cwe',Cwe,'count',1,'userId',UserId,'username',Username,'detail',Detail]);
-    try Payload:=QuotedStr(TypedDocument(Event.AsJSON,'',Hints));finally Event.Free;end;
+    ActorSql:='';ActorHints:=Hints;
+    if Username<>'' then
+    begin
+      ActorPath:='actors.'+Copy(Sha256Hex('user:'+Username),1,16);
+      ActorHints:=Copy(Hints,1,Length(Hints)-1)+',"'+ActorPath+'.at":"date"}';
+      Event.Add('actors',TJSONObject.Create([Copy(ActorPath,8,16),
+        TJSONObject.Create(['kind','user','value',Username,'count',1,'at',AtMs])]));
+      ActorPath:=QuotedStr('$.'+ActorPath);
+      ActorSql:=','+ActorPath+',json_object(''kind'',''user'',''value'','+QuotedStr(Username)+
+        ',''count'',MIN(9007199254740991,MAX(0,COALESCE(json_extract(_ferretdb_sjson,'+
+        ActorPath+'||''.count''),0))+1),''at'','+AtSql+')';
+    end;
+    try Payload:=QuotedStr(TypedDocument(Event.AsJSON,'',ActorHints));finally Event.Free;end;
     Updated:='wl_sjson(json_set(wl_plain(json(_ferretdb_sjson)),''$.at'','+AtSql+
       ',''$.userId'','+QuotedStr(UserId)+',''$.username'','+QuotedStr(Username)+',''$.count'',MIN(9007199254740991,MAX(0,'+
-      'COALESCE(json_extract(_ferretdb_sjson,''$.count''),0))+1)),json(_ferretdb_sjson),''{"at":"date"}'')';
+      'COALESCE(json_extract(_ferretdb_sjson,''$.count''),0))+1)'+ActorSql+
+      '),json(_ferretdb_sjson),'+QuotedStr(ActorHints)+')';
     Sql:='BEGIN IMMEDIATE; SELECT CASE WHEN (SELECT count(*) FROM _ferretdb_collections WHERE name=''eventlog'''+
       ' AND table_name='+QuotedStr(TableName)+')=1 THEN 1 ELSE json(''Event log source changed'') END; '+
       'UPDATE '+Physical+' SET _ferretdb_sjson='+Stored(Updated)+' WHERE rowid=(SELECT MIN(rowid) FROM '+Physical+
@@ -21023,6 +21064,8 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
+  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
+    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist') then Exit;
   BoardId := aRequest.RouteParams['boardId'];
   CardId  := aRequest.RouteParams['cardId'];
   if aRequest.Method = 'POST' then
@@ -21138,6 +21181,8 @@ begin
     begin SendJson(aResponse,CardScopeError,404);Exit;end;
   end
   else if not ApiBoardGuard(T,aRequest,aResponse,UserId,NotFound) then Exit;
+  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
+    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist') then Exit;
   ChecklistId := aRequest.RouteParams['checklistId'];
   if aRequest.Method <> 'GET' then
   begin
@@ -21189,6 +21234,8 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
+  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
+    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist-item') then Exit;
   BoardId     := aRequest.RouteParams['boardId'];
   CardId      := aRequest.RouteParams['cardId'];
   ChecklistId := aRequest.RouteParams['checklistId'];
@@ -21232,6 +21279,8 @@ begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
   if not ApiBoardGuard(T, aRequest, aResponse, UserId) then Exit;
+  if (aRequest.Method<>'GET') and not ChecklistListAllowsWrite(T.Db,aResponse,UserId,
+    aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],'rest:checklist-item') then Exit;
   ItemId := aRequest.RouteParams['item'];
   if aRequest.Method = 'DELETE' then
   begin

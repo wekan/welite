@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Checklist REST list locks
+
+- In shared stores, checklist and checklist-item REST writes honor list-level role refusals and record the blocked actor in the security event log. The shared regression passed on macOS WebKit.
+
 ## OpenProject list limits
 
 - Preserve fractional WIP limits in OpenProject transfer metadata across import, export and reimport. Values outside 1 through 9,007,199,254,740,991 are ignored, matching Weddy’s supported range.
