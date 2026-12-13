@@ -8606,7 +8606,7 @@ begin
 end;
 
 function JiraProjectCatalog(Value:TJSONData; const Kind:string):TJSONArray;
-var Entry,Row:TJSONObject; Field:TJSONData; Id,Name,Text,Key:string; I,J:Integer; Seen:Boolean;
+var Entry,Row,Scope,Project:TJSONObject; Field:TJSONData; Id,Name,Text,Key:string; I,J:Integer; Seen:Boolean; Level:Int64;
 begin
   Result:=nil;
   if not (Value is TJSONArray) or (Value.Count>1000) then Exit;
@@ -8626,7 +8626,7 @@ begin
     if (Length(UTF8Decode(Name))>256) or (Pos(#0,Name)>0) or (Pos(#13,Name)>0) or (Pos(#10,Name)>0) then Name:='';
     Seen:=False;
     for J:=0 to Result.Count-1 do if Result.Objects[J].Get('id','')=Id then Seen:=True;
-    if not ExecRegExpr('^[1-9][0-9]{0,15}$',Id) or Seen or ((Kind='roles') and (Name='')) then
+    if not ExecRegExpr('^[1-9][0-9]{0,15}$',Id) or Seen or ((Kind<>'priorities') and (Name='')) then
     begin
       if Kind='priorities' then begin FreeAndNil(Result); Exit; end;
       Continue;
@@ -8642,6 +8642,30 @@ begin
       if ExecRegExpr('^#[0-9A-Fa-f]{6}$',Text) then Entry.Add('statusColor',Text);
       Field:=Row.Find('isDefault');
       if Field is TJSONBoolean then Entry.Add('isDefault',Field.Clone);
+    end else if Kind='issueTypes' then
+    begin
+      Field:=Row.Find('subtask');
+      if Field is TJSONBoolean then Entry.Add('subtask',Field.Clone);
+      Field:=Row.Find('avatarId');
+      if (Field<>nil) and (Field.JSONType in [jtNumber,jtString]) and
+        ExecRegExpr('^[1-9][0-9]{0,15}$',Field.AsString) then Entry.Add('avatarId',Field.AsString);
+      Text:=Row.Get('entityId','');
+      if ExecRegExpr('(?i)^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$',Text) then Entry.Add('entityId',Text);
+      Scope:=Row.Get('scope',TJSONObject(nil));
+      if (Scope<>nil) and (Scope.Get('type','')='PROJECT') then
+      begin
+        Project:=Scope.Get('project',TJSONObject(nil));
+        if Project<>nil then
+        begin
+          Field:=Project.Find('id');
+          if (Field<>nil) and (Field.JSONType in [jtNumber,jtString]) and
+            ExecRegExpr('^[1-9][0-9]{0,15}$',Field.AsString) then
+            Entry.Add('scope',TJSONObject.Create(['type','PROJECT','project',TJSONObject.Create(['id',Field.AsString])]));
+        end;
+      end;
+      Field:=Row.Find('hierarchyLevel');
+      if (Field is TJSONNumber) and TryStrToInt64(Field.AsString,Level) and
+        (Level>=-1) and (Level<=9007199254740991) then Entry.Add('hierarchyLevel',Level);
     end else
     begin
       Text:=Trim(Row.Get('translatedName',''));
@@ -8656,6 +8680,49 @@ begin
       end;
     end;
   end;
+end;
+
+function JiraIssueTypeHierarchy(Value:TJSONData):TJSONArray;
+var Row,Entry:TJSONObject; Raw,Field:TJSONData; Types:TJSONArray;
+  Levels,Ids:TStringList; Level:Int64; I,J:Integer; Name,Id,Key:string; Valid:Boolean;
+begin
+  Result:=nil;
+  if not (Value is TJSONArray) or (Value.Count=0) or (Value.Count>1000) then Exit;
+  Levels:=TStringList.Create;
+  Ids:=TStringList.Create;
+  Result:=TJSONArray.Create;
+  try
+    for I:=0 to Value.Count-1 do
+    begin
+      if not (Value.Items[I] is TJSONObject) then Break;
+      Row:=TJSONArray(Value).Objects[I];
+      Field:=Row.Find('level');
+      Name:=Trim(Row.Get('name',''));
+      Raw:=Row.Find('issueTypes');
+      if not (Field is TJSONNumber) or not TryStrToInt64(Field.AsString,Level) or
+        (Level < -1) or (Level>9007199254740991) or (Levels.IndexOf(IntToStr(Level))>=0) or
+        (Name='') or (Length(UTF8Decode(Name))>256) or (Pos(#0,Name)>0) or (Pos(#13,Name)>0) or
+        (Pos(#10,Name)>0) or not (Raw is TJSONArray) or (Ids.Count+Raw.Count>1000) then Break;
+      Types:=JiraProjectCatalog(Raw,'issueTypes');
+      try
+        if (Types=nil) or (Types.Count<>Raw.Count) then Break;
+        Valid:=True;
+        for J:=0 to Types.Count-1 do
+        begin
+          Entry:=Types.Objects[J];
+          Id:=Entry.Get('id','');
+          if Ids.IndexOf(Id)>=0 then begin Valid:=False; Break; end;
+          Ids.Add(Id);
+          for Key in ['description','subtask','scope','hierarchyLevel'] do Entry.Delete(Key);
+        end;
+        if not Valid then Break;
+        Levels.Add(IntToStr(Level));
+        Result.Add(TJSONObject.Create(['level',Level,'name',Name,'issueTypes',Types]));
+        Types:=nil;
+      finally Types.Free; end;
+    end;
+    if Result.Count<>Value.Count then FreeAndNil(Result);
+  finally Ids.Free; Levels.Free; end;
 end;
 
 function JiraProjectScheme(Value:TJSONData; const Kind:string):TJSONObject;
@@ -8808,11 +8875,13 @@ begin
   Text:=Trim(Source.Get('priorityCatalogName',''));
   if (Text<>'') and (Length(UTF8Decode(Text))<=256) and (Pos(#0,Text)=0) and
     (Pos(#13,Text)=0) and (Pos(#10,Text)=0) then Result.Add('priorityCatalogName',Text);
-  for Name in ['priorities','roles'] do
+  for Name in ['priorities','roles','issueTypes'] do
   begin
     Field:=JiraProjectCatalog(Source.Find(Name),Name);
     if Field<>nil then Result.Add(Name,Field);
   end;
+  Field:=JiraIssueTypeHierarchy(Source.Find('hierarchy'));
+  if Field<>nil then Result.Add('hierarchy',Field);
   for Name in ['workflowScheme','issueTypeScheme'] do
   begin
     Field:=JiraProjectScheme(Source.Find(Name),Name);

@@ -4139,7 +4139,15 @@ function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; cons
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
   Standup: string;
   function JiraProjectSummary:string;
-  var Rows:TWLRows; Settings,Identity,Category,Entry,Scheme:TJSONObject; Keys:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I:Integer;
+  var Rows:TWLRows; Settings,Identity,Category,Entry,Scheme,TypeEntry:TJSONObject; Keys,Types,LevelTypes:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I,J:Integer;
+    function IssueTypeName(const Id:string):string;
+    var K:Integer;
+    begin
+      if Types<>nil then
+        for K:=0 to Types.Count-1 do
+          if Types.Objects[K].Get('id','')=Id then Exit(Types.Objects[K].Get('name',Id));
+      Result:=Id;
+    end;
   begin
     Result:='';
     Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId)+';');
@@ -4190,6 +4198,7 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
           end;
           Result:=Result+'</ul></details>';
         end;
+        Types:=Identity.Get('issueTypes',TJSONArray(nil));
         Scheme:=Identity.Get('workflowScheme',TJSONObject(nil));
         if Scheme<>nil then
         begin
@@ -4204,7 +4213,7 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
             for I:=0 to Keys.Count-1 do
             begin
               Entry:=Keys.Objects[I];
-              Result:=Result+'<li>'+E(Entry.Get('issueTypeId',''))+' &#183; '+E(Entry.Get('workflow',''))+'</li>';
+              Result:=Result+'<li>'+E(IssueTypeName(Entry.Get('issueTypeId','')))+' &#183; '+E(Entry.Get('workflow',''))+'</li>';
             end;
             Result:=Result+'</ul>';
           end;
@@ -4219,10 +4228,46 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
           if (Keys<>nil) and (Keys.Count>0) then
           begin
             Result:=Result+'<ul>';
-            for I:=0 to Keys.Count-1 do Result:=Result+'<li>'+E(Keys.Strings[I])+'</li>';
+            for I:=0 to Keys.Count-1 do Result:=Result+'<li>'+E(IssueTypeName(Keys.Strings[I]))+'</li>';
             Result:=Result+'</ul>';
           end;
           Result:=Result+'</details>';
+        end;
+        if (Types<>nil) and (Types.Count>0) then
+        begin
+          Result:=Result+'<details class="jira-project-issue-types"><summary>'+E(Words.Text('type','Type'))+'</summary><ul>';
+          for I:=0 to Types.Count-1 do
+          begin
+            Entry:=Types.Objects[I];
+            Result:=Result+'<li title="'+HtmlAttr(Entry.Get('description',''))+'">'+E(Entry.Get('name',''));
+            Count:=Entry.FindPath('scope.project.id');
+            if Count is TJSONString then Result:=Result+'<span class="jira-project-issue-type-scope"> (Project ID &#183; '+E(Count.AsString)+')</span>';
+            Result:=Result+'</li>';
+          end;
+          Result:=Result+'</ul></details>';
+        end;
+        Keys:=Identity.Get('hierarchy',TJSONArray(nil));
+        if (Keys<>nil) and (Keys.Count>0) then
+        begin
+          Result:=Result+'<details class="jira-project-hierarchy"><summary>Jira</summary><ul>';
+          for I:=0 to Keys.Count-1 do
+          begin
+            Entry:=Keys.Objects[I];
+            Result:=Result+'<li>'+E(Entry.Get('name',''))+' &#183; '+IntToStr(Entry.Get('level',Int64(0)));
+            LevelTypes:=Entry.Get('issueTypes',TJSONArray(nil));
+            if (LevelTypes<>nil) and (LevelTypes.Count>0) then
+            begin
+              Result:=Result+'<ul>';
+              for J:=0 to LevelTypes.Count-1 do
+              begin
+                TypeEntry:=LevelTypes.Objects[J];
+                Result:=Result+'<li>'+E(TypeEntry.Get('name',''))+'</li>';
+              end;
+              Result:=Result+'</ul>';
+            end;
+            Result:=Result+'</li>';
+          end;
+          Result:=Result+'</ul></details>';
         end;
       end;
       Category:=Settings.Get('jiraProjectCategory',TJSONObject(nil));

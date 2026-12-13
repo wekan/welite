@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira and native JSON transfers preserve the issue type catalog, project scope, and hierarchy. The sidebar displays hierarchy levels and resolves workflow and scheme mappings to issue type names when available. The shared macOS WebKit round trip passed in both apps.
+
 - Jira and native JSON transfers preserve workflow and issue type scheme metadata, including default workflows, issue type mappings, and scheme membership. The sidebar displays the schemes and their mappings. The shared macOS WebKit round trip also verified omission of draft workflows and invalid scheme IDs.
 
 - Jira project transfers retain the homepage, issue count, last issue update, priorities, and role metadata. The board sidebar exposes these details on empty projects. The shared macOS WebKit round trip also verified omission of credential-bearing URLs and invalid activity values.
