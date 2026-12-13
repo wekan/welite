@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Direct Jira imports can assign people to the importing user, create disabled placeholders, or map Jira identities to existing account IDs. A shared macOS WebKit test exercised all three modes.
+
 - The Jira import form accepts a Scrum estimate field and unit. The shared macOS WebKit round trip verified that zero and fractional estimates survive Jira and native export and reimport, and board copy. Invalid estimates are rejected before creating a board.
 
 - Closed Jira sprint imports preserve Data Lake estimates at sprint start and close, including zero and cleared values. The shared macOS WebKit round trip verified the snapshot rows and totals after export and reimport.

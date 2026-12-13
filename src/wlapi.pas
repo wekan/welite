@@ -15459,6 +15459,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Authors:=Body.Objects['importedAuthors'];
     for K:=0 to Authors.Count-1 do
     begin
+      if MemberMap.Find(Authors.Items[K].AsString)<>nil then Continue;
       if Body.Get('importPeopleAsActor',False) then
       begin
         MemberMap.Add(Authors.Items[K].AsString,Actor);
@@ -18578,7 +18579,8 @@ begin
   if not ExternalImportSupported(Args.Items[2].AsString) then
   begin SendJson(aResponse,'{"error":"invalid-import-format","reason":"Unknown import source"}',400); Exit; end;
   if (Args.Items[2].AsString='jira') and (Args.Count=3) and
-    (TJSONObject(Args.Items[1]).Find('importFields') is TJSONArray) then
+    ((TJSONObject(Args.Items[1]).Find('importFields') is TJSONArray) or
+     MatchStr(TJSONObject(Args.Items[1]).Get('membersMode',''),['me','placeholder','map'])) then
   begin
     Doc:=nil;
     try
@@ -18594,35 +18596,55 @@ begin
           if Identity<>'' then Part.Add('jiraReleaseProjectUrl',Identity);
         end;
 
-        Text:='';
-        for I:=0 to Options.Count-1 do
-          if Options.Items[I] is TJSONString then Text:=Text+','+Options.Items[I].AsString;
-        for Identity in ['activities','attachments','subtaskItems'] do
-          if Part.Find(Identity)=nil then Part.Add(Identity,TJSONArray.Create);
-        FilterBoardExportFields(Part,Text,True,False,True,True);
-        if not OpenProjectFieldSelected(Options,'scrum') then
-        begin Part.Delete('jiraSprints'); Part.Delete('jiraReleases'); end;
-        if not OpenProjectFieldSelected(Options,'people') and (Doc.Find('importedAuthors') is TJSONObject) then
-          Doc.Objects['importedAuthors'].Clear;
-        for I:=0 to Part.Arrays['cards'].Count-1 do
+        if Options is TJSONArray then
         begin
-          FileRow:=Part.Arrays['cards'].Objects[I];
-          if not OpenProjectFieldSelected(Options,'dates') then FileRow.Delete('jiraWorklogs')
-          else if FileRow.Find('jiraWorklogs') is TJSONArray then
-            for J:=0 to FileRow.Arrays['jiraWorklogs'].Count-1 do
-            begin
-              ResultRow:=FileRow.Arrays['jiraWorklogs'].Objects[J];
-              if not OpenProjectFieldSelected(Options,'people') then
-              begin ResultRow.Delete('userId'); ResultRow.Delete('authorName'); end;
-              if not OpenProjectFieldSelected(Options,'comments') then ResultRow.Delete('note');
-            end;
+          Text:='';
+          for I:=0 to Options.Count-1 do
+            if Options.Items[I] is TJSONString then Text:=Text+','+Options.Items[I].AsString;
+          for Identity in ['activities','attachments','subtaskItems'] do
+            if Part.Find(Identity)=nil then Part.Add(Identity,TJSONArray.Create);
+          FilterBoardExportFields(Part,Text,True,False,True,True);
+          if not OpenProjectFieldSelected(Options,'scrum') then
+          begin Part.Delete('jiraSprints'); Part.Delete('jiraReleases'); end;
+          if not OpenProjectFieldSelected(Options,'people') and (Doc.Find('importedAuthors') is TJSONObject) then
+            Doc.Objects['importedAuthors'].Clear;
+          for I:=0 to Part.Arrays['cards'].Count-1 do
+          begin
+            FileRow:=Part.Arrays['cards'].Objects[I];
+            if not OpenProjectFieldSelected(Options,'dates') then FileRow.Delete('jiraWorklogs')
+            else if FileRow.Find('jiraWorklogs') is TJSONArray then
+              for J:=0 to FileRow.Arrays['jiraWorklogs'].Count-1 do
+              begin
+                ResultRow:=FileRow.Arrays['jiraWorklogs'].Objects[J];
+                if not OpenProjectFieldSelected(Options,'people') then
+                begin ResultRow.Delete('userId'); ResultRow.Delete('authorName'); end;
+                if not OpenProjectFieldSelected(Options,'comments') then ResultRow.Delete('note');
+              end;
+          end;
         end;
         PeopleMode:=TJSONObject(Args.Items[1]).Get('membersMode','');
         Doc.Add('importPeopleAsActor',PeopleMode='me');
         Doc.Add('importPeopleAsPlaceholders',PeopleMode<>'me');
         Mapping:=TJSONObject(Args.Items[1]).Find('membersMapping');
-        if (PeopleMode='map') and (Mapping is TJSONObject) then Doc.Add('importPeopleMapping',Mapping.Clone);
+        if (PeopleMode='map') and (Mapping is TJSONObject) then
+        begin
+          SelectedPeople:=TJSONObject.Create;
+          Doc.Add('membersMapping',SelectedPeople);
+          Part:=Doc.Get('importedAuthors',TJSONObject(nil));
+          if Part<>nil then
+            for I:=0 to Part.Count-1 do
+            begin
+              Options:=TJSONObject(Mapping).Find(Part.Names[I]);
+              if Options<>nil then SelectedPeople.Add(Part.Items[I].AsString,Options.Clone);
+            end;
+        end;
       except
+        on E:EJiraEstimateImport do
+        begin
+          Reply:=TJSONObject.Create(['error','invalid-jira-estimate','reason',E.Message]);
+          try SendJson(aResponse,Reply.AsJSON,400); finally Reply.Free; end;
+          Exit;
+        end;
         on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
       end;
       ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','jira',nil,nil,False,Doc,nil,'','','','','',True);
