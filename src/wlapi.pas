@@ -7743,6 +7743,14 @@ begin
       if (Value is TJSONNumber) and not IsNan(Value.AsFloat) and not IsInfinite(Value.AsFloat) and
         (Value.AsFloat>=0) then AddField('storyPoints','Story points','number',Value);
       ReadCustomFields;
+      Value:=Package.Find('wekanSourceParent');
+      if Value=nil then
+      begin
+        RelationLinks:=Obj(Links,'parent');
+        if RelationLinks<>nil then Value:=RelationLinks.Find('href');
+      end;
+      if (Value is TJSONString) and ExecRegExpr('^/api/v3/work_packages/[1-9][0-9]{0,15}$',Value.AsString) then
+        AddField('openProjectSourceParent','OpenProject source parent path','text',Value);
       Target:=Reference(Obj(Links,'parent'));
       if (Target<>'') and (Target<>Id) then Card.Add('parentId',Target);
       Relations:=nil;

@@ -867,6 +867,7 @@ rtl-list-resize.e2e.js
 external-export-extras.e2e.js
 jira-time-import.e2e.js
 export-import-round-trip.e2e.js: OpenProject relations survive export and import with their types and direction
+export-import-round-trip.e2e.js: OpenProject keeps the source parent path when the local parent is renumbered
 export-import-round-trip.e2e.js: OpenProject milestone dates and target versions survive import and JSON export
 trello-export-round-trip.e2e.js
 export-import-round-trip.e2e.js: Jira and OpenProject export card watchers only with people selected

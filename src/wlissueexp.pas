@@ -968,6 +968,12 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
       AddDuration('estimatedTime','0.##',Fields.Find('Estimated time (hours)'),True);
       AddNumericField(Fields,'Progress (%)','percentageDone',100);
       AddNumericField(Fields,'Story points','storyPoints',MaxDouble);
+      Name:=Fields.Get('OpenProject source parent path','');
+      if ExecRegExpr('^/api/v3/work_packages/[1-9][0-9]{0,15}$',Name) then
+      begin
+        Entry.Add('wekanSourceParent',Name);
+        Fields.Delete('OpenProject source parent path');
+      end;
       if Fields.Get('OpenProject milestone',False) then
       begin
         Fields.Delete('OpenProject milestone');
@@ -1190,7 +1196,7 @@ begin
       ParentId:=Ids.Get(Card.Get('parentId',''),0);
       if ParentId>0 then
       begin
-        Entry.Add('wekanSourceParent',TJSONNull.Create);
+        if Entry.Find('wekanSourceParent')=nil then Entry.Add('wekanSourceParent',TJSONNull.Create);
         Links.Add('parent',WorkPackageLink(ParentId));
       end;
       Activities:=TJSONArray.Create;
