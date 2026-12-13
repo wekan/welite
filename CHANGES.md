@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Card dependency History
+
+- The shared macOS WebKit test verified dependency summaries, restoration of a changed dependency and its removal, and the History rows written by both restores.
+
 ## Custom field, voting and archive History
 
 - Four shared macOS WebKit tests passed, covering custom field undo, redo and restore, vote and poker summaries without voter lists, and restoration of archived and unarchived card states. Custom field REST edits use the current card revision.
