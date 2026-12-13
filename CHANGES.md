@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira worklogs
 
+- Scoped Jira imports preserve manual worklogs and the remaining spent time when Dates is selected. People and Comments control imported worklog authors and notes.
+
 - Board copies retain Jira estimate fields, assigned values and spent time. The board-level field editor, native import and invalid Jira time handling passed the full three-case shared Jira time spec on macOS WebKit.
 
 - Jira imports retain manual worklogs in shared SQLite and keep any remaining spent time as a separate legacy entry. Import, export and reimport passed on macOS WebKit, along with the shared timing-selection regression.

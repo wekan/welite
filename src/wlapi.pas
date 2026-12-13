@@ -16039,6 +16039,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportJiraWorklogs(Card:TJSONObject; const Id:string);
   var Logs:TJSONArray; Log:TJSONObject; N:Integer; Source,Physical,Payload,LocalId,Note,Name:string;
   begin
+    if (ScopedBoard<>'') and (ScopedFields<>'') and (Pos(',dates,',','+ScopedFields+',')=0) then Exit;
     Logs:=Card.Get('jiraWorklogs',TJSONArray(nil));
     if (Logs=nil) or (Logs.Count=0) or not IsShared(T.Db) then Exit;
     if not EnsureSharedCollection(T.Db,'timeEntries') then raise EConvertError.Create('Missing worklog collection');
@@ -16057,6 +16058,12 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Note:=Log.Get('note','');
         Name:=Log.Get('authorName','');
         Log.Delete('authorName');
+        if (ScopedBoard<>'') and (ScopedFields<>'') then
+        begin
+          if Pos(',people,',','+ScopedFields+',')=0 then
+          begin LocalId:=''; Name:=''; end;
+          if Pos(',comments,',','+ScopedFields+',')=0 then Note:='';
+        end;
         if LocalId<>'' then Log.Add('userId',LocalId)
         else if Name<>'' then Note:=Name+': '+Note;
         Note:=Trim(UTF8Encode(Copy(UTF8Decode(Note),1,500)));
