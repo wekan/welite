@@ -18793,6 +18793,20 @@ begin
   SendJson(Response,'{"_id":"'+StringToJSONString(Id)+'"}');
 end;
 
+function CopyDestinationExists(Db:TWLDb;const BoardId,LaneId,ListId:string):Boolean;
+var Raw:string; Doc,Deleted:TJSONData;
+begin
+  Result:=ApiChildrenBelong(Db,BoardId,LaneId,ListId,'','','','','');
+  if not Result then Exit;
+  Raw:=SharedDocument(Db,'swimlanes',LaneId);
+  if Raw='' then Exit;
+  Doc:=GetJSON(Raw);
+  try
+    Deleted:=Doc.FindPath('deletedAt');
+    Result:=(Deleted=nil) or (Deleted.JSONType=jtNull);
+  finally Doc.Free;end;
+end;
+
 procedure ApiCopyCard(aRequest:TRequest;aResponse:TResponse);
 var T:TWLTenant;Actor,BoardId,ListId,CardId,DestBoard,DestList,DestLane,Raw,NewCard:string;
   Position:Int64;Body:TJSONObject;Value:TJSONData;
@@ -18807,7 +18821,7 @@ begin
   if (DestLane='') or (Pos(#0,DestBoard+DestList+DestLane)>0) then
   begin SendError(aResponse,400,'Invalid card copy destination');Exit;end;
   if not ApiAuthBoard(T,aResponse,Actor,DestBoard,True) then Exit;
-  if not ApiChildrenBelong(T.Db,DestBoard,DestLane,DestList,'','','','','') then
+  if not CopyDestinationExists(T.Db,DestBoard,DestLane,DestList) then
   begin SendError(aResponse,400,'Invalid card copy destination');Exit;end;
   Raw:=aRequest.ContentFields.Values['position'];Position:=-1;
   if Pos('application/json',LowerCase(aRequest.ContentType))=1 then
@@ -22979,7 +22993,7 @@ begin
   if (DestList='') or (DestLane='') or (Pos(#0,Board+DestLane+DestList+Title)>0) then
   begin Error:='Invalid card copy destination';Exit(400);end;
   if not BoardCanWrite(T.Db,UserId,Board) then begin Error:='Board access forbidden';Exit(403);end;
-  if not ApiChildrenBelong(T.Db,Board,DestLane,DestList,'','','','','') then begin Error:='Invalid card copy destination';Exit(400);end;
+  if not CopyDestinationExists(T.Db,Board,DestLane,DestList) then begin Error:='Invalid card copy destination';Exit(400);end;
   Card:=T.Db.Query('SELECT listId FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+' AND archived=0 AND deletedAt IS NULL;');
   if Length(Card)<>1 then begin Error:='Card not found';Exit(404);end;
   try

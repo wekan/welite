@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Card copy destination validation
+
+- Card copy refuses deleted swimlanes in shared stores, and the HTML5 method returns the standard invalid-copy-destination error for invalid containers. Both shared browser cases passed on macOS WebKit, including valid cross-board copies into board-wide lists.
+
 ## Attachment uploads
 
 - Check the JPEG signature before decoding, so a generic attachment named .jpeg can still upload when its contents are not JPEG. The full admin HTTP suite passed on macOS, including generic uploads and valid Excel previews.

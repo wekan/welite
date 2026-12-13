@@ -14403,6 +14403,8 @@ begin
     finally
       Args.Free;
     end;
+    if (Code = 400) and (Error = 'Invalid card copy destination') then
+    begin SendJsonAnswer(Response, 400, '{"error":"invalid-copy-destination","reason":"Invalid card copy destination"}'); Exit; end;
     if Code <> 200 then
     begin SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}'); Exit; end;
     SendJsonAnswer(Response, 200, '{"result":"' + StringToJSONString(Id) + '"}');
