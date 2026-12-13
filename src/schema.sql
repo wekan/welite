@@ -111,6 +111,7 @@ CREATE TABLE lists (
   title       TEXT NOT NULL,
   type        TEXT NOT NULL DEFAULT 'list',
   color       TEXT,
+  cardsUseListColor INTEGER,
   sort        REAL,
   width       INTEGER DEFAULT 272,
   starred     INTEGER DEFAULT 0,

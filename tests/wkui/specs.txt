@@ -871,6 +871,7 @@ export-import-round-trip.e2e.js: OpenProject scoped import saves undated complet
 export-import-round-trip.e2e.js: OpenProject scoped import keeps same-name scalar fields with different types
 export-import-round-trip.e2e.js: OpenProject cleared scalar fields survive board JSON round trip
 export-import-round-trip.e2e.js: OpenProject board JSON preserves planning records with no work package assignments
+export-import-round-trip.e2e.js: OpenProject WeKan fields survive board JSON export and reimport
 export-import-round-trip.e2e.js: OpenProject work package values survive import and export
 export-import-round-trip.e2e.js: OpenProject selective import respects the selected work package fields
 export-import-round-trip.e2e.js: OpenProject public journal changes round-trip through cards

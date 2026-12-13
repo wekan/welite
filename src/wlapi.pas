@@ -3853,6 +3853,84 @@ begin
   finally UserIds.Free; end;
 end;
 
+procedure PruneOpenProjectScopedLabels(Payload:TJSONObject);
+var Cards,Labels:TJSONArray; Values:TJSONData; Used:TStringList; I,J:Integer;
+begin
+  Cards:=Payload.Get('cards',TJSONArray(nil));
+  Labels:=Payload.Get('labels',TJSONArray(nil));
+  if (Cards=nil) or (Labels=nil) then Exit;
+  Used:=TStringList.Create;
+  try
+    Used.CaseSensitive:=True;
+    Used.Sorted:=True;
+    Used.Duplicates:=dupIgnore;
+    for I:=0 to Cards.Count-1 do
+    begin
+      Values:=Cards.Objects[I].Find('labelIds');
+      if Values is TJSONArray then
+        for J:=0 to Values.Count-1 do
+          if Values.Items[J] is TJSONString then Used.Add(Values.Items[J].AsString);
+    end;
+    for I:=Labels.Count-1 downto 0 do
+      if Used.IndexOf(Labels.Objects[I].Get('_id',''))<0 then Labels.Delete(I);
+  finally Used.Free; end;
+end;
+
+procedure SetOpenProjectExportReactions(Db:TWLDb; Payload:TJSONObject; const BoardId:string);
+var Comments:TJSONArray; Comment,SourceRow,Reaction:TJSONObject; Rows,Users:TWLRows;
+  Row:TWLRow; Source,Key,Text,Emoji:string; I,J,K,Code:Integer; Data,SourceUsers:TJSONData;
+  OutputRows,Names:TJSONArray; UCS:UnicodeString;
+begin
+  if not IsShared(Db) then Exit;
+  Source:=GroupStorage(Db,'card_comment_reactions');
+  if Source='' then Exit;
+  Comments:=Payload.Get('comments',TJSONArray(nil));
+  if Comments=nil then Exit;
+  for I:=0 to Comments.Count-1 do
+  begin
+    Comment:=Comments.Objects[I];
+    Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM "'+StringReplace(Source,'"','""',[rfReplaceAll])+
+      '" WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+      ' AND json_extract(_ferretdb_sjson,''$.cardCommentId'')='+QuotedStr(Comment.Get('_id',''))+';');
+    for Row in Rows do
+    begin
+      SourceRow:=ExactObject(PlainDocument(Row[0]));
+      try
+        Data:=SourceRow.Find('reactions');
+        if not (Data is TJSONArray) then Continue;
+        OutputRows:=Comment.Get('wekanReactions',TJSONArray(nil));
+        if OutputRows=nil then
+        begin
+          OutputRows:=TJSONArray.Create;
+          Comment.Add('wekanReactions',OutputRows);
+        end;
+        for J:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[J] is TJSONObject) then Continue;
+          Reaction:=TJSONObject(Data.Items[J]);
+          Text:=Reaction.Get('reactionCodepoint','');
+          if not ExecRegExpr('^&#[0-9]{3,7};$',Text) or
+            not TryStrToInt(Copy(Text,3,Length(Text)-3),Code) or (Code<128) or (Code>$10FFFF) or
+            ((Code>=$D800) and (Code<=$DFFF)) then Continue;
+          if Code<$10000 then UCS:=WideChar(Code)
+          else UCS:=WideChar($D800+((Code-$10000) shr 10))+WideChar($DC00+((Code-$10000) and $3FF));
+          Emoji:=UTF8Encode(UCS);
+          SourceUsers:=Reaction.Find('userIds');
+          if not (SourceUsers is TJSONArray) then Continue;
+          Names:=TJSONArray.Create;
+          OutputRows.Add(TJSONObject.Create(['emoji',Emoji,'authors',Names]));
+          for K:=0 to SourceUsers.Count-1 do
+          begin
+            Key:=SourceUsers.Items[K].AsString;
+            Users:=Db.Query('SELECT username FROM users WHERE id='+QuotedStr(Key)+';');
+            if Length(Users)=1 then Names.Add(Users[0][0]);
+          end;
+        end;
+      finally SourceRow.Free; end;
+    end;
+  end;
+end;
+
 procedure SetOpenProjectExportTimestamps(Payload:TJSONObject);
 var Definitions,Cards,Values:TJSONArray; Definition,Card,Assignment,Settings:TJSONObject;
   I,J,K:Integer; Id,Stamp:string;
@@ -3914,6 +3992,9 @@ begin
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
   CreatedAt := Payload.Get('createdAt', '');
   ModifiedAt := Payload.Get('modifiedAt', '');
+  if (Format='openproject') and not Anonymize and
+    ((Fields='') or ((Pos(',comments,',SelectedFields)>0) and (Pos(',people,',SelectedFields)>0))) then
+    SetOpenProjectExportReactions(T.Db,Payload,BoardId);
   if (Format='openproject') and ((Fields='') or (Pos(',dates,',SelectedFields)>0)) then
     SetOpenProjectExportTimestamps(Payload);
   FilterBoardExportFields(Payload, Fields,
@@ -4006,6 +4087,7 @@ begin
       if (LaneId<>'') or (ListId<>'') or (CardId<>'') then
       begin
         ScopeBoardExport(Payload,LaneId,ListId,CardId,'',True);
+        if Format='openproject' then PruneOpenProjectScopedLabels(Payload);
         PruneExportCardLinks(Payload);
       end;
       Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload,Anonymize,aRequest.QueryFields.Values['archived']='true');
@@ -7149,20 +7231,49 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
     OptionId:='';
     Href:=Str(Link,'href');
     Title:=Str(Link,'title');
-    if not ExecRegExpr('^'+Prefix+'[1-9][0-9]{0,15}$',Href) then Exit;
+    if (Href<>'') and not ExecRegExpr('^'+Prefix+'[1-9][0-9]{0,15}$',Href) then Exit;
     for K:=0 to Options.Count-1 do
-      if Options.Objects[K].Get('openProjectHref','')=Href then
+      if (Options.Objects[K].Get('openProjectHref','')=Href) and
+        ((Href<>'') or (Options.Objects[K].Get('name','')=Title)) then
       begin
         OptionId:=Options.Objects[K].Get('_id','');
         Exit;
       end;
-    if (Trim(Title)='') or (Pos(#0,Title)>0) then Exit;
+    if (Href='') or (Trim(Title)='') or (Pos(#0,Title)>0) then Exit;
     OptionId:=Copy(Href,Length(Prefix)+1,MaxInt);
     Options.Add(TJSONObject.Create(['_id',OptionId,'name',Title,'openProjectHref',Href]));
   end;
 
+  procedure AddPortableOptions(const FieldName,Kind,Prefix:string; Options:TJSONArray);
+  var Catalogs,Rows,Row:TJSONData; Catalog:TJSONObject; N,M:Integer; Title,Unused:string;
+  begin
+    if not (Source is TJSONObject) then Exit;
+    Catalogs:=TJSONObject(Source).Find('wekanDropdownCatalogs');
+    if not (Catalogs is TJSONArray) then Exit;
+    for N:=0 to Catalogs.Count-1 do
+    begin
+      if not (Catalogs.Items[N] is TJSONObject) then Continue;
+      Catalog:=TJSONObject(Catalogs.Items[N]);
+      if (Str(Catalog,'name')<>FieldName) or (Str(Catalog,'type')<>Kind) then Continue;
+      Rows:=Catalog.Find('options');
+      if not (Rows is TJSONArray) then Exit;
+      for M:=0 to Rows.Count-1 do
+      begin
+        Row:=Rows.Items[M];
+        if Row is TJSONObject then AddChoiceOption(TJSONObject(Row),Prefix,Options,Unused)
+        else if Row is TJSONString then
+        begin
+          Title:=Row.AsString;
+          if (Trim(Title)<>'') and (Pos(#0,Title)=0) then
+            Options.Add(TJSONObject.Create(['_id','local-'+IntToStr(M+1),'name',Title]));
+        end;
+      end;
+      Exit;
+    end;
+  end;
+
   function ReadChoice(const FieldKey,FieldName,ChoiceType:string; Selected:TJSONData):Boolean;
-  var Prefix,SelectedId,UnusedId:string; Catalog:TJSONData; Options,Selection:TJSONArray;
+  var Prefix,SelectedId,UnusedId,Kind:string; Catalog:TJSONData; Options,Selection:TJSONArray;
     Definition,Settings:TJSONObject; N:Integer; Multi:Boolean;
   begin
     Result:=False;
@@ -7172,8 +7283,8 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
       'Version': Prefix:='/api/v3/versions/';
       else Exit;
     end;
-    if Multi then AddNamed(Definitions,FieldKey,'name',FieldName,'dropdownMultiSelect')
-    else AddNamed(Definitions,FieldKey,'name',FieldName,'dropdown');
+    if Multi then Kind:='dropdownMultiSelect' else Kind:='dropdown';
+    AddNamed(Definitions,FieldKey,'name',FieldName,Kind);
     Settings:=nil;
     for N:=0 to Definitions.Count-1 do
     begin
@@ -7186,6 +7297,7 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
         Settings:=TJSONObject.Create(['dropdownItems',TJSONArray.Create,
           'openProjectChoiceBinding',HashText('openproject:'+FieldKey+':'+ChoiceType)]);
         Definition.Add('settings',Settings);
+        AddPortableOptions(FieldName,Kind,Prefix,Settings.Arrays['dropdownItems']);
       end;
       Break;
     end;
@@ -7226,7 +7338,7 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
 
   procedure ReadJournalActivity(Activity:TJSONObject; Index:Integer);
   var Flag,Rows,Entry,Identity:TJSONData; Details,Lengths:TJSONArray;
-    Journal,Note:TJSONObject; Raw,Detail,Author,Rendered:string; N:Integer; Number:Int64;
+    Journal,Note:TJSONObject; Raw,Detail,Author,Rendered,IdentityText:string; N:Integer; Number:Int64;
   begin
     Flag:=Activity.Find('internal');
     if (Flag<>nil) and (not (Flag is TJSONBoolean) or Flag.AsBoolean) then Exit;
@@ -7250,9 +7362,15 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
         end;
       if (Raw='') and (Details.Count=0) then Exit;
       Author:=Str(Obj(Obj(Activity,'_links'),'user'),'title');
-      Note:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(Index),'cardId',Id,
+      IdentityText:=Str(Activity,'wekanCommentId');
+      if IdentityText='' then IdentityText:='row-'+IntToStr(Index);
+      Note:=TJSONObject.Create(['_id',Id+':comment:'+IdentityText,'cardId',Id,
         'text',Raw,'userId',ImportAuthorIdentity(Authors,Author)]);
       Comments.Add(Note);
+      IdentityText:=Str(Activity,'wekanParentId');
+      if IdentityText<>'' then Note.Add('parentId',Id+':comment:'+IdentityText);
+      Entry:=Activity.Find('wekanReactions');
+      if Entry is TJSONArray then Note.Add('openProjectReactions',Entry.Clone);
       if Str(Activity,'createdAt')<>'' then Note.Add('createdAt',Str(Activity,'createdAt'));
       if Details.Count=0 then Exit;
       if Raw<>'' then Rendered:=Raw+#10#10+Rendered;
@@ -7697,7 +7815,7 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
   end;
 
   procedure ApplyColors(const Field:string; Containers:TJSONArray);
-  var Data,Value:TJSONData; Name,Text:string; I,J:Integer;
+  var Data,Value,Inherit:TJSONData; Name,Text:string; I,J:Integer;
   begin
     if Source is TJSONObject then
     begin
@@ -7715,6 +7833,12 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
             begin
               Containers.Objects[J].Delete('color');
               Containers.Objects[J].Add('color',Text);
+              Inherit:=TJSONObject(Value).Find('cardsUseListColor');
+              if (Field='wekanListColors') and (Inherit is TJSONBoolean) then
+              begin
+                Containers.Objects[J].Delete('cardsUseListColor');
+                Containers.Objects[J].Add('cardsUseListColor',Inherit.Clone);
+              end;
               Break;
             end;
         end;
@@ -15789,6 +15913,52 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportCardChildren;
   var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent,Assignee,AssigneeSql:string;
     JournalMeta:TJSONObject; JournalValue:TJSONData; JournalField,MetaSql:string;
+    procedure ImportOpenProjectReactions(Entry:TJSONObject; const CommentId,CardId:string);
+    var Source,Authors,Row:TJSONData; Values:TJSONArray; RecordRow:TJSONObject;
+      N,M,Code:Integer; Emoji:UnicodeString; Storage,Payload,Author:string; Users:TJSONArray; Duplicate:Boolean;
+    begin
+      if (SourceFormat<>'openproject') or not IsShared(T.Db) then Exit;
+      if (ScopedBoard<>'') and (ScopedFields<>'') and (Pos(',people,',','+ScopedFields+',')=0) then Exit;
+      Source:=Entry.Find('openProjectReactions');
+      if not (Source is TJSONArray) then Exit;
+      Values:=TJSONArray.Create;
+      try
+        for N:=0 to Source.Count-1 do
+        begin
+          Row:=Source.Items[N];
+          if not (Row is TJSONObject) then Continue;
+          Emoji:=UTF8Decode(TJSONObject(Row).Get('emoji',''));
+          if Length(Emoji)=1 then Code:=Ord(Emoji[1])
+          else if (Length(Emoji)=2) and (Ord(Emoji[1])>=$D800) and (Ord(Emoji[1])<=$DBFF) and
+            (Ord(Emoji[2])>=$DC00) and (Ord(Emoji[2])<=$DFFF) then
+            Code:=$10000+(Ord(Emoji[1])-$D800)*1024+Ord(Emoji[2])-$DC00
+          else Continue;
+          Authors:=TJSONObject(Row).Find('authors');
+          if (Code<128) or not (Authors is TJSONArray) or (Authors.Count=0) then Continue;
+          Duplicate:=False;
+          for M:=0 to Values.Count-1 do
+            if Values.Objects[M].Get('reactionCodepoint','')='&#'+IntToStr(Code)+';' then Duplicate:=True;
+          if Duplicate then Continue;
+          Users:=TJSONArray.Create;
+          for M:=0 to Authors.Count-1 do
+            if (Authors.Items[M] is TJSONString) and (Authors.Items[M].AsString<>'') then
+            begin
+              Author:=Actor;
+              if Users.Count=0 then Users.Add(Author);
+            end;
+          if Users.Count=0 then Users.Free
+          else Values.Add(TJSONObject.Create(['reactionCodepoint','&#'+IntToStr(Code)+';','userIds',Users]));
+        end;
+        if Values.Count=0 then Exit;
+        if not EnsureSharedCollection(T.Db,'card_comment_reactions') then raise EConvertError.Create('Missing reaction collection');
+        Storage:=GroupStorage(T.Db,'card_comment_reactions');
+        if Storage='' then raise EConvertError.Create('Missing reaction storage');
+        RecordRow:=TJSONObject.Create(['_id',NewId,'boardId',BoardId,'cardId',CardId,'cardCommentId',CommentId,'reactions',Values.Clone]);
+        try Payload:=QuotedStr(TypedDocument(RecordRow.AsJSON,'','{}')); finally RecordRow.Free; end;
+        Sql:=Sql+'INSERT INTO "'+StringReplace(Storage,'"','""',[rfReplaceAll])+'"(_ferretdb_sjson) VALUES(CASE WHEN wl_storage('+QuotedStr(Storage)+
+          ')=''blob'' THEN jsonb('+Payload+') ELSE '+Payload+' END); ';
+      finally Values.Free; end;
+    end;
   begin
     if Arrays[6]<>nil then for K:=0 to Arrays[6].Count-1 do
     begin
@@ -15808,6 +15978,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Sql:=Sql+'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt,extra_json) VALUES('+
         Id+','+Board+','+CardKey+','+QuotedStr(ImportedAuthor(Entry))+','+QuotedStr(Text(Entry,'text'))+','+QuotedStr(Parent)+','+
         ImportedDate(Entry,'createdAt',Stamp)+','+ImportedDate(Entry,'modifiedAt',Stamp)+','+MetaSql+'); ';
+      ImportOpenProjectReactions(Entry,Mapped(6,Text(Entry,'_id'),True),Mapped(2,Text(Entry,'cardId'),True));
       if (SourceFormat<>'') and (SourceFormat<>'wekan') then
         Sql:=Sql+'INSERT INTO activities(id,activityType,boardId,cardId,userId,createdAt,modifiedAt,data_json) VALUES('+
           QuotedStr(NewId)+',''addComment'','+Board+','+CardKey+','+QuotedStr(ImportedAuthor(Entry))+','+
@@ -16507,12 +16678,13 @@ begin
           if (Value is TJSONString) and
             ((Value.AsString='todo') or (Value.AsString='doing') or (Value.AsString='done')) then Name:=Value.AsString;
         end;
-        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category,archivedAt,updatedAt) VALUES('+
+        Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category,archivedAt,updatedAt,cardsUseListColor) VALUES('+
           QuotedStr(ListId)+','+Board+','+QuotedStr(LaneId)+','+
           QuotedStr(ListTitle)+','+SortSql+','+ImportedDate(Row,'createdAt',Stamp,True)+','+
           ImportedDate(Row,'modifiedAt','NULL',True)+','+ImportedColor(Row)+','+
           ImportedListWidth(Row)+','+BooleanValue(Row,'archived')+','+BooleanValue(Row,'collapsed','NULL')+','+ListWipSql+','+Optional(Name)+','+
-          ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+'); ';
+          ImportedDate(Row,'archivedAt','NULL',True)+','+ImportedDate(Row,'updatedAt','NULL',True)+','+
+          BooleanValue(Row,'cardsUseListColor','NULL')+'); ';
         if Input.Find('scrumTransfer')<>nil then Sql:=Sql+ImportedListCredential(ListId);
       end;
       if (DefaultList='') and (TargetBoard<>'') and (Arrays[2]<>nil) and (Arrays[2].Count>0) then
@@ -17056,7 +17228,7 @@ end;
 procedure ImportScopedMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
 var Target,Prepared,Document:TJSONObject; SourceDocument:TJSONData; Source:string; BoardId,ListId,LaneId,CardId,Fields:string; I:Integer;
 begin
-  if not (Args is TJSONArray) or (Args.Count<>3) or not (Args.Items[0] is TJSONObject) or
+  if not (Args is TJSONArray) or ((Args.Count<3) or (Args.Count>5)) or not (Args.Items[0] is TJSONObject) or
     not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONArray) then
   begin SendError(aResponse,400,'Invalid scoped import'); Exit; end;
   Target:=TJSONObject(Args.Items[0]);

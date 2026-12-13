@@ -160,7 +160,8 @@ end;
 
 function EnsureListScrumCategoryColumn(Db:TWLDb):Boolean;
 begin
-  Result:=EnsureNullableColumns(Db,['lists'],['scrum_category']);
+  Result:=EnsureNullableColumns(Db,['lists'],['scrum_category']) and
+    EnsureNullableColumns(Db,['lists'],['cardsUseListColor'],'INTEGER');
 end;
 
 function EnsureChecklistDeadlineColumns(Db:TWLDb):Boolean;

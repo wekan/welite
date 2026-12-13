@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- OpenProject JSON preserves local and linked dropdown options, list card-color inheritance, and comment threads and reactions in shared SQLite. The shared macOS WebKit round trip also verified that empty-list exports retain list settings and omit unused board labels.
+
 - OpenProject board transfers preserve second-level effort, scheduling values, exact source timestamps, and workspace and category links. The shared macOS WebKit round trip also verified that a local list rename remains distinct from the original work-package status.
 
 - OpenProject board imports respect field selection. The shared macOS WebKit test verified Description, Dates, Custom Fields, People, Subtasks and Labels individually, including source parent references when Subtasks is excluded.

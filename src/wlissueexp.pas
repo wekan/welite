@@ -755,7 +755,7 @@ end;
 
 function OpenProjectExport(Board:TJSONObject; IncludePeople,IncludeDates:Boolean):string;
 var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,ChoiceKeys,ChoiceCatalogs,Details,Flow,Journal:TJSONObject;
-  Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits,JournalDetails,SourceDetails:TJSONArray;
+  Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits,JournalDetails,SourceDetails,PortableCatalogs:TJSONArray;
   Limit:Double;
   Values:TJSONData; Ranked,SeenRelations:TStringList;
   I,J,K,ParentId,PeopleCount:Integer; JournalId:Int64;
@@ -843,7 +843,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   end;
 
   procedure AddContainerColors(const Collection, OutputKey:string);
-  var Rows, Colors:TJSONArray; Row:TJSONObject; K:Integer;
+  var Rows, Colors:TJSONArray; Row,ColorRow:TJSONObject; K:Integer; Flag:TJSONData;
   begin
     Rows:=Board.Get(Collection,TJSONArray(nil));
     if Rows=nil then Exit;
@@ -852,7 +852,12 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     begin
       Row:=Rows.Objects[K];
       if not Row.Get('archived',False) and (Row.Get('color','')<>'') then
-        Colors.Add(TJSONObject.Create(['title',Row.Get('title',''),'color',Row.Get('color','')]));
+      begin
+        ColorRow:=TJSONObject.Create(['title',Row.Get('title',''),'color',Row.Get('color','')]);
+        Colors.Add(ColorRow);
+        Flag:=Row.Find('cardsUseListColor');
+        if (Collection='lists') and (Flag is TJSONBoolean) then ColorRow.Add('cardsUseListColor',Flag.Clone);
+      end;
     end;
     if Colors.Count>0 then Output.Add(OutputKey,Colors) else Colors.Free;
   end;
@@ -964,8 +969,9 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   end;
 
   function AddChoice(Definition,Settings:TJSONObject; Raw:TJSONData):Boolean;
-  var Options,Catalog:TJSONArray; Option,Selected,Link:TJSONObject;
-    K,Suffix:Integer; Href,ItemType,ChoiceType,Id,Name,UniqueName,ExportKey:string;
+  var Options,Catalog,Portable,Selected:TJSONArray; Option,Link:TJSONObject;
+    K,N,Suffix:Integer; Href,ItemType,ChoiceType,Id,Name,UniqueName,ExportKey,Kind,OptionId:string;
+    Local,Multi:Boolean; LinksById:TJSONObject;
     function NameUsed(const Candidate:string):Boolean;
     var N:Integer;
     begin
@@ -977,53 +983,80 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     end;
   begin
     Result:=False;
-    if Definition.Get('type','')<>'dropdown' then Exit;
+    Kind:=Definition.Get('type','');
+    Multi:=Kind='dropdownMultiSelect';
+    if not Multi and (Kind<>'dropdown') then Exit;
+    if (Multi and not (Raw is TJSONArray)) or (not Multi and not (Raw is TJSONString)) then Exit;
     Options:=Settings.Get('dropdownItems',TJSONArray(nil));
     if (Options=nil) or (Options.Count=0) then Exit;
-    ChoiceType:='';
-    Selected:=nil;
-    for K:=0 to Options.Count-1 do
-    begin
-      Option:=Options.Objects[K];
-      Href:=Option.Get('openProjectHref','');
-      if ExecRegExpr('^/api/v3/custom_options/[1-9][0-9]{0,15}$',Href) then ItemType:='CustomOption'
-      else if ExecRegExpr('^/api/v3/versions/[1-9][0-9]{0,15}$',Href) then ItemType:='Version'
-      else Exit;
-      if (ChoiceType<>'') and (ChoiceType<>ItemType) then Exit;
-      ChoiceType:=ItemType;
-      if (Raw is TJSONString) and (Raw.AsString=Option.Get('_id','')) then Selected:=Option;
-    end;
-    if Selected=nil then Exit;
-    Id:=Definition.Get('_id','');
-    ExportKey:=ChoiceKeys.Get(Id,'');
-    if ExportKey='' then
-    begin
-      Name:=Definition.Get('name','');
-      UniqueName:=Name;
-      for K:=0 to Schema.Count-1 do
-        if Schema.Objects[Schema.Names[K]].Get('name','')=UniqueName then
-        begin
-          Suffix:=2;
-          repeat
-            UniqueName:=Name+' ('+IntToStr(Suffix)+')';
-            Inc(Suffix);
-          until not NameUsed(UniqueName);
-          Break;
-        end;
-      ExportKey:='customField'+IntToStr(Schema.Count+1);
-      ChoiceKeys.Add(Id,ExportKey);
-      Schema.Add(ExportKey,TJSONObject.Create(['name',UniqueName,'type',ChoiceType]));
-      Catalog:=TJSONArray.Create;
-      ChoiceCatalogs.Add(ExportKey,Catalog);
+    LinksById:=TJSONObject.Create;
+    Catalog:=TJSONArray.Create;
+    Portable:=TJSONArray.Create;
+    Selected:=TJSONArray.Create;
+    try
+      ChoiceType:='';
+      Local:=False;
       for K:=0 to Options.Count-1 do
       begin
         Option:=Options.Objects[K];
-        Link:=TJSONObject.Create(['href',Option.Get('openProjectHref',''),'title',Option.Get('name','')]);
-        Catalog.Add(TJSONObject.Create(['_links',TJSONObject.Create(['self',Link])]));
+        Href:=Option.Get('openProjectHref','');
+        Name:=Option.Get('name','');
+        Link:=TJSONObject.Create(['title',Name]);
+        LinksById.Add(Option.Get('_id',''),Link);
+        if Href='' then
+        begin
+          Portable.Add(Name);
+          Local:=True;
+          Continue;
+        end;
+        if ExecRegExpr('^/api/v3/custom_options/[1-9][0-9]{0,15}$',Href) then ItemType:='CustomOption'
+        else if ExecRegExpr('^/api/v3/versions/[1-9][0-9]{0,15}$',Href) then ItemType:='Version'
+        else Exit;
+        if (ChoiceType<>'') and (ChoiceType<>ItemType) then Exit;
+        ChoiceType:=ItemType;
+        Link.Add('href',Href);
+        Portable.Add(Link.Clone);
+        Catalog.Add(TJSONObject.Create(['_links',TJSONObject.Create(['self',Link.Clone])]));
       end;
-    end;
-    Links.Add(ExportKey,TJSONObject.Create(['href',Selected.Get('openProjectHref',''),'title',Selected.Get('name','')]));
-    Result:=True;
+      if ChoiceType='' then ChoiceType:='CustomOption';
+      if Multi then
+      begin
+        ChoiceType:='[]'+ChoiceType;
+        for N:=0 to Raw.Count-1 do
+        begin
+          if not (Raw.Items[N] is TJSONString) then Continue;
+          OptionId:=Raw.Items[N].AsString;
+          if LinksById.Find(OptionId)<>nil then Selected.Add(LinksById.Find(OptionId).Clone);
+        end;
+      end
+      else if LinksById.Find(Raw.AsString)<>nil then Selected.Add(LinksById.Find(Raw.AsString).Clone);
+      if Selected.Count=0 then Exit;
+      Id:=Definition.Get('_id','');
+      ExportKey:=ChoiceKeys.Get(Id,'');
+      if ExportKey='' then
+      begin
+        Name:=Definition.Get('name','');
+        UniqueName:=Name;
+        for K:=0 to Schema.Count-1 do
+          if Schema.Objects[Schema.Names[K]].Get('name','')=UniqueName then
+          begin
+            Suffix:=2;
+            repeat
+              UniqueName:=Name+' ('+IntToStr(Suffix)+')';
+              Inc(Suffix);
+            until not NameUsed(UniqueName);
+            Break;
+          end;
+        ExportKey:='customField'+IntToStr(Schema.Count+1);
+        ChoiceKeys.Add(Id,ExportKey);
+        Schema.Add(ExportKey,TJSONObject.Create(['name',UniqueName,'type',ChoiceType]));
+        if Local then PortableCatalogs.Add(TJSONObject.Create(['name',UniqueName,'type',Kind,'options',Portable.Clone]))
+        else ChoiceCatalogs.Add(ExportKey,Catalog.Clone);
+      end;
+      if Multi then Links.Add(ExportKey,Selected.Clone)
+      else Links.Add(ExportKey,Selected.Items[0].Clone);
+      Result:=True;
+    finally Selected.Free; Portable.Free; Catalog.Free; LinksById.Free; end;
   end;
 
   procedure AddWorkDuration(Fields:TJSONObject; const Name,Key:string);
@@ -1222,7 +1255,8 @@ begin
   Embedded:=TJSONObject.Create(['elements',Elements]);
   ChoiceCatalogs:=TJSONObject.Create;
   Embedded.Add('customFieldCatalogs',ChoiceCatalogs);
-  Output:=TJSONObject.Create(['_embedded',Embedded]);
+  PortableCatalogs:=TJSONArray.Create;
+  Output:=TJSONObject.Create(['_embedded',Embedded,'wekanDropdownCatalogs',PortableCatalogs]);
   if Board.Get('title','')<>'' then
     Output.Add('_links',TJSONObject.Create(['self',TJSONObject.Create(['title',Board.Strings['title']])]));
   if Board.Get('description','')<>'' then
@@ -1410,6 +1444,10 @@ begin
             end;
           end;
         end;
+        if Row.Get('_id','')<>'' then Activity.Add('wekanCommentId',Row.Strings['_id']);
+        if Row.Get('parentId','')<>'' then Activity.Add('wekanParentId',Row.Strings['parentId']);
+        if IncludePeople and (Row.Find('wekanReactions') is TJSONArray) then
+          Activity.Add('wekanReactions',Row.Find('wekanReactions').Clone);
         CopyDate(Row,Activity,'createdAt','createdAt');
         Activities.Add(Activity);
       end;
@@ -1418,6 +1456,7 @@ begin
       AddRelations;
       if Details.Count=0 then Entry.Delete('_embedded');
     end;
+    if PortableCatalogs.Count=0 then Output.Delete('wekanDropdownCatalogs');
     if ChoiceCatalogs.Count=0 then Embedded.Delete('customFieldCatalogs');
     if Schema.Count>0 then Embedded.Add('schemas',TJSONArray.Create([Schema.Clone]));
     Result:=Output.FormatJSON([],2);
