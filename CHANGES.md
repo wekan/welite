@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- The shared macOS WebKit suite passed all seven cases, including lazy alternatives of different widths in an open-ended nullable repeat on minicards and card details. This alternatives case uses PCRE2.
+
 - An empty final required iteration clears stale captures from a preceding consuming iteration for supported nullable groups. Normal and portable harnesses and the six shared macOS WebKit cases passed.
 
 - The portable matcher preserves consuming captures after multiple required iterations of a supported open nullable body. Normal and portable harnesses and all five shared macOS WebKit cases passed.
