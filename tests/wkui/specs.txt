@@ -1146,3 +1146,4 @@ rest-people-features.e2e.js: existing records still set and clear each feature a
 rest-people-features.e2e.js: non-admin and unauthenticated callers cannot probe or update records
 list-lock-checklists.e2e.js
 checklist-same-board-canary-6813.e2e.js
+invite-member-email-case.e2e.js: search offers no disabled account, and finds a colleague behind five others

@@ -3631,10 +3631,11 @@ end;
 // addMemberPopup's search (members.go's searchMembers in Weddy): for a board
 // admin, up to ten enabled users whose username, full name or address starts
 // with Q, case-insensitive, who are not active members yet.
-function MemberSearchJson(Db: TWLDb; const UserId, BoardId, Q: string; out Json: string): Boolean;
-var R: TWLRows; i: Integer; Text, Starts: string;
+function MemberSearchJson(Db: TWLDb; const UserId, BoardId, Q: string; out Json: string; MethodSearch: Boolean = False): Boolean;
+var R: TWLRows; i: Integer; Text, Starts, Scope, RowLimit: string;
   function Prefix(const Column: string): string;
   begin
+    if MethodSearch then Exit('instr(lower(COALESCE(' + Column + ','''')),lower(' + QuotedStr(Text) + '))>0');
     Result := 'substr(lower(COALESCE(' + Column + ','''')),1,' + IntToStr(Length(Text)) + ')=lower(' + QuotedStr(Text) + ')';
   end;
 begin
@@ -3643,11 +3644,19 @@ begin
   if not Result then Exit;
   Text := Trim(Q);
   if (Text = '') or (Length(Text) > 100) then Exit;
+  Scope := ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=' +
+    QuotedStr(BoardId) + ' AND m.userId=u.id AND m.isActive=1)';
+  RowLimit := '10';
+  if MethodSearch then
+  begin
+    if Length(Text)<2 then Exit;
+    Scope := '';
+    RowLimit := '5';
+  end;
   Starts := '(' + Prefix('u.username') + ' OR ' + Prefix('CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END') +
     ' OR EXISTS(SELECT 1 FROM user_emails e WHERE e.userId=u.id AND ' + Prefix('e.address') + '))';
   R := Db.Query('SELECT u.id,u.username,COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,'''') ' +
-    'FROM users u WHERE COALESCE(u.loginDisabled,0)=0 AND ' + Starts + ' AND NOT EXISTS(SELECT 1 FROM board_members m WHERE m.boardId=' +
-    QuotedStr(BoardId) + ' AND m.userId=u.id AND m.isActive=1) ORDER BY u.username LIMIT 10;');
+    'FROM users u WHERE COALESCE(u.loginDisabled,0)=0 AND ' + Starts + Scope + ' ORDER BY u.username,u.id LIMIT ' + RowLimit + ';');
   Json := '[';
   for i := 0 to High(R) do
   begin
@@ -15303,6 +15312,20 @@ begin
     if Code <> 200 then
     begin SendJsonAnswer(Response, Code, '{"error":"' + StringToJSONString(Error) + '","reason":"' + StringToJSONString(Error) + '"}'); Exit; end;
     SendJsonAnswer(Response, 200, '{"result":true}');
+    Exit;
+  end;
+  if Name = 'searchUsers' then
+  begin
+    Args:=nil;
+    try
+      try Args:=GetJSON(Request.Content); except end;
+      if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[0] is TJSONString) or
+        not (Args.Items[1] is TJSONString) then
+      begin SendJsonAnswer(Response,400,'{"error":400,"reason":"Match failed"}'); Exit; end;
+      if MemberSearchJson(T.Db,S.UserId,Args.Items[1].AsString,Args.Items[0].AsString,Error,True) then
+        SendJsonAnswer(Response,200,'{"result":'+Error+'}')
+      else SendJsonAnswer(Response,403,'{"error":"not-authorized","reason":"Board access forbidden"}');
+    finally Args.Free; end;
     Exit;
   end;
   if Name = '/checklistItems/update' then
