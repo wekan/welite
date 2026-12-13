@@ -150,7 +150,8 @@ end;
 function EnsureDropdownMetadataColumn(Db:TWLDb):Boolean;
 begin
   Result:=EnsureNullableColumns(Db,['custom_field_dropdown_items'],['metadata_json']) and
-    EnsureNullableColumns(Db,['card_comments'],['extra_json']);
+    EnsureNullableColumns(Db,['card_comments'],['extra_json']) and
+    EnsureNullableColumns(Db,['board_labels'],['jira_component_json']);
 end;
 
 function EnsureCustomFieldSortColumn(Db: TWLDb): Boolean;

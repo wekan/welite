@@ -52,6 +52,7 @@ CREATE TABLE board_labels (
   id       TEXT NOT NULL,                 -- 6-char label id, unique within board
   name     TEXT,
   color    TEXT NOT NULL,                 -- LABEL_COLORS (24)
+  jira_component_json TEXT,
   PRIMARY KEY (boardId, id)
 );
 

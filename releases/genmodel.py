@@ -58,6 +58,8 @@ for table,(parent,parent_key,path,scalar) in relation_map.items():
         field_path='_id' if (table in ['board_labels','custom_field_dropdown_items'] and name=='id') or name=='customFieldId' else name
         if table=='card_dependencies' and name=='targetCardId':field_path='cardId'
         kind='bool' if name.startswith('is') or name=='verified' else 'scalar'
+        if table=='board_labels' and name=='jira_component_json':
+            field_path,kind='jiraComponent','json'
         value=db.execute('SELECT '+default).fetchone()[0] if default is not None else None
         fields.append(dict(name=name,path=field_path,kind=kind,type=typ,required=bool(required or pk),default=value))
         if pk:keys.append(field_path)

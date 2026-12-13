@@ -8572,7 +8572,40 @@ type EJiraScrumImport=class(EConvertError);
   EJiraTimeImport=class(EConvertError);
   EJiraEstimateImport=class(EConvertError);
 
-function JiraImport(const Source: TJSONData): TJSONObject;
+function ReadJiraComponent(Value:TJSONData):TJSONObject;
+var Source,Person:TJSONObject; Raw:TJSONData; Name,Text,Role:string;
+begin
+  Result:=nil;
+  if not (Value is TJSONObject) then Exit;
+  Source:=TJSONObject(Value);
+  Result:=TJSONObject.Create;
+  Raw:=Source.Find('id');
+  if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) and
+    ExecRegExpr('^[1-9][0-9]{0,15}$',Raw.AsString) then Result.Add('id',Raw.AsString);
+  Raw:=Source.Find('description');
+  if (Raw is TJSONString) and (Raw.AsString<>'') then
+    Result.Add('description',UTF8Encode(Copy(UTF8Decode(Raw.AsString),1,4000)));
+  for Role in ['lead','assignee','realAssignee'] do
+  begin
+    Text:='';
+    Person:=Source.Get(Role,TJSONObject(nil));
+    if Person<>nil then Text:=Trim(Person.Get('displayName',''));
+    Name:=Role+'DisplayName';
+    if Text='' then Text:=Trim(Source.Get(Name,''));
+    if Text<>'' then Result.Add(Name,UTF8Encode(Copy(UTF8Decode(Text),1,256)));
+  end;
+  for Name in ['assigneeType','realAssigneeType'] do
+  begin
+    Text:=Source.Get(Name,'');
+    if MatchStr(Text,['PROJECT_DEFAULT','COMPONENT_LEAD','PROJECT_LEAD','UNASSIGNED']) then
+      Result.Add(Name,Text);
+  end;
+  Raw:=Source.Find('isAssigneeTypeValid');
+  if Raw is TJSONBoolean then Result.Add('isAssigneeTypeValid',Raw.Clone);
+  if Result.Count=0 then FreeAndNil(Result);
+end;
+
+function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
@@ -8822,6 +8855,39 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     Added:=TJSONObject.Create(['_id',Id,NameKey,Name,'sort',Rows.Count]);
     if Kind<>'' then Added.Add('type',Kind);
     Rows.Add(Added);
+  end;
+  procedure AddComponentLabels;
+  var Records:TJSONArray; RecordRow,LabelRow,Meta,Person:TJSONObject; N,M:Integer; Name,Role,Identity,UserId:string;
+  begin
+    if not (Source is TJSONObject) then Exit;
+    Records:=TJSONObject(Source).Get('jiraProjectComponents',TJSONArray(nil));
+    if Records=nil then Exit;
+    for N:=0 to Records.Count-1 do
+    begin
+      if not (Records.Items[N] is TJSONObject) then Continue;
+      RecordRow:=Records.Objects[N];
+      Name:=Trim(RecordRow.Get('name',''));
+      if Name='' then Continue;
+      AddNamed(Labels,Name,'name',Name,'');
+      for M:=0 to Labels.Count-1 do
+      begin
+        LabelRow:=Labels.Objects[M];
+        if (LabelRow.Get('name','')<>Name) or (LabelRow.Find('jiraComponent')<>nil) then Continue;
+        Meta:=ReadJiraComponent(RecordRow);
+        if Meta=nil then Break;
+        LabelRow.Add('jiraComponent',Meta);
+        if ComponentMapping<>nil then
+          for Role in ['lead','assignee','realAssignee'] do
+          begin
+            Person:=RecordRow.Get(Role,TJSONObject(nil));
+            Identity:=Str(Person,'accountId');
+            if Identity='' then Identity:=Str(Person,'name');
+            UserId:=ComponentMapping.Get(Identity,'');
+            if UserId<>'' then Meta.Add(Role+'UserId',UserId);
+          end;
+        Break;
+      end;
+    end;
   end;
   procedure AddTag(const Name: string);
   begin
@@ -9599,6 +9665,7 @@ begin
       AddNamed(Labels,Name,'name',Name,'');
       if Labels.Count>I then Labels.Objects[I].Add('color',Text);
     end;
+    AddComponentLabels;
     Comments:=TJSONArray.Create; Board.Add('comments',Comments);
     Checks:=TJSONArray.Create; Board.Add('checklists',Checks);
     Items:=TJSONArray.Create; Board.Add('checklistItems',Items);
@@ -9671,7 +9738,8 @@ begin
       Name:=Str(JiraFields,'summary');
       Key:=Str(Issue,'key');
       if (Key<>'') and not ((Source is TJSONObject) and
-        (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and ExecRegExpr('^WEKAN-[1-9][0-9]*$',Key)) then
+        (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and ExecRegExpr('^WEKAN-[1-9][0-9]*$',Key) and
+        (ComponentMapping=nil)) then
         Name:='['+Key+'] '+Name;
       Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',ListId,'sort',I,
         'description',RichText(JiraFields.Find('description'),0),
@@ -16509,7 +16577,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure ImportLabels;
-  var Entry:TJSONObject; K:Integer; Name,Color,Id,Match:string;
+  var Entry,Component:TJSONObject; K:Integer; Name,Color,Id,Match,Metadata,Role,Account:string;
   begin
     if Arrays[11]=nil then Exit;
     for K:=0 to Arrays[11].Count-1 do
@@ -16518,7 +16586,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Name:=Text(Entry,'name');
       Color:=Text(Entry,'color');
       Id:=Text(Entry,'_id');
-      if (TargetBoard<>'') and (SourceFormat='jira') then
+      if (TargetBoard<>'') and ((SourceFormat='jira') or (Entry.Find('jiraComponent') is TJSONObject)) then
       begin
         Match:=' FROM board_labels WHERE boardId='+Board+' AND trim(name)='+QuotedStr(Trim(Name));
         if Color<>'' then Match:=Match+' AND color='+QuotedStr(Color);
@@ -16533,8 +16601,27 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         if Color='' then Color:='black';
       end;
       if Color='' then Color:='green';
-      Sql:=Sql+'INSERT INTO board_labels(boardId,id,name,color) VALUES('+Board+','+
-        QuotedStr(Mapped(11,Id,True))+','+QuotedStr(Name)+','+QuotedStr(Color)+'); ';
+      Component:=ReadJiraComponent(Entry.Find('jiraComponent'));
+      try
+        Metadata:='NULL';
+        if Component<>nil then
+        begin
+          if SourceFormat='jira' then
+            for Role in ['leadUserId','assigneeUserId','realAssigneeUserId'] do
+            begin
+              Account:=Entry.Objects['jiraComponent'].Get(Role,'');
+              if (Account<>'') and EnabledBoardMember(T.Db,BoardId,Account) then
+              begin
+                Component.Add(Role,Account);
+                Guard:=Guard+' AND EXISTS(SELECT 1 FROM board_members WHERE boardId='+Board+
+                  ' AND userId='+QuotedStr(Account)+' AND isActive=1)';
+              end;
+            end;
+          Metadata:=QuotedStr(Component.AsJSON);
+        end;
+        Sql:=Sql+'INSERT INTO board_labels(boardId,id,name,color,jira_component_json) VALUES('+Board+','+
+          QuotedStr(Mapped(11,Id,True))+','+QuotedStr(Name)+','+QuotedStr(Color)+','+Metadata+'); ';
+      finally Component.Free; end;
     end;
   end;
   procedure ImportCardLabels(Entry:TJSONObject;const CardKey:string);
@@ -18422,7 +18509,8 @@ begin
 end;
 
 procedure ImportScopedMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
-var Target,Prepared,Document:TJSONObject; SourceDocument:TJSONData; Source:string; BoardId,ListId,LaneId,CardId,Fields:string; I:Integer;
+var Target,Prepared,Document,Options,Mapping,Component,Person:TJSONObject; SourceDocument,Raw:TJSONData;
+  Components,People:TJSONArray; Role,Key,Name:string; N:Integer; Source:string; BoardId,ListId,LaneId,CardId,Fields:string; I:Integer;
 begin
   if not (Args is TJSONArray) or ((Args.Count<3) or (Args.Count>5)) or not (Args.Items[0] is TJSONObject) or
     not (Args.Items[1] is TJSONObject) or
@@ -18454,6 +18542,9 @@ begin
   Document:=TJSONObject(Args.Items[1]);
   Source:='';
   Prepared:=nil;
+  Options:=nil;
+  if (Args.Count=5) and (Args.Items[4] is TJSONObject) then Options:=TJSONObject(Args.Items[4]);
+  Mapping:=TJSONObject.Create;
   try
     try
       SourceDocument:=Document.Find('scopedApiDocument');
@@ -18474,7 +18565,52 @@ begin
       else if Document.Find('issues') is TJSONArray then
       begin
         Source:='jira';
-        Prepared:=JiraImport(Document);
+        if (Options<>nil) and ((Fields='') or ((Pos(',labels,',','+Fields+',')>0) and
+          (Pos(',people,',','+Fields+',')>0))) then
+        begin
+          Raw:=Options.Find('mapping');
+          if Raw is TJSONArray then
+            for N:=0 to Raw.Count-1 do
+              if Raw.Items[N] is TJSONObject then
+              begin
+                Person:=TJSONArray(Raw).Objects[N];
+                Key:=Person.Get('source','');
+                Name:=Person.Get('userId','');
+                if (Key<>'') and (Name<>'') and EnabledBoardMember(Tenant.Db,BoardId,Name) then
+                  Mapping.Strings[Key]:=Name;
+              end;
+        end;
+        if (Options<>nil) and Options.Get('preview',False) then
+        begin
+          if not BoardCanWrite(Tenant.Db,Actor,BoardId) then
+          begin SendError(aResponse,403,'Board import is restricted'); Exit; end;
+          People:=TJSONArray.Create;
+          try
+            Components:=Document.Get('jiraProjectComponents',TJSONArray(nil));
+            if (Components<>nil) and ((Fields='') or ((Pos(',labels,',','+Fields+',')>0) and
+              (Pos(',people,',','+Fields+',')>0))) then
+              for N:=0 to Components.Count-1 do
+              begin
+                if not (Components.Items[N] is TJSONObject) then Continue;
+                Component:=Components.Objects[N];
+                for Role in ['lead','assignee','realAssignee'] do
+                begin
+                  Person:=Component.Get(Role,TJSONObject(nil));
+                  if Person=nil then Continue;
+                  Key:=Person.Get('accountId','');
+                  if Key='' then Key:=Person.Get('name','');
+                  if (Key='') or (Length(UTF8Decode(Key))>256) or (Mapping.Find(Key)<>nil) then Continue;
+                  Mapping.Add(Key,True);
+                  Name:=Trim(Person.Get('displayName',''));
+                  if Name='' then Name:=Key;
+                  People.Add(TJSONObject.Create(['key',Key,'name',UTF8Encode(Copy(UTF8Decode(Name),1,256))]));
+                end;
+              end;
+            SendJson(aResponse,'{"result":'+People.AsJSON+'}');
+          finally People.Free; end;
+          Exit;
+        end;
+        Prepared:=JiraImport(Document,Mapping);
       end
       else
         Prepared:=TJSONObject.Create(['board',Document.Clone]);
@@ -18482,7 +18618,7 @@ begin
       on E:EConvertError do begin SendError(aResponse,400,'Invalid scoped import document'); Exit; end;
     end;
     ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'',Source,nil,nil,False,Prepared,nil,BoardId,ListId,LaneId,CardId,Fields);
-  finally Prepared.Free; end;
+  finally Prepared.Free; Mapping.Free; end;
 end;
 
 function OpenProjectFieldSelected(Fields:TJSONData; const Group:string):Boolean;

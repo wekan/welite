@@ -146,7 +146,7 @@ end;
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived,Anonymized,IncludeDescription:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   PortableDropdowns:TJSONArray;
-  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors,AffectedVersions:TJSONArray;
+  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors,AffectedVersions,Components:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
   I,J,K,EstimateMappings,NextField:Integer;
@@ -928,14 +928,24 @@ begin
     begin
       Values:=Board.Get('labels',TJSONArray(nil));
       LabelColors:=TJSONArray.Create;
+      Components:=TJSONArray.Create;
       if Values<>nil then for I:=0 to Values.Count-1 do
       begin
         Row:=Values.Objects[I];
         Name:=Row.Get('name','');
         if (Name<>'') and (Row.Get('color','')<>'') then
           LabelColors.Add(TJSONObject.Create(['name',Name,'color',Row.Get('color','')]));
+        Value:=Row.Find('jiraComponent');
+        if (Name<>'') and (Value is TJSONObject) then
+        begin
+          Flow:=TJSONObject(Value.Clone);
+          for Key in ['leadUserId','assigneeUserId','realAssigneeUserId'] do Flow.Delete(Key);
+          Flow.Add('name',Name);
+          Components.Add(Flow);
+        end;
       end;
       if LabelColors.Count>0 then Output.Add('wekanLabelColors',LabelColors) else LabelColors.Free;
+      if Components.Count>0 then Output.Add('jiraProjectComponents',Components) else Components.Free;
     end;
     Values:=Board.Arrays['customFields'];
     for I:=0 to Values.Count-1 do
