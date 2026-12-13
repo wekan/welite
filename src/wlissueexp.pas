@@ -7,7 +7,7 @@ interface
 uses fpjson;
 
 function ValidJiraCreator(const Value:string):Boolean;
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True; IncludeLabels:Boolean=True; IncludeArchived:Boolean=False):string;
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum:Boolean; IncludeDates:Boolean=True; IncludeLabels:Boolean=True; IncludeArchived:Boolean=False; Anonymized:Boolean=False):string;
 function OpenProjectExport(Board:TJSONObject; IncludePeople:Boolean; IncludeDates:Boolean=True):string;
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 
@@ -101,7 +101,41 @@ procedure AddPortableChecklists(Board,Entry,People:TJSONObject; const CardId:str
     if OutChecks.Count>0 then Entry.Add('wekanChecklists',OutChecks) else OutChecks.Free;
   end;
 
-function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived:Boolean):string;
+function ActiveExportMember(Board:TJSONObject; const Id:string):Boolean;
+var Members:TJSONArray; Member:TJSONObject; Active:TJSONData; I:Integer;
+begin
+  Members:=Board.Get('members',TJSONArray(nil));
+  if (Id='') or (Members=nil) then Exit(False);
+  for I:=0 to Members.Count-1 do
+  begin
+    Member:=Members.Objects[I];
+    if Member.Get('userId','')<>Id then Continue;
+    Active:=Member.Find('isActive');
+    if ((Active is TJSONBoolean) and Active.AsBoolean) or
+      ((Active is TJSONNumber) and (Active.AsInteger=1)) then Exit(True);
+  end;
+  Result:=False;
+end;
+
+function ExportPeople(Board, People:TJSONObject; Source:TJSONArray; const NameKey:string):TJSONArray;
+var I,J:Integer; Id,Name:string;
+begin
+  Result:=TJSONArray.Create;
+  if Source=nil then Exit;
+  for I:=0 to Source.Count-1 do
+  begin
+    if not (Source.Items[I] is TJSONString) then Continue;
+    Id:=Source.Strings[I];
+    if not ActiveExportMember(Board,Id) then Continue;
+    Name:=People.Get(Id,'');
+    if Name='' then Continue;
+    J:=0;
+    while (J<Result.Count) and (Result.Objects[J].Get(NameKey,'')<>Name) do Inc(J);
+    if J=Result.Count then Result.Add(TJSONObject.Create([NameKey,Name]));
+  end;
+end;
+
+function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived,Anonymized:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
@@ -539,16 +573,7 @@ begin
       end;
       if IncludePeople then
       begin
-        Values:=Card.Get('watchers',TJSONArray(nil));
-        Watchers:=TJSONArray.Create;
-        if Values<>nil then for J:=0 to Values.Count-1 do
-        begin
-          Name:=People.Get(Values.Strings[J],'');
-          if Name='' then Continue;
-          K:=0;
-          while (K<Watchers.Count) and (Watchers.Objects[K].Get('name','')<>Name) do Inc(K);
-          if K=Watchers.Count then Watchers.Add(TJSONObject.Create(['name',Name]));
-        end;
+        Watchers:=ExportPeople(Board,People,Card.Get('watchers',TJSONArray(nil)),'name');
         if Watchers.Count>0 then Issue.Add('watchers',TJSONObject.Create(['watchers',Watchers]))
         else Watchers.Free;
       end;
@@ -636,6 +661,26 @@ begin
       end;
       if Replies.Count=0 then Fields.Delete('comment');
       AddCustomFields;
+      if IncludePeople and not Anonymized then
+      begin
+        Row:=Card.Get('vote',TJSONObject(nil));
+        if (Row<>nil) and Row.Get('public',False) then
+        begin
+          Watchers:=ExportPeople(Board,People,Row.Get('positive',TJSONArray(nil)),'name');
+          if Watchers.Count>0 then
+          begin
+            Row:=Fields.Get('votes',TJSONObject(nil));
+            if Row=nil then
+            begin
+              Row:=TJSONObject.Create(['votes',Watchers.Count]);
+              Fields.Add('votes',Row);
+            end
+            else if Row.Get('votes',0)<Watchers.Count then Row.Integers['votes']:=Watchers.Count;
+            Row.Add('voters',Watchers);
+          end
+          else Watchers.Free;
+        end;
+      end;
       AddPlanning;
     end;
     if Schema.Count=0 then Output.Delete('schema');
@@ -882,29 +927,12 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   end;
 
   procedure AddWatchers;
-  var Source,Rows:TJSONArray; Seen:TStringList; K:Integer; Login:string;
+  var Rows:TJSONArray;
   begin
     if not IncludePeople then Exit;
-    Source:=Card.Get('watchers',TJSONArray(nil));
-    if Source=nil then Exit;
-    Seen:=TStringList.Create;
-    try
-      Seen.CaseSensitive:=True;
-      Rows:=nil;
-      for K:=0 to Source.Count-1 do
-      begin
-        if not (Source.Items[K] is TJSONString) then Continue;
-        Login:=People.Get(Source.Strings[K],'');
-        if (Login='') or (Seen.IndexOf(Login)>=0) then Continue;
-        Seen.Add(Login);
-        if Rows=nil then
-        begin
-          Rows:=TJSONArray.Create;
-          Details.Add('watchers',TJSONObject.Create(['elements',Rows]));
-        end;
-        Rows.Add(TJSONObject.Create(['login',Login]));
-      end;
-    finally Seen.Free; end;
+    Rows:=ExportPeople(Board,People,Card.Get('watchers',TJSONArray(nil)),'login');
+    if Rows.Count>0 then Details.Add('watchers',TJSONObject.Create(['elements',Rows]))
+    else Rows.Free;
   end;
 
   procedure AddRelations;

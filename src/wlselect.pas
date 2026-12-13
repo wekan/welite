@@ -695,7 +695,10 @@ begin
           if Name<>'attachments' then Remember(Row.Find('userId'));
           if Name='checklist_items' then Remember(Row.Find('assigneeId'));
           if Name='cards' then
+          begin
             for FileData in CardUserFields do Remember(Row.Find(FileData));
+            Remember(Row.FindPath('vote.positive'));
+          end;
           if Name='cards' then
           begin
             Index:=Row.IndexOfName('description');

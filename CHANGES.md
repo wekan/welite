@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scoped external exports
 
+- Jira and OpenProject export active card watchers when People is selected. Jira also includes active members who voted publicly, with voter names omitted in anonymized exports. The shared regression passed on macOS WebKit.
+
 - The card export popup opens through the WeKan Popup API with its card scope. The shared Jira, OpenProject, Deck and Kanboard scope regression passed on macOS WebKit.
 
 - Kanboard JSON includes enabled hard WIP limits on selected lists, including empty lists. HTTP checks on macOS WebKit verified exports of an empty list with its limit and an empty swimlane.

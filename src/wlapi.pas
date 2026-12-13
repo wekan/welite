@@ -3471,7 +3471,7 @@ function BoardDownloadAccess(aRequest: TRequest; aResponse: TResponse; out T: TW
 procedure ExcludeBoardArchive(Board: TJSONObject); forward;
 
 function DownloadScopeId(Request: TRequest; const Key: string): string; forward;
-procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False; NativeFormat: Boolean = False); forward;
+procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False; NativeFormat: Boolean = False; KeepIssuePeople: Boolean = False); forward;
 procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string; IntersectCard:Boolean=False); forward;
 procedure AddScrumTransfer(Db:TWLDb; Board:TJSONObject; const BoardId:string; Scoped:Boolean); forward;
 
@@ -3843,7 +3843,7 @@ begin
   FilterBoardExportFields(Payload, Fields,
     MatchStr(Format,['mbox','enex']) or (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
-    (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'));
+    (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'), False, MatchStr(Format,['jira','openproject']));
   case Format of
     'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
     'todotxt': Result := TodoTxtBoard(Payload);
@@ -3861,7 +3861,7 @@ begin
     'taiga': Result := TaigaBoard(Payload);
     'jira': Result := JiraExport(Payload,(Fields='') or (Pos(',people,',SelectedFields)>0),IncludeScrum,
       (Fields='') or (Pos(',dates,',SelectedFields)>0),
-      (Fields='') or (Pos(',labels,',SelectedFields)>0),IncludeArchived);
+      (Fields='') or (Pos(',labels,',SelectedFields)>0),IncludeArchived,Anonymize);
     'openproject':
       begin
         Payload.Delete('description');
@@ -5361,7 +5361,7 @@ begin
   finally OtherCards.Free; Output.Free; Payload.Free; end;
 end;
 
-procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean; DeckFormat: Boolean; FilterParent: Boolean; NativeFormat: Boolean);
+procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean; DeckFormat: Boolean; FilterParent: Boolean; NativeFormat, KeepIssuePeople: Boolean);
 const Known = '|card-details|board-header|activities|labels|people|board-info|dates|' +
   'description|custom-fields|checklists|subtasks|comments|attachments|voting|poker|stickers|locations|dependencies|sort|scrum|';
 var Selected: TStringList; Part, Key: string; Rows: TJSONArray; I: Integer;
@@ -5476,7 +5476,7 @@ begin
     end;
     RemoveCardFields('dates', ['modifiedAt','dateLastActivity','receivedAt','startAt','dueAt','endAt',
       'dueComplete','spentTime','isOvertime','isOverTime','recurrenceInterval','reminderAt']);
-    RemoveCardFields('voting', ['vote']);
+    if not KeepIssuePeople or (Selected.IndexOf('people')<0) then RemoveCardFields('voting', ['vote']);
     RemoveCardFields('poker', ['poker']);
     RemoveCardFields('stickers', ['stickers']);
     RemoveCardFields('locations', ['locations','locationName','locationAddress','locationLatitude','locationLongitude']);
@@ -5492,7 +5492,8 @@ begin
     if NativeFormat then RemoveCardFields('attachments', ['attachedCardIds']);
     if Selected.IndexOf('board-header') < 0 then
     begin
-      for Key in ['description','members','createdAt','modifiedAt'] do Board.Delete(Key);
+      for Key in ['description','createdAt','modifiedAt'] do Board.Delete(Key);
+      if not KeepIssuePeople or (Selected.IndexOf('people')<0) then Board.Delete('members');
       if NativeFormat then
       begin
         Board.Delete('color');
