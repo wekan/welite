@@ -9,8 +9,8 @@ type TOfficeSearchKind = (oskWord, oskPresentation, oskWorkbook);
 
 function ZipAttachmentName(const Value: string; Used: TStringList): string;
 function ReadBoardZip(const Bytes: RawByteString): TJSONObject;
-function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath: string; out RollbackJournal: Boolean): Boolean;
-function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings; Extract: Boolean;
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath, GrainPrefix: string; out RollbackJournal: Boolean): Boolean;
+function GrainStoredFile(Input: TStream; const GrainPrefix, Folder: string; Leaves: TStrings; Extract: Boolean;
   out Output: TStream): Boolean;
 function BrowseBoardZip(Input: TStream; Names: TStrings; const Member: string; out Download: TStream): TJSONObject;
 function ReadWorkbookRows(const Bytes: RawByteString; SheetNames: TStrings = nil; Date1904: PBoolean = nil): TJSONArray;
@@ -829,14 +829,14 @@ begin
     SuperName := StringReplace(SuperName, '\', '/', [rfReplaceAll]);
     Target := ExtractFileName(SuperName);
     Expected := ExtractFilePath(SuperName) + ExtractFileName(Sidecar.ArchiveFileName);
-    if ExtractFilePath(SuperName) = '' then Expected := '/' + Sidecar.ArchiveFileName;
+    if ExtractFilePath(SuperName) = '' then Expected := '/data/files/db/' + ExtractFileName(Sidecar.ArchiveFileName);
     if (Pos('-mj', Target) < 2) or (Pos(':', Target) > 0) then
       raise Exception.Create('Invalid super-journal name');
     SuperEntry := nil;
     for I := 0 to Archive.Entries.Count - 1 do
     begin
       Item := Archive.Entries[I];
-      if Item.ArchiveFileName <> 'data/files/db/' + Target then Continue;
+      if Item.ArchiveFileName <> ExtractFilePath(Sidecar.ArchiveFileName) + Target then Continue;
       if (SuperEntry <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size = 0) or (Item.Size > 65536) then
         raise Exception.Create('Invalid backup super-journal');
       SuperEntry := Item;
@@ -854,7 +854,7 @@ begin
       begin
         Entry := StringReplace(Copy(Entries, Start, Stop - Start), '\', '/', [rfReplaceAll]);
         if (Entry = Expected) or ((ExtractFilePath(SuperName) = '') and
-          (Entry = Sidecar.ArchiveFileName)) then Linked := True;
+          (Entry = Copy(Expected, 2, MaxInt))) then Linked := True;
         Start := Stop + 1;
       end;
     if not Linked or (Start <> Length(Entries) + 1) then
@@ -863,14 +863,15 @@ begin
   finally Journal.Free; end;
 end;
 
-function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath: string; out RollbackJournal: Boolean): Boolean;
-const Prefix = 'data/files/db/wekan';
+function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath, GrainPrefix: string; out RollbackJournal: Boolean): Boolean;
+const DatabaseBase = 'data/files/db/wekan';
 var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database, Sidecar: TFullZipFileEntry;
-  Output: TStream; Name, ShortName, LongName: string; I: Integer;
+  Output: TStream; Name, ShortName, LongName, Wrapper, Prefix: string; I, Slash: Integer;
 begin
   Result := False;
   DatabasePath := '';
   SidecarPath := '';
+  GrainPrefix := '';
   Database := nil;
   Sidecar := nil;
   RollbackJournal := False;
@@ -889,13 +890,25 @@ begin
     begin
       Item := Archive.Entries[I];
       Name := Item.ArchiveFileName;
-      if (Name = Prefix + '.sqlite') or (Name = Prefix + '.db') then
+      Wrapper := '';
+      if not AnsiStartsStr('data/files/db/', Name) then
+      begin
+        Slash := Pos('/', Name);
+        if Slash <= 1 then Continue;
+        Wrapper := Copy(Name, 1, Slash - 1);
+        if (Wrapper = '.') or (Wrapper = '..') or (Pos('\', Wrapper) > 0) or
+          (Pos(':', Wrapper) > 0) or (Pos(#0, Wrapper) > 0) then Continue;
+        Wrapper := Wrapper + '/';
+      end;
+      if (Name = Wrapper + DatabaseBase + '.sqlite') or (Name = Wrapper + DatabaseBase + '.db') then
       begin
         if (Database <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size < 512) then Exit;
         Database := Item;
+        GrainPrefix := Wrapper;
       end
     end;
     if Database = nil then Exit;
+    Prefix := GrainPrefix + DatabaseBase;
     ShortName := Prefix + '.wal';
     LongName := Database.ArchiveFileName + '-wal';
     for I := 0 to Archive.Entries.Count - 1 do
@@ -950,7 +963,7 @@ begin
   end;
 end;
 
-function GrainStoredFile(Input: TStream; const Folder: string; Leaves: TStrings; Extract: Boolean;
+function GrainStoredFile(Input: TStream; const GrainPrefix, Folder: string; Leaves: TStrings; Extract: Boolean;
   out Output: TStream): Boolean;
 var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Selected: TFullZipFileEntry;
   Prefix, Name: string; I, Rank, Best: Integer; Duplicate: Boolean;
@@ -960,7 +973,7 @@ begin
   Selected := nil;
   Duplicate := False;
   Best := MaxInt;
-  Prefix := 'data/files/' + Folder + '/';
+  Prefix := GrainPrefix + 'data/files/' + Folder + '/';
   Archive := TUnZipper.Create;
   Reader := TArchiveZipReader.Create;
   try

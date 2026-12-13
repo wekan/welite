@@ -261,6 +261,16 @@ def make_tree(tmp, ferret):
 
     finally:
         connection.close()
+    for source, target in (
+        ('grain-files.zip', 'grain-wrapped-files.zip'),
+        ('grain-linked-super-journal.zip', 'grain-wrapped-journal.zip'),
+    ):
+        with zipfile.ZipFile(weddy / source) as original, zipfile.ZipFile(weddy / target, 'w') as archive:
+            for name in original.namelist():
+                archive.writestr('saved-grain/' + name, original.read(name))
+    with zipfile.ZipFile(weddy / 'grain-ambiguous.zip', 'w') as archive:
+        archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
+        archive.write(snap / 'db/wekan.sqlite', 'saved-grain/data/files/db/wekan.sqlite')
     with zipfile.ZipFile(weddy / 'grain-wal.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.writestr('data/files/db/wekan.sqlite-wal', b'incomplete WAL')
@@ -449,6 +459,12 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, headers, payload = request('GET', '/wekan/file?' + grain_board + '&file=a2&preview=1')
         assert status == 200 and payload == wkfix.PNG and headers['Content-Type'] == 'image/png'
         assert request('GET', '/wekan/file?' + grain_files + '&board=b1&card=c2&file=a1')[0] == 404
+        status, _, wrapped = request('GET', '/wekan/file?' +
+                                     grain_board.replace('grain-files.zip', 'grain-wrapped-files.zip') + '&file=a1')
+        assert status == 200 and wrapped == request('GET', '/wekan/file?' + grain_board + '&file=a1')[2]
+        ambiguous = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-ambiguous.zip', sessionId=admin))
+        assert request('GET', ambiguous)[0] == 404
+
         status, _, avatars = request('GET', '/wekan/avatars?' + grain_files)
         assert status == 200 and b'avatar=a2' in avatars and b'avatar=a1' not in avatars, (status, avatars)
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
@@ -472,7 +488,7 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-super-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-unrelated-super-journal.zip'))[0] == 404
         for filename in ('grain-linked-super-journal.zip', 'grain-relocated-super-journal.zip',
-                         'grain-windows-super-journal.zip'):
+                         'grain-windows-super-journal.zip', 'grain-wrapped-journal.zip'):
             status, _, recovered = request('GET', bad_grain.replace('grain-wal.zip', filename))
             assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered, filename
 
