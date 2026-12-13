@@ -842,6 +842,7 @@ jira-scrum-import.e2e.js: Jira status names that match object properties retain 
 jira-scrum-import.e2e.js: Jira Scrum metadata imports hidden, exports and survives native import
 jira-scrum-import.e2e.js: Jira selective import respects issue field selections
 jira-scrum-import.e2e.js: Jira selective import separates checklists, parent cards and dependencies
+jira-scrum-import.e2e.js: Jira project release without issue assignments survives board import and JSON export
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies
 leo-outline-import.e2e.js: a Leo outline imports lists, cards, bodies and checklists (en)
 leo-outline-import.e2e.js: text that is not a Leo outline is refused without creating a board

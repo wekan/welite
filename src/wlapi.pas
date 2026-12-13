@@ -3757,7 +3757,7 @@ begin
   HasPlanning:=False;
   for I:=0 to Cards.Count-1 do
     if Cards.Objects[I].Find('scrum') is TJSONObject then begin HasPlanning:=True; Break; end;
-  if not (HasPlanning or SprintsOnly or IncludeUnassigned) then Exit;
+  if not (HasPlanning or SprintsOnly or Jira or IncludeUnassigned) then Exit;
   if IsShared(Db) then DocumentColumn:='_ferretdb_sjson'
   else
   begin
@@ -3807,6 +3807,7 @@ begin
         Document.Add(LifecycleField,PlanningDate(Row[6]));
         if CollectionName='scrumSprints' then Document.Add('startedAt',PlanningDate(Row[11]));
         if Row[7]='jira' then Document.Add('jiraId',Row[8]);
+        if (CollectionName='scrumReleases') and (Row[7]='wekan') then Document.Add('wekanRecordId',Row[8]);
       end;
       Data.Add(Document);
     end;
@@ -8521,7 +8522,7 @@ type EJiraScrumImport=class(EConvertError);
   EJiraTimeImport=class(EConvertError);
 
 function JiraImport(const Source: TJSONData): TJSONObject;
-var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
+var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
   Issues, Data, Value: TJSONData; I,J: Integer;
   ParentWalk:array of Integer;
@@ -8794,6 +8795,41 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
   begin
     DateText:=NormalizeJiraTimestamp(Str(FromRow,SourceKey));
     if DateText<>'' then ToRow.Add(TargetKey,DateText);
+  end;
+
+  function AddJiraRelease(Version:TJSONObject):string;
+  var Raw:TJSONData; Meta,ReleaseRow:TJSONObject; Id,Title,State,RecordId,SystemName,Key:string;
+  begin
+    Result:='';
+    Raw:=Version.Find('id');
+    Title:=Trim(Str(Version,'name'));
+    if (Raw=nil) or not (Raw.JSONType in [jtString,jtNumber]) or (Title='') then Exit;
+    Id:=Raw.AsString;
+    if (Id='') or (Pos(#0,Id)>0) then Exit;
+    Result:=Id;
+    if ReleaseLookup.Find(Id)<>nil then Exit;
+    ReleaseLookup.Add(Id,True);
+    State:=IfThen(Version.Get('released',False),'released','planned');
+    SystemName:='jira'; RecordId:=Id;
+    Meta:=nil;
+    if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
+      Meta:=Obj(Version,'wekanRelease');
+    if (Meta<>nil) and (Str(Meta,'recordId')<>'') then
+    begin
+      SystemName:='wekan'; RecordId:=Str(Meta,'recordId');
+      if MatchStr(Str(Meta,'state'),['planned','released','cancelled']) then State:=Str(Meta,'state');
+    end else Meta:=nil;
+    ReleaseRow:=TJSONObject.Create(['name',Title,'recordId',Id,'sourceRecordId',RecordId,'system',SystemName,
+      'notes',Str(Version,'description'),'state',State]);
+    Releases.Add(ReleaseRow);
+    if Meta<>nil then
+      for Key in ['plannedStart','plannedEnd','releasedAt'] do AddDate(Meta,ReleaseRow,Key,Key)
+    else
+    begin
+      AddDate(Version,ReleaseRow,'startDate','plannedStart');
+      AddDate(Version,ReleaseRow,'releaseDate','plannedEnd');
+      if State='released' then AddDate(Version,ReleaseRow,'releaseDate','releasedAt');
+    end;
   end;
   function ReadChecklists:Boolean;
   var SourceChecks, SourceItems, Check, Item, Done:TJSONData; K,N:Integer; CheckId,Title:string;
@@ -9189,6 +9225,13 @@ begin
     SeenLinks:=TStringList.Create;
     SeenLinks.Sorted:=True;
     try
+    if Source is TJSONObject then
+    begin
+      Data:=TJSONObject(Source).Find('jiraProjectVersions');
+      if Data is TJSONArray then
+        for I:=0 to Data.Count-1 do
+          if Data.Items[I] is TJSONObject then AddJiraRelease(TJSONArray(Data).Objects[I]);
+    end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
@@ -9495,21 +9538,8 @@ begin
         begin
           if not (Data.Items[J] is TJSONObject) then Continue;
           Entry:=TJSONObject(Data.Items[J]);
-          Value:=Entry.Find('id');
-          Name:=Trim(Entry.Get('name',''));
-          if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) or (Name='') then Continue;
-          Text:=Value.AsString;
-          if (Text='') or (Pos(#0,Text)>0) then Continue;
-          if ReleaseLookup.Find(Text)=nil then
-          begin
-            ReleaseLookup.Add(Text,True);
-            Release:=TJSONObject.Create(['name',Name,'recordId',Text,'notes',Entry.Get('description',''),
-              'state',IfThen(Entry.Get('released',False),'released','planned')]);
-            Releases.Add(Release);
-            AddDate(Entry,Release,'releaseDate','plannedEnd');
-            if Entry.Get('released',False) then AddDate(Entry,Release,'releaseDate','releasedAt');
-          end;
-          ReleaseIds.Add(Text);
+          Text:=AddJiraRelease(Entry);
+          if Text<>'' then ReleaseIds.Add(Text);
         end;
       end;
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
@@ -15452,9 +15482,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'name',Text(Entry,'name'),'notes',Text(Entry,'notes'),
         'state',Text(Entry,'state'),'revision',1,'incarnation',NewId,'createdBy',Actor,'updatedBy',Actor,
         'createdAt',DateTimeToUnix(Now,False)*1000,'updatedAt',DateTimeToUnix(Now,False)*1000,
-        'provenance',TJSONObject.Create(['system','jira','recordId',RecordId])]);
+        'provenance',TJSONObject.Create(['system',Text(Entry,'system','jira'),'recordId',Text(Entry,'sourceRecordId',RecordId)])]);
       try
-        for Key in ['plannedEnd','releasedAt'] do
+        if (Text(Entry,'system','jira')='jira') and (Text(Input,'jiraReleaseProjectUrl')<>'') then
+          Doc.Objects['provenance'].Add('projectId',Text(Input,'jiraReleaseProjectUrl'));
+        for Key in ['plannedStart','plannedEnd','releasedAt'] do
         begin
           Value:=Entry.Find(Key);
           if (Value is TJSONString) and TryISO8601ToDate(Value.AsString,At,True) then
@@ -15462,7 +15494,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         end;
         if IsShared(T.Db) then
           Sql:=Sql+InsertDocSql(T.Db,'scrumReleases',Doc,
-            '{"createdAt":"date","updatedAt":"date","plannedEnd":"date","releasedAt":"date","revision":"int"}')
+            '{"createdAt":"date","updatedAt":"date","plannedStart":"date","plannedEnd":"date","releasedAt":"date","revision":"int"}')
         else Sql:=Sql+'INSERT INTO _wl_scrum_releases(id,boardId,document) VALUES('+
           QuotedStr(Id)+','+Board+','+QuotedStr(Doc.AsJSON)+'); ';
       finally Doc.Free; end;
@@ -17980,6 +18012,14 @@ begin
         Options:=TJSONObject(Args.Items[1]).Find('importFields');
         Doc:=JiraImport(Args.Items[0]);
         Part:=Doc.Objects['board'];
+        Mapping:=TJSONObject(Args.Items[1]).Find('attachmentAuth');
+        if Mapping is TJSONObject then
+        begin
+          Identity:=TJSONObject(Mapping).Get('url','');
+          while (Identity<>'') and (Identity[Length(Identity)]='/') do Delete(Identity,Length(Identity),1);
+          if Identity<>'' then Part.Add('jiraReleaseProjectUrl',Identity);
+        end;
+
         Text:='';
         for I:=0 to Options.Count-1 do
           if Options.Items[I] is TJSONString then Text:=Text+','+Options.Items[I].AsString;

@@ -598,6 +598,43 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     if Limits.Count>0 then Output.Add('wekanListLimits',Limits) else Limits.Free;
   end;
 
+  procedure AddJiraReleaseCatalog;
+  var Source, Catalog:TJSONArray; Release, Version, Metadata:TJSONObject; N:Integer; Id, Key, Value:string;
+  begin
+    if not IncludeScrum or Board.Get('_jiraScoped',False) then Exit;
+    Source:=Board.Get('scrumReleases',TJSONArray(nil));
+    if (Source=nil) or (Source.Count=0) then Exit;
+    Catalog:=TJSONArray.Create;
+    Output.Add('jiraProjectVersions',Catalog);
+    for N:=0 to Source.Count-1 do
+    begin
+      Release:=Source.Objects[N];
+      Id:=Release.Get('jiraId','');
+      if Id='' then Id:=Release.Get('_id','');
+      if (Id='') or (Trim(Release.Get('name',''))='') then Continue;
+      Version:=TJSONObject.Create(['id',Id,'name',Release.Get('name',''),'released',Release.Get('state','')='released']);
+      Catalog.Add(Version);
+      Value:=Release.Get('plannedStart','');
+      if Length(Value)>=10 then Version.Add('startDate',Copy(Value,1,10));
+      Value:=Release.Get('plannedEnd','');
+      if Value='' then Value:=Release.Get('releasedAt','');
+      if Length(Value)>=10 then Version.Add('releaseDate',Copy(Value,1,10));
+      Value:=Release.Get('notes','');
+      if Value<>'' then Version.Add('description',Value);
+      if Release.Get('jiraId','')='' then
+      begin
+        Metadata:=TJSONObject.Create(['recordId',Release.Get('wekanRecordId',Id),'state',Release.Get('state','')]);
+        Version.Add('wekanRelease',Metadata);
+        for Key in ['plannedStart','plannedEnd','releasedAt'] do
+        begin
+          Value:=Release.Get(Key,'');
+          if Value<>'' then Metadata.Add(Key,Value);
+        end;
+      end;
+    end;
+    if Catalog.Count=0 then Output.Delete('jiraProjectVersions');
+  end;
+
   procedure AddPortableBoardSettings;
   var Stored,Theme,Container:TJSONObject; Data,Rows:TJSONData;
     Color,Commitment,Title:string; N,Matches,Limit:Integer;
@@ -665,6 +702,7 @@ begin
   InvalidEstimateMapping:=False;
   NextField:=90001;
   try
+    AddJiraReleaseCatalog;
     if not Board.Get('_jiraScoped',False) then AddPortableBoardSettings;
     AddPortableContainers('lists','wekanLists');
     AddPortableContainers('swimlanes','wekanSwimlanes');
