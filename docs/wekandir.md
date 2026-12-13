@@ -165,7 +165,8 @@ from the first root's `shop.example` site:
 
 Supported metadata types are `s3`, `azure`, `gcs`, and `webdav`. Each
 configured remote or prefix should contain only that site's objects. The
-browser accepts flat object keys recorded by WeKan. Downloads are staged
+browser accepts flat object keys and keys with nested prefixes recorded by
+WeKan. Downloads are staged
 in WeLite's temporary directory. The provider tests use local S3 and WebDAV
 servers, Azurite for Azure Blob, and fake-gcs-server for Google Cloud Storage.
 

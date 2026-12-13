@@ -644,7 +644,9 @@ def object_fixture(tmp):
     s3 = os.environ.get('WELITE_TEST_OBJECTS') == 's3'
     objects = tmp / 'object-root/fixtures' if s3 or provider == 'gcs' else tmp / 'objects'
     objects.mkdir(parents=True)
-    (objects / 'a9-original-old.txt').write_bytes(b'old')
+    archived = objects / 'archives/2026/a9-original-old.txt'
+    archived.parent.mkdir(parents=True)
+    archived.write_bytes(b'old')
     (objects / 'object-avatar-original-remote.png').write_bytes(wkfix.PNG)
     env = {'WELITE_WEKAN_OBJECT_REMOTES': json.dumps({'0': {'one.example': {provider: 'welitetest:'}}})}
     if provider == 's3' and not s3:
@@ -716,11 +718,13 @@ def object_fixture(tmp):
                 before = snapshot(objects)
             yield env
             if provider in ('azure', 'gcs'):
-                for item in objects.iterdir():
-                    actual = subprocess.check_output(['rclone', 'cat', remote + '/' + item.name], env=rclone_env, timeout=30)
-                    assert actual == item.read_bytes(), item.name
-                after = subprocess.check_output(['rclone', 'lsf', remote], env=rclone_env, text=True, timeout=30)
-                assert sorted(after.splitlines()) == sorted(p.name for p in objects.iterdir())
+                files = {item.relative_to(objects).as_posix(): item for item in objects.rglob('*') if item.is_file()}
+                for key, item in files.items():
+                    actual = subprocess.check_output(['rclone', 'cat', remote + '/' + key], env=rclone_env, timeout=30)
+                    assert actual == item.read_bytes(), key
+                after = subprocess.check_output(['rclone', 'lsf', '--recursive', '--files-only', remote],
+                                                env=rclone_env, text=True, timeout=30)
+                assert sorted(after.splitlines()) == sorted(files)
             else:
                 assert snapshot(objects) == before, f'Object downloads changed {provider} storage'
         finally:

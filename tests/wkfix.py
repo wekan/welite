@@ -112,7 +112,7 @@ def archived_attachment():
     doc = attachment('a9', 'old.txt', 'txt', 'text/plain', 3, 'b2', 'c5', '/data/files/attachments/a9.txt')
     provider = object_provider()
     if provider:
-        doc['versions']['original'].update(storage=provider, path='a9-original-old.txt')
+        doc['versions']['original'].update(storage=provider, path='archives/2026/a9-original-old.txt')
     return doc
 
 

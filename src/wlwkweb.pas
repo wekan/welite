@@ -127,6 +127,21 @@ begin
   RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(Path)));
 end;
 
+function SafeObjectKey(const Key: string): Boolean;
+var Start, I: Integer;
+begin
+  Result := False;
+  if (Key = '') or (Length(Key) > 1024) then Exit;
+  Start := 1;
+  for I := 1 to Length(Key) do
+    if Key[I] = '/' then
+    begin
+      if not WKSafeLeaf(Copy(Key, Start, I - Start)) then Exit;
+      Start := I + 1;
+    end;
+  Result := WKSafeLeaf(Copy(Key, Start, Length(Key)));
+end;
+
 function ObjectSource(const Site: TWKSite; Doc: TJSONObject): string;
 var Config, Root, Entry, RemoteValue: TJSONData;
   Provider, Key, Remote, SiteKey: string; Separator, I: Integer;
@@ -137,7 +152,7 @@ begin
   if not MatchStr(Provider, ['s3', 'azure', 'gcs', 'webdav']) then Exit;
   Key := WKStr(Doc, 'versions.original.path');
   if Key = '' then Key := WKStr(Doc, 'versions.original.meta.' + Provider + 'FileId');
-  if not WKSafeLeaf(Key) then Exit;
+  if not SafeObjectKey(Key) then Exit;
   Remote := GetEnvironmentVariable('WELITE_WEKAN_OBJECT_REMOTES');
   if Remote = '' then Exit;
   Config := nil;

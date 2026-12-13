@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Read-only object downloads
+
+- The WeKan data-folder viewer downloads attachments with nested object keys under the configured site prefix. Verified against a local S3 server on macOS with linked and CLI SQLite, both while FerretDB was running and after it stopped. The fixture verified that source objects and WeKan data files were unchanged.
+
 ## Card dependency History
 
 - The shared macOS WebKit test verified dependency summaries, restoration of a changed dependency and its removal, and the History rows written by both restores.
