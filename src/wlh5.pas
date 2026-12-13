@@ -7254,7 +7254,7 @@ end;
 function ScrumPlanningEditors(Db:TWLDb; Words:TWLTranslator;
   const BoardId,UserId,Slug,SprintId,ReleaseId,EventId:string; CanAdmin:Boolean):string;
 var Cards:TWLRows; Card:TWLRow; Group,Selected,Prefix,Title,Notes,Kind,Options,Body,Links,Field,State,Revision,Timebox,CardScope,EstimateSql,DoneSql:string;
-  Records:TJSONArray; Item,Current:TJSONObject; J:Integer; ByDoneList:Boolean; Fmt:TFormatSettings;
+  Records:TJSONArray; Item,Current,Provenance:TJSONObject; J:Integer; ByDoneList,Locked:Boolean; Sharing:string; Fmt:TFormatSettings;
   procedure ReadRecords(const Collection,Native:string; const SprintOnly:Boolean);
   var Tbl,Col,Filter:string; Rows:TWLRows; Row:TWLRow;
   begin
@@ -7386,8 +7386,23 @@ begin
         Notes:=StringField(Item,'notes');
         Result:=Result+'<article><h4>'+E(StringField(Item,'name'))+' — '+Text(Prefix+Kind,Kind)+'</h4>';
         if Group='release' then
+        begin
+          Provenance:=Item.Get('provenance',TJSONObject(nil));
+          if StringField(Provenance,'system')='openproject' then
+          begin
+            Locked:=Provenance.Get('openProjectVersionLocked',False);
+            Sharing:=StringField(Provenance,'openProjectVersionSharing');
+            if Locked or (Sharing<>'') then
+            begin
+              Result:=Result+'<p class="scrum-release-openproject" data-release-id="'+HtmlAttr(Field)+'">OpenProject';
+              if Locked then Result:=Result+' · '+Text('status','Status')+': locked';
+              if Sharing<>'' then Result:=Result+' · '+Text('visibility','Visibility')+': '+E(Sharing);
+              Result:=Result+'</p>';
+            end;
+          end;
           Result:=Result+ReleaseTotals(Field)+'<p>'+E(StringField(Item,'goal'))+'</p><p>'+E(Copy(Instant(Item,'plannedStart'),1,10))+
-            ' — '+E(Copy(Instant(Item,'plannedEnd'),1,10))+'</p><p>'+E(Instant(Item,'releasedAt'))+'</p>'
+            ' — '+E(Copy(Instant(Item,'plannedEnd'),1,10))+'</p><p>'+E(Instant(Item,'releasedAt'))+'</p>';
+        end
         else
         begin
           Result:=Result+'<p>'+E(Instant(Item,'startsAt'))+'</p><p>'+Text('scrum-timebox','Timebox')+

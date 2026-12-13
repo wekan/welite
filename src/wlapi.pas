@@ -7049,7 +7049,7 @@ begin
     (Pos(':',Copy(Result,Offset,MaxInt))=0) then Insert(':',Result,Offset+3);
 end;
 
-function OpenProjectImport(const Source: TJSONData): TJSONObject;
+function OpenProjectImport(const Source: TJSONData; IncludePlanning:Boolean=True): TJSONObject;
 var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema, SprintResources, VersionResources: TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, LaneName, ProjectTitle, Name, Key, Kind, Text, Target: string;
@@ -7961,7 +7961,24 @@ begin
     ReadStandalonePlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
     ReadStandalonePlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
     if (PlanningCards.Count=0) and (Versions.Count=0) and (Sprints.Count=0) then Board.Delete('scrumTransfer');
-    if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
+    if not IncludePlanning then Board.Delete('scrumTransfer')
+    else
+    begin
+      if Source is TJSONObject then
+      begin
+        Data:=TJSONObject(Source).Find('planningCatalogUnavailable');
+        if Data is TJSONArray then
+          for Key in ['sprints','versions'] do
+            for J:=0 to Data.Count-1 do
+              if (Data.Items[J] is TJSONString) and (Data.Items[J].AsString=Key) then
+              begin
+                PlanningLosses:=PlanningLosses+'/_embedded/'+Key+
+                  ': OpenProject did not allow reading the project''s '+Key+' catalog.'+LineEnding;
+                Break;
+              end;
+      end;
+      if PlanningLosses<>'' then Result.Add('importLosses',PlanningLosses);
+    end;
   except Result.Free; raise; end;
   finally SprintResources.Free; VersionResources.Free; CustomFieldPattern.Free; FieldSchema.Free; PlanningByCard.Free; Ranked.Free; SprintIndex.Free; VersionIndex.Free; end;
 end;
@@ -14417,7 +14434,7 @@ begin
   Result:=StrToInt(List[Left])-StrToInt(List[Right]);
 end;
 
-procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = '');
+procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = ''; MethodBoardIdOnly:Boolean=False);
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId,ListTitle,LaneTitle:string;
@@ -16439,7 +16456,7 @@ begin
     end;
     if MethodActor<>'' then
     begin
-      if MatchStr(MethodFormat,['jira','wekan']) and (LossDetail='') then
+      if MethodBoardIdOnly or (MatchStr(MethodFormat,['jira','wekan']) and (LossDetail='')) then
       begin
         SendJson(aResponse,'{"result":"'+StringToJSONString(BoardId)+'"}');
         Exit;
@@ -16862,6 +16879,16 @@ end;
 procedure ImportBoardMethod(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const Actor: string; Args: TJSONData);
 var Projects, Options, FileData, Mapping: TJSONData; Workbook,Part,Doc,SheetMapping,WorkbookPeople,SheetPeople,SelectedPeople:TJSONObject; EffectiveMapping:TJSONData; BatchSql: TStringList; Ids: TJSONArray; Reply: TJSONObject; I,J: Integer;
   Files, Members, Results: TJSONArray; PlanningRows:TJSONData; FileRow, ResultRow: TJSONObject; Filename, Text, Encoded, PeopleMode, Identity: string; PreviewPeople:Boolean;
+  function IncludeOpenProjectPlanning:Boolean;
+  var Fields:TJSONData; N:Integer;
+  begin
+    Fields:=TJSONObject(Args.Items[1]).Find('importFields');
+    if not (Fields is TJSONArray) then Exit(True);
+    for N:=0 to Fields.Count-1 do
+      if (Fields.Items[N] is TJSONString) and (Fields.Items[N].AsString='scrum') then Exit(True);
+    Result:=False;
+  end;
+
   function ReadJira: TJSONObject;
   var Board, Card, Choice:TJSONObject; Cards:TJSONArray; N:Integer;
   begin
@@ -17035,6 +17062,27 @@ begin
   end;
   if not ExternalImportSupported(Args.Items[2].AsString) then
   begin SendJson(aResponse,'{"error":"invalid-import-format","reason":"Unknown import source"}',400); Exit; end;
+  if (Args.Items[2].AsString='openproject') and (Args.Count=3) then
+  begin
+    Doc:=nil;
+    try
+      try
+        Doc:=OpenProjectImport(Args.Items[0],IncludeOpenProjectPlanning);
+      except
+        on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
+      end;
+      PeopleMode:=TJSONObject(Args.Items[1]).Get('membersMode','');
+      if MatchStr(PeopleMode,['me','placeholder','map']) then
+      begin
+        Doc.Add('importPeopleAsActor',PeopleMode='me');
+        Doc.Add('importPeopleAsPlaceholders',PeopleMode='placeholder');
+        Mapping:=TJSONObject(Args.Items[1]).Find('membersMapping');
+        if (PeopleMode='map') and (Mapping is TJSONObject) then Doc.Add('importPeopleMapping',Mapping.Clone);
+      end;
+      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','openproject',nil,nil,False,Doc,nil,'','','','','',True);
+    finally Doc.Free; end;
+    Exit;
+  end;
   Mapping:=TJSONObject(Args.Items[1]).Find('membersMapping');
   if (Args.Items[1].Count<>0) and not ((Args.Items[2].AsString='wekan') and
      (Args.Items[1].Count=1) and (Mapping is TJSONObject) and (Mapping.Count=0)) then
