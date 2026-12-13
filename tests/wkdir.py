@@ -264,10 +264,15 @@ def make_tree(tmp, ferret):
     for source, target in (
         ('grain-files.zip', 'grain-wrapped-files.zip'),
         ('grain-linked-super-journal.zip', 'grain-wrapped-journal.zip'),
+        ('wekan.db-wal.zip', 'grain-wrapped-wal.zip'),
     ):
         with zipfile.ZipFile(weddy / source) as original, zipfile.ZipFile(weddy / target, 'w') as archive:
             for name in original.namelist():
                 archive.writestr('saved-grain/' + name, original.read(name))
+            if target == 'grain-wrapped-files.zip':
+                archive.writestr('data/files/avatars/a2-original-photo.png', b'wrong avatar directory')
+            if target == 'grain-wrapped-wal.zip':
+                archive.writestr('data/files/db/wekan.db-wal', b'wrong WAL directory')
     with zipfile.ZipFile(weddy / 'grain-ambiguous.zip', 'w') as archive:
         archive.write(snap / 'db/wekan.sqlite', 'data/files/db/wekan.sqlite')
         archive.write(snap / 'db/wekan.sqlite', 'saved-grain/data/files/db/wekan.sqlite')
@@ -470,12 +475,15 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         status, _, payload = request('GET', '/wekan/avatars?' + grain_files + '&avatar=a2')
         assert status == 200 and payload == wkfix.PNG
         assert request('GET', '/wekan/avatars?' + grain_files + '&avatar=a1')[0] == 404
+        wrapped_avatars = grain_files.replace('grain-files.zip', 'grain-wrapped-files.zip')
+        status, _, payload = request('GET', '/wekan/avatars?' + wrapped_avatars + '&avatar=a2')
+        assert status == 200 and payload == wkfix.PNG
 
         bad_grain = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-wal.zip', sessionId=admin))
         assert request('GET', bad_grain)[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-invalid-wal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-mismatched-wal.zip'))[0] == 404
-        for filename in ('wekan.sqlite-wal.zip', 'wekan.wal.zip', 'wekan.db-wal.zip'):
+        for filename in ('wekan.sqlite-wal.zip', 'wekan.wal.zip', 'wekan.db-wal.zip', 'grain-wrapped-wal.zip'):
             grain_wal_url = '/wekan/boards?' + urlencode(dict(root='0', grain=filename, sessionId=admin))
             status, _, recovered = request('GET', grain_wal_url)
             assert status == 200 and b'Only in the backup WAL' in recovered and b'Second domain board' not in recovered

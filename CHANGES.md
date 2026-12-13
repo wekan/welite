@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Sandstorm backup recovery
 
+- The macOS HTTP suite verified WAL recovery and avatar downloads from single-directory grain ZIPs. Both linked and CLI SQLite used files from the database directory and ignored same-named files at the archive root.
+
 - Grain ZIPs may wrap the backup in one outer directory. The macOS HTTP suite verified attachment downloads, super-journal recovery, and refusal of archives with multiple candidate databases using linked and CLI SQLite.
 
 - The macOS HTTP suite verified that a grain ZIP with `wekan.db` and `wekan.db-wal` exposes committed WAL data through linked and CLI SQLite, while a mismatched `wekan.sqlite-wal` is refused.
