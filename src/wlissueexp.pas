@@ -145,7 +145,7 @@ end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived,Anonymized:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
-  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors:TJSONArray;
+  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors,AffectedVersions:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
   I,J,K,EstimateMappings,NextField:Integer;
@@ -611,12 +611,21 @@ begin
         Name:=Flow.Get('blockedReason','');
         if Name<>'' then Issue.Add('wekanBlockedReason',Name);
       end;
+      AffectedVersions:=TJSONArray.Create;
       Values:=Card.Get('labelIds',TJSONArray(nil));
       if Values<>nil then for J:=0 to Values.Count-1 do
       begin
         Name:=Labels.Get(Values.Strings[J],'');
-        if Name<>'' then Names.Add(Name);
+        if StartsStr('affects:',Name) and (Trim(Copy(Name,9,MaxInt))<>'') then
+        begin
+          Name:=Copy(Name,9,MaxInt);
+          K:=0;
+          while (K<AffectedVersions.Count) and (AffectedVersions.Objects[K].Get('name','')<>Name) do Inc(K);
+          if K=AffectedVersions.Count then AffectedVersions.Add(TJSONObject.Create(['name',Name]));
+        end
+        else if Name<>'' then Names.Add(Name);
       end;
+      if AffectedVersions.Count>0 then Fields.Add('versions',AffectedVersions) else AffectedVersions.Free;
       CopyDate(Card,Fields,'dueAt','duedate');
       CopyDate(Card,Fields,'endAt','resolutiondate');
       CopyDate(Card,Fields,'createdAt','created');

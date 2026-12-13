@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scoped external exports
 
+- Jira imports and exports preserve numeric votes and affected versions in their native JSON fields. Direct Jira imports return the board ID, and the shared round-trip case passed on macOS WebKit.
+
 - Jira exports preserve public voters represented by imported board accounts and write imported numeric vote totals to Jira’s native votes field. A macOS WebKit HTTP check passed with and without People selected.
 
 - Jira and OpenProject export active card watchers when People is selected. Jira also includes active members who voted publicly, with voter names omitted in anonymized exports. The shared regression passed on macOS WebKit.

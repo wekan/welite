@@ -8606,7 +8606,7 @@ begin
         if Data.Items[J] is TJSONString then AddTag(Data.Items[J].AsString);
       Name:=Str(Obj(JiraFields,'priority'),'name');
       if Name<>'' then AddTag('priority:'+Name);
-      for Key in ['components','fixVersions'] do
+      for Key in ['components','fixVersions','versions'] do
       begin
         Data:=JiraFields.Find(Key);
         if not (Data is TJSONArray) then Continue;
@@ -8615,6 +8615,7 @@ begin
           if not (Data.Items[J] is TJSONObject) then Continue;
           Name:=Str(TJSONObject(Data.Items[J]),'name');
           if (Name<>'') and (Key='fixVersions') then Name:='version:'+Name;
+          if (Trim(Name)<>'') and (Key='versions') then Name:='affects:'+Trim(Name);
           AddTag(Name);
         end;
       end;
@@ -8649,6 +8650,17 @@ begin
       begin
         AddNamed(Definitions,'jira-creator','name','Jira creator','text');
         Fields.Add(TJSONObject.Create(['_id','jira-creator','value',Name]));
+      end;
+      Part:=Obj(JiraFields,'votes');
+      if Part<>nil then
+      begin
+        Value:=Part.Find('votes');
+        if (Value is TJSONNumber) and (Value.AsFloat>0) and
+          (Value.AsFloat<=9007199254740991.0) and (Trunc(Value.AsFloat)=Value.AsFloat) then
+        begin
+          AddNamed(Definitions,'jira-votes','name','Jira votes','number');
+          Fields.Add(TJSONObject.Create(['_id','jira-votes','value',Value.Clone]));
+        end;
       end;
       AddTimeEstimate('original','Jira original estimate (hours)','originalEstimateSeconds','timeoriginalestimate',OriginalTimeDefined);
       AddTimeEstimate('remaining','Jira remaining estimate (hours)','remainingEstimateSeconds','timeestimate',RemainingTimeDefined);
@@ -16062,6 +16074,11 @@ begin
     end;
     if MethodActor<>'' then
     begin
+      if (MethodFormat='jira') and (LossDetail='') then
+      begin
+        SendJson(aResponse,'{"result":"'+StringToJSONString(BoardId)+'"}');
+        Exit;
+      end;
       Reply:=TJSONObject.Create(['_id',BoardId,'boardId',BoardId]);
       if LossDetail<>'' then Reply.Add('importLosses',TJSONArray.Create([LossDetail]));
       try SendJson(aResponse,'{"result":'+Reply.AsJSON+'}'); finally Reply.Free; end;
