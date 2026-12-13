@@ -507,6 +507,7 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
     end;
     if TableName='cards' then
     begin
+      if Result.Find('customFields')=nil then Result.Add('customFields',TJSONArray.Create);
       Extra:=nil;
       try
         try

@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- The Jira import form accepts a Scrum estimate field and unit. The shared macOS WebKit round trip verified that zero and fractional estimates survive Jira and native export and reimport, and board copy. Invalid estimates are rejected before creating a board.
+
 - Closed Jira sprint imports preserve Data Lake estimates at sprint start and close, including zero and cleared values. The shared macOS WebKit round trip verified the snapshot rows and totals after export and reimport.
 
 - Active Jira sprint imports combine Data Lake activation, membership, and status history with issue changelogs. The shared macOS WebKit round trip verified completion from board columns, saved commitment rows, and local sprint provenance.

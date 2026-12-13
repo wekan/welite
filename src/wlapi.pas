@@ -8570,6 +8570,7 @@ end;
 
 type EJiraScrumImport=class(EConvertError);
   EJiraTimeImport=class(EConvertError);
+  EJiraEstimateImport=class(EConvertError);
 
 function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
@@ -9252,21 +9253,21 @@ begin
     Data:=TJSONObject(Source).Find('wekanScrumMapping');
     if Data<>nil then
     begin
-      if not (Data is TJSONObject) then raise EConvertError.Create('Invalid Jira estimate field mapping');
+      if not (Data is TJSONObject) then raise EJiraEstimateImport.Create('Invalid Jira estimate field mapping');
       Mapping:=TJSONObject(Data);
       for J:=0 to Mapping.Count-1 do
         if (Mapping.Names[J]<>'estimateFieldId') and (Mapping.Names[J]<>'estimateUnit') then
-          raise EConvertError.Create('Invalid Jira estimate field mapping');
+          raise EJiraEstimateImport.Create('Invalid Jira estimate field mapping');
       Value:=Mapping.Find('estimateFieldId');
       if not (Value is TJSONString) or not ExecRegExpr('^customfield_[0-9]{1,20}$',Value.AsString) then
-        raise EConvertError.Create('Invalid Jira estimate field mapping');
+        raise EJiraEstimateImport.Create('Invalid Jira estimate field mapping');
       EstimateId:=Value.AsString;
       Value:=Mapping.Find('estimateUnit');
       if Value<>nil then
       begin
         if not (Value is TJSONString) or (Length(UTF8Decode(Value.AsString))>80) or
           (Pos(#0,Value.AsString)>0) or (Trim(Value.AsString)='') then
-          raise EConvertError.Create('Invalid Jira estimate unit');
+          raise EJiraEstimateImport.Create('Invalid Jira estimate unit');
         EstimateUnit:=Trim(Value.AsString);
       end;
     end
@@ -9303,7 +9304,7 @@ begin
     begin
       EstimateSchema:=Obj(Part,EstimateId);
       if Str(EstimateSchema,'type')<>'number' then
-        raise EConvertError.Create('Jira estimate field schema must be numeric');
+        raise EJiraEstimateImport.Create('Jira estimate field schema must be numeric');
       EstimateSeen:=True;
     end;
   end;
@@ -9562,6 +9563,17 @@ begin
     begin
       if not (Issues.Items[I] is TJSONObject) then raise EConvertError.Create('Invalid Jira issue');
       Issue:=TJSONObject(Issues.Items[I]); JiraFields:=Obj(Issue,'fields');
+      if (EstimateId<>'') and (JiraFields<>nil) then
+      begin
+        Value:=JiraFields.Find(EstimateId);
+        if (Value<>nil) and (Value.JSONType<>jtNull) then
+        begin
+          if not (Value is TJSONNumber) then
+            raise EJiraEstimateImport.Create('Invalid Jira estimate value');
+          if IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) or (Value.AsFloat<0) or (Value.AsFloat>1e12) then
+            raise EJiraEstimateImport.Create('Invalid Jira estimate value');
+        end;
+      end;
       Id:=Str(Issue,'key');
       Value:=Issue.Find('id');
       if (Value<>nil) and (Value.JSONType in [jtString,jtNumber]) and (Value.AsString<>'') then
@@ -9794,12 +9806,9 @@ begin
           EstimateSeen:=True;
           if Value.JSONType=jtNumber then
           begin
-            if IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) or (Value.AsFloat<0) or (Value.AsFloat>1e12) then
-              raise EConvertError.Create('Invalid Jira estimate value');
-          end
-          else if Value.JSONType<>jtNull then raise EConvertError.Create('Invalid Jira estimate value');
-          Fields.Add(TJSONObject.Create(['_id',Key,'value',Value.Clone]));
-          if Value is TJSONNumber then Card.Add('jiraSnapshotEstimate',Value.Clone);
+            Fields.Add(TJSONObject.Create(['_id',Key,'value',Value.Clone]));
+            Card.Add('jiraSnapshotEstimate',Value.Clone);
+          end;
           Continue;
         end;
         if (Key=RankId) or (Key=SprintId) or (Key=EpicFieldId) then Continue;
@@ -10002,7 +10011,7 @@ begin
     for I:=0 to Ranked.Count-1 do
       TJSONObject(Ranked.Objects[I]).Add('jiraBacklogRank',I+1);
     if (EstimateId<>'') and not EstimateSeen then
-      raise EConvertError.Create('Jira estimate field is absent from the imported issues');
+      raise EJiraEstimateImport.Create('Jira estimate field is absent from the imported issues');
     if Title='' then Title:='Jira issues';
     Board.Add('title',Title);
     if Losses.Count>0 then Result.Add('importLosses',Trim(Losses.Text));
@@ -15325,6 +15334,29 @@ begin
   Result:=StrToInt(List[Left])-StrToInt(List[Right]);
 end;
 
+function InitializeCardRelationSql(Db:TWLDb; const Board,Id,RelationTable,Path:string):string;
+var Models:TWLRows; Relations:TJSONArray; Relation:TJSONObject; N:Integer;
+  Physical,Document,Match,Applied:string;
+begin
+  Models:=Db.Query('SELECT m.table_name FROM _wl_models m JOIN _ferretdb_collections c ON c.table_name=m.table_name '+
+    'WHERE m.name=''cards'' AND c.name=''cards'';');
+  if Length(Models)<>1 then raise EConvertError.Create('Missing card projection');
+  Physical:='"'+StringReplace(Models[0][0],'"','""',[rfReplaceAll])+'"';
+  Document:='"_ferretdb_sjson"';
+  Match:='json_extract('+Document+',''$._id'')='+QuotedStr(Id)+
+    ' AND json_extract('+Document+',''$.boardId'')='+Board;
+  Relations:=TJSONArray(GetJSON(RelationJson));
+  try
+    Relation:=nil;
+    for N:=0 to Relations.Count-1 do
+      if Relations.Objects[N].Get('table','')=RelationTable then Relation:=Relations.Objects[N];
+    if Relation=nil then raise EConvertError.Create('Missing card custom field projection');
+    Applied:='wl_relation(json('+Document+'),''{"op":"init","old":{},"values":{}}'','+QuotedStr(Relation.AsJSON)+')';
+    Result:='UPDATE '+Physical+' SET '+Document+'=CASE WHEN wl_storage('+QuotedStr(Models[0][0])+')=''blob'' '+
+      'THEN jsonb('+Applied+') ELSE '+Applied+' END WHERE '+Match+' AND json_type('+Document+','+QuotedStr('$.'+Path)+') IS NULL; ';
+  finally Relations.Free; end;
+end;
+
 procedure ImportBoardRequest(aRequest:TRequest;aResponse:TResponse; const Tenant: TWLTenant; const MethodActor, MethodBody, MethodFormat: string; BatchSql: TStrings = nil; BatchIds: TJSONArray = nil; Quiet: Boolean = False; Prepared: TJSONObject = nil; BatchFiles: TStrings = nil; const ScopedBoard: string = ''; const ScopedList: string = ''; const ScopedLane: string = ''; const ScopedCard: string = ''; const ScopedFields: string = ''; MethodBoardIdOnly:Boolean=False);
 const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers','actions','rules',
   'comments','checklists','checklistItems','attachments','customFields','labels');
@@ -16653,36 +16685,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     end;
   end;
 
-  procedure InitializeJiraCardRelation(const Id,RelationTable,Path:string);
-  var Models:TWLRows; Relations:TJSONArray; Relation:TJSONObject; N:Integer;
-    Physical,Document,Match,Applied:string;
-  begin
-    Models:=T.Db.Query('SELECT m.table_name FROM _wl_models m JOIN _ferretdb_collections c ON c.table_name=m.table_name '+
-      'WHERE m.name=''cards'' AND c.name=''cards'';');
-    if Length(Models)<>1 then raise EConvertError.Create('Missing card projection');
-    Physical:='"'+StringReplace(Models[0][0],'"','""',[rfReplaceAll])+'"';
-    Document:='"_ferretdb_sjson"';
-    Match:='json_extract('+Document+',''$._id'')='+QuotedStr(Id)+
-      ' AND json_extract('+Document+',''$.boardId'')='+Board;
-    Relations:=TJSONArray(GetJSON(RelationJson));
-    try
-      Relation:=nil;
-      for N:=0 to Relations.Count-1 do
-        if Relations.Objects[N].Get('table','')=RelationTable then Relation:=Relations.Objects[N];
-      if Relation=nil then raise EConvertError.Create('Missing card custom field projection');
-      Applied:='wl_relation(json('+Document+'),''{"op":"init","old":{},"values":{}}'','+QuotedStr(Relation.AsJSON)+')';
-      Sql:=Sql+'UPDATE '+Physical+' SET '+Document+'=CASE WHEN wl_storage('+QuotedStr(Models[0][0])+')=''blob'' '+
-        'THEN jsonb('+Applied+') ELSE '+Applied+' END WHERE '+Match+' AND json_type('+Document+','+QuotedStr('$.'+Path)+') IS NULL; ';
-    finally Relations.Free; end;
-  end;
-
   procedure ImportCardFields(Entry:TJSONObject;const Id:string);
   var Fields,Data,Options:TJSONData;Field:TJSONObject;Seen:TStringList;FieldId,Literal,Local:string; K,V:Integer; Selected:TJSONArray;
   begin
     Fields:=Entry.Find('customFields');
     if (Fields=nil) or (Fields.JSONType=jtNull) then Exit;
     if not (Fields is TJSONArray) then raise EConvertError.Create('Invalid imported custom-field values');
-    if (SourceFormat='jira') and (Fields.Count=0) and (Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''cards'' AND type=''view'';'))=1) then InitializeJiraCardRelation(Id,'card_custom_field_values','customFields');
+    if (Fields.Count=0) and IsShared(T.Db) then
+      Sql:=Sql+InitializeCardRelationSql(T.Db,Board,Id,'card_custom_field_values','customFields');
     Seen:=TStringList.Create;
     try
       Seen.CaseSensitive:=True;
@@ -17452,6 +17462,7 @@ begin
         on E:EExternalArchiveMissingData do raise;
         on E:EJiraScrumImport do raise;
         on E:EJiraTimeImport do raise;
+        on E:EJiraEstimateImport do raise;
         else raise EConvertError.Create('Invalid board export');
       end;
       Value:=Body.Find('board');
@@ -17800,7 +17811,7 @@ begin
         ImportCardFields(Row,CardId);
         ImportCardLabels(Row,CardId);
         if (SourceFormat='jira') and (Row.Find('labelIds')=nil) and IsShared(T.Db) then
-          InitializeJiraCardRelation(CardId,'card_labels','labelIds');
+          Sql:=Sql+InitializeCardRelationSql(T.Db,Board,CardId,'card_labels','labelIds');
         ImportCardDependencies(Row,CardId);
         ImportAttachedCards(Row,CardId);
       end;
@@ -17851,6 +17862,15 @@ begin
         if not Quiet then
         begin
           Reply:=TJSONObject.Create(['error','invalid-jira-time','reason',E.Message]);
+          try SendJson(aResponse,Reply.AsJSON,400); finally Reply.Free; end;
+        end;
+        Exit;
+      end;
+      on E:EJiraEstimateImport do
+      begin
+        if not Quiet then
+        begin
+          Reply:=TJSONObject.Create(['error','invalid-jira-estimate','reason',E.Message]);
           try SendJson(aResponse,Reply.AsJSON,400); finally Reply.Free; end;
         end;
         Exit;
@@ -19214,7 +19234,7 @@ begin
     ' AND json_type(settings_json,''$.scrum'')=''object''); ';
 
   EstimateRows:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards fb ON fb.customFieldId=f.id'+
-    ' WHERE fb.boardId='+QuotedStr(SrcId)+' AND f.type=''number'' AND json_extract(f.settings_json,''$.jiraTimeField'') IN (''original'',''remaining'');');
+    ' WHERE fb.boardId='+QuotedStr(SrcId)+' AND f.type=''number'' AND (json_extract(f.settings_json,''$.jiraTimeField'') IN (''original'',''remaining'') OR json_type(f.settings_json,''$.jiraEstimateFieldId'')=''text'');');
   for FieldIndex:=0 to High(EstimateRows) do
   begin
     OldField:=QuotedStr(EstimateRows[FieldIndex][0]); NewField:=QuotedStr(NewId);
@@ -19305,6 +19325,8 @@ begin
              QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(Rows[i][5]),
              QuotedStr(Rows[i][6]), QuotedStr(Rows[i][7]),
              QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(Rows[i][9])]);
+          if (Length(EstimateRows)>0) and IsShared(T.Db) then
+            Sql:=Sql+InitializeCardRelationSql(T.Db,QuotedStr(NewBoard),newCard,'card_custom_field_values','customFields');
           for EstimateRow in EstimateRows do
             Sql:=Sql+'INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT '+QuotedStr(newCard)+','+
               EstimateRow[1]+',value FROM card_custom_field_values WHERE cardId='+QuotedStr(Rows[i][0])+

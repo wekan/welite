@@ -19299,6 +19299,11 @@ begin
         E(Words.Text('import-members-mode-placeholder','Keep them as placeholder users with their own names, to map to real users later'))+
         '</a></div>','')+
       IfThen(Source='jira',
+        '<label for="jira-estimate-field">Jira: '+E(Words.Text('scrum-estimate','Estimate'))+' / '+
+        E(Words.Text('custom-fields','Custom Fields'))+'</label>'+
+        '<input type="text" id="jira-estimate-field" class="js-jira-estimate-field" placeholder="customfield_10016" maxlength="32">'+
+        '<label for="jira-estimate-unit">'+E(Words.Text('scrum-estimate-unit','Estimate unit'))+'</label>'+
+        '<input type="text" id="jira-estimate-unit" class="js-jira-estimate-unit" maxlength="80">'+
         '<label class="js-import-part-toggle" data-field="dates"><input type="checkbox" checked><span class="materialCheckBox is-checked" hidden></span> '+
         E(Words.Text('export-card-field-dates','Dates'))+'</label>'+
         '<label class="js-import-part-toggle" data-field="custom-fields"><input type="checkbox" checked><span class="materialCheckBox is-checked" hidden></span> '+

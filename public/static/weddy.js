@@ -1314,7 +1314,15 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
         })).then(function (input) { return callAsync('importBoard', { files: input }, {}, form.dataset.source); });
       }
       var text = form.querySelector('textarea').value;
-      return callAsync('importBoard', ['markdown', 'pivotal', 'redmine', 'clickup', 'ticktick', 'linear', 'quire', 'obsidian', 'meistertask', 'opml', 'leo', 'todotxt', 'taskwarrior', 'orgmode', 'focalboard', 'todoist', 'notion', 'mslists', 'azuredevops', 'plane'].includes(form.dataset.source) ? text : JSON.parse(text), {}, form.dataset.source, options);
+      var input = ['markdown', 'pivotal', 'redmine', 'clickup', 'ticktick', 'linear', 'quire', 'obsidian', 'meistertask', 'opml', 'leo', 'todotxt', 'taskwarrior', 'orgmode', 'focalboard', 'todoist', 'notion', 'mslists', 'azuredevops', 'plane'].includes(form.dataset.source) ? text : JSON.parse(text);
+      if (form.dataset.source === 'jira' && input && !Array.isArray(input) && typeof input === 'object') {
+        var estimateFieldId = form.querySelector('.js-jira-estimate-field').value.trim();
+        if (estimateFieldId) {
+          input.wekanScrumMapping = { estimateFieldId: estimateFieldId,
+            estimateUnit: form.querySelector('.js-jira-estimate-unit').value.trim() };
+        }
+      }
+      return callAsync('importBoard', input, {}, form.dataset.source, options);
     }).then(function (board) {
       if (board.people) {
         var section = form.parentElement.querySelector('.map-members');
