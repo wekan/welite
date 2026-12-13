@@ -16076,7 +16076,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     end;
   end;
 
-  procedure InitializeJiraCardFields(const Id:string);
+  procedure InitializeJiraCardRelation(const Id,RelationTable,Path:string);
   var Models:TWLRows; Relations:TJSONArray; Relation:TJSONObject; N:Integer;
     Physical,Document,Match,Applied:string;
   begin
@@ -16091,11 +16091,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     try
       Relation:=nil;
       for N:=0 to Relations.Count-1 do
-        if Relations.Objects[N].Get('table','')='card_custom_field_values' then Relation:=Relations.Objects[N];
+        if Relations.Objects[N].Get('table','')=RelationTable then Relation:=Relations.Objects[N];
       if Relation=nil then raise EConvertError.Create('Missing card custom field projection');
       Applied:='wl_relation(json('+Document+'),''{"op":"init","old":{},"values":{}}'','+QuotedStr(Relation.AsJSON)+')';
       Sql:=Sql+'UPDATE '+Physical+' SET '+Document+'=CASE WHEN wl_storage('+QuotedStr(Models[0][0])+')=''blob'' '+
-        'THEN jsonb('+Applied+') ELSE '+Applied+' END WHERE '+Match+' AND json_type('+Document+',''$.customFields'') IS NULL; ';
+        'THEN jsonb('+Applied+') ELSE '+Applied+' END WHERE '+Match+' AND json_type('+Document+','+QuotedStr('$.'+Path)+') IS NULL; ';
     finally Relations.Free; end;
   end;
 
@@ -16105,7 +16105,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Fields:=Entry.Find('customFields');
     if (Fields=nil) or (Fields.JSONType=jtNull) then Exit;
     if not (Fields is TJSONArray) then raise EConvertError.Create('Invalid imported custom-field values');
-    if (SourceFormat='jira') and (Fields.Count=0) and (Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''cards'' AND type=''view'';'))=1) then InitializeJiraCardFields(Id);
+    if (SourceFormat='jira') and (Fields.Count=0) and (Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''cards'' AND type=''view'';'))=1) then InitializeJiraCardRelation(Id,'card_custom_field_values','customFields');
     Seen:=TStringList.Create;
     try
       Seen.CaseSensitive:=True;
@@ -17214,6 +17214,8 @@ begin
         ImportCardVoting(Row,CardId);
         ImportCardFields(Row,CardId);
         ImportCardLabels(Row,CardId);
+        if (SourceFormat='jira') and (Row.Find('labelIds')=nil) and IsShared(T.Db) then
+          InitializeJiraCardRelation(CardId,'card_labels','labelIds');
         ImportCardDependencies(Row,CardId);
         ImportAttachedCards(Row,CardId);
       end;
@@ -17969,6 +17971,50 @@ begin
   end;
   if not ExternalImportSupported(Args.Items[2].AsString) then
   begin SendJson(aResponse,'{"error":"invalid-import-format","reason":"Unknown import source"}',400); Exit; end;
+  if (Args.Items[2].AsString='jira') and (Args.Count=3) and
+    (TJSONObject(Args.Items[1]).Find('importFields') is TJSONArray) then
+  begin
+    Doc:=nil;
+    try
+      try
+        Options:=TJSONObject(Args.Items[1]).Find('importFields');
+        Doc:=JiraImport(Args.Items[0]);
+        Part:=Doc.Objects['board'];
+        Text:='';
+        for I:=0 to Options.Count-1 do
+          if Options.Items[I] is TJSONString then Text:=Text+','+Options.Items[I].AsString;
+        for Identity in ['activities','attachments','subtaskItems'] do
+          if Part.Find(Identity)=nil then Part.Add(Identity,TJSONArray.Create);
+        FilterBoardExportFields(Part,Text,True,False,True,True);
+        if not OpenProjectFieldSelected(Options,'scrum') then
+        begin Part.Delete('jiraSprints'); Part.Delete('jiraReleases'); end;
+        if not OpenProjectFieldSelected(Options,'people') and (Doc.Find('importedAuthors') is TJSONObject) then
+          Doc.Objects['importedAuthors'].Clear;
+        for I:=0 to Part.Arrays['cards'].Count-1 do
+        begin
+          FileRow:=Part.Arrays['cards'].Objects[I];
+          if not OpenProjectFieldSelected(Options,'dates') then FileRow.Delete('jiraWorklogs')
+          else if FileRow.Find('jiraWorklogs') is TJSONArray then
+            for J:=0 to FileRow.Arrays['jiraWorklogs'].Count-1 do
+            begin
+              ResultRow:=FileRow.Arrays['jiraWorklogs'].Objects[J];
+              if not OpenProjectFieldSelected(Options,'people') then
+              begin ResultRow.Delete('userId'); ResultRow.Delete('authorName'); end;
+              if not OpenProjectFieldSelected(Options,'comments') then ResultRow.Delete('note');
+            end;
+        end;
+        PeopleMode:=TJSONObject(Args.Items[1]).Get('membersMode','');
+        Doc.Add('importPeopleAsActor',PeopleMode='me');
+        Doc.Add('importPeopleAsPlaceholders',PeopleMode<>'me');
+        Mapping:=TJSONObject(Args.Items[1]).Find('membersMapping');
+        if (PeopleMode='map') and (Mapping is TJSONObject) then Doc.Add('importPeopleMapping',Mapping.Clone);
+      except
+        on E:EConvertError do begin SendError(aResponse,400,'Invalid board export'); Exit; end;
+      end;
+      ImportBoardRequest(aRequest,aResponse,Tenant,Actor,'','jira',nil,nil,False,Doc,nil,'','','','','',True);
+    finally Doc.Free; end;
+    Exit;
+  end;
   if (Args.Items[2].AsString='openproject') and (Args.Count=3) then
   begin
     Doc:=nil;
