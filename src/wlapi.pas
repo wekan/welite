@@ -7110,6 +7110,67 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     end;
   end;
 
+  procedure AddChoiceOption(Link:TJSONObject; const Prefix:string; Options:TJSONArray; out OptionId:string);
+  var Href,Title:string; K:Integer;
+  begin
+    OptionId:='';
+    Href:=Str(Link,'href');
+    Title:=Str(Link,'title');
+    if not ExecRegExpr('^'+Prefix+'[1-9][0-9]{0,15}$',Href) then Exit;
+    for K:=0 to Options.Count-1 do
+      if Options.Objects[K].Get('openProjectHref','')=Href then
+      begin
+        OptionId:=Options.Objects[K].Get('_id','');
+        Exit;
+      end;
+    if (Trim(Title)='') or (Pos(#0,Title)>0) then Exit;
+    OptionId:=Copy(Href,Length(Prefix)+1,MaxInt);
+    Options.Add(TJSONObject.Create(['_id',OptionId,'name',Title,'openProjectHref',Href]));
+  end;
+
+  function ReadChoice(const FieldKey,FieldName,ChoiceType:string; Selected:TJSONObject):Boolean;
+  var Prefix,SelectedId,UnusedId:string; Catalog:TJSONData; Options:TJSONArray;
+    Definition,Settings:TJSONObject; N:Integer; Value:TJSONString;
+  begin
+    Result:=False;
+    case ChoiceType of
+      'CustomOption': Prefix:='/api/v3/custom_options/';
+      'Version': Prefix:='/api/v3/versions/';
+      else Exit;
+    end;
+    if not ExecRegExpr('^'+Prefix+'[1-9][0-9]{0,15}$',Str(Selected,'href')) then Exit;
+    AddNamed(Definitions,FieldKey,'name',FieldName,'dropdown');
+    Settings:=nil;
+    for N:=0 to Definitions.Count-1 do
+    begin
+      Definition:=Definitions.Objects[N];
+      if Definition.Get('_id','')<>FieldKey then Continue;
+      if Definition.Get('type','')<>'dropdown' then Exit;
+      Settings:=Definition.Get('settings',TJSONObject(nil));
+      if Settings=nil then
+      begin
+        Settings:=TJSONObject.Create(['dropdownItems',TJSONArray.Create]);
+        Definition.Add('settings',Settings);
+      end;
+      Break;
+    end;
+    if Settings=nil then Exit;
+    Options:=Settings.Get('dropdownItems',TJSONArray(nil));
+    if Options=nil then Exit;
+    Settings:=Obj(RootEmbedded,'customFieldCatalogs');
+    if Settings<>nil then
+    begin
+      Catalog:=Settings.Find(FieldKey);
+      if Catalog is TJSONArray then
+        for N:=0 to Catalog.Count-1 do AddChoiceOption(Obj(Obj(Catalog.Items[N],'_links'),'self'),Prefix,Options,UnusedId);
+    end;
+    AddChoiceOption(Selected,Prefix,Options,SelectedId);
+    if SelectedId='' then Exit(True);
+    Value:=TJSONString.Create(SelectedId);
+    try AddField(FieldKey,FieldName,'dropdown',Value); finally Value.Free; end;
+    Result:=True;
+  end;
+
   procedure ReadCustomFields;
   var K:Integer; FieldKey,FieldName,FieldKind,LinkTitle,ScalarType:string; FieldValue:TJSONData; Settings,Definition:TJSONObject; N:Integer;
   begin
@@ -7166,10 +7227,11 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     begin
       FieldKey:=Links.Names[K];
       if not CustomFieldPattern.Exec(FieldKey) then Continue;
-      LinkTitle:=Str(Obj(Links,FieldKey),'title');
-      if LinkTitle='' then Continue;
       FieldName:=Str(Obj(FieldSchema,FieldKey),'name');
       if FieldName='' then FieldName:=FieldKey;
+      if ReadChoice(FieldKey,FieldName,Str(Obj(FieldSchema,FieldKey),'type'),Obj(Links,FieldKey)) then Continue;
+      LinkTitle:=Str(Obj(Links,FieldKey),'title');
+      if LinkTitle='' then Continue;
       FieldValue:=TJSONString.Create(LinkTitle);
       try AddField(FieldKey,FieldName,'text',FieldValue); finally FieldValue.Free; end;
     end;
@@ -15173,7 +15235,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if not SettingsInput(Entry.Find('settings'),Settings) then
         raise EConvertError.Create('Invalid imported custom-field settings');
       try
-        if (TargetBoard<>'') and (SourceFormat='openproject') then
+        if (TargetBoard<>'') and (SourceFormat='openproject') and
+          ((Settings=nil) or (Settings.Find('dropdownItems')=nil)) then
         begin
           Match:=' b.boardId='+Board+' AND f.name='+QuotedStr(FieldName)+' AND f.type='+QuotedStr(Kind);
           SettingsJson:=SettingsRemainder(Settings);

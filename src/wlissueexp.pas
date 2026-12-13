@@ -754,7 +754,7 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject; IncludePeople,IncludeDates:Boolean):string;
-var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,Details,Flow:TJSONObject;
+var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,ChoiceKeys,ChoiceCatalogs,Details,Flow:TJSONObject;
   Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits:TJSONArray;
   Limit:Double;
   Values:TJSONData; Ranked,SeenRelations:TStringList;
@@ -959,6 +959,69 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     if not IsNan(Number) and (Number>=0) and (Number<=Maximum) then Entry.Add(Key,Value.Clone);
   end;
 
+  function AddChoice(Definition,Settings:TJSONObject; Raw:TJSONData):Boolean;
+  var Options,Catalog:TJSONArray; Option,Selected,Link:TJSONObject;
+    K,Suffix:Integer; Href,ItemType,ChoiceType,Id,Name,UniqueName,ExportKey:string;
+    function NameUsed(const Candidate:string):Boolean;
+    var N:Integer;
+    begin
+      for N:=0 to Definitions.Count-1 do
+        if Definitions.Objects[N].Get('name','')=Candidate then Exit(True);
+      for N:=0 to Schema.Count-1 do
+        if Schema.Objects[Schema.Names[N]].Get('name','')=Candidate then Exit(True);
+      Result:=False;
+    end;
+  begin
+    Result:=False;
+    if Definition.Get('type','')<>'dropdown' then Exit;
+    Options:=Settings.Get('dropdownItems',TJSONArray(nil));
+    if (Options=nil) or (Options.Count=0) then Exit;
+    ChoiceType:='';
+    Selected:=nil;
+    for K:=0 to Options.Count-1 do
+    begin
+      Option:=Options.Objects[K];
+      Href:=Option.Get('openProjectHref','');
+      if ExecRegExpr('^/api/v3/custom_options/[1-9][0-9]{0,15}$',Href) then ItemType:='CustomOption'
+      else if ExecRegExpr('^/api/v3/versions/[1-9][0-9]{0,15}$',Href) then ItemType:='Version'
+      else Exit;
+      if (ChoiceType<>'') and (ChoiceType<>ItemType) then Exit;
+      ChoiceType:=ItemType;
+      if (Raw is TJSONString) and (Raw.AsString=Option.Get('_id','')) then Selected:=Option;
+    end;
+    if Selected=nil then Exit;
+    Id:=Definition.Get('_id','');
+    ExportKey:=ChoiceKeys.Get(Id,'');
+    if ExportKey='' then
+    begin
+      Name:=Definition.Get('name','');
+      UniqueName:=Name;
+      for K:=0 to Schema.Count-1 do
+        if Schema.Objects[Schema.Names[K]].Get('name','')=UniqueName then
+        begin
+          Suffix:=2;
+          repeat
+            UniqueName:=Name+' ('+IntToStr(Suffix)+')';
+            Inc(Suffix);
+          until not NameUsed(UniqueName);
+          Break;
+        end;
+      ExportKey:='customField'+IntToStr(Schema.Count+1);
+      ChoiceKeys.Add(Id,ExportKey);
+      Schema.Add(ExportKey,TJSONObject.Create(['name',UniqueName,'type',ChoiceType]));
+      Catalog:=TJSONArray.Create;
+      ChoiceCatalogs.Add(ExportKey,Catalog);
+      for K:=0 to Options.Count-1 do
+      begin
+        Option:=Options.Objects[K];
+        Link:=TJSONObject.Create(['href',Option.Get('openProjectHref',''),'title',Option.Get('name','')]);
+        Catalog.Add(TJSONObject.Create(['_links',TJSONObject.Create(['self',Link])]));
+      end;
+    end;
+    Links.Add(ExportKey,TJSONObject.Create(['href',Selected.Get('openProjectHref',''),'title',Selected.Get('name','')]));
+    Result:=True;
+  end;
+
   procedure AddCustomFields;
   var Fields:TJSONObject; K,N:Integer; Name,ExportKey,ScalarType:string; Assignments:TJSONArray; Assignment,Definition,Settings,Spec:TJSONObject; Raw:TJSONData;
   begin
@@ -1004,6 +1067,11 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
             if Definition.Get('_id','')<>Assignment.Get('_id','') then Continue;
             Settings:=Definition.Get('settings',TJSONObject(nil));
             if Settings=nil then Break;
+            if AddChoice(Definition,Settings,Raw) then
+            begin
+              Fields.Delete(Definition.Get('name',''));
+              Break;
+            end;
             ScalarType:=Settings.Get('openProjectScalarType','');
             if Settings.Get('openProjectDateOnly',False) then ScalarType:='Date'
             else if Settings.Get('openProjectLink',False) then ScalarType:='Link'
@@ -1013,7 +1081,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
             ExportKey:=FieldKeys.Get(Name,'');
             if ExportKey='' then
             begin
-              ExportKey:='customField'+IntToStr(FieldKeys.Count+1);
+              ExportKey:='customField'+IntToStr(Schema.Count+1);
               FieldKeys.Add(Name,ExportKey);
               Spec:=TJSONObject.Create(['name',Name,'type',ScalarType]);
               Schema.Add(ExportKey,Spec);
@@ -1041,7 +1109,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
         ExportKey:=FieldKeys.Get(Name,'');
         if ExportKey='' then
         begin
-          ExportKey:='customField'+IntToStr(FieldKeys.Count+1);
+          ExportKey:='customField'+IntToStr(Schema.Count+1);
           FieldKeys.Add(Name,ExportKey);
           Schema.Add(ExportKey,TJSONObject.Create(['name',Name]));
         end;
@@ -1103,6 +1171,8 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
 begin
   Elements:=TJSONArray.Create;
   Embedded:=TJSONObject.Create(['elements',Elements]);
+  ChoiceCatalogs:=TJSONObject.Create;
+  Embedded.Add('customFieldCatalogs',ChoiceCatalogs);
   Output:=TJSONObject.Create(['_embedded',Embedded]);
   if Board.Get('title','')<>'' then
     Output.Add('_links',TJSONObject.Create(['self',TJSONObject.Create(['title',Board.Strings['title']])]));
@@ -1111,7 +1181,7 @@ begin
   SprintLinks:=TJSONObject.Create; VersionLinks:=TJSONObject.Create;
   Lists:=TJSONObject.Create; Lanes:=TJSONObject.Create; People:=TJSONObject.Create; Ids:=TJSONObject.Create;
   Ranked:=TStringList.Create; Positions:=TJSONObject.Create;
-  Schema:=TJSONObject.Create; FieldKeys:=TJSONObject.Create; SeenRelations:=TStringList.Create; SeenRelations.Sorted:=True;
+  Schema:=TJSONObject.Create; FieldKeys:=TJSONObject.Create; ChoiceKeys:=TJSONObject.Create; SeenRelations:=TStringList.Create; SeenRelations.Sorted:=True;
   try
     Definitions:=Board.Get('customFields',TJSONArray(nil));
     AddPlanning('scrumSprints','sprints','Sprint','goal','finishDate',SprintLinks,True);
@@ -1270,9 +1340,10 @@ begin
       AddRelations;
       if Details.Count=0 then Entry.Delete('_embedded');
     end;
+    if ChoiceCatalogs.Count=0 then Embedded.Delete('customFieldCatalogs');
     if Schema.Count>0 then Embedded.Add('schemas',TJSONArray.Create([Schema.Clone]));
     Result:=Output.FormatJSON([],2);
-  finally SeenRelations.Free; Schema.Free; FieldKeys.Free; Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
+  finally SeenRelations.Free; Schema.Free; ChoiceKeys.Free; FieldKeys.Free; Positions.Free; Ranked.Free; SprintLinks.Free; VersionLinks.Free;
     Ids.Free; People.Free; Lists.Free; Lanes.Free; Output.Free;
   end;
 end;

@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- OpenProject board JSON keeps same-name CustomOption and Version fields in separate catalogs. The shared macOS WebKit round trip verified selected and unselected options and their source links.
+
 - Scoped OpenProject imports reuse matching scalar definitions and retain distinct fields with the same name and different types. The shared macOS WebKit case also verified exact source timestamp text when Dates is selected.
 
 - Scoped OpenProject imports accept JSON and API snapshots and preserve undated completion when Dates is selected. The unchanged shared case passed in WeLite on macOS WebKit.
