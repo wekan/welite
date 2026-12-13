@@ -9074,7 +9074,14 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
           Sprint.Add('completedAt',DateTimeToUnix(Completed,True)*1000+MilliSecondOf(Completed));
           Losses.Add(Path+': closed Jira sprint "'+SprintName+'" imported with partial snapshots');
         end;
-        if State='active' then Losses.Add(Path+': active Jira sprint "'+SprintName+'" imported as planned');
+        if State='active' then
+        begin
+          if TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'activatedDate')),Started,True) then
+          begin
+            Sprint.Add('active',True);
+            Sprint.Add('startedAt',DateTimeToUnix(Started,True)*1000+MilliSecondOf(Started));
+          end else Losses.Add(Path+': active Jira sprint "'+SprintName+'" imported as planned');
+        end;
       end;
       if SprintLookup.Get(RecordId,False) then
         if State='closed' then Result:='closed:'+RecordId else Result:=RecordId;
@@ -9322,7 +9329,8 @@ begin
             end;
           if Kind='active' then
           begin
-            if (Str(TJSONObject(Source),'wekanTextFormat')<>'markdown') or (SnapshotAt=0) then Continue;
+            if (Str(TJSONObject(Source),'wekanTextFormat')<>'markdown') or (SnapshotAt=0) then
+            begin ReadSprint(Entry,'/jiraProjectSprints/'+IntToStr(I)); Continue; end;
             if not TryISO8601ToDate(Str(Entry,'activatedDate'),ActiveAt,True) and
               not TryISO8601ToDate(Str(Entry,'startDate'),ActiveAt,True) then Continue;
             if ActiveAt<>SnapshotAt then Continue;
@@ -15670,6 +15678,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         if not (Closed or Active) then Continue;
         Id:=ImportedSprints.Get(SourceId,'');
         if Id='' then Continue;
+        if Active and not Entry.Get('catalogClosed',False) and (JiraSnapshotRows.Find(Id+':startSnapshot')=nil) then Active:=False;
       end else
       begin
         if ImportedSprints.Find(SourceId)<>nil then Continue;
@@ -15827,18 +15836,24 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     for I:=0 to Records.Count-1 do
     begin
       RecordRow:=Records.Objects[I];
-      if not RecordRow.Get('closed',False) or RecordRow.Get('catalogClosed',False) then Continue;
+      if not (RecordRow.Get('closed',False) or RecordRow.Get('active',False)) or RecordRow.Get('catalogClosed',False) then Continue;
       RecordId:=Text(RecordRow,'recordId');
       SprintId:=ImportedSprints.Get(RecordId,'');
       if SprintId='' then Continue;
       for SnapshotKey in ['startSnapshot','closeSnapshot'] do
       begin
+        if RecordRow.Find(IfThen(SnapshotKey='startSnapshot','startedAt','completedAt'))=nil then Continue;
         SnapshotMillis:=RecordRow.Int64s[IfThen(SnapshotKey='startSnapshot','startedAt','completedAt')];
         Boundary:=UnixToDateTime(SnapshotMillis div 1000,True);
         BoundaryMillis:=(SnapshotMillis mod 1000)/MSecsPerDay;
         Boundary:=Boundary+BoundaryMillis;
         if HistoryUnavailable and (not HasObservation or (ObservedUpdated>Boundary)) then Continue;
         Member:=False;
+        if RecordRow.Get('active',False) then
+        begin
+          if HistoryUnavailable or (Histories=nil) then Continue;
+          Member:=Text(Card,'jiraSprint')=RecordId;
+        end;
         if Past<>nil then
           for J:=0 to Past.Count-1 do
             if Past.Strings[J]=RecordId then Member:=True;
