@@ -9005,6 +9005,23 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
       'settings',TJSONObject.Create(['jiraTimeField',Kind])]));
   end;
 
+  function LakeActivation(const SprintKey:string):string;
+  var History:TJSONObject; Rows:TJSONData; N:Integer; Row:TJSONObject;
+  begin
+    Result:='';
+    History:=Obj(Source,'jiraDataLakeSprintHistory');
+    if History=nil then Exit;
+    Rows:=History.Find('sprints');
+    if not (Rows is TJSONArray) then Exit;
+    for N:=0 to Rows.Count-1 do
+      if Rows.Items[N] is TJSONObject then
+      begin
+        Row:=TJSONArray(Rows).Objects[N];
+        if (Row.Find('sprintId')<>nil) and (Row.Find('sprintId').AsString=SprintKey) then
+          Exit(Str(Row,'activatedAt'));
+      end;
+  end;
+
   function ReadSprint(Value:TJSONData; const Path:string):string;
   var Raw,Legacy,Sprint:TJSONObject; Parts:TStringList; Separator:TRegExpr;
     Item,Body,RecordId,SprintName,State,Goal:string; StartBracket,Equals:Integer;
@@ -9076,7 +9093,8 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
         end;
         if State='active' then
         begin
-          if TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'activatedDate')),Started,True) then
+          if TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'activatedDate')),Started,True) or
+            TryISO8601ToDate(NormalizeJiraTimestamp(LakeActivation(RecordId)),Started,True) then
           begin
             Sprint.Add('active',True);
             Sprint.Add('startedAt',DateTimeToUnix(Started,True)*1000+MilliSecondOf(Started));
@@ -9388,6 +9406,13 @@ begin
       Value:=TJSONObject(Source).Find('wekanSprintSnapshotLists');
       if Value is TJSONArray then Board.Add('jiraPortableHistoryLists',Value.Clone);
     end;
+    if Source is TJSONObject then
+    begin
+      Value:=TJSONObject(Source).Find('jiraDataLakeSprintHistory');
+      if Value is TJSONObject then Board.Add('jiraDataLakeSprintHistory',Value.Clone);
+      Value:=TJSONObject(Source).Find('jiraSprintBoardColumns');
+      if Value is TJSONArray then Board.Add('jiraSprintBoardColumns',Value.Clone);
+    end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
@@ -9560,6 +9585,8 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Card.Add('jiraPortableIssueKey',Key);
+      Value:=JiraFields.Find('security');
+      if (Value<>nil) and (Value.JSONType<>jtNull) then Card.Add('jiraRestricted',True);
       Cards.Add(Card);
       if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and
         (Trim(Str(Issue,'wekanListName'))<>'') then
@@ -15809,10 +15836,76 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         'WHERE id='+Board+'; ';
   end;
 
+  function JiraLakeBoundary(const SprintKey,IssueKey:string; At:TDateTime; out ListName:string; out Done:Boolean):Boolean;
+  var Lake,Row:TJSONObject; Rows,BoardRows,Columns,Ids,Raw:TJSONData;
+    N,M,L,Last:Integer; Changed,Latest,StatusStart,StatusEnd:TDateTime; Member:Boolean; StatusId:string;
+  begin
+    Result:=False; Done:=False; ListName:='';
+    Lake:=Input.Get('jiraDataLakeSprintHistory',TJSONObject(nil));
+    if (Lake=nil) or (IssueKey='') then Exit;
+    Rows:=Lake.Find('membership');
+    if not (Rows is TJSONArray) then Exit;
+    Latest:=0; Member:=False;
+    for N:=0 to Rows.Count-1 do
+    begin
+      if not (Rows.Items[N] is TJSONObject) then Continue;
+      Row:=TJSONArray(Rows).Objects[N];
+      Raw:=Row.Find('sprintId');
+      if (Raw=nil) or (Raw.AsString<>SprintKey) or (Row.Get('issueKey','')<>IssueKey) then Continue;
+      if not TryISO8601ToDate(Row.Get('at',''),Changed,True) or (Changed>At) or (Changed<Latest) then Continue;
+      if not MatchStr(Row.Get('action',''),['added','removed']) then Continue;
+      Latest:=Changed; Member:=Row.Get('action','')='added';
+    end;
+    if Latest=0 then Exit;
+    if not Member then Exit(True);
+    Rows:=Lake.Find('statuses');
+    if not (Rows is TJSONArray) then Exit;
+    Latest:=0; StatusId:='';
+    for N:=0 to Rows.Count-1 do
+    begin
+      if not (Rows.Items[N] is TJSONObject) then Continue;
+      Row:=TJSONArray(Rows).Objects[N];
+      if Row.Get('issueKey','')<>IssueKey then Continue;
+      if not TryISO8601ToDate(Row.Get('start',''),StatusStart,True) or (StatusStart>At) or (StatusStart<Latest) then Continue;
+      if TryISO8601ToDate(Row.Get('end',''),StatusEnd,True) and (At>=StatusEnd) then Continue;
+      if (Trim(Row.Get('name',''))='') or (Pos(#0,Row.Get('name',''))>0) then Continue;
+      Latest:=StatusStart;
+      ListName:=Trim(Row.Get('name',''));
+      Done:=SameText(Row.Get('category',''),'done');
+      Raw:=Row.Find('statusId');
+      if Raw<>nil then StatusId:=Raw.AsString else StatusId:='';
+    end;
+    Result:=ListName<>'';
+    if not Result or (StatusId='') then Exit;
+    BoardRows:=Input.Find('jiraSprintBoardColumns');
+    if not (BoardRows is TJSONArray) then Exit;
+    for N:=0 to BoardRows.Count-1 do
+    begin
+      if not (BoardRows.Items[N] is TJSONObject) then Continue;
+      Row:=TJSONArray(BoardRows).Objects[N];
+      Raw:=Row.Find('sprintId');
+      if (Raw=nil) or (Raw.AsString<>SprintKey) or
+        not TryISO8601ToDate(Row.Get('at',''),Changed,True) or (Changed<>At) then Continue;
+      Columns:=Row.Find('columns');
+      if not (Columns is TJSONArray) then Continue;
+      Last:=-1;
+      for M:=0 to Columns.Count-1 do
+        if (Columns.Items[M] is TJSONArray) and (Columns.Items[M].Count>0) then Last:=M;
+      for M:=0 to Columns.Count-1 do
+      begin
+        Ids:=Columns.Items[M];
+        if not (Ids is TJSONArray) then Continue;
+        for L:=0 to Ids.Count-1 do
+          if Ids.Items[L].AsString=StatusId then
+          begin Done:=M=Last; Exit; end;
+      end;
+    end;
+  end;
+
   procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
   var Estimate,RowEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists,StatusCatalog:TJSONArray; RecordRow,History,Change,CatalogRow:TJSONObject;
-    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category,StatusId,TypeId,TypeName,ScopeId,ScopeName:string;
-    Boundary,ChangedAt,Earliest,EarliestStatus,EarliestType,ResolvedAt,BoundaryMillis,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation:Boolean; SnapshotMillis:Int64;
+    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category,StatusId,TypeId,TypeName,ScopeId,ScopeName,LakeList,LatestMembership:string;
+    Boundary,ChangedAt,Earliest,LatestJoin,EarliestStatus,EarliestType,ResolvedAt,BoundaryMillis,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation,LakeKnown,LakeDone:Boolean; SnapshotMillis:Int64;
   begin
     HistoryUnavailable:=Card.Get('jiraHistoryUnavailable',False);
     HasObservation:=HistoryUnavailable and
@@ -15821,7 +15914,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     Estimate:=Card.Find('jiraSnapshotEstimate');
     Histories:=Card.Get('jiraSprintHistory',TJSONArray(nil));
     Past:=Card.Get('jiraPastSprints',TJSONArray(nil));
-    if (Histories=nil) and (Past=nil) then Exit;
+    if (Histories=nil) and (Past=nil) and (Input.Find('jiraDataLakeSprintHistory')=nil) then Exit;
     Records:=Input.Get('jiraSprints',TJSONArray(nil));
     if Records=nil then Exit;
     SourceLists:=Arrays[1];
@@ -15847,6 +15940,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Boundary:=UnixToDateTime(SnapshotMillis div 1000,True);
         BoundaryMillis:=(SnapshotMillis mod 1000)/MSecsPerDay;
         Boundary:=Boundary+BoundaryMillis;
+        LakeKnown:=RecordRow.Get('active',False) and not Card.Get('jiraRestricted',False) and
+          JiraLakeBoundary(RecordId,Text(Card,'jiraPortableIssueKey'),Boundary,LakeList,LakeDone);
+        if LakeKnown and (LakeList='') then Continue;
+        if not LakeKnown then
+        begin
         if HistoryUnavailable and (not HasObservation or (ObservedUpdated>Boundary)) then Continue;
         Member:=False;
         if RecordRow.Get('active',False) then
@@ -15858,7 +15956,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           for J:=0 to Past.Count-1 do
             if Past.Strings[J]=RecordId then Member:=True;
         Earliest:=0;
-        Previous:='';
+        Previous:=''; LatestMembership:=''; LatestJoin:=0;
         EarliestStatus:=0;
         PreviousStatus:=''; StatusId:=''; EarliestType:=0;
         TypeId:=Text(Card,'jiraObservedIssueTypeId');
@@ -15868,14 +15966,22 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           begin
             if not (Histories.Items[J] is TJSONObject) then Continue;
             History:=Histories.Objects[J];
-            if not TryISO8601ToDate(NormalizeJiraTimestamp(Text(History,'created')),ChangedAt,True) or
-              (ChangedAt<=Boundary) then Continue;
+            if not TryISO8601ToDate(NormalizeJiraTimestamp(Text(History,'created')),ChangedAt,True) then Continue;
             Items:=History.Get('items',TJSONArray(nil));
             if Items=nil then Continue;
             for K:=0 to Items.Count-1 do
             begin
               if not (Items.Items[K] is TJSONObject) then Continue;
               Change:=Items.Objects[K];
+              if ChangedAt<=Boundary then
+              begin
+                if RecordRow.Get('active',False) and SameText(Text(Change,'field'),'sprint') and (ChangedAt>LatestJoin) then
+                begin
+                  LatestJoin:=ChangedAt;
+                  LatestMembership:=Text(Change,'to');
+                end;
+                Continue;
+              end;
               if SameText(Text(Change,'field'),'sprint') and ((Earliest=0) or (ChangedAt<Earliest)) then
               begin
                 Earliest:=ChangedAt;
@@ -15901,6 +16007,12 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         begin
           Member:=False;
           for Membership in SplitString(Previous,',') do
+            if Trim(Membership)=RecordId then Member:=True;
+        end;
+        if (Earliest=0) and (LatestJoin<>0) and (LatestMembership<>'') then
+        begin
+          Member:=False;
+          for Membership in SplitString(LatestMembership,',') do
             if Trim(Membership)=RecordId then Member:=True;
         end;
         if not Member then Continue;
@@ -15953,6 +16065,18 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         begin
           Done:=Card.Get('jiraObservedDone',False);
           SnapshotList:=ListId;
+        end;
+        end else
+        begin
+          Done:=LakeDone;
+          SnapshotList:=Maps[1].Get(LakeList,'');
+          if SnapshotList='' then
+          begin
+            SnapshotList:=NewId;
+            Maps[1].Add(LakeList,SnapshotList);
+            Sql:=Sql+'INSERT INTO lists(id,boardId,title,sort,createdAt,archived,archivedAt) VALUES('+
+              QuotedStr(SnapshotList)+','+Board+','+QuotedStr(LakeList)+',0,'+Stamp+',1,'+Stamp+'); ';
+          end;
         end;
         Rows:=JiraSnapshotRows.Get(SprintId+':'+SnapshotKey,TJSONArray(nil));
         if Rows=nil then
