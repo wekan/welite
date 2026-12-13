@@ -624,7 +624,7 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
 
   procedure AddJiraSprintCatalog;
   var Source,Catalog,Snapshots,LocalSprints:TJSONArray; Sprint,Row,Exported,Portable,Boundary,Card,Historical:TJSONObject;
-    N,J:Integer; Key,ListName,IssueKey:string; Ordered,Archived,History,Current:TStringList; Values,Rows:TJSONArray; Statuses:TJSONData;
+    N,J,Missing:Integer; Total:Double; Snapshot:TJSONObject; Estimate:TJSONData; Key,ListName,IssueKey:string; Ordered,Archived,History,Current:TStringList; Values,Rows:TJSONArray; Statuses:TJSONData;
   begin
     Source:=Board.Get('scrumSprints',TJSONArray(nil));
     if Source=nil then Exit;
@@ -685,7 +685,9 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
           Rows:=Boundary.Get('cards',TJSONArray(nil));
           if Rows=nil then Continue;
           Values:=TJSONArray.Create;
-          Portable.Add(Key,TJSONObject.Create(['at',Boundary.Get('at',''),'partial',True,'cards',Values]));
+          Snapshot:=TJSONObject.Create(['at',Boundary.Get('at',''),'partial',True,'cards',Values]);
+          Portable.Add(Key,Snapshot);
+          Total:=0; Missing:=0;
           for J:=0 to Rows.Count-1 do
           begin
             Card:=TJSONObject(Rows.Objects[J].Clone);
@@ -700,8 +702,12 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
             if (Archived.IndexOf(ListName)>=0) or (Current.IndexOf(Card.Get('listId',''))<0) then History.Add(ListName);
             Card.Strings['cardId']:=IssueKey;
             Card.Strings['listId']:=ListName;
+            Estimate:=Card.Find('estimate');
+            if Estimate is TJSONNumber then Total:=Total+Estimate.AsFloat else Inc(Missing);
             Values.Add(Card);
           end;
+          Snapshot.Add('totalEstimate',Total);
+          Snapshot.Add('missingEstimates',Missing);
         end;
         if Portable.Count=1 then
         begin

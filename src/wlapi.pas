@@ -9282,6 +9282,23 @@ begin
         begin EstimateId:=''; Break; end;
         EstimateId:=Key;
       end;
+    if EstimateId='' then
+    begin
+      Entry:=Obj(Source,'jiraDataLakeSprintHistory');
+      if Entry<>nil then
+      begin
+        Value:=Entry.Find('estimates');
+        if Value is TJSONArray then
+          for J:=0 to Value.Count-1 do
+          begin
+            if not (Value.Items[J] is TJSONObject) then Continue;
+            Key:=Str(TJSONArray(Value).Objects[J],'fieldId');
+            if not ExecRegExpr('^customfield_[0-9]{1,20}$',Key) or (Str(Obj(Part,Key),'type')<>'number') then Continue;
+            if (EstimateId<>'') and (EstimateId<>Key) then begin EstimateId:=''; Break; end;
+            EstimateId:=Key;
+          end;
+      end;
+    end;
     if (EstimateId<>'') and (Part<>nil) and (Part.Find(EstimateId)<>nil) then
     begin
       EstimateSchema:=Obj(Part,EstimateId);
@@ -9538,6 +9555,7 @@ begin
       if Name='' then Name:=EstimateId;
       Definitions.Add(TJSONObject.Create(['_id',EstimateId,'name',Name,'type','number','sort',0,
         'settings',TJSONObject.Create(['jiraEstimateFieldId',EstimateId,'jiraEstimateUnit',EstimateUnit])]));
+      Board.Add('jiraLakeEstimateField',EstimateId);
     end;
     Title:=Trim(Str(Obj(Source,'board'),'name'));
     for I:=0 to Issues.Count-1 do
@@ -9584,7 +9602,7 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',ListId,'sort',I,
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
-      Card.Add('jiraPortableIssueKey',Key);
+      Card.Add('jiraPortableIssueKey',Str(Issue,'key'));
       Value:=JiraFields.Find('security');
       if (Value<>nil) and (Value.JSONType<>jtNull) then Card.Add('jiraRestricted',True);
       Cards.Add(Card);
@@ -15836,9 +15854,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         'WHERE id='+Board+'; ';
   end;
 
-  function JiraLakeBoundary(const SprintKey,IssueKey:string; At:TDateTime; out ListName:string; out Done:Boolean):Boolean;
+  function JiraLakeBoundary(const SprintKey,IssueKey:string; At:TDateTime; out ListName:string; out Done,Member:Boolean):Boolean;
   var Lake,Row:TJSONObject; Rows,BoardRows,Columns,Ids,Raw:TJSONData;
-    N,M,L,Last:Integer; Changed,Latest,StatusStart,StatusEnd:TDateTime; Member:Boolean; StatusId:string;
+    N,M,L,Last:Integer; Changed,Latest,StatusStart,StatusEnd:TDateTime; StatusId:string;
   begin
     Result:=False; Done:=False; ListName:='';
     Lake:=Input.Get('jiraDataLakeSprintHistory',TJSONObject(nil));
@@ -15858,6 +15876,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     end;
     if Latest=0 then Exit;
     if not Member then Exit(True);
+    Result:=True;
+
     Rows:=Lake.Find('statuses');
     if not (Rows is TJSONArray) then Exit;
     Latest:=0; StatusId:='';
@@ -15875,8 +15895,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Raw:=Row.Find('statusId');
       if Raw<>nil then StatusId:=Raw.AsString else StatusId:='';
     end;
-    Result:=ListName<>'';
-    if not Result or (StatusId='') then Exit;
+    Result:=True;
+    if StatusId='' then Exit;
     BoardRows:=Input.Find('jiraSprintBoardColumns');
     if not (BoardRows is TJSONArray) then Exit;
     for N:=0 to BoardRows.Count-1 do
@@ -15902,10 +15922,34 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     end;
   end;
 
+  function JiraLakeEstimate(const IssueKey:string; At:TDateTime; Fallback:TJSONData):TJSONData;
+  var History,Row:TJSONObject; Rows,Raw:TJSONData; N:Integer; StartAt,EndAt,Latest:TDateTime; FieldId:string;
+  begin
+    Result:=Fallback;
+    History:=Input.Get('jiraDataLakeSprintHistory',TJSONObject(nil));
+    FieldId:=Text(Input,'jiraLakeEstimateField');
+    if (History=nil) or (FieldId='') then Exit;
+    Rows:=History.Find('estimates');
+    if not (Rows is TJSONArray) then Exit;
+    Latest:=0;
+    for N:=0 to Rows.Count-1 do
+    begin
+      if not (Rows.Items[N] is TJSONObject) then Continue;
+      Row:=TJSONArray(Rows).Objects[N];
+      if (Row.Get('issueKey','')<>IssueKey) or (Row.Get('fieldId','')<>FieldId) then Continue;
+      if not TryISO8601ToDate(Row.Get('start',''),StartAt,True) or (StartAt>At) or (StartAt<Latest) then Continue;
+      if TryISO8601ToDate(Row.Get('end',''),EndAt,True) and (At>=EndAt) then Continue;
+      Raw:=Row.Find('value');
+      if (Raw=nil) or not ((Raw is TJSONNull) or ((Raw is TJSONNumber) and (Raw.AsFloat>=0) and (Raw.AsFloat<=1e12))) then Continue;
+      Latest:=StartAt;
+      Result:=Raw;
+    end;
+  end;
+
   procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
-  var Estimate,RowEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists,StatusCatalog:TJSONArray; RecordRow,History,Change,CatalogRow:TJSONObject;
+  var Estimate,RowEstimate,BoundaryEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists,StatusCatalog:TJSONArray; RecordRow,History,Change,CatalogRow:TJSONObject;
     I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category,StatusId,TypeId,TypeName,ScopeId,ScopeName,LakeList,LatestMembership:string;
-    Boundary,ChangedAt,Earliest,LatestJoin,EarliestStatus,EarliestType,ResolvedAt,BoundaryMillis,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation,LakeKnown,LakeDone:Boolean; SnapshotMillis:Int64;
+    Boundary,ChangedAt,Earliest,LatestJoin,EarliestStatus,EarliestType,ResolvedAt,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation,LakeKnown,LakeDone,LakeMember:Boolean; SnapshotMillis:Int64;
   begin
     HistoryUnavailable:=Card.Get('jiraHistoryUnavailable',False);
     HasObservation:=HistoryUnavailable and
@@ -15929,20 +15973,26 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     for I:=0 to Records.Count-1 do
     begin
       RecordRow:=Records.Objects[I];
-      if not (RecordRow.Get('closed',False) or RecordRow.Get('active',False)) or RecordRow.Get('catalogClosed',False) then Continue;
+      if not (RecordRow.Get('closed',False) or RecordRow.Get('active',False)) then Continue;
+      if RecordRow.Get('catalogClosed',False) and ((Input.Find('jiraDataLakeSprintHistory')=nil) or
+        not RecordRow.Get('catalogSnapshot',False)) then Continue;
       RecordId:=Text(RecordRow,'recordId');
       SprintId:=ImportedSprints.Get(RecordId,'');
       if SprintId='' then Continue;
       for SnapshotKey in ['startSnapshot','closeSnapshot'] do
       begin
-        if RecordRow.Find(IfThen(SnapshotKey='startSnapshot','startedAt','completedAt'))=nil then Continue;
-        SnapshotMillis:=RecordRow.Int64s[IfThen(SnapshotKey='startSnapshot','startedAt','completedAt')];
-        Boundary:=UnixToDateTime(SnapshotMillis div 1000,True);
-        BoundaryMillis:=(SnapshotMillis mod 1000)/MSecsPerDay;
-        Boundary:=Boundary+BoundaryMillis;
-        LakeKnown:=RecordRow.Get('active',False) and not Card.Get('jiraRestricted',False) and
-          JiraLakeBoundary(RecordId,Text(Card,'jiraPortableIssueKey'),Boundary,LakeList,LakeDone);
-        if LakeKnown and (LakeList='') then Continue;
+        BoundaryEstimate:=RecordRow.Find(IfThen(SnapshotKey='startSnapshot','startedAt','completedAt'));
+        if BoundaryEstimate is TJSONNumber then
+        begin
+          SnapshotMillis:=BoundaryEstimate.AsInt64;
+          Boundary:=UnixToDateTime(SnapshotMillis div 1000,True)+(SnapshotMillis mod 1000)/MSecsPerDay;
+        end
+        else if not (BoundaryEstimate is TJSONString) or
+          not TryISO8601ToDate(BoundaryEstimate.AsString,Boundary,True) then Continue;
+        LakeKnown:=not Card.Get('jiraRestricted',False) and
+          JiraLakeBoundary(RecordId,Text(Card,'jiraPortableIssueKey'),Boundary,LakeList,LakeDone,LakeMember);
+        if LakeKnown and not LakeMember then Continue;
+        BoundaryEstimate:=Estimate;
         if not LakeKnown then
         begin
         if HistoryUnavailable and (not HasObservation or (ObservedUpdated>Boundary)) then Continue;
@@ -16069,7 +16119,14 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         end else
         begin
           Done:=LakeDone;
-          SnapshotList:=Maps[1].Get(LakeList,'');
+          BoundaryEstimate:=nil;
+          if HasObservation and (ObservedUpdated<=Boundary) then
+          begin
+            BoundaryEstimate:=Estimate;
+            if LakeList='' then Done:=Card.Get('jiraObservedDone',False);
+          end;
+          BoundaryEstimate:=JiraLakeEstimate(Text(Card,'jiraPortableIssueKey'),Boundary,BoundaryEstimate);
+          if LakeList='' then SnapshotList:=ListId else SnapshotList:=Maps[1].Get(LakeList,'');
           if SnapshotList='' then
           begin
             SnapshotList:=NewId;
@@ -16084,7 +16141,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           Rows:=TJSONArray.Create;
           JiraSnapshotRows.Add(SprintId+':'+SnapshotKey,Rows);
         end;
-        if Estimate is TJSONNumber then RowEstimate:=Estimate.Clone else RowEstimate:=TJSONNull.Create;
+        if BoundaryEstimate is TJSONNumber then RowEstimate:=BoundaryEstimate.Clone else RowEstimate:=TJSONNull.Create;
         Rows.Add(TJSONObject.Create(['cardId',CardId,'listId',SnapshotList,'estimate',RowEstimate,
           'done',Done,'archived',Card.Get('archived',False)]));
       end;
