@@ -3853,7 +3853,7 @@ begin
   finally UserIds.Free; end;
 end;
 
-procedure PruneOpenProjectScopedLabels(Payload:TJSONObject);
+procedure PruneScopedIssueLabels(Payload:TJSONObject);
 var Cards,Labels:TJSONArray; Values:TJSONData; Used:TStringList; I,J:Integer;
 begin
   Cards:=Payload.Get('cards',TJSONArray(nil));
@@ -3876,7 +3876,7 @@ begin
   finally Used.Free; end;
 end;
 
-procedure SetOpenProjectExportReactions(Db:TWLDb; Payload:TJSONObject; const BoardId:string);
+procedure SetIssueExportReactions(Db:TWLDb; Payload:TJSONObject; const BoardId:string);
 var Comments:TJSONArray; Comment,SourceRow,Reaction:TJSONObject; Rows,Users:TWLRows;
   Row:TWLRow; Source,Key,Text,Emoji:string; I,J,K,Code:Integer; Data,SourceUsers:TJSONData;
   OutputRows,Names:TJSONArray; UCS:UnicodeString;
@@ -3992,9 +3992,9 @@ begin
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
   CreatedAt := Payload.Get('createdAt', '');
   ModifiedAt := Payload.Get('modifiedAt', '');
-  if (Format='openproject') and not Anonymize and
+  if MatchStr(Format,['openproject','jira']) and not Anonymize and
     ((Fields='') or ((Pos(',comments,',SelectedFields)>0) and (Pos(',people,',SelectedFields)>0))) then
-    SetOpenProjectExportReactions(T.Db,Payload,BoardId);
+    SetIssueExportReactions(T.Db,Payload,BoardId);
   if (Format='openproject') and ((Fields='') or (Pos(',dates,',SelectedFields)>0)) then
     SetOpenProjectExportTimestamps(Payload);
   FilterBoardExportFields(Payload, Fields,
@@ -4089,7 +4089,7 @@ begin
       begin
         ScopeBoardExport(Payload,LaneId,ListId,CardId,'',True);
         if Format='jira' then Payload.Add('_jiraScoped',True);
-        if Format='openproject' then PruneOpenProjectScopedLabels(Payload);
+        if MatchStr(Format,['openproject','jira']) then PruneScopedIssueLabels(Payload);
         PruneExportCardLinks(Payload);
       end;
       Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload,Anonymize,aRequest.QueryFields.Values['archived']='true');
@@ -8732,6 +8732,22 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     AddNamed(Labels,Name,'name',Name,'');
     Tags.Add(Name);
   end;
+  function JiraCommentParent(Rows:TJSONArray; const Ref:string; SelfIndex:Integer):string;
+  var K,Found:Integer;
+  begin
+    Result:='';
+    if Ref='' then Exit;
+    Found:=-1;
+    for K:=0 to Rows.Count-1 do
+      if (Rows.Items[K] is TJSONObject) and
+        (Str(Rows.Objects[K],'wekanCommentId')=Ref) and
+        (Trim(RichText(Rows.Objects[K].Find('body'),0))<>'') then
+      begin
+        if Found>=0 then Exit;
+        Found:=K;
+      end;
+    if (Found>=0) and (Found<>SelfIndex) then Result:=IntToStr(Found);
+  end;
   procedure AddDate(FromRow, ToRow: TJSONObject; const SourceKey, TargetKey: string);
   var DateText:string;
   begin
@@ -9521,13 +9537,22 @@ begin
         if Text='' then Continue;
         Person:=Obj(Entry,'author');
         Name:=Str(Person,'displayName');
-        if (Name<>'') and not AnsiStartsStr(Name+': ',Text) then Text:=Name+': '+Text;
+        if (Name<>'') and not AnsiStartsStr(Name+': ',Text) and
+          not ((Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and
+            (Str(Entry,'wekanCommentId')<>'')) then Text:=Name+': '+Text;
         if Name='' then Name:=Str(Person,'name');
         if Name='' then Name:=Str(Person,'emailAddress');
         if Name='' then Name:=Str(Person,'accountId');
         Author:=ImportAuthorIdentity(Authors,Name);
         Part:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Text]);
         if Author<>'' then Part.Add('userId',Author);
+        if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
+        begin
+          Name:=JiraCommentParent(TJSONArray(Data),Str(Entry,'wekanParentId'),J);
+          if Name<>'' then Part.Add('parentId',Id+':comment:'+Name);
+          Value:=Entry.Find('wekanReactions');
+          if Value is TJSONArray then Part.Add('openProjectReactions',Value.Clone);
+        end;
         Comments.Add(Part); AddDate(Entry,Part,'created','createdAt');
       end;
     end;
@@ -16178,11 +16203,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportCardChildren;
   var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent,Assignee,AssigneeSql:string;
     JournalMeta:TJSONObject; JournalValue:TJSONData; JournalField,MetaSql:string;
-    procedure ImportOpenProjectReactions(Entry:TJSONObject; const CommentId,CardId:string);
+    procedure ImportIssueReactions(Entry:TJSONObject; const CommentId,CardId:string);
     var Source,Authors,Row:TJSONData; Values:TJSONArray; RecordRow:TJSONObject;
       N,M,Code:Integer; Emoji:UnicodeString; Storage,Payload,Author:string; Users:TJSONArray; Duplicate:Boolean;
     begin
-      if (SourceFormat<>'openproject') or not IsShared(T.Db) then Exit;
+      if not MatchStr(SourceFormat,['jira','openproject']) or not IsShared(T.Db) then Exit;
       if (ScopedBoard<>'') and (ScopedFields<>'') and (Pos(',people,',','+ScopedFields+',')=0) then Exit;
       Source:=Entry.Find('openProjectReactions');
       if not (Source is TJSONArray) then Exit;
@@ -16243,7 +16268,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Sql:=Sql+'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt,extra_json) VALUES('+
         Id+','+Board+','+CardKey+','+QuotedStr(ImportedAuthor(Entry))+','+QuotedStr(Text(Entry,'text'))+','+QuotedStr(Parent)+','+
         ImportedDate(Entry,'createdAt',Stamp)+','+ImportedDate(Entry,'modifiedAt',Stamp)+','+MetaSql+'); ';
-      ImportOpenProjectReactions(Entry,Mapped(6,Text(Entry,'_id'),True),Mapped(2,Text(Entry,'cardId'),True));
+      ImportIssueReactions(Entry,Mapped(6,Text(Entry,'_id'),True),Mapped(2,Text(Entry,'cardId'),True));
       if (SourceFormat<>'') and (SourceFormat<>'wekan') then
         Sql:=Sql+'INSERT INTO activities(id,activityType,boardId,cardId,userId,createdAt,modifiedAt,data_json) VALUES('+
           QuotedStr(NewId)+',''addComment'','+Board+','+CardKey+','+QuotedStr(ImportedAuthor(Entry))+','+
@@ -17556,6 +17581,11 @@ begin
       begin
         Source:='openproject';
         Prepared:=OpenProjectImport(Document);
+      end
+      else if Document.Find('issues') is TJSONArray then
+      begin
+        Source:='jira';
+        Prepared:=JiraImport(Document);
       end
       else
         Prepared:=TJSONObject.Create(['board',Document.Clone]);

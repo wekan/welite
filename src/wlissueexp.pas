@@ -862,6 +862,10 @@ begin
         Name:=DisplayNames.Get(Row.Get('userId',''),'');
         if Name<>'' then Comment.Objects['author'].Add('displayName',Name);
         CopyDate(Row,Comment,'createdAt','created');
+        if Row.Get('_id','')<>'' then Comment.Add('wekanCommentId',Row.Strings['_id']);
+        if Row.Get('parentId','')<>'' then Comment.Add('wekanParentId',Row.Strings['parentId']);
+        if IncludePeople and (Row.Find('wekanReactions') is TJSONArray) then
+          Comment.Add('wekanReactions',Row.Find('wekanReactions').Clone);
         Replies.Add(Comment);
       end;
       if Replies.Count=0 then Fields.Delete('comment');
