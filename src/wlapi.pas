@@ -9358,6 +9358,8 @@ begin
       if Value is TJSONArray then Board.Add('jiraPortableSnapshots',Value.Clone);
       Value:=TJSONObject(Source).Find('wekanArchivedSprintSnapshotLists');
       if Value is TJSONArray then Board.Add('jiraPortableArchivedLists',Value.Clone);
+      Value:=TJSONObject(Source).Find('wekanSprintSnapshotLists');
+      if Value is TJSONArray then Board.Add('jiraPortableHistoryLists',Value.Clone);
     end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -15520,11 +15522,12 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     finally Extra.Free;Selected.Free;end;
   end;
   procedure RestoreJiraPortableSnapshots;
-  var Source,Allowed,Cards,Snapshot,Value:TJSONData; RecordRow,Row,Imported:TJSONObject; Selected:TJSONArray;
-    N,M,C:Integer; Id,Key,ListName,ListKey,CardKey,IssueKey:string; At:TDateTime; Boundary:TJSONData;
+  var Source,Allowed,Active,Cards,Snapshot,Value:TJSONData; RecordRow,Row,Imported:TJSONObject; Selected:TJSONArray;
+    N,M,C:Integer; ArchivedList,Declared:Boolean; Id,Key,ListName,ListKey,CardKey,IssueKey:string; At:TDateTime; Boundary:TJSONData;
   begin
     Source:=Input.Find('jiraPortableSnapshots');
     Allowed:=Input.Find('jiraPortableArchivedLists');
+    Active:=Input.Find('jiraPortableHistoryLists');
     if not (Source is TJSONArray) or (Arrays[2]=nil) then Exit;
     for N:=0 to Source.Count-1 do
     begin
@@ -15563,16 +15566,25 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           if CardKey='' then Break;
           ListName:=Text(Row,'listId');
           ListKey:=Maps[1].Get(ListName,'');
-          if (ListKey='') and (Allowed is TJSONArray) and (ListName<>'') then
-            for C:=0 to Allowed.Count-1 do
-              if (Allowed.Items[C] is TJSONString) and (Allowed.Items[C].AsString=ListName) then
-              begin
-                ListKey:=NewId;
-                Maps[1].Add(ListName,ListKey);
-                Sql:=Sql+'INSERT INTO lists(id,boardId,title,sort,createdAt,archived,archivedAt) VALUES('+
-                  QuotedStr(ListKey)+','+Board+','+QuotedStr(ListName)+',0,'+Stamp+',1,'+Stamp+'); ';
-                Break;
-              end;
+          if (ListKey='') and (ListName<>'') then
+          begin
+            ArchivedList:=False; Declared:=False;
+            if Active is TJSONArray then
+              for C:=0 to Active.Count-1 do
+                if (Active.Items[C] is TJSONString) and (Active.Items[C].AsString=ListName) then Declared:=True;
+            if Allowed is TJSONArray then
+              for C:=0 to Allowed.Count-1 do
+                if (Allowed.Items[C] is TJSONString) and (Allowed.Items[C].AsString=ListName) then
+                begin Declared:=True; ArchivedList:=True; end;
+            if Declared then
+            begin
+              ListKey:=NewId;
+              Maps[1].Add(ListName,ListKey);
+              Sql:=Sql+'INSERT INTO lists(id,boardId,title,sort,createdAt,archived,archivedAt) VALUES('+
+                QuotedStr(ListKey)+','+Board+','+QuotedStr(ListName)+',0,'+Stamp+','+
+                IfThen(ArchivedList,'1,'+Stamp,'0,NULL')+'); ';
+            end;
+          end;
           if ListKey='' then Break;
           Value:=Row.Find('estimate');
           if Value is TJSONNumber then Value:=Value.Clone else Value:=TJSONNull.Create;
@@ -17456,6 +17468,14 @@ begin
           Value:=Row.FindPath('scrum.category');
           if (Value is TJSONString) and
             ((Value.AsString='todo') or (Value.AsString='doing') or (Value.AsString='done')) then Name:=Value.AsString;
+        end;
+        if (SourceFormat='jira') and (TargetBoard='') then
+        begin
+          Value:=Input.Find('jiraPortableArchivedLists');
+          if Value is TJSONArray then
+            for I:=0 to Value.Count-1 do
+              if (Value.Items[I] is TJSONString) and (Value.Items[I].AsString=ListTitle) then
+              begin Row.Booleans['archived']:=True; Break; end;
         end;
         Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt,modifiedAt,color,width,archived,collapsed,wip_value,wip_enabled,wip_soft,scrum_category,archivedAt,updatedAt,cardsUseListColor,policy,split) VALUES('+
           QuotedStr(ListId)+','+Board+','+QuotedStr(LaneId)+','+

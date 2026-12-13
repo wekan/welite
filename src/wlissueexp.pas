@@ -598,9 +598,33 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     if Limits.Count>0 then Output.Add('wekanListLimits',Limits) else Limits.Free;
   end;
 
+  function IncludeJiraCard(Row:TJSONObject):Boolean;
+  var Records,Rows:TJSONArray; RecordRow,Boundary:TJSONObject; N,M:Integer; Key,Id:string;
+  begin
+    if IncludeArchived or not IsArchived(Row) then Exit(True);
+    if not IncludeScrum or Board.Get('_jiraScoped',False) then Exit(False);
+    Records:=Board.Get('scrumSprints',TJSONArray(nil));
+    if Records=nil then Exit(False);
+    Id:=Row.Get('_id','');
+    for N:=0 to Records.Count-1 do
+    begin
+      RecordRow:=Records.Objects[N];
+      for Key in ['startSnapshot','closeSnapshot'] do
+      begin
+        Boundary:=RecordRow.Get(Key,TJSONObject(nil));
+        if Boundary=nil then Continue;
+        Rows:=Boundary.Get('cards',TJSONArray(nil));
+        if Rows=nil then Continue;
+        for M:=0 to Rows.Count-1 do
+          if Rows.Objects[M].Get('cardId','')=Id then Exit(True);
+      end;
+    end;
+    Result:=False;
+  end;
+
   procedure AddJiraSprintCatalog;
   var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported,Portable,Boundary,Card,Historical:TJSONObject;
-    N,J:Integer; Key,ListName,IssueKey:string; Ordered,Archived:TStringList; Values,Rows:TJSONArray; Statuses:TJSONData;
+    N,J:Integer; Key,ListName,IssueKey:string; Ordered,Archived,History,Current:TStringList; Values,Rows:TJSONArray; Statuses:TJSONData;
   begin
     Source:=Board.Get('scrumSprints',TJSONArray(nil));
     if Source=nil then Exit;
@@ -610,6 +634,14 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     Statuses:=Board.Find('jiraProjectStatuses');
     if Statuses is TJSONArray then Output.Add('jiraProjectStatuses',Statuses.Clone);
     Archived:=TStringList.Create;
+    History:=TStringList.Create;
+    Current:=TStringList.Create;
+    History.Sorted:=True;
+    History.Duplicates:=dupIgnore;
+    Rows:=Board.Get('cards',TJSONArray(nil));
+    if Rows<>nil then
+      for N:=0 to Rows.Count-1 do
+        if Keys.Find(Rows.Objects[N].Get('_id',''))<>nil then Current.Add(Rows.Objects[N].Get('listId',''));
     Archived.Sorted:=True;
     Archived.Duplicates:=dupIgnore;
     Ordered:=TStringList.Create;
@@ -655,12 +687,13 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
             Card:=TJSONObject(Rows.Objects[J].Clone);
             IssueKey:=Keys.Get(Card.Get('cardId',''),'');
             ListName:=Lists.Get(Card.Get('listId',''),'');
-            if (ListName='') and (Historical<>nil) then
+            if (Historical<>nil) and (Historical.Find(Card.Get('listId',''))<>nil) then
             begin
               ListName:=Historical.Get(Card.Get('listId',''),'');
               if (IssueKey<>'') and (ListName<>'') then Archived.Add(ListName);
             end;
             if (IssueKey='') or (ListName='') then begin Card.Free; Continue; end;
+            if (Archived.IndexOf(ListName)>=0) or (Current.IndexOf(Card.Get('listId',''))<0) then History.Add(ListName);
             Card.Strings['cardId']:=IssueKey;
             Card.Strings['listId']:=ListName;
             Values.Add(Card);
@@ -680,7 +713,13 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
         for N:=0 to Archived.Count-1 do Values.Add(Archived[N]);
         Output.Add('wekanArchivedSprintSnapshotLists',Values);
       end;
-    finally Ordered.Free; Archived.Free; end;
+      if History.Count>0 then
+      begin
+        Values:=TJSONArray.Create;
+        for N:=0 to History.Count-1 do Values.Add(History[N]);
+        Output.Add('wekanSprintSnapshotLists',Values);
+      end;
+    finally Ordered.Free; Archived.Free; History.Free; Current.Free; end;
     if Catalog.Count>0 then Output.Add('jiraProjectSprints',Catalog) else Catalog.Free;
     if Snapshots.Count>0 then Output.Add('wekanSprintSnapshots',Snapshots) else Snapshots.Free;
   end;
@@ -796,6 +835,11 @@ begin
     IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
     Values:=Board.Arrays['lists'];
     IndexNames(Values,'title',Lists);
+    Row:=Board.Get('_jiraHistoricalLists',TJSONObject(nil));
+    if Row<>nil then
+      for I:=0 to Row.Count-1 do
+        if Lists.Find(Row.Names[I])=nil then Lists.Add(Row.Names[I],Row.Items[I].Clone);
+
     for I:=0 to Values.Count-1 do
     begin
       Row:=Values.Objects[I];
@@ -863,14 +907,14 @@ begin
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];
-      if IncludeArchived or not IsArchived(Card) then
+      if IncludeJiraCard(Card) then
         Keys.Add(Card.Get('_id',''),'WEKAN-'+IntToStr(Keys.Count+1));
     end;
     if IncludeScrum and not Board.Get('_jiraScoped',False) then AddJiraSprintCatalog;
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I]; Id:=Card.Get('_id','');
-      if IsArchived(Card) and not IncludeArchived then Continue;
+      if Keys.Find(Id)=nil then Continue;
       Names:=TJSONArray.Create;
       Fields:=TJSONObject.Create(['summary',Card.Get('title',''),'description',Card.Get('description',''),
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);

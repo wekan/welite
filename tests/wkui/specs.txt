@@ -843,6 +843,7 @@ jira-scrum-import.e2e.js: Jira Scrum metadata imports hidden, exports and surviv
 jira-scrum-import.e2e.js: Jira selective import respects issue field selections
 jira-scrum-import.e2e.js: Jira selective import separates checklists, parent cards and dependencies
 jira-scrum-import.e2e.js: Jira project release without issue assignments survives board import and JSON export
+jira-scrum-import.e2e.js: Jira board JSON retains sprint rows from an empty historical list
 jira-scrum-import.e2e.js: Jira unassigned future and closed sprints survive board JSON round trip
 jira-scrum-import.e2e.js: Jira imports sprint snapshots for issues unchanged at the boundary when changelogs are unavailable
 jira-scrum-import.e2e.js: Jira imports sprint completion from a status-category change date
