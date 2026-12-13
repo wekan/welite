@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- OpenProject board transfers preserve second-level effort, scheduling values, exact source timestamps, and workspace and category links. The shared macOS WebKit round trip also verified that a local list rename remains distinct from the original work-package status.
+
 - OpenProject board imports respect field selection. The shared macOS WebKit test verified Description, Dates, Custom Fields, People, Subtasks and Labels individually, including source parent references when Subtasks is excluded.
 
 - Board imports preserve public OpenProject journal changes as card comments. OpenProject exports reconstruct unchanged journal entries, and native backups preserve journal details while clearing old delivery IDs on restore. The shared macOS WebKit round trip also verified omission of internal activity and export of locally edited comments.

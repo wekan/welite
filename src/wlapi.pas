@@ -3853,6 +3853,37 @@ begin
   finally UserIds.Free; end;
 end;
 
+procedure SetOpenProjectExportTimestamps(Payload:TJSONObject);
+var Definitions,Cards,Values:TJSONArray; Definition,Card,Assignment,Settings:TJSONObject;
+  I,J,K:Integer; Id,Stamp:string;
+begin
+  Definitions:=Payload.Get('customFields',TJSONArray(nil));
+  Cards:=Payload.Get('cards',TJSONArray(nil));
+  if (Definitions=nil) or (Cards=nil) then Exit;
+  for I:=0 to Definitions.Count-1 do
+  begin
+    Definition:=Definitions.Objects[I];
+    if Definition.Get('name','')<>'OpenProject last updated' then Continue;
+    Settings:=Definition.Get('settings',TJSONObject(nil));
+    if (Settings<>nil) and (Settings.Get('openProjectScalarType','')<>'') then Continue;
+    Id:=Definition.Get('_id','');
+    for J:=0 to Cards.Count-1 do
+    begin
+      Card:=Cards.Objects[J];
+      Values:=Card.Get('customFields',TJSONArray(nil));
+      if Values=nil then Continue;
+      for K:=0 to Values.Count-1 do
+      begin
+        Assignment:=Values.Objects[K];
+        if Assignment.Get('_id','')<>Id then Continue;
+        Stamp:=Assignment.Get('value','');
+        if ExecRegExpr('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$',Stamp) then
+          Card.Strings['openProjectSourceUpdated']:=Stamp;
+      end;
+    end;
+  end;
+end;
+
 function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False; IncludeArchived:Boolean=False):string;
 var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:Boolean; Workflow:TJSONObject;
 begin
@@ -3883,6 +3914,8 @@ begin
   if Payload.Find('subtaskItems') = nil then Payload.Add('subtaskItems', TJSONArray.Create);
   CreatedAt := Payload.Get('createdAt', '');
   ModifiedAt := Payload.Get('modifiedAt', '');
+  if (Format='openproject') and ((Fields='') or (Pos(',dates,',SelectedFields)>0)) then
+    SetOpenProjectExportTimestamps(Payload);
   FilterBoardExportFields(Payload, Fields,
     MatchStr(Format,['mbox','enex']) or (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
@@ -7341,18 +7374,53 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
     try AddField(Key,Name,'text',TextValue); finally TextValue.Free; end;
   end;
 
+  function PreciseOpenProjectHours(Value:Double):TJSONData;
+  var Digits,Literal:string; Fraction,Scaled:Double; N,Digit:Integer;
+  begin
+    Fraction:=Value-Trunc(Value);
+    Digits:='';
+    for N:=1 to 25 do
+    begin
+      Scaled:=Fraction*10;
+      Digit:=Trunc(Scaled);
+      Digits:=Digits+Chr(Ord('0')+Digit);
+      Fraction:=Scaled-Digit;
+      if Fraction=0 then Break;
+    end;
+    Literal:=IntToStr(Trunc(Value))+'.'+Digits;
+    Result:=ExactFloatLiteral(Literal,Value);
+  end;
+
   procedure AddSourceFields;
-  var FieldKey,Raw:string; Data,Item:TJSONData; WorkHours:Double;
+  const DerivedDates:array[0..1] of string=('derivedStartDate','derivedDueDate');
+    DerivedEffort:array[0..1] of string=('derivedEstimatedTime','derivedRemainingTime');
+  var FieldKey,Raw,Caption:string; Data,Item:TJSONData; WorkHours:Double;
   begin
     AddSourceText('displayId','OpenProject work package identifier',Str(Package,'displayId'));
     AddSourceText('originSource','OpenProject origin source',Str(Package,'originSource'));
     AddSourceText('originId','OpenProject origin identifier',Str(Package,'originId'));
-    AddSourceText('derivedStartDate','Derived start date',Str(Package,'derivedStartDate'));
-    AddSourceText('derivedDueDate','Derived due date',Str(Package,'derivedDueDate'));
+    for FieldKey in DerivedDates do
+    begin
+      Raw:=Str(Package,FieldKey);
+      if not ExecRegExpr('^[0-9]{4}-[0-9]{2}-[0-9]{2}$',Raw) then Continue;
+      Caption:=IfThen(FieldKey='derivedStartDate','Derived start date','Derived due date');
+      AddSourceText(FieldKey,Caption,Raw+'T00:00:00.000Z');
+    end;
     Raw:=Str(Package,'parentDisplayId');
     if Raw='' then Raw:=Str(Obj(Links,'parent'),'displayId');
     AddSourceText('parentDisplayId','OpenProject source parent identifier',Raw);
-    AddSourceText('sourceType','OpenProject work package type',Str(Obj(Links,'type'),'title'));
+    Raw:=Str(Obj(Links,'type'),'title');
+    if Raw='' then Raw:=Str(Package,'type');
+    AddSourceText('sourceType','OpenProject work package type',Raw);
+    Raw:=Str(Obj(Links,'status'),'title');
+    if Raw='' then Raw:=Str(Package,'status');
+    AddSourceText('sourceStatus','OpenProject work package status',Raw);
+    AddSourceText('sourceCategory','OpenProject work package category',Str(Obj(Links,'category'),'title'));
+    AddSourceText('sourceWorkspace','OpenProject workspace name',Str(Obj(Links,'project'),'title'));
+    Raw:=Str(Package,'wekanSourceWorkspace');
+    if Raw='' then Raw:=Str(Obj(Links,'project'),'href');
+    if ExecRegExpr('^/api/v3/(projects|workspaces)/[1-9][0-9]{0,15}$',Raw) then
+      AddSourceText('sourceWorkspacePath','OpenProject source workspace path',Raw);
     AddSourceText('budget','OpenProject budget name',Str(Obj(Links,'budget'),'title'));
     AddSourceText('projectPhaseDefinition','OpenProject phase definition name',Str(Obj(Links,'projectPhaseDefinition'),'title'));
     AddSourceText('sourceAuthor','OpenProject author name',Str(Obj(Links,'author'),'title'));
@@ -7364,14 +7432,24 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
     end;
     Raw:=Str(Package,'duration');
     if Duration(Raw,WorkHours) then AddSourceText('duration','OpenProject scheduled duration',Raw);
-    if Duration(Str(Package,'derivedEstimatedTime'),WorkHours) then
-    begin
-      Item:=TJSONFloatNumber.Create(WorkHours);
-      try AddField('derivedEstimatedTime','Total estimated time (hours)','number',Item); finally Item.Free; end;
-    end;
+    for FieldKey in DerivedEffort do
+      if Duration(Str(Package,FieldKey),WorkHours) then
+      begin
+        Caption:=IfThen(FieldKey='derivedEstimatedTime','Total estimated time (hours)','Total remaining time (hours)');
+        Item:=PreciseOpenProjectHours(WorkHours);
+        try AddField(FieldKey,Caption,'number',Item); finally Item.Free; end;
+      end;
+    Data:=Package.Find('derivedPercentageDone');
+    if (Data is TJSONNumber) and (Data.AsFloat>=0) and (Data.AsFloat<=100) then
+      AddField('derivedPercentageDone','Total progress (%)','number',Data);
+    Data:=Package.Find('scheduleManually');
+    if Data is TJSONBoolean then AddField('scheduleManually','OpenProject manual scheduling','checkbox',Data);
+    Data:=Package.Find('ignoreNonWorkingDays');
+    if Data is TJSONBoolean then AddField('ignoreNonWorkingDays','OpenProject allow non-working days','checkbox',Data);
     Data:=Package.Find('readonly');
     if Data is TJSONBoolean then AddField('readonly','OpenProject read-only status','checkbox',Data);
-    Data:=Package.Find('position');
+    Data:=Package.Find('wekanSourceBacklogPosition');
+    if Data=nil then Data:=Package.Find('position');
     if (Data is TJSONNumber) and (Data.AsFloat>=0) and (Data.AsFloat<=1e12) and (Frac(Data.AsFloat)=0) then
       AddField('sourceBacklogPosition','OpenProject backlog position','number',Data);
   end;
@@ -7732,30 +7810,31 @@ var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded,
     end;
   end;
 
-  procedure ReadLabelLinks(const Key,Prefix,Legacy:string);
-  var Rows:TJSONData; K,N:Integer;
+  procedure AddOpenProjectLabel(Link:TJSONObject; const Prefix:string; ResolveVersion:Boolean);
+  var LabelName:string; N:Integer;
+  begin
+    LabelName:=Trim(Str(Link,'title'));
+    if (LabelName='') and ResolveVersion then LabelName:=VersionName(Link);
+    if LabelName='' then Exit;
+    LabelName:=Prefix+LabelName;
+    N:=0;
+    while (N<Tags.Count) and (Tags.Strings[N]<>LabelName) do Inc(N);
+    if N<Tags.Count then Exit;
+    AddNamed(Labels,LabelName,'name',LabelName,'');
+    Tags.Add(LabelName);
+  end;
 
-    procedure AddLabel(Link:TJSONObject; ResolveVersion:Boolean);
-    var LabelName:string;
-    begin
-      LabelName:=Trim(Str(Link,'title'));
-      if (LabelName='') and ResolveVersion then LabelName:=VersionName(Link);
-      if LabelName='' then Exit;
-      LabelName:=Prefix+LabelName;
-      N:=0;
-      while (N<Tags.Count) and (Tags.Strings[N]<>LabelName) do Inc(N);
-      if N<Tags.Count then Exit;
-      AddNamed(Labels,LabelName,'name',LabelName,'');
-      Tags.Add(LabelName);
-    end;
+  procedure ReadLabelLinks(const Key,Prefix,Legacy:string);
+  var Rows:TJSONData; K:Integer;
+
 
   begin
     if Links=nil then Exit;
     Rows:=Links.Find(Key);
-    if (Rows=nil) and (Legacy<>'') then AddLabel(Obj(Links,Legacy),False)
+    if (Rows=nil) and (Legacy<>'') then AddOpenProjectLabel(Obj(Links,Legacy),Prefix,False)
     else if Rows is TJSONArray then
       for K:=0 to Rows.Count-1 do
-        if Rows.Items[K] is TJSONObject then AddLabel(TJSONObject(Rows.Items[K]),Key='observedInVersions');
+        if Rows.Items[K] is TJSONObject then AddOpenProjectLabel(TJSONObject(Rows.Items[K]),Prefix,Key='observedInVersions');
   end;
 
 begin
@@ -7831,7 +7910,7 @@ begin
     for I:=0 to Packages.Count-1 do MergeSchema(Obj(Obj(Packages.Items[I],'_embedded'),'schema'));
     IndexPlanningResources('sprint',SprintResources);
     IndexPlanningResources('version',VersionResources);
-    ProjectTitle:='';
+    ProjectTitle:=Str(Obj(Obj(Source,'_links'),'self'),'title');
     for I:=0 to Packages.Count-1 do
     begin
       if not (Packages.Items[I] is TJSONObject) then raise EConvertError.Create('Invalid work package');
@@ -7843,6 +7922,7 @@ begin
       Links:=Obj(Package,'_links'); Embedded:=Obj(Package,'_embedded');
       if ProjectTitle='' then ProjectTitle:=Str(Obj(Links,'project'),'title');
       Name:=Str(Obj(Links,'status'),'title');
+      if Name='' then Name:=Str(Package,'status');
       if Name='' then Name:='Work packages';
       ListId:=Str(Obj(Links,'status'),'href');
       if ListId='' then ListId:=Name;
@@ -7958,7 +8038,7 @@ begin
         if Value is TJSONNull then AddField(Key,Name,'number',Value)
         else if Duration(Str(Package,Key),Hours) then
         begin
-          Value:=TJSONFloatNumber.Create(Hours);
+          Value:=PreciseOpenProjectHours(Hours);
           try AddField(Key,Name,'number',Value); finally Value.Free; end;
         end;
       end;
@@ -15502,6 +15582,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Seen.Add(FieldId);Data:=Field.Find('value');
         if (Data=nil) or (Data.JSONType=jtNull) then Literal:='NULL'
         else if not CustomValueLiteral(Data,Literal) then raise EConvertError.Create('Invalid imported custom-field value');
+        if (SourceFormat='openproject') and IsShared(T.Db) and (Data is TJSONFloatNumber) then
+          Literal:=QuotedStr(Data.AsJSON);
         Sql:=Sql+'INSERT INTO card_custom_field_values(cardId,customFieldId,value) VALUES('+
           QuotedStr(Id)+','+QuotedStr(FieldId)+','+Literal+'); ';
       end;
@@ -16196,7 +16278,8 @@ begin
         for Name in ['activities','attachments','comments','checklists','checklistItems','customFields','lists','swimlanes'] do
           if Input.Find(Name) = nil then Input.Add(Name, TJSONArray.Create);
         FilterBoardExportFields(Input, IfThen(ScopedBoard<>'',ScopedFields,aRequest.QueryFields.Values['fields']), True, False, True, True);
-      if (ScopedBoard<>'') and (SourceFormat='openproject') and
+      end;
+      if (SourceFormat='openproject') and
         ((ScopedFields='') or (Pos(',dates,',','+ScopedFields+',')>0)) then
       begin
         for I:=0 to Input.Arrays['cards'].Count-1 do
@@ -16219,7 +16302,6 @@ begin
         end;
       end;
 
-      end;
       MergeSubtasks;
       for I:=0 to High(Maps) do
       begin

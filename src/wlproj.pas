@@ -90,7 +90,7 @@ begin
     if TryStrToInt64(Text,Number) then Exit(TJSONInt64Number.Create(Number));
     Settings:=DefaultFormatSettings;Settings.DecimalSeparator:='.';Settings.ThousandSeparator:=#0;
     if not TryStrToFloat(Text,RealValue,Settings) or IsNan(RealValue) or IsInfinite(RealValue) then Invalid;
-    Exit(TJSONFloatNumber.Create(RealValue));
+    Exit(ExactFloatLiteral(Text,RealValue));
   end;
   Invalid;
 end;

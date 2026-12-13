@@ -10,6 +10,7 @@ function PlainDocument(const Sjson:string):string;
 // Shared strict UTF-8 validation for typed data and decoded identifiers.
 procedure CheckUtf8(const Text:string);
 // Strict parser retaining original numeric literals for other projection helpers.
+function ExactFloatLiteral(const Literal:string; Value:Double):TJSONData;
 function ExactObject(const Text:string):TJSONObject;
 // Strict plain JSON validation without inferring BSON integer widths.
 function CheckedJsonObject(const Text:string):TJSONObject;
@@ -33,6 +34,11 @@ function TExactNumber.Clone:TJSONData;
 begin Result:=TExactNumber.Create(Literal,AsFloat);end;
 function TExactNumber.IntegralLiteral:Boolean;
 begin Result:=(Pos('.',Literal)=0) and (Pos('e',LowerCase(Literal))=0);end;
+
+function ExactFloatLiteral(const Literal:string; Value:Double):TJSONData;
+begin
+  Result:=TExactNumber.Create(Literal,Value);
+end;
 
 const MaxBytes=16*1024*1024;MaxDepth=100;
 procedure Invalid;

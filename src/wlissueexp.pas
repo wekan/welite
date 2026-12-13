@@ -779,7 +779,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
       end;
       if Selected<>'' then Links.Add(Key,TJSONObject.Create(['title',Selected]));
     end;
-    procedure AddCollectionLinks(const Key,Prefix,Legacy:string);
+    procedure AddCollectionLinks(const Key,Prefix,Legacy:string; OutputLinks:TJSONObject);
     var Index:Integer; Title:string; Seen:TStringList; Categories:TJSONArray;
     begin
       Seen:=TStringList.Create;
@@ -796,8 +796,12 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
           Categories.Add(TJSONObject.Create(['title',Title]));
         end;
         if Categories.Count=0 then Exit;
-        if (Categories.Count=1) and (Legacy<>'') then Links.Add(Legacy,Categories.Items[0].Clone);
-        Links.Add(Key,Categories);
+        if (Categories.Count=1) and (Legacy<>'') then
+        begin
+          if OutputLinks.Find(Legacy)=nil then OutputLinks.Add(Legacy,Categories.Items[0].Clone)
+          else if OutputLinks.Objects[Legacy].Get('title','')=Categories.Objects[0].Get('title','') then Exit;
+        end;
+        OutputLinks.Add(Key,Categories);
         Categories:=nil;
       finally
         Categories.Free;
@@ -830,10 +834,10 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     end;
     AddSingleLink('projectPhase','OpenProject phase: ');
     AddSingleLink('priority','priority:');
-    AddCollectionLinks('targetVersions','version:','');
-    AddCollectionLinks('observedInVersions','observed-in:','');
-    AddCollectionLinks('labels','OpenProject label: ','');
-    AddCollectionLinks('categories','OpenProject category: ','category');
+    AddCollectionLinks('targetVersions','version:','',Links);
+    AddCollectionLinks('observedInVersions','observed-in:','',Links);
+    AddCollectionLinks('labels','OpenProject label: ','',Links);
+    AddCollectionLinks('categories','OpenProject category: ','category',Links);
     if Names.Count>0 then Entry.Add('wekanLabels',Names) else Names.Free;
     if Colors.Count>0 then Entry.Add('wekanLabelColors',Colors) else Colors.Free;
   end;
@@ -1022,14 +1026,59 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
     Result:=True;
   end;
 
+  procedure AddWorkDuration(Fields:TJSONObject; const Name,Key:string);
+  var Value:TJSONData; Hours:Double;
+  begin
+    Value:=Fields.Find(Name);
+    if not (Value is TJSONNumber) then Exit;
+    Hours:=Value.AsFloat;
+    if IsNan(Hours) or (Hours<0) or (Hours>1e12) then Exit;
+    Entry.Add(Key,'PT'+IntToStr(Round(Hours*3600))+'S');
+  end;
+
   procedure AddCustomFields;
-  var Fields:TJSONObject; K,N:Integer; Name,ExportKey,ScalarType:string; Assignments:TJSONArray; Assignment,Definition,Settings,Spec:TJSONObject; Raw:TJSONData;
+  const Flags:array[0..1] of string=('scheduleManually','ignoreNonWorkingDays');
+    DerivedDates:array[0..1] of string=('derivedStartDate','derivedDueDate');
+    ResourceLinks:array[0..4] of string=('budget','project','status','type','category');
+  var Fields:TJSONObject; K,N:Integer; Name,ExportKey,ScalarType,SourceKey,RemoteKey:string; Assignments:TJSONArray; Assignment,Definition,Settings,Spec:TJSONObject; Raw:TJSONData;
   begin
     if Definitions=nil then Exit;
     Fields:=ExportCardFields(Card,Definitions,ectJSON,True);
     try
-      AddDuration('estimatedTime','0.##',Fields.Find('Estimated time (hours)'),True);
-      AddDuration('remainingTime','0.##',Fields.Find('Remaining time (hours)'),True);
+      AddWorkDuration(Fields,'Estimated time (hours)','estimatedTime');
+      AddWorkDuration(Fields,'Remaining time (hours)','remainingTime');
+      AddWorkDuration(Fields,'Total estimated time (hours)','derivedEstimatedTime');
+      AddWorkDuration(Fields,'Total remaining time (hours)','derivedRemainingTime');
+      AddNumericField(Fields,'Total progress (%)','derivedPercentageDone',100);
+      AddNumericField(Fields,'OpenProject backlog position','wekanSourceBacklogPosition',1e12);
+      for RemoteKey in Flags do
+      begin
+        SourceKey:=IfThen(RemoteKey='scheduleManually','OpenProject manual scheduling','OpenProject allow non-working days');
+        Raw:=Fields.Find(SourceKey);
+        if Raw is TJSONBoolean then Entry.Add(RemoteKey,Raw.Clone);
+      end;
+      for RemoteKey in DerivedDates do
+      begin
+        SourceKey:=IfThen(RemoteKey='derivedStartDate','Derived start date','Derived due date');
+        Name:=Fields.Get(SourceKey,'');
+        if Length(Name)>=10 then Entry.Add(RemoteKey,Copy(Name,1,10));
+      end;
+      Name:=Fields.Get('OpenProject scheduled duration','');
+      if Name<>'' then Entry.Add('duration',Name);
+      Name:=Fields.Get('OpenProject source workspace path','');
+      if ExecRegExpr('^/api/v3/(projects|workspaces)/[1-9][0-9]{0,15}$',Name) then Entry.Add('wekanSourceWorkspace',Name);
+      for RemoteKey in ResourceLinks do
+      begin
+        case RemoteKey of
+          'budget': SourceKey:='OpenProject budget name';
+          'project': SourceKey:='OpenProject workspace name';
+          else SourceKey:='OpenProject work package '+RemoteKey;
+        end;
+        Name:=Fields.Get(SourceKey,'');
+        if Name='' then Continue;
+        Links.Delete(RemoteKey);
+        Links.Add(RemoteKey,TJSONObject.Create(['title',Name]));
+      end;
       Assignments:=Card.Get('customFields',TJSONArray(nil));
       if Assignments<>nil then
         for K:=0 to Assignments.Count-1 do
@@ -1266,7 +1315,8 @@ begin
         if Positions.Find(CardId)<>nil then
         begin
           Values:=Planning.Find('backlogRank');
-          if (Values is TJSONNumber) and (Values.AsFloat<>Positions.Integers[CardId]) then
+          if (Entry.Find('wekanSourceBacklogPosition')=nil) and (Values is TJSONNumber) and
+            (Values.AsFloat<>Positions.Integers[CardId]) then
             Entry.Add('wekanSourceBacklogPosition',Values.Clone);
         end;
         PlanningLink(Planning.Get('sprintId',''),'sprint',SprintLinks);
@@ -1276,7 +1326,11 @@ begin
       if Entry.Find('date')=nil then CopyDate(Card,Entry,'dueAt','dueDate');
       CopyDate(Card,Entry,'startAt','startDate');
       CopyDate(Card,Entry,'createdAt','createdAt');
-      CopyDate(Card,Entry,'modifiedAt','updatedAt');
+      if IncludeDates and (Card.Get('openProjectSourceUpdated','')<>'') then
+        Entry.Add('updatedAt',Card.Strings['openProjectSourceUpdated'])
+      else CopyDate(Card,Entry,'modifiedAt','updatedAt');
+      Name:=Lists.Get(Card.Get('listId',''),'');
+      if Name<>'' then Entry.Add('wekanListName',Name);
       CopyDate(Card,Entry,'endAt','wekanEndAt');
       CopyDate(Card,Entry,'receivedAt','wekanReceivedAt');
       if Card.Get('color','')<>'' then Entry.Add('wekanCardColor',Card.Strings['color']);
