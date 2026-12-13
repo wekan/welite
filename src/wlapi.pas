@@ -8052,6 +8052,7 @@ begin
 end;
 
 type EJiraScrumImport=class(EConvertError);
+  EJiraTimeImport=class(EConvertError);
 
 function JiraImport(const Source: TJSONData): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, Release, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
@@ -8185,10 +8186,10 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     if Tracking<>nil then Value:=Tracking.Find(NestedKey);
     if (Value=nil) or (Value.JSONType=jtNull) then Value:=JiraFields.Find(FlatKey);
     if (Value=nil) or (Value.JSONType=jtNull) then Exit;
-    if not (Value is TJSONNumber) then raise EConvertError.Create('Invalid Jira '+NestedKey);
+    if not (Value is TJSONNumber) then raise EJiraTimeImport.Create('Invalid Jira '+NestedKey);
     Seconds:=Value.AsFloat;
     if IsNan(Seconds) or IsInfinite(Seconds) or (Seconds<0) or (Seconds>9007199254740991) or
-      (Frac(Seconds)<>0) then raise EConvertError.Create('Invalid Jira '+NestedKey);
+      (Frac(Seconds)<>0) then raise EJiraTimeImport.Create('Invalid Jira '+NestedKey);
     Result:=TJSONFloatNumber.Create(Seconds/3600);
   end;
 
@@ -15840,6 +15841,7 @@ begin
       except
         on E:EExternalArchiveMissingData do raise;
         on E:EJiraScrumImport do raise;
+        on E:EJiraTimeImport do raise;
         else raise EConvertError.Create('Invalid board export');
       end;
       Value:=Body.Find('board');
@@ -16194,6 +16196,15 @@ begin
         raise Exception.Create('Board import failed');
       Committed:=True;
     except
+      on E:EJiraTimeImport do
+      begin
+        if not Quiet then
+        begin
+          Reply:=TJSONObject.Create(['error','invalid-jira-time','reason',E.Message]);
+          try SendJson(aResponse,Reply.AsJSON,400); finally Reply.Free; end;
+        end;
+        Exit;
+      end;
       on E:EJiraScrumImport do
       begin
         if not Quiet then
@@ -16241,7 +16252,7 @@ begin
     end;
     if MethodActor<>'' then
     begin
-      if (MethodFormat='jira') and (LossDetail='') then
+      if MatchStr(MethodFormat,['jira','wekan']) and (LossDetail='') then
       begin
         SendJson(aResponse,'{"result":"'+StringToJSONString(BoardId)+'"}');
         Exit;
@@ -17350,7 +17361,10 @@ function CopyViewBoard(const T:TWLTenant; const UserId,SrcId,Title:string; Inclu
 var
   CopyTitle,Sql,Permission,AdminOnly,PrivateOnly,RegistryGuard,Visibility: string;
   Policy:TFieldPolicy;
-  B, Rows, ListRows, CardRows: TWLRows;
+  B, Rows, ListRows, CardRows, EstimateRows: TWLRows;
+  EstimateRow:TWLRow;
+  FieldIndex:Integer;
+  OldField,NewField:string;
   swMap, listMap, cardMap: TStringList;
   SprintIds,ReleaseIds:TJSONObject;
   i: Integer;
@@ -17393,6 +17407,26 @@ begin
     ') WHERE id='+QuotedStr(NewBoard)+' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SrcId)+
     ' AND json_type(settings_json,''$.scrum'')=''object''); ';
 
+  EstimateRows:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards fb ON fb.customFieldId=f.id'+
+    ' WHERE fb.boardId='+QuotedStr(SrcId)+' AND f.type=''number'' AND json_extract(f.settings_json,''$.jiraTimeField'') IN (''original'',''remaining'');');
+  for FieldIndex:=0 to High(EstimateRows) do
+  begin
+    OldField:=QuotedStr(EstimateRows[FieldIndex][0]); NewField:=QuotedStr(NewId);
+    Sql:=Sql+'INSERT INTO custom_fields(id,name,sort,type,showOnCard,automaticallyOnCard,alwaysOnCard,'+
+      'showLabelOnMiniCard,showSumAtTopOfList,adminOnly,readOnly,createdAt,modifiedAt,settings_json) '+
+      'SELECT '+NewField+',name,sort,type,showOnCard,automaticallyOnCard,alwaysOnCard,showLabelOnMiniCard,'+
+      'showSumAtTopOfList,adminOnly,readOnly,createdAt,modifiedAt,settings_json FROM custom_fields WHERE id='+OldField+'; '+
+      'INSERT INTO custom_field_boards(customFieldId,boardId) VALUES('+NewField+','+QuotedStr(NewBoard)+'); '+
+      'INSERT INTO custom_field_card_kinds(customFieldId,kind) SELECT '+NewField+',kind FROM custom_field_card_kinds WHERE customFieldId='+OldField+'; ';
+    if IncludeScrum then
+      Sql:=Sql+'UPDATE boards SET settings_json=json_set(settings_json,''$.scrum.estimateSource'',''customField'','+
+        '''$.scrum.estimateCustomFieldId'','+NewField+') WHERE id='+QuotedStr(NewBoard)+
+        ' AND EXISTS(SELECT 1 FROM boards WHERE id='+QuotedStr(SrcId)+
+        ' AND json_extract(settings_json,''$.scrum.estimateCustomFieldId'')='+OldField+'); ';
+    SetLength(EstimateRows[FieldIndex],2);
+    EstimateRows[FieldIndex][1]:=NewField;
+  end;
+
   // members
   Rows := T.Db.Query(Format('SELECT userId,isAdmin FROM board_members WHERE boardId=%s AND isActive=1;', [QuotedStr(SrcId)]));
   for i := 0 to High(Rows) do
@@ -17411,7 +17445,7 @@ begin
       CardRows:=nil;
       if IncludeCards then CardRows:=T.Db.Query('SELECT id,title,description,listId,swimlaneId,userId,color,COALESCE(sort,0),'+
         'CASE WHEN json_type(extra_json,''$.scrum'')=''object'' THEN json_extract(extra_json,''$.scrum'') END '+
-        'FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND deletedAt IS NULL;');
+        ',COALESCE(spentTime,0) FROM cards WHERE boardId='+QuotedStr(SrcId)+' AND deletedAt IS NULL;');
       for i:=0 to High(ListRows) do listMap.Values[ListRows[i][0]]:=NewId;
       for i:=0 to High(CardRows) do cardMap.Values[CardRows[i][0]]:=NewId;
       if IncludeScrum then Sql:=Sql+CopyScrumPlanningSql(T.Db,SrcId,NewBoard,UserId,SprintIds,ReleaseIds,cardMap,listMap);
@@ -17459,12 +17493,16 @@ begin
           newCard := cardMap.Values[Rows[i][0]];
           Sql:=Sql+Format(
             'INSERT INTO cards(id,boardId,listId,swimlaneId,title,description,userId,color,sort,' +
-            'dateLastActivity,createdAt,modifiedAt) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);',
+            'dateLastActivity,createdAt,modifiedAt,spentTime) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);',
             [QuotedStr(newCard), QuotedStr(NewBoard),
              QuotedStr(listMap.Values[Rows[i][3]]), QuotedStr(swMap.Values[Rows[i][4]]),
              QuotedStr(Rows[i][1]), QuotedStr(Rows[i][2]), QuotedStr(Rows[i][5]),
              QuotedStr(Rows[i][6]), QuotedStr(Rows[i][7]),
-             QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(NowIso)]);
+             QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(NowIso), QuotedStr(Rows[i][9])]);
+          for EstimateRow in EstimateRows do
+            Sql:=Sql+'INSERT INTO card_custom_field_values(cardId,customFieldId,value) SELECT '+QuotedStr(newCard)+','+
+              EstimateRow[1]+',value FROM card_custom_field_values WHERE cardId='+QuotedStr(Rows[i][0])+
+              ' AND customFieldId='+QuotedStr(EstimateRow[0])+'; ';
           if IncludeScrum then Sql:=Sql+CopyCardScrumSql(Rows[i][8],newCard,NewBoard,SprintIds,ReleaseIds);
         end;
       Sql:=Sql+CopyBoardWorkflows(T.Db,SrcId,NewBoard,UserId)+'COMMIT;';

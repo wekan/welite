@@ -2596,7 +2596,7 @@ begin
     HtmlAttr(Words.Text('custom-fields', 'Custom Fields')) + '"><ul class="pop-over-list">';
   for i := 0 to High(R) do
   begin
-    if not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, R[i][0], False) then Continue;
+    if (CardId<>'') and not ViewFieldAllowed(Db, S.UserId, BoardId, CardId, R[i][0], False) then Continue;
     CanEdit := BoardAdmin;
     if CanEdit then
     begin
@@ -2665,9 +2665,9 @@ begin
         FieldFlag('readOnly', 'read-only-field', 'Read-only: every member sees the value, only board admins change it', R[i][8]) +
         '<p class="warning" role="alert" hidden></p><button class="primary wide" type="submit">' +
         E(Words.Text('save', 'Save')) + '</button>' +
-        '<button type="button" class="negate wide js-confirm-delete-custom-field" data-edit-popup="' + Popup +
+        IfThen(CardId<>'','<button type="button" class="negate wide js-confirm-delete-custom-field" data-edit-popup="' + Popup +
         '" data-delete-popup="delete-custom-field-' + IntToStr(i) + '">' + E(Words.Text('delete', 'Delete')) +
-        '</button></form></template>' +
+        '</button>','')+'</form></template>' +
         '<template class="js-pop-over-template" data-pop="delete-custom-field-' + IntToStr(i) + '" data-title="' +
         HtmlAttr(Words.Text('delete', 'Delete')) + '"><form class="js-delete-custom-field" method="post" action="/b/' +
         HtmlAttr(HTTPEncode(BoardId)) + '/cards/' + HtmlAttr(HTTPEncode(CardId)) + '/custom-fields/' +
@@ -2697,6 +2697,7 @@ begin
     '</select></label><div class="js-field-settings-stringtemplate" hidden><p class="quiet">' +
     E(Words.Text('custom-field-stringtemplate-context-hint','Use %{card.title}, %{board.title}, %{list.title}, or %{swimlane.title}.')) +
     '</p></div><button class="primary wide" type="submit">' + E(Words.Text('create', 'Create')) + '</button></form></template>' + Edits;
+  if CardId='' then Result:=Edits;
 end;
 
 // The kind of preview WeKan's attachmentViewer gives a file: a raster image
@@ -9081,6 +9082,8 @@ begin
       Details := Details + CardMenuPopups(Db, Words, S, BoardId, B[0][2], CardId, Card[0][0], Card[0][8], Card[0][9], CanExport) +
         IfThen(CanExport, BoardExportPopup(Words, BoardId, CardId, Card[0][9]), '');
   end;
+  if (Length(Card)=0) and BoardOwnAdmin(Db,S.UserId,BoardId) and BoardAllows(Db,BoardId,'allowsCustomFields') then
+    Details:=Details+CustomFieldsPopup(Db,Words,S,BoardId,'',BoardTitle);
   Details := Details + MemberPopups(Db, Words, S, BoardId);
   if CanExport then Details := Details + BoardExportPopup(Words, BoardId, '', '', True);
   if CanExport or Writable then
