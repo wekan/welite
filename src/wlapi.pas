@@ -572,7 +572,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 // A list soft-deleted with its cards in one batch (lists.softRemove).
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean=False):Integer;
 implementation
-uses wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
+uses wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
 
 // 17-char Mongo-style id (schema.sql convention)
 function NewId: string;
@@ -15014,12 +15014,36 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       finally Settings.Free;end;
     end;
   end;
+  procedure InitializeJiraCardFields(const Id:string);
+  var Models:TWLRows; Relations:TJSONArray; Relation:TJSONObject; N:Integer;
+    Physical,Document,Match,Applied:string;
+  begin
+    Models:=T.Db.Query('SELECT m.table_name FROM _wl_models m JOIN _ferretdb_collections c ON c.table_name=m.table_name '+
+      'WHERE m.name=''cards'' AND c.name=''cards'';');
+    if Length(Models)<>1 then raise EConvertError.Create('Missing card projection');
+    Physical:='"'+StringReplace(Models[0][0],'"','""',[rfReplaceAll])+'"';
+    Document:='"_ferretdb_sjson"';
+    Match:='json_extract('+Document+',''$._id'')='+QuotedStr(Id)+
+      ' AND json_extract('+Document+',''$.boardId'')='+Board;
+    Relations:=TJSONArray(GetJSON(RelationJson));
+    try
+      Relation:=nil;
+      for N:=0 to Relations.Count-1 do
+        if Relations.Objects[N].Get('table','')='card_custom_field_values' then Relation:=Relations.Objects[N];
+      if Relation=nil then raise EConvertError.Create('Missing card custom field projection');
+      Applied:='wl_relation(json('+Document+'),''{"op":"init","old":{},"values":{}}'','+QuotedStr(Relation.AsJSON)+')';
+      Sql:=Sql+'UPDATE '+Physical+' SET '+Document+'=CASE WHEN wl_storage('+QuotedStr(Models[0][0])+')=''blob'' '+
+        'THEN jsonb('+Applied+') ELSE '+Applied+' END WHERE '+Match+' AND json_type('+Document+',''$.customFields'') IS NULL; ';
+    finally Relations.Free; end;
+  end;
+
   procedure ImportCardFields(Entry:TJSONObject;const Id:string);
   var Fields,Data:TJSONData;Field:TJSONObject;Seen:TStringList;FieldId,Literal:string;K:Integer;
   begin
     Fields:=Entry.Find('customFields');
     if (Fields=nil) or (Fields.JSONType=jtNull) then Exit;
     if not (Fields is TJSONArray) then raise EConvertError.Create('Invalid imported custom-field values');
+    if (SourceFormat='jira') and (Fields.Count=0) and (Length(T.Db.Query('SELECT 1 FROM sqlite_master WHERE name=''cards'' AND type=''view'';'))=1) then InitializeJiraCardFields(Id);
     Seen:=TStringList.Create;
     try
       Seen.CaseSensitive:=True;

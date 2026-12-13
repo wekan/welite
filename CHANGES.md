@@ -10,7 +10,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira import field selection
 
-- Jira imports can select Dates and Custom Fields independently. A macOS WebKit check verified that Dates retains spent time and Custom Fields retains estimates. The check accepted the absent array SQLite returns when a card has no custom field values.
+- Jira imports can select Dates and Custom Fields independently. The SQLite bridge now preserves an explicit empty custom field array on imported Jira cards. The unchanged shared WebKit regression verified that Dates retains spent time and Custom Fields retains estimates.
 
 ## Scoped external exports
 

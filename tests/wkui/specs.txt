@@ -866,6 +866,7 @@ card-write-activities.e2e.js
 rtl-list-resize.e2e.js
 external-export-extras.e2e.js
 jira-time-import.e2e.js: Jira keeps votes and affected versions in their original JSON fields
+jira-time-import.e2e.js: Jira import section controls exclude estimates and spent time independently
 export-import-round-trip.e2e.js: Jira and OpenProject export card watchers only with people selected
 export-import-round-trip.e2e.js: External JSON exports follow list, swimlane and card scopes
 latin-card-archive.e2e.js: Latin card export popup has the translated action title
