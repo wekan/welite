@@ -148,8 +148,11 @@ Sandstorm grain backup ZIPs in configured roots open the same read-only
 database views when they contain a `data/files/db/wekan.sqlite`
 or `data/files/db/wekan.db`. The browser validates the ZIP entry and opens a
 private temporary database copy for the request. If the backup contains a
-WAL or a single-database hot rollback journal, SQLite recovers that copy
-before opening the read-only views.
+WAL or a hot rollback journal, SQLite recovers that copy before opening
+the read-only views. A rollback journal from a multi-database commit needs
+its matching super-journal under `data/files/db/` in the same archive. The
+viewer checks that the super-journal lists the WeKan rollback journal and
+recovers only the WeKan database.
 Filesystem attachment and
 avatar downloads read the corresponding entries from the same ZIP.
 
@@ -172,7 +175,7 @@ servers, Azurite for Azure Blob, and fake-gcs-server for Google Cloud Storage.
 
 ## Not done
 
-- Sandstorm grain backups that require a SQLite super-journal remain open.
+- Other archive layouts and journals whose referenced super-journal is absent remain unsupported.
 - Verified on native Linux aarch64, emulated Linux x86-64, and Apple Silicon macOS. Windows x86
   and x86-64 builds pass. The database-to-attachment-preview path passes in
   Linux Dillo and NetSurf at 640×480 and 320×480. Windows runtime, other targets and

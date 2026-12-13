@@ -794,6 +794,72 @@ begin
   finally ScopeOwners.Free; DirectoryCounts.Free; LegacyNames.Free; Paths.Free; Used.Free; Reader.Free; Archive.Free; end;
 end;
 
+// A present super-journal marks an interrupted commit. Validate its
+// relationship to the staged rollback journal, then detach the external
+// pathname so SQLite only recovers the private copy of WeKan's database.
+procedure PrepareGrainRollback(Archive: TUnZipper; Reader: TArchiveZipReader;
+  Sidecar: TFullZipFileEntry; const SidecarPath: string);
+const Magic = #$D9#$D5#$05#$F9#$20#$A1#$63#$D7;
+var Journal, SuperData: TStream; Trailer, SuperName, Target, Entry, Entries: RawByteString;
+  NameLength, Checksum, Actual: Cardinal; I, Start, Stop: Integer;
+  SuperEntry, Item: TFullZipFileEntry; Linked: Boolean;
+  function WordAt(const Data: RawByteString; Offset: Integer): Cardinal;
+  begin
+    Result := (Cardinal(Ord(Data[Offset])) shl 24) or (Cardinal(Ord(Data[Offset+1])) shl 16) or
+      (Cardinal(Ord(Data[Offset+2])) shl 8) or Cardinal(Ord(Data[Offset+3]));
+  end;
+begin
+  Journal := TFileStream.Create(SidecarPath, fmOpenReadWrite or fmShareExclusive);
+  try
+    SetLength(Trailer, 16);
+    Journal.Position := Journal.Size - Length(Trailer);
+    Journal.ReadBuffer(Trailer[1], Length(Trailer));
+    if Copy(Trailer, 9, 8) <> Magic then Exit;
+    NameLength := WordAt(Trailer, 1);
+    Checksum := WordAt(Trailer, 5);
+    if (NameLength = 0) or (NameLength > 4096) or (NameLength > Journal.Size-532) then
+      raise Exception.Create('Invalid super-journal reference');
+    SetLength(SuperName, NameLength);
+    Journal.Position := Journal.Size - 16 - NameLength;
+    Journal.ReadBuffer(SuperName[1], NameLength);
+    Actual := 0;
+    for I := 1 to Length(SuperName) do Inc(Actual, Ord(SuperName[I]));
+    if (Actual <> Checksum) or (Pos(#0, SuperName) > 0) then
+      raise Exception.Create('Invalid super-journal checksum');
+    Target := ExtractFileName(StringReplace(SuperName, '\', '/', [rfReplaceAll]));
+    if (Pos('-mj', Target) < 2) or (Pos(':', Target) > 0) then
+      raise Exception.Create('Invalid super-journal name');
+    SuperEntry := nil;
+    for I := 0 to Archive.Entries.Count - 1 do
+    begin
+      Item := Archive.Entries[I];
+      if Item.ArchiveFileName <> 'data/files/db/' + Target then Continue;
+      if (SuperEntry <> nil) or Item.IsLink or Item.IsDirectory or (Item.Size = 0) or (Item.Size > 65536) then
+        raise Exception.Create('Invalid backup super-journal');
+      SuperEntry := Item;
+    end;
+    if SuperEntry = nil then raise Exception.Create('Backup super-journal is missing');
+    SuperData := Reader.Extract(Archive, SuperEntry);
+    try
+      SetLength(Entries, SuperData.Size);
+      SuperData.ReadBuffer(Entries[1], Length(Entries));
+    finally SuperData.Free; end;
+    Start := 1;
+    Linked := False;
+    for Stop := 1 to Length(Entries) do
+      if Entries[Stop] = #0 then
+      begin
+        Entry := Copy(Entries, Start, Stop - Start);
+        if ExtractFileName(StringReplace(Entry, '\', '/', [rfReplaceAll])) =
+          ExtractFileName(Sidecar.ArchiveFileName) then Linked := True;
+        Start := Stop + 1;
+      end;
+    if not Linked or (Start <> Length(Entries) + 1) then
+      raise Exception.Create('Backup super-journal does not list the rollback journal');
+    Journal.Size := Journal.Size - 20 - NameLength;
+  finally Journal.Free; end;
+end;
+
 function GrainDatabase(Input: TStream; Extract: Boolean; out DatabasePath, SidecarPath: string; out RollbackJournal: Boolean): Boolean;
 const Prefix = 'data/files/db/wekan';
 var Archive: TUnZipper; Reader: TArchiveZipReader; Item, Database, Sidecar: TFullZipFileEntry;
@@ -859,8 +925,15 @@ begin
         begin
           Output := Reader.Extract(Archive, Sidecar);
           try SidecarPath := TPrivateTempStream(Output).ReleaseFile; finally Output.Free; end;
+          if RollbackJournal then PrepareGrainRollback(Archive, Reader, Sidecar, SidecarPath);
         end;
       except
+        if SidecarPath <> '' then
+        begin
+          DeleteFile(SidecarPath);
+          RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(SidecarPath)));
+          SidecarPath := '';
+        end;
         DeleteFile(DatabasePath);
         RemoveDir(ExcludeTrailingPathDelimiter(ExtractFilePath(DatabasePath)));
         DatabasePath := '';
