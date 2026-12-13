@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scoped external exports
 
+- The card export popup opens through the WeKan Popup API with its card scope. The shared Jira, OpenProject, Deck and Kanboard scope regression passed on macOS WebKit.
+
 - Kanboard JSON includes enabled hard WIP limits on selected lists, including empty lists. HTTP checks on macOS WebKit verified exports of an empty list with its limit and an empty swimlane.
 
 - Mailbox and Evernote downloads are available for boards and scoped selections. Mailbox export uses a synthetic sender and includes card comments as replies. Evernote export includes descriptions, checklist items, comments, tags and reminders. All nine shared external-export cases passed on macOS WebKit.
