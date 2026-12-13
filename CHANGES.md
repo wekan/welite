@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Read-only object downloads
 
+- Verified attachment and avatar downloads against Azurite and fake-gcs-server on macOS, with linked and CLI SQLite and with FerretDB running and stopped. The fixtures verified that source objects and WeKan data files were unchanged.
+
 - The WeKan data-folder viewer downloads attachments with nested object keys under the configured site prefix. Verified against a local S3 server on macOS with linked and CLI SQLite, both while FerretDB was running and after it stopped. The fixture verified that source objects and WeKan data files were unchanged.
 
 ## Card dependency History
