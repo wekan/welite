@@ -9004,6 +9004,19 @@ begin
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
     Lanes:=TJSONArray.Create; Board.Add('swimlanes',Lanes);
+    if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
+    begin
+      Data:=TJSONObject(Source).Find('wekanLists');
+      if Data is TJSONArray then
+        for J:=0 to Data.Count-1 do
+          if (Data.Items[J] is TJSONString) and (Trim(Data.Items[J].AsString)<>'') then
+            AddNamed(Lists,Data.Items[J].AsString,'title',Data.Items[J].AsString,'');
+      Data:=TJSONObject(Source).Find('wekanSwimlanes');
+      if Data is TJSONArray then
+        for J:=0 to Data.Count-1 do
+          if (Data.Items[J] is TJSONString) and (Trim(Data.Items[J].AsString)<>'') then
+            AddNamed(Lanes,Data.Items[J].AsString,'title',Data.Items[J].AsString,'');
+    end;
     Cards:=TJSONArray.Create; Board.Add('cards',Cards);
     Labels:=TJSONArray.Create; Board.Add('labels',Labels);
     Data:=nil;
@@ -16244,6 +16257,7 @@ begin
   TrelloHTTP:=aRequest.PathInfo='/import-trello';
   SourceFormat := aRequest.QueryFields.Values['source'];
   if aRequest.PathInfo='/api/boards/import/openproject' then SourceFormat:='openproject';
+  if aRequest.PathInfo='/api/boards/import/jira' then SourceFormat:='jira';
   if MethodActor<>'' then T:=Tenant
   else if not ApiTenant(aRequest,aResponse,T,TrelloHTTP or (SourceFormat<>''),
     (SourceFormat='azuredevops') or (SourceFormat='mslists')) then Exit;
@@ -16361,7 +16375,21 @@ begin
               else Body:=OpenProjectImport(Value);
             end
             else if SourceFormat='zenkit' then Body:=ZenkitImport(Value)
-            else if SourceFormat='jira' then Body:=JiraImport(Value)
+            else if SourceFormat='jira' then
+            begin
+              if aRequest.PathInfo='/api/boards/import/jira' then
+              begin
+                if not (Value is TJSONObject) then raise EConvertError.Create('Missing Jira request');
+                Input:=TJSONObject(Value);
+                Body:=JiraImport(Input.Find('board'));
+                Name:=Input.Get('membersMode','');
+                Body.Add('importPeopleAsActor',Name='me');
+                Body.Add('importPeopleAsPlaceholders',Name<>'me');
+                if Input.Find('membersMapping') is TJSONObject then
+                  Body.Add('importPeopleMapping',Input.Find('membersMapping').Clone);
+              end
+              else Body:=JiraImport(Value);
+            end
             else if SourceFormat='kanri' then Body:=KanriProjectImport(Value)
             else if SourceFormat='markdown' then Body:=MarkdownBoardImport(Value)
             else if SourceFormat='trello' then

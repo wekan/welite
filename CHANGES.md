@@ -30,6 +30,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Both shared Trello round-trip cases passed on macOS WebKit. JSON preserves checklists, comments, archived cards and numeric custom fields. ZIP preserves exact attachment bytes.
 
+## Jira board transfers
+
+- Jira board JSON imports through the REST API. A focused macOS WebKit round trip verified ordered lists and swimlanes, including empty containers, and export scoped to an empty list.
+
 ## OpenProject REST import
 
 - OpenProject JSON preserves local and linked dropdown options, list card-color inheritance, and comment threads and reactions in shared SQLite. The shared macOS WebKit round trip also verified that empty-list exports retain list settings and omit unused board labels.

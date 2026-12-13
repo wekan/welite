@@ -517,6 +517,22 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     if Versions.Count=0 then Fields.Delete('fixVersions');
   end;
 
+  procedure AddPortableContainers(const Collection,OutputKey:string);
+  var SourceRows,Names:TJSONArray; Container:TJSONObject; N:Integer; Title:string;
+  begin
+    SourceRows:=Board.Get(Collection,TJSONArray(nil));
+    if SourceRows=nil then Exit;
+    Names:=TJSONArray.Create;
+    for N:=0 to SourceRows.Count-1 do
+    begin
+      Container:=SourceRows.Objects[N];
+      if Container.Get('archived',False) then Continue;
+      Title:=Container.Get('title','');
+      if Title<>'' then Names.Add(Title);
+    end;
+    if Names.Count>0 then Output.Add(OutputKey,Names) else Names.Free;
+  end;
+
 begin
   Issues:=TJSONArray.Create;
   Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),
@@ -532,6 +548,8 @@ begin
   InvalidEstimateMapping:=False;
   NextField:=90001;
   try
+    AddPortableContainers('lists','wekanLists');
+    AddPortableContainers('swimlanes','wekanSwimlanes');
     IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);
     Values:=Board.Arrays['lists'];
     IndexNames(Values,'title',Lists);
@@ -631,6 +649,8 @@ begin
       end;
       Name:=Lanes.Get(Card.Get('swimlaneId',''),'');
       if Name<>'' then Issue.Add('wekanSwimlane',Name);
+      Name:=Lists.Get(Card.Get('listId',''),'');
+      if Name<>'' then Issue.Add('wekanListName',Name);
       Name:=Card.Get('color','');
       if Name<>'' then Issue.Add('wekanCardColor',Name);
       Name:=Card.Get('cardKind','');

@@ -981,6 +981,7 @@ begin
   HTTPRouter.RegisterRoute('/import-trello', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/boards/import', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/boards/import/openproject', rmPost, @ApiImportBoard);
+  HTTPRouter.RegisterRoute('/api/boards/import/jira', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/import/zip', rmPost, @ApiImportBoard);
   HTTPRouter.RegisterRoute('/api/users/:userId/boards', rmGet, @ApiUserBoards);
   HTTPRouter.RegisterRoute('/api/boards/:boardId', rmGet, @ApiBoard);
