@@ -3081,11 +3081,12 @@ var
                 CopyOffset:=(Iteration-1)*GroupWidth+
                   Max(0,Iteration-RepeatMin)-Ord(RepeatMin=0);
                 Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
-                // A trailing literal can terminate the repeat at the same
-                // position as an optional empty iteration. Keep the prior capture.
-                Capture.SkipEmptyIteration:=(StartAnchor or
+                // Optional empty iterations of an open repeat do not
+                // replace the previous consuming capture.
+                Capture.SkipEmptyIteration:=(StartAnchor or (RepeatMin=1) or
                   ((At<=Length(Pattern)) and (Pattern[At] in ['!',',',':',';','-']))) and
-                  (Atom.Maximum=MaxInt) and (OptionalMinWidth>0) and (Iteration>RepeatMin);
+                  (Atom.Maximum=MaxInt) and
+                  (OptionalMinWidth>0) and (Iteration>RepeatMin);
               end;
               Captures[CaptureIndex]:=Capture;
             end;
