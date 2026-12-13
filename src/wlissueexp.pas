@@ -598,6 +598,35 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     if Limits.Count>0 then Output.Add('wekanListLimits',Limits) else Limits.Free;
   end;
 
+  procedure AddJiraSprintCatalog;
+  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported:TJSONObject; N:Integer; DateText:string;
+  begin
+    Source:=Board.Get('scrumSprints',TJSONArray(nil));
+    if Source=nil then Exit;
+    Catalog:=TJSONArray.Create;
+    Snapshots:=TJSONArray.Create;
+    for N:=0 to Source.Count-1 do
+    begin
+      Sprint:=Source.Objects[N];
+      Row:=Sprints.Get(Sprint.Get('_id',''),TJSONObject(nil));
+      if Row=nil then Continue;
+      if Row.Get('state','')='future' then Catalog.Add(Row.Clone)
+      else if Sprint.Get('metadataOnly',False) then
+      begin
+        Exported:=TJSONObject(Row.Clone);
+        Exported.Delete('startDate');
+        CopyDate(Sprint,Exported,'plannedStart','startDate');
+        DateText:=Sprint.Get('startedAt','');
+        if (DateText<>'') and (DateText<>Sprint.Get('plannedStart','')) then
+          Exported.Add('activatedDate',DateText);
+        Catalog.Add(Exported);
+        Snapshots.Add(TJSONObject.Create(['id',Row.Get('id',''),'metadataOnly',True]));
+      end;
+    end;
+    if Catalog.Count>0 then Output.Add('jiraProjectSprints',Catalog) else Catalog.Free;
+    if Snapshots.Count>0 then Output.Add('wekanSprintSnapshots',Snapshots) else Snapshots.Free;
+  end;
+
   procedure AddJiraReleaseCatalog;
   var Source, Catalog:TJSONArray; Release, Version, Metadata:TJSONObject; N:Integer; Id, Key, Value:string;
   begin
@@ -725,13 +754,7 @@ begin
     if IncludeScrum then
     begin
       IndexSprints;
-      if not Board.Get('_jiraScoped',False) then
-      begin
-        Values:=TJSONArray.Create;
-        for I:=0 to Sprints.Count-1 do
-          if TJSONObject(Sprints.Items[I]).Get('state','')='future' then Values.Add(Sprints.Items[I].Clone);
-        if Values.Count>0 then Output.Add('jiraProjectSprints',Values) else Values.Free;
-      end;
+      if not Board.Get('_jiraScoped',False) then AddJiraSprintCatalog;
     end;
     Values:=Board.Get('scrumReleases',TJSONArray(nil));
     if Values<>nil then for I:=0 to Values.Count-1 do

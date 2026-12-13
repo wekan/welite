@@ -3785,7 +3785,7 @@ begin
     Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
       Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field(LifecycleField)+','+
       Field('provenance.system')+','+Field('provenance.recordId')+','+
-      Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+','+Field('startedAt')+' FROM '+TableName+
+      Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+','+Field('startedAt')+','+Field('startSnapshot')+','+Field('closeSnapshot')+' FROM '+TableName+
       ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+
       IfThen(Jira and (CollectionName='scrumReleases'),'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
@@ -3805,7 +3805,11 @@ begin
       if Jira then
       begin
         Document.Add(LifecycleField,PlanningDate(Row[6]));
-        if CollectionName='scrumSprints' then Document.Add('startedAt',PlanningDate(Row[11]));
+        if CollectionName='scrumSprints' then
+        begin
+          Document.Add('startedAt',PlanningDate(Row[11]));
+          if Row[2]='closed' then Document.Add('metadataOnly',(Row[12]='') and (Row[13]=''));
+        end;
         if Row[7]='jira' then Document.Add('jiraId',Row[8]);
         if (CollectionName='scrumReleases') and (Row[7]='wekan') then Document.Add('wekanRecordId',Row[8]);
       end;
@@ -9237,9 +9241,36 @@ begin
       Data:=TJSONObject(Source).Find('jiraProjectSprints');
       if Data is TJSONArray then
         for I:=0 to Data.Count-1 do
-          if (Data.Items[I] is TJSONObject) and
-            (LowerCase(Str(TJSONArray(Data).Objects[I],'state'))='future') then
-            ReadSprint(Data.Items[I],'/jiraProjectSprints/'+IntToStr(I));
+        begin
+          if not (Data.Items[I] is TJSONObject) then Continue;
+          Entry:=TJSONArray(Data).Objects[I];
+          Kind:=LowerCase(Str(Entry,'state'));
+          if Kind='future' then
+          begin ReadSprint(Entry,'/jiraProjectSprints/'+IntToStr(I)); Continue; end;
+          if Kind<>'closed' then Continue;
+          Value:=Entry.Find('id');
+          if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) then Continue;
+          Key:=Value.AsString;
+          Name:=Trim(Str(Entry,'name'));
+          if (Name='') or not ExecRegExpr('^[0-9]+$',Key) or (SprintLookup.Find(Key)<>nil) then Continue;
+          Value:=TJSONObject(Source).Find('wekanSprintSnapshots');
+          if not (Value is TJSONArray) then Continue;
+          for J:=0 to Value.Count-1 do
+          begin
+            if not (Value.Items[J] is TJSONObject) then Continue;
+            Part:=TJSONArray(Value).Objects[J];
+            if (Str(Part,'id')<>Key) or not Part.Get('metadataOnly',False) then Continue;
+            SprintLookup.Add(Key,True);
+            Part:=TJSONObject.Create(['recordId',Key,'name',Name,'goal',Str(Entry,'goal'),'closed',True,'metadataOnly',True]);
+            Sprints.Add(Part);
+            AddDate(Entry,Part,'startDate','plannedStart');
+            AddDate(Entry,Part,'endDate','plannedEnd');
+            AddDate(Entry,Part,'activatedDate','startedAt');
+            if Part.Find('startedAt')=nil then AddDate(Entry,Part,'startDate','startedAt');
+            AddDate(Entry,Part,'completeDate','completedAt');
+            Break;
+          end;
+        end;
     end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
     Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -15427,6 +15458,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         if Closed then
         begin
           Doc.Strings['state']:='closed';
+          if Entry.Get('metadataOnly',False) then
+          begin
+            for Key in ['startedAt','completedAt'] do
+            begin
+              DateValue:=Entry.Find(Key);
+              if (DateValue is TJSONString) and TryISO8601ToDate(DateValue.AsString,At,True) then
+                Doc.Add(Key,DateTimeToUnix(At,True)*1000+MilliSecondOf(At));
+            end;
+          end else
+          begin
           Doc.Add('startedAt',Entry.Find('startedAt').Clone);
           Doc.Add('completedAt',Entry.Find('completedAt').Clone);
           for Key in ['startSnapshot','closeSnapshot'] do
@@ -15453,6 +15494,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             Doc.Add(Key,Snapshot);
             if EstimateFieldId='' then Snapshot.Add('estimateCustomFieldId',TJSONNull.Create)
             else Snapshot.Add('estimateCustomFieldId',EstimateFieldId);
+          end;
           end;
         end;
         for Key in ['plannedStart','plannedEnd'] do
@@ -15529,7 +15571,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     for I:=0 to Records.Count-1 do
     begin
       RecordRow:=Records.Objects[I];
-      if not RecordRow.Get('closed',False) then Continue;
+      if not RecordRow.Get('closed',False) or RecordRow.Get('metadataOnly',False) then Continue;
       RecordId:=Text(RecordRow,'recordId');
       SprintId:=ImportedSprints.Get(RecordId,'');
       if SprintId='' then Continue;

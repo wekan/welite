@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira board transfers preserve explicitly catalog-only closed sprints, including separate planned and actual start dates and completion dates. A macOS WebKit round trip verified that their snapshots remain absent.
+
 - Jira board transfers retain future sprints with no issue assignments. A macOS WebKit round trip verified duplicate source IDs and omission when Scrum is excluded.
 
 - Preserve the source board name when importing Jira JSON. The shared macOS WebKit test verified the board name and omission of Scrum metadata when the import toggle is cleared.
