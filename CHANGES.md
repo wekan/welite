@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Keyboard and date History
+
+- All 69 shared macOS WebKit cases passed, covering keyboard undo after list deletion, restoration of date-valued custom fields without changing text values, and retrying or forgetting unanswered History requests in 67 locales.
+
 ## Sandstorm backup recovery
 
 - The macOS HTTP suite verified WAL recovery and avatar downloads from single-directory grain ZIPs. Both linked and CLI SQLite used files from the database directory and ignored same-named files at the archive root.
