@@ -26,6 +26,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - Jira imports can select Dates and Custom Fields independently. The SQLite bridge now preserves an explicit empty custom field array on imported Jira cards. The unchanged shared WebKit regression verified that Dates retains spent time and Custom Fields retains estimates.
 
+## Trello round trips
+
+- Both shared Trello round-trip cases passed on macOS WebKit. JSON preserves checklists, comments, archived cards and numeric custom fields. ZIP preserves exact attachment bytes.
+
 ## Scoped external exports
 
 - Jira imports and exports preserve numeric votes and affected versions in their native JSON fields. Direct Jira imports return the board ID, and the shared round-trip case passed on macOS WebKit.
