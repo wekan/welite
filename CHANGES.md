@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## String Template capture rendering
+
+- The shared macOS WebKit test verified the inner named capture from a long variable-width group in an open-ended nullable repeat, on both minicards and card details.
+
 ## Spent time History
 
 - Card History displays full-precision spent-time values using the same number formatting as History snapshots. All 147 shared macOS WebKit cases passed, covering undo and redo between fractional hours and zero, move reasons, retained activity, exact timestamps, and time reports and their exports across 143 locale cases.
