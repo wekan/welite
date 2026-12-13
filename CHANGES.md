@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Sandstorm backup recovery
 
+- The macOS HTTP suite verified that a grain ZIP with `wekan.db` and `wekan.db-wal` exposes committed WAL data through linked and CLI SQLite, while a mismatched `wekan.sqlite-wal` is refused.
+
 - The macOS HTTP suite verified recovery of grain ZIPs containing `wekan.db` and `wekan.db-journal` with linked and CLI SQLite. It also verified refusal when the backup instead pairs `wekan.db` with a `wekan.sqlite-journal` sidecar.
 
 - Verified relocated grain backups on macOS with linked and CLI SQLite. The fixtures cover retained Unix and Windows journal paths, including a short-name rollback journal. Recovery uses the archived files and leaves the source files untouched.

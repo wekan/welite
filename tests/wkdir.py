@@ -179,10 +179,17 @@ def make_tree(tmp, ferret):
         connection.commit()
         assert b'Only in the backup WAL' not in database.read_bytes()
         source_wal = next(wal_fixture.glob('*wal'))
-        for filename in ('wekan.sqlite-wal', 'wekan.wal'):
+        for database_name, filename in (
+            ('wekan.sqlite', 'wekan.sqlite-wal'),
+            ('wekan.sqlite', 'wekan.wal'),
+            ('wekan.db', 'wekan.db-wal'),
+        ):
             with zipfile.ZipFile(weddy / (filename + '.zip'), 'w') as archive:
-                archive.write(database, 'data/files/db/wekan.sqlite')
+                archive.write(database, 'data/files/db/' + database_name)
                 archive.write(source_wal, 'data/files/db/' + filename)
+        with zipfile.ZipFile(weddy / 'grain-mismatched-wal.zip', 'w') as archive:
+            archive.write(database, 'data/files/db/wekan.db')
+            archive.write(source_wal, 'data/files/db/wekan.sqlite-wal')
     finally:
         connection.close()
     rollback_fixture = tmp / 'grain-rollback-fixture'
@@ -451,7 +458,8 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         bad_grain = '/wekan/boards?' + urlencode(dict(root='0', grain='grain-wal.zip', sessionId=admin))
         assert request('GET', bad_grain)[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-invalid-wal.zip'))[0] == 404
-        for filename in ('wekan.sqlite-wal.zip', 'wekan.wal.zip'):
+        assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-mismatched-wal.zip'))[0] == 404
+        for filename in ('wekan.sqlite-wal.zip', 'wekan.wal.zip', 'wekan.db-wal.zip'):
             grain_wal_url = '/wekan/boards?' + urlencode(dict(root='0', grain=filename, sessionId=admin))
             status, _, recovered = request('GET', grain_wal_url)
             assert status == 200 and b'Only in the backup WAL' in recovered and b'Second domain board' not in recovered
