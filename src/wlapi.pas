@@ -9358,7 +9358,7 @@ begin
       Definitions.Add(TJSONObject.Create(['_id',EstimateId,'name',Name,'type','number','sort',0,
         'settings',TJSONObject.Create(['jiraEstimateFieldId',EstimateId,'jiraEstimateUnit',EstimateUnit])]));
     end;
-    Title:='';
+    Title:=Trim(Str(Obj(Source,'board'),'name'));
     for I:=0 to Issues.Count-1 do
     begin
       if not (Issues.Items[I] is TJSONObject) then raise EConvertError.Create('Invalid Jira issue');
