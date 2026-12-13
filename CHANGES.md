@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Scoped Jira imports restore closed sprint snapshots in an existing board and remap estimates and historical lists without changing the imported cards’ destination. Scrum-only export skips snapshots that need an excluded estimate field. The full shared macOS WebKit round trip passed.
+
 - Closed Jira sprint imports use issue changelogs to recover past membership, status, and estimates at the sprint boundaries. A single-card Jira export carries the referenced sprint and only the exported card’s snapshot rows. The macOS WebKit import and reimport checks passed in both apps.
 
 - Direct Jira imports can assign people to the importing user, create disabled placeholders, or map Jira identities to existing account IDs. A shared macOS WebKit test exercised all three modes.

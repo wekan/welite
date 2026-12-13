@@ -850,6 +850,7 @@ jira-scrum-import.e2e.js: Jira imports sprint completion from a status-category 
 jira-scrum-import.e2e.js: Jira imports historical sprint status IDs into archived lists when needed
 jira-scrum-import.e2e.js: Jira active sprint commitment survives board JSON export and import
 jira-scrum-import.e2e.js: Jira Data Lake historical estimates survive board JSON export and import
+jira-scrum-import.e2e.js: Jira Scrum-only import reconstructs a sprint commitment after a card moved out
 jira-estimate-import.e2e.js
 weddy-specs/jira-people-api.e2e.js
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies

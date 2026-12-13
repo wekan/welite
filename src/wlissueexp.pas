@@ -708,11 +708,24 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
         begin
           Boundary:=Sprint.Get(Key,TJSONObject(nil));
           if Boundary=nil then Continue;
+          if (Boundary.Get('estimateSource','')='customField') and
+            ((EstimateKey='') or (Boundary.Get('estimateCustomFieldId','')<>EstimateId)) then Continue;
           Rows:=Boundary.Get('cards',TJSONArray(nil));
           if Rows=nil then Continue;
           Values:=TJSONArray.Create;
           Snapshot:=TJSONObject.Create(['at',Boundary.Get('at',''),'partial',True,'cards',Values]);
           Portable.Add(Key,Snapshot);
+          if Boundary.Get('estimateSource','')='customField' then
+          begin
+            Snapshot.Add('estimateSource','customField');
+            Snapshot.Add('estimateCustomFieldId','jira-estimate');
+          end
+          else if Boundary.Get('estimateSource','')='poker' then
+          begin
+            Snapshot.Add('estimateSource','poker');
+            Snapshot.Add('estimateCustomFieldId',TJSONNull.Create);
+          end;
+          if Boundary.Find('unit')<>nil then Snapshot.Add('unit',Boundary.Find('unit').Clone);
           Total:=0; Missing:=0;
           for J:=0 to Rows.Count-1 do
           begin

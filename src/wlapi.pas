@@ -15708,7 +15708,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
   procedure RestoreJiraPortableSnapshots;
   var Source,Allowed,Active,Cards,Snapshot,Value:TJSONData; RecordRow,Row,Imported:TJSONObject; Selected:TJSONArray;
-    N,M,C:Integer; ArchivedList,Declared:Boolean; Id,Key,ListName,ListKey,CardKey,IssueKey:string; At:TDateTime; Boundary:TJSONData;
+    N,M,C:Integer; DestinationLists:TWLRows; ArchivedList,Declared:Boolean; Id,Key,ListName,ListKey,CardKey,IssueKey:string; At:TDateTime; Boundary:TJSONData;
   begin
     Source:=Input.Find('jiraPortableSnapshots');
     Allowed:=Input.Find('jiraPortableArchivedLists');
@@ -15751,6 +15751,17 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           if CardKey='' then Break;
           ListName:=Text(Row,'listId');
           ListKey:=Maps[1].Get(ListName,'');
+          if (TargetBoard<>'') and (ListKey='') and (ListName<>'') then
+          begin
+            DestinationLists:=T.Db.Query('SELECT id FROM lists WHERE boardId='+Board+
+              ' AND title='+QuotedStr(ListName)+' AND deletedAt IS NULL ORDER BY archived,sort,id LIMIT 1;');
+            if Length(DestinationLists)=1 then
+            begin
+              ListKey:=DestinationLists[0][0];
+              Guard:=Guard+' AND EXISTS(SELECT 1 FROM lists WHERE id='+QuotedStr(ListKey)+
+                ' AND boardId='+Board+' AND title='+QuotedStr(ListName)+' AND deletedAt IS NULL)';
+            end;
+          end;
           if (ListKey='') and (ListName<>'') then
           begin
             ArchivedList:=False; Declared:=False;
@@ -17588,6 +17599,22 @@ begin
           if Input.Find(Name) = nil then Input.Add(Name, TJSONArray.Create);
         FilterBoardExportFields(Input, IfThen(ScopedBoard<>'',ScopedFields,aRequest.QueryFields.Values['fields']), True, False, True, True);
       end;
+      if (TargetBoard<>'') and (SourceFormat='jira') then
+      begin
+        if (ScopedFields<>'') and (Pos(',scrum,',','+ScopedFields+',')=0) then
+        begin
+          Input.Delete('jiraSprints');
+          Input.Delete('jiraReleases');
+          Input.Delete('jiraPortableSnapshots');
+        end
+        else
+          for I:=0 to Input.Arrays['customFields'].Count-1 do
+          begin
+            Row:=Input.Arrays['customFields'].Objects[I];
+            Value:=Row.FindPath('settings.jiraEstimateUnit');
+            if Value is TJSONString then Row.Strings['name']:='Jira estimate ('+Value.AsString+')';
+          end;
+      end;
       if (SourceFormat='openproject') and
         ((ScopedFields='') or (Pos(',dates,',','+ScopedFields+',')>0)) then
       begin
@@ -17638,7 +17665,11 @@ begin
       begin
         RegistryGuard := '1';
         Policy := TFieldPolicy.Create(T.Db, Actor, TargetBoard, '');
-        try Permission := Policy.ScopeBoardExpression(True); finally Policy.Free; end;
+        try
+          if (SourceFormat='jira') and (Input.Find('jiraSprints') is TJSONArray) and
+            (Input.Arrays['jiraSprints'].Count>0) then Permission:=Policy.ScopeAdminExpression(True)
+          else Permission := Policy.ScopeBoardExpression(True);
+        finally Policy.Free; end;
       end;
       ReadImportPolicy;
       Rows:=T.Db.Query('SELECT '+Permission+';');
@@ -18018,6 +18049,8 @@ begin
             else if I=1 then Reply.Add(Collections[I],CreatedLists)
             else Reply.Add(Collections[I],Arrays[I].Count);
           end;
+        if (SourceFormat='jira') and (ImportedSprints.Count>0) then
+          Reply.Add('scrumSprints',ImportedSprints.Count);
         SendJson(aResponse,'{"result":'+Reply.AsJSON+'}');
       finally Reply.Free; end;
       Exit;
@@ -18704,7 +18737,23 @@ begin
             if Options.Items[I] is TJSONString then Text:=Text+','+Options.Items[I].AsString;
           for Identity in ['activities','attachments','subtaskItems'] do
             if Part.Find(Identity)=nil then Part.Add(Identity,TJSONArray.Create);
-          FilterBoardExportFields(Part,Text,True,False,True,True);
+          Mapping:=nil;
+          if OpenProjectFieldSelected(Options,'scrum') and not OpenProjectFieldSelected(Options,'custom-fields') then
+            for I:=0 to Part.Arrays['customFields'].Count-1 do
+            begin
+              ResultRow:=Part.Arrays['customFields'].Objects[I];
+              if ResultRow.FindPath('settings.jiraEstimateFieldId')=nil then Continue;
+              Mapping:=ResultRow.Clone;
+              Break;
+            end;
+          try
+            FilterBoardExportFields(Part,Text,True,False,True,True);
+            if Mapping<>nil then
+            begin
+              Part.Arrays['customFields'].Add(Mapping);
+              Mapping:=nil;
+            end;
+          finally Mapping.Free; end;
           if not OpenProjectFieldSelected(Options,'scrum') then
           begin Part.Delete('jiraSprints'); Part.Delete('jiraReleases'); end;
           if not OpenProjectFieldSelected(Options,'people') and (Doc.Find('importedAuthors') is TJSONObject) then
