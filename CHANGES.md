@@ -942,6 +942,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Board Excel export coverage
 
+- Board document downloads send an extended UTF-8 filename alongside the existing filename. All five Excel export cases passed against WeLite on macOS WebKit.
+
 - All four shared board Excel export cases passed in macOS WebKit on
   both apps. They verify the board-menu download, both public workbook
   layouts, access checks for private boards, and HTTP 404 for missing

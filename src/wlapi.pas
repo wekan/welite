@@ -5333,7 +5333,8 @@ begin
       Filename := Filename + '.xlsx';
       aResponse.ContentType := 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     end;
-    aResponse.SetCustomHeader('Content-Disposition', 'attachment; filename="' + Filename + '"');
+    aResponse.SetCustomHeader('Content-Disposition', 'attachment; filename="' + Filename +
+      '"; filename*=UTF-8' + Chr(39) + Chr(39) + Filename);
     aResponse.SetCustomHeader('Cache-Control', 'private, no-store');
     aResponse.SetCustomHeader('Referrer-Policy', 'no-referrer');
     Output.Position := 0;
