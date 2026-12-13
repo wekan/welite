@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- When Jira changelogs are unavailable, partial sprint snapshots use issues whose update timestamps precede the boundary and whose status is visible. The shared macOS WebKit regression verified snapshot membership and completion.
+
 - Closed Jira sprint snapshots can use a Done category change date when resolution is unavailable. The shared macOS WebKit regression verified completion before and after the sprint boundary.
 
 - Closed Jira sprints with assigned issues retain both planned and actual start dates. The macOS WebKit round trip also verified that the start snapshot uses the actual activation time.

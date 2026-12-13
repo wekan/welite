@@ -9569,6 +9569,17 @@ begin
       for Key in ['startAt','receivedAt','reminderAt'] do AddDate(PortableDates,Card,Key,Key);
       AddDate(PortableDates,Card,'endAt','endAt');
       if Card.Find('endAt')=nil then AddDate(JiraFields,Card,'resolutiondate','endAt');
+      if Issue.Get('jiraHistoryUnavailable',False) then
+      begin
+        Card.Add('jiraHistoryUnavailable',True);
+        Value:=JiraFields.Find('security');
+        if (Value=nil) or (Value.JSONType=jtNull) then
+        begin
+          AddDate(JiraFields,Card,'updated','jiraObservedUpdatedAt');
+          AddDate(JiraFields,Card,'created','jiraObservedCreatedAt');
+          Card.Add('jiraObservedDone',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done');
+        end;
+      end;
       Value:=JiraFields.Find('security');
       if ((Value=nil) or (Value.JSONType=jtNull)) and
         (Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done') then
@@ -15610,8 +15621,12 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
   var Estimate,RowEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists:TJSONArray; RecordRow,History,Change:TJSONObject;
     I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category:string;
-    Boundary,ChangedAt,Earliest,EarliestStatus,ResolvedAt,BoundaryMillis:TDateTime; Member,Done,HasResolution:Boolean; SnapshotMillis:Int64;
+    Boundary,ChangedAt,Earliest,EarliestStatus,ResolvedAt,BoundaryMillis,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation:Boolean; SnapshotMillis:Int64;
   begin
+    HistoryUnavailable:=Card.Get('jiraHistoryUnavailable',False);
+    HasObservation:=HistoryUnavailable and
+      TryISO8601ToDate(Text(Card,'jiraObservedUpdatedAt'),ObservedUpdated,True) and
+      TryISO8601ToDate(Text(Card,'jiraObservedCreatedAt'),ObservedCreated,True) and (ObservedUpdated>=ObservedCreated);
     Estimate:=Card.Find('jiraSnapshotEstimate');
     Histories:=Card.Get('jiraSprintHistory',TJSONArray(nil));
     Past:=Card.Get('jiraPastSprints',TJSONArray(nil));
@@ -15639,6 +15654,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Boundary:=UnixToDateTime(SnapshotMillis div 1000,True);
         BoundaryMillis:=(SnapshotMillis mod 1000)/MSecsPerDay;
         Boundary:=Boundary+BoundaryMillis;
+        if HistoryUnavailable and (not HasObservation or (ObservedUpdated>Boundary)) then Continue;
         Member:=False;
         if Past<>nil then
           for J:=0 to Past.Count-1 do
@@ -15698,6 +15714,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               end;
               Break;
             end;
+        end;
+        if HistoryUnavailable then
+        begin
+          Done:=Card.Get('jiraObservedDone',False);
+          SnapshotList:=ListId;
         end;
         Rows:=JiraSnapshotRows.Get(SprintId+':'+SnapshotKey,TJSONArray(nil));
         if Rows=nil then
