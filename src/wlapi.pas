@@ -7050,7 +7050,7 @@ begin
 end;
 
 function OpenProjectImport(const Source: TJSONData; IncludePlanning:Boolean=True): TJSONObject;
-var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema, SprintResources, VersionResources: TJSONObject;
+var Board, Authors, Package, Card, Links, Embedded, RelationLinks, RootEmbedded, Transfer, SprintIndex, VersionIndex, Planning, FieldSchema, SprintResources, VersionResources: TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Dependencies, Assignees, Sprints, Versions, PlanningCards: TJSONArray;
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, LaneName, ProjectTitle, Name, Key, Kind, Text, Target: string;
   Ranked:TStringList; PlanningByCard:TFPList;
@@ -7189,6 +7189,50 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
       end;
     end;
     Result:=True;
+  end;
+
+  procedure ReadJournalActivity(Activity:TJSONObject; Index:Integer);
+  var Flag,Rows,Entry,Identity:TJSONData; Details,Lengths:TJSONArray;
+    Journal,Note:TJSONObject; Raw,Detail,Author,Rendered:string; N:Integer; Number:Int64;
+  begin
+    Flag:=Activity.Find('internal');
+    if (Flag<>nil) and (not (Flag is TJSONBoolean) or Flag.AsBoolean) then Exit;
+    Raw:=Str(Obj(Activity,'comment'),'raw');
+    if Trim(Raw)='' then Raw:='';
+    Details:=TJSONArray.Create;
+    Lengths:=TJSONArray.Create;
+    try
+      Rendered:='**OpenProject activity**';
+      Rows:=Activity.Find('details');
+      if Rows is TJSONArray then
+        for N:=0 to Rows.Count-1 do
+        begin
+          Entry:=Rows.Items[N];
+          if not (Entry is TJSONObject) then Continue;
+          Detail:=Trim(Str(TJSONObject(Entry),'raw'));
+          if Detail='' then Continue;
+          Details.Add(Detail);
+          Lengths.Add(Length(UTF8Decode(Detail)));
+          Rendered:=Rendered+#10#10+Detail;
+        end;
+      if (Raw='') and (Details.Count=0) then Exit;
+      Author:=Str(Obj(Obj(Activity,'_links'),'user'),'title');
+      Note:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(Index),'cardId',Id,
+        'text',Raw,'userId',ImportAuthorIdentity(Authors,Author)]);
+      Comments.Add(Note);
+      if Str(Activity,'createdAt')<>'' then Note.Add('createdAt',Str(Activity,'createdAt'));
+      if Details.Count=0 then Exit;
+      if Raw<>'' then Rendered:=Raw+#10#10+Rendered;
+      Note.Strings['text']:=Rendered;
+      Journal:=TJSONObject.Create(['details',Details.Clone]);
+      Note.Add('openProjectJournal',Journal);
+      Note.Add('openProjectActivityDetailLengths',Lengths.Clone);
+      if Raw<>'' then Journal.Add('comment',Raw);
+      if Author<>'' then Journal.Add('author',Author);
+      Identity:=Activity.Find('id');
+      if (Identity is TJSONNumber) and TryStrToInt64(Identity.AsString,Number) and
+        (Number>0) and (Number<=9007199254740991) then Journal.Add('id',IntToStr(Number));
+    finally Lengths.Free; Details.Free; end;
   end;
 
   procedure ReadCustomFields;
@@ -7936,13 +7980,7 @@ begin
       if Activities is TJSONArray then for J:=0 to Activities.Count-1 do
       begin
         if not (Activities.Items[J] is TJSONObject) then Continue;
-        Data:=Activities.Items[J];
-        Text:=Str(Obj(Data,'comment'),'raw');
-        if Text='' then Continue;
-        Name:=ImportAuthorIdentity(Authors,Str(Obj(Obj(Data,'_links'),'user'),'title'));
-        Comment:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Text,'userId',Name]);
-        Comments.Add(Comment);
-        AddDate(TJSONObject(Data),Comment,'createdAt','createdAt');
+        ReadJournalActivity(TJSONObject(Activities.Items[J]),J);
       end;
     end;
     if ProjectTitle='' then ProjectTitle:='OpenProject work packages';
@@ -15622,6 +15660,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
   procedure ImportCardChildren;
   var K,L:Integer;Entry,Checklist:TJSONObject;Id,CardKey,CheckKey,OriginalCheck,Parent,Assignee,AssigneeSql:string;
+    JournalMeta:TJSONObject; JournalValue:TJSONData; JournalField,MetaSql:string;
   begin
     if Arrays[6]<>nil then for K:=0 to Arrays[6].Count-1 do
     begin
@@ -15629,9 +15668,18 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       Id:=QuotedStr(Mapped(6,Text(Entry,'_id'),True));
       CardKey:=QuotedStr(Mapped(2,Text(Entry,'cardId'),True));
       Parent:=Mapped(6,Text(Entry,'parentId'));
-      Sql:=Sql+'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt) VALUES('+
+      JournalMeta:=TJSONObject.Create;
+      try
+        for JournalField in ['openProjectJournal','openProjectActivityDetailLengths'] do
+        begin
+          JournalValue:=Entry.Find(JournalField);
+          if JournalValue<>nil then JournalMeta.Add(JournalField,JournalValue.Clone);
+        end;
+        MetaSql:=QuotedStr(JournalMeta.AsJSON);
+      finally JournalMeta.Free; end;
+      Sql:=Sql+'INSERT INTO card_comments(id,boardId,cardId,userId,text,parentId,createdAt,modifiedAt,extra_json) VALUES('+
         Id+','+Board+','+CardKey+','+QuotedStr(ImportedAuthor(Entry))+','+QuotedStr(Text(Entry,'text'))+','+QuotedStr(Parent)+','+
-        ImportedDate(Entry,'createdAt',Stamp)+','+ImportedDate(Entry,'modifiedAt',Stamp)+'); ';
+        ImportedDate(Entry,'createdAt',Stamp)+','+ImportedDate(Entry,'modifiedAt',Stamp)+','+MetaSql+'); ';
       if (SourceFormat<>'') and (SourceFormat<>'wekan') then
         Sql:=Sql+'INSERT INTO activities(id,activityType,boardId,cardId,userId,createdAt,modifiedAt,data_json) VALUES('+
           QuotedStr(NewId)+',''addComment'','+Board+','+CardKey+','+QuotedStr(ImportedAuthor(Entry))+','+
@@ -17142,7 +17190,8 @@ begin
   end;
   Mapping:=TJSONObject(Args.Items[1]).Find('membersMapping');
   if (Args.Items[1].Count<>0) and not ((Args.Items[2].AsString='wekan') and
-     (Args.Items[1].Count=1) and (Mapping is TJSONObject) and (Mapping.Count=0)) then
+     (Args.Items[1].Count=1) and (((Mapping is TJSONObject) and (Mapping.Count=0)) or
+     (TJSONObject(Args.Items[1]).Get('membersMode','')='me'))) then
   begin SendJson(aResponse,'{"error":"invalid-member-mapping","reason":"External import member mapping is unavailable"}',400); Exit; end;
   if (Args.Items[2].AsString='markdown') and (Args.Items[0] is TJSONObject) then
   begin

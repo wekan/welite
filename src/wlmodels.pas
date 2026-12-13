@@ -70,7 +70,7 @@ const ModelJson=
   ':"cardId","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"userId","path":"userId","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"text'+
   '","path":"text","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"parentId","path":"parentId","kind":"scalar","type":"TEXT","required":false,"default":""},{"na'+
   'me":"createdAt","path":"createdAt","kind":"date","type":"TEXT","required":true,"default":null},{"name":"modifiedAt","path":"modifiedAt","kind":"date","type":"TEXT","required":true,'+
-  '"default":null}],"managed":[],"foreignKeys":[{"column":"cardId","parent":"cards","key":"id","delete":"CASCADE"},{"column":"boardId","parent":"boards","key":"id","delete":"CASCADE"}'+
+  '"default":null},{"name":"extra_json","path":"","kind":"extra","type":"TEXT","required":false,"default":null}],"managed":[],"foreignKeys":[{"column":"cardId","parent":"cards","key":"id","delete":"CASCADE"},{"column":"boardId","parent":"boards","key":"id","delete":"CASCADE"}'+
   '],"uniqueKeys":[]},{"table":"checklists","collection":"checklists","fields":[{"name":"id","path":"_id","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"cardId'+
   '","path":"cardId","kind":"scalar","type":"TEXT","required":true,"default":null},{"name":"boardId","path":"boardId","kind":"scalar","type":"TEXT","required":false,"default":null},{"'+
   'name":"title","path":"title","kind":"scalar","type":"TEXT","required":true,"default":"Checklist"},{"name":"sort","path":"sort","kind":"scalar","type":"REAL","required":true,"defaul'+

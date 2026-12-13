@@ -112,6 +112,8 @@ begin
     for I:=0 to Rows.Count-1 do
       if Rows.Items[I] is TJSONObject then
       begin
+        TJSONObject(Rows.Items[I]).Delete('openProjectJournal');
+        TJSONObject(Rows.Items[I]).Delete('openProjectActivityDetailLengths');
         Value:=TJSONObject(Rows.Items[I]).Find('text');
         if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
       end;

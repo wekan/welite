@@ -149,7 +149,8 @@ begin
 end;
 function EnsureDropdownMetadataColumn(Db:TWLDb):Boolean;
 begin
-  Result:=EnsureNullableColumns(Db,['custom_field_dropdown_items'],['metadata_json']);
+  Result:=EnsureNullableColumns(Db,['custom_field_dropdown_items'],['metadata_json']) and
+    EnsureNullableColumns(Db,['card_comments'],['extra_json']);
 end;
 
 function EnsureCustomFieldSortColumn(Db: TWLDb): Boolean;

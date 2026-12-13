@@ -485,6 +485,19 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
         end;
       finally Extra.Free; end;
     end;
+    if TableName='card_comments' then
+    begin
+      Field:=Result.Find('extra_json');
+      if Field is TJSONString then Extra:=ExactObject(Field.AsString) else Extra:=TJSONObject.Create;
+      try
+        for FieldName in ['openProjectJournal','openProjectActivityDetailLengths'] do
+        begin
+          Field:=TJSONObject(Extra).Find(FieldName);
+          if Field<>nil then Result.Add(FieldName,Field.Clone);
+        end;
+      finally Extra.Free; end;
+      Result.Delete('extra_json');
+    end;
     if TableName='lists' then
     begin
       Field:=Result.Find('scrum_category');

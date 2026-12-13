@@ -210,7 +210,8 @@ CREATE TABLE card_comments (
   text      TEXT NOT NULL,
   parentId  TEXT DEFAULT '',                     -- threaded replies (self-ref)
   createdAt TEXT NOT NULL,
-  modifiedAt TEXT NOT NULL
+  modifiedAt TEXT NOT NULL,
+  extra_json TEXT
 );
 CREATE INDEX idx_comments_card ON card_comments(cardId, createdAt);
 

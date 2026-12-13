@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- Board imports preserve public OpenProject journal changes as card comments. OpenProject exports reconstruct unchanged journal entries, and native backups preserve journal details while clearing old delivery IDs on restore. The shared macOS WebKit round trip also verified omission of internal activity and export of locally edited comments.
+
 - Scoped OpenProject imports merge unselected list and version choices even when a snapshot has no cards. The shared macOS WebKit test verified repeated imports, same-name fields with different choice types, and card selections by source link.
 
 - OpenProject board imports report unavailable sprint and version catalogs, and the Releases view shows locked status and visibility. The shared macOS WebKit test verified that unassigned planning records survive a board JSON round trip and are omitted when Scrum is excluded.

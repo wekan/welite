@@ -754,12 +754,12 @@ begin
 end;
 
 function OpenProjectExport(Board:TJSONObject; IncludePeople,IncludeDates:Boolean):string;
-var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,ChoiceKeys,ChoiceCatalogs,Details,Flow:TJSONObject;
-  Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits:TJSONArray;
+var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintLinks,VersionLinks,Planning,Positions,Schema,FieldKeys,ChoiceKeys,ChoiceCatalogs,Details,Flow,Journal:TJSONObject;
+  Cards,Elements,Comments,Activities,Definitions,LaneTitles,ListTitles,ListRows,ListLimits,JournalDetails,SourceDetails:TJSONArray;
   Limit:Double;
   Values:TJSONData; Ranked,SeenRelations:TStringList;
-  I,J,ParentId,PeopleCount:Integer;
-  CardId,Key,Name:string;
+  I,J,K,ParentId,PeopleCount:Integer; JournalId:Int64;
+  CardId,Key,Name,Raw,Rendered:string;
 
   procedure AddLabels;
   var Rows, LabelIds, Names, Colors:TJSONArray; LabelRow:TJSONObject; K,N:Integer; Id,Title,Color:string;
@@ -1332,6 +1332,30 @@ begin
         if Name<>'' then Links.Objects['user'].Add('title',Name);
         Activity:=TJSONObject.Create(['_type','Activity::Comment',
           'comment',TJSONObject.Create(['raw',Row.Get('text','')]),'_links',Links]);
+        Journal:=Row.Get('openProjectJournal',TJSONObject(nil));
+        if Journal<>nil then
+        begin
+          SourceDetails:=Journal.Get('details',TJSONArray(nil));
+          if (SourceDetails<>nil) and (SourceDetails.Count>0) then
+          begin
+            Raw:=Journal.Get('comment','');
+            Rendered:='**OpenProject activity**';
+            for K:=0 to SourceDetails.Count-1 do Rendered:=Rendered+#10#10+SourceDetails.Strings[K];
+            if Raw<>'' then Rendered:=Raw+#10#10+Rendered;
+            if (Rendered=Row.Get('text','')) or ((Journal.Get('author','')<>'') and
+              (Journal.Get('author','')+': '+Rendered=Row.Get('text',''))) then
+            begin
+              if Raw='' then Activity.Strings['_type']:='Activity';
+              Activity.Objects['comment'].Strings['raw']:=Raw;
+              JournalDetails:=TJSONArray.Create;
+              Activity.Add('details',JournalDetails);
+              for K:=0 to SourceDetails.Count-1 do
+                JournalDetails.Add(TJSONObject.Create(['format','custom','raw',SourceDetails.Strings[K]]));
+              if TryStrToInt64(Journal.Get('id',''),JournalId) and
+                (JournalId>0) and (JournalId<=9007199254740991) then Activity.Add('id',JournalId);
+            end;
+          end;
+        end;
         CopyDate(Row,Activity,'createdAt','createdAt');
         Activities.Add(Activity);
       end;
