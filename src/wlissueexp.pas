@@ -623,13 +623,14 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   end;
 
   procedure AddJiraSprintCatalog;
-  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported,Portable,Boundary,Card,Historical:TJSONObject;
+  var Source,Catalog,Snapshots,LocalSprints:TJSONArray; Sprint,Row,Exported,Portable,Boundary,Card,Historical:TJSONObject;
     N,J:Integer; Key,ListName,IssueKey:string; Ordered,Archived,History,Current:TStringList; Values,Rows:TJSONArray; Statuses:TJSONData;
   begin
     Source:=Board.Get('scrumSprints',TJSONArray(nil));
     if Source=nil then Exit;
     Catalog:=TJSONArray.Create;
     Snapshots:=TJSONArray.Create;
+    LocalSprints:=TJSONArray.Create;
     Historical:=Board.Get('_jiraHistoricalLists',TJSONObject(nil));
     Statuses:=Board.Find('jiraProjectStatuses');
     if Statuses is TJSONArray then Output.Add('jiraProjectStatuses',Statuses.Clone);
@@ -660,6 +661,9 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
       Sprint:=TJSONObject(Ordered.Objects[N]);
       Row:=Sprints.Get(Sprint.Get('_id',''),TJSONObject(nil));
       if Row=nil then Continue;
+      if Sprint.Get('jiraId','')='' then
+        LocalSprints.Add(TJSONObject.Create(['id',Row.Get('id',''),
+          'recordId',Sprint.Get('wekanRecordId',Sprint.Get('_id',''))]));
       if Row.Get('state','')='future' then
       begin
         Exported:=TJSONObject(Row.Clone);
@@ -721,6 +725,7 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
       end;
     finally Ordered.Free; Archived.Free; History.Free; Current.Free; end;
     if Catalog.Count>0 then Output.Add('jiraProjectSprints',Catalog) else Catalog.Free;
+    if LocalSprints.Count>0 then Output.Add('wekanLocalSprintIds',LocalSprints) else LocalSprints.Free;
     if Snapshots.Count>0 then Output.Add('wekanSprintSnapshots',Snapshots) else Snapshots.Free;
   end;
 

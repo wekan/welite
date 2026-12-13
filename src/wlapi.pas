@@ -3844,7 +3844,7 @@ begin
           end;
         end;
         if Row[7]='jira' then Document.Add('jiraId',Row[8]);
-        if (CollectionName='scrumReleases') and (Row[7]='wekan') then Document.Add('wekanRecordId',Row[8]);
+        if Row[7]='wekan' then Document.Add('wekanRecordId',Row[8]);
       end;
       Data.Add(Document);
     end;
@@ -9907,6 +9907,22 @@ begin
         Losses.Add('/issues/'+IntToStr(J)+'/fields/parent: circular Jira parent link skipped');
       until J=Index;
     end;
+    if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') then
+    begin
+      Value:=TJSONObject(Source).Find('wekanLocalSprintIds');
+      if Value is TJSONArray then
+        for I:=0 to Value.Count-1 do
+        begin
+          if not (Value.Items[I] is TJSONObject) then Continue;
+          Entry:=TJSONArray(Value).Objects[I];
+          Key:=Str(Entry,'id');
+          Name:=Str(Entry,'recordId');
+          if not ExecRegExpr('^[0-9]+$',Key) or (Trim(Name)='') or (Length(Name)>200) or (Pos(#0,Name)>0) then Continue;
+          for J:=0 to Sprints.Count-1 do
+            if (Str(Sprints.Objects[J],'recordId')=Key) and (Sprints.Objects[J].Find('wekanRecordId')=nil) then
+              Sprints.Objects[J].Add('wekanRecordId',Name);
+        end;
+    end;
     for I:=0 to SprintLookup.Count-1 do
       if not SprintLookup.Items[I].AsBoolean then
         Losses.Add('/sprints/'+SprintLookup.Names[I]+': closed Jira sprint skipped because its dates are unavailable or reversed');
@@ -15645,7 +15661,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         'incarnation',NewId,'createdBy',Actor,'updatedBy',Actor,'createdAt',DateTimeToUnix(Now,False)*1000,
         'updatedAt',DateTimeToUnix(Now,False)*1000]);
       try
-        if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system',SourceFormat,'recordId',RecordId]));
+        if (SourceFormat='jira') and (Text(Entry,'wekanRecordId')<>'') then
+          Doc.Add('provenance',TJSONObject.Create(['system','wekan','recordId',Text(Entry,'wekanRecordId')]))
+        else if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system',SourceFormat,'recordId',RecordId]));
         if SourceFormat='jira' then Doc.Add('goal',Text(Entry,'goal'));
         if Closed then
         begin
