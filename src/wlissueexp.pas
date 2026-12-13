@@ -307,6 +307,39 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
     finally Ranked.Free; end;
   end;
 
+  procedure AddWorklogs;
+  var Source, Logs:TJSONArray; Entry, Log:TJSONObject; Hours:TJSONData;
+    N,Y,M,D:Integer; Total,Seconds:Int64; Day,Name:string; Parsed:TDateTime;
+  begin
+    Source:=Board.Get('jiraWorklogs',TJSONArray(nil));
+    if (Source=nil) or (Tracking=nil) then Exit;
+    Logs:=TJSONArray.Create;
+    Total:=0;
+    for N:=0 to Source.Count-1 do
+    begin
+      Entry:=Source.Objects[N];
+      if Entry.Get('cardId','')<>Id then Continue;
+      Hours:=Entry.Find('hours');
+      if not (Hours is TJSONNumber) or not (Hours.AsFloat>0) or (Hours.AsFloat>1000) then Continue;
+      Day:=Entry.Get('date','');
+      if not ExecRegExpr('^[0-9]{4}-[0-9]{2}-[0-9]{2}$',Day) then Continue;
+      Y:=StrToInt(Copy(Day,1,4)); M:=StrToInt(Copy(Day,6,2)); D:=StrToInt(Copy(Day,9,2));
+      if not TryEncodeDate(Y,M,D,Parsed) then Continue;
+      Seconds:=Trunc(Hours.AsFloat*3600+0.5);
+      if Seconds=0 then Continue;
+      Inc(Total,Seconds);
+      Log:=TJSONObject.Create(['started',Day+'T00:00:00.000+0000','timeSpentSeconds',Seconds]);
+      Logs.Add(Log);
+      Name:=People.Get(Entry.Get('userId',''),'');
+      if Name<>'' then Log.Add('author',TJSONObject.Create(['name',Name]));
+      Name:=Entry.Get('note','');
+      if Name<>'' then Log.Add('comment',Name);
+    end;
+    if (Logs.Count>0) and (Total<=Tracking.Get('timeSpentSeconds',Int64(0))) then
+      Fields.Add('worklog',TJSONObject.Create(['startAt',0,'total',Logs.Count,'maxResults',Logs.Count,'worklogs',Logs]))
+    else Logs.Free;
+  end;
+
   procedure AddCustomFields;
   var Assigned,Choices:TJSONArray; Assignment,Definition,Settings:TJSONObject;
     Data,Estimate:TJSONData; K,N,EstimateCount,TimeIndex:Integer;
@@ -632,6 +665,7 @@ begin
       CopyDate(Card,Fields,'modifiedAt','updated');
       Tracking:=nil;
       AddTimeSeconds('timeSpentSeconds',Card.Find('spentTime'));
+      AddWorklogs;
       if IncludePeople then
       begin
         Name:=Assignee;

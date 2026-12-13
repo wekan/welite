@@ -3813,6 +3813,46 @@ begin
   end;
 end;
 
+procedure LoadJiraWorklogs(Db:TWLDb; const BoardId:string; Payload:TJSONObject; IncludePeople,IncludeComments:Boolean);
+var TableName, UserId, CardList:string; Rows:TWLRows; Row,UserRow:TWLRow;
+  Cards,Users,Logs:TJSONArray; Entry:TJSONObject; UserIds:TStringList; I:Integer;
+begin
+  TableName:=GroupStorage(Db,'timeEntries');
+  if TableName='' then Exit;
+  Cards:=Payload.Arrays['cards'];
+  if Cards.Count=0 then Exit;
+  CardList:='';
+  for I:=0 to Cards.Count-1 do CardList:=CardList+QuotedStr(Cards.Objects[I].Get('_id',''))+',';
+  Delete(CardList,Length(CardList),1);
+  TableName:='"'+StringReplace(TableName,'"','""',[rfReplaceAll])+'"';
+  Rows:=Db.Query('SELECT json(_ferretdb_sjson) FROM '+TableName+
+    ' WHERE json_extract(_ferretdb_sjson,''$.boardId'')='+QuotedStr(BoardId)+
+    ' AND json_extract(_ferretdb_sjson,''$.source'')=''manual'''+
+    ' AND json_extract(_ferretdb_sjson,''$.cardId'') IN ('+CardList+')'+
+    ' ORDER BY json_extract(_ferretdb_sjson,''$.date''),json_extract(_ferretdb_sjson,''$._id'');');
+  Logs:=TJSONArray.Create; Payload.Add('jiraWorklogs',Logs);
+  Users:=Payload.Arrays['users'];
+  UserIds:=TStringList.Create;
+  try
+    UserIds.CaseSensitive:=True; UserIds.Sorted:=True; UserIds.Duplicates:=dupIgnore;
+    for I:=0 to Users.Count-1 do UserIds.Add(Users.Objects[I].Get('_id',''));
+    for Row in Rows do
+    begin
+      Entry:=DocumentJson(Row[0]);
+      Logs.Add(Entry);
+      if not IncludeComments then Entry.Delete('note');
+      if not IncludePeople then Entry.Delete('userId');
+      UserId:=Entry.Get('userId','');
+      if (UserId<>'') and (UserIds.IndexOf(UserId)<0) then
+      begin
+        UserIds.Add(UserId);
+        for UserRow in Db.Query('SELECT id,username FROM users WHERE id='+QuotedStr(UserId)+';') do
+          Users.Add(TJSONObject.Create(['_id',UserRow[0],'username',UserRow[1]]));
+      end;
+    end;
+  finally UserIds.Free; end;
+end;
+
 function RenderBoardTextExport(const T:TWLTenant; const BoardId,Format,Fields:string; Payload:TJSONObject; Anonymize:Boolean=False; IncludeArchived:Boolean=False):string;
 var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:Boolean; Workflow:TJSONObject;
 begin
@@ -3834,6 +3874,9 @@ begin
     end;
     Exit;
   end;
+  if (Format='jira') and ((Fields='') or (Pos(',dates,',SelectedFields)>0)) then
+    LoadJiraWorklogs(T.Db,BoardId,Payload,(Fields='') or (Pos(',people,',SelectedFields)>0) or Anonymize,
+      (Fields='') or (Pos(',comments,',SelectedFields)>0));
   if Anonymize then AnonymizeBoardUsers(Payload);
   if (Format='openproject') and ((Fields='') or (Pos(',description,',SelectedFields)>0)) then
     ProjectDescription:=Payload.Get('description','');

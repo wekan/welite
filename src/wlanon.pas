@@ -115,6 +115,14 @@ begin
         Value:=TJSONObject(Rows.Items[I]).Find('text');
         if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
       end;
+  Rows:=Board.Find('jiraWorklogs');
+  if Rows is TJSONArray then
+    for I:=0 to Rows.Count-1 do
+      if Rows.Items[I] is TJSONObject then
+      begin
+        Value:=TJSONObject(Rows.Items[I]).Find('note');
+        if Value is TJSONString then Value.AsString:=RewriteMentions(Value.AsString,Aliases);
+      end;
   AnonymizeScrumProse(Board,Aliases);
   Value:=Board.Find('scrumTransfer');
   if Value is TJSONObject then AnonymizeScrumProse(TJSONObject(Value),Aliases);
