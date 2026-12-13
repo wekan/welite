@@ -9156,6 +9156,17 @@ begin
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);
+      if (Source is TJSONObject) and (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and
+        (Trim(Str(Issue,'wekanListName'))<>'') then
+      begin
+        Name:=Trim(Str(Obj(JiraFields,'status'),'name'));
+        if Name<>'' then Card.Add('jiraSourceStatus',Name);
+      end;
+      Part:=Obj(JiraFields,'priority');
+      Name:=Trim(Str(Part,'name'));
+      Key:=Str(Part,'id');
+      if (Name<>'') and ExecRegExpr('^[0-9]{1,20}$',Key) then
+        Card.Add('jiraSourcePriority',TJSONObject.Create(['id',Key,'name',Name]));
       Data:=Issue.Find('watchers');
       if Data is TJSONObject then Data:=TJSONObject(Data).Find('watchers');
       if not (Data is TJSONArray) then
@@ -15424,6 +15435,13 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         except
           on E:Exception do raise EConvertError.Create('Invalid imported card decoration');
         end;
+      end;
+      if SourceFormat='jira' then
+      begin
+        Field:=Entry.Find('jiraSourceStatus');
+        if Field is TJSONString then Extra.Add('jiraSourceStatus',Field.Clone);
+        Field:=Entry.Find('jiraSourcePriority');
+        if Field is TJSONObject then Extra.Add('jiraSourcePriority',Field.Clone);
       end;
       Key:=Text(Entry,'cardKind');
       if MatchStr(Key,['story','task']) then Extra.Add('cardKind',Key);

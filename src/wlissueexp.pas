@@ -649,6 +649,11 @@ begin
       Names:=TJSONArray.Create;
       Fields:=TJSONObject.Create(['summary',Card.Get('title',''),'description',Card.Get('description',''),
         'status',TJSONObject.Create(['name',Lists.Get(Card.Get('listId',''),'')]),'labels',Names]);
+      Name:=Card.Get('jiraSourceStatus','');
+      if Name<>'' then Fields.Objects['status'].Strings['name']:=Name;
+      Row:=Card.Get('jiraSourcePriority',TJSONObject(nil));
+      if (Row<>nil) and (Row.Get('name','')<>'') and ExecRegExpr('^[0-9]{1,20}$',Row.Get('id','')) then
+        Fields.Add('priority',TJSONObject.Create(['id',Row.Strings['id'],'name',Row.Strings['name']]));
       Issue:=TJSONObject.Create(['key',Keys.Get(Id,''),'fields',Fields]);
       Issues.Add(Issue);
       if IsArchived(Card) then Issue.Add('wekanArchived',True);
