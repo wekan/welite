@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- Unanchored open-ended nullable repeats followed by a punctuation delimiter preserve the preceding consuming captures. The normal and portable harnesses and the shared macOS WebKit test passed, including preservation of surrounding text.
+
 - Anchored open-ended nullable repeats preserve the previous consuming capture when an optional final iteration is empty. The regex harness passed in normal and portable modes, and both apps passed the shared greedy and lazy WebKit cases.
 
 - Two shared macOS WebKit cases verified the greedy inner capture and both captures of a lazy open-ended nullable repeat with a long variable-width group, on both minicards and card details.
