@@ -9569,6 +9569,10 @@ begin
       for Key in ['startAt','receivedAt','reminderAt'] do AddDate(PortableDates,Card,Key,Key);
       AddDate(PortableDates,Card,'endAt','endAt');
       if Card.Find('endAt')=nil then AddDate(JiraFields,Card,'resolutiondate','endAt');
+      Value:=JiraFields.Find('security');
+      if ((Value=nil) or (Value.JSONType=jtNull)) and
+        (Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done') then
+        AddDate(JiraFields,Card,'statuscategorychangedate','jiraCategoryCompletedAt');
       Name:=Str(PortableDates,'recurrence');
       if MatchStr(Name,['daily','weekly','monthly']) then Card.Add('recurrenceInterval',Name);
       Person:=Obj(JiraFields,'assignee');
@@ -15442,7 +15446,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     finally Extra.Free;Selected.Free;end;
   end;
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
-  var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot:TJSONObject; Rows:TJSONArray; Closed:Boolean; K,N,Missing:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
+  var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
@@ -15522,6 +15526,25 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               'unit',EstimateUnit,'estimateSource',IfThen(EstimateFieldId='','poker','customField'),
               'completionPolicy','dueComplete','workingDays',TJSONArray.Create([1,2,3,4,5])]);
             Doc.Add(Key,Snapshot);
+            if IsShared(T.Db) then
+            begin
+              Snapshot.Delete('cards');
+              Snapshot.Add('stored','rows');
+              ChunkIndex:=0;
+              while ChunkIndex*250<Rows.Count do
+              begin
+                ChunkRows:=TJSONArray.Create;
+                ChunkEnd:=Min((ChunkIndex+1)*250,Rows.Count);
+                for N:=ChunkIndex*250 to ChunkEnd-1 do ChunkRows.Add(Rows.Items[N].Clone);
+                Chunk:=TJSONObject.Create(['_id',Id+':'+Key+':'+IntToStr(ChunkIndex),'boardId',BoardId,
+                  'sprintId',Id,'kind',IfThen(Key='startSnapshot','start','close'),'chunk',ChunkIndex,
+                  'at',DateValue.Clone,'rows',ChunkRows]);
+                try Sql:=Sql+InsertDocSql(T.Db,'scrumSnapshotRows',Chunk,'{"at":"date","chunk":"int"}');
+                finally Chunk.Free; end;
+                Inc(ChunkIndex);
+              end;
+              Snapshot.Add('chunks',ChunkIndex);
+            end;
             if EstimateFieldId='' then Snapshot.Add('estimateCustomFieldId',TJSONNull.Create)
             else Snapshot.Add('estimateCustomFieldId',EstimateFieldId);
           end;
@@ -15597,6 +15620,12 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     if Records=nil then Exit;
     SourceLists:=Arrays[1];
     HasResolution:=TryISO8601ToDate(Text(Card,'endAt'),ResolvedAt,True);
+    if not HasResolution then
+    begin
+      HasResolution:=TryISO8601ToDate(Text(Card,'jiraCategoryCompletedAt'),ResolvedAt,True);
+      if HasResolution and TryISO8601ToDate(Text(Card,'createdAt'),ChangedAt,True) then
+        HasResolution:=ResolvedAt>=ChangedAt;
+    end;
     for I:=0 to Records.Count-1 do
     begin
       RecordRow:=Records.Objects[I];
