@@ -12,6 +12,7 @@ function ExportCardFields(Card:TJSONObject; Definitions:TJSONArray; CheckboxText
 
 function PrimaryScrumReleaseId(Planning:TJSONObject):string;
 function OutlineCardBody(Card:TJSONObject; Definitions:TJSONArray):string;
+function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): string;
 function OutlineBoard(Board: TJSONObject; Opml: Boolean): string;
 
 function LeoBoard(Board:TJSONObject):string;
@@ -183,6 +184,177 @@ begin
   Settings.ShortDayNames := Days;
   Settings.ShortMonthNames := Months;
   Result := FormatDateTime('ddd, dd mmm yyyy hh":"nn":"ss "GMT"', At, Settings);
+end;
+
+
+function NoteBoard(Board: TJSONObject; Evernote, IncludeArchived: Boolean): string;
+const Sender = 'wekan@wekan.invalid';
+var Output, Body, Tags: TStringList; Cards, Comments, Checks, Items, Labels, LabelIds, Lists: TJSONArray;
+  Card, Check, Item, Comment, Entry: TJSONObject;
+  I, J, K: Integer;
+  Id, Title, Created, Due, Finished, Content, Line, MessageId: string;
+
+  function NoteDate(const Value: string): string;
+  var Stamp: TDateTime;
+  begin
+    Result := '';
+    if TryISO8601ToDate(Value, Stamp, True) then
+      Result := FormatDateTime('yyyymmdd"T"hhnnss"Z"', Stamp);
+  end;
+
+  function NoteXml(const Value: string): string;
+  var N: Integer;
+  begin
+    Result := XmlText(Value);
+    for N := Length(Result) downto 1 do
+      if Result[N] < #32 then Delete(Result,N,1);
+  end;
+
+  procedure AddDate(const Tag, Value: string);
+  begin
+    if Value <> '' then Output.Add('<'+Tag+'>'+Value+'</'+Tag+'>');
+  end;
+
+  function SkipQuotes(const Value: string): Integer;
+  begin
+    Result := 1;
+    while (Result <= Length(Value)) and (Value[Result] = '>') do Inc(Result);
+  end;
+
+  procedure AddMessage(const Subject, Value, Date, OwnId, ReplyTo: string);
+  var Stamp, MailLine: string;
+  begin
+    Stamp := RfcDate(Date);
+    if Stamp = '' then Stamp := 'Thu, 01 Jan 1970 00:00:00 GMT';
+    Output.Add('From '+Sender+' '+Copy(Stamp,1,3)+' '+Copy(Stamp,9,3)+' '+
+      Copy(Stamp,6,2)+' '+Copy(Stamp,17,8)+' '+Copy(Stamp,13,4));
+    Output.Add('From: '+Sender);
+    Output.Add('Subject: '+StringReplace(StringReplace(Subject,#13,' ',[rfReplaceAll]),#10,' ',[rfReplaceAll]));
+    Output.Add('Date: '+Stamp);
+    Output.Add('Message-ID: <'+OwnId+'>');
+    if ReplyTo <> '' then Output.Add('In-Reply-To: <'+ReplyTo+'>');
+    Output.Add('MIME-Version: 1.0');
+    Output.Add('Content-Type: text/plain; charset=UTF-8');
+    Output.Add('Content-Transfer-Encoding: 8bit');
+    Output.Add('');
+    Body.Text := Value;
+    for MailLine in Body do
+      if Copy(MailLine, SkipQuotes(MailLine), 5) = 'From ' then Output.Add('>'+MailLine)
+      else Output.Add(MailLine);
+    Output.Add('');
+  end;
+
+begin
+  Output := TStringList.Create;
+  Body := TStringList.Create;
+  Tags := TStringList.Create;
+  try
+    Output.LineBreak := #10;
+    Cards := Board.Arrays['cards'];
+    Comments := Board.Arrays['comments'];
+    Checks := Board.Arrays['checklists'];
+    Items := Board.Arrays['checklistItems'];
+    Lists := Board.Arrays['lists'];
+    Labels := Board.Get('labels',TJSONArray(nil));
+    Tags.CaseSensitive := True;
+    if Evernote then
+    begin
+      Output.Add('<?xml version="1.0" encoding="UTF-8"?>');
+      Output.Add('<!DOCTYPE en-export SYSTEM "http://xml.evernote.com/pub/evernote-export4.dtd">');
+      Output.Add('<en-export export-date="'+FormatDateTime('yyyymmdd"T"hhnnss"Z"',
+        LocalTimeToUniversal(Now))+'" application="WeKan" version="1">');
+    end;
+    for I := 0 to Cards.Count-1 do
+    begin
+      Card := Cards.Objects[I];
+      if Card.Get('archived', False) and not IncludeArchived then Continue;
+      Id := Card.Get('_id','');
+      Title := Card.Get('title','Untitled');
+      Created := Card.Get('createdAt','');
+      Tags.Clear;
+      LabelIds := Card.Get('labelIds',TJSONArray(nil));
+      if (Labels <> nil) and (LabelIds <> nil) then
+        for J := 0 to Labels.Count-1 do
+        begin
+          Entry := Labels.Objects[J];
+          for K := 0 to LabelIds.Count-1 do
+            if (LabelIds.Strings[K] = Entry.Get('_id','')) and (Entry.Get('name','') <> '') then
+              Tags.Add(Entry.Get('name',''));
+        end;
+      if Evernote then
+      begin
+        for J := 0 to Lists.Count-1 do
+        begin
+          Entry := Lists.Objects[J];
+          Line := Entry.Get('title','');
+          if (Entry.Get('_id','') = Card.Get('listId','')) and (Line <> '') and (Tags.IndexOf(Line) < 0) then
+            Tags.Add(Line);
+        end;
+        Content := '<?xml version="1.0" encoding="UTF-8" standalone="no"?>'+
+          '<!DOCTYPE en-note SYSTEM "http://xml.evernote.com/pub/enml2.dtd"><en-note>';
+        Body.Text := Card.Get('description','');
+        for Line in Body do
+          if Line = '' then Content := Content + '<div><br/></div>'
+          else Content := Content + '<div>'+NoteXml(Line)+'</div>';
+        for J := 0 to Checks.Count-1 do
+        begin
+          Check := Checks.Objects[J];
+          if Check.Get('cardId','') <> Id then Continue;
+          Content := Content + '<div><b>'+NoteXml(Check.Get('title',''))+'</b></div>';
+          for K := 0 to Items.Count-1 do
+          begin
+            Item := Items.Objects[K];
+            if Item.Get('checklistId','') <> Check.Get('_id','') then Continue;
+            if Item.Get('isFinished',False) then Line := 'true' else Line := 'false';
+            Content := Content + '<div><en-todo checked="'+Line+'"/>'+NoteXml(Item.Get('title',''))+'</div>';
+          end;
+        end;
+        for J := 0 to Comments.Count-1 do
+        begin
+          Comment := Comments.Objects[J];
+          if Comment.Get('cardId','') = Id then Content := Content + '<div>'+NoteXml(Comment.Get('text',''))+'</div>';
+        end;
+        Output.Add('<note>');
+        Output.Add('<title>'+NoteXml(Title)+'</title>');
+        Output.Add('<content><![CDATA['+Content+'</en-note>]]></content>');
+        AddDate('created', NoteDate(Created));
+        AddDate('updated', NoteDate(Card.Get('modifiedAt',Created)));
+        for Line in Tags do Output.Add('<tag>'+NoteXml(Line)+'</tag>');
+        Due := NoteDate(Card.Get('dueAt',''));
+        if Due <> '' then
+        begin
+          Output.Add('<note-attributes>');
+          AddDate('reminder-time',Due);
+          if Card.Get('dueComplete',False) then
+          begin
+            Finished := NoteDate(Card.Get('endAt',''));
+            if Finished = '' then Finished := Due;
+            AddDate('reminder-done-time',Finished);
+          end;
+          Output.Add('</note-attributes>');
+        end;
+        Output.Add('</note>');
+      end
+      else
+      begin
+        MessageId := Id+'@wekan.invalid';
+        AddMessage(Title,Card.Get('description',''),Created,MessageId,'');
+        for J := 0 to Comments.Count-1 do
+        begin
+          Comment := Comments.Objects[J];
+          if Comment.Get('cardId','') = Id then
+            AddMessage('Re: '+Title,Comment.Get('text',''),Comment.Get('createdAt',Created),
+              Id+'.'+IntToStr(J+1)+'@wekan.invalid',MessageId);
+        end;
+      end;
+    end;
+    if Evernote then Output.Add('</en-export>');
+    Result := Output.Text;
+  finally
+    Tags.Free;
+    Body.Free;
+    Output.Free;
+  end;
 end;
 
 procedure IndexNames(Output: TStringList; Rows: TJSONArray; const NameKey: string);

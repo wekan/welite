@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Scoped external exports
 
+- Mailbox and Evernote downloads are available for boards and scoped selections. Mailbox export uses a synthetic sender and includes card comments as replies. Evernote export includes descriptions, checklist items, comments, tags and reminders. All nine shared external-export cases passed on macOS WebKit.
+
 - External text exports apply the requested card, list and swimlane scope before rendering and drop references to cards outside the export. Scoped export menus offer the supported external text and workbook formats. Eight shared cases passed on macOS WebKit, covering format selection, invalid scopes, outlines, task files, spreadsheets, issue exports and Taiga.
 
 ## Native HTTP verification

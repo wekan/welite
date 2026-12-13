@@ -145,7 +145,9 @@ const
     (Key:'businessmap'; Caption:'Businessmap'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'monday'; Caption:'monday.com'; Extension:'xlsx'; MediaType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
     (Key:'vikunja'; Caption:'Vikunja'; Extension:'zip'; MediaType:'application/zip'));
-  BoardTextExportFormats:array[0..35] of TBoardTextExportFormat=(
+  BoardTextExportFormats:array[0..37] of TBoardTextExportFormat=(
+  (Key:'mbox'; Caption:'Mailbox'; Extension:'mbox'; MediaType:'application/mbox'),
+  (Key:'enex'; Caption:'Evernote'; Extension:'enex'; MediaType:'application/enex+xml'),
   (Key:'asana'; Caption:'Asana'; Extension:'json'; MediaType:'application/json'),
   (Key:'azuredevops'; Caption:'Azure DevOps Boards'; Extension:'csv'; MediaType:'text/csv'),
   (Key:'clickup'; Caption:'ClickUp'; Extension:'csv'; MediaType:'text/csv'),
@@ -3839,10 +3841,11 @@ begin
   CreatedAt := Payload.Get('createdAt', '');
   ModifiedAt := Payload.Get('modifiedAt', '');
   FilterBoardExportFields(Payload, Fields,
-    (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
+    MatchStr(Format,['mbox','enex']) or (Format='opml') or (Format='leo') or (Format='focalboard') or (Format='obsidian') or (Format='taskwarrior') or (Format='todotxt') or (Format='orgmode') or (Format='deck') or (Format='kanboard') or
     (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='pivotal') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity'),
     (Format='deck') or (Format='kanboard') or (Format='github') or (Format='gitea') or (Format='forgejo') or (Format='gitlab') or (Format='asana') or (Format='pivotal') or (Format='redmine') or (Format='linear'), (Format='asana') or (Format='zenkit') or (Format='linear') or (Format='quire') or (Format='redmine') or (Format='clickup') or (Format='ticktick') or (Format='tasksorg') or (Format='openproject') or (Format='jira') or (Format='taiga') or (Format='superproductivity') or (Format='azuredevops'));
   case Format of
+    'mbox','enex': Result := NoteBoard(Payload,Format='enex',IncludeArchived);
     'todotxt': Result := TodoTxtBoard(Payload);
     'todoist': Result := TodoistBoard(Payload);
     'meistertask': Result := MeisterTaskBoard(Payload);

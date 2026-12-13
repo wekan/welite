@@ -3947,6 +3947,8 @@ begin
       '<li><a class="js-export-fields" download href="'+Base+'/exportPDF?fields=">PDF (.pdf)</a></li>' +
       '<li><a class="js-export-fields" download href="'+Base+'/export/opml?fields=">OPML (.opml)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/leo?fields=">Leo (.leo)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/mbox?fields=">Mailbox (.mbox)</a></li>'+
+      '<li><a class="js-export-fields" download href="'+Base+'/export/enex?fields=">Evernote (.enex)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/orgmode?fields=">Org mode (.org)</a></li>'+
       '<li><a class="js-export-fields" download href="'+Base+'/export/obsidian?fields=">Obsidian Kanban (.md)</a></li>'+
       '<li><a download href="'+Base+'/calendar.ics">iCalendar (.ics)</a></li>'+
@@ -4003,6 +4005,8 @@ begin
     '/calendar.ics">iCalendar (.ics)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/markdown?fields=">Markdown (.md)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/leo?fields=">Leo (.leo)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/mbox?fields=">Mailbox (.mbox)</a></li><li><a class="js-export-fields" download href="' + Base +
+    '/export/enex?fields=">Evernote (.enex)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/opml?fields=">OPML (.opml)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/taskwarrior?fields=">Taskwarrior (.json)</a></li><li><a class="js-export-fields" download href="' + Base +
     '/export/obsidian?fields=">Obsidian Kanban (.md)</a></li><li><a class="js-export-fields" download href="' + Base +
