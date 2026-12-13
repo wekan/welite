@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Import Jira API snapshots into an existing board scope. A macOS WebKit round trip verified card placement, comment replies and reactions, and local split completion.
+
 - Jira JSON preserves comment replies and reactions through board reimport and imports into an existing board. The complete shared Jira and OpenProject field round trips passed on macOS WebKit, including empty-list export scope and local split completion.
 
 - Jira JSON preserves board themes, custom theme colors, announcements, list policy and split-list settings, and per-person WIP limits. The macOS WebKit round trip also verified that the commitment list points to its restored local list.

@@ -17571,10 +17571,11 @@ begin
       SourceDocument:=Document.Find('scopedApiDocument');
       if Document.Find('scopedApiSource')<>nil then
       begin
-        if (Document.Get('scopedApiSource','')<>'openproject') or not (SourceDocument is TJSONObject) then
+        Source:=Document.Get('scopedApiSource','');
+        if not MatchStr(Source,['jira','openproject']) or not (SourceDocument is TJSONObject) then
           raise EConvertError.Create('Invalid scoped API source');
-        Source:='openproject';
-        Prepared:=OpenProjectImport(SourceDocument);
+        if Source='jira' then Prepared:=JiraImport(SourceDocument)
+        else Prepared:=OpenProjectImport(SourceDocument);
       end
       else if (Document.FindPath('_embedded.elements') is TJSONArray) or
         (Document.Find('elements') is TJSONArray) then
