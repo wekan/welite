@@ -2207,7 +2207,7 @@ var
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
       RepeatedAt:SizeInt;
-      Skipped, SkipEmptyIteration:Boolean;
+      Skipped, SkipEmptyIteration, RequiredNullableIteration:Boolean;
       Earlier:SizeInt;
     end;
   var
@@ -2610,6 +2610,7 @@ var
           end;
           if not Capture.SkipEmptyIteration or (First<>AfterLast) then Break;
         end;
+        if Capture.RequiredNullableIteration then Exit('');
         if Capture.Earlier<0 then Break;
         Capture:=EarlierCaptures[Capture.Earlier];
       end;
@@ -3085,6 +3086,9 @@ var
                 // replace the previous consuming capture.
                 Capture.SkipEmptyIteration:=(Atom.Maximum=MaxInt) and
                   (OptionalMinWidth>0) and (Iteration>RepeatMin);
+                Capture.RequiredNullableIteration:=(Atom.Maximum=MaxInt) and
+                  (OptionalMinWidth>0) and (Iteration=RepeatMin) and
+                  (CaptureIndex<>OpenGroups[Depth]) and (Captures[CaptureIndex].Earlier<0);
               end;
               Captures[CaptureIndex]:=Capture;
             end;

@@ -1018,6 +1018,7 @@ begin
   ExpectReplacement(StringOfChar('a',601)+'b!', '^((?<inner>a{600,601}b)?){1,}!$','','[$1:$<inner>]',
     '['+StringOfChar('a',601)+'b:'+StringOfChar('a',601)+'b]');
   ExpectReplacement('!', '^((?<inner>a{600,601}b)?){1,}!$','','[$1:$<inner>]','[:]');
+  ExpectReplacement(StringOfChar('a',601)+'b!', '((?<inner>a{600,601}b)?){2,}','','[$1:$<inner>]','[:]!');
   ExpectReplacement('prefix '+StringOfChar('a',601)+'b! suffix', '((?<inner>a{600,601}b)?){1,}!','','[$1:$<inner>]',
     'prefix ['+StringOfChar('a',601)+'b:'+StringOfChar('a',601)+'b] suffix');
   ExpectReplacement(StringOfChar('a',1201),'((?<inner>a{600,601})?){2,}','','[$1:$<inner>]',
