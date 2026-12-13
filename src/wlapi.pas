@@ -15745,15 +15745,32 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure ImportLabels;
-  var Entry:TJSONObject;K:Integer;
+  var Entry:TJSONObject; K:Integer; Name,Color,Id,Match:string;
   begin
     if Arrays[11]=nil then Exit;
     for K:=0 to Arrays[11].Count-1 do
     begin
       Entry:=Arrays[11].Objects[K];
+      Name:=Text(Entry,'name');
+      Color:=Text(Entry,'color');
+      Id:=Text(Entry,'_id');
+      if (TargetBoard<>'') and (SourceFormat='jira') then
+      begin
+        Match:=' FROM board_labels WHERE boardId='+Board+' AND trim(name)='+QuotedStr(Trim(Name));
+        if Color<>'' then Match:=Match+' AND color='+QuotedStr(Color);
+        Rows:=T.Db.Query('SELECT id'+Match+' ORDER BY id LIMIT 1;');
+        if Length(Rows)>0 then
+        begin
+          Maps[11].Strings[Id]:=Rows[0][0];
+          Guard:=Guard+' AND EXISTS(SELECT 1'+Match+' AND id='+QuotedStr(Rows[0][0])+')';
+          Continue;
+        end;
+        Guard:=Guard+' AND NOT EXISTS(SELECT 1'+Match+')';
+        if Color='' then Color:='black';
+      end;
+      if Color='' then Color:='green';
       Sql:=Sql+'INSERT INTO board_labels(boardId,id,name,color) VALUES('+Board+','+
-        QuotedStr(Mapped(11,Text(Entry,'_id'),True))+','+QuotedStr(Text(Entry,'name'))+','+
-        QuotedStr(Text(Entry,'color','green'))+'); ';
+        QuotedStr(Mapped(11,Id,True))+','+QuotedStr(Name)+','+QuotedStr(Color)+'); ';
     end;
   end;
   procedure ImportCardLabels(Entry:TJSONObject;const CardKey:string);
