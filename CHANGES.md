@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
-- The shared macOS WebKit test verified the inner named capture from a long variable-width group in an open-ended nullable repeat, on both minicards and card details.
+- Two shared macOS WebKit cases verified the greedy inner capture and both captures of a lazy open-ended nullable repeat with a long variable-width group, on both minicards and card details.
 
 ## Spent time History
 
