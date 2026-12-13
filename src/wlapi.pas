@@ -7689,7 +7689,9 @@ begin
         if (Name<>'') and ((Assignees.Count=0) or (Assignees.Strings[0]<>Name)) then
           Assignees.Add(Name);
       end;
-      AddDate(Package,Card,'dueDate','dueAt'); AddDate(Package,Card,'startDate','startAt');
+      AddDate(Package,Card,'dueDate','dueAt');
+      if Package.Find('dueDate')=nil then AddDate(Package,Card,'date','dueAt');
+      AddDate(Package,Card,'startDate','startAt');
       AddDate(Package,Card,'createdAt','createdAt'); AddDate(Package,Card,'updatedAt','modifiedAt');
       AddDate(Package,Card,'wekanEndAt','endAt');
       AddDate(Package,Card,'wekanReceivedAt','receivedAt');
@@ -7704,6 +7706,7 @@ begin
       if (Value is TJSONBoolean) and Value.AsBoolean then
         Card.Add('portableIssueFlow',TJSONObject.Create(['blocked',True,'blockedReason',Str(Package,'wekanBlockedReason')]));
       Value:=Package.Find('wekanDueComplete');
+      if not (Value is TJSONBoolean) then Value:=Package.Find('openProjectStatusClosed');
       if Value is TJSONBoolean then Card.Add('dueComplete',Value.Clone);
       Name:=Str(Package,'wekanRecurrence');
       if MatchStr(Name,['daily','weekly','monthly']) then Card.Add('recurrenceInterval',Name);
@@ -7725,6 +7728,11 @@ begin
         AddNamed(Labels,Name,'name',Name,''); Tags.Add(Name);
       end;
       Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
+      if Package.Find('date')<>nil then
+      begin
+        Value:=TJSONBoolean.Create(True);
+        try AddField('openProjectMilestone','OpenProject milestone','checkbox',Value); finally Value.Free; end;
+      end;
       if Duration(Str(Package,'estimatedTime'),Hours) then
       begin
         Value:=TJSONFloatNumber.Create(Hours);

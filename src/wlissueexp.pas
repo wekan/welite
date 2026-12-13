@@ -968,6 +968,16 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
       AddDuration('estimatedTime','0.##',Fields.Find('Estimated time (hours)'),True);
       AddNumericField(Fields,'Progress (%)','percentageDone',100);
       AddNumericField(Fields,'Story points','storyPoints',MaxDouble);
+      if Fields.Get('OpenProject milestone',False) then
+      begin
+        Fields.Delete('OpenProject milestone');
+        if IncludeDates then
+        begin
+          CopyDate(Card,Entry,'dueAt','date');
+          if Entry.Find('date')=nil then Entry.Add('date',TJSONNull.Create)
+          else Entry.Strings['date']:=Copy(Entry.Strings['date'],1,10);
+        end;
+      end;
       for K:=0 to Fields.Count-1 do
       begin
         Name:=Fields.Names[K];
@@ -1136,7 +1146,7 @@ begin
         PlanningLink(PrimaryScrumReleaseId(Planning),'version',VersionLinks);
         AddTargetVersions;
       end;
-      CopyDate(Card,Entry,'dueAt','dueDate');
+      if Entry.Find('date')=nil then CopyDate(Card,Entry,'dueAt','dueDate');
       CopyDate(Card,Entry,'startAt','startDate');
       CopyDate(Card,Entry,'createdAt','createdAt');
       CopyDate(Card,Entry,'modifiedAt','updatedAt');
