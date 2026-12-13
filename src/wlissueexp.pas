@@ -144,9 +144,9 @@ begin
 end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived,Anonymized,IncludeDescription:Boolean):string;
-var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
+var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks,ComponentIDs:TJSONObject;
   PortableDropdowns:TJSONArray;
-  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors,AffectedVersions,Components:TJSONArray;
+  Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors,AffectedVersions,Components,IssueComponents:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
   I,J,K,EstimateMappings,NextField:Integer;
@@ -870,7 +870,7 @@ begin
   Lists:=TJSONObject.Create; Lanes:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
   Categories:=TJSONObject.Create; Releases:=TJSONObject.Create; DisplayNames:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
-  Sprints:=TJSONObject.Create; Ranks:=TJSONObject.Create;
+  Sprints:=TJSONObject.Create; Ranks:=TJSONObject.Create; ComponentIDs:=TJSONObject.Create;
   Schema:=TJSONObject.Create; Output.Add('schema',Schema);
   FieldNames:=TJSONObject.Create; Output.Add('names',FieldNames);
   EstimateMappings:=0;
@@ -940,6 +940,7 @@ begin
         begin
           Flow:=TJSONObject(Value.Clone);
           for Key in ['leadUserId','assigneeUserId','realAssigneeUserId'] do Flow.Delete(Key);
+          ComponentIDs.Strings[Name]:=Flow.Get('id','');
           Flow.Add('name',Name);
           Components.Add(Flow);
         end;
@@ -1031,10 +1032,32 @@ begin
         if Name<>'' then Issue.Add('wekanBlockedReason',Name);
       end;
       AffectedVersions:=TJSONArray.Create;
+      IssueComponents:=TJSONArray.Create;
       Values:=Card.Get('labelIds',TJSONArray(nil));
+      if Values<>nil then
+        for J:=0 to Values.Count-1 do
+        begin
+          Name:=Labels.Get(Values.Strings[J],'');
+          if not StartsStr('component:',Name) then Continue;
+          Name:=Copy(Name,11,MaxInt);
+          if Trim(Name)='' then Continue;
+          for K:=0 to Values.Count-1 do
+            if Labels.Get(Values.Strings[K],'')=Name then
+            begin
+              Row:=TJSONObject.Create(['name',Name]);
+              Key:=ComponentIDs.Get(Name,'');
+              if Key<>'' then Row.Add('id',Key);
+              IssueComponents.Add(Row);
+              Break;
+            end;
+        end;
       if Values<>nil then for J:=0 to Values.Count-1 do
       begin
         Name:=Labels.Get(Values.Strings[J],'');
+        K:=0;
+        while (K<IssueComponents.Count) and (IssueComponents.Objects[K].Get('name','')<>Name) and
+          ('component:'+IssueComponents.Objects[K].Get('name','')<>Name) do Inc(K);
+        if K<IssueComponents.Count then Continue;
         if StartsStr('affects:',Name) and (Trim(Copy(Name,9,MaxInt))<>'') then
         begin
           Name:=Copy(Name,9,MaxInt);
@@ -1045,6 +1068,7 @@ begin
         else if Name<>'' then Names.Add(Name);
       end;
       if AffectedVersions.Count>0 then Fields.Add('versions',AffectedVersions) else AffectedVersions.Free;
+      if IssueComponents.Count>0 then Fields.Add('components',IssueComponents) else IssueComponents.Free;
       CopyDate(Card,Fields,'dueAt','duedate');
       CopyDate(Card,Fields,'endAt','resolutiondate');
       CopyDate(Card,Fields,'createdAt','created');
@@ -1140,7 +1164,7 @@ begin
     if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
   finally
-    Ranks.Free; Sprints.Free; DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lanes.Free; Lists.Free; Output.Free;
+    Ranks.Free; ComponentIDs.Free; Sprints.Free; DisplayNames.Free; Releases.Free; Categories.Free; FieldKeys.Free; Definitions.Free; Keys.Free; Labels.Free; People.Free; Lanes.Free; Lists.Free; Output.Free;
   end;
 end;
 

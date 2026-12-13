@@ -9907,7 +9907,8 @@ begin
           if (Trim(Name)<>'') and (Key='versions') then Name:='affects:'+Trim(Name);
           AddTag(Name);
           if (Key='components') and (Name<>'') and (Source is TJSONObject) and
-            (TJSONObject(Source).Find('jiraProjectComponents') is TJSONArray) then AddTag('component:'+Name);
+            ((Str(TJSONObject(Source),'wekanTextFormat')='markdown') or
+             (TJSONObject(Source).Find('jiraProjectComponents') is TJSONArray)) then AddTag('component:'+Name);
         end;
       end;
       Data:=JiraFields.Find('fixVersions');
