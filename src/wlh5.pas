@@ -4139,7 +4139,7 @@ function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; cons
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
   Standup: string;
   function JiraProjectSummary:string;
-  var Rows:TWLRows; Settings,Identity,Category,Entry,Scheme,TypeEntry:TJSONObject; Keys,Types,LevelTypes:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I,J:Integer;
+  var Rows:TWLRows; Settings,Identity,Category,Entry,Scheme,TypeEntry,Parameters:TJSONObject; Keys,Types,LevelTypes,FieldItems:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I,J:Integer;
     function IssueTypeName(const Id:string):string;
     var K:Integer;
     begin
@@ -4268,6 +4268,57 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
             Result:=Result+'</li>';
           end;
           Result:=Result+'</ul></details>';
+        end;
+        Scheme:=Identity.Get('fieldScheme',TJSONObject(nil));
+        if Scheme<>nil then
+        begin
+          Result:=Result+'<details class="jira-project-field-scheme-details"><summary class="jira-project-field-scheme" title="'+
+            HtmlAttr(Scheme.Get('description',''))+'">'+E(Scheme.Get('name',''))+'</summary>';
+          Keys:=Scheme.Get('fields',TJSONArray(nil));
+          if (Keys<>nil) and (Keys.Count>0) then
+          begin
+            Result:=Result+'<ul>';
+            for I:=0 to Keys.Count-1 do
+            begin
+              Entry:=Keys.Objects[I];
+              Result:=Result+'<li>'+E(Entry.Get('id',''));
+              for Kind in ['restrictedToWorkTypes','allowedOperations'] do
+              begin
+                FieldItems:=Entry.Get(Kind,TJSONArray(nil));
+                if (FieldItems=nil) or (FieldItems.Count=0) then Continue;
+                Caption:=IfThen(Kind='allowedOperations','operations','work-types');
+                Result:=Result+'<ul class="jira-project-field-'+Caption+'">';
+                for J:=0 to FieldItems.Count-1 do
+                begin
+                  Text:=FieldItems.Strings[J];
+                  if Kind='restrictedToWorkTypes' then Text:=IssueTypeName(Text);
+                  Result:=Result+'<li>'+E(Text)+'</li>';
+                end;
+                Result:=Result+'</ul>';
+              end;
+              Parameters:=Entry.Get('parameters',TJSONObject(nil));
+              if Parameters<>nil then Result:=Result+'<p class="jira-project-field-parameters">'+
+                E(Parameters.Get('description',''))+IfThen(Parameters.Get('isRequired',False),' *','')+
+                IfThen(Parameters.Get('rendererType','')<>'',' &#183; '+E(Parameters.Get('rendererType','')),'')+'</p>';
+              FieldItems:=Entry.Get('workTypeParameters',TJSONArray(nil));
+              if (FieldItems<>nil) and (FieldItems.Count>0) then
+              begin
+                Result:=Result+'<ul class="jira-project-field-overrides">';
+                for J:=0 to FieldItems.Count-1 do
+                begin
+                  Parameters:=FieldItems.Objects[J];
+                  Result:=Result+'<li>'+E(IssueTypeName(Parameters.Get('workTypeId','')))+
+                    IfThen(Parameters.Get('isRequired',False),' *','')+
+                    IfThen(Parameters.Get('description','')<>'',' &#183; '+E(Parameters.Get('description','')),'')+
+                    IfThen(Parameters.Get('rendererType','')<>'',' &#183; '+E(Parameters.Get('rendererType','')),'')+'</li>';
+                end;
+                Result:=Result+'</ul>';
+              end;
+              Result:=Result+'</li>';
+            end;
+            Result:=Result+'</ul>';
+          end;
+          Result:=Result+'</details>';
         end;
       end;
       Category:=Settings.Get('jiraProjectCategory',TJSONObject(nil));

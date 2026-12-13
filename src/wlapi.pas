@@ -8799,6 +8799,125 @@ begin
   finally Seen.Free; Rows.Free; end;
 end;
 
+function JiraFieldParameters(Source:TJSONObject):TJSONObject;
+var Field:TJSONData; Text:string;
+begin
+  Result:=TJSONObject.Create;
+  Field:=Source.Find('description');
+  if (Field is TJSONString) and (Length(UTF8Decode(Field.AsString))<=4000) and (Pos(#0,Field.AsString)=0) then
+    Result.Add('description',Field.Clone);
+  Field:=Source.Find('isRequired');
+  if Field is TJSONBoolean then Result.Add('isRequired',Field.Clone);
+  Text:=Source.Get('rendererType','');
+  if ExecRegExpr('(?i)^[a-z0-9._:-]{1,128}$',Text) then Result.Add('rendererType',Text);
+end;
+
+function JiraFieldSchemeField(Source:TJSONObject):TJSONObject;
+var Raw,Value:TJSONData; Items:TJSONArray; Override:TJSONObject; Seen:TStringList; Id,Key,Text:string; I:Integer;
+begin
+  Result:=nil;
+  Id:=Source.Get('id','');
+  if not ExecRegExpr('(?i)^[a-z0-9._:-]{1,128}$',Id) then Exit;
+  Result:=TJSONObject.Create(['id',Id]);
+  Seen:=TStringList.Create;
+  Seen.CaseSensitive:=True;
+  try
+    Raw:=Source.Find('allowedOperations');
+    if (Raw is TJSONArray) and (Raw.Count<=64) then
+    begin
+      Items:=TJSONArray.Create;
+      for I:=0 to Raw.Count-1 do
+      begin
+        Value:=Raw.Items[I];
+        if not (Value is TJSONString) or not ExecRegExpr('^[A-Z][A-Z0-9_]{0,63}$',Value.AsString) then
+        begin FreeAndNil(Items); Break; end;
+        Text:=Value.AsString;
+        if Seen.IndexOf(Text)>=0 then Continue;
+        Seen.Add(Text);
+        Items.Add(Text);
+      end;
+      if Items<>nil then Result.Add('allowedOperations',Items);
+    end;
+    Raw:=Source.Find('parameters');
+    if Raw is TJSONObject then Result.Add('parameters',JiraFieldParameters(TJSONObject(Raw)));
+    for Key in ['restrictedToWorkTypes','workTypeParameters'] do
+    begin
+      Raw:=Source.Find(Key);
+      if Raw=nil then Continue;
+      if not (Raw is TJSONArray) or (Raw.Count>1000) then begin FreeAndNil(Result); Exit; end;
+      Items:=TJSONArray.Create;
+      Result.Add(Key,Items);
+      Seen.Clear;
+      for I:=0 to Raw.Count-1 do
+      begin
+        Value:=Raw.Items[I];
+        if Key='workTypeParameters' then
+        begin
+          if not (Value is TJSONObject) then begin FreeAndNil(Result); Exit; end;
+          Value:=TJSONObject(Value).Find('workTypeId');
+        end;
+        if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) or
+          not ExecRegExpr('^[1-9][0-9]{0,15}$',Value.AsString) then begin FreeAndNil(Result); Exit; end;
+        Text:=Value.AsString;
+        if Seen.IndexOf(Text)>=0 then begin FreeAndNil(Result); Exit; end;
+        Seen.Add(Text);
+        if Key='restrictedToWorkTypes' then Items.Add(Text)
+        else
+        begin
+          Override:=JiraFieldParameters(TJSONArray(Raw).Objects[I]);
+          Override.Add('workTypeId',Text);
+          Items.Add(Override);
+        end;
+      end;
+    end;
+  finally Seen.Free; end;
+end;
+
+function JiraFieldScheme(Value:TJSONData):TJSONObject;
+var Source,Params,Field:TJSONObject; Raw:TJSONData; Fields:TJSONArray; Seen:TStringList;
+  Id,Name:string; Count:Int64; HasCount:Boolean; I:Integer;
+begin
+  Result:=nil;
+  if not (Value is TJSONObject) then Exit;
+  Source:=TJSONObject(Value);
+  Raw:=Source.Find('id');
+  Id:='';
+  if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) then Id:=Raw.AsString;
+  Name:=Trim(Source.Get('name',''));
+  if not ExecRegExpr('^[1-9][0-9]{0,15}$',Id) or (Name='') or (Length(UTF8Decode(Name))>256) or
+    (Pos(#0,Name)>0) or (Pos(#13,Name)>0) or (Pos(#10,Name)>0) then Exit;
+  Result:=TJSONObject.Create(['id',Id,'name',Name]);
+  Params:=JiraFieldParameters(Source);
+  try
+    Raw:=Params.Find('description');
+    if Raw<>nil then Result.Add('description',Raw.Clone);
+  finally Params.Free; end;
+  Raw:=Source.Find('isDefault');
+  if Raw is TJSONBoolean then Result.Add('isDefault',Raw.Clone);
+  Raw:=Source.Find('fieldsCount');
+  HasCount:=(Raw is TJSONNumber) and TryStrToInt64(Raw.AsString,Count) and (Count>=0) and (Count<=9007199254740991);
+  if HasCount then Result.Add('fieldsCount',Count);
+  Raw:=Source.Find('fields');
+  if not (Raw is TJSONArray) or (Raw.Count>1000) or (HasCount and (Raw.Count<>Count)) then Exit;
+  Fields:=TJSONArray.Create;
+  Seen:=TStringList.Create;
+  Seen.CaseSensitive:=True;
+  try
+    for I:=0 to Raw.Count-1 do
+    begin
+      if not (Raw.Items[I] is TJSONObject) then Exit;
+      Field:=JiraFieldSchemeField(TJSONArray(Raw).Objects[I]);
+      if Field=nil then Exit;
+      Fields.Add(Field);
+      Id:=Field.Get('id','');
+      if Seen.IndexOf(Id)>=0 then Exit;
+      Seen.Add(Id);
+    end;
+    Result.Add('fields',Fields);
+    Fields:=nil;
+  finally Seen.Free; Fields.Free; end;
+end;
+
 function JiraProjectDisplayMetadata(Value:TJSONData; Identity:Boolean):TJSONObject;
 var Source,Lead,Insight:TJSONObject; Field,Keys:TJSONData; Previous:TJSONArray; Key,Text,Name:string; I,J:Integer; Found:Boolean; Count:Int64; At:TDateTime;
 begin
@@ -8887,6 +9006,8 @@ begin
     Field:=JiraProjectScheme(Source.Find(Name),Name);
     if Field<>nil then Result.Add(Name,Field);
   end;
+  Field:=JiraFieldScheme(Source.Find('fieldScheme'));
+  if Field<>nil then Result.Add('fieldScheme',Field);
 end;
 
 function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil; Scoped:Boolean=False): TJSONObject;
