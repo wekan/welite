@@ -230,6 +230,21 @@ def make_tree(tmp, ferret):
             archive.writestr('data/files/db/wekan.sqlite-journal', journal + trailer)
             archive.writestr('data/files/db/other-db-mj003', b'/other/files/db/wekan.sqlite-journal\0')
 
+        for name, original_dir, journal_name in (
+            ('grain-relocated-super-journal.zip', b'/srv/previous-grain/wekan', 'wekan.sqlite-journal'),
+            ('grain-windows-super-journal.zip', br'C:\previous-grain\wekan', 'wekan.nal'),
+        ):
+            separator = b'\\' if b'\\' in original_dir else b'/'
+            original_super = original_dir + separator + super_path
+            relocated_trailer = (marker + original_super + len(original_super).to_bytes(4, 'big')
+                                 + sum(original_super).to_bytes(4, 'big') + journal[:8])
+            members = (original_dir + separator + journal_name.encode('ascii') + b'\0'
+                       + original_dir + separator + b'other-db-journal\0')
+            with zipfile.ZipFile(weddy / name, 'w') as archive:
+                archive.write(database, 'data/files/db/wekan.sqlite')
+                archive.writestr('data/files/db/' + journal_name, journal + relocated_trailer)
+                archive.writestr('data/files/db/other-db-mj003', members)
+
 
     finally:
         connection.close()
@@ -441,8 +456,10 @@ def http_checks(server_bin, roots, tmp, backend, env_base):
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-bad-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-super-journal.zip'))[0] == 404
         assert request('GET', bad_grain.replace('grain-wal.zip', 'grain-unrelated-super-journal.zip'))[0] == 404
-        status, _, recovered = request('GET', bad_grain.replace('grain-wal.zip', 'grain-linked-super-journal.zip'))
-        assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered
+        for filename in ('grain-linked-super-journal.zip', 'grain-relocated-super-journal.zip',
+                         'grain-windows-super-journal.zip'):
+            status, _, recovered = request('GET', bad_grain.replace('grain-wal.zip', filename))
+            assert status == 200 and b'Second domain board' in recovered and b'Uncommitted board title' not in recovered, filename
 
 
 
