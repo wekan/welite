@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Jira board JSON preserves dropdown option order, unused options, and single- and multi-select assignments. A focused import, export and reimport check passed on macOS WebKit.
+
 - Jira board JSON imports through the REST API. A focused macOS WebKit round trip verified ordered lists and swimlanes, including empty containers, and export scoped to an empty list.
 
 ## OpenProject REST import

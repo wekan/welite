@@ -145,6 +145,7 @@ end;
 
 function JiraExport(Board:TJSONObject; IncludePeople,IncludeScrum,IncludeDates,IncludeLabels,IncludeArchived,Anonymized:Boolean):string;
 var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comment,Tracking,Definitions,FieldKeys,FieldNames,Categories,Releases,DisplayNames,Profile,Sprints,Schema,Ranks:TJSONObject;
+  PortableDropdowns:TJSONArray;
   Cards,Issues,Comments,Items,Values,Names,Subtasks,Replies,Links,Watchers,LabelColors,AffectedVersions:TJSONArray;
   Id,Key,Name,Relation,Direction:string;
   EstimateId,EstimateKey,EstimateUnit,SprintKey,RankKey:string;
@@ -341,10 +342,11 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   end;
 
   procedure AddCustomFields;
-  var Assigned,Choices:TJSONArray; Assignment,Definition,Settings:TJSONObject;
+  var Assigned,Choices,OptionTitles,Selected:TJSONArray; Assignment,Definition,Settings:TJSONObject;
     Data,Estimate:TJSONData; K,N,EstimateCount,TimeIndex:Integer;
     TimeValues:array[0..1] of TJSONData;
-    TimeCounts:array[0..1] of Integer; NumericEstimate:Double; Name,ExportKey,Text:string;
+    TimeCounts:array[0..1] of Integer; NumericEstimate:Double; Name,ExportKey,Text,Kind:string;
+    NewKey:Boolean;
 
     function OptionName(const Id:string):string;
     var Choice:Integer;
@@ -403,7 +405,8 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
         end;
       end;
       ExportKey:=FieldKeys.Get(Name,'');
-      if ExportKey='' then
+      NewKey:=ExportKey='';
+      if NewKey then
       begin
         ExportKey:=NextCustomField;
         FieldKeys.Add(Name,ExportKey);
@@ -413,15 +416,34 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
       Settings:=Definition.Get('settings',TJSONObject(nil));
       Choices:=nil;
       if Settings<>nil then Choices:=Settings.Get('dropdownItems',TJSONArray(nil));
+      Kind:=Definition.Get('type','');
+      if NewKey and (Choices<>nil) and (Choices.Count>0) and
+        MatchStr(Kind,['dropdown','dropdownMultiSelect']) and not Definition.Get('adminOnly',False) then
+      begin
+        OptionTitles:=TJSONArray.Create;
+        for N:=0 to Choices.Count-1 do OptionTitles.Add(Choices.Objects[N].Get('name',''));
+        PortableDropdowns.Add(TJSONObject.Create(['name',Name,'type',Kind,'options',OptionTitles]));
+        if Kind='dropdownMultiSelect' then Schema.Add(ExportKey,TJSONObject.Create(['type','array','items','option']))
+        else Schema.Add(ExportKey,TJSONObject.Create(['type','option']));
+      end;
       if Data is TJSONArray then
       begin
-        Text:='';
-        for N:=0 to Data.Count-1 do
+        if Kind='dropdownMultiSelect' then
         begin
-          if N>0 then Text:=Text+', ';
-          Text:=Text+OptionName(Data.Items[N].AsString);
+          Selected:=TJSONArray.Create;
+          for N:=0 to Data.Count-1 do Selected.Add(OptionName(Data.Items[N].AsString));
+          Fields.Add(ExportKey,Selected);
+        end
+        else
+        begin
+          Text:='';
+          for N:=0 to Data.Count-1 do
+          begin
+            if N>0 then Text:=Text+', ';
+            Text:=Text+OptionName(Data.Items[N].AsString);
+          end;
+          Fields.Add(ExportKey,Text);
         end;
-        Fields.Add(ExportKey,Text);
       end
       else if (Data is TJSONString) and (Choices<>nil) then Fields.Add(ExportKey,OptionName(Data.AsString))
       else Fields.Add(ExportKey,Data.Clone);
@@ -535,8 +557,9 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
 
 begin
   Issues:=TJSONArray.Create;
+  PortableDropdowns:=TJSONArray.Create;
   Output:=TJSONObject.Create(['board',TJSONObject.Create(['name',Board.Get('title','')]),
-    'wekanTextFormat','markdown','issues',Issues]);
+    'wekanTextFormat','markdown','issues',Issues,'wekanDropdownCatalogs',PortableDropdowns]);
   Lists:=TJSONObject.Create; Lanes:=TJSONObject.Create; People:=TJSONObject.Create; Labels:=TJSONObject.Create; Keys:=TJSONObject.Create;
   Categories:=TJSONObject.Create; Releases:=TJSONObject.Create; DisplayNames:=TJSONObject.Create;
   Definitions:=TJSONObject.Create; FieldKeys:=TJSONObject.Create;
@@ -765,6 +788,7 @@ begin
       end;
       AddPlanning;
     end;
+    if PortableDropdowns.Count=0 then Output.Delete('wekanDropdownCatalogs');
     if Schema.Count=0 then Output.Delete('schema');
     if FieldNames.Count=0 then Output.Delete('names');
     Result:=Output.FormatJSON([],2);
