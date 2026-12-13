@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Native HTTP verification
+
+- The full HTML4 and HTML5 view suite passed on macOS with linked SQLite and the SQLite CLI backend. It covers member search, Azure DevOps CSV hierarchy, card moves, archive and restore, watcher notifications and attachment previews.
+
 ## Board member search
 
 - Member search counts Unicode characters when matching prefixes and enforcing the minimum query length. The multibyte name prefix passed the native HTTP test on both linked and CLI SQLite.
