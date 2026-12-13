@@ -21,7 +21,7 @@ var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields:
   Key, Title, CardID, CheckID, Value, Description: string;
 
   procedure ReadNames(const Collection, NameKey: string; Output: TJSONObject; Sink: TJSONArray; const ExportKey: string);
-  var Entries:TJSONArray; Entry:TJSONObject; K:Integer; Name:string;
+  var Entries:TJSONArray; Entry, Exported, Limit:TJSONObject; K:Integer; Name:string; LimitValue:Double;
   begin
     Entries:=Board.Get(Collection,TJSONArray(nil));
     if Entries=nil then Exit;
@@ -31,7 +31,23 @@ var Doc, Names, People, Labels, Numbers, Fields, Source, Row, Task, ExtraFields:
       if Entry.Get('archived',False) then Continue;
       Name:=Entry.Get(NameKey,'');
       Output.Add(Entry.Get('_id',''),Name);
-      if Sink<>nil then Sink.Add(TJSONObject.Create([ExportKey,Name]));
+      if Sink=nil then Continue;
+      Exported:=TJSONObject.Create([ExportKey,Name]);
+      Sink.Add(Exported);
+      if Collection<>'lists' then Continue;
+      Limit:=Entry.Get('wipLimit',TJSONObject(nil));
+      if Limit<>nil then
+      begin
+        if not Limit.Get('enabled',False) or Limit.Get('soft',False) then Continue;
+        LimitValue:=Limit.Get('value',0.0);
+      end
+      else
+      begin
+        if (Entry.Get('wip_enabled',0)<>1) or (Entry.Get('wip_soft',0)<>0) then Continue;
+        LimitValue:=Entry.Get('wip_value',0.0);
+      end;
+      if (LimitValue>=1) and (LimitValue<=9007199254740991.0) and
+        (Trunc(LimitValue)=LimitValue) then Exported.Add('task_limit',Trunc(LimitValue));
     end;
   end;
 
