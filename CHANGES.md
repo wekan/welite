@@ -102,7 +102,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card placement in existing-board imports
 
-- All eight shared scoped import and export browser cases passed against WeLite HTML5 on macOS WebKit. They cover list and swimlane exports and JSON and ZIP placement beside a list, swimlane or card.
+- All eight shared scoped import and export browser cases passed against WeLite HTML5 on macOS WebKit and Chromium. They cover list and swimlane exports and JSON and ZIP placement beside a list, swimlane or card.
 
 - Scoped imports use the title `List` for untitled lists, including when looking for an active list to reuse. Untitled swimlanes use `Swimlane`.
 
