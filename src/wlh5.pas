@@ -3903,7 +3903,7 @@ end;
 
 function BoardExportPopup(Words: TWLTranslator; const BoardId: string; const CardId: string = '';
   const ListId: string = ''; Scoped: Boolean = False; NativeOnly: Boolean = False): string;
-var Base, BoardBase, Popup, Caption, Attributes: string;
+var Entry: TBoardTextExportFormat; Base, BoardBase, Popup, Caption, Attributes: string;
 begin
   BoardBase := '/api/boards/' + HtmlAttr(HTTPEncode(BoardId));
   Base := BoardBase;
@@ -4055,7 +4055,18 @@ begin
     Result := Result + '<li><a class="js-export-fields js-scope-link" data-path="export" data-query="download=1" download href="#">WeKan JSON</a></li>' +
       '<li><a class="js-export-fields js-scope-link" data-path="exportZip" download href="#">WeKan ZIP</a></li>' +
       '<li><a class="js-export-fields js-scope-link" data-path="exportExcel" download href="#">Excel (.xlsx)</a></li>' +
-      '<li><a class="js-export-fields js-scope-link" data-path="exportPDF" download href="#">PDF (.pdf)</a></li>'
+      '<li><a class="js-export-fields js-scope-link" data-path="exportPDF" download href="#">PDF (.pdf)</a></li>';
+  if Scoped then
+  begin
+    for Entry in BoardTextExportFormats do
+      if not MatchStr(Entry.Key,['trello','wrikeworkflow']) then
+        Result:=Result+'<li class="js-external-scope-format"><a class="js-export-fields js-scope-link" data-path="export" data-format="'+
+          HtmlAttr(Entry.Key)+'" download href="#">'+E(Entry.Caption)+' (.'+E(Entry.Extension)+')</a></li>';
+    for Entry in BoardArchiveFormats do
+      if Entry.Extension='xlsx' then
+        Result:=Result+'<li><a class="js-export-fields js-scope-link" data-path="export" data-format="'+
+          HtmlAttr(Entry.Key)+'" download href="#">'+E(Entry.Caption)+' (.xlsx)</a></li>';
+  end
   else
   begin
     if CardId <> '' then

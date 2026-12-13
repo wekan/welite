@@ -3470,7 +3470,7 @@ procedure ExcludeBoardArchive(Board: TJSONObject); forward;
 
 function DownloadScopeId(Request: TRequest; const Key: string): string; forward;
 procedure FilterBoardExportFields(Board: TJSONObject; const Fields: string; FilterCreationDate: Boolean = False; DeckFormat: Boolean = False; FilterParent: Boolean = False; NativeFormat: Boolean = False); forward;
-procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string); forward;
+procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string; IntersectCard:Boolean=False); forward;
 procedure AddScrumTransfer(Db:TWLDb; Board:TJSONObject; const BoardId:string; Scoped:Boolean); forward;
 
 function IncludesScrumExport(const Fields:string):Boolean;
@@ -3900,13 +3900,22 @@ begin
 end;
 
 procedure ApiBoardTextExport(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format: string; Payload: TJSONObject; Output:TStringStream; Anonymize:Boolean;
+var T: TWLTenant; BoardId, UserId, Body, Extension, MediaType, Format, LaneId, ListId, CardId: string; Payload: TJSONObject; Output:TStringStream; Anonymize:Boolean;
 begin
   Format := Copy(aRequest.PathInfo, RPos('/', aRequest.PathInfo)+1, MaxInt);
   if not BoardDownloadAccess(aRequest, aResponse, T, BoardId, UserId) then Exit;
   if not NativeExportPolicy(T.Db,aResponse,Anonymize) then Exit;
   if not BoardTextExportType(Format,MediaType,Extension) then
   begin SendError(aResponse,404,'Unknown export format'); Exit; end;
+  LaneId:=DownloadScopeId(aRequest,'swimlaneId');
+  ListId:=DownloadScopeId(aRequest,'listId');
+  CardId:=DownloadScopeId(aRequest,'cardId');
+  if (aRequest.QueryFields.IndexOfName('checklistId')>=0) or
+    ((aRequest.QueryFields.IndexOfName('swimlaneId')>=0) and (LaneId='')) or
+    ((aRequest.QueryFields.IndexOfName('listId')>=0) and (ListId='')) or
+    ((aRequest.QueryFields.IndexOfName('cardId')>=0) and (CardId='')) or
+    (MatchStr(Format,['trello','wrikeworkflow']) and ((LaneId<>'') or (ListId<>'') or (CardId<>''))) then
+  begin SendJson(aResponse,'{"error":"Invalid export scope"}',400); Exit; end;
   aResponse.ContentType:=MediaType;
   if (Format='gitlab') and (not BoardCanRead(T.Db,UserId,BoardId) or
     not BoardFieldExportAllowed(T.Db,UserId,BoardId,True)) then
@@ -3915,6 +3924,11 @@ begin
     Payload := ReadRestBoardExport(T, UserId, BoardId, False, True);
     if Payload = nil then begin SendError(aResponse, 403, 'Board export forbidden'); Exit; end;
     try
+      if (LaneId<>'') or (ListId<>'') or (CardId<>'') then
+      begin
+        ScopeBoardExport(Payload,LaneId,ListId,CardId,'',True);
+        PruneExportCardLinks(Payload);
+      end;
       Body:=RenderBoardTextExport(T,BoardId,Format,aRequest.QueryFields.Values['fields'],Payload,Anonymize,aRequest.QueryFields.Values['archived']='true');
     finally Payload.Free; end;
   except SendError(aResponse, 500, 'Could not export board'); Exit; end;
@@ -5573,7 +5587,7 @@ begin
   end;
 end;
 
-procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string);
+procedure ScopeBoardExport(Board: TJSONObject; const LaneId, ListId, CardId, ChecklistId: string; IntersectCard:Boolean);
 var Cards, Checklists, Items, Entries, OutsideCards, Subtasks: TJSONArray; Entry: TJSONObject;
   CardIds, ListIds, LaneIds, CheckIds: TStringList;
   SelectedCard, Key: string; I: Integer; Matches, Scoped: Boolean;
@@ -5646,6 +5660,9 @@ begin
       else Matches := (ChecklistId = '') and
         ((LaneId = '') or (LaneId = Entry.Get('swimlaneId', ''))) and
         ((ListId = '') or (ListId = Entry.Get('listId', '')));
+      if IntersectCard and (SelectedCard<>'') then Matches:=Matches and
+        ((LaneId='') or (LaneId=Entry.Get('swimlaneId',''))) and
+        ((ListId='') or (ListId=Entry.Get('listId','')));
       if Scoped and (not Matches or (Entry.Get('linkedId', '') <> '') or (Entry.Get('deletedAt', '') <> '')) then
       begin
         OutsideCards.Add(Cards.Extract(I));

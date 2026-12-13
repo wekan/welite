@@ -2295,6 +2295,10 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
       // a name in the address, never an address of its own (code scanning
       // #105-#107; TestScriptAddressesAreEncoded).
       var url = '/api/boards/' + encodeURIComponent(board) + '/' + encodeURIComponent(path);
+      if (a.dataset.format) {
+        a.parentElement.hidden = kind === 'checklist';
+        url += '/' + encodeURIComponent(a.dataset.format);
+      }
       var q = new URLSearchParams(a.getAttribute('data-query') || '');
       // A card's PDF and Excel are the card's own (exportScope.js routeFor).
       if (kind === 'card' && (path === 'exportPDF' || path === 'exportExcel')) {

@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Scoped external exports
+
+- External text exports apply the requested card, list and swimlane scope before rendering and drop references to cards outside the export. Scoped export menus offer the supported external text and workbook formats. Eight shared cases passed on macOS WebKit, covering format selection, invalid scopes, outlines, task files, spreadsheets, issue exports and Taiga.
+
 ## Native HTTP verification
 
 - The full HTML4 and HTML5 view suite passed on macOS with linked SQLite and the SQLite CLI backend. It covers member search, Azure DevOps CSV hierarchy, card moves, archive and restore, watcher notifications and attachment previews.
