@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Native Jira JSON uses its field schema to import single- and multi-select choices. The shared macOS WebKit test verified destination option IDs, repeat imports, and protection for fields shared across boards.
+
 - Scoped imports of portable Jira JSON reuse destination dropdown IDs, add missing choices to board-local fields, and retain shared catalogs. A focused macOS WebKit test verified repeated imports and card assignments.
 
 - Scoped Jira imports reuse matching destination labels, preserve explicit source colors, and reuse newly created label IDs on repeat imports.

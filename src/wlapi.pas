@@ -8606,9 +8606,9 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
         if Str(Lists.Objects[K],'title')=Key then
         begin Board.Add('jiraCommitmentList',Key); Break; end;
   end;
-  function ReadPortableDropdown(const FieldKey,FieldName:string; Raw:TJSONData):Boolean;
+  function ReadJiraDropdown(const FieldKey,FieldName:string; Raw:TJSONData):Boolean;
   var Catalogs,Rows,OptionValue:TJSONData; Catalog,Definition,Settings:TJSONObject;
-    OptionRows,Selected:TJSONArray; Kind,Title,OptionId:string; N,M:Integer;
+    OptionRows,Selected:TJSONArray; Kind,Title,OptionId,SchemaType:string; N,M:Integer; Native:Boolean;
     function FindOption(OptionRows:TJSONArray; Raw:TJSONData):string;
     var OptionText:string; Index:Integer;
     begin
@@ -8621,57 +8621,98 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     end;
   begin
     Result:=False;
-    if not (Source is TJSONObject) or (Str(TJSONObject(Source),'wekanTextFormat')<>'markdown') then Exit;
-    Catalogs:=TJSONObject(Source).Find('wekanDropdownCatalogs');
-    if not (Catalogs is TJSONArray) then Exit;
-    for N:=0 to Catalogs.Count-1 do
+    if not (Source is TJSONObject) then Exit;
+    Rows:=nil;
+    if Str(TJSONObject(Source),'wekanTextFormat')='markdown' then
     begin
-      if not (Catalogs.Items[N] is TJSONObject) then Continue;
-      Catalog:=TJSONObject(Catalogs.Items[N]);
-      if Str(Catalog,'name')<>FieldName then Continue;
-      Kind:=Str(Catalog,'type');
-      Rows:=Catalog.Find('options');
-      if not MatchStr(Kind,['dropdown','dropdownMultiSelect']) or not (Rows is TJSONArray) then Exit;
-      Definition:=nil;
-      for M:=0 to Definitions.Count-1 do
-        if Definitions.Objects[M].Get('_id','')=FieldKey then
-        begin Definition:=Definitions.Objects[M]; Break; end;
-      if Definition=nil then
-      begin
-        OptionRows:=TJSONArray.Create;
-        Settings:=TJSONObject.Create(['dropdownItems',OptionRows]);
-        Definition:=TJSONObject.Create(['_id',FieldKey,'name',FieldName,'type',Kind,'settings',Settings]);
-        Definitions.Add(Definition);
-        for M:=0 to Rows.Count-1 do
-        begin
-          OptionValue:=Rows.Items[M];
-          if not (OptionValue is TJSONString) then Continue;
-          Title:=OptionValue.AsString;
-          if (Trim(Title)='') or (Pos(#0,Title)>0) or (FindOption(OptionRows,OptionValue)<>'') then Continue;
-          OptionRows.Add(TJSONObject.Create(['_id',IntToStr(OptionRows.Count+1),'name',Title]));
-        end;
+      Catalogs:=TJSONObject(Source).Find('wekanDropdownCatalogs');
+      if Catalogs is TJSONArray then
+        for N:=0 to Catalogs.Count-1 do
+          if (Catalogs.Items[N] is TJSONObject) and (Str(TJSONArray(Catalogs).Objects[N],'name')=FieldName) then
+          begin
+            Catalog:=TJSONArray(Catalogs).Objects[N];
+            Kind:=Str(Catalog,'type');
+            Rows:=Catalog.Find('options');
+            Break;
+          end;
+    end;
+    Native:=not (Rows is TJSONArray);
+    if Native then
+    begin
+      SchemaType:=Str(Obj(Obj(Source,'schema'),FieldKey),'custom');
+      case SchemaType of
+        'com.atlassian.jira.plugin.system.customfieldtypes:select',
+        'com.atlassian.jira.plugin.system.customfieldtypes:radiobuttons': Kind:='dropdown';
+        'com.atlassian.jira.plugin.system.customfieldtypes:multiselect',
+        'com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes': Kind:='dropdownMultiSelect';
+        else Exit;
       end;
-      Settings:=Definition.Get('settings',TJSONObject(nil));
-      if Settings=nil then Exit;
-      OptionRows:=Settings.Get('dropdownItems',TJSONArray(nil));
-      if OptionRows=nil then Exit;
+    end;
+    if not MatchStr(Kind,['dropdown','dropdownMultiSelect']) then Exit;
+    Definition:=nil;
+    for M:=0 to Definitions.Count-1 do
+      if Definitions.Objects[M].Get('_id','')=FieldKey then
+      begin Definition:=Definitions.Objects[M]; Break; end;
+    if Definition=nil then
+    begin
+      OptionRows:=TJSONArray.Create;
+      Settings:=TJSONObject.Create(['dropdownItems',OptionRows]);
+      Definition:=TJSONObject.Create(['_id',FieldKey,'name',FieldName,'type',Kind,'settings',Settings]);
+      Definitions.Add(Definition);
+      if not Native then
+      for M:=0 to Rows.Count-1 do
+      begin
+        OptionValue:=Rows.Items[M];
+        if not (OptionValue is TJSONString) then Continue;
+        Title:=OptionValue.AsString;
+        if (Trim(Title)='') or (Pos(#0,Title)>0) or (FindOption(OptionRows,OptionValue)<>'') then Continue;
+        OptionRows.Add(TJSONObject.Create(['_id',IntToStr(OptionRows.Count+1),'name',Title]));
+      end;
+    end;
+    Settings:=Definition.Get('settings',TJSONObject(nil));
+    if Settings=nil then Exit;
+    OptionRows:=Settings.Get('dropdownItems',TJSONArray(nil));
+    if OptionRows=nil then Exit;
+    if Native then
+    begin
       if Kind='dropdown' then
       begin
-        OptionId:=FindOption(OptionRows,Raw);
-        if OptionId<>'' then Fields.Add(TJSONObject.Create(['_id',FieldKey,'value',OptionId]));
+        OptionValue:=Raw;
+        if OptionValue is TJSONObject then OptionValue:=TJSONObject(OptionValue).Find('value');
+        if OptionValue is TJSONString then
+        begin
+          Title:=OptionValue.AsString;
+          if (Trim(Title)<>'') and (Pos(#0,Title)=0) and (FindOption(OptionRows,OptionValue)='') then
+            OptionRows.Add(TJSONObject.Create(['_id',IntToStr(OptionRows.Count+1),'name',Title]));
+        end;
       end
       else if Raw is TJSONArray then
-      begin
-        Selected:=TJSONArray.Create;
-        Fields.Add(TJSONObject.Create(['_id',FieldKey,'value',Selected]));
         for M:=0 to Raw.Count-1 do
         begin
-          OptionId:=FindOption(OptionRows,Raw.Items[M]);
-          if OptionId<>'' then Selected.Add(OptionId);
+          OptionValue:=Raw.Items[M];
+          if OptionValue is TJSONObject then OptionValue:=TJSONObject(OptionValue).Find('value');
+          if not (OptionValue is TJSONString) then Continue;
+          Title:=OptionValue.AsString;
+          if (Trim(Title)<>'') and (Pos(#0,Title)=0) and (FindOption(OptionRows,OptionValue)='') then
+            OptionRows.Add(TJSONObject.Create(['_id',IntToStr(OptionRows.Count+1),'name',Title]));
         end;
-      end;
-      Exit(True);
     end;
+    if Kind='dropdown' then
+    begin
+      OptionId:=FindOption(OptionRows,Raw);
+      if OptionId<>'' then Fields.Add(TJSONObject.Create(['_id',FieldKey,'value',OptionId]));
+    end
+    else if Raw is TJSONArray then
+    begin
+      Selected:=TJSONArray.Create;
+      Fields.Add(TJSONObject.Create(['_id',FieldKey,'value',Selected]));
+      for M:=0 to Raw.Count-1 do
+      begin
+        OptionId:=FindOption(OptionRows,Raw.Items[M]);
+        if OptionId<>'' then Selected.Add(OptionId);
+      end;
+    end;
+    Result:=True;
   end;
 
   function PlanningFieldId(const SchemaType,DisplayName:string):string;
@@ -9510,7 +9551,7 @@ begin
         end;
         if (Key=RankId) or (Key=SprintId) or (Key=EpicFieldId) then Continue;
         Name:=Str(Names,Key); if Name='' then Name:=Key;
-        if ReadPortableDropdown(Key,Name,Value) then Continue;
+        if ReadJiraDropdown(Key,Name,Value) then Continue;
         if Value is TJSONObject then Value:=TJSONObject(Value).Find('value');
         if (Value=nil) or not (Value.JSONType in [jtString,jtNumber,jtBoolean]) then Continue;
         Kind:='text';
