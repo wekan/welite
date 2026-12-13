@@ -3445,6 +3445,11 @@ def http_checks(server, tmp, backend):
         assert b'js-manage-board-members' not in request('GET', route, cookie=worker)[2]
         found = json.loads(request('GET', '/b/%s/members/search?q=STRAN' % board_id, cookie=owner)[2])
         assert [u['username'] for u in found] == ['stranger'], found
+        card_db("UPDATE users SET profile_json=json_set(COALESCE(profile_json,'{}'),'$.fullname','Ää Stranger') WHERE id=?",
+                users['stranger'])
+        found = json.loads(request('GET', '/b/%s/members/search?' % board_id +
+                                   urlencode({'q': 'Ää'}), cookie=owner)[2])
+        assert [u['username'] for u in found] == ['stranger'], found
         assert json.loads(request('GET', '/b/%s/members/search?q=work' % board_id, cookie=owner)[2]) == [], 'already a member'
         assert json.loads(request('GET', '/b/%s/members/search?q=%%25' % board_id, cookie=owner)[2]) == [], 'text, not a pattern'
         assert request('GET', '/b/%s/members/search?q=stran' % board_id, cookie=worker)[0] == 404

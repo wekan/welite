@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Board member search
 
+- Member search counts Unicode characters when matching prefixes and enforcing the minimum query length. The native HTTP suite passed with a multibyte name prefix on linked SQLite.
+
 - Board administrators can call the HTML5 searchUsers method to find enabled accounts by username, name or email. The shared WebKit case verifies that disabled accounts are filtered before the five-result limit.
 
 ## Card copy destination validation

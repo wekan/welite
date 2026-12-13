@@ -3636,7 +3636,7 @@ var R: TWLRows; i: Integer; Text, Starts, Scope, RowLimit: string;
   function Prefix(const Column: string): string;
   begin
     if MethodSearch then Exit('instr(lower(COALESCE(' + Column + ','''')),lower(' + QuotedStr(Text) + '))>0');
-    Result := 'substr(lower(COALESCE(' + Column + ','''')),1,' + IntToStr(Length(Text)) + ')=lower(' + QuotedStr(Text) + ')';
+    Result := 'substr(lower(COALESCE(' + Column + ','''')),1,length(' + QuotedStr(Text) + '))=lower(' + QuotedStr(Text) + ')';
   end;
 begin
   Json := '[]';
@@ -3649,8 +3649,7 @@ begin
   RowLimit := '10';
   if MethodSearch then
   begin
-    if Length(Text)<2 then Exit;
-    Scope := '';
+    Scope := ' AND length('+QuotedStr(Text)+')>=2';
     RowLimit := '5';
   end;
   Starts := '(' + Prefix('u.username') + ' OR ' + Prefix('CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END') +
