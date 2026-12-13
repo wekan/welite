@@ -599,30 +599,51 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   end;
 
   procedure AddJiraSprintCatalog;
-  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported:TJSONObject; N:Integer; DateText:string;
+  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported:TJSONObject; N:Integer; DateText,Key:string; Ordered:TStringList;
   begin
     Source:=Board.Get('scrumSprints',TJSONArray(nil));
     if Source=nil then Exit;
     Catalog:=TJSONArray.Create;
     Snapshots:=TJSONArray.Create;
+    Ordered:=TStringList.Create;
+    try
+    Ordered.CaseSensitive:=True;
+    Ordered.Duplicates:=dupAccept;
+    Ordered.Sorted:=True;
     for N:=0 to Source.Count-1 do
     begin
       Sprint:=Source.Objects[N];
+      Key:=Sprint.Get('name','')+#1+Sprint.Get('_id','');
+      Ordered.AddObject(Key,Sprint);
+    end;
+    for N:=0 to Ordered.Count-1 do
+    begin
+      Sprint:=TJSONObject(Ordered.Objects[N]);
       Row:=Sprints.Get(Sprint.Get('_id',''),TJSONObject(nil));
       if Row=nil then Continue;
-      if Row.Get('state','')='future' then Catalog.Add(Row.Clone)
-      else if Sprint.Get('metadataOnly',False) then
+      if Row.Get('state','')='future' then
       begin
         Exported:=TJSONObject(Row.Clone);
+        Exported.Strings['goal']:=Sprint.Get('goal','');
+        Catalog.Add(Exported);
+      end
+      else if Row.Get('state','')='closed' then
+      begin
+        Exported:=TJSONObject(Row.Clone);
+        Exported.Strings['goal']:=Sprint.Get('goal','');
         Exported.Delete('startDate');
         CopyDate(Sprint,Exported,'plannedStart','startDate');
         DateText:=Sprint.Get('startedAt','');
         if (DateText<>'') and (DateText<>Sprint.Get('plannedStart','')) then
           Exported.Add('activatedDate',DateText);
         Catalog.Add(Exported);
-        Snapshots.Add(TJSONObject.Create(['id',Row.Get('id',''),'metadataOnly',True]));
+        if Sprint.Get('metadataOnly',False) then
+          Snapshots.Add(TJSONObject.Create(['id',Row.Get('id',''),'metadataOnly',True]))
+        else if Sprint.Get('startOnly',False) then
+          Snapshots.Add(TJSONObject.Create(['id',Row.Get('id',''),'startSnapshot',TJSONObject.Create(['partial',True])]));
       end;
     end;
+    finally Ordered.Free; end;
     if Catalog.Count>0 then Output.Add('jiraProjectSprints',Catalog) else Catalog.Free;
     if Snapshots.Count>0 then Output.Add('wekanSprintSnapshots',Snapshots) else Snapshots.Free;
   end;

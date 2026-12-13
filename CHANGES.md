@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Unassigned closed Jira sprints keep partial snapshots at known start and completion boundaries. The shared macOS WebKit round trip also verified start-only, undated, and catalog-only sprints and stable catalog ordering.
+
 - Undated closed Jira sprint catalog entries keep their name, goal, and source identity through export and reimport. A macOS WebKit round trip verified that their lifecycle dates and snapshots remain absent.
 
 - Jira board transfers preserve explicitly catalog-only closed sprints, including separate planned and actual start dates and completion dates. A macOS WebKit round trip verified that their snapshots remain absent.

@@ -3808,7 +3808,11 @@ begin
         if CollectionName='scrumSprints' then
         begin
           Document.Add('startedAt',PlanningDate(Row[11]));
-          if Row[2]='closed' then Document.Add('metadataOnly',(Row[12]='') and (Row[13]=''));
+          if Row[2]='closed' then
+          begin
+            Document.Add('metadataOnly',(Row[12]='') and (Row[13]=''));
+            Document.Add('startOnly',(Row[12]<>'') and (Row[13]=''));
+          end;
         end;
         if Row[7]='jira' then Document.Add('jiraId',Row[8]);
         if (CollectionName='scrumReleases') and (Row[7]='wekan') then Document.Add('wekanRecordId',Row[8]);
@@ -8537,7 +8541,9 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
   Ranked,Losses,SeenLinks:TStringList;
   RankId,SprintId,EpicFieldId:string;
   StatusIds:TJSONObject;
-  CatalogOnly,Undated:Boolean;
+  CatalogOnly,Undated,StartOnly,Assigned:Boolean;
+  SprintRows,IssueValue:TJSONData;
+  K,L:Integer;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var V: TJSONData;
   begin
@@ -9254,29 +9260,48 @@ begin
           Key:=Value.AsString;
           Name:=Trim(Str(Entry,'name'));
           if (Name='') or not ExecRegExpr('^[0-9]+$',Key) or (SprintLookup.Find(Key)<>nil) then Continue;
-          CatalogOnly:=False;
+          CatalogOnly:=False; StartOnly:=False; Assigned:=False;
           Value:=TJSONObject(Source).Find('wekanSprintSnapshots');
           if Value is TJSONArray then
             for J:=0 to Value.Count-1 do
             begin
               if not (Value.Items[J] is TJSONObject) then Continue;
               Part:=TJSONArray(Value).Objects[J];
-              if (Str(Part,'id')=Key) and Part.Get('metadataOnly',False) then
-              begin CatalogOnly:=True; Break; end;
+              if Str(Part,'id')<>Key then Continue;
+              CatalogOnly:=Part.Get('metadataOnly',False);
+              StartOnly:=(Part.Find('startSnapshot')<>nil) and (Part.Find('closeSnapshot')=nil);
+              Break;
             end;
+          if SprintId<>'' then
+            for K:=0 to Issues.Count-1 do
+            begin
+              Part:=Obj(Issues.Items[K],'fields');
+              if Part=nil then Continue;
+              SprintRows:=Part.Find(SprintId);
+              if SprintRows is TJSONArray then
+                for L:=0 to SprintRows.Count-1 do
+                begin
+                  IssueValue:=SprintRows.Items[L];
+                  if (IssueValue is TJSONObject) and (TJSONObject(IssueValue).Find('id')<>nil) and
+                    (TJSONObject(IssueValue).Find('id').AsString=Key) then Assigned:=True;
+                end;
+            end;
+          if Assigned and not CatalogOnly then Continue;
           Undated:=(Str(Entry,'startDate')='') and (Str(Entry,'endDate')='') and
             (Str(Entry,'activatedDate')='') and (Str(Entry,'completeDate')='');
-          if not (CatalogOnly or Undated) then Continue;
           if Undated and not CatalogOnly then
-            Losses.Add('/sprints/'+Key+': closed Jira sprint is imported without snapshots because its lifecycle dates are unavailable');
+            Losses.Add('/sprints/'+Key+': closed Jira sprint is imported without snapshots because its lifecycle dates are unavailable')
+          else if not CatalogOnly then
+            Losses.Add('/sprints/'+Key+': no imported issues establish its commitment or close');
           SprintLookup.Add(Key,True);
-          Part:=TJSONObject.Create(['recordId',Key,'name',Name,'goal',Str(Entry,'goal'),'closed',True,'metadataOnly',True]);
+          Part:=TJSONObject.Create(['recordId',Key,'name',Name,'goal',Str(Entry,'goal'),'closed',True,
+            'catalogClosed',True,'catalogSnapshot',not (CatalogOnly or Undated)]);
           Sprints.Add(Part);
           AddDate(Entry,Part,'startDate','plannedStart');
           AddDate(Entry,Part,'endDate','plannedEnd');
           AddDate(Entry,Part,'activatedDate','startedAt');
           if Part.Find('startedAt')=nil then AddDate(Entry,Part,'startDate','startedAt');
-          AddDate(Entry,Part,'completeDate','completedAt');
+          if not StartOnly then AddDate(Entry,Part,'completeDate','completedAt');
         end;
     end;
     Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
@@ -15465,20 +15490,18 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         if Closed then
         begin
           Doc.Strings['state']:='closed';
-          if Entry.Get('metadataOnly',False) then
+          for Key in ['startedAt','completedAt'] do
           begin
-            for Key in ['startedAt','completedAt'] do
-            begin
-              DateValue:=Entry.Find(Key);
-              if (DateValue is TJSONString) and TryISO8601ToDate(DateValue.AsString,At,True) then
-                Doc.Add(Key,DateTimeToUnix(At,True)*1000+MilliSecondOf(At));
-            end;
-          end else
-          begin
-          Doc.Add('startedAt',Entry.Find('startedAt').Clone);
-          Doc.Add('completedAt',Entry.Find('completedAt').Clone);
+            DateValue:=Entry.Find(Key);
+            if DateValue is TJSONNumber then Doc.Add(Key,DateValue.Clone)
+            else if (DateValue is TJSONString) and TryISO8601ToDate(DateValue.AsString,At,True) then
+              Doc.Add(Key,DateTimeToUnix(At,True)*1000+MilliSecondOf(At));
+          end;
+          if not Entry.Get('catalogClosed',False) or Entry.Get('catalogSnapshot',False) then
           for Key in ['startSnapshot','closeSnapshot'] do
           begin
+            DateValue:=Doc.Find(IfThen(Key='startSnapshot','startedAt','completedAt'));
+            if DateValue=nil then Continue;
             Rows:=JiraSnapshotRows.Get(Id+':'+Key,TJSONArray(nil));
             if Rows=nil then
             begin
@@ -15493,15 +15516,13 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               if Estimate is TJSONNumber then Total:=Total+Estimate.AsFloat
               else Inc(Missing);
             end;
-            Snapshot:=TJSONObject.Create(['at',Entry.Find(
-              IfThen(Key='startSnapshot','startedAt','completedAt')).Clone,
-              'partial',True,'cards',Rows.Clone,'totalEstimate',Total,'missingEstimates',Missing,
+            Snapshot:=TJSONObject.Create(['at',DateValue.Clone,
+              'partial',True,'rowCount',Rows.Count,'cards',Rows.Clone,'totalEstimate',Total,'missingEstimates',Missing,
               'unit',EstimateUnit,'estimateSource',IfThen(EstimateFieldId='','poker','customField'),
               'completionPolicy','dueComplete','workingDays',TJSONArray.Create([1,2,3,4,5])]);
             Doc.Add(Key,Snapshot);
             if EstimateFieldId='' then Snapshot.Add('estimateCustomFieldId',TJSONNull.Create)
             else Snapshot.Add('estimateCustomFieldId',EstimateFieldId);
-          end;
           end;
         end;
         for Key in ['plannedStart','plannedEnd'] do
@@ -15578,7 +15599,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
     for I:=0 to Records.Count-1 do
     begin
       RecordRow:=Records.Objects[I];
-      if not RecordRow.Get('closed',False) or RecordRow.Get('metadataOnly',False) then Continue;
+      if not RecordRow.Get('closed',False) or RecordRow.Get('catalogClosed',False) then Continue;
       RecordId:=Text(RecordRow,'recordId');
       SprintId:=ImportedSprints.Get(RecordId,'');
       if SprintId='' then Continue;
