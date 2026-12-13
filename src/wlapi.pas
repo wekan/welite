@@ -8501,7 +8501,12 @@ begin
           if Text='' then Entry.Add('jiraScrumCategory',Kind);
           Break;
         end;
-      Card:=TJSONObject.Create(['_id',Id,'title',JiraFields.Get('summary',''),'listId',ListId,'sort',I,
+      Name:=Str(JiraFields,'summary');
+      Key:=Str(Issue,'key');
+      if (Key<>'') and not ((Source is TJSONObject) and
+        (Str(TJSONObject(Source),'wekanTextFormat')='markdown') and ExecRegExpr('^WEKAN-[1-9][0-9]*$',Key)) then
+        Name:='['+Key+'] '+Name;
+      Card:=TJSONObject.Create(['_id',Id,'title',Name,'listId',ListId,'sort',I,
         'description',RichText(JiraFields.Find('description'),0),
         'dueComplete',Str(Obj(Obj(JiraFields,'status'),'statusCategory'),'key')='done']);
       Cards.Add(Card);

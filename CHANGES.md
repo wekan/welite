@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira import field selection
 
+- Jira imports retain the source issue key in the card title. Reimporting a WeKan Jira export preserves that title without adding the generated WEKAN key. The title round trip and two shared Jira regressions passed on macOS WebKit.
+
 - Jira imports can select Dates and Custom Fields independently. The SQLite bridge now preserves an explicit empty custom field array on imported Jira cards. The unchanged shared WebKit regression verified that Dates retains spent time and Custom Fields retains estimates.
 
 ## Scoped external exports
