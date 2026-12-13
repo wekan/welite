@@ -2639,7 +2639,7 @@ begin
       Edits := Edits + '<template class="js-pop-over-template" data-pop="' + Popup + '" data-title="' +
         HtmlAttr(Words.Text('editCustomFieldPopup-title', 'Edit Field')) + '"><form class="js-edit-custom-field" data-field-id="' +
         HtmlAttr(R[i][0]) + '"><label>' + E(Words.Text('name', 'Name')) +
-        '<input type="text" name="name" required maxlength="200" value="' + HtmlAttr(R[i][1]) + '"></label>' +
+        '<input class="js-field-name" type="text" name="name" required maxlength="200" value="' + HtmlAttr(R[i][1]) + '"></label>' +
         IfThen(R[i][12] = 'currency', FieldCurrencySelect(Words, R[i][14]), '') +
         OptionsHtml +
         IfThen(R[i][12] = 'stringtemplate',

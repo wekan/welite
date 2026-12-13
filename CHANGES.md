@@ -8,6 +8,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - HTML5 checklist text uses the available card width and wraps long words. The shipped stylesheet passed wide and narrow layout checks on macOS Chromium and WebKit.
 
+## Card custom field editor
+
+- The card custom field editor opens by field ID through the Popup API. A macOS WebKit check verified that renaming an imported Jira estimate preserves its estimate metadata.
+
 ## Jira import field selection
 
 - Jira imports can select Dates and Custom Fields independently. The SQLite bridge now preserves an explicit empty custom field array on imported Jira cards. The unchanged shared WebKit regression verified that Dates retains spent time and Custom Fields retains estimates.
