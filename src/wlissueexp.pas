@@ -670,7 +670,7 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
         Exported.Strings['goal']:=Sprint.Get('goal','');
         Catalog.Add(Exported);
       end
-      else if Row.Get('state','')='closed' then
+      else if MatchStr(Row.Get('state',''),['closed','active']) then
       begin
         Exported:=TJSONObject(Row.Clone);
         Exported.Strings['goal']:=Sprint.Get('goal','');

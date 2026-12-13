@@ -8584,6 +8584,7 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
   RankId,SprintId,EpicFieldId:string;
   StatusIds:TJSONObject;
   CatalogOnly,Undated,StartOnly,Assigned:Boolean;
+  ActiveAt, SnapshotAt:TDateTime;
   SprintRows,IssueValue:TJSONData;
   K,L:Integer;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
@@ -9297,13 +9298,14 @@ begin
           Kind:=LowerCase(Str(Entry,'state'));
           if Kind='future' then
           begin ReadSprint(Entry,'/jiraProjectSprints/'+IntToStr(I)); Continue; end;
-          if Kind<>'closed' then Continue;
+          if not MatchStr(Kind,['closed','active']) then Continue;
           Value:=Entry.Find('id');
           if (Value=nil) or not (Value.JSONType in [jtString,jtNumber]) then Continue;
           Key:=Value.AsString;
           Name:=Trim(Str(Entry,'name'));
           if (Name='') or not ExecRegExpr('^[0-9]+$',Key) or (SprintLookup.Find(Key)<>nil) then Continue;
           CatalogOnly:=False; StartOnly:=False; Assigned:=False;
+          SnapshotAt:=0;
           Value:=TJSONObject(Source).Find('wekanSprintSnapshots');
           if Value is TJSONArray then
             for J:=0 to Value.Count-1 do
@@ -9313,8 +9315,25 @@ begin
               if Str(Part,'id')<>Key then Continue;
               CatalogOnly:=Part.Get('metadataOnly',False);
               StartOnly:=(Part.Find('startSnapshot')<>nil) and (Part.Find('closeSnapshot')=nil);
+              if StartOnly and (Obj(Part,'startSnapshot')<>nil) and
+                (Obj(Part,'startSnapshot').Find('cards') is TJSONArray) then
+                if not TryISO8601ToDate(Str(Obj(Part,'startSnapshot'),'at'),SnapshotAt,True) then SnapshotAt:=0;
               Break;
             end;
+          if Kind='active' then
+          begin
+            if (Str(TJSONObject(Source),'wekanTextFormat')<>'markdown') or (SnapshotAt=0) then Continue;
+            if not TryISO8601ToDate(Str(Entry,'activatedDate'),ActiveAt,True) and
+              not TryISO8601ToDate(Str(Entry,'startDate'),ActiveAt,True) then Continue;
+            if ActiveAt<>SnapshotAt then Continue;
+            SprintLookup.Add(Key,True);
+            Part:=TJSONObject.Create(['recordId',Key,'name',Name,'goal',Str(Entry,'goal'),'active',True,
+              'catalogClosed',True,'catalogSnapshot',True,'startedAt',DateTimeToUnix(ActiveAt,True)*1000+MilliSecondOf(ActiveAt)]);
+            Sprints.Add(Part);
+            AddDate(Entry,Part,'startDate','plannedStart');
+            AddDate(Entry,Part,'endDate','plannedEnd');
+            Continue;
+          end;
           if SprintId<>'' then
             for K:=0 to Issues.Count-1 do
             begin
@@ -15617,7 +15636,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure ImportExternalSprints(StoreClosed:Boolean=False);
-  var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
+  var Source,DateValue,Estimate:TJSONData; Entry,Doc,Definition,Settings,Snapshot,Chunk:TJSONObject; Rows,ChunkRows:TJSONArray; Closed,Active:Boolean; K,N,Missing,ChunkIndex,ChunkEnd:Integer; Total:Double; Name,Id,Key,RecordId,SourceId,EstimateUnit,EstimateFieldId:string; At:TDateTime;
   begin
     if (SourceFormat<>'taiga') and (SourceFormat<>'jira') then Exit;
     Source:=Input.Find(SourceFormat+'Sprints');
@@ -15645,9 +15664,10 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       SourceId:=IfThen(SourceFormat='jira',RecordId,Name);
       if (Name='') or (SourceId='') then Continue;
       Closed:=(SourceFormat='jira') and Entry.Get('closed',False);
+      Active:=(SourceFormat='jira') and Entry.Get('active',False);
       if StoreClosed then
       begin
-        if not Closed then Continue;
+        if not (Closed or Active) then Continue;
         Id:=ImportedSprints.Get(SourceId,'');
         if Id='' then Continue;
       end else
@@ -15655,7 +15675,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         if ImportedSprints.Find(SourceId)<>nil then Continue;
         Id:=NewId;
         ImportedSprints.Add(SourceId,Id);
-        if Closed then Continue;
+        if Closed or Active then Continue;
       end;
       Doc:=TJSONObject.Create(['_id',Id,'boardId',BoardId,'name',Name,'state','planned','revision',1,
         'incarnation',NewId,'createdBy',Actor,'updatedBy',Actor,'createdAt',DateTimeToUnix(Now,False)*1000,
@@ -15665,9 +15685,9 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           Doc.Add('provenance',TJSONObject.Create(['system','wekan','recordId',Text(Entry,'wekanRecordId')]))
         else if RecordId<>'' then Doc.Add('provenance',TJSONObject.Create(['system',SourceFormat,'recordId',RecordId]));
         if SourceFormat='jira' then Doc.Add('goal',Text(Entry,'goal'));
-        if Closed then
+        if Closed or Active then
         begin
-          Doc.Strings['state']:='closed';
+          Doc.Strings['state']:=IfThen(Active,'active','closed');
           for Key in ['startedAt','completedAt'] do
           begin
             DateValue:=Entry.Find(Key);

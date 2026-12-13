@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Portable Jira JSON preserves active sprints with saved start snapshots. A macOS WebKit round trip verified the activation time, card membership, and commitment estimates.
+
 - Jira board exports assign local sprints a transfer ID without colliding with existing Jira IDs. A macOS WebKit round trip for planned sprints verified that the restored records retain their original Jira or WeKan provenance.
 
 - Jira board transfers retain empty lists and archived cards referenced by sprint snapshots, including historical estimates and archive state. The shared macOS WebKit round trip also verified omission of unused declarations and unrelated archived cards.
