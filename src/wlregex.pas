@@ -3083,9 +3083,7 @@ var
                 Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
                 // Optional empty iterations of an open repeat do not
                 // replace the previous consuming capture.
-                Capture.SkipEmptyIteration:=(StartAnchor or (RepeatMin=1) or
-                  ((At<=Length(Pattern)) and (Pattern[At] in ['!',',',':',';','-']))) and
-                  (Atom.Maximum=MaxInt) and
+                Capture.SkipEmptyIteration:=(Atom.Maximum=MaxInt) and
                   (OptionalMinWidth>0) and (Iteration>RepeatMin);
               end;
               Captures[CaptureIndex]:=Capture;
