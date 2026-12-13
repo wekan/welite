@@ -3837,7 +3837,7 @@ begin
             Document.Add('metadataOnly',(Row[12]='') and (Row[13]=''));
             Document.Add('startOnly',(Row[12]<>'') and (Row[13]=''));
           end;
-          if (CollectionName='scrumSprints') and (Payload.Get('_jiraScoped',False)=False) then
+          if (CollectionName='scrumSprints') and Jira then
           begin
             LoadJiraBoundary(Document,'startSnapshot','start',Row[12]);
             LoadJiraBoundary(Document,'closeSnapshot','close',Row[13]);
@@ -4035,7 +4035,7 @@ begin
     LoadJiraWorklogs(T.Db,BoardId,Payload,(Fields='') or (Pos(',people,',SelectedFields)>0) or Anonymize,
       (Fields='') or (Pos(',comments,',SelectedFields)>0));
   if Anonymize then AnonymizeBoardUsers(Payload);
-  if (Format='jira') and not Payload.Get('_jiraScoped',False) and
+  if (Format='jira') and
     ((Fields='') or (Pos(',scrum,',SelectedFields)>0)) then
     LoadJiraHistoricalLists(T.Db,BoardId,Payload);
   if (Format='openproject') and ((Fields='') or (Pos(',description,',SelectedFields)>0)) then
@@ -9107,6 +9107,57 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
     finally Legacy.Free; end;
   end;
 
+  procedure AddHistoricalSprints(Card, Issue, Fields:TJSONObject);
+  var Histories,Items,Past:TJSONArray; History,Change,RecordRow:TJSONObject;
+    I,J,K:Integer; Id,FieldName,Side:string; At:TDateTime;
+    procedure AddPast(const Id:string);
+    var N:Integer;
+    begin
+      if not SprintLookup.Get(Id,False) then Exit;
+      for N:=0 to Past.Count-1 do if Past.Strings[N]=Id then Exit;
+      Past.Add(Id);
+    end;
+  begin
+    Past:=Card.Get('jiraPastSprints',TJSONArray(nil));
+    if Past=nil then
+    begin Past:=TJSONArray.Create; Card.Add('jiraPastSprints',Past); end;
+    if ((Fields.Find('security')=nil) or (Fields.Find('security').JSONType=jtNull)) and
+      not Issue.Get('jiraHistoryUnavailable',False) then
+    begin
+      History:=Obj(Issue,'changelog');
+      Histories:=nil;
+      if History<>nil then Histories:=History.Get('histories',TJSONArray(nil));
+      if Histories<>nil then
+        for I:=0 to Histories.Count-1 do
+        begin
+          if not (Histories.Items[I] is TJSONObject) then Continue;
+          History:=Histories.Objects[I];
+          if not TryISO8601ToDate(NormalizeJiraTimestamp(Str(History,'created')),At,True) then Continue;
+          Items:=History.Get('items',TJSONArray(nil));
+          if Items=nil then Continue;
+          for J:=0 to Items.Count-1 do
+          begin
+            if not (Items.Items[J] is TJSONObject) then Continue;
+            Change:=Items.Objects[J];
+            FieldName:=Str(Change,'field');
+            if not SameText(FieldName,'sprint') then Continue;
+            for Side in ['from','to'] do
+              for Id in SplitString(Str(Change,Side),',') do
+                for K:=0 to Sprints.Count-1 do
+                begin
+                  RecordRow:=Sprints.Objects[K];
+                  if not RecordRow.Get('closed',False) or (RecordRow.Get('recordId','')<>Trim(Id)) then Continue;
+                  AddPast(Trim(Id));
+                  if RecordRow.Get('catalogSnapshot',False) and ((not (Source is TJSONObject)) or (Str(TJSONObject(Source),'wekanTextFormat')<>'markdown')) and
+                    (RecordRow.Find('startedAt')<>nil) and (RecordRow.Find('completedAt')<>nil) then
+                    RecordRow.Delete('catalogClosed');
+                end;
+          end;
+        end;
+    end;
+    if Past.Count=0 then Card.Delete('jiraPastSprints');
+  end;
+
   procedure ReadCardSprint(Card:TJSONObject; Data:TJSONData; const Path:string);
   var K:Integer; Selected,First:string; Multiple:Boolean; Past:TJSONArray;
     procedure AddSprint(Value:TJSONData);
@@ -9277,7 +9328,9 @@ begin
         Key:=Part.Names[J];
         EstimateSchema:=Obj(Part,Key);
         if (Str(EstimateSchema,'type')<>'number') or
-          (Str(EstimateSchema,'custom')<>'com.pyxis.greenhopper.jira:jsw-story-points') or
+          ((Str(EstimateSchema,'custom')<>'com.pyxis.greenhopper.jira:jsw-story-points') and
+           not ((Str(EstimateSchema,'custom')='com.atlassian.jira.plugin.system.customfieldtypes:float') and
+             SameText(Trim(Str(Obj(Source,'names'),Key)),'story points'))) or
           not ExecRegExpr('^customfield_[0-9]{1,20}$',Key) then Continue;
         if EstimateId<>'' then
         begin EstimateId:=''; Break; end;
@@ -9557,6 +9610,15 @@ begin
       Definitions.Add(TJSONObject.Create(['_id',EstimateId,'name',Name,'type','number','sort',0,
         'settings',TJSONObject.Create(['jiraEstimateFieldId',EstimateId,'jiraEstimateUnit',EstimateUnit])]));
       Board.Add('jiraLakeEstimateField',EstimateId);
+      Board.Add('jiraEstimateHistoryName',Name);
+      Part:=Obj(Source,'names');
+      if Part<>nil then
+      begin
+        K:=0;
+        for J:=0 to Part.Count-1 do
+          if SameText(Trim(Part.Items[J].AsString),Trim(Name)) then Inc(K);
+        if K<>1 then Board.Delete('jiraEstimateHistoryName');
+      end;
     end;
     Title:=Trim(Str(Obj(Source,'board'),'name'));
     for I:=0 to Issues.Count-1 do
@@ -9682,6 +9744,8 @@ begin
       CardIds.Add(Id,I);
       if SprintId<>'' then
         ReadCardSprint(Card,JiraFields.Find(SprintId),'/issues/'+IntToStr(I)+'/'+SprintId);
+      AddHistoricalSprints(Card,Issue,JiraFields);
+      if (SprintId<>'') and (JiraFields.Find(SprintId)<>nil) then Card.Add('jiraHasCurrentSprint',True);
       Part:=Obj(Issue,'changelog');
       if Part<>nil then
       begin
@@ -10010,7 +10074,7 @@ begin
     Ranked.CustomSort(@CompareJiraBacklog);
     for I:=0 to Ranked.Count-1 do
       TJSONObject(Ranked.Objects[I]).Add('jiraBacklogRank',I+1);
-    if (EstimateId<>'') and not EstimateSeen then
+    if (EstimateId<>'') and not EstimateSeen and (Str(Obj(Obj(Source,'schema'),EstimateId),'type')<>'number') then
       raise EJiraEstimateImport.Create('Jira estimate field is absent from the imported issues');
     if Title='' then Title:='Jira issues';
     Board.Add('title',Title);
@@ -15981,14 +16045,16 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
 
   procedure CollectJiraSnapshotRows(Card:TJSONObject; const CardId,ListId:string);
   var Estimate,RowEstimate,BoundaryEstimate:TJSONData; Records,Histories,Items,Past,Rows,SourceLists,StatusCatalog:TJSONArray; RecordRow,History,Change,CatalogRow:TJSONObject;
-    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,Status,SnapshotList,Category,StatusId,TypeId,TypeName,ScopeId,ScopeName,LakeList,LatestMembership:string;
-    Boundary,ChangedAt,Earliest,LatestJoin,EarliestStatus,EarliestType,ResolvedAt,ObservedUpdated,ObservedCreated:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation,LakeKnown,LakeDone,LakeMember:Boolean; SnapshotMillis:Int64;
+    I,J,K:Integer; RecordId,SnapshotKey,SprintId,Membership,Previous,PreviousStatus,EstimateText,EstimateName,Status,SnapshotList,Category,StatusId,TypeId,TypeName,ScopeId,ScopeName,LakeList,LatestMembership:string;
+    Boundary,ChangedAt,Earliest,LatestJoin,EarliestStatus,EarliestType,ResolvedAt,ObservedUpdated,ObservedCreated,IssueCreated,EstimateAt,LaterEstimateAt:TDateTime; Member,Done,HasResolution,HistoryUnavailable,HasObservation,LakeKnown,LakeDone,LakeMember:Boolean; SnapshotMillis:Int64; EarlierEstimate,LaterEstimate:Double; HasEarlierEstimate,HasLaterEstimate:Boolean;
   begin
     HistoryUnavailable:=Card.Get('jiraHistoryUnavailable',False);
     HasObservation:=HistoryUnavailable and
       TryISO8601ToDate(Text(Card,'jiraObservedUpdatedAt'),ObservedUpdated,True) and
       TryISO8601ToDate(Text(Card,'jiraObservedCreatedAt'),ObservedCreated,True) and (ObservedUpdated>=ObservedCreated);
     Estimate:=Card.Find('jiraSnapshotEstimate');
+    TryISO8601ToDate(Text(Card,'createdAt'),IssueCreated,True);
+    EstimateName:=Text(Input,'jiraEstimateHistoryName');
     Histories:=Card.Get('jiraSprintHistory',TJSONArray(nil));
     Past:=Card.Get('jiraPastSprints',TJSONArray(nil));
     if (Histories=nil) and (Past=nil) and (Input.Find('jiraDataLakeSprintHistory')=nil) then Exit;
@@ -16022,6 +16088,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         end
         else if not (BoundaryEstimate is TJSONString) or
           not TryISO8601ToDate(BoundaryEstimate.AsString,Boundary,True) then Continue;
+        if (IssueCreated<>0) and (IssueCreated>Boundary) then Continue;
         LakeKnown:=not Card.Get('jiraRestricted',False) and
           JiraLakeBoundary(RecordId,Text(Card,'jiraPortableIssueKey'),Boundary,LakeList,LakeDone,LakeMember);
         if LakeKnown and not LakeMember then Continue;
@@ -16040,11 +16107,12 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             if Past.Strings[J]=RecordId then Member:=True;
         Earliest:=0;
         Previous:=''; LatestMembership:=''; LatestJoin:=0;
-        EarliestStatus:=0;
+        EarliestStatus:=0; EstimateAt:=0; LaterEstimateAt:=0;
+        HasEarlierEstimate:=False; HasLaterEstimate:=False;
         PreviousStatus:=''; StatusId:=''; EarliestType:=0;
         TypeId:=Text(Card,'jiraObservedIssueTypeId');
         TypeName:=Text(Card,'jiraObservedIssueTypeName');
-        if Histories<>nil then
+        if (Histories<>nil) and not Card.Get('jiraRestricted',False) and not HistoryUnavailable then
           for J:=0 to Histories.Count-1 do
           begin
             if not (Histories.Items[J] is TJSONObject) then Continue;
@@ -16056,9 +16124,31 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             begin
               if not (Items.Items[K] is TJSONObject) then Continue;
               Change:=Items.Objects[K];
+              if not Card.Get('jiraRestricted',False) and (Text(Input,'jiraLakeEstimateField')<>'') and
+                ((Text(Change,'fieldId')=Text(Input,'jiraLakeEstimateField')) or
+                ((Text(Change,'fieldId')='') and (EstimateName<>'') and SameText(Text(Change,'fieldtype'),'custom') and
+                 SameText(Trim(Text(Change,'field')),Trim(EstimateName)))) then
+              begin
+                if (ChangedAt<=Boundary) and (ChangedAt>EstimateAt) then
+                begin
+                  EstimateAt:=ChangedAt;
+                  EstimateText:=Text(Change,'to');
+                  if EstimateText='' then EstimateText:=Text(Change,'toString');
+                  HasEarlierEstimate:=TryStrToFloat(EstimateText,EarlierEstimate,DefaultFormatSettings) and
+                    (EarlierEstimate>=0) and (EarlierEstimate<=1e12);
+                end
+                else if (ChangedAt>Boundary) and ((LaterEstimateAt=0) or (ChangedAt<LaterEstimateAt)) then
+                begin
+                  LaterEstimateAt:=ChangedAt;
+                  EstimateText:=Text(Change,'from');
+                  if EstimateText='' then EstimateText:=Text(Change,'fromString');
+                  HasLaterEstimate:=TryStrToFloat(EstimateText,LaterEstimate,DefaultFormatSettings) and
+                    (LaterEstimate>=0) and (LaterEstimate<=1e12);
+                end;
+              end;
               if ChangedAt<=Boundary then
               begin
-                if RecordRow.Get('active',False) and SameText(Text(Change,'field'),'sprint') and (ChangedAt>LatestJoin) then
+                if SameText(Text(Change,'field'),'sprint') and (ChangedAt>LatestJoin) then
                 begin
                   LatestJoin:=ChangedAt;
                   LatestMembership:=Text(Change,'to');
@@ -16092,7 +16182,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           for Membership in SplitString(Previous,',') do
             if Trim(Membership)=RecordId then Member:=True;
         end;
-        if (Earliest=0) and (LatestJoin<>0) and (LatestMembership<>'') then
+        if (LatestJoin<>0) and (not Card.Get('jiraHasCurrentSprint',False) or (Earliest=0)) then
         begin
           Member:=False;
           for Membership in SplitString(LatestMembership,',') do
@@ -16115,7 +16205,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
               ScopeName:=CatalogRow.Get('issueTypeName','');
               if ((ScopeId<>'') or (ScopeName<>'')) and
                 ((ScopeId='') or (ScopeId<>TypeId)) and ((ScopeName='') or (ScopeName<>TypeName)) then Continue;
-              Status:=Trim(CatalogRow.Get('name',''));
+              if Trim(CatalogRow.Get('name',''))<>'' then Status:=Trim(CatalogRow.Get('name',''));
               Category:=CatalogRow.Get('category','');
               if Category<>'' then Done:=Category='done';
               Break;
@@ -16174,7 +16264,18 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
           Rows:=TJSONArray.Create;
           JiraSnapshotRows.Add(SprintId+':'+SnapshotKey,Rows);
         end;
-        if BoundaryEstimate is TJSONNumber then RowEstimate:=BoundaryEstimate.Clone else RowEstimate:=TJSONNull.Create;
+        if not LakeKnown and (EstimateAt<>0) then
+        begin
+          if HasEarlierEstimate then RowEstimate:=TJSONFloatNumber.Create(EarlierEstimate)
+          else RowEstimate:=TJSONNull.Create;
+        end
+        else if not LakeKnown and (LaterEstimateAt<>0) then
+        begin
+          if HasLaterEstimate then RowEstimate:=TJSONFloatNumber.Create(LaterEstimate)
+          else RowEstimate:=TJSONNull.Create;
+        end
+        else if BoundaryEstimate is TJSONNumber then RowEstimate:=BoundaryEstimate.Clone
+        else RowEstimate:=TJSONNull.Create;
         Rows.Add(TJSONObject.Create(['cardId',CardId,'listId',SnapshotList,'estimate',RowEstimate,
           'done',Done,'archived',Card.Get('archived',False)]));
       end;
