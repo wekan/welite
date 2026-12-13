@@ -15021,6 +15021,7 @@ const Collections:array[0..11] of string=('swimlanes','lists','cards','triggers'
 var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Permission,Stamp,Guard,Sql,Name,CardId,CardAuthor,CardCreated,DefaultLane,DefaultList,ListId,LaneId,TargetBoard,TargetLane,TargetList,TargetCard,ListLane,LaneGuard,LanePosition,ListPosition,CardScope,CardPosition,NumberSql,SortSql,SourceFormat,LossDetail,ListWipSql,ActivityId,ListTitle,LaneTitle:string;
   Body,Input,Row,Reply,SourceDocument,MemberMap,CardCreations,ImportedListLanes,ImportedSprints,JiraReleases,JiraSnapshotRows:TJSONObject;Maps:array[0..11] of TJSONObject;Arrays:array[0..11] of TJSONArray;
   Value:TJSONData; ScrumArgs:TJSONArray; ScrumCode:Integer; ScrumSql,ScrumAnswer:string; Rows:TWLRows;CardNumbers:array of Int64;I,J,CreatedLists,CreatedSwimlanes:Integer;Files,ImportedMembers,RowOrder:TStringList;Committed, IsZip, ZipRoute, TrelloMultipart, TrelloHTTP:Boolean; TrelloMode:string; Session:TWLSession; Policy:TFieldPolicy;
+  JiraOptionMaps:TJSONObject;
   function Text(Obj:TJSONObject;const Key:string;const Fallback:string=''):string;
   var Field:TJSONData;
   begin
@@ -15857,7 +15858,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   procedure ImportDefinitions;
   var Entry,Settings:TJSONObject;Id,FieldName,Kind,Dropdown,DropdownGuard:string;
     Flags:TDefinitionFlags;AlwaysOn,K,L,N,O:Integer; Existing:TWLRows; SettingsJson,Match,FieldKey,OptionId:string;
-    Options,Missing,ExistingOptions:TJSONArray; Option,ExistingDefinition:TJSONObject;
+    Options,Missing,ExistingOptions:TJSONArray; Option,ExistingDefinition,OptionMap:TJSONObject;
+    LocalOption, AppendScope:string; CanAppend:Boolean;
   begin
     if Arrays[10]=nil then Exit;
     for K:=0 to Arrays[10].Count-1 do
@@ -15875,6 +15877,60 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if not SettingsInput(Entry.Find('settings'),Settings) then
         raise EConvertError.Create('Invalid imported custom-field settings');
       try
+        if (TargetBoard<>'') and (SourceFormat='jira') then
+        begin
+          Match:=' b.boardId='+Board+' AND f.name='+QuotedStr(FieldName)+' AND f.type='+QuotedStr(Kind);
+          Existing:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE'+Match+' ORDER BY f.id LIMIT 1;');
+          if Length(Existing)=1 then
+          begin
+            Id:=Existing[0][0];
+            Maps[10].Strings[Text(Entry,'_id')]:=Id;
+            Guard:=Guard+' AND EXISTS(SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE'+
+              Match+' AND f.id='+QuotedStr(Id)+')';
+            Options:=Settings.Get('dropdownItems',TJSONArray(nil));
+            if Options<>nil then
+            begin
+              AppendScope:='(SELECT COUNT(*) FROM custom_field_boards WHERE customFieldId='+QuotedStr(Id)+')=1';
+              Existing:=T.Db.Query('SELECT '+AppendScope+';');
+              CanAppend:=(Length(Existing)=1) and (Existing[0][0]='1');
+              ExistingDefinition:=ReadDefinition(T.Db,Id);
+              Missing:=TJSONArray.Create;
+              OptionMap:=TJSONObject.Create;
+              try
+                if ExistingDefinition=nil then raise EConvertError.Create('Missing scoped dropdown definition');
+                ExistingOptions:=TJSONArray(ExistingDefinition.FindPath('settings.dropdownItems'));
+                for N:=0 to Options.Count-1 do
+                begin
+                  Option:=Options.Objects[N];
+                  LocalOption:='';
+                  if ExistingOptions<>nil then
+                    for O:=0 to ExistingOptions.Count-1 do
+                      if ExistingOptions.Objects[O].Get('name','')=Option.Get('name','') then
+                      begin LocalOption:=ExistingOptions.Objects[O].Get('_id',''); Break; end;
+                  if (LocalOption='') and CanAppend then
+                  begin
+                    LocalOption:=NewId;
+                    Missing.Add(TJSONObject.Create(['_id',LocalOption,'name',Option.Get('name','')]));
+                  end;
+                  OptionMap.Add(Option.Get('_id',''),LocalOption);
+                end;
+                JiraOptionMaps.Add(Text(Entry,'_id'),OptionMap.Clone);
+                if Missing.Count>0 then
+                begin
+                  Guard:=Guard+' AND '+AppendScope;
+                  for N:=0 to Missing.Count-1 do
+                    Guard:=Guard+' AND NOT EXISTS(SELECT 1 FROM custom_field_dropdown_items WHERE customFieldId='+
+                      QuotedStr(Id)+' AND name='+QuotedStr(Missing.Objects[N].Get('name',''))+')';
+                  Settings.Delete('dropdownItems');
+                  Settings.Add('dropdownItems',Missing.Clone);
+                  Dropdown:=DropdownScript(T.Db,Id,Settings,DropdownGuard,ExistingOptions<>nil);
+                  Sql:=Sql+DropdownGuard+Dropdown;
+                end;
+              finally ExistingDefinition.Free; Missing.Free; OptionMap.Free; end;
+            end;
+            Continue;
+          end;
+        end;
         if (TargetBoard<>'') and (SourceFormat='openproject') then
         begin
           Match:=' b.boardId='+Board+' AND f.name='+QuotedStr(FieldName)+' AND f.type='+QuotedStr(Kind);
@@ -15996,7 +16052,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
 
   procedure ImportCardFields(Entry:TJSONObject;const Id:string);
-  var Fields,Data:TJSONData;Field:TJSONObject;Seen:TStringList;FieldId,Literal:string;K:Integer;
+  var Fields,Data,Options:TJSONData;Field:TJSONObject;Seen:TStringList;FieldId,Literal,Local:string; K,V:Integer; Selected:TJSONArray;
   begin
     Fields:=Entry.Find('customFields');
     if (Fields=nil) or (Fields.JSONType=jtNull) then Exit;
@@ -16011,6 +16067,28 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
         Field:=TJSONObject(Fields.Items[K]);FieldId:=Mapped(10,Text(Field,'_id'),True);
         if Seen.IndexOf(FieldId)>=0 then raise EConvertError.Create('Duplicate imported custom-field value');
         Seen.Add(FieldId);Data:=Field.Find('value');
+        Options:=JiraOptionMaps.Find(Text(Field,'_id'));
+        if (Options is TJSONObject) and (Data is TJSONString) then
+        begin
+          Local:=TJSONObject(Options).Get(Data.AsString,'');
+          if Local='' then Continue;
+          Field.Strings['value']:=Local;
+          Data:=Field.Find('value');
+        end
+        else if (Options is TJSONObject) and (Data is TJSONArray) then
+        begin
+          Selected:=TJSONArray.Create;
+          for V:=0 to Data.Count-1 do
+          begin
+            Local:=TJSONObject(Options).Get(Data.Items[V].AsString,'');
+            if Local<>'' then Selected.Add(Local);
+          end;
+          if Selected.Count<>Data.Count then
+          begin Selected.Free; Continue; end;
+          Field.Delete('value');
+          Field.Add('value',Selected);
+          Data:=Selected;
+        end;
         if (Data=nil) or (Data.JSONType=jtNull) then Literal:='NULL'
         else if not CustomValueLiteral(Data,Literal) then raise EConvertError.Create('Invalid imported custom-field value');
         if (SourceFormat='openproject') and IsShared(T.Db) and (Data is TJSONFloatNumber) then
@@ -16629,7 +16707,7 @@ begin
     Exit;
   end;
   Body:=nil;Guard:='1';Committed:=False;Files:=TStringList.Create;
-  RowOrder:=TStringList.Create; CreatedLists:=0; CreatedSwimlanes:=0;
+  RowOrder:=TStringList.Create; JiraOptionMaps:=TJSONObject.Create; CreatedLists:=0; CreatedSwimlanes:=0;
   ImportedSprints:=TJSONObject.Create;JiraSnapshotRows:=TJSONObject.Create;JiraReleases:=TJSONObject.Create;MemberMap:=TJSONObject.Create;CardCreations:=TJSONObject.Create;ImportedListLanes:=TJSONObject.Create;ImportedMembers:=TStringList.Create;ImportedMembers.CaseSensitive:=True;
   for I:=0 to High(Maps) do Maps[I]:=nil;
   try
@@ -17212,7 +17290,7 @@ begin
     try SendJson(aResponse,Reply.AsJSON);finally Reply.Free;end;
   finally
     if not Committed then for I:=0 to Files.Count-1 do DeleteFile(Files[I]);
-    RowOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
+    JiraOptionMaps.Free; RowOrder.Free;ImportedMembers.Free;JiraReleases.Free;JiraSnapshotRows.Free;ImportedSprints.Free;ImportedListLanes.Free;CardCreations.Free;MemberMap.Free;Files.Free;
     for I:=0 to High(Maps) do Maps[I].Free;
     Body.Free;
   end;
@@ -17556,7 +17634,8 @@ procedure ImportScopedMethod(aRequest:TRequest;aResponse:TResponse; const Tenant
 var Target,Prepared,Document:TJSONObject; SourceDocument:TJSONData; Source:string; BoardId,ListId,LaneId,CardId,Fields:string; I:Integer;
 begin
   if not (Args is TJSONArray) or ((Args.Count<3) or (Args.Count>5)) or not (Args.Items[0] is TJSONObject) or
-    not (Args.Items[1] is TJSONObject) or not (Args.Items[2] is TJSONArray) then
+    not (Args.Items[1] is TJSONObject) or
+    not (Args.Items[2].JSONType in [jtArray,jtNull]) then
   begin SendError(aResponse,400,'Invalid scoped import'); Exit; end;
   Target:=TJSONObject(Args.Items[0]);
   for I:=0 to Target.Count-1 do
@@ -17574,6 +17653,7 @@ begin
   if SharedSettingOn(Tenant.Db,'disableAllImport') then
   begin SendError(aResponse,403,'Import is disabled'); Exit; end;
   Fields:='';
+  if Args.Items[2] is TJSONArray then
   for I:=0 to Args.Items[2].Count-1 do
   begin
     if not (Args.Items[2].Items[I] is TJSONString) or (Pos(',',Args.Items[2].Items[I].AsString)>0) then

@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Scoped imports of portable Jira JSON reuse destination dropdown IDs, add missing choices to board-local fields, and retain shared catalogs. A focused macOS WebKit test verified repeated imports and card assignments.
+
 - Scoped Jira imports reuse matching destination labels, preserve explicit source colors, and reuse newly created label IDs on repeat imports.
 
 - Verified on macOS WebKit that scoped Jira imports preserve the direction of blocking dependencies between imported cards, skip links to missing issues, and respect the Dependencies field selection.
