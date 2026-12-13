@@ -9008,7 +9008,8 @@ var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person
           HasCompletion:=TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'completeDate')),Completed,True);
           if not HasCompletion then
             HasCompletion:=TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'endDate')),Completed,True);
-          if not TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'startDate')),Started,True) or
+          if not TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'activatedDate')),Started,True) and
+            not TryISO8601ToDate(NormalizeJiraTimestamp(Str(Raw,'startDate')),Started,True) or
             not HasCompletion or (Completed<Started) then
           begin
             if SprintLookup.Find(RecordId)=nil then SprintLookup.Add(RecordId,False);

@@ -268,9 +268,9 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
           Exported.Add('id',RecordId);
           Used.Add(RecordId);
         end;
-        if (State='closed') and (Sprint.Get('startedAt','')<>'') then
-          CopyDate(Sprint,Exported,'startedAt','startDate')
-        else CopyDate(Sprint,Exported,'plannedStart','startDate');
+        CopyDate(Sprint,Exported,'plannedStart','startDate');
+        if Sprint.Get('startedAt','')<>Sprint.Get('plannedStart','') then
+          CopyDate(Sprint,Exported,'startedAt','activatedDate');
         CopyDate(Sprint,Exported,'plannedEnd','endDate');
         CopyDate(Sprint,Exported,'completedAt','completeDate');
         if Sprint.Get('goal','')<>'' then Exported.Add('goal',Sprint.Get('goal',''));
@@ -599,7 +599,7 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
   end;
 
   procedure AddJiraSprintCatalog;
-  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported:TJSONObject; N:Integer; DateText,Key:string; Ordered:TStringList;
+  var Source,Catalog,Snapshots:TJSONArray; Sprint,Row,Exported:TJSONObject; N:Integer; Key:string; Ordered:TStringList;
   begin
     Source:=Board.Get('scrumSprints',TJSONArray(nil));
     if Source=nil then Exit;
@@ -633,9 +633,6 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
         Exported.Strings['goal']:=Sprint.Get('goal','');
         Exported.Delete('startDate');
         CopyDate(Sprint,Exported,'plannedStart','startDate');
-        DateText:=Sprint.Get('startedAt','');
-        if (DateText<>'') and (DateText<>Sprint.Get('plannedStart','')) then
-          Exported.Add('activatedDate',DateText);
         Catalog.Add(Exported);
         if Sprint.Get('metadataOnly',False) then
           Snapshots.Add(TJSONObject.Create(['id',Row.Get('id',''),'metadataOnly',True]))
