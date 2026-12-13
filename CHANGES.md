@@ -10,6 +10,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist REST list locks
 
+- Refused checklist item collection updates record cross-board move attempts when the caller cannot write to the destination. Same-board reorder requests leave no cross-board audit event. The shared regression passed on macOS WebKit.
+
 - In shared stores, checklist and checklist-item REST writes honor list-level role refusals and record the blocked actor in the security event log. The shared regression passed on macOS WebKit.
 
 ## OpenProject list limits

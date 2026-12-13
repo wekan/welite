@@ -1145,3 +1145,4 @@ rest-people-features.e2e.js: missing records return JSON 404 without changing ot
 rest-people-features.e2e.js: existing records still set and clear each feature and accept empty bodies
 rest-people-features.e2e.js: non-admin and unauthenticated callers cannot probe or update records
 list-lock-checklists.e2e.js
+checklist-same-board-canary-6813.e2e.js

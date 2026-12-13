@@ -15303,6 +15303,12 @@ begin
     SendJsonAnswer(Response, 200, '{"result":true}');
     Exit;
   end;
+  if Name = '/checklistItems/update' then
+  begin
+    AuditChecklistItemUpdate(T.Db, S.UserId, Request.Content);
+    SendJsonAnswer(Response, 403, '{"error":403,"reason":"Access denied"}');
+    Exit;
+  end;
   // The users collection's own update: the tray's read marks and removals
   // of the user's own notifications, and nothing else - WeKan's allow and
   // deny rules refuse a client writing an account, its invitations

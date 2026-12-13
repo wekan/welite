@@ -313,6 +313,7 @@ procedure RecordSecurityEvent(Db:TWLDb;const UserId,Bleed,Source,Category,Severi
 // anyone, or the user's own; a password account only, within the password
 // policy. Every session of Target is signed out (server/passwordChangeRequired.js).
 function ViewSetPassword(const T:TWLTenant;const Actor,Target,Password:string;out Error:string):Integer;
+procedure AuditChecklistItemUpdate(Db:TWLDb;const UserId,Content:string);
 // The users collection's own update from a client (/_methods//users/update),
 // as far as WeLite's views use it: the user's own notification marked read
 // or unread ($set or $unset of profile.notifications.<n>.read) or removed
@@ -881,6 +882,46 @@ begin
   if (CustomFieldId<>'') and not Exists('SELECT customFieldId FROM custom_field_boards WHERE customFieldId='+
     QuotedStr(CustomFieldId)+' AND boardId='+QuotedStr(BoardId)+';') then Exit;
   Result:=True;
+end;
+
+procedure AuditChecklistItemUpdate(Db:TWLDb;const UserId,Content:string);
+var Args, Changes, Value:TJSONData; Rows:TWLRows; ItemId,SourceBoard,Destination:string;
+  function UnwritableBoard(const BoardId:string):Boolean;
+  begin
+    Result:=(BoardId<>'') and (BoardId<>SourceBoard) and not BoardCanWrite(Db,UserId,BoardId);
+  end;
+  function Refused(const Key,Query:string):Boolean;
+  var Target:TJSONData; TargetRows:TWLRows;
+  begin
+    Result:=False;
+    Target:=Changes.FindPath(Key);
+    if not (Target is TJSONString) or (Target.AsString='') then Exit;
+    Destination:=Target.AsString;
+    if Pos(#0,Destination)>0 then Exit(True);
+    if Query='' then Exit(UnwritableBoard(Destination));
+    TargetRows:=Db.Query(Query+QuotedStr(Destination)+';');
+    Result:=(Length(TargetRows)<>1) or UnwritableBoard(TargetRows[0][0]);
+  end;
+begin
+  Args:=nil;
+  try
+    try Args:=GetJSON(Content); except Exit; end;
+    if not (Args is TJSONArray) or (Args.Count<>2) or not (Args.Items[0] is TJSONObject) or
+      not (Args.Items[1] is TJSONObject) then Exit;
+    Value:=Args.Items[0].FindPath('_id');
+    Changes:=Args.Items[1].FindPath('$set');
+    if not (Value is TJSONString) or not (Changes is TJSONObject) then Exit;
+    ItemId:=Value.AsString;
+    if (ItemId='') or (Pos(#0,ItemId)>0) then Exit;
+    Rows:=Db.Query('SELECT c.boardId FROM checklist_items i JOIN cards c ON c.id=i.cardId WHERE i.id='+QuotedStr(ItemId)+';');
+    if Length(Rows)<>1 then Exit;
+    SourceBoard:=Rows[0][0];
+    if not BoardCanRead(Db,UserId,SourceBoard) then Exit;
+    if Refused('boardId','') or Refused('cardId','SELECT boardId FROM cards WHERE id=') or
+      Refused('checklistId','SELECT c.boardId FROM checklists k JOIN cards c ON c.id=k.cardId WHERE k.id=') then
+      RecordSecurityEvent(Db,UserId,'ChecklistBleed','canary:checklist-item.cross-board-move',
+        'authz','high','CWE-639','blocked','Checklist item move outside the caller''s board write scope refused.');
+  finally Args.Free; end;
 end;
 
 function ChecklistListAllowsWrite(Db:TWLDb; Response:TResponse;
