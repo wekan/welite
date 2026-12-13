@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- The portable matcher preserves consuming captures after multiple required iterations of a supported open nullable body. Normal and portable harnesses and all five shared macOS WebKit cases passed.
+
 - Unanchored open-ended nullable repeats with one required iteration preserve the preceding consuming captures without a punctuation delimiter. The normal and portable harnesses and the four shared macOS WebKit cases passed.
 
 - Unanchored open-ended nullable repeats followed by a punctuation delimiter preserve the preceding consuming captures. The normal and portable harnesses and the shared macOS WebKit test passed, including preservation of surrounding text.
