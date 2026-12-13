@@ -7055,7 +7055,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
   Packages, Activities, Relations, Data, Value: TJSONData; I,J: Integer; Id, ListId, LaneName, ProjectTitle, Name, Key, Kind, Text, Target: string;
   Ranked:TStringList; PlanningByCard:TFPList;
   CustomFieldPattern:TRegExpr;
-  Hours: Double; SprintId,VersionId,PlanningLosses:string;
+  Hours: Double; SprintId,VersionId,PlanningLosses:string; UpdatedStamp:TDateTime; TimestampEnd:Integer;
   function Obj(Data: TJSONData; const Key: string): TJSONObject;
   var Field: TJSONData;
   begin
@@ -7722,7 +7722,24 @@ begin
       AddDate(Package,Card,'dueDate','dueAt');
       if Package.Find('dueDate')=nil then AddDate(Package,Card,'date','dueAt');
       AddDate(Package,Card,'startDate','startAt');
-      AddDate(Package,Card,'createdAt','createdAt'); AddDate(Package,Card,'updatedAt','modifiedAt');
+      AddDate(Package,Card,'createdAt','createdAt');
+      Value:=Package.Find('updatedAt');
+      if Value is TJSONString then
+      begin
+        Text:=Value.AsString;
+        J:=Pos('.',Text);
+        if J>0 then
+        begin
+          TimestampEnd:=J+1;
+          while (TimestampEnd<=Length(Text)) and (Text[TimestampEnd] in ['0'..'9']) do Inc(TimestampEnd);
+          if TimestampEnd>J+4 then Delete(Text,J+4,TimestampEnd-J-4);
+        end;
+        if TryISO8601ToDate(Text,UpdatedStamp,True) then
+        begin
+          Card.Add('modifiedAt',FormatDateTime('yyyy-mm-dd"T"hh":"nn":"ss"."zzz"Z"',UpdatedStamp));
+          Card.Add('openProjectOriginalUpdated',Value.Clone);
+        end;
+      end;
       AddDate(Package,Card,'wekanEndAt','endAt');
       AddDate(Package,Card,'wekanReceivedAt','receivedAt');
       AddDate(Package,Card,'wekanReminderAt','reminderAt');
@@ -15138,7 +15155,7 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
   procedure ImportDefinitions;
   var Entry,Settings:TJSONObject;Id,FieldName,Kind,Dropdown,DropdownGuard:string;
-    Flags:TDefinitionFlags;AlwaysOn,K,L:Integer;
+    Flags:TDefinitionFlags;AlwaysOn,K,L:Integer; Existing:TWLRows; SettingsJson,Match,FieldKey:string;
   begin
     if Arrays[10]=nil then Exit;
     for K:=0 to Arrays[10].Count-1 do
@@ -15156,6 +15173,22 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if not SettingsInput(Entry.Find('settings'),Settings) then
         raise EConvertError.Create('Invalid imported custom-field settings');
       try
+        if (TargetBoard<>'') and (SourceFormat='openproject') then
+        begin
+          Match:=' b.boardId='+Board+' AND f.name='+QuotedStr(FieldName)+' AND f.type='+QuotedStr(Kind);
+          SettingsJson:=SettingsRemainder(Settings);
+          for FieldKey in ['openProjectScalarType','openProjectDateOnly','openProjectLink','openProjectFormattable'] do
+            Match:=Match+' AND json_extract(f.settings_json,'+QuotedStr('$.'+FieldKey)+') IS json_extract('+
+              SettingsJson+','+QuotedStr('$.'+FieldKey)+')';
+          Existing:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE'+Match+' ORDER BY f.id LIMIT 1;');
+          if Length(Existing)=1 then
+          begin
+            Maps[10].Strings[Text(Entry,'_id')]:=Existing[0][0];
+            Sql:=Sql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE'+
+              Match+' AND f.id='+QuotedStr(Existing[0][0])+') THEN 1 ELSE json(''Scoped custom field changed'') END; ';
+            Continue;
+          end;
+        end;
         Dropdown:=DropdownScript(T.Db,Mapped(10,Text(Entry,'_id'),True),Settings,DropdownGuard);
         Sql:=Sql+Format('INSERT INTO custom_fields(id,name,type,sort,showOnCard,automaticallyOnCard,'+
           'showLabelOnMiniCard,showSumAtTopOfList,readOnly,adminOnly,alwaysOnCard,createdAt,modifiedAt,'+
@@ -15932,6 +15965,29 @@ begin
         for Name in ['activities','attachments','comments','checklists','checklistItems','customFields','lists','swimlanes'] do
           if Input.Find(Name) = nil then Input.Add(Name, TJSONArray.Create);
         FilterBoardExportFields(Input, IfThen(ScopedBoard<>'',ScopedFields,aRequest.QueryFields.Values['fields']), True, False, True, True);
+      if (ScopedBoard<>'') and (SourceFormat='openproject') and
+        ((ScopedFields='') or (Pos(',dates,',','+ScopedFields+',')>0)) then
+      begin
+        for I:=0 to Input.Arrays['cards'].Count-1 do
+        begin
+          Row:=Input.Arrays['cards'].Objects[I];
+          Value:=Row.Find('openProjectOriginalUpdated');
+          if not (Value is TJSONString) then Continue;
+          if Input.Arrays['customFields'].Count=0 then
+            Input.Arrays['customFields'].Add(TJSONObject.Create(['_id','openProjectOriginalUpdated','name','OpenProject last updated','type','text']))
+          else
+          begin
+            J:=0;
+            while (J<Input.Arrays['customFields'].Count) and
+              (Input.Arrays['customFields'].Objects[J].Get('_id','')<>'openProjectOriginalUpdated') do Inc(J);
+            if J=Input.Arrays['customFields'].Count then
+              Input.Arrays['customFields'].Add(TJSONObject.Create(['_id','openProjectOriginalUpdated','name','OpenProject last updated','type','text']));
+          end;
+          if Row.Find('customFields')=nil then Row.Add('customFields',TJSONArray.Create);
+          Row.Arrays['customFields'].Add(TJSONObject.Create(['_id','openProjectOriginalUpdated','value',Value.Clone]));
+        end;
+      end;
+
       end;
       MergeSubtasks;
       for I:=0 to High(Maps) do

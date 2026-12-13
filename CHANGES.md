@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- Scoped OpenProject imports reuse matching scalar definitions and retain distinct fields with the same name and different types. The shared macOS WebKit case also verified exact source timestamp text when Dates is selected.
+
 - Scoped OpenProject imports accept JSON and API snapshots and preserve undated completion when Dates is selected. The unchanged shared case passed in WeLite on macOS WebKit.
 
 - OpenProject JSON preserves scalar schema types, explicitly cleared custom fields and midnight timestamps. The full shared cleared-scalar case passed on macOS WebKit.
