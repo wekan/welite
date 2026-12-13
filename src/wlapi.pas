@@ -8658,6 +8658,80 @@ begin
   end;
 end;
 
+function JiraProjectScheme(Value:TJSONData; const Kind:string):TJSONObject;
+var Source,Pair:TJSONObject; Field,Raw:TJSONData; Rows:TJSONArray; Seen:TStringList;
+  Id,Name,Text,Key:string; Workflow,Valid:Boolean; I:Integer;
+begin
+  Result:=nil;
+  if not (Value is TJSONObject) then Exit;
+  Source:=TJSONObject(Value);
+  Workflow:=Kind='workflowScheme';
+  Name:=Trim(Source.Get('name',''));
+  Field:=Source.Find('id');
+  Id:='';
+  if (Field is TJSONString) or (Workflow and (Field is TJSONNumber)) then Id:=Field.AsString;
+  if (Name='') or (Length(UTF8Decode(Name))>256) or (Pos(#0,Name)>0) or (Pos(#13,Name)>0) or (Pos(#10,Name)>0) or
+    (Workflow and Source.Get('draft',False)) or (not Workflow and not ExecRegExpr('^[1-9][0-9]{0,15}$',Id)) then Exit;
+  Result:=TJSONObject.Create(['name',Name]);
+  if ExecRegExpr('^[1-9][0-9]{0,15}$',Id) then Result.Add('id',Id);
+  Text:=Source.Get('description','');
+  if (Text<>'') and (Length(UTF8Decode(Text))<=4000) and (Pos(#0,Text)=0) then Result.Add('description',Text);
+  if Workflow then
+  begin
+    Text:=Trim(Source.Get('defaultWorkflow',''));
+    if (Text<>'') and (Length(UTF8Decode(Text))<=256) and (Pos(#0,Text)=0) and
+      (Pos(#13,Text)=0) and (Pos(#10,Text)=0) then Result.Add('defaultWorkflow',Text);
+    Raw:=Source.Find('issueTypeMappings');
+    Key:='issueTypeMappings';
+  end
+  else
+  begin
+    Text:=Source.Get('defaultIssueTypeId','');
+    if ExecRegExpr('^[1-9][0-9]{0,15}$',Text) then Result.Add('defaultIssueTypeId',Text);
+    Field:=Source.Find('isDefault');
+    if Field is TJSONBoolean then Result.Add('isDefault',Field.Clone);
+    Raw:=Source.Find('issueTypeIds');
+    Key:='issueTypeIds';
+  end;
+  if not ((Raw is TJSONArray) or (Workflow and (Raw is TJSONObject))) or (Raw.Count>1000) then Exit;
+  Rows:=TJSONArray.Create;
+  Seen:=TStringList.Create;
+  try
+    Valid:=True;
+    for I:=0 to Raw.Count-1 do
+    begin
+      Id:=''; Text:='';
+      if not Workflow then
+      begin
+        if Raw.Items[I] is TJSONString then Id:=Raw.Items[I].AsString;
+      end
+      else if Raw is TJSONObject then
+      begin
+        Id:=TJSONObject(Raw).Names[I];
+        if Raw.Items[I] is TJSONString then Text:=Trim(Raw.Items[I].AsString);
+      end
+      else if Raw.Items[I] is TJSONObject then
+      begin
+        Pair:=TJSONArray(Raw).Objects[I];
+        Id:=Pair.Get('issueTypeId','');
+        Text:=Trim(Pair.Get('workflow',''));
+      end;
+      Valid:=ExecRegExpr('^[1-9][0-9]{0,15}$',Id) and (Seen.IndexOf(Id)<0) and
+        (not Workflow or ((Text<>'') and (Length(UTF8Decode(Text))<=256) and
+          (Pos(#0,Text)=0) and (Pos(#13,Text)=0) and (Pos(#10,Text)=0)));
+      if not Valid then Break;
+      Seen.Add(Id);
+      if Workflow then Rows.Add(TJSONObject.Create(['issueTypeId',Id,'workflow',Text]))
+      else Rows.Add(Id);
+    end;
+    if Valid then
+    begin
+      Result.Add(Key,Rows);
+      Rows:=nil;
+    end;
+  finally Seen.Free; Rows.Free; end;
+end;
+
 function JiraProjectDisplayMetadata(Value:TJSONData; Identity:Boolean):TJSONObject;
 var Source,Lead,Insight:TJSONObject; Field,Keys:TJSONData; Previous:TJSONArray; Key,Text,Name:string; I,J:Integer; Found:Boolean; Count:Int64; At:TDateTime;
 begin
@@ -8737,6 +8811,11 @@ begin
   for Name in ['priorities','roles'] do
   begin
     Field:=JiraProjectCatalog(Source.Find(Name),Name);
+    if Field<>nil then Result.Add(Name,Field);
+  end;
+  for Name in ['workflowScheme','issueTypeScheme'] do
+  begin
+    Field:=JiraProjectScheme(Source.Find(Name),Name);
     if Field<>nil then Result.Add(Name,Field);
   end;
 end;

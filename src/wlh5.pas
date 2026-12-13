@@ -4139,7 +4139,7 @@ function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; cons
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
   Standup: string;
   function JiraProjectSummary:string;
-  var Rows:TWLRows; Settings,Identity,Category,Entry:TJSONObject; Keys:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I:Integer;
+  var Rows:TWLRows; Settings,Identity,Category,Entry,Scheme:TJSONObject; Keys:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I:Integer;
   begin
     Result:='';
     Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId)+';');
@@ -4189,6 +4189,40 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
             Result:=Result+'<li title="'+HtmlAttr(Entry.Get('description',''))+'">'+E(Name)+'</li>';
           end;
           Result:=Result+'</ul></details>';
+        end;
+        Scheme:=Identity.Get('workflowScheme',TJSONObject(nil));
+        if Scheme<>nil then
+        begin
+          Result:=Result+'<details class="jira-project-workflow-scheme"><summary title="'+
+            HtmlAttr(Scheme.Get('description',''))+'">'+E(Scheme.Get('name',''))+'</summary>';
+          Text:=Scheme.Get('defaultWorkflow','');
+          if Text<>'' then Result:=Result+'<p>'+E(Words.Text('default','Default'))+' &#183; '+E(Text)+'</p>';
+          Keys:=Scheme.Get('issueTypeMappings',TJSONArray(nil));
+          if (Keys<>nil) and (Keys.Count>0) then
+          begin
+            Result:=Result+'<ul>';
+            for I:=0 to Keys.Count-1 do
+            begin
+              Entry:=Keys.Objects[I];
+              Result:=Result+'<li>'+E(Entry.Get('issueTypeId',''))+' &#183; '+E(Entry.Get('workflow',''))+'</li>';
+            end;
+            Result:=Result+'</ul>';
+          end;
+          Result:=Result+'</details>';
+        end;
+        Scheme:=Identity.Get('issueTypeScheme',TJSONObject(nil));
+        if Scheme<>nil then
+        begin
+          Result:=Result+'<details class="jira-project-scheme-details"><summary class="jira-project-issue-type-scheme" title="'+
+            HtmlAttr(Scheme.Get('description',''))+'">'+E(Scheme.Get('name',''))+'</summary>';
+          Keys:=Scheme.Get('issueTypeIds',TJSONArray(nil));
+          if (Keys<>nil) and (Keys.Count>0) then
+          begin
+            Result:=Result+'<ul>';
+            for I:=0 to Keys.Count-1 do Result:=Result+'<li>'+E(Keys.Strings[I])+'</li>';
+            Result:=Result+'</ul>';
+          end;
+          Result:=Result+'</details>';
         end;
       end;
       Category:=Settings.Get('jiraProjectCategory',TJSONObject(nil));
