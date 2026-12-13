@@ -18649,15 +18649,13 @@ begin
       end;
     if (Values.Get('field', '') = 'spentTime') and (Value.JSONType = jtNumber) then
     begin
-      NumberFormat := DefaultFormatSettings;
-      NumberFormat.DecimalSeparator := '.';
-      Result := FloatToStrF(Value.AsFloat, ffGeneral, 17, 0, NumberFormat);
+      Result := CanonicalHistoryValue(Value);
       Document := Row.Find('previousContent');
       if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'spentTime') then
       begin
         Item := TJSONObject(Document).Find('value');
         if (Item <> nil) and (Item.JSONType = jtNumber) and (Item.AsFloat <> Value.AsFloat) then
-          Result := FloatToStrF(Item.AsFloat, ffGeneral, 17, 0, NumberFormat) + ' '#$E2#$86#$92' ' + Result;
+          Result := CanonicalHistoryValue(Item) + ' '#$E2#$86#$92' ' + Result;
       end;
       Exit;
     end;
