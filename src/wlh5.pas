@@ -4139,13 +4139,22 @@ function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; cons
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
   Standup: string;
   function JiraProjectSummary:string;
-  var Rows:TWLRows; Settings,Identity,Category,Entry,Scheme,TypeEntry,Parameters:TJSONObject; Keys,Types,LevelTypes,FieldItems:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I,J:Integer;
+  var Rows:TWLRows; Settings,Identity,Category,Entry,Scheme,TypeEntry,Parameters,ScreenScheme,Operations:TJSONObject; Keys,Types,LevelTypes,FieldItems,Tabs,TabFields:TJSONArray; Count:TJSONData; Id,Lead,Name,Description,Previous,Kind,Caption,Text:string; I,J,K:Integer;
     function IssueTypeName(const Id:string):string;
     var K:Integer;
     begin
       if Types<>nil then
         for K:=0 to Types.Count-1 do
           if Types.Objects[K].Get('id','')=Id then Exit(Types.Objects[K].Get('name',Id));
+      Result:=Id;
+    end;
+    function ScreenName(const Catalog,Id:string):string;
+    var Rows:TJSONArray; N:Integer;
+    begin
+      Rows:=ScreenScheme.Get(Catalog,TJSONArray(nil));
+      if Rows<>nil then
+        for N:=0 to Rows.Count-1 do
+          if Rows.Objects[N].Get('id','')=Id then Exit(Rows.Objects[N].Get('name',Id));
       Result:=Id;
     end;
   begin
@@ -4319,6 +4328,66 @@ var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExp
             Result:=Result+'</ul>';
           end;
           Result:=Result+'</details>';
+        end;
+        ScreenScheme:=Identity.Get('issueTypeScreenScheme',TJSONObject(nil));
+        if ScreenScheme<>nil then
+        begin
+          Result:=Result+'<details class="jira-project-screen-scheme"><summary title="'+
+            HtmlAttr(ScreenScheme.Get('description',''))+'">'+E(ScreenScheme.Get('name',''))+'</summary>';
+          Keys:=ScreenScheme.Get('issueTypeMappings',TJSONArray(nil));
+          if (Keys<>nil) and (Keys.Count>0) then
+          begin
+            Result:=Result+'<ul>';
+            for I:=0 to Keys.Count-1 do
+            begin
+              Entry:=Keys.Objects[I];
+              Text:=Entry.Get('issueTypeId','');
+              if Text='default' then Text:=Words.Text('default','Default') else Text:=IssueTypeName(Text);
+              Result:=Result+'<li>'+E(Text)+' &#183; '+E(ScreenName('screenSchemes',Entry.Get('screenSchemeId','')))+'</li>';
+            end;
+            Result:=Result+'</ul>';
+          end;
+          Result:=Result+'</details>';
+          Keys:=ScreenScheme.Get('screenSchemes',TJSONArray(nil));
+          if Keys<>nil then
+            for I:=0 to Keys.Count-1 do
+            begin
+              Entry:=Keys.Objects[I];
+              Operations:=Entry.Get('screens',TJSONObject(nil));
+              if Operations=nil then Continue;
+              Result:=Result+'<details class="jira-project-screen-operations"><summary title="'+
+                HtmlAttr(Entry.Get('description',''))+'">'+E(Entry.Get('name',''))+'</summary><ul>';
+              for Kind in ['default','create','edit','view'] do
+              begin
+                Text:=Operations.Get(Kind,'');
+                if Text='' then Continue;
+                Caption:=Words.Text(Kind,UpperCase(Copy(Kind,1,1))+Copy(Kind,2,MaxInt));
+                Result:=Result+'<li>'+E(Caption)+' &#183; '+E(ScreenName('screens',Text))+'</li>';
+              end;
+              Result:=Result+'</ul></details>';
+            end;
+          Keys:=ScreenScheme.Get('screens',TJSONArray(nil));
+          if Keys<>nil then
+            for I:=0 to Keys.Count-1 do
+            begin
+              Entry:=Keys.Objects[I];
+              Result:=Result+'<details class="jira-project-screen"><summary title="'+
+                HtmlAttr(Entry.Get('description',''))+'">'+E(Entry.Get('name',''))+'</summary>';
+              Tabs:=Entry.Get('tabs',TJSONArray(nil));
+              if Tabs<>nil then
+                for J:=0 to Tabs.Count-1 do
+                begin
+                  TypeEntry:=Tabs.Objects[J];
+                  Result:=Result+'<p>'+E(TypeEntry.Get('name',''))+'</p>';
+                  TabFields:=TypeEntry.Get('fields',TJSONArray(nil));
+                  if (TabFields=nil) or (TabFields.Count=0) then Continue;
+                  Result:=Result+'<ul>';
+                  for K:=0 to TabFields.Count-1 do
+                    Result:=Result+'<li>'+E(TabFields.Objects[K].Get('name',''))+'</li>';
+                  Result:=Result+'</ul>';
+                end;
+              Result:=Result+'</details>';
+            end;
         end;
       end;
       Category:=Settings.Get('jiraProjectCategory',TJSONObject(nil));

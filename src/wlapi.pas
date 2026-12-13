@@ -8918,6 +8918,140 @@ begin
   finally Seen.Free; Fields.Free; end;
 end;
 
+type TJiraScreenNormalizer = function(Value:TJSONData):TJSONObject is nested;
+
+function JiraScreenRecords(Value:TJSONData; Normalize:TJiraScreenNormalizer):TJSONArray;
+var Entry:TJSONObject; Seen:TStringList; Id:string; I:Integer;
+begin
+  Result:=nil;
+  if not (Value is TJSONArray) or (Value.Count>1000) then Exit;
+  Result:=TJSONArray.Create;
+  Seen:=TStringList.Create;
+  Seen.CaseSensitive:=True;
+  try
+    for I:=0 to Value.Count-1 do
+    begin
+      Entry:=Normalize(Value.Items[I]);
+      if Entry=nil then begin FreeAndNil(Result); Exit; end;
+      Result.Add(Entry);
+      Id:=Entry.Get('id','');
+      if Seen.IndexOf(Id)>=0 then begin FreeAndNil(Result); Exit; end;
+      Seen.Add(Id);
+    end;
+  finally Seen.Free; end;
+end;
+
+function JiraIssueTypeScreens(Source:TJSONData):TJSONObject;
+var Scheme:TJSONObject; Mappings,ScreenSchemes,Screens:TJSONArray; References,ScreenIds:TStringList; I:Integer;
+  function IdOf(Value:TJSONData):string;
+  begin
+    Result:='';
+    if (Value<>nil) and (Value.JSONType in [jtString,jtNumber]) and
+      ExecRegExpr('^[1-9][0-9]{0,15}$',Value.AsString) then Result:=Value.AsString;
+  end;
+  function ScreenRecord(Value:TJSONData):TJSONObject;
+  var Row,Params:TJSONObject; Description:TJSONData; Id,Name:string;
+  begin
+    Result:=nil;
+    if not (Value is TJSONObject) then Exit;
+    Row:=TJSONObject(Value);
+    Id:=IdOf(Row.Find('id'));
+    Name:=Trim(Row.Get('name',''));
+    if (Id='') or (Name='') or (Length(UTF8Decode(Name))>256) or (Pos(#0,Name)>0) or
+      (Pos(#13,Name)>0) or (Pos(#10,Name)>0) then Exit;
+    Result:=TJSONObject.Create(['id',Id,'name',Name]);
+    Params:=JiraFieldParameters(Row);
+    try
+      Description:=Params.Find('description');
+      if Description<>nil then Result.Add('description',Description.Clone);
+    finally Params.Free; end;
+  end;
+  function Mapping(Value:TJSONData):TJSONObject;
+  var Row:TJSONObject; IssueType,ScreenScheme:string;
+  begin
+    Result:=nil;
+    if not (Value is TJSONObject) then Exit;
+    Row:=TJSONObject(Value);
+    IssueType:=Row.Get('issueTypeId','');
+    ScreenScheme:=Row.Get('screenSchemeId','');
+    if ((IssueType<>'default') and not ExecRegExpr('^[1-9][0-9]{0,15}$',IssueType)) or
+      not ExecRegExpr('^[1-9][0-9]{0,15}$',ScreenScheme) then Exit;
+    References.Add(ScreenScheme);
+    Result:=TJSONObject.Create(['id',IssueType,'issueTypeId',IssueType,'screenSchemeId',ScreenScheme]);
+  end;
+  function ScreenScheme(Value:TJSONData):TJSONObject;
+  var Operations,Links:TJSONObject; Operation,Id:string;
+  begin
+    Result:=ScreenRecord(Value);
+    if Result=nil then Exit;
+    if References.IndexOf(Result.Get('id',''))<0 then begin FreeAndNil(Result); Exit; end;
+    Operations:=TJSONObject(Value).Get('screens',TJSONObject(nil));
+    if Operations=nil then begin FreeAndNil(Result); Exit; end;
+    Links:=TJSONObject.Create;
+    Result.Add('screens',Links);
+    for Operation in ['default','create','edit','view'] do
+    begin
+      Id:=IdOf(Operations.Find(Operation));
+      if Id<>'' then Links.Add(Operation,Id);
+    end;
+    if Links.Find('default')=nil then FreeAndNil(Result);
+  end;
+  function FieldOf(Value:TJSONData):TJSONObject;
+  var Row:TJSONObject; Id,Name:string;
+  begin
+    Result:=nil;
+    if not (Value is TJSONObject) then Exit;
+    Row:=TJSONObject(Value);
+    Id:=Row.Get('id','');
+    Name:=Trim(Row.Get('name',''));
+    if not ExecRegExpr('^[A-Za-z][A-Za-z0-9_]{0,127}$',Id) or (Name='') or
+      (Length(UTF8Decode(Name))>256) or (Pos(#0,Name)>0) or (Pos(#13,Name)>0) or (Pos(#10,Name)>0) then Exit;
+    Result:=TJSONObject.Create(['id',Id,'name',Name]);
+  end;
+  function TabOf(Value:TJSONData):TJSONObject;
+  var Fields:TJSONArray;
+  begin
+    Result:=ScreenRecord(Value);
+    if Result=nil then Exit;
+    Fields:=JiraScreenRecords(TJSONObject(Value).Find('fields'),@FieldOf);
+    if Fields<>nil then Result.Add('fields',Fields);
+  end;
+  function Screen(Value:TJSONData):TJSONObject;
+  var Tabs:TJSONArray;
+  begin
+    Result:=ScreenRecord(Value);
+    if Result=nil then Exit;
+    if ScreenIds.IndexOf(Result.Get('id',''))<0 then begin FreeAndNil(Result); Exit; end;
+    Tabs:=JiraScreenRecords(TJSONObject(Value).Find('tabs'),@TabOf);
+    if Tabs<>nil then Result.Add('tabs',Tabs);
+  end;
+var J:Integer; Links:TJSONObject;
+begin
+  Result:=ScreenRecord(Source);
+  if Result=nil then Exit;
+  Scheme:=TJSONObject(Source);
+  References:=TStringList.Create;
+  ScreenIds:=TStringList.Create;
+  try
+    Mappings:=JiraScreenRecords(Scheme.Find('issueTypeMappings'),@Mapping);
+    if Mappings=nil then Exit;
+    for I:=0 to Mappings.Count-1 do Mappings.Objects[I].Delete('id');
+    Result.Add('issueTypeMappings',Mappings);
+    ScreenSchemes:=JiraScreenRecords(Scheme.Find('screenSchemes'),@ScreenScheme);
+    if ScreenSchemes<>nil then
+    begin
+      Result.Add('screenSchemes',ScreenSchemes);
+      for I:=0 to ScreenSchemes.Count-1 do
+      begin
+        Links:=ScreenSchemes.Objects[I].Objects['screens'];
+        for J:=0 to Links.Count-1 do ScreenIds.Add(Links.Items[J].AsString);
+      end;
+    end;
+    Screens:=JiraScreenRecords(Scheme.Find('screens'),@Screen);
+    if Screens<>nil then Result.Add('screens',Screens);
+  finally ScreenIds.Free; References.Free; end;
+end;
+
 function JiraProjectDisplayMetadata(Value:TJSONData; Identity:Boolean):TJSONObject;
 var Source,Lead,Insight:TJSONObject; Field,Keys:TJSONData; Previous:TJSONArray; Key,Text,Name:string; I,J:Integer; Found:Boolean; Count:Int64; At:TDateTime;
 begin
@@ -9008,6 +9142,8 @@ begin
   end;
   Field:=JiraFieldScheme(Source.Find('fieldScheme'));
   if Field<>nil then Result.Add('fieldScheme',Field);
+  Field:=JiraIssueTypeScreens(Source.Find('issueTypeScreenScheme'));
+  if Field<>nil then Result.Add('issueTypeScreenScheme',Field);
 end;
 
 function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil; Scoped:Boolean=False): TJSONObject;
