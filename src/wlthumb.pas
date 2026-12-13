@@ -996,13 +996,19 @@ end;
 function PNGSize(Stream: TStream): TPoint; forward;
 
 function ValidatePhoto(Input: TStream; const MediaType: string): Boolean;
-var Size: TPoint; Reader: TFPCustomImageReader; Image: TFPMemoryImage;
+var Size: TPoint; Reader: TFPCustomImageReader; Image: TFPMemoryImage; Signature: array[0..1] of Byte;
 begin
   Result := False;
   if (Input.Size < 8) or (Input.Size > MaxInputBytes) then Exit;
   try
     if MediaType = 'image/png' then Size := PNGSize(Input)
-    else Size := TFPReaderJPEG.ImageSize(Input);
+    else
+    begin
+      if Input.Read(Signature, SizeOf(Signature)) <> SizeOf(Signature) then Exit;
+      if (Signature[0] <> $FF) or (Signature[1] <> $D8) then Exit;
+      Input.Position := Input.Position - SizeOf(Signature);
+      Size := TFPReaderJPEG.ImageSize(Input);
+    end;
     if not ValidSize(Size) then Exit;
     Input.Position := 0;
     if MediaType = 'image/png' then Reader := TFPReaderPNG.Create

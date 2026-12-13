@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Attachment uploads
+
+- Check the JPEG signature before decoding, so a generic attachment named .jpeg can still upload when its contents are not JPEG. The full admin HTTP suite passed on macOS, including generic uploads and valid Excel previews.
+
 ## Checklist REST list locks
 
 - In shared stores, checklist and checklist-item REST writes honor list-level role refusals and record the blocked actor in the security event log. The shared regression passed on macOS WebKit.

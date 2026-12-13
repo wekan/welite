@@ -1265,7 +1265,7 @@ def run(request,database,administrator,member,base):
         bitmap_body += payload + f'\r\n--{boundary}--\r\n'.encode()
         status, headers, reply = request('POST', upload_path, bitmap_body,
                                          content_type='multipart/form-data; boundary='+boundary)
-        assert status == 303, (status, reply)
+        assert status == 303, (filename, status, reply)
         with sqlite3.connect(database) as con:
             bitmap_id, mime = con.execute("SELECT id,type FROM attachments WHERE cardId='txtcard' AND name=?",
                                           (filename,)).fetchone()
