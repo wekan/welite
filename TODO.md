@@ -220,10 +220,6 @@ so a WeKan link opens the same page in WeLite.
   both: `tests/wkui/specs.txt` here and Weddy's `tests/wekan/wekan-specs.txt`
   name the same spec lines, and a feature is done when its lines are in both.
   Add remaining test cases to both manifests once verified.
-  The manifests still differ in coverage. Use the existing-board import
-  cases in [CHANGES.md](CHANGES.md#card-placement-in-existing-board-imports)
-  to identify parity gaps and verify them against both servers before
-  registering shared specs.
   Extend imported people choices to external formats still missing them.
   Extend export field groups and inline Excel previews to formats beyond
   the verified coverage in [CHANGES.md](CHANGES.md).
