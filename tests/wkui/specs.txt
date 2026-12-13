@@ -872,6 +872,7 @@ export-import-round-trip.e2e.js: OpenProject scoped import keeps same-name scala
 export-import-round-trip.e2e.js: OpenProject cleared scalar fields survive board JSON round trip
 export-import-round-trip.e2e.js: OpenProject board JSON preserves planning records with no work package assignments
 export-import-round-trip.e2e.js: OpenProject same-name choice fields keep separate catalogs in a board JSON round trip
+export-import-round-trip.e2e.js: OpenProject scoped import restores and merges unselected list and version catalogs
 export-import-round-trip.e2e.js: OpenProject keeps the source parent path when the local parent is renumbered
 export-import-round-trip.e2e.js: OpenProject milestone dates and target versions survive import and JSON export
 trello-export-round-trip.e2e.js

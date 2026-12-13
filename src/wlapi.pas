@@ -7128,28 +7128,30 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
     Options.Add(TJSONObject.Create(['_id',OptionId,'name',Title,'openProjectHref',Href]));
   end;
 
-  function ReadChoice(const FieldKey,FieldName,ChoiceType:string; Selected:TJSONObject):Boolean;
-  var Prefix,SelectedId,UnusedId:string; Catalog:TJSONData; Options:TJSONArray;
-    Definition,Settings:TJSONObject; N:Integer; Value:TJSONString;
+  function ReadChoice(const FieldKey,FieldName,ChoiceType:string; Selected:TJSONData):Boolean;
+  var Prefix,SelectedId,UnusedId:string; Catalog:TJSONData; Options,Selection:TJSONArray;
+    Definition,Settings:TJSONObject; N:Integer; Multi:Boolean;
   begin
     Result:=False;
-    case ChoiceType of
+    Multi:=Copy(ChoiceType,1,2)='[]';
+    case Copy(ChoiceType,1+2*Ord(Multi),MaxInt) of
       'CustomOption': Prefix:='/api/v3/custom_options/';
       'Version': Prefix:='/api/v3/versions/';
       else Exit;
     end;
-    if not ExecRegExpr('^'+Prefix+'[1-9][0-9]{0,15}$',Str(Selected,'href')) then Exit;
-    AddNamed(Definitions,FieldKey,'name',FieldName,'dropdown');
+    if Multi then AddNamed(Definitions,FieldKey,'name',FieldName,'dropdownMultiSelect')
+    else AddNamed(Definitions,FieldKey,'name',FieldName,'dropdown');
     Settings:=nil;
     for N:=0 to Definitions.Count-1 do
     begin
       Definition:=Definitions.Objects[N];
       if Definition.Get('_id','')<>FieldKey then Continue;
-      if Definition.Get('type','')<>'dropdown' then Exit;
+      if not MatchStr(Definition.Get('type',''),['dropdown','dropdownMultiSelect']) then Exit;
       Settings:=Definition.Get('settings',TJSONObject(nil));
       if Settings=nil then
       begin
-        Settings:=TJSONObject.Create(['dropdownItems',TJSONArray.Create]);
+        Settings:=TJSONObject.Create(['dropdownItems',TJSONArray.Create,
+          'openProjectChoiceBinding',HashText('openproject:'+FieldKey+':'+ChoiceType)]);
         Definition.Add('settings',Settings);
       end;
       Break;
@@ -7164,10 +7166,28 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
       if Catalog is TJSONArray then
         for N:=0 to Catalog.Count-1 do AddChoiceOption(Obj(Obj(Catalog.Items[N],'_links'),'self'),Prefix,Options,UnusedId);
     end;
-    AddChoiceOption(Selected,Prefix,Options,SelectedId);
-    if SelectedId='' then Exit(True);
-    Value:=TJSONString.Create(SelectedId);
-    try AddField(FieldKey,FieldName,'dropdown',Value); finally Value.Free; end;
+    if Multi and (Selected is TJSONArray) then
+    begin
+      Selection:=TJSONArray.Create;
+      try
+        for N:=0 to Selected.Count-1 do
+          if Selected.Items[N] is TJSONObject then
+          begin
+            AddChoiceOption(TJSONObject(Selected.Items[N]),Prefix,Options,SelectedId);
+            if SelectedId<>'' then Selection.Add(SelectedId);
+          end;
+        if Selection.Count>0 then AddField(FieldKey,FieldName,'dropdownMultiSelect',Selection);
+      finally Selection.Free; end;
+    end
+    else if (not Multi) and (Selected is TJSONObject) then
+    begin
+      AddChoiceOption(TJSONObject(Selected),Prefix,Options,SelectedId);
+      if SelectedId<>'' then
+      begin
+        Catalog:=TJSONString.Create(SelectedId);
+        try AddField(FieldKey,FieldName,'dropdown',Catalog); finally Catalog.Free; end;
+      end;
+    end;
     Result:=True;
   end;
 
@@ -7229,7 +7249,7 @@ var Board, Authors, Package, Card, Links, Embedded, Comment, RelationLinks, Root
       if not CustomFieldPattern.Exec(FieldKey) then Continue;
       FieldName:=Str(Obj(FieldSchema,FieldKey),'name');
       if FieldName='' then FieldName:=FieldKey;
-      if ReadChoice(FieldKey,FieldName,Str(Obj(FieldSchema,FieldKey),'type'),Obj(Links,FieldKey)) then Continue;
+      if ReadChoice(FieldKey,FieldName,Str(Obj(FieldSchema,FieldKey),'type'),Links.Items[K]) then Continue;
       LinkTitle:=Str(Obj(Links,FieldKey),'title');
       if LinkTitle='' then Continue;
       FieldValue:=TJSONString.Create(LinkTitle);
@@ -7957,6 +7977,13 @@ begin
               Break;
             end;
         end;
+    end;
+    for J:=0 to FieldSchema.Count-1 do
+    begin
+      Key:=FieldSchema.Names[J];
+      Data:=Obj(RootEmbedded,'customFieldCatalogs');
+      if (Data is TJSONObject) and (TJSONObject(Data).Find(Key) is TJSONArray) then
+        ReadChoice(Key,Str(FieldSchema.Objects[Key],'name'),Str(FieldSchema.Objects[Key],'type'),nil);
     end;
     ReadStandalonePlanning('version','endDate','notes',Versions,VersionIndex,VersionResources);
     ReadStandalonePlanning('sprint','finishDate','goal',Sprints,SprintIndex,SprintResources);
@@ -15234,7 +15261,8 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
   end;
   procedure ImportDefinitions;
   var Entry,Settings:TJSONObject;Id,FieldName,Kind,Dropdown,DropdownGuard:string;
-    Flags:TDefinitionFlags;AlwaysOn,K,L:Integer; Existing:TWLRows; SettingsJson,Match,FieldKey:string;
+    Flags:TDefinitionFlags;AlwaysOn,K,L,N,O:Integer; Existing:TWLRows; SettingsJson,Match,FieldKey,OptionId:string;
+    Options,Missing,ExistingOptions:TJSONArray; Option,ExistingDefinition:TJSONObject;
   begin
     if Arrays[10]=nil then Exit;
     for K:=0 to Arrays[10].Count-1 do
@@ -15252,12 +15280,11 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
       if not SettingsInput(Entry.Find('settings'),Settings) then
         raise EConvertError.Create('Invalid imported custom-field settings');
       try
-        if (TargetBoard<>'') and (SourceFormat='openproject') and
-          ((Settings=nil) or (Settings.Find('dropdownItems')=nil)) then
+        if (TargetBoard<>'') and (SourceFormat='openproject') then
         begin
           Match:=' b.boardId='+Board+' AND f.name='+QuotedStr(FieldName)+' AND f.type='+QuotedStr(Kind);
           SettingsJson:=SettingsRemainder(Settings);
-          for FieldKey in ['openProjectScalarType','openProjectDateOnly','openProjectLink','openProjectFormattable'] do
+          for FieldKey in ['openProjectScalarType','openProjectDateOnly','openProjectLink','openProjectFormattable','openProjectChoiceBinding'] do
             Match:=Match+' AND json_extract(f.settings_json,'+QuotedStr('$.'+FieldKey)+') IS json_extract('+
               SettingsJson+','+QuotedStr('$.'+FieldKey)+')';
           Existing:=T.Db.Query('SELECT f.id FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE'+Match+' ORDER BY f.id LIMIT 1;');
@@ -15266,6 +15293,36 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             Maps[10].Strings[Text(Entry,'_id')]:=Existing[0][0];
             Sql:=Sql+'SELECT CASE WHEN EXISTS(SELECT 1 FROM custom_fields f JOIN custom_field_boards b ON b.customFieldId=f.id WHERE'+
               Match+' AND f.id='+QuotedStr(Existing[0][0])+') THEN 1 ELSE json(''Scoped custom field changed'') END; ';
+            if (Settings<>nil) and (Settings.Find('dropdownItems') is TJSONArray) then
+            begin
+              Options:=Settings.Arrays['dropdownItems'];
+              Missing:=TJSONArray.Create;
+              ExistingDefinition:=nil;
+              try
+                ExistingDefinition:=ReadDefinition(T.Db,Existing[0][0]);
+                if ExistingDefinition=nil then raise EConvertError.Create('Missing scoped dropdown definition');
+                ExistingOptions:=TJSONArray(ExistingDefinition.FindPath('settings.dropdownItems'));
+                if ExistingOptions=nil then raise EConvertError.Create('Missing scoped dropdown options');
+                for N:=0 to Options.Count-1 do
+                begin
+                  Option:=Options.Objects[N];
+                  OptionId:=Option.Get('_id','');
+                  O:=0;
+                  while (O<ExistingOptions.Count) and (ExistingOptions.Objects[O].Get('_id','')<>OptionId) do Inc(O);
+                  if O=ExistingOptions.Count then
+                    Missing.Add(Option.Clone)
+                  else if ExistingOptions.Objects[O].Get('openProjectHref','')<>Option.Get('openProjectHref','') then
+                    raise EConvertError.Create('Conflicting imported dropdown option');
+                end;
+                Settings.Delete('dropdownItems');
+                Settings.Add('dropdownItems',Missing.Clone);
+                if Missing.Count>0 then
+                begin
+                  Dropdown:=DropdownScript(T.Db,Existing[0][0],Settings,DropdownGuard,True);
+                  Sql:=Sql+DropdownGuard+Dropdown;
+                end;
+              finally ExistingDefinition.Free; Missing.Free; end;
+            end;
             Continue;
           end;
         end;

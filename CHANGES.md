@@ -32,6 +32,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- Scoped OpenProject imports merge unselected list and version choices even when a snapshot has no cards. The shared macOS WebKit test verified repeated imports, same-name fields with different choice types, and card selections by source link.
+
 - OpenProject board imports report unavailable sprint and version catalogs, and the Releases view shows locked status and visibility. The shared macOS WebKit test verified that unassigned planning records survive a board JSON round trip and are omitted when Scrum is excluded.
 
 - OpenProject board JSON keeps same-name CustomOption and Version fields in separate catalogs. The shared macOS WebKit round trip verified selected and unselected options and their source links.
