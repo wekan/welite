@@ -36,6 +36,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Jira board transfers
 
+- Empty Jira projects retain the project key, previous keys, lead display name, category, and status catalog through Jira and native JSON transfers. The board sidebar shows the project identity and category. The shared macOS WebKit round trip also verified field selection and removal of private source account details.
+
 - Jira JSON exports write recognized issue component assignments to the Jira components field with their source IDs. Labels-only exports retain the board component catalog and unassigned component labels. The shared macOS WebKit regression passed in both apps.
 
 - Whole-board Jira imports retain component labels and their metadata, including components that no issue uses. Card label tooltips show component descriptions. Jira exports omit account references, and native JSON reimport restores component metadata and explicitly mapped accounts.

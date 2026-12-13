@@ -651,14 +651,14 @@ var Output,Lists,Lanes,People,Labels,Keys,Card,Fields,Row,Issue,Flow,Dates,Comme
       Result:=False;
     end;
   begin
+    Statuses:=Board.Find('jiraProjectStatuses');
+    if (Statuses is TJSONArray) and not Board.Get('_jiraScoped',False) then Output.Add('jiraProjectStatuses',Statuses.Clone);
     Source:=Board.Get('scrumSprints',TJSONArray(nil));
     if Source=nil then Exit;
     Catalog:=TJSONArray.Create;
     Snapshots:=TJSONArray.Create;
     LocalSprints:=TJSONArray.Create;
     Historical:=Board.Get('_jiraHistoricalLists',TJSONObject(nil));
-    Statuses:=Board.Find('jiraProjectStatuses');
-    if (Statuses is TJSONArray) and not Board.Get('_jiraScoped',False) then Output.Add('jiraProjectStatuses',Statuses.Clone);
     Archived:=TStringList.Create;
     History:=TStringList.Create;
     Current:=TStringList.Create;
@@ -880,6 +880,13 @@ begin
   try
     AddJiraReleaseCatalog;
     if not Board.Get('_jiraScoped',False) then AddPortableBoardSettings;
+    if IncludeDescription and not Board.Get('_jiraScoped',False) then
+    begin
+      Value:=Board.Find('jiraProjectCategory');
+      if Value is TJSONObject then Output.Objects['board'].Add('projectCategory',Value.Clone);
+      Value:=Board.Find('jiraProjectIdentity');
+      if Value is TJSONObject then Output.Objects['board'].Add('projectIdentity',Value.Clone);
+    end;
     AddPortableContainers('lists','wekanLists');
     AddPortableContainers('swimlanes','wekanSwimlanes');
     IndexNames(Board.Get('swimlanes',TJSONArray(nil)),'title',Lanes);

@@ -8605,6 +8605,64 @@ begin
   if Result.Count=0 then FreeAndNil(Result);
 end;
 
+function JiraProjectDisplayMetadata(Value:TJSONData; Identity:Boolean):TJSONObject;
+var Source,Lead:TJSONObject; Field,Keys:TJSONData; Previous:TJSONArray; Key,Text,Name:string; I,J:Integer; Found:Boolean;
+begin
+  Result:=nil;
+  if not (Value is TJSONObject) then Exit;
+  Source:=TJSONObject(Value);
+  if Identity then Key:='key' else Key:='name';
+  Field:=Source.Find(Key);
+  if not (Field is TJSONString) then Exit;
+  Text:=Field.AsString;
+  if Identity then
+  begin
+    if not ExecRegExpr('^[A-Za-z][A-Za-z0-9_]{0,99}$',Text) then Exit;
+  end else Text:=UTF8Encode(Copy(UTF8Decode(Trim(Text)),1,256));
+  if Text='' then Exit;
+  Result:=TJSONObject.Create([Key,Text]);
+  Field:=Source.Find('id');
+  if (Field<>nil) and (Field.JSONType in [jtString,jtNumber]) and
+    ExecRegExpr('^[1-9][0-9]{0,15}$',Field.AsString) then Result.Add('id',Field.AsString);
+  if not Identity then
+  begin
+    Field:=Source.Find('description');
+    if (Field is TJSONString) and (Field.AsString<>'') then
+      Result.Add('description',UTF8Encode(Copy(UTF8Decode(Field.AsString),1,4000)));
+    Exit;
+  end;
+  for Name in ['name','projectTypeKey','style','assigneeType'] do
+  begin
+    Text:=Trim(Source.Get(Name,''));
+    if (Text<>'') and (Length(UTF8Decode(Text))<=256) and (Pos(#0,Text)=0) and
+      (Pos(#13,Text)=0) and (Pos(#10,Text)=0) then Result.Add(Name,Text);
+  end;
+  Field:=Source.Find('simplified');
+  if Field is TJSONBoolean then Result.Add('simplified',Field.Clone);
+  Lead:=Source.Get('lead',TJSONObject(nil));
+  Text:='';
+  if Lead<>nil then Text:=Trim(Lead.Get('displayName',''));
+  if Text='' then Text:=Trim(Source.Get('leadDisplayName',''));
+  if (Text<>'') and (Length(UTF8Decode(Text))<=256) and (Pos(#0,Text)=0) and
+    (Pos(#13,Text)=0) and (Pos(#10,Text)=0) then Result.Add('leadDisplayName',Text);
+  Keys:=Source.Find('projectKeys');
+  if Keys=nil then Keys:=Source.Find('previousKeys');
+  if (Keys is TJSONArray) and (Keys.Count<=1000) then
+  begin
+    Previous:=TJSONArray.Create;
+    Result.Add('previousKeys',Previous);
+    for I:=0 to Keys.Count-1 do
+      if Keys.Items[I] is TJSONString then
+      begin
+        Text:=UpperCase(Keys.Items[I].AsString);
+        if not ExecRegExpr('^[A-Z][A-Z0-9_]{0,99}$',Text) or SameText(Text,Result.Get('key','')) then Continue;
+        Found:=False;
+        for J:=0 to Previous.Count-1 do if Previous.Strings[J]=Text then Found:=True;
+        if not Found then Previous.Add(Text);
+      end;
+  end;
+end;
+
 function JiraImport(const Source: TJSONData; ComponentMapping:TJSONObject=nil; Scoped:Boolean=False): TJSONObject;
 var Board, Authors, Issue, JiraFields, PortableDates, Card, Names, Entry, Person, Part, Field, Mapping, EstimateSchema, ReleaseLookup, SprintLookup,IssueKeys,CardIds,SubtaskParents:TJSONObject;
   Lists, Lanes, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Releases, ReleaseIds, Sprints, Watchers:TJSONArray;
@@ -9430,6 +9488,14 @@ begin
   Result:=TJSONObject.Create;
   try
     Board:=TJSONObject.Create; Result.Add('board',Board);
+    Part:=Obj(Source,'board');
+    if Part<>nil then
+    begin
+      Value:=JiraProjectDisplayMetadata(Part.Find('projectCategory'),False);
+      if Value<>nil then Board.Add('jiraProjectCategory',Value);
+      Value:=JiraProjectDisplayMetadata(Part.Find('projectIdentity'),True);
+      if Value<>nil then Board.Add('jiraProjectIdentity',Value);
+    end;
     Releases:=TJSONArray.Create; Board.Add('jiraReleases',Releases);
     Sprints:=TJSONArray.Create; Board.Add('jiraSprints',Sprints);
     ReleaseLookup:=TJSONObject.Create;
@@ -15555,10 +15621,17 @@ var T:TWLTenant;Actor,BoardId,Board,Title,AdminOnly,PrivateOnly,RegistryGuard,Pe
             Settings.Add(Key,Days);
         end else if Field.JSONType=jtBoolean then Settings.Add(Key,Field.AsBoolean);
       end;
-      if SourceFormat='jira' then
+      if MatchStr(SourceFormat,['jira','wekan']) then
       begin
+        Field:=JiraProjectDisplayMetadata(Input.Find('jiraProjectCategory'),False);
+        if Field<>nil then Settings.Add('jiraProjectCategory',Field);
+        Field:=JiraProjectDisplayMetadata(Input.Find('jiraProjectIdentity'),True);
+        if Field<>nil then Settings.Add('jiraProjectIdentity',Field);
         Field:=Input.Find('jiraProjectStatuses');
         if Field is TJSONArray then Settings.Add('jiraProjectStatuses',Field.Clone);
+      end;
+      if SourceFormat='jira' then
+      begin
         Nested:=Input.Find('jiraBoardSettings');
         if Nested is TJSONObject then
           for K:=0 to Nested.Count-1 do
@@ -18916,6 +18989,8 @@ begin
           finally Mapping.Free; end;
           if not OpenProjectFieldSelected(Options,'scrum') then
           begin Part.Delete('jiraSprints'); Part.Delete('jiraReleases'); end;
+          if not OpenProjectFieldSelected(Options,'description') then
+          begin Part.Delete('jiraProjectCategory'); Part.Delete('jiraProjectIdentity'); end;
           if not OpenProjectFieldSelected(Options,'people') and (Doc.Find('importedAuthors') is TJSONObject) then
             Doc.Objects['importedAuthors'].Clear;
           for I:=0 to Part.Arrays['cards'].Count-1 do

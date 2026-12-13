@@ -475,6 +475,11 @@ var Params,UserIds,CardRelations,FieldTypes:TStringList;Graph,Data,Audit,Row,Fil
         except on E:Exception do Extra:=nil; end;
         if Extra is TJSONObject then
         begin
+          for FieldName in ['jiraProjectCategory','jiraProjectIdentity','jiraProjectStatuses'] do
+          begin
+            Field:=TJSONObject(Extra).Find(FieldName);
+            if (Field<>nil) and (Result.Find(FieldName)=nil) then Result.Add(FieldName,Field.Clone);
+          end;
           Field:=TJSONObject(Extra).Find('scrum');
           if Field is TJSONObject then
           begin

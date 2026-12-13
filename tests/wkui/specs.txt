@@ -854,6 +854,7 @@ jira-scrum-import.e2e.js: Jira Scrum-only import reconstructs a sprint commitmen
 jira-scrum-import.e2e.js: scoped native import preserves metadata on new Jira component labels
 jira-scrum-import.e2e.js: Jira unassigned component labels survive board import and JSON export
 weddy-specs/jira-component-fields.e2e.js
+weddy-specs/jira-project-metadata.e2e.js
 jira-estimate-import.e2e.js
 weddy-specs/jira-people-api.e2e.js
 import-export-format-audit.e2e.js: Leo export preserves the outline, marks and linked card bodies

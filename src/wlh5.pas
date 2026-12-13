@@ -4138,6 +4138,40 @@ function BoardSidebar(Db: TWLDb; Words: TWLTranslator; const S: TWLSession; cons
   const FilterView: string; PlainLinks, PlainSource: Boolean): string;
 var R, Rooms: TWLRows; i: Integer; Archived, ListTitle: string; HasCards, CanExport, CanImport: Boolean;
   Standup: string;
+  function JiraProjectSummary:string;
+  var Rows:TWLRows; Settings,Identity,Category:TJSONObject; Keys:TJSONArray; Id,Lead,Name,Description,Previous:string; I:Integer;
+  begin
+    Result:='';
+    Rows:=Db.Query('SELECT settings_json FROM boards WHERE id='+QuotedStr(BoardId)+';');
+    if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
+    Settings:=ExactObject(Rows[0][0]);
+    try
+      Identity:=Settings.Get('jiraProjectIdentity',TJSONObject(nil));
+      if Identity<>nil then
+      begin
+        Id:=Identity.Get('key','');
+        Keys:=Identity.Get('previousKeys',TJSONArray(nil));
+        Previous:='';
+        if Keys<>nil then
+          for I:=0 to Keys.Count-1 do
+          begin
+            if Previous<>'' then Previous:=Previous+', ';
+            Previous:=Previous+Keys.Strings[I];
+          end;
+        if Previous<>'' then Id:=Id+' ('+Previous+')';
+        if Id<>'' then Result:=Result+'<p class="jira-project-identity">Jira &#183; '+E(Id)+'</p>';
+        Lead:=Identity.Get('leadDisplayName','');
+        if Lead<>'' then Result:=Result+'<p class="jira-project-lead">'+E(Lead)+'</p>';
+      end;
+      Category:=Settings.Get('jiraProjectCategory',TJSONObject(nil));
+      if Category<>nil then
+      begin
+        Name:=Category.Get('name','');
+        Description:=Category.Get('description','');
+        if Name<>'' then Result:=Result+'<p class="jira-project-category" title="'+HtmlAttr(Description)+'">Jira &#183; '+E(Name)+'</p>';
+      end;
+    finally Settings.Free; end;
+  end;
   function StandupPopup: string;
   var Rows, People: TWLRows; Person: TWLRow; Minutes, Caption: string;
   begin
@@ -4345,7 +4379,7 @@ begin
     '<button class="js-search-step" type="button" data-direction="1" aria-label="' + HtmlAttr(Words.Text('next', 'Next')) +
     '"><span class="board-search-arrow" aria-hidden="true">&#8250;</span></button></p><ul class="js-board-search-results sidebar-list js-minicards" aria-live="polite"></ul></div>' +
     '<div class="sidebar-content js-board-sidebar-content">' +
-    FilterView +
+    JiraProjectSummary + FilterView +
     // sidebar.jade: an invitation to this board, to accept or decline.
     IfThen(ViewInvited(Db, S.UserId, BoardId), '<div class="js-board-invitation"><p><i class="fa fa-exclamation-triangle"></i> ' +
       E(Words.Text('just-invited', 'You are just invited to this board')) + '</p><button class="js-member-invite-accept primary" type="button">' +
