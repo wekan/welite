@@ -2207,7 +2207,7 @@ var
     TCapture=record
       FirstAtom,AfterLastAtom:SizeInt;
       RepeatedAt:SizeInt;
-      Skipped:Boolean;
+      Skipped, SkipEmptyIteration:Boolean;
       Earlier:SizeInt;
     end;
   var
@@ -2608,7 +2608,7 @@ var
             First:=Offsets[LastIterations[Position]+Capture.FirstAtom-Position];
             AfterLast:=Offsets[LastIterations[Position]+Capture.AfterLastAtom-Position];
           end;
-          Break;
+          if not Capture.SkipEmptyIteration or (First<>AfterLast) then Break;
         end;
         if Capture.Earlier<0 then Break;
         Capture:=EarlierCaptures[Capture.Earlier];
@@ -3081,6 +3081,10 @@ var
                 CopyOffset:=(Iteration-1)*GroupWidth+
                   Max(0,Iteration-RepeatMin)-Ord(RepeatMin=0);
                 Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
+                // In an anchored open repeat, an optional empty iteration
+                // must not replace the preceding consuming capture.
+                Capture.SkipEmptyIteration:=StartAnchor and (Atom.Maximum=MaxInt) and
+                  (OptionalMinWidth>0) and (Iteration>RepeatMin);
               end;
               Captures[CaptureIndex]:=Capture;
             end;
