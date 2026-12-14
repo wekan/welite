@@ -656,7 +656,6 @@ begin
     if Rows<>nil then for I:=0 to Rows.Count-1 do
     begin
       Row:=Rows.Objects[I];
-      if Board.Get('_taigaScoped',False) and (Sprints.Find(Row.Get('_id',''))=nil) then Continue;
       Start:=DateText(Row.Get('plannedStart',''),ISODate);
       Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
       if (Start='') or (Finish='') or (Finish<Start) or (Row.Get('state','')='cancelled') then Continue;
@@ -668,7 +667,6 @@ begin
     if Rows<>nil then for I:=0 to Rows.Count-1 do
     begin
       Row:=Rows.Objects[I];
-      if Board.Get('_taigaScoped',False) and (Sprints.Find(Row.Get('_id',''))=nil) then Continue;
       Start:=DateText(Row.Get('plannedStart',''),ISODate);
       Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
       if (Start='') or (Finish='') or (Finish<Start) or (Row.Get('state','')='cancelled') then Continue;
@@ -691,6 +689,7 @@ begin
         end;
         MilestoneSlugs.Add(Key,True);
       end;
+      if Board.Get('_taigaScoped',False) and (Sprints.Find(Row.Get('_id',''))=nil) then Continue;
       Sprints.Strings[Row.Get('_id','')]:=Name;
       Milestones.Add(TJSONObject.Create(['name',Name,'slug',Key,'estimated_start',Start,
         'estimated_finish',Finish,'owner',TJSONNull.Create,'closed',Row.Get('state','')='closed',
