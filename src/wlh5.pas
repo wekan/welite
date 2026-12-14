@@ -3400,7 +3400,7 @@ const
   NO_LABEL = '__none__';
 type
   TBoardFilter = record
-    Text, CreatedRecency, ModifiedRecency: string;
+    Text, CreatedRecency, ModifiedRecency, Parent: string;
     Members, Assignees, Creators: TStringArray;
     NoMember, NoAssignee: Boolean;
     Labels, Excluded: TStringArray;
@@ -3577,6 +3577,18 @@ begin
   end;
 end;
 
+function BoardParentFilterChoices(Db: TWLDb; const BoardId, AssignedOnly: string): TWLRows;
+var Scope: string;
+begin
+  Scope := '';
+  if AssignedOnly <> '' then
+    Scope := ' AND EXISTS(SELECT 1 FROM card_assignees a WHERE a.cardId=c.id AND a.userId=' + QuotedStr(AssignedOnly) + ')';
+  Result := Db.Query('SELECT c.id,c.title FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
+    ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope +
+    ' AND c.id IN (SELECT c.parentId FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
+    ' AND c.archived=0 AND c.deletedAt IS NULL' + Scope + ') ORDER BY c.sort,c.id;');
+end;
+
 function ParseBoardFilter(Db: TWLDb; const BoardId: string; Query: TStrings): TBoardFilter;
 var Known: TWLRows; Unused: Boolean; Wide: UnicodeString; Candidate: string; k: Integer; DueStart, DueEnd: TDateTime;
   function MovementOffset(const Key: string): Integer;
@@ -3643,7 +3655,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := (F.MovementFrom <> '') or (F.MovementTo <> '') or F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := (F.Parent <> '') or (F.MovementFrom <> '') or (F.MovementTo <> '') or F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3749,6 +3761,7 @@ begin
     if F.MovementTo <> '' then Result := Result + ' AND julianday(movement.createdAt)<julianday(' + QuotedStr(F.MovementTo) + ',''+1 day'',' + QuotedStr(IntToStr(F.MovementEndOffset) + ' minutes') + ')';
     Result := Result + ')';
   end;
+  if F.Parent <> '' then Result := Result + ' AND c.parentId=' + QuotedStr(F.Parent);
   Result := Result + PeopleSql('card_members', F.Members, F.NoMember) +
     PeopleSql('card_assignees', F.Assignees, F.NoAssignee);
   if Length(F.Creators) > 0 then Result := Result + ' AND c.userId IN (' + SqlList(F.Creators) + ')';
@@ -3772,7 +3785,7 @@ begin
       '"><i class="fa fa-filter"></i><span class="board-header-btn-label">' + E(Words.Text('filter', 'Filter')) + '</span></a>';
 end;
 
-function FilterSidebar(Db: TWLDb; Words: TWLTranslator; const BoardId: string; const F: TBoardFilter): string;
+function FilterSidebar(Db: TWLDb; Words: TWLTranslator; const BoardId, AssignedOnly: string; const F: TBoardFilter): string;
 var R: TWLRows; i: Integer; Chosen, Excluded: Boolean;
   function PeopleGroup(const Kind, Caption, EmptyCaption: string; const Ids: TStringArray; Empty: Boolean): string;
   var People: TWLRows; Row: TWLRow;
@@ -3854,7 +3867,16 @@ begin
       '><span class="card-label square card-label-' + HtmlAttr(R[i][2]) + '"></span><span class="sidebar-list-item-description">' +
       E(R[i][1]) + '</span></label></li>';
   end;
-  Result := Result + '</ul><fieldset class="js-board-filter-presets" data-url="/b/' + HTTPEncode(BoardId) +
+  Result := Result + '</ul>';
+  R := BoardParentFilterChoices(Db, BoardId, AssignedOnly);
+  if Length(R) > 0 then
+  begin
+    Result := Result + '<fieldset class="filter-native-group"><legend>' + E(Words.Text('parent-card', 'Parent card')) + '</legend>';
+    for i := 0 to High(R) do Result := Result + '<a href="#" class="name js-toggle-parent-filter" data-parent-id="' +
+      HtmlAttr(R[i][0]) + '" aria-pressed="' + IfThen(F.Parent = R[i][0], 'true', 'false') + '">' + E(R[i][1]) + '</a>';
+    Result := Result + '</fieldset>';
+  end;
+  Result := Result + '<fieldset class="js-board-filter-presets" data-url="/b/' + HTTPEncode(BoardId) +
     '/filter-presets" data-saved="' + HtmlAttr(Words.Text('filter-preset-saved', 'Filters saved.')) +
     '" data-applied="' + HtmlAttr(Words.Text('filter-preset-applied', 'Saved filters applied.')) +
     '" data-deleted="' + HtmlAttr(Words.Text('filter-preset-deleted', 'Saved filters deleted.')) +
@@ -9302,6 +9324,12 @@ begin
   PlainLinks := SharedSettingOn(Db, 'renderLinksAsPlainText');
   PlainSource := SharedSettingOn(Db, 'alwaysShowCodeAsText');
   Filter := ParseBoardFilter(Db, BoardId, Query);
+  if (Query <> nil) and (Query.Values['parent'] <> '') then
+  begin
+    R := BoardParentFilterChoices(Db, BoardId, ViewAssignedOnly);
+    for k := 0 to High(R) do
+      if R[k][0] = Query.Values['parent'] then Filter.Parent := R[k][0];
+  end;
   FilterCond := BoardFilterSql(Db, Filter);
   MovementLive := '';
   if (Filter.MovementFrom <> '') or (Filter.MovementTo <> '') then MovementLive := '&amp;m=' + MovementHistorySignature(Db, BoardId);
@@ -10058,7 +10086,7 @@ begin
       IfThen(S.UserId <> '', '<li><a class="js-board-view-entry js-open-multiboard-cal-view" href="' + ViewLink('multiboard-calendar') +
         '"><i class="fa fa-calendar"></i> ' + E(Words.Text('board-view-multiboard-cal', 'Multi Board Calendar')) +
         IfThen(MultiCalendar, ' <i class="fa fa-check"></i>', '') + '</a></li>', '')]) + '</ul></div></template>' +
-    BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, Filter), PlainLinks, PlainSource) +
+    BoardSidebar(Db, Words, S, BoardId, Writable, FilterSidebar(Db, Words, BoardId, ViewAssignedOnly, Filter), PlainLinks, PlainSource) +
     WipPopup +
     AnnouncementHtml(Db, Words, S, BoardId) +
     '<div class="board-canvas' + IfThen(SharedRow, ' shared-list-headers', '') + '" id="board-canvas" data-search-reveal="' + HtmlAttr(RevealId) + '">' + Canvas + '</div>' + Details + '</div>';
