@@ -4153,7 +4153,7 @@ begin
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana']) then
     LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal']),Format='jira',
-      MatchStr(Format,['gitlab','linear','openproject','asana']),Format='openproject');
+      MatchStr(Format,['gitlab','linear','openproject','asana']),(Format='openproject') or (Format='asana'));
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);
@@ -4276,6 +4276,7 @@ begin
       begin
         ScopeBoardExport(Payload,LaneId,ListId,CardId,'',True);
         if Format='jira' then Payload.Add('_jiraScoped',True);
+        if Format='asana' then Payload.Add('_asanaScoped',True);
         if MatchStr(Format,['openproject','jira']) then PruneScopedIssueLabels(Payload);
         PruneExportCardLinks(Payload);
       end;

@@ -118,15 +118,16 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
         Release:=Releases.Objects[ReleaseIndex];
         ReleaseId:=Release.Get('_id','');
         Links:=Assignments.Get(ReleaseId,TJSONArray(nil));
-        if Links=nil then Continue;
+        if (Links=nil) and Board.Get('_asanaScoped',False) then Continue;
         Gid:='release:'+ReleaseId;
         while Index.Find(Gid)<>nil do Gid:='release:'+Gid;
         Index.Add(Gid,Tasks.Count);
         Milestone:=TJSONObject.Create(['gid',Gid,'resource_subtype','milestone',
           'name',Release.Get('name',''),'notes',Release.Get('notes',''),
-          'completed',Release.Get('state','')='released','dependencies',Links.Clone,
+          'completed',Release.Get('state','')='released',
           'memberships',TJSONArray.Create,'tags',TJSONArray.Create]);
         Tasks.Add(Milestone);
+        if Links<>nil then Milestone.Add('dependencies',Links.Clone);
         AddDate('plannedStart','start_on');
         AddDate('plannedEnd','due_on');
         AddDate('releasedAt','completed_at');

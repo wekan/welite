@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- Full-board Asana exports with Scrum selected include unassigned releases. Scoped exports include only milestones linked to the exported cards. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/85d89d093dfddbe5336a6475ee99d1a6a4aafbe4).
+
 - With Scrum selected, Asana exports include assigned releases as milestones, with release dates and dependencies that restore card assignments on reimport. All three shared Asana tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/2771e5c450e948a3522f7d67ddf3b4ecf961e706).
 
 - Asana exports carry the board title as the project name, and imports use the project name as the board title. The shared round-trip passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/30ecb9fb1b02fa2b9025d6ae0106aca5b12284af).
