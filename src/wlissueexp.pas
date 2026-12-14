@@ -1394,7 +1394,11 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
       if (Id='') or (Seen.IndexOf(Id)>=0) then Exit;
       Seen.Add(Id);
       Link:=VersionLinks.Find(Id);
-      if Link<>nil then Targets.Add(Link.Clone);
+      if Link<>nil then
+      begin
+        if Links.Find('version')=nil then Links.Add('version',Link.Clone);
+        Targets.Add(Link.Clone);
+      end;
     end;
   begin
     Targets:=TJSONArray.Create;

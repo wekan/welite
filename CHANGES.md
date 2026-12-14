@@ -656,6 +656,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject planning export
 
+- OpenProject export uses the first eligible target version as the primary version when the original primary release is missing. The shared regression verified that both links point to the remaining version in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/6c72a1e81373d5fe1d840387a04f13296b679dca).
+
 - OpenProject export preserves sprints and versions whose end precedes their start and omits the reversed dates. The shared macOS WebKit test passed in both apps. The test also verifies that a start-only sprint and an end-only version keep their available dates. The work package still links to the exported sprint and version in both cases. The test also verifies that cancelled sprints and versions are excluded and leave no links to the cancelled records.
 
 ## GitLab planning export
