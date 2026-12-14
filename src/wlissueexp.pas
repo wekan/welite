@@ -1943,6 +1943,7 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   Slash:SizeInt;
   TaskDone,TaskCount:Int64;
   Decimal:TFormatSettings;
+  SprintExports,ReleaseExports:TJSONObject;
 
   function SourcePlanningID(RecordData:TJSONObject):Int64;
   var Source:TJSONObject;
@@ -1954,7 +1955,7 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
        (Result<1) or (Result>9007199254740991) then Result:=0;
   end;
 
-  procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
+  procedure BuildPlanning(const CollectionName:string; Output:TJSONObject; Sprint:Boolean);
   var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;
     State, StartDay, EndDay:string;
     PlanID, Candidate, IID:Int64;
@@ -1972,70 +1973,64 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
     end;
 
   begin
-    if ID='' then Exit;
     Data:=Board.Get(CollectionName,TJSONArray(nil));
     if Data=nil then Exit;
-    for K:=0 to Data.Count-1 do
-    begin
-      Source:=Data.Objects[K];
-      if Source.Get('_id','')<>ID then Continue;
-      State:=Source.Get('state','');
-      Used:=TStringList.Create;
-      ReservedIIDs:=TStringList.Create;
-      try
-        SetLength(PlanIDs,Data.Count);
-        for N:=0 to Data.Count-1 do
+    Used:=TStringList.Create;
+    ReservedIIDs:=TStringList.Create;
+    try
+      SetLength(PlanIDs,Data.Count);
+      for N:=0 to Data.Count-1 do
+      begin
+        Candidate:=SourceIID(Data.Objects[N]);
+        if Candidate>0 then ReservedIIDs.Add(IntToStr(Candidate));
+        Candidate:=SourcePlanningID(Data.Objects[N]);
+        if (Candidate=0) or (Used.IndexOf(IntToStr(Candidate))>=0) then Continue;
+        Used.Add(IntToStr(Candidate));
+        PlanIDs[N]:=Candidate;
+      end;
+      Candidate:=1;
+      for K:=0 to Data.Count-1 do
+      begin
+        Source:=Data.Objects[K];
+        State:=Source.Get('state','');
+        if PlanIDs[K]=0 then
         begin
-          Candidate:=SourceIID(Data.Objects[N]);
-          if Candidate>0 then ReservedIIDs.Add(IntToStr(Candidate));
-          Candidate:=SourcePlanningID(Data.Objects[N]);
-          if (Candidate=0) or (Used.IndexOf(IntToStr(Candidate))>=0) then Continue;
-          Used.Add(IntToStr(Candidate));
-          PlanIDs[N]:=Candidate;
-        end;
-        Candidate:=1;
-        IID:=0;
-        for N:=0 to K do
-        begin
-          if PlanIDs[N]=0 then
-          begin
-            while Used.IndexOf(IntToStr(Candidate))>=0 do Inc(Candidate);
-            PlanIDs[N]:=Candidate;
-            Inc(Candidate);
-          end;
-          IID:=SourceIID(Data.Objects[N]);
-          if IID=0 then
-          begin
-            IID:=PlanIDs[N];
-            while ReservedIIDs.IndexOf(IntToStr(IID))>=0 do Inc(IID);
-            ReservedIIDs.Add(IntToStr(IID));
-          end;
+          while Used.IndexOf(IntToStr(Candidate))>=0 do Inc(Candidate);
+          PlanIDs[K]:=Candidate;
+          Inc(Candidate);
         end;
         PlanID:=PlanIDs[K];
-      finally ReservedIIDs.Free; Used.Free; end;
-      Target:=TJSONObject.Create(['id',PlanID,'iid',IID,'title',Source.Get('name','')]);
-      Issue.Add(PropertyName,Target);
-      if Sprint then
-      begin
-        StateCode:=1;
-        if State='active' then StateCode:=2
-        else if State='closed' then StateCode:=3;
-        Target.Add('description',Source.Get('goal',''));
-        Target.Add('state',StateCode);
-      end else
-      begin
-        Target.Add('description',Source.Get('notes',''));
-        Target.Add('state',IfThen(State='released','closed','active'));
+        IID:=SourceIID(Source);
+        if IID=0 then
+        begin
+          IID:=PlanID;
+          while ReservedIIDs.IndexOf(IntToStr(IID))>=0 do
+            if IID=9007199254740991 then IID:=1 else Inc(IID);
+          ReservedIIDs.Add(IntToStr(IID));
+        end;
+        Target:=TJSONObject.Create(['id',PlanID,'iid',IID,'title',Source.Get('name','')]);
+        Output.Add(Source.Get('_id',''),Target);
+        if Sprint then
+        begin
+          StateCode:=1;
+          if State='active' then StateCode:=2
+          else if State='closed' then StateCode:=3;
+          Target.Add('description',Source.Get('goal',''));
+          Target.Add('state',StateCode);
+        end else
+        begin
+          Target.Add('description',Source.Get('notes',''));
+          Target.Add('state',IfThen(State='released','closed','active'));
+        end;
+        StartDay:=Copy(Source.Get('plannedStart',''),1,10);
+        EndDay:=Copy(Source.Get('plannedEnd',''),1,10);
+        if (StartDay='') or (EndDay='') or (StartDay<=EndDay) then
+        begin
+          if StartDay<>'' then Target.Add('start_date',StartDay);
+          if EndDay<>'' then Target.Add('due_date',EndDay);
+        end;
       end;
-      StartDay:=Copy(Source.Get('plannedStart',''),1,10);
-      EndDay:=Copy(Source.Get('plannedEnd',''),1,10);
-      if (StartDay='') or (EndDay='') or (StartDay<=EndDay) then
-      begin
-        if StartDay<>'' then Target.Add('start_date',StartDay);
-        if EndDay<>'' then Target.Add('due_date',EndDay);
-      end;
-      Exit;
-    end;
+    finally ReservedIIDs.Free; Used.Free; end;
   end;
 
 begin
@@ -2046,8 +2041,15 @@ begin
   LabelNames:=TJSONObject.Create;
   UserNames:=TJSONObject.Create;
   ListNames:=TJSONObject.Create;
+  SprintExports:=TJSONObject.Create;
+  ReleaseExports:=TJSONObject.Create;
   ClosedList:=TRegExpr.Create('(?i)done|closed|complete|archiv|finished');
   try
+    if GitLab then
+    begin
+      BuildPlanning('scrumSprints',SprintExports,True);
+      BuildPlanning('scrumReleases',ReleaseExports,False);
+    end;
     Cards:=Board.Arrays['cards']; Comments:=Board.Arrays['comments'];
     Labels:=Board.Get('labels',TJSONArray(nil)); People:=Board.Arrays['users']; Lists:=Board.Arrays['lists'];
     IndexNames(Labels,'name',LabelNames);
@@ -2182,14 +2184,16 @@ begin
       Meta:=Card.Get('scrum',TJSONObject(nil));
       if GitLab and (Meta<>nil) then
       begin
-        AddPlanning('scrumSprints',Meta.Get('sprintId',''),'iteration',True);
+        Value:=SprintExports.Find(Meta.Get('sprintId',''));
+        if Value<>nil then Issue.Add('iteration',Value.Clone);
         ReleaseID:=PrimaryScrumReleaseId(Meta);
-        AddPlanning('scrumReleases',ReleaseID,'milestone',False);
+        Value:=ReleaseExports.Find(ReleaseID);
+        if Value<>nil then Issue.Add('milestone',Value.Clone);
       end;
     end;
     Result:=Issues.AsJSON;
   finally
-    ClosedList.Free; ListNames.Free; UserNames.Free; LabelNames.Free; Issues.Free;
+    ReleaseExports.Free; SprintExports.Free; ClosedList.Free; ListNames.Free; UserNames.Free; LabelNames.Free; Issues.Free;
   end;
 end;
 
