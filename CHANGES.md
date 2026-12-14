@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Show voters on public card votes. Active board members can see who voted for or against. The focused macOS WebKit test passed in both apps and verifies that private votes hide names.
+
 - Set an optional deadline during card vote setup. The focused macOS WebKit test passed in both apps and verifies the deadline is recorded in History.
 
 - Edit card vote deadlines from the card. Admins can save or clear the deadline while preserving ballots. The focused macOS WebKit test passed in both apps.

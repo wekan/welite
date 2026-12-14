@@ -4899,7 +4899,9 @@ end;
 // Weddy): the counts - names to see when the vote is public - the question,
 // and the two buttons for whoever showVotingButtons lets vote.
 function VoteSection(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId: string): string;
-var V: TCardVote; Tag, Editor: string;
+var V: TCardVote; Editor, Names, Side, PositiveNames, NegativeNames: string;
+  Voters: TWLRows;
+  I: Integer;
 begin
   Result := '';
   V := ReadCardVote(Db, UserId, BoardId, CardId);
@@ -4932,15 +4934,27 @@ begin
       '" data-confirm="' + HtmlAttr(Words.Text('deleteVotePopup-title', 'Delete vote?') + ' ' +
         Words.Text('vote-delete-pop', 'Deleting is permanent. You will lose all actions associated with this vote.')) +
       '">' + E(Words.Text('delete', 'Delete')) + '</button>';
-  if V.IsPublic then Tag := 'a' else Tag := 'div';
+  PositiveNames := '';
+  NegativeNames := '';
+  if V.IsPublic and (UserId <> '') then
+    for Side in ['positive', 'negative'] do
+    begin
+      Names := '';
+      Voters := Db.Query('SELECT u.username FROM cards c, json_each(c.extra_json,''$.vote.' + Side +
+        ''') v JOIN users u ON u.id=v.value WHERE c.boardId=' + QuotedStr(BoardId) +
+        ' AND c.id=' + QuotedStr(CardId) + ' AND c.deletedAt IS NULL AND ' +
+        'json_extract(c.extra_json,''$.vote.public'')=1 AND EXISTS (SELECT 1 FROM board_members bm ' +
+        'WHERE bm.boardId=c.boardId AND bm.isActive=1 AND bm.userId=' + QuotedStr(UserId) + ') ORDER BY v.key;');
+      for I := 0 to High(Voters) do
+        Names := Names + '<span class="vote-' + Side + '-voter">' + E(Voters[I][0]) + '</span> ';
+      if Side = 'positive' then PositiveNames := Names else NegativeNames := Names;
+    end;
   Result := '<div class="card-details-group card-details-group-vote">' +
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="vote"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-caret-down"></i> ' + E(Words.Text('vote-question', 'Voting question')) + '</button></h3>' +
     '<div class="card-details-section" data-section="vote">' + Editor + '<div class="vote-result">' +
-    '<' + Tag + ' class="card-label card-label-green' + IfThen(V.IsPublic, ' js-show-positive-votes', '') + '">' +
-    IntToStr(V.Positive) + '</' + Tag + '>' +
-    '<' + Tag + ' class="card-label card-label-red' + IfThen(V.IsPublic, ' js-show-negative-votes', '') + '">' +
-    IntToStr(V.Negative) + '</' + Tag + '></div>' +
+    '<div><div class="card-label card-label-green">' + IntToStr(V.Positive) + '</div>' + PositiveNames + '</div>' +
+    '<div><div class="card-label card-label-red">' + IntToStr(V.Negative) + '</div>' + NegativeNames + '</div></div>' +
     '<div class="viewer">' + E(V.Question) + '</div>';
   if V.CanVote then
     Result := Result + '<form class="js-vote-form" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
