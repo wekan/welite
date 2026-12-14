@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## History deletion timestamps
+
+- History shows the previous and current deletion timestamp. The shared macOS WebKit tests passed in both apps for card deletion summaries and archive restoration.
+
 ## Shared WebKit tests
 
 - The shared tray regression verifies that dismissing one notification leaves the other notification intact. It passed in WeLite and Weddy.

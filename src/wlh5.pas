@@ -18598,8 +18598,10 @@ begin
       end;
     end;
   end;
-  if (Row.Get('entityType', '') = 'card') and (Row.Get('group', '') = 'dates') and
-    MatchStr(Values.Get('field', ''), ['receivedAt', 'startAt', 'dueAt', 'endAt']) then
+  if ((Row.Get('entityType', '') = 'card') and (Row.Get('group', '') = 'dates') and
+    MatchStr(Values.Get('field', ''), ['receivedAt', 'startAt', 'dueAt', 'endAt'])) or
+    ((Row.Get('group', '') = 'lifecycle') and (Values.Get('field', '') = 'deletedAt') and
+      MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) then
   begin
     Result := DateSnapshot('newContent');
     Reason := DateSnapshot('previousContent');
