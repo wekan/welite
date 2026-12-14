@@ -4979,8 +4979,10 @@ begin
   end;
   if BoardOwnAdmin(Db, UserId, BoardId) then
     if not P.Present then
-      Result := Result + '<button type="button" class="js-poker-enable" data-card="' + HtmlAttr(CardId) + '">' +
-        E(Words.Text('card-edit-planning-poker', 'Edit Planning Poker')) + '</button>'
+      Result := Result + '<div class="poker-setup"><label><input class="js-poker-allow-guests" type="checkbox"> ' +
+        E(Words.Text('allowNonBoardMembers', 'Allow all logged in users')) + '</label>' +
+        '<button type="button" class="js-poker-enable" data-card="' + HtmlAttr(CardId) + '">' +
+        E(Words.Text('card-edit-planning-poker', 'Edit Planning Poker')) + '</button></div>'
     else if P.Ended then
       Result := Result + '<button type="button" class="js-poker-replay" data-card="' + HtmlAttr(CardId) + '">' +
         E(Words.Text('poker-replay', 'Replay')) + '</button>' +
