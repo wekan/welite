@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Compare saved voting deadlines by timestamp during undo and redo. The focused macOS WebKit test passed in both apps.
+
 - Restore voting deadlines over stored EJSON or numeric date values. The focused macOS WebKit test passed in both apps.
 
 - Verify voting deadline History conflicts and explicit Restore. The focused macOS WebKit test passed in both apps.

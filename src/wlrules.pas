@@ -2990,7 +2990,7 @@ begin
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows; DisplacedMillis:Int64;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression,DeadlineValue:string; Deadline:Boolean; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows; DisplacedMillis:Int64;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -3102,7 +3102,20 @@ begin
     if not Literal(Before,BeforeSql) or not Literal(After,AfterSql) or (BeforeSql=AfterSql) then Exit(0);
     Expected:='json_extract(extra_json,'+Path+')='+BeforeSql;
     if Deadline and not (Before is TJSONNull) then
-      Expected:='julianday(json_extract(extra_json,'+Path+'))=julianday('+BeforeSql+')';
+    begin
+      DeadlineValue:='json_extract(extra_json,'+Path+')';
+      Expected:='CASE json_type(extra_json,'+Path+') '+
+        'WHEN ''integer'' THEN '+DeadlineValue+' WHEN ''real'' THEN '+DeadlineValue+
+        ' WHEN ''object'' THEN COALESCE(CAST(json_extract('+DeadlineValue+
+          ',''$."$date"."$numberLong"'') AS INTEGER),'+
+          'CASE json_type('+DeadlineValue+',''$."$date"'') '+
+            'WHEN ''integer'' THEN json_extract('+DeadlineValue+',''$."$date"'') '+
+            'WHEN ''real'' THEN json_extract('+DeadlineValue+',''$."$date"'') '+
+            'ELSE ROUND((julianday(json_extract('+DeadlineValue+',''$."$date"''))-2440587.5)*86400000) END) '+
+        'ELSE ROUND((julianday('+DeadlineValue+')-2440587.5)*86400000) END';
+      if DeadlineMillis(Before,DisplacedMillis) then Expected:=Expected+'='+IntToStr(DisplacedMillis)
+      else Exit(0);
+    end;
     if Before is TJSONBoolean then
       Expected:='json_type(extra_json,'+Path+')='+Q(Before.AsJSON);
     if Before is TJSONNull then Expected:='json_extract(extra_json,'+Path+') IS NULL';
