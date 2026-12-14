@@ -1737,6 +1737,12 @@ begin
   end;
 end;
 
+function SiteProductName(Db:TWLDb):string;
+begin
+  Result:=SharedSettingText(Db,'productName');
+  if Result='' then Result:='WeKan';
+end;
+
 function HeaderLogoHeight(Db:TWLDb):string;
 var Height:Integer;
 begin
@@ -1773,11 +1779,7 @@ begin
   if Language.Rtl then Dir := 'rtl' else Dir := 'ltr';
   Header := '';
   ProductName := 'WeKan';
-  if ResolveTenant(Request,T) and TenantOpen(T) then
-  begin
-    ProductName := SharedSettingText(T.Db,'productName');
-    if ProductName='' then ProductName := 'WeKan';
-  end;
+  if ResolveTenant(Request,T) and TenantOpen(T) then ProductName := SiteProductName(T.Db);
   if S.UserId <> '' then
   begin
     Header := '<header id="header" class="header-bar">' +
@@ -1953,10 +1955,10 @@ begin
   Result:=' style="background-color:'+Color+'"';
 end;
 
-function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const Background:string = ''): string;
+function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''; const LogoLink:string = ''; const Background:string = ''; const ProductName:string = 'WeKan'): string;
 begin
   Result := '<div class="auth-layout"'+Background+'><div class="auth-dialog at-form">' +
-    LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="WeKan">', ''), LogoLink) +
+    LinkLogo(IfThen(Logo <> '', '<img class="auth-logo" src="' + HtmlAttr(Logo) + '" alt="'+HtmlAttr(ProductName)+'">', ''), LogoLink) +
     IfThen(LoginTextHtml<>'','<section class="textBelowCustomLoginLogo"><div class="viewer">'+LoginTextHtml+'</div></section>','') +
     '<h1 class="at-title">' + E(Words.Text('log-in', 'Log In')) + '</h1>';
   if Error <> '' then
@@ -19746,7 +19748,7 @@ begin
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
         SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
-          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SignInBackground(T.Db))));
+          SignInText(T.Db), SharedSettingText(T.Db,'customLoginLogoLinkUrl'),SignInBackground(T.Db), SiteProductName(T.Db))));
       Exit;
     end;
     if Path = '/register' then
@@ -20002,22 +20004,24 @@ begin
 end;
 
 procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Username: string);
-var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink, Background: string;
+var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml, LogoLink, Background, ProductName: string;
 begin
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
   Logo := '';
   LoginTextHtml := '';
+  ProductName := 'WeKan';
   if ResolveTenant(Request, T) and TenantOpen(T) then
   begin
     Logo := SiteLogo(T.Db, 'customLoginLogoImageUrl');
     LoginTextHtml := SignInText(T.Db);
     LogoLink := SharedSettingText(T.Db,'customLoginLogoLinkUrl');
     Background := SignInBackground(T.Db);
+    ProductName := SiteProductName(T.Db);
   end;
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, Background)));
+      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml, LogoLink, Background, ProductName)));
   finally
     Words.Free;
   end;

@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Use the configured product name for sign-in logo alternative text. The focused test passed in both apps on macOS WebKit and verifies the signed-out logo uses the same product name as the header logo.
+
 - Configure the instance product name from Admin Appearance. The focused test passed in both apps on macOS WebKit and verifies the custom name in the sign-in browser title and header logo alternative text.
 
 - Show configured Help in the member menu. The focused test passed in both apps on macOS WebKit and verifies the saved destination and new-tab behavior.
