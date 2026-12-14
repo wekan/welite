@@ -292,7 +292,7 @@ begin
         end;
         Content := '<?xml version="1.0" encoding="UTF-8" standalone="no"?>'+
           '<!DOCTYPE en-note SYSTEM "http://xml.evernote.com/pub/enml2.dtd"><en-note>';
-        Body.Text := Card.Get('description','');
+        Body.Text := OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil)));
         for Line in Body do
           if Line = '' then Content := Content + '<div><br/></div>'
           else Content := Content + '<div>'+NoteXml(Line)+'</div>';
@@ -338,7 +338,7 @@ begin
       else
       begin
         MessageId := Id+'@wekan.invalid';
-        AddMessage(Title,Card.Get('description',''),Created,MessageId,'');
+        AddMessage(Title,OutlineCardBody(Card, Board.Get('customFields', TJSONArray(nil))),Created,MessageId,'');
         for J := 0 to Comments.Count-1 do
         begin
           Comment := Comments.Objects[J];

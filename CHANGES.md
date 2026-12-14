@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Include selected custom fields in Mailbox and Evernote exports. The shared macOS WebKit test passed in both apps for custom fields alone, descriptions alone, and both together.
+
 - Verify that Pivotal Tracker CSV exports retain a lone iteration start or end date and omit cancelled iterations. The shared macOS WebKit regression passed in both apps.
 
 - Open Export all boards in a localized popup in the HTML5 view. The shared macOS WebKit tests verify the workbook and ZIP explanations in Haitian Creole, Malagasy, Irish, Scottish Gaelic and Igbo.
