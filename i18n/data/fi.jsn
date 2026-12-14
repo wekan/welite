@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Siirretty nykyiseen listaan",
   "filter-date-range-invalid": "Valitse kelvolliset päivämäärät. Loppupäivä ei saa olla ennen alkupäivää.",
   "export-all-boards": "Vie kaikki taulut",
-  "export-all-boards-hint": "Kaikki taulut, jotka voit viedä, yhdellä latauksella: Excel yhtenä työkirjana, jossa on jokaiselle taululle sen mukaan nimetty laskentataulukko, muut muodot .zip-tiedostona, jossa on tiedosto jokaista taulua kohden."
+  "export-all-boards-hint": "Kaikki taulut, jotka voit viedä, yhdellä latauksella: Excel yhtenä työkirjana, jossa on jokaiselle taululle sen mukaan nimetty laskentataulukko, muut muodot .zip-tiedostona, jossa on tiedosto jokaista taulua kohden.",
+  "custom-private-desc": "Mukautettu Yksityinen kuvaus",
+  "custom-private-desc-placeholder": "Jätä tyhjäksi käyttääksesi oletusta Yksityinen taulun kuvaus",
+  "custom-public-desc": "Mukautettu Julkinen kuvaus",
+  "custom-public-desc-placeholder": "Jätä tyhjäksi käyttääksesi oletusta Julkinen taulun kuvaus"
 }

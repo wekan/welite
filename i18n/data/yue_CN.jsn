@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "加入目前清單嘅時間",
   "filter-date-range-invalid": "請揀有效日期，結束日期唔可以早過開始日期。",
   "export-all-boards": "匯出所有看板",
-  "export-all-boards-hint": "你可以匯出嘅所有看板，一次過下載：Excel 係一個活頁簿，每個看板一張用佢命名嘅工作表；其他格式係一個 .zip，每個看板一個檔案。"
+  "export-all-boards-hint": "你可以匯出嘅所有看板，一次過下載：Excel 係一個活頁簿，每個看板一張用佢命名嘅工作表；其他格式係一個 .zip，每個看板一個檔案。",
+  "custom-private-desc": "自訂 私人的 描述",
+  "custom-private-desc-placeholder": "留空以使用預設 私人的 面板描述",
+  "custom-public-desc": "自訂 民眾 描述",
+  "custom-public-desc-placeholder": "留空以使用預設 民眾 面板描述"
 }

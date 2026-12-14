@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entrà inte ła lista corente",
   "filter-date-range-invalid": "Sieli date valide, co ła fine el stesso dì de l’inisio o dopo.",
   "export-all-boards": "Esporta tuti i quadri",
-  "export-all-boards-hint": "Ogni quadro che te pol esportar, inte un scargamento soło: Excel come un łibro co un fojo par quadro ciamà come lu, ogni altro formato come un .zip co un file par quadro."
+  "export-all-boards-hint": "Ogni quadro che te pol esportar, inte un scargamento soło: Excel come un łibro co un fojo par quadro ciamà come lu, ogni altro formato come un .zip co un file par quadro.",
+  "custom-private-desc": "Descrision privà personałizà",
+  "custom-private-desc-placeholder": "Łasa vodo par doparar ła descrision predefinìa dei quadri privài",
+  "custom-public-desc": "Descrision pùblica personałizà",
+  "custom-public-desc-placeholder": "Łasa vodo par doparar ła descrision predefinìa dei quadri pùblici"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Intratã tu lista di tora",
   "filter-date-range-invalid": "Aleadzi dati valabili; data di bitisiri lipseashti s-hibã idghia cu data di ahurhiri icã dupã nãsã.",
   "export-all-boards": "Exportã tuti tabelili",
-  "export-all-boards-hint": "Cathi tabelã tsi pots s-u exportsã, tu unã singurã discarcari: Excel ca un caiet di lucru cu unã foai trã cathi tabelã cu numa a ljei, cathi altu format ca .zip cu un fisier trã cathi tabelã."
+  "export-all-boards-hint": "Cathi tabelã tsi pots s-u exportsã, tu unã singurã discarcari: Excel ca un caiet di lucru cu unã foai trã cathi tabelã cu numa a ljei, cathi altu format ca .zip cu un fisier trã cathi tabelã.",
+  "custom-private-desc": "Discriiri privatã personalizatã",
+  "custom-private-desc-placeholder": "Alasã gol ta s-ufiliseshti discriirea predefinitã trã tabelã privatã",
+  "custom-public-desc": "Discriiri publicã personalizatã",
+  "custom-public-desc-placeholder": "Alasã gol ta s-ufiliseshti discriirea predefinitã trã tabelã publicã"
 }

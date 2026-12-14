@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "እት ዝርዝር ናይ ህሌ አተ",
   "filter-date-range-invalid": "ሰኒ ተመር ሕረ፤ ተመር ናይ ተማም ምስል ተመር ናይ ብዳየት ሐቴ አው ሐቆሁ ልግበእ።",
   "export-all-boards": "ክሎም ምዱዳት አግዕዞ",
-  "export-all-boards-hint": "ክትግዕዞ ትኽእል ኩሉ ምዱድ፣ ብ ሓደ ምጽዓን፦ Excel ከም ሓደ workbook ምስ ሓደ sheet ን ነፍሲ ወከፍ ምዱድ ብ ስሜቱ፣ ካልእ ኩሉ ቅርጺ ከም .zip ምስ ሓደ ፈይል ን ነፍሲ ወከፍ ምዱድ።"
+  "export-all-boards-hint": "ክትግዕዞ ትኽእል ኩሉ ምዱድ፣ ብ ሓደ ምጽዓን፦ Excel ከም ሓደ workbook ምስ ሓደ sheet ን ነፍሲ ወከፍ ምዱድ ብ ስሜቱ፣ ካልእ ኩሉ ቅርጺ ከም .zip ምስ ሓደ ፈይል ን ነፍሲ ወከፍ ምዱድ።",
+  "custom-private-desc": "ብጁ ናይ ውልቂ ዋስፎ",
+  "custom-private-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ናይ ውልቂ ናይ ምዱድ ዋስፎ",
+  "custom-public-desc": "ብጁ ናይ ገቢል ዋስፎ",
+  "custom-public-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ህዝባዊ ናይ ምዱድ ዋስፎ"
 }

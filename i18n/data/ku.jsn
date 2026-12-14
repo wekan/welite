@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Dema ketina lîsteya niha",
   "filter-date-range-invalid": "Dîrokên derbasdar hilbijêre; dîroka dawiyê divê heman roja destpêkê an piştî wê be.",
   "export-all-boards": "Hemû depoyan derxe",
-  "export-all-boards-hint": "Her depoya ku tu dikarî derxî, di yek daxistinê de: Excel wekî pirtûkeke xebatê bi pelek ji bo her depoyê bi navê wê, her formateke din wekî .zip bi pelek ji bo her depoyê."
+  "export-all-boards-hint": "Her depoya ku tu dikarî derxî, di yek daxistinê de: Excel wekî pirtûkeke xebatê bi pelek ji bo her depoyê bi navê wê, her formateke din wekî .zip bi pelek ji bo her depoyê.",
+  "custom-private-desc": "taybet Taybet danasîn",
+  "custom-private-desc-placeholder": "Vala bihêle da ku ya standard bikar bînî Taybet danasîna panoyê",
+  "custom-public-desc": "taybet Giştî danasîn",
+  "custom-public-desc-placeholder": "Vala bihêle da ku ya standard bikar bînî Giştî danasîna panoyê"
 }

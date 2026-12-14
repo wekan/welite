@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Enükömöl lü lised anuik",
   "filter-date-range-invalid": "Välön dätis verätik; dät fina binon ot ka dät primäda u pos on.",
   "export-all-boards": "Seveigön tabis valik",
-  "export-all-boards-hint": "Tab alik, keli kanol seveigön, in donükam bal: Excel as vobabuk bal labü bled a tab penemöl ma on, fomät votik alik as .zip labü ragiv a tab."
+  "export-all-boards-hint": "Tab alik, keli kanol seveigön, in donükam bal: Excel as vobabuk bal labü bled a tab penemöl ma on, fomät votik alik as .zip labü ragiv a tab.",
+  "custom-private-desc": "Bepenam privatik lönik",
+  "custom-private-desc-placeholder": "Lövolös vagiki ad gebön bepenami stabik tabas privatik",
+  "custom-public-desc": "Bepenam notidik lönik",
+  "custom-public-desc-placeholder": "Lövolös vagiki ad gebön bepenami stabik tabas notidik"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entrada na lista actual",
   "filter-date-range-invalid": "Escueyi feches válides, cola fin igual o posterior al entamu.",
   "export-all-boards": "Esportar tolos tableros",
-  "export-all-boards-hint": "Tolos tableros que pues esportar, nuna sola descarga: Excel como un llibru con una fueya per tableru col so nome, tolos otros formatos como un .zip con un ficheru per tableru."
+  "export-all-boards-hint": "Tolos tableros que pues esportar, nuna sola descarga: Excel como un llibru con una fueya per tableru col so nome, tolos otros formatos como un .zip con un ficheru per tableru.",
+  "custom-private-desc": "personalizada Privado descripción",
+  "custom-private-desc-placeholder": "Dexar ermu pa usar la predeterminada Privado descripción del tableru",
+  "custom-public-desc": "personalizada Público descripción",
+  "custom-public-desc-placeholder": "Dexar ermu pa usar la predeterminada Público descripción del tableru"
 }

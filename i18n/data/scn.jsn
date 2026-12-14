@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Trasuta nta la lista attuali",
   "filter-date-range-invalid": "Scegghi dati vàlidi, cu la fini a la data d'accuminciata o doppu.",
   "export-all-boards": "Spurta tutti li tavuli",
-  "export-all-boards-hint": "Ogni tavula ca poi esportari, nta nu scarricamentu sulu: Excel comu na cartella di travagghiu cu un fogghiu pi tavula cu lu so nomu, ogni àutru furmatu comu nu .zip cu un file pi tavula."
+  "export-all-boards-hint": "Ogni tavula ca poi esportari, nta nu scarricamentu sulu: Excel comu na cartella di travagghiu cu un fogghiu pi tavula cu lu so nomu, ogni àutru furmatu comu nu .zip cu un file pi tavula.",
+  "custom-private-desc": "Pirsunalizzata Privatu discrizzioni",
+  "custom-private-desc-placeholder": "Lassa vacanti pi usari la discrizzioni pridifinuta dâ tavula privata",
+  "custom-public-desc": "Pirsunalizzata Pùbblicu discrizzioni",
+  "custom-public-desc-placeholder": "Lassa vacanti pi usari la discrizzioni pridifinuta dâ tavula pùbblica"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "ᒫᓐᓇ ᑎᑎᖅᑲᓕᐊᒧᑦ ᐃᓚᓕᐅᑎᔭᐅᔪᖅ",
   "filter-date-range-invalid": "ᐅᓪᓗᓂᒃ ᐊᑐᖅᑐᓂᒃ ᓂᕈᐊᕆᑦ; ᐃᓱᓕᕝᕕᒃ ᐱᒋᐊᕐᕕᖓᓂ ᐅᓪᓘᔭᕆᐊᓕᒃ ᐅᕝᕙᓘᓐᓃᑦ ᑭᖑᓂᐊᓂ.",
   "export-all-boards": "ᐊᓪᓚᕖᑦ ᑕᒪᐃᓐᓂᒃ ᐊᓂᑎᓪᓗᒋᑦ",
-  "export-all-boards-hint": "ᐊᓪᓚᕖᑦ ᐊᓂᑎᑦᑐᓐᓇᖅᑕᑎᑦ ᑕᒪᐃᑕ, ᐊᑕᐅᓯᕐᒥ ᐱᓂᕐᒥ: Excel ᐊᑕᐅᓯᕐᒥᒃ workbook-ᑐᑦ ᐊᓪᓚᕕᒻᒧᑦ ᐊᑐᓂ ᒪᒃᐱᒐᖃᖅᑐᖅ ᐊᑎᖓᓂᒃ ᐊᑎᓕᒃ, ᐊᓯᖏᑦ ᓴᓇᓯᒪᓂᖏᑦ ᑕᒪᐃᑕ .zip-ᑐᑦ ᐊᓪᓚᕕᒻᒧᑦ ᐊᑐᓂ ᑎᑎᖅᑲᖃᖅᑐᖅ."
+  "export-all-boards-hint": "ᐊᓪᓚᕖᑦ ᐊᓂᑎᑦᑐᓐᓇᖅᑕᑎᑦ ᑕᒪᐃᑕ, ᐊᑕᐅᓯᕐᒥ ᐱᓂᕐᒥ: Excel ᐊᑕᐅᓯᕐᒥᒃ workbook-ᑐᑦ ᐊᓪᓚᕕᒻᒧᑦ ᐊᑐᓂ ᒪᒃᐱᒐᖃᖅᑐᖅ ᐊᑎᖓᓂᒃ ᐊᑎᓕᒃ, ᐊᓯᖏᑦ ᓴᓇᓯᒪᓂᖏᑦ ᑕᒪᐃᑕ .zip-ᑐᑦ ᐊᓪᓚᕕᒻᒧᑦ ᐊᑐᓂ ᑎᑎᖅᑲᖃᖅᑐᖅ.",
+  "custom-private-desc": "Aturausiq ᓇᒻᒥᓂᖅ titiqqat",
+  "custom-private-desc-placeholder": "Imaitilluni atuqtauniaqtuq titiqqat ᓇᒻᒥᓂᖅ qaritaujakkut titiqqat",
+  "custom-public-desc": "Aturausiq ᐊᑐᐃᓐᓇᖅ titiqqat",
+  "custom-public-desc-placeholder": "Imaitilluni atuqtauniaqtuq titiqqat ᐊᑐᐃᓐᓇᖅ qaritaujakkut titiqqat"
 }

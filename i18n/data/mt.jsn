@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Daħlet fil-lista attwali",
   "filter-date-range-invalid": "Agħżel dati validi, bit-tmiem fl-istess data tal-bidu jew warajha.",
   "export-all-boards": "Esporta l-bordijiet kollha",
-  "export-all-boards-hint": "Kull bord li tista' tesporta, f'tniżżil wieħed: Excel bħala ktieb tax-xogħol wieħed b'folja għal kull bord bl-isem tiegħu, u kull format ieħor bħala .zip b'fajl għal kull bord."
+  "export-all-boards-hint": "Kull bord li tista' tesporta, f'tniżżil wieħed: Excel bħala ktieb tax-xogħol wieħed b'folja għal kull bord bl-isem tiegħu, u kull format ieħor bħala .zip b'fajl għal kull bord.",
+  "custom-private-desc": "Personalizzat Privat deskrizzjoni",
+  "custom-private-desc-placeholder": "Ħalliha vojta biex tuża dik prestabbilita Privat deskrizzjoni tal-bord",
+  "custom-public-desc": "Personalizzat Pubbliku deskrizzjoni",
+  "custom-public-desc-placeholder": "Ħalliha vojta biex tuża dik prestabbilita Pubbliku deskrizzjoni tal-bord"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ymunodd â'r rhestr gyfredol",
   "filter-date-range-invalid": "Dewiswch ddyddiadau dilys, gyda'r diwedd ar y dechrau neu ar ei ôl.",
   "export-all-boards": "Allforio pob bwrdd",
-  "export-all-boards-hint": "Pob bwrdd y gallwch ei allforio, mewn un lawrlwythiad: Excel fel un llyfr gwaith gyda dalen fesul bwrdd wedi'i henwi ar ei ôl, pob fformat arall fel .zip gyda ffeil fesul bwrdd."
+  "export-all-boards-hint": "Pob bwrdd y gallwch ei allforio, mewn un lawrlwythiad: Excel fel un llyfr gwaith gyda dalen fesul bwrdd wedi'i henwi ar ei ôl, pob fformat arall fel .zip gyda ffeil fesul bwrdd.",
+  "custom-private-desc": "Addasedig Preifat disgrifiad",
+  "custom-private-desc-placeholder": "Gadewch yn wag i ddefnyddio'r un rhagosodedig Preifat disgrifiad y bwrdd",
+  "custom-public-desc": "Addasedig Cyhoeddus disgrifiad",
+  "custom-public-desc-placeholder": "Gadewch yn wag i ddefnyddio'r un rhagosodedig Cyhoeddus disgrifiad y bwrdd"
 }

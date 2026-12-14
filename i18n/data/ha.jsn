@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ya shiga jerin na yanzu",
   "filter-date-range-invalid": "Zaɓi kwanakin da suka dace, tare da ƙarshen a ranar farawa ko bayanta.",
   "export-all-boards": "Fitar da dukkan alluna",
-  "export-all-boards-hint": "Kowane allo da za ka iya fitarwa, a saukewa ɗaya: Excel a matsayin littafi ɗaya mai takarda ga kowane allo mai sunansa, kowane sauran tsari a matsayin .zip mai fayil ga kowane allo."
+  "export-all-boards-hint": "Kowane allo da za ka iya fitarwa, a saukewa ɗaya: Excel a matsayin littafi ɗaya mai takarda ga kowane allo mai sunansa, kowane sauran tsari a matsayin .zip mai fayil ga kowane allo.",
+  "custom-private-desc": "Na musamman Na sirri bayani",
+  "custom-private-desc-placeholder": "Bar fanko don amfani da tsohon Na sirri bayanin allo",
+  "custom-public-desc": "Na musamman Na jama'a bayani",
+  "custom-public-desc-placeholder": "Bar fanko don amfani da tsohon Na jama'a bayanin allo"
 }

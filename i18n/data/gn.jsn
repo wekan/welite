@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Oike ysaja ko'ag̃aguápe",
   "filter-date-range-invalid": "Eiporavo ára hekopete: ára paha ha ára ñepyrũ peteĩcha térã ára paha upe rire va'erã.",
   "export-all-boards": "Mosẽ opaite peteĩcha",
-  "export-all-boards-hint": "Opaite peteĩcha ikatúva remosẽ, peteĩ mboguejýpe: Excel peteĩ kuatiañe'ẽ ramo peteĩ rogue peteĩteĩ peteĩchápe hérava hese, opaite ambue teko peteĩ .zip ramo peteĩ marandurenda peteĩteĩ peteĩchápe."
+  "export-all-boards-hint": "Opaite peteĩcha ikatúva remosẽ, peteĩ mboguejýpe: Excel peteĩ kuatiañe'ẽ ramo peteĩ rogue peteĩteĩ peteĩchápe hérava hese, opaite ambue teko peteĩ .zip ramo peteĩ marandurenda peteĩteĩ peteĩchápe.",
+  "custom-private-desc": "Ojeporavo Ñemi ñemombe'u",
+  "custom-private-desc-placeholder": "Ejapo nandi eiporukuévo pe default Ñemi tabla ñemombe'u",
+  "custom-public-desc": "Ojeporavo Opavavépe ĝuarã ñemombe'u",
+  "custom-public-desc-placeholder": "Ejapo nandi eiporukuévo pe default Opavavépe ĝuarã tabla ñemombe'u"
 }

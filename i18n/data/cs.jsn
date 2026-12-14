@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Zařazení do aktuálního seznamu",
   "filter-date-range-invalid": "Vyberte platná data. Koncové datum nesmí předcházet počátečnímu.",
   "export-all-boards": "Exportovat všechna tabla",
-  "export-all-boards-hint": "Všechna tabla, která můžete exportovat, v jednom stažení: Excel jako jeden sešit s listem pro každé tablo pojmenovaným podle tabla, všechny ostatní formáty jako soubor .zip se souborem pro každé tablo."
+  "export-all-boards-hint": "Všechna tabla, která můžete exportovat, v jednom stažení: Excel jako jeden sešit s listem pro každé tablo pojmenovaným podle tabla, všechny ostatní formáty jako soubor .zip se souborem pro každé tablo.",
+  "custom-private-desc": "Vlastní Soukromý popis",
+  "custom-private-desc-placeholder": "Nechte prázdné pro použití výchozího Soukromý popis nástěnky",
+  "custom-public-desc": "Vlastní Veřejný popis",
+  "custom-public-desc-placeholder": "Nechte prázdné pro použití výchozího Veřejný popis nástěnky"
 }

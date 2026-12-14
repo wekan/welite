@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entrada en la glista actuala",
   "filter-date-range-invalid": "Tscherner datas validas, cun la fin il medem di sco il cumenzament u suenter.",
   "export-all-boards": "Exportar tut las tabellas",
-  "export-all-boards-hint": "Mintga tabella che Vus pudais exportar, en ina telechargiada: Excel sco in cudesch da lavur cun in fegl per tabella numnà tenor ella, mintga auter format sco .zip cun ina datoteca per tabella."
+  "export-all-boards-hint": "Mintga tabella che Vus pudais exportar, en ina telechargiada: Excel sco in cudesch da lavur cun in fegl per tabella numnà tenor ella, mintga auter format sco .zip cun ina datoteca per tabella.",
+  "custom-private-desc": "Descripziun privata persunalisada",
+  "custom-private-desc-placeholder": "Laschar vid per utilisar la descripziun standard d'ina tabella privata",
+  "custom-public-desc": "Descripziun publica persunalisada",
+  "custom-public-desc-placeholder": "Laschar vid per utilisar la descripziun standard d'ina tabella publica"
 }

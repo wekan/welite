@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Nasulod ha yana nga lista",
   "filter-date-range-invalid": "Pagpili hin husto nga mga petsa; an kataposan kinahanglan amo gihapon han tinikangan o mas urhi hini.",
   "export-all-boards": "I-eksport an ngatanan nga pisara",
-  "export-all-boards-hint": "Kada pisara nga mahimo nimo i-eksport, ha usa nga download: Excel sugad nga usa nga workbook nga mayda sheet kada pisara nga ginngaranan sunod hito, an iba nga format sugad nga .zip nga mayda file kada pisara."
+  "export-all-boards-hint": "Kada pisara nga mahimo nimo i-eksport, ha usa nga download: Excel sugad nga usa nga workbook nga mayda sheet kada pisara nga ginngaranan sunod hito, an iba nga format sugad nga .zip nga mayda file kada pisara.",
+  "custom-private-desc": "Pasadya nga pribado nga paghulagway",
+  "custom-private-desc-placeholder": "Bayai nga waray sulod basi gamiton an daan nga paghulagway han pribado nga pisara",
+  "custom-public-desc": "Pasadya nga publiko nga paghulagway",
+  "custom-public-desc-placeholder": "Bayai nga waray sulod basi gamiton an daan nga paghulagway han publiko nga pisara"
 }

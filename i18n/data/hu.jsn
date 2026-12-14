@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Az aktuális listába kerülés",
   "filter-date-range-invalid": "Válasszon érvényes dátumokat. A záródátum nem lehet korábbi a kezdődátumnál.",
   "export-all-boards": "Összes tábla exportálása",
-  "export-all-boards-hint": "Minden exportálható tábla egyetlen letöltésben: Excel esetén egy munkafüzet, táblánként egy, a tábláról elnevezett munkalappal; minden más formátum esetén egy .zip fájl, táblánként egy fájllal."
+  "export-all-boards-hint": "Minden exportálható tábla egyetlen letöltésben: Excel esetén egy munkafüzet, táblánként egy, a tábláról elnevezett munkalappal; minden más formátum esetén egy .zip fájl, táblánként egy fájllal.",
+  "custom-private-desc": "Egyéni Személyes leírás",
+  "custom-private-desc-placeholder": "Hagyja üresen az alapértelmezett használatához Személyes tábla leírása",
+  "custom-public-desc": "Egyéni Nyilvános leírás",
+  "custom-public-desc-placeholder": "Hagyja üresen az alapértelmezett használatához Nyilvános tábla leírása"
 }

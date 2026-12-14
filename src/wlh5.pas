@@ -1548,6 +1548,14 @@ begin
     '> '+E(Words.Text('hide','Hide'))+' '+E(Words.Text('board-member-list','Board member list'))+'</label>'+
     '<label><input type="checkbox" name="hideCardCounters"'+IfThen(SharedSettingOn(Db,'hideCardCounterList'),' checked','')+
     '> '+E(Words.Text('hide','Hide'))+' '+E(Words.Text('card-counter-list','List card counters'))+'</label>'+
+    '<label>'+E(Words.Text('custom-private-desc','Custom private description'))+
+    '<textarea name="customPrivateBoardDesc" rows="2" placeholder="'+
+    HtmlAttr(Words.Text('custom-private-desc-placeholder','Leave empty to use the default private board description'))+'">'+
+    E(SharedSettingText(Db,'customPrivateBoardDesc'))+'</textarea></label>'+
+    '<label>'+E(Words.Text('custom-public-desc','Custom public description'))+
+    '<textarea name="customPublicBoardDesc" rows="2" placeholder="'+
+    HtmlAttr(Words.Text('custom-public-desc-placeholder','Leave empty to use the default public board description'))+'">'+
+    E(SharedSettingText(Db,'customPublicBoardDesc'))+'</textarea></label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
@@ -1656,12 +1664,13 @@ begin
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
           (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and (Name <> 'hideCardCounterList') and (Name <> 'hideBoardMemberList') and
+          (Name <> 'customPrivateBoardDesc') and (Name <> 'customPublicBoardDesc') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
-        else if (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or (Name = 'productName') or
+        else if (Name = 'customPrivateBoardDesc') or (Name = 'customPublicBoardDesc') or (Name = 'supportTitle') or (Name = 'supportPageText') or (Name = 'textBelowCustomLoginLogo') or (Name = 'loginBackgroundColor') or (Name = 'customHelpLinkUrl') or (Name = 'productName') or
           (Name = 'customLoginLogoLinkUrl') or (Name = 'customTopLeftCornerLogoLinkUrl') or (Name = 'customTopLeftCornerLogoHeight') or
           (Name = 'customLoginLogoImageUrl') or (Name = 'customTopLeftCornerLogoImageUrl') then
         begin
@@ -6619,11 +6628,11 @@ begin
   if BoardSettingFlag(Db, BoardId, 'allowsPersonalListWidth', False) and Valid(R[0][2], W) then Result := Round(W);
 end;
 
-function VisibilityButton(Words: TWLTranslator; const BoardId, Permission: string): string;
+function VisibilityButton(Db: TWLDb; Words: TWLTranslator; const BoardId, Permission: string): string;
 const Values: array[0..2] of string = ('private', 'instance', 'public');
   Icons: array[0..2] of string = ('fa-lock', 'fa-users', 'fa-globe');
   Captions: array[0..2] of string = ('Private', 'Signed-in users', 'Public');
-var i, At: Integer;
+var i, At: Integer; Description: string;
 begin
   At := 0;
   for i := 0 to 2 do if Values[i] = Permission then At := i;
@@ -6632,9 +6641,15 @@ begin
     '<template class="js-pop-over-template" data-pop="visibility" data-title="' +
     HtmlAttr(Words.Text('boardChangeVisibilityPopup-title', 'Change Visibility')) + '"><ul class="pop-over-list described-list">';
   for i := 0 to 2 do
+  begin
+    Description := '';
+    if i = 0 then Description := Trim(SharedSettingText(Db, 'customPrivateBoardDesc'));
+    if i = 2 then Description := Trim(SharedSettingText(Db, 'customPublicBoardDesc'));
+    if Description = '' then Description := Words.Text(Values[i] + '-desc', '');
     Result := Result + '<li><form method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/visibility"><input type="hidden" name="visibility" value="' +
       Values[i] + '"><button class="js-select-visibility" type="submit"><i class="fa ' + Icons[i] + '"></i> ' + E(Words.Text(Values[i], Captions[i])) +
-      '<span class="sub-name">' + E(Words.Text(Values[i] + '-desc', '')) + '</span></button></form></li>';
+      '<span class="sub-name">' + E(Description) + '</span></button></form></li>';
+  end;
   Result := Result + '</ul></template>';
 end;
 
@@ -9907,7 +9922,7 @@ begin
     '" aria-label="' + HtmlAttr(Words.Text('search', 'Search')) + '"><i class="fa fa-search"></i></a>' +
     FilterButton(Words, Filter) + SortButton(Words, CardSort) +
     // WeKan's visibility button and boardVisibilityList, for a board admin.
-    IfThen((S.UserId <> '') and BoardCanAdmin(Db, S.UserId, BoardId), VisibilityButton(Words, BoardId, B[0][4]), '') +
+    IfThen((S.UserId <> '') and BoardCanAdmin(Db, S.UserId, BoardId), VisibilityButton(Db, Words, BoardId, B[0][4]), '') +
     // WeKan's Multi-Selection: select cards, then act on all of them.
     IfThen(Writable, '<a class="board-header-btn js-multiselection-activate" href="#" title="' +
       HtmlAttr(Words.Text('multi-selection', 'Multi-Selection')) + '" aria-label="' + HtmlAttr(Words.Text('multi-selection', 'Multi-Selection')) +

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Dugg ci limu bi nekk fi léegi",
   "filter-date-range-invalid": "Tànnal bés yu baax, te bés bu mujj bi nekk ci bés bu jëkk bi walla gannaawam.",
   "export-all-boards": "Génne tablo yépp",
-  "export-all-boards-hint": "Tablo yépp yoo man a génne, ci benn yeb: Excel ni benn workbook ak benn xët ci benn-benn tablo bu ñu tudde ko, beneen format yépp ni .zip ak benn fiise ci benn-benn tablo."
+  "export-all-boards-hint": "Tablo yépp yoo man a génne, ci benn yeb: Excel ni benn workbook ak benn xët ci benn-benn tablo bu ñu tudde ko, beneen format yépp ni .zip ak benn fiise ci benn-benn tablo.",
+  "custom-private-desc": "Suqali Privé melokaan",
+  "custom-private-desc-placeholder": "Bàyyi ko neen ngir jëfandikoo bu jëkk Privé melokaanu tabey",
+  "custom-public-desc": "Suqali Ñépp a ko man a gis melokaan",
+  "custom-public-desc-placeholder": "Bàyyi ko neen ngir jëfandikoo bu jëkk Ñépp a ko man a gis melokaanu tabey"
 }

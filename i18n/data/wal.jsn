@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ha’i mazgabaa gelida",
   "filter-date-range-invalid": "Tumu gallassata doorra; wurssettaa gallassai doomettaa gallassaara issuwa gidana woykko aappe guyyiyan de’ana bessees.",
   "export-all-boards": "Bookkiyata ubbaa kessa",
-  "export-all-boards-hint": "Neeni kessana danddayiya bookkiyay ubbay, issi ehhuwan: Excel bookkiya ubbaas a sunttan sunttettida shuchchaara issi maxaafa gidi, hara formatiyay ubbay bookkiya ubbaas fayliyaara .zip gidi."
+  "export-all-boards-hint": "Neeni kessana danddayiya bookkiyay ubbay, issi ehhuwan: Excel bookkiya ubbaas a sunttan sunttettida shuchchaara issi maxaafa gidi, hara formatiyay ubbay bookkiya ubbaas fayliyaara .zip gidi.",
+  "custom-private-desc": "Dumma Bagga birshshettaa",
+  "custom-private-desc-placeholder": "Standard go'ettanaw mela aggite Bagga board birshshettaa",
+  "custom-public-desc": "Dumma Asa ubbaassi birshshettaa",
+  "custom-public-desc-placeholder": "Standard go'ettanaw mela aggite Asa ubbaassi board birshshettaa"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Intrada in sa lista atuale",
   "filter-date-range-invalid": "Sèbera datas vàlidas, cun sa fine in sa data de cumintzu o a pustis.",
   "export-all-boards": "Esporta totu sas tàulas",
-  "export-all-boards-hint": "Totu sas tàulas chi podes esportare, in un'iscarrigamentu ebbia: Excel comente unu libru cun unu fògiu pro cada tàula, cun su nùmene suo, e cada àteru formadu comente unu .zip cun unu file pro cada tàula."
+  "export-all-boards-hint": "Totu sas tàulas chi podes esportare, in un'iscarrigamentu ebbia: Excel comente unu libru cun unu fògiu pro cada tàula, cun su nùmene suo, e cada àteru formadu comente unu .zip cun unu file pro cada tàula.",
+  "custom-private-desc": "Descritzione privada personalizada",
+  "custom-private-desc-placeholder": "Lassa in biancu pro impreare sa descritzione predefinida de sas tàulas privadas",
+  "custom-public-desc": "Descritzione pùblica personalizada",
+  "custom-public-desc-placeholder": "Lassa in biancu pro impreare sa descritzione predefinida de sas tàulas pùblicas"
 }

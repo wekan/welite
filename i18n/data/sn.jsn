@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Akapinda murondedzero yazvino",
   "filter-date-range-invalid": "Sarudza mazuva akarurama, zuva rekuguma riri rimwe chete nerekutanga kana kuti richitevera rekutanga.",
   "export-all-boards": "Buritsa mabhodhi ese",
-  "export-all-boards-hint": "Bhodhi rega rega raunogona kubudisa, mukutora kumwe chete: Excel sebhuku rimwe rine peji rebhodhi rega rega rakatumidzwa zita raro, mamwe marudzi ese se.zip ine faira rebhodhi rega rega."
+  "export-all-boards-hint": "Bhodhi rega rega raunogona kubudisa, mukutora kumwe chete: Excel sebhuku rimwe rine peji rebhodhi rega rega rakatumidzwa zita raro, mamwe marudzi ese se.zip ine faira rebhodhi rega rega.",
+  "custom-private-desc": "Yakagadziridzwa Zvakavanzika tsanangudzo",
+  "custom-private-desc-placeholder": "Siya isina chinhu kuti ushandise yekutanga Zvakavanzika tsanangudzo yebhodhi",
+  "custom-public-desc": "Yakagadziridzwa Zveruzhinji tsanangudzo",
+  "custom-public-desc-placeholder": "Siya isina chinhu kuti ushandise yekutanga Zveruzhinji tsanangudzo yebhodhi"
 }

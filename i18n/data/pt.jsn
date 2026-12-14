@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entrada na lista atual",
   "filter-date-range-invalid": "Escolha datas válidas, com a data final igual ou posterior à inicial.",
   "export-all-boards": "Exportar todos os quadros",
-  "export-all-boards-hint": "Todos os quadros que pode exportar, numa só transferência: Excel como um livro com uma folha por quadro com o respetivo nome, e todos os outros formatos como um ficheiro .zip com um ficheiro por quadro."
+  "export-all-boards-hint": "Todos os quadros que pode exportar, numa só transferência: Excel como um livro com uma folha por quadro com o respetivo nome, e todos os outros formatos como um ficheiro .zip com um ficheiro por quadro.",
+  "custom-private-desc": "Personalizada Privado descrição",
+  "custom-private-desc-placeholder": "Deixe em branco para usar a predefinida Privado descrição do quadro",
+  "custom-public-desc": "Personalizada Público descrição",
+  "custom-public-desc-placeholder": "Deixe em branco para usar a predefinida Público descrição do quadro"
 }

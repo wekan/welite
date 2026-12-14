@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ingressus in indicem praesentem",
   "filter-date-range-invalid": "Dies validos elige; finis initio aequalis aut posterior sit.",
   "export-all-boards": "Exporta omnes tabulas",
-  "export-all-boards-hint": "Omnes tabulae quas exportare potes una depositione: Excel ut unus liber cum folio pro quaque tabula eius nomine appellato; ceterae formae ut fasciculus .zip cum fasciculo pro quaque tabula."
+  "export-all-boards-hint": "Omnes tabulae quas exportare potes una depositione: Excel ut unus liber cum folio pro quaque tabula eius nomine appellato; ceterae formae ut fasciculus .zip cum fasciculo pro quaque tabula.",
+  "custom-private-desc": "Propria Privata descriptio",
+  "custom-private-desc-placeholder": "Vacuum relinque ut defalta utaris Privata descriptio tabulae",
+  "custom-public-desc": "Propria Publica descriptio",
+  "custom-public-desc-placeholder": "Vacuum relinque ut defalta utaris Publica descriptio tabulae"
 }

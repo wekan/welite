@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "A donna sisan sɛbɛn na",
   "filter-date-range-invalid": "Don ɲumanw sugandi; laban don ka kan ka kɛ daminɛ don ye walima k’a kɔ.",
   "export-all-boards": "Walan bɛɛ labɔ",
-  "export-all-boards-hint": "Walan bɛɛ i bɛ se ka minnu labɔ, jigini kelen kɔnɔ: Excel i n'a fɔ baarasɛbɛn kelen ni ɲɛ kelen ye walan kelen-kelen bɛɛ ye min tɔgɔ ye walan tɔgɔ ye, cogo wɛrɛ bɛɛ i n'a fɔ .zip ni fisiye kelen ye walan kelen-kelen bɛɛ ye."
+  "export-all-boards-hint": "Walan bɛɛ i bɛ se ka minnu labɔ, jigini kelen kɔnɔ: Excel i n'a fɔ baarasɛbɛn kelen ni ɲɛ kelen ye walan kelen-kelen bɛɛ ye min tɔgɔ ye walan tɔgɔ ye, cogo wɛrɛ bɛɛ i n'a fɔ .zip ni fisiye kelen ye walan kelen-kelen bɛɛ ye.",
+  "custom-private-desc": "Kustɔmu Gundo ɲɛfɔli",
+  "custom-private-desc-placeholder": "To lankolon walasa ka baara kɛ ni default ye Gundo jagokɛnɛ ɲɛfɔli",
+  "custom-public-desc": "Kustɔmu Foroba ɲɛfɔli",
+  "custom-public-desc-placeholder": "To lankolon walasa ka baara kɛ ni default ye Foroba jagokɛnɛ ɲɛfɔli"
 }

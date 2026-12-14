@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Nako ya go tsena lelokelelong la bjale",
   "filter-date-range-invalid": "Kgetha matšatšikgwedi a a nepagetšego; la mafelelo le swanetše go swana le la mathomo goba le tle ka morago ga lona.",
   "export-all-boards": "Romela dipoto ka moka",
-  "export-all-boards-hint": "Poto ye nngwe le ye nngwe yeo o ka e romelago, ka go theolla go tee: Excel bjalo ka puku ya mošomo e tee ye e nago le letlakala go poto ye nngwe le ye nngwe le reetšwe ka yona, dipopego tše dingwe ka moka bjalo ka .zip ye e nago le faele go poto ye nngwe le ye nngwe."
+  "export-all-boards-hint": "Poto ye nngwe le ye nngwe yeo o ka e romelago, ka go theolla go tee: Excel bjalo ka puku ya mošomo e tee ye e nago le letlakala go poto ye nngwe le ye nngwe le reetšwe ka yona, dipopego tše dingwe ka moka bjalo ka .zip ye e nago le faele go poto ye nngwe le ye nngwe.",
+  "custom-private-desc": "Fapano Ya sephiri tlhaloso",
+  "custom-private-desc-placeholder": "Tlogela e se na letho go diriša e tlwaelegilego Ya sephiri tlhaloso ya boto",
+  "custom-public-desc": "Fapano Ya setšhaba tlhaloso",
+  "custom-public-desc-placeholder": "Tlogela e se na letho go diriša e tlwaelegilego Ya setšhaba tlhaloso ya boto"
 }

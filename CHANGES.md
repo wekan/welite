@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Customize private and public descriptions in the board visibility picker. Instance admins can set the descriptions in Appearance. Clearing either field restores the translated default. Verified in both apps on macOS WebKit.
+
 - Show member avatars on opted-in All Boards tiles. Board admins can enable avatars from the board menu. The instance Appearance setting hides and restores them across boards. Verified in both apps on macOS WebKit.
 
 - Let board admins enable per-list card counters on All Boards. The focused test passed in both apps on macOS WebKit and verifies that the board menu can enable counters and that the instance-wide setting still controls their visibility.

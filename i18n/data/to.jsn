@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Taimi naʻe hū ai ki he lisi lolotonga",
   "filter-date-range-invalid": "Fili ha ngaahi ʻaho totonu; kuo pau ke tatau ʻa e ʻaho fakaʻosi mo e ʻaho kamata pe kimui ange ai.",
   "export-all-boards": "ʻAve ki tuʻa ʻa e ngaahi papa kotoa",
-  "export-all-boards-hint": "Ko e papa kotoa pē ʻoku ke lava ʻo ʻave ki tuʻa, ʻi he feʻaveaki hifo ʻe taha: Excel ko ha tohi ngāue ʻe taha mo ha laʻipepa ki he papa takitaha ʻoku fakahingoa ʻaki ia, pea ko e ngaahi founga kehe kotoa ko ha .zip mo ha faile ki he papa takitaha."
+  "export-all-boards-hint": "Ko e papa kotoa pē ʻoku ke lava ʻo ʻave ki tuʻa, ʻi he feʻaveaki hifo ʻe taha: Excel ko ha tohi ngāue ʻe taha mo ha laʻipepa ki he papa takitaha ʻoku fakahingoa ʻaki ia, pea ko e ngaahi founga kehe kotoa ko ha .zip mo ha faile ki he papa takitaha.",
+  "custom-private-desc": "Fakapatonu Fakafoʻituitui fakamatala",
+  "custom-private-desc-placeholder": "Tuku ke masiva ke ngāue'aki 'a e tu'unga Fakafoʻituitui fakamatala 'o e papa",
+  "custom-public-desc": "Fakapatonu Fakapuleʻanga fakamatala",
+  "custom-public-desc-placeholder": "Tuku ke masiva ke ngāue'aki 'a e tu'unga Fakapuleʻanga fakamatala 'o e papa"
 }

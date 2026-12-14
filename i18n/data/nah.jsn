@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ocalac ipan axcan tocatlahtolli",
   "filter-date-range-invalid": "Xicpehpena melahuac tonaltin; tlamiliztonalli ma yeto san se ica pehualiztonalli o zatepan.",
   "export-all-boards": "Xiquinquixti nochtin huapaltin",
-  "export-all-boards-hint": "Nochtin huapaltin tlen huel tiquinquixtiz, ipan ce temohuiliztli: Excel quen ce amoxtli ica ce amatl sesen huapalli ica itocayo, nochi occe tlahcuilolmachiyotl quen ce .zip ica ce tlanamactli sesen huapalli."
+  "export-all-boards-hint": "Nochtin huapaltin tlen huel tiquinquixtiz, ipan ce temohuiliztli: Excel quen ce amoxtli ica ce amatl sesen huapalli ica itocayo, nochi occe tlahcuilolmachiyotl quen ce .zip ica ce tlanamactli sesen huapalli.",
+  "custom-private-desc": "Nehhuāllāllīlli Ichtacayo tlahtōlli",
+  "custom-private-desc-placeholder": "Xic-cāhua cactimani inic ticuiz in tlein tlālīlli Ichtacayo tlahtōlli tlapechtli",
+  "custom-public-desc": "Nehhuāllāllīlli Tepan tlahtōlli",
+  "custom-public-desc-placeholder": "Xic-cāhua cactimani inic ticuiz in tlein tlālīlli Tepan tlahtōlli tlapechtli"
 }

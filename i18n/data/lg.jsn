@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Yayingira mu lukalala oluliko kati",
   "filter-date-range-invalid": "Londa ennaku entuufu; olunaku lw’enkomerero lube lwe lumu n’olw’entandikwa oba lube luvannyuma lwalwo.",
   "export-all-boards": "Fulumya embaawo zonna",
-  "export-all-boards-hint": "Buli lubaawo lw'osobola okufulumya, mu kuwanula kumu: Excel nga workbook emu n'olupapula buli lubaawo nga lutuumiddwa erinnya lyalwo, buli ngeri endala nga .zip ne fayiro buli lubaawo."
+  "export-all-boards-hint": "Buli lubaawo lw'osobola okufulumya, mu kuwanula kumu: Excel nga workbook emu n'olupapula buli lubaawo nga lutuumiddwa erinnya lyalwo, buli ngeri endala nga .zip ne fayiro buli lubaawo.",
+  "custom-private-desc": "Ez'oku Kyaomu Kya kyama okunnyonnyola",
+  "custom-private-desc-placeholder": "Leka nga tekyalimu okukozesa ekyandiziko Kya kyama okunnyonnyola bbaadi",
+  "custom-public-desc": "Ez'oku Kyaomu Kya bonna okunnyonnyola",
+  "custom-public-desc-placeholder": "Leka nga tekyalimu okukozesa ekyandiziko Kya bonna okunnyonnyola bbaadi"
 }

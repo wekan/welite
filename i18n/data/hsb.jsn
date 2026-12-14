@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Do aktualneje lisćiny přidate",
   "filter-date-range-invalid": "Wubjerće płaćiwe datumy; kónčny datum dyrbi na spočatnym datumje abo po nim być.",
   "export-all-boards": "Wšě tafle eksportować",
-  "export-all-boards-hint": "Kóžda tafla, kotruž móžeće eksportować, w jednym sćehnjenju: Excel jako jedna dźěłowa kniha z tabelu za kóždu taflu z jeje mjenom, kóždy druhi format jako .zip z dataju za kóždu taflu."
+  "export-all-boards-hint": "Kóžda tafla, kotruž móžeće eksportować, w jednym sćehnjenju: Excel jako jedna dźěłowa kniha z tabelu za kóždu taflu z jeje mjenom, kóždy druhi format jako .zip z dataju za kóždu taflu.",
+  "custom-private-desc": "Swójske wopisanje za priwatne tafle",
+  "custom-private-desc-placeholder": "Wostajće prózdne, zo byšće standardne wopisanje priwatneje tafle wužiwał",
+  "custom-public-desc": "Swójske wopisanje za zjawne tafle",
+  "custom-public-desc-placeholder": "Wostajće prózdne, zo byšće standardne wopisanje zjawneje tafle wužiwał"
 }

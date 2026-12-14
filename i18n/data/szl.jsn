@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Dodano do teroźnyj listy",
   "filter-date-range-invalid": "Ôbier prawidłowe daty; data kōńcowŏ musi być takŏ samŏ jak poczōntkowŏ abo pōźniyjszŏ.",
   "export-all-boards": "Eksportuj wszyskie tabule",
-  "export-all-boards-hint": "Kożdŏ tabula, kerŏ możesz eksportować, w jednym ściōngniyńciu: Excel jako jedyn skoroszyt z arkuszym na kożdŏ tabula, nazwanym po nij, kożdy inkszy format jako .zip ze zbiorym na kożdŏ tabula."
+  "export-all-boards-hint": "Kożdŏ tabula, kerŏ możesz eksportować, w jednym ściōngniyńciu: Excel jako jedyn skoroszyt z arkuszym na kożdŏ tabula, nazwanym po nij, kożdy inkszy format jako .zip ze zbiorym na kożdŏ tabula.",
+  "custom-private-desc": "Włŏsny Prywatne ôpis",
+  "custom-private-desc-placeholder": "Ôstŏw prōzne, coby użyś wychodnego Prywatne ôpis tabule",
+  "custom-public-desc": "Włŏsny Publiczne ôpis",
+  "custom-public-desc-placeholder": "Ôstŏw prōzne, coby użyś wychodnego Publiczne ôpis tabule"
 }

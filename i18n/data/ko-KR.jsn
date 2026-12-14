@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "현재 목록에 들어온 날짜",
   "filter-date-range-invalid": "종료일이 시작일과 같거나 이후인 유효한 날짜를 선택하세요.",
   "export-all-boards": "모든 보드 내보내기",
-  "export-all-boards-hint": "내보낼 수 있는 모든 보드를 한 번에 다운로드합니다. Excel은 하나의 통합 문서에 각 보드 이름의 시트를 만들고, 다른 형식은 보드별 파일을 하나의 .zip 파일로 묶습니다."
+  "export-all-boards-hint": "내보낼 수 있는 모든 보드를 한 번에 다운로드합니다. Excel은 하나의 통합 문서에 각 보드 이름의 시트를 만들고, 다른 형식은 보드별 파일을 하나의 .zip 파일로 묶습니다.",
+  "custom-private-desc": "사용자 지정 비공개 설명",
+  "custom-private-desc-placeholder": "기본값을 사용하려면 비워 두세요 비공개 보드 설명",
+  "custom-public-desc": "사용자 지정 공개 설명",
+  "custom-public-desc-placeholder": "기본값을 사용하려면 비워 두세요 공개 보드 설명"
 }

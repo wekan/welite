@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Zaradenie do aktuálneho zoznamu",
   "filter-date-range-invalid": "Vyberte platné dátumy. Koncový dátum nesmie predchádzať počiatočnému.",
   "export-all-boards": "Exportovať všetky nástenky",
-  "export-all-boards-hint": "Všetky nástenky, ktoré môžete exportovať, v jednom stiahnutí: Excel ako jeden zošit s hárkom pre každú nástenku pomenovaným podľa nástenky, všetky ostatné formáty ako súbor .zip so súborom pre každú nástenku."
+  "export-all-boards-hint": "Všetky nástenky, ktoré môžete exportovať, v jednom stiahnutí: Excel ako jeden zošit s hárkom pre každú nástenku pomenovaným podľa nástenky, všetky ostatné formáty ako súbor .zip so súborom pre každú nástenku.",
+  "custom-private-desc": "Vlastný popis súkromnej nástenky",
+  "custom-private-desc-placeholder": "Nechajte prázdne pre použitie predvoleného popisu súkromnej nástenky",
+  "custom-public-desc": "Vlastný popis verejnej nástenky",
+  "custom-public-desc-placeholder": "Nechajte prázdne pre použitie predvoleného popisu verejnej nástenky"
 }

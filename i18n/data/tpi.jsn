@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Taim kat i kam insait long dispela lis",
   "filter-date-range-invalid": "Makim ol de i stret; de bilong pinis i mas wankain olsem de bilong stat o bihain long en.",
   "export-all-boards": "Salim olgeta bot i go aut",
-  "export-all-boards-hint": "Olgeta bot yu inap salim i go aut, long wanpela daunlod: Excel olsem wanpela wokbuk i gat wanpela sit long wanpela bot wantaim nem bilong en, olgeta arapela fomat olsem .zip i gat wanpela fail long wanpela bot."
+  "export-all-boards-hint": "Olgeta bot yu inap salim i go aut, long wanpela daunlod: Excel olsem wanpela wokbuk i gat wanpela sit long wanpela bot wantaim nem bilong en, olgeta arapela fomat olsem .zip i gat wanpela fail long wanpela bot.",
+  "custom-private-desc": "Toksave bilong praivet bot yu makim yet",
+  "custom-private-desc-placeholder": "Larim i stap nating bilong yusim toksave bilong praivet bot i stap pinis",
+  "custom-public-desc": "Toksave bilong bot bilong olgeta yu makim yet",
+  "custom-public-desc-placeholder": "Larim i stap nating bilong yusim toksave bilong bot bilong olgeta i stap pinis"
 }

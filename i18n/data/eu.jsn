@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Uneko zerrendan sartu zen",
   "filter-date-range-invalid": "Aukeratu baliozko datak; amaierak hasieraren egun berean edo geroago izan behar du.",
   "export-all-boards": "Esportatu arbel guztiak",
-  "export-all-boards-hint": "Esporta dezakezun arbel bakoitza, deskarga bakarrean: Excel lan-liburu bakar gisa, arbel bakoitzeko haren izena duen orri batekin; beste formatu guztiak .zip gisa, arbel bakoitzeko fitxategi batekin."
+  "export-all-boards-hint": "Esporta dezakezun arbel bakoitza, deskarga bakarrean: Excel lan-liburu bakar gisa, arbel bakoitzeko haren izena duen orri batekin; beste formatu guztiak .zip gisa, arbel bakoitzeko fitxategi batekin.",
+  "custom-private-desc": "Pertsonalizatua Pribatua deskribapena",
+  "custom-private-desc-placeholder": "Utzi hutsik lehenetsia erabiltzeko Pribatua taularen deskribapena",
+  "custom-public-desc": "Pertsonalizatua Publikoa deskribapena",
+  "custom-public-desc-placeholder": "Utzi hutsik lehenetsia erabiltzeko Publikoa taularen deskribapena"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entrada na lista actual",
   "filter-date-range-invalid": "Escolle datas válidas, coa data final igual ou posterior á inicial.",
   "export-all-boards": "Exportar todos os taboleiros",
-  "export-all-boards-hint": "Todos os taboleiros que pode exportar nunha única descarga: Excel como un só libro cunha folla por taboleiro co seu nome, e todos os demais formatos como un .zip cun ficheiro por taboleiro."
+  "export-all-boards-hint": "Todos os taboleiros que pode exportar nunha única descarga: Excel como un só libro cunha folla por taboleiro co seu nome, e todos os demais formatos como un .zip cun ficheiro por taboleiro.",
+  "custom-private-desc": "Descrición personalizada de Privado",
+  "custom-private-desc-placeholder": "Deixar en branco para usar a descrición predeterminada de taboleiro Privado",
+  "custom-public-desc": "Descrición personalizada de Público",
+  "custom-public-desc-placeholder": "Deixar en branco para usar a descrición predeterminada de taboleiro Público"
 }

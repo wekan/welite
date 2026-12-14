@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Kom á verandi lista",
   "filter-date-range-invalid": "Vel gildugar dagfestingar, har endin er sama dag sum byrjanin ella seinni.",
   "export-all-boards": "Útflyt allar talvur",
-  "export-all-boards-hint": "Allar talvur, sum tú kanst útflyta, í einum niðurtøki: Excel sum ein arbeiðsbók við einum arki fyri hvørja talvu, nevnt eftir henni, øll onnur sniðini sum ein .zip við einari fílu fyri hvørja talvu."
+  "export-all-boards-hint": "Allar talvur, sum tú kanst útflyta, í einum niðurtøki: Excel sum ein arbeiðsbók við einum arki fyri hvørja talvu, nevnt eftir henni, øll onnur sniðini sum ein .zip við einari fílu fyri hvørja talvu.",
+  "custom-private-desc": "Sergreiddur Privat lýsing",
+  "custom-private-desc-placeholder": "Lat vera tómt fyri at brúka sjálvsagda Privat talvulýsing",
+  "custom-public-desc": "Sergreiddur Alment lýsing",
+  "custom-public-desc-placeholder": "Lat vera tómt fyri at brúka sjálvsagda Alment talvulýsing"
 }

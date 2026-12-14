@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Curtha sa liosta reatha",
   "filter-date-range-invalid": "Roghnaigh dátaí bailí, agus an deireadh ar an tús nó ina dhiaidh.",
   "export-all-boards": "Easpórtáil gach clár",
-  "export-all-boards-hint": "Gach clár is féidir leat a easpórtáil, in aon íoslódáil amháin: Excel mar leabhar oibre amháin le bileog do gach clár agus ainm an chláir uirthi, agus gach formáid eile mar chomhad .zip le comhad do gach clár."
+  "export-all-boards-hint": "Gach clár is féidir leat a easpórtáil, in aon íoslódáil amháin: Excel mar leabhar oibre amháin le bileog do gach clár agus ainm an chláir uirthi, agus gach formáid eile mar chomhad .zip le comhad do gach clár.",
+  "custom-private-desc": "Saincheaptha Príobháideach cur síos",
+  "custom-private-desc-placeholder": "Fág bán chun an réamhshocraithe a úsáid Príobháideach cur síos ar an gclár",
+  "custom-public-desc": "Saincheaptha Poiblí cur síos",
+  "custom-public-desc-placeholder": "Fág bán chun an réamhshocraithe a úsáid Poiblí cur síos ar an gclár"
 }

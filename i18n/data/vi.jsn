@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Đã vào danh sách hiện tại",
   "filter-date-range-invalid": "Chọn ngày hợp lệ, với ngày kết thúc bằng hoặc sau ngày bắt đầu.",
   "export-all-boards": "Xuất tất cả bảng",
-  "export-all-boards-hint": "Mọi bảng bạn có quyền xuất trong một lần tải xuống: Excel là một sổ làm việc với một trang tính mang tên từng bảng; các định dạng khác là tệp .zip chứa một tệp cho mỗi bảng."
+  "export-all-boards-hint": "Mọi bảng bạn có quyền xuất trong một lần tải xuống: Excel là một sổ làm việc với một trang tính mang tên từng bảng; các định dạng khác là tệp .zip chứa một tệp cho mỗi bảng.",
+  "custom-private-desc": "Tùy chỉnh Riêng tư mô tả",
+  "custom-private-desc-placeholder": "Để trống để sử dụng mặc định Riêng tư mô tả bảng",
+  "custom-public-desc": "Tùy chỉnh Công khai mô tả",
+  "custom-public-desc-placeholder": "Để trống để sử dụng mặc định Công khai mô tả bảng"
 }

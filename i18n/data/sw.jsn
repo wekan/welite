@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Iliingia kwenye orodha ya sasa",
   "filter-date-range-invalid": "Chagua tarehe halali, tarehe ya mwisho ikiwa sawa na au baada ya tarehe ya mwanzo.",
   "export-all-boards": "Hamisha bodi zote",
-  "export-all-boards-hint": "Kila bodi unayoweza kuhamisha, katika upakuaji mmoja: Excel kama kitabu kimoja cha kazi chenye lahajedwali kwa kila bodi lenye jina la bodi hiyo, na kila umbizo jingine kama .zip yenye faili kwa kila bodi."
+  "export-all-boards-hint": "Kila bodi unayoweza kuhamisha, katika upakuaji mmoja: Excel kama kitabu kimoja cha kazi chenye lahajedwali kwa kila bodi lenye jina la bodi hiyo, na kila umbizo jingine kama .zip yenye faili kwa kila bodi.",
+  "custom-private-desc": "Maalum Privat maelezo",
+  "custom-private-desc-placeholder": "Acha wazi kutumia chaguo-msingi Privat maelezo ya bodi",
+  "custom-public-desc": "Maalum Hadharani maelezo",
+  "custom-public-desc-placeholder": "Acha wazi kutumia chaguo-msingi Hadharani maelezo ya bodi"
 }

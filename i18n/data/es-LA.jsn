@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entrada en la lista actual",
   "filter-date-range-invalid": "Elige fechas válidas, con la fecha final igual o posterior a la inicial.",
   "export-all-boards": "Exportar todos los tableros",
-  "export-all-boards-hint": "Todos los tableros que puedes exportar, en una sola descarga: Excel como un libro con una hoja por tablero que lleva su nombre, y cualquier otro formato como un archivo .zip con un archivo por tablero."
+  "export-all-boards-hint": "Todos los tableros que puedes exportar, en una sola descarga: Excel como un libro con una hoja por tablero que lleva su nombre, y cualquier otro formato como un archivo .zip con un archivo por tablero.",
+  "custom-private-desc": "Personalizada Privado descripción",
+  "custom-private-desc-placeholder": "Dejar en blanco para usar la predeterminada Privado descripción del tablero",
+  "custom-public-desc": "Personalizada Público descripción",
+  "custom-public-desc-placeholder": "Dejar en blanco para usar la predeterminada Público descripción del tablero"
 }

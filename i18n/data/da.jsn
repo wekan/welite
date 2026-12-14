@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Flyttet til den nuværende liste",
   "filter-date-range-invalid": "Vælg gyldige datoer, hvor slutdatoen er den samme som eller senere end startdatoen.",
   "export-all-boards": "Eksportér alle tavler",
-  "export-all-boards-hint": "Alle tavler, som du kan eksportere, i én download: Excel som én projektmappe med et regneark pr. tavle, navngivet efter tavlen, og alle andre formater som en .zip-fil med én fil pr. tavle."
+  "export-all-boards-hint": "Alle tavler, som du kan eksportere, i én download: Excel som én projektmappe med et regneark pr. tavle, navngivet efter tavlen, og alle andre formater som en .zip-fil med én fil pr. tavle.",
+  "custom-private-desc": "Brugerdefineret Privat beskrivelse",
+  "custom-private-desc-placeholder": "Lad stå tomt for at bruge standarden Privat tavlebeskrivelse",
+  "custom-public-desc": "Brugerdefineret Offentlig beskrivelse",
+  "custom-public-desc-placeholder": "Lad stå tomt for at bruge standarden Offentlig tavlebeskrivelse"
 }

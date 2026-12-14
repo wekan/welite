@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Intrêye el djivêye do moumint",
   "filter-date-range-invalid": "Tchoezixhoz des dates valåbes; li date di fén doet esse li minme ki l’ date di cmince ou après.",
   "export-all-boards": "Ebaguer tos les tåvleas",
-  "export-all-boards-hint": "Tos les tåvleas ki vos poloz ebaguer, dins on seu aberwetaedje: Excel come on seu cayî avou ene foye pa tåvlea lomêye come li tåvlea, tos les ôtes formats come on .zip avou on fitchî pa tåvlea."
+  "export-all-boards-hint": "Tos les tåvleas ki vos poloz ebaguer, dins on seu aberwetaedje: Excel come on seu cayî avou ene foye pa tåvlea lomêye come li tåvlea, tos les ôtes formats come on .zip avou on fitchî pa tåvlea.",
+  "custom-private-desc": "Discrijhaedje privé da vosse",
+  "custom-private-desc-placeholder": "Leyî vude po-z eployî li discrijhaedje privé prémetou do tåvlea",
+  "custom-public-desc": "Discrijhaedje public da vosse",
+  "custom-public-desc-placeholder": "Leyî vude po-z eployî li discrijhaedje public prémetou do tåvlea"
 }

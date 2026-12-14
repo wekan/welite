@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Pateko į dabartinį sąrašą",
   "filter-date-range-invalid": "Pasirinkite tinkamas datas: pabaiga turi sutapti su pradžia arba būti vėlesnė.",
   "export-all-boards": "Eksportuoti visas lentas",
-  "export-all-boards-hint": "Visos lentos, kurias galite eksportuoti, viename atsisiuntime: Excel formatu — viena darbaknygė su atskiru kiekvienos lentos vardu pavadintu lapu, kitais formatais — .zip archyvas su atskiru failu kiekvienai lentai."
+  "export-all-boards-hint": "Visos lentos, kurias galite eksportuoti, viename atsisiuntime: Excel formatu — viena darbaknygė su atskiru kiekvienos lentos vardu pavadintu lapu, kitais formatais — .zip archyvas su atskiru failu kiekvienai lentai.",
+  "custom-private-desc": "Pasirinktinis Privatus aprašymas",
+  "custom-private-desc-placeholder": "Palikite tuščią, kad naudotumėte numatytąjį Privatus lentos aprašymas",
+  "custom-public-desc": "Pasirinktinis Viešas aprašymas",
+  "custom-public-desc-placeholder": "Palikite tuščią, kad naudotumėte numatytąjį Viešas lentos aprašymas"
 }

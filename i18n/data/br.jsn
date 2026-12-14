@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Enanket er roll bremañ",
   "filter-date-range-invalid": "Dibabit deiziadoù reizh, gant an dibenn d'an deroù pe war e lerc'h.",
   "export-all-boards": "Ezporzhiañ an holl daolennoù",
-  "export-all-boards-hint": "Pep taolenn a c'hallit ezporzhiañ, en ur pellgargadenn: Excel evel ul levr labour gant ur follenn dre daolenn anvet diouti, pep furmad all evel ur .zip gant ur restr dre daolenn."
+  "export-all-boards-hint": "Pep taolenn a c'hallit ezporzhiañ, en ur pellgargadenn: Excel evel ul levr labour gant ur follenn dre daolenn anvet diouti, pep furmad all evel ur .zip gant ur restr dre daolenn.",
+  "custom-private-desc": "Personelaet Privé deskrivadur",
+  "custom-private-desc-placeholder": "Lezel goullo evit implij an hini dre ziouer Privé deskrivadur ar follenn",
+  "custom-public-desc": "Personelaet Foran deskrivadur",
+  "custom-public-desc-placeholder": "Lezel goullo evit implij an hini dre ziouer Foran deskrivadur ar follenn"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Antre nan lis aktyèl la",
   "filter-date-range-invalid": "Chwazi dat ki valab; dat fen an dwe menm jou ak dat kòmansman an oswa apre li.",
   "export-all-boards": "Ekspòte tout tablo yo",
-  "export-all-boards-hint": "Tout tablo ou gen dwa ekspòte yo nan yon sèl telechajman: Excel kòm yon sèl liv travay ak yon fèy pou chak tablo ki pote non li, tout lòt fòma yo kòm yon .zip ak yon fichye pou chak tablo."
+  "export-all-boards-hint": "Tout tablo ou gen dwa ekspòte yo nan yon sèl telechajman: Excel kòm yon sèl liv travay ak yon fèy pou chak tablo ki pote non li, tout lòt fòma yo kòm yon .zip ak yon fichye pou chak tablo.",
+  "custom-private-desc": "Deskripsyon pèsonalize pou tablo prive",
+  "custom-private-desc-placeholder": "Kite vid pou itilize deskripsyon pa defo tablo prive a",
+  "custom-public-desc": "Deskripsyon pèsonalize pou tablo piblik",
+  "custom-public-desc-placeholder": "Kite vid pou itilize deskripsyon pa defo tablo piblik la"
 }

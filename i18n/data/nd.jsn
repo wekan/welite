@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Isikhathi sokungena kuluhlu lwakhathesi",
   "filter-date-range-invalid": "Khetha amalanga afaneleyo; ilanga lokucina kumele lifane lelokuqala kumbe libe ngemva kwalo.",
   "export-all-boards": "Thumela wonke amabhodi",
-  "export-all-boards-hint": "Wonke amabhodi ongawathumela, ekulandeni okukodwa: i-Excel njengebhuku elilodwa lomsebenzi elineshidi ngebhodi ngalinye eliqanjwe ngalo, zonke ezinye izinhlobo njenge-.zip elefayili ngebhodi ngalinye."
+  "export-all-boards-hint": "Wonke amabhodi ongawathumela, ekulandeni okukodwa: i-Excel njengebhuku elilodwa lomsebenzi elineshidi ngebhodi ngalinye eliqanjwe ngalo, zonke ezinye izinhlobo njenge-.zip elefayili ngebhodi ngalinye.",
+  "custom-private-desc": "Okuzenzakalelayo Kwangasese incazelo",
+  "custom-private-desc-placeholder": "Yekela kungela lutho ukuze usebenzise okuzenzakalelayo Kwangasese incazelo yebhodi",
+  "custom-public-desc": "Okuzenzakalelayo Komphakathi incazelo",
+  "custom-public-desc-placeholder": "Yekela kungela lutho ukuze usebenzise okuzenzakalelayo Komphakathi incazelo yebhodi"
 }

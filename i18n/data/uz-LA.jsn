@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Joriy roʻyxatga kirgan",
   "filter-date-range-invalid": "Yaroqli sanalarni tanlang: tugash sanasi boshlanish sanasiga teng yoki undan keyin boʻlsin.",
   "export-all-boards": "Barcha taxtalarni eksport qilish",
-  "export-all-boards-hint": "Eksport qila oladigan barcha taxtalaringiz bitta yuklamada: Excel uchun har bir taxta nomi bilan atalgan varaqlari bor bitta ish kitobi, boshqa formatlar uchun esa har bir taxtaga bittadan fayl joylangan .zip arxivi."
+  "export-all-boards-hint": "Eksport qila oladigan barcha taxtalaringiz bitta yuklamada: Excel uchun har bir taxta nomi bilan atalgan varaqlari bor bitta ish kitobi, boshqa formatlar uchun esa har bir taxtaga bittadan fayl joylangan .zip arxivi.",
+  "custom-private-desc": "Maxsus Shaxsiy tavsif",
+  "custom-private-desc-placeholder": "Standartdan foydalanish uchun bo'sh qoldiring Shaxsiy doska tavsifi",
+  "custom-public-desc": "Maxsus Ommaviy tavsif",
+  "custom-public-desc-placeholder": "Standartdan foydalanish uchun bo'sh qoldiring Ommaviy doska tavsifi"
 }

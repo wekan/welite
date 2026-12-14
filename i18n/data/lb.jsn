@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "An déi aktuell Lëscht komm",
   "filter-date-range-invalid": "Wielt gülteg Datumer, mam Enn um oder nom Ufank.",
   "export-all-boards": "All Tafelen exportéieren",
-  "export-all-boards-hint": "All Tafel, déi Dir exportéiere kënnt, an engem Download: Excel als eng Aarbechtsmapp mat engem Blat pro Tafel no hir benannt, all aner Format als .zip mat engem Fichier pro Tafel."
+  "export-all-boards-hint": "All Tafel, déi Dir exportéiere kënnt, an engem Download: Excel als eng Aarbechtsmapp mat engem Blat pro Tafel no hir benannt, all aner Format als .zip mat engem Fichier pro Tafel.",
+  "custom-private-desc": "Personaliséiert Privat Beschreiwung",
+  "custom-private-desc-placeholder": "Eidel loossen fir déi Standard ze benotzen Privat Board-Beschreiwung",
+  "custom-public-desc": "Personaliséiert Ëffentlech Beschreiwung",
+  "custom-public-desc-placeholder": "Eidel loossen fir déi Standard ze benotzen Ëffentlech Board-Beschreiwung"
 }

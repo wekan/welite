@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "DaH tetlh 'elpu'",
   "filter-date-range-invalid": "jajmey lugh tIwIv. taghmeH jaj rap rInmeH jaj, pagh taghmeH jaj tlha' rInmeH jaj.",
   "export-all-boards": "Hoch raS yIngeH",
-  "export-all-boards-hint": "DangeHlaHbogh Hoch raS, wa' SuqmeHDaq: Excel wa' paq rur, raS HochvaD nav pongDaj ghajbogh, latlh mIwmey Hoch .zip rur, raS HochvaD De'wI' teywI'."
+  "export-all-boards-hint": "DangeHlaHbogh Hoch raS, wa' SuqmeHDaq: Excel wa' paq rur, raS HochvaD nav pongDaj ghajbogh, latlh mIwmey Hoch .zip rur, raS HochvaD De'wI' teywI'.",
+  "custom-private-desc": "pegh raS Del le'",
+  "custom-private-desc-placeholder": "pegh raS Del motlh Dalo'meH yIchImmoH",
+  "custom-public-desc": "HochvaD 'anglu'bogh raS Del le'",
+  "custom-public-desc-placeholder": "HochvaD 'anglu'bogh raS Del motlh Dalo'meH yIchImmoH"
 }

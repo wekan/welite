@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Häzirki sanawa giren wagty",
   "filter-date-range-invalid": "Dogry seneleri saýlaň: ahyrky sene başlangyç senä deň ýa-da ondan soň bolmaly.",
   "export-all-boards": "Ähli tagtalary eksport et",
-  "export-all-boards-hint": "Eksport edip bilýän ähli tagtalaryňyz bir ýüklemede: Excel her tagta üçin onuň ady bilen bir sahypaly bir iş kitaby hökmünde, beýleki ähli formatlar her tagta üçin bir faýlly .zip hökmünde."
+  "export-all-boards-hint": "Eksport edip bilýän ähli tagtalaryňyz bir ýüklemede: Excel her tagta üçin onuň ady bilen bir sahypaly bir iş kitaby hökmünde, beýleki ähli formatlar her tagta üçin bir faýlly .zip hökmünde.",
+  "custom-private-desc": "Ýörite Hususy beýany",
+  "custom-private-desc-placeholder": "Standart ulanmak üçin boş goýuň Hususy tagta beýany",
+  "custom-public-desc": "Ýörite Köpçülik beýany",
+  "custom-public-desc-placeholder": "Standart ulanmak üçin boş goýuň Köpçülik tagta beýany"
 }

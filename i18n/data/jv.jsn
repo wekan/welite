@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Mlebu dhaptar saiki",
   "filter-date-range-invalid": "Pilih tanggal sing bener, kanthi tanggal pungkasan padha karo utawa sawise tanggal wiwitan.",
   "export-all-boards": "Ekspor kabeh papan",
-  "export-all-boards-hint": "Kabeh papan sing bisa kok ekspor, ing siji undhuhan: Excel minangka siji buku kerja kanthi siji lembar saben papan kanthi jenenge, format liyane minangka .zip kanthi siji berkas saben papan."
+  "export-all-boards-hint": "Kabeh papan sing bisa kok ekspor, ing siji undhuhan: Excel minangka siji buku kerja kanthi siji lembar saben papan kanthi jenenge, format liyane minangka .zip kanthi siji berkas saben papan.",
+  "custom-private-desc": "Kustom Pribadi katrangan",
+  "custom-private-desc-placeholder": "Kosongake kanggo nggunakake standar Pribadi katrangan papan",
+  "custom-public-desc": "Kustom Umum katrangan",
+  "custom-public-desc-placeholder": "Kosongake kanggo nggunakake standar Umum katrangan papan"
 }

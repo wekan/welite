@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Tamong bak dapeuta jinoe",
   "filter-date-range-invalid": "Piléh tanggai nyang beutôi; tanggai akhé harôh saban ngön tanggai phon atawa lheuehnyan.",
   "export-all-boards": "Ekspor bandum papan",
-  "export-all-boards-hint": "Bandum papan nyang jeuet neuekspor, lam saboh unduhan: Excel sibagoe saboh workbook ngon saboh lumbaran keu tiep papan ngon nan papan nyan, format laen sibagoe .zip ngon saboh file keu tiep papan."
+  "export-all-boards-hint": "Bandum papan nyang jeuet neuekspor, lam saboh unduhan: Excel sibagoe saboh workbook ngon saboh lumbaran keu tiep papan ngon nan papan nyan, format laen sibagoe .zip ngon saboh file keu tiep papan.",
+  "custom-private-desc": "Deskripsi Pribadi Khusuih",
+  "custom-private-desc-placeholder": "Peubiyeu soh keu ngui deskripsi default papan pribadi",
+  "custom-public-desc": "Deskripsi Umôm Khusuih",
+  "custom-public-desc-placeholder": "Peubiyeu soh keu ngui deskripsi default papan umôm"
 }

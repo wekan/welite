@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Niditra tao amin'ny lisitra ankehitriny",
   "filter-date-range-invalid": "Misafidiana daty manan-kery, ka ny farany dia mitovy na aorian'ny fiandohana.",
   "export-all-boards": "Avoahy ny solaitra rehetra",
-  "export-all-boards-hint": "Ny solaitra rehetra azonao avoaka, ao anatin’ny fampidinana iray: ny Excel dia boky iray misy takelaka isaky ny solaitra mitondra ny anarany, ary ny endrika hafa rehetra dia .zip misy rakitra isaky ny solaitra."
+  "export-all-boards-hint": "Ny solaitra rehetra azonao avoaka, ao anatin’ny fampidinana iray: ny Excel dia boky iray misy takelaka isaky ny solaitra mitondra ny anarany, ary ny endrika hafa rehetra dia .zip misy rakitra isaky ny solaitra.",
+  "custom-private-desc": "Safidy manokana Manokana famaritana",
+  "custom-private-desc-placeholder": "Avelao ho foana raha handray ny tsy voafetra Manokana famaritana ny sipika",
+  "custom-public-desc": "Safidy manokana Ho an'ny besinimaro famaritana",
+  "custom-public-desc-placeholder": "Avelao ho foana raha handray ny tsy voafetra Ho an'ny besinimaro famaritana ny sipika"
 }

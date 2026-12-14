@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Nthawi yolowa m'ndandanda wapano",
   "filter-date-range-invalid": "Sankhani madeti oyenera; deti lomaliza liyenera kukhala lofanana ndi loyambira kapena likhale pambuyo pake.",
   "export-all-boards": "Tulutsani mabolodi onse",
-  "export-all-boards-hint": "Bolodi lililonse lomwe mungathe kutulutsa, potsitsa kamodzi: Excel ngati buku limodzi lokhala ndi tsamba pa bolodi lililonse lotchedwa dzina lake, mtundu wina uliwonse ngati .zip yokhala ndi fayilo pa bolodi lililonse."
+  "export-all-boards-hint": "Bolodi lililonse lomwe mungathe kutulutsa, potsitsa kamodzi: Excel ngati buku limodzi lokhala ndi tsamba pa bolodi lililonse lotchedwa dzina lake, mtundu wina uliwonse ngati .zip yokhala ndi fayilo pa bolodi lililonse.",
+  "custom-private-desc": "Yokonzedwa Zachinsinsi kufotokozera",
+  "custom-private-desc-placeholder": "Siyani chopanda kanthu kuti mugwiritse ntchito yeniyeni Zachinsinsi kufotokozera bolodi",
+  "custom-public-desc": "Yokonzedwa Zapoyera kufotokozera",
+  "custom-public-desc-placeholder": "Siyani chopanda kanthu kuti mugwiritse ntchito yeniyeni Zapoyera kufotokozera bolodi"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ka manawa i komo ai i ka papa inoa o kēia manawa",
   "filter-date-range-invalid": "E koho i nā lā kūpono; pono ka lā pau ma ka lā hoʻomaka a i ʻole ma hope o ia lā.",
   "export-all-boards": "Hoʻopuka i nā papa a pau",
-  "export-all-boards-hint": "Nā papa a pau hiki iā ʻoe ke hoʻopuka, ma hoʻokahi hoʻoiho: ʻo Excel he puke hana hoʻokahi me hoʻokahi pepa no kēlā me kēia papa a me kona inoa, ʻo nā ʻano ʻē aʻe he .zip me hoʻokahi faila no kēlā me kēia papa."
+  "export-all-boards-hint": "Nā papa a pau hiki iā ʻoe ke hoʻopuka, ma hoʻokahi hoʻoiho: ʻo Excel he puke hana hoʻokahi me hoʻokahi pepa no kēlā me kēia papa a me kona inoa, ʻo nā ʻano ʻē aʻe he .zip me hoʻokahi faila no kēlā me kēia papa.",
+  "custom-private-desc": "Ho'ololi Pilikino wehewehena",
+  "custom-private-desc-placeholder": "Waiho i ka nele e ho'ohana i ka mea kūmau Pilikino wehewehena papa",
+  "custom-public-desc": "Ho'ololi Lehulehu wehewehena",
+  "custom-public-desc-placeholder": "Waiho i ka nele e ho'ohana i ka mea kūmau Lehulehu wehewehena papa"
 }

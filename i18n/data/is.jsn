@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Kom á núverandi lista",
   "filter-date-range-invalid": "Veldu gildar dagsetningar þar sem lokadagur er á eða eftir upphafsdegi.",
   "export-all-boards": "Flytja út allar töflur",
-  "export-all-boards-hint": "Sérhver tafla sem þú mátt flytja út í einu niðurhali: Excel sem ein vinnubók með vinnublaði fyrir hverja töflu sem ber nafn hennar, en öll önnur snið sem .zip með einni skrá fyrir hverja töflu."
+  "export-all-boards-hint": "Sérhver tafla sem þú mátt flytja út í einu niðurhali: Excel sem ein vinnubók með vinnublaði fyrir hverja töflu sem ber nafn hennar, en öll önnur snið sem .zip með einni skrá fyrir hverja töflu.",
+  "custom-private-desc": "Sérsniðin Einka lýsing",
+  "custom-private-desc-placeholder": "Skildu eftir autt til að nota sjálfgefna Einka lýsing á spjaldi",
+  "custom-public-desc": "Sérsniðin Opinbert lýsing",
+  "custom-public-desc-placeholder": "Skildu eftir autt til að nota sjálfgefna Opinbert lýsing á spjaldi"
 }

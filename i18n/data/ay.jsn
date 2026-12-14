@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Jichha sutinakaru mantata",
   "filter-date-range-invalid": "Wakiskiri urunaka ajllima; tukuyañ uruxa qalltañ urumpi chikaki jan ukaxa qhipapankañapawa.",
   "export-all-boards": "Taqi pirqanak mistuyaña",
-  "export-all-boards-hint": "Mistuyirjam taqi pirqanaka, mä apaqäwina: Excel mä libro ukhama sapa pirqatak sutipampi mä hoja, yaqha formatonakax mä .zip ukhama sapa pirqatak mä qillqatampi."
+  "export-all-boards-hint": "Mistuyirjam taqi pirqanaka, mä apaqäwina: Excel mä libro ukhama sapa pirqatak sutipampi mä hoja, yaqha formatonakax mä .zip ukhama sapa pirqatak mä qillqatampi.",
+  "custom-private-desc": "Kikïpa Sapaki qhanañchäwi",
+  "custom-private-desc-placeholder": "Ch'usaki jaytañataki default apnaqañataki Sapaki tabla qhanañchäwi",
+  "custom-public-desc": "Kikïpa Taqinitaki qhanañchäwi",
+  "custom-public-desc-placeholder": "Ch'usaki jaytañataki default apnaqañataki Taqinitaki tabla qhanañchäwi"
 }

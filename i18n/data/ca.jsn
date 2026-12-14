@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entrada a la llista actual",
   "filter-date-range-invalid": "Trieu dates vàlides, amb la final igual o posterior a la inicial.",
   "export-all-boards": "Exporta tots els taulers",
-  "export-all-boards-hint": "Tots els taulers que podeu exportar en una sola baixada: Excel com un sol llibre amb un full per tauler amb el seu nom, i tots els altres formats com un .zip amb un fitxer per tauler."
+  "export-all-boards-hint": "Tots els taulers que podeu exportar en una sola baixada: Excel com un sol llibre amb un full per tauler amb el seu nom, i tots els altres formats com un .zip amb un fitxer per tauler.",
+  "custom-private-desc": "Personalitzada Privat descripció",
+  "custom-private-desc-placeholder": "Deixeu-ho buit per utilitzar la predeterminada Privat descripció del tauler",
+  "custom-public-desc": "Personalitzada Públic descripció",
+  "custom-public-desc-placeholder": "Deixeu-ho buit per utilitzar la predeterminada Públic descripció del tauler"
 }

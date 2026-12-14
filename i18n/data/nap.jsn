@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Trasuta dint'â lista attuale",
   "filter-date-range-invalid": "Sceglie date valide, cu 'a fine uguale o doppo 'o principio.",
   "export-all-boards": "Spuorta tutte 'e tavule",
-  "export-all-boards-hint": "Ogne tavula ca può spurtà, int'a nu scarreco sulo: Excel comme na cartella 'e fatica cu nu foglio pe' ogne tavula c''o nomme suojo, ogne ato formato comme nu .zip cu nu file pe' ogne tavula."
+  "export-all-boards-hint": "Ogne tavula ca può spurtà, int'a nu scarreco sulo: Excel comme na cartella 'e fatica cu nu foglio pe' ogne tavula c''o nomme suojo, ogne ato formato comme nu .zip cu nu file pe' ogne tavula.",
+  "custom-private-desc": "Personalizzata Privato descrizione",
+  "custom-private-desc-placeholder": "Lassa vacante pe usà chella predefinita Privato descrizione d''a tavulozza",
+  "custom-public-desc": "Personalizzata Pubbleco descrizione",
+  "custom-public-desc-placeholder": "Lassa vacante pe usà chella predefinita Pubbleco descrizione d''a tavulozza"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "进到眼前搿个列表个辰光",
   "filter-date-range-invalid": "选有效个日期；结束日期要搭开始日期一样，或者比伊晚。",
   "export-all-boards": "导出全部看板",
-  "export-all-boards-hint": "侬好导出个全部看板，一趟下载：Excel 是一只工作簿，每块看板一张工作表，用看板名字命名；其他格式是一只 .zip，每块看板一只文件。"
+  "export-all-boards-hint": "侬好导出个全部看板，一趟下载：Excel 是一只工作簿，每块看板一张工作表，用看板名字命名；其他格式是一只 .zip，每块看板一只文件。",
+  "custom-private-desc": "自定义私有看板描述",
+  "custom-private-desc-placeholder": "留空就用默认个私有看板描述",
+  "custom-public-desc": "自定义公开看板描述",
+  "custom-public-desc-placeholder": "留空就用默认个公开看板描述"
 }

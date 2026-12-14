@@ -3148,5 +3148,9 @@
   "filter-date-range-to": "Fins a (inclòs)",
   "filter-date-range-missing": "Inclou les fitxes sense aquesta data",
   "filter-date-range-list-entry": "Entrada a la llista actual",
-  "filter-date-range-invalid": "Trieu dates vàlides, amb la final igual o posterior a la inicial."
+  "filter-date-range-invalid": "Trieu dates vàlides, amb la final igual o posterior a la inicial.",
+  "custom-private-desc": "Personalitzada Privat descripció",
+  "custom-private-desc-placeholder": "Deixeu-ho buit per utilitzar la predeterminada Privat descripció del tauler",
+  "custom-public-desc": "Personalitzada Públic descripció",
+  "custom-public-desc-placeholder": "Deixeu-ho buit per utilitzar la predeterminada Públic descripció del tauler"
 }

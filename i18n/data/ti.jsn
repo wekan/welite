@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "ናብ ህሉው ዝርዝር ዝኣተዉ",
   "filter-date-range-invalid": "ቅኑዕ ዕለታት ምረጽ፤ መወዳእታ ምስ መጀመርታ ማዕረ ወይ ድሕሪኡ ክኸውን ኣለዎ።",
   "export-all-boards": "ኩሉ ሰሌዳታት ኣውጽእ",
-  "export-all-boards-hint": "ከተውጽኦ እትኽእል ኩሉ ሰሌዳ፡ ብሓደ ምውራድ፦ Excel ከም ሓደ workbook ብስም ነፍሲ ወከፍ ሰሌዳ ዝተሰምየ ሉሕ፡ ካልእ ኩሉ ቅርጺ ድማ ከም .zip ምስ ሓደ ፋይል ንነፍሲ ወከፍ ሰሌዳ።"
+  "export-all-boards-hint": "ከተውጽኦ እትኽእል ኩሉ ሰሌዳ፡ ብሓደ ምውራድ፦ Excel ከም ሓደ workbook ብስም ነፍሲ ወከፍ ሰሌዳ ዝተሰምየ ሉሕ፡ ካልእ ኩሉ ቅርጺ ድማ ከም .zip ምስ ሓደ ፋይል ንነፍሲ ወከፍ ሰሌዳ።",
+  "custom-private-desc": "ብጁ ብሕታዊ መግለጺ",
+  "custom-private-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ብሕታዊ ናይ ሰሌዳ መግለጺ",
+  "custom-public-desc": "ብጁ ህዝባዊ መግለጺ",
+  "custom-public-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ህዝባዊ ናይ ሰሌዳ መግለጺ"
 }

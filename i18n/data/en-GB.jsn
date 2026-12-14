@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Entered current list",
   "filter-date-range-invalid": "Choose valid dates, with the end on or after the start.",
   "export-all-boards": "Export all boards",
-  "export-all-boards-hint": "Every board you can export, in one download: Excel as one workbook with a sheet per board named after it, every other format as a .zip with a file per board."
+  "export-all-boards-hint": "Every board you can export, in one download: Excel as one workbook with a sheet per board named after it, every other format as a .zip with a file per board.",
+  "custom-private-desc": "Custom private description",
+  "custom-private-desc-placeholder": "Leave empty to use the default private board description",
+  "custom-public-desc": "Custom public description",
+  "custom-public-desc-placeholder": "Leave empty to use the default public board description"
 }

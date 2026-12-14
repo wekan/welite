@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Wọ inú àkọjọ lọ́wọ́lọ́wọ́",
   "filter-date-range-invalid": "Yan àwọn ọjọ́ tó tọ́, kí ọjọ́ ìparí jẹ́ ọjọ́ ìbẹ̀rẹ̀ tàbí lẹ́yìn rẹ̀.",
   "export-all-boards": "Gbe gbogbo awọn pátákó jade",
-  "export-all-boards-hint": "Gbogbo pátákó ti o le gbe jade, ni igbasilẹ kan: Excel bi iwe iṣẹ kan pẹlu iwe kan fun pátákó kọọkan ti a npè ni orukọ rẹ, gbogbo ọna kika miiran bi .zip pẹlu faili kan fun pátákó kọọkan."
+  "export-all-boards-hint": "Gbogbo pátákó ti o le gbe jade, ni igbasilẹ kan: Excel bi iwe iṣẹ kan pẹlu iwe kan fun pátákó kọọkan ti a npè ni orukọ rẹ, gbogbo ọna kika miiran bi .zip pẹlu faili kan fun pátákó kọọkan.",
+  "custom-private-desc": "Àkànṣe Ikọkọ àpèjúwe",
+  "custom-private-desc-placeholder": "Fi silẹ ni ofo lati lo aiyipada Ikọkọ àpèjúwe pátákó",
+  "custom-public-desc": "Àkànṣe Gbangba àpèjúwe",
+  "custom-public-desc-placeholder": "Fi silẹ ni ofo lati lo aiyipada Gbangba àpèjúwe pátákó"
 }

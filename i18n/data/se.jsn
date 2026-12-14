@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Lasihuvvon dálá listui",
   "filter-date-range-invalid": "Vállje dohkálaš beaivemeriid; loahppabeaivi galgá leat seamma beaivi go álgubeaivi dahje dan maŋŋá.",
   "export-all-boards": "Olggosfievrrit buot távvaliid",
-  "export-all-boards-hint": "Juohke távval maid sáhtát olggosfievrridit, ovtta viežžamis: Excel okta bargogirjin mas lea bláđđi juohke távvalii dan namain, juohke eará hápmi .zip-fiilan mas lea fiila juohke távvalii."
+  "export-all-boards-hint": "Juohke távval maid sáhtát olggosfievrridit, ovtta viežžamis: Excel okta bargogirjin mas lea bláđđi juohke távvalii dan namain, juohke eará hápmi .zip-fiilan mas lea fiila juohke távvalii.",
+  "custom-private-desc": "Heivehuvvon Priváhta válddahus",
+  "custom-private-desc-placeholder": "Guođe guorusin geavahan dihte standárda Priváhta govdda válddahus",
+  "custom-public-desc": "Heivehuvvon Almmolaš válddahus",
+  "custom-public-desc-placeholder": "Guođe guorusin geavahan dihte standárda Almmolaš govdda válddahus"
 }

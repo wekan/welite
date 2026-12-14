@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "By huidige lys gevoeg",
   "filter-date-range-invalid": "Kies geldige datums met die einde op of ná die begin.",
   "export-all-boards": "Voer alle rade uit",
-  "export-all-boards-hint": "Elke raad wat jy mag uitvoer, in een aflaai: Excel as een werkboek met 'n werkblad per raad wat sy naam dra, en elke ander formaat as 'n .zip met 'n lêer per raad."
+  "export-all-boards-hint": "Elke raad wat jy mag uitvoer, in een aflaai: Excel as een werkboek met 'n werkblad per raad wat sy naam dra, en elke ander formaat as 'n .zip met 'n lêer per raad.",
+  "custom-private-desc": "Pasgemaakte Privaat beskrywing",
+  "custom-private-desc-placeholder": "Laat leeg om die verstek te gebruik Privaat bordbeskrywing",
+  "custom-public-desc": "Pasgemaakte Publiek beskrywing",
+  "custom-public-desc-placeholder": "Laat leeg om die verstek te gebruik Publiek bordbeskrywing"
 }

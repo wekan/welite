@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ge ɖe xexlẽdzesi si le afisia fifia me",
   "filter-date-range-invalid": "Tia ŋkeke siwo sɔ, ne nuwuwu le ŋkeke si wòdze egɔme dzi alo le emegbe.",
   "export-all-boards": "Ðe kpekpeɖeŋuwo katã",
-  "export-all-boards-hint": "Kpekpeɖeŋu ɖesiaɖe si nàte ŋu aɖe, le xɔxɔ ɖeka me: Excel abe dɔwɔgbalẽ ɖeka ene kple axa ɖeka na kpekpeɖeŋu ɖesiaɖe si woyɔ ɖe eŋkɔ, eye ɖoɖo bubu ɖesiaɖe abe .zip ene kple faɛl ɖeka na kpekpeɖeŋu ɖesiaɖe."
+  "export-all-boards-hint": "Kpekpeɖeŋu ɖesiaɖe si nàte ŋu aɖe, le xɔxɔ ɖeka me: Excel abe dɔwɔgbalẽ ɖeka ene kple axa ɖeka na kpekpeɖeŋu ɖesiaɖe si woyɔ ɖe eŋkɔ, eye ɖoɖo bubu ɖesiaɖe abe .zip ene kple faɛl ɖeka na kpekpeɖeŋu ɖesiaɖe.",
+  "custom-private-desc": "Ðokuisi Ame ŋutɔ tɔ numeɖeɖe",
+  "custom-private-desc-placeholder": "Gblẽ ɖi ƒuƒlu be nàzã default Ame ŋutɔ tɔ kplɔ̃ ƒe numeɖeɖe",
+  "custom-public-desc": "Ðokuisi Dukɔ blibo tɔ numeɖeɖe",
+  "custom-public-desc-placeholder": "Gblẽ ɖi ƒuƒlu be nàzã default Dukɔ blibo tɔ kplɔ̃ ƒe numeɖeɖe"
 }

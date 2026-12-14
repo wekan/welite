@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Jentrade te liste atuâl",
   "filter-date-range-invalid": "Sielç datis validis, cu la fin te stesse date dal inizi o dopo.",
   "export-all-boards": "Espuarte dutis lis taulis",
-  "export-all-boards-hint": "Dutis lis taulis che tu puedis espuartâ, intun sôl discjariament: Excel come une cartele di lavôr cuntun sfuei par taule cul so non, ogni altri formât come un .zip cuntun file par taule."
+  "export-all-boards-hint": "Dutis lis taulis che tu puedis espuartâ, intun sôl discjariament: Excel come une cartele di lavôr cuntun sfuei par taule cul so non, ogni altri formât come un .zip cuntun file par taule.",
+  "custom-private-desc": "Personalizade Privât descrizion",
+  "custom-private-desc-placeholder": "Lasse vueit par doprâ chê predefinide Privât descrizion de bachece",
+  "custom-public-desc": "Personalizade Pubblica descrizion",
+  "custom-public-desc-placeholder": "Lasse vueit par doprâ chê predefinide Pubblica descrizion de bachece"
 }

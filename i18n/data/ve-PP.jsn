@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Tuli nügüd'žehe lugetižehe",
   "filter-date-range-invalid": "Valiče oiktad päivmärad: lopun päiv olgu algusen päiväl vai jäl'ges sidä.",
   "export-all-boards": "Eksportiruida kaik laudad",
-  "export-all-boards-hint": "Kaik laudad, kudambid voit eksportiruida, ühtes ladindas: Excel kut üks' kirj, kus om jogahižen laudan täht ičeze lehtpol' sen nimenke, kaik toižed formatad kut .zip, kus om jogahižen laudan täht ičeze fail."
+  "export-all-boards-hint": "Kaik laudad, kudambid voit eksportiruida, ühtes ladindas: Excel kut üks' kirj, kus om jogahižen laudan täht ičeze lehtpol' sen nimenke, kaik toižed formatad kut .zip, kus om jogahižen laudan täht ičeze fail.",
+  "custom-private-desc": "Kävutajan märitud personaližen laudan kuvadand",
+  "custom-private-desc-placeholder": "Jäta tühjaks, miše kävutada personaližen laudan kuvadandan sanumata",
+  "custom-public-desc": "Kävutajan märitud üleižen laudan kuvadand",
+  "custom-public-desc-placeholder": "Jäta tühjaks, miše kävutada üleižen laudan kuvadandan sanumata"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Pumasok sa kasalukuyang listahan",
   "filter-date-range-invalid": "Pumili ng wastong mga petsa; ang pagtatapos ay dapat kapareho o mas huli kaysa sa simula.",
   "export-all-boards": "I-export ang lahat ng pisara",
-  "export-all-boards-hint": "Bawat pisara na maaari mong i-export, sa isang download: Excel bilang isang workbook na may sheet para sa bawat pisara na may pangalan nito, at bawat ibang format bilang .zip na may file para sa bawat pisara."
+  "export-all-boards-hint": "Bawat pisara na maaari mong i-export, sa isang download: Excel bilang isang workbook na may sheet para sa bawat pisara na may pangalan nito, at bawat ibang format bilang .zip na may file para sa bawat pisara.",
+  "custom-private-desc": "Pasadyang Pribado paglalarawan",
+  "custom-private-desc-placeholder": "Iwanang blangko upang gamitin ang default Pribado paglalarawan ng board",
+  "custom-public-desc": "Pasadyang Pampubliko paglalarawan",
+  "custom-public-desc-placeholder": "Iwanang blangko upang gamitin ang default Pampubliko paglalarawan ng board"
 }

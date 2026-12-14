@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Igihe yinjiye mu rutonde rw'ubu",
   "filter-date-range-invalid": "Hitamwo amatariki abereye; itariki ya nyuma itegerezwa kuba imwe n'iyo gutangura canke ikaza inyuma yayo.",
   "export-all-boards": "Sohora ivyapa vyose",
-  "export-all-boards-hint": "Icapa cose ushobora gusohora, mu gupakurura rimwe: Excel nk'igitabu kimwe gifise urupapuro ku capa cose rwitiriwe ico capa, ubundi buryo bwose nka .zip ifise idosiye ku capa cose."
+  "export-all-boards-hint": "Icapa cose ushobora gusohora, mu gupakurura rimwe: Excel nk'igitabu kimwe gifise urupapuro ku capa cose rwitiriwe ico capa, ubundi buryo bwose nka .zip ifise idosiye ku capa cose.",
+  "custom-private-desc": "Bwihariye Bwite ibisobanuro",
+  "custom-private-desc-placeholder": "Reka ata kintu kugira ngo ukoreshe ibisanzwe Bwite ibisobanuro vy'ikibaho",
+  "custom-public-desc": "Bwihariye Rusangi ibisobanuro",
+  "custom-public-desc-placeholder": "Reka ata kintu kugira ngo ukoreshe ibisanzwe Rusangi ibisobanuro vy'ikibaho"
 }

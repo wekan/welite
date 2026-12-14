@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Air a chur san liosta làithreach",
   "filter-date-range-invalid": "Tagh cinn-latha dhligheach, leis a' cheann mu dheireadh air no às dèidh a' chiad latha.",
   "export-all-boards": "Às-phortaich a h-uile bòrd",
-  "export-all-boards-hint": "A h-uile bòrd as urrainn dhut às-phortadh, ann an aon luchdadh a-nuas: Excel mar aon leabhar-obrach le siota airson gach bòrd leis an ainm aige, agus gach fòrmat eile mar .zip le faidhle airson gach bòrd."
+  "export-all-boards-hint": "A h-uile bòrd as urrainn dhut às-phortadh, ann an aon luchdadh a-nuas: Excel mar aon leabhar-obrach le siota airson gach bòrd leis an ainm aige, agus gach fòrmat eile mar .zip le faidhle airson gach bòrd.",
+  "custom-private-desc": "Gnàthaichte Prìobhaideach tuairisgeul",
+  "custom-private-desc-placeholder": "Fàg bàn gus am fear bunaiteach a chleachdadh Prìobhaideach tuairisgeul a' bhùird",
+  "custom-public-desc": "Gnàthaichte Poblach tuairisgeul",
+  "custom-public-desc-placeholder": "Fàg bàn gus am fear bunaiteach a chleachdadh Poblach tuairisgeul a' bhùird"
 }

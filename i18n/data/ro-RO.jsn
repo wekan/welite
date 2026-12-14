@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Intrat în lista curentă",
   "filter-date-range-invalid": "Alegeți date valide, cu data de sfârșit egală sau ulterioară celei de început.",
   "export-all-boards": "Exportă toate panourile",
-  "export-all-boards-hint": "Toate panourile pe care le puteți exporta, într-o singură descărcare: Excel ca un singur registru de lucru cu o foaie pentru fiecare panou, denumită după acesta, iar toate celelalte formate ca un fișier .zip cu un fișier pentru fiecare panou."
+  "export-all-boards-hint": "Toate panourile pe care le puteți exporta, într-o singură descărcare: Excel ca un singur registru de lucru cu o foaie pentru fiecare panou, denumită după acesta, iar toate celelalte formate ca un fișier .zip cu un fișier pentru fiecare panou.",
+  "custom-private-desc": "Descriere personalizată pentru panoul privat",
+  "custom-private-desc-placeholder": "Lăsați gol pentru a folosi descrierea implicită a panoului privat",
+  "custom-public-desc": "Descriere personalizată pentru panoul public",
+  "custom-public-desc-placeholder": "Lăsați gol pentru a folosi descrierea implicită a panoului public"
 }

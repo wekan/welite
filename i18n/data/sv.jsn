@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Flyttat till nuvarande lista",
   "filter-date-range-invalid": "Välj giltiga datum där slutdatumet är samma som eller senare än startdatumet.",
   "export-all-boards": "Exportera alla tavlor",
-  "export-all-boards-hint": "Alla tavlor som du kan exportera, i en nedladdning: Excel som en arbetsbok med ett kalkylblad per tavla, namngivet efter tavlan, och alla andra format som en .zip-fil med en fil per tavla."
+  "export-all-boards-hint": "Alla tavlor som du kan exportera, i en nedladdning: Excel som en arbetsbok med ett kalkylblad per tavla, namngivet efter tavlan, och alla andra format som en .zip-fil med en fil per tavla.",
+  "custom-private-desc": "Anpassad Privat beskrivning",
+  "custom-private-desc-placeholder": "Lämna tomt för att använda standard Privat tavelbeskrivning",
+  "custom-public-desc": "Anpassad Offentlig beskrivning",
+  "custom-public-desc-placeholder": "Lämna tomt för att använda standard Offentlig tavelbeskrivning"
 }

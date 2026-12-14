@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ɛbaa mprempren din a wɔahyehyɛ no mu",
   "filter-date-range-invalid": "Paw nna a ɛfata; awiei da no nyɛ mfiase da no ara anaa da a ɛwɔ ɛno akyi.",
   "export-all-boards": "Yi bɔɔd nyinaa adi",
-  "export-all-boards-hint": "Bɔɔd biara a wotumi yi adi, wɔ twe baako mu: Excel sɛ adwuma nwoma baako a krataafa wɔ hɔ ma bɔɔd biara a wɔde ne din too so, na nhyehyɛeɛ foforɔ biara sɛ .zip a fael wɔ hɔ ma bɔɔd biara."
+  "export-all-boards-hint": "Bɔɔd biara a wotumi yi adi, wɔ twe baako mu: Excel sɛ adwuma nwoma baako a krataafa wɔ hɔ ma bɔɔd biara a wɔde ne din too so, na nhyehyɛeɛ foforɔ biara sɛ .zip a fael wɔ hɔ ma bɔɔd biara.",
+  "custom-private-desc": "Pɛsɛnal Kokoam nkyerɛkyerɛmu",
+  "custom-private-desc-placeholder": "Gyae ha hɔ kwa na fa kokoam bɔɔd nkyerɛkyerɛmu a wɔahyɛ dedaw no di dwuma",
+  "custom-public-desc": "Pɛsɛnal Baguam nkyerɛkyerɛmu",
+  "custom-public-desc-placeholder": "Gyae ha hɔ kwa na fa baguam bɔɔd nkyerɛkyerɛmu a wɔahyɛ dedaw no di dwuma"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ulazak na trenutačni popis",
   "filter-date-range-invalid": "Odaberite valjane datume; završetak mora biti na datum početka ili nakon njega.",
   "export-all-boards": "Izvezi sve ploče",
-  "export-all-boards-hint": "Svaka ploča koju možete izvesti u jednom preuzimanju: Excel kao jedna radna knjiga s radnim listom za svaku ploču nazvanim po njoj, a svi ostali formati kao .zip s datotekom za svaku ploču."
+  "export-all-boards-hint": "Svaka ploča koju možete izvesti u jednom preuzimanju: Excel kao jedna radna knjiga s radnim listom za svaku ploču nazvanim po njoj, a svi ostali formati kao .zip s datotekom za svaku ploču.",
+  "custom-private-desc": "Prilagođeni Privatno opis",
+  "custom-private-desc-placeholder": "Ostavite prazno za korištenje zadanog Privatno opis ploče",
+  "custom-public-desc": "Prilagođeni Javno opis",
+  "custom-public-desc-placeholder": "Ostavite prazno za korištenje zadanog Javno opis ploče"
 }

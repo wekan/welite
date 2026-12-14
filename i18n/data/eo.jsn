@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Eniris la nunan liston",
   "filter-date-range-invalid": "Elektu validajn datojn, kun la fino je aŭ post la komenco.",
   "export-all-boards": "Eksporti ĉiujn tabulojn",
-  "export-all-boards-hint": "Ĉiuj tabuloj, kiujn vi rajtas eksporti, en unu elŝuto: Excel kiel unu laborlibro kun folio por ĉiu tabulo nomita laŭ ĝi, ĉiu alia formato kiel .zip-dosiero kun dosiero por ĉiu tabulo."
+  "export-all-boards-hint": "Ĉiuj tabuloj, kiujn vi rajtas eksporti, en unu elŝuto: Excel kiel unu laborlibro kun folio por ĉiu tabulo nomita laŭ ĝi, ĉiu alia formato kiel .zip-dosiero kun dosiero por ĉiu tabulo.",
+  "custom-private-desc": "Propra Privata priskribo",
+  "custom-private-desc-placeholder": "Lasu malplena por uzi la defaŭltan Privata priskribo de la tabulo",
+  "custom-public-desc": "Propra Publika priskribo",
+  "custom-public-desc-placeholder": "Lasu malplena por uzi la defaŭltan Publika priskribo de la tabulo"
 }

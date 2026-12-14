@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Hyri në listën aktuale",
   "filter-date-range-invalid": "Zgjidh data të vlefshme, ku data e mbarimit është e njëjtë me ose pas datës së fillimit.",
   "export-all-boards": "Eksporto të gjitha tabelat",
-  "export-all-boards-hint": "Çdo tabelë që mund ta eksportoni, në një shkarkim: Excel si një libër pune me një fletë për çdo tabelë, të emërtuar sipas saj, ndërsa çdo format tjetër si .zip me një skedar për çdo tabelë."
+  "export-all-boards-hint": "Çdo tabelë që mund ta eksportoni, në një shkarkim: Excel si një libër pune me një fletë për çdo tabelë, të emërtuar sipas saj, ndërsa çdo format tjetër si .zip me një skedar për çdo tabelë.",
+  "custom-private-desc": "I personalizuar Private përshkrimi",
+  "custom-private-desc-placeholder": "Lëreni bosh për të përdorur atë të parazgjedhur Private përshkrimi i tabelës",
+  "custom-public-desc": "I personalizuar Publike përshkrimi",
+  "custom-public-desc-placeholder": "Lëreni bosh për të përdorur atë të parazgjedhur Publike përshkrimi i tabelës"
 }

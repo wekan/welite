@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Dentrada en a lista actual",
   "filter-date-range-invalid": "Triga datas validas, con a fin igual u posterior a l'inicio.",
   "export-all-boards": "Exportar totz os tableros",
-  "export-all-boards-hint": "Totz os tableros que puetz exportar, en una sola descarga: Excel como un libro con una fuella por tablero con o suyo nombre, qualsequier atro formato como un .zip con un fichero por tablero."
+  "export-all-boards-hint": "Totz os tableros que puetz exportar, en una sola descarga: Excel como un libro con una fuella por tablero con o suyo nombre, qualsequier atro formato como un .zip con un fichero por tablero.",
+  "custom-private-desc": "Personalizada Privau descripción",
+  "custom-private-desc-placeholder": "Dixar en blanco ta usar la predeterminada Privau descripción d'o tablero",
+  "custom-public-desc": "Personalizada Publico descripción",
+  "custom-public-desc-placeholder": "Dixar en blanco ta usar la predeterminada Publico descripción d'o tablero"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Nako ya ho kena lenaneng la jwale",
   "filter-date-range-invalid": "Kgetha matsatsi a nepahetseng; letsatsi la ho qetela le lokela ho tshwana le la ho qala kapa le tle ka mora lona.",
   "export-all-boards": "Ntsha diboto tsohle",
-  "export-all-boards-hint": "Boto ka nngwe eo o ka e ntshang, ka jarollo e le nngwe: Excel e le buka e le nngwe ya mosebetsi e nang le leqephe bakeng sa boto ka nngwe le bitswang ka lebitso la yona, mefuta e meng yohle e le .zip e nang le faele bakeng sa boto ka nngwe."
+  "export-all-boards-hint": "Boto ka nngwe eo o ka e ntshang, ka jarollo e le nngwe: Excel e le buka e le nngwe ya mosebetsi e nang le leqephe bakeng sa boto ka nngwe le bitswang ka lebitso la yona, mefuta e meng yohle e le .zip e nang le faele bakeng sa boto ka nngwe.",
+  "custom-private-desc": "Tlhaloso e ikgethileng ya boto ya poraefete",
+  "custom-private-desc-placeholder": "Siya e se na letho ho sebedisa tlhaloso ya kamehla ya boto ya poraefete",
+  "custom-public-desc": "Tlhaloso e ikgethileng ya boto ya setjhaba",
+  "custom-public-desc-placeholder": "Siya e se na letho ho sebedisa tlhaloso ya kamehla ya boto ya setjhaba"
 }

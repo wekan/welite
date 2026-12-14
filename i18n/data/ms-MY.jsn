@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Memasuki senarai semasa",
   "filter-date-range-invalid": "Pilih tarikh yang sah, dengan tarikh akhir pada atau selepas tarikh mula.",
   "export-all-boards": "Eksport semua papan",
-  "export-all-boards-hint": "Semua papan yang boleh anda eksport dalam satu muat turun: Excel sebagai satu buku kerja dengan helaian bagi setiap papan menggunakan namanya, manakala semua format lain sebagai fail .zip dengan satu fail bagi setiap papan."
+  "export-all-boards-hint": "Semua papan yang boleh anda eksport dalam satu muat turun: Excel sebagai satu buku kerja dengan helaian bagi setiap papan menggunakan namanya, manakala semua format lain sebagai fail .zip dengan satu fail bagi setiap papan.",
+  "custom-private-desc": "Tersuai Peribadi penerangan",
+  "custom-private-desc-placeholder": "Biarkan kosong untuk guna lalai Peribadi penerangan papan",
+  "custom-public-desc": "Tersuai Umum penerangan",
+  "custom-public-desc-placeholder": "Biarkan kosong untuk guna lalai Umum penerangan papan"
 }

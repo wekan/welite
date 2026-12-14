@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "現在のリストに入った日",
   "filter-date-range-invalid": "終了日が開始日以降になる有効な日付を選択してください。",
   "export-all-boards": "すべての ぼーどを えくすぽーと",
-  "export-all-boards-hint": "えくすぽーとけんげんの ある すべての ぼーどを いちどに だうんろーどします。Excelは ひとつの ぶっくに それぞれの ぼーどめいの しーとを つくり、ほかの けいしきは ぼーどごとの ふぁいるを ひとつの .zip に まとめます。"
+  "export-all-boards-hint": "えくすぽーとけんげんの ある すべての ぼーどを いちどに だうんろーどします。Excelは ひとつの ぶっくに それぞれの ぼーどめいの しーとを つくり、ほかの けいしきは ぼーどごとの ふぁいるを ひとつの .zip に まとめます。",
+  "custom-private-desc": "カスタム プライベート 説明",
+  "custom-private-desc-placeholder": "デフォルトを使用する場合は空のままにしてください プライベート ボードの説明",
+  "custom-public-desc": "カスタム 公開 説明",
+  "custom-public-desc-placeholder": "デフォルトを使用する場合は空のままにしてください 公開 ボードの説明"
 }

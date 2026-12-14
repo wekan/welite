@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Nkarhi wo nghena eka nxaxamelo wa sweswi",
   "filter-date-range-invalid": "Hlawula masiku lama faneleke; siku ro hetelela ri fanele ku fana ni ro sungula kumbe ri va endzhaku ka rona.",
   "export-all-boards": "Humesa tibodo hinkwato",
-  "export-all-boards-hint": "Bodo yin'wana na yin'wana leyi u nga yi humesaka, eka ku dawuniloda kun'we: Excel tanihi buku yin'we ya ntirho na tluka eka bodo yin'wana na yin'wana leri thyiweke hi yona, fomati yin'wana na yin'wana tanihi .zip na fayili eka bodo yin'wana na yin'wana."
+  "export-all-boards-hint": "Bodo yin'wana na yin'wana leyi u nga yi humesaka, eka ku dawuniloda kun'we: Excel tanihi buku yin'we ya ntirho na tluka eka bodo yin'wana na yin'wana leri thyiweke hi yona, fomati yin'wana na yin'wana tanihi .zip na fayili eka bodo yin'wana na yin'wana.",
+  "custom-private-desc": "Leyi tsariweke Xa xihundla nhlamuselo",
+  "custom-private-desc-placeholder": "Siya ehandle ku tirhisa leyi tolovelekeke Xa xihundla nhlamuselo ya bodo",
+  "custom-public-desc": "Leyi tsariweke Xa vanhu nhlamuselo",
+  "custom-public-desc-placeholder": "Siya ehandle ku tirhisa leyi tolovelekeke Xa vanhu nhlamuselo ya bodo"
 }

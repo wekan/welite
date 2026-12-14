@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Naatno e doggol gonngol jooni",
   "filter-date-range-invalid": "Suɓo ñalɗe moƴƴe: ñalnde joofirde foti wonde ñalnde fuɗɗoode walla caggal mum.",
   "export-all-boards": "Yaltin alluuje fof",
-  "export-all-boards-hint": "Kala alluwal ngal a waawi yaltinde, e aawtagol gootol: Excel no deftere gootere e hello e kala alluwal innaaɗo e innde mum, kala mbaydi goɗndi no .zip e fiilde e kala alluwal."
+  "export-all-boards-hint": "Kala alluwal ngal a waawi yaltinde, e aawtagol gootol: Excel no deftere gootere e hello e kala alluwal innaaɗo e innde mum, kala mbaydi goɗndi no .zip e fiilde e kala alluwal.",
+  "custom-private-desc": "Suɓaaɗo Keeriiɗo Sifaa",
+  "custom-private-desc-placeholder": "Acu ɗum meere ngam huutoraade sifaa gaddaaɗo Keeriiɗo sifaa tabalde",
+  "custom-public-desc": "Suɓaaɗo Kala neɗɗo Sifaa",
+  "custom-public-desc-placeholder": "Acu ɗum meere ngam huutoraade sifaa gaddaaɗo Kala neɗɗo sifaa tabalde"
 }

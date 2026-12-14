@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Cari siyahıya daxil olma tarixi",
   "filter-date-range-invalid": "Düzgün tarixlər seçin; son tarix başlanğıc tarixi ilə eyni və ya ondan sonra olmalıdır.",
   "export-all-boards": "Bütün lövhələri ixrac edin",
-  "export-all-boards-hint": "İxrac edə bildiyiniz bütün lövhələr bir endirmədə: Excel üçün hər lövhənin adı ilə adlandırılmış bir vərəqi olan vahid iş kitabı, digər formatlar üçün hər lövhəyə bir fayl olmaqla .zip arxivi."
+  "export-all-boards-hint": "İxrac edə bildiyiniz bütün lövhələr bir endirmədə: Excel üçün hər lövhənin adı ilə adlandırılmış bir vərəqi olan vahid iş kitabı, digər formatlar üçün hər lövhəyə bir fayl olmaqla .zip arxivi.",
+  "custom-private-desc": "Xüsusi Şəxsi təsvir",
+  "custom-private-desc-placeholder": "Defolt təsviri istifadə etmək üçün boş buraxın Şəxsi lövhə təsviri",
+  "custom-public-desc": "Xüsusi İctimai təsvir",
+  "custom-public-desc-placeholder": "Defolt təsviri istifadə etmək üçün boş buraxın İctimai lövhə təsviri"
 }

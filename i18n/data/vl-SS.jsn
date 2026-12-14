@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Toegevoegd aan huidige lijst",
   "filter-date-range-invalid": "Kies geldige datums, met de einddatum op of na de begindatum.",
   "export-all-boards": "Alle borden exporteren",
-  "export-all-boards-hint": "Elk bord dat u kunt exporteren, in één download: Excel als één werkmap met een werkblad per bord, genoemd naar dat bord, elk ander formaat als een .zip met een bestand per bord."
+  "export-all-boards-hint": "Elk bord dat u kunt exporteren, in één download: Excel als één werkmap met een werkblad per bord, genoemd naar dat bord, elk ander formaat als een .zip met een bestand per bord.",
+  "custom-private-desc": "Eigen beschrijving voor privé",
+  "custom-private-desc-placeholder": "Laat leeg om de standaardbeschrijving voor privéborden te gebruiken",
+  "custom-public-desc": "Eigen beschrijving voor openbaar",
+  "custom-public-desc-placeholder": "Laat leeg om de standaardbeschrijving voor openbare borden te gebruiken"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Ruà tla lista atuala",
   "filter-date-range-invalid": "Sieljëi dates valides, cun la fin al medemo di dl scumenciamënt o do.",
   "export-all-boards": "Esporté dötes les tofles",
-  "export-all-boards-hint": "Vigni tofl che te pos esporté, te n download: Excel sciöche n liber cun n folio por vigni tofl cun so inom, vigni atr formát sciöche .zip cun n documënt por vigni tofl."
+  "export-all-boards-hint": "Vigni tofl che te pos esporté, te n download: Excel sciöche n liber cun n folio por vigni tofl cun so inom, vigni atr formát sciöche .zip cun n documënt por vigni tofl.",
+  "custom-private-desc": "Descrizion privata persunalisada",
+  "custom-private-desc-placeholder": "Lascia uet per adurvé la descrizion standard dla tofl privata",
+  "custom-public-desc": "Descrizion publica persunalisada",
+  "custom-public-desc-placeholder": "Lascia uet per adurvé la descrizion standard dla tofl publica"
 }

@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Maannakkut allattorsimaffimmut ilanngunneqartoq",
   "filter-date-range-invalid": "Ullut atuuttut toqqakkit; ulloq naggataarutaasoq aallartiffiup ulluanit siusinnerusinnaanngilaq.",
   "export-all-boards": "Ilisarnaatit tamaasa nuussikkit",
-  "export-all-boards-hint": "Ilisarnaatit nuussisinnaasatit tamarmik, aajuineq ataasiinnaq: Excel suliffissatut ataatsitut ilisarnaammut ataatsimut ilitsiummik atiminik ateqartumik, ilusilersuutit allat tamarmik .zip-itut ilisarnaammut ataatsimut fiilimik ataatsimik."
+  "export-all-boards-hint": "Ilisarnaatit nuussisinnaasatit tamarmik, aajuineq ataasiinnaq: Excel suliffissatut ataatsitut ilisarnaammut ataatsimut ilitsiummik atiminik ateqartumik, ilusilersuutit allat tamarmik .zip-itut ilisarnaammut ataatsimut fiilimik ataatsimik.",
+  "custom-private-desc": "Immikkut Nammineq allaaserisaq",
+  "custom-private-desc-placeholder": "Amiiginnarlugu atorumallugu aallaqqaasiuteqartoq Nammineq board-imik allaaserisaq",
+  "custom-public-desc": "Immikkut Tamanut ammasoq allaaserisaq",
+  "custom-public-desc-placeholder": "Amiiginnarlugu atorumallugu aallaqqaasiuteqartoq Tamanut ammasoq board-imik allaaserisaq"
 }

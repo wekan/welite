@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Devedhys a-berth y'n rol a-lemmyn",
   "filter-date-range-invalid": "Dewisewgh dedhyasow ewn, gans an diwedh war an dalleth po war-lergh an dalleth.",
   "export-all-boards": "Esperthi oll an estyll",
-  "export-all-boards-hint": "Pub estyllen a yllowgh esperthi, yn unn iskarg: Excel avel unn lyver ober gans folen rag pub estyllen henwys warlergh, pub furv aral avel .zip gans restren rag pub estyllen."
+  "export-all-boards-hint": "Pub estyllen a yllowgh esperthi, yn unn iskarg: Excel avel unn lyver ober gans folen rag pub estyllen henwys warlergh, pub furv aral avel .zip gans restren rag pub estyllen.",
+  "custom-private-desc": "Personek Privedh deskrifans",
+  "custom-private-desc-placeholder": "Gas gwag rag devnydhya an usadow Privedh deskrifans an bord",
+  "custom-public-desc": "Personek Poblek deskrifans",
+  "custom-public-desc-placeholder": "Gas gwag rag devnydhya an usadow Poblek deskrifans an bord"
 }

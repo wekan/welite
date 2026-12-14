@@ -3193,5 +3193,9 @@
   "filter-date-range-list-entry": "Yn de hjoeddeistige oersjochslist kaam",
   "filter-date-range-invalid": "Kies jildige datums, mei de eindatum op of nei de begjindatum.",
   "export-all-boards": "Alle boerden eksportearje",
-  "export-all-boards-hint": "Elk boerd dat jo eksportearje kinne, yn ien download: Excel as ien wurkmap mei in blêd per boerd mei de namme derfan, elk oar formaat as in .zip mei in bestân per boerd."
+  "export-all-boards-hint": "Elk boerd dat jo eksportearje kinne, yn ien download: Excel as ien wurkmap mei in blêd per boerd mei de namme derfan, elk oar formaat as in .zip mei in bestân per boerd.",
+  "custom-private-desc": "Oanpaste Privee beskriuwing",
+  "custom-private-desc-placeholder": "Leech litte om de standert te brûken Privee boerdbeskriuwing",
+  "custom-public-desc": "Oanpaste Iepenbier beskriuwing",
+  "custom-public-desc-placeholder": "Leech litte om de standert te brûken Iepenbier boerdbeskriuwing"
 }
