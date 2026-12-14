@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Shared WebKit tests
 
+- The shared tray regression verifies that dismissing one notification leaves the other notification intact. It passed in WeLite and Weddy.
+
 - The shared tray regression passed in WeLite and Weddy, verifying that clearing an existing notification’s read timestamp preserves the notification.
 
 - Removed redundant manifest entries for the avatar subpath and History read-scope specs. All eight tests passed in macOS WebKit in WeLite and Weddy.
