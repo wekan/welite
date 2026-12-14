@@ -77,7 +77,7 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
   end;
 
   procedure AddMilestones;
-  var Releases, Assigned, Links:TJSONArray; Release, Plan, Milestone, Assignments, Provenance:TJSONObject;
+  var Releases, Assigned, Links, Order:TJSONArray; Release, Plan, Milestone, Assignments, Provenance, ReleaseGids:TJSONObject;
     CardIndex, ReleaseIndex, AssignmentIndex:Integer; ReleaseId, Gid, Stamp:string;
 
     procedure AddAssignment(const Id:string; Primary:Boolean);
@@ -108,6 +108,7 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
     Releases:=Board.Get('scrumReleases',TJSONArray(nil));
     if Releases=nil then Exit;
     Assignments:=TJSONObject.Create;
+    ReleaseGids:=TJSONObject.Create;
     try
       for CardIndex:=0 to Cards.Count-1 do
       begin
@@ -138,6 +139,7 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
         end;
         while Index.Find(Gid)<>nil do Gid:='release:'+Gid;
         Index.Add(Gid,Tasks.Count);
+        ReleaseGids.Add(ReleaseId,Gid);
         Milestone:=TJSONObject.Create(['gid',Gid,'resource_subtype','milestone','wekan_release_only',True,
           'name',Release.Get('name',''),'notes',Release.Get('notes',''),
           'completed',Release.Get('state','')='released',
@@ -149,7 +151,27 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
         AddDate('plannedEnd','due_on');
         AddDate('releasedAt','completed_at');
       end;
-    finally Assignments.Free; end;
+      for CardIndex:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[CardIndex];
+        AssignmentIndex:=Index.Get(Card.Get('_id',''),-1);
+        Plan:=Card.Get('scrum',TJSONObject(nil));
+        if (AssignmentIndex<0) or (Plan=nil) then Continue;
+        Order:=TJSONArray.Create;
+        Tasks.Objects[AssignmentIndex].Add('wekan_release_order',Order);
+        Gid:=ReleaseGids.Get(Plan.Get('releaseId',''),'');
+        if Gid<>'' then Order.Add(Gid);
+        Assigned:=Plan.Get('releaseIds',TJSONArray(nil));
+        if Assigned<>nil then
+          for AssignmentIndex:=0 to Assigned.Count-1 do
+          begin
+            Stamp:=ReleaseGids.Get(Assigned.Strings[AssignmentIndex],'');
+            if (Stamp<>'') and (Stamp<>Gid) then Order.Add(Stamp);
+          end;
+        if Order.Count=0 then
+          Tasks.Objects[Index.Integers[Card.Get('_id','')]].Delete('wekan_release_order');
+      end;
+    finally ReleaseGids.Free; Assignments.Free; end;
   end;
 
 var K:Integer; Choices:TJSONArray; Entry:TJSONObject;

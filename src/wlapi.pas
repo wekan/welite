@@ -7323,6 +7323,29 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Releases, PlanningCards, DependentTasks: TJSONArray;
   Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
   StartText, EndText, PlanningLosses: string; StartDate, EndDate: TDateTime; Decimal: TFormatSettings;
+  procedure OrderReleases(const TaskId:string; Plan:TJSONObject);
+  var Order, Ids:TJSONArray; SourceTask:TJSONObject; K,L,Position:Integer; ReleaseId:string;
+  begin
+    Ids:=Plan.Get('releaseIds',TJSONArray(nil));
+    if Ids=nil then Exit;
+    SourceTask:=TJSONObject(Tasks.Items[TaskIndex.Integers[TaskId]]);
+    Order:=SourceTask.Get('wekan_release_order',TJSONArray(nil));
+    if Order=nil then Exit;
+    Position:=1;
+    for K:=0 to Order.Count-1 do
+    begin
+      if not (Order.Items[K] is TJSONString) then Continue;
+      ReleaseId:=Order.Strings[K];
+      for L:=Position to Ids.Count-1 do
+        if Ids.Strings[L]=ReleaseId then
+        begin
+          Ids.Delete(L);
+          Ids.Insert(Position,TJSONString.Create(ReleaseId));
+          Inc(Position);
+          Break;
+        end;
+    end;
+  end;
   function AsanaDate(Obj: TJSONObject; const DateKey, TimestampKey: string): string;
   begin
     Result:=Obj.Get(DateKey,'');
@@ -7629,8 +7652,11 @@ begin
       end;
     end;
     for I:=0 to Assignments.Count-1 do
+    begin
+      OrderReleases(Assignments.Names[I],TJSONObject(Assignments.Items[I]));
       PlanningCards.Add(TJSONObject.Create(['_id',Assignments.Names[I],
         'scrum',Assignments.Items[I].Clone]));
+    end;
     if Releases.Count=0 then Board.Delete('scrumTransfer');
     if Title='' then Title:='Asana tasks';
     Board.Add('title',Title);
