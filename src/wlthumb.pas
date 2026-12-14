@@ -2066,6 +2066,8 @@ begin
   end;
 end;
 
+var ActivePdfThumbnails: LongInt;
+
 function RenderPdfThumbnail(Output:TStream; const Path:string; out Size:TPoint; out OutputType:string):Boolean;
 var Dir, Source, Preview, Executable:string; Input, CopyStream:TFileStream;
   Child:TProcess; Started:QWord;
@@ -2078,35 +2080,48 @@ begin
   Executable:=FileSearch('pdftoppm',GetEnvironmentVariable('PATH'),False);
   {$ENDIF}
   if Executable='' then Exit;
-  Dir:=NewTempDir;
-  Source:=IncludeTrailingPathDelimiter(Dir)+'source.pdf';
-  Preview:=IncludeTrailingPathDelimiter(Dir)+'preview';
+  if InterlockedIncrement(ActivePdfThumbnails)>2 then
+  begin
+    InterlockedDecrement(ActivePdfThumbnails);
+    Exit;
+  end;
   try
-    Input:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
     try
-      if (Input.Size=0) or (Input.Size>16*1024*1024) then Exit;
-      CopyStream:=TFileStream.Create(Source,fmCreate);
-      try CopyStream.CopyFrom(Input,Input.Size); finally CopyStream.Free; end;
-    finally Input.Free; end;
-    Child:=TProcess.Create(nil);
-    try
-      Child.Executable:=Executable;
-      {$IFDEF DARWIN}
-      Child.Parameters.AddStrings(['-s','format','png','-Z','512',Source,'--out',Preview+'.png']);
-      {$ELSE}
-      Child.Parameters.AddStrings(['-q','-f','1','-l','1','-singlefile','-scale-to','512','-png',Source,Preview]);
-      {$ENDIF}
-      Started:=GetTickCount64;
-      Child.Execute;
-      while Child.Running and (GetTickCount64-Started<10000) do Sleep(10);
-      if Child.Running then begin Child.Terminate(1); Child.WaitOnExit; Exit; end;
-      if (Child.ExitStatus<>0) or not FileExists(Preview+'.png') then Exit;
-      Result:=RenderAttachmentThumbnail(Output,Preview+'.png','image/png',True,Size,OutputType);
-    finally Child.Free; end;
+      Dir:=NewTempDir;
+      Source:=IncludeTrailingPathDelimiter(Dir)+'source.pdf';
+      Preview:=IncludeTrailingPathDelimiter(Dir)+'preview';
+      try
+        Input:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
+        try
+          if (Input.Size=0) or (Input.Size>16*1024*1024) then Exit;
+          CopyStream:=TFileStream.Create(Source,fmCreate);
+          try CopyStream.CopyFrom(Input,Input.Size); finally CopyStream.Free; end;
+        finally Input.Free; end;
+        Child:=TProcess.Create(nil);
+        try
+          Child.Executable:=Executable;
+          {$IFDEF DARWIN}
+          Child.Parameters.AddStrings(['-s','format','png','-Z','512',Source,'--out',Preview+'.png']);
+          {$ELSE}
+          Child.Parameters.AddStrings(['-q','-f','1','-l','1','-singlefile','-scale-to','512','-png',Source,Preview]);
+          {$ENDIF}
+          Started:=GetTickCount64;
+          Child.Execute;
+          while Child.Running and (GetTickCount64-Started<10000) do Sleep(10);
+          if Child.Running then begin Child.Terminate(1); Child.WaitOnExit; Exit; end;
+          if (Child.ExitStatus<>0) or not FileExists(Preview+'.png') then Exit;
+          Result:=RenderAttachmentThumbnail(Output,Preview+'.png','image/png',True,Size,OutputType);
+        finally Child.Free; end;
+      finally
+        DeleteFile(Preview+'.png');
+        DeleteFile(Source);
+        RemoveDir(Dir);
+      end;
+    except
+      on E: Exception do Result:=False;
+    end;
   finally
-    DeleteFile(Preview+'.png');
-    DeleteFile(Source);
-    RemoveDir(Dir);
+    InterlockedDecrement(ActivePdfThumbnails);
   end;
 end;
 
