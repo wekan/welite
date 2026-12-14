@@ -3364,11 +3364,12 @@ end;
 
 // GET /b/:id/places (weddy.js, another board chosen in the move or copy
 // pop-over): that board's swimlanes and lists, for a user who may change it.
-function PlacesJson(Db: TWLDb; const UserId, BoardId: string; IncludeCards: Boolean; out Json: string): Boolean;
+function PlacesJson(Db: TWLDb; const UserId, BoardId, LinkDestination: string; IncludeCards: Boolean; out Json: string): Boolean;
 var Lanes, Lists, Cards: TWLRows; i: Integer; Part: string;
 begin
   Result := (UserId <> '') and (BoardId <> '') and (Pos(#0, BoardId) = 0) and BoardCanWrite(Db, UserId, BoardId);
   if not Result then Exit;
+  if (LinkDestination <> '') and not BoardCanWrite(Db, UserId, LinkDestination) then Exit(False);
   BoardPlaces(Db, BoardId, '', Lanes, Lists);
   Json := '{"swimlanes":[';
   for i := 0 to High(Lanes) do
@@ -3382,7 +3383,10 @@ begin
   if IncludeCards then
   begin
     Cards := Db.Query('SELECT id,title,listId,swimlaneId,type FROM cards WHERE boardId=' + QuotedStr(BoardId) +
-      ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
+      ' AND archived=0 AND deletedAt IS NULL' + IfThen(LinkDestination <> '',
+        ' AND NOT EXISTS(SELECT 1 FROM cards mirror WHERE mirror.boardId=' + QuotedStr(LinkDestination) +
+        ' AND mirror.type=''cardType-linkedCard'' AND mirror.linkedId=cards.id AND mirror.archived=0 AND mirror.deletedAt IS NULL)', '') +
+      ' ORDER BY sort,id;');
     Json := Json + ',"cards":[';
     for i := 0 to High(Cards) do
       Json := Json + IfThen(i > 0, ',', '') + '{"_id":"' + StringToJSONString(Cards[i][0]) +
@@ -18608,7 +18612,7 @@ begin
           if not (LinkBody is TJSONObject) or ((P[4]='linked-cards') and (TJSONObject(LinkBody).Get('linkedId','')='')) then
             SendJsonAnswer(Response,400,'{"error":"invalid-linked-card"}')
           else CreateLinkedRestCard(T.Db,Response,S.UserId,P[1],P[3],
-            TJSONObject(LinkBody).Get('swimlaneId',''),TJSONObject(LinkBody).Get('linkedId',''),P[4]='linked-boards');
+            TJSONObject(LinkBody).Get('swimlaneId',''),TJSONObject(LinkBody).Get('linkedId',''),P[4]='linked-boards',True);
         finally LinkBody.Free;end;
       end;
       Exit;
@@ -18639,7 +18643,7 @@ begin
     if (Length(P) = 3) and (P[2] = 'places') and ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) then
     begin
       Result := True;
-      if PlacesJson(T.Db, S.UserId, P[1], Request.QueryFields.Values['cards'] = '1', Content) then SendJsonAnswer(Response, 200, Content)
+      if PlacesJson(T.Db, S.UserId, P[1], Request.QueryFields.Values['linkDestination'], Request.QueryFields.Values['cards'] = '1', Content) then SendJsonAnswer(Response, 200, Content)
       else SendJsonAnswer(Response, 403, '{"error":"Board access forbidden"}');
     end;
     // addMemberPopup's search: GET /b/:id/members/search?q=, for a board admin.

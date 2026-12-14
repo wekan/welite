@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Prevent duplicate mirrors in the card composer. Shared macOS WebKit coverage verifies that the picker hides already-mirrored sources and simultaneous submissions create only one mirror.
+
 - Filter the linked-card picker by swimlane and list, and sort card titles alphabetically with natural numeric ordering. Shared macOS WebKit coverage checks both filters, the sort order, and selection resets when the source board changes.
 
 - Link whole boards from the card composer. The Link button and Done with an empty card selection can create a board link. Shared macOS WebKit tests verify creation, duplicate prevention, and self-link prevention.

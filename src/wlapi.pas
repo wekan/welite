@@ -587,7 +587,7 @@ procedure ApiSwimlaneDelete(aRequest: TRequest; aResponse: TResponse); // DELETE
 
 // A list soft-deleted with its cards in one batch (lists.softRemove).
 function SoftRemoveViewList(const T:TWLTenant;const UserId,BoardId,ListId:string;out Error:string; RequireLive:Boolean=False):Integer;
-procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False);
+procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 
 implementation
 uses wlmodels,wlstore,wlanon,wlsjson,Math,StrUtils,csvdocument,wlfold,wlcfjson,wlcfpol,wlpath,wlcfspec,wlselscp,wlcolors,wlposhis,wlrevoke,wlautsrc,wli18n,wllocale,wlselect,wlferr,wlwhurl,wlhtml,wlshared,wlattdel,wlroutes,wlrules,wlchhist,wlcsvexp,wlxlsxexp,zipper,wlh5,wlthumb,Types,wlzipimp,wlpdfidx,wlvikexp,wloutlineexp,wlkanriexp,wltrelloexp,wldeckexp,wlkanbexp,wlissueexp,wlasanaexp,wlzenkexp,DOM,XMLRead,RegExpr,wlcrypt,wlchedit,wlchtxt;
@@ -21814,7 +21814,7 @@ begin
   finally Body.Free;Reply.Free;end;
 end;
 
-procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False);
+procedure CreateLinkedRestCard(Db:TWLDb;Response:TResponse;const Actor,BoardId,ListId,Lane,LinkedId:string; BoardLink:Boolean=False; Composer:Boolean=False);
 var Rows:TWLRows;Source,Title,Id,Board,ListKey,LaneKey,Scope,Placement,Permission,Stamp,Sql,Bindings,LinkedType,DuplicateGuard:string;
   Policy:TFieldPolicy;Selector:TSelectionScope;I:Integer;
   function WritePermission(const BoardKey:string):string;
@@ -21865,20 +21865,32 @@ begin
     Scope:='SELECT 1 FROM cards WHERE '+Scope;
     Permission:=WritePermission(Source)+' AND '+WritePermission(BoardId);
   end;
-  if BoardLink and (Length(Db.Query(Scope+';'))=0) then begin SendJson(Response,'{}');Exit;end;
+  if Composer and not BoardLink then
+    DuplicateGuard:=' AND NOT EXISTS(SELECT 1 FROM cards WHERE boardId='+Board+
+      ' AND type=''cardType-linkedCard'' AND linkedId='+QuotedStr(LinkedId)+' AND archived=0 AND deletedAt IS NULL)';
+  if (DuplicateGuard<>'') and (Length(Db.Query('SELECT 1 WHERE 1'+DuplicateGuard+';'))=0) then
+  begin
+    if BoardLink then SendJson(Response,'{}')
+    else SendJson(Response,'{"error":"invalid-linked-card"}',409);
+    Exit;
+  end;
   Rows:=Db.Query('SELECT 1 WHERE '+Placement+' AND EXISTS('+Scope+');');
   if Length(Rows)<>1 then begin SendJson(Response,'{"error":"invalid-linked-card"}',400);Exit;end;
   Id:=NewId;Stamp:=QuotedStr(NowIso);
   Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+Placement+
     ' AND EXISTS('+Scope+' AND COALESCE(title,'''')='+QuotedStr(Title)+
-    ') THEN 1 ELSE json(''Linked card scope changed'') END; '+
+    ')'+DuplicateGuard+' THEN 1 ELSE json(''Linked card scope changed'') END; '+
     CardCreateSql(Db,BoardId,ListId,Lane,Id,Actor,Title,'','NULL',
       '(SELECT count(*) FROM cards WHERE listId='+ListKey+' AND boardId='+Board+
       ' AND archived=0 AND deletedAt IS NULL)',LinkedId,'',LinkedType)+InitializeSharedAssignments(Db,BoardId,Id,True,True)+'COMMIT;';
   if not Db.Exec(Sql) then
   begin
     Db.Exec('ROLLBACK;');
-    if BoardLink and (Length(Db.Query('SELECT 1 WHERE 1'+DuplicateGuard+';'))=0) then SendJson(Response,'{}')
+    if (DuplicateGuard<>'') and (Length(Db.Query('SELECT 1 WHERE 1'+DuplicateGuard+';'))=0) then
+    begin
+      if BoardLink then SendJson(Response,'{}')
+      else SendJson(Response,'{"error":"invalid-linked-card"}',409);
+    end
     else SendError(Response,500,'Could not create linked card');
     Exit;
   end;
