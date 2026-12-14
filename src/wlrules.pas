@@ -4367,6 +4367,13 @@ begin
     403: Result:=-1;
     else Result:=-2;
   end;
+  if (Result=1) and (Direction='restore') then
+    try
+      RecordHistoryRow(Db,UserId,BoardId,'checklist',ChecklistId,'checklists','restored',
+        TJSONObject(Source),TJSONObject(Destination),Str(Row,'_id'),UserId,DestinationCard);
+    except
+      // History never fails the restore it records.
+    end;
 end;
 
 function ReplayChecklistItemPosition(Db:TWLDb; const UserId,BoardId,ItemId,Direction:string;
@@ -4481,7 +4488,7 @@ begin
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(ReplayChecklistItemLifecycle(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction, Direction='redo'));
   Field := Str(TJSONObject(Content), 'field');
-  if (EntityType='checklist') and (Group='checklists') and (Field='checklistCard') and (Direction<>'restore') then
+  if (EntityType='checklist') and (Group='checklists') and (Field='checklistCard') then
     Exit(ReplayChecklistCard(Db,UserId,BoardId,EntityId,Direction,Row,Readable));
   if (EntityType='checklistItem') and (Group='checklists') and (Field='checklistPosition') then
     Exit(ReplayChecklistItemPosition(Db,UserId,BoardId,EntityId,Direction,Row,Readable));

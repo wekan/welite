@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Restore a whole checklist move between cards on the same board from the History page. The shared macOS WebKit test passed in both apps and confirmed that checklist items follow and a restore entry records both cards.
+
 - Undo and redo whole checklist moves between cards on the same board. The shared macOS WebKit test passed in both apps and confirmed that the items follow the checklist.
 
 - Moving a whole checklist to another card on the same board records the source and destination in History. The shared macOS WebKit test passed in both apps.

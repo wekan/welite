@@ -19115,7 +19115,7 @@ begin
                 (CanRestoreRule or (Values.Objects['document'].Get('userId','')=S.UserId))))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklist') and
             (RowGroup = 'checklists') and
-            ((RowField = 'title') or (RowField = 'dueAt') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems') or (RowField = 'showChecklistAtMinicard') or
+            ((RowField = 'checklistCard') or (RowField = 'title') or (RowField = 'dueAt') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems') or (RowField = 'showChecklistAtMinicard') or
              ((Row.Get('changeType','')='removed') and (Values<>nil) and
                (Values.Find('document') is TJSONObject) and (Values.Objects['document'].Find('items') is TJSONArray)) or
              ((RowField = ChecklistTextHistoryField) and ReadChecklistTextEntries(Values, Row.Get('boardId', ''),
