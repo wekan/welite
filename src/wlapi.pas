@@ -11692,7 +11692,7 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
 function PivotalImport(const Source: TJSONData): TJSONObject;
 var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards: TJSONArray;
-  I,J,K,P: Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
+  I,J,K,P,TaskIndex: Integer; TaskStatuses:array of Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
   Unfinished,Seen:TStringList; HasStoryPoints:Boolean; Estimate:Double; Decimal:TFormatSettings; PriorityPattern:TRegExpr;
   function StoryCell(Column:Integer):string;
   begin
@@ -11760,6 +11760,12 @@ begin
       I:=0;
       if not SameText(Cell('Title'),'Title') or not SameText(Cell('Current State'),'Current State') then
         raise EConvertError.Create('Missing Pivotal Tracker CSV columns');
+      for J:=0 to Csv.ColCount[0]-1 do
+        if SameText(Trim(Csv.Cells[J,0]),'Task Status') then
+        begin
+          SetLength(TaskStatuses,Length(TaskStatuses)+1);
+          TaskStatuses[High(TaskStatuses)]:=J;
+        end;
       Board:=TJSONObject.Create(['title','Pivotal Tracker stories']); Result.Add('board',Board);
       Authors:=TJSONObject.Create; Result.Add('importedAuthors',Authors);
       Lists:=TJSONArray.Create; Board.Add('lists',Lists);
@@ -11855,22 +11861,23 @@ begin
           if Key='' then Continue;
           AddNamed(Labels,Key,'name',Key); Tags.Add(Key);
         end;
-        CheckId:='';
+        CheckId:=''; TaskIndex:=0;
         for J:=0 to Csv.ColCount[0]-1 do
         begin
           Key:=Trim(Csv.Cells[J,0]); Note:=StoryCell(J);
-          if Note='' then Continue;
           if SameText(Key,'Task') then
           begin
+            Inc(TaskIndex);
+            if Note='' then Continue;
             if CheckId='' then
             begin
               CheckId:=Id+':tasks';
               Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title','Tasks','sort',0]));
             end;
             Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(J),'checklistId',CheckId,'title',Note,
-              'sort',J,'isFinished',SameText(Csv.Cells[J+1,0],'Task Status') and SameText(Trim(Csv.Cells[J+1,I]),'completed')]));
+              'sort',J,'isFinished',(TaskIndex<=Length(TaskStatuses)) and SameText(StoryCell(TaskStatuses[TaskIndex-1]),'completed')]));
           end
-          else if SameText(Key,'Comment') then
+          else if (Note<>'') and SameText(Key,'Comment') then
           begin
             Comment:=TJSONObject.Create(['_id',Id+':comment:'+IntToStr(J),'cardId',Id,'text',Note]);
             Comments.Add(Comment);
