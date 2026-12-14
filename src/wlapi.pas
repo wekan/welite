@@ -7315,7 +7315,7 @@ end;
 
 function AsanaImport(const Source: TJSONData; IncludeScrum:Boolean=True): TJSONObject;
 var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
-  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields: TJSONArray;
+  Lists, Cards, Labels, Comments, Checks, Items, Definitions, Tags, Fields, Dependencies: TJSONArray;
   Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
   Releases, PlanningCards, DependentTasks: TJSONArray;
   Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
@@ -7405,6 +7405,11 @@ begin
       Id:=Task.Get('gid','');
       if (Id='') or (Trim(Task.Get('name',''))='') then raise EConvertError.Create('Invalid Asana task identity');
       if TaskIndex.Find(Id)=nil then TaskIndex.Add(Id,I);
+    end;
+    for I:=0 to Tasks.Count-1 do
+    begin
+      Task:=TJSONObject(Tasks.Items[I]);
+      Id:=Task.Get('gid','');
       Data:=Task.Find('dependents');
       if Data is TJSONArray then
         for J:=0 to Data.Count-1 do
@@ -7435,6 +7440,25 @@ begin
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Task.Get('name',''),
         'description',Task.Get('notes',''),'dueComplete',Task.Get('completed',False),'sort',I]);
       Cards.Add(Card);
+      Entry:=ChildObject(Task,'parent');
+      if Entry<>nil then
+      begin
+        Name:=Entry.Get('gid','');
+        if (Name<>'') and (Name<>Id) and (TaskIndex.Find(Name)<>nil) then Card.Add('parentId',Name);
+      end;
+      Data:=Task.Find('dependencies');
+      if Data is TJSONArray then
+      begin
+        Dependencies:=TJSONArray.Create;
+        Card.Add('cardDependencies',Dependencies);
+        for J:=0 to Data.Count-1 do
+        begin
+          if not (Data.Items[J] is TJSONObject) then Continue;
+          Name:=TJSONObject(Data.Items[J]).Get('gid','');
+          if (Name='') or (Name=Id) or (TaskIndex.Find(Name)=nil) then Continue;
+          Dependencies.Add(TJSONObject.Create(['cardId',Name,'type','is-blocked-by']));
+        end;
+      end;
       Entry:=ChildObject(Task,'assignee');
       if Entry<>nil then
       begin
@@ -7466,14 +7490,19 @@ begin
         AddNamed(Labels,FieldId,'name',Name,''); Tags.Add(FieldId);
       end;
       Data:=Task.Find('subtasks');
-      if (Data is TJSONArray) and (Data.Count>0) then
+      if Data is TJSONArray then
       begin
-        CheckId:=Id+':subtasks';
-        Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title','Subtasks','sort',0]));
+        CheckId:='';
         for J:=0 to Data.Count-1 do
         begin
           if not (Data.Items[J] is TJSONObject) then Continue;
           Entry:=TJSONObject(Data.Items[J]);
+          if TaskIndex.Find(Entry.Get('gid',''))<>nil then Continue;
+          if CheckId='' then
+          begin
+            CheckId:=Id+':subtasks';
+            Checks.Add(TJSONObject.Create(['_id',CheckId,'cardId',Id,'title','Subtasks','sort',0]));
+          end;
           Items.Add(TJSONObject.Create(['_id',CheckId+':'+IntToStr(J),'checklistId',CheckId,
             'title',Entry.Get('name',''),'isFinished',Entry.Get('completed',False),'sort',J]));
         end;

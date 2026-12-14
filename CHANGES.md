@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- Asana imports preserve parent links and blockers. Subtasks already imported as cards are skipped in checklists, while checklist-only subtasks retain their completion state. All three shared Asana import tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/30b54bcd495a201e917f3a788a3c484e68d4a9f3).
+
 - The Asana import form can omit Scrum planning while keeping milestones and their blockers as cards. Both Asana import cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e79cc4a98df3959259c1633094d629269be9649c).
 
 - The Asana import report now explains missing blockers, overlapping milestone assignments and omitted milestone dates. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/45dc3cf841317bd91d387d2b2c334039923252a5).
