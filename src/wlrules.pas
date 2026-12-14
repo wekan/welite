@@ -4141,8 +4141,8 @@ begin
 end;
 
 function RestoreChildField(Db: TWLDb; const UserId: string; Row: TJSONObject; Readable: THistoryScope; const Direction: string = 'restore'): Integer;
-var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue: string;
-  Items: TWLRows; Before: TJSONObject;
+var Content, Value, Expected: TJSONData; BoardId, CardId, EntityId, EntityType, Group, Field, TableName, Scope, CurrentValue, OldValue, NewValue, ExpectedDate: string;
+  Items: TWLRows; Before: TJSONObject; Stamp: TDateTime;
 begin
   BoardId := Str(Row, 'boardId');
   if not Readable.Readable(Row) or not BoardCanWrite(Db, UserId, BoardId) then Exit(-1);
@@ -4166,14 +4166,19 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
-  if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title')) then TableName := 'checklist_items'
+  if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title') or (Field = 'dueAt')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
-    ((Field = 'title') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
+    ((Field = 'title') or (Field = 'dueAt') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
   else if (EntityType = 'comment') and (Field = 'text') then TableName := 'card_comments'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');
   if Value = nil then Exit(0);
-  if (Field = 'title') or (Field = 'text') then
+  if Field = 'dueAt' then
+  begin
+    if (Group <> 'checklists') or not HistoryDateLiteral(Content, Field, NewValue) then Exit(0);
+    CurrentValue := 'dueAt';
+  end
+  else if (Field = 'title') or (Field = 'text') then
   begin
     if (Value.JSONType <> jtString) or (Trim(Value.AsString) = '') or (Pos(#0, Value.AsString) > 0) then Exit(0);
     NewValue := Q(Value.AsString);
@@ -4196,9 +4201,15 @@ begin
       ' AND l.id=checklist_items.checklistId AND (l.boardId IS NULL OR l.boardId=' + Q(BoardId) + '))';
   Items := Db.Query('SELECT ' + CurrentValue + ' FROM ' + TableName + ' WHERE ' + Scope + ';');
   if Length(Items) <> 1 then Exit(0);
-  if (Field = 'title') or (Field = 'text') then OldValue := Q(Items[0][0])
+  if Field = 'dueAt' then OldValue := IfThen(Items[0][0] = '', 'NULL', Q(Items[0][0]))
+  else if (Field = 'title') or (Field = 'text') then OldValue := Q(Items[0][0])
   else OldValue := IfThen(Items[0][0] = '1', '1', '0');
-  if Direction <> 'restore' then
+  if (Direction <> 'restore') and (Field = 'dueAt') then
+  begin
+    if not HistoryDateLiteral(Expected, Field, ExpectedDate) then Exit(0);
+    if ExpectedDate <> OldValue then Exit(-2);
+  end
+  else if Direction <> 'restore' then
   begin
     if not (Expected is TJSONObject) or (Str(TJSONObject(Expected), 'field') <> Field) then Exit(0);
     Expected := TJSONObject(Expected).Find('value');
@@ -4209,7 +4220,7 @@ begin
     end
     else if Expected.AsString <> Items[0][0] then Exit(-2);
   end;
-  Scope := Scope + ' AND ' + CurrentValue + '=' + OldValue;
+  Scope := Scope + ' AND ' + CurrentValue + IfThen(Field = 'dueAt', ' IS ', '=') + OldValue;
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE ' +
     Scope + ') THEN 1 ELSE json(''Card entry changed'') END; UPDATE ' + TableName + ' SET ' + Field + '=' +
     NewValue + ',modifiedAt=' + Q(NowIso) + ' WHERE ' + Scope + '; COMMIT;') then
@@ -4219,7 +4230,17 @@ begin
     Exit(0);
   end;
   if Direction <> 'restore' then Exit(1);
-  if (Field = 'title') or (Field = 'text') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
+  if Field = 'dueAt' then
+  begin
+    Before := TJSONObject.Create(['field', Field]);
+    if TryISO8601ToDate(Items[0][0], Stamp, True) then
+    begin
+      Before.Add('value', DateTimeToUnix(Stamp, True) * 1000 + MilliSecondOf(Stamp));
+      Before.Add('isDate', True);
+    end
+    else Before.Add('value', TJSONNull.Create);
+  end
+  else if (Field = 'title') or (Field = 'text') then Before := TJSONObject.Create(['field', Field, 'value', Items[0][0]])
   else Before := TJSONObject.Create(['field', Field, 'value', OldValue = '1']);
   try
     try
