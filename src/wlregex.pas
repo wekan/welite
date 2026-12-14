@@ -2192,13 +2192,14 @@ var
     MaxExpandedCells=1000000;
     MaxExpandedCaptureRecords=8192;
   type
+    TLiteralBranches=array of array of SizeInt;
     TLiteralRun=record
       Scalar:Integer;
       Minimum,Maximum:SizeInt;
       Lazy:Boolean;
+      Branches:TLiteralBranches;
     end;
     TLiteralRuns=array of TLiteralRun;
-    TLiteralBranches=array of TLiteralRuns;
     TAtom=record
       Alternatives:TLiteralBranches;
       Literal:Integer;
@@ -2239,23 +2240,88 @@ var
       Finish,Cursor,SearchAt,Found,ByteAt,MatchEnd,SuffixIndex,QuoteEnd:SizeInt;
     NewlineScalar:Integer;
     Text:string;
-    Branch:TLiteralRuns;
-    RunIndex:SizeInt;
-    BranchEnds,RunEnds:TPositions;
+    LiteralRuns:TLiteralRuns;
+    LiteralSuffix,LiteralMatches:TPositions;
     CaselessMode,StartAnchor,EndAnchor,AbsoluteStart,AbsoluteEnd,MultilineMode,FixedWidth,UnicodeProperties,AnyCRLF,SearchAnchor,GroupSearchAnchor:Boolean;
 
-    function AtomMinimumWidth(const Member:TAtom):Int64;
-    var Run:TLiteralRun;
-      Branch:TLiteralRuns;
+    function LiteralBranchWidth(const Branches:TLiteralBranches):Int64;
+    var Branch:TPositions;
+      RunIndex:SizeInt;
       Width:Int64;
     begin
-      if Member.Kind<>'E' then Exit(Int64(Member.Minimum)*Member.GroupWidth);
       Result:=LastPosition;
-      for Branch in Member.Alternatives do
+      for Branch in Branches do
       begin
         Width:=0;
-        for Run in Branch do Inc(Width,Run.Minimum);
+        for RunIndex in Branch do Inc(Width,LiteralRuns[RunIndex].Minimum);
         Result:=Min(Result,Width);
+      end;
+    end;
+
+    function AtomMinimumWidth(const Member:TAtom):Int64;
+    begin
+      if Member.Kind='E' then Exit(LiteralBranchWidth(Member.Alternatives));
+      Result:=Int64(Member.Minimum)*Member.GroupWidth;
+    end;
+
+    procedure MatchLiteralBranches(const Branches:TLiteralBranches; const Suffix:TPositions; out Matches:TPositions);
+    var Branch:TPositions;
+      Term:TLiteralRun;
+      BranchEnds,RunEnds,Temp,NearestEnd:TPositions;
+      RunIndex, Index, Finish, RunLength, LowFinish, HighFinish:SizeInt;
+    begin
+      Matches:=nil;
+      SetLength(Matches,LastPosition+1);
+      SetLength(BranchEnds,LastPosition+1);
+      SetLength(NearestEnd,LastPosition+1);
+      for Branch in Branches do
+      begin
+        Move(Suffix[0],BranchEnds[0],Length(Suffix)*SizeOf(SizeInt));
+        for RunIndex:=High(Branch) downto 0 do
+        begin
+          Term:=LiteralRuns[Branch[RunIndex]];
+          if Term.Branches<>nil then
+            MatchLiteralBranches(Term.Branches,BranchEnds,RunEnds)
+          else
+          begin
+            SetLength(RunEnds,LastPosition+1);
+            Finish:=0;
+            if Term.Lazy then
+              for Index:=LastPosition downto 1 do
+              begin
+                if BranchEnds[Index]<>0 then Finish:=Index;
+                NearestEnd[Index]:=Finish;
+              end
+            else
+              for Index:=1 to LastPosition do
+              begin
+                if BranchEnds[Index]<>0 then Finish:=Index;
+                NearestEnd[Index]:=Finish;
+              end;
+            RunLength:=0;
+            FillChar(RunEnds[0],Length(RunEnds)*SizeOf(SizeInt),0);
+            for Index:=LastPosition-1 downto 1 do
+            begin
+              Finish:=Scalars[Index];
+              if CaselessMode then Finish:=FoldScalar(Finish);
+              if Finish=Term.Scalar then Inc(RunLength)
+              else RunLength:=0;
+              if RunLength<Term.Minimum then Continue;
+              LowFinish:=Index+Term.Minimum;
+              HighFinish:=Index+Min(RunLength,Term.Maximum);
+              if Term.Lazy then Finish:=NearestEnd[LowFinish]
+              else Finish:=NearestEnd[HighFinish];
+              if (Finish>=LowFinish) and (Finish<=HighFinish) then
+                RunEnds[Index]:=BranchEnds[Finish];
+            end;
+          end;
+          Temp:=BranchEnds;
+          BranchEnds:=RunEnds;
+          RunEnds:=Temp;
+          Temp:=nil;
+        end;
+        for Index:=1 to LastPosition do
+          if Matches[Index]=0 then Matches[Index]:=BranchEnds[Index];
       end;
     end;
 
@@ -2558,46 +2624,64 @@ var
     // A group of literal sequences is one variable-width atom. This
     // preserves branch order without expanding each run into scalar atoms.
     procedure ReadLiteralRunAlternatives;
-    var BeginAt, SavedSpecialCount, SavedQuoteEnd, RunIndex:SizeInt;
-      Runs:TLiteralRuns;
+    var BeginAt, SavedSpecialCount, SavedQuoteEnd, FirstRun:SizeInt;
       Branches:TLiteralBranches;
-      Parsed:Boolean;
+
+      function ReadBranches(out Parsed:TLiteralBranches; Nesting:Integer):Boolean;
+      var Branch:TPositions;
+        Term:TLiteralRun;
+        RunIndex:SizeInt;
+      begin
+        Parsed:=nil;
+        Branch:=nil;
+        if Nesting>16 then Exit(False);
+        while At<=Length(Pattern) do
+        begin
+          Term.Branches:=nil;
+          if Copy(Pattern,At,3)='(?:' then
+          begin
+            Inc(At,3);
+            if not ReadBranches(Term.Branches,Nesting+1) then Exit(False);
+            Inc(At);
+            Term.Minimum:=LiteralBranchWidth(Term.Branches);
+          end
+          else
+          begin
+            if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') or (Atom.Minimum<1) then Exit(False);
+            Term.Scalar:=Atom.Literal;
+            Term.Minimum:=Atom.Minimum;
+            Term.Maximum:=Atom.Maximum;
+            Term.Lazy:=Atom.Lazy;
+          end;
+          RunIndex:=Length(LiteralRuns);
+          SetLength(LiteralRuns,RunIndex+1);
+          LiteralRuns[RunIndex]:=Term;
+          SetLength(Branch,Length(Branch)+1);
+          Branch[High(Branch)]:=RunIndex;
+          if (At<=Length(Pattern)) and (Pattern[At] in ['|',')']) then
+          begin
+            SetLength(Parsed,Length(Parsed)+1);
+            Parsed[High(Parsed)]:=Branch;
+            Branch:=nil;
+            if Pattern[At]=')' then Exit(True);
+            Inc(At);
+          end;
+        end;
+        Result:=False;
+      end;
+
     begin
-      Parsed:=False;
+      if (At>Length(Pattern)) or (PosEx('|',Pattern,At)=0) or (Length(Atoms)>=MaxAtoms) then Exit;
       BeginAt:=At;
       SavedSpecialCount:=SpecialCount;
       SavedQuoteEnd:=QuoteEnd;
-      if (At>Length(Pattern)) or (PosEx('|',Pattern,At)=0) or (Length(Atoms)>=MaxAtoms) then Exit;
-      Runs:=nil;
-      repeat
-        if (Copy(Pattern,At,2)=#92+'Q') or not ReadAtom or (Atom.Kind<>'L') or (Atom.Minimum<1) then Break;
-        RunIndex:=Length(Runs);
-        SetLength(Runs,RunIndex+1);
-        Runs[RunIndex].Scalar:=Atom.Literal;
-        Runs[RunIndex].Minimum:=Atom.Minimum;
-        Runs[RunIndex].Maximum:=Atom.Maximum;
-        Runs[RunIndex].Lazy:=Atom.Lazy;
-        if not (Copy(Pattern,At,1)='|') and not (Copy(Pattern,At,1)=')') then
-        begin
-          if At>Length(Pattern) then Break;
-          Continue;
-        end;
-        SetLength(Branches,Length(Branches)+1);
-        Branches[High(Branches)]:=Runs;
-        Runs:=nil;
-        if Pattern[At]=')' then
-        begin
-          Parsed:=Length(Branches)>1;
-          Break;
-        end;
-        Inc(At);
-        if At>Length(Pattern) then Break;
-      until False;
-      if not Parsed then
+      FirstRun:=Length(LiteralRuns);
+      if not ReadBranches(Branches,0) or (Length(Branches)<2) then
       begin
         At:=BeginAt;
         SpecialCount:=SavedSpecialCount;
         QuoteEnd:=SavedQuoteEnd;
+        SetLength(LiteralRuns,FirstRun);
         Exit;
       end;
       Atom.Kind:='E';
@@ -3334,59 +3418,16 @@ var
       end;
       if Atom.Kind='E' then
       begin
-        FillChar(Ends[0],Length(Ends)*SizeOf(SizeInt),0);
-        SetLength(BranchEnds,LastPosition+1);
-        SetLength(RunEnds,LastPosition+1);
-        // Work backward through each branch while retaining the position
-        // where that branch joins the rest of the expression.
-        for Branch in Atom.Alternatives do
+        SetLength(LiteralSuffix,LastPosition+1);
+        for Index:=1 to LastPosition do
+          if FollowingEnds[Index]<>0 then LiteralSuffix[Index]:=Index
+          else LiteralSuffix[Index]:=0;
+        MatchLiteralBranches(Atom.Alternatives,LiteralSuffix,LiteralMatches);
+        for Index:=1 to LastPosition do
         begin
-          for Index:=1 to LastPosition do
-            if FollowingEnds[Index]<>0 then BranchEnds[Index]:=Index
-            else BranchEnds[Index]:=0;
-          for RunIndex:=High(Branch) downto 0 do
-          begin
-            Finish:=0;
-            if Branch[RunIndex].Lazy then
-              for Index:=LastPosition downto 1 do
-              begin
-                if BranchEnds[Index]<>0 then Finish:=Index;
-                Nearest[Index]:=Finish;
-              end
-            else
-              for Index:=1 to LastPosition do
-              begin
-                if BranchEnds[Index]<>0 then Finish:=Index;
-                Nearest[Index]:=Finish;
-              end;
-            MemberIndex:=0;
-            FillChar(RunEnds[0],Length(RunEnds)*SizeOf(SizeInt),0);
-            for Index:=LastPosition-1 downto 1 do
-            begin
-              Finish:=Scalars[Index];
-              if CaselessMode then Finish:=FoldScalar(Finish);
-              if Finish=Branch[RunIndex].Scalar then Inc(MemberIndex)
-              else MemberIndex:=0;
-              if MemberIndex<Branch[RunIndex].Minimum then Continue;
-              LowFinish:=Index+Branch[RunIndex].Minimum;
-              HighFinish:=Index+Min(MemberIndex,Branch[RunIndex].Maximum);
-              if Branch[RunIndex].Lazy then Finish:=Nearest[LowFinish]
-              else Finish:=Nearest[HighFinish];
-              if (Finish>=LowFinish) and (Finish<=HighFinish) then
-                RunEnds[Index]:=BranchEnds[Finish];
-            end;
-            Swap:=BranchEnds;
-            BranchEnds:=RunEnds;
-            RunEnds:=Swap;
-            Swap:=nil;
-          end;
-          for Index:=1 to LastPosition-1 do
-          begin
-            Finish:=BranchEnds[Index];
-            if (Ends[Index]<>0) or (Finish=0) then Continue;
-            Ends[Index]:=FollowingEnds[Finish];
-            if Length(Choices)>0 then Choices[AtomIndex][Index]:=Finish;
-          end;
+          Finish:=LiteralMatches[Index];
+          Ends[Index]:=FollowingEnds[Finish];
+          if Length(Choices)>0 then Choices[AtomIndex][Index]:=Finish;
         end;
         Swap:=FollowingEnds;
         FollowingEnds:=Ends;
