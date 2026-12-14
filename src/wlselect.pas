@@ -1140,10 +1140,10 @@ begin
             if TableName='checklists' then Scope:=EqualField(Row,'cardId');
             if TableName='checklist_items' then Scope:=EqualField(Row,'checklistId');
             Expr:='';
-            // REST swimlane copies keep the original list and card sort values.
+            // REST container copies keep card sort values, and swimlane copies keep list sort values.
             if (Scope<>'') and (Row.Find('sort')<>nil) and
-              not (((TableName='lists') or (TableName='cards')) and (SelectedLane<>'') and
-                (Params.Values['activeCardsOnly']='1')) then
+              not ((Params.Values['activeCardsOnly']='1') and
+                ((TableName='cards') or ((TableName='lists') and (SelectedLane<>'')))) then
               Expr:='(SELECT COALESCE(MAX(sort),-1)+1 FROM '+TableName+' WHERE '+Scope+')';
             if RestCopy and TryStrToInt64(Position,PositionIndex) and (PositionIndex>=0) and (Params.Values['neighbor']='') and
               (((TableName='cards') and (Id=SelectedCard)) or
