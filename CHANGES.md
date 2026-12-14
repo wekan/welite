@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render at-risk minicard warning icons. Shared macOS WebKit coverage verifies that overdue cards show a warning triangle and completing the due date removes it.
+
 - Render class-of-service and WSJF minicard icons. The shared macOS WebKit test passed in both apps for regular cards and readable linked cards.
 
 - Verify all six Persian minicard checklist fold variants after the browser goes offline, returns online and reloads the board. The shared macOS WebKit test passed in both apps.
