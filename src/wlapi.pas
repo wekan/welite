@@ -18743,6 +18743,7 @@ begin
           SortSql:='(SELECT COALESCE(MAX(sort),-1)+1 FROM lists WHERE boardId='+Board+')';
         Sql:=Sql+'INSERT INTO lists(id,boardId,swimlaneId,title,sort,createdAt) VALUES('+QuotedStr(DefaultList)+
           ','+Board+','+QuotedStr(IfThen(TargetBoard<>'',DefaultLane,TargetLane))+',''Default'','+SortSql+','+Stamp+'); ';
+        Sql:=Sql+ImportedListCredential(DefaultList);
       end;
       OrderRows(2);
       for J:=0 to RowOrder.Count-1 do
