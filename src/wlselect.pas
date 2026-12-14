@@ -13,7 +13,7 @@ procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
   Position:Int64;out NewId:string):Boolean;
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
-  out CopyId:string; ReuseList:Boolean=False):Boolean;
+  out CopyId:string; RestEndpoint:Boolean=False):Boolean;
 implementation
 uses StrUtils,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
 type EInvalidSelection=class(Exception);
@@ -1110,9 +1110,11 @@ begin
               Expr:='(SELECT COALESCE(MAX(sort),-1)+1 FROM '+TableName+' WHERE '+Scope+')';
             if RestCopy and TryStrToInt64(Position,PositionIndex) and (PositionIndex>=0) and (Params.Values['neighbor']='') and
               (((TableName='cards') and (Id=SelectedCard)) or
-               ((TableName='lists') and (Id=SelectedList))) then
+               ((TableName='lists') and (Id=SelectedList)) or
+               ((TableName='swimlanes') and (Id=SelectedLane))) then
             begin
-              CardSort:=' FROM '+TableName+' WHERE boardId='+q(DestinationBoard)+' AND archived=0 AND deletedAt IS NULL';
+              CardSort:=' FROM '+TableName+' WHERE boardId='+q(DestinationBoard)+' AND archived=0';
+              if TableName<>'swimlanes' then CardSort:=CardSort+' AND deletedAt IS NULL';
               if TableName='cards' then CardSort:=CardSort+' AND listId='+q(DestinationList)
               else if ExistingList<>'' then CardSort:=CardSort+' AND id<>'+q(ExistingList);
               if PositionIndex=0 then Expr:='(SELECT COALESCE(MIN(COALESCE(sort,0))-1,0)'+CardSort+')'
@@ -1284,7 +1286,7 @@ begin
 end;
 
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
-  out CopyId:string; ReuseList:Boolean):Boolean;
+  out CopyId:string; RestEndpoint:Boolean):Boolean;
 var Graph:TJSONObject; Params:TStringList; Session:TWLSession; Policy:TFieldPolicy;
   Rows:TWLRows; SourceBoard,Guards,Scope,Permission,SourcePermission,TableName,ActiveScope,ExistingList,MatchScope:string;
 begin
@@ -1305,7 +1307,7 @@ begin
   if (Kind='list') and ((DestLane<>'') or (DestBoard<>SourceBoard)) then
     Scope:=Scope+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+q(DestLane)+
     ' AND boardId='+q(DestBoard)+' AND archived=0)';
-  if ReuseList and (Kind='list') and (SourceBoard<>DestBoard) then
+  if RestEndpoint and (Kind='list') and (SourceBoard<>DestBoard) then
   begin
     MatchScope:=' FROM lists WHERE boardId='+q(DestBoard)+' AND '+ActiveScope+
       ' AND title=(SELECT title FROM lists WHERE id='+q(ContainerId)+' AND boardId='+q(SourceBoard)+')';
@@ -1327,7 +1329,7 @@ begin
     Params.Values['toBoardId']:=DestBoard; Params.Values['toSwimlaneId']:=DestLane; Params.Values['title']:=Title;
     Params.Values['neighbor']:=Neighbor; Params.Values['position']:=Position;
     Params.Values['existingList']:=ExistingList;
-    if ReuseList then Params.Values['activeCardsOnly']:='1';
+    if RestEndpoint then Params.Values['activeCardsOnly']:='1';
     Graph:=SelectionGraph(T,Params);
     if not ClonePermissionGuards(T,Session,Graph,Guards) then Exit;
     Guards:=Guards+'SELECT CASE WHEN '+Scope+' THEN 1 ELSE json(''List copy scope changed'') END; ';

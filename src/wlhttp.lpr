@@ -1090,6 +1090,7 @@ begin
   HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes', rmGet, @ApiSwimlanes);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes', rmPost, @ApiSwimlanes);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes/:swimlaneId/move', rmPost, @ApiSwimlaneMove);
+  HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes/:swimlaneId/copy', rmPost, @ApiCopySwimlane);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes/:swimlaneId', rmGet, @ApiSwimlane);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes/:swimlaneId', rmPut, @ApiSwimlane);
   HTTPRouter.RegisterRoute('/api/boards/:boardId/swimlanes/:swimlaneId', rmDelete, @ApiSwimlaneDelete);

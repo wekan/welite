@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Add REST swimlane copies with optional titles and numeric positioning. All six shared List Sync copy tests passed in both apps on macOS WebKit. Copied lists get fresh credential identities and cards retain local content with source bindings detached.
+
 - Skip archived cards when copying lists through REST. All five shared List Sync copy tests passed in both apps on macOS WebKit.
 
 - Reuse and reposition same-title destination lists on cross-board REST copies. The five shared List Sync copy tests passed in both apps on macOS WebKit. The matching list keeps its credential identity and copied cards retain local content with detached source bindings.
