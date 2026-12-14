@@ -13415,7 +13415,9 @@ begin
     'AND EXISTS(SELECT 1 FROM structural_root_cards); ' +
     RootListMap + ActivitiesSql + CrossBoardSql + LaneMapSql + ContainerMoveSql + LaneSql + ListSql + LaneMoveSql +
     'UPDATE cards SET sort=(SELECT position FROM structural_card_order WHERE structural_card_order.id=cards.id), ' +
-    'boardId=' + Board + ',swimlaneId=' + Lane + ',listId=' + ListId + ' WHERE id IN (SELECT id FROM structural_card_order); ' +
+    'boardId=' + Board + ',swimlaneId=' + Lane + ',listId=' + ListId +
+    ',extra_json=CASE WHEN listId<>' + ListId + ' THEN json_set(extra_json,''$.listEnteredAt'',' +
+    'strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) ELSE extra_json END WHERE id IN (SELECT id FROM structural_card_order); ' +
     IfThen((RESTListPosition=-2) or CrossBoard,'UPDATE cards SET boardId=' + Board + ',swimlaneId=' + Lane +
       ' WHERE id IN (SELECT id FROM structural_child_cards); ','') + RootListCardSql +
     IfThen(MoveReason <> nil, 'UPDATE cards SET extra_json=json_set(extra_json,''$.lastMoveReason'',' +

@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Refresh list-entry timestamps during board bulk moves. Cards already in the destination list keep their entry times. The focused macOS WebKit test passed in both apps and verifies the resulting list-age filter.
+
 - Refresh list-entry timestamps when cards change lists. The focused test passed in both apps on macOS WebKit. It verifies that a REST title edit preserves the timestamp and moving a card away and back makes it visible under the list-age filter.
 
 - Hide older cards in a selected list and save the filter as a preset. Cards in other lists and cards with unknown entry dates stay visible. All four shared preset tests passed in both apps on macOS WebKit.
