@@ -26324,7 +26324,7 @@ begin
   if (LabelId='') or (Pos(#0,LabelId)>0) then begin Error:='Invalid label';Exit(400);end;
   BoardLabel:='EXISTS(SELECT 1 FROM board_labels WHERE boardId='+QuotedStr(BoardId)+' AND id='+QuotedStr(LabelId)+')';
   if Length(T.Db.Query('SELECT 1 WHERE '+BoardLabel+';'))<>1 then
-  begin Error:='Label is not on this board';Exit(400);end;
+  begin Error:='Label is not on this board';Exit(404);end;
   CardRows:=T.Db.Query('SELECT COALESCE(listId,'''') FROM cards WHERE id='+QuotedStr(CardId)+';');
   if Length(CardRows)<>1 then begin Error:='Card not found';Exit(404);end;
   CardLabels:='cardId='+QuotedStr(CardId);
