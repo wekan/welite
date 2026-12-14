@@ -618,6 +618,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
+- The shared Taiga import test verifies that distinct open milestones with a duplicate slug remain assignable by name, while a story using the ambiguous slug stays in the backlog. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8662d5ebeeda10f3890a707739e57fabb13c2ff1).
+
 - Taiga imports leave stories with an ambiguous milestone slug in the backlog and include the original slug in the import report. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e33a8f014da9ffc0a35b72ba093489fb8acf04fe).
 
 - Taiga imports resolve story sprint assignments by milestone name or unique slug. The two shared Taiga import and round-trip cases passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/3266e9f669d0f4111a451ddaed1cca1539498752).
