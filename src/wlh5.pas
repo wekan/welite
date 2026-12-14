@@ -3538,12 +3538,13 @@ begin
   Filter.HasDateRange := AdvancedFilterCards(Db, BoardId, Expr, Filter.DateIds);
 end;
 
-function BoardAssigneeFilterIds(Db: TWLDb; const BoardId, Raw: string): string;
-var Value: string; Rows: TWLRows;
+function BoardPeopleFilterIds(Db: TWLDb; const BoardId, Raw: string): string;
+var Part, Value: string; Rows: TWLRows;
 begin
   Result := '';
-  for Value in Raw.Split([',']) do
+  for Part in Raw.Split([',']) do
   begin
+    Value := Trim(Part);
     Rows := nil;
     if Value = NO_LABEL then
     begin
@@ -3554,6 +3555,22 @@ begin
       Rows := Db.Query('SELECT m.userId FROM board_members m LEFT JOIN users u ON u.id=m.userId ' +
         'WHERE m.boardId=' + QuotedStr(BoardId) + ' AND m.isActive=1 AND (m.userId=' + QuotedStr(Value) +
         ' OR u.username=' + QuotedStr(Value) + ') ORDER BY (m.userId=' + QuotedStr(Value) + ') DESC LIMIT 1;');
+    if Length(Rows) = 0 then Continue;
+    if Result <> '' then Result := Result + ',';
+    Result := Result + Rows[0][0];
+  end;
+end;
+
+function BoardNamedLabelFilterIds(Db: TWLDb; const BoardId, Raw: string): string;
+var Part, Name: string; Rows: TWLRows;
+begin
+  Result := '';
+  for Part in Raw.Split([',']) do
+  begin
+    Name := Trim(Part);
+    if (Name = '') or (Pos(#0, Name) > 0) then Continue;
+    Rows := Db.Query('SELECT id FROM board_labels WHERE boardId=' + QuotedStr(BoardId) +
+      ' AND name=' + QuotedStr(Name) + ' COLLATE NOCASE ORDER BY id LIMIT 1;');
     if Length(Rows) = 0 then Continue;
     if Result <> '' then Result := Result + ',';
     Result := Result + Rows[0][0];
@@ -3602,11 +3619,11 @@ begin
   if Pos(#0, Result.Text) > 0 then Result.Text := '';
   Result.AndMode := Query.Values['labelMode'] = 'and';
   Known := Db.Query('SELECT id FROM board_labels WHERE boardId=' + QuotedStr(BoardId) + ';');
-  Result.Labels := FilterLabelIds(Known, Query.Values['labels'], Result.NoLabel);
+  Result.Labels := FilterLabelIds(Known, Query.Values['labels'] + ',' + BoardNamedLabelFilterIds(Db, BoardId, Query.Values['label']), Result.NoLabel);
   Result.Excluded := FilterLabelIds(Known, Query.Values['xlabels'], Unused);
   Known := Db.Query('SELECT userId FROM board_members WHERE isActive=1 AND boardId=' + QuotedStr(BoardId));
-  Result.Members := FilterLabelIds(Known, Query.Values['member'], Result.NoMember);
-  Result.Assignees := FilterLabelIds(Known, BoardAssigneeFilterIds(Db, BoardId, Query.Values['assignee']), Result.NoAssignee);
+  Result.Members := FilterLabelIds(Known, BoardPeopleFilterIds(Db, BoardId, Query.Values['member']), Result.NoMember);
+  Result.Assignees := FilterLabelIds(Known, BoardPeopleFilterIds(Db, BoardId, Query.Values['assignee']), Result.NoAssignee);
   Result.Creators := FilterLabelIds(Known, Query.Values['creator'], Unused);
   // The Advanced Filter typed when it parses, else the last that did
   // (?last=), as WeKan's sidebar keeps its last selector.
@@ -19935,7 +19952,7 @@ function ServeHtml5(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator;
   Path, Title, BoardTitle, Content, Section, Verified, LoginToken, HistoryBoard: string; Found, SignedIn, AnonymizeRules: Boolean;
   RulesPayload, RulesWorkflow:TJSONObject;
-  Parts: TStringArray; Code, I: Integer; FilterQuery, FilterTarget: string;
+  Parts: TStringArray; Code, I: Integer; FilterQuery, FilterTarget, FilterKey: string; InvalidFilters: TStringArray;
   procedure Send(Code: Integer; const Html: string);
   begin
     Response.Code := Code;
@@ -20277,14 +20294,27 @@ begin
       Send(404, Page(Request, Language, Words, S, Words.Text('board-not-found', 'Board not found'), '', NotFoundContent(Words)));
       Exit;
     end;
-    if (Request.QueryFields.Values['assignee'] <> '') and
-       (BoardAssigneeFilterIds(T.Db, Request.QueryFields.Values['id'], Request.QueryFields.Values['assignee']) = '') then
+    InvalidFilters := nil;
+    for FilterKey in ['assignee', 'member', 'label'] do
+      if Request.QueryFields.Values[FilterKey] <> '' then
+      begin
+        if FilterKey = 'label' then
+          FilterQuery := BoardNamedLabelFilterIds(T.Db, Request.QueryFields.Values['id'], Request.QueryFields.Values[FilterKey])
+        else FilterQuery := BoardPeopleFilterIds(T.Db, Request.QueryFields.Values['id'], Request.QueryFields.Values[FilterKey]);
+        if FilterQuery = '' then
+        begin
+          SetLength(InvalidFilters, Length(InvalidFilters) + 1);
+          InvalidFilters[High(InvalidFilters)] := FilterKey;
+        end;
+      end;
+    if Length(InvalidFilters) > 0 then
     begin
       FilterTarget := BoardRoute(Request.QueryFields.Values['id'], BoardSlug(T.Db, Request.QueryFields.Values['id']));
       if Path = '/board/card' then FilterTarget := FilterTarget + '/' + HTTPEncode(Request.QueryFields.Values['card']);
       FilterQuery := '';
       for I := 0 to Request.QueryFields.Count - 1 do
-        if not MatchStr(Request.QueryFields.Names[I], ['assignee', 'id', 'card']) then
+        if not MatchStr(Request.QueryFields.Names[I], ['id', 'card']) and
+           not HasString(InvalidFilters, Request.QueryFields.Names[I]) then
         begin
           if FilterQuery <> '' then FilterQuery := FilterQuery + '&';
           FilterQuery := FilterQuery + HTTPEncode(Request.QueryFields.Names[I]) + '=' +
