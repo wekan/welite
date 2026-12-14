@@ -3008,7 +3008,8 @@ var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected,Expression:string;
     if Value=nil then Exit;
     if Key='question' then
     begin
-      if (Field='poker') and (Value is TJSONBoolean) then Sql:='json('+Q(Value.AsJSON)+')'
+      if (Field='poker') and (Value is TJSONNull) then Sql:='NULL'
+      else if (Field='poker') and (Value is TJSONBoolean) then Sql:='json('+Q(Value.AsJSON)+')'
       else
       begin
         if not (Value is TJSONString) or (Trim(Value.AsString)='') or (Pos(#0,Value.AsString)>0) then Exit;

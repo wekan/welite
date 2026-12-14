@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Undo and redo first-time Planning Poker enablement. Undo removes the enabled setting when it was previously absent and preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.
+
 - Save Planning Poker settings with History. The `cards.setPokerQuestion` method preserves estimates and ballots. All four shared macOS WebKit voting History tests passed in both apps.
 
 - Clear Planning Poker estimates with History replay. The `cards.unsetPokerEstimation` method preserves ballots and supports undo and redo. All four shared macOS WebKit voting History tests passed in both apps.
