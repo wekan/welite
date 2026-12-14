@@ -1080,6 +1080,8 @@ begin
     '['+StringOfChar('a',30)+'//]');
   ExpectReplacement('aaaB!ccc!', '(?:(?<left>a{3}(?<inner>b)?)?(?<right>c{3})?){2,}?!',
     'gi','[$<left>/$<inner>/$<right>]','[aaaB/B/][//ccc]');
+  ExpectReplacement(StringOfChar('a',1200)+'!', '^(?:(?<last>a{600})?){2,1200}?!$',
+    '','[$<last>]','['+StringOfChar('a',600)+']');
   ExpectReplacement('aaaBaaab?',
     '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$','i','[$<last>/$<stem>]','aaaBaaab?');
   ExpectReplacement(StringOfChar('a',1200)+'!',
