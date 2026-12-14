@@ -3873,7 +3873,7 @@ begin
   Result := True;
 end;
 
-procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False; NativePlanning:Boolean=False; IncludeUnassigned:Boolean=False);
+procedure LoadBoardExportPlanning(Db:TWLDb; const BoardId:string; Payload:TJSONObject; SprintsOnly:Boolean=False; Jira:Boolean=False; NativePlanning:Boolean=False; IncludeUnassigned:Boolean=False; IncludeCancelledReleases:Boolean=False);
 var Names, Rows:TWLRows; CollectionName, TableName, SortField, DescriptionField, LifecycleField, DocumentColumn:string;
   Data,Cards:TJSONArray; Document:TJSONObject; Row:TWLRow; I:Integer; HasPlanning:Boolean;
   function Field(const Name:string):string;
@@ -3943,7 +3943,7 @@ begin
       Field('provenance.system')+','+Field('provenance.recordId')+','+
       Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+','+Field('startedAt')+','+Field('startSnapshot')+','+Field('closeSnapshot')+','+Field('provenance.gitlabIID')+' FROM '+TableName+
       ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+
-      IfThen(Jira and (CollectionName='scrumReleases'),'',' AND '+Field('state')+' IS NOT ''cancelled''')+
+      IfThen((Jira or IncludeCancelledReleases) and (CollectionName='scrumReleases'),'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
     Data:=TJSONArray.Create;
     Payload.Add(CollectionName,Data);
@@ -4155,7 +4155,7 @@ begin
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
   if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana']) then
     LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal']),Format='jira',
-      MatchStr(Format,['gitlab','linear','openproject','asana']),(Format='openproject') or (Format='asana'));
+      MatchStr(Format,['gitlab','linear','openproject','asana']),(Format='openproject') or (Format='asana'),Format='asana');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);
@@ -7579,7 +7579,9 @@ begin
         'notes',Copy(Trim(Task.Get('notes','')),1,10000),'state','planned',
         'provenance',TJSONObject.Create(['system','asana','recordId',Id])]);
       Releases.Add(Release);
-      if Task.Get('completed',False) then
+      if Task.Get('wekan_release_only',False) and Task.Get('wekan_release_cancelled',False) then
+        Release.Strings['state']:='cancelled'
+      else if Task.Get('completed',False) then
       begin
         Release.Strings['state']:='released';
         Name:=Task.Get('completed_at','');

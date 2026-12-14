@@ -133,6 +133,7 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
           'completed',Release.Get('state','')='released',
           'memberships',TJSONArray.Create,'tags',TJSONArray.Create]);
         Tasks.Add(Milestone);
+        if Release.Get('state','')='cancelled' then Milestone.Add('wekan_release_cancelled',True);
         if Links<>nil then Milestone.Add('dependencies',Links.Clone);
         AddDate('plannedStart','start_on');
         AddDate('plannedEnd','due_on');
