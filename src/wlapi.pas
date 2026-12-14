@@ -517,6 +517,7 @@ function CreateBoardFromViewCard(const T:TWLTenant;const UserId,CardId,Title,Def
 // answers whether they may, for the header's Create Board.
 function CreateViewBoard(const T:TWLTenant;const UserId,Title,DefaultLane:string;out BoardId,Error:string):Integer;
 function CreateViewBoardWithLists(const T:TWLTenant;const UserId,Title,DefaultLane:string;const ListTitles:array of string;out BoardId,Error:string):Integer;
+function PrivateBoardsOnly(Db: TWLDb): Boolean;
 function BoardCreationAdminOnly(Db: TWLDb): Boolean;
 function MayCreateBoard(Db:TWLDb;const UserId:string):Boolean;
 // boardChangeVisibilityPopup: a board admin makes the board private, visible
@@ -6345,6 +6346,13 @@ begin
     BoardCreationActivitySql(Board,Actor,Stamp)+'COMMIT;';
   if not T.Db.Exec(Sql) then begin T.Db.Exec('ROLLBACK;');BoardId:='';Error:='Could not create board';Exit(500);end;
   Result:=200;
+end;
+
+function PrivateBoardsOnly(Db: TWLDb): Boolean;
+var AdminOnly, PrivateOnly, RegistryGuard: string;
+begin
+  BoardCreationSettings(Db, AdminOnly, PrivateOnly, RegistryGuard);
+  Result := Db.Query('SELECT ' + PrivateOnly + ';')[0][0] = '1';
 end;
 
 function BoardCreationAdminOnly(Db: TWLDb): Boolean;
@@ -25973,6 +25981,8 @@ begin
   if (Visibility<>'private') and (Visibility<>'instance') and (Visibility<>'public') then begin Error:='Invalid visibility';Exit(400);end;
   if (BoardId='') or (Pos(#0,BoardId)>0) or not BoardCanRead(T.Db,UserId,BoardId) then begin Error:='Board not found';Exit(404);end;
   if not BoardCanAdmin(T.Db,UserId,BoardId) then begin Error:='Board administration required';Exit(403);end;
+  if (Visibility <> 'private') and PrivateBoardsOnly(T.Db) then
+  begin Error := 'Only private boards are allowed'; Exit(403); end;
   if not T.Db.Exec('BEGIN IMMEDIATE; UPDATE boards SET permission='+QuotedStr(Visibility)+',modifiedAt='+QuotedStr(NowIso)+' WHERE id='+
     QuotedStr(BoardId)+'; SELECT CASE WHEN (SELECT permission FROM boards WHERE id='+QuotedStr(BoardId)+')='+QuotedStr(Visibility)+
     ' THEN 1 ELSE json(''Visibility failed'') END; COMMIT;') then

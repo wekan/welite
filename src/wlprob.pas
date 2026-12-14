@@ -50,7 +50,7 @@ function SavePasswordLength(Db: TWLDb; const MinLength, Enforce: string): Boolea
 function PasswordChangeRequiredContent(Db: TWLDb; Words: TWLTranslator): string;
 // The shared store's settings document of Id, each of Fields set (a null
 // removes it), the rest as it was.
-function SaveBoardCreationAdminOnly(Db: TWLDb; Enabled: Boolean): Boolean;
+function SaveBoardPolicySetting(Db: TWLDb; const Id: string; Enabled: Boolean): Boolean;
 function SaveAnnouncementFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveAccessibilityFields(Db:TWLDb; Fields:TJSONObject):Boolean;
 function SaveSettingsFields(Db: TWLDb; const Id: string; Fields: TJSONObject): Boolean;
@@ -498,8 +498,8 @@ begin
   finally InsertDoc.Free; end;
 end;
 
-function SaveBoardCreationAdminOnly(Db: TWLDb; Enabled: Boolean): Boolean;
-const Collection = 'tableVisibilityModeSettings'; Id = 'tableVisibilityMode-boardCreationAdminOnly';
+function SaveBoardPolicySetting(Db: TWLDb; const Id: string; Enabled: Boolean): Boolean;
+const Collection = 'tableVisibilityModeSettings';
 var Fields, InsertDoc: TJSONObject;
 begin
   if not EnsureSharedCollection(Db, Collection) then Exit(False);

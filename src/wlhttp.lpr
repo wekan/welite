@@ -935,6 +935,7 @@ begin
   HTTPRouter.RegisterRoute('/healthz', rmGet, @HealthProbe);
   HTTPRouter.RegisterRoute('/support', rmGet, @Html5Support);
   HTTPRouter.RegisterRoute('/announcement/dismiss', rmPost, @Html5DismissAnnouncement);
+  HTTPRouter.RegisterRoute('/admin/settings/private-boards', rmPost, @Html5SavePrivateBoards);
   HTTPRouter.RegisterRoute('/admin/settings/board-creation', rmPost, @Html5SaveBoardCreation);
   HTTPRouter.RegisterRoute('/admin/settings/announcement', rmPost, @Html5SaveAnnouncement);
   HTTPRouter.RegisterRoute('/admin/settings/accessibility', rmPost, @Html5SaveAccessibility);

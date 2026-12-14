@@ -86,6 +86,7 @@ procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Userna
 // The HTML5 view's sign-up form (Weddy's signup.pug), with an error by its
 // translation key when there is one, and what was typed.
 procedure Html5DismissAnnouncement(Request:TRequest; Response:TResponse);
+procedure Html5SavePrivateBoards(Request: TRequest; Response: TResponse);
 procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
 procedure Html5SaveAccessibility(Request:TRequest; Response:TResponse);
@@ -1563,6 +1564,11 @@ begin
     Result := Result + '<form class="js-admin-board-creation" method="post" action="/admin/settings/board-creation">' +
       '<label><input type="checkbox" name="adminOnly"' + IfThen(BoardCreationAdminOnly(Db), ' checked', '') + '> ' +
       E(Words.Text('board-creation-admin-only', 'Only administrators can create boards')) + '</label>' +
+      '<button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form>';
+  if IsShared(Db) then
+    Result := Result + '<form class="js-admin-private-boards" method="post" action="/admin/settings/private-boards">' +
+      '<label><input type="checkbox" name="privateOnly"' + IfThen(PrivateBoardsOnly(Db), ' checked', '') + '> ' +
+      E(Words.Text('tableVisibilityMode-allowPrivateOnly', 'Boards visibility: Allow private boards only')) + '</label>' +
       '<button type="submit">' + E(Words.Text('save', 'Save')) + '</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
@@ -6649,6 +6655,7 @@ begin
     HtmlAttr(Words.Text('boardChangeVisibilityPopup-title', 'Change Visibility')) + '"><ul class="pop-over-list described-list">';
   for i := 0 to 2 do
   begin
+    if (i > 0) and PrivateBoardsOnly(Db) then Break;
     Description := '';
     if i = 0 then Description := Trim(SharedSettingText(Db, 'customPrivateBoardDesc'));
     if i = 2 then Description := Trim(SharedSettingText(Db, 'customPublicBoardDesc'));
@@ -9187,6 +9194,12 @@ begin
   end;
   B := Db.Query('SELECT title,color,slug,COALESCE(backgroundImageURL,''''),COALESCE(permission,''private''),COALESCE(json_extract(settings_json,''$.key''),'''') FROM boards WHERE id=' + QuotedStr(BoardId) + ' AND archived=0 LIMIT 1;');
   if Length(B) <> 1 then Exit;
+  if ((B[0][4] = 'public') or (B[0][4] = 'instance')) and PrivateBoardsOnly(Db) then
+  begin
+    Found := True;
+    Result := '<p>' + E(Words.Text('tableVisibilityMode-allowPrivateOnly', 'Boards visibility: Allow private boards only')) + '</p>';
+    Exit;
+  end;
   BoardTitle := B[0][0];
   ViewDateFormat := ViewDateFor(Db, S.UserId, BoardId);
   ViewWeekOfYear := (S.UserId <> '') and (ProfileField(Db, S.UserId, 'showWeekOfYear') <> '0');
@@ -20261,20 +20274,30 @@ begin
   Response.SendContent;
 end;
 
-procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
+procedure SaveBoardPolicy(Request: TRequest; Response: TResponse; const Id, Field: string);
 var T: TWLTenant; S: TWLSession;
 begin
   Response.Code := 404;
   if ResolveTenant(Request, T) and TenantOpen(T) and Html5User(T.Db, Request, S) and IsSiteAdmin(T.Db, S.UserId) then
   begin
     Response.Code := 500;
-    if SaveBoardCreationAdminOnly(T.Db, Request.ContentFields.Values['adminOnly'] = 'on') then
+    if SaveBoardPolicySetting(T.Db, Id, Request.ContentFields.Values[Field] = 'on') then
     begin
       Response.Code := 303;
       Response.Location := '/admin/settings/appearance';
     end;
   end;
   Response.SendContent;
+end;
+
+procedure Html5SaveBoardCreation(Request: TRequest; Response: TResponse);
+begin
+  SaveBoardPolicy(Request, Response, 'tableVisibilityMode-boardCreationAdminOnly', 'adminOnly');
+end;
+
+procedure Html5SavePrivateBoards(Request: TRequest; Response: TResponse);
+begin
+  SaveBoardPolicy(Request, Response, 'tableVisibilityMode-allowPrivateOnly', 'privateOnly');
 end;
 
 procedure Html5SaveAnnouncement(Request:TRequest; Response:TResponse);
