@@ -666,7 +666,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Linear CSV export
 
-- Linear CSV export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled primary release gives way to the next release and preserves its source milestone ID. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8531a007b3e8b310b9ca299ce4463db2f532a19a).
+- Linear CSV export uses the first eligible milestone when the primary release is cancelled or missing. The shared regression verified that a cancelled primary release gives way to the next release and preserves its source milestone ID. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8531a007b3e8b310b9ca299ce4463db2f532a19a). [The shared regression](https://github.com/wekan/weddy/commit/19543cd66409f2930967170e743739ffd65a0ad6) verifies the same fallback when the primary release is missing. It passed in macOS WebKit on both apps.
 
 - Linear CSV export leaves the cycle name blank when an issue is assigned to an excluded sprint, even if a Cycle custom field contains its old name. The shared cancelled-cycle regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/0af6a856e63b629864d52f19388001ad78e2069e). [The shared regression](https://github.com/wekan/weddy/commit/5bb5e3e5d1cbab99585c2f01b1902ec67d97e070) verifies that missing sprint and release targets also leave planning fields blank while retaining the issue. It passed in macOS WebKit on both apps.
 
