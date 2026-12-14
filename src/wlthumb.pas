@@ -933,7 +933,8 @@ begin
   else Result := MimeType;
   Result := LowerCase(Trim(Result));
   if Result = 'image/x-png' then Result := 'image/png'
-  else if (Result = 'image/jpg') or (Result = 'image/x-jpeg') then Result := 'image/jpeg';
+  else if (Result = 'image/jpg') or (Result = 'image/x-jpeg') then Result := 'image/jpeg'
+  else if Result = 'image/x-bmp' then Result := 'image/bmp';
 end;
 
 function IsIcon(const MimeType: string): Boolean;

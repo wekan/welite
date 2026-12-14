@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Preview BMP attachments uploaded as image/x-bmp. The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across generic and legacy BMP MIME types.
+
 - Preview JPEG attachments uploaded as image/x-jpeg. The shared macOS WebKit test passed in both apps for thumbnails, three Excel previews and original downloads across image/jpg, image/x-jpeg and image/pjpeg.
 
 - Verify thumbnails and Excel embedding for valid uploads using standard PNG, JPEG, GIF and BMP MIME types. The shared macOS WebKit test passed in both apps and confirmed four embedded images and byte-for-byte original downloads.
