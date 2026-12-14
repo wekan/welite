@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Replay Planning Poker questions from legacy snapshots. History uses the question when the saved estimate is unchanged. All four shared macOS WebKit voting History tests passed in both apps.
+
 - History displays and replays WeKan's boolean Planning Poker settings. All four shared macOS WebKit voting History tests passed in both apps.
 
 - Undo, redo and restore saved Planning Poker questions. Replay preserves the current estimate and ballots. All four shared macOS WebKit voting History tests passed in both apps.

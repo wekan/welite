@@ -18458,6 +18458,20 @@ begin
   end;
 end;
 
+function HistoryPokerQuestionChanged(Row: TJSONObject): Boolean;
+var Before, After, OldEstimate, NewEstimate: TJSONData;
+begin
+  Before := Row.FindPath('previousContent.value');
+  After := Row.FindPath('newContent.value');
+  if not (Before is TJSONObject) or not (After is TJSONObject) or
+    (Before.FindPath('question') = nil) or (After.FindPath('question') = nil) then Exit(False);
+  OldEstimate := Before.FindPath('estimation');
+  NewEstimate := After.FindPath('estimation');
+  Result := ((OldEstimate = nil) and (NewEstimate = nil)) or
+    ((OldEstimate <> nil) and (NewEstimate <> nil) and (OldEstimate.JSONType = jtNumber) and
+      (NewEstimate.JSONType = jtNumber) and (OldEstimate.AsFloat = NewEstimate.AsFloat));
+end;
+
 function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator;
   const DateFormat, UserId: string): string;
 var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLRows; ListId, Reason, SourceBoard: string;
@@ -18503,7 +18517,7 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
     else
     begin
       Entry := TJSONObject(Settings).Find('estimation');
-      if (Entry = nil) or (Entry.JSONType <> jtNumber) then
+      if (Entry = nil) or (Entry.JSONType <> jtNumber) or HistoryPokerQuestionChanged(Row) then
       begin
         Entry := TJSONObject(Settings).Find('question');
         if Entry is TJSONBoolean then
@@ -19126,7 +19140,7 @@ begin
                   GroupLabel := Words.Text('scrum-source-poker', 'Planning poker estimate');
                   if (Values.Find('value') is TJSONObject) and
                     (Values.Objects['value'].Find('question') <> nil) and
-                    ((Values.Objects['value'].Find('estimation') = nil) or
+                    (HistoryPokerQuestionChanged(Row) or (Values.Objects['value'].Find('estimation') = nil) or
                      (Values.Objects['value'].Find('estimation').JSONType <> jtNumber)) then
                     GroupLabel := Words.Text('poker-question', 'Planning Poker');
                 end;

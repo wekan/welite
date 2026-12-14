@@ -2990,7 +2990,7 @@ begin
 end;
 
 function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current:TJSONData; Rows:TWLRows;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql,Expected:string; Before,After:TJSONData; Saved,Next:TJSONObject; Current,PreviousEstimate,NewEstimate:TJSONData; Rows:TWLRows;
 
   function ReadValue(const Side,PropertyName:string):TJSONData;
   var Snapshot,Value:TJSONData;
@@ -3032,7 +3032,12 @@ begin
   else if Field='poker' then
   begin
     Key:='estimation';
-    if (ReadValue('previousContent','estimation')=nil) and (ReadValue('newContent','estimation')=nil) and
+    PreviousEstimate:=ReadValue('previousContent','estimation');
+    NewEstimate:=ReadValue('newContent','estimation');
+    if (((PreviousEstimate=nil) and (NewEstimate=nil)) or
+      ((PreviousEstimate<>nil) and (NewEstimate<>nil) and
+       (PreviousEstimate.JSONType=jtNumber) and (NewEstimate.JSONType=jtNumber) and
+       (PreviousEstimate.AsFloat=NewEstimate.AsFloat))) and
       (ReadValue('previousContent','question')<>nil) and
       (ReadValue('newContent','question')<>nil) then Key:='question';
   end
