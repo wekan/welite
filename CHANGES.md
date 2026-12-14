@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- The shared Pivotal CSV test verifies that the Make them all me option maps the imported story owner to the importing user and re-exports that username in Owned By. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8b52c06636d43a63d7405edf8df501aabbd58d13).
+
 - The shared Pivotal CSV test verifies that an external requester name survives import and re-export with the People fields selected. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f6d56a9104adbb93e1dd0bce13a43bef00cb68d2).
 
 - The shared Pivotal CSV round-trip test verifies that a release retains its deadline and an ordinary story exports with a blank Deadline field. The test passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/e3ca1705fa44b35ad40d014e5b76bdb1c90e90e9).
