@@ -3088,7 +3088,9 @@ begin
       Result := Result + '<img class="attachment-thumbnail" src="/cdn/storage/attachments/' + HtmlAttr(HTTPEncode(Id)) +
         IfThen(RasterAttachment(R[i][2]) or SupportsAttachmentThumbnail(R[i][2]), '/thumbnail', '') + '" alt="' + HtmlAttr(Name) + '" title="' + HtmlAttr(Name) + '" loading="lazy">'
     else
-      Result := Result + '<span class="attachment-thumbnail-text">' + E(Ext) + '</span>';
+      Result := Result + '<span class="attachment-thumbnail-text' +
+        IfThen(MatchStr(Ext, ['pdf','dxf','doc','xls','ppt']), ' attachment-document-fallback', '') +
+        '">' + E(Ext) + '</span>';
     Result := Result + '</button><div class="attachment-details-container"><div class="attachment-details"><div>' +
       '<b class="attachment-name">' + E(Name) + '</b> <span class="file-size">(' + E(SizeText(R[i][3])) + ')</span></div>' +
       '<div class="attachment-actions"><a class="js-download" href="' + HtmlAttr(Src) + '?download=true" download="' +

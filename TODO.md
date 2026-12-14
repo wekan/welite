@@ -227,7 +227,7 @@ so a WeKan link opens the same page in WeLite.
   undo/redo for additional fields and entities.
 - [ ] **The rest of the HTML5 view, page by page as WeKan's specs need it**:
   document thumbnails for PDF, DXF and legacy Office attachments, including
-  the thumbnail route, card gallery and extension fallback;
+  the thumbnail route and rendered images in the card gallery;
   additional thumbnail decoders, WebP support on other platforms and native
   verification of the FreeBSD, NetBSD, OpenBSD and Windows WebP loaders;
   remaining regex metacharacter and flag support in String Template fields on
