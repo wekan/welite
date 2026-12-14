@@ -460,7 +460,7 @@ const
     'oneHundred', 'unsure');
 type
   TCardPoker = record
-    Present, CanVote, Enabled: Boolean;
+    Present, CanVote, Enabled, Ended: Boolean;
     Question, Voted, EndedEstimate: string;
   end;
 function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string; Minicard:Boolean=False):TCardPoker;
@@ -25489,7 +25489,8 @@ begin
   Result.Present:=True;
   Result.Question:=Rows[0][0];
   Result.Voted:=Rows[0][3];
-  if Rows[0][2]='1' then Result.EndedEstimate:=Rows[0][4];
+  Result.Ended:=Rows[0][2]='1';
+  if Result.Ended then Result.EndedEstimate:=Rows[0][4];
   Result.CanVote:=(Rows[0][2]<>'1') and (EnabledBoardMember(Db,BoardId,UserId) or
     ((Rows[0][1]='1') and BoardCanRead(Db,UserId,BoardId)));
 end;

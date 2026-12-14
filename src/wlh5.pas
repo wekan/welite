@@ -4949,6 +4949,9 @@ begin
         E(Words.Text('poker-' + POKER_FIELDS[i], Fallbacks[i])) + '</button></div></div>';
     Result := Result + '</form>';
   end;
+  if P.Ended and BoardOwnAdmin(Db, UserId, BoardId) then
+    Result := Result + '<button type="button" class="js-poker-replay" data-card="' + HtmlAttr(CardId) + '">' +
+      E(Words.Text('poker-replay', 'Replay')) + '</button>';
   Result := Result + '</div></div>';
 end;
 
