@@ -2,6 +2,8 @@
 
 ## List Sync copy and import
 
+- A cross-board REST list copy that reuses a matching destination list preserves that list's own List Sync status mapping. Shared macOS WebKit coverage passed in both apps. [Shared test](https://github.com/wekan/weddy/commit/bfc48dc65583f359bfc508a3e3a835d1ea84863a).
+
 - Board imports and standalone and REST list copies leave the source's List Sync status mapping behind. All three shared regressions passed in macOS WebKit on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/b1c35771b85d39108eacc7c4a1bee7edec9788fb).
 
 - WeLite shared-storage imports assign a fresh List Sync credential identity to each new list, including imports without Scrum data. The shared macOS WebKit regression verifies that importing the same board twice creates distinct, nonempty identities and leaves both lists detached. [Shared test](https://github.com/wekan/weddy/commit/ba3b7724d984522df54c2200864fc62c4db03683).
