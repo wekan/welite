@@ -2355,7 +2355,7 @@ var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
   Cards,Comments,Items,Definitions,Sprints:TJSONArray; Card,Entry,Fields,IterationNumbers:TJSONObject; Values:TJSONData;
   Rows,Iterations:array of TJSONObject; Cells:TStringArray;
   I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset,OwnerOffset,Iteration,IterationCount:Integer;
-  Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Accepted,Deadline:string;
+  Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Accepted,Deadline,StartDay,EndDay:string;
   HasIterations:Boolean; PriorityPattern,Commas:TRegExpr; Decimal:TFormatSettings; Number:Double;
 
   function DateText(const Value:string):string;
@@ -2506,8 +2506,13 @@ begin
         begin
           Entry:=Iterations[Iteration-1];
           Cells[11]:=IntToStr(Iteration);
-          Cells[12]:=DateText(Entry.Get('plannedStart',''));
-          Cells[13]:=DateText(Entry.Get('plannedEnd',''));
+          StartDay:=Entry.Get('plannedStart','');
+          EndDay:=Entry.Get('plannedEnd','');
+          if (StartDay='') or (EndDay='') or (Copy(StartDay,1,10)<=Copy(EndDay,1,10)) then
+          begin
+            Cells[12]:=DateText(StartDay);
+            Cells[13]:=DateText(EndDay);
+          end;
         end;
       end;
       ReadDetails;
