@@ -20381,7 +20381,7 @@ begin
     try
       if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask']) then Doc:=TaskExportCsvImport(Args.Items[0],Args.Items[2].AsString)
       else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
-      else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0])
+      else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='jira' then Doc:=ReadJira
       else if Args.Items[2].AsString='plane' then Doc:=PlaneImport(Args.Items[0])
       else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0])
@@ -20447,7 +20447,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana','pivotal']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana','pivotal','openproject']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     not TJSONObject(Args.Items[3]).Get('scrum',True) then
   begin
     Doc:=nil;
@@ -20456,6 +20456,7 @@ begin
         if Args.Items[2].AsString='gitlab' then Doc:=IssueImport(Args.Items[0],'gitlab',False)
         else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0],False)
         else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0],False)
+        else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0],False)
         else
         begin
           Doc:=ReadJira;

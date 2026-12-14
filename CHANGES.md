@@ -1422,6 +1422,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject REST import
 
+- The OpenProject JSON import form lets users omit Scrum planning while keeping work packages. The shared regression verified that clearing Scrum settings skips sprints, versions and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ae421ec6045048abf696f6d79a459b7cd85084a4).
+
 - OpenProject JSON preserves local and linked dropdown options, list card-color inheritance, and comment threads and reactions in shared SQLite. The shared macOS WebKit round trip also verified that empty-list exports retain list settings and omit unused board labels.
 
 - OpenProject board transfers preserve second-level effort, scheduling values, exact source timestamps, and workspace and category links. The shared macOS WebKit round trip also verified that a local list rename remains distinct from the original work-package status.
