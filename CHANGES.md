@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Show voters on finished Planning Poker rounds. Active board members can see voter names after the round ends. The focused macOS WebKit test passed in both apps.
+
 - Verify empty Planning Poker results. The focused macOS WebKit test passed in both apps and verifies that finishing a round without ballots shows zero counts and no winner.
 
 - Highlight the winning Planning Poker choice. The focused macOS WebKit test passed in both apps and verifies the higher numeric choice wins a tie.

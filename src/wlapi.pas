@@ -463,6 +463,7 @@ type
     Present, CanVote, Enabled, Ended: Boolean;
     Question, Voted, EndedEstimate: string;
     Counts: array[0..9] of Integer;
+    Voters: array[0..9] of TWLRows;
   end;
 function ReadCardPoker(Db:TWLDb;const UserId,BoardId,CardId:string; Minicard:Boolean=False):TCardPoker;
 // WeKan's cards.pokerVote: the user's card is State, and no other.
@@ -25499,7 +25500,14 @@ begin
   begin
     Result.EndedEstimate:=Rows[0][4];
     if not Minicard then
-      for i:=0 to High(POKER_FIELDS) do Result.Counts[i]:=StrToIntDef(Rows[0][6+i],0);
+      for i:=0 to High(POKER_FIELDS) do
+      begin
+        Result.Counts[i]:=StrToIntDef(Rows[0][6+i],0);
+        if (Result.Counts[i]>0) and EnabledBoardMember(Db,BoardId,UserId) then
+          Result.Voters[i]:=Db.Query('SELECT u.username FROM cards c, json_each(c.extra_json,''$.poker.'+
+            POKER_FIELDS[i]+''') v JOIN users u ON u.id=v.value WHERE c.boardId='+QuotedStr(BoardId)+
+            ' AND c.id='+QuotedStr(CardId)+' AND c.deletedAt IS NULL AND '+CardEndedSql('poker')+'=1 ORDER BY v.key;');
+      end;
   end;
   Result.CanVote:=(Rows[0][2]<>'1') and (EnabledBoardMember(Db,BoardId,UserId) or
     ((Rows[0][1]='1') and BoardCanRead(Db,UserId,BoardId)));
