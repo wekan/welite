@@ -11692,7 +11692,7 @@ var C, Day, Year: Integer; Parts: TStringArray; DateValue: TDateTime;
 function PivotalImport(const Source: TJSONData): TJSONObject;
 var Csv: TCSVDocument; Board, Authors, Card, Comment, Sprint, Transfer, IterationDates, Dates: TJSONObject;
   Lists, Cards, Labels, Comments, Checks, Items, Tags, Definitions, Fields,People,Sprints,PlanningCards,Dependencies: TJSONArray;
-  I,J,K,P,TaskIndex,BlockerIndex,PullRequestCount,BranchCount: Integer; TaskStatuses,BlockerStatuses:array of Integer; Id, Title, Stage, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
+  I,J,K,P,TaskIndex,BlockerIndex,PullRequestCount,BranchCount: Integer; TaskStatuses,BlockerStatuses:array of Integer; Id, Title, Stage, StoryType, Name, Key, Note, Author, DateText, CheckId,IterationId,PlanningLosses: string;
   Unfinished,Seen,StoryIds:TStringList; HasStoryPoints:Boolean; Estimate:Double; Decimal:TFormatSettings; PriorityPattern,BlockerRef:TRegExpr;
   function StoryCell(Column:Integer):string;
   begin
@@ -11882,10 +11882,19 @@ begin
         if PriorityPattern.Exec(Name) then AddField('Priority','text',TJSONString.Create(Name));
         ImportPivotalDate(Card,'createdAt',Cell('Created at')); ImportPivotalDate(Card,'endAt',Cell('Accepted at')); ImportPivotalDate(Card,'dueAt',Cell('Deadline'));
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
-        for Name in (Cell('Labels')+','+Cell('Type')).Split([',']) do
+        StoryType:=LowerCase(Cell('Type'));
+        if StoryType='' then StoryType:='feature';
+        if not MatchStr(StoryType,['feature','bug','chore','epic','release']) then
+        begin
+          ReportRowLoss('Type','Pivotal Tracker type "'+StoryType+'" is not one of feature, bug, chore, epic, release; imported as feature');
+          StoryType:='feature';
+        end;
+        Tags.Add(StoryType);
+        AddNamed(Labels,StoryType,'name',StoryType);
+        for Name in Cell('Labels').Split([',']) do
         begin
           Key:=Trim(Name);
-          if Key='' then Continue;
+          if (Key='') or (Key=StoryType) then Continue;
           AddNamed(Labels,Key,'name',Key); Tags.Add(Key);
         end;
         Dependencies:=TJSONArray.Create; Card.Add('cardDependencies',Dependencies);

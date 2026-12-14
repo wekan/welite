@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- Pivotal CSV import uses the feature label for blank and unknown story types, reports unknown types, and recognizes known types regardless of case. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/cfa445610ac52726ea8b25ee1e90749fc28f2dd4).
+
 - Pivotal CSV import places stories with a blank state in Unscheduled and stories with an unknown state in Unstarted. The import report identifies the unknown state. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/99de6417a6d6fec8971f8967cb619d5f93755ddc).
 
 - Pivotal CSV import reports skipped Git branch and pull request references by story. The shared regression verified both warnings in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/7cd713e06d12ffa6fb15e0f30526068c76b2d43b).
