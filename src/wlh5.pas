@@ -19112,10 +19112,10 @@ begin
                 GroupLabel := Words.Text('assigned-by', 'Assigned By');
             'vote':
               if Row.Get('entityType', '') = 'card' then
-                GroupLabel := Words.Text('voting', 'Voting');
+                GroupLabel := Words.Text('vote-question', 'Voting question');
             'poker':
               if Row.Get('entityType', '') = 'card' then
-                GroupLabel := Words.Text('poker-question', 'Planning Poker');
+                GroupLabel := Words.Text('scrum-source-poker', 'Planning poker estimate');
             'wipLimit':
               if Row.Get('entityType', '') = 'list' then
                 GroupLabel := Words.Text('edit-wip-limit', 'Edit WIP Limit');
