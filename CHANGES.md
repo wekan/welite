@@ -2,7 +2,7 @@
 
 ## String Template regex
 
-- Lazy String Template ranges with a greedy optional literal-alternative body can cap long required counts by subject width while preserving the final empty iteration. The shared regression with 1,200 required iterations passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/70102d7e74282f32ded44bf1bd769ff653ba7f5a).
+- Lazy String Template ranges with a greedy optional literal-alternative body can cap long required counts by subject width while preserving the final empty iteration. All 17 shared wide-repeat regressions passed in macOS WebKit on both apps, including the case with 1,200 required iterations. [Shared test](https://github.com/wekan/weddy/commit/70102d7e74282f32ded44bf1bd769ff653ba7f5a).
 
 - Wide nullable String Template ranges clear earlier nested captures when the last required iteration matches empty. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/95ef0b7a2789eed98b8f11a32b1d852f0b798000).
 
