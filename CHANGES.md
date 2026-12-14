@@ -1192,6 +1192,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Attachment History
 
+- The shared Card History test verifies that undoing a cover change preserves a newer cover and can be retried after the conflict is cleared. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/628ee88ad8ee84f6ba74e0a18f77e2ec4a5d2d48).
+
 - The shared Card History test verifies that restoration skips a cover attachment belonging to another card and preserves the current cover. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/268bfe913877155acc2c22ed3a8fddc321ea29c6).
 
 - HTML5 Card History shows filenames stored inside legacy attachment snapshots. The shared macOS WebKit spec verified the removal label and also passed the existing attachment restoration and byte checks.
