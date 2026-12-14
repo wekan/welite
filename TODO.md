@@ -241,6 +241,7 @@ so a WeKan link opens the same page in WeLite.
   including wider lazy ranges with multiple required iterations and
   nullable bodies beyond optional sequences;
   the remaining minicard badges,
+  verify the webhook pause setting from an authenticated HTML4 board and editor session;
   PDF text extraction on platforms other than macOS without `pdftotext` or `mutool`;
   the Rules sendEmail action (WeLite has no mail sender yet, as spec 73);
   Bots dispatch, runner callbacks, outbound stop delivery and replies; the remaining History fields, restore

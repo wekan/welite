@@ -3292,6 +3292,8 @@ begin
     else SendError(aResponse,403,'Board administration required');
     Exit;
   end;
+  if Browser and Reading and SharedSettingOn(T.Db,'webhooksDisabled') then
+  begin BrowserError(404,'webhooks-disabled','Webhooks are turned off');Exit;end;
   if Browser and not Reading and not VerifyActionToken(aRequest,Session,FormAction(Operation,Id)) then
   begin BrowserError(403,'error-notAllowed','Invalid webhook action token');Exit;end;
   // WeKan's Admin Panel / Settings / Features / Turn off all webhooks

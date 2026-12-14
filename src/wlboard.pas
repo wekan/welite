@@ -368,7 +368,8 @@ begin
         Permissions:=Db.Query('SELECT '+Policy.ScopeAdminExpression(True)+';');
       except Permissions:=nil;end;
     finally Policy.Free;end;
-    if (Length(Permissions)=1) and (Permissions[0][0]='1') then
+    if (Length(Permissions)=1) and (Permissions[0][0]='1') and
+      not SharedSettingOn(Db,'webhooksDisabled') then
       Result:=Result+NavigationButton('/board/webhooks?id='+HTTPEncode(BoardId),
         Words.Text('outgoing-webhooks','Outgoing Webhooks'),NavState);
   end;
