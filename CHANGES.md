@@ -52,6 +52,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Keyboard and date History
 
+- Four shared macOS WebKit cases verified that History restores the exact Received, Start, Due and End timestamps after they have been cleared and records each restoration.
+
 - All 69 shared macOS WebKit cases passed, covering keyboard undo after list deletion, restoration of date-valued custom fields without changing text values, and retrying or forgetting unanswered History requests in 67 locales.
 
 ## Sandstorm backup recovery
