@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Card links
+
+- Verify that Copy Link uses the browser address. The shared macOS WebKit test opens the board through a second hostname and follows the copied URL back to the same card.
+
 ## Card move History
 
 - History shows both swimlane names when a card moves between swimlanes. When the list changes too, the row pairs each swimlane with its list. Shared macOS WebKit tests verify both REST moves and the displayed move reason. Cross-board History rows show board, swimlane and list names on boards the viewer can read. A shared macOS WebKit test seeds a cross-board row and checks both access cases. Shared macOS WebKit tests verify that REST and HTML5 card moves between boards record one History row on the destination board with both positions, including the REST move reason. The shared tests also verify undo and redo of both moves, including the saved card order. They also verify restoring both moves from the History table and recording the restore. Replay requires write access to both boards. The shared regression revokes access to the original board, verifies that undo leaves the card and undo state intact, then restores access and retries. Undo also reports a conflict when the card order has changed since the move and preserves the newer order.

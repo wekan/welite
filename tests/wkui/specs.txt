@@ -1377,3 +1377,4 @@ minicard-checklist-collapse-6919.e2e.js: = minicard checklist caret: one shared 
 weddy-specs/checklist-item-width.e2e.js
 weddy-specs/new-card-title-draft.e2e.js
 weddy-specs/history-swimlane-position.e2e.js
+weddy-specs/copy-link-browser-origin.e2e.js
