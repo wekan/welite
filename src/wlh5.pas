@@ -9649,7 +9649,8 @@ begin
     NextValue:=Estimate.AsJSON;
   end;
   Scope:='id='+QuotedStr(CardId)+' AND deletedAt IS NULL';
-  Rows:=Db.Query('SELECT boardId,extra_json -> ''$.'+Field+'.'+Key+''' FROM cards WHERE '+Scope+';');
+  Rows:=Db.Query('SELECT boardId,extra_json -> ''$.'+Field+'.'+Key+''','+
+    'extra_json -> ''$.poker.estimation'' FROM cards WHERE '+Scope+';');
   Answer:='{"error":"not-found","reason":"Card not found"}';
   if Length(Rows)<>1 then Exit(404);
   BoardId:=Rows[0][0];
@@ -9657,11 +9658,19 @@ begin
   if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,Method)<>200) or
     not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,Method) then Exit(403);
   Prior:=Rows[0][1];
+  if (Method='cards.unsetPoker') and ((Prior='') or (Prior='null')) then
+  begin
+    Key:='estimation';
+    Prior:=Rows[0][2];
+  end;
   if Prior='' then Prior:='null';
   if not RemoveSettings and (Guests='') and (Prior=NextValue) then begin Answer:='{"result":0}'; Exit(200);end;
   Scope:=Scope+' AND boardId='+QuotedStr(BoardId);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+
     ' AND COALESCE(extra_json -> ''$.'+Field+'.'+Key+''',''null'')='+QuotedStr(Prior)+')';
+  if (Method='cards.unsetPoker') and (Key='estimation') then
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+
+      ' AND json_extract(extra_json,''$.poker.question'') IS NULL)';
   Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
   if RemoveSettings then Expression:='json_remove(extra_json,''$.'+Field+''')'
   else if Clear then Expression:='json_remove(extra_json,''$.'+Field+'.'+Key+''')'
