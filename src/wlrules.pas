@@ -4168,7 +4168,7 @@ begin
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
   if (EntityType = 'checklistItem') and ((Field = 'isFinished') or (Field = 'title')) then TableName := 'checklist_items'
   else if (EntityType = 'checklist') and
-    ((Field = 'title') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems')) then TableName := 'checklists'
+    ((Field = 'title') or (Field = 'hideCheckedChecklistItems') or (Field = 'hideAllChecklistItems') or (Field = 'showChecklistAtMinicard')) then TableName := 'checklists'
   else if (EntityType = 'comment') and (Field = 'text') then TableName := 'card_comments'
   else Exit(0);
   Value := TJSONObject(Content).Find('value');

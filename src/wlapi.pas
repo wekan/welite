@@ -23967,7 +23967,7 @@ begin
   if ChecklistId='' then begin Error:='Checklist not found';Exit(404);end;
   Result:=ViewChecklistScope(T,UserId,BoardId,CardId,ChecklistId,'',Error);
   if Result<>200 then Exit;
-  if ((Field<>'hideCheckedChecklistItems') and (Field<>'hideAllChecklistItems')) or
+  if not MatchStr(Field,['hideCheckedChecklistItems','hideAllChecklistItems','showChecklistAtMinicard']) or
     ((Value<>'true') and (Value<>'false')) then begin Error:='Invalid checklist visibility';Exit(400);end;
   Rows:=T.Db.Query('SELECT COALESCE('+Field+',0) FROM checklists WHERE id='+QuotedStr(ChecklistId)+';');
   if Length(Rows)<>1 then begin Error:='Checklist not found';Exit(404);end;

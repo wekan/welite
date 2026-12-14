@@ -2020,7 +2020,7 @@ begin
   Result := '';
   Base := '/b/' + HTTPEncode(BoardId) + '/cards/' + HTTPEncode(CardId) + '/checklists';
   Lists := Db.Query('SELECT id,title,COALESCE(dueAt,''''),COALESCE(hideCheckedChecklistItems,0),'+
-    'COALESCE(hideAllChecklistItems,0) FROM checklists WHERE cardId=' + QuotedStr(CardId) +
+    'COALESCE(hideAllChecklistItems,0),COALESCE(showChecklistAtMinicard,0) FROM checklists WHERE cardId=' + QuotedStr(CardId) +
     ' AND (boardId IS NULL OR boardId=' + QuotedStr(BoardId) + ') ORDER BY sort,id;');
   if (Length(Lists) = 0) and not Writable then Exit;
   ShowHeading := BoardSettingFlag(Db, BoardId, 'allowsChecklistTitle', True);
@@ -2121,7 +2121,10 @@ begin
         '">' + E(Words.Text('hideCheckedChecklistItems','Hide checked checklist items')) + '</button>' +
         '<button type="submit" name="hideAllChecklistItems" value="' +
         IfThen(Lists[i][4]='1','false','true') + '" aria-pressed="' + IfThen(Lists[i][4]='1','true','false') +
-        '">' + E(Words.Text('hideAllChecklistItems','Hide all checklist items')) + '</button></form>';
+        '">' + E(Words.Text('hideAllChecklistItems','Hide all checklist items')) + '</button>' +
+        '<button type="submit" name="showChecklistAtMinicard" value="' +
+        IfThen(Lists[i][5]='1','false','true') + '" aria-pressed="' + IfThen(Lists[i][5]='1','true','false') +
+        '">' + E(Words.Text('showChecklistAtMinicard','Show Checklist at Minicard')) + '</button></form>';
     if Lists[i][2] <> '' then
       Checklist := Checklist + Deadline(Lists[i][2], ChecklistUrl, 'checklist');
     // WeKan's progress: the share of its items checked, shown once one is.
@@ -17394,7 +17397,7 @@ end;
 
 function ServeHtml5Action(Request: TRequest; Response: TResponse): Boolean;
 var T: TWLTenant; S: TWLSession; Language: TWLLanguage; Words: TWLTranslator; Lines: TStringList;
-  Path, BoardId, CardId, ChecklistId, ItemId, NewId, Action, Error, Content, BoardTitle, Title, Back, Columns, Values, Sets, DestinationBoard: string;
+  Path, BoardId, CardId, ChecklistId, ItemId, NewId, Action, Error, Content, BoardTitle, Title, Back, Columns, Values, Sets, DestinationBoard, VisibilityField: string;
   P: TStringArray; Code, n: Integer; Found: Boolean; Proof: TWLLoginProof;
 begin
   ReadBoardView(Request);
@@ -18095,15 +18098,18 @@ begin
       Request.ContentFields.Values['cardId'], P[6] = 'copy-to', Error)
   else if Action = 'checklist-visibility' then
   begin
-    if Request.ContentFields.IndexOfName('hideCheckedChecklistItems') >= 0 then
-    begin
-      if Request.ContentFields.IndexOfName('hideAllChecklistItems') >= 0 then
-      begin Error := 'Invalid checklist visibility'; Code := 400; end
-      else Code := SetViewChecklistVisibility(T, S.UserId, BoardId, CardId, ChecklistId,
-        'hideCheckedChecklistItems', Request.ContentFields.Values['hideCheckedChecklistItems'], Error);
-    end
-    else Code := SetViewChecklistVisibility(T, S.UserId, BoardId, CardId, ChecklistId,
-      'hideAllChecklistItems', Request.ContentFields.Values['hideAllChecklistItems'], Error);
+    Title := '';
+    Code := 400;
+    Error := 'Invalid checklist visibility';
+    for VisibilityField in ['hideCheckedChecklistItems','hideAllChecklistItems','showChecklistAtMinicard'] do
+      if Request.ContentFields.IndexOfName(VisibilityField) >= 0 then
+      begin
+        if Title <> '' then begin Title := ''; Break; end;
+        Title := VisibilityField;
+      end;
+    if Title <> '' then
+      Code := SetViewChecklistVisibility(T, S.UserId, BoardId, CardId, ChecklistId,
+        Title, Request.ContentFields.Values[Title], Error);
   end
   else if Action = 'checklist-title' then
     Code := RenameViewChecklist(T, S.UserId, BoardId, CardId, ChecklistId, ItemId, Title, Error)
@@ -18632,7 +18638,7 @@ begin
     end;
     if Value.JSONType = jtBoolean then
       case Values.Get('field', '') of
-        'dueComplete', 'isOvertime', 'isFinished', 'hideCheckedChecklistItems', 'hideAllChecklistItems', 'archived':
+        'dueComplete', 'isOvertime', 'isFinished', 'hideCheckedChecklistItems', 'hideAllChecklistItems', 'showChecklistAtMinicard', 'archived':
           begin
             if Value.AsBoolean then Result := Words.Text('yes', 'Yes')
             else Result := Words.Text('no', 'No');
@@ -19028,7 +19034,7 @@ begin
             'isFinished':
               if Row.Get('entityType', '') = 'checklistItem' then
                 GroupLabel := Words.Text('completed', 'Completed');
-            'hideCheckedChecklistItems', 'hideAllChecklistItems':
+            'hideCheckedChecklistItems', 'hideAllChecklistItems', 'showChecklistAtMinicard':
               if Row.Get('entityType', '') = 'checklist' then
                 GroupLabel := Words.Text(Values.Get('field', ''), GroupLabel);
             'dueComplete':
@@ -19059,7 +19065,7 @@ begin
                 (CanRestoreRule or (Values.Objects['document'].Get('userId','')=S.UserId))))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklist') and
             (RowGroup = 'checklists') and
-            ((RowField = 'title') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems') or
+            ((RowField = 'title') or (RowField = 'hideCheckedChecklistItems') or (RowField = 'hideAllChecklistItems') or (RowField = 'showChecklistAtMinicard') or
              ((RowField = ChecklistTextHistoryField) and ReadChecklistTextEntries(Values, Row.Get('boardId', ''),
                Row.Get('cardId', ''), Row.Get('entityId', ''), ChecklistEntries)))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklistItem') and
