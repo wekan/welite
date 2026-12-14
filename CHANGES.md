@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify Excel omits damaged uploads with standard image MIME types. The shared macOS WebKit test passed in both apps for invalid BMP, PNG, JPEG and GIF uploads with standard MIME types and verified that original downloads preserve their bytes.
+
 - Verify fallback downloads for damaged images with legacy MIME types. The shared macOS WebKit test passed in both apps for invalid BMP, TIFF, PNG and JPEG uploads and verified that Excel omits damaged files while original downloads preserve their bytes.
 
 - Preview JPEG attachments uploaded as image/jpg. The shared macOS WebKit test passed in both apps for thumbnails, Excel embedding and byte-for-byte original downloads.
