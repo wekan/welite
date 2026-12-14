@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
-- Taiga export omits sprints whose finish date precedes their start date. The shared macOS WebKit regression passed in both apps.
+- Taiga export omits sprints whose finish date precedes their start date. A sprint starting and finishing on the same calendar day exports with its card milestone link. The shared macOS WebKit regression passed in both apps.
 
 - A shared macOS WebKit test verified distinct Taiga milestone names and slugs for same-named sprints and confirmed that each card retains its own milestone link. Reimporting two planned milestones restored both sprints and each card’s corresponding assignment. A second export retained the restored milestones’ names, slugs and date ranges. When milestones claimed the same source slug, the export retained it once and assigned distinct slugs to the others. A closed milestone without snapshots was reported as skipped, and its card returned to the backlog.
 
