@@ -2073,6 +2073,7 @@ begin
       'Overwrite current card description with your changes?')) + '"' +
     IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'rescueCardDescription'), ' data-rescue-card-description="true"', '') +
+    ' data-composer-user="' + HtmlAttr(S.UserId) + '"' +
     ' data-submit-on-enter="' + IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and
       ProfileFlag(T.Db, S.UserId, 'submitOnEnter'), 'true', '') + '"' +
     IfThen((S.UserId <> '') and ResolveTenant(Request, T) and TenantOpen(T) and

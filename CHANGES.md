@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## New card title drafts
+
+- New card composers preserve unfinished titles when closed or reloaded in the same tab, and saving clears only the submitted draft. Shared macOS WebKit tests verify list and account separation.
+
 ## Removed checklist item History
 
 - Rule-driven checklist removal saves the checklist and its items in History for restoration. The shared macOS WebKit rule button regression passed in both apps.
