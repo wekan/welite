@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify redo of checklist item reordering from History. The shared macOS WebKit regression checks both item positions after undo, redo and explicit restore.
+
 - Validate advanced expressions before applying saved filters. The shared macOS WebKit suite passed all 135 checks in both apps, covering preset ownership, board access and rejection of invalid expressions in 67 locales.
 
 - Verify saving, applying, replacing and deleting localized board filter presets. All 67 locale cases passed in both apps on macOS WebKit.
