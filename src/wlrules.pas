@@ -3941,6 +3941,51 @@ begin
   Result:=1;
 end;
 
+function RestoreRemovedChecklistItem(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
+  Content: TJSONObject): Integer;
+var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Scope: string;
+  SortOrder: Double;
+begin
+  Document := Content.Find('document');
+  if not (Document is TJSONObject) then Exit(0);
+  Saved := TJSONObject(Document);
+  ChecklistId := Str(Saved, 'checklistId');
+  Title := Str(Saved, 'title');
+  if (Str(Saved, '_id') <> ItemId) or (Str(Saved, 'cardId') <> CardId) or
+    ((Str(Saved, 'boardId') <> '') and (Str(Saved, 'boardId') <> BoardId)) or
+    (ChecklistId = '') or (Trim(Title) = '') or (Pos(#0, ChecklistId + Title) > 0) then Exit(0);
+  Value := Saved.Find('sort');
+  if (Value = nil) or (Value.JSONType <> jtNumber) then Exit(0);
+  SortOrder := Value.AsFloat;
+  if IsNan(SortOrder) or IsInfinite(SortOrder) then Exit(0);
+  Created := 'NULL';
+  Due := 'NULL';
+  Value := Saved.Find('createdAt');
+  if (Value <> nil) and not CardDateSql(Value, Created) then Exit(0);
+  Value := Saved.Find('dueAt');
+  if (Value <> nil) and not CardDateSql(Value, Due) then Exit(0);
+  Assignee := Str(Saved, 'assigneeId');
+  if Pos(#0, Assignee) > 0 then Exit(0);
+  Scope := 'l.id=' + Q(ChecklistId) + ' AND l.cardId=' + Q(CardId) + ' AND (l.boardId IS NULL OR l.boardId=' +
+    Q(BoardId) + ') AND c.boardId=' + Q(BoardId) + ' AND c.deletedAt IS NULL';
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE ' +
+    Scope + ') AND NOT EXISTS(SELECT 1 FROM checklist_items WHERE id=' + Q(ItemId) +
+    ') THEN 1 ELSE json(''Checklist item cannot be restored'') END; ' +
+    'INSERT INTO checklist_items(id,boardId,cardId,checklistId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) VALUES(' +
+    Q(ItemId) + ',' + Q(BoardId) + ',' + Q(CardId) + ',' + Q(ChecklistId) + ',' + Q(Title) + ',' +
+    CanonicalHistoryValue(Saved.Find('sort')) + ',' + IntToStr(Ord(Saved.Get('isFinished', False))) + ',' +
+    Created + ',' + Due + ',(SELECT userId FROM board_members WHERE boardId=' + Q(BoardId) +
+    ' AND userId=' + Q(Assignee) + ' AND isActive=1),' + Q(NowIso) + '); COMMIT;') then
+  begin Db.Exec('ROLLBACK;'); Exit(0); end;
+  try
+    RecordHistoryRow(Db, UserId, BoardId, 'checklistItem', ItemId, 'checklists', 'restored',
+      nil, Content, RowId, UserId, CardId);
+  except
+    // History never fails the restore it records.
+  end;
+  Result := 1;
+end;
+
 function ReplayChecklistTextHistory(Db: TWLDb; const UserId, BoardId, CardId, ChecklistId: string;
   Row: TJSONObject; Content, Expected: TJSONData; const Direction: string): Integer;
 var Target, Source: TChecklistTextEntries;
@@ -4163,6 +4208,9 @@ begin
   if (Direction = 'restore') and (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content)));
+  if (Direction = 'restore') and (EntityType = 'checklistItem') and (Group = 'checklists') and
+    (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
+    Exit(RestoreRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content)));
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));

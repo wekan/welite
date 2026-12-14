@@ -19097,7 +19097,8 @@ begin
              ((RowField = ChecklistTextHistoryField) and ReadChecklistTextEntries(Values, Row.Get('boardId', ''),
                Row.Get('cardId', ''), Row.Get('entityId', ''), ChecklistEntries)))) or
             (CanRestoreList and (Row.Get('entityType', '') = 'checklistItem') and
-            (RowGroup = 'checklists') and ((RowField = 'title') or (RowField = 'dueAt') or (RowField = 'isFinished') or (RowField = 'assigneeId'))) or
+            (RowGroup = 'checklists') and ((RowField = 'title') or (RowField = 'dueAt') or (RowField = 'isFinished') or (RowField = 'assigneeId') or
+              ((Row.Get('changeType', '') = 'removed') and (Values.Find('document') is TJSONObject)))) or
             (CanRestoreRule and (Row.Get('entityType', '') = 'scrum') and (RowGroup = 'scrum')) or
             (CanRestoreRule and (Row.Get('entityType', '') = 'rule')) or
             (CanRestoreRule and (Row.Get('entityType','')='board') and (RowGroup='labels') and
