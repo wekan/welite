@@ -19893,7 +19893,8 @@ end;
 
 function HistoryContentSummary(Db: TWLDb; Row, Values: TJSONObject; Words: TWLTranslator;
   const DateFormat, UserId: string): string;
-var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Destination, ListId, Reason, SourceBoard: string;
+var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; ListId, Reason, SourceBoard, FromLane, ToLane: string;
+    ListChanged: Boolean;
   function ArrayItemText(Entry:TJSONData;const Field,BoardId:string):string;
   var Id,Scope:string; Names:TWLRows;
   begin
@@ -20278,17 +20279,29 @@ begin
     Document := Row.Find('previousContent');
     if Document is TJSONObject then
     begin
-      if TJSONObject(Document).Get('listId', '') <> Values.Get('listId', '') then
+      ListId := HistoryPositionName(Db, TJSONObject(Document), SourceBoard, 'listId', 'lists');
+      ListChanged := TJSONObject(Document).Get('listId', '') <> Values.Get('listId', '');
+      if TJSONObject(Document).Get('swimlaneId', '') <> Values.Get('swimlaneId', '') then
       begin
-        ListId := HistoryPositionName(Db, TJSONObject(Document), SourceBoard, 'listId', 'lists');
-        if (ListId <> '') and (Result <> '') then Result := ListId + ' '#$E2#$86#$92' ' + Result;
-      end
-      else if TJSONObject(Document).Get('swimlaneId', '') <> Values.Get('swimlaneId', '') then
-      begin
-        ListId := HistoryPositionName(Db, TJSONObject(Document), SourceBoard, 'swimlaneId', 'swimlanes');
-        Destination := HistoryPositionName(Db, Values, SourceBoard, 'swimlaneId', 'swimlanes');
-        if (ListId <> '') and (Destination <> '') then Result := ListId + ' '#$E2#$86#$92' ' + Destination;
+        FromLane := HistoryPositionName(Db, TJSONObject(Document), SourceBoard, 'swimlaneId', 'swimlanes');
+        ToLane := HistoryPositionName(Db, Values, SourceBoard, 'swimlaneId', 'swimlanes');
+        if (FromLane <> '') and (ToLane <> '') then
+        begin
+          if ListChanged and (ListId <> '') and (Result <> '') then
+          begin
+            ListId := FromLane + ' / ' + ListId;
+            Result := ToLane + ' / ' + Result;
+          end
+          else
+          begin
+            ListId := FromLane;
+            Result := ToLane;
+          end;
+          ListChanged := True;
+        end;
       end;
+      if ListChanged and (ListId <> '') and (Result <> '') then
+        Result := ListId + ' '#$E2#$86#$92' ' + Result;
     end;
     if Reason <> '' then
     begin

@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Card move History
 
-- History shows both swimlane names when a card moves within a shared list. A macOS WebKit regression exercises the REST move and verifies that the History row includes the move reason.
+- History shows both swimlane names when a card moves between swimlanes. When the list changes too, the row pairs each swimlane with its list. Shared macOS WebKit tests verify both REST moves and the displayed move reason.
 
 ## New card title drafts
 
