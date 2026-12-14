@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Verify headings for Board View settings](https://github.com/wekan/weddy/commit/338b2942f90aca01b541efe1b0f8970d74031a03). Both apps show translated headings above the public and private default and visibility controls, plus the Description column.
+
 - [Verify atomic Board View REST updates](https://github.com/wekan/weddy/commit/6662a6225d5eade0589f870f638b80325dd09254). Both apps save list width, defaults, visibility and order together and preserve all previous settings when a combined request attempts to hide the active default.
 
 - [Advertise supported Board View REST settings keys](https://github.com/wekan/weddy/commit/bfc457de643800adeddb8a2d042746940a60ac7e). Shared coverage verifies that the keys, order and visibility settings describe the same views and that each endpoint accepts its own settings snapshot.

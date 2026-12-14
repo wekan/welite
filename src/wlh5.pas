@@ -4616,7 +4616,13 @@ begin
     '<button class="js-date-popup-resize" type="button" aria-label="'+HtmlAttr(Words.Text('size','Size'))+
     '" title="'+HtmlAttr(Words.Text('size','Size'))+'"><span aria-hidden="true">&#9698;</span></button>'+
     '<div class="content"><div class="board-view-settings" data-board="'+HtmlAttr(BoardId)+
-    '"><div class="board-view-settings-rows js-board-view-sortable">';
+    '"><div class="board-view-settings-row board-view-settings-head">'+
+    '<h4>'+E(Words.Text('default-on-public-board','Default on Public Board'))+'</h4>'+
+    '<h4>'+E(Words.Text('show-on-public-board','Show on Public Board'))+'</h4>'+
+    '<h4>'+E(Words.Text('default-on-private-board','Default on Private Board'))+'</h4>'+
+    '<h4>'+E(Words.Text('show-on-private-board','Show on Private Board'))+'</h4>'+
+    '<h4>'+E(Words.Text('description','Description'))+'</h4></div>'+
+    '<div class="board-view-settings-rows js-board-view-sortable">';
   Order:=BoardViewOrder(Db,BoardId);
   try
     for Key in Order do
@@ -4633,7 +4639,7 @@ begin
         LabelKey:='show-on-'+LowerCase(Side)+'-board';
         Markup:=Markup+Toggle('show',Side,Words.Text(LabelKey,LabelKey),Rows[0][1]<>'false');
       end;
-      Result:=Result+'<div class="js-board-view-row board-view-order-row" data-view="'+HtmlAttr(Key)+'">'+Markup+
+      Result:=Result+'<div class="js-board-view-row board-view-order-row board-view-settings-row" data-view="'+HtmlAttr(Key)+'">'+Markup+
         IfThen(Handles,'<a class="board-view-order-handle js-board-view-order-handle" href="#" role="button" aria-label="'+
           Hint+'"><i class="fa fa-arrows"></i></a> <span>','<span class="board-view-drag-label js-board-view-order-handle" tabindex="0" title="'+Hint+'">')+
         E(Words.Text(Key,IfThen(Key='board-view-swimlanes','Swimlanes',Key)))+'</span></div>';
