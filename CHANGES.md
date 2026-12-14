@@ -590,6 +590,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
+- The shared Pivotal CSV round-trip test verifies that selecting Custom Fields exports a zero estimate and valid priority, and leaves the fields blank for the unestimated sentinel and an invalid priority. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/dd4d8296dab36cfd9e6c185a54811b463bd1b805).
+
 - Pivotal CSV import restores text starting with an equals sign from spreadsheet-safe exports. The shared regression verifies that a description keeps its original text on import and receives the protective apostrophe on re-export. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/a702ef2e2ca3752960bb25c2eb7abf02e588583f).
 
 - The shared Pivotal CSV test verifies that the Make them all me option maps the imported story owner to the importing user and re-exports that username in Owned By. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/8b52c06636d43a63d7405edf8df501aabbd58d13). [The shared regression](https://github.com/wekan/weddy/commit/a2c37c846458e7e95f6dd9c9811e37e45c49116e) also verifies that two source owners mapped to the same user produce a single Owned By column on re-export.
