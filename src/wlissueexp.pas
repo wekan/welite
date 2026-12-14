@@ -1331,7 +1331,7 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
   procedure AddPlanning(const SourceKey,Collection,Kind,DescriptionKey,EndKey:string;
     Index:TJSONObject; IsSprint:Boolean);
   var Source,Records:TJSONArray; RecordRow,Item,Link:TJSONObject;
-    K,Number:Integer; State,Title,Status:string;
+    K,Number:Integer; State,Title,Status,StartDay,EndDay:string;
   begin
     Source:=Board.Get(SourceKey,TJSONArray(nil));
     if (Source=nil) or (Source.Count=0) then Exit;
@@ -1345,8 +1345,13 @@ var Output,Lists,Lanes,People,Ids,Card,Entry,Links,Row,Activity,Embedded,SprintL
       Records.Add(Item);
       if RecordRow.Get(DescriptionKey,'')<>'' then
         Item.Add('description',TJSONObject.Create(['raw',RecordRow.Get(DescriptionKey,'')]));
-      if RecordRow.Get('plannedStart','')<>'' then Item.Add('startDate',Copy(RecordRow.Get('plannedStart',''),1,10));
-      if RecordRow.Get('plannedEnd','')<>'' then Item.Add(EndKey,Copy(RecordRow.Get('plannedEnd',''),1,10));
+      StartDay:=Copy(RecordRow.Get('plannedStart',''),1,10);
+      EndDay:=Copy(RecordRow.Get('plannedEnd',''),1,10);
+      if (StartDay='') or (EndDay='') or (StartDay<=EndDay) then
+      begin
+        if StartDay<>'' then Item.Add('startDate',StartDay);
+        if EndDay<>'' then Item.Add(EndKey,EndDay);
+      end;
       Link:=TJSONObject.Create(['href','/api/v3/'+Collection+'/'+IntToStr(Number),'title',Title]);
       Index.Add(RecordRow.Get('_id',''),Link);
       if IsSprint then

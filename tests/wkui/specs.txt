@@ -868,6 +868,7 @@ weddy-specs/17-export-tools.e2e.js: Jira download includes mapped issue metadata
 weddy-specs/17-export-tools.e2e.js: Taiga download includes typed custom attributes only when selected
 weddy-specs/17-export-tools.e2e.js: Taiga export includes dated sprints only when Scrum is selected
 weddy-specs/17-export-tools.e2e.js: Linear CSV excludes cancelled cycles and milestones
+weddy-specs/17-export-tools.e2e.js: OpenProject export omits reversed planning dates
 weddy-specs/17-export-tools.e2e.js: Taiga round trip preserves planned sprints and reports closed milestones without snapshots
 
 weddy-specs/02-board-and-cards.e2e.js: the minicard menu opens the correct card actions

@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## OpenProject planning export
+
+- OpenProject export preserves sprints and versions whose end precedes their start and omits the reversed dates. The shared macOS WebKit test passed in both apps.
+
 ## GitLab planning export
 
 - GitLab export omits dates when an iteration or milestone ends before it starts and preserves the assignment. The shared macOS WebKit test passed in both apps.
