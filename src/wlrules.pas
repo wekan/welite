@@ -3844,7 +3844,7 @@ end;
 
 function ReplayAttachmentRestore(Db:TWLDb;const UserId,Direction:string;
   Row:TJSONObject;Readable:THistoryScope;out Error:string):Boolean;
-var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields:TJSONObject;
+var BoardId,CardId,Id,RowId,Scope,BatchScope,Guard,Mutation:string; Fields:TJSONObject; Snapshot,Document:TJSONData; Name:string;
 begin
   Result:=False;
   BoardId:=Str(Row,'boardId'); CardId:=HistoryRowCard(Row);
@@ -3853,6 +3853,16 @@ begin
   if not Readable.Readable(Row) or (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:restore-attachment')<>200) then
   begin Error:='not-authorized'; Exit; end;
   Scope:='id='+Q(Id)+' AND cardId='+Q(CardId)+' AND boardId='+Q(BoardId);
+  if Str(Row,'changeType')='added' then
+  begin
+    Snapshot:=Row.Find('newContent');
+    if not (Snapshot is TJSONObject) then Exit;
+    Document:=TJSONObject(Snapshot).Find('document');
+    if not (Document is TJSONObject) or (Str(TJSONObject(Document),'_id')<>Id) then Exit;
+    Name:=Str(TJSONObject(Document),'name');
+    if (Name='') or (Pos(#0,Name)>0) then Exit;
+    Scope:=Scope+' AND name='+Q(Name);
+  end;
   BatchScope:=Scope+' AND batchId='+Q(RowId);
   if IsShared(Db) then
   begin
@@ -3862,7 +3872,12 @@ begin
       Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND '+LiveAttachmentSQL(Db)+')';
       Mutation:=SharedAttachmentRemovalSQL(Db,UserId,BoardId,Scope,Q(RowId),True,False);
     end
-    else Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,Id,RowId);
+    else
+    begin
+      if Str(Row,'changeType')='added' then
+        Guard:='EXISTS(SELECT 1 FROM attachments WHERE '+Scope+' AND NOT ('+LiveAttachmentSQL(Db)+'))';
+      Mutation:=SharedAttachmentRestoreSQL(Db,BoardId,CardId,Id,RowId);
+    end;
     if Mutation='' then Exit;
   end
   else if Direction='undo' then
@@ -7031,8 +7046,9 @@ begin
         Readable.Free;
       end;
     end
-    else if (Str(Row,'entityType')='attachment') and (Str(Row,'group')='lifecycle') and
-      (Str(Row,'changeType')='restored') then
+    else if (Str(Row,'entityType')='attachment') and
+      (((Str(Row,'group')='lifecycle') and (Str(Row,'changeType')='restored')) or
+       ((Str(Row,'group')='attachments') and (Str(Row,'changeType')='added'))) then
     begin
       StackApplied:=True;
       Readable:=THistoryScope.Create(T.Db,UserId);
