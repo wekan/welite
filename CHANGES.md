@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify ballot privacy during active Planning Poker. The focused macOS WebKit test passed in both apps and verifies that a board member can see voter names after the round ends.
+
 - Explain permanent Planning Poker removal. The confirmation uses WeKan's translated deletion warning. The focused macOS WebKit test passed in both apps.
 
 - Remove Planning Poker from the card. The focused macOS WebKit test passed in both apps and covers canceling, confirming, and replaying the recorded removal.
