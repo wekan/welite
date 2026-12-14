@@ -21889,7 +21889,7 @@ begin
   end;
   if ((DestLane='') and (DestBoard<>BoardId)) or not ApiChildrenBelong(T.Db,DestBoard,DestLane,'','','','','','') then
   begin SendError(aResponse,400,'Invalid list copy destination'); Exit; end;
-  if not CopyStandaloneContainer(T,Actor,'list',ListId,DestBoard,DestLane,'','',Position,NewList) then
+  if not CopyStandaloneContainer(T,Actor,'list',ListId,DestBoard,DestLane,'','',Position,NewList,True) then
   begin SendError(aResponse,409,'Could not copy list'); Exit; end;
   SendJson(aResponse,'{"_id":"'+StringToJSONString(NewList)+'"}');
 end;

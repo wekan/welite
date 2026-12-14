@@ -13,7 +13,7 @@ procedure ReadExportWorkflows(Db:TWLDb;const BoardId:string;Graph:TJSONObject);
 function CopyRestCard(const T:TWLTenant;const UserId,BoardId,ListId,CardId,DestBoard,DestList,DestLane:string;
   Position:Int64;out NewId:string):Boolean;
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
-  out CopyId:string):Boolean;
+  out CopyId:string; ReuseList:Boolean=False):Boolean;
 implementation
 uses StrUtils,wlcfjson,wlsjson,wlstore,wllocale,wli18n,wlcfpol,wlcfscan,wlclseed,wlselscp,wlshared,wlattdel,wlpasswd,wlh5,wlapi,wlrules;
 type EInvalidSelection=class(Exception);
@@ -925,7 +925,7 @@ var Data,Maps,Map,Original,Row,Activity,Seed:TJSONObject; A:TJSONArray;
   Used,Copied,Models:TStringList; i,j,k:Integer;
   TableName,Id,Sql,Scope,Expr,Stamp,SourcePath,DestPath,Backend,DestGuards,RelationSql,Physical,Expression:string;Policy:TFieldPolicy;
   Source,Dest:TFileStream;
-  DestinationBoard,DestinationList,DestinationLane,SelectedCard,Position,CardSort,RootCopyId,SelectedList,SelectedLane,ListSort,NeighborScope:string;
+  DestinationBoard,DestinationList,DestinationLane,SelectedCard,Position,CardSort,RootCopyId,SelectedList,SelectedLane,ListSort,NeighborScope,ExistingList:string;
   PositionIndex:Int64;
   function CardSource(const OldId:string):TJSONObject;
   var Sources:TJSONArray;n:Integer;
@@ -987,6 +987,7 @@ begin
   DestinationBoard:=Graph.Get('boardId','');
   if RestCopy then
   begin
+    ExistingList:=Params.Values['existingList'];
     DestinationBoard:=Params.Values['toBoardId'];DestinationList:=Params.Values['toListId'];
     DestinationLane:=Params.Values['toSwimlaneId'];SelectedCard:=Params.Values['sel_card'];
     Position:=Params.Values['position']; SelectedList:=Params.Values['sel_list']; SelectedLane:=Params.Values['sel_swimlane'];
@@ -1001,7 +1002,12 @@ begin
         TableName:=CloneTables[i];
         A:=TJSONArray(Data.Find(TableName)); Map:=TJSONObject.Create; Maps.Add(TableName,Map);
         for j:=0 to A.Count-1 do if A.Objects[j].Find('id')<>nil then
-          Map.Add(A.Objects[j].Get('id',''),NewCloneId(T.Db,T,TableName,Used));
+        begin
+          Id:=A.Objects[j].Get('id','');
+          if (TableName='lists') and (ExistingList<>'') and (Id=SelectedList) then
+            Map.Add(Id,ExistingList)
+          else Map.Add(Id,NewCloneId(T.Db,T,TableName,Used));
+        end;
       end;
       if RestCopy then
       begin
@@ -1106,7 +1112,8 @@ begin
                ((TableName='lists') and (Id=SelectedList))) then
             begin
               CardSort:=' FROM '+TableName+' WHERE boardId='+q(DestinationBoard)+' AND archived=0 AND deletedAt IS NULL';
-              if TableName='cards' then CardSort:=CardSort+' AND listId='+q(DestinationList);
+              if TableName='cards' then CardSort:=CardSort+' AND listId='+q(DestinationList)
+              else if ExistingList<>'' then CardSort:=CardSort+' AND id<>'+q(ExistingList);
               if PositionIndex=0 then Expr:='(SELECT COALESCE(MIN(COALESCE(sort,0))-1,0)'+CardSort+')'
               else Expr:='(SELECT COALESCE((SELECT (COALESCE(sort,0)+(SELECT COALESCE(sort,0)'+CardSort+
                 ' ORDER BY sort,id LIMIT 1 OFFSET ('+IntToStr(PositionIndex)+'-1)))/2'+CardSort+
@@ -1124,6 +1131,12 @@ begin
               else
                 Expr:='COALESCE((SELECT (MIN(sort)+'+NeighborScope+')/2.0'+ListSort+' AND sort>'+NeighborScope+
                   '),'+NeighborScope+'+1,'+Expr+')';
+            end;
+            if (TableName='lists') and (ExistingList<>'') and (Id=SelectedList) then
+            begin
+              if TryStrToInt64(Position,PositionIndex) and (PositionIndex>=0) then
+                Sql:=Sql+'UPDATE lists SET sort='+Expr+' WHERE id='+q(ExistingList)+'; ';
+              Continue;
             end;
             Sql:=Sql+InsertRow(TableName,Row,Expr,Original);
             if (TableName='lists') or (TableName='swimlanes') then
@@ -1270,9 +1283,9 @@ begin
 end;
 
 function CopyStandaloneContainer(const T:TWLTenant; const UserId,Kind,ContainerId,DestBoard,DestLane,Title,Neighbor,Position:string;
-  out CopyId:string):Boolean;
+  out CopyId:string; ReuseList:Boolean):Boolean;
 var Graph:TJSONObject; Params:TStringList; Session:TWLSession; Policy:TFieldPolicy;
-  Rows:TWLRows; SourceBoard,Guards,Scope,Permission,SourcePermission,TableName,ActiveScope:string;
+  Rows:TWLRows; SourceBoard,Guards,Scope,Permission,SourcePermission,TableName,ActiveScope,ExistingList,MatchScope:string;
 begin
   Result:=False; CopyId:='';
   if Kind='swimlane' then begin TableName:='swimlanes'; ActiveScope:='archived=0'; end
@@ -1291,6 +1304,18 @@ begin
   if (Kind='list') and ((DestLane<>'') or (DestBoard<>SourceBoard)) then
     Scope:=Scope+' AND EXISTS(SELECT 1 FROM swimlanes WHERE id='+q(DestLane)+
     ' AND boardId='+q(DestBoard)+' AND archived=0)';
+  if ReuseList and (Kind='list') and (SourceBoard<>DestBoard) then
+  begin
+    MatchScope:=' FROM lists WHERE boardId='+q(DestBoard)+' AND '+ActiveScope+
+      ' AND title=(SELECT title FROM lists WHERE id='+q(ContainerId)+' AND boardId='+q(SourceBoard)+')';
+    Rows:=T.Db.Query('SELECT id'+MatchScope+' ORDER BY sort,id LIMIT 1;');
+    if Length(Rows)>0 then
+    begin
+      ExistingList:=Rows[0][0];
+      Scope:=Scope+' AND EXISTS(SELECT 1'+MatchScope+' AND id='+q(ExistingList)+')';
+    end
+    else Scope:=Scope+' AND NOT EXISTS(SELECT 1'+MatchScope+')';
+  end;
   Rows:=T.Db.Query('SELECT '+Scope);
   if (Length(Rows)<>1) or (Rows[0][0]<>'1') then Exit;
   Session:=Default(TWLSession); Session.UserId:=UserId;
@@ -1300,6 +1325,7 @@ begin
     Params.Values['action']:='clone'; Params.Values['boardId']:=SourceBoard; Params.Values['sel_'+Kind]:=ContainerId;
     Params.Values['toBoardId']:=DestBoard; Params.Values['toSwimlaneId']:=DestLane; Params.Values['title']:=Title;
     Params.Values['neighbor']:=Neighbor; Params.Values['position']:=Position;
+    Params.Values['existingList']:=ExistingList;
     Graph:=SelectionGraph(T,Params);
     if not ClonePermissionGuards(T,Session,Graph,Guards) then Exit;
     Guards:=Guards+'SELECT CASE WHEN '+Scope+' THEN 1 ELSE json(''List copy scope changed'') END; ';
