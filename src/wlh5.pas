@@ -10385,7 +10385,7 @@ begin
   Details := Details + MemberPopups(Db, Words, S, BoardId);
   if CanExport then Details := Details + BoardExportPopup(Words, BoardId, '', '', True);
   if CanExport or Writable then
-    Details := Details + '<template class="js-pop-over-template" data-pop="swimlane-menu" data-title="' +
+    Details := Details + '<template class="js-pop-over-template" data-pop="swimlane-menu" data-popup="swimlaneActionPopup" data-title="' +
       HtmlAttr(Words.Text('swimlane', 'Swimlane')) + '"><ul class="pop-over-list">' +
       IfThen(CanExport, '<li><a class="js-export-swimlane" href="#">' +
         E(Words.Text('export-swimlane', 'Export swimlane')) + '</a></li>', '') +
