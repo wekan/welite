@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Trello import
 
-- The Trello import page offers an explicit action to import without member mapping. A shared macOS WebKit test verified that a pasted JSON import preserves the member’s name and card assignment as a placeholder.
+- The Trello import page offers an explicit action to import without member mapping. A shared macOS WebKit test verified that pasted JSON and ZIP uploads preserve the member’s name and card assignment as a placeholder.
 
 - The Trello import page shows WeKan’s localized JSON export steps and import error guidance above the paste field. The shared Corsican macOS WebKit regression passed.
 
