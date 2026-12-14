@@ -3390,8 +3390,7 @@ var
                 // replace the previous consuming capture.
                 Capture.SkipEmptyIteration:=(Atom.Maximum=MaxInt) and
                   (OptionalMinWidth>0) and (Iteration>RepeatMin);
-                Capture.RequiredNullableIteration:=(Atom.Maximum=MaxInt) and
-                  (OptionalMinWidth>0) and (Iteration=RepeatMin) and
+                Capture.RequiredNullableIteration:=(OptionalMinWidth>0) and (Iteration=RepeatMin) and
                   (CaptureIndex<>OpenGroups[Depth]) and (Captures[CaptureIndex].Earlier<0);
               end;
               Captures[CaptureIndex]:=Capture;
