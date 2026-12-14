@@ -14,6 +14,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Shared macOS WebKit coverage verifies that Enter activates the focused minicard completion control and that its accessible name reflects the action available in each state. [Shared test](https://github.com/wekan/weddy/commit/7de8262771023f91c7489e8a1bc2bbc8db1a2fcd).
+
 - Shared macOS WebKit coverage verifies that restoring a selected completion entry in card History updates the saved completion value and the minicard control. [Shared test](https://github.com/wekan/weddy/commit/981fd788865ecae76e2dd426e316f7e593ebb94a).
 
 - Shared macOS WebKit coverage verifies that History undo and redo restore the saved completion value and that the minicard control reflects it after reload. [Shared test](https://github.com/wekan/weddy/commit/905f468e191613094df5b02650d8aff33ddc5835).
