@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Choose contrasting text for sign-in instructions. The focused test passed in both apps on macOS WebKit and verifies white text on a dark background and black text on a light background.
+
 - Apply the sign-in background to the entire page. The focused test passed in both apps on macOS WebKit and verifies the computed page background color and the invalid-value fallback.
 
 - Use the configured product name for sign-in logo alternative text. The focused test passed in both apps on macOS WebKit and verifies the signed-out logo uses the same product name as the header logo.

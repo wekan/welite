@@ -1761,14 +1761,26 @@ begin
 end;
 
 function SignInBackground(Db:TWLDb):string;
-var Color:string; I:Integer;
+const Weight:array[0..2] of Double = (0.2126,0.7152,0.0722);
+var Color,Hex,Foreground:string; I:Integer; Channel,Luminance:Double;
 begin
   Result:='';
   Color:=Trim(SharedSettingText(Db,'loginBackgroundColor'));
   if not (Length(Color) in [4,7]) or (Color[1]<>'#') then Exit;
   for I:=2 to Length(Color) do
     if not (Color[I] in ['0'..'9','a'..'f','A'..'F']) then Exit;
-  Result:=' style="background-color:'+Color+'"';
+  Hex:=Copy(Color,2,6);
+  if Length(Hex)=3 then Hex:=Hex[1]+Hex[1]+Hex[2]+Hex[2]+Hex[3]+Hex[3];
+  Luminance:=0;
+  for I:=0 to 2 do
+  begin
+    Channel:=StrToInt('$'+Copy(Hex,2*I+1,2))/255;
+    if Channel<=0.03928 then Channel:=Channel/12.92
+    else Channel:=Power((Channel+0.055)/1.055,2.4);
+    Luminance:=Luminance+Weight[I]*Channel;
+  end;
+  Foreground:=IfThen(Luminance>0.179,'#000000','#ffffff');
+  Result:=' style="background-color:'+Color+';--login-background:'+Color+';--login-foreground:'+Foreground+'"';
 end;
 
 function Page(Request: TRequest; const Language: TWLLanguage; Words: TWLTranslator;
