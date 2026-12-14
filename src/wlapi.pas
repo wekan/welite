@@ -11873,13 +11873,22 @@ begin
             if Author<>'' then People.Add(Author);
           end;
         Fields:=TJSONArray.Create; Card.Add('customFields',Fields);
-        if TryStrToFloat(Cell('Estimate'),Estimate,Decimal) and (Estimate>=0) and not IsInfinite(Estimate) then
+        Name:=Cell('Estimate');
+        if (Name<>'') and (Name<>'-1') then
         begin
-          AddField('Story points','number',TJSONFloatNumber.Create(Estimate));
-          HasStoryPoints:=True;
+          if TryStrToFloat(Name,Estimate,Decimal) and (Estimate>=0) and not IsInfinite(Estimate) then
+          begin
+            AddField('Story points','number',TJSONFloatNumber.Create(Estimate));
+            HasStoryPoints:=True;
+          end
+          else ReportRowLoss('Estimate','Pivotal Tracker estimate "'+Name+'" is not a number of points');
         end;
         Name:=Cell('Priority');
-        if PriorityPattern.Exec(Name) then AddField('Priority','text',TJSONString.Create(Name));
+        if (Name<>'') and not SameText(Name,'none') then
+        begin
+          if PriorityPattern.Exec(Name) then AddField('Priority','text',TJSONString.Create(Name))
+          else ReportRowLoss('Priority','Pivotal Tracker priority "'+Name+'" is not p0 to p3');
+        end;
         ImportPivotalDate(Card,'createdAt',Cell('Created at')); ImportPivotalDate(Card,'endAt',Cell('Accepted at')); ImportPivotalDate(Card,'dueAt',Cell('Deadline'));
         Tags:=TJSONArray.Create; Card.Add('labelIds',Tags);
         StoryType:=LowerCase(Cell('Type'));
