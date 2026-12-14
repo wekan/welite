@@ -3919,7 +3919,7 @@ begin
   Result:=1;
 end;
 
-function ReplayRemovedComment(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string):Integer;
+function ReplayCommentLifecycle(Db:TWLDb;const UserId,BoardId,CardId,CommentId,RowId:string;Content:TJSONObject;const Direction:string;Remove,Added:Boolean):Integer;
 var Doc:TJSONData; Snapshot:TJSONObject; Author, Text, Created, Modified, Parent, Scope, MatchComment:string;
 begin
   Doc:=Content.Find('document');
@@ -3931,11 +3931,13 @@ begin
   if (Author='') or (Text='') or (Pos(#0,Author+Text+Parent+Created+Modified)>0) then Exit(0);
   if (Author<>UserId) and not BoardCanAdmin(Db,UserId,BoardId) then Exit(-1);
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL';
-  if Direction='redo' then
+  if Remove then
   begin
     MatchComment:='id='+Q(CommentId)+' AND boardId='+Q(BoardId)+' AND cardId='+Q(CardId)+
       ' AND userId='+Q(Author)+' AND text='+Q(Text)+' AND COALESCE(parentId,'''')='+Q(Parent)+
       ' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+')';
+    if Added then MatchComment:=MatchComment+' AND NOT EXISTS(SELECT 1 FROM card_comments reply WHERE '+
+      'reply.boardId='+Q(BoardId)+' AND reply.cardId='+Q(CardId)+' AND reply.parentId='+Q(CommentId)+')';
     if Created<>'' then MatchComment:=MatchComment+' AND createdAt='+Q(Created);
     if Modified='' then Modified:=Created;
     if Modified<>'' then MatchComment:=MatchComment+' AND modifiedAt='+Q(Modified);
@@ -4341,10 +4343,18 @@ begin
     ((Direction = 'redo') and (Str(Row, 'changeType') = 'removed') and
       ((((EntityType = 'checklistItem') or (EntityType = 'checklist')) and (Group = 'checklists')) or
        ((EntityType = 'comment') and (Group = 'comments'))))) then Content := Expected;
+  if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='added') and (Direction<>'restore') then
+  begin
+    Content:=Row.Find('newContent');
+    if not (Content is TJSONObject) then Exit(0);
+    Exit(ReplayCommentLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
+      Direction,Direction='undo',True));
+  end;
   if not (Content is TJSONObject) then Exit(0);
   if (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
-    Exit(ReplayRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),Direction));
+    Exit(ReplayCommentLifecycle(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),
+      Direction,Direction='redo',False));
   if (EntityType='checklist') and
     (Group='checklists') and (Str(Row,'changeType')='removed') then
     Exit(ReplayRemovedChecklist(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content),Direction));
