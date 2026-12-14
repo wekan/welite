@@ -3941,9 +3941,9 @@ begin
   Result:=1;
 end;
 
-function RestoreRemovedChecklistItem(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
+function ReplayRemovedChecklistItem(Db: TWLDb; const UserId, BoardId, CardId, ItemId, RowId: string;
   Content: TJSONObject; const Direction: string): Integer;
-var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Scope: string;
+var Document, Value: TJSONData; Saved: TJSONObject; ChecklistId, Title, Assignee, Created, Due, Scope, MatchItem, ActiveAssignee: string;
   SortOrder: Double;
 begin
   Document := Content.Find('document');
@@ -3968,14 +3968,29 @@ begin
   if Pos(#0, Assignee) > 0 then Exit(0);
   Scope := 'l.id=' + Q(ChecklistId) + ' AND l.cardId=' + Q(CardId) + ' AND (l.boardId IS NULL OR l.boardId=' +
     Q(BoardId) + ') AND c.boardId=' + Q(BoardId) + ' AND c.deletedAt IS NULL';
+  ActiveAssignee := '(SELECT userId FROM board_members WHERE boardId=' + Q(BoardId) +
+    ' AND userId=' + Q(Assignee) + ' AND isActive=1)';
+  if Direction = 'redo' then
+  begin
+    MatchItem := 'id=' + Q(ItemId) + ' AND boardId=' + Q(BoardId) + ' AND cardId=' + Q(CardId) +
+      ' AND checklistId=' + Q(ChecklistId) + ' AND title=' + Q(Title) +
+      ' AND sort=' + CanonicalHistoryValue(Saved.Find('sort')) +
+      ' AND isFinished=' + IntToStr(Ord(Saved.Get('isFinished', False))) +
+      ' AND createdAt IS ' + Created + ' AND dueAt IS ' + Due + ' AND assigneeId IS ' + ActiveAssignee +
+      ' AND EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE ' + Scope + ')';
+    if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE ' +
+      MatchItem + ') THEN 1 ELSE json(''Checklist item changed'') END; DELETE FROM checklist_items WHERE ' +
+      MatchItem + '; COMMIT;') then
+    begin Db.Exec('ROLLBACK;'); Exit(-2); end;
+    Exit(1);
+  end;
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM checklists l JOIN cards c ON c.id=l.cardId WHERE ' +
     Scope + ') AND NOT EXISTS(SELECT 1 FROM checklist_items WHERE id=' + Q(ItemId) +
     ') THEN 1 ELSE json(''Checklist item cannot be restored'') END; ' +
     'INSERT INTO checklist_items(id,boardId,cardId,checklistId,title,sort,isFinished,createdAt,dueAt,assigneeId,modifiedAt) VALUES(' +
     Q(ItemId) + ',' + Q(BoardId) + ',' + Q(CardId) + ',' + Q(ChecklistId) + ',' + Q(Title) + ',' +
     CanonicalHistoryValue(Saved.Find('sort')) + ',' + IntToStr(Ord(Saved.Get('isFinished', False))) + ',' +
-    Created + ',' + Due + ',(SELECT userId FROM board_members WHERE boardId=' + Q(BoardId) +
-    ' AND userId=' + Q(Assignee) + ' AND isActive=1),' + Q(NowIso) + '); COMMIT;') then
+    Created + ',' + Due + ',' + ActiveAssignee + ',' + Q(NowIso) + '); COMMIT;') then
   begin Db.Exec('ROLLBACK;'); Exit(0); end;
   if Direction <> 'restore' then Exit(1);
   try
@@ -4204,14 +4219,16 @@ begin
     Content := Expected;
     Expected := Row.Find('newContent');
   end
-  else if (Direction = 'restore') and not (Content is TJSONObject) then Content := Expected;
+  else if not (Content is TJSONObject) and ((Direction = 'restore') or
+    ((Direction = 'redo') and (EntityType = 'checklistItem') and (Group = 'checklists') and
+      (Str(Row, 'changeType') = 'removed'))) then Content := Expected;
   if not (Content is TJSONObject) then Exit(0);
   if (Direction = 'restore') and (EntityType='comment') and (Group='comments') and (Str(Row,'changeType')='removed') and
     (TJSONObject(Content).Find('document') is TJSONObject) then
     Exit(RestoreRemovedComment(Db,UserId,BoardId,CardId,EntityId,Str(Row,'_id'),TJSONObject(Content)));
-  if ((Direction = 'restore') or (Direction = 'undo')) and (EntityType = 'checklistItem') and (Group = 'checklists') and
+  if (EntityType = 'checklistItem') and (Group = 'checklists') and
     (Str(Row, 'changeType') = 'removed') and (TJSONObject(Content).Find('document') is TJSONObject) then
-    Exit(RestoreRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction));
+    Exit(ReplayRemovedChecklistItem(Db, UserId, BoardId, CardId, EntityId, Str(Row, '_id'), TJSONObject(Content), Direction));
   Field := Str(TJSONObject(Content), 'field');
   if (EntityType = 'checklist') and (Group = 'checklists') and (Field = ChecklistTextHistoryField) then
     Exit(ReplayChecklistTextHistory(Db, UserId, BoardId, CardId, EntityId, Row, Content, Expected, Direction));
