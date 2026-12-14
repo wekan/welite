@@ -241,6 +241,7 @@ card-flow-fields.e2e.js
 weddy-specs/linked-card-rest.e2e.js
 weddy-specs/portable-thumbnail.e2e.js
 weddy-specs/board-view-menu-groups.e2e.js
+weddy-specs/swimlane-resize-handle-scroll.e2e.js
 weddy-specs/focus-outline-setting.e2e.js
 weddy-specs/viewer-copy-code.e2e.js
 same-board-linked-cards.e2e.js: #5683: create a same-board mirror and synchronize labels in both directions
