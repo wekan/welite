@@ -18,6 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- Verified that an open-ended lazy nullable sequence returns both nested named captures from the final consuming iteration. The matcher suite passed with and without PCRE2, and the shared browser case passed in both apps.
+
 - Verified that an empty required iteration in an open-ended lazy sequence preserves the earlier named capture. The portable and browser regressions both passed. They also verified that a third consuming iteration updates the capture when needed to reach the suffix.
 
 - The portable matcher supports open-ended lazy repeats of nullable sequences within its expansion budget. A case with two required iterations and a named capture passed with and without PCRE2, and all 14 shared macOS WebKit cases passed in both apps.

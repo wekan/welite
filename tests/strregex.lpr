@@ -1070,5 +1070,7 @@ begin
     '^(?:(?<last>a{28})?b?){2,}?!$','i','[$<last>]','['+StringOfChar('a',27)+'A]');
   ExpectReplacement(StringOfChar('a',18)+'b'+StringOfChar('a',18)+'b'+StringOfChar('a',17)+'Ab!',
     '^(?:(?<last>a{18})?b?){2,}?!$','i','[$<last>]','['+StringOfChar('a',17)+'A]');
+  ExpectReplacement('aaaBaaab!',
+    '^(?:(?<last>(?<stem>a{3})b)?c?){2,}?!$','i','[$<last>/$<stem>]','[aaab/aaa]');
   Writeln('PASS: bounded String Template replacement and anchor behavior');
 end.
