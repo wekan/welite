@@ -21852,14 +21852,24 @@ begin
 end;
 
 procedure ApiCopyList(aRequest:TRequest;aResponse:TResponse);
-var T:TWLTenant; Actor,BoardId,ListId,DestBoard,DestLane,NewList:string;
-  Rows:TWLRows;
+var T:TWLTenant; Actor,BoardId,ListId,DestBoard,DestLane,NewList,Position:string;
+  Rows:TWLRows; Body:TJSONObject; Value:TJSONData;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,Actor) then Exit;
   if not ApiBoardGuard(T,aRequest,aResponse,Actor) then Exit;
   BoardId:=aRequest.RouteParams['boardId'];
   ListId:=aRequest.RouteParams['listId'];
+  Body:=ExactObject(aRequest.Content);
+  try
+    Value:=Body.Find('position');
+    if (Value<>nil) and (Value.JSONType<>jtNull) then
+    begin
+      if Value.JSONType<>jtNumber then
+      begin SendError(aResponse,400,'Position must be a number'); Exit; end;
+      Position:=IntToStr(Trunc(EnsureRange(Value.AsFloat,0.0,2147483647.0)));
+    end;
+  finally Body.Free; end;
   DestBoard:=BodyField(aRequest,'toBoardId');
   DestLane:=BodyField(aRequest,'toSwimlaneId');
   if DestBoard='' then DestBoard:=BoardId;
@@ -21879,7 +21889,7 @@ begin
   end;
   if ((DestLane='') and (DestBoard<>BoardId)) or not ApiChildrenBelong(T.Db,DestBoard,DestLane,'','','','','','') then
   begin SendError(aResponse,400,'Invalid list copy destination'); Exit; end;
-  if not CopyStandaloneContainer(T,Actor,'list',ListId,DestBoard,DestLane,'','','',NewList) then
+  if not CopyStandaloneContainer(T,Actor,'list',ListId,DestBoard,DestLane,'','',Position,NewList) then
   begin SendError(aResponse,409,'Could not copy list'); Exit; end;
   SendJson(aResponse,'{"_id":"'+StringToJSONString(NewList)+'"}');
 end;

@@ -926,6 +926,7 @@ var Data,Maps,Map,Original,Row,Activity,Seed:TJSONObject; A:TJSONArray;
   TableName,Id,Sql,Scope,Expr,Stamp,SourcePath,DestPath,Backend,DestGuards,RelationSql,Physical,Expression:string;Policy:TFieldPolicy;
   Source,Dest:TFileStream;
   DestinationBoard,DestinationList,DestinationLane,SelectedCard,Position,CardSort,RootCopyId,SelectedList,SelectedLane,ListSort,NeighborScope:string;
+  PositionIndex:Int64;
   function CardSource(const OldId:string):TJSONObject;
   var Sources:TJSONArray;n:Integer;
   begin
@@ -1100,14 +1101,16 @@ begin
             Expr:='';
             if (Scope<>'') and (Row.Find('sort')<>nil) then
               Expr:='(SELECT COALESCE(MAX(sort),-1)+1 FROM '+TableName+' WHERE '+Scope+')';
-            if RestCopy and (TableName='cards') and (Id=SelectedCard) and (Position<>'') then
+            if RestCopy and TryStrToInt64(Position,PositionIndex) and (PositionIndex>=0) and (Params.Values['neighbor']='') and
+              (((TableName='cards') and (Id=SelectedCard)) or
+               ((TableName='lists') and (Id=SelectedList))) then
             begin
-              CardSort:=' FROM cards WHERE boardId='+q(DestinationBoard)+' AND listId='+q(DestinationList)+
-                ' AND archived=0 AND deletedAt IS NULL';
-              if Position='0' then Expr:='(SELECT COALESCE(MIN(COALESCE(sort,0))-1,0)'+CardSort+')'
+              CardSort:=' FROM '+TableName+' WHERE boardId='+q(DestinationBoard)+' AND archived=0 AND deletedAt IS NULL';
+              if TableName='cards' then CardSort:=CardSort+' AND listId='+q(DestinationList);
+              if PositionIndex=0 then Expr:='(SELECT COALESCE(MIN(COALESCE(sort,0))-1,0)'+CardSort+')'
               else Expr:='(SELECT COALESCE((SELECT (COALESCE(sort,0)+(SELECT COALESCE(sort,0)'+CardSort+
-                ' ORDER BY sort,id LIMIT 1 OFFSET ('+Position+'-1)))/2'+CardSort+
-                ' ORDER BY sort,id LIMIT 1 OFFSET '+Position+'),MAX(COALESCE(sort,0))+1,0)'+CardSort+')';
+                ' ORDER BY sort,id LIMIT 1 OFFSET ('+IntToStr(PositionIndex)+'-1)))/2'+CardSort+
+                ' ORDER BY sort,id LIMIT 1 OFFSET '+IntToStr(PositionIndex)+'),MAX(COALESCE(sort,0))+1,0)'+CardSort+')';
             end;
             if RestCopy and (((TableName='lists') and (Id=SelectedList)) or
               ((TableName='swimlanes') and (Id=SelectedLane))) and (Params.Values['neighbor']<>'') then

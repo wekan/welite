@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Honor numeric positions when REST list copies create a new list. The shared macOS WebKit spec passed in both apps and verifies that position zero places the copy before the original.
+
 - Preserve card swimlanes on same-board REST list copies without a destination swimlane. All four shared List Sync copy tests passed in both apps on macOS WebKit.
 
 - Add the REST list-copy route for creating a new list. All four shared List Sync copy tests passed against WeLite on macOS WebKit, including fresh credential identities and detached card bindings on REST copies.
