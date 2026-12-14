@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Expose the selected state of Board View settings controls](https://github.com/wekan/caddy-wekan-plugin/commit/609d3eb8c1f87795614d9ed7ffba30403354d606). The shared macOS WebKit regression sets the private default with Enter and checks the pressed state after reopening the settings.
+
 - [Verify headings for Board View settings](https://github.com/wekan/weddy/commit/338b2942f90aca01b541efe1b0f8970d74031a03). Both apps show translated headings above the public and private default and visibility controls, plus the Description column.
 
 - [Verify atomic Board View REST updates](https://github.com/wekan/weddy/commit/6662a6225d5eade0589f870f638b80325dd09254). Both apps save list width, defaults, visibility and order together and preserve all previous settings when a combined request attempts to hide the active default.

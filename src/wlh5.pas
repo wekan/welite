@@ -4604,7 +4604,7 @@ var Order:TStringList; Key,Hint,Side,LabelKey,Markup:string; Rows:TWLRows;
   function Toggle(const Kind,Audience,Caption:string; Checked:Boolean):string;
   begin
     Result:='<a href="#" class="js-board-view-'+Kind+IfThen(Checked,' is-checked','')+
-      '" data-visibility="'+LowerCase(Audience)+'" aria-label="'+HtmlAttr(Caption)+'" title="'+HtmlAttr(Caption)+
+      '" data-visibility="'+LowerCase(Audience)+'" role="button" aria-pressed="'+IfThen(Checked,'true','false')+'" aria-label="'+HtmlAttr(Caption)+'" title="'+HtmlAttr(Caption)+
       '"><i class="fa '+IfThen(Checked,'fa-check','fa-square-o')+'"></i></a> ';
   end;
 begin
