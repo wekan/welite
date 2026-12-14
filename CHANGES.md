@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Verify stale Board View REST revisions are rejected](https://github.com/wekan/weddy/commit/e11bed660ed358fe18a346e36a81f3001a959bb7). Both apps return HTTP 412 for a stale If-Match header and preserve the more recently saved default.
+
 - [Read and save board view order through REST](https://github.com/wekan/weddy/commit/ef78dc768957f8d784629c18f3f9b65138ef0a87). Shared coverage verifies deduplication, appending omitted views, rejecting unknown keys, and applying saved order within menu groups.
 
 - [Read and save per-view visibility through REST](https://github.com/wekan/weddy/commit/f551f31ddc884930949a63a3cabd7692d2272648). Shared coverage verifies independent audience flags, changing a default and hiding the previous default together, and rejection of requests that hide the active default.
