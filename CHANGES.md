@@ -324,7 +324,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
-- Apply the webhook pause setting to HTML4 board navigation and direct editor requests. The shared HTML5 and REST regression passed. Authenticated HTML4 editor verification remains open.
+- Apply the webhook pause setting to HTML4 board navigation and direct editor requests. The macOS WebKit regression verifies that the board hides the editor entry, the authenticated editor returns 404 while paused, and the same session can open it again after re-enabling webhooks. The HTML4 test runs with JavaScript disabled.
 
 - Expose Turn off all webhooks in Admin Features. Shared macOS WebKit coverage verifies that the switch persists, refuses new webhook writes, preserves saved webhooks, and restores the board menu when switched off.
 
