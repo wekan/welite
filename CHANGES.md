@@ -18,6 +18,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## String Template capture rendering
 
+- Enabled the upstream String Template wide-repeat spec in the shared browser manifest. Both macOS WebKit cases passed, covering fixed and nullable repeat captures.
+
 - Verified the named capture in an open-ended lazy sequence with optional terms of 600 and 601 characters. The matcher suite passed with and without PCRE2, and the shared browser case passed in both apps.
 
 - Bound lazy nullable expansion using the minimum consuming width of optional terms. A 1,000-iteration upper bound with two optional 600-character terms passed in the portable matcher and in macOS WebKit. The open-ended form also passed with and without PCRE2 and in the 20-case shared macOS WebKit suite.
