@@ -19022,6 +19022,12 @@ begin
         else Summary := HistoryContentSummary(T.Db, Row, Values, Words, DateFormat, S.UserId);
         end;
         RowGroup := Row.Get('group', '');
+        if (Row.Get('changeType','')='moved') and (Row.Get('entityType','')='checklist') and
+          (RowGroup='checklists') and (Values<>nil) and (Values.Find('document') is TJSONObject) then
+        begin
+          if not (Row.Find('newContent') is TJSONObject) then Label_:=Words.Text('r-moved-from','Moved from')
+          else if not (Row.Find('previousContent') is TJSONObject) then Label_:=Words.Text('r-moved-to','Moved to');
+        end;
         if (Row.Get('entityType','')='board') and (RowGroup='labels') and
           (Values<>nil) and (Values.Find('label') is TJSONObject) then
           Summary:=Values.Objects['label'].Get('name',Values.Objects['label'].Get('color',''));

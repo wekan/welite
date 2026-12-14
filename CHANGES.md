@@ -258,6 +258,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Cross-board checklist History labels departures and arrivals separately using the existing translations. Both focused macOS WebKit tests passed in both apps.
+
 - Cross-board checklist moves record departure and arrival in the respective boards, with each entry referring to its own card. Both focused macOS WebKit tests passed in both apps.
 
 - Whole-checklist move entries show the source and destination card names. Both shared macOS WebKit move tests passed in both apps.
