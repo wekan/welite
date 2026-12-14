@@ -1541,7 +1541,9 @@ begin
     E(Words.Text('custom-help-link-url','Custom Help link URL'))+'<input name="helpLink" value="'+
     HtmlAttr(SharedSettingText(Db,'customHelpLinkUrl'))+'"></label><label>'+
     E(Words.Text('custom-product-name','Custom Product Name'))+'<input name="productName" value="'+
-    HtmlAttr(SharedSettingText(Db,'productName'))+'"></label>'+
+    HtmlAttr(SharedSettingText(Db,'productName'))+'"></label><label><input type="checkbox" name="hideBoardActivities"'+
+    IfThen(SharedSettingOn(Db,'hideBoardActivitiesOnAllBoards'),' checked','')+'> '+
+    E(Words.Text('hide','Hide'))+' '+E(Words.Text('board-activities','Board activities'))+'</label>'+
     '<p class="js-admin-login-text-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
   Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2><a href="/support">'+
     E(Words.Text('support','Support'))+'</a></h2><label><input type="checkbox" name="enabled"'+
@@ -1649,7 +1651,7 @@ begin
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
           (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
-          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and (Name <> 'textBelowCustomLoginLogo') and (Name <> 'loginBackgroundColor') and (Name <> 'customHelpLinkUrl') and (Name <> 'productName') and (Name <> 'hideBoardActivitiesOnAllBoards') and
           (Name <> 'customLoginLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoLinkUrl') and (Name <> 'customTopLeftCornerLogoHeight') and
           (Name <> 'customLoginLogoImageUrl') and (Name <> 'customTopLeftCornerLogoImageUrl') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
@@ -4881,7 +4883,8 @@ begin
     HtmlAttr(Words.Text('boardMenuPopup-title', 'Board Settings')) + '">' + E(Words.Text('boardMenuPopup-title', 'Board Settings')) +
     '</a></h3>' +
     // The board's activities, for a board admin, put on the page when opened.
-    IfThen((S.UserId <> '') and (ViewAssignedOnly = '') and BoardCanAdmin(Db, S.UserId, BoardId), '<hr><h3 class="activity-title js-toggle-show-activities" role="button" tabindex="0" title="' +
+    IfThen((S.UserId <> '') and (ViewAssignedOnly = '') and BoardCanAdmin(Db, S.UserId, BoardId) and
+      not SharedSettingOn(Db,'hideBoardActivitiesOnAllBoards'), '<hr><h3 class="activity-title js-toggle-show-activities" role="button" tabindex="0" title="' +
       HtmlAttr(Words.Text('activities', 'Activities')) + '"><i class="fa fa-caret-right"></i><i class="fa fa-comment-o"></i> ' +
       E(Words.Text('activities', 'Activities')) + '</h3><div class="activities js-sidebar-activities is-hidden"><template class="js-stamp-on-open">' +
       ActivityRows(Db, Words, BoardId, '', 50, PlainLinks, PlainSource) + '</template></div>', '') +
