@@ -311,6 +311,7 @@ def http_checks(server, tmp, backend):
                 ('application/octet-stream', pdf_bytes, pdf_matches),
                 ('application/pdf', sample_pdf(b''), []),
                 ('application/pdf', image_only_pdf(), []),
+                ('application/pdf', b'PDF indexed quartz on a non-PDF upload', []),
                 ('application/pdf', b'%PDF-1.4\nPDF indexed quartz', []),
             ]:
                 status, _, page, _ = upload('document.pdf', mime, payload, owner)
