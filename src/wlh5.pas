@@ -85,6 +85,7 @@ procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Userna
 
 // The HTML5 view's sign-up form (Weddy's signup.pug), with an error by its
 // translation key when there is one, and what was typed.
+procedure Html5Support(Request: TRequest; Response: TResponse);
 procedure Html5ExternalImport(Request: TRequest; Response: TResponse);
 procedure Html5SignUpPage(Request: TRequest; Response: TResponse; Code: Integer; const ErrorKey, Fallback, Username, Email: string);
 
@@ -19877,6 +19878,45 @@ begin
   finally
     Words.Free;
   end;
+end;
+
+procedure Html5Support(Request:TRequest; Response:TResponse);
+var T:TWLTenant; S:TWLSession; SignedIn,PublicPage,Enabled:Boolean; Settings:TJSONData;
+  Language:TWLLanguage; Words:TWLTranslator; Body:string;
+begin
+  if not (ResolveTenant(Request,T) and TenantOpen(T)) then
+  begin
+    Response.Code:=404;
+    Response.SendContent;
+    Exit;
+  end;
+  SignedIn:=Html5User(T.Db,Request,S);
+  Language:=ViewerLanguage(T.Db,S,Request);
+  Words:=TWLTranslator.Create(Language);
+  Settings:=nil;
+  try
+    try Settings:=GetJSON(SharedFirstDocument(T.Db,'settings')); except end;
+    PublicPage:=False;
+    Enabled:=False;
+    if Settings is TJSONObject then
+    begin
+      PublicPage:=TJSONObject(Settings).Get('supportPagePublic',False);
+      Enabled:=TJSONObject(Settings).Get('supportPageEnabled',False);
+    end;
+    if not SignedIn and not PublicPage then
+      Body:=E(Words.Text('support-info-only-for-logged-in-users','Support info is only for logged in users.'))
+    else if not Enabled then
+      Body:=E(Words.Text('support-info-not-added-yet','Support info has not been added yet'))
+    else if Settings is TJSONObject then
+      Body:='<div class="viewer">'+MarkdownViewer(TJSONObject(Settings).Get('supportPageText',''),
+        SharedSettingOn(T.Db,'renderLinksAsPlainText'),SharedSettingOn(T.Db,'alwaysShowCodeAsText'))+'</div>';
+    Response.SetCustomHeader('Cache-Control','private, no-store');
+    Response.Code:=200;
+    Response.ContentType:='text/html; charset=utf-8';
+    Response.Content:=LanguagePage(Response,Language,Words.Text('support','Support'),
+      '<main class="support-page"><div class="support-page-content">'+Body+'</div></main>');
+    Response.SendContent;
+  finally Settings.Free; Words.Free; end;
 end;
 
 procedure Html5ExternalImport(Request: TRequest; Response: TResponse);

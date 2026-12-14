@@ -1183,3 +1183,4 @@ checklist-same-board-canary-6813.e2e.js
 invite-member-email-case.e2e.js: search offers no disabled account, and finds a colleague behind five others
 security-import-placement.e2e.js: scoped Jira dropdown import keeps existing options and adds missing board-local options
 healthz.e2e.js
+weddy-specs/support-page.e2e.js

@@ -322,6 +322,10 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 - The import page explains the ZIP archive layout using WeKan’s existing translations. The shared Corsican macOS WebKit regression passed.
 
+## Support page
+
+- Render the configured Support page with public and signed-in visibility controls. The shared macOS WebKit test verifies that private text is omitted from anonymous responses and disabled content stays hidden.
+
 ## Database health probe
 
 - Verify that the isolated test server returns an empty HTTP 503 with caching disabled while the tenant database directory is unavailable, then returns HTTP 200 after the directory is restored.
