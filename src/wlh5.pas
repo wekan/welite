@@ -1422,8 +1422,8 @@ begin
       Body:=TJSONObject(Doc).Get('body','');
     end;
   finally Doc.Free; end;
-  Result:='<form class="js-admin-accessibility" method="post" action="/admin/settings/accessibility"><h2>'+
-    E(Words.Text('accessibility','Accessibility'))+'</h2><label><input type="checkbox" name="enabled"'+
+  Result:='<form class="js-admin-accessibility" method="post" action="/admin/settings/accessibility"><h2><a href="/accessibility">'+
+    E(Words.Text('accessibility','Accessibility'))+'</a></h2><label><input type="checkbox" name="enabled"'+
     IfThen(Enabled,' checked','')+'> '+E(Words.Text('accessibility-page-enabled','Accessibility page enabled'))+
     '</label><label>'+E(Words.Text('accessibility-title','Accessibility title'))+'<input name="title" value="'+HtmlAttr(Title)+
     '"></label><label>'+E(Words.Text('accessibility-content','Accessibility content'))+'<textarea name="body">'+

@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Link to the saved Accessibility statement from its editor. The shared edit-to-preview check passed in both apps on macOS WebKit.
+
 - Offer an Accessibility statement draft. The editor inserts section prompts into empty content and preserves existing text. All four shared Support and Accessibility tests passed in both apps on macOS WebKit.
 
 - Edit the Accessibility statement from Admin Appearance. Site admins can enable the statement and save its title and content. All four shared Support and Accessibility tests passed in both apps on macOS WebKit, including refusal of a regular member’s save.
