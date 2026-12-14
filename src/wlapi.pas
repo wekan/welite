@@ -24085,7 +24085,8 @@ end;
 
 function AssignViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Assignee: string;
   out Error: string): Integer;
-var Literal, Guard: string;
+var Literal, Guard, Expected: string;
+  Rows: TWLRows; Before, After: TJSONObject;
 begin
   if (ChecklistId = '') or (ItemId = '') then begin Error := 'Item not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, ItemId, Error);
@@ -24102,7 +24103,26 @@ begin
     begin Error := 'Not an active member of this board'; Exit(400); end;
     Guard := ' AND ' + Guard;
   end;
-  Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'assigneeId', Literal, Error, Guard);
+  Rows := T.Db.Query('SELECT COALESCE(assigneeId,'''') FROM checklist_items WHERE id=' + QuotedStr(ItemId) + ';');
+  if Length(Rows) <> 1 then begin Error := 'Item not found'; Exit(404); end;
+  if Rows[0][0] = Assignee then Exit(200);
+  Expected := 'SELECT CASE WHEN EXISTS(SELECT 1 FROM checklist_items WHERE id=' + QuotedStr(ItemId) +
+    ' AND COALESCE(assigneeId,'''')=' + QuotedStr(Rows[0][0]) + ') THEN 1 ELSE json(''Checklist assignee changed'') END; ';
+  Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'assigneeId', Literal, Error, Guard, Expected);
+  if Result <> 200 then Exit;
+  Before := TJSONObject.Create(['field', 'assigneeId', 'value', Rows[0][0]]);
+  After := TJSONObject.Create(['field', 'assigneeId', 'value', Assignee]);
+  try
+    try
+      RecordHistoryRow(T.Db, UserId, BoardId, 'checklistItem', ItemId, 'checklists', 'edited',
+        Before, After, '', '', CardId);
+    except
+      // History never fails the edit it records.
+    end;
+  finally
+    Before.Free;
+    After.Free;
+  end;
 end;
 
 function SortViewChecklistItems(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId: string;

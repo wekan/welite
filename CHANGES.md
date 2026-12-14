@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Checklist item assignee History
+
+- History records when a checklist item is assigned or cleared and shows the active board member’s username. The shared macOS WebKit test passed in both apps.
+
 ## Checklist deadline History
 
 - History can restore, undo and redo checklist and item deadlines. The shared macOS WebKit test passed in both apps. Restoring a saved deadline brings the date back, and restoring a cleared deadline removes it again.

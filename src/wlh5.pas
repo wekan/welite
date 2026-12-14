@@ -18509,6 +18509,19 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
       Result := FloatToStr(Entry.AsFloat, Format);
     end;
   end;
+  function AssigneeName(Snapshot: TJSONObject): string;
+  var Id, BoardId: string; Names: TWLRows;
+  begin
+    Id := Snapshot.Get('value', '');
+    if Id = '' then Exit(Words.Text('checklist-item-assignee-none', 'Nobody'));
+    Result := Id;
+    BoardId := Row.Get('boardId', '');
+    if (BoardId = '') or (Pos(#0, Id + BoardId) > 0) then Exit;
+    Names := Db.Query('SELECT u.username FROM users u WHERE u.id=' + QuotedStr(Id) +
+      ' AND EXISTS(SELECT 1 FROM board_members WHERE boardId=' + QuotedStr(BoardId) +
+      ' AND userId=u.id AND isActive=1);');
+    if (Length(Names) = 1) and (Names[0][0] <> '') then Result := Names[0][0];
+  end;
   function DateSnapshot(Key: string): string;
   var Snapshot: TJSONData;
   begin
@@ -18614,6 +18627,15 @@ begin
     Result := DateSnapshot('newContent');
     Reason := DateSnapshot('previousContent');
     if Reason <> Result then Result := Reason + ' '#$E2#$86#$92' ' + Result;
+    Exit;
+  end;
+  if (Row.Get('entityType', '') = 'checklistItem') and (Values.Get('field', '') = 'assigneeId') then
+  begin
+    Result := AssigneeName(Values);
+    Document := Row.Find('previousContent');
+    if (Document is TJSONObject) and (TJSONObject(Document).Get('field', '') = 'assigneeId') and
+      (TJSONObject(Document).Get('value', '') <> Values.Get('value', '')) then
+      Result := AssigneeName(TJSONObject(Document)) + ' '#$E2#$86#$92' ' + Result;
     Exit;
   end;
   Value := Values.Find('value');
@@ -19016,6 +19038,9 @@ begin
             'requesters':
               if Row.Get('entityType', '') = 'card' then
                 GroupLabel := Words.Text('requested-by', 'Requested By');
+            'assigneeId':
+              if Row.Get('entityType', '') = 'checklistItem' then
+                GroupLabel := Words.Text('assignee', 'Assignee');
             'assigners':
               if Row.Get('entityType', '') = 'card' then
                 GroupLabel := Words.Text('assigned-by', 'Assigned By');
