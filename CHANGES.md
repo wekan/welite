@@ -2,6 +2,8 @@
 
 ## String Template regex
 
+- Portable String Template regex supports nested noncapturing alternatives inside literal sequences in nullable repeats. The Pascal suite passed with PCRE2 loading disabled, and all nine shared wide-repeat cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/642dd5efa78dbde77d44caf93c044941bb56e6e4).
+
 - The portable String Template matcher supports alternatives made of sequences of literal runs in nullable repeats, including greedy and lazy run lengths. The Pascal suite passed with PCRE2 loading disabled, and all eight shared wide-repeat cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/2c5d01e638d8761810e84164bbc79eac2957e5e7).
 
 - The portable String Template matcher supports variable-width single-literal runs as alternatives in nullable repeats. It honors branch order and greedy or lazy run lengths. The Pascal suite passed with PCRE2 loading disabled, and all seven shared wide-repeat cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/60e3728663f1a3faa802aa102ab0a37f9c17dd0d).
