@@ -13,7 +13,7 @@ procedure WriteWrikeDocument(Output:TStream; Board,Workflow:TJSONObject);
 procedure WritePlannerDocument(Output: TStream; Board: TJSONObject);
 
 implementation
-uses SysUtils, StrUtils, DateUtils, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase, wloutlineexp;
+uses SysUtils, StrUtils, DateUtils, Math, Contnrs, zipper, wlcsvexp, wlselect, wlpdfexp, wlwrike, wlcolors, wlcase, wloutlineexp;
 
 const
   MainNs = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
@@ -1290,7 +1290,7 @@ begin
 end;
 
 procedure WriteTeamworkDocument(Output:TStream; Board:TJSONObject);
-var Report,Cards:TJSONArray; Rows,Lists,Users,Labels,Children:TFPHashObjectList;
+var Report,Cards,Definitions:TJSONArray; Rows,Lists,Users,Labels,Children:TFPHashObjectList;
   Roots:TFPList; Seen:TStringList;
   I:Integer; Card,Parent:TJSONObject; Key,Sheet:string;
 
@@ -1324,7 +1324,9 @@ var Report,Cards:TJSONArray; Rows,Lists,Users,Labels,Children:TFPHashObjectList;
   end;
 
   procedure WriteTask(Item:TJSONObject; Depth:Integer);
-  var Id,Title,People,Tags,Field,Name:string; Values:TJSONArray; N:Integer; Nested:TFPList;
+  var Id,Title,People,Tags,Field,Name,Priority,Estimate,Status:string;
+    Values:TJSONArray; Selected:TJSONObject; Complete,Hours:TJSONData;
+    N:Integer; Nested:TFPList; Minutes:Double; Rounded:Int64; Decimal:TFormatSettings;
   begin
     Id:=Item.Get('_id','');
     if Seen.IndexOf(Id)>=0 then Exit;
@@ -1345,9 +1347,31 @@ var Report,Cards:TJSONArray; Rows,Lists,Users,Labels,Children:TFPHashObjectList;
       Name:=Trim(StringReplace(Lookup(Labels,Values.Strings[N],'name'),',',' ',[rfReplaceAll]));
       Append(Tags,Name);
     end;
+    Priority:=''; Estimate:='';
+    Status:=IfThen(Item.Get('dueComplete',False) or (Item.Get('endAt','')<>''),'Complete','Active');
+    if Definitions<>nil then
+    begin
+      Selected:=ExportCardFields(Item,Definitions,ectJSON,True);
+      try
+        Priority:=LowerCase(Selected.Get('Priority',''));
+        if not MatchStr(Priority,['low','medium','high']) then Priority:='';
+        Complete:=Selected.Find('Complete');
+        if (Complete is TJSONBoolean) and Complete.AsBoolean then Status:='Complete';
+        Decimal:=DefaultFormatSettings; Decimal.DecimalSeparator:='.';
+        Hours:=Selected.Find('Estimated time (hours)');
+        if (Hours<>nil) and TryStrToFloat(Hours.AsString,Minutes,Decimal) then
+        begin
+          Minutes:=Minutes*60;
+          if not IsNan(Minutes) and (Minutes>=0.5) and (Minutes<High(Int64)) then
+          begin
+            Rounded:=Trunc(Minutes+0.5);
+            Estimate:=Format('%.2d:%.2d',[Rounded div 60,Rounded mod 60]);
+          end;
+        end;
+      finally Selected.Free; end;
+    end;
     Report.Add(TJSONArray.Create([ListTitle(Item),StringOfChar('-',Depth)+Title,Item.Get('description',''),People,
-      Day(Item,'startAt'),Day(Item,'dueAt'),'','',Tags,
-      IfThen(Item.Get('dueComplete',False) or (Item.Get('endAt','')<>''),'Complete','Active')]));
+      Day(Item,'startAt'),Day(Item,'dueAt'),Priority,Estimate,Tags,Status]));
     Nested:=TFPList(Children.Find(Id));
     if Nested<>nil then for N:=0 to Nested.Count-1 do WriteTask(TJSONObject(Nested[N]),Depth+1);
   end;
@@ -1361,6 +1385,7 @@ begin
   try
     Seen.CaseSensitive:=True;
     Cards:=Board.Arrays['cards'];
+    Definitions:=Board.Get('customFields',TJSONArray(nil));
     for I:=0 to Cards.Count-1 do
     begin
       Card:=Cards.Objects[I];

@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Map selected priority, estimated hours and completion fields into Teamwork workbooks. The shared macOS WebKit test passed in both apps and verifies priority, minute rounding and completion status.
+
 - Export selected custom fields in monday.com workbooks. The shared macOS WebKit test passed in both apps and verifies the Priority column, native zero and false cells, and suppression of reserved columns.
 
 - Map selected Progress, Priority and Completed By fields into Planner workbooks. The shared macOS WebKit test passed in both apps and verifies the late flag and completion cells.
