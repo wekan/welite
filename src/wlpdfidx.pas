@@ -178,7 +178,10 @@ var Source: TPrivateTempStream;
           end;
         until False;
         if (Child.ExitStatus = 0) and (Text.Size > 0) then
+        begin
           SetString(Result, PChar(Text.Memory), Text.Size);
+          if Trim(Result) = '' then Result := '';
+        end;
       except
         on E: Exception do Result := '';
       end;

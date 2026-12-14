@@ -68,6 +68,8 @@ printf 'preferred\n'
         subprocess.run([work / 'probe', ''], env=dict(env, TMPDIR=scratch), check=True, timeout=15)
         assert not list(Path(scratch).iterdir())
     extractor('mutool', "printf 'fallback\n'")
+    extractor('pdftotext', "printf ' \t\n\f'\n")
+    subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     extractor('pdftotext', 'exit 0\n')
     subprocess.run([work / 'probe', 'fallback'], env=env, check=True)
     (second / 'pdftotext').unlink()
