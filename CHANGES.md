@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Pivotal CSV export
 
-- Pivotal CSV leaves both dates blank when an iteration ends before it starts and preserves the story assignment. The shared macOS WebKit test passed in both apps.
+- Pivotal CSV leaves both dates blank when an iteration ends before it starts and preserves the story assignment. Reimport restores the story in a planned iteration with both dates unset. The shared macOS WebKit test passed in both apps.
 
 ## OpenProject planning export
 
