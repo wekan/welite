@@ -645,7 +645,7 @@ begin
       Row:=Rows.Objects[I];
       Start:=DateText(Row.Get('plannedStart',''),ISODate);
       Finish:=DateText(Row.Get('plannedEnd',''),ISODate);
-      if (Start='') or (Finish='') or (Row.Get('state','')='cancelled') then Continue;
+      if (Start='') or (Finish='') or (Finish<Start) or (Row.Get('state','')='cancelled') then Continue;
       Name:=Row.Get('name','');
       if Name='' then Name:='Untitled';
       Title:=Name; Suffix:=2;
