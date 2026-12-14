@@ -4953,8 +4953,8 @@ begin
     '<h3 class="card-details-item-title js-toggle-card-section" data-section="vote"><button type="button" class="card-details-section-toggle" aria-expanded="true">' +
     '<i class="fa fa-caret-down"></i> ' + E(Words.Text('vote-question', 'Voting question')) + '</button></h3>' +
     '<div class="card-details-section" data-section="vote">' + Editor + '<div class="vote-result">' +
-    '<div><div class="card-label card-label-green">' + IntToStr(V.Positive) + '</div>' + PositiveNames + '</div>' +
-    '<div><div class="card-label card-label-red">' + IntToStr(V.Negative) + '</div>' + NegativeNames + '</div></div>' +
+    '<div><div class="card-label card-label-green js-show-positive-votes">' + IntToStr(V.Positive) + '</div>' + PositiveNames + '</div>' +
+    '<div><div class="card-label card-label-red js-show-negative-votes">' + IntToStr(V.Negative) + '</div>' + NegativeNames + '</div></div>' +
     '<div class="viewer">' + E(V.Question) + '</div>';
   if V.CanVote then
     Result := Result + '<form class="js-vote-form" method="post" action="/b/' + HtmlAttr(HTTPEncode(BoardId)) + '/cards/' +
