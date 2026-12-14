@@ -4987,7 +4987,9 @@ begin
       '"></label><button type="submit">' + E(Words.Text('save', 'Save')) + '</button>' +
       IfThen(P.Deadline <> 'null', '<button type="button" class="js-poker-clear-deadline" data-card="' +
         HtmlAttr(CardId) + '">' + E(Words.Text('blockly-FIELD_BITMAP_BUTTON_LABEL_CLEAR', 'Clear')) + '</button>', '') +
-      '</form>';
+      '</form><button type="button" class="js-poker-remove" data-card="' + HtmlAttr(CardId) +
+      '" data-confirm="' + HtmlAttr(Words.Text('deletePokerPopup-title', 'Delete planning poker?')) + '">' +
+      E(Words.Text('delete', 'Delete')) + '</button>';
   if BoardOwnAdmin(Db, UserId, BoardId) then
     if not P.Present then
       Result := Result + '<div class="poker-setup"><label><input class="js-poker-allow-guests" type="checkbox"> ' +

@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Remove Planning Poker from the card. The focused macOS WebKit test passed in both apps and covers canceling, confirming, and replaying the recorded removal.
+
 - Verify guest access preserves the Planning Poker deadline. The focused macOS WebKit test passed in both apps.
 
 - Edit Planning Poker guest access from the card. The focused macOS WebKit test passed in both apps and verifies that changing guest access preserves the estimate and ballots.
