@@ -1933,7 +1933,7 @@ end;
 
 function GitIssueExport(Board:TJSONObject; GitLab:Boolean):string;
 var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJSONArray;
-  LabelNames, UserNames, ListNames, Issue, Card, Entry, Reply, Meta:TJSONObject;
+  LabelNames, UserNames, ListNames, Issue, Card, Entry, Reply, Meta, TimeStats:TJSONObject;
   Values, Value:TJSONData;
   ClosedList:TRegExpr;
   Closed:Boolean;
@@ -2035,13 +2035,18 @@ begin
       if Name<>'' then Issue.Add(IfThen(GitLab,'author','user'),TJSONObject.Create([PersonKey,Name]));
       CopyDate(Card,Issue,'createdAt','created_at');
       if Closed then CopyDate(Card,Issue,'endAt','closed_at');
-      Values:=Card.Find('customFields');
+      TimeStats:=nil;
       if GitLab then
       begin
         Estimate:=Card.Get('spentTime',0.0);
         if (Estimate>0) and (Estimate<=2501999792983) then
-          Issue.Add('time_stats',TJSONObject.Create(['total_time_spent',Trunc(Estimate*3600+0.5)]));
-      end else if (EstimateID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
+        begin
+          TimeStats:=TJSONObject.Create(['total_time_spent',Trunc(Estimate*3600+0.5)]);
+          Issue.Add('time_stats',TimeStats);
+        end;
+      end;
+      Values:=Card.Find('customFields');
+      if (EstimateID<>'') and (Values is TJSONArray) then for J:=0 to Values.Count-1 do
       begin
         Entry:=TJSONArray(Values).Objects[J];
         if Entry.Get('_id','')<>EstimateID then Continue;
@@ -2049,7 +2054,19 @@ begin
         if (Value<>nil) and (Value.JSONType=jtNumber) then
         begin
           Estimate:=Value.AsFloat;
-          if (Estimate>0) and (Estimate<=2501999792983) then Issue.Add('time_estimate',Trunc(Estimate*3600+0.5));
+          if (Estimate>0) and (Estimate<=2501999792983) then
+          begin
+            if GitLab then
+            begin
+              if TimeStats=nil then
+              begin
+                TimeStats:=TJSONObject.Create;
+                Issue.Add('time_stats',TimeStats);
+              end;
+              TimeStats.Add('time_estimate',Trunc(Estimate*3600+0.5));
+            end
+            else Issue.Add('time_estimate',Trunc(Estimate*3600+0.5));
+          end;
         end;
         Break;
       end;

@@ -1,5 +1,9 @@
 # ChangeLog
 
+## GitLab export
+
+- WeLite GitLab exports map the selected Time estimate (hours) custom field to time_estimate in seconds, alongside total_time_spent when Dates is selected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/e9c649758e597844d2809ab7b6b833d0d43dcc12).
+
 ## Zenkit export
 
 - Zenkit exports preserve selected typed custom fields, including numeric zero, unchecked checkboxes and dropdown labels, and omit them when deselected. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/c984ea2577a4bc7c692bb4aabd52375588dc1979).
