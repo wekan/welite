@@ -2,6 +2,8 @@
 
 ## List Sync copy and import
 
+- WeLite shared-storage imports assign a fresh List Sync credential identity to each new list, including imports without Scrum data. The shared macOS WebKit regression verifies that importing the same board twice creates distinct, nonempty identities and leaves both lists detached. [Shared test](https://github.com/wekan/weddy/commit/ba3b7724d984522df54c2200864fc62c4db03683).
+
 - All eight shared List Sync copy and import tests passed in macOS WebKit on both apps. Coverage includes card, list and swimlane copies, invalid REST copy options, reuse of matching lists and source detachment on board import. [Shared tests](https://github.com/wekan/weddy/commit/198909d815c1b628935c07de4cc193f3d1db2315).
 
 ## String Template regex
