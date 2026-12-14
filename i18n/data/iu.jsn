@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Aturausiq ᓇᒻᒥᓂᖅ titiqqat",
   "custom-private-desc-placeholder": "Imaitilluni atuqtauniaqtuq titiqqat ᓇᒻᒥᓂᖅ qaritaujakkut titiqqat",
   "custom-public-desc": "Aturausiq ᐊᑐᐃᓐᓇᖅ titiqqat",
-  "custom-public-desc-placeholder": "Imaitilluni atuqtauniaqtuq titiqqat ᐊᑐᐃᓐᓇᖅ qaritaujakkut titiqqat"
+  "custom-public-desc-placeholder": "Imaitilluni atuqtauniaqtuq titiqqat ᐊᑐᐃᓐᓇᖅ qaritaujakkut titiqqat",
+  "all-boards-hide": "ᐊᓪᓚᕕᓕᒫᑦ: ᐃᔨᖅᓯᒪᑎᓪᓗᒋᑦ",
+  "board-activities": "ᐊᓪᓚᕕᐅᑉ ᐱᓕᕆᐊᖏᑦ",
+  "board-member-list": "ᐊᓪᓚᕕᒻᒥ ᐃᓚᐅᔪᑦ ᑎᑎᖅᑲᓕᐊᖓ",
+  "card-counter-list": "ᐊᓪᓚᖅᓯᒪᔪᑦ ᓈᓴᐃᔾᔪᑎᖓᑕ ᑎᑎᖅᑲᓕᐊᖓ"
 }

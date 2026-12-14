@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Immikkut Nammineq allaaserisaq",
   "custom-private-desc-placeholder": "Amiiginnarlugu atorumallugu aallaqqaasiuteqartoq Nammineq board-imik allaaserisaq",
   "custom-public-desc": "Immikkut Tamanut ammasoq allaaserisaq",
-  "custom-public-desc-placeholder": "Amiiginnarlugu atorumallugu aallaqqaasiuteqartoq Tamanut ammasoq board-imik allaaserisaq"
+  "custom-public-desc-placeholder": "Amiiginnarlugu atorumallugu aallaqqaasiuteqartoq Tamanut ammasoq board-imik allaaserisaq",
+  "all-boards-hide": "Ilisarnaatit tamarmik: Isertoruk",
+  "board-activities": "Ilisarnaatip sulerineri",
+  "board-member-list": "Ilisarnaatip ilaasortai allattorsimaffiat",
+  "card-counter-list": "Kortsit kisitsisaata allattorsimaffia"
 }

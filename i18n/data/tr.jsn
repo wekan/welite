@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Özel Gizli açıklama",
   "custom-private-desc-placeholder": "Varsayılanı kullanmak için boş bırakın Gizli pano açıklaması",
   "custom-public-desc": "Özel Genel açıklama",
-  "custom-public-desc-placeholder": "Varsayılanı kullanmak için boş bırakın Genel pano açıklaması"
+  "custom-public-desc-placeholder": "Varsayılanı kullanmak için boş bırakın Genel pano açıklaması",
+  "all-boards-hide": "Tüm panolar: gizle",
+  "board-activities": "Pano etkinlikleri",
+  "board-member-list": "Pano üye listesi",
+  "card-counter-list": "Listedeki kart sayacı"
 }

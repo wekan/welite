@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Bwihariye Bwite ibisobanuro",
   "custom-private-desc-placeholder": "Reka ata kintu kugira ngo ukoreshe ibisanzwe Bwite ibisobanuro vy'ikibaho",
   "custom-public-desc": "Bwihariye Rusangi ibisobanuro",
-  "custom-public-desc-placeholder": "Reka ata kintu kugira ngo ukoreshe ibisanzwe Rusangi ibisobanuro vy'ikibaho"
+  "custom-public-desc-placeholder": "Reka ata kintu kugira ngo ukoreshe ibisanzwe Rusangi ibisobanuro vy'ikibaho",
+  "all-boards-hide": "Ivyapa vyose: Nyegeza",
+  "board-activities": "Ibikorwa vyo ku capa",
+  "board-member-list": "Urutonde rw'abanywanyi b'icapa",
+  "card-counter-list": "Urutonde rw'ibiharuro vy'amakarata"
 }

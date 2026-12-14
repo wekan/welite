@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Dumma Bagga birshshettaa",
   "custom-private-desc-placeholder": "Standard go'ettanaw mela aggite Bagga board birshshettaa",
   "custom-public-desc": "Dumma Asa ubbaassi birshshettaa",
-  "custom-public-desc-placeholder": "Standard go'ettanaw mela aggite Asa ubbaassi board birshshettaa"
+  "custom-public-desc-placeholder": "Standard go'ettanaw mela aggite Asa ubbaassi board birshshettaa",
+  "all-boards-hide": "Ubba bookkiyata: Qotta",
+  "board-activities": "Bookkiyaa oosuwaata",
+  "board-member-list": "Bookkiyaa yaraata mazgabaa",
+  "card-counter-list": "Kaardiyaa qoodiyo mazgabaa"
 }

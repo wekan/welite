@@ -3197,5 +3197,9 @@
   "custom-private-desc": "pegh raS Del le'",
   "custom-private-desc-placeholder": "pegh raS Del motlh Dalo'meH yIchImmoH",
   "custom-public-desc": "HochvaD 'anglu'bogh raS Del le'",
-  "custom-public-desc-placeholder": "HochvaD 'anglu'bogh raS Del motlh Dalo'meH yIchImmoH"
+  "custom-public-desc-placeholder": "HochvaD 'anglu'bogh raS Del motlh Dalo'meH yIchImmoH",
+  "all-boards-hide": "raSmey Hoch: So'",
+  "board-activities": "raS Qu'mey",
+  "board-member-list": "raS lo'wI'pu' tetlh",
+  "card-counter-list": "tetlhDaq navmey mI'"
 }

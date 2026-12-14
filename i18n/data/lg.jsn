@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ez'oku Kyaomu Kya kyama okunnyonnyola",
   "custom-private-desc-placeholder": "Leka nga tekyalimu okukozesa ekyandiziko Kya kyama okunnyonnyola bbaadi",
   "custom-public-desc": "Ez'oku Kyaomu Kya bonna okunnyonnyola",
-  "custom-public-desc-placeholder": "Leka nga tekyalimu okukozesa ekyandiziko Kya bonna okunnyonnyola bbaadi"
+  "custom-public-desc-placeholder": "Leka nga tekyalimu okukozesa ekyandiziko Kya bonna okunnyonnyola bbaadi",
+  "all-boards-hide": "embaawo zonna: Kweka",
+  "board-activities": "Lubaawo emirimu",
+  "board-member-list": "Lubaawo memba lukalala",
+  "card-counter-list": "Kaadi counter lukalala"
 }

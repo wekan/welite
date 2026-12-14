@@ -3197,5 +3197,9 @@
   "custom-private-desc": "စိတ်ကြိုက် သီးသန့် ဖော်ပြချက်",
   "custom-private-desc-placeholder": "မူလကို သုံးရန် အလွတ်ထားပါ သီးသန့် ဘုတ်ဖော်ပြချက်",
   "custom-public-desc": "စိတ်ကြိုက် အများပြည်သူ ဖော်ပြချက်",
-  "custom-public-desc-placeholder": "မူလကို သုံးရန် အလွတ်ထားပါ အများပြည်သူ ဘုတ်ဖော်ပြချက်"
+  "custom-public-desc-placeholder": "မူလကို သုံးရန် အလွတ်ထားပါ အများပြည်သူ ဘုတ်ဖော်ပြချက်",
+  "all-boards-hide": "ဘုတ်အားလုံး: ဖျောက်ရန်",
+  "board-activities": "ဘုတ်လှုပ်ရှားမှုများ",
+  "board-member-list": "ဘုတ်အဖွဲ့ဝင် စာရင်း",
+  "card-counter-list": "ကတ်ရေတွက် စာရင်း"
 }

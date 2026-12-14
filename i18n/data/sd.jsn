@@ -3197,5 +3197,9 @@
   "custom-private-desc": "مخصوص ذاتي تفصيل",
   "custom-private-desc-placeholder": "ڊفالٽ استعمال ڪرڻ لاءِ خالي ڇڏيو ذاتي بورڊ جي تفصيل",
   "custom-public-desc": "مخصوص عوامي تفصيل",
-  "custom-public-desc-placeholder": "ڊفالٽ استعمال ڪرڻ لاءِ خالي ڇڏيو عوامي بورڊ جي تفصيل"
+  "custom-public-desc-placeholder": "ڊفالٽ استعمال ڪرڻ لاءِ خالي ڇڏيو عوامي بورڊ جي تفصيل",
+  "all-boards-hide": "سڀ بورڊ: لڪايو",
+  "board-activities": "بورڊ جون سرگرميون",
+  "board-member-list": "بورڊ ميمبرن جي فهرست",
+  "card-counter-list": "ڪارڊ ڳڻپ فهرست"
 }

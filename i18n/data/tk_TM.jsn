@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ýörite Hususy beýany",
   "custom-private-desc-placeholder": "Standart ulanmak üçin boş goýuň Hususy tagta beýany",
   "custom-public-desc": "Ýörite Köpçülik beýany",
-  "custom-public-desc-placeholder": "Standart ulanmak üçin boş goýuň Köpçülik tagta beýany"
+  "custom-public-desc-placeholder": "Standart ulanmak üçin boş goýuň Köpçülik tagta beýany",
+  "all-boards-hide": "Ähli tagtalar: gizle",
+  "board-activities": "Tagta işjeňlikleri",
+  "board-member-list": "Tagta agzalarynyň sanawy",
+  "card-counter-list": "Sanawdaky kart sany"
 }

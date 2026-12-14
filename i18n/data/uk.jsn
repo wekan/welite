@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Користувацький Приватна опис",
   "custom-private-desc-placeholder": "Залиште порожнім, щоб використати типовий Приватна опис дошки",
   "custom-public-desc": "Користувацький Публічна опис",
-  "custom-public-desc-placeholder": "Залиште порожнім, щоб використати типовий Публічна опис дошки"
+  "custom-public-desc-placeholder": "Залиште порожнім, щоб використати типовий Публічна опис дошки",
+  "all-boards-hide": "Усі дошки: сховати",
+  "board-activities": "Дії на дошці",
+  "board-member-list": "Список учасників дошки",
+  "card-counter-list": "Лічильник карток у списку"
 }

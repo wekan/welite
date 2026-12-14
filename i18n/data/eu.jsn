@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pertsonalizatua Pribatua deskribapena",
   "custom-private-desc-placeholder": "Utzi hutsik lehenetsia erabiltzeko Pribatua taularen deskribapena",
   "custom-public-desc": "Pertsonalizatua Publikoa deskribapena",
-  "custom-public-desc-placeholder": "Utzi hutsik lehenetsia erabiltzeko Publikoa taularen deskribapena"
+  "custom-public-desc-placeholder": "Utzi hutsik lehenetsia erabiltzeko Publikoa taularen deskribapena",
+  "all-boards-hide": "Arbel guztiak: ezkutatu",
+  "board-activities": "Arbelaren jarduerak",
+  "board-member-list": "Arbeleko kideen zerrenda",
+  "card-counter-list": "Txartel-kontagailua zerrendan"
 }

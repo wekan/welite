@@ -3197,5 +3197,9 @@
   "custom-private-desc": "سفارشی خصوصی توضیحات",
   "custom-private-desc-placeholder": "برای استفاده از پیش‌فرض خالی بگذارید خصوصی توضیحات تخته",
   "custom-public-desc": "سفارشی عمومی توضیحات",
-  "custom-public-desc-placeholder": "برای استفاده از پیش‌فرض خالی بگذارید عمومی توضیحات تخته"
+  "custom-public-desc-placeholder": "برای استفاده از پیش‌فرض خالی بگذارید عمومی توضیحات تخته",
+  "all-boards-hide": "همهٔ تخته‌ها: پنهان‌سازی",
+  "board-activities": "فعالیت‌های تخته",
+  "board-member-list": "فهرست اعضای تخته",
+  "card-counter-list": "شمارندهٔ کارت‌ها در فهرست"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personalizada Privau descripción",
   "custom-private-desc-placeholder": "Dixar en blanco ta usar la predeterminada Privau descripción d'o tablero",
   "custom-public-desc": "Personalizada Publico descripción",
-  "custom-public-desc-placeholder": "Dixar en blanco ta usar la predeterminada Publico descripción d'o tablero"
+  "custom-public-desc-placeholder": "Dixar en blanco ta usar la predeterminada Publico descripción d'o tablero",
+  "all-boards-hide": "Totz os tableros: ocultar",
+  "board-activities": "Actividatz d'o tablero",
+  "board-member-list": "Lista de miembros d'o tablero",
+  "card-counter-list": "Contador de tarchetas por lista"
 }

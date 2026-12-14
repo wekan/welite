@@ -3197,5 +3197,9 @@
   "custom-private-desc": "કસ્ટમ ખાનગી વર્ણન",
   "custom-private-desc-placeholder": "મૂળભૂત ઉપયોગ કરવા માટે ખાલી રાખો ખાનગી બોર્ડ વર્ણન",
   "custom-public-desc": "કસ્ટમ જાહેર વર્ણન",
-  "custom-public-desc-placeholder": "મૂળભૂત ઉપયોગ કરવા માટે ખાલી રાખો જાહેર બોર્ડ વર્ણન"
+  "custom-public-desc-placeholder": "મૂળભૂત ઉપયોગ કરવા માટે ખાલી રાખો જાહેર બોર્ડ વર્ણન",
+  "all-boards-hide": "બધા બોર્ડ: છુપાવો",
+  "board-activities": "બોર્ડ પ્રવૃત્તિઓ",
+  "board-member-list": "બોર્ડ સભ્ય યાદી",
+  "card-counter-list": "યાદીમાં કાર્ડની ગણતરી"
 }

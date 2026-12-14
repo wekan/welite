@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Translate Appearance controls using the shared WeKan catalogs. Use the translated All Boards visibility group and system-wide announcement label. All nine Support, Accessibility and Appearance browser tests passed in both apps on macOS WebKit.
+
 - Customize private and public descriptions in the board visibility picker. Instance admins can set the descriptions in Appearance. Clearing either field restores the translated default. Verified in both apps on macOS WebKit.
 
 - Show member avatars on opted-in All Boards tiles. Board admins can enable avatars from the board menu. The instance Appearance setting hides and restores them across boards. Verified in both apps on macOS WebKit.

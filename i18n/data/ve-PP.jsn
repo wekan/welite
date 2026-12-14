@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Kävutajan märitud personaližen laudan kuvadand",
   "custom-private-desc-placeholder": "Jäta tühjaks, miše kävutada personaližen laudan kuvadandan sanumata",
   "custom-public-desc": "Kävutajan märitud üleižen laudan kuvadand",
-  "custom-public-desc-placeholder": "Jäta tühjaks, miše kävutada üleižen laudan kuvadandan sanumata"
+  "custom-public-desc-placeholder": "Jäta tühjaks, miše kävutada üleižen laudan kuvadandan sanumata",
+  "all-boards-hide": "Kaik laudad: Peitä",
+  "board-activities": "Laudan tegendad",
+  "board-member-list": "Laudan ühtnikoiden lugetiž",
+  "card-counter-list": "Kartoiden lugijan lugetiž"
 }

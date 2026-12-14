@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Toksave bilong praivet bot yu makim yet",
   "custom-private-desc-placeholder": "Larim i stap nating bilong yusim toksave bilong praivet bot i stap pinis",
   "custom-public-desc": "Toksave bilong bot bilong olgeta yu makim yet",
-  "custom-public-desc-placeholder": "Larim i stap nating bilong yusim toksave bilong bot bilong olgeta i stap pinis"
+  "custom-public-desc-placeholder": "Larim i stap nating bilong yusim toksave bilong bot bilong olgeta i stap pinis",
+  "all-boards-hide": "Olgeta bot: haitim",
+  "board-activities": "Bot ol wok",
+  "board-member-list": "Lis bilong ol memba bilong bot",
+  "card-counter-list": "Kat counter lis"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Niestandardowy Prywatna opis",
   "custom-private-desc-placeholder": "Pozostaw puste, aby użyć domyślnego Prywatna opis tablicy",
   "custom-public-desc": "Niestandardowy Publiczna opis",
-  "custom-public-desc-placeholder": "Pozostaw puste, aby użyć domyślnego Publiczna opis tablicy"
+  "custom-public-desc-placeholder": "Pozostaw puste, aby użyć domyślnego Publiczna opis tablicy",
+  "all-boards-hide": "Wszystkie tablice: ukryj",
+  "board-activities": "Aktywności tablicy",
+  "board-member-list": "Lista członków tablicy",
+  "card-counter-list": "Licznik kart na liście"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ho'ololi Pilikino wehewehena",
   "custom-private-desc-placeholder": "Waiho i ka nele e ho'ohana i ka mea kūmau Pilikino wehewehena papa",
   "custom-public-desc": "Ho'ololi Lehulehu wehewehena",
-  "custom-public-desc-placeholder": "Waiho i ka nele e ho'ohana i ka mea kūmau Lehulehu wehewehena papa"
+  "custom-public-desc-placeholder": "Waiho i ka nele e ho'ohana i ka mea kūmau Lehulehu wehewehena papa",
+  "all-boards-hide": "naā papa he pau: hūnā",
+  "board-activities": "papa nā hana",
+  "board-member-list": "laālaā papa papa inoa",
+  "card-counter-list": "kāleka kounakela papa inoa"
 }

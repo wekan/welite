@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Custom private description",
   "custom-private-desc-placeholder": "Leave empty to use the default private board description",
   "custom-public-desc": "Custom public description",
-  "custom-public-desc-placeholder": "Leave empty to use the default public board description"
+  "custom-public-desc-placeholder": "Leave empty to use the default public board description",
+  "all-boards-hide": "All Boards: Hide",
+  "board-activities": "Board activities",
+  "board-member-list": "Board member list",
+  "card-counter-list": "Card counter list"
 }

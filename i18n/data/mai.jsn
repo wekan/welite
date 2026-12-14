@@ -3197,5 +3197,9 @@
   "custom-private-desc": "कस्टम निजी विवरण",
   "custom-private-desc-placeholder": "डिफ़ॉल्ट प्रयोग करय लेल खाली छोड़ू निजी बोर्ड विवरण",
   "custom-public-desc": "कस्टम सार्वजनिक विवरण",
-  "custom-public-desc-placeholder": "डिफ़ॉल्ट प्रयोग करय लेल खाली छोड़ू सार्वजनिक बोर्ड विवरण"
+  "custom-public-desc-placeholder": "डिफ़ॉल्ट प्रयोग करय लेल खाली छोड़ू सार्वजनिक बोर्ड विवरण",
+  "all-boards-hide": "सभ बोर्ड: नुकाउ",
+  "board-activities": "बोर्ड गतिविधि",
+  "board-member-list": "बोर्ड सदस्य सूची",
+  "card-counter-list": "कार्ड गणक सूची"
 }

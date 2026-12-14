@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pasadyang Pribado paglalarawan",
   "custom-private-desc-placeholder": "Iwanang blangko upang gamitin ang default Pribado paglalarawan ng board",
   "custom-public-desc": "Pasadyang Pampubliko paglalarawan",
-  "custom-public-desc-placeholder": "Iwanang blangko upang gamitin ang default Pampubliko paglalarawan ng board"
+  "custom-public-desc-placeholder": "Iwanang blangko upang gamitin ang default Pampubliko paglalarawan ng board",
+  "all-boards-hide": "Lahat pisaras: Itago",
+  "board-activities": "pisara activities",
+  "board-member-list": "pisara miyembro listahan",
+  "card-counter-list": "kard counter listahan"
 }

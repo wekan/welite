@@ -3197,5 +3197,9 @@
   "custom-private-desc": "مخصوص نجی تفصیل",
   "custom-private-desc-placeholder": "نجی بورڈ کی طے شدہ تفصیل استعمال کرنے کے لیے خالی چھوڑیں",
   "custom-public-desc": "مخصوص عوامی تفصیل",
-  "custom-public-desc-placeholder": "عوامی بورڈ کی طے شدہ تفصیل استعمال کرنے کے لیے خالی چھوڑیں"
+  "custom-public-desc-placeholder": "عوامی بورڈ کی طے شدہ تفصیل استعمال کرنے کے لیے خالی چھوڑیں",
+  "all-boards-hide": "تمام بورڈز: چھپائیں",
+  "board-activities": "بورڈ کی سرگرمیاں",
+  "board-member-list": "بورڈ ارکان کی فہرست",
+  "card-counter-list": "کارڈ شمار کنندہ کی فہرست"
 }

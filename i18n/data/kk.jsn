@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Таңдауыңызша Жабық сипаттама",
   "custom-private-desc-placeholder": "Әдепкіні пайдалану үшін бос қалдырыңыз Жабық тақта сипаттамасы",
   "custom-public-desc": "Таңдауыңызша Ашық сипаттама",
-  "custom-public-desc-placeholder": "Әдепкіні пайдалану үшін бос қалдырыңыз Ашық тақта сипаттамасы"
+  "custom-public-desc-placeholder": "Әдепкіні пайдалану үшін бос қалдырыңыз Ашық тақта сипаттамасы",
+  "all-boards-hide": "Барлық тақталар: Жасыру",
+  "board-activities": "Тақта әрекеттері",
+  "board-member-list": "Тақта мүшелерінің тізімі",
+  "card-counter-list": "Карточкалар санағышы бар тізім"
 }

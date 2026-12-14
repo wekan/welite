@@ -3197,5 +3197,9 @@
   "custom-private-desc": "सानुकूल खाजगी वर्णन",
   "custom-private-desc-placeholder": "डीफॉल्ट वापरण्यासाठी रिक्त सोडा खाजगी बोर्ड वर्णन",
   "custom-public-desc": "सानुकूल सार्वजनिक वर्णन",
-  "custom-public-desc-placeholder": "डीफॉल्ट वापरण्यासाठी रिक्त सोडा सार्वजनिक बोर्ड वर्णन"
+  "custom-public-desc-placeholder": "डीफॉल्ट वापरण्यासाठी रिक्त सोडा सार्वजनिक बोर्ड वर्णन",
+  "all-boards-hide": "सर्व फलक: लपवा",
+  "board-activities": "फलक क्रियाकलाप",
+  "board-member-list": "फलक सदस्य यादी",
+  "card-counter-list": "कार्ड संख्या यादी"
 }

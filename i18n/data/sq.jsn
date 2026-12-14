@@ -3197,5 +3197,9 @@
   "custom-private-desc": "I personalizuar Private përshkrimi",
   "custom-private-desc-placeholder": "Lëreni bosh për të përdorur atë të parazgjedhur Private përshkrimi i tabelës",
   "custom-public-desc": "I personalizuar Publike përshkrimi",
-  "custom-public-desc-placeholder": "Lëreni bosh për të përdorur atë të parazgjedhur Publike përshkrimi i tabelës"
+  "custom-public-desc-placeholder": "Lëreni bosh për të përdorur atë të parazgjedhur Publike përshkrimi i tabelës",
+  "all-boards-hide": "Të gjitha tabelat: Fshih",
+  "board-activities": "Aktivitetet e tabelës",
+  "board-member-list": "Lista e anëtarëve të tabelës",
+  "card-counter-list": "Lista e numëruesve të kartave"
 }

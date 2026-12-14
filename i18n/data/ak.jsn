@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pɛsɛnal Kokoam nkyerɛkyerɛmu",
   "custom-private-desc-placeholder": "Gyae ha hɔ kwa na fa kokoam bɔɔd nkyerɛkyerɛmu a wɔahyɛ dedaw no di dwuma",
   "custom-public-desc": "Pɛsɛnal Baguam nkyerɛkyerɛmu",
-  "custom-public-desc-placeholder": "Gyae ha hɔ kwa na fa baguam bɔɔd nkyerɛkyerɛmu a wɔahyɛ dedaw no di dwuma"
+  "custom-public-desc-placeholder": "Gyae ha hɔ kwa na fa baguam bɔɔd nkyerɛkyerɛmu a wɔahyɛ dedaw no di dwuma",
+  "all-boards-hide": "Nyinaa Bɔɔds: Suma",
+  "board-activities": "Bɔɔd dwumadi",
+  "board-member-list": "Bɔɔd ɔmannifo nhyehyɛe",
+  "card-counter-list": "Kaad counter nhyehyɛe"
 }

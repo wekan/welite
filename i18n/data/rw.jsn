@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ibisobanuro byihariye by'ikibaho bwite",
   "custom-private-desc-placeholder": "Siga ubusa kugira ngo ukoreshe ibisobanuro mburabuzi by'ikibaho bwite",
   "custom-public-desc": "Ibisobanuro byihariye by'ikibaho rusange",
-  "custom-public-desc-placeholder": "Siga ubusa kugira ngo ukoreshe ibisobanuro mburabuzi by'ikibaho rusange"
+  "custom-public-desc-placeholder": "Siga ubusa kugira ngo ukoreshe ibisobanuro mburabuzi by'ikibaho rusange",
+  "all-boards-hide": "Ibibaho Byose: Hisha",
+  "board-activities": "Ibikorwa byo ku kibaho",
+  "board-member-list": "Urutonde rw'abanyamuryango b'ikibaho",
+  "card-counter-list": "Urutonde rw'imibare y'amakarita"
 }

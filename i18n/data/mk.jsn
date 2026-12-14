@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Приспособен Лично опис",
   "custom-private-desc-placeholder": "Оставете празно за да го користите стандардниот Лично опис на таблата",
   "custom-public-desc": "Приспособен Јавна опис",
-  "custom-public-desc-placeholder": "Оставете празно за да го користите стандардниот Јавна опис на таблата"
+  "custom-public-desc-placeholder": "Оставете празно за да го користите стандардниот Јавна опис на таблата",
+  "all-boards-hide": "Сите табли: сокриј",
+  "board-activities": "Активности на таблата",
+  "board-member-list": "Список на членови на таблата",
+  "card-counter-list": "Бројач на картички во списокот"
 }

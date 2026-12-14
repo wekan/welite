@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ыңгайлаштырылган Жабык сүрөттөмө",
   "custom-private-desc-placeholder": "Демейки колдонуу үчүн бош калтырыңыз Жабык такта сүрөттөмөсү",
   "custom-public-desc": "Ыңгайлаштырылган Ачык сүрөттөмө",
-  "custom-public-desc-placeholder": "Демейки колдонуу үчүн бош калтырыңыз Ачык такта сүрөттөмөсү"
+  "custom-public-desc-placeholder": "Демейки колдонуу үчүн бош калтырыңыз Ачык такта сүрөттөмөсү",
+  "all-boards-hide": "Бардык такталар: Жашыруу",
+  "board-activities": "Тактанын аракеттери",
+  "board-member-list": "Такта мүчөлөрүнүн тизмеси",
+  "card-counter-list": "Карточка эсептегич тизмеси"
 }

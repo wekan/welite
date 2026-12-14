@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Онтум Бэйэ быһаарыы",
   "custom-private-desc-placeholder": "Сиэп хоно хаалларыҥ дефолту туһаныыга Бэйэ самбар быһаарыыта",
   "custom-public-desc": "Онтум Аһаҕас быһаарыы",
-  "custom-public-desc-placeholder": "Сиэп хоно хаалларыҥ дефолту туһаныыга Аһаҕас самбар быһаарыыта"
+  "custom-public-desc-placeholder": "Сиэп хоно хаалларыҥ дефолту туһаныыга Аһаҕас самбар быһаарыыта",
+  "all-boards-hide": "Бары дуоскалар: Кистээ",
+  "board-activities": "Дуоска дьайыылара",
+  "board-member-list": "Дуоска кыттыылаахтарын испииһэгэ",
+  "card-counter-list": "Карточка ахсаанын испииһэгэ"
 }

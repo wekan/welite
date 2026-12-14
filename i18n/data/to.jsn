@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Fakapatonu Fakafoʻituitui fakamatala",
   "custom-private-desc-placeholder": "Tuku ke masiva ke ngāue'aki 'a e tu'unga Fakafoʻituitui fakamatala 'o e papa",
   "custom-public-desc": "Fakapatonu Fakapuleʻanga fakamatala",
-  "custom-public-desc-placeholder": "Tuku ke masiva ke ngāue'aki 'a e tu'unga Fakapuleʻanga fakamatala 'o e papa"
+  "custom-public-desc-placeholder": "Tuku ke masiva ke ngāue'aki 'a e tu'unga Fakapuleʻanga fakamatala 'o e papa",
+  "all-boards-hide": "Ngaahi papa kotoa: Fufū",
+  "board-activities": "Ngaahi ngāue ʻo e papa",
+  "board-member-list": "Lisi mēmipa ʻo e papa",
+  "card-counter-list": "Lisi lau kaati"
 }

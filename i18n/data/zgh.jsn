@@ -3197,5 +3197,9 @@
   "custom-private-desc": "ⴰⴳⵍⴰⵎ ⵓⵙⵍⵉⴳ ⵉⵥⵍⵉⵏ",
   "custom-private-desc-placeholder": "ⴰⵊⵊ ⵜ ⵉⵅⵡⴰ ⴰⴼⴰⴷ ⴰⴷ ⵜⵙⵙⵎⵔⵙⴷ ⴰⴳⵍⴰⵎ ⵙ ⵓⵡⵏⵓⵍ ⵏ ⵜⴼⵍⵡⵉⵜ ⵜⵓⵙⵍⵉⴳⵜ",
   "custom-public-desc": "ⴰⴳⵍⴰⵎ ⴰⴳⴷⵓⴷⴰⵏ ⵉⵥⵍⵉⵏ",
-  "custom-public-desc-placeholder": "ⴰⵊⵊ ⵜ ⵉⵅⵡⴰ ⴰⴼⴰⴷ ⴰⴷ ⵜⵙⵙⵎⵔⵙⴷ ⴰⴳⵍⴰⵎ ⵙ ⵓⵡⵏⵓⵍ ⵏ ⵜⴼⵍⵡⵉⵜ ⵜⴰⴳⴷⵓⴷⴰⵏⵜ"
+  "custom-public-desc-placeholder": "ⴰⵊⵊ ⵜ ⵉⵅⵡⴰ ⴰⴼⴰⴷ ⴰⴷ ⵜⵙⵙⵎⵔⵙⴷ ⴰⴳⵍⴰⵎ ⵙ ⵓⵡⵏⵓⵍ ⵏ ⵜⴼⵍⵡⵉⵜ ⵜⴰⴳⴷⵓⴷⴰⵏⵜ",
+  "all-boards-hide": "ⴽⵓ ⵜⵉⴼⵍⵡⵉⵢⵉⵏ: ⴼⴼⵔ",
+  "board-activities": "ⵜⵉⵎⵙⴽⵉⵔⵉⵏ ⵏ ⵜⴼⵍⵡⵉⵜ",
+  "board-member-list": "ⵜⴰⵍⴳⴰⵎⵜ ⵏ ⵉⵎⴷⵔⴰⵡⵏ ⵏ ⵜⴼⵍⵡⵉⵜ",
+  "card-counter-list": "ⴰⵎⵙⵉⴹⵏ ⵏ ⵜⴽⴰⵕⴹⵉⵡⵉⵏ ⴳ ⵜⵍⴳⴰⵎⵜ"
 }

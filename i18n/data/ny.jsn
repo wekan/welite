@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Yokonzedwa Zachinsinsi kufotokozera",
   "custom-private-desc-placeholder": "Siyani chopanda kanthu kuti mugwiritse ntchito yeniyeni Zachinsinsi kufotokozera bolodi",
   "custom-public-desc": "Yokonzedwa Zapoyera kufotokozera",
-  "custom-public-desc-placeholder": "Siyani chopanda kanthu kuti mugwiritse ntchito yeniyeni Zapoyera kufotokozera bolodi"
+  "custom-public-desc-placeholder": "Siyani chopanda kanthu kuti mugwiritse ntchito yeniyeni Zapoyera kufotokozera bolodi",
+  "all-boards-hide": "Mabodi Onse: Bisani",
+  "board-activities": "Zochitika za bolodi",
+  "board-member-list": "Mndandanda wa mamembala a bolodi",
+  "card-counter-list": "Mndandanda wa chiwerengero cha makhadi"
 }

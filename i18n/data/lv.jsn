@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pielāgots Privāts apraksts",
   "custom-private-desc-placeholder": "Atstājiet tukšu, lai izmantotu noklusējuma Privāts dēļa apraksts",
   "custom-public-desc": "Pielāgots Publisks apraksts",
-  "custom-public-desc-placeholder": "Atstājiet tukšu, lai izmantotu noklusējuma Publisks dēļa apraksts"
+  "custom-public-desc-placeholder": "Atstājiet tukšu, lai izmantotu noklusējuma Publisks dēļa apraksts",
+  "all-boards-hide": "Visi dēļi: paslēpt",
+  "board-activities": "Dēļa darbības",
+  "board-member-list": "Dēļa dalībnieku saraksts",
+  "card-counter-list": "Kartīšu skaitītājs sarakstā"
 }

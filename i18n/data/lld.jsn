@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Descrizion privata persunalisada",
   "custom-private-desc-placeholder": "Lascia uet per adurvé la descrizion standard dla tofl privata",
   "custom-public-desc": "Descrizion publica persunalisada",
-  "custom-public-desc-placeholder": "Lascia uet per adurvé la descrizion standard dla tofl publica"
+  "custom-public-desc-placeholder": "Lascia uet per adurvé la descrizion standard dla tofl publica",
+  "all-boards-hide": "Dutes la tofles: platé",
+  "board-activities": "Ativiteies dla tofl",
+  "board-member-list": "Lista di mëmbri dla tofl",
+  "card-counter-list": "Lista di cuntadëures de ciartes"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "مخصوص ذٲتی تفصیل",
   "custom-private-desc-placeholder": "پہلٕ استعمال کرنہ خٲطرٕ خالی چھوڑیو ذٲتی بورڈ تفصیل",
   "custom-public-desc": "مخصوص عام تفصیل",
-  "custom-public-desc-placeholder": "پہلٕ استعمال کرنہ خٲطرٕ خالی چھوڑیو عام بورڈ تفصیل"
+  "custom-public-desc-placeholder": "پہلٕ استعمال کرنہ خٲطرٕ خالی چھوڑیو عام بورڈ تفصیل",
+  "all-boards-hide": "سٲری بورڈ: ژھانٛڈیو",
+  "board-activities": "بورڈ سرگرمی",
+  "board-member-list": "بورڈ ممبر فہرست",
+  "card-counter-list": "فہرست کارڈ شمارگر"
 }

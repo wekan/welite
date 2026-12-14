@@ -3197,5 +3197,9 @@
   "custom-private-desc": "自定义 私人的 描述",
   "custom-private-desc-placeholder": "留空以使用默认 私人的 看板描述",
   "custom-public-desc": "自定义 民众 描述",
-  "custom-public-desc-placeholder": "留空以使用默认 民众 看板描述"
+  "custom-public-desc-placeholder": "留空以使用默认 民众 看板描述",
+  "all-boards-hide": "所有看板：隐藏",
+  "board-activities": "看板动态",
+  "board-member-list": "看板成员列表",
+  "card-counter-list": "列表卡片计数"
 }

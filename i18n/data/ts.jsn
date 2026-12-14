@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Leyi tsariweke Xa xihundla nhlamuselo",
   "custom-private-desc-placeholder": "Siya ehandle ku tirhisa leyi tolovelekeke Xa xihundla nhlamuselo ya bodo",
   "custom-public-desc": "Leyi tsariweke Xa vanhu nhlamuselo",
-  "custom-public-desc-placeholder": "Siya ehandle ku tirhisa leyi tolovelekeke Xa vanhu nhlamuselo ya bodo"
+  "custom-public-desc-placeholder": "Siya ehandle ku tirhisa leyi tolovelekeke Xa vanhu nhlamuselo ya bodo",
+  "all-boards-hide": "hinkwavo tibodo: fihla",
+  "board-activities": "bodo mhaka",
+  "board-member-list": "bodo xirho nxaxamelo",
+  "card-counter-list": "khadi mhaka nxaxamelo"
 }

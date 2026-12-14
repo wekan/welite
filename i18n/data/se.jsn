@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Heivehuvvon Priváhta válddahus",
   "custom-private-desc-placeholder": "Guođe guorusin geavahan dihte standárda Priváhta govdda válddahus",
   "custom-public-desc": "Heivehuvvon Almmolaš válddahus",
-  "custom-public-desc-placeholder": "Guođe guorusin geavahan dihte standárda Almmolaš govdda válddahus"
+  "custom-public-desc-placeholder": "Guođe guorusin geavahan dihte standárda Almmolaš govdda válddahus",
+  "all-boards-hide": "Buot távvalat: Čiega",
+  "board-activities": "Távvala doaimmat",
+  "board-member-list": "Távvala lahttolisti",
+  "card-counter-list": "Goartalogu listu"
 }

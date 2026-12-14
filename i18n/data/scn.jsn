@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pirsunalizzata Privatu discrizzioni",
   "custom-private-desc-placeholder": "Lassa vacanti pi usari la discrizzioni pridifinuta dâ tavula privata",
   "custom-public-desc": "Pirsunalizzata Pùbblicu discrizzioni",
-  "custom-public-desc-placeholder": "Lassa vacanti pi usari la discrizzioni pridifinuta dâ tavula pùbblica"
+  "custom-public-desc-placeholder": "Lassa vacanti pi usari la discrizzioni pridifinuta dâ tavula pùbblica",
+  "all-boards-hide": "Tutti li tavuli: ammuccia",
+  "board-activities": "Attivitati dâ tàvula",
+  "board-member-list": "Lista dî membri dâ tavula",
+  "card-counter-list": "Cuntaturi dî carti pi lista"
 }

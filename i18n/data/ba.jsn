@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Үҙенсә Шәхси тасуирлама",
   "custom-private-desc-placeholder": "Стандартты ҡулланыр өсөн буш ҡалдырығыҙ Шәхси таҡта тасуирламаһы",
   "custom-public-desc": "Үҙенсә Асыҡ тасуирлама",
-  "custom-public-desc-placeholder": "Стандартты ҡулланыр өсөн буш ҡалдырығыҙ Асыҡ таҡта тасуирламаһы"
+  "custom-public-desc-placeholder": "Стандартты ҡулланыр өсөн буш ҡалдырығыҙ Асыҡ таҡта тасуирламаһы",
+  "all-boards-hide": "Бөтә таҡталар: йәшерергә",
+  "board-activities": "Таҡта эшмәкәрлеге",
+  "board-member-list": "Таҡта ағзалары исемлеге",
+  "card-counter-list": "Карточкалар һанағы исемлеге"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "കസ്റ്റം സ്വകാര്യം വിവരണം",
   "custom-private-desc-placeholder": "സ്ഥിരസ്ഥിതി ഉപയോഗിക്കാൻ ശൂന്യമായി വിടുക സ്വകാര്യം ബോർഡ് വിവരണം",
   "custom-public-desc": "കസ്റ്റം പൊതു വിവരണം",
-  "custom-public-desc-placeholder": "സ്ഥിരസ്ഥിതി ഉപയോഗിക്കാൻ ശൂന്യമായി വിടുക പൊതു ബോർഡ് വിവരണം"
+  "custom-public-desc-placeholder": "സ്ഥിരസ്ഥിതി ഉപയോഗിക്കാൻ ശൂന്യമായി വിടുക പൊതു ബോർഡ് വിവരണം",
+  "all-boards-hide": "എല്ലാ ബോർഡുകളും: മറയ്ക്കുക",
+  "board-activities": "ബോർഡ് പ്രവർത്തനങ്ങൾ",
+  "board-member-list": "ബോർഡ് അംഗങ്ങളുടെ പട്ടിക",
+  "card-counter-list": "കാർഡ് എണ്ണപ്പട്ടിക"
 }

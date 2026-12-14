@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Kikïpa Sapaki qhanañchäwi",
   "custom-private-desc-placeholder": "Ch'usaki jaytañataki default apnaqañataki Sapaki tabla qhanañchäwi",
   "custom-public-desc": "Kikïpa Taqinitaki qhanañchäwi",
-  "custom-public-desc-placeholder": "Ch'usaki jaytañataki default apnaqañataki Taqinitaki tabla qhanañchäwi"
+  "custom-public-desc-placeholder": "Ch'usaki jaytañataki default apnaqañataki Taqinitaki tabla qhanañchäwi",
+  "all-boards-hide": "taqi pirqanaka: imantaña",
+  "board-activities": "pirqa activities",
+  "board-member-list": "pirqa miembro lista",
+  "card-counter-list": "tarjeta counter lista"
 }

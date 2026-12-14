@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Discriiri privatã personalizatã",
   "custom-private-desc-placeholder": "Alasã gol ta s-ufiliseshti discriirea predefinitã trã tabelã privatã",
   "custom-public-desc": "Discriiri publicã personalizatã",
-  "custom-public-desc-placeholder": "Alasã gol ta s-ufiliseshti discriirea predefinitã trã tabelã publicã"
+  "custom-public-desc-placeholder": "Alasã gol ta s-ufiliseshti discriirea predefinitã trã tabelã publicã",
+  "all-boards-hide": "Tuti tabelili: ascundi",
+  "board-activities": "Activitãtsli ali tabelã",
+  "board-member-list": "Lista a membrilor ali tabelã",
+  "card-counter-list": "Listã di numãrãtori di cãrtsã"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "ئۆزلەشتۈرۈلگەن شەخسىي چۈشەندۈرۈش",
   "custom-private-desc-placeholder": "سۈكۈتنى ئىشلىتىش ئۈچۈن قۇرۇق قويۇڭ شەخسىي تاختا چۈشەندۈرۈشى",
   "custom-public-desc": "ئۆزلەشتۈرۈلگەن جامائەت چۈشەندۈرۈش",
-  "custom-public-desc-placeholder": "سۈكۈتنى ئىشلىتىش ئۈچۈن قۇرۇق قويۇڭ جامائەت تاختا چۈشەندۈرۈشى"
+  "custom-public-desc-placeholder": "سۈكۈتنى ئىشلىتىش ئۈچۈن قۇرۇق قويۇڭ جامائەت تاختا چۈشەندۈرۈشى",
+  "all-boards-hide": "بارلىق تاختىلار: يوشۇرۇش",
+  "board-activities": "تاختا پائالىيەتلىرى",
+  "board-member-list": "تاختا ئەزالىرى تىزىمى",
+  "card-counter-list": "تىزىمدىكى كارتا سانى"
 }

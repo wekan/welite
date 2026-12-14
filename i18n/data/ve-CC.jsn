@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Descrision privà personałizà",
   "custom-private-desc-placeholder": "Łasa vodo par doparar ła descrision predefinìa dei quadri privài",
   "custom-public-desc": "Descrision pùblica personałizà",
-  "custom-public-desc-placeholder": "Łasa vodo par doparar ła descrision predefinìa dei quadri pùblici"
+  "custom-public-desc-placeholder": "Łasa vodo par doparar ła descrision predefinìa dei quadri pùblici",
+  "all-boards-hide": "Tuti i quadri: scondi",
+  "board-activities": "Ativitá del quadro",
+  "board-member-list": "Lista dei membri del quadro",
+  "card-counter-list": "Contador de łe schede inte ła lista"
 }

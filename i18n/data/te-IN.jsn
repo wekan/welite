@@ -3184,5 +3184,9 @@
   "custom-private-desc": "అనుకూల ప్రైవేట్ వివరణ",
   "custom-private-desc-placeholder": "డిఫాల్ట్ ఉపయోగించడానికి ఖాళీగా ఉంచండి ప్రైవేట్ బోర్డు వివరణ",
   "custom-public-desc": "అనుకూల పబ్లిక్ వివరణ",
-  "custom-public-desc-placeholder": "డిఫాల్ట్ ఉపయోగించడానికి ఖాళీగా ఉంచండి పబ్లిక్ బోర్డు వివరణ"
+  "custom-public-desc-placeholder": "డిఫాల్ట్ ఉపయోగించడానికి ఖాళీగా ఉంచండి పబ్లిక్ బోర్డు వివరణ",
+  "all-boards-hide": "అన్ని బోర్డులు: దాచు",
+  "board-activities": "బోర్డు కార్యకలాపాలు",
+  "board-member-list": "బోర్డు సభ్యుల జాబితా",
+  "card-counter-list": "జాబితాలో కార్డుల లెక్క"
 }

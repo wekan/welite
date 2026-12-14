@@ -3197,5 +3197,9 @@
   "custom-private-desc": "අභිරුචි පෞද්ගලික විස්තරය",
   "custom-private-desc-placeholder": "පෙරනිමිය භාවිතා කිරීමට හිස්ව තබන්න පෞද්ගලික පුවරු විස්තරය",
   "custom-public-desc": "අභිරුචි පොදු විස්තරය",
-  "custom-public-desc-placeholder": "පෙරනිමිය භාවිතා කිරීමට හිස්ව තබන්න පොදු පුවරු විස්තරය"
+  "custom-public-desc-placeholder": "පෙරනිමිය භාවිතා කිරීමට හිස්ව තබන්න පොදු පුවරු විස්තරය",
+  "all-boards-hide": "සියලු පුවරු: සඟවන්න",
+  "board-activities": "පුවරු ක්‍රියාකාරකම්",
+  "board-member-list": "පුවරු සාමාජික ලැයිස්තුව",
+  "card-counter-list": "කාඩ්පත් ගණක ලැයිස්තුව"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "ብጁ ብሕታዊ መግለጺ",
   "custom-private-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ብሕታዊ ናይ ሰሌዳ መግለጺ",
   "custom-public-desc": "ብጁ ህዝባዊ መግለጺ",
-  "custom-public-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ህዝባዊ ናይ ሰሌዳ መግለጺ"
+  "custom-public-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ህዝባዊ ናይ ሰሌዳ መግለጺ",
+  "all-boards-hide": "ኩሎም ሰሌዳታት፦ ሕባእ",
+  "board-activities": "ንጥፈታት ሰሌዳ",
+  "board-member-list": "ዝርዝር ኣባላት ሰሌዳ",
+  "card-counter-list": "ዝርዝር ቆጻሪ ካርድ"
 }

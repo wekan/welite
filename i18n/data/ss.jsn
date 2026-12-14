@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Lokuzenzela Kwangasese incazelo",
   "custom-private-desc-placeholder": "Shiya ingenalutfo kute usebentise lesijwayelekile Kwangasese incazelo yebhodi",
   "custom-public-desc": "Lokuzenzela Kwemphakatsi incazelo",
-  "custom-public-desc-placeholder": "Shiya ingenalutfo kute usebentise lesijwayelekile Kwemphakatsi incazelo yebhodi"
+  "custom-public-desc-placeholder": "Shiya ingenalutfo kute usebentise lesijwayelekile Kwemphakatsi incazelo yebhodi",
+  "all-boards-hide": "Onkhe Emabhodi: Fihla",
+  "board-activities": "Imisebenti yelibhodi",
+  "board-member-list": "Luhlu lwemalunga elibhodi",
+  "card-counter-list": "Luhlu lwesibali semakhadi"
 }

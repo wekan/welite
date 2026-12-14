@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Kustɔmu Gundo ɲɛfɔli",
   "custom-private-desc-placeholder": "To lankolon walasa ka baara kɛ ni default ye Gundo jagokɛnɛ ɲɛfɔli",
   "custom-public-desc": "Kustɔmu Foroba ɲɛfɔli",
-  "custom-public-desc-placeholder": "To lankolon walasa ka baara kɛ ni default ye Foroba jagokɛnɛ ɲɛfɔli"
+  "custom-public-desc-placeholder": "To lankolon walasa ka baara kɛ ni default ye Foroba jagokɛnɛ ɲɛfɔli",
+  "all-boards-hide": "Tabali bɛɛ: Dogolen",
+  "board-activities": "Tabali kɛwalew",
+  "board-member-list": "Tabali mɔgɔ lisiti",
+  "card-counter-list": "Karata jateminɛ lisiti"
 }

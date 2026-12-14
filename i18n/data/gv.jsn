@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Reiht Preevaadjagh cur-jarrooagh",
   "custom-private-desc-placeholder": "Faag follym dy ymmydey yn cadjin Preevaadjagh cur-jarrooagh y voayrd",
   "custom-public-desc": "Reiht Theayagh cur-jarrooagh",
-  "custom-public-desc-placeholder": "Faag follym dy ymmydey yn cadjin Theayagh cur-jarrooagh y voayrd"
+  "custom-public-desc-placeholder": "Faag follym dy ymmydey yn cadjin Theayagh cur-jarrooagh y voayrd",
+  "all-boards-hide": "Dy chooilley voayrd: Follee",
+  "board-activities": "Jantyssyn boayrd",
+  "board-member-list": "Rolley olteynyn boayrd",
+  "card-counter-list": "Rolley earroo kaartyn"
 }

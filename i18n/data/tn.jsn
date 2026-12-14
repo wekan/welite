@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Tlhophilweng Sephiri tlhaloso",
   "custom-private-desc-placeholder": "Tlogela e se na sepe go dirisa e tlwaelegileng Sephiri tlhaloso ya boto",
   "custom-public-desc": "Tlhophilweng Phatlhalatsa tlhaloso",
-  "custom-public-desc-placeholder": "Tlogela e se na sepe go dirisa e tlwaelegileng Phatlhalatsa tlhaloso ya boto"
+  "custom-public-desc-placeholder": "Tlogela e se na sepe go dirisa e tlwaelegileng Phatlhalatsa tlhaloso ya boto",
+  "all-boards-hide": "Diboto tsotlhe: Fitlha",
+  "board-activities": "Boto ditiragalo",
+  "board-member-list": "Boto leloko lenaane",
+  "card-counter-list": "Karata sebaledi lenaane"
 }

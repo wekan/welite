@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ojeporavo Ñemi ñemombe'u",
   "custom-private-desc-placeholder": "Ejapo nandi eiporukuévo pe default Ñemi tabla ñemombe'u",
   "custom-public-desc": "Ojeporavo Opavavépe ĝuarã ñemombe'u",
-  "custom-public-desc-placeholder": "Ejapo nandi eiporukuévo pe default Opavavépe ĝuarã tabla ñemombe'u"
+  "custom-public-desc-placeholder": "Ejapo nandi eiporukuévo pe default Opavavépe ĝuarã tabla ñemombe'u",
+  "all-boards-hide": "Opa peteĩcha: Mokañy",
+  "board-activities": "Peteĩcha rembiapo kuéra",
+  "board-member-list": "Peteĩcha rehegua ysaja",
+  "card-counter-list": "Kuatia'i jepapa ysaja"
 }

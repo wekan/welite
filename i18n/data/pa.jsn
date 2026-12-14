@@ -3197,5 +3197,9 @@
   "custom-private-desc": "ਕਸਟਮ ਨਿਜੀ ਵੇਰਵਾ",
   "custom-private-desc-placeholder": "ਡਿਫੌਲਟ ਵਰਤਣ ਲਈ ਖਾਲੀ ਛੱਡੋ ਨਿਜੀ ਬੋਰਡ ਵੇਰਵਾ",
   "custom-public-desc": "ਕਸਟਮ ਜਨਤਕ ਵੇਰਵਾ",
-  "custom-public-desc-placeholder": "ਡਿਫੌਲਟ ਵਰਤਣ ਲਈ ਖਾਲੀ ਛੱਡੋ ਜਨਤਕ ਬੋਰਡ ਵੇਰਵਾ"
+  "custom-public-desc-placeholder": "ਡਿਫੌਲਟ ਵਰਤਣ ਲਈ ਖਾਲੀ ਛੱਡੋ ਜਨਤਕ ਬੋਰਡ ਵੇਰਵਾ",
+  "all-boards-hide": "ਸਾਰੇ ਬੋਰਡ: ਲੁਕਾਓ",
+  "board-activities": "ਬੋਰਡ ਸਰਗਰਮੀਆਂ",
+  "board-member-list": "ਬੋਰਡ ਮੈਂਬਰ ਸੂਚੀ",
+  "card-counter-list": "ਸੂਚੀ ਵਿੱਚ ਕਾਰਡਾਂ ਦੀ ਗਿਣਤੀ"
 }

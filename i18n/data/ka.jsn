@@ -3197,5 +3197,9 @@
   "custom-private-desc": "მორგებული კერძო აღწერა",
   "custom-private-desc-placeholder": "ცარიელი დატოვეთ ნაგულისხმევის გამოსაყენებლად კერძო დაფის აღწერა",
   "custom-public-desc": "მორგებული საჯარო აღწერა",
-  "custom-public-desc-placeholder": "ცარიელი დატოვეთ ნაგულისხმევის გამოსაყენებლად საჯარო დაფის აღწერა"
+  "custom-public-desc-placeholder": "ცარიელი დატოვეთ ნაგულისხმევის გამოსაყენებლად საჯარო დაფის აღწერა",
+  "all-boards-hide": "ყველა დაფა: დამალვა",
+  "board-activities": "დაფის აქტივობები",
+  "board-member-list": "დაფის წევრების სია",
+  "card-counter-list": "ბარათების მთვლელი სიაში"
 }

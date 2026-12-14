@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Okwezifiso Okuyimfihlo incazelo",
   "custom-private-desc-placeholder": "Shiya kungenalutho ukuze usebenzise okuzenzakalelayo Okuyimfihlo incazelo yebhodi",
   "custom-public-desc": "Okwezifiso Esidlangalaleni incazelo",
-  "custom-public-desc-placeholder": "Shiya kungenalutho ukuze usebenzise okuzenzakalelayo Esidlangalaleni incazelo yebhodi"
+  "custom-public-desc-placeholder": "Shiya kungenalutho ukuze usebenzise okuzenzakalelayo Esidlangalaleni incazelo yebhodi",
+  "all-boards-hide": "Wonke amabhodi: fihla",
+  "board-activities": "Imisebenzi yebhodi",
+  "board-member-list": "Uhlu lwamalungu ebhodi",
+  "card-counter-list": "Isibali samakhadi ohlwini"
 }

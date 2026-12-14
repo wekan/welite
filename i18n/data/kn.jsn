@@ -3197,5 +3197,9 @@
   "custom-private-desc": "ಕಸ್ಟಮ್ ಖಾಸಗಿ ವಿವರಣೆ",
   "custom-private-desc-placeholder": "ಡೀಫಾಲ್ಟ್ ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ ಖಾಸಗಿ ಬೋರ್ಡ್ ವಿವರಣೆ",
   "custom-public-desc": "ಕಸ್ಟಮ್ ಸಾರ್ವಜನಿಕ ವಿವರಣೆ",
-  "custom-public-desc-placeholder": "ಡೀಫಾಲ್ಟ್ ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ ಸಾರ್ವಜನಿಕ ಬೋರ್ಡ್ ವಿವರಣೆ"
+  "custom-public-desc-placeholder": "ಡೀಫಾಲ್ಟ್ ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ ಸಾರ್ವಜನಿಕ ಬೋರ್ಡ್ ವಿವರಣೆ",
+  "all-boards-hide": "ಎಲ್ಲ ಫಲಕಗಳು: ಮರೆಮಾಡಿ",
+  "board-activities": "ಫಲಕದ ಚಟುವಟಿಕೆಗಳು",
+  "board-member-list": "ಫಲಕದ ಸದಸ್ಯರ ಪಟ್ಟಿ",
+  "card-counter-list": "ಕಾರ್ಡ್ ಎಣಿಕೆ ಪಟ್ಟಿ"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Tùy chỉnh Riêng tư mô tả",
   "custom-private-desc-placeholder": "Để trống để sử dụng mặc định Riêng tư mô tả bảng",
   "custom-public-desc": "Tùy chỉnh Công khai mô tả",
-  "custom-public-desc-placeholder": "Để trống để sử dụng mặc định Công khai mô tả bảng"
+  "custom-public-desc-placeholder": "Để trống để sử dụng mặc định Công khai mô tả bảng",
+  "all-boards-hide": "Tất cả bảng: ẩn",
+  "board-activities": "Hoạt động của bảng",
+  "board-member-list": "Danh sách thành viên bảng",
+  "card-counter-list": "Bộ đếm thẻ theo danh sách"
 }

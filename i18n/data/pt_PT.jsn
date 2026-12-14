@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personalizada Privado descrição",
   "custom-private-desc-placeholder": "Deixe em branco para usar a predefinida Privado descrição do quadro",
   "custom-public-desc": "Personalizada Público descrição",
-  "custom-public-desc-placeholder": "Deixe em branco para usar a predefinida Público descrição do quadro"
+  "custom-public-desc-placeholder": "Deixe em branco para usar a predefinida Público descrição do quadro",
+  "all-boards-hide": "Todos os quadros: ocultar",
+  "board-activities": "Atividades do quadro",
+  "board-member-list": "Lista de membros do quadro",
+  "card-counter-list": "Contador de cartões por lista"
 }

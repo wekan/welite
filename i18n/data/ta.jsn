@@ -3197,5 +3197,9 @@
   "custom-private-desc": "தனிப்பயன் தனியார் விளக்கம்",
   "custom-private-desc-placeholder": "இயல்புநிலையைப் பயன்படுத்த காலியாக விடவும் தனியார் பலகை விளக்கம்",
   "custom-public-desc": "தனிப்பயன் பொது விளக்கம்",
-  "custom-public-desc-placeholder": "இயல்புநிலையைப் பயன்படுத்த காலியாக விடவும் பொது பலகை விளக்கம்"
+  "custom-public-desc-placeholder": "இயல்புநிலையைப் பயன்படுத்த காலியாக விடவும் பொது பலகை விளக்கம்",
+  "all-boards-hide": "அனைத்து பலகைகள்: மறை",
+  "board-activities": "பலகை செயல்பாடுகள்",
+  "board-member-list": "பலகை உறுப்பினர் பட்டியல்",
+  "card-counter-list": "பட்டியலில் அட்டை எண்ணிக்கை"
 }

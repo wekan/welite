@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Włŏsny Prywatne ôpis",
   "custom-private-desc-placeholder": "Ôstŏw prōzne, coby użyś wychodnego Prywatne ôpis tabule",
   "custom-public-desc": "Włŏsny Publiczne ôpis",
-  "custom-public-desc-placeholder": "Ôstŏw prōzne, coby użyś wychodnego Publiczne ôpis tabule"
+  "custom-public-desc-placeholder": "Ôstŏw prōzne, coby użyś wychodnego Publiczne ôpis tabule",
+  "all-boards-hide": "Wszyskie tabule: skryj",
+  "board-activities": "Aktywności tabule",
+  "board-member-list": "Lista czōnkōw tabule",
+  "card-counter-list": "Licznik kart na liście"
 }

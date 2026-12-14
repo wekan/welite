@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Propra Privata priskribo",
   "custom-private-desc-placeholder": "Lasu malplena por uzi la defaŭltan Privata priskribo de la tabulo",
   "custom-public-desc": "Propra Publika priskribo",
-  "custom-public-desc-placeholder": "Lasu malplena por uzi la defaŭltan Publika priskribo de la tabulo"
+  "custom-public-desc-placeholder": "Lasu malplena por uzi la defaŭltan Publika priskribo de la tabulo",
+  "all-boards-hide": "Ĉiuj tabuloj: kaŝi",
+  "board-activities": "Agadoj de la tabulo",
+  "board-member-list": "Listo de tabulanoj",
+  "card-counter-list": "Kartkalkulilo en la listo"
 }

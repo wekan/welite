@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Swójske wopisanje za priwatne tafle",
   "custom-private-desc-placeholder": "Wostajće prózdne, zo byšće standardne wopisanje priwatneje tafle wužiwał",
   "custom-public-desc": "Swójske wopisanje za zjawne tafle",
-  "custom-public-desc-placeholder": "Wostajće prózdne, zo byšće standardne wopisanje zjawneje tafle wužiwał"
+  "custom-public-desc-placeholder": "Wostajće prózdne, zo byšće standardne wopisanje zjawneje tafle wužiwał",
+  "all-boards-hide": "Wšě tafle: schować",
+  "board-activities": "Aktiwity tafle",
+  "board-member-list": "Lisćina čłonow tafle",
+  "card-counter-list": "Ličak kartow w lisćinje"
 }

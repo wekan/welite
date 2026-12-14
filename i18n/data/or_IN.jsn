@@ -3197,5 +3197,9 @@
   "custom-private-desc": "କଷ୍ଟମ ବ୍ୟକ୍ତିଗତ ବର୍ଣ୍ଣନା",
   "custom-private-desc-placeholder": "ଡିଫଲ୍ଟ ବ୍ୟବହାର କରିବାକୁ ଖାଲି ଛାଡ଼ନ୍ତୁ ବ୍ୟକ୍ତିଗତ ବୋର୍ଡ ବର୍ଣ୍ଣନା",
   "custom-public-desc": "କଷ୍ଟମ ଜନସାଧାରଣ। ବର୍ଣ୍ଣନା",
-  "custom-public-desc-placeholder": "ଡିଫଲ୍ଟ ବ୍ୟବହାର କରିବାକୁ ଖାଲି ଛାଡ଼ନ୍ତୁ ଜନସାଧାରଣ। ବୋର୍ଡ ବର୍ଣ୍ଣନା"
+  "custom-public-desc-placeholder": "ଡିଫଲ୍ଟ ବ୍ୟବହାର କରିବାକୁ ଖାଲି ଛାଡ଼ନ୍ତୁ ଜନସାଧାରଣ। ବୋର୍ଡ ବର୍ଣ୍ଣନା",
+  "all-boards-hide": "ସମସ୍ତ ବୋର୍ଡ: ଲୁଚାନ୍ତୁ",
+  "board-activities": "ବୋର୍ଡ କାର୍ଯ୍ୟକଳାପ",
+  "board-member-list": "ବୋର୍ଡ ସଦସ୍ୟ ତାଲିକା",
+  "card-counter-list": "ତାଲିକାରେ କାର୍ଡ ଗଣନା"
 }

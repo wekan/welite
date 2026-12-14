@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Gnàthaichte Prìobhaideach tuairisgeul",
   "custom-private-desc-placeholder": "Fàg bàn gus am fear bunaiteach a chleachdadh Prìobhaideach tuairisgeul a' bhùird",
   "custom-public-desc": "Gnàthaichte Poblach tuairisgeul",
-  "custom-public-desc-placeholder": "Fàg bàn gus am fear bunaiteach a chleachdadh Poblach tuairisgeul a' bhùird"
+  "custom-public-desc-placeholder": "Fàg bàn gus am fear bunaiteach a chleachdadh Poblach tuairisgeul a' bhùird",
+  "all-boards-hide": "Gach Bòrd: Falaich",
+  "board-activities": "Gnìomhan a' bhùird",
+  "board-member-list": "Liosta bhuill a' bhùird",
+  "card-counter-list": "Liosta cunntair chairtean"
 }

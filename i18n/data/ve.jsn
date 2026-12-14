@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ṱhaluso ya tshiphiri yo dzudzanywaho",
   "custom-private-desc-placeholder": "Litshani hu si na tshithu u itela u shumisa ṱhaluso ya u thoma ya bodo ya tshiphiri",
   "custom-public-desc": "Ṱhaluso ya tshitshavha yo dzudzanywaho",
-  "custom-public-desc-placeholder": "Litshani hu si na tshithu u itela u shumisa ṱhaluso ya u thoma ya bodo ya tshitshavha"
+  "custom-public-desc-placeholder": "Litshani hu si na tshithu u itela u shumisa ṱhaluso ya u thoma ya bodo ya tshitshavha",
+  "all-boards-hide": "Mabodo oṱhe: dzumba",
+  "board-activities": "Mishumo ya bodo",
+  "board-member-list": "Mutevhe wa miraḓo ya bodo",
+  "card-counter-list": "Tshivhali tsha khadi kha mutevhe"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Maxsus Shaxsiy tavsif",
   "custom-private-desc-placeholder": "Standartdan foydalanish uchun bo'sh qoldiring Shaxsiy doska tavsifi",
   "custom-public-desc": "Maxsus Ommaviy tavsif",
-  "custom-public-desc-placeholder": "Standartdan foydalanish uchun bo'sh qoldiring Ommaviy doska tavsifi"
+  "custom-public-desc-placeholder": "Standartdan foydalanish uchun bo'sh qoldiring Ommaviy doska tavsifi",
+  "all-boards-hide": "Barcha doskalar: yashirish",
+  "board-activities": "Doska faoliyati",
+  "board-member-list": "Doska a'zolari ro'yxati",
+  "card-counter-list": "Ro'yxatdagi kartalar soni"
 }

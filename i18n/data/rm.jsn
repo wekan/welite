@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Descripziun privata persunalisada",
   "custom-private-desc-placeholder": "Laschar vid per utilisar la descripziun standard d'ina tabella privata",
   "custom-public-desc": "Descripziun publica persunalisada",
-  "custom-public-desc-placeholder": "Laschar vid per utilisar la descripziun standard d'ina tabella publica"
+  "custom-public-desc-placeholder": "Laschar vid per utilisar la descripziun standard d'ina tabella publica",
+  "all-boards-hide": "Tut las tabellas: zuppentar",
+  "board-activities": "Activitad da la tabella",
+  "board-member-list": "Glista dals commembers da la tabella",
+  "card-counter-list": "Dumber da cartas per glista"
 }

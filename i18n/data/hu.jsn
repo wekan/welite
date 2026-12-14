@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Egyéni Személyes leírás",
   "custom-private-desc-placeholder": "Hagyja üresen az alapértelmezett használatához Személyes tábla leírása",
   "custom-public-desc": "Egyéni Nyilvános leírás",
-  "custom-public-desc-placeholder": "Hagyja üresen az alapértelmezett használatához Nyilvános tábla leírása"
+  "custom-public-desc-placeholder": "Hagyja üresen az alapértelmezett használatához Nyilvános tábla leírása",
+  "all-boards-hide": "Összes tábla: elrejtés",
+  "board-activities": "Tábla tevékenységei",
+  "board-member-list": "Tábla tagjainak listája",
+  "card-counter-list": "Kártyaszámláló a listán"
 }

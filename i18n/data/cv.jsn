@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Хӑйӗн Хӑйӗн тасӑмлав",
   "custom-private-desc-placeholder": "Тытса тӑнипе усӑ курмашкӑн пушах хӑвар Хӑйӗн хӑма тасӑмлавӗ",
   "custom-public-desc": "Хӑйӗн Уҫӑ тасӑмлав",
-  "custom-public-desc-placeholder": "Тытса тӑнипе усӑ курмашкӑн пушах хӑвар Уҫӑ хӑма тасӑмлавӗ"
+  "custom-public-desc-placeholder": "Тытса тӑнипе усӑ курмашкӑн пушах хӑвар Уҫӑ хӑма тасӑмлавӗ",
+  "all-boards-hide": "Пур хӑма: пытӑрас",
+  "board-activities": "Хӑма ӗҫӗсем",
+  "board-member-list": "Хӑма хутшӑнаканӗсен списокӗ",
+  "card-counter-list": "Карточка шутлавӗн списокӗ"
 }

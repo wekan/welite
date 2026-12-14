@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Sérsniðin Einka lýsing",
   "custom-private-desc-placeholder": "Skildu eftir autt til að nota sjálfgefna Einka lýsing á spjaldi",
   "custom-public-desc": "Sérsniðin Opinbert lýsing",
-  "custom-public-desc-placeholder": "Skildu eftir autt til að nota sjálfgefna Opinbert lýsing á spjaldi"
+  "custom-public-desc-placeholder": "Skildu eftir autt til að nota sjálfgefna Opinbert lýsing á spjaldi",
+  "all-boards-hide": "Allar töflur: Fela",
+  "board-activities": "Virkni töflu",
+  "board-member-list": "Listi meðlima töflu",
+  "card-counter-list": "Listi spjaldateljara"
 }

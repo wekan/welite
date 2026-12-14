@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personalizzata Privata descrizione",
   "custom-private-desc-placeholder": "Lasciare vuoto per usare quella predefinita Privata descrizione della bacheca",
   "custom-public-desc": "Personalizzata Pubblica descrizione",
-  "custom-public-desc-placeholder": "Lasciare vuoto per usare quella predefinita Pubblica descrizione della bacheca"
+  "custom-public-desc-placeholder": "Lasciare vuoto per usare quella predefinita Pubblica descrizione della bacheca",
+  "all-boards-hide": "Tutte le bacheche: nascondi",
+  "board-activities": "Attività della bacheca",
+  "board-member-list": "Elenco dei membri della bacheca",
+  "card-counter-list": "Contatore delle schede per lista"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Spesel diskripsen blong Blong yu nomo",
   "custom-private-desc-placeholder": "Livim i emti blong yusum stamba diskripsen blong Blong yu nomo blong bod",
   "custom-public-desc": "Spesel diskripsen blong Blong evriwan",
-  "custom-public-desc-placeholder": "Livim i emti blong yusum stamba diskripsen blong Blong evriwan blong bod"
+  "custom-public-desc-placeholder": "Livim i emti blong yusum stamba diskripsen blong Blong evriwan blong bod",
+  "all-boards-hide": "Evri bod: Haedem",
+  "board-activities": "Ol wok blong bod",
+  "board-member-list": "Lis blong memba blong bod",
+  "card-counter-list": "Lis blong kaontem kad"
 }

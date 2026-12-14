@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personek Privedh deskrifans",
   "custom-private-desc-placeholder": "Gas gwag rag devnydhya an usadow Privedh deskrifans an bord",
   "custom-public-desc": "Personek Poblek deskrifans",
-  "custom-public-desc-placeholder": "Gas gwag rag devnydhya an usadow Poblek deskrifans an bord"
+  "custom-public-desc-placeholder": "Gas gwag rag devnydhya an usadow Poblek deskrifans an bord",
+  "all-boards-hide": "Pub estyllen: Kudha",
+  "board-activities": "Gwrythresow estyllen",
+  "board-member-list": "Rol eseli estyllen",
+  "card-counter-list": "Rol amont karten"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pasirinktinis Privatus aprašymas",
   "custom-private-desc-placeholder": "Palikite tuščią, kad naudotumėte numatytąjį Privatus lentos aprašymas",
   "custom-public-desc": "Pasirinktinis Viešas aprašymas",
-  "custom-public-desc-placeholder": "Palikite tuščią, kad naudotumėte numatytąjį Viešas lentos aprašymas"
+  "custom-public-desc-placeholder": "Palikite tuščią, kad naudotumėte numatytąjį Viešas lentos aprašymas",
+  "all-boards-hide": "Visos lentos: slėpti",
+  "board-activities": "Lentos veiksmai",
+  "board-member-list": "Lentos narių sąrašas",
+  "card-counter-list": "Kortelių skaitiklis sąraše"
 }

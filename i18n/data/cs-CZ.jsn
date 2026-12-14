@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Vlastní Soukromý popis",
   "custom-private-desc-placeholder": "Nechte prázdné pro použití výchozího Soukromý popis nástěnky",
   "custom-public-desc": "Vlastní Veřejný popis",
-  "custom-public-desc-placeholder": "Nechte prázdné pro použití výchozího Veřejný popis nástěnky"
+  "custom-public-desc-placeholder": "Nechte prázdné pro použití výchozího Veřejný popis nástěnky",
+  "all-boards-hide": "Všechna tabla: skrýt",
+  "board-activities": "Aktivity tabla",
+  "board-member-list": "Seznam členů tabla",
+  "card-counter-list": "Počítadlo karet v seznamu"
 }

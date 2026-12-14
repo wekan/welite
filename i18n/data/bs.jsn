@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Prilagođeni Privatno opis",
   "custom-private-desc-placeholder": "Ostavite prazno da koristite podrazumevani Privatno opis table",
   "custom-public-desc": "Prilagođeni Javno opis",
-  "custom-public-desc-placeholder": "Ostavite prazno da koristite podrazumevani Javno opis table"
+  "custom-public-desc-placeholder": "Ostavite prazno da koristite podrazumevani Javno opis table",
+  "all-boards-hide": "Sve table: sakrij",
+  "board-activities": "Aktivnosti table",
+  "board-member-list": "Popis članova table",
+  "card-counter-list": "Brojač kartica na popisu"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "دودیز شخصي تشریح",
   "custom-private-desc-placeholder": "بلانی کارولو لپاره خالي پریږدئ شخصي د بورډ تشریح",
   "custom-public-desc": "دودیز عامه تشریح",
-  "custom-public-desc-placeholder": "بلانی کارولو لپاره خالي پریږدئ عامه د بورډ تشریح"
+  "custom-public-desc-placeholder": "بلانی کارولو لپاره خالي پریږدئ عامه د بورډ تشریح",
+  "all-boards-hide": "ټولې تختې: پټې کړئ",
+  "board-activities": "د تختې فعاليتونه",
+  "board-member-list": "د تختې د غړو لړليک",
+  "card-counter-list": "د کارتونو د شمېر لړليک"
 }

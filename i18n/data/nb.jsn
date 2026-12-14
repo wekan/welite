@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Tilpasset Privat beskrivelse",
   "custom-private-desc-placeholder": "La stå tomt for å bruke standard Privat tavlebeskrivelse",
   "custom-public-desc": "Tilpasset Offentlig beskrivelse",
-  "custom-public-desc-placeholder": "La stå tomt for å bruke standard Offentlig tavlebeskrivelse"
+  "custom-public-desc-placeholder": "La stå tomt for å bruke standard Offentlig tavlebeskrivelse",
+  "all-boards-hide": "Alle tavler: skjul",
+  "board-activities": "Tavleaktiviteter",
+  "board-member-list": "Tavlens medlemsliste",
+  "card-counter-list": "Kortteller per liste"
 }

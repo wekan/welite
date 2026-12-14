@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Addasedig Preifat disgrifiad",
   "custom-private-desc-placeholder": "Gadewch yn wag i ddefnyddio'r un rhagosodedig Preifat disgrifiad y bwrdd",
   "custom-public-desc": "Addasedig Cyhoeddus disgrifiad",
-  "custom-public-desc-placeholder": "Gadewch yn wag i ddefnyddio'r un rhagosodedig Cyhoeddus disgrifiad y bwrdd"
+  "custom-public-desc-placeholder": "Gadewch yn wag i ddefnyddio'r un rhagosodedig Cyhoeddus disgrifiad y bwrdd",
+  "all-boards-hide": "Pob bwrdd: cuddio",
+  "board-activities": "Gweithgareddau'r bwrdd",
+  "board-member-list": "Rhestr aelodau'r bwrdd",
+  "card-counter-list": "Cyfrifydd cardiau yn y rhestr"
 }

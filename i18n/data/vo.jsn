@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Bepenam privatik lönik",
   "custom-private-desc-placeholder": "Lövolös vagiki ad gebön bepenami stabik tabas privatik",
   "custom-public-desc": "Bepenam notidik lönik",
-  "custom-public-desc-placeholder": "Lövolös vagiki ad gebön bepenami stabik tabas notidik"
+  "custom-public-desc-placeholder": "Lövolös vagiki ad gebön bepenami stabik tabas notidik",
+  "all-boards-hide": "Tabs valik: klänedön",
+  "board-activities": "Tabaäktiväds",
+  "board-member-list": "Lised tabagemas",
+  "card-counter-list": "Kadanumam in lised"
 }

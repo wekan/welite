@@ -3197,5 +3197,9 @@
   "custom-private-desc": "تایبەت تایبەت وەسف",
   "custom-private-desc-placeholder": "بەتاڵی بهێڵەوە بۆ بەکارهێنانی بنەڕەتی تایبەت وەسفی تەختە",
   "custom-public-desc": "تایبەت گشتی وەسف",
-  "custom-public-desc-placeholder": "بەتاڵی بهێڵەوە بۆ بەکارهێنانی بنەڕەتی گشتی وەسفی تەختە"
+  "custom-public-desc-placeholder": "بەتاڵی بهێڵەوە بۆ بەکارهێنانی بنەڕەتی گشتی وەسفی تەختە",
+  "all-boards-hide": "هەموو تەختەکان: بشارەوە",
+  "board-activities": "چالاکییەکانی تەختە",
+  "board-member-list": "لیستی ئەندامانی تەختە",
+  "card-counter-list": "لیستی ژمێرەری کارت"
 }

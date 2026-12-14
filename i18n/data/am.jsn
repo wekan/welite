@@ -3197,5 +3197,9 @@
   "custom-private-desc": "ብጁ የግል መግለጫ",
   "custom-private-desc-placeholder": "ነባሪውን ለመጠቀም ባዶ ይተውት የግል የሰሌዳ መግለጫ",
   "custom-public-desc": "ብጁ ይፋዊ መግለጫ",
-  "custom-public-desc-placeholder": "ነባሪውን ለመጠቀም ባዶ ይተውት ይፋዊ የሰሌዳ መግለጫ"
+  "custom-public-desc-placeholder": "ነባሪውን ለመጠቀም ባዶ ይተውት ይፋዊ የሰሌዳ መግለጫ",
+  "all-boards-hide": "ሁሉም ሰሌዳዎች፦ ደብቅ",
+  "board-activities": "የሰሌዳ እንቅስቃሴዎች",
+  "board-member-list": "የሰሌዳ አባላት ዝርዝር",
+  "card-counter-list": "የካርድ ቆጣሪ ዝርዝር"
 }

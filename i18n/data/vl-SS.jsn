@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Eigen beschrijving voor privé",
   "custom-private-desc-placeholder": "Laat leeg om de standaardbeschrijving voor privéborden te gebruiken",
   "custom-public-desc": "Eigen beschrijving voor openbaar",
-  "custom-public-desc-placeholder": "Laat leeg om de standaardbeschrijving voor openbare borden te gebruiken"
+  "custom-public-desc-placeholder": "Laat leeg om de standaardbeschrijving voor openbare borden te gebruiken",
+  "all-boards-hide": "Alle borden: verbergen",
+  "board-activities": "Bordactiviteiten",
+  "board-member-list": "Ledenlijst van het bord",
+  "card-counter-list": "Kaartenteller per lijst"
 }

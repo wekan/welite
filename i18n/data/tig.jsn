@@ -3197,5 +3197,9 @@
   "custom-private-desc": "ብጁ ናይ ውልቂ ዋስፎ",
   "custom-private-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ናይ ውልቂ ናይ ምዱድ ዋስፎ",
   "custom-public-desc": "ብጁ ናይ ገቢል ዋስፎ",
-  "custom-public-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ህዝባዊ ናይ ምዱድ ዋስፎ"
+  "custom-public-desc-placeholder": "ነባሪ ንምጥቃም ባዶ ግደፎ ህዝባዊ ናይ ምዱድ ዋስፎ",
+  "all-boards-hide": "ክሎም ምዱዳት፦ ሕባዕ",
+  "board-activities": "ንጥፈታት ምዱድ",
+  "board-member-list": "ዝርዝር አባላት ምዱድ",
+  "card-counter-list": "ዝርዝር ቆጻሪ ወረቀት ካርድ"
 }

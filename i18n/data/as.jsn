@@ -3197,5 +3197,9 @@
   "custom-private-desc": "কাষ্টম ব্যক্তিগত বিৱৰণ",
   "custom-private-desc-placeholder": "ডিফল্ট ব্যৱহাৰ কৰিবলৈ খালী এৰক ব্যক্তিগত ব'ৰ্ডৰ বিৱৰণ",
   "custom-public-desc": "কাষ্টম ৰাজহুৱা বিৱৰণ",
-  "custom-public-desc-placeholder": "ডিফল্ট ব্যৱহাৰ কৰিবলৈ খালী এৰক ৰাজহুৱা ব'ৰ্ডৰ বিৱৰণ"
+  "custom-public-desc-placeholder": "ডিফল্ট ব্যৱহাৰ কৰিবলৈ খালী এৰক ৰাজহুৱা ব'ৰ্ডৰ বিৱৰণ",
+  "all-boards-hide": "সকলো ব'ৰ্ড: লুকুৱাওক",
+  "board-activities": "বৰ্ডৰ কাৰ্যকলাপসমূহ",
+  "board-member-list": "বৰ্ড সদস্যৰ তালিকা",
+  "card-counter-list": "কাৰ্ড গণকৰ তালিকা"
 }

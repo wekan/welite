@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Deskripsyon pèsonalize pou tablo prive",
   "custom-private-desc-placeholder": "Kite vid pou itilize deskripsyon pa defo tablo prive a",
   "custom-public-desc": "Deskripsyon pèsonalize pou tablo piblik",
-  "custom-public-desc-placeholder": "Kite vid pou itilize deskripsyon pa defo tablo piblik la"
+  "custom-public-desc-placeholder": "Kite vid pou itilize deskripsyon pa defo tablo piblik la",
+  "all-boards-hide": "Tout tablo: Kache",
+  "board-activities": "Aktivite tablo",
+  "board-member-list": "Lis manm tablo",
+  "card-counter-list": "Lis kontè kat"
 }

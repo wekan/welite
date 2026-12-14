@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Okuzenzakalelayo Kwangasese incazelo",
   "custom-private-desc-placeholder": "Yekela kungela lutho ukuze usebenzise okuzenzakalelayo Kwangasese incazelo yebhodi",
   "custom-public-desc": "Okuzenzakalelayo Komphakathi incazelo",
-  "custom-public-desc-placeholder": "Yekela kungela lutho ukuze usebenzise okuzenzakalelayo Komphakathi incazelo yebhodi"
+  "custom-public-desc-placeholder": "Yekela kungela lutho ukuze usebenzise okuzenzakalelayo Komphakathi incazelo yebhodi",
+  "all-boards-hide": "Wonke amabhodi: Fihla",
+  "board-activities": "Imisebenzi yebhodi",
+  "board-member-list": "Uluhlu lwamalunga ebhodi",
+  "card-counter-list": "Uluhlu lwenani lamakhadi"
 }

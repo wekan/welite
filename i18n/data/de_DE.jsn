@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Benutzerdefinierte Privat Beschreibung",
   "custom-private-desc-placeholder": "Leer lassen, um die Standardbeschreibung zu verwenden Privat Boardbeschreibung",
   "custom-public-desc": "Benutzerdefinierte Öffentlich Beschreibung",
-  "custom-public-desc-placeholder": "Leer lassen, um die Standardbeschreibung zu verwenden Öffentlich Boardbeschreibung"
+  "custom-public-desc-placeholder": "Leer lassen, um die Standardbeschreibung zu verwenden Öffentlich Boardbeschreibung",
+  "all-boards-hide": "Alle Boards: ausblenden",
+  "board-activities": "Boardaktivitäten",
+  "board-member-list": "Boardmitgliederliste",
+  "card-counter-list": "Kartenzähler der Liste"
 }

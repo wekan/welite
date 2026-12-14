@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personelaet Privé deskrivadur",
   "custom-private-desc-placeholder": "Lezel goullo evit implij an hini dre ziouer Privé deskrivadur ar follenn",
   "custom-public-desc": "Personelaet Foran deskrivadur",
-  "custom-public-desc-placeholder": "Lezel goullo evit implij an hini dre ziouer Foran deskrivadur ar follenn"
+  "custom-public-desc-placeholder": "Lezel goullo evit implij an hini dre ziouer Foran deskrivadur ar follenn",
+  "all-boards-hide": "An holl daolennoù : kuzhat",
+  "board-activities": "Oberiantizoù an daolenn",
+  "board-member-list": "Roll izili an daolenn",
+  "card-counter-list": "Konter kartennoù er roll"
 }

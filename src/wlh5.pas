@@ -1448,7 +1448,7 @@ begin
   finally Doc.Free; end;
   Result:='<form class="js-admin-announcement" method="post" action="/admin/settings/announcement"><h2>'+
     E(Words.Text('admin-announcement-title','Announcement'))+'</h2><label><input type="checkbox" name="enabled"'+
-    IfThen(Enabled,' checked','')+'> '+E(Words.Text('enabled','Enabled'))+'</label><label>'+
+    IfThen(Enabled,' checked','')+'> '+E(Words.Text('admin-announcement-active','Active System-Wide Announcement'))+'</label><label>'+
     E(Words.Text('title','Title'))+'<input name="title" value="'+HtmlAttr(Title)+'"></label><label>'+
     E(Words.Text('admin-announcement-title','Announcement'))+'<textarea name="body">'+E(Body)+
     '</textarea></label><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
@@ -1541,13 +1541,14 @@ begin
     E(Words.Text('custom-help-link-url','Custom Help link URL'))+'<input name="helpLink" value="'+
     HtmlAttr(SharedSettingText(Db,'customHelpLinkUrl'))+'"></label><label>'+
     E(Words.Text('custom-product-name','Custom Product Name'))+'<input name="productName" value="'+
-    HtmlAttr(SharedSettingText(Db,'productName'))+'"></label><label><input type="checkbox" name="hideBoardActivities"'+
+    HtmlAttr(SharedSettingText(Db,'productName'))+'"></label><fieldset><legend>'+
+    E(Words.Text('all-boards-hide','All Boards: Hide'))+'</legend><label><input type="checkbox" name="hideBoardActivities"'+
     IfThen(SharedSettingOn(Db,'hideBoardActivitiesOnAllBoards'),' checked','')+'> '+
-    E(Words.Text('hide','Hide'))+' '+E(Words.Text('board-activities','Board activities'))+'</label>'+
+    E(Words.Text('board-activities','Board activities'))+'</label>'+
     '<label><input type="checkbox" name="hideBoardMembers"'+IfThen(SharedSettingOn(Db,'hideBoardMemberList'),' checked','')+
-    '> '+E(Words.Text('hide','Hide'))+' '+E(Words.Text('board-member-list','Board member list'))+'</label>'+
+    '> '+E(Words.Text('board-member-list','Board member list'))+'</label>'+
     '<label><input type="checkbox" name="hideCardCounters"'+IfThen(SharedSettingOn(Db,'hideCardCounterList'),' checked','')+
-    '> '+E(Words.Text('hide','Hide'))+' '+E(Words.Text('card-counter-list','List card counters'))+'</label>'+
+    '> '+E(Words.Text('card-counter-list','List card counters'))+'</label></fieldset>'+
     '<label>'+E(Words.Text('custom-private-desc','Custom private description'))+
     '<textarea name="customPrivateBoardDesc" rows="2" placeholder="'+
     HtmlAttr(Words.Text('custom-private-desc-placeholder','Leave empty to use the default private board description'))+'">'+

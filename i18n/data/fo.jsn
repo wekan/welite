@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Sergreiddur Privat lýsing",
   "custom-private-desc-placeholder": "Lat vera tómt fyri at brúka sjálvsagda Privat talvulýsing",
   "custom-public-desc": "Sergreiddur Alment lýsing",
-  "custom-public-desc-placeholder": "Lat vera tómt fyri at brúka sjálvsagda Alment talvulýsing"
+  "custom-public-desc-placeholder": "Lat vera tómt fyri at brúka sjálvsagda Alment talvulýsing",
+  "all-boards-hide": "Allar talvur: Fjala",
+  "board-activities": "Talvuvirksemi",
+  "board-member-list": "Limlisti á talvu",
+  "card-counter-list": "Listi við kortteljara"
 }

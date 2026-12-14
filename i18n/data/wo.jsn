@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Suqali Privé melokaan",
   "custom-private-desc-placeholder": "Bàyyi ko neen ngir jëfandikoo bu jëkk Privé melokaanu tabey",
   "custom-public-desc": "Suqali Ñépp a ko man a gis melokaan",
-  "custom-public-desc-placeholder": "Bàyyi ko neen ngir jëfandikoo bu jëkk Ñépp a ko man a gis melokaanu tabey"
+  "custom-public-desc-placeholder": "Bàyyi ko neen ngir jëfandikoo bu jëkk Ñépp a ko man a gis melokaanu tabey",
+  "all-boards-hide": "Tabax yépp: nëbb",
+  "board-activities": "Jëf yi ci tablo bi",
+  "board-member-list": "Limu ñi bokk ci tabax bi",
+  "card-counter-list": "Limu kart ci limu bi"
 }

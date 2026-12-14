@@ -3197,5 +3197,9 @@
   "custom-private-desc": "مخصص خاص وصف",
   "custom-private-desc-placeholder": "اتركه فارغًا لاستخدام الوصف الافتراضي خاص وصف اللوحة",
   "custom-public-desc": "مخصص عامّ وصف",
-  "custom-public-desc-placeholder": "اتركه فارغًا لاستخدام الوصف الافتراضي عامّ وصف اللوحة"
+  "custom-public-desc-placeholder": "اتركه فارغًا لاستخدام الوصف الافتراضي عامّ وصف اللوحة",
+  "all-boards-hide": "كل اللوحات: إخفاء",
+  "board-activities": "أنشطة اللوحة",
+  "board-member-list": "قائمة أعضاء اللوحة",
+  "card-counter-list": "عدّاد البطاقات في القائمة"
 }

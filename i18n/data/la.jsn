@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Propria Privata descriptio",
   "custom-private-desc-placeholder": "Vacuum relinque ut defalta utaris Privata descriptio tabulae",
   "custom-public-desc": "Propria Publica descriptio",
-  "custom-public-desc-placeholder": "Vacuum relinque ut defalta utaris Publica descriptio tabulae"
+  "custom-public-desc-placeholder": "Vacuum relinque ut defalta utaris Publica descriptio tabulae",
+  "all-boards-hide": "Omnes tabulae: Cela",
+  "board-activities": "Actiones tabulae",
+  "board-member-list": "Index membrorum tabulae",
+  "card-counter-list": "Index cum numero chartarum"
 }

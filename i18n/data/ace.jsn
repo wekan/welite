@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Deskripsi Pribadi Khusuih",
   "custom-private-desc-placeholder": "Peubiyeu soh keu ngui deskripsi default papan pribadi",
   "custom-public-desc": "Deskripsi Umôm Khusuih",
-  "custom-public-desc-placeholder": "Peubiyeu soh keu ngui deskripsi default papan umôm"
+  "custom-public-desc-placeholder": "Peubiyeu soh keu ngui deskripsi default papan umôm",
+  "all-boards-hide": "Mandum papan: som",
+  "board-activities": "Buet papan",
+  "board-member-list": "Dapeuta anggota papan",
+  "card-counter-list": "Peuhitông kad lam dapeuta"
 }

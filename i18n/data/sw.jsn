@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Maalum Privat maelezo",
   "custom-private-desc-placeholder": "Acha wazi kutumia chaguo-msingi Privat maelezo ya bodi",
   "custom-public-desc": "Maalum Hadharani maelezo",
-  "custom-public-desc-placeholder": "Acha wazi kutumia chaguo-msingi Hadharani maelezo ya bodi"
+  "custom-public-desc-placeholder": "Acha wazi kutumia chaguo-msingi Hadharani maelezo ya bodi",
+  "all-boards-hide": "Mbao zote: ficha",
+  "board-activities": "Shughuli za ubao",
+  "board-member-list": "Orodha ya wanachama wa ubao",
+  "card-counter-list": "Kihesabu kadi katika orodha"
 }

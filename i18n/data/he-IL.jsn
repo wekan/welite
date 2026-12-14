@@ -3197,5 +3197,9 @@
   "custom-private-desc": "מותאם אישית פרטי תיאור",
   "custom-private-desc-placeholder": "השאר ריק כדי להשתמש בברירת המחדל פרטי תיאור הלוח",
   "custom-public-desc": "מותאם אישית ציבורי תיאור",
-  "custom-public-desc-placeholder": "השאר ריק כדי להשתמש בברירת המחדל ציבורי תיאור הלוח"
+  "custom-public-desc-placeholder": "השאר ריק כדי להשתמש בברירת המחדל ציבורי תיאור הלוח",
+  "all-boards-hide": "כל הלוחות: הסתרה",
+  "board-activities": "פעילויות הלוח",
+  "board-member-list": "רשימת חברי הלוח",
+  "card-counter-list": "מונה כרטיסים ברשימה"
 }

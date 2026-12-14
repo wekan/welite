@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Àkànṣe Ikọkọ àpèjúwe",
   "custom-private-desc-placeholder": "Fi silẹ ni ofo lati lo aiyipada Ikọkọ àpèjúwe pátákó",
   "custom-public-desc": "Àkànṣe Gbangba àpèjúwe",
-  "custom-public-desc-placeholder": "Fi silẹ ni ofo lati lo aiyipada Gbangba àpèjúwe pátákó"
+  "custom-public-desc-placeholder": "Fi silẹ ni ofo lati lo aiyipada Gbangba àpèjúwe pátákó",
+  "all-boards-hide": "Gbogbo pátákó: fi pamọ́",
+  "board-activities": "Àwọn ìṣe pátákó",
+  "board-member-list": "Àkójọ àwọn ọmọ ẹgbẹ́ pátákó",
+  "card-counter-list": "Ìkànnì káàdì nínú àkójọ"
 }

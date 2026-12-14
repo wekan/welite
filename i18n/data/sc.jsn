@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Descritzione privada personalizada",
   "custom-private-desc-placeholder": "Lassa in biancu pro impreare sa descritzione predefinida de sas tàulas privadas",
   "custom-public-desc": "Descritzione pùblica personalizada",
-  "custom-public-desc-placeholder": "Lassa in biancu pro impreare sa descritzione predefinida de sas tàulas pùblicas"
+  "custom-public-desc-placeholder": "Lassa in biancu pro impreare sa descritzione predefinida de sas tàulas pùblicas",
+  "all-boards-hide": "Totu sas tàulas: cua",
+  "board-activities": "Atividades de sa tàula",
+  "board-member-list": "Lista de sos sòtzios de sa tàula",
+  "card-counter-list": "Contadore de sas cartas pro lista"
 }

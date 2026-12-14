@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personalizade Privât descrizion",
   "custom-private-desc-placeholder": "Lasse vueit par doprâ chê predefinide Privât descrizion de bachece",
   "custom-public-desc": "Personalizade Pubblica descrizion",
-  "custom-public-desc-placeholder": "Lasse vueit par doprâ chê predefinide Pubblica descrizion de bachece"
+  "custom-public-desc-placeholder": "Lasse vueit par doprâ chê predefinide Pubblica descrizion de bachece",
+  "all-boards-hide": "Dutis le taulis: plate",
+  "board-activities": "Ativitât de taule",
+  "board-member-list": "Liste dai membris de taule",
+  "card-counter-list": "Contatoris des cjartis par lista"
 }

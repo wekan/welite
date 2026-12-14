@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pasgemaakte Privaat beskrywing",
   "custom-private-desc-placeholder": "Laat leeg om die verstek te gebruik Privaat bordbeskrywing",
   "custom-public-desc": "Pasgemaakte Publiek beskrywing",
-  "custom-public-desc-placeholder": "Laat leeg om die verstek te gebruik Publiek bordbeskrywing"
+  "custom-public-desc-placeholder": "Laat leeg om die verstek te gebruik Publiek bordbeskrywing",
+  "all-boards-hide": "Alle borde: versteek",
+  "board-activities": "Bordaktiwiteite",
+  "board-member-list": "Bordledelys",
+  "card-counter-list": "Kaarttelling in die lys"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "taybet Taybet danasîn",
   "custom-private-desc-placeholder": "Vala bihêle da ku ya standard bikar bînî Taybet danasîna panoyê",
   "custom-public-desc": "taybet Giştî danasîn",
-  "custom-public-desc-placeholder": "Vala bihêle da ku ya standard bikar bînî Giştî danasîna panoyê"
+  "custom-public-desc-placeholder": "Vala bihêle da ku ya standard bikar bînî Giştî danasîna panoyê",
+  "all-boards-hide": "Hemû depo: Veşêre",
+  "board-activities": "Çalakiyên depoyê",
+  "board-member-list": "Lîsteya endamên depoyê",
+  "card-counter-list": "Lîsteya jimarkerê kartan"
 }

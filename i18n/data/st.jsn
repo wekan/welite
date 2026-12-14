@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Tlhaloso e ikgethileng ya boto ya poraefete",
   "custom-private-desc-placeholder": "Siya e se na letho ho sebedisa tlhaloso ya kamehla ya boto ya poraefete",
   "custom-public-desc": "Tlhaloso e ikgethileng ya boto ya setjhaba",
-  "custom-public-desc-placeholder": "Siya e se na letho ho sebedisa tlhaloso ya kamehla ya boto ya setjhaba"
+  "custom-public-desc-placeholder": "Siya e se na letho ho sebedisa tlhaloso ya kamehla ya boto ya setjhaba",
+  "all-boards-hide": "Diboto tsohle: Pata",
+  "board-activities": "Diketso tsa boto",
+  "board-member-list": "Lenane la ditho tsa boto",
+  "card-counter-list": "Lenane la dipalo tsa dikarete"
 }

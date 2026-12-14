@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Ðokuisi Ame ŋutɔ tɔ numeɖeɖe",
   "custom-private-desc-placeholder": "Gblẽ ɖi ƒuƒlu be nàzã default Ame ŋutɔ tɔ kplɔ̃ ƒe numeɖeɖe",
   "custom-public-desc": "Ðokuisi Dukɔ blibo tɔ numeɖeɖe",
-  "custom-public-desc-placeholder": "Gblẽ ɖi ƒuƒlu be nàzã default Dukɔ blibo tɔ kplɔ̃ ƒe numeɖeɖe"
+  "custom-public-desc-placeholder": "Gblẽ ɖi ƒuƒlu be nàzã default Dukɔ blibo tɔ kplɔ̃ ƒe numeɖeɖe",
+  "all-boards-hide": "Kpekpeɖeŋuwo katã: Ɣla",
+  "board-activities": "Kpekpeɖeŋu ƒe dɔwɔwɔwo",
+  "board-member-list": "Kpekpeɖeŋu ƒe dzolawo ƒe xexlẽdzesi",
+  "card-counter-list": "Kaɖi ƒe xexlẽla ƒe xexlẽdzesi"
 }

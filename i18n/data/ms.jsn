@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Tersuai Peribadi penerangan",
   "custom-private-desc-placeholder": "Biarkan kosong untuk guna lalai Peribadi penerangan papan",
   "custom-public-desc": "Tersuai Umum penerangan",
-  "custom-public-desc-placeholder": "Biarkan kosong untuk guna lalai Umum penerangan papan"
+  "custom-public-desc-placeholder": "Biarkan kosong untuk guna lalai Umum penerangan papan",
+  "all-boards-hide": "Semua papan: sembunyikan",
+  "board-activities": "Aktiviti papan",
+  "board-member-list": "Senarai ahli papan",
+  "card-counter-list": "Pengira kad dalam senarai"
 }

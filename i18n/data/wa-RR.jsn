@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Pasadya nga pribado nga paghulagway",
   "custom-private-desc-placeholder": "Bayai nga waray sulod basi gamiton an daan nga paghulagway han pribado nga pisara",
   "custom-public-desc": "Pasadya nga publiko nga paghulagway",
-  "custom-public-desc-placeholder": "Bayai nga waray sulod basi gamiton an daan nga paghulagway han publiko nga pisara"
+  "custom-public-desc-placeholder": "Bayai nga waray sulod basi gamiton an daan nga paghulagway han publiko nga pisara",
+  "all-boards-hide": "Ngatanan nga board: Itago",
+  "board-activities": "Mga aktibidad han board",
+  "board-member-list": "Lista han mga membro han board",
+  "card-counter-list": "Lista han ihap han mga kard"
 }

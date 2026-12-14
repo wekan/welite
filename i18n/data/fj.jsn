@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Vakatorosobu Vakataki koya ivakamacala",
   "custom-private-desc-placeholder": "Biu tu me lala me vakayagataki na dau Vakataki koya ivakamacala ni boto",
   "custom-public-desc": "Vakatorosobu Vei ira kece ivakamacala",
-  "custom-public-desc-placeholder": "Biu tu me lala me vakayagataki na dau Vei ira kece ivakamacala ni boto"
+  "custom-public-desc-placeholder": "Biu tu me lala me vakayagataki na dau Vei ira kece ivakamacala ni boto",
+  "all-boards-hide": "Vola Kece: Vunitaka",
+  "board-activities": "iTavi ni vola",
+  "board-member-list": "Lisi ni lewe ni vola",
+  "card-counter-list": "Lisi ni iwiliwili ni kadi"
 }

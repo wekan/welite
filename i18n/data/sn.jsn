@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Yakagadziridzwa Zvakavanzika tsanangudzo",
   "custom-private-desc-placeholder": "Siya isina chinhu kuti ushandise yekutanga Zvakavanzika tsanangudzo yebhodhi",
   "custom-public-desc": "Yakagadziridzwa Zveruzhinji tsanangudzo",
-  "custom-public-desc-placeholder": "Siya isina chinhu kuti ushandise yekutanga Zveruzhinji tsanangudzo yebhodhi"
+  "custom-public-desc-placeholder": "Siya isina chinhu kuti ushandise yekutanga Zveruzhinji tsanangudzo yebhodhi",
+  "all-boards-hide": "mabhodhi ose: vanza",
+  "board-activities": "Zviitiko zvebhodhi",
+  "board-member-list": "bhodhi nhengo rondedzero",
+  "card-counter-list": "Rondedzero yekuverenga makadhi"
 }

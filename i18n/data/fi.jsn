@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Mukautettu Yksityinen kuvaus",
   "custom-private-desc-placeholder": "Jätä tyhjäksi käyttääksesi oletusta Yksityinen taulun kuvaus",
   "custom-public-desc": "Mukautettu Julkinen kuvaus",
-  "custom-public-desc-placeholder": "Jätä tyhjäksi käyttääksesi oletusta Julkinen taulun kuvaus"
+  "custom-public-desc-placeholder": "Jätä tyhjäksi käyttääksesi oletusta Julkinen taulun kuvaus",
+  "all-boards-hide": "Kaikki taulut: piilota",
+  "board-activities": "Taulun toimet",
+  "board-member-list": "Taulun jäsenlista",
+  "card-counter-list": "Korttien lukumäärä listassa"
 }

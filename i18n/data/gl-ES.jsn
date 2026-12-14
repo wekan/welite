@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Descrición personalizada de Privado",
   "custom-private-desc-placeholder": "Deixar en branco para usar a descrición predeterminada de taboleiro Privado",
   "custom-public-desc": "Descrición personalizada de Público",
-  "custom-public-desc-placeholder": "Deixar en branco para usar a descrición predeterminada de taboleiro Público"
+  "custom-public-desc-placeholder": "Deixar en branco para usar a descrición predeterminada de taboleiro Público",
+  "all-boards-hide": "Todos os taboleiros: agochar",
+  "board-activities": "Actividades do taboleiro",
+  "board-member-list": "Lista de membros do taboleiro",
+  "card-counter-list": "Contador de tarxetas por lista"
 }

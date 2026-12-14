@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personalisá Privá deskripshon",
   "custom-private-desc-placeholder": "Laga bashí pa usa e default Privá deskripshon di e tablero",
   "custom-public-desc": "Personalisá Públiko deskripshon",
-  "custom-public-desc-placeholder": "Laga bashí pa usa e default Públiko deskripshon di e tablero"
+  "custom-public-desc-placeholder": "Laga bashí pa usa e default Públiko deskripshon di e tablero",
+  "all-boards-hide": "Tur e tablanan: skonde",
+  "board-activities": "Aktibidatnan di e tabla",
+  "board-member-list": "Lista di miembronan di e tabla",
+  "card-counter-list": "Contador di karchinan pa lista"
 }

@@ -3197,5 +3197,9 @@
   "custom-private-desc": "مخصوص شخصی توصیف",
   "custom-private-desc-placeholder": "استاندرتدن فایدلنیش اوچون بۉش قالدیرینگ شخصی تخته توصیفی",
   "custom-public-desc": "مخصوص عمومی توصیف",
-  "custom-public-desc-placeholder": "استاندرتدن فایدلنیش اوچون بۉش قالدیرینگ عمومی تخته توصیفی"
+  "custom-public-desc-placeholder": "استاندرتدن فایدلنیش اوچون بۉش قالدیرینگ عمومی تخته توصیفی",
+  "all-boards-hide": "برچه تخته‌لر: یشیریش",
+  "board-activities": "تخته فعالیتی",
+  "board-member-list": "تخته اعضالری رۉیختی",
+  "card-counter-list": "رۉیختدگی کارتلر سانی"
 }

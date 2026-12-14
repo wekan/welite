@@ -3197,5 +3197,9 @@
   "custom-private-desc": "Personalizada Privado descripción",
   "custom-private-desc-placeholder": "Dejar en blanco para usar la predeterminada Privado descripción del tablero",
   "custom-public-desc": "Personalizada Público descripción",
-  "custom-public-desc-placeholder": "Dejar en blanco para usar la predeterminada Público descripción del tablero"
+  "custom-public-desc-placeholder": "Dejar en blanco para usar la predeterminada Público descripción del tablero",
+  "all-boards-hide": "Todos los tableros: ocultar",
+  "board-activities": "Actividades del tablero",
+  "board-member-list": "Lista de miembros del tablero",
+  "card-counter-list": "Contador de tarjetas por lista"
 }
