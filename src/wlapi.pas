@@ -7519,7 +7519,8 @@ begin
       begin
         if not (Data.Items[J] is TJSONObject) then Continue;
         Entry:=TJSONObject(Data.Items[J]); FieldId:=Entry.Get('gid',''); Name:=Entry.Get('name','');
-        if (FieldId='') or (Name='') then Continue;
+        if Name='' then Continue;
+        if FieldId='' then FieldId:='asana-field-name:'+Name;
         Kind:='text';
         case Entry.Get('resource_subtype','') of
           'number': begin Kind:='number'; Value:=Entry.Find('number_value'); end;
@@ -7528,7 +7529,16 @@ begin
             if Child is TJSONObject then Value:=TJSONObject(Child).Find('name');
           end;
           'text': Value:=Entry.Find('text_value');
-          else Value:=Entry.Find('display_value');
+          else
+          begin
+            Value:=Entry.Find('number_value');
+            if Value is TJSONNumber then Kind:='number'
+            else
+            begin
+              Value:=Entry.Find('text_value');
+              if not (Value is TJSONString) then Value:=Entry.Find('display_value');
+            end;
+          end;
         end;
         if (Value=nil) or (Value.JSONType=jtNull) then Continue;
         AddNamed(Definitions,FieldId,'name',Name,Kind);
