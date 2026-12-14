@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render the Add List icon in list headers. Shared macOS WebKit coverage verifies the icon, accessible name, and inline list creation.
+
 - Render the minicard checklist count icon. Shared macOS WebKit coverage verifies the checkbox icon and the count updating when an item is completed.
 
 - Render both voting icons on minicards. Shared macOS WebKit coverage verifies both icons, their respective counts, and the board setting that hides the badge.
