@@ -10,7 +10,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## OpenProject planning export
 
-- OpenProject export preserves sprints and versions whose end precedes their start and omits the reversed dates. The shared macOS WebKit test passed in both apps. The test also verifies that a start-only sprint and an end-only version keep their available dates. The work package still links to the exported sprint and version in both cases.
+- OpenProject export preserves sprints and versions whose end precedes their start and omits the reversed dates. The shared macOS WebKit test passed in both apps. The test also verifies that a start-only sprint and an end-only version keep their available dates. The work package still links to the exported sprint and version in both cases. The test also verifies that cancelled sprints and versions are excluded and leave no links to the cancelled records.
 
 ## GitLab planning export
 
