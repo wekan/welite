@@ -64,6 +64,8 @@
 
 ## History validation
 
+- Shared macOS WebKit coverage verifies that the REST bulk label response returns the saved labels in request order. [Shared test](https://github.com/wekan/weddy/commit/191482f9e30a975dcbea5ea756f1bc3830079ab6).
+
 - Shared macOS WebKit coverage verifies that a bulk member request retains a member listed for both addition and removal on every selected card. [Shared test](https://github.com/wekan/weddy/commit/4cb2ece00bcd5cd0580845d659f9c31bcfa2d16d).
 
 - Shared macOS WebKit coverage verifies that a bulk label request retains a label listed for both addition and removal, matching WeKan’s remove-then-add order. An unrelated label stays in place and the added label appears only once. [Merge assertions](https://github.com/wekan/weddy/commit/be78b9478ba1a072085aed70adfeeee700d052f0). [Shared test](https://github.com/wekan/weddy/commit/78dc708ad01b57ad35972b15cfa2e9885d307fbf).
