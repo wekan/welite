@@ -3195,7 +3195,8 @@ var
                 CopyOffset:=(Iteration-1)*GroupWidth+
                   Max(0,Iteration-RepeatMin)-Ord(RepeatMin=0);
                 Capture:=CopyCaptureHistory(Captures[CaptureIndex],Capture,CopyOffset);
-                if (Atom.Maximum=MaxInt) and Atom.Lazy and (OptionalMinWidth=0) and
+                if ((Atom.Lazy and (OptionalMinWidth=0) and (Atom.Maximum=MaxInt)) or
+                    (OptionalMinWidth>0)) and
                    (Length(Captures)-GroupCaptures[Depth]>1) and (Captures[CaptureIndex].Earlier<0) then
                 begin
                   Capture.ResetInIteration:=True;
