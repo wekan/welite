@@ -5915,8 +5915,20 @@ begin
   end;
 end;
 
+function MinicardPersonMarkup(const Name, Initials, AvatarUrl, Classes: string): string;
+var Avatar: string;
+begin
+  Result := '<span class="' + Classes + '" title="' + HtmlAttr(Name) + '">';
+  Avatar := AvatarDisplayUrl(AvatarUrl, '');
+  if StartsStr('/cdn/storage/avatars/', Avatar) or StartsStr('/cfs/files/avatars/', Avatar) then
+    Result := Result + '<img class="avatar avatar-image" src="' + HtmlAttr(Avatar) + '" alt="' + HtmlAttr(Name) + '">'
+  else
+    Result := Result + '<span class="member-initials">' + E(PersonInitials(Initials, Name)) + '</span>';
+  Result := Result + '</span>';
+end;
+
 function MinicardPeople(Db: TWLDb; const BoardId, PeopleIDs, Role: string): string;
-var People: TWLRows; i: Integer; Avatar: string;
+var People: TWLRows; i: Integer;
 begin
   Result := '';
   if (PeopleIDs = '') or (PeopleIDs = '[]') then Exit;
@@ -5928,15 +5940,7 @@ begin
     ') WHERE type=''text'' GROUP BY value) picked ON picked.value=u.id ' +
     'WHERE COALESCE(u.loginDisabled,0)=0 ORDER BY picked.ordinal;');
   for i := 0 to High(People) do
-  begin
-    Result := Result + '<span class="member minicard-' + Role + '" title="' + HtmlAttr(People[i][1]) + '">';
-    Avatar := AvatarDisplayUrl(People[i][3], '');
-    if StartsStr('/cdn/storage/avatars/', Avatar) or StartsStr('/cfs/files/avatars/', Avatar) then
-      Result := Result + '<img class="avatar avatar-image" src="' + HtmlAttr(Avatar) + '" alt="' + HtmlAttr(People[i][1]) + '">'
-    else
-      Result := Result + '<span class="member-initials">' + E(PersonInitials(People[i][2], People[i][1])) + '</span>';
-    Result := Result + '</span>';
-  end;
+    Result := Result + MinicardPersonMarkup(People[i][1], People[i][2], People[i][3], 'member minicard-' + Role);
 end;
 
 function MinicardChecklists(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, CardId, FoldCardId: string;
@@ -6797,13 +6801,14 @@ begin
   if Shows.Members then
   begin
     R := Db.Query('SELECT COALESCE(NULLIF(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,''''),u.username),' +
-      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,'''') ' +
+      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,''''),' +
+      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.avatarUrl'') END,'''') ' +
       'FROM card_members c JOIN users u ON u.id=c.userId WHERE c.cardId=' + QuotedStr(CardId) + ' ORDER BY u.username;');
     if Length(R) > 0 then
     begin
       Result := Result + '<div class="minicard-members js-minicard-members">';
       for i := 0 to High(R) do
-        Result := Result + '<span class="member" title="' + HtmlAttr(R[i][0]) + '">' + E(PersonInitials(R[i][1], R[i][0])) + '</span>';
+        Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
       Result := Result + '</div>';
     end;
   end;
@@ -6812,13 +6817,14 @@ begin
   if Shows.Assignees then
   begin
     R := Db.Query('SELECT COALESCE(NULLIF(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.fullname'') END,''''),u.username),' +
-      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,'''') ' +
+      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.initials'') END,''''),' +
+      'COALESCE(CASE WHEN json_valid(u.profile_json) THEN json_extract(u.profile_json,''$.avatarUrl'') END,'''') ' +
       'FROM card_assignees c JOIN users u ON u.id=c.userId WHERE c.cardId=' + QuotedStr(CardId) + ' ORDER BY u.username;');
     if Length(R) > 0 then
     begin
       Result := Result + '<div class="minicard-assignees js-minicard-assignees">';
       for i := 0 to High(R) do
-        Result := Result + '<span class="member" title="' + HtmlAttr(R[i][0]) + '">' + E(PersonInitials(R[i][1], R[i][0])) + '</span>';
+        Result := Result + MinicardPersonMarkup(R[i][0], R[i][1], R[i][2], 'member');
       Result := Result + '</div>';
     end;
   end;

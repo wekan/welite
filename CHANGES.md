@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Minicard badges
 
+- Minicard member and assignee badges show the profile avatar when available and use initials as the fallback. Shared macOS WebKit coverage checks both avatar URLs and alternative text.
+
 - Minicard member badges use the profile display name and initials when available. Shared macOS WebKit coverage verifies that member and assignee badges use the board-wide settings on older boards and honor separate minicard overrides.
 
 - Verify the minicard issue type badge in macOS WebKit. The shared test checks the User Story icon and color, the fallback for a custom type, and that turning off the badge preserves the saved issue type.
