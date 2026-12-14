@@ -24027,11 +24027,7 @@ begin
   RecordChecklistTitleEdit(T.Db,UserId,BoardId,CardId,EntityType,EntityId,Rows[0][0],Title);
 end;
 
-function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, At: string;
-  Remove: Boolean; out Error: string): Integer;
-var Input: TJSONData; Literal, TableName, EntityType, EntityId, Guard: string;
-  Rows: TWLRows; Before, After: TJSONObject;
-  function Snapshot(const Value: string): TJSONObject;
+function ChecklistDeadlineSnapshot(const Value: string): TJSONObject;
   var Stamp: TDateTime;
   begin
     Result := TJSONObject.Create(['field', 'dueAt']);
@@ -24042,6 +24038,31 @@ var Input: TJSONData; Literal, TableName, EntityType, EntityId, Guard: string;
     end
     else Result.Add('value', TJSONNull.Create);
   end;
+
+procedure RecordChecklistDeadlineEdit(Db: TWLDb; const UserId, BoardId, CardId, EntityType, EntityId, OldDate, NewDate: string);
+var Before, After: TJSONObject;
+begin
+  Before := ChecklistDeadlineSnapshot(OldDate);
+  After := ChecklistDeadlineSnapshot(NewDate);
+  try
+    if Before.AsJSON <> After.AsJSON then
+      try
+        RecordHistoryRow(Db, UserId, BoardId, EntityType, EntityId, 'checklists', 'edited',
+          Before, After, '', '', CardId);
+      except
+        // History never fails the edit it records.
+      end;
+  finally
+    Before.Free;
+    After.Free;
+  end;
+end;
+
+function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, At: string;
+  Remove: Boolean; out Error: string): Integer;
+var Input: TJSONData; Literal, TableName, EntityType, EntityId, Guard, NewDate: string;
+  Rows: TWLRows;
+
 begin
   if ChecklistId = '' then begin Error := 'Checklist not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, ItemId, Error);
@@ -24064,23 +24085,12 @@ begin
   if Length(Rows) <> 1 then begin Error := 'Checklist entry not found'; Exit(404); end;
   Guard := 'SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE id=' + QuotedStr(EntityId) +
     ' AND COALESCE(dueAt,'''')=' + QuotedStr(Rows[0][0]) + ') THEN 1 ELSE json(''Checklist deadline changed'') END; ';
-  Before := Snapshot(Rows[0][0]);
-  if Remove then After := Snapshot('')
-  else After := Snapshot(Copy(Literal, 2, Length(Literal) - 2));
-  try
-    if Before.AsJSON = After.AsJSON then Exit(200);
-    Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'dueAt', Literal, Error, '', Guard);
-    if Result = 200 then
-      try
-        RecordHistoryRow(T.Db, UserId, BoardId, EntityType, EntityId, 'checklists', 'edited',
-          Before, After, '', '', CardId);
-      except
-        // History never fails the edit it records.
-      end;
-  finally
-    Before.Free;
-    After.Free;
-  end;
+  NewDate := '';
+  if not Remove then NewDate := Copy(Literal, 2, Length(Literal) - 2);
+  if Rows[0][0] = NewDate then Exit(200);
+  Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'dueAt', Literal, Error, '', Guard);
+  if Result = 200 then
+    RecordChecklistDeadlineEdit(T.Db, UserId, BoardId, CardId, EntityType, EntityId, Rows[0][0], NewDate);
 end;
 
 function AssignViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Assignee: string;
@@ -24266,10 +24276,10 @@ begin
   else SendError(aResponse,500,'Could not read checklists');
 end;
 
-function ChecklistChanges(Request:TRequest;out Changes,Completion,NewTitle:string;ItemUpdate:Boolean=False):Boolean;
+function ChecklistChanges(Request:TRequest;out Changes,Completion,NewTitle,DeadlineLiteral:string;ItemUpdate:Boolean=False):Boolean;
 var Body:TJSONObject;Title,Deadline,Finished:TJSONData;Literal:string;
 begin
-  Changes:='';Completion:='';NewTitle:='';Result:=False;Body:=nil;
+  Changes:='';Completion:='';NewTitle:='';DeadlineLiteral:='';Result:=False;Body:=nil;
   try
     try
       if Pos('application/json',LowerCase(Request.ContentType))=1 then Body:=ExactObject(Request.Content)
@@ -24291,6 +24301,7 @@ begin
       begin
         if not ChecklistDeadlineSql(Deadline,Literal) then Exit;
         if Changes<>'' then Changes:=Changes+',';
+        DeadlineLiteral:=Literal;
         Changes:=Changes+'dueAt='+Literal;
       end;
       Finished:=Body.Find('isFinished');
@@ -24311,7 +24322,7 @@ end;
 procedure ApiChecklist(aRequest: TRequest; aResponse: TResponse);
 const CardScopeError = '{"error":"Card not found or does not belong to the specified board"}';
   NotFound = '{"error":"Checklist not found or does not belong to the specified card"}';
-var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, NewTitle, OldTitle, UpdateScope, Statement, FinalCheck: string; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, BoardId, CardId, ChecklistId, Predicate, Changes, Completion, NewTitle, OldTitle, UpdateScope, Statement, FinalCheck, DeadlineLiteral, OldDate: string; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -24333,19 +24344,21 @@ begin
       ' AND (boardId IS NULL OR boardId='+QuotedStr(aRequest.RouteParams['boardId'])+')';
     if aRequest.Method='PUT' then
     begin
-      if not ChecklistChanges(aRequest,Changes,Completion,NewTitle) then
+      if not ChecklistChanges(aRequest,Changes,Completion,NewTitle,DeadlineLiteral) then
       begin SendJson(aResponse,'{"error":"Valid title or dueAt is required"}',400);Exit;end;
       UpdateScope:=Predicate;
-      if NewTitle<>'' then
+      if (NewTitle<>'') or (DeadlineLiteral<>'') then
       begin
-        R:=T.Db.Query('SELECT title FROM checklists WHERE '+Predicate+';');
+        R:=T.Db.Query('SELECT title,COALESCE(dueAt,'''') FROM checklists WHERE '+Predicate+';');
         if Length(R)<>1 then begin SendJson(aResponse,NotFound,404);Exit;end;
         OldTitle:=R[0][0];
-        UpdateScope:=Predicate+' AND title='+QuotedStr(OldTitle);
+        OldDate:=R[0][1];
+        if NewTitle<>'' then UpdateScope:=UpdateScope+' AND title='+QuotedStr(OldTitle);
+        if DeadlineLiteral<>'' then UpdateScope:=UpdateScope+' AND COALESCE(dueAt,'''')='+QuotedStr(OldDate);
       end;
       Statement:='UPDATE checklists SET '+Changes+' WHERE '+UpdateScope;
       FinalCheck:='(SELECT count(*) FROM checklists WHERE '+Predicate+')=1';
-      if NewTitle<>'' then Predicate:=UpdateScope;
+      Predicate:=UpdateScope;
     end else
     begin
       Statement:=CardChildActivitySql(T.Db,UserId,BoardId,CardId,QuotedStr(NowIso),'removeChecklist','checklists',
@@ -24359,6 +24372,9 @@ begin
     begin T.Db.Exec('ROLLBACK;'); SendError(aResponse,500,'Could not change checklist');Exit;end;
     if (aRequest.Method='PUT') and (NewTitle<>'') then
       RecordChecklistTitleEdit(T.Db,UserId,BoardId,CardId,'checklist',ChecklistId,OldTitle,NewTitle);
+    if (aRequest.Method='PUT') and (DeadlineLiteral<>'') then
+      RecordChecklistDeadlineEdit(T.Db,UserId,BoardId,CardId,'checklist',ChecklistId,OldDate,
+        IfThen(DeadlineLiteral='NULL','',Copy(DeadlineLiteral,2,Length(DeadlineLiteral)-2)));
     O:=TJSONObject.Create(['_id',ChecklistId]);
     try SendJson(aResponse,O.AsJSON);finally O.Free;end;
     Exit;
@@ -24416,7 +24432,7 @@ end;
 
 // GET item / PUT toggle-or-edit (isFinished/title) / DELETE a checklist item
 procedure ApiChecklistItem(aRequest: TRequest; aResponse: TResponse);
-var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle, Error, Stamp, BeforeChange, AfterChange: string; Code: Integer; R: TWLRows; O: TJSONObject;
+var T: TWLTenant; UserId, ItemId, Changes, Predicate, Completion, OldCompletion, NewTitle, OldTitle, Error, Stamp, BeforeChange, AfterChange, DeadlineLiteral, OldDate: string; Code: Integer; R: TWLRows; O: TJSONObject;
 begin
   if not ApiTenant(aRequest, aResponse, T) then Exit;
   if not ApiAuth(T, aRequest, aResponse, UserId) then Exit;
@@ -24434,17 +24450,19 @@ begin
   end;
   if aRequest.Method = 'PUT' then
   begin
-    if not ChecklistChanges(aRequest,Changes,Completion,NewTitle,True) then
+    if not ChecklistChanges(aRequest,Changes,Completion,NewTitle,DeadlineLiteral,True) then
     begin SendJson(aResponse,'{"error":"Invalid checklist item update"}',400);Exit;end;
     if Changes<>'' then
     begin
       Predicate:='id='+QuotedStr(ItemId)+' AND checklistId='+QuotedStr(aRequest.RouteParams['checklistId'])+
         ' AND cardId='+QuotedStr(aRequest.RouteParams['cardId'])+' AND (boardId IS NULL OR boardId='+QuotedStr(aRequest.RouteParams['boardId'])+')';
-      if (Completion<>'') or (NewTitle<>'') then
+      if (Completion<>'') or (NewTitle<>'') or (DeadlineLiteral<>'') then
       begin
-        R:=T.Db.Query('SELECT COALESCE(isFinished,0),title FROM checklist_items WHERE '+Predicate+';');
+        R:=T.Db.Query('SELECT COALESCE(isFinished,0),title,COALESCE(dueAt,'''') FROM checklist_items WHERE '+Predicate+';');
         if Length(R)<>1 then begin SendError(aResponse,404,'Checklist item not found');Exit;end;
         OldCompletion:=R[0][0];
+        OldDate:=R[0][2];
+        if DeadlineLiteral<>'' then Predicate:=Predicate+' AND COALESCE(dueAt,'''')='+QuotedStr(OldDate);
         if Completion<>'' then Predicate:=Predicate+' AND COALESCE(isFinished,0)='+IfThen(OldCompletion='1','1','0');
         if NewTitle<>'' then
         begin
@@ -24468,6 +24486,9 @@ begin
     if NewTitle<>'' then
       RecordChecklistTitleEdit(T.Db,UserId,aRequest.RouteParams['boardId'],
         aRequest.RouteParams['cardId'],'checklistItem',ItemId,OldTitle,NewTitle);
+    if DeadlineLiteral<>'' then
+      RecordChecklistDeadlineEdit(T.Db,UserId,aRequest.RouteParams['boardId'],aRequest.RouteParams['cardId'],
+        'checklistItem',ItemId,OldDate,IfThen(DeadlineLiteral='NULL','',Copy(DeadlineLiteral,2,Length(DeadlineLiteral)-2)));
     O:=TJSONObject.Create(['_id',ItemId]);
     try SendJson(aResponse,O.AsJSON);finally O.Free;end;
     Exit;
