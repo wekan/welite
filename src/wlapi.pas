@@ -12334,7 +12334,7 @@ begin
   finally Parents.Free; end;
 end;
 
-function TaskExportCsvImport(const Source:TJSONData; const FormatName:string):TJSONObject;
+function TaskExportCsvImport(const Source:TJSONData; const FormatName:string; IncludeScrum:Boolean=True):TJSONObject;
 var Csv:TCSVDocument; Board,Card,Transfer,Planning:TJSONObject; Lists,Lanes,Cards,Labels,Tags,Definitions,Assignees,CardFields,Sprints,Releases,PlanningCards:TJSONArray;
   I,Column:Integer; Id,Title,Stage,Lane,Parent,Name,TagText,Raw,Due,BoardTitle, IdColumn, TitleColumn, DescriptionColumn, LaneColumn, ParentColumn, TagColumn, Caption, Priority, StatusColumn, DueColumn, ProjectColumn, Status,Ended,Canceled:string; Ms:Int64; MeisterTask:Boolean;
   Estimate:Double; Decimal:TFormatSettings;
@@ -12537,7 +12537,7 @@ begin
         if (MeisterTask or (FormatName='clickup')) and (Id='') then Id:='task-'+IntToStr(I);
         if (FormatName='linear') and (Id='') then Id:=SyntheticIdPrefix+IntToStr(I);
         if Id='' then raise EConvertError.Create('Missing task ID');
-        if FormatName='linear' then AddLinearPlanning;
+        if IncludeScrum and (FormatName='linear') then AddLinearPlanning;
         if BoardTitle='' then BoardTitle:=Cell(ProjectColumn);
         Stage:=Cell(StatusColumn);
         if Stage='' then Stage:=IfThen(FormatName='linear','No status','Tasks');
@@ -20379,7 +20379,7 @@ begin
     MatchStr(TJSONObject(Args.Items[3]).Get('membersMode',''),['me','placeholder','map']) then
   begin
     try
-      if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask']) then Doc:=TaskExportCsvImport(Args.Items[0],Args.Items[2].AsString)
+      if MatchStr(Args.Items[2].AsString,['clickup','linear','meistertask']) then Doc:=TaskExportCsvImport(Args.Items[0],Args.Items[2].AsString,TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='asana' then Doc:=AsanaImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0],TJSONObject(Args.Items[3]).Get('scrum',True))
       else if Args.Items[2].AsString='jira' then Doc:=ReadJira
@@ -20447,7 +20447,7 @@ begin
     finally Doc.Free; end;
     Exit;
   end;
-  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana','pivotal','openproject','taiga']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
+  if MatchStr(Args.Items[2].AsString,['gitlab','jira','asana','pivotal','openproject','taiga','linear']) and (Args.Count=4) and (Args.Items[3] is TJSONObject) and
     not TJSONObject(Args.Items[3]).Get('scrum',True) then
   begin
     Doc:=nil;
@@ -20458,6 +20458,7 @@ begin
         else if Args.Items[2].AsString='pivotal' then Doc:=PivotalImport(Args.Items[0],False)
         else if Args.Items[2].AsString='openproject' then Doc:=OpenProjectImport(Args.Items[0],False)
         else if Args.Items[2].AsString='taiga' then Doc:=TaigaImport(Args.Items[0],False)
+        else if Args.Items[2].AsString='linear' then Doc:=TaskExportCsvImport(Args.Items[0],'linear',False)
         else
         begin
           Doc:=ReadJira;

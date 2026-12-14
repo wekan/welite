@@ -662,6 +662,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Linear CSV export
 
+- The Linear CSV import form lets users omit Scrum planning while keeping issues. The shared regression verified that clearing Scrum settings skips cycles, milestones and their card assignments. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/c85e85abe6b8d7f5fbc2e0626368112b4a8682e8).
+
 - Linear CSV preserves imported Linear milestone IDs and uses local IDs for releases created locally. The Linear CSV import and export test also verifies that reimport restores the original milestone ID and the card’s release assignment. The shared macOS WebKit test passed in both apps.
 
 - If a cycle ends before it starts, Linear CSV leaves both dates blank and preserves the cycle assignment. The same test verifies both dates for a one-day cycle and preserves the available date when only one is set. The shared macOS WebKit test passed in both apps.
