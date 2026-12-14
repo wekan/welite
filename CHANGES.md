@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Preserve card order on REST swimlane copies. All seven shared List Sync copy tests passed in both apps on macOS WebKit, including preservation of card sort values when the first swimlane includes legacy cards.
+
 - Preserve source list order on REST swimlane copies. The focused test passed in both apps on macOS WebKit and verifies that the copied lists retain their original sort values.
 
 - Accept empty REST copy bodies and reject invalid JSON options. All seven shared List Sync copy tests passed in both apps on macOS WebKit. The new case verifies that malformed JSON and invalid option types return HTTP 400 without creating a list.
