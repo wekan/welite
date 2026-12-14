@@ -1473,6 +1473,16 @@ begin
     MinicardSwitch('listTitle', Words.Text('list', 'List') + ' ' + Words.Text('title', 'Title'), ListTitle) +
     MinicardSwitch('forecast', Words.Text('forecast', 'Forecast'), Forecast) +
     '<p class="error js-admin-minicard-error" role="alert" hidden></p></section></div>';
+  Result := Result + '<form class="js-admin-support" data-setting="'+HtmlAttr(Id)+'"><h2>'+
+    E(Words.Text('support','Support'))+'</h2><label><input type="checkbox" name="enabled"'+
+    IfThen(SharedSettingOn(Db,'supportPageEnabled'),' checked','')+'> '+
+    E(Words.Text('support-page-enabled','Enable Support page'))+'</label><label><input type="checkbox" name="public"'+
+    IfThen(SharedSettingOn(Db,'supportPagePublic'),' checked','')+'> '+E(Words.Text('public','Public'))+
+    '</label><label>'+E(Words.Text('support-title','Support title'))+'<input name="title" value="'+
+    HtmlAttr(SharedSettingText(Db,'supportTitle'))+'"></label><label>'+E(Words.Text('support-content','Support content'))+
+    '<textarea name="content">'+E(SharedSettingText(Db,'supportPageText'))+'</textarea></label>'+
+    '<p class="js-admin-support-error" role="alert" hidden></p><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
+
 end;
 
 function MeetingFeaturesContent(Db:TWLDb; Words:TWLTranslator):string;
@@ -1567,9 +1577,16 @@ begin
         if (Name <> 'hideDateFormat') and (Name <> 'globalDateFormat') and (Name <> 'hideLogo') and (Name <> 'disableAllImport') and
           (Name <> 'cardFieldStates.minicardMenu') and (Name <> 'cardFieldStates.collapse') and
           (Name <> 'cardFieldStates.listTitle') and (Name <> 'cardFieldStates.forecast') and
+          (Name <> 'supportPageEnabled') and (Name <> 'supportPagePublic') and
+          (Name <> 'supportTitle') and (Name <> 'supportPageText') and
           (Name <> 'featureStates.standup-timer') and (Name <> 'featureStates.retrospective-board') then
         begin Error := 'Access denied'; Exit(403); end;
         if Op = '$unset' then Fields.Add(Name, TJSONNull.Create)
+        else if (Name = 'supportTitle') or (Name = 'supportPageText') then
+        begin
+          if TJSONObject(Part).Items[k].JSONType <> jtString then Exit;
+          Fields.Add(Name, TJSONObject(Part).Items[k].AsString);
+        end
         else if Name = 'globalDateFormat' then
         begin
           if (TJSONObject(Part).Items[k].JSONType <> jtString) or not ValidDateFormat(TJSONObject(Part).Items[k].AsString) then
@@ -19884,7 +19901,7 @@ end;
 
 procedure Html5Support(Request:TRequest; Response:TResponse);
 var T:TWLTenant; S:TWLSession; SignedIn,PublicPage,Enabled:Boolean; Settings:TJSONData;
-  Language:TWLLanguage; Words:TWLTranslator; Body:string;
+  Language:TWLLanguage; Words:TWLTranslator; Body,Title:string;
 begin
   if not (ResolveTenant(Request,T) and TenantOpen(T)) then
   begin
@@ -19905,17 +19922,22 @@ begin
       PublicPage:=TJSONObject(Settings).Get('supportPagePublic',False);
       Enabled:=TJSONObject(Settings).Get('supportPageEnabled',False);
     end;
+    Title:=Words.Text('support','Support');
     if not SignedIn and not PublicPage then
       Body:=E(Words.Text('support-info-only-for-logged-in-users','Support info is only for logged in users.'))
     else if not Enabled then
       Body:=E(Words.Text('support-info-not-added-yet','Support info has not been added yet'))
     else if Settings is TJSONObject then
+    begin
+      if TJSONObject(Settings).Get('supportTitle','')<>'' then
+        Title:=TJSONObject(Settings).Get('supportTitle','');
       Body:='<div class="viewer">'+MarkdownViewer(TJSONObject(Settings).Get('supportPageText',''),
         SharedSettingOn(T.Db,'renderLinksAsPlainText'),SharedSettingOn(T.Db,'alwaysShowCodeAsText'))+'</div>';
+    end;
     Response.SetCustomHeader('Cache-Control','private, no-store');
     Response.Code:=200;
     Response.ContentType:='text/html; charset=utf-8';
-    Response.Content:=LanguagePage(Response,Language,Words.Text('support','Support'),
+    Response.Content:=LanguagePage(Response,Language,Title,
       '<main class="support-page"><div class="support-page-content">'+Body+'</div></main>');
     Response.SendContent;
   finally Settings.Free; Words.Free; end;
