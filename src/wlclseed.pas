@@ -95,6 +95,7 @@ begin
       Plain.Delete('syncRevision');
       Plain.Delete('syncCredentialGeneration');
       Plain.Delete('syncCredentialFence');
+      Plain.Delete('syncWriteBackError');
       Plain.Delete('syncCredentialIncarnation');
       Plain.Add('syncCredentialIncarnation',ListIncarnation);
     end;
