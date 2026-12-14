@@ -2989,36 +2989,57 @@ begin
   Result:=1;
 end;
 
-function ReplayVoteQuestion(Db:TWLDb;const UserId,Direction:string;Row:TJSONObject):Integer;
-var BoardId,CardId,Before,After,Scope:string; Saved,Next:TJSONObject;
+function ReplayVotingField(Db:TWLDb;const UserId,Direction,Field:string;Row:TJSONObject):Integer;
+var BoardId,CardId,Scope,Key,Path,BeforeSql,AfterSql:string; Before,After:TJSONData; Saved,Next:TJSONObject;
 
-  function Question(const Side:string):string;
+  function ReadValue(const Side:string):TJSONData;
   var Snapshot,Value:TJSONData;
   begin
-    Result:='';
+    Result:=nil;
     Snapshot:=Row.Find(Side);
-    if not (Snapshot is TJSONObject) or (Str(TJSONObject(Snapshot),'field')<>'vote') then Exit;
+    if not (Snapshot is TJSONObject) or (Str(TJSONObject(Snapshot),'field')<>Field) then Exit;
     Value:=TJSONObject(Snapshot).Find('value');
-    if Value is TJSONObject then Result:=Str(TJSONObject(Value),'question');
+    if Value is TJSONObject then Result:=TJSONObject(Value).Find(Key);
+  end;
+
+  function Literal(Value:TJSONData; out Sql:string):Boolean;
+  begin
+    Result:=False;
+    if Value=nil then Exit;
+    if Field='vote' then
+    begin
+      if not (Value is TJSONString) or (Trim(Value.AsString)='') or (Pos(#0,Value.AsString)>0) then Exit;
+      Sql:=Q(Value.AsString);
+    end
+    else
+    begin
+      if (Value.JSONType<>jtNumber) or IsNan(Value.AsFloat) or IsInfinite(Value.AsFloat) then Exit;
+      Sql:=CanonicalHistoryValue(Value);
+    end;
+    Result:=True;
   end;
 
 begin
   BoardId:=Str(Row,'boardId');CardId:=Str(Row,'entityId');
   if (CardId='') or (BoardId='') or (Pos(#0,CardId+BoardId)>0) then Exit(0);
-  if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:vote-question')<>200) or
-    not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:vote-question') then Exit(-1);
-  if Direction='undo' then begin Before:=Question('newContent');After:=Question('previousContent');end
-  else begin Before:=Question('previousContent');After:=Question('newContent');end;
-  if (Trim(Before)='') or (Trim(After)='') or (Before=After) or (Pos(#0,Before+After)>0) then Exit(0);
+  if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:voting-field')<>200) or
+    not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:voting-field') then Exit(-1);
+  if Field='vote' then Key:='question'
+  else if Field='poker' then Key:='estimation'
+  else Exit(0);
+  Path:=Q('$.'+Field+'.'+Key);
+  if Direction='undo' then begin Before:=ReadValue('newContent');After:=ReadValue('previousContent');end
+  else begin Before:=ReadValue('previousContent');After:=ReadValue('newContent');end;
+  if not Literal(Before,BeforeSql) or not Literal(After,AfterSql) or (BeforeSql=AfterSql) then Exit(0);
   Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND archived=0 AND deletedAt IS NULL';
   if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-    ' AND json_extract(extra_json,''$.vote.question'')='+Q(Before)+') THEN 1 ELSE json(''Vote question changed'') END; '+
-    'UPDATE cards SET extra_json=json_set(extra_json,''$.vote.question'','+Q(After)+') WHERE '+Scope+'; COMMIT;') then
+    ' AND json_extract(extra_json,'+Path+')='+BeforeSql+') THEN 1 ELSE json(''Voting field changed'') END; '+
+    'UPDATE cards SET extra_json=json_set(extra_json,'+Path+','+AfterSql+') WHERE '+Scope+'; COMMIT;') then
   begin Db.Exec('ROLLBACK;');Exit(-2);end;
   if Direction='restore' then
   begin
-    Saved:=TJSONObject.Create(['field','vote','value',TJSONObject.Create(['question',Before])]);
-    Next:=TJSONObject.Create(['field','vote','value',TJSONObject.Create(['question',After])]);
+    Saved:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,Before.Clone])]);
+    Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,After.Clone])]);
     try
       try
         RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','restored',Saved,Next,Str(Row,'_id'),UserId,CardId);
@@ -3048,9 +3069,9 @@ begin
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
-  if (Field='vote') and (Str(Row,'group')='customFields') then
+  if ((Field='vote') or (Field='poker')) and (Str(Row,'group')='customFields') then
   begin
-    case ReplayVoteQuestion(Db,UserId,Direction,Row) of
+    case ReplayVotingField(Db,UserId,Direction,Field,Row) of
       1: Exit(True);
       -1: Error:='not-authorized';
       -2: Error:='history-conflict';
@@ -5030,7 +5051,7 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
-  if (Field='vote') and (Group='customFields') then Exit(ReplayVoteQuestion(Db,UserId,'restore',Row));
+  if ((Field='vote') or (Field='poker')) and (Group='customFields') then Exit(ReplayVotingField(Db,UserId,'restore',Field,Row));
   if (Field='coverId') and (Group='attachments') then Exit(ReplayCardCover(Db,UserId,'restore',Row));
   if (Field='cardDependencies') and (Group='dependencies') then
   begin
