@@ -9604,11 +9604,22 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRow
   const GroupOf:array[0..9] of Integer=(0,0,1,1,1,2,2,2,2,1);
     GroupKeys:array[0..2] of string=('board-view-group-board','board-view-group-calendar','board-view-group-scrum');
     GroupLabels:array[0..2] of string=('Board','Calendar and time','Scrum');
-  var Order:TStringList; Key,Entries:string; I,Group:Integer;
+  var Order:TStringList; Hidden:TWLRows; Row:TWLRow; Key,Entries,Side:string; I,Group:Integer;
   begin
     Result:='';
+    Side:='showOnPrivate';
+    if (B[0][4]='public') and (Length(Db.Query('SELECT 1 FROM board_members WHERE boardId='+QuotedStr(BoardId)+
+      ' AND userId='+QuotedStr(S.UserId)+' AND isActive=1;'))=0) then Side:='showOnPublic';
+    Hidden:=Db.Query('SELECT v.key FROM boards b,json_each(CASE WHEN json_valid(b.settings_json) '+
+      'THEN b.settings_json ELSE ''{}'' END,''$.boardViewSettings'') v WHERE b.id='+QuotedStr(BoardId)+
+      ' AND CASE WHEN v.type=''object'' THEN json_type(v.value,'+QuotedStr('$.'+Side)+') END=''false'';');
     Order:=BoardViewOrder(Db,BoardId);
     try
+      for Row in Hidden do
+      begin
+        I:=Order.IndexOf(Row[0]);
+        if I>=0 then Order.Delete(I);
+      end;
       for Group:=Low(GroupKeys) to High(GroupKeys) do
       begin
         Entries:='';
