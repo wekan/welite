@@ -2,6 +2,8 @@
 
 ## List Sync copy and import
 
+- A scoped import with one swimlane, cards and no lists creates a fallback list in the imported swimlane and gives it a fresh List Sync identity. The shared macOS WebKit regression passed on both apps. [Shared test](https://github.com/wekan/weddy/commit/d994223bff089f5fea6f54e86b2e05ebcde288e9).
+
 - Scoped swimlane imports from JSON and ZIP now create lists in the imported swimlane on both apps. The new lists get fresh List Sync identities and the original lists retain their settings. All eight shared scoped export and import tests passed in macOS WebKit on both apps. [Shared tests](https://github.com/wekan/weddy/commit/b6b686678d65dbe9a86a9cd092624ca01d9ef74a).
 
 - Scoped list imports from JSON and ZIP give the new list a fresh List Sync identity and leave the source settings and status mapping on the original list. Both cases passed in macOS WebKit on Weddy and WeLite. [Shared tests](https://github.com/wekan/weddy/commit/4c99f3e568f6c8557e5f2ca19bf8acdb35fabd26).
