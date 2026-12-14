@@ -13175,6 +13175,13 @@ begin
           if Text='' then Text:=Name;
           Comment:=TJSONObject.Create(['name',Name,'state','planned','recordId',Text]); Sprints.Add(Comment);
           DateTo(Comment,Entry,'plannedStart','estimated_start'); DateTo(Comment,Entry,'plannedEnd','estimated_finish');
+          if (Comment.Get('plannedStart','')<>'') and (Comment.Get('plannedEnd','')<>'') and
+            (Comment.Get('plannedEnd','')<Comment.Get('plannedStart','')) then
+          begin
+            Comment.Delete('plannedStart');
+            Comment.Delete('plannedEnd');
+            Losses.Add(Path+': reversed planned dates were omitted');
+          end;
         end;
       AddNamed(Lanes,'Default','title','Default','');
       Entries:=Dump.Find('swimlanes');
