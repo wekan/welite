@@ -15317,6 +15317,54 @@ begin
   finally Seen.Free; Checkpoint.Free; end;
 end;
 
+procedure ServeCardTitleDraft(Db: TWLDb; const UserId: string; Args: TJSONData; Response: TResponse);
+var A: TJSONArray; I: Integer; Scope, FieldName, ListId, LaneId, Position, Value, Sql: string; Rows: TWLRows;
+begin
+  if Args is TJSONArray then A := TJSONArray(Args) else A := nil;
+  if Assigned(A) and (A.Count in [4, 5, 6]) then
+  begin
+    for I := 0 to A.Count - 1 do
+      if A.Items[I].JSONType <> jtString then
+      begin SendJsonAnswer(Response, 400, '{"error":"Match.Error"}'); Exit; end;
+    if A.Strings[0] <> UserId then
+    begin SendJsonAnswer(Response, 403, '{"error":403}'); Exit; end;
+    ListId := A.Strings[1];
+    LaneId := A.Strings[2];
+    Position := A.Strings[3];
+    Value := '';
+    if A.Count >= 5 then Value := A.Strings[4];
+    if (ListId <> '') and (LaneId <> '') and (Length(ListId) <= 128) and (Length(LaneId) <= 128) and
+      ((Position = 'top') or (Position = 'bottom')) and (Length(Value) <= 1048576) and
+      ((A.Count <> 6) or (Value = '')) then
+    begin
+      if not Db.Exec('CREATE TABLE IF NOT EXISTS _wl_card_title_drafts (userId TEXT NOT NULL, ' +
+        'docId TEXT NOT NULL, fieldName TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(userId,docId,fieldName))') then
+      begin SendJsonAnswer(Response, 500, '{"error":"Draft storage unavailable"}'); Exit; end;
+      FieldName := 'newCardTitle:' + LaneId + ':' + Position;
+      Scope := 'userId=' + QuotedStr(UserId) + ' AND docId=' + QuotedStr(ListId) + ' AND fieldName=' + QuotedStr(FieldName);
+      if A.Count = 4 then
+      begin
+        Rows := Db.Query('SELECT value FROM _wl_card_title_drafts WHERE ' + Scope);
+        if Length(Rows) > 0 then Value := Rows[0][0];
+        SendJsonAnswer(Response, 200, '{"result":"' + StringToJSONString(Value) + '"}');
+        Exit;
+      end;
+      if Trim(Value) = '' then
+      begin
+        if A.Count = 6 then Scope := Scope + ' AND value=' + QuotedStr(A.Strings[5]);
+        Sql := 'DELETE FROM _wl_card_title_drafts WHERE ' + Scope;
+      end
+      else
+        Sql := 'INSERT INTO _wl_card_title_drafts VALUES (' + QuotedStr(UserId) + ',' + QuotedStr(ListId) +
+          ',' + QuotedStr(FieldName) + ',' + QuotedStr(Value) + ') ON CONFLICT(userId,docId,fieldName) DO UPDATE SET value=excluded.value';
+      if Db.Exec(Sql) then SendJsonAnswer(Response, 200, '{"result":true}')
+      else SendJsonAnswer(Response, 500, '{"error":"Draft storage unavailable"}');
+      Exit;
+    end;
+  end;
+  SendJsonAnswer(Response, 400, '{"error":"Match.Error"}');
+end;
+
 procedure ServeMethod(Request: TRequest; Response: TResponse; const Name: string);
 var OutDoc,CheckpointReply: TJSONObject;
     CheckpointRows:TWLRows; CheckpointBoard,CheckpointSql:string;
@@ -16327,6 +16375,17 @@ begin
     begin
       AnnounceToAll;
       SendJsonAnswer(Response, 200, '{"result":1}');
+    end;
+    Exit;
+  end;
+  if Name = 'cardTitleDraft' then
+  begin
+    Args := nil;
+    try
+      try Args := GetJSON(Request.Content); except Args := nil; end;
+      ServeCardTitleDraft(T.Db, S.UserId, Args, Response);
+    finally
+      Args.Free;
     end;
     Exit;
   end;
