@@ -91,6 +91,8 @@ begin
     end;
     if Spec.Get('table','')='lists' then
     begin
+      Plain.Delete('syncSource');
+      Plain.Delete('syncRevision');
       Plain.Delete('syncCredentialIncarnation');
       Plain.Add('syncCredentialIncarnation',ListIncarnation);
     end;
