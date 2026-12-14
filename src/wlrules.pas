@@ -2938,6 +2938,57 @@ function RestoreCardIdSet(Db:TWLDb;const UserId,BoardId,CardId,RowId,CardScope,F
 function RestoreCardDependencies(Db:TWLDb;const UserId,BoardId,CardId,RowId:string;
   Content:TJSONObject;Expected:TJSONObject=nil):Integer; forward;
 
+function ReplayCardCover(Db:TWLDb; const UserId,Direction:string; Row:TJSONObject):Integer;
+var Target,Expected,Value:TJSONData; BoardId,CardId,Cover,Current,Scope,Guard,Error:string;
+  Tenant:TWLTenant; Rows:TWLRows; Before:TJSONObject;
+begin
+  BoardId:=Str(Row,'boardId'); CardId:=Str(Row,'entityId');
+  if (CardId='') or (BoardId='') or (Pos(#0,CardId+BoardId)>0) then Exit(0);
+  if (AttachmentWriteAllowed(Db,UserId,BoardId,CardId,'history:cover')<>200) or
+    not ChecklistListAllowsWrite(Db,nil,UserId,BoardId,CardId,'history:cover') then Exit(-1);
+  Target:=Row.Find('newContent'); Expected:=Row.Find('previousContent');
+  if Direction='undo' then begin Target:=Expected; Expected:=Row.Find('newContent');end;
+  if not (Target is TJSONObject) or (Str(TJSONObject(Target),'field')<>'coverId') then Exit(0);
+  Value:=TJSONObject(Target).Find('value');
+  if not (Value is TJSONString) or (Pos(#0,Value.AsString)>0) then Exit(0);
+  Cover:=Value.AsString;
+  Scope:='id='+Q(CardId)+' AND boardId='+Q(BoardId)+' AND deletedAt IS NULL AND archived=0';
+  Rows:=Db.Query('SELECT COALESCE(coverId,'''') FROM cards WHERE '+Scope+';');
+  if Length(Rows)<>1 then Exit(0);
+  Current:=Rows[0][0];
+  if Direction<>'restore' then
+  begin
+    if not (Expected is TJSONObject) or (Str(TJSONObject(Expected),'field')<>'coverId') then Exit(0);
+    Value:=TJSONObject(Expected).Find('value');
+    if not (Value is TJSONString) or (Value.AsString<>Current) then Exit(-2);
+  end;
+  if Current=Cover then Exit(0);
+  Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+' AND COALESCE(coverId,'''')='+Q(Current)+')';
+  if Cover<>'' then
+  begin
+    Tenant:=Default(TWLTenant); Tenant.Db:=Db;
+    if ViewImageAttachment(Tenant,BoardId,CardId,Cover,Error)<>200 then Exit(0);
+    Guard:=Guard+' AND EXISTS(SELECT 1 FROM attachments WHERE id='+Q(Cover)+' AND cardId='+Q(CardId)+
+      ' AND boardId='+Q(BoardId)+' AND '+LiveAttachmentSQL(Db)+')';
+  end;
+  if not Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Guard+
+    ' THEN 1 ELSE json(''Cover changed'') END; UPDATE cards SET coverId='+Q(Cover)+' WHERE '+Scope+'; COMMIT;') then
+  begin Db.Exec('ROLLBACK;');Exit(-2);end;
+  if Direction='restore' then
+  begin
+    Before:=TJSONObject.Create(['field','coverId','value',Current]);
+    try
+      try
+        RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'attachments','restored',
+          Before,TJSONObject(Target),Str(Row,'_id'),UserId,CardId);
+      except
+        // History never fails the restore it records.
+      end;
+    finally Before.Free;end;
+  end;
+  Result:=1;
+end;
+
 function ApplyCardHistory(Db: TWLDb; const UserId: string; Row: TJSONObject; const Direction: string; out Error: string): Boolean;
 var Prev, Next, Put, Expect, ExpectedIds: TJSONData; Field, CardId, PutSql, ExpectSql, Scope, CurrentField, BoardId, RoleSetting: string; R: TWLRows; Current: TJSONObject;
   function ValueOf(Content: TJSONData): string;
@@ -2956,6 +3007,15 @@ begin
   if Put is TJSONObject then Field := Str(TJSONObject(Put), 'field')
   else if Expect is TJSONObject then Field := Str(TJSONObject(Expect), 'field')
   else Field := '';
+  if (Field='coverId') and (Str(Row,'group')='attachments') then
+  begin
+    case ReplayCardCover(Db,UserId,Direction,Row) of
+      1: Exit(True);
+      -1: Error:='not-authorized';
+      -2: Error:='history-conflict';
+    end;
+    Exit(False);
+  end;
   RoleSetting := '';
   if (Field = 'requesters') and (Str(Row, 'group') = 'members') then RoleSetting := 'allowsRequestedBy'
   else if (Field = 'assigners') and (Str(Row, 'group') = 'assignees') then RoleSetting := 'allowsAssignedBy';
@@ -4863,6 +4923,7 @@ begin
   Field := Str(TJSONObject(Content), 'field');
   Group := Str(Row, 'group');
   Scope := 'id=' + Q(CardId) + ' AND boardId=' + Q(R[0][0]) + ' AND deletedAt IS NULL';
+  if (Field='coverId') and (Group='attachments') then Exit(ReplayCardCover(Db,UserId,'restore',Row));
   if (Field='cardDependencies') and (Group='dependencies') then
   begin
     if R[0][0]<>Str(Row,'boardId') then Exit(0);
@@ -6905,9 +6966,11 @@ begin
           // A card's title or description: whoever may edit that card now.
           if (Str(Row, 'entityType') = 'card') and ((Str(Row, 'group') = 'title') or (Str(Row, 'group') = 'description') or (Str(Row, 'group') = 'dates') or (Str(Row, 'group') = 'customFields') or
             (Str(Row, 'group') = 'lifecycle') or (Str(Row, 'group') = 'labels') or
-            (Str(Row, 'group') = 'members') or (Str(Row, 'group') = 'assignees') or (Str(Row, 'group') = 'dependencies')) then
+            (Str(Row, 'group') = 'members') or (Str(Row, 'group') = 'assignees') or (Str(Row, 'group') = 'dependencies') or
+            (Str(Row, 'group') = 'attachments')) then
           begin
             Done := RestoreCardRow(T.Db, UserId, Row, Readable);
+            if Done=-2 then Exit(MethodError(409,'history-conflict','It changed after this history entry',Answer));
             if Done < 0 then Exit(MethodError(403, 'not-authorized', 'This history entry is outside your current access.', Answer));
             if Done = 0 then Inc(Skipped) else begin Inc(Restored); AnnounceToAll; end;
             Continue;

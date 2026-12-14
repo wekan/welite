@@ -19167,7 +19167,7 @@ begin
             (CanRestoreCard and CanRestoreRule and (Row.Get('entityType', '') = 'card') and
               (RowGroup = 'customFields') and (RowField = 'customFields')) or
             (CanRestoreCard and (Row.Get('entityType', '') = 'card') and
-              ((RowField = 'title') or (RowField = 'description') or
+              ((RowField = 'title') or (RowField = 'description') or ((RowGroup='attachments') and (RowField='coverId')) or
                 ((RowGroup = 'title') and (RowField = 'color')) or
                 ((RowGroup = 'lifecycle') and (RowField = 'archived')) or
                 ((RowGroup = 'labels') and (RowField = 'labelIds')) or

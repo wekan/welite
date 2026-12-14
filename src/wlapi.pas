@@ -470,6 +470,7 @@ function PokerViewCard(const T:TWLTenant;const UserId,BoardId,CardId,State:strin
 // or none again, by whoever may change the card; and as the board's
 // background, or none again, by a board admin. Only an attachment's own
 // address (/cdn/storage/attachments/<id>) is stored as the background.
+function ViewImageAttachment(const T:TWLTenant;const BoardId,CardId,AttachmentId:string;out Error:string):Integer;
 function SetViewCardCover(const T:TWLTenant;const UserId,BoardId,CardId,AttachmentId:string;out Error:string):Integer;
 function SetViewBoardBackground(const T:TWLTenant;const UserId,BoardId,CardId,AttachmentId:string;out Error:string):Integer;
 // Admin Panel / People from the HTML5 view (Weddy's admin_people.go, WeKan's
