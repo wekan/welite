@@ -6,6 +6,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Trello import
 
+- A shared macOS WebKit regression verified that choosing Import without mapping members after filling a Trello preview mapping preserves the source member as a placeholder.
+
 - The existing Trello JSON and ZIP mapping audit cases passed in macOS WebKit. An invalid username is rejected, and a valid mapping assigns the card without granting board access.
 
 - Changing the Trello import source re-enables preview immediately and discards late results and errors from the previous source. A separate macOS WebKit test verified that a late successful response leaves the newer member list intact. All seven shared macOS WebKit tests passed.
