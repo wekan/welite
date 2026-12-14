@@ -3962,9 +3962,9 @@ begin
       if SprintsOnly and (Row[7]='taiga') then Document.Add('taigaSlug',Row[8]);
       if (CollectionName='scrumReleases') and (Row[7]='linear') and (Row[8]<>'') then
         Document.Add('linearMilestoneId',Row[8]);
+      if Jira or (CollectionName='scrumReleases') then Document.Add(LifecycleField,PlanningDate(Row[6]));
       if Jira then
       begin
-        Document.Add(LifecycleField,PlanningDate(Row[6]));
         if CollectionName='scrumSprints' then
         begin
           Document.Add('startedAt',PlanningDate(Row[11]));
@@ -4151,9 +4151,9 @@ var CreatedAt,ModifiedAt,SelectedFields,ProjectDescription:string; IncludeScrum:
 begin
   SelectedFields:=','+StringReplace(Fields,' ','',[rfReplaceAll])+',';
   IncludeScrum:=(Fields='') or (Pos(',scrum,',SelectedFields)>0);
-  if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject']) then
+  if IncludeScrum and MatchStr(Format,['gitlab','jira','taiga','pivotal','linear','openproject','asana']) then
     LoadBoardExportPlanning(T.Db,BoardId,Payload,MatchStr(Format,['taiga','pivotal']),Format='jira',
-      MatchStr(Format,['gitlab','linear','openproject']),Format='openproject');
+      MatchStr(Format,['gitlab','linear','openproject','asana']),Format='openproject');
   if Format='wrikeworkflow' then
   begin
     Result:=ExportWrikeWorkflow(T.Db,BoardId);

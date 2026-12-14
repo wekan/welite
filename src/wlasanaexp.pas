@@ -76,6 +76,64 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
     Existing.Add(TJSONObject.Create(['gid',Blocking]));
   end;
 
+  procedure AddMilestones;
+  var Releases, Assigned, Links:TJSONArray; Release, Plan, Milestone, Assignments:TJSONObject;
+    CardIndex, ReleaseIndex:Integer; ReleaseId, Gid, Stamp:string;
+
+    procedure AddDate(const Src, Dest:string);
+    begin
+      Stamp:=Release.Get(Src,'');
+      if Stamp<>'' then Milestone.Add(Dest,Stamp);
+    end;
+
+  begin
+    Releases:=Board.Get('scrumReleases',TJSONArray(nil));
+    if Releases=nil then Exit;
+    Assignments:=TJSONObject.Create;
+    try
+      for CardIndex:=0 to Cards.Count-1 do
+      begin
+        Card:=Cards.Objects[CardIndex];
+        Gid:=Card.Get('_id','');
+        if Index.Find(Gid)=nil then Continue;
+        Plan:=Card.Get('scrum',TJSONObject(nil));
+        if Plan=nil then Continue;
+        ReleaseId:=Plan.Get('releaseId','');
+        if ReleaseId='' then
+        begin
+          Assigned:=Plan.Get('releaseIds',TJSONArray(nil));
+          if (Assigned<>nil) and (Assigned.Count>0) then ReleaseId:=Assigned.Strings[0];
+        end;
+        if ReleaseId='' then Continue;
+        Links:=Assignments.Get(ReleaseId,TJSONArray(nil));
+        if Links=nil then
+        begin
+          Links:=TJSONArray.Create;
+          Assignments.Add(ReleaseId,Links);
+        end;
+        Links.Add(TJSONObject.Create(['gid',Gid]));
+      end;
+      for ReleaseIndex:=0 to Releases.Count-1 do
+      begin
+        Release:=Releases.Objects[ReleaseIndex];
+        ReleaseId:=Release.Get('_id','');
+        Links:=Assignments.Get(ReleaseId,TJSONArray(nil));
+        if Links=nil then Continue;
+        Gid:='release:'+ReleaseId;
+        while Index.Find(Gid)<>nil do Gid:='release:'+Gid;
+        Index.Add(Gid,Tasks.Count);
+        Milestone:=TJSONObject.Create(['gid',Gid,'resource_subtype','milestone',
+          'name',Release.Get('name',''),'notes',Release.Get('notes',''),
+          'completed',Release.Get('state','')='released','dependencies',Links.Clone,
+          'memberships',TJSONArray.Create,'tags',TJSONArray.Create]);
+        Tasks.Add(Milestone);
+        AddDate('plannedStart','start_on');
+        AddDate('plannedEnd','due_on');
+        AddDate('releasedAt','completed_at');
+      end;
+    finally Assignments.Free; end;
+  end;
+
 var K:Integer; Choices:TJSONArray; Entry:TJSONObject;
 begin
   Tasks:=TJSONArray.Create;
@@ -192,6 +250,7 @@ begin
         end;
       end;
     end;
+    AddMilestones;
     Result:=Document.AsJSON;
   finally
     ClosedList.Free; Definitions.Free; Labels.Free; People.Free; Sections.Free; Index.Free; Document.Free;
