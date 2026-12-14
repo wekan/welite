@@ -950,6 +950,24 @@ var Data,Maps,Map,Original,Row,Activity,Seed:TJSONObject; A:TJSONArray;
       if Sources.Objects[n].Get('id','')=OldId then
       begin if Result<>nil then raise Exception.Create('Ambiguous clone card source');Result:=Sources.Objects[n];end;
   end;
+  function CopiedSwimlaneCardList(Card:TJSONObject):string;
+  var Cards:TJSONArray; ParentId,ListId:string; Depth,I:Integer;
+  begin
+    Cards:=TJSONArray(Data.Find('cards'));
+    for Depth:=0 to Cards.Count-1 do
+    begin
+      ListId:=Card.Get('listId','');
+      Result:=CloneRef(Maps,'lists',ListId);
+      if Result<>ListId then Exit;
+      ParentId:=Card.Get('parentId','');
+      if ParentId='' then Break;
+      for I:=0 to Cards.Count-1 do
+        if Cards.Objects[I].Get('id','')=ParentId then Break;
+      if Cards.Objects[I].Get('id','')<>ParentId then Break;
+      Card:=Cards.Objects[I];
+    end;
+    raise EInvalidSelection.Create('Missing destination list for copied subtask');
+  end;
   function IsRoot(const Kind,OldId:string):Boolean;
   var n:Integer;
   begin
@@ -1098,7 +1116,9 @@ begin
             if RestCopy then
             begin
               if Row.Find('boardId')<>nil then PutString(Row,'boardId',DestinationBoard);
-              if (SelectedLane='') and (Row.Find('listId')<>nil) then PutString(Row,'listId',DestinationList);
+              if (SelectedLane='') and (Row.Find('listId')<>nil) then PutString(Row,'listId',DestinationList)
+              else if (SelectedLane<>'') and (TableName='cards') and (Params.Values['activeCardsOnly']='1') then
+                PutString(Row,'listId',CopiedSwimlaneCardList(Original));
               if (((TableName='lists') and (Id=SelectedList)) or ((TableName='swimlanes') and (Id=SelectedLane))) and
                 (Trim(Params.Values['title'])<>'') then
                 PutString(Row,'title',Params.Values['title']);
