@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The full WeLite Admin HTTP suite passed on macOS with linked SQLite. Updated the Jira fixtures to verify issue keys in card titles and to reimport the complete dependency export, preserving the directions of the links. [Regression](https://github.com/wekan/welite/commit/614086294f7d6fe2ad4a5436497f0c9c6c8163f5).
+
 - Restored macOS HTTP coverage for reconstructing Jira sprint snapshots from issue history, exporting the reconstructed estimates to Excel, and falling back to an eligible release in OpenProject, GitLab and Linear. The Jira and OpenProject transfer regression passed in full. [Regression](https://github.com/wekan/welite/commit/84267821bc3fde6e60f433fb82f43ce8eee3d280).
 
 - Read-only WeKan data pages align board, card, attachment and archive table headers to the viewer's reading direction using HTML4 attributes. The macOS HTTP suite verified Arabic and English on read-only grain board and card pages with linked and CLI SQLite. [Change](https://github.com/wekan/welite/commit/1d995b39033a269559077456d74d10b1c8280045).
