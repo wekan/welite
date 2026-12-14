@@ -4919,7 +4919,13 @@ begin
     Exit;
   end;
   if Editor <> '' then
-    Editor := Editor + '<button type="button" class="js-vote-remove" data-card="' + HtmlAttr(CardId) +
+    Editor := Editor + '<form class="js-vote-deadline" data-card="' + HtmlAttr(CardId) + '"><label>' +
+      E(Words.Text('editVoteEndDatePopup-title', 'Change vote end date')) +
+      '<input type="datetime-local" name="deadline" data-poker-deadline="' + HtmlAttr(V.Deadline) +
+      '"></label><button type="submit">' + E(Words.Text('save', 'Save')) + '</button>' +
+      IfThen(V.Deadline <> 'null', '<button type="button" class="js-vote-clear-deadline" data-card="' +
+        HtmlAttr(CardId) + '">' + E(Words.Text('blockly-FIELD_BITMAP_BUTTON_LABEL_CLEAR', 'Clear')) + '</button>', '') +
+      '</form><button type="button" class="js-vote-remove" data-card="' + HtmlAttr(CardId) +
       '" data-confirm="' + HtmlAttr(Words.Text('deleteVotePopup-title', 'Delete vote?') + ' ' +
         Words.Text('vote-delete-pop', 'Deleting is permanent. You will lose all actions associated with this vote.')) +
       '">' + E(Words.Text('delete', 'Delete')) + '</button>';

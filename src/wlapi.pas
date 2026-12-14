@@ -434,7 +434,7 @@ function ChangeBoardMembership(const T:TWLTenant;const Actor,BoardId,TargetId:st
 type
   TCardVote = record
     Present, IsPublic, CanVote, ForIt, Against, Guests: Boolean;
-    Question: string;
+    Question, Deadline: string;
     Positive, Negative: Integer;
   end;
 function ReadCardVote(Db:TWLDb;const UserId,BoardId,CardId:string):TCardVote;
@@ -25356,12 +25356,13 @@ begin
     '(SELECT count(*) FROM json_each(extra_json,''$.vote.positive'')),'+
     '(SELECT count(*) FROM json_each(extra_json,''$.vote.negative'')),'+
     'EXISTS(SELECT 1 FROM json_each(extra_json,''$.vote.positive'') WHERE value='+U+'),'+
-    'EXISTS(SELECT 1 FROM json_each(extra_json,''$.vote.negative'') WHERE value='+U+'),'+Ended+
+    'EXISTS(SELECT 1 FROM json_each(extra_json,''$.vote.negative'') WHERE value='+U+'),'+Ended+',COALESCE(extra_json -> ''$.vote.end'',''null'')'+
     ' FROM cards WHERE id='+QuotedStr(CardId)+' AND boardId='+QuotedStr(BoardId)+
     ' AND deletedAt IS NULL AND json_valid(extra_json);');
   if (Length(Rows)<>1) or (Rows[0][0]='') then Exit;
   Result.Present:=True;
   Result.Question:=Rows[0][0];
+  Result.Deadline:=Rows[0][8];
   Result.IsPublic:=Rows[0][1]='1';
   Result.Guests:=Rows[0][2]='1';
   Result.Positive:=StrToIntDef(Rows[0][3],0);

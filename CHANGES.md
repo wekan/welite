@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Edit card vote deadlines from the card. Admins can save or clear the deadline while preserving ballots. The focused macOS WebKit test passed in both apps.
+
 - Delete card votes from the card. The focused macOS WebKit test passed in both apps and covers the warning, cancellation, and History undo after deletion.
 
 - Edit existing card votes. Board admins can update the question, voter visibility and guest access while preserving current ballots. Both focused macOS WebKit tests passed in both apps.
