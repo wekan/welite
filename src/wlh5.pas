@@ -1880,6 +1880,16 @@ begin
     '</form><p><a href="/sign-in">' + E(Words.Text('log-in', 'Log In')) + '</a></p></div></div>';
 end;
 
+function SignInText(Db:TWLDb):string;
+var Text:string;
+begin
+  Text:=SharedSettingText(Db,'textBelowCustomLoginLogo');
+  Result:='';
+  if Text<>'' then
+    Result:=MarkdownViewer(Text,SharedSettingOn(Db,'renderLinksAsPlainText'),
+      SharedSettingOn(Db,'alwaysShowCodeAsText'));
+end;
+
 function SignInContent(Words: TWLTranslator; const Error, Username: string; const Logo: string = ''; const LoginTextHtml:string = ''): string;
 begin
   Result := '<div class="auth-layout"><div class="auth-dialog at-form">' +
@@ -19673,8 +19683,7 @@ begin
     begin
       Send(200, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
         SignInContent(Words, '', '', SiteLogo(T.Db, 'customLoginLogoImageUrl'),
-          MarkdownViewer(SharedSettingText(T.Db,'textBelowCustomLoginLogo'), SharedSettingOn(T.Db,'renderLinksAsPlainText'),
-            SharedSettingOn(T.Db,'alwaysShowCodeAsText')))));
+          SignInText(T.Db))));
       Exit;
     end;
     if Path = '/register' then
@@ -19930,15 +19939,20 @@ begin
 end;
 
 procedure Html5SignInFailed(Request: TRequest; Response: TResponse; const Username: string);
-var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo: string;
+var Language: TWLLanguage; Words: TWLTranslator; T: TWLTenant; Logo, LoginTextHtml: string;
 begin
   Language := ViewerLanguage(nil, Default(TWLSession), Request);
   Logo := '';
-  if ResolveTenant(Request, T) and TenantOpen(T) then Logo := SiteLogo(T.Db, 'customLoginLogoImageUrl');
+  LoginTextHtml := '';
+  if ResolveTenant(Request, T) and TenantOpen(T) then
+  begin
+    Logo := SiteLogo(T.Db, 'customLoginLogoImageUrl');
+    LoginTextHtml := SignInText(T.Db);
+  end;
   Words := TWLTranslator.Create(Language);
   try
     SendPage(Response, 403, Page(Request, Language, Words, Default(TWLSession), Words.Text('log-in', 'Log In'), '',
-      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo)));
+      SignInContent(Words, Words.Text('error-ldap-login', 'An error occurred while trying to login'), Username, Logo, LoginTextHtml)));
   finally
     Words.Free;
   end;

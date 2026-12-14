@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Keep configured sign-in text visible after a failed login. The shared macOS WebKit test passed in both apps and verifies that the page shows both the login error and the configured Markdown instructions.
+
 - Configure sign-in page text from Admin Appearance. The shared macOS WebKit test passed in both apps and verifies saving the text and rendering it as Markdown on the anonymous sign-in page.
 
 - Link to the saved Support page from its editor. The shared edit-to-preview check passed in both apps on macOS WebKit.
