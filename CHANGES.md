@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The macOS WebKit History run exercised 63 WeLite cases covering attachments, archive state, checklists, comments, dependencies, list WIP, swimlane positions and voting. All succeeded, with the checklist-copy case passing on retry.
+
 - Weddy preserves the final consuming capture in greedy, open-ended nullable String Template repeats followed by a delimiter. All 35 shared nullable-capture cases passed in macOS WebKit on Weddy and WeLite. [Go fix](https://github.com/wekan/caddy-wekan-plugin/commit/e27a9c6ab26265be0a9105a2f0dd17513a249af9).
 
 - A lazy String Template range with 1,200 required nullable iterations renders an empty nested capture when the final required iteration leaves it unmatched. The shared regression passed on minicards and card details in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/76ac837bc32e79c5835cc7852ac14626181d45cc).
