@@ -1030,17 +1030,12 @@ begin
   ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('a',601)+'b',
     '((?<inner>a{600,601}b)?){1,}?','','[$1:$<inner>]',
     '['+StringOfChar('a',600)+'b:'+StringOfChar('a',600)+'b]'+StringOfChar('a',601)+'b');
-  if ParamStr(1)='portable' then
-    ExpectFallback(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d',
-      '((?<inner>a{600}b|c{601}d)?){1,}','','[$1:$<inner>]')
-  else
-  begin
-    ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d',
-      '((?<inner>a{600}b|c{601}d)?){1,}','','[$1:$<inner>]','[:'+StringOfChar('c',601)+'d]');
-    ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d'+StringOfChar('a',600)+'b',
-      '((?<inner>a{600}b|c{601}d)?){2,}?','','[$1:$<inner>]',
-      '['+StringOfChar('c',601)+'d:'+StringOfChar('c',601)+'d]'+StringOfChar('a',600)+'b');
-  end;
+  ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d',
+    '((?<inner>a{600}b|c{601}d)?){1,}','','[$1:$<inner>]',
+    '['+StringOfChar('c',601)+'d:'+StringOfChar('c',601)+'d]');
+  ExpectReplacement(StringOfChar('a',600)+'b'+StringOfChar('c',601)+'d'+StringOfChar('a',600)+'b',
+    '((?<inner>a{600}b|c{601}d)?){2,}?','','[$1:$<inner>]',
+    '['+StringOfChar('c',601)+'d:'+StringOfChar('c',601)+'d]'+StringOfChar('a',600)+'b');
   ExpectReplacement(StringOfChar('a',1800),'((?<inner>a{600})?){2,1000}','','[$1:$<inner>]',
     '[:'+StringOfChar('a',600)+']');
   ExpectReplacement(StringOfChar('a',1800),'((?<inner>a{600})?){2,1000}?','','[$1:$<inner>]',
@@ -1095,6 +1090,10 @@ begin
     '['+StringOfChar('b',701)+']');
   ExpectReplacement('aaaa!', '^(?:(?<inner>a{2,4}?|b{3})?){1,10000}!$','','[$<inner>]','[aa]');
   ExpectReplacement('aaaa!', '^(?:(?<inner>a{2,4}|b{3})?){1,10000}!$','','[$<inner>]','[aaaa]');
+  ExpectReplacement(StringOfChar('a',601)+'x'+StringOfChar('b',701)+'yy!',
+    '^(?:(?<inner>a{600,602}x|b{700,702}?y{1,2})?){1,10000}!$','','[$<inner>]',
+    '['+StringOfChar('b',701)+'yy]');
+  ExpectReplacement('aaaaab!', '^(?:(?<inner>a{2,4}ab|a{2,4}b)?){1,10000}!$','','[$<inner>]','[aaaaab]');
   ExpectReplacement('aaab!', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','[b]');
   ExpectReplacement('aaab?', '^(?:(?<inner>a{2}|a{3}|b)?){1,2}!$','','[$<inner>]','aaab?');
   ExpectReplacement(StringOfChar('a',1200)+'!', '^(?:(?<last>a{600})?){2,1200}?!$',
