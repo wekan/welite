@@ -1353,6 +1353,7 @@ weddy-specs/17-export-tools.e2e.js: GitHub-compatible exports map legacy string 
 weddy-specs/17-export-tools.e2e.js: Git issue imports convert time estimates to numeric hours
 weddy-specs/17-export-tools.e2e.js: GitLab issue weight survives import and selected export, including zero
 weddy-specs/17-export-tools.e2e.js: GitLab task completion survives import and selected export
+weddy-specs/17-export-tools.e2e.js: GitLab keeps original iteration and milestone IDs when Scrum is selected
 weddy-specs/17-export-tools.e2e.js: Planner workbook maps selected progress priority and completion fields
 weddy-specs/17-export-tools.e2e.js: Monday workbook exports selected typed fields without duplicate reserved columns
 weddy-specs/17-export-tools.e2e.js: Teamwork workbook maps selected priority estimate and completion fields

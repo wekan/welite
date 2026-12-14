@@ -1944,9 +1944,22 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   TaskDone,TaskCount:Int64;
   Decimal:TFormatSettings;
 
+  function SourcePlanningID(RecordData:TJSONObject):Int64;
+  var Source:TJSONObject;
+  begin
+    Result:=0;
+    Source:=RecordData.Get('provenance',TJSONObject(nil));
+    if (Source=nil) or (Source.Get('system','')<>'gitlab') or
+       not TryStrToInt64(Source.Get('recordId',''),Result) or
+       (Result<1) or (Result>9007199254740991) then Result:=0;
+  end;
+
   procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
   var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;
     State, StartDay, EndDay:string;
+    PlanID, Candidate:Int64;
+    Used:TStringList;
+    N:Integer;
   begin
     if ID='' then Exit;
     Data:=Board.Get(CollectionName,TJSONArray(nil));
@@ -1956,7 +1969,30 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
       Source:=Data.Objects[K];
       if Source.Get('_id','')<>ID then Continue;
       State:=Source.Get('state','');
-      Target:=TJSONObject.Create(['id',K+1,'iid',K+1,'title',Source.Get('name','')]);
+      PlanID:=0;
+      Used:=TStringList.Create;
+      try
+        for N:=0 to Data.Count-1 do
+        begin
+          Candidate:=SourcePlanningID(Data.Objects[N]);
+          if (Candidate=0) or (Used.IndexOfName(IntToStr(Candidate))>=0) then Continue;
+          Used.Add(IntToStr(Candidate)+'='+IntToStr(N));
+          if N=K then PlanID:=Candidate;
+        end;
+        if PlanID=0 then
+        begin
+          Candidate:=1;
+          for N:=0 to K do
+          begin
+            PlanID:=SourcePlanningID(Data.Objects[N]);
+            if (PlanID>0) and (Used.Values[IntToStr(PlanID)]=IntToStr(N)) then Continue;
+            while Used.IndexOfName(IntToStr(Candidate))>=0 do Inc(Candidate);
+            PlanID:=Candidate;
+            Inc(Candidate);
+          end;
+        end;
+      finally Used.Free; end;
+      Target:=TJSONObject.Create(['id',PlanID,'iid',PlanID,'title',Source.Get('name','')]);
       Issue.Add(PropertyName,Target);
       if Sprint then
       begin

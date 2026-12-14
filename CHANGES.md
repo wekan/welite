@@ -2,6 +2,8 @@
 
 ## Git issue import
 
+- GitLab exports retain original numeric iteration and milestone IDs when Scrum is selected. Issues sharing an assignment export the same planning ID. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/bb0371cb0f6d646bb098eda87f86581802757c2d).
+
 - GitLab task completion round-trips through the Tasks custom field, including zero completed tasks. Exports omit it when custom fields are deselected or the issue has no task counts. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/4d8ec48c356c52eba299af8a97af7deca772f00c).
 
 - GitLab issue weight round-trips through the numeric Weight custom field, including zero. Exports omit it when custom fields are deselected or the issue has no weight. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/376a860fbe5234d79a7d2e849c51760a584ebb9a).
