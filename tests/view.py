@@ -333,6 +333,10 @@ def http_checks(server, tmp, backend):
             for mime, payload, expected in [
                 ('application/pdf', pdf_bytes, pdf_matches),
                 ('application/octet-stream', pdf_bytes, pdf_matches),
+                ('application/octet-stream', sample_pdf(
+                    b'PDF indexed quartz', rb'Second page zircon caf\351',
+                    win_ansi=True, preamble=b' ' * 128 + b'\n',
+                ), pdf_matches),
                 ('application/pdf', sample_pdf(b''), []),
                 ('application/pdf', image_only_pdf(), []),
                 ('application/pdf', b'PDF indexed quartz on a non-PDF upload', []),
