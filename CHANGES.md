@@ -2,6 +2,8 @@
 
 ## String Template regex
 
+- Portable String Template regex supports fixed nested repeats with literal branches that can match empty. The Pascal suite passed with PCRE2 loading disabled, and the shared case passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/c656a96b594e15291dcb0bbbc84ce336dae5f791).
+
 - Wide nullable String Template repeats can use the number of viable start positions to limit expansion when the shortest branch gives an overly broad bound. The shared short-suffix regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/e7f2593b9dd8ce551f907c6c81249ef4d66f949f).
 
 - Portable String Template regex accepts zero-minimum and open-ended quantifiers on nested noncapturing alternatives whose branches consume text, within the existing work budget. The Pascal suite passed with PCRE2 loading disabled and the shared open-ended case passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/6c1b61b90034501868351ec9001bb100c98e3294).
