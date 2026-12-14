@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Allow sidebar edits to filters loaded from board links. The focused test passed in both apps on macOS WebKit and verifies removing a linked member filter and switching a linked label from included to excluded.
+
 - Support member usernames and label names in board filter links. Unknown values clear only the affected filter. The new browser case and all three existing assignee URL cases passed in both apps on macOS WebKit.
 
 - Keep assignee username filters after refreshing a board. Both apps resolve the signed-in member and other active members by username, and clear unknown assignee filters. All three WeKan regression cases passed in both apps on macOS WebKit.
