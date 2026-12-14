@@ -2382,11 +2382,13 @@ end;
 function PivotalBoard(Board:TJSONObject):string;
 const Months:array[1..12] of string=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec');
 var Lines,ListNames,UserNames,LabelNames,Owners,Notes,Steps:TStringList;
-  Cards,Comments,Items,Definitions,Sprints:TJSONArray; Card,Entry,Fields,IterationNumbers:TJSONObject; Values:TJSONData;
+  Cards,Comments,Items,Definitions,Sprints:TJSONArray; Card,Entry,Fields,IterationNumbers,ReservedIterations,IterationLabels:TJSONObject; Values:TJSONData;
   Rows,Iterations:array of TJSONObject; Cells:TStringArray;
   I,J,Count,MaxOwners,MaxNotes,MaxSteps,Width,Offset,OwnerOffset,Iteration,IterationCount:Integer;
   Id,Title,State,Kind,Labels,Name,Key,Creator,Priority,Points,Accepted,Deadline,StartDay,EndDay:string;
   HasIterations:Boolean; PriorityPattern,Commas:TRegExpr; Decimal:TFormatSettings; Number:Double;
+
+  IterationNumber,NextIteration:Int64; IterationLabel:string;
 
   function DateText(const Value:string):string;
   var At:TDateTime; Year,Month,Day:Word;
@@ -2440,6 +2442,8 @@ begin
   PriorityPattern:=TRegExpr.Create('(?i)^p[0-3] - \S.*$');
   Commas:=TRegExpr.Create('\s*,\s*');
   IterationNumbers:=TJSONObject.Create;
+  ReservedIterations:=TJSONObject.Create;
+  IterationLabels:=TJSONObject.Create;
   try
     Lines.LineBreak:=#13#10;
     ListNames.CaseSensitive:=True; UserNames.CaseSensitive:=True; LabelNames.CaseSensitive:=True;
@@ -2459,9 +2463,30 @@ begin
       begin
         Entry:=Sprints.Objects[I];
         if Entry.Get('state','')='cancelled' then Continue;
+        IterationLabel:=Entry.Get('pivotalIteration','');
+        if TryStrToInt64(IterationLabel,IterationNumber) and (IterationNumber>0) and
+          (IterationNumber<=9007199254740991) and (IntToStr(IterationNumber)=IterationLabel) and
+          (ReservedIterations.Find(IterationLabel)=nil) then
+        begin
+          ReservedIterations.Add(IterationLabel,True);
+          IterationLabels.Add(Entry.Get('_id',''),IterationLabel);
+        end;
+      end;
+      NextIteration:=1;
+      for I:=0 to Sprints.Count-1 do
+      begin
+        Entry:=Sprints.Objects[I];
+        if Entry.Get('state','')='cancelled' then Continue;
         Iterations[IterationCount]:=Entry;
         Inc(IterationCount);
-        IterationNumbers.Add(Entry.Get('_id',''),IterationCount);
+        Id:=Entry.Get('_id','');
+        IterationNumbers.Add(Id,IterationCount);
+        if IterationLabels.Find(Id)=nil then
+        begin
+          while ReservedIterations.Find(IntToStr(NextIteration))<>nil do Inc(NextIteration);
+          IterationLabels.Add(Id,IntToStr(NextIteration));
+          Inc(NextIteration);
+        end;
       end;
     end;
     HasIterations:=False;
@@ -2535,7 +2560,7 @@ begin
         if Iteration>0 then
         begin
           Entry:=Iterations[Iteration-1];
-          Cells[11]:=IntToStr(Iteration);
+          Cells[11]:=IterationLabels.Get(Entry.Get('_id',''),'');
           StartDay:=Entry.Get('plannedStart','');
           EndDay:=Entry.Get('plannedEnd','');
           if (StartDay='') or (EndDay='') or (Copy(StartDay,1,10)<=Copy(EndDay,1,10)) then
@@ -2552,7 +2577,7 @@ begin
       AddCsvRow(Lines,Cells,Width,'=');
     end;
     Result:=Lines.Text;
-  finally IterationNumbers.Free; Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free;
+  finally IterationLabels.Free; ReservedIterations.Free; IterationNumbers.Free; Commas.Free; PriorityPattern.Free; Steps.Free; Notes.Free; Owners.Free;
     LabelNames.Free; UserNames.Free; ListNames.Free; Lines.Free;
   end;
 end;
