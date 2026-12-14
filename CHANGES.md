@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List headers
 
-- Long list titles wrap within the header while the collapse and menu controls stay on the same row. The shared macOS WebKit tests verify English and Arabic board layouts and confirm that the menu remains usable.
+- Long list titles wrap within the header while the collapse and menu controls stay on the same row. The shared macOS WebKit tests verify English and Arabic board layouts and confirm that the menu remains usable. The rename textarea also stays within the title column, and the same tests save a renamed list.
 
 ## Card links
 
