@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Attachment upload History
 
+- Cover changes show the previous and new filenames in card History. The shared macOS WebKit test passed in both apps.
+
 - Undo, redo and restore card covers from History. A saved cover must still be a live image on the card. The shared macOS WebKit cover regression passed in both apps.
 
 - Setting or clearing a card cover records the previous and new cover in History. The shared macOS WebKit cover regression passed in both apps.

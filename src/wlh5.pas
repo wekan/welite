@@ -18522,6 +18522,19 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
       ' AND userId=u.id AND isActive=1);');
     if (Length(Names) = 1) and (Names[0][0] <> '') then Result := Names[0][0];
   end;
+  function CoverName(Snapshot:TJSONData):string;
+  var Id,BoardId,CardId:string; Names:TWLRows;
+  begin
+    Result:=#$E2#$80#$94;
+    if not (Snapshot is TJSONObject) then Exit;
+    Id:=TJSONObject(Snapshot).Get('value','');
+    BoardId:=Row.Get('boardId','');
+    CardId:=Row.Get('entityId','');
+    if (Id='') or (BoardId='') or (CardId='') or (Pos(#0,Id+BoardId+CardId)>0) then Exit;
+    Names:=Db.Query('SELECT name FROM attachments WHERE id='+QuotedStr(Id)+
+      ' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+';');
+    if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
+  end;
   function ChecklistLocationName(Snapshot:TJSONData; WholeChecklist:Boolean):string;
   var Position:TJSONData; ChecklistId,CardId,BoardId,SelectTitle,ChecklistScope:string; Names:TWLRows;
   begin
@@ -18604,6 +18617,8 @@ begin
       Exit;
     end;
   end;
+  if (Row.Get('entityType','')='card') and (Row.Get('group','')='attachments') and (Values.Get('field','')='coverId') then
+    Exit(CoverName(Row.Find('previousContent'))+' '#$E2#$86#$92' '+CoverName(Values));
   if (Row.Get('entityType','')='checklistItem') and (Values.Get('field','')='checklistPosition') then
     Exit(ChecklistLocationName(Row.Find('previousContent'),False)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,False));
   if (Row.Get('entityType','')='checklist') and (Values.Get('field','')='checklistCard') then
