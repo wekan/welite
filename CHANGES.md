@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Return the WeKan error code for invalid linked-card sources. Shared macOS WebKit coverage verifies creating a same-board mirror through REST and rejecting a mirror as the source of a second link.
+
 - Verify card-number allocation when adding cards from the browser. Shared macOS WebKit coverage checks that a board with an older counter and an existing card numbered 500 assigns 501 and 502 to the next two cards.
 
 - Apply the webhook pause setting to HTML4 board navigation and direct editor requests. The macOS WebKit regression verifies that the board hides the editor entry, the authenticated editor returns 404 while paused, and the same session can open it again after re-enabling webhooks. The HTML4 test runs with JavaScript disabled.

@@ -21844,7 +21844,7 @@ begin
   Scope:=Scope+' AND boardId='+QuotedStr(Source)+' AND archived=0 AND deletedAt IS NULL AND '+
     'COALESCE(linkedId,'''')='''' AND type NOT IN (''template-card'',''cardType-linkedCard'',''cardType-linkedBoard'')';
   Rows:=Db.Query('SELECT 1 WHERE '+Placement+' AND EXISTS(SELECT 1 FROM cards WHERE '+Scope+');');
-  if Length(Rows)<>1 then begin SendError(Response,400,'Invalid linked card');Exit;end;
+  if Length(Rows)<>1 then begin SendJson(Response,'{"error":"invalid-linked-card"}',400);Exit;end;
   Permission:=WritePermission(Source)+' AND '+WritePermission(BoardId);
   Id:=NewId;Stamp:=QuotedStr(NowIso);
   Sql:='BEGIN IMMEDIATE; '+Bindings+'SELECT CASE WHEN '+Permission+' AND '+Placement+
