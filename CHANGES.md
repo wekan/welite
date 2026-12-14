@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Offer an Accessibility statement draft. The editor inserts section prompts into empty content and preserves existing text. All four shared Support and Accessibility tests passed in both apps on macOS WebKit.
+
 - Edit the Accessibility statement from Admin Appearance. Site admins can enable the statement and save its title and content. All four shared Support and Accessibility tests passed in both apps on macOS WebKit, including refusal of a regular member’s save.
 
 - Link to Accessibility from the board sidebar. The shared macOS WebKit tests passed in both apps and verify that the sidebar link opens the enabled statement and is absent when the statement is disabled.

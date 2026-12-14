@@ -1427,7 +1427,8 @@ begin
     IfThen(Enabled,' checked','')+'> '+E(Words.Text('accessibility-page-enabled','Accessibility page enabled'))+
     '</label><label>'+E(Words.Text('accessibility-title','Accessibility title'))+'<input name="title" value="'+HtmlAttr(Title)+
     '"></label><label>'+E(Words.Text('accessibility-content','Accessibility content'))+'<textarea name="body">'+
-    E(Body)+'</textarea></label><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
+    E(Body)+'</textarea></label><button class="js-accessibility-draft" type="button">'+
+    E(Words.Text('legal-privacy-draft','Insert draft'))+'</button><button type="submit">'+E(Words.Text('save','Save'))+'</button></form>';
 end;
 
 function AppearanceContent(Db: TWLDb; Words: TWLTranslator): string;

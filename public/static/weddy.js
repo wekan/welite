@@ -63,6 +63,25 @@ window.__meteor_runtime_config__ = window.__meteor_runtime_config__ || {
   // itself in it and skips the server's echo of the same change - a second
   // refresh replaced what the member was already pointing at. A script's own
   // call (callAsync) does not name the page: it relies on the refresh.
+  up.on('click', '.js-accessibility-draft', function (event, button) {
+    var body = button.form.elements.body;
+    if (body.value.trim()) return;
+    body.value = [
+      '# Accessibility statement', '',
+      '[Name the organization and the site this statement covers.]', '',
+      '## Compliance status', '',
+      '[Describe the standard evaluated, the outcome and the scope of the evaluation.]', '',
+      '## Known accessibility barriers', '',
+      '[Describe known barriers and any available workarounds.]', '',
+      '## Feedback and contact', '',
+      '[Provide a contact address or form and explain how reports are handled.]', '',
+      '## Enforcement procedure', '',
+      '[Identify the applicable escalation or enforcement contact.]', '',
+      '## Preparation and review', '',
+      '[Enter the assessment method and the preparation and review dates.]'
+    ].join('\n');
+    body.focus();
+  });
   up.on('submit', 'form.js-admin-support', function (event, form) {
     event.preventDefault();
     var submit = form.querySelector('button[type="submit"]');
