@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Render the Flowtime minicard icon. Shared macOS WebKit coverage verifies that enabled Flowtime badges show a lightning icon and interruption count while the timer is active.
+
 - Render at-risk minicard warning icons. Shared macOS WebKit coverage verifies that overdue cards show a warning triangle and completing the due date removes it.
 
 - Render class-of-service and WSJF minicard icons. The shared macOS WebKit test passed in both apps for regular cards and readable linked cards.
