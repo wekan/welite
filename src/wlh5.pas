@@ -18522,17 +18522,24 @@ var Value, Document, Item: TJSONData; NumberFormat: TFormatSettings; Lists: TWLR
       ' AND userId=u.id AND isActive=1);');
     if (Length(Names) = 1) and (Names[0][0] <> '') then Result := Names[0][0];
   end;
-  function CoverName(Snapshot:TJSONData):string;
-  var Id,BoardId,CardId:string; Names:TWLRows;
+  function ImageName(Snapshot:TJSONData; Background:Boolean):string;
+  const Prefix='/cdn/storage/attachments/';
+  var Id,BoardId,CardId,Scope:string; Names:TWLRows;
   begin
     Result:=#$E2#$80#$94;
     if not (Snapshot is TJSONObject) then Exit;
     Id:=TJSONObject(Snapshot).Get('value','');
     BoardId:=Row.Get('boardId','');
     CardId:=Row.Get('entityId','');
-    if (Id='') or (BoardId='') or (CardId='') or (Pos(#0,Id+BoardId+CardId)>0) then Exit;
-    Names:=Db.Query('SELECT name FROM attachments WHERE id='+QuotedStr(Id)+
-      ' AND boardId='+QuotedStr(BoardId)+' AND cardId='+QuotedStr(CardId)+';');
+    if Background then
+    begin
+      if Copy(Id,1,Length(Prefix))<>Prefix then Exit;
+      Id:=Copy(Id,Length(Prefix)+1,MaxInt);
+    end;
+    if (Id='') or (BoardId='') or (Pos(#0,Id+BoardId+CardId)>0) then Exit;
+    Scope:='id='+QuotedStr(Id)+' AND boardId='+QuotedStr(BoardId);
+    if not Background then Scope:=Scope+' AND cardId='+QuotedStr(CardId);
+    Names:=Db.Query('SELECT name FROM attachments WHERE '+Scope+';');
     if (Length(Names)=1) and (Names[0][0]<>'') then Result:=Names[0][0];
   end;
   function ChecklistLocationName(Snapshot:TJSONData; WholeChecklist:Boolean):string;
@@ -18618,7 +18625,9 @@ begin
     end;
   end;
   if (Row.Get('entityType','')='card') and (Row.Get('group','')='attachments') and (Values.Get('field','')='coverId') then
-    Exit(CoverName(Row.Find('previousContent'))+' '#$E2#$86#$92' '+CoverName(Values));
+    Exit(ImageName(Row.Find('previousContent'),False)+' '#$E2#$86#$92' '+ImageName(Values,False));
+  if (Row.Get('entityType','')='board') and (Row.Get('group','')='attachments') and (Values.Get('field','')='backgroundImageURL') then
+    Exit(ImageName(Row.Find('previousContent'),True)+' '#$E2#$86#$92' '+ImageName(Values,True));
   if (Row.Get('entityType','')='checklistItem') and (Values.Get('field','')='checklistPosition') then
     Exit(ChecklistLocationName(Row.Find('previousContent'),False)+' '#$E2#$86#$92' '+ChecklistLocationName(Values,False));
   if (Row.Get('entityType','')='checklist') and (Values.Get('field','')='checklistCard') then
