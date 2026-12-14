@@ -24029,7 +24029,19 @@ end;
 
 function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, At: string;
   Remove: Boolean; out Error: string): Integer;
-var Input: TJSONData; Literal: string;
+var Input: TJSONData; Literal, TableName, EntityType, EntityId, Guard: string;
+  Rows: TWLRows; Before, After: TJSONObject;
+  function Snapshot(const Value: string): TJSONObject;
+  var Stamp: TDateTime;
+  begin
+    Result := TJSONObject.Create(['field', 'dueAt']);
+    if TryISO8601ToDate(Value, Stamp, True) then
+    begin
+      Result.Add('value', DateTimeToUnix(Stamp, True) * 1000 + MilliSecondOf(Stamp));
+      Result.Add('isDate', True);
+    end
+    else Result.Add('value', TJSONNull.Create);
+  end;
 begin
   if ChecklistId = '' then begin Error := 'Checklist not found'; Exit(404); end;
   Result := ViewChecklistScope(T, UserId, BoardId, CardId, ChecklistId, ItemId, Error);
@@ -24045,7 +24057,30 @@ begin
       begin Error := 'Invalid checklist deadline'; Exit(400); end;
     finally Input.Free; end;
   end;
-  Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'dueAt', Literal, Error);
+  TableName := IfThen(ItemId = '', 'checklists', 'checklist_items');
+  EntityType := IfThen(ItemId = '', 'checklist', 'checklistItem');
+  EntityId := IfThen(ItemId = '', ChecklistId, ItemId);
+  Rows := T.Db.Query('SELECT dueAt FROM ' + TableName + ' WHERE id=' + QuotedStr(EntityId) + ';');
+  if Length(Rows) <> 1 then begin Error := 'Checklist entry not found'; Exit(404); end;
+  Guard := 'SELECT CASE WHEN EXISTS(SELECT 1 FROM ' + TableName + ' WHERE id=' + QuotedStr(EntityId) +
+    ' AND COALESCE(dueAt,'''')=' + QuotedStr(Rows[0][0]) + ') THEN 1 ELSE json(''Checklist deadline changed'') END; ';
+  Before := Snapshot(Rows[0][0]);
+  if Remove then After := Snapshot('')
+  else After := Snapshot(Copy(Literal, 2, Length(Literal) - 2));
+  try
+    if Before.AsJSON = After.AsJSON then Exit(200);
+    Result := WriteViewChecklistField(T, BoardId, CardId, ChecklistId, ItemId, 'dueAt', Literal, Error, '', Guard);
+    if Result = 200 then
+      try
+        RecordHistoryRow(T.Db, UserId, BoardId, EntityType, EntityId, 'checklists', 'edited',
+          Before, After, '', '', CardId);
+      except
+        // History never fails the edit it records.
+      end;
+  finally
+    Before.Free;
+    After.Free;
+  end;
 end;
 
 function AssignViewChecklistItem(const T: TWLTenant; const UserId, BoardId, CardId, ChecklistId, ItemId, Assignee: string;

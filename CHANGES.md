@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Checklist deadline History
+
+- Setting or clearing a checklist or item deadline from card details records both values in History. The shared macOS WebKit test passed in both apps.
+
 ## Checklist minicard visibility
 
 - Card details now let users toggle whether a checklist appears on the minicard. History records the change and can restore it. All eight shared checklist History tests passed in macOS WebKit in both apps, covering checklist and item titles, item completion, visibility and bulk edit summaries. The regression checks that checklist items appear after enabling the option, disappear after disabling it, and return after a History restore. Undo and redo also restore the expected minicard visibility.

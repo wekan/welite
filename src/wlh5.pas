@@ -18605,7 +18605,8 @@ begin
       end;
     end;
   end;
-  if ((Row.Get('entityType', '') = 'card') and (Row.Get('group', '') = 'dates') and
+  if ((Values.Get('field', '') = 'dueAt') and MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem'])) or
+    ((Row.Get('entityType', '') = 'card') and (Row.Get('group', '') = 'dates') and
     MatchStr(Values.Get('field', ''), ['receivedAt', 'startAt', 'dueAt', 'endAt'])) or
     ((Row.Get('group', '') = 'lifecycle') and (Values.Get('field', '') = 'deletedAt') and
       MatchStr(Row.Get('entityType', ''), ['card', 'list', 'swimlane'])) then
@@ -18990,7 +18991,9 @@ begin
                 'swimlane': GroupLabel := Words.Text('swimlane', 'Swimlane');
               end;
             'receivedAt', 'startAt', 'dueAt', 'endAt':
-              if Row.Get('entityType', '') = 'card' then
+              if (RowField = 'dueAt') and MatchStr(Row.Get('entityType', ''), ['checklist', 'checklistItem']) then
+                GroupLabel := Words.Text('card-due', 'Due')
+              else if Row.Get('entityType', '') = 'card' then
                 case Values.Get('field', '') of
                   'receivedAt': GroupLabel := Words.Text('card-received', 'Received');
                   'startAt': GroupLabel := Words.Text('card-start', 'Start');
