@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Verify atomic Board View REST updates](https://github.com/wekan/weddy/commit/6662a6225d5eade0589f870f638b80325dd09254). Both apps save list width, defaults, visibility and order together and preserve all previous settings when a combined request attempts to hide the active default.
+
 - [Advertise supported Board View REST settings keys](https://github.com/wekan/weddy/commit/bfc457de643800adeddb8a2d042746940a60ac7e). Shared coverage verifies that the keys, order and visibility settings describe the same views and that each endpoint accepts its own settings snapshot.
 
 - [Verify stale Board View REST revisions are rejected](https://github.com/wekan/weddy/commit/e11bed660ed358fe18a346e36a81f3001a959bb7). Both apps return HTTP 412 for a stale If-Match header and preserve the more recently saved default.
