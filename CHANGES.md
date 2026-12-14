@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Display the configured Support page heading. The shared Support tests passed in both apps on macOS WebKit and verify the visible heading and private title visibility.
+
 - Verify private Support responses omit the configured title and text. The shared Support tests passed in both apps on macOS WebKit. Signed-out responses show the sign-in message and omit the private title and text.
 
 - Show a message when Support content is empty. The shared Support tests passed in both apps on macOS WebKit.

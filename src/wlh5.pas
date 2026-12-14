@@ -19940,7 +19940,7 @@ begin
     Response.Code:=200;
     Response.ContentType:='text/html; charset=utf-8';
     Response.Content:=LanguagePage(Response,Language,Title,
-      '<main class="support-page"><div class="support-page-content">'+Body+'</div></main>');
+      '<main class="support-page"><h1>'+E(Title)+'</h1><div class="support-page-content">'+Body+'</div></main>');
     Response.SendContent;
   finally Settings.Free; Words.Free; end;
 end;
