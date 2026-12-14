@@ -2,7 +2,7 @@
 
 ## PDF search indexing
 
-- The macOS PDFKit test verifies that accented text across two pages is returned at the exact UTF-8 byte limit and rejected when the limit is one byte smaller.
+- The macOS PDFKit test verifies that accented text on either side of a blank page is joined with one newline and returned at the exact UTF-8 byte limit and rejected when the limit is one byte smaller.
 
 - The macOS PDF indexing test verifies that a timed-out extractor discards partial text and removes its temporary input.
 
