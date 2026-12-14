@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Edit Class of Service in opened cards. Shared macOS WebKit coverage verifies editing all four Flow fields together, refusing a second open Expedite card, and freeing the Expedite slot by clearing the first card.
+
 - Edit WSJF components in opened cards. Shared macOS WebKit coverage verifies score recalculation on the card and minicard, clearing an individual component, and rejection of off-scale values.
 
 - Edit MoSCoW priority in opened cards. Shared macOS WebKit coverage verifies all four priorities, clearing the priority, minicard updates, and rejection of an invalid value.

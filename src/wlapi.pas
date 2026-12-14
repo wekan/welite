@@ -25276,6 +25276,7 @@ begin
   if Result<>200 then Exit;
   Field:='blocked'; Flag:='allowsBlockedOnCard';
   if Part='moscow' then begin Field:='moscow'; Flag:='allowsMoscowOnCard';end;
+  if Part='class' then begin Field:='classOfService'; Flag:='allowsClassOfServiceOnCard';end;
   if Copy(Part,1,5)='wsjf-' then begin Field:='wsjf'; Flag:='allowsWsjfOnCard';end;
   if Length(T.Db.Query('SELECT 1 FROM boards WHERE id='+QuotedStr(BoardId)+
     ' AND json_extract(settings_json,'+QuotedStr('$.'+Flag)+')=1;'))<>1 then
@@ -25311,6 +25312,10 @@ begin
     Extra:='json_set('+Extra+',''$.flow.blockedReason'','+QuotedStr(Trim(Value))+')';
     Scope:=Scope+' AND json_type(extra_json,''$.flow.blocked'')=''true''';
   end
+  else if (Part='class') and (Value='') then
+    Extra:='json_remove(extra_json,''$.flow.classOfService'')'
+  else if (Part='class') and ((Value='standard') or (Value='fixed-date') or (Value='expedite') or (Value='intangible')) then
+    Extra:='json_set('+Extra+',''$.flow.classOfService'','+QuotedStr(Value)+')'
   else if (Part='moscow') and (Value='') then
     Extra:='json_remove(extra_json,''$.flow.moscow'')'
   else if (Part='moscow') and ((Value='must') or (Value='should') or (Value='could') or (Value='wont')) then
@@ -25332,8 +25337,17 @@ begin
   else begin Error:='Invalid Flow field value';Exit(400);end;
   if Length(T.Db.Query('SELECT 1 WHERE '+Permission+';'))<>1 then
   begin Error:='Card access forbidden';Exit(403);end;
+  if (Part='class') and (Value='expedite') then
+    Scope:=Scope+' AND (json_extract(extra_json,''$.flow.classOfService'')=''expedite'' OR NOT EXISTS('+
+      'SELECT 1 FROM cards other WHERE other.boardId='+QuotedStr(TargetBoard)+' AND other.id<>'+QuotedStr(TargetCard)+
+      ' AND other.archived=0 AND other.deletedAt IS NULL AND COALESCE(other.dueComplete,0)=0'+
+      ' AND json_extract(other.extra_json,''$.flow.classOfService'')=''expedite''))';
   if not T.Db.Exec('UPDATE cards SET extra_json='+Extra+' WHERE '+Scope+' AND ('+Permission+');') then
   begin Error:='Could not save Flow field';Exit(500);end;
+  if (Part='class') and (Value='expedite') and (Length(T.Db.Query('SELECT 1 FROM cards WHERE id='+
+    QuotedStr(TargetCard)+' AND boardId='+QuotedStr(TargetBoard)+
+    ' AND json_extract(extra_json,''$.flow.classOfService'')=''expedite'';'))<>1) then
+  begin Error:='expedite-limit';Exit(409);end;
   Result:=200;
 end;
 

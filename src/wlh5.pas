@@ -5688,6 +5688,14 @@ begin
     begin
       Site := GetJSON(Raw);
       try
+        Setting := Site.FindPath('cardFieldStates.blocked');
+        if (Setting is TJSONBoolean) and not Setting.AsBoolean then Result.Blocked := False;
+        Setting := Site.FindPath('cardFieldStates.classOfService');
+        if (Setting is TJSONBoolean) and not Setting.AsBoolean then Result.ClassOfService := False;
+        Setting := Site.FindPath('cardFieldStates.moscow');
+        if (Setting is TJSONBoolean) and not Setting.AsBoolean then Result.Moscow := False;
+        Setting := Site.FindPath('cardFieldStates.wsjf');
+        if (Setting is TJSONBoolean) and not Setting.AsBoolean then Result.WSJF := False;
         Setting := Site.FindPath('cardFieldStates.minicardMenu');
         if (Setting <> nil) and (Setting.JSONType = jtBoolean) and not Setting.AsBoolean then Result.Menu := False;
         Setting := Site.FindPath('cardFieldStates.listTitle');
@@ -6062,6 +6070,49 @@ begin
   else if Blocked then Result:=Result+'<span class="card-flow-blocked-text">'+Title+' '+E(Rows[0][1])+'</span>';
   if Blocked and (Rows[0][2]<>'') then Result:=Result+'<time class="card-flow-blocked-since" datetime="'+
     HtmlAttr(Rows[0][2])+'">'+E(Rows[0][2])+'</time>';
+  Result:=Result+'</div>';
+end;
+
+function CardClassOfServiceMarkup(Db:TWLDb; Words:TWLTranslator; const UserId,BoardId,CardId:string; Writable:Boolean):string;
+const Choices:array[0..3] of string=('standard','fixed-date','expedite','intangible');
+var SourceBoard,SourceCard,Title,Url,Raw,Value,Choice:string; Rows:TWLRows; Site,Setting:TJSONData;
+begin
+  Result:='';
+  if not BoardSettingFlag(Db,BoardId,'allowsClassOfServiceOnCard',False) then Exit;
+  Raw:=SharedFirstDocument(Db,'settings');
+  if Raw<>'' then
+  begin
+    Site:=GetJSON(Raw);
+    try
+      Setting:=Site.FindPath('cardFieldStates.classOfService');
+      if (Setting is TJSONBoolean) and not Setting.AsBoolean then Exit;
+    finally Site.Free;end;
+  end;
+  if not ViewCardSource(Db,BoardId,CardId,SourceBoard,SourceCard) then Exit;
+  if not (BoardCanRead(Db,UserId,SourceBoard) or
+    (AssignedOnlyMember(Db,UserId,SourceBoard) and CardAssignedTo(Db,UserId,SourceBoard,SourceCard))) then Exit;
+  Rows:=Db.Query('SELECT json_extract(extra_json,''$.flow.classOfService'') FROM cards WHERE id='+QuotedStr(SourceCard)+
+    ' AND boardId='+QuotedStr(SourceBoard)+';');
+  if Length(Rows)<>1 then Exit;
+  Value:=Rows[0][0];
+  Title:=Words.Text('class-of-service','Class of service');
+  Url:='/b/'+HtmlAttr(HTTPEncode(BoardId))+'/cards/'+HtmlAttr(HTTPEncode(CardId))+'/flow/class';
+  Result:='<div class="card-details-item card-details-item-flow-class"><h3 class="card-details-item-title">'+E(Title)+'</h3>';
+  if Writable and BoardCanWrite(Db,UserId,SourceBoard) then
+  begin
+    Result:=Result+'<form method="post" action="'+Url+'">'+
+      '<select class="js-card-flow-class" name="class" aria-label="'+
+      HtmlAttr(Title)+'" data-expedite-limit="'+HtmlAttr(Words.Text('expedite-limit',
+        'Only one open card of a board can be Expedite at a time.'))+'" data-error="'+HtmlAttr(Words.Text('error','Error'))+
+        '"><option value="">-</option>';
+    for Choice in Choices do
+      Result:=Result+'<option value="'+Choice+'"'+IfThen(Value=Choice,' selected','')+'>'+
+        E(Words.Text('class-of-service-'+Choice,Choice))+'</option>';
+    Result:=Result+'</select></form>';
+  end
+  else
+    for Choice in Choices do
+      if Value=Choice then Result:=Result+'<span class="card-flow-value">'+E(Words.Text('class-of-service-'+Choice,Choice))+'</span>';
   Result:=Result+'</div>';
 end;
 
@@ -10107,6 +10158,7 @@ begin
     Sections := nil;
     PutSection(Sections, 'card', ListPickerSection(Db, Words, BoardId, CardId, Card[0][8], Card[0][9], Writable) +
       CardBlockedMarkup(Db, Words, S.UserId, BoardId, CardId, Writable) +
+      CardClassOfServiceMarkup(Db, Words, S.UserId, BoardId, CardId, Writable) +
       CardMoscowMarkup(Db, Words, S.UserId, BoardId, CardId, Writable) +
       CardWSJFMarkup(Db, Words, S.UserId, BoardId, CardId, Writable));
     // Swimlane, Show on Card: the swimlane the card is in.
@@ -17283,8 +17335,10 @@ begin
   if Length(R) = 1 then Result := Sha256Hex(R[0][0]) else Result := '';
 end;
 
+function SiteCardFieldSignature(Db:TWLDb):string; forward;
+
 function BoardSignature(Db: TWLDb; const BoardId: string): string;
-var R: TWLRows; B, AnnBody, AnnVersion, SiteRaw, Column, DateFormat: string; AnnOn, HideDateFormat: Boolean; Site, Fields: TJSONData;
+var R: TWLRows; B, AnnBody, AnnVersion, Column, DateFormat: string; AnnOn, HideDateFormat: Boolean;
 begin
   B := QuotedStr(BoardId);
   // A soft delete and its undo change neither modifiedAt nor archived: the
@@ -17318,14 +17372,20 @@ begin
   // Read both date-display settings from a single settings snapshot.
   SharedDateDisplaySettings(Db, DateFormat, HideDateFormat);
   Result := Result + '|' + RulesSignature(Db, BoardId) +
-    '|' + DateFormat + IfThen(HideDateFormat, '+', '-');
+    '|' + DateFormat + IfThen(HideDateFormat, '+', '-') + '|' + SiteCardFieldSignature(Db);
+end;
+
+function SiteCardFieldSignature(Db:TWLDb):string;
+var SiteRaw:string; Site,Fields:TJSONData;
+begin
+  Result:='';
   SiteRaw := SharedFirstDocument(Db, 'settings');
   if SiteRaw <> '' then
   begin
     Site := GetJSON(SiteRaw);
     try
       Fields := Site.FindPath('cardFieldStates');
-      if Fields <> nil then Result := Result + '|' + Fields.AsJSON;
+      if Fields <> nil then Result := Fields.AsJSON;
     finally Site.Free; end;
   end;
 end;
@@ -17335,7 +17395,7 @@ end;
 // open page of the board draws it again - another user's change, or a rule's.
 // The stream ends after five minutes; EventSource opens it again.
 procedure ServeLiveBoard(const T: TWLTenant; Response: TResponse; const BoardId, UserId: string; const Drawn, DrawnLinked, DrawnMovement: string);
-var Last, Now_, LastLinked, NowLinked, LastMovement, NowMovement: string; i: Integer; Line: string; Socket: TSocketStream; Waits: Boolean; B: Byte;
+var Last, Now_, LastLinked, NowLinked, LastMovement, NowMovement, LastSite, NowSite: string; i: Integer; Line: string; Socket: TSocketStream; Waits: Boolean; B: Byte;
 begin
   Response.Code := 200;
   Response.ContentType := 'text/event-stream';
@@ -17346,6 +17406,7 @@ begin
   if not (Response is TFPHTTPConnectionResponse) then begin Response.Content := ''; Response.SendContent; Exit; end;
   Socket := TLiveResponse(Response).Connection.Socket;
   Last := BoardSignature(T.Db, BoardId);
+  LastSite := SiteCardFieldSignature(T.Db);
   LastLinked := LinkedContextSignature(T.Db, BoardId, UserId);
   LastMovement := '';
   if DrawnMovement <> '' then LastMovement := MovementHistorySignature(T.Db, BoardId);
@@ -17376,13 +17437,15 @@ begin
       if not Waits then Sleep(1000)
       else if Socket.Read(B, 1) = 0 then Break;
       Now_ := BoardSignature(T.Db, BoardId);
+      NowSite := SiteCardFieldSignature(T.Db);
       NowLinked := LinkedContextSignature(T.Db, BoardId, UserId);
       NowMovement := '';
       if DrawnMovement <> '' then NowMovement := MovementHistorySignature(T.Db, BoardId);
-      if (NowLinked <> LastLinked) or (NowMovement <> LastMovement) then
+      if (NowLinked <> LastLinked) or (NowMovement <> LastMovement) or (NowSite <> LastSite) then
       begin
         LastLinked := NowLinked;
         LastMovement := NowMovement;
+        LastSite := NowSite;
         Last := Now_;
         Line := 'event: board-changed'#10'data: board-changed'#10#10;
         Socket.WriteBuffer(Line[1], Length(Line));
