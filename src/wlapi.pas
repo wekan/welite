@@ -2275,9 +2275,9 @@ const DefaultFields:array[0..1] of string=('defaultPublicBoardView','defaultPriv
   SupportedViews:array[0..9] of string=('board-view-swimlanes','board-view-table','board-view-cal',
     'board-view-calendar-mode','board-view-time','board-view-product-backlog','board-view-sprints',
     'board-view-sprint-report','board-view-velocity','board-view-multiboard-cal');
-var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation:string;
-  Body,Patch,Reply:TJSONObject; Field:TJSONData; Policy:TFieldPolicy;
-  Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I:Integer;
+var T:TWLTenant; UserId,BoardId,Scope,Permission,Raw,Revision,RevisionGuard,ViewPath,Mutation,ViewKey:string;
+  Body,Patch,Reply,Visibility,Entry:TJSONObject; Field,Value:TJSONData; Policy:TFieldPolicy;
+  Rows:TWLRows; Width:Int64; Ch:Char; ReadOk:Boolean; I,J:Integer; Defaults:array[0..1] of string;
 begin
   if not ApiTenant(aRequest,aResponse,T) then Exit;
   if not ApiAuth(T,aRequest,aResponse,UserId) then Exit;
@@ -2319,18 +2319,48 @@ begin
         begin SendError(aResponse,400,'Invalid defaultListWidth'); Exit; end;
         Patch.Add('defaultListWidth',Width);
       end;
+      Rows:=T.Db.Query('SELECT json_extract(settings_json,''$.defaultPublicBoardView''),'+
+        'json_extract(settings_json,''$.defaultPrivateBoardView''),'+
+      'COALESCE(json_extract(settings_json,''$.boardViewSettings''),''{}'') FROM boards WHERE '+Scope+';');
+      if Length(Rows)<>1 then begin SendError(aResponse,404,'Board not found'); Exit; end;
       Mutation:='settings_json';
       for I:=Low(DefaultFields) to High(DefaultFields) do
       begin
         Field:=Body.Find(DefaultFields[I]);
+        Defaults[I]:=Rows[0][I];
+        if not MatchStr(Defaults[I],SupportedViews) then Defaults[I]:='board-view-swimlanes';
         if Field=nil then Continue;
         if not (Field is TJSONString) or not MatchStr(Field.AsString,SupportedViews) then
         begin SendError(aResponse,400,'Unknown default board view'); Exit; end;
-        Patch.Add(DefaultFields[I],Field.AsString);
+        Defaults[I]:=Field.AsString;
+        Patch.Add(DefaultFields[I],Defaults[I]);
         ViewPath:='$.boardViewSettings."'+Field.AsString+'".'+VisibilityFields[I];
         Mutation:='json_set('+Mutation+','+QuotedStr(ViewPath)+',json(''true''))';
       end;
-      if Patch.Count=0 then
+      Field:=Body.Find('boardViewSettings');
+      if Field<>nil then
+      begin
+        if not (Field is TJSONObject) then
+        begin SendError(aResponse,400,'boardViewSettings must be an object'); Exit; end;
+        Visibility:=TJSONObject(Field);
+        for J:=0 to Visibility.Count-1 do
+        begin
+          ViewKey:=Visibility.Names[J];
+          if not MatchStr(ViewKey,SupportedViews) or not (Visibility.Items[J] is TJSONObject) then
+          begin SendError(aResponse,400,'Invalid board view settings entry'); Exit; end;
+          Entry:=TJSONObject(Visibility.Items[J]);
+          for I:=Low(VisibilityFields) to High(VisibilityFields) do
+          begin
+            Value:=Entry.Find(VisibilityFields[I]);
+            if Value=nil then Continue;
+            if (Value.JSONType<>jtBoolean) or ((ViewKey=Defaults[I]) and not Value.AsBoolean) then
+            begin SendError(aResponse,400,'Invalid visibility or attempted to hide the default view'); Exit; end;
+            ViewPath:='$.boardViewSettings."'+ViewKey+'".'+VisibilityFields[I];
+            Mutation:='json_set('+Mutation+','+QuotedStr(ViewPath)+',json('+QuotedStr(Value.AsJSON)+'))';
+          end;
+        end;
+      end;
+      if (Patch.Count=0) and (Mutation='settings_json') then
       begin SendError(aResponse,400,'No recognized board view settings in body'); Exit; end;
       if not T.Db.Exec('BEGIN IMMEDIATE; SELECT CASE WHEN '+Permission+' AND '+RevisionGuard+
         ' THEN 1 ELSE json(''Board settings permission changed'') END; UPDATE boards SET settings_json='+
@@ -2349,7 +2379,8 @@ begin
   try
     Rows:=T.Db.Query('SELECT json_type(settings_json,''$.autoWidth''),'+
       'json_extract(settings_json,''$.defaultListWidth''),'+
-      'json_extract(settings_json,''$.defaultPublicBoardView''),json_extract(settings_json,''$.defaultPrivateBoardView'') FROM boards WHERE '+Scope+';');
+      'json_extract(settings_json,''$.defaultPublicBoardView''),json_extract(settings_json,''$.defaultPrivateBoardView''),'+
+      'COALESCE(json_extract(settings_json,''$.boardViewSettings''),''{}'') FROM boards WHERE '+Scope+';');
     Revision:=ResourceRevision(T.Db,'boards',BoardId,RevisionGuard);
   finally ReadOk:=T.Db.EndRead; end;
   if not ReadOk then
@@ -2367,6 +2398,22 @@ begin
       if not MatchStr(Raw,SupportedViews) then Raw:='board-view-swimlanes';
       Reply.Add(DefaultFields[I],Raw);
     end;
+    Field:=nil;
+    try
+      try Field:=GetJSON(Rows[0][4]); except Field:=nil; end;
+      Visibility:=TJSONObject.Create;
+      Reply.Add('boardViewSettings',Visibility);
+      for ViewKey in SupportedViews do
+      begin
+        Entry:=TJSONObject.Create;
+        Visibility.Add(ViewKey,Entry);
+        Value:=nil;
+        if Field is TJSONObject then Value:=TJSONObject(Field).Find(ViewKey);
+        for I:=Low(VisibilityFields) to High(VisibilityFields) do
+          if Value is TJSONObject then Entry.Add(VisibilityFields[I],TJSONObject(Value).Get(VisibilityFields[I],True))
+          else Entry.Add(VisibilityFields[I],True);
+      end;
+    finally Field.Free; end;
     SendResourceRevision(aResponse,Reply.AsJSON,Revision);
   finally Reply.Free; end;
 end;
