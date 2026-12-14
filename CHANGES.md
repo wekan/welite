@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Verify restoration of the board activities section. The focused test passed in both apps on macOS WebKit and verifies that clearing the instance setting restores the Activities section while preserving the saved board preference.
+
 - Allow site admins to hide the board activities section. The focused test passed in both apps on macOS WebKit and verifies that the instance setting hides the board sidebar section while preserving each board’s saved setting.
 
 - Edit and display instance announcement titles. The focused test passed in both apps on macOS WebKit and verifies that a title-only edit redisplays a dismissed notice.
