@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## Taiga sprint export
+
+- Enabled the shared test verifying that dated sprints and card milestone links appear only when Scrum is selected. It passed in macOS WebKit in both apps.
+
 ## Bulk export
 
 - A shared macOS WebKit test verified distinct Excel worksheet names for bulk-exported boards whose titles differ only by letter case or become identical after truncation. The Unicode case verified that truncation and numbering keep emoji intact within the 31-unit worksheet name limit.
