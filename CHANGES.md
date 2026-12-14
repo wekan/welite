@@ -52,7 +52,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Keyboard and date History
 
-- Four shared macOS WebKit tests verified that undo restores a cleared Received, Start, Due or End timestamp and redo clears it again.
+- Four shared macOS WebKit tests verified that undo restores a cleared Received, Start, Due or End timestamp and redo clears it again. They also verified that undo removes a first assignment and redo restores its exact timestamp.
 
 - Four shared macOS WebKit tests verified that card History undo and redo recover the exact Received, Start, Due and End timestamps.
 
