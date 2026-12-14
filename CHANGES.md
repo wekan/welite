@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Board View menu
 
-- Board View uses two columns on desktop and one on narrow screens. Shared macOS WebKit tests verify English and Arabic layouts and open Time from the narrow menu. List Actions uses the same responsive columns. The shared test opens Set Width after switching to a narrow viewport. Swimlane Actions also adapts to the viewport. The shared test saves a swimlane color after switching to the narrow menu. Card Actions also adapts to the viewport. The shared test verifies the address passed to Copy Link from the narrow menu. Board Settings also adapts to the viewport. The shared test opens Date Settings from the narrow menu.
+- Board View uses two columns on desktop and one on narrow screens. Shared macOS WebKit tests verify English and Arabic layouts and open Time from the narrow menu. List Actions uses the same responsive columns. The shared test opens Set Width after switching to a narrow viewport. Swimlane Actions also adapts to the viewport. The shared test saves a swimlane color after switching to the narrow menu. Card Actions also adapts to the viewport. The shared test verifies the address passed to Copy Link from the narrow menu. Board Settings also adapts to the viewport. The shared test opens Date Settings from the narrow menu. Member Settings also switches between two columns and one. The shared test opens Edit Profile from the narrow menu.
 
 ## List headers
 

@@ -2025,7 +2025,7 @@ begin
         '<a class="board-header-btn js-toggle-page-sidebar" href="#" title="' + HtmlAttr(Words.Text('sidebar-open', 'Open Sidebar')) +
         '" aria-label="' + HtmlAttr(Words.Text('sidebar-open', 'Open Sidebar')) + '">&#9776;</a></div>', '') +
       // WeKan's memberMenuPopup: what the HTML5 view has of it.
-      '<template class="js-pop-over-template" data-pop="member-menu" data-title="' +
+      '<template class="js-pop-over-template" data-pop="member-menu" data-popup="memberMenuPopup" data-title="' +
       HtmlAttr(Words.Text('memberMenuPopup-title', 'Member Settings')) + '"><div class="header"><span class="header-title">' +
       E(Words.Text('memberMenuPopup-title', 'Member Settings')) + '</span><a class="close-btn js-close-pop-over" href="#" aria-label="' +
       HtmlAttr(Words.Text('close', 'Close')) + '">&times;</a></div><div class="content"><ul class="pop-over-list">' +
