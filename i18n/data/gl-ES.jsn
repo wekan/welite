@@ -3202,5 +3202,8 @@
   "board-activities": "Actividades do taboleiro",
   "board-member-list": "Lista de membros do taboleiro",
   "card-counter-list": "Contador de tarxetas por lista",
-  "board-creation-admin-only": "Só os administradores poden crear taboleiros"
+  "board-creation-admin-only": "Só os administradores poden crear taboleiros",
+  "filter-column-age": "Agochar tarxetas antigas dunha lista",
+  "filter-column-age-disabled": "Non agochar pola antigüidade na lista",
+  "filter-column-age-days": "Días nesta lista"
 }

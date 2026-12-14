@@ -3202,5 +3202,8 @@
   "board-activities": "Activitățile panoului",
   "board-member-list": "Lista membrilor panoului",
   "card-counter-list": "Contorul de carduri pe listă",
-  "board-creation-admin-only": "Numai administratorii pot crea panouri"
+  "board-creation-admin-only": "Numai administratorii pot crea panouri",
+  "filter-column-age": "Ascunde cardurile vechi dintr-o listă",
+  "filter-column-age-disabled": "Nu ascunde după vechimea în listă",
+  "filter-column-age-days": "Zile în această listă"
 }

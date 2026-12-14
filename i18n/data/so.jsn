@@ -3202,5 +3202,8 @@
   "board-activities": "Hawlaha sabuuradda",
   "board-member-list": "Liiska xubnaha sabuuradda",
   "card-counter-list": "Liiska tirinta kaararka",
-  "board-creation-admin-only": "Maamulayaasha oo kaliya ayaa samayn kara looxyo cusub"
+  "board-creation-admin-only": "Maamulayaasha oo kaliya ayaa samayn kara looxyo cusub",
+  "filter-column-age": "Qari kaararka duugoobay ee liiska",
+  "filter-column-age-disabled": "Ha qarin iyadoo lagu salaynayo muddada liiska",
+  "filter-column-age-days": "Maalmaha uu ku jiray liiskan"
 }

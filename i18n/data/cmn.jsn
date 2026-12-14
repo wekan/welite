@@ -3202,5 +3202,8 @@
   "board-activities": "看板动态",
   "board-member-list": "看板成员列表",
   "card-counter-list": "列表卡片计数",
-  "board-creation-admin-only": "只有管理员可以创建看板"
+  "board-creation-admin-only": "只有管理员可以创建看板",
+  "filter-column-age": "隐藏列表中的旧卡片",
+  "filter-column-age-disabled": "不按列表停留时间隐藏",
+  "filter-column-age-days": "在此列表中的天数"
 }

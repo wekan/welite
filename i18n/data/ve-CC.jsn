@@ -3202,5 +3202,8 @@
   "board-activities": "Ativitá del quadro",
   "board-member-list": "Lista dei membri del quadro",
   "card-counter-list": "Contador de łe schede inte ła lista",
-  "board-creation-admin-only": "Soło i aministradori i pol crear quadri"
+  "board-creation-admin-only": "Soło i aministradori i pol crear quadri",
+  "filter-column-age": "Scondi łe schede vecie inte na lista",
+  "filter-column-age-disabled": "No stà sconder in base al tenpo inte ła lista",
+  "filter-column-age-days": "Dì inte sta lista"
 }

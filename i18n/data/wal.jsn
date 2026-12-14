@@ -3202,5 +3202,8 @@
   "board-activities": "Bookkiyaa oosuwaata",
   "board-member-list": "Bookkiyaa yaraata mazgabaa",
   "card-counter-list": "Kaardiyaa qoodiyo mazgabaa",
-  "board-creation-admin-only": "Halaqati xalaala ooratha bordde medhanaw dandiyoosona"
+  "board-creation-admin-only": "Halaqati xalaala ooratha bordde medhanaw dandiyoosona",
+  "filter-column-age": "Mazgabaa giddon ceega kaardeta qotta",
+  "filter-column-age-disabled": "Mazgabaa giddon de’ida wodiyan kaardeta qottoppa",
+  "filter-column-age-days": "Ha mazgabaa giddon gallassata"
 }

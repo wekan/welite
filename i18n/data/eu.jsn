@@ -3202,5 +3202,8 @@
   "board-activities": "Arbelaren jarduerak",
   "board-member-list": "Arbeleko kideen zerrenda",
   "card-counter-list": "Txartel-kontagailua zerrendan",
-  "board-creation-admin-only": "Administratzaileek soilik sor ditzakete taulak"
+  "board-creation-admin-only": "Administratzaileek soilik sor ditzakete taulak",
+  "filter-column-age": "Ezkutatu zerrenda bateko txartel zaharrak",
+  "filter-column-age-disabled": "Ez ezkutatu zerrendako antzinatasunaren arabera",
+  "filter-column-age-days": "Egunak zerrenda honetan"
 }

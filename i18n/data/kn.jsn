@@ -3202,5 +3202,8 @@
   "board-activities": "ಫಲಕದ ಚಟುವಟಿಕೆಗಳು",
   "board-member-list": "ಫಲಕದ ಸದಸ್ಯರ ಪಟ್ಟಿ",
   "card-counter-list": "ಕಾರ್ಡ್ ಎಣಿಕೆ ಪಟ್ಟಿ",
-  "board-creation-admin-only": "ಆಡಳಿತಗಾರರು ಮಾತ್ರ ಬೋರ್ಡ್‌ಗಳನ್ನು ರಚಿಸಬಹುದು"
+  "board-creation-admin-only": "ಆಡಳಿತಗಾರರು ಮಾತ್ರ ಬೋರ್ಡ್‌ಗಳನ್ನು ರಚಿಸಬಹುದು",
+  "filter-column-age": "ಪಟ್ಟಿಯಲ್ಲಿನ ಹಳೆಯ ಕಾರ್ಡ್‌ಗಳನ್ನು ಮರೆಮಾಡಿ",
+  "filter-column-age-disabled": "ಪಟ್ಟಿಯಲ್ಲಿ ಕಳೆದ ಸಮಯದ ಆಧಾರದಲ್ಲಿ ಮರೆಮಾಡಬೇಡಿ",
+  "filter-column-age-days": "ಈ ಪಟ್ಟಿಯಲ್ಲಿ ಕಳೆದ ದಿನಗಳು"
 }

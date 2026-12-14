@@ -3202,5 +3202,8 @@
   "board-activities": "Дейности на таблото",
   "board-member-list": "Списък с членове на таблото",
   "card-counter-list": "Брояч на картите в списъка",
-  "board-creation-admin-only": "Само администраторите могат да създават дъски"
+  "board-creation-admin-only": "Само администраторите могат да създават дъски",
+  "filter-column-age": "Скриване на стари карти в списък",
+  "filter-column-age-disabled": "Без скриване според престоя в списъка",
+  "filter-column-age-days": "Дни в този списък"
 }

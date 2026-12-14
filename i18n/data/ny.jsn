@@ -3202,5 +3202,8 @@
   "board-activities": "Zochitika za bolodi",
   "board-member-list": "Mndandanda wa mamembala a bolodi",
   "card-counter-list": "Mndandanda wa chiwerengero cha makhadi",
-  "board-creation-admin-only": "Owongolera okha ndiwo angathe kupanga bolodi"
+  "board-creation-admin-only": "Owongolera okha ndiwo angathe kupanga bolodi",
+  "filter-column-age": "Bisani makhadi akale m'ndandanda",
+  "filter-column-age-disabled": "Musabise potengera nthawi yomwe khadi lakhala m'ndandanda",
+  "filter-column-age-days": "Masiku m'ndandandawu"
 }

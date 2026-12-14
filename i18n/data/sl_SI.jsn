@@ -3202,5 +3202,8 @@
   "board-activities": "Dejavnosti table",
   "board-member-list": "Seznam članov table",
   "card-counter-list": "Števec kartic na seznamu",
-  "board-creation-admin-only": "Samo skrbniki lahko ustvarijo table"
+  "board-creation-admin-only": "Samo skrbniki lahko ustvarijo table",
+  "filter-column-age": "Skrij stare kartice na seznamu",
+  "filter-column-age-disabled": "Ne skrivaj glede na čas na seznamu",
+  "filter-column-age-days": "Dnevi na tem seznamu"
 }

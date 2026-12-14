@@ -3202,5 +3202,8 @@
   "board-activities": "Huapalli tequitl",
   "board-member-list": "Huapalli itlacahuan itocatlahtol",
   "card-counter-list": "Amatlapalli tlapoualli tocatlahtolli",
-  "board-creation-admin-only": "Zan in tlayacanqueh huelih quichihuah yancuic tlapechtli"
+  "board-creation-admin-only": "Zan in tlayacanqueh huelih quichihuah yancuic tlapechtli",
+  "filter-column-age": "Xiquintlatia huehueh amatlapaltin ipan tocatlahtolli",
+  "filter-column-age-disabled": "Amo xiquintlatia ica quezqui cahuitl catcah ipan tocatlahtolli",
+  "filter-column-age-days": "Tonaltin ipan inin tocatlahtolli"
 }

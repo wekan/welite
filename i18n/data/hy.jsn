@@ -3202,5 +3202,8 @@
   "board-activities": "Տախտակի գործողությունները",
   "board-member-list": "Տախտակի անդամների ցանկ",
   "card-counter-list": "Քարտերի հաշվիչը ցանկում",
-  "board-creation-admin-only": "Միայն ադմինիստրատորները կարող են ստեղծել գրատախտակներ"
+  "board-creation-admin-only": "Միայն ադմինիստրատորները կարող են ստեղծել գրատախտակներ",
+  "filter-column-age": "Թաքցնել ցուցակի հին քարտերը",
+  "filter-column-age-disabled": "Չթաքցնել ըստ ցուցակում անցկացրած ժամանակի",
+  "filter-column-age-days": "Օրեր այս ցուցակում"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Peteĩcha rembiapo kuéra",
   "board-member-list": "Peteĩcha rehegua ysaja",
   "card-counter-list": "Kuatia'i jepapa ysaja",
-  "board-creation-admin-only": "Umi administrador año ikatu oikuaave tablero pyahu"
+  "board-creation-admin-only": "Umi administrador año ikatu oikuaave tablero pyahu",
+  "filter-column-age": "Emokañy kuatia'i yma ysajápe",
+  "filter-column-age-disabled": "Ani emokañy ára ysajápe ohasáva rupi",
+  "filter-column-age-days": "Ára ko ysajápe"
 }

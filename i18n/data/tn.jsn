@@ -3202,5 +3202,8 @@
   "board-activities": "Boto ditiragalo",
   "board-member-list": "Boto leloko lenaane",
   "card-counter-list": "Karata sebaledi lenaane",
-  "board-creation-admin-only": "Batlhankedi fela ba ka dira diboto tse dintšha"
+  "board-creation-admin-only": "Batlhankedi fela ba ka dira diboto tse dintšha",
+  "filter-column-age": "Fitlha dikarata tsa bogologolo mo lenaaneng",
+  "filter-column-age-disabled": "O se ka wa fitlha go ya ka nako e e feditsweng mo lenaaneng",
+  "filter-column-age-days": "Malatsi mo lenaaneng leno"
 }

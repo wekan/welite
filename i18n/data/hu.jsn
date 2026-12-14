@@ -3202,5 +3202,8 @@
   "board-activities": "Tábla tevékenységei",
   "board-member-list": "Tábla tagjainak listája",
   "card-counter-list": "Kártyaszámláló a listán",
-  "board-creation-admin-only": "Csak adminisztrátorok hozhatnak létre táblákat"
+  "board-creation-admin-only": "Csak adminisztrátorok hozhatnak létre táblákat",
+  "filter-column-age": "Régi kártyák elrejtése egy listában",
+  "filter-column-age-disabled": "Ne rejtse el a listában töltött idő alapján",
+  "filter-column-age-days": "A listában töltött napok száma"
 }

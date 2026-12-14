@@ -3202,5 +3202,8 @@
   "board-activities": "Golle alluwal",
   "board-member-list": "Doggol terɗe alluwal",
   "card-counter-list": "Doggol limtorde karte",
-  "board-creation-admin-only": "Ko ceerimtenaaɓe tan waawi sos taabal"
+  "board-creation-admin-only": "Ko ceerimtenaaɓe tan waawi sos taabal",
+  "filter-column-age": "Suuɗ karte boɗɗe e doggol",
+  "filter-column-age-disabled": "Hoto suuɗ sabu juutugol e doggol",
+  "filter-column-age-days": "Balɗe e doggol ngol"
 }

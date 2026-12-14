@@ -3202,5 +3202,8 @@
   "board-activities": "Ol wok blong bod",
   "board-member-list": "Lis blong memba blong bod",
   "card-counter-list": "Lis blong kaontem kad",
-  "board-creation-admin-only": "Ol admin nomo i save mekem niu bod"
+  "board-creation-admin-only": "Ol admin nomo i save mekem niu bod",
+  "filter-column-age": "Haedem ol olfala kad long wan lis",
+  "filter-column-age-disabled": "No haedem kad folem taem we hem i stap long lis",
+  "filter-column-age-days": "Ol dei we kad i stap long lis ia"
 }

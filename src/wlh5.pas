@@ -3402,6 +3402,8 @@ type
   TBoardFilter = record
     Text, CreatedRecency, ModifiedRecency: string;
     Parents: TStringArray;
+    ColumnAgeList: string;
+    ColumnAgeDays: Integer;
     Members, Assignees, Creators: TStringArray;
     NoMember, NoAssignee: Boolean;
     Labels, Excluded: TStringArray;
@@ -3637,6 +3639,12 @@ begin
   if Length(Wide) > MAX_FILTER_TEXT then Result.Text := UTF8Encode(Copy(Wide, 1, MAX_FILTER_TEXT));
   if Pos(#0, Result.Text) > 0 then Result.Text := '';
   Result.AndMode := Query.Values['labelMode'] = 'and';
+  Candidate := Query.Values['columnAgeList'];
+  Result.ColumnAgeDays := StrToIntDef(Query.Values['columnAgeDays'], 0);
+  if (Candidate <> '') and (Pos(#0, Candidate) = 0) and (Result.ColumnAgeDays >= 1) and
+    (Result.ColumnAgeDays <= 365000) and (Length(Db.Query('SELECT 1 FROM lists WHERE boardId=' +
+    QuotedStr(BoardId) + ' AND id=' + QuotedStr(Candidate) + ' AND archived=0 AND deletedAt IS NULL;')) = 1) then
+    Result.ColumnAgeList := Candidate;
   Known := Db.Query('SELECT id FROM board_labels WHERE boardId=' + QuotedStr(BoardId) + ';');
   Result.Labels := FilterLabelIds(Known, Query.Values['labels'] + ',' + BoardNamedLabelFilterIds(Db, BoardId, Query.Values['label']), Result.NoLabel);
   Result.Excluded := FilterLabelIds(Known, Query.Values['xlabels'], Unused);
@@ -3662,7 +3670,7 @@ end;
 
 function FilterActive(const F: TBoardFilter): Boolean;
 begin
-  Result := (Length(F.Parents) > 0) or (F.MovementFrom <> '') or (F.MovementTo <> '') or F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
+  Result := (F.ColumnAgeList <> '') or (Length(F.Parents) > 0) or (F.MovementFrom <> '') or (F.MovementTo <> '') or F.NoMember or F.NoAssignee or (Length(F.Members) + Length(F.Assignees) + Length(F.Creators) > 0) or (F.DuePreset <> '') or F.HasDateRange or (F.CreatedRecency <> '') or (F.ModifiedRecency <> '') or (F.Text <> '') or (Length(F.Labels) > 0) or F.NoLabel or (Length(F.Excluded) > 0) or F.HasAdvanced;
 end;
 
 function SqlList(const Items: TStringArray): string;
@@ -3698,7 +3706,7 @@ end;
 
 // ' AND ...' on cards c: the cards the filter matches; '' for no filter.
 function BoardFilterSql(Db: TWLDb; const F: TBoardFilter): string;
-var Alts, Has, Parent, ParentSql: string;
+var Alts, Has, Parent, ParentSql, DateValue, EntryDay: string;
   function PeopleSql(const TableName: string; const Ids: TStringArray; Empty: Boolean): string;
   var Relation, Choices: string;
   begin
@@ -3767,6 +3775,14 @@ begin
     if F.MovementFrom <> '' then Result := Result + ' AND julianday(movement.createdAt)>=julianday(' + QuotedStr(F.MovementFrom) + ',' + QuotedStr(IntToStr(F.MovementStartOffset) + ' minutes') + ')';
     if F.MovementTo <> '' then Result := Result + ' AND julianday(movement.createdAt)<julianday(' + QuotedStr(F.MovementTo) + ',''+1 day'',' + QuotedStr(IntToStr(F.MovementEndOffset) + ' minutes') + ')';
     Result := Result + ')';
+  end;
+  if F.ColumnAgeList <> '' then
+  begin
+    DateValue := 'CASE WHEN json_valid(c.extra_json) THEN json_extract(c.extra_json,''$.listEnteredAt'') END';
+    EntryDay := 'CASE WHEN typeof(' + DateValue + ') IN (''integer'',''real'') THEN julianday((' +
+      DateValue + ')/1000.0,''unixepoch'') ELSE julianday(' + DateValue + ') END';
+    Result := Result + ' AND (c.listId<>' + QuotedStr(F.ColumnAgeList) + ' OR (' + EntryDay +
+      ') IS NULL OR (' + EntryDay + ') >= julianday(''now'')-' + IntToStr(F.ColumnAgeDays) + ')';
   end;
   ParentSql := '';
   for Parent in F.Parents do
@@ -3881,6 +3897,16 @@ begin
       E(R[i][1]) + '</span></label></li>';
   end;
   Result := Result + '</ul>';
+  Result := Result + '<form class="js-column-age-filter"><label>' +
+    E(Words.Text('filter-column-age', 'Hide old cards in a list')) + '<select><option value="">' +
+    E(Words.Text('filter-column-age-disabled', 'Do not hide by list age')) + '</option>';
+  R := Db.Query('SELECT id,title FROM lists WHERE boardId=' + QuotedStr(BoardId) + ' AND archived=0 AND deletedAt IS NULL ORDER BY sort,id;');
+  for i := 0 to High(R) do Result := Result + '<option value="' + HtmlAttr(R[i][0]) + '"' +
+    IfThen(F.ColumnAgeList = R[i][0], ' selected', '') + '>' + E(R[i][1]) + '</option>';
+  Result := Result + '</select></label><label>' + E(Words.Text('filter-column-age-days', 'Days in this list')) +
+    '<input type="number" min="1" max="365000" value="' +
+    IfThen(F.ColumnAgeList = '', '7', IntToStr(F.ColumnAgeDays)) + '" required></label><button type="submit">' +
+    E(Words.Text('apply', 'Apply')) + '</button></form>';
   R := BoardParentFilterChoices(Db, BoardId, AssignedOnly, string.Join(',', F.Parents));
   if Length(R) > 0 then
   begin
@@ -17978,7 +18004,7 @@ begin
       TJSONObject.Create(['field', Field, 'from', DaysFrom, 'to', DaysTo, 'includeMissing', Param('dateMissing') = '1']),
       'movementDate', TJSONObject.Create(['field', 'createdAt', 'from', MovedFrom, 'to', MovedTo, 'includeMissing', False]),
       'dateRecency', TJSONObject.Create(['createdAt', Created, 'modifiedAt', Modified]),
-      'columnAge', TJSONObject.Create(['listId', '', 'days', 7])]);
+      'columnAge', TJSONObject.Create(['listId', Param('columnAgeList'), 'days', StrToIntDef(Param('columnAgeDays'), 7)])]);
     Sets := nil;
     if Due = '' then Result.Add('due', TJSONNull.Create) else Result.Add('due', Due);
   finally

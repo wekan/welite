@@ -3202,5 +3202,8 @@
   "board-activities": "Shughuli za ubao",
   "board-member-list": "Orodha ya wanachama wa ubao",
   "card-counter-list": "Kihesabu kadi katika orodha",
-  "board-creation-admin-only": "Wasimamizi pekee ndio wanaweza kuunda bodi"
+  "board-creation-admin-only": "Wasimamizi pekee ndio wanaweza kuunda bodi",
+  "filter-column-age": "Ficha kadi za zamani katika orodha",
+  "filter-column-age-disabled": "Usifiche kulingana na muda katika orodha",
+  "filter-column-age-days": "Siku katika orodha hii"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Ngā mahi papa",
   "board-member-list": "Rārangi mema papa",
   "card-counter-list": "Rārangi tatau kāri",
-  "board-creation-admin-only": "Ko ngā kaiwhakahaere anake ka taea te hanga papa"
+  "board-creation-admin-only": "Ko ngā kaiwhakahaere anake ka taea te hanga papa",
+  "filter-column-age": "Hunaia ngā kāri tawhito o tētahi rārangi",
+  "filter-column-age-disabled": "Kaua e huna i runga i te roa o te noho ki te rārangi",
+  "filter-column-age-days": "Ngā rā i tēnei rārangi"
 }

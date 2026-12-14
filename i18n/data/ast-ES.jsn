@@ -3202,5 +3202,8 @@
   "board-activities": "Actividaes del tableru",
   "board-member-list": "Llista de miembros del tableru",
   "card-counter-list": "Contador de tarxetes na llista",
-  "board-creation-admin-only": "Namás los alministradores puen crear tableros"
+  "board-creation-admin-only": "Namás los alministradores puen crear tableros",
+  "filter-column-age": "Anubrir tarxetes antigües nuna lista",
+  "filter-column-age-disabled": "Nun anubrir pola antigüedá na lista",
+  "filter-column-age-days": "Díes nesta lista"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Pirqapa ruraykunan",
   "board-member-list": "Pirqap ayllumasinkuna sutisuyu",
   "card-counter-list": "Kartakunap yupaynin sutisuyu",
-  "board-creation-admin-only": "Kamachiqkunallam mosoq tablakunata ruwayta atinku"
+  "board-creation-admin-only": "Kamachiqkunallam mosoq tablakunata ruwayta atinku",
+  "filter-column-age": "Sutisuyupi mawk'a kartakunata pakay",
+  "filter-column-age-disabled": "Ama sutisuyupi kasqan pacharayku pakaychu",
+  "filter-column-age-days": "Kay sutisuyupi p'unchawkuna"
 }

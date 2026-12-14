@@ -3202,5 +3202,8 @@
   "board-activities": "Oberiantizoù an daolenn",
   "board-member-list": "Roll izili an daolenn",
   "card-counter-list": "Konter kartennoù er roll",
-  "board-creation-admin-only": "Nemet an aotrounien-verrañ a c'hell krouiñ taolennoù"
+  "board-creation-admin-only": "Nemet an aotrounien-verrañ a c'hell krouiñ taolennoù",
+  "filter-column-age": "Kuzhat kartennoù kozh en ur roll",
+  "filter-column-age-disabled": "Chom hep kuzhat hervez an oad er roll",
+  "filter-column-age-days": "Devezhioù er roll-mañ"
 }

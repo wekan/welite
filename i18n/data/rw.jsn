@@ -3202,5 +3202,8 @@
   "board-activities": "Ibikorwa byo ku kibaho",
   "board-member-list": "Urutonde rw'abanyamuryango b'ikibaho",
   "card-counter-list": "Urutonde rw'imibare y'amakarita",
-  "board-creation-admin-only": "Abayobozi gusa ni bo bashobora gukora ibibaho"
+  "board-creation-admin-only": "Abayobozi gusa ni bo bashobora gukora ibibaho",
+  "filter-column-age": "Hisha amakarita ashaje mu rutonde",
+  "filter-column-age-disabled": "Ntuhishe ukurikije igihe ikarita imaze mu rutonde",
+  "filter-column-age-days": "Iminsi muri uru rutonde"
 }

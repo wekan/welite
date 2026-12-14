@@ -3202,5 +3202,8 @@
   "board-activities": "Doska faoliyati",
   "board-member-list": "Doska a'zolari ro'yxati",
   "card-counter-list": "Ro'yxatdagi kartalar soni",
-  "board-creation-admin-only": "Faqat administratorlar yangi doska yarata oladi"
+  "board-creation-admin-only": "Faqat administratorlar yangi doska yarata oladi",
+  "filter-column-age": "Roʻyxatdagi eski kartalarni yashirish",
+  "filter-column-age-disabled": "Roʻyxatda boʻlgan vaqtiga qarab yashirmaslik",
+  "filter-column-age-days": "Bu roʻyxatdagi kunlar"
 }

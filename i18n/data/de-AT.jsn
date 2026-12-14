@@ -3202,5 +3202,8 @@
   "board-activities": "Boardaktivitäten",
   "board-member-list": "Boardmitgliederliste",
   "card-counter-list": "Kartenzähler der Liste",
-  "board-creation-admin-only": "Nur Administratoren können Boards erstellen"
+  "board-creation-admin-only": "Nur Administratoren können Boards erstellen",
+  "filter-column-age": "Alte Karten in einer Liste ausblenden",
+  "filter-column-age-disabled": "Nicht nach Verweildauer in der Liste ausblenden",
+  "filter-column-age-days": "Tage in dieser Liste"
 }

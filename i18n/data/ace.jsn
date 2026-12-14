@@ -3202,5 +3202,8 @@
   "board-activities": "Buet papan",
   "board-member-list": "Dapeuta anggota papan",
   "card-counter-list": "Peuhitông kad lam dapeuta",
-  "board-creation-admin-only": "Peungatô mantong nyang jeuet peugöt papan"
+  "board-creation-admin-only": "Peungatô mantong nyang jeuet peugöt papan",
+  "filter-column-age": "Peusom kad tuha lam dapeuta",
+  "filter-column-age-disabled": "Bèk peusom meunurot treb lam dapeuta",
+  "filter-column-age-days": "Uroe lam dapeuta nyoe"
 }

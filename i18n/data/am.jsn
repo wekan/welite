@@ -3202,5 +3202,8 @@
   "board-activities": "የሰሌዳ እንቅስቃሴዎች",
   "board-member-list": "የሰሌዳ አባላት ዝርዝር",
   "card-counter-list": "የካርድ ቆጣሪ ዝርዝር",
-  "board-creation-admin-only": "አስተዳዳሪዎች ብቻ ሰሌዳዎችን መፍጠር ይችላሉ"
+  "board-creation-admin-only": "አስተዳዳሪዎች ብቻ ሰሌዳዎችን መፍጠር ይችላሉ",
+  "filter-column-age": "በዝርዝር ውስጥ ያሉ የቆዩ ካርዶችን ደብቅ",
+  "filter-column-age-disabled": "በዝርዝሩ ውስጥ በቆዩበት ጊዜ መሠረት አትደብቅ",
+  "filter-column-age-days": "በዚህ ዝርዝር ውስጥ የቆዩባቸው ቀናት"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Tahvli tegevused",
   "board-member-list": "Tahvli liikmete loend",
   "card-counter-list": "Kaartide loendur nimekirjas",
-  "board-creation-admin-only": "Ainult administraatorid saavad tahvleid luua"
+  "board-creation-admin-only": "Ainult administraatorid saavad tahvleid luua",
+  "filter-column-age": "Peida loendis vanad kaardid",
+  "filter-column-age-disabled": "Ära peida loendis veedetud aja järgi",
+  "filter-column-age-days": "Päevi selles loendis"
 }

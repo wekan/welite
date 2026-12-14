@@ -3202,5 +3202,8 @@
   "board-activities": "Actividatz d'o tablero",
   "board-member-list": "Lista de miembros d'o tablero",
   "card-counter-list": "Contador de tarchetas por lista",
-  "board-creation-admin-only": "Nomás os administradors pueden creyar tableros"
+  "board-creation-admin-only": "Nomás os administradors pueden creyar tableros",
+  "filter-column-age": "Amagar tarchetas antigas en una lista",
+  "filter-column-age-disabled": "No amagar por antiguedat en a lista",
+  "filter-column-age-days": "Días en ista lista"
 }

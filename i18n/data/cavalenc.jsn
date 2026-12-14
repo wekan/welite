@@ -3157,5 +3157,8 @@
   "board-activities": "Activitats del tauler",
   "board-member-list": "Llista de membres del tauler",
   "card-counter-list": "Comptador de targetes per llista",
-  "board-creation-admin-only": "Només els administradors poden crear taulers"
+  "board-creation-admin-only": "Només els administradors poden crear taulers",
+  "filter-column-age": "Amaga les fitxes antigues d'una llista",
+  "filter-column-age-disabled": "No amaguis per antiguitat a la llista",
+  "filter-column-age-days": "Dies en aquesta llista"
 }

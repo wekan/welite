@@ -3202,5 +3202,8 @@
   "board-activities": "Kpekpeɖeŋu ƒe dɔwɔwɔwo",
   "board-member-list": "Kpekpeɖeŋu ƒe dzolawo ƒe xexlẽdzesi",
   "card-counter-list": "Kaɖi ƒe xexlẽla ƒe xexlẽdzesi",
-  "board-creation-admin-only": "Amewo siwo koŋ ye nye dziɖulawo ateŋu awɔ agbata yeye"
+  "board-creation-admin-only": "Amewo siwo koŋ ye nye dziɖulawo ateŋu awɔ agbata yeye",
+  "filter-column-age": "Ɣla agbalẽvi xoxo siwo le xexlẽdzesi me",
+  "filter-column-age-disabled": "Mègaɣlae ɖe ɣeyiɣi si wònɔ xexlẽdzesi me nu o",
+  "filter-column-age-days": "Ŋkeke siwo wònɔ xexlẽdzesi sia me"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Imisebenzi yebhodi",
   "board-member-list": "Uhlu lwamalungu ebhodi",
   "card-counter-list": "Isibali samakhadi ohlwini",
-  "board-creation-admin-only": "Kuphela abaphathi abangenza amabhodi amasha"
+  "board-creation-admin-only": "Kuphela abaphathi abangenza amabhodi amasha",
+  "filter-column-age": "Fihla amakhadi amadala ohlwini",
+  "filter-column-age-disabled": "Ungafihli ngokwesikhathi esichithwe ohlwini",
+  "filter-column-age-days": "Izinsuku kulolu hlu"
 }

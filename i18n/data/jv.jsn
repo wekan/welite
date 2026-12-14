@@ -3202,5 +3202,8 @@
   "board-activities": "Kagiyatan papan",
   "board-member-list": "Dhaptar anggota papan",
   "card-counter-list": "Dhaptar cacah kertu",
-  "board-creation-admin-only": "Mung admin sing bisa nggawe papan"
+  "board-creation-admin-only": "Mung admin sing bisa nggawe papan",
+  "filter-column-age": "Singidake kertu lawas ing dhaptar",
+  "filter-column-age-disabled": "Aja ndhelikake adhedhasar suwene ing dhaptar",
+  "filter-column-age-days": "Cacah dina ing dhaptar iki"
 }

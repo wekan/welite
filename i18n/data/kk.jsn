@@ -3202,5 +3202,8 @@
   "board-activities": "Тақта әрекеттері",
   "board-member-list": "Тақта мүшелерінің тізімі",
   "card-counter-list": "Карточкалар санағышы бар тізім",
-  "board-creation-admin-only": "Тек әкімшілер ғана тақта жасай алады"
+  "board-creation-admin-only": "Тек әкімшілер ғана тақта жасай алады",
+  "filter-column-age": "Тізімдегі ескі карточкаларды жасыру",
+  "filter-column-age-disabled": "Тізімде болған уақыты бойынша жасырмау",
+  "filter-column-age-days": "Осы тізімде болған күндер саны"
 }

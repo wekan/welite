@@ -3202,5 +3202,8 @@
   "board-activities": "Imisebenzi yebhodi",
   "board-member-list": "Uluhlu lwamalungu ebhodi",
   "card-counter-list": "Isibali samakhadi kuluhlu",
-  "board-creation-admin-only": "Ngoosekelwe kuphela abalawuli abanako ukwenza iibhodi"
+  "board-creation-admin-only": "Ngoosekelwe kuphela abalawuli abanako ukwenza iibhodi",
+  "filter-column-age": "Fihla amakhadi amadala kuluhlu",
+  "filter-column-age-disabled": "Musa ukufihla ngokwexesha elichithwe kuluhlu",
+  "filter-column-age-days": "Iintsuku kolu luhlu"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Sochiiwwan gabatee",
   "board-member-list": "Tarree miseensota gabatee",
   "card-counter-list": "Tarree lakkaa'aa kaardii",
-  "board-creation-admin-only": "Bulchitoonni qofti boordii haaraa uumuu ni danda'u"
+  "board-creation-admin-only": "Bulchitoonni qofti boordii haaraa uumuu ni danda'u",
+  "filter-column-age": "Kaardiiwwan moofaa tarree keessaa dhoksi",
+  "filter-column-age-disabled": "Yeroo tarree keessa turan irratti hundaa'uun hin dhoksin",
+  "filter-column-age-days": "Guyyoota tarree kana keessatti"
 }

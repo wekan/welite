@@ -3202,5 +3202,8 @@
   "board-activities": "بورڈ کی سرگرمیاں",
   "board-member-list": "بورڈ ارکان کی فہرست",
   "card-counter-list": "کارڈ شمار کنندہ کی فہرست",
-  "board-creation-admin-only": "صرف منتظمین بورڈ بنا سکتے ہیں"
+  "board-creation-admin-only": "صرف منتظمین بورڈ بنا سکتے ہیں",
+  "filter-column-age": "فہرست کے پرانے کارڈز چھپائیں",
+  "filter-column-age-disabled": "فہرست میں گزارے وقت کے مطابق نہ چھپائیں",
+  "filter-column-age-days": "اس فہرست میں گزارے دن"
 }

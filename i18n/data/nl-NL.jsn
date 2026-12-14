@@ -3202,5 +3202,8 @@
   "board-activities": "Bordactiviteiten",
   "board-member-list": "Ledenlijst van het bord",
   "card-counter-list": "Kaartenteller per lijst",
-  "board-creation-admin-only": "Alleen beheerders kunnen borden aanmaken"
+  "board-creation-admin-only": "Alleen beheerders kunnen borden aanmaken",
+  "filter-column-age": "Oude kaarten in een lijst verbergen",
+  "filter-column-age-disabled": "Niet verbergen op basis van tijd in de lijst",
+  "filter-column-age-days": "Dagen in deze lijst"
 }

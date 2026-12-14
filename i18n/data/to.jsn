@@ -3202,5 +3202,8 @@
   "board-activities": "Ngaahi ngāue ʻo e papa",
   "board-member-list": "Lisi mēmipa ʻo e papa",
   "card-counter-list": "Lisi lau kaati",
-  "board-creation-admin-only": "Ko e kau pule pē 'e lava ke fa'u ha popao fo'ou"
+  "board-creation-admin-only": "Ko e kau pule pē 'e lava ke fa'u ha popao fo'ou",
+  "filter-column-age": "Fufuuʻi ʻa e ngaahi kaati motuʻa ʻi ha lisi",
+  "filter-column-age-disabled": "ʻOua ʻe fufuuʻi ʻo fakatatau ki he fuoloa ʻi he lisi",
+  "filter-column-age-days": "Ngaahi ʻaho ʻi he lisi ko ʻeni"
 }

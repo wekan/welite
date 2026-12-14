@@ -3202,5 +3202,8 @@
   "board-activities": "Tabali kɛwalew",
   "board-member-list": "Tabali mɔgɔ lisiti",
   "card-counter-list": "Karata jateminɛ lisiti",
-  "board-creation-admin-only": "Admin dɔrɔn de se ka tabali kura da"
+  "board-creation-admin-only": "Admin dɔrɔn de se ka tabali kura da",
+  "filter-column-age": "Karti kɔrɔw dogo sɛbɛn kɔnɔ",
+  "filter-column-age-disabled": "Kana karti dogo a ka mɛɛli kosɔn sɛbɛn kɔnɔ",
+  "filter-column-age-days": "Donw sɛbɛn nin kɔnɔ"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Aktivnosti table",
   "board-member-list": "Popis članova table",
   "card-counter-list": "Brojač kartica na popisu",
-  "board-creation-admin-only": "Samo administratori mogu kreirati table"
+  "board-creation-admin-only": "Samo administratori mogu kreirati table",
+  "filter-column-age": "Sakrij stare kartice na listi",
+  "filter-column-age-disabled": "Ne skrivaj prema vremenu na listi",
+  "filter-column-age-days": "Dani na ovoj listi"
 }

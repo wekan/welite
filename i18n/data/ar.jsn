@@ -3202,5 +3202,8 @@
   "board-activities": "أنشطة اللوحة",
   "board-member-list": "قائمة أعضاء اللوحة",
   "card-counter-list": "عدّاد البطاقات في القائمة",
-  "board-creation-admin-only": "يمكن للمسؤولين فقط إنشاء اللوحات"
+  "board-creation-admin-only": "يمكن للمسؤولين فقط إنشاء اللوحات",
+  "filter-column-age": "إخفاء البطاقات القديمة في قائمة",
+  "filter-column-age-disabled": "عدم الإخفاء حسب مدة البقاء في القائمة",
+  "filter-column-age-days": "عدد الأيام في هذه القائمة"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Действия на доске",
   "board-member-list": "Список участников доски",
   "card-counter-list": "Счётчик карточек в списке",
-  "board-creation-admin-only": "Только администраторы могут создавать доски"
+  "board-creation-admin-only": "Только администраторы могут создавать доски",
+  "filter-column-age": "Скрывать старые карточки в списке",
+  "filter-column-age-disabled": "Не скрывать по времени в списке",
+  "filter-column-age-days": "Количество дней в этом списке"
 }

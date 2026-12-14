@@ -3202,5 +3202,8 @@
   "board-activities": "Pano etkinlikleri",
   "board-member-list": "Pano üye listesi",
   "card-counter-list": "Listedeki kart sayacı",
-  "board-creation-admin-only": "Sadece yöneticiler pano oluşturabilir"
+  "board-creation-admin-only": "Sadece yöneticiler pano oluşturabilir",
+  "filter-column-age": "Bir listedeki eski kartları gizle",
+  "filter-column-age-disabled": "Listede kalma süresine göre gizleme",
+  "filter-column-age-days": "Bu listedeki gün sayısı"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Gweithgareddau'r bwrdd",
   "board-member-list": "Rhestr aelodau'r bwrdd",
   "card-counter-list": "Cyfrifydd cardiau yn y rhestr",
-  "board-creation-admin-only": "Dim ond gweinyddwyr all greu byrddau"
+  "board-creation-admin-only": "Dim ond gweinyddwyr all greu byrddau",
+  "filter-column-age": "Cuddio hen gardiau mewn rhestr",
+  "filter-column-age-disabled": "Peidio â chuddio yn ôl oedran yn y rhestr",
+  "filter-column-age-days": "Diwrnodau yn y rhestr hon"
 }

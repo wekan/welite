@@ -3202,5 +3202,8 @@
   "board-activities": "Diketso tsa boto",
   "board-member-list": "Lenane la ditho tsa boto",
   "card-counter-list": "Lenane la dipalo tsa dikarete",
-  "board-creation-admin-only": "Batsamaisi feela ba ka theha diboto tse ncha"
+  "board-creation-admin-only": "Batsamaisi feela ba ka theha diboto tse ncha",
+  "filter-column-age": "Pata dikarete tsa kgale lenaneng",
+  "filter-column-age-disabled": "Se pate ho latela nako e qetilweng lenaneng",
+  "filter-column-age-days": "Matsatsi lenaneng lena"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Agadoj de la tabulo",
   "board-member-list": "Listo de tabulanoj",
   "card-counter-list": "Kartkalkulilo en la listo",
-  "board-creation-admin-only": "Nur administrantoj povas krei tabulojn"
+  "board-creation-admin-only": "Nur administrantoj povas krei tabulojn",
+  "filter-column-age": "Kaŝi malnovajn kartojn en listo",
+  "filter-column-age-disabled": "Ne kaŝi laŭ tempo en listo",
+  "filter-column-age-days": "Tagoj en ĉi tiu listo"
 }

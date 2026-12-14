@@ -3202,5 +3202,8 @@
   "board-activities": "Activitad da la tabella",
   "board-member-list": "Glista dals commembers da la tabella",
   "card-counter-list": "Dumber da cartas per glista",
-  "board-creation-admin-only": "Mo administraturs pon crear tabellas"
+  "board-creation-admin-only": "Mo administraturs pon crear tabellas",
+  "filter-column-age": "Zuppentar cartas veglias en ina glista",
+  "filter-column-age-disabled": "Betg zuppentar tenor il temp en la glista",
+  "filter-column-age-days": "Dis en questa glista"
 }

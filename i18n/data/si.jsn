@@ -3202,5 +3202,8 @@
   "board-activities": "පුවරු ක්‍රියාකාරකම්",
   "board-member-list": "පුවරු සාමාජික ලැයිස්තුව",
   "card-counter-list": "කාඩ්පත් ගණක ලැයිස්තුව",
-  "board-creation-admin-only": "පරිපාලකයින්ට පමණක් පුවරු සෑදිය හැක"
+  "board-creation-admin-only": "පරිපාලකයින්ට පමණක් පුවරු සෑදිය හැක",
+  "filter-column-age": "ලැයිස්තුවක පැරණි කාඩ්පත් සඟවන්න",
+  "filter-column-age-disabled": "ලැයිස්තුවේ ගත කළ කාලය අනුව නොසඟවන්න",
+  "filter-column-age-days": "මෙම ලැයිස්තුවේ ගත කළ දින"
 }

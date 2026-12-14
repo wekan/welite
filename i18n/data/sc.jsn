@@ -3202,5 +3202,8 @@
   "board-activities": "Atividades de sa tàula",
   "board-member-list": "Lista de sos sòtzios de sa tàula",
   "card-counter-list": "Contadore de sas cartas pro lista",
-  "board-creation-admin-only": "Petzi sos amministradores podent creare tàulas"
+  "board-creation-admin-only": "Petzi sos amministradores podent creare tàulas",
+  "filter-column-age": "Cua is cartas antigas in una lista",
+  "filter-column-age-disabled": "Non cuare segundu s'edade in sa lista",
+  "filter-column-age-days": "Dies in custa lista"
 }

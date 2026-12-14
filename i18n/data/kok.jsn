@@ -3202,5 +3202,8 @@
   "board-activities": "फळो कृती",
   "board-member-list": "फळो वांगडी वळेरी",
   "card-counter-list": "कार्ड संख्या वळेरी",
-  "board-creation-admin-only": "फकत प्रशासकांक बोर्ड तयार करूंक मेळटा"
+  "board-creation-admin-only": "फकत प्रशासकांक बोर्ड तयार करूंक मेळटा",
+  "filter-column-age": "वळेरेंतलीं पोरणीं कार्डां लिपयात",
+  "filter-column-age-disabled": "वळेरेंत राविल्ल्या वेळा प्रमाणें लिपोवं नाकात",
+  "filter-column-age-days": "ह्या वळेरेंतले दीस"
 }

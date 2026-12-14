@@ -3202,5 +3202,8 @@
   "board-activities": "Фаъолиятҳои тахта",
   "board-member-list": "Рӯйхати аъзоёни тахта",
   "card-counter-list": "Рӯйхати ҳисобкунаки кортҳо",
-  "board-creation-admin-only": "Танҳо маъмурон метавонанд тахта эҷод кунанд"
+  "board-creation-admin-only": "Танҳо маъмурон метавонанд тахта эҷод кунанд",
+  "filter-column-age": "Кортҳои кӯҳнаро дар рӯйхат пинҳон кунед",
+  "filter-column-age-disabled": "Аз рӯйи муддати будан дар рӯйхат пинҳон накунед",
+  "filter-column-age-days": "Рӯзҳо дар ин рӯйхат"
 }

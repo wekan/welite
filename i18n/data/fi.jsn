@@ -3202,5 +3202,8 @@
   "board-activities": "Taulun toimet",
   "board-member-list": "Taulun jäsenlista",
   "card-counter-list": "Korttien lukumäärä listassa",
-  "board-creation-admin-only": "Vain ylläpitäjät voivat luoda tauluja"
+  "board-creation-admin-only": "Vain ylläpitäjät voivat luoda tauluja",
+  "filter-column-age": "Piilota listan vanhat kortit",
+  "filter-column-age-disabled": "Älä piilota listallaoloajan perusteella",
+  "filter-column-age-days": "Päiviä tässä listassa"
 }

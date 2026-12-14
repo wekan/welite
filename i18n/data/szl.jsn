@@ -3202,5 +3202,8 @@
   "board-activities": "Aktywności tabule",
   "board-member-list": "Lista czōnkōw tabule",
   "card-counter-list": "Licznik kart na liście",
-  "board-creation-admin-only": "Ino administratory mogōm tworzić tafle"
+  "board-creation-admin-only": "Ino administratory mogōm tworzić tafle",
+  "filter-column-age": "Skryj stare karty na liście",
+  "filter-column-age-disabled": "Niy skrywŏj podug czasu na liście",
+  "filter-column-age-days": "Dni na tyj liście"
 }

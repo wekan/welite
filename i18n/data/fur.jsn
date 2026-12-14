@@ -3202,5 +3202,8 @@
   "board-activities": "Ativitât de taule",
   "board-member-list": "Liste dai membris de taule",
   "card-counter-list": "Contatoris des cjartis par lista",
-  "board-creation-admin-only": "Nome i aministradôrs a puedin creâ scheis"
+  "board-creation-admin-only": "Nome i aministradôrs a puedin creâ scheis",
+  "filter-column-age": "Plate lis cjartis vieris intune liste",
+  "filter-column-age-disabled": "No sta platâ in base al timp te liste",
+  "filter-column-age-days": "Dîs in cheste liste"
 }

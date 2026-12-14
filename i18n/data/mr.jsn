@@ -3202,5 +3202,8 @@
   "board-activities": "फलक क्रियाकलाप",
   "board-member-list": "फलक सदस्य यादी",
   "card-counter-list": "कार्ड संख्या यादी",
-  "board-creation-admin-only": "फक्त प्रशासक बोर्ड तयार करू शकतात"
+  "board-creation-admin-only": "फक्त प्रशासक बोर्ड तयार करू शकतात",
+  "filter-column-age": "यादीतील जुनी कार्डे लपवा",
+  "filter-column-age-disabled": "यादीत घालवलेल्या काळानुसार लपवू नका",
+  "filter-column-age-days": "या यादीतील दिवस"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "ንጥፈታት ምዱድ",
   "board-member-list": "ዝርዝር አባላት ምዱድ",
   "card-counter-list": "ዝርዝር ቆጻሪ ወረቀት ካርድ",
-  "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ምዱድ ክፈጥሩ ይኽእሉ"
+  "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ምዱድ ክፈጥሩ ይኽእሉ",
+  "filter-column-age": "እት ዝርዝር ለቀደም ካርዳት ሕባእ",
+  "filter-column-age-disabled": "ብዕምር ናይ ዝርዝር ኢትሕባእ",
+  "filter-column-age-days": "አምዕል እት ለእሊ ዝርዝር"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Attivitajiet tal-bord",
   "board-member-list": "Bord membru lista",
   "card-counter-list": "Lista tal-għadd tal-karti",
-  "board-creation-admin-only": "L-amministraturi biss jistgħu joħolqu bordijiet"
+  "board-creation-admin-only": "L-amministraturi biss jistgħu joħolqu bordijiet",
+  "filter-column-age": "Aħbi karti qodma f’lista",
+  "filter-column-age-disabled": "Taħbix skont iż-żmien fil-lista",
+  "filter-column-age-days": "Jiem f’din il-lista"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Aktiwnoscë tôblëcë",
   "board-member-list": "Lësta członkòw tôblëcë",
   "card-counter-list": "Licznik kôrtòw na liście",
-  "board-creation-admin-only": "Blós admini mogą ùtwòrzëc nowé tafle"
+  "board-creation-admin-only": "Blós admini mogą ùtwòrzëc nowé tafle",
+  "filter-column-age": "Skri stôré kôrtë na lësce",
+  "filter-column-age-disabled": "Nie krëjë wedle wiekù na lësce",
+  "filter-column-age-days": "Dnie na ti lësce"
 }

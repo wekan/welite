@@ -3202,5 +3202,8 @@
   "board-activities": "Bɔɔd dwumadi",
   "board-member-list": "Bɔɔd ɔmannifo nhyehyɛe",
   "card-counter-list": "Kaad counter nhyehyɛe",
-  "board-creation-admin-only": "Admin nkutoo na wɔtumi yɛ mmuaƴa foforo"
+  "board-creation-admin-only": "Admin nkutoo na wɔtumi yɛ mmuaƴa foforo",
+  "filter-column-age": "Fa kaad dedaw sie wɔ din a wɔahyehyɛ no mu",
+  "filter-column-age-disabled": "Mmfa bere a kaad adi wɔ din a wɔahyehyɛ no mu nnyɛ nea wode sie",
+  "filter-column-age-days": "Nna a ɛwɔ saa din a wɔahyehyɛ yi mu"
 }

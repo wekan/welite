@@ -3202,5 +3202,8 @@
   "board-activities": "Lövhə fəaliyyətləri",
   "board-member-list": "Lövhə üzvlərinin siyahısı",
   "card-counter-list": "Siyahıdakı kart sayğacı",
-  "board-creation-admin-only": "Yalnız adminlər lövhə yarada bilər"
+  "board-creation-admin-only": "Yalnız adminlər lövhə yarada bilər",
+  "filter-column-age": "Siyahıdakı köhnə kartları gizlət",
+  "filter-column-age-disabled": "Siyahıda qalma müddətinə görə gizlətmə",
+  "filter-column-age-days": "Bu siyahıdakı günlərin sayı"
 }

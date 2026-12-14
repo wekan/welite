@@ -3202,5 +3202,8 @@
   "board-activities": "Attività della bacheca",
   "board-member-list": "Elenco dei membri della bacheca",
   "card-counter-list": "Contatore delle schede per lista",
-  "board-creation-admin-only": "Solo gli amministratori possono creare bacheche"
+  "board-creation-admin-only": "Solo gli amministratori possono creare bacheche",
+  "filter-column-age": "Nascondi le schede vecchie in una lista",
+  "filter-column-age-disabled": "Non nascondere in base alla permanenza nella lista",
+  "filter-column-age-days": "Giorni in questa lista"
 }

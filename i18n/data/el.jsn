@@ -3202,5 +3202,8 @@
   "board-activities": "Δραστηριότητες πίνακα",
   "board-member-list": "Λίστα μελών πίνακα",
   "card-counter-list": "Μετρητής καρτών ανά λίστα",
-  "board-creation-admin-only": "Μόνο οι διαχειριστές μπορούν να δημιουργήσουν πίνακες"
+  "board-creation-admin-only": "Μόνο οι διαχειριστές μπορούν να δημιουργήσουν πίνακες",
+  "filter-column-age": "Απόκρυψη παλιών καρτών σε μια λίστα",
+  "filter-column-age-disabled": "Χωρίς απόκρυψη βάσει χρόνου στη λίστα",
+  "filter-column-age-days": "Ημέρες σε αυτή τη λίστα"
 }

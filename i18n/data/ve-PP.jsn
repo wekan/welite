@@ -3202,5 +3202,8 @@
   "board-activities": "Laudan tegendad",
   "board-member-list": "Laudan ühtnikoiden lugetiž",
   "card-counter-list": "Kartoiden lugijan lugetiž",
-  "board-creation-admin-only": "Vaiše administratorad voiba tehta laudoid"
+  "board-creation-admin-only": "Vaiše administratorad voiba tehta laudoid",
+  "filter-column-age": "Peitä vanhad kartad lugetižes",
+  "filter-column-age-disabled": "Ala peitä lugetižes oldud aigan mödhe",
+  "filter-column-age-days": "Päivät neciš lugetižes"
 }

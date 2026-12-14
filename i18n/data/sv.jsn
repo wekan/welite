@@ -3202,5 +3202,8 @@
   "board-activities": "Tavelaktiviteter",
   "board-member-list": "Tavlans medlemslista",
   "card-counter-list": "Korträknare per lista",
-  "board-creation-admin-only": "Endast administratörer kan skapa tavlor"
+  "board-creation-admin-only": "Endast administratörer kan skapa tavlor",
+  "filter-column-age": "Dölj gamla kort i en lista",
+  "filter-column-age-disabled": "Dölj inte efter tid i listan",
+  "filter-column-age-days": "Dagar i denna lista"
 }

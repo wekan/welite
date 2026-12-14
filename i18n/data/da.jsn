@@ -3202,5 +3202,8 @@
   "board-activities": "Tavleaktiviteter",
   "board-member-list": "Tavlens medlemsliste",
   "card-counter-list": "Korttæller pr. liste",
-  "board-creation-admin-only": "Kun administratorer kan oprette tavler"
+  "board-creation-admin-only": "Kun administratorer kan oprette tavler",
+  "filter-column-age": "Skjul gamle kort i en liste",
+  "filter-column-age-disabled": "Skjul ikke efter tid i listen",
+  "filter-column-age-days": "Dage i denne liste"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Таҡта эшмәкәрлеге",
   "board-member-list": "Таҡта ағзалары исемлеге",
   "card-counter-list": "Карточкалар һанағы исемлеге",
-  "board-creation-admin-only": "Тик администраторҙар ғына яңы таҡта булдыра ала"
+  "board-creation-admin-only": "Тик администраторҙар ғына яңы таҡта булдыра ала",
+  "filter-column-age": "Исемлектәге иҫке карточкаларҙы йәшерергә",
+  "filter-column-age-disabled": "Исемлектә тороу ваҡыты буйынса йәшермәҫкә",
+  "filter-column-age-days": "Был исемлектәге көндәр һаны"
 }

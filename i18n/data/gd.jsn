@@ -3202,5 +3202,8 @@
   "board-activities": "Gnìomhan a' bhùird",
   "board-member-list": "Liosta bhuill a' bhùird",
   "card-counter-list": "Liosta cunntair chairtean",
-  "board-creation-admin-only": "Chan urrainn ach do rianairean bùird a chruthachadh"
+  "board-creation-admin-only": "Chan urrainn ach do rianairean bùird a chruthachadh",
+  "filter-column-age": "Falaich seann chairtean ann an liosta",
+  "filter-column-age-disabled": "Na falaich a-rèir aois san liosta",
+  "filter-column-age-days": "Làithean san liosta seo"
 }

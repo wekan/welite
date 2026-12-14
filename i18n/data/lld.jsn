@@ -3202,5 +3202,8 @@
   "board-activities": "Ativiteies dla tofl",
   "board-member-list": "Lista di mëmbri dla tofl",
   "card-counter-list": "Lista di cuntadëures de ciartes",
-  "board-creation-admin-only": "Mé i aministradëures possa crië tofles"
+  "board-creation-admin-only": "Mé i aministradëures possa crië tofles",
+  "filter-column-age": "Platé ciartes vedles te na lista",
+  "filter-column-age-disabled": "Ne platé nia do l tëmp tla lista",
+  "filter-column-age-days": "Dis te chësta lista"
 }

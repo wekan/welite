@@ -3202,5 +3202,8 @@
   "board-activities": "Ibikorwa vyo ku capa",
   "board-member-list": "Urutonde rw'abanywanyi b'icapa",
   "card-counter-list": "Urutonde rw'ibiharuro vy'amakarata",
-  "board-creation-admin-only": "Abayobozi gusa ni bo bashobora gukora imbao nshasha"
+  "board-creation-admin-only": "Abayobozi gusa ni bo bashobora gukora imbao nshasha",
+  "filter-column-age": "Nyegeza amakarata ashaje mu rutonde",
+  "filter-column-age-disabled": "Ntunyegeze wisunze igihe ikarata imaze mu rutonde",
+  "filter-column-age-days": "Imisi muri uru rutonde"
 }

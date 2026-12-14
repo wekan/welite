@@ -3202,5 +3202,8 @@
   "board-activities": "बोर्ड गतिविधिहरू",
   "board-member-list": "बोर्ड सदस्य सूची",
   "card-counter-list": "कार्ड गणक सूची",
-  "board-creation-admin-only": "प्रशासकहरूले मात्र बोर्ड सिर्जना गर्न सक्छन्"
+  "board-creation-admin-only": "प्रशासकहरूले मात्र बोर्ड सिर्जना गर्न सक्छन्",
+  "filter-column-age": "सूचीका पुराना कार्डहरू लुकाउनुहोस्",
+  "filter-column-age-disabled": "सूचीमा बसेको समयअनुसार नलुकाउनुहोस्",
+  "filter-column-age-days": "यो सूचीमा बसेका दिनहरू"
 }

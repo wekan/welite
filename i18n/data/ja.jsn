@@ -3202,5 +3202,8 @@
   "board-activities": "ボードのアクティビティ",
   "board-member-list": "ボードメンバー一覧",
   "card-counter-list": "リストのカード数",
-  "board-creation-admin-only": "管理者のみがボードを作成できます"
+  "board-creation-admin-only": "管理者のみがボードを作成できます",
+  "filter-column-age": "リスト内の古いカードを非表示",
+  "filter-column-age-disabled": "リスト内の経過日数で非表示にしない",
+  "filter-column-age-days": "このリスト内の経過日数"
 }

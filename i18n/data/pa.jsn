@@ -3202,5 +3202,8 @@
   "board-activities": "ਬੋਰਡ ਸਰਗਰਮੀਆਂ",
   "board-member-list": "ਬੋਰਡ ਮੈਂਬਰ ਸੂਚੀ",
   "card-counter-list": "ਸੂਚੀ ਵਿੱਚ ਕਾਰਡਾਂ ਦੀ ਗਿਣਤੀ",
-  "board-creation-admin-only": "ਸਿਰਫ਼ ਪ੍ਰਬੰਧਕ ਹੀ ਬੋਰਡ ਬਣਾ ਸਕਦੇ ਹਨ"
+  "board-creation-admin-only": "ਸਿਰਫ਼ ਪ੍ਰਬੰਧਕ ਹੀ ਬੋਰਡ ਬਣਾ ਸਕਦੇ ਹਨ",
+  "filter-column-age": "ਸੂਚੀ ਵਿੱਚ ਪੁਰਾਣੇ ਕਾਰਡ ਲੁਕਾਓ",
+  "filter-column-age-disabled": "ਸੂਚੀ ਵਿੱਚ ਬਿਤਾਏ ਸਮੇਂ ਦੇ ਆਧਾਰ 'ਤੇ ਨਾ ਲੁਕਾਓ",
+  "filter-column-age-days": "ਇਸ ਸੂਚੀ ਵਿੱਚ ਦਿਨ"
 }

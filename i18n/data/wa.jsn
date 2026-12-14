@@ -3202,5 +3202,8 @@
   "board-activities": "Activités do tåvlea",
   "board-member-list": "Djivêye des mimbes do tåvlea",
   "card-counter-list": "Conteu di cåtes el djivêye",
-  "board-creation-admin-only": "I gn a k' les manaedjeus ki polèt askepyî des tåvleas"
+  "board-creation-admin-only": "I gn a k' les manaedjeus ki polèt askepyî des tåvleas",
+  "filter-column-age": "Catchî les viyes cåtes dins ene djivêye",
+  "filter-column-age-disabled": "Èn nén catchî sorlon l’ tins el djivêye",
+  "filter-column-age-days": "Djoûs e cisse djivêye"
 }

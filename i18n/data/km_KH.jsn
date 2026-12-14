@@ -3202,5 +3202,8 @@
   "board-activities": "សកម្មភាពក្តារ",
   "board-member-list": "បញ្ជីសមាជិកក្តារ",
   "card-counter-list": "ចំនួនកាតក្នុងបញ្ជី",
-  "board-creation-admin-only": "មានតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះទើបអាចបង្កើតក្តារបាន"
+  "board-creation-admin-only": "មានតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះទើបអាចបង្កើតក្តារបាន",
+  "filter-column-age": "លាក់កាតចាស់ក្នុងបញ្ជី",
+  "filter-column-age-disabled": "កុំលាក់តាមរយៈពេលនៅក្នុងបញ្ជី",
+  "filter-column-age-days": "ចំនួនថ្ងៃនៅក្នុងបញ្ជីនេះ"
 }

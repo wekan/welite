@@ -3202,5 +3202,8 @@
   "board-activities": "Tagta işjeňlikleri",
   "board-member-list": "Tagta agzalarynyň sanawy",
   "card-counter-list": "Sanawdaky kart sany",
-  "board-creation-admin-only": "Diňe admin ulanyjylar tagta döredip biler"
+  "board-creation-admin-only": "Diňe admin ulanyjylar tagta döredip biler",
+  "filter-column-age": "Sanawdaky köne kartlary gizläň",
+  "filter-column-age-disabled": "Sanawda geçen wagta görä gizlemäň",
+  "filter-column-age-days": "Bu sanawda geçen günler"
 }

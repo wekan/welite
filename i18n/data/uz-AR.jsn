@@ -3202,5 +3202,8 @@
   "board-activities": "تخته فعالیتی",
   "board-member-list": "تخته اعضالری رۉیختی",
   "card-counter-list": "رۉیختدگی کارتلر سانی",
-  "board-creation-admin-only": "فقط ادمینیستراتار‌لر تخته یرته آله‌دی"
+  "board-creation-admin-only": "فقط ادمینیستراتار‌لر تخته یرته آله‌دی",
+  "filter-column-age": "رۉیخت‌دگی ایسکی کارت‌لرنی یشیریش",
+  "filter-column-age-disabled": "رۉیختده بۉلگن وقتیگه قرب یشیرمسلیک",
+  "filter-column-age-days": "بو رۉیخت‌دگی کونلر"
 }

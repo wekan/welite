@@ -3202,5 +3202,8 @@
   "board-activities": "Dēļa darbības",
   "board-member-list": "Dēļa dalībnieku saraksts",
   "card-counter-list": "Kartīšu skaitītājs sarakstā",
-  "board-creation-admin-only": "Tikai administratori var izveidot dēļus"
+  "board-creation-admin-only": "Tikai administratori var izveidot dēļus",
+  "filter-column-age": "Slēpt vecas kartiņas sarakstā",
+  "filter-column-age-disabled": "Neslēpt pēc sarakstā pavadītā laika",
+  "filter-column-age-days": "Dienas šajā sarakstā"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "बोर्ड गतिविधि",
   "board-member-list": "बोर्ड सदस्य सूची",
   "card-counter-list": "कार्ड गणक सूची",
-  "board-creation-admin-only": "केवल प्रशासक बोर्ड बना सकैत छथि"
+  "board-creation-admin-only": "केवल प्रशासक बोर्ड बना सकैत छथि",
+  "filter-column-age": "सूची मे पुरान कार्ड सभकेँ नुकाउ",
+  "filter-column-age-disabled": "सूची मे बिताओल समयक आधार पर नहि नुकाउ",
+  "filter-column-age-days": "एहि सूची मे बिताओल दिन"
 }

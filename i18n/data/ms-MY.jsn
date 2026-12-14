@@ -3202,5 +3202,8 @@
   "board-activities": "Aktiviti papan",
   "board-member-list": "Senarai ahli papan",
   "card-counter-list": "Pengira kad dalam senarai",
-  "board-creation-admin-only": "Hanya pentadbir boleh mencipta papan"
+  "board-creation-admin-only": "Hanya pentadbir boleh mencipta papan",
+  "filter-column-age": "Sembunyikan kad lama dalam senarai",
+  "filter-column-age-disabled": "Jangan sembunyikan berdasarkan tempoh dalam senarai",
+  "filter-column-age-days": "Hari dalam senarai ini"
 }

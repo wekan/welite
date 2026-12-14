@@ -3202,5 +3202,8 @@
   "board-activities": "Zviitiko zvebhodhi",
   "board-member-list": "bhodhi nhengo rondedzero",
   "card-counter-list": "Rondedzero yekuverenga makadhi",
-  "board-creation-admin-only": "Vatariri chete vanogona kugadzira bhodhi"
+  "board-creation-admin-only": "Vatariri chete vanogona kugadzira bhodhi",
+  "filter-column-age": "Viga makadhi ekare murondedzero",
+  "filter-column-age-disabled": "Usaviga nenguva iri murondedzero",
+  "filter-column-age-days": "Mazuva ari murondedzero ino"
 }

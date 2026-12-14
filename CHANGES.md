@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Hide older cards in a selected list and save the filter as a preset. Cards in other lists and cards with unknown entry dates stay visible. All four shared preset tests passed in both apps on macOS WebKit.
+
 - Verify that presets created in WeKan with multiple parents restore every selected parent. The focused macOS WebKit test passed in both apps using a WeKan-format saved preset.
 
 - Select and save multiple parent cards in board filters. The filter shows direct subtasks of any selected parent. All five shared parent-filter and preset browser tests passed in both apps on macOS WebKit.

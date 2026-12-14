@@ -3202,5 +3202,8 @@
   "board-activities": "بورڊ جون سرگرميون",
   "board-member-list": "بورڊ ميمبرن جي فهرست",
   "card-counter-list": "ڪارڊ ڳڻپ فهرست",
-  "board-creation-admin-only": "صرف منتظمين ئي نوان بورڊ ٺاهي سگهن ٿا"
+  "board-creation-admin-only": "صرف منتظمين ئي نوان بورڊ ٺاهي سگهن ٿا",
+  "filter-column-age": "فهرست ۾ پراڻا ڪارڊ لڪايو",
+  "filter-column-age-disabled": "فهرست ۾ گذاريل وقت موجب نه لڪايو",
+  "filter-column-age-days": "هن فهرست ۾ ڏينهن"
 }

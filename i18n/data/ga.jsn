@@ -3202,5 +3202,8 @@
   "board-activities": "Gníomhaíochtaí cláir",
   "board-member-list": "Liosta bhaill an chláir",
   "card-counter-list": "Liosta áiritheora cártaí",
-  "board-creation-admin-only": "Ní féidir ach le riarthóirí cláir a chruthú"
+  "board-creation-admin-only": "Ní féidir ach le riarthóirí cláir a chruthú",
+  "filter-column-age": "Folaigh seanchártaí i liosta",
+  "filter-column-age-disabled": "Ná folaigh de réir aoise sa liosta",
+  "filter-column-age-days": "Laethanta sa liosta seo"
 }

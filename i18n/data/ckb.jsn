@@ -3202,5 +3202,8 @@
   "board-activities": "چالاکییەکانی تەختە",
   "board-member-list": "لیستی ئەندامانی تەختە",
   "card-counter-list": "لیستی ژمێرەری کارت",
-  "board-creation-admin-only": "تەنها ئەدمینەکان دەتوانن تەختە دروست بکەن"
+  "board-creation-admin-only": "تەنها ئەدمینەکان دەتوانن تەختە دروست بکەن",
+  "filter-column-age": "کارتە کۆنەکانی لیست بشارەوە",
+  "filter-column-age-disabled": "بەپێی ماوەی مانەوە لە لیستدا مەشارەوە",
+  "filter-column-age-days": "ڕۆژەکانی مانەوە لەم لیستەدا"
 }

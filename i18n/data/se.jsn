@@ -3202,5 +3202,8 @@
   "board-activities": "Távvala doaimmat",
   "board-member-list": "Távvala lahttolisti",
   "card-counter-list": "Goartalogu listu",
-  "board-creation-admin-only": "Dušše hálddašeaddjit sáhttet ráhkadit ođđa tabellaid"
+  "board-creation-admin-only": "Dušše hálddašeaddjit sáhttet ráhkadit ođđa tabellaid",
+  "filter-column-age": "Čiega boares goarttaid listtus",
+  "filter-column-age-disabled": "Ale čiega listtus leamaš áiggi vuođul",
+  "filter-column-age-days": "Beaivvit dán listtus"
 }

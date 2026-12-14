@@ -3202,5 +3202,8 @@
   "board-activities": "Aktibidatnan di e tabla",
   "board-member-list": "Lista di miembronan di e tabla",
   "card-counter-list": "Contador di karchinan pa lista",
-  "board-creation-admin-only": "Solamente administradónan por krea tablanan"
+  "board-creation-admin-only": "Solamente administradónan por krea tablanan",
+  "filter-column-age": "Sconde karchinan bieu den un lista",
+  "filter-column-age-disabled": "No sconde segun tempu den lista",
+  "filter-column-age-days": "Dianan den e lista aki"
 }

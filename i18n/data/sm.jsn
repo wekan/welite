@@ -3202,5 +3202,8 @@
   "board-activities": "Gaoioiga o le laupapa",
   "board-member-list": "Lisi o sui o le laupapa",
   "card-counter-list": "Lisi o le faitau pepa",
-  "board-creation-admin-only": "E mafai ona faia laupapa fou e le au pule"
+  "board-creation-admin-only": "E mafai ona faia laupapa fou e le au pule",
+  "filter-column-age": "Nana pepa tuai i se lisi",
+  "filter-column-age-disabled": "Aua le nana e tusa ma le umi i le lisi",
+  "filter-column-age-days": "Aso i lenei lisi"
 }

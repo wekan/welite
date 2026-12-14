@@ -3202,5 +3202,8 @@
   "board-activities": "ንጥፈታት ሰሌዳ",
   "board-member-list": "ዝርዝር ኣባላት ሰሌዳ",
   "card-counter-list": "ዝርዝር ቆጻሪ ካርድ",
-  "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ሰሌዳ ክፈጥሩ ይኽእሉ"
+  "board-creation-admin-only": "ኣመሓደርቲ ጥራይ ሓድሽ ሰሌዳ ክፈጥሩ ይኽእሉ",
+  "filter-column-age": "ኣብ ዝርዝር ዝጸንሑ ካርዳት ሕባእ",
+  "filter-column-age-disabled": "ብግዜ ጽንሓት ዝርዝር ኣይትሕባእ",
+  "filter-column-age-days": "ኣብዚ ዝርዝር ዝጸንሑሉ መዓልታት"
 }

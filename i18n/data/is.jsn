@@ -3202,5 +3202,8 @@
   "board-activities": "Virkni töflu",
   "board-member-list": "Listi meðlima töflu",
   "card-counter-list": "Listi spjaldateljara",
-  "board-creation-admin-only": "Aðeins stjórnendur geta búið til töflur"
+  "board-creation-admin-only": "Aðeins stjórnendur geta búið til töflur",
+  "filter-column-age": "Fela gömul spjöld á lista",
+  "filter-column-age-disabled": "Ekki fela eftir tíma á lista",
+  "filter-column-age-days": "Dagar á þessum lista"
 }

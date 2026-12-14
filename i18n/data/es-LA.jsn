@@ -3202,5 +3202,8 @@
   "board-activities": "Actividades del tablero",
   "board-member-list": "Lista de miembros del tablero",
   "card-counter-list": "Contador de tarjetas por lista",
-  "board-creation-admin-only": "Solo los administradores pueden crear tableros"
+  "board-creation-admin-only": "Solo los administradores pueden crear tableros",
+  "filter-column-age": "Ocultar tarjetas antiguas de una lista",
+  "filter-column-age-disabled": "No ocultar por antigüedad en la lista",
+  "filter-column-age-days": "Días en esta lista"
 }

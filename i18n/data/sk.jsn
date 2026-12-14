@@ -3202,5 +3202,8 @@
   "board-activities": "Aktivity tabule",
   "board-member-list": "Zoznam členov tabule",
   "card-counter-list": "Počítadlo kariet v zozname",
-  "board-creation-admin-only": "Iba administrátori môžu vytvárať nástenky"
+  "board-creation-admin-only": "Iba administrátori môžu vytvárať nástenky",
+  "filter-column-age": "Skryť staré karty v zozname",
+  "filter-column-age-disabled": "Neskrývať podľa času v zozname",
+  "filter-column-age-days": "Počet dní v tomto zozname"
 }

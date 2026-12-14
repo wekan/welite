@@ -3202,5 +3202,8 @@
   "board-activities": "pisara activities",
   "board-member-list": "pisara miyembro listahan",
   "card-counter-list": "kard counter listahan",
-  "board-creation-admin-only": "Ang mga admin lamang ang maaaring gumawa ng mga board"
+  "board-creation-admin-only": "Ang mga admin lamang ang maaaring gumawa ng mga board",
+  "filter-column-age": "Itago ang mga lumang kard sa isang listahan",
+  "filter-column-age-disabled": "Huwag magtago batay sa tagal sa listahan",
+  "filter-column-age-days": "Mga araw sa listahang ito"
 }

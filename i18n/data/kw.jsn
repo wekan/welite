@@ -3202,5 +3202,8 @@
   "board-activities": "Gwrythresow estyllen",
   "board-member-list": "Rol eseli estyllen",
   "card-counter-list": "Rol amont karten",
-  "board-creation-admin-only": "Yn unnyk gwithysi a yll gwruthyl clorennow"
+  "board-creation-admin-only": "Yn unnyk gwithysi a yll gwruthyl clorennow",
+  "filter-column-age": "Kudha kartennow koth yn rol",
+  "filter-column-age-disabled": "Na gudhewgh herwydh oes y'n rol",
+  "filter-column-age-days": "Dedhyow y'n rol ma"
 }

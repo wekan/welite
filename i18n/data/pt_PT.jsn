@@ -3202,5 +3202,8 @@
   "board-activities": "Atividades do quadro",
   "board-member-list": "Lista de membros do quadro",
   "card-counter-list": "Contador de cartões por lista",
-  "board-creation-admin-only": "Apenas os administradores podem criar quadros"
+  "board-creation-admin-only": "Apenas os administradores podem criar quadros",
+  "filter-column-age": "Ocultar cartões antigos numa lista",
+  "filter-column-age-disabled": "Não ocultar por tempo na lista",
+  "filter-column-age-days": "Dias nesta lista"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Дії на дошці",
   "board-member-list": "Список учасників дошки",
   "card-counter-list": "Лічильник карток у списку",
-  "board-creation-admin-only": "Тільки адміністратори можуть створювати дошки"
+  "board-creation-admin-only": "Тільки адміністратори можуть створювати дошки",
+  "filter-column-age": "Приховувати старі картки у списку",
+  "filter-column-age-disabled": "Не приховувати за часом у списку",
+  "filter-column-age-days": "Кількість днів у цьому списку"
 }

@@ -3189,5 +3189,8 @@
   "board-activities": "బోర్డు కార్యకలాపాలు",
   "board-member-list": "బోర్డు సభ్యుల జాబితా",
   "card-counter-list": "జాబితాలో కార్డుల లెక్క",
-  "board-creation-admin-only": "నిర్వాహకులు మాత్రమే బోర్డులను సృష్టించగలరు"
+  "board-creation-admin-only": "నిర్వాహకులు మాత్రమే బోర్డులను సృష్టించగలరు",
+  "filter-column-age": "జాబితాలోని పాత కార్డులను దాచండి",
+  "filter-column-age-disabled": "జాబితాలో గడిపిన సమయం ఆధారంగా దాచవద్దు",
+  "filter-column-age-days": "ఈ జాబితాలో గడిపిన రోజులు"
 }

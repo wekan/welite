@@ -3202,5 +3202,8 @@
   "board-activities": "Imisebenti yelibhodi",
   "board-member-list": "Luhlu lwemalunga elibhodi",
   "card-counter-list": "Luhlu lwesibali semakhadi",
-  "board-creation-admin-only": "Bacale kuphela labatiphatsa lababapha kutfola liward"
+  "board-creation-admin-only": "Bacale kuphela labatiphatsa lababapha kutfola liward",
+  "filter-column-age": "Fihla emakhadi lamadzala eluhlwini",
+  "filter-column-age-disabled": "Ungafihli ngekuya ngesikhatsi lesicitfwe eluhlwini",
+  "filter-column-age-days": "Emalanga kuloluhla"
 }

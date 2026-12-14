@@ -3202,5 +3202,8 @@
   "board-activities": "pirqa activities",
   "board-member-list": "pirqa miembro lista",
   "card-counter-list": "tarjeta counter lista",
-  "board-creation-admin-only": "Amtir jaqinakakiw tablasa luraskaspa"
+  "board-creation-admin-only": "Amtir jaqinakakiw tablasa luraskaspa",
+  "filter-column-age": "Sutinakana nayra kartanaka imantaña",
+  "filter-column-age-disabled": "Sutinakana qhawqha pachatap laykuxa jan imantañati",
+  "filter-column-age-days": "Aka sutinakana urunaka"
 }

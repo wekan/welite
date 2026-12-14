@@ -3202,5 +3202,8 @@
   "board-activities": "กิจกรรมของบอร์ด",
   "board-member-list": "รายชื่อสมาชิกบอร์ด",
   "card-counter-list": "ตัวนับการ์ดในรายการ",
-  "board-creation-admin-only": "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถสร้างบอร์ดได้"
+  "board-creation-admin-only": "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถสร้างบอร์ดได้",
+  "filter-column-age": "ซ่อนการ์ดเก่าในรายการ",
+  "filter-column-age-disabled": "ไม่ซ่อนตามระยะเวลาที่อยู่ในรายการ",
+  "filter-column-age-days": "จำนวนวันที่อยู่ในรายการนี้"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Mešongwana ya boto",
   "board-member-list": "Lenaneo la maloko a boto",
   "card-counter-list": "Lenaneo la sebadi sa dikarata",
-  "board-creation-admin-only": "Batsamaisi feela ba ka hlama diboto tše difsa"
+  "board-creation-admin-only": "Batsamaisi feela ba ka hlama diboto tše difsa",
+  "filter-column-age": "Fihla dikarata tša kgale lelokelelong",
+  "filter-column-age-disabled": "O se ke wa fihla go ya ka nako ye e feditšwego lelokelelong",
+  "filter-column-age-days": "Matšatši lelokelelong le"
 }

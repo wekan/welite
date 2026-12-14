@@ -3202,5 +3202,8 @@
   "board-activities": "Aktivitetet e tabelës",
   "board-member-list": "Lista e anëtarëve të tabelës",
   "card-counter-list": "Lista e numëruesve të kartave",
-  "board-creation-admin-only": "Vetëm administratorët mund të krijojnë panele"
+  "board-creation-admin-only": "Vetëm administratorët mund të krijojnë panele",
+  "filter-column-age": "Fshih kartat e vjetra në një listë",
+  "filter-column-age-disabled": "Mos fshih sipas kohës në listë",
+  "filter-column-age-days": "Ditë në këtë listë"
 }

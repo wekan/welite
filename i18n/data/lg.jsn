@@ -3202,5 +3202,8 @@
   "board-activities": "Lubaawo emirimu",
   "board-member-list": "Lubaawo memba lukalala",
   "card-counter-list": "Kaadi counter lukalala",
-  "board-creation-admin-only": "Bakulembeza bokka be basobola okutonda embaawo"
+  "board-creation-admin-only": "Bakulembeza bokka be basobola okutonda embaawo",
+  "filter-column-age": "Kweka kaadi enkadde mu lukalala",
+  "filter-column-age-disabled": "Tokweka okusinziira ku bbanga mu lukalala",
+  "filter-column-age-days": "Ennaku mu lukalala luno"
 }

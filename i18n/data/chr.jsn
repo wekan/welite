@@ -3202,5 +3202,8 @@
   "board-activities": "ᎦᏍᎩᎸ ᏗᎦᎸᏫᏍᏓᏁᏗ",
   "board-member-list": "ᎦᏍᎩᎸ ᎠᏂᎳᏫᎩ ᏗᎪᏪᎵ",
   "card-counter-list": "ᎪᏪᎵ ᎤᏍᏗ ᎢᎦᎢ ᏗᎪᏪᎵ",
-  "board-creation-admin-only": "ᎠᏂᏥᎦᎳᏫᏍᎩ ᎤᏩᏒ ᎨᏥᏂᎬᎬᏍᏗ ᎤᏠ ᏗᎦᎪᏗ ᏗᎦᏘᏄᎯᏍᏗ"
+  "board-creation-admin-only": "ᎠᏂᏥᎦᎳᏫᏍᎩ ᎤᏩᏒ ᎨᏥᏂᎬᎬᏍᏗ ᎤᏠ ᏗᎦᎪᏗ ᏗᎦᏘᏄᎯᏍᏗ",
+  "filter-column-age": "ᎪᏪᎵ ᎤᏪᏘ ᎠᏎᏊᎢ ᎯᏍᎦᎵᏍᏓ",
+  "filter-column-age-disabled": "ᏞᏍᏗ ᎯᏍᎦᎵᏍᏓ ᎠᏎᏊᎢ ᎠᏯᏙᎵ ᎢᎦ ᎢᎦᎢ",
+  "filter-column-age-days": "ᎢᎦ ᎯᎠ ᎠᏎᏊᎢ"
 }

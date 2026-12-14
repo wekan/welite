@@ -3202,5 +3202,8 @@
   "board-activities": "Board activities",
   "board-member-list": "Board member list",
   "card-counter-list": "Card counter list",
-  "board-creation-admin-only": "Only admins can create boards"
+  "board-creation-admin-only": "Only admins can create boards",
+  "filter-column-age": "Hide old cards in a list",
+  "filter-column-age-disabled": "Do not hide by list age",
+  "filter-column-age-days": "Days in this list"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Jëf yi ci tablo bi",
   "board-member-list": "Limu ñi bokk ci tabax bi",
   "card-counter-list": "Limu kart ci limu bi",
-  "board-creation-admin-only": "Ndaje yalañu jëmm bord bu bees"
+  "board-creation-admin-only": "Ndaje yalañu jëmm bord bu bees",
+  "filter-column-age": "Nëbb karta yu yàgg yi ci limu bi",
+  "filter-column-age-disabled": "Bul nëbb ndax yàgg ci limu bi",
+  "filter-column-age-days": "Fan yi mu nekk ci limu bii"
 }

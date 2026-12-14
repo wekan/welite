@@ -3202,5 +3202,8 @@
   "board-activities": "Àwọn ìṣe pátákó",
   "board-member-list": "Àkójọ àwọn ọmọ ẹgbẹ́ pátákó",
   "card-counter-list": "Ìkànnì káàdì nínú àkójọ",
-  "board-creation-admin-only": "Àwọn alábòójútó nìkan ni wọ́n lè dá pátákó tuntun"
+  "board-creation-admin-only": "Àwọn alábòójútó nìkan ni wọ́n lè dá pátákó tuntun",
+  "filter-column-age": "Fi àwọn káàdì àtijọ́ pamọ́ nínú àkọjọ kan",
+  "filter-column-age-disabled": "Má ṣe fi pamọ́ nítorí bí ó ti pẹ́ nínú àkọjọ",
+  "filter-column-age-days": "Ọjọ́ nínú àkọjọ yìí"
 }

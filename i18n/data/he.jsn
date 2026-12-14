@@ -3202,5 +3202,8 @@
   "board-activities": "פעילויות הלוח",
   "board-member-list": "רשימת חברי הלוח",
   "card-counter-list": "מונה כרטיסים ברשימה",
-  "board-creation-admin-only": "רק מנהלי מערכת יכולים ליצור לוחות"
+  "board-creation-admin-only": "רק מנהלי מערכת יכולים ליצור לוחות",
+  "filter-column-age": "הסתרת כרטיסים ישנים ברשימה",
+  "filter-column-age-disabled": "ללא הסתרה לפי זמן שהייה ברשימה",
+  "filter-column-age-days": "ימים ברשימה הזאת"
 }

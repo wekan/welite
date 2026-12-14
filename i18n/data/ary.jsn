@@ -3202,5 +3202,8 @@
   "board-activities": "أنشطة اللوحة",
   "board-member-list": "قائمة أعضاء اللوحة",
   "card-counter-list": "عدّاد البطاقات في القائمة",
-  "board-creation-admin-only": "غير الإداريين يقدرو يديرو بوردات جداد"
+  "board-creation-admin-only": "غير الإداريين يقدرو يديرو بوردات جداد",
+  "filter-column-age": "خبي البطاقات القديمة فالقائمة",
+  "filter-column-age-disabled": "ما تخبيش على حساب المدة فالقائمة",
+  "filter-column-age-days": "الأيام فهاد القائمة"
 }

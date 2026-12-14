@@ -3202,5 +3202,8 @@
   "board-activities": "Attivitati dâ tàvula",
   "board-member-list": "Lista dî membri dâ tavula",
   "card-counter-list": "Cuntaturi dî carti pi lista",
-  "board-creation-admin-only": "Sulu l'amministratura ponnu criari tavuli"
+  "board-creation-admin-only": "Sulu l'amministratura ponnu criari tavuli",
+  "filter-column-age": "Ammuccia li carti vecchi nta na lista",
+  "filter-column-age-disabled": "Nun ammucciari secunnu l'età nta la lista",
+  "filter-column-age-days": "Jorna nta sta lista"
 }

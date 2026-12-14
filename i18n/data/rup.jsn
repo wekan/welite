@@ -3202,5 +3202,8 @@
   "board-activities": "Activitãtsli ali tabelã",
   "board-member-list": "Lista a membrilor ali tabelã",
   "card-counter-list": "Listã di numãrãtori di cãrtsã",
-  "board-creation-admin-only": "Mash administratorlji pot s-adarã tabeli"
+  "board-creation-admin-only": "Mash administratorlji pot s-adarã tabeli",
+  "filter-column-age": "Ascundi cartili veclji tu unã listã",
+  "filter-column-age-disabled": "Nu ascundi dupã chirolu pitricut tu listã",
+  "filter-column-age-days": "Dzãli tu lista aistã"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Talvuvirksemi",
   "board-member-list": "Limlisti á talvu",
   "card-counter-list": "Listi við kortteljara",
-  "board-creation-admin-only": "Bert umsitarar kunnu stovna nýggjar tavlur"
+  "board-creation-admin-only": "Bert umsitarar kunnu stovna nýggjar tavlur",
+  "filter-column-age": "Fjal gomul kort í einum lista",
+  "filter-column-age-disabled": "Fjal ikki eftir aldri í listanum",
+  "filter-column-age-days": "Dagar í hesum lista"
 }

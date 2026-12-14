@@ -3202,5 +3202,8 @@
   "board-activities": "Actiones tabulae",
   "board-member-list": "Index membrorum tabulae",
   "card-counter-list": "Index cum numero chartarum",
-  "board-creation-admin-only": "Soli administratores tabulas creare possunt"
+  "board-creation-admin-only": "Soli administratores tabulas creare possunt",
+  "filter-column-age": "Chartas veteres in indice cela",
+  "filter-column-age-disabled": "Ne chartas propter tempus in indice celes",
+  "filter-column-age-days": "Dies in hoc indice"
 }

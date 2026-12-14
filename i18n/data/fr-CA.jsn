@@ -3202,5 +3202,8 @@
   "board-activities": "Activités du tableau",
   "board-member-list": "Liste des membres du tableau",
   "card-counter-list": "Compteur de cartes par liste",
-  "board-creation-admin-only": "Seuls les administrateurs peuvent créer des tableaux"
+  "board-creation-admin-only": "Seuls les administrateurs peuvent créer des tableaux",
+  "filter-column-age": "Masquer les anciennes cartes d’une liste",
+  "filter-column-age-disabled": "Ne pas masquer selon l’ancienneté dans la liste",
+  "filter-column-age-days": "Jours dans cette liste"
 }

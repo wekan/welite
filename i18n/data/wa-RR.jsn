@@ -3202,5 +3202,8 @@
   "board-activities": "Mga aktibidad han board",
   "board-member-list": "Lista han mga membro han board",
   "card-counter-list": "Lista han ihap han mga kard",
-  "board-creation-admin-only": "Mga admin la an mahimo maghimo hin mga board"
+  "board-creation-admin-only": "Mga admin la an mahimo maghimo hin mga board",
+  "filter-column-age": "Itago an daan nga mga kard ha usa nga lista",
+  "filter-column-age-disabled": "Ayaw pagtago sumala han kaiha ha lista",
+  "filter-column-age-days": "Mga adlaw ha ini nga lista"
 }

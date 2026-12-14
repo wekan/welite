@@ -3202,5 +3202,8 @@
   "board-activities": "બોર્ડ પ્રવૃત્તિઓ",
   "board-member-list": "બોર્ડ સભ્ય યાદી",
   "card-counter-list": "યાદીમાં કાર્ડની ગણતરી",
-  "board-creation-admin-only": "ફક્ત સંચાલકો જ બોર્ડ બનાવી શકે છે"
+  "board-creation-admin-only": "ફક્ત સંચાલકો જ બોર્ડ બનાવી શકે છે",
+  "filter-column-age": "યાદીના જૂના કાર્ડ છુપાવો",
+  "filter-column-age-disabled": "યાદીમાં રહેલા સમય પ્રમાણે છુપાવશો નહીં",
+  "filter-column-age-days": "આ યાદીમાં રહેલા દિવસો"
 }

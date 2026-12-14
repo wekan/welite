@@ -3202,5 +3202,8 @@
   "board-activities": "Aktivity tabla",
   "board-member-list": "Seznam členů tabla",
   "card-counter-list": "Počítadlo karet v seznamu",
-  "board-creation-admin-only": "Pouze administrátoři mohou vytvářet nástěnky"
+  "board-creation-admin-only": "Pouze administrátoři mohou vytvářet nástěnky",
+  "filter-column-age": "Skrýt staré karty v seznamu",
+  "filter-column-age-disabled": "Neskrývat podle doby v seznamu",
+  "filter-column-age-days": "Počet dní v tomto seznamu"
 }

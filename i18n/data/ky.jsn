@@ -3202,5 +3202,8 @@
   "board-activities": "Тактанын аракеттери",
   "board-member-list": "Такта мүчөлөрүнүн тизмеси",
   "card-counter-list": "Карточка эсептегич тизмеси",
-  "board-creation-admin-only": "Бир гана администраторлор доска түзө алат"
+  "board-creation-admin-only": "Бир гана администраторлор доска түзө алат",
+  "filter-column-age": "Тизмедеги эски карточкаларды жашыруу",
+  "filter-column-age-disabled": "Тизмеде болгон убактысы боюнча жашырбоо",
+  "filter-column-age-days": "Бул тизмеде болгон күндөр"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Хӑма ӗҫӗсем",
   "board-member-list": "Хӑма хутшӑнаканӗсен списокӗ",
   "card-counter-list": "Карточка шутлавӗн списокӗ",
-  "board-creation-admin-only": "Тӗп администраторсем ҫеҫ ҫӗнӗ хӑма туса хума пултараҫҫӗ"
+  "board-creation-admin-only": "Тӗп администраторсем ҫеҫ ҫӗнӗ хӑма туса хума пултараҫҫӗ",
+  "filter-column-age": "Списокри кивӗ карточкӑсене пытарас",
+  "filter-column-age-disabled": "Списокра тӑнӑ вӑхӑт тӑрӑх ан пытарас",
+  "filter-column-age-days": "Ҫак списокра тӑнӑ кунсем"
 }

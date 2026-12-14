@@ -3202,5 +3202,8 @@
   "board-activities": "Jantyssyn boayrd",
   "board-member-list": "Rolley olteynyn boayrd",
   "card-counter-list": "Rolley earroo kaartyn",
-  "board-creation-admin-only": "Cha nod agh reiltee cummal boayrdyn noa"
+  "board-creation-admin-only": "Cha nod agh reiltee cummal boayrdyn noa",
+  "filter-column-age": "Follaghey kaartyn shenn 'sy rolley",
+  "filter-column-age-disabled": "Ny follaghey rere yn traa 'sy rolley",
+  "filter-column-age-days": "Laghyn 'sy rolley shoh"
 }

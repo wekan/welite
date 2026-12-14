@@ -3202,5 +3202,8 @@
   "board-activities": "Hetsiky ny solaitra",
   "board-member-list": "Lisitry ny mpikambana amin'ny solaitra",
   "card-counter-list": "Lisitra fanisana karatra",
-  "board-creation-admin-only": "Ny mpitantana ihany no afaka mamorona ny takelaka"
+  "board-creation-admin-only": "Ny mpitantana ihany no afaka mamorona ny takelaka",
+  "filter-column-age": "Afeno ny karatra tranainy ao anaty lisitra",
+  "filter-column-age-disabled": "Aza afenina araka ny faharetana tao amin'ny lisitra",
+  "filter-column-age-days": "Andro tao amin'ity lisitra ity"
 }

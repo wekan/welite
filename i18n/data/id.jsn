@@ -3202,5 +3202,8 @@
   "board-activities": "Aktivitas papan",
   "board-member-list": "Daftar anggota papan",
   "card-counter-list": "Penghitung kartu per daftar",
-  "board-creation-admin-only": "Hanya admin yang dapat membuat papan"
+  "board-creation-admin-only": "Hanya admin yang dapat membuat papan",
+  "filter-column-age": "Sembunyikan kartu lama dalam daftar",
+  "filter-column-age-disabled": "Jangan sembunyikan berdasarkan usia dalam daftar",
+  "filter-column-age-days": "Hari dalam daftar ini"
 }

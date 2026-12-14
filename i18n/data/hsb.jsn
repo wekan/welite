@@ -3202,5 +3202,8 @@
   "board-activities": "Aktiwity tafle",
   "board-member-list": "Lisćina čłonow tafle",
   "card-counter-list": "Ličak kartow w lisćinje",
-  "board-creation-admin-only": "Jenož administratorojo móža tafle wutworić"
+  "board-creation-admin-only": "Jenož administratorojo móža tafle wutworić",
+  "filter-column-age": "Stare karty w lisćinje schować",
+  "filter-column-age-disabled": "Po starobje w lisćinje njeschować",
+  "filter-column-age-days": "Dny w tutej lisćinje"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "Bot ol wok",
   "board-member-list": "Lis bilong ol memba bilong bot",
   "card-counter-list": "Kat counter lis",
-  "board-creation-admin-only": "Ol edmin tasol inap wokim ol bot"
+  "board-creation-admin-only": "Ol edmin tasol inap wokim ol bot",
+  "filter-column-age": "Haitim ol olpela kat long lis",
+  "filter-column-age-disabled": "No ken haitim kat long hamas taim em i stap long lis",
+  "filter-column-age-days": "Ol de kat i stap long dispela lis"
 }

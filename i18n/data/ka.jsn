@@ -3202,5 +3202,8 @@
   "board-activities": "დაფის აქტივობები",
   "board-member-list": "დაფის წევრების სია",
   "card-counter-list": "ბარათების მთვლელი სიაში",
-  "board-creation-admin-only": "მხოლოდ ადმინისტრატორებს შეუძლიათ დაფების შექმნა"
+  "board-creation-admin-only": "მხოლოდ ადმინისტრატორებს შეუძლიათ დაფების შექმნა",
+  "filter-column-age": "სიაში ძველი ბარათების დამალვა",
+  "filter-column-age-disabled": "არ დაიმალოს სიაში ყოფნის ხანგრძლივობის მიხედვით",
+  "filter-column-age-days": "ამ სიაში ყოფნის დღეები"
 }

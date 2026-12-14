@@ -3202,5 +3202,8 @@
   "board-activities": "বোর্ডের কার্যকলাপ",
   "board-member-list": "বোর্ড সদস্যের তালিকা",
   "card-counter-list": "কার্ড গণনার তালিকা",
-  "board-creation-admin-only": "শুধুমাত্র অ্যাডমিনরা বোর্ড তৈরি করতে পারবেন"
+  "board-creation-admin-only": "শুধুমাত্র অ্যাডমিনরা বোর্ড তৈরি করতে পারবেন",
+  "filter-column-age": "তালিকার পুরোনো কার্ড লুকান",
+  "filter-column-age-disabled": "তালিকায় কাটানো সময় অনুযায়ী লুকাবেন না",
+  "filter-column-age-days": "এই তালিকায় দিনের সংখ্যা"
 }

@@ -3202,5 +3202,8 @@
   "board-activities": "iTavi ni vola",
   "board-member-list": "Lisi ni lewe ni vola",
   "card-counter-list": "Lisi ni iwiliwili ni kadi",
-  "board-creation-admin-only": "Ko ira ga na iliuliu era rawa ni bulia na peleti"
+  "board-creation-admin-only": "Ko ira ga na iliuliu era rawa ni bulia na peleti",
+  "filter-column-age": "Vunitaka na kadi makawa ena lisi",
+  "filter-column-age-disabled": "Kakua ni vunitaka ena vuku ni dede ni tiko ena lisi",
+  "filter-column-age-days": "Na siga ena lisi oqo"
 }
