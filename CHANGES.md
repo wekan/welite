@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify History replay of the first saved vote question. Undo hides voting and redo brings it back while retaining ballots. All five shared macOS WebKit voting History tests passed in both apps.
+
 - Save vote questions with History. The `cards.setVoteQuestion` method preserves ballots and records question edits. All four shared macOS WebKit voting History tests passed in both apps.
 
 - Verify Planning Poker views after Restore. The shared macOS WebKit tests verify that restoring a saved enabled setting brings back the minicard badge and card section.
