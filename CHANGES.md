@@ -254,6 +254,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Checklist and comment History
 
+- Rule-driven checklist completion and reopening record each changed item in History. The shared macOS WebKit regression passed in both apps for undo, restore, and unchanged items.
+
 - All 10 shared macOS WebKit tests passed, including checklist visibility, titles and completion, comment restoration with original authorship, and comment undo and redo.
 
 ## List WIP History

@@ -358,6 +358,8 @@ function SetViewChecklistDue(const T: TWLTenant; const UserId, BoardId, CardId, 
   Remove: Boolean; out Error: string): Integer;
 // Deletes the checklist and, through checklist_items' ON DELETE CASCADE, its
 // items and only its items.
+procedure RecordChecklistCompletionEdit(Db:TWLDb;const UserId,BoardId,CardId,ItemId:string;
+  WasFinished,IsFinished:Boolean);
 function DeleteChecklistWithHistory(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;
   out Error:string; RecordActivity:Boolean=True):Integer;
 function DeleteViewChecklist(const T:TWLTenant;const UserId,BoardId,CardId,ChecklistId:string;out Error:string):Integer;

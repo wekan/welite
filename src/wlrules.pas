@@ -2095,10 +2095,14 @@ begin
         begin
           R := Db.Query('SELECT id FROM checklists WHERE cardId=' + Q(A.CardId) + ' AND title=' + Q(Str(Act, 'checklistName')) + ' LIMIT 1;');
           if Length(R) <> 1 then Exit; // #5283: no such checklist - nothing to do
-          Text := 'UPDATE checklist_items SET isFinished=' + IfThen(Copy(Kind, 1, 5) = 'check', '1', '0') + ',modifiedAt=' + Stamp +
-            ' WHERE checklistId=' + Q(R[0][0]);
+          Remove := Copy(Kind, 1, 5) = 'check';
+          Field := IntToStr(Ord(Remove));
+          Text := 'UPDATE checklist_items SET isFinished=' + Field + ',modifiedAt=' + Stamp +
+            ' WHERE checklistId=' + Q(R[0][0]) + ' AND cardId=' + Q(A.CardId) + ' AND isFinished<>' + Field;
           if Pos('Item', Kind) > 0 then Text := Text + ' AND title=' + Q(Str(Act, 'checkItemName'));
-          Db.Exec(Text + ';');
+          R := Db.Query(Text + ' RETURNING id;');
+          for i := 0 to High(R) do
+            RecordChecklistCompletionEdit(Db,A.UserId,Card[0][0],A.CardId,R[i][0],not Remove,Remove);
         end;
       'addChecklist', 'addChecklistWithItems':
         begin
