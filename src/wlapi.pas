@@ -4189,7 +4189,7 @@ end;
 procedure ApiAllBoardZip(aRequest:TRequest; aResponse:TResponse);
 var T:TWLTenant; Session:TWLSession;
   Format,MediaType,Extension,UserId,Fields,BoardId,IdFilter,Id,RequestedId,Body,Base,Name,Skipped:string;
-  Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards:TJSONArray;
+  Rows:TWLRows; Row:TWLRow; Payload:TJSONObject; Boards,SkippedBoards:TJSONArray;
   Archive:TZipper; Output:TMemoryStream; Files:TList; Used,SelectedIds:TStringList;
   NamePattern,IdPattern:TRegExpr; Count,Attempt,I:Integer;
   FormatEntry:TBoardTextExportFormat; Csv:TStringStream; Separator:string; IncludeFiles,Anonymize:Boolean; EntryStream:TStream;
@@ -4353,7 +4353,20 @@ begin
       else Archive.Entries.AddFileEntry(EntryStream,Name);
       Inc(Count);
     end;
-    if Count=0 then begin SendError(aResponse,404,'No board to export'); Exit; end;
+    if Count=0 then
+    begin
+      Payload:=TJSONObject.Create(['error','No board to export']);
+      try
+        SkippedBoards:=TJSONArray.Create;
+        Payload.Add('skipped',SkippedBoards);
+        for Name in Skipped.Split([#10]) do
+          if Name<>'' then SkippedBoards.Add(Name);
+        SendJson(aResponse,Payload.AsJSON,404);
+      finally
+        Payload.Free;
+      end;
+      Exit;
+    end;
     if Format='excel' then
     begin
       WriteBoardDocument(Output,nil,'',False,nil,'','',nil,False,False,nil,'',0,Boards);
