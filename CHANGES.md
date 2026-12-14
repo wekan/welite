@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Show first-slide text thumbnails for supported legacy PowerPoint attachments. The shared macOS WebKit test passed in both apps for private previews, fallback for damaged presentations and byte-for-byte original downloads. The preview font covers printable ASCII.
+
 - Show first-worksheet thumbnails for supported legacy BIFF8 Excel attachments. The shared macOS WebKit test passed in both apps for private previews, fallback for damaged workbooks and byte-for-byte original downloads. The preview font covers printable ASCII.
 
 - Show text thumbnails for supported legacy Word attachments. The shared macOS WebKit test passed in both apps for private previews, fallback for encrypted Word documents and byte-for-byte original downloads. The preview font covers printable ASCII.

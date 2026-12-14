@@ -12,7 +12,7 @@ function SendAttachmentThumbnail(Request: TRequest; Response: TResponse; const P
 
 implementation
 
-uses SysUtils, StrUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore, Process, wltmp, wldxfthumb, wlwordthumb, wlexcelthumb;
+uses SysUtils, StrUtils, Math, FPImage, FPReadPNG, FPReadJPEG, FPReadPNM, FPWritePNG, Dynlibs, CTypes, wlcrypt, wlstore, Process, wltmp, wldxfthumb, wlwordthumb, wlexcelthumb, wlpptthumb;
 
 const
   MaxInputBytes = 32 * 1024 * 1024;
@@ -2134,7 +2134,7 @@ begin
     begin
       if not RenderPdfThumbnail(Output,Path,Size,OutputType) then Exit(False);
     end
-    else if MatchStr(ThumbnailMediaType(MimeType), ['image/vnd.dxf','application/msword','application/vnd.ms-excel']) then
+    else if MatchStr(ThumbnailMediaType(MimeType), ['image/vnd.dxf','application/msword','application/vnd.ms-excel','application/vnd.ms-powerpoint']) then
     begin
       try
         if ThumbnailMediaType(MimeType)='application/msword' then
@@ -2144,6 +2144,10 @@ begin
         else if ThumbnailMediaType(MimeType)='application/vnd.ms-excel' then
         begin
           if not RenderExcelThumbnail(Output,Path) then Exit(False);
+        end
+        else if ThumbnailMediaType(MimeType)='application/vnd.ms-powerpoint' then
+        begin
+          if not RenderPowerPointThumbnail(Output,Path) then Exit(False);
         end
         else if not RenderDxfThumbnail(Output,Path) then Exit(False);
       except

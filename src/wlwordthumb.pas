@@ -7,6 +7,8 @@ uses Classes;
 
 function RenderWordThumbnail(Output:TStream; const Path:string):Boolean;
 
+function RenderOfficeTextThumbnail(Output:TStream; const Text:UnicodeString):Boolean;
+
 implementation
 
 uses SysUtils, StrUtils, Math, FPImage, FPWritePNG, wlcompound;
@@ -82,10 +84,10 @@ begin
   end;
 end;
 
-function RenderWordThumbnail(Output:TStream; const Path:string):Boolean;
+function RenderOfficeTextThumbnail(Output:TStream; const Text:UnicodeString):Boolean;
 const Edge=512;
-var Input:TFileStream; Compound:TThumbnailCompound; Image:TFPMemoryImage;
-  Writer:TFPWriterPNG; Text,Line:UnicodeString;
+var Image:TFPMemoryImage;
+  Writer:TFPWriterPNG; Line:UnicodeString;
   Character:WideChar; FieldCode:Boolean;
   Ink:TFPColor; Row,Column,X,Y,Code:Integer;
 
@@ -110,11 +112,6 @@ var Input:TFileStream; Compound:TThumbnailCompound; Image:TFPMemoryImage;
 
 begin
   Result:=False;
-  Input:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
-  try
-    Compound:=TThumbnailCompound.Create(Input);
-    try Text:=WordText(Compound); finally Compound.Free; end;
-  finally Input.Free; end;
   if Text='' then Exit;
   Image:=TFPMemoryImage.Create(Edge,Edge);
   Writer:=TFPWriterPNG.Create;
@@ -140,5 +137,17 @@ begin
     Result:=True;
   finally Writer.Free; Image.Free; end;
 end;
+
+function RenderWordThumbnail(Output:TStream; const Path:string):Boolean;
+var Input:TFileStream; Compound:TThumbnailCompound; Text:UnicodeString;
+begin
+  Input:=TFileStream.Create(Path,fmOpenRead or fmShareDenyWrite);
+  try
+    Compound:=TThumbnailCompound.Create(Input);
+    try Text:=WordText(Compound); finally Compound.Free; end;
+  finally Input.Free; end;
+  Result:=RenderOfficeTextThumbnail(Output,Text);
+end;
+
 
 end.
