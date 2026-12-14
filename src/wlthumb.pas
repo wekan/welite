@@ -34,6 +34,7 @@ type
     GetInfo: function(Data: PByte; Length: SizeUInt; W, H: Pcint): cint; cdecl;
     DecodeRGBA: function(Data: PByte; Length: SizeUInt; Pixels: PByte; Capacity: SizeUInt; Stride: cint): PByte; cdecl;
     EncodeRGBA: function(Pixels: PByte; W, H, Stride: cint; Quality: cfloat; out Data: PByte): SizeUInt; cdecl;
+    EncodeLosslessRGBA: function(Pixels: PByte; W, H, Stride: cint; out Data: PByte): SizeUInt; cdecl;
     Release: procedure(Data: Pointer); cdecl;
   end;
 
@@ -63,6 +64,7 @@ begin
   Pointer(Result.GetInfo) := GetProcedureAddress(Result.Lib, 'WebPGetInfo');
   Pointer(Result.DecodeRGBA) := GetProcedureAddress(Result.Lib, 'WebPDecodeRGBAInto');
   Pointer(Result.EncodeRGBA) := GetProcedureAddress(Result.Lib, 'WebPEncodeRGBA');
+  Pointer(Result.EncodeLosslessRGBA) := GetProcedureAddress(Result.Lib, 'WebPEncodeLosslessRGBA');
   Pointer(Result.Release) := GetProcedureAddress(Result.Lib, 'WebPFree');
   if not (Assigned(Result.GetInfo) and Assigned(Result.DecodeRGBA) and Assigned(Result.EncodeRGBA) and Assigned(Result.Release)) then
   begin
@@ -380,12 +382,13 @@ begin
 end;
 
 function WriteWebP(const Codec: TWebPCodec; Image: TFPMemoryImage; Output: TStream): Boolean;
-var Pixels: TBytes; Color: TFPColor; Data: PByte; Count: SizeUInt; X, Y, Offset: Integer;
+var Pixels: TBytes; Color: TFPColor; Data: PByte; Count: SizeUInt; X, Y, Offset: Integer; HasAlpha: Boolean;
 begin
   Result := False;
   if Codec.Lib = NilHandle then Exit;
   SetLength(Pixels, Image.Width * Image.Height * 4);
   Offset := 0;
+  HasAlpha := False;
   for Y := 0 to Image.Height - 1 do
     for X := 0 to Image.Width - 1 do
     begin
@@ -394,11 +397,18 @@ begin
       Pixels[Offset + 1] := Color.Green shr 8;
       Pixels[Offset + 2] := Color.Blue shr 8;
       Pixels[Offset + 3] := Color.Alpha shr 8;
+      HasAlpha := HasAlpha or (Pixels[Offset + 3] <> 255);
       Inc(Offset, 4);
     end;
   Data := nil;
   try
-    Count := Codec.EncodeRGBA(@Pixels[0], Image.Width, Image.Height, Image.Width * 4, 80, Data);
+    if HasAlpha then
+    begin
+      if not Assigned(Codec.EncodeLosslessRGBA) then Exit;
+      Count := Codec.EncodeLosslessRGBA(@Pixels[0], Image.Width, Image.Height, Image.Width * 4, Data);
+    end
+    else
+      Count := Codec.EncodeRGBA(@Pixels[0], Image.Width, Image.Height, Image.Width * 4, 80, Data);
     if (Count = 0) or (Data = nil) then Exit;
     Output.WriteBuffer(Data^, Count);
     Result := True;

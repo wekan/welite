@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Preserve translucent colors in WebP thumbnails. Use lossless WebP when a thumbnail contains transparency. The shared macOS WebKit regression checks decoded color and opacity for QOI, farbfeld and PAM.
+
 - [Verify portable raster previews in Excel exports](https://github.com/wekan/weddy/commit/f726af87b0ec72bd9a3a5db528321d9433b5f96a). The shared macOS WebKit regression adds XBM, PAM and TGA uploads and checks that the board workbook embeds previews for all seven valid uploads while excluding the damaged QOI.
 
 - Verify generic QOI, farbfeld, WBMP and PPM uploads in shared macOS WebKit coverage. The test checks decoded thumbnail dimensions and byte-for-byte original downloads, including a damaged QOI upload.
