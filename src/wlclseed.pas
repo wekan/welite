@@ -93,6 +93,8 @@ begin
     begin
       Plain.Delete('syncSource');
       Plain.Delete('syncRevision');
+      Plain.Delete('syncCredentialGeneration');
+      Plain.Delete('syncCredentialFence');
       Plain.Delete('syncCredentialIncarnation');
       Plain.Add('syncCredentialIncarnation',ListIncarnation);
     end;
