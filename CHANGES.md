@@ -618,6 +618,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Taiga sprint export
 
+- The shared Taiga export test verifies that selecting a card assigned to a cancelled sprint produces no milestone and leaves the exported backlog disabled. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/ff774e673342758a306633b4cf75861bf6ddce0a).
+
 - Scoped Taiga exports include only milestones referenced by exported cards. The two shared Taiga regressions passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/9a94fa5b1f8c8191d29bd7dab8f0f501072dc4ba).
 
 - Taiga exports reserve original milestone slugs before generating new ones, so an earlier sprint cannot take the slug of a later imported milestone. Both shared Taiga regressions passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f3952fe3422ed08e672f65c829fe5a088dc3307d).
