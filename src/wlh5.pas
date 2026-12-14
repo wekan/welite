@@ -9426,7 +9426,7 @@ type TListFieldSummary = record
   FirstDate, LastDate: TDateTime;
   WithValue, WithDate, CardCount: Integer;
 end;
-var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
+var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R, LinkSourceBoards: TWLRows; i, j, k, LinkIndex: Integer; Route, Canvas, Details, Composer, LinkChoices: string;
   RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
   ListCountLimit: Double;
   ParentUnused: Boolean;
@@ -9718,6 +9718,17 @@ begin
   if (Query<>nil) and (SprintReport or SprintPlanning) then SelectedSprint:=Query.Values['sprint'];
   if (Query<>nil) and SprintPlanning then
   begin SelectedRelease:=Query.Values['release']; SelectedEvent:=Query.Values['event']; end;
+  LinkChoices := '<option value="'+HtmlAttr(BoardId)+'">'+E(B[0][0])+'</option>';
+  if Writable then
+  begin
+    LinkSourceBoards := Db.Query('SELECT b.id,b.title FROM boards b JOIN board_members m ON m.boardId=b.id AND m.userId='+
+      QuotedStr(S.UserId)+' AND m.isActive=1 WHERE b.archived=0 AND b.id<>'+QuotedStr(BoardId)+
+      ' AND COALESCE(b.type,''board'')=''board'' ORDER BY b.title,b.id;');
+    for LinkIndex := 0 to High(LinkSourceBoards) do
+      if BoardCanWrite(Db,S.UserId,LinkSourceBoards[LinkIndex][0]) then
+        LinkChoices := LinkChoices+'<option value="'+HtmlAttr(LinkSourceBoards[LinkIndex][0])+'">'+
+          E(LinkSourceBoards[LinkIndex][1])+'</option>';
+  end;
   Canvas := '';
   if Velocity or ProductBacklog then SettingsPanel:=ScrumSettingsPanel(Db,Words,BoardId,S.UserId,SettingsAttr);
   if TableView then Canvas:=BoardTable(Db,Words,BoardId,Route,FilterCond,Query,Writable)
@@ -10049,8 +10060,7 @@ begin
           HtmlAttr(Lanes[i][0]+'-'+Lists[j][0])+'" data-title="'+HtmlAttr(Words.Text('link','Link'))+'">'+
           '<form class="js-linked-card-form" data-board="'+HtmlAttr(BoardId)+'" data-list="'+HtmlAttr(Lists[j][0])+
           '" data-lane="'+HtmlAttr(Lanes[i][0])+'" data-error="'+HtmlAttr(Words.Text('error','Error'))+'">'+
-          '<label>'+E(Words.Text('board','Board'))+'<select class="js-select-boards"><option value="'+
-          HtmlAttr(BoardId)+'">'+E(B[0][0])+'</option></select></label>'+
+          '<label>'+E(Words.Text('board','Board'))+'<select class="js-select-boards">'+LinkChoices+'</select></label>'+
           '<label>'+E(Words.Text('cards','Cards'))+'<select class="js-select-cards"><option value="">-</option></select></label>'+
           '<button class="js-done primary" type="submit">'+E(Words.Text('done','Done'))+'</button>'+
           '<p class="js-linked-card-error" role="alert" hidden></p></form></template>'+
