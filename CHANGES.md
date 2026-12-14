@@ -52,6 +52,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Keyboard and date History
 
+- Two shared macOS WebKit tests verified that restoring a card assignee or label History row recovers the corresponding selection, including an empty selection, and records the restoration.
+
 - Selecting a spent-time History row restores the exact fractional value or zero and records the restoration. All 17 shared History field cases passed in macOS WebKit.
 
 - Four shared macOS WebKit cases verified that History restores the exact Received, Start, Due and End timestamps after they have been cleared and records each restoration.
