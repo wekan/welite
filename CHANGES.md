@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify empty Planning Poker results. The focused macOS WebKit test passed in both apps and verifies that finishing a round without ballots shows zero counts and no winner.
+
 - Highlight the winning Planning Poker choice. The focused macOS WebKit test passed in both apps and verifies the higher numeric choice wins a tie.
 
 - Show counts for finished Planning Poker rounds. The focused macOS WebKit test passed in both apps and verifies that Replay hides the tally until the round ends.
