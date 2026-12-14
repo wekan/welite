@@ -1146,6 +1146,13 @@ begin
     begin Error := 'Could not save'; Exit(500); end;
   end
   else
+  if Name = 'changeLimitToShowCardsCount' then
+  begin
+    if (Args.Count <> 1) or (Args.Items[0].JSONType <> jtNumber) then Exit;
+    if not SetProfileField(T.Db, UserId, 'showCardsCountAt', Args.Items[0].AsJSON) then
+    begin Error := 'Could not save'; Exit(500); end;
+  end
+  else
   if Name = 'changeDateFormat' then
   begin
     // [format, override = true]: one of WeKan's six formats.
@@ -1238,7 +1245,7 @@ function IsPreferenceMethod(const Name: string): Boolean;
 var i: Integer;
 begin
   for i := 0 to High(SETTING_TOGGLES) do if SETTING_TOGGLES[i][0] = Name then Exit(True);
-  Result := (Name = 'setBoardView') or (Name = 'changeDateFormat') or (Name = 'changeStartDayOfWeek') or (Name = 'changeCalendarSystem') or
+  Result := (Name = 'changeLimitToShowCardsCount') or (Name = 'setBoardView') or (Name = 'changeDateFormat') or (Name = 'changeStartDayOfWeek') or (Name = 'changeCalendarSystem') or
     (Name = 'setBoardDateFormat') or (Name = 'toggleDesktopDragHandles') or (Name = 'toggleUnreadChanges') or
     (Name = 'setCardCollapsed');
 end;
@@ -1403,7 +1410,12 @@ begin
       IfThen(ROWS[i].Method = 'toggleSubmitOnEnter', ' js-submit-on-enter-check', ' js-setting-check') + '"' +
       IfThen(On_, '', ' hidden') + '></i></a></li>';
   end;
-  Result := Result + '</ul><button class="primary js-apply-user-settings" type="button">' + E(Words.Text('apply', 'Apply')) +
+  Value := ProfileField(Db, UserId, 'showCardsCountAt');
+  Result := Result + '</ul><label for="show-cards-count-at">' +
+    E(Words.Text('show-cards-minimum-count', 'Show cards count if list contains more than')) + '</label>' +
+    '<input id="show-cards-count-at" type="number" min="-1" step="1" value="' +
+    HtmlAttr(IfThen(Value = '', '-1', Value)) + '"><p class="js-list-count-error" role="alert" hidden></p>' +
+    '<button class="primary js-apply-user-settings" type="button">' + E(Words.Text('apply', 'Apply')) +
     '</button></div></template>';
   finally
     Profile.Free;
@@ -9016,7 +9028,8 @@ type TListFieldSummary = record
   WithValue, WithDate, CardCount: Integer;
 end;
 var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Integer; Route, Canvas, Details, Composer: string;
-  RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond: string;
+  RevealId, RevealLane, RevealList, CurrentList, CurrentLane, AssignedCond, ListCountBadge: string;
+  ListCountLimit: Double;
   Selector: TSelectionScope; Writable, CanExport, Maximized, TextEditor, CanCreateLabel, BoardDates, Folded, ListFolded: Boolean;
   SharedRow, FirstLane, TableView, CalendarView, CalendarMode, MultiCalendar, TimeView, SprintReport, Velocity, ProductBacklog, SprintPlanning: Boolean;
   Width, DefaultWidth: Int64;
@@ -9028,6 +9041,19 @@ var B, Lanes, Lists, Cards, Card, Reveal, WipCounts, R: TWLRows; i, j, k: Intege
   SprintNames,ReleaseNames,ScrumSettings:TWLRows;
   ShowIssueBadge, ShowNumericTotals:Boolean;
   ListFieldSummaries: array of TListFieldSummary;
+  function ListCardCount(const ListId, LaneId: string): string;
+  var Counts: TWLRows;
+  begin
+    Result := '';
+    if ListCountLimit < 0 then Exit;
+    Counts := Db.Query('SELECT COUNT(*), SUM(CASE WHEN c.swimlaneId=' + QuotedStr(LaneId) +
+      ' THEN 1 ELSE 0 END) FROM cards c WHERE c.boardId=' + QuotedStr(BoardId) +
+      ' AND c.listId=' + QuotedStr(ListId) + ' AND c.archived=0 AND c.deletedAt IS NULL' + AssignedCond + ';');
+    if StrToIntDef(Counts[0][0], 0) <= ListCountLimit then Exit;
+    Result := '<span class="cardCount">' + E(Counts[0][1]) + ' ' +
+      E(IfThen(Counts[0][1] = '1', Words.Text('cards-count-one', 'Card'), Words.Text('cards-count', 'Cards'))) + '</span>';
+  end;
+
   function WipGroupBadges(const ListId: string; out Exceeded: Boolean): string;
   var Row: TWLRow; Caption: string;
   begin
@@ -9358,6 +9384,8 @@ begin
       SharedWidth := Round(StrToFloatDef(R[0][0], 220));
   end;
   if not (TableView or CalendarView or CalendarMode or MultiCalendar or TimeView or SprintReport or Velocity or ProductBacklog or SprintPlanning) then
+  ListCountLimit := -1;
+  if S.UserId <> '' then ListCountLimit := StrToFloatDef(ProfileField(Db, S.UserId, 'showCardsCountAt'), -1, DefaultFormatSettings);
   for i := 0 to High(Lanes) do
   begin
     // swimlaneHeader.jade: the caret folds the swimlane, for this user
@@ -9447,6 +9475,7 @@ begin
     begin
       if BoardMobile and LaneHasCurrent and (Lists[j][0] <> CurrentList) then Continue;
       WipBadges := WipGroupBadges(Lists[j][0], WipExceeded);
+      ListCountBadge := ListCardCount(Lists[j][0], Lanes[i][0]);
       NumericBadge := NumericTotalBadge(Lists[j][0], Lanes[i][0]) + DateRangeBadge(Lists[j][0], Lanes[i][0]);
       if BoardMobile and not LaneHasCurrent then
       begin
@@ -9493,7 +9522,7 @@ begin
           '/lists/title" up-submit up-target=".board-wrapper"><input type="hidden" name="list" value="' +
           HtmlAttr(Lists[j][0]) + '"><textarea class="list-name-input" name="title" rows="2" dir="auto" required aria-label="' +
           HtmlAttr(Words.Text('rename', 'Rename')) + '">' + E(Lists[j][1]) + '</textarea>' +
-          '<button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>', '') + WipBadges + Composer + '</div>' +
+          '<button class="primary" type="submit">' + E(Words.Text('save', 'Save')) + '</button></form></details>', '') + ListCountBadge + WipBadges + Composer + '</div>' +
         '<div class="list-body js-minicards" data-list="' + HtmlAttr(Lists[j][0]) + '" data-swimlane="' + HtmlAttr(Lanes[i][0]) + '">';
       Cards := Db.Query('SELECT c.id,c.title,c.sort,COALESCE(c.receivedAt,''''),COALESCE(c.startAt,''''),' +
         'COALESCE(c.dueAt,''''),COALESCE(c.endAt,''''),COALESCE(attachments.id,''''),COALESCE(c.dueComplete,0),COALESCE(c.color,''''),' +
