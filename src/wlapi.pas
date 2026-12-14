@@ -11829,7 +11829,11 @@ begin
       for I:=1 to Csv.RowCount-1 do
       begin
         Title:=Cell('Title');
-        if Title='' then Continue;
+        if Title='' then
+        begin
+          ReportRowLoss('Title','a Pivotal Tracker story without a title is not imported');
+          Continue;
+        end;
         Id:=Cell('Id'); if Id='' then Id:='row-'+IntToStr(I);
         Stage:=LowerCase(Cell('Current State'));
         if Stage='' then Stage:='unscheduled';
