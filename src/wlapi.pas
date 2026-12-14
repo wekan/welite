@@ -7440,6 +7440,7 @@ begin
     begin
       Task:=TJSONObject(Tasks.Items[I]);
       Id:=Task.Get('gid','');
+      if Task.Get('wekan_release_only',False) and (Task.Get('resource_subtype','')='milestone') then Continue;
       ListId:='unsectioned'; Name:='Tasks';
       Data:=Task.Find('memberships');
       if Data is TJSONArray then for J:=0 to Data.Count-1 do
@@ -7597,7 +7598,7 @@ begin
         if StartText<>'' then Release.Add('plannedStart',StartText);
         if EndText<>'' then Release.Add('plannedEnd',EndText);
       end;
-      AssignRelease(Id,Id);
+      if not Task.Get('wekan_release_only',False) then AssignRelease(Id,Id);
       Data:=Task.Find('dependencies');
       if Data is TJSONArray then
         for J:=0 to Data.Count-1 do

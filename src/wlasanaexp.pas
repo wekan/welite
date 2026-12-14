@@ -128,7 +128,7 @@ var Document, Index, Sections, People, Labels, Definitions, Card, Task, Row, Fie
         end;
         while Index.Find(Gid)<>nil do Gid:='release:'+Gid;
         Index.Add(Gid,Tasks.Count);
-        Milestone:=TJSONObject.Create(['gid',Gid,'resource_subtype','milestone',
+        Milestone:=TJSONObject.Create(['gid',Gid,'resource_subtype','milestone','wekan_release_only',True,
           'name',Release.Get('name',''),'notes',Release.Get('notes',''),
           'completed',Release.Get('state','')='released',
           'memberships',TJSONArray.Create,'tags',TJSONArray.Create]);

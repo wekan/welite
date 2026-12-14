@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- Milestones generated for Scrum releases restore releases and assignments without adding milestone cards on reimport. All three shared Asana tests passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/ed6afe20a7cbccf1d4c184066f3727b9f237c319).
+
 - Asana milestone exports reuse the original milestone ID when available and unique in the export. The shared regression verified original ID retention after reimport in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/ac5f45e02735a00afbf2476a5dcec64d0e71fc0b).
 
 - Full-board Asana exports with Scrum selected include unassigned releases. Scoped exports include only milestones linked to the exported cards. The shared regression passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/85d89d093dfddbe5336a6475ee99d1a6a4aafbe4).
