@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## List Sync and card copies
 
+- Keep REST swimlane copies within the selected swimlane. The copy includes legacy cards without a swimlane when copying the first swimlane and skips cards assigned to other swimlanes. All six shared tests passed in both apps on macOS WebKit.
+
 - Add REST swimlane copies with optional titles and numeric positioning. All six shared List Sync copy tests passed in both apps on macOS WebKit. Copied lists get fresh credential identities and cards retain local content with source bindings detached.
 
 - Skip archived cards when copying lists through REST. All five shared List Sync copy tests passed in both apps on macOS WebKit.

@@ -185,7 +185,7 @@ end;
 
 function SelectionGraph(const T:TWLTenant; Params:TStrings;WholeBoard:Boolean=False):TJSONObject;
 const ChildTables:array[0..1] of string=('attachments','activities');
-var Lanes,Lists,Cards,Checks:TStringList; BoardId,Scope,CardScope,FieldScope:string; Previous,BindingIndex:Integer;TypedScope:TSelectionScope;
+var Lanes,Lists,Cards,Checks:TStringList; BoardId,Scope,CardScope,FieldScope,LaneScope:string; Rows:TWLRows; Previous,BindingIndex:Integer;TypedScope:TSelectionScope;
   Data,AuditData:TJSONObject;Bindings:TJSONArray;ReadHeld:Boolean;
   function Link(const Name,Column:string):string;
   begin
@@ -255,22 +255,36 @@ begin
       AddQuery(T.Db,'SELECT id FROM lists WHERE '+BoardScope('lists')+';',Lists);
       AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+';',Cards);
     end;
-    AddQuery(T.Db,'SELECT id FROM lists WHERE '+BoardScope('lists')+' AND swimlaneId IN ('+IdSet(Lanes)+') AND '+Link('lists','swimlaneId')+';',Lists);
-    AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND ((listId IN ('+IdSet(Lists)+') AND '+Link('cards','listId')+
-      ') OR (swimlaneId IN ('+IdSet(Lanes)+') AND '+Link('cards','swimlaneId')+'));',Cards);
-    if (Params.Values['toBoardId']<>'') and (Params.Values['sel_swimlane']<>'') then
+    if (Params.Values['activeCardsOnly']='1') and (Params.Values['sel_swimlane']<>'') then
     begin
-      AddQuery(T.Db,'SELECT id FROM lists WHERE '+BoardScope('lists')+' AND archived=0 AND COALESCE(swimlaneId,'''')='''' '+
-        'AND (SELECT id FROM swimlanes WHERE '+BoardScope('swimlanes')+
-        ' AND archived=0 ORDER BY sort,id LIMIT 1)='+q(Params.Values['sel_swimlane']),Lists);
-      AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND COALESCE(swimlaneId,'''')='''' AND listId IN ('+
-        IdSet(Lists)+') AND (SELECT id FROM swimlanes WHERE '+BoardScope('swimlanes')+
-        ' AND archived=0 ORDER BY sort,id LIMIT 1)='+q(Params.Values['sel_swimlane']),Cards);
+      LaneScope:='swimlaneId IN ('+IdSet(Lanes)+')';
+      Rows:=T.Db.Query('SELECT id FROM swimlanes WHERE '+BoardScope('swimlanes')+
+        ' AND archived=0 ORDER BY sort,id LIMIT 1;');
+      if (Length(Rows)>0) and (Rows[0][0]=Params.Values['sel_swimlane']) then
+        LaneScope:='('+LaneScope+' OR COALESCE(swimlaneId,'''')='''')';
+      AddQuery(T.Db,'SELECT id FROM lists WHERE '+BoardScope('lists')+' AND archived=0 AND '+LaneScope+';',Lists);
+      AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND '+LaneScope+
+        ' AND listId IN ('+IdSet(Lists)+') AND '+Link('cards','listId')+';',Cards);
+    end
+    else
+    begin
+      AddQuery(T.Db,'SELECT id FROM lists WHERE '+BoardScope('lists')+' AND swimlaneId IN ('+IdSet(Lanes)+') AND '+Link('lists','swimlaneId')+';',Lists);
+      AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND ((listId IN ('+IdSet(Lists)+') AND '+Link('cards','listId')+
+        ') OR (swimlaneId IN ('+IdSet(Lanes)+') AND '+Link('cards','swimlaneId')+'));',Cards);
+      if (Params.Values['toBoardId']<>'') and (Params.Values['sel_swimlane']<>'') then
+      begin
+        AddQuery(T.Db,'SELECT id FROM lists WHERE '+BoardScope('lists')+' AND archived=0 AND COALESCE(swimlaneId,'''')='''' '+
+          'AND (SELECT id FROM swimlanes WHERE '+BoardScope('swimlanes')+
+          ' AND archived=0 ORDER BY sort,id LIMIT 1)='+q(Params.Values['sel_swimlane']),Lists);
+        AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND COALESCE(swimlaneId,'''')='''' AND listId IN ('+
+          IdSet(Lists)+') AND (SELECT id FROM swimlanes WHERE '+BoardScope('swimlanes')+
+          ' AND archived=0 ORDER BY sort,id LIMIT 1)='+q(Params.Values['sel_swimlane']),Cards);
+      end;
+      repeat
+        Previous:=Cards.Count;
+        AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND parentId IN ('+IdSet(Cards)+') AND '+Link('cards','parentId')+';',Cards);
+      until Cards.Count=Previous;
     end;
-    repeat
-      Previous:=Cards.Count;
-      AddQuery(T.Db,'SELECT id FROM cards WHERE '+BoardScope('cards')+' AND parentId IN ('+IdSet(Cards)+') AND '+Link('cards','parentId')+';',Cards);
-    until Cards.Count=Previous;
     CardScope:='cardId IN (SELECT id FROM cards WHERE '+BoardScope('cards')+' AND id IN ('+IdSet(Cards)+'))';
     AddQuery(T.Db,'SELECT id FROM checklists WHERE '+CardOwner('checklists')+' AND '+Link('checklists','id')+';',Checks);
     Table('boards','id='+q(BoardId));
