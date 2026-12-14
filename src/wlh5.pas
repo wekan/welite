@@ -4930,7 +4930,8 @@ function PokerSection(Db: TWLDb; Words: TWLTranslator; const UserId, BoardId, Ca
 const Classes: array[0..9] of string = ('one', 'two', 'three', 'five', 'eight', 'thirteen', 'twenty', 'forty',
   'one-hundred', 'unsure');
   Fallbacks: array[0..9] of string = ('1', '2', '3', '5', '8', '13', '20', '40', '100', '?');
-var P: TCardPoker; i: Integer;
+var P: TCardPoker; i, Best, Winner: Integer;
+  ChoiceLabel: string;
 begin
   Result := '';
   P := ReadCardPoker(Db, UserId, BoardId, CardId);
@@ -4952,9 +4953,21 @@ begin
   if P.Ended then
   begin
     Result := Result + '<dl class="poker-tally">';
+    Best := 0;
+    Winner := -1;
     for i := 0 to High(POKER_FIELDS) do
-      Result := Result + '<dt>' + E(Words.Text('poker-' + POKER_FIELDS[i], Fallbacks[i])) + '</dt>' +
-        '<dd data-choice="' + POKER_FIELDS[i] + '">' + IntToStr(P.Counts[i]) + '</dd>';
+      if (P.Counts[i] > Best) or ((P.Counts[i] = Best) and (Best > 0) and (POKER_FIELDS[i] <> 'unsure')) then
+      begin
+        Best := P.Counts[i];
+        Winner := i;
+      end;
+    for i := 0 to High(POKER_FIELDS) do
+    begin
+      ChoiceLabel := E(Words.Text('poker-' + POKER_FIELDS[i], Fallbacks[i]));
+      if i = Winner then ChoiceLabel := '<strong>' + ChoiceLabel + '</strong>';
+      Result := Result + '<dt>' + ChoiceLabel + '</dt><dd data-choice="' + POKER_FIELDS[i] +
+        '" data-winner="' + IfThen(i = Winner, 'true', '') + '">' + IntToStr(P.Counts[i]) + '</dd>';
+    end;
     Result := Result + '</dl>';
   end;
   if BoardOwnAdmin(Db, UserId, BoardId) then

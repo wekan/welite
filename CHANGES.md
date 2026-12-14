@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Highlight the winning Planning Poker choice. The focused macOS WebKit test passed in both apps and verifies the higher numeric choice wins a tie.
+
 - Show counts for finished Planning Poker rounds. The focused macOS WebKit test passed in both apps and verifies that Replay hides the tally until the round ends.
 
 - Expose the Planning Poker estimate editor. Board admins can save an estimate from a finished round. The focused macOS WebKit test passed in both apps.
