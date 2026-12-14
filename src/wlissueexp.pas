@@ -1957,7 +1957,8 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
   procedure AddPlanning(const CollectionName, ID, PropertyName:string; Sprint:Boolean);
   var Data:TJSONArray; Source, Target:TJSONObject; K, StateCode:Integer;
     State, StartDay, EndDay:string;
-    PlanID, Candidate:Int64;
+    PlanID, Candidate, IID:Int64;
+    Provenance:TJSONObject;
     Used:TStringList;
     N:Integer;
   begin
@@ -1992,7 +1993,12 @@ var Issues, Cards, Labels, People, Lists, Comments, Assignees, Tags, Replies:TJS
           end;
         end;
       finally Used.Free; end;
-      Target:=TJSONObject.Create(['id',PlanID,'iid',PlanID,'title',Source.Get('name','')]);
+      IID:=PlanID;
+      Provenance:=Source.Get('provenance',TJSONObject(nil));
+      if (Provenance<>nil) and (Provenance.Get('system','')='gitlab') and
+         TryStrToInt64(Provenance.Get('gitlabIID',''),Candidate) and
+         (Candidate>0) and (Candidate<=9007199254740991) then IID:=Candidate;
+      Target:=TJSONObject.Create(['id',PlanID,'iid',IID,'title',Source.Get('name','')]);
       Issue.Add(PropertyName,Target);
       if Sprint then
       begin

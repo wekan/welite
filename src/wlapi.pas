@@ -3941,7 +3941,7 @@ begin
     Rows:=Db.Query('SELECT '+Field('_id')+','+Field('name')+','+Field('state')+','+
       Field(DescriptionField)+','+Field('plannedStart')+','+Field('plannedEnd')+','+Field(LifecycleField)+','+
       Field('provenance.system')+','+Field('provenance.recordId')+','+
-      Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+','+Field('startedAt')+','+Field('startSnapshot')+','+Field('closeSnapshot')+' FROM '+TableName+
+      Field('provenance.openProjectVersionLocked')+','+Field('provenance.openProjectVersionSharing')+','+Field('startedAt')+','+Field('startSnapshot')+','+Field('closeSnapshot')+','+Field('provenance.gitlabIID')+' FROM '+TableName+
       ' WHERE '+IfThen(DocumentColumn='document','boardId',Field('boardId'))+'='+QuotedStr(BoardId)+
       IfThen(Jira and (CollectionName='scrumReleases'),'',' AND '+Field('state')+' IS NOT ''cancelled''')+
       ' ORDER BY '+Field(SortField)+','+Field('name')+','+Field('_id')+';');
@@ -3953,7 +3953,7 @@ begin
       Document.Add('plannedStart',PlanningDate(Row[4]));
       Document.Add('plannedEnd',PlanningDate(Row[5]));
       if (Row[7]='gitlab') and (Row[8]<>'') then
-        Document.Add('provenance',TJSONObject.Create(['system',Row[7],'recordId',Row[8]]));
+        Document.Add('provenance',TJSONObject.Create(['system',Row[7],'recordId',Row[8],'gitlabIID',Row[14]]));
       if (CollectionName='scrumReleases') and (Row[7]='openproject') then
       begin
         Document.Add('openProjectVersionLocked',Row[9]='1');
@@ -6974,6 +6974,7 @@ var Issues, Lists, Cards, Labels, Comments, Tags, Assignees: TJSONArray; Board, 
   function PlanningRecord(const Key:string; Records:TJSONArray; Index:TJSONObject):string;
   var Raw:TJSONData; Item,RecordData:TJSONObject; Name,State,StartText,EndText,TextKey:string;
     StartDate,EndDate:TDateTime;
+    IID:Int64;
   begin
     Result:='';
     Raw:=Issue.Find(Key);
@@ -7064,6 +7065,10 @@ var Issues, Lists, Cards, Labels, Comments, Tags, Assignees: TJSONArray; Board, 
     RecordData:=TJSONObject.Create(['_id',Result,'name',Name,'state',State,
       TextKey,Copy(Item.Get('description',''),1,10000),
       'provenance',TJSONObject.Create(['system','gitlab','recordId',Result])]);
+    Raw:=Item.Find('iid');
+    if (Raw<>nil) and (Raw.JSONType in [jtString,jtNumber]) and
+       TryStrToInt64(Raw.AsString,IID) and (IID>0) and (IID<=9007199254740991) then
+      RecordData.Objects['provenance'].Add('gitlabIID',IntToStr(IID));
     Records.Add(RecordData);
     Index.Add(Result,True);
     if ((StartText<>'') and not TryISO8601ToDate(StartText,StartDate,True)) or
