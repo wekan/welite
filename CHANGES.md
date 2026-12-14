@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- [Verify that card comments honor plain-link display](https://github.com/wekan/weddy/commit/1c66383a9fbefe1fa6489aa8e64fca756c49cdf1). Shared macOS WebKit coverage checks that formatted comments link to the intended destination and that the plain-link setting preserves the label while removing the link.
+
 - [Copy rendered code blocks from card comments](https://github.com/wekan/caddy-wekan-plugin/commit/d0294106fee9a8a07dbdeb33fb162ace715853c8). Shared macOS WebKit coverage posts a comment, copies its code and verifies confirmation without opening the comment editor. [The test also verifies that ordinary line breaks remain visible alongside rendered code.](https://github.com/wekan/caddy-wekan-plugin/commit/3b5508b5013177a110554746d017ebd11b22a1c9)
 
 - [Verify code copy controls honor plain-source display](https://github.com/wekan/weddy/commit/e04f61fe6a0af2f18eff6ef75181c3c9ba7ac67a). Both apps preserve Markdown fences and omit copy controls in plain-source descriptions, and restore the control when formatted display is enabled again.
