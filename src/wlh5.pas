@@ -9604,15 +9604,27 @@ begin
   Result := 200;
 end;
 
-function SavePokerSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; const Method:string; out Answer:string):Integer;
+function SaveCardVotingSettings(Db:TWLDb; const UserId:string; Args:TJSONArray; const Method:string; out Answer:string):Integer;
 var CardId,BoardId,Scope,Guard,Mutation,Prior,NextValue,Stamp,Expression:string;
-  Clear:Boolean; Key,Guests:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
+  Clear:Boolean; Field,Key,Guests,PublicVote:string; Rows:TWLRows; Previous,Next:TJSONObject; Estimate:TJSONData;
 begin
   Answer:='{"error":"Match.Error","reason":"Expected a card ID and numeric estimate"}';
   Clear:=Method='cards.unsetPokerEstimation';
+  Field:='poker';
   Key:='estimation';
+  PublicVote:='';
   Guests:='';
-  if Method='cards.setPokerQuestion' then
+  if Method='cards.setVoteQuestion' then
+  begin
+    if (Args.Count<>4) or not (Args.Items[1] is TJSONString) or
+      (Pos(#0,Args.Items[1].AsString)>0) or not (Args.Items[2] is TJSONBoolean) or
+      not (Args.Items[3] is TJSONBoolean) then Exit(400);
+    Field:='vote';
+    Key:='question';
+    PublicVote:=Args.Items[2].AsJSON;
+    Guests:=Args.Items[3].AsJSON;
+  end
+  else if Method='cards.setPokerQuestion' then
   begin
     if (Args.Count<>3) or not (Args.Items[1] is TJSONBoolean) or not (Args.Items[2] is TJSONBoolean) then Exit(400);
     Key:='question';
@@ -9634,7 +9646,7 @@ begin
     NextValue:=Estimate.AsJSON;
   end;
   Scope:='id='+QuotedStr(CardId)+' AND deletedAt IS NULL';
-  Rows:=Db.Query('SELECT boardId,extra_json -> ''$.poker.'+Key+''' FROM cards WHERE '+Scope+';');
+  Rows:=Db.Query('SELECT boardId,extra_json -> ''$.'+Field+'.'+Key+''' FROM cards WHERE '+Scope+';');
   Answer:='{"error":"not-found","reason":"Card not found"}';
   if Length(Rows)<>1 then Exit(404);
   BoardId:=Rows[0][0];
@@ -9646,16 +9658,18 @@ begin
   if (Guests='') and (Prior=NextValue) then begin Answer:='{"result":0}'; Exit(200);end;
   Scope:=Scope+' AND boardId='+QuotedStr(BoardId);
   Guard:='EXISTS(SELECT 1 FROM cards WHERE '+Scope+
-    ' AND COALESCE(extra_json -> ''$.poker.'+Key+''',''null'')='+QuotedStr(Prior)+')';
+    ' AND COALESCE(extra_json -> ''$.'+Field+'.'+Key+''',''null'')='+QuotedStr(Prior)+')';
   Stamp:='strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')';
-  if Clear then Expression:='json_remove(extra_json,''$.poker.'+Key+''')'
-  else Expression:='json_set(extra_json,''$.poker.'+Key+''',json('+QuotedStr(NextValue)+'))';
+  if Clear then Expression:='json_remove(extra_json,''$.'+Field+'.'+Key+''')'
+  else Expression:='json_set(extra_json,''$.'+Field+'.'+Key+''',json('+QuotedStr(NextValue)+'))';
   if Guests<>'' then
-    Expression:='json_set('+Expression+',''$.poker.allowNonBoardMembers'',json('+QuotedStr(Guests)+'))';
+    Expression:='json_set('+Expression+',''$.'+Field+'.allowNonBoardMembers'',json('+QuotedStr(Guests)+'))';
+  if PublicVote<>'' then
+    Expression:='json_set('+Expression+',''$.vote.public'',json('+QuotedStr(PublicVote)+'))';
   Mutation:='UPDATE cards SET extra_json='+Expression+',modifiedAt='+Stamp+
     ',dateLastActivity='+Stamp+' WHERE '+Scope+'; ';
-  Previous:=TJSONObject.Create(['field','poker','value',TJSONObject.Create([Key,GetJSON(Prior)])]);
-  Next:=TJSONObject.Create(['field','poker','value',TJSONObject.Create([Key,GetJSON(NextValue)])]);
+  Previous:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(Prior)])]);
+  Next:=TJSONObject.Create(['field',Field,'value',TJSONObject.Create([Key,GetJSON(NextValue)])]);
   try
     if Prior=NextValue then
     begin
@@ -9663,7 +9677,7 @@ begin
     end
     else if not RecordHistoryRow(Db,UserId,BoardId,'card',CardId,'customFields','edited',Previous,Next,
       '','',CardId,Guard,Mutation) then
-    begin Answer:='{"error":"conflict","reason":"Could not save estimate"}';Exit(409);end;
+    begin Answer:='{"error":"conflict","reason":"Could not save voting settings"}';Exit(409);end;
   finally Previous.Free;Next.Free;end;
   Answer:='{"result":1}';
   Result:=200;
@@ -14923,14 +14937,14 @@ begin
       end;
     finally Args.Free; end;
   end;
-  if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') then
+  if (Name='cards.setPokerEstimation') or (Name='cards.unsetPokerEstimation') or (Name='cards.setPokerQuestion') or (Name='cards.setVoteQuestion') then
   begin
     Args:=nil;
     try
       try Args:=GetJSON(Request.Content); except Args:=nil;end;
       if not (Args is TJSONArray) then
       begin SendJsonAnswer(Response,400,'{"error":"Match.Error"}');Exit;end;
-      Code:=SavePokerSettings(T.Db,S.UserId,TJSONArray(Args),Name,Error);
+      Code:=SaveCardVotingSettings(T.Db,S.UserId,TJSONArray(Args),Name,Error);
       if Code=200 then AnnounceToAll;
       SendJsonAnswer(Response,Code,Error);
     finally Args.Free;end;
