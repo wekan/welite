@@ -7322,7 +7322,7 @@ var Board, Authors, Task, Card, Entry, Comment, Field: TJSONObject;
   Transfer, Release, TaskIndex, Assignments, ReverseDependencies: TJSONObject;
   Releases, PlanningCards, DependentTasks: TJSONArray;
   Tasks, Data, Value, Child: TJSONData; Minutes:Double; I,J: Integer; Id, ListId, Title, Name, CheckId, FieldId, Kind: string;
-  StartText, EndText, PlanningLosses: string; StartDate, EndDate: TDateTime; Decimal: TFormatSettings;
+  StartText, EndText, Description, SourceUrl, PlanningLosses: string; StartDate, EndDate: TDateTime; Decimal: TFormatSettings;
   procedure OrderReleases(const TaskId:string; Plan:TJSONObject);
   var Order, Ids:TJSONArray; SourceTask:TJSONObject; K,L,Position:Integer; ReleaseId:string;
   begin
@@ -7501,8 +7501,15 @@ begin
         Break;
       end;
       AddNamed(Lists,ListId,'title',Name,'');
+      Description:=Task.Get('notes','');
+      SourceUrl:=Task.Get('permalink_url','');
+      if SourceUrl<>'' then
+      begin
+        if Description<>'' then Description:=Description+#10#10;
+        Description:=Description+'Source: '+SourceUrl;
+      end;
       Card:=TJSONObject.Create(['_id',Id,'listId',ListId,'title',Task.Get('name',''),
-        'description',Task.Get('notes',''),'dueComplete',Task.Get('completed',False),'sort',I]);
+        'description',Description,'dueComplete',Task.Get('completed',False),'sort',I]);
       Cards.Add(Card);
       Entry:=ChildObject(Task,'parent');
       if Entry<>nil then

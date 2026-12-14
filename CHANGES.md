@@ -2,6 +2,8 @@
 
 ## Asana import
 
+- The shared Asana round-trip verifies that the task permalink survives alongside the notes in the card description. It passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/a524c8b53b13166dc8b64232a738f56e93f7506c).
+
 - The shared Asana regression verifies that a board with no cards retains its release, planned end date and source ID across repeated transfers. It passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/65f7a274059f44b1982b48b3c0bd796ad498b482).
 
 - Asana reimport restores release assignments and ignores card parent and blocker links that point to milestones exported solely to represent Scrum releases. All three shared Asana cases passed in macOS WebKit on both apps. [Shared test](https://github.com/wekan/weddy/commit/d435825bcd11b406ba9cc9aa8d634ed8a27fb57a).
