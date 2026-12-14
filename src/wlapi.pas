@@ -11821,7 +11821,14 @@ begin
         Title:=Cell('Title');
         if Title='' then Continue;
         Id:=Cell('Id'); if Id='' then Id:='row-'+IntToStr(I);
-        Stage:=Cell('Current State'); if Stage='' then Stage:='Stories';
+        Stage:=LowerCase(Cell('Current State'));
+        if Stage='' then Stage:='unscheduled';
+        if not MatchStr(Stage,['unscheduled','unstarted','planned','started','finished','delivered','accepted','rejected']) then
+        begin
+          ReportRowLoss('Current State','Pivotal Tracker state "'+Stage+'" is not one of '+
+            'unscheduled, unstarted, planned, started, finished, delivered, accepted, rejected; imported as unstarted');
+          Stage:='unstarted';
+        end;
         Stage:=UpCase(Stage[1])+Copy(Stage,2,MaxInt);
         AddNamed(Lists,Stage,'title',Stage);
         Card:=TJSONObject.Create(['_id',Id,'listId',Stage,'title',Title,'description',Cell('Description'),
