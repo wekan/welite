@@ -19551,7 +19551,9 @@ begin
     SendPage(Response,200,Page(Request,Language,Words,S,Title,'',
       '<main><h1>'+E(Title)+'</h1><form class="js-external-board-import" data-source="'+Source+'"'+IfThen(Source='trello',' data-trello-mapping="raw"','')+
       ' method="post" action="/api/boards/import?source='+Source+'">' +
-      '<label for="import-textarea">' + E(Instruction) + '</label><textarea id="import-textarea"></textarea>' +
+      '<label for="import-textarea">' + E(Instruction) +
+      IfThen(Source='trello','<br>'+E(Words.Text('import-board-instruction-about-errors','')),'')+
+      '</label><textarea id="import-textarea"></textarea>'  +
       IfThen(MatchStr(Source,['trello','clickup','linear','meistertask','focalboard','todoist','mslists','azuredevops','planner','monday','teamwork','wrike','businessmap','vikunja','notion','pivotal','redmine','quire','zenkit','kanboard','gitlab','github','gitea','forgejo','asana','openproject','deck','jira','plane','taiga']),'<div class="import-members-mode">'+
         '<input type="hidden" class="js-import-members-mode-value" name="membersMode" value="">'+
         '<a href="#" class="js-import-members-mode" data-mode="map"><span class="materialCheckBox"></span> '+

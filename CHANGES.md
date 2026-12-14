@@ -4,7 +4,9 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
-## Trello ZIP import
+## Trello import
+
+- The Trello import page shows WeKan’s localized JSON export steps and import error guidance above the paste field. The shared Corsican macOS WebKit regression passed.
 
 - The import page explains the ZIP archive layout using WeKan’s existing translations. The shared Corsican macOS WebKit regression passed.
 
