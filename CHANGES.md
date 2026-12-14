@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Linear CSV export
 
-- Linear CSV preserves imported Linear milestone IDs and uses local IDs for releases created locally. The shared macOS WebKit test passed in both apps.
+- Linear CSV preserves imported Linear milestone IDs and uses local IDs for releases created locally. The Linear CSV import and export test also verifies that reimport restores the original milestone ID and the card’s release assignment. The shared macOS WebKit test passed in both apps.
 
 - If a cycle ends before it starts, Linear CSV leaves both dates blank and preserves the cycle assignment. The shared macOS WebKit test passed in both apps.
 
