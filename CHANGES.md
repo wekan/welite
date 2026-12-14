@@ -1,5 +1,7 @@
 # ChangeLog
 
+- The shared retrospective creation test verifies that exactly one board creation activity is attributed to the creator on the new board. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/f6c7bb05a6f9d6e36763db5b760cfcae41da2faa).
+
 - The shared retrospective creation test verifies the redirect, private board, creator membership, default swimlane and four ordered meeting lists. It passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/df42a2fdb7cce52a90b2467ffca0d48e34f7629a).
 
 - Retrospective creation returns 403 when disabled at the site or board level and 404 for archived boards. The shared regression passed in macOS WebKit on Weddy and WeLite. [Shared test](https://github.com/wekan/weddy/commit/af9a566f5e7a84d3acc4a19de859ca8b305e23a9).
