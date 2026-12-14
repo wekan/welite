@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Bulk export
 
-- A shared macOS WebKit regression downloaded the Excel workbook and Markdown ZIP from All Boards and verified a named worksheet or Markdown file per board.
+- A shared macOS WebKit regression downloaded the Excel workbook and Markdown ZIP from All Boards and verified a named worksheet or Markdown file per board. Both downloads omitted a private board owned by another user.
 
 - The All Boards export menu explains the workbook and ZIP layouts using WeKan’s translations. Five shared macOS WebKit tests passed for Haitian Creole, Malagasy, Irish, Scottish Gaelic and Igbo.
 
