@@ -4,6 +4,10 @@ WeKan-Lite — the FreePascal reimplementation of WeKan: one native binary, SQLi
 no-cookie capable, runs where Meteor cannot (Amiga 68k/PPC, MorphOS, AROS, Haiku, BSD, …).
 Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https://github.com/wekan/omi) prototypes against the portable contract in `docs/`.
 
+## List Sync and card copies
+
+- REST card copies retain local content and leave List Sync bindings and source tracking fields on the original card. The shared macOS WebKit regression passed in both apps.
+
 ## String Template capture rendering
 
 - The shared macOS WebKit test verified a 10,000-iteration nullable range with a 600-character named capture on minicards and in card details. The capture retained the original letter case.

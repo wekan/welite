@@ -89,6 +89,19 @@ begin
       if Parts[High(Parts)]='' then raise Exception.Create('Invalid clone relation path');
       if Parent<>nil then Parent.Delete(Parts[High(Parts)]);
     end;
+    if Spec.Get('table','')='cards' then
+      for Path in ['syncExternalId', 'syncSourceType', 'syncSourceKey', 'syncLastSource',
+        'jiraLabelBaseline', 'plankaLabelBaseline', 'msTodoLabelBaseline', 'jiraRemoteLinks',
+        'jiraIssueHistory', 'jiraSyncedVoterIds', 'openProjectTimeEntries', 'openProjectTimeEntriesOmitted',
+        'syncDependencyKeys', 'notionSyncedMemberIds', 'teamworkSyncedMemberIds', 'asanaSyncedMemberIds',
+        'clickupSyncedMemberIds', 'linearSyncedMemberIds', 'plankaSyncedMemberIds', 'wrikeSyncedMemberIds',
+        'mondaySyncedMemberIds', 'repositorySyncedMemberIds', 'taigaSyncedMemberIds', 'kanboardSyncedMemberIds',
+        'meistertaskSyncedMemberIds', 'businessmapSyncedMemberIds', 'plannerSyncedMemberIds', 'fizzySyncedMemberIds',
+        'redmineSyncedMemberIds', 'basecampSyncedMemberIds', 'planeSyncedMemberIds', 'deckSyncedMemberIds',
+        'todoistSyncedMemberIds', 'kanbanflowSyncedMemberIds', 'trelloSyncedMemberIds', 'jiraSyncedMemberIds',
+        'openProjectSyncedMemberIds', 'openProjectSyncedWatcherIds', 'syncParentId', 'googleTaskOrderBaseline',
+        'googleTaskParentBaseline', 'syncClosedByWeKan', 'syncTodoistOccurrence', 'syncArchivedFromSourceAt',
+        'syncMsTodoPreviousStatus'] do Plain.Delete(Path);
     // The copy gets an id of its own, a string: a source whose _id is an
     // ObjectId (a database tool wrote it without one) does not pass that type
     // on to the string id that replaces it. Only an ObjectId: any other type
