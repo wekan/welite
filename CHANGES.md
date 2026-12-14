@@ -6,7 +6,7 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Trello import
 
-- The import result lists every board imported from a multi-board Trello ZIP. Shared macOS WebKit tests verified the named board links after standard import, import without mapping, and import with an explicit member mapping.
+- The import result lists every board imported from a multi-board Trello ZIP. Shared macOS WebKit tests verified the named board links after standard import, import without mapping, and import with an explicit member mapping. The standard import test also opened both destinations and checked their imported cards.
 
 - A shared macOS WebKit regression verified that importing a multi-board Trello ZIP without member mapping imports every board and preserves each board’s placeholder card assignments.
 
