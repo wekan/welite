@@ -42,6 +42,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Vote question History
 
+- Verify zero estimate removal in Planning Poker History. Undo restores zero, and History displays the removal as `0 → —`. All eight shared macOS WebKit voting History tests passed in both apps.
+
 - Record the estimate when removing Planning Poker with no saved question. Undo recovers the estimate without recovering deleted ballots. All eight shared macOS WebKit voting History tests passed in both apps.
 
 - Support full Planning Poker removal. The `cards.unsetPoker` method removes the settings and ballots. History can replay the previous enabled state. All seven shared macOS WebKit voting History tests passed in both apps.
