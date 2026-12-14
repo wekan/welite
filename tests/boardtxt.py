@@ -684,7 +684,7 @@ def run(request,database,administrator,member,base):
                               urlencode(dict(token=administrator, fields='scrum')))
     assert status == 200, body
     ranks = {card['title']: card.get('scrum', {}).get('backlogRank') for card in json.loads(body)['cards']}
-    assert ranks == {'First': 1, 'Second': 2, 'Last': 3, 'Unranked': None}
+    assert ranks == {'[RANK-1] First': 1, '[RANK-2] Second': 2, '[RANK-0] Last': 3, '[RANK-3] Unranked': None}
     ranked['names']['customfield_10022'] = 'Sprint'
     ranked['issues'][0]['fields']['customfield_10022'] = [
         dict(id=7, name='Future sprint', state='future', startDate='2026-10-01', endDate='2026-10-09'),
@@ -704,12 +704,12 @@ def run(request,database,administrator,member,base):
         assert '/issues/0/customfield_10022: multiple Jira sprint assignments; kept sprint 8' in detail
     dump = json.loads(body)
     assert [row['name'] for row in dump['milestones']] == ['Future sprint', 'Active, sprint']
-    assert next(row for row in dump['user_stories'] if row['subject'] == 'Last')['milestone'] == 'Active, sprint'
+    assert next(row for row in dump['user_stories'] if row['subject'] == '[RANK-0] Last')['milestone'] == 'Active, sprint'
     for fields in ('scrum', 'description'):
         status, _, body = request('GET', '/api/boards/' + imported + '/export/gitlab?' +
                                   urlencode(dict(token=administrator, fields=fields)))
         assert status == 200, body
-        issue = next(row for row in json.loads(body) if row['title'] == 'Last')
+        issue = next(row for row in json.loads(body) if row['title'] == '[RANK-0] Last')
         if fields == 'scrum':
             assert issue['iteration']['title'] == 'Active, sprint'
             assert issue['iteration']['start_date'] == '2026-10-10'
@@ -729,11 +729,11 @@ def run(request,database,administrator,member,base):
     rank_key, = [key for key, schema in jira['schema'].items()
                  if schema.get('custom') == 'com.pyxis.greenhopper.jira:gh-lexo-rank']
     exported_ranks = {issue['fields']['summary']: issue['fields'].get(rank_key) for issue in jira['issues']}
-    assert exported_ranks == {'First': '0|000001:', 'Second': '0|000002:',
-                              'Last': '0|000003:', 'Unranked': None}
+    assert exported_ranks == {'[RANK-1] First': '0|000001:', '[RANK-2] Second': '0|000002:',
+                              '[RANK-0] Last': '0|000003:', '[RANK-3] Unranked': None}
 
     assigned, = next(issue['fields'][sprint_key] for issue in jira['issues']
-                     if issue['fields']['summary'] == 'Last')
+                     if issue['fields']['summary'] == '[RANK-0] Last')
     assert (assigned['id'], assigned['name'], assigned['state']) == ('8', 'Active, sprint', 'future')
     assert assigned['startDate'].startswith('2026-10-10')
     assert assigned['endDate'].startswith('2026-10-19')
@@ -759,11 +759,12 @@ def run(request,database,administrator,member,base):
     status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(links).encode())
     assert status == 200, body
     linked_board = json.loads(body)['_id']
-    expected_links = {'Blocks': ('inwardIssue', 'Blocker'), 'Fixes': ('outwardIssue', 'Fix target'),
-                      'Duplicate': ('outwardIssue', 'Blocker')}
+    expected_links = {'Blocks': ('inwardIssue', '[LINK-2] Blocker'), 'Fixes': ('outwardIssue', '[LINK-3] Fix target'),
+                      'Duplicate': ('outwardIssue', '[LINK-2] Blocker')}
 
     def assert_jira_links(board):
-        issues = jira_export(board, 'dependencies')['issues']
+        transfer = jira_export(board, 'dependencies')
+        issues = transfer['issues']
         by_key = {issue['key']: issue['fields']['summary'] for issue in issues}
         exported = [(link['type']['name'], direction, by_key[link[direction]['key']])
                     for issue in issues for link in issue['fields'].get('issuelinks', [])
@@ -772,7 +773,7 @@ def run(request,database,administrator,member,base):
         assert {name: (direction, target) for name, direction, target in exported} == expected_links
         assert all('issuelinks' not in issue['fields']
                    for issue in jira_export(board, 'description')['issues'])
-        return dict(issues=issues)
+        return transfer
 
     with sqlite3.connect(database) as con:
         detail, = con.execute('SELECT detail FROM _wl_import_recovery WHERE boardId=?',
@@ -804,11 +805,11 @@ def run(request,database,administrator,member,base):
         assert '"RANK-999"' in report, report
         cards = {title: (identity, parent) for identity, title, parent in
                  con.execute('SELECT id,title,parentId FROM cards WHERE boardId=?', (reply['_id'],))}
-    assert cards['Last'][1] == cards['First'][0]
-    assert cards['Parent by ID'][1] == cards['First'][0]
-    assert cards['Parent by key'][1] == cards['Parent by ID'][0]
-    assert not cards['Missing parent'][1]
-    assert not cards['Second'][1] and not cards['Unranked'][1]
+    assert cards['[RANK-0] Last'][1] == cards['[RANK-1] First'][0]
+    assert cards['[RANK-4] Parent by ID'][1] == cards['[RANK-1] First'][0]
+    assert cards['[RANK-5] Parent by key'][1] == cards['[RANK-4] Parent by ID'][0]
+    assert not cards['[RANK-6] Missing parent'][1]
+    assert not cards['[RANK-2] Second'][1] and not cards['[RANK-3] Unranked'][1]
     status, _, body = request('GET', '/api/boards/' + reply['_id'] + '/export?' +
                               urlencode(dict(token=administrator, fields='custom-fields')))
     assert status == 200, body
@@ -823,16 +824,16 @@ def run(request,database,administrator,member,base):
         if fields == 'description':
             assert all('parent' not in issue['fields'] for issue in issues.values())
             continue
-        assert issues['Parent by key']['fields']['parent']['key'] == issues['Parent by ID']['key']
+        assert issues['[RANK-5] Parent by key']['fields']['parent']['key'] == issues['[RANK-4] Parent by ID']['key']
         status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(dump).encode())
         assert status == 200, body
         with sqlite3.connect(database) as con:
             reimported = {title: (identity, parent) for identity, title, parent in
                           con.execute('SELECT id,title,parentId FROM cards WHERE boardId=?',
                                       (json.loads(body)['_id'],))}
-        assert reimported['Last'][1] == reimported['First'][0]
-        assert reimported['Parent by ID'][1] == reimported['First'][0]
-        assert reimported['Parent by key'][1] == reimported['Parent by ID'][0]
+        assert reimported['[RANK-0] Last'][1] == reimported['[RANK-1] First'][0]
+        assert reimported['[RANK-4] Parent by ID'][1] == reimported['[RANK-1] First'][0]
+        assert reimported['[RANK-5] Parent by key'][1] == reimported['[RANK-4] Parent by ID'][0]
 
     timed = dict(issues=[
         dict(key='TIME-1', fields=dict(summary='Tracked', updated='2026-10-09T12:30:00.000+0200', resolutiondate='2026-10-10T12:30:00.000+0200', timetracking=dict(timeSpentSeconds=5400, originalEstimateSeconds=7200),
@@ -844,11 +845,11 @@ def run(request,database,administrator,member,base):
     status, _, body = request('GET', '/api/boards/' + json.loads(body)['_id'] + '/export/jira?' +
                               urlencode(dict(token=administrator, fields='dates')))
     assert status == 200, body
-    tracked = next(issue['fields'] for issue in json.loads(body)['issues'] if issue['fields']['summary'] == 'Tracked')
+    tracked = next(issue['fields'] for issue in json.loads(body)['issues'] if issue['fields']['summary'] == '[TIME-1] Tracked')
     assert tracked['updated'] == '2026-10-09T10:30:00.000Z'
     assert tracked['resolutiondate'] == '2026-10-10T10:30:00.000Z'
     assert {issue['fields']['summary']: issue['fields']['timetracking']['timeSpentSeconds']
-            for issue in json.loads(body)['issues']} == {'Tracked': 5400, 'Zero': 0}
+            for issue in json.loads(body)['issues']} == {'[TIME-1] Tracked': 5400, '[TIME-2] Zero': 0}
     status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(timed).encode())
     assert status == 200, body
     status, _, body = request('GET', '/api/boards/' + json.loads(body)['_id'] + '/export/jira?' +
@@ -856,7 +857,7 @@ def run(request,database,administrator,member,base):
     assert status == 200, body
     estimates = {issue['fields']['summary']: issue['fields'].get('timetracking')
                  for issue in json.loads(body)['issues']}
-    assert estimates == {'Tracked': dict(originalEstimateSeconds=7200, remainingEstimateSeconds=0), 'Zero': None}
+    assert estimates == {'[TIME-1] Tracked': dict(originalEstimateSeconds=7200, remainingEstimateSeconds=0), '[TIME-2] Zero': None}
     for invalid in ('5400', -1, 1.5):
         timed['issues'][0]['fields']['timetracking']['timeSpentSeconds'] = invalid
         status, _, body = request('POST', '/api/boards/import?' + query, json.dumps(timed).encode())
