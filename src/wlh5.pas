@@ -10062,7 +10062,9 @@ begin
           '<form class="js-linked-card-form" data-board="'+HtmlAttr(BoardId)+'" data-list="'+HtmlAttr(Lists[j][0])+
           '" data-lane="'+HtmlAttr(Lanes[i][0])+'" data-error="'+HtmlAttr(Words.Text('error','Error'))+'">'+
           '<label>'+E(Words.Text('board','Board'))+'<select class="js-select-boards">'+LinkChoices+'</select> <button type="button" class="js-link-board primary">'+E(Words.Text('link','Link'))+'</button></label>'+
-          '<label>'+E(Words.Text('cards','Cards'))+'<select class="js-select-cards"><option value="">-</option></select></label>'+
+          '<label>'+E(Words.Text('swimlanes','Swimlanes'))+'<select class="js-select-swimlanes"><option value="">'+E(Words.Text('custom-field-dropdown-none','None'))+'</option></select></label>'+
+          '<label>'+E(Words.Text('lists','Lists'))+'<select class="js-select-lists"><option value="">'+E(Words.Text('custom-field-dropdown-none','None'))+'</option></select></label>'+
+          '<label>'+E(Words.Text('cards','Cards'))+'<select class="js-select-cards"><option value="">'+E(Words.Text('custom-field-dropdown-none','None'))+'</option></select></label>'+
           '<button class="js-done primary" type="submit">'+E(Words.Text('done','Done'))+'</button>'+
           '<p class="js-linked-card-error" role="alert" hidden></p></form></template>'+
           '<template class="js-card-composer-template">' +

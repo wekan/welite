@@ -324,6 +324,8 @@ Distilled from the [`wami/`](https://github.com/wekan/wami) and [`omi/`](https:/
 
 ## Support page
 
+- Filter the linked-card picker by swimlane and list, and sort card titles alphabetically with natural numeric ordering. Shared macOS WebKit coverage checks both filters, the sort order, and selection resets when the source board changes.
+
 - Link whole boards from the card composer. The Link button and Done with an empty card selection can create a board link. Shared macOS WebKit tests verify creation, duplicate prevention, and self-link prevention.
 
 - [Verify source-label permissions on cross-board mirrors](https://github.com/wekan/weddy/commit/c17bf6c3e871d006c1ea267fbff4071622a68fda). Shared macOS WebKit coverage verifies that the label picker uses the source board and that a read-only source membership preserves label visibility while denying edits.
